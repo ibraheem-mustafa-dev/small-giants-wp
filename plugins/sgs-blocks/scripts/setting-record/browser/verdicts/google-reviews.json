@@ -1,7 +1,7 @@
 {
  "block": "sgs/google-reviews",
- "scriptHash": "66fbfbfcda571e7d",
- "measured": "2026-12-17, on the local scratch site local-mediatest-srpass running the plugin build of ca51c642f, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "e0ee274b556caf0b",
+ "measured": "2026-12-20, on the local scratch site local-mediatest-srec running the plugin build of a3ff87e7d, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "accentColour",
@@ -1807,7 +1807,9 @@
    "shown_at_every_width": true,
    "tested": [
     "arrowColourBorder-hex-v0",
-    "arrowColourBorder-hex-v0#second"
+    "arrowColourBorder-text-tiers-v0",
+    "arrowColourBorder-hex-v0#second",
+    "arrowColourBorder-text-tiers-v0#second"
    ]
   },
   {
@@ -1848,8 +1850,74 @@
    "shown_at_every_width": true,
    "tested": [
     "arrowColourBorder-hex-v0",
-    "arrowColourBorder-hex-v0#second"
+    "arrowColourBorder-text-tiers-v0",
+    "arrowColourBorder-hex-v0#second",
+    "arrowColourBorder-text-tiers-v0#second"
    ]
+  },
+  {
+   "setting": "arrowColourBorder",
+   "part": "sgs-google-reviews__pause",
+   "props": [
+    "border-color"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "768": {
+     "plain": {
+      "border-color": "rgb(218, 220, 224)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "rgb(218, 220, 224)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "arrowColourBorder-hex-v0",
+    "arrowColourBorder-text-tiers-v0"
+   ],
+   "note": "found by the scan of every element of the block"
+  },
+  {
+   "setting": "arrowColourBorder",
+   "part": "sgs-google-reviews__pause",
+   "props": [
+    "border-color"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "border-color": "rgb(218, 220, 224)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "arrowColourBorder-hex-v0",
+    "arrowColourBorder-text-tiers-v0"
+   ],
+   "note": "found by the scan of every element of the block"
   },
   {
    "setting": "arrowColourBorder",
@@ -1875,7 +1943,7 @@
       "border-color": "rgb(218, 220, 224)"
      },
      "changed": {
-      "border-color": "rgb(155, 19, 87)"
+      "border-color": "rgb(19, 87, 155)"
      }
     },
     "375": {
@@ -1883,12 +1951,13 @@
       "border-color": "rgb(218, 220, 224)"
      },
      "changed": {
-      "border-color": "rgb(155, 19, 87)"
+      "border-color": "rgb(19, 87, 155)"
      }
     }
    },
    "tested": [
-    "arrowColourBorder-hex-v0"
+    "arrowColourBorder-hex-v0",
+    "arrowColourBorder-text-tiers-v0"
    ],
    "note": "found by the scan of every element of the block"
   },
@@ -1929,7 +1998,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderGradient-gradient-v0"
+    "arrowColourBorderGradient-gradient-v0",
+    "arrowColourBorderGradient-text-tiers-v0"
    ]
   },
   {
@@ -1969,7 +2039,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderGradient-gradient-v0"
+    "arrowColourBorderGradient-gradient-v0",
+    "arrowColourBorderGradient-text-tiers-v0"
    ]
   },
   {
@@ -2009,7 +2080,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderGradient-gradient-v0"
+    "arrowColourBorderGradient-gradient-v0",
+    "arrowColourBorderGradient-text-tiers-v0"
    ]
   },
   {
@@ -2049,7 +2121,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderGradient-gradient-v0"
+    "arrowColourBorderGradient-gradient-v0",
+    "arrowColourBorderGradient-text-tiers-v0"
    ]
   },
   {
@@ -2089,7 +2162,8 @@
    },
    "shown_at_every_width": true,
    "tested": [
-    "arrowColourBorderGradient-gradient-v0"
+    "arrowColourBorderGradient-gradient-v0",
+    "arrowColourBorderGradient-text-tiers-v0"
    ]
   },
   {
@@ -2129,7 +2203,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderGradient-gradient-v0"
+    "arrowColourBorderGradient-gradient-v0",
+    "arrowColourBorderGradient-text-tiers-v0"
    ]
   },
   {
@@ -2176,7 +2251,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderGradient-gradient-v0"
+    "arrowColourBorderGradient-gradient-v0",
+    "arrowColourBorderGradient-text-tiers-v0"
    ]
   },
   {
@@ -2223,7 +2299,78 @@
     }
    },
    "tested": [
-    "arrowColourBorderGradient-gradient-v0"
+    "arrowColourBorderGradient-gradient-v0",
+    "arrowColourBorderGradient-text-tiers-v0"
+   ]
+  },
+  {
+   "setting": "arrowColourBorderGradient",
+   "part": "sgs-google-reviews__pause::before",
+   "props": [
+    "background-color",
+    "background-image"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "768": {
+     "plain": {
+      "background-color": "rgba(0, 0, 0, 0)",
+      "background-image": "none"
+     },
+     "changed": {
+      "background-color": "rgba(0, 0, 0, 0)",
+      "background-image": "linear-gradient(90deg, rgb(19, 87, 155) 0%, rgb(155, 19, 87) 100%)"
+     }
+    },
+    "375": {
+     "plain": {
+      "background-color": "rgba(0, 0, 0, 0)",
+      "background-image": "none"
+     },
+     "changed": {
+      "background-color": "rgba(0, 0, 0, 0)",
+      "background-image": "linear-gradient(90deg, rgb(19, 87, 155) 0%, rgb(155, 19, 87) 100%)"
+     }
+    }
+   },
+   "tested": [
+    "arrowColourBorderGradient-gradient-v0",
+    "arrowColourBorderGradient-text-tiers-v0"
+   ]
+  },
+  {
+   "setting": "arrowColourBorderGradient",
+   "part": "sgs-google-reviews__pause::before",
+   "props": [
+    "background-color",
+    "background-image"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "background-color": "rgba(0, 0, 0, 0)",
+      "background-image": "none"
+     },
+     "changed": {
+      "background-color": "rgba(0, 0, 0, 0)",
+      "background-image": "linear-gradient(90deg, rgb(19, 87, 155) 0%, rgb(155, 19, 87) 100%)"
+     }
+    }
+   },
+   "tested": [
+    "arrowColourBorderGradient-gradient-v0",
+    "arrowColourBorderGradient-text-tiers-v0"
    ]
   },
   {
@@ -2270,7 +2417,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderGradient-gradient-v0"
+    "arrowColourBorderGradient-gradient-v0",
+    "arrowColourBorderGradient-text-tiers-v0"
    ]
   },
   {
@@ -2310,7 +2458,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderGradient-gradient-v0"
+    "arrowColourBorderGradient-gradient-v0",
+    "arrowColourBorderGradient-text-tiers-v0"
    ]
   },
   {
@@ -2350,7 +2499,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderGradient-gradient-v0"
+    "arrowColourBorderGradient-gradient-v0",
+    "arrowColourBorderGradient-text-tiers-v0"
    ]
   },
   {
@@ -2390,7 +2540,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderGradient-gradient-v0"
+    "arrowColourBorderGradient-gradient-v0",
+    "arrowColourBorderGradient-text-tiers-v0"
    ]
   },
   {
@@ -2430,7 +2581,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderGradient-gradient-v0"
+    "arrowColourBorderGradient-gradient-v0",
+    "arrowColourBorderGradient-text-tiers-v0"
    ]
   },
   {
@@ -2470,7 +2622,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderGradient-gradient-v0"
+    "arrowColourBorderGradient-gradient-v0",
+    "arrowColourBorderGradient-text-tiers-v0"
    ]
   },
   {
@@ -2510,7 +2663,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderGradient-gradient-v0"
+    "arrowColourBorderGradient-gradient-v0",
+    "arrowColourBorderGradient-text-tiers-v0"
    ]
   },
   {
@@ -2550,7 +2704,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderGradient-gradient-v0"
+    "arrowColourBorderGradient-gradient-v0",
+    "arrowColourBorderGradient-text-tiers-v0"
    ]
   },
   {
@@ -2590,7 +2745,70 @@
     }
    },
    "tested": [
-    "arrowColourBorderGradient-gradient-v0"
+    "arrowColourBorderGradient-gradient-v0",
+    "arrowColourBorderGradient-text-tiers-v0"
+   ]
+  },
+  {
+   "setting": "arrowColourBorderHover",
+   "part": "sgs-google-reviews__pause",
+   "props": [
+    "border-color"
+   ],
+   "state": "focus",
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "768": {
+     "plain": {
+      "border-color": "rgb(26, 115, 232)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "rgb(26, 115, 232)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "arrowColourBorderHover-hex-v0",
+    "arrowColourBorderHover-text-tiers-v0"
+   ]
+  },
+  {
+   "setting": "arrowColourBorderHover",
+   "part": "sgs-google-reviews__pause",
+   "props": [
+    "border-color"
+   ],
+   "state": "focus",
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "border-color": "rgb(26, 115, 232)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "arrowColourBorderHover-hex-v0",
+    "arrowColourBorderHover-text-tiers-v0"
    ]
   },
   {
@@ -2630,7 +2848,70 @@
     }
    },
    "tested": [
-    "arrowColourBorderHover-hex-v0"
+    "arrowColourBorderHover-hex-v0",
+    "arrowColourBorderHover-text-tiers-v0"
+   ]
+  },
+  {
+   "setting": "arrowColourBorderHover",
+   "part": "sgs-google-reviews__pause",
+   "props": [
+    "border-color"
+   ],
+   "state": "hover",
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "768": {
+     "plain": {
+      "border-color": "rgb(26, 115, 232)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "rgb(26, 115, 232)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "arrowColourBorderHover-hex-v0",
+    "arrowColourBorderHover-text-tiers-v0"
+   ]
+  },
+  {
+   "setting": "arrowColourBorderHover",
+   "part": "sgs-google-reviews__pause",
+   "props": [
+    "border-color"
+   ],
+   "state": "hover",
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "border-color": "rgb(26, 115, 232)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "arrowColourBorderHover-hex-v0",
+    "arrowColourBorderHover-text-tiers-v0"
    ]
   },
   {
@@ -2670,7 +2951,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderHover-hex-v0"
+    "arrowColourBorderHover-hex-v0",
+    "arrowColourBorderHover-text-tiers-v0"
    ]
   },
   {
@@ -2710,7 +2992,8 @@
    },
    "shown_at_every_width": true,
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {
@@ -2750,7 +3033,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {
@@ -2790,7 +3074,8 @@
    },
    "shown_at_every_width": true,
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {
@@ -2830,7 +3115,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {
@@ -2870,7 +3156,8 @@
    },
    "shown_at_every_width": true,
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {
@@ -2910,7 +3197,8 @@
    },
    "shown_at_every_width": true,
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {
@@ -2950,7 +3238,8 @@
    },
    "shown_at_every_width": true,
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {
@@ -2990,7 +3279,78 @@
     }
    },
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
+   ]
+  },
+  {
+   "setting": "arrowColourBorderHoverGradient",
+   "part": "sgs-google-reviews__pause::before",
+   "props": [
+    "background-color",
+    "background-image"
+   ],
+   "state": "focus",
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "removed",
+   "values": {
+    "768": {
+     "plain": {
+      "background-color": "rgba(0, 0, 0, 0)",
+      "background-image": "none"
+     },
+     "changed": {
+      "background-color": "rgba(0, 0, 0, 0)",
+      "background-image": "none"
+     }
+    },
+    "375": {
+     "plain": {
+      "background-color": "rgba(0, 0, 0, 0)",
+      "background-image": "none"
+     },
+     "changed": {
+      "background-color": "rgba(0, 0, 0, 0)",
+      "background-image": "none"
+     }
+    }
+   },
+   "shown_at_every_width": true,
+   "tested": [
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
+   ]
+  },
+  {
+   "setting": "arrowColourBorderHoverGradient",
+   "part": "sgs-google-reviews__pause::before",
+   "props": [
+    "background-color",
+    "background-image"
+   ],
+   "state": "focus",
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "removed",
+   "values": {
+    "375": {
+     "plain": {
+      "background-color": "rgba(0, 0, 0, 0)",
+      "background-image": "none"
+     },
+     "changed": {
+      "background-color": "rgba(0, 0, 0, 0)",
+      "background-image": "none"
+     }
+    }
+   },
+   "shown_at_every_width": true,
+   "tested": [
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {
@@ -3037,7 +3397,78 @@
    },
    "shown_at_every_width": true,
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
+   ]
+  },
+  {
+   "setting": "arrowColourBorderHoverGradient",
+   "part": "sgs-google-reviews__pause::before",
+   "props": [
+    "background-color",
+    "background-image"
+   ],
+   "state": "hover",
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "768": {
+     "plain": {
+      "background-color": "rgba(0, 0, 0, 0)",
+      "background-image": "none"
+     },
+     "changed": {
+      "background-color": "rgba(0, 0, 0, 0)",
+      "background-image": "linear-gradient(90deg, rgb(19, 87, 155) 0%, rgb(155, 19, 87) 100%)"
+     }
+    },
+    "375": {
+     "plain": {
+      "background-color": "rgba(0, 0, 0, 0)",
+      "background-image": "none"
+     },
+     "changed": {
+      "background-color": "rgba(0, 0, 0, 0)",
+      "background-image": "linear-gradient(90deg, rgb(19, 87, 155) 0%, rgb(155, 19, 87) 100%)"
+     }
+    }
+   },
+   "tested": [
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
+   ]
+  },
+  {
+   "setting": "arrowColourBorderHoverGradient",
+   "part": "sgs-google-reviews__pause::before",
+   "props": [
+    "background-color",
+    "background-image"
+   ],
+   "state": "hover",
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "background-color": "rgba(0, 0, 0, 0)",
+      "background-image": "none"
+     },
+     "changed": {
+      "background-color": "rgba(0, 0, 0, 0)",
+      "background-image": "linear-gradient(90deg, rgb(19, 87, 155) 0%, rgb(155, 19, 87) 100%)"
+     }
+    }
+   },
+   "tested": [
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {
@@ -3084,7 +3515,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {
@@ -3124,7 +3556,8 @@
    },
    "shown_at_every_width": true,
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {
@@ -3164,7 +3597,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {
@@ -3204,7 +3638,8 @@
    },
    "shown_at_every_width": true,
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {
@@ -3244,7 +3679,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {
@@ -3284,7 +3720,8 @@
    },
    "shown_at_every_width": true,
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {
@@ -3324,7 +3761,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {
@@ -3364,7 +3802,8 @@
    },
    "shown_at_every_width": true,
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {
@@ -3404,7 +3843,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {
@@ -3444,7 +3884,8 @@
    },
    "shown_at_every_width": true,
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {
@@ -3484,7 +3925,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {
@@ -3524,7 +3966,8 @@
    },
    "shown_at_every_width": true,
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {
@@ -3564,7 +4007,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {
@@ -3604,7 +4048,8 @@
    },
    "shown_at_every_width": true,
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {
@@ -3644,7 +4089,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {
@@ -3684,7 +4130,8 @@
    },
    "shown_at_every_width": true,
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {
@@ -3724,7 +4171,8 @@
     }
    },
    "tested": [
-    "arrowColourBorderHoverGradient-gradient-v0"
+    "arrowColourBorderHoverGradient-gradient-v0",
+    "arrowColourBorderHoverGradient-text-tiers-v0"
    ]
   },
   {

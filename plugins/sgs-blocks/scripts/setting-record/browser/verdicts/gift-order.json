@@ -1,7 +1,7 @@
 {
  "block": "sgs/gift-order",
- "scriptHash": "8fafa66be03841b4",
- "measured": "2026-12-17, on the local scratch site local-mediatest-srpass running the plugin build of ca51c642f, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "fa73f0a69a968c71",
+ "measured": "2026-12-20, on the local scratch site local-mediatest-srec running the plugin build of a3ff87e7d, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "fieldBackground",
@@ -50,6 +50,68 @@
     "border-color"
    ],
    "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "768": {
+     "plain": {
+      "border-color": "rgb(118, 118, 118)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "rgb(118, 118, 118)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "fieldBorderColour-hex-v0",
+    "fieldBorderColour-text-tiers-v0"
+   ]
+  },
+  {
+   "setting": "fieldBorderColour",
+   "part": "sgs-gift-order__input",
+   "props": [
+    "border-color"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "border-color": "rgb(118, 118, 118)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "fieldBorderColour-hex-v0",
+    "fieldBorderColour-text-tiers-v0"
+   ]
+  },
+  {
+   "setting": "fieldBorderColour",
+   "part": "sgs-gift-order__input",
+   "props": [
+    "border-color"
+   ],
+   "state": null,
    "tiers": [],
    "verdict": "proved",
    "kind": "value",
@@ -80,7 +142,70 @@
     }
    },
    "tested": [
-    "fieldBorderColour-hex-v0"
+    "fieldBorderColour-hex-v0",
+    "fieldBorderColour-text-tiers-v0"
+   ]
+  },
+  {
+   "setting": "fieldBorderColourHover",
+   "part": "sgs-gift-order__input",
+   "props": [
+    "border-color"
+   ],
+   "state": "focus",
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "768": {
+     "plain": {
+      "border-color": "rgb(118, 118, 118)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "rgb(118, 118, 118)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "fieldBorderColourHover-hex-v0",
+    "fieldBorderColourHover-text-tiers-v0"
+   ]
+  },
+  {
+   "setting": "fieldBorderColourHover",
+   "part": "sgs-gift-order__input",
+   "props": [
+    "border-color"
+   ],
+   "state": "focus",
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "border-color": "rgb(118, 118, 118)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "fieldBorderColourHover-hex-v0",
+    "fieldBorderColourHover-text-tiers-v0"
    ]
   },
   {
@@ -120,7 +245,70 @@
     }
    },
    "tested": [
-    "fieldBorderColourHover-hex-v0"
+    "fieldBorderColourHover-hex-v0",
+    "fieldBorderColourHover-text-tiers-v0"
+   ]
+  },
+  {
+   "setting": "fieldBorderColourHover",
+   "part": "sgs-gift-order__input",
+   "props": [
+    "border-color"
+   ],
+   "state": "hover",
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "768": {
+     "plain": {
+      "border-color": "rgb(118, 118, 118)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "rgb(118, 118, 118)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "fieldBorderColourHover-hex-v0",
+    "fieldBorderColourHover-text-tiers-v0"
+   ]
+  },
+  {
+   "setting": "fieldBorderColourHover",
+   "part": "sgs-gift-order__input",
+   "props": [
+    "border-color"
+   ],
+   "state": "hover",
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "border-color": "rgb(118, 118, 118)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "fieldBorderColourHover-hex-v0",
+    "fieldBorderColourHover-text-tiers-v0"
    ]
   },
   {
@@ -160,7 +348,70 @@
     }
    },
    "tested": [
-    "fieldBorderColourHover-hex-v0"
+    "fieldBorderColourHover-hex-v0",
+    "fieldBorderColourHover-text-tiers-v0"
+   ]
+  },
+  {
+   "setting": "fieldBorderRadius",
+   "part": "sgs-gift-order__input",
+   "props": [
+    "border-radius"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "768": {
+     "plain": {
+      "border-radius": "0px"
+     },
+     "changed": {
+      "border-radius": "21px 23px 25px 27px"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-radius": "0px"
+     },
+     "changed": {
+      "border-radius": "3px 5px 7px 9px"
+     }
+    }
+   },
+   "tested": [
+    "fieldBorderRadius-corners-tiers-v0",
+    "fieldBorderRadius-corners-v0"
+   ]
+  },
+  {
+   "setting": "fieldBorderRadius",
+   "part": "sgs-gift-order__input",
+   "props": [
+    "border-radius"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "border-radius": "0px"
+     },
+     "changed": {
+      "border-radius": "3px 5px 7px 9px"
+     }
+    }
+   },
+   "tested": [
+    "fieldBorderRadius-corners-tiers-v0",
+    "fieldBorderRadius-corners-v0"
    ]
   },
   {
@@ -187,7 +438,7 @@
       "border-radius": "0px"
      },
      "changed": {
-      "border-radius": "11px 13px 17px 19px"
+      "border-radius": "21px 23px 25px 27px"
      }
     },
     "375": {
@@ -195,11 +446,12 @@
       "border-radius": "0px"
      },
      "changed": {
-      "border-radius": "11px 13px 17px 19px"
+      "border-radius": "3px 5px 7px 9px"
      }
     }
    },
    "tested": [
+    "fieldBorderRadius-corners-tiers-v0",
     "fieldBorderRadius-corners-v0"
    ]
   },
@@ -210,6 +462,70 @@
     "border-style"
    ],
    "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "768": {
+     "plain": {
+      "border-style": "solid"
+     },
+     "changed": {
+      "border-style": "dashed"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-style": "solid"
+     },
+     "changed": {
+      "border-style": "dashed"
+     }
+    }
+   },
+   "tested": [
+    "fieldBorderStyle-kw-dashed-v0",
+    "fieldBorderStyle-kw-none-v0",
+    "fieldBorderStyle-text-tiers-v0"
+   ]
+  },
+  {
+   "setting": "fieldBorderStyle",
+   "part": "sgs-gift-order__input",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "border-style": "solid"
+     },
+     "changed": {
+      "border-style": "dashed"
+     }
+    }
+   },
+   "tested": [
+    "fieldBorderStyle-kw-dashed-v0",
+    "fieldBorderStyle-kw-none-v0",
+    "fieldBorderStyle-text-tiers-v0"
+   ]
+  },
+  {
+   "setting": "fieldBorderStyle",
+   "part": "sgs-gift-order__input",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
    "tiers": [],
    "verdict": "proved",
    "kind": "value",
@@ -241,7 +557,8 @@
    },
    "tested": [
     "fieldBorderStyle-kw-dashed-v0",
-    "fieldBorderStyle-kw-none-v0"
+    "fieldBorderStyle-kw-none-v0",
+    "fieldBorderStyle-text-tiers-v0"
    ]
   },
   {
@@ -282,7 +599,8 @@
    },
    "tested": [
     "fieldBorderStyle-kw-dashed-v0",
-    "fieldBorderStyle-kw-none-v0"
+    "fieldBorderStyle-kw-none-v0",
+    "fieldBorderStyle-text-tiers-v0"
    ]
   },
   {
@@ -316,8 +634,8 @@
     }
    },
    "tested": [
-    "fieldBorderWidth-box-v0",
-    "fieldBorderWidth-box-tiers-v0"
+    "fieldBorderWidth-box-tiers-v0",
+    "fieldBorderWidth-box-v0"
    ]
   },
   {
@@ -343,8 +661,8 @@
     }
    },
    "tested": [
-    "fieldBorderWidth-box-v0",
-    "fieldBorderWidth-box-tiers-v0"
+    "fieldBorderWidth-box-tiers-v0",
+    "fieldBorderWidth-box-v0"
    ]
   },
   {
@@ -384,8 +702,8 @@
     }
    },
    "tested": [
-    "fieldBorderWidth-box-v0",
-    "fieldBorderWidth-box-tiers-v0"
+    "fieldBorderWidth-box-tiers-v0",
+    "fieldBorderWidth-box-v0"
    ]
   },
   {
@@ -406,7 +724,7 @@
       "border-width": "2px"
      },
      "changed": {
-      "border-width": "11px 13px 17px 19px"
+      "border-width": "21px 23px 25px 27px"
      }
     },
     "375": {
@@ -414,13 +732,13 @@
       "border-width": "2px"
      },
      "changed": {
-      "border-width": "11px 13px 17px 19px"
+      "border-width": "3px 5px 7px 9px"
      }
     }
    },
    "tested": [
-    "fieldBorderWidth-box-v0",
-    "fieldBorderWidth-box-tiers-v0"
+    "fieldBorderWidth-box-tiers-v0",
+    "fieldBorderWidth-box-v0"
    ]
   },
   {
@@ -441,13 +759,13 @@
       "border-width": "2px"
      },
      "changed": {
-      "border-width": "11px 13px 17px 19px"
+      "border-width": "3px 5px 7px 9px"
      }
     }
    },
    "tested": [
-    "fieldBorderWidth-box-v0",
-    "fieldBorderWidth-box-tiers-v0"
+    "fieldBorderWidth-box-tiers-v0",
+    "fieldBorderWidth-box-v0"
    ]
   },
   {
@@ -474,7 +792,7 @@
       "border-width": "2px"
      },
      "changed": {
-      "border-width": "11px 13px 17px 19px"
+      "border-width": "21px 23px 25px 27px"
      }
     },
     "375": {
@@ -482,13 +800,13 @@
       "border-width": "2px"
      },
      "changed": {
-      "border-width": "11px 13px 17px 19px"
+      "border-width": "3px 5px 7px 9px"
      }
     }
    },
    "tested": [
-    "fieldBorderWidth-box-v0",
-    "fieldBorderWidth-box-tiers-v0"
+    "fieldBorderWidth-box-tiers-v0",
+    "fieldBorderWidth-box-v0"
    ]
   },
   {
@@ -628,7 +946,8 @@
     }
    },
    "tested": [
-    "giftFieldPadding-box-tiers-v0"
+    "giftFieldPadding-box-tiers-v0",
+    "giftFieldPadding-box-v0"
    ]
   },
   {
@@ -654,7 +973,8 @@
     }
    },
    "tested": [
-    "giftFieldPadding-box-tiers-v0"
+    "giftFieldPadding-box-tiers-v0",
+    "giftFieldPadding-box-v0"
    ]
   },
   {
@@ -694,7 +1014,8 @@
     }
    },
    "tested": [
-    "giftFieldPadding-box-tiers-v0"
+    "giftFieldPadding-box-tiers-v0",
+    "giftFieldPadding-box-v0"
    ]
   },
   {

@@ -1,7 +1,7 @@
 {
  "block": "sgs/audio",
- "scriptHash": "5835e13f86f38866",
- "measured": "2026-12-17, on the local scratch site local-mediatest-srpass running the plugin build of ca51c642f, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "c1a5320f3fd16946",
+ "measured": "2026-12-20, on the local scratch site local-mediatest-srec running the plugin build of a3ff87e7d, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "playerStyle",
