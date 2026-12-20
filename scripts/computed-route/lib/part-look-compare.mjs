@@ -62,6 +62,7 @@ const REASON = {
 	unpaired: 'the part has a locator and the draft has no element for it',
 	noDifference: 'no draft difference (the draft shows the same value at every width)',
 	initial: 'no draft difference (the draft value is the CSS initial of the look)',
+	hoverMotion: 'the draft\'s hover moves the button sideways: the part\'s motion hover holds it, not a lift distance',
 	absent: 'the draft shows no element for the part at 1440',
 	conflict: 'the part\'s instances differ in the draft, so nothing is written',
 	shape: 'the setting cannot hold the draft\'s value',

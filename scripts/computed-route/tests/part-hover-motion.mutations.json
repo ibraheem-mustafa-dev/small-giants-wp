@@ -1,0 +1,23 @@
+[
+	{"file": "lib/fill-builtin-button.mjs", "find": "if ( Math.abs( x ) >= 1 ) {", "replace": "if ( false ) {", "why": "a sideways hover is held as a lift distance again, dropping the sideways move"},
+	{"file": "lib/fill-builtin-button.mjs", "find": "return up >= 1 ? { owner: 'distance', up } : { owner: 'none' };", "replace": "return { owner: 'none' };", "why": "a straight-up lift is no distance"},
+	{"file": "lib/fill-builtin-button.mjs", "find": "return up >= 1 ? { owner: 'distance', up } : { owner: 'none' };", "replace": "return up >= 1 ? { owner: 'distance', up } : { owner: 'motion', x, y };", "why": "a still hover or a press straight down becomes a motion hover"},
+	{"file": "lib/fill-builtin-button.mjs", "find": "if ( 'motion' === got.owner ) {", "replace": "if ( 'motion' === got.owner && false ) {", "why": "a move the motion hover holds also writes the distance, so both write the move"},
+	{"file": "lib/fill-builtin-button.mjs", "find": "code: made.motion ? 'hoverMotion' : 'noDifference' };", "replace": "code: 'noDifference' };", "why": "the unwritten distance is reported as a draft with no difference"},
+	{"file": "lib/fill-builtin-button.mjs", "find": "made.motion && ( entry.motion = made.motion );", "replace": "", "why": "the button record does not carry the move the motion hover holds"},
+	{"file": "lib/part-look-hover-css.mjs", "find": "'transform' === property ? { rest: resting } : {}", "replace": "{}", "why": "a hover move row does not carry the part's resting transform"},
+	{"file": "lib/part-hover-motion.mjs", "find": "const [ x, y ] = [ n2( to.x - from.x ), n2( to.y - from.y ) ];", "replace": "const [ x, y ] = [ n2( to.x ), n2( to.y ) ];", "why": "the move is the hovered transform, not the change from the resting one"},
+	{"file": "lib/part-hover-motion.mjs", "find": "if ( ! rest ) {", "replace": "if ( false ) {", "why": "copies resting in different transforms are written as one move"},
+	{"file": "lib/part-hover-motion.mjs", "find": "w in at && at[ w ] !== at[ WIDEST ] && ( tiers[ tier ] = at[ w ] );", "replace": "", "why": "a tablet or mobile move that differs is lost"},
+	{"file": "lib/part-hover-motion.mjs", "find": "! l.still && targets.has( l.part )", "replace": "targets.has( l.part )", "why": "a look the draft leaves still is written as a move"},
+	{"file": "lib/part-hover-motion.mjs", "find": "! l.still && targets.has( l.part )", "replace": "! l.still", "why": "a part that is no motion target is written as a motion hover"},
+	{"file": "lib/part-hover-motion.mjs", "find": "'hover' === l.state && 'transform' === l.property && ! l.still", "replace": "'transform' === l.property && ! l.still", "why": "a press is written as a hover"},
+	{"file": "lib/part-hover-motion.mjs", "find": "undefined !== node.attributes?.[ `${ button.prefix }HoverLiftDistance` ]", "replace": "false", "why": "a button whose lift distance is set also gets the motion hover, so both write the move"},
+	{"file": "lib/part-hover-motion.mjs", "find": "rows.forEach( ( r ) => out.taken.add( r ) );", "replace": "", "why": "a part whose motion hover is written is painted a second time by the CSS writer"},
+	{"file": "lib/part-hover-motion.mjs", "find": "if ( 1 !== recs.length || ! moving.length ) {", "replace": "if ( ! moving.length ) {", "why": "two copies of the block get one copy's hover"},
+	{"file": "lib/part-hover-motion.mjs", "find": "mine.forEach( ( r ) => out.taken.add( r ) );", "replace": "", "why": "the rows written as a motion hover are written as CSS too"},
+	{"file": "lib/part-hover-motion.mjs", "find": "! left && looks.filter(", "replace": "looks.filter(", "why": "the resting transition a colour hover still needs is taken away"},
+	{"file": "lib/part-hover-motion.mjs", "find": "list.find( ( e ) => /^(transform|translate)\\s/.test( e ) ) ?? list.find( ( e ) => /^all\\s/.test( e ) )", "replace": "list[ 0 ]", "why": "the timing is read from another property's transition"},
+	{"file": "lib/part-hover-motion.mjs", "find": "timing ), tiers:", "replace": "{} ), tiers:", "why": "the draft's timing is dropped from the hover"},
+	{"file": "fill.mjs", "find": "partCssWrites( { looks: partModes.cssLooks.filter( ( l ) => ! partHover.taken.has( l ) ),", "replace": "partCssWrites( { looks: partModes.cssLooks,", "why": "the CSS writer paints the move the motion hover holds"}
+]

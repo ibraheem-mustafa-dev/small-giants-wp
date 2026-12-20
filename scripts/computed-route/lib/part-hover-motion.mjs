@@ -1,0 +1,148 @@
+// The hover move of a part a block draws inside itself (a buy box's Add to bag button), written as the part's sgsMotion hover.
+// A part is located by the part-look reader, not paired with a node, so lib/fill-motion.mjs finds no node for the draft element that moves,
+// and a move no setting holds fell to the Additional CSS box. The universal motion panel already holds it: every part a block lists as a
+// motion target (the framework database's motion targets, `what-paints.py <block> --prop transform --state hover`) takes a hover with
+// translateX, translateY and its timing, per device. lib/part-look-hover-css.mjs::hoverLooks reads each part's hover transform as a row
+// (state 'hover', property 'transform', `draft` the hovered transform per width and `rest` the resting one); this module turns the rows of a
+// motion target into that hover and returns the rows it took, so the CSS writer leaves them.
+// One owner per move: a built-in kit button's straight-up lift is its `<prefix>HoverLiftDistance` (lib/fill-builtin-button.mjs::hoverMoveOwner
+// says which of the two holds a move, and leaves the distance unwritten for the motion hover's), so no row arrives here for a move the
+// distance holds, a matched preset gives, or an element whose hover the node's motion document already holds; a part whose distance is set
+// is left alone too. Only a pure translation is a move (a scale or rotation stays a CSS row), and the move is the change from the part's
+// resting transform.
+// Pure but for `flat` (the node's attributes get the document): the same entry points as lib/part-look-entrance.mjs.
+import { elementMotion } from './fill-motion-element.mjs';
+import { writeNode } from './fill-motion.mjs';
+import { declaredButtons, transformShape } from './fill-builtin-button.mjs';
+import { clientPalette, clientTokens, tokenTypes } from './motion-tokens.mjs';
+import { splitList } from './fill-state-motion.mjs';
+
+const WIDEST = 1440;
+const TIERS = { tablet: 768, mobile: 375 };
+const n2 = ( n ) => Math.round( n * 100 ) / 100;
+const ms = ( t ) => ( /ms$/.test( t ) ? parseFloat( t ) : Math.round( parseFloat( t ) * 1000 ) );
+const EASING = /cubic-bezier\([^)]*\)|steps\([^)]*\)|ease-in-out|ease-in|ease-out|ease|linear|step-start|step-end/;
+
+// A computed transform text (or the row's `translate(x, y)` text) as its pure translation { x, y }, or null where it is no pure translation.
+// Computed text is a matrix; the row's own text is `translate(Xpx, Ypx)` or `none`.
+export function moveOf( text ) {
+	const t = String( text ?? 'none' ).trim();
+	const m = /^translate\(\s*(-?[\d.]+)px\s*,\s*(-?[\d.]+)px\s*\)$/.exec( t );
+	if ( m ) {
+		return { x: parseFloat( m[ 1 ] ), y: parseFloat( m[ 2 ] ) };
+	}
+	const shape = transformShape( t );
+	return shape?.pure ? { x: shape.tx, y: shape.ty } : null;
+}
+
+// The duration, delay and easing a computed `transition` text gives the transform: its own entry, else the `all` one. {} where it names neither.
+export function transitionOf( text ) {
+	const list = splitList( text );
+	const entry = list.find( ( e ) => /^(transform|translate)\s/.test( e ) ) ?? list.find( ( e ) => /^all\s/.test( e ) );
+	if ( ! entry ) {
+		return {};
+	}
+	const times = [ ...entry.matchAll( /(?<![\w.-])(\d*\.?\d+(?:ms|s))(?![\w-])/g ) ].map( ( x ) => ms( x[ 1 ] ) );
+	return { ...( times.length ? { duration_ms: times[ 0 ], delay_ms: times[ 1 ] ?? 0 } : {} ), ...( EASING.test( entry ) ? { easing: EASING.exec( entry )[ 0 ] } : {} ) };
+}
+
+// The hover look of one row: { base (the widest width's move as a record's `to` text), tiers ({ tablet, mobile }: a move text, or null where the
+// part stays still at that width; only a width that differs) } or { gap } where the row's moves cannot be held. A move is the hovered transform
+// less the resting one.
+export function hoverMoves( row ) {
+	const rest = row.rest ?? null;
+	if ( ! rest ) {
+		return { gap: 'the part\'s copies rest in different transforms, so their hover is not a move from one resting place' };
+	}
+	const at = {};
+	for ( const w of [ WIDEST, ...Object.values( TIERS ) ] ) {
+		if ( undefined === row.draft?.[ w ] ) {
+			continue;
+		}
+		const [ from, to ] = [ moveOf( rest[ w ] ?? rest[ WIDEST ] ), moveOf( row.draft[ w ] ) ];
+		if ( ! from || ! to ) {
+			return { gap: `the hover transform at ${ w }px (${ row.draft[ w ] }, resting ${ rest[ w ] ?? 'none' }) is not a pure move` };
+		}
+		const [ x, y ] = [ n2( to.x - from.x ), n2( to.y - from.y ) ];
+		at[ w ] = 0 === x && 0 === y ? null : `translate(${ x }px, ${ y }px)`;
+	}
+	if ( ! at[ WIDEST ] ) {
+		return { gap: Object.values( at ).some( Boolean ) ? `the draft moves the part at a narrower width and not at ${ WIDEST }px, and the motion hover layer's base is the widest width` : 'the draft\'s hover moves nothing' };
+	}
+	const tiers = {};
+	for ( const [ tier, w ] of Object.entries( TIERS ) ) {
+		w in at && at[ w ] !== at[ WIDEST ] && ( tiers[ tier ] = at[ w ] );
+	}
+	return { base: at[ WIDEST ], tiers };
+}
+
+const recordOf = ( id, block, target, to, timing ) => ( {
+	id, name: `Hover move of ${ block } ${ target }`, mechanism: 'css-transition', status: 'active', group: 'hover',
+	trigger: { type: 'hover', detail: "the draft's :hover look (part look read)" }, element: { template_tpl_id: null },
+	properties: [ { property: 'transform', from: null, to, ...timing } ],
+} );
+
+// `looks`: lib/fill-part-look-modes.mjs's cssLooks (rows of every surface read); the rest are lib/part-look-entrance.mjs::partEntranceWrites's
+// arguments. Returns { writes, unmapped, notes, taken: Set of the rows written }.
+export function partHoverMotionWrites( { looks, records, template, rawSnapshot, draftCss = [], nodes, flat, refOf, mdb, schema } ) {
+	const out = { writes: [], unmapped: [], notes: [], taken: new Set() };
+	const ctx = { types: tokenTypes( schema ), tokens: clientTokens( rawSnapshot ), palette: clientPalette( rawSnapshot ), css: draftCss, records, template };
+	for ( const block of new Set( ( looks || [] ).map( ( l ) => l.block ) ) ) {
+		const recs = nodes.filter( ( n ) => n.name === block );
+		const targets = new Set( mdb.targetsOf( block ).map( ( t ) => t.target ) );
+		const moving = looks.filter( ( l ) => l.block === block && 'hover' === l.state && 'transform' === l.property && ! l.still && targets.has( l.part ) );
+		if ( 1 !== recs.length || ! moving.length ) {
+			continue;
+		}
+		const node = flat[ recs[ 0 ].index ];
+		const doc = structuredClone( node.attributes?.sgsMotion ?? { v: 1, elements: {} } );
+		doc.elements ??= {};
+		const pending = [];
+		const mine = new Set();
+		for ( const target of new Set( moving.map( ( l ) => l.part ) ) ) {
+			const rows = moving.filter( ( l ) => l.part === target );
+			const where = `${ refOf( node ) } ${ block } ${ target }`;
+			const button = declaredButtons( block ).find( ( b ) => b.part === target );
+			if ( button && undefined !== node.attributes?.[ `${ button.prefix }HoverLiftDistance` ] ) {
+				out.notes.push( `${ where }: the lift distance ${ button.prefix }HoverLiftDistance holds this button's hover, so no motion hover is written` );
+				continue;
+			}
+			if ( doc.elements[ target ]?.hover ) {
+				rows.forEach( ( r ) => out.taken.add( r ) );
+				out.notes.push( `${ where }: the part's motion hover is already written, so the draft's hover move is not written again` );
+				continue;
+			}
+			const moves = rows.map( hoverMoves );
+			if ( 1 !== rows.length || moves[ 0 ].gap ) {
+				out.notes.push( `${ where }: ${ 1 !== rows.length ? 'the part has more than one hover move row' : moves[ 0 ].gap }, so its hover move is written as CSS` );
+				continue;
+			}
+			const [ row, move ] = [ rows[ 0 ], moves[ 0 ] ];
+			const timing = transitionOf( looks.find( ( l ) => l.block === block && l.part === target && 'transition' === l.property && 'rest' === l.state )?.draft?.[ WIDEST ] );
+			const record = { ...recordOf( `PART-HOVER-${ block }-${ target }`, block, target, move.base, timing ), tiers: Object.fromEntries( Object.entries( move.tiers ).map( ( [ k, to ] ) => [ k, to ? recordOf( `PART-HOVER-${ block }-${ target }-${ k }`, block, target, to, timing ) : null ] ) ) };
+			const m = elementMotion( [ record ], { mdb, ctx, sampled: null, target } );
+			m.unmapped.forEach( ( u ) => out.unmapped.push( { node: refOf( node ), block, slot: target, property: 'motion', value: u.record, reason: u.reason } ) );
+			if ( ! m.element.hover ) {
+				continue;
+			}
+			doc.elements[ target ] = { ...( doc.elements[ target ] || {} ), hover: m.element.hover };
+			pending.push( target );
+			mine.add( row );
+			out.notes.push( `${ where }: the draft's hover move ${ move.base } is the part's motion hover${ Object.keys( move.tiers ).length ? ` (${ Object.keys( move.tiers ).join( ', ' ) } differ)` : '' }` );
+		}
+		if ( pending.length ) {
+			const before = out.writes.length;
+			writeNode( recs[ 0 ], doc, pending, { flat, ref: refOf( node ), schema, out, reads: null } );
+			// A document the schema refuses is no hover: its rows stay for the CSS writer.
+			if ( out.writes.length > before ) {
+				mine.forEach( ( r ) => out.taken.add( r ) );
+				// The resting transition of a part whose only hover look was the move is the hover's own timing now.
+				for ( const target of pending ) {
+					const left = looks.some( ( l ) => l.block === block && l.part === target && 'hover' === l.state && ! out.taken.has( l ) );
+					! left && looks.filter( ( l ) => l.block === block && l.part === target && 'transition' === l.property && 'rest' === l.state ).forEach( ( l ) => out.taken.add( l ) );
+				}
+			}
+		}
+	}
+	return out;
+}

@@ -341,7 +341,6 @@ test( 'MUST FAIL: a still draft button (none, an equal translation, a sink, a su
 		[ 'matrix(1, 0, 0, 1, 0, -3)', 'matrix(1, 0, 0, 1, 0, -3)', 'an equal translation' ],
 		[ 'none', 'matrix(1, 0, 0, 1, 0, 4)', 'a sink' ],
 		[ 'none', 'matrix(1, 0, 0, 1, 0, -0.4)', 'a move that rounds to 0px' ],
-		[ 'none', 'matrix(1, 0, 0, 1, 6, 0)', 'a sideways move' ],
 		[ 'none', 'matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)', 'a 3D identity' ],
 	] ) {
 		const r = liftOf( rest, hover );
@@ -349,6 +348,16 @@ test( 'MUST FAIL: a still draft button (none, an equal translation, a sink, a su
 		assert.equal( r.build.settings.flowOpenerHoverLiftDistance.status, 'written', label );
 		assert.equal( r.out.buttons[ 0 ].lift, '0px', label );
 		assert.equal( r.build.writes.find( ( w ) => 'flowOpenerHoverLiftDistance' === w.attr ).draft[ 1440 ], '0px', `${ label }: the recorded draft movement is never negative` );
+	}
+} );
+
+test( 'MUST FAIL: a hover that moves the button sideways writes no distance, not even 0px (the motion hover holds it and 0px would cancel its translate), and says so', () => {
+	for ( const hover of [ 'matrix(1, 0, 0, 1, 6, 0)', 'matrix(1, 0, 0, 1, -3, -3)', 'matrix(1, 0, 0, 1, 3, 4)' ] ) {
+		const r = liftOf( 'none', hover );
+		assert.equal( r.value( 'flowOpenerHoverLiftDistance' ), undefined, hover );
+		assert.equal( r.build.settings.flowOpenerHoverLiftDistance.status, 'not-written', hover );
+		assert.equal( r.build.settings.flowOpenerHoverLiftDistance.code, 'hoverMotion', hover );
+		assert.ok( r.out.buttons[ 0 ].motion, hover );
 	}
 } );
 

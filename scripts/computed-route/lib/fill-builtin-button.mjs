@@ -12,12 +12,14 @@
 //   - the hover look: when no preset matches, the draft's hovered colours go to the part's hover rows (css_state `hover`), the ones equal to the resting colour too;
 //   - the content alignment: `<prefix>ContentAlign` from the button's computed justify-content (a label at one end and a price or note at
 //     the other is space-between), per device, nothing where it is the block's own centre (the draft's `normal` or `center`);
-//   - the hover lift: `<prefix>HoverLiftDistance` from how far the hovered button moves up (the Y translation of its hovered transform
-//     against its resting one), whole px; `0px` for a draft button whose hover was read and does not move up (it stays still where the
-//     site's preset or `default` button token lifts); nothing where the resting or hovered transform is not a pure translation (a scale,
-//     rotation or skew: the lift rule prints `transform:none` on hover and would drop it), or where no hover was read at 1440. A preset
-//     carries no per-button distance, so both are written whether or not a preset matched. Each is written only where the block declares
-//     the attribute (`names`).
+//   - the hover lift: `<prefix>HoverLiftDistance` from how far the hovered button moves straight up (the Y translation of its hovered
+//     transform against its resting one), whole px; `0px` for a draft button whose hover was read and goes nowhere (it stays still where the
+//     site's preset or `default` button token lifts). A hover that moves the button sideways, or up and sideways, is no distance: the
+//     setting is left unwritten (code `hoverMotion`, the move on the entry's `motion`) and the part's sgsMotion hover holds it
+//     (lib/part-hover-motion.mjs; hoverMoveOwner is the one rule that says which). Nothing is written where the resting or hovered transform
+//     is not a pure translation (a scale, rotation or skew: the lift rule prints `transform:none` on hover and would drop it), or where no hover
+//     was read at 1440. A preset carries no per-button distance, so a distance is written whether or not a preset matched. Each is written only
+//     where the block declares the attribute (`names`).
 // A part the draft does not draw, a preset choice the database does not hold for the part, or draft instances that disagree
 // write nothing here. Pure: the block's rows, the part-look build and the reads in, the build adjusted and notes out.
 import fs from 'node:fs';
@@ -107,28 +109,51 @@ export function contentAlignWrite( { attr, part, instances, explicit = false, ow
 	return Object.keys( tiers ).length ? { write: { attr, value: tiers, part, property: 'justify-content', draft, defaultNotRead: true } } : { skip: `the draft aligns the button's content as the block does of its own (${ own })` };
 }
 
-// The `<prefix>HoverLiftDistance` write of a part: whole px the hovered button moves up from its resting place at 1440. { write } or { skip }.
+// Who holds a hovered button's move, from its resting and hovered transforms (computed text): one rule for the kit's lift distance and for the
+// part's motion hover, so the two never both write one move.
+//   - { owner: 'distance', up }: a move straight up, whole px: `<prefix>HoverLiftDistance` (the kit's lift; it prints `translate:0 -Npx`);
+//   - { owner: 'motion', x, y }: a move with a sideways part, with or without a vertical one (px, y up is negative): the part's sgsMotion
+//     hover (lib/part-hover-motion.mjs), because a lift distance moves a button straight up and writing its vertical part alone would drop
+//     the rest. A distance of 0 would also print `translate:none` and cancel the motion hover's own `translate`, so none is written;
+//   - { owner: 'none' }: a hover that goes nowhere up or sideways (still, or a press straight down): the distance's 0px, so the site's own
+//     default lift stays off the button;
+//   - { owner: 'scaled' }: a scale, rotation or skew: neither (the lift rule prints `transform:none` and would drop it);
+//   - { owner: 'unread' }: a transform the route cannot read.
+export function hoverMoveOwner( resting, hovered ) {
+	const [ rest, hover ] = [ transformShape( resting ), transformShape( hovered ) ];
+	if ( ! rest || ! hover ) {
+		return { owner: 'unread' };
+	}
+	if ( ! rest.pure || ! hover.pure ) {
+		return { owner: 'scaled' };
+	}
+	const [ x, y ] = [ hover.tx - rest.tx, hover.ty - rest.ty ];
+	const up = Math.round( -y );
+	if ( Math.abs( x ) >= 1 ) {
+		return { owner: 'motion', x: Math.round( x * 100 ) / 100, y: Math.round( y * 100 ) / 100 };
+	}
+	return up >= 1 ? { owner: 'distance', up } : { owner: 'none' };
+}
+
+// The `<prefix>HoverLiftDistance` write of a part: whole px the hovered button moves up from its resting place at 1440. { write }, or { skip }
+// with `motion` { x, y } where the part's motion hover holds the move (hoverMoveOwner).
 export function hoverLiftWrite( { attr, part, instance } ) {
 	if ( ! instance?.hover ) {
 		return { skip: `the draft's hovered look was not read at 1440` };
 	}
-	const [ rest, hover ] = [ transformShape( instance.styles?.transform ), transformShape( instance.hover.transform ) ];
-	if ( ! rest || ! hover ) {
+	const got = hoverMoveOwner( instance.styles?.transform, instance.hover.transform );
+	if ( 'unread' === got.owner ) {
 		return { skip: 'the hovered transform is not a translation the route reads' };
 	}
 	// The lift rule prints `transform:none` on hover (cancelling the site token's own hover transform), which would drop a scale, rotation or skew.
-	if ( ! rest.pure || ! hover.pure ) {
+	if ( 'scaled' === got.owner ) {
 		return { skip: `a lift distance cannot hold the draft's scaling hover (resting transform ${ instance.styles?.transform || 'none' }, hovered ${ instance.hover.transform })` };
 	}
-	// A lift distance moves the button straight up: a hover that moves it up and also sideways (a button that goes up and to the left as
-	// its shadow grows) is no distance it can hold, and writing the vertical part alone would drop the other. A sideways move that
-	// goes nowhere up is no lift: it falls to the 0px below.
-	if ( Math.round( rest.ty - hover.ty ) >= 1 && Math.abs( hover.tx - rest.tx ) >= 1 ) {
-		return { skip: `a lift distance moves the button straight up, and the draft's hover also moves it ${ Math.round( Math.abs( hover.tx - rest.tx ) ) }px sideways (resting transform ${ instance.styles?.transform || 'none' }, hovered ${ instance.hover.transform })` };
+	if ( 'motion' === got.owner ) {
+		return { skip: `a lift distance moves the button straight up, and the draft's hover also moves it sideways (by ${ got.x }px across and ${ got.y }px down, resting transform ${ instance.styles?.transform || 'none' }, hovered ${ instance.hover.transform }): the part's motion hover holds that move`, motion: { x: got.x, y: got.y } };
 	}
 	// A button that does not move up writes 0px: it stays still where the site's preset or `default` token lifts.
-	const up = Math.round( rest.ty - hover.ty );
-	return { write: { attr, value: up >= 1 ? `${ Math.min( up, 24 ) }px` : '0px', part, property: 'transform (hover)', draft: { 1440: `${ Math.max( up, 0 ) }px` }, defaultNotRead: true } };
+	return { write: { attr, value: 'distance' === got.owner ? `${ Math.min( got.up, 24 ) }px` : '0px', part, property: 'transform (hover)', draft: { 1440: `${ got.up ?? 0 }px` }, defaultNotRead: true } };
 }
 
 let declaredIndex = null;
@@ -192,7 +217,7 @@ function hoverWrite( { row, instance, snapshot, names, log } ) {
 //   reads: { part: { width: [ { styles, hover } ] } } (the part-look reads, each instance carrying `hover` when hovered);
 //   presets: settings.custom.buttonPresets of the client's raw snapshot; snapshot: the normalised snapshot;
 //   buttons: the declared buttons (declaredButtons; a test passes its own); schemaOf: block.json attributes (lib/fill-preset.mjs).
-// Returns { notes, buttons: [ { prefix, part, preset: variant|null, dropped: [ attr ], hover: [ attr ], misses, contentAlign: value|null, lift: '<n>px'|null } ] }.
+// Returns { notes, buttons: [ { prefix, part, preset: variant|null, dropped: [ attr ], hover: [ attr ], misses, contentAlign: value|null, lift: '<n>px'|null, motion: { x, y }|null } ] }.
 export function applyBuiltinButtons( { block, build, rows, names, db, reads, presets, snapshot, buttons = declaredButtons( block ), schemaOf } ) {
 	const out = { notes: [], buttons: [] };
 	const choices = buttons.length ? ( presetChoices( db, presets || {}, schemaOf )[ block ] || [] ) : [];
@@ -204,7 +229,7 @@ export function applyBuiltinButtons( { block, build, rows, names, db, reads, pre
 			continue;
 		}
 		const choice = choices.find( ( c ) => c.attr === `${ prefix }Style` && c.part === part );
-		const entry = { prefix, part, preset: null, dropped: [], hover: [], misses: {}, contentAlign: null, lift: null };
+		const entry = { prefix, part, preset: null, dropped: [], hover: [], misses: {}, contentAlign: null, lift: null, motion: null };
 		out.buttons.push( entry );
 		// The content alignment and the hover lift: one owner here, whether or not a preset matches and whether or not the part-look pass
 		// wrote the setting from its own row (the hover row is a state setting it does not read).
@@ -221,7 +246,8 @@ export function applyBuiltinButtons( { block, build, rows, names, db, reads, pre
 				build.settings[ attr ] = { status: 'written', reason: null, part, code: 'ContentAlign' === base ? 'contentAlign' : 'hoverLift' };
 				entry[ 'ContentAlign' === base ? 'contentAlign' : 'lift' ] = made.write.value;
 			} else {
-				build.settings[ attr ] = { status: 'not-written', reason: made.skip, part, code: 'noDifference' };
+				build.settings[ attr ] = { status: 'not-written', reason: made.skip, part, code: made.motion ? 'hoverMotion' : 'noDifference' };
+				made.motion && ( entry.motion = made.motion );
 			}
 		}
 		const id = part;

@@ -112,6 +112,7 @@ import { listGapWrites, HOW as PASS_LIST_GAP } from './lib/fill-list-gap.mjs';
 import { stripCardWrites, stripRule, HOW as PASS_STRIP_CARD } from './lib/fill-strip-card.mjs';
 import { filterBandWrites, HOW as PASS_FILTER_BAND } from './lib/fill-filter-band.mjs';
 import { partEntranceWrites } from './lib/part-look-entrance.mjs';
+import { partHoverMotionWrites } from './lib/part-hover-motion.mjs';
 import { answersOf, lostMessage, pairedByFill, partLookModeWrites, partLookRefusals, siteOptionsOf, unansweredByFill } from './lib/fill-part-look-modes.mjs';
 import { blockSchema, defaultPaint, LOOSE } from './lib/resolve.mjs';
 import { motionDb } from './lib/motion-db.mjs';
@@ -580,6 +581,12 @@ export async function fillSurface( o ) {
 		result.writes.push( ...partEntrance.writes );
 		result.unmapped.push( ...partEntrance.unmapped );
 		result.notes.push( ...partEntrance.notes );
+		// A hover move of a located part that is a motion target (a buy box's Add to bag button moving sideways), as the part's motion hover, where no
+		// lift distance or preset holds it (lib/part-hover-motion.mjs). The rows it takes are left out of the part CSS below.
+		const partHover = partHoverMotionWrites( { looks: partModes.cssLooks, records: intakeParts.records, template: templateOf( facts ), rawSnapshot, draftCss: draftCssOf( o.draftDir, o.draftIndex ), nodes, flat, refOf, mdb: motionDb( db ), schema: loadMotionSchema() } );
+		result.writes.push( ...partHover.writes );
+		result.unmapped.push( ...partHover.unmapped );
+		result.notes.push( ...partHover.notes );
 		// A draft element carrying a scroll-reveal mark takes the token entrance where no record gave it one (lib/fill-reveal-marks.mjs).
 		const revealed = revealMarkWrites( { nodes, flat, refOf, inventory, mdb: motionDb( db ), schema: loadMotionSchema() } );
 		result.writes.push( ...revealed.writes );
@@ -685,7 +692,7 @@ export async function fillSurface( o ) {
 		// The looks of the parts a block prints itself that no setting holds (an account's order page), on the part's own class
 		// (lib/fill-part-css.mjs), and the signed-in width of a page whose signed-out view is narrower (lib/fill-signed-in-width.mjs).
 		const signedWidth = signedInWidthWrites( { signedIn: partModes.signedIn, signedOut: partModes.signedOut, nodes, flat, refOf } );
-		const partCss = partCssWrites( { looks: partModes.cssLooks, layouts: partModes.layouts, nodes, flat, refOf, reads, db, snapshot, unmapped: result.unmapped, cap: PAGE_CAP_BYTES - residual.bytes - Buffer.byteLength( signedWidth.gaps.map( ( g ) => g.css ).join( '' ) ) } );
+		const partCss = partCssWrites( { looks: partModes.cssLooks.filter( ( l ) => ! partHover.taken.has( l ) ), layouts: partModes.layouts, nodes, flat, refOf, reads, db, snapshot, unmapped: result.unmapped, cap: PAGE_CAP_BYTES - residual.bytes - Buffer.byteLength( signedWidth.gaps.map( ( g ) => g.css ).join( '' ) ) } );
 		result.writes.push( ...partCss.writes, ...signedWidth.writes );
 		result.settled.push( ...passSettled( result.unmapped, partCss.unmapped, PASS_PART_CSS, partCss.answered ) );
 		result.unmapped = partCss.unmapped;

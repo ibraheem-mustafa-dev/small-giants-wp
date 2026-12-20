@@ -123,7 +123,10 @@ export function hoverLooks( { block, reads, selectors = {}, beyond = {}, held = 
 		const agreed = values.filter( ( [ property, v ] ) => v && ! worn( part, property, v ) );
 		// A hover worn from another part (`like`) changes through that part's settings, whose transition reaches this part only where a preset paints it.
 		const wears = values.some( ( [ property, v ] ) => v && worn( part, property, v ) ) && ! timed( entryOf( part ).like );
-		agreed.forEach( ( [ property, draft ] ) => put( part, property, draft ) );
+		// A hovered transform is absolute: the part's resting transform goes with it (`rest`, per width, null where the copies differ), so a writer
+		// that holds the move as a change from rest (lib/part-hover-motion.mjs) can tell a move from a transform the part already wears.
+		const resting = agreed.some( ( [ property ] ) => 'transform' === property ) ? valuesOf( part, hovering, ( i ) => i.styles, [ 'transform' ] )[ 0 ][ 1 ] : null;
+		agreed.forEach( ( [ property, draft ] ) => put( part, property, draft, 'transform' === property ? { rest: resting } : {} ) );
 		agreed.length && moves.set( part, new Set( agreed.map( ( [ p ] ) => p ) ) );
 		const mine = held( part );
 		const eased = agreed.length || wears || HOVER_LOOKS.some( ( p ) => mine.has( p ) && all.some( ( i ) => i.hovered.changed.includes( p ) ) );

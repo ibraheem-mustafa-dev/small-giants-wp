@@ -98,13 +98,15 @@ test( 'control: with no other part on the surface, or one outside the shared anc
 } );
 
 const inst = ( transform, hoverTransform ) => ( { styles: { transform }, hover: { transform: hoverTransform } } );
-test( 'a hover that moves the button straight up is a lift distance, one that also moves it sideways is not, and a still hover is 0px', () => {
+test( 'a hover that moves the button straight up is a lift distance, one that also moves it sideways goes to the motion hover, and a still hover is 0px', () => {
 	assert.equal( hoverLiftWrite( { attr: 'x', part: 'p', instance: inst( 'none', 'matrix(1, 0, 0, 1, 0, -3)' ) } ).write.value, '3px' );
 	assert.equal( hoverLiftWrite( { attr: 'x', part: 'p', instance: inst( 'none', 'none' ) } ).write.value, '0px' );
 	const side = hoverLiftWrite( { attr: 'x', part: 'p', instance: inst( 'none', 'matrix(1, 0, 0, 1, -3, -3)' ) } );
 	assert.equal( side.write, undefined );
-	assert.match( side.skip, /3px sideways/ );
-	assert.equal( hoverLiftWrite( { attr: 'x', part: 'p', instance: inst( 'none', 'matrix(1, 0, 0, 1, 6, 0)' ) } ).write.value, '0px', 'a sideways move that goes nowhere up is no lift' );
+	assert.match( side.skip, /by -3px across/ );
+	assert.deepEqual( side.motion, { x: -3, y: -3 }, 'the part\'s motion hover holds it' );
+	const across = hoverLiftWrite( { attr: 'x', part: 'p', instance: inst( 'none', 'matrix(1, 0, 0, 1, 6, 0)' ) } );
+	assert.deepEqual( [ across.write, across.motion ], [ undefined, { x: 6, y: 0 } ], 'a sideways move that goes nowhere up is the motion hover\'s, not a 0px lift that would cancel it' );
 	assert.equal( hoverLiftWrite( { attr: 'x', part: 'p', instance: inst( 'matrix(1, 0, 0, 1, 2, 0)', 'matrix(1, 0, 0, 1, 2, -3)' ) } ).write.value, '3px', 'a resting offset that the hover keeps is no sideways move' );
 } );
 
