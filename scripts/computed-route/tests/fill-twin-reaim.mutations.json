@@ -1,0 +1,26 @@
+[
+ {
+  "file": "lib/fill-twin-reaim.mjs",
+  "find": "'' !== ( row.slot ?? '' ) ||",
+  "replace": "",
+  "why": "a row read on a part would be re-aimed from its own part"
+ },
+ {
+  "file": "lib/fill-twin-reaim.mjs",
+  "find": "|| row.state ||",
+  "replace": "||",
+  "why": "a hover row would be raised as a resting rule"
+ },
+ {
+  "file": "lib/fill-twin-reaim.mjs",
+  "find": "! /^unpaired-part:/.test( String( row.reason ?? '' ) )",
+  "replace": "false",
+  "why": "any refusal would be re-aimed"
+ },
+ {
+  "file": "lib/fill-twin-reaim.mjs",
+  "find": "&& ! rootTwinProps( cal, rec, t ).has( prop )",
+  "replace": "",
+  "why": "a property the part reads itself would be raised twice"
+ }
+]

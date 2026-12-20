@@ -50,6 +50,7 @@ import { signedInWidthWrites, HOW as PASS_SIGNED_IN } from './lib/fill-signed-in
 import { hostHoldsWrites } from './lib/fill-host-holds.mjs';
 import { itemToneWrites } from './lib/fill-item-tones.mjs';
 import { equalCopyConflicts } from './lib/fill-equal-copies.mjs';
+import { twinReaim } from './lib/fill-twin-reaim.mjs';
 import { panelGapSettled } from './lib/fill-panel-gap.mjs';
 import { headerOpens } from './lib/header-opens.mjs';
 import { stepRungWrites } from './lib/fill-step-rungs.mjs';
@@ -663,6 +664,8 @@ export async function fillSurface( o ) {
 		Object.assign( result, result.settleHeld( result ) );
 		// FR-48-109: what every pass left that no setting can hold is written as scoped Custom CSS on its block, listed rule by
 		// rule, and each distinct block, part and property is a gap row for the framework (lib/fill-residual-css.mjs).
+		// A root row refused for a setting on another part, whose draft element a part of the block shares and no setting of that part paints, is the part's (lib/fill-twin-reaim.mjs).
+		result.unmapped = twinReaim( { unmapped: result.unmapped, nodes, flat, refOf, calFor: nodeCal } ).unmapped;
 		const residual = residualCssWrites( { nodes, flat, refOf, reads, db, unmapped: result.unmapped, writes: result.writes, calFor: nodeCal, snapshot, scope: o.surface, entries: loadLedger( ledgerFile ), facts, rootComponent: intakeParts.rootComponent, opened: !! opener?.state } );
 		addEntries( ledgerFile, residual.ledger );
 		result.writes.push( ...residual.writes );
