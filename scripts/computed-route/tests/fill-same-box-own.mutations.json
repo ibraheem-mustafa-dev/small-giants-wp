@@ -1,0 +1,5 @@
+[
+	{"file": "lib/fill-dimensions.mjs", "find": "const own = calibratedAt( cal, slot, `min-${ prop }` );", "replace": "const own = false;", "why": "a size the part's own minimum setting holds would go to the root, or to another part's"},
+	{"file": "lib/fill-dimensions.mjs", "find": "( perWidth[ w ] + ( here ? 0 : home?.extra[ w ] ?? 0 ) )", "replace": "( perWidth[ w ] + ( home?.extra[ w ] ?? 0 ) )", "why": "the root's border would be added to the part's own size"},
+	{"file": "lib/fill-dimensions.mjs", "find": "home && ! own ? `, written on the root", "replace": "home ? `, written on the root", "why": "the report would name the root for a size written on the part"}
+]

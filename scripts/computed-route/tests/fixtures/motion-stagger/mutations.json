@@ -28,5 +28,9 @@
 	{ "file": "lib/motion-layers.mjs", "find": "const k = held || delaySteps(", "replace": "const k = delaySteps(", "why": "a capped formula would be read in 50ms steps" },
 	{ "file": "lib/fill-motion.mjs", "find": "if ( nodes[ p ] && mdb.opensOf( nodes[ p ].name ).length ) {", "replace": "if ( false ) {", "why": "a block inside a drawer would have no opening to enter on" },
 	{ "file": "lib/fill-motion-element.mjs", "find": "const endless = 'infinite' === r.iterations || Infinity === r.iterations;", "replace": "const endless = false;", "why": "an endless float would be written as an entrance" },
-	{ "file": "lib/fill-motion-element.mjs", "find": "entranceLayer( record, mdb, widestSample( sampled ) || null, named );", "replace": "entranceLayer( record, mdb, sampled?.[ 1440 ] || null, named );", "why": "a drawer only narrow screens open would lose every item's delay" }
+	{ "file": "lib/fill-motion-element.mjs", "find": "entranceLayer( record, mdb, widestSample( sampled ) || null, named );", "replace": "entranceLayer( record, mdb, sampled?.[ 1440 ] || null, named );", "why": "a drawer only narrow screens open would lose every item's delay" },
+	{ "file": "lib/motion-layers.mjs", "find": "const played = measured.playDelay;", "replace": "const played = null;", "why": "a timed delay would stand where the animation states its own" },
+	{ "file": "lib/motion-layers.mjs", "find": "( onStep( played ) && played <= ( k.cap ?? Infinity ) )", "replace": "played <= ( k.cap ?? Infinity )", "why": "another movement's delay would pass for a row's" },
+	{ "file": "lib/motion-layers.mjs", "find": "onStep( played ) && played <= ( k.cap ?? Infinity )", "replace": "onStep( played )", "why": "a delay past the list's maximum would pass for a row's" },
+	{ "file": "lib/motion-layers.mjs", "find": "&& played >= k.offset && (", "replace": "&& (", "why": "a delay below the first row's would pass for a row's" }
 ]

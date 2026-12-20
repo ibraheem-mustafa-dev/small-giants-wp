@@ -102,11 +102,18 @@ const MENU = { elements: {
 const menuNodes = ( slots = { row: '124' } ) => [ node( 0, 'sgs/nav-drawer', '121' ), node( 1, 'sgs/nav-drawer-menu', '122', slots, 0 ), node( 2, 'sgs/container', '178', {}, 0 ) ];
 
 test( 'MUST FAIL: a list in two blocks: the menu that prints its rows staggers them from its first row\'s delay, and the block after it takes its own delay', () => {
-	const { flat } = run( menuNodes(), [ rec( 'A-18', [ '124', '178' ], '140 + i * 55' ) ], MENU, { '1:row': 203, '2:': 480 } );
+	const { flat, out } = run( menuNodes(), [ rec( 'A-18', [ '124', '178' ], '140 + i * 55' ) ], MENU, { '1:row': 203, '2:': 480 } );
 	assert.deepEqual( flat[ 1 ].attributes.sgsMotion.stagger, { apply: true, offset: 195, step: 55 }, 'the second item of the list opens the menu' );
 	assert.deepEqual( [ entranceOf( flat[ 1 ] ).trigger, entranceOf( flat[ 1 ] ).values.from, entranceOf( flat[ 1 ] ).values.delay ], [ 'open', { opacity: 0, translateX: 32 }, undefined ] );
 	assert.equal( entranceOf( flat[ 2 ] ).values.delay, 470 );
 	assert.equal( flat[ 0 ].attributes.sgsMotion, undefined );
+	assert.deepEqual( rows( out ), [], 'the rows the menu staggers ask for no entrance of their own' );
+} );
+
+test( 'MUST FAIL: a block inside the menu that is an item of the list keeps its own entrance', () => {
+	const { flat } = run( [ node( 0, 'sgs/nav-drawer-menu', '121' ), node( 1, 'sgs/container', '178', {}, 0 ) ], [ rec( 'A-18', [ '124', '178' ], '140 + i * 55' ) ], template( '121', [ '124', '178' ] ), { '1:': 205 } );
+	assert.deepEqual( flat[ 0 ].attributes.sgsMotion.stagger, { apply: true, offset: 140, step: 55 } );
+	assert.equal( entranceOf( flat[ 1 ] )?.values.delay, 195 );
 } );
 
 test( 'MUST FAIL: a menu takes the stagger of its rows, not of the links inside a row that opens, which are named', () => {
@@ -131,6 +138,7 @@ test( 'a list whose scope (the element the script holds by a ref) is no target o
 	} };
 	const { flat, out } = run( [ node( 0, 'sgs/nav-drawer', '39' ) ], [ rec( 'A-14', [ '70', '87' ], 'Math.min(i * 26, 320)' ) ], tpl );
 	assert.equal( flat[ 0 ].attributes.sgsMotion, undefined );
+	assert.doesNotMatch( rows( out ).join( '\n' ), /is held by sgs\/nav-drawer/, 'the drawer is not blamed for a list with a scope of its own' );
 	assert.equal( rows( out ).filter( ( r ) => r.startsWith( 'A-14' ) ).length, 1, 'the list sits inside this surface, so a run that cannot place it names it' );
 } );
 
@@ -165,4 +173,16 @@ test( 'MUST FAIL: one item\'s delay is the measured one on the list\'s own steps
 	assert.equal( delayOf( { delay_ms: '80 + Math.min(i, 10) * 35' }, at( 470 ) ), 430 );
 	assert.equal( delayOf( { delay_ms: 0, stagger: { ms: 55, base_ms: 140, cap_ms: null } }, at( 210 ) ), 195, 'a literal 0 beside a list stagger is not every item\'s delay' );
 	assert.equal( delayOf( { delay_ms: 240 }, at( 500 ) ), 240 );
+} );
+
+test( 'MUST FAIL: the delay the browser\'s own animation states wins over the timed one, where it lies on the list\'s steps', () => {
+	const list = { delay_ms: '80 + Math.min(i, 10) * 35' };
+	const at = ( playDelay, delayRawMs = 85 ) => ( { playDelay, delayRawMs } );
+	assert.equal( delayOf( list, at( 115 ) ), 115, 'timed a step early on a busy machine' );
+	assert.equal( delayOf( list, at( 430, 396 ) ), 430, 'the list\'s maximum' );
+	assert.equal( delayOf( list, at( 100 ) ), 80, 'an animation off the list\'s steps is another movement: the timed delay stands' );
+	assert.equal( delayOf( list, at( 465, 470 ) ), 430, 'past the maximum is not this list' );
+	assert.equal( delayOf( list, at( 45 ) ), 80, 'below the first item is not this list' );
+	assert.equal( delayOf( list, at( null, 119 ) ), 115, 'none stated: timed' );
+	assert.equal( delayOf( { delay_ms: 'wait' }, at( 73 ) ), 73, 'no list to check against: as stated' );
 } );

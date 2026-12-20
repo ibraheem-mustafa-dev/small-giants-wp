@@ -19,7 +19,7 @@
 	},
 	{
 		"file": "lib/fill-dimensions.mjs",
-		"find": "touched.length || home ? { raise:",
+		"find": "touched.length || ( home && ! here ) ? { raise:",
 		"replace": "false ? { raise:",
 		"why": "an expression is held after the touch-target floor or the root's padding changed the size it states"
 	},

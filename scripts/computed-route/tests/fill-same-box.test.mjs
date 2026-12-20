@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { widthLadderWrites, isLadderRow } from '../lib/fill-width-ladder.mjs';
-import { dimensionWrites } from '../lib/fill-dimensions.mjs';
+import { dimensionWrites, calibratedAt } from '../lib/fill-dimensions.mjs';
 import { calSameBox, layoutHome, innerToRoot } from '../lib/fill-same-box.mjs';
 import { openDb } from '../lib/db.mjs';
 import { fixtureDb } from './fixtures/framework-db.mjs';
@@ -154,6 +154,22 @@ test( 'MUST FAIL WITHOUT THE ROOT ROUTE: a height declared on the root\'s conten
 	assert.match( r.notes[ 0 ], /written on the root/ );
 	const probe = innerToRoot( { rec: w.nodes[ 0 ], target: w.nodes[ 0 ].targets[ 1 ], axis: 'h', reads: w.reads, cal: ROW_CAL } );
 	assert.deepEqual( probe.extra, { 375: 3, 768: 3, 1440: 3 } );
+} );
+
+test( 'MUST FAIL: a declared size on the root\'s content box goes to that part\'s own minimum setting first, as drawn, before the root\'s', () => {
+	const own = { ...calOf( { '': per( () => box( 25 ) ), '.inner': per( () => box( 25 ) ) } ), settings: { innerHeight: { slot: '.inner', property: 'min-height' } } };
+	assert.equal( calibratedAt( own, '.inner', 'min-height' ), true, 'the control: the setting paints the part' );
+	const w = rowWorld();
+	const at = [];
+	const partResolver = ( { prop, draft, slots } ) => {
+		at.push( { prop, slot: slots[ 0 ], draft } );
+		return 'min-height' === prop && '.inner' === slots[ 0 ] ? { status: 'written', writes: [ { attr: 'innerHeight', value: draft[ 1440 ], merge: 'replace' } ], included: draft } : { status: 'gap', gap: 'no-setting', detail: `no ${ prop } setting` };
+	};
+	const r = dimensionWrites( { nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db, unmapped: [ heightRow ], calFor: () => own, scope: 'header', resolver: partResolver, date: '2026-10-23' } );
+	assert.deepEqual( r.unmapped, [] );
+	assert.deepEqual( attrs( w ), { innerHeight: '84px' } );
+	assert.deepEqual( at.at( -1 ), { prop: 'min-height', slot: '.inner', draft: { 375: '72px', 768: '72px', 1440: '84px' } }, 'the part\'s own size, with none of the root\'s border added' );
+	assert.doesNotMatch( r.notes.join( '\n' ), /written on the root/ );
 } );
 
 test( 'MUST FAIL WITHOUT THE SAME-BOX GATE: an inner element calibration measures as another box, or one that does not fill the root, is not the root\'s size', () => {

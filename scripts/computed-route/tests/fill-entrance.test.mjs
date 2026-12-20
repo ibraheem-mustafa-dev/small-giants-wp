@@ -179,6 +179,31 @@ test( 'in a real browser: the sweep scrolls a below-the-fold reveal into view an
 	}
 } );
 
+const PLAY_HTML = `<!doctype html><html><head><meta charset="utf-8"><style>p { height: 20px } .tr { opacity: 0; transition: opacity 200ms 130ms } .tr.on { opacity: 1 }</style></head><body><p class="one">One</p><p class="two">Two</p><p class="tr">Change</p>
+<script>
+const rise = [ { opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' } ];
+setTimeout( () => {
+	document.querySelector( '.one' ).animate( rise, { duration: 200, delay: 115, fill: 'backwards' } );
+	document.querySelector( '.two' ).animate( rise, { duration: 200, delay: 50, fill: 'backwards' } );
+	document.querySelector( '.two' ).animate( [ { filter: 'blur(4px)' }, { filter: 'none' } ], { duration: 200, delay: 90, fill: 'backwards' } );
+	document.querySelector( '.tr' ).classList.add( 'on' );
+}, 100 );
+</script></body></html>`;
+
+test( 'in a real browser: the probe reads the delay the code gave the animation; a transition, or two animations that differ, state none', async () => {
+	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'fill-entrance-play-' ) );
+	fs.writeFileSync( path.join( dir, 'index.html' ), PLAY_HTML );
+	const served = await serveDraft( dir );
+	try {
+		const raw = await sampleEntrances( { url: served.url, jobs: [ 'one', 'two', 'tr' ].map( ( id ) => ( { id, finder: `.${ id }` } ) ), windowMs: 800, sweep: null } );
+		assert.deepEqual( [ raw.one.playDelay, raw.two.playDelay, raw.tr.playDelay ], [ 115, null, null ] );
+		assert.equal( shapeEntrance( raw.one ).playDelay, 115 );
+		assert.ok( null !== raw.tr.end, 'the control: the transition was seen moving' );
+	} finally {
+		await served.close();
+	}
+} );
+
 test( 'MUST FAIL: a backwards fill that jumps to the from-pose and holds through its delay: the jump is the trigger and the hold, to its second change, is the exact delay', () => {
 	const held = shapeEntrance( { seenAt: 0, visibleAt: 2000, first: pose( 1 ), firstChange: RISE, start: 2004, secondAt: 2180, end: 2980, loop: false } );
 	assert.deepEqual( [ held.trigger, held.delayRawMs, held.durationRawMs, held.exactDelay ], [ 'scroll', 160, 816, true ] );

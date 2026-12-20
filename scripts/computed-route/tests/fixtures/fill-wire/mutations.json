@@ -73,9 +73,9 @@
 	},
 	{
 		"file": "lib/fill-dimensions.mjs",
-		"find": "if ( Number.isFinite( scroll ) ) {",
+		"find": "if ( Number.isFinite( room ) ) {",
 		"replace": "if ( false ) {",
-		"why": "the box's scroll height is never read as its content"
+		"why": "the room the box's content takes is never read"
 	},
 	{
 		"file": "lib/skeleton-write-content.mjs",
