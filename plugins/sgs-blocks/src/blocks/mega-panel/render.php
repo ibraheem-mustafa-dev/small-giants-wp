@@ -605,6 +605,12 @@ if ( ! empty( $group_padding_obj ) ) {
 		array( 'container' => $sgs_mm_in_drawer )
 	);
 }
+// groupBgHover: the group tile's own fill while hovered or focused, for EVERY panel style (the same selector the padding override
+// uses). Empty prints nothing.
+$group_bg_hover_decl = sgs_background_paint_decl( (string) ( $attributes['groupBgHover'] ?? '' ), '' );
+if ( '' !== $group_bg_hover_decl ) {
+	$css .= sgs_hover_state_rules( $group_tile_override_sel, $group_bg_hover_decl . ';', ':focus-within' );
+}
 $group_transition_raw = $attributes['groupTransitionDuration'] ?? '';
 if ( is_numeric( $group_transition_raw ) ) {
 	$css .= $group_tile_override_sel . '{transition-duration:' . sgs_flat_duration_ms( $group_transition_raw, 0 ) . 'ms;}';

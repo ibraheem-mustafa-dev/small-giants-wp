@@ -90,4 +90,19 @@ final class MegaPanelGroupTileTest extends TestCase {
 			'the duration rule must precede the reduced-motion block'
 		);
 	}
+
+	public function test_group_hover_background_is_empty_by_default_and_painted_on_the_tile_hover(): void {
+		$json = json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/mega-panel/block.json' ), true );
+		$this->assertSame( 'string', $json['attributes']['groupBgHover']['type'] );
+		$this->assertSame( '', $json['attributes']['groupBgHover']['default'] );
+		$this->assertSame( 'groupBgHover', $json['supports']['sgs']['elements']['group']['states']['hover']['attrMap']['css:background-color'] );
+		$php = (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/mega-panel/render.php' );
+		$this->assertStringContainsString( "\$attributes['groupBgHover']", $php );
+		$this->assertStringContainsString( 'sgs_hover_state_rules( $group_tile_override_sel, $group_bg_hover_decl', $php );
+		$this->assertLessThan(
+			strpos( $php, '@media (prefers-reduced-motion: reduce){' ),
+			strpos( $php, "\$attributes['groupBgHover']" ),
+			'the hover fill must precede the reduced-motion block'
+		);
+	}
 }

@@ -239,6 +239,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		groupBorderColourGradient,
 		groupBorderColourHover,
 		groupBorderColourGradientHover,
+		groupBgHover,
 		iconColour,
 		iconColourGradient,
 		iconColourHover,
@@ -713,6 +714,22 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									setAttributes( {
 										panelBgGradient: val ?? '',
 									} ),
+							},
+						],
+					},
+					{
+						// Painted on the group tile's hover and focus-within state in
+						// every panel style (render.php); empty paints nothing.
+						key: 'groupBackgroundHover',
+						label: __( 'Group background', 'sgs-blocks' ),
+						states: [
+							{
+								key: 'hover',
+								label: __( 'Hover', 'sgs-blocks' ),
+								value: groupBgHover,
+								onChange: ( val ) =>
+									setAttributes( { groupBgHover: val ?? '' } ),
+								linked: true,
 							},
 						],
 					},
