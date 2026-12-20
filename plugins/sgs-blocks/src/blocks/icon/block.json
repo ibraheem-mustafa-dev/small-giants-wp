@@ -174,9 +174,9 @@
 						"css:background-color": "signedInDotColour",
 						"css:width": "signedInDotSize",
 						"css:top": "signedInDotTop",
-						"css:border-color": "signedInDotRingColour",
-						"css:border-width": "signedInDotRingWidth",
-						"css:margin": "signedInDotRight"
+						"css:right": "signedInDotRight",
+						"css:box-shadow": "signedInDotShadow",
+						"css:box-shadow-color": "signedInDotShadowColour"
 					},
 					"_note": "A dot on the icon shape. The element always prints while showSignedInDot is on; style.css shows it only under body.logged-in, so a cached logged-out page needs no per-visitor HTML."
 				}
@@ -607,17 +607,17 @@
 		"signedInDotRight": {
 			"type": "object",
 			"default": {},
-			"description": "Distance of the signed-in dot from the end edge of the icon shape per device. Unset = 0."
+			"description": "Distance of the signed-in dot from the right edge of the icon shape per device. Unset = 0 from the end edge."
 		},
-		"signedInDotRingColour": {
+		"signedInDotShadow": {
 			"type": "string",
 			"default": "",
-			"description": "Colour of the ring around the signed-in dot. Unset = no ring."
+			"description": "Shadow of the signed-in dot: a theme shadow preset slug, or layers (x y blur spread). A ring is spread alone (0 0 0 2px). Colour is signedInDotShadowColour. Empty draws none."
 		},
-		"signedInDotRingWidth": {
+		"signedInDotShadowColour": {
 			"type": "string",
 			"default": "",
-			"description": "Width of the ring around the signed-in dot. Unset = 2px."
+			"description": "The dot shadow's colour: site, a palette slug or hex, with an optional N% opacity."
 		}
 	},
 	"editorScript": "file:./index.js",

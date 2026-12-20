@@ -236,5 +236,27 @@
       "state": null,
       "why": "The sign-in form's button row is a wrapping flex row, not a grid, for `beside-button` and `button-row-end` (commit 0982bada4), so the link drops under the button where there is no room for both."
     }
+  ],
+  "sgs/icon": [
+    {
+      "setting": "signedInDotRingColour",
+      "part": "sgs-icon__dot",
+      "props": [
+        "border-color",
+        "border-style",
+        "border-width"
+      ],
+      "state": null,
+      "why": "The signed-in dot's ring is drawn by one shadow setting (signedInDotShadow with signedInDotShadowColour), the form every other shadow in the framework takes, so a draft's ring or drop shadow lands on it whole; no site saved the ring settings."
+    },
+    {
+      "setting": "signedInDotRingColour",
+      "part": "sgs-icon__dot",
+      "props": [
+        "box-sizing"
+      ],
+      "state": null,
+      "why": "The signed-in dot's ring is drawn by one shadow setting (signedInDotShadow with signedInDotShadowColour), the form every other shadow in the framework takes, so a draft's ring or drop shadow lands on it whole; no site saved the ring settings."
+    }
   ]
 }

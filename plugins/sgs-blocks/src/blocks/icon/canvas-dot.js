@@ -1,9 +1,10 @@
 /**
  * sgs/icon canvas: the signed-in dot preview. The editor user is always signed in, so the canvas draws the dot (same
- * `.sgs-icon__dot` class as the page) whenever the setting is on, with the colour, size, position and ring the
+ * `.sgs-icon__dot` class as the page) whenever the setting is on, with the colour, size, position and shadow the
  * settings give; editor.css shows it without `body.logged-in`.
  */
 import { colourVar, resolveTier } from '../../utils';
+import { composeShadow } from '../../utils/shadow-layers';
 import { iconLengthValue } from './icon-state';
 
 /**
@@ -40,22 +41,18 @@ export function canvasDotStyle( attributes, tier, presetSlugs ) {
 		presetSlugs
 	);
 	if ( end ) {
-		style.marginInlineEnd = end;
+		style.right = end;
 	}
 	const colour = colourVar( attributes.signedInDotColour );
 	if ( colour ) {
 		style.background = colour;
 	}
-	const ring = colourVar( attributes.signedInDotRingColour );
-	if ( ring ) {
-		style.boxSizing = 'content-box';
-		style.border = `${
-			iconLengthValue(
-				attributes.signedInDotRingWidth,
-				16,
-				presetSlugs
-			) || '2px'
-		} solid ${ ring }`;
+	const shadow = composeShadow(
+		attributes.signedInDotShadow,
+		attributes.signedInDotShadowColour
+	);
+	if ( shadow ) {
+		style.boxShadow = shadow;
 	}
 	return style;
 }

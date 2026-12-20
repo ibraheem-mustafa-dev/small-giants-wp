@@ -1,5 +1,5 @@
 /**
- * sgs/icon inspector: the Signed-in dot panel (show, size, position, ring). The dot's colours are rows of the block's
+ * sgs/icon inspector: the Signed-in dot panel (show, size, position, shadow). The dot's fill is a row of the block's
  * one Colour panel (inspector.js). The switch is shown; the geometry controls are optional items of the tools panel.
  *
  * @package SGS\Blocks
@@ -7,7 +7,12 @@
 
 import { __ } from '@wordpress/i18n';
 import { ToggleControl } from '@wordpress/components';
-import { ResponsiveControl, SgsLengthControl } from '../../components';
+import {
+	ResponsiveControl,
+	SgsLengthControl,
+	ShadowControl,
+	shadowAttrKeys,
+} from '../../components';
 import { ToolsPanel, ToolsPanelItem } from '../../components/primitives';
 import { patchTier } from '../../utils';
 
@@ -30,7 +35,8 @@ export default function IconDotPanel( { attributes, setAttributes } ) {
 					signedInDotSize: {},
 					signedInDotTop: {},
 					signedInDotRight: {},
-					signedInDotRingWidth: '',
+					signedInDotShadow: '',
+					signedInDotShadowColour: '',
 				} )
 			}
 		>
@@ -118,7 +124,7 @@ export default function IconDotPanel( { attributes, setAttributes } ) {
 			) }
 			{ on && (
 				<ToolsPanelItem
-					label={ __( 'Distance from the end edge', 'sgs-blocks' ) }
+					label={ __( 'Distance from the right', 'sgs-blocks' ) }
 					hasValue={ () => filled( attributes.signedInDotRight ) }
 					onDeselect={ () =>
 						setAttributes( { signedInDotRight: {} } )
@@ -126,14 +132,14 @@ export default function IconDotPanel( { attributes, setAttributes } ) {
 				>
 					<ResponsiveControl
 						label={ __(
-							'Distance from the end edge',
+							'Distance from the right',
 							'sgs-blocks'
 						) }
 					>
 						{ ( tier ) => (
 							<SgsLengthControl
 								label={ __(
-									'Distance from the end edge',
+									'Distance from the right',
 									'sgs-blocks'
 								) }
 								hideLabelFromVision
@@ -156,24 +162,23 @@ export default function IconDotPanel( { attributes, setAttributes } ) {
 			) }
 			{ on && (
 				<ToolsPanelItem
-					label={ __( 'Ring width', 'sgs-blocks' ) }
-					hasValue={ () => !! attributes.signedInDotRingWidth }
+					label={ __( 'Dot ring or shadow', 'sgs-blocks' ) }
+					hasValue={ () =>
+						!! attributes.signedInDotShadow ||
+						!! attributes.signedInDotShadowColour
+					}
 					onDeselect={ () =>
-						setAttributes( { signedInDotRingWidth: '' } )
+						setAttributes( {
+							signedInDotShadow: '',
+							signedInDotShadowColour: '',
+						} )
 					}
 				>
-					<SgsLengthControl
-						label={ __( 'Ring width', 'sgs-blocks' ) }
-						help={ __(
-							'Used when a ring colour is set; empty = 2px.',
-							'sgs-blocks'
-						) }
-						value={ attributes.signedInDotRingWidth ?? '' }
-						onChange={ ( value ) =>
-							setAttributes( {
-								signedInDotRingWidth: value || '',
-							} )
-						}
+					<ShadowControl
+						label={ __( 'Dot ring or shadow', 'sgs-blocks' ) }
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						attrNames={ shadowAttrKeys( 'signedInDotShadow' ) }
 					/>
 				</ToolsPanelItem>
 			) }

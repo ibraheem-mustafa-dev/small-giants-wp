@@ -28,7 +28,7 @@ if ( ! function_exists( 'sgs_icon_signed_in_dot_html' ) ) {
 
 if ( ! function_exists( 'sgs_icon_signed_in_dot_css' ) ) {
 	/**
-	 * Scoped CSS for the dot: fill, size, offsets and ring.
+	 * Scoped CSS for the dot: fill, size, offsets and shadow (a ring is a shadow with spread only).
 	 *
 	 * @param array  $attributes Block attributes.
 	 * @param string $shape_sel  The icon's scoped shape selector (`.{uid}.wp-block-sgs-icon .sgs-icon__shape`).
@@ -48,7 +48,7 @@ if ( ! function_exists( 'sgs_icon_signed_in_dot_css' ) ) {
 			array( 'signedInDotSize', 'width' ),
 			array( 'signedInDotSize', 'height' ),
 			array( 'signedInDotTop', 'top' ),
-			array( 'signedInDotRight', 'margin-inline-end' ),
+			array( 'signedInDotRight', 'right' ),
 		);
 		foreach ( $specs as $spec ) {
 			if ( ! empty( $attributes[ $spec[0] ] ) && is_array( $attributes[ $spec[0] ] ) ) {
@@ -64,10 +64,9 @@ if ( ! function_exists( 'sgs_icon_signed_in_dot_css' ) ) {
 				);
 			}
 		}
-		$ring = sgs_colour_value( (string) ( $attributes['signedInDotRingColour'] ?? '' ) );
-		if ( '' !== $ring ) {
-			$width = $len( $attributes['signedInDotRingWidth'] ?? '' );
-			$css[] = $sel . '{box-sizing:content-box;border:' . ( '' !== $width ? $width : '2px' ) . ' solid ' . $ring . ';}';
+		$shadow = sgs_shadow_box_decls( (string) ( $attributes['signedInDotShadow'] ?? '' ), (string) ( $attributes['signedInDotShadowColour'] ?? '' ) );
+		if ( $shadow ) {
+			$css[] = $sel . '{' . implode( ';', $shadow ) . '}';
 		}
 		return implode( '', array_filter( $css ) );
 	}

@@ -246,17 +246,6 @@ export default function IconInspector( { attributes, setAttributes, state } ) {
 							attributes,
 							setAttributes,
 						} ),
-					attributes.showSignedInDot &&
-						fillRow( {
-							key: 'signedInDotRing',
-							label: __(
-								'Signed-in dot ring colour',
-								'sgs-blocks'
-							),
-							attrs: { base: 'signedInDotRingColour' },
-							attributes,
-							setAttributes,
-						} ),
 					labelOn &&
 						textRow( {
 							key: 'label',
