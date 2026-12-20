@@ -478,6 +478,11 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/account/style.css",
+   "selector": ".sgs-account .woocommerce-Address-title:has(> .sgs-account__addr-edit[hidden])",
+   "reason": "with the Edit link put away the title keeps the place it has beside the link; part of the open/shut pattern, not a look"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/account/style.css",
    "selector": ".sgs-account .sgs-account__wc .sgs-account__addr-actions a.sgs-account__addr-cancel:hover",
    "reason": "the Cancel link darkens its border on hover as the draft does; its colours are the site border and text tokens, not a block setting"
   },

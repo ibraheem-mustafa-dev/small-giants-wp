@@ -13,14 +13,14 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "return keep && 'min-height' === property ? 0 : null;",
-		"replace": "return null;",
+		"find": "return keep ? { 'min-height': 0, 'max-width': '100%' }[ property ] ?? null : null;",
+		"replace": "return keep ? { 'max-width': '100%' }[ property ] ?? null : null;",
 		"why": "an unstated minimum height is never 0"
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "return keep && 'min-height' === property ? 0 : null;",
-		"replace": "return 'min-height' === property ? 0 : null;",
+		"find": "return keep ? { 'min-height': 0, 'max-width': '100%' }[ property ] ?? null : null;",
+		"replace": "return keep || 'min-height' === property ? { 'min-height': 0, 'max-width': '100%' }[ property ] ?? null : null;",
 		"why": "an unstated minimum height is 0 on every part, listed or not"
 	},
 	{
