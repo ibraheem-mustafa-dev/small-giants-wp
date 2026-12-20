@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/fill-read.mjs",
-		"find": "const reached = await setDraftState( page, g.reveal ).catch( () => 0 );",
-		"replace": "const reached = 1;",
+		"find": ": setDraftState( page, g.reveal ) ).catch( () => 0 );",
+		"replace": ": 1 );",
 		"why": "the state's keys are set before the read"
 	},
 	{

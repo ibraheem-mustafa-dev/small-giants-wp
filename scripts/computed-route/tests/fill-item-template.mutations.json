@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/fill-resolve.mjs",
-		"find": "attributes: { ...owned, ...( node.attributes || {} ) }, evidence",
-		"replace": "attributes: node.attributes || {}, evidence",
+		"find": "take( presenceDecisions( { calibration: cal, schema: blockSchema( rec.name ), attributes: { ...owned, ...( node.attributes || {} ) }, evidence",
+		"replace": "take( presenceDecisions( { calibration: cal, schema: blockSchema( rec.name ), attributes: node.attributes || {}, evidence",
 		"why": "presence evidence chooses a loop card's variant"
 	},
 	{
