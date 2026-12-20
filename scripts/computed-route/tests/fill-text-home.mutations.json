@@ -115,14 +115,14 @@
 	},
 	{
 		"file": "lib/fill-text-home.mjs",
-		"find": "if ( home || root ) {",
-		"replace": "if ( home ) {",
+		"find": "\tif ( root ) {\n\t\treturn home?.attr_name ?? null;",
+		"replace": "\tif ( false ) {\n\t\treturn home?.attr_name ?? null;",
 		"why": "the root is settled by default paint too"
 	},
 	{
 		"file": "lib/fill-text-home.mjs",
-		"find": "return partsHold( { node, reads, below, cal, prop } ) ? NO_HOLD : null;",
-		"replace": "return NO_HOLD;",
+		"find": "return partsHold( { node, reads, below, cal, prop, homeAt } ) ? home?.attr_name ?? NO_HOLD : null;",
+		"replace": "return home?.attr_name ?? NO_HOLD;",
 		"why": "a bar whose links differ is settled anyway"
 	},
 	{
@@ -166,5 +166,17 @@
 		"find": "const words = ( t ) => Object.values( reads.widths || {} ).some( ( w ) => w?.[ t.id ] && ! w[ t.id ].missing && /[\\p{L}\\p{N}]/u.test( String( w[ t.id ].words ?? '' ) ) );",
 		"replace": "const words = ( t ) => true;",
 		"why": "a part with no words is asked to hold the property"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "\tif ( root ) {\n\t\treturn home?.attr_name ?? null;\n\t}",
+		"replace": "\tif ( root || home ) {\n\t\treturn home?.attr_name ?? null;\n\t}",
+		"why": "a part one inner setting holds is answered though another worded part inside needs the rule"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "const set = ( t ) => homeAt.has( LOOSE( t.slot ) ) || ",
+		"replace": "const set = ( t ) => ",
+		"why": "the setting textHome found is not taken as holding its own parts"
 	}
 ]

@@ -7,9 +7,9 @@
 // textHome( { db, rec, node, reads, target, cal, prop, state } )   what holds the property for the words under the target, or null:
 //   the property is a text property at rest, read on the target; at every width read the draft element has no words directly inside
 //   it (`textLines`, lib/fill-read-collect.mjs), or a part of this node reads those same words; and either
-//   - the node holds a setting painting that property on a part below the target that this node reads (the setting's attribute), or
-//   - for a part (not the root), every part inside it that holds words either has such a setting set on this node or shows the
-//     draft's value at every width with the block's own default paint (calibration's), so the rule would change none of them.
+//   - for the root, the node holds a setting painting that property on a part below it that this node reads (the setting's attribute);
+//   - for a part, every part inside it that holds words either has such a setting set on this node or shows the draft's value at every
+//     width with the block's own default paint (calibration's), so the rule would change none of them (that setting, else NO_HOLD).
 //   The root's parts are every part of the node; a part's are the ones inside it (a menu bar's links).
 //
 // wordsReach( { cal, attr, prop, target, targets, readAt, widths } )   whether a text property read on a part a setting only
@@ -48,18 +48,20 @@ export function textHome( { db, rec, node, reads, target, cal, prop, state = nul
 		const c = cal?.settings?.[ r.attr_name ];
 		return c && isSet( node.attributes?.[ r.attr_name ] ) && ( c.slots || [ c.slot ] ).some( ( p ) => p && parts.has( LOOSE( p ) ) );
 	} );
-	if ( home || root ) {
+	if ( root ) {
 		return home?.attr_name ?? null;
 	}
-	return partsHold( { node, reads, below, cal, prop } ) ? NO_HOLD : null;
+	// A part's rule reaches every part inside it: it is left out only when each of them with words keeps the draft's value without it.
+	const homeAt = home ? new Set( ( cal.settings[ home.attr_name ].slots || [ cal.settings[ home.attr_name ].slot ] ).filter( ( p ) => p ).map( LOOSE ) ) : new Set();
+	return partsHold( { node, reads, below, cal, prop, homeAt } ) ? home?.attr_name ?? NO_HOLD : null;
 }
 
 // Whether every part in `below` that holds words in the draft keeps the draft's value of `prop` without a rule on the part above it:
-// a setting this node holds paints the property on it, or the block's calibrated default paint of the part is the draft's value at
+// the setting textHome found paints it there (`homeAt`, its parts), or a setting this node holds paints the property on it, or the block's calibrated default paint of the part is the draft's value at
 // every width the part is read. A part with no recorded default is not held.
-function partsHold( { node, reads, below, cal, prop } ) {
+function partsHold( { node, reads, below, cal, prop, homeAt = new Set() } ) {
 	const words = ( t ) => Object.values( reads.widths || {} ).some( ( w ) => w?.[ t.id ] && ! w[ t.id ].missing && /[\p{L}\p{N}]/u.test( String( w[ t.id ].words ?? '' ) ) );
-	const set = ( t ) => Object.entries( cal?.settings ?? {} ).some( ( [ attr, o ] ) => ! o.state && isSet( node.attributes?.[ attr ] ) && paintedProps( o ).includes( prop ) && ( o.slots || [ o.slot ] ).some( ( p ) => p && LOOSE( p ) === LOOSE( t.slot ) ) );
+	const set = ( t ) => homeAt.has( LOOSE( t.slot ) ) || Object.entries( cal?.settings ?? {} ).some( ( [ attr, o ] ) => ! o.state && isSet( node.attributes?.[ attr ] ) && paintedProps( o ).includes( prop ) && ( o.slots || [ o.slot ] ).some( ( p ) => p && LOOSE( p ) === LOOSE( t.slot ) ) );
 	const shown = below.filter( words );
 	return shown.length > 0 && shown.every( ( t ) => set( t ) || Object.entries( reads.widths || {} ).every( ( [ w, r ] ) => {
 		const read = r?.[ t.id ];

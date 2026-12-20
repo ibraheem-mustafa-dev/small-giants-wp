@@ -45,6 +45,15 @@ test( 'MUST FAIL: a bar part whose links hold the property by a setting, or alre
 	assert.equal( askBar( { reads: { widths: { ...barReads().widths, 375: { r: { words: 'Shop' }, b: { words: 'Shop' }, l: { missing: true } } } } } ), 'the default paint of the parts below it', 'a link the draft drops at one width is judged at the widths it is read' );
 } );
 
+test( 'MUST FAIL: a bar is still ruled where one worded part inside holds the property by a setting and another does not', () => {
+	// The links hold the text case (itemTextTransform, set on the node); a label beside them inside the bar holds words that no setting
+	// of the node paints and that has no recorded default: the bar's rule still reaches that label, so the rule stays.
+	const LABEL = `${ BAR } > .sgs-nav-bar-menu__label`;
+	const at = { widths: Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { r: { words: 'Shop Menu' }, b: { words: 'Shop Menu' }, l: { words: 'Shop', textLines: 1, styles: { 'text-transform': 'uppercase' } }, x: { words: 'Menu', textLines: 1, styles: { 'text-transform': 'uppercase' } } } ] ) ) };
+	assert.equal( askBar( { prop: 'text-transform', reads: at } ), 'itemTextTransform', 'control: the links alone hold it' );
+	assert.equal( askBar( { prop: 'text-transform', reads: at, rec: { ...barRec, targets: [ ...barRec.targets, { slot: LABEL, id: 'x' } ] } } ), null );
+} );
+
 test( 'negative controls: a bar is still ruled where a link needs another value, has no recorded default, a state, a pseudo-element or a part with no parts below', () => {
 	assert.equal( askBar( { reads: barReads( '600' ) } ), null, 'the link\'s default is 400, the draft draws 600' );
 	assert.equal( askBar( { cal: { settings: barCal().settings, elements: {} } } ), null, 'no default paint recorded for the link' );

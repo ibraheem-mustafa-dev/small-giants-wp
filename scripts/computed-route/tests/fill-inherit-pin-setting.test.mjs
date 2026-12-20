@@ -68,10 +68,12 @@ test( 'a write on the block root passes nothing on (the root\'s own judging alre
 	assert.deepEqual( pins( { ...w, calFor: () => root, writes: [ { ...w.writes[ 0 ], slot: '' } ] } ), [] );
 } );
 
-test( 'the residual pass writes the pin as a rule on each badge, with no unmapped row behind it', () => {
+test( 'the residual pass writes the pin as a rule reaching every badge, with no unmapped row behind it', () => {
 	const w = world();
 	const out = residualCssWrites( { nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db, unmapped: [], writes: w.writes, calFor: w.calFor, snapshot, scope: 'fix', date: '2026-12-20' } );
 	const css = w.flat[ 0 ].attributes.sgsCustomCss ?? '';
-	assert.ok( out.rules.some( ( r ) => r.part === BADGE( 1 ) ) && out.rules.some( ( r ) => r.part === BADGE( 2 ) ), `rules: ${ JSON.stringify( out.rules.map( ( r ) => r.part ) ) } ${ JSON.stringify( out.refused ) }` );
+	// One rule on every badge: the draft draws both alike (lib/fill-loop-copy.mjs::alikeSlot), so it is the part's class, never a sample row's position.
+	const every = ( slot ) => out.rules.some( ( r ) => r.part === slot || r.part === slot.replace( /:nth-of-type\(\d+\)/g, '' ) );
+	assert.ok( every( BADGE( 1 ) ) && every( BADGE( 2 ) ), `rules: ${ JSON.stringify( out.rules.map( ( r ) => r.part ) ) } ${ JSON.stringify( out.refused ) }` );
 	assert.match( css, /font-family: [^;]*(Karla|body)/ );
 } );

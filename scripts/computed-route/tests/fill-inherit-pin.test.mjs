@@ -37,7 +37,10 @@ const gap = ( p ) => `no-setting: no ${ p } setting on ${ BLOCK } paints the til
 const tileRows = ( props = { 'word-spacing': HEADING, 'font-weight': '700' } ) => [ 1, 2 ].flatMap( ( n ) => Object.entries( props ).map( ( [ property, value ] ) => ( { node: 'n0', block: BLOCK, slot: TILE( n ), state: null, property, value, reason: gap( property ) } ) ) );
 const go = ( w, rows = tileRows() ) => residualCssWrites( { nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db, unmapped: rows, calFor: () => calOf( BLOCK, 'indus-foods' ), snapshot, scope: 'fix', date: '2026-12-16' } );
 const css = ( w ) => w.flat[ 0 ].attributes.sgsCustomCss ?? '';
-const ruleFor = ( out, slot ) => out.rules.find( ( r ) => r.part === slot );
+// The rule that styles `slot`: its own, else the one on every copy of the part (lib/fill-loop-copy.mjs::alikeSlot writes copies the
+// draft draws alike as one rule on the part's class, without their positions).
+const famOut0 = ( w ) => go( w, tileRows( { 'font-family': FAMILY_TILE } ) );
+const ruleFor = ( out, slot ) => out.rules.find( ( r ) => r.part === slot ) ?? out.rules.find( ( r ) => r.part === slot.replace( /:nth-of-type\(\d+\)/g, '' ) );
 
 test( 'MUST FAIL: the description inside a tile that gets a word spacing and weight 700 keeps its draft 0px and 400', () => {
 	const w = tiles();
@@ -55,7 +58,7 @@ test( 'MUST FAIL: the description inside a tile that gets a word spacing and wei
 test( 'a pin is no framework gap and no settled row: the tile\'s own rule is, the description\'s pin is a consequence of it', () => {
 	const out = go( tiles() );
 	assert.ok( ruleFor( out, DESC( 1 ) ), 'the pin exists' );
-	assert.ok( out.backlog.some( ( b ) => b.part === TILE( 1 ) ) );
+	assert.ok( out.backlog.some( ( b ) => b.part === TILE( 1 ) || b.part === TILE( 1 ).replace( /:nth-of-type\(\d+\)/g, '' ) ) );
 	assert.ok( ! out.backlog.some( ( b ) => /__description/.test( b.part ) ), JSON.stringify( out.backlog.map( ( b ) => b.part ) ) );
 	assert.ok( ! out.gaps.some( ( g ) => /__description/.test( g.slot ) ) );
 	assert.ok( ! out.answered.some( ( a ) => /__description/.test( a.slot ?? '' ) ) );
@@ -68,10 +71,13 @@ test( 'negative controls: a description that agrees, one with no words, one a se
 	const wordless = tiles( { descWords: '' } );
 	assert.ok( ! ruleFor( go( wordless ), DESC( 1 ) ), 'no words inside: nothing inherits it' );
 	// A description's own family setting, set on the node, holds the family already: no write, no rule.
-	const famHeld = tiles( { attrs: { tileDescriptionFontFamily: 'body' }, tile: { 'font-family': FAMILY_TILE }, desc: { 'font-family': FAMILY_DESC, 'min-height': '0px' } } );
-	const famOut = go( famHeld, tileRows( { 'font-family': FAMILY_TILE } ) );
+	// The tile's label holds words its default font does not paint, so the tile's rule is still needed (lib/fill-text-home.mjs::textHome answers a
+	// part whose words all sit in parts that hold the value already, and then no rule is written to pin against).
+	const famHeld = () => tiles( { attrs: { tileDescriptionFontFamily: 'body' }, tile: { 'font-family': FAMILY_TILE }, desc: { 'font-family': FAMILY_DESC, 'min-height': '0px' }, label: { 'font-family': '"Georgia", serif' } } );
+	const famOut = famOut0( famHeld() );
+	assert.ok( ruleFor( famOut, TILE( 1 ) ), 'control: the tile rule the description would inherit is written' );
 	assert.ok( ! ruleFor( famOut, DESC( 1 ) ), 'a set setting of the description holds its family already' );
-	assert.deepEqual( famOut.writes.filter( ( x ) => 'inherit-pin' === x.how ), [] );
+	assert.deepEqual( famOut.writes.filter( ( x ) => 'inherit-pin' === x.how && /__description/.test( x.slot ) ), [], 'the label in its own font is pinned; the description is not' );
 	const pad = go( tiles(), tileRows( { 'min-height': '44px' } ) );
 	assert.ok( ! ruleFor( pad, DESC( 1 ) ), 'min-height is not inherited' );
 } );
