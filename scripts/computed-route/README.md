@@ -3603,6 +3603,11 @@ Findings: `.claude/reports/2026-10-06-session-c2/CANVAS-SETTABLE-CONFIRMATION.md
 - `readCurrentItems`: Reads the current-item looks at the page's current width: { looks: { [jobId]: [look] }, gaps: [{ ids, reason }] }. groups: currentItemGroups(facts); jobs: lib/fill-read.mjs::jobsFor. The comparison copy is read here, so the look is the current copy against a non-current copy of the same item, never against a target that may itself be the current copy.
 
 
+### `lib/fill-current-indicator.mjs`
+- `indicatorOf( reads, id )`: the bar the draft reveals under the current item (`lib/fill-current-item.mjs::indicatorOfBar`: height, colour, left, right, bottom and the item's side padding), from the first width that read one, or null.
+- `borderScope( db, block )`: the block's setting for a border drawn on the item or on its label.
+- `currentIndicatorWrites( ... )`: writes the bar as the items' bottom border settings (resting width, style and colour, then the current and hover colours) and the scope setting where the bar spans the label. A label-wide bar the draft leaves 1px or more above the item's bottom edge also gets that gap as a scoped rule on the link's `::after`, because no setting lifts the line. Spec 48 FR-48-81.
+
 ### `lib/fill-current-attr.mjs`
 - `currentAttrKeys( facts )`: the template keys of the elements whose `aria-current` the draft binds to a value (a header component writing `aria-current="{{ cur.shop }}"` on each nav link, with no sc-if and no selector).
 - `currentAttrJobs( keys, jobs, rootComponent )`: the read jobs that are one of those elements, each with its component, its tpl and `bound` (the tpls of every element of that component whose `aria-current` the draft binds: the only elements it may pair with, so loop copies and the bar's other bound links are peers and a lone link in a box beside the nav is not); a job inside the page's own root component is dropped.
