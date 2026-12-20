@@ -3,8 +3,6 @@
 //  - z-index: a draft `auto` paints in the tree-order layer of its siblings, which is z-index 0; a draft number is that number.
 //  - size: an axis placed by both of its sides is sized by them (100%, or calc() of the two offsets); the resolver measures px.
 //  - anchorTo: a layer inside a block that lifts section-anchored layers is anchored to the section.
-//  - frame: a layer's offsets belong to the element it is positioned against in the clone, which is the element its parent
-//    block renders its children in, not the draft's parent element (frameShift).
 import fs from 'node:fs';
 import { candidates } from './db.mjs';
 import { DECISIONS_FILE } from './skeleton-facts.mjs';
@@ -25,32 +23,6 @@ export const zValue = ( raw ) => ( /^-?\d+$/.test( String( raw ?? '' ).trim() ) 
 
 // The anchorTo a layer inside `parentBlock` takes ('section' for a block that lifts section layers), else null.
 export const anchorFor = ( parentBlock ) => ( ( rules().decorationLayer?.sectionAnchorBlocks || [] ).includes( parentBlock ) ? 'section' : null );
-
-// The parts of `parentBlock` that sit above the element it renders its children in, in the block's own layout
-// (`rules.decorationLayer.childFrames`): a layer inside the block is placed against that element in the clone, which starts below them.
-export const framePartsOf = ( parentBlock ) => rules().decorationLayer?.childFrames?.[ parentBlock ]?.above || [];
-
-// How far the element a layer is placed against in the clone sits inside the element the draft places it against, per width:
-// { [ width ]: { top } } for the widths where it is more than a pixel, from the draft's own boxes. The clone's frame starts where the
-// parts above it end (the lowest bottom edge of those parts' draft elements below the host element's top) and ends where the host
-// does, so only the top offset differs; a draft element the part has no box for, or hides at the width, leaves the frame at the host's top.
-// `elements`: the inventory's elements ({ key, box, visible }); `hostTpl`: the host's draft element key; `aboveTpls`: the keys of the
-// parts above the frame.
-export function frameShift( { elements = [], hostTpl, aboveTpls = [], widths = [] } ) {
-	const byKey = new Map( elements.map( ( e ) => [ e.key, e ] ) );
-	const host = byKey.get( hostTpl );
-	const out = {};
-	for ( const w of widths ) {
-		const hostBox = host?.box?.[ w ];
-		const edges = aboveTpls.map( ( k ) => byKey.get( k ) ).filter( ( e ) => e && false !== e.visible?.[ w ] && e.box?.[ w ] ).map( ( e ) => e.box[ w ].y + e.box[ w ].h );
-		const top = hostBox && edges.length ? round( Math.max( ...edges ) - hostBox.y ) : 0;
-		top > PX_TOL && ( out[ w ] = { top } );
-	}
-	return out;
-}
-
-// A px offset moved from the draft's containing box to the clone's: the draft's value less the distance the clone's box starts inside it.
-export const shiftedOffset = ( value, by ) => ( by && null !== px( value ) ? `${ round( px( value ) - by ) }px` : value );
 
 // The size an axis takes when both its sides are placed: '100%' when flush, else calc() of the two measured offsets; null otherwise.
 export function stretchedSize( placed, [ a, b ], offsetA, offsetB ) {
