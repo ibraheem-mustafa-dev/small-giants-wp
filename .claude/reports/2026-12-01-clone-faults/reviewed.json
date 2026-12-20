@@ -697,7 +697,7 @@
   "verdict": "still",
   "note": "Yes and another big issue is that the 2 pages have been cloned separately. The live mamas site shows how to do it. The sign in and account page are the same page that show you either the sign in page or the my account page based on your login status.",
   "words": "'Why have an account' heading and the 2 blocks under that are both on draft but missing on live.",
-  "outcome": "open",
+  "outcome": "closed",
   "current": "Mama's sign-in: the label above the title has lost its tilt; the Sign in and Create account buttons' styles are wrong (draft yellow with a text arrow, clone pink with an arrow in a dark circle); the tick circles are pills, the draft's are circles; 'Go to the shop' has a static underline in the draft but none at rest on the clone, which sweeps in two on hover. (The 2 missing benefit lines are intentional.)",
   "cluster": "layout",
   "clusterTitle": "Layout, alignment and spacing",
@@ -706,7 +706,7 @@
    "note": "Those 2 gaps you noticed with the text are actually intentional because those points in the draft are not going to have matching features in the clone.\nThe main issues should be:\nLabel above page title lost its tilt in clone.\nThe sign in and create account button's styles are totally wrong.\nThe ticks on why have an account points border is pill shaped, draft has them circle shaped.\nThe Go to the shop underline is static on draft but the clone's has it missing on rest and the hover has 2 underlines sweep in.",
    "mine": "partly"
   },
-  "by": "Bean, round 4 (15 December)",
+  "by": "passed the live re-measure of the rebuilt account and sign-in set (runs s1k, s1l, s1m) on 20 December; Bean: 'this set is perfectly cloned', 20 December. Recorded by Claude, 20 December.",
   "group": "G3",
   "groupTitle": "Sign-in and account pages: most of the account block's parts have no locator, so the draft's design is never written",
   "measured_18dec": "partly on the 18 December rebuild (checker E): Most of this is fixed: the 'welcome back, mama' label is tilted again, the Sign in button is yellow with a text arrow, the tick marks are round circles and 'Go to the shop' is underlined at rest. Still wrong: the Create account button on the register view is pink with square-ish corners and no shadow (the draft's is a yellow pill with a hard shadow), and 'Go to the shop' still draws a second line sweeping in on hover where the draft does nothing.",
@@ -2524,7 +2524,7 @@
   "verdict": "fixed",
   "note": "Now the only part of that page that looks like the vertical spacing is off are:\n1. The spacing under the form headings.\n2. Above the character limit line.\n3. The line with the keep me signed in tick box and Forgotten your password link. They're on the same row but are not vertically aligned.",
   "words": "The vertical gap/spacing between a form label and the input box above it is missing.",
-  "outcome": "open",
+  "outcome": "closed",
   "current": "Eye Care sign-in: the space under the 'Sign in' and 'New here?' headings is missing (4px against 18), and other vertical gaps are slightly off. (The card frame is EC-256; the privacy line and asterisks are fine.)",
   "cluster": "shop-looks",
   "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards",
@@ -2533,7 +2533,7 @@
    "note": "The vertical spacing is still slightly off and in the case of under the card headings, it's missing.\nThe 1st 'seen, not an item' point is legit. I think it's caused by the 2 cards being cloned as 2 cards as grid items with 1 border around them. Because they have an added gap between them and no border drawn on their inner sides and the border on the outer sides has padding between it and the white edge of the cards.\nPrivacy paragraph point is not an issue and neither are the asterisks being there.",
    "mine": "partly"
   },
-  "by": "Bean, round 4 (15 December)",
+  "by": "passed the live re-measure of the rebuilt account and sign-in set (runs s1k, s1l, s1m) on 20 December; Bean: 'this set is perfectly cloned', 20 December. Recorded by Claude, 20 December.",
   "group": "G3",
   "groupTitle": "Sign-in and account pages: most of the account block's parts have no locator, so the draft's design is never written",
   "measured_18dec": "partly on the 18 December rebuild (checker C): The space under the 'Sign in' and 'New here?' headings is now 18px like the draft, which was the main fault. The character-limit line is now 4px from the password box against the draft's 6px, and the tick box and 'Forgotten your password?' link are still about 1.5px out of line vertically, where the draft has them level.",
@@ -3286,7 +3286,7 @@
   "verdict": "still",
   "note": "The button underneath is there but the privacy text should match the size of the label text in the forms, the helptext for password length is the wrong size too.",
   "words": "Privacy policy line was replaced and the gap between the privacy policy line and the button under it is missing.",
-  "outcome": "open",
+  "outcome": "closed",
   "current": "The privacy line on the create-account form is still not the size of the form labels. The clone's line is 16px and wraps to several lines (96px tall at 1440 and 768, 144px at 375), where the labels are 13px and Bean's ruling is one short line with a link. The gap between the line and the Create account button is there now (14px at 1440). The password-length help text ('8 characters or more') now matches the draft at 12.5px. The draft has no privacy line at all, so this is judged against the labels and the ruling.",
   "cluster": "shop-looks",
   "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards",
@@ -3295,7 +3295,7 @@
    "note": "",
    "mine": "not-fixed"
   },
-  "by": "Bean, round 4 (15 December)",
+  "by": "passed the live re-measure of the rebuilt account and sign-in set (runs s1k, s1l, s1m) on 20 December; Bean: 'this set is perfectly cloned', 20 December. Recorded by Claude, 20 December.",
   "group": "G3",
   "groupTitle": "Sign-in and account pages: most of the account block's parts have no locator, so the draft's design is never written",
   "surface": "1-account"
@@ -5650,7 +5650,7 @@
  "EC-230": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
+  "outcome": "closed",
   "id": "EC-230",
   "page": "Eye Care: account page, signed in",
   "section": "",
@@ -5669,7 +5669,8 @@
   "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards",
   "group": "G3",
   "groupTitle": "Sign-in and account pages: most of the account block's parts have no locator, so the draft's design is never written",
-  "surface": "1-account"
+  "surface": "1-account",
+  "by": "passed the live re-measure of the rebuilt account and sign-in set (runs s1k, s1l, s1m) on 20 December; Bean: 'this set is perfectly cloned', 20 December. Recorded by Claude, 20 December."
  },
  "EC-231": {
   "verdict": "new",
@@ -5719,7 +5720,7 @@
  "EC-233": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
+  "outcome": "closed",
   "id": "EC-233",
   "page": "Eye Care: sign-in page, signed out",
   "section": "",
@@ -5738,7 +5739,8 @@
   "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards",
   "group": "G3",
   "groupTitle": "Sign-in and account pages: most of the account block's parts have no locator, so the draft's design is never written",
-  "surface": "1-account"
+  "surface": "1-account",
+  "by": "passed the live re-measure of the rebuilt account and sign-in set (runs s1k, s1l, s1m) on 20 December; Bean: 'this set is perfectly cloned', 20 December. Recorded by Claude, 20 December."
  },
  "EC-234": {
   "verdict": "new",
@@ -6255,7 +6257,7 @@
  "EC-235": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
+  "outcome": "closed",
   "id": "EC-235",
   "page": "Eye Care: Signed-in account page",
   "section": "",
@@ -6273,7 +6275,8 @@
   "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards",
   "group": "G3",
   "groupTitle": "Sign-in and account pages: most of the account block's parts have no locator, so the draft's design is never written",
-  "surface": "1-account"
+  "surface": "1-account",
+  "by": "passed the live re-measure of the rebuilt account and sign-in set (runs s1k, s1l, s1m) on 20 December; Bean: 'this set is perfectly cloned', 20 December. Recorded by Claude, 20 December."
  },
  "MM-179": {
   "verdict": "new",
@@ -7558,8 +7561,8 @@
  "EC-256": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
-  "by": "Bean, round 4 (15 December), raised on EC-185",
+  "outcome": "closed",
+  "by": "passed the live re-measure of the rebuilt account and sign-in set (runs s1k, s1l, s1m) on 20 December; Bean: 'this set is perfectly cloned', 20 December. Recorded by Claude, 20 December.",
   "id": "EC-256",
   "page": "Eye Care: Sign-in",
   "section": "cards",
@@ -9113,8 +9116,8 @@
  "EC-285": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
-  "by": "Claude's missed-checks sweep, 15 December (helpers, verifier re-measured a sample)",
+  "outcome": "closed",
+  "by": "passed the live re-measure of the rebuilt account and sign-in set (runs s1k, s1l, s1m) on 20 December; Bean: 'this set is perfectly cloned', 20 December. Recorded by Claude, 20 December.",
   "id": "EC-285",
   "page": "Eye Care: Sign in / create account",
   "section": "Password strength bar",
@@ -9149,8 +9152,8 @@
  "EC-286": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
-  "by": "Claude's missed-checks sweep, 15 December (helpers, verifier re-measured a sample)",
+  "outcome": "closed",
+  "by": "passed the live re-measure of the rebuilt account and sign-in set (runs s1k, s1l, s1m) on 20 December; Bean: 'this set is perfectly cloned', 20 December. Recorded by Claude, 20 December.",
   "id": "EC-286",
   "page": "Eye Care: Sign in / create account",
   "section": "Forgotten password page",
@@ -9216,8 +9219,8 @@
  "EC-288": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
-  "by": "Claude's missed-checks sweep, 15 December (helpers, verifier re-measured a sample)",
+  "outcome": "closed",
+  "by": "passed the live re-measure of the rebuilt account and sign-in set (runs s1k, s1l, s1m) on 20 December; Bean: 'this set is perfectly cloned', 20 December. Recorded by Claude, 20 December.",
   "id": "EC-288",
   "page": "Eye Care: My account",
   "section": "Landing page after sign-in",
@@ -9251,8 +9254,8 @@
  "EC-289": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
-  "by": "Claude's missed-checks sweep, 15 December (helpers, verifier re-measured a sample)",
+  "outcome": "closed",
+  "by": "passed the live re-measure of the rebuilt account and sign-in set (runs s1k, s1l, s1m) on 20 December; Bean: 'this set is perfectly cloned', 20 December. Recorded by Claude, 20 December.",
   "id": "EC-289",
   "page": "Eye Care: My account",
   "section": "Side menu",
@@ -10094,8 +10097,8 @@
  "MM-209": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
-  "by": "Claude's missed-checks sweep, 15 December (helpers, verifier re-measured a sample)",
+  "outcome": "closed",
+  "by": "passed the live re-measure of the rebuilt account and sign-in set (runs s1k, s1l, s1m) on 20 December; Bean: 'this set is perfectly cloned', 20 December. Recorded by Claude, 20 December.",
   "id": "MM-209",
   "page": "Mama's: Sign in",
   "section": "Sign in button",
@@ -10736,8 +10739,8 @@
  "MM-227": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
-  "by": "Claude's missed-checks sweep, 15 December (helpers, verifier re-measured a sample)",
+  "outcome": "closed",
+  "by": "passed the live re-measure of the rebuilt account and sign-in set (runs s1k, s1l, s1m) on 20 December; Bean: 'this set is perfectly cloned', 20 December. Recorded by Claude, 20 December.",
   "id": "MM-227",
   "page": "Mama's: Sign in",
   "section": "Forgotten your password? link",
@@ -10772,8 +10775,8 @@
  "MM-228": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
-  "by": "Claude's missed-checks sweep, 15 December (helpers, verifier re-measured a sample)",
+  "outcome": "closed",
+  "by": "passed the live re-measure of the rebuilt account and sign-in set (runs s1k, s1l, s1m) on 20 December; Bean: 'this set is perfectly cloned', 20 December. Recorded by Claude, 20 December.",
   "id": "MM-228",
   "page": "Mama's: Sign in",
   "section": "Line under the card and the shop link",
@@ -10807,8 +10810,8 @@
  "MM-229": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
-  "by": "Claude's missed-checks sweep, 15 December (helpers, verifier re-measured a sample)",
+  "outcome": "closed",
+  "by": "passed the live re-measure of the rebuilt account and sign-in set (runs s1k, s1l, s1m) on 20 December; Bean: 'this set is perfectly cloned', 20 December. Recorded by Claude, 20 December.",
   "id": "MM-229",
   "page": "Mama's: Account (signed in)",
   "section": "Side menu",
@@ -10845,8 +10848,8 @@
  "MM-230": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
-  "by": "Claude's missed-checks sweep, 15 December (helpers, verifier re-measured a sample)",
+  "outcome": "closed",
+  "by": "passed the live re-measure of the rebuilt account and sign-in set (runs s1k, s1l, s1m) on 20 December; Bean: 'this set is perfectly cloned', 20 December. Recorded by Claude, 20 December.",
   "id": "MM-230",
   "page": "Mama's: Account (signed in)",
   "section": "Landing page: Dashboard instead of Your orders",
