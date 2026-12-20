@@ -15,7 +15,7 @@ import { emptySlotWrites } from '../lib/fill-empty-slot.mjs';
 const ROUTE = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..' );
 const db = new DatabaseSync( ':memory:' );
 db.exec( 'CREATE TABLE block_attributes ( block_slug TEXT, attr_name TEXT )' );
-for ( const [ b, a ] of [ [ 'sgs/hero', 'splitEmptyState' ], [ 'sgs/hero', 'splitEmptyLabel' ], [ 'sgs/hero', 'splitSource' ], [ 'sgs/media', 'emptyState' ], [ 'sgs/media', 'emptyLabel' ], [ 'sgs/media', 'source' ], [ 'sgs/two', 'aEmptyState' ], [ 'sgs/two', 'bEmptyState' ], [ 'sgs/bare', 'emptyState' ] ] ) {
+for ( const [ b, a ] of [ [ 'sgs/gallery', 'itemEmptyState' ], [ 'sgs/gallery', 'itemEmptyLabel' ], [ 'sgs/card-grid', 'imageEmptyState' ], [ 'sgs/hero', 'splitEmptyState' ], [ 'sgs/hero', 'splitEmptyLabel' ], [ 'sgs/hero', 'splitSource' ], [ 'sgs/media', 'emptyState' ], [ 'sgs/media', 'emptyLabel' ], [ 'sgs/media', 'source' ], [ 'sgs/two', 'aEmptyState' ], [ 'sgs/two', 'bEmptyState' ], [ 'sgs/bare', 'emptyState' ] ] ) {
 	db.prepare( 'INSERT INTO block_attributes VALUES ( ?, ? )' ).run( b, a );
 }
 
@@ -72,4 +72,43 @@ test( 'a second run leaves the written slot alone (no second write)', () => {
 	const w = world();
 	run( w );
 	assert.deepEqual( run( w ).writes, [] );
+} );
+
+// A repeated item set: the block's slot is of context `item` (block.json, read through lib/media/slots.mjs), so the tile is one block-level
+// setting and each pictureless item is named by its alt text.
+const PIC = { desktop: { id: 7, url: 'a.png' } };
+const names = ( w, attr = 'mediaItems' ) => w.flat[ 0 ].attributes[ attr ].map( ( i ) => i.alt ?? null );
+const rows = ( ...labels ) => labels.map( ( placeholder, i ) => ( { id: `b${ i }`, placeholder } ) );
+
+test( 'MUST FAIL: a gallery whose items the draft shows as empty placeholders draws a tile per item, each named by its own placeholder', () => {
+	const w = world( { block: 'sgs/gallery', attributes: { mediaItems: [ { linkLabel: 'Sanam' }, { linkLabel: 'Shan' }, { linkLabel: 'Partner brand' } ] }, empty: rows( 'Sanam', 'Shan', 'Partner brand' ) } );
+	const r = run( w );
+	assert.equal( w.flat[ 0 ].attributes.itemEmptyState, 'tile' );
+	assert.equal( w.flat[ 0 ].attributes.itemEmptyLabel, undefined, 'the block-level label is not one name for every item' );
+	assert.deepEqual( names( w ), [ 'Sanam', 'Shan', 'Partner brand' ] );
+	assert.deepEqual( r.writes.map( ( x ) => x.attr ), [ 'itemEmptyState', 'mediaItems' ] );
+	assert.match( r.notes[ 0 ], /each of its items without a picture draws the shared no-photo tile, named by the placeholder's caption in `mediaItems`/ );
+} );
+
+test( 'MUST FAIL: a card grid takes the same route on its own item list, and an item holding a picture keeps it and takes no name', () => {
+	const w = world( { block: 'sgs/card-grid', attributes: { items: [ { title: 'A' }, { title: 'B', source: PIC }, { title: 'C' } ] }, empty: rows( 'First', 'Third' ) } );
+	run( w );
+	assert.equal( w.flat[ 0 ].attributes.imageEmptyState, 'tile' );
+	assert.deepEqual( names( w, 'items' ), [ 'First', null, 'Third' ] );
+} );
+
+test( 'negative controls: an item already named keeps its alt; counts that do not match, or two lists that both match, write the tile and no names', () => {
+	const named = world( { block: 'sgs/gallery', attributes: { mediaItems: [ { alt: 'Own name' }, {} ] }, empty: rows( 'One', 'Two' ) } );
+	run( named );
+	assert.deepEqual( names( named ), [ 'Own name', 'Two' ] );
+	const fewer = world( { block: 'sgs/gallery', attributes: { mediaItems: [ {}, {}, {} ] }, empty: rows( 'One', 'Two' ) } );
+	const r = run( fewer );
+	assert.equal( fewer.flat[ 0 ].attributes.itemEmptyState, 'tile' );
+	assert.deepEqual( names( fewer ), [ null, null, null ] );
+	assert.match( r.notes[ 0 ], /the items were not named: 0 item lists hold as many pictureless items as the 2 placeholders/ );
+	const two = world( { block: 'sgs/gallery', attributes: { mediaItems: [ {}, {} ], other: [ {}, {} ] }, empty: rows( 'One', 'Two' ) } );
+	run( two );
+	assert.equal( two.flat[ 0 ].attributes.itemEmptyState, 'tile' );
+	assert.deepEqual( names( two ), [ null, null ] );
+	assert.deepEqual( run( named ).writes, [], 'a second run writes nothing' );
 } );

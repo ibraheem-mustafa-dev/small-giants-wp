@@ -6,5 +6,11 @@
 	{"file": "lib/fill-empty-slot.mjs", "find": "{ attr: states[ 0 ], value: 'tile' }", "replace": "{ attr: states[ 0 ], value: 'tiles' }", "why": "the tile is written as another value"},
 	{"file": "lib/fill-empty-slot.mjs", "find": "const states = db.prepare( \"SELECT attr_name FROM block_attributes WHERE block_slug = ? AND attr_name LIKE '%EmptyState'\" )", "replace": "const states = db.prepare( \"SELECT attr_name FROM block_attributes WHERE block_slug = ? AND attr_name LIKE '%EmptyStatx'\" )", "why": "the block's empty-state setting is not looked up"},
 	{"file": "fill.mjs", "find": "const emptySlots = emptySlotWrites( { reads, nodes, flat, refOf, db } );", "replace": "const emptySlots = { writes: [], notes: [] };", "why": "Fill never calls the pass"},
-	{"file": "fill.mjs", "find": "'centred-line', PASS_FILTER_BAND, EMPTY_SLOT,", "replace": "'centred-line', PASS_FILTER_BAND,", "why": "the tile is confirmed against the draft's styles"}
+	{"file": "fill.mjs", "find": "'centred-line', PASS_FILTER_BAND, EMPTY_SLOT,", "replace": "'centred-line', PASS_FILTER_BAND,", "why": "the tile is confirmed against the draft's styles"},
+	{"file": "lib/fill-empty-slot.mjs", "find": "'item' === slotContext( row.block, prefix )", "replace": "false", "why": "a repeated item set is treated as one slot and takes one block-level label"},
+	{"file": "lib/fill-empty-slot.mjs", "find": "if ( 1 !== fits.length ) {", "replace": "if ( 0 === fits.length ) {", "why": "two item lists that both fit are named from the first"},
+	{"file": "lib/fill-empty-slot.mjs", "find": "v.filter( ( i ) => ! hasPicture( i ) ).length === names.length", "replace": "v.length === names.length", "why": "a list is matched by its length, so an item holding a picture takes a placeholder's name"},
+	{"file": "lib/fill-empty-slot.mjs", "find": "name && ! String( item.alt ?? '' ).trim() ? { ...item, alt: name } : item", "replace": "name ? { ...item, alt: name } : item", "why": "an item's own alt text is overwritten by the placeholder's name"},
+	{"file": "lib/fill-empty-slot.mjs", "find": "if ( hasPicture( item ) ) {\n\t\t\treturn item;\n\t\t}", "replace": "if ( false ) {\n\t\t\treturn item;\n\t\t}", "why": "an item holding a picture is named as a pictureless one"},
+	{"file": "lib/fill-empty-slot.mjs", "find": "{ attr: states[ 0 ], value: TILE }, ...( named.attr", "replace": "{ attr: states[ 0 ], value: 'tiles' }, ...( named.attr", "why": "an item set's tile is written as another value"}
 ]
