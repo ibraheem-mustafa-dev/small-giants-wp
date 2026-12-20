@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "lib/resolve.mjs",
-		"find": "|| 'box_only' === row.tier_shape || MEDIA_ATOM_RADIUS( schema[ attr ] ) ) ) {",
-		"replace": "|| 'box_only' === row.tier_shape ) ) {",
+		"find": "'box_only' === row.tier_shape || MEDIA_ATOM_RADIUS( def ) ||",
+		"replace": "'box_only' === row.tier_shape ||",
 		"why": "the media-atom radius is not routed to the corner writer"
 	},
 	{
@@ -22,5 +22,35 @@
 		"find": "'desktop' in def.default ) || MEDIA_ATOM_RADIUS( def ) || 'tier_object' === row?.tier_shape ) {",
 		"replace": "'desktop' in def.default ) || MEDIA_ATOM_RADIUS( def ) ) {",
 		"why": "a tier-object radius (the timeline card's with its empty default) is held flat, one radius for every width"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "&& ( several || ! entry.corners.includes( 'text' ) ) );",
+		"replace": "&& ! entry.corners.includes( 'text' ) );",
+		"why": "four different corners are refused where the setting also takes a length"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "&& ( several || ! entry.corners.includes( 'text' ) ) );",
+		"replace": ");",
+		"why": "one length is always spelled as four corners"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "entry?.corners?.includes( 'tier_object' === row.tier_shape ? 'device' : 'flat' )",
+		"replace": "entry?.corners?.length",
+		"why": "corners painted flat count as proof per device"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "return found.includes( 'flat' ) || found.includes( 'device' ) ? found : [];",
+		"replace": "return found;",
+		"why": "a length alone counts as corners"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "BOX_CORNERS.every( ( c ) => c in v )",
+		"replace": "BOX_CORNERS.some( ( c ) => c in v )",
+		"why": "one corner counts as a set"
 	}
 ]

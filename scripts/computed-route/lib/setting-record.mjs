@@ -4,7 +4,7 @@
 // record does not describe come from the site look (plugins/sgs-blocks/scripts/site-look/site_look.py), built offline
 // from the block's code and the client's theme snapshot. The object it returns has the keys the route read from
 // calibration (lib/cache.mjs::loadCalibration), so every reader keeps working:
-//   settings[setting]   { slot, slots, property, state, reachedAt, effects, reaches?, overriddenBy?, forms, look?, sides?,
+//   settings[setting]   { slot, slots, property, state, reachedAt, effects, reaches?, overriddenBy?, forms, look?, sides?, corners?,
 //                         tiers, symbolic?, accepted?, fromAttributes? }: placements the route may act on, which are
 //                         proved entries or unproved ones Bean's certainty rule accepted (`accepted`); an unproved entry
 //                         that is not accepted never enters `settings` and is listed in `untestedStates` with its cause
@@ -547,6 +547,17 @@ export function sidesOf( rows ) {
 	return [ ...( values.some( isBox ) ? [ 'flat' ] : [] ), ...( values.some( ( v ) => !! v && 'object' === typeof v && isBox( v.desktop ) ) ? [ 'device' ] : [] ) ];
 }
 
+// The shapes a setting painted a radius in: 'flat' (one set of four corners), 'device' (one such set per device) and 'text' (one
+// length per device, `{ desktop: '37px' }`).
+const BOX_CORNERS = [ 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ];
+export function cornersOf( rows ) {
+	const isSet = ( v ) => !! v && 'object' === typeof v && BOX_CORNERS.every( ( c ) => c in v );
+	const values = rows.flatMap( ( r ) => [].concat( json( r.setting_values, [] ) ) );
+	const shapes = { flat: isSet, device: ( v ) => isSet( v?.desktop ), text: ( v ) => [ 'string', 'number' ].includes( typeof v?.desktop ) };
+	const found = Object.keys( shapes ).filter( ( k ) => values.some( shapes[ k ] ) );
+	return found.includes( 'flat' ) || found.includes( 'device' ) ? found : [];
+}
+
 // Every value the record's rows painted a setting with, a per-device object ({ desktop: 37, tablet: 23 }) as its devices' values.
 const DEVICES = [ 'desktop', 'tablet', 'mobile' ];
 const deviceLeaves = ( rows ) => rows.flatMap( ( r ) => [].concat( json( r.setting_values, [] ) ) ).flatMap( ( v ) => ( !! v && 'object' === typeof v && ! Array.isArray( v ) && Object.keys( v ).length && Object.keys( v ).every( ( k ) => DEVICES.includes( k ) ) ? Object.values( v ) : [ v ] ) );
@@ -613,6 +624,7 @@ function settingEntry( block, name, rows, row, look, facts, elementsOf = blockEl
 		...( main.some( ( r ) => r.symbolic ) ? { symbolic: main.filter( ( r ) => r.symbolic ).map( ( r ) => ( { tiers: r.tiers, ...r.symbolic } ) ) } : {} ),
 		...( main.every( ( r ) => r.unproved ) ? { accepted: true } : {} ),
 		...( sidesOf( main ).length ? { sides: sidesOf( main ) } : {} ),
+		...( cornersOf( main ).length ? { corners: cornersOf( main ) } : {} ),
 		...( numberLeavesOf( main ) ? { leaves: 'number' } : {} ),
 		...( keywordLeavesOf( main, row?.css_property ) ? { leaves: 'keyword' } : {} ),
 		...( only ? { variantOnly: only } : {} ),

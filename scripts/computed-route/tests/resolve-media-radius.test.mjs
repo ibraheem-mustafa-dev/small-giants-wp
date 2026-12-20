@@ -7,6 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openDb } from '../lib/db.mjs';
 import { resolve, blockSchema } from '../lib/resolve.mjs';
+import { cornersOf } from '../lib/setting-record.mjs';
 
 const db = openDb();
 const snapshot = { palette: [], spacing: [], fontSizes: [] };
@@ -42,4 +43,34 @@ test( 'MUST FAIL: a tier-object radius with an empty default takes the draft\'s 
 	const r = resolve( { block: 'sgs/timeline', slot, prop: 'border-radius', perWidth: { 375: '24px', 768: '24px', 1440: '30px' } },
 		{ db, snapshot, calibration: cal( { cardBorderRadius: { slot, slots: [ slot ], property: 'border-radius', forms: [] } } ) } );
 	assert.deepEqual( r.writes, [ { attr: 'cardBorderRadius', value: { mobile: CORNERS( '24px' ), tablet: CORNERS( '24px' ), desktop: CORNERS( '30px' ) }, merge: 'deep' } ], JSON.stringify( r ) );
+} );
+
+// The setting record says which shapes a radius painted in (`corners`: flat, device, text; lib/setting-record.mjs::cornersOf), so a
+// per-device radius with no box family takes the draft's four corners where one length cannot say them.
+const DIFFER = { 'border-top-left-radius': '20px', 'border-top-right-radius': '20px', 'border-bottom-right-radius': '4px', 'border-bottom-left-radius': '4px' };
+const burger = ( corners, prop = 'border-radius', siblings = {} ) => {
+	const slot = '.sgs-nav-bar-menu__burger';
+	const set = { slot, slots: [ slot ], property: 'border-radius', forms: [], ...( corners ? { corners } : {} ) };
+	return resolve( { block: 'sgs/nav-bar-menu', slot, prop, perWidth: { 1440: 'border-radius' === prop ? '12px' : siblings[ prop ] }, siblings: Object.fromEntries( Object.entries( siblings ).map( ( [ k, v ] ) => [ k, { 1440: v } ] ) ) },
+		{ db, snapshot, calibration: cal( { burgerBorderRadius: set } ) } );
+};
+
+test( 'MUST FAIL: four different corners go to a per-device radius the record painted corners with, and are refused without that proof', () => {
+	const got = burger( [ 'flat', 'device', 'text' ], 'border-top-left-radius', DIFFER );
+	assert.deepEqual( got.writes?.[ 0 ]?.value, { desktop: { topLeft: '20px', topRight: '20px', bottomRight: '4px', bottomLeft: '4px' } }, JSON.stringify( got ) );
+	assert.equal( burger( null, 'border-top-left-radius', DIFFER ).gap, 'shape', 'negative control: nothing proves the setting holds corners' );
+	assert.equal( burger( [ 'flat' ], 'border-top-left-radius', DIFFER ).gap, 'shape', 'negative control: one set of corners for every device is no per-device proof' );
+} );
+
+test( 'MUST FAIL: one radius stays one length where the setting also painted with a length, and is written as corners where it painted with corners only', () => {
+	assert.deepEqual( burger( [ 'device', 'text' ] ).writes?.[ 0 ]?.value, { desktop: '12px' } );
+	assert.deepEqual( burger( [ 'device' ] ).writes?.[ 0 ]?.value, { desktop: CORNERS( '12px' ) } );
+} );
+
+test( 'cornersOf names the shapes a radius painted in, and nothing for a setting that painted no corners', () => {
+	const of = ( ...v ) => cornersOf( [ { setting_values: JSON.stringify( v ) } ] );
+	assert.deepEqual( of( CORNERS( '4px' ) ), [ 'flat' ] );
+	assert.deepEqual( of( { desktop: CORNERS( '4px' ) }, { desktop: '37px', mobile: '7px' } ), [ 'device', 'text' ] );
+	assert.deepEqual( of( { desktop: '37px' }, '4px' ), [] );
+	assert.deepEqual( of( { desktop: { topLeft: '4px' } } ), [], 'one corner alone is no set' );
 } );

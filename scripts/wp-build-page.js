@@ -60,7 +60,6 @@ const { execFileSync } = require( 'child_process' );
 const surfaceShape = require( './lib/surface-tree-shape' );
 const objectAttrCheck = require( './lib/object-attr-check' );
 const noSite = require( './lib/no-site' );
-const { flatSettingsOf } = require( './lib/kit-device-attrs' );
 const pluginRequire = createRequire( path.join( __dirname, '..', 'plugins', 'sgs-blocks', 'package.json' ) );
 const { chromium } = pluginRequire( 'playwright' );
 
@@ -340,7 +339,7 @@ async function main() {
 
 	// Settings the framework DB marks as NOT per-device (is_responsive = 0). A
 	// {desktop:...} value on one of these is read as a flat value by render.php,
-	// finds nothing and silently draws nothing (e.g. borderWidth on sgs/container).
+	// finds nothing and silently draws nothing.
 	let flatAttrs = {};
 	try {
 		const db = String( require( '../plugins/sgs-blocks/scripts/lib/framework-db.js' ).frameworkDbPath() ).split( path.sep ).join( '/' );
@@ -349,9 +348,7 @@ async function main() {
 			'import sqlite3,json,sys;c=sqlite3.connect("file:"+sys.argv[1]+"?mode=ro",uri=True);' +
 			'print(json.dumps([r[0]+"|"+r[1] for r in c.execute(sys.argv[2])]))',
 			db, query ], { encoding: 'utf8', timeout: 30000, maxBuffer: 64 * 1024 * 1024 } );
-		// Less a built-in button's padding and corner rounding: boxes the database labels flat but the button kit stores per
-		// device (lib/kit-device-attrs.js), so {desktop:...} is their shape, not a mistake.
-		flatAttrs = flatSettingsOf( JSON.parse( out ) );
+		flatAttrs = Object.fromEntries( JSON.parse( out ).map( ( k ) => [ k, true ] ) );
 	} catch ( e ) {
 		console.error( `[warn] per-device shape check skipped (framework DB not readable: ${ String( e.message ).split( /\r?\n/ )[ 0 ] })` );
 	}

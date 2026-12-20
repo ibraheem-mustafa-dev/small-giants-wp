@@ -25,7 +25,7 @@ import path from 'node:path';
 import { BLOCKS_DIR } from './resolve.mjs';
 import { PRESET_KEYS, matchPreset, presetChoices, presetMisses } from './fill-preset.mjs';
 import { READ_WIDTHS } from './fill-read.mjs';
-import { WIDTHS, primitive, samePrimitive, toSetting } from './fill-part-look.mjs';
+import { WIDTHS, primitive, toSetting } from './fill-part-look.mjs';
 
 // The computed properties read from the hovered element: every one a preset's hover keys read (hover-background, hover-text,
 // hover-border, hover-transform) and what `primitive` needs to name a border colour. Hovering waits for the element's transition.
@@ -42,33 +42,6 @@ const HOVER_COLOUR = [ 'background-color', 'color', 'border-color' ];
 // The hover properties a part's hover rows are written for: the colours, and the box shadow (a draft's grown shadow).
 const HOVER_ROWS = [ ...HOVER_COLOUR, 'box-shadow' ];
 const PRESET_PROPS = [ ...new Set( PRESET_KEYS.filter( ( [ , , state ] ) => ! state ).flatMap( ( [ , props ] ) => props ) ) ];
-
-const REGISTRY = path.resolve( BLOCKS_DIR, '..', 'components', 'button-kit', 'registry.json' );
-
-// The value shape the button kit's registry gives each of a button's attributes that has one: { <prefix><Base>: 'sides' | 'device_sides' |
-// 'device_corners' }. The framework database labels every box `box_only`, a flat box and a per-device one alike, so the shape the editor
-// stores and the PHP reads is the registry's `value_shape`, never the database's tier_shape. `registry` is the parsed file (a test passes its own).
-export function kitValueShapes( prefix, registry = JSON.parse( fs.readFileSync( REGISTRY, 'utf8' ) ) ) {
-	return Object.fromEntries( Object.values( registry.groups || {} ).flat().filter( ( a ) => a.value_shape ).map( ( a ) => [ `${ prefix }${ a.base }`, a.value_shape ] ) );
-}
-
-// A part-look write of a box setting that the registry stores per device, as { desktop, tablet?, mobile? }: the draft's 1440 value, a
-// narrower one only where it differs from the width above it (part-look's own rule for a per-device setting). The write is returned
-// as it was when the draft holds no 1440 value or a value has no setting shape.
-function perDeviceWrite( write, row, ctx ) {
-	const [ d, t, m ] = [ write.draft?.[ 1440 ], write.draft?.[ 768 ], write.draft?.[ 375 ] ];
-	if ( undefined === d || null === d || ! row ) {
-		return write;
-	}
-	const tiers = { desktop: d };
-	undefined !== t && null !== t && ! samePrimitive( t, d ) && ( tiers.tablet = t );
-	undefined !== m && null !== m && ! samePrimitive( m, tiers.tablet ?? d ) && ( tiers.mobile = m );
-	const shaped = Object.entries( tiers ).map( ( [ k, v ] ) => [ k, toSetting( row, v, ctx ) ] );
-	if ( shaped.some( ( [ , x ] ) => x.why ) ) {
-		return write;
-	}
-	return { ...write, value: Object.fromEntries( shaped.map( ( [ k, x ] ) => [ k, x.value ] ) ), widthVaries: undefined };
-}
 
 // The `justify-content` values `<prefix>ContentAlign` takes, by the computed value that names each (the block's own centre is no write).
 const ALIGN_VALUES = { 'flex-start': 'flex-start', start: 'flex-start', 'flex-end': 'flex-end', end: 'flex-end', 'space-between': 'space-between' };
@@ -233,9 +206,6 @@ export function applyBuiltinButtons( { block, build, rows, names, db, reads, pre
 		const choice = choices.find( ( c ) => c.attr === `${ prefix }Style` && c.part === part );
 		const entry = { prefix, part, preset: null, dropped: [], hover: [], misses: {}, contentAlign: null, lift: null };
 		out.buttons.push( entry );
-		// A box the registry stores per device is written per device (a flat box prints nothing there).
-		const shapes = kitValueShapes( prefix );
-		build.writes = build.writes.map( ( w ) => ( w.part === part && ! w.mode && ! w.companionOf && /^device_/.test( shapes[ w.attr ] || '' ) ? perDeviceWrite( w, rows.find( ( r ) => r.attr_name === w.attr ), { names, snapshot, log: [] } ) : w ) );
 		// The content alignment and the hover lift: one owner here, whether or not a preset matches and whether or not the part-look pass
 		// wrote the setting from its own row (the hover row is a state setting it does not read).
 		// A button the modes set to show its price is spread to both ends of its own (PRICE_ALIGN), so a centred draft is written as centre.

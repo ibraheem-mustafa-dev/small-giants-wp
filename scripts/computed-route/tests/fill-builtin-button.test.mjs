@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { openDb } from '../lib/db.mjs';
 import { fixtureDb } from './fixtures/framework-db.mjs';
 import { buildLook, READ_PROPS } from '../lib/fill-part-look.mjs';
-import { applyBuiltinButtons, contentAlignWrite, PRICE_ALIGN, declaredButtons, presetReads, kitValueShapes, translateY, HOVER_PROPS } from '../lib/fill-builtin-button.mjs';
+import { applyBuiltinButtons, contentAlignWrite, PRICE_ALIGN, declaredButtons, presetReads, translateY, HOVER_PROPS } from '../lib/fill-builtin-button.mjs';
 import { presetMisses } from '../lib/fill-preset.mjs';
 
 const PART = 'flow-opener';
@@ -24,7 +24,7 @@ const ROWS = [
 	row( 'flowOpenerColourTextHover', { role: 'color', css_property: 'color', css_state: 'hover' } ),
 	row( 'flowOpenerColourBorderHover', { role: 'color', css_property: 'border-color', css_state: 'hover' } ),
 	row( 'flowOpenerBorderWidth', { attr_type: 'object', role: 'visual', css_property: 'border-width', tier_shape: 'box_only' } ),
-	row( 'flowOpenerPadding', { attr_type: 'object', role: 'layout', css_property: 'padding', tier_shape: 'box_only' } ),
+	row( 'flowOpenerPadding', { attr_type: 'object', role: 'layout', css_property: 'padding', tier_shape: 'tier_object' } ),
 	row( 'flowOpenerMinHeight', { attr_type: 'object', role: 'layout', css_property: 'min-height', tier_shape: 'tier_object' } ),
 	row( 'flowOpenerFontSize', { attr_type: 'object', role: 'typography', css_property: 'font-size', tier_shape: 'tier_object' } ), row( 'flowOpenerFontSizeUnit', { role: 'typography', css_element: null } ),
 	row( 'flowOpenerFontWeight', { role: 'typography', css_property: 'font-weight' } ), row( 'flowOpenerTextTransform', { role: 'typography', css_property: 'text-transform' } ),
@@ -199,23 +199,14 @@ test( 'presetMisses names what each variant holds against the draft, and leaves 
 	assert.match( miss.primary[ 0 ], /^padding: the preset holds 0px 28px 0px 28px, the draft 0px 22px 0px 22px at 375px$/ );
 } );
 
-// The kit registry's `value_shape` (the database's tier_shape box_only cannot tell a flat box from a per-device one): a kit button's
-// Padding is { desktop, tablet, mobile } of sides and its BorderRadius of corners, BorderWidth one box of sides.
-test( 'MUST FAIL: the registry names the value shape of each kit attribute, by prefix', () => {
-	const shapes = kitValueShapes( 'flowOpener' );
-	assert.equal( shapes.flowOpenerPadding, 'device_sides' );
-	assert.equal( shapes.flowOpenerBorderRadius, 'device_corners' );
-	assert.equal( shapes.flowOpenerBorderWidth, 'sides' );
-	assert.equal( shapes.flowOpenerColourText, undefined );
-} );
-
-test( 'MUST FAIL: a kit attribute whose registry shape is per device is written per device: the 1440 value, then a narrower one only where it differs', () => {
-	const rows = [ ...rowsOf(), { ...rowsOf().find( ( r ) => 'flowOpenerBorderWidth' === r.attr_name ), attr_name: 'flowOpenerBorderRadius', css_property: 'border-radius' } ];
+// A kit button's Padding is { desktop, tablet, mobile } of sides and its BorderRadius of corners (tier_shape tier_object, proved by the
+// block's render); a setting labelled box_only holds one box.
+test( 'MUST FAIL: a kit attribute labelled per device is written per device: the 1440 value, then a narrower one only where it differs', () => {
+	const rows = [ ...rowsOf(), { ...rowsOf().find( ( r ) => 'flowOpenerBorderWidth' === r.attr_name ), attr_name: 'flowOpenerBorderRadius', css_property: 'border-radius', tier_shape: 'tier_object' } ];
 	const names = new Set( [ ...NAMES, 'flowOpenerBorderRadius' ] );
 	const reads = readsOf();
 	reads[ PART ][ 375 ] = [ instance( styles( { 'padding-left': '14px', 'padding-right': '14px', 'border-top-left-radius': '4px', 'border-top-right-radius': '4px', 'border-bottom-right-radius': '4px', 'border-bottom-left-radius': '4px' } ), hovered() ) ];
 	const build = buildLook( { block: BLOCK, rows, names, locators: { anchors: {}, parts: { [ PART ]: {} } }, reads, snapshot: null } );
-	assert.deepEqual( build.writes.find( ( w ) => 'flowOpenerPadding' === w.attr ).value, { top: '0px', right: '22px', bottom: '0px', left: '22px' }, 'part-look alone writes a flat box' );
 	applyBuiltinButtons( { block: BLOCK, build, rows, names, db, reads, presets: {}, snapshot: SNAPSHOT, buttons: [ { prefix: 'flowOpener', part: PART } ], schemaOf: () => null } );
 	const pad = build.writes.find( ( w ) => 'flowOpenerPadding' === w.attr ).value;
 	assert.deepEqual( pad, { desktop: { top: '0px', right: '22px', bottom: '0px', left: '22px' }, mobile: { top: '0px', right: '14px', bottom: '0px', left: '14px' } } );

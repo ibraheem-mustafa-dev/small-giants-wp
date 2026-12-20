@@ -653,6 +653,12 @@ export function radiusCorners( raw ) {
 // it in the row's own shape, flat or per device (`sides`, lib/setting-record.mjs::sidesOf).
 export const isBoxRow = ( row, entry ) => !! row.box_family || 'box_only' === row.tier_shape || !! entry?.sides?.includes( 'tier_object' === row.tier_shape ? 'device' : 'flat' );
 
+// Whether a radius setting holds its four corners: its row says so (a box family, a one-box label, a media-atoms radius), or the setting
+// record painted four corners with it in the row's own shape. `several` is whether the draft's corners differ: a setting the record also
+// painted with one length per device keeps that length while one length says it all.
+export const holdsCorners = ( row, entry, def, several ) => !! row.box_family || 'box_only' === row.tier_shape || MEDIA_ATOM_RADIUS( def ) ||
+	( !! entry?.corners?.includes( 'tier_object' === row.tier_shape ? 'device' : 'flat' ) && ( several || ! entry.corners.includes( 'text' ) ) );
+
 // A per-device setting whose device value is a border object `{ width, style, colour }` (one setting paints the border's width,
 // style and colour: the framework row lists the three border properties of one edge set, or a border shorthand, and holds no
 // box family): each of the draft's border properties is one member of every device's object, never the device's whole value.
@@ -679,7 +685,7 @@ export const borderMember = ( row, prop ) => ( isBorderObject( row ) ? MEMBER_OF
 // setting that holds one value takes it only when every stated part is equal and is otherwise raised, never written wrong.
 // A part that reached an edge box (padding, margin, border width) writes its own side and is left alone.
 // Returns { tiers } or { gap: 'shape', detail }.
-function foldFamily( { prop, perWidth, siblings = {}, row, entry, attr, tiers } ) {
+function foldFamily( { prop, perWidth, siblings = {}, row, entry, def, attr, tiers } ) {
 	const sides4 = familyOf( prop );
 	// A setting of one axis (`padding-block`) holds one value for the two sides it paints.
 	const axis = axisOf( prop );
@@ -694,7 +700,7 @@ function foldFamily( { prop, perWidth, siblings = {}, row, entry, attr, tiers } 
 	if ( ! fam || 'mixed' === fam.kind || exact || owned || ( isBox && 'corner' !== fam.kind ) ) {
 		return { tiers };
 	}
-	const shape = 'corner' === fam.kind && isBox;
+	const corner = 'corner' === fam.kind;
 	const out = { ...tiers };
 	for ( const [ w, value ] of Object.entries( perWidth ) ) {
 		const tier = TIER_OF[ w ];
@@ -706,7 +712,7 @@ function foldFamily( { prop, perWidth, siblings = {}, row, entry, attr, tiers } 
 		// The draft's border width beside each style side at this width (a side with no stated width is judged by its style).
 		const widths = 'border-style' === fam.short ? Object.fromEntries( fam.members.map( ( m ) => [ m, parseFloat( siblings[ m.replace( /-style$/, '-width' ) ]?.[ w ] ) ] ) ) : {};
 		const fold = ofAxis ? { equal: 1 === new Set( fam.members.map( ( m ) => String( parts[ m ] ?? '' ).trim() ) ).size } : foldParts( fam.short, parts );
-		if ( shape ) {
+		if ( corner && ( isBox || holdsCorners( row, entry, def, ! fold.equal ) ) ) {
 			if ( fold.missing.length || Object.values( parts ).some( ( v ) => /\s/.test( String( v ).trim() ) ) ) {
 				return { gap: 'shape', detail: fold.missing.length ? `${ attr } needs all ${ fam.members.length } corners and the draft states ${ fam.members.length - fold.missing.length } at ${ w }` : `${ attr } cannot hold an elliptical corner (${ Object.values( parts ).join( ', ' ) } at ${ w })` };
 			}
@@ -1033,7 +1039,7 @@ function resolveUnowned( input, ctx ) {
 	} ) );
 	const fmt = ( t, raw, def ) => formatValue( { prop: short, raw, def, unit, fontPx: tierPx( t ), forms, prefer: typeof current[ attr ] === 'string' ? current[ attr ] : null,
 		snapshot: ctx.snapshot, log: ctx.log || [], where: `${ block } ${ slot } ${ prop }@${ t }`, layout: layoutAt( t ) } );
-	const folded = foldFamily( { prop, perWidth, siblings: input.siblings, row, entry: ctx.calibration.settings?.[ row.attr_name ], attr, tiers } );
+	const folded = foldFamily( { prop, perWidth, siblings: input.siblings, row, entry: ctx.calibration.settings?.[ row.attr_name ], def: schema[ attr ], attr, tiers } );
 	if ( folded.gap ) {
 		return folded;
 	}
@@ -1044,7 +1050,7 @@ function resolveUnowned( input, ctx ) {
 		return { gap: 'shape', detail: listed.error };
 	}
 	tiers = listed.tiers;
-	if ( 'border-radius' === short && ( row.box_family || 'box_only' === row.tier_shape || MEDIA_ATOM_RADIUS( schema[ attr ] ) ) ) {
+	if ( 'border-radius' === short && holdsCorners( row, ctx.calibration.settings?.[ row.attr_name ], schema[ attr ], Object.values( tiers ).some( ( v ) => /\s/.test( String( v ).trim() ) ) ) ) {
 		return done( radiusWrite( attr, tiers, schema[ attr ], row ) );
 	}
 	const isBox = isBoxRow( row, ctx.calibration.settings?.[ row.attr_name ] );
