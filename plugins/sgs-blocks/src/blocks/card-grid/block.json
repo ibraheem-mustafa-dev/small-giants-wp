@@ -72,7 +72,8 @@
       			"object-fit",
       			"focal-point",
       			"sizing",
-      			"shape"
+      			"shape",
+      			"empty-state"
       		]
       	}
       ],
@@ -1396,7 +1397,9 @@
   	"imageBorderColour": {"type":["string","object"],"_generated":"media-atoms"},
   	"imageBorderColourHover": {"type":["string","object"],"_generated":"media-atoms"},
   	"imageBorderColourGradient": {"type":["string","object"],"_generated":"media-atoms"},
-  	"imageBorderColourHoverGradient": {"type":["string","object"],"_generated":"media-atoms"}
+  	"imageBorderColourHoverGradient": {"type":["string","object"],"_generated":"media-atoms"},
+  	"imageEmptyState": {"type":"string","_generated":"media-atoms"},
+  	"imageEmptyLabel": {"type":"string","_generated":"media-atoms"}
   },
   "render": "file:./render.php",
   "editorScript": "file:./index.js",

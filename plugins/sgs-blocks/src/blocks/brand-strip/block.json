@@ -47,7 +47,8 @@
 						"meaning",
 						"object-fit",
 						"shape",
-						"filter"
+						"filter",
+						"empty-state"
 					]
 				}
 			],
@@ -943,7 +944,9 @@
 		"logoBorderColourGradient": {"type":["string","object"],"_generated":"media-atoms"},
 		"logoBorderColourHoverGradient": {"type":["string","object"],"_generated":"media-atoms"},
 		"logoColour": {"type":"object","_generated":"media-atoms"},
-		"logoGreyscale": {"type":"number","_generated":"media-atoms"}
+		"logoGreyscale": {"type":"number","_generated":"media-atoms"},
+		"logoEmptyState": {"type":"string","_generated":"media-atoms"},
+		"logoEmptyLabel": {"type":"string","_generated":"media-atoms"}
 	},
 	"editorScript": "file:./index.js",
 	"style": "file:./style-index.css",

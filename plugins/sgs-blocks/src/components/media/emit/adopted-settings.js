@@ -451,7 +451,7 @@ const PLAYBACK_SETTINGS = [
 	} ),
 ];
 
-/** What an empty picture slot draws (the `empty-state` atom): off by default, so an unset slot prints nothing, as before. Content slots only (a hero's picture cell, a media block). */
+/** What an empty picture slot draws (the `empty-state` atom): off by default, so an unset slot prints nothing, as before. Content slots (a hero's picture cell, a media block) and item slots (a repeated item's picture: each item that holds no picture draws its own tile, named by the item's alt text, else by this label). */
 const EMPTY_STATE_SETTINGS = [
 	row( {
 		base: 'EmptyState',
@@ -461,7 +461,7 @@ const EMPTY_STATE_SETTINGS = [
 		label: 'When there is no picture',
 		panel: MEDIA,
 		order: 6,
-		slots: slotsOf( PIXELS, [ 'content' ] ),
+		slots: slotsOf( PIXELS, [ 'content', 'item' ] ),
 	} ),
 	row( {
 		base: 'EmptyLabel',
@@ -471,7 +471,7 @@ const EMPTY_STATE_SETTINGS = [
 		label: 'Text on the empty tile',
 		panel: MEDIA,
 		order: 7,
-		slots: slotsOf( PIXELS, [ 'content' ] ),
+		slots: slotsOf( PIXELS, [ 'content', 'item' ] ),
 	} ),
 ];
 

@@ -82,7 +82,8 @@
 						"object-fit",
 						"focal-point",
 						"sizing",
-						"shape"
+						"shape",
+						"empty-state"
 					]
 				}
 			],
@@ -726,6 +727,8 @@
 		"itemBorderColourHover": {"type":["string","object"],"_generated":"media-atoms"},
 		"itemBorderColourGradient": {"type":["string","object"],"_generated":"media-atoms"},
 		"itemBorderColourHoverGradient": {"type":["string","object"],"_generated":"media-atoms"},
+		"itemEmptyState": {"type":"string","_generated":"media-atoms"},
+		"itemEmptyLabel": {"type":"string","_generated":"media-atoms"},
 		"arrowColourBackground": {"type":"string","_generated":"button-kit"},
 		"arrowColourText": {"type":"string","_generated":"button-kit"},
 		"arrowColourBorder": {"type":["string","object"],"_generated":"button-kit"},

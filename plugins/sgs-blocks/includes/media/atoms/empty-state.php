@@ -42,8 +42,12 @@ if ( ! function_exists( 'sgs_media_atom_empty_state_markup' ) ) {
 	 * @return string Escaped HTML.
 	 */
 	function sgs_media_atom_empty_state_markup( array $slot, array $attrs ): string {
-		$label = trim( (string) sgs_media_scalar( $attrs, $slot, 'EmptyLabel' ) );
-		$tile  = sgs_product_card_no_photo_markup(
+		// An item of a repeated set (context `item`) names its own tile with its alt text; the block-level label is the fallback for an item with none, and for any other slot.
+		$label = 'item' === ( $slot['context'] ?? '' ) ? trim( (string) sgs_media_scalar( $attrs, $slot, 'Alt' ) ) : '';
+		if ( '' === $label ) {
+			$label = trim( (string) sgs_media_scalar( $attrs, $slot, 'EmptyLabel' ) );
+		}
+		$tile = sgs_product_card_no_photo_markup(
 			array( 'noImageLabel' => $label ),
 			array(
 				'tag'        => 'span',
