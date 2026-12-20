@@ -8,7 +8,11 @@
 // one is set ], lacks: [ attributes of which none is set ], equals: { attribute: value each must hold } }; a key left out
 // is not tested. `equals` names a way a block's variant setting draws it (a split hero, `{ variant: 'split' }`), whose
 // resting paint differs from the default variant's on the elements both draw. The first state that matches wins.
+// A state with `replaces: true` is a way of drawing whose parts are not the default's (a card grid's card style draws a body
+// under each item where its default overlay style draws an image wrap with a caption): the node draws only the state's own
+// elements, and a setting's slots narrow to the paths the node draws (`drawnSettings`).
 import { withNodeValues } from './setting-record.mjs';
+import { LOOSE } from './resolve.mjs';
 import { deviceModes, modeKeys, attributesAt, MODE_WIDTHS } from './fill-device-mode.mjs';
 
 const isSet = ( v ) => ! ( null === v || undefined === v || '' === v || ( Array.isArray( v ) && ! v.length ) || ( 'object' === typeof v && ! Array.isArray( v ) && ! Object.keys( v ).length ) );
@@ -137,15 +141,36 @@ function stateView( raw, node, { fixture, schema } ) {
 		return cal;
 	}
 	const name = Object.keys( states ).find( ( k ) => matchesPaintState( states[ k ].when, node ) );
-	if ( undefined === name ) {
-		return cal;
-	}
 	const byState = views.get( cal ) || new Map();
 	views.set( cal, byState );
+	if ( undefined === name ) {
+		byState.has( '' ) || byState.set( '', drawnSettings( cal, states ) );
+		return byState.get( '' );
+	}
 	if ( ! byState.has( name ) ) {
-		byState.set( name, { ...cal, elements: overlay( cal.elements || {}, states[ name ].elements || {} ), paintState: name } );
+		const view = states[ name ].replaces
+			? { ...cal, elements: states[ name ].elements || {}, pathClasses: states[ name ].pathClasses || {}, paintState: name }
+			: { ...cal, elements: overlay( cal.elements || {}, states[ name ].elements || {} ), paintState: name };
+		byState.set( name, drawnSettings( view, states ) );
 	}
 	return byState.get( name );
+}
+
+// A block with a state that replaces the default's parts (`replaces`) lists a setting at every path any of its ways of drawing gives
+// the part (lib/setting-record.mjs::partPaths); the node's view keeps the slots it draws. A setting none of whose slots is drawn
+// keeps them all, so a part the way of drawing leaves out is still named.
+export function drawnSettings( view, states ) {
+	if ( ! Object.values( states || {} ).some( ( s ) => s?.replaces ) || ! view?.settings ) {
+		return view;
+	}
+	const drawn = new Set( Object.keys( view.elements || {} ).map( ( p ) => LOOSE( p ) ) );
+	const isDrawn = ( p ) => 'string' === typeof p && drawn.has( LOOSE( String( p ).replace( /::[a-z-]+$/, '' ) ) );
+	const settings = Object.fromEntries( Object.entries( view.settings ).map( ( [ attr, s ] ) => {
+		const all = ( s.slots?.length ? s.slots : [ s.slot ] ).filter( ( p ) => 'string' === typeof p );
+		const kept = all.filter( isDrawn );
+		return [ attr, kept.length && kept.length < all.length ? { ...s, slots: kept, slot: isDrawn( s.slot ) ? s.slot : kept[ 0 ] } : s ];
+	} ) );
+	return { ...view, settings };
 }
 
 // The per-width view of a node whose mode differs by device: built once per set of states and modes.

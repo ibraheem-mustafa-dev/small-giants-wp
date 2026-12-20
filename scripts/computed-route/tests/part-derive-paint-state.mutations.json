@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/part-derive.mjs",
+		"find": "cal = cal && n.node ? calibrationForNode( cal, n.node ) : cal;",
+		"replace": "cal = cal;",
+		"why": "the look is the default's whatever way the node draws"
+	},
+	{
+		"file": "lib/part-derive.mjs",
+		"find": "cal = cal && n.node ? calibrationForNode( cal, n.node ) : cal;",
+		"replace": "cal = cal && n.node ? calibrationForNode( cal, { attributes: {}, innerBlocks: [] } ) : cal;",
+		"why": "the node's own attributes are never read"
+	}
+]

@@ -8,6 +8,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { loadCalibration } from './cache.mjs';
 import { prepareLooks, withEveryPart } from './setting-record.mjs';
+import { calibrationForNode } from './paint-state.mjs';
 import { assertPaints, treeBlocks } from './paint-gate.mjs';
 import { formLinksFor } from './skeleton-form-link.mjs';
 import { detectReferences } from './references.mjs';
@@ -29,16 +30,23 @@ export const calKeysFor = ( client, dir = CACHE ) => ( slug ) => Object.keys( ca
 // The tag of each element in a block's default look for a client ({ slot: tag }, from the look's `_tag`), or {}.
 export const calTagsFor = ( client, dir = CACHE ) => ( slug ) => Object.fromEntries( Object.entries( calibrationsAt( client, dir )( slug )?.elements || {} ).map( ( [ k, byWidth ] ) => [ k, Object.values( byWidth || {} ).find( ( v ) => v?._tag )?._tag ?? null ] ) );
 
-// The record's settings (each with the slot it paints) for a block.
-export const calSettingsFor = ( client, dir = CACHE ) => ( slug ) => withEveryPart( calibrationsAt( client, dir )( slug ) )?.settings || {};
+// A block's look as a node draws it: the look of the paint state the node matches (lib/paint-state.mjs::calibrationForNode), the default look
+// for no node or no state. A card grid with no variant set draws the card style, whose parts are not its overlay style's.
+const lookFor = ( client, dir, slug, node ) => {
+	const cal = withEveryPart( calibrationsAt( client, dir )( slug ) );
+	return cal && node ? calibrationForNode( cal, node ) : cal;
+};
+
+// The record's settings (each with the slot it paints) for a block, as `node` draws it when one is given.
+export const calSettingsFor = ( client, dir = CACHE ) => ( slug, node = null ) => lookFor( client, dir, slug, node )?.settings || {};
 
 // A block's parts for the general pairing (lib/skeleton-part-pairing.mjs): its default look for the client, with its
 // settings, text fields, the attributes its elements carry (`pathAttrs`, absent when the look records none) and the parts only
 // a page that sets a setting draws (`conditionalParts`, offered after the default parts fail) and what each setting value shows
 // and hides (`presence`, which sets the parts a node in a mode draws: lib/skeleton-part-pairing.mjs::drawnAs). Null for a block with
 // no record.
-export const calPartsFor = ( client, dir = CACHE ) => ( slug ) => {
-	const cal = withEveryPart( calibrationsAt( client, dir )( slug ) );
+export const calPartsFor = ( client, dir = CACHE ) => ( slug, node = null ) => {
+	const cal = lookFor( client, dir, slug, node );
 	return cal ? { elements: cal.elements || {}, parts: cal.parts || {}, settings: cal.settings || {}, text: cal.text || {}, ...( cal.pathAttrs ? { pathAttrs: cal.pathAttrs } : {} ), ...( cal.conditionalParts ? { conditionalParts: cal.conditionalParts } : {} ), ...( cal.presence ? { presence: cal.presence } : {} ) } : null;
 };
 

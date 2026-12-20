@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/fill-gap-margin.mjs",
+		"find": "'equivalent:gap-as-margin' === o.how && o.node === ref",
+		"replace": "o.node === ref",
+		"why": "any write at the child holds its margin"
+	},
+	{
+		"file": "lib/fill-gap-margin.mjs",
+		"find": "&& o.node === ref && LOOSE( o.slot ) === LOOSE( target.slot )",
+		"replace": "&& o.node === ref",
+		"why": "a gap write at another part holds this child's margin"
+	},
+	{
+		"file": "lib/fill-gap-margin.mjs",
+		"find": "&& o.node === ref && LOOSE( o.slot ) === LOOSE( target.slot )",
+		"replace": "&& LOOSE( o.slot ) === LOOSE( target.slot )",
+		"why": "a gap write of another node holds this child's margin"
+	},
+	{
+		"file": "lib/fill-gap-margin.mjs",
+		"find": "&& o.attr === w.attr && undefined === o.supersededBy",
+		"replace": "&& undefined === o.supersededBy",
+		"why": "a gap write of another setting holds this one"
+	},
+	{
+		"file": "lib/fill-gap-margin.mjs",
+		"find": "&& o.attr === w.attr && undefined === o.supersededBy",
+		"replace": "&& o.attr === w.attr",
+		"why": "a superseded gap write still holds"
+	},
+	{
+		"file": "lib/fill-gap-margin.mjs",
+		"find": "writes?.length && writes.every( held )",
+		"replace": "writes?.length && writes.some( held )",
+		"why": "one held write holds a read that also writes another setting"
+	},
+	{
+		"file": "lib/fill-gap-margin.mjs",
+		"find": "writes?.length && writes.every( held )",
+		"replace": "writes.every( held )",
+		"why": "a read with no write is held"
+	},
+	{
+		"file": "lib/fill-gap-margin.mjs",
+		"find": "LOOSE( o.slot ) === LOOSE( target.slot )",
+		"replace": "o.slot === target.slot",
+		"why": "a gap write at the first copy holds only that copy's margin"
+	}
+]

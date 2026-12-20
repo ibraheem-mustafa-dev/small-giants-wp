@@ -7,6 +7,7 @@
 import { resolveProperty } from './fill-prop.mjs';
 import { refOf } from './tree.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
+import { LOOSE } from './slot-key.mjs';
 
 const px = ( v ) => {
 	const m = /^(-?\d*\.?\d+)px$/.exec( String( v ?? '' ).trim() );
@@ -21,6 +22,17 @@ function stackAt( st, rec, target, w ) {
 	const peers = below.filter( ( t ) => t.slot.split( ' > ' ).length === depth );
 	const rects = peers.map( ( t ) => ( { t, r: st.reads.widths?.[ w ]?.[ t.id ]?.rect } ) );
 	return rects.every( ( x ) => x.r && Number.isFinite( x.r.y ) && Number.isFinite( x.r.h ) ) ? rects.sort( ( a, b ) => a.r.y - b.r.y ) : null;
+}
+
+// Whether every write of a read of the child's own margin-bottom is a setting `gapAsChildMargin` already wrote at that child (or at
+// another copy of it: one setting holds every copy of a repeated item):
+// the gap it wrote is the whole space the draft puts under the child (the measured distance between the boxes, the child's own
+// margin included), so the child's own read of its margin (0 beside a 6px row gap) is held by that write and replacing it would
+// drop the gap. Returns the held settings' names, or null when any write is not one.
+export function heldByGapMargin( st, rec, target, writes ) {
+	const ref = refOf( st.flat[ rec.index ] );
+	const held = ( w ) => st.out.writes.some( ( o ) => 'equivalent:gap-as-margin' === o.how && o.node === ref && LOOSE( o.slot ) === LOOSE( target.slot ) && o.attr === w.attr && undefined === o.supersededBy );
+	return writes?.length && writes.every( held ) ? writes.map( ( w ) => w.attr ) : null;
 }
 
 // Returns the resolver's 'written' result, or null where the rule does not apply. h: { baselineFn, apply } as fillEquivalent's.

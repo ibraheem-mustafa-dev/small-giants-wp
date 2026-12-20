@@ -46,6 +46,7 @@ import { markRules } from './fill-form-behaviour.mjs';
 import { attrRow, openDb } from './db.mjs';
 import { GRAPHIC_TAGS, graphicFinder, markFinder, wrapperFinder } from './part-derive-finders.mjs';
 import { shopPartTargets } from './part-derive-shop.mjs';
+import { calibrationForNode } from './paint-state.mjs';
 
 export * from './part-derive-finders.mjs';
 export * from './part-derive-shop.mjs';
@@ -245,7 +246,9 @@ export function deriveSlotTargets( { nodes, calFor, m = null, isBlock = () => fa
 		}
 		let cal = null;
 		try {
+			// The look as the node draws it: a card grid with no variant draws the card style's parts, not the overlay style's (lib/paint-state.mjs).
 			cal = calFor( n.name );
+			cal = cal && n.node ? calibrationForNode( cal, n.node ) : cal;
 		} catch ( e ) {
 			cal = null;
 		}

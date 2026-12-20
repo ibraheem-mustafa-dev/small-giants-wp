@@ -973,11 +973,11 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		}
 		const absorbed = unread.filter( ( x ) => x.host === hostKey ).map( ( x ) => ( { element: m.byKey[ x.key ], looks: Object.keys( x.looks ) } ) ).filter( ( a ) => a.element );
 		const kidsOf = ( x ) => m.kids( x ).filter( ( k ) => ! m.isPart( k ) );
-		const made = absorbedSlots( { host, node, absorbed, kids: kidsOf, finder, settings: calSettings( node.name ), tags: calTags( node.name ), block: node.name, checked: `the setting record of ${ node.name }`, leading: !! rowOf[ hostKey ]?.wordsOwn, wordsSlots: new Set( Object.values( calParts( node.name )?.text || {} ).map( ( t ) => t?.path ).filter( ( p ) => 'string' === typeof p && '' !== p ) ) } );
+		const made = absorbedSlots( { host, node, absorbed, kids: kidsOf, finder, settings: calSettings( node.name, node ), tags: calTags( node.name ), block: node.name, checked: `the setting record of ${ node.name }`, leading: !! rowOf[ hostKey ]?.wordsOwn, wordsSlots: new Set( Object.values( calParts( node.name, node )?.text || {} ).map( ( t ) => t?.path ).filter( ( p ) => 'string' === typeof p && '' !== p ) ) } );
 		// Where no slot walk lands, the general pairing (lib/skeleton-part-pairing.mjs) decides which measured part each left
 		// element is, and reads it at that part's slots; an element with several fitting parts is a problem naming them.
 		const left = new Set( made.unmatched.map( ( u ) => u.key ) );
-		const pairing = left.size ? pairAbsorbed( { host, absorbed: absorbed.filter( ( a ) => left.has( a.element.key ) ), kids: kidsOf, isNode: ( x ) => refNodes.has( x.key ), calibration: calParts( node.name ), finder, taken: { ...node.draftSlots, ...made.slots }, switches: switchesFor( node.name ), fieldOf, attributes: { ...node.decided, ...node.attributes } } ) : null;
+		const pairing = left.size ? pairAbsorbed( { host, absorbed: absorbed.filter( ( a ) => left.has( a.element.key ) ), kids: kidsOf, isNode: ( x ) => refNodes.has( x.key ), calibration: calParts( node.name, node ), finder, taken: { ...node.draftSlots, ...made.slots }, switches: switchesFor( node.name ), fieldOf, attributes: { ...node.decided, ...node.attributes } } ) : null;
 		const slots = { ...made.slots, ...pairing?.slots };
 		// A part switch a pairing used (a circle round each trailing icon is the caret's box) is a setting the node holds.
 		const switched = switchAttributes( pairing );
@@ -1012,7 +1012,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			copies.get( copylessKey( e.key ) )?.push( e ) ?? copies.set( copylessKey( e.key ), [ e ] );
 		}
 		const kidsOf = ( x ) => m.kids( x ).filter( ( k ) => 'svg' === k.tag || ! m.isPart( k ) );
-		const cal = calParts( node.name );
+		const cal = calParts( node.name, node );
 		const extras = [ ...copies.values() ].flat().map( ( element ) => ( { element, looks: null } ) );
 		// A row that is a toggle (words and a caret) is also the block's disclosure summary row: it is read at that part's slots
 		// after the ordinary pairing has given it the item's link, since the summary row's own settings (the gap between its label

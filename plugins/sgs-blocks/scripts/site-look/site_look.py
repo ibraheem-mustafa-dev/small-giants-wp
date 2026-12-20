@@ -15,7 +15,7 @@ Output per block, in the shape the cloning route reads (scripts/computed-route/l
   (scripts/parity/lib/ref-trace.mjs::elementPath, ported in element_path), with `_tag`, `_own:<property>`, `_fs`,
   `_parentDisplay` and `_position` on the default renders; `<path>::before` / `::after` where content is drawn; `@controls`
   for a panel the block opens that sits outside its root, `@companion` for a piece the block prints elsewhere (its instance
-  class), `@scrim` for its scrim. paintStates[name] = {when, elements, pathClasses} for the record fixture's paint states (a part only a state draws, such as the class a
+  class), `@scrim` for its scrim. paintStates[name] = {when, elements, pathClasses, replaces?} for the record fixture's paint states (a part only a state draws, such as the class a
   text glyph carries, is named by that state's pathClasses).
   pathClasses[path] the element's classes; pathAttrs[path] the attributes a rule of the site's CSS tests that the element
   carries (tested_attrs: an item saved open is `{open: ''}`, the current link `{aria-current: 'page'}`), so a reader can
@@ -675,7 +675,7 @@ def build_block(short: str, snapshot_file: Path, woocommerce: bool, parts=None, 
         if parts_only:
             els, state_classes = parts_only_paint(els, state_classes, elements, parts_only)
         paint_states[st['name']] = {'when': st.get('when') or {}, 'elements': state_paint(resting(els, props), st.get('props')), 'pathClasses': state_classes,
-                                    **({'partsOnly': True} if parts_only else {})}
+                                    **({'partsOnly': True} if parts_only else {}), **({'replaces': True} if st.get('replaces') else {})}
     facts = setting_facts(bridge, reader, parts)
     record = record_facts(short, facts_view(bridge, parts), reader, elements, classes)
     if 'client' not in parts:

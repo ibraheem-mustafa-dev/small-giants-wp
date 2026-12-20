@@ -14,7 +14,7 @@ import { childHoldersFirst, draftParents, rootPartFor, unpairedPart, slotsWithou
 import { gateFor, carriedFor, partSwitchFor } from './fill-fixture.mjs';
 import { switchHeldBy } from './fill-switch-held.mjs';
 import { fillEquivalent } from './fill-equivalents.mjs';
-import { gapAsChildMargin } from './fill-gap-margin.mjs';
+import { gapAsChildMargin, heldByGapMargin } from './fill-gap-margin.mjs';
 import { compareDR } from './fill-confirm.mjs';
 import { declaredTracks } from './normalise.mjs';
 import { elementContext } from './fill-held.mjs';
@@ -601,6 +601,12 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 				return c && ! ( c.slots || [ c.slot ] ).some( ( p ) => LOOSE( p ) === LOOSE( target.slot ) );
 			} ) : [];
 			const reach = ( w ) => ( { cal, attr: w.attr, prop, target, targets: rec.targets, readAt: readOf, widths: READ_WIDTHS } );
+			// The row gap above this element's box was written as its margin-bottom (lib/fill-gap-margin.mjs): that write is the whole space under it.
+			const gapHeld = ! layer && 'margin-bottom' === prop ? heldByGapMargin( st, rec, target, res.writes ) : null;
+			if ( gapHeld ) {
+				settled( st, rec, ref, { slot, property: prop, value: valueText( draft ), widths: Object.keys( draft ).map( Number ), reason: 'held-by-setting', detail: `${ gapHeld.join( ', ' ) } holds the gap the draft puts under this element (lib/fill-gap-margin.mjs), margin included` } );
+				continue;
+			}
 			// The part inherits the value of the element the setting sits on (lib/fill-text-home.mjs::inheritsHome): that element's own read holds it.
 			if ( reached.length && reached.length === res.writes.length && reached.every( ( w ) => inheritsHome( reach( w ) ) ) ) {
 				settled( st, rec, ref, { slot, property: prop, value: valueText( draft ), widths: Object.keys( draft ).map( Number ), reason: 'held-by-setting', detail: `${ reached.map( ( w ) => w.attr ).join( ', ' ) } sits on the element this part inherits the value from` } );

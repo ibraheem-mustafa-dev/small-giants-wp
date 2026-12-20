@@ -219,10 +219,11 @@ export function partPaths( part, look ) {
 	// svg) is found on the paths that state's own element classes name; a part the default look draws never reads a state's.
 	const drawn = named( classes );
 	const states = Object.values( look?.paintStates || {} );
-	const hosts = drawn.length ? drawn : [ ...new Set( states.flatMap( ( s ) => named( s.pathClasses || {} ) ) ) ];
+	// A state that replaces the default's parts (`replaces`, lib/paint-state.mjs) draws the part at its own paths too.
+	const hosts = drawn.length ? [ ...new Set( [ ...drawn, ...states.filter( ( s ) => s.replaces ).flatMap( ( s ) => named( s.pathClasses || {} ) ) ] ) ] : [ ...new Set( states.flatMap( ( s ) => named( s.pathClasses || {} ) ) ) ];
 	// A part only a paint state draws (a review card's title and date, drawn once the variant is review-card) has no path in the
 	// default look's elements: its paths are the state's own, so the setting that paints it is placed where the state draws it.
-	// A part the default look draws never reads a state's paths: `hosts` are then its default paths.
+	// A part the default look draws never reads a state's paths (but a replacing state's): `hosts` are then its default paths.
 	const paths = Object.assign( {}, ...states.map( ( s ) => s.elements || {} ), elements );
 	// A pseudo-element part is its host's path with the pseudo-element: the setting that draws it (a gradient border on
 	// `::before`) switches it on, so the default look need not hold it.

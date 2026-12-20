@@ -1263,6 +1263,7 @@
 		"paintStates": [
 			{
 				"name": "card-default",
+				"replaces": true,
 				"when": { "lacks": [ "variant" ] },
 				"attributes": {
 					"variant": "card",
@@ -1276,6 +1277,7 @@
 			},
 			{
 				"name": "card",
+				"replaces": true,
 				"when": { "equals": { "variant": "card" } },
 				"attributes": {
 					"variant": "card",

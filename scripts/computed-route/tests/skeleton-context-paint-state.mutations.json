@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/skeleton-context.mjs",
+		"find": "return cal && node ? calibrationForNode( cal, node ) : cal;",
+		"replace": "return cal;",
+		"why": "the look is the default's whatever way the node draws"
+	},
+	{
+		"file": "lib/skeleton-context.mjs",
+		"find": "( slug, node = null ) => lookFor( client, dir, slug, node )?.settings || {};",
+		"replace": "( slug, node = null ) => lookFor( client, dir, slug )?.settings || {};",
+		"why": "the settings are the default look's"
+	},
+	{
+		"file": "lib/skeleton-context.mjs",
+		"find": "export const calPartsFor = ( client, dir = CACHE ) => ( slug, node = null ) => {\n\tconst cal = lookFor( client, dir, slug, node );",
+		"replace": "export const calPartsFor = ( client, dir = CACHE ) => ( slug, node = null ) => {\n\tconst cal = lookFor( client, dir, slug );",
+		"why": "the parts are the default look's"
+	}
+]

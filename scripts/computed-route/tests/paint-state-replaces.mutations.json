@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/paint-state.mjs",
+		"find": "const view = states[ name ].replaces",
+		"replace": "const view = false",
+		"why": "a replacing state is laid over the default like any other"
+	},
+	{
+		"file": "lib/paint-state.mjs",
+		"find": "byState.has( '' ) || byState.set( '', drawnSettings( cal, states ) );",
+		"replace": "byState.has( '' ) || byState.set( '', cal );",
+		"why": "a node matching no state keeps every slot of every way of drawing"
+	},
+	{
+		"file": "lib/paint-state.mjs",
+		"find": "return [ attr, kept.length && kept.length < all.length ?",
+		"replace": "return [ attr, kept.length < all.length ?",
+		"why": "a setting none of whose slots is drawn loses them all"
+	},
+	{
+		"file": "lib/paint-state.mjs",
+		"find": "return [ attr, kept.length && kept.length < all.length ?",
+		"replace": "return [ attr, false ?",
+		"why": "the slots are never narrowed"
+	},
+	{
+		"file": "lib/paint-state.mjs",
+		"find": "if ( ! Object.values( states || {} ).some( ( s ) => s?.replaces ) || ! view?.settings ) {",
+		"replace": "if ( ! view?.settings ) {",
+		"why": "a block with no replacing state has its slots narrowed"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "states.filter( ( s ) => s.replaces ).flatMap( ( s ) => named( s.pathClasses || {} ) )",
+		"replace": "[]",
+		"why": "a replacing state's paths are not named"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "states.filter( ( s ) => s.replaces ).flatMap( ( s ) => named( s.pathClasses || {} ) )",
+		"replace": "states.flatMap( ( s ) => named( s.pathClasses || {} ) )",
+		"why": "any state's paths are named for a part the default draws"
+	}
+]
