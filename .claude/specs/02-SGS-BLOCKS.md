@@ -1,13 +1,14 @@
 ---
 doc_type: spec
 spec_id: 2
-spec_version: "1.58"
+spec_version: "1.59"
 project: small-giants-wp
 title: SGS Blocks — Custom Gutenberg Block Library
 status: active
 last_verified: 2026-11-21
 authors: Bean + Claude
 status_history:
+  - 2026-12-20: v1.59, off-by-default looks the header set needed: `sgs/icon` takes a background on its link's own page (`backgroundColourCurrent`, marked in the browser so a cached page stays right); `sgs/mega-panel` a group background on hover (`groupBgHover`) and a ground for its repeated tiles in the drawer (`drawerTileBg`); gallery, card grid and brand strip pictures can draw the no-photo tile (`itemEmptyState`, `imageEmptyState`, `logoEmptyState`); `sgs/nav-drawer` can dim the header too (`scrimCoversHeader`, Spec 36).
   - 2026-12-19: v1.58, a horizontal timeline's pinned list has room for the enlarged hovered date ring at its first and last entry (FR-2-51), and a running trust bar without a title spans every column of the grid it sits in, the root or its content band (Trust Bar, Ticker).
   - 2026-12-18: v1.57, `sgs/timeline` takes a per-device Show line (`connectorHidden`) and a one-time line draw-in on scroll (`connectorDrawIn`, `connectorDrawMs`, `connectorDrawDelayMs`, `connectorDrawAngle`), both off by default; `sgs/business-info`'s open-status pill text (`openStatusPill*`) and the line under it (`openStatusNext*`) each take their own typography group, unset inheriting (FR-2-8).
   - 2026-12-18: v1.56, FR-2-62 (parked): shoppers sign in from a panel over the page they are on, opened from the account icon, to build after the Front H pipeline fixes.
