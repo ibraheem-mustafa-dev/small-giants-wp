@@ -5,8 +5,10 @@
  * icons come from Site Info through each icon's own `linkSource` and are
  * styled by the group's own controls.
  *
- * The group is a real block: the FIRST block of the drawer body, when it is
- * an `sgs/social-icons`, is lifted out of the body into the top row. The
+ * The group is a real block: the first block of the drawer body, when it is
+ * an `sgs/social-icons`, is lifted out of the body into the top row. A
+ * decorative image is a layer behind the body, not content of it, so it is
+ * passed over when looking for the first block. The
  * block is rendered again on its own (its markup is deterministic, keyed on
  * an md5 of its attributes) and that exact markup is cut from the body's
  * rendered content. When the first block is anything else, or its markup is
@@ -33,6 +35,9 @@ if ( ! function_exists( 'sgs_nav_drawer_chrome_icons_lift' ) ) {
 
 		$first = null;
 		foreach ( $block->inner_blocks as $inner ) {
+			if ( 'sgs/decorative-image' === ( $inner->name ?? '' ) ) {
+				continue;
+			}
 			$first = $inner;
 			break;
 		}

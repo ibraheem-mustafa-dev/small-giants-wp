@@ -159,6 +159,14 @@ ok( false === strpos( $content, 'ICONS' ) && false !== strpos( $content, 'MENU' 
 $block2   = (object) array( 'inner_blocks' => array( $inner( 'sgs/nav-drawer-menu', '<nav>MENU</nav>' ) ) );
 $content2 = '<nav>MENU</nav>';
 ok( '' === sgs_nav_drawer_chrome_icons_lift( array( 'chromeSlotType' => 'icons' ), $block2, $content2 ) && '<nav>MENU</nav>' === $content2, 'icons slot: no leading group, nothing moves' );
+$ring     = '<div class="ring">RING</div>';
+$block3   = (object) array( 'inner_blocks' => array( $inner( 'sgs/decorative-image', $ring ), $inner( 'sgs/decorative-image', $ring ), $inner( 'sgs/social-icons', $icons ) ) );
+$content3 = $ring . $ring . $icons . '<nav>MENU</nav>';
+$slot3    = sgs_nav_drawer_chrome_icons_lift( array( 'chromeSlotType' => 'icons' ), $block3, $content3 );
+ok( false !== strpos( $slot3, $icons ) && $ring . $ring . '<nav>MENU</nav>' === $content3, 'icons slot: a group behind decorative layers is still the leading group, and the layers stay in the body' );
+$block4   = (object) array( 'inner_blocks' => array( $inner( 'sgs/decorative-image', $ring ), $inner( 'sgs/nav-drawer-menu', '<nav>MENU</nav>' ), $inner( 'sgs/social-icons', $icons ) ) );
+$content4 = $ring . '<nav>MENU</nav>' . $icons;
+ok( '' === sgs_nav_drawer_chrome_icons_lift( array( 'chromeSlotType' => 'icons' ), $block4, $content4 ) && $ring . '<nav>MENU</nav>' . $icons === $content4, 'icons slot: a group after the menu stays in the body' );
 
 // ── Drawer menu caret box ────────────────────────────────────────────────────
 $uid = '.sgs-nav-drawer-menu-x';
