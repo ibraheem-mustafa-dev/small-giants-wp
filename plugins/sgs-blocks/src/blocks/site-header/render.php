@@ -426,7 +426,11 @@ $css   .= $sh_ink['css'];
 // mode is set, which is what keeps their output unchanged.
 $sh_base_tx_parts = array();
 if ( $sh_shadow_scrolled_on ) {
-	$sh_base_tx_parts[] = 'box-shadow 200ms ease';
+	// `shadowScrolledDuration` 0 keeps the 200ms default; a longer or shorter one is clamped to 0 to 3000ms.
+	$sh_shadow_scrolled_ms = isset( $attributes['shadowScrolledDuration'] ) && is_numeric( $attributes['shadowScrolledDuration'] ) && (float) $attributes['shadowScrolledDuration'] > 0
+		? (int) min( 3000, round( (float) $attributes['shadowScrolledDuration'] ) )
+		: 200;
+	$sh_base_tx_parts[]    = 'box-shadow ' . max( 1, $sh_shadow_scrolled_ms ) . 'ms ease';
 }
 if ( '' !== $sh_ink['transition'] ) {
 	$sh_base_tx_parts[] = $sh_ink['transition'];

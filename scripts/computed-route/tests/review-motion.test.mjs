@@ -136,12 +136,12 @@ test( 'MUST FAIL: every settings write is checked against the framework DB\'s at
 	assert.equal( declaredAttr( 'sgs/site-header', 'shadowScrolled', partial ), true );
 	assert.equal( declaredAttr( 'sgs/site-header', 'shadowScrolledColour', partial ), false );
 	const refused = run( [ node( 0, 'sgs/site-header', '5' ) ], [ scrolled ], { db: partial } );
-	assert.match( reasons( refused.out ).join( '\n' ), /H-1: sgs\/site-header declares no shadowScrolledColour setting/ );
+	assert.match( reasons( refused.out ).join( '\n' ), /H-1: sgs\/site-header declares no shadowScrolledColour, shadowScrolledDuration setting/ );
 	assert.deepEqual( refused.out.writes, [] );
-	const full = openDb( fixtureDb( { ...base, block_attributes: [ row( 'scrolledOffset' ), row( 'shadowScrolled' ), row( 'shadowScrolledColour' ) ] } ) );
+	const full = openDb( fixtureDb( { ...base, block_attributes: [ row( 'scrolledOffset' ), row( 'shadowScrolled' ), row( 'shadowScrolledColour' ), row( 'shadowScrolledDuration' ) ] } ) );
 	const written = run( [ node( 0, 'sgs/site-header', '5' ) ], [ scrolled ], { db: full } );
 	assert.deepEqual( reasons( written.out ), [] );
-	assert.deepEqual( written.out.writes.map( ( w ) => w.attr ), [ 'scrolledOffset', 'shadowScrolled', 'shadowScrolledColour' ] );
+	assert.deepEqual( written.out.writes.map( ( w ) => w.attr ), [ 'scrolledOffset', 'shadowScrolled', 'shadowScrolledColour', 'shadowScrolledDuration' ] );
 } );
 
 test( 'MUST FAIL: the page\'s reading progress bar, which the skeleton removes, reaches site build as a handover row naming the Floating UI setting and the record; one a target holds is a written effect', () => {

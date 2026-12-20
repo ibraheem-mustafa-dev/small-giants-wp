@@ -600,6 +600,22 @@
 				}
 			}
 		},
+		"shadowScrolledDuration": {
+			"type": "number",
+			"default": 0,
+			"description": "How long the header takes to ease into and out of its scrolled shadow, in ms. 0 keeps the default 200ms. Read only when shadowScrolled is set.",
+			"sgs": {
+				"meaning": {
+					"what": "Sets how long the scrolled-state header shadow takes to fade in and out.",
+					"trigger": "scroll past the scrolled offset",
+					"parameters": {
+						"value": {
+							"unit": "milliseconds"
+						}
+					}
+				}
+			}
+		},
 		"borderWidth": {
 			"type": "object",
 			"default": {}

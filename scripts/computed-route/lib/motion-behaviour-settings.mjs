@@ -128,7 +128,7 @@ export function effectTemplateOf( facts ) {
 
 // A script that writes a box-shadow once the page has scrolled past a distance: the site header's scrolled shadow and
 // threshold and, for a header the draft pins, its sticky behaviour per tier (stickyTiers, from `ctx.positions`,
-// positionsByTemplate's map). The shadow is the `shadowScrolled` shape with its colour split into `shadowScrolledColour`.
+// positionsByTemplate's map). The shadow is the `shadowScrolled` shape with its colour split into `shadowScrolledColour`, and a fade time other than the block's 200ms is `shadowScrolledDuration`.
 export function headerScrollOf( r, ctx ) {
 	const p = props( r ).find( ( q ) => 'box-shadow' === nameOf( q ) );
 	const at = scrollThreshold( r );
@@ -140,6 +140,7 @@ export function headerScrollOf( r, ctx ) {
 		return null;
 	}
 	const colour = colourHex( shadow.colour );
+	const shadowMs = durationOf( r ) > 0 ? Math.max( 1, Math.round( durationOf( r ) ) ) : null;
 	const by = ctx.positions?.[ templateOfRecord( r, ctx )?.key ];
 	const sticky = by ? stickyTiers( by ) : ( stickyOf( r, ctx ) ? { desktop: 'on' } : null );
 	return {
@@ -147,6 +148,7 @@ export function headerScrollOf( r, ctx ) {
 			{ attr: 'scrolledOffset', value: at },
 			{ attr: 'shadowScrolled', value: [ shadow.x, shadow.y, shadow.blur, shadow.spread ].map( px ).join( ' ' ) },
 			...( colour ? [ { attr: 'shadowScrolledColour', value: colour, colour: true } ] : [] ),
+			...( shadowMs && 200 !== shadowMs ? [ { attr: 'shadowScrolledDuration', value: shadowMs } ] : [] ),
 			...( sticky ? [ { attr: 'headerSticky', value: sticky } ] : [] ),
 		] },
 		sticky: sticky ? templateOfRecord( r, ctx ) : null,

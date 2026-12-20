@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/motion-behaviour-settings.mjs",
+		"find": "...( shadowMs && 200 !== shadowMs ? [ { attr: 'shadowScrolledDuration', value: shadowMs } ] : [] ),",
+		"replace": "",
+		"why": "the draft's scrolled-shadow fade time is dropped"
+	},
+	{
+		"file": "lib/motion-behaviour-settings.mjs",
+		"find": "shadowMs && 200 !== shadowMs ?",
+		"replace": "shadowMs ?",
+		"why": "the block's own 200ms is written as if it were a change"
+	}
+]

@@ -12,6 +12,7 @@ import {
 import { useSelect, useDispatch } from '@wordpress/data';
 import {
 	PanelBody,
+	RangeControl,
 	SelectControl,
 	Notice,
 	Button,
@@ -797,6 +798,27 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 							colour: 'shadowScrolledColour',
 						} }
 					/>
+					{ !! attributes.shadowScrolled && (
+						<RangeControl
+							label={ __(
+								'Shadow once scrolled: fade time (ms)',
+								'sgs-blocks'
+							) }
+							value={ attributes.shadowScrolledDuration || 200 }
+							onChange={ ( value ) =>
+								setAttributes( {
+									shadowScrolledDuration: value ?? 0,
+								} )
+							}
+							min={ 0 }
+							max={ 2000 }
+							step={ 10 }
+							allowReset
+							resetFallbackValue={ 0 }
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+						/>
+					) }
 					<p className="components-base-control__help">
 						{ __(
 							'Applied once the visitor has scrolled down the page, and eased in. Leave on None for no change. Most useful with a sticky header.',

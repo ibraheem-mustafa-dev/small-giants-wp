@@ -64,7 +64,14 @@ const TEMPLATE = { elements: {
 test( 'MUST FAIL: a scroll-position box-shadow write is the header\'s scrolled shadow: threshold, shape and colour, with the colour kept as 8-digit hex', () => {
 	const { attrs, out } = run( [ [ 'sgs/site-header', '10' ] ], [ HEADER ], { template: TEMPLATE } );
 	assert.deepEqual( reasons( out ), [] );
-	assert.deepEqual( attrs(), { scrolledOffset: 8, shadowScrolled: '0px 10px 30px -18px', shadowScrolledColour: '#14283C59', headerSticky: { desktop: 'on' } } );
+	assert.deepEqual( attrs(), { scrolledOffset: 8, shadowScrolled: '0px 10px 30px -18px', shadowScrolledColour: '#14283C59', shadowScrolledDuration: 300, headerSticky: { desktop: 'on' } } );
+} );
+
+test( 'MUST FAIL: the scrolled shadow\'s fade time is written only when the draft\'s differs from the block\'s 200ms', () => {
+	const at = ( ms ) => run( [ [ 'sgs/site-header', '10' ] ], [ { ...HEADER, duration_ms: ms } ], { template: TEMPLATE } ).attrs().shadowScrolledDuration;
+	assert.equal( at( 300 ), 300 );
+	assert.equal( at( 200 ), undefined );
+	assert.equal( at( 0 ), undefined );
 } );
 
 test( 'MUST FAIL: the header is pinned only when its own template element is sticky or fixed, never by its description', () => {
@@ -92,7 +99,7 @@ test( 'MUST FAIL: a settings behaviour on a block that is not the one it maps to
 	assert.deepEqual( attrs(), {} );
 	assert.match( reasons( out ).join( '\n' ), /S-1: S-1 maps onto settings of sgs\/site-header; this element is sgs\/container/ );
 	const none = run( [ [ 'sgs/site-header', '10' ] ], [ HEADER ], { template: TEMPLATE, hasAttr: () => false } );
-	assert.match( reasons( none.out ).join( '\n' ), /sgs\/site-header declares no scrolledOffset, shadowScrolled, shadowScrolledColour, headerSticky setting/ );
+	assert.match( reasons( none.out ).join( '\n' ), /sgs\/site-header declares no scrolledOffset, shadowScrolled, shadowScrolledColour, shadowScrolledDuration, headerSticky setting/ );
 } );
 
 test( 'MUST FAIL: an endless ring growing from a status dot is the open-status dot pulse with the record\'s duration', () => {
