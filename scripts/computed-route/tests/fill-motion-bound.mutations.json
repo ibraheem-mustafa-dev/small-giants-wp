@@ -1,0 +1,11 @@
+[
+ {"file":"lib/fill-motion-bound.mjs","find":"|| 1 !== ( record.properties || [] ).length","replace":"","why":"a transition on several properties would be read as one"},
+ {"file":"lib/fill-motion-bound.mjs","find":".filter( ( [ , v ] ) => null !== v && v !== rest )","replace":".filter( ( [ , v ] ) => null !== v )","why":"a state that leaves the value as it is would count as a change"},
+ {"file":"lib/fill-motion-bound.mjs","find":"if ( 1 !== others.length ) {","replace":"if ( 0 === others.length ) {","why":"two states giving different values would pick one at random"},
+ {"file":"lib/fill-motion-bound.mjs","find":"h.where === `style:${ p.property }`","replace":"true","why":"a hole in another property would be read as this one's"},
+ {"file":"lib/fill-motion-element.mjs","find":"( offers?.opens || [] ).includes( target ) ? { trigger: 'open' } : s;","replace":"true ? { trigger: 'open' } : s;","why":"a part the block does not open would get an open entrance"},
+ {"file":"lib/fill-motion-element.mjs","find":"|| r.boundState ) ? s : null;","replace":") ? s : null;","why":"a bound transition would be dropped as a transition not on a named state"},
+ {"file":"lib/motion-layers.mjs","find":"( 'state' === named.trigger || record.boundState ) && values.from","replace":"'state' === named.trigger && values.from","why":"the drawer's closing movement would be lost"},
+ {"file":"lib/fill-motion-element.mjs","find":"/\\bthe element mounts under the sc-if\\b/.test( String( record.trigger?.detail ?? '' ) )","replace":"true","why":"an element that stays mounted would close at once"},
+ {"file":"lib/fill-motion-element.mjs","find":"'open' === named?.trigger && ! e.layer.close &&","replace":"'open' === named?.trigger &&","why":"a close the draft's record gave would be overwritten"}
+]

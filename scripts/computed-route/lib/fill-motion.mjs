@@ -34,6 +34,7 @@ import { splitPartRecords, writePartMotion, rehomeParts } from './fill-motion-pa
 import { carriedTurn } from './fill-motion-carried-turn.mjs';
 import { defaultTicker } from './fill-default-ticker.mjs';
 import { homeTargets } from './fill-motion-home.mjs';
+import { boundTransition } from './fill-motion-bound.mjs';
 
 export { elementMotion, elementEffects, renderRefutes } from './fill-motion-element.mjs';
 
@@ -349,7 +350,7 @@ export function sameTriggerResolved( records ) {
 // lib/motion-effects.mjs::loadEffectOffers; stateVocab: the `states` table rows that give the words meaning "open"
 // (default: the framework DB's); inventory: the surface's skeleton inventory, whose elements are the ones a behaviour may be
 // adopted from (adoptDrawnBehaviours). Returns { writes, unmapped, notes } in the shapes fill-resolve.mjs uses.
-export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}, loops = {}, mdb, schema, rawSnapshot, rootComponent = null, offers = loadEffectOffers(), stateVocab = null, template = null, draftCss = [], hasAttr: givenHasAttr = undefined, itemsPart: givenItemsPart = null, db = null, reads = null, calFor = null, fillWrites = [], cssEffects = new Set(), inventory = null, revealImages = new Map(), media = {} } ) {
+export function motionWrites( { facts = null, nodes, flat, refOf, records: given, sampled = {}, loops = {}, mdb, schema, rawSnapshot, rootComponent = null, offers = loadEffectOffers(), stateVocab = null, template = null, draftCss = [], hasAttr: givenHasAttr = undefined, itemsPart: givenItemsPart = null, db = null, reads = null, calFor = null, fillWrites = [], cssEffects = new Set(), inventory = null, revealImages = new Map(), media = {} } ) {
 	const out = { writes: [], unmapped: [], notes: [], site: [], handover: [] };
 	// The settings Fill measured from the draft's render (`fillWrites`: Fill's writes so far), which a settings behaviour keeps
 	// (lib/fill-behaviour.mjs::applySettings): the slider's visible-card count (lib/fill-visible-count.mjs).
@@ -531,6 +532,7 @@ export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}
 			// A CSS animation the draft sets through a template value (`animation:{{ tickerAnim }}`) is the endless animation the
 			// render shows on the element, where it shows one (lib/motion-loops.mjs::templateValueLoop), not a one-shot entrance.
 			own = own.map( ( r, _i, all ) => templateValueLoop( r, loops[ t.id ], all ) );
+			own = own.map( ( r ) => boundTransition( r, { element: facts?.elements?.[ key ] } ) );
 			const m = elementMotion( own, { mdb, ctx, sampled: sampled[ t.id ], runtime, offers: stateOffers, target, itemHost: itemHost( db, n.name ) } );
 			m.unmapped.push( ...sets.filter( ( s ) => s.reason ).map( ( s ) => ( { record: '<set>', reason: s.reason } ) ) );
 			used.push( ...m.used );

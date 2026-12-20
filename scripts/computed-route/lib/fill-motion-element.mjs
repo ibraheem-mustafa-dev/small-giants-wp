@@ -68,6 +68,11 @@ function finishedEntrance( record, { mdb, ctx, sampled, named = null } ) {
 		e.layer.devices = check.devices;
 	}
 	snapLayer( e.layer, ( p ) => mdb.field( 'entrance.base', p ), ctx, [ 'entrance' ] );
+	// An element the draft mounts under a condition when the surface opens is removed at once when it closes: the block's own closing
+	// movement (the opening's duration played back) is no movement the draft has, so the close is instant.
+	if ( 'open' === named?.trigger && ! e.layer.close && /\bthe element mounts under the sc-if\b/.test( String( record.trigger?.detail ?? '' ) ) && mdb.field( 'entrance.base', 'close.closeDuration' ) ) {
+		e.layer.close = { closeDuration: 0 };
+	}
 	const preset = presetFor( e.layer, mdb.presets( 'entrance' ) ) ?? intensityPresetFor( e.layer, mdb.presets( 'entrance' ) );
 	if ( preset ) {
 		e.layer.preset = preset;
@@ -189,7 +194,9 @@ export function elementMotion( records, { mdb, ctx, sampled, runtime = [], offer
 	const kinds = records.map( ( r ) => {
 		const endless = 'infinite' === r.iterations || Infinity === r.iterations;
 		let s = offers && ! endless && /^(?:waapi|css-animation|css-transition)$/.test( r.mechanism ) && 'active' === r.status ? stateTrigger( r, offers, target ) : null;
-		s = s && ( 'css-transition' !== r.mechanism || 'state' === s.trigger ) ? s : null;
+		// A transition bound to a script value that a state the draft opens changes (lib/fill-motion-bound.mjs) is the movement of the part the block opens.
+		s = ! s && r.boundState && ( offers?.opens || [] ).includes( target ) ? { trigger: 'open' } : s;
+		s = s && ( 'css-transition' !== r.mechanism || 'state' === s.trigger || r.boundState ) ? s : null;
 		if ( s ) {
 			named.set( r.id, s );
 		}

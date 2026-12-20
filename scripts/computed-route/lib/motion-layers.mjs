@@ -331,7 +331,7 @@ export function stateTransitionLayer( record, mdb, named ) {
 	const layer = { trigger: named.trigger, ...( named.state ? { state: named.state } : {} ), values };
 	// A CSS transition plays back when its state is left: the same timing, back to the resting pose. A named state's
 	// entrance holds that as its close values (Spec 38A FR-38A-53, `<state>-out`); without them the element snaps back.
-	const back = 'state' === named.trigger && values.from ? keepFields( mdb, 'entrance.base', 'close.to', values.from, [] ) : {};
+	const back = ( 'state' === named.trigger || record.boundState ) && values.from ? keepFields( mdb, 'entrance.base', 'close.to', values.from, [] ) : {};
 	if ( Object.keys( back ).length && mdb.field( 'entrance.base', 'close.closeDuration' ) ) {
 		layer.close = { to: back, closeDuration: values.duration, ...( values.delay && mdb.field( 'entrance.base', 'close.closeDelay' ) ? { closeDelay: values.delay } : {} ), ...( values.easing && mdb.field( 'entrance.base', 'close.closeEasing' ) ? { closeEasing: values.easing } : {} ) };
 	}
