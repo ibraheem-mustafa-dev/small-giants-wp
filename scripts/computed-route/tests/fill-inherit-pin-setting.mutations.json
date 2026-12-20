@@ -1,0 +1,38 @@
+[
+ {
+  "file": "lib/fill-inherit-pin.mjs",
+  "find": "|| w.state ||",
+  "replace": "||",
+  "why": "a hover write would pin the parts inside, whose states are not read apart"
+ },
+ {
+  "file": "lib/fill-inherit-pin.mjs",
+  "find": "! [ 'single', 'tiers' ].includes( w.how )",
+  "replace": "false",
+  "why": "a write of the Custom CSS pass would be taken for a setting write"
+ },
+ {
+  "file": "lib/fill-inherit-pin.mjs",
+  "find": "if ( ! widths.some( ( x ) => /[\\p{L}\\p{N}]/u.test( words( pin.target, x ) ) ) ) {",
+  "replace": "if ( false ) {",
+  "why": "an arrow typed in a circle would get a font pin"
+ },
+ {
+  "file": "lib/fill-inherit-pin.mjs",
+  "find": "rec.targets.filter( ( t ) => t.slot && home.has( LOOSE( t.slot ) ) )",
+  "replace": "rec.targets.filter( ( t ) => t.slot === w.slot )",
+  "why": "only the written row's parts would be pinned, not every row's"
+ },
+ {
+  "file": "lib/fill-residual-css.mjs",
+  "find": "for ( const pin of settingPinned.get( rec.index ) || [] ) {",
+  "replace": "for ( const pin of [] ) {",
+  "why": "the residual pass would never take the pins of setting writes"
+ },
+ {
+  "file": "lib/fill-residual-css.mjs",
+  "find": "settingPinned.forEach( ( pins, index ) => byNode.has( index ) ||",
+  "replace": "settingPinned.forEach( ( pins, index ) => true ||",
+  "why": "a node with no unmapped row would never be visited for its pins"
+ }
+]

@@ -31,7 +31,7 @@
 // font size or spacing preset of the same px).
 import { ownedBySetting, paintedByHeld, heldStatesFor } from './fill-residual-owned.mjs';
 import { textHome, textLeak } from './fill-text-home.mjs';
-import { inheritPins, pinThroughSetting, nests } from './fill-inherit-pin.mjs';
+import { inheritPins, pinThroughSetting, settingPins, nests } from './fill-inherit-pin.mjs';
 import { opensOrCloses } from './fill-open-machinery.mjs';
 import { isCssProperty, canonicalName, initialOf, isInherited, longhandsOf, paintedProps } from './css-families.mjs';
 import { measuredHomes, paintAt } from './css-equivalence/effect.mjs';
@@ -608,7 +608,7 @@ function ratioHeld( { rows, rec, node, cal, db, reads } ) {
 // gaps (one per written rule, the customCssGaps shape), backlog (one per distinct block, part, property and state: the
 // framework's gap rows), classes ({ residual, route, unneeded, outside } counts, and causes), bytes }. opened: the surface was
 // read through its state opener (lib/fill-open.mjs::stateOpener), so its one top-level node's root is the element the state opens.
-export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, calFor = () => null, snapshot = null, scope = '', entries = [], date = new Date().toISOString().slice( 0, 10 ), cap = PAGE_CAP_BYTES, facts = null, rootComponent = null, opened = false } ) {
+export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, writes = [], calFor = () => null, snapshot = null, scope = '', entries = [], date = new Date().toISOString().slice( 0, 10 ), cap = PAGE_CAP_BYTES, facts = null, rootComponent = null, opened = false } ) {
 	const tops = nodes.filter( ( n ) => null === n.parent );
 	const out = { writes: [], unmapped: [], answered: [], notes: [], ledger: [], rules: [], refused: [], gaps: [], backlog: [], classes: { residual: 0, route: 0, unneeded: 0, outside: 0 }, causes: {}, bytes: 0 };
 	const byNode = new Map();
@@ -658,6 +658,10 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 		// A pin (lib/fill-inherit-pin.mjs) is no draft row: its refusal is listed, and leaves nothing unmapped.
 		pin || out.unmapped.push( { ...row, reason: `${ row.reason }; residual-css: not written: ${ reason }` } );
 	};
+	// The parts inside a part a setting was written on inherit that write (lib/fill-inherit-pin.mjs::settingPins): their node is visited
+	// even where no row of it is left unmapped, and the pins are judged beside the rows.
+	const settingPinned = new Map( settingPins( { writes, nodes, flat, reads, calFor, written: out.pinned } ).map( ( x ) => [ x.rec.index, x.pins ] ) );
+	settingPinned.forEach( ( pins, index ) => byNode.has( index ) || byNode.set( index, { rec: nodes.find( ( n ) => n.index === index ), rows: [] } ) );
 	// A host block is visited before the blocks inside it, so a position rule written on it is there when they are checked.
 	for ( const { rec, rows: found } of [ ...byNode.values() ].sort( ( a, b ) => a.rec.index - b.rec.index ) ) {
 		const node = flat[ rec.index ];
@@ -672,6 +676,9 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 		// One home part per property and state among the parts that read one draft element.
 		const kept = [];
 		const twins = [];
+		for ( const pin of settingPinned.get( rec.index ) || [] ) {
+			pinThroughSetting( { pin, rec, node, cal, prop: pin.row.property, ctx: { reads, db, calFor, snapshot }, out } ) || kept.push( pin );
+		}
 		for ( const r of rows ) {
 			const inside = heldInside( { cal, rec, node, reads, r, snapshot } );
 			if ( inside ) {

@@ -73,6 +73,58 @@ export function inheritPins( { rec, node, reads, target, cal, prop, widths, valu
 	return pins;
 }
 
+// settingPins( { writes, nodes, flat, reads, calFor, written } )   the rows a SETTING write on a part passes on to the parts inside it. A setting
+//   of a part (a menu row's font family, `itemFontFamily` on the link) is the ancestor write that changes what its text parts inherit, as a
+//   Custom CSS rule on the part is, yet Fill judged a badge inside the link "equal" to the value the block's root shows before the setting
+//   was written, so the badge took the link's font. Every write of an inherited property on a part (one that is not the root) is read
+//   again for each copy of that part (a setting holds every row of a list) and its parts go through inheritPins with the value the draft
+//   shows on the written part. A part that holds symbols only (an arrow typed in a circle) is no pin. Returns [ { rec, pins } ] grouped by node,
+//   each pin the shape inheritPins returns, one per part copy and property.
+export function settingPins( { writes, nodes, flat, reads, calFor, written = null } ) {
+	const found = new Map();
+	const widths = Object.keys( reads.widths || {} ).map( Number );
+	const words = ( t, x ) => String( reads.widths?.[ x ]?.[ t.id ]?.words ?? '' );
+	for ( const w of writes ) {
+		const rec = nodes.find( ( n ) => n.index === w.index );
+		const node = flat[ w.index ];
+		if ( ! rec || ! node || ! w.slot || w.state || ! w.prop || ! isInherited( w.prop ) || ! [ 'single', 'tiers' ].includes( w.how ) ) {
+			continue;
+		}
+		const cal = calFor( rec.name, rec );
+		const c = cal?.settings?.[ w.attr ];
+		const home = new Set( ( c?.slots || [ c?.slot ] ).filter( ( p ) => p ).map( LOOSE ) );
+		const from = rec.targets.find( ( t ) => t.slot === w.slot );
+		if ( ! c || c.state || ! from || ! home.has( LOOSE( w.slot ) ) ) {
+			continue;
+		}
+		const prop = canonicalName( w.prop );
+		const shows = ( t, x ) => {
+			const r = reads.widths?.[ x ]?.[ t.id ];
+			return r && ! r.missing && r.styles?.[ prop ] ? String( r.styles[ prop ] ).trim() : undefined;
+		};
+		const values = Object.fromEntries( widths.filter( ( x ) => undefined !== shows( from, x ) ).map( ( x ) => [ x, shows( from, x ) ] ) );
+		const at = Object.keys( values ).map( Number );
+		// Every copy of the written part: the setting's value reaches the parts inside each.
+		for ( const copy of rec.targets.filter( ( t ) => t.slot && home.has( LOOSE( t.slot ) ) ) ) {
+			for ( const pin of inheritPins( { rec, node, reads, target: copy, cal, prop, widths: at, values, row: { node: w.node, block: rec.name }, written } ) ) {
+				// A part holding symbols only (an arrow typed in a circle) has no letters for a font or case to show on.
+				if ( ! widths.some( ( x ) => /[\p{L}\p{N}]/u.test( words( pin.target, x ) ) ) ) {
+					continue;
+				}
+				const key = JSON.stringify( [ rec.index, pin.target.id, prop ] );
+				found.has( key ) || found.set( key, { rec, pin } );
+			}
+		}
+	}
+	// One pin per part copy and property; the residual pass writes a rule on each copy of a fixed set of parts, and on every copy of a loop's body once.
+	const out = new Map();
+	for ( const { rec, pin } of found.values() ) {
+		out.has( rec.index ) || out.set( rec.index, { rec, pins: [] } );
+		out.get( rec.index ).pins.push( pin );
+	}
+	return [ ...out.values() ];
+}
+
 // Whether a setting of the block paints `prop` at rest on `slot`, set or not (calibration's own record of it).
 const hasSetting = ( cal, prop, slot ) => Object.values( cal?.settings ?? {} ).some( ( o ) => ! o.state && paintedProps( o ).includes( prop ) && ( o.slots || [ o.slot ] ).some( ( p ) => p && LOOSE( p ) === LOOSE( slot ) ) );
 
