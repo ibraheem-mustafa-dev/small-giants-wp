@@ -6,7 +6,10 @@ really rendered each box in both forms, one box and one box per device: that ans
 
   'device'  a per-device value printed a rule in a width media query, where the same setting's single value printed none
   'one'     the setting painted boxes, and no per-device value printed such a rule
-  absent    the record has no box, colour or style of this setting to judge by; the text's answer stands
+  absent    the record has nothing of this setting to judge by; the button kit's declared shape, then the text's answer, stands
+
+A rule on a part the offline render does not draw (WooCommerce's own sign-in form) keeps no test value in the record. Its media
+queries still speak: a rule for tablets and one for phones are a value per device.
 """
 from __future__ import annotations
 
@@ -19,6 +22,8 @@ RECORDS = Path(__file__).resolve().parents[1] / 'data' / 'setting-records'
 TIERS = {'desktop', 'tablet', 'mobile'}
 BOX = ({'top', 'right', 'bottom', 'left'}, {'topLeft', 'topRight', 'bottomRight', 'bottomLeft'})
 WIDTH_MEDIA = re.compile(r'^@media.*\b(?:min|max)-width\b')
+PLUGIN = Path(__file__).resolve().parents[2]
+KIT = PLUGIN / 'src' / 'components' / 'button-kit' / 'registry.json'
 
 
 def is_device(value) -> bool:
@@ -42,6 +47,8 @@ def shapes_of(record: dict) -> dict:
             out[setting] = 'device'
         elif any(is_box(v) for v in values):
             out[setting] = 'one'
+        elif not values and len({t for e in tiered for t in e['tiers'] if WIDTH_MEDIA.match(str(t))}) > 1:
+            out[setting] = 'device'
     return out
 
 
@@ -55,7 +62,24 @@ def proven_shapes(slug: str, records: Path = RECORDS) -> dict:
     return shapes_of(record) if record.get('block') == slug else {}
 
 
+def kit_device_attrs(block_json: dict, registry: dict) -> set:
+    """The settings of a block's built-in buttons that the button kit stores, edits and prints per device: each declared prefix
+    (`supports.sgs.builtinButtons`) with every registry row whose `value_shape` is per device, where the block has the setting."""
+    declared = ((block_json.get('supports') or {}).get('sgs') or {}).get('builtinButtons') or []
+    buttons = declared if isinstance(declared, list) else [declared]
+    bases = [r['base'] for g in (registry.get('groups') or {}).values() for r in g if str(r.get('value_shape') or '').startswith('device_')]
+    return {f"{b.get('prefix')}{base}" for b in buttons for base in bases} & set(block_json.get('attributes') or {})
+
+
+def declared_by_kit(slug: str) -> set:
+    """kit_device_attrs of the block's own block.json; empty for a block that has none."""
+    path = PLUGIN / 'src' / 'blocks' / slug.split('/')[-1] / 'block.json'
+    if not path.is_file():
+        return set()
+    return kit_device_attrs(json.loads(path.read_text(encoding='utf-8')), json.loads(KIT.read_text(encoding='utf-8')))
+
+
 def corrected(text_evidence: set, slug: str, records: Path = RECORDS) -> set:
-    """The settings the PHP text says are read per device, with the render's answer in place of the text's where it has one."""
+    """The settings read per device: what the render proved, else what the button kit declares, else what the PHP text says."""
     proven = proven_shapes(slug, records)
-    return (set(text_evidence) | {a for a, s in proven.items() if 'device' == s}) - {a for a, s in proven.items() if 'one' == s}
+    return (set(text_evidence) | declared_by_kit(slug) | {a for a, s in proven.items() if 'device' == s}) - {a for a, s in proven.items() if 'one' == s}
