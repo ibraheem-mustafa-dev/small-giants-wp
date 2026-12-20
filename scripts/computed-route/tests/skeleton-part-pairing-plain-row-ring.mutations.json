@@ -1,38 +1,44 @@
 [
- {
-  "file": "lib/skeleton-part-pairing.mjs",
-  "find": "! cands.length && 'mark' === kind && ( cands = groups.filter(",
-  "replace": "false && ( cands = groups.filter(",
-  "why": "a plain row's ring is never read at the trailing-icon box"
- },
- {
-  "file": "lib/skeleton-part-pairing.mjs",
-  "find": "'box' === g.kind && ! g.pseudo && iconOnly( g ) && ! [ ...g.inside ]",
-  "replace": "'box' === g.kind && ! g.pseudo && ! [ ...g.inside ]",
-  "why": "any box, not only the one that holds just the arrow's icon, is the ring's part"
- },
- {
-  "file": "lib/skeleton-part-pairing.mjs",
-  "find": " && ! [ ...g.inside ].some( ( h ) => 'picture' === model.groups.get( h )?.kind ) && g.level === chain.get( e ).length && suits( e, g )",
-  "replace": " && g.level === chain.get( e ).length && suits( e, g )",
-  "why": "a box that holds a picture is taken for the ring's part"
- },
- {
-  "file": "lib/skeleton-propose.mjs",
-  "find": "( 'host-unread' === x.class || 'host-unread' === x.was ) && !! x.host",
-  "replace": "'host-unread' === x.class && !! x.host",
-  "why": "a row a per-site decision keeps is no longer paired"
- },
- {
-  "file": "lib/skeleton-propose.mjs",
-  "find": "( 'host-unread' === x.class || 'host-unread' === x.was ) && !! x.host",
-  "replace": "( 'host-unread' === x.class || 'host-unread' === x.was )",
-  "why": "a row with no host block is paired"
- },
- {
-  "file": "lib/skeleton-propose.mjs",
-  "find": "( 'host-unread' === x.class || 'host-unread' === x.was ) && !! x.host",
-  "replace": "( 'host-unread' === x.class || !! x.was ) && !! x.host",
-  "why": "every kept decision is paired, whatever it was"
- }
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "! cands.length && 'mark' === kind && ( cands = groups.filter(",
+		"replace": "false && ( cands = groups.filter(",
+		"why": "a plain row's ring is never read at the trailing-icon box"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "'box' === g.kind && ! g.pseudo && iconOnly( g ) && ! [ ...g.inside ]",
+		"replace": "'box' === g.kind && ! g.pseudo && ! [ ...g.inside ]",
+		"why": "any box, not only the one that holds just the arrow's icon, is the ring's part"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": " && ! [ ...g.inside ].some( ( h ) => 'picture' === model.groups.get( h )?.kind ) && g.level === chain.get( e ).length && suits( e, g )",
+		"replace": " && g.level === chain.get( e ).length && suits( e, g )",
+		"why": "a box that holds a picture is taken for the ring's part"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "export const absorbedIntoHost = ( x ) => ( 'host-unread' === x.class || ( 'host-unread' === x.was && 'site-decision' === x.class ) ) && !! x.host;",
+		"replace": "export const absorbedIntoHost = ( x ) => 'host-unread' === x.class && !! x.host;",
+		"why": "a row a per-site decision keeps is no longer paired"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "export const absorbedIntoHost = ( x ) => ( 'host-unread' === x.class || ( 'host-unread' === x.was && 'site-decision' === x.class ) ) && !! x.host;",
+		"replace": "export const absorbedIntoHost = ( x ) => ( 'host-unread' === x.class || ( 'host-unread' === x.was && 'site-decision' === x.class ) );",
+		"why": "a row with no host block is paired"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "export const absorbedIntoHost = ( x ) => ( 'host-unread' === x.class || ( 'host-unread' === x.was && 'site-decision' === x.class ) ) && !! x.host;",
+		"replace": "export const absorbedIntoHost = ( x ) => ( 'host-unread' === x.class || 'site-decision' === x.class ) && !! x.host;",
+		"why": "every kept decision is paired, whatever it was"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "export const absorbedIntoHost = ( x ) => ( 'host-unread' === x.class || ( 'host-unread' === x.was && 'site-decision' === x.class ) ) && !! x.host;",
+		"replace": "export const absorbedIntoHost = ( x ) => ( 'host-unread' === x.class || 'host-unread' === x.was ) && !! x.host;",
+		"why": "a row handed to an effect (a cursor field's layer) is paired into its host again"
+	}
 ]

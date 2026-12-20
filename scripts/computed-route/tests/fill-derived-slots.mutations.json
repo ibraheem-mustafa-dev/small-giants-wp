@@ -85,8 +85,8 @@
 	},
 	{
 		"file": "lib/part-derive.mjs",
-		"find": "if ( ! own || ! kids.length || kids.length !== n.children.length ) {",
-		"replace": "if ( ! own || ! kids.length ) {",
+		"find": "} else if ( ! own || ! kids.length || kids.length !== inBand.length ) {",
+		"replace": "} else if ( ! own || ! kids.length ) {",
 		"why": "a band is placed from only the children with exact elements"
 	},
 	{
@@ -139,8 +139,8 @@
 	},
 	{
 		"file": "lib/part-derive.mjs",
-		"find": "add( band, { tpl: own }, kind, rootProps( cal ) );",
-		"replace": "add( band, { tpl: own }, kind );",
+		"find": "add( band, { tpl: own }, kind, rootProps( cal ), valueProps( cal, band, n.name ) );",
+		"replace": "add( band, { tpl: own }, kind, [], valueProps( cal, band, n.name ) );",
 		"why": "a one-box host writes the root's properties twice"
 	},
 	{

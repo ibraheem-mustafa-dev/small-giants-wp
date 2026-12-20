@@ -138,7 +138,8 @@ const count = ( list ) => list.reduce( ( a, n ) => a + 1 + count( n.innerBlocks 
 
 // A conservation row for an element absorbed into its host block: one the block's settings do not read yet (`host-unread`), or one
 // a per-site decision keeps (`class: 'site-decision'`, `was: 'host-unread'`): the block's part for it is paired the same either way.
-export const absorbedIntoHost = ( x ) => ( 'host-unread' === x.class || 'host-unread' === x.was ) && !! x.host;
+// A row recorded as handed elsewhere (`handover`: a cursor field's layer) is not the host's.
+export const absorbedIntoHost = ( x ) => ( 'host-unread' === x.class || ( 'host-unread' === x.was && 'site-decision' === x.class ) ) && !! x.host;
 
 // o: { inventory, facts, surface, surfaceKind, surfaceName, built (the client's own built post for this surface, from
 // sites/<client>/build/skeleton/built-surfaces.json), motion (template keys whose own animation loops a translate), clientDecisions, picks ({ key: decision }), calKeys (slug ->

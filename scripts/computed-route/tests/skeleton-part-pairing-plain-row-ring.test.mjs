@@ -63,6 +63,7 @@ test( 'MUST FAIL: a row a per-site decision keeps is paired the same as an unrea
 	assert.ok( absorbedIntoHost( { class: 'host-unread', host: 'Root/2#0' } ) );
 	assert.ok( absorbedIntoHost( { class: 'site-decision', was: 'host-unread', host: 'Root/2#0' } ) );
 	assert.ok( ! absorbedIntoHost( { class: 'site-decision', was: 'removed', host: 'Root/2#0' } ), 'a kept decision that was never an absorbed row' );
+	assert.ok( ! absorbedIntoHost( { class: 'handover', was: 'host-unread', host: 'Root/2#0' } ), 'a row handed to an effect (a cursor field\'s layer) stays with that effect' );
 	assert.ok( ! absorbedIntoHost( { class: 'host-unread', host: null } ), 'no host block' );
 	assert.ok( ! absorbedIntoHost( { class: 'absorbed', host: 'Root/2#0' } ) );
 } );
