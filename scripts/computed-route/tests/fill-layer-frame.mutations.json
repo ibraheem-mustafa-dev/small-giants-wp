@@ -1,0 +1,62 @@
+[
+	{
+		"file": "lib/layer-box.mjs",
+		"find": "const top = hostBox && edges.length ? round( Math.max( ...edges ) - hostBox.y ) : 0;",
+		"replace": "const top = hostBox && edges.length ? round( Math.min( ...edges ) - hostBox.y ) : 0;",
+		"why": "the frame starts at the highest part's bottom edge, not the lowest"
+	},
+	{
+		"file": "lib/layer-box.mjs",
+		"find": "const top = hostBox && edges.length ? round( Math.max( ...edges ) - hostBox.y ) : 0;",
+		"replace": "const top = hostBox && edges.length ? round( Math.max( ...edges ) ) : 0;",
+		"why": "the shift is measured from the page's top, not the host's"
+	},
+	{
+		"file": "lib/layer-box.mjs",
+		"find": "false !== e.visible?.[ w ] && e.box?.[ w ] )",
+		"replace": "e.box?.[ w ] )",
+		"why": "a part hidden at a width still pushes the frame down"
+	},
+	{
+		"file": "lib/layer-box.mjs",
+		"find": "top > PX_TOL && ( out[ w ] = { top } );",
+		"replace": "( out[ w ] = { top } );",
+		"why": "a shift inside the pixel tolerance is written as a shift"
+	},
+	{
+		"file": "lib/layer-box.mjs",
+		"find": "export const shiftedOffset = ( value, by ) => ( by && null !== px( value ) ? `${ round( px( value ) - by ) }px` : value );",
+		"replace": "export const shiftedOffset = ( value, by ) => ( by && null !== px( value ) ? `${ round( px( value ) + by ) }px` : value );",
+		"why": "the offset moves the wrong way"
+	},
+	{
+		"file": "lib/layer-box.mjs",
+		"find": "export const shiftedOffset = ( value, by ) => ( by && null !== px( value ) ?",
+		"replace": "export const shiftedOffset = ( value, by ) => ( by ?",
+		"why": "a length that is not px is turned into NaN"
+	},
+	{
+		"file": "lib/fill-layer-box.mjs",
+		"find": "placed && write( side, directWrite( st.db, side, Object.fromEntries( widths.map( ( w ) => [ w, sideAt( w, side ) ] ) ) ) );",
+		"replace": "false;",
+		"why": "the shifted top is never written"
+	},
+	{
+		"file": "lib/fill-layer-box.mjs",
+		"find": "const placed = widths.every( ( w ) => sidesOfDeclared( declared( w ) )[ side ] &&",
+		"replace": "const placed = widths.every( ( w ) =>",
+		"why": "a top the draft never placed the layer by is written from the computed value"
+	},
+	{
+		"file": "lib/fill-layer-box.mjs",
+		"find": "axis, sideAt( w, axis[ 0 ] ), sideAt( w, axis[ 1 ] ) )",
+		"replace": "axis, snaps[ w ].styles?.[ axis[ 0 ] ], snaps[ w ].styles?.[ axis[ 1 ] ] )",
+		"why": "a layer sized by both sides is sized from the draft's panel, not the clone's frame"
+	},
+	{
+		"file": "data/skeleton-decisions.json",
+		"find": "\"childFrames\": { \"sgs/nav-drawer\": { \"above\": [ \".sgs-nav-drawer__chrome\" ] } },",
+		"replace": "\"childFrames\": { },",
+		"why": "no block names the parts above its children"
+	}
+]

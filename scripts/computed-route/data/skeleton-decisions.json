@@ -436,6 +436,8 @@
 		"decorationLayer": {
 			"block": "sgs/decorative-image",
 			"sectionAnchorBlocks": [ "sgs/hero", "sgs/site-footer" ],
+			"childFrames": { "sgs/nav-drawer": { "above": [ ".sgs-nav-drawer__chrome" ] } },
+			"childFramesReason": "a layer inside the block is placed against the element the block renders its children in, which starts below the parts listed here (the drawer's top row, then its body: the body is the nearest positioned element the block draws), so the draft's top offset, measured from the panel, is that much more than the clone's. The frame ends where the block does and spans its width, so only the top offset moves (Bean, 2026-12-20: the finished drawer places its rings from the body's edge)",
 			"fillBar": {
 				"decided": { "positionTop": { "desktop": "0px" }, "positionLeft": { "desktop": "0px" } },
 				"reason": "a fill bar (a bare element in the flow, alone in a parent that declares its own height, filling that height and a percentage of its width with a fill: a rating breakdown's bar, a progress meter) sits at its parent's start corner, so as a layer its top and left edges are 0"
