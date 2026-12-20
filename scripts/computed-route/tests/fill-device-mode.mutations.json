@@ -31,12 +31,6 @@
 	},
 	{
 		"file": "lib/fill-prop.mjs",
-		"find": "const perMode = 'no-setting' === r.gap ? byMode( { calibration, included: every, draft, call, sink, log, slot } ) : null;",
-		"replace": "const perMode = null;",
-		"why": "a pill border that cannot hold the phone's width loses the desktop's border too"
-	},
-	{
-		"file": "lib/fill-prop.mjs",
 		"find": "modeGaps: gaps.map(",
 		"replace": "modeGaps: [].map(",
 		"why": "the phone's width of the border is dropped silently"
@@ -76,5 +70,17 @@
 		"find": "const c = off.has( w.attr ) ? null : cal?.settings?.[ w.attr ];",
 		"replace": "const c = cal?.settings?.[ w.attr ];",
 		"why": "the pill border written for the desktop settles the phone border row, so no rule draws it"
+	},
+	{
+		"file": "lib/fill-prop.mjs",
+		"find": "tiersByMode( calibration?.modeAt, prop, draft, ( w ) => baseline( slot, w ),",
+		"replace": "tiersByMode( null, prop, draft, ( w ) => baseline( slot, w ),",
+		"why": "a desktop value settles the phone that draws another mode, so the phone's look is lost with no row"
+	},
+	{
+		"file": "lib/fill-prop.mjs",
+		"find": "? away : [];",
+		"replace": "? [] : [];",
+		"why": "a one-value pill setting is refused because the phone, which draws the icon, holds another value"
 	}
 ]

@@ -66,7 +66,7 @@ test( 'MUST FAIL: a colour the resolver writes is the palette slug the site name
 	assert.deepEqual( write( out, 'addressCardBorderColour' )?.value, { desktop: 'mm-cocoa' }, JSON.stringify( out.settings.addressCardBorderColour ) );
 } );
 
-const boxCal = { elements: { '': {} }, settings: { addressCardBorderWidth: setting( 'border-width', { forms: [ 'px' ] } ) } };
+const boxCal = { elements: { '': {} }, settings: { addressCardBorderWidth: setting( 'border-width', { forms: [ 'px' ], sides: [ 'flat', 'device' ] } ) } };
 test( 'MUST FAIL: a border width of 2px on every side is written as all four sides, each longhand answer keeping the sides the others wrote', () => {
 	const rows = [ { ...rowsOf()[ 0 ], attr_name: 'addressCardBorderWidth', css_property: 'border-width', attr_type: 'object', tier_shape: null, is_responsive: 0 } ];
 	const out = buildLook( { block: BLOCK, rows, names: rows.map( ( r ) => r.attr_name ), locators: LOC, reads: reads( COLOURS ), snapshot: PALETTE, resolver: partResolver( { block: BLOCK, cal: boxCal, db, snapshot: PALETTE } ) } );

@@ -267,6 +267,6 @@ test( 'MUST FAIL: a box setting that holds one box for every device takes the bo
 	assert.deepEqual( boxShaped( { tablet: box( '1px' ) }, 'tier_object' ), { value: { tablet: box( '1px' ) } } );
 	assert.deepEqual( boxShaped( '4px', 'box_only' ), { value: '4px' } );
 	assert.deepEqual( boxShaped( { desktop: box( '1px' ), mobile: box( '1px' ) }, 'box_only' ), { value: box( '1px' ) } );
-	assert.equal( settingShape( openDb() )( 'sgs/text', 'borderWidth' ), 'box_only' );
+	assert.equal( settingShape( openDb() )( 'sgs/tabs', 'tabPadding' ), 'box_only' );
 	assert.equal( settingShape( openDb() )( 'sgs/text', 'noSuchSetting' ), null );
 } );

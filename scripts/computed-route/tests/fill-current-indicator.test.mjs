@@ -14,7 +14,7 @@ const LINK = '.sgs-nav-bar-menu__bar > .sgs-nav-bar-menu__item:nth-of-type(1) > 
 const snapshot = { palette: [ { slug: 'accent', colour: { r: 216, g: 202, b: 80, a: 1 } }, { slug: 'transparent', colour: { r: 0, g: 0, b: 0, a: 0 } } ], spacing: [], fontSizes: [] };
 const setting = ( property, extra = {} ) => ( { slot: LINK, slots: [ LINK ], property, state: null, forms: [ 'hex', 'slug' ], transform: null, reachedAt: W, effects: [], variants: [ 0 ], ...extra } );
 const cal = ( { withWidth = true } = {} ) => ( { elements: { '': {}, '.sgs-nav-bar-menu__bar': {}, [ LINK.replace( ' > .sgs-nav-bar-menu__link', '' ) ]: {}, [ LINK ]: {} }, settings: {
-	...( withWidth ? { itemBorderWidth: setting( 'border-width', { forms: [] } ) } : {} ),
+	...( withWidth ? { itemBorderWidth: setting( 'border-width', { forms: [], sides: [ 'flat', 'device' ] } ) } : {} ),
 	itemBorderStyle: setting( 'border-style', { forms: [] } ),
 	itemBorderColour: setting( 'border-color' ),
 	itemBorderColourCurrent: setting( 'border-color', { state: 'current' } ),

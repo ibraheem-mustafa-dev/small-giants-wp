@@ -152,7 +152,7 @@ test( 'negative control: no header element, an unpositioned backdrop or one with
 	assert.equal( backdropCoversHeader( g ), false, 'an unpositioned backdrop ignores its z-index' );
 	assert.deepEqual( covered( withHeader( [] ) ).slice( 0, 1 ), [ true ] );
 	const flat = tree();
-	scrimWrites( { nodes: flat.map( ( n, index ) => ( { index, name: n.name } ) ), flat, refOf: ( n ) => n.name, facts: withHeader( [] ), scrimBlocks, defaultOf, declares } );
+	scrimWrites( { nodes: flat.map( ( n, index ) => ( { index, name: n.name } ) ), flat, refOf: ( n ) => n.name, facts: withHeader( [] ), scrimBlocks, defaultOf, declares: ( b, a ) => 'scrimCoversHeader' !== a && declares( b, a ) } );
 	assert.equal( flat[ 0 ].attributes.scrimCoversHeader, undefined, 'a block that does not declare the option is not written it' );
 } );
 

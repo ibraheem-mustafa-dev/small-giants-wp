@@ -13,7 +13,7 @@ import { initialOf, longhandsOf, propertiesApplyingTo } from './css-families.mjs
 import { appliesIn, contextAt as inertContextAt } from './css-equivalence/inert.mjs';
 import { sameCanonical } from './css-equivalence/values.mjs';
 import { parseColour } from './normalise.mjs';
-import { modeGroups } from './fill-device-mode.mjs';
+import { modeGroups, notInForce } from './fill-device-mode.mjs';
 
 // The clone-coverage IDs this module writes (lib/clone-coverage.mjs::declaredWrites holds each entry's write to it):
 // the CSS groups whose declared values a draft header's Fill run wrote and confirmed.
@@ -433,6 +433,14 @@ export function tiersDiffering( prop, draft, baseline, defaultAt = baseline, con
 	return out;
 }
 
+// tiersDiffering for a node the block draws in another mode on another device (`modeAt`, lib/fill-device-mode.mjs): each mode's widths are
+// judged on their own, as a wider tier's setting need not be in force in a narrower width's mode (the basket's pill border says nothing
+// of the icon trigger its phone draws), so its value is no reason to call that width settled.
+function tiersByMode( modeAt, prop, draft, ...rest ) {
+	const groups = modeGroups( modeAt, Object.keys( draft ).map( Number ) );
+	return groups.length < 2 ? tiersDiffering( prop, draft, ...rest ) : Object.assign( {}, ...groups.map( ( ws ) => tiersDiffering( prop, pick( draft, ws ), ...rest ) ) );
+}
+
 // The settings a content writer decided from the draft for a tree node (an icon's source from its mark,
 // lib/fill-icon.mjs::iconDecisions), keyed by the node object: lib/fill-resolve.mjs sets them before any look is resolved,
 // and every resolver call on the node (or a copy registered with ownedCopy) leaves them as decided.
@@ -577,7 +585,7 @@ function resolveOne( ctx ) {
 		}
 		// The baseline's own context is calibration's where the baseline is the calibrated default paint.
 		const baselineContext = ( w ) => ( undefined !== baseline( slot, w ) && baseline( slot, w ) === defaultPaint( calibration, slot, w, prop ) ? calibratedContext( calibration, slot, w ) : null );
-		const included = tiersDiffering( prop, draft, ( w ) => baseline( slot, w ), ( w ) => defaultPaint( calibration, slot, w, prop ), contextOf, baselineContext );
+		const included = tiersByMode( calibration?.modeAt, prop, draft, ( w ) => baseline( slot, w ), ( w ) => defaultPaint( calibration, slot, w, prop ), contextOf, baselineContext );
 		if ( ! Object.keys( included ).length ) {
 			// An inherited property that equals the draft on this element still reaches the elements below it, and a part of the block
 			// that paints its own value of it (an icon shape's colour) breaks that inheritance: the draft's value is then asked of
@@ -637,13 +645,13 @@ function resolveOne( ctx ) {
 		let how = 'tiers';
 		if ( untiered( r.writes ) ) {
 			// One value for every width: the draft must hold it at every tier, not only where it differs.
-			const every = Object.fromEntries( TIER_WIDTHS.filter( ( w ) => undefined !== draft[ w ] ).map( ( w ) => [ w, draft[ w ] ] ) );
+			// A mode none of the differing widths is drawn in, where no setting written is in force (a pill's capitals on a phone that draws
+			// the icon), is not asked: the setting shows nothing there, so it need not hold that width's value.
+			const stated = TIER_WIDTHS.filter( ( w ) => undefined !== draft[ w ] );
+			const away = modeGroups( calibration?.modeAt, stated ).filter( ( g ) => ! g.some( ( w ) => w in included ) ).flat();
+			const idle = away.length && r.writes.every( ( x ) => notInForce( calibration, away ).includes( x.attr ) ) ? away : [];
+			const every = pick( draft, stated.filter( ( w ) => ! idle.includes( w ) ) );
 			r = call( every );
-			// A one-value setting of one mode cannot hold the widths the node draws in another: resolved per mode.
-			const perMode = 'no-setting' === r.gap ? byMode( { calibration, included: every, draft, call, sink, log, slot } ) : null;
-			if ( perMode ) {
-				return perMode;
-			}
 			if ( r.gap ) {
 				return { status: 'gap', ...r, slot };
 			}

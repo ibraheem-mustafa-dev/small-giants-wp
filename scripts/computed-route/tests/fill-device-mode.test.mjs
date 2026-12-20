@@ -38,15 +38,16 @@ const perW = ( v ) => Object.fromEntries( W.map( ( w ) => [ w, { ...v } ] ) );
 const T = '.sgs-cart__trigger';
 const set = ( property, variants ) => ( { slot: T, slots: [ T ], property, state: null, forms: [], transform: null, reachedAt: W, effects: [], variants } );
 // The cart's measured paint of its trigger: the icon trigger at rest (the default variant), and the pill paint state.
-const ICON = { display: 'flex', 'border-radius': '4px', 'border-top-width': '0px', 'border-top-style': 'none', 'border-top-color': 'rgb(20, 20, 20)' };
-const PILL = { display: 'flex', 'border-radius': '999px', 'border-top-width': '0px', 'border-top-style': 'solid', 'border-top-color': 'rgba(0, 0, 0, 0)' };
+const ICON = { display: 'flex', 'text-transform': 'none', 'border-radius': '4px', 'border-top-width': '0px', 'border-top-style': 'none', 'border-top-color': 'rgb(20, 20, 20)' };
+const PILL = { display: 'flex', 'text-transform': 'none', 'border-radius': '999px', 'border-top-width': '0px', 'border-top-style': 'solid', 'border-top-color': 'rgba(0, 0, 0, 0)' };
 const CAL = {
 	block: BLOCK,
 	elements: { '': perW( { display: 'block' } ), [ T ]: perW( ICON ) },
 	paintStates: { pill: { when: { equals: { triggerStyle: 'pill' } }, elements: { [ T ]: perW( PILL ) } } },
 	settings: {
 		triggerBorderRadius: set( 'border-radius', [ 0, 1, 2, 3 ] ),
-		pillBorderWidth: set( 'border-width', [ 1 ] ),
+		pillTextTransform: set( 'text-transform', [ 1 ] ),
+		pillBorderWidth: { ...set( 'border-width', [ 1 ] ), sides: [ 'flat', 'device' ] },
 		iconBg: { ...set( 'background-color', [ 0, 2, 3 ] ), slot: `${ T }::after`, slots: [ `${ T }::after` ] },
 	},
 	discovered: {},
@@ -56,7 +57,7 @@ const PILL_ONLY = { attributes: { triggerStyle: 'pill', displayMode: 'flyout' } 
 const view = ( node ) => calibrationForNode( CAL, node, { fixture, schema } );
 const ask = ( node, prop, value ) => {
 	const cal = view( node );
-	return resolveProperty( { node, block: BLOCK, prop, draft: Object.fromEntries( W.map( ( w ) => [ w, value ] ) ), baseline: ( slot, w ) => defaultPaint( cal, slot, w, prop ), slots: [ T ], calibration: cal, db, snapshot: null, log: [] } );
+	return resolveProperty( { node, block: BLOCK, prop, draft: 'object' === typeof value ? value : Object.fromEntries( W.map( ( w ) => [ w, value ] ) ), baseline: ( slot, w ) => defaultPaint( cal, slot, w, prop ), slots: [ T ], calibration: cal, db, snapshot: null, log: [] } );
 };
 
 test( 'MUST FAIL: the cart\'s trigger style is a mode setting held per device, and a node drawn as a pill above the phone and an icon on it is in the pill variant at 768 and 1440 and the icon variants at 375', () => {
@@ -82,7 +83,7 @@ test( 'MUST FAIL: the node\'s calibration view paints each width in the mode in 
 	assert.equal( v.elements[ T ][ 768 ][ 'border-radius' ], '999px' );
 	assert.equal( v.elements[ T ][ 1440 ][ 'border-radius' ], '999px' );
 	assert.deepEqual( v.modeAt, { 375: [ 0, 2, 3 ], 768: [ 1 ], 1440: [ 1 ] } );
-	assert.deepEqual( notInForce( v, [ 375 ] ), [ 'pillBorderWidth' ] );
+	assert.deepEqual( notInForce( v, [ 375 ] ), [ 'pillBorderWidth', 'pillTextTransform' ] );
 	assert.deepEqual( notInForce( v, [ 768, 1440 ] ), [ 'iconBg' ] );
 	assert.deepEqual( notInForce( v, W ), [], 'every setting is in force at one width or another' );
 } );
@@ -99,11 +100,18 @@ test( 'MUST FAIL: a 1px border at every width is the pill\'s border above the ph
 	const r = ask( PHONE_ICON, 'border-top-width', '1px' );
 	assert.equal( r.status, 'written' );
 	assert.deepEqual( r.writes.map( ( w ) => w.attr ), [ 'pillBorderWidth' ] );
-	assert.deepEqual( Object.keys( r.included ).map( Number ), [ 768, 1440 ] );
+	assert.deepEqual( Object.keys( r.included ).map( Number ), [ 1440 ], 'the tablet, a pill too, takes the desktop value' );
+	assert.deepEqual( Object.keys( r.writes[ 0 ].value ), [ 'desktop' ] );
 	assert.equal( r.modeGaps.length, 1 );
 	assert.deepEqual( r.modeGaps[ 0 ].widths, [ 375 ] );
 	assert.deepEqual( r.modeGaps[ 0 ].draft, { 375: '1px' } );
 	assert.equal( r.modeGaps[ 0 ].gap, 'no-setting' );
+} );
+
+test( 'MUST FAIL: a one-value pill setting is written for the widths drawn as a pill, though it cannot hold the phone\'s own value', () => {
+	const r = ask( PHONE_ICON, 'text-transform', { 375: 'none', 768: 'uppercase', 1440: 'uppercase' } );
+	assert.equal( r.status, 'written', JSON.stringify( r ) );
+	assert.deepEqual( r.writes.map( ( w ) => [ w.attr, w.value ] ), [ [ 'pillTextTransform', 'uppercase' ] ] );
 } );
 
 test( 'negative control: the same border on a node drawn as a pill at every width is the pill\'s border alone, with no row left over', () => {

@@ -133,11 +133,11 @@ test( 'MUST FAIL: a field the page never rendered does not block the host when i
 
 test( 'MUST FAIL: the four sides of one width every field draws are written into the host\'s one setting, not only the first', () => {
 	const { tree, out } = run( [ { bg: GREY, pad: LINE( '2px' ) }, { bg: GREY, pad: LINE( '2px' ) } ] );
-	assert.deepEqual( tree[ 0 ].attributes.fieldBorderWidth, { top: '2px', right: '2px', bottom: '2px', left: '2px' }, 'the block\'s own 1px stood in for the sides not written yet' );
+	assert.deepEqual( tree[ 0 ].attributes.fieldBorderWidth, { desktop: { top: '2px', right: '2px', bottom: '2px', left: '2px' } }, 'the block\'s own 1px stood in for the sides not written yet' );
 	for ( const side of EDGES ) {
 		assert.deepEqual( fieldRows( out, `border-${ side }-width` ).filter( ( r ) => INPUT === r.slot ), [], side );
 	}
 	// Negative control: a width the author already set on the host is nobody's filler.
-	const own = { top: '5px', right: '5px', bottom: '5px', left: '5px' };
+	const own = { desktop: { top: '5px', right: '5px', bottom: '5px', left: '5px' } };
 	assert.deepEqual( run( [ { bg: GREY, pad: LINE( '2px' ) }, { bg: GREY, pad: LINE( '2px' ) } ], { host: { fieldBorderWidth: own } } ).tree[ 0 ].attributes.fieldBorderWidth, own );
 } );
