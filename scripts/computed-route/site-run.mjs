@@ -141,11 +141,13 @@ import { writeInPlace } from './lib/apply-hold.mjs';
 import { workerPool, jobsFlag, siteCeiling, MIN_WORKERS } from './lib/worker-pool.mjs';
 import { commitOf, exclusiveQueue, recordedRun } from './lib/site-run-timing.mjs';
 import { navCurrentReadStep, navCurrentSteps, navCurrentWriteStep } from './lib/site-run-nav-current.mjs';
+import { menusArgs, menusDetail, menusDue } from './lib/site-run-menus.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..' );
 // The run-level stage names of R104's two steps in status.json.
 const NAV_CURRENT_READ = 'nav-current';
 const NAV_CURRENT_WRITE = 'nav-current-write';
+const MENUS = 'menus';
 const ALL_STAGES = [ 'inventory', 'propose', 'fill', 'build', 'toast', 'solve', 'apply', 'walk' ];
 // The stages that open, write or read a surface's post on the site (the others read the draft alone): only a run with one of them needs a
 // layout surface's post to exist on the site.
@@ -1053,6 +1055,13 @@ async function siteRun( argv, openRecord ) {
 		console.log( reply.error ? `test order: none (${ reply.error }); the order confirmation is not read` : `test order ${ reply.id }: ${ shown[ 'order-confirmation' ] }` );
 	}
 	try {
+		// The menus a header, footer or drawer shows are brought up to date before the surfaces are proposed (lib/site-run-menus.mjs).
+		if ( menusDue( { stages, kinds: keys.map( ( k ) => intake.skeletons?.[ surfaces[ k ]?.intakeSurface ]?.kind ) } ) ) {
+			const t = Date.now();
+			const logFile = path.join( dir, 'menus.log' );
+			const r = await run( process.execPath, menusArgs( { script: path.join( REPO, 'scripts', 'computed-route', 'site-build.mjs' ), client, site, repo: REPO } ), { logFile } );
+			note( 'run', MENUS, 0 === r.code, Date.now() - t, menusDetail( fs.readFileSync( logFile, 'utf8' ) ) );
+		}
 		// R104: the header item each page and product marks as its own is read from the draft before the surfaces are proposed (lib/site-run-nav-current.mjs).
 		if ( navCurrentSteps( stages ).read ) {
 			const t = Date.now();

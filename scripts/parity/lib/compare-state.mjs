@@ -133,7 +133,7 @@ export function compareState( run, d, l, { state, width, cfg, accept, divergence
 	holdEquivalent( run.pairs, tol.box );
 	acceptHeld( run.pairs, tol.box );
 	if ( autoOn ) {
-		const a = autoPair( d.auto, l.auto, cfg );
+		const a = autoPair( d.auto, l.auto, cfg, !! state.autoScrolled );
 		run.pairs[ '(auto)' ] = { words: a.words, diffs: judge( '(auto)', a.diffs ) };
 	}
 	if ( d.entrances && l.entrances ) {

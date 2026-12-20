@@ -98,7 +98,7 @@ function normalise( X, side, rules ) {
 }
 
 // Returns [{ kind: 'auto', key, draft, live }] for one state at one width. `opts`: move, box and px
-// tolerances and the config's normalise rules.
+// tolerances, the config's normalise rules, and `dropped( words )`: whether a run of draft words the live page lacks was left out on purpose.
 export function compareAuto( D, L, opts = {} ) {
 	const t = { move: 4, box: 3, px: 0.5, ...opts };
 	const rows = [];
@@ -127,7 +127,8 @@ export function compareAuto( D, L, opts = {} ) {
 	const inD = new Set( pairs.map( ( p ) => p[ 0 ] ) );
 	const inL = new Set( pairs.map( ( p ) => p[ 1 ] ) );
 	for ( const run of runsOf( D.words.map( ( w, i ) => i ).filter( ( i ) => ! inD.has( i ) ) ) ) {
-		add( `text-missing ${ quote( run.map( ( i ) => D.words[ i ] ) ) }`, 'shown', 'missing' );
+		const words = run.map( ( i ) => D.words[ i ] );
+		opts.dropped?.( words ) || add( `text-missing ${ quote( words ) }`, 'shown', 'missing' );
 	}
 	for ( const run of runsOf( L.words.map( ( w, i ) => i ).filter( ( i ) => ! inL.has( i ) ) ) ) {
 		add( `text-extra ${ quote( run.map( ( i ) => L.words[ i ] ) ) }`, 'missing', 'shown' );

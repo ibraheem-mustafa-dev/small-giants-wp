@@ -4,6 +4,7 @@
 import fs from 'fs';
 import { collectAuto } from './auto-collect.mjs';
 import { compareAuto } from './auto-compare.mjs';
+import { isSoonEntry } from '../../computed-route/lib/menu-soon-entry.mjs';
 
 // The header, footer and floating chat belong to the nav track, not a page's parity.
 export const AUTO_EXCLUDE = [ 'header', 'footer', '[role=banner]', '[role=contentinfo]', '.sgs-site-header', '.sgs-site-footer', '.sgs-whatsapp-cta--floating' ];
@@ -95,7 +96,8 @@ export function collectAutoOn( page, side, cfg, lifted = [] ) {
 		const shown = ( e ) => e.getClientRects().length && 'hidden' !== getComputedStyle( e ).visibility;
 		const root = rootSel ? [ ...document.querySelectorAll( rootSel ) ].find( shown ) : null;
 		const modal = [ ...document.querySelectorAll( 'dialog[open], [aria-modal="true"], [role="dialog"]' ) ].find( shown );
-		return collect( [ { root, modal, excludeEls }, ex.filter( ( e ) => 'string' === typeof e ), 4000 ] );
+		// A root the config names and the page no longer shows (a menu that closes when the page scrolls) is told apart from a page read whole.
+		return { ...collect( [ { root, modal, excludeEls }, ex.filter( ( e ) => 'string' === typeof e ), 4000 ] ), rootGone: !! rootSel && ! root };
 	}, [ collectAuto.toString(), opts.root?.[ side ] || null, exclude ] );
 }
 
@@ -183,7 +185,17 @@ function readCuts( page, uri, checks, auto, fullPage ) {
 	}, [ uri, checks, auto.dpr, fullPage ? auto.scrollX : 0, fullPage ? auto.scrollY : 0 ] );
 }
 
+// Draft words the route leaves out on purpose: an entry with no link that says it is coming soon (lib/menu-soon-entry.mjs; "Glasses SOON").
+// `words` is one run of words the live page lacks; its last word is the badge.
+export const soonWords = ( words ) => ! words.some( ( w ) => w.lk ) && isSoonEntry( { label: words.map( ( w ) => w.t ).join( ' ' ), badge: words.length > 1 ? words.at( -1 ).t : '' } );
+
 // The automatic differences of one state at one width, as a pseudo-pair "(auto)".
-export function autoPair( d, l, cfg ) {
-	return { words: { draft: d?.words.length ?? 0, live: l?.words.length ?? 0 }, diffs: compareAuto( d, l, { ...( cfg.autoTolerance || {} ), normalise: cfg.auto?.normalise } ) };
+// A surface read inside its own element (`auto.root`) that one side no longer shows is one row, never its neighbour's whole page compared
+// with it. One that neither side shows once the page has scrolled (`scrolled`) has nothing to compare; in any other state it was never read, a row.
+export function autoPair( d, l, cfg, scrolled = false ) {
+	if ( d?.rootGone || l?.rootGone ) {
+		const shown = ( x ) => ( x?.rootGone ? 'closed' : 'open' );
+		return { words: { draft: 0, live: 0 }, diffs: scrolled && shown( d ) === shown( l ) ? [] : [ { kind: 'auto', key: 'surface-shown', draft: shown( d ), live: shown( l ) } ] };
+	}
+	return { words: { draft: d?.words.length ?? 0, live: l?.words.length ?? 0 }, diffs: compareAuto( d, l, { ...( cfg.autoTolerance || {} ), normalise: cfg.auto?.normalise, dropped: soonWords } ) };
 }

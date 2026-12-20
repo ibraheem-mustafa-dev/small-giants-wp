@@ -1,0 +1,8 @@
+[
+	{"file": "lib/auto-walk.mjs", "find": "rootGone: !! rootSel && ! root", "replace": "rootGone: false", "why": "a closed menu is compared with the whole page again"},
+	{"file": "lib/auto-walk.mjs", "find": "rootGone: !! rootSel && ! root", "replace": "rootGone: ! root", "why": "a page with no root of its own is never compared"},
+	{"file": "lib/auto-walk.mjs", "find": "diffs: scrolled && shown( d ) === shown( l ) ? [] :", "replace": "diffs: shown( d ) === shown( l ) ? [] :", "why": "a menu neither side ever opened passes"},
+	{"file": "lib/auto-walk.mjs", "find": "diffs: scrolled && shown( d ) === shown( l ) ? [] :", "replace": "diffs: scrolled ? [] :", "why": "a menu only one side closes on scroll is not reported"},
+	{"file": "lib/auto-walk.mjs", "find": "dropped: soonWords", "replace": "dropped: null", "why": "a coming-soon entry is reported missing"},
+	{"file": "lib/auto-walk.mjs", "find": "! words.some( ( w ) => w.lk ) && isSoonEntry", "replace": "isSoonEntry", "why": "a linked entry that says soon is left out too"}
+]

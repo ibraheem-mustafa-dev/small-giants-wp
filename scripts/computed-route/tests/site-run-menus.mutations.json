@@ -1,0 +1,8 @@
+[
+	{"file": "lib/site-run-menus.mjs", "find": "stages.includes( 'propose' ) && ", "replace": "", "why": "a rebuild that proposes nothing writes the menus"},
+	{"file": "lib/site-run-menus.mjs", "find": "stages.includes( 'build' ) && ", "replace": "", "why": "a run that builds nothing writes to the site"},
+	{"file": "lib/site-run-menus.mjs", "find": "kinds.some( ( k ) => MENU_KINDS.includes( k ) )", "replace": "true", "why": "a page run writes the menus"},
+	{"file": "lib/site-run-menus.mjs", "find": "[ 'header', 'footer', 'drawer' ]", "replace": "[ 'header', 'footer', 'nav-drawer' ]", "why": "a drawer run leaves the menus as they were"},
+	{"file": "lib/site-run-menus.mjs", "find": "'--menus', '--apply',", "replace": "'--menus',", "why": "the step is a dry run"},
+	{"file": "lib/site-run-menus.mjs", "find": "stops.length ? stops.join( ' | ' ) : ", "replace": "", "why": "a stopped step does not say why"}
+]
