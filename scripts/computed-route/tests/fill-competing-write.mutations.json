@@ -1,0 +1,68 @@
+[
+ {
+  "file": "lib/fill-competing-write.mjs",
+  "find": "return own && same( slot, own ) && ! same( prior.slot, own ) ? { write: true, lost: prior } : { write: false, lost: null, holder: prior };",
+  "replace": "return { write: true, lost: prior };",
+  "why": "the last read wins, as before"
+ },
+ {
+  "file": "lib/fill-competing-write.mjs",
+  "find": "return own && same( slot, own ) && ! same( prior.slot, own ) ? { write: true, lost: prior } : { write: false, lost: null, holder: prior };",
+  "replace": "return { write: false, lost: null, holder: prior };",
+  "why": "the first read always stands, even over the setting's own part"
+ },
+ {
+  "file": "lib/fill-competing-write.mjs",
+  "find": "|| same( prior.slot, slot ) )",
+  "replace": ")",
+  "why": "the same part reading a refined value is a rival of itself"
+ },
+ {
+  "file": "lib/fill-competing-write.mjs",
+  "find": "|| String( prior.after ) === String( value )",
+  "replace": "",
+  "why": "an equal value is a rival"
+ },
+ {
+  "file": "lib/fill-competing-write.mjs",
+  "find": "if ( ! plain( value ) ) {",
+  "replace": "if ( false ) {",
+  "why": "a tier object competes with an earlier write"
+ },
+ {
+  "file": "lib/fill-competing-write.mjs",
+  "find": " && ! String( w.prop ?? '' ).startsWith( '(' )",
+  "replace": "",
+  "why": "a content write is a rival read"
+ },
+ {
+  "file": "lib/fill-resolve-element.mjs",
+  "find": "if ( ! rival.write ) {",
+  "replace": "if ( false ) {",
+  "why": "apply writes over a rival part's value"
+ },
+ {
+  "file": "lib/fill-resolve-element.mjs",
+  "find": "row && st.out.unmapped.push( row );",
+  "replace": "row && ! rival.lost && st.out.unmapped.push( row );",
+  "why": "the replaced read is not reported"
+ },
+ {
+  "file": "lib/fill-competing-write.mjs",
+  "find": "\tif ( inherited ) {\n\t\treturn { write: true, lost: prior };\n\t}\n",
+  "replace": "",
+  "why": "an inherited property's outer read stands over the text's"
+ },
+ {
+  "file": "lib/fill-resolve-element.mjs",
+  "find": "inherited: isInherited( prop ) }",
+  "replace": "inherited: false }",
+  "why": "apply never treats a property as inherited"
+ },
+ {
+  "file": "lib/fill-timing.mjs",
+  "find": "\t\t\tif ( ! rival.write ) {\n\t\t\t\tcontinue;\n\t\t\t}\n\t\t\tconst { before, after } = setAttr( node, w );",
+  "replace": "\t\t\tconst { before, after } = setAttr( node, w );",
+  "why": "a timing read at another part is written over the own part's"
+ }
+]

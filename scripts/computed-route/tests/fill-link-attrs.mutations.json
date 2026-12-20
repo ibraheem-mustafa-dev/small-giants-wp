@@ -1,0 +1,32 @@
+[
+ {
+  "file": "lib/fill-link-attrs.mjs",
+  "find": "if ( '' !== slot && ! hrefAttr ) {",
+  "replace": "if ( false ) {",
+  "why": "a nested part takes the block's bare setting"
+ },
+ {
+  "file": "lib/fill-link-attrs.mjs",
+  "find": "if ( '' !== slot && ! hrefAttr ) {",
+  "replace": "if ( '' !== slot ) {",
+  "why": "a nested part with its own address setting is refused too"
+ },
+ {
+  "file": "lib/fill-link-attrs.mjs",
+  "find": "pick( schema, /^(aria[-_]?label|.*AriaLabel)$/i, hrefAttr, slot )",
+  "replace": "pick( schema, /^(aria[-_]?label|.*AriaLabel)$/i, hrefAttr )",
+  "why": "the aria-label of a nested part goes to the block's bare one"
+ },
+ {
+  "file": "lib/fill-link-attrs.mjs",
+  "find": "pick( schema, /^(rel|.*Rel)$/, hrefAttr, slot )",
+  "replace": "pick( schema, /^(rel|.*Rel)$/, hrefAttr )",
+  "why": "the rel of a nested part goes to the block's bare one"
+ },
+ {
+  "file": "lib/fill-link-attrs.mjs",
+  "find": "pick( schema, /(NewTab|Target)$/i, hrefAttr, slot )",
+  "replace": "pick( schema, /(NewTab|Target)$/i, hrefAttr )",
+  "why": "the target of a nested part goes to the block's bare one"
+ }
+]

@@ -10,6 +10,7 @@
 import { resolveProperty, defaultPaint } from './fill-prop.mjs';
 import { samePaint } from './css-equivalence/tolerance.mjs';
 import { setAttr } from './tree.mjs';
+import { competingWrite, rivalRow } from './fill-competing-write.mjs';
 import { timeToMs } from './resolve.mjs';
 import { candidates } from './db.mjs';
 import { easingOf } from './motion-tokens.mjs';
@@ -208,7 +209,7 @@ export function timingFacts( reads, id ) {
 // cal, db, snapshot, reads, held (the setting states this block holds, lib/db.mjs::settingStates), paintOnly (whether
 // the motion writer gives this element a paint-only hover layer, lib/fill-motion-element.mjs::paintOnlyLayer) }. Returns
 // { writes, unmapped } in the shapes lib/fill-state.mjs::fillStates uses.
-export function timingWrites( { node, ref, rec, target, cal, db, snapshot, reads, held, paintOnly = false } ) {
+export function timingWrites( { node, ref, rec, target, cal, db, snapshot, reads, held, paintOnly = false, earlier = [] } ) {
 	const out = { writes: [], unmapped: [] };
 	const facts = timingFacts( reads, target.id );
 	const where = { node: ref, block: rec.name, slot: target.slot };
@@ -218,6 +219,12 @@ export function timingWrites( { node, ref, rec, target, cal, db, snapshot, reads
 	const tried = new Map();
 	const apply = ( prop, state, res, how, also = [] ) => {
 		for ( const w of res.writes ) {
+			// A setting that times several parts holds one value: the part it is calibrated at keeps it (lib/fill-competing-write.mjs).
+			const rival = competingWrite( { writes: [ ...earlier, ...out.writes ], node: ref, attr: w.attr, value: w.value, slot: target.slot, own: cal?.settings?.[ w.attr ]?.slot } );
+			( ! rival.write || rival.lost ) && out.unmapped.push( rivalRow( { rival, node: ref, block: rec.name, attr: w.attr, prop, value: w.value, slot: target.slot } ) );
+			if ( ! rival.write ) {
+				continue;
+			}
 			const { before, after } = setAttr( node, w );
 			out.writes.push( { ...where, index: rec.index, prop, state, attr: w.attr, before, after, widths: Object.keys( res.included || {} ).map( Number ), how } );
 			[ state, ...also ].forEach( ( s ) => homes.set( `${ prop }|${ s || '' }`, w.attr ) );

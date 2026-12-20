@@ -20,6 +20,8 @@ import { declaredTracks } from './normalise.mjs';
 import { elementContext } from './fill-held.mjs';
 import { exactPaint } from './css-equivalence/tolerance.mjs';
 import { fillLayerBox } from './fill-layer-box.mjs';
+import { competingWrite, rivalRow } from './fill-competing-write.mjs';
+import { isInherited } from './css-families.mjs';
 import { tokenWrites } from './fill-token-ref.mjs';
 import { inheritsHome, wordsReach } from './fill-text-home.mjs';
 import { lineHeld } from './fill-item-lines.mjs';
@@ -54,6 +56,15 @@ export function apply( st, rec, ref, target, prop, res, slot ) {
 	for ( const w of res.writes ) {
 		if ( json( w.value ) === json( node.attributes?.[ w.attr ] ) ) {
 			settled( st, rec, ref, { slot, ...from, property: prop, value: json( w.value ), widths: res.answers || widths, reason: 'already-set', attr: w.attr, detail: `${ w.attr } already holds this value in the tree` } );
+			continue;
+		}
+		// One setting reaching several parts holds one value: the value read at its own part stands, and a different value read at
+		// another part it reaches is reported, never written over it (lib/fill-competing-write.mjs).
+		const own = st.calFor( rec.name, rec )?.settings?.[ w.attr ]?.slot;
+		const rival = competingWrite( { writes: st.out.writes, node: ref, attr: w.attr, value: w.value, slot, own, inherited: isInherited( prop ) } );
+		const row = rival.write && ! rival.lost ? null : rivalRow( { rival, node: ref, block: rec.name, attr: w.attr, prop, value: w.value, slot } );
+		row && st.out.unmapped.push( row );
+		if ( ! rival.write ) {
 			continue;
 		}
 		const { before, after } = setAttr( node, w );

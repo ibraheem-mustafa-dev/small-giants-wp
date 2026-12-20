@@ -42,8 +42,13 @@ export function blockSupportsAnchor( slug ) {
 }
 
 // The one schema setting among `pattern` matches that belongs to the link whose address setting is `hrefAttr`: the
-// matches sharing its prefix, else (a bare address setting) the only match. Returns { attr } or { gap: reason }.
-function pick( schema, pattern, hrefAttr ) {
+// matches sharing its prefix, else (a bare address setting) the only match. A bare setting (`ariaLabel`, `target`) belongs to the
+// block's own element: a nested part with no address setting of its own has none (the drawer's close button is named by the block,
+// the dialog's `ariaLabel` is not its name). Returns { attr } or { gap: reason }.
+function pick( schema, pattern, hrefAttr, slot = '' ) {
+	if ( '' !== slot && ! hrefAttr ) {
+		return { gap: `the block's bare setting belongs to its own element, and "${ slot }" has no address setting of its own to name its settings by` };
+	}
 	const all = Object.keys( schema || {} ).filter( ( k ) => pattern.test( k ) );
 	const prefix = String( hrefAttr || '' ).replace( /(Url|Href|Link)$/i, '' ).toLowerCase();
 	const own = prefix ? all.filter( ( k ) => k.toLowerCase().startsWith( prefix ) ) : all;
@@ -91,13 +96,13 @@ export function linkAttrDecisions( { calibration, schema = {}, anchor = false, a
 		const blank = '_blank' === f.target;
 		if ( blank ) {
 			const calibrated = Object.entries( link ).find( ( [ , d ] ) => 'target' === d.attr && same( d.path, slot ) )?.[ 0 ];
-			const found = calibrated ? { attr: calibrated } : pick( schema, /(NewTab|Target)$/i, hrefAttr );
+			const found = calibrated ? { attr: calibrated } : pick( schema, /(NewTab|Target)$/i, hrefAttr, slot );
 			const w = found.attr ? targetWrite( schema, found.attr ) : null;
 			w ? put( w, 'target' ) : gap( 'target', '_blank', slot, `no setting of the block opens "${ slot }" in a new tab (${ found.gap || `${ found.attr } takes neither a boolean nor _blank` })` );
 		}
 		const rel = String( f.rel || '' ).split( /\s+/ ).filter( ( t ) => t && ! ( blank && BLOCK_ADDED_REL.includes( t.toLowerCase() ) ) );
 		if ( rel.length ) {
-			const found = pick( schema, /^(rel|.*Rel)$/, hrefAttr );
+			const found = pick( schema, /^(rel|.*Rel)$/, hrefAttr, slot );
 			found.attr ? put( { attr: found.attr, value: rel.join( ' ' ), merge: 'replace' }, 'rel' ) : gap( 'rel', rel.join( ' ' ), slot, `no setting of the block holds the rel of "${ slot }" (${ found.gap })` );
 		}
 		if ( f.id ) {
@@ -112,7 +117,7 @@ export function linkAttrDecisions( { calibration, schema = {}, anchor = false, a
 		if ( f.ariaLabel && f.imageName === f.ariaLabel && 1 === imageAlts.length && slot === pictureSlot ) {
 			put( { attr: imageAlts[ 0 ], value: f.imageName, merge: 'replace' }, 'image name (role img aria-label)' );
 		} else if ( f.ariaLabel ) {
-			const found = '' === slot && schema.ariaLabel ? { attr: 'ariaLabel' } : pick( schema, /^(aria[-_]?label|.*AriaLabel)$/i, hrefAttr );
+			const found = '' === slot && schema.ariaLabel ? { attr: 'ariaLabel' } : pick( schema, /^(aria[-_]?label|.*AriaLabel)$/i, hrefAttr, slot );
 			found.attr ? put( { attr: found.attr, value: f.ariaLabel, merge: 'replace' }, 'aria-label' ) : gap( 'aria-label', f.ariaLabel, slot, `no setting of the block holds the aria-label of "${ slot }" (${ found.gap })` );
 		}
 	}

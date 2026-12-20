@@ -123,3 +123,15 @@ test( 'a hash route with no page, a non-page row, no page map, and a bare # stay
 	assert.deepEqual( hash( '#' ).writes, [] );
 	assert.deepEqual( hash( '#section' ).writes, [], 'an in-page fragment is not a route' );
 } );
+
+test( 'MUST FAIL: a nested part with no address setting of its own never takes the block\'s bare aria-label, target or rel (the drawer\'s close button is not the dialog\'s name)', () => {
+	const schema = { ariaLabel: { type: 'string' }, linkTarget: { type: 'string' }, rel: { type: 'string' } };
+	const close = linkAttrDecisions( { calibration: {}, schema, slots: { '.sgs-nav-drawer__close': { ariaLabel: 'Close menu', target: '_blank', rel: 'nofollow' } } } );
+	assert.deepEqual( close.writes, [], 'nothing is written to the dialog\'s settings' );
+	assert.deepEqual( close.unmapped.map( ( u ) => u.property ).sort(), [ 'aria-label', 'rel', 'target' ], 'each is reported with the part named' );
+	assert.match( close.unmapped[ 0 ].reason, /own element/ );
+	// Negative controls: the block's own element still takes its bare settings, and a part with its own address setting takes the settings sharing its name.
+	assert.equal( val( linkAttrDecisions( { calibration: {}, schema, slots: { '': { ariaLabel: 'Site menu' } } } ), 'ariaLabel' ), 'Site menu' );
+	const cal = { link: { ctaUrl: { path: '.cta', attr: 'href' } } };
+	assert.equal( val( linkAttrDecisions( { calibration: cal, schema: { ctaUrl: { type: 'string' }, ctaAriaLabel: { type: 'string' } }, slots: { '.cta': { ariaLabel: 'Book' } } } ), 'ctaAriaLabel' ), 'Book' );
+} );
