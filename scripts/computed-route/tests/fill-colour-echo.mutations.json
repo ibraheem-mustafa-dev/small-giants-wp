@@ -1,0 +1,62 @@
+[
+	{
+		"file": "lib/fill-colour-echo.mjs",
+		"find": "[ 'background-color', 'border-top-color'",
+		"replace": "[ 'border-top-color'",
+		"why": "the bars' ground, drawn from currentColor, is not weighed"
+	},
+	{
+		"file": "lib/fill-colour-echo.mjs",
+		"find": "null != declared && opaque( value )",
+		"replace": "opaque( value )",
+		"why": "a colour a part only inherits counts as one the draft declares"
+	},
+	{
+		"file": "lib/fill-colour-echo.mjs",
+		"find": "defaultPaint( cal, t.slot, w, prop ) === base",
+		"replace": "true",
+		"why": "a part whose block default is not the element's colour follows it"
+	},
+	{
+		"file": "lib/fill-colour-echo.mjs",
+		"find": "if ( paintedHere( cal, t.slot, prop ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a part that a setting of its own paints is overruled by this setting's colour"
+	},
+	{
+		"file": "lib/fill-colour-echo.mjs",
+		"find": "t.id === target.id || t.state || ! reached.has( LOOSE( t.slot ) )",
+		"replace": "t.id === target.id || t.state",
+		"why": "a part the setting does not reach is weighed"
+	},
+	{
+		"file": "lib/fill-colour-echo.mjs",
+		"find": "t.id === target.id || t.state ||",
+		"replace": "t.id === target.id ||",
+		"why": "a state's read of a part is weighed against the resting colour"
+	},
+	{
+		"file": "lib/fill-colour-echo.mjs",
+		"find": "const snaps = belowBreakpointReads( {",
+		"replace": "const snaps = ( ( { snaps: s } ) => s )( {",
+		"why": "a part drawn only below the block's breakpoint is lost at the widest width"
+	},
+	{
+		"file": "lib/fill-colour-echo.mjs",
+		"find": "null == own && 1 === values.length",
+		"replace": "1 === values.length",
+		"why": "a colour the element declares itself is overwritten by a part's"
+	},
+	{
+		"file": "lib/fill-colour-echo.mjs",
+		"find": "null == own && 1 === values.length",
+		"replace": "null == own",
+		"why": "parts that disagree are settled by taking the last one"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "colourEcho( { draft, ownDeclared",
+		"replace": "( ( { draft: d } ) => ( { draft: d, taken: [], conflicts: [] } ) )( { draft, ownDeclared",
+		"why": "the echo is never asked and the browser's black is written"
+	}
+]

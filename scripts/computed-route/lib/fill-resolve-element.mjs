@@ -31,6 +31,7 @@ import { nodeItemPaint } from './fill-parent-item.mjs';
 import { autoMargins, placedBy, SELF_PROPS } from './fill-auto-centre.mjs';
 import { GAP_PROPS, gapAgreement, pairedGap, textPartFirst, RADIUS_CORNERS, mergedRadius, valueText, json, alternateSlots, baselineFn, baselineSourceFn, equalBaseline, ledgerView, gapTarget, draftOf, recordDisplay } from './fill-resolve-state.mjs';
 import { reachesChildren } from './fill-parent-preset.mjs';
+import { echoFollowers, colourEcho } from './fill-colour-echo.mjs';
 import { sizeByInk, insetByInk, tileIsOwnPart } from './fill-glyph-ink.mjs';
 
 // Whether a resolver result writes only settings calibration measured painting `slot` itself (not ones that only reach it).
@@ -368,6 +369,17 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		draft = led.draft;
 		if ( ! Object.keys( draft ).length ) {
 			continue;
+		}
+		// A colour setting that also paints the parts it reaches (a burger's colour: its bars draw their ground from currentColor)
+		// takes the colour the draft declares on those parts over one the element only has from the browser's default
+		// (lib/fill-colour-echo.mjs); two declared colours that differ keep the element's read and name the conflict.
+		if ( ! layer && 'color' === prop ) {
+			const own = baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] );
+			const followers = echoFollowers( { st, rec, target, cal, ownAt: ( w ) => own( target.slot, w ), widths: Object.keys( draft ).map( Number ) } );
+			const echo = colourEcho( { draft, ownDeclared: ( w ) => declaredAll?.[ w ]?.[ target.id ]?.color ?? null, followers } );
+			draft = echo.draft;
+			echo.taken.forEach( ( t ) => st.out.notes?.push( `${ ref } ${ rec.name } ${ slot } ${ prop }: ${ t.width }px takes ${ t.value } from ${ t.from.join( ', ' ) }, which the draft declares and this setting also paints; the element's own ${ t.was } is only the browser's default` ) );
+			echo.conflicts.forEach( ( c ) => unmapped( st, rec, ref, { slot, property: prop, value: rowText( Object.fromEntries( c.widths.map( ( w ) => [ w, draft[ w ] ] ) ) ), reason: `conflict: one colour setting paints this element and parts it reaches, and ${ c.reason } at ${ c.widths.join( ', ' ) }px; the element's read is kept` } ) );
 		}
 		// A self-alignment (justify-self, align-self) the root's side margins now place is settled once those margins were held: the
 		// part reading the node's own draft element answers through the root's (lib/fill-auto-centre.mjs).
