@@ -25,7 +25,7 @@
 	},
 	{
 		"file": "lib/skeleton-propose.mjs",
-		"find": "wordsSlots: new Set( Object.values( calParts( node.name )?.text || {} ).map( ( t ) => t?.path ).filter( ( p ) => 'string' === typeof p && '' !== p ) ) } );",
+		"find": "wordsSlots: new Set( Object.values( calParts( node.name, node )?.text || {} ).map( ( t ) => t?.path ).filter( ( p ) => 'string' === typeof p && '' !== p ) ) } );",
 		"replace": "} );",
 		"why": "the proposal never names the block's words slots"
 	}

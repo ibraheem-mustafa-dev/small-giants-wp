@@ -13,14 +13,14 @@
 	},
 	{
 		"file": "lib/setting-record.mjs",
-		"find": "const hosts = drawn.length ? drawn : [",
+		"find": "const hosts = drawn.length ? [ ...new Set( [ ...drawn, ...states.filter( ( s ) => s.replaces ).flatMap( ( s ) => named( s.pathClasses || {} ) ) ] ) ] : [",
 		"replace": "const hosts = [",
 		"why": "a part the default look draws also reads every paint state's paths"
 	},
 	{
 		"file": "lib/setting-record.mjs",
-		"find": "const hosts = drawn.length ? drawn : [ ...new Set( states.flatMap( ( s ) => named( s.pathClasses || {} ) ) ) ];",
-		"replace": "const hosts = drawn;",
+		"find": "] : [ ...new Set( states.flatMap( ( s ) => named( s.pathClasses || {} ) ) ) ];",
+		"replace": "] : drawn;",
 		"why": "a part only a paint state draws is found nowhere"
 	},
 	{
