@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "lib/skeleton-carried.mjs",
-		"find": "return live( name, menus[ name ] ).kept ? { ...items[ name ] } : {};",
-		"replace": "return { ...items[ name ] };",
+		"find": "return live( name, menus[ name ] ).kept ? Object",
+		"replace": "return true ? Object",
 		"why": "a dead menu keeps its item identifiers"
 	},
 	{
@@ -82,5 +82,11 @@
 		"find": "${ items ? `",
 		"replace": "${ false ? `",
 		"why": "the shared menu read never looks items up"
+	},
+	{
+		"file": "lib/skeleton-carried.mjs",
+		"find": "decodeEntities( label )",
+		"replace": "label",
+		"why": "an item with an ampersand is never found by its label"
 	}
 ]

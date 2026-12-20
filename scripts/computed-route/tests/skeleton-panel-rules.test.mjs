@@ -942,6 +942,23 @@ test( 'NEGATIVE megaGroup.textColumn: a loop card with a picture or a link insid
 	assert.ok( groupsOf( inner ).every( ( x ) => ! /Heading/.test( x.words ) ), 'cards inside a column stay the column\'s content' );
 } );
 
+// Eye Care's lens cards and its "Prescription sunglasses" card (2026-12-20) are links in the draft and were plain boxes in the clone.
+test( 'MUST FAIL: a panel card that is itself a link is a mega group with its link, a linked fixed box an aside with the block link; unlinked ones carry none', () => {
+	const leaves = () => [ text( 'Label' ), text( 'Heading' ), text( 'Line' ) ];
+	const linkCard = ( href ) => N( 'a', { loop: true, attrs: { href } }, leaves() );
+	const r = rowIn( AUTO, [ linkCard( '/lenses' ), linkCard( '/about' ) ] );
+	assert.deepEqual( r.skeleton[ 0 ].innerBlocks.map( ( x ) => [ x.name, x.attributes?.url ] ), [ [ 'sgs/mega-group', '/lenses' ], [ 'sgs/mega-group', '/about' ] ] );
+	const beside = ( tag, o ) => run( N( 'div', { style: 'display:flex' }, [
+		N( 'div', { style: 'flex-grow:1;display:flex' }, [ card( 'One', '/one' ), card( 'Two', '/two' ) ] ),
+		N( tag, { style: 'width:300px;flex-shrink:0;background-color:rgb(10, 126, 168)', ...o }, [ N( 'p', { words: 'Feature' } ) ] ),
+	] ), { kind: 'menu', name: 'Panel', surfaces: header, openers: OPEN } ).skeleton[ 0 ].innerBlocks[ 1 ];
+	assert.deepEqual( [ beside( 'a', { attrs: { href: '/lenses' } } ) ].map( ( x ) => [ x.name, x.attributes.sgsBlockLink ] ), [ [ 'sgs/mega-aside', '/lenses' ] ] );
+	const wrong = facts();
+	wrong.decisions.rules.megaGroup.linkAttr = 'noSuchLink';
+	assert.ok( decisionsProblems( wrong ).some( ( x ) => /megaGroup\.linkAttr/.test( x ) ), 'a link setting the block lacks is refused' );
+	assert.deepEqual( [ beside( 'div', {} ) ].map( ( x ) => [ x.name, x.attributes?.sgsBlockLink ] ), [ [ 'sgs/mega-aside', undefined ] ] );
+} );
+
 test( 'MUST FAIL megaPanelRow.rowPaint: a painted row (a hairline grid) is unwrapped and its background and border recorded on the panel\'s group border colour; without the entry it stays a node', () => {
 	const painted = AUTO + ';background-color:rgb(230, 225, 218)';
 	const cols = [ headedStatic( [ [ 'One', '/one' ], [ 'Two', '/two' ] ] ), headedStatic( [ [ 'Three', '/three' ], [ 'Four', '/four' ] ] ) ];

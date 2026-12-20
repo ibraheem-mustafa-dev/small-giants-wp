@@ -1480,8 +1480,10 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	// chrome: logo, then close), so the draft's row is the block's chrome part and its close and logo are the block's close and
 	// logo parts; the icon run is no part of the block's own row: its wrapper is unwrapped (`keep`) and the links stay the drawer
 	// body's icon group (rules.drawerIconRun). A row that held anything else (a heading, a button, a search, a wrapper that
-	// paints) stays a container beside the block's own row. The verdict names the parts it stands for (`parts`, the row first) and
-	// the roles the draft does not draw (`absentParts`).
+	// paints) stays a container beside the block's own row. A link round the logo that paints a box of its own (a white pill) is
+	// the logo part, which the block draws as a box round its picture; a link that paints nothing leaves the part to the logo. The
+	// verdict names the parts it stands for (`parts`, the row first; `picture`: the logo inside such a box) and the roles the
+	// draft does not draw (`absentParts`).
 	const drawerTopRow = ( e ) => {
 		const D = R.drawerTopRow;
 		if ( ! D || 'drawer' !== surface.kind || e === m.root || e.parentKey !== m.root.key ) {
@@ -1492,7 +1494,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		// A plain wrapper (no words, paints only its layout) whose children, through further plain wrappers, are the drawer's close
 		// and icon-only links: { close, icons } or null.
 		const runOf = ( k ) => {
-			const looks = Object.keys( paintsBox( k, { declared: declared( k ), parent: m.byKey[ k.parentKey ] ?? null, children: m.kids( k ).length, uaPadding: m.uaPadding } ) );
+			const looks = looksOf( k );
 			if ( ! [ 'div', 'span' ].includes( k.tag ) || m.words( k ) || looks.some( ( l ) => 'layout' !== l ) || ! m.blockKids( k ).length ) {
 				return null;
 			}
@@ -1514,7 +1516,9 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			return found;
 		};
 		const direct = kids.filter( closesDrawer );
-		const logos = kids.map( logoOf ).filter( Boolean );
+		const logos = kids.map( ( k ) => ( { holder: k, logo: logoOf( k ) } ) ).filter( ( x ) => x.logo );
+		const looksOf = ( k ) => Object.keys( paintsBox( k, { declared: declared( k ), parent: m.byKey[ k.parentKey ] ?? null, children: m.kids( k ).length, uaPadding: m.uaPadding } ) );
+		const boxed = ( { holder, logo } ) => holder !== logo && looksOf( holder ).some( ( l ) => 'layout' !== l );
 		const runs = kids.map( ( k ) => [ k, runOf( k ) ] ).filter( ( [ , r ] ) => r );
 		const close = 1 === direct.length ? direct[ 0 ] : 1 === runs.length && ! direct.length && 1 === runs[ 0 ][ 1 ].close.length ? runs[ 0 ][ 1 ].close[ 0 ] : null;
 		if ( ! close || logos.length > 1 || runs.length > 1 || direct.length + logos.length + runs.length !== kids.length ) {
@@ -1523,7 +1527,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		return v( 'drawerTopRow', {
 			action: 'absorbed',
 			into: m.root.key,
-			parts: [ { key: e.key, part: D.part }, { key: close.key, part: D.roles.close }, ...( logos.length ? [ { key: logos[ 0 ].key, part: D.roles.logo } ] : [] ) ],
+			parts: [ { key: e.key, part: D.part }, { key: close.key, part: D.roles.close }, ...logos.map( ( x ) => ( { key: ( boxed( x ) ? x.holder : x.logo ).key, part: D.roles.logo, picture: x.logo.key } ) ) ],
 			absentParts: [ ...( logos.length ? [] : [ D.roles.logo ] ), D.roles.slot ],
 			...( runs.length ? { keep: [ runs[ 0 ][ 0 ].key ] } : {} ),
 		} );
@@ -1894,8 +1898,8 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		// a growing child holding a run of links is a mega group, a fixed or ratio-sized painted box without links an aside,
 		// and any other growing child a plain container (lib/skeleton-panel-rules.mjs).
 		( { e } ) => {
-			const { rule, ...hit } = panel.panelChild( e ) ?? {};
-			return rule ? v( rule, hit ) : null;
+			const { rule, linked, ...hit } = panel.panelChild( e ) ?? {};
+			return rule ? v( rule, { ...hit, ...( linked && goesTo( e ) ? siteLinkOf( linked, e ) : {} ) } ) : null;
 		},
 		// An accordion (its host, items and their controls), a slider (its track and its controls) and tabs (the host, the tab
 		// list and the shown panel), read by what the draft's code does (lib/skeleton-widgets.mjs).

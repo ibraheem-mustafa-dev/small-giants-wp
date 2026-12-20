@@ -49,8 +49,8 @@
 	},
 	{
 		"file": "lib/skeleton-carried.mjs",
-		"find": "const name = boundMenu( kind, Object.keys( menus ), index, own );\n\t\t\treturn live( name, menus[ name ] ).kept ? { ...items[ name ] } : {};",
-		"replace": "const name = boundMenu( kind, Object.keys( menus ), 0, own );\n\t\t\treturn live( name, menus[ name ] ).kept ? { ...items[ name ] } : {};",
+		"find": "index, own );\n\t\t\treturn live( name, menus[ name ] ).kept",
+		"replace": "0, own );\n\t\t\treturn live( name, menus[ name ] ).kept",
 		"why": "the carried items follow the group index"
 	},
 	{
@@ -178,5 +178,35 @@
 		"find": "own || drawerMenuNames( Object.keys( menuIds ) )",
 		"replace": "drawerMenuNames( Object.keys( menuIds ) )",
 		"why": "the placeholder waits for the menus of its own drawer only"
+	},
+	{
+		"file": "lib/draft-link.mjs",
+		"find": "menuItems: mappedMenus( menuItems, rows )",
+		"replace": "menuItems",
+		"why": "the proposal and the builder bind a drawer list the site has no menu for"
+	},
+	{
+		"file": "lib/draft-link.mjs",
+		"find": "named.has( m.menu ) || ! named.size",
+		"replace": "! named.size",
+		"why": "a drawer menu the page map names is dropped"
+	},
+	{
+		"file": "lib/draft-link.mjs",
+		"find": " || ! named.size",
+		"replace": "",
+		"why": "a map that names no menu drops the drawer's"
+	},
+	{
+		"file": "lib/draft-link.mjs",
+		"find": "'drawer' !== m.region || ",
+		"replace": "",
+		"why": "a footer list is dropped"
+	},
+	{
+		"file": "lib/draft-link.mjs",
+		"find": " || ! ( m.items || [] ).every( ( it ) => header.has( it.label ) )",
+		"replace": "",
+		"why": "a drawer list with an entry of its own is dropped"
 	}
 ]

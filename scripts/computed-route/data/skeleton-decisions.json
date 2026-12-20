@@ -1142,6 +1142,7 @@
 		"megaGroup": {
 			"id": "megaGroup",
 			"block": "sgs/mega-group",
+			"linkAttr": "url",
 			"headedRun": { "maxWrappers": 1, "maxLeadLines": 1 },
 			"textColumn": { "minLeaves": 2 },
 			"taughtBy": { "client": "indus-foods", "key": "Indus Foods Website v2/68#0", "runtime_sha256": "c60c49083997f51a592df118c0068475337afd20b8cfd8e1cd9d5eb0c7e254f6" },
@@ -1152,6 +1153,7 @@
 		"megaAside": {
 			"id": "megaAside",
 			"block": "sgs/mega-aside",
+			"linkAttr": "sgsBlockLink",
 			"taughtBy": { "client": "indus-foods", "key": "Indus Foods Website v2/76#0", "runtime_sha256": "c60c49083997f51a592df118c0068475337afd20b8cfd8e1cd9d5eb0c7e254f6" },
 			"scope": "the same panel as megaGroup; the child is a fixed or ratio-sized box (a declared width that does not shrink, a fixed grid track, or an aspect ratio) with paint of its own (a declared background, border or shadow, or a style-bound one) and holds no run of links; a loop's repeated card is never an aside",
 			"clients": [ "indus-foods", "mamas-munches-redesign" ],
@@ -1160,6 +1162,7 @@
 		"megaContainer": {
 			"id": "megaContainer",
 			"block": "sgs/container",
+			"linkAttr": "sgsBlockLink",
 			"taughtBy": { "client": "indus-foods", "key": "Indus Foods Website v2/96#0", "runtime_sha256": "c60c49083997f51a592df118c0068475337afd20b8cfd8e1cd9d5eb0c7e254f6" },
 			"scope": "the same panel as megaGroup; the child shares the free space, is not a fixed box and is neither a run of sibling links nor a heading over a run of text links (its content is a heading and a non-link grid, or a gallery of picture links)",
 			"clients": [ "indus-foods", "mamas-munches-redesign" ],
@@ -1222,10 +1225,11 @@
 			"id": "trailingGlyph",
 			"block": "sgs/nav-drawer-menu",
 			"setting": "itemTrailingIcons",
+			"position": { "setting": "itemTrailingIconPosition", "value": "row-end" },
 			"source": "lucide",
 			"glyphs": { "\u2192": "arrow-right", "\u203a": "chevron-right", "\u00bb": "chevrons-right", "\u2197": "arrow-up-right" },
-			"scope": "a link row inside the navigation of a drawer whose last shown child is an element marked aria-hidden that holds no element and whose words are one typed arrow the entry names; the row's label names the menu item (menu-map.json) whose identifier keys the per-item setting",
-			"clients": [ "mamas-munches-redesign" ],
+			"scope": "a row inside the navigation of a drawer (a link, or a button alone in its wrapper) whose last shown child is an element marked aria-hidden that holds no element and whose words are one typed arrow the entry names, or one that holds a drawing and nothing else; the row's label names the menu item (menu-map.json) whose identifier keys the per-item setting",
+			"clients": [ "mamas-munches-redesign", "indus-foods" ],
 			"reason": "an arrow in a circle at the end of a menu row is the menu block's own trailing icon for that item (itemTrailingIcons), drawn after the label; a row that ends in words (a badge) draws none"
 		},
 		"drawerIconRun": {

@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "( boxed( x ) ? x.holder : x.logo ).key",
+		"replace": "x.logo.key",
+		"why": "the logo's white pill is not read"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "looksOf( holder ).some( ( l ) => 'layout' !== l )",
+		"replace": "true",
+		"why": "a link that paints nothing takes the logo's part"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "part: D.roles.logo, picture: x.logo.key",
+		"replace": "part: D.roles.logo",
+		"why": "the drawing inside the pill is not named, so no file is carried"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "'img' !== p.picture.tag ? blockMediaSlots",
+		"replace": "true ? blockMediaSlots",
+		"why": "an image logo is written twice, by the proposal and by the media pass"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "carried?.logo?.( p.picture, view )",
+		"replace": "carried?.logo?.( p.e, view )",
+		"why": "the file is asked for at the link, which draws none"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "carryProblems.push( `${ p.picture.key }: no ${ source } is carried: ${ file.reason }` );",
+		"replace": "",
+		"why": "a logo missing from the media map is not reported"
+	}
+]

@@ -229,8 +229,8 @@
 	},
 	{
 		"file": "lib/skeleton-carried.mjs",
-		"find": "const name = boundMenu( kind, Object.keys( menus ), index, own );\n\t\t\treturn live( name, menus[ name ] ).kept ? { ...items[ name ] } : {};",
-		"replace": "return { ...items[ kind ] };",
+		"find": "Object.entries( items[ name ] || {} )",
+		"replace": "Object.entries( items[ kind ] || {} )",
 		"why": "a drawer with no menu of its own carries no identifiers"
 	},
 	{

@@ -1,0 +1,5 @@
+[
+	{"file": "lib/skeleton-rules.mjs", "find": "...( linked && goesTo( e ) ? siteLinkOf( linked, e ) : {} )", "replace": "", "why": "a linked panel card is a plain box again"},
+	{"file": "lib/skeleton-panel-rules.mjs", "find": "( 'a' === e.tag && rule.linkAttr ? { linked: rule.linkAttr } : {} )", "replace": "( { linked: 'sgsBlockLink' } )", "why": "a mega group takes a link setting it does not have"},
+	{"file": "lib/skeleton-facts.mjs", "find": "r[ x ]?.linkAttr && ! facts.attr( r[ x ].block, r[ x ].linkAttr )", "replace": "false", "why": "a link setting no block has passes the decisions check"}
+]

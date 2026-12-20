@@ -101,7 +101,7 @@ export function skeletonSettings( facts, block ) {
 	has( 'ref' ) && out.others.push( 'ref' );
 	has( 'disabledItemIds' ) && out.others.push( 'disabledItemIds' );
 	const trailing = facts.decisions?.rules?.trailingGlyph;
-	trailing?.block === block && has( trailing.setting ) && out.others.push( trailing.setting );
+	trailing?.block === block && [ trailing.setting, trailing.position?.setting ].filter( has ).forEach( ( a ) => out.others.push( a ) );
 	return out;
 }
 
@@ -708,11 +708,12 @@ export function makeContent( ctx ) {
 			Object.assign( out.attrs, { markPageOwnItem: true } );
 			out.said.markPageOwnItem = 'sites/<client>/build/nav-current.json: the draft marks a header item as a page\'s own';
 		}
-		// A row of the menu that ends in a typed arrow in an aria-hidden box (rules.trailingGlyph) is the item's trailing icon.
-		const T = ctx.R?.trailingGlyph; 
+		// A row of the menu that ends in an arrow, typed or drawn (rules.trailingGlyph), is the item's trailing icon.
+		const T = ctx.R?.trailingGlyph;
 		if ( null !== group && T && block === T.block && attrExists( block, T.setting ) && surfaceKind ) {
 			const trail = trailingIcons( { nav: e, rule: T, known: carried.items?.( surfaceKind, group, ownMenus ) || {}, m } );
-			Object.keys( trail.icons ).length && Object.assign( out.attrs, { [ T.setting ]: trail.icons } ) && ( out.said[ T.setting ] = `the draft's rows end in a typed arrow; menu-map.json: their item identifiers` );
+			Object.keys( trail.icons ).length && Object.assign( out.attrs, { [ T.setting ]: trail.icons } ) && ( out.said[ T.setting ] = `the draft's rows end in an arrow; menu-map.json: their item identifiers` );
+			trail.rowEnd && attrExists( block, T.position?.setting ) && Object.assign( out.attrs, { [ T.position.setting ]: T.position.value } ) && ( out.said[ T.position.setting ] = 'the draft\'s label takes the row\'s free space, so its arrow sits at the row\'s end' );
 			out.missing.push( ...trail.missing );
 		}
 		// A header control that opens a mega panel is a menu bar bound to the second header menu its page-map item sits in

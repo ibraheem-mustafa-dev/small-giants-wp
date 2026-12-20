@@ -66,6 +66,15 @@ export const elementFile = ( e, rootComponent = null ) => {
 // `catalogue` is the client's draft catalogue (null: none), whose products a product link resolves to. `menuItems` are the
 // menus the draft code holds (lib/intake-pagemap.mjs::proposePageMap's `menuItems`: the draft's own link text and hrefs behind
 // each menu entry a row carries).
+// The draft's menus a site has: every menu but a drawer's that no page-map row names and whose every entry is one of the header's. The
+// drawer then draws the header's menu (lib/site-build-map.mjs::boundMenu), and the list its code makes of some of those entries (the rows
+// that open a panel) is no menu of its own.
+export function mappedMenus( menuItems, rows ) {
+	const named = new Set( ( rows || [] ).flatMap( ( r ) => ( r.menus || [] ).map( ( m ) => m.menu ) ) );
+	const header = new Set( ( menuItems || [] ).filter( ( m ) => 'header' === m.menu ).flatMap( ( m ) => ( m.items || [] ).map( ( it ) => it.label ) ) );
+	return ( menuItems || [] ).filter( ( m ) => 'drawer' !== m.region || named.has( m.menu ) || ! named.size || ! ( m.items || [] ).every( ( it ) => header.has( it.label ) ) );
+}
+
 export function linkContext( { rows = [], routing = null, routeSlug = {}, proposed = [], catalogue = null, menuItems = [] } ) {
 	const routeRow = new Map( rows.filter( ( r ) => r.route ).map( ( r ) => [ r.route, r ] ) );
 	for ( const [ route, slug ] of Object.entries( routeSlug || {} ) ) {
@@ -95,7 +104,7 @@ export function linkContext( { rows = [], routing = null, routeSlug = {}, propos
 			! l.control && moves.add( k );
 		}
 	}
-	return { adapter: routing?.adapter ?? null, rows, routeRow, goRoutes, loopRoutes, loopFilters, moves, catalogue, menuItems };
+	return { adapter: routing?.adapter ?? null, rows, routeRow, goRoutes, loopRoutes, loopFilters, moves, catalogue, menuItems: mappedMenus( menuItems, rows ) };
 }
 
 // A catalogue product link: { address, query (the query left to drop) } or null when the catalogue has no such product.

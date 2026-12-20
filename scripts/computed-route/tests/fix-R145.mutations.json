@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/skeleton-trailing-icons.mjs",
-		"find": "'a' === k.tag ? [ k ] : rows( k )",
-		"replace": "'a' === k.tag ? [ k ] : []",
+		"find": "'a' === k.tag || alone( k, e ) ? [ k ] : rows( k )",
+		"replace": "'a' === k.tag || alone( k, e ) ? [ k ] : []",
 		"why": "rows nested below a wrapper are not read"
 	},
 	{
@@ -25,19 +25,19 @@
 	},
 	{
 		"file": "lib/skeleton-trailing-icons.mjs",
-		"find": "'true' === last.attrs?.[ 'aria-hidden' ] && ",
-		"replace": "",
+		"find": "'true' === last.attrs?.[ 'aria-hidden' ] ? rule",
+		"replace": "true ? rule",
 		"why": "a visible last child is a glyph"
 	},
 	{
 		"file": "lib/skeleton-trailing-icons.mjs",
-		"find": "&& ! m.kids( last ).length ?",
-		"replace": "?",
+		"find": "! last || m.kids( last ).length",
+		"replace": "! last",
 		"why": "an element holding elements is a glyph"
 	},
 	{
 		"file": "lib/skeleton-trailing-icons.mjs",
-		"find": "rule.glyphs[ String( m.words( last ) ).trim() ]",
+		"find": "rule.glyphs[ words ]",
 		"replace": "'arrow-right'",
 		"why": "every aria-hidden child is an arrow"
 	},
@@ -64,5 +64,35 @@
 		"find": "known[ label ] ? out.icons[ known[ label ] ] =",
 		"replace": "known[ label ] ? out.icons[ label ] =",
 		"why": "the key is the label, not the item identifier"
+	},
+	{
+		"file": "lib/skeleton-trailing-icons.mjs",
+		"find": "1 === m.kids( e ).length",
+		"replace": "true",
+		"why": "the button that opens a panel gets an arrow beside its expander"
+	},
+	{
+		"file": "lib/skeleton-trailing-icons.mjs",
+		"find": " || alone( k, e )",
+		"replace": "",
+		"why": "a row drawn as a button has no arrow"
+	},
+	{
+		"file": "lib/skeleton-trailing-icons.mjs",
+		"find": "words.find( ( w ) => known[ w ] ) ?? ",
+		"replace": "",
+		"why": "a row's number can stand for its label"
+	},
+	{
+		"file": "lib/skeleton-trailing-icons.mjs",
+		"find": "ends.every( Boolean )",
+		"replace": "true",
+		"why": "an arrow after its label is pushed to the row's end"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "trail.rowEnd && attrExists",
+		"replace": "attrExists",
+		"why": "every menu's arrows are pushed to the row's end"
 	}
 ]

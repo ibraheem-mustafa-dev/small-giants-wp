@@ -260,7 +260,7 @@ function runDrawer( o = {} ) {
 	const elements = Object.fromEntries( list.map( ( [ n, p, tag, , x ] ) => [ `Root/${ n }`, rec( n, p, tag, x, chainOf( list, n ) ) ] ) );
 	const factRecord = { schema: '1', client: 'fixture-client', elements, surfaces: SURFACES(), sources: { files: { 'Root.dc.html': draft.hash } } };
 	const inventory = { checks: {}, source: 'fixture', root: 'aside', generated: 'fixture', elements: list.map( ( [ n, p, tag, words, x ] ) => el( n, p, tag, words, x ) ) };
-	return proposeSkeleton( { inventory, facts: facts( draft.repo, o.edit ), surface: 'drawer-menu', surfaceKind: o.kind ?? 'drawer', surfaceName: 'Menu', db, ...( o.calSettings ? { calSettings: o.calSettings } : {} ), factRecord, openers: { 'S-05': 'Menu button (toggleMenu)' }, pageMap: [] } );
+	return proposeSkeleton( { inventory, facts: facts( draft.repo, o.edit ), surface: 'drawer-menu', surfaceKind: o.kind ?? 'drawer', surfaceName: 'Menu', db, ...( o.calSettings ? { calSettings: o.calSettings } : {} ), ...( o.carried ? { carried: o.carried } : {} ), factRecord, openers: { 'S-05': 'Menu button (toggleMenu)' }, pageMap: [] } );
 }
 
 test( 'MUST FAIL: a drawer\'s glyph-only button whose handler closes the drawer is the drawer block\'s own close part, absorbed into the drawer root', () => {
@@ -437,6 +437,24 @@ test( 'MUST FAIL: a logo alone inside a link in the top row is the chrome logo, 
 	const r = runDrawer( { list, calSettings: cal } );
 	assert.deepEqual( [ 'Root/41#0', 'Root/42#0', 'Root/43#0', 'Root/44#0' ].map( ( k ) => rowOf( r, k ).rule ), Array( 4 ).fill( 'drawerTopRow' ) );
 	assert.deepEqual( nodeOf( r, 'Root/30#0' ).draftSlots[ LOGO_BOX ], { tpl: 'Root/43#0' }, 'the logo, not its link' );
+} );
+
+test( 'MUST FAIL: a top-row logo a custom element draws inside a painted link: the link is the logo part, read for its pill, and the part carries the file the element draws', () => {
+	const PILL = 'display: inline-flex; background: rgb(255, 255, 255); padding: 8px 10px;';
+	const list = ( look, tag = 'x-logo' ) => [ ASIDE, [ 41, 30, 'div', '', { display: 'flex' } ], [ 42, 41, 'a', '', { attrs: { href: '/', ...( look ? { style: look } : {} ) } } ], [ 43, 42, tag, '', { depth: 3, attrs: { 'aria-label': 'Logo', alt: 'Logo', src: 'logo.png' } } ], CLOSE_BTN( 44, 41 ), BODY ];
+	const asked = [];
+	const carried = { logo: ( e ) => ( asked.push( e.key ), { id: 81, asset: 'logo', url: 'https://x.test/logo.svg' } ), menu: () => null };
+	const pill = nodeOf( runDrawer( { list: list( PILL ), calSettings: cal, carried } ), 'Root/30#0' );
+	assert.deepEqual( pill.draftSlots[ LOGO_BOX ], { tpl: 'Root/42#0' }, 'the painted link is the box the block draws round its logo' );
+	assert.deepEqual( pill.draftSlots[ LOGO_IMG ], { tpl: 'Root/43#0' }, 'the drawing inside it is the block\'s picture' );
+	assert.equal( pill.attributes.chromeLogoSource?.desktop?.id, 81, JSON.stringify( pill.attributes ) );
+	assert.deepEqual( [ ...new Set( asked ) ], [ 'Root/43#0' ], 'the file asked for is the logo\'s, not the link\'s' );
+	const plain = nodeOf( runDrawer( { list: list( '' ), calSettings: cal, carried } ), 'Root/30#0' );
+	assert.deepEqual( plain.draftSlots[ LOGO_BOX ], { tpl: 'Root/43#0' }, 'a link that paints nothing leaves the part to the logo' );
+	const img = nodeOf( runDrawer( { list: list( '', 'img' ), calSettings: cal, carried } ), 'Root/30#0' );
+	assert.equal( img.attributes?.chromeLogoSource, undefined, 'an image is read with the rest of the draft\'s media' );
+	const lost = runDrawer( { list: list( PILL ), calSettings: cal, carried: { ...carried, logo: () => ( { reason: 'logo.svg is not in the media map' } ) } } );
+	assert.ok( lost.problems.some( ( p ) => /no chromeLogoSource is carried: logo\.svg is not in the media map/.test( p ) ), JSON.stringify( lost.problems ) );
 } );
 
 test( 'NEGATIVE: a row with anything else in it, two logos, a row not at the root, a page surface and the rule removed keep the row a container', () => {

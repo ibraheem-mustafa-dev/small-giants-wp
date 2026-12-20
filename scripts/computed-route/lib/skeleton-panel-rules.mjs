@@ -100,9 +100,10 @@ export function makePanelRules( { m, view, scope, R, facts, surface = {}, declar
 		return !! cfg && kids.length >= ( cfg.minLeaves ?? 2 ) && kids.every( ( k ) => view.has( k ) && 'a' !== k.tag && !! m.words( k ) && ! m.blockKids( k ).length );
 	};
 
-	// The verdict ({ rule, block }) for a child of the panel's row, or null: a growing child holding a run of links, a heading
+	// The verdict ({ rule, block, linked }) for a child of the panel's row, or null: a growing child holding a run of links, a heading
 	// over one, or a stack of text alone is a mega group, a fixed or ratio-sized painted box without links an aside, any other
-	// growing child a plain container. A loop's repeated item is a column only as a stack of text (a card with a picture or a
+	// growing child a plain container. A child that is itself a link is a card, its whole box the link: `linked` names the block's
+	// setting that holds it (`rules.<rule>.linkAttr`, lib/skeleton-rules.mjs writes it). A loop's repeated item is a column only as a stack of text (a card with a picture or a
 	// link inside is the card grid's).
 	const rowChild = ( e, row ) => {
 		if ( ! view.has( e ) ) {
@@ -112,18 +113,19 @@ export function makePanelRules( { m, view, scope, R, facts, surface = {}, declar
 		if ( ! layout ) {
 			return null;
 		}
+		const linked = ( rule ) => ( 'a' === e.tag && rule.linkAttr ? { linked: rule.linkAttr } : {} );
 		if ( view.repeated( e ) ) {
-			return R.megaGroup && textColumn( e ) && sizing( e, layout, row ).grows ? { rule: 'megaGroup', block: R.megaGroup.block } : null;
+			return R.megaGroup && textColumn( e ) && sizing( e, layout, row ).grows ? { rule: 'megaGroup', block: R.megaGroup.block, ...linked( R.megaGroup ) } : null;
 		}
 		const size = sizing( e, layout, row );
 		const run = view.linkRun( e );
 		if ( R.megaGroup && size.grows && ( run || headedRun( e ) || textColumn( e ) ) ) {
-			return { rule: 'megaGroup', block: R.megaGroup.block };
+			return { rule: 'megaGroup', block: R.megaGroup.block, ...linked( R.megaGroup ) };
 		}
 		if ( R.megaAside && size.fixed && view.ownPaint( e ) && ! run ) {
-			return { rule: 'megaAside', block: R.megaAside.block };
+			return { rule: 'megaAside', block: R.megaAside.block, ...linked( R.megaAside ) };
 		}
-		return R.megaContainer && size.grows && ! size.fixed && ! run ? { rule: 'megaContainer', block: R.megaContainer.block } : null;
+		return R.megaContainer && size.grows && ! size.fixed && ! run ? { rule: 'megaContainer', block: R.megaContainer.block, ...linked( R.megaContainer ) } : null;
 	};
 
 	// Whether a child of a candidate row is plainly a panel column: a mega group or aside, or a plain container that holds links

@@ -14,6 +14,8 @@ import { inventoryModel } from './skeleton-model.mjs';
 import { listArrangement } from './skeleton-arrangement.mjs';
 import { makeClassifier, overrideFor, W } from './skeleton-classify.mjs';
 import { shownAt } from './fill-width-gate.mjs';
+import { blockMediaSlots } from './media/slots.mjs';
+import { itemSource } from './media/write.mjs';
 import { collapsePoint, childSlots, unitSlots, trailSlots } from './skeleton-child-slots.mjs';
 import { itemFieldSlots } from './skeleton-item-field-slots.mjs';
 import { pinnedTracks, panelRowFor, trackReads, stripElements, stripHints } from './skeleton-pinned-track.mjs';
@@ -331,7 +333,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			// (`parts`, `absentParts`): the holder's part reads its sub-parts at those elements, never at whichever child comes first.
 			if ( r.parts ) {
 				const roles = [ ...r.parts.slice( 1 ).map( ( x ) => ( { part: x.part, element: m.byKey[ x.key ] } ) ), ...( r.absentParts || [] ).map( ( part ) => ( { part, element: null } ) ) ];
-				r.parts.forEach( ( x, i ) => pendPart( { e: m.byKey[ x.key ], into: r.into, part: x.part, named: 0 === i ? roles : undefined } ) );
+				r.parts.forEach( ( x, i ) => pendPart( { e: m.byKey[ x.key ], into: r.into, part: x.part, named: 0 === i ? roles : undefined, ...( x.picture ? { picture: m.byKey[ x.picture ] } : {} ) } ) );
 			} else {
 				R[ r.rule ]?.part && pendPart( { e, into: r.into, part: R[ r.rule ].part } );
 			}
@@ -858,6 +860,16 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		// layout there (where the burger sits) is read from it.
 		const alternative = droppedAlternative( { cell: m.byKey[ place?.dropped ], own: m.byKey[ node.draftRef?.tpl ], m, finder } );
 		alternative && ! ( node.widthAlternatives || [] ).some( ( a ) => a.key === alternative.key ) && ( node.widthAlternatives = [ ...( node.widthAlternatives || [] ), alternative ] );
+		// A logo part a custom element draws (the drawer's top-row `<x-logo>`) holds no image Fill could read, so its Source is the
+		// attachment of the file that element draws, as a logo block's is (lib/skeleton-carried.mjs::logo).
+		const source = p.picture && 'img' !== p.picture.tag ? blockMediaSlots( node.name ).find( ( s ) => p.part === s.prefix )?.source : null;
+		const file = source && undefined === node.attributes?.[ source ] ? carried?.logo?.( p.picture, view ) : null;
+		if ( file?.id && file.url ) {
+			Object.assign( node.attributes ||= {}, { [ source ]: itemSource( file ) } );
+			rowOf[ p.into ].carried = { ...rowOf[ p.into ].carried, [ source ]: `media-map.json: ${ file.asset }` };
+		} else if ( file?.reason ) {
+			carryProblems.push( `${ p.picture.key }: no ${ source } is carried: ${ file.reason }` );
+		}
 		if ( ! db ) {
 			return;
 		}

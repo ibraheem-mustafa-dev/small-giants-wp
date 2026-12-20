@@ -9,6 +9,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { proposePageMap } from '../lib/intake-pagemap.mjs';
 import * as siteMenus from '../lib/site-build-menus.mjs';
+import { linkContext, mappedMenus } from '../lib/draft-link.mjs';
 import { boundMenu, writeMenuMap } from '../lib/site-build-map.mjs';
 import { carriedIds } from '../lib/skeleton-carried.mjs';
 import { planBuild } from '../lib/site-build-plan.mjs';
@@ -227,3 +228,18 @@ test( 'MUST FAIL: a mega panel verdict\'s decided note reaches the problems list
 	assert.match( slotProblems.join( '\n' ), /wrapper: the draft was not read at 1440/ );
 } );
 
+// Real case: a drawer that draws the header's six entries, four of which open a panel; its code makes a list of those four, the approved page
+// map names no drawer menu, and the drawer was proposed with no menu at all.
+test( 'MUST FAIL: a drawer list that repeats header entries and that the page map does not name is no menu, so the drawer binds the header\'s', () => {
+	const items = ( ...labels ) => labels.map( ( label ) => ( { label } ) );
+	const header = { menu: 'header', region: 'header', items: items( 'Home', 'About', 'Trade' ) };
+	const drawer = { menu: 'drawer', region: 'drawer', surface: 'S-09', items: items( 'About', 'Trade' ) };
+	const rows = ( ...menus ) => [ { slug: 'about', menus: menus.map( ( menu ) => ( { menu } ) ) } ];
+	assert.deepEqual( mappedMenus( [ header, drawer ], rows( 'header' ) ), [ header ] );
+	assert.equal( boundMenu( 'drawer', [ 'header', 'footer' ], 0, siteMenus.surfaceMenus( mappedMenus( [ header, drawer ], rows( 'header' ) ), 'drawer', 'S-09' ) ), 'header' );
+	assert.deepEqual( linkContext( { rows: rows( 'header' ), menuItems: [ header, drawer ] } ).menuItems, [ header ], 'every reader of the draft\'s menus is given the site\'s' );
+	assert.equal( mappedMenus( [ header, drawer ], rows( 'header', 'drawer' ) ).length, 2, 'the page map names it' );
+	assert.equal( mappedMenus( [ header, { ...drawer, items: items( 'About', 'Careers' ) } ], rows( 'header' ) ).length, 2, 'it holds an entry of its own' );
+	assert.equal( mappedMenus( [ header, drawer ], [] ).length, 2, 'a map that names no menu says nothing' );
+	assert.equal( mappedMenus( [ header, { ...drawer, menu: 'footer-a', region: 'footer' } ], rows( 'header' ) ).length, 2, 'another region\'s list is kept' );
+} );

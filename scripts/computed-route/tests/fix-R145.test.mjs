@@ -69,3 +69,38 @@ test( 'a glyph with spacing is the glyph; a glyph box that holds an element is n
 	const r = propose( base(), { client: 'mamas', surface: 'drawer-menu', kind: 'drawer', surfaceName: 'Drawer menu', carried: { ...carried, items: () => ( { Zookies: 'id:12' } ) } } );
 	assert.ok( r.problems.some( ( x ) => /no trailing icon is carried for "Shop all"/.test( x ) ), `problems: ${ JSON.stringify( r.problems ) }` );
 } );
+
+// A row drawn as a button (its label and its arrow each a child, the arrow an SVG the draft's code draws), alone in a wrapper: a real client's drawer.
+const ARROW = '<svg width="15" height="15" viewBox="0 0 16 16"><line x1="3" y1="8" x2="12" y2="8" stroke="currentColor" stroke-width="1.8px" fill="none"/><polyline points="8.5,4.5 12,8 8.5,11.5" stroke="currentColor" stroke-width="1.8px" fill="none"/></svg>';
+const buttonRow = ( { beside = [], style = 'flex: 1 1 0%;', svg = ARROW } = {} ) => {
+	const inv = base();
+	const wrap = plain( rowKey( 90 ), rowKey( 73 ), 'div' );
+	const row = { ...plain( rowKey( 91 ), rowKey( 90 ), 'button' ), attrs: { 'aria-expanded': 'false' } };
+	const kid = ( n, words, extra ) => ( { ...plain( rowKey( n ), rowKey( 91 ), 'span', words ), ...extra } );
+	const kids = [ kid( 92, '01' ), kid( 93, 'Contact', { attrs: { style } } ), kid( 94, '', { drawnLead: { svg, at: 0, rowAt: 2 } } ) ];
+	return { ...inv, elements: [ ...inv.elements.filter( ( e ) => ! /\/(8[4-9])#0$/.test( e.key ) ), wrap, row, ...kids, ...beside ] };
+};
+
+test( 'MUST FAIL: a button row that ends in a drawn arrow carries the drawing as that item\'s icon, named by the label among its children', () => {
+	const a = menuOf( buttonRow() ).attributes;
+	assert.equal( a.itemTrailingIcons[ 'id:17' ]?.source, 'custom', JSON.stringify( a.itemTrailingIcons ) );
+	assert.match( a.itemTrailingIcons[ 'id:17' ].svg, /polyline/ );
+	const described = [ plain( rowKey( 96 ), rowKey( 91 ), 'span', 'Talk to the whole team' ) ];
+	const wordy = buttonRow();
+	const last = wordy.elements.pop();
+	assert.ok( menuOf( { ...wordy, elements: [ ...wordy.elements, ...described, last ] } ).attributes.itemTrailingIcons[ 'id:17' ], 'the label the menu holds, not the longest words' );
+	assert.equal( menuOf( buttonRow( { svg: '<svg></svg>' } ) ).attributes.itemTrailingIcons?.[ 'id:17' ], undefined, 'an empty drawing is no icon' );
+} );
+
+test( 'a button beside a panel opens it, so the mark at its end is the menu\'s own expander', () => {
+	const beside = [ plain( rowKey( 95 ), rowKey( 90 ), 'div' ) ];
+	assert.equal( menuOf( buttonRow( { beside } ) ).attributes.itemTrailingIcons?.[ 'id:17' ], undefined );
+} );
+
+test( 'the icon sits at the row\'s end where every row\'s label takes the free space, else after the label', () => {
+	assert.equal( menuOf( base() ).attributes.itemTrailingIconPosition, undefined );
+	assert.equal( menuOf( buttonRow() ).attributes.itemTrailingIconPosition, undefined, 'the other rows\' labels do not' );
+	const only = { ...carried, items: () => ( { Contact: 'id:17' } ) };
+	assert.equal( menuOf( buttonRow(), only ).attributes.itemTrailingIconPosition, 'row-end' );
+	assert.equal( menuOf( buttonRow( { style: 'flex: 0 0 auto;' } ), only ).attributes.itemTrailingIconPosition, undefined );
+} );

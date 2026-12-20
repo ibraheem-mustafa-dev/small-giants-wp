@@ -12,7 +12,7 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import { parseLogic, keyName } from './intake-ast.mjs';
+import { parseLogic, keyName, decodeEntities } from './intake-ast.mjs';
 import { boundMenu } from './site-build-map.mjs';
 import { templateKey } from './fact-key.mjs';
 import { SERVED_ROOT } from './key-space.mjs';
@@ -152,10 +152,10 @@ export function carriedIds( { repo, client, site, rootComponent = null, targets 
 		},
 		// The identifier the menu blocks read for each top-level item of the menu a surface of `kind` binds, by the label it
 		// shows ({} when the site recorded none): the `index`-th navigation group's menu of a drawer, `own` being the drawer
-		// surface's menus in document order (lib/site-build-menus.mjs::surfaceMenus).
+		// surface's menus in document order (lib/site-build-menus.mjs::surfaceMenus). WordPress records a label's `&` as an entity.
 		items: ( kind, index = 0, own = null ) => {
 			const name = boundMenu( kind, Object.keys( menus ), index, own );
-			return live( name, menus[ name ] ).kept ? { ...items[ name ] } : {};
+			return live( name, menus[ name ] ).kept ? Object.fromEntries( Object.entries( items[ name ] || {} ).map( ( [ label, id ] ) => [ decodeEntities( label ), id ] ) ) : {};
 		},
 		attribute: ( slug ) => {
 			if ( ! site ) {

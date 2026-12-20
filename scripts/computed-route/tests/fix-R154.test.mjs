@@ -44,10 +44,10 @@ test( 'a dead menu\'s item identifiers are not handed on either; a live recorded
 	const repo = repoWith( RECORDED );
 	const file = path.join( repo, 'sites', 'c', 'build', 'menu-map.json' );
 	const map = JSON.parse( fs.readFileSync( file, 'utf8' ) );
-	map.sites.t.items = { header: { Home: 'a' }, 'drawer-1': { Shop: 'b' } };
+	map.sites.t.items = { header: { Home: 'a', 'Help &#038; FAQs': 'h' }, 'drawer-1': { Shop: 'b' } };
 	fs.writeFileSync( file, JSON.stringify( map ) );
 	const c = carriedIds( { repo, client: 'c', site: 't', liveMenus: [ { id: 30, slug: 'header' }, { id: 99, slug: 'drawer-1' } ] } );
-	assert.deepEqual( c.items( 'header' ), { Home: 'a' }, 'the recorded id is live: identifiers kept' );
+	assert.deepEqual( c.items( 'header' ), { Home: 'a', 'Help & FAQs': 'h' }, 'the recorded id is live: identifiers kept, each under the label as a visitor reads it' );
 	assert.deepEqual( c.items( 'drawer' ), {}, 'the recorded id is dead: identifiers belong to the dead menu' );
 	assert.equal( c.menu( 'drawer' ), 99 );
 	assert.deepEqual( carriedIds( { repo, client: 'c', site: 't' } ).items( 'drawer' ), { Shop: 'b' }, 'no live list: the record as before' );

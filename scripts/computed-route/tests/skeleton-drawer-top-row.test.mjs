@@ -56,9 +56,9 @@ test( 'MUST FAIL: the 76px top row (logo, phone and mail icons, close) is the dr
 	assert.equal( logos.length, 0, `a second logo block stays in the drawer body: ${ logos.length }` );
 } );
 
-test( 'the row names its three parts: the row is the chrome, the close one wrapper down the close, the logo inside its link the chromeLogo, each read once', () => {
+test( 'the row names its three parts: the row is the chrome, the close one wrapper down the close, the white link round the logo the chromeLogo, each read once', () => {
 	const notes = ( rowAt( propose(), 'Root/108#0' ).slotNotes || [] ).filter( ( n ) => /^the calibration has no slot for the (chrome|close|chromeLogo) part/.test( n ) );
-	assert.deepEqual( notes.map( ( n ) => /for the (\w+) part of sgs\/nav-drawer, so the (\S+) slot/.exec( n ).slice( 1 ) ), [ [ 'chrome', 'Root/112#0' ], [ 'close', 'Root/118#0' ], [ 'chromeLogo', 'Root/114#0' ] ] );
+	assert.deepEqual( notes.map( ( n ) => /for the (\w+) part of sgs\/nav-drawer, so the (\S+) slot/.exec( n ).slice( 1 ) ), [ [ 'chrome', 'Root/112#0' ], [ 'close', 'Root/118#0' ], [ 'chromeLogo', 'Root/113#0' ] ] );
 } );
 
 test( 'the icon links survive: one social icons group is the first block of the drawer body, the run\'s wrapper is unwrapped, nothing is lost', () => {
