@@ -34,7 +34,8 @@ describe( 'input focus', () => {
 		const paddingEnd = fields.indexOf( '\n}\n', padding );
 		const outsidePadding = fields.slice( 0, padding ) + fields.slice( paddingEnd );
 		expect( outsidePadding ).not.toMatch( /':focus'/ );
-		expect( fields.slice( padding, paddingEnd ) ).not.toMatch( /border/ );
+		// A comment may name the border the label clears; only the code prints CSS.
+		expect( fields.slice( padding, paddingEnd ).replace( /^\s*\/\/.*$/gm, '' ) ).not.toMatch( /border/ );
 	} );
 
 	test( 'the form declares the sent message as a part', () => {
