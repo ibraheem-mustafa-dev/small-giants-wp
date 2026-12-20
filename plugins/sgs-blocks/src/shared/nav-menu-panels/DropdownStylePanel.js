@@ -9,6 +9,10 @@ import {
 import { ToolsPanel, ToolsPanelItem } from '../../components/primitives';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import SubmenuLinkPaddingRow from './SubmenuLinkPaddingRow';
+import {
+	borderRadiusTiers,
+	borderRadiusWriter,
+} from '../../utils/border-control-props';
 
 /**
  * SGS Nav Bar/Drawer Menu (shared, sgs/nav-bar-menu + sgs/nav-drawer-menu) —
@@ -240,14 +244,13 @@ export default function DropdownStylePanel( {
 					styleOptions={ ALL_BORDER_STYLES }
 					{ ...( showBox
 						? {
-								radiusValues: {
-									base: submenuBorderRadius || {},
-								},
-								showRadiusResponsive: false,
-								onRadiusChange: ( _tier, next ) =>
-									setAttributes( {
-										submenuBorderRadius: next || {},
-									} ),
+								radiusValues:
+									borderRadiusTiers( submenuBorderRadius ),
+								onRadiusChange: borderRadiusWriter(
+									{ submenuBorderRadius },
+									setAttributes,
+									'submenuBorderRadius'
+								),
 						  }
 						: {} ) }
 				/>

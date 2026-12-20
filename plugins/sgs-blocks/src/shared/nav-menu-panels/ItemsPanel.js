@@ -2,6 +2,10 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody, RangeControl, SelectControl } from '@wordpress/components';
 import { SgsBorderControl, SgsLengthControl } from '../../components';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import {
+	borderRadiusTiers,
+	borderRadiusWriter,
+} from '../../utils/border-control-props';
 
 /**
  * SGS Nav Bar/Drawer Menu (shared, sgs/nav-bar-menu + sgs/nav-drawer-menu) — Styles tab: the "Menu item" panel (Spec 36 §14.9.7).
@@ -25,8 +29,6 @@ import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
  * carries the list), the contrast trio among them. This mount passes none of them:
  * the contrast check lives on the Colour-panel row, where the control that performs
  * it is actually rendered.
- *
- * ⚠ `showRadiusResponsive={ false }` — the item radius is base-only on this block.
  *
  * @param {Object}   root0                         Props.
  * @param {Object}   root0.itemBorderWidth         `itemBorderWidth`  — box object, base only.
@@ -64,7 +66,6 @@ export default function ItemsPanel( {
 			<SgsBorderControl
 				label={ __( 'Border', 'sgs-blocks' ) }
 				showColour={ false }
-				showRadiusResponsive={ false }
 				widthValues={ itemBorderWidth || {} }
 				onWidthChange={ ( next ) =>
 					setAttributes( { itemBorderWidth: next || {} } )
@@ -74,10 +75,12 @@ export default function ItemsPanel( {
 					setAttributes( { itemBorderStyle: next || '' } )
 				}
 				styleOptions={ ALL_BORDER_STYLES }
-				radiusValues={ { base: itemBorderRadius || {} } }
-				onRadiusChange={ ( _tier, next ) =>
-					setAttributes( { itemBorderRadius: next || {} } )
-				}
+				radiusValues={ borderRadiusTiers( itemBorderRadius ) }
+				onRadiusChange={ borderRadiusWriter(
+					{ itemBorderRadius },
+					setAttributes,
+					'itemBorderRadius'
+				) }
 			/>
 			{ showBorderScope && (
 				<SelectControl

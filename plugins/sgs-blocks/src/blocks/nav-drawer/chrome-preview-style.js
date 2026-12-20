@@ -108,10 +108,11 @@ export function chromeRowStyle( attributes, tier, palette ) {
  * (the twin of sgs_button_element_style_css() for the `chromeButton` prefix).
  *
  * @param {Object} attributes Block attributes.
+ * @param {string} tier       Previewed device tier.
  * @param {Array}  palette    Theme colour palette.
  * @return {Object} React style fragment.
  */
-function chromeButtonStyle( attributes, palette ) {
+function chromeButtonStyle( attributes, tier, palette ) {
 	const style = backgroundPaintPreview(
 		attributes.chromeButtonColourBackground,
 		attributes.chromeButtonColourBackgroundGradient,
@@ -138,7 +139,7 @@ function chromeButtonStyle( attributes, palette ) {
 			attributes.chromeButtonBorderWidth,
 			attributes.chromeButtonBorderStyle
 		),
-		borderRadiusLonghands( attributes.chromeButtonBorderRadius )
+		borderRadiusLonghands( attributes.chromeButtonBorderRadius, tier )
 	);
 	Object.assign(
 		style,
@@ -159,7 +160,7 @@ function chromeButtonStyle( attributes, palette ) {
 export function chromeSlotStyle( attributes, tier, palette ) {
 	const style = typographyPreviewStyle( attributes, 'chromeSlot', tier );
 	if ( 'button' === attributes.chromeSlotType ) {
-		return { ...style, ...chromeButtonStyle( attributes, palette ) };
+		return { ...style, ...chromeButtonStyle( attributes, tier, palette ) };
 	}
 	return {
 		...style,

@@ -12,6 +12,10 @@ import { __ } from '@wordpress/i18n';
 import { SgsBorderControl, SgsBoxControl, BOX_UNITS } from '../../components';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import SubmitMotionControls from './SubmitMotionControls';
+import {
+	borderRadiusTiers,
+	borderRadiusWriter,
+} from '../../utils/border-control-props';
 
 /**
  * @param {Object}   props
@@ -67,13 +71,14 @@ export default function FormButtonShapeControls( {
 						linked: true,
 					},
 				] }
-				radiusValues={ {
-					base: attributes[ `${ prefix }BorderRadius` ] ?? {},
-				} }
-				showRadiusResponsive={ false }
-				onRadiusChange={ ( _tier, next ) =>
-					setAttributes( { [ `${ prefix }BorderRadius` ]: next } )
-				}
+				radiusValues={ borderRadiusTiers(
+					attributes[ `${ prefix }BorderRadius` ]
+				) }
+				onRadiusChange={ borderRadiusWriter(
+					attributes,
+					setAttributes,
+					`${ prefix }BorderRadius`
+				) }
 			/>
 			{ withPadding && (
 				<SgsBoxControl

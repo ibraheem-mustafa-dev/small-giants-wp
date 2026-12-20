@@ -18,6 +18,10 @@ import {
 	TypographyControls,
 	LinkPopoverField,
 } from '../../components';
+import {
+	borderRadiusTiers,
+	borderRadiusWriter,
+} from '../../utils/border-control-props';
 import { LINK_SOURCES_ALL } from '../../shared/link-source-options';
 import { TierShow } from './chrome-tier-controls';
 import ChromeRatingControls from './ChromeRatingControls';
@@ -235,15 +239,14 @@ export default function ChromeSlotControls( {
 											} ),
 									},
 								] }
-								radiusValues={ {
-									base: chromeButtonBorderRadius ?? {},
-								} }
-								showRadiusResponsive={ false }
-								onRadiusChange={ ( _tier, next ) =>
-									setAttributes( {
-										chromeButtonBorderRadius: next,
-									} )
-								}
+								radiusValues={ borderRadiusTiers(
+									chromeButtonBorderRadius
+								) }
+								onRadiusChange={ borderRadiusWriter(
+									attributes,
+									setAttributes,
+									'chromeButtonBorderRadius'
+								) }
 							/>
 							<SgsBoxControl
 								label={ __( 'Button padding', 'sgs-blocks' ) }
