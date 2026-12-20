@@ -606,6 +606,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			const cfg = listed?.childSlots;
 			const cs = childSlots( { cfg, items: m.blockKids( e ), m, finder, settings: cfg ? calSettings( block ) : {}, states } );
 			Object.keys( cs.slots ).length && ( node.draftSlots = { ...node.draftSlots, ...cs.slots }, row.slots = { ...row.slots, ...cs.slots } );
+			Object.keys( cs.wrappers ).length && ( node.draftSlotWrappers = Object.entries( cs.wrappers ).map( ( [ slot, ref ] ) => ( { slot, ref, looks: [ 'border' ] } ) ) );
 			// A block that draws a trail of links (a breadcrumb) reads its crumb, separator and current parts at the draft's own
 			// pieces, and the trail's words where its settings hold them (rules.drawsChildren `trail`).
 			const address = ( x ) => ( ( r ) => ( 'address' === r.kind ? r.value : null ) )( siteLink( x?.attrs?.href ?? '', x ) );

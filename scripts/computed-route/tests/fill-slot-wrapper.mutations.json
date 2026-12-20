@@ -1,0 +1,14 @@
+[
+	{"file": "lib/fill-slot-wrapper.mjs", "find": "if ( wrapped && ! own ) {", "replace": "if ( wrapped ) {", "why": "a slot's own border is overwritten by the element's"},
+	{"file": "lib/fill-slot-wrapper.mjs", "find": "if ( wrapped && ! own ) {", "replace": "if ( ! own ) {", "why": "a border-less element still marks the slot as having taken a look"},
+	{"file": "lib/fill-slot-wrapper.mjs", "find": "w.lifted = true;", "replace": "w.lifted = false;", "why": "the item-line writer is not told the slot's border is lifted"},
+	{"file": "lib/fill-slot-wrapper.mjs", "find": "Object.keys( slot ).filter( ours ).forEach( ( p ) => delete slot[ p ] );\n\t\t\t\t\t\tObject.keys( wrap )", "replace": "Object.keys( wrap )", "why": "the slot keeps its old border properties beside the element's"},
+	{"file": "lib/fill-slot-wrapper.mjs", "find": "Object.keys( wrap ).filter( ours ).forEach", "replace": "Object.keys( wrap ).forEach", "why": "the element's other properties (width, padding) are taken as well"},
+	{"file": "lib/fill-slot-wrapper.mjs", "find": "if ( series && at.length && reads.sweep[ slotId ] ) {", "replace": "if ( series && at.length ) {\n\t\t\t\t\treads.sweep[ slotId ] = reads.sweep[ slotId ] || {};", "why": "a sweep is made for a slot that had none"},
+	{"file": "lib/fill-slot-wrapper.mjs", "find": "reads.sweep && delete reads.sweep[ wrapId ];", "replace": "", "why": "the element's sweep series stays behind"},
+	{"file": "lib/fill-slot-wrapper.mjs", "find": "rec.targets = rec.targets.filter( ( t ) => t.id !== wrapId );", "replace": "", "why": "the element stays a target the resolver maps"},
+	{"file": "lib/fill-slot-wrapper.mjs", "find": "x.lifted && x.slot === t.slot", "replace": "x.slot === t.slot", "why": "a slot whose border was not lifted is hidden from the item-line writer"},
+	{"file": "lib/skeleton-child-slots.mjs", "find": "} else if ( itemPath && resting && linkOf( resting ) !== resting ) {", "replace": "} else if ( itemPath && resting ) {", "why": "an item that is its own link is named as its own element"},
+	{"file": "lib/skeleton-child-slots.mjs", "find": "out.notes.push( `the calibration has no slot for ${ cfg.item }, so no item look slot` );", "replace": "", "why": "a missing item slot is not said"},
+	{"file": "lib/fill-skeleton.mjs", "find": "! node.draftSlots?.[ w?.slot ] || 'tpl' !== finderKind( w?.ref )", "replace": "'tpl' !== finderKind( w?.ref )", "why": "a wrapper naming a slot the node lacks passes"}
+]

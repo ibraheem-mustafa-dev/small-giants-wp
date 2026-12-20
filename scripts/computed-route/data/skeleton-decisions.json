@@ -355,7 +355,9 @@
 					"reason": "draws its items, numbers and carets from a WordPress menu",
 					"childSlots": {
 						"resting": "itemColour",
-						"current": "itemColourCurrent"
+						"current": "itemColourCurrent",
+						"item": "itemBorderWidth",
+						"glyph": "submenuCaretSize"
 					}
 				}
 			]

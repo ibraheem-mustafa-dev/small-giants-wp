@@ -94,7 +94,7 @@ export function namedElements( skeleton, proposal ) {
 	const out = new Set( ( proposal?.rows || [] ).map( ( r ) => r.key ) );
 	const tpl = ( f ) => ( 'string' === typeof f?.tpl ? f.tpl : null );
 	const walk = ( list ) => ( list || [] ).forEach( ( n ) => {
-		[ n.draftRef, ...Object.values( n.draftSlots || {} ), ...( Array.isArray( n.draftBandWrappers ) ? n.draftBandWrappers : [] ), ...( n.draftOverlay?.layers || [] ), n.draftLinkRoot?.ref ].map( tpl ).filter( Boolean ).forEach( ( k ) => out.add( k ) );
+		[ n.draftRef, ...Object.values( n.draftSlots || {} ), ...( Array.isArray( n.draftBandWrappers ) ? n.draftBandWrappers : [] ), ...( n.draftOverlay?.layers || [] ), n.draftLinkRoot?.ref, ...( Array.isArray( n.draftSlotWrappers ) ? n.draftSlotWrappers.map( ( w ) => w.ref ) : [] ) ].map( tpl ).filter( Boolean ).forEach( ( k ) => out.add( k ) );
 		walk( n.innerBlocks );
 	} );
 	walk( Array.isArray( skeleton ) ? skeleton : [ skeleton ] );

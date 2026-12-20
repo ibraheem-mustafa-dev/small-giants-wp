@@ -84,6 +84,7 @@ import { surfaceKey } from './lib/manifest-build.mjs';
 import { pictureBoxReads } from './lib/fill-picture-box.mjs';
 import { sumAbsorbedPadding } from './lib/fill-absorbed.mjs';
 import { stackOverlayLayers } from './lib/fill-overlay-stack.mjs';
+import { foldSlotWrappers } from './lib/fill-slot-wrapper.mjs';
 import { foldLinkRoot } from './lib/fill-link-root.mjs';
 import { insetEdgeBorder } from './lib/fill-edge-border.mjs';
 import { foldSpaceAfter } from './lib/fill-space-after.mjs';
@@ -309,6 +310,8 @@ export async function fillSurface( o ) {
 		stackOverlayLayers( reads, nodes ).forEach( ( line ) => log( `overlay stack: ${ line }` ) );
 		// A link round a block that sizes it (a logo's link) is the root's box: the root reads its size and side margins there.
 		foldLinkRoot( reads, nodes ).forEach( ( line ) => log( `link root: ${ line }` ) );
+		// An element round a slot's element (an item round its link) paints a look the block paints at the slot: the slot reads it.
+		foldSlotWrappers( reads, nodes ).forEach( ( line ) => log( `slot wrapper: ${ line }` ) );
 		// A strip the block draws as its border was drawn over the padding of its edge: that padding gives up the border's width.
 		insetEdgeBorder( reads, nodes ).forEach( ( line ) => log( `edge border: ${ line }` ) );
 		// A dissolved wrapper's top margin is the space after the block before it, read as that block's bottom margin.

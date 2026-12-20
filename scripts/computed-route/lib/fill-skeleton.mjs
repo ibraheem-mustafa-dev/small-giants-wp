@@ -38,6 +38,9 @@ export const OVERLAY_LAYER_SLOT = '>overlay-layer:';
 // The slot name of the link a block's root is read through (`draftLinkRoot`, lib/fill-link-root.mjs): the dissolved link round
 // a logo that sizes it, outside the node's own element, read as a target of its own and folded into the root's read.
 export { LINK_ROOT_SLOT };
+// The slot name of the element round a slot's draft element whose look the slot takes (`draftSlotWrappers`,
+// lib/fill-slot-wrapper.mjs): an item round its link, read as a target of its own and folded into the slot's read.
+export const SLOT_WRAPPER_SLOT = '>slot-wrapper:';
 // The slot name of the dissolved wrapper right after a block (`draftSpaceAfter`): read as a target of its own, its distance below
 // the block folded into the block's bottom margin before anything is resolved (lib/fill-space-after.mjs).
 export const SPACE_AFTER_SLOT = '>space-after';
@@ -175,6 +178,9 @@ export function skeletonNodes( tree ) {
 			// The link that sizes the block (`draftLinkRoot`): an element round the node's own, named by an exact tpl finder (one
 			// element page-wide, never scoped into the root, lib/fill-read.mjs::jobsFor), then read as the root for its looks
 			// (lib/fill-link-root.mjs).
+			// The element round a slot's draft element that the slot takes a look from (`draftSlotWrappers`): read as a target of its
+			// own, then folded into the slot's read (lib/fill-slot-wrapper.mjs).
+			( Array.isArray( node.draftSlotWrappers ) ? node.draftSlotWrappers : [] ).forEach( ( w, i ) => rec.targets.push( { id: `${ index }:${ SLOT_WRAPPER_SLOT }${ i }`, index, slot: `${ SLOT_WRAPPER_SLOT }${ i }`, finder: w.ref, scoped: true, state: null } ) );
 			node.draftLinkRoot?.ref && rec.targets.push( { id: `${ index }:${ LINK_ROOT_SLOT }`, index, slot: LINK_ROOT_SLOT, finder: node.draftLinkRoot.ref, scoped: true, state: null } );
 			// The dissolved wrapper right after the block (`draftSpaceAfter`): read only for the space between the two
 			// (lib/fill-space-after.mjs). Its tpl finder names the element page-wide and marks no scope.
@@ -316,6 +322,11 @@ export function skeletonProblems( tree ) {
 		if ( undefined !== node.draftBandWrappers && ( ! Array.isArray( node.draftBandWrappers ) || undefined === node.draftRef || node.draftBandWrappers.some( ( f ) => finderProblem( f ) ) ) ) {
 			problems.push( `${ label } draftBandWrappers must be a list of finders on a node with a draftRef` );
 		}
+		// `draftSlotWrappers`: the elements round a slot's draft element whose looks the slot takes (lib/fill-slot-wrapper.mjs), each
+		// { slot: a draftSlots path, ref: an exact tpl finder, looks: [ look, ... ] }.
+		if ( undefined !== node.draftSlotWrappers && ( ! Array.isArray( node.draftSlotWrappers ) || node.draftSlotWrappers.some( ( w ) => ! node.draftSlots?.[ w?.slot ] || 'tpl' !== finderKind( w?.ref ) || ! Array.isArray( w?.looks ) || ! w.looks.length || ! w.looks.every( isStr ) ) ) ) {
+			problems.push( `${ label } draftSlotWrappers must be a list of { slot (a draftSlots path), ref (an exact tpl finder), looks: [ look, ... ] }` );
+		}
 		// `draftLinkRoot`: the dissolved link round the block that sizes it (lib/skeleton-wrapper-link-slot.mjs::linkSlotOf), read
 		// as the root for `looks` (lib/fill-link-root.mjs).
 		if ( undefined !== node.draftLinkRoot && ( undefined === node.draftRef || 'tpl' !== finderKind( node.draftLinkRoot?.ref ) || ! Array.isArray( node.draftLinkRoot?.looks ) || ! node.draftLinkRoot.looks.length || ! node.draftLinkRoot.looks.every( isStr ) ) ) {
@@ -425,7 +436,7 @@ export function skeletonProblems( tree ) {
 
 // `draftFingerprint` ({ tag, cls, styleHash }) is the skeleton writer's record of the draft element a tpl finder names;
 // Fill moves it into the surface's origin map (originMap) and strips it with the other draft keys.
-const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftSlotGlyphs', 'draftBandWrappers', 'draftSpaceAfter', 'draftHostWrappers', 'draftStage', 'draftFormBody', 'draftFormInset', 'draftAbsorbed', 'draftSharedBox', 'draftFilter', 'draftUnrendered', 'draftOverlay', 'draftLinkRoot', 'draftRootApart', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
+const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftSlotGlyphs', 'draftBandWrappers', 'draftSpaceAfter', 'draftHostWrappers', 'draftStage', 'draftFormBody', 'draftFormInset', 'draftAbsorbed', 'draftSharedBox', 'draftFilter', 'draftUnrendered', 'draftOverlay', 'draftLinkRoot', 'draftSlotWrappers', 'draftRootApart', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
 // The draft element holding a block's items (lib/part-derive.mjs): a draft key too, dropped from the tree Fill writes.
 const ITEM_HOLDER_KEY = 'draftItemHolder';
 

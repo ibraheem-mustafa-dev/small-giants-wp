@@ -14,7 +14,7 @@ const withinTree = ( m, e ) => [ e, ...m.kids( e ).flatMap( ( k ) => withinTree(
 // `sc-if` renders in, the current child the one a current-state `sc-if` renders in (the handoff state whose name says the
 // calibrated state). Returns { slots: { <path>: finder }, notes: [text] }.
 export function childSlots( { cfg, items, m, finder, settings = {}, states = [] } ) {
-	const out = { slots: {}, notes: [] };
+	const out = { slots: {}, wrappers: {}, notes: [] };
 	if ( ! cfg ) {
 		return out;
 	}
@@ -35,6 +35,15 @@ export function childSlots( { cfg, items, m, finder, settings = {}, states = [] 
 	const linkOf = ( it ) => ( ( held ) => ( CONTROL.includes( it.tag ) || 1 !== held.length ? it : held[ 0 ] ) )( withinTree( m, it ).filter( ( x ) => CONTROL.includes( x.tag ) && shown( x ) ) );
 	rest && ( resting ? out.slots[ rest ] = finder( linkOf( resting ) ) : out.notes.push( 'every draft child is marked current, so no resting child' ) );
 	cur && ( current ? out.slots[ cur ] = finder( linkOf( current ) ) : out.notes.push( `no draft child is rendered by a "${ stateWord }" sc-if, so no current child slot` ) );
+	// The element round the resting child's link (the item the draft draws the row's border on): the block paints its item's
+	// border on the link (`item`, the setting that does), so the item's own look is read at that slot too, by the link's side
+	// (lib/fill-slot-wrapper.mjs). Only an item that is a different element from its link has one.
+	const itemPath = cfg.item ? slotOf( cfg.item ) : null;
+	if ( cfg.item && ! itemPath ) {
+		out.notes.push( `the calibration has no slot for ${ cfg.item }, so no item look slot` );
+	} else if ( itemPath && resting && linkOf( resting ) !== resting ) {
+		out.wrappers[ itemPath ] = finder( resting );
+	}
 	// The glyph a child draws beside its label (a navigation item's caret): the calibration setting measured on it (`glyph`,
 	// the setting that sizes it) is read from the draft's own glyph element, the first child that holds one.
 	const glyphPath = cfg.glyph ? slotOf( cfg.glyph ) : null;
