@@ -50,7 +50,7 @@ require ABSPATH . 'includes/render-helpers.php';
 		$css = $this->trigger_css( array( 'burgerBarGap' => array( 'desktop' => 6.5 ) ) );
 
 		$this->assertStringContainsString( '.u .sgs-nav-bar-menu__burger-icon{', $css, 'positive control: the icon rule printed' );
-		$this->assertStringContainsString( '--sgs-nbm-icon-h:calc(3 * var(--sgs-nbm-bar-h, 2px) + 2 * 6.5px);', $css, 'the stack height the bars spread across' );
+		$this->assertStringContainsString( '--sgs-nbm-icon-h:calc(3 * var(--sgs-nbm-bar-px, 2px) + 2 * 6.5px);', $css, 'the stack height the bars spread across' );
 		$this->assertStringContainsString( 'gap:6.5px;', $css, 'the real gap between the bars' );
 	}
 

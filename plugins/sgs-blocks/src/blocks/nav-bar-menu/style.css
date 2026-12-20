@@ -385,8 +385,69 @@
 	width: 100%;
 	background: currentColor;
 	border-radius: 1px;
-	/* burgerBarThickness sets --sgs-nbm-bar-h per device (nav-menu-trigger-css.php). */
-	height: var(--sgs-nbm-bar-h, 2px);
+	/* burgerBarThickness sets --sgs-nbm-bar-h per device (nav-menu-trigger-css.php); the bar draws at
+	   --sgs-nbm-bar-px, that thickness snapped to whole device pixels (the rule below). */
+	height: var(--sgs-nbm-bar-px, 2px);
+}
+
+/*
+ * Bar thickness on whole device pixels. The browser snaps each box edge to a device pixel on its own, so a
+ * bar whose thickness is not a whole number of device pixels (a 1.5px bar on a 1x screen) paints one pixel
+ * thick or two depending on where the stack lands; two such bars a half pixel apart paint different
+ * thicknesses, and the thick one swaps as the header moves (rest, scrolled). `--sgs-nbm-bar-px` is the
+ * thickness rounded to the nearest whole device pixel (never below one), so every bar paints the same
+ * thickness at every position. A bar already on whole device pixels (the 2px default at 1x and above)
+ * keeps its thickness exactly. The morph poses and the stack height read this value, not the raw setting,
+ * so the X still meets. `--sgs-nbm-snap` is one device pixel in CSS px, set per screen density.
+ */
+:where(.sgs-nav-bar-menu__burger-icon:has(.sgs-nav-bar-menu__burger-bar)) {
+	--sgs-nbm-bar-px: var(--sgs-nbm-bar-h, 2px);
+}
+
+@supports (height: round(1.5px, 1px)) {
+	:where(.sgs-nav-bar-menu__burger-icon:has(.sgs-nav-bar-menu__burger-bar)) {
+		--sgs-nbm-bar-px: max(var(--sgs-nbm-snap, 1px), round(var(--sgs-nbm-bar-h, 2px), var(--sgs-nbm-snap, 1px)));
+	}
+
+	@media (min-resolution: 1.125dppx) {
+		:where(.sgs-nav-bar-menu__burger-icon) { --sgs-nbm-snap: calc(1px / 1.25); }
+	}
+
+	@media (min-resolution: 1.375dppx) {
+		:where(.sgs-nav-bar-menu__burger-icon) { --sgs-nbm-snap: calc(1px / 1.5); }
+	}
+
+	@media (min-resolution: 1.625dppx) {
+		:where(.sgs-nav-bar-menu__burger-icon) { --sgs-nbm-snap: calc(1px / 1.75); }
+	}
+
+	@media (min-resolution: 1.875dppx) {
+		:where(.sgs-nav-bar-menu__burger-icon) { --sgs-nbm-snap: calc(1px / 2); }
+	}
+
+	@media (min-resolution: 2.125dppx) {
+		:where(.sgs-nav-bar-menu__burger-icon) { --sgs-nbm-snap: calc(1px / 2.25); }
+	}
+
+	@media (min-resolution: 2.375dppx) {
+		:where(.sgs-nav-bar-menu__burger-icon) { --sgs-nbm-snap: calc(1px / 2.5); }
+	}
+
+	@media (min-resolution: 2.625dppx) {
+		:where(.sgs-nav-bar-menu__burger-icon) { --sgs-nbm-snap: calc(1px / 2.75); }
+	}
+
+	@media (min-resolution: 2.875dppx) {
+		:where(.sgs-nav-bar-menu__burger-icon) { --sgs-nbm-snap: calc(1px / 3); }
+	}
+
+	@media (min-resolution: 3.25dppx) {
+		:where(.sgs-nav-bar-menu__burger-icon) { --sgs-nbm-snap: calc(1px / 3.5); }
+	}
+
+	@media (min-resolution: 3.75dppx) {
+		:where(.sgs-nav-bar-menu__burger-icon) { --sgs-nbm-snap: calc(1px / 4); }
+	}
 }
 
 /*
@@ -405,7 +466,7 @@
 	   height), exactly as `line` and the two-bar poses below derive theirs, so
 	   every pose follows `burgerIconWidth`/`burgerIconHeight`. At the 18px
 	   default this computes to 8px. */
-	transform: translateY(calc((var(--sgs-nbm-icon-h, 18px) - var(--sgs-nbm-bar-h, 2px)) / 2)) rotate(45deg);
+	transform: translateY(calc((var(--sgs-nbm-icon-h, 18px) - var(--sgs-nbm-bar-px, 2px)) / 2)) rotate(45deg);
 }
 
 .sgs-nav-bar-menu__burger[data-sgs-nav-burger-morph="x"][aria-expanded="true"] .sgs-nav-bar-menu__burger-bar:nth-child(2) {
@@ -413,7 +474,7 @@
 }
 
 .sgs-nav-bar-menu__burger[data-sgs-nav-burger-morph="x"][aria-expanded="true"] .sgs-nav-bar-menu__burger-bar:nth-child(3) {
-	transform: translateY(calc(-1 * (var(--sgs-nbm-icon-h, 18px) - var(--sgs-nbm-bar-h, 2px)) / 2)) rotate(-45deg);
+	transform: translateY(calc(-1 * (var(--sgs-nbm-icon-h, 18px) - var(--sgs-nbm-bar-px, 2px)) / 2)) rotate(-45deg);
 }
 
 /*
@@ -424,7 +485,7 @@
  */
 .sgs-nav-bar-menu__burger[data-sgs-nav-burger-morph="x-rotate"][aria-expanded="true"] .sgs-nav-bar-menu__burger-bar:nth-child(1) {
 	/* Same derivation as the `x` pose above: travel from `--sgs-nbm-icon-h`. */
-	transform: translateY(calc((var(--sgs-nbm-icon-h, 18px) - var(--sgs-nbm-bar-h, 2px)) / 2)) rotate(45deg);
+	transform: translateY(calc((var(--sgs-nbm-icon-h, 18px) - var(--sgs-nbm-bar-px, 2px)) / 2)) rotate(45deg);
 }
 
 .sgs-nav-bar-menu__burger[data-sgs-nav-burger-morph="x-rotate"][aria-expanded="true"] .sgs-nav-bar-menu__burger-bar:nth-child(2) {
@@ -432,7 +493,7 @@
 }
 
 .sgs-nav-bar-menu__burger[data-sgs-nav-burger-morph="x-rotate"][aria-expanded="true"] .sgs-nav-bar-menu__burger-bar:nth-child(3) {
-	transform: translateY(calc(-1 * (var(--sgs-nbm-icon-h, 18px) - var(--sgs-nbm-bar-h, 2px)) / 2)) rotate(-45deg);
+	transform: translateY(calc(-1 * (var(--sgs-nbm-icon-h, 18px) - var(--sgs-nbm-bar-px, 2px)) / 2)) rotate(-45deg);
 }
 
 .sgs-nav-bar-menu__burger[data-sgs-nav-burger-morph="x-rotate"][aria-expanded="true"] .sgs-nav-bar-menu__burger-icon:has(.sgs-nav-bar-menu__burger-bar) {
@@ -450,11 +511,11 @@
  * one line, not two bars vanishing into one).
  */
 .sgs-nav-bar-menu__burger[data-sgs-nav-burger-morph="line"][aria-expanded="true"] .sgs-nav-bar-menu__burger-bar:nth-child(1) {
-	transform: translateY(calc((var(--sgs-nbm-icon-h, 18px) - var(--sgs-nbm-bar-h, 2px)) / 2));
+	transform: translateY(calc((var(--sgs-nbm-icon-h, 18px) - var(--sgs-nbm-bar-px, 2px)) / 2));
 }
 
 .sgs-nav-bar-menu__burger[data-sgs-nav-burger-morph="line"][aria-expanded="true"] .sgs-nav-bar-menu__burger-bar:nth-child(3) {
-	transform: translateY(calc(-1 * (var(--sgs-nbm-icon-h, 18px) - var(--sgs-nbm-bar-h, 2px)) / 2));
+	transform: translateY(calc(-1 * (var(--sgs-nbm-icon-h, 18px) - var(--sgs-nbm-bar-px, 2px)) / 2));
 }
 
 /*
@@ -471,17 +532,17 @@
 
 .sgs-nav-bar-menu__burger[data-sgs-nav-burger-morph="x"][aria-expanded="true"] .sgs-nav-bar-menu__burger-icon--two-bar .sgs-nav-bar-menu__burger-bar:nth-child(1),
 .sgs-nav-bar-menu__burger[data-sgs-nav-burger-morph="x-rotate"][aria-expanded="true"] .sgs-nav-bar-menu__burger-icon--two-bar .sgs-nav-bar-menu__burger-bar:nth-child(1) {
-	transform: translateY(calc((var(--sgs-nbm-icon-h, 8.5px) - var(--sgs-nbm-bar-h, 2px)) / 2)) rotate(45deg);
+	transform: translateY(calc((var(--sgs-nbm-icon-h, 8.5px) - var(--sgs-nbm-bar-px, 2px)) / 2)) rotate(45deg);
 }
 
 .sgs-nav-bar-menu__burger[data-sgs-nav-burger-morph="x"][aria-expanded="true"] .sgs-nav-bar-menu__burger-icon--two-bar .sgs-nav-bar-menu__burger-bar:nth-child(2),
 .sgs-nav-bar-menu__burger[data-sgs-nav-burger-morph="x-rotate"][aria-expanded="true"] .sgs-nav-bar-menu__burger-icon--two-bar .sgs-nav-bar-menu__burger-bar:nth-child(2) {
 	opacity: 1;
-	transform: translateY(calc(-1 * (var(--sgs-nbm-icon-h, 8.5px) - var(--sgs-nbm-bar-h, 2px)) / 2)) rotate(-45deg);
+	transform: translateY(calc(-1 * (var(--sgs-nbm-icon-h, 8.5px) - var(--sgs-nbm-bar-px, 2px)) / 2)) rotate(-45deg);
 }
 
 .sgs-nav-bar-menu__burger[data-sgs-nav-burger-morph="line"][aria-expanded="true"] .sgs-nav-bar-menu__burger-icon--two-bar .sgs-nav-bar-menu__burger-bar:nth-child(2) {
-	transform: translateY(calc(-1 * (var(--sgs-nbm-icon-h, 8.5px) - var(--sgs-nbm-bar-h, 2px)) / 2));
+	transform: translateY(calc(-1 * (var(--sgs-nbm-icon-h, 8.5px) - var(--sgs-nbm-bar-px, 2px)) / 2));
 }
 
 /*

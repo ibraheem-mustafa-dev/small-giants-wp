@@ -1,0 +1,38 @@
+[
+	{
+		"file": "plugins/sgs-blocks/src/blocks/nav-bar-menu/style.css",
+		"find": "\theight: var(--sgs-nbm-bar-px, 2px);\n}",
+		"replace": "\theight: var(--sgs-nbm-bar-h, 2px);\n}",
+		"why": "the bar draws at the raw thickness again, so a 1.5px bar paints 1 or 2 pixels by position"
+	},
+	{
+		"file": "plugins/sgs-blocks/src/blocks/nav-bar-menu/style.css",
+		"find": "max(var(--sgs-nbm-snap, 1px), round(var(--sgs-nbm-bar-h, 2px), var(--sgs-nbm-snap, 1px)))",
+		"replace": "var(--sgs-nbm-bar-h, 2px)",
+		"why": "the thickness is not snapped"
+	},
+	{
+		"file": "plugins/sgs-blocks/src/blocks/nav-bar-menu/style.css",
+		"find": "max(var(--sgs-nbm-snap, 1px), round(",
+		"replace": "max(0px, round(",
+		"why": "a bar thinner than half a device pixel rounds to nothing"
+	},
+	{
+		"file": "plugins/sgs-blocks/src/blocks/nav-bar-menu/style.css",
+		"find": "--sgs-nbm-snap: calc(1px / 2); }",
+		"replace": "--sgs-nbm-snap: 1px; }",
+		"why": "a 2x screen snaps to whole CSS pixels, so a 1.5px bar draws 4 device pixels"
+	},
+	{
+		"file": "plugins/sgs-blocks/src/blocks/nav-bar-menu/style.css",
+		"find": "--sgs-nbm-snap: calc(1px / 3); }",
+		"replace": "--sgs-nbm-snap: 0.33333px; }",
+		"why": "a 3x screen snaps to a step that is not exactly one device pixel, so the thickness flips by position"
+	},
+	{
+		"file": "plugins/sgs-blocks/src/blocks/nav-bar-menu/style.css",
+		"find": "translateY(calc((var(--sgs-nbm-icon-h, 8.5px) - var(--sgs-nbm-bar-px, 2px)) / 2)) rotate(45deg);",
+		"replace": "translateY(calc((var(--sgs-nbm-icon-h, 8.5px) - var(--sgs-nbm-bar-h, 2px)) / 2)) rotate(45deg);",
+		"why": "the open X of two bars travels by the raw thickness, so its arms miss each other"
+	}
+]

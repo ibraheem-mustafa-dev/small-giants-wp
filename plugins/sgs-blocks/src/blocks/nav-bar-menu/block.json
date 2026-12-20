@@ -290,7 +290,7 @@
 					"attrMap": {
 						"css:height": "burgerBarThickness"
 					},
-					"_note": "All bars of the default burger glyph together (`.sgs-nav-bar-menu__burger-bar`, carried by every bar beside its own `-1`, `-2` or `-3` class). burgerBarThickness writes --sgs-nbm-bar-h on the icon box, which the bars read for their height and the bar-stack height and morph poses read for their geometry (includes/nav-menu-trigger-css.php). Not a motion target: motion reaches each bar through burger-bar-1, burger-bar-2 and burger-bar-3, so a layer never sits on one bar twice."
+					"_note": "All bars of the default burger glyph together (`.sgs-nav-bar-menu__burger-bar`, carried by every bar beside its own `-1`, `-2` or `-3` class). burgerBarThickness writes --sgs-nbm-bar-h on the icon box; style.css snaps it to whole device pixels as --sgs-nbm-bar-px, which the bars read for their height and the bar-stack height and morph poses read for their geometry (includes/nav-menu-trigger-css.php). Not a motion target: motion reaches each bar through burger-bar-1, burger-bar-2 and burger-bar-3, so a layer never sits on one bar twice."
 				},
 				"burger-bar-1": {
 					"label": "Burger bar 1",
@@ -906,7 +906,7 @@
 		"burgerBarThickness": {
 			"type": "object",
 			"default": {},
-			"description": "Thickness of the default glyph's bars, per device: a {desktop,tablet,mobile} tier object of CSS lengths. Written to --sgs-nbm-bar-h, which the bars, the bar-stack height and every morph pose read. Unset keeps 2px."
+			"description": "Thickness of the default glyph's bars, per device: a {desktop,tablet,mobile} tier object of CSS lengths. Written to --sgs-nbm-bar-h, which style.css rounds to whole device pixels (a 1.5px bar paints 2px on a 1x screen and 1.5px on a 2x screen, so every bar paints the same thickness) and the bars, the bar-stack height and every morph pose read. Unset keeps 2px."
 		},
 		"burgerBar1BorderRadius": {
 			"type": "object",

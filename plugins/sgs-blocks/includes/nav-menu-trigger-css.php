@@ -261,8 +261,9 @@ if ( ! function_exists( 'sgs_nav_bar_menu_trigger_css' ) ) {
 
 		/*
 		 * Bar gap (burgerBarGap), per device: the space BETWEEN the default glyph's
-		 * bars. The bars are 2px each (style.css) spread by space-between across the
-		 * stack box, so the stack height is (bars x 2px) + (bars - 1) x gap; that is
+		 * bars. The bars are 2px each by default (style.css; `--sgs-nbm-bar-px`, the set
+		 * thickness snapped to whole device pixels) spread by space-between across the
+		 * stack box, so the stack height is (bars x bar thickness) + (bars - 1) x gap; that is
 		 * written to `--sgs-nbm-icon-h`, which every morph pose already reads, and the
 		 * same value is written as the stack's `gap`. Emitted after the burgerIconHeight
 		 * rule above so a set gap wins over it.
@@ -276,7 +277,7 @@ if ( ! function_exists( 'sgs_nav_bar_menu_trigger_css' ) ) {
 					'css'       => '--sgs-nbm-icon-h',
 					'transform' => static function ( $raw ) use ( $sgs_nm_bar_count ) {
 						$gap = sgs_css_length_value( is_numeric( $raw ) ? $raw . 'px' : (string) $raw );
-						return '' === $gap ? '' : 'calc(' . $sgs_nm_bar_count . ' * var(--sgs-nbm-bar-h, 2px) + ' . ( $sgs_nm_bar_count - 1 ) . ' * ' . $gap . ')';
+						return '' === $gap ? '' : 'calc(' . $sgs_nm_bar_count . ' * var(--sgs-nbm-bar-px, 2px) + ' . ( $sgs_nm_bar_count - 1 ) . ' * ' . $gap . ')';
 					},
 				),
 				// The same value as the stack's real `gap`: the bars sit that far apart whether the stack spreads them
@@ -293,8 +294,9 @@ if ( ! function_exists( 'sgs_nav_bar_menu_trigger_css' ) ) {
 		/*
 		 * Bar thickness (burgerBarThickness) and the space between the icon and
 		 * its "Menu" label (burgerTextGap), per device. The thickness is a custom
-		 * property the bars, the stack height above and every morph pose read, so
-		 * a 1.5px bar still meets in a clean X.
+		 * property that style.css snaps to whole device pixels (`--sgs-nbm-bar-px`), which the
+		 * bars, the stack height above and every morph pose read, so every bar paints the
+		 * same thickness and a 1.5px bar still meets in a clean X.
 		 */
 		$css .= sgs_emit_responsive_css(
 			$uid_sel . ' .sgs-nav-bar-menu__burger-icon',
