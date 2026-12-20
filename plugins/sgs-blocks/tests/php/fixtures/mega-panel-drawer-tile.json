@@ -28,5 +28,18 @@
             "drawerTileBorderColourHover": "#111111"
         },
         "css": ".u .sgs-gallery__item{border-color:#111111;}"
+    },
+    "ground": {
+        "attrs": {
+            "drawerTileBg": "#FFFFFF"
+        },
+        "css": ".u .sgs-gallery__item,.u .sgs-card-grid__item{background-color:#FFFFFF;}"
+    },
+    "ground-slug-and-border": {
+        "attrs": {
+            "drawerTileBg": "surface-warm",
+            "drawerTileBorderColour": "#123456"
+        },
+        "css": ".u .sgs-gallery__item,.u .sgs-card-grid__item{background-color:var(--wp--preset--color--surface-warm, currentColor);}.u .sgs-gallery__item{border-color:#123456;}"
     }
 }

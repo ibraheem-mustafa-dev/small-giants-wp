@@ -51463,6 +51463,16 @@
     },
     {
       "slug": "sgs/mega-panel",
+      "attr": "drawerTileBg",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "drawerTiles"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
       "attr": "drawerTileBorderColour",
       "fields": {
         "css_property": "border-color",

@@ -358,7 +358,8 @@
 						"fill", "layout"
 					],
 					"attrMap": {
-						"css:border-color": "drawerTileBorderColour"
+						"css:border-color": "drawerTileBorderColour",
+						"css:background-color": "drawerTileBg"
 					},
 					"states": {
 						"hover": {
@@ -367,7 +368,7 @@
 							}
 						}
 					},
-					"_note": "The tiles of an sgs/gallery inside this panel's in-drawer copy (the brand gallery): their border colour at rest and on hover or keyboard focus, in the drawer only. The desktop panel keeps the gallery's own tileBorderColour settings."
+					"_note": "The repeated tiles inside this panel's in-drawer copy (an sgs/gallery's items, an sgs/card-grid's items): the ground at rest (drawerTileBg) and, on a gallery, the border colour at rest and on hover or keyboard focus, in the drawer only. The desktop panel keeps the block's own tile settings."
 				},
 				"icon": {
 					"selector": ".sgs-icon-list__icon",
@@ -1104,6 +1105,11 @@
 			],
 			"default": "",
 			"description": "In the drawer: the resting border colour of the tiles of an sgs/gallery inside this panel (a palette slug or any CSS colour). Empty = the gallery's own tileBorderColour."
+		},
+		"drawerTileBg": {
+			"type": "string",
+			"default": "",
+			"description": "In the drawer: the ground of each repeated tile inside this panel (a gallery's or a card grid's items), a palette slug or any CSS colour. Empty keeps the block's own tile ground. The desktop panel keeps its own."
 		},
 		"drawerTileBorderColourHover": {
 			"type": [

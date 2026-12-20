@@ -152,6 +152,13 @@ export default function sectionColourRows( {
 			setAttributes,
 		} ),
 		fillRow( {
+			key: 'drawerTileBg',
+			label: __( 'Repeated tile ground', 'sgs-blocks' ),
+			attrs: { base: 'drawerTileBg' },
+			attributes,
+			setAttributes,
+		} ),
+		fillRow( {
 			key: 'drawerTileBorderColour',
 			label: __( 'Gallery tile border colour', 'sgs-blocks' ),
 			attrs: {

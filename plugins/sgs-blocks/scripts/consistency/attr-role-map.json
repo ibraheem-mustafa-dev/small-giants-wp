@@ -8365,6 +8365,7 @@
     "sgs/mega-panel::drawerShellRadius": "visual",
     "sgs/mega-panel::drawerShellShadow": "visual",
     "sgs/mega-panel::drawerShellShadowColour": "color",
+    "sgs/mega-panel::drawerTileBg": "color",
     "sgs/mega-panel::drawerTileBorderColour": "color",
     "sgs/mega-panel::drawerTileBorderColourHover": "color",
     "sgs/mega-panel::groupBorderColour": "color",

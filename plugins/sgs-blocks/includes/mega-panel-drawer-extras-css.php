@@ -487,7 +487,8 @@ if ( ! function_exists( 'sgs_mega_panel_drawer_trailing_css' ) ) {
 
 if ( ! function_exists( 'sgs_mega_panel_drawer_tile_css' ) ) {
 	/**
-	 * The border colour of an sgs/gallery's tiles inside the drawer copy
+	 * The ground of the repeated tiles inside the drawer copy (`drawerTileBg`: an sgs/gallery's
+	 * items and an sgs/card-grid's items) and the border colour of an sgs/gallery's tiles
 	 * (`drawerTileBorderColour` at rest, `drawerTileBorderColourHover` on hover,
 	 * touch-guarded, and on keyboard focus). The rule is rooted on the in-drawer
 	 * panel, so it out-specifies the gallery's own scoped tile rule; an unset
@@ -512,6 +513,10 @@ if ( ! function_exists( 'sgs_mega_panel_drawer_tile_css' ) ) {
 			)
 		);
 		$css      = '';
+		$ground   = sgs_colour_value( (string) ( $attributes['drawerTileBg'] ?? '' ) );
+		if ( '' !== $ground ) {
+			$css .= $tile_sel . ',' . $drawer_sel . ' .sgs-card-grid__item{background-color:' . $ground . ';}';
+		}
 		if ( $border['base'] ) {
 			$css .= $tile_sel . '{' . implode( ';', $border['base'] ) . ';}';
 		}

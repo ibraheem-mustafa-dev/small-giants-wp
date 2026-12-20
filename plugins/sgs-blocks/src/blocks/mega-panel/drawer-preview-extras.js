@@ -107,7 +107,11 @@ export function drawerTilePreviewCss( scope, v ) {
 		colour ? `border-color:${ colourVar( colour ) || colour };` : '';
 	const rest = paint( v.drawerTileBorderColour );
 	const hover = paint( v.drawerTileBorderColourHover );
+	const ground = v.drawerTileBg
+		? `${ tile },${ scope } .sgs-card-grid__item{background-color:${ colourVar( v.drawerTileBg ) || v.drawerTileBg };}`
+		: '';
 	return (
+		ground +
 		( rest ? `${ tile }{${ rest }}` : '' ) +
 		( hover ? `${ tile }:hover,${ tile }:focus-within{${ hover }}` : '' )
 	);
