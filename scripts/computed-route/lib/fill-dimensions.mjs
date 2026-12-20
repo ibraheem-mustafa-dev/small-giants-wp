@@ -142,13 +142,13 @@ function blockPaint( { block, slot, prop, cal } ) {
 	return Object.keys( out ).length || '' !== slot ? out : stylesheetPaint( block, prop );
 }
 
-// The content extent inside an element along an axis at a width: the box's own scroll size where the read has it (the
-// content's whole extent, overflow included), else the children's far edge from the element's near edge plus the element's
+// The content extent inside an element along an axis at a width: the room its content takes where the read has it
+// (lib/fill-read-collect.mjs::contentRoom, overflow included), else the children's far edge from the element's near edge plus the element's
 // padding and border on that far side. Null when nothing says how big the content is.
 export function contentExtent( { nodes, reads }, rec, target, axis, w ) {
-	const scroll = reads.widths?.[ w ]?.[ target.id ]?.[ 'h' === axis ? 'scrollHeight' : 'scrollWidth' ];
-	if ( Number.isFinite( scroll ) ) {
-		return scroll;
+	const room = reads.widths?.[ w ]?.[ target.id ]?.content?.[ axis ];
+	if ( Number.isFinite( room ) ) {
+		return room;
 	}
 	const own = rectAt( reads, target, w );
 	const styles = reads.widths?.[ w ]?.[ target.id ]?.styles || {};

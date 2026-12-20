@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { chrome } from '../lib/apply-family-chrome.mjs';
-import { closeGlyph, closeIconSize, draftTextCross, inkShare, lucideSvg } from '../lib/apply-chrome-closeicon.mjs';
+import { closeGlyph, closeIconSize, crossFit, draftBarHeight, draftTextCross, inkShare, lucideSvg } from '../lib/apply-chrome-closeicon.mjs';
 import { recordIndex } from '../lib/apply-records.mjs';
 
 const load = ( f ) => JSON.parse( fs.readFileSync( new URL( `./fixtures/apply-chrome-text-cross/${ f }`, import.meta.url ), 'utf8' ) );
@@ -111,5 +111,27 @@ test( 'control (Indus): a cross drawn as two rotated bars keeps the bar rule and
 	const svg = '<svg viewBox="0 0 30 30" stroke-width="2.5" stroke-linecap="round"><path d="M8.64 8.64L21.36 21.36M21.36 8.64L8.64 21.36"/></svg>';
 	const c = { saved: { closeIcon: { source: 'custom', svg }, closeIconSize: { desktop: '30px' } }, target: { tpl: 'Root/108#0' }, clientData: { inventory } };
 	assert.deepEqual( closeGlyph( c ), [] );
-	assert.deepEqual( closeIconSize( c )[ 0 ].writes[ 0 ].value, { desktop: '26.5px' } );
+	assert.deepEqual( closeIconSize( c )[ 0 ].writes[ 0 ].value, { desktop: '26px' } );
+	assert.deepEqual( strokeOf( closeIconSize( c ) ).writes, [ { attr: 'closeIconStrokeWidth', value: '2.88px' } ] );
+} );
+
+const strokeOf = ( items ) => items.find( ( i ) => 'closeIconStrokeWidth' === i.prop );
+
+test( 'MUST FAIL before the fix: a text cross whose lines measured 1.4px writes the size and the thickness that draw the same cross', () => {
+	const items = chrome.decide( ctx( EYE, { aux: READ( 'Eye Care Birmingham/1165#0', { w: 11, h: 11, line: 1.4 } ) } ) );
+	// The Lucide x spans 12 of 24 units: (11 - 1.4) / 12 * 24 = 19px, and 1.4px at 19px is 1.77 units.
+	assert.deepEqual( sizeOf( items ).writes[ 0 ].value, { desktop: '19px' } );
+	assert.deepEqual( strokeOf( items ).writes, [ { attr: 'closeIconStrokeWidth', value: '1.77px' } ] );
+	const drawn = ( 12 / 24 ) * 19 + ( 1.77 / 24 ) * 19;
+	assert.ok( Math.abs( drawn - 11 ) < 0.3, `the clone's cross is ${ drawn }px wide` );
+} );
+
+test( 'negative controls: no measured line, a line equal to the glyph\'s own, or an unreadable glyph writes no thickness', () => {
+	assert.equal( strokeOf( chrome.decide( ctx( EYE, { aux: READ( 'Eye Care Birmingham/1165#0', { w: 11, h: 10 } ) } ) ) ), undefined );
+	assert.equal( strokeOf( chrome.decide( ctx( EYE, { aux: READ( 'Eye Care Birmingham/1165#0', { w: 14, h: 14, line: 2 } ) } ) ) ), undefined, '2 units at 24px is the Lucide default' );
+	assert.equal( crossFit( { svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/></svg>', ink: 11, line: 2 } ), null );
+	assert.equal( crossFit( { svg: lucideSvg( 'x' ), ink: 2, line: 2 } ), null, 'a line as wide as the ink is no cross' );
+	const bars = ( h ) => [ { key: 'D/1#0', tag: 'div', attrs: {} }, ...h.map( ( x, i ) => ( { key: `D/${ i + 2 }#0`, parentKey: 'D/1#0', tag: 'span', attrs: { style: `width: 18px; height: ${ x }px; transform: rotate(${ i ? '-' : '' }45deg)` } } ) ) ];
+	assert.equal( draftBarHeight( bars( [ 2, 2 ] ), { tpl: 'D/1#0' } ), 2 );
+	assert.equal( draftBarHeight( bars( [ 2, 3 ] ), { tpl: 'D/1#0' } ), null, 'bars of two heights give no thickness' );
 } );

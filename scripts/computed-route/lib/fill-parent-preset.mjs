@@ -12,7 +12,9 @@
 //
 // A part of the child (a list's row) answers the same way for the box spacing a stylesheet above prints on it (sgs/mega-panel's columns
 // style pads every `.sgs-icon-list__item`): the look of the block above holds the part's painted padding on the path of the child's root
-// followed by the part's own steps, and the child's look alone holds the padding the part has without the block above (R234).
+// followed by the part's own steps, and the child's look alone holds the padding the part has without the block above (R234). A look that
+// draws the child only deeper (sgs/mega-panel's own preview sets its list inside containers) answers from the deeper path: a part's rule is
+// written on the part's class, at any depth. It answers only where no block in between paints the part itself.
 import { sameCanonical } from './css-equivalence/values.mjs';
 import { defaultPaint } from './fill-prop.mjs';
 
@@ -56,13 +58,16 @@ function partTail( cal, block, slot ) {
 
 // The value the nearest ancestor block's look gives a node, or undefined: `read( cal, entry )` reads one path of that look that holds the
 // node's chain of blocks (undefined where the look marks nothing there); the answer is the nearest look whose paths all read one value.
-function nearestAgreed( { nodes, rec, calFor, read } ) {
+// `deeper( blocks, chain )`, where given, picks the paths that answer for a look holding no path of the exact chain.
+function nearestAgreed( { nodes, rec, calFor, read, deeper = null } ) {
 	const below = [ rec.name ];
 	for ( let up = rec.parent; null !== up && undefined !== up; up = nodes[ up ].parent ) {
 		const above = nodes[ up ].name;
 		const cal = calFor( above );
 		const chain = [ ...below ].reverse();
-		const matching = cal ? indexOf( cal, above ).filter( ( e ) => e.blocks.length === chain.length && e.blocks.every( ( n, i ) => n === chain[ i ] ) ) : [];
+		const paths = cal ? indexOf( cal, above ) : [];
+		const exact = paths.filter( ( e ) => e.blocks.length === chain.length && e.blocks.every( ( n, i ) => n === chain[ i ] ) );
+		const matching = exact.length || ! deeper ? exact : paths.filter( ( e ) => deeper( e.blocks, chain ) );
 		const values = matching.map( ( e ) => read( cal, e ) );
 		if ( values.length && values.every( ( v ) => undefined !== v ) && values.every( ( v ) => String( v ).trim() === String( values[ 0 ] ).trim() ) ) {
 			return { value: values[ 0 ] };
@@ -70,6 +75,28 @@ function nearestAgreed( { nodes, rec, calFor, read } ) {
 		below.push( above );
 	}
 	return undefined;
+}
+
+// The blocks a deeper path holds between the chain's own (the chain's blocks in order, ending on the same block), or null where the path
+// does not hold the chain. `blocks` and `chain`: outermost first.
+export function blocksBetween( blocks, chain ) {
+	if ( blocks.at( -1 ) !== chain.at( -1 ) ) {
+		return null;
+	}
+	const extra = [];
+	let next = 0;
+	for ( const name of blocks.slice( 0, -1 ) ) {
+		name === chain[ next ] && next < chain.length - 1 ? next++ : extra.push( name );
+	}
+	return next === chain.length - 1 ? extra : null;
+}
+
+// Whether the blocks placed in a block inherit what a setting paints at `slots`: they do where one of the slots is the root or holds a
+// child block on the block's own look. A setting of a part beside them (sgs/mega-panel's eyebrow typography) never reaches them. A look
+// that draws no child block cannot tell, and answers true.
+export function reachesChildren( { cal, block, slots } ) {
+	const roots = cal?.elements ? indexOf( cal, block ) : [];
+	return ! roots.length || slots.some( ( s ) => ! s || roots.some( ( e ) => e.path.startsWith( `${ s } > ` ) ) );
 }
 
 // The value an ancestor block's stylesheet paints on a node's root for a text property at a width, or undefined where it paints
@@ -100,6 +127,16 @@ export function parentPartPaint( { nodes, rec, calFor, prop, width, slot } ) {
 		return undefined;
 	}
 	const at = String( 1920 === width ? 1440 : width );
-	const found = nearestAgreed( { nodes, rec, calFor, read: ( cal, e ) => cal.elements?.[ `${ e.path } > ${ tail }` ]?.[ at ]?.[ prop ] } );
+	const partOf = ( cal, e ) => cal.elements?.[ `${ e.path } > ${ tail }` ]?.[ at ]?.[ prop ];
+	// A block in between paints the part where its own look draws the node's block with another value on the part than the block alone has.
+	const painter = ( name ) => {
+		const cal = calFor( name );
+		return Boolean( cal ) && indexOf( cal, name ).some( ( e ) => 1 === e.blocks.length && rec.name === e.blocks[ 0 ] && undefined !== partOf( cal, e ) && ! sameCanonical( prop, partOf( cal, e ), was ) );
+	};
+	const deeper = ( blocks, chain ) => {
+		const extra = blocksBetween( blocks, chain );
+		return null !== extra && ! extra.some( painter );
+	};
+	const found = nearestAgreed( { nodes, rec, calFor, deeper, read: partOf } );
 	return found && ! sameCanonical( prop, found.value, was ) ? found.value : undefined;
 }

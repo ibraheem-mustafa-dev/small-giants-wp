@@ -6,6 +6,9 @@
 // live glyph's ink box (its strokes' extent plus one stroke width, over its viewBox: `inkShare`) is as wide as the text's ink box,
 // measured on the draft (lib/apply-read.mjs::factsOf `ink`, the close button read as an aux element: `closeGlyph`). A read that carries
 // no measured ink is a no-setting row: the ink of a character depends on the draft's font, so none is assumed.
+// The thickness of the cross's lines (closeIconStrokeWidth) comes from the same read: the bars' declared height, or the measured thickness
+// of the text's strokes (`ink.line`). The setting is in the glyph's own viewBox units, so size and thickness are solved together (crossFit):
+// a glyph's ink is its strokes' extent at the size plus one painted line.
 import fs from 'node:fs';
 import { settle } from './apply-chrome-records.mjs';
 import { LUCIDE_FILE, svgInkExtent } from './fill-icon.mjs';
@@ -149,6 +152,31 @@ export function draftBarLength( inventory, target ) {
 	return 2 === sides.size && 1 === lengths.length && lengths[ 0 ] ? Number( lengths[ 0 ] ) : null;
 }
 
+// The height the draft's close bars share, or null: the thickness of the cross they draw.
+export function draftBarHeight( inventory, target ) {
+	const within = insideOf( inventory, target );
+	const heights = [ ...new Set( inventory.filter( ( e ) => 'span' === e.tag && /rotate\(-?45deg\)/.test( e.attrs?.style ?? '' ) && within( e ) ).map( ( e ) => /(?:^|[\s;])height:\s*([\d.]+)px/.exec( e.attrs.style )?.[ 1 ] ) ) ];
+	return 1 === heights.length && heights[ 0 ] ? Number( heights[ 0 ] ) : null;
+}
+
+// The size and line thickness at which a glyph of straight strokes draws a cross `line` px thick whose ink is `ink` px wide (a text cross) or
+// whose strokes are `bar` px long, ends included: { size, stroke } with `stroke` in the glyph's viewBox units. null where the glyph is not
+// straight strokes or the line fills the whole ink.
+export function crossFit( { svg, ink = null, bar = null, line } ) {
+	const tag = /<svg\b[^>]*>/i.exec( svg ?? '' )?.[ 0 ] ?? '';
+	const box = ( attr( tag, 'viewBox' ) ?? '' ).trim().split( /[\s,]+/ ).map( Number );
+	const list = svg ? strokes( svg ) : null;
+	if ( 4 !== box.length || ! ( box[ 2 ] > 0 ) || ! list?.length || ! ( line > 0 ) ) {
+		return null;
+	}
+	const extent = ( i ) => Math.max( ...list.flatMap( ( s ) => [ s[ i ], s[ i + 2 ] ] ) ) - Math.min( ...list.flatMap( ( s ) => [ s[ i ], s[ i + 2 ] ] ) );
+	const longest = Math.max( ...list.map( ( [ a, b, c, d ] ) => Math.hypot( c - a, d - b ) ) );
+	const cap = 'butt' === ( attr( tag, 'stroke-linecap' ) ?? 'butt' ) ? 0 : line;
+	const drawn = null !== bar ? ( bar - cap ) / longest : ( ink - line ) / Math.max( extent( 0 ), extent( 1 ) );
+	const size = Math.round( drawn * box[ 2 ] * 2 ) / 2;
+	return size > 0 ? { size, stroke: Math.round( ( ( line * box[ 2 ] ) / size ) * 100 ) / 100 } : null;
+}
+
 // A button is the draft's close when its text is one cross character, or its accessible name (aria-label, title) or class says close.
 const CROSS_CHARACTER = /^[\u00d7xX\u2715\u2716\u2717\u2718\u2573\u2a2f]$/;
 const SAYS_CLOSE = /close/i;
@@ -172,36 +200,45 @@ export function closeGlyph( { target, clientData } ) {
 const TIER_NAMES = Object.fromEntries( [ [ 0, 'desktop' ], [ 1, 'tablet' ], [ 2, 'mobile' ] ].map( ( [ i, t ] ) => [ TIER_WIDTHS[ i ], t ] ) );
 
 // The size that draws the live glyph's ink as wide as the draft's text cross, per tier: { tier: px } for the tiers whose read carries a
-// measured ink width.
-function sizeByInk( { share, aux } ) {
+// measured ink width, and the line thickness of the first tier that measured one (`stroke`, one value for every device).
+function sizeByInk( { share, svg, aux } ) {
 	const read = Object.values( aux ?? {} ).find( Boolean ) ?? {};
 	const sizes = {};
+	let stroke = null;
 	for ( const [ w, tier ] of Object.entries( TIER_NAMES ) ) {
 		const ink = Number( read[ w ]?.ink?.w );
-		ink > 0 && ( sizes[ tier ] = Math.round( ( ink / share ) * 2 ) / 2 );
+		const fit = ink > 0 ? crossFit( { svg, ink, line: read[ w ].ink.line } ) : null;
+		ink > 0 && ( sizes[ tier ] = fit?.size ?? Math.round( ( ink / share ) * 2 ) / 2 );
+		stroke ??= fit?.stroke ?? null;
 	}
-	return sizes;
+	return { sizes, stroke };
 }
 
-// The share of its box the live close glyph's ink fills: the saved closeIcon's, the block's own Lucide x where none is saved.
-function liveShare( saved ) {
+// The row for the line thickness, or none where the read gave no line or the glyph already draws it.
+function strokeRow( { saved, target, svg, stroke } ) {
+	const own = Number( attr( /<svg\b[^>]*>/i.exec( svg )?.[ 0 ] ?? '', 'stroke-width' ) ?? 1 );
+	return null === stroke || ( undefined === saved.closeIconStrokeWidth && stroke === own ) ? [] : [ settle( { prop: 'closeIconStrokeWidth', why: `${ target.tpl } the draft's close cross is drawn with lines ${ stroke } units thick on the glyph's grid (its own are ${ own })`, saved, writes: [ { attr: 'closeIconStrokeWidth', value: `${ stroke }px` } ] } ) ];
+}
+
+// The live close glyph's svg: the saved closeIcon's, the block's own Lucide x where none is saved, or null.
+function liveSvg( saved ) {
 	const icon = saved.closeIcon ?? { source: 'lucide', name: 'x' };
-	const svg = 'custom' === icon.source ? String( icon.svg ?? '' ) : 'lucide' === icon.source ? lucideSvg( icon.name ) : null;
-	return svg ? inkShare( svg ) : null;
+	return ( 'custom' === icon.source ? String( icon.svg ?? '' ) : 'lucide' === icon.source ? lucideSvg( icon.name ) : null ) || null;
 }
 
 function textCrossSize( { saved, target, cross, aux } ) {
-	const share = liveShare( saved );
+	const svg = liveSvg( saved );
+	const share = svg ? inkShare( svg ) : null;
 	if ( ! share ) {
 		return [ { status: 'no-setting', prop: 'closeIconSize', why: `${ target.tpl } the draft draws its close cross as text; the saved closeIcon's ink share is not readable from its svg, so the size that matches the text's ink is not known` } ];
 	}
-	const sizes = sizeByInk( { share, aux } );
+	const { sizes, stroke } = sizeByInk( { share, svg, aux } );
 	if ( ! sizes.desktop ) {
 		return [ { status: 'no-setting', prop: 'closeIconSize', why: `${ target.tpl } the draft draws its close cross as text (${ cross.key }) and the read holds no measured ink for it, which depends on the draft's font` } ];
 	}
 	const value = { ...( saved.closeIconSize ?? {} ), desktop: `${ sizes.desktop }px` };
 	[ 'tablet', 'mobile' ].forEach( ( t ) => sizes[ t ] && ( sizes[ t ] !== sizes.desktop || saved.closeIconSize?.[ t ] ) && ( value[ t ] = `${ sizes[ t ] }px` ) );
-	return [ settle( { prop: 'closeIconSize', why: `${ target.tpl } the draft close cross is text (${ cross.key }) whose measured ink fills ${ ( share * 100 ).toFixed( 1 ) }% of the saved glyph's size at ${ value.desktop }`, saved, writes: [ { attr: 'closeIconSize', value } ] } ) ];
+	return [ settle( { prop: 'closeIconSize', why: `${ target.tpl } the draft close cross is text (${ cross.key }) whose measured ink fills ${ ( share * 100 ).toFixed( 1 ) }% of the saved glyph's size at ${ value.desktop }`, saved, writes: [ { attr: 'closeIconSize', value } ] } ), ...strokeRow( { saved, target, svg, stroke } ) ];
 }
 
 export function closeIconSize( { saved, target, clientData, aux } ) {
@@ -210,13 +247,14 @@ export function closeIconSize( { saved, target, clientData, aux } ) {
 		const cross = draftTextCross( clientData?.inventory ?? [], target );
 		return cross ? textCrossSize( { saved, target, cross, aux } ) : [];
 	}
-	const svg = 'custom' === saved.closeIcon?.source ? String( saved.closeIcon.svg ?? '' ) : '';
+	const svg = liveSvg( saved );
 	const per = svg ? strokeLengthPerUnit( svg ) : null;
 	if ( ! per ) {
-		return [ { status: 'no-setting', prop: 'closeIconSize', why: `${ target.tpl } the draft close glyph is two ${ bar }px bars; the saved closeIcon is not a custom svg of straight strokes, so its drawn length per pixel of size is not in the saved settings` } ];
+		return [ { status: 'no-setting', prop: 'closeIconSize', why: `${ target.tpl } the draft close glyph is two ${ bar }px bars; the close icon is not a drawing of straight strokes, so its drawn length per pixel of size is not in the saved settings` } ];
 	}
-	const px = `${ Math.round( ( bar / per ) * 2 ) / 2 }px`;
+	const fit = crossFit( { svg, bar, line: draftBarHeight( clientData?.inventory ?? [], target ) } );
+	const px = `${ fit?.size ?? Math.round( ( bar / per ) * 2 ) / 2 }px`;
 	const tiers = [ 'desktop', ...[ 'tablet', 'mobile' ].filter( ( t ) => saved.closeIconSize?.[ t ] ) ];
 	const value = { ...( saved.closeIconSize ?? {} ), ...Object.fromEntries( tiers.map( ( t ) => [ t, px ] ) ) };
-	return [ settle( { prop: 'closeIconSize', why: `${ target.tpl } the draft close bars are ${ bar }px long; the saved glyph draws ${ ( per * 100 ).toFixed( 1 ) }% of its size as stroke length, so ${ px } draws ${ bar }px`, saved, writes: [ { attr: 'closeIconSize', value } ] } ) ];
+	return [ settle( { prop: 'closeIconSize', why: `${ target.tpl } the draft close bars are ${ bar }px long; the saved glyph draws ${ ( per * 100 ).toFixed( 1 ) }% of its size as stroke length, so ${ px } draws ${ bar }px`, saved, writes: [ { attr: 'closeIconSize', value } ] } ), ...strokeRow( { saved, target, svg, stroke: fit?.stroke ?? null } ) ];
 }

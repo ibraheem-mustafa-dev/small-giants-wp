@@ -64,9 +64,9 @@ test( 'control: margin-top: auto in a block parent writes no margin even where t
 	assert.equal( topAt( r.margin, 'desktop' ), undefined, JSON.stringify( r.margin ) );
 } );
 
-test( 'control: margin-top: auto that took no space in a flex parent (computes to 0) writes no margin', () => {
+test( 'MUST FAIL: margin-top: auto that took no space at the height it was read at (a used 0px) is auto too, so a taller screen still pins the box to the foot', () => {
 	const r = run( { parent: { display: 'flex', 'flex-direction': 'column' }, top: 0, declared: { 'margin-top': 'auto' } } );
-	assert.equal( topAt( r.margin, 'desktop' ), undefined, JSON.stringify( r.margin ) );
+	assert.equal( topAt( r.margin, 'desktop' ), 'auto', JSON.stringify( r.margin ) );
 } );
 
 test( 'MUST FAIL before the fix: margin-top: auto where the draft parent is flex but the clone parent lays out as a block is not written auto', () => {

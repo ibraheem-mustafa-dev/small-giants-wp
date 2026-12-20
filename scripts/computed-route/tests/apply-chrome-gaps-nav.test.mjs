@@ -17,17 +17,19 @@ test( 'close glyph: the size draws the draft bar length from the saved svg geome
 	assert.equal( draftBarLength( inventory, { tpl: 'Root/108#0' } ), 18 );
 	const ctx = { saved: { closeIcon: { source: 'custom', svg: SVG }, closeIconSize: { desktop: '30px' } }, target: { tpl: 'Root/108#0' }, clientData: { inventory } };
 	const [ op ] = closeIconSize( ctx );
-	assert.deepEqual( [ op.status, op.writes[ 0 ].value ], [ 'op', { desktop: '26.5px' } ] );
-	assert.equal( closeIconSize( { ...ctx, saved: { ...ctx.saved, closeIconSize: { desktop: '26.5px' } } } )[ 0 ].status, 'equal' );
+	assert.deepEqual( [ op.status, op.writes[ 0 ].value ], [ 'op', { desktop: '26px' } ] );
+	assert.equal( closeIconSize( { ...ctx, saved: { ...ctx.saved, closeIconSize: { desktop: '26px' } } } )[ 0 ].status, 'equal' );
+	assert.deepEqual( closeIconSize( ctx )[ 1 ].writes, [ { attr: 'closeIconStrokeWidth', value: '2.88px' } ], '2.5px on a 30-unit glyph drawn 26px wide' );
 	const tiered = closeIconSize( { ...ctx, saved: { ...ctx.saved, closeIconSize: { desktop: '30px', mobile: '30px' } } } )[ 0 ];
-	assert.deepEqual( tiered.writes[ 0 ].value, { desktop: '26.5px', mobile: '26.5px' } );
+	assert.deepEqual( tiered.writes[ 0 ].value, { desktop: '26px', mobile: '26px' } );
 	assert.equal( chrome.decide( { ...ctx, block: 'sgs/nav-drawer', draft: {}, live: {}, aux: {}, recordsIndex: recordIndex( [], 'D' ) } ).find( ( i ) => 'closeIconSize' === i.prop ).status, 'op' );
 } );
 
-test( 'close glyph negative controls: no draft bars, a glyph that is not a straight-stroke custom svg, or bars of two lengths write nothing', () => {
+test( 'close glyph negative controls: no draft bars, a glyph that is not straight strokes, or bars of two lengths write nothing', () => {
 	const ctx = { saved: { closeIcon: { source: 'custom', svg: SVG } }, target: { tpl: 'Root/108#0' }, clientData: { inventory } };
 	assert.deepEqual( closeIconSize( { ...ctx, clientData: { inventory: inventory.slice( 0, 2 ) } } ), [] );
-	assert.equal( closeIconSize( { ...ctx, saved: { closeIcon: { source: 'lucide', name: 'x' } } } )[ 0 ].status, 'no-setting' );
+	const own = closeIconSize( { ...ctx, saved: {} } );
+	assert.deepEqual( own.map( ( r ) => r.writes[ 0 ].value ), [ { desktop: '22px' }, '2.73px' ], 'the block\'s own Lucide x is sized and thickened to the 18 by 2.5px bars' );
 	assert.equal( closeIconSize( { ...ctx, saved: { closeIcon: { source: 'custom', svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/></svg>' } } } )[ 0 ].status, 'no-setting' );
 	assert.equal( draftBarLength( [ ...inventory.slice( 0, 3 ), bar( 'Root/120#0', '-', '20px' ) ], { tpl: 'Root/108#0' } ), null );
 	assert.equal( strokeLengthPerUnit( '<svg viewBox="0 0 24 24" stroke-width="2"><path d="M18 6 6 18"/></svg>' ), Math.hypot( 12, 12 ) / 24 );

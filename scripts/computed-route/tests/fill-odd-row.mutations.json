@@ -1,0 +1,19 @@
+[
+	{"file": "lib/fill-read.mjs", "find": "rows: states, rest: odd.rest, resolveSrc", "replace": "rows: states, rest: result.declared[ width ], resolveSrc", "why": "the mark is read as the hover colour"},
+	{"file": "lib/fill-odd-row.mjs", "find": "props[ open ? 'open' : 'current' ].filter( ( x ) => copies.some( ( e ) => drawn( e, x ) ) )", "replace": "props[ open ? 'open' : 'current' ]", "why": "an undrawn border's colour is called a mark"},
+	{"file": "lib/fill-read.mjs", "find": "Object.entries( odd.looks )", "replace": "Object.entries( {} )", "why": "the marked colour is lost"},
+	{"file": "lib/fill-odd-row.mjs", "find": "\t\t\t\tsnap.styles[ p ] = v;\n", "replace": "", "why": "the marked row's colour is every row's again"},
+	{"file": "lib/fill-odd-row.mjs", "find": "snap.ownColour = v;", "replace": "", "why": "the row's own colour stays the marked one"},
+	{"file": "lib/fill-odd-row.mjs", "find": "own[ p ] = peer[ p ];", "replace": "own[ p ];", "why": "the declared read keeps the marked row's value"},
+	{"file": "lib/fill-odd-row.mjs", "find": "&& ( 'color' !== p || snap.textLines || snap.styles.color === row.odd.color )", "replace": "", "why": "a wordless row loses the colour its words show"},
+	{"file": "lib/fill-odd-row.mjs", "find": " || snap.styles.color === row.odd.color", "replace": "", "why": "a wordless row keeps the marked colour its words inherit"},
+	{"file": "lib/fill-odd-row.mjs", "find": "const MIN_ROWS = 3;", "replace": "const MIN_ROWS = 5;", "why": "a marked row of a four-row list is read as drawn"},
+	{"file": "lib/fill-odd-row.mjs", "find": ".length * 2 > copies.length", "replace": ".length > 0", "why": "rows of many colours take another row's"},
+	{"file": "lib/fill-odd-row.mjs", "find": " && ! others.some( ( e ) => at( e, p ) === at( el, p ) )", "replace": "", "why": "a look two rows share is called a mark"},
+	{"file": "lib/fill-odd-row.mjs", "find": "\t\tif ( ! row.open ) {", "replace": "\t\tif ( true ) {", "why": "an open row's colour becomes the current look"},
+	{"file": "lib/fill-read.mjs", "find": "held: ( job, state ) => marksOf( nodes.find( ( n ) => n.index === job.owner ), job.slot, state )", "replace": "held: () => [ 'color' ]", "why": "a step list's first number loses its colour"},
+	{"file": "lib/fill-odd-row.mjs", "find": "state === s.state", "replace": "s.state", "why": "a hover setting lets a row be called marked"},
+	{"file": "lib/fill-odd-row.mjs", "find": " || ( INHERITED.includes( p ) && line( t, own ) )", "replace": "", "why": "the words inside a marked link keep its colour"},
+	{"file": "lib/fill-odd-row.mjs", "find": "INHERITED.includes( p ) && line", "replace": "line", "why": "a background is held by the part above"},
+	{"file": "lib/fill-odd-row.mjs", "find": ".replace( /::[\\w-]+$/, '' )", "replace": "", "why": "a link's before layer holds no mark"}
+]

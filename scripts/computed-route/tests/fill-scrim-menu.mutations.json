@@ -1,0 +1,9 @@
+[
+	{"file": "lib/fill-scrim-menu.mjs", "find": "shown: open && ! rest", "replace": "shown: open", "why": "a layer that always covers the page counts as the menu's dimming"},
+	{"file": "lib/fill-scrim-menu.mjs", "find": "const open = verdict.ok && ( await page.evaluate( coversPage, at ) );", "replace": "const open = verdict.ok;", "why": "a drawer's own backdrop dims the menus too"},
+	{"file": "lib/fill-scrim-menu.mjs", "find": "dc === rootComponent ? ROOT_HOST : dc", "replace": "dc", "why": "the entry draft's backdrop is never found"},
+	{"file": "lib/fill-scrim-menu.mjs", "find": "if ( verdict.ok ) {", "replace": "if ( true ) {", "why": "a menu that does not open decides for the rest"},
+	{"file": "lib/fill-scrim-menu.mjs", "find": " || record.parent !== parent", "replace": "", "why": "another surface's menus are opened"},
+	{"file": "lib/fill-scrim-menu.mjs", "find": "'menu' !== record?.kind || ", "replace": "", "why": "the drawer is opened as a menu, whose backdrop always shows"},
+	{"file": "lib/fill-scrim-menu.mjs", "find": "! part || ! openers.length", "replace": "! part", "why": "a surface without menus opens a browser and reports a failed open"}
+]

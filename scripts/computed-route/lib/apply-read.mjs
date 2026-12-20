@@ -120,6 +120,23 @@ export function factsOf( { items, props, resolveSrc } ) {
 			c2d.font = `${ cs.fontStyle } ${ cs.fontWeight } ${ parseFloat( cs.fontSize ) * SCALE }px ${ cs.fontFamily }`;
 			const m = c2d.measureText( glyph );
 			ink = { w: ( m.actualBoundingBoxLeft + m.actualBoundingBoxRight ) / SCALE, h: ( m.actualBoundingBoxAscent + m.actualBoundingBoxDescent ) / SCALE };
+			// The thickness of a cross's two strokes (`line`): a row a quarter of the way down the drawn glyph crosses each arm once, and an
+			// arm's thickness is that run times the sine of the arm's slope. Absent where the row does not cross two runs of like length.
+			const font = c2d.font;
+			c2d.canvas.width = Math.ceil( ink.w * SCALE ) + 4;
+			c2d.canvas.height = Math.ceil( ink.h * SCALE ) + 4;
+			c2d.font = font;
+			c2d.fillText( glyph, m.actualBoundingBoxLeft + 2, m.actualBoundingBoxAscent + 2 );
+			const row = ink.w > 0 && ink.h > 0 ? c2d.getImageData( 0, Math.round( 2 + ( ink.h * SCALE ) / 4 ), c2d.canvas.width, 1 ).data : [];
+			const runs = [];
+			for ( let x = 0, inside = false; x < row.length / 4; x++ ) {
+				const on = row[ 4 * x + 3 ] > 127;
+				on && ( inside ? runs[ runs.length - 1 ]++ : runs.push( 1 ) );
+				inside = on;
+			}
+			if ( 2 === runs.length && Math.min( ...runs ) >= 0.7 * Math.max( ...runs ) ) {
+				ink.line = ( ( runs[ 0 ] + runs[ 1 ] ) / 2 / SCALE ) * Math.sin( Math.atan2( ink.h, ink.w ) );
+			}
 		}
 		out[ key ] = {
 			tag: el.tagName.toLowerCase(),

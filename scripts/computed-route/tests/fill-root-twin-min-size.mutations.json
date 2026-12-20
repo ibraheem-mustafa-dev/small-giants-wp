@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/fill-shared-element.mjs",
+		"find": "out.has( `min-${ p }` ) && ! rootOwn.has( p ) && ! rootOwn.has( `min-${ p }` ) && out.add( p );",
+		"replace": "out.has( `min-${ p }` ) && ! rootOwn.has( p ) && ! rootOwn.has( `min-${ p }` ) && false && out.add( p );",
+		"why": "the button's declared height stays on the wrapper, so the button renders at its own minimum"
+	},
+	{
+		"file": "lib/fill-shared-element.mjs",
+		"find": "out.has( `min-${ p }` ) && ! rootOwn.has( p ) && ! rootOwn.has( `min-${ p }` ) && out.add( p );",
+		"replace": "! rootOwn.has( p ) && ! rootOwn.has( `min-${ p }` ) && out.add( p );",
+		"why": "a part with no least width setting takes the width from the root"
+	},
+	{
+		"file": "lib/fill-shared-element.mjs",
+		"find": "out.has( `min-${ p }` ) && ! rootOwn.has( p ) && ! rootOwn.has( `min-${ p }` ) && out.add( p );",
+		"replace": "out.has( `min-${ p }` ) && ! rootOwn.has( `min-${ p }` ) && out.add( p );",
+		"why": "a root with a height setting loses its height to the part"
+	},
+	{
+		"file": "lib/fill-shared-element.mjs",
+		"find": "out.has( `min-${ p }` ) && ! rootOwn.has( p ) && ! rootOwn.has( `min-${ p }` ) && out.add( p );",
+		"replace": "out.has( `min-${ p }` ) && ! rootOwn.has( p ) && out.add( p );",
+		"why": "a root with a least height setting loses its height to the part"
+	}
+]

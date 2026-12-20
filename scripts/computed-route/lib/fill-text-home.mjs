@@ -93,6 +93,22 @@ export function textLeak( { rec, reads, target, cal, prop, state = null } ) {
 	} ) ) ?? null;
 }
 
+// inheritsHome( { cal, attr, prop, targets, target, readAt, widths } )   whether the part shows the very value the draft shows on the element the
+//   setting sits on, at every width both are read: it inherits it, so the setting written from its own element already holds it. A length
+//   in em is the same pixels on both and another number of the part's own font size (a pill's 1px spacing in its smaller count badge).
+export function inheritsHome( { cal, attr, prop, target, targets, readAt, widths } ) {
+	const c = cal?.settings?.[ attr ];
+	const at = new Set( ( c?.slots || [ c?.slot ] ).filter( Boolean ).map( LOOSE ) );
+	const shows = ( t, w ) => {
+		const s = readAt( t.id, w );
+		return s && ! s.missing ? s.styles?.[ prop ] : undefined;
+	};
+	return targets.some( ( t ) => {
+		const both = t !== target && at.has( LOOSE( t.slot ) ) && target.slot.startsWith( `${ t.slot } ` ) ? widths.filter( ( w ) => undefined !== shows( t, w ) && undefined !== shows( target, w ) ) : [];
+		return both.length > 0 && both.every( ( w ) => shows( t, w ) === shows( target, w ) );
+	} );
+}
+
 export function wordsReach( { cal, attr, prop, target, targets, readAt, widths } ) {
 	const c = cal?.settings?.[ attr ];
 	const reach = new Set( ( c?.reaches ?? [] ).map( LOOSE ) );

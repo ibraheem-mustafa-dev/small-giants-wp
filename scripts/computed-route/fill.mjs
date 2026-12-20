@@ -26,6 +26,7 @@ import { skeletonNodes, skeletonProblems, cleanTree, expandSiteInfoRows, originM
 import { keptByRef, withKept } from './lib/fill-kept.mjs';
 import { draftHashOf, stampOrigin } from './lib/origin-file.mjs';
 import { readDraft } from './lib/fill-read.mjs';
+import { markedProps } from './lib/fill-odd-row.mjs';
 import { stateOpener, readUrlOf, refusalRows, openedAt, describeWays } from './lib/fill-open.mjs';
 import { widthStateKeys } from './lib/state-reach.mjs';
 import { openerRefusals } from './lib/fill-opener-refusals.mjs';
@@ -72,6 +73,7 @@ import { factsFile, loadFacts } from './lib/fact-record.mjs';
 import { currentItemGroups } from './lib/fill-current-item.mjs';
 import { currentAttrKeys } from './lib/fill-current-attr.mjs';
 import { scrimWrites, drawerScrimBlocks } from './lib/fill-scrim.mjs';
+import { menuScrimBlocks, menuOpeners, menuShowsBackdrop } from './lib/fill-scrim-menu.mjs';
 import { widthGateWrites, maskHiddenVariants, draftThresholds, menuPanelFacts, belowBreakpointReads } from './lib/fill-width-gate.mjs';
 import { surfaceKey } from './lib/manifest-build.mjs';
 import { pictureBoxReads } from './lib/fill-picture-box.mjs';
@@ -286,7 +288,7 @@ export async function fillSurface( o ) {
 		const knownBlock = db?.prepare( 'SELECT 1 AS found FROM blocks WHERE slug = ?' );
 		const derivedSlots = deriveTargets( { nodes, calFor, m: inventory ? inventoryModel( inventory ) : null, isBlock: ( slug ) => !! knownBlock?.get( slug ), shop: { record: shopRecord, facts, rootComponent: intakeParts.rootComponent, db } } );
 		derivedSlots.derived.length && log( `derived ${ derivedSlots.derived.length } part slot(s) no finder named: ${ derivedSlots.derived.map( ( d ) => `${ d.block } #${ d.index } ${ d.slot } (${ d.kind })` ).join( '; ' ) }` );
-		const reads = await readDraft( { url: readUrl, nodes, open: o.open || null, opener, branches: branchesShown( inventory ), headless: o.headless ?? true, sweep: o.sweep ?? true, external: !! o.external, mirror: o.mirror || {}, states: vocab.rows, logicRows, currentGroups, currentAttr, log } );
+		const reads = await readDraft( { url: readUrl, nodes, open: o.open || null, opener, branches: branchesShown( inventory ), headless: o.headless ?? true, sweep: o.sweep ?? true, external: !! o.external, mirror: o.mirror || {}, states: vocab.rows, logicRows, currentGroups, currentAttr, marksOf: ( rec, slot, state ) => markedProps( rec && calFor( rec.name, rec ), slot, state ), log } );
 		// FR-48-69: a state declaration the draft never paints (intake.json `draftDefects`) is built from the code value, as a code look.
 		maskHiddenVariants( reads, nodes, facts, intakeParts.rootComponent );
 		// A picture the draft paints as a box's background is read at the block's picture part, its size and position as fit and focal.
@@ -516,8 +518,15 @@ export async function fillSurface( o ) {
 		addEntries( ledgerFile, band.ledger );
 		result.writes.push( ...band.writes );
 		result.notes.push( ...band.notes );
-		// FR-48-8: the draft's backdrop beside its drawers, written to the scrim settings of the drawers and the basket panel (lib/fill-scrim.mjs).
+		// FR-48-8: the draft's backdrop beside its drawers, written to the scrim settings of the drawers and the basket panel (lib/fill-scrim.mjs),
+		// and to the bar menu's where an open menu of this surface shows it too (lib/fill-scrim-menu.mjs).
 		const scrimBlocks = drawerScrimBlocks( db );
+		const menuBlocks = [ ...menuScrimBlocks( db ) ].filter( ( b ) => nodes.some( ( n ) => n.name === b ) );
+		const openers = menuBlocks.length ? menuOpeners( { parent: skeletonRecord?.id, skeletons: intakeData?.skeletons, records: handoffRecords, facts, rootComponent: intakeParts.rootComponent, widthKeys } ) : [];
+		const dimmed = await menuShowsBackdrop( { url: readUrl, facts, openers, rootComponent: intakeParts.rootComponent, external: !! o.external, mirror: o.mirror || {}, headless: o.headless ?? true } );
+		dimmed.note && result.notes.push( dimmed.note );
+		dimmed.note && log( `menu dimming: ${ dimmed.note }` );
+		dimmed.shown && menuBlocks.forEach( ( b ) => scrimBlocks.add( b ) );
 		const scrim = scrimWrites( { nodes, flat, refOf, facts, scrimBlocks, declares: ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ), defaultOf: ( b, a ) => JSON.parse( db.prepare( 'SELECT default_value FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a )?.default_value ?? 'null' ) } );
 		result.writes.push( ...scrim.writes );
 		result.unmapped.push( ...scrim.unmapped );

@@ -1,20 +1,32 @@
 [
  {
   "file": "lib/fill-read-collect.mjs",
-  "find": "if ( j.own || [ ...el.childNodes ].some( ( c ) => 3 === c.nodeType && '' !== c.textContent.trim() ) ) {",
+  "find": "if ( j.own || [ ...el.childNodes ].some( ( c ) => ( 3 === c.nodeType || filledIn( c ) ) && '' !== c.textContent.trim() ) ) {",
   "replace": "if ( j.own ) {",
   "why": "a paragraph beside a bold lead-in takes the lead-in's weight"
  },
  {
   "file": "lib/fill-read-collect.mjs",
-  "find": "if ( j.own || [ ...el.childNodes ].some( ( c ) => 3 === c.nodeType && '' !== c.textContent.trim() ) ) {",
+  "find": "if ( j.own || [ ...el.childNodes ].some( ( c ) => ( 3 === c.nodeType || filledIn( c ) ) && '' !== c.textContent.trim() ) ) {",
   "replace": "if ( j.own || [ ...el.childNodes ].some( ( c ) => 3 === c.nodeType ) ) {",
   "why": "whitespace between child elements counts as words of its own"
  },
  {
   "file": "lib/fill-read-collect.mjs",
-  "find": "if ( j.own || [ ...el.childNodes ].some( ( c ) => 3 === c.nodeType && '' !== c.textContent.trim() ) ) {",
+  "find": "if ( j.own || [ ...el.childNodes ].some( ( c ) => ( 3 === c.nodeType || filledIn( c ) ) && '' !== c.textContent.trim() ) ) {",
   "replace": "if ( true ) {",
   "why": "every element reads its own look, a link wrapping a styled label too"
+ },
+ {
+  "file": "lib/fill-read-collect.mjs",
+  "find": "( 3 === c.nodeType || filledIn( c ) )",
+  "replace": "3 === c.nodeType",
+  "why": "words the draft fills in from its data are no words of the element's own"
+ },
+ {
+  "file": "lib/fill-read-collect.mjs",
+  "find": " && ! c.hasAttribute( 'data-dc-tpl' );",
+  "replace": ";",
+  "why": "a span the draft draws counts as the element's own words"
  }
 ]

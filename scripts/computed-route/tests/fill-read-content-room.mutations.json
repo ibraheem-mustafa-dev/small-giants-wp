@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "room && ( snap.content = room );",
+		"replace": "",
+		"why": "the reader saves no content size, so every declared size on a part is refused"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "const spills = over > 1 && pinned",
+		"replace": "const spills = false && pinned",
+		"why": "the badge's overhang counts as the button's content"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "if ( spills && words ) {",
+		"replace": "if ( false ) {",
+		"why": "text under a hanging badge is judged by its glyphs"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "over > 1 && ! spills ? size + over : 0",
+		"replace": "0",
+		"why": "a line box taller than the box is taken to fit"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "if ( 'contents' === cs.display ) {",
+		"replace": "if ( false ) {",
+		"why": "a wrapper with no box hides its children"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "right: b.right + px( cs.marginRight )",
+		"replace": "right: b.right",
+		"why": "a child's margin takes no room"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "! [ 'absolute', 'fixed' ].includes( cs.position ) )",
+		"replace": "true )",
+		"why": "the badge's own box counts as content"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "if ( /^(inline|contents|none)$/.test( c.display ) ||",
+		"replace": "if (",
+		"why": "an inline element answers with a size it cannot hold"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "?.content?.[ axis ];",
+		"replace": "?.contents?.[ axis ];",
+		"why": "the size rule does not read the content size"
+	}
+]

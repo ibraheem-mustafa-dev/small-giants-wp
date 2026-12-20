@@ -136,3 +136,19 @@ test( 'rootDefersTo: the root leaves the grid only what no root setting paints; 
 	assert.equal( d.props.has( 'column-gap' ), false, 'the root gap setting keeps its reading' );
 	assert.equal( rootDefersTo( withGap, rec, rec.targets[ 1 ] ), null, 'only the root defers' );
 } );
+
+test( 'MUST FAIL: a part whose setting is the least height reads the height the draft declares, and the root leaves it there; a root with its own height setting keeps it', () => {
+	const TRIGGER = '.sgs-cart__trigger';
+	const ICON = `${ TRIGGER } > .sgs-cart__icon`;
+	const rec = { targets: [ { id: '0:', slot: '', finder: '.pill' }, { id: `0:${ TRIGGER }`, slot: TRIGGER, finder: '.pill' }, { id: `0:${ ICON }`, slot: ICON, finder: '.glyph' } ] };
+	const settings = { triggerSize: { slot: TRIGGER, slots: [ TRIGGER ], property: 'min-height', state: null } };
+	const of = ( more = {} ) => ( { settings: { ...settings, ...more }, discovered: {} } );
+	const part = rootTwinProps( of(), rec, rec.targets[ 1 ] );
+	assert.ok( part.has( 'height' ) && part.has( 'min-height' ), 'the button holds its 48px' );
+	assert.equal( part.has( 'width' ), false, 'no least width setting, so the width stays the root\'s' );
+	assert.ok( rootDefersTo( of(), rec, rec.targets[ 0 ] ).props.has( 'height' ), 'the root writes no height of its own' );
+	for ( const property of [ 'height', 'min-height' ] ) {
+		const own = of( { rootSize: { slot: '', slots: [ '' ], property, state: null } } );
+		assert.equal( rootTwinProps( own, rec, rec.targets[ 1 ] ).has( 'height' ), false, `a root ${ property } setting keeps the height` );
+	}
+} );

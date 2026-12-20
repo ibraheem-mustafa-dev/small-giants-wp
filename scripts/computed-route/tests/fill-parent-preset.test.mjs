@@ -10,7 +10,7 @@ import { skeletonNodes, cleanTree } from '../lib/fill-skeleton.mjs';
 import { addRefs } from '../lib/tree.mjs';
 import { openDb } from '../lib/db.mjs';
 import { baselineSourceFn, ownPaint } from '../lib/fill-resolve-state.mjs';
-import { parentPresetPaint, pathBlocks } from '../lib/fill-parent-preset.mjs';
+import { parentPresetPaint, pathBlocks, blocksBetween, reachesChildren } from '../lib/fill-parent-preset.mjs';
 
 const db = openDb();
 const THREE = [ 375, 768, 1440 ];
@@ -269,4 +269,78 @@ test( 'negative control: with no panel above, a draft row with no padding stays 
 	const left = [ ...sideRows( out, 'settled' ), ...sideRows( out, 'unmapped' ) ][ 0 ];
 	assert.ok( left, 'the row is settled or reported' );
 	assert.ok( 'equal' === left.reason || /held \(default\)/.test( left.reason ), left.reason );
+} );
+
+// The panel's own preview draws its list only inside two containers in the group; the clone's list sits straight in the group.
+const DEEP_ROOT = '.sgs-mega-panel__content > .sgs-mega-group > .sgs-container > .sgs-container > .sgs-icon-list';
+const PANEL_DEEP = ( paint = pad( '12px', '12px' ) ) => ( {
+	block: 'sgs/mega-panel',
+	elements: { '': widthsOf( BASE ), '.sgs-mega-panel__content > .sgs-mega-group': widthsOf( BASE ), [ DEEP_ROOT ]: widthsOf( BASE ), [ `${ DEEP_ROOT } > .sgs-icon-list__item:nth-of-type(1)` ]: widthsOf( paint ) },
+	pathClasses: {
+		'': [ 'wp-block-sgs-mega-panel' ],
+		'.sgs-mega-panel__content > .sgs-mega-group': [ 'wp-block-sgs-mega-group' ],
+		'.sgs-mega-panel__content > .sgs-mega-group > .sgs-container': [ 'wp-block-sgs-container' ],
+		'.sgs-mega-panel__content > .sgs-mega-group > .sgs-container > .sgs-container': [ 'wp-block-sgs-container' ],
+		[ DEEP_ROOT ]: [ 'wp-block-sgs-icon-list' ],
+	},
+	settings: {},
+	discovered: {},
+} );
+
+test( 'MUST FAIL before the fix: a look that draws the list only deeper still answers for the padding it paints on the list\'s rows', () => {
+	assert.equal( parentPresetPaint( partArgs( { calFor: partLooks( PANEL_DEEP() ) } ) ), '12px' );
+} );
+
+test( 'negative controls: a deeper path answers nothing where a block in between paints the part, where the chain is not in it, or where an exact path exists', () => {
+	const between = { ...PLAIN( 'sgs/container' ), elements: { '': widthsOf( BASE ), '.sgs-icon-list': widthsOf( BASE ), [ ITEM_OF( 1 ) ]: widthsOf( pad( '12px', '12px' ) ) }, pathClasses: { '.sgs-icon-list': [ 'wp-block-sgs-icon-list' ] } };
+	const looked = ( b ) => ( 'sgs/container' === b ? between : partLooks( PANEL_DEEP() )( b ) );
+	assert.equal( parentPresetPaint( partArgs( { calFor: looked } ) ), undefined, 'the container pads the rows, not the panel' );
+	const quiet = { ...between, elements: { ...between.elements, [ ITEM_OF( 1 ) ]: widthsOf( pad( '0px', '0px' ) ) } };
+	assert.equal( parentPresetPaint( partArgs( { calFor: ( b ) => ( 'sgs/container' === b ? quiet : looked( b ) ) } ) ), '12px', 'a container that pads nothing is no painter' );
+	const other = PART_NODES.map( ( n ) => ( 1 === n.index ? { ...n, name: 'sgs/mega-aside' } : n ) );
+	assert.equal( parentPresetPaint( partArgs( { nodes: other, rec: other[ 2 ], calFor: partLooks( PANEL_DEEP() ) } ) ), undefined, 'the look never draws a list in an aside' );
+	const both = PANEL_DEEP( pad( '30px', '30px' ) );
+	Object.assign( both.elements, PANEL_LIST().elements );
+	Object.assign( both.pathClasses, PANEL_LIST().pathClasses );
+	assert.equal( parentPresetPaint( partArgs( { calFor: partLooks( both ) } ) ), '12px', 'the exact path outranks the deeper one' );
+} );
+
+test( 'blocksBetween names the extra blocks of a deeper path, or null where it does not hold the chain', () => {
+	assert.deepEqual( blocksBetween( [ 'g', 'c', 'c', 'l' ], [ 'g', 'l' ] ), [ 'c', 'c' ] );
+	assert.deepEqual( blocksBetween( [ 'g', 'l' ], [ 'g', 'l' ] ), [] );
+	assert.equal( blocksBetween( [ 'c', 'l' ], [ 'g', 'l' ] ), null );
+	assert.equal( blocksBetween( [ 'l', 'g' ], [ 'g', 'l' ] ), null );
+	assert.equal( blocksBetween( [ 'g', 'c', 'h' ], [ 'g', 'l' ] ), null );
+} );
+
+test( 'reachesChildren: a setting on the root or on the part holding the children passes to them, one on a part beside them does not', () => {
+	const of = ( slots, cal = PANEL() ) => reachesChildren( { cal, block: 'sgs/mega-panel', slots } );
+	assert.equal( of( [ '.sgs-mega-panel__eyebrow' ] ), false );
+	assert.equal( of( [ '.sgs-mega-panel__content' ] ), true );
+	assert.equal( of( [ '' ] ), true );
+	assert.equal( of( [ '.sgs-mega-panel__eyebrow', '' ] ), true );
+	assert.equal( of( [ '.sgs-mega-panel__eyebrow' ], PLAIN( 'sgs/mega-panel' ) ), true, 'a look with no child block cannot tell' );
+} );
+
+// The Help menu: the host header passes uppercase to the panel, whose only text-transform setting paints its eyebrow.
+function runHost( groupTransform ) {
+	const skeleton = [ { name: 'sgs/mega-panel', draftRef: '.p', attributes: {}, innerBlocks: [ { name: 'sgs/mega-group', draftRef: '.g', attributes: {}, innerBlocks: [ { name: 'sgs/container', draftRef: '.c', attributes: {}, innerBlocks: [ { name: 'sgs/heading', draftRef: '.h', attributes: { level: 'h3' } } ] } ] } ] } ];
+	const tree = cleanTree( skeleton );
+	addRefs( tree, 'fx' );
+	const read = ( st = {} ) => ( { styles: { ...BASE, ...st }, layoutDisplay: 'block', pseudo: {}, rect: { x: 0, y: 0, w: 300, h: 40 }, inFlow: true, words: 'A', href: null } );
+	const text = { 'text-transform': groupTransform };
+	const widths = Object.fromEntries( FIVE.map( ( w ) => [ w, { '0:': read( text ), '1:': read( text ), '2:': read( text ), '3:': read( text ) } ] ) );
+	const panel = PANEL( { settings: { brandsEyebrowTextTransform: { slot: '.sgs-mega-panel__eyebrow', slots: [ '.sgs-mega-panel__eyebrow' ], property: 'text-transform', state: null, reachedAt: THREE, effects: [] } } } );
+	const at = ( v ) => Object.fromEntries( THREE.map( ( w ) => [ w, v ] ) );
+	const host = { menu: { inherits: { 'text-transform': at( 'uppercase' ) }, items: {} } };
+	return fillTree( { tree, nodes: skeletonNodes( skeleton ), reads: { widths, declared: {}, sweep: {}, origin: 'http://127.0.0.1:1' }, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, calFor: ( b ) => ( 'sgs/mega-panel' === b ? panel : calFor( b ) ), host, ledger: [], ledgerStates: [], origin: 'http://127.0.0.1:1' } );
+}
+
+test( 'MUST FAIL before the fix: a value the panel can write only on its eyebrow is not what its children show, so the heading writes its own', () => {
+	const out = runHost( 'none' );
+	assert.deepEqual( written( out ).map( ( w ) => w.after ), [ 'none' ], JSON.stringify( out.settled.filter( ( r ) => 'text-transform' === r.property ) ) );
+} );
+
+test( 'negative control: a heading drawn uppercase as the host passes it stays unwritten', () => {
+	assert.equal( written( runHost( 'uppercase' ) ).length, 0 );
 } );

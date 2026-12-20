@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/apply-read.mjs",
+		"find": " * Math.sin( Math.atan2( ink.h, ink.w ) );",
+		"replace": ";",
+		"why": "the slanted cut across an arm is taken as its thickness"
+	},
+	{
+		"file": "lib/apply-read.mjs",
+		"find": "if ( 2 === runs.length && Math.min(",
+		"replace": "if ( runs.length && Math.min(",
+		"why": "a character with one stroke reads a cross's line"
+	}
+]

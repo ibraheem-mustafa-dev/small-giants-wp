@@ -121,6 +121,12 @@ export function rootTwinProps( cal, rec, target ) {
 			paintedProps( s ).forEach( ( p ) => [ p, ...longhandsOf( p ) ].forEach( ( q ) => out.add( q ) ) );
 		}
 	}
+	// A part whose setting paints the least height or width holds a height or width the draft declares (lib/fill-dimensions.mjs
+	// writes it as that minimum), unless the root has a setting for either: the basket button's 48px is its trigger's, and
+	// on the root it would size a wrapper round a button that stays at its own minimum.
+	for ( const p of [ 'height', 'width' ] ) {
+		out.has( `min-${ p }` ) && ! rootOwn.has( p ) && ! rootOwn.has( `min-${ p }` ) && out.add( p );
+	}
 	// A layout mode's own box mechanics at the part (a swipe row's shadow-bleed padding and its cancelling margin) are no
 	// reading of the draft's box: the draft's padding and margin stay the root's.
 	for ( const props of Object.values( cal?.discovered || {} ) ) {

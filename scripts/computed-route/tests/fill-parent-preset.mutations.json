@@ -13,12 +13,6 @@
 	},
 	{
 		"file": "lib/fill-parent-preset.mjs",
-		"find": "e.blocks.length === chain.length && e.blocks.every( ( n, i ) => n === chain[ i ] )",
-		"replace": "e.blocks[ e.blocks.length - 1 ] === chain[ chain.length - 1 ]",
-		"why": "a path ending in the node's block matches whatever lies between: a heading in a container takes the preset"
-	},
-	{
-		"file": "lib/fill-parent-preset.mjs",
 		"find": "values.every( ( v ) => String( v ).trim() === String( values[ 0 ] ).trim() ) ) {",
 		"replace": "true ) {",
 		"why": "paths that disagree answer with the first"
@@ -72,12 +66,6 @@
 		"why": "every property is read for a part, not only the box spacing"
 	},
 	{
-		"file": "lib/fill-parent-preset.mjs",
-		"find": "read: ( cal, e ) => cal.elements?.[ `${ e.path } > ${ tail }` ]?.[ at ]?.[ prop ] } );",
-		"replace": "read: ( cal, e ) => cal.elements?.[ e.path ]?.[ at ]?.[ prop ] } );",
-		"why": "the part's own steps are left off the path, so the child's root answers for it"
-	},
-	{
 		"file": "lib/fill-resolve-state.mjs",
 		"find": "const partPreset = '' !== slot && ! slot.includes( '::' ) && st.calFor ?",
 		"replace": "const partPreset = false ?",
@@ -100,5 +88,77 @@
 		"find": "|| Object.keys( placed ).length ? null : sameBoxPart(",
 		"replace": "? null : sameBoxPart(",
 		"why": "a sibling part's own default holds the row though a block above paints the element"
+	},
+	{
+		"file": "lib/fill-parent-preset.mjs",
+		"find": "const exact = paths.filter( ( e ) => e.blocks.length === chain.length && e.blocks.every( ( n, i ) => n === chain[ i ] ) );",
+		"replace": "const exact = paths.filter( ( e ) => e.blocks[ e.blocks.length - 1 ] === chain[ chain.length - 1 ] );",
+		"why": "a path ending in the node's block matches whatever lies between: a heading in a container takes the preset"
+	},
+	{
+		"file": "lib/fill-parent-preset.mjs",
+		"find": "const partOf = ( cal, e ) => cal.elements?.[ `${ e.path } > ${ tail }` ]",
+		"replace": "const partOf = ( cal, e ) => cal.elements?.[ e.path ]",
+		"why": "the part's own steps are left off the path, so the child's root answers for it"
+	},
+	{
+		"file": "lib/fill-parent-preset.mjs",
+		"find": "const matching = exact.length || ! deeper ? exact :",
+		"replace": "const matching = exact.length || deeper ? exact :",
+		"why": "a look that draws the child only deeper answers nothing"
+	},
+	{
+		"file": "lib/fill-parent-preset.mjs",
+		"find": "const matching = exact.length || ! deeper ? exact :",
+		"replace": "const matching = ! deeper ? exact :",
+		"why": "a deeper path is weighed beside the exact one"
+	},
+	{
+		"file": "lib/fill-parent-preset.mjs",
+		"find": "return null !== extra && ! extra.some( painter );",
+		"replace": "return null !== extra;",
+		"why": "a block in between that paints the part answers for the one above it"
+	},
+	{
+		"file": "lib/fill-parent-preset.mjs",
+		"find": "&& ! sameCanonical( prop, partOf( cal, e ), was ) );",
+		"replace": ");",
+		"why": "a block in between whose look paints the part as the block alone does counts as its painter"
+	},
+	{
+		"file": "lib/fill-parent-preset.mjs",
+		"find": "return next === chain.length - 1 ? extra : null;",
+		"replace": "return extra;",
+		"why": "a path without the chain's blocks counts as holding it"
+	},
+	{
+		"file": "lib/fill-parent-preset.mjs",
+		"find": "if ( blocks.at( -1 ) !== chain.at( -1 ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a path ending on another block counts"
+	},
+	{
+		"file": "lib/fill-parent-preset.mjs",
+		"find": "slots.some( ( s ) => ! s || ",
+		"replace": "slots.some( ( s ) => ",
+		"why": "a setting on the root is not passed to the children"
+	},
+	{
+		"file": "lib/fill-parent-preset.mjs",
+		"find": "|| roots.some( ( e ) => e.path.startsWith( `${ s } > ` ) )",
+		"replace": "",
+		"why": "a setting on the part that holds the children is not passed to them"
+	},
+	{
+		"file": "lib/fill-parent-preset.mjs",
+		"find": "return ! roots.length || slots.some(",
+		"replace": "return slots.some(",
+		"why": "a look with no child block answers no"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "'gap' === res.status || ! passed ? base(",
+		"replace": "'gap' === res.status ? base(",
+		"why": "a value written on a part beside the children is taken as what they inherit"
 	}
 ]

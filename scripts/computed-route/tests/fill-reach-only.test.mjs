@@ -65,14 +65,14 @@ const MENU = {
 };
 const worded = ( styles, words ) => ( { ...snap( styles ), words, textLines: 1 } );
 
-function runMenu( { label = worded( { 'font-size': '24px' }, 'Home' ), cal = MENU } = {} ) {
+function runMenu( { label = worded( { 'font-size': '24px' }, 'Home' ), cal = MENU, link = {} } = {} ) {
 	const skeleton = [ { name: 'sgs/nav-drawer-menu', draftRef: 'menu', draftSlots: { [ LINK ]: 'link', [ NUM ]: 'num', [ LABEL ]: 'label' }, attributes: {}, innerBlocks: [] } ];
 	const nodes = skeletonNodes( skeleton );
 	const tree = cleanTree( skeleton );
 	addRefs( tree, 'ro' );
 	const widths = Object.fromEntries( [ 375, 768, 1024, 1440, 1920 ].map( ( w ) => [ w, {
 		'0:': snap( { 'font-size': '16px' } ),
-		[ `0:${ LINK }` ]: snap( { 'font-size': '14px' } ),
+		[ `0:${ LINK }` ]: snap( { 'font-size': '14px', ...link } ),
 		[ `0:${ NUM }` ]: worded( { 'font-size': '14px' }, '01' ),
 		[ `0:${ LABEL }` ]: label,
 	} ] ) );
@@ -98,6 +98,15 @@ test( 'negative controls: a label with no words of its own, another unowned text
 	assert.match( runMenu( { cal: unowned } ).out.unmapped.find( ( u ) => LABEL === u.slot && 'font-size' === u.property )?.reason ?? '', /^reach-only/, 'the number at 14px has no setting of its own: the 24px would reach it' );
 	const rooted = { ...MENU, settings: { ...MENU.settings, itemFontSize: at( [ '' ], 'font-size', [ '', LINK, NUM, LABEL ] ) } };
 	assert.match( runMenu( { cal: rooted } ).out.unmapped.find( ( u ) => LABEL === u.slot && 'font-size' === u.property )?.reason ?? '', /^reach-only/, 'a root setting reaches the text of the blocks inside it' );
+} );
+
+// A spacing set in em on the pill is the same pixels in the smaller count badge inside it, and another number of em there. Real case: Eye Care's
+// basket pill, 0.08em of 12.5px, read again as 0.091em of its badge's 11px (2026-12-20).
+test( 'MUST FAIL: a part inheriting the value of the element the setting sits on writes nothing, whatever its own font size', () => {
+	const spaced = { ...MENU, settings: { ...MENU.settings, itemLetterSpacing: at( [ LINK ], 'letter-spacing', [ LINK, NUM, LABEL ], [ 'em' ] ) } };
+	const { tree, out } = runMenu( { cal: spaced, link: { 'font-size': '12.5px', 'letter-spacing': '1px' }, label: worded( { 'font-size': '11px', 'letter-spacing': '1px' }, '3' ) } );
+	assert.ok( px( tree[ 0 ].attributes.itemLetterSpacing ).length && px( tree[ 0 ].attributes.itemLetterSpacing ).every( ( n ) => 0.08 === n ), `itemLetterSpacing ${ JSON.stringify( tree[ 0 ].attributes.itemLetterSpacing ) }` );
+	assert.equal( out.unmapped.some( ( u ) => LABEL === u.slot && 'letter-spacing' === u.property ), false );
 } );
 
 test( 'negative control: the header holding its words is still refused on the accordion\'s root typography', () => {

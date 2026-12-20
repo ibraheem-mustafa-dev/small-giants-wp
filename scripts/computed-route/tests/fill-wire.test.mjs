@@ -93,8 +93,8 @@ test( 'MUST FAIL: render-matches refuses a fixed height whose content is taller 
 } );
 
 // fillEquivalent end of render-matches: the content comes from the box's scroll height, else its children's extent.
-function overflowState( { kidH = null, scrollHeight = undefined } ) {
-	const own = { styles: { 'padding-bottom': '0px' }, rect: { x: 0, y: 0, w: 300, h: 42 }, ...( undefined !== scrollHeight ? { scrollHeight } : {} ) };
+function overflowState( { kidH = null, room = undefined } ) {
+	const own = { styles: { 'padding-bottom': '0px' }, rect: { x: 0, y: 0, w: 300, h: 42 }, ...( undefined !== room ? { content: { h: room } } : {} ) };
 	const kids = null === kidH ? [] : [ 1 ];
 	const widths = { 1440: { '0:': own, ...( null === kidH ? {} : { '1:': { styles: {}, rect: { x: 0, y: 0, w: 100, h: kidH }, inFlow: true } } ) } };
 	return {
@@ -108,9 +108,9 @@ const hooks = () => ( { baselineFn: () => () => undefined, apply: () => {}, reso
 test( 'MUST FAIL: a declared height is no minimum when the children or the scroll height overflow the box', () => {
 	const eq = ( st ) => fillEquivalent( st, st.nodes[ 0 ], st.nodes[ 0 ].targets[ 0 ], 'height', { 1440: '42px' }, hooks() );
 	assert.equal( eq( overflowState( { kidH: 60 } ) )?.condition, undefined, 'a 60px child in a 42px box overflows it' );
-	assert.equal( eq( overflowState( { scrollHeight: 60 } ) )?.condition, undefined, 'a 60px scroll height overflows the box' );
+	assert.equal( eq( overflowState( { room: 60 } ) )?.condition, undefined, '60px of content overflows the box' );
 	assert.equal( eq( overflowState( { kidH: 30 } ) ).condition, 'render-matches' );
-	assert.equal( eq( overflowState( { scrollHeight: 42 } ) ).condition, 'render-matches' );
+	assert.equal( eq( overflowState( { room: 42 } ) ).condition, 'render-matches' );
 	// The setting is resolved in the context of the element it paints: a child's parent is the parent node's layout element.
 	const st = overflowState( { kidH: 30 } );
 	Object.assign( st.reads.widths[ 1440 ][ '0:' ], { layoutDisplay: 'flex' } );

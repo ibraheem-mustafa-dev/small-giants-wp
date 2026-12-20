@@ -18,11 +18,17 @@ const HTML = `<!doctype html><html><head><meta charset="utf-8"></head><body><mai
 <a class="spaced" href="#" style="font-weight:400">
 	<span style="font-weight:700">Label</span>
 </a>
+<span class="filled" style="font-weight:700"><span class="sc-interp">Home</span></span>
+<p class="filled-mix" style="font-weight:400"><b>Vegan base:</b> <span class="sc-interp">no eggs</span></p>
+<a class="styled" href="#" style="font-weight:400"><span class="sc-interp" data-dc-tpl="9" style="font-weight:700">Label</span></a>
 </main></body></html>`;
 const TREE = [ { name: 'sgs/container', draftRef: 'main', attributes: {}, innerBlocks: [
 	{ name: 'sgs/text', draftRef: '.mix', attributes: {} },
 	{ name: 'sgs/button', draftRef: '.wrap', attributes: {} },
 	{ name: 'sgs/button', draftRef: '.spaced', attributes: {} },
+	{ name: 'sgs/text', draftRef: '.filled', attributes: {} },
+	{ name: 'sgs/text', draftRef: '.filled-mix', attributes: {} },
+	{ name: 'sgs/button', draftRef: '.styled', attributes: {} },
 ] } ];
 
 let served;
@@ -43,4 +49,16 @@ test( 'MUST FAIL: a paragraph with its own words beside a bold lead-in reads its
 test( 'negative control: a link with no words of its own keeps its label\'s look', () => {
 	assert.equal( weight( '2:' ), '700' );
 	assert.equal( weight( '3:' ), '700', 'white space around the label is no words of its own' );
+} );
+
+// The draft runtime wraps every `{{ value }}` in a bare `<span class="sc-interp">`, so a label filled from the draft's data holds no text node.
+// Real case: the Indus drawer rows (2026-12-20), whose names counted as wordless and took the row number's 14px gold style.
+test( 'MUST FAIL: words the draft fills in from its data are the element\'s own words', () => {
+	assert.equal( read.widths[ 1440 ][ '4:' ].textLines, 1 );
+	assert.equal( weight( '5:' ), '400', 'the paragraph is not bold' );
+} );
+
+test( 'negative control: a span the draft itself draws is no filled-in word, whatever its class', () => {
+	assert.equal( weight( '6:' ), '700' );
+	assert.equal( read.widths[ 1440 ][ '6:' ].textLines, undefined );
 } );

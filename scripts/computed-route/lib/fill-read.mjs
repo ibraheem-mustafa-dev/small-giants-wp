@@ -17,6 +17,7 @@ import { readStates } from './fill-state-read.mjs';
 import { readLogicStates } from './fill-logic-state.mjs';
 import { readCurrentItems } from './fill-current-item.mjs';
 import { currentAttrJobs, readCurrentAttr } from './fill-current-attr.mjs';
+import { settleOddRows } from './fill-odd-row.mjs';
 import { collectMany } from './fill-read-collect.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { glyphMarkerColour } from './fill-glyph-marker.mjs';
@@ -284,8 +285,9 @@ async function openPage( browser, devices, { url, open, opener = null, width, or
 //                         so nothing about that target's declared values there is judged (lib/fill-report.mjs::readFailureRows).
 // nodes: lib/fill-skeleton.mjs::skeletonNodes. open: the regex source of the text to click first. external: allow the
 // draft to load anything beyond its own origin (off by default, so a read is the same offline). branches: the data branches
-// the surface's inventory read (lib/fill-data-branches.mjs::branchesShown), shown on every page before it is read.
-export async function readDraft( { url, nodes, open = null, headless = true, sweep = true, external = false, mirror = {}, states = [], logicRows = [], currentGroups = [], currentAttr = { keys: [], pages: [], rootComponent: null }, opener = null, branches = [], log = () => {} } ) {
+// the surface's inventory read (lib/fill-data-branches.mjs::branchesShown), shown on every page before it is read. marksOf( node, slot, state ):
+// the paint properties the node's block can hold as a marked row's look (lib/fill-odd-row.mjs::markedProps); none given, no row is taken as marked.
+export async function readDraft( { url, nodes, open = null, headless = true, sweep = true, external = false, mirror = {}, states = [], logicRows = [], currentGroups = [], currentAttr = { keys: [], pages: [], rootComponent: null }, opener = null, branches = [], marksOf = () => [], log = () => {} } ) {
 	const { chromium, devices } = await loadChromium();
 	const origin = new URL( url ).origin;
 	// A node drawn from width alternatives reads each alternative's element too (lib/fill-read-alternates.mjs).
@@ -369,11 +371,17 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 				for ( const [ id, styles ] of Object.entries( await readExtras( page, found, extras, RESOLVE ) ) ) {
 					result.widths[ width ][ id ].styles = { ...result.widths[ width ][ id ].styles, ...styles };
 				}
+				// The one row of a repeated list the draft paints otherwise (the page on show) rests in the look the other rows share (lib/fill-odd-row.mjs).
+				const odd = await settleOddRows( { page, cdp, jobs, widths: result.widths[ width ], declared: result.declared[ width ], resolveSrc: RESOLVE, held: ( job, state ) => marksOf( nodes.find( ( n ) => n.index === job.owner ), job.slot, state ) } );
+				odd.rows.forEach( ( r ) => log( `read ${ width }px: ${ r.id } is a marked row: ${ Object.keys( r.base ).join( ', ' ) } read from the other rows` ) );
 				// Each target's state looks (FR-48-81), every target included: a state often reveals one hidden at rest.
 				if ( states.length ) {
-					result.states[ width ] = await readStates( { page, cdp, jobs, rows: states, rest: result.declared[ width ], resolveSrc: RESOLVE, log, draftTokens: true } );
+					result.states[ width ] = await readStates( { page, cdp, jobs, rows: states, rest: odd.rest, resolveSrc: RESOLVE, log, draftTokens: true } );
+					for ( const [ id, looks ] of Object.entries( odd.looks ) ) {
+						( result.states[ width ].looks[ id ] ??= [] ).push( ...looks );
+					}
 					if ( logicRows.length ) {
-						const logic = await readLogicStates( { page, cdp, jobs, rest: result.declared[ width ], logicRows, vocab: states, resolveSrc: RESOLVE, log } );
+						const logic = await readLogicStates( { page, cdp, jobs, rest: odd.rest, logicRows, vocab: states, resolveSrc: RESOLVE, log } );
 						for ( const [ id, looks ] of Object.entries( logic.looks ) ) {
 							( result.states[ width ].looks[ id ] ??= [] ).push( ...looks );
 						}

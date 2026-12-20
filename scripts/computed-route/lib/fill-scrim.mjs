@@ -41,28 +41,29 @@ export const drawerScrimBlocks = ( db ) => new Set( db.prepare(
 	"SELECT DISTINCT a.block_slug FROM block_attributes a JOIN block_attributes f ON f.block_slug = a.block_slug AND f.attr_name = 'scrimFadeDuration' AND f.css_element = 'scrim' JOIN blocks b ON b.slug = a.block_slug WHERE a.css_element = 'scrim' AND a.attr_name = 'scrimColour' AND b.category = 'sgs-interactive'"
 ).all().map( ( r ) => r.block_slug ) );
 
-// The draft's backdrop look: { colour, opacity, blur, fade } from the first `backdrop` part of the fact record's surfaces (or the first surface of kind
-// `backdrop`), or
-// null when the draft draws none. `colour` is null when the declared background is not a plain colour (a gradient, a var()).
-export function backdropLook( facts ) {
+// The draft's backdrop element: the first `backdrop` part of the fact record's surfaces, or the first surface of its own kind `backdrop` (one the
+// drawer and the menus share), { roots, ... }; null when the draft draws none.
+export function backdropPart( facts ) {
 	const els = facts?.elements || {};
-	for ( const surface of Object.values( facts?.surfaces || {} ) ) {
-		// The backdrop is a part of the drawer's surface, or a surface of its own (kind backdrop) the drawer and the menus share.
-		const part = ( surface.parts || [] ).find( ( p ) => 'backdrop' === p.kind ) ?? ( 'backdrop' === surface.kind ? surface : null );
-		const css = part ? declaredOf( els[ part.roots?.[ 0 ] ]?.template ) : null;
-		if ( ! css ) {
-			continue;
-		}
-		const hex = /^#(?:[0-9a-f]{6}|[0-9a-f]{8})$/i.test( colourHex( css[ 'background-color' ] ) ?? '' ) ? colourHex( css[ 'background-color' ] ).toLowerCase() : null;
-		const alpha = alphaOf( css[ 'background-color' ], hex );
-		const blur = String( css[ 'backdrop-filter' ] ?? '' ).match( /blur\(\s*([\d.]+(?:px|rem|em))\s*\)/ )?.[ 1 ] ?? null;
-		const fades = /\b(opacity|all)\b/.test( css[ 'transition-property' ] ?? '' );
-		// A static opacity is the backdrop's strength only when it stays: 0 is its hidden rest (a class or state shows it later),
-		// and a transitioned opacity is a rest value the open state replaces, so neither multiplies the colour's own alpha.
-		const own = undefined === css.opacity || fades || 0 === Number( css.opacity ) ? 1 : Number( css.opacity );
-		return { colour: hex ? hex.slice( 0, 7 ) : null, opacity: hex && Number.isFinite( own ) ? num( alpha * own ) : null, blur, fade: fades ? ms( css[ 'transition-duration' ] ) : null };
+	const parts = Object.values( facts?.surfaces || {} ).map( ( surface ) => ( surface.parts || [] ).find( ( p ) => 'backdrop' === p.kind ) ?? ( 'backdrop' === surface.kind ? surface : null ) );
+	return parts.find( ( part ) => part && els[ part.roots?.[ 0 ] ]?.template ) ?? null;
+}
+
+// The draft's backdrop look: { colour, opacity, blur, fade } from its backdrop element, or null when the draft draws none. `colour` is null when the declared background is not a plain colour (a gradient, a var()).
+export function backdropLook( facts ) {
+	const part = backdropPart( facts );
+	if ( ! part ) {
+		return null;
 	}
-	return null;
+	const css = declaredOf( facts.elements[ part.roots[ 0 ] ].template );
+	const hex = /^#(?:[0-9a-f]{6}|[0-9a-f]{8})$/i.test( colourHex( css[ 'background-color' ] ) ?? '' ) ? colourHex( css[ 'background-color' ] ).toLowerCase() : null;
+	const alpha = alphaOf( css[ 'background-color' ], hex );
+	const blur = String( css[ 'backdrop-filter' ] ?? '' ).match( /blur\(\s*([\d.]+(?:px|rem|em))\s*\)/ )?.[ 1 ] ?? null;
+	const fades = /\b(opacity|all)\b/.test( css[ 'transition-property' ] ?? '' );
+	// A static opacity is the backdrop's strength only when it stays: 0 is its hidden rest (a class or state shows it later),
+	// and a transitioned opacity is a rest value the open state replaces, so neither multiplies the colour's own alpha.
+	const own = undefined === css.opacity || fades || 0 === Number( css.opacity ) ? 1 : Number( css.opacity );
+	return { colour: hex ? hex.slice( 0, 7 ) : null, opacity: hex && Number.isFinite( own ) ? num( alpha * own ) : null, blur, fade: fades ? ms( css[ 'transition-duration' ] ) : null };
 }
 
 // nodes: Fill's records ({ index, name }); flat: the tree's nodes by index; refOf( node ): its ref; facts: the fact record;

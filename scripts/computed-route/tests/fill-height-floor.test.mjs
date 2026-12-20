@@ -30,7 +30,7 @@ const WIDTHS = [ 375, 768, 1440 ];
 function world( { block = 'sgs/container', own = { 375: 300, 768: 300, 1440: 300 }, declared = { 375: '300px', 768: '300px', 1440: '300px' }, scroll = { 375: 120, 768: 120, 1440: 120 }, overflow = 'visible', height = { desktop: '300px' }, parent = null, parentRead, self = {}, kids = [] } ) {
 	const flat = [ { name: block, attributes: { boxHeight: height }, ref: 'n0' } ];
 	const nodes = [ { index: 0, name: block, parent: null, node: flat[ 0 ], children: [], targets: [ { id: '0:', index: 0, slot: '', finder: 'x' } ] } ];
-	const widths = Object.fromEntries( WIDTHS.map( ( w ) => [ w, { '0:': { rect: { x: 0, y: 0, w: 400, h: own[ w ] }, tag: 'div', scrollHeight: scroll[ w ], styles: { 'overflow-y': overflow, height: `${ own[ w ] }px`, ...self } } } ] ) );
+	const widths = Object.fromEntries( WIDTHS.map( ( w ) => [ w, { '0:': { rect: { x: 0, y: 0, w: 400, h: own[ w ] }, tag: 'div', content: { h: scroll[ w ] }, styles: { 'overflow-y': overflow, height: `${ own[ w ] }px`, ...self } } } ] ) );
 	const declaredReads = Object.fromEntries( WIDTHS.map( ( w ) => [ w, { '0:': undefined === declared[ w ] ? {} : { height: declared[ w ] } } ] ) );
 	if ( parent || undefined !== parentRead ) {
 		flat.push( { name: 'sgs/container', attributes: {}, ref: 'n1' } );
@@ -117,7 +117,7 @@ test( 'a percentage, an expression or an undeclared height keeps the fixed heigh
 test( 'content of unknown height keeps the fixed height', () => {
 	const w = world( {} );
 	for ( const width of WIDTHS ) {
-		delete w.reads.widths[ width ][ '0:' ].scrollHeight;
+		delete w.reads.widths[ width ][ '0:' ].content;
 	}
 	const r = run( w );
 	assert.deepEqual( r.dropped, [] );
@@ -273,7 +273,7 @@ function slotWorld( { root, childSlots = {} } ) {
 	const flat = [ { name: 'sgs/container', attributes: { boxHeight: { desktop: '300px' } }, ref: 'n0' } ];
 	const targets = [ { id: '0:', index: 0, slot: '', finder: 'r' }, { id: '0:inner', index: 0, slot: 'inner', finder: 'i' }, ...Object.keys( childSlots ).map( ( slot ) => ( { id: `0:${ slot }`, index: 0, slot, finder: slot } ) ) ];
 	const nodes = [ { index: 0, name: 'sgs/container', parent: null, node: flat[ 0 ], children: [], targets } ];
-	const read = ( h, styles ) => ( { rect: { x: 0, y: 0, w: 400, h }, tag: 'div', scrollHeight: 120, styles } );
+	const read = ( h, styles ) => ( { rect: { x: 0, y: 0, w: 400, h }, tag: 'div', content: { h: 120 }, styles } );
 	const widths = Object.fromEntries( WIDTHS.map( ( w ) => [ w, { '0:': read( 500, root ), '0:inner': read( 300, { 'overflow-y': 'visible' } ), ...Object.fromEntries( Object.keys( childSlots ).map( ( slot ) => [ `0:${ slot }`, read( 50, {} ) ] ) ) } ] ) );
 	const declared = Object.fromEntries( WIDTHS.map( ( w ) => [ w, { '0:': {}, '0:inner': { height: '300px' }, ...Object.fromEntries( Object.entries( childSlots ).map( ( [ slot, height ] ) => [ `0:${ slot }`, { height } ] ) ) } ] ) );
 	const writes = [ { node: 'n0', index: 0, block: 'sgs/container', slot: 'inner', prop: 'height', attr: 'boxHeight', before: undefined, after: { desktop: '300px' }, widths: WIDTHS, how: 'tiers' } ];

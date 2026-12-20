@@ -90,9 +90,10 @@ export function autoMargins( { st, rec, target, snaps, cal = null } ) {
 		}
 		const declared = st.reads.declared?.[ w ]?.[ target.id ] ?? {};
 		const styles = snaps[ w ]?.styles ?? {};
-		// A declared `auto` block-axis margin that took free space here (its used px is above the sub-pixel noise) in a flex or grid parent, in the draft and in the clone.
+		// A declared `auto` block-axis margin in a flex or grid parent, in the draft and in the clone: auto at every screen height, also where the
+		// read one leaves it no free space (a used 0px), which a taller screen or a shorter list gives back.
 		for ( const prop of VERTICAL ) {
-			'auto' === String( declared[ prop ] ?? '' ).trim() && px( styles[ prop ] ) > MIN_OFFSET && SHARES_BLOCK_SPACE( free.parent ) && cloneParentShares( st, rec, w ) && out[ prop ].add( Number( w ) );
+			'auto' === String( declared[ prop ] ?? '' ).trim() && SHARES_BLOCK_SPACE( free.parent ) && cloneParentShares( st, rec, w ) && out[ prop ].add( Number( w ) );
 		}
 		if ( capCentres( cal ) && ! [ '', 'none' ].includes( String( declared[ 'max-width' ] ?? '' ).trim() ) ) {
 			continue;

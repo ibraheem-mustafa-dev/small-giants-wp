@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "lib/fill-scrim.mjs",
-		"find": "?? ( 'backdrop' === surface.kind ? surface : null );",
-		"replace": "?? null;",
+		"find": "?? ( 'backdrop' === surface.kind ? surface : null ) );",
+		"replace": "?? null );",
 		"why": "a backdrop drawn as a surface of its own gives the drawer no scrim"
 	}
 ]

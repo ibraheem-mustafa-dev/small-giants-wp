@@ -45,6 +45,50 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 		// A part of a node (a slot target) is marked, so a width alternative's own layout never descends into it (parity/lib/collect.mjs).
 		el && ! rooted.has( el ) && ! j.stampOnly && el.setAttribute( 'data-fill-part', '1' );
 	}
+	// The room an element's in-flow content takes along each axis, its own padding and border included: the span of its child
+	// boxes (a display: contents child stands for its own children) with their margins, and never less than the box plus what
+	// overflows it. Overflow an out-of-flow descendant makes (a count badge on a button's corner) is not the content's, so there
+	// the child boxes alone answer, and text of the element's own, whose line box is taller than its glyph box, gives no answer.
+	// Null for an inline element, a replaced one, a form control and a shadow host: their content is not their children.
+	const contentRoom = ( el, box ) => {
+		const c = getComputedStyle( el );
+		if ( /^(inline|contents|none)$/.test( c.display ) || el.shadowRoot || el.ownerSVGElement || /^(img|svg|video|canvas|iframe|object|embed|input|select|textarea)$/.test( el.localName ) ) {
+			return null;
+		}
+		const px = ( v ) => parseFloat( v ) || 0;
+		const boxes = [];
+		let words = false;
+		const take = ( parent ) => parent.childNodes.forEach( ( n ) => {
+			if ( 3 === n.nodeType && /\S/.test( n.data ) ) {
+				const range = document.createRange();
+				range.selectNodeContents( n );
+				boxes.push( range.getBoundingClientRect() );
+				words = true;
+			} else if ( 1 === n.nodeType ) {
+				const cs = getComputedStyle( n );
+				if ( 'contents' === cs.display ) {
+					take( n );
+				} else if ( 'none' !== cs.display && ! [ 'absolute', 'fixed' ].includes( cs.position ) ) {
+					const b = n.getBoundingClientRect();
+					boxes.push( { left: b.left - px( cs.marginLeft ), right: b.right + px( cs.marginRight ), top: b.top - px( cs.marginTop ), bottom: b.bottom + px( cs.marginBottom ) } );
+				}
+			}
+		} );
+		take( el );
+		const pinned = () => [ ...el.querySelectorAll( '*' ) ].filter( ( n ) => [ 'absolute', 'fixed' ].includes( getComputedStyle( n ).position ) ).map( ( n ) => n.getBoundingClientRect() );
+		const axis = ( near, far, edges, size, over ) => {
+			const own = edges.reduce( ( sum, p ) => sum + px( c[ p ] ), 0 );
+			const span = boxes.length ? Math.max( ...boxes.map( ( b ) => b[ far ] ) ) - Math.min( ...boxes.map( ( b ) => b[ near ] ) ) : 0;
+			const spills = over > 1 && pinned().some( ( b ) => b[ far ] > box[ far ] - px( c[ edges[ 3 ] ] ) );
+			if ( spills && words ) {
+				return null;
+			}
+			return Math.round( Math.max( span + own, over > 1 && ! spills ? size + over : 0 ) * 1000 ) / 1000;
+		};
+		const w = axis( 'left', 'right', [ 'paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth' ], box.width, el.scrollWidth - el.clientWidth );
+		const h = axis( 'top', 'bottom', [ 'paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth' ], box.height, el.scrollHeight - el.clientHeight );
+		return { ...( null === w ? {} : { w } ), ...( null === h ? {} : { h } ) };
+	};
 	for ( const j of jobs.filter( ( x ) => ! x.stampOnly ) ) {
 		const el = resolve( j.finder );
 		if ( el && null !== j.mark ) {
@@ -92,6 +136,9 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 		snap.el = place.join( '.' );
 		snap.position = getComputedStyle( el ).position;
 		snap.inFlow = ! [ 'absolute', 'fixed' ].includes( snap.position );
+		// How much room the element's own content takes (`content`, border box), so a declared size is known to hold it.
+		const room = contentRoom( el, r );
+		room && ( snap.content = room );
 		// The properties an endless animation on the element itself moves: each value read for one is a frame of that loop, never the
 		// element's resting look (lib/fill-residual-css.mjs writes no rule from it).
 		const loops = el.getAnimations().filter( ( a ) => Infinity === a.effect?.getComputedTiming().iterations ).flatMap( ( a ) => a.effect.getKeyframes().flatMap( Object.keys ) )
@@ -597,9 +644,11 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 		} else {
 			snap.marker = null;
 		}
-		// An element with words of its own (a text node directly inside it) paints its own text, whatever its first text is:
-		// `<p><b>Lead:</b> the rest</p>` is the paragraph's look, never the bold lead-in's.
-		if ( j.own || [ ...el.childNodes ].some( ( c ) => 3 === c.nodeType && '' !== c.textContent.trim() ) ) {
+		// An element with words of its own (a text node directly inside it, or the bare span the draft runtime puts around every
+		// `{{ value }}`: support.js, `sc-interp`) paints its own text, whatever its first text is: `<p><b>Lead:</b> the rest</p>` is
+		// the paragraph's look, never the bold lead-in's.
+		const filledIn = ( c ) => 1 === c.nodeType && 'sc-interp' === c.getAttribute( 'class' ) && ! c.hasAttribute( 'data-dc-tpl' );
+		if ( j.own || [ ...el.childNodes ].some( ( c ) => ( 3 === c.nodeType || filledIn( c ) ) && '' !== c.textContent.trim() ) ) {
 			const cs = getComputedStyle( el );
 			// The lines its text renders on (`textLines`): each text node's line boxes, a box starting below the line before it opening
 			// a new line (lib/fill-centred-line.mjs centres one line only).
