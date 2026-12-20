@@ -265,6 +265,12 @@
 	background-image: var(--sgs-icon-bg-hover-image, var(--sgs-si-bg-hover-gradient, none));
 }
 
+/* The icon's link on its own page (aria-current, set by view.js from the link's path): the shape takes the current background. */
+.sgs-icon--has-bg-current .sgs-icon__link[aria-current="page"] .sgs-icon__shape {
+	background-color: var(--sgs-icon-bg-current);
+	background-image: none;
+}
+
 /* With a background the theme roles flip on hover: the glyph takes the surface colour, the shape the primary. */
 .sgs-icon--has-bg .sgs-icon__link:hover .sgs-icon__shape,
 .sgs-icon--has-bg .sgs-icon__link:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-rests *)) .sgs-icon__shape,

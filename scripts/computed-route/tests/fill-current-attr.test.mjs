@@ -165,3 +165,33 @@ test( 'negative control: a link of the bar whose aria-current the draft does not
 	assert.deepEqual( looks, {}, 'Help (Bar/7) binds no aria-current, so Gifts has no current peer on the help page' );
 	assert.equal( gaps.length, 1 );
 } );
+
+// A link with no peer (the account icon beside no other bound link) is read against itself: the page that marks it current against a
+// page that does not. MUST FAIL without markSelf: the lone link ends as a gap and its current look is never written.
+test( 'MUST FAIL: a lone link is read on the page that marks it current against its own look on a page that does not', async () => {
+	const lone = ( current ) => `<!doctype html><div class="sc-host" data-sc-name="Root"><div class="sc-host" data-sc-name="Bar"><div class="cta">${ link( 7, 'Account', current ) }</div></div></div>`;
+	const keys = { elements: { 'Bar/7': FACTS.elements[ 'Bar/5' ] } };
+	const jobs = currentAttrJobs( currentAttrKeys( keys ), [ JOB( 7 ) ], 'Home' );
+	const { looks, gaps } = await read( jobs, [ '/home', '/account' ], { '/home': lone( false ), '/account': lone( true ) } );
+	assert.deepEqual( gaps, [], JSON.stringify( gaps ) );
+	assert.deepEqual( looks[ '0:7' ].map( ( l ) => [ l.states, l.declared[ 'background-color' ] ] ), [ [ [ 'current' ], 'rgb(249, 213, 211)' ] ] );
+	assert.match( looks[ '0:7' ][ 0 ].selector, /account.*itself against home/ );
+} );
+
+test( 'negative control: a lone link marked current on every page, or on none, has no look to compare and ends as a gap', async () => {
+	const lone = ( current ) => `<!doctype html><div class="sc-host" data-sc-name="Root"><div class="sc-host" data-sc-name="Bar"><div class="cta">${ link( 7, 'Account', current ) }</div></div></div>`;
+	const keys = { elements: { 'Bar/7': FACTS.elements[ 'Bar/5' ] } };
+	for ( const [ a, b ] of [ [ true, true ], [ false, false ] ] ) {
+		const { looks, gaps } = await read( currentAttrJobs( currentAttrKeys( keys ), [ JOB( 7 ) ], 'Home' ), [ '/a', '/b' ], { '/a': lone( a ), '/b': lone( b ) } );
+		assert.deepEqual( looks, {} );
+		assert.equal( gaps.length, 1 );
+	}
+} );
+
+test( 'negative control: aria-current="false" on a lone link marks no page current', async () => {
+	const keys = { elements: { 'Bar/7': FACTS.elements[ 'Bar/5' ] } };
+	const page = ( attr, bg ) => `<!doctype html><div class="sc-host" data-sc-name="Root"><div class="sc-host" data-sc-name="Bar"><div class="cta"><a data-dc-tpl="7" href="#"${ attr } style="display:block;background:${ bg }">Account</a></div></div></div>`;
+	const { looks, gaps } = await read( currentAttrJobs( currentAttrKeys( keys ), [ JOB( 7 ) ], 'Home' ), [ '/a', '/b' ], { '/a': page( ' aria-current="false"', 'rgb(249, 213, 211)' ), '/b': page( '', 'transparent' ) } );
+	assert.deepEqual( looks, {}, 'both pages are non-current, so there is no current look to read' );
+	assert.equal( gaps.length, 1 );
+} );

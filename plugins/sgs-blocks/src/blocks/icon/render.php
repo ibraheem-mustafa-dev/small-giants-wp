@@ -55,6 +55,7 @@ require_once dirname( __DIR__, 3 ) . '/includes/render-helpers.php';
 require_once dirname( __DIR__, 3 ) . '/includes/lucide-icons.php';
 require_once dirname( __DIR__, 3 ) . '/includes/wp-icons.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-icon-signed-in-dot.php';
+require_once dirname( __DIR__, 3 ) . '/includes/helpers-icon-current.php';
 
 // ── Link: Site Info first, the icon's own typed link as the fallback ─────────
 // Core resolves a bound `linkUrl` into $attributes before this runs, so a blank Site Info key leaves '' there and the
@@ -257,6 +258,12 @@ if ( $show_bg ) {
 if ( ! $show_bg && '' !== (string) ( $attributes['backgroundColourHover'] ?? '' ) ) {
 	$classes[] = 'sgs-icon--has-bg-hover';
 }
+// A background for the page's own link: the class says it is wanted, the view module marks the link (aria-current) in the browser.
+$current_wanted = sgs_icon_current_wanted( $attributes, (string) $link_url );
+if ( $current_wanted ) {
+	$classes[] = 'sgs-icon--has-bg-current';
+}
+sgs_icon_current_view_module( $current_wanted );
 if ( $show_bg || $has_border || $group_border ) {
 	$classes[] = 'sgs-icon--boxed';
 }
@@ -353,10 +360,11 @@ $root_decls = array_merge( $root_decls, $outline_decls );
 
 // Own colours: a custom property only for a value the client set.
 $own_colours = array(
-	'iconColour'            => '--sgs-icon-colour',
-	'iconColourHover'       => '--sgs-icon-colour-hover',
-	'backgroundColour'      => '--sgs-icon-bg',
-	'backgroundColourHover' => '--sgs-icon-bg-hover',
+	'iconColour'              => '--sgs-icon-colour',
+	'iconColourHover'         => '--sgs-icon-colour-hover',
+	'backgroundColour'        => '--sgs-icon-bg',
+	'backgroundColourHover'   => '--sgs-icon-bg-hover',
+	'backgroundColourCurrent' => '--sgs-icon-bg-current',
 );
 if ( $has_label ) {
 	$own_colours['labelColour']      = '--sgs-icon-label-colour';
@@ -665,7 +673,7 @@ if ( '' !== $link_url ) {
 	$output = sprintf(
 		'<a class="sgs-icon__link" href="%s"%s%s>%s%s%s</a>',
 		esc_url( $link_url ),
-		( '_blank' === $link_target ? ' target="_blank"' : '' ) . sgs_link_source_attrs_html( $link_url_source ),
+		( '_blank' === $link_target ? ' target="_blank"' : '' ) . sgs_link_source_attrs_html( $link_url_source ) . sgs_icon_current_link_attrs( $attributes, (string) $link_url ),
 		'' !== $link_rel ? ' rel="' . esc_attr( $link_rel ) . '"' : '',
 		$output,
 		$label_html,

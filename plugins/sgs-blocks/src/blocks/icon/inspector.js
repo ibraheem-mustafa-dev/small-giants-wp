@@ -228,6 +228,16 @@ export default function IconInspector( { attributes, setAttributes, state } ) {
 							} ),
 							outlineShown
 						),
+					fillRow( {
+						key: 'backgroundCurrent',
+						label: __(
+							"Background on the page's own link",
+							'sgs-blocks'
+						),
+						attrs: { base: 'backgroundColourCurrent' },
+						attributes,
+						setAttributes,
+					} ),
 					attributes.showSignedInDot &&
 						fillRow( {
 							key: 'signedInDot',

@@ -106,5 +106,29 @@
 		"find": "markPeers, [ job.component, job.tpl, MARK, job.bound ] )",
 		"replace": "markPeers, [ job.component, job.tpl, MARK ] )",
 		"why": "the reader never passes the bound elements, so only the same template element is a peer"
+	},
+	{
+		"file": "lib/fill-current-attr.mjs",
+		"find": "const side = mine.current ? 'cur' : 'oth';",
+		"replace": "const side = 'oth';",
+		"why": "the page that marks a lone item current is read as a page that does not"
+	},
+	{
+		"file": "lib/fill-current-attr.mjs",
+		"find": "\t\t\t\t\t\tawait sampleSelf( sib, job, own, resolveSrc, url );\n",
+		"replace": "",
+		"why": "an item with no peer is never read against itself"
+	},
+	{
+		"file": "lib/fill-current-attr.mjs",
+		"find": "const changed = seen?.cur && seen.oth ?",
+		"replace": "const changed = seen?.cur ?",
+		"why": "a lone item seen only as current is compared with nothing"
+	},
+	{
+		"file": "lib/fill-current-attr.mjs",
+		"find": "return { current: null !== v && '' !== v && 'false' !== v };",
+		"replace": "return { current: null !== v };",
+		"why": "an empty or false aria-current marks a lone item current"
 	}
 ]

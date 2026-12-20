@@ -108,6 +108,11 @@
 								"css:border-color-gradient": "borderColourHoverGradient",
 								"css:box-shadow": "boxShadowHover"
 							}
+						},
+						"current": {
+							"attrMap": {
+								"css:background-color": "backgroundColourCurrent"
+							}
 						}
 					},
 					"_note": "`.sgs-icon__shape`: the shape around the glyph. Colours print as --sgs-icon-* custom properties only when the client set them, so a wrapping sgs/social-icons group default (--sgs-si-*) and brand colours show through; style.css paints the theme roles last. A custom outline (hexagon, diamond, octagon, star, blob) paints no box: its inline svg.sgs-icon__outline draws the background as fill and the border as stroke. Width and height come from shapeSize, a per-device {width,height} object, so it maps as css:width and css:height (circle and the outlines use width only; height follows width while shapeSizeLinked); unset, the shape is the icon size plus 2 x spacing-20 when it has a background or border."
@@ -321,6 +326,11 @@
 		"backgroundColourHoverGradient": {
 			"type": "string",
 			"default": ""
+		},
+		"backgroundColourCurrent": {
+			"type": "string",
+			"default": "",
+			"description": "Background of the shape while the icon's link names the page being viewed (aria-current=page, set in the browser from the link's path, so a cached page stays right). Unset = the link looks the same on its own page. Needs a link (a link bound to Site Info counts)."
 		},
 		"borderWidth": {
 			"type": "object",
@@ -613,6 +623,7 @@
 	"editorScript": "file:./index.js",
 	"editorStyle": "file:./index.css",
 	"style": "file:./style-index.css",
+	"viewScriptModule": "file:./view.js",
 	"render": "file:./render.php",
 	"example": {
 		"attributes": {
