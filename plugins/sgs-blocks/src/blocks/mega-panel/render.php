@@ -282,8 +282,15 @@ $text_value = 'var(--wp--preset--color--text, #1A202C)';
 if ( '' !== $panel_bg_raw ) {
 	$panel_bg_hex = sgs_colour_hex_for_contrast( $panel_bg_raw );
 	if ( '' !== $panel_bg_hex && function_exists( 'sgs_wcag_preferred_text_colour_for_bg' ) ) {
-		$preferred_hex = sgs_resolve_palette_hex( 'text', '#1A202C' );
+		// A palette with no `text` slug (its body text colour is another slug, or an alias the stylesheet defines) keeps the
+		// `--wp--preset--color--text` token as the text colour while the fallback #1A202C passes AA on the panel; the token is the
+		// site's own text colour, where #1A202C is only the fallback of the contrast check.
+		$palette_text  = sgs_resolve_palette_hex( 'text', '' );
+		$preferred_hex = '' !== $palette_text ? $palette_text : '#1A202C';
 		$text_value    = sgs_wcag_preferred_text_colour_for_bg( $panel_bg_hex, $preferred_hex );
+		if ( '' === $palette_text && $text_value === $preferred_hex ) {
+			$text_value = 'var(--wp--preset--color--text, #1A202C)';
+		}
 	}
 }
 
