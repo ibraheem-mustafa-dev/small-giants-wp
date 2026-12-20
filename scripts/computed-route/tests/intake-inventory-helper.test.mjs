@@ -76,6 +76,36 @@ test( 'MUST FAIL (FR-48-25): the two helper records are recognised as the sheen 
 	assert.deepEqual( found.map( ( b ) => b.effects[ 0 ].values.duration ).sort(), [ 650, 750 ] );
 } );
 
+// Indus's hero zoom (`hero = main.querySelector( 'section' )`, `hero.querySelector( 'image-slot' )`) was recorded on every picture of the
+// template, the mega menus' included, and one fill gave those panels the hero's zoom.
+const el = ( n, parent, tag, attrs = [] ) => ( { n, parent, tag, attrs, texts: [] } );
+const NESTED = [
+	el( '1', null, 'header' ), el( '2', '1', 'image-slot' ),
+	el( '3', null, 'main', [ [ 'ref', '{{ setMain }}' ] ] ),
+	el( '4', '3', 'sc-if' ), el( '5', '4', 'section' ), el( '6', '5', 'image-slot' ), el( '7', '5', 'image-slot' ), el( '8', '4', 'section' ), el( '9', '8', 'image-slot' ),
+	el( '10', '3', 'sc-if' ), el( '11', '10', 'section' ), el( '12', '11', 'sc-if' ), el( '13', '12', 'image-slot' ), el( '14', '11', 'image-slot' ),
+];
+const placed = ( body ) => {
+	const c = censusOf( `class Component extends DCComponent { setMain( el ) { this._main = el; } play() { ${ body } } }` );
+	c.sources[ 0 ].stamped.elements = NESTED;
+	c.rows.push( { id: 'ref@App:3', kind: 'ref', component: 'App', draftId: 'App:3', detail: { expression: 'setMain' } } );
+	return animationRecords( c ).records.filter( ( r ) => 'waapi' === r.mechanism ).map( ( r ) => r.element.template_tpl_id );
+};
+const ZOOM = "animate( [ { transform: 'scale(1.18)' }, { transform: 'scale(1)' } ], 1600 );";
+
+test( 'MUST FAIL: a query names only what its own receiver holds, and querySelector only the first match that is always there', () => {
+	assert.deepEqual( placed( `const hero = this._main.querySelector( 'section' ); const img = hero.querySelector( 'image-slot' ); img.${ ZOOM }` ), [ [ '6', '13', '14' ] ], 'each page\'s first section, its first picture, and the one after a picture that may be absent' );
+	assert.deepEqual( placed( `this._main.querySelectorAll( 'image-slot' ).forEach( ( i ) => { i.${ ZOOM } } );` ), [ [ '6', '7', '9', '13', '14' ] ], 'every picture inside main, none of the header\'s' );
+} );
+
+test( 'a query on the document, on an unresolved receiver, or whose receiver holds none of the matches keeps every match (control)', () => {
+	const all = [ '2', '6', '7', '9', '13', '14' ];
+	assert.deepEqual( placed( `const i = document.querySelector( 'image-slot' ); i.${ ZOOM }` ), [ all ] );
+	assert.deepEqual( placed( `const i = this._other.querySelector( 'image-slot' ); i.${ ZOOM }` ), [ all ] );
+	assert.deepEqual( placed( `const s = document.querySelector( 'image-slot' ).querySelector( 'section' ); s.${ ZOOM }` ), [ [ '5', '8', '11' ] ] );
+	assert.deepEqual( placed( `const i = ( this._main || this._other ).querySelector( 'image-slot' ); i.${ ZOOM }` ), [ all ], 'a receiver known only in part proves nothing' );
+} );
+
 test( 'the leave branch beside it stays a pointer leave (control)', () => {
 	const rec = animationRecords( censusOf( TWO_SITES ) ).records.find( ( r ) => 'js-style-write' === r.mechanism && r.properties.some( ( q ) => 'translate' === q.property ) );
 	assert.equal( rec.trigger.type, 'pointer-leave', rec.trigger.detail );

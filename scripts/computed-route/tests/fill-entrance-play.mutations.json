@@ -1,5 +1,6 @@
 [
 	{"file": "../parity/lib/entrances.mjs", "find": "undefined === a.transitionProperty && a.effect", "replace": "a.effect", "why": "a transition's delay would count as an entrance's"},
 	{"file": "../parity/lib/entrances.mjs", "find": "return 1 === delays.length ? delays[ 0 ] : null;", "replace": "return delays[ 0 ] ?? null;", "why": "two animations that start apart would give one of their delays"},
-	{"file": "lib/fill-entrance.mjs", "find": "playDelay: raw.playDelay ?? null,", "replace": "playDelay: null,", "why": "the delay read from the animation would be lost"}
+	{"file": "lib/fill-entrance.mjs", "find": "playDelay: raw.playDelay ?? null,", "replace": "playDelay: null,", "why": "the delay read from the animation would be lost"},
+	{"file": "../parity/lib/entrances.mjs", "find": "let t0 = Infinity;\n\tlet lastScroll = Infinity;", "replace": "let t0 = performance.now();\n\tlet lastScroll = t0;", "why": "the window runs out while a slow page is still opening its surface"}
 ]

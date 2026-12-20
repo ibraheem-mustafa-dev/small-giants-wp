@@ -12,7 +12,11 @@
 	{ "file": "lib/intake-inventory-target.mjs", "find": "\t\t\tconst n = resolveArg( p, x.value, path );", "replace": "\t\t\tconst n = x.value;", "why": "an option value forwarded as a parameter keeps the parameter name" },
 	{ "file": "lib/intake-inventory-target.mjs", "find": "rule: 'an element created in code', created: true };", "replace": "rule: 'an element created in code', created: false };", "why": "a created element is never placed by its host" },
 	{ "file": "lib/intake-inventory-target.mjs", "find": "const into = t.created ? insertedInto( p, call.callee.object, path ) : null;", "replace": "const into = null;", "why": "the host is never named" },
-	{ "file": "lib/intake-inventory-code.mjs", "find": "\t\tif ( tracksNew( p, a, node ) ) {", "replace": "\t\tif ( false ) {", "why": "the branch that tracks the element just hit is a pointer leave" },
-	{ "file": "lib/intake-inventory-code.mjs", "find": "reads.has( n.right.name );\n\t} );\n\treturn hit;", "replace": "reads.has( n.right.name );\n\t} );\n\treturn true;", "why": "every tracked-element guard, the leave branch included, runs as the pointer arrives" },
-	{ "file": "lib/intake-inventory-code.mjs", "find": " && reads.has( n.right.name );", "replace": ";", "why": "a branch that tracks the new element but acts on another element counts as the pointer arriving" }
+	{ "file": "lib/intake-inventory-trigger.mjs", "find": "\t\tif ( tracksNew( p, a, node ) ) {", "replace": "\t\tif ( false ) {", "why": "the branch that tracks the element just hit is a pointer leave" },
+	{ "file": "lib/intake-inventory-trigger.mjs", "find": "reads.has( n.right.name );\n\t} );\n\treturn hit;", "replace": "reads.has( n.right.name );\n\t} );\n\treturn true;", "why": "every tracked-element guard, the leave branch included, runs as the pointer arrives" },
+	{ "file": "lib/intake-inventory-trigger.mjs", "find": " && reads.has( n.right.name );", "replace": ";", "why": "a branch that tracks the new element but acts on another element counts as the pointer arriving" },
+	{ "file": "lib/intake-inventory-target.mjs", "find": "const tpl = queriedWithin( { model, comp, expr, depth, path, src, found: m } );", "replace": "const tpl = m.tpl;", "why": "a query names every match in the template, whatever its receiver holds" },
+	{ "file": "lib/intake-inventory-target.mjs", "find": "|| found.rule || first( x, i )", "replace": "|| true", "why": "querySelector names every match, not the first that is always there" },
+	{ "file": "lib/intake-inventory-target.mjs", "find": "every( ( g ) => x.gates.has( g ) )", "replace": "every( () => true )", "why": "a match after one that may be absent is dropped" },
+	{ "file": "lib/intake-inventory-target.mjs", "find": "|| base.partial ||", "replace": "||", "why": "a receiver known only in part narrows the matches" }
 ]

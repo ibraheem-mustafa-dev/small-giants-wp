@@ -40,6 +40,45 @@ function refFields( model, comp ) {
 	return out;
 }
 
+// The matches of a query that its own receiver can reach. `hero.querySelector( 'img' )` names the pictures inside `hero`, never every
+// picture of the template: when the receiver resolves to stamped elements of the same source (every one it can be), only their
+// descendants stay. `querySelector` returns one element, the first in document order, so a match is dropped too when an earlier one
+// is on the page whenever it is (no `sc-if` or `sc-for` around the earlier that is not also around the later). A selector matched on
+// its last compound only (`rule`) is not proof that the earlier one matches. With no receiver to go by, or none of the matches inside
+// it (they sit in a component it holds), the matches stay as they are.
+function queriedWithin( { model, comp, expr, depth, path, src, found } ) {
+	const query = prop( expr.callee );
+	const on = expr.callee.object;
+	if ( ! /^querySelector(All)?$/.test( query ) || ! on || /^(document|window)$/.test( on.name ?? '' ) ) {
+		return found.tpl;
+	}
+	const base = targetOf( model, comp, on, depth + 1, path );
+	if ( ! base.tpl.length || base.partial || base.comp !== src.component ) {
+		return found.tpl;
+	}
+	const elements = src.stamped.elements;
+	const byN = new Map( elements.map( ( e ) => [ e.n, e ] ) );
+	// The conditions and loops between an element and `root`, or null when `root` does not hold it.
+	const gatesUnder = ( n, root ) => {
+		const gates = new Set();
+		for ( let e = byN.get( byN.get( n )?.parent ), guard = 0; e && guard < 500; e = byN.get( e.parent ), guard++ ) {
+			if ( e.n === root ) {
+				return gates;
+			}
+			/^sc-(if|for)$/.test( e.tag ) && gates.add( e.n );
+		}
+		return null;
+	};
+	const order = elements.map( ( e ) => e.n ).filter( ( n ) => found.tpl.includes( n ) );
+	const held = new Set();
+	for ( const root of base.tpl ) {
+		const inside = order.map( ( n ) => ( { n, gates: gatesUnder( n, root ) } ) ).filter( ( x ) => x.gates );
+		const first = ( x, i ) => ! inside.slice( 0, i ).some( ( e ) => [ ...e.gates ].every( ( g ) => x.gates.has( g ) ) );
+		inside.filter( ( x, i ) => 'querySelectorAll' === query || found.rule || first( x, i ) ).forEach( ( x ) => held.add( x.n ) );
+	}
+	return held.size ? order.filter( ( n ) => held.has( n ) ) : found.tpl;
+}
+
 // The element a target expression names (METHOD.md §5.2): { tpl: [n], comp, selector, rule? }. A ref field resolves to
 // its bound element, a query string to the stamped elements it matches, a loop or local variable to what it was
 // taken from, `event.currentTarget` to the elements whose template handler runs the code; anything else keeps its
@@ -71,7 +110,8 @@ export function targetOf( model, comp, expr, depth = 0, path = null ) {
 		for ( const src of all ) {
 			const m = matchSelector( src.stamped.elements, sel );
 			if ( m.tpl.length ) {
-				return { tpl: m.tpl, comp: src.component, selector: sel, ...( m.rule ? { rule: m.rule } : {} ) };
+				const tpl = queriedWithin( { model, comp, expr, depth, path, src, found: m } );
+				return { tpl, comp: src.component, selector: sel, ...( m.rule ? { rule: m.rule } : {} ) };
 			}
 		}
 		return none( `selector ${ sel } matches no stamped template element (code-created or external)` );
@@ -94,7 +134,7 @@ export function targetOf( model, comp, expr, depth = 0, path = null ) {
 	if ( 'LogicalExpression' === expr.type && /^(\|\||\?\?)$/.test( expr.operator ) ) {
 		const sides = [ expr.left, expr.right ].map( ( x ) => targetOf( model, comp, x, depth + 1, path ) );
 		const tpl = [ ...new Set( sides.flatMap( ( x ) => x.tpl ) ) ];
-		return tpl.length ? { tpl, comp, selector: textOf( p, expr ), rule: `the element of ${ sides.filter( ( x ) => x.tpl.length ).map( ( x ) => x.selector ).join( ' or ' ) }` } : none( `resolved at runtime: ${ textOf( p, expr ) }` );
+		return tpl.length ? { tpl, comp, selector: textOf( p, expr ), ...( sides.every( ( x ) => x.tpl.length ) ? {} : { partial: true } ), rule: `the element of ${ sides.filter( ( x ) => x.tpl.length ).map( ( x ) => x.selector ).join( ' or ' ) }` } : none( `resolved at runtime: ${ textOf( p, expr ) }` );
 	}
 	// `.current` of a ref object is the element the ref is bound to.
 	if ( 'MemberExpression' === expr.type && 'current' === prop( expr ) ) {

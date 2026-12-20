@@ -303,6 +303,25 @@ test( 'MUST FAIL: entrance sampling sets the surface\'s state before it probes, 
 	}
 } );
 
+test( 'MUST FAIL: a surface that opens after the window\'s own length is still sampled: the clock starts when it is up', async () => {
+	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'fill-entrance-late-' ) );
+	fs.writeFileSync( path.join( dir, 'index.html' ), GATED_HTML );
+	const served = await serveDraft( dir );
+	try {
+		const openWith = async ( page ) => {
+			await page.waitForTimeout( 1600 );
+			await page.evaluate( () => window.openPanel() );
+			return { ok: true, reason: null };
+		};
+		for ( const sweep of [ null, { afterMs: 50, everyMs: 50, step: 0.7, settleMs: 1200 } ] ) {
+			const raw = await sampleEntrances( { url: served.url, jobs: [ { id: 'panel', finder: '.panel' } ], windowMs: 1200, sweep, opener: { state: 'open', component: 'Root', keys: {}, expect: [] }, openWith } );
+			assert.equal( shapeEntrance( raw.panel )?.trigger, 'load', `sweep ${ !! sweep }: the panel that opened late played its entrance` );
+		}
+	} finally {
+		await served.close();
+	}
+} );
+
 test( 'MUST FAIL: a state the opener reports as not open samples nothing, and its verdict is handed back so a row can name it', async () => {
 	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'fill-entrance-verdict-' ) );
 	fs.writeFileSync( path.join( dir, 'index.html' ), GATED_HTML );

@@ -29,6 +29,7 @@ import { fireScrollReveals } from './scroll-reveals.mjs';
 import { showBranches } from './fill-data-branches.mjs';
 import { setDraftState, reachDraftState, snapshotDraftState, restoreDraftState, draftStateChanged } from './intake-state.mjs';
 import { viewportAt } from './length-expression.mjs';
+import { picturesReady } from './pictures-ready.mjs';
 
 const RESOLVE = resolveFinder.toString();
 const COLLECT = collectPair.toString();
@@ -151,9 +152,17 @@ export async function readRevealed( { page, cdp = null, jobs, props, pseudo = nu
 				continue;
 			}
 			await settleAnimations( page, { floor: 120, cap: 3000 } );
+			await picturesReady( page );
 			Object.assign( out.widths, await page.evaluate( collectMany, [ g.jobs, COLLECT, RESOLVE, PAINT_SRC, props, pseudo, SCOPE_ATTR ] ) );
 			for ( const j of cdp ? g.jobs.filter( ( x ) => ! out.widths[ x.id ]?.missing ) : [] ) {
 				out.declared[ j.id ] = await declaredValues( cdp, j.finder, RESOLVE, null, { tokens: true } ).catch( () => null );
+			}
+			// What the code declares beyond Fill's list is read rendered here too, as every other target's is at rest (FR-48-8): the element
+			// exists only in this state, so a property such as `right` has no other moment to be read.
+			const shown = g.jobs.filter( ( j ) => out.declared[ j.id ] && out.widths[ j.id ]?.styles );
+			const extras = Object.fromEntries( shown.map( ( j ) => [ j.id, unreadDeclared( out.declared[ j.id ], out.widths[ j.id ].styles, props ) ] ) );
+			for ( const [ id, styles ] of Object.entries( await readExtras( page, shown, extras, RESOLVE ) ) ) {
+				out.widths[ id ].styles = { ...out.widths[ id ].styles, ...styles };
 			}
 		} finally {
 			await restoreDraftState( page, REVEAL_SLOT );
@@ -260,6 +269,8 @@ async function openPage( browser, devices, { url, open, opener = null, width, or
 	opened && await settleAnimations( page, { floor: 300 } );
 	// The data branches the surface's inventory read show for this read too (lib/fill-data-branches.mjs).
 	await showBranches( page, branches ) && await settleAnimations( page, { floor: 300 } );
+	// A picture's natural size is read with the rest, so every picture on its way has to have arrived.
+	await picturesReady( page );
 	return { ctx, page, h, opened, controls };
 }
 

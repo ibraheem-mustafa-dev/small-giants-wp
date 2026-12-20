@@ -101,8 +101,8 @@ async function sampleIn( [ rootSel, exclude, windowMs, trace, waitMs ] ) {
 
 // In-page. Starts polling every frame for every job (jobs: [{ id, finder }]) and stores a promise on window.__fillProbe
 // that resolves with { id: { seenAt, visibleAt, first, firstChange, start, secondAt, end, loop, samples, playDelay } } for each element found. With a
-// sweep, from sweep.afterMs on the page scrolls down by sweep.step of the viewport height every sweep.everyMs until it
-// reaches the bottom; the probe ends windowMs after it starts and sweep.settleMs after the last scroll, whichever is
+// sweep, from sweep.afterMs after the surface is up the page scrolls down by sweep.step of the viewport height every sweep.everyMs until it
+// reaches the bottom; the probe ends windowMs after the surface is up and sweep.settleMs after the last scroll, whichever is
 // later. `visibleAt` is the first frame the element's box meets the viewport. A pose is the element's own opacity,
 // transform, translate, scale, rotate, filter and clip-path: the block that animates is the element whose own pose
 // changes, so a child moved only by its parent's animation is not an entrance of its own.
@@ -130,9 +130,15 @@ function startProbe( [ jobs, resolveSrc, windowMs, sweep ] ) {
 		const r = el.getBoundingClientRect();
 		return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
 	};
-	const t0 = performance.now();
-	let lastScroll = t0;
+	// The clock of the window and of the sweep starts when the caller has the surface up (window.__fillProbeUp), so a page that loads
+	// slowly or a state that opens late is sampled for as long as a quick one. Poses are recorded from the first frame all the same.
+	let t0 = Infinity;
+	let lastScroll = Infinity;
 	let scrolledToEnd = ! sweep;
+	window.__fillProbeUp = () => {
+		t0 = performance.now();
+		lastScroll = t0;
+	};
 	window.__fillProbe = new Promise( ( done ) => {
 		const tick = () => {
 			const now = performance.now();
@@ -258,6 +264,7 @@ export async function sampleEntrances( page, side, cfg, { route = null, probe = 
 	if ( probe ) {
 		await page.addInitScript( startProbe, [ probe.jobs, RESOLVE, probe.windowMs, probe.sweep ] );
 		await probe.load();
+		await page.evaluate( () => window.__fillProbeUp() );
 		return page.evaluate( () => window.__fillProbe );
 	}
 	await page.reload( { waitUntil: 'domcontentloaded' } );

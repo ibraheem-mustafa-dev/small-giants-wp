@@ -28,5 +28,6 @@
 		"find": "out.unreached.push( { ids: g.jobs.map( ( j ) => j.id ), reason:",
 		"replace": "( { ids: g.jobs.map( ( j ) => j.id ), reason:",
 		"why": "a state that cannot be set is said"
-	}
+	},
+	{"file": "lib/fill-read.mjs", "find": "\t\t\t\tout.widths[ id ].styles = { ...out.widths[ id ].styles, ...styles };", "replace": "", "why": "a property the code declares beyond Fill's list is not read in the state"}
 ]

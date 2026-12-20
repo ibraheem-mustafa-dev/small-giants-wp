@@ -1,0 +1,7 @@
+[
+	{"file": "lib/pictures-ready.mjs", "find": "! img.complete && started( img ) )", "replace": "false )", "why": "no picture is waited for"},
+	{"file": "lib/pictures-ready.mjs", "find": "map( ( e ) => e.shadowRoot ).filter( Boolean )", "replace": "map( () => null ).filter( Boolean )", "why": "pictures inside a shadow root are not waited for"},
+	{"file": "lib/pictures-ready.mjs", "find": "if ( 'lazy' !== img.loading ) {", "replace": "if ( true ) {", "why": "a lazy picture the browser never starts holds the read up"},
+	{"file": "lib/pictures-ready.mjs", "find": "return img.getClientRects().length > 0 && r.top < innerHeight && r.bottom > 0;", "replace": "return false;", "why": "a lazy picture in view is not waited for"},
+	{"file": "lib/pictures-ready.mjs", "find": "img.addEventListener( 'error', done, { once: true } );", "replace": "", "why": "a picture that fails holds the read up to the cap"}
+]

@@ -39,7 +39,7 @@ async function withPage( fn ) {
 		const opts = await preparePage( page );
 		await gotoDraft( page, sb.origin, ENTRY );
 		await settleRest( page, opts );
-		await page.addStyleTag( { content: 'p.secret{color:rgb(10,20,30);padding-bottom:20px}' } );
+		await page.addStyleTag( { content: 'p.secret{color:rgb(10,20,30);padding-bottom:20px;position:absolute;right:9px}' } );
 		await fn( page, await openDevtools( page ) );
 	} finally {
 		await sb.close();
@@ -53,6 +53,7 @@ test( 'MUST FAIL WITHOUT THE REVEALED READ: a target only a state shows is read 
 		assert.ok( out.widths.secret && ! out.widths.secret.missing, 'the state renders the target' );
 		assert.equal( out.widths.secret.styles.color, 'rgb(10, 20, 30)' );
 		assert.equal( out.declared.secret?.[ 'padding-bottom' ], '20px' );
+		assert.equal( out.widths.secret.styles.right, '9px', 'what its code declares beyond the list is read rendered in the state too' );
 		assert.equal( out.widths.title, undefined, 'a target with no state is the rest read\'s, never read here' );
 		assert.deepEqual( out.unreached, [] );
 		assert.equal( await page.locator( 'p.secret' ).count(), 0, 'the state is put back' );
