@@ -74,9 +74,14 @@ export function contentParts( { parts = [], els = [], attributes = {} } ) {
 	const unmatched = takeUnmatched( [ ...left ].filter( ( f ) => plain( f ) ).map( ( name ) => ( { name, text: true } ) ), [ ...open ].filter( ( n ) => plain( n ) && alone( n ) ).map( ( key ) => ( { key } ) ) );
 	Object.entries( unmatched ).forEach( ( [ f, name ] ) => take( f, name ) );
 	left.forEach( ( f ) => byName.size && plain( f ) && fields.get( f ).forEach( ( id ) => out.reserved.add( id ) ) );
-	for ( const p of parts.filter( ( x ) => x.setting && open.has( x.setting ) && 'string' === typeof attributes[ x.setting ] && fold( attributes[ x.setting ] ) ) ) {
-		const says = els.filter( ( e ) => ! e.field && ! out.parts.has( e.id ) && fold( e.words ) === fold( attributes[ p.setting ] ) );
-		1 === says.length && out.parts.set( says[ 0 ].id, byName.get( p.setting ) );
+	// The setting a part stands for: the text setting its look prints there, else its own element name in the block's markup (the
+	// setting of that name, `.sgs-counter__label` for `label`), which is how a part's words are named where the look's text paths
+	// are not told apart (every text setting of a counter prints at one screen-reader element). The element may print a field no part
+	// took (a loop's `{{ s.l }}`): its words are the setting's value, which is the evidence.
+	const settingOf = ( x ) => x.setting ?? x.name;
+	for ( const p of parts.filter( ( x ) => settingOf( x ) && open.has( settingOf( x ) ) && 'string' === typeof attributes[ settingOf( x ) ] && fold( attributes[ settingOf( x ) ] ) ) ) {
+		const says = els.filter( ( e ) => ( ! e.field || left.has( e.field ) ) && ! out.reserved.has( e.id ) && ! out.parts.has( e.id ) && fold( e.words ) === fold( attributes[ settingOf( p ) ] ) );
+		1 === says.length && out.parts.set( says[ 0 ].id, byName.get( settingOf( p ) ) );
 	}
 	// A list setting's items (`steps: [ { number, title, description } ]`): each item field that names a part prints that part, so the
 	// one element whose words are a field's value is that part (a step's only sentence the skeleton wrote as its title is the title).

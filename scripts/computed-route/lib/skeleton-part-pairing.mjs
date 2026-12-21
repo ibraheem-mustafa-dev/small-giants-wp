@@ -374,9 +374,27 @@ export function draftKind( e, kids ) {
 	return '' === words ? 'mark' : glyphy( words ) ? 'glyph' : 'words';
 }
 
+// The elements of `elements` that lie outside the host's subtree and do not hold it (kids( element ): children in order; the host's own
+// element is never beside itself): the draft draws them next to the host, and the block that absorbed them draws them inside itself.
+// An element round the host (a product tile round the card its block reads) is the host's wrapper, never a part beside it.
+export function besideHost( host, elements, kids ) {
+	const within = ( x ) => {
+		const seen = new Set();
+		const mark = ( y ) => kids( y ).forEach( ( k ) => ! seen.has( k ) && ( seen.add( k ), mark( k ) ) );
+		mark( x );
+		return seen;
+	};
+	if ( ! host ) {
+		return [];
+	}
+	const inside = within( host );
+	return elements.filter( ( e ) => e !== host && ! inside.has( e ) && ! within( e ).has( host ) );
+}
+
 // The slots and readings of a host's absorbed elements the slot walk left. host: the block's draft element; absorbed:
 // [ { element, looks } ] (`looks: null` is an element whose paint is not in question: it pairs with the part it is whatever
-// the part's settings paint, and is read at every slot the part's settings are calibrated at); kids( element ): its children in order; isNode( element ): true for an element another skeleton node
+// the part's settings paint, and is read at every slot the part's settings are calibrated at); beside: the absorbed elements the draft draws
+// beside the host, not inside it (`besideHost`), taken as the host's children; kids( element ): its children in order; isNode( element ): true for an element another skeleton node
 // reads (its subtree is that block's); summaryRows: pair each toggle (a control holding words and a caret, or a copy of a loop
 // that has one) with the block's disclosure summary part, to be called after the ordinary pairing, whose link part a toggle
 // also fills (the settings of the two parts are calibrated apart); calibration: { elements, settings, text }; finder( element ); taken: the slots the node
@@ -386,11 +404,17 @@ export function draftKind( e, kids ) {
 // switch that draws one element's look on another part, so an element paired with the target part whose own settings paint none
 // of its looks is read at the look element's calibrated slots when those settings paint them, and the switch is returned for the
 // node to hold.
-function pairCore( { host, absorbed = [], kids, isNode = () => false, calibration = {}, finder, taken = {}, summaryRows = false, switches = [], fieldOf = () => null, attributes = {}, drawn = calibration?.elements, onePerLoop = false } ) {
+function pairCore( { host, absorbed = [], beside = [], kids, isNode = () => false, calibration = {}, finder, taken = {}, summaryRows = false, switches = [], fieldOf = () => null, attributes = {}, drawn = calibration?.elements, onePerLoop = false } ) {
 	const out = { slots: {}, paired: [], ambiguous: [], unpainted: [], pseudo: [], flat: [], switches: [], siblings: [], unmatched: [] };
 	const elements = calibration?.elements || {};
 	if ( ! host || ! absorbed.length || ! Object.keys( elements ).length ) {
 		return out;
+	}
+	// An element absorbed into the block that the draft draws beside its host, not inside it (a counter's label next to its number, which
+	// is the host's own element): the block draws it inside itself, so for the pairing it is one more child of the host, with its own subtree.
+	if ( beside.length ) {
+		const inside = kids;
+		kids = ( x ) => ( x === host ? [ ...inside( x ), ...beside.filter( ( b ) => ! inside( x ).includes( b ) ) ] : inside( x ) );
 	}
 	const model = partModel( elements, Object.values( calibration.text || {} ).map( ( x ) => x?.path ).filter( Boolean ), calibration.parts );
 	const groups = [ ...model.groups.values() ].filter( ( g ) => ! g.root && ! g.hidden );
@@ -590,6 +614,9 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 	// `::before` layer, which prints the count. The label beside such a number is never that part.
 	const counters = new Set( groups.filter( ( g ) => 'words' === g.kind && ! g.words && ! textAt.has( g.head ) && g.inside.size > 0 && [ ...g.inside ].every( ( h ) => h.endsWith( '::before' ) ) ) );
 	const rowNumber = ( e ) => 'number' === wordsClass( e.words ) && !! inControl( e ) && [ ...counters ].some( ( g ) => g.level === chain.get( e ).length ) && order.some( ( d ) => isAbove( inControl( e ), d ) && soleWords( d ) );
+	const besideTree = new Set();
+	const takeBeside = ( x ) => ! besideTree.has( x ) && ( besideTree.add( x ), kids( x ).forEach( takeBeside ) );
+	beside.forEach( takeBeside );
 	const printing = new Map();
 	const unheld = new Set();
 	for ( const level of new Set( order.map( ( e ) => chain.get( e ).length ) ) ) {
@@ -609,7 +636,9 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 		const numbered = rowNumber( e );
 		( numbered || ( soleWords( e ) && order.some( ( d ) => isAbove( inControl( e ), d ) && rowNumber( d ) ) ) ) && baseSets.set( e, numbered ? groups.filter( ( g ) => counters.has( g ) && g.level === chain.get( e ).length && suits( e, g ) ) : baseSets.get( e ).filter( ( g ) => ! counters.has( g ) ) );
 		const own = printing.get( idOf( e ) )?.filter( ( g ) => ! flowsOf( e ).every( Boolean ) || g.oof );
-		baseSets.set( e, own?.length ? own : unheld.has( idOf( e ) ) && 'control' !== kindOf.get( e ) ? [] : baseSets.get( e ).filter( ( g ) => ! shown.has( g ) ) );
+		// What the draft draws beside the host says nothing by its place or shape (a filter bar before a grid is not the grid's inner box):
+		// it is a part of the block only by what it prints, the words of one of the block's text settings.
+		baseSets.set( e, own?.length ? own : ( unheld.has( idOf( e ) ) && 'control' !== kindOf.get( e ) ) || besideTree.has( e ) ? [] : baseSets.get( e ).filter( ( g ) => ! shown.has( g ) ) );
 	}
 	// Whether a stands in every repeated item e stands in (the chain of one begins with the other's).
 	const sameItem = ( a, e ) => chain.get( e ).every( ( x, i ) => ! chain.get( a )[ i ] || chain.get( a )[ i ] === x );

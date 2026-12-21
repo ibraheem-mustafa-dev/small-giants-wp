@@ -1,0 +1,92 @@
+[
+ {
+  "file": "lib/skeleton-part-pairing.mjs",
+  "find": "kids = ( x ) => ( x === host ? [ ...inside( x ), ...beside.filter( ( b ) => ! inside( x ).includes( b ) ) ] : inside( x ) );",
+  "replace": "kids = ( x ) => inside( x );",
+  "why": "the elements beside the host are never children of it, as before"
+ },
+ {
+  "file": "lib/skeleton-part-pairing.mjs",
+  "find": "if ( beside.length ) {\n\t\tconst inside = kids;",
+  "replace": "if ( false ) {\n\t\tconst inside = kids;",
+  "why": "beside is ignored"
+ },
+ {
+  "file": "lib/skeleton-part-pairing.mjs",
+  "find": "return elements.filter( ( e ) => e !== host && ! inside.has( e ) && ! within( e ).has( host ) );",
+  "replace": "return elements.filter( ( e ) => e !== host && ! within( e ).has( host ) );",
+  "why": "an element inside the host counts as beside it"
+ },
+ {
+  "file": "lib/skeleton-part-pairing.mjs",
+  "find": "return elements.filter( ( e ) => e !== host && ! inside.has( e ) && ! within( e ).has( host ) );",
+  "replace": "return elements.filter( ( e ) => ! inside.has( e ) && ! within( e ).has( host ) );",
+  "why": "the host is beside itself"
+ },
+ {
+  "file": "lib/skeleton-part-content.mjs",
+  "find": "( ! e.field || left.has( e.field ) ) && ! out.reserved.has( e.id )",
+  "replace": "! e.field && ! out.reserved.has( e.id )",
+  "why": "an element printing a field no part took is never a setting's part by its words (the state before)"
+ },
+ {
+  "file": "lib/skeleton-part-content.mjs",
+  "find": "const settingOf = ( x ) => x.setting ?? x.name;",
+  "replace": "const settingOf = ( x ) => x.setting;",
+  "why": "a part with no text path is named by no setting"
+ },
+ {
+  "file": "lib/skeleton-part-content.mjs",
+  "find": "( ! e.field || left.has( e.field ) ) && ! out.reserved.has( e.id ) && ! out.parts.has( e.id )",
+  "replace": "( ! e.field || left.has( e.field ) ) && ! out.parts.has( e.id )",
+  "why": "an element printing content no part shows is taken by its words"
+ },
+ {
+  "file": "lib/skeleton-part-content.mjs",
+  "find": "1 === says.length && out.parts.set( says[ 0 ].id, byName.get( settingOf( p ) ) );",
+  "replace": "says.length && out.parts.set( says[ 0 ].id, byName.get( settingOf( p ) ) );",
+  "why": "two elements saying the same words choose the first"
+ },
+ {
+  "file": "lib/skeleton-part-content.mjs",
+  "find": "&& fold( e.words ) === fold( attributes[ settingOf( p ) ] ) );",
+  "replace": ");",
+  "why": "any element is a setting's part, whatever it says"
+ },
+ {
+  "file": "lib/skeleton-propose.mjs",
+  "find": "beside: besideHost( host, absorbed.filter( ( a ) => left.has( a.element.key ) ).map( ( a ) => a.element ), kidsOf ), ",
+  "replace": "",
+  "why": "the painted pairing is not told which elements lie beside the host"
+ },
+ {
+  "file": "lib/skeleton-propose.mjs",
+  "find": "beside: besideHost( host, list.map( ( a ) => a.element ), kidsOf ), ",
+  "replace": "",
+  "why": "the unpainted pairing is not told which elements lie beside the host"
+ },
+ {
+  "file": "lib/skeleton-part-pairing.mjs",
+  "find": "return elements.filter( ( e ) => e !== host && ! inside.has( e ) && ! within( e ).has( host ) );",
+  "replace": "return elements.filter( ( e ) => e !== host && ! inside.has( e ) );",
+  "why": "the element round the host is a part beside it (a product tile paired as the card's rating)"
+ },
+ {
+  "file": "lib/skeleton-part-pairing.mjs",
+  "find": "\t\tconst seen = new Set();\n\t\tconst mark = ( y ) => kids( y ).forEach( ( k ) => ! seen.has( k ) && ( seen.add( k ), mark( k ) ) );",
+  "replace": "\t\tconst seen = new Set();\n\t\tconst mark = ( y ) => kids( y ).forEach( ( k ) => ! seen.has( k ) && seen.add( k ) );",
+  "why": "only the direct children of an element are inside it"
+ },
+ {
+  "file": "lib/skeleton-part-pairing.mjs",
+  "find": "|| besideTree.has( e ) ? [] :",
+  "replace": "? [] :",
+  "why": "an element beside the host is paired by its place and shape (a filter bar read as a grid's inner box)"
+ },
+ {
+  "file": "lib/skeleton-part-pairing.mjs",
+  "find": "beside.forEach( takeBeside );",
+  "replace": "beside.forEach( ( x ) => besideTree.add( x ) );",
+  "why": "what an element beside the host holds is paired by its place and shape"
+ }
+]

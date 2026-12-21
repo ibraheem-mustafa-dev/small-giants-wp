@@ -1,0 +1,62 @@
+[
+ {
+  "file": "lib/part-derive.mjs",
+  "find": "for ( const part of ownTextParts( { n, cal, m, own, taken } ) ) {",
+  "replace": "for ( const part of [] ) {",
+  "why": "the own element is never read as a text part"
+ },
+ {
+  "file": "lib/part-derive.mjs",
+  "find": "if ( 1 !== new Set( mine.map( ( t ) => t.part ) ).size || ! others.length || ! others.every( readApart ) ) {",
+  "replace": "if ( 1 !== new Set( mine.map( ( t ) => t.part ) ).size || ! others.every( readApart ) ) {",
+  "why": "a block with one text setting alone has an own part"
+ },
+ {
+  "file": "lib/part-derive.mjs",
+  "find": "if ( 1 !== new Set( mine.map( ( t ) => t.part ) ).size || ! others.length || ! others.every( readApart ) ) {",
+  "replace": "if ( 1 !== new Set( mine.map( ( t ) => t.part ) ).size || ! others.length ) {",
+  "why": "the other text parts need not be read at elements of their own"
+ },
+ {
+  "file": "lib/part-derive.mjs",
+  "find": "if ( 1 !== new Set( mine.map( ( t ) => t.part ) ).size || ! others.length || ! others.every( readApart ) ) {",
+  "replace": "if ( 0 === mine.length || ! others.length || ! others.every( readApart ) ) {",
+  "why": "an element saying the words of two parts is the first one's"
+ },
+ {
+  "file": "lib/part-derive.mjs",
+  "find": "&& fold( m.words( m.byKey[ x.finder.tpl ] ) ) === t.words );",
+  "replace": ");",
+  "why": "any element read at the label part counts, whatever it says"
+ },
+ {
+  "file": "lib/part-derive.mjs",
+  "find": "const mine = texts.filter( ( t ) => t.words === fold( m.words( element ) ) );",
+  "replace": "const mine = texts.filter( ( t ) => true );",
+  "why": "the own element is any text setting's part, whatever it says"
+ },
+ {
+  "file": "lib/part-derive.mjs",
+  "find": "return mine[ 0 ].slots.filter( ( slot ) => ! taken.has( LOOSE( slot ) ) && ! calSameBox( cal, '', slot ) ).map( ( slot ) => ( { slot } ) );",
+  "replace": "return mine[ 0 ].slots.filter( ( slot ) => ! taken.has( LOOSE( slot ) ) ).map( ( slot ) => ( { slot } ) );",
+  "why": "a part the look draws as the root's own box is read twice"
+ },
+ {
+  "file": "lib/part-derive.mjs",
+  "find": "return mine[ 0 ].slots.filter( ( slot ) => ! taken.has( LOOSE( slot ) ) && ! calSameBox( cal, '', slot ) ).map( ( slot ) => ( { slot } ) );",
+  "replace": "return mine[ 0 ].slots.filter( ( slot ) => ! calSameBox( cal, '', slot ) ).map( ( slot ) => ( { slot } ) );",
+  "why": "a slot a target already holds is read again"
+ },
+ {
+  "file": "lib/part-derive.mjs",
+  "find": "add( part.slot, { tpl: own }, 'own-part', null, TEXT_ONLY );",
+  "replace": "add( part.slot, { tpl: own }, 'own-part' );",
+  "why": "the own part reads every property, the root's box included"
+ },
+ {
+  "file": "lib/part-derive.mjs",
+  "find": ".filter( ( slot ) => partName( slot ) === part ) : [];",
+  "replace": " : [];",
+  "why": "a setting of another part filed under the same css_element name is this part's"
+ }
+]

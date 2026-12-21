@@ -37,6 +37,10 @@
 //            elements (a step `<li>` with the number in a span and the title typed after it): that item element, read for text
 //            properties alone (`only`: font, size, weight, line height, letter spacing, case and colour), since a full read of
 //            the item would turn its padding, border and gap into the title part's settings.
+//   own-part  a text part of the block the node's own draft element is: the element prints the words of a text setting (`number`) whose
+//            part is not the root, while the node's other text parts (`label`) are each read at an element of their own (a stat's
+//            label beside its number, absorbed into the counter). The part's text look is read at the node's own element, for text
+//            properties alone (`only`), so the root no longer carries a type the part draws (lib/fill-shared-element.mjs::rootDefersTo).
 // A slot some finder already reads is left alone, and each derived target is listed with its kind for the report.
 import { LOOSE } from './resolve.mjs';
 import { calSameBox } from './fill-same-box.mjs';
@@ -44,6 +48,8 @@ import { finderKind } from './fill-skeleton.mjs';
 import { longhandsOf, paintedProps } from './css-families.mjs';
 import { markRules } from './fill-form-behaviour.mjs';
 import { attrRow, openDb } from './db.mjs';
+import { partElementSlots } from './skeleton-part-slots.mjs';
+import { partName } from './skeleton-part-content.mjs';
 import { GRAPHIC_TAGS, graphicFinder, markFinder, wrapperFinder } from './part-derive-finders.mjs';
 import { shopPartTargets } from './part-derive-shop.mjs';
 import { calibrationForNode } from './paint-state.mjs';
@@ -232,6 +238,40 @@ export function dropSharedReads( reads, nodes ) {
 	return lines;
 }
 
+// The text settings of a node that name a part of the block: [ { attr, words, part, slots } ] for each setting holding words (a string or
+// a number) whose framework-DB row names a part (`canonical_slot`) that settings of the block paint, `slots` the calibrated element
+// slots of those settings at rest (never the root, never a pseudo-element).
+function textParts( { n, cal, db } ) {
+	const out = [];
+	for ( const [ attr, value ] of Object.entries( { ...n.node?.decided, ...n.node?.attributes } ) ) {
+		const words = [ 'string', 'number' ].includes( typeof value ) ? fold( String( value ) ) : '';
+		const part = words ? db.prepare( 'SELECT canonical_slot FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( n.name, attr )?.canonical_slot : null;
+		// The part's own element is named for it in the block's markup (`.sgs-counter__number` is `number`): a setting of another part
+		// that the framework DB files under the same css_element name (a picker's label) is not this part's.
+		const slots = part ? Object.keys( partElementSlots( { db, block: n.name, part, finder: {}, calibrated: cal.settings } ).slots ).filter( ( slot ) => partName( slot ) === part ) : [];
+		slots.length && out.push( { attr, words, part, slots } );
+	}
+	return out;
+}
+
+// The text part slots the node's own draft element is: the element prints the words of one text setting, and every other text setting
+// that names a part has a part slot read at a different draft element holding that setting's words. [ { slot } ] for the own part's
+// slots no target holds yet and the look does not hold as the root's box.
+export function ownTextParts( { n, cal, m, own, taken, db = ( valueDb ??= openDb() ) } ) {
+	const element = own && m ? m.byKey[ own ] : null;
+	if ( ! element || ! cal ) {
+		return [];
+	}
+	const texts = textParts( { n, cal, db } );
+	const mine = texts.filter( ( t ) => t.words === fold( m.words( element ) ) );
+	const readApart = ( t ) => n.targets.some( ( x ) => t.slots.includes( x.slot ) && 'tpl' === finderKind( x.finder ) && m.byKey[ x.finder.tpl ] && fold( m.words( m.byKey[ x.finder.tpl ] ) ) === t.words );
+	const others = texts.filter( ( t ) => ! mine.includes( t ) );
+	if ( 1 !== new Set( mine.map( ( t ) => t.part ) ).size || ! others.length || ! others.every( readApart ) ) {
+		return [];
+	}
+	return mine[ 0 ].slots.filter( ( slot ) => ! taken.has( LOOSE( slot ) ) && ! calSameBox( cal, '', slot ) ).map( ( slot ) => ( { slot } ) );
+}
+
 // Adds each node's derived targets (lib/fill-skeleton.mjs::skeletonNodes shape) and returns what was derived and what was not:
 // { derived: [ { index, block, slot, kind } ], notes: [ text ] }. nodes: skeletonNodes; calFor: ( block ) => calibration;
 // m: the surface's inventory model (lib/skeleton-model.mjs::inventoryModel), or null (no band or host is derived); isBlock:
@@ -350,6 +390,10 @@ export function deriveSlotTargets( { nodes, calFor, m = null, isBlock = () => fa
 			add( slot, { tpl: own }, 'holder', rootOwn );
 			const onlyHolder = slotProps( cal, slot ).filter( ( p ) => ! rootOwn.includes( p ) );
 			onlyHolder.length && ( root.drop = [ ...new Set( [ ...( root.drop || [] ), ...onlyHolder ] ) ] );
+		}
+		// The text part the node's own element is, when the node's other text parts are read at elements of their own.
+		for ( const part of ownTextParts( { n, cal, m, own, taken } ) ) {
+			add( part.slot, { tpl: own }, 'own-part', null, TEXT_ONLY );
 		}
 		// A repeated item's text part the item element prints as its own bare text beside child elements.
 		const lists = [ n.node?.decided, n.node?.attributes ].flatMap( ( o ) => Object.values( o || {} ) ).filter( ( v ) => Array.isArray( v ) );
