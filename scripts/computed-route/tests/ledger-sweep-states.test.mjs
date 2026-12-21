@@ -2,8 +2,10 @@
 // states and the scrolled state (lib/ledger-states.mjs). Each has a case that must fail without the code and a negative control. Chromium on pages of its own; no site.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import http from 'node:http';
 import { expanderProbe, expanderStates, SCROLLED_STATE, declaredStates, stepsAct } from '../lib/ledger-states.mjs';
 import { statePlan, readHover, hoverDiffs, ELEMENT_STATES } from '../lib/ledger-hover.mjs';
+import { readPage } from '../lib/ledger-page.mjs';
 import { compareMotion } from '../lib/ledger-motion.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 
@@ -126,4 +128,30 @@ test( 'motion read: blocks are counted per side, moving blocks apart from still 
 	assert.equal( compareMotion( side( { a: [ 0, 400 ] } ), side( { a: null } ) ).rows.length, 1, 'animated on one side only' );
 	assert.deepEqual( compareMotion( null, null ).rows, [] );
 	assert.deepEqual( compareMotion( side( { a: [ 0, 1 ] }, [ 'a' ] ), side( { a: null }, [ 'a' ] ) ).loops, { draft: 1, live: 1 } );
+} );
+
+test( 'in Chromium: a page that has not loaded in time is asked for once more, so one stalled load does not end a run; a page that never loads still fails', async () => {
+	const { chromium } = await loadChromium();
+	const browser = await chromium.launch( { headless: true } );
+	let asked = 0;
+	const server = http.createServer( ( req, res ) => {
+		asked++;
+		if ( 1 === asked || req.url.startsWith( '/never' ) ) {
+			return; // never answered: the first ask stalls
+		}
+		res.setHeader( 'content-type', 'text/html' );
+		res.end( '<div id="t">loaded</div>' );
+	} );
+	await new Promise( ( r ) => server.listen( 0, '127.0.0.1', r ) );
+	const base = `http://127.0.0.1:${ server.address().port }`;
+	try {
+		const out = await readPage( browser, `${ base }/`, 800, [ { n: 0, finder: '#t' } ], { settleMs: 50, gotoMs: 600 } );
+		assert.equal( out[ 0 ].snap.text, 'loaded' );
+		assert.equal( asked, 2, 'asked twice: the stalled load and the retry' );
+		await assert.rejects( readPage( browser, `${ base }/never`, 800, [], { settleMs: 50, gotoMs: 600 } ), /Timeout/ );
+	} finally {
+		await browser.close();
+		server.closeAllConnections?.();
+		await new Promise( ( r ) => server.close( r ) );
+	}
 } );

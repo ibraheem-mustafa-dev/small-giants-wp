@@ -10,5 +10,6 @@
 	{ "file": "lib/ledger-states.mjs", "find": "widths: Object.keys( counts ).map( Number ).filter( ( w ) => Math.max( counts[ w ].draft ?? 0, counts[ w ].live ?? 0 ) > k ),", "replace": "widths: Object.keys( counts ).map( Number ),", "why": "an expander is read at widths with none" },
 	{ "file": "lib/ledger-states.mjs", "find": "await h.page.evaluate( ( y ) => window.scrollTo( { top: y, behavior: 'instant' } ), step.scrollY );", "replace": "", "why": "the scroll step does not scroll" },
 	{ "file": "lib/ledger-motion.mjs", "find": "moved: { draft: moved( draft ), live: moved( live ) },", "replace": "moved: { draft: 0, live: 0 },", "why": "moving blocks are not counted" },
-	{ "file": "lib/ledger-motion.mjs", "find": "rows: compareEntrances( draft, live ),", "replace": "rows: [],", "why": "the entrance rows are dropped" }
+	{ "file": "lib/ledger-motion.mjs", "find": "rows: compareEntrances( draft, live ),", "replace": "rows: [],", "why": "the entrance rows are dropped" },
+	{ "file": "lib/ledger-page.mjs", "find": "return page.goto( url, { waitUntil: 'load', timeout: gotoMs } );", "replace": "throw e;", "why": "a stalled load is not asked for again" }
 ]

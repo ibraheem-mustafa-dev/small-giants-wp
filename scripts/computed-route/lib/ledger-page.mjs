@@ -144,14 +144,20 @@ export function holdEndlessAnimations() {
 // (lib/ledger-states.mjs::stateAct), and the page then settles (`actSettleMs`); a state a page scroll would undo (an open
 // overlay) is therefore opened after the scroll, never before it.
 // `evaluate` ([ fn, arg ]) adds one in-page read after the state is reached (`__eval`).
-export async function readPage( browser, url, width, items, { settleMs = 1500, height = 900, hover = null, focus = null, active = null, prime = null, act = null, actSettleMs = 900, evaluate = null } = {} ) {
+export async function readPage( browser, url, width, items, { settleMs = 1500, height = 900, hover = null, focus = null, active = null, prime = null, act = null, actSettleMs = 900, evaluate = null, gotoMs = 90000 } = {} ) {
 	const ctx = await browser.newContext( { viewport: { width, height } } );
 	try {
 		const page = await ctx.newPage();
 		if ( prime?.length ) {
 			await primeLive( page, prime, url );
 		}
-		await page.goto( url, { waitUntil: 'load', timeout: 90000 } );
+		// A page that has not loaded in time is asked for once more: a machine shared with other runs stalls a load now and then, and one stalled load must not end a run of hundreds of reads.
+		await page.goto( url, { waitUntil: 'load', timeout: gotoMs } ).catch( ( e ) => {
+			if ( 'TimeoutError' !== e?.name ) {
+				throw e;
+			}
+			return page.goto( url, { waitUntil: 'load', timeout: gotoMs } );
+		} );
 		// A state-page draft's route travels as a `#@state/page=<route>` fragment (lib/state-route.mjs); a url without one is untouched.
 		await applyStateRoute( page );
 		await settleAfter( page, 800 );
