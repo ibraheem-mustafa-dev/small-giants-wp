@@ -1386,6 +1386,12 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							label={ __( 'Drawer', 'sgs-blocks' ) }
 						/>
 					</ToggleGroupControl>
+					<p className="sgs-mega-panel-editor-note">
+						{ __(
+							'Parts marked “Nav bar only” or “Drawer only” (in a block’s Visibility settings) show at full strength in their own preview and dimmed in the other, so both versions can be edited here.',
+							'sgs-blocks'
+						) }
+					</p>
 					<ToggleGroupControl
 						label={ __( 'Side card position', 'sgs-blocks' ) }
 						value={ drawerAsideOrder || 'last' }

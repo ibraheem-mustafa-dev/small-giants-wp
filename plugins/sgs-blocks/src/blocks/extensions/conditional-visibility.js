@@ -55,6 +55,7 @@ import {
 } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import CollapseVisibilityControl from './CollapseVisibilityControl';
+import ShowInControl from './ShowInControl';
 import CollectionEmptyConditionControl, {
 	isCollectionEmptyConditionActive,
 	collectionEmptyConditionSummary,
@@ -535,6 +536,11 @@ if ( ! window.__sgsConditionalVisibilityRegistered ) {
 								<CollapseVisibilityControl
 									clientId={ clientId }
 									value={ attributes.sgsCollapseVisibility }
+									setAttributes={ setAttributes }
+								/>
+								<ShowInControl
+									clientId={ clientId }
+									value={ attributes.sgsShowIn }
 									setAttributes={ setAttributes }
 								/>
 

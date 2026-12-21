@@ -62,6 +62,10 @@ require_once __DIR__ . '/class-sgs-breakpoints.php';
 
 add_filter( 'render_block', __NAMESPACE__ . '\\inject_device_visibility_classes', 10, 2 );
 
+// A block inside a mega panel marked "nav bar only" or "drawer only" (`sgsShowIn`) is not rendered at all in the
+// other context, so no hidden duplicate reaches the page and its CSS is never collected.
+add_filter( 'pre_render_block', __NAMESPACE__ . '\\skip_block_outside_its_mega_context', 10, 2 );
+
 // Inject the generated hide-* media queries onto the extensions stylesheet
 // (priority 20 so the sgs-extensions / sgs-extensions-editor handles are
 // already registered by class-sgs-blocks at priority 10).
@@ -127,6 +131,45 @@ function enqueue_device_visibility_editor_css(): void {
 	if ( wp_style_is( 'sgs-extensions-editor', 'enqueued' ) ) {
 		wp_add_inline_style( 'sgs-extensions-editor', device_visibility_css() );
 	}
+}
+
+/**
+ * Whether a block marked with `sgsShowIn` prints in the mega-panel context now rendering.
+ *
+ * `''` (the default) prints everywhere. `bar` prints in the nav bar's dropdown and `drawer` in the mobile nav
+ * drawer's copy of the panel. The context is the top of the stack `sgs_mega_render_item_panel()` pushes
+ * (`sgs_mega_render_context()`: `''` for the bar, `drawer` for the drawer). The setting acts only while a mega panel
+ * renders (the stack holds a context): a block printed anywhere else has no second copy to choose between and always
+ * prints. An unknown value prints everywhere.
+ *
+ * @param mixed $show_in The block's `sgsShowIn` attribute.
+ * @return bool True when the block prints.
+ */
+function mega_show_in_allows( $show_in ): bool {
+	if ( 'bar' !== $show_in && 'drawer' !== $show_in ) {
+		return true;
+	}
+	$stack = $GLOBALS['sgs_mega_render_context_stack'] ?? array();
+	if ( ! is_array( $stack ) || empty( $stack ) || ! function_exists( 'sgs_mega_render_context' ) ) {
+		return true;
+	}
+	$now = 'drawer' === \sgs_mega_render_context() ? 'drawer' : 'bar';
+	return $show_in === $now;
+}
+
+/**
+ * `pre_render_block` filter: an empty string for a block whose `sgsShowIn` is the other mega-panel context.
+ *
+ * @param string|null $pre_render   Short-circuit value so far (null: render normally).
+ * @param array       $parsed_block The parsed block (blockName, attrs, ...).
+ * @return string|null '' to drop the block, otherwise the value unchanged.
+ */
+function skip_block_outside_its_mega_context( $pre_render, $parsed_block ) {
+	if ( null !== $pre_render || ! is_array( $parsed_block ) ) {
+		return $pre_render;
+	}
+	$show_in = $parsed_block['attrs']['sgsShowIn'] ?? '';
+	return mega_show_in_allows( $show_in ) ? $pre_render : '';
 }
 
 /**

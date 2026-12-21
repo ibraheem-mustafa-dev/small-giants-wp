@@ -119,7 +119,8 @@
 				"sgsHideOnMobile": { "type": "boolean", "default": false, "role": "boolean-visibility", "css_property": "display", "css_element": "wrapper", "css_tier": "mobile" },
 				"sgsHideOnTablet": { "type": "boolean", "default": false, "role": "boolean-visibility", "css_property": "display", "css_element": "wrapper", "css_tier": "tablet" },
 				"sgsHideOnDesktop": { "type": "boolean", "default": false, "role": "boolean-visibility", "css_property": "display", "css_element": "wrapper", "css_tier": "desktop" },
-				"sgsCollapseVisibility": { "type": "string", "default": "", "role": "behaviour" }
+				"sgsCollapseVisibility": { "type": "string", "default": "", "role": "behaviour" },
+				"sgsShowIn": { "type": "string", "default": "", "role": "behaviour" }
 			}
 		},
 		{

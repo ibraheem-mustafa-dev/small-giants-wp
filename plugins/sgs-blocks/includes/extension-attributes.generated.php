@@ -718,6 +718,7 @@ return array(
 	'sgsShopToggleLook' => array( 'type' => 'string' ),
 	'sgsShopTogglePlace' => array( 'type' => 'string' ),
 	'sgsShortFormat' => array( 'type' => 'boolean' ),
+	'sgsShowIn' => array( 'type' => 'string' ),
 	'sgsSidebarWidth' => array( 'type' => 'object' ),
 	'sgsSortBackground' => array( 'type' => 'string' ),
 	'sgsSortBorderColour' => array( 'type' => array( 'string', 'object' ) ),

@@ -506,3 +506,12 @@
 .sgs-mega-panel__footer--end {
 	justify-content: flex-end;
 }
+
+/* Editor canvas: a part marked "Nav bar only" / "Drawer only" (`sgsShowIn`, class added by the editor only) is dimmed
+   while the panel previews the other context. The front end never carries these classes: the server drops the part. */
+.sgs-mega-panel--in-drawer .sgs-show-in-bar,
+.sgs-mega-panel:not(.sgs-mega-panel--in-drawer) .sgs-show-in-drawer {
+	opacity: 0.35;
+	outline: 1px dashed currentColor;
+	outline-offset: -1px;
+}

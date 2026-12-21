@@ -2,7 +2,12 @@
  * Device visibility extension — show/hide per breakpoint.
  *
  * Adds sgsHideOnMobile, sgsHideOnTablet, sgsHideOnDesktop toggles
- * to ALL Gutenberg blocks (core and SGS). Outputs CSS classes that
+ * to ALL Gutenberg blocks (core and SGS), plus `sgsShowIn` ('' | 'bar' |
+ * 'drawer'): inside a mega panel, the block prints only in the nav bar's
+ * dropdown or only in the drawer's copy of the panel. The server drops it in
+ * the other context (device-visibility.php::skip_block_outside_its_mega_context);
+ * here the editor only tags it (class `sgs-show-in-<value>`) so the mega
+ * panel's "Preview in the editor as" toggle can dim the other context's parts. Outputs CSS classes that
  * are handled by media queries in extensions.css.
  *
  * Server-side class injection is handled by the render_block filter
@@ -87,6 +92,7 @@ if ( ! window.__sgsDeviceVisibilityRegistered ) {
 				sgsHideOnTablet: { type: 'boolean', default: false },
 				sgsHideOnDesktop: { type: 'boolean', default: false },
 				sgsCollapseVisibility: { type: 'string', default: '' },
+				sgsShowIn: { type: 'string', default: '' },
 			},
 		};
 	}
@@ -156,6 +162,11 @@ if ( ! window.__sgsDeviceVisibilityRegistered ) {
 		( BlockListBlock ) => {
 			return ( props ) => {
 				const { attributes } = props;
+				const showIn =
+					'bar' === attributes.sgsShowIn ||
+					'drawer' === attributes.sgsShowIn
+						? attributes.sgsShowIn
+						: '';
 				const isHidden =
 					attributes.sgsHideOnMobile ||
 					attributes.sgsHideOnTablet ||
@@ -163,7 +174,19 @@ if ( ! window.__sgsDeviceVisibilityRegistered ) {
 					!! COLLAPSE_CLASSES[ attributes.sgsCollapseVisibility ];
 
 				if ( ! isHidden ) {
-					return <BlockListBlock { ...props } />;
+					return showIn ? (
+						<BlockListBlock
+							{ ...props }
+							className={ [
+								props.className,
+								`sgs-show-in-${ showIn }`,
+							]
+								.filter( Boolean )
+								.join( ' ' ) }
+						/>
+					) : (
+						<BlockListBlock { ...props } />
+					);
 				}
 
 				// Build a label showing which devices are hidden.
@@ -198,6 +221,12 @@ if ( ! window.__sgsDeviceVisibilityRegistered ) {
 				return (
 					<BlockListBlock
 						{ ...props }
+						className={ [
+							props.className,
+							showIn && `sgs-show-in-${ showIn }`,
+						]
+							.filter( Boolean )
+							.join( ' ' ) }
 						wrapperProps={ wrapperProps }
 					/>
 				);
