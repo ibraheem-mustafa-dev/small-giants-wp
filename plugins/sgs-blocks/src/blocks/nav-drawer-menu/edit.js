@@ -726,7 +726,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 								label: __( 'Item badge', 'sgs-blocks' ),
 								prefix: 'itemBadge',
 								showStyle: false,
-								showLineHeight: false,
+								showLineHeight: true,
 								showLetterSpacing: true,
 								showTransform: true,
 							},

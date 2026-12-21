@@ -488,6 +488,7 @@
 					"attrMap": {
 						"css:color": "itemBadgeTextColour",
 						"css:background-color": "itemBadgeColour",
+						"css:line-height": "itemBadgeLineHeight",
 						"css:padding": "itemBadgePadding",
 						"css:border-radius": "itemBadgeBorderRadius",
 						"css:margin": "itemBadgeGap",
@@ -1952,6 +1953,16 @@
 		"itemBadgeFontSizeUnit": {
 			"type": "string",
 			"default": "px"
+		},
+		"itemBadgeLineHeight": {
+			"type": "object",
+			"default": {},
+			"description": "The item badge's line height per device ({desktop,tablet,mobile}), a unitless multiple such as 1.2. Empty inherits the row's line height, so a badge's height follows the row. Emitted by includes/nav-menu-item-padding-css.php::sgs_nav_item_badge_css() through sgs_typography_css_rule()."
+		},
+		"itemBadgeLineHeightUnit": {
+			"type": "string",
+			"default": "",
+			"description": "Unit of itemBadgeLineHeight: empty is unitless (what the inspector writes), or em, rem or px."
 		},
 		"itemBadgeFontWeight": {
 			"type": "string",
