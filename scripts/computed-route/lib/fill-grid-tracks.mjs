@@ -96,6 +96,8 @@ export function retrack( { value, element, children, parts = [], order = childre
 }
 
 const FR = /^(\d*\.?\d+)fr$/;
+// The tracks with a content floor (`minmax(min-content, <track>)`) on the tracks at these indices.
+const withFloors = ( value, floored ) => gridTracks( value ).map( ( t, i ) => ( floored.includes( i ) ? `minmax(min-content, ${ t })` : t ) ).join( ' ' );
 /**
  * The tracks with a content floor on each fr track the draft draws wider than its share. A grid's fr tracks split what is left in
  * proportion to their factors, except that a track never goes under its cell's content (a grid item's automatic minimum): when the
@@ -117,7 +119,38 @@ export function floorTracks( { value, cells } ) {
 	// With one fr track the least share is its own, so nothing is wider than it.
 	const least = Math.min( ...share.filter( ( x ) => null !== x ) );
 	const floored = share.map( ( x, i ) => i ).filter( ( i ) => null !== share[ i ] && share[ i ] > least * 1.02 + PX_TOL );
-	return floored.length ? { value: tracks.map( ( t, i ) => ( floored.includes( i ) ? `minmax(min-content, ${ t })` : t ) ).join( ' ' ), floored } : null;
+	return floored.length ? { value: withFloors( value, floored ), floored } : null;
+}
+
+// The widths each tier answers for: the block's tablet tier ends below 1024px and its mobile tier below 768px.
+const TIER_RANGE = { mobile: [ 0, 767 ], tablet: [ 768, 1023 ], desktop: [ 1024, Infinity ] };
+
+/**
+ * The tracks with a content floor on each fr track the draft's own used tracks show held open at any width of the tier. The draft
+ * grid's used tracks (the swept `grid-template-columns` of its element, one series over every width the sweep reads) show the floor
+ * at the widths between the three full reads too: a header row of `1fr auto 1fr` whose right cell holds a phone number and links
+ * is wider than its share only from 1168px, so the 1440 read shows equal tracks and a floor there alone is never seen.
+ *
+ * @param {Object}   o
+ * @param {string}   o.value   The written `gridTemplateColumns` at one tier.
+ * @param {Object[]} o.series  The element's swept `grid-template-columns`: `[ { width, value } ]`, each value the used tracks in px.
+ * @param {string}   o.tier    desktop, tablet or mobile.
+ * @return {{value:string, floored:number[], widths:number[]}|null} The new tracks, the tracks floored and the widths that showed them, or null.
+ */
+export function floorTracksOverTier( { value, series, tier } ) {
+	const [ low, high ] = TIER_RANGE[ tier ] ?? [ 0, 0 ];
+	const floored = new Set();
+	const widths = [];
+	for ( const { width, value: used } of series || [] ) {
+		const cells = String( used ?? '' ).trim().split( /\s+/ ).map( ( t ) => ( /^\d*\.?\d+px$/.test( t ) ? { w: parseFloat( t ) } : null ) );
+		const floor = width >= low && width <= high ? floorTracks( { value, cells } ) : null;
+		floor && widths.push( width ) && floor.floored.forEach( ( i ) => floored.add( i ) );
+	}
+	if ( ! floored.size ) {
+		return null;
+	}
+	const held = [ ...floored ].sort( ( a, b ) => a - b );
+	return { value: withFloors( value, held ), floored: held, widths };
 }
 
 /**
@@ -167,11 +200,17 @@ export function gridTrackWrites( { nodes, flat, refOf, m, writes, reads = null }
 			}
 			// The floor the draft's cells hold, judged on the tracks as they now stand: each child node's own draft element is its cell.
 			const cells = reads ? rec.children.map( ( i ) => reads.widths?.[ width ]?.[ nodes[ i ].targets.find( ( t ) => '' === ( t.slot ?? '' ) )?.id ]?.rect ?? null ) : [];
-			const floor = r.ok && reads ? floorTracks( { value: tracks[ tier ], cells } ) : null;
-			if ( floor ) {
+			// and the tracks the draft's used tracks show held open at any width of the tier (the sweep reads between the full widths).
+			const series = reads?.sweep?.[ `${ rec.index }:` ]?.[ 'grid-template-columns' ] ?? [];
+			const bySweep = r.ok && reads ? floorTracksOverTier( { value: tracks[ tier ], series, tier } ) : null;
+			const byCells = r.ok && reads ? floorTracks( { value: tracks[ tier ], cells } ) : null;
+			const floored = [ ...new Set( [ ...( byCells?.floored ?? [] ), ...( bySweep?.floored ?? [] ) ] ) ].sort( ( a, b ) => a - b );
+			if ( floored.length ) {
+				const value = withFloors( tracks[ tier ], floored );
 				rewritten.push( { node, rec, attr: 'gridTemplateColumns', width, before: structuredClone( tracks ) } );
-				tracks[ tier ] = floor.value;
-				out.notes.push( `${ refOf( node ) } ${ rec.name } grid-template-columns at ${ width }px: the draft's cells are ${ cells.map( ( c ) => Math.round( c.w ) ).join( ', ' ) }px, wider than their fr shares in track${ 1 === floor.floored.length ? '' : 's' } ${ floor.floored.map( ( i ) => i + 1 ).join( ', ' ) }: held open by their content, so ${ floor.value } (the row's children shrink below their content otherwise)` );
+				tracks[ tier ] = value;
+				const seen = byCells ? `the draft's cells are ${ cells.map( ( c ) => Math.round( c.w ) ).join( ', ' ) }px` : `the draft's used tracks show it at ${ bySweep.widths.length } swept width${ 1 === bySweep.widths.length ? '' : 's' } (${ bySweep.widths[ 0 ] } to ${ bySweep.widths.at( -1 ) }px)`;
+				out.notes.push( `${ refOf( node ) } ${ rec.name } grid-template-columns at ${ width }px: ${ seen }, wider than their fr shares in track${ 1 === floored.length ? '' : 's' } ${ floored.map( ( i ) => i + 1 ).join( ', ' ) }: held open by their content, so ${ value } (the row's children shrink below their content otherwise)` );
 			}
 		}
 	}

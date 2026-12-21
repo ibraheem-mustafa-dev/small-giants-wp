@@ -103,14 +103,32 @@
 	},
 	{
 		"file": "lib/fill-grid-tracks.mjs",
-		"find": "const floor = r.ok && reads ? floorTracks( { value: tracks[ tier ], cells } ) : null;",
-		"replace": "const floor = null;",
-		"why": "Fill never writes the floor"
+		"find": "\t\t\t\trewritten.push( { node, rec, attr: 'gridTemplateColumns', width, before: structuredClone( tracks ) } );\n\t\t\t\ttracks[ tier ] = value;",
+		"replace": "\t\t\t\ttracks[ tier ] = value;",
+		"why": "the floored width is still judged against the draft's declared tracks"
 	},
 	{
 		"file": "lib/fill-grid-tracks.mjs",
-		"find": "\t\t\t\trewritten.push( { node, rec, attr: 'gridTemplateColumns', width, before: structuredClone( tracks ) } );\n\t\t\t\ttracks[ tier ] = floor.value;",
-		"replace": "\t\t\t\ttracks[ tier ] = floor.value;",
-		"why": "the floored width is still judged against the draft's declared tracks"
+		"find": "const floor = width >= low && width <= high ? floorTracks( { value, cells } ) : null;",
+		"replace": "const floor = floorTracks( { value, cells } );",
+		"why": "a width outside the tier floors the tier"
+	},
+	{
+		"file": "lib/fill-grid-tracks.mjs",
+		"find": "( /^\\d*\\.?\\d+px$/.test( t ) ? { w: parseFloat( t ) } : null )",
+		"replace": "{ w: parseFloat( t ) }",
+		"why": "used tracks that are not px read as a width"
+	},
+	{
+		"file": "lib/fill-grid-tracks.mjs",
+		"find": "const bySweep = r.ok && reads ? floorTracksOverTier( { value: tracks[ tier ], series, tier } ) : null;",
+		"replace": "const bySweep = null;",
+		"why": "the swept tracks never floor a tier"
+	},
+	{
+		"file": "lib/fill-grid-tracks.mjs",
+		"find": "const byCells = r.ok && reads ? floorTracks( { value: tracks[ tier ], cells } ) : null;",
+		"replace": "const byCells = null;",
+		"why": "the cells at the read width never floor a tier"
 	}
 ]

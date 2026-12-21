@@ -3,7 +3,7 @@
 // second cell's picture belongs to the hero), so the words sat in half the width. Mutation list: tests/fill-grid-tracks.mutations.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { retrack, gridTrackWrites, confirmable, floorTracks } from '../lib/fill-grid-tracks.mjs';
+import { retrack, gridTrackWrites, confirmable, floorTracks, floorTracksOverTier } from '../lib/fill-grid-tracks.mjs';
 import { inventoryModel } from '../lib/skeleton-model.mjs';
 
 const el = ( key, parentKey, shown = [ 375, 768, 1440 ] ) => ( { key, parentKey, depth: parentKey ? 1 : 0, tag: 'div', words: '', visible: { 375: shown.includes( 375 ), 768: shown.includes( 768 ), 1440: shown.includes( 1440 ) }, box: {} } );
@@ -162,4 +162,46 @@ test( 'MUST FAIL: Fill writes the floor on the tier whose cells show it, judges 
 	const kept = { gridTemplateColumns: { mobile: '1fr auto 1fr' } };
 	gridTrackWrites( { ...tree( kept, [ 'l', 'c', 'r' ] ), m, writes: [] } );
 	assert.deepEqual( kept.gridTemplateColumns, { mobile: '1fr auto 1fr' } );
+} );
+
+// The floor the draft's used tracks show between the full reads. Eye Care's header row at 1168 to 1200px: the right cell (a phone number and
+// links) is held open at 478px while the left cell takes the rest, so the tracks are 431.641, 170 and 478.359px. At 1440 they are equal,
+// so the three full reads show no floor there.
+const used = ( ...rows ) => rows.map( ( [ width, ...ws ] ) => ( { width, value: ws.map( ( w ) => `${ w }px` ).join( ' ' ) } ) );
+const DESKTOP_SWEEP = used( [ 1024, 383, 170, 383 ], [ 1152, 447, 170, 447 ], [ 1168, 431.641, 170, 478.359 ], [ 1200, 463.641, 170, 478.359 ], [ 1216, 479, 170, 479 ], [ 1440, 591, 170, 591 ] );
+
+test( 'MUST FAIL: an fr track the draft holds open at a width between the full reads is floored on the tier that width belongs to', () => {
+	const r = floorTracksOverTier( { value: '1fr auto 1fr', series: DESKTOP_SWEEP, tier: 'desktop' } );
+	assert.deepEqual( [ r.value, r.floored, r.widths ], [ '1fr auto minmax(min-content, 1fr)', [ 2 ], [ 1168, 1200 ] ] );
+	// The floors of several widths are one set.
+	const both = floorTracksOverTier( { value: '1fr auto 1fr', series: used( [ 1168, 431, 170, 478 ], [ 1184, 478, 170, 431 ] ), tier: 'desktop' } );
+	assert.deepEqual( both.floored, [ 0, 2 ] );
+} );
+
+test( 'negative control: equal tracks, a width outside the tier, a track count off the value and used tracks that are not px set no floor', () => {
+	assert.equal( floorTracksOverTier( { value: '1fr auto 1fr', series: used( [ 1024, 383, 170, 383 ], [ 1440, 591, 170, 591 ] ), tier: 'desktop' } ), null );
+	assert.equal( floorTracksOverTier( { value: '1fr auto 1fr', series: DESKTOP_SWEEP, tier: 'tablet' } ), null, 'a floor at 1168px is the desktop tier\'s' );
+	assert.equal( floorTracksOverTier( { value: '1fr auto 1fr', series: DESKTOP_SWEEP.slice( 2, 4 ), tier: 'mobile' } ), null );
+	assert.equal( floorTracksOverTier( { value: '1fr 1fr', series: used( [ 1168, 431, 170, 478 ] ), tier: 'desktop' } ), null, 'three used tracks for two written ones' );
+	assert.equal( floorTracksOverTier( { value: '1fr auto 1fr', series: [ { width: 1168, value: 'none' } ], tier: 'desktop' } ), null );
+	assert.equal( floorTracksOverTier( { value: '1fr auto 1fr', series: undefined, tier: 'desktop' } ), null );
+} );
+
+test( 'MUST FAIL: Fill writes the floor the swept tracks show on the desktop tier although the full reads at 1440 are equal', () => {
+	const attrs = { gridTemplateColumns: { desktop: '1fr auto 1fr', tablet: '1fr auto 1fr', mobile: '1fr auto 1fr' } };
+	const t = tree( attrs, [ 'l', 'c', 'r' ] );
+	t.nodes.slice( 1 ).forEach( ( n, i ) => n.targets = [ { id: `${ i + 1 }:`, index: i + 1, slot: '', finder: n.node.draftRef } ] );
+	const m = inventoryModel( { elements: [ el( 'grid', null ), el( 'l', 'grid' ), el( 'c', 'grid' ), el( 'r', 'grid' ) ] } );
+	const prior = { node: 'n0', attr: 'gridTemplateColumns', after: structuredClone( attrs.gridTemplateColumns ), widths: [ 375, 768, 1440 ], how: 'tiers' };
+	const equal = ( [ a, b, c ] ) => Object.fromEntries( [ a, b, c ].map( ( x, i ) => [ `${ i + 1 }:`, { rect: { x: 0, y: 0, w: x, h: 44 } } ] ) );
+	const reads = { widths: { 375: equal( [ 78, 170, 78 ] ), 768: equal( [ 272, 144, 272 ] ), 1440: equal( [ 608, 144, 608 ] ) }, sweep: { [ `${ t.nodes[ 0 ].index }:` ]: { 'grid-template-columns': DESKTOP_SWEEP } } };
+	const r = gridTrackWrites( { ...t, m, writes: [ prior ], reads } );
+	assert.deepEqual( attrs.gridTemplateColumns, { desktop: '1fr auto minmax(min-content, 1fr)', tablet: '1fr auto 1fr', mobile: '1fr auto 1fr' } );
+	assert.match( r.notes[ 0 ], /at 1440px: the draft's used tracks show it at 2 swept widths \(1168 to 1200px\), wider than their fr shares in track 3/ );
+	// Negative control: with no sweep the equal full reads leave the tracks as Fill wrote them.
+	const plain = { gridTemplateColumns: { desktop: '1fr auto 1fr' } };
+	const bare = tree( plain, [ 'l', 'c', 'r' ] );
+	bare.nodes.slice( 1 ).forEach( ( n, i ) => n.targets = [ { id: `${ i + 1 }:`, index: i + 1, slot: '', finder: n.node.draftRef } ] );
+	gridTrackWrites( { ...bare, m, writes: [], reads: { widths: reads.widths } } );
+	assert.deepEqual( plain.gridTemplateColumns, { desktop: '1fr auto 1fr' } );
 } );
