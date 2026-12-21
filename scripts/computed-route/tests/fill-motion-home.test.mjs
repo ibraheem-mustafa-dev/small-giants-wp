@@ -36,6 +36,12 @@ test( 'two parts on one element and no root, none a repeated copy: no owner is n
 	assert.equal( homeTargets( [ t( 'a', '.p', 'X#0' ), t( 'b', '.q', 'X#0' ) ], keyOf ).size, 0 );
 } );
 
+test( 'MUST FAIL before shared holders: a part read at another part\'s element for its layout alone leaves the motion to that part', () => {
+	const owners = homeTargets( [ t( 'b', '.n__burger', 'X#0' ), { ...t( 'i', '.n__burger > .n__icon', 'X#0' ), sharedWith: '.n__burger' } ], keyOf );
+	assert.equal( owners.get( 'X#0' ), 'b' );
+	assert.equal( homeTargets( [ t( 'i', '.n__burger > .n__icon', 'X#0' ), { ...t( 'b', '.n__burger', 'X#0' ) }, { ...t( 'j', '.n__burger > .n__other', 'X#0' ), sharedWith: '.n__burger' } ], keyOf ).get( 'X#0' ), 'b', 'whichever order they come in' );
+} );
+
 test( 'motionWrites: a part that shares the root\'s element takes no layer of its own', () => {
 	const db = openDb();
 	const finder = { tpl: 'Root/108#0' };

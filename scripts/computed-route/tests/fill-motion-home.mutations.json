@@ -3,5 +3,7 @@
 	{"file": "lib/fill-motion-home.mjs", "find": "const copies = group.filter( ( t ) => t.slot && POSITIONAL.test( t.slot ) );", "replace": "const copies = [];", "why": "a repeated copy is never told from the root"},
 	{"file": "lib/fill-motion-home.mjs", "find": "depth( b.slot ) - depth( a.slot )", "replace": "depth( a.slot ) - depth( b.slot )", "why": "the outermost copy owns the element"},
 	{"file": "lib/fill-motion-home.mjs", "find": "const root = group.find( ( t ) => ! t.slot );", "replace": "const root = group[ group.length - 1 ];", "why": "the last target stands for the root"},
-	{"file": "lib/fill-motion.mjs", "find": "if ( homes.has( key ) && homes.get( key ) !== t.id ) {", "replace": "if ( false ) {", "why": "every target of a shared element keeps its reading"}
+	{"file": "lib/fill-motion.mjs", "find": "if ( homes.has( key ) && homes.get( key ) !== t.id ) {", "replace": "if ( false ) {", "why": "every target of a shared element keeps its reading"},
+	{"file": "lib/fill-motion-home.mjs", "find": "root ?? sharer;", "replace": "root;", "why": "a part shared with another part's element has no owner, so both take its motion"},
+	{"file": "lib/fill-motion-home.mjs", "find": "o.sharedWith && o.sharedWith === t.slot", "replace": "o.sharedWith", "why": "any part with a layout-only read is taken for the one it is shared with"}
 ]

@@ -233,6 +233,11 @@ export function dropSharedReads( reads, nodes ) {
 			strip( reads.declared?.[ w ]?.[ t.id ] );
 		}
 		for ( const w of Object.keys( reads?.states || {} ) ) {
+			// A layout-only read has no state look: the hover, focus and open looks of the shared element are the part's.
+			if ( narrow && reads.states[ w ]?.looks?.[ t.id ] ) {
+				reads.states[ w ].looks[ t.id ] = [];
+				continue;
+			}
 			( reads.states[ w ]?.looks?.[ t.id ] || [] ).forEach( ( l ) => {
 				strip( l.declared );
 				strip( l.rendered );

@@ -32,16 +32,19 @@ const inv = ( pairs ) => ( { byKey: Object.fromEntries( pairs.map( ( [ key, pare
 const DRAFT = inv( [ [ 'R/1#0', null ], [ 'R/2#0', 'R/1#0' ], [ 'R/3#0', 'R/1#0' ], [ 'R/4#0', 'R/3#0' ], [ 'R/5#0', 'R/4#0' ], [ 'R/6#0', 'R/4#0' ], [ 'R/7#0', 'R/4#0' ] ] );
 
 // The draft: a nav element, and beside it the button (48 wide, a column of three bars with a 5px gap) that the nav's burger part is read at.
-function run( { share = true } = {} ) {
+function run( { share = true, align = 'center' } = {} ) {
 	const skeleton = [ { name: 'sgs/nav-bar-menu', draftRef: { tpl: 'R/2#0' }, attributes: {}, draftSlots: { [ BTN ]: { tpl: 'R/4#0' }, [ BAR( 1 ) ]: { tpl: 'R/5#0' }, [ BAR( 2 ) ]: { tpl: 'R/6#0' }, [ BAR( 3 ) ]: { tpl: 'R/7#0' } } } ];
 	const nodes = skeletonNodes( skeleton );
 	deriveSlotTargets( { nodes, calFor: () => cal, m: share ? DRAFT : inv( [] ) } );
 	const tree = cleanTree( skeleton );
 	addRefs( tree, 'header' );
 	const id = ( slot ) => nodes[ 0 ].targets.find( ( t ) => t.slot === slot )?.id;
-	const column = { ...BOX, display: 'flex', 'flex-direction': 'column', width: '48px', 'row-gap': '5px', 'column-gap': '5px', 'align-items': 'center' };
+	const column = { ...BOX, display: 'flex', 'flex-direction': 'column', width: '48px', 'row-gap': '5px', 'column-gap': '5px', 'align-items': align, 'flex-wrap': 'nowrap' };
 	const widths = Object.fromEntries( WIDTHS.map( ( w ) => [ w, Object.fromEntries( [ [ '', BOX ], [ BTN, { ...column } ], [ ICON, { ...column } ], [ BAR( 1 ), BOX ], [ BAR( 2 ), BOX ], [ BAR( 3 ), BOX ] ].filter( ( [ s ] ) => id( s ) ).map( ( [ s, st ] ) => [ id( s ), snap( st ) ] ) ) ] ) );
-	const reads = { widths, declared: {}, sweep: {}, origin: 'http://127.0.0.1:1' };
+	// The button's hover look (it scales), read at the one element the stack shares with it.
+	const hover = () => [ { states: [ 'hover' ], declared: { transform: 'scale(1.07)', 'align-items': 'center' }, rendered: { transform: 'matrix(1.07, 0, 0, 1.07, 0, 0)' } } ];
+	const states = { 375: { looks: Object.fromEntries( [ BTN, ICON ].filter( id ).map( ( s ) => [ id( s ), hover() ] ) ) } };
+	const reads = { widths, declared: {}, sweep: {}, states, origin: 'http://127.0.0.1:1' };
 	dropSharedReads( reads, nodes );
 	const out = fillTree( { tree, nodes, reads, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, rawSnapshot: {}, calFor: () => cal, fixtures: null, ledger: [], ledgerStates: [], origin: 'http://127.0.0.1:1' } );
 	return { out, nodes, reads };
@@ -53,8 +56,8 @@ test( 'MUST FAIL before shared holders: the button\'s read gives the bars\' layo
 	const stack = nodes[ 0 ].targets.find( ( t ) => ICON === t.slot );
 	const button = nodes[ 0 ].targets.find( ( t ) => BTN === t.slot );
 	const at = ( t ) => Object.keys( reads.widths[ 375 ][ t.id ].styles ).sort();
-	assert.deepEqual( at( stack ), [ 'align-items', 'column-gap', 'display', 'flex-direction', 'row-gap' ], 'the stack\'s width and padding are the button\'s, never read as the stack\'s' );
-	assert.deepEqual( at( button ), [ 'display', 'flex-direction', 'margin-left', 'padding-top', 'width' ], 'the button keeps its box and loses the bars\' gap and alignment' );
+	assert.deepEqual( at( stack ), [ 'align-items', 'column-gap', 'display', 'flex-direction', 'flex-wrap', 'row-gap' ], 'the stack\'s width and padding are the button\'s, never read as the stack\'s' );
+	assert.deepEqual( at( button ), [ 'display', 'flex-direction', 'flex-wrap', 'margin-left', 'padding-top', 'width' ], 'the button keeps its box and loses the bars\' gap and alignment' );
 } );
 
 test( 'the stack\'s display is the button\'s: its row says who holds it and writes no setting row of its own', () => {
@@ -71,3 +74,19 @@ test( 'negative control: with no inventory the stack is not derived and the butt
 	assert.ok( Object.keys( reads.widths[ 375 ][ nodes[ 0 ].targets.find( ( t ) => BTN === t.slot ).id ].styles ).includes( 'row-gap' ) );
 	assert.deepEqual( wrote( out, 'burgerBarGap' ), [] );
 } );
+
+test( 'MUST FAIL before the holder keeps its layout context: the stack\'s flex-end is the list\'s end, as in a flex column that does not wrap', () => {
+	const { out } = run( { align: 'flex-end' } );
+	assert.deepEqual( wrote( out, 'burgerBarGap' ).map( ( w ) => w.after ), [ { desktop: '5px' } ], 'the bars\' gap is the bar stack\'s setting' );
+	assert.deepEqual( wrote( out, 'burgerBarAlign' ).map( ( w ) => w.after ), [ 'end' ], 'flex-end is written as the list\'s end, not left to a width rule' );
+	assert.deepEqual( wrote( out, 'burgerTextGap' ), [], 'the button\'s text gap is not the bars\' gap' );
+	assert.deepEqual( wrote( out, 'sgsCustomCss' ), [] );
+} );
+
+test( 'MUST FAIL before layout-only reads: the stack takes no state look, so the button\'s hover scale is not laid on the bars a second time', () => {
+	const { nodes, reads } = run();
+	const [ stack, button ] = [ ICON, BTN ].map( ( slot ) => nodes[ 0 ].targets.find( ( t ) => t.slot === slot ) );
+	assert.deepEqual( reads.states[ 375 ].looks[ stack.id ], [], 'the stack has no hover look' );
+	assert.equal( reads.states[ 375 ].looks[ button.id ][ 0 ].declared.transform, 'scale(1.07)', 'the button keeps its own' );
+} );
+

@@ -22,5 +22,17 @@
 		"find": "if ( sharer && holder !== own ) {",
 		"replace": "if ( false ) {",
 		"why": "the stack is not derived at the button's element"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "siblings: only && ! target.sharedWith ?",
+		"replace": "siblings: only ?",
+		"why": "the stack's alignment is judged without the layout it sits in, so flex-end is left to a width rule"
+	},
+	{
+		"file": "lib/part-derive.mjs",
+		"find": "if ( narrow && reads.states[ w ]?.looks?.[ t.id ] ) {",
+		"replace": "if ( false ) {",
+		"why": "the stack keeps the button's hover look and scales the bars a second time"
 	}
 ]

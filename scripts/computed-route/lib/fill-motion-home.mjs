@@ -26,7 +26,10 @@ export function homeTargets( targets, keyOf ) {
 		}
 		const copies = group.filter( ( t ) => t.slot && POSITIONAL.test( t.slot ) );
 		const root = group.find( ( t ) => ! t.slot );
-		const owner = copies.length ? copies.sort( ( a, b ) => depth( b.slot ) - depth( a.slot ) )[ 0 ] : root;
+		// A part read at the element of another part for the layout of the parts inside it alone (`sharedWith`, the menu button's bar
+		// stack, lib/part-derive.mjs::deriveSlotTargets) holds none of the element's motion: the part it is shared with does.
+		const sharer = group.find( ( t ) => group.some( ( o ) => o.sharedWith && o.sharedWith === t.slot ) );
+		const owner = copies.length ? copies.sort( ( a, b ) => depth( b.slot ) - depth( a.slot ) )[ 0 ] : root ?? sharer;
 		owner && owners.set( key, owner.id );
 	}
 	return owners;
