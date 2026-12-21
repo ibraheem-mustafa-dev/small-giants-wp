@@ -10,7 +10,7 @@ import { sameAlignment } from './css-equivalence/keywords.mjs';
 import { extraProps, usedValueDrafts, USED_VALUE } from './fill-declared.mjs';
 import { FLUID_WIDTHS } from './fill-values.mjs';
 import { INHERITED, resolveProperty, notPainted, undeclaredInitial, defaultPaint, gapPaintsNothing, cloneGapPaints, cloneGapBaseline, flexOnlyPaintsNothing, calibratedContext } from './fill-prop.mjs';
-import { childHoldersFirst, draftParents, rootPartFor, unpairedPart, slotsWithoutRefused, statesInitialOnly, statesSize } from './fill-part-pairing.mjs';
+import { childHoldersFirst, draftParents, rootPartFor, unpairedPart, reaskWithoutRefused, statesInitialOnly, statesSize } from './fill-part-pairing.mjs';
 import { gateFor, carriedFor, partSwitchFor } from './fill-fixture.mjs';
 import { switchHeldBy } from './fill-switch-held.mjs';
 import { fillEquivalent } from './fill-equivalents.mjs';
@@ -34,7 +34,7 @@ import { nodeItemPaint } from './fill-parent-item.mjs';
 import { autoMargins, placedBy, SELF_PROPS } from './fill-auto-centre.mjs';
 import { GAP_PROPS, gapAgreement, pairedGap, textPartFirst, RADIUS_CORNERS, mergedRadius, valueText, json, alternateSlots, baselineFn, baselineSourceFn, equalBaseline, ledgerView, gapTarget, draftOf, recordDisplay } from './fill-resolve-state.mjs';
 import { reachesChildren } from './fill-parent-preset.mjs';
-import { echoFollowers, colourEcho } from './fill-colour-echo.mjs';
+import { echoFollowers, colourEcho, holdEchoedColour } from './fill-colour-echo.mjs';
 import { sizeByInk, insetByInk, tileIsOwnPart } from './fill-glyph-ink.mjs';
 
 // Whether a resolver result writes only settings calibration measured painting `slot` itself (not ones that only reach it).
@@ -396,6 +396,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 			const followers = echoFollowers( { st, rec, target, cal, ownAt: ( w ) => own( target.slot, w ), widths: Object.keys( draft ).map( Number ) } );
 			const echo = colourEcho( { draft, ownDeclared: ( w ) => declaredAll?.[ w ]?.[ target.id ]?.color ?? null, followers } );
 			draft = echo.draft;
+			holdEchoedColour( { reads: st.reads, id: target.id, taken: echo.taken } );
 			echo.taken.forEach( ( t ) => st.out.notes?.push( `${ ref } ${ rec.name } ${ slot } ${ prop }: ${ t.width }px takes ${ t.value } from ${ t.from.join( ', ' ) }, which the draft declares and this setting also paints; the element's own ${ t.was } is only the browser's default` ) );
 			echo.conflicts.forEach( ( c ) => unmapped( st, rec, ref, { slot, property: prop, value: rowText( Object.fromEntries( c.widths.map( ( w ) => [ w, draft[ w ] ] ) ) ), reason: `conflict: one colour setting paints this element and parts it reaches, and ${ c.reason } at ${ c.widths.join( ', ' ) }px; the element's read is kept` } ) );
 		}
@@ -529,16 +530,12 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		let refused = false;
 		let res = writesOwnSlot( inState, cal, target.slot ) ? inState : resolveProperty( input );
 		// An inherited value equal on this element is asked of the next slot that differs (lib/fill-prop.mjs::resolveOne), and that slot can be
-		// a part of another setting that the draft element is no part of (a menu link's weight, asked of the burger's label): the setting is
-		// refused below as unpaired, which left the row unmapped and the element's own part never judged. A part the draft element is not is
-		// left out of the slots, and the read asked again, so the setting of its own part holds it (or the value is equal).
-		for ( let pass = 0; pass < 4 && ! layer && ! target.paired && ! inState && 'written' === res.status && INHERITED.includes( prop ); pass++ ) {
-			const retry = LOOSE( target.slot ) === LOOSE( input.slots[ 0 ] ) ? slotsWithoutRefused( { slots: input.slots, writes: res.writes, cal, refuses: ( w ) => unpairedPart( { db: st.db, block: rec.name, cal, attr: w.attr, readSlot: target.slot, prop, value: valueText( draft ), ...pairing } ) } ) : null;
-			const next = retry && resolveProperty( { ...input, slots: retry } );
-			if ( ! next || 'gap' === next.status ) {
-				break;
-			}
-			res = next;
+		// a part of another setting that the draft element is no part of (a menu link's weight, asked of the burger's label; the link's colour,
+		// asked of a burger whose colour equals what it inherits): the setting is refused below as unpaired, which left the row unmapped and the
+		// element's own part never judged. Each refused setting's part is left out of the slots, and the read asked again of the rest until a
+		// paired setting holds it or it is equal (lib/fill-part-pairing.mjs::reaskWithoutRefused).
+		if ( ! layer && ! target.paired && ! inState && 'written' === res.status && INHERITED.includes( prop ) && LOOSE( target.slot ) === LOOSE( input.slots[ 0 ] ) ) {
+			res = reaskWithoutRefused( { res, slots: input.slots, cal, ask: ( left ) => resolveProperty( { ...input, slots: left } ), refuses: ( w ) => unpairedPart( { db: st.db, block: rec.name, cal, attr: w.attr, readSlot: target.slot, prop, value: valueText( draft ), ...pairing } ) } );
 		}
 		autoWritten.length && [ 'written', 'equal' ].includes( res.status ) && autoWritten.forEach( ( w ) => st.autoHeld.get( target.id )?.[ prop ].add( Number( w ) ) );
 		// A width where the property applies to no box the element is paints nothing there (lib/fill-prop.mjs::inapplicableAt): each

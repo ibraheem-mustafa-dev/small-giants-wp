@@ -5,7 +5,7 @@
 // MUST FAIL: without the echo the setting takes the browser's black.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { colourEcho, echoFollowers, reachedSlots, opaque } from '../lib/fill-colour-echo.mjs';
+import { colourEcho, echoFollowers, reachedSlots, opaque, holdEchoedColour } from '../lib/fill-colour-echo.mjs';
 
 const BTN = '.wrap > .burger';
 const BAR1 = '.wrap > .burger > .icon > .bar:nth-of-type(1)';
@@ -134,8 +134,9 @@ function run( { buttonDeclares = null, bar2 = DARK, declaredBars = true, buttonA
 	const at = ( w ) => ( w <= 768 ? [ row( { color: BLACK } ), row( { 'background-color': DARK } ), row( { 'background-color': bar2 } ) ] : [ buttonAlwaysRead ? row( { color: BLACK } ) : { missing: true }, { missing: true }, { missing: true } ] );
 	const widths = Object.fromEntries( FIVE.map( ( w ) => [ w, { '0:': row( {} ), ...Object.fromEntries( ids.map( ( id, i ) => [ id, at( w )[ i ] ] ) ) } ] ) );
 	const declared = Object.fromEntries( FIVE.map( ( w ) => [ w, ( w <= 768 ) ? { [ ids[ 0 ] ]: buttonDeclares ? { color: buttonDeclares } : {}, [ ids[ 1 ] ]: declaredBars ? { 'background-color': '#141414' } : {}, [ ids[ 2 ] ]: declaredBars ? { 'background-color': '#141414' } : {} } : {} ] ) );
-	const out = fillTree( { tree, nodes: skeletonNodes( sk ), reads: { widths, declared, sweep: {}, origin: 'http://127.0.0.1:1' }, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, calFor: ( b ) => ( 'sgs/nav-bar-menu' === b ? navCal : null ), ledger: [], ledgerStates: [], origin: 'http://127.0.0.1:1' } );
-	return { colour: tree[ 0 ].attributes.burgerColour, out };
+	const reads = { widths, declared, sweep: {}, origin: 'http://127.0.0.1:1' };
+	const out = fillTree( { tree, nodes: skeletonNodes( sk ), reads, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, calFor: ( b ) => ( 'sgs/nav-bar-menu' === b ? navCal : null ), ledger: [], ledgerStates: [], origin: 'http://127.0.0.1:1' } );
+	return { colour: tree[ 0 ].attributes.burgerColour, out, reads, ids };
 }
 
 test( 'MUST FAIL without the echo: Eye Care burger, a button with no colour of its own and bars declaring #141414, is written #141414, not black', () => {
@@ -178,4 +179,29 @@ test( 'a part the colour setting does not reach, and a part read in a state, are
 	c.elements[ '.elsewhere > .bar' ] = { 1440: { 'background-color': DARK } };
 	const f = echoFollowers( { st, rec: { targets: t }, target: t[ 0 ], cal: c, ownAt: () => DARK, widths: [ 1440 ] } );
 	assert.deepEqual( f.map( ( x ) => x.slot ), [ BAR1, BAR2 ], 'only the resting parts the record reaches' );
+} );
+
+// A state hold reads the element's resting colour from the read's `ownColour` (lib/fill-state.mjs::restingOf). The colour the echo gave the
+// setting is that colour: held at the browser's black, the hover would turn the bars black over a menu button the draft draws #141414.
+test( 'MUST FAIL: the echo hands the colour it took to the state hold at the widths it took it, and leaves a read that is not drawn alone', () => {
+	const reads = { widths: { 375: { 1: { styles: { color: BLACK } } }, 768: { 1: { styles: { color: BLACK } } }, 1440: { 1: { missing: true } } } };
+	holdEchoedColour( { reads, id: 1, taken: [ { width: '375', value: DARK }, { width: '1440', value: DARK } ] } );
+	assert.equal( reads.widths[ 375 ][ 1 ].ownColour, DARK );
+	assert.equal( reads.widths[ 768 ][ 1 ].ownColour, undefined, 'a width the echo took nothing at' );
+	assert.equal( reads.widths[ 1440 ][ 1 ].ownColour, undefined, 'an element not drawn at the width' );
+	assert.equal( reads.widths[ 375 ][ 1 ].styles.color, BLACK, 'the read itself is not rewritten' );
+	holdEchoedColour( { reads, id: 9, taken: [ { width: '375', value: DARK } ] } );
+	holdEchoedColour( { reads: {}, id: 1, taken: [ { width: '375', value: DARK } ] } );
+} );
+
+test( 'MUST FAIL: through Fill the burger the echo repainted keeps the colour its bars declare as its resting colour for the hover hold', () => {
+	const { reads, ids } = run( {} );
+	const id = ids[ 0 ];
+	assert.equal( reads.widths[ 375 ][ id ].ownColour, DARK );
+	assert.equal( reads.widths[ 768 ][ id ].ownColour, DARK );
+} );
+
+test( 'control: with no colour taken from the bars the element has no colour of its own to hold', () => {
+	const { reads, ids } = run( { declaredBars: false } );
+	assert.equal( reads.widths[ 375 ][ ids[ 0 ] ].ownColour, undefined );
 } );

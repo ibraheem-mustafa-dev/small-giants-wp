@@ -58,5 +58,23 @@
 		"find": "colourEcho( { draft, ownDeclared",
 		"replace": "( ( { draft: d } ) => ( { draft: d, taken: [], conflicts: [] } ) )( { draft, ownDeclared",
 		"why": "the echo is never asked and the browser's black is written"
+	},
+	{
+		"file": "lib/fill-colour-echo.mjs",
+		"find": "snap && ! snap.missing && ( snap.ownColour = t.value );",
+		"replace": "snap && ( snap.ownColour = t.value );",
+		"why": "an element not drawn at a width is given a colour of its own there"
+	},
+	{
+		"file": "lib/fill-colour-echo.mjs",
+		"find": "snap && ! snap.missing && ( snap.ownColour = t.value );",
+		"replace": "snap && ! snap.missing && ( snap.ownColour = t.was );",
+		"why": "the state hold gets the colour the element was read at, not the one the setting took"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "\t\t\tholdEchoedColour( { reads: st.reads, id: target.id, taken: echo.taken } );\n",
+		"replace": "",
+		"why": "Fill never hands the echoed colour to the state hold"
 	}
 ]

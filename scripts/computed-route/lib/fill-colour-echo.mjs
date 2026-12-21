@@ -97,3 +97,13 @@ export function colourEcho( { draft, ownDeclared, followers } ) {
 	out.conflicts = [ ...clash ].map( ( [ reason, widths ] ) => ( { widths, reason } ) );
 	return out;
 }
+
+// The colour a state hold takes as the element's resting colour (lib/fill-state.mjs::restingOf reads `ownColour` as the colour the
+// element holds): the colour the setting was given from the parts it reaches, not the browser's default the element was read at.
+// A hover held at the read colour would turn the burger #000000 over bars the draft draws #141414.
+export function holdEchoedColour( { reads, id, taken } ) {
+	for ( const t of taken ) {
+		const snap = reads?.widths?.[ t.width ]?.[ id ];
+		snap && ! snap.missing && ( snap.ownColour = t.value );
+	}
+}

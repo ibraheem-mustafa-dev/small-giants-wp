@@ -224,17 +224,41 @@ export function filledPartHomes( { cal, own, prop, targets = [] } ) {
 }
 
 // The slots a read is asked of again once the parts of refused writes are left out, or null when asking again changes nothing.
-// writes: the resolved writes; refuses(write): whether the pairing rule (unpairedPart) refuses it. Only a read whose every write is
-// refused is asked again (a write that is not refused is the pairing rule's to judge); the element's own slot (the first) stays,
-// and at least one slot besides it must be left.
-export function slotsWithoutRefused( { slots, writes, cal, refuses } ) {
+// writes: the resolved writes; at: the slot they were answered at; refuses(write): whether the pairing rule (unpairedPart) refuses it.
+// Only a read whose every write is refused is asked again (a write that is not refused is the pairing rule's to judge); the element's own
+// slot (the first) stays, and at least one slot besides it must be left. A refused setting's part is every slot it paints and every slot it
+// only reaches (calibration's `reaches`: a menu link's text, which the link colour setting answers for), except a slot another setting of the
+// block paints itself; the slot it was answered at goes too, so a refusal never comes back from the slot it was answered at.
+export function slotsWithoutRefused( { slots, writes, at = null, cal, refuses } ) {
 	const refused = ( writes ?? [] ).filter( refuses );
 	if ( ! refused.length || refused.length < writes.length ) {
 		return null;
 	}
-	const gone = new Set( refused.flatMap( ( w ) => cal?.settings?.[ w.attr ]?.slots ?? [ cal?.settings?.[ w.attr ]?.slot ] ).filter( ( p ) => 'string' === typeof p ).map( LOOSE ) );
+	const own = ( s ) => ( s?.slots ?? [ s?.slot ] ).filter( ( p ) => 'string' === typeof p ).map( LOOSE );
+	const painted = new Set( Object.values( cal?.settings ?? {} ).flatMap( own ) );
+	const reached = refused.flatMap( ( w ) => ( cal?.settings?.[ w.attr ]?.reaches ?? [] ).filter( ( p ) => 'string' === typeof p ).map( LOOSE ) ).filter( ( p ) => ! painted.has( p ) );
+	const gone = new Set( [ ...refused.flatMap( ( w ) => own( cal?.settings?.[ w.attr ] ) ), ...reached, ...( 'string' === typeof at ? [ LOOSE( at ) ] : [] ) ] );
 	const kept = slots.filter( ( p, i ) => 0 === i || ! gone.has( LOOSE( p ) ) );
 	return kept.length > 1 && kept.length < slots.length ? kept : null;
+}
+
+// A read answered by a setting the pairing rule refuses, asked again until a setting it does not refuse answers, the read is equal on
+// the slots left, or no slot is left to take out (slotsWithoutRefused). res: the answer (resolveProperty's); slots: the slots it was asked of;
+// ask(slots): the answer asked of those slots. A gap, or an answer that is no write, ends the asking and the answer stands as it was.
+export function reaskWithoutRefused( { res, slots, cal, refuses, ask } ) {
+	let now = res;
+	let asked = slots;
+	// Each asking takes at least one slot out, so there are never more askings than slots.
+	for ( let pass = 0; pass < slots.length && 'written' === now.status; pass++ ) {
+		const left = slotsWithoutRefused( { slots: asked, writes: now.writes, at: now.slot, cal, refuses } );
+		const next = left && ask( left );
+		if ( ! next || 'gap' === next.status ) {
+			break;
+		}
+		now = next;
+		asked = left;
+	}
+	return now;
 }
 
 // Why a write of `attr` read from the element at `readSlot` does not belong to the part the setting paints, or null when

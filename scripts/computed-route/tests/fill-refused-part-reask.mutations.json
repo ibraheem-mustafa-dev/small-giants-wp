@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "lib/fill-part-pairing.mjs",
-		"find": "?? [ cal?.settings?.[ w.attr ]?.slot ] ).filter( ( p ) => 'string' === typeof p ).map( LOOSE ) );\n\tconst kept",
-		"replace": "?? [] ).filter( ( p ) => 'string' === typeof p ).map( LOOSE ) );\n\tconst kept",
+		"find": "const own = ( s ) => ( s?.slots ?? [ s?.slot ] ).filter",
+		"replace": "const own = ( s ) => ( s?.slots ?? [] ).filter",
 		"why": "a setting with one slot and no list names no part to leave out"
 	}
 ]

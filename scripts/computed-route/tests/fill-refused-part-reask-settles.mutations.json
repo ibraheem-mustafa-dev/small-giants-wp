@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "const gone = new Set( [ ...refused.flatMap( ( w ) => own( cal?.settings?.[ w.attr ] ) ), ...reached, ...( 'string' === typeof at ? [ LOOSE( at ) ] : [] ) ] );",
+		"replace": "const gone = new Set( [ ...refused.flatMap( ( w ) => own( cal?.settings?.[ w.attr ] ) ), ...( 'string' === typeof at ? [ LOOSE( at ) ] : [] ) ] );",
+		"why": "the slots a refused setting only reaches stay in the list"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "const gone = new Set( [ ...refused.flatMap( ( w ) => own( cal?.settings?.[ w.attr ] ) ), ...reached, ...( 'string' === typeof at ? [ LOOSE( at ) ] : [] ) ] );",
+		"replace": "const gone = new Set( [ ...refused.flatMap( ( w ) => own( cal?.settings?.[ w.attr ] ) ), ...reached ] );",
+		"why": "the slot the refused answer came from stays in the list"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": ".filter( ( p ) => ! painted.has( p ) );",
+		"replace": ".filter( () => true );",
+		"why": "a slot another setting paints is left out because a refused setting reaches it"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "\t\tnow = next;\n\t\tasked = left;",
+		"replace": "\t\tnow = next;",
+		"why": "every asking starts from the full list again, so the first refusal comes back"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "if ( ! next || 'gap' === next.status ) {\n\t\t\tbreak;\n\t\t}\n\t\tnow = next;",
+		"replace": "if ( ! next ) {\n\t\t\tbreak;\n\t\t}\n\t\tnow = next;",
+		"why": "a gap answer replaces the refused one"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "for ( let pass = 0; pass < slots.length && 'written' === now.status; pass++ ) {",
+		"replace": "for ( let pass = 0; pass < 1 && 'written' === now.status; pass++ ) {",
+		"why": "the read is asked again only once"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "const left = slotsWithoutRefused( { slots: asked, writes: now.writes, at: now.slot, cal, refuses } );",
+		"replace": "const left = slotsWithoutRefused( { slots: asked, writes: now.writes, cal, refuses } );",
+		"why": "the slot the answer came from is not passed on"
+	}
+]
