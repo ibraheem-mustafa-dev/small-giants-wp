@@ -137,4 +137,19 @@ final class ButtonPressStateTest extends TestCase {
 		);
 		$this->assertStringNotContainsString( '.sgs-button:active', $css );
 	}
+
+	public function test_a_pressed_transform_returns_the_motion_hover_movement_to_rest(): void {
+		$presets = array( 'primary' => array( 'active-transform' => 'translate(3px, 3px)' ) );
+		$decls   = $this->active_decls( $this->render_css( array( 'label' => 'Shop', 'inheritStyle' => 'primary' ), $presets ) );
+		foreach ( array( '--sgs-mh-tx:0px', '--sgs-mh-ty:0px', '--sgs-mh-s:1', '--sgs-mh-rot:0deg', '--sgs-mh-rx:0deg', '--sgs-mh-ry:0deg' ) as $reset ) {
+			$this->assertStringContainsString( $reset, $decls, 'the press replaces the hover movement, so the Motion hover values go to rest while pressed' );
+		}
+	}
+
+	public function test_a_shadow_only_press_leaves_the_motion_hover_movement_alone(): void {
+		$presets = array( 'primary' => array( 'active-shadow' => '0 0 0 #3a2a22' ) );
+		$decls   = $this->active_decls( $this->render_css( array( 'label' => 'Shop', 'inheritStyle' => 'primary' ), $presets ) );
+		$this->assertStringContainsString( 'box-shadow:var(', $decls );
+		$this->assertStringNotContainsString( '--sgs-mh-', $decls, 'no pressed transform, so the hover lift stays' );
+	}
 }

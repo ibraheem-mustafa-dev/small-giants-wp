@@ -84,7 +84,7 @@ final class ButtonSharedRulesTest extends TestCase {
 		$r = $this->render( $this->attrs( 'primary' ) );
 		$this->assertDoesNotMatchRegularExpression( '/\.sgs-btn-[0-9a-f]{8}\.sgs-btn-[0-9a-f]{8}\.sgs-button:active/', $r['css'], 'MUST FAIL: no :active rule under the button\'s uid' );
 		$this->assertStringContainsString( 'sgs-btn-press-', self::root_class( $r['html'] ), 'MUST FAIL: the button wears its pressed look\'s marker' );
-		$this->assertSame( 1, preg_match( '/\.(sgs-btn-press-[0-9a-f]{8})\.\1\.sgs-button:active\{transform:var\(--wp--custom--button-presets--primary--active-transform\);box-shadow:var\(--wp--custom--button-presets--primary--active-shadow\);--sgs-focus-under:var\(--wp--custom--button-presets--primary--active-shadow\);\}/', $r['css'] ), 'MUST FAIL: the same declarations as the per-uid rule had, under the marker doubled (0,4,0 with :active)' );
+		$this->assertSame( 1, preg_match( '/\.(sgs-btn-press-[0-9a-f]{8})\.\1\.sgs-button:active\{transform:var\(--wp--custom--button-presets--primary--active-transform\);box-shadow:var\(--wp--custom--button-presets--primary--active-shadow\);--sgs-focus-under:var\(--wp--custom--button-presets--primary--active-shadow\);--sgs-mh-tx:0px;--sgs-mh-ty:0px;--sgs-mh-s:1;--sgs-mh-rot:0deg;--sgs-mh-rx:0deg;--sgs-mh-ry:0deg;\}/', $r['css'] ), 'MUST FAIL: the same declarations as the per-uid rule had, under the marker doubled (0,4,0 with :active)' );
 	}
 
 	public function test_the_pressed_look_is_the_same_text_for_buttons_of_one_style_and_differs_for_another(): void {

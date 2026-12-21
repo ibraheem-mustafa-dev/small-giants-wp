@@ -13,6 +13,11 @@
  * token's PRESENCE from the global settings; the value itself is painted through the token's own custom property
  * (`--wp--custom--button-presets--{variant}--{role}`), so the CSS never carries a raw snapshot string.
  *
+ * The pressed transform replaces the button's hover movement rather than adding to it: a stylesheet's `:active`
+ * `transform` replaces its `:hover` one, and the draft presses that way. The preset's own hover movement is one
+ * `transform`, so the press already replaces it; the button's Motion hover (`sgsMotion`, written through `translate`,
+ * `scale` and `rotate`) is returned to rest by the same rule, so the net press is the token's value.
+ *
  * Touch: WebKit applies `:active` on a tap only when the document has a touch-related listener; the always-on
  * `assets/js/touch-input.js` window `pointerdown` listener is one (WebKit `EventNames.json` puts `pointerdown` in the
  * TouchRelated category), and Chromium applies `:active` on a tap by itself.
@@ -84,6 +89,12 @@ if ( ! function_exists( 'sgs_button_press_rule_for' ) ) {
 		if ( '' !== $shadow ) {
 			// sgs-shadow-fallback: a momentary pressed state; the resting shadow rule (sgs_shadow_decls) carries the forced-colours outline.
 			$decls = array_merge( $decls, sgs_focus_under_decls( array( 'box-shadow:var(' . $shadow . ')' ) ) );
+		}
+		if ( '' !== $transform ) {
+			// The pressed transform replaces the hover movement, as one `transform` declaration does in a stylesheet: the
+			// element's own Motion hover writes its lift, growth and turn through `translate`, `scale` and `rotate`, which
+			// would otherwise compose with the press, so its movement values return to rest while pressed.
+			$decls[] = '--sgs-mh-tx:0px;--sgs-mh-ty:0px;--sgs-mh-s:1;--sgs-mh-rot:0deg;--sgs-mh-rx:0deg;--sgs-mh-ry:0deg';
 		}
 		if ( ! $decls || '' === trim( $selector ) ) {
 			return '';
