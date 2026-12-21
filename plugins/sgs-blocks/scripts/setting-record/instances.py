@@ -59,6 +59,9 @@ SIDES = ('top', 'right', 'bottom', 'left')
 CORNERS = ('topLeft', 'topRight', 'bottomRight', 'bottomLeft')
 TIER_PX = {'desktop': 37, 'tablet': 23, 'mobile': 7}
 # A box holding a glyph: every tier above the resting glyph and the boxed shape.
+# The properties a focal-point setting paints, and the points tried per device (shares of the picture, 0 to 1).
+FOCAL_PROPS = ('object-position', 'background-position')
+FOCAL_POINTS = {'desktop': (0.2, 0.3), 'tablet': (0.6, 0.7), 'mobile': (0.8, 0.9)}
 SIZE_BOX_PX = {'desktop': 96, 'tablet': 80, 'mobile': 64}
 BOX = {'desktop': (11, 13, 17, 19), 'tablet': (21, 23, 25, 27), 'mobile': (3, 5, 7, 9)}
 # Minimum sizes a render floors at the 44px touch target, so their values sit above it.
@@ -922,6 +925,10 @@ def _object_values(row, d, schema, held, set_, with_unit, length_in):
         if prop in KEYWORDS:
             words = [w for w in KEYWORDS[prop]]
             return [{'label': 'tiers-value', 'attrs': set_({t: words[i % len(words)] for i, t in enumerate(TIERS)})}]
+        if prop in FOCAL_PROPS:
+            # a focal point: one {x, y} pair of 0..1 shares per device (the media atom `focal`, includes/media/atoms/focal-point.php),
+            # three different points so each device's paint is told apart
+            return [{'label': 'tiers-focal', 'attrs': set_({t: {'x': x, 'y': y} for t, (x, y) in FOCAL_POINTS.items()})}]
         if prop == 'opacity':
             pct = any(isinstance(v, (int, float)) and v > 1 for v in leaves)
             return [{'label': 'tiers-opacity', 'attrs': set_({'desktop': 37, 'tablet': 23, 'mobile': 7} if pct else {'desktop': 0.37, 'tablet': 0.23, 'mobile': 0.07})}]

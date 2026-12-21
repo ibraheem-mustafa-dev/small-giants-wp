@@ -120,6 +120,27 @@ def test_tier_object_must_fail_when_classified_flat(monkeypatch):
     assert not any(isinstance(v, dict) and set(v) == {'desktop', 'tablet', 'mobile'} for v in values)
 
 
+FOCAL = block({'layerFocal': {'type': 'object', '_generated': 'media-atoms'}},
+              {'elements': {'picture': {'selector': '.sgs-media-el', 'attrMap': {'css:object-position': 'layerFocal'}}}})
+
+
+def test_a_focal_point_setting_gets_an_xy_share_per_device():
+    # Catches: a per-device focal setting left unvalued ("unknown kind"), so the record never places it and Fill cannot write it.
+    plan = I.plan_block(FOCAL, plugin=PLUGIN)
+    values = [i['attrs']['layerFocal'] for i in setting_instances(plan, 'layerFocal')]
+    tiered = [v for v in values if isinstance(v, dict) and set(v) == {'desktop', 'tablet', 'mobile'}]
+    assert tiered, values
+    assert all(set(pt) == {'x', 'y'} and 0 <= pt['x'] <= 1 and 0 <= pt['y'] <= 1 for pt in tiered[0].values())
+    assert len(set(json.dumps(v) for v in tiered[0].values())) == 3
+
+
+def test_a_focal_point_must_fail_without_the_focal_rule(monkeypatch):
+    monkeypatch.setattr(I, 'FOCAL_PROPS', ())
+    plan = I.plan_block(FOCAL, plugin=PLUGIN)
+    values = [i['attrs'].get('layerFocal') for i in setting_instances(plan, 'layerFocal')]
+    assert not any(isinstance(v, dict) and all(isinstance(pt, dict) and set(pt) == {'x', 'y'} for pt in v.values()) for v in values)
+
+
 def test_box_family_gets_four_sides_per_tier():
     bj = block({'cardPadding': {'type': 'object', 'default': {}}}, {'boxFamilies': {'cardPadding': ['cardPadding']},
                'elements': {'card': {'attrMap': {'css:padding': 'cardPadding'}}}})
