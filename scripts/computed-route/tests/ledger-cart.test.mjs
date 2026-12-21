@@ -2,7 +2,7 @@
 import test from 'node:test';
 import http from 'node:http';
 import assert from 'node:assert/strict';
-import { cartMock, isCartRead, isShopWrite, cartStates, CART_STATES, mockCartOn } from '../lib/ledger-cart.mjs';
+import { cartMock, isCartRead, isShopWrite, cartStates, CART_STATES, BASKET_CONTROL, mockCartOn } from '../lib/ledger-cart.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 
 test( 'only a GET of the cart itself is a cart read; items, add-item and a POST are not', () => {
@@ -28,7 +28,11 @@ test( 'the cart mock holds n items and their totals; the states press a control 
 	assert.deepEqual( st.map( ( s ) => s.name ), CART_STATES );
 	assert.equal( st[ 1 ].mockCart, 2 );
 	assert.equal( st[ 0 ].mockCart, undefined, 'negative control: the opened-empty state mocks nothing' );
-	assert.ok( st.every( ( s ) => s.draftSteps.every( ( x ) => x.expect ) && s.liveSteps.every( ( x ) => x.expect ) ), 'a click that finds nothing is reported, never passed over' );
+	assert.ok( st.every( ( s ) => s.draftSteps.some( ( x ) => x.clickName === BASKET_CONTROL ) ), 'the draft\'s basket control is found by its name, so an icon button labelled only by aria-label is pressed' );
+	assert.ok( st.every( ( s ) => s.liveSteps.every( ( x ) => x.expect ) ), 'a click that finds nothing is reported, never passed over' );
+	const re = new RegExp( BASKET_CONTROL, 'i' );
+	assert.deepEqual( [ 'Basket', 'Bag 0', 'Open basket (0 items in cart)', 'View your cart' ].map( ( n ) => re.test( n ) ), [ true, true, true, true ] );
+	assert.deepEqual( [ 'Add to basket', 'Account', 'Shop the basket range' ].map( ( n ) => re.test( n ) ), [ false, false, false ], 'negative control: an add control or another name is not the basket' );
 } );
 
 test( 'in Chromium: the cart read is answered with the mock and a write never reaches the server', async () => {

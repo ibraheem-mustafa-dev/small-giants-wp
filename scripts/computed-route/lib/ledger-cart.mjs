@@ -5,8 +5,8 @@
 // priming, which posts a product to the site, is never used here). The draft's basket is filled the way a visitor fills it: by pressing the
 // page's own add control.
 
-// The words on a draft's basket control and on a draft's add control.
-export const BASKET_CONTROL = '^\\s*(?:basket|bag|cart)\\b';
+// The name (aria-label or words) of a draft's basket control and the words on a draft's add control: `Basket`, `Bag 0`, `Open basket (0 items in cart)`, never `Add to basket`.
+export const BASKET_CONTROL = '^\\s*(?:(?:open|view|show)\\s+)?(?:your\\s+)?(?:basket|bag|cart)\\b';
 export const ADD_CONTROL = '^\\s*add\\b';
 // The clone's cart block opens its panel from this control.
 export const CART_TRIGGER = '.sgs-cart__trigger';
@@ -16,7 +16,7 @@ export const CART_STATES = [ 'cart-open', 'cart-filled' ];
 
 // The declared states (lib/ledger-states.mjs::declaredStates takes them) of a surface that holds a basket control.
 export function cartStates( { items = 2 } = {} ) {
-	const open = { clickText: BASKET_CONTROL, expect: true, wait: 900 };
+	const open = { clickName: BASKET_CONTROL, wait: 900 };
 	return [
 		{ name: 'cart-open', draftSteps: [ open ], liveSteps: [ { click: CART_TRIGGER, expect: true, wait: 900 } ] },
 		{ name: 'cart-filled', mockCart: items, draftSteps: [ { clickText: ADD_CONTROL, expect: true, wait: 600 }, open ], liveSteps: [ { click: CART_TRIGGER, expect: true, wait: 900 } ] },

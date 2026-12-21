@@ -196,10 +196,11 @@ export async function readHover( page, items, { mode = 'hover' } = {} ) {
 		const loc = page.locator( `[data-ledger-n~="${ it.n }"]` ).first();
 		try {
 			await loc.scrollIntoViewIfNeeded( { timeout: HOVER_ACTION_MS } );
-			// What the pointer or the keyboard acts on is the element, or for a focus read its control; one that stays under something else once scrolled to the
-			// middle of the view (a header behind an open drawer) is not the one the visitor can reach, so its read is given up with the cover named.
-			const cover = await loc.evaluate( ( own, f ) => {
-				const el = f ? ( own.matches( f ) ? own : [ ...own.querySelectorAll( f ) ].find( ( c ) => c.getClientRects().length > 0 ) ) : own;
+			// A focus read is of a control the visitor's Tab walk can reach: one that stays under something else once scrolled to the middle of the view (a header
+			// behind an open drawer, whose focus trap keeps the walk inside the drawer) is not, so its read is given up with the cover named. A pointer read is of what
+			// the pointer meets at the element's middle, covered or not: that is what the visitor's pointer does there.
+			const cover = ! focusable ? null : await loc.evaluate( ( own, f ) => {
+				const el = own.matches( f ) ? own : [ ...own.querySelectorAll( f ) ].find( ( c ) => c.getClientRects().length > 0 );
 				if ( ! el ) {
 					return null;
 				}
@@ -212,13 +213,20 @@ export async function readHover( page, items, { mode = 'hover' } = {} ) {
 					el.scrollIntoView( { block: 'center', inline: 'center', behavior: 'instant' } );
 					top = topAt();
 				}
-				return ! top || el === top || el.contains( top ) ? null : `${ top.tagName.toLowerCase() }${ 'string' === typeof top.className && top.className.trim() ? `.${ top.className.trim().split( /\s+/ )[ 0 ] }` : '' }`;
+				return ! top || el === top || el.contains( top ) ? null : `${ top.tagName.toLowerCase() }${ 'string' === typeof top.className && top.className.trim() ? `.${ top.className.trim().split( /\\s+/ )[ 0 ] }` : '' }`;
 			}, focusable );
 			if ( cover ) {
 				out[ it.n ] = { rest: r.look, hover: null, why: `covered by ${ cover }: the visitor cannot reach it in this state` };
 				await page.mouse.move( 0, 0 );
 				continue;
 			}
+			! focusable && await loc.evaluate( ( el ) => {
+				const b = el.getBoundingClientRect();
+				const top = document.elementFromPoint( b.left + ( b.width / 2 ), b.top + ( b.height / 2 ) );
+				if ( ! top || ! ( el === top || el.contains( top ) ) ) {
+					el.scrollIntoView( { block: 'center', inline: 'center', behavior: 'instant' } );
+				}
+			} );
 			const before = ( await page.evaluate( hoverLookInPage, [ [ it ], false, undefined, focusable ] ) )[ it.n ];
 			if ( 'focus' === mode ) {
 				// A key press first, so the browser is in keyboard modality and the focus matches :focus-visible.

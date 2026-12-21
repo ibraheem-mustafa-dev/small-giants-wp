@@ -49,7 +49,7 @@ export const notApplicableAt = ( cfg, width ) => cfg?.notApplicable?.[ width ] ?
 // is read at when the state is another page (a named product). A step is one of the walker helpers' calls
 // (parity/lib/helpers.mjs::makeHelpers): { clickText: <regex source>, within?, tag?, nth?, wait? } clicks the smallest visible
 // element whose words match, { click: <selector>, wait? } clicks one element, { hover: <selector> } points the mouse at it,
-// { wait: <ms> } waits, a click or clickText step with `expect: true` does not throw when nothing matches and reports the miss, { expandNth: <n>, within?: <selector | { draft, live }> } opens the nth collapsed expander inside the surface, { expandPath: [ n, m, ... ], within? }
+// { clickName: <regex source> } clicks the smallest drawn control whose aria-label or words match (an icon button), { wait: <ms> } waits, a click or clickText step with `expect: true` does not throw when nothing matches and reports the miss, { expandNth: <n>, within?: <selector | { draft, live }> } opens the nth collapsed expander inside the surface, { expandPath: [ n, m, ... ], within? }
 // opens the nth collapsed expander, then the mth of the expanders that opening revealed, and so on down the levels (a drawer's level inside a level),
 // { scrollY: <px> } scrolls the page.
 export function stepsAct( steps ) {
@@ -71,6 +71,17 @@ export function stepsAct( steps ) {
 				} else {
 					await h.click( step.click, { wait: step.wait ?? 700 } );
 				}
+			} else if ( null != step.clickName ) {
+				// The control a visitor names by what it says or what it is labelled (an icon button's aria-label): the smallest drawn link, button or summary whose name matches.
+				const hit = await h.page.evaluate( ( src ) => {
+					const re = new RegExp( src, 'i' );
+					const name = ( e ) => String( e.getAttribute( 'aria-label' ) || e.innerText || e.textContent || '' ).replace( /\s+/g, ' ' ).trim();
+					const el = [ ...document.querySelectorAll( 'a, button, [role=button], summary' ) ].filter( ( e ) => e.getClientRects().length > 0 && 'hidden' !== getComputedStyle( e ).visibility && re.test( name( e ) ) ).sort( ( a, b ) => name( a ).length - name( b ).length )[ 0 ];
+					el?.click();
+					return !! el;
+				}, step.clickName );
+				h.log.push( { type: 'click', target: `/${ step.clickName }/ by name`, hit, optional: false } );
+				await h.wait( step.wait ?? 700 );
 			} else if ( null != step.expandNth ) {
 				const within = 'object' === typeof step.within && step.within ? step.within[ h.side ] : step.within ?? null;
 				const r = await h.page.evaluate( expanderRun, [ within, step.expandNth, 'probe' ] );
@@ -99,7 +110,7 @@ export function stepsAct( steps ) {
 			} else if ( null != step.wait ) {
 				await h.wait( step.wait );
 			} else {
-				throw new Error( `a declared state step is clickText, click, expandNth, scrollY, hover or wait: ${ JSON.stringify( step ) }` );
+				throw new Error( `a declared state step is clickText, clickName, click, expandNth, scrollY, hover or wait: ${ JSON.stringify( step ) }` );
 			}
 		}
 	};

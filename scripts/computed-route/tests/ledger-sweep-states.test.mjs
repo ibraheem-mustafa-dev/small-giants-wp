@@ -127,6 +127,19 @@ test( 'in Chromium: expanderRun marks what a step saw so its fresh mode names on
 	}
 } );
 
+test( 'in Chromium: a clickName step presses the smallest drawn control whose aria-label or words match, and logs a miss when none does', () => withPage(
+	'<button id="a" aria-label="Open basket (0 items in cart)" onclick="document.title+=\'basket\'"><svg width="10" height="10"></svg></button><button id="b" onclick="document.title+=\'add\'">Add to basket</button><button id="c" style="display:none" aria-label="Basket hidden" onclick="document.title+=\'hidden\'">x</button>',
+	async ( page ) => {
+		const h = { page, side: 'draft', log: [], wait: () => page.waitForTimeout( 5 ) };
+		await page.evaluate( () => { document.title = ''; } );
+		await stepsAct( [ { clickName: '^\\s*(?:open\\s+)?basket\\b' } ] )( h );
+		assert.equal( await page.title(), 'basket', 'the icon button by its aria-label; not the add control, not the hidden one' );
+		assert.deepEqual( h.log.map( ( l ) => [ l.type, l.hit ] ), [ [ 'click', true ] ] );
+		const h2 = { ...h, log: [] };
+		await stepsAct( [ { clickName: '^checkout$' } ] )( h2 );
+		assert.deepEqual( h2.log.map( ( l ) => [ l.hit, l.optional ] ), [ [ false, false ] ], 'negative control: nothing matches, a miss is reported' );
+	} ) );
+
 test( 'in Chromium: a click step with expect reports a miss as a miss, where optional passes it silently', async () => {
 	const { chromium } = await loadChromium();
 	const browser = await chromium.launch( { headless: true } );
@@ -256,16 +269,16 @@ test( 'in Chromium: a draft control and a clone wrapper around the same ring giv
 	assert.ok( hoverDiffs( draft[ 0 ], bare[ 0 ], same, 'focus' ).length > 0, 'negative control: a real difference in the ring is still a row' );
 } );
 
-test( 'in Chromium: an element covered by another (a header behind an open drawer) gives no read, with the cover named; uncovered it is read', () => withPage(
+test( 'in Chromium: a control covered by another (a header behind an open drawer) gives no focus read, with the cover named; uncovered it is read; a pointer read still meets what the pointer meets', () => withPage(
 	'<style>button:hover,button:focus-visible{background:#00f;outline:2px solid red}#cover{position:fixed;inset:0;background:#fff}</style><button id="b" data-n="0">covered</button><div id="cover"></div><div style="height:2000px"></div>',
 	async ( page ) => {
-		for ( const mode of [ 'hover', 'focus', 'active' ] ) {
-			const r = await readHover( page, [ asItem( 0, [ 'background-color' ] ) ], { mode } );
-			assert.equal( r[ 0 ].hover, null, `${ mode }: nothing was read behind the cover` );
-			assert.match( r[ 0 ].why, /covered by div\.?/ );
-		}
+		const f = await readHover( page, [ asItem( 0, [ 'background-color' ] ) ], { mode: 'focus' } );
+		assert.equal( f[ 0 ].hover, null, 'nothing was read behind the cover' );
+		assert.match( f[ 0 ].why, /covered by div\.?/ );
+		const h = await readHover( page, [ asItem( 0, [ 'background-color' ] ) ], { mode: 'hover' } );
+		assert.equal( h[ 0 ].hover[ 'background-color' ], h[ 0 ].rest[ 'background-color' ], 'the pointer meets the cover, so the covered button keeps its look' );
 		await page.evaluate( () => document.getElementById( 'cover' ).remove() );
-		assert.equal( ( await readHover( page, [ asItem( 0, [ 'background-color' ] ) ], { mode: 'hover' } ) )[ 0 ].hover[ 'background-color' ], 'rgb(0, 0, 255)', 'negative control: uncovered, the hover look is read' );
+		assert.equal( ( await readHover( page, [ asItem( 0, [ 'background-color' ] ) ], { mode: 'focus' } ) )[ 0 ].hover[ 'background-color' ], 'rgb(0, 0, 255)', 'negative control: uncovered, the focus look is read' );
 	} ) );
 
 test( 'in Chromium: a pressed read holds the hover look when the element has no :active rule, and the hover rows are not repeated by it', () => withPage(
