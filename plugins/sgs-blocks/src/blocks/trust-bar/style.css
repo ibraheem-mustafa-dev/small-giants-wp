@@ -481,22 +481,31 @@
 	/* A ticker bar that runs at every width (`always`, `overflow` or no range) never starts under reduced motion, so the
 	 * block keeps its authored layout, which for a ticker is one non-wrapping row or a max-content grid wider than a
 	 * phone. The still layout wraps the badges and centres them, keeps the bar's own gap and never exceeds its container.
-	 * The doubled class outranks the scoped layout rule the wrapper prints for the root (display, columns, flex-wrap). */
+	 * The doubled class outranks the scoped layout rule the wrapper prints for the root (display, columns, flex-wrap). The
+	 * root's width cap is a separate :where() rule so a max-width the operator set (a header strip's 1240px column) stays
+	 * what it is: the cap below only applies where no max-width is stored. */
 	.sgs-trust-bar.sgs-trust-bar[data-sgs-fx~="marquee"]:not([data-sgs-fx-marquee-below-breakpoint="tablet"]):not([data-sgs-fx-marquee-below-breakpoint="mobile"]) {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: center;
 		box-sizing: border-box;
-		max-width: 100%;
-		min-width: 0;
 		overflow: visible;
 	}
 
+	:where(.sgs-trust-bar[data-sgs-fx~="marquee"]:not([data-sgs-fx-marquee-below-breakpoint="tablet"]):not([data-sgs-fx-marquee-below-breakpoint="mobile"])) {
+		max-width: 100%;
+		min-width: 0;
+	}
+
 	/* A bar whose badges sit in a content band (a header strip) has the band, not the root, as the row of badges, so the band wraps them
-	 * the same way and may shrink to the bar. It keeps its own alignment, so a row that fits looks as authored. */
+	 * the same way and may shrink to the bar. It keeps its own alignment, so a row that fits looks as authored, and a max-width
+	 * stored for the band wins over the cap. */
 	.sgs-trust-bar.sgs-trust-bar[data-sgs-fx~="marquee"]:not([data-sgs-fx-marquee-below-breakpoint="tablet"]):not([data-sgs-fx-marquee-below-breakpoint="mobile"]) > .sgs-trust-bar__content-band {
 		flex-wrap: wrap;
+	}
+
+	:where(.sgs-trust-bar[data-sgs-fx~="marquee"]:not([data-sgs-fx-marquee-below-breakpoint="tablet"]):not([data-sgs-fx-marquee-below-breakpoint="mobile"]) > .sgs-trust-bar__content-band) {
 		min-width: 0;
 		max-width: 100%;
 	}

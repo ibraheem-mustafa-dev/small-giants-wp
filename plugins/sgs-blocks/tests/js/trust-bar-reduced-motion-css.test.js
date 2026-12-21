@@ -42,25 +42,40 @@ function declarations( block, needle ) {
 describe( 'trust bar still layout under reduced motion', () => {
 	const block = reducedMotionBlock( read( 'src/blocks/trust-bar/style.css' ) );
 
-	test( 'a ticker bar wraps, centres and never exceeds its container', () => {
+	test( 'a ticker bar wraps and centres, and keeps its own gap', () => {
 		const rule = declarations( block, '.sgs-trust-bar.sgs-trust-bar[data-sgs-fx~="marquee"]' );
 		expect( rule ).toContain( 'display: flex' );
 		expect( rule ).toContain( 'flex-wrap: wrap' );
 		expect( rule ).toContain( 'justify-content: center' );
-		expect( rule ).toContain( 'max-width: 100%' );
-		expect( rule ).toContain( 'min-width: 0' );
 		expect( rule ).not.toMatch( /\bgap\s*:/ ); // the bar keeps its own gap
 	} );
 
-	test( 'a bar whose badges sit in a content band wraps the band, which keeps its own alignment and may shrink to the bar', () => {
+	test( 'a ticker bar never exceeds its container, yet a max-width the operator stored (a header strip column) keeps winning', () => {
+		// The cap sits in a zero-specificity :where() rule: the doubled-class layout rule above would beat the stored max-width.
+		const layout = declarations( block, '.sgs-trust-bar.sgs-trust-bar[data-sgs-fx~="marquee"]' );
+		expect( layout ).not.toMatch( /max-width|min-width/ );
+		const capSelector = [ ...block.matchAll( /([^{}]+)\{/g ) ].map( ( m ) => m[ 1 ].trim() ).find( ( s ) => s.startsWith( ':where(.sgs-trust-bar[data-sgs-fx~="marquee"]' ) );
+		expect( capSelector ).toContain( ':not([data-sgs-fx-marquee-below-breakpoint="tablet"])' );
+		expect( capSelector ).toContain( ':not([data-sgs-fx-marquee-below-breakpoint="mobile"])' );
+		const cap = declarations( block, ':where(.sgs-trust-bar[data-sgs-fx~="marquee"]:not(' );
+		expect( cap ).toContain( 'max-width: 100%' );
+		expect( cap ).toContain( 'min-width: 0' );
+	} );
+
+	test( 'a bar whose badges sit in a content band wraps the band, which keeps its own alignment and may shrink to the bar without losing a stored max-width', () => {
 		const rule = declarations( block, '> .sgs-trust-bar__content-band' );
 		expect( rule ).toContain( 'flex-wrap: wrap' );
-		expect( rule ).toContain( 'min-width: 0' );
-		expect( rule ).toContain( 'max-width: 100%' );
 		expect( rule ).not.toContain( 'justify-content' );
-		const selector = [ ...block.matchAll( /([^{}]+)\{/g ) ].map( ( m ) => m[ 1 ] ).find( ( s ) => s.includes( '> .sgs-trust-bar__content-band' ) );
-		expect( selector ).toContain( ':not([data-sgs-fx-marquee-below-breakpoint="tablet"])' );
-		expect( selector ).toContain( ':not([data-sgs-fx-marquee-below-breakpoint="mobile"])' );
+		expect( rule ).not.toMatch( /max-width|min-width/ );
+		const selectors = [ ...block.matchAll( /([^{}]+)\{/g ) ].map( ( m ) => m[ 1 ].trim() ).filter( ( s ) => s.includes( '> .sgs-trust-bar__content-band' ) );
+		expect( selectors ).toHaveLength( 2 );
+		selectors.forEach( ( selector ) => {
+			expect( selector ).toContain( ':not([data-sgs-fx-marquee-below-breakpoint="tablet"])' );
+			expect( selector ).toContain( ':not([data-sgs-fx-marquee-below-breakpoint="mobile"])' );
+		} );
+		const cap = declarations( block, ':where(.sgs-trust-bar[data-sgs-fx~="marquee"]:not([data-sgs-fx-marquee-below-breakpoint="tablet"]):not([data-sgs-fx-marquee-below-breakpoint="mobile"]) > .sgs-trust-bar__content-band)' );
+		expect( cap ).toContain( 'min-width: 0' );
+		expect( cap ).toContain( 'max-width: 100%' );
 	} );
 
 	test( 'a label set to one line wraps when its badge is as narrow as the bar', () => {
