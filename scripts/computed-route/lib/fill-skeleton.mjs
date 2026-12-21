@@ -57,6 +57,10 @@ export const PIN_STAGE_SLOT = '>pin-stage';
 // The slot name of the picture a card's cursor-field image reveal draws (lib/skeleton-peek-layer.mjs): read as a target of its own, its
 // picture handed to the card's cursor-field effect as its Image setting (lib/fill-reveal-image.mjs). No setting is calibrated at it.
 export const REVEAL_IMAGE_SLOT = '>reveal-image';
+// The slot name of one item of a strip of items (`draftSlots[ '>item:<n>' ]`, with `draftItems` naming the block's item part): the draft element
+// of item n, read as a target of its own for whether it is drawn at each width, folded into the item's own hiding rule before anything is
+// resolved (lib/fill-item-gate.mjs). No setting is calibrated at it.
+export const ITEM_SLOT = '>item:';
 
 // The attribute Fill puts on a node's draft element while its slots resolve (scopeSelector names it).
 export const SCOPE_ATTR = 'data-fill-scope';
@@ -401,6 +405,14 @@ export function skeletonProblems( tree ) {
 		if ( undefined !== node.draftLayers && ( ! node.draftLayers || 'object' !== typeof node.draftLayers || Array.isArray( node.draftLayers ) || Object.entries( node.draftLayers ).some( ( [ p, copies ] ) => ! node.draftSlots?.[ p ] || ! /::(before|after)$/.test( p ) || ! Array.isArray( copies ) || copies.some( ( f ) => 'tpl' !== finderKind( f ) ) ) ) ) {
 			problems.push( `${ label } draftLayers must map draftSlots paths that each end in a pseudo layer to lists of tpl finders` );
 		}
+		// A strip's items: the block's item part (a class path) and, for an item that is one wording of its label, the widths that wording is drawn at.
+		if ( undefined !== node.draftItems ) {
+			const di = node.draftItems;
+			const items = Object.keys( node.draftSlots || {} ).filter( ( p ) => p.startsWith( ITEM_SLOT ) );
+			( ! di || 'object' !== typeof di || ! /^\.[\w-]+$/.test( di.part ?? '' ) || ( undefined !== di.separator && ! /^\.[\w-]+$/.test( di.separator ) ) || ! items.length
+				|| ( undefined !== di.shown && ( ! di.shown || 'object' !== typeof di.shown || Object.entries( di.shown ).some( ( [ n, w ] ) => ! node.draftSlots[ `${ ITEM_SLOT }${ n }` ] || ! Array.isArray( w ) || ! w.length || w.some( ( x ) => ! Number.isFinite( x ) ) ) ) ) )
+				&& problems.push( `${ label } draftItems must be { part (a class path), separator? (a class path), shown? ({ <item number>: [ widths ] } naming draftSlots '>item:<n>' targets) } on a node with '>item:<n>' draftSlots` );
+		}
 		for ( const [ slot, state ] of Object.entries( node.draftSlotStates || {} ) ) {
 			if ( ! node.draftSlots?.[ slot ] || ! isStr( state ) ) {
 				problems.push( `${ label } draftSlotStates "${ slot }" must name a draftSlots path and a state word` );
@@ -436,7 +448,7 @@ export function skeletonProblems( tree ) {
 
 // `draftFingerprint` ({ tag, cls, styleHash }) is the skeleton writer's record of the draft element a tpl finder names;
 // Fill moves it into the surface's origin map (originMap) and strips it with the other draft keys.
-const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftSlotGlyphs', 'draftBandWrappers', 'draftSpaceAfter', 'draftHostWrappers', 'draftStage', 'draftFormBody', 'draftFormInset', 'draftAbsorbed', 'draftSharedBox', 'draftFilter', 'draftUnrendered', 'draftOverlay', 'draftLinkRoot', 'draftSlotWrappers', 'draftRootApart', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
+const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftSlotGlyphs', 'draftBandWrappers', 'draftSpaceAfter', 'draftHostWrappers', 'draftStage', 'draftFormBody', 'draftFormInset', 'draftAbsorbed', 'draftSharedBox', 'draftFilter', 'draftUnrendered', 'draftOverlay', 'draftLinkRoot', 'draftSlotWrappers', 'draftRootApart', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftItems', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
 // The draft element holding a block's items (lib/part-derive.mjs): a draft key too, dropped from the tree Fill writes.
 const ITEM_HOLDER_KEY = 'draftItemHolder';
 
@@ -450,7 +462,7 @@ export function originMap( nodes, refs ) {
 		if ( 'tpl' !== finderKind( f ) || ! refs[ n.index ] ) {
 			continue;
 		}
-		const slots = Object.fromEntries( Object.entries( n.node.draftSlots || {} ).filter( ( [ , sf ] ) => 'tpl' === finderKind( sf ) ).map( ( [ k, sf ] ) => [ k, sf.tpl ] ) );
+		const slots = Object.fromEntries( Object.entries( n.node.draftSlots || {} ).filter( ( [ k, sf ] ) => ! k.startsWith( ITEM_SLOT ) && 'tpl' === finderKind( sf ) ).map( ( [ k, sf ] ) => [ k, sf.tpl ] ) );
 		// The settings the skeleton decided from the draft (`decided`): Solve never writes over them (solve.mjs::writeRound `owned`).
 		const decided = n.node.decided && Object.keys( n.node.decided ).length ? { decided: structuredClone( n.node.decided ) } : {};
 		out[ refs[ n.index ] ] = { tpl: f.tpl, fingerprint: n.node.draftFingerprint || null, ...( Object.keys( slots ).length ? { slots } : {} ), ...( n.node.draftReveal ? { reveal: n.node.draftReveal } : {} ), ...decided };

@@ -1,0 +1,10 @@
+[
+	{"file": "lib/skeleton-rules.mjs", "find": "if ( ! e.wordsAt || m.blockKids( e ).length || drawn.length < 2 || drawn.every( ( w ) => ! at( w ) ) ) {", "replace": "if ( true ) {", "why": "a claim worded differently by width would stay one item"},
+	{"file": "lib/skeleton-rules.mjs", "find": "const words = at( w ) || at( drawn.at( -1 ) );", "replace": "const words = at( w );", "why": "a width the draft's read left no words at would make an empty-worded item"},
+	{"file": "lib/skeleton-rules.mjs", "find": "return [ { words: base, widths: first }, ...[ ...groups ].filter( ( [ , widths ] ) => widths !== first )", "replace": "return [ ...[ ...groups ].filter( ( [ , widths ] ) => widths !== first )", "why": "the widest wording's item would be lost"},
+	{"file": "lib/skeleton-rules.mjs", "find": "shown: versions.length > 1 ? x.widths : null }", "replace": "shown: x.widths }", "why": "a label with one wording would get a width list"},
+	{"file": "lib/skeleton-classify.mjs", "find": "...( r.itemKeys ? { itemKeys: r.itemKeys, itemShown: r.itemShown } : {} ), ", "replace": "", "why": "the classifier would drop the item keys and no strip would read its items"},
+	{"file": "lib/skeleton-propose.mjs", "find": "r.itemKeys.forEach( ( k, i ) => ( slots[ `${ ITEM_SLOT }${ i + 1 }` ] = finder( m.byKey[ k ] ) ) );", "replace": "", "why": "the items would have no draft element to read"},
+	{"file": "lib/skeleton-propose.mjs", "find": "...( Object.keys( wordings ).length ? { shown: wordings } : {} ) };", "replace": "};", "why": "the wordings' widths would not reach Fill"},
+	{"file": "lib/skeleton-propose.mjs", "find": "...( sepPart ? { separator: itemPart.replace( /__[\\w-]+$/, `__${ sepPart }` ) } : {} )", "replace": "...( sepPart ? {} : {} )", "why": "the glyph would stay beside a hidden claim"}
+]

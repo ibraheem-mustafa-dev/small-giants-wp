@@ -211,6 +211,23 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		return text.replace( /\s+/g, ' ' ).trim();
 	};
 	const hasSvg = ( e ) => m.kids( e ).some( ( k ) => 'svg' === k.tag );
+	// The wordings of a label the draft draws, one per distinct words the draft's code gives it at the widths it is drawn at (the
+	// inventory's `wordsAt`, an element with words of its own): [ { words, widths } ] with the widest drawn width's wording first, which is
+	// `base` (the label's words as the rules read them). A label with no per-width words, a block child of its own, or drawn at one width is one wording.
+	const wordVersions = ( e, base ) => {
+		const drawn = m.shownAt( e );
+		const at = ( w ) => String( e.wordsAt?.[ w ] ?? '' ).replace( /\s+/g, ' ' ).trim();
+		if ( ! e.wordsAt || m.blockKids( e ).length || drawn.length < 2 || drawn.every( ( w ) => ! at( w ) ) ) {
+			return [ { words: base, widths: drawn } ];
+		}
+		const groups = new Map();
+		drawn.forEach( ( w ) => {
+			const words = at( w ) || at( drawn.at( -1 ) );
+			groups.set( words, [ ...( groups.get( words ) || [] ), w ] );
+		} );
+		const first = [ ...groups.values() ].find( ( widths ) => widths.includes( drawn.at( -1 ) ) );
+		return [ { words: base, widths: first }, ...[ ...groups ].filter( ( [ , widths ] ) => widths !== first ).map( ( [ words, widths ] ) => ( { words, widths } ) ) ];
+	};
 	const bare = ( e ) => ! m.words( e ) && ! m.blockKids( e ).length;
 	// A fill bar: an element in the flow with no children, alone in a parent that declares its own height in px, filling that
 	// height (100%) and a percentage of the width with a fill of its own (a rating breakdown's bar, a progress meter). Placed
@@ -2061,9 +2078,16 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			}
 			const texts = onceOfLoop( labels.map( all ) );
 			const shown = labels.slice( 0, texts.length );
-			const items = shown.map( ( k ) => {
-				const svg = iconOf( k );
-				return { [ S.items.text ]: all( k ), ...( svg ? { [ S.items.svg ]: svg } : {} ) };
+			// A label whose words the draft's code picks by width ("Baked to order" on a phone, "Baked fresh when you order" above it) is one
+			// item per wording, each shown at the read widths that wording is drawn at (`itemShown`: the width list of an item that is
+			// one of several wordings of its label; null for a label with one wording, whose presence Fill reads from the draft).
+			const rows = shown.flatMap( ( k ) => {
+				const versions = wordVersions( k, all( k ) );
+				return versions.map( ( x ) => ( { k, words: x.words, shown: versions.length > 1 ? x.widths : null } ) );
+			} );
+			const items = rows.map( ( x ) => {
+				const svg = iconOf( x.k );
+				return { [ S.items.text ]: x.words, ...( svg ? { [ S.items.svg ]: svg } : {} ) };
 			} );
 			const icons = items.filter( ( x ) => x[ S.items.svg ] ).length;
 			// Word-only labels take the pill style when every label draws a box of its own (a background or a border on two or more
@@ -2082,7 +2106,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			// Fill reads the glyph's colour.
 			const glyphs = kidsB.filter( ( k ) => ! lettered( k ) && all( k ).trim() );
 			const separator = S.separator && 0 === icons && style && glyphs.length && glyphs.every( ( k ) => all( k ).trim() === all( glyphs[ 0 ] ).trim() ) ? glyphs[ 0 ] : null;
-			return v( 'headerStripBar', { block: S.block, absorb: true, attributes: { [ S.items.setting ]: items.map( ( x ) => ( { ...x, ...noIcon } ) ), ...( style ? { [ S.style.setting ]: style } : {} ), ...( separator ? { [ S.separator.setting ]: all( separator ).trim() } : {} ) }, ...( decided ? { decided } : {} ), ...( separator ? { separator: separator.key } : {} ), firstItem: labels[ 0 ].key } );
+			return v( 'headerStripBar', { block: S.block, absorb: true, attributes: { [ S.items.setting ]: items.map( ( x ) => ( { ...x, ...noIcon } ) ), ...( style ? { [ S.style.setting ]: style } : {} ), ...( separator ? { [ S.separator.setting ]: all( separator ).trim() } : {} ) }, itemKeys: rows.map( ( x ) => x.k.key ), itemShown: rows.map( ( x ) => x.shown ), ...( decided ? { decided } : {} ), ...( separator ? { separator: separator.key } : {} ), firstItem: labels[ 0 ].key } );
 		},
 		// A lone label with a glyph before its words in a header (rules.headerStripBar.loneLabel) is a trust bar of one item: the
 		// glyph is the item's icon (the rendered SVG) and the words its label, so the glyph is drawn and no longer unread. The

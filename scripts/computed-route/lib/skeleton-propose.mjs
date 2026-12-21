@@ -8,7 +8,7 @@
 // (lib/skeleton-write-content.mjs) and the header and footer rows (lib/skeleton-write-slots.mjs); this file builds the
 // tree from them and assembles the proposal.
 import { drawerSlot } from './skeleton-drawer-slot.mjs';
-import { skeletonProblems, expandSiteInfoRows, dropRefusedLayers, REVEAL_IMAGE_SLOT } from './fill-skeleton.mjs';
+import { skeletonProblems, expandSiteInfoRows, dropRefusedLayers, REVEAL_IMAGE_SLOT, ITEM_SLOT } from './fill-skeleton.mjs';
 import { lintSkeleton } from '../lint.mjs';
 import { inventoryModel } from './skeleton-model.mjs';
 import { listArrangement } from './skeleton-arrangement.mjs';
@@ -487,6 +487,17 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		// The glyph a code-built strip repeats between its items is read at the block's separator part, at the first item's glyph element.
 		const separatorSlot = r.separatorAt && R[ r.rule ]?.items?.separator?.part && db ? codeItemPartSlot( { db, block, cal: { settings: calSettings( block ) }, part: R[ r.rule ].items.separator.part, at: r.separatorAt } ) : null;
 		separatorSlot && Object.assign( slots, separatorSlot.slots );
+		// A strip's items each read for whether the draft draws them at a width (lib/fill-item-gate.mjs): the item part is the one the first
+		// item's calibrated slot names (`<part>:nth-of-type(1)`), each item's draft element is the target `>item:<n>`, and an item that is one of
+		// several wordings of its label carries the widths its wording is drawn at (`draftItems.shown`); `draftItems.separator` is the glyph a row prints after each item.
+		const itemPart = r.itemKeys?.length ? Object.keys( codeSlots?.slots || {} ).map( ( p ) => /^(\.[\w-]+):nth-of-type\(1\)$/.exec( p )?.[ 1 ] ).find( Boolean ) : null;
+		if ( itemPart && r.itemKeys.every( ( k ) => m.byKey[ k ] ) ) {
+			r.itemKeys.forEach( ( k, i ) => ( slots[ `${ ITEM_SLOT }${ i + 1 }` ] = finder( m.byKey[ k ] ) ) );
+			const wordings = Object.fromEntries( r.itemShown.flatMap( ( w, i ) => ( w ? [ [ String( i + 1 ), w ] ] : [] ) ) );
+			// The glyph a row prints after each item is the block's separator part, a sibling of the item part (`<block>__<part>`).
+			const sepPart = R[ r.rule ]?.separator?.part;
+			node.draftItems = { part: itemPart, ...( sepPart ? { separator: itemPart.replace( /__[\w-]+$/, `__${ sepPart }` ) } : {} ), ...( Object.keys( wordings ).length ? { shown: wordings } : {} ) };
+		}
 		// A first item that is also the block's text part (a strip of text links: `rules.<rule>.textItems.part`) is read at that part's
 		// slots too (lib/skeleton-part-slots.mjs::partElementSlots).
 		const textPart = r.itemPart && r.firstItem && m.byKey[ r.firstItem ] && db ? partElementSlots( { db, block, part: r.itemPart, finder: finder( m.byKey[ r.firstItem ] ), calibrated: calSettings( block ) } ) : null;
