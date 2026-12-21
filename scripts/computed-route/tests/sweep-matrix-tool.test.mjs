@@ -34,6 +34,7 @@ const run = ( f, ...more ) => spawnSync( process.execPath, [ TOOL, 'acme', '--si
 test( 'a surface the records do not hold, and a group that is not defined, are usage errors (exit 2)', () => {
 	const f = fixture();
 	assert.equal( run( f, '--surfaces', 'nope' ).status, 2 );
+	assert.equal( run( f, '--surfaces', 'site-header,nope' ).status, 2, 'one unknown surface among known ones is refused, not read around' );
 	assert.equal( run( f, '--group', 'footer' ).status, 2 );
 	assert.equal( spawnSync( process.execPath, [ TOOL ], { encoding: 'utf8' } ).status, 2 );
 } );
