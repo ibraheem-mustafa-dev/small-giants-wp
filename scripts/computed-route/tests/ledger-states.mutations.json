@@ -61,7 +61,7 @@
 	},
 	{
 		"file": "lib/ledger-states.mjs",
-		"find": "\t\t\t\tthrow new Error( `a declared state step is clickText, click, hover or wait: ${ JSON.stringify( step ) }` );",
+		"find": "\t\t\t\tthrow new Error( `a declared state step is clickText, clickName, click, expandNth, scrollY, hover or wait: ${ JSON.stringify( step ) }` );",
 		"replace": "\t\t\t\tcontinue;",
 		"why": "a step that names no helper call is refused"
 	},
