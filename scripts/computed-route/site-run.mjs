@@ -82,6 +82,7 @@ import { inventoryBranches } from './lib/skeleton-data-branches.mjs';
 import { permalinkOf } from './lib/fill-route.mjs';
 import { skeletonPaths, inventoryStrips } from './skeleton.mjs';
 import { proposeApart } from './lib/propose-apart.mjs';
+import { mergeDrawerTwin } from './lib/mega-drawer-version.mjs';
 import { blocksOfRows } from './lib/skeleton-rerun.mjs';
 import { lookJobs } from './lib/setting-record.mjs';
 import { pairingWatch } from './lib/skeleton-part-census.mjs';
@@ -327,6 +328,19 @@ export function fillOutDir( { fillRoot, fills, fresh, exists = fs.existsSync, li
 	}
 	const done = list( fillRoot ).filter( ( d ) => /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}$/.test( d ) && exists( path.join( fillRoot, d, 'filled.tree.json' ) ) ).sort();
 	return done.length ? path.join( fillRoot, done.at( -1 ) ) : null;
+}
+
+// The tree a mega panel's build takes: with `drawerTwin` on its surfaces.json entry, the panel's Filled tree with the drawer copy's
+// Filled tree in it as the drawer version (lib/mega-drawer-version.mjs::mergeDrawerTwin); without, its own tree. A twin named but not
+// Filled stops the build ({ stop }), so no panel is built with one of its two versions. `twinDir`: the twin's newest Fill folder or null.
+export function drawerVersionTree( { entry, bar, twinDir, readTwin } ) {
+	if ( ! entry.drawerTwin ) {
+		return { tree: bar };
+	}
+	if ( ! twinDir ) {
+		return { stop: `its drawer copy ${ entry.drawerTwin } has no Fill: run that surface (propose, fill) first, or the panel would build with one of its two versions` };
+	}
+	return { tree: mergeDrawerTwin( { bar, twin: readTwin( twinDir ) } ) };
 }
 
 // The gate chain's command line for one ranked surface (after `node`): its Solve report, the client, the site and --tree, the tree
@@ -739,6 +753,14 @@ async function siteRun( argv, openRecord ) {
 		} ) ) {
 			return;
 		}
+		// A mega panel's drawer copy (surfaces.json `versionOf`) is built, solved, applied and walked inside the panel it versions (the
+		// build merges its Filled tree into that panel's tree, lib/mega-drawer-version.mjs): its run ends with Fill.
+		if ( entry.versionOf ) {
+			for ( const stage of [ 'build', 'solve', 'apply', 'walk' ] ) {
+				note( key, stage, true, 0, null, `its blocks are built inside ${ entry.versionOf }'s panel, as that panel's drawer version`, true );
+			}
+			return;
+		}
 		const parity = path.join( build, 'qa', 'parity' );
 		fs.mkdirSync( parity, { recursive: true } );
 		// A WooCommerce page surface (basket, checkout) is walked through its template copy and names no walker file.
@@ -792,6 +814,19 @@ async function siteRun( argv, openRecord ) {
 			}
 		} else {
 			tree = path.relative( REPO, path.join( ctx.out, 'filled.tree.json' ) );
+		}
+		// A mega panel whose drawer copy the draft draws as code of its own (surfaces.json `drawerTwin`, the surface that carries that
+		// copy) builds both versions in its one post: the bar's blocks marked bar, the copy's blocks marked drawer
+		// (lib/mega-drawer-version.mjs::mergeDrawerTwin). A twin with no Fill stops the build, so no panel is built with half its versions.
+		if ( tree && ! slug && entry.drawerTwin ) {
+			const twinFill = fillOutDir( { fillRoot: path.join( build, 'qa', 'fill', entry.drawerTwin ), fills: false, fresh: null } );
+			const versioned = drawerVersionTree( { entry, bar: readJson( path.join( REPO, tree ) ), twinDir: twinFill, readTwin: ( dir ) => readJson( path.join( dir, 'filled.tree.json' ) ) } );
+			if ( versioned.stop ) {
+				return note( key, 'build', false, 0, versioned.stop );
+			}
+			const file = path.join( ctx.out, 'versioned.tree.json' );
+			fs.writeFileSync( file, `${ JSON.stringify( versioned.tree, null, 2 ) }\n` );
+			tree = path.relative( REPO, file );
 		}
 		// A split menu's half that names no item the split falls after would draw its whole menu: the build stops instead
 		// (a propose or Fill run that read no menu record for the site leaves it so).

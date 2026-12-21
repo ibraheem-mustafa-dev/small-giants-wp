@@ -1,0 +1,74 @@
+[
+	{
+		"file": "lib/mega-drawer-version.mjs",
+		"find": "const own = [ ...new Set( drawerIds.filter( ( id ) => ! barIds.has( id ) ) ) ];",
+		"replace": "const own = [];",
+		"why": "a drawer copy is never separate code"
+	},
+	{
+		"file": "lib/mega-drawer-version.mjs",
+		"find": "const own = [ ...new Set( drawerIds.filter( ( id ) => ! barIds.has( id ) ) ) ];",
+		"replace": "const own = [ ...new Set( drawerIds ) ];",
+		"why": "every drawer copy is separate, even one that reuses the bar's templates"
+	},
+	{
+		"file": "lib/mega-drawer-version.mjs",
+		"find": "if ( ! drawerIds.length || ! barIds.size ) {",
+		"replace": "if ( false ) {",
+		"why": "a panel with no template ids on one side is judged anyway"
+	},
+	{
+		"file": "lib/mega-drawer-version.mjs",
+		"find": "const marked = ( block, value ) => ( { ...block, attributes: { ...( block.attributes ?? {} ), [ SHOW_IN ]: value } } );",
+		"replace": "const marked = ( block ) => ( { ...block, attributes: { ...( block.attributes ?? {} ), [ SHOW_IN ]: 'bar' } } );",
+		"why": "every marked block is marked for the bar"
+	},
+	{
+		"file": "lib/mega-drawer-version.mjs",
+		"find": "innerBlocks: [ ...( panel.innerBlocks ?? [] ).map( ( b ) => marked( b, 'bar' ) ), ...drawerBlocks.map( ( b ) => marked( b, 'drawer' ) ) ],",
+		"replace": "innerBlocks: [ ...( panel.innerBlocks ?? [] ), ...drawerBlocks.map( ( b ) => marked( b, 'drawer' ) ) ],",
+		"why": "the bar's blocks are left unmarked, so they print in the drawer too"
+	},
+	{
+		"file": "lib/mega-drawer-version.mjs",
+		"find": "return ( [].concat( twinTree ?? [] ) ).flatMap( ( root ) => ( root.innerBlocks?.length ? root.innerBlocks : [ root ] ) );",
+		"replace": "return ( [].concat( twinTree ?? [] ) );",
+		"why": "the drawer row's clip wrapper is kept as a block of the version"
+	},
+	{
+		"file": "lib/mega-drawer-version.mjs",
+		"find": "if ( at < 0 || ! drawerBlocks.length ) {",
+		"replace": "if ( at < 0 ) {",
+		"why": "a panel with no drawer copy is marked bar-only and loses its blocks in the drawer"
+	},
+	{
+		"file": "lib/mega-drawer-version.mjs",
+		"find": "const at = roots.findIndex( ( b ) => PANEL === b.name );",
+		"replace": "const at = 0;",
+		"why": "the first block is taken for the panel"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "if ( ! panel || 'separate' === drawerCopyVersion( { skeleton: ctx.skeleton, surface: ctx.surface, nodes, panel } ).version ) {",
+		"replace": "if ( ! panel ) {",
+		"why": "separate drawer code still writes the look, hide, grid and tier settings"
+	},
+	{
+		"file": "lib/apply-chrome-hover.mjs",
+		"find": "if ( ! nodes || separateDrawerCopy( ctx ) ) {",
+		"replace": "if ( ! nodes ) {",
+		"why": "separate drawer code still writes the hover and aside settings"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "if ( ! twinDir ) {",
+		"replace": "if ( false ) {",
+		"why": "a twin with no Fill builds the panel with one of its two versions"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "if ( ! entry.drawerTwin ) {\n\t\treturn { tree: bar };",
+		"replace": "if ( false ) {\n\t\treturn { tree: bar };",
+		"why": "a panel with no twin is put through the merge"
+	}
+]

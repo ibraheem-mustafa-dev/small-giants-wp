@@ -16,6 +16,7 @@ import { ownPanel, shadowParts } from './apply-chrome-aside.mjs';
 import { HIDE_ATTR } from './fill-width-gate.mjs';
 import { recordsFor, stateLook } from './apply-records.mjs';
 import { hoverDeclarations } from './apply-hover-span.mjs';
+import { drawerCopyVersion } from './mega-drawer-version.mjs';
 
 const AT = '375';
 const copyOf = ( key ) => Number( /#(\d+)$/.exec( key )?.[ 1 ] ?? -1 );
@@ -479,11 +480,13 @@ function drawerBodyRule( ctx ) {
 }
 
 // The drawer skeleton's node for the panel a mega surface owns, and the draft's drawer copy of it: { nodes, panel, tree, order,
-// panelCopy (null when the draft's drawer holds none) }, or null when the surface owns no drawer panel.
+// panelCopy (null when the draft's drawer holds none) }, or null when the surface owns no drawer panel, or the draft draws its drawer
+// copy as code of its own (lib/mega-drawer-version.mjs): the clone then carries that copy as a drawer-only version in the panel and
+// writes no `drawer*` setting for it, so every rule that reads the copy through here (look, hide, grid, tiers) stands down.
 export function ownCopy( ctx ) {
 	const nodes = ctx.skeleton?.find( ( s ) => s.nodes.some( ( n ) => 'sgs/nav-drawer' === n.b ) )?.nodes;
 	const panel = nodes && ownPanel( nodes, ctx.surface );
-	if ( ! panel ) {
+	if ( ! panel || 'separate' === drawerCopyVersion( { skeleton: ctx.skeleton, surface: ctx.surface, nodes, panel } ).version ) {
 		return null;
 	}
 	const tree = treeCached( ctx.clientData?.inventory ?? [] );

@@ -8,6 +8,7 @@ import { hoverTo, recordsOf, rotation, scaleOf, settle, translate } from './appl
 import { rowIndentOff } from './apply-chrome-rows.mjs';
 import { singleShadow } from './apply-chrome-cards.mjs';
 import { asideCard, ownPanel } from './apply-chrome-aside.mjs';
+import { separateDrawerCopy } from './mega-drawer-version.mjs';
 import { parseColour, toHex } from './normalise.mjs';
 
 const GLOW = /^(.*?)\s+((?:rgba?|hsla?)\([^)]*\)|#[0-9a-f]{3,8})$/i;
@@ -73,7 +74,9 @@ const describes = ( r, re ) => re.test( r.element?.description ?? '' );
 
 function megaPanel( ctx ) {
 	const nodes = drawerNodes( ctx.skeleton );
-	if ( ! nodes ) {
+	// A drawer copy the draft draws as code of its own is a drawer-only version in the panel (lib/mega-drawer-version.mjs): its hover
+	// looks are that version's own settings, and the panel's `drawer*` hover settings are not written for it.
+	if ( ! nodes || separateDrawerCopy( ctx ) ) {
 		return [];
 	}
 	const within = ( block ) => nodes.filter( ( n ) => block === n.b ).flatMap( ( n ) => reachOf( nodes, n ) );
