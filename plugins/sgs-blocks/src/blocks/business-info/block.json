@@ -38,7 +38,7 @@
 					"colour": "border"
 				}
 			},
-			"description": "The line between the rows of the opening hours (the shared Separators setting, includes/helpers-separators.php): { row: { style, width: {desktop,tablet,mobile}, colour } }. Read only when displayType is hours and the rows are stacked (not the one-line condensed layout). A horizontal line centred between rows, drawn by the rows themselves. No thickness draws nothing; no colour inherits the text colour."
+			"description": "The line between the rows of the opening hours (the shared Separators setting, includes/helpers-separators.php): { row: { style, width: {desktop,tablet,mobile}, colour }, edges: between | all | end | after-each | before-each }. Read only when displayType is hours and the rows are stacked (not the one-line condensed layout). A horizontal line centred between rows, drawn by the rows themselves; unset `edges` is `between`. `all` also draws the line above the first row and below the last, `end` only below the last, and `after-each` and `before-each` draw no line in the gap but one flush inside every row (under it, or above it), so the last row keeps its line. No thickness draws nothing; no colour inherits the text colour."
 		},
 		"padding": {
 			"type": "object",
@@ -1004,7 +1004,7 @@
 					"axes": [
 						"row"
 					],
-					"edges": false,
+					"edges": true,
 					"hover": false,
 					"sweep": false
 				}

@@ -193,3 +193,34 @@ test( 'MUST FAIL: a line\'s width is the length the draft\'s code declares, not 
 		assert.ok( lineHeld( { node, slot: ITEM( 1 ), property: 'border-bottom-width', stated: { 1440: v } } ), `a border row stating ${ v } is the line as written` );
 	}
 } );
+
+// IN-017: the footer opening hours. The block's own files stand in for the DB (the supports row is block.json's `supports.sgs`, the
+// record rows are the committed setting record), so a block that stops offering the outer-lines choice, or a record that stops
+// placing the line on the hours row, fails here.
+const REPO = new URL( '../../../plugins/sgs-blocks/', import.meta.url );
+const readJson = async ( rel ) => JSON.parse( await ( await import( 'node:fs/promises' ) ).readFile( new URL( rel, REPO ), 'utf8' ) );
+const hoursDb = async ( { edges } = {} ) => {
+	const block = await readJson( 'src/blocks/business-info/block.json' );
+	const record = await readJson( 'scripts/data/setting-records/business-info.json' );
+	const sgs = JSON.parse( JSON.stringify( block.supports.sgs ) );
+	if ( undefined !== edges ) {
+		sgs.separators.separators.edges = edges;
+	}
+	const rows = record.entries.map( ( e ) => ( { setting: e.setting, part: e.part, props: JSON.stringify( e.props ), state: e.state ?? '', tiers: JSON.stringify( e.tiers ), kind: e.kind, unproved: e.unproved ?? null, accepted: null, selector: e.selector ?? '', setting_values: JSON.stringify( e.values ?? null ), symbolic: null } ) );
+	return withDb( { rows, sgs } );
+};
+const HOURS_ROW = ( k ) => `.sgs-business-hours > .sgs-business-hours__row:nth-of-type(${ k })`;
+const hoursReads = () => widths( Object.fromEntries( [ 1, 2, 3, 4 ].map( ( k ) => [ HOURS_ROW( k ), item( { bottom: LINE, y: ( k - 1 ) * 39, w: 360, h: 39 } ) ] ) ) );
+
+test( 'MUST FAIL: the footer hours rows offer the outer-lines choice, so a line under every row (the last included) is after-each', async () => {
+	assert.deepEqual( lineSetting( await hoursDb(), 'sgs/business-info' ), { attr: 'separators', edges: true, part: 'sgs-business-hours__row' } );
+	const r = itemLineDecisions( { db: await hoursDb(), block: 'sgs/business-info', attributes: {}, readsAt: hoursReads() } );
+	assert.equal( val( r )?.edges, 'after-each' );
+	assert.deepEqual( val( r )?.row, { style: 'solid', width: { desktop: '1px' }, colour: '#FFFFFF14' } );
+} );
+
+test( 'MUST FAIL: without the outer-lines choice the hours rows cannot take a line under the last row', async () => {
+	assert.equal( lineSetting( await hoursDb( { edges: false } ), 'sgs/business-info' )?.edges, false );
+	const r = itemLineDecisions( { db: await hoursDb( { edges: false } ), block: 'sgs/business-info', attributes: {}, readsAt: hoursReads() } );
+	assert.notEqual( val( r )?.edges, 'after-each' );
+} );
