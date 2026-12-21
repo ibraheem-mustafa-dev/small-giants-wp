@@ -65,6 +65,6 @@ test( 'MUST FAIL WITHOUT THE RULE: an entry the page map no longer has a row for
 	const r = keysInMap( [ 'about', 'flow-choice-flow-lenses', 'flow-choice-flow-dropped', 'template-404' ], rows );
 	assert.deepEqual( r, { keys: [ 'about', 'flow-choice-flow-lenses', 'template-404' ], gone: [ 'flow-choice-flow-dropped' ] } );
 	const src = fs.readFileSync( new URL( '../site-run.mjs', import.meta.url ), 'utf8' );
-	assert.match( src, /const \{ keys, gone \} = keysInMap\( runKeys\( surfaces, only, \{ copies: withCopies \} \), rows \);/ );
+	assert.match( src, /const \{ keys, gone \} = keysInMap\( runKeys\( surfaces, only, \{ copies: withCopies \} \), rows, surfaces \);/ );
 	assert.match( src, /gone\.forEach\( \( k \) => note\( k, 'run', true, 0, null, 'the page map has no row for it[^']*', true \) \);/ );
 } );

@@ -287,7 +287,7 @@ export async function fillSurface( o ) {
 		// The state keys each component writes from the width: the only keys a state's comparison bounds, for the opener and the walker alike.
 		const widthKeys = widthStateKeys( intakeData?.breakpoints );
 		intakeData && ! intakeData.breakpoints?.length && log( 'note: intake.json holds no breakpoints, so no state key bounds a width (re-run intake if the draft has breakpoints)' );
-		const opener = stateOpener( { entry, skeleton: skeletonRecord, record: handoffRecord, facts, rootComponent: intakeParts.rootComponent, widthKeys } );
+		const opener = stateOpener( { entry, skeleton: skeletonRecord, record: handoffRecord, parent: handoffRecords.find( ( r ) => r.id === handoffRecord?.parent ) ?? null, facts, rootComponent: intakeParts.rootComponent, widthKeys } );
 		// The items of the open surface that open on their own (a drawer's accordion rows) are read in their open state too (lib/fill-open-inner.mjs).
 		opener && ( opener.inner = innerOpens( { opener, records: handoffRecords, facts, widthKeys, rootComponent: intakeParts.rootComponent } ) );
 		// A page surface or a state-driven surface is read at its route; a state-page draft opens it by state (lib/state-route.mjs).

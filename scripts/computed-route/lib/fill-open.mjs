@@ -23,7 +23,7 @@
 // The walker config's live side opens the same surface through the control that owns it (liveOpenerSource).
 import { setDraftState, reachDraftState, logicState } from './intake-state.mjs';
 import { widthBounds, fitsWidth, waysHeldAt } from './state-reach.mjs';
-import { openStates, judgeKeys, stateWays, describeWay, boundsText, noWayReason } from './state-openers.mjs';
+import { openStates, judgeKeys, stateWays, describeWay, boundsText, noWayReason, withParentKeys } from './state-openers.mjs';
 import { ROOT_HOST, isStatePage, stateRouteHash } from './state-route.mjs';
 import { walkerKey, OPENABLE } from './manifest-build.mjs';
 import { settleAnimations } from '../../parity/lib/devtools.mjs';
@@ -67,13 +67,13 @@ export function readUrlOf( { url, opener, record, routing } ) {
 // handoff `surfaces.json` record (`skeleton.id`); facts: the fact record or null; rootComponent: the served entry draft's
 // component, which the runtime hosts as `Root` (every other component keeps its own name); widthKeys: the state keys each
 // component writes from the width (lib/state-reach.mjs::widthStateKeys over intake.json `breakpoints`), the only keys a
-// state's comparison bounds.
+// state's comparison bounds. parent: the handoff record of the record's parent, or null (withParentKeys).
 // Returns { id, root (the root's template id), component (the runtime's host name), dc (the record's component, the facts key), route, ways, state,
 // keys, calls, dropped, expect, refused: [ { state, reason } ] }. `ways` lists every way to open the surface in the order
 // they are tried: [{ via ('state' | 'reach'), state, keys | calls, dropped, expect, bounds }] (candidate states named
 // open first, each state's two ways in lib/state-openers.mjs::plainState's order); `state`, `keys`, `calls`, `dropped`
 // and `expect` are the first way's. `state` is null when no candidate state has a way (each is refused with its reason).
-export function stateOpener( { entry, skeleton, record, facts, rootComponent = null, widthKeys = null } ) {
+export function stateOpener( { entry, skeleton, record, facts, rootComponent = null, widthKeys = null, parent = null } ) {
 	const named = new Set( Object.keys( entry?.states || {} ).map( lower ) );
 	const names = ( s ) => named.has( lower( s.name ) ) || named.has( walkerKey( s.name || '' ) );
 	// A root that renders closed is state-driven only when its record is an open-able surface and the surface names one of
@@ -86,7 +86,8 @@ export function stateOpener( { entry, skeleton, record, facts, rootComponent = n
 	if ( ! record ) {
 		return { ...base, refused: [ { state: null, reason: `no handoff record ${ skeleton.id } in surfaces.json, so no state is known` } ] };
 	}
-	const pool = openStates( record.states );
+	// A record that is a part of an open-able parent (a drawer's accordion row) opens inside the parent's open state: `parent` is the parent's record.
+	const pool = openStates( withParentKeys( record.states, parent ) );
 	let candidates = pool.filter( names );
 	if ( ! candidates.length && skeleton.opened?.state ) {
 		candidates = pool.filter( ( s ) => lower( s.name ) === lower( skeleton.opened.state ) );

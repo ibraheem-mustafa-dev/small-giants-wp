@@ -11,7 +11,8 @@
 // record of that kind names, are each a `surface-root` gap row (R-48-3). Skeleton surfaces are the CPT kinds (header,
 // footer, drawer, each mega menu panel, each form, modal), the always-rendered globals, and each page route's main
 // content root; the other kinds (backdrop, accordion, panel, form step, result) are states or parts of a parent
-// surface and are listed as `parts`, never read on their own. A page surface is read from its route's <main>.
+// surface and are listed as `parts`, never read on their own. The one exception is a mega item's drawer copy (an accordion
+// row of the drawer drawing a header menu's panel, lib/mega-drawer-copy.mjs::drawerCopyOf), read as a surface of kind `accordion`. A page surface is read from its route's <main>.
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -32,7 +33,7 @@ import { preconditionWays } from './intake-store-calls.mjs';
 import { setDraftState, reachDraftState, fireTrigger, snapshotDraftState, restoreDraftState } from './intake-state.mjs';
 import { widthStateKeys } from './state-reach.mjs';
 import { openers, wayAt } from './intake-openers.mjs';
-import { describeWay } from './state-openers.mjs';
+import { describeWay, withParentKeys } from './state-openers.mjs';
 import { readBreakpoints } from './intake-breakpoints.mjs';
 import { templateOf } from './intake-run-collapse.mjs';
 import { sourcesOf } from './freshness.mjs';
@@ -43,6 +44,7 @@ import { liveMenusOf } from './skeleton-live-menus.mjs';
 import { siteOf, calKeysFor, assertSkeletonPaints } from './skeleton-context.mjs';
 import { recordForIntakeRun } from './skeleton-record.mjs';
 import { headerOpens } from './header-opens.mjs';
+import { drawerCopyOf } from './mega-drawer-copy.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 export const SURFACE_KINDS = [ 'header', 'footer', 'drawer', 'menu', 'form', 'modal', 'global', 'page' ];
@@ -149,21 +151,24 @@ export function surfaceRoots( { folder, census, records = null } ) {
 		const tpls = shellOf( r, rootOf( r, named ) );
 		// A result record that is a page of its own (its own page_key, no parent: the order confirmation) is read like a page.
 		const kind = 'result' === r.kind && null != r.page_key && null == r.parent ? 'page' : r.kind;
-		if ( ! SURFACE_KINDS.includes( kind ) ) {
+		// A mega item's drawer copy (an accordion row of the drawer drawing the panel of a header menu record) is read as a surface of its
+		// own, so the clone can carry its version of the panel (lib/mega-drawer-copy.mjs).
+		const copyOf = drawerCopyOf( r, recs );
+		if ( ! SURFACE_KINDS.includes( kind ) && ! copyOf ) {
 			parts.push( { id: r.id, name: r.name, kind: r.kind, parent: r.parent ?? null, why: `a ${ r.kind } is a state or part of ${ r.parent ? `surface ${ r.parent }` : 'the page it shows on' }, read with it` } );
 			continue;
 		}
 		// A menu record holding several tab panels is one surface per panel, each opened by its own tab's state.
 		const panels = tabPanels( r );
 		for ( const panel of panels.length ? panels : [ null ] ) {
-			const base = 'page' === kind ? `page-${ slug( '/' === r.route ? 'home' : r.route ) }` : slug( panel ? `${ r.name } ${ panel.name }` : r.name );
+			const base = 'page' === kind ? `page-${ slug( '/' === r.route ? 'home' : r.route ) }` : copyOf ? slug( `${ copyOf.menu.name } drawer copy` ) : slug( panel ? `${ r.name } ${ panel.name }` : r.name );
 			let s = base;
 			for ( let i = 2; slugs.has( s ); i++ ) {
 				s = `${ s.replace( /-\d+$/, '' ) }-${ i }`;
 			}
 			slugs.add( s );
 			const rootTpl = tpls.at( -1 );
-			surfaces.push( { id: r.id, name: panel ? `${ r.name }: ${ panel.name }` : r.name, kind, component: r.dc, rootTpl, tpls, route: r.route ?? null, slug: s, rootTag: elements.get( `${ r.dc }:${ rootTpl }` ).detail.tag, selector: `[${ ROOT_MARK }="${ s }"]`, states: panel ? [ panel ] : r.states || [], openedBy: r.opened_by ?? null, ...( panel ? { panel: panel.name } : {} ) } );
+			surfaces.push( { id: r.id, name: panel ? `${ r.name }: ${ panel.name }` : r.name, kind, component: r.dc, rootTpl, tpls, route: r.route ?? null, slug: s, rootTag: elements.get( `${ r.dc }:${ rootTpl }` ).detail.tag, selector: `[${ ROOT_MARK }="${ s }"]`, states: panel ? [ panel ] : copyOf ? withParentKeys( r.states, copyOf.parent ) : r.states || [], openedBy: r.opened_by ?? null, ...( panel ? { panel: panel.name } : {} ) } );
 		}
 	}
 	// A census CPT element (by tag) in a component that no record of a claiming kind names.
@@ -184,10 +189,11 @@ export function surfaceRoots( { folder, census, records = null } ) {
 // the named element holds (a page-file draft's record may name the file's outer wrapper, which also holds the site
 // header and footer imports; those are surfaces of their own, so the page's tree never repeats them). Returns
 // { copies, tag, viaCondition, viaMain } or { error }.
-function markRoot( [ component, tpl, mark, attr, isPage ] ) {
+function markRoot( [ component, tpl, mark, attr, isPage, isRow ] ) {
 	const hostName = ( e ) => e.parentElement?.closest( '.sc-host' )?.dataset.scName;
 	const live = [ ...document.querySelectorAll( `[data-dc-tpl="${ tpl }"]` ) ].filter( ( e ) => hostName( e ) === component );
-	let root = live[ 0 ];
+	// An accordion row is one copy of a template the drawer repeats for every item, all always mounted: the open one is the copy with a box.
+	let root = ( isRow && live.find( ( e ) => e.getBoundingClientRect().height > 0 ) ) || live[ 0 ];
 	if ( ! root ) {
 		const t = document.createElement( 'template' );
 		t.innerHTML = window.__dcAnnotatedTemplate( component ) || '';
@@ -305,10 +311,13 @@ export { openers, describeWay };
 // width `width` names, rendered or not, and its bound keys are then set to that width: the page is read at one width after
 // another, so the key holds the viewport's value at each, as a fresh page per width holds it in Fill.
 async function markAt( page, s, settle, opener = null, width = null ) {
-	const args = [ s.component, s.rootTpl, s.slug, ROOT_MARK, 'page' === s.kind ];
+	const args = [ s.component, s.rootTpl, s.slug, ROOT_MARK, 'page' === s.kind, 'accordion' === s.kind ];
 	const m = await page.evaluate( markRoot, args );
 	const bounded = !! opener?.bounds?.length && null != width;
-	if ( ( ! m.error && ! bounded ) || ! opener ) {
+	// An accordion row is mounted closed, so its root is found before it is open: its state is applied whether or not the root is found (a
+	// trigger is a toggle, fired only while the root is absent).
+	const row = 'accordion' === s.kind && 'trigger' !== opener?.via;
+	if ( ( ! m.error && ! bounded && ! row ) || ! opener ) {
 		return m;
 	}
 	// The draft's store calls the way needs first (a signed-in account behind the surface's condition, preconditionWays), run once per
@@ -512,7 +521,8 @@ export async function proposeSkeletons( { folder, harPath, surfaces, client, db 
 						let m = await markAt( h.page, s, settle );
 						let open = null;
 						let inventory;
-						if ( m.error && openStates ) {
+						// An accordion row is always mounted, closed, so it is opened whether or not its root is found at rest.
+						if ( ( m.error || 'accordion' === s.kind ) && openStates ) {
 							open = await openSurface( h.page, s, settle, openers( s, census, widthKeys ), ( needs ) => preconditionWays( needs, everySurface() ) );
 							if ( open.error ) {
 								throw new Error( `${ m.error }; ${ open.error }` );

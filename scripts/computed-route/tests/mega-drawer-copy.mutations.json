@@ -1,0 +1,104 @@
+[
+	{
+		"file": "lib/mega-drawer-copy.mjs",
+		"find": "if ( 'drawer' !== parent?.kind || ! label ) {",
+		"replace": "if ( ! label ) {",
+		"why": "an accordion of any parent is a drawer copy"
+	},
+	{
+		"file": "lib/mega-drawer-copy.mjs",
+		"find": "return 1 === menus.length ? { menu: menus[ 0 ], parent } : null;",
+		"replace": "return menus.length ? { menu: menus[ 0 ], parent } : null;",
+		"why": "an accordion naming two menus picks the first"
+	},
+	{
+		"file": "lib/mega-drawer-copy.mjs",
+		"find": "own.filter( ( t ) => ours.has( t ) ).length * 2 < own.length",
+		"replace": "own.filter( ( t ) => ours.has( t ) ).length * 2 <= own.length",
+		"why": "half the rows shared counts as separate"
+	},
+	{
+		"file": "lib/mega-drawer-copy.mjs",
+		"find": "t !== String( copy?.root?.tpl )",
+		"replace": "true",
+		"why": "the copy's own root counts as a row of its own code"
+	},
+	{
+		"file": "lib/state-openers.mjs",
+		"find": "{ ...s, state_keys: { ...base, ...( s.state_keys || {} ) } }",
+		"replace": "{ ...s, state_keys: { ...( s.state_keys || {} ), ...base } }",
+		"why": "the parent's keys win over the row's own (acc is null again)"
+	},
+	{
+		"file": "lib/state-openers.mjs",
+		"find": "( CLOSED.test( s.name || '' ) ? s : { ...s, state_keys",
+		"replace": "( false ? s : { ...s, state_keys",
+		"why": "the closed state takes the parent's open keys"
+	},
+	{
+		"file": "lib/intake-skeletons.mjs",
+		"find": "if ( ! SURFACE_KINDS.includes( kind ) && ! copyOf ) {",
+		"replace": "if ( ! SURFACE_KINDS.includes( kind ) ) {",
+		"why": "a drawer copy is a part, never read"
+	},
+	{
+		"file": "lib/intake-skeletons.mjs",
+		"find": "copyOf ? withParentKeys( r.states, copyOf.parent ) :",
+		"replace": "copyOf ? r.states :",
+		"why": "the drawer copy opens with its own key alone"
+	},
+	{
+		"file": "lib/manifest-build.mjs",
+		"find": "if ( ! separateCode( { copy: found[ 1 ], panel, skeletons } ) ) {",
+		"replace": "if ( false ) {",
+		"why": "every drawer copy is a twin, even one drawing the panel's own code"
+	},
+	{
+		"file": "lib/manifest-build.mjs",
+		"find": "\t\tentry.drawerTwin = twinKey;\n",
+		"replace": "",
+		"why": "the panel does not name its twin"
+	},
+	{
+		"file": "lib/manifest-build.mjs",
+		"find": "\t\tif ( ! found ) {\n\t\t\tdelete entry.drawerTwin;\n",
+		"replace": "\t\tif ( ! found ) {\n",
+		"why": "a kept drawerTwin outlives the draft's drawer row"
+	},
+	{
+		"file": "lib/manifest-build.mjs",
+		"find": " && ! existing[ k ]?.versionOf );",
+		"replace": ");",
+		"why": "a twin is listed stale beside its panel"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": " || ( null != surfaces[ k ]?.versionOf && inMap.has( surfaces[ k ].versionOf ) )",
+		"replace": "",
+		"why": "a twin is a gone entry: no page holds it"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "\tonly && [ ...keys ].forEach( ( k ) => add( surfaces[ k ].drawerTwin ) );\n",
+		"replace": "",
+		"why": "a run of the panel leaves its twin out"
+	},
+	{
+		"file": "lib/fill-open.mjs",
+		"find": "openStates( withParentKeys( record.states, parent ) )",
+		"replace": "openStates( record.states )",
+		"why": "Fill opens the row alone, leaving the drawer shut"
+	},
+	{
+		"file": "lib/state-openers.mjs",
+		"find": "CLOSED.test( s.name || '' ) || ! atRest( s )",
+		"replace": "true",
+		"why": "a rest state called collapsed stays a way to open the row"
+	},
+	{
+		"file": "lib/mega-drawer-copy.mjs",
+		"find": "...( skeleton?.rowsIn || [] ).flatMap( ( slug ) => skeletons[ slug ]?.rows || [] )",
+		"replace": "",
+		"why": "a surface whose rows sit in another surface's reads as having none, so two items drawing the same templates are called one tree"
+	}
+]

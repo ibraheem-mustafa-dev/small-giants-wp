@@ -7,6 +7,7 @@ import { WHOLE_TREE, copySource, rowsOf, servedTemplates } from './template-copi
 import { COMMERCE_ROLES } from './skeleton-commerce-region.mjs';
 import { isUnwalkedWooPage, keepsWooContent, wooContentRole } from './site-build-plan.mjs';
 import { megaPanelLabel } from './page-map-names.mjs';
+import { drawerCopyOf, separateCode, twinKeyOf } from './mega-drawer-copy.mjs';
 // Post type -> key prefix. `page`, `sgs_header` and `sgs_footer` keep their slug.
 export const PREFIXES = { sgs_mega_menu: 'mega-', sgs_drawer: 'drawer-', sgs_modal: 'modal-', sgs_form: 'form-', sgs_choice_flow: 'flow-' };
 // Post type -> handoff record kind.
@@ -260,6 +261,35 @@ export const pageMapKeys = ( rows, copies = templateSurfaces( rows ) ) => new Se
 // ids belong to that copy) points at this site's posts once the manifest is applied.
 const placeOf = ( entry ) => ( { site: entry.site, envFile: entry.envFile, envKey: entry.envKey, target: entry.target } );
 
+// The drawer copy twins of the mega panels (Spec 36 FR-36-34, lib/mega-drawer-copy.mjs): for each `mega-*` entry whose draft drawer
+// draws the item's panel as separate code (intake read the drawer's accordion row as a skeleton of its own: `copy`), a twin entry
+// `<key>-drawer` (`versionOf` the panel; it reads the row, builds nothing of its own) and `drawerTwin` on the panel's entry. A row
+// drawing the panel's own code (the draft reuses one tree) gets no twin: the panel stays one version and is listed in `sameCode`.
+// Edits `entries` in place; `existing`'s kept fields stay as they are for every other field a generated entry has.
+function drawerTwinEntries( { entries, intake, records, existing, vocab, facts, out } ) {
+	const skeletons = intake?.skeletons || {};
+	for ( const [ key, entry ] of Object.entries( entries ) ) {
+		const panel = key.startsWith( PREFIXES.sgs_mega_menu ) ? skeletons[ entry.intakeSurface ] : null;
+		const found = panel ? Object.entries( skeletons ).find( ( [ , x ] ) => 'accordion' === x?.kind && drawerCopyOf( ( records || [] ).find( ( r ) => r.id === x.id ), records )?.menu.id === panel.id ) : null;
+		if ( ! found ) {
+			delete entry.drawerTwin;
+			continue;
+		}
+		const twinKey = twinKeyOf( key );
+		if ( ! separateCode( { copy: found[ 1 ], panel, skeletons } ) ) {
+			delete entry.drawerTwin;
+			out.sameCode.push( { key, copy: found[ 0 ] } );
+			continue;
+		}
+		const record = ( records || [] ).find( ( r ) => r.id === found[ 1 ].id );
+		const { walker, walkerFull, noDraft, drawerTwin, ...shared } = entry;
+		const twin = { ...shared, tree: entry.tree.replace( /\.json$/, '-drawer.json' ), intakeSurface: found[ 0 ], states: statesOf( record, vocab, facts?.state?.[ record.dc ] ?? null ).states, versionOf: key };
+		const have = Object.hasOwn( existing, twinKey ) ? existing[ twinKey ] : null;
+		entries[ twinKey ] = have ? { ...twin, ...have, ...placeOf( twin ), versionOf: key } : twin;
+		entry.drawerTwin = twinKey;
+	}
+}
+
 // Builds the manifest. `target` is the calibration target ({ envFile, envKey }), `entryFiles` the export's entry drafts
 // (`entryFile` for an export with one); each surface takes the draft draftFor names.
 // `only` limits the run to those keys. `facts` is the client's fact record (`state[<dc>]` gives statesOf its context). Returns { entries, unresolved, unmatched, pointer, dropped, disagree, skipped, added, stale, noIntake, noFacts, noDraft, unplayed }; throws when two rows give one key.
@@ -275,7 +305,7 @@ export function buildManifest( { client, site, rows, records, intake = null, fac
 	const drafts = entryFiles || [ entryFile ];
 	const entries = {};
 	const owner = new Map();
-	const out = { entries, unresolved: [], unmatched: [], pointer: [], dropped: [], disagree: [], skipped: [], added: {}, stale: [], noIntake: [], noFacts: [], noDraft: [], unplayed: [], matched: {} };
+	const out = { entries, unresolved: [], unmatched: [], pointer: [], dropped: [], disagree: [], skipped: [], added: {}, stale: [], noIntake: [], noFacts: [], noDraft: [], unplayed: [], sameCode: [], matched: {} };
 	const copies = templateSurfaces( rows );
 	// A copy Filled at its row needs that row's draft surface. A WooCommerce template (a slug with a commerce role,
 	// lib/skeleton-commerce-region.mjs::COMMERCE_ROLES) that no draft surface plays (a draft whose basket is a drawer has no
@@ -294,7 +324,8 @@ export function buildManifest( { client, site, rows, records, intake = null, fac
 	// A post sits under the single copy's shell as a page sits under its template's: its tree below the shell is what the post holds.
 	copies.some( ( c ) => 'single' === c.slug && 'fill' === c.copy.from ) && rows.filter( ( r ) => 'post' === r.postType && ( ! r.template || 'single' === r.template ) ).forEach( ( r ) => shellOf.set( surfaceKey( r ), 'single' ) );
 	const mapKeys = pageMapKeys( rows, copies );
-	out.stale = Object.keys( existing ).filter( ( k ) => ! mapKeys.has( k ) );
+	// A drawer copy twin (`versionOf`) sits beside the panel it versions and has no page-map row of its own.
+	out.stale = Object.keys( existing ).filter( ( k ) => ! mapKeys.has( k ) && ! existing[ k ]?.versionOf );
 	// A template copy is a surface of its own beside the rows: a page-map row giving its key is a clash.
 	const claim = ( key, what ) => {
 		if ( owner.has( key ) ) {
@@ -411,5 +442,6 @@ export function buildManifest( { client, site, rows, records, intake = null, fac
 			entries[ key ] = entry;
 		}
 	}
+	drawerTwinEntries( { entries, intake, records, existing, vocab, facts, out } );
 	return out;
 }

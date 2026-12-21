@@ -28,6 +28,11 @@ const inside = ( nodes, panel ) => nodes.slice( panel.index + 1, panel.last + 1 
 // drawer copy's template ids the bar's panel lacks; 'unjudged' when the bar's panel or either side's blocks are not in the skeleton
 // (nothing then shows the copy to be separate, and the route keeps its `drawer*` path).
 export function drawerCopyVersion( { skeleton, surface, nodes, panel } ) {
+	// The manifest registered the drawer row as a twin surface of this panel (surfaces.json `drawerTwin`, lib/manifest-build.mjs): intake's own
+	// rows of the two showed the row to be separate code, so the skeleton's template ids need not say it again.
+	if ( surface?.drawerTwin ) {
+		return { version: 'separate', own: [], why: `the manifest registered the drawer copy as ${ surface.drawerTwin }` };
+	}
 	const bar = surface?.name ? surfaceFor( skeleton ?? [], surface.name ) : null;
 	const barPanel = bar && ! bar.nodes.some( ( n ) => 'sgs/nav-drawer' === n.b ) ? bar.nodes.find( ( n ) => PANEL === n.b ) : null;
 	if ( ! barPanel || ! panel ) {
@@ -55,6 +60,9 @@ export function drawerPanelOf( ctx ) {
 // Whether the draft draws this surface's drawer copy as code of its own, so the clone carries a drawer-only version and writes no
 // `drawer*` setting for it.
 export function separateDrawerCopy( ctx ) {
+	if ( ctx.surface?.drawerTwin ) {
+		return true;
+	}
 	const found = drawerPanelOf( ctx );
 	return !! found && 'separate' === drawerCopyVersion( { skeleton: ctx.skeleton, surface: ctx.surface, ...found } ).version;
 }

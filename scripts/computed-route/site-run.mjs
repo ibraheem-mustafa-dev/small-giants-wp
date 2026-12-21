@@ -258,15 +258,17 @@ export const needsTestOrder = ( surfaces, keys ) => keys.some( ( k ) => isOrderS
 // The path and query of the received page a test order reply names ({ url }), or null for a reply with no url.
 export const orderAddress = ( reply ) => ( reply?.url ? ( ( u ) => `${ u.pathname }${ u.search }` )( new URL( reply.url ) ) : null );
 
-// The surfaces a run covers: the named ones, plus each template copy a named page's content sits in (its shell decides what
+// The surfaces a run covers: the named ones, plus the drawer copy of each named mega panel, plus each template copy a named page's content sits in (its shell decides what
 // the page's post holds) and, with the page copy, the copies built from its shell. `copies: false` (--no-copies) adds none: a
 // page then builds from the shell already recorded.
 export function runKeys( surfaces, only, { copies = true } = {} ) {
 	const keys = Object.keys( surfaces ).filter( ( k ) => ! only || only.includes( k ) );
+	const add = ( k ) => k && Object.hasOwn( surfaces, k ) && ! keys.includes( k ) && keys.push( k );
+	// A mega panel's drawer copy is read with the panel (its build merges the copy's Filled tree).
+	only && [ ...keys ].forEach( ( k ) => add( surfaces[ k ].drawerTwin ) );
 	if ( ! only || ! copies ) {
 		return keys;
 	}
-	const add = ( k ) => k && Object.hasOwn( surfaces, k ) && ! keys.includes( k ) && keys.push( k );
 	[ ...keys ].forEach( ( k ) => surfaces[ k ].shell && add( `template-${ surfaces[ k ].shell }` ) );
 	keys.includes( 'template-page' ) && Object.keys( surfaces ).filter( ( k ) => 'page' === surfaces[ k ].copy?.from ).forEach( add );
 	return keys;
@@ -275,9 +277,11 @@ export function runKeys( surfaces, only, { copies = true } = {} ) {
 // The keys whose surface the page map still has, and the `gone` ones. manifest.mjs keeps an entry whose row the page map dropped (a pick builder
 // read as a choice flow once, now part of its page): no page of the clone holds it, and its post id is the one it had when it was last written,
 // on whichever site that was, so it is neither built nor compared.
-export function keysInMap( keys, rows ) {
+export function keysInMap( keys, rows, surfaces = {} ) {
 	const inMap = pageMapKeys( rows );
-	return { keys: keys.filter( ( k ) => inMap.has( k ) ), gone: keys.filter( ( k ) => ! inMap.has( k ) ) };
+	// A mega panel's drawer copy (`versionOf`) has no row: it is held by the page of the panel it versions.
+	const held = ( k ) => inMap.has( k ) || ( null != surfaces[ k ]?.versionOf && inMap.has( surfaces[ k ].versionOf ) );
+	return { keys: keys.filter( held ), gone: keys.filter( ( k ) => ! held( k ) ) };
 }
 
 // The copy trees from the pass's Filled trees (`filled`: surface key -> tree): { slug: { tree, shell } } for every
@@ -536,7 +540,7 @@ async function siteRun( argv, openRecord ) {
 	// --allow-missing-paint <blocks> (lib/paint-gate.mjs): passed to propose, fill, solve and apply, each of which prints the blocks it used without default paint.
 	const allowMissingPaint = allowMissingPaintArg( argv );
 	allowMissingPaint.length && console.log( `site-run: --allow-missing-paint ${ allowMissingPaint.join( ',' ) }: a stage whose tree uses one of these without default paint prints it in its log, and Fill's report lists it` );
-	const { keys, gone } = keysInMap( runKeys( surfaces, only, { copies: withCopies } ), rows );
+	const { keys, gone } = keysInMap( runKeys( surfaces, only, { copies: withCopies } ), rows, surfaces );
 	// A page map older than the reader that builds it runs the stages that read it on missing openers and flows: stop, naming the regenerating command.
 	const staleMap = stages.some( ( s ) => PAGE_MAP_STAGES.includes( s ) ) ? pageMapStaleProblem( { repo: REPO, client } ) : '';
 	if ( staleMap ) {

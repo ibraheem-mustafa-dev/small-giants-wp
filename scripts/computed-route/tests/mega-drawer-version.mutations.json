@@ -70,5 +70,17 @@
 		"find": "if ( ! entry.drawerTwin ) {\n\t\treturn { tree: bar };",
 		"replace": "if ( false ) {\n\t\treturn { tree: bar };",
 		"why": "a panel with no twin is put through the merge"
+	},
+	{
+		"file": "lib/mega-drawer-version.mjs",
+		"find": "\tif ( ctx.surface?.drawerTwin ) {\n\t\treturn true;\n\t}\n",
+		"replace": "",
+		"why": "a registered twin is not read as separate code by the hover and aside rules"
+	},
+	{
+		"file": "lib/mega-drawer-version.mjs",
+		"find": "\tif ( surface?.drawerTwin ) {\n",
+		"replace": "\tif ( false ) {\n",
+		"why": "the version of a surface with a registered twin is judged from the skeleton alone"
 	}
 ]

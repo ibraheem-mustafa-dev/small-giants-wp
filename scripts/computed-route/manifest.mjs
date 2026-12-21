@@ -99,6 +99,7 @@ try {
 	result.noFacts.forEach( ( u ) => console.log( `states-no-facts ${ u.key }: ${ u.why }; the key names R, item and bp decided [${ u.names.join( ' | ' ) }]` ) );
 	result.noIntake.forEach( ( u ) => console.log( `no-intake-surface ${ u.key }: ${ u.why }` ) );
 	result.noDraft.forEach( ( u ) => console.log( `no-draft-page ${ u.key }: ${ u.why }` ) );
+	result.sameCode.forEach( ( u ) => console.log( `drawer-copy-same-code ${ u.key }: its drawer row (${ u.copy }) draws the panel's own code, so the panel stays one version` ) );
 	// An entry for a WooCommerce template no draft surface plays is removed: WooCommerce's own template stands (FR-48-87).
 	for ( const u of result.unplayed.filter( ( x ) => Object.hasOwn( keep, x.key ) ) ) {
 		console.log( `removed ${ u.key }: ${ u.why }` );

@@ -39,6 +39,16 @@ test( 'MUST FAIL: a drawer copy with templates of its own is separate code', () 
 	assert.equal( separateDrawerCopy( ctx( SEPARATE ) ), true );
 } );
 
+test( 'MUST FAIL: a surface the manifest gave a drawer twin is separate code whatever the skeleton says, and writes no drawer setting', () => {
+	const registered = ( skeleton ) => ( { ...ctx( skeleton ), surface: { name: 'mega-about', drawerTwin: 'mega-about-drawer' } } );
+	assert.equal( separateDrawerCopy( registered( SAME ) ), true, 'the draft\'s own rows of the two said so: the skeleton\'s ids are not asked again' );
+	assert.equal( separateDrawerCopy( registered( NO_BAR ) ), true );
+	assert.equal( separateDrawerCopy( registered( [] ) ), true, 'a client with no hand skeleton at all (no drawer panel node to read) is judged by the registration alone' );
+	assert.deepEqual( ops( chrome.decide( registered( SAME ) ) ), [] );
+	assert.equal( separateDrawerCopy( ctx( SAME ) ), false, 'negative control: with no twin registered the same skeleton keeps the drawer* path' );
+	assert.equal( drawerCopyVersion( { skeleton: NO_BAR, surface: { name: 'mega-about' } } ).version, 'unjudged', 'negative control: no twin and no bar leaves it unjudged' );
+} );
+
 test( 'NEGATIVE: a drawer copy of the bar\'s own templates is the same markup; no bar or no template ids leave it unjudged', () => {
 	assert.equal( drawerCopyVersion( { skeleton: SAME, surface: { name: 'mega-about' }, ...drawerPanelOf( ctx( SAME ) ) } ).version, 'same' );
 	assert.equal( separateDrawerCopy( ctx( SAME ) ), false );
