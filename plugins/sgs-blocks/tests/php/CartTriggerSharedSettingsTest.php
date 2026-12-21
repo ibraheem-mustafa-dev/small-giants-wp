@@ -73,6 +73,32 @@ final class CartTriggerSharedSettingsTest extends TestCase {
 		$this->assertStringNotContainsString( 'min-width', $css );
 	}
 
+	public function test_a_pill_that_shows_no_word_at_a_device_takes_the_width_there(): void {
+		$css = $this->css(
+			array(
+				'triggerStyle' => 'pill',
+				'pillShowWord' => array( 'desktop' => true, 'tablet' => true, 'mobile' => false ),
+				'pillShowIcon' => array( 'desktop' => false, 'tablet' => false, 'mobile' => true ),
+				'triggerSize'  => array( 'desktop' => array( 'width' => '44px', 'height' => '38px' ) ),
+			)
+		);
+		$this->assertMatchesRegularExpression( '/@media \(min-width:1024px\)\{' . preg_quote( self::TRIGGER, '/' ) . '\{min-height:38px;\}\}/', $css, 'a pill that shows its word follows the label' );
+		$this->assertMatchesRegularExpression( '/@media \(min-width:768px\) and \(max-width:1023\.98px\)\{' . preg_quote( self::TRIGGER, '/' ) . '\{min-height:38px;\}\}/', $css );
+		$this->assertMatchesRegularExpression( '/@media \(max-width:767\.98px\)\{' . preg_quote( self::TRIGGER, '/' ) . '\{min-width:44px;min-height:38px;\}\}/', $css, 'the icon-only pill is as wide as its glyph, so it keeps the saved width' );
+	}
+
+	public function test_a_pill_that_shows_no_word_anywhere_takes_the_width_everywhere(): void {
+		$css = $this->css(
+			array(
+				'triggerStyle' => 'pill',
+				'pillShowWord' => array( 'desktop' => false ),
+				'pillShowIcon' => true,
+				'triggerSize'  => array( 'desktop' => array( 'width' => '44px', 'height' => '38px' ) ),
+			)
+		);
+		$this->assertStringContainsString( self::TRIGGER . '{min-width:44px;min-height:38px;}', $css );
+	}
+
 	public function test_a_mixed_block_gives_each_device_the_size_its_style_reads(): void {
 		$css = $this->css(
 			array(

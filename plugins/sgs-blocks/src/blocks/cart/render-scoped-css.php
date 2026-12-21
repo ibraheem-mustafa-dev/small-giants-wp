@@ -274,7 +274,8 @@ foreach ( $sgs_cart_tier_keys as $sgs_cart_pad_tier ) {
 
 // Size per breakpoint, in lengths or spacing presets, printed as saved (no floor: a swept pill height of 20px or 0 must render as it
 // did before the sweep, and a control's size fits its own shape). An icon device takes the width and the height; a text pill's width
-// follows its label, so a pill device takes the height only.
+// follows its label, so a pill device takes the height only, unless it shows no word (its icon or its count alone, pillShowWord off at
+// that device): it is as wide as that glyph, so it takes the width too.
 $trigger_size_tiers = sgs_responsive_normalise_object( $attributes['triggerSize'] ?? null );
 $trigger_size_own   = array();
 foreach ( $sgs_cart_tier_keys as $sgs_cart_tier_key ) {
@@ -286,9 +287,9 @@ foreach ( $sgs_cart_tier_keys as $sgs_cart_tier_key ) {
 		}
 	}
 }
-$trigger_size_decls = static function ( array $size, string $style ): string {
+$trigger_size_decls = static function ( array $size, string $style, bool $wordless = false ): string {
 	$decls = '';
-	if ( 'pill' !== $style && isset( $size['width'] ) ) {
+	if ( ( 'pill' !== $style || $wordless ) && isset( $size['width'] ) ) {
 		$decls .= 'min-width:' . $size['width'] . ';';
 	}
 	if ( isset( $size['height'] ) ) {
@@ -296,8 +297,9 @@ $trigger_size_decls = static function ( array $size, string $style ): string {
 	}
 	return $decls;
 };
-if ( $trigger_mixed ) {
-	// Each breakpoint takes its own size, or the one inherited from the breakpoint above, in the style it shows.
+if ( $trigger_mixed || ( 'pill' === $trigger_style && array() !== $pill_word_off ) ) {
+	// Each breakpoint takes its own size, or the one inherited from the breakpoint above, in the style it shows (a pill that shows no word at
+	// some breakpoint takes the width there, so every breakpoint is printed on its own range).
 	$trigger_size_seen = array();
 	foreach ( array(
 		'desktop' => 'lg',
@@ -305,7 +307,7 @@ if ( $trigger_mixed ) {
 		'mobile'  => 'sm',
 	) as $sgs_cart_tier_key => $sgs_cart_tier_lg ) {
 		$trigger_size_seen = array_merge( $trigger_size_seen, $trigger_size_own[ $sgs_cart_tier_key ] ?? array() );
-		$trigger_size_css  = $trigger_size_decls( $trigger_size_seen, $trigger_tiers[ $sgs_cart_tier_lg ] );
+		$trigger_size_css  = $trigger_size_decls( $trigger_size_seen, $trigger_tiers[ $sgs_cart_tier_lg ], in_array( $sgs_cart_tier_lg, $pill_word_off, true ) );
 		if ( '' !== $trigger_size_css ) {
 			$scoped_css[] = '@media ' . $sgs_cart_tier_ranges[ $sgs_cart_tier_key ] . '{' . $trigger_sel . '{' . $trigger_size_css . '}}';
 		}

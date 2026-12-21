@@ -80,8 +80,14 @@ export default function TriggerSettingsControls( {
 	const isPill = [ desktopStyle, tabletStyle, mobileStyle ].includes(
 		'pill'
 	);
-	const hasIconTier = [ desktopStyle, tabletStyle, mobileStyle ].includes(
-		'icon'
+	// A device takes the button width when it is an icon button, or a pill that shows no word (render-scoped-css.php).
+	const hasWidthTier = [
+		[ desktopStyle, 'desktop' ],
+		[ tabletStyle, 'tablet' ],
+		[ mobileStyle, 'mobile' ],
+	].some(
+		( [ style, tier ] ) =>
+			'icon' === style || ! pillWordOn( pillShowWord, tier )
 	);
 	const triggerPadding = attributes.triggerPadding;
 	const styleName = ( value ) =>
@@ -421,9 +427,9 @@ export default function TriggerSettingsControls( {
 					setAttributes={ setAttributes }
 					widthLabel={ __( 'Width', 'sgs-blocks' ) }
 					heightLabel={ __( 'Height', 'sgs-blocks' ) }
-					showWidth={ hasIconTier }
+					showWidth={ hasWidthTier }
 					widthHelp={ __(
-						'Icon button only: a text pill is as wide as its label. A size set here replaces the 44px tap area at that device.',
+						'Icon button or a pill with its word off: a pill that shows its word is as wide as its label. A size set here replaces the 44px tap area at that device.',
 						'sgs-blocks'
 					) }
 					heightHelp={ __(

@@ -22,6 +22,7 @@ import {
 	tierBoxLonghands,
 } from '../../utils';
 import { resolveColourToken } from '../../components';
+import { pillWordOn } from './pill-show';
 
 /**
  * The style object for every panel element, keyed by element name.
@@ -479,7 +480,7 @@ export function triggerStyles( attributes, tier, palette, hasPill ) {
 	}
 	// The trigger's own look, shared by the icon button and the pill. Each style keeps its own background (pillBgColour or iconBg),
 	// painted on the trigger's ::after layer (render-scoped-css.php); a size set at this device replaces the 44px tap floor and
-	// prints as saved (no minimum), and a pill takes the height only.
+	// prints as saved (no minimum), and a pill takes the height only unless its word is off at this device (an icon-only pill).
 	const trigger = hasPill ? typographyPreviewStyle( attributes, 'pill', tier ) : {};
 	const fill = hasPill
 		? backgroundPaintPreview(
@@ -508,7 +509,10 @@ export function triggerStyles( attributes, tier, palette, hasPill ) {
 		)
 	);
 	const size = resolveTriggerSize( attributes.triggerSize, tier );
-	if ( ! hasPill && size.width ) {
+	if (
+		( ! hasPill || ! pillWordOn( attributes.pillShowWord, tier ) ) &&
+		size.width
+	) {
 		trigger.minWidth = size.width;
 	}
 	if ( size.height ) {

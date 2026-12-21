@@ -204,7 +204,7 @@
 						"css:min-height": "triggerSize",
 						"css:padding": "triggerPadding"
 					},
-					"_note": "The icon button and the text pill are one element (.sgs-cart__trigger) and each device shows one of them, so the radius, size and padding are one setting each. triggerSize prints min-width and min-height in an icon device and min-height only in a pill device. The backgrounds stay separate (iconBg* on the icon element, pillBgColour* on the pill element) because a colour is not per device: a block that shows the pill on desktop and the icon button on tablet keeps a different fill for each."
+					"_note": "The icon button and the text pill are one element (.sgs-cart__trigger) and each device shows one of them, so the radius, size and padding are one setting each. triggerSize prints min-width and min-height in an icon device or a pill device whose word is off, and min-height only in a pill device that shows its word. The backgrounds stay separate (iconBg* on the icon element, pillBgColour* on the pill element) because a colour is not per device: a block that shows the pill on desktop and the icon button on tablet keeps a different fill for each."
 				},
 				"iconGlyph": {
 					"selector": ".sgs-cart__icon svg",
@@ -1206,7 +1206,7 @@
 		"triggerSize": {
 			"type": "object",
 			"default": {},
-			"description": "Trigger size per device {desktop:{width,height},…}: CSS lengths or theme spacing presets, printed as min-width and min-height on the trigger. A text pill takes the height only (its width follows its label). A set value replaces the 44px tap floor at that device and prints as saved; unset keeps the floor."
+			"description": "Trigger size per device {desktop:{width,height},…}: CSS lengths or theme spacing presets, printed as min-width and min-height on the trigger. A pill that shows its word takes the height only (its width follows its label); an icon button, or a pill with its word off at that device, takes both. A set value replaces the 44px tap floor at that device and prints as saved; unset keeps the floor."
 		},
 		"triggerPadding": {
 			"type": "object",

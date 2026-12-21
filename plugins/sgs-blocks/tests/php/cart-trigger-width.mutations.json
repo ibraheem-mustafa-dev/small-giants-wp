@@ -1,0 +1,7 @@
+[
+	{"file": "src/blocks/cart/render-scoped-css.php", "find": "( 'pill' !== $style || $wordless ) && isset( $size['width'] )", "replace": "'pill' !== $style && isset( $size['width'] )", "why": "an icon-only pill drops the saved width again"},
+	{"file": "src/blocks/cart/render-scoped-css.php", "find": "( 'pill' !== $style || $wordless ) && isset( $size['width'] )", "replace": "isset( $size['width'] )", "why": "a pill that shows its word takes the width too, and no longer follows its label"},
+	{"file": "src/blocks/cart/render-scoped-css.php", "find": "in_array( $sgs_cart_tier_lg, $pill_word_off, true ) );", "replace": "false );", "why": "the device that shows no word is not told apart"},
+	{"file": "src/blocks/cart/render-scoped-css.php", "find": "in_array( $sgs_cart_tier_lg, $pill_word_off, true ) );", "replace": "true );", "why": "every pill device is taken for a word-less one"},
+	{"file": "src/blocks/cart/render-scoped-css.php", "find": "if ( $trigger_mixed || ( 'pill' === $trigger_style && array() !== $pill_word_off ) ) {", "replace": "if ( $trigger_mixed ) {", "why": "a single-style pill with a word-less device prints the one rule that holds the height only"}
+]
