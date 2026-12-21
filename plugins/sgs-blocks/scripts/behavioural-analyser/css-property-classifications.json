@@ -9735,6 +9735,14 @@
     },
     {
       "slug": "sgs/cart",
+      "attr": "badgeLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "badge"
+      }
+    },
+    {
+      "slug": "sgs/cart",
       "attr": "badgeSize",
       "fields": {
         "css_property": "height,width",
@@ -25973,6 +25981,14 @@
     },
     {
       "slug": "sgs/nav-drawer-menu",
+      "attr": "itemBadgeLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "badge"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer-menu",
       "attr": "itemBadgeOpacity",
       "fields": {
         "css_property": "opacity",
@@ -26282,6 +26298,14 @@
       "fields": {
         "css_property": "color",
         "role": "color",
+        "css_element": "trailing-icon"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer-menu",
+      "attr": "itemTrailingIconFontFamily",
+      "fields": {
+        "css_property": "font-family",
         "css_element": "trailing-icon"
       }
     },

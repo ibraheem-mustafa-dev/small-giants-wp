@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 15535,
+    "row_count": 15540,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -3368,6 +3368,8 @@
     "sgs/cart::badgeFontSize": "typography",
     "sgs/cart::badgeFontSizeUnit": "typography",
     "sgs/cart::badgeFontWeight": "typography",
+    "sgs/cart::badgeLetterSpacing": "typography",
+    "sgs/cart::badgeLetterSpacingUnit": "typography",
     "sgs/cart::badgeSize": "select-from-enum",
     "sgs/cart::badgeTextColour": "color",
     "sgs/cart::badgeTextColourGradient": "colour-gradient",
@@ -9007,6 +9009,8 @@
     "sgs/nav-drawer-menu::itemBadgeGap": "layout",
     "sgs/nav-drawer-menu::itemBadgeLetterSpacing": "typography",
     "sgs/nav-drawer-menu::itemBadgeLetterSpacingUnit": "typography",
+    "sgs/nav-drawer-menu::itemBadgeLineHeight": "typography",
+    "sgs/nav-drawer-menu::itemBadgeLineHeightUnit": "typography",
     "sgs/nav-drawer-menu::itemBadgeOpacity": "visual",
     "sgs/nav-drawer-menu::itemBadgePadding": "layout",
     "sgs/nav-drawer-menu::itemBadgeTextColour": "color",
@@ -9088,6 +9092,7 @@
     "sgs/nav-drawer-menu::itemTextTransformHover": "typography",
     "sgs/nav-drawer-menu::itemTextWrap": "typography",
     "sgs/nav-drawer-menu::itemTrailingIconColour": "color",
+    "sgs/nav-drawer-menu::itemTrailingIconFontFamily": "typography",
     "sgs/nav-drawer-menu::itemTrailingIconPosition": "select-from-enum",
     "sgs/nav-drawer-menu::itemTrailingIconSize": "select-from-enum",
     "sgs/nav-drawer-menu::itemTrailingIcons": "identity",
