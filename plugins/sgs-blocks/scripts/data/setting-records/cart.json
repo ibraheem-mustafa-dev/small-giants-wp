@@ -153,6 +153,67 @@
    ]
   },
   {
+   "setting": "badgeLetterSpacing",
+   "part": "sgs-cart__badge",
+   "props": [
+    "letter-spacing"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-cart.wp-block-sgs-cart .sgs-cart__badge",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": 37,
+     "tablet": 23,
+     "mobile": 7
+    }
+   ]
+  },
+  {
+   "setting": "badgeLetterSpacing",
+   "part": "sgs-cart__badge",
+   "props": [
+    "letter-spacing"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-cart.wp-block-sgs-cart .sgs-cart__badge",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": 37,
+     "tablet": 23,
+     "mobile": 7
+    }
+   ]
+  },
+  {
+   "setting": "badgeLetterSpacing",
+   "part": "sgs-cart__badge",
+   "props": [
+    "letter-spacing"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-cart.wp-block-sgs-cart .sgs-cart__badge",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": 37,
+     "tablet": 23,
+     "mobile": 7
+    },
+    {
+     "desktop": 37
+    }
+   ]
+  },
+  {
    "setting": "badgeSize",
    "part": "sgs-cart__badge",
    "props": [
@@ -24803,6 +24864,37 @@
    []
   ],
   [
+   "badgeLetterSpacing",
+   "sgs-cart__badge",
+   [
+    "letter-spacing"
+   ],
+   null,
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "badgeLetterSpacing",
+   "sgs-cart__badge",
+   [
+    "letter-spacing"
+   ],
+   null,
+   [
+    "@media(max-width:767.98px)"
+   ]
+  ],
+  [
+   "badgeLetterSpacing",
+   "sgs-cart__badge",
+   [
+    "letter-spacing"
+   ],
+   null,
+   []
+  ],
+  [
    "badgeSize",
    "sgs-cart__badge",
    [
@@ -37884,6 +37976,21 @@
   },
   {
    "fp": "69f3ec8f41f062d0",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "ff4a1199a075c7d8",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "f39cd31ed48cf692",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "7cc3306ea724996d",
    "v": "proved",
    "kind": "value"
   },

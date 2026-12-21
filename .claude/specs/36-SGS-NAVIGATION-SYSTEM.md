@@ -1,7 +1,7 @@
 ---
 doc_type: spec
 spec_id: 36
-spec_version: 3.7
+spec_version: 3.8
 title: SGS Navigation System
 project: small-giants-wp
 status: active
@@ -413,6 +413,7 @@ The FRs in this section sit at uneven maturity. FR-36-26 is a dispatchable sub-s
 - **SHOULD:** `displayMode` (link | flyout | drawer) as ONE attribute that AUTO-SWAPS the ARIA pattern (flyout→disclosure, drawer→dialog) per FR-36-10 — the differentiator; dismissible auto-open-on-add; subtotal on the trigger; theme-able icon/badge; hide the mini-cart on cart/checkout pages; empty-state recommendations slot.
 - **NICE:** free-shipping progress bar; cross-sell slot; sticky mobile "view cart" bar.
 - **Cart-in-drawer live-region coherence:** when the badge is duplicated into the drawer, ONE canonical node announces (drawer copy while open; suppress the frozen original) — no double-announce.
+- **Count badge text.** `sgs/cart::badgeLetterSpacing` (a per-device number; `badgeLetterSpacingUnit` `em` by default, or `rem`, `px`) spaces the count badge's letters beside its size and weight, in the inspector's "Count badge text" panel (`plugins/sgs-blocks/src/blocks/cart/render-scoped-css.php` prints it through `sgs_typography_css_rule`, prefix `badge`, on `.sgs-cart__badge`). Empty prints nothing, so every existing badge stays unspaced; a pill trigger whose count is plain text keeps the label's spacing.
 
 ### FR-36-20 — Search (`sgs/product-search` / `filter-search`, extend) — predictive combobox
 **Status:** PARTLY BUILT: the four display modes and the combobox are built (`plugins/sgs-blocks/src/blocks/product-search/block.json::attributes.displayMode`, `plugins/sgs-blocks/src/blocks/product-search/render.php` for `role="combobox"`, Ctrl/Cmd+K in `plugins/sgs-blocks/src/blocks/product-search/view.js`, `plugins/sgs-blocks/src/blocks/product-search/block.json::attributes.matchHighlightColour`). Results come from the plugin's own `sgs/v1/product-search` route (`plugins/sgs-blocks/includes/class-product-search-rest.php`), one `WP_Query` over `product` only: not the Store API and not post content. Not built: recent searches, popular or trending when empty, and voice input (no match in the block folder). **Spec maturity: `OUTLINE`** — see the §4 index.

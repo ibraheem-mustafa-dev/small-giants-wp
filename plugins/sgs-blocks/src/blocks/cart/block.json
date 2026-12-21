@@ -232,6 +232,7 @@
 						"css:background-image": "badgeColourGradient",
 						"css:color": "badgeTextColour",
 						"css:color-gradient": "badgeTextColourGradient",
+						"css:letter-spacing": "badgeLetterSpacing",
 						"css:width": "badgeSize",
 						"css:position": "pillBadgePosition",
 						"css:height": "badgeSize"
@@ -1492,6 +1493,16 @@
 		"badgeFontWeight": {
 			"type": "string",
 			"default": "700"
+		},
+		"badgeLetterSpacing": {
+			"type": "object",
+			"default": {},
+			"description": "The item-count badge's letter spacing per device ({desktop,tablet,mobile}), in the unit badgeLetterSpacingUnit names. Empty keeps the badge unspaced. Printed by src/blocks/cart/render-scoped-css.php through sgs_typography_css_rule() (prefix badge), the badge text rule that also prints badgeFontSize."
+		},
+		"badgeLetterSpacingUnit": {
+			"type": "string",
+			"default": "em",
+			"description": "Unit of badgeLetterSpacing: em, rem or px."
 		},
 		"pillFontSize": {
 			"type": "object",

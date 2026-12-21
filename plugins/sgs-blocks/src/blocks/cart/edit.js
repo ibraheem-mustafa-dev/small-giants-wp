@@ -446,6 +446,7 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 							showWeight
 							showStyle={ false }
 							showLineHeight={ false }
+							showLetterSpacing
 						/>
 					</PanelBody>
 				) }
