@@ -33,7 +33,7 @@ def _run(client):
     css = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>",
                                (handoff / ENTRY[client]).read_text(encoding="utf-8"), flags=re.S))
     snap = copy.deepcopy(_snap(client))
-    for k in ("near", "far", "bloom", "ringOnly", "style", "offset", "source"):
+    for k in ("near", "far", "bloom", "ringOnly", "style", "offset", "source", "blockLinkRing"):
         snap["settings"]["custom"]["focus"].pop(k, None)
     declared_tokens.apply(snap, handoff, [], css)
     return snap["settings"]["custom"]["focus"]
@@ -44,6 +44,7 @@ def test_must_fail_mamas_clones_its_3px_ring_with_no_glow():
     assert (f["width"], f["offset"], f["style"], f["bloom"], f["ringOnly"], f["source"]) == \
         ("3px", "3px", "solid", "0", "1", "draft")
     assert f["ring"] == f["ringOnDark"] != "#fea620"
+    assert f["blockLinkRing"] == "outside", "a ring 3px outside the element is a ring outside a block-link overlay too"
 
 
 def test_must_fail_eye_care_clones_its_2px_ring_from_the_accent_token():
@@ -74,3 +75,20 @@ def test_the_indus_patch_wins_over_a_declared_focus(tmp_path):
     patch_merge.apply_patch(snap, patch, [])
     assert snap["settings"]["custom"]["focus"]["width"] == "1px"
     assert snap["settings"]["custom"]["focus"]["style"] == "auto"
+
+
+def test_must_fail_a_ring_gap_of_zero_or_more_opts_block_link_overlays_into_an_outside_ring(tmp_path):
+    (tmp_path / "tokens").mkdir()
+    (tmp_path / "tokens" / "colors.css").write_text(":root{--a:#112233}", encoding="utf-8")
+    snap = {"settings": {"custom": {"focus": {"width": "2px"}}}}
+    declared_tokens.apply(snap, tmp_path, [], ":focus-visible{outline:2px solid var(--a);outline-offset:0}")
+    assert snap["settings"]["custom"]["focus"]["blockLinkRing"] == "outside"
+
+
+def test_a_ring_drawn_inside_the_element_leaves_block_link_overlays_inset(tmp_path):
+    (tmp_path / "tokens").mkdir()
+    (tmp_path / "tokens" / "colors.css").write_text(":root{--a:#112233}", encoding="utf-8")
+    snap = {"settings": {"custom": {"focus": {"width": "2px"}}}}
+    declared_tokens.apply(snap, tmp_path, [], ":focus-visible{outline:2px solid var(--a);outline-offset:-2px}")
+    f = snap["settings"]["custom"]["focus"]
+    assert f["offset"] == "-2px" and "blockLinkRing" not in f

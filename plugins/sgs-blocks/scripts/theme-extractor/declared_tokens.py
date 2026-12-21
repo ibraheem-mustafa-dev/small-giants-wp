@@ -354,7 +354,8 @@ def apply_focus_effect(snap: dict, roles: dict, tokens: dict, css: str, trace: l
     A draft that declares an outline on focus and no box-shadow gets width, ring, ringOnDark, offset, style,
     ``bloom`` 0, ``ringOnly`` 1 and ``source`` draft (the keys Fill's patch writes for a draft-declared ring), so the
     focused element shows the draft's ring alone. A draft that also declares a focus shadow keeps the framework's
-    glow layers; only the ring keys are written. A draft that declares no outline on focus is left as it is."""
+    glow layers; only the ring keys are written. A ring gap of 0 or more also writes ``blockLinkRing`` ``outside``. A draft that
+    declares no outline on focus is left as it is."""
     found = _focus_declarations(css, tokens)
     if not found:
         return
@@ -362,6 +363,11 @@ def apply_focus_effect(snap: dict, roles: dict, tokens: dict, css: str, trace: l
     colour = found.get("colour") or (token_focus.get("colour") or (None,))[0]
     offset = found.get("offset") or "0px"
     written = {"width": found["width"], "offset": offset, "style": "auto" if found.get("style") == "auto" else "solid"}
+    # A ring gap of 0 or more sits outside the element: the site rings a block-link overlay outside its block too
+    # (includes/hover-effects/link-overlay.php::block_link_ring_outside).
+    gap = re.match(r"\s*(-?[\d.]+)", offset)
+    if gap and float(gap.group(1)) >= 0:
+        written["blockLinkRing"] = "outside"
     if colour:
         ring = _colour_ref(snap, colour, ("text", "primary", "accent"), False)
         written["ring"] = ring
