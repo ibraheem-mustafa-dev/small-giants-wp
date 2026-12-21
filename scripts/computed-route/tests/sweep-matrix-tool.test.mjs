@@ -149,3 +149,16 @@ test( 'MUST FAIL: a surface whose run left no ledger is a missing cell that says
 	spawnSync( process.execPath, [ TOOL, 'acme', '--site', 'http://127.0.0.1:1', '--records', f.records, '--out', f.out, '--reuse', '--surfaces', 'site-header,page-body' ], { encoding: 'utf8', env: { ...process.env, SGS_NO_SITE: '1' } } );
 	assert.doesNotMatch( JSON.parse( fs.readFileSync( path.join( f.out, 'matrix.json' ), 'utf8' ) ).cells.find( ( c ) => 'page-body' === c.surface && 'ledger' === c.key ).reason, /no qa\/fill folder/, 'negative control: a Fill run exists' );
 } );
+
+test( 'MUST FAIL: a ledger file a run left empty is read as no ledger (a missing cell, not a crash); negative control: a whole ledger is read', () => {
+	const f = fixture();
+	fs.mkdirSync( path.join( f.out, 'ledger', 'page-body' ), { recursive: true } );
+	fs.writeFileSync( path.join( f.out, 'ledger', 'page-body', 'ledger.json' ), '' );
+	const go = () => spawnSync( process.execPath, [ TOOL, 'acme', '--site', 'http://127.0.0.1:1', '--records', f.records, '--out', f.out, '--reuse', '--surfaces', 'site-header,page-body', '--check' ], { encoding: 'utf8', env: { ...process.env, SGS_NO_SITE: '1' } } );
+	const r = go();
+	assert.equal( r.status, 1, r.stdout + r.stderr );
+	assert.ok( JSON.parse( fs.readFileSync( path.join( f.out, 'matrix.json' ), 'utf8' ) ).cells.some( ( c ) => 'page-body' === c.surface && 'ledger' === c.key && 'missing' === c.status ) );
+	fs.writeFileSync( path.join( f.out, 'ledger', 'page-body', 'ledger.json' ), fs.readFileSync( path.join( f.out, 'ledger', 'site-header', 'ledger.json' ) ) );
+	go();
+	assert.ok( ! JSON.parse( fs.readFileSync( path.join( f.out, 'matrix.json' ), 'utf8' ) ).cells.some( ( c ) => 'page-body' === c.surface && 'ledger' === c.key && 'missing' === c.status ), 'a whole ledger is read' );
+} );

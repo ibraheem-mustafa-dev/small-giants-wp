@@ -36,7 +36,15 @@ const records = path.resolve( flag( '--records' ) );
 const out = path.resolve( flag( '--out' ) );
 const site = flag( '--site' );
 const readJson = ( f ) => JSON.parse( fs.readFileSync( f, 'utf8' ) );
-const maybe = ( f ) => ( fs.existsSync( f ) ? readJson( f ) : null );
+// A ledger a run left empty or cut short (a disk that filled mid-write) is read as no ledger: the surface is read again, and counts as missing if it still has none.
+const readable = ( f ) => {
+	try {
+		return fs.existsSync( f ) && ( JSON.parse( fs.readFileSync( f, 'utf8' ) ), true );
+	} catch {
+		return false;
+	}
+};
+const maybe = ( f ) => ( readable( f ) ? readJson( f ) : null );
 const manifest = readJson( path.join( records, 'surfaces.json' ) );
 const intake = maybe( path.join( records, 'intake', 'intake.json' ) );
 const facts = maybe( path.join( records, 'intake', 'facts.json' ) );
@@ -117,7 +125,7 @@ const runOnce = ( dir, args, only ) => new Promise( ( resolve ) => {
 // A surface whose read ended without a ledger (a page load that stalled on a machine shared with other runs) is read once more, alone; a second failure stays missing.
 const runAll = async ( dir, args ) => {
 	const first = await runOnce( dir, args, surfaces );
-	const again = surfacesWithoutLedger( surfaces, dir, fs.existsSync );
+	const again = surfacesWithoutLedger( surfaces, dir, readable );
 	if ( ! again.length ) {
 		return first;
 	}
@@ -128,7 +136,7 @@ const runAll = async ( dir, args ) => {
 const basketArgs = [ '--mock-basket', flag( '--mock-basket' ) || '2' ];
 const mainDir = path.join( out, 'ledger' );
 const flipDir = path.join( out, 'flips' );
-const have = ( dir ) => surfaces.every( ( s ) => fs.existsSync( path.join( dir, s, 'ledger.json' ) ) );
+const have = ( dir ) => surfaces.every( ( s ) => readable( path.join( dir, s, 'ledger.json' ) ) );
 if ( ! argv.includes( '--reuse' ) && ! argv.includes( '--no-run' ) ) {
 	const runs = [ runAll( mainDir, [ '--widths', baseWidths.join( ',' ), '--focus-active', '--expand', '--scrolled', '--motion', '--cart', ...basketArgs ] ) ];
 	flipWidths.length && runs.push( runAll( flipDir, [ '--widths', flipWidths.join( ',' ), '--states', 'rest,open', '--no-hover', ...basketArgs, ...( bracketed.length ? [ '--bisect', bracketed.map( ( r ) => r.join( '-' ) ).join( ',' ) ] : [] ) ] ) );
