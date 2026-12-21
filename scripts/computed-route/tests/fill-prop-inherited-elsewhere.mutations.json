@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-prop.mjs",
+		"find": "if ( INHERITED.includes( prop ) && firstGap && firstGap.slot === slots[ 0 ] ) {",
+		"replace": "if ( false ) {",
+		"why": "an element that differs from the draft with no setting painting it is judged equal because a later part shows the value"
+	},
+	{
+		"file": "lib/fill-prop.mjs",
+		"find": "if ( INHERITED.includes( prop ) && firstGap && firstGap.slot === slots[ 0 ] ) {",
+		"replace": "if ( firstGap && firstGap.slot === slots[ 0 ] ) {",
+		"why": "a non-inherited property equal on a later slot keeps the element's own gap too"
+	},
+	{
+		"file": "lib/fill-prop.mjs",
+		"find": "if ( INHERITED.includes( prop ) && firstGap && firstGap.slot === slots[ 0 ] ) {",
+		"replace": "if ( INHERITED.includes( prop ) && firstGap ) {",
+		"why": "a gap on a later slot than the element's own turns an equal element into a gap"
+	}
+]

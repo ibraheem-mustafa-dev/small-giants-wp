@@ -612,6 +612,13 @@ function resolveOne( ctx ) {
 				}
 				return { status: 'equal', slot: rootParts[ 0 ] };
 			}
+			// An element that differs from the draft with no setting painting it (the element's own slot ended in a gap) is not made equal by
+			// a later slot that shows the value: that part shows it, the element read and everything that inherits from it show their own.
+			// The element's own gap stands (a draft root's 13px, whose title part paints 13px, is still 16px on the clone's root and on
+			// the separator dots that inherit it).
+			if ( INHERITED.includes( prop ) && firstGap && firstGap.slot === slots[ 0 ] ) {
+				return { status: 'gap', ...firstGap };
+			}
 			return { status: 'equal', slot };
 		}
 		if ( calibration && ! known.includes( LOOSE( slot ) ) ) {
