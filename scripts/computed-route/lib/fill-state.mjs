@@ -42,6 +42,7 @@ import { loadMotionSchema } from './motion-schema.mjs';
 import { tokenTypes, clientTokens } from './motion-tokens.mjs';
 import { paintOnlyLayer } from './fill-motion-element.mjs';
 import { exactHome } from './fill-part-pairing.mjs';
+import { restHoldWrites } from './fill-state-rest-hold.mjs';
 import { stateDrafts, ancestorLook, ancestorHolds, motionHolds } from './fill-state-reach.mjs';
 import { presetHoverLook, hoverCover } from './fill-hover-cover.mjs';
 import { currentIndicatorWrites } from './fill-current-indicator.mjs';
@@ -394,13 +395,28 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 			}
 		}
 		const pairBroken = pair.every( ( p ) => plan.some( ( x ) => x.prop === p ) ) && plan.some( ( x ) => pair.includes( x.prop ) && 'written' !== x.res.status );
+		// A part that keeps its resting value through the row's state, with no state setting of its own that can hold it (the one that reaches it
+		// carries the row's look, or none reaches it): the part's own resting setting paints it at its resting value (lib/fill-state-rest-hold.mjs).
+		// A part whose resting value is not read, or whose hold waits on a resting row left open, keeps its gap row.
+		const restHold = ( prop, res ) => ( 'written' === res.status || [ 'no-setting', 'unmapped-element', 'uncalibrated' ].includes( res.gap ) ) && rest[ prop ]
+			? restHoldWrites( { node, block: rec.name, target, prop, state, perWidth: rest[ prop ], restValue: restValue( reads, target.id, prop ), siblings: ctx.siblings, cal, db, snapshot, taken } )
+			: null;
+		const writeRest = ( prop, writes ) => {
+			for ( const w of writes ) {
+				taken.set( w.attr, w.value );
+				const { before, after } = setAttr( node, w );
+				out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: target.slot, prop, state, attr: w.attr, before, after, widths: READ_WIDTHS.filter( ( x ) => undefined !== rest[ prop ][ x ] ), how: 'fill-state-hold-rest', hold: `${ rec.name } changes ${ prop } on ${ state } by itself and the draft does not, and no ${ state } setting holds this part: its own resting setting holds it at the draft's resting value` } );
+			}
+		};
 		for ( const { prop, res } of plan ) {
 			if ( pairBroken && pair.includes( prop ) && 'written' === res.status ) {
 				out.unmapped.push( gapRow( prop, state, `it is held with ${ pair.find( ( p ) => p !== prop ) }, which cannot be` ) );
 			} else if ( 'written' === res.status ) {
 				for ( const w of res.writes ) {
 					if ( taken.has( w.attr ) ) {
-						same( taken.get( w.attr ), w.value ) || out.unmapped.push( { node: ref, block: rec.name, slot: target.slot, property: prop, state, value: JSON.stringify( rest[ prop ] ), reason: `default-state: ${ w.attr } already holds ${ JSON.stringify( taken.get( w.attr ) ) } on this block, and this element's resting ${ prop } is ${ JSON.stringify( w.value ) }` } );
+						const byRest = same( taken.get( w.attr ), w.value ) ? null : restHold( prop, res );
+						byRest && writeRest( prop, byRest );
+						same( taken.get( w.attr ), w.value ) || byRest || out.unmapped.push( { node: ref, block: rec.name, slot: target.slot, property: prop, state, value: JSON.stringify( rest[ prop ] ), reason: `default-state: ${ w.attr } already holds ${ JSON.stringify( taken.get( w.attr ) ) } on this block, and this element's resting ${ prop } is ${ JSON.stringify( w.value ) }` } );
 						continue;
 					}
 					taken.set( w.attr, w.value );
@@ -409,7 +425,8 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 				}
 			} else if ( 'gap' === res.status ) {
 				const follows = rest[ prop ] && READ_WIDTHS.every( ( w ) => undefined === rest[ prop ][ w ] || rest[ prop ][ w ] === rest.color?.[ w ] );
-				follows && 'color' !== prop
+				const byRest = follows && 'color' !== prop ? null : restHold( prop, res );
+				byRest ? writeRest( prop, byRest ) : follows && 'color' !== prop
 					? out.held.push( { node: ref, slot: target.slot, prop, state, reason: `default-state: ${ prop } follows the element's colour, so the colour's hold holds it` } )
 					: out.unmapped.push( gapRow( prop, state, res.detail ? `${ res.gap }: ${ res.detail }` : res.gap ) );
 			}
