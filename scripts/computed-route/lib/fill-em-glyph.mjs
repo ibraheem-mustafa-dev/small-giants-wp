@@ -4,6 +4,7 @@
 // own font size (the button's 13.33px, inherited) says nothing of it. The part's font size reads as the width of the one svg the
 // element holds, at each width where the svg is drawn square. data/glyph-parts.json `emBox` names the parts.
 import fs from 'node:fs';
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
 const PARTS = JSON.parse( fs.readFileSync( new URL( '../data/glyph-parts.json', import.meta.url ), 'utf8' ) ).parts;
 
@@ -22,7 +23,7 @@ export function emGlyphSize( { block, slot, snaps } ) {
 	}
 	const out = Object.fromEntries( Object.entries( snaps ).map( ( [ w, s ] ) => {
 		const size = s?.svg?.size;
-		if ( 1 !== s?.glyphs || ! size || ! ( size.w > 0 ) || Math.abs( size.w - size.h ) > 0.5 ) {
+		if ( 1 !== s?.glyphs || ! size || ! ( size.w > 0 ) || Math.abs( size.w - size.h ) > PX_TOL ) {
 			return [ w, s ];
 		}
 		notes.push( `at ${ w }: the draft draws this glyph ${ size.w }px square, so its font size is ${ size.w }px (${ entry.setting } sizes the part's em box)` );

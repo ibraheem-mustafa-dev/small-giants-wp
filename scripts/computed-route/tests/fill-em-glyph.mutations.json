@@ -13,7 +13,7 @@
 	},
 	{
 		"file": "lib/fill-em-glyph.mjs",
-		"find": "Math.abs( size.w - size.h ) > 0.5 ) {",
+		"find": "Math.abs( size.w - size.h ) > PX_TOL ) {",
 		"replace": "false ) {",
 		"why": "a drawing that is not square is read by its width"
 	},
