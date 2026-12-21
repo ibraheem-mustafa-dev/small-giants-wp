@@ -1,0 +1,12 @@
+[
+	{"file": "lib/fill-current-hover.mjs", "find": "! sameValue( prop, v, o, PX_TOL )", "replace": "true", "why": "a rule would be written where the hovered current item already looks like the others"},
+	{"file": "lib/fill-current-hover.mjs", "find": "undefined === hovered ? rested?.[ w ] : undefined", "replace": "rested?.[ w ]", "why": "a hover rule that declares the property would be taken to lose to the current rule, a cascade the route never read"},
+	{"file": "lib/fill-current-hover.mjs", "find": "! paintsOn( cal, taken, target.slot, prop, 'current' ) || ! paintsOn( cal, taken, target.slot, prop, 'hover' )", "replace": "false", "why": "a rule would be written where the block does not paint the property in both states on the part"},
+	{"file": "lib/fill-current-hover.mjs", "find": "const v = both?.[ w ] ??", "replace": "const v = ", "why": "the draft's own current-and-hover rule would be ignored"},
+	{"file": "lib/fill-current-hover.mjs", "find": "taken.has( attr ) && state === s.state", "replace": "false && state === s.state", "why": "no setting counts as written, so the current row never gets its rule"},
+	{"file": "lib/fill-state.mjs", "find": "if ( CURRENT_HOVER === state && ! pseudo ) {", "replace": "if ( false ) {", "why": "the generic combined-state gap row would be raised beside the rule"},
+	{"file": "lib/fill-width-ladder.mjs", "find": ", 'current+hover': '[aria-current]:hover' }", "replace": " }", "why": "the residual writer would refuse the row: no CSS pseudo-class for the state"},
+	{"file": "lib/fill-residual-css.mjs", "find": "'current+hover' === state ? LOOSE( target.slot ) :", "replace": "false ? LOOSE( target.slot ) :", "why": "the rule would name one copy of the repeated row and be refused"},
+	{"file": "lib/fill-current-hover.mjs", "find": "out.unmapped.push( { node: ref, block: rec.name, slot: target.slot, property: prop, state: CURRENT_HOVER, value: JSON.stringify( both ), reason: gap } );", "replace": "out.held.push( held( 'x' ) );", "why": "a current-and-hover look the block cannot place would be dropped from the gap list"},
+	{"file": "lib/fill-current-hover.mjs", "find": "some( ( p ) => LOOSE( p ) === LOOSE( slot ) ) );", "replace": "some( ( p ) => true ) );", "why": "a text part inheriting the colour would get a rule of its own on an element that carries no aria-current"}
+]

@@ -49,7 +49,8 @@ const PAINTS_OTHER = /^no-setting: no .+ setting on .+ paints "/;
 export const isLadderRow = ( row ) => ! Array.isArray( row.modeWidths ) && ( ONE_VALUE_EVERY_WIDTH === row.code || / is not one of /.test( row.reason ?? '' ) ||
 	( ! sizeOf( row.property ?? '' ) && ( CANNOT_HOLD.test( row.reason ?? '' ) || PAINTS_OTHER.test( row.reason ?? '' ) ) ) );
 
-export const STATE_PSEUDO = { hover: ':hover', focus: ':focus-visible', 'focus-visible': ':focus-visible', active: ':active', 'focus-within': ':focus-within' };
+// The CSS a state row's rule ends its selector with. `current+hover` is the hovered current item (lib/fill-current-hover.mjs).
+export const STATE_PSEUDO = { hover: ':hover', focus: ':focus-visible', 'focus-visible': ':focus-visible', active: ':active', 'focus-within': ':focus-within', 'current+hover': '[aria-current]:hover' };
 const BOX = /(flex|grid)$/;
 const norm = ( v ) => String( v ).trim().toLowerCase().replace( /\s+/g, ' ' );
 

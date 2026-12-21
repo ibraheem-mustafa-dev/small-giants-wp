@@ -45,6 +45,7 @@ import { exactHome } from './fill-part-pairing.mjs';
 import { stateDrafts, ancestorLook, ancestorHolds, motionHolds } from './fill-state-reach.mjs';
 import { presetHoverLook, hoverCover } from './fill-hover-cover.mjs';
 import { currentIndicatorWrites } from './fill-current-indicator.mjs';
+import { currentHoverRows, CURRENT_HOVER } from './fill-current-hover.mjs';
 
 export { stateDrafts, ancestorLook, motionHolds };
 import { MOTION_STATE_PROPS, stateHover } from './fill-state-motion.mjs';
@@ -532,6 +533,10 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 					out.ledger.push( { node: ref, block: rec.name, slot: `${ target.slot }${ pseudo }`, property: prop, state, value: JSON.stringify( perWidth ), kind: 'judged-equal', reason: `held-by-setting: ${ sweep.writes[ 0 ].attr } sweep draws this look (its line grows on hover)` } );
 					continue;
 				}
+				// A look of the current item while hovered is written once the node's settings are known (lib/fill-current-hover.mjs), below.
+				if ( CURRENT_HOVER === state && ! pseudo ) {
+					continue;
+				}
 				// A pseudo-element look goes to that layer's calibrated path, as the resting writer sends it
 				// (lib/fill-resolve.mjs), and never to a theme token: the site ring and press tokens paint the element.
 				const slot = `${ target.slot }${ pseudo }`;
@@ -608,6 +613,16 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 				const from = { node: ref, block: rec.name, slot: target.slot, index: rec.index };
 				out.unmapped.push( ...applyTokenLooks( { looks: tokenLooks, sink, from, target: { tag: snap.tag, href: snap.href, role: snap.role, className: snap.className, pressRoot: '' === target.slot && null !== pressVariant( rec.name, node ) }, variant: pressVariant( rec.name, node ), owned: ownedBySetting( cal, target.slot ) } ) );
 			}
+		}
+		// The current item the draft keeps in its look while hovered, where the block's hover look would paint over it: judged once every
+		// target of the node has written its settings (lib/fill-current-hover.mjs), whichever target's look wrote the current setting.
+		for ( const target of rec.targets ) {
+			if ( ! knownPaths( cal ).map( LOOSE ).includes( LOOSE( target.slot ) ) || ( SURFACE_BLOCKS.includes( rec.name ) && hiddenAtRest( reads, target.id ) ) ) {
+				continue;
+			}
+			const hovered = currentHoverRows( { ref, rec, target, cal, drafts: stateDrafts( reads, target.id ), rest: restingOf( reads, target.id ), taken, gap: stateGap( CURRENT_HOVER, held ) ?? '' } );
+			out.unmapped.push( ...hovered.unmapped );
+			out.held.push( ...hovered.held );
 		}
 		out.writes.push( ...holdAbsentLayers( { node, ref, rec, cal, interaction, reads, taken } ).writes );
 	}

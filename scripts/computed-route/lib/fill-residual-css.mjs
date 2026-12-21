@@ -878,7 +878,8 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			// copies share the look; the copies' shared look is the loop's to write, not one instance's.
 			// lib/fill-loop-copy.mjs::copyClassSlot gives the part's class where the copies are one `sc-for` loop body the draft draws
 			// alike at each width and the block draws the part at every copy; any other copy keeps the refusal.
-			const loopSlot = /:nth-of-type\(/.test( target.slot ) ? copyClassSlot( { slot: target.slot, target, prop, state, rec, cal, db, facts, rootComponent, paint: 'part' } ) : target.slot;
+			// A rule on the current item's hover names the part's class: `[aria-current]` picks the current copy among them.
+			const loopSlot = /:nth-of-type\(/.test( target.slot ) ? ( 'current+hover' === state ? LOOSE( target.slot ) : copyClassSlot( { slot: target.slot, target, prop, state, rec, cal, db, facts, rootComponent, paint: 'part' } ) ) : target.slot;
 			// A fixed set of parts (the burger's three bars) is no loop: the draft styles each copy on its own element, so every copy that
 			// has a row (a copy at the block's default has none) is written, copies sharing a value included (bars of 24, 16 and 24px
 			// write 24 on the first and third and 16 on the second); copies that all share one value take one rule on the class. Only a body of a `sc-for` loop (the draft's facts), whatever its
