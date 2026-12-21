@@ -131,6 +131,12 @@ test( 'MUST FAIL: an unpaired declared record, a script record with no --motion 
 	const bare = { paired: [], rows: [], motion: {} };
 	assert.equal( motionCells( 'header', { records: [ rec() ], drawn, ledger: bare } )[ 0 ].status, 'missing' );
 	const script = rec( { mechanism: 'script-timeline' } );
+	const gone = { ...bare, unpaired: [ { draftKey: 'Nav@1#0/4#0', notApplicable: 'the proposal removes it' } ] };
+	const [ na ] = motionCells( 'header', { records: [ rec() ], drawn, ledger: gone } );
+	assert.equal( na.status, 'not-applicable', 'an element the ledger names unpaired with a stated reason is judged by that reason' );
+	assert.match( na.reason, /proposal removes it/ );
+	const other = { ...bare, unpaired: [ { draftKey: 'Nav@1#0/9#0', notApplicable: 'x' }, { draftKey: 'Nav@1#0/4#0' } ] };
+	assert.equal( motionCells( 'header', { records: [ rec() ], drawn, ledger: other } )[ 0 ].status, 'missing', 'another element\'s reason, or an unpaired entry with no reason, does not excuse the record' );
 	assert.match( motionCells( 'header', { records: [ script ], drawn, ledger: bare } )[ 0 ].reason, /--motion/ );
 	const empty = { ...bare, motion: { 1440: { draftBlocks: 0, liveBlocks: 2, rows: [] } } };
 	assert.equal( motionCells( 'header', { records: [ script ], drawn, ledger: empty } )[ 0 ].status, 'missing' );

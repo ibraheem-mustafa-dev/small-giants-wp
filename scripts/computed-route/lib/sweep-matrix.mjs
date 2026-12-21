@@ -200,6 +200,11 @@ export function motionCells( surface, { records, drawn, ledger, rootComponent = 
 			const ids = [ r.element?.template_tpl_id ].flat().filter( ( x ) => null != x ).map( ( id ) => `${ r.element.dc }/${ id }` );
 			const keys = ids.filter( ( k ) => pairedKeys.has( k ) );
 			if ( ! keys.length ) {
+				// An element the ledger names unpaired with a stated reason (a proposal that removes it) is judged by that reason.
+				const why = ( ledger.unpaired || [] ).find( ( u ) => u.notApplicable && ids.includes( templateKeyOf( u.draftKey, rootComponent ) ) );
+				if ( why ) {
+					return { ...base, status: 'not-applicable', reason: `the record's element has no clone element to compare: ${ why.notApplicable }` };
+				}
 				return { ...base, status: 'missing', reason: 'no ledger target pairs this record\'s element, so its timing was not compared' };
 			}
 			const diffs = ( ledger.rows || [] ).filter( ( x ) => /^(?:transition|animation)/.test( x.key ) && keys.includes( templateKeyOf( x.draftKey, rootComponent ) ) );
