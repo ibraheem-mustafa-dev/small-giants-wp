@@ -19,7 +19,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 2688 | repo-wide tooling (naming lint, site utilities) |
+| `scripts/` | 2690 | repo-wide tooling (naming lint, site utilities) |
 | `plugins/sgs-blocks/scripts/` | 1084 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
@@ -1075,7 +1075,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1131 scripts
+#### `scripts/` — 1132 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1414,6 +1414,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-read-alternates.mjs` | manifest+script-call | A skeleton node drawn from width alternatives (a header's main bar: one bar below a width, another above it, merged into one row block by… |
 | `computed-route/lib/fill-read-cache.mjs` | manifest+script-call | The saved browser reads of a Fill run (Spec 48 FR-48-120): Fill reads the draft in a browser (the targets at every width, their states, the width… |
 | `computed-route/lib/fill-read-collect.mjs` | manifest+script-call | The in-page half of Fill's draft read (lib/fill-read.mjs::readDraft): collectMany runs inside the draft page through page.evaluate, so it holds… |
+| `computed-route/lib/fill-read-reach.mjs` | manifest+script-call | The code a browser read runs, found from its call path (Spec 48 FR-48-120): the hash that tells lib/fill-read-cache.mjs whether a saved read was… |
 | `computed-route/lib/fill-read.mjs` | manifest+script-call | Reading the draft for Fill (FR-47-4 step 1): the draft rendered in a real browser, every target's computed styles read through the walker's own… |
 | `computed-route/lib/fill-regap.mjs` | manifest+script-call | The shared pieces of the post-passes that act on a gap row Fill's generic resolver left (lib/fill-width-ladder.mjs, lib/fill-dimensions.mjs): the… |
 | `computed-route/lib/fill-report.mjs` | manifest+script-call | Fill's report (FR-47-4 step 5): fill-report.md for a reader and fill-report.json for a tool. The UNMAPPED list is the framework work for the surface… |
