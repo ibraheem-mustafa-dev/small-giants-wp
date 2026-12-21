@@ -37,7 +37,7 @@
 			"scalarContentLift": true,
 			"mediaElements": [
 				{
-					"prefix": "avatar",
+					"prefix": "avatar", "element": "avatar-image",
 					"context": "content",
 					"kinds": [
 						"image"
@@ -51,7 +51,7 @@
 					]
 				},
 				{
-					"prefix": "work",
+					"prefix": "work", "element": "work-media",
 					"context": "content",
 					"kinds": [
 						"image"
@@ -266,8 +266,30 @@
 					"order": 6,
 					"clusters": [],
 					"_note": "The reviewer photo: the `avatar` media slot (Spec 49 §10.4). Source, Alt, Decorative, Fit, Focal point, Shape and Radius are the shared media settings; the round crop is the default outline.",
-					"absentIn": [ "corporate-logo", "minimal-quote", "review-card" ],
-					"absentWhy": "The corporate-logo and minimal-quote variants print no avatar."
+					"absentIn": [
+						"corporate-logo",
+						"minimal-quote",
+						"review-card"
+					],
+					"absentWhy": "The corporate-logo and minimal-quote variants print no avatar.",
+					"attrMap": {
+						"css:object-fit": "avatarFit",
+						"css:object-position": "avatarFocal",
+						"css:mask-image": "avatarShape",
+						"css:border-radius": "avatarRadius",
+						"css:border-width": "avatarBorderWidth",
+						"css:border-style": "avatarBorderStyle",
+						"css:border-color": "avatarBorderColour",
+						"css:border-color-gradient": "avatarBorderColourGradient"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "avatarBorderColourHover",
+								"css:border-color-gradient": "avatarBorderColourHoverGradient"
+							}
+						}
+					}
 				},
 				"avatar-fallback": {
 					"selector": ".sgs-testimonial__avatar-fallback",
@@ -303,8 +325,21 @@
 					"order": 8,
 					"clusters": [],
 					"_note": "The case-study picture: the `work` media slot (Spec 49 §10.4). Source, Alt, Decorative, Fit and Focal point are the shared media settings.",
-					"absentIn": [ "avatar-spotlight", "classic-card", "corporate-logo", "minimal-quote", "pull-quote-editorial", "rating-led", "rating-scale", "review-card" ],
-					"absentWhy": "The work media prints only in the case-study-media variant."
+					"absentIn": [
+						"avatar-spotlight",
+						"classic-card",
+						"corporate-logo",
+						"minimal-quote",
+						"pull-quote-editorial",
+						"rating-led",
+						"rating-scale",
+						"review-card"
+					],
+					"absentWhy": "The work media prints only in the case-study-media variant.",
+					"attrMap": {
+						"css:object-fit": "workFit",
+						"css:object-position": "workFocal"
+					}
 				},
 				"rating": {
 					"label": "Rating",

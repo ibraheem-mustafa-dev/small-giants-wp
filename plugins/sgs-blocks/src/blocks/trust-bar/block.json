@@ -65,7 +65,7 @@
 					]
 				},
 				{
-					"prefix": "background",
+					"prefix": "background", "element": "background",
 					"context": "background",
 					"kinds": [
 						"image",
@@ -359,6 +359,14 @@
 						"kinds": [
 							"image"
 						]
+					},
+					"attrMap": {
+						"css:object-fit": "backgroundFit",
+						"css:background-repeat": "backgroundRepeat",
+						"css:background-size": "backgroundTileSize",
+						"css:object-position": "backgroundFocal",
+						"css:background-attachment": "backgroundPinned",
+						"css:opacity": "backgroundOpacity"
 					}
 				},
 				"background-video": {

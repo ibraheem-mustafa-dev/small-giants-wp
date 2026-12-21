@@ -390,9 +390,24 @@ export function elementMapKey( setting ) {
 	return `css:${ property }`;
 }
 
+/** Attributes any element other than `key` already maps, at rest or in a state: a setting has one part. */
+function mappedOnOtherElements( block, key ) {
+	const out = new Set();
+	for ( const [ name, element ] of Object.entries( block?.supports?.sgs?.elements || {} ) ) {
+		if ( name === key ) {
+			continue;
+		}
+		for ( const map of [ element.attrMap, ...Object.values( element.states || {} ).map( ( s ) => s?.attrMap ) ] ) {
+			Object.values( map || {} ).forEach( ( a ) => out.add( a ) );
+		}
+	}
+	return out;
+}
+
 /**
  * The element maps the block's slots ask the generator to write: each `supports.sgs.mediaElements` entry that declares
  * `kinds` and an `element` key gets that element's attrMap (and `states.hover.attrMap`) from its adopted settings.
+ * A setting another element already maps (a hand-declared overlay part, say) stays there.
  *
  * @param {Object} block block.json, parsed.
  * @param {Object} env   `attrName( prefix, base )` and `adoptedSettings( element )`.
@@ -414,10 +429,11 @@ export function elementMapPlans( block, env ) {
 			hover: {},
 			names: new Set(),
 		};
+		const elsewhere = mappedOnOtherElements( block, plan.key );
 		for ( const setting of env.adoptedSettings( slot ) ) {
 			const key = elementMapKey( setting );
 			const name = env.attrName( prefix, setting.base );
-			if ( ! key || ! Object.prototype.hasOwnProperty.call( block.attributes || {}, name ) ) {
+			if ( ! key || ! Object.prototype.hasOwnProperty.call( block.attributes || {}, name ) || elsewhere.has( name ) ) {
 				continue;
 			}
 			plan.names.add( name );

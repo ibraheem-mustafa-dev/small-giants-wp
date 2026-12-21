@@ -29,7 +29,7 @@
 			"motion": true,
 			"mediaElements": [
 				{
-					"prefix": "photo",
+					"prefix": "photo", "element": "image",
 					"context": "content",
 					"kinds": [
 						"image"
@@ -107,7 +107,32 @@
 					"label": "Photo",
 					"order": 2,
 					"clusters": [],
-					"_note": "Renamed from 'photo' 2026-08-15 (element-manifest drift fix). The real rendered class is `.sgs-team-member__photo` (render.php:295) — the label stays 'Photo' (client-facing, unchanged) even though the manifest KEY is now 'image', matching the sibling-block vocabulary. Governed by the `photo` media slot declared in `supports.sgs.mediaElements` (the `photo`-prefixed source, fit, focal, shape, radius, border and size settings) plus the overlayHover behaviour toggle — none are Text/Fill/Layout style-cluster members."
+					"_note": "Renamed from 'photo' 2026-08-15 (element-manifest drift fix). The real rendered class is `.sgs-team-member__photo` (render.php:295) — the label stays 'Photo' (client-facing, unchanged) even though the manifest KEY is now 'image', matching the sibling-block vocabulary. Governed by the `photo` media slot declared in `supports.sgs.mediaElements` (the `photo`-prefixed source, fit, focal, shape, radius, border and size settings) plus the overlayHover behaviour toggle — none are Text/Fill/Layout style-cluster members.",
+					"attrMap": {
+						"css:object-fit": "photoFit",
+						"css:object-position": "photoFocal",
+						"css:mask-image": "photoShape",
+						"css:border-radius": "photoRadius",
+						"css:border-width": "photoBorderWidth",
+						"css:border-style": "photoBorderStyle",
+						"css:border-color": "photoBorderColour",
+						"css:border-color-gradient": "photoBorderColourGradient",
+						"css:aspect-ratio": "photoRatio",
+						"css:width": "photoWidth",
+						"css:height": "photoHeight",
+						"css:min-width": "photoMinWidth",
+						"css:max-width": "photoMaxWidth",
+						"css:min-height": "photoMinHeight",
+						"css:max-height": "photoMaxHeight"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "photoBorderColourHover",
+								"css:border-color-gradient": "photoBorderColourHoverGradient"
+							}
+						}
+					}
 				},
 				"name": {
 					"text": true,

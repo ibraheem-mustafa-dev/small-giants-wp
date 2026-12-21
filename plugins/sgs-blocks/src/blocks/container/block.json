@@ -30,7 +30,7 @@
 			"carouselDots": { "prefix": "dot", "showWhen": [ { "attr": "scrollSideways", "op": "tierAny", "value": "on", "default": "off" }, { "attr": "sgsMotion.elements.root.effects", "op": "lacksItem", "key": "effect", "value": "horizontal-panel" }, { "attr": "scrollDots", "op": "on", "default": false } ], "part": "dot", "label": "Scroll row dots", "buttonBox": true },
 			"mediaElements": [
 				{
-					"prefix": "background",
+					"prefix": "background", "element": "background",
 					"context": "background",
 					"kinds": [
 						"image",
@@ -257,6 +257,14 @@
 						"kinds": [
 							"image"
 						]
+					},
+					"attrMap": {
+						"css:object-fit": "backgroundFit",
+						"css:background-repeat": "backgroundRepeat",
+						"css:background-size": "backgroundTileSize",
+						"css:object-position": "backgroundFocal",
+						"css:background-attachment": "backgroundPinned",
+						"css:opacity": "backgroundOpacity"
 					}
 				},
 				"background-video": {

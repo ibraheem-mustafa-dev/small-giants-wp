@@ -318,6 +318,8 @@ function selfTest() {
 	const withHand = ( name ) => mapDone.replace( '"attrMap": {', `"attrMap": {\n\t\t\t\t"css:gap": "${ name }",` ).replace( '"attributes": {', `"attributes": {\n\t\t"handGap": { "type": "string" },` );
 	const attrMapOf = ( text ) => JSON.parse( planBlock( text, new Set() ).next ).supports.sgs.elements.frame.attrMap;
 	ck( 'element map: a hand entry naming an attribute the block does not declare is dropped, a declared hand entry is kept', ! ( 'css:gap' in attrMapOf( withHand( 'ghostAttribute' ) ) ) && 'handGap' === attrMapOf( withHand( 'handGap' ) )[ 'css:gap' ] );
+	const claimed = { ...mapBlock, supports: { sgs: { ...mapBlock.supports.sgs, elements: { ring: { attrMap: {}, states: { hover: { attrMap: { 'css:outline-color': ENV.attrName( slotPrefix, 'BorderColour' ) } } } } } } } };
+	ck( 'element map: a setting another element maps, at rest or in a state, is not mapped a second time', ! Object.values( attrMapOf( JSON.stringify( claimed, null, '	' ) ) ).includes( ENV.attrName( slotPrefix, 'BorderColour' ) ) );
 	const noElement = JSON.parse( fixText );
 	ck( 'element map: a slot with no `element` writes no element', ! ( 'frame' in ( JSON.parse( planBlock( JSON.stringify( noElement, null, '	' ), new Set() ).next ).supports?.sgs?.elements || {} ) ) );
 

@@ -42140,10 +42140,26 @@
     },
     {
       "slug": "sgs/before-after",
+      "attr": "afterFocal",
+      "fields": {
+        "css_property": "object-position",
+        "css_element": "after-media"
+      }
+    },
+    {
+      "slug": "sgs/before-after",
       "attr": "beforeFit",
       "fields": {
         "css_property": "input:before-fit",
         "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/before-after",
+      "attr": "beforeFocal",
+      "fields": {
+        "css_property": "object-position",
+        "css_element": "before-media"
       }
     },
     {
@@ -45624,6 +45640,30 @@
     },
     {
       "slug": "sgs/container",
+      "attr": "backgroundFit",
+      "fields": {
+        "css_property": "object-fit",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/container",
+      "attr": "backgroundFocal",
+      "fields": {
+        "css_property": "object-position",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/container",
+      "attr": "backgroundOpacity",
+      "fields": {
+        "css_property": "opacity",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/container",
       "attr": "backgroundOverlayBlend",
       "fields": {
         "css_property": "mix-blend-mode",
@@ -45672,6 +45712,30 @@
       "fields": {
         "css_property": "opacity",
         "css_element": "overlay"
+      }
+    },
+    {
+      "slug": "sgs/container",
+      "attr": "backgroundPinned",
+      "fields": {
+        "css_property": "background-attachment",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/container",
+      "attr": "backgroundRepeat",
+      "fields": {
+        "css_property": "background-repeat",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/container",
+      "attr": "backgroundTileSize",
+      "fields": {
+        "css_property": "background-size",
+        "css_element": "background"
       }
     },
     {
@@ -49896,6 +49960,30 @@
     },
     {
       "slug": "sgs/hero",
+      "attr": "backgroundFit",
+      "fields": {
+        "css_property": "object-fit",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/hero",
+      "attr": "backgroundFocal",
+      "fields": {
+        "css_property": "object-position",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/hero",
+      "attr": "backgroundOpacity",
+      "fields": {
+        "css_property": "opacity",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/hero",
       "attr": "backgroundOverlayBlend",
       "fields": {
         "css_property": "mix-blend-mode",
@@ -49944,6 +50032,30 @@
       "fields": {
         "css_property": "opacity",
         "css_element": "overlay"
+      }
+    },
+    {
+      "slug": "sgs/hero",
+      "attr": "backgroundPinned",
+      "fields": {
+        "css_property": "background-attachment",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/hero",
+      "attr": "backgroundRepeat",
+      "fields": {
+        "css_property": "background-repeat",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/hero",
+      "attr": "backgroundTileSize",
+      "fields": {
+        "css_property": "background-size",
+        "css_element": "background"
       }
     },
     {
@@ -51875,6 +51987,30 @@
     },
     {
       "slug": "sgs/multi-button",
+      "attr": "backgroundFit",
+      "fields": {
+        "css_property": "object-fit",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/multi-button",
+      "attr": "backgroundFocal",
+      "fields": {
+        "css_property": "object-position",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/multi-button",
+      "attr": "backgroundOpacity",
+      "fields": {
+        "css_property": "opacity",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/multi-button",
       "attr": "backgroundOverlayBlend",
       "fields": {
         "css_property": "mix-blend-mode",
@@ -51923,6 +52059,30 @@
       "fields": {
         "css_property": "opacity",
         "css_element": "overlay"
+      }
+    },
+    {
+      "slug": "sgs/multi-button",
+      "attr": "backgroundPinned",
+      "fields": {
+        "css_property": "background-attachment",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/multi-button",
+      "attr": "backgroundRepeat",
+      "fields": {
+        "css_property": "background-repeat",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/multi-button",
+      "attr": "backgroundTileSize",
+      "fields": {
+        "css_property": "background-size",
+        "css_element": "background"
       }
     },
     {
@@ -52707,6 +52867,30 @@
     },
     {
       "slug": "sgs/nav-drawer",
+      "attr": "backgroundFit",
+      "fields": {
+        "css_property": "object-fit",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer",
+      "attr": "backgroundFocal",
+      "fields": {
+        "css_property": "object-position",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer",
+      "attr": "backgroundOpacity",
+      "fields": {
+        "css_property": "opacity",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer",
       "attr": "backgroundOverlayColour",
       "fields": {
         "css_property": "background-color",
@@ -52739,6 +52923,30 @@
         "css_property": "background-image",
         "css_element": "overlay",
         "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer",
+      "attr": "backgroundPinned",
+      "fields": {
+        "css_property": "background-attachment",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer",
+      "attr": "backgroundRepeat",
+      "fields": {
+        "css_property": "background-repeat",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer",
+      "attr": "backgroundTileSize",
+      "fields": {
+        "css_property": "background-size",
+        "css_element": "background"
       }
     },
     {
@@ -54452,6 +54660,30 @@
     },
     {
       "slug": "sgs/physics-canvas",
+      "attr": "backgroundFit",
+      "fields": {
+        "css_property": "object-fit",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/physics-canvas",
+      "attr": "backgroundFocal",
+      "fields": {
+        "css_property": "object-position",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/physics-canvas",
+      "attr": "backgroundOpacity",
+      "fields": {
+        "css_property": "opacity",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/physics-canvas",
       "attr": "backgroundOverlayBlend",
       "fields": {
         "css_property": "mix-blend-mode",
@@ -54500,6 +54732,30 @@
       "fields": {
         "css_property": "opacity",
         "css_element": "overlay"
+      }
+    },
+    {
+      "slug": "sgs/physics-canvas",
+      "attr": "backgroundPinned",
+      "fields": {
+        "css_property": "background-attachment",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/physics-canvas",
+      "attr": "backgroundRepeat",
+      "fields": {
+        "css_property": "background-repeat",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/physics-canvas",
+      "attr": "backgroundTileSize",
+      "fields": {
+        "css_property": "background-size",
+        "css_element": "background"
       }
     },
     {
@@ -56494,6 +56750,30 @@
     },
     {
       "slug": "sgs/site-footer",
+      "attr": "backgroundFit",
+      "fields": {
+        "css_property": "object-fit",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/site-footer",
+      "attr": "backgroundFocal",
+      "fields": {
+        "css_property": "object-position",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/site-footer",
+      "attr": "backgroundOpacity",
+      "fields": {
+        "css_property": "opacity",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/site-footer",
       "attr": "backgroundOverlayBlend",
       "fields": {
         "css_property": "mix-blend-mode",
@@ -56542,6 +56822,30 @@
       "fields": {
         "css_property": "opacity",
         "css_element": "overlay"
+      }
+    },
+    {
+      "slug": "sgs/site-footer",
+      "attr": "backgroundPinned",
+      "fields": {
+        "css_property": "background-attachment",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/site-footer",
+      "attr": "backgroundRepeat",
+      "fields": {
+        "css_property": "background-repeat",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/site-footer",
+      "attr": "backgroundTileSize",
+      "fields": {
+        "css_property": "background-size",
+        "css_element": "background"
       }
     },
     {
@@ -56709,6 +57013,30 @@
     },
     {
       "slug": "sgs/site-header",
+      "attr": "backgroundFit",
+      "fields": {
+        "css_property": "object-fit",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/site-header",
+      "attr": "backgroundFocal",
+      "fields": {
+        "css_property": "object-position",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/site-header",
+      "attr": "backgroundOpacity",
+      "fields": {
+        "css_property": "opacity",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/site-header",
       "attr": "backgroundOverlayBlend",
       "fields": {
         "css_property": "mix-blend-mode",
@@ -56757,6 +57085,30 @@
       "fields": {
         "css_property": "opacity",
         "css_element": "overlay"
+      }
+    },
+    {
+      "slug": "sgs/site-header",
+      "attr": "backgroundPinned",
+      "fields": {
+        "css_property": "background-attachment",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/site-header",
+      "attr": "backgroundRepeat",
+      "fields": {
+        "css_property": "background-repeat",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/site-header",
+      "attr": "backgroundTileSize",
+      "fields": {
+        "css_property": "background-size",
+        "css_element": "background"
       }
     },
     {
@@ -57788,6 +58140,146 @@
     },
     {
       "slug": "sgs/team-member",
+      "attr": "photoBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
+      "attr": "photoBorderColourGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
+      "attr": "photoBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "image",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
+      "attr": "photoBorderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "image",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
+      "attr": "photoBorderStyle",
+      "fields": {
+        "css_property": "border-style",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
+      "attr": "photoBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
+      "attr": "photoFit",
+      "fields": {
+        "css_property": "object-fit",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
+      "attr": "photoFocal",
+      "fields": {
+        "css_property": "object-position",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
+      "attr": "photoHeight",
+      "fields": {
+        "css_property": "height",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
+      "attr": "photoMaxHeight",
+      "fields": {
+        "css_property": "max-height",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
+      "attr": "photoMaxWidth",
+      "fields": {
+        "css_property": "max-width",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
+      "attr": "photoMinHeight",
+      "fields": {
+        "css_property": "min-height",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
+      "attr": "photoMinWidth",
+      "fields": {
+        "css_property": "min-width",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
+      "attr": "photoRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
+      "attr": "photoRatio",
+      "fields": {
+        "css_property": "aspect-ratio",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
+      "attr": "photoShape",
+      "fields": {
+        "css_property": "mask-image",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
+      "attr": "photoWidth",
+      "fields": {
+        "css_property": "width",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/team-member",
       "attr": "roleColourGradient",
       "fields": {
         "css_property": "background-image",
@@ -57828,6 +58320,90 @@
         "css_property": "color-gradient",
         "css_element": "wrapper",
         "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/testimonial",
+      "attr": "avatarBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "avatar-image"
+      }
+    },
+    {
+      "slug": "sgs/testimonial",
+      "attr": "avatarBorderColourGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "avatar-image"
+      }
+    },
+    {
+      "slug": "sgs/testimonial",
+      "attr": "avatarBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "avatar-image",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/testimonial",
+      "attr": "avatarBorderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "avatar-image",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/testimonial",
+      "attr": "avatarBorderStyle",
+      "fields": {
+        "css_property": "border-style",
+        "css_element": "avatar-image"
+      }
+    },
+    {
+      "slug": "sgs/testimonial",
+      "attr": "avatarBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "avatar-image"
+      }
+    },
+    {
+      "slug": "sgs/testimonial",
+      "attr": "avatarFit",
+      "fields": {
+        "css_property": "object-fit",
+        "css_element": "avatar-image"
+      }
+    },
+    {
+      "slug": "sgs/testimonial",
+      "attr": "avatarFocal",
+      "fields": {
+        "css_property": "object-position",
+        "css_element": "avatar-image"
+      }
+    },
+    {
+      "slug": "sgs/testimonial",
+      "attr": "avatarRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "avatar-image"
+      }
+    },
+    {
+      "slug": "sgs/testimonial",
+      "attr": "avatarShape",
+      "fields": {
+        "css_property": "mask-image",
+        "css_element": "avatar-image"
       }
     },
     {
@@ -58041,6 +58617,22 @@
         "css_property": "color-gradient",
         "css_element": "wrapper",
         "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/testimonial",
+      "attr": "workFit",
+      "fields": {
+        "css_property": "object-fit",
+        "css_element": "work-media"
+      }
+    },
+    {
+      "slug": "sgs/testimonial",
+      "attr": "workFocal",
+      "fields": {
+        "css_property": "object-position",
+        "css_element": "work-media"
       }
     },
     {
@@ -59196,6 +59788,30 @@
     },
     {
       "slug": "sgs/trust-bar",
+      "attr": "backgroundFit",
+      "fields": {
+        "css_property": "object-fit",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/trust-bar",
+      "attr": "backgroundFocal",
+      "fields": {
+        "css_property": "object-position",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/trust-bar",
+      "attr": "backgroundOpacity",
+      "fields": {
+        "css_property": "opacity",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/trust-bar",
       "attr": "backgroundOverlayBlend",
       "fields": {
         "css_property": "mix-blend-mode",
@@ -59244,6 +59860,30 @@
       "fields": {
         "css_property": "opacity",
         "css_element": "overlay"
+      }
+    },
+    {
+      "slug": "sgs/trust-bar",
+      "attr": "backgroundPinned",
+      "fields": {
+        "css_property": "background-attachment",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/trust-bar",
+      "attr": "backgroundRepeat",
+      "fields": {
+        "css_property": "background-repeat",
+        "css_element": "background"
+      }
+    },
+    {
+      "slug": "sgs/trust-bar",
+      "attr": "backgroundTileSize",
+      "fields": {
+        "css_property": "background-size",
+        "css_element": "background"
       }
     },
     {

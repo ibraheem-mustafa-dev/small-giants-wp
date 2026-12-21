@@ -890,6 +890,29 @@
    ]
   },
   {
+   "setting": "backgroundTileSize",
+   "part": "ROOT",
+   "props": [
+    "animation-name"
+   ],
+   "state": null,
+   "tiers": [
+    "@supports (animation-timeline: scroll())"
+   ],
+   "selector": ".sgs-site-header.sgs-site-header",
+   "kind": "switched-on",
+   "values": [
+    {
+     "desktop": "37px",
+     "tablet": "23px",
+     "mobile": "7px"
+    },
+    {
+     "desktop": "37px"
+    }
+   ]
+  },
+  {
    "setting": "bgSvgContent",
    "part": "ROOT",
    "props": [
@@ -5846,6 +5869,17 @@
    ]
   ],
   [
+   "backgroundTileSize",
+   "ROOT",
+   [
+    "animation-name"
+   ],
+   null,
+   [
+    "@supports (animation-timeline: scroll())"
+   ]
+  ],
+  [
    "bgSvgContent",
    "ROOT",
    [
@@ -8609,6 +8643,11 @@
    "kind": "switched-on"
   },
   {
+   "fp": "7ef78c4b4cf57e35",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
    "fp": "35f359394fb510cc",
    "v": "proved",
    "kind": "switched-on"
@@ -9873,10 +9912,6 @@
     "why": "a per-device value of unknown kind: the code compares it against no value the generator can use"
    },
    {
-    "setting": "backgroundTileSize",
-    "why": "a per-device value of unknown kind: the code compares it against no value the generator can use"
-   },
-   {
     "setting": "backgroundSvgParts",
     "why": "a list no source of the plugin reads item by item (no `array_map( ..., (array) $x[ + name + ] )`): no generic item"
    },
@@ -10214,7 +10249,7 @@
    "src/blocks/nav-bar-menu/render.php": "53de3828efeaea15",
    "src/blocks/responsive-logo/render.php": "05d534730a09be8e",
    "src/blocks/site-header-row/render.php": "429dce279799cf47",
-   "src/blocks/site-header/block.json": "d39fa0099e2ce327",
+   "src/blocks/site-header/block.json": "566e4e3726312c12",
    "src/blocks/site-header/editor.css": "894c63eade4a9040",
    "src/blocks/site-header/render.php": "59b2e150a79224b5",
    "src/blocks/site-header/style.css": "7912b84bc2c245da",
@@ -10268,7 +10303,7 @@
    "fixture-entry": "6a16b0973f744d38",
    "fixture-shared": "61d9f70d4bb7e36a"
   },
-  "outputs": "83e055836ec5f700",
+  "outputs": "c637ce21e6fb12c0",
   "theme": "97e9ddc2427c0a90",
   "classes": [
    "has-global-padding",
@@ -10302,11 +10337,13 @@
    "sgs-container-00cd1e46",
    "sgs-container-0110734f",
    "sgs-container-012373b2",
+   "sgs-container-0197a558",
    "sgs-container-0290906b",
    "sgs-container-03ef82ee",
    "sgs-container-0475189e",
    "sgs-container-04b0db73",
    "sgs-container-04c09520",
+   "sgs-container-067b5ff2",
    "sgs-container-0695c7fc",
    "sgs-container-0764df2a",
    "sgs-container-08795b4f",
@@ -10457,6 +10494,7 @@
    "sgs-container-8d46e580",
    "sgs-container-8dd32079",
    "sgs-container-8e5ae666",
+   "sgs-container-8ec2ffb8",
    "sgs-container-8ef0920e",
    "sgs-container-8f1d2725",
    "sgs-container-8fe8a031",
@@ -10523,6 +10561,7 @@
    "sgs-container-cb870570",
    "sgs-container-cd1e27d2",
    "sgs-container-cde14a89",
+   "sgs-container-ce66c139",
    "sgs-container-ce982173",
    "sgs-container-cfbf62d7",
    "sgs-container-d104bbac",
@@ -10611,11 +10650,13 @@
    "sgs-sh-00cd1e46",
    "sgs-sh-0110734f",
    "sgs-sh-012373b2",
+   "sgs-sh-0197a558",
    "sgs-sh-0290906b",
    "sgs-sh-03ef82ee",
    "sgs-sh-0475189e",
    "sgs-sh-04b0db73",
    "sgs-sh-04c09520",
+   "sgs-sh-067b5ff2",
    "sgs-sh-0695c7fc",
    "sgs-sh-0764df2a",
    "sgs-sh-08795b4f",
@@ -10766,6 +10807,7 @@
    "sgs-sh-8d46e580",
    "sgs-sh-8dd32079",
    "sgs-sh-8e5ae666",
+   "sgs-sh-8ec2ffb8",
    "sgs-sh-8ef0920e",
    "sgs-sh-8f1d2725",
    "sgs-sh-8fe8a031",
@@ -10832,6 +10874,7 @@
    "sgs-sh-cb870570",
    "sgs-sh-cd1e27d2",
    "sgs-sh-cde14a89",
+   "sgs-sh-ce66c139",
    "sgs-sh-ce982173",
    "sgs-sh-cfbf62d7",
    "sgs-sh-d104bbac",

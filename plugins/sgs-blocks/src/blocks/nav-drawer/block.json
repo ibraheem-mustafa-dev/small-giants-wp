@@ -21,7 +21,7 @@
 		"sgs": {
 			"mediaElements": [
 				{
-					"prefix": "background",
+					"prefix": "background", "element": "background",
 					"context": "background",
 					"kinds": [
 						"image",
@@ -341,8 +341,21 @@
 					"label": "Background",
 					"order": 4,
 					"clusters": [],
-					"availableWhen": {"slot": "background", "kinds": ["image"]},
-					"_note": "`.sgs-bg-media`, the first child of the dialog when the drawer has a background (picture, tile layer, video or SVG). A motion target so a Ken Burns layer moves the background alone, never the drawer's content; it declares no style clusters because its look is governed by the Background panel."
+					"availableWhen": {
+						"slot": "background",
+						"kinds": [
+							"image"
+						]
+					},
+					"_note": "`.sgs-bg-media`, the first child of the dialog when the drawer has a background (picture, tile layer, video or SVG). A motion target so a Ken Burns layer moves the background alone, never the drawer's content; it declares no style clusters because its look is governed by the Background panel.",
+					"attrMap": {
+						"css:object-fit": "backgroundFit",
+						"css:background-repeat": "backgroundRepeat",
+						"css:background-size": "backgroundTileSize",
+						"css:object-position": "backgroundFocal",
+						"css:background-attachment": "backgroundPinned",
+						"css:opacity": "backgroundOpacity"
+					}
 				},
 				"background-video": {
 					"surface": true,

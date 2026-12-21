@@ -28,7 +28,7 @@
 			"_comment_mediaElements": "One media slot per side (Spec 49 §10.4): Source, Alt and Decorative, Fit, Focal and Playback each, printed by the shared renderer. The frame's own height, maxWidth and borderRadius are the Height, Width and Radius both sides share.",
 			"mediaElements": [
 				{
-					"prefix": "before",
+					"prefix": "before", "element": "before-media", "elementSelector": ".wp-block-sgs-before-after__side--before", "elementLabel": "Before picture",
 					"context": "content",
 					"kinds": [
 						"image",
@@ -44,7 +44,7 @@
 					]
 				},
 				{
-					"prefix": "after",
+					"prefix": "after", "element": "after-media", "elementSelector": ".wp-block-sgs-before-after__side--after", "elementLabel": "After picture",
 					"context": "content",
 					"kinds": [
 						"image",
@@ -202,6 +202,24 @@
 						}
 					},
 					"_note": "The draggable divider handle/grip (`.wp-block-sgs-before-after__handle`, render.php line 559). handleColour paints its background. handleIconColour styles the icon's SVG stroke — a property with no cluster-member analogue anywhere in cluster-member-sets.json (no css:stroke member exists in the current taxonomy), so it is deliberately left unclustered rather than force-fit into background-color. `prefix: \"\"` opts this element out of orphan-candidate scanning so handleIconColour is reported honestly as an accepted gap (adding a css:stroke member is a framework-level taxonomy change, out of scope for a single block's manifest). Found live 2026-08-15: DB tagged 2 attrs css_element='handle', undeclared until now. 2026-09-05 (svg-paint-gradient end-shape): handleIconColourGradient added as the FIRST svg-paint-gradient row in the framework — resolved via sgs_svg_stroke_gradient() (same mechanism as sgs/icon's iconColourGradient), never the background-image custom-property-gradient pattern used elsewhere on this same block, because a stroke gradient needs a real SVG <linearGradient>/<radialGradient> def, not a CSS background paint. css:stroke/css:stroke-gradient entries added here rather than to cluster-member-sets.json (still no framework-wide stroke-gradient vocabulary member — same scope boundary as the note above). handleIconColourHover/handleIconColourHoverGradient (2026-09-06, colour-conformance closeout) resolved via the shared sgs_icon_gradient_css() composer, source-aware (lucide/wp-icon)."
+				},
+				"before-media": {
+					"selector": ".wp-block-sgs-before-after__side--before",
+					"motion": false,
+					"label": "Before picture",
+					"clusters": [],
+					"attrMap": {
+						"css:object-position": "beforeFocal"
+					}
+				},
+				"after-media": {
+					"selector": ".wp-block-sgs-before-after__side--after",
+					"motion": false,
+					"label": "After picture",
+					"clusters": [],
+					"attrMap": {
+						"css:object-position": "afterFocal"
+					}
 				}
 			}
 		},
