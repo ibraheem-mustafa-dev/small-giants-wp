@@ -173,6 +173,14 @@ export function expanderRun( [ within, nth, mode = 'probe' ] ) {
 	return { found: true, count: pool.length, names: pool.map( nameOf ), after: target ? list().length : pool.length, clicked: !! target, name: target ? nameOf( target ) : null };
 }
 
+// The element each side's expanders are looked for inside: the walker config's `auto.root`, else for a site header (surfaces.json `tree` trees/sgs_header/...) the page's header
+// element, so the product cards, save buttons and links the rest of the page draws are not the header's expanders; else the whole page.
+export const HEADER_ROOT = 'header, [role="banner"]';
+export function expanderRootsOf( cfg, tree ) {
+	const own = ( side ) => cfg?.auto?.root?.[ side ] ?? ( /^trees\/sgs_header\//.test( String( tree ?? '' ) ) ? HEADER_ROOT : null );
+	return { draft: own( 'draft' ), live: own( 'live' ) };
+}
+
 // How deep a path of expanders is opened (a drawer's level inside a level inside a level) and how many expander states one surface reads: past either
 // the surface keeps its deeper levels unread and the group sweep names them missing, never silently skipped.
 export const EXPANDER_MAX_DEPTH = 4;

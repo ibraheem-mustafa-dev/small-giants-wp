@@ -232,5 +232,8 @@
 		"find": "a.timeline === document.timeline && Infinity",
 		"replace": "a instanceof CSSAnimation && Infinity",
 		"why": "an endless animation a script made is held too"
-	}
+	},
+	{ "file": "lib/ledger-states.mjs", "find": "cfg?.auto?.root?.[ side ] ?? ( /^trees", "replace": "( /^trees", "why": "a configured root is ignored for a header" },
+	{ "file": "lib/ledger-states.mjs", "find": "? HEADER_ROOT : null );", "replace": "? null : null );", "why": "a header with no root is looked at whole" },
+	{ "file": "lib/ledger-states.mjs", "find": "? HEADER_ROOT : null );", "replace": "? HEADER_ROOT : HEADER_ROOT );", "why": "a page is looked at in the header" }
 ]

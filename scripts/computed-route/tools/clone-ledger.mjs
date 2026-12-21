@@ -66,7 +66,7 @@ import { sameValue } from '../../parity/lib/compare.mjs';
 import { withRoute } from '../lib/fill-open.mjs';
 import { readTargets, targetOf, siteUrl, SCRATCH_NAME } from '../lib/site-targets.mjs';
 import { readEntrances, compareMotion } from '../lib/ledger-motion.mjs';
-import { loadWalkerConfig, surfaceStates, stateAt, stateAct, composeState, stateOnly, notApplicableAt, isOverlay, declaredStates, expanderRun, expanderStates, cloneOnlyExpanders, nestedStates, EXPANDER_MAX_STATES, SCROLLED_STATE, REST } from '../lib/ledger-states.mjs';
+import { loadWalkerConfig, surfaceStates, stateAt, stateAct, composeState, stateOnly, notApplicableAt, isOverlay, declaredStates, expanderRun, expanderRootsOf, expanderStates, cloneOnlyExpanders, nestedStates, EXPANDER_MAX_STATES, SCROLLED_STATE, REST } from '../lib/ledger-states.mjs';
 import { defaultHoverPlan } from '../lib/ledger-hover.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -250,7 +250,7 @@ const activeItems = withFocusActive ? [ ...statePlan( targets, 'active' ) ].map(
 // each becomes a state `expand-<i>`, read where either side has an ith one.
 const expanderCounts = {};
 const expanderNames = {};
-const expanderRoots = { draft: cfg?.auto?.root?.draft ?? null, live: cfg?.auto?.root?.live ?? null };
+const expanderRoots = expanderRootsOf( cfg, entry.tree );
 // What an expander state's last click revealed on one side: the fresh expanders its `expanders` log entry counts.
 const revealed = ( read ) => ( read?.__act?.log || [] ).find( ( e ) => 'expanders' === e.type )?.nested ?? 0;
 if ( withExpand ) {
