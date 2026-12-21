@@ -187,9 +187,20 @@ $border = sgs_border_element_decls(
 	)
 );
 // Only the square takes a radius (circle and pill draw theirs from style.css): drop any corner a stored value carries.
-if ( 'square' !== $shape ) {
-	foreach ( array( 'base', 'tablet', 'mobile' ) as $border_tier ) {
-		$border[ $border_tier ] = array_values( preg_grep( '/radius\s*:/', $border[ $border_tier ], PREG_GREP_INVERT ) );
+// A square with no visible label hands its corners to the link too (the link wraps the shape), so the focus ring follows
+// the shape's corners the way a circle's and a pill's does.
+$link_radius = array(
+	'base'   => array(),
+	'tablet' => array(),
+	'mobile' => array(),
+);
+foreach ( array( 'base', 'tablet', 'mobile' ) as $border_tier ) {
+	$radius_decls = preg_grep( '/radius\s*:/', $border[ $border_tier ] );
+	if ( 'square' === $shape && ! $has_label ) {
+		$link_radius[ $border_tier ] = array_values( $radius_decls );
+	}
+	if ( 'square' !== $shape ) {
+		$border[ $border_tier ] = array_values( array_diff_key( $border[ $border_tier ], $radius_decls ) );
 	}
 }
 $has_border   = (bool) preg_grep( '/^border(-(top|right|bottom|left))?-width\s*:/', array_merge( $border['base'], $border['tablet'], $border['mobile'] ) );
@@ -560,6 +571,9 @@ if ( $has_label ) {
 if ( $border['base'] ) {
 	$scoped_css[] = $shape_sel . '{' . implode( ';', $border['base'] ) . ';}';
 }
+if ( $link_radius['base'] ) {
+	$scoped_css[] = $link_sel . '{' . implode( ';', $link_radius['base'] ) . ';}';
+}
 $tier_decls_shape = array(
 	'tablet' => $border['tablet'],
 	'mobile' => $border['mobile'],
@@ -613,6 +627,9 @@ foreach ( array(
 	}
 	if ( $tier_decls_shape[ $tier ] ) {
 		$rules .= $shape_sel . '{' . implode( ';', $tier_decls_shape[ $tier ] ) . ';}';
+	}
+	if ( $link_radius[ $tier ] ) {
+		$rules .= $link_sel . '{' . implode( ';', $link_radius[ $tier ] ) . ';}';
 	}
 	if ( '' !== $rules ) {
 		$scoped_css[] = SGS_Breakpoints::media_width( 'max', $max ) . '{' . $rules . '}';

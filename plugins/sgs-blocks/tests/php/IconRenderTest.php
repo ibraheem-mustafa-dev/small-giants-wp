@@ -187,6 +187,31 @@ final class IconRenderTest extends TestCase {
 		$this->assertStringNotContainsString( 'radius', $this->css( $this->render( $attrs + array( 'shape' => 'circle' ) ) ) );
 	}
 
+	public function test_a_square_hands_its_corners_to_the_link_so_the_focus_ring_follows_them(): void {
+		$corners = array( 'topLeft' => '999px', 'topRight' => '999px', 'bottomRight' => '999px', 'bottomLeft' => '999px' );
+		$attrs   = array(
+			'linkUrl'      => '/sign-in/',
+			'shape'        => 'square',
+			'borderRadius' => array( 'desktop' => $corners, 'tablet' => array( 'topLeft' => '8px' ) ),
+		);
+		$css     = $this->css( $this->render( $attrs ) );
+		$this->assertMatchesRegularExpression( '/\.sgs-icon__shape\{[^}]*border-top-left-radius:999px/', $css, 'the shape keeps its corners' );
+		$this->assertMatchesRegularExpression( '/\.sgs-icon__link\{[^}]*border-top-left-radius:999px[^}]*border-bottom-right-radius:999px/', $css, 'the link takes the same corners' );
+		$this->assertMatchesRegularExpression( '/@media[^{]*\{[^@]*\.sgs-icon__link\{[^}]*border-top-left-radius:8px/', $css, 'a tablet corner reaches the link at the same width' );
+	}
+
+	public function test_a_square_with_no_radius_and_a_non_square_print_no_link_radius(): void {
+		$css = $this->css( $this->render( array( 'linkUrl' => '/x/', 'shape' => 'square' ) ) );
+		$this->assertDoesNotMatchRegularExpression( '/\.sgs-icon__link\{[^}]*radius/', $css );
+		$css = $this->css( $this->render( array( 'linkUrl' => '/x/', 'shape' => 'circle', 'borderRadius' => array( 'desktop' => array( 'topLeft' => '6px' ) ) ) ) );
+		$this->assertDoesNotMatchRegularExpression( '/\.sgs-icon__link\{[^}]*radius/', $css, 'a circle draws its own link radius from style.css' );
+	}
+
+	public function test_a_square_with_a_visible_label_keeps_a_square_link(): void {
+		$css = $this->css( $this->render( array( 'linkUrl' => '/x/', 'shape' => 'square', 'showLabel' => true, 'labelText' => 'Account', 'borderRadius' => array( 'desktop' => array( 'topLeft' => '6px' ) ) ) ) );
+		$this->assertDoesNotMatchRegularExpression( '/\.sgs-icon__link\{[^}]*radius/', $css, 'the link wraps the shape and the label, so the shape\'s corners are not its own' );
+	}
+
 	// ── Step 8: hide when empty ───────────────────────────────────────────────
 
 	public function test_bound_blank_key_renders_nothing_for_a_visitor(): void {
