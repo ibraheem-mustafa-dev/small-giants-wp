@@ -303,6 +303,8 @@ export function createMarquee( root ) {
 	}
 
 	// The running layout drops the gaps between items, so the widest gap in the chain stands in for the resting one.
+	// Only items that take part in the layout have a gap beside them: an item hidden by its own rule (a strip's claim the
+	// draft draws at some widths only) adds none.
 	function restingGaps( vertical ) {
 		const gap = Math.max(
 			0,
@@ -311,7 +313,8 @@ export function createMarquee( root ) {
 					parseFloat( vertical ? style.rowGap : style.columnGap ) || 0
 			)
 		);
-		return gap * Math.max( 0, original.children.length - 1 );
+		const laidOut = Array.from( original.children ).filter( ( item ) => 'none' !== window.getComputedStyle( item ).display );
+		return gap * Math.max( 0, laidOut.length - 1 );
 	}
 
 	function measure( vertical ) {

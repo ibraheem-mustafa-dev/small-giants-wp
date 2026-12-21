@@ -173,6 +173,7 @@ beforeEach( () => {
 	window.ResizeObserver = FakeResize;
 	window.matchMedia = jest.fn( query );
 	window.getComputedStyle = jest.fn( ( element ) => ( {
+		display: element?.style?.display || 'block',
 		paddingLeft: element?.style?.paddingLeft || '0px',
 		paddingRight: element?.style?.paddingRight || '0px',
 		paddingTop: element?.style?.paddingTop || '0px',
@@ -739,6 +740,31 @@ describe( 'marquee only when the items overflow', () => {
 		await boot();
 		expect( root.getAttribute( 'data-sgs-marquee' ) ).toBe( 'on' );
 		expect( root.hasAttribute( 'data-sgs-marquee-hold' ) ).toBe( false );
+		expect( live() ).toHaveLength( 3 );
+	} );
+
+	test( 'items a rule hides take no gap in the fit test: two claims that fit beside each other stand still although four items sit in the set', async () => {
+		// 500px of set and one 60px resting gap fit 600px; counting the two hidden items too would add two more gaps and run.
+		layout.set = 500;
+		layout.root = 600;
+		layout.restGap = 60;
+		const items = '<a href="#a">A</a><a href="#b" style="display:none">B</a><a href="#c" style="display:none">C</a><a href="#d">D</a>';
+		const { root, set } = mount( { attrs: ATTRS, items } );
+		marked( root, set );
+		await boot();
+		expect( Element.prototype.animate ).not.toHaveBeenCalled();
+		expect( unmarked( root, set ) ).toBe( true );
+	} );
+
+	test( 'the same four items all showing do not fit: the strip runs', async () => {
+		layout.set = 500;
+		layout.root = 600;
+		layout.restGap = 60;
+		const items = '<a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a>';
+		const { root, set } = mount( { attrs: ATTRS, items } );
+		marked( root, set );
+		await boot();
+		expect( root.getAttribute( 'data-sgs-marquee' ) ).toBe( 'on' );
 		expect( live() ).toHaveLength( 3 );
 	} );
 
