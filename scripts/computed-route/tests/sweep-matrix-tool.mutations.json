@@ -1,0 +1,8 @@
+[
+	{ "file": "tools/sweep-matrix.mjs", "find": "process.exit( argv.includes( '--check' ) && miss.length ? 1 : 0 );", "replace": "process.exit( 0 );", "why": "--check never fails" },
+	{ "file": "tools/sweep-matrix.mjs", "find": "header: /^trees\\/sgs_(?:header|drawer|mega_menu)\\// };", "replace": "header: /^trees\\// };", "why": "the header group takes every surface" },
+	{ "file": "tools/sweep-matrix.mjs", "find": "if ( ! surfaces.length || unknown.length ) {", "replace": "if ( ! surfaces.length ) {", "why": "an unknown surface is not refused" },
+	{ "file": "tools/sweep-matrix.mjs", "find": "const widths = sweepWidths( breakpoints, baseWidths );", "replace": "const widths = baseWidths;", "why": "the flip widths are left out of the sweep" },
+	{ "file": "tools/sweep-matrix.mjs", "find": "return ! fs.existsSync( root ) ? undefined :", "replace": "return ", "why": "a surface with no Fill run crashes" },
+	{ "file": "tools/sweep-matrix.mjs", "find": "const own = ( r ) => info[ s ].dcs.includes( r.component );", "replace": "const own = ( r ) => true;", "why": "every page's conditions are the surface's" }
+]

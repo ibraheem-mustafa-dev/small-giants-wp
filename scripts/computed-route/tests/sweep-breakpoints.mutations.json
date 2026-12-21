@@ -1,0 +1,11 @@
+[
+	{ "file": "lib/sweep-breakpoints.mjs", "find": "case '<':\n\t\tcase '>=':\n\t\t\treturn Math.ceil( n );", "replace": "case '<':\n\t\tcase '>=':\n\t\t\treturn Math.floor( n );", "why": "a flip rounded down" },
+	{ "file": "lib/sweep-breakpoints.mjs", "find": "case '>':\n\t\t\treturn Math.floor( n ) + 1;", "replace": "case '>':\n\t\t\treturn Math.floor( n );", "why": "a strict comparison flips on the value itself" },
+	{ "file": "lib/sweep-breakpoints.mjs", "find": "return { aligned: flip === tier, tier, distance: flip - tier };", "replace": "return { aligned: Math.abs( flip - tier ) < 50, tier, distance: flip - tier };", "why": "near a tier counts as on it" },
+	{ "file": "lib/sweep-breakpoints.mjs", "find": "if ( drafts && ! drafts.includes( d.draft ) ) {", "replace": "if ( false ) {", "why": "every draft's thresholds are taken" },
+	{ "file": "lib/sweep-breakpoints.mjs", "find": "( ! d.scope || d.scope === surface )", "replace": "true", "why": "another surface's snap counts" },
+	{ "file": "lib/sweep-breakpoints.mjs", "find": "if ( tiers.includes( row.flip ) ) {", "replace": "if ( true ) {", "why": "every flip is called a tier" },
+	{ "file": "lib/sweep-breakpoints.mjs", "find": "flipReadWidths = ( rows, { min = 320, max = 1920 } = {} ) => [ ...new Set( rows.flatMap( ( r ) => [ r.flip - 1, r.flip ] ) ) ]", "replace": "flipReadWidths = ( rows, { min = 320, max = 1920 } = {} ) => [ ...new Set( rows.flatMap( ( r ) => [ r.flip ] ) ) ]", "why": "only one side of each switch is read" },
+	{ "file": "lib/sweep-breakpoints.mjs", "find": "const verdict = f.draft.length && f.live.length ? ( common.length ? 'match' : 'partial' ) : f.draft.length ? 'clone-misses' : f.live.length ? 'clone-extra' : 'no-layout-change';", "replace": "const verdict = f.draft.length && f.live.length ? 'match' : f.draft.length ? 'clone-misses' : f.live.length ? 'clone-extra' : 'no-layout-change';", "why": "two sides changing different targets are called a match" },
+	{ "file": "lib/sweep-breakpoints.mjs", "find": "'sc-if' === m.kind && dc && out.add", "replace": "dc && out.add", "why": "a loop is taken for a condition" }
+]

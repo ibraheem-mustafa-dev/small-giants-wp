@@ -1,0 +1,68 @@
+// tools/sweep-matrix.mjs end to end over a records folder and ledgers written by hand (--no-run, so no site is read): the exit code is 1 under --check
+// when any cell is missing, 0 when every cell is read or not applicable with a reason, 2 on a surface it cannot find.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { spawnSync } from 'child_process';
+import { fileURLToPath } from 'url';
+
+const TOOL = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', 'tools', 'sweep-matrix.mjs' );
+const pw = () => ( { targets: 2, draftShown: 2, liveShown: 2, hover: { items: 0 }, focus: { items: 0 }, active: { items: 0 }, missed: [], expander: null, signature: { draft: [], live: [] } } );
+
+function fixture( { runLedger = true, flipsRead = true, census = [] } = {} ) {
+	const dir = fs.mkdtempSync( path.join( process.env.TEMP || os.tmpdir(), 'sweep-tool-' ) );
+	const records = path.join( dir, 'build' );
+	const w = ( rel, data ) => {
+		fs.mkdirSync( path.dirname( path.join( dir, rel ) ), { recursive: true } );
+		fs.writeFileSync( path.join( dir, rel ), JSON.stringify( data ) );
+	};
+	w( 'build/surfaces.json', { 'site-header': { tree: 'trees/sgs_header/site-header', draftIndex: 'Home.dc.html', states: {} }, 'page-body': { tree: 'trees/page/x', states: {} } } );
+	w( 'build/skeleton/site-header.inventory.json', { elements: [ { key: 'Home@1#0/4#0' } ] } );
+	w( 'build/skeleton/page-body.inventory.json', { elements: [] } );
+	w( 'build/intake/intake.json', { breakpoints: [ { draft: 'Home.dc.html', thresholds: [ { value: 768, operator: '<', variable: 'w', location: 'Home.dc.html:3' } ] } ], inventory: { surfaces: { records: [] }, animations: { records: [] } }, census } );
+	const widths = [ 375, 768, 1024, 1440, 1920 ];
+	const perWidth = Object.fromEntries( widths.concat( [ 767 ] ).map( ( x ) => [ x, pw() ] ) );
+	const ledger = { reads: [ { state: 'rest', widths: widths.concat( flipsRead ? [ 767 ] : [] ), closed: [], perWidth } ], rows: [], options: { hover: true, focusActive: true }, paired: [], unpaired: [], motion: {}, propsList: [ 'color' ], propsRead: 1, ...( runLedger ? { run: { coverage: { byProperty: {}, covered: 0, pairs: 0, elements: 0 } } } : {} ) };
+	w( 'out/ledger/site-header/ledger.json', ledger );
+	return { dir, records, out: path.join( dir, 'out' ) };
+}
+const run = ( f, ...more ) => spawnSync( process.execPath, [ TOOL, 'acme', '--site', 'http://127.0.0.1:1', '--records', f.records, '--out', f.out, '--no-run', ...more ], { encoding: 'utf8', env: { ...process.env, SGS_NO_SITE: '1' } } );
+
+test( 'a surface the records do not hold, and a group that is not defined, are usage errors (exit 2)', () => {
+	const f = fixture();
+	assert.equal( run( f, '--surfaces', 'nope' ).status, 2 );
+	assert.equal( run( f, '--group', 'footer' ).status, 2 );
+	assert.equal( spawnSync( process.execPath, [ TOOL ], { encoding: 'utf8' } ).status, 2 );
+} );
+
+test( 'MUST FAIL: --check exits 1 and names the missing cell when the run ledger or a flip width is absent; without --check it still writes the matrix and exits 0', () => {
+	const f = fixture( { runLedger: false } );
+	const r = run( f, '--surfaces', 'site-header', '--check' );
+	assert.equal( r.status, 1 );
+	assert.match( fs.readFileSync( path.join( f.out, 'MATRIX.md' ), 'utf8' ), /site-header \/ property \/ run ledger/ );
+	assert.equal( run( f, '--surfaces', 'site-header' ).status, 0 );
+	const g = fixture( { flipsRead: false } );
+	assert.equal( run( g, '--surfaces', 'site-header', '--check' ).status, 1 );
+	assert.match( fs.readFileSync( path.join( g.out, 'MATRIX.md' ), 'utf8' ), /site-header \/ breakpoint \/ 768px: the surface was not read at 767 and 768px/ );
+} );
+
+test( 'negative control: a surface read at every width with a run ledger and nothing else to read leaves no missing cell (exit 0 under --check); --group header picks the header trees only', () => {
+	const f = fixture();
+	const r = run( f, '--group', 'header', '--check' );
+	assert.equal( r.status, 0, r.stdout + r.stderr );
+	const m = JSON.parse( fs.readFileSync( path.join( f.out, 'matrix.json' ), 'utf8' ) );
+	assert.deepEqual( m.surfaces, [ 'site-header' ] );
+	assert.equal( m.cells.filter( ( c ) => 'missing' === c.status ).length, 0 );
+	assert.ok( m.cells.some( ( c ) => 'breakpoint' === c.axis && '768px' === c.key && 'read' === c.status ) );
+	assert.ok( m.widths.includes( 767 ) && m.widths.includes( 768 ), 'the sweep widths hold one pixel either side of the draft\'s flip' );
+} );
+
+test( 'the state map\'s gaps are the surface\'s own: a draft condition of a component the surface draws is a missing cell, one of another page\'s component is not', () => {
+	const f = fixture( { census: [ { kind: 'sc-if', draftId: 'Home:5', component: 'Home' }, { kind: 'sc-if', draftId: 'Checkout:9', component: 'Checkout' } ] } );
+	assert.equal( run( f, '--surfaces', 'site-header', '--check' ).status, 1 );
+	const md = fs.readFileSync( path.join( f.out, 'MATRIX.md' ), 'utf8' );
+	assert.match( md, /site-header \/ state-map \/ Home:5/ );
+	assert.doesNotMatch( md, /Checkout:9/ );
+} );

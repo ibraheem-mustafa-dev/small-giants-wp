@@ -1,0 +1,153 @@
+// The group sweep's coverage matrix (lib/sweep-matrix.mjs): every cell is read, marked not applicable with a reason, or reported missing, and
+// a missing cell fails the check. The MUST FAIL cases plant a gap and assert it is reported; the negative controls plant none and assert silence.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { sweepWidths, missingFamilies, rowStates, stateCells, vocabularyRows, flipCells, motionCells, propertyCells, missingCells, axisCounts, matrixMarkdown, BASE_WIDTHS } from '../lib/sweep-matrix.mjs';
+
+const pw = ( o = {} ) => ( { targets: 10, draftShown: 8, liveShown: 8, hover: { items: 3, draftReached: 2, liveReached: 2 }, focus: { items: 0, draftReached: 0, liveReached: 0 }, active: { items: 0, draftReached: 0, liveReached: 0 }, missed: [], expander: null, signature: { draft: [], live: [] }, ...o } );
+const ledger = ( o = {} ) => ( {
+	reads: [ { state: 'rest', widths: [ 375, 1440 ], closed: [ { width: 768, reason: 'a surface of the desktop tier only' } ], perWidth: { 375: pw(), 1440: pw( { focus: { items: 2, draftReached: 1, liveReached: 1 } } ) } } ],
+	rows: [ { state: 'rest', widths: [ 375 ], key: 'color' }, { state: 'rest hover', widths: [ 1440 ], key: 'color' } ],
+	options: { hover: true, focusActive: true }, paired: [], unpaired: [], motion: {}, ...o,
+} );
+
+test( 'the sweep widths are the fixed five and one pixel either side of each flip', () => {
+	assert.deepEqual( sweepWidths( [] ), BASE_WIDTHS );
+	assert.deepEqual( sweepWidths( [ { flip: 1060 } ] ), [ 375, 768, 1024, 1059, 1060, 1440, 1920 ] );
+	assert.deepEqual( sweepWidths( [ { flip: 336, range: [ 320, 336 ] } ], [ 375 ] ), [ 320, 336, 375 ], 'a value step the sweep only bracketed is read at both edges of its interval' );
+	assert.deepEqual( sweepWidths( [ { flip: 768 } ] ), [ 375, 767, 768, 1024, 1440, 1920 ], 'a flip on a base width is not read twice' );
+} );
+
+test( 'a vocabulary family the DB states table does not name is reported', () => {
+	assert.deepEqual( missingFamilies( [ { state: 'hover' } ], [ 'hover', 'open' ] ), [ 'open' ] );
+	assert.deepEqual( missingFamilies( [ { state: 'hover' }, { state: 'open' } ], [ 'hover', 'open' ] ), [] );
+} );
+
+test( 'a row\'s surface state and element state are told apart', () => {
+	assert.deepEqual( rowStates( { state: 'hover' }, [ 'rest', 'open' ], 'rest' ), { surfaceState: 'rest', element: 'hover' } );
+	assert.deepEqual( rowStates( { state: 'open hover' }, [ 'rest', 'open' ], 'rest' ), { surfaceState: 'open', element: 'hover' } );
+	assert.deepEqual( rowStates( { state: 'open' }, [ 'rest', 'open' ], 'rest' ), { surfaceState: 'open', element: null } );
+} );
+
+test( 'state cells: read, element states read or not applicable, closed widths not applicable with the ledger reason', () => {
+	const cells = stateCells( 'header', ledger(), [ 375, 768, 1440 ] );
+	const get = ( axis, key, w ) => cells.find( ( c ) => c.axis === axis && c.key === key && c.width === w );
+	assert.equal( get( 'state', 'rest', 375 ).status, 'read' );
+	assert.equal( get( 'state', 'rest', 375 ).diffs, 1 );
+	assert.equal( get( 'state', 'rest', 768 ).status, 'not-applicable' );
+	assert.match( get( 'state', 'rest', 768 ).reason, /desktop tier/ );
+	assert.equal( get( 'element-state', 'rest hover', 1440 ).status, 'read' );
+	assert.equal( get( 'element-state', 'rest hover', 1440 ).diffs, 1, 'the hover difference row of width 1440 is counted' );
+	assert.equal( get( 'element-state', 'rest focus', 1440 ).status, 'read' );
+	assert.equal( get( 'element-state', 'rest focus', 375 ).status, 'not-applicable' );
+	assert.match( get( 'element-state', 'rest focus', 375 ).reason, /no element of the surface has a focus look/ );
+	const low = ledger();
+	low.reads[ 0 ].perWidth[ 375 ] = pw( { hover: { items: 0, draftReached: 0, liveReached: 0 } } );
+	assert.match( stateCells( 'header', low, [ 375 ] ).find( ( c ) => 'rest hover' === c.key ).reason, /pointer hovers from the desktop tier/ );
+	assert.deepEqual( missingCells( cells ), [] );
+} );
+
+test( 'MUST FAIL: a width the ledger did not run, an unrequested read and an unread nested expander are missing cells', () => {
+	const none = stateCells( 'header', ledger(), [ 375, 1920 ] );
+	assert.equal( none.find( ( c ) => c.axis === 'state' && c.width === 1920 ).status, 'missing' );
+	const noFocus = stateCells( 'header', ledger( { options: { hover: false, focusActive: false } } ), [ 375 ] );
+	assert.deepEqual( noFocus.filter( ( c ) => 'missing' === c.status ).map( ( c ) => c.key ).sort(), [ 'rest active', 'rest focus', 'rest hover' ] );
+	const nested = ledger();
+	nested.reads[ 0 ].perWidth[ 375 ] = pw( { expander: { draft: { nested: 3 }, live: { nested: 0 } } } );
+	const cells = stateCells( 'header', nested, [ 375 ] );
+	assert.equal( missingCells( cells ).length, 1 );
+	assert.match( missingCells( cells )[ 0 ].reason, /3 more on the draft and 0 on the clone/ );
+} );
+
+const vocab = [ 'hover', 'focus', 'active', 'open', 'scrolled', 'current', 'disabled', 'status' ].map( ( state ) => ( { state } ) );
+const V = ( o ) => vocabularyRows( { surface: 'header', text: '', overlay: false, readNames: [ 'rest' ], cells: [], vocab, ...o } );
+
+test( 'vocabulary: a state the draft source has no evidence of is not applicable with the reason', () => {
+	const rows = V();
+	assert.ok( rows.every( ( r ) => 'not-applicable' === r.status && r.reason ) );
+} );
+
+test( 'MUST FAIL: a vocabulary state the draft has and no read reaches is missing; the same state read is read', () => {
+	const text = 'window.addEventListener("scroll", f); <button aria-expanded={open} disabled>';
+	const rows = V( { text } );
+	const by = ( k ) => rows.find( ( r ) => r.key === k );
+	assert.equal( by( 'scrolled' ).status, 'missing' );
+	assert.equal( by( 'open' ).status, 'missing' );
+	assert.equal( by( 'disabled' ).status, 'missing' );
+	const read = V( { text, readNames: [ 'rest', 'scrolled', 'expand-1' ] } );
+	assert.equal( read.find( ( r ) => r.key === 'scrolled' ).status, 'read' );
+	assert.equal( read.find( ( r ) => r.key === 'open' ).status, 'read' );
+	assert.equal( read.find( ( r ) => r.key === 'disabled' ).status, 'missing', 'there is no disabled read, so it stays missing' );
+} );
+
+test( 'vocabulary: an overlay has no scrolled state; a family the DB lacks is not applicable', () => {
+	assert.equal( V( { text: 'scrollY', overlay: true } ).find( ( r ) => r.key === 'scrolled' ).status, 'not-applicable' );
+	const r = V( { text: ':hover', vocab: vocab.filter( ( v ) => 'hover' !== v.state ) } ).find( ( x ) => x.key === 'hover' );
+	assert.equal( r.status, 'not-applicable' );
+	assert.match( r.reason, /no `hover` state/ );
+} );
+
+const read = ( surface, signature ) => ( { reads: [ { widths: [ 1023, 1024 ], closed: [], perWidth: { 1023: { signature: signature[ 0 ] }, 1024: { signature: signature[ 1 ] } } } ] } );
+const sig = ( d, l ) => ( { draft: d, live: l } );
+
+test( 'flip cells: read with a verdict, not applicable where the surface is closed, missing where it was not read', () => {
+	const f = [ { flip: 1024 } ];
+	const ok = flipCells( 'header', f, [ read( 'h', [ sig( [ 'a' ], [ 'a' ] ), sig( [ 'b' ], [ 'b' ] ) ] ) ] );
+	assert.equal( ok[ 0 ].status, 'read' );
+	assert.equal( ok[ 0 ].verdict, 'match' );
+	const closed = flipCells( 'header', f, [ { reads: [ { widths: [], closed: [ { width: 1023, reason: 'mobile only' } ], perWidth: {} } ] } ] );
+	assert.equal( closed[ 0 ].status, 'not-applicable' );
+	assert.equal( flipCells( 'header', f, [ { reads: [ { widths: [ 375 ], closed: [], perWidth: {} } ] } ] )[ 0 ].status, 'missing' );
+	assert.equal( flipCells( 'header', f, [] )[ 0 ].status, 'missing' );
+	const split = flipCells( 'header', f, [ { reads: [ { widths: [ 1023 ], closed: [], perWidth: { 1023: { signature: sig( [ 'a' ], [ 'a' ] ) } } } ] }, { reads: [ { widths: [ 1024 ], closed: [], perWidth: { 1024: { signature: sig( [ 'b' ], [ 'b' ] ) } } } ] } ] );
+	assert.equal( split[ 0 ].verdict, 'match', 'one width from the flip run and the other from the main run' );
+	const interval = flipCells( 'header', [ { flip: 336, range: [ 320, 336 ] } ], [ { reads: [ { widths: [ 320, 336 ], closed: [], perWidth: { 320: { signature: sig( [ 'a' ], [ 'a' ] ) }, 336: { signature: sig( [ 'b' ], [ 'b' ] ) } } } ] } ] );
+	assert.equal( interval[ 0 ].verdict, 'match', 'read at the edges of the interval, not at 335' );
+} );
+
+const rec = ( o ) => ( { id: 'K-1', mechanism: 'css-transition', trigger: { type: 'hover' }, duration_ms: 200, status: 'active', element: { dc: 'Nav', template_tpl_id: 4 }, ...o } );
+const drawn = new Set( [ 'Nav/4' ] );
+
+test( 'motion cells: a declared record is checked on its paired element\'s transition rows', () => {
+	const l = { paired: [ { draftKey: 'Nav@1#0/4#0' } ], rows: [ { key: 'transition-duration', draftKey: 'Nav@1#0/4#0', draft: '0.2s', live: '0s' } ], motion: {} };
+	const [ c ] = motionCells( 'header', { records: [ rec() ], drawn, ledger: l } );
+	assert.equal( c.status, 'read' );
+	assert.equal( c.diffs, 1 );
+	assert.match( c.differences[ 0 ], /transition-duration 0.2s/ );
+	assert.deepEqual( motionCells( 'header', { records: [ rec( { element: { dc: 'Other', template_tpl_id: 1 } } ) ], drawn, ledger: l } ), [], 'a record of an element the surface does not draw is not its row' );
+} );
+
+test( 'MUST FAIL: an unpaired declared record, a script record with no --motion read or no block on both sides, are missing; a withdrawn record is not applicable', () => {
+	const bare = { paired: [], rows: [], motion: {} };
+	assert.equal( motionCells( 'header', { records: [ rec() ], drawn, ledger: bare } )[ 0 ].status, 'missing' );
+	const script = rec( { mechanism: 'script-timeline' } );
+	assert.match( motionCells( 'header', { records: [ script ], drawn, ledger: bare } )[ 0 ].reason, /--motion/ );
+	const empty = { ...bare, motion: { 1440: { draftBlocks: 0, liveBlocks: 2, rows: [] } } };
+	assert.equal( motionCells( 'header', { records: [ script ], drawn, ledger: empty } )[ 0 ].status, 'missing' );
+	const ok = { ...bare, motion: { 1440: { draftBlocks: 2, liveBlocks: 2, rows: [ { key: 'delay', draft: '0', live: '100' } ] } } };
+	const c = motionCells( 'header', { records: [ script ], drawn, ledger: ok } )[ 0 ];
+	assert.equal( c.status, 'read' );
+	assert.equal( c.diffs, 1 );
+	assert.equal( motionCells( 'header', { records: [ rec( { status: 'withdrawn' } ) ], drawn, ledger: bare } )[ 0 ].status, 'not-applicable' );
+} );
+
+test( 'property cells: a painted property no stage decided is read when the clone compare reads it and missing when it does not; a run ledger absent is missing too', () => {
+	const l = { rows: [ { key: 'color' }, { key: 'color' }, { key: 'x' } ], propsRead: 40, propsList: [ 'color', 'font-size' ], run: { coverage: { byProperty: { 'font-size': 3, width: 1, 'vertical-align': 2 }, covered: 20, pairs: 26, elements: 9 } }, unpaired: [ { draftKey: 'a', widths: [ 375 ], paints: [ 'color' ], stage: 'fill' }, { draftKey: 'b', widths: [ 375 ], paints: [], stage: 'fill' } ] };
+	const cells = propertyCells( 'header', l );
+	assert.deepEqual( missingCells( cells ).map( ( c ) => c.key ), [ 'vertical-align', 'unpaired a' ], 'an unpaired element painting nothing is no cell; a width is read through the box' );
+	assert.match( missingCells( cells )[ 0 ].reason, /2 named draft elements paint vertical-align/ );
+	assert.equal( cells.find( ( c ) => 'font-size' === c.key ).status, 'read' );
+	assert.match( cells.find( ( c ) => 'width' === c.key ).compared, /1 named draft element paints width/ );
+	assert.equal( cells.find( ( c ) => 'compared properties' === c.key ).diffs, 3 );
+	assert.equal( missingCells( propertyCells( 'header', { rows: [], unpaired: [] } ) )[ 0 ].key, 'run ledger' );
+	assert.deepEqual( missingCells( propertyCells( 'header', { rows: [], unpaired: [], run: { coverage: { byProperty: {}, covered: 4, pairs: 4, elements: 2 } } } ) ), [] );
+} );
+
+test( 'the markdown lists every missing cell and the axis counts', () => {
+	const cells = [ { surface: 's', axis: 'state', key: 'rest', width: 375, status: 'read' }, { surface: 's', axis: 'state', key: 'open', width: 1440, status: 'missing', reason: 'not run here' }, { surface: 's', axis: 'motion', key: 'K-1', record: 'K-1', mechanism: 'm', status: 'read', diffs: 0 } ];
+	assert.deepEqual( axisCounts( cells ).state, { read: 1, 'not-applicable': 0, missing: 1 } );
+	const md = matrixMarkdown( { client: 'c', group: 'header', surfaces: [ 's' ], widths: [ 375 ], site: 'u', generated: 'now', cells, surfaceRows: [ { surface: 's', kind: 'header', from: 'x', status: 'read' } ], breakpoints: [ { flip: 768, range: [ 767, 768 ], sources: [ { kind: 'js' } ], aligned: true, handled: { how: 'device-tier' } } ], stateSummary: [], vocabulary: {} } );
+	assert.match( md, /## Missing cells \(1\)/ );
+	assert.match( md, /- s \/ state \/ open @ 1440: not run here/ );
+	assert.match( md, /\| 768px \| js \(1\) \| yes \| device-tier \|/ );
+} );
