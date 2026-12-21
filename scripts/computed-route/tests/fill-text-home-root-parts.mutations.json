@@ -1,0 +1,134 @@
+[
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "return o.home && ! o.unheld.length ? o.home.attr_name : null;",
+		"replace": "return o.home ? o.home.attr_name : null;",
+		"why": "a root is held by any setting on a part, whatever the other parts print"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "export const paintsGlyphs = ( words ) => /[^\\s\\p{Cf}]/u.test( String( words ?? '' ) );",
+		"replace": "export const paintsGlyphs = ( words ) => /[\\p{L}\\p{N}]/u.test( String( words ?? '' ) );",
+		"why": "a glyph alone prints no text"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "export const paintsGlyphs = ( words ) => /[^\\s\\p{Cf}]/u.test( String( words ?? '' ) );",
+		"replace": "export const paintsGlyphs = ( words ) => /[^\\s]/u.test( String( words ?? '' ) );",
+		"why": "a zero-width mark prints text"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "export const paintsGlyphs = ( words ) => /[^\\s\\p{Cf}]/u.test( String( words ?? '' ) );",
+		"replace": "export const paintsGlyphs = ( words ) => true;",
+		"why": "a part with no words prints text"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": " && ! below.some( ( u ) => u !== t && nests( t.slot, u.slot ) && w[ u.id ] && ! w[ u.id ].missing && said( w[ u.id ] ) === said( own ) );",
+		"replace": ";",
+		"why": "a wrapper whose words an inner part prints is itself a text part"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "! below.some( ( u ) => u !== t && nests( t.slot, u.slot )",
+		"replace": "! below.some( ( u ) => u !== t",
+		"why": "a part beside another with the same words counts as a wrapper of it"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "const unheld = shown.filter( ( t ) => ! set( t ) && ! inherits( t ) && ! widths.every(",
+		"replace": "const unheld = shown.filter( ( t ) => ! inherits( t ) && ! widths.every(",
+		"why": "a part a set setting paints is judged by its default paint"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "const unheld = shown.filter( ( t ) => ! set( t ) && ! inherits( t ) && ! widths.every(",
+		"replace": "const unheld = shown.filter( ( t ) => false && ! set( t ) && ! inherits( t ) && ! widths.every(",
+		"why": "no part is ever unheld"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "const direct = ( s ) => undefined === s.directText ? !! s.textLines : s.directText;",
+		"replace": "const direct = ( s ) => !! s.textLines;",
+		"why": "a root read for its own look counts as holding words directly"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "const direct = ( s ) => undefined === s.directText ? !! s.textLines : s.directText;",
+		"replace": "const direct = ( s ) => s.directText;",
+		"why": "a read with no directText is taken to hold no words directly"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "const { cls, cause } = rootText ?",
+		"replace": "const { cls, cause } = false ?",
+		"why": "a root text row a part's setting refused is never the root's rule"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "const rootText = 'route' === classed.cls && at && '' === ( row.slot ?? '' )",
+		"replace": "const rootText = 'route' === classed.cls && at",
+		"why": "a part's refused text row is promoted too"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "&& ! row.state && 'line-height' !== textProp",
+		"replace": "&& 'line-height' !== textProp",
+		"why": "a state row is promoted"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "&& /^(?:unpaired-part|reach-only):/.test( String( row.reason ?? '' ) )",
+		"replace": "",
+		"why": "any routed row of the root is promoted"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "prop: textProp } )?.unheld.length > 0;",
+		"replace": "prop: textProp } );",
+		"why": "a root row is promoted whether or not a part is unheld"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "snap.directText = direct;",
+		"replace": "snap.directText = true;",
+		"why": "every element read for its own look holds its words directly"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": " && 'line-height' !== textProp",
+		"replace": "",
+		"why": "a line height is promoted"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "\t\t\t&& ! statesInitialOnly( textProp, statedValues( row ) )\n",
+		"replace": "",
+		"why": "an initial value is promoted"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "const unheld = shown.filter( ( t ) => ! set( t ) && ! inherits( t ) && ! widths.every(",
+		"replace": "const unheld = shown.filter( ( t ) => ! set( t ) && ! widths.every(",
+		"why": "a text part inside a painted part is judged by its default paint"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "both.every( ( [ a, b ] ) => a === b )",
+		"replace": "both.every( ( [ a, b ] ) => true )",
+		"why": "an inner part showing another value is held by the part around it"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "( ( both ) => both.length > 0 && both.every(",
+		"replace": "( ( both ) => both.every(",
+		"why": "an inner part never read beside the painted part is held by it"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "nests( u.slot, t.slot ) && set( u ) &&",
+		"replace": "nests( u.slot, t.slot ) &&",
+		"why": "a part with no setting holds the inner part"
+	}
+]
