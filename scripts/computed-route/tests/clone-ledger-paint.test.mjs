@@ -160,7 +160,7 @@ test( 'in Chromium: an aria-label is not words, and a :hover rule is read under 
 	const browser = await chromium.launch( { headless: true } );
 	try {
 		const page = await browser.newPage( { viewport: { width: 800, height: 600 } } );
-		await page.setContent( '<style>#b{background:#fff;transition:background 3s}#b:hover{background:#000}#c{background:#fff}</style><nav id="a" aria-label="first half"><span></span></nav><a id="w" aria-label="Basket">Basket</a><div id="b">Hover me</div><div id="c">Still</div>' );
+		await page.setContent( '<style>#b{background:#fff;transition:background 600s}#b:hover{background:#000}#c{background:#fff}</style><nav id="a" aria-label="first half"><span></span></nav><a id="w" aria-label="Basket">Basket</a><div id="b">Hover me</div><div id="c">Still</div>' );
 		const items = [ { n: 0, finder: '#a' }, { n: 1, finder: '#w' }, { n: 2, finder: '#b' }, { n: 3, finder: '#c' } ];
 		const out = await page.evaluate( readBatchInPage, [ items, collectPair.toString(), resolveFinder.toString(), PAINT_SRC, [ 'color', 'background-color' ], PSEUDO_PROPS ] );
 		assert.equal( out[ 0 ].snap.text, '' );
