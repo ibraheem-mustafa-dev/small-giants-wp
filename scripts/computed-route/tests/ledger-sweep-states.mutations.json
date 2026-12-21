@@ -39,5 +39,7 @@
 	{ "file": "lib/ledger-states.mjs", "find": "filter( ( e ) => e.getClientRects().length > 0 && 'hidden' !== getComputedStyle( e ).visibility && re.test( name( e ) ) )", "replace": "filter( ( e ) => re.test( name( e ) ) )", "why": "a hidden control is pressed by name" },
 	{ "file": "lib/ledger-hover.mjs", "find": "const cover = ! focusable ? null : await loc.evaluate( ( own, f ) => {", "replace": "const cover = await loc.evaluate( ( own, f0 ) => { const f = f0 || 'button';", "why": "a pointer read is given up where something covers the element" },
 	{ "file": "lib/ledger-states.mjs", "find": "inner && ( root = inner );", "replace": "", "why": "a root that spans the page is not narrowed to the header" },
-	{ "file": "lib/ledger-states.mjs", "find": "const inner = root && narrow ? root.querySelector( narrow ) : null;", "replace": "const inner = narrow ? document.querySelector( narrow ) : null;", "why": "the header is taken from anywhere on the page, not from inside the root" }
+	{ "file": "lib/ledger-states.mjs", "find": "const inner = root && narrow ? root.querySelector( narrow ) : null;", "replace": "const inner = narrow ? document.querySelector( narrow ) : null;", "why": "the header is taken from anywhere on the page, not from inside the root" },
+	{ "file": "lib/ledger-page.mjs", "find": "return items.length > 0 && ! items.some(", "replace": "return ! items.some(", "why": "an empty ask is a page that was not ready" },
+	{ "file": "lib/ledger-page.mjs", "find": "read?.[ it.n ]?.found && read[ it.n ].shown );", "replace": "read?.[ it.n ]?.found );", "why": "a hidden element counts as drawn" }
 ]

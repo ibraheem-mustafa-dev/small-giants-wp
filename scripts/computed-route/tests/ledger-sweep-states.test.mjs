@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { expanderRun, expanderStates, cloneOnlyExpanders, nestedStates, EXPANDER_MAX_DEPTH, SCROLLED_STATE, declaredStates, stepsAct } from '../lib/ledger-states.mjs';
 import { statePlan, readHover, hoverDiffs, defaultHoverPlan, withoutHoverRepeats, HOVER_PROPS, ELEMENT_STATES } from '../lib/ledger-hover.mjs';
-import { readPage } from '../lib/ledger-page.mjs';
+import { readPage, drewNothing } from '../lib/ledger-page.mjs';
 import { compareMotion } from '../lib/ledger-motion.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 
@@ -367,3 +367,12 @@ test( 'in Chromium: a root that spans the page is narrowed to the header inside 
 		assert.equal( ( await page.evaluate( expanderRun, [ [ null, 'header, [role="banner"]' ], null, 'probe' ] ) ).count, 1, 'no root: the header of the page' );
 		assert.equal( ( await page.evaluate( expanderRun, [ [ '#nope', 'header' ], null, 'probe' ] ) ).found, false, 'a root that is not on the page is not found' );
 	} ) );
+
+test( 'MUST FAIL: a read that drew none of the elements asked for is a page that was not ready; one that drew any, an empty ask, or no read is not (negative controls)', () => {
+	const items = [ { n: 0 }, { n: 1 } ];
+	assert.equal( drewNothing( { 0: { found: true, shown: false }, 1: { found: false } }, items ), true );
+	assert.equal( drewNothing( {}, items ), true );
+	assert.equal( drewNothing( null, items ), true );
+	assert.equal( drewNothing( { 0: { found: true, shown: false }, 1: { found: true, shown: true } }, items ), false, 'one drawn is enough' );
+	assert.equal( drewNothing( {}, [] ), false, 'nothing asked for' );
+} );

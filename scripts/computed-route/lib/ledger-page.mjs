@@ -149,6 +149,12 @@ export function readBatchInPage( [ items, collectSrc, resolveSrc, paintSrc, prop
 // and holds it there, and returns how many. A read of an element a marquee moves would otherwise catch it wherever the clock had
 // carried it, so two reads of one page differ and a row comes and goes. Both sides are held the same way; the animation's own rows
 // (name, duration) are read from the CSS.
+// Whether a read drew none of the elements asked for (`items`: [ { n } ]): the page was not ready when it was read (a draft that mounted late on a shared machine), not a state in which
+// the surface shows nothing, so the read is taken once more.
+export function drewNothing( read, items ) {
+	return items.length > 0 && ! items.some( ( it ) => read?.[ it.n ]?.found && read[ it.n ].shown );
+}
+
 export function holdEndlessAnimations() {
 	const loops = document.getAnimations().filter( ( a ) => a.timeline === document.timeline && Infinity === a.effect?.getComputedTiming?.().iterations );
 	loops.forEach( ( a ) => {

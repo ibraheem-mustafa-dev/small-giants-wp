@@ -46,7 +46,7 @@ import { cartStates, basketFor } from '../lib/ledger-cart.mjs';
 import { bisectFlip } from '../lib/sweep-breakpoints.mjs';
 import { statusEvidence } from '../lib/sweep-matrix.mjs';
 import { ledgerTargets, unpairedDraft, builtAttributes, refsOfContent, applyIndex, pairingMismatches } from '../lib/ledger-pairs.mjs';
-import { readPage } from '../lib/ledger-page.mjs';
+import { readPage, drewNothing } from '../lib/ledger-page.mjs';
 import { pairDiffs, paintsOf, TOLERANCE } from '../lib/ledger-diff.mjs';
 import { stageOf, fillIndex, unpairedStage } from '../lib/ledger-stage.mjs';
 import { mergeWidths, innermostText, summarise, ledgerMarkdown } from '../lib/ledger-report.mjs';
@@ -283,7 +283,9 @@ try {
 		await Promise.all( stWidths.map( async ( w ) => {
 			const t0 = Date.now();
 			const opts = ( side ) => ( { hover: hoverItemsAt( w ), focus: focusItems, active: activeItems, act: stateAct( { cfg, st, side } ), ...( 'live' === side && prime ? { prime } : {} ), ...( 'live' === side && ( st.mockCart || mockBasket ) ? { mockCart: st.mockCart || mockBasket } : {} ) } );
-			const draftRead = await readPage( browser, draftUrl, w, draftItems, opts( 'draft' ) );
+			let draftRead = await readPage( browser, draftUrl, w, draftItems, opts( 'draft' ) );
+			// A draft that drew none of the surface's elements was not ready: read once more before the state counts as showing nothing.
+			drewNothing( draftRead, draftItems ) && ( draftRead = await readPage( browser, draftUrl, w, draftItems, opts( 'draft' ) ) );
 // A twin is looked for on the live page by what the draft shows of it at this width (its words, else its tag and size).
 reads[ w ] = { draft: draftRead, live: await readPage( browser, st.live ? `${ base }${ st.live }` : liveUrl, w, [ ...liveItems, ...twinItems( targets, draftRead ) ], opts( 'live' ) ) };
 			console.error( `read ${ REST === st.name ? '' : `${ st.name } ` }${ w }: ${ Math.round( ( Date.now() - t0 ) / 1000 ) }s` );
