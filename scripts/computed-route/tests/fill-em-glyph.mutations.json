@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/fill-em-glyph.mjs",
+		"find": "return [ w, { ...s, styles: { ...s.styles, 'font-size': `${ size.w }px` } } ];",
+		"replace": "return [ w, s ];",
+		"why": "the drawn svg's width is never written as the part's font size: the ring's inherited size stands"
+	},
+	{
+		"file": "lib/fill-em-glyph.mjs",
+		"find": "if ( ! entry ) {",
+		"replace": "if ( false ) {",
+		"why": "every part is read as an em box, whether or not the data names it"
+	},
+	{
+		"file": "lib/fill-em-glyph.mjs",
+		"find": "Math.abs( size.w - size.h ) > 0.5 ) {",
+		"replace": "false ) {",
+		"why": "a drawing that is not square is read by its width"
+	},
+	{
+		"file": "lib/fill-em-glyph.mjs",
+		"find": "if ( 1 !== s?.glyphs || ! size",
+		"replace": "if ( ! size",
+		"why": "an element holding two drawings is read by the first"
+	},
+	{
+		"file": "lib/fill-em-glyph.mjs",
+		"find": "return PARTS[ block ]?.[ step ]?.emBox;",
+		"replace": "return Object.values( PARTS ).map( ( p ) => p[ step ]?.emBox ).find( Boolean );",
+		"why": "a part of another block with the same class takes the entry"
+	},
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "const snaps = em.snaps;",
+		"replace": "const snaps = asRead;",
+		"why": "Fill reads the draft's own snapshots and never the em-box glyph read"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "followsColour, size: { w: Math.round( ic.width * 1000 ) / 1000, h: Math.round( ic.height * 1000 ) / 1000 } };",
+		"replace": "followsColour };",
+		"why": "the collector does not record the drawn svg's size"
+	}
+]

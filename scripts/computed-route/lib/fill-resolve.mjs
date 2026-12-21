@@ -3,6 +3,7 @@
 // gaps; presence, words and links from calibration; what no setting can hold listed as UNMAPPED, and what lives outside
 // the tree as handover.
 import { leadingGap } from './fill-leading-gap.mjs';
+import { emGlyphSize } from './fill-em-glyph.mjs';
 import { LEADING_LAYER } from './skeleton-conserve-slots.mjs';
 import { blockSchema, LOOSE } from './resolve.mjs';
 import { setAttr, refOf } from './tree.mjs';
@@ -411,10 +412,14 @@ export function fillTree( opts ) {
 		for ( const target of rec.targets ) {
 			// The mark read at the block's leading layer takes the host's flex gap as its space to the words (lib/fill-leading-gap.mjs).
 			const host = LEADING_LAYER === target.slot ? rec.targets.find( ( t ) => '' === t.slot ) : null;
-			const snaps = host ? leadingGap( snapsOf( st, target.id ), snapsOf( st, host.id ) ) : snapsOf( st, target.id );
-			if ( ! Object.keys( snaps ).length ) {
+			const asRead = host ? leadingGap( snapsOf( st, target.id ), snapsOf( st, host.id ) ) : snapsOf( st, target.id );
+			if ( ! Object.keys( asRead ).length ) {
 				continue;
 			}
+			// An em-box glyph part's font size is its drawn svg's width (lib/fill-em-glyph.mjs).
+			const em = emGlyphSize( { block: rec.name, slot: target.slot, snaps: asRead } );
+			const snaps = em.snaps;
+			st.out.notes?.push( ...em.notes.map( ( n ) => `${ ref } ${ rec.name } ${ target.slot }: ${ n }` ) );
 			if ( ! knownPaths( cal ).map( LOOSE ).includes( LOOSE( target.slot ) ) ) {
 				unmapped( st, rec, ref, { slot: target.slot, property: '(element)', value: json( target.finder ), reason: `unmapped-element: ${ rec.name } path "${ target.slot }" is not a calibrated element` } );
 				continue;

@@ -117,5 +117,5 @@
 	{"file": "lib/fill-leading-gap.mjs", "find": "return [ w, row && gap && Number( gap[ 1 ] ) > 0 && 0 === own ?", "replace": "return [ w, row && gap && Number( gap[ 1 ] ) > 0 ?", "why": "a mark's own margin is overwritten"},
 	{"file": "lib/fill-leading-gap.mjs", "find": "const row = /flex$/.test( display ) && ! /column/.test( String( h?.styles?.[ 'flex-direction' ] ?? '' ) );", "replace": "const row = ! /column/.test( String( h?.styles?.[ 'flex-direction' ] ?? '' ) );", "why": "a block host's gap is taken as the mark's margin"},
 	{"file": "lib/fill-leading-gap.mjs", "find": "const display = String( h?.layoutDisplay || h?.styles?.display || '' );", "replace": "const display = String( h?.styles?.display || '' );", "why": "the laid-out display is ignored"},
-	{"file": "lib/fill-resolve.mjs", "find": "const snaps = host ? leadingGap( snapsOf( st, target.id ), snapsOf( st, host.id ) ) : snapsOf( st, target.id );", "replace": "const snaps = snapsOf( st, target.id );", "why": "Fill never gives the mark the host's gap"}
+	{"file": "lib/fill-resolve.mjs", "find": "const asRead = host ? leadingGap( snapsOf( st, target.id ), snapsOf( st, host.id ) ) : snapsOf( st, target.id );", "replace": "const asRead = snapsOf( st, target.id );", "why": "Fill never gives the mark the host's gap"}
 ]

@@ -545,7 +545,7 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 			from.style.setProperty( 'color', probe, 'important' );
 			const followsColour = pairs.some( ( [ o ] ) => drawn.test( o.localName ) && [ 'fill', 'stroke' ].some( ( p ) => getComputedStyle( o ).getPropertyValue( p ).trim() === probe ) );
 			kept.forEach( ( [ p, v, pri ] ) => ( v ? from.style.setProperty( p, v, pri ) : from.style.removeProperty( p ) ) );
-			snap.svg = { markup: new XMLSerializer().serializeToString( copy ), position, followsColour };
+			snap.svg = { markup: new XMLSerializer().serializeToString( copy ), position, followsColour, size: { w: Math.round( ic.width * 1000 ) / 1000, h: Math.round( ic.height * 1000 ) / 1000 } };
 		}
 		// The drawn extent of a glyph this element is (lib/fill-glyph-ink.mjs sizes the live glyph by it): `text`, the ink box in px of
 		// a short text glyph (a typed plus or cross, at most two characters, no drawing) at its own computed font, measured on a canvas 16
