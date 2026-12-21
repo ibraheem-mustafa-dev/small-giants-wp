@@ -1,0 +1,5 @@
+[
+	{ "file": "lib/fill-state-tokens.mjs", "find": "if ( parseFloat( tokens.offset ) >= 0 ) {", "replace": "if ( false ) {", "why": "an outside ring gap never writes blockLinkRing" },
+	{ "file": "lib/fill-state-tokens.mjs", "find": "if ( parseFloat( tokens.offset ) >= 0 ) {", "replace": "if ( undefined !== tokens.offset ) {", "why": "an inside ring gap (a negative one) opts the site into outside block-link rings" },
+	{ "file": "lib/fill-state-tokens.mjs", "find": "sink.set( [ 'settings', 'custom', 'focus', 'blockLinkRing' ], 'outside',", "replace": "sink.set( [ 'settings', 'custom', 'focus', 'blockLinkRing' ], 'inside',", "why": "the token is written with a word the theme does not read" }
+]

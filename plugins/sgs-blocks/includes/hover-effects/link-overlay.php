@@ -247,6 +247,34 @@ function block_link_add_class( string $attrs, string $class_name ): string {
 }
 
 /**
+ * Whether the site rings a block-link overlay outside its block.
+ *
+ * A site opts in through its snapshot: `settings.custom.focus.blockLinkRing` set to `outside` (Fill writes it when the
+ * draft's link rings sit at a gap of 0 or more). Unset, the overlay keeps `sgs-focus--inset`, the ring drawn inside the
+ * block's edge, which a block that clips its content (overflow hidden) still shows.
+ *
+ * @return bool
+ */
+function block_link_ring_outside(): bool {
+	$focus = function_exists( 'sgs_global_custom_setting' ) ? sgs_global_custom_setting( 'focus' ) : null;
+	return is_array( $focus ) && 'outside' === ( $focus['blockLinkRing'] ?? '' );
+}
+
+/**
+ * Add a class to the first tag of an HTML string (the block's root element).
+ *
+ * @param string $html       HTML that starts with the root tag.
+ * @param string $class_name The class to add.
+ * @return string The HTML with the class on its first tag.
+ */
+function block_link_add_root_class( string $html, string $class_name ): string {
+	if ( 1 === preg_match( '/^(<\w+\b[^>]*\bclass=["\'])/', $html ) ) {
+		return (string) preg_replace( '/^(<\w+\b[^>]*\bclass=["\'])/', '$1' . $class_name . ' ', $html, 1 );
+	}
+	return (string) preg_replace( '/^(<\w+)(\b)/', '$1 class="' . $class_name . '"$2', $html, 1 );
+}
+
+/**
  * Insert the block-link overlay as the block root's LAST CHILD.
  *
  * Stretched-link pattern: the overlay is a SIBLING of the content, never a
@@ -367,12 +395,20 @@ function insert_block_link_overlay(
 			$link_label = block_link_fallback_label( $block_link, $sgs_root, $source_attrs );
 		}
 
+		// A site that rings its links outside rings the block itself, outside, through the card ring
+		// (`sgs-focus-card` on the root, `sgs-focus-source` on the overlay: theme focus.css); the root's own
+		// outline is not cut by its own `overflow: hidden`, which an outside ring on the overlay would be.
+		$ring_outside = block_link_ring_outside();
 		$overlay_html = sprintf(
-			'<a class="sgs-block-link-overlay sgs-focus--inset" href="%s" aria-label="%s"%s></a>',
+			'<a class="%s" href="%s" aria-label="%s"%s></a>',
+			$ring_outside ? 'sgs-block-link-overlay sgs-focus-source' : 'sgs-block-link-overlay sgs-focus--inset',
 			esc_url( $block_link ),
 			esc_attr( $link_label ),
 			$target_attr
 		);
+		if ( $ring_outside ) {
+			$sgs_root = block_link_add_root_class( $sgs_root, 'sgs-focus-card' );
+		}
 	}
 
 	// Locate the ROOT element's own closing tag (the LAST occurrence of

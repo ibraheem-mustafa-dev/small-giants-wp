@@ -257,6 +257,11 @@ export function applyTokenLooks( { looks, sink, from, target, variant, owned } )
 			sink.set( [ 'settings', 'custom', 'focus', k ], v, { ...from, state: 'focus', ...ground } );
 			'ring' === k && ground.browser && sink.set( [ 'settings', 'custom', 'focus', 'ringOnDark' ], v, { ...from, state: 'focus', ...ground } );
 		}
+		// A ring gap of 0 or more is a ring drawn outside the element: the site rings a block-link overlay outside its block too
+		// (settings.custom.focus.blockLinkRing, includes/hover-effects/link-overlay.php::block_link_ring_outside), as the draft rings its link.
+		if ( parseFloat( tokens.offset ) >= 0 ) {
+			sink.set( [ 'settings', 'custom', 'focus', 'blockLinkRing' ], 'outside', { ...from, state: 'focus', ...( fromBrowser( 'offset' ) ? { browser: true } : {} ) } );
+		}
 		unmapped.push( ...gaps.filter( ( g ) => ! RING_STYLES.includes( styleOf( g ) ) ).map( ( g ) => gapRow( from, g, 'focus', asJson( looks.focus ) ) ) );
 	}
 	if ( looks.active ) {

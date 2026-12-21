@@ -192,6 +192,8 @@
 	position: absolute;
 	inset: 0;
 	z-index: 1;
+	/* The overlay's focus ring follows the block's corners, not a square drawn over a rounded card. */
+	border-radius: inherit;
 	/* Empty element — no visible affordance or text; its accessible name
 	   comes from the required aria-label injected server-side. */
 	display: block;
