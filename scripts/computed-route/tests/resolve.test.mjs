@@ -12,10 +12,10 @@ const db = openDb();
 const snapshot = { palette: [ { slug: 'text-label', colour: parseColour( '#8A8278' ) } ], spacing: [], fontSizes: [] };
 const cal = ( settings ) => ( { settings } );
 
-test( 'heading line-height: a tier object in the unit companion (em), from measured px', () => {
+test( 'heading line-height: a tier object of ratios from measured px, the unit companion switched from em to unitless, as no form is declared', () => {
 	const r = resolve( { block: 'sgs/heading', slot: '', prop: 'line-height', perWidth: { 375: '21px', 768: '21px', 1440: '27px', 1920: '27px' }, fontPx: { 375: 14, 768: 14, 1440: 18 } },
 		{ db, snapshot, calibration: cal( { lineHeight: { slot: '', property: 'line-height' } } ) } );
-	assert.deepEqual( r.writes, [ { attr: 'lineHeight', value: { mobile: 1.5, tablet: 1.5, desktop: 1.5 }, merge: 'deep' } ] );
+	assert.deepEqual( r.writes, [ { attr: 'lineHeight', value: { mobile: 1.5, tablet: 1.5, desktop: 1.5 }, merge: 'deep' }, { attr: 'lineHeightUnit', value: '', merge: 'replace', unit: true } ] );
 } );
 
 test( 'container padding-top: one side of a box inside a tier object', () => {

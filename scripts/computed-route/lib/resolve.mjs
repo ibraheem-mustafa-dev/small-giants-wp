@@ -13,7 +13,7 @@ import { candidates, siblings, isPseudoProperty, listedProperties } from './db.m
 import { parseLength, toPx, pxTo, snapColour, snapFontFamily, ratioSetting, tracksSetting, trackCount, declaredTracks, equalFlexTracks, round } from './normalise.mjs';
 import { applyClamp } from './fill-values.mjs';
 import { familyOf, axisOf, expand, settingKey, foldParts, unfoldValue, physicalOf, storedKeys, reachedBy, canonicalName, paintedProps } from './css-families.mjs';
-import { declaredTiers, declaredUnit, declaredLength, resolveWeightKeyword, sizeKeyword, marginKeyword, sizePercent, keywordForm, sizeShape, offsetShape, isSizeProperty, holdsString, holdsCount } from './resolve-declared.mjs';
+import { declaredTiers, declaredUnit, inheritedUnit, declaredLength, resolveWeightKeyword, sizeKeyword, marginKeyword, sizePercent, keywordForm, sizeShape, offsetShape, isSizeProperty, holdsString, holdsCount } from './resolve-declared.mjs';
 import { consult } from './css-equivalence/index.mjs';
 import { valueBlind } from './css-equivalence/effect.mjs';
 import { LOOSE, keyOfSlot } from './slot-key.mjs';
@@ -1059,7 +1059,7 @@ function resolveUnowned( input, ctx ) {
 	// (lib/resolve-declared.mjs). A declared form the setting cannot hold is formatted as the rendered value is (the two
 	// agree, so a relative length gives the same px), and one the formatter cannot read falls back to the rendered value.
 	const decl = declaredTiers( input.declaredForm, tiers, TIER_OF );
-	const unitTo = unitAttr ? declaredUnit( { prop: short, decl, tiers, unit, attr, current, flat: 'flat_sibling' === row.tier_shape, defaultValue: schema[ attr ]?.default } ) : null;
+	const unitTo = unitAttr ? declaredUnit( { prop: short, decl, tiers, unit, attr, current, flat: 'flat_sibling' === row.tier_shape, defaultValue: schema[ attr ]?.default } ) ?? inheritedUnit( { prop: short, decl, unit } ) : null;
 	const fmtTier = ( t, raw, def ) => {
 		const d = decl[ t ];
 		if ( undefined === d ) {

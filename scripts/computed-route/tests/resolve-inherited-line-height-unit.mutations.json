@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/resolve-declared.mjs",
+		"find": "'line-height' === prop && 'em' === unit && ! Object.keys( decl || {} ).length ? '' : null",
+		"replace": "null",
+		"why": "an inherited line height keeps the em unit and hands a fixed length to every descendant"
+	},
+	{
+		"file": "lib/resolve-declared.mjs",
+		"find": "'line-height' === prop && 'em' === unit && ! Object.keys( decl || {} ).length ? '' : null",
+		"replace": "'line-height' === prop && 'em' === unit ? '' : null",
+		"why": "a line height the element declares in em is switched to unitless"
+	},
+	{
+		"file": "lib/resolve-declared.mjs",
+		"find": "'line-height' === prop && 'em' === unit && ! Object.keys( decl || {} ).length ? '' : null",
+		"replace": "'line-height' === prop && ! Object.keys( decl || {} ).length ? '' : null",
+		"why": "a px unit setting is relabelled unitless, so a px count is read as a multiplier"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": " ?? inheritedUnit( { prop: short, decl, unit } ) : null;",
+		"replace": " : null;",
+		"why": "the resolver never asks for the inherited form"
+	}
+]

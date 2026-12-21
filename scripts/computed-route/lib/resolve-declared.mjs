@@ -63,6 +63,12 @@ export function declaredUnit( { prop, decl, tiers, unit, attr, current = {}, fla
 	return units[ 0 ];
 }
 
+// The unit a line height the draft element only inherits is written in: unitless where the setting holds em and no tier
+// declares a form. On the element the two draw the same, but an em line height is fixed at the element's own font size and
+// handed down whole, while a unitless one scales with each descendant's text, as the inherited ratio does in the draft (a
+// 13.5px caption inside a 16px panel draws 20.25px, not 24px). A declared form keeps its unit (declaredUnit); null otherwise.
+export const inheritedUnit = ( { prop, decl, unit } ) => ( 'line-height' === prop && 'em' === unit && ! Object.keys( decl || {} ).length ? '' : null );
+
 // A declared font weight keyword as the number the weight vocabulary holds (bold is 700, normal 400); any other value as
 // it is.
 export const resolveWeightKeyword = ( prop, declared ) => ( 'font-weight' === prop ? { bold: '700', normal: '400' }[ String( declared ).trim().toLowerCase() ] ?? declared : declared );
