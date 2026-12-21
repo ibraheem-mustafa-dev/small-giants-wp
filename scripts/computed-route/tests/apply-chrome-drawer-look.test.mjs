@@ -1,7 +1,8 @@
 // The drawer copy of a mega panel takes the draft drawer panel's look through the panel's drawer-only settings
 // (lib/apply-chrome-drawer-look.mjs): the shell's ground, corners, padding and shadow; a link row's number, label and line colours
 // and sizes; the feature card's ground, description colour and place; a logo tile's border colour; and the drawer menu's
-// sub-list ground and mega body padding from the boxes between the row and the shell. The n-th mega-panel node of the
+// sub-list ground and mega body padding from the boxes between the row and the shell; and every other drawer setting the framework
+// database places on a located part (a card's tag and title type, corners, gap; the row's arrow), where the copy states it. The n-th mega-panel node of the
 // drawer skeleton is the n-th copy of its draft element. Synthetic skeleton and inventory in the readers' shapes. Tests marked
 // MUST FAIL fail before the rule; each carries its negative control. Mutation list: tests/apply-chrome-drawer-look.mutations.json.
 import assert from 'node:assert/strict';
@@ -10,6 +11,7 @@ import { chrome } from '../lib/apply-family-chrome.mjs';
 import { drawerLookRule } from '../lib/apply-chrome-drawer-look.mjs';
 import { flatten } from '../lib/apply-skeleton.mjs';
 import { recordIndex } from '../lib/apply-records.mjs';
+import { openDb } from '../lib/db.mjs';
 
 const panel = ( name, kids ) => ( { b: 'sgs/mega-panel', t: '134', a: { source: `sgs_mega_menu: ${ name }` }, c: kids } );
 const skeleton = [ { id: 'drawer', nodes: flatten( [ { b: 'sgs/nav-drawer', t: '108', c: [
@@ -173,4 +175,79 @@ test( 'NEGATIVE: a stacked card needs a picture as wide as the card, a worded ta
 	assert.equal( layout( swapEl( 'Root/148#0', () => ( { words: 'Read' } ) ) ), undefined, 'a link with words' );
 	assert.equal( layout( swapEl( 'Root/147#0', ( e ) => r375( e, { 'border-top-left-radius': '20px' } ) ) ), 'stacked-overlay', 'a 20px corner on a 40px box is round' );
 	assert.equal( layout( swapEl( 'Root/147#0', ( e ) => r375( e, { 'border-top-left-radius': '' } ) ) ), undefined, 'no corner read' );
+} );
+
+// Every other drawer setting the framework database places on a located part: a card whose pieces the skeleton names by slot (its
+// picture and tag, its words), a link row ending in a faded arrow, with the type, corners, padding and gap the copy writes inline.
+const db = openDb();
+const named = ( aside ) => [ { id: 'drawer', nodes: flatten( [ { b: 'sgs/nav-drawer', t: '108', c: [ panel( 'about', [ { b: 'sgs/mega-aside', t: '139', c: aside }, { b: 'sgs/mega-group', t: '149' } ] ) ] } ] ) } ];
+const SLOTS = [ { t: '140', slot: 'media + tag' }, { t: '144', slot: 'title, desc, arrow' } ];
+const TAG = 'position: absolute; font-family: var(--heading); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 12px;';
+const placedInv = [
+	...inventory.filter( ( e ) => /^Root\/(?:108|124|133|134|135|137)#0$|^Root\/124#1$/.test( e.key ) ),
+	el( 'Root/139#0', 'Root/137#0', 'a', { r: { 'background-color': 'rgb(44, 62, 80)' }, style: 'border-radius: 16px; color: rgb(255, 255, 255);' } ),
+	el( 'Root/140#0', 'Root/139#0', 'div', { style: 'position: relative; height: 170px;' } ),
+	el( 'Root/141#0', 'Root/140#0', 'image-slot' ),
+	el( 'Root/142#0', 'Root/140#0', 'span', { words: 'Since 1962', size: '12px', style: TAG } ),
+	el( 'Root/144#0', 'Root/139#0', 'div', { r: { display: 'flex', 'flex-direction': 'column' }, style: 'padding: 18px; gap: 12px;' } ),
+	el( 'Root/145#0', 'Root/144#0', 'div', { words: 'Six decades', style: 'font-family: var(--heading); font-size: 19px; font-weight: 700; line-height: 1.25;' } ),
+	el( 'Root/146#0', 'Root/144#0', 'div', { words: 'From a small shop' } ),
+	el( 'Root/147#0', 'Root/144#0', 'span', { r: { 'background-color': 'rgb(242, 228, 140)', width: '40px', height: '40px', 'border-top-left-radius': '50%' }, style: 'color: rgb(44, 62, 80);' } ),
+	el( 'Root/148#0', 'Root/147#0', 'svg' ),
+	el( 'Root/149#0', 'Root/137#0', 'div' ),
+	el( 'Root/151#0', 'Root/149#0', 'a', { style: 'border-radius: 14px; padding: 13px 10px;' } ),
+	el( 'Root/152#0', 'Root/151#0', 'span', { words: '01', size: '14px', style: 'font-family: var(--mono);' } ),
+	el( 'Root/153#0', 'Root/151#0', 'span' ),
+	el( 'Root/154#0', 'Root/153#0', 'span', { words: 'Our Story', size: '17.5px', style: 'font-weight: 700;' } ),
+	el( 'Root/155#0', 'Root/153#0', 'span', { words: 'Six decades of family', size: '15px' } ),
+	el( 'Root/156#0', 'Root/151#0', 'span', { style: 'opacity: var(--la,.4);' } ),
+	el( 'Root/157#0', 'Root/156#0', 'svg' ),
+];
+const placedCtx = ( o = {} ) => ( { ...ctx( 'about', { inventory: o.inventory ?? placedInv } ), skeleton: named( o.aside ?? SLOTS ), db: 'db' in o ? o.db : db } );
+const placed = ( o ) => Object.fromEntries( drawerLookRule( placedCtx( o ) ).filter( ( i ) => 'op' === i.status ).flatMap( ( i ) => i.writes.map( ( w ) => [ w.attr, w.value ] ) ) );
+const edit = ( key, o ) => placedInv.map( ( e ) => ( key === e.key ? { ...e, ...o( e ) } : e ) );
+
+test( 'MUST FAIL: every drawer setting the database places on a located part is read where the copy states it', () => {
+	const w = placed();
+	assert.deepEqual( [ w.drawerCardTagFontFamily, w.drawerCardTagFontSize, w.drawerCardTagFontWeight, w.drawerCardTagTextTransform, w.drawerCardTagLetterSpacing, w.drawerCardTagLetterSpacingUnit ], [ 'var(--heading)', 12, '700', 'uppercase', 0.72, 'px' ], 'the tag\'s type; its em spacing in px at its own size' );
+	assert.deepEqual( w.drawerCardTagPadding, { top: '6px', right: '12px', bottom: '6px', left: '12px' } );
+	assert.deepEqual( [ w.drawerCardTitleFontFamily, w.drawerCardTitleFontSize, w.drawerCardTitleFontWeight, w.drawerCardTitleLineHeight ], [ 'var(--heading)', 19, '700', 1.25 ], 'the piece the skeleton names the title' );
+	assert.deepEqual( [ w.drawerCardRadius, w.drawerCardPadding, w.drawerCardGap ], [ '16px', '18px', '12px' ], 'the card\'s corners, then the box holding its words for its padding and gap' );
+	assert.deepEqual( [ w.drawerLinkRadius, w.drawerLinkPaddingY, w.drawerLinkNumFontFamily, w.drawerLinkLabelFontWeight ], [ '14px', '13px', 'var(--mono)', '700' ] );
+	assert.deepEqual( [ w.drawerLinkTrailingIcon, w.drawerLinkTrailingColour ], [ 'arrow', '#2C3E5066' ], 'the row\'s end drawing, its ink at the declared 0.4' );
+	assert.deepEqual( [ w.drawerCardLinkBg, w.drawerCardLinkColour ], [ '#F2E48C', '#2C3E50' ], 'a card that is one link: its filled wordless box outside the picture' );
+} );
+
+test( 'NEGATIVE: no database, a property the copy does not state, or sides one setting cannot hold write nothing', () => {
+	const bare = placed( { db: null } );
+	assert.equal( Object.keys( bare ).some( ( k ) => /^drawerCard(Tag|Title)|^drawerCard(Radius|Gap|Padding)$|NumFontFamily/.test( k ) ), false, 'only the named reads run' );
+	assert.equal( bare.drawerLinkTrailingIcon, 'arrow', 'the named reads still run' );
+	const plain = placed( { inventory: edit( 'Root/145#0', () => ( { attrs: { style: '' } } ) ) } );
+	assert.equal( Object.keys( plain ).some( ( k ) => k.startsWith( 'drawerCardTitle' ) ), false, 'a title stating nothing: its size is the layout\'s, not the copy\'s' );
+	const rule = drawerLookRule( placedCtx( { inventory: edit( 'Root/144#0', ( e ) => ( { attrs: { style: 'padding: 14px 14px 16px 16px; gap: 12px;' } } ) ) } ) );
+	assert.equal( rule.some( ( i ) => 'op' === i.status && 'drawerCardPadding' === i.prop ), false );
+	assert.match( rule.find( ( i ) => 'drawerCardPadding' === i.prop ).why, /sides differ \(14px 14px 16px 16px\)/, 'refused with the reason' );
+	assert.equal( 'drawerLinkTrailingIcon' in placed( { inventory: edit( 'Root/156#0', () => ( { words: 'Go' } ) ) } ), false, 'a worded end is no arrow' );
+	assert.equal( 'drawerLinkTrailingIcon' in placed( { inventory: placedInv.filter( ( e ) => 'Root/157#0' !== e.key ) } ), false, 'an end with no drawing' );
+	assert.equal( placed( { inventory: edit( 'Root/156#0', () => ( { attrs: { style: '' } } ) ) } ).drawerLinkTrailingColour, '#2C3E50', 'no fade stated: the ink as it is' );
+	assert.equal( 'drawerCardLinkBg' in placed( { inventory: edit( 'Root/147#0', ( e ) => ( { parentKey: 'Root/140#0' } ) ) } ), false, 'a box inside the picture is not the link' );
+} );
+
+test( 'NEGATIVE: the tag is the worded piece over the picture, else the one the skeleton names tag, never the title', () => {
+	const flowTag = edit( 'Root/142#0', () => ( { parentKey: 'Root/144#0', attrs: { style: TAG.replace( 'position: absolute; ', '' ) } } ) );
+	assert.equal( 'drawerCardTagFontSize' in placed( { inventory: flowTag } ), false, 'a tag in the flow with no slot named tag is not read' );
+	const w = placed( { inventory: flowTag, aside: [ { t: '140', slot: 'media' }, { t: '142', slot: 'tag' }, { t: '144', slot: 'title, desc, arrow' } ] } );
+	assert.equal( w.drawerCardTagFontSize, 12, 'the node the skeleton names tag' );
+	assert.equal( w.drawerCardTitleFontSize, 19, 'and the title is still the title' );
+	const titledTag = placed( { inventory: flowTag, aside: [ { t: '144', slot: 'title, desc, tag' } ] } );
+	assert.equal( titledTag.drawerCardTagFontSize, 12, 'the first named tag words' );
+	assert.equal( titledTag.drawerCardTitleFontSize, 19, 'the title is the first title words that are not the tag' );
+} );
+
+test( 'NEGATIVE: a part reads the side its layout runs on, the text style a box above it states, and no state\'s setting from its rest', () => {
+	assert.equal( placed( { inventory: edit( 'Root/144#0', ( e ) => ( { resolved: { 375: { display: 'flex', 'flex-direction': 'row' } }, attrs: { style: 'padding: 18px; gap: 12px 8px;' } } ) ) } ).drawerCardGap, '8px', 'a row of words is spaced by its column gap' );
+	const held = placed( { inventory: edit( 'Root/145#0', () => ( { attrs: { style: '' } } ) ).map( ( e ) => ( 'Root/144#0' === e.key ? { ...e, attrs: { style: 'padding: 18px; gap: 12px; font-family: var(--heading);' } } : e ) ) } );
+	assert.equal( held.drawerCardTitleFontFamily, 'var(--heading)', 'the family the box holding the title states' );
+	assert.equal( 'drawerLinkPaddingY' in placed( { inventory: edit( 'Root/151#0', () => ( { attrs: { style: 'border-radius: 14px; padding: 13px 10px 9px;' } } ) ) } ), false, 'one vertical padding cannot hold a different top and bottom' );
+	assert.equal( Object.keys( placed() ).some( ( k ) => /Hover$/.test( k ) ), false, 'a hover setting is read only from its hover record' );
 } );

@@ -5,7 +5,12 @@
 // paints. The panel is found as apply-chrome-aside finds its feature card: the n-th mega-panel node of the drawer skeleton is the
 // n-th copy of its draft element, and its own nodes (a link group, a feature card, a gallery) name their elements inside that copy.
 // For the drawer menu itself the rule writes the ground and space between an accordion row and its panel (drawerBody).
+// Beside the reads it names, every other drawer setting the framework database places on a part it located (the part's text style,
+// corners, padding, gap, shadow) is read through the shared part reader where the copy states that property (placedLook).
 import { colourValue } from './apply-probe-items.mjs';
+import { primitive, toSetting } from './fill-part-look.mjs';
+import { blockRows } from './db.mjs';
+import { parseColour, toHex } from './normalise.mjs';
 import { settle } from './apply-chrome-records.mjs';
 import { ownPanel, shadowParts } from './apply-chrome-aside.mjs';
 import { HIDE_ATTR } from './fill-width-gate.mjs';
@@ -82,8 +87,137 @@ function sizeRows( group, e, what ) {
 	return m ? [ [ `${ group }FontSize`, Number( m[ 1 ] ), what ], [ `${ group }FontSizeUnit`, m[ 2 ].toLowerCase(), what ] ] : [];
 }
 
-// The settings the draft's drawer panel copy paints: [ [ setting, value, what ] ].
-export function drawerLook( { panelCopy, tree, nodes, panel, snapshot, records = null } ) {
+// The text properties a box hands down to the words inside it.
+const INHERITED = new Set( [ 'color', 'font-family', 'font-size', 'font-style', 'font-weight', 'letter-spacing', 'line-height', 'text-transform' ] );
+// The inline declarations that state a setting's property: the property itself, and the shorthands and longhands that set it.
+const STATED_BY = {
+	padding: /^padding(?:-(?:top|right|bottom|left))?$/,
+	'padding-block': /^padding(?:-(?:top|bottom|block))?$/,
+	margin: /^margin(?:-(?:top|right|bottom|left))?$/,
+	'margin-block': /^margin(?:-(?:top|bottom|block))?$/,
+	'border-radius': /^border(?:-(?:top|bottom)-(?:left|right))?-radius$/,
+	'background-color': /^background(?:-color)?$/,
+	'border-color': /^border(?:-(?:top|right|bottom|left))?(?:-color)?$/,
+	gap: /^(?:column-|row-)?gap$/,
+	'min-height': /^(?:min-)?height$/,
+	'font-family': /^font(?:-family)?$/,
+};
+const statedBy = ( prop ) => STATED_BY[ prop ] ?? new RegExp( `^${ prop }$` );
+const declarations = ( e ) => String( e?.attrs?.style ?? '' ).split( ';' ).map( ( d ) => /^\s*([a-z-]+)\s*:\s*(.+?)\s*$/i.exec( d ) ).filter( Boolean ).map( ( m ) => [ m[ 1 ].toLowerCase(), m[ 2 ] ] );
+// A box shorthand's four sides (`13px 10px` is 13px top and bottom, 10px left and right).
+const sidesOf = ( v ) => {
+	const [ top, right = top, bottom = top, left = right ] = String( v ).trim().split( /\s+/ );
+	return { top, right, bottom, left };
+};
+
+// A declared value in the form the browser computes it, which the shared part reader reads: a unitless line height and an em length
+// (a letter spacing, a padding) in px at the part's font size. Any other value is kept as written.
+function computed( p, v, styles ) {
+	const size = px( styles[ 'font-size' ] );
+	if ( 'line-height' === p && /^[\d.]+$/.test( v ) && size ) {
+		return `${ Number( v ) * size }px`;
+	}
+	const em = /^(-?[\d.]+)em$/.exec( v );
+	return em && size ? `${ Number( em[ 1 ] ) * size }px` : v;
+}
+
+// A located part's style in the shape the shared part reader takes (fill-part-look.mjs::primitive), and whether the drawer copy states
+// a property: the computed values the inventory records at the drawer's width (lib/skeleton-inventory.mjs::RESOLVED); a property it does
+// not record (a font family, a gap, a margin) from the element's own inline declaration, or for a text property from the nearest inline
+// declaration on an ancestor inside the copy (`top`). Only a stated property is the copy's look: one the layout or the page above the
+// copy gives is the drawer's own, and a setting written from it would replace the block's default with the layout's accident.
+export function partStyle( e, byKey, top ) {
+	const styles = { ...( e.resolved?.[ AT ] ?? {} ) };
+	const own = declarations( e );
+	const stated = new Set( own.map( ( [ p ] ) => p ) );
+	const fill = ( p, v ) => p in styles || ( styles[ p ] = computed( p, v, styles ) );
+	for ( const [ p, v ] of own ) {
+		styles[ `decl:${ p }` ] = v;
+		fill( p, v );
+		if ( 'padding' === p || 'margin' === p ) {
+			Object.entries( sidesOf( v ) ).forEach( ( [ side, len ] ) => fill( `${ p }-${ side }`, len ) );
+		}
+		if ( 'border-radius' === p ) {
+			const { top: tl, right: tr, bottom: br, left: bl } = sidesOf( v.split( '/' )[ 0 ] );
+			Object.entries( { 'top-left': tl, 'top-right': tr, 'bottom-right': br, 'bottom-left': bl } ).forEach( ( [ c, len ] ) => fill( `border-${ c }-radius`, len ) );
+		}
+		if ( 'gap' === p ) {
+			const [ row, column = row ] = v.trim().split( /\s+/ );
+			fill( 'row-gap', row );
+			fill( 'column-gap', column );
+		}
+	}
+	for ( let x = e !== top ? byKey.get( e.parentKey ) : null; x; x = x === top ? null : byKey.get( x.parentKey ) ) {
+		for ( const [ p, v ] of declarations( x ) ) {
+			if ( INHERITED.has( p ) && ! stated.has( p ) ) {
+				stated.add( p );
+				fill( p, v );
+			}
+		}
+	}
+	return { styles, states: ( prop ) => [ ...stated ].some( ( p ) => statedBy( prop ).test( p ) ) };
+}
+
+// The properties placedLook reads. A block-axis pair (padding-block, margin-block) is one length: its top side, where the bottom agrees.
+const READ = new Set( [ 'color', 'background-color', 'border-color', 'font-family', 'font-size', 'font-style', 'font-weight', 'letter-spacing', 'line-height', 'text-transform', 'padding', 'margin', 'border-radius', 'gap', 'min-height', 'box-shadow', 'padding-block', 'margin-block' ] );
+function partValue( prop, row, styles ) {
+	const axis = /^(padding|margin)-block$/.exec( prop );
+	if ( axis ) {
+		const [ t, b ] = [ px( styles[ `${ axis[ 1 ] }-top` ] ), px( styles[ `${ axis[ 1 ] }-bottom` ] ) ];
+		return null != t && t === b ? { prop: `${ axis[ 1 ] }-top`, value: t } : null;
+	}
+	return { prop, value: primitive( prop, styles, row ) };
+}
+
+// The block's settings from the framework database, once per database handle.
+const rowsByDb = new WeakMap();
+export function panelRows( db, block = 'sgs/mega-panel' ) {
+	if ( ! db ) {
+		return { rows: [], names: new Set() };
+	}
+	rowsByDb.has( db ) || rowsByDb.set( db, blockRows( block, db ) );
+	return rowsByDb.get( db );
+}
+
+// Every drawer setting the framework database places on a located part (block_attributes css_element, no state; `parts` maps a part to
+// its draft elements, tried in order) that no read above wrote, read where the copy states its property and written in the setting's own
+// form (fill-part-look.mjs::toSetting: a palette slug, a font preset, a number with its unit). { writes: [ [ setting, value, what ] ],
+// refused: [ why ] }: a value the setting cannot hold (four different sides in a one-length setting) is refused with the reason.
+export function placedLook( { parts, rows, names, snapshot, byKey, top, written } ) {
+	const writes = [];
+	const refused = [];
+	for ( const row of rows ) {
+		const prop = String( row.css_property ?? '' ).split( ',' ).map( ( p ) => p.trim() ).find( ( p ) => READ.has( p ) );
+		if ( ! prop || row.css_state || ! parts[ row.css_element ] || written.has( row.attr_name ) || ! /^drawer/.test( row.attr_name ) ) {
+			continue;
+		}
+		const el = parts[ row.css_element ].filter( Boolean ).find( ( e ) => partStyle( e, byKey, top ).states( prop ) );
+		if ( ! el ) {
+			continue;
+		}
+		const read = partValue( prop, row, partStyle( el, byKey, top ).styles );
+		if ( null == read?.value ) {
+			continue;
+		}
+		const set = toSetting( { ...row, css_property: read.prop }, read.value, { names, snapshot, log: [] } );
+		if ( set.why ) {
+			refused.push( `${ row.attr_name }: ${ set.why } (${ el.key })` );
+			continue;
+		}
+		if ( null == set.value || '' === set.value ) {
+			continue;
+		}
+		const what = `${ el.key } ${ prop }`;
+		writes.push( [ row.attr_name, set.value, what ] );
+		written.add( row.attr_name );
+		Object.entries( set.extra ?? {} ).forEach( ( [ attr, value ] ) => written.has( attr ) || ( writes.push( [ attr, value, what ] ), written.add( attr ) ) );
+	}
+	return { writes, refused };
+}
+
+// The settings the draft's drawer panel copy paints: [ [ setting, value, what ] ]. `rows`/`names`: the panel block's settings from the
+// framework database (panelRows); without them only the named reads run. `refused` collects placedLook's refusals.
+export function drawerLook( { panelCopy, tree, nodes, panel, snapshot, records = null, rows = [], names = new Set(), refused = [] } ) {
 	const { byKey, below } = tree;
 	const inside = below( panelCopy );
 	const out = [];
@@ -106,16 +240,15 @@ export function drawerLook( { panelCopy, tree, nodes, panel, snapshot, records =
 	const at = ( node ) => node && inside.filter( ( e ) => e.key.startsWith( `Root/${ node.lo }#` ) );
 	// A link row: its leaf of digits is the number, the leaves after it the label and the line under it.
 	const row = at( own( 'sgs/mega-group' ) )?.flatMap( ( g ) => below( g ) ).find( ( e ) => 'a' === e.tag );
+	const leaves = row ? worded( below( row ) ) : [];
+	const num = leaves.find( ( e ) => /^\d+$/.test( String( e.words ).trim() ) );
+	const [ label, desc ] = leaves.filter( ( e ) => e !== num );
 	if ( row ) {
 		// The row's height: its own min-height where it holds one, else the height it draws.
 		const high = ( prop ) => ( px( row.resolved?.[ AT ]?.[ prop ] ) > 0 ? row.resolved[ AT ][ prop ] : null );
 		add( 'drawerLinkMinHeight', high( 'min-height' ) ?? high( 'height' ), `${ row.key } row height` );
-		const leaves = worded( below( row ) );
-		const num = leaves.find( ( e ) => /^\d+$/.test( String( e.words ).trim() ) );
-		const [ label, desc ] = leaves.filter( ( e ) => e !== num );
 		num && add( 'drawerLinkNumColour', hex( inkOf( num, byKey ) ), `${ num.key } number` );
 		num && sizeRows( 'drawerLinkNum', num, `${ num.key } number` ).forEach( ( row ) => add( ...row ) );
-		num && add( 'drawerLinkNumFontFamily', num.resolved?.[ AT ]?.[ 'font-family' ], `${ num.key } number` );
 		num && add( 'drawerLinkNumFontWeight', num.resolved?.[ AT ]?.[ 'font-weight' ], `${ num.key } number` );
 		label && add( 'drawerLinkLabelColour', hex( inkOf( label, byKey ) ), `${ label.key } label` );
 		label && sizeRows( 'drawerLinkLabel', label, `${ label.key } label` ).forEach( ( row ) => add( ...row ) );
@@ -125,22 +258,33 @@ export function drawerLook( { panelCopy, tree, nodes, panel, snapshot, records =
 	// The feature card: its ground, and the colour of its last line of words outside a link inside it (the description under
 	// the title, not a call-to-action's words).
 	const card = at( own( 'sgs/mega-aside' ) )?.find( ground );
+	const linked = ( e ) => {
+		for ( let x = byKey.get( e.parentKey ); x && x !== card; x = byKey.get( x.parentKey ) ) {
+			if ( 'a' === x.tag ) {
+				return true;
+			}
+		}
+		return 'a' === e.tag && e !== card;
+	};
+	const last = card ? worded( below( card ) ).filter( ( e ) => ! linked( e ) ).at( -1 ) : undefined;
 	if ( card ) {
 		add( 'drawerCardBg', hex( ground( card ).colour ), `${ card.key } ground` );
-		const linked = ( e ) => {
-			for ( let x = byKey.get( e.parentKey ); x && x !== card; x = byKey.get( x.parentKey ) ) {
-				if ( 'a' === x.tag ) {
-					return true;
-				}
-			}
-			return 'a' === e.tag && e !== card;
-		};
-		const last = worded( below( card ) ).filter( ( e ) => ! linked( e ) ).at( -1 );
 		last && add( 'drawerCardDescColour', hex( inkOf( last, byKey ) ), `${ last.key } description` );
 	}
-	// The card's link drawn as a filled button (its own ground, the words on it): the drawer paints that link's ground and words in its
-	// own colours; the button's shape (padding, corners) is the button's own tiers (lib/apply-chrome-drawer-grid.mjs::drawerButtonRule).
-	const link = card && below( card ).find( ( e ) => 'a' === e.tag && String( e.words ?? '' ).trim() && ground( e )?.colour );
+	// The card's link drawn as a filled button (its own ground, the words on it), or, on a card that is one link, as a filled box with no
+	// words outside the picture (an arrow in a gold circle): the drawer paints that link's ground and words or arrow in its own colours; the
+	// button's shape (padding, corners) is the button's own tiers (lib/apply-chrome-drawer-grid.mjs::drawerButtonRule).
+	// A box in the picture's frame (the picture itself, an overlay or badge beside it) is part of the picture, not the link.
+	const pictured = ( e ) => {
+		for ( let x = e; x && x !== card; x = byKey.get( x.parentKey ) ) {
+			if ( [ x, ...below( x ) ].some( ( c ) => MEDIA.test( c.tag ) ) ) {
+				return true;
+			}
+		}
+		return false;
+	};
+	const link = card && ( below( card ).find( ( e ) => 'a' === e.tag && String( e.words ?? '' ).trim() && ground( e )?.colour )
+		?? ( 'a' === card.tag ? below( card ).find( ( e ) => wordless( e, below ) && ground( e )?.colour && ! pictured( e ) ) : undefined ) );
 	link && add( 'drawerCardLinkBg', hex( ground( link ).colour ), `${ link.key } ground` );
 	link && add( 'drawerCardLinkColour', hex( inkOf( link, byKey ) ), `${ link.key } words` );
 	// The link's hover look (on a touch screen the pressed look): the ground its hover record moves to and the colour its `style-hover`
@@ -165,7 +309,13 @@ export function drawerLook( { panelCopy, tree, nodes, panel, snapshot, records =
 	const aside = at( own( 'sgs/mega-aside' ) )?.[ 0 ];
 	aside && stackedOverlay( aside, below ) && add( 'drawerCardLayout', 'stacked-overlay', `${ aside.key } picture with its tag over it, round link` );
 	// The card's tag: the worded element laid over its picture. Its corners, when all four are alike (a pill is 999px).
-	const tag = aside && below( aside ).find( ( e ) => ! wordless( e, below ) && /^(?:absolute|fixed)$/.test( declared( e.attrs?.style, 'position' ) ?? '' ) );
+	// The card's pieces as the skeleton names them (a node's `slot`: `media + tag`, `title, desc, arrow`, `tag`, `cta`): the words of the
+	// node holding a named piece.
+	const asideNode = own( 'sgs/mega-aside' );
+	const slotWords = ( piece ) => ( asideNode ? nodes.slice( asideNode.index + 1, asideNode.last + 1 ) : [] )
+		.filter( ( n ) => String( n.slot ?? '' ).split( /\s*[,+]\s*/ ).includes( piece ) )
+		.flatMap( ( n ) => at( n ) ?? [] ).flatMap( ( e ) => worded( [ e, ...below( e ) ] ) );
+	const tag = aside && ( below( aside ).find( ( e ) => ! wordless( e, below ) && /^(?:absolute|fixed)$/.test( declared( e.attrs?.style, 'position' ) ?? '' ) ) ?? slotWords( 'tag' )[ 0 ] );
 	const corners = tag && [ 'top-left', 'top-right', 'bottom-right', 'bottom-left' ].map( ( c ) => tag.resolved?.[ AT ]?.[ `border-${ c }-radius` ] );
 	corners?.every( ( c ) => c && c === corners[ 0 ] && px( c ) > 0 ) && add( 'drawerCardTagRadius', corners[ 0 ], `${ tag.key } corners` );
 	// The link group's own padding in the drawer (the tablet and mobile tiers, the widths the drawer shows), kept beside the
@@ -187,6 +337,34 @@ export function drawerLook( { panelCopy, tree, nodes, panel, snapshot, records =
 	border && 'sgs/gallery' === gallery.b && add( 'drawerTileBorderColour', hex( border ), `${ tile.key } border` );
 	const tileGround = tile && ( ground( tile )?.colour ?? COLOUR.exec( declared( tile.attrs?.style, 'background' ) ?? '' )?.[ 1 ] );
 	tileGround && add( 'drawerTileBg', hex( tileGround ), `${ tile.key } ground` );
+	// A link row that ends in a drawing and no words (an arrow) draws the block's row arrow, in the colour of the drawing's words faded by
+	// the opacity the drawing's box states (`opacity: var(--la, .4)` is 0.4 at rest).
+	const end = row && inside.filter( ( e ) => e.parentKey === row.key ).at( -1 );
+	if ( end && wordless( end, below ) && [ end, ...below( end ) ].some( ( e ) => e.drawnLead || 'svg' === e.tag ) ) {
+		add( 'drawerLinkTrailingIcon', 'arrow', `${ end.key } a drawing at the row's end` );
+		const ink = parseColour( inkOf( end, byKey ) ?? '' );
+		const fade = Number( /^(?:var\([^,]+,\s*)?([\d.]+)\)?$/.exec( declared( end.attrs?.style, 'opacity' ) ?? '' )?.[ 1 ] ?? 1 );
+		ink && add( 'drawerLinkTrailingColour', hex( toHex( { ...ink, a: ink.a * fade } ) ), `${ end.key } arrow colour` );
+	}
+	// The card's title: the first words of the piece the skeleton names its title, outside the tag.
+	const title = slotWords( 'title' ).find( ( e ) => e !== tag );
+	// The rest of each part's look the framework database places on it, where the copy states it: the card's padding and gap sit on
+	// the box that holds its words, so the card is read, then that box.
+	const body = title && ( () => {
+		for ( let x = byKey.get( title.parentKey ); x && x !== card; x = byKey.get( x.parentKey ) ) {
+			if ( declarations( x ).some( ( [ p ] ) => /^(?:padding|gap)/.test( p ) ) ) {
+				return x;
+			}
+		}
+		return null;
+	} )();
+	const parts = {
+		drawer: [ shell ], drawerLinks: [ row ], drawerLinkNumber: [ num ], drawerLinkLabel: [ label ], drawerLinkDesc: [ desc ],
+		drawerCard: [ card, body ], drawerCardTag: [ tag ], drawerCardTitle: [ title ], drawerCardDesc: [ last ], drawerCardLink: [ link ], drawerTiles: [ tile ],
+	};
+	const placed = placedLook( { parts, rows, names, snapshot, byKey, top: panelCopy, written: new Set( out.map( ( [ attr ] ) => attr ) ) } );
+	placed.writes.forEach( ( w ) => add( ...w ) );
+	refused.push( ...placed.refused );
 	return out;
 }
 
@@ -262,7 +440,9 @@ export function drawerLookRule( ctx ) {
 	if ( ! panelCopy ) {
 		return [ { status: 'no-setting', prop: 'drawer look', why: `${ ctx.target.tpl } the draft's drawer holds no panel copy ${ order } of Root/${ panel.lo }` } ];
 	}
-	return drawerLook( { panelCopy, tree, nodes, panel, snapshot: ctx.snapshot, records: ctx.recordsIndex } ).map( ( [ attr, value, what, merge ] ) => settle( { prop: attr, why: `${ ctx.target.tpl } the draft's drawer panel ${ panelCopy.key } paints ${ attr } ${ JSON.stringify( value ) } (${ what })`, saved: ctx.saved, writes: [ { attr, value, ...( merge ? { merge } : {} ) } ] } ) );
+	const refused = [];
+	const looks = drawerLook( { panelCopy, tree, nodes, panel, snapshot: ctx.snapshot, records: ctx.recordsIndex, ...panelRows( ctx.db ), refused } ).map( ( [ attr, value, what, merge ] ) => settle( { prop: attr, why: `${ ctx.target.tpl } the draft's drawer panel ${ panelCopy.key } paints ${ attr } ${ JSON.stringify( value ) } (${ what })`, saved: ctx.saved, writes: [ { attr, value, ...( merge ? { merge } : {} ) } ] } ) );
+	return [ ...looks, ...refused.map( ( why ) => ( { status: 'no-setting', prop: why.split( ':' )[ 0 ], why: `${ ctx.target.tpl } the draft's drawer panel ${ panelCopy.key }: ${ why }` } ) ) ];
 }
 
 // A desktop text block of a mega panel the draft's drawer copy of that panel draws no counterpart for: the clone's drawer shows the

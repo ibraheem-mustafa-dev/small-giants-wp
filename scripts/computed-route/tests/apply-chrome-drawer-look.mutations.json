@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "lib/apply-chrome-drawer-look.mjs",
-		"find": "const last = worded( below( card ) ).filter( ( e ) => ! linked( e ) ).at( -1 );",
-		"replace": "const last = worded( below( card ) ).at( -1 );",
+		"find": "const last = card ? worded( below( card ) ).filter( ( e ) => ! linked( e ) ).at( -1 ) : undefined;",
+		"replace": "const last = card ? worded( below( card ) ).at( -1 ) : undefined;",
 		"why": "a call to action's words are read as the card description"
 	},
 	{
@@ -232,5 +232,137 @@
 		"find": "tablet && mobile && add( 'groupPadding', { tablet, mobile }, `${ group.key } padding`, 'deep' );",
 		"replace": "tablet && mobile && add( 'groupPadding', { tablet, mobile }, `${ group.key } padding` );",
 		"why": "the desktop tier is overwritten"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "return em && size ? `${ Number( em[ 1 ] ) * size }px` : v;",
+		"replace": "return v;",
+		"why": "an em length is passed on unconverted"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "return `${ Number( v ) * size }px`;",
+		"replace": "return v;",
+		"why": "a unitless line height is passed on unconverted"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "Object.entries( { 'top-left': tl, 'top-right': tr, 'bottom-right': br, 'bottom-left': bl } ).forEach( ( [ c, len ] ) => fill( `border-${ c }-radius`, len ) );",
+		"replace": "",
+		"why": "declared corners are not split into the four the reader reads"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "Object.entries( sidesOf( v ) ).forEach( ( [ side, len ] ) => fill( `${ p }-${ side }`, len ) );",
+		"replace": "",
+		"why": "a declared padding is not split into its sides"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "fill( 'column-gap', column );",
+		"replace": "",
+		"why": "a declared gap gives no column gap"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "if ( INHERITED.has( p ) && ! stated.has( p ) ) {",
+		"replace": "if ( false ) {",
+		"why": "an ancestor's declared text style is not handed down"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "return { styles, states: ( prop ) => [ ...stated ].some( ( p ) => statedBy( prop ).test( p ) ) };",
+		"replace": "return { styles, states: () => true };",
+		"why": "every property counts as stated"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "return null != t && t === b ? { prop: `${ axis[ 1 ] }-top`, value: t } : null;",
+		"replace": "return null != t ? { prop: `${ axis[ 1 ] }-top`, value: t } : null;",
+		"why": "a block-axis pair is read from the top side even where the bottom differs"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "if ( ! prop || row.css_state || ! parts[ row.css_element ] || written.has( row.attr_name ) || ! /^drawer/.test( row.attr_name ) ) {",
+		"replace": "if ( ! prop || ! parts[ row.css_element ] || written.has( row.attr_name ) ) {",
+		"why": "a state's or a non-drawer setting is read"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "refused.push( `${ row.attr_name }: ${ set.why } (${ el.key })` );\n\t\t\tcontinue;",
+		"replace": "continue;",
+		"why": "a refusal is dropped silently"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "const placed = placedLook( { parts, rows, names, snapshot, byKey, top: panelCopy, written: new Set( out.map( ( [ attr ] ) => attr ) ) } );",
+		"replace": "const placed = { writes: [], refused: [] };",
+		"why": "the placed reads never run"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "rowsByDb.has( db ) || rowsByDb.set( db, blockRows( block, db ) );\n\treturn rowsByDb.get( db );",
+		"replace": "return { rows: [], names: new Set() };",
+		"why": "the database's settings are never read"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "drawerCard: [ card, body ]",
+		"replace": "drawerCard: [ card ]",
+		"why": "the box holding the card's words is not read for its padding and gap"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "if ( declarations( x ).some( ( [ p ] ) => /^(?:padding|gap)/.test( p ) ) ) {",
+		"replace": "if ( false ) {",
+		"why": "no box holding the card's words is found"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "const title = slotWords( 'title' ).find( ( e ) => e !== tag );",
+		"replace": "const title = slotWords( 'title' )[ 0 ];",
+		"why": "the tag's words can be the title"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "?? slotWords( 'tag' )[ 0 ] );",
+		"replace": "?? undefined );",
+		"why": "a tag the skeleton names is not read"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": ".filter( ( n ) => String( n.slot ?? '' ).split( /\\s*[,+]\\s*/ ).includes( piece ) )",
+		"replace": ".filter( ( n ) => String( n.slot ?? '' ) === piece )",
+		"why": "a node naming several pieces holds none of them"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "if ( [ x, ...below( x ) ].some( ( c ) => MEDIA.test( c.tag ) ) ) {",
+		"replace": "if ( MEDIA.test( x.tag ) ) {",
+		"why": "a box beside the picture in its frame is taken as the link"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "?? ( 'a' === card.tag ? below( card ).find( ( e ) => wordless( e, below ) && ground( e )?.colour && ! pictured( e ) ) : undefined ) );",
+		"replace": "?? undefined );",
+		"why": "a card that is one link has no link look"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "if ( end && wordless( end, below ) && [ end, ...below( end ) ].some( ( e ) => e.drawnLead || 'svg' === e.tag ) ) {",
+		"replace": "if ( end ) {",
+		"why": "any row end draws the arrow"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "ink && add( 'drawerLinkTrailingColour', hex( toHex( { ...ink, a: ink.a * fade } ) ), `${ end.key } arrow colour` );",
+		"replace": "ink && add( 'drawerLinkTrailingColour', hex( toHex( ink ) ), `${ end.key } arrow colour` );",
+		"why": "the arrow's fade is dropped"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "return [ ...looks, ...refused.map(",
+		"replace": "return [ ...looks, ...[].map(",
+		"why": "the rule reports no refusal"
 	}
 ]
