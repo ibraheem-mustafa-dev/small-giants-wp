@@ -1,19 +1,19 @@
 [
  {
   "file": "lib/fill-read-collect.mjs",
-  "find": "if ( j.own || [ ...el.childNodes ].some( ( c ) => ( 3 === c.nodeType || filledIn( c ) ) && '' !== c.textContent.trim() ) ) {",
+  "find": "if ( j.own || direct ) {",
   "replace": "if ( j.own ) {",
   "why": "a paragraph beside a bold lead-in takes the lead-in's weight"
  },
  {
   "file": "lib/fill-read-collect.mjs",
-  "find": "if ( j.own || [ ...el.childNodes ].some( ( c ) => ( 3 === c.nodeType || filledIn( c ) ) && '' !== c.textContent.trim() ) ) {",
-  "replace": "if ( j.own || [ ...el.childNodes ].some( ( c ) => 3 === c.nodeType ) ) {",
+  "find": "const direct = [ ...el.childNodes ].some( ( c ) => ( 3 === c.nodeType || filledIn( c ) ) && '' !== c.textContent.trim() );",
+  "replace": "const direct = [ ...el.childNodes ].some( ( c ) => 3 === c.nodeType );",
   "why": "whitespace between child elements counts as words of its own"
  },
  {
   "file": "lib/fill-read-collect.mjs",
-  "find": "if ( j.own || [ ...el.childNodes ].some( ( c ) => ( 3 === c.nodeType || filledIn( c ) ) && '' !== c.textContent.trim() ) ) {",
+  "find": "if ( j.own || direct ) {",
   "replace": "if ( true ) {",
   "why": "every element reads its own look, a link wrapping a styled label too"
  },
@@ -28,5 +28,11 @@
   "find": " && ! c.hasAttribute( 'data-dc-tpl' );",
   "replace": ";",
   "why": "a span the draft draws counts as the element's own words"
+ },
+ {
+  "file": "lib/fill-read-collect.mjs",
+  "find": "snap.directText = direct;",
+  "replace": "snap.directText = true;",
+  "why": "every element read for its own look holds its words directly"
  }
 ]

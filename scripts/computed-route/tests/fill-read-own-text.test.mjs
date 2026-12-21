@@ -62,3 +62,14 @@ test( 'negative control: a span the draft itself draws is no filled-in word, wha
 	assert.equal( weight( '6:' ), '700' );
 	assert.equal( read.widths[ 1440 ][ '6:' ].textLines, undefined );
 } );
+
+// `words` and `textLines` of an element read for its own look cover the elements inside it; `directText` is whether the words sit in the
+// element itself (lib/fill-text-home.mjs::textOpen judges a block's root by it).
+test( 'MUST FAIL: directText tells words in the element from words of the elements inside it', () => {
+	const main = read.widths[ 1440 ][ '0:' ];
+	assert.ok( main.textLines >= 1, 'the container is read for its own look, so its text lines cover what is inside it' );
+	assert.equal( main.directText, false, 'no text node sits directly in the container' );
+	assert.equal( read.widths[ 1440 ][ '1:' ].directText, true, 'the paragraph holds its own words' );
+	assert.equal( read.widths[ 1440 ][ '4:' ].directText, true, 'a value the draft fills in is the element\'s own' );
+	assert.equal( read.widths[ 1440 ][ '2:' ].directText, undefined, 'a link read by its first text records neither' );
+} );

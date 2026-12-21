@@ -650,8 +650,12 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 		// `{{ value }}`: support.js, `sc-interp`) paints its own text, whatever its first text is: `<p><b>Lead:</b> the rest</p>` is
 		// the paragraph's look, never the bold lead-in's.
 		const filledIn = ( c ) => 1 === c.nodeType && 'sc-interp' === c.getAttribute( 'class' ) && ! c.hasAttribute( 'data-dc-tpl' );
-		if ( j.own || [ ...el.childNodes ].some( ( c ) => ( 3 === c.nodeType || filledIn( c ) ) && '' !== c.textContent.trim() ) ) {
+		const direct = [ ...el.childNodes ].some( ( c ) => ( 3 === c.nodeType || filledIn( c ) ) && '' !== c.textContent.trim() );
+		if ( j.own || direct ) {
 			const cs = getComputedStyle( el );
+			// Whether the words are the element's own (a text node or a filled-in value directly inside it), where `words` and `textLines`
+			// also cover the words of the elements inside it when the read was asked for the element's own look (lib/fill-text-home.mjs).
+			snap.directText = direct;
 			// The lines its text renders on (`textLines`): each text node's line boxes, a box starting below the line before it opening
 			// a new line (lib/fill-centred-line.mjs centres one line only).
 			const boxes = [];

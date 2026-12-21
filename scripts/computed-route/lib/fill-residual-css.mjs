@@ -30,7 +30,8 @@
 // a tier); a value the snapshot carries as a token is written as that token's reference (a palette colour, a font family, a
 // font size or spacing preset of the same px).
 import { ownedBySetting, paintedByHeld, heldStatesFor } from './fill-residual-owned.mjs';
-import { textHome, textLeak } from './fill-text-home.mjs';
+import { textHome, textLeak, textOpen } from './fill-text-home.mjs';
+import { statesInitialOnly } from './fill-part-pairing.mjs';
 import { inheritPins, pinThroughSetting, settingPins, nests } from './fill-inherit-pin.mjs';
 import { opensOrCloses } from './fill-open-machinery.mjs';
 import { isCssProperty, canonicalName, initialOf, isInherited, longhandsOf, paintedProps } from './css-families.mjs';
@@ -634,7 +635,18 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 		// the block's merged look holds parts only some nodes print (a layer's own picture), and a part this node never prints
 		// is no same-box home for the row (lib/fill-same-box.mjs::calSameBox).
 		const at = rowTarget( { nodes, flat, refOf }, row );
-		const { cls, cause } = classifyRow( row, { calFor: ( block ) => calFor( block, at?.rec ?? null ), db, positionAt: ( w ) => reads.widths?.[ w ]?.[ at?.target.id ]?.position ?? null } );
+		const classed = classifyRow( row, { calFor: ( block ) => calFor( block, at?.rec ?? null ), db, positionAt: ( w ) => reads.widths?.[ w ]?.[ at?.target.id ]?.position ?? null } );
+		// An inherited text property read on the root, refused only because the setting that paints it sits on a part below the root,
+		// is still the root's own value for every text of the block no setting holds (a separator glyph beside the messages): when a part
+		// that prints text keeps neither a setting nor the draft's value by default, it is the root's rule to write, and the row is
+		// judged below like any other root text rule (lib/fill-text-home.mjs::textHome). A value that is the property's initial one
+		// (`letter-spacing: normal`) states nothing, and a line height is judged by its own guards (a px read of `normal` is no value
+		// the draft states), so neither is promoted.
+		const textProp = canonicalName( row.property );
+		const rootText = 'route' === classed.cls && at && '' === ( row.slot ?? '' ) && ! row.state && 'line-height' !== textProp && /^(?:unpaired-part|reach-only):/.test( String( row.reason ?? '' ) )
+			&& ! statesInitialOnly( textProp, statedValues( row ) )
+			&& textOpen( { db, rec: at.rec, node: flat[ at.rec.index ], reads, target: at.target, cal: calFor( at.rec.name, at.rec ), prop: textProp } )?.unheld.length > 0;
+		const { cls, cause } = rootText ? { cls: 'residual', cause: 'text: a part of the block prints text no setting of it holds and that shows the draft\'s value only through the root' } : classed;
 		out.classes[ cls ]++;
 		const key = `${ cls }: ${ cause.split( ':' )[ 0 ] }`;
 		out.causes[ key ] = ( out.causes[ key ] || 0 ) + 1;
