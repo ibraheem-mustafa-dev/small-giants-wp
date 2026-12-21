@@ -178,7 +178,7 @@ export function routeHandlersOf( { roleRoutes, goRoutes = new Map() } ) {
 // the client's own entries, so a run reads a part-look surface on another surface's draft page (Fill reads the shop card's rules
 // on the product page's related cards, lib/fill-part-look-modes.mjs). derive: open a surface the client's part-look.json does not
 // describe from the draft's own facts (lib/part-look-opening.mjs: the route intake read, the documented states of its overlays).
-export async function runPartLook( { client, repo = REPO, entries = {}, nodeParts = {}, derive = false, surfaces: wanted = SURFACES, site = null, compare = false, verify = false, seed = null, login = null, shots = true, out = null, headed = false, log = ( m ) => console.log( m ) } ) {
+export async function runPartLook( { readCache = null, client, repo = REPO, entries = {}, nodeParts = {}, derive = false, surfaces: wanted = SURFACES, site = null, compare = false, verify = false, seed = null, login = null, shots = true, out = null, headed = false, log = ( m ) => console.log( m ) } ) {
 	if ( ( compare || verify ) && ! site ) {
 		throw new Error( `${ verify ? '--verify' : '--compare' } needs --site <scratch copy>` );
 	}
@@ -381,7 +381,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, nodePart
 					cfg = { ...cfg, ...way, ...( chosen.opener ? { opener: chosen.opener } : {} ), ...( emptied?.opener ? { emptyOpener: emptied.opener } : {} ) };
 				}
 			}
-			const got = await guarded( () => readParts( { draftDir: path.resolve( repo, entry.draftDir ), files: [ cfg.file ?? mainFile, ...also ], spec, names: Object.keys( spec.parts ), pages, config: cfg.route || cfg.init || cfg.empty || cfg.opener || cfg.emptyOpener || cfg.clicks ? cfg : null, hover: hoverPartsOf( blockRowsOf, builtin ), states: stateRows, stacks: ( modesData.blocks?.[ loc.block ]?.rules || [] ).flatMap( ( r ) => ( r.from?.stackBelow ? [ r.from.stackBelow ] : [] ) ), headed, log } ) );
+			const got = await guarded( () => readParts( { cache: readCache, draftDir: path.resolve( repo, entry.draftDir ), files: [ cfg.file ?? mainFile, ...also ], spec, names: Object.keys( spec.parts ), pages, config: cfg.route || cfg.init || cfg.empty || cfg.opener || cfg.emptyOpener || cfg.clicks ? cfg : null, hover: hoverPartsOf( blockRowsOf, builtin ), states: stateRows, stacks: ( modesData.blocks?.[ loc.block ]?.rules || [] ).flatMap( ( r ) => ( r.from?.stackBelow ? [ r.from.stackBelow ] : [] ) ), headed, log } ) );
 			if ( ! got ) {
 				continue;
 			}

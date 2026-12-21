@@ -128,6 +128,13 @@ export function jobsFor( nodes ) {
 	} ) ) );
 }
 
+// The jobs of one read of the draft: every target (`jobs`, with the elements of a node drawn from width alternatives, lib/fill-read-alternates.mjs),
+// and those plus the stand-in blocks' elements, which the read stamps as their own and reads nothing at (`stamped`, lib/region-stand-in.mjs).
+export function readJobs( nodes ) {
+	const jobs = [ ...jobsFor( nodes ), ...alternateJobs( nodes ) ];
+	return { jobs, stamped: [ ...jobs, ...standInJobs( nodes ) ] };
+}
+
 const REVEAL_SLOT = 'revealed-read';
 
 // The targets only a draft state shows (each job's `reveal`, { component, keys }: an accordion's answer when the draft opens
@@ -317,13 +324,10 @@ export async function withDraftPage( { url, open = null, width = 1440, external 
 // draft to load anything beyond its own origin (off by default, so a read is the same offline). branches: the data branches
 // the surface's inventory read (lib/fill-data-branches.mjs::branchesShown), shown on every page before it is read. marksOf( node, slot, state ):
 // the paint properties the node's block can hold as a marked row's look (lib/fill-odd-row.mjs::markedProps); none given, no row is taken as marked.
-export async function readDraft( { url, nodes, open = null, headless = true, sweep = true, external = false, mirror = {}, states = [], logicRows = [], currentGroups = [], currentAttr = { keys: [], pages: [], rootComponent: null }, opener = null, branches = [], marksOf = () => [], log = () => {} } ) {
+export async function readDraft( { url, nodes, open = null, headless = true, sweep = true, external = false, mirror = {}, states = [], logicRows = [], currentGroups = [], currentAttr = { keys: [], pages: [], rootComponent: null }, opener = null, branches = [], marksOf = () => [], trouble = [], log = () => {} } ) {
 	const { chromium, devices } = await loadChromium();
 	const origin = new URL( url ).origin;
-	// A node drawn from width alternatives reads each alternative's element too (lib/fill-read-alternates.mjs).
-	const jobs = [ ...jobsFor( nodes ), ...alternateJobs( nodes ) ];
-	// The read also stamps each stand-in block's element as its own (lib/region-stand-in.mjs), reading nothing there.
-	const stamped = [ ...jobs, ...standInJobs( nodes ) ];
+	const { jobs, stamped } = readJobs( nodes );
 	const browser = await chromium.launch( { headless, args: [ '--hide-scrollbars' ] } );
 	const result = { origin, widths: {}, declared: {}, declaredWritten: {}, sweep: {}, states: {}, failures: [], ...( opener ? { opener: { widths: {}, controls: {} } } : {} ) };
 	const aborted = new Set();
@@ -331,6 +335,7 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 	const flexItems = {};
 	try {
 		for ( const width of [ ...new Set( [ ...READ_WIDTHS, ...FLUID_WIDTHS ] ) ] ) {
+			const widthFrom = Date.now();
 			const full = READ_WIDTHS.includes( width );
 			// A state with no usable key is refused before any page opens (lib/fill-open.mjs::stateOpener's `refused`).
 			const refusedAll = opener && ! opener.state;
@@ -352,7 +357,10 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 			const cdpRevealed = full && jobs.some( ( j ) => j.reveal ) ? await openDevtools( page ) : null;
 			const revealed = await readRevealed( { page, cdp: cdpRevealed, jobs, props: full ? PROPS : LENGTH_PROPS, pseudo: full ? PSEUDO_PROPS : null, log } );
 			Object.assign( result.widths[ width ], revealed.widths );
-			revealed.unreached.forEach( ( u ) => log( `read ${ width }px: ${ u.ids.join( ', ' ) } not read: ${ u.reason }` ) );
+			revealed.unreached.forEach( ( u ) => {
+				trouble.push( `read ${ width }px: ${ u.ids.join( ', ' ) } not read` );
+				log( `read ${ width }px: ${ u.ids.join( ', ' ) } not read: ${ u.reason }` );
+			} );
 			// A width that resolves none is legitimate when the surface is hidden there by design; it is a failure when the route
 			// aborted a request (the draft's runtime never loaded), or when every width resolves none.
 			if ( jobs.length && jobs.every( ( j ) => result.widths[ width ][ j.id ]?.missing ) ) {
@@ -382,6 +390,7 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 						reason ??= 'the devtools read found no element where the computed read found one';
 						log( `declared read failed for ${ j.id } at ${ width }px (its declared values are not judged there): ${ reason }` );
 						result.failures.push( { id: j.id, owner: j.owner, width, read: 'declared', reason } );
+						trouble.push( `declared read of ${ j.id } at ${ width }px failed` );
 					}
 					result.declared[ width ][ j.id ] = own;
 					Object.keys( written ).length && ( result.declaredWritten[ width ][ j.id ] = written );
@@ -451,7 +460,7 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 					}
 				}
 			}
-			log( `read ${ width }px: ${ Object.values( result.widths[ width ] ).filter( ( s ) => ! s.missing ).length } of ${ jobs.length } targets` );
+			log( `read ${ width }px: ${ Object.values( result.widths[ width ] ).filter( ( s ) => ! s.missing ).length } of ${ jobs.length } targets (${ ( ( Date.now() - widthFrom ) / 1000 ).toFixed( 1 ) } s)` );
 			await ctx.close();
 		}
 		if ( jobs.length && emptyWidths.length === new Set( [ ...READ_WIDTHS, ...FLUID_WIDTHS ] ).size ) {
@@ -479,6 +488,7 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 		// A leading marker drawn as a glyph gives its painted colour, not the svg's transparent background (lib/fill-glyph-marker.mjs).
 		glyphMarkerColour( result, jobs );
 		if ( sweep && ! ( opener && ! opener.state ) ) {
+			const sweepFrom = Date.now();
 			const { ctx, page } = await openPage( browser, devices, { url, open, opener, width: 1440, origin, external, mirror, branches } );
 			for ( const width of SWEEP_WIDTHS ) {
 				await page.setViewportSize( { width, height: 900 } );
@@ -492,7 +502,7 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 					}
 				}
 			}
-			log( `swept ${ SWEEP_WIDTHS.length } widths` );
+			log( `swept ${ SWEEP_WIDTHS.length } widths (${ ( ( Date.now() - sweepFrom ) / 1000 ).toFixed( 1 ) } s)` );
 			await ctx.close();
 		}
 	} finally {

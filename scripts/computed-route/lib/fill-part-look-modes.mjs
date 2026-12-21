@@ -326,7 +326,7 @@ export async function partLookModeWrites( o ) {
 	let report;
 	try {
 		const run = o.run ?? ( await import( '../part-look.mjs' ) ).runPartLook;
-		( { report } = await run( { client: o.client, repo: o.repo, derive: true, entries: Object.fromEntries( keys.map( ( k ) => [ k, o.entry ] ) ), surfaces: wanted.map( ( w ) => w.surface ), nodeParts: nodePartsOf( { wanted, locators, nodes: o.nodes } ), out: o.out, shots: false, log: o.log ?? ( () => {} ) } ) );
+		( { report } = await run( { readCache: o.readCache ?? null, client: o.client, repo: o.repo, derive: true, entries: Object.fromEntries( keys.map( ( k ) => [ k, o.entry ] ) ), surfaces: wanted.map( ( w ) => w.surface ), nodeParts: nodePartsOf( { wanted, locators, nodes: o.nodes } ), out: o.out, shots: false, log: o.log ?? ( () => {} ) } ) );
 	} catch ( e ) {
 		return { ...empty, notes: [ `part-look (${ wanted.map( ( w ) => w.surface ).join( ', ' ) }): the draft read failed, so no mode setting is written: ${ String( e.message || e ).split( '\n' )[ 0 ] }` ] };
 	}

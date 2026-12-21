@@ -21,7 +21,7 @@
 // A layout surface's post is the site's own, never the id surfaces.json recorded on another copy (lib/layout-posts.mjs, FR-48-55): prepareSite resolves it.
 //   node scripts/computed-route/site-run.mjs <client> --site <target> [--only a,b]
 //        [--stages inventory,propose,fill,build,toast,solve,apply,walk[,verify]] [--jobs N] [--widths 1440,768,375] [--live-base <url>] [--with-content]
-//        [--fresh-draft] [--no-copies] [--strict]
+//        [--fresh-draft] [--rerun-reads] [--no-copies] [--strict]
 // --site is the only site the run reads or writes (prepareSite): every surfaces.json entry moves onto it, its address is the live
 // address (--live-base overrides it), and a protected site, a site with other post ids than the surfaces' and a scratch copy
 // (`local-mediatest*`) in a main checkout are refused before any stage. The run stops before any stage, naming the file and how to
@@ -61,6 +61,9 @@
 // stage after apply, tools/clone-ledger.mjs on the built page with that file, writing ledger.json and LEDGER.md beside it.
 // The walk stage reuses the draft side an earlier run kept (sites/<client>/build/qa/parity/draft-cache/<surface>.json, keyed by the
 // draft's files, the walker's code and the config's draft side: lib/site-run-walk.mjs); --fresh-draft walks the draft afresh.
+// The Fill stage likewise reuses the browser reads an earlier Fill saved (sites/<client>/build/qa/fill-reads/<surface>.json, keyed by the draft's files,
+// the reading code and what is asked: lib/fill-read-cache.mjs, FR-48-120), and says per read in its log whether it reused or read fresh and why;
+// --rerun-reads makes every Fill read the draft again.
 // Output: sites/<client>/build/qa/site-run/<stamp>/status.json (rewritten after every stage), run.json (lib/site-run-timing.mjs::openRunRecord:
 // what the run was asked to do, when it started and ended) and <surface>.<stage>.log.
 // Inventory, propose, Fill, Solve and walks run several surfaces at once: as many as the machine has room for (lib/worker-pool.mjs: three to start
@@ -485,7 +488,7 @@ async function siteRun( argv, openRecord ) {
 	const flag = ( n, d = null ) => ( argv.includes( n ) ? argv[ argv.indexOf( n ) + 1 ] : d );
 	const site = flag( '--site' );
 	if ( ! client || ! site ) {
-		throw new Error( 'usage: site-run.mjs <client> --site <target> [--only a,b] [--stages inventory,propose,fill,build,toast,solve,apply,walk[,verify]] [--jobs N] [--widths 1440,768,375] [--live-base <url>] [--with-content] [--fresh-draft] [--no-copies] [--strict] [--allow-missing-paint sgs/a,sgs/b]' );
+		throw new Error( 'usage: site-run.mjs <client> --site <target> [--only a,b] [--stages inventory,propose,fill,build,toast,solve,apply,walk[,verify]] [--jobs N] [--widths 1440,768,375] [--live-base <url>] [--with-content] [--fresh-draft] [--rerun-reads] [--no-copies] [--strict] [--allow-missing-paint sgs/a,sgs/b]' );
 	}
 	const stages = ( flag( '--stages' ) || ALL_STAGES.join( ',' ) ).split( ',' );
 	if ( unknownStages( stages ).length ) {
@@ -507,6 +510,8 @@ async function siteRun( argv, openRecord ) {
 	const withContent = argv.includes( '--with-content' );
 	// --fresh-draft: the walk reads the draft afresh instead of reusing the draft side an earlier run kept (lib/site-run-walk.mjs).
 	const freshDraft = argv.includes( '--fresh-draft' );
+	// --rerun-reads: each Fill reads the draft in the browser again instead of taking its saved reads (lib/fill-read-cache.mjs).
+	const rerunReads = argv.includes( '--rerun-reads' );
 	const build = path.join( REPO, 'sites', client, 'build' );
 	const { surfaces, base, target } = prepareSite( { site, surfaces: readJson( path.join( build, 'surfaces.json' ) ), targets: readTargets(), repo: REPO, liveOverride, only, client, layout: stages.some( ( st ) => POST_STAGES.includes( st ) ) ? null : false } );
 	// A layout row's id is the post its surface now names on this site, so the row and its surface name one post (the active pointer, the openers).
@@ -722,7 +727,7 @@ async function siteRun( argv, openRecord ) {
 		if ( ! await step( 'fill', async () => {
 			const fillUrl = await liveDraftUrl( entry, draftUrl );
 			const tail = await exec( 'fill', 'node', [ 'scripts/computed-route/fill.mjs', '--client', client, '--surface', key,
-				'--skeleton', path.relative( REPO, p.skeleton ), '--draft-url', fillUrl, '--live-url', liveUrl, ...( livePrime ? [ '--live-prime', JSON.stringify( livePrime ) ] : [] ), '--site', site, '--allow-external', '--out', path.relative( REPO, out ), '--run-ledger', ledger.file, ...allowMissingPaintArgs( allowMissingPaint ) ] );
+				'--skeleton', path.relative( REPO, p.skeleton ), '--draft-url', fillUrl, '--live-url', liveUrl, ...( livePrime ? [ '--live-prime', JSON.stringify( livePrime ) ] : [] ), '--site', site, '--allow-external', ...( rerunReads ? [ '--rerun-reads' ] : [] ), '--out', path.relative( REPO, out ), '--run-ledger', ledger.file, ...allowMissingPaintArgs( allowMissingPaint ) ] );
 			// A state that never rendered is an opener failure, not a Fill that happened to run.
 			const opened = path.join( out, 'opener.json' );
 			const o = fs.existsSync( opened ) ? readJson( opened ) : null;

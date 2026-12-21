@@ -3,9 +3,10 @@
 // element it copies) to a tree resolved root-down in one pass, before anything is built.
 //   node scripts/computed-route/fill.mjs --client <slug> --surface <name> --skeleton <file>
 //        (--draft-url <url> | --draft-dir <folder> [--draft-index <file>]) --live-url <url>
-//        [--site <target>] [--out <dir>] [--open <regex>] [--cache <dir>] [--no-sweep] [--headed] [--allow-external] [--mirror <url> <file>]... [--run-ledger <run.jsonl>]
+//        [--site <target>] [--out <dir>] [--open <regex>] [--cache <dir>] [--no-sweep] [--headed] [--allow-external] [--mirror <url> <file>]... [--run-ledger <run.jsonl>] [--rerun-reads]
 //   --site: the site the run is aimed at (site-run passes its own --site), whose uploaded images the run links. Default:
 //   the surface entry's site in surfaces.json. The blocks' default look is the client's, whatever the site.
+//   --rerun-reads: read the draft in the browser again, though a read saved beside the surface's run folders (sites/<client>/build/qa/fill-reads/<surface>.json, lib/fill-read-cache.mjs) is still valid.
 //   node scripts/computed-route/fill.mjs --serve <folder> [--draft-index <file>]    serve a draft folder until Ctrl-C
 // Reads sites/<client>/build/surfaces.json (the surface's walker states), sites/<client>/theme-snapshot.json and the
 // divergence ledger; writes into --out (and adds each width-threshold snap to that ledger as a `breakpoint-snap` entry): filled.tree.json, fill-report.md, fill-report.json, unmapped.json,
@@ -26,7 +27,8 @@ import { skeletonNodes, skeletonProblems, cleanTree, expandSiteInfoRows, originM
 import { keptByRef, withKept } from './lib/fill-kept.mjs';
 import { withEchoes } from './lib/fill-colour-echo.mjs';
 import { draftHashOf, stampOrigin } from './lib/origin-file.mjs';
-import { readDraft } from './lib/fill-read.mjs';
+import { openReadCache, readCacheFile, isLocalOrigin, readDraftCached, sampleMotionCached, menuShowsBackdropCached } from './lib/fill-read-cache.mjs';
+import { fillLaps } from './lib/fill-laps.mjs';
 import { markedProps } from './lib/fill-odd-row.mjs';
 import { stateOpener, readUrlOf, refusalRows, openedAt, describeWays } from './lib/fill-open.mjs';
 import { innerOpens } from './lib/fill-open-inner.mjs';
@@ -40,7 +42,6 @@ import { fillTree, nodeCalFor } from './lib/fill-resolve.mjs';
 import { openRunLedger } from './lib/run-ledger.mjs';
 import { fillRunRows } from './lib/run-ledger-fill.mjs';
 import { fillStates } from './lib/fill-state.mjs';
-import { sampleMotion } from './lib/fill-entrance.mjs';
 import { revealMarkWrites } from './lib/fill-reveal-marks.mjs';
 import { confirmRecords, defectIndex } from './lib/fill-confirm.mjs';
 import { imageRecords } from './lib/fill-media.mjs';
@@ -79,7 +80,7 @@ import { factsFile, loadFacts } from './lib/fact-record.mjs';
 import { currentItemGroups } from './lib/fill-current-item.mjs';
 import { currentAttrKeys } from './lib/fill-current-attr.mjs';
 import { scrimWrites, drawerScrimBlocks } from './lib/fill-scrim.mjs';
-import { menuScrimBlocks, menuOpeners, menuShowsBackdrop } from './lib/fill-scrim-menu.mjs';
+import { menuScrimBlocks, menuOpeners } from './lib/fill-scrim-menu.mjs';
 import { widthGateWrites, maskHiddenVariants, draftThresholds, menuPanelFacts, belowBreakpointReads } from './lib/fill-width-gate.mjs';
 import { surfaceKey } from './lib/manifest-build.mjs';
 import { pictureBoxReads } from './lib/fill-picture-box.mjs';
@@ -255,6 +256,7 @@ export async function fillSurface( o ) {
 		const hash = fs.existsSync( manifestFile ) ? draftHashOf( JSON.parse( fs.readFileSync( manifestFile, 'utf8' ) ) ) : null;
 		fs.writeFileSync( path.join( buildDir, `${ o.surface }.origin.json` ), `${ JSON.stringify( hash ? stampOrigin( origin, hash ) : origin, null, 2 ) }\n` );
 	};
+	const laps = fillLaps();
 	const served = o.draftDir ? await serveDraft( assertDraftPage( o.draftDir, o.draftIndex || null ), { index: o.draftIndex || null } ) : null;
 	const url = served ? served.url : o.draftUrl;
 	try {
@@ -288,6 +290,9 @@ export async function fillSurface( o ) {
 		opener && ( opener.inner = innerOpens( { opener, records: handoffRecords, facts, widthKeys, rootComponent: intakeParts.rootComponent } ) );
 		// A page surface or a state-driven surface is read at its route; a state-page draft opens it by state (lib/state-route.mjs).
 		const readUrl = readUrlOf( { url, opener, record: skeletonRecord, routing: intakeData?.routing } );
+		// The browser reads below are saved, and taken again while the draft, the reading code and the request are unchanged (lib/fill-read-cache.mjs).
+		const readOrigin = new URL( readUrl ).origin;
+		const readCache = openReadCache( { file: readCacheFile( buildDir, o.surface ), folder: isLocalOrigin( readOrigin ) ? formDraftFolder( { draftDir: o.draftDir, repo, entryDraftDir: entry.draftDir, client: o.client } ) : null, origin: readOrigin, force: !! o.rerunReads, log } );
 		opener && log( opener.state ? `state opener: ${ describeWays( opener ) } on ${ opener.component }${ opener.route && '*' !== opener.route ? ` at ${ opener.route }` : '' }${ opener.dropped.length ? ` (not offered: ${ opener.dropped.map( ( d ) => d.key ).join( ', ' ) })` : '' }` : `state opener refused: ${ opener.refused.map( ( r ) => r.reason ).join( '; ' ) }` );
 		// FR-48-60 to FR-48-62: the draft elements of the shop parts (build/shop-parts.json locators) are measured at their parts' slots.
 		const shopRecord = loadShopParts( buildDir );
@@ -302,9 +307,9 @@ export async function fillSurface( o ) {
 		const derivedSlots = deriveTargets( { nodes, calFor, m: inventory ? inventoryModel( inventory ) : null, isBlock: ( slug ) => !! knownBlock?.get( slug ), shop: { record: shopRecord, facts, rootComponent: intakeParts.rootComponent, db } } );
 		derivedSlots.derived.length && log( `derived ${ derivedSlots.derived.length } part slot(s) no finder named: ${ derivedSlots.derived.map( ( d ) => `${ d.block } #${ d.index } ${ d.slot } (${ d.kind })` ).join( '; ' ) }` );
 		// A part the draft draws only in a state of its own surface (the signed-in dot on the account icon) is entered and read there (lib/fill-appearing.mjs).
-		const appearing = await discoverAppearing( { nodes, calFor, schemaOf: blockSchema, record: handoffRecord, facts, widthKeys, rootComponent: intakeParts.rootComponent, opener, read: { url: readUrl, open: o.open || null, external: !! o.external, mirror: o.mirror || {}, branches: branchesShown( inventory ), headless: o.headless ?? true }, log } );
+		const appearing = await laps.lap( 'appearing parts', () => discoverAppearing( { cache: readCache, nodes, calFor, schemaOf: blockSchema, record: handoffRecord, facts, widthKeys, rootComponent: intakeParts.rootComponent, opener, read: { url: readUrl, open: o.open || null, external: !! o.external, mirror: o.mirror || {}, branches: branchesShown( inventory ), headless: o.headless ?? true }, log } ) );
 		appearing.notes.forEach( ( n ) => log( n ) );
-		const reads = await readDraft( { url: readUrl, nodes, open: o.open || null, opener, branches: branchesShown( inventory ), headless: o.headless ?? true, sweep: o.sweep ?? true, external: !! o.external, mirror: o.mirror || {}, states: vocab.rows, logicRows, currentGroups, currentAttr, marksOf: ( rec, slot, state ) => markedProps( rec && calFor( rec.name, rec ), slot, state ), log } );
+		const reads = await laps.lap( 'draft read', () => readDraftCached( readCache, { url: readUrl, nodes, open: o.open || null, opener, branches: branchesShown( inventory ), headless: o.headless ?? true, sweep: o.sweep ?? true, external: !! o.external, mirror: o.mirror || {}, states: vocab.rows, logicRows, currentGroups, currentAttr, marksOf: ( rec, slot, state ) => markedProps( rec && calFor( rec.name, rec ), slot, state ), log } ) );
 		// FR-48-69: a state declaration the draft never paints (intake.json `draftDefects`) is built from the code value, as a code look.
 		maskHiddenVariants( reads, nodes, facts, intakeParts.rootComponent );
 		// A picture the draft paints as a box's background is read at the block's picture part, its size and position as fit and focal.
@@ -534,7 +539,7 @@ export async function fillSurface( o ) {
 		// looks of a block with no calibration file (the shop's filter chips and sort select), from part-look's own offline read of the
 		// draft, opened from the draft's own facts (lib/fill-part-look-modes.mjs).
 		const fillAnswers = answersOf( { writes: result.writes, rows: [ ...result.settled, ...result.unmapped, ...( result.alreadyHeld || [] ), ...( result.held || [] ) ], calOf: calFor } );
-		const partModes = await partLookModeWrites( { client: o.client, repo, entry, surfaceKey: o.surface, nodes, flat, refOf, db, pairedByFill: ( block, w, rec ) => pairedByFill( block, calFor( block ), w, result.readSlots[ rec.index ], () => fillAnswers( { node: refOf( flat[ rec.index ] ), block, setting: w.attr, of: w.companionOf ?? w.attr } ) ), out: path.join( outDir, 'part-look' ), log } );
+		const partModes = await laps.lap( 'part-look pages', () => partLookModeWrites( { readCache, client: o.client, repo, entry, surfaceKey: o.surface, nodes, flat, refOf, db, pairedByFill: ( block, w, rec ) => pairedByFill( block, calFor( block ), w, result.readSlots[ rec.index ], () => fillAnswers( { node: refOf( flat[ rec.index ] ), block, setting: w.attr, of: w.companionOf ?? w.attr } ) ), out: path.join( outDir, 'part-look' ), log } ) );
 		partModes.surfaces.length && log( `part-look modes: ${ partModes.surfaces.join( ', ' ) }: ${ partModes.writes.length } written, ${ partModes.unmapped.length } rows, ${ partModes.kept.length } kept` );
 		result.writes.push( ...partModes.writes );
 		result.unmapped.push( ...partModes.unmapped );
@@ -550,7 +555,7 @@ export async function fillSurface( o ) {
 		const scrimBlocks = drawerScrimBlocks( db );
 		const menuBlocks = [ ...menuScrimBlocks( db ) ].filter( ( b ) => nodes.some( ( n ) => n.name === b ) );
 		const openers = menuBlocks.length ? menuOpeners( { parent: skeletonRecord?.id, skeletons: intakeData?.skeletons, records: handoffRecords, facts, rootComponent: intakeParts.rootComponent, widthKeys } ) : [];
-		const dimmed = await menuShowsBackdrop( { url: readUrl, facts, openers, rootComponent: intakeParts.rootComponent, external: !! o.external, mirror: o.mirror || {}, headless: o.headless ?? true } );
+		const dimmed = await laps.lap( 'menu backdrop', () => menuShowsBackdropCached( readCache, { url: readUrl, facts, openers, rootComponent: intakeParts.rootComponent, external: !! o.external, mirror: o.mirror || {}, headless: o.headless ?? true } ) );
 		dimmed.note && result.notes.push( dimmed.note );
 		dimmed.note && log( `menu dimming: ${ dimmed.note }` );
 		dimmed.shown && menuBlocks.forEach( ( b ) => scrimBlocks.add( b ) );
@@ -570,7 +575,7 @@ export async function fillSurface( o ) {
 		// node's sgsMotion, with every target's entrance and endless animations sampled at 375, 768 and 1440 as the render
 		// check (and the source of the values the code computes at run time).
 		const jobs = nodes.flatMap( ( n ) => n.targets.map( ( t ) => ( { id: t.id, finder: t.finder } ) ) );
-		const { entrances: sampled, loops, opened: motionOpened } = await sampleMotion( { url: readUrl, jobs, open: o.open || null, opener, headless: o.headless ?? true, external: !! o.external, mirror: o.mirror || {} } );
+		const { entrances: sampled, loops, opened: motionOpened } = await laps.lap( 'motion sample', () => sampleMotionCached( readCache, { url: readUrl, jobs, open: o.open || null, opener, headless: o.headless ?? true, external: !! o.external, mirror: o.mirror || {} } ) );
 		// A state the motion sampler could not open at a width sampled nothing there: a row naming the state and the widths.
 		const motionRefused = opener ? openerRefusals( { opener, motionWidths: motionOpened } ) : [];
 		result.unmapped.push( ...refusalRows( { opener: { ...opener, refused: motionRefused }, nodes, flat, refOf } ) );
@@ -765,6 +770,7 @@ export async function fillSurface( o ) {
 		if ( lost.length ) {
 			throw new Error( lostMessage( o.surface, lost ) );
 		}
+		log( laps.lines() );
 		return { ...report.json, outDir, tree };
 	} finally {
 		await served?.close();
@@ -784,7 +790,7 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 		} else {
 			const r = await fillSurface( {
 				client: flag( '--client' ), surface: flag( '--surface' ), skeleton: flag( '--skeleton' ), draftUrl: flag( '--draft-url' ), draftDir: flag( '--draft-dir' ), draftIndex: flag( '--draft-index' ),
-				liveUrl: flag( '--live-url' ), livePrime: flag( '--live-prime' ) ? JSON.parse( flag( '--live-prime' ) ) : null, site: flag( '--site' ), out: flag( '--out' ), open: flag( '--open' ), cache: flag( '--cache' ), sweep: ! argv.includes( '--no-sweep' ), headless: ! argv.includes( '--headed' ), external: argv.includes( '--allow-external' ), mirror: parseMirrors( argv ), allowMissingPaint: allowMissingPaintArg( argv ), runLedger: flag( '--run-ledger' ),
+				liveUrl: flag( '--live-url' ), livePrime: flag( '--live-prime' ) ? JSON.parse( flag( '--live-prime' ) ) : null, site: flag( '--site' ), out: flag( '--out' ), open: flag( '--open' ), cache: flag( '--cache' ), sweep: ! argv.includes( '--no-sweep' ), headless: ! argv.includes( '--headed' ), external: argv.includes( '--allow-external' ), mirror: parseMirrors( argv ), allowMissingPaint: allowMissingPaintArg( argv ), runLedger: flag( '--run-ledger' ), rerunReads: argv.includes( '--rerun-reads' ),
 				log: ( m ) => console.log( m ),
 			} );
 			console.log( `fill ${ r.surface }: ${ r.counts.writes } settings written, ${ r.counts.unmapped } UNMAPPED, ${ r.counts.handover } handover, ${ r.counts.fluid } fluid, ${ r.counts.breakpointSteps } breakpoint steps. Report: ${ path.join( r.outDir, 'fill-report.md' ) }${ partLookRefusals( r.notes ).length ? ` PART-LOOK DRAFT READ REFUSED (${ partLookRefusals( r.notes ).length }): ${ partLookRefusals( r.notes ).join( '; ' ) }` : '' }` );

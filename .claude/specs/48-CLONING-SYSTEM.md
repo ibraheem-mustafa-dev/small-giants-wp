@@ -1,13 +1,14 @@
 ---
 doc_type: spec
 spec_id: 48
-spec_version: "0.6.43"
+spec_version: "0.6.44"
 title: "Cloning system: Claude Design handoff to a working SGS site"
 project: small-giants-wp
 created: 2026-10-11
 last_verified: 2026-11-19
 status: active
 status_history:
+  - 2026-12-21: v0.6.44, Fill takes the draft's browser reads again while the draft, the reading code and the request are unchanged, so a rebuild after a Fill, Solve or Apply logic change does not read the draft (FR-48-120, `lib/fill-read-cache.mjs`; Mama's header Fill 338 s, then 5 s).
   - 2026-12-21: v0.6.42, a row part of a block whose items the draft groups differently takes the gap its items show packed together, not the draft row's declared gap that free space hides (§3.4 step 3, `lib/fill-packed-gap.mjs`).
   - 2026-12-20: v0.6.41, a draft's forms are sent empty and what they say under each field is written to the account block (FR-48-87, `lib/part-look-form-errors.mjs`), the picture above the "link sent" heading is read, and a draft's two-column order page switches on the block's own columns.
   - 2026-12-19: v0.6.40, a part look covers the line height of words in another font, a padded link and the space between stacked parts, the page's custom CSS limit counts what is sent (FR-48-109), and the walk reports contents off the middle of a box (GAP-CHECKLIST.md section 48)
@@ -2171,6 +2172,7 @@ A whole-site rebuild's time is mostly waiting, not computing (measured 17 Decemb
 - `intake.mjs --nav-current` opens a hash or state-page draft's pages at the address the sandbox can open (`lib/nav-current-run.mjs::routeAddresses`), instead of waiting out the 60-second page timeout on each (Indus 1,742 s, Eye Care 420 s, no page read).
 - A `--surfaces` intake reread takes the palette and the draft defects from the saved `intake.json` only when the draft files are unchanged, the saved result was read at this run's widths by the same code (`intake.json`'s `rereadBasis`: the widths and a hash of the defect and palette modules, `lib/intake-reread-basis.mjs::rereadCode`) and its stage was clean (no stage failure, no timed-out forced defect visit, no failed palette route reading); otherwise that stage is read again (`lib/intake-run.mjs::rereadPlan`, `::failedStage`, `withSavedStages`); `--all-stages` or `--rerun-defects` runs every stage.
 - The inventory and toast reads load the draft through `lib/goto-retry.mjs::gotoRetrying` (once more after a goto timeout or a failed connection).
+- Fill's browser reads are saved per surface and taken again while nothing they depend on changed (`lib/fill-read-cache.mjs`, 21 December; `sites/<client>/build/qa/fill-reads/<surface>.json`, gitignored). Measured first on Mama's header (57 targets, 21 of 47 found at rest, 338 s): the draft read took 266 s (375, 768 and 1440 px at 68 to 84 s each with their states, 1024 and 1920 px at 5 to 7 s, the 101-width sweep 22 s), the motion sample 47 s, the Basket page read for part-look 13 s, the appearing-part read 8 s and the resolve logic 4.5 s, so the browser was 99% of the time. Five reads are saved (`draft read`, `motion sample`, `appearing parts`, `menu backdrop`, `part-look read`), each as its raw browser result before any resolve logic. A saved read is reused only when four hashes equal this run's: the draft folder's files, the reading module and everything it imports (which holds the read, sweep and sample widths), the browser library's version, and the request (targets, states, state opener, data branches, open step, page address without its port, mirrored files, and the marked-row properties the setting records give). A read that threw or ended in trouble is never saved, and a draft read from a remote address is never saved or reused. The Fill log says per read `reused the read saved <time>` or `read fresh (<what changed>)`, and ends with the seconds per step. `fill.mjs --rerun-reads` and `site-run.mjs --rerun-reads` read fresh. A rebuild after a Fill, Solve or Apply logic change reads nothing: the same header Fill took 5 s with its reads saved, and its fill report, tree, unmapped rows, handover and breakpoints were identical to the fresh run's apart from timestamps and the run folder's name.
 
 Not built (parked; trigger: the next whole-site rebuild that must finish faster, each step measured first on a scratch copy and its record compared with the serial run's):
 
@@ -2178,9 +2180,10 @@ Not built (parked; trigger: the next whole-site rebuild that must finish faster,
 - The intake skeleton refresh (810 s on Mama's, 475 s on Eye Care): time each surface, and parallelise if the surfaces are independent.
 - Solve and apply spend 50 to 70% of their time waiting for one build turn per site (Solve waited 13,082 s in total on Indus): stagger the starts or give the turn to the longest waiter; needs a live measurement.
 - Fill and propose ran at an average 3.1 workers (Eye Care) and 1.6 (Mama's) because three runs shared the machine (`lib/worker-pool.mjs` ceilings): rerun one client alone and compare.
-- Mama's `home` Fill alone took 1,434 s: time its steps.
+- Mama's `home` Fill alone took 1,434 s: its steps are now timed (the `step seconds` line ends each Fill log); read that line from the next whole-site rebuild before choosing what to speed up. The header's first read (338 s, 266 s of it the draft read) shows where it goes: the three full widths cost 68 to 84 s each because every target's states are read at each (`lib/fill-state-read.mjs::readStates`), which the saved read now skips on every rebuild but not the first.
+- Part-look's other browser reads (the account's signed-in and signed-out views, its opening probes, `lib/part-look-verify.mjs`) are not saved: they run only for the surfaces that need them, and none ran on the header.
 
-Status: partly built (2026-12-17); the parked items above are not built.
+Status: partly built (2026-12-21); the parked items above are not built.
 
 ### FR-48-121 -- Settings for the looks the clone writes as Custom CSS
 

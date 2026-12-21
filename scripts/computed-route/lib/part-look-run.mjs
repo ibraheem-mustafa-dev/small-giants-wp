@@ -159,9 +159,23 @@ export async function stackWidth( { page, spec, pages, part, of, lo = WIDTHS.at(
 // first read located for that part at the same width (its template stamp), so the second read takes the same drawer.
 // `stacks` lists { part, of } pairs whose stacking width the surface's mode rules read (stackWidth on the first file): the result's
 // `stackBelow` maps `part|of` to that width or null.
-export async function readParts( { draftDir, files, spec, names, pages, config = null, hover = [], states = [], stacks = [], headed = false, log = () => {} } ) {
-	const { chromium } = await loadChromium();
+export async function readParts( { cache = null, ...o } ) {
+	if ( ! cache ) {
+		return readPartsFresh( o );
+	}
+	// The saved read (lib/fill-read-cache.mjs) is keyed on the draft folder's files and on what is asked; the folder is served on a port of this read's own.
+	const { draftDir, files, spec, names, pages, config = null, hover = [], states = [], stacks = [] } = o;
 	const served = await serveDraft( draftDir, { index: files[ 0 ] } );
+	try {
+		return await cache.run( 'part-look read', { folder: draftDir, origin: new URL( served.url ).origin, inputs: { files, spec, names, pages, config, hover, states, stacks }, read: () => readPartsFresh( { ...o, served } ) } );
+	} finally {
+		await served.close();
+	}
+}
+
+async function readPartsFresh( { draftDir, files, spec, names, pages, config = null, hover = [], states = [], stacks = [], headed = false, log = () => {}, served: given = null } ) {
+	const { chromium } = await loadChromium();
+	const served = given ?? await serveDraft( draftDir, { index: files[ 0 ] } );
 	const browser = await chromium.launch( { headless: ! headed, args: [ '--hide-scrollbars' ] } );
 	const reads = {};
 	const filled = {};
@@ -222,7 +236,7 @@ export async function readParts( { draftDir, files, spec, names, pages, config =
 		}
 	} finally {
 		await browser.close();
-		await served.close();
+		given || await served.close();
 	}
 	return { reads, filled, stackBelow };
 }

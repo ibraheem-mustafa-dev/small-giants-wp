@@ -13,6 +13,7 @@ import { CLOSED, stateWays } from './state-openers.mjs';
 import { setDraftState, reachDraftState, snapshotDraftState, restoreDraftState } from './intake-state.mjs';
 import { ROOT_HOST } from './state-route.mjs';
 import { LOOSE } from './slot-key.mjs';
+import { pageInputs } from './fill-read-cache.mjs';
 
 const SLOT = 'appearing-read';
 
@@ -141,7 +142,7 @@ export function addAppearing( nodes, pairs ) {
 // The whole step for Fill: the parts the draft draws only in a state of the surface's record, given to their nodes as targets read in that
 // state. Nothing is opened when the surface opens by state itself (a drawer) or no node holds a part that prints only under a boolean
 // setting. Returns { pairs, notes } (the notes name what was found and what stayed ambiguous or unreachable).
-export async function discoverAppearing( { nodes, calFor, schemaOf, record, facts = null, widthKeys = null, rootComponent = null, opener = null, read, log = () => {} } ) {
+export async function discoverAppearing( { nodes, calFor, schemaOf, record, facts = null, widthKeys = null, rootComponent = null, opener = null, read, cache = null, log = () => {} } ) {
 	const out = { pairs: [], notes: [] };
 	const wanted = nodes.filter( ( rec ) => rec.node.draftRef?.tpl && Object.keys( switchedParts( { cal: calFor( rec.name, rec ), schema: schemaOf( rec.name ) } ) ).length );
 	const ways = opener ? [] : appearingWays( { record, facts, widthKeys, rootComponent } );
@@ -149,7 +150,9 @@ export async function discoverAppearing( { nodes, calFor, schemaOf, record, fact
 		return out;
 	}
 	const { withDraftPage } = await import( './fill-read.mjs' );
-	const seen = await withDraftPage( read, ( page ) => readAppearing( { page, ways, log } ) );
+	const readIt = () => withDraftPage( read, ( page ) => readAppearing( { page, ways, log } ) );
+	// The saved read (lib/fill-read-cache.mjs) holds what the draft shows in each state; the pairing below is judged afresh.
+	const seen = cache ? await cache.run( 'appearing parts', { inputs: { ...pageInputs( read ), ways }, read: readIt } ) : await readIt();
 	const paired = pairAppearing( { nodes: wanted, found: seen.found, calFor, schemaOf } );
 	addAppearing( nodes, paired.pairs );
 	out.pairs = paired.pairs;

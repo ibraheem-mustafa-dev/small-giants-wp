@@ -225,3 +225,4 @@ sites/*/build/qa/flows/
 .claude/backups/2026-10-08/
 .claude/backups/2026-10-09/
 sites/*/build/intake/intake.prev.json
+sites/*/build/qa/fill-reads/
