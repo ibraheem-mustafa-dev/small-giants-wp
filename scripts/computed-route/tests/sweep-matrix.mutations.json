@@ -32,5 +32,9 @@
 	{ "file": "lib/sweep-matrix.mjs", "find": "u.notApplicable\n\t\t\t\t? {", "replace": "false\n\t\t\t\t? {", "why": "a removed unpaired element is missing" },
 	{ "file": "lib/sweep-matrix.mjs", "find": "const STATUS_VALUE = /\\{\\{\\s*!?\\s*(?:count|hasCount|hasItems|isEmpty|empty|[a-z]\\w*Count|[a-z]\\w*Empty)\\s*\\}\\}/g;", "replace": "const STATUS_VALUE = /count|items|empty/gi;", "why": "a loop item's count and a CSS word are status evidence" },
 	{ "file": "lib/sweep-matrix.mjs", "find": "const shown = index.filter( ( i ) => String( sig[ i ] ?? '' ).startsWith( '1|' ) ).length;", "replace": "const shown = index.length;", "why": "a hidden element under a condition counts as reaching it" },
-	{ "file": "lib/sweep-matrix.mjs", "find": "const revealed = pw.expander?.draft?.nested ?? 0;", "replace": "const revealed = Math.max( pw.expander?.draft?.nested ?? 0, 1 );", "why": "a level nothing revealed is called unread" }
+	{ "file": "lib/sweep-matrix.mjs", "find": "const revealed = pw.expander?.draft?.nested ?? 0;", "replace": "const revealed = Math.max( pw.expander?.draft?.nested ?? 0, 1 );", "why": "a level nothing revealed is called unread" },
+	{ "file": "lib/sweep-matrix.mjs", "find": "fillAt < code.at ? 'Fill' : null", "replace": "false ? 'Fill' : null", "why": "a Fill older than the code is not stale" },
+	{ "file": "lib/sweep-matrix.mjs", "find": "null != applyAt && applyAt < code.at", "replace": "false", "why": "an Apply older than the code is not stale" },
+	{ "file": "lib/sweep-matrix.mjs", "find": "if ( null == fillAt || ! code?.at ) {", "replace": "if ( ! code?.at ) {", "why": "a surface never filled is called stale" },
+	{ "file": "lib/sweep-matrix.mjs", "find": "null != applyAt && applyAt < code.at", "replace": "applyAt < code.at", "why": "a surface with no Apply plan is called stale" }
 ]

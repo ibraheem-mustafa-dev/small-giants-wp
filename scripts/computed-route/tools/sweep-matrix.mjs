@@ -13,7 +13,7 @@
 // Reads only: the site is viewed, never written (the ledger's own rule).
 import fs from 'fs';
 import path from 'path';
-import { spawn } from 'child_process';
+import { spawn, execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { stateRows } from '../lib/state-vocab.mjs';
 import { stateMap, diffReasons } from '../lib/state-map.mjs';
@@ -22,7 +22,7 @@ import { rootComponentOf } from '../lib/draft-branches-io.mjs';
 import { drawnKeys } from '../lib/fill-motion.mjs';
 import { templateKeyOf } from '../lib/fact-key.mjs';
 import { draftFlips, handledBy, flipReadWidths, surfaceScIfKeys } from '../lib/sweep-breakpoints.mjs';
-import { BASE_WIDTHS, sweepWidths, missingFamilies, VOCABULARY_FAMILIES, stateCells, vocabularyRows, flipCells, motionCells, propertyCells, missingCells, matrixMarkdown, statusEvidence, conditionShown, surfacesWithoutLedger } from '../lib/sweep-matrix.mjs';
+import { BASE_WIDTHS, sweepWidths, missingFamilies, VOCABULARY_FAMILIES, stateCells, vocabularyRows, flipCells, motionCells, propertyCells, missingCells, matrixMarkdown, statusEvidence, conditionShown, surfacesWithoutLedger, staleBuild } from '../lib/sweep-matrix.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const argv = process.argv.slice( 2 );
@@ -70,6 +70,23 @@ if ( ! surfaces.length ) {
 	console.error( `no surface of the group has a skeleton inventory: ${ notBuilt.join( ', ' ) }` );
 	process.exit( 2 );
 }
+// The latest commit to the code that builds a page (the route's lib and data, less the reading tools of the ledger and the sweep, which change what is measured and never what is built).
+const codeStamp = () => {
+	try {
+		const [ commit, at ] = execFileSync( 'git', [ 'log', '-1', '--format=%H %ct', '--', '.', ':(exclude)lib/ledger-*', ':(exclude)lib/sweep-*', ':(exclude)tools', ':(exclude)tests', ':(exclude)README.md' ], { cwd: path.join( HERE, '..' ), encoding: 'utf8' } ).trim().split( ' ' );
+		return commit ? { commit, at: Number( at ) * 1000 } : null;
+	} catch {
+		return null;
+	}
+};
+const code = codeStamp();
+const mtime = ( f ) => ( fs.existsSync( f ) ? fs.statSync( f ).mtimeMs : null );
+const staleLines = surfaces.map( ( s ) => {
+	const root = path.join( records, 'qa', 'fill', s );
+	const dir = ! fs.existsSync( root ) ? null : fs.readdirSync( root ).sort().reverse().map( ( d ) => path.join( root, d, 'fill-report.json' ) ).find( ( f ) => fs.existsSync( f ) );
+	return staleBuild( { surface: s, fillAt: dir ? mtime( dir ) : null, applyAt: mtime( path.join( records, 'qa', 'apply', `${ s }.plan.json` ) ), code } );
+} ).filter( Boolean );
+staleLines.forEach( ( l ) => console.error( `STALE ${ l }` ) );
 const vocab = stateRows();
 const absent = missingFamilies( vocab );
 if ( absent.length ) {
@@ -269,6 +286,12 @@ for ( const m of surfaces.filter( ( s ) => 'mega_menu' === kindOf( s ) || 'mega-
 	}
 }
 
+for ( const l of staleLines ) {
+	const surface = l.slice( 0, l.indexOf( ':' ) );
+	argv.includes( '--allow-stale' )
+		? surfaceCell( surface, 'built after the current code', 'not-applicable', `read anyway (--allow-stale): ${ l }` )
+		: surfaceCell( surface, 'built after the current code', 'missing', l );
+}
 for ( const s of notBuilt ) {
 	surfaceCell( s, 'built', 'missing', 'the surface has no skeleton inventory on this copy: the route has not built it, so nothing of it was read' );
 }

@@ -2,7 +2,7 @@
 // a missing cell fails the check. The MUST FAIL cases plant a gap and assert it is reported; the negative controls plant none and assert silence.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sweepWidths, missingFamilies, rowStates, stateCells, vocabularyRows, flipCells, motionCells, propertyCells, statusEvidence, conditionShown, surfacesWithoutLedger, missingCells, axisCounts, matrixMarkdown, BASE_WIDTHS } from '../lib/sweep-matrix.mjs';
+import { sweepWidths, missingFamilies, rowStates, stateCells, vocabularyRows, flipCells, motionCells, propertyCells, statusEvidence, conditionShown, surfacesWithoutLedger, staleBuild, missingCells, axisCounts, matrixMarkdown, BASE_WIDTHS } from '../lib/sweep-matrix.mjs';
 
 const pw = ( o = {} ) => ( { targets: 10, draftShown: 8, liveShown: 8, hover: { items: 3, draftReached: 2, liveReached: 2 }, focus: { items: 0, draftReached: 0, liveReached: 0 }, active: { items: 0, draftReached: 0, liveReached: 0 }, missed: [], expander: null, signature: { draft: [], live: [] }, ...o } );
 const ledger = ( o = {} ) => ( {
@@ -256,4 +256,17 @@ test( 'surfacesWithoutLedger names the surfaces whose ledger.json is absent, and
 	assert.deepEqual( surfacesWithoutLedger( [ 'a', 'b', 'c', 'd' ], 'out/ledger/', ( f ) => have.has( f ) ), [ 'b', 'd' ] );
 	assert.deepEqual( surfacesWithoutLedger( [ 'a', 'c' ], 'out/ledger', ( f ) => have.has( f ) ), [] );
 	assert.deepEqual( surfacesWithoutLedger( [], 'out/ledger', () => false ), [] );
+} );
+
+test( 'MUST FAIL: a surface filled or applied before the latest commit to the building code is stale and the line names which; current, never filled, or no code stamp is not (negative controls)', () => {
+	const code = { at: Date.parse( '2026-12-21T17:00:00Z' ), commit: 'abcdef0123456789' };
+	const at = ( h ) => Date.parse( `2026-12-21T${ h }:00Z` );
+	const fill = staleBuild( { surface: 'cart', fillAt: at( '13:37' ), applyAt: at( '18:00' ), code } );
+	assert.match( fill, /^cart: built before the current code \(last Fill 2026-12-21T13:37:00Z, last Apply 2026-12-21T18:00:00Z; the code's latest commit abcdef012 is 2026-12-21T17:00:00Z\): rebuild Fill first$/ );
+	assert.match( staleBuild( { surface: 'cart', fillAt: at( '18:00' ), applyAt: at( '14:00' ), code } ), /rebuild Apply first/ );
+	assert.match( staleBuild( { surface: 'cart', fillAt: at( '12:00' ), applyAt: at( '14:00' ), code } ), /rebuild Fill and Apply first/ );
+	assert.equal( staleBuild( { surface: 'cart', fillAt: at( '18:00' ), applyAt: at( '18:30' ), code } ), null, 'built after the code' );
+	assert.equal( staleBuild( { surface: 'cart', fillAt: at( '18:00' ), applyAt: null, code } ), null, 'no Apply plan: Fill alone is judged' );
+	assert.equal( staleBuild( { surface: 'cart', fillAt: null, applyAt: at( '12:00' ), code } ), null, 'never filled: the ledger cells say so' );
+	assert.equal( staleBuild( { surface: 'cart', fillAt: at( '12:00' ), applyAt: null, code: null } ), null, 'no code stamp' );
 } );

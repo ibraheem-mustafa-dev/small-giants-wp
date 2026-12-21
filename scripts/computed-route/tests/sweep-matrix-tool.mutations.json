@@ -15,5 +15,8 @@
 	{ "file": "tools/sweep-matrix.mjs", "find": "return lines.filter( ( l ) => ! /MODULE_TYPELESS|Reparsing|type\": \"module\"|trace-warnings/.test( l ) ).pop();", "replace": "return lines.pop();", "why": "the module warning is given as the reason a surface was not read" },
 	{ "file": "tools/sweep-matrix.mjs", "find": "const unbuilt = ! said && ! fs.existsSync(", "replace": "const unbuilt = false && ! fs.existsSync(", "why": "a surface with no Fill run is not said to be unbuilt" },
 	{ "file": "tools/sweep-matrix.mjs", "find": "const unbuilt = ! said && ! fs.existsSync(", "replace": "const unbuilt = ! said || ! fs.existsSync(", "why": "a surface that has a Fill run is said to be unbuilt" },
-	{ "file": "tools/sweep-matrix.mjs", "find": "return false;\n\t}\n};", "replace": "return true;\n\t}\n};", "why": "a ledger that does not parse is read as a ledger" }
+	{ "file": "tools/sweep-matrix.mjs", "find": "return false;\n\t}\n};", "replace": "return true;\n\t}\n};", "why": "a ledger that does not parse is read as a ledger" },
+	{ "file": "tools/sweep-matrix.mjs", "find": "? surfaceCell( surface, 'built after the current code', 'not-applicable',", "replace": "? surfaceCell( surface, 'built after the current code', 'missing',", "why": "--allow-stale still fails the check" },
+	{ "file": "tools/sweep-matrix.mjs", "find": ": surfaceCell( surface, 'built after the current code', 'missing', l );", "replace": ": surfaceCell( surface, 'built after the current code', 'not-applicable', l );", "why": "a stale surface passes the check" },
+	{ "file": "tools/sweep-matrix.mjs", "find": "staleLines.forEach( ( l ) => console.error( `STALE ${ l }` ) );", "replace": "", "why": "a stale surface is not printed" }
 ]

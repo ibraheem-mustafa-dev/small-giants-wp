@@ -178,6 +178,17 @@ export function flipCells( surface, flips, ledgers ) {
 	} );
 }
 
+// A surface's build is stale when its last Fill or its last Apply is older than the latest commit to the code that builds (`code`: { at, commit }, ms): the page was made by
+// older code, so the sweep would list differences the current code no longer makes. Returns null (current, or never filled: the ledger cells say that) or the line to print.
+export function staleBuild( { surface, fillAt, applyAt, code } ) {
+	if ( null == fillAt || ! code?.at ) {
+		return null;
+	}
+	const when = ( t ) => ( null == t ? 'never' : new Date( t ).toISOString().replace( /\.\d+Z$/, 'Z' ) );
+	const old = [ fillAt < code.at ? 'Fill' : null, null != applyAt && applyAt < code.at ? 'Apply' : null ].filter( Boolean );
+	return old.length ? `${ surface }: built before the current code (last Fill ${ when( fillAt ) }, last Apply ${ when( applyAt ) }; the code's latest commit ${ String( code.commit ).slice( 0, 9 ) } is ${ when( code.at ) }): rebuild ${ old.join( ' and ' ) } first` : null;
+}
+
 // The surfaces of `surfaces` whose ledger.json is absent under `dir` (`exists` is the file test).
 export function surfacesWithoutLedger( surfaces, dir, exists ) {
 	return surfaces.filter( ( s ) => ! exists( `${ String( dir ).replace( /[\\/]+$/, '' ) }/${ s }/ledger.json` ) );

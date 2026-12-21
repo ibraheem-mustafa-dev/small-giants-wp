@@ -379,10 +379,10 @@ test( 'in Chromium: a held animation stays at its first frame while time passes,
 	}
 } );
 
-test( 'expander roots: the walker config\'s root, else the page header for a site header, else the whole page', () => {
-	assert.deepEqual( expanderRootsOf( { auto: { root: { draft: '#d', live: '#l' } } }, 'trees/sgs_header/site-header' ), { draft: '#d', live: '#l' }, 'a configured root wins' );
-	assert.deepEqual( expanderRootsOf( null, 'trees/sgs_header/site-header' ), { draft: HEADER_ROOT, live: HEADER_ROOT }, 'a header with no root is looked for in the page header, not in the products and links below it' );
-	assert.deepEqual( expanderRootsOf( { auto: { root: { draft: '#d' } } }, 'trees/sgs_header/h' ), { draft: '#d', live: HEADER_ROOT }, 'a side with no root takes the header' );
-	assert.deepEqual( expanderRootsOf( null, 'trees/page/cart.json' ), { draft: null, live: null }, 'negative control: a page is looked at whole' );
+test( 'expander roots: the walker config\'s root, narrowed to the page header for a site header, the whole page otherwise', () => {
+	assert.deepEqual( expanderRootsOf( { auto: { root: { draft: '#d', live: '#l' } } }, 'trees/sgs_header/site-header' ), { draft: [ '#d', HEADER_ROOT ], live: [ '#l', HEADER_ROOT ] } );
+	assert.deepEqual( expanderRootsOf( null, 'trees/sgs_header/site-header' ), { draft: [ null, HEADER_ROOT ], live: [ null, HEADER_ROOT ] } );
+	assert.deepEqual( expanderRootsOf( { auto: { root: { draft: '#d', live: '#l' } } }, 'trees/sgs_drawer/menu' ), { draft: '#d', live: '#l' }, 'negative control: a drawer keeps its configured root' );
+	assert.deepEqual( expanderRootsOf( null, 'trees/page/cart.json' ), { draft: null, live: null } );
 	assert.deepEqual( expanderRootsOf( null, undefined ), { draft: null, live: null } );
 } );

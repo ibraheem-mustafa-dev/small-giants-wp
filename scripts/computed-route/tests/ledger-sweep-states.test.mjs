@@ -357,3 +357,13 @@ test( 'in Chromium: a page that has not loaded in time is asked for once more, s
 		await new Promise( ( r ) => server.close( r ) );
 	}
 } );
+
+test( 'in Chromium: a root that spans the page is narrowed to the header inside it; a root with no header in it, or no narrower, is read whole', () => withPage(
+	'<div id="page"><header id="hd"><button aria-expanded="false" id="a">Menu</button></header><main><button aria-expanded="false" id="b">Save</button><button aria-expanded="false" id="c">More</button></main></div><div id="solo"><button aria-expanded="false">x</button><button aria-expanded="false">y</button></div>',
+	async ( page ) => {
+		assert.equal( ( await page.evaluate( expanderRun, [ [ '#page', 'header, [role="banner"]' ], null, 'probe' ] ) ).count, 1, 'the header only' );
+		assert.equal( ( await page.evaluate( expanderRun, [ '#page', null, 'probe' ] ) ).count, 3, 'negative control: the whole root' );
+		assert.equal( ( await page.evaluate( expanderRun, [ [ '#solo', 'header, [role="banner"]' ], null, 'probe' ] ) ).count, 2, 'no header inside the root: the root' );
+		assert.equal( ( await page.evaluate( expanderRun, [ [ null, 'header, [role="banner"]' ], null, 'probe' ] ) ).count, 1, 'no root: the header of the page' );
+		assert.equal( ( await page.evaluate( expanderRun, [ [ '#nope', 'header' ], null, 'probe' ] ) ).found, false, 'a root that is not on the page is not found' );
+	} ) );

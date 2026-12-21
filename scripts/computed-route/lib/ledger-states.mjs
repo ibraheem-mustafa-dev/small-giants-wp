@@ -127,7 +127,12 @@ export function stepsAct( steps ) {
 //   'fresh': count and name those not marked seen.
 // Returns { found, count (the pool's size), names, after, clicked, name }.
 export function expanderRun( [ within, nth, mode = 'probe' ] ) {
-	const root = within ? document.querySelector( within ) : document.body;
+	// `within` is a selector, null (the page), or [ selector, narrower ]: when the narrower element sits inside the selector's (a configured root that spans the whole page, round a header
+	// that is one of its children) it is the root.
+	const [ sel, narrow ] = Array.isArray( within ) ? within : [ within, null ];
+	let root = sel ? document.querySelector( sel ) : document.body;
+	const inner = root && narrow ? root.querySelector( narrow ) : null;
+	inner && ( root = inner );
 	if ( ! root ) {
 		return { found: false, count: 0, names: [], after: 0, clicked: false, name: null };
 	}
@@ -173,11 +178,16 @@ export function expanderRun( [ within, nth, mode = 'probe' ] ) {
 	return { found: true, count: pool.length, names: pool.map( nameOf ), after: target ? list().length : pool.length, clicked: !! target, name: target ? nameOf( target ) : null };
 }
 
-// The element each side's expanders are looked for inside: the walker config's `auto.root`, else for a site header (surfaces.json `tree` trees/sgs_header/...) the page's header
-// element, so the product cards, save buttons and links the rest of the page draws are not the header's expanders; else the whole page.
+// Where each side's expanders are looked for: the walker config's `auto.root`; for a site header (surfaces.json `tree` trees/sgs_header/...) the page's header element inside that
+// root, so a root that spans the page (the header's template nodes are children of the page container) does not count the product cards and save buttons below the header.
+// Returns { draft, live }, each a selector, null (the whole page) or [ selector, narrower ] (lib/ledger-states.mjs::expanderRun).
 export const HEADER_ROOT = 'header, [role="banner"]';
 export function expanderRootsOf( cfg, tree ) {
-	const own = ( side ) => cfg?.auto?.root?.[ side ] ?? ( /^trees\/sgs_header\//.test( String( tree ?? '' ) ) ? HEADER_ROOT : null );
+	const header = /^trees\/sgs_header\//.test( String( tree ?? '' ) );
+	const own = ( side ) => {
+		const root = cfg?.auto?.root?.[ side ] ?? null;
+		return header ? [ root, HEADER_ROOT ] : root;
+	};
 	return { draft: own( 'draft' ), live: own( 'live' ) };
 }
 

@@ -162,3 +162,27 @@ test( 'MUST FAIL: a ledger file a run left empty is read as no ledger (a missing
 	go();
 	assert.ok( ! JSON.parse( fs.readFileSync( path.join( f.out, 'matrix.json' ), 'utf8' ) ).cells.some( ( c ) => 'page-body' === c.surface && 'ledger' === c.key && 'missing' === c.status ), 'a whole ledger is read' );
 } );
+
+test( 'MUST FAIL: --check fails on a surface filled before the building code\'s latest commit and names it; --allow-stale reads it and says so; a fresh Fill passes', () => {
+	const f = fixture();
+	const fillDir = path.join( f.records, 'qa', 'fill', 'site-header', '2026-01-01T00-00-00' );
+	fs.mkdirSync( fillDir, { recursive: true } );
+	const report = path.join( fillDir, 'fill-report.json' );
+	fs.writeFileSync( report, '{"writes":[]}' );
+	const old = new Date( '2020-01-01T00:00:00Z' );
+	fs.utimesSync( report, old, old );
+	const go = ( ...more ) => spawnSync( process.execPath, [ TOOL, 'acme', '--site', 'http://127.0.0.1:1', '--records', f.records, '--out', f.out, '--no-run', '--surfaces', 'site-header', '--check', ...more ], { encoding: 'utf8', env: { ...process.env, SGS_NO_SITE: '1' } } );
+	const r = go();
+	assert.equal( r.status, 1, r.stdout + r.stderr );
+	assert.match( r.stderr, /STALE site-header: built before the current code/ );
+	assert.ok( JSON.parse( fs.readFileSync( path.join( f.out, 'matrix.json' ), 'utf8' ) ).cells.some( ( c ) => 'built after the current code' === c.key && 'missing' === c.status ) );
+	const allowed = go( '--allow-stale' );
+	assert.equal( allowed.status, 0, allowed.stdout + allowed.stderr );
+	assert.match( allowed.stderr, /STALE site-header/, 'still printed' );
+	assert.ok( JSON.parse( fs.readFileSync( path.join( f.out, 'matrix.json' ), 'utf8' ) ).cells.some( ( c ) => 'built after the current code' === c.key && 'not-applicable' === c.status && /--allow-stale/.test( c.reason ) ) );
+	const now = new Date();
+	fs.utimesSync( report, now, now );
+	const fresh = go();
+	assert.equal( fresh.status, 0, fresh.stdout + fresh.stderr );
+	assert.doesNotMatch( fresh.stderr, /STALE/ );
+} );
