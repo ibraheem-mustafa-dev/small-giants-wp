@@ -314,8 +314,10 @@ export function drawerLook( { panelCopy, tree, nodes, panel, snapshot, records =
 	const frame = card && below( card ).find( ( e ) => null != px( declared( e.attrs?.style, 'height' ) ) && below( e ).some( ( c ) => MEDIA.test( c.tag ) ) );
 	const held = frame && [ [ 'tablet', '768' ], [ 'mobile', AT ] ].map( ( [ tier, w ] ) => [ tier, frame.box?.[ w ]?.h ?? frame.resolved?.[ w ]?.height ] );
 	held && held.every( ( [ , h ] ) => null != px( typeof h === 'number' ? `${ h }px` : h ) ) && add( 'drawerCardMediaHeight', Object.fromEntries( held.map( ( [ tier, h ] ) => [ tier, typeof h === 'number' ? `${ Math.round( h * 100 ) / 100 }px` : h ] ) ), `${ frame.key } picture frame height`, 'deep' );
-	// The setting's database row names the card, but it sizes the picture frame inside it.
-	held && ( claimed.push( { key: frame.key, prop: 'height' }, { key: frame.key, prop: 'min-height' } ), unclaimed.add( 'drawerCardMediaHeight' ) );
+	// The setting's database row names the card, but it sizes the photo inside the frame (the fill media box), not the frame, which keeps
+	// its own height: the photo takes the claim.
+	const photo = held && below( frame ).find( ( c ) => MEDIA.test( c.tag ) );
+	photo && ( claimed.push( { key: photo.key, prop: 'height' }, { key: photo.key, prop: 'min-height' } ), unclaimed.add( 'drawerCardMediaHeight' ) );
 	// The feature card's place: the draft drawing it before the panel's first link group lifts it above the groups (the drawer
 	// copy keeps the panel post's own order unless told).
 	const firstAt = ( block ) => inside.indexOf( at( own( block ) )?.[ 0 ] );

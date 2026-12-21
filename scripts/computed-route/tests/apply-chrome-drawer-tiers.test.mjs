@@ -36,9 +36,9 @@ const SHELL = { 'background-image': 'linear-gradient(135deg, rgb(235, 221, 120) 
 // holding the card's title).
 const row = ( n, gap, num, label, line ) => [
 	el( `Root/151#${ n }`, 'Root/149#0', 'a', { display: 'flex', style: `display: flex; align-items: center; gap: ${ gap }; padding: 13px 10px; border-radius: 14px;`, r: { ...pad( '13px', '10px', '13px', '10px' ), height: '72px', 'border-top-left-radius': '14px' } } ),
-	el( `Root/152#${ n }`, `Root/151#${ n }`, 'span', { words: num, style: 'flex-shrink: 0; min-width: 24px; font-size: 14px; font-weight: 500;', r: { 'font-size': '14px', 'font-weight': '500' } } ),
+	el( `Root/152#${ n }`, `Root/151#${ n }`, 'span', { words: num, style: 'flex-shrink: 0; min-width: 24px; font-size: 14px; font-weight: 500;', r: { 'font-size': '14px', 'font-weight': '500', width: '24px' } } ),
 	el( `Root/153#${ n }`, `Root/151#${ n }`, 'span' ),
-	el( `Root/154#${ n }`, `Root/153#${ n }`, 'span', { words: label, style: 'display: block; font-weight: 700; font-size: 17.5px; line-height: 1.3; text-align: center;', r: { 'font-size': '17.5px', 'font-weight': '700', 'line-height': '22.75px' } } ),
+	el( `Root/154#${ n }`, `Root/153#${ n }`, 'span', { words: label, style: 'display: block; font-weight: 700; font-size: 17.5px; line-height: 1.3; text-align: center;', r: { 'font-size': '17.5px', 'font-weight': '700', 'line-height': '22.75px', 'letter-spacing': 'normal' } } ),
 	el( `Root/155#${ n }`, `Root/153#${ n }`, 'span', { words: line, style: 'display: block; font-size: 15px; line-height: 1.4;', r: { 'font-size': '15px', 'line-height': '21px' } } ),
 ];
 const card = ( n, title, overlay = true ) => [
@@ -47,16 +47,16 @@ const card = ( n, title, overlay = true ) => [
 	el( `Root/162#${ n }`, `Root/161#${ n }`, 'image-slot' ),
 	el( `Root/166#${ n }`, `Root/161#${ n }`, 'span', { words: `Tag ${ n }`, style: overlay ? 'position: absolute; left: 12px; top: 12px;' : 'display: block;' } ),
 	el( `Root/163#${ n }`, `Root/160#${ n }`, 'div', { display: 'flex', style: 'padding: 12px 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;', r: pad( '12px', '12px', '14px', '12px' ) } ),
-	el( `Root/164#${ n }`, `Root/163#${ n }`, 'span', { words: title, style: 'font-size: 16px; line-height: 1.2;', r: { 'font-size': '16px', 'line-height': '19.2px' } } ),
+	el( `Root/164#${ n }`, `Root/163#${ n }`, 'span', { words: title, style: 'font-size: 16px; line-height: 1.2; font-family: Montserrat, sans-serif;', r: { 'font-size': '16px', 'line-height': '19.2px', 'font-family': 'Montserrat, sans-serif' } } ),
 ];
 const drawer = ( o = {} ) => [
 	el( 'Root/108#0', null, 'aside' ),
 	el( 'Root/134#0', 'Root/108#0', 'div' ),
 	el( 'Root/137#0', 'Root/134#0', 'div', { r: SHELL, style: 'padding: 14px;' } ),
 	el( 'Root/139#0', 'Root/137#0', 'a', { r: { 'background-color': 'rgb(44, 62, 80)', ...corners( '16px' ) }, style: 'display: block; overflow: hidden;' } ),
-	el( 'Root/140#0', 'Root/139#0', 'div', { r: { height: '170px' }, style: 'position: relative; height: 170px; overflow: hidden;' } ),
+	el( 'Root/140#0', 'Root/139#0', 'div', { r: { height: '150px' }, r768: { height: '170px' }, style: 'position: relative; height: 170px; overflow: hidden;' } ),
 	el( 'Root/141#0', 'Root/140#0', 'image-slot' ),
-	el( 'Root/142#0', 'Root/140#0', 'span', { words: 'Since 1962', style: 'position: absolute; left: 12px; top: 12px; padding: 6px 12px;', r: pad( '6px', '12px', '6px', '12px' ) } ),
+	el( 'Root/142#0', 'Root/140#0', 'span', { words: 'Since 1962', style: 'position: absolute; left: 12px; top: 12px; padding: 6px 12px; background: #E7D768; color: #2C3E50; font-family: Montserrat, sans-serif;', r: { ...pad( '6px', '12px', '6px', '12px' ), 'background-color': 'rgb(231, 215, 104)', color: 'rgb(44, 62, 80)', 'font-family': 'Montserrat, sans-serif' } } ),
 	el( 'Root/145#0', 'Root/139#0', 'div', { words: 'Six decades', style: 'font-size: 19px;' } ),
 	el( 'Root/149#0', 'Root/137#0', 'div' ),
 	...row( 0, '14px', '01', 'Our Story', 'Six decades of heritage' ),
@@ -157,11 +157,12 @@ test( 'NEGATIVE: a size in another unit than the block\'s own unit setting holds
 
 test( 'MUST FAIL: the picture frame\'s height is the panel\'s drawerCardMediaHeight, not a tier of the block', () => {
 	const frame = { minHeight: { desktop: '130px' }, borderWidth: { desktop: box( '2px', '2px', '2px', '2px' ) } };
-	assert.deepEqual( writes( ctx( 'sgs/container', 'mega-about', 'Root/77#0', frame ) ), { borderWidth: both( ZERO ) } );
+	assert.deepEqual( writes( ctx( 'sgs/container', 'mega-about', 'Root/77#0', frame ) ), { borderWidth: both( ZERO ), boxHeight: { tablet: '170px', mobile: '150px' } }, 'the frame keeps its own height, a width at a time; the minimum is the same size, never written twice' );
+	assert.deepEqual( writes( ctx( 'sgs/container', 'mega-about', 'Root/77#0', { ...frame, boxHeight: { desktop: '130px', tablet: '170px', mobile: '150px' } } ) ), { borderWidth: both( ZERO ) }, 'a frame already tall as the copy writes no height' );
 	const claimed = [];
 	drawerLook( { ...ownCopy( ctx( 'sgs/container', 'mega-about', 'Root/77#0' ) ), snapshot: null, ...panelRows( db ), claimed } );
-	assert.ok( [ 'height', 'min-height' ].every( ( p ) => claimed.some( ( c ) => 'Root/140#0' === c.key && p === c.prop ) ) );
-	assert.equal( claimed.some( ( c ) => 'Root/139#0' === c.key && 'height' === c.prop ), false, 'the setting\'s database row names the card, but the frame is what it sizes' );
+	assert.ok( [ 'height', 'min-height' ].every( ( p ) => claimed.some( ( c ) => 'Root/141#0' === c.key && p === c.prop ) ), 'the panel sizes the photo inside the frame' );
+	assert.equal( claimed.some( ( c ) => [ 'Root/139#0', 'Root/140#0' ].includes( c.key ) && 'height' === c.prop ), false, 'neither the card the setting names nor the frame is what it sizes' );
 } );
 
 test( 'MUST FAIL: a drawer setting the panel already holds (written by Fill) paints its property as much as one this pass writes', () => {
@@ -173,7 +174,8 @@ test( 'MUST FAIL: a drawer setting the panel already holds (written by Fill) pai
 
 test( 'NEGATIVE: a text property the copy does not state is the layout\'s, and a block holding no desktop value gets none for an unstated box', () => {
 	const bare = drawer().map( ( e ) => ( 'Root/180#0' === e.key ? { ...e, attrs: { style: '' } } : e ) );
-	assert.deepEqual( writes( ctx( 'sgs/text', 'mega-about', 'Root/79#0', { fontSize: { desktop: 15 } }, { inventory: bare } ) ), {}, 'a size the copy only inherits' );
+	assert.deepEqual( writes( ctx( 'sgs/text', 'mega-about', 'Root/79#0', { textAlign: { desktop: 'center' } }, { inventory: bare } ) ), {}, 'a block holding no size, the copy stating none' );
+	assert.deepEqual( writes( ctx( 'sgs/text', 'mega-about', 'Root/79#0', { fontSize: { desktop: 15 } }, { inventory: bare } ) ), { fontSize: both( 13 ) }, 'a size the block holds, the copy only inherits: the drawer carries the block\'s own over' );
 	assert.deepEqual( writes( ctx( 'sgs/text', 'mega-about', 'Root/79#0', {} ) ).padding, undefined, 'no desktop padding, none stated' );
 } );
 
@@ -194,7 +196,7 @@ test( 'MUST FAIL: a picture frame pairs with the copy\'s frame by its picture, a
 	};
 	assert.equal( frame( mk( true ) ), 'Root/161#0' );
 	assert.equal( frame( mk( false ) ), null, 'a tag in the frame\'s flow is another box\'s words' );
-	assert.deepEqual( writes( ctx( 'sgs/container', 'mega-sectors', 'Root/88#0', { borderWidth: { desktop: box( '2px', '2px', '2px', '2px' ) } } ) ), { borderWidth: both( ZERO ), minHeight: both( '134px' ) }, 'the frame\'s declared height is its minimum' );
+	assert.deepEqual( writes( ctx( 'sgs/container', 'mega-sectors', 'Root/88#0', { borderWidth: { desktop: box( '2px', '2px', '2px', '2px' ) } } ) ), { borderWidth: both( ZERO ), boxHeight: both( '134px' ) }, 'the frame\'s declared height is its height' );
 } );
 
 test( 'NEGATIVE: the grid rule\'s columns and gap and the button are not written here; a stacked container takes its gap', () => {
@@ -218,4 +220,42 @@ test( 'MUST FAIL: the chrome family runs the rule after the drawer look, so a pa
 	const run = ( inventory ) => chrome.decide( { ...ctx( 'sgs/container', 'mega-about', 'Root/70#0', ROW, { inventory } ), draft: {}, live: {}, aux: {}, recordsIndex: recordIndex( [], 'D' ), target: { tpl: 'Root/70#0', key: 'k', ref: 'k', owns: [] } } );
 	assert.deepEqual( run( drawer() ).find( ( i ) => 'padding' === i.prop )?.writes[ 0 ].value, both( box( '0px', '10px', '0px', '10px' ) ) );
 	assert.equal( run( drawer() ).find( ( i ) => 'gap' === i.prop )?.status, 'op' );
+} );
+
+test( 'MUST FAIL: a child the copy gives a stated width is a fixed column that wide, as a pair of settings', () => {
+	const num = ( saved, inv ) => writes( ctx( 'sgs/text', 'mega-about', 'Root/71#0', saved, inv ? { inventory: inv } : {} ) );
+	assert.deepEqual( num( { sgsChildSizing: { desktop: 'fit' } } ), { sgsChildSizing: both( 'fixed' ), sgsChildWidth: both( '24px' ) } );
+	assert.deepEqual( num( { sgsChildSizing: { desktop: 'fixed' }, sgsChildWidth: { desktop: '18px' } } ), { sgsChildWidth: both( '24px' ) }, 'the sizing mode the block holds is kept' );
+	assert.deepEqual( num( { sgsChildSizing: { desktop: 'fixed' }, sgsChildWidth: { desktop: '24px' } } ), {}, 'NEGATIVE: the block holds the column already' );
+	const bare = drawer().map( ( e ) => ( /^Root\/152#0$/.test( e.key ) ? { ...e, attrs: { style: 'font-size: 14px;' } } : e ) );
+	assert.deepEqual( num( { sgsChildSizing: { desktop: 'fit' } }, bare ), {}, 'NEGATIVE: a copy that states no width gives no column' );
+	const flex = drawer().map( ( e ) => ( /^Root\/152#0$/.test( e.key ) ? { ...e, attrs: { style: 'min-width: 0px; flex: 1;' } } : e ) );
+	assert.deepEqual( num( { sgsChildSizing: { desktop: 'fit' } }, flex ), {}, 'NEGATIVE: a zero minimum is no column' );
+} );
+
+test( 'MUST FAIL: a text property the block holds at desktop and the copy computes differently is carried to the drawer\'s widths', () => {
+	const label = ( saved ) => ( { letterSpacing: writes( ctx( 'sgs/heading', 'mega-about', 'Root/73#0', saved ) ).letterSpacing } );
+	assert.deepEqual( label( { letterSpacing: { desktop: -0.01 } } ), { letterSpacing: both( 0 ) }, 'the copy computes normal where the block spaces its letters' );
+	assert.deepEqual( label( { letterSpacing: { desktop: 0 } } ), { letterSpacing: undefined }, 'NEGATIVE: a block spaced like the copy' );
+	assert.deepEqual( label( {} ), { letterSpacing: undefined }, 'NEGATIVE: a block holding no spacing carries none over' );
+	assert.deepEqual( label( { letterSpacing: { desktop: -0.01, tablet: 0, mobile: 0 } } ), { letterSpacing: undefined }, 'NEGATIVE: the tiers are already saved' );
+} );
+
+const scoped = ( c ) => Object.fromEntries( drawerTiersRule( c ).filter( ( i ) => 'op' === i.status ).flatMap( ( i ) => i.writes ).map( ( w ) => [ w.attr, w.value ] ) );
+const withRef = ( block, name, tpl, saved ) => ctx( block, name, tpl, saved, { extra: { target: { tpl, ref: 'cr-ref-test-1' } } } );
+
+test( 'MUST FAIL: a setting that holds one value for every width takes the copy\'s as a scoped media rule over the drawer\'s widths', () => {
+	const tag = scoped( withRef( 'sgs/label', 'mega-about', 'Root/80#0', { backgroundColour: 'brand-gold', textColour: 'ink', fontFamily: 'body' } ) );
+	assert.match( tag.sgsCustomCss, /@media \(max-width: 1023px\) \{ &::after \{ background-color: #E7D768; \} \}/, 'the label paints its ground on its after layer, where the framework database places it' );
+	assert.match( tag.sgsCustomCss, /@media \(max-width: 1023px\) \{ & \{ color: #2C3E50; \} \}/ );
+	assert.match( tag.sgsCustomCssId, /^c[0-9a-f]{11}$/, 'the scope key is the node\'s own' );
+	assert.equal( tag.sgsCustomCssNote, 'Drawer look no tier setting holds' );
+	assert.equal( 'sgsCustomCss' in scoped( withRef( 'sgs/label', 'mega-about', 'Root/80#0', { backgroundColour: '#E7D768', textColour: '#2C3E50' } ) ), false, 'NEGATIVE: a block already painting the copy\'s values' );
+	assert.doesNotMatch( tag.sgsCustomCss, /font-family/, 'NEGATIVE: the panel\'s tag family (drawerCardTagFontFamily) paints the tag\'s family' );
+	const done = drawerTiersRule( withRef( 'sgs/label', 'mega-about', 'Root/80#0', { backgroundColour: 'brand-gold', textColour: 'ink', ...tag } ) );
+	assert.ok( done.every( ( i ) => 'op' !== i.status || ! i.writes.some( ( w ) => 'sgsCustomCss' === w.attr ) ), 'NEGATIVE: the rule already in the block\'s Additional CSS is not added again' );
+	const title = scoped( withRef( 'sgs/heading', 'mega-sectors', 'Root/91#0', { fontFamily: 'body', fontSize: { desktop: 22 } } ) );
+	assert.match( title.sgsCustomCss, /\{ & \{ font-family: var\(--wp--preset--font-family--[\w-]+\); \} \}|\{ & \{ font-family: Montserrat, sans-serif; \} \}/, 'the card title draws in the heading family in the drawer' );
+	const plain = drawer().map( ( e ) => ( /^Root\/164#0$/.test( e.key ) ? { ...e, attrs: { style: 'font-size: 16px; line-height: 1.2;' }, resolved: { 375: { ...e.resolved[ 375 ], 'font-family': undefined }, 768: { ...e.resolved[ 768 ], 'font-family': undefined } } } : e ) );
+	assert.equal( 'sgsCustomCss' in scoped( ctx( 'sgs/heading', 'mega-sectors', 'Root/91#0', { fontSize: { desktop: 22 } }, { inventory: plain, extra: { target: { tpl: 'Root/91#0', ref: 'cr-ref-test-1' } } } ) ), false, 'NEGATIVE: a copy stating no family and a block holding none leave the family the heading inherits' );
 } );

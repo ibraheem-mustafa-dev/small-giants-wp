@@ -19,14 +19,14 @@
 	},
 	{
 		"file": "lib/apply-chrome-drawer-tiers.mjs",
-		"find": "const carried = ! HANDED_DOWN.has( prop ) && held( desktop( saved?.[ row.attr_name ] ) );",
-		"replace": "const carried = held( desktop( saved?.[ row.attr_name ] ) );",
-		"why": "a text property the copy only inherits is read as the copy's look"
+		"find": "const carried = held( desktop( saved?.[ row.attr_name ] ) );",
+		"replace": "const carried = true;",
+		"why": "a block holding no desktop value is read as carrying one, so a property the copy only inherits is written"
 	},
 	{
 		"file": "lib/apply-chrome-drawer-tiers.mjs",
-		"find": "const plain = primitive( prop, styles, row, carried );",
-		"replace": "const plain = primitive( prop, styles, row );",
+		"find": "const plain = primitive( prop, styles, row, carried );\n\t\t\t\tif ( null == plain ) {",
+		"replace": "const plain = primitive( prop, styles, row );\n\t\t\t\tif ( null == plain ) {",
 		"why": "a copy that paints nothing where the block paints its desktop value is not read as 0"
 	},
 	{
@@ -103,7 +103,7 @@
 	},
 	{
 		"file": "lib/apply-chrome-drawer-tiers.mjs",
-		"find": "|| ! companionsHold( set.extra, saved, defaults )",
+		"find": "|| ! ( 0 === set.value || companionsHold( set.extra, saved, defaults ) )",
 		"replace": "",
 		"why": "a size in px is written beside a block whose unit setting holds em"
 	},
@@ -151,7 +151,7 @@
 	},
 	{
 		"file": "lib/apply-chrome-drawer-look.mjs",
-		"find": "claimed.push( { key: frame.key, prop: 'height' }, { key: frame.key, prop: 'min-height' } ), unclaimed.add( 'drawerCardMediaHeight' )",
+		"find": "claimed.push( { key: photo.key, prop: 'height' }, { key: photo.key, prop: 'min-height' } ), unclaimed.add( 'drawerCardMediaHeight' )",
 		"replace": "unclaimed.add( 'x' )",
 		"why": "the picture frame's height is not claimed"
 	},
@@ -172,5 +172,83 @@
 		"find": "...[ drawerTiersRule, drawerRowInset,",
 		"replace": "...[ drawerRowInset,",
 		"why": "the chrome family never decides the tier rule"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "claimed.push( { key: photo.key, prop: 'height' }, { key: photo.key, prop: 'min-height' } )",
+		"replace": "claimed.push( { key: frame.key, prop: 'height' }, { key: frame.key, prop: 'min-height' } )",
+		"why": "the claim for the photo's height lands on the frame, so the frame's own height is never written"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "! ( 0 === set.value || companionsHold( set.extra, saved, defaults ) )",
+		"replace": "! companionsHold( set.extra, saved, defaults )",
+		"why": "a zero spacing is refused for want of the unit the block holds"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "'min-height' === prop && sized.has( 'height' )",
+		"replace": "false",
+		"why": "a frame's height is written again as its minimum"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "'min-height', 'height', ...HANDED_DOWN",
+		"replace": "'min-height', ...HANDED_DOWN",
+		"why": "a box's height is not read"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "[ 'width', 'min-width' ].map",
+		"replace": "[ 'width' ].map",
+		"why": "a column stated by its minimum width is not seen"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "Object.fromEntries( TIERS.map( ( [ tier ] ) => [ tier, 'fixed' ] ) )",
+		"replace": "Object.fromEntries( TIERS.map( ( [ tier ] ) => [ tier, 'fit' ] ) )",
+		"why": "a column is written as fitting its content"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": ".filter( ( [ attr, value ] ) => TIERS.some( ( [ tier ] ) => ! same( value[ tier ], desktop( saved?.[ attr ] ) ) ) )",
+		"replace": "",
+		"why": "a column the block holds already is written again"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "parseFloat( v ) > 0 );\n\tif ( ! stated",
+		"replace": "true );\n\tif ( ! stated",
+		"why": "a zero minimum width is a column"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "differs ||= ! companionsHold( set.extra, saved, defaults ) || ! same( set.value, standing );",
+		"replace": "differs = true;",
+		"why": "a scoped rule is written for a value the block already paints"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "return `&${ hit.part.slice( 4 ) }`;",
+		"replace": "return '&';",
+		"why": "the part a scoped rule paints is dropped, so the ground lands on the block's own box"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "css.tablet === css.mobile ? [ [ [ 0, TIER_RANGES.tablet[ 1 ] ], css.tablet ] ] :",
+		"replace": "false ? [] :",
+		"why": "one value for both widths is written as two rules"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "if ( claimed?.has( prop ) ) {\n\t\t\tcontinue;\n\t\t}\n\t\tconst carried = held( saved?.[ row.attr_name ] );",
+		"replace": "if ( false ) {\n\t\t\tcontinue;\n\t\t}\n\t\tconst carried = held( saved?.[ row.attr_name ] );",
+		"why": "a property the panel paints is also written as a scoped rule"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "const carried = held( saved?.[ row.attr_name ] );\n\t\tif ( ! read[ 0 ][ 1 ].states( prop ) && ! carried ) {",
+		"replace": "const carried = true;\n\t\tif ( ! read[ 0 ][ 1 ].states( prop ) && ! carried ) {",
+		"why": "a block holding no value is read as carrying one, so a family the copy inherits is written"
 	}
 ]

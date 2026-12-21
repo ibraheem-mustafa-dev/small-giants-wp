@@ -9,11 +9,14 @@
 //     above them, and only when that copy box holds no other words in flow (a tag laid over its picture takes no room). No counterpart writes nothing.
 //   - Values: every setting of the block the framework database gives a tier object, no state and a part of the block's own box
 //     (no part, or `wrapper`, `inner`, `content-band`), read from the counterpart at 768 and 375 through the shared reader
-//     (fill-part-look.mjs::primitive, toSetting; apply-chrome-drawer-look.mjs::partStyle). A text property the copy hands down to its
-//     words (colour, size, line height, spacing, weight, alignment) counts only where the copy states it: the layout above the copy
-//     gives the rest, and the block inherits its own drawer's. A box property (padding, gap, alignment, border width) is the copy's own,
-//     so the computed value counts where the block holds a desktop value that the drawer would otherwise carry over, and a stated one
-//     counts always. Both tiers are written, as a deep merge, where either differs from the block's desktop value.
+//     (fill-part-look.mjs::primitive, toSetting; apply-chrome-drawer-look.mjs::partStyle). A value counts where the copy states it, and
+//     where the block holds a desktop value that the drawer would otherwise carry over (a box's padding or gap, a text block's size or
+//     letter spacing: the block paints its own over whatever the drawer's layout gives, so the copy's computed value is the one to
+//     match). Both tiers are written, as a deep merge, where either differs from the block's desktop value. A box's height is read
+//     before its minimum height, so a copy that states a `height` writes it once.
+//   - A child the copy gives a stated width (`width` or `min-width` above 0px) is a fixed column that wide (`columnTiers`).
+//   - A setting that holds one value for every width (font family, colour, ground, a letter spacing with no tier object) cannot take a
+//     tier: its value at 768 and 375 is written as a scoped @media rule in the block's Additional CSS (`scalarsFor`).
 //   - No double paint: a property the panel's own drawer settings paint on the same element of the copy (drawerLook's `claimed`) is
 //     left to them. A box property they paint on some sides only (`drawerLinkPaddingY` paints padding-block) keeps the copy's other
 //     sides and takes 0px on the painted ones, so the block's own padding does not add to the panel's.
@@ -23,6 +26,7 @@ import { drawerGridRule } from './apply-chrome-drawer-grid.mjs';
 import { primitive, toSetting } from './fill-part-look.mjs';
 import { blockRows } from './db.mjs';
 import { settle } from './apply-chrome-records.mjs';
+import { mediaRule, scopedCssPuts, TIER_RANGES } from './fill-width-gate.mjs';
 
 const TIERS = [ [ 'tablet', '768' ], [ 'mobile', '375' ] ];
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
@@ -32,7 +36,9 @@ const OWN_PARTS = new Set( [ 'wrapper', 'inner', 'content-band' ] );
 const HANDED_DOWN = new Set( [ ...INHERITED, 'text-align' ] );
 // The CSS properties this rule reads from the copy: the box's own layout, and the text it hands down. A setting whose property needs
 // companions this rule does not read (a position with its insets, a width with its sizing mode) is left to the rules that read them.
-const READS = new Set( [ 'padding', 'margin', 'gap', 'align-items', 'justify-content', 'border-width', 'border-radius', 'min-height', ...HANDED_DOWN ] );
+const READS = new Set( [ 'padding', 'margin', 'gap', 'align-items', 'justify-content', 'border-width', 'border-radius', 'min-height', 'height', ...HANDED_DOWN ] );
+// The properties a setting with no tier object holds that this rule carries to the drawer's widths as a scoped @media rule.
+const SCALAR_READS = new Set( [ 'font-family', 'letter-spacing', 'color', 'background-color' ] );
 // The sides of a box property that the panel's own settings paint: `padding` all four, `padding-block` the top and bottom (likewise margin).
 const SIDES_OF = { padding: SIDES, 'padding-block': [ 'top', 'bottom' ], margin: SIDES, 'margin-block': [ 'top', 'bottom' ] };
 const paintedSides = ( prop, claimed ) => [ ...new Set( [ prop, `${ prop }-block` ].filter( ( p ) => claimed?.has( p ) ).flatMap( ( p ) => SIDES_OF[ p ] ?? [] ) ) ];
@@ -53,7 +59,14 @@ function ownRows( db, block ) {
 	const cache = rowsByDb.get( db );
 	if ( ! cache.has( block ) ) {
 		const { rows, names } = blockRows( block, db );
-		cache.set( block, { names, defaults: new Map( rows.map( ( r ) => [ r.attr_name, r.default_value ] ) ), rows: rows.filter( ( r ) => r.is_responsive && 'tier_object' === r.tier_shape && ! r.css_state && r.css_property && ( ! r.css_element || OWN_PARTS.has( r.css_element ) ) ) } );
+		const own = ( r ) => ! r.css_state && r.css_property && ( ! r.css_element || OWN_PARTS.has( r.css_element ) );
+		cache.set( block, {
+			names,
+			defaults: new Map( rows.map( ( r ) => [ r.attr_name, r.default_value ] ) ),
+			rows: rows.filter( ( r ) => r.is_responsive && 'tier_object' === r.tier_shape && own( r ) ),
+			// The settings that hold one value for every width (no tier object) and paint a look a drawer changes: they cannot take a tier.
+			scalars: rows.filter( ( r ) => ! r.is_responsive && SCALAR_READS.has( r.css_property ) && ! r.css_state && ( ! r.css_element || OWN_PARTS.has( r.css_element ) || 'background' === r.css_element ) ),
+		} );
 	}
 	return cache.get( block );
 }
@@ -151,7 +164,7 @@ function stylesAt( copy, byKey, top, w ) {
 }
 
 // Whether the settings that give a value its unit (`fontSizeUnit`) already hold the unit the value was read in: one unit serves every
-// tier, so a tier in another unit is not written.
+// tier, so a tier in another unit is not written. A zero is the same in every unit.
 function companionsHold( extra, saved, defaults ) {
 	return Object.entries( extra ?? {} ).every( ( [ attr, unit ] ) => {
 		const standing = attr in saved ? saved[ attr ] : defaults.get( attr ) && JSON.parse( defaults.get( attr ) );
@@ -163,7 +176,10 @@ function companionsHold( extra, saved, defaults ) {
 function tiersFor( { rows, names, defaults, saved, copy, byKey, top, claimed, snapshot, skip } ) {
 	const out = [];
 	const read = TIERS.map( ( [ tier, w ] ) => [ tier, stylesAt( copy, byKey, top, w ) ] );
-	for ( const row of rows ) {
+	// A box's height setting is read before its minimum: a copy that states a `height` also answers the minimum's read (the shared
+	// statedness takes either), and the block would paint the same size twice.
+	const sized = new Set();
+	for ( const row of [ ...rows ].sort( ( a, b ) => ( 'height' === b.css_property ) - ( 'height' === a.css_property ) ) ) {
 		if ( skip.has( row.attr_name ) ) {
 			continue;
 		}
@@ -173,10 +189,14 @@ function tiersFor( { rows, names, defaults, saved, copy, byKey, top, claimed, sn
 			if ( claimed?.has( prop ) && ! sides.length ) {
 				break;
 			}
+			if ( 'min-height' === prop && sized.has( 'height' ) ) {
+				break;
+			}
 			const stated = read[ 0 ][ 1 ].states( prop );
-			// A box's own value counts where the block holds one the drawer would carry over (`carried`: the shared reader then reads a copy
-			// that paints nothing as 0, where the block would paint its desktop value); a handed-down text property only where stated.
-			const carried = ! HANDED_DOWN.has( prop ) && held( desktop( saved?.[ row.attr_name ] ) );
+			// A value counts where the copy states it, and where the block holds a desktop value that the drawer would carry over
+			// (`carried`: the shared reader then reads a copy that paints nothing as its initial value, where the block would paint its
+			// desktop value: a letter spacing the copy leaves at `normal`).
+			const carried = held( desktop( saved?.[ row.attr_name ] ) );
 			if ( ! stated && ! carried ) {
 				continue;
 			}
@@ -190,7 +210,7 @@ function tiersFor( { rows, names, defaults, saved, copy, byKey, top, claimed, sn
 				}
 				const taken = sides.length && 'object' === typeof plain ? { ...plain, ...Object.fromEntries( sides.map( ( s ) => [ s, 0 ] ) ) } : plain;
 				const set = toSetting( { ...row, css_property: prop }, taken, { names, snapshot, log: [] } );
-				if ( set.why || null == set.value || '' === set.value || ! companionsHold( set.extra, saved, defaults ) ) {
+				if ( set.why || null == set.value || '' === set.value || ! ( 0 === set.value || companionsHold( set.extra, saved, defaults ) ) ) {
 					readable = false;
 					break;
 				}
@@ -199,6 +219,7 @@ function tiersFor( { rows, names, defaults, saved, copy, byKey, top, claimed, sn
 			if ( ! readable ) {
 				continue;
 			}
+			sized.add( prop );
 			if ( TIERS.some( ( [ tier ] ) => ! same( value[ tier ], desktop( saved?.[ row.attr_name ] ) ) ) ) {
 				out.push( { attr: row.attr_name, value, what: `${ prop }${ sides.length ? ` (the panel paints ${ sides.join( ', ' ) })` : '' }` } );
 			}
@@ -206,6 +227,85 @@ function tiersFor( { rows, names, defaults, saved, copy, byKey, top, claimed, sn
 		}
 	}
 	return out;
+}
+
+// The CSS value a scalar setting's tier rule paints: a preset the setting resolves to, else the copy's own computed value.
+function cssOf( prop, set, styles ) {
+	const v = String( set.value );
+	if ( 'font-family' === prop ) {
+		return /^[\w-]+$/.test( v ) ? `var(--wp--preset--font-family--${ v })` : styles[ 'font-family' ];
+	}
+	if ( 'letter-spacing' === prop ) {
+		return styles[ 'letter-spacing' ];
+	}
+	return /^#/.test( v ) || 'transparent' === v ? v : `var(--wp--preset--color--${ v })`;
+}
+
+// The selector, relative to the block (`&`), of the part a setting paints, from the framework database's placements of that setting.
+function scopeOf( db, block, row ) {
+	const hit = db.prepare( "SELECT part, selector FROM setting_placements WHERE block_slug = ? AND setting = ? AND state = '' AND kind = 'value' AND props LIKE ? LIMIT 1" ).get( block, row.attr_name, `%"${ row.css_property }"%` );
+	if ( ! hit ) {
+		return null;
+	}
+	if ( hit.part.startsWith( 'ROOT' ) ) {
+		return `&${ hit.part.slice( 4 ) }`;
+	}
+	return new RegExp( `>\\s*\\.${ hit.part }\\b` ).test( hit.selector ) ? `& > .${ hit.part }` : `& .${ hit.part }`;
+}
+
+// A setting that holds one value for every width (a font family, a letter spacing on a block that has no tier for it, a ground) cannot
+// take the drawer's: its counterpart's value at 768 and 375 is written as a scoped @media rule in the block's Additional CSS
+// (lib/fill-width-gate.mjs::scopedCssPuts), over the tier's range, where it differs from what the setting paints at desktop.
+// [ { rule, what } ], one per property.
+function scalarsFor( { db, block, rows, names, defaults, saved, copy, byKey, top, claimed, snapshot } ) {
+	const out = [];
+	const read = TIERS.map( ( [ tier, w ] ) => [ tier, stylesAt( copy, byKey, top, w ) ] );
+	for ( const row of rows ) {
+		const prop = row.css_property;
+		if ( claimed?.has( prop ) ) {
+			continue;
+		}
+		const carried = held( saved?.[ row.attr_name ] );
+		if ( ! read[ 0 ][ 1 ].states( prop ) && ! carried ) {
+			continue;
+		}
+		const standing = row.attr_name in saved ? saved[ row.attr_name ] : ( defaults.get( row.attr_name ) ? JSON.parse( defaults.get( row.attr_name ) ) : null );
+		const css = {};
+		let differs = false;
+		for ( const [ tier, { styles } ] of read ) {
+			const plain = primitive( prop, styles, row, carried );
+			const set = null == plain ? null : toSetting( { ...row }, plain, { names, snapshot, log: [] } );
+			if ( ! set || set.why || null == set.value || '' === set.value ) {
+				differs = false;
+				break;
+			}
+			differs ||= ! companionsHold( set.extra, saved, defaults ) || ! same( set.value, standing );
+			css[ tier ] = cssOf( prop, set, styles );
+		}
+		const scope = differs && Object.keys( css ).length === TIERS.length && scopeOf( db, block, row );
+		if ( scope ) {
+			const ranges = css.tablet === css.mobile ? [ [ [ 0, TIER_RANGES.tablet[ 1 ] ], css.tablet ] ] : [ [ TIER_RANGES.tablet, css.tablet ], [ TIER_RANGES.mobile, css.mobile ] ];
+			out.push( { rule: ranges.map( ( [ range, v ] ) => mediaRule( range, `${ scope } { ${ prop }: ${ v }; }` ) ).join( ' ' ), what: `${ prop } ${ JSON.stringify( css ) } (${ row.attr_name } holds one value for every width)` } );
+		}
+	}
+	return out;
+}
+
+// The column a child of a flex row holds in the copy: where the copy states a width (`width` or `min-width`, in px, above 0) the child
+// is a fixed column that wide (`sgsChildSizing` fixed with `sgsChildWidth`, a pair: neither means anything alone, and neither names
+// a CSS property the shared reader could read). Each tier takes the width the copy draws at its viewport.
+function columnTiers( { names, saved, copy } ) {
+	const stated = [ 'width', 'min-width' ].map( ( p ) => String( declared( copy.attrs?.style, p ) ?? '' ) ).find( ( v ) => /^\d*\.?\d+px$/.test( v ) && parseFloat( v ) > 0 );
+	if ( ! stated || ! names.has( 'sgsChildSizing' ) || ! names.has( 'sgsChildWidth' ) ) {
+		return [];
+	}
+	const width = Object.fromEntries( TIERS.map( ( [ tier, w ] ) => [ tier, copy.resolved?.[ w ]?.width ] ) );
+	if ( ! Object.values( width ).every( ( v ) => /^\d*\.?\d+px$/.test( String( v ?? '' ) ) && parseFloat( v ) > 0 ) ) {
+		return [];
+	}
+	return [ [ 'sgsChildSizing', Object.fromEntries( TIERS.map( ( [ tier ] ) => [ tier, 'fixed' ] ) ) ], [ 'sgsChildWidth', width ] ]
+		.filter( ( [ attr, value ] ) => TIERS.some( ( [ tier ] ) => ! same( value[ tier ], desktop( saved?.[ attr ] ) ) ) )
+		.map( ( [ attr, value ] ) => ( { attr, value, what: `fixed column ${ JSON.stringify( width ) }` } ) );
 }
 
 export function drawerTiersRule( ctx ) {
@@ -222,8 +322,16 @@ export function drawerTiersRule( ctx ) {
 	}
 	// What the grid and button rules write is theirs.
 	const skip = new Set( drawerGridRule( ctx ).map( ( i ) => i.prop ) );
-	const { rows, names, defaults } = ownRows( ctx.db, ctx.block );
+	const { rows, names, defaults, scalars } = ownRows( ctx.db, ctx.block );
 	const claimed = claimsOf( found, ctx ).get( templateOf( copy.key ) );
-	return tiersFor( { rows, names, defaults, saved: ctx.saved ?? {}, copy, byKey: found.tree.byKey, top: found.panelCopy, claimed, snapshot: ctx.snapshot, skip } )
-		.map( ( { attr, value, what } ) => settle( { prop: attr, why: `${ ctx.target.tpl } the draft's drawer copy ${ copy.key } draws ${ what } ${ JSON.stringify( value ) } in the drawer's widths`, saved: ctx.saved ?? {}, writes: [ { attr, value, merge: 'deep' } ] } ) );
+	const saved = ctx.saved ?? {};
+	// The scoped rules go in the block's Additional CSS, with its scope key and label (scopedCssPuts), as one settle.
+	const css = scalarsFor( { db: ctx.db, block: ctx.block, rows: scalars, names, defaults, saved, copy, byKey: found.tree.byKey, top: found.panelCopy, claimed, snapshot: ctx.snapshot } );
+	const node = { attributes: { ...saved, className: [ saved.className, ctx.target.ref ].filter( Boolean ).join( ' ' ) } };
+	const scoped = css.length ? [ { prop: 'sgsCustomCss', writes: scopedCssPuts( node, { css: css.map( ( c ) => c.rule ).join( ' ' ), label: 'Drawer look no tier setting holds', index: 0, why: 'drawer look' } ), why: `${ ctx.target.tpl } the draft's drawer copy ${ copy.key } draws ${ css.map( ( c ) => c.what ).join( '; ' ) } in the drawer's widths` } ] : [];
+	return [
+		...scoped.map( ( i ) => settle( { prop: i.prop, why: i.why, saved, writes: i.writes.map( ( { attr, value } ) => ( { attr, value } ) ) } ) ),
+		...[ ...tiersFor( { rows, names, defaults, saved: ctx.saved ?? {}, copy, byKey: found.tree.byKey, top: found.panelCopy, claimed, snapshot: ctx.snapshot, skip } ), ...columnTiers( { names, saved, copy } ) ]
+			.map( ( { attr, value, what } ) => settle( { prop: attr, why: `${ ctx.target.tpl } the draft's drawer copy ${ copy.key } draws ${ what } ${ JSON.stringify( value ) } in the drawer's widths`, saved, writes: [ { attr, value, merge: 'deep' } ] } ) ),
+	];
 }
