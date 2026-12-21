@@ -1,0 +1,10 @@
+[
+	{ "file": "lib/ledger-twins.mjs", "find": "return SVG_INNER.has( String( e?.tag ).toLowerCase() ) ? null : 'box';", "replace": "return null;", "why": "a wrapper the record holds no paint for is never looked for" },
+	{ "file": "lib/ledger-twins.mjs", "find": "return SVG_INNER.has( String( e?.tag ).toLowerCase() ) ? null : 'box';", "replace": "return 'box';", "why": "a drawing's inner shape is looked for" },
+	{ "file": "lib/ledger-twins.mjs", "find": "if ( 'remove' === u.row?.action ) {", "replace": "if ( false ) {", "why": "a removed element is looked for on the live page" },
+	{ "file": "lib/ledger-twins.mjs", "find": "if ( 1 === nodes.length ) {", "replace": "if ( nodes.length ) {", "why": "a row naming several draftless nodes adopts the first" },
+	{ "file": "lib/ledger-twins.mjs", "find": "if ( s.text && 'own' === s.textFrom && norm( s.text ) ) {", "replace": "if ( s.text && norm( s.text ) ) {", "why": "words of a child are looked for as the element's own" },
+	{ "file": "lib/ledger-twins.mjs", "find": "wanted && out.push( { n, liveRoot: t.liveRoot, liveTwin: wanted } );", "replace": "out.push( { n, liveRoot: t.liveRoot, liveTwin: wanted } );", "why": "a twin the draft does not show is asked for" },
+	{ "file": "lib/ledger-twins.mjs", "find": "if ( ! d?.shown || ! s ) {", "replace": "if ( ! s ) {", "why": "a hidden draft element is looked for" },
+	{ "file": "lib/ledger-twins.mjs", "find": "liveRoot: root.liveRoot,", "replace": "liveRoot: top.liveRoot,", "why": "a twin is looked for in the surface's top block, not its nearest paired ancestor's" }
+]

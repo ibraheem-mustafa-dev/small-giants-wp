@@ -1,0 +1,6 @@
+[
+	{ "file": "../parity/lib/entrances.mjs", "find": "if ( media && 'media:' === key ) {", "replace": "if ( false ) {", "why": "every nameless drawing is keyed media:svg" },
+	{ "file": "../parity/lib/entrances.mjs", "find": "for ( let n = 2; blocks.has( key ); n++ ) {\n\t\t\t\tkey = `${ base } #${ n }`;\n\t\t\t}", "replace": "", "why": "two drawings of one control collapse into one block" },
+	{ "file": "../parity/lib/entrances.mjs", "find": "holder = ( a.getAttribute( 'aria-label' ) ||", "replace": "holder = ( ''", "why": "a drawing is not named by its control's label" },
+	{ "file": "../parity/lib/entrances.mjs", "find": "( /^(A|BUTTON)$/.test( a.tagName ) ? a.innerText : '' )", "replace": "''", "why": "a drawing is not named by its link's words" }
+]

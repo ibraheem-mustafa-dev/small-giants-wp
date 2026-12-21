@@ -1,0 +1,6 @@
+[
+	{ "file": "lib/ledger-look-coverage.mjs", "find": "const have = new Set( [ ...look, ...BOX_PROPS ] );", "replace": "const have = new Set( look );", "why": "the box is not read" },
+	{ "file": "lib/ledger-look-coverage.mjs", "find": "parts.every( ( x ) => have.has( x ) )", "replace": "parts.some( ( x ) => have.has( x ) )", "why": "one longhand stands for its shorthand" },
+	{ "file": "lib/ledger-look-coverage.mjs", "find": "if ( have.has( property ) ) {\n\t\t\treturn false;\n\t\t}", "replace": "", "why": "a property in the list is still named" },
+	{ "file": "lib/ledger-page.mjs", "find": "'vertical-align', ", "replace": "", "why": "vertical-align is not read" }
+]
