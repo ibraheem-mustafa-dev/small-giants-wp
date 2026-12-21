@@ -43,9 +43,15 @@
 	},
 	{
 		"file": "lib/skeleton-trailing-icons.mjs",
-		"find": "{ source: rule.source, name }",
-		"replace": "{ source: 'dashicons', name }",
+		"find": "{ source: rule.source, name: words }",
+		"replace": "{ source: 'dashicons', name: words }",
 		"why": "the icon source is wrong"
+	},
+	{
+		"file": "lib/skeleton-trailing-icons.mjs",
+		"find": "{ source: rule.source, name: words }",
+		"replace": "{ source: rule.source, name: named }",
+		"why": "a typed arrow is swapped for the library icon it names"
 	},
 	{
 		"file": "lib/skeleton-trailing-icons.mjs",

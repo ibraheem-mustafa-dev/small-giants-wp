@@ -1,6 +1,7 @@
 // A menu row's trailing glyph (rule trailingGlyph, data/skeleton-decisions.json): a row of the drawer's menu whose last child holds one
 // typed arrow hidden from a screen reader, or a drawing and nothing else (an arrow in a circle at the end of "Shop all"), is the menu block's
 // per-item trailing icon, named by the menu item's identifier (`itemTrailingIcons`: { [identifier]: { source, name } or { source: 'custom', svg } }).
+// A typed arrow keeps the draft's own character ({ source: 'emoji', name: '→' }); a drawing is the Lucide icon it matches, else the draft's SVG.
 // A row that ends in words (a badge) or in an arrow no entry names takes none. A row is a link, or a button that is alone in its wrapper: a
 // button beside a panel opens it, and the mark at its end is the block's own expander.
 import { navIconOf } from './fill-icon.mjs';
@@ -24,9 +25,10 @@ export function trailingIcons( { nav, rule, known, m } ) {
 			return null;
 		}
 		const words = String( m.words( last ) ?? '' ).trim();
+		// A typed arrow the entry names is printed as the draft typed it (source emoji: the block shows the character in the row's own font).
 		if ( words || ! last.drawnLead ) {
-			const name = 'true' === last.attrs?.[ 'aria-hidden' ] ? rule.glyphs[ words ] : null;
-			return name ? { source: rule.source, name } : null;
+			const named = 'true' === last.attrs?.[ 'aria-hidden' ] ? rule.glyphs[ words ] : null;
+			return named ? { source: rule.source, name: words } : null;
 		}
 		const { slug, svg } = navIconOf( last.drawnLead.svg );
 		return slug ? { source: 'lucide', name: slug } : svg ? { source: 'custom', svg } : null;

@@ -20,8 +20,8 @@ test( 'MUST FAIL (R145): the drawer menu node carries a trailing arrow for the f
 	assert.ok( icons && 'object' === typeof icons, `itemTrailingIcons is ${ JSON.stringify( icons ) } (attributes ${ JSON.stringify( menu.attributes ) })` );
 	assert.deepEqual( Object.keys( icons ).sort(), [ 'id:11', 'id:12', 'id:14', 'id:16', 'id:17' ] );
 	Object.values( icons ).forEach( ( v ) => {
-		assert.equal( v.source, 'lucide' );
-		assert.match( v.name, /arrow-right/ );
+		assert.equal( v.source, 'emoji' );
+		assert.equal( v.name, '\u2192', 'the draft\'s own typed arrow, not a library icon of another shape' );
 	} );
 } );
 
@@ -40,10 +40,10 @@ test( 'negative control: a row whose arrow is not aria-hidden, is not a known gl
 	assert.equal( menuOf( base(), { ...carried, items: () => ( {} ) } ).attributes.itemTrailingIcons, undefined, 'no identifiers: nothing to key on' );
 } );
 
-test( 'a typed chevron is the Lucide chevron, and a row with words only takes no icon', () => {
+test( 'a typed chevron prints as the typed chevron, and a row with words only takes no icon', () => {
 	const chev = withEls( ( e ) => ( e.key.endsWith( '/75#0' ) ? { ...e, words: '\u203a' } : e ) );
-	assert.equal( menuOf( chev ).attributes.itemTrailingIcons[ 'id:11' ].name, 'chevron-right' );
-	assert.equal( menuOf( base() ).attributes.itemTrailingIcons[ 'id:11' ].name, 'arrow-right' );
+	assert.equal( menuOf( chev ).attributes.itemTrailingIcons[ 'id:11' ].name, '\u203a' );
+	assert.equal( menuOf( base() ).attributes.itemTrailingIcons[ 'id:11' ].name, '\u2192' );
 	assert.equal( menuOf( base() ).attributes.itemTrailingIcons[ 'id:13' ], undefined, 'the badge row' );
 } );
 
@@ -63,7 +63,7 @@ test( 'a row is read where it sits (below a wrapper), a hidden row is not, and t
 } );
 
 test( 'a glyph with spacing is the glyph; a glyph box that holds an element is no glyph; a label the menu lacks is reported', () => {
-	assert.equal( menuOf( withEls( ( e ) => ( rowKey( 75 ) === e.key ? { ...e, words: ' \u2192 ' } : e ) ) ).attributes.itemTrailingIcons[ 'id:11' ].name, 'arrow-right' );
+	assert.equal( menuOf( withEls( ( e ) => ( rowKey( 75 ) === e.key ? { ...e, words: ' \u2192 ' } : e ) ) ).attributes.itemTrailingIcons[ 'id:11' ].name, '\u2192', 'the typed arrow without its spacing' );
 	const holding = mod( ( e ) => e, [ plain( rowKey( 97 ), rowKey( 75 ), 'svg' ) ] );
 	assert.equal( menuOf( holding ).attributes.itemTrailingIcons[ 'id:11' ], undefined, 'a glyph box holding an element' );
 	const r = propose( base(), { client: 'mamas', surface: 'drawer-menu', kind: 'drawer', surfaceName: 'Drawer menu', carried: { ...carried, items: () => ( { Zookies: 'id:12' } ) } } );

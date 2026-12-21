@@ -1233,11 +1233,11 @@
 			"block": "sgs/nav-drawer-menu",
 			"setting": "itemTrailingIcons",
 			"position": { "setting": "itemTrailingIconPosition", "value": "row-end" },
-			"source": "lucide",
+			"source": "emoji",
 			"glyphs": { "\u2192": "arrow-right", "\u203a": "chevron-right", "\u00bb": "chevrons-right", "\u2197": "arrow-up-right" },
 			"scope": "a row inside the navigation of a drawer (a link, or a button alone in its wrapper) whose last shown child is an element marked aria-hidden that holds no element and whose words are one typed arrow the entry names, or one that holds a drawing and nothing else; the row's label names the menu item (menu-map.json) whose identifier keys the per-item setting",
 			"clients": [ "mamas-munches-redesign", "indus-foods" ],
-			"reason": "an arrow in a circle at the end of a menu row is the menu block's own trailing icon for that item (itemTrailingIcons), drawn after the label; a row that ends in words (a badge) draws none"
+			"reason": "an arrow in a circle at the end of a menu row is the menu block's own trailing icon for that item (itemTrailingIcons), drawn after the label; a row that ends in words (a badge) draws none. A typed arrow is printed as the draft typed it (source emoji), never swapped for a library icon of another shape (Bean, 2026-12-21); glyphs lists the typed arrows a row may end in, each with the library icon the account block's order link draws for it (lib/part-look-account-pages.mjs)"
 		},
 		"badgeTones": {
 			"id": "badgeTones",
