@@ -103,20 +103,20 @@
 	},
 	{
 		"file": "lib/fill-builtin-button.mjs",
-		"find": "up >= 1 ? `${ Math.min( up, 24 ) }px` : '0px'",
-		"replace": "true ? `${ Math.min( up, 24 ) }px` : '0px'",
-		"why": "a button that does not move up writes its negative movement as the lift"
+		"find": "'distance' === got.owner ? `${ Math.min( got.up, 24 ) }px` : '0px'",
+		"replace": "true ? `${ Math.min( got.up, 24 ) }px` : '0px'",
+		"why": "a button that stays still is written a lift distance instead of 0px"
 	},
 	{
 		"file": "lib/fill-builtin-button.mjs",
-		"find": "const up = Math.round( rest.ty - hover.ty );",
-		"replace": "const up = Math.round( -hover.ty );",
-		"why": "the resting transform is ignored: the lift is the hovered translation alone"
+		"find": "const [ x, y ] = [ hover.tx - rest.tx, hover.ty - rest.ty ];",
+		"replace": "const [ x, y ] = [ hover.tx - rest.tx, hover.ty ];",
+		"why": "the resting transform is ignored: the move is the hovered translation alone"
 	},
 	{
 		"file": "lib/fill-builtin-button.mjs",
-		"find": "`${ Math.min( up, 24 ) }px` : '0px'",
-		"replace": "`${ up }px` : '0px'",
+		"find": "`${ Math.min( got.up, 24 ) }px` : '0px'",
+		"replace": "`${ got.up }px` : '0px'",
 		"why": "the lift is not capped at the setting's 24px ceiling"
 	},
 	{
@@ -169,15 +169,9 @@
 	},
 	{
 		"file": "lib/fill-builtin-button.mjs",
-		"find": "const up = Math.round( rest.ty - hover.ty );",
-		"replace": "const up = Math.round( rest.ty - hover.ty );\n\tif ( up < 1 ) {\n\t\treturn { skip: 'the draft button does not move up on hover' };\n\t}",
+		"find": "return { write: { attr, value: 'distance' === got.owner",
+		"replace": "if ( 'none' === got.owner ) {\n\t\treturn { skip: 'the draft button does not move on hover' };\n\t}\n\treturn { write: { attr, value: 'distance' === got.owner",
 		"why": "a still draft button writes nothing instead of 0px"
-	},
-	{
-		"file": "lib/fill-builtin-button.mjs",
-		"find": "draft: { 1440: `${ Math.max( up, 0 ) }px` }",
-		"replace": "draft: { 1440: `${ up }px` }",
-		"why": "the recorded draft movement of a sinking button is negative"
 	},
 	{
 		"file": "lib/fill-builtin-button.mjs",

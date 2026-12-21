@@ -62,6 +62,7 @@ test( 'a button that hovers up and to the left with a growing shadow is not writ
 	const w = ( a ) => build.writes.find( ( x ) => x.attr === a )?.value;
 	assert.notEqual( w( 'addToCartHoverLiftDistance' ), '3px', 'addToCartHoverLiftDistance 3px lifts the button straight up and drops the 3px move left' );
 	assert.match( String( w( 'addToCartShadowHover' ) ), /7px/, `addToCartShadowHover written as ${ JSON.stringify( w( 'addToCartShadowHover' ) ) }; the draft's hovered shadow is 7px 7px` );
+	assert.equal( build.settings.addToCartShadowHover?.code, 'hover', 'the hover shadow is the button writer\'s own write (the kit reads the hovered shadow), not a leftover of another writer' );
 } );
 
 // Controls and every client's real shop-parts record.
