@@ -1047,3 +1047,17 @@ test( 'NEGATIVE megaPanelRow.tracks: even groups with no aside, an auto-fit repe
 	none( trackRow( '2fr 1fr 1fr', 2 ), 'a grid that leaves a track empty' );
 	none( trackRow( '2fr 1fr', 2, { paint: 'background-color:rgb(9, 9, 9)' } ), 'painted columns may be the cards style' );
 } );
+
+test( 'MUST FAIL: an aside that draws its own border sets the panel\'s divider (asideSeparator) to none, so the aside\'s border is the only line; a bare aside, or a rule with its separator off, decides none', () => {
+	const grid = ( aside ) => [ N( 'div', { style: 'display:grid;grid-template-columns:minmax(0, 1fr) 300px' }, [
+		N( 'div', {}, [ card( 'One', '/one' ), card( 'Two', '/two' ) ] ),
+		N( 'div', { style: `aspect-ratio:4 / 3;box-shadow:0 1px 2px #000${ aside }` }, [ N( 'p', { words: 'Feature' } ) ] ),
+	] ) ];
+	const decided = ( aside, f = facts() ) => behindRun( behind( { inner: grid( aside ) } ), { facts: f } ).skeleton[ 0 ].decided;
+	assert.deepEqual( decided( ';border:1px solid rgb(40, 40, 40)' ).asideSeparator, { style: 'none' }, 'the shorthand border' );
+	assert.deepEqual( decided( ';border-left-width:1px;border-left-style:solid;border-left-color:rgb(40, 40, 40)' ).asideSeparator, { style: 'none' }, 'a longhand border' );
+	assert.equal( decided( '' ).asideSeparator, undefined, 'an aside with no border keeps the panel\'s own divider' );
+	const noSeparator = facts();
+	delete noSeparator.decisions.rules.megaPanelRow.tracks.separator;
+	assert.equal( decided( ';border:1px solid rgb(40, 40, 40)', noSeparator ).asideSeparator, undefined, 'without the rule\'s separator entry nothing is decided' );
+} );

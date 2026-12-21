@@ -1,14 +1,14 @@
 [
 	{
 		"file": "lib/fill-picture-box.mjs",
-		"find": "'graphic' === held.derived && JSON.stringify( held.finder ) === JSON.stringify( root.finder )",
-		"replace": "false",
+		"find": "( held && ! emptyGraphic( held ) )",
+		"replace": "held",
 		"why": "a derived graphic target at the part is never replaced by the picture read"
 	},
 	{
 		"file": "lib/fill-picture-box.mjs",
-		"find": "'graphic' === held.derived && JSON.stringify( held.finder ) === JSON.stringify( root.finder )",
-		"replace": "'graphic' === held.derived",
+		"find": "( JSON.stringify( t.finder ) === JSON.stringify( root.finder ) || READ_WIDTHS.every( ( w ) => true === reads.widths?.[ w ]?.[ t.id ]?.missing ) )",
+		"replace": "true",
 		"why": "a derived graphic target on another element is replaced too"
 	},
 	{

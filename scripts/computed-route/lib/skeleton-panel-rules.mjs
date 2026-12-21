@@ -6,6 +6,7 @@
 // and the brand registry's Site Info kinds. No pixel width, no author-defined logic key and no client name is read.
 import { brandOwnsAddress } from './brand-registry.mjs';
 import { gridTracks, trackAt, sharesSpace, fixedTrack } from './skeleton-record.mjs';
+import { declaredLooks } from './skeleton-paint-conservation.mjs';
 
 const UNSET = new Set( [ '', 'initial', 'unset', 'inherit', 'auto', 'none' ] );
 const grows = ( v ) => /^[\d.]+$/.test( String( v ?? '' ).trim() ) && Number( v ) > 0;
@@ -256,7 +257,7 @@ export function makePanelRules( { m, view, scope, R, facts, surface = {}, declar
 		const style = view.declared( wrapped.row );
 		const kids = m.blockKids( wrapped.row );
 		const sizes = gridTracks( style[ 'grid-template-columns' ] ).map( ( t ) => ( fixedTrack( t ) ? { length: t } : { share: Number( /^(?:minmax\(\s*0(?:px)?\s*,\s*)?([\d.]+)fr\s*\)?$/.exec( t )?.[ 1 ] ) } ) );
-		const cols = kids.map( ( k, i ) => ( { key: k.key, hit: rowChild( k, wrapped.row ), paints: view.ownPaint( k ), ...sizes[ i ] } ) );
+		const cols = kids.map( ( k, i ) => ( { key: k.key, hit: rowChild( k, wrapped.row ), paints: view.ownPaint( k ), framed: declaredLooks( view.declared( k ), k.tag ).has( 'border' ), ...sizes[ i ] } ) );
 		const isAside = ( c ) => R.megaAside?.block === c.hit?.block;
 		if ( sizes.length !== kids.length || cols.some( ( c ) => ! c.hit || ( ! c.length && ! ( c.share > 0 ) ) || ( c.paints && ! isAside( c ) ) ) ) {
 			return tracks;
@@ -275,7 +276,9 @@ export function makePanelRules( { m, view, scope, R, facts, surface = {}, declar
 		// Even groups beside an aside share what it leaves, as the panel lays them out.
 		const sized = even ? [] : groups.filter( ( c ) => c !== rest );
 		tracks = {
-			host: { ...cfg.layout, ...( asides.length ? { [ cfg.aside ]: widthOf( asides[ 0 ] ) } : {} ) },
+			// An aside that draws its own border is the draft's whole line round the card: the panel's divider on the aside's start edge
+			// (`asideSeparator`, a line by default, drawn over the aside's own border on that edge) would be a second line, so it is none.
+			host: { ...cfg.layout, ...( cfg.separator && asides.some( ( c ) => c.framed ) ? { [ cfg.separator.setting ]: cfg.separator.value } : {} ), ...( asides.length ? { [ cfg.aside ]: widthOf( asides[ 0 ] ) } : {} ) },
 			of: new Map( sized.map( ( c ) => [ c.key, { [ cfg.sizing ]: { desktop: 'fixed' }, [ cfg.width ]: { desktop: widthOf( c ) } } ] ) ),
 		};
 		return tracks;

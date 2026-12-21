@@ -128,10 +128,13 @@ export function pictureBoxReads( reads, nodes, calFor ) {
 			continue;
 		}
 		const slot = picturePart( calFor( rec.name ) );
-		// A target already at the part stands unless it is the derived graphic target on the root's own element: a draft box that paints its
-		// picture as a background has that element as the root, and its picture read replaces the derived one.
+		// A target already at the part stands unless it is the derived graphic target (lib/part-derive.mjs: a search inside the node's
+		// element for a drawing) and it stands for nothing: it sits on the root's own element, or the draft draws no picture element
+		// inside the box at any width it is read at (its read is missing there). A draft box that paints its picture as a background
+		// has that element as the root, and its picture read replaces the derived one.
 		const held = rec.targets.find( ( t ) => t.slot === slot );
-		if ( null === slot || ( held && ! ( 'graphic' === held.derived && JSON.stringify( held.finder ) === JSON.stringify( root.finder ) ) ) ) {
+		const emptyGraphic = ( t ) => 'graphic' === t.derived && ( JSON.stringify( t.finder ) === JSON.stringify( root.finder ) || READ_WIDTHS.every( ( w ) => true === reads.widths?.[ w ]?.[ t.id ]?.missing ) );
+		if ( null === slot || ( held && ! emptyGraphic( held ) ) ) {
 			continue;
 		}
 		const widths = READ_WIDTHS.filter( ( w ) => paintsOwnPicture( reads.widths?.[ w ]?.[ root.id ] ) );

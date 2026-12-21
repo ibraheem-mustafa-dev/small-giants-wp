@@ -100,6 +100,40 @@ test( 'negative controls: an <img>, a box with content, another picture, a part 
 	}
 } );
 
+// A derived graphic part (lib/part-derive.mjs: a search inside the node's element for a drawing) sits at the part before this pass runs.
+const derivedPart = { id: '0:.sgs-media-el', index: 0, slot: '.sgs-media-el', finder: { js: '( root ) => null' }, derived: 'graphic', state: null };
+const withDerived = ( drawn ) => {
+	const reads = readsOf( box() );
+	W.forEach( ( w ) => ( reads.widths[ w ][ derivedPart.id ] = drawn ? structuredClone( reads.widths[ w ][ '0:' ] ) : { missing: true } ) );
+	const nodes = nodesOf();
+	nodes[ 0 ].targets.push( { ...derivedPart } );
+	return { reads, nodes };
+};
+
+test( 'MUST FAIL: a derived graphic part that finds no drawing inside a box painting its picture as a background is replaced by the picture read', () => {
+	const { reads, nodes } = withDerived( false );
+	const changed = pictureBoxReads( reads, nodes, calFor );
+	assert.deepEqual( changed, [ { index: 0, slot: '.sgs-media-el', fits: { 375: 'cover', 768: 'cover', 1440: 'cover' } } ] );
+	const part = nodes[ 0 ].targets.filter( ( t ) => '.sgs-media-el' === t.slot );
+	assert.equal( part.length, 1, 'one target at the part' );
+	assert.deepEqual( part[ 0 ].finder, { tpl: 'Root/136#0' }, 'it reads the box itself' );
+	assert.equal( reads.widths[ 1440 ][ '0:.sgs-media-el' ].styles[ 'object-position' ], '50% 50%' );
+} );
+
+test( 'negative control: a derived graphic part that reads a drawing inside the box stands', () => {
+	const { reads, nodes } = withDerived( true );
+	const before = structuredClone( reads );
+	assert.deepEqual( pictureBoxReads( reads, nodes, calFor ), [] );
+	assert.deepEqual( reads, before );
+	assert.equal( nodes[ 0 ].targets.find( ( t ) => '.sgs-media-el' === t.slot ).derived, 'graphic' );
+} );
+
+test( 'negative control: a part the skeleton named (not derived) that reads nothing stands', () => {
+	const { reads, nodes } = withDerived( false );
+	nodes[ 0 ].targets.find( ( t ) => '.sgs-media-el' === t.slot ).derived = undefined;
+	assert.deepEqual( pictureBoxReads( reads, nodes, calFor ), [] );
+} );
+
 test( 'the detector lists the background longhands on the root of a block with a picture part, and nothing else', () => {
 	const report = {
 		writes: [ { node: 'cr-ref-home-60', block: 'sgs/media' } ],
