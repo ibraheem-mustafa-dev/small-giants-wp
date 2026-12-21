@@ -13,19 +13,19 @@
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "\t\t\tif ( isLink && paintsPicture( e ) ) {\n\t\t\t\treturn v( 'wholeCardLink', { block: R.wholeCardLink?.block, ...linkAttrs( e, lk ) } );\n\t\t\t}\n",
+		"find": "\t\t\tif ( isLink && ( paintsPicture( e ) || inner.some( ( k ) => 'image-slot' === k.tag ) ) ) {\n\t\t\t\treturn v( 'wholeCardLink', { block: R.wholeCardLink?.block, ...linkAttrs( e, lk ) } );\n\t\t\t}\n",
 		"replace": "",
 		"why": "a link painting its own picture loses its link (or is a pill again)"
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "if ( isLink && paintsPicture( e ) ) {",
-		"replace": "if ( paintsPicture( e ) ) {",
+		"find": "if ( isLink && ( paintsPicture( e ) || inner.some( ( k ) => 'image-slot' === k.tag ) ) ) {",
+		"replace": "if ( paintsPicture( e ) || inner.some( ( k ) => 'image-slot' === k.tag ) ) {",
 		"why": "a button painting its own picture is a whole-card link"
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "if ( isLink && paintsPicture( e ) ) {",
+		"find": "if ( isLink && ( paintsPicture( e ) || inner.some( ( k ) => 'image-slot' === k.tag ) ) ) {",
 		"replace": "if ( isLink ) {",
 		"why": "a plain link with one label is a whole-card link, never a pill"
 	},
@@ -49,8 +49,8 @@
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "'img' === k.tag || /background(?:-image)?\\s*:[^;]*url\\(/i.test( String( k.attrs?.style ?? '' ) )",
-		"replace": "'img' === k.tag",
+		"find": "[ 'img', 'image-slot' ].includes( k.tag ) || /background(?:-image)?\\s*:[^;]*url\\(/i.test( String( k.attrs?.style ?? '' ) )",
+		"replace": "[ 'img', 'image-slot' ].includes( k.tag )",
 		"why": "a background url() is not a painted picture"
 	}
 ]

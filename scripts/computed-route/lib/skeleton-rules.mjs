@@ -248,7 +248,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		const inside = ( e ) => m.kids( e ).flatMap( ( k ) => [ k, ...inside( k ) ] );
 		return area( box ) > 0 && inside( a ).some( ( k ) => [ 'svg', 'img' ].includes( k.tag ) && area( k.box?.[ 1440 ] ) >= area( box ) * R.mapPicture.minCover );
 	};
-	const paintsPicture = ( k ) => 'img' === k.tag || /background(?:-image)?\s*:[^;]*url\(/i.test( String( k.attrs?.style ?? '' ) );
+	const paintsPicture = ( k ) => [ 'img', 'image-slot' ].includes( k.tag ) || /background(?:-image)?\s*:[^;]*url\(/i.test( String( k.attrs?.style ?? '' ) );
 	// A mount's host (the element the runtime stamps for a `dc-import`) or a mounted component's root (the host's child)
 	// that is layout-neutral: no words, one child, no declared style beyond R.mountWrapper.properties, and at every read
 	// width where both are drawn the same box as that child (so it paints, sizes and places nothing of its own).
@@ -1203,7 +1203,9 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			// A link or button that paints a picture, itself or inside it, is a tile, never a pill: absorbing it would drop the
 			// picture. A link that paints the picture itself is a picture tile whose whole box is the link, and its one label is a
 			// badge laid on the picture, kept as a block of its own.
-			if ( isLink && paintsPicture( e ) ) {
+			// A link with the draft's image placeholder inside it and one label (a drawer card: picture, then title and arrow in a row) is that
+			// tile too: the whole box is the link, and the picture and the label stay blocks of their own.
+			if ( isLink && ( paintsPicture( e ) || inner.some( ( k ) => 'image-slot' === k.tag ) ) ) {
 				return v( 'wholeCardLink', { block: R.wholeCardLink?.block, ...linkAttrs( e, lk ) } );
 			}
 			if ( paintsPicture( e ) || inner.some( paintsPicture ) ) {

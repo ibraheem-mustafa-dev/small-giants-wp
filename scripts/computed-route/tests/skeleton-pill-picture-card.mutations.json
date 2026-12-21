@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "[ 'img', 'image-slot' ].includes( k.tag )",
+		"replace": "'img' === k.tag",
+		"why": "the draft's image-slot is no picture: the card link is a pill again and the picture goes"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "if ( isLink && ( paintsPicture( e ) || inner.some( ( k ) => 'image-slot' === k.tag ) ) ) {",
+		"replace": "if ( isLink && paintsPicture( e ) ) {",
+		"why": "a link with a picture inside it falls to no rule: the card has no link"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "if ( paintsPicture( e ) || inner.some( paintsPicture ) ) {\n\t\t\t\treturn null;",
+		"replace": "if ( false ) {\n\t\t\t\treturn null;",
+		"why": "a button holding a picture is a pill again"
+	}
+]
