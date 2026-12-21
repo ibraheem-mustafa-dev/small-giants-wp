@@ -1,0 +1,164 @@
+[
+	{
+		"file": "lib/fill-read-cache.mjs",
+		"find": "draft: once( `draft:${ from }`, () => hashTree( from ) ),",
+		"replace": "draft: 'same',",
+		"why": "a changed draft file is not noticed, so a stale read is reused"
+	},
+	{
+		"file": "lib/fill-read-cache.mjs",
+		"find": "code: once( `code:${ kind }`, () => sha( ( KIND_CODE[ kind ] || [] ).map( ( f ) => codeHash( path.join( lib, f ) ) ).join( ';' ) ) ),",
+		"replace": "code: 'same',",
+		"why": "a changed reading module or widths constant is not noticed"
+	},
+	{
+		"file": "lib/fill-read-cache.mjs",
+		"find": "inputs: sha( tokenised( JSON.stringify( inputs ) ) ),",
+		"replace": "inputs: 'same',",
+		"why": "a different request (widths, targets, states, opener) reuses another request's read"
+	},
+	{
+		"file": "lib/fill-read-cache.mjs",
+		"find": "playwright: once( 'playwright', () => playwrightVersion( route ) ),",
+		"replace": "playwright: 'same',",
+		"why": "a new browser library version reuses a read taken by the old one"
+	},
+	{
+		"file": "lib/fill-read-cache.mjs",
+		"find": "} else if ( trouble.length ) {",
+		"replace": "} else if ( false ) {",
+		"why": "a read that did not complete is saved and reused"
+	},
+	{
+		"file": "lib/fill-read-cache.mjs",
+		"find": "} else if ( force ) {",
+		"replace": "} else if ( false ) {",
+		"why": "--rerun-reads does not force a fresh read"
+	},
+	{
+		"file": "lib/fill-read-cache.mjs",
+		"find": "const tokenised = ( text ) => ( here ? text.split( here ).join( TOKEN ) : text );\n\t\t\tconst restore",
+		"replace": "const tokenised = ( text ) => text;\n\t\t\tconst restore",
+		"why": "the port stays in the saved read, so another port misses or the old one leaks out"
+	},
+	{
+		"file": "lib/fill-read-cache.mjs",
+		"find": "const restore = ( text ) => ( here ? text.split( TOKEN ).join( here ) : text );",
+		"replace": "const restore = ( text ) => text;",
+		"why": "a reused read carries the token, not this run's address"
+	},
+	{
+		"file": "lib/fill-read-cache.mjs",
+		"find": "const parts = file && from ? partsOf( kind, inputs, from, tokenised ) : null;",
+		"replace": "const parts = file ? partsOf( kind, inputs, from ?? '.', tokenised ) : null;",
+		"why": "a draft read from a remote address is saved and reused with nothing proving it unchanged"
+	},
+	{
+		"file": "lib/fill-read-cache.mjs",
+		"find": "saved.entries[ kind ] = {",
+		"replace": "saved.entries.all = {",
+		"why": "every kind of read shares one entry, so each replaces the others"
+	},
+	{
+		"file": "lib/fill-read-cache.mjs",
+		"find": "async run( kind, { inputs, read, folder: from = folder, origin: here = origin } ) {",
+		"replace": "async run( kind, { inputs, read, origin: here = origin } ) {\n\t\t\tconst from = folder;",
+		"why": "the part-look read is judged by the run's draft folder, not its own"
+	},
+	{
+		"file": "lib/fill-read-cache.mjs",
+		"find": "sha( fs.readFileSync( f ) ) : 'missing' ] ) );",
+		"replace": "'present' : 'missing' ] ) );",
+		"why": "a changed mirrored script is not noticed"
+	},
+	{
+		"file": "lib/fill-read-cache.mjs",
+		"find": "return `${ u.pathname }${ u.search }${ u.hash }`;",
+		"replace": "return `${ u.origin }${ u.pathname }${ u.search }${ u.hash }`;",
+		"why": "the draft server's port is part of the request, so no run reuses another's read"
+	},
+	{
+		"file": "lib/fill-read-cache.mjs",
+		"find": "return [ j.id, marksOf( rec, j.slot, 'current' ), marksOf( rec, j.slot, 'open' ) ];",
+		"replace": "return [ j.id ];",
+		"why": "the setting records' marked-row properties are not part of the draft read's request"
+	},
+	{
+		"file": "lib/fill-read-cache.mjs",
+		"find": "currentAttr, opener, branches, jobs: stamped, marks };",
+		"replace": "currentAttr, branches, jobs: stamped, marks };",
+		"why": "the state opener is not part of the draft read's request"
+	},
+	{
+		"file": "lib/fill-read-cache.mjs",
+		"find": "mirror: mirrorKey( mirror ), states, logicRows,",
+		"replace": "mirror: mirrorKey( mirror ), logicRows,",
+		"why": "the state vocabulary is not part of the draft read's request"
+	},
+	{
+		"file": "lib/fill-read-cache.mjs",
+		"find": "jobs, opener }, read: () => sampleMotion( args ) } );",
+		"replace": "jobs }, read: () => sampleMotion( args ) } );",
+		"why": "the opener is not part of the motion sample's request"
+	},
+	{
+		"file": "lib/fill-read-cache.mjs",
+		"find": "'draft read': [ 'fill-read.mjs' ],",
+		"replace": "'draft read': [],",
+		"why": "the draft read is judged by no code"
+	},
+	{
+		"file": "lib/fill-read-cache.mjs",
+		"find": "if ( ! changed.length ) {",
+		"replace": "if ( true ) {",
+		"why": "every saved read is reused, whatever changed"
+	},
+	{
+		"file": "fill.mjs",
+		"find": "rerunReads: argv.includes( '--rerun-reads' ),",
+		"replace": "rerunReads: false,",
+		"why": "--rerun-reads on the Fill command line does nothing"
+	},
+	{
+		"file": "fill.mjs",
+		"find": "force: !! o.rerunReads,",
+		"replace": "force: false,",
+		"why": "the flag never reaches the saved reads"
+	},
+	{
+		"file": "fill.mjs",
+		"find": "() => readDraftCached( readCache, {",
+		"replace": "() => readDraftCached( null, {",
+		"why": "Fill's draft read bypasses the saved reads"
+	},
+	{
+		"file": "fill.mjs",
+		"find": "() => sampleMotionCached( readCache, {",
+		"replace": "() => sampleMotionCached( null, {",
+		"why": "the motion sample bypasses the saved reads"
+	},
+	{
+		"file": "fill.mjs",
+		"find": "() => partLookModeWrites( { readCache,",
+		"replace": "() => partLookModeWrites( { readCache: null,",
+		"why": "the part-look pages bypass the saved reads"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "...( rerunReads ? [ '--rerun-reads' ] : [] ), '--out',",
+		"replace": "'--out',",
+		"why": "a site run's --rerun-reads is not passed to Fill"
+	},
+	{
+		"file": "lib/part-look-run.mjs",
+		"find": "inputs: { files, spec, names, pages, config, hover, states, stacks }",
+		"replace": "inputs: { files }",
+		"why": "part-look's read request leaves out the parts, pages, config and states it is asked for"
+	},
+	{
+		"file": "lib/part-look-run.mjs",
+		"find": "return await cache.run( 'part-look read', { folder: draftDir,",
+		"replace": "return await cache.run( 'part-look read', { folder: null,",
+		"why": "part-look's read is judged by no draft folder"
+	}
+]
