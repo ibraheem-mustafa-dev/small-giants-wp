@@ -8,6 +8,7 @@ import { longhands } from './calibrate-props.mjs';
 import { attrRow } from './db.mjs';
 import { setAttr } from './tree.mjs';
 import { takesRing } from './fill-state-tokens.mjs';
+import { stateDrafts } from './fill-state-reach.mjs';
 
 export const FOCUS_RESTS = 'sgsFocusRests';
 
@@ -47,4 +48,31 @@ export function settleFocusRests( { rows, painted, db } ) {
 		out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: list[ 0 ].row.slot, prop: props.join( ', ' ), state: 'focus', attr: FOCUS_RESTS, before, after, widths: [], how: 'fill-state-focus-rests', rests: `the draft keeps its resting ${ props.join( ', ' ) } on keyboard focus where the hover look changes it` } );
 	}
 	return out;
+}
+
+// The hover looks a pass after the state pass wrote (the width ladder, a host's hold: lib/fill-regap.mjs::commit records the row's state
+// on the write) settle their focus the same way, so a hover look the state pass raised as a gap and a later pass wrote still keeps the
+// resting look on keyboard focus. writes: the late passes' writes; nodes, flat, refOf: the skeleton nodes and the tree they sit in;
+// reads: the draft read; snapOf( target ): the target's resting snapshot (lib/fill-state.mjs::targetSnap); settled: the refs the state pass
+// already settled; painted: its Map ref → [prop] of focus looks painted as hover; db. A write of a setting only (a scoped @media rule
+// paints :hover alone), on a target found by the row's slot, whose look takes the ring and has no draft focus look of that property.
+// Returns { writes, unmapped } as settleFocusRests does.
+export function lateFocusRests( { writes, nodes, flat, refOf, reads, snapOf, settled = [], painted = new Map(), db } ) {
+	const done = new Set( settled );
+	const rows = [];
+	for ( const w of writes ) {
+		if ( 'hover' !== w.state || 'width-gate' === w.how || FOCUS_RESTS === w.attr || done.has( w.node ) ) {
+			continue;
+		}
+		const rec = nodes.find( ( n ) => refOf( flat[ n.index ] ) === w.node );
+		const target = rec?.targets.find( ( t ) => ( t.slot ?? '' ) === ( w.slot ?? '' ) );
+		if ( ! target ) {
+			continue;
+		}
+		const drafts = stateDrafts( reads, target.id );
+		const prop = w.prop;
+		const reason = focusSharesHover( { drafts, pseudo: '', prop, snap: snapOf( target ), attrs: [ w.attr ] } );
+		reason && rows.push( { node: flat[ rec.index ], ref: w.node, rec, row: { node: w.node, block: rec.name, slot: target.slot, property: prop, state: 'focus', value: JSON.stringify( drafts.get( `hover||${ prop }` )?.perWidth ?? w.after ), reason } } );
+	}
+	return settleFocusRests( { rows, painted, db } );
 }

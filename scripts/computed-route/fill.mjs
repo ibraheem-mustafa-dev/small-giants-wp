@@ -41,7 +41,8 @@ import { inputHashes, readSetFile } from './lib/census-reads.mjs';
 import { fillTree, nodeCalFor } from './lib/fill-resolve.mjs';
 import { openRunLedger } from './lib/run-ledger.mjs';
 import { fillRunRows } from './lib/run-ledger-fill.mjs';
-import { fillStates } from './lib/fill-state.mjs';
+import { fillStates, targetSnap } from './lib/fill-state.mjs';
+import { lateFocusRests } from './lib/fill-state-focus.mjs';
 import { revealMarkWrites } from './lib/fill-reveal-marks.mjs';
 import { confirmRecords, defectIndex } from './lib/fill-confirm.mjs';
 import { imageRecords } from './lib/fill-media.mjs';
@@ -441,7 +442,10 @@ export async function fillSurface( o ) {
 		const floors = heightFloorWrites( { nodes, flat, refOf, reads, db, writes: result.writes, calFor: nodeCal, snapshot } );
 		result.writes = [ ...result.writes.filter( ( w ) => ! floors.dropped.includes( w ) ), ...floors.writes ];
 		result.settled.push( ...passSettled( result.unmapped, ladder.unmapped, 'width-ladder', ladder.answered ), ...passSettled( ladder.unmapped, dims.unmapped, 'dimension', dims.answered ), ...passSettled( dims.unmapped, partMargins.unmapped, 'part-margin', partMargins.answered ) );
-		result.unmapped = partMargins.unmapped;
+		// A hover look these passes wrote keeps the resting look on keyboard focus where the draft does (lib/fill-state-focus.mjs::lateFocusRests).
+		const lateFocus = lateFocusRests( { writes: [ ...holds.writes, ...ladder.writes, ...dims.writes, ...partMargins.writes ], nodes, flat, refOf, reads, snapOf: ( t ) => targetSnap( reads, t ), settled: states.focusSettled, painted: states.focusPainted, db } );
+		result.writes.push( ...lateFocus.writes );
+		result.unmapped = [ ...partMargins.unmapped, ...lateFocus.unmapped ];
 		result.notes.push( ...ladder.notes, ...dims.notes, ...partMargins.notes, ...floors.notes );
 		// A list of links with no element of its own round them takes the row gap of the column they sit in (lib/fill-list-gap.mjs).
 		const listGaps = listGapWrites( { nodes, flat, refOf, reads, db, calFor: nodeCal, snapshot, scope: o.surface, entries: loadLedger( ledgerFile ) } );

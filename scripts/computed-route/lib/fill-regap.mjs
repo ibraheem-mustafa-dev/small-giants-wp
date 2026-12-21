@@ -73,7 +73,7 @@ export function reresolve( { rec, node, target, fallback = null, slot, prop, dra
 	return resolver( { node, block: rec.name, prop, draft, baseline: () => NO_BASELINE, state, slots: [ slot ], calibration, db: ctx.db, snapshot: ctx.snapshot ?? null, log: [], fontPx, siblings: { ...clipOf( ctx, target ), ...offsetsOf( ctx, target ), ...sizesOf( ctx, target ), ...siblings }, fluid: null, declared: {} } );
 }
 
-// Writes a resolver result into the node and records each write; returns the number of settings changed.
+// Writes a resolver result into the node and records each write (with the row's state, when it is a state look); returns the number of settings changed.
 export function commit( out, { rec, node, row, prop, res, how, note } ) {
 	let changed = 0;
 	for ( const w of res.writes ) {
@@ -82,7 +82,7 @@ export function commit( out, { rec, node, row, prop, res, how, note } ) {
 		}
 		const { before, after } = setAttr( node, w );
 		changed++;
-		out.writes.push( { node: row.node, index: rec.index, block: rec.name, slot: row.slot ?? '', prop, attr: w.attr, before, after, widths: Object.keys( res.included || {} ).map( Number ), how, ...( note ? { note } : {} ), ...( w.unit ? { unit: true } : {} ) } );
+		out.writes.push( { node: row.node, index: rec.index, block: rec.name, slot: row.slot ?? '', prop, ...( row.state ? { state: row.state } : {} ), attr: w.attr, before, after, widths: Object.keys( res.included || {} ).map( Number ), how, ...( note ? { note } : {} ), ...( w.unit ? { unit: true } : {} ) } );
 	}
 	return changed;
 }

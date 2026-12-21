@@ -453,7 +453,7 @@ export function holdAbsentLayers( { node, ref, rec, cal, interaction, reads, tak
 
 // Writes every state look of every node into the tree in place. opts: { tree, nodes (skeletonNodes), reads, calFor,
 // db, snapshot, rawSnapshot (the client's theme-snapshot.json as read, for its motion tokens) }. Returns { writes, unmapped, held, patch, patchEntries }: held lists the looks another setting already
-// gives (focus as hover); patch is the theme-snapshot.json patch (settings.custom.focus, settings.custom.buttonPresets,
+// gives (focus as hover); focusSettled lists the refs whose focus-shares-hover rows were settled here and focusPainted maps each ref to the focus looks painted as hover; patch is the theme-snapshot.json patch (settings.custom.focus, settings.custom.buttonPresets,
 // styles.elements.link) with patchEntries listing each key it set.
 export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnapshot = null, open = [] } ) {
 	const flat = [];
@@ -632,5 +632,6 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 	const rests = settleFocusRests( { rows: shares, painted, db } );
 	out.writes.push( ...rests.writes );
 	out.unmapped.push( ...rests.unmapped, ...sink.conflicts.map( conflictRow ) );
-	return { ...out, patch: sink.patch, patchEntries: sink.entries };
+	// focusSettled and focusPainted go on to lib/fill-state-focus.mjs::lateFocusRests, for the hover looks a later pass writes.
+	return { ...out, patch: sink.patch, patchEntries: sink.entries, focusSettled: [ ...new Set( shares.map( ( r ) => r.ref ) ) ], focusPainted: painted };
 }
