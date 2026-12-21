@@ -10534,6 +10534,49 @@
    ]
   },
   {
+   "setting": "itemTrailingIconColourHover",
+   "part": "sgs-nav-drawer-menu__trailing-icon",
+   "props": [
+    "color"
+   ],
+   "state": "focus",
+   "tiers": [],
+   "selector": ".sgs-nav-drawer-menu.sgs-nav-drawer-menu .sgs-nav-drawer-menu__link:focus-visible .sgs-nav-drawer-menu__trailing-icon",
+   "kind": "value",
+   "values": [
+    "#13579b"
+   ]
+  },
+  {
+   "setting": "itemTrailingIconColourHover",
+   "part": "sgs-nav-drawer-menu__trailing-icon",
+   "props": [
+    "color"
+   ],
+   "state": "hover",
+   "tiers": [],
+   "selector": ":where(:root:not(.sgs-touch-input)) .sgs-nav-drawer-menu.sgs-nav-drawer-menu .sgs-nav-drawer-menu__link:hover .sgs-nav-drawer-menu__trailing-icon",
+   "kind": "value",
+   "values": [
+    "#13579b"
+   ]
+  },
+  {
+   "setting": "itemTrailingIconColourHover",
+   "part": "sgs-nav-drawer-menu__trailing-icon",
+   "props": [
+    "color"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-nav-drawer-menu.sgs-nav-drawer-menu .sgs-nav-drawer-menu__link.sgs-pressed .sgs-nav-drawer-menu__trailing-icon",
+   "kind": "value",
+   "unproved": "rule-needs-absent-markup",
+   "values": [
+    "#13579b"
+   ]
+  },
+  {
    "setting": "itemTrailingIconFontFamily",
    "part": "sgs-nav-drawer-menu__trailing-icon",
    "props": [
@@ -23370,6 +23413,33 @@
   ],
   [
    "itemTrailingIconColour",
+   "sgs-nav-drawer-menu__trailing-icon",
+   [
+    "color"
+   ],
+   null,
+   []
+  ],
+  [
+   "itemTrailingIconColourHover",
+   "sgs-nav-drawer-menu__trailing-icon",
+   [
+    "color"
+   ],
+   "focus",
+   []
+  ],
+  [
+   "itemTrailingIconColourHover",
+   "sgs-nav-drawer-menu__trailing-icon",
+   [
+    "color"
+   ],
+   "hover",
+   []
+  ],
+  [
+   "itemTrailingIconColourHover",
    "sgs-nav-drawer-menu__trailing-icon",
    [
     "color"

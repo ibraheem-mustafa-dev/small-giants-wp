@@ -21,13 +21,11 @@ if ( ! function_exists( 'sgs_nav_drawer_menu_parity_css' ) ) {
 	 *
 	 * @param array  $attributes Block attributes.
 	 * @param string $scope      The instance scope selector.
-	 * @param string $link       `{$scope} .sgs-nav-drawer-menu__link` (unused —
-	 *                           kept for signature parity with this file's
-	 *                           sibling emitters).
+	 * @param string $link       `{$scope} .sgs-nav-drawer-menu__link`, the row
+	 *                           whose hover sets the trailing icon's hover colour.
 	 * @return string CSS.
 	 */
 	function sgs_nav_drawer_menu_parity_css( array $attributes, string $scope, string $link ): string {
-		unset( $link );
 		$css = '';
 
 		// G-11 — the label colour of a top-level accordion item while its own
@@ -84,6 +82,11 @@ if ( ! function_exists( 'sgs_nav_drawer_menu_parity_css' ) ) {
 		$trail_colour = trim( (string) ( $attributes['itemTrailingIconColour'] ?? '' ) );
 		if ( '' !== $trail_colour ) {
 			$css .= $scope . ' .sgs-nav-drawer-menu__trailing-icon{color:' . sgs_colour_value( $trail_colour ) . ';}';
+		}
+		// Its hover colour: the row's hover or keyboard focus sets it, so the icon can stay put while the row text changes.
+		$trail_hover = trim( (string) ( $attributes['itemTrailingIconColourHover'] ?? '' ) );
+		if ( '' !== $trail_hover ) {
+			$css .= sgs_hover_state_rules( $link, 'color:' . sgs_colour_value( $trail_hover ), ':focus-visible', ' .sgs-nav-drawer-menu__trailing-icon' );
 		}
 		// A text glyph icon (a typed arrow) takes its shape from the font it is drawn in; unset inherits the row label's font.
 		$css .= sgs_typography_css_rule( $attributes, 'itemTrailingIcon', $scope . ' .sgs-nav-drawer-menu__trailing-icon', '', false, false, sgs_object_attr_keys( 'sgs/nav-drawer-menu' ) );

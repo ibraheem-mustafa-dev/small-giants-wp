@@ -555,6 +555,13 @@
 						"css:font-size": "itemTrailingIconSize",
 						"css:font-family": "itemTrailingIconFontFamily"
 					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "itemTrailingIconColourHover"
+							}
+						}
+					},
 					"_note": "G-7, 2026-09-28: a per-item trailing glyph (.sgs-nav-drawer-menu__trailing-icon) after ANY row's label, independent of the accordion expander. The glyph CHOICE is per-item (itemTrailingIcons, a map keyed by item identifier); colour, size and font family are block-level, matching the badge/ornament split. Unset colour inherits currentColor; unset font family inherits the row label's font (a typed text glyph such as an arrow takes its shape from that font)."
 				},
 				"mega-body": {
@@ -1872,6 +1879,11 @@
 			"type": "string",
 			"default": "",
 			"description": "G-7. Colour of every row's trailing icon (block-level, one colour for all — the icon CHOICE is per-item via itemTrailingIcons, matching itemBadgeColour's block-level-colour/per-item-copy split). Unset inherits currentColor from the row's own text."
+		},
+		"itemTrailingIconColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "Colour of every row's trailing icon while its row is hovered or keyboard-focused. Pairs with itemTrailingIconColour. Unset leaves the icon as it is today: its resting colour when one is set, else the row text colour, which follows the row's hover colour."
 		},
 		"itemTrailingIconSize": {
 			"type": "object",
