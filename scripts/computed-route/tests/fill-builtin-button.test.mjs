@@ -294,10 +294,10 @@ test( 'MUST FAIL: a draft button that rises on hover writes {prefix}HoverLiftDis
 	assert.equal( still.out.buttons[ 0 ].lift, '0px' );
 } );
 
-test( 'the lift is the movement against the resting transform: 3px from a resting -1px, 0px for a sink or a sub-pixel move, none for a scale', () => {
+test( 'the lift is the movement against the resting transform: 3px from a resting -1px, 0px for a sub-pixel move, none for a scale or a press (the motion hover holds a press)', () => {
 	const lift = ( rest, hover ) => run( { reads: readsOf( styles( { transform: rest } ), hovered( { transform: hover } ) ) } ).value( 'flowOpenerHoverLiftDistance' );
 	assert.equal( lift( 'matrix(1, 0, 0, 1, 0, -1)', 'matrix(1, 0, 0, 1, 0, -4)' ), '3px' );
-	assert.equal( lift( 'none', 'matrix(1, 0, 0, 1, 0, 4)' ), '0px', 'a sinking button stays still' );
+	assert.equal( lift( 'none', 'matrix(1, 0, 0, 1, 0, 4)' ), undefined, 'a button that sinks is a press: the part\'s motion hover holds it, no distance is written' );
 	assert.equal( lift( 'none', 'matrix(1.05, 0, 0, 1.05, 0, 0)' ), undefined, 'a scale alone is no lift' );
 	assert.equal( lift( 'none', 'matrix(1, 0, 0, 1, 0, -0.4)' ), '0px', 'a move that rounds to 0px' );
 	assert.equal( lift( 'none', 'matrix(1, 0, 0, 1, 0, -60)' ), '24px', 'capped at the setting\'s 24px ceiling' );
@@ -334,12 +334,11 @@ test( 'MUST FAIL: a scale-only hover, a rotating or skewing one, a scaling resti
 	}
 } );
 
-test( 'MUST FAIL: a still draft button (none, an equal translation, a sink, a sub-pixel move) writes a 0px lift distance so a lifting preset does not lift it', () => {
+test( 'MUST FAIL: a still draft button (none, an equal translation, a sub-pixel move) writes a 0px lift distance so a lifting preset does not lift it', () => {
 	for ( const [ rest, hover, label ] of [
 		[ 'none', 'none', 'none resting and hovered' ],
 		[ 'matrix(1, 0, 0, 1, 0, 0)', 'matrix(1, 0, 0, 1, 0, 0)', 'an identity matrix' ],
 		[ 'matrix(1, 0, 0, 1, 0, -3)', 'matrix(1, 0, 0, 1, 0, -3)', 'an equal translation' ],
-		[ 'none', 'matrix(1, 0, 0, 1, 0, 4)', 'a sink' ],
 		[ 'none', 'matrix(1, 0, 0, 1, 0, -0.4)', 'a move that rounds to 0px' ],
 		[ 'none', 'matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)', 'a 3D identity' ],
 	] ) {
@@ -351,8 +350,8 @@ test( 'MUST FAIL: a still draft button (none, an equal translation, a sink, a su
 	}
 } );
 
-test( 'MUST FAIL: a hover that moves the button sideways writes no distance, not even 0px (the motion hover holds it and 0px would cancel its translate), and says so', () => {
-	for ( const hover of [ 'matrix(1, 0, 0, 1, 6, 0)', 'matrix(1, 0, 0, 1, -3, -3)', 'matrix(1, 0, 0, 1, 3, 4)' ] ) {
+test( 'MUST FAIL: a hover that moves the button sideways, or presses it straight down, writes no distance, not even 0px (the motion hover holds it and 0px would cancel its translate), and says so', () => {
+	for ( const hover of [ 'matrix(1, 0, 0, 1, 6, 0)', 'matrix(1, 0, 0, 1, -3, -3)', 'matrix(1, 0, 0, 1, 3, 4)', 'matrix(1, 0, 0, 1, 0, 4)' ] ) {
 		const r = liftOf( 'none', hover );
 		assert.equal( r.value( 'flowOpenerHoverLiftDistance' ), undefined, hover );
 		assert.equal( r.build.settings.flowOpenerHoverLiftDistance.status, 'not-written', hover );

@@ -1,7 +1,9 @@
 [
-	{"file": "lib/fill-builtin-button.mjs", "find": "if ( Math.abs( x ) >= 1 ) {", "replace": "if ( false ) {", "why": "a sideways hover is held as a lift distance again, dropping the sideways move"},
+	{"file": "lib/fill-builtin-button.mjs", "find": "if ( Math.abs( x ) >= 1 || Math.round( y ) >= 1 ) {", "replace": "if ( false ) {", "why": "a sideways hover or a press is held as a lift distance again, dropping the move"},
+	{"file": "lib/fill-builtin-button.mjs", "find": "if ( Math.abs( x ) >= 1 || Math.round( y ) >= 1 ) {", "replace": "if ( Math.abs( x ) >= 1 ) {", "why": "a press straight down goes back to the distance's 0px"},
+	{"file": "lib/fill-builtin-button.mjs", "find": "if ( Math.abs( x ) >= 1 || Math.round( y ) >= 1 ) {", "replace": "if ( Math.abs( x ) >= 1 || Math.round( y ) >= 0 ) {", "why": "a hover that stays still becomes a motion hover"},
 	{"file": "lib/fill-builtin-button.mjs", "find": "return up >= 1 ? { owner: 'distance', up } : { owner: 'none' };", "replace": "return { owner: 'none' };", "why": "a straight-up lift is no distance"},
-	{"file": "lib/fill-builtin-button.mjs", "find": "return up >= 1 ? { owner: 'distance', up } : { owner: 'none' };", "replace": "return up >= 1 ? { owner: 'distance', up } : { owner: 'motion', x, y };", "why": "a still hover or a press straight down becomes a motion hover"},
+	{"file": "lib/fill-builtin-button.mjs", "find": "return up >= 1 ? { owner: 'distance', up } : { owner: 'none' };", "replace": "return up >= 1 ? { owner: 'distance', up } : { owner: 'motion', x, y };", "why": "a hover that goes nowhere becomes a motion hover"},
 	{"file": "lib/fill-builtin-button.mjs", "find": "if ( 'motion' === got.owner ) {", "replace": "if ( 'motion' === got.owner && false ) {", "why": "a move the motion hover holds also writes the distance, so both write the move"},
 	{"file": "lib/fill-builtin-button.mjs", "find": "code: made.motion ? 'hoverMotion' : 'noDifference' };", "replace": "code: 'noDifference' };", "why": "the unwritten distance is reported as a draft with no difference"},
 	{"file": "lib/fill-builtin-button.mjs", "find": "made.motion && ( entry.motion = made.motion );", "replace": "", "why": "the button record does not carry the move the motion hover holds"},

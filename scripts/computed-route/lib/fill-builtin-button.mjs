@@ -13,8 +13,8 @@
 //   - the content alignment: `<prefix>ContentAlign` from the button's computed justify-content (a label at one end and a price or note at
 //     the other is space-between), per device, nothing where it is the block's own centre (the draft's `normal` or `center`);
 //   - the hover lift: `<prefix>HoverLiftDistance` from how far the hovered button moves straight up (the Y translation of its hovered
-//     transform against its resting one), whole px; `0px` for a draft button whose hover was read and goes nowhere (it stays still where the
-//     site's preset or `default` button token lifts). A hover that moves the button sideways, or up and sideways, is no distance: the
+//     transform against its resting one), whole px; `0px` for a draft button whose hover was read and stays still (it stays still where the
+//     site's preset or `default` button token lifts). A hover that moves the button sideways, up and sideways, or straight down (a press), is no distance: the
 //     setting is left unwritten (code `hoverMotion`, the move on the entry's `motion`) and the part's sgsMotion hover holds it
 //     (lib/part-hover-motion.mjs; hoverMoveOwner is the one rule that says which). Nothing is written where the resting or hovered transform
 //     is not a pure translation (a scale, rotation or skew: the lift rule prints `transform:none` on hover and would drop it), or where no hover
@@ -112,11 +112,12 @@ export function contentAlignWrite( { attr, part, instances, explicit = false, ow
 // Who holds a hovered button's move, from its resting and hovered transforms (computed text): one rule for the kit's lift distance and for the
 // part's motion hover, so the two never both write one move.
 //   - { owner: 'distance', up }: a move straight up, whole px: `<prefix>HoverLiftDistance` (the kit's lift; it prints `translate:0 -Npx`);
-//   - { owner: 'motion', x, y }: a move with a sideways part, with or without a vertical one (px, y up is negative): the part's sgsMotion
-//     hover (lib/part-hover-motion.mjs), because a lift distance moves a button straight up and writing its vertical part alone would drop
-//     the rest. A distance of 0 would also print `translate:none` and cancel the motion hover's own `translate`, so none is written;
-//   - { owner: 'none' }: a hover that goes nowhere up or sideways (still, or a press straight down): the distance's 0px, so the site's own
-//     default lift stays off the button;
+//   - { owner: 'motion', x, y }: a move with a sideways part, or a press straight down (whole px or more), with or without a vertical part
+//     (px, y up is negative): the part's sgsMotion hover (lib/part-hover-motion.mjs), because a lift distance moves a button straight up and
+//     writing its vertical part alone would drop the rest. A distance of 0 would also print `translate:none` and cancel the motion hover's
+//     own `translate`, so none is written;
+//   - { owner: 'none' }: a hover that stays still (under a pixel either way): the distance's 0px, so the site's own default lift stays off
+//     the button;
 //   - { owner: 'scaled' }: a scale, rotation or skew: neither (the lift rule prints `transform:none` and would drop it);
 //   - { owner: 'unread' }: a transform the route cannot read.
 export function hoverMoveOwner( resting, hovered ) {
@@ -129,7 +130,7 @@ export function hoverMoveOwner( resting, hovered ) {
 	}
 	const [ x, y ] = [ hover.tx - rest.tx, hover.ty - rest.ty ];
 	const up = Math.round( -y );
-	if ( Math.abs( x ) >= 1 ) {
+	if ( Math.abs( x ) >= 1 || Math.round( y ) >= 1 ) {
 		return { owner: 'motion', x: Math.round( x * 100 ) / 100, y: Math.round( y * 100 ) / 100 };
 	}
 	return up >= 1 ? { owner: 'distance', up } : { owner: 'none' };
@@ -150,9 +151,9 @@ export function hoverLiftWrite( { attr, part, instance } ) {
 		return { skip: `a lift distance cannot hold the draft's scaling hover (resting transform ${ instance.styles?.transform || 'none' }, hovered ${ instance.hover.transform })` };
 	}
 	if ( 'motion' === got.owner ) {
-		return { skip: `a lift distance moves the button straight up, and the draft's hover also moves it sideways (by ${ got.x }px across and ${ got.y }px down, resting transform ${ instance.styles?.transform || 'none' }, hovered ${ instance.hover.transform }): the part's motion hover holds that move`, motion: { x: got.x, y: got.y } };
+		return { skip: `a lift distance moves the button straight up, and the draft's hover also moves it sideways or down (by ${ got.x }px across and ${ got.y }px down, resting transform ${ instance.styles?.transform || 'none' }, hovered ${ instance.hover.transform }): the part's motion hover holds that move`, motion: { x: got.x, y: got.y } };
 	}
-	// A button that does not move up writes 0px: it stays still where the site's preset or `default` token lifts.
+	// A button that stays still writes 0px: it stays still where the site's preset or `default` token lifts.
 	return { write: { attr, value: 'distance' === got.owner ? `${ Math.min( got.up, 24 ) }px` : '0px', part, property: 'transform (hover)', draft: { 1440: `${ got.up ?? 0 }px` }, defaultNotRead: true } };
 }
 

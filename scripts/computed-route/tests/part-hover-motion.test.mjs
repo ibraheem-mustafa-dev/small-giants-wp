@@ -24,7 +24,9 @@ test( 'MUST FAIL: a move straight up is the lift distance, any other move is the
 	assert.deepEqual( own( 'none', m( -3, -3 ) ), { owner: 'motion', x: -3, y: -3 }, 'up and to the left' );
 	assert.deepEqual( own( 'none', m( 6, 0 ) ), { owner: 'motion', x: 6, y: 0 }, 'sideways only' );
 	assert.deepEqual( own( 'none', m( 3, 4 ) ), { owner: 'motion', x: 3, y: 4 }, 'sideways and down' );
-	assert.deepEqual( own( 'none', m( 0, 4 ) ), { owner: 'none' }, 'a press straight down stays as it was: 0px, no lift' );
+	assert.deepEqual( own( 'none', m( 0, 4 ) ), { owner: 'motion', x: 0, y: 4 }, 'a press straight down is the motion hover, not a 0px lift' );
+	assert.deepEqual( own( m( 0, -1 ), m( 0, 2 ) ), { owner: 'motion', x: 0, y: 3 }, 'a press from a resting offset' );
+	assert.deepEqual( own( 'none', m( 0, 0.4 ) ), { owner: 'none' }, 'a press that rounds to nothing stays still' );
 	assert.deepEqual( own( 'none', m( 0.4, -0.4 ) ), { owner: 'none' }, 'a move that rounds to nothing' );
 	assert.deepEqual( own( 'none', 'none' ), { owner: 'none' } );
 	assert.deepEqual( own( 'none', 'matrix(1.05, 0, 0, 1.05, 0, -2)' ), { owner: 'scaled' } );
@@ -32,11 +34,11 @@ test( 'MUST FAIL: a move straight up is the lift distance, any other move is the
 } );
 
 const inst = ( rest, hover ) => ( { styles: { transform: rest }, hover: { transform: hover } } );
-test( 'MUST FAIL: the distance is written for a straight-up lift and a still hover only; a move the motion hover holds writes no distance, not even 0px', () => {
+test( 'MUST FAIL: the distance is written for a straight-up lift and a still hover only (0px); a move the motion hover holds writes no distance, not even 0px', () => {
 	const w = ( rest, hover ) => hoverLiftWrite( { attr: 'x', part: 'p', instance: inst( rest, hover ) } );
 	assert.equal( w( 'none', m( 0, -3 ) ).write.value, '3px' );
 	assert.equal( w( 'none', 'none' ).write.value, '0px' );
-	for ( const [ hover, label ] of [ [ m( -3, -3 ), 'up and left' ], [ m( 6, 0 ), 'sideways' ], [ m( 3, 4 ), 'sideways and down' ] ] ) {
+	for ( const [ hover, label ] of [ [ m( -3, -3 ), 'up and left' ], [ m( 6, 0 ), 'sideways' ], [ m( 3, 4 ), 'sideways and down' ], [ m( 0, 4 ), 'a press straight down' ] ] ) {
 		const got = w( 'none', hover );
 		assert.equal( got.write, undefined, `${ label }: a 0px distance would print translate:none and cancel the motion hover` );
 		assert.ok( got.motion, label );
@@ -84,8 +86,8 @@ test( 'MUST FAIL: the buy box button that hovers up and to the left is held by t
 	assert.deepEqual( hoverRow( got ).rest, { 1440: 'none', 768: 'none', 375: 'none' }, 'the move is a change from this' );
 } );
 
-test( 'MUST FAIL: one owner for every kind of hover: the distance for a lift and a still hover, the motion hover for the rest, never both and never neither', () => {
-	for ( const [ transform, owner ] of [ [ m( 0, -3 ), 'distance' ], [ 'none', 'distance' ], [ m( -3, -3 ), 'motion' ], [ m( 6, 0 ), 'motion' ], [ m( 3, 5 ), 'motion' ], [ m( 0, 5 ), 'distance' ] ] ) {
+test( 'MUST FAIL: one owner for every kind of hover: the distance for a lift and a still hover, the motion hover for the rest (a press straight down too), never both and never neither', () => {
+	for ( const [ transform, owner ] of [ [ m( 0, -3 ), 'distance' ], [ 'none', 'distance' ], [ m( -3, -3 ), 'motion' ], [ m( 6, 0 ), 'motion' ], [ m( 3, 5 ), 'motion' ], [ m( 0, 5 ), 'motion' ] ] ) {
 		const got = through( transform );
 		const row = hoverRow( got );
 		assert.equal( undefined !== got.distance, 'distance' === owner, `${ transform }: the distance is written only for its own moves` );
