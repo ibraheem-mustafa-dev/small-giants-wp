@@ -140,9 +140,17 @@ for ( const s of surfaces ) {
 	cells.push( ...stateCells( s, ledger, widths.filter( ( w ) => baseWidths.includes( w ) ) ) );
 	// A state the surface's own list (surfaces.json `states`, the state map of FR-48-13) names and no read of this sweep reaches.
 	try {
-		// Only the conditions of the components the surface draws are its own (the census holds every page's).
+		// Only the conditions on the surface's own elements are its own (the census holds every page's, and a draft with one component holds them all):
+		// an sc-if is the surface's when it is a drawn element or an ancestor of one. Without the facts, the components the surface draws.
 		const whole = stateMap( { surfaces: manifest, surface: s, intake, vocab } );
-		const own = ( r ) => info[ s ].dcs.includes( r.component );
+		const mine = new Set( [ ...info[ s ].drawn ] );
+		for ( const dk of info[ s ].drawn ) {
+			for ( let key = facts?.elements?.[ dk ]?.template?.parent ?? null, n = 0; key && n < 60 && ! mine.has( key ); n++ ) {
+				mine.add( key );
+				key = facts?.elements?.[ key ]?.template?.parent ?? null;
+			}
+		}
+		const own = ( r ) => ( facts ? mine.has( `${ r.component }/${ String( r.id ).split( ':' ).pop() }` ) : info[ s ].dcs.includes( r.component ) );
 		const map = { ...whole, scIf: whole.scIf.filter( own ), gaps: whole.gaps.filter( own ) };
 		const missing = diffReasons( map, reasons, client ).missing;
 		missing.forEach( ( g ) => cells.push( { surface: s, axis: 'state-map', key: g.id, status: 'missing', reason: `the state map has no way to reach this draft condition and states no reason: ${ g.reason }` } ) );
@@ -174,7 +182,17 @@ for ( const r of intake?.inventory?.surfaces?.records ?? [] ) {
 	const keys = [ r.template_tpl_id ].flat().filter( ( x ) => null != x ).map( ( id ) => `${ r.dc }/${ id }` );
 	const opener = [ ...String( r.opened_by ?? '' ).matchAll( /on ([^:()]+):(\d+)/g ) ].map( ( m ) => `${ m[ 1 ].trim() }/${ m[ 2 ] }` );
 	const named = /basket|\bbag\b|cart/i.test( r.name );
-	const drawnBy = surfaces.filter( ( s ) => keys.some( ( k ) => info[ s ].drawn.has( k ) ) );
+	// A surface draws a record when it draws the record's element or an element inside it (a drawer's record is the sc-if round the panel the surface starts at).
+	const inside = ( dk, k ) => {
+		for ( let key = dk, n = 0; key && n < 60; n++ ) {
+			if ( key === k ) {
+				return true;
+			}
+			key = facts?.elements?.[ key ]?.template?.parent ?? null;
+		}
+		return false;
+	};
+	const drawnBy = surfaces.filter( ( s ) => keys.some( ( k ) => [ ...info[ s ].drawn ].some( ( dk ) => inside( dk, k ) ) ) );
 	if ( ! drawnBy.length && ! opener.some( ( k ) => union.has( k ) ) && ! named ) {
 		continue;
 	}

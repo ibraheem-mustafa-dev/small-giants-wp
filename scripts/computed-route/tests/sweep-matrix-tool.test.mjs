@@ -11,7 +11,7 @@ import { fileURLToPath } from 'url';
 const TOOL = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', 'tools', 'sweep-matrix.mjs' );
 const pw = () => ( { targets: 2, draftShown: 2, liveShown: 2, hover: { items: 0 }, focus: { items: 0 }, active: { items: 0 }, missed: [], expander: null, signature: { draft: [], live: [] } } );
 
-function fixture( { runLedger = true, flipsRead = true, census = [] } = {} ) {
+function fixture( { runLedger = true, flipsRead = true, census = [], records: surfaceRecords = [], facts = null } = {} ) {
 	const dir = fs.mkdtempSync( path.join( process.env.TEMP || os.tmpdir(), 'sweep-tool-' ) );
 	const records = path.join( dir, 'build' );
 	const w = ( rel, data ) => {
@@ -21,7 +21,8 @@ function fixture( { runLedger = true, flipsRead = true, census = [] } = {} ) {
 	w( 'build/surfaces.json', { 'site-header': { tree: 'trees/sgs_header/site-header', draftIndex: 'Home.dc.html', states: {} }, 'page-body': { tree: 'trees/page/x', states: {} } } );
 	w( 'build/skeleton/site-header.inventory.json', { elements: [ { key: 'Home@1#0/4#0' } ] } );
 	w( 'build/skeleton/page-body.inventory.json', { elements: [] } );
-	w( 'build/intake/intake.json', { breakpoints: [ { draft: 'Home.dc.html', thresholds: [ { value: 768, operator: '<', variable: 'w', location: 'Home.dc.html:3' } ] } ], inventory: { surfaces: { records: [] }, animations: { records: [] } }, census } );
+	w( 'build/intake/intake.json', { breakpoints: [ { draft: 'Home.dc.html', thresholds: [ { value: 768, operator: '<', variable: 'w', location: 'Home.dc.html:3' } ] } ], inventory: { surfaces: { records: surfaceRecords }, animations: { records: [] } }, census } );
+	facts && w( 'build/intake/facts.json', { elements: facts } );
 	const widths = [ 375, 768, 1024, 1440, 1920 ];
 	const perWidth = Object.fromEntries( widths.concat( [ 767 ] ).map( ( x ) => [ x, pw() ] ) );
 	const ledger = { reads: [ { state: 'rest', widths: widths.concat( flipsRead ? [ 767 ] : [] ), closed: [], perWidth } ], rows: [], options: { hover: true, focusActive: true }, paired: [], unpaired: [], motion: {}, propsList: [ 'color' ], propsRead: 1, ...( runLedger ? { run: { coverage: { byProperty: {}, covered: 0, pairs: 0, elements: 0 } } } : {} ) };
@@ -59,10 +60,25 @@ test( 'negative control: a surface read at every width with a run ledger and not
 	assert.ok( m.widths.includes( 767 ) && m.widths.includes( 768 ), 'the sweep widths hold one pixel either side of the draft\'s flip' );
 } );
 
-test( 'the state map\'s gaps are the surface\'s own: a draft condition of a component the surface draws is a missing cell, one of another page\'s component is not', () => {
-	const f = fixture( { census: [ { kind: 'sc-if', draftId: 'Home:5', component: 'Home' }, { kind: 'sc-if', draftId: 'Checkout:9', component: 'Checkout' } ] } );
+test( 'the state map\'s gaps are the surface\'s own: a draft condition on an element the surface draws, or round one, is a missing cell; another element\'s is not', () => {
+	const facts = { 'Home/4': { template: { parent: 'Home/5' } }, 'Home/5': { template: { parent: null } }, 'Home/9': { template: { parent: null } } };
+	const f = fixture( { facts, census: [ { kind: 'sc-if', draftId: 'Home:5', component: 'Home' }, { kind: 'sc-if', draftId: 'Home:9', component: 'Home' } ] } );
 	assert.equal( run( f, '--surfaces', 'site-header', '--check' ).status, 1 );
 	const md = fs.readFileSync( path.join( f.out, 'MATRIX.md' ), 'utf8' );
-	assert.match( md, /site-header \/ state-map \/ Home:5/ );
-	assert.doesNotMatch( md, /Checkout:9/ );
+	assert.match( md, /site-header \/ state-map \/ Home:5/, 'round the drawn Home/4' );
+	assert.doesNotMatch( md, /Home:9/ );
+	const g = fixture( { census: [ { kind: 'sc-if', draftId: 'Home:5', component: 'Home' }, { kind: 'sc-if', draftId: 'Checkout:9', component: 'Checkout' } ] } );
+	run( g, '--surfaces', 'site-header' );
+	const gm = fs.readFileSync( path.join( g.out, 'MATRIX.md' ), 'utf8' );
+	assert.match( gm, /state-map \/ Home:5/, 'with no facts, the components the surface draws' );
+	assert.doesNotMatch( gm, /Checkout:9/ );
+} );
+
+test( 'a draft surface the header\'s controls open is the group\'s when the surface draws an element inside it (the sc-if round a drawer\'s panel); one no surface draws is a missing cell', () => {
+	const record = { id: 'S-9', kind: 'drawer', name: 'mobileOpen', dc: 'Home', template_tpl_id: [ '3' ], parent: 'S-01', opened_by: 'onClick on Home:4 (toggle)' };
+	const f = fixture( { records: [ record ], facts: { 'Home/3': { template: { parent: null } }, 'Home/4': { template: { parent: 'Home/3' } } } } );
+	assert.equal( run( f, '--surfaces', 'site-header', '--check' ).status, 0, 'drawn: the surface draws Home/4, inside Home/3' );
+	const g = fixture( { records: [ record ], facts: { 'Home/3': { template: { parent: null } }, 'Home/4': { template: { parent: null } } } } );
+	assert.equal( run( g, '--surfaces', 'site-header', '--check' ).status, 1 );
+	assert.match( fs.readFileSync( path.join( g.out, 'MATRIX.md' ), 'utf8' ), /S-9 \/ surface \/ mobileOpen \(drawer\): a draft surface the group's controls open, drawn by no surface/ );
 } );
