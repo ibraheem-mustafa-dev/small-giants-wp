@@ -141,4 +141,11 @@ test( 'MUST FAIL: a surface whose run left no ledger is a missing cell that says
 	assert.match( miss[ 0 ].reason, /order confirmation shows only at a real order/ );
 	assert.doesNotMatch( miss[ 0 ].reason, /trace-warnings|MODULE_TYPELESS/ );
 	assert.equal( m.cells.filter( ( c ) => 'missing' === c.status && 'site-header' === c.surface && 'ledger' === c.key ).length, 0 );
+	fs.unlinkSync( path.join( f.out, 'ledger', 'page-body.log' ) );
+	spawnSync( process.execPath, [ TOOL, 'acme', '--site', 'http://127.0.0.1:1', '--records', f.records, '--out', f.out, '--reuse', '--surfaces', 'site-header,page-body' ], { encoding: 'utf8', env: { ...process.env, SGS_NO_SITE: '1' } } );
+	const none = JSON.parse( fs.readFileSync( path.join( f.out, 'matrix.json' ), 'utf8' ) ).cells.find( ( c ) => 'page-body' === c.surface && 'ledger' === c.key );
+	assert.match( none.reason, /no qa\/fill folder/, 'no log and no Fill run: the surface is not built on this copy' );
+	fs.mkdirSync( path.join( f.records, 'qa', 'fill', 'page-body' ), { recursive: true } );
+	spawnSync( process.execPath, [ TOOL, 'acme', '--site', 'http://127.0.0.1:1', '--records', f.records, '--out', f.out, '--reuse', '--surfaces', 'site-header,page-body' ], { encoding: 'utf8', env: { ...process.env, SGS_NO_SITE: '1' } } );
+	assert.doesNotMatch( JSON.parse( fs.readFileSync( path.join( f.out, 'matrix.json' ), 'utf8' ) ).cells.find( ( c ) => 'page-body' === c.surface && 'ledger' === c.key ).reason, /no qa\/fill folder/, 'negative control: a Fill run exists' );
 } );

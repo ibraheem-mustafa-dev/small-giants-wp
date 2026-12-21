@@ -158,7 +158,8 @@ for ( const s of surfaces ) {
 			const lines = fs.existsSync( lf ) ? fs.readFileSync( lf, 'utf8' ).split( '\n' ).map( ( l ) => l.trim() ).filter( Boolean ) : [];
 			return lines.filter( ( l ) => ! /MODULE_TYPELESS|Reparsing|type": "module"|trace-warnings/.test( l ) ).pop();
 		} )();
-		surfaceCell( s, 'ledger', 'missing', `no ledger.json: the surface was not read${ said ? ` (${ said.slice( 0, 240 ) })` : '' }` );
+		const unbuilt = ! said && ! fs.existsSync( path.join( records, 'qa', 'fill', s ) );
+		surfaceCell( s, 'ledger', 'missing', `no ledger.json: the surface was not read${ said ? ` (${ said.slice( 0, 240 ) })` : unbuilt ? ' (no Fill run of this surface on this copy: no qa/fill folder, so the route has not built it here)' : '' }` );
 		continue;
 	}
 	surfaceRows.push( { surface: s, kind: kindOf( s ), from, status: 'read', reason: null } );
