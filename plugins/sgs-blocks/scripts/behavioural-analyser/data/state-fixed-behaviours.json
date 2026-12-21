@@ -38,11 +38,6 @@
   },
   {
    "file": "plugins/sgs-blocks/assets/css/extensions.css",
-   "selector": ":where(:root:not(.sgs-touch-input)) .entry-content li a:not(.wp-block-button__link):not([class*=\"sgs-\"]):not(:where(nav *)):hover::after",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
-  },
-  {
-   "file": "plugins/sgs-blocks/assets/css/extensions.css",
    "selector": ".entry-content p a:not([class*=\"sgs-\"]):hover::after",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
@@ -109,6 +104,11 @@
   {
    "file": "plugins/sgs-blocks/assets/css/extensions.css",
    "selector": ".wp-block-navigation-item__content:hover::after",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/assets/css/extensions.css",
+   "selector": ":where(:root:not(.sgs-touch-input)) .entry-content li a:not(.wp-block-button__link):not([class*=\"sgs-\"]):not(:where(nav *)):hover::after",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
@@ -433,6 +433,36 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/account/style.css",
+   "selector": ".sgs-account .sgs-account__wc .sgs-account__addr .woocommerce-Address-title a.sgs-account__addr-edit[hidden]",
+   "reason": "the Edit link is removed from view while its form is open; hidden is the open/shut pattern itself, not a look"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/account/style.css",
+   "selector": ".sgs-account .sgs-account__wc .sgs-account__addr-actions a.sgs-account__addr-cancel:hover",
+   "reason": "the Cancel link darkens its border on hover as the draft does; its colours are the site border and text tokens, not a block setting"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/account/style.css",
+   "selector": ".sgs-account .sgs-account__wc .sgs-account__addr-form[hidden]",
+   "reason": "the closed address form is removed from view until Edit opens it; hidden is the open/shut pattern itself, not a look"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/account/style.css",
+   "selector": ".sgs-account .sgs-account__wc .sgs-account__addr-read[hidden]",
+   "reason": "the read view is removed from view while its form is open; hidden is the open/shut pattern itself, not a look"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/account/style.css",
+   "selector": ".sgs-account .woocommerce-Address-title:has(> .sgs-account__addr-edit[hidden])",
+   "reason": "with the Edit link put away the title keeps the place it has beside the link; part of the open/shut pattern, not a look"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/account/style.css",
+   "selector": ".sgs-account nav.woocommerce-MyAccount-navigation li.is-active a",
+   "reason": "takes WooCommerce's own underline off the current menu item, so the item's look comes from the block's active item settings"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/account/style.css",
    "selector": ".sgs-account--desktop-sidebar nav.woocommerce-MyAccount-navigation .woocommerce-MyAccount-navigation-link.is-active > a",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
@@ -460,31 +490,6 @@
    "file": "plugins/sgs-blocks/src/blocks/account/style.css",
    "selector": ".sgs-account__auth-tab:not([aria-selected=\"true\"]):hover",
    "reason": "a sign-in tab lifts on hover by the site's button-preset hover transform, so the hover look is the site's button look, not a block setting"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/account/style.css",
-   "selector": ".sgs-account .sgs-account__wc .sgs-account__addr-form[hidden]",
-   "reason": "the closed address form is removed from view until Edit opens it; hidden is the open/shut pattern itself, not a look"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/account/style.css",
-   "selector": ".sgs-account .sgs-account__wc .sgs-account__addr-read[hidden]",
-   "reason": "the read view is removed from view while its form is open; hidden is the open/shut pattern itself, not a look"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/account/style.css",
-   "selector": ".sgs-account .sgs-account__wc .sgs-account__addr .woocommerce-Address-title a.sgs-account__addr-edit[hidden]",
-   "reason": "the Edit link is removed from view while its form is open; hidden is the open/shut pattern itself, not a look"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/account/style.css",
-   "selector": ".sgs-account .woocommerce-Address-title:has(> .sgs-account__addr-edit[hidden])",
-   "reason": "with the Edit link put away the title keeps the place it has beside the link; part of the open/shut pattern, not a look"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/account/style.css",
-   "selector": ".sgs-account .sgs-account__wc .sgs-account__addr-actions a.sgs-account__addr-cancel:hover",
-   "reason": "the Cancel link darkens its border on hover as the draft does; its colours are the site border and text tokens, not a block setting"
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/account/style.css",
@@ -517,6 +522,16 @@
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
+   "file": "plugins/sgs-blocks/src/blocks/account/style.css",
+   "selector": "body:has([data-sgs-auth-tab=\"register\"][aria-selected=\"true\"]) .sgs-with-sign-in-tab.sgs-with-sign-in-tab",
+   "reason": "which of two blocks shows follows the open sign-in or register tab (the Show to account setting); it hides a block and paints nothing"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/account/style.css",
+   "selector": "body:not(:has([data-sgs-auth-tab=\"register\"][aria-selected=\"true\"])) .sgs-with-register-tab.sgs-with-register-tab",
+   "reason": "which of two blocks shows follows the open sign-in or register tab (the Show to account setting); it hides a block and paints nothing"
+  },
+  {
    "file": "plugins/sgs-blocks/src/blocks/audio/style.css",
    "selector": ".sgs-audio__toggle:hover",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
@@ -528,7 +543,17 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/before-after/style.css",
+   "selector": ".wp-block-sgs-before-after[data-orientation=\"vertical\"] .wp-block-sgs-before-after__range:hover ~ .wp-block-sgs-before-after__divider .wp-block-sgs-before-after__handle:where(:not([data-sgs-mh-scale]))",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/before-after/style.css",
    "selector": ".wp-block-sgs-before-after__range:hover ~ .wp-block-sgs-before-after__divider .wp-block-sgs-before-after__handle",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/before-after/style.css",
+   "selector": ".wp-block-sgs-before-after__range:hover ~ .wp-block-sgs-before-after__divider .wp-block-sgs-before-after__handle:where(:not([data-sgs-mh-scale]))",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
@@ -598,6 +623,16 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/business-info/style.css",
+   "selector": ".sgs-business-attribution .sgs-business-info__link:active",
+   "reason": "the footer credit's press look is its hover sweep, kept on :active so a site set to 'Off on touch screens' still shows it while pressed (Spec 38A FR-38A-17); fixed brand paint, no setting"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/business-info/style.css",
+   "selector": ".sgs-business-attribution .sgs-business-info__link:active::after",
+   "reason": "the footer credit's press look is its hover sweep, kept on :active so a site set to 'Off on touch screens' still shows it while pressed (Spec 38A FR-38A-17); fixed brand paint, no setting"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/business-info/style.css",
    "selector": ".sgs-business-attribution .sgs-business-info__link:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-rests *))",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
@@ -657,18 +692,23 @@
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
+   "file": "plugins/sgs-blocks/src/blocks/button/style.css",
+   "selector": ".sgs-button[aria-busy=\"true\"]",
+   "reason": "an add-to-basket button dims and shows a progress cursor while its add is in flight, as fixed behaviour; the view module sets and clears aria-busy, and it is not a look setting"
+  },
+  {
    "file": "plugins/sgs-blocks/src/blocks/buybox/style.css",
    "selector": ".entry-content:has(.sgs-buybox__bar.is-on)",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/buybox/style.css",
-   "selector": ".sgs-container__content-band:has(.sgs-buybox__bar.is-on)",
-   "reason": "the stacking lift that keeps the showing sticky bar above later content bands: layering, not a look, so no setting (the same lift as the .entry-content rule beside it)"
+   "selector": ".sgs-buybox .buybox__add-to-cart--hover-lift:hover:not([disabled])",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/buybox/style.css",
-   "selector": ".sgs-buybox .buybox__add-to-cart--hover-lift:hover:not([disabled])",
+   "selector": ".sgs-buybox .buybox__add-to-cart--hover-lift:hover:not([disabled]):where(:not([data-sgs-mh-move], [data-sgs-mh-scale], [data-sgs-mh-rotate]))",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
@@ -689,6 +729,11 @@
   {
    "file": "plugins/sgs-blocks/src/blocks/buybox/style.css",
    "selector": ".sgs-buybox .buybox__add-to-cart:hover:not([disabled])",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/buybox/style.css",
+   "selector": ".sgs-buybox .buybox__add-to-cart:hover:not([disabled]):where(:not([data-sgs-mh-move], [data-sgs-mh-scale], [data-sgs-mh-rotate]))",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
@@ -728,6 +773,11 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/buybox/style.css",
+   "selector": ".sgs-buybox .sgs-buybox__express[data-state=\"unavailable\"]",
+   "reason": "the express payment buttons dim and show a not-allowed cursor while the choices are incomplete, as fixed behaviour; the product-card store sets data-state and inert together, and it is not a look setting"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/buybox/style.css",
    "selector": ".sgs-buybox .value-ladder__row[aria-current=\"true\"]",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
@@ -763,6 +813,11 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/buybox/style.css",
+   "selector": ".sgs-buybox__note[hidden]",
+   "reason": "the note box leaves layout (display none) while the chosen option is out of stock; the hidden attribute is bound to the stock state, not a look, and the box's own display: flex would otherwise override it"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/buybox/style.css",
    "selector": ".sgs-buybox__notify-consent-label a:hover",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
@@ -778,8 +833,8 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/buybox/style.css",
-   "selector": ".sgs-buybox__note[hidden]",
-   "reason": "the note box leaves layout (display none) while the chosen option is out of stock; the hidden attribute is bound to the stock state, not a look, and the box's own display: flex would otherwise override it"
+   "selector": ".sgs-container__content-band:has(.sgs-buybox__bar.is-on)",
+   "reason": "the stacking lift that keeps the showing sticky bar above later content bands: layering, not a look, so no setting (the same lift as the .entry-content rule beside it)"
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/card-grid/style.css",
@@ -789,6 +844,11 @@
   {
    "file": "plugins/sgs-blocks/src/blocks/card-grid/style.css",
    "selector": ".sgs-card-grid.sgs-has-grayscale .sgs-card-grid__item:hover .sgs-card-grid__image-wrap .sgs-media-el",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/card-grid/style.css",
+   "selector": ".sgs-card-grid.sgs-has-hover-scale .sgs-card-grid__item:hover",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
@@ -810,11 +870,6 @@
    "file": "plugins/sgs-blocks/src/blocks/card-grid/style.css",
    "selector": ".sgs-card-grid__page-btn[aria-current=\"page\"]",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/cart/style.css",
-   "selector": ":where(.sgs-cart__panel) .sgs-cart__panel-upsell[hidden]",
-   "reason": "the upsell row the view script hides (its product is in the basket, or the basket is empty) leaves layout (display none); the hidden attribute is behaviour set by panel-render.js, not a look"
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/cart/style.css",
@@ -840,6 +895,16 @@
    "file": "plugins/sgs-blocks/src/blocks/cart/style.css",
    "selector": ".sgs-cart__panel--drawer[open]",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/cart/style.css",
+   "selector": ":where(.sgs-cart__panel) .sgs-cart__item-stepper .sgs-cart__item-qty-step:disabled",
+   "reason": "a stepper button at the line's quantity limit shows muted and not-allowed as fixed behaviour; the Store API limits decide it, not a look setting"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/cart/style.css",
+   "selector": ":where(.sgs-cart__panel) .sgs-cart__panel-upsell[hidden]",
+   "reason": "the upsell row the view script hides (its product is in the basket, or the basket is empty) leaves layout (display none); the hidden attribute is behaviour set by panel-render.js, not a look"
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/choice-flow-question/style.css",
@@ -1028,16 +1093,6 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/choice-flow/style.css",
-   "selector": ":where(.sgs-choice-flow__footer-actions:has(> .sgs-choice-flow__buy-now[hidden])) .sgs-choice-flow__add-to-basket",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/choice-flow/style.css",
-   "selector": ":where(.sgs-choice-flow__footer-actions:has(> .sgs-choice-flow__buy-now[hidden])) .sgs-choice-flow__add-to-basket:hover",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/choice-flow/style.css",
    "selector": ".sgs-choice-flow__nav-back[hidden]",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
@@ -1077,9 +1132,49 @@
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
+   "file": "plugins/sgs-blocks/src/blocks/choice-flow/style.css",
+   "selector": ":where(.sgs-choice-flow__footer-actions:has(> .sgs-choice-flow__buy-now[hidden])) .sgs-choice-flow__add-to-basket",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/choice-flow/style.css",
+   "selector": ":where(.sgs-choice-flow__footer-actions:has(> .sgs-choice-flow__buy-now[hidden])) .sgs-choice-flow__add-to-basket:hover",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
    "file": "plugins/sgs-blocks/src/blocks/collapsible-text/style.css",
    "selector": ".sgs-collapsible-text__toggle[hidden]",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/container/style.css",
+   "selector": ".sgs-container__arrow:active:not(:disabled)",
+   "reason": "the scroll row's arrow darkens and depresses on press as fixed behaviour, in the same theme tokens as sgs/testimonial-slider's arrow"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/container/style.css",
+   "selector": ".sgs-container__arrow:disabled",
+   "reason": "the scroll row's arrow dims at its end of the row (opacity 0.4, default cursor) so it reads as unavailable; a state of the row's position, not a look"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/container/style.css",
+   "selector": ".sgs-container__arrow:hover:not(:disabled)",
+   "reason": "the scroll row's arrow darkens and lifts 5% on hover as fixed behaviour, in the same theme tokens as sgs/testimonial-slider's arrow; reduced motion removes the lift"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/container/style.css",
+   "selector": ".sgs-container__dot--active:hover::before",
+   "reason": "the active position dot keeps its size and darkens on hover as fixed behaviour"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/container/style.css",
+   "selector": ".sgs-container__dot:hover::before",
+   "reason": "the scroll row's position dot takes the primary colour and grows 20% on hover as fixed behaviour; reduced motion removes the growth"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/container/style.css",
+   "selector": ".sgs-container__inner.sgs-container__inner--draggable.is-dragging",
+   "reason": "while a mouse drags the scroll row it shows the grabbing cursor, stops text selection and pauses snapping so the row follows the pointer; behaviour set by the drag script, not a look"
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/container/style.css",
@@ -1105,11 +1200,6 @@
    "file": "plugins/sgs-blocks/src/blocks/form/field-features/style.css",
    "selector": ".sgs-form-field.sgs-form-field--label-inside.sgs-form-field--label-inside.sgs-form-field--label-inside:has(.sgs-form-field__input:focus) .sgs-form-field__label",
    "reason": "the inside floating label's lifted position under focus or a filled box: layout, no colour or setting"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/form/saved-progress/style.css",
-   "selector": ".sgs-form-review__edit:hover",
-   "reason": "the review card Edit button's hover fill: fixed surface tint, no setting"
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/form/field-sheet/style.css",
@@ -1140,6 +1230,76 @@
    "file": "plugins/sgs-blocks/src/blocks/form/field-sheet/style.css",
    "selector": ".sgs-form-field--textarea:where(:not(.sgs-form-field--static-label)):has(.sgs-form-field__input:focus) .sgs-form-field__label",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/form/field-sheet/style.css",
+   "selector": ":where(.sgs-form-field--email:where(:not(.sgs-form-field--static-label)):has(.sgs-form-field__input:focus)) .sgs-form-field__label",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/form/field-sheet/style.css",
+   "selector": ":where(.sgs-form-field--number:where(:not(.sgs-form-field--static-label)):has(.sgs-form-field__input:focus)) .sgs-form-field__label",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/form/field-sheet/style.css",
+   "selector": ":where(.sgs-form-field--phone:where(:not(.sgs-form-field--static-label)):has(.sgs-form-field__input:focus)) .sgs-form-field__label",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/form/field-sheet/style.css",
+   "selector": ":where(.sgs-form-field--text:where(:not(.sgs-form-field--static-label)):has(.sgs-form-field__input:focus)) .sgs-form-field__label",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/form/field-sheet/style.css",
+   "selector": ":where(.sgs-form-field--textarea:where(:not(.sgs-form-field--static-label)):has(.sgs-form-field__input:focus)) .sgs-form-field__label",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/form/file-sheet/style.css",
+   "selector": ".sgs-form-field__file-zone:not(.sgs-form-field__file-zone--native):hover .sgs-form-field__file-label",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/form/saved-progress/style.css",
+   "selector": ".sgs-form-review__edit:hover",
+   "reason": "the review card Edit button's hover fill: fixed surface tint, no setting"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/form/style.css",
+   "selector": ".sgs-form-field__input:focus-visible",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/form/style.css",
+   "selector": ".sgs-form__button:disabled",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/form/style.css",
+   "selector": ".sgs-form__button:where(:not(:disabled)):focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-rests *))",
+   "reason": "the site's button-preset lift token; a form's own submitLiftHover setting resets it"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/form/style.css",
+   "selector": ".sgs-form__button[data-sgs-mh-move]:where(:not(:disabled)):focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-rests *))",
+   "reason": "behaviour, not paint: a Submit carrying its own Motion hover movement (data-sgs-mh-move, written by the submit-button target) cancels the default preset's lift (transform: none) so the two do not add; the movement itself is the Motion setting, no setting for the cancel"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/form/style.css",
+   "selector": ":where(.sgs-form__button--prev:hover)",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/form/style.css",
+   "selector": ":where(:root:not(.sgs-touch-input)) .sgs-form__button:where(:not(:disabled)):hover",
+   "reason": "the site's button-preset lift token; a form's own submitLiftHover setting resets it"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/form/style.css",
+   "selector": ":where(:root:not(.sgs-touch-input)) .sgs-form__button[data-sgs-mh-move]:where(:not(:disabled)):hover",
+   "reason": "behaviour, not paint: a Submit carrying its own Motion hover movement (data-sgs-mh-move, written by the submit-button target) cancels the default preset's lift (transform: none) so the two do not add; the movement itself is the Motion setting, no setting for the cancel"
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/form/tiles-sheet/style.css",
@@ -1177,53 +1337,8 @@
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
-   "file": "plugins/sgs-blocks/src/blocks/form/style.css",
-   "selector": ".sgs-form-field__input:focus-visible",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/form/style.css",
-   "selector": ".sgs-form__button:disabled",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/form/field-sheet/style.css",
-   "selector": ":where(.sgs-form-field--email:where(:not(.sgs-form-field--static-label)):has(.sgs-form-field__input:focus)) .sgs-form-field__label",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/form/field-sheet/style.css",
-   "selector": ":where(.sgs-form-field--number:where(:not(.sgs-form-field--static-label)):has(.sgs-form-field__input:focus)) .sgs-form-field__label",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/form/field-sheet/style.css",
-   "selector": ":where(.sgs-form-field--phone:where(:not(.sgs-form-field--static-label)):has(.sgs-form-field__input:focus)) .sgs-form-field__label",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/form/field-sheet/style.css",
-   "selector": ":where(.sgs-form-field--text:where(:not(.sgs-form-field--static-label)):has(.sgs-form-field__input:focus)) .sgs-form-field__label",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/form/field-sheet/style.css",
-   "selector": ":where(.sgs-form-field--textarea:where(:not(.sgs-form-field--static-label)):has(.sgs-form-field__input:focus)) .sgs-form-field__label",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/form/file-sheet/style.css",
-   "selector": ".sgs-form-field__file-zone:not(.sgs-form-field__file-zone--native):hover .sgs-form-field__file-label",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
-  },
-  {
    "file": "plugins/sgs-blocks/src/blocks/form/tiles-sheet/style.css",
    "selector": ":where(.sgs-form-tile:hover)",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/form/style.css",
-   "selector": ":where(.sgs-form__button--prev:hover)",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
@@ -1288,6 +1403,11 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/gallery/style.css",
+   "selector": ".sgs-gallery__item:hover",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/gallery/style.css",
    "selector": ".sgs-gallery__item:hover .sgs-gallery__img-wrap::after",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
@@ -1333,6 +1453,11 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/google-rating-badge/style.css",
+   "selector": ":where(a.sgs-google-rating-badge__link:hover)",
+   "reason": "Google's brand blue as the default hover border; zero specificity, so a block's borderColourHover setting wins"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/google-rating-badge/style.css",
    "selector": "a.sgs-google-rating-badge__link:hover",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
@@ -1349,6 +1474,11 @@
   {
    "file": "plugins/sgs-blocks/src/blocks/google-reviews/style.css",
    "selector": ".sgs-google-reviews--card-elevated .sgs-google-reviews__review:hover",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/google-reviews/style.css",
+   "selector": ".sgs-google-reviews--card-elevated .sgs-google-reviews__review:hover:where(:not([data-sgs-mh-move]))",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
@@ -1388,6 +1518,16 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/google-reviews/style.css",
+   "selector": ":where( .sgs-google-reviews__see-all:hover, .sgs-google-reviews__see-all:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-rests *)) ):where(:not([data-sgs-mh-move], [data-sgs-mh-scale], [data-sgs-mh-rotate]))",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/google-reviews/style.css",
+   "selector": ":where( .sgs-google-reviews__write-review:hover, .sgs-google-reviews__write-review:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-rests *)) ):where(:not([data-sgs-mh-move], [data-sgs-mh-scale], [data-sgs-mh-rotate]))",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/google-reviews/style.css",
    "selector": "a.sgs-google-reviews__author:hover",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
@@ -1398,7 +1538,17 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/icon-list/style.css",
+   "selector": ".sgs-icon-list__item:has(:focus-visible):where(:not(.sgs-focus-rests, .sgs-focus-rests *)) .sgs-icon-list__icon:where(:not([data-sgs-mh-scale]))",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/icon-list/style.css",
    "selector": ".sgs-icon-list__item:hover .sgs-icon-list__icon",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/icon-list/style.css",
+   "selector": ".sgs-icon-list__item:hover .sgs-icon-list__icon:where(:not([data-sgs-mh-scale]))",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
@@ -1708,6 +1858,16 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/option-picker/style.css",
+   "selector": ".sgs-option-picker--tile .sgs-option-picker__option:has(:focus-visible):where(:not(.sgs-focus-rests, .sgs-focus-rests *)) .sgs-option-picker__pill:where(:not([data-sgs-mh-move], [data-sgs-mh-scale], [data-sgs-mh-rotate]))",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/option-picker/style.css",
+   "selector": ".sgs-option-picker--tile .sgs-option-picker__option:hover .sgs-option-picker__pill:where(:not([data-sgs-mh-move], [data-sgs-mh-scale], [data-sgs-mh-rotate]))",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/option-picker/style.css",
    "selector": ".sgs-option-picker:not(.sgs-option-picker--no-tick) .sgs-option-picker__option input[type=\"radio\"]:checked ~ .sgs-option-picker__pill::before",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
@@ -1953,6 +2113,11 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/product-card/style.css",
+   "selector": ".sgs-product-card__wishlist:hover:where(:not([data-sgs-mh-scale]))",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/product-card/style.css",
    "selector": ".sgs-product-card__wishlist[aria-pressed=\"true\"] svg",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
@@ -2168,6 +2333,11 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/team-member/style.css",
+   "selector": ".sgs-team-member.sgs-has-hover-scale:hover",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/team-member/style.css",
    "selector": ".sgs-team-member__social-link:hover",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
@@ -2183,12 +2353,22 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/testimonial-slider/style.css",
+   "selector": ".sgs-testimonial-slider__arrow:hover:where(:not([data-sgs-mh-scale]))",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/testimonial-slider/style.css",
    "selector": ".sgs-testimonial-slider__dot--active:hover::before",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/testimonial-slider/style.css",
    "selector": ".sgs-testimonial-slider__dot:hover::before",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/testimonial-slider/style.css",
+   "selector": ".sgs-testimonial-slider__dot:hover:where(:not([data-sgs-mh-scale]))::before",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
@@ -2200,6 +2380,26 @@
    "file": "plugins/sgs-blocks/src/blocks/testimonial-slider/style.css",
    "selector": ".sgs-testimonial-slider__track.is-dragging",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/testimonial/style.css",
+   "selector": ".sgs-testimonial.sgs-has-hover-scale:has(:focus-visible):where(:not(.sgs-focus-rests, .sgs-focus-rests *))",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/testimonial/style.css",
+   "selector": ".sgs-testimonial.sgs-has-hover-scale:hover",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/trust-bar/style.css",
+   "selector": ".sgs-trust-bar .sgs-trust-bar__badge > .sgs-trust-bar__separator[hidden]",
+   "reason": "a separator the trust bar hides (the badge before it ends a row) leaves layout (display none); the hidden attribute is set by the block's markup and script, not a look"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/trust-bar/style.css",
+   "selector": ".sgs-trust-bar .sgs-trust-bar__separator[hidden]",
+   "reason": "a separator the trust bar hides (the badge before it ends a row) leaves layout (display none); the hidden attribute is set by the block's markup and script, not a look"
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/trust-bar/style.css",
@@ -2219,6 +2419,11 @@
   {
    "file": "plugins/sgs-blocks/src/blocks/trust-bar/style.css",
    "selector": ".sgs-trust-bar--text-only .sgs-trust-bar__badge:hover",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/trust-bar/style.css",
+   "selector": ".sgs-trust-bar--text-only .sgs-trust-bar__badge:hover:where(:not([data-sgs-mh-move]))",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
@@ -2302,14 +2507,14 @@
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
-   "file": "plugins/sgs-blocks/src/blocks/wishlist-panel/style.css",
-   "selector": ".sgs-wishlist-panel [hidden]",
+   "file": "plugins/sgs-blocks/src/blocks/whatsapp-cta/style.css",
+   "selector": ":where(.sgs-whatsapp-cta__btn:hover:not([data-sgs-mh-move], [data-sgs-mh-scale], [data-sgs-mh-rotate]))",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
-   "file": "theme/sgs-theme/assets/css/core-blocks-critical.css",
-   "selector": "html:has(:is(input, textarea, select):focus)",
-   "reason": "behaviour, not a paint (2026-11-12): instant scrolling while a form field has focus, so a phone keyboard's re-scroll and an animated scroll do not fight; nothing a client styles"
+   "file": "plugins/sgs-blocks/src/blocks/wishlist-panel/style.css",
+   "selector": ".sgs-wishlist-panel [hidden]",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
    "file": "theme/sgs-theme/assets/css/core-blocks-critical.css",
@@ -2320,6 +2525,11 @@
    "file": "theme/sgs-theme/assets/css/core-blocks-critical.css",
    "selector": ".wp-block-button__link:hover",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "theme/sgs-theme/assets/css/core-blocks-critical.css",
+   "selector": "html:has(:is(input, textarea, select):focus)",
+   "reason": "behaviour, not a paint (2026-11-12): instant scrolling while a form field has focus, so a phone keyboard's re-scroll and an animated scroll do not fight; nothing a client styles"
   },
   {
    "file": "theme/sgs-theme/assets/css/core-blocks.css",
@@ -2607,6 +2817,41 @@
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
+   "file": "theme/sgs-theme/assets/css/shop-filters-drawer.css",
+   "selector": "body.is-enhanced .sgs-shop-filters__toggle:hover",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "theme/sgs-theme/assets/css/shop-filters-drawer.css",
+   "selector": "body.is-enhanced.sgs-shop-toggle-outlined .sgs-shop-filters__toggle:hover",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "theme/sgs-theme/assets/css/shop-filters-drawer.css",
+   "selector": "dialog#sgs-shop-filters:modal",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "theme/sgs-theme/assets/css/shop-filters-drawer.css",
+   "selector": "dialog.sgs-shop-filters:modal .sgs-shop-filters__scroll",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "theme/sgs-theme/assets/css/shop-filters-drawer.css",
+   "selector": "dialog.sgs-shop-filters:modal .sgs-shop-filters__sheet-footer",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "theme/sgs-theme/assets/css/shop-filters-drawer.css",
+   "selector": "dialog.sgs-shop-filters[open]",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "theme/sgs-theme/assets/css/shop-filters-drawer.css",
+   "selector": "dialog.sgs-shop-filters[open]::backdrop",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
    "file": "theme/sgs-theme/assets/css/shop-load-more.css",
    "selector": ".sgs-shop-load-more__button:disabled",
    "reason": "the Load more button while a batch loads: progress cursor, 0.75 opacity"
@@ -2675,16 +2920,6 @@
    "file": "theme/sgs-theme/assets/css/utilities.css",
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-hover-underline-fade:hover",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
-  },
-  {
-   "file": "theme/sgs-theme/assets/css/woocommerce.css",
-   "selector": ".wc-block-checkout__shipping-method-option:hover",
-   "reason": "fixed paint, no setting: the delivery card's edge takes the text colour on hover, as the shipping option cards do"
-  },
-  {
-   "file": "theme/sgs-theme/assets/css/woocommerce.css",
-   "selector": ".wc-block-checkout__shipping-method-option:focus-visible",
-   "reason": "fixed paint, no setting: inset keyboard focus line on the delivery card"
   },
   {
    "file": "theme/sgs-theme/assets/css/woocommerce.css",
@@ -2818,6 +3053,11 @@
   },
   {
    "file": "theme/sgs-theme/assets/css/woocommerce.css",
+   "selector": ".sgs-shop-filters.sgs-shop-filters input[type=\"checkbox\"].wc-block-product-filter-checkbox-list__input:checked + .wc-block-product-filter-checkbox-list__mark",
+   "reason": "behaviour, not paint: hides WooCommerce's own tick on a ticked filter box, which its :checked rule re-shows over the themed tick (two ticks drawn); no setting (R194, 2026-12-13)"
+  },
+  {
+   "file": "theme/sgs-theme/assets/css/woocommerce.css",
    "selector": ".sgs-shop-filters__apply:hover",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
@@ -2853,13 +3093,18 @@
   },
   {
    "file": "theme/sgs-theme/assets/css/woocommerce.css",
-   "selector": ".wc-block-components-checkout-place-order-button.wc-block-components-button:hover",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+   "selector": ".wc-block-checkout__shipping-method-option:focus-visible",
+   "reason": "fixed paint, no setting: inset keyboard focus line on the delivery card"
   },
   {
    "file": "theme/sgs-theme/assets/css/woocommerce.css",
-   "selector": ".wc-block-components-totals-coupon__button.wc-block-components-button:hover",
-   "reason": "the primary button preset's hover tokens, shared with the place-order button's hover in the same rule"
+   "selector": ".wc-block-checkout__shipping-method-option:hover",
+   "reason": "fixed paint, no setting: the delivery card's edge takes the text colour on hover, as the shipping option cards do"
+  },
+  {
+   "file": "theme/sgs-theme/assets/css/woocommerce.css",
+   "selector": ".wc-block-components-checkout-place-order-button.wc-block-components-button:hover",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
    "file": "theme/sgs-theme/assets/css/woocommerce.css",
@@ -2875,6 +3120,11 @@
    "file": "theme/sgs-theme/assets/css/woocommerce.css",
    "selector": ".wc-block-components-text-input select:focus",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "theme/sgs-theme/assets/css/woocommerce.css",
+   "selector": ".wc-block-components-totals-coupon__button.wc-block-components-button:hover",
+   "reason": "the primary button preset's hover tokens, shared with the place-order button's hover in the same rule"
   },
   {
    "file": "theme/sgs-theme/assets/css/woocommerce.css",
@@ -2942,14 +3192,24 @@
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
-   "file": "theme/sgs-theme/assets/css/shop-filters-drawer.css",
-   "selector": "body.is-enhanced .sgs-shop-filters__toggle:hover",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+   "file": "theme/sgs-theme/assets/css/woocommerce.css",
+   "selector": ":where(body:not(.sgs-choice-controls)) .sgs-shop-filters .wc-block-components-checkbox input[type=\"checkbox\"]:checked",
+   "reason": "fixed paint, no setting: the drawn tick box a site keeps until it opts in to the shared tick box look (baseline 2026-10-20, selector re-keyed 2026-11-18)"
   },
   {
-   "file": "theme/sgs-theme/assets/css/shop-filters-drawer.css",
-   "selector": "body.is-enhanced.sgs-shop-toggle-outlined .sgs-shop-filters__toggle:hover",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+   "file": "theme/sgs-theme/assets/css/woocommerce.css",
+   "selector": ":where(body:not(.sgs-choice-controls)) .sgs-shop-filters .wc-block-components-checkbox input[type=\"checkbox\"]:checked::after",
+   "reason": "fixed paint, no setting: the drawn tick box a site keeps until it opts in to the shared tick box look (baseline 2026-10-20, selector re-keyed 2026-11-18)"
+  },
+  {
+   "file": "theme/sgs-theme/assets/css/woocommerce.css",
+   "selector": ":where(body:not(.sgs-choice-controls)) .sgs-shop-filters input[type=\"checkbox\"].wc-block-product-filter-checkbox-list__input:checked",
+   "reason": "fixed paint, no setting: the drawn tick box a site keeps until it opts in to the shared tick box look (baseline 2026-10-20, selector re-keyed 2026-11-18)"
+  },
+  {
+   "file": "theme/sgs-theme/assets/css/woocommerce.css",
+   "selector": ":where(body:not(.sgs-choice-controls)) .sgs-shop-filters input[type=\"checkbox\"].wc-block-product-filter-checkbox-list__input:checked::after",
+   "reason": "fixed paint, no setting: the drawn tick box a site keeps until it opts in to the shared tick box look (baseline 2026-10-20, selector re-keyed 2026-11-18)"
   },
   {
    "file": "theme/sgs-theme/assets/css/woocommerce.css",
@@ -2982,49 +3242,19 @@
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
-   "file": "theme/sgs-theme/assets/css/shop-filters-drawer.css",
-   "selector": "dialog#sgs-shop-filters:modal",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+   "file": "theme/sgs-theme/assets/css/woocommerce.css",
+   "selector": "body.sgs-shop-sort-joined select.orderby option:checked",
+   "reason": "the chosen option reads bold inside the sort list; weight only"
   },
   {
    "file": "theme/sgs-theme/assets/css/woocommerce.css",
-   "selector": "dialog.sgs-shop-filters:modal .sgs-shop-filters__group",
-   "reason": "each filter group fades in over the duration-fast token as the drawer opens (the draft's group fade); the groups are built in the browser around WooCommerce filter blocks, which take no motion settings"
+   "selector": "body.sgs-shop-sort-joined select.orderby option:focus-visible",
+   "reason": "the keyboard-focused option gets the same 10% tint of the text colour as the hovered one"
   },
   {
-   "file": "theme/sgs-theme/assets/css/shop-filters-drawer.css",
-   "selector": "dialog.sgs-shop-filters:modal .sgs-shop-filters__scroll",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
-  },
-  {
-   "file": "theme/sgs-theme/assets/css/shop-filters-drawer.css",
-   "selector": "dialog.sgs-shop-filters:modal .sgs-shop-filters__sheet-footer",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
-  },
-  {
-   "file": "theme/sgs-theme/assets/css/shop-filters-drawer.css",
-   "selector": "dialog.sgs-shop-filters[open]",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
-  },
-  {
-   "file": "theme/sgs-theme/assets/css/shop-filters-drawer.css",
-   "selector": "dialog.sgs-shop-filters[open]::backdrop",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/form/style.css",
-   "selector": ":where(:root:not(.sgs-touch-input)) .sgs-form__button:where(:not(:disabled)):hover",
-   "reason": "the site's button-preset lift token; a form's own submitLiftHover setting resets it"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/form/style.css",
-   "selector": ".sgs-form__button:where(:not(:disabled)):focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-rests *))",
-   "reason": "the site's button-preset lift token; a form's own submitLiftHover setting resets it"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/google-rating-badge/style.css",
-   "selector": ":where(a.sgs-google-rating-badge__link:hover)",
-   "reason": "Google's brand blue as the default hover border; zero specificity, so a block's borderColourHover setting wins"
+   "file": "theme/sgs-theme/assets/css/woocommerce.css",
+   "selector": "body.sgs-shop-sort-joined select.orderby option:hover",
+   "reason": "an option under the pointer gets a 10% tint of the text colour as fixed feedback inside the sort list"
   },
   {
    "file": "theme/sgs-theme/assets/css/woocommerce.css",
@@ -3038,133 +3268,8 @@
   },
   {
    "file": "theme/sgs-theme/assets/css/woocommerce.css",
-   "selector": "body.sgs-shop-sort-joined select.orderby option:hover",
-   "reason": "an option under the pointer gets a 10% tint of the text colour as fixed feedback inside the sort list"
-  },
-  {
-   "file": "theme/sgs-theme/assets/css/woocommerce.css",
-   "selector": "body.sgs-shop-sort-joined select.orderby option:focus-visible",
-   "reason": "the keyboard-focused option gets the same 10% tint of the text colour as the hovered one"
-  },
-  {
-   "file": "theme/sgs-theme/assets/css/woocommerce.css",
-   "selector": "body.sgs-shop-sort-joined select.orderby option:checked",
-   "reason": "the chosen option reads bold inside the sort list; weight only"
-  },
-  {
-   "file": "theme/sgs-theme/assets/css/woocommerce.css",
-   "selector": ":where(body:not(.sgs-choice-controls)) .sgs-shop-filters .wc-block-components-checkbox input[type=\"checkbox\"]:checked",
-   "reason": "fixed paint, no setting: the drawn tick box a site keeps until it opts in to the shared tick box look (baseline 2026-10-20, selector re-keyed 2026-11-18)"
-  },
-  {
-   "file": "theme/sgs-theme/assets/css/woocommerce.css",
-   "selector": ":where(body:not(.sgs-choice-controls)) .sgs-shop-filters input[type=\"checkbox\"].wc-block-product-filter-checkbox-list__input:checked",
-   "reason": "fixed paint, no setting: the drawn tick box a site keeps until it opts in to the shared tick box look (baseline 2026-10-20, selector re-keyed 2026-11-18)"
-  },
-  {
-   "file": "theme/sgs-theme/assets/css/woocommerce.css",
-   "selector": ":where(body:not(.sgs-choice-controls)) .sgs-shop-filters .wc-block-components-checkbox input[type=\"checkbox\"]:checked::after",
-   "reason": "fixed paint, no setting: the drawn tick box a site keeps until it opts in to the shared tick box look (baseline 2026-10-20, selector re-keyed 2026-11-18)"
-  },
-  {
-   "file": "theme/sgs-theme/assets/css/woocommerce.css",
-   "selector": ":where(body:not(.sgs-choice-controls)) .sgs-shop-filters input[type=\"checkbox\"].wc-block-product-filter-checkbox-list__input:checked::after",
-   "reason": "fixed paint, no setting: the drawn tick box a site keeps until it opts in to the shared tick box look (baseline 2026-10-20, selector re-keyed 2026-11-18)"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/container/style.css",
-   "selector": ".sgs-container__arrow:hover:not(:disabled)",
-   "reason": "the scroll row's arrow darkens and lifts 5% on hover as fixed behaviour, in the same theme tokens as sgs/testimonial-slider's arrow; reduced motion removes the lift"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/container/style.css",
-   "selector": ".sgs-container__arrow:active:not(:disabled)",
-   "reason": "the scroll row's arrow darkens and depresses on press as fixed behaviour, in the same theme tokens as sgs/testimonial-slider's arrow"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/container/style.css",
-   "selector": ".sgs-container__arrow:disabled",
-   "reason": "the scroll row's arrow dims at its end of the row (opacity 0.4, default cursor) so it reads as unavailable; a state of the row's position, not a look"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/container/style.css",
-   "selector": ".sgs-container__dot:hover::before",
-   "reason": "the scroll row's position dot takes the primary colour and grows 20% on hover as fixed behaviour; reduced motion removes the growth"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/container/style.css",
-   "selector": ".sgs-container__dot--active:hover::before",
-   "reason": "the active position dot keeps its size and darkens on hover as fixed behaviour"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/container/style.css",
-   "selector": ".sgs-container__inner.sgs-container__inner--draggable.is-dragging",
-   "reason": "while a mouse drags the scroll row it shows the grabbing cursor, stops text selection and pauses snapping so the row follows the pointer; behaviour set by the drag script, not a look"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/cart/style.css",
-   "selector": ":where(.sgs-cart__panel) .sgs-cart__item-stepper .sgs-cart__item-qty-step:disabled",
-   "reason": "a stepper button at the line's quantity limit shows muted and not-allowed as fixed behaviour; the Store API limits decide it, not a look setting"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/button/style.css",
-   "selector": ".sgs-button[aria-busy=\"true\"]",
-   "reason": "an add-to-basket button dims and shows a progress cursor while its add is in flight, as fixed behaviour; the view module sets and clears aria-busy, and it is not a look setting"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/buybox/style.css",
-   "selector": ".sgs-buybox .sgs-buybox__express[data-state=\"unavailable\"]",
-   "reason": "the express payment buttons dim and show a not-allowed cursor while the choices are incomplete, as fixed behaviour; the product-card store sets data-state and inert together, and it is not a look setting"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/trust-bar/style.css",
-   "selector": ".sgs-trust-bar .sgs-trust-bar__badge > .sgs-trust-bar__separator[hidden]",
-   "reason": "a separator the trust bar hides (the badge before it ends a row) leaves layout (display none); the hidden attribute is set by the block's markup and script, not a look"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/trust-bar/style.css",
-   "selector": ".sgs-trust-bar .sgs-trust-bar__separator[hidden]",
-   "reason": "a separator the trust bar hides (the badge before it ends a row) leaves layout (display none); the hidden attribute is set by the block's markup and script, not a look"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/business-info/style.css",
-   "selector": ".sgs-business-attribution .sgs-business-info__link:active",
-   "reason": "the footer credit's press look is its hover sweep, kept on :active so a site set to 'Off on touch screens' still shows it while pressed (Spec 38A FR-38A-17); fixed brand paint, no setting"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/business-info/style.css",
-   "selector": ".sgs-business-attribution .sgs-business-info__link:active::after",
-   "reason": "the footer credit's press look is its hover sweep, kept on :active so a site set to 'Off on touch screens' still shows it while pressed (Spec 38A FR-38A-17); fixed brand paint, no setting"
-  },
-  {
-   "file": "theme/sgs-theme/assets/css/woocommerce.css",
-   "selector": ".sgs-shop-filters.sgs-shop-filters input[type=\"checkbox\"].wc-block-product-filter-checkbox-list__input:checked + .wc-block-product-filter-checkbox-list__mark",
-   "reason": "behaviour, not paint: hides WooCommerce's own tick on a ticked filter box, which its :checked rule re-shows over the themed tick (two ticks drawn); no setting (R194, 2026-12-13)"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/form/style.css",
-   "selector": ":where(:root:not(.sgs-touch-input)) .sgs-form__button[data-sgs-mh-move]:where(:not(:disabled)):hover",
-   "reason": "behaviour, not paint: a Submit carrying its own Motion hover movement (data-sgs-mh-move, written by the submit-button target) cancels the default preset's lift (transform: none) so the two do not add; the movement itself is the Motion setting, no setting for the cancel"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/form/style.css",
-   "selector": ".sgs-form__button[data-sgs-mh-move]:where(:not(:disabled)):focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-rests *))",
-   "reason": "behaviour, not paint: a Submit carrying its own Motion hover movement (data-sgs-mh-move, written by the submit-button target) cancels the default preset's lift (transform: none) so the two do not add; the movement itself is the Motion setting, no setting for the cancel"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/account/style.css",
-   "selector": "body:has([data-sgs-auth-tab=\"register\"][aria-selected=\"true\"]) .sgs-with-sign-in-tab.sgs-with-sign-in-tab",
-   "reason": "which of two blocks shows follows the open sign-in or register tab (the Show to account setting); it hides a block and paints nothing"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/account/style.css",
-   "selector": "body:not(:has([data-sgs-auth-tab=\"register\"][aria-selected=\"true\"])) .sgs-with-register-tab.sgs-with-register-tab",
-   "reason": "which of two blocks shows follows the open sign-in or register tab (the Show to account setting); it hides a block and paints nothing"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/account/style.css",
-   "selector": ".sgs-account nav.woocommerce-MyAccount-navigation li.is-active a",
-   "reason": "takes WooCommerce's own underline off the current menu item, so the item's look comes from the block's active item settings"
+   "selector": "dialog.sgs-shop-filters:modal .sgs-shop-filters__group",
+   "reason": "each filter group fades in over the duration-fast token as the drawer opens (the draft's group fade); the groups are built in the browser around WooCommerce filter blocks, which take no motion settings"
   }
  ]
 }
