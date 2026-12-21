@@ -1,0 +1,9 @@
+[
+	{"file": "lib/fill-residual-css.mjs", "find": "const banded = r.row.state ? null : bandCentred(", "replace": "const banded = null && bandCentred(", "why": "the shell's zero margins are written as a rule and cancel the block's centring"},
+	{"file": "lib/fill-residual-css.mjs", "find": "if ( ! ROOT_SIDE.test( prop ) || '' !== String( target?.slot ?? '' ) || ! entries.length || ! decided ) {", "replace": "if ( ! ROOT_SIDE.test( prop ) || ! entries.length ) {", "why": "a part and a root with no skeleton decision are held as the shell's"},
+	{"file": "lib/fill-residual-css.mjs", "find": "const placed = entries.every( ( [ w, v ] ) => ZERO_LENGTH.test( String( v ).trim() ) &&", "replace": "const placed = entries.every( ( [ w, v ] ) => true &&", "why": "a margin that is a length is held as the shell's"},
+	{"file": "lib/fill-residual-css.mjs", "find": "'auto' === String( paintAt( cal, '', prop, Number( w ) )?.value ?? '' ).trim() && [ 'none', '' ].includes( own( w ) )", "replace": "[ 'none', '' ].includes( own( w ) )", "why": "a block that paints 0 margins itself is held as centred"},
+	{"file": "lib/fill-residual-css.mjs", "find": "&& [ 'none', '' ].includes( own( w ) ) );", "replace": "&& true );", "why": "a draft root with a cap of its own is held as the shell"},
+	{"file": "lib/fill-residual-css.mjs", "find": "return c && paintedProps( c ).includes( 'max-width' ) && ! c.state && ( c.slots || [ c.slot ] ).includes( '' );", "replace": "return !! c;", "why": "any decided setting counts as a cap"},
+	{"file": "lib/fill-residual-css.mjs", "find": "const ROOT_SIDE = /^margin-(left|right|inline-start|inline-end)$/;", "replace": "const ROOT_SIDE = /^margin-(left|right|top|bottom|inline-start|inline-end)$/;", "why": "the block-axis margins are not a centring"}
+]

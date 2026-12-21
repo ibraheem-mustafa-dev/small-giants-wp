@@ -170,6 +170,32 @@ export function autoMarginPlaced( { cal, slot, prop, values } ) {
 	return entries.every( ( [ w, v ] ) => ZERO_LENGTH.test( String( v ).trim() ) && 'auto' === String( paintAt( cal, at, prop, Number( w ) )?.value ?? '' ).trim() );
 }
 
+// Whether a side-margin row on a block's root only restates the draft's full-width shell round a width band the skeleton unwrapped,
+// or null (the detail that settles it). A header panel's draft is a shell (an absolutely placed box as wide as the page, margins 0)
+// holding a wrapper that caps the width and centres itself (`max-width: 1440px; margin: 0 auto`); the skeleton drops the wrapper and
+// the block's own cap setting stands for it (a skeleton `decided` setting that paints `max-width` on the root, with the look
+// `margin-auto`: lib/skeleton-panel-rules.mjs::bandOf). The shell's side margins are 0 at every width, which the block's own auto
+// margins give wherever the cap is no narrower than the page, but written as a rule they cancel the centring above that width. So a
+// zero margin on a root whose cap is such a decided setting, whose draft element carries no cap of its own and whose block paints that
+// side `auto`, is the shell's and not the capped box's: nothing to write. `values`: { width: stated value }.
+const ROOT_SIDE = /^margin-(left|right|inline-start|inline-end)$/;
+export function bandCentred( { decided, cal, target, prop, values, reads } ) {
+	const entries = Object.entries( values ?? {} );
+	if ( ! ROOT_SIDE.test( prop ) || '' !== String( target?.slot ?? '' ) || ! entries.length || ! decided ) {
+		return null;
+	}
+	const cap = Object.keys( decided ).find( ( attr ) => {
+		const c = cal?.settings?.[ attr ];
+		return c && paintedProps( c ).includes( 'max-width' ) && ! c.state && ( c.slots || [ c.slot ] ).includes( '' );
+	} );
+	if ( ! cap ) {
+		return null;
+	}
+	const own = ( w ) => String( reads?.widths?.[ w ]?.[ target.id ]?.styles?.[ 'max-width' ] ?? 'none' ).trim();
+	const placed = entries.every( ( [ w, v ] ) => ZERO_LENGTH.test( String( v ).trim() ) && 'auto' === String( paintAt( cal, '', prop, Number( w ) )?.value ?? '' ).trim() && [ 'none', '' ].includes( own( w ) ) );
+	return placed ? `${ cap } is the skeleton's cap for the width wrapper it unwrapped, and the block centres that capped box with its own auto ${ prop }; the draft's ${ entries[ 0 ][ 1 ] } belongs to the full-width shell round it` : null;
+}
+
 // The measured widths at which the block draws a part as a layer (position absolute or fixed), or [] when the part is not a layer
 // at every width its record measures. A block's root is no part here: lib/fill-placement-host.mjs judges a root's position.
 const LAYER = /^(absolute|fixed)$/;
@@ -712,6 +738,12 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			const inside = heldInside( { cal, rec, node, reads, r, snapshot } );
 			if ( inside ) {
 				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `${ inside.attr } paints it on ${ inside.slot }, which ${ inside.same ? 'reads the same draft element' : 'sits inside it and holds the same value' }` } );
+				continue;
+			}
+			// A zero side margin of the draft's full-width shell round a width band the skeleton unwrapped: the block's own centring places the band.
+			const banded = r.row.state ? null : bandCentred( { decided: rec.node?.decided, cal, target: r.target, prop: canonicalName( r.row.property ), values: statedValues( r.row ), reads } );
+			if ( banded ) {
+				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: banded } );
 				continue;
 			}
 			const unbound = r.row.state ? null : capUnbound( { cal, slot: r.target.slot, prop: canonicalName( r.row.property ), values: statedValues( r.row ), boxes: ( w ) => capContainer( { rec, reads, target: r.target, w } ) } );
