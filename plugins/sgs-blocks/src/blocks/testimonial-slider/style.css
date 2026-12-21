@@ -310,6 +310,10 @@
 
 .sgs-testimonial-slider__dot:hover::before {
 	background: var(--wp--preset--color--primary, #0F7E80);
+}
+
+/* The dot's own Motion hover scale (`data-sgs-mh-scale`, on the dot button that owns this circle) replaces this built-in growth. */
+.sgs-testimonial-slider__dot:hover:where(:not([data-sgs-mh-scale]))::before {
 	transform: scale(1.2);
 }
 

@@ -14,7 +14,7 @@
  * `[data-sgs-mh-...]` condition in the rule's own selector, or a transform written through a custom property that a
  * `[data-sgs-mh-...]` rule in the same file empties (the `.sgs-button` and `.sgs-post-grid__card` convention).
  *
- * Pseudo-element subjects (`::before`) are not motion targets and are skipped, as are rules whose transform is `none`.
+ * A pseudo-element subject (`::before`) is judged by its owner element, whose markers it must read. Rules whose transform is `none`, or only returns an element to rest, are skipped.
  *
  * Usage (from plugins/sgs-blocks): node scripts/check-hover-transform-step-aside.js --check
  *                                  node scripts/check-hover-transform-step-aside.js --self-test
@@ -161,7 +161,8 @@ function problems( dir, blockJson, css ) {
 				continue;
 			}
 			const compound = lastCompound( complex );
-			if ( compound.includes( '::' ) || ! classesOf( compound ).some( ( c ) => targets.has( c ) ) ) {
+			// A pseudo-element's own transform composes with the one its owner takes from the panel, so its owner is the target.
+			if ( ! classesOf( compound.split( '::' )[ 0 ] ).some( ( c ) => targets.has( c ) ) ) {
 				continue;
 			}
 			if ( compound.includes( MARKER ) || viaVariable ) {
@@ -202,7 +203,8 @@ function selfTest() {
 		[ 'a part marked motion false is not a target', problems( 'x-block', block, '.x-block__dot:hover { transform: scale(1.2); }' ).length === 0 ],
 		[ 'a part found through its declared selector is a target', problems( 'x-block', block, '.x-block__glyph:hover { transform: scale(1.2); }' ).length === 1 ],
 		[ 'the block root is a target', problems( 'x-block', block, '.sgs-x-block.is-on:hover { transform: scale(1.2); }' ).length === 1 ],
-		[ 'a pseudo-element subject is skipped', problems( 'x-block', block, '.x-block__arrow:hover::before { transform: scale(1.2); }' ).length === 0 ],
+		[ 'a pseudo-element of a target is found through its owner', problems( 'x-block', block, '.x-block__arrow:hover::before { transform: scale(1.2); }' ).length === 1 ],
+		[ 'a pseudo-element of a non-target is skipped', problems( 'x-block', block, '.x-block__dot:hover::before { transform: scale(1.2); }' ).length === 0 ],
 		[ 'transform none is skipped', problems( 'x-block', block, '.x-block__arrow:hover { transform: none; }' ).length === 0 ],
 		[ 'the subject is the last compound, not the hovered ancestor', problems( 'x-block', block, '.x-block__arrow:hover .x-block__plain { transform: scale(1.2); }' ).length === 0 ],
 		[ 'a :where group is read member by member', problems( 'x-block', block, ':where( .x-block__arrow:hover, .x-block__plain:hover ) { transform: scale(1.2); }' ).length === 1 ],
