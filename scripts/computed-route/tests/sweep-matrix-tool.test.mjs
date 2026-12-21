@@ -83,8 +83,8 @@ test( 'a draft surface the header\'s controls open is the group\'s when the surf
 	assert.match( fs.readFileSync( path.join( g.out, 'MATRIX.md' ), 'utf8' ), /S-9 \/ surface \/ mobileOpen \(drawer\): a draft surface the group's controls open, drawn by no surface/ );
 } );
 
-test( 'a mega panel\'s copy inside the group\'s drawer: read when a drawer level is named like it, not applicable when the drawer is flat (no expander on either side), missing when the drawer has levels and none is named like it', () => {
-	const setup = ( names ) => {
+test( 'a mega panel\'s copy inside the group\'s drawer: read when a drawer level is named like it, not applicable when the drawer is flat, or the draft\'s drawer holds no level named like it (the draft has no copy to open)', () => {
+	const setup = ( names, liveNames = names ) => {
 		const f = fixture();
 		const w = ( rel, data ) => {
 			fs.mkdirSync( path.dirname( path.join( f.dir, rel ) ), { recursive: true } );
@@ -97,7 +97,7 @@ test( 'a mega panel\'s copy inside the group\'s drawer: read when a drawer level
 		for ( const s of [ 'mega-about', 'nav-drawer' ] ) {
 			w( `build/skeleton/${ s }.inventory.json`, { elements: [ { key: 'Home@1#0/4#0' } ] } );
 			const l = JSON.parse( fs.readFileSync( path.join( f.out, 'ledger', 'site-header', 'ledger.json' ), 'utf8' ) );
-			s === 'nav-drawer' && ( l.expanders = { names: { 375: { draft: names, live: names } } } );
+			s === 'nav-drawer' && ( l.expanders = { names: { 375: { draft: names, live: liveNames } } } );
 			w( `out/ledger/${ s }/ledger.json`, l );
 		}
 		return f;
@@ -110,10 +110,16 @@ test( 'a mega panel\'s copy inside the group\'s drawer: read when a drawer level
 	run( flat, '--surfaces', 'mega-about,nav-drawer' );
 	assert.equal( cellOf( flat ).status, 'not-applicable' );
 	assert.match( cellOf( flat ).reason, /links are flat/ );
-	const missing = setup( [ 'Shop' ] );
-	run( missing, '--surfaces', 'mega-about,nav-drawer' );
-	assert.equal( cellOf( missing ).status, 'missing' );
-	assert.match( cellOf( missing ).reason, /named like "about"/ );
+	const other = setup( [ 'Shop', 'Size guide' ], [ 'Shop' ] );
+	run( other, '--surfaces', 'mega-about,nav-drawer', '--check' );
+	assert.equal( cellOf( other ).status, 'not-applicable', 'a draft drawer with other controls and no level named like the panel holds no copy to open' );
+	assert.match( cellOf( other ).reason, /holds no level named like "about" \(its expanders: Shop, Size guide\)/ );
+	const cloneOnly = setup( [ 'Shop' ], [ 'Shop', 'About us' ] );
+	run( cloneOnly, '--surfaces', 'mega-about,nav-drawer' );
+	assert.match( cellOf( cloneOnly ).reason, /the clone draws one, reported with the clone-only expanders/ );
+	const drawn = setup( [ 'About us' ], [ 'Shop' ] );
+	run( drawn, '--surfaces', 'mega-about,nav-drawer' );
+	assert.equal( cellOf( drawn ).status, 'read', 'negative control: the draft\'s drawer has the level' );
 } );
 
 test( 'MUST FAIL: a surface the route has not built (no skeleton inventory) is one missing cell naming it, the rest are read, and with none built it is a usage error (negative control: built, no such cell)', () => {

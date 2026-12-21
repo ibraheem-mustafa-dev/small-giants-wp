@@ -273,13 +273,17 @@ for ( const r of intake?.inventory?.surfaces?.records ?? [] ) {
 const drawers = surfaces.filter( ( s ) => 'drawer' === kindOf( s ) );
 for ( const m of surfaces.filter( ( s ) => 'mega_menu' === kindOf( s ) || 'mega-menu' === kindOf( s ) ) ) {
 	for ( const d of drawers ) {
-		const names = Object.values( maybe( path.join( mainDir, d, 'ledger.json' ) )?.expanders?.names ?? {} ).flatMap( ( x ) => [ ...( x.draft || [] ), ...( x.live || [] ) ] ).map( ( x ) => x.toLowerCase() );
+		const seen = Object.values( maybe( path.join( mainDir, d, 'ledger.json' ) )?.expanders?.names ?? {} );
+		const [ draftNames, liveNames ] = [ 'draft', 'live' ].map( ( side ) => [ ...new Set( seen.flatMap( ( x ) => x[ side ] || [] ) ) ] );
 		const word = m.replace( /^mega-(?:menu-)?/, '' ).replace( /-/g, ' ' ).toLowerCase();
-		const level = names.some( ( n ) => n.includes( word ) );
-		// A drawer with no expander on either side lists its links flat: it holds no panel to open, and its links are read with the drawer itself.
-		const flat = ! names.length;
-		const status = level ? 'read' : flat ? 'not-applicable' : 'missing';
-		const reason = level ? `the drawer has a level named like "${ word }" (state expand-N)` : flat ? `${ d } has no expander on either side at any width read: its links are flat, read with the drawer's own rows, and there is no panel copy to open` : `no expander of ${ d } is named like "${ word }": the mega panel's copy in the drawer was not opened`;
+		const has = ( list ) => list.some( ( n ) => n.toLowerCase().includes( word ) );
+		// The copy exists only where the DRAFT's drawer holds a level named like the panel: read through that drawer level's expander state. A draft drawer with no such level (flat links, or only
+		// other controls such as a size guide) holds no copy to open, and a level only the clone draws is the clone-only expanders cell's.
+		const level = has( draftNames );
+		const status = level ? 'read' : 'not-applicable';
+		const reason = level ? `the drawer has a level named like "${ word }" (state expand-N)`
+			: ! draftNames.length && ! liveNames.length ? `${ d } has no expander on either side at any width read: its links are flat, read with the drawer's own rows, and there is no panel copy to open`
+				: `the draft's ${ d } holds no level named like "${ word }" (its expanders: ${ draftNames.join( ', ' ) || 'none' }), so the draft has no copy of this panel to open${ has( liveNames ) ? '; the clone draws one, reported with the clone-only expanders' : '' }`;
 		const row = { surface: `${ m } in ${ d }`, kind: 'copy in another context', from: `${ d } expander levels`, status, reason };
 		surfaceRows.push( row );
 		cells.push( { surface: row.surface, axis: 'surface', key: 'copy in the drawer', status, ...( 'read' === status ? {} : { reason } ) } );
