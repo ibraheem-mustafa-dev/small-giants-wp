@@ -82,3 +82,36 @@ test( 'a draft surface the header\'s controls open is the group\'s when the surf
 	assert.equal( run( g, '--surfaces', 'site-header', '--check' ).status, 1 );
 	assert.match( fs.readFileSync( path.join( g.out, 'MATRIX.md' ), 'utf8' ), /S-9 \/ surface \/ mobileOpen \(drawer\): a draft surface the group's controls open, drawn by no surface/ );
 } );
+
+test( 'a mega panel\'s copy inside the group\'s drawer: read when a drawer level is named like it, not applicable when the drawer is flat (no expander on either side), missing when the drawer has levels and none is named like it', () => {
+	const setup = ( names ) => {
+		const f = fixture();
+		const w = ( rel, data ) => {
+			fs.mkdirSync( path.dirname( path.join( f.dir, rel ) ), { recursive: true } );
+			fs.writeFileSync( path.join( f.dir, rel ), JSON.stringify( data ) );
+		};
+		const man = JSON.parse( fs.readFileSync( path.join( f.records, 'surfaces.json' ), 'utf8' ) );
+		man[ 'mega-about' ] = { tree: 'trees/sgs_mega_menu/about', draftIndex: 'Home.dc.html', states: {} };
+		man[ 'nav-drawer' ] = { tree: 'trees/sgs_drawer/nav', draftIndex: 'Home.dc.html', states: {} };
+		w( 'build/surfaces.json', man );
+		for ( const s of [ 'mega-about', 'nav-drawer' ] ) {
+			w( `build/skeleton/${ s }.inventory.json`, { elements: [ { key: 'Home@1#0/4#0' } ] } );
+			const l = JSON.parse( fs.readFileSync( path.join( f.out, 'ledger', 'site-header', 'ledger.json' ), 'utf8' ) );
+			s === 'nav-drawer' && ( l.expanders = { names: { 375: { draft: names, live: names } } } );
+			w( `out/ledger/${ s }/ledger.json`, l );
+		}
+		return f;
+	};
+	const cellOf = ( f ) => JSON.parse( fs.readFileSync( path.join( f.out, 'matrix.json' ), 'utf8' ) ).cells.find( ( c ) => 'copy in the drawer' === c.key );
+	const read = setup( [ 'About us', 'Shop' ] );
+	run( read, '--surfaces', 'mega-about,nav-drawer' );
+	assert.equal( cellOf( read ).status, 'read' );
+	const flat = setup( [] );
+	run( flat, '--surfaces', 'mega-about,nav-drawer' );
+	assert.equal( cellOf( flat ).status, 'not-applicable' );
+	assert.match( cellOf( flat ).reason, /links are flat/ );
+	const missing = setup( [ 'Shop' ] );
+	run( missing, '--surfaces', 'mega-about,nav-drawer' );
+	assert.equal( cellOf( missing ).status, 'missing' );
+	assert.match( cellOf( missing ).reason, /named like "about"/ );
+} );

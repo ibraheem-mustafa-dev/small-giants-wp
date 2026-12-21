@@ -107,6 +107,8 @@ export function vocabularyRows( { surface, text, overlay, readNames, cells, voca
 			na = 'an overlay is fixed to the viewport and has no scrolled state of its own';
 		} else if ( ! evidence ) {
 			na = `the draft source of ${ surface } holds nothing a ${ family } state reads (${ STATE_EVIDENCE[ family ] })`;
+		} else if ( ELEMENT_MODES.includes( family ) && ! readMode( family ) && cells.some( ( c ) => 'element-state' === c.axis && c.key.endsWith( ` ${ family }` ) && 'not-applicable' === c.status ) ) {
+			na = `the surface was read for ${ family } at every width it is drawn and no element of it has a ${ family } look (the draft source's ${ family } rules belong to other elements of the component)`;
 		}
 		const how = na ? null : via[ family ]();
 		return { surface, axis: 'vocabulary', key: family, status: na ? 'not-applicable' : how ? 'read' : 'missing', ...( na ? { reason: na } : how ? { via: how } : { reason: `the draft has a ${ family } state and no read of this sweep reaches it` } ), tokens: rows.length };

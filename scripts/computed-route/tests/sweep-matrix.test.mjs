@@ -80,6 +80,16 @@ test( 'MUST FAIL: a vocabulary state the draft has and no read reaches is missin
 	assert.equal( read.find( ( r ) => r.key === 'disabled' ).status, 'missing', 'there is no disabled read, so it stays missing' );
 } );
 
+test( 'vocabulary: an element state the surface was read for and no element has is not applicable with that reason; one not read at all is missing', () => {
+	const na = [ { surface: 'mega', axis: 'element-state', key: 'open focus', width: 1440, status: 'not-applicable', reason: 'no element' } ];
+	const r = V( { text: ':focus', cells: na } ).find( ( x ) => 'focus' === x.key );
+	assert.equal( r.status, 'not-applicable' );
+	assert.match( r.reason, /read for focus at every width.*no element of it has a focus look/ );
+	assert.equal( V( { text: ':focus', cells: [] } ).find( ( x ) => 'focus' === x.key ).status, 'missing' );
+	const read = [ ...na, { surface: 'mega', axis: 'element-state', key: 'open focus', width: 375, status: 'read' } ];
+	assert.equal( V( { text: ':focus', cells: read } ).find( ( x ) => 'focus' === x.key ).status, 'read' );
+} );
+
 test( 'vocabulary: an overlay has no scrolled state; a family the DB lacks is not applicable', () => {
 	assert.equal( V( { text: 'scrollY', overlay: true } ).find( ( r ) => r.key === 'scrolled' ).status, 'not-applicable' );
 	const r = V( { text: ':hover', vocab: vocab.filter( ( v ) => 'hover' !== v.state ) } ).find( ( x ) => x.key === 'hover' );

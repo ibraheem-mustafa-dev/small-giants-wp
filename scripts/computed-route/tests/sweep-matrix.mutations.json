@@ -17,5 +17,7 @@
 	{ "file": "lib/sweep-matrix.mjs", "find": "looked.has( property )\n\t\t\t\t?", "replace": "true\n\t\t\t\t?", "why": "every painted property is called read" },
 	{ "file": "lib/sweep-matrix.mjs", "find": "const looked = new Set( [ ...( ledger.propsList || [] ), ...BOX_PROPS ] );", "replace": "const looked = new Set( [ ...( ledger.propsList || [] ) ] );", "why": "width and height not read through the box" },
 	{ "file": "lib/sweep-matrix.mjs", "find": "const v = flipVerdict( at( lo ), at( hi ) );", "replace": "const v = flipVerdict( at( f.flip - 1 ), at( f.flip ) );", "why": "a value step the sweep bracketed is read one pixel before its upper edge" },
-	{ "file": "lib/sweep-matrix.mjs", "find": "const at = ( w ) => ledgers.map( ( x ) => read( x, w ) ).find( Boolean ) ?? null;", "replace": "const at = ( w ) => read( ledgers[ 0 ], w );", "why": "both widths must come from one run" }
+	{ "file": "lib/sweep-matrix.mjs", "find": "const at = ( w ) => ledgers.map( ( x ) => read( x, w ) ).find( Boolean ) ?? null;", "replace": "const at = ( w ) => read( ledgers[ 0 ], w );", "why": "both widths must come from one run" },
+	{ "file": "lib/sweep-matrix.mjs", "find": "} else if ( ELEMENT_MODES.includes( family ) && ! readMode( family ) &&", "replace": "} else if ( false && ! readMode( family ) &&", "why": "an element state read with nothing to find is called missing" },
+	{ "file": "lib/sweep-matrix.mjs", "find": "} else if ( ELEMENT_MODES.includes( family ) && ! readMode( family ) && cells.some", "replace": "} else if ( ELEMENT_MODES.includes( family ) && cells.some", "why": "an element state read is also called not applicable" }
 ]

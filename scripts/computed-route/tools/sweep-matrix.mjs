@@ -206,9 +206,13 @@ for ( const m of surfaces.filter( ( s ) => 'mega_menu' === kindOf( s ) || 'mega-
 		const names = Object.values( maybe( path.join( mainDir, d, 'ledger.json' ) )?.expanders?.names ?? {} ).flatMap( ( x ) => [ ...( x.draft || [] ), ...( x.live || [] ) ] ).map( ( x ) => x.toLowerCase() );
 		const word = m.replace( /^mega-(?:menu-)?/, '' ).replace( /-/g, ' ' ).toLowerCase();
 		const level = names.some( ( n ) => n.includes( word ) );
-		const row = { surface: `${ m } in ${ d }`, kind: 'copy in another context', from: `${ d } expander levels`, status: level ? 'read' : 'missing', reason: level ? `the drawer has a level named like "${ word }" (state expand-N)` : `no expander of ${ d } is named like "${ word }": the mega panel's copy in the drawer was not opened` };
+		// A drawer with no expander on either side lists its links flat: it holds no panel to open, and its links are read with the drawer itself.
+		const flat = ! names.length;
+		const status = level ? 'read' : flat ? 'not-applicable' : 'missing';
+		const reason = level ? `the drawer has a level named like "${ word }" (state expand-N)` : flat ? `${ d } has no expander on either side at any width read: its links are flat, read with the drawer's own rows, and there is no panel copy to open` : `no expander of ${ d } is named like "${ word }": the mega panel's copy in the drawer was not opened`;
+		const row = { surface: `${ m } in ${ d }`, kind: 'copy in another context', from: `${ d } expander levels`, status, reason };
 		surfaceRows.push( row );
-		cells.push( { surface: row.surface, axis: 'surface', key: 'copy in the drawer', status: row.status, ...( level ? {} : { reason: row.reason } ) } );
+		cells.push( { surface: row.surface, axis: 'surface', key: 'copy in the drawer', status, ...( 'read' === status ? {} : { reason } ) } );
 	}
 }
 
