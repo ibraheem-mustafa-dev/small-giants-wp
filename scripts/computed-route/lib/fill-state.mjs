@@ -596,7 +596,10 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 				}
 			}
 			if ( ! hidden ) {
-				const hold = holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSnapshot, reads, drafts, held, interaction, taken, open } );
+				// A target whose draft marks a current item (a `current` look read on it) also holds the block's own current look, which the
+				// draft's current item does not show (`itemBorderColourCurrent` paints the accent border the draft's current row lacks).
+				const marksCurrent = [ ...drafts.values() ].some( ( d ) => 'current' === d.state && ! d.pseudo );
+				const hold = holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSnapshot, reads, drafts, held, interaction: marksCurrent ? new Set( [ ...interaction, 'current' ] ) : interaction, taken, open } );
 				out.writes.push( ...hold.writes );
 				out.unmapped.push( ...hold.unmapped );
 				out.held.push( ...hold.held );

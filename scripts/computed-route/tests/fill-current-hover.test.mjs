@@ -122,3 +122,31 @@ test( 'a text part that only inherits the colour from the link carrying the curr
 		assert.deepEqual( rows.map( ( r ) => r.slot ), [ LINK ], `one rule, on the link (${ order ? 'link' : 'text' } first)` );
 	}
 } );
+
+// The block's own current look the draft's current item lacks is held at the draft's resting value, where the draft marks a current item.
+const withWeight = () => {
+	const c = cal();
+	c.settings.itemFontWeightCurrent = setting( 'font-weight', 'current', { look: { [ LINK ]: { 'font-weight': perW( '600' ) } } } );
+	return c;
+};
+const runWeight = ( looks ) => {
+	const reads = {
+		widths: Object.fromEntries( W.map( ( w ) => [ w, { link: { tag: 'a', styles: { color: WHITE, 'font-weight': '700' } } } ] ) ),
+		states: Object.fromEntries( W.map( ( w ) => [ w, { looks: { link: looks } } ] ) ),
+	};
+	const tree = [ { name: BLOCK, attributes: {}, innerBlocks: [] } ];
+	const nodes = [ { index: 0, name: BLOCK, parent: null, children: [], targets: [ { id: 'link', slot: LINK, finder: 'a' } ] } ];
+	return { r: fillStates( { tree, nodes, reads, calFor: () => withWeight(), db, snapshot } ), attrs: tree[ 0 ].attributes };
+};
+
+test( 'MUST FAIL: a draft that marks its current row but gives it no heavier weight holds the block\'s own current weight at the resting one', () => {
+	const { r, attrs } = runWeight( [ look( [ 'current' ], GOLD ) ] );
+	assert.ok( r.writes.some( ( w ) => 'itemFontWeightCurrent' === w.attr && 'current' === w.state ), 'the current weight is written' );
+	assert.equal( String( attrs.itemFontWeightCurrent ), '700' );
+} );
+
+test( 'negative control: a target the draft reads no current look on holds nothing for the current state', () => {
+	const { r, attrs } = runWeight( [] );
+	assert.equal( attrs.itemFontWeightCurrent, undefined );
+	assert.ok( ! r.writes.some( ( w ) => 'current' === w.state ) );
+} );
