@@ -14,6 +14,9 @@
 //   conditionalParts    { path: { tag, classes, parent, siblings, firstJob, setting } } the parts that pages setting a setting draw
 //                       and the default look lacks (a reader offers them only after the default parts fail:
 //                       lib/skeleton-part-pairing.mjs::pairAbsorbed)
+//   defaultSettings     { setting: entry } the settings as the default look alone draws them: present only where a paint state replaces the
+//                       default's parts (`settings` then lists each part at every path any way of drawing gives it); a node that matches no
+//                       state reads these (lib/paint-state.mjs::calibrationForNode)
 //   conditionalSettings { setting: entry } the settings whose part one of `conditionalParts` is, placed there and never in `settings`
 //   unplaced            { setting: why } for a setting the record places whose element the default look does not draw
 //   dead                settings the record tested that paint nothing and whose block_attributes row names no
@@ -754,6 +757,16 @@ export function choosablePresence( presence, replacesBlock = [] ) {
 let dbMemo = null;
 const loaded = new Map();
 
+// Whether a look has a paint state that replaces the default's parts (lib/paint-state.mjs), and the look as a node that matches
+// none of them draws it: without those states.
+const replacesParts = ( look ) => Object.values( look?.paintStates || {} ).some( ( st ) => st?.replaces );
+function lookWithoutReplacing( look ) {
+	if ( ! replacesParts( look ) ) {
+		return look;
+	}
+	return { ...look, paintStates: Object.fromEntries( Object.entries( look.paintStates ).filter( ( [ , st ] ) => ! st?.replaces ) ) };
+}
+
 // The calibration-shaped object for one block in one client's look, or null when the block has no record. Read once per
 // process for each block, client and folder (a reader asks for a block's record many times while it fills one surface).
 export function loadRecord( block, client, opts = {} ) {
@@ -796,14 +809,15 @@ function bandlessEntry( block, name, rows, row, look, facts, elementsOf, rivals,
 	return e ? { ...e, bandless: true, band: `.${ rows[ 0 ].part }` } : null;
 }
 
-function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REPO, build, elementsOf = blockElements, wrappersOf = blockWrapperElements } = {} ) {
+function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REPO, build, elementsOf = blockElements, wrappersOf = blockWrapperElements, withoutReplacing = false } = {} ) {
 	const handle = db || ( dbMemo ||= openDb() );
 	const rec = recordRows( handle, block );
 	if ( ! rec.hasRecord ) {
 		// A WooCommerce block has no record: the root-placed rows of its extension settings give a derived one (lib/setting-record-host.mjs).
 		return hostRecord( handle, block, client );
 	}
-	const { look, missing } = client ? siteLook( block, client, { dir, repo, ...( undefined === build ? {} : { build } ) } ) : { missing: 'no client named, so no site look to read' };
+	const { look: drawn, missing } = client ? siteLook( block, client, { dir, repo, ...( undefined === build ? {} : { build } ) } ) : { missing: 'no client named, so no site look to read' };
+	const look = withoutReplacing ? lookWithoutReplacing( drawn ) : drawn;
 	const facts = look?.settingFacts || {};
 	const usable = new Map();
 	const unprovedAt = {};
@@ -881,6 +895,7 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 		...( look?.conditionalParts ? { conditionalParts: look.conditionalParts } : {} ),
 		...( Object.keys( conditionalSettings ).length ? { conditionalSettings } : {} ),
 		...( look?.paintStates ? { paintStates: look.paintStates } : {} ),
+		...( ! withoutReplacing && replacesParts( look ) ? { defaultSettings: readRecord( block, client, { db: handle, dir, repo, build, elementsOf, wrappersOf, withoutReplacing: true } ).settings } : {} ),
 		dead: dead.sort(),
 		unplaced,
 		replacesBlock: rec.replacesBlock,

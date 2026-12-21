@@ -144,7 +144,9 @@ function stateView( raw, node, { fixture, schema } ) {
 	const byState = views.get( cal ) || new Map();
 	views.set( cal, byState );
 	if ( undefined === name ) {
-		byState.has( '' ) || byState.set( '', drawnSettings( cal, states ) );
+		// A node that matches no state draws the default look alone: its settings are the ones that look gives (`defaultSettings`)
+		// where a state replaces the default's parts, else the settings narrowed to the paths the node draws.
+		byState.has( '' ) || byState.set( '', cal.defaultSettings ? { ...cal, settings: cal.defaultSettings } : drawnSettings( cal, states ) );
 		return byState.get( '' );
 	}
 	if ( ! byState.has( name ) ) {

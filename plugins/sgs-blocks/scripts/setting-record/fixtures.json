@@ -3848,6 +3848,30 @@
 				}
 			}
 		},
+		"paintStates": [
+			{
+				"name": "parent-row-toggle",
+				"replaces": true,
+				"when": {
+					"equals": {
+						"parentRowAction": "toggle"
+					}
+				},
+				"attributes": {
+					"parentRowAction": "toggle",
+					"itemTrailingIcons": {
+						"id:21": {
+							"source": "lucide",
+							"name": "arrow-right"
+						},
+						"label:Sale": {
+							"source": "lucide",
+							"name": "arrow-right"
+						}
+					}
+				}
+			}
+		],
 		"parents": [
 			{
 				"name": "sgs/nav-drawer",

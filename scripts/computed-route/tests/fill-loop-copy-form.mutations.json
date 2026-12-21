@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-loop-copy.mjs",
+		"find": "( here.size > 1 || drawsFormOfKind( cal, slot ) ) && here.has( slot )",
+		"replace": "here.size > 1 && here.has( slot )",
+		"why": "a replacing form's part drawn at one position is one copy"
+	},
+	{
+		"file": "lib/fill-loop-copy.mjs",
+		"find": "Boolean( cal?.paintState && cal.paintStates?.[ cal.paintState ]?.replaces && Object.hasOwn( cal.elements || {}, slot ) )",
+		"replace": "Boolean( cal?.paintState && Object.hasOwn( cal.elements || {}, slot ) )",
+		"why": "a state that only lays parts over the default counts as a way of drawing"
+	},
+	{
+		"file": "lib/fill-loop-copy.mjs",
+		"find": "Boolean( cal?.paintState && cal.paintStates?.[ cal.paintState ]?.replaces && Object.hasOwn( cal.elements || {}, slot ) )",
+		"replace": "Boolean( cal?.paintState && cal.paintStates?.[ cal.paintState ]?.replaces )",
+		"why": "a part the state does not draw counts"
+	}
+]

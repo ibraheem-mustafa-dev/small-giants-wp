@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/paint-state.mjs",
+		"find": "cal.defaultSettings ? { ...cal, settings: cal.defaultSettings } : drawnSettings( cal, states )",
+		"replace": "drawnSettings( cal, states )",
+		"why": "a node that matches no state reads the union narrowed, not the default look's settings"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "const look = withoutReplacing ? lookWithoutReplacing( drawn ) : drawn;",
+		"replace": "const look = drawn;",
+		"why": "the default settings are built from the look with its replacing states"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "! st?.replaces ) ) };",
+		"replace": "false ) ) };",
+		"why": "the look without replacing states drops every state"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "...( ! withoutReplacing && replacesParts( look ) ? {",
+		"replace": "...( ! withoutReplacing ? {",
+		"why": "a look with no replacing state gets default settings"
+	}
+]

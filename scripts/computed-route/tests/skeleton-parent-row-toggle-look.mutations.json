@@ -1,0 +1,44 @@
+[
+	{
+		"file": "../../plugins/sgs-blocks/scripts/setting-record/fixtures.json",
+		"find": "\t\t\t\t\"replaces\": true,\n\t\t\t\t\"when\": {\n\t\t\t\t\t\"equals\": {\n\t\t\t\t\t\t\"parentRowAction\": \"toggle\"",
+		"replace": "\t\t\t\t\"when\": {\n\t\t\t\t\t\"equals\": {\n\t\t\t\t\t\t\"parentRowAction\": \"toggle\"",
+		"why": "the toggle state lays its parts over the default form instead of replacing it"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/scripts/setting-record/fixtures.json",
+		"find": "\t\t\t\t\t\t\"parentRowAction\": \"toggle\"\n\t\t\t\t\t}\n\t\t\t\t},\n\t\t\t\t\"attributes\"",
+		"replace": "\t\t\t\t\t\t\"parentRowAction\": \"split\"\n\t\t\t\t\t}\n\t\t\t\t},\n\t\t\t\t\"attributes\"",
+		"why": "the toggle state is keyed on another row action"
+	},
+	{
+		"file": "lib/paint-state.mjs",
+		"find": "const view = states[ name ].replaces\n",
+		"replace": "const view = false\n",
+		"why": "a replacing state is laid over the default form"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "export const showsAnElement = ( entry ) => ( ( props ) => ! props.length || props.some( ( prop ) => ! NOT_SHOWN.test( prop ) ) )( paintedProps( entry ) );",
+		"replace": "export const showsAnElement = ( entry ) => true;",
+		"why": "every setting shows an element"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "const NOT_SHOWN = /^(?:transition|animation|interpolate-size|",
+		"replace": "const NOT_SHOWN = /^(?:transition|animation|",
+		"why": "the height animation keyword shows an element"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "! props.length || props.some(",
+		"replace": "props.some(",
+		"why": "an entry that names no property shows nothing"
+	},
+	{
+		"file": "../../plugins/sgs-blocks/scripts/setting-record/fixtures.json",
+		"find": "\t\t\t\t\t\"parentRowAction\": \"toggle\",\n\t\t\t\t\t\"itemTrailingIcons\": {",
+		"replace": "\t\t\t\t\t\"parentRowAction\": \"toggle\",\n\t\t\t\t\t\"itemTrailingIconsX\": {",
+		"why": "the toggle state draws no trailing icons"
+	}
+]

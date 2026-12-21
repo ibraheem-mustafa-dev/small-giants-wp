@@ -7,8 +7,8 @@
 	},
 	{
 		"file": "lib/paint-state.mjs",
-		"find": "byState.has( '' ) || byState.set( '', drawnSettings( cal, states ) );",
-		"replace": "byState.has( '' ) || byState.set( '', cal );",
+		"find": "byState.has( '' ) || byState.set( '', cal.defaultSettings ? { ...cal, settings: cal.defaultSettings } : drawnSettings( cal, states ) );",
+		"replace": "byState.has( '' ) || byState.set( '', cal.defaultSettings ? { ...cal, settings: cal.defaultSettings } : cal );",
 		"why": "a node matching no state keeps every slot of every way of drawing"
 	},
 	{

@@ -12,7 +12,7 @@
 //   - the block draws the part on every copy: for a rule that repeats a setting's paint (`paint: 'setting'`, the width ladder) a
 //     setting of the block paints the property on the part and its calibration reaches more than one position of the part (its
 //     slots); for a rule no setting holds (`paint: 'part'`, the residual writer) the block's calibrated paths hold more than one
-//     position of the part (drawsEveryCopy).
+//     position of the part (drawsEveryCopy), or the node is in a replacing paint state and the part is one the state draws.
 // Otherwise the path is returned as it is. Nothing here names a block, a part or a class.
 //
 // `alikeSlot` is the second way to the class, for copies the draft writes out one by one (a menu's rows, a list's items): a position in
@@ -42,7 +42,14 @@ export function paintsEveryCopy( cal, db, block, prop, state, slot ) {
 export function drawsEveryCopy( cal, slot ) {
 	const loose = LOOSE( slot );
 	const here = new Set( knownPaths( cal ).filter( ( p ) => 'string' === typeof p && LOOSE( p ) === loose ) );
-	return here.size > 1 && here.has( slot );
+	return ( here.size > 1 || drawsFormOfKind( cal, slot ) ) && here.has( slot );
+}
+
+// A node in a way of drawing that replaces the default's parts (the drawer menu's disclosure rows, `parentRowAction: toggle`) draws that
+// form's parts on every row of that kind: the look's sample holds one such row, so the part is known at one position, and the block
+// prints it on each row the node draws in that form. cal: the node's view of the look (lib/paint-state.mjs::calibrationForNode).
+function drawsFormOfKind( cal, slot ) {
+	return Boolean( cal?.paintState && cal.paintStates?.[ cal.paintState ]?.replaces && Object.hasOwn( cal.elements || {}, slot ) );
 }
 
 // The path a selector rule for `prop` on `slot` is written at: the part's class on every copy when it is a loop copy that

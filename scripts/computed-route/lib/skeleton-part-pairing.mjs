@@ -67,6 +67,11 @@ const TYPE_PROPS = new Set( [ 'font-family', 'font-size', 'font-weight', 'font-s
 // The type the inventory reads per width (an element's `resolved`): words in two of these are in two types.
 const TYPE_READ = [ 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform' ];
 const PLACE_MARGIN = 2;
+// The properties no element shows by itself: motion, transitions and the keywords that only change how a value animates or is
+// hit. A part whose settings paint only these is read for no look.
+const NOT_SHOWN = /^(?:transition|animation|interpolate-size|will-change|cursor|pointer-events|touch-action|user-select|scroll-|overscroll-|view-transition|contain|content-visibility)/;
+// Whether a setting's entry paints something an element shows: one that names no property is taken to, as it was before.
+export const showsAnElement = ( entry ) => ( ( props ) => ! props.length || props.some( ( prop ) => ! NOT_SHOWN.test( prop ) ) )( paintedProps( entry ) );
 // The second candidate of an element whose part another element of the same item also claims.
 const SHARED = Object.freeze( { head: '(another element of the same item claims this part)', shared: true, inside: new Set() } );
 
@@ -911,16 +916,20 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 		const slotLooks = new Map();
 		const svg = 'svg' === String( e.tag ).toLowerCase();
 		const members = g.members.filter( ( t ) => svg || ! GLYPH_TAGS.has( model.parts.get( t )?.tag ) );
+		// The calibrated slots a setting that paints something an element shows sits at (a part only a motion setting reaches, as the
+		// disclosure box's `interpolate-size`, shows nothing a draft element could state).
+		const shown = new Set();
 		for ( const [ , s ] of settings ) {
 			for ( const slot of [ ...new Set( [ s?.slot, ...( s?.slots || [] ) ] ) ] ) {
 				if ( 'string' === typeof slot && ! slot.includes( '::' ) && members.includes( templateOf( slot ) ) ) {
 					const set = slotLooks.get( slot ) ?? slotLooks.set( slot, new Set() ).get( slot );
 					( ! s.state || 'current' === s.state ) && looksOfEntry( s, model.parts.get( templateOf( slot ) )?.tag ?? '' ).forEach( ( look ) => set.add( look ) );
+					showsAnElement( s ) && shown.add( slot );
 				}
 			}
 		}
 		const painted = new Set( [ ...slotLooks.values() ].flatMap( ( x ) => [ ...x ] ) );
-		if ( null === looks ? ! slotLooks.size : ! looks.some( ( l ) => painted.has( l ) ) ) {
+		if ( null === looks ? ! shown.size : ! looks.some( ( l ) => painted.has( l ) ) ) {
 			// A part switch of the block draws the look of another element on this part (a circle round each trailing icon is the
 			// caret's own box): the element is that look element's, read at its calibrated slots for this item.
 			const via = null === looks ? null : switchPaint( g, looks );
