@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "const heldOut = layer || ! target.sharedWith || ! only ? null : only;",
+		"replace": "const heldOut = null;",
+		"why": "the stack writes a no-setting row for the button's display"
+	},
+	{
+		"file": "lib/part-derive.mjs",
+		"find": "const narrow = t.sharedWith && t.only?.length ? new Set( [ ...t.only, ...LAYOUT_CONTEXT ] ) : null;",
+		"replace": "const narrow = null;",
+		"why": "the stack's read keeps the button's width and padding"
+	},
+	{
+		"file": "lib/part-derive.mjs",
+		"find": "sharer.drop = [ ...new Set( [ ...( sharer.drop || [] ), ...layout ] ) ];",
+		"replace": "",
+		"why": "the button keeps the bars' gap"
+	},
+	{
+		"file": "lib/part-derive.mjs",
+		"find": "if ( sharer && holder !== own ) {",
+		"replace": "if ( false ) {",
+		"why": "the stack is not derived at the button's element"
+	}
+]

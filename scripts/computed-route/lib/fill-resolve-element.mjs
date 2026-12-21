@@ -288,6 +288,9 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 	// A part that reads only the properties it names (`only`) judges its settings against those alone: the element's other sizes are its shape's.
 	const only = target.only?.length ? new Set( target.only ) : null;
 	const defers = layer ? null : rootDefersTo( cal, rec, target );
+	// A holder part read at the element another part of the node is read at (the burger's bar stack, drawn as the button itself) reads only
+	// the layout of the parts it holds (lib/part-derive.mjs::deriveSlotTargets); the part keeps the rest of the box.
+	const heldOut = layer || ! target.sharedWith || ! only ? null : only;
 	// A link drawn with no line whose underline grows on hover is the block's `sweep` underline (lib/fill-underline-sweep.mjs): the
 	// one write answers its text-decoration-line, and the gradient it grows from is the setting's own, so it is left out below.
 	const found = layer || 'inherited' === pass ? null : sweepResult( { db: st.db, cal, block: rec.name, slot, snaps, reads: { ...st.reads, declared: declaredAll }, id: target.id } );
@@ -320,6 +323,10 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 		}
 		if ( defers?.props.has( prop ) && allDrafts[ prop ] && Object.keys( allDrafts[ prop ] ).length ) {
 			settled( st, rec, ref, { slot, property: prop, value: valueText( allDrafts[ prop ] ), widths: Object.keys( allDrafts[ prop ] ).map( Number ), reason: 'part-held', detail: `this draft element is the block's ${ defers.slot } too, whose settings paint ${ prop } and no root setting does: read there once` } );
+			continue;
+		}
+		if ( heldOut && ! heldOut.has( prop ) && allDrafts[ prop ] && Object.keys( allDrafts[ prop ] ).length ) {
+			settled( st, rec, ref, { slot, property: prop, value: valueText( allDrafts[ prop ] ), widths: Object.keys( allDrafts[ prop ] ).map( Number ), reason: 'part-held', detail: `this draft element is the block's ${ target.sharedWith } too, which holds ${ prop }; "${ target.slot }" holds only the layout of the parts inside it` } );
 			continue;
 		}
 		if ( twin && ! twin.has( prop ) && allDrafts[ prop ] && Object.keys( allDrafts[ prop ] ).length ) {

@@ -175,8 +175,8 @@
 	},
 	{
 		"file": "lib/part-derive.mjs",
-		"find": "if ( ! t.drop?.length ) {",
-		"replace": "if ( ! t.drop ) {",
+		"find": "if ( ! narrow && ! t.drop?.length ) {",
+		"replace": "if ( ! narrow && ! t.drop ) {",
 		"why": "an empty drop is reported as a one-box read"
 	},
 	{
@@ -277,8 +277,8 @@
 	},
 	{
 		"file": "lib/part-derive.mjs",
-		"find": "if ( ! holder || kids.includes( holder ) || ( holder !== own && holderOf( m, [ holder, own ] ) !== own ) ) {",
-		"replace": "if ( ! holder || kids.includes( holder ) ) {",
+		"find": "holderOf( m, [ holder, own ] ) === own && add( slot, { tpl: holder }, 'holder' );",
+		"replace": "add( slot, { tpl: holder }, 'holder' );",
 		"why": "a holder outside the node element is read"
 	},
 	{
@@ -367,8 +367,50 @@
 	},
 	{
 		"file": "lib/part-derive.mjs",
-		"find": "! n.targets.some( ( t ) => '' !== ( t.slot ?? '' ) && 'tpl' === finderKind( t.finder ) && t.finder.tpl === holder ) && add( slot, { tpl: holder }, 'holder' );",
+		"find": "if ( layout.length ) {",
+		"replace": "if ( true ) {",
+		"why": "a holder read at an element another part is read at, with no layout of its own, writes that box twice"
+	},
+	{
+		"file": "lib/part-derive.mjs",
+		"find": "if ( sharer && holder !== own ) {",
+		"replace": "if ( false ) {",
+		"why": "a bar stack the draft draws as the button itself is never read for its bars' layout"
+	},
+	{
+		"file": "lib/part-derive.mjs",
+		"find": "const layout = LOOSE( slot ).startsWith( `${ LOOSE( sharer.slot ) }${ STEP }` ) ? slotProps( cal, slot ).filter( ( p ) => ITEM_LAYOUT.test( p ) ) : [];",
+		"replace": "const layout = slotProps( cal, slot ).filter( ( p ) => ITEM_LAYOUT.test( p ) );",
+		"why": "a sibling part read at the same element hands its layout to the holder"
+	},
+	{
+		"file": "lib/part-derive.mjs",
+		"find": "? slotProps( cal, slot ).filter( ( p ) => ITEM_LAYOUT.test( p ) ) : [];",
+		"replace": "? slotProps( cal, slot ) : [];",
+		"why": "the stack takes the button's width and height as well as its bars' layout"
+	},
+	{
+		"file": "lib/part-derive.mjs",
+		"find": "if ( layout.length ) {\n\t\t\t\t\tadd( slot, { tpl: holder }, 'holder', null, layout );",
+		"replace": "if ( true ) {\n\t\t\t\t\tadd( slot, { tpl: holder }, 'holder', null, layout );",
+		"why": "a holder with no layout setting is read anyway"
+	},
+	{
+		"file": "lib/part-derive.mjs",
+		"find": "n.targets.at( -1 ).sharedWith = sharer.slot;",
+		"replace": "",
+		"why": "the stack's read is not marked as sharing the button's element"
+	},
+	{
+		"file": "lib/part-derive.mjs",
+		"find": "sharer.drop = [ ...new Set( [ ...( sharer.drop || [] ), ...layout ] ) ];",
+		"replace": "",
+		"why": "the button keeps reading the bars' gap"
+	},
+	{
+		"file": "lib/part-derive.mjs",
+		"find": "holderOf( m, [ holder, own ] ) === own && add( slot, { tpl: holder }, 'holder' );",
 		"replace": "add( slot, { tpl: holder }, 'holder' );",
-		"why": "a holder read at an element another part of the node is already read at writes that box twice"
+		"why": "a holder drawn outside the node's element is read"
 	}
 ]

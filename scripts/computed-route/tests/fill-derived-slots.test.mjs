@@ -329,3 +329,57 @@ test( 'MUST FAIL before glyph sizes: a draft glyph that is a character is read a
 	assert.equal( plain[ 0 ].targets.find( ( t ) => t.slot === GLYPH ).drop, undefined );
 	assert.ok( plain[ 0 ].targets.find( ( t ) => t.slot === GLYPH ).finder.js );
 } );
+
+// A menu bar block as its setting record calibrates the burger: the button, the bar stack inside it (width, height, the gap between the
+// bars and how they align), and the three bars. The draft draws the button with its bars in it directly, in a row of its own beside the node's.
+const BURGER = {
+	settings: {
+		textGap: set( '.t > .b', 'gap' ), buttonWidth: set( '.t > .b', 'width' ),
+		iconWidth: set( '.t > .b > .i', 'width' ), barGap: set( '.t > .b > .i', 'gap' ), barAlign: set( '.t > .b > .i', 'align-items' ),
+		bar1: set( '.t > .b > .i > .r:nth-of-type(1)', 'border-radius' ), bar2: set( '.t > .b > .i > .r:nth-of-type(2)', 'border-radius' ), bar3: set( '.t > .b > .i > .r:nth-of-type(3)', 'border-radius' ),
+	},
+	elements: { '': {}, '.t': {}, '.t > .b': {}, '.t > .b > .i': {}, '.t > .b > .i > .r:nth-of-type(1)': {}, '.t > .b > .i > .r:nth-of-type(2)': {}, '.t > .b > .i > .r:nth-of-type(3)': {} },
+};
+const burgerNode = () => [ node( 0, 'sgs/bar', { tpl: 'Root/11#0' }, [], [
+	tile( 0, '.t > .b', 'Root/17#0' ), tile( 0, '.t > .b > .i > .r:nth-of-type(1)', 'Root/18#0' ), tile( 0, '.t > .b > .i > .r:nth-of-type(2)', 'Root/19#0' ), tile( 0, '.t > .b > .i > .r:nth-of-type(3)', 'Root/20#0' ) ] ) ];
+const BURGER_DRAFT = inv( [ [ 'Root/10#0', null ], [ 'Root/11#0', 'Root/10#0' ], [ 'Root/16#0', 'Root/10#0' ], [ 'Root/17#0', 'Root/16#0' ], [ 'Root/18#0', 'Root/17#0' ], [ 'Root/19#0', 'Root/17#0' ], [ 'Root/20#0', 'Root/17#0' ] ] );
+
+test( 'MUST FAIL before shared holders: the bar stack the draft draws as the button itself is read at the button for the layout of its bars; the button gives that layout up', () => {
+	const nodes = burgerNode();
+	const { derived } = deriveSlotTargets( { nodes, calFor: () => BURGER, m: BURGER_DRAFT } );
+	assert.deepEqual( derived, [ { index: 0, block: 'sgs/bar', slot: '.t > .b > .i', kind: 'holder' } ] );
+	const stack = nodes[ 0 ].targets.find( ( t ) => '.t > .b > .i' === t.slot );
+	assert.deepEqual( stack.finder, { tpl: 'Root/17#0' }, 'the button element' );
+	assert.deepEqual( [ ...stack.only ].sort(), [ 'align-items', 'column-gap', 'row-gap' ], 'only the layout of the bars: the button\'s width and height are not the stack\'s' );
+	assert.equal( stack.sharedWith, '.t > .b' );
+	assert.deepEqual( [ ...nodes[ 0 ].targets.find( ( t ) => '.t > .b' === t.slot ).drop ].sort(), [ 'align-items', 'column-gap', 'row-gap' ], 'the button no longer reads the gap the stack\'s setting paints' );
+	assert.equal( nodes[ 0 ].targets[ 0 ].drop, undefined, 'the root is untouched' );
+} );
+
+test( 'negative controls: a bar stack the draft draws as an element of its own is read there with every property, and nothing is shared without the part above it', () => {
+	const own = inv( [ [ 'Root/10#0', null ], [ 'Root/11#0', 'Root/10#0' ], [ 'Root/16#0', 'Root/11#0' ], [ 'Root/17#0', 'Root/16#0' ], [ 'Root/21#0', 'Root/17#0' ], [ 'Root/18#0', 'Root/21#0' ], [ 'Root/19#0', 'Root/21#0' ], [ 'Root/20#0', 'Root/21#0' ] ] );
+	const apart = burgerNode();
+	deriveSlotTargets( { nodes: apart, calFor: () => BURGER, m: own } );
+	const stack = apart[ 0 ].targets.find( ( t ) => '.t > .b > .i' === t.slot );
+	assert.deepEqual( stack.finder, { tpl: 'Root/21#0' } );
+	assert.deepEqual( [ stack.only, stack.sharedWith, apart[ 0 ].targets.find( ( t ) => '.t > .b' === t.slot ).drop ], [ undefined, undefined, undefined ] );
+	// No part reads the element the bars sit in: it is no part's, and lies outside the node's element, so nothing is derived.
+	const noButton = burgerNode();
+	noButton[ 0 ].targets.splice( 1, 1 );
+	assert.deepEqual( deriveSlotTargets( { nodes: noButton, calFor: () => BURGER, m: BURGER_DRAFT } ).derived, [] );
+	// A holder with no layout setting of its own has nothing to take from the button.
+	const quiet = { ...BURGER, settings: Object.fromEntries( Object.entries( BURGER.settings ).filter( ( [ k ] ) => ! [ 'barGap', 'barAlign' ].includes( k ) ) ) };
+	const bare = burgerNode();
+	assert.deepEqual( deriveSlotTargets( { nodes: bare, calFor: () => quiet, m: BURGER_DRAFT } ).derived, [] );
+	assert.equal( bare[ 0 ].targets.find( ( t ) => '.t > .b' === t.slot ).drop, undefined );
+} );
+
+test( 'negative control: a part read at the element that is not above the holder in the block (a sibling part) takes no layout from it', () => {
+	const nodes = burgerNode();
+	nodes[ 0 ].targets.splice( 1, 0, tile( 0, '.t > .x', 'Root/17#0' ) );
+	nodes[ 0 ].targets.splice( 2, 1 );
+	deriveSlotTargets( { nodes, calFor: () => BURGER, m: BURGER_DRAFT } );
+	assert.equal( nodes[ 0 ].targets.find( ( t ) => '.t > .b > .i' === t.slot ), undefined, 'the bar stack is not read at the sibling\'s element' );
+	assert.equal( nodes[ 0 ].targets.find( ( t ) => '.t > .x' === t.slot ).drop, undefined );
+} );
+

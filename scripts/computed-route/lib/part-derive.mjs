@@ -53,6 +53,7 @@ import { partName } from './skeleton-part-content.mjs';
 import { GRAPHIC_TAGS, graphicFinder, markFinder, wrapperFinder } from './part-derive-finders.mjs';
 import { shopPartTargets } from './part-derive-shop.mjs';
 import { calibrationForNode } from './paint-state.mjs';
+import { ITEM_LAYOUT } from './fill-shared-element.mjs';
 
 export * from './part-derive-finders.mjs';
 export * from './part-derive-shop.mjs';
@@ -69,6 +70,8 @@ const tagOf = ( step ) => /^([a-z][a-z0-9-]*)/.exec( step ?? '' )?.[ 1 ] ?? null
 // width), so a drawing the markup marks by a class alone (`.sgs-whatsapp-cta__icon`, an svg) is still a drawing.
 const elementTag = ( cal, p ) => tagOf( steps( p ).at( -1 ) ) ?? Object.values( cal?.elements?.[ p ] || {} ).find( ( v ) => v?._tag )?._tag?.toLowerCase() ?? null;
 const SIZE = /^(width|height|min-width|min-height|max-width|max-height)$/;
+// What a shared holder's read keeps beside the layout it names: the element's display and how it lays its parts out.
+const LAYOUT_CONTEXT = [ 'display', 'flex-direction', 'flex-wrap', 'grid-template-columns', 'grid-template-rows', 'direction', 'column-count', 'column-width' ];
 const GLYPH_SIZE = 'font-size';
 
 // Whether the inventory element `key` holds a drawing (an svg or an img) anywhere below it: a glyph drawn as a character holds none.
@@ -218,10 +221,13 @@ export function holderSlots( cal, targets ) {
 export function dropSharedReads( reads, nodes ) {
 	const lines = [];
 	for ( const t of nodes.flatMap( ( n ) => n.targets ) ) {
-		if ( ! t.drop?.length ) {
+		// A holder read at the element another part is read at (`sharedWith`) keeps the properties it names (`only`) and the ones that
+		// say how that element lays its parts out (its display, flex direction and wrap, its tracks); the rest is the part's.
+		const narrow = t.sharedWith && t.only?.length ? new Set( [ ...t.only, ...LAYOUT_CONTEXT ] ) : null;
+		if ( ! narrow && ! t.drop?.length ) {
 			continue;
 		}
-		const strip = ( o ) => o && t.drop.forEach( ( p ) => delete o[ p ] );
+		const strip = ( o ) => o && ( narrow ? Object.keys( o ).filter( ( p ) => ! narrow.has( p ) ).forEach( ( p ) => delete o[ p ] ) : t.drop.forEach( ( p ) => delete o[ p ] ) );
 		for ( const w of Object.keys( reads?.widths || {} ) ) {
 			strip( reads.widths[ w ]?.[ t.id ]?.styles );
 			strip( reads.declared?.[ w ]?.[ t.id ] );
@@ -231,6 +237,10 @@ export function dropSharedReads( reads, nodes ) {
 				strip( l.declared );
 				strip( l.rendered );
 			} );
+		}
+		if ( narrow ) {
+			lines.push( `${ t.id } read at the element of ${ t.sharedWith } for ${ t.only.join( ', ' ) } alone` );
+			continue;
 		}
 		const n = `${ t.drop.length } propert${ 1 === t.drop.length ? 'y' : 'ies' }`;
 		lines.push( '' === ( t.slot ?? '' ) ? `${ t.id } the root read without ${ n } a holder part reads at the same element` : `${ t.id } read at the node's own element without ${ t.drop.length } root propert${ 1 === t.drop.length ? 'y' : 'ies' }` );
@@ -378,12 +388,26 @@ export function deriveSlotTargets( { nodes, calFor, m = null, isBlock = () => fa
 				continue;
 			}
 			const holder = holderOf( m, kids );
-			if ( ! holder || kids.includes( holder ) || ( holder !== own && holderOf( m, [ holder, own ] ) !== own ) ) {
+			if ( ! holder || kids.includes( holder ) ) {
+				continue;
+			}
+			// An element another part of the node is already read at is that part's: a second part read there would write its box twice.
+			const sharer = n.targets.find( ( t ) => '' !== ( t.slot ?? '' ) && 'tpl' === finderKind( t.finder ) && t.finder.tpl === holder );
+			if ( sharer && holder !== own ) {
+				// The draft draws a part and the holder inside it as one box (a button whose bars sit in it directly, with no bar-stack
+				// element between), at an element the part's own finder places wherever the draft draws it (the menu button of the
+				// compact row): the holder keeps the layout of the parts it holds (the gap between the bars, how they align) and the part
+				// keeps the rest of the box, so the bars' gap is the bar stack's setting, not the button's own text gap.
+				const layout = LOOSE( slot ).startsWith( `${ LOOSE( sharer.slot ) }${ STEP }` ) ? slotProps( cal, slot ).filter( ( p ) => ITEM_LAYOUT.test( p ) ) : [];
+				if ( layout.length ) {
+					add( slot, { tpl: holder }, 'holder', null, layout );
+					n.targets.at( -1 ).sharedWith = sharer.slot;
+					sharer.drop = [ ...new Set( [ ...( sharer.drop || [] ), ...layout ] ) ];
+				}
 				continue;
 			}
 			if ( holder !== own ) {
-				// An element another part of the node is already read at is that part's: a second part read there would write its box twice.
-				! n.targets.some( ( t ) => '' !== ( t.slot ?? '' ) && 'tpl' === finderKind( t.finder ) && t.finder.tpl === holder ) && add( slot, { tpl: holder }, 'holder' );
+				holderOf( m, [ holder, own ] ) === own && add( slot, { tpl: holder }, 'holder' );
 				continue;
 			}
 			const rootOwn = rootProps( cal );
