@@ -9172,7 +9172,6 @@
     "sgs/nav-drawer-menu::itemTextTransformHover": "typography",
     "sgs/nav-drawer-menu::itemTextWrap": "typography",
     "sgs/nav-drawer-menu::itemTrailingIconColour": "color",
-    "sgs/nav-drawer-menu::itemTrailingIconColourHover": "color",
     "sgs/nav-drawer-menu::itemTrailingIconFontFamily": "typography",
     "sgs/nav-drawer-menu::itemTrailingIconPosition": "select-from-enum",
     "sgs/nav-drawer-menu::itemTrailingIconSize": "select-from-enum",

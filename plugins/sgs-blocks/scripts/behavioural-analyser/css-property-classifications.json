@@ -26396,16 +26396,6 @@
     },
     {
       "slug": "sgs/nav-drawer-menu",
-      "attr": "itemTrailingIconColourHover",
-      "fields": {
-        "css_property": "color",
-        "role": "color",
-        "css_element": "trailing-icon",
-        "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/nav-drawer-menu",
       "attr": "itemTrailingIconFontFamily",
       "fields": {
         "css_property": "font-family",

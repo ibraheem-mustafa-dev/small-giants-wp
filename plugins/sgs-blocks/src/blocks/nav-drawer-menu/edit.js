@@ -586,10 +586,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 			key: 'item-trailing-icon',
 			heading: __( 'Trailing icon', 'sgs-blocks' ),
 			label: __( 'Icon colour', 'sgs-blocks' ),
-			attrs: {
-				base: 'itemTrailingIconColour',
-				hover: 'itemTrailingIconColourHover',
-			},
+			attrs: { base: 'itemTrailingIconColour' },
 			attributes,
 			setAttributes,
 		} ),
