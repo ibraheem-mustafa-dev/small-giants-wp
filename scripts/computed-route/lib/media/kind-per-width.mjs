@@ -42,6 +42,20 @@ function sourceOf( v ) {
 
 const same = ( a, b ) => JSON.stringify( a ) === JSON.stringify( b );
 
+// The same picture at two reads: equal, or equal but for the natural size that one read lacks (an image that has not loaded at one
+// width reports none). Two different sizes, or another file, are two pictures.
+const SIZE = [ 'width', 'height' ];
+function samePicture( a, b ) {
+	if ( same( a, b ) ) {
+		return true;
+	}
+	if ( ! a || ! b ) {
+		return false;
+	}
+	const bare = ( o ) => Object.fromEntries( Object.entries( o ).filter( ( [ k ] ) => ! SIZE.includes( k ) ) );
+	return ( ! SIZE.some( ( k ) => k in a ) || ! SIZE.some( ( k ) => k in b ) ) && same( bare( a ), bare( b ) );
+}
+
 /**
  * @param {Object} reads Visible element per width.
  * @return {{source:Object, alt?:string, decorative?:boolean, notes:string[]}} `source` holds a tier only where it differs
@@ -58,8 +72,10 @@ export function kindPerWidth( reads ) {
 		if ( v && ! own ) {
 			notes.push( `${ width }px shows a <${ v.tag }>, which is no media kind` );
 		}
-		resolved[ tier ] = own;
-		if ( ! same( own, from ? resolved[ from ] : null ) ) {
+		const inherited = from ? resolved[ from ] : null;
+		// A tier that is the inherited picture without its size keeps the size the inherited one has, for the next tier to compare with.
+		resolved[ tier ] = own && inherited && samePicture( own, inherited ) ? inherited : own;
+		if ( ! samePicture( own, inherited ) ) {
 			source[ tier ] = own ? { ...own } : { kind: 'none' };
 		}
 	}

@@ -1,0 +1,7 @@
+[
+	{ "file": "lib/media/kind-per-width.mjs", "find": "if ( ! samePicture( own, inherited ) ) {", "replace": "if ( ! same( own, inherited ) ) {", "why": "a read lacking the natural size is another picture" },
+	{ "file": "lib/media/kind-per-width.mjs", "find": "( ! SIZE.some( ( k ) => k in a ) || ! SIZE.some( ( k ) => k in b ) ) && same( bare( a ), bare( b ) )", "replace": "same( bare( a ), bare( b ) )", "why": "two different sizes of the file are one picture" },
+	{ "file": "lib/media/kind-per-width.mjs", "find": "&& same( bare( a ), bare( b ) );", "replace": ";", "why": "a size-less read of another file is the same picture" },
+	{ "file": "lib/media/kind-per-width.mjs", "find": "resolved[ tier ] = own && inherited && samePicture( own, inherited ) ? inherited : own;", "replace": "resolved[ tier ] = own;", "why": "a size-less read hides the inherited size from the next tier" },
+	{ "file": "lib/media/kind-per-width.mjs", "find": "if ( ! a || ! b ) {\n\t\treturn false;\n\t}\n\tconst bare", "replace": "const bare", "why": "a hidden width is compared as a picture" }
+]
