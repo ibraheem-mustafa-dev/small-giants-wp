@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/fill-motion-settle.mjs",
+		"find": "if ( owner && ownerTimes( row, owner, flat[ home.index ].attributes, ownedAt ) ) {",
+		"replace": "if ( owner ) {",
+		"why": "the setting answers the row whatever time it holds"
+	},
+	{
+		"file": "lib/fill-motion-settle.mjs",
+		"find": "if ( ! [ 'transition-duration', 'transition-timing-function' ].includes( row.property ) ) {",
+		"replace": "if ( true ) {",
+		"why": "a timing is never compared with the setting's value"
+	},
+	{
+		"file": "lib/fill-motion-settle.mjs",
+		"find": "( Number.isFinite( Number( held ) ) ? `${ Number( held ) }ms` : null )",
+		"replace": "'350ms'",
+		"why": "the duration read is not the setting's"
+	},
+	{
+		"file": "lib/fill-motion-settle.mjs",
+		"find": "'custom' === held ? attributes?.[ `${ owner }Custom` ] : held",
+		"replace": "held",
+		"why": "a custom curve is read as the word custom"
+	},
+	{
+		"file": "lib/fill-motion-settle.mjs",
+		"find": "Object.values( at ).every( ( v ) => true === sameTiming( row.property, mine, v ) )",
+		"replace": "Object.values( at ).some( ( v ) => true === sameTiming( row.property, mine, v ) )",
+		"why": "one matching width settles every width"
+	}
+]

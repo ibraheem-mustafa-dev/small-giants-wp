@@ -17,7 +17,7 @@ import { CSS_WIDE } from './fill-declared.mjs';
 import { longhandsOf, layerTimings, layerGives } from './census-conservation.mjs';
 import { READ_WIDTHS } from './fill-read.mjs';
 import { rowWidthValues } from './fill-row-widths.mjs';
-import { timingDuplicates } from './fill-timing.mjs';
+import { timingDuplicates, sameTiming } from './fill-timing.mjs';
 import { PX_TOL, READ_EPSILON } from './css-equivalence/tolerance.mjs';
 import { ownedBySetting } from './fill-residual-owned.mjs';
 
@@ -106,9 +106,10 @@ export function motionSettled( { unmapped, writes, nodes, flat, refOf, mdb, db, 
 		// value is one frame of that scroll-driven change, never a resting look to save as CSS): the setting answers the row.
 		const home = ! row.state && db ? nodes.find( ( x ) => refOf( flat[ x.index ] ) === row.node ) : null;
 		const owner = home ? ownedBySetting( db, row.block, row.property, flat[ home.index ].attributes ) : null;
-		if ( owner ) {
-			const declaredAt = READ_WIDTHS.filter( ( w ) => undefined !== reads?.declared?.[ w ] && Object.values( reads.declared[ w ] ).some( ( d ) => undefined !== d?.[ row.property ] ) );
-			answered.push( { ...row, slot: row.slot ?? '', widths: Object.keys( perWidth( row, declaredAt.length ? declaredAt : READ_WIDTHS ) ).map( Number ), settledDetail: `lib/fill-motion-settle.mjs: ${ owner } is set on this node and owns ${ row.property } (sgs.ownsCss), so the draft's value is not saved as CSS` } );
+		const declaredHere = owner ? READ_WIDTHS.filter( ( w ) => undefined !== reads?.declared?.[ w ] && Object.values( reads.declared[ w ] ).some( ( d ) => undefined !== d?.[ row.property ] ) ) : [];
+		const ownedAt = owner ? perWidth( row, declaredHere.length ? declaredHere : READ_WIDTHS ) : null;
+		if ( owner && ownerTimes( row, owner, flat[ home.index ].attributes, ownedAt ) ) {
+			answered.push( { ...row, slot: row.slot ?? '', widths: Object.keys( ownedAt ).map( Number ), settledDetail: `lib/fill-motion-settle.mjs: ${ owner } is set on this node and owns ${ row.property } (sgs.ownsCss), so the draft's value is not saved as CSS` } );
 			continue;
 		}
 		// A part's rows, and the root's resting transform (the hover state's rest pose is the root's own).
@@ -135,6 +136,20 @@ export function motionSettled( { unmapped, writes, nodes, flat, refOf, mdb, db, 
 }
 
 const TIMING_PROPS = [ 'transition-duration', 'transition-delay', 'transition-timing-function' ];
+
+// Whether the setting that owns a row's property holds the draft's value there. Only a timing needs the check: a setting
+// that owns a duration holds it in milliseconds, one that owns an easing holds a named curve, or `custom` with the curve in
+// its `<setting>Custom` companion, and the row settles only where that is the timing the draft states at every width (a
+// duration or a curve this cannot compare, such as a theme-named easing, leaves the row raised). Any other owned property
+// settles on the setting alone (lib/fill-residual-owned.mjs::ownedBySetting).
+function ownerTimes( row, owner, attributes, at ) {
+	if ( ! [ 'transition-duration', 'transition-timing-function' ].includes( row.property ) ) {
+		return true;
+	}
+	const held = attributes?.[ owner ];
+	const mine = 'transition-duration' === row.property ? ( Number.isFinite( Number( held ) ) ? `${ Number( held ) }ms` : null ) : 'custom' === held ? attributes?.[ `${ owner }Custom` ] : held;
+	return Object.values( at ).every( ( v ) => true === sameTiming( row.property, mine, v ) );
+}
 
 // The resting timing rows the element pass settled `equal` (the element's stylesheet shows the draft's timing) on an
 // element the written sgsMotion document gives a layer: the emitter's scoped `transition` replaces the stylesheet's list

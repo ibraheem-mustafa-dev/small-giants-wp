@@ -270,12 +270,22 @@
 		"rowShrinkDuration": {
 			"type": "number",
 			"default": 0,
-			"description": "How long the row takes to shrink, collapse and come back, in ms. 0 keeps the default 200ms. The row publishes it as --sgs-row-shrink-duration, which the logo and headings inside read, so everything moves together."
+			"description": "How long the row takes to shrink, collapse and come back, in ms. 0 keeps the default 200ms. The row publishes it as --sgs-row-shrink-duration, which the logo and headings inside read, so everything moves together.",
+			"sgs": {
+				"ownsCss": [
+					"transition-duration"
+				]
+			}
 		},
 		"rowShrinkEasing": {
 			"type": "string",
 			"default": "",
-			"description": "The shrink's timing curve (a named easing, or custom). Empty keeps ease. Published as --sgs-row-shrink-easing."
+			"description": "The shrink's timing curve (a named easing, or custom). Empty keeps ease. Published as --sgs-row-shrink-easing.",
+			"sgs": {
+				"ownsCss": [
+					"transition-timing-function"
+				]
+			}
 		},
 		"rowShrinkEasingCustom": {
 			"type": "string",
