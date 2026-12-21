@@ -109,7 +109,7 @@ same( null, $fold( $done['attrs'] ), 'a second fold changes nothing' );
 
 // Other blocks and other settings are never touched.
 same( null, F::fold( 'sgs/heading', array( 'style' => array( 'typography' => array( 'fontSize' => '20px' ) ) ) ), 'another block is untouched' );
-same( null, $fold( array( 'style' => array( 'typography' => array( 'textAlign' => 'center' ) ), 'number' => 5 ) ), 'a counter with no native size or line height is untouched' );
+same( null, $fold( array( 'style' => array( 'typography' => array( 'fontWeight' => '600' ) ), 'number' => 5 ) ), 'a counter with no native size or line height is untouched' );
 
 // Whole post: only the changed comment is rewritten, every other byte stays.
 $content = "<!-- wp:paragraph -->\n<p>Hi</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:sgs/counter {\"number\":1962,\"style\":{\"typography\":{\"fontSize\":\"clamp(38px, 4.6vw, 62px)\",\"lineHeight\":\"1\"}}} /-->\n\n<!-- wp:sgs/counter {\"number\":5} /-->\n";
