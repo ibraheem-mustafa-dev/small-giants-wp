@@ -19,8 +19,8 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 2721 | repo-wide tooling (naming lint, site utilities) |
-| `plugins/sgs-blocks/scripts/` | 1085 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
+| `scripts/` | 2728 | repo-wide tooling (naming lint, site utilities) |
+| `plugins/sgs-blocks/scripts/` | 1086 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
 
@@ -1076,7 +1076,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1143 scripts
+#### `scripts/` — 1146 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1617,12 +1617,14 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/key-space.mjs` | script-call | The two key spaces of a draft's elements (Spec 48 §3.4). Intake's harness names the entry draft's root host after its component… |
 | `computed-route/lib/layer-box.mjs` | manifest+script-call | How a draft decorative layer's box and stacking become sgs/decorative-image settings: one reading shared by the applier's layers family… |
 | `computed-route/lib/layout-posts.mjs` | manifest+script-call | The one resolver of a layout surface's post (a header, footer or nav drawer): a run takes the post from the site it builds on, never from an id a… |
+| `computed-route/lib/ledger-cart.mjs` | manifest+script-call | The basket states of the group sweep (tools/sweep-matrix.mjs, the `status` and the cart panel cells): a header's basket control opened (`cart-open`)… |
 | `computed-route/lib/ledger-compare.mjs` | manifest+script-call | Compares two runs of the clone difference ledger (tools/clone-ledger.mjs), so a batch of merged fixes shows what flipped. |
 | `computed-route/lib/ledger-diff.mjs` | manifest+script-call | The clone difference ledger's comparison (tools/clone-ledger.mjs): one paired element's draft and live reads at one width turned into difference rows… |
 | `computed-route/lib/ledger-dir.mjs` | script-call | Reads a folder of saved clone ledgers (tools/clone-ledger.mjs writes <out>/ledger.json; a run over many surfaces is <run>/<surface>/ledger.json): {… |
 | `computed-route/lib/ledger-fold.mjs` | manifest+script-call | The clone difference ledger's one row per fact (tools/clone-ledger.mjs): rows of one element, part, pseudo layer, state and width that state the same… |
 | `computed-route/lib/ledger-follow.mjs` | manifest+script-call | The clone difference ledger's knock-on rows (tools/clone-ledger.mjs): a box that differs only because something inside it or before it differs takes… |
 | `computed-route/lib/ledger-hover.mjs` | manifest+script-call | The clone difference ledger's hover rows (tools/clone-ledger.mjs). The page at rest is read by lib/ledger-page.mjs; here each paired element a node's… |
+| `computed-route/lib/ledger-look-coverage.mjs` | manifest+script-call | Whether the clone ledger reads every property a visitor sees painted (Spec 48 FR-48-45, the group sweep): the properties the draft inventory records… |
 | `computed-route/lib/ledger-motion.mjs` | manifest+script-call | The clone difference ledger's motion read (tools/clone-ledger.mjs --motion): what moves or fades in on the surface as it paints in, on both sides, by… |
 | `computed-route/lib/ledger-noise.mjs` | manifest+script-call | The clone difference ledger's known noisy keys (lib/ledger-compare.mjs, lib/register-status.mjs): a row whose presence or label flips between two… |
 | `computed-route/lib/ledger-page.mjs` | manifest+script-call | The clone difference ledger's page reads (tools/clone-ledger.mjs): one page view per side and width, every target read in one evaluate with the… |
@@ -1635,6 +1637,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/ledger-run.mjs` | manifest+script-call | The verify stage's judge from the run ledger file (lib/run-ledger.mjs): for one live difference, the stage that lost the look is read from the rows… |
 | `computed-route/lib/ledger-stage.mjs` | manifest+script-call | The clone difference ledger's stage judge (tools/clone-ledger.mjs): each difference between a cloned element and its draft element is put down to… |
 | `computed-route/lib/ledger-states.mjs` | manifest+script-call | The clone difference ledger's states (tools/clone-ledger.mjs): a surface is read at rest and in every state the route already knows how to reach, on… |
+| `computed-route/lib/ledger-twins.mjs` | manifest+script-call | The clone ledger's pairing of draft elements that no skeleton node, slot or located part names (lib/ledger-pairs.mjs::unpairedDraft), so each one… |
 | `computed-route/lib/ledger.mjs` | manifest+script-call+skill | Divergence ledger library (FR-47-5): the rules an entry may name, matching a row, finding stale entries, migrating walker accepts, and building a new… |
 | `computed-route/lib/length-expression.mjs` | manifest+script-call | A declared CSS length expression (`min(84vh, 820px)`, `clamp(320px, 60vh, 640px)`, `calc(100vh - 80px)`) read the way the browser resolves it, so… |
 | `computed-route/lib/link-shape.mjs` | manifest+script-call | What a link setting holds of the address its block prints, from the setting's name and default: the one classification calibration probes a link… |
