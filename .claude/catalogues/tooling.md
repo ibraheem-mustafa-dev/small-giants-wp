@@ -19,7 +19,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 2691 | repo-wide tooling (naming lint, site utilities) |
+| `scripts/` | 2701 | repo-wide tooling (naming lint, site utilities) |
 | `plugins/sgs-blocks/scripts/` | 1085 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
@@ -1076,7 +1076,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1132 scripts
+#### `scripts/` — 1137 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1477,7 +1477,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-underline-sweep.mjs` | manifest+script-call | The animated underline (Spec 48 FR-48-81; the "sweep" look of the three underline looks): a link drawn with no line of its own whose underline grows… |
 | `computed-route/lib/fill-unread.mjs` | manifest+script-call | What Fill leaves unjudged on one measured node (FR-47-4 step 5): every setting the block's setting record or the framework database knows that no… |
 | `computed-route/lib/fill-unrendered-tiers.mjs` | manifest+script-call | A surface fill opens by its state (a mega panel) renders only at the widths its opener reaches (lib/fill-read.mjs: a width it does not render at is… |
-| `computed-route/lib/fill-values.mjs` | script-call | The values FR-47-4 says need care. Fluid sizes: sampled at five widths, linear within 0.5px means fluid, written as clamp() only where the setting… |
+| `computed-route/lib/fill-values.mjs` | manifest+script-call | The values FR-47-4 says need care. Fluid sizes: sampled at five widths, linear within 0.5px means fluid, written as clamp() only where the setting… |
 | `computed-route/lib/fill-visible-count.mjs` | manifest+script-call | How many items a track shows side by side (Spec 48 FR-48-1 declared forms, R-47-3 one engine, R-47-10): a block whose setting holds that count (a… |
 | `computed-route/lib/fill-width-gate.mjs` | manifest+script-call | Width-gated content (Spec 48 FR-48-50, FR-48-79): content the draft's logic shows or hides by viewport width (an sc-if on `isM`, on `w >= 1260`) is… |
 | `computed-route/lib/fill-width-ladder.mjs` | manifest+script-call | A per-width difference no single setting holds (Spec 48 FR-48-50, FR-48-8) for Fill. The generic resolver refuses a one-value setting whose draft… |
@@ -1620,6 +1620,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/ledger-fold.mjs` | manifest+script-call | The clone difference ledger's one row per fact (tools/clone-ledger.mjs): rows of one element, part, pseudo layer, state and width that state the same… |
 | `computed-route/lib/ledger-follow.mjs` | manifest+script-call | The clone difference ledger's knock-on rows (tools/clone-ledger.mjs): a box that differs only because something inside it or before it differs takes… |
 | `computed-route/lib/ledger-hover.mjs` | manifest+script-call | The clone difference ledger's hover rows (tools/clone-ledger.mjs). The page at rest is read by lib/ledger-page.mjs; here each paired element a node's… |
+| `computed-route/lib/ledger-motion.mjs` | manifest+script-call | The clone difference ledger's motion read (tools/clone-ledger.mjs --motion): what moves or fades in on the surface as it paints in, on both sides, by… |
 | `computed-route/lib/ledger-noise.mjs` | manifest+script-call | The clone difference ledger's known noisy keys (lib/ledger-compare.mjs, lib/register-status.mjs): a row whose presence or label flips between two… |
 | `computed-route/lib/ledger-page.mjs` | manifest+script-call | The clone difference ledger's page reads (tools/clone-ledger.mjs): one page view per side and width, every target read in one evaluate with the… |
 | `computed-route/lib/ledger-paint.mjs` | manifest+script-call | The clone difference ledger's painted element (tools/clone-ledger.mjs): which live element of a block each property of a paired draft element is… |
@@ -1777,6 +1778,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/setting-record-host.mjs` | manifest+script-call | The fallback record of a WooCommerce block SGS adds settings to (R251, Spec 48 FR-48-61 "Host blocks"; FR-48-119). A host block with a proved setting… |
 | `computed-route/lib/setting-record.mjs` | manifest+script-call+test-import | The route's one reader of what a block's settings do and what the block looks like on a site (setting record plan, Task 4). It replaces calibration… |
 | `computed-route/lib/setting-variant.mjs` | manifest+script-call | A setting that belongs to one variant of a block (Spec 48 FR-48-8, R-47-4; plan RF1): the nav menus' `featured*` settings style the item the author… |
+| `computed-route/lib/sgs-breakpoints.mjs` | manifest+script-call | SGS's device switch points, read from the shared source (plugins/sgs-blocks/src/utils/breakpoints.js, the JS twin of… |
 | `computed-route/lib/shop-fixture-sites.mjs` | script-call | The sites the route's shop fixtures may be written to: fresh test sites that hold no client content. shop-fixtures.mjs refuses |
 | `computed-route/lib/shop-fixtures-variesby.mjs` | script-call | The Google variesBy axis on the shop fixtures' variation terms (Spec 48 section 16, "Minimum fixture products"). SGS's product preflight… |
 | `computed-route/lib/shop-fixtures-wp.mjs` | script-call | A `fetch` stand-in that runs the fixtures' REST requests inside a site through wp-cli, for a local mirror: the mirrors keep no application password… |
@@ -1959,6 +1961,8 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/surface-state-records.mjs` | manifest+script-call | The surfaces.json records that are the states of an opened surface and are read with it (data/skeleton-decisions.json rules.revealReach): the step… |
 | `computed-route/lib/svg-parts-from-records.mjs` | manifest+script-call | The SVG part animation (the `svgParts` document of src/shared/svg-parts/svg-parts.js, stored as a hero's `backgroundSvgParts` and a logo's… |
 | `computed-route/lib/svg-screen.mjs` | script-call+skill | The SVG safety screen for handoff assets (Spec 48A FR-48A-10). Parses the SVG as namespace-aware XML (saxes, from the route's own pinned install) and… |
+| `computed-route/lib/sweep-breakpoints.mjs` | manifest+script-call | The breakpoint half of the group sweep (tools/sweep-matrix.mjs, Spec 48 FR-48-45): every width at which the draft's layout changes, whether it lines… |
+| `computed-route/lib/sweep-matrix.mjs` | manifest+script-call | The group sweep's coverage matrix (tools/sweep-matrix.mjs, Bean's rule of 2026-12-21: at the start of a group of surfaces one sweep covers every… |
 | `computed-route/lib/sweep.mjs` | manifest+script-call+skill | The whole-site sweep (FR-47-3): every surface's latest Solve report as one row per distinct open issue. An issue is solve-report.mjs::wholePage's: a… |
 | `computed-route/lib/temp-guard.mjs` | manifest+script-call | Heavy route tools refuse to run with the system temp folder on C: (plan 2026-11-25-land-fixes-and-editor-cleanup, Task 1): tests, sweeps and browsers… |
 | `computed-route/lib/template-copies.mjs` | manifest+script-call | The site's own template copies (Spec 48 FR-48-56, Bean 2026-10-26): every theme template a site serves is the site's own copy, cloned from the draft… |
@@ -2044,7 +2048,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/tools/equal-context.mjs` | manifest+script-call | Lists every settled `equal` row of saved Fill reports whose baseline is the block's default look and whose node sits in a context other than the one… |
 | `computed-route/tools/hand-vs-clone.mjs` | manifest | The answer sheet, first step of a live run on a surface the owner built by hand: the hand-built blocks against the clone's Fill tree, block by block… |
 | `computed-route/tools/ledger-compare.mjs` | manifest+script-call | Compares two runs of the clone difference ledger, so a merged batch shows what flipped. |
-| `computed-route/tools/ledger-run-all.mjs` | manifest | Runs tools/clone-ledger.mjs over every surface of a client, several at a time, and prints the wall-clock time. |
+| `computed-route/tools/ledger-run-all.mjs` | manifest+script-call | Runs tools/clone-ledger.mjs over every surface of a client, several at a time, and prints the wall-clock time. |
 | `computed-route/tools/mutate.mjs` | manifest+script-call | Mutation check for a MUST FAIL test (a delivery plan's closing standard): node scripts/computed-route/tools/mutate.mjs <route dir> <mutations.json>… |
 | `computed-route/tools/no-setting-count.mjs` | — | Counts the `no-setting` rows of a client's Fill runs by the cause signatures of .claude/reports/2026-10-25-no-setting-diagnosis.md, so every route… |
 | `computed-route/tools/paint-conservation.mjs` | manifest+script-call | Lists every painted draft element that no skeleton node reads (lib/skeleton-paint-conservation.mjs::conservationRows), over the saved inventory… |
@@ -2065,6 +2069,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/tools/setting-families.mjs` | manifest | Lists the rows of saved Fill runs that a block already has a setting for and Fill left unwritten, by family |
 | `computed-route/tools/site-look-bridge.mjs` | manifest+script-call | The route's side of the site look (plugins/sgs-blocks/scripts/site-look/site_look.py): which renders a block's per-setting facts are read from, and… |
 | `computed-route/tools/state-transitions.mjs` | manifest+script-call | Lists the hover and state transitions no motion recogniser took (lib/state-transitions.mjs): for each client, the newest Fill run of every surface… |
+| `computed-route/tools/sweep-matrix.mjs` | manifest+script-call | The group sweep (Bean's rule of 2026-12-21: at the START of a group of surfaces one sweep covers every visible aspect without prompting, and at the… |
 | `computed-route/tools/vision-capture.mjs` | skill | Paired full-page captures for a vision review: each surface's draft (served locally from sites/<client>/handoff, the surface's own draft file from… |
 | `computed-route/tools/width-loss-scan.mjs` | — | Read-only detector for the width loss of Fill rows (lib/fill-row-widths.mjs): a value Fill wrote at a width where the same Fill had already judged it… |
 | `computed-route/trace-check.mjs` | script-call+skill | node scripts/computed-route/trace-check.mjs <handoff folder> [entry .dc.html] [--shift=<ms>] Loads the entry page at 1440, scrolls it, and logs every… |
