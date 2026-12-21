@@ -7,12 +7,6 @@
 	},
 	{
 		"file": "lib/fill-read-cache.mjs",
-		"find": "code: once( `code:${ kind }`, () => sha( ( KIND_CODE[ kind ] || [] ).map( ( f ) => codeHash( path.join( lib, f ) ) ).join( ';' ) ) ),",
-		"replace": "code: 'same',",
-		"why": "a changed reading module or widths constant is not noticed"
-	},
-	{
-		"file": "lib/fill-read-cache.mjs",
 		"find": "inputs: sha( tokenised( JSON.stringify( inputs ) ) ),",
 		"replace": "inputs: 'same',",
 		"why": "a different request (widths, targets, states, opener) reuses another request's read"
@@ -103,12 +97,6 @@
 	},
 	{
 		"file": "lib/fill-read-cache.mjs",
-		"find": "'draft read': [ 'fill-read.mjs' ],",
-		"replace": "'draft read': [],",
-		"why": "the draft read is judged by no code"
-	},
-	{
-		"file": "lib/fill-read-cache.mjs",
 		"find": "if ( ! changed.length ) {",
 		"replace": "if ( true ) {",
 		"why": "every saved read is reused, whatever changed"
@@ -160,5 +148,11 @@
 		"find": "return await cache.run( 'part-look read', { folder: draftDir,",
 		"replace": "return await cache.run( 'part-look read', { folder: null,",
 		"why": "part-look's read is judged by no draft folder"
+	},
+	{
+		"file": "lib/fill-read-cache.mjs",
+		"find": "readerCode( READ_ROOTS[ kind ] ?? [], { route } ).hash",
+		"replace": "'same'",
+		"why": "a changed reading declaration is not noticed"
 	}
 ]

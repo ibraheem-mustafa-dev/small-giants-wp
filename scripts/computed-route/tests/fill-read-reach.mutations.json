@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/fill-read-reach.mjs",
+		"find": "imp.ns ? addWhole( imp.from ) : add( imp.from, imp.name );",
+		"replace": "void imp;",
+		"why": "a name a reader imports is not followed into its module"
+	},
+	{
+		"file": "lib/fill-read-reach.mjs",
+		"find": "if ( m.decls.has( used ) ) {\n\t\t\t\tadd( file, used );\n\t\t\t} else if",
+		"replace": "if ( false ) {\n\t\t\t\tadd( file, used );\n\t\t\t} else if",
+		"why": "a declaration a reader uses in its own module is not followed"
+	},
+	{
+		"file": "lib/fill-read-reach.mjs",
+		"find": "imp.ns ? addWhole( imp.from ) : add( imp.from, imp.name );",
+		"replace": "add( imp.from, imp.name );",
+		"why": "a namespace import is followed as one name, not whole"
+	},
+	{
+		"file": "lib/fill-read-reach.mjs",
+		"find": "\t\tm.whole.forEach( addWhole );\n\t\tfor ( const used",
+		"replace": "\t\tfor ( const used",
+		"why": "a dynamic import is not followed"
+	},
+	{
+		"file": "lib/fill-read-reach.mjs",
+		"find": "return declaredAt( e.from, e.name, seen );",
+		"replace": "return null;",
+		"why": "a re-export is not followed to the declaration"
+	},
+	{
+		"file": "lib/fill-read-reach.mjs",
+		"find": "( m.bad ? m.text : m.text.slice( m.decls.get( n ).start, m.decls.get( n ).end ) )",
+		"replace": "n",
+		"why": "the text of a declaration is not in the hash, so an edit to it is not noticed"
+	},
+	{
+		"file": "lib/fill-read-reach.mjs",
+		"find": ").replace( /\\r\\n/g, '\\n' ) ] );",
+		"replace": ") ] );",
+		"why": "a checkout with other line endings hashes differently"
+	},
+	{
+		"file": "lib/fill-read-reach.mjs",
+		"find": "'draft read': [ [ 'lib/fill-read.mjs', [ 'readDraft' ] ] ],",
+		"replace": "'draft read': [],",
+		"why": "the draft read's code is not hashed"
+	},
+	{
+		"file": "lib/fill-read-reach.mjs",
+		"find": "'motion sample': [ [ 'lib/fill-entrance.mjs', [ 'sampleMotion' ] ] ],",
+		"replace": "'motion sample': [ [ 'lib/fill-entrance.mjs', [ 'sampleMotionX' ] ] ],",
+		"why": "the motion sample's code is not hashed"
+	}
+]

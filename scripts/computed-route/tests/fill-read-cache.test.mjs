@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { openReadCache, readCacheFile, readDraftCached, sampleMotionCached, TOKEN, KIND_CODE, addressOf, mirrorKey, isLocalOrigin } from '../lib/fill-read-cache.mjs';
+import { openReadCache, readCacheFile, readDraftCached, sampleMotionCached, TOKEN, addressOf, mirrorKey, isLocalOrigin } from '../lib/fill-read-cache.mjs';
 import { READ_WIDTHS } from '../lib/fill-read.mjs';
 import { SAMPLE_WIDTHS } from '../lib/fill-entrance.mjs';
 import { readParts } from '../lib/part-look-run.mjs';
@@ -26,7 +26,7 @@ function world() {
 	const draft = tmp( 'frc-draft-' );
 	const route = tmp( 'frc-route-' );
 	put( draft, 'Home.dc.html', '<h1>Home</h1>' );
-	put( route, 'lib/fill-read.mjs', "import { WIDTHS } from './widths.mjs';\nexport default WIDTHS;\n" );
+	put( route, 'lib/fill-read.mjs', "import { WIDTHS } from './widths.mjs';\nexport async function readDraft() {\n\treturn WIDTHS;\n}\n" );
 	put( route, 'lib/widths.mjs', 'export const WIDTHS = [ 375, 768, 1440 ];\n' );
 	put( route, 'node_modules/playwright/package.json', '{"name":"playwright","version":"1.50.0"}' );
 	return { build, draft, route, file: readCacheFile( build, 'header' ) };
@@ -93,7 +93,7 @@ test( 'a changed reading module, or a module it imports (where the read widths l
 	await next.cache.run( 'draft read', { inputs: INPUTS, read } );
 	assert.equal( read.calls, 2, 'a changed imported module is a fresh read' );
 	assert.match( next.lines.join( '\n' ), /the reading code changed/ );
-	put( w.route, 'lib/fill-read.mjs', "import { WIDTHS } from './widths.mjs';\nexport default WIDTHS.slice();\n" );
+	put( w.route, 'lib/fill-read.mjs', "import { WIDTHS } from './widths.mjs';\nexport async function readDraft() {\n\treturn WIDTHS.slice();\n}\n" );
 	await open( w ).cache.run( 'draft read', { inputs: INPUTS, read } );
 	assert.equal( read.calls, 3, 'a changed reading module is a fresh read' );
 } );
@@ -279,18 +279,9 @@ test( 'without a cache the read runs as before, and a motion sample is asked wit
 	assert.equal( seen.inputs.url, '/Home.dc.html' );
 } );
 
-test( 'the widths a read uses are in the reading code the key hashes: the read, sweep and sample widths live in modules the readers import', () => {
+test( 'the read, sweep and sample widths are declarations the readers use, so the key hashes them (tests/fill-read-reach.test.mjs proves it against the real route)', () => {
 	assert.deepEqual( READ_WIDTHS, [ 375, 768, 1440 ] );
 	assert.deepEqual( SAMPLE_WIDTHS, [ 375, 768, 1440 ] );
-	const imports = ( file ) => fs.readFileSync( path.join( LIB, file ), 'utf8' );
-	assert.match( imports( 'fill-read.mjs' ), /from '\.\/fill-values\.mjs'/, 'fill-read.mjs imports the sweep and fluid widths' );
-	assert.match( imports( 'fill-read.mjs' ), /export const READ_WIDTHS/ );
-	assert.match( imports( 'fill-entrance.mjs' ), /export const SAMPLE_WIDTHS/ );
-	for ( const files of Object.values( KIND_CODE ) ) {
-		for ( const f of files ) {
-			assert.ok( fs.existsSync( path.join( LIB, f ) ), `${ f } exists, so the key hashes it` );
-		}
-	}
 } );
 
 test( 'the wiring: Fill sends every browser read through the saved reads, --rerun-reads reaches it, and a site run passes the flag to each Fill', () => {

@@ -5,7 +5,8 @@
 //
 // The key of a saved read (`partsOf`), each part named so a miss says which one changed:
 //   draft       the hash of every file under the draft folder (scripts/parity/lib/draft-cache.mjs::hashTree);
-//   code        the hash of the reading module and every module it imports (draft-cache.mjs::codeHash), the same hashing the walker's draft cache uses;
+//   code        the hash of the declarations the read runs, found from its call path (lib/fill-read-reach.mjs::readerCode): the in-page functions,
+//               the read orchestration, the widths, sweep and state constants, and what they call, but not the resolve logic that only consumes a saved read;
 //   playwright  the version of the browser library;
 //   inputs      what the read is asked: the targets (finder, owner, slot), the widths, the states, the state opener, the data branches, the
 //               draft's open step, whether it sweeps and may load external files, the page address without its port, the content of each mirrored file,
@@ -18,7 +19,8 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
-import { hashTree, codeHash } from '../../parity/lib/draft-cache.mjs';
+import { hashTree } from '../../parity/lib/draft-cache.mjs';
+import { readerCode, READ_ROOTS } from './fill-read-reach.mjs';
 import { readDraft, readJobs } from './fill-read.mjs';
 import { sampleMotion } from './fill-entrance.mjs';
 import { menuShowsBackdrop } from './fill-scrim-menu.mjs';
@@ -29,14 +31,6 @@ const ROUTE = path.dirname( HERE );
 export const SCHEMA = 1;
 export const TOKEN = '@@draft-origin@@';
 
-// The reading module each kind of read is judged by (the module that opens the browser; its imports are followed).
-export const KIND_CODE = Object.freeze( {
-	'draft read': [ 'fill-read.mjs' ],
-	'motion sample': [ 'fill-entrance.mjs' ],
-	'appearing parts': [ 'fill-appearing.mjs' ],
-	'menu backdrop': [ 'fill-scrim-menu.mjs' ],
-	'part-look read': [ 'part-look-run.mjs' ],
-} );
 // What each part of a key is called when a miss names it.
 const PART_NAMES = Object.freeze( { draft: 'the draft files', code: 'the reading code', playwright: 'the browser library', inputs: 'what the read is asked for (targets, widths, states, opener)' } );
 
@@ -70,7 +64,6 @@ export const addressOf = ( url ) => {
 // run( kind, { inputs, read, folder } ) returns the read's result, saved when it ended clean: read( trouble ) returns the raw result and pushes a
 // line into `trouble` for each part of the read that did not complete.
 export function openReadCache( { file, folder = null, origin, force = false, log = () => {}, route = ROUTE } ) {
-	const lib = path.join( route, 'lib' );
 	const hashed = new Map();
 	const once = ( key, make ) => ( hashed.has( key ) ? hashed.get( key ) : ( hashed.set( key, make() ), hashed.get( key ) ) );
 	const load = () => {
@@ -83,7 +76,7 @@ export function openReadCache( { file, folder = null, origin, force = false, log
 	};
 	const partsOf = ( kind, inputs, from, tokenised ) => ( {
 		draft: once( `draft:${ from }`, () => hashTree( from ) ),
-		code: once( `code:${ kind }`, () => sha( ( KIND_CODE[ kind ] || [] ).map( ( f ) => codeHash( path.join( lib, f ) ) ).join( ';' ) ) ),
+		code: once( `code:${ kind }`, () => readerCode( READ_ROOTS[ kind ] ?? [], { route } ).hash ),
 		playwright: once( 'playwright', () => playwrightVersion( route ) ),
 		inputs: sha( tokenised( JSON.stringify( inputs ) ) ),
 	} );
