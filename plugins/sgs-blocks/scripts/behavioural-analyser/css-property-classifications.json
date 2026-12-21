@@ -12978,6 +12978,14 @@
     },
     {
       "slug": "sgs/counter",
+      "attr": "numberFontStyle",
+      "fields": {
+        "css_property": "font-style",
+        "css_element": "number"
+      }
+    },
+    {
+      "slug": "sgs/counter",
       "attr": "numberFontWeight",
       "fields": {
         "css_property": "font-weight",
@@ -12997,6 +13005,22 @@
       "attr": "numberLineHeight",
       "fields": {
         "css_property": "line-height",
+        "css_element": "number"
+      }
+    },
+    {
+      "slug": "sgs/counter",
+      "attr": "numberTextDecoration",
+      "fields": {
+        "css_property": "text-decoration",
+        "css_element": "number"
+      }
+    },
+    {
+      "slug": "sgs/counter",
+      "attr": "numberTextTransform",
+      "fields": {
+        "css_property": "text-transform",
         "css_element": "number"
       }
     },

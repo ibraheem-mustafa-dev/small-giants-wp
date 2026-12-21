@@ -130,6 +130,17 @@ final class CounterNumberTypographyTest extends TestCase {
 		$this->assertSame( $block['attributes']['labelTextDecoration']['enum'], $block['attributes']['numberTextDecoration']['enum'], 'declared like the label' );
 	}
 
+	public function test_the_editor_offers_one_type_panel_with_a_number_and_a_label_target(): void {
+		$edit = (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/counter/edit.js' );
+		$this->assertSame( 1, substr_count( $edit, '<TypographyControls' ), 'one Text Styling panel holds every type control' );
+		$this->assertSame( 1, preg_match( "/key: 'number',(.*?)\\},\\s*\\{\\s*key: 'label'/s", $edit, $m ), 'the Number target comes first, then the Label target' );
+		foreach ( array( 'showFontFamily', 'showDecoration', 'showTransform', 'showLetterSpacing', 'showLineHeight' ) as $flag ) {
+			$this->assertStringContainsString( $flag . ': true', $m[1], "the Number target turns on $flag" );
+		}
+		$this->assertStringNotContainsString( 'showStyle: false', $m[1], 'the Number target offers the font style' );
+		$this->assertStringNotContainsString( 'fontSize', (string) preg_replace( '/fontSizePresets|numberFontSize|labelFontSize/', '', $edit ), 'no native font size control is wired in the editor' );
+	}
+
 	public function test_a_migrated_counter_prints_the_css_the_native_size_and_line_height_printed(): void {
 		// Golden: what render.php printed on .sgs-counter__number for the saved native values before they moved (captured from the
 		// render at f4f839d95, the commit before the native supports were removed). The preset case prints the theme's custom

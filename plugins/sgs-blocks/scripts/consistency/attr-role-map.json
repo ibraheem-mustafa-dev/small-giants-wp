@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 15551,
+    "row_count": 15554,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -4607,11 +4607,14 @@
     "sgs/counter::numberFontFamily": "typography",
     "sgs/counter::numberFontSize": "typography",
     "sgs/counter::numberFontSizeUnit": "typography",
+    "sgs/counter::numberFontStyle": "typography",
     "sgs/counter::numberFontWeight": "typography",
     "sgs/counter::numberLetterSpacing": "typography",
     "sgs/counter::numberLetterSpacingUnit": "typography",
     "sgs/counter::numberLineHeight": "typography",
     "sgs/counter::numberLineHeightUnit": "typography",
+    "sgs/counter::numberTextDecoration": "typography",
+    "sgs/counter::numberTextTransform": "typography",
     "sgs/counter::padding": "layout",
     "sgs/counter::prefix": "text-content",
     "sgs/counter::separator": "boolean-visibility",
