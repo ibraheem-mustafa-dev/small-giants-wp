@@ -2,7 +2,7 @@
 // a missing cell fails the check. The MUST FAIL cases plant a gap and assert it is reported; the negative controls plant none and assert silence.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sweepWidths, missingFamilies, rowStates, stateCells, vocabularyRows, flipCells, motionCells, propertyCells, statusEvidence, conditionShown, missingCells, axisCounts, matrixMarkdown, BASE_WIDTHS } from '../lib/sweep-matrix.mjs';
+import { sweepWidths, missingFamilies, rowStates, stateCells, vocabularyRows, flipCells, motionCells, propertyCells, statusEvidence, conditionShown, surfacesWithoutLedger, missingCells, axisCounts, matrixMarkdown, BASE_WIDTHS } from '../lib/sweep-matrix.mjs';
 
 const pw = ( o = {} ) => ( { targets: 10, draftShown: 8, liveShown: 8, hover: { items: 3, draftReached: 2, liveReached: 2 }, focus: { items: 0, draftReached: 0, liveReached: 0 }, active: { items: 0, draftReached: 0, liveReached: 0 }, missed: [], expander: null, signature: { draft: [], live: [] }, ...o } );
 const ledger = ( o = {} ) => ( {
@@ -249,4 +249,11 @@ test( 'a draft condition the state map cannot force is reached when a paired ele
 	assert.deepEqual( [ r.state, r.width, r.shown ], [ 'open', 1440, 1 ] );
 	assert.equal( conditionShown( { id: 'Mega:63', inventory, ledger: ledgerOf( '0|none' ) } ), null, 'hidden on the draft: not reached' );
 	assert.equal( conditionShown( { id: 'Mega:99', inventory, ledger: ledgerOf( '1|flex' ) } ), null, 'no element sits under another condition' );
+} );
+
+test( 'surfacesWithoutLedger names the surfaces whose ledger.json is absent, and none when each has one (negative control)', () => {
+	const have = new Set( [ 'out/ledger/a/ledger.json', 'out/ledger/c/ledger.json' ] );
+	assert.deepEqual( surfacesWithoutLedger( [ 'a', 'b', 'c', 'd' ], 'out/ledger/', ( f ) => have.has( f ) ), [ 'b', 'd' ] );
+	assert.deepEqual( surfacesWithoutLedger( [ 'a', 'c' ], 'out/ledger', ( f ) => have.has( f ) ), [] );
+	assert.deepEqual( surfacesWithoutLedger( [], 'out/ledger', () => false ), [] );
 } );

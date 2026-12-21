@@ -22,7 +22,7 @@ import { rootComponentOf } from '../lib/draft-branches-io.mjs';
 import { drawnKeys } from '../lib/fill-motion.mjs';
 import { templateKeyOf } from '../lib/fact-key.mjs';
 import { draftFlips, handledBy, flipReadWidths, surfaceScIfKeys } from '../lib/sweep-breakpoints.mjs';
-import { BASE_WIDTHS, sweepWidths, missingFamilies, VOCABULARY_FAMILIES, stateCells, vocabularyRows, flipCells, motionCells, propertyCells, missingCells, matrixMarkdown, statusEvidence, conditionShown } from '../lib/sweep-matrix.mjs';
+import { BASE_WIDTHS, sweepWidths, missingFamilies, VOCABULARY_FAMILIES, stateCells, vocabularyRows, flipCells, motionCells, propertyCells, missingCells, matrixMarkdown, statusEvidence, conditionShown, surfacesWithoutLedger } from '../lib/sweep-matrix.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const argv = process.argv.slice( 2 );
@@ -99,14 +99,24 @@ const edges = new Set( bracketed.flat() );
 const flipWidths = flipReadWidths( breakpoints ).filter( ( w ) => ! baseWidths.includes( w ) || edges.has( w ) );
 
 // The ledger runs.
-const runAll = ( dir, args ) => new Promise( ( resolve ) => {
+const runOnce = ( dir, args, only ) => new Promise( ( resolve ) => {
 	fs.mkdirSync( dir, { recursive: true } );
-	const p = spawn( process.execPath, [ path.join( HERE, 'ledger-run-all.mjs' ), client, '--site', site, '--records', records, '--out', dir, '--only', surfaces.join( ',' ), ...( flag( '--parallel' ) ? [ '--parallel', flag( '--parallel' ) ] : [ '--parallel', '4' ] ), ...args ], { stdio: [ 'ignore', 'pipe', 'pipe' ] } );
+	const p = spawn( process.execPath, [ path.join( HERE, 'ledger-run-all.mjs' ), client, '--site', site, '--records', records, '--out', dir, '--only', only.join( ',' ), ...( flag( '--parallel' ) ? [ '--parallel', flag( '--parallel' ) ] : [ '--parallel', '4' ] ), ...args ], { stdio: [ 'ignore', 'pipe', 'pipe' ] } );
 	let log = '';
 	p.stdout.on( 'data', ( d ) => ( log += d ) );
 	p.stderr.on( 'data', ( d ) => ( log += d ) );
 	p.on( 'close', ( code ) => resolve( { code, log } ) );
 } );
+// A surface whose read ended without a ledger (a page load that stalled on a machine shared with other runs) is read once more, alone; a second failure stays missing.
+const runAll = async ( dir, args ) => {
+	const first = await runOnce( dir, args, surfaces );
+	const again = surfacesWithoutLedger( surfaces, dir, fs.existsSync );
+	if ( ! again.length ) {
+		return first;
+	}
+	const second = await runOnce( dir, args, again );
+	return { code: second.code, log: `${ first.log }\nretried ${ again.join( ', ' ) }\n${ second.log }` };
+};
 const mainDir = path.join( out, 'ledger' );
 const flipDir = path.join( out, 'flips' );
 const have = ( dir ) => surfaces.every( ( s ) => fs.existsSync( path.join( dir, s, 'ledger.json' ) ) );

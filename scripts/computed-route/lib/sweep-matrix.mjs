@@ -178,6 +178,11 @@ export function flipCells( surface, flips, ledgers ) {
 	} );
 }
 
+// The surfaces of `surfaces` whose ledger.json is absent under `dir` (`exists` is the file test).
+export function surfacesWithoutLedger( surfaces, dir, exists ) {
+	return surfaces.filter( ( s ) => ! exists( `${ String( dir ).replace( /[\\/]+$/, '' ) }/${ s }/ledger.json` ) );
+}
+
 // The motion rows of one surface: a row per draft motion record whose element the surface draws. `records`: the inventory's animation records;
 // `drawn`: the surface's template keys; `ledger`: the surface's ledger.json (its `paired` targets, its difference rows, its `motion` read).
 // A CSS transition or animation record is checked on its paired element's transition-* and animation-* rows; a script or observer record is judged by the

@@ -9,6 +9,8 @@
 	{ "file": "lib/sweep-matrix.mjs", "find": "} else if ( 'scrolled' === family && overlay ) {", "replace": "} else if ( false ) {", "why": "an overlay is asked for a scrolled state" },
 	{ "file": "lib/sweep-matrix.mjs", "find": "return closed.length ? { surface, axis: 'breakpoint', key, status: 'not-applicable'", "replace": "return false ? { surface, axis: 'breakpoint', key, status: 'not-applicable'", "why": "a closed flip width is missing" },
 	{ "file": "lib/sweep-matrix.mjs", "find": "return { ...base, status: 'missing', reason: 'no ledger target pairs", "replace": "return { ...base, status: 'read', reason: 'no ledger target pairs", "why": "an unpaired record is read" },
+	{ "file": "lib/sweep-matrix.mjs", "find": "return surfaces.filter( ( s ) => ! exists(", "replace": "return surfaces.filter( ( s ) => exists(", "why": "the surfaces that have a ledger are read again instead of those without" },
+	{ "file": "lib/sweep-matrix.mjs", "find": "replace( /[\\\\/]+$/, '' )", "replace": "replace( /x^/, '' )", "why": "a trailing slash on the run folder builds a doubled path" },
 	{ "file": "lib/sweep-matrix.mjs", "find": "if ( why ) {", "replace": "if ( false ) {", "why": "an unpaired element with a stated reason is still missing" },
 	{ "file": "lib/sweep-matrix.mjs", "find": "u.notApplicable && ids.includes(", "replace": "ids.includes(", "why": "an unpaired entry with no reason excuses the record" },
 	{ "file": "lib/sweep-matrix.mjs", "find": "if ( ! motionWidths.length ) {", "replace": "if ( false ) {", "why": "a script record with no motion read is read" },
