@@ -583,6 +583,16 @@ export function keywordLeavesOf( rows, prop ) {
 	return !! prop && rows.every( ( r ) => 'value' === r.kind && 1 === r.props.length && prop === r.props[ 0 ] ) && leaves.length > 0 && leaves.every( ( x ) => 'string' === typeof x && KEYWORD_LEAF.test( x ) );
 }
 
+// Whether a setting painted a position with a focal point per device (`{ desktop: { x: 0.2, y: 0.3 } }`, shares of the picture from 0 to 1):
+// every row on its own position property paints that property alone by the value itself, and every value tried is an {x, y} pair.
+// Such a setting takes the draft's position as that pair (lib/media/style-rows.mjs::focalOf).
+const POSITION_PROPS = [ 'object-position', 'background-position' ];
+export function pointLeavesOf( rows, prop ) {
+	const leaves = deviceLeaves( rows );
+	const isPoint = ( x ) => !! x && 'object' === typeof x && 'number' === typeof x.x && 'number' === typeof x.y;
+	return POSITION_PROPS.includes( prop ) && rows.every( ( r ) => [ prop ].join() === r.props.join() ) && leaves.length > 0 && leaves.every( isPoint );
+}
+
 // One setting's entry from its usable rows: the rows on its own property (the block_attributes row's, else the first
 // row's) give its slots and widths; its other rows are its effects.
 function settingEntry( block, name, rows, row, look, facts, elementsOf = blockElements, rivals = [], gates = {} ) {
@@ -631,6 +641,7 @@ function settingEntry( block, name, rows, row, look, facts, elementsOf = blockEl
 		...( cornersOf( main ).length ? { corners: cornersOf( main ) } : {} ),
 		...( numberLeavesOf( main ) ? { leaves: 'number' } : {} ),
 		...( keywordLeavesOf( main, row?.css_property ) ? { leaves: 'keyword' } : {} ),
+		...( pointLeavesOf( main, row?.css_property ) ? { leaves: 'point' } : {} ),
 		...( only ? { variantOnly: only } : {} ),
 		...( gatedByOf( name, main, gates, compounds ).length ? { gatedBy: gatedByOf( name, main, gates, compounds ) } : {} ),
 		...( facts?.look ? { look: facts.look } : {} ),

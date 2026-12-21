@@ -1,0 +1,9 @@
+[
+	{"file": "lib/resolve.mjs", "find": "if ( 'point' === leaves ) {", "replace": "if ( false ) {", "why": "a focal setting takes the position as text"},
+	{"file": "lib/resolve.mjs", "find": "\t\t\tout[ t ] = point;\n\t\t\tcontinue;", "replace": "\t\t\tout[ t ] = raw;\n\t\t\tcontinue;", "why": "the position is written as the draft's text"},
+	{"file": "lib/resolve.mjs", "find": "\t\t\tif ( ! point ) {", "replace": "\t\t\tif ( false ) {", "why": "a length offset is written as a point"},
+	{"file": "lib/setting-record.mjs", "find": "...( pointLeavesOf( main, row?.css_property ) ? { leaves: 'point' } : {} ),", "replace": "", "why": "the record never marks a focal setting"},
+	{"file": "lib/setting-record.mjs", "find": "&& leaves.every( isPoint );", "replace": ";", "why": "a position string counts as a point"},
+	{"file": "lib/setting-record.mjs", "find": "rows.every( ( r ) => [ prop ].join() === r.props.join() ) && leaves.length > 0 && leaves.every( isPoint )", "replace": "leaves.length > 0 && leaves.every( isPoint )", "why": "a setting that paints another property too is a point"},
+	{"file": "lib/setting-record.mjs", "find": "POSITION_PROPS.includes( prop ) && ", "replace": "", "why": "any property can hold a point"}
+]

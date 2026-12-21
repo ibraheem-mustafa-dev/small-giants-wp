@@ -13,6 +13,7 @@ import { candidates, siblings, isPseudoProperty, listedProperties } from './db.m
 import { parseLength, toPx, pxTo, snapColour, snapFontFamily, ratioSetting, tracksSetting, trackCount, declaredTracks, equalFlexTracks, round } from './normalise.mjs';
 import { applyClamp } from './fill-values.mjs';
 import { familyOf, axisOf, expand, settingKey, foldParts, unfoldValue, physicalOf, storedKeys, reachedBy, canonicalName, paintedProps } from './css-families.mjs';
+import { focalOf } from './media/style-rows.mjs';
 import { declaredTiers, declaredUnit, inheritedUnit, declaredLength, resolveWeightKeyword, sizeKeyword, marginKeyword, sizePercent, keywordForm, sizeShape, offsetShape, isSizeProperty, holdsString, holdsCount } from './resolve-declared.mjs';
 import { consult } from './css-equivalence/index.mjs';
 import { valueBlind } from './css-equivalence/effect.mjs';
@@ -1086,6 +1087,15 @@ function resolveUnowned( input, ctx ) {
 		// A setting the record painted only with a bare number per device holds the px count (lib/setting-record.mjs::numberLeavesOf).
 		// One it painted with a CSS keyword per device, whose choices the database does not list, takes the keyword as text (keywordLeavesOf).
 		const def = 'flat_sibling' === row.tier_shape ? schema[ attr + ( 'desktop' === t ? '' : t[ 0 ].toUpperCase() + t.slice( 1 ) ) ] : member ? { type: 'string' } : 'number' === leaves ? { type: 'number' } : 'keyword' === leaves && ! row.enum_values ? { type: 'string' } : tierEnumDef( schema[ attr ], row );
+		// A setting the record painted with a focal point per device holds the draft's position as that {x, y} pair of shares.
+		if ( 'point' === leaves ) {
+			const point = focalOf( raw, {} );
+			if ( ! point ) {
+				return { gap: 'shape', detail: `${ raw } cannot be held (${ prop } is a focal point of shares of the picture here: keywords and percentages are, a length is not)` };
+			}
+			out[ t ] = point;
+			continue;
+		}
 		const f = fmtTier( t, raw, def );
 		if ( f.error ) {
 			return { gap: 'shape', detail: f.error };

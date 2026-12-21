@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { loadRecord, keywordLeavesOf, numberLeavesOf, sidesOf } from '../lib/setting-record.mjs';
+import { loadRecord, keywordLeavesOf, numberLeavesOf, pointLeavesOf, sidesOf } from '../lib/setting-record.mjs';
 import { resolve, isBoxRow } from '../lib/resolve.mjs';
 import { candidates, openDb } from '../lib/db.mjs';
 import { axisOf } from '../lib/css-families.mjs';
@@ -140,4 +140,21 @@ test( 'MUST FAIL: a setting the record painted with a CSS keyword per device, wh
 	assert.equal( align( {} ).gap, 'shape', 'negative control: without the record\'s keywords nothing says the setting holds one' );
 	const r = load( demoDb( { rows: [ { setting: 'noteAlign', part: 'ROOT', props: [ 'text-align' ], values: [ { desktop: 'center', tablet: 'right', mobile: 'left' } ] } ], attrs: [ { attr: 'noteAlign', property: 'text-align', element: 'wrapper', shape: 'tier_object' } ] } ) );
 	assert.equal( r.settings.noteAlign.leaves, 'keyword' );
+} );
+
+test( 'MUST FAIL: a setting the record painted with an {x, y} focal point per device takes the draft\'s position as that pair of shares', () => {
+	const row = ( over ) => ( { kind: 'switched-on', props: [ 'object-position' ], setting_values: JSON.stringify( [ { desktop: { x: 0.2, y: 0.3 }, tablet: { x: 0.6, y: 0.7 } } ] ), ...over } );
+	assert.equal( pointLeavesOf( [ row() ], 'object-position' ), true );
+	assert.equal( pointLeavesOf( [ row( { props: [ 'object-position', 'object-fit' ] } ) ], 'object-position' ), false, 'a setting that paints another property too is no plain point' );
+	assert.equal( pointLeavesOf( [ row( { setting_values: JSON.stringify( [ { desktop: '20% 30%' } ] ) } ) ], 'object-position' ), false, 'a position string is no point' );
+	assert.equal( pointLeavesOf( [ row( { props: [ 'width' ] } ) ], 'width' ), false, 'another property is no position' );
+	assert.equal( pointLeavesOf( [ row( { setting_values: '[]' } ) ], 'object-position' ), false );
+	const S = '.sgs-media-el';
+	const focal = ( raw, extra ) => ask( 'sgs/decorative-image', S, 'object-position', paint( raw ), { layerFocal: setting( S, 'object-position', extra ) }, { '': paint( {} ), [ S ]: paint( { 'object-position': '50% 50%' } ) } );
+	assert.deepEqual( focal( '50% 25%', { leaves: 'point' } ).writes?.[ 0 ]?.value, { desktop: { x: 0.5, y: 0.25 }, tablet: { x: 0.5, y: 0.25 }, mobile: { x: 0.5, y: 0.25 } } );
+	assert.deepEqual( focal( 'left top', { leaves: 'point' } ).writes?.[ 0 ]?.value?.desktop, { x: 0, y: 0 } );
+	assert.equal( focal( '10px 20px', { leaves: 'point' } ).gap, 'shape', 'a length offset is no share of the picture' );
+	assert.notDeepEqual( focal( '50% 25%', {} ).writes?.[ 0 ]?.value?.desktop, { x: 0.5, y: 0.25 }, 'negative control: without the record\'s points the position stays the text it was' );
+	const r = load( demoDb( { rows: [ { setting: 'noteFocal', part: 'ROOT', props: [ 'object-position' ], values: [ { desktop: { x: 0.2, y: 0.3 }, tablet: { x: 0.6, y: 0.7 } } ] } ], attrs: [ { attr: 'noteFocal', property: 'object-position', element: 'wrapper', shape: 'tier_object' } ] } ) );
+	assert.equal( r.settings.noteFocal.leaves, 'point' );
 } );

@@ -19,7 +19,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 2720 | repo-wide tooling (naming lint, site utilities) |
+| `scripts/` | 2721 | repo-wide tooling (naming lint, site utilities) |
 | `plugins/sgs-blocks/scripts/` | 1085 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
@@ -1647,7 +1647,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/media/fill-height.mjs` | manifest+script-call | Spec 49 §11 rows 2 and 3, and §7.2's Fill: when a draft media element's height is the layout's, not the file's. |
 | `computed-route/lib/media/held-icon.mjs` | manifest+script-call | A drawing the block's own icon setting already holds is the block's icon, not its picture: a basket button's glyph goes to the button's icon setting… |
 | `computed-route/lib/media/index.mjs` | manifest+script-call+skill+test-import | Spec 49 §11: the media route's pure core. One slot from the draft's reads at 375, 768 and 1440, written in the slot schema's shape… |
-| `computed-route/lib/media/kind-per-width.mjs` | script-call | Spec 49 §11: the media at 375, 768 and 1440, classified per width, written as per-device Source kinds (FR-49-16 width, height and mime; Decorative… |
+| `computed-route/lib/media/kind-per-width.mjs` | manifest+script-call | Spec 49 §11: the media at 375, 768 and 1440, classified per width, written as per-device Source kinds (FR-49-16 width, height and mime; Decorative… |
 | `computed-route/lib/media/load-later.mjs` | manifest+script-call | An image the draft draws below the first screen loads later (Bean, 2026-12-01). The framework loads an image eagerly when it sits in a page's first… |
 | `computed-route/lib/media/own-part.mjs` | manifest+script-call | The media a block's one media setting stands for, when the block draws that media in a part of its own (a flow's header logo) and the node reads that… |
 | `computed-route/lib/media/parity.mjs` | script-call | Spec 49 §11 parity: the cloned page's media compared with the draft's at 375, 768 and 1440, per width. The closing check is the rendered output… ⚠ **header disputes this — it IS wired** |
