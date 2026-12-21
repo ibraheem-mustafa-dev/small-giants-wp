@@ -119,6 +119,20 @@ export default function sectionColourRows( {
 			setAttributes,
 		} ),
 		fillRow( {
+			key: 'drawerCardTagBg',
+			label: __( 'Card tag background', 'sgs-blocks' ),
+			attrs: { base: 'drawerCardTagBg', gradient: 'drawerCardTagBgGradient' },
+			attributes,
+			setAttributes,
+		} ),
+		textRow( {
+			key: 'drawerCardTagColour',
+			label: __( 'Card tag colour', 'sgs-blocks' ),
+			attrs: { base: 'drawerCardTagColour' },
+			attributes,
+			setAttributes,
+		} ),
+		fillRow( {
 			key: 'drawerCardLinkBg',
 			label: __( 'Card link background', 'sgs-blocks' ),
 			attrs: { base: 'drawerCardLinkBg', hover: 'drawerCardLinkBgHover' },

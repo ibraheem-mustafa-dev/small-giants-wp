@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 15540,
+    "row_count": 15543,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -8293,6 +8293,9 @@
     "sgs/mega-panel::drawerCardShadowColourHover": "color",
     "sgs/mega-panel::drawerCardShadowHover": "visual",
     "sgs/mega-panel::drawerCardSpacing": "spacing-token",
+    "sgs/mega-panel::drawerCardTagBg": "color",
+    "sgs/mega-panel::drawerCardTagBgGradient": "colour-gradient",
+    "sgs/mega-panel::drawerCardTagColour": "color",
     "sgs/mega-panel::drawerCardTagFontFamily": "typography",
     "sgs/mega-panel::drawerCardTagFontSize": "typography",
     "sgs/mega-panel::drawerCardTagFontSizeUnit": "typography",

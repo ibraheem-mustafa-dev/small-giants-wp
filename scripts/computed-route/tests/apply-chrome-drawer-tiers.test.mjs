@@ -241,21 +241,8 @@ test( 'MUST FAIL: a text property the block holds at desktop and the copy comput
 	assert.deepEqual( label( { letterSpacing: { desktop: -0.01, tablet: 0, mobile: 0 } } ), { letterSpacing: undefined }, 'NEGATIVE: the tiers are already saved' );
 } );
 
-const scoped = ( c ) => Object.fromEntries( drawerTiersRule( c ).filter( ( i ) => 'op' === i.status ).flatMap( ( i ) => i.writes ).map( ( w ) => [ w.attr, w.value ] ) );
-const withRef = ( block, name, tpl, saved ) => ctx( block, name, tpl, saved, { extra: { target: { tpl, ref: 'cr-ref-test-1' } } } );
-
-test( 'MUST FAIL: a setting that holds one value for every width takes the copy\'s as a scoped media rule over the drawer\'s widths', () => {
-	const tag = scoped( withRef( 'sgs/label', 'mega-about', 'Root/80#0', { backgroundColour: 'brand-gold', textColour: 'ink', fontFamily: 'body' } ) );
-	assert.match( tag.sgsCustomCss, /@media \(max-width: 1023px\) \{ &::after \{ background-color: #E7D768; \} \}/, 'the label paints its ground on its after layer, where the framework database places it' );
-	assert.match( tag.sgsCustomCss, /@media \(max-width: 1023px\) \{ & \{ color: #2C3E50; \} \}/ );
-	assert.match( tag.sgsCustomCssId, /^c[0-9a-f]{11}$/, 'the scope key is the node\'s own' );
-	assert.equal( tag.sgsCustomCssNote, 'Drawer look no tier setting holds' );
-	assert.equal( 'sgsCustomCss' in scoped( withRef( 'sgs/label', 'mega-about', 'Root/80#0', { backgroundColour: '#E7D768', textColour: '#2C3E50' } ) ), false, 'NEGATIVE: a block already painting the copy\'s values' );
-	assert.doesNotMatch( tag.sgsCustomCss, /font-family/, 'NEGATIVE: the panel\'s tag family (drawerCardTagFontFamily) paints the tag\'s family' );
-	const done = drawerTiersRule( withRef( 'sgs/label', 'mega-about', 'Root/80#0', { backgroundColour: 'brand-gold', textColour: 'ink', ...tag } ) );
-	assert.ok( done.every( ( i ) => 'op' !== i.status || ! i.writes.some( ( w ) => 'sgsCustomCss' === w.attr ) ), 'NEGATIVE: the rule already in the block\'s Additional CSS is not added again' );
-	const title = scoped( withRef( 'sgs/heading', 'mega-sectors', 'Root/91#0', { fontFamily: 'body', fontSize: { desktop: 22 } } ) );
-	assert.match( title.sgsCustomCss, /\{ & \{ font-family: var\(--wp--preset--font-family--[\w-]+\); \} \}|\{ & \{ font-family: Montserrat, sans-serif; \} \}/, 'the card title draws in the heading family in the drawer' );
-	const plain = drawer().map( ( e ) => ( /^Root\/164#0$/.test( e.key ) ? { ...e, attrs: { style: 'font-size: 16px; line-height: 1.2;' }, resolved: { 375: { ...e.resolved[ 375 ], 'font-family': undefined }, 768: { ...e.resolved[ 768 ], 'font-family': undefined } } } : e ) );
-	assert.equal( 'sgsCustomCss' in scoped( ctx( 'sgs/heading', 'mega-sectors', 'Root/91#0', { fontSize: { desktop: 22 } }, { inventory: plain, extra: { target: { tpl: 'Root/91#0', ref: 'cr-ref-test-1' } } } ) ), false, 'NEGATIVE: a copy stating no family and a block holding none leave the family the heading inherits' );
+test( 'NEGATIVE: a setting that holds one value for every width (a ground, a colour, a family) is never a rule in the block\'s Additional CSS', () => {
+	const css = ( block, name, tpl, saved ) => drawerTiersRule( ctx( block, name, tpl, saved, { extra: { target: { tpl, ref: 'cr-ref-test-1' } } } ) ).flatMap( ( i ) => i.writes ?? [] ).map( ( w ) => w.attr );
+	assert.deepEqual( css( 'sgs/label', 'mega-about', 'Root/80#0', { backgroundColour: 'brand-gold', textColour: 'ink', fontFamily: 'body' } ).filter( ( a ) => /^sgsCustomCss/.test( a ) ), [], 'the copy draws the tag on another ground, in another colour and family' );
+	assert.deepEqual( css( 'sgs/heading', 'mega-sectors', 'Root/91#0', { fontFamily: 'body', fontSize: { desktop: 22 } } ).filter( ( a ) => /^sgsCustomCss/.test( a ) ), [], 'the copy draws the card title in another family' );
 } );

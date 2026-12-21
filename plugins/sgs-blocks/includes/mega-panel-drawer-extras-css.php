@@ -24,7 +24,7 @@
  *   `::after` because the drawer copy is the only place it applies; the desktop aside keeps just its button).
  * - The aside card's description colour (`drawerCardDescColour`) in every
  *   layout that shows the description (stacked and the default card).
- * - The card tag's typography (the `drawerCardTag` family) and the card title's (the `drawerCardTitle` family, stacked layout),
+ * - The card tag's typography (the `drawerCardTag` family), colours (`drawerCardTagBg`, `drawerCardTagBgGradient`, `drawerCardTagColour`) and the card title's (the `drawerCardTitle` family, stacked layout),
  *   each printed by sgs_typography_css_rule().
  *
  * - The border colour of an sgs/gallery's tiles in the drawer copy
@@ -251,8 +251,12 @@ if ( ! function_exists( 'sgs_mega_panel_drawer_card_slot_sel' ) ) {
 
 if ( ! function_exists( 'sgs_mega_panel_drawer_card_tag_css' ) ) {
 	/**
-	 * The aside card's tag typography (the `drawerCardTag` family) and box (`drawerCardTagPadding`, `drawerCardTagRadius`)
-	 * on slot 2's label, in every card layout.
+	 * The aside card's tag typography (the `drawerCardTag` family), box (`drawerCardTagPadding`, `drawerCardTagRadius`) and
+	 * colours (`drawerCardTagBg` with `drawerCardTagBgGradient`, `drawerCardTagColour`), in every card layout.
+	 *
+	 * The tag is the aside's label, found by its class wherever it sits (an aside with no picture has the label first, not
+	 * second). A label at slot 2 also keeps the slot form of the selector: the layout rules above print on that selector,
+	 * and the tag's margin must keep out-ranking their `margin:0`.
 	 *
 	 * @param array  $attributes Block attributes.
 	 * @param string $aside_sel  The in-drawer aside selector.
@@ -260,7 +264,7 @@ if ( ! function_exists( 'sgs_mega_panel_drawer_card_tag_css' ) ) {
 	 */
 	function sgs_mega_panel_drawer_card_tag_css( array $attributes, string $aside_sel ): string {
 		$tag_pad = sgs_box_object_longhand_list( $attributes['drawerCardTagPadding'] ?? null, 'padding' );
-		$slot    = sgs_mega_panel_drawer_card_slot_sel( $aside_sel, 2, '.wp-block-sgs-label' ) . ',' . sgs_mega_panel_drawer_card_slot_sel( $aside_sel, 2, ' .wp-block-sgs-label' );
+		$slot    = sgs_mega_panel_drawer_card_tag_sel( $aside_sel );
 		// The tag's corner radius: the shared assembler (a corner box or a per-device radius paints like every other SGS border).
 		$tag_border = sgs_border_element_decls( $attributes, 'drawerCardTag', $slot, array( 'radius' => 'drawerCardTagRadius' ) );
 		$tag_rad    = implode( ';', $tag_border['base'] );
@@ -275,8 +279,55 @@ if ( ! function_exists( 'sgs_mega_panel_drawer_card_tag_css' ) ) {
 				. ( $tag_pad ? implode( ';', $tag_pad ) . ';' : '' ) . '}';
 		}
 		return $box
-			. sgs_typography_css_rule( $attributes, 'drawerCardTag', sgs_mega_panel_drawer_card_slot_sel( $aside_sel, 2, '.wp-block-sgs-label' ) . ',' . sgs_mega_panel_drawer_card_slot_sel( $aside_sel, 2, ' .wp-block-sgs-label' ) )
+			. sgs_typography_css_rule( $attributes, 'drawerCardTag', $slot )
+			. sgs_mega_panel_drawer_card_tag_paint_css( $attributes, $slot )
 			. $tiers_css;
+	}
+}
+
+if ( ! function_exists( 'sgs_mega_panel_drawer_card_tag_sel' ) ) {
+	/**
+	 * The aside card's tag: its label, by class, wherever it sits in the card (the slot 2 forms stay in the list so a
+	 * tag at slot 2 keeps the specificity the layout rules compete with).
+	 *
+	 * @param string $aside_sel The in-drawer aside selector.
+	 * @return string Selector list.
+	 */
+	function sgs_mega_panel_drawer_card_tag_sel( string $aside_sel ): string {
+		return implode(
+			',',
+			array(
+				sgs_mega_panel_drawer_card_slot_sel( $aside_sel, 2, '.wp-block-sgs-label' ),
+				sgs_mega_panel_drawer_card_slot_sel( $aside_sel, 2, ' .wp-block-sgs-label' ),
+				$aside_sel . ' .wp-block-sgs-label',
+			)
+		);
+	}
+}
+
+if ( ! function_exists( 'sgs_mega_panel_drawer_card_tag_paint_css' ) ) {
+	/**
+	 * The aside card's tag colours in the drawer: its text colour (`drawerCardTagColour`) and its ground
+	 * (`drawerCardTagBg`, or `drawerCardTagBgGradient`, which wins), painted on the label's `::after` layer as every SGS
+	 * block ground is (sgs_block_background_layer_css(): the layer sits behind the text and takes the label's corner radius).
+	 * The label's own position and isolation come first at no specificity, so a tag laid over the picture keeps its
+	 * `position:absolute` and a tag with no ground of its own gets the positioned box the layer needs.
+	 *
+	 * @param array  $attributes Block attributes.
+	 * @param string $tag_sel    The tag selector list (sgs_mega_panel_drawer_card_tag_sel()).
+	 * @return string CSS, or ''.
+	 */
+	function sgs_mega_panel_drawer_card_tag_paint_css( array $attributes, string $tag_sel ): string {
+		$colour = sgs_colour_value( (string) ( $attributes['drawerCardTagColour'] ?? '' ) );
+		$paint  = sgs_background_paint_decl( (string) ( $attributes['drawerCardTagBg'] ?? '' ), (string) ( $attributes['drawerCardTagBgGradient'] ?? '' ) );
+		$css    = '' !== $colour ? $tag_sel . '{color:' . $colour . ';}' : '';
+		if ( '' !== $paint ) {
+			$branches = array_map( 'trim', explode( ',', $tag_sel ) );
+			$css     .= ':where(' . $tag_sel . '){position:relative;isolation:isolate;}'
+				. implode( ',', array_map( static fn( string $b ): string => $b . '::after', $branches ) )
+				. '{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;' . $paint . ';}';
+		}
+		return $css;
 	}
 }
 

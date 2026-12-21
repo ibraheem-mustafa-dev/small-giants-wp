@@ -218,6 +218,14 @@ test( 'MUST FAIL: every drawer setting the database places on a located part is 
 	assert.deepEqual( [ w.drawerCardLinkBg, w.drawerCardLinkColour ], [ '#F2E48C', '#2C3E50' ], 'a card that is one link: its filled wordless box outside the picture' );
 } );
 
+test( 'MUST FAIL: a tag the copy paints (ground and ink) is the card tag\'s ground and colour settings, a tag with no ground writes none', () => {
+	const painted = placed( { inventory: edit( 'Root/142#0', () => ( { attrs: { style: `${ TAG } background-color: #E7D768; color: rgb(44, 62, 80);` } } ) ) } );
+	assert.deepEqual( [ painted.drawerCardTagBg, painted.drawerCardTagColour ], [ '#E7D768', '#2C3E50' ], 'the tag\'s own ground and ink, read from the copy' );
+	assert.equal( 'drawerCardTagBgGradient' in painted, false, 'a flat ground writes no gradient' );
+	const plain = placed();
+	assert.equal( 'drawerCardTagBg' in plain, false, 'a tag with no ground of its own writes no ground' );
+} );
+
 test( 'NEGATIVE: no database, a property the copy does not state, or sides one setting cannot hold write nothing', () => {
 	const bare = placed( { db: null } );
 	assert.equal( Object.keys( bare ).some( ( k ) => /^drawerCard(Tag|Title)|^drawerCard(Radius|Gap|Padding)$|NumFontFamily/.test( k ) ), false, 'only the named reads run' );

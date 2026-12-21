@@ -293,13 +293,46 @@ export function drawerCardTagPreviewCss( aside, v, attributes ) {
 		aside,
 		2,
 		' .wp-block-sgs-label'
-	) }`;
+	) },${ aside } .wp-block-sgs-label`;
 	const box =
 		tagLine || tagPad || tagRadius
 			? `${ slot }{${ tagLine }${ tagRadius }${ tagPad }}`
 			: '';
 	return (
-		box + typographyPreviewCss( attributes, 'drawerCardTag', slot )
+		box +
+		typographyPreviewCss( attributes, 'drawerCardTag', slot ) +
+		drawerCardTagPaintPreviewCss( slot, v )
+	);
+}
+
+/**
+ * The aside card's tag colours (twin of `sgs_mega_panel_drawer_card_tag_paint_css()`): its text colour, and its ground on
+ * the `::after` layer behind the text (a gradient wins over the flat colour).
+ *
+ * @param {string} slot Tag selector list.
+ * @param {Object} v    Enumerated drawer attributes.
+ * @return {string} CSS, or ''.
+ */
+export function drawerCardTagPaintPreviewCss( slot, v ) {
+	const colour = v.drawerCardTagColour
+		? colourVar( v.drawerCardTagColour ) || v.drawerCardTagColour
+		: '';
+	const flat = v.drawerCardTagBg
+		? colourVar( v.drawerCardTagBg ) || v.drawerCardTagBg
+		: '';
+	const paint = v.drawerCardTagBgGradient
+		? `background-image:${ v.drawerCardTagBgGradient }`
+		: flat && `background-color:${ flat }`;
+	const branches = slot.split( ',' ).map( ( b ) => b.trim() );
+	return (
+		( colour ? `${ slot }{color:${ colour };}` : '' ) +
+		( paint
+			? `:where(${ slot }){position:relative;isolation:isolate;}${ branches
+					.map( ( b ) => `${ b }::after` )
+					.join(
+						','
+					) }{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;${ paint };}`
+			: '' )
 	);
 }
 

@@ -282,15 +282,19 @@
 					"order": 5.7,
 					"clusters": [
 						"text",
-						"layout"
+						"layout",
+						"fill"
 					],
 					"prefix": "drawerCardTag",
 					"attrMap": {
 						"css:border-radius": "drawerCardTagRadius",
 						"css:padding": "drawerCardTagPadding",
-						"css:margin": "drawerCardTagMargin"
+						"css:margin": "drawerCardTagMargin",
+						"css:background-color": "drawerCardTagBg",
+						"css:background-image": "drawerCardTagBgGradient",
+						"css:color": "drawerCardTagColour"
 					},
-					"_note": "The aside's second slot (tag label), in every card layout. Typography is the drawerCardTag family, printed by sgs_typography_css_rule( $attributes, 'drawerCardTag', ... )."
+					"_note": "The aside's tag label, found by its class in every card layout. Typography is the drawerCardTag family, printed by sgs_typography_css_rule( $attributes, 'drawerCardTag', ... ); the ground and colour print through sgs_mega_panel_drawer_card_tag_paint_css()."
 				},
 				"drawerCardTitle": {
 					"onlyIn": "drawer",
@@ -1298,6 +1302,21 @@
 		"drawerCardLinkLetterSpacingUnit": {
 			"type": "string",
 			"description": "Unit of the letter spacing of the aside card's link button (compact layout) in the drawer (em, px or rem)."
+		},
+		"drawerCardTagBg": {
+			"type": "string",
+			"default": "",
+			"description": "In the drawer: the ground of the aside card's tag label, in every card layout (a palette slug or any CSS colour). The label's own ground is shared with desktop; this applies in the drawer only. drawerCardTagBgGradient wins when both are set."
+		},
+		"drawerCardTagBgGradient": {
+			"type": "string",
+			"default": "",
+			"description": "In the drawer: a gradient ground for the aside card's tag label (a CSS gradient or a palette gradient slug). Wins over drawerCardTagBg."
+		},
+		"drawerCardTagColour": {
+			"type": "string",
+			"default": "",
+			"description": "In the drawer: the text colour of the aside card's tag label, in every card layout (a palette slug or any CSS colour)."
 		},
 		"drawerCardLinkBg": {
 			"type": "string",

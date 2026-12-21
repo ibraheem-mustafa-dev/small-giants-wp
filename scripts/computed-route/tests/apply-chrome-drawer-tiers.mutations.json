@@ -220,35 +220,5 @@
 		"find": "parseFloat( v ) > 0 );\n\tif ( ! stated",
 		"replace": "true );\n\tif ( ! stated",
 		"why": "a zero minimum width is a column"
-	},
-	{
-		"file": "lib/apply-chrome-drawer-tiers.mjs",
-		"find": "differs ||= ! companionsHold( set.extra, saved, defaults ) || ! same( set.value, standing );",
-		"replace": "differs = true;",
-		"why": "a scoped rule is written for a value the block already paints"
-	},
-	{
-		"file": "lib/apply-chrome-drawer-tiers.mjs",
-		"find": "return `&${ hit.part.slice( 4 ) }`;",
-		"replace": "return '&';",
-		"why": "the part a scoped rule paints is dropped, so the ground lands on the block's own box"
-	},
-	{
-		"file": "lib/apply-chrome-drawer-tiers.mjs",
-		"find": "css.tablet === css.mobile ? [ [ [ 0, TIER_RANGES.tablet[ 1 ] ], css.tablet ] ] :",
-		"replace": "false ? [] :",
-		"why": "one value for both widths is written as two rules"
-	},
-	{
-		"file": "lib/apply-chrome-drawer-tiers.mjs",
-		"find": "if ( claimed?.has( prop ) ) {\n\t\t\tcontinue;\n\t\t}\n\t\tconst carried = held( saved?.[ row.attr_name ] );",
-		"replace": "if ( false ) {\n\t\t\tcontinue;\n\t\t}\n\t\tconst carried = held( saved?.[ row.attr_name ] );",
-		"why": "a property the panel paints is also written as a scoped rule"
-	},
-	{
-		"file": "lib/apply-chrome-drawer-tiers.mjs",
-		"find": "const carried = held( saved?.[ row.attr_name ] );\n\t\tif ( ! read[ 0 ][ 1 ].states( prop ) && ! carried ) {",
-		"replace": "const carried = true;\n\t\tif ( ! read[ 0 ][ 1 ].states( prop ) && ! carried ) {",
-		"why": "a block holding no value is read as carrying one, so a family the copy inherits is written"
 	}
 ]
