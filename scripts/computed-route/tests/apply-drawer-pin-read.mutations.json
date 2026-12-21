@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/apply-read.mjs",
+		"find": "index: [ ...el.parentElement.children ].indexOf( el ),",
+		"replace": "index: 0,",
+		"why": "the element's place in its column is not read"
+	},
+	{
+		"file": "lib/apply-read.mjs",
+		"find": "return { oy: c.overflowY, g: c.flexGrow, s: c.flexShrink, pos: c.position, h: k.offsetHeight };",
+		"replace": "return { oy: c.overflowY, g: c.flexGrow, s: '1', pos: c.position, h: k.offsetHeight };",
+		"why": "every child reads as one that shrinks"
+	},
+	{
+		"file": "lib/apply-read.mjs",
+		"find": "return { oy: c.overflowY, g: c.flexGrow, s: c.flexShrink, pos: c.position, h: k.offsetHeight };",
+		"replace": "return { oy: 'visible', g: c.flexGrow, s: c.flexShrink, pos: c.position, h: k.offsetHeight };",
+		"why": "no child reads as scrolling"
+	},
+	{
+		"file": "lib/apply-read.mjs",
+		"find": "return { display: c.display, fd: c.flexDirection, pos: c.position, oy: c.overflowY };",
+		"replace": "return { display: c.display, fd: 'row', pos: c.position, oy: c.overflowY };",
+		"why": "every box reads as a row"
+	},
+	{
+		"file": "lib/apply-read.mjs",
+		"find": "return { display: c.display, fd: c.flexDirection, pos: c.position, oy: c.overflowY };",
+		"replace": "return { display: c.display, fd: c.flexDirection, pos: 'absolute', oy: c.overflowY };",
+		"why": "every box reads as out of flow"
+	}
+]

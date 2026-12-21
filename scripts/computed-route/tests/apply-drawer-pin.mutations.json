@@ -1,0 +1,116 @@
+[
+	{
+		"file": "lib/apply-drawer-pin.mjs",
+		"find": "Number( kid.g ) > 0 && ! OUT_OF_FLOW.test( kid.pos ?? '' )",
+		"replace": "! OUT_OF_FLOW.test( kid.pos ?? '' )",
+		"why": "a child that does not grow counts as the scrolling region"
+	},
+	{
+		"file": "lib/apply-drawer-pin.mjs",
+		"find": "/^(?:auto|scroll)$/.test( kid.oy ?? '' ) && Number( kid.g ) > 0",
+		"replace": "Number( kid.g ) > 0",
+		"why": "a child that grows but does not scroll counts as the scrolling region"
+	},
+	{
+		"file": "lib/apply-drawer-pin.mjs",
+		"find": "&& ! OUT_OF_FLOW.test( kid.pos ?? '' );",
+		"replace": ";",
+		"why": "a ring drawn out of flow counts as the scrolling region"
+	},
+	{
+		"file": "lib/apply-drawer-pin.mjs",
+		"find": "'column' === box.fd;",
+		"replace": "true;",
+		"why": "a row panel counts as a column"
+	},
+	{
+		"file": "lib/apply-drawer-pin.mjs",
+		"find": "! widths.every( ( w ) => holdsScrollRegion( draft[ w ] ) )",
+		"replace": "! widths.some( ( w ) => holdsScrollRegion( draft[ w ] ) )",
+		"why": "a panel that scrolls at one drawn width only is written for every width"
+	},
+	{
+		"file": "lib/apply-drawer-pin.mjs",
+		"find": "if ( 'sgs/nav-drawer' !== block ) {",
+		"replace": "if ( false ) {",
+		"why": "every block takes chromeSticky"
+	},
+	{
+		"file": "lib/apply-drawer-pin.mjs",
+		"find": "if ( true === saved?.chromeSticky ) {",
+		"replace": "if ( false ) {",
+		"why": "a drawer already scrolling its body is written again"
+	},
+	{
+		"file": "lib/apply-drawer-pin.mjs",
+		"find": "'fixed' !== parent.pos",
+		"replace": "false",
+		"why": "a panel that is not fixed has a footer band"
+	},
+	{
+		"file": "lib/apply-drawer-pin.mjs",
+		"find": "&& 0 === Number( self.s ) &&",
+		"replace": "&&",
+		"why": "a child that shrinks away is a footer band"
+	},
+	{
+		"file": "lib/apply-drawer-pin.mjs",
+		"find": "kids.slice( 0, parent.index ).some( scrolls )",
+		"replace": "kids.some( scrolls )",
+		"why": "a child before the scrolling region is a footer band"
+	},
+	{
+		"file": "lib/apply-drawer-pin.mjs",
+		"find": "! scrolls( self ) && 0",
+		"replace": "0",
+		"why": "the scrolling region itself is a footer band"
+	},
+	{
+		"file": "lib/apply-drawer-pin.mjs",
+		"find": "if ( 'sgs/container' !== block ) {",
+		"replace": "if ( false ) {",
+		"why": "every block takes pinEdge"
+	},
+	{
+		"file": "lib/apply-drawer-pin.mjs",
+		"find": "at.includes( w ) ? 'bottom' : 'none'",
+		"replace": "'bottom'",
+		"why": "a drawn width where the band is not pinned is pinned too"
+	},
+	{
+		"file": "lib/apply-drawer-pin.mjs",
+		"find": "const widths = drawnAt( draft ).filter( ( w ) => TIER_OF[ w ] );",
+		"replace": "const widths = Object.keys( draft ).filter( ( w ) => TIER_OF[ w ] );",
+		"why": "a width where the panel is not drawn is written"
+	},
+	{
+		"file": "lib/apply-drawer-pin.mjs",
+		"find": "'sticky' === live?.[ w ]?.styles?.position && /px$/.test( live[ w ].styles.bottom ?? '' )",
+		"replace": "'sticky' === live?.[ w ]?.styles?.position",
+		"why": "a sticky live block with no bottom offset counts as pinned"
+	},
+	{
+		"file": "lib/apply-drawer-pin.mjs",
+		"find": "checks: at.map( ( w ) => ( { width: Number( w ), prop: 'position', want: 'sticky' } ) ),",
+		"replace": "checks: [],",
+		"why": "the pin is written with no live check"
+	},
+	{
+		"file": "lib/apply-family-drawer-pin.mjs",
+		"find": "props: [ 'position', 'bottom' ],",
+		"replace": "props: [ 'position' ],",
+		"why": "the live bottom offset is never read"
+	},
+	{
+		"file": "lib/apply-families.mjs",
+		"find": "[ clip, pin, drawerpin, motion,",
+		"replace": "[ clip, pin, motion,",
+		"why": "the family never runs"
+	},
+	{
+		"file": "lib/apply-drawer-pin.mjs",
+		"find": "drawn = ( facts ) => !! facts?.flow && facts.box?.w > 0 && facts.box?.h > 0;",
+		"replace": "drawn = ( facts ) => !! facts?.flow;",
+		"why": "an element drawn at zero size counts as drawn"
+	}
+]

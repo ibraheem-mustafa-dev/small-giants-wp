@@ -108,6 +108,20 @@ export function factsOf( { items, props, resolveSrc } ) {
 				queue.push( ...queue[ i ].children );
 			}
 		}
+		// Where the element sits in its flex column: the in-flow facts of its parent's children and its own (a drawer's header, a scrolling
+		// middle region and a footer outside it), which lib/apply-drawer-pin.mjs reads. `g` and `s` are flex-grow and flex-shrink.
+		const boxOf = ( node ) => {
+			const c = getComputedStyle( node );
+			return { display: c.display, fd: c.flexDirection, pos: c.position, oy: c.overflowY };
+		};
+		const kidsOf = ( node ) => [ ...node.children ].map( ( k ) => {
+			const c = getComputedStyle( k );
+			return { oy: c.overflowY, g: c.flexGrow, s: c.flexShrink, pos: c.position, h: k.offsetHeight };
+		} );
+		const flow = {
+			own: { ...boxOf( el ), kids: kidsOf( el ) },
+			parent: el.parentElement ? { ...boxOf( el.parentElement ), index: [ ...el.parentElement.children ].indexOf( el ), kids: kidsOf( el.parentElement ) } : null,
+		};
 		const anchor = el.closest( 'a[href]' );
 		// The ink box of a short text glyph (a x sign drawn as the text of a button) at its own computed font, measured on a canvas 16
 		// times the size so the box is not rounded to whole pixels, for an item that asks for it (`ink`): null where the node holds a
@@ -153,6 +167,7 @@ export function factsOf( { items, props, resolveSrc } ) {
 			fade: ( el.parentElement && ( getComputedStyle( el.parentElement ).maskImage || getComputedStyle( el.parentElement ).webkitMaskImage ) ) || 'none',
 			text: ( el.textContent || '' ).trim().slice( 0, 80 ),
 			ink,
+			flow,
 			styles,
 		};
 	}

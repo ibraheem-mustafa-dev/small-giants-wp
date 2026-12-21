@@ -6,6 +6,7 @@
 // An op with no checks is written and reported `unchecked`; the census re-run measures it.
 import { clip } from './apply-family-clip.mjs';
 import { pin } from './apply-family-pin.mjs';
+import { drawerpin } from './apply-family-drawer-pin.mjs';
 import { motion } from './apply-family-motion.mjs';
 import { form } from './apply-family-form.mjs';
 import { state } from './apply-family-state.mjs';
@@ -17,6 +18,6 @@ import { link } from './apply-family-link.mjs';
 import { drawer } from './apply-family-drawer.mjs';
 import { layers, layerStack } from './apply-family-layers.mjs';
 
-export const FAMILIES = [ clip, pin, motion, state, statemotion, form, tiles, width, link, chrome, drawer, layers, layerStack ];
+export const FAMILIES = [ clip, pin, drawerpin, motion, state, statemotion, form, tiles, width, link, chrome, drawer, layers, layerStack ];
 
 export const familyProps = ( families ) => [ ...new Set( families.flatMap( ( f ) => f.props ) ) ].sort();

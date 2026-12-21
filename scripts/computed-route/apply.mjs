@@ -122,11 +122,13 @@ function patch( site, postId, ops, tmp, dry ) {
 	}
 }
 
+// The shape of one kept read: a read kept before a fact was added to lib/apply-read.mjs::factsOf (the flow of an element in its flex column) is read again.
+const DRAFT_READ_SHAPE = 'flow-1';
 // Draft reads are kept: a draft does not change between runs on the same handoff, and a page read takes seconds.
 async function draftReads( { browser, surface, widths, props, extras, cache, fresh } ) {
 	const out = {};
 	for ( const width of widths ) {
-		const key = crypto.createHash( 'sha1' ).update( JSON.stringify( [ surface.cfg.draft.url, surface.pairs, props, width, extras ] ) ).digest( 'hex' ).slice( 0, 12 );
+		const key = crypto.createHash( 'sha1' ).update( JSON.stringify( [ surface.cfg.draft.url, surface.pairs, props, width, extras, DRAFT_READ_SHAPE ] ) ).digest( 'hex' ).slice( 0, 12 );
 		const file = path.join( cache, `${ surface.name }-${ width }-${ key }.json` );
 		if ( ! fresh && fs.existsSync( file ) ) {
 			out[ width ] = JSON.parse( fs.readFileSync( file, 'utf8' ) );
