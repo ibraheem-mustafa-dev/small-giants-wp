@@ -12962,6 +12962,46 @@
     },
     {
       "slug": "sgs/counter",
+      "attr": "numberFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "number"
+      }
+    },
+    {
+      "slug": "sgs/counter",
+      "attr": "numberFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "number"
+      }
+    },
+    {
+      "slug": "sgs/counter",
+      "attr": "numberFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "number"
+      }
+    },
+    {
+      "slug": "sgs/counter",
+      "attr": "numberLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "number"
+      }
+    },
+    {
+      "slug": "sgs/counter",
+      "attr": "numberLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "number"
+      }
+    },
+    {
+      "slug": "sgs/counter",
       "attr": "padding",
       "fields": {
         "css_property": "padding",

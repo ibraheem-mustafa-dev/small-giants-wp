@@ -322,6 +322,13 @@ if ( $mobile_decls ) {
 	$scoped_css[] = sgs_emit_tier_decls( $root_sel, array( 'mobile' => $mobile_decls ) );
 }
 
+// Number typography (size, weight, family, line height, letter spacing) through the shared helper, after the native
+// size and line height above so the group wins where both are set; every unset attribute prints nothing.
+$number_typo_css = sgs_typography_css_rule( $attributes, 'number', $number_sel, '', false, false, sgs_object_attr_keys( $block ) );
+if ( '' !== $number_typo_css ) {
+	$scoped_css[] = $number_typo_css;
+}
+
 // Label typography (shared TypographyControls helper — already scoped).
 if ( '' !== $typo_css ) {
 	$scoped_css[] = $typo_css;

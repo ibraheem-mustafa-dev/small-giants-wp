@@ -72,8 +72,11 @@
 					],
 					"prefix": "number",
 					"attrMap": {
-						"css:font-size": "native:typography.fontSize",
-						"css:line-height": "native:typography.lineHeight",
+						"css:font-size": "numberFontSize",
+						"css:font-weight": "numberFontWeight",
+						"css:font-family": "numberFontFamily",
+						"css:line-height": "numberLineHeight",
+						"css:letter-spacing": "numberLetterSpacing",
 						"css:background-image": "numberColourGradient"
 					},
 					"states": {
@@ -84,7 +87,7 @@
 							}
 						}
 					},
-					"_note": "selectors.typography targets .sgs-counter__number, so the block-level typography.fontSize/lineHeight supports serialise onto this element specifically, not the wrapper — unlike quote's root-level inherited-default case. numberColourGradient (D636 Task 1b) is the text-colour gradient sibling to numberColour — background-clip:text mechanism."
+					"_note": "selectors.typography targets .sgs-counter__number, so the block-level typography.fontSize/lineHeight supports serialise onto this element specifically, not the wrapper — unlike quote's root-level inherited-default case. numberColourGradient (D636 Task 1b) is the text-colour gradient sibling to numberColour — background-clip:text mechanism. The number's own typography group (numberFontSize, numberFontWeight, numberFontFamily, numberLineHeight, numberLetterSpacing) prints after the native size and line height, so it wins where both are set; the attribute map names the group because the group is what a clone writes."
 				},
 				"label": {
 					"text": true,
@@ -299,6 +302,46 @@
 			"default": {
 				"desktop": {}
 			}
+		},
+		"numberFontSize": {
+			"type": "object",
+			"default": {},
+			"description": "The figure's font size per device ({desktop,tablet,mobile}: a number in numberFontSizeUnit, a theme size slug or a CSS length such as clamp(38px, 4.6vw, 62px)). Unset keeps the theme's size, or the block's native font size where one is saved."
+		},
+		"numberFontSizeUnit": {
+			"type": "string",
+			"default": "px",
+			"description": "Unit for the numeric values of numberFontSize."
+		},
+		"numberFontWeight": {
+			"type": "string",
+			"default": "",
+			"description": "The figure's font weight (100 to 900). Unset keeps the theme's weight."
+		},
+		"numberFontFamily": {
+			"type": "string",
+			"default": "",
+			"description": "The figure's font family: a theme font preset slug or a CSS font-family list. Unset keeps the theme's family."
+		},
+		"numberLineHeight": {
+			"type": "object",
+			"default": {},
+			"description": "The figure's line height per device ({desktop,tablet,mobile}); unitless unless numberLineHeightUnit names a unit. Unset keeps the theme's line height, or the block's native line height where one is saved."
+		},
+		"numberLineHeightUnit": {
+			"type": "string",
+			"default": "",
+			"description": "Unit for numberLineHeight (em, rem or px); empty prints the number unitless."
+		},
+		"numberLetterSpacing": {
+			"type": "object",
+			"default": {},
+			"description": "The figure's letter spacing per device ({desktop,tablet,mobile}) in numberLetterSpacingUnit. Unset keeps the theme's spacing."
+		},
+		"numberLetterSpacingUnit": {
+			"type": "string",
+			"default": "em",
+			"description": "Unit for numberLetterSpacing (em, px or rem)."
 		},
 		"labelFontFamily": {
 			"type": "string",

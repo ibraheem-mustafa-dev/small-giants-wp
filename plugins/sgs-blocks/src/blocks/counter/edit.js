@@ -70,11 +70,14 @@ export default function Edit( { attributes, setAttributes } ) {
 		style: boxPreview( attributes, previewTier, colourPalette ),
 	} );
 
-	const numberStyle = resolveTextColourPreviewStyle(
-		numberColour,
-		numberColourGradient,
-		colourVar
-	);
+	const numberStyle = {
+		...typographyPreviewStyle( attributes, 'number', previewTier ),
+		...resolveTextColourPreviewStyle(
+			numberColour,
+			numberColourGradient,
+			colourVar
+		),
+	};
 
 	const labelStyle = {
 		...typographyPreviewStyle( attributes, 'label', previewTier ),
@@ -196,21 +199,38 @@ export default function Edit( { attributes, setAttributes } ) {
 					title={ __( 'Text Styling', 'sgs-blocks' ) }
 					initialOpen={ false }
 				>
+					{ /* The figure and the label each own a typography group; the switcher picks which one the controls below edit. */ }
 					<TypographyControls
-						fontSizePresets
-						showFontFamily
-						showDecoration
-						showTransform
-						showLetterSpacing
-						showTextAlign
-						showTextWrap
-						showTextStroke
-						showTextColumns
-						showWritingMode
 						attributes={ attributes }
 						setAttributes={ setAttributes }
-						prefix="label"
-						showLineHeight={ true }
+						targets={ [
+							{
+								key: 'number',
+								label: __( 'Number', 'sgs-blocks' ),
+								prefix: 'number',
+								fontSizePresets: true,
+								showStyle: false,
+								showFontFamily: true,
+								showLetterSpacing: true,
+								showLineHeight: true,
+							},
+							{
+								key: 'label',
+								label: __( 'Label', 'sgs-blocks' ),
+								prefix: 'label',
+								fontSizePresets: true,
+								showFontFamily: true,
+								showDecoration: true,
+								showTransform: true,
+								showLetterSpacing: true,
+								showTextAlign: true,
+								showTextWrap: true,
+								showTextStroke: true,
+								showTextColumns: true,
+								showWritingMode: true,
+								showLineHeight: true,
+							},
+						] }
 					/>
 				</PanelBody>
 

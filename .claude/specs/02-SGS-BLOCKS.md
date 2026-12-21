@@ -370,6 +370,8 @@ CTAs use the `sgs/multi-button` composition slot (see Button architecture above)
 
 **Animation:** Uses Intersection Observer, so it only animates when scrolled into view. Without JavaScript it shows the final number.
 
+**Number type:** the number part has its own type group (`numberFontSize` with `numberFontSizeUnit`, `numberFontWeight`, `numberFontFamily`, `numberLineHeight` with `numberLineHeightUnit`, `numberLetterSpacing` with `numberLetterSpacingUnit`), built like the label's (`labelFont*`): all empty by default, set per device for the size, line height and letter spacing, and printed by `render.php` through `sgs_typography_css_rule` on `.sgs-counter__number` after the native size and line height so it wins. The route's Fill writes a draft number's type to these settings (`scripts/computed-route/tests/fill-counter-number-type.test.mjs`).
+
 ---
 
 ### Trust Bar (`sgs/trust-bar`)
