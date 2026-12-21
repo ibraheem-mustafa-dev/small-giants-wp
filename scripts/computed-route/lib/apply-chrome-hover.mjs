@@ -9,16 +9,20 @@ import { asideCard, ownPanel } from './apply-chrome-aside.mjs';
 
 const GLOW = /^(.*?)\s+((?:rgba?|hsla?)\([^)]*\)|#[0-9a-f]{3,8})$/i;
 
-function drawerMenu( ctx ) {
+// What the draft's hover records say of a drawer row: the label's slide (px, from a translateX) and the caret circle's single glow.
+function drawerReads( ctx ) {
 	const records = recordsOf( ctx );
-	const out = [];
 	const shift = hoverTo( records, 'transform' );
-	const px = shift && translate( shift.value );
+	const glow = hoverTo( records, 'box-shadow' );
+	return { shift, px: shift && translate( shift.value ), glow, parts: glow && singleShadow( glow.value ) && GLOW.exec( glow.value ) };
+}
+
+function drawerMenu( ctx ) {
+	const out = [];
+	const { shift, px, glow, parts } = drawerReads( ctx );
 	if ( null !== px && null !== shift ) {
 		out.push( settle( { prop: 'itemPaddingShiftHover', why: `${ ctx.target.tpl } row text shifts ${ px }px on hover (${ shift.record.id })`, saved: ctx.saved, writes: [ { attr: 'itemPaddingShiftHover', value: `${ px }px` } ], record: shift.record.id, state: 'hover' } ) );
 	}
-	const glow = hoverTo( records, 'box-shadow' );
-	const parts = glow && singleShadow( glow.value ) && GLOW.exec( glow.value );
 	if ( parts ) {
 		out.push( settle( { prop: 'caretBoxShadowHover', why: `the caret circle takes a ${ parts[ 1 ] } glow on hover (${ glow.record.id })`, saved: ctx.saved, writes: [ { attr: 'caretBoxShadowHover', value: parts[ 1 ] }, { attr: 'caretBoxShadowColourHover', value: parts[ 2 ] } ], record: glow.record.id, state: 'hover' } ) );
 	}
@@ -134,6 +138,18 @@ function iconList( ctx ) {
 	return null !== px && null !== slide && px > 0 && ! movesText( ctx.saved )
 		? [ settle( { prop: 'itemTextShiftHover', why: `${ ctx.target.tpl } list text slides ${ px }px from its bullet on hover (${ slide.record.id })`, saved: ctx.saved, writes: [ { attr: 'itemTextShiftHover', value: px } ], record: slide.record.id, state: 'hover' } ) ]
 		: [];
+}
+
+// The ids of the draft records a block's own hover rule above turns into its settings, whether or not those settings are saved
+// yet. The item card rule (lib/apply-chrome-cards.mjs::itemCardHover) leaves them out: the drawer row's label slide is
+// `itemPaddingShiftHover` (the label alone moves, the number stays in its column), and reading the same record again as the
+// whole row's hover motion moved the number too.
+export function claimedRecords( ctx ) {
+	if ( ctx.target.slot || 'sgs/nav-drawer-menu' !== ctx.block ) {
+		return [];
+	}
+	const { shift, px, glow, parts } = drawerReads( ctx );
+	return [ null !== px && null !== shift ? shift.record.id : null, parts ? glow.record.id : null ].filter( Boolean );
 }
 
 export function hoverRule( ctx ) {

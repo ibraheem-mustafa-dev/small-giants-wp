@@ -3,7 +3,7 @@
 // shift and the process steps' connector. Rules sit in apply-chrome-logo, -hover and -state; each (and -icons, a row's child icons) reads the draft's records, a
 // computed read, or the client's data file, and returns nothing for a block it does not govern.
 import { logoRule } from './apply-chrome-logo.mjs';
-import { hoverRule } from './apply-chrome-hover.mjs';
+import { claimedRecords, hoverRule } from './apply-chrome-hover.mjs';
 import { drawerHideRule, drawerLookRule } from './apply-chrome-drawer-look.mjs';
 import { drawerButtonRule, drawerGridRule } from './apply-chrome-drawer-grid.mjs';
 import { iconRule } from './apply-chrome-icons.mjs';
@@ -35,6 +35,6 @@ export const chrome = {
 		const look = drawerLookRule( ctx );
 		const pending = Object.fromEntries( look.filter( ( i ) => 'op' === i.status ).flatMap( ( i ) => i.writes ).filter( ( w ) => ! w.unset ).map( ( w ) => [ w.attr, w.value ] ) );
 		const after = Object.keys( pending ).length ? { ...ctx, saved: { ...ctx.saved, ...pending } } : ctx;
-		return [ ...look, ...drawerHideRule( ctx ), ...drawerGridRule( ctx ), ...drawerButtonRule( ctx ), ...[ drawerRowInset, logoRule, hoverRule, iconRule, stateRule, groundRule, itemCardHover, arrowHover, headingLevel ].flatMap( ( rule ) => rule( after ) ) ];
+		return [ ...look, ...drawerHideRule( ctx ), ...drawerGridRule( ctx ), ...drawerButtonRule( ctx ), ...[ drawerRowInset, logoRule, hoverRule, iconRule, stateRule, groundRule, ( c ) => itemCardHover( { ...c, claimed: new Set( claimedRecords( c ) ) } ), arrowHover, headingLevel ].flatMap( ( rule ) => rule( after ) ) ];
 	},
 };

@@ -70,7 +70,8 @@ export function itemCardHover( ctx ) {
 	if ( ! mdb.targetsOf( block ).some( ( t ) => part === t.target ) ) {
 		return [];
 	}
-	const records = hoverRecords( ctx, spanAfter( ctx ) ).filter( holdsMotion );
+	// A record the block's own hover rule already turned into a setting (ctx.claimed) is not the item's motion as well.
+	const records = hoverRecords( ctx, spanAfter( ctx ) ).filter( holdsMotion ).filter( ( r ) => ! ctx.claimed?.has( r.id ) );
 	if ( ! records.length ) {
 		return [];
 	}

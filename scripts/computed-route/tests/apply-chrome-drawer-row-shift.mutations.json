@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/apply-family-chrome.mjs",
+		"find": "( c ) => itemCardHover( { ...c, claimed: new Set( claimedRecords( c ) ) } )",
+		"replace": "( c ) => itemCardHover( c )",
+		"why": "the item card rule is not told which records the block's own hover rule took"
+	},
+	{
+		"file": "lib/apply-chrome-cards.mjs",
+		"find": ".filter( ( r ) => ! ctx.claimed?.has( r.id ) )",
+		"replace": "",
+		"why": "the item card rule reads a claimed record again"
+	},
+	{
+		"file": "lib/apply-chrome-hover.mjs",
+		"find": "[ null !== px && null !== shift ? shift.record.id : null, parts ? glow.record.id : null ].filter( Boolean )",
+		"replace": "[ parts ? glow.record.id : null ].filter( Boolean )",
+		"why": "the label slide record is not claimed"
+	},
+	{
+		"file": "lib/apply-chrome-hover.mjs",
+		"find": "if ( ctx.target.slot || 'sgs/nav-drawer-menu' !== ctx.block ) {",
+		"replace": "if ( ctx.target.slot ) {",
+		"why": "every block claims the drawer menu's records"
+	}
+]
