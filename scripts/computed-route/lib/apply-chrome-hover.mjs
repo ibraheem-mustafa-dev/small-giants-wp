@@ -6,6 +6,7 @@ import { hoverTo, recordsOf, rotation, scaleOf, settle, translate } from './appl
 import { rowIndentOff } from './apply-chrome-rows.mjs';
 import { singleShadow } from './apply-chrome-cards.mjs';
 import { asideCard, ownPanel } from './apply-chrome-aside.mjs';
+import { parseColour, toHex } from './normalise.mjs';
 
 const GLOW = /^(.*?)\s+((?:rgba?|hsla?)\([^)]*\)|#[0-9a-f]{3,8})$/i;
 
@@ -72,8 +73,11 @@ function megaPanel( ctx ) {
 	arrow && add( 'drawerCardLinkShiftHover', translate( arrow.t.value ), arrow.r );
 	const fade = ownRows && group.find( ( r ) => describes( r, /arrowIcon/ ) && hoverTo( [ r ], 'opacity' ) );
 	if ( fade && ! hoverTo( [ fade ], 'color' ) ) {
-		// The record gives opacity only: the arrow keeps its own colour (the row's text colour, or the colour set for it) and reaches full opacity.
-		const keep = ctx.saved.drawerLinkTrailingColour || ctx.saved.drawerLinkLabelColour;
+		// The record gives opacity only: the arrow keeps its own colour (the row's text colour, or the colour set for it) and reaches full opacity,
+		// so a resting colour that carries the arrow's fade (`#2C3E5066`) is kept without it.
+		const rest = ctx.saved.drawerLinkTrailingColour || ctx.saved.drawerLinkLabelColour;
+		const faded = rest && parseColour( rest );
+		const keep = faded && faded.a < 1 ? toHex( { ...faded, a: 1 } ) : rest;
 		if ( keep ) {
 			const writes = [ ...( 'arrow' === ctx.saved.drawerLinkTrailingIcon ? [] : [ { attr: 'drawerLinkTrailingIcon', value: 'arrow' } ] ), { attr: 'drawerLinkTrailingColourHover', value: keep } ];
 			out.push( settle( { prop: 'drawerLinkTrailingColourHover', why: `${ ctx.target.tpl } the row arrow goes from 40% to full opacity on hover (${ fade.id }) in its own colour ${ keep }`, saved: ctx.saved, writes, record: fade.id, state: 'hover' } ) );

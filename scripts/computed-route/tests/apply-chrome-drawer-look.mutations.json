@@ -364,5 +364,11 @@
 		"find": "return [ ...looks, ...refused.map(",
 		"replace": "return [ ...looks, ...[].map(",
 		"why": "the rule reports no refusal"
+	},
+	{
+		"file": "lib/apply-chrome-hover.mjs",
+		"find": "const keep = faded && faded.a < 1 ? toHex( { ...faded, a: 1 } ) : rest;",
+		"replace": "const keep = rest;",
+		"why": "the arrow's hover colour keeps its resting fade"
 	}
 ]

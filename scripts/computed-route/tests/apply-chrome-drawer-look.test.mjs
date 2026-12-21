@@ -180,7 +180,7 @@ test( 'NEGATIVE: a stacked card needs a picture as wide as the card, a worded ta
 // Every other drawer setting the framework database places on a located part: a card whose pieces the skeleton names by slot (its
 // picture and tag, its words), a link row ending in a faded arrow, with the type, corners, padding and gap the copy writes inline.
 const db = openDb();
-const named = ( aside ) => [ { id: 'drawer', nodes: flatten( [ { b: 'sgs/nav-drawer', t: '108', c: [ panel( 'about', [ { b: 'sgs/mega-aside', t: '139', c: aside }, { b: 'sgs/mega-group', t: '149' } ] ) ] } ] ) } ];
+const named = ( aside ) => [ { id: 'drawer', nodes: flatten( [ { b: 'sgs/nav-drawer', t: '108', c: [ panel( 'about', [ { b: 'sgs/mega-aside', t: '139', c: aside }, { b: 'sgs/mega-group', t: '149' } ] ), panel( 'sectors', [ { b: 'sgs/card-grid', t: '158' } ] ) ] } ] ) } ];
 const SLOTS = [ { t: '140', slot: 'media + tag' }, { t: '144', slot: 'title, desc, arrow' } ];
 const TAG = 'position: absolute; font-family: var(--heading); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 12px;';
 const placedInv = [
@@ -250,4 +250,12 @@ test( 'NEGATIVE: a part reads the side its layout runs on, the text style a box 
 	assert.equal( held.drawerCardTitleFontFamily, 'var(--heading)', 'the family the box holding the title states' );
 	assert.equal( 'drawerLinkPaddingY' in placed( { inventory: edit( 'Root/151#0', () => ( { attrs: { style: 'border-radius: 14px; padding: 13px 10px 9px;' } } ) ) } ), false, 'one vertical padding cannot hold a different top and bottom' );
 	assert.equal( Object.keys( placed() ).some( ( k ) => /Hover$/.test( k ) ), false, 'a hover setting is read only from its hover record' );
+} );
+
+test( 'MUST FAIL: the row arrow\'s hover colour is its resting colour without the resting fade (the hover brings it to full opacity)', () => {
+	const run = ( inv ) => chrome.decide( { ...placedCtx( { inventory: inv } ), draft: {}, live: {}, aux: {}, recordsIndex: recordIndex( ROW_HOVERS, 'D' ), target: { tpl: 'Root/85#0', key: 'k', ref: 'k', owns: [] }, all: { blocks: {} } } );
+	const hover = ( inv ) => run( inv ).find( ( i ) => 'drawerLinkTrailingColourHover' === i.prop )?.writes.find( ( w ) => 'drawerLinkTrailingColourHover' === w.attr )?.value;
+	assert.equal( run( placedInv ).find( ( i ) => 'drawerLinkTrailingColour' === i.prop )?.writes[ 0 ].value, '#2C3E5066', 'at rest the arrow is faded' );
+	assert.equal( hover( placedInv ), '#2C3E50', 'on hover it is not' );
+	assert.equal( hover( edit( 'Root/156#0', () => ( { attrs: { style: '' } } ) ) ), '#2C3E50', 'NEGATIVE: an unfaded arrow keeps its colour' );
 } );
