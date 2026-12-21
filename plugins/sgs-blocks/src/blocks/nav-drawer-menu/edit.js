@@ -744,6 +744,19 @@ export default function Edit( { attributes, setAttributes, name } ) {
 								showLetterSpacing: true,
 							},
 							{
+								key: 'itemTrailingIcon',
+								label: __(
+									'Trailing icon (text glyph)',
+									'sgs-blocks'
+								),
+								prefix: 'itemTrailingIcon',
+								showSize: false,
+								showWeight: false,
+								showStyle: false,
+								showLineHeight: false,
+								showFontFamily: true,
+							},
+							{
 								key: 'drillBack',
 								label: __(
 									'Back button (drill-down)',

@@ -1,8 +1,8 @@
 <?php
 /**
- * Standalone runner for the nav drawer's itemTrailingIconPosition and the accordion expander height
- * (includes/nav-drawer-menu-parity-css.php). Unset gives no new CSS (negative control); 'row-end' and
- * itemMinHeight give the new rules.
+ * Standalone runner for the nav drawer's itemTrailingIconPosition, itemTrailingIconFontFamily and the
+ * accordion expander height (includes/nav-drawer-menu-parity-css.php). Unset gives no new CSS (negative
+ * control); 'row-end', a font family and itemMinHeight give the new rules; an unsafe font family is refused.
  *
  * Run: php plugins/sgs-blocks/tests/php/run-nav-drawer-trailing-position-standalone.php
  * Exits 1 on any failure.
@@ -17,6 +17,12 @@ declare( strict_types=1 );
 
 if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', dirname( __DIR__, 2 ) . '/' );
+}
+// A theme font preset the font family sanitiser can turn into its preset variable.
+if ( ! function_exists( 'wp_get_global_settings' ) ) {
+	function wp_get_global_settings( $path = array() ) {
+		return array( 'theme' => array( array( 'slug' => 'body', 'fontFamily' => 'Karla, sans-serif' ) ) );
+	}
 }
 $inc = dirname( __DIR__, 2 ) . '/includes/';
 require_once $inc . 'helpers-tokens.php';
@@ -64,6 +70,17 @@ ok( false !== strpos( $ring, '#u1{--sgs-ndm-trail-w:40px;}' ) && false !== strpo
 
 $min = sgs_nav_drawer_menu_parity_css( array( 'itemMinHeight' => array( 'desktop' => '72', 'mobile' => '72' ) ), $scope, $link );
 ok( false !== strpos( $min, '#u1 .sgs-nav-drawer-menu__accordion-summary:not(.sgs-nav-drawer-menu__accordion-summary--row){height:72px' ), 'itemMinHeight gives the expander the link height' );
+
+// itemTrailingIconFontFamily: opt-in, only on the trailing icon, through the shared font family sanitiser.
+ok( false === strpos( $base, 'font-family' ), 'unset itemTrailingIconFontFamily prints no font-family' );
+ok( $base === sgs_nav_drawer_menu_parity_css( array( 'itemTrailingIconFontFamily' => '' ), $scope, $link ), 'an empty itemTrailingIconFontFamily equals unset output' );
+$fam = sgs_nav_drawer_menu_parity_css( array( 'itemTrailingIconFontFamily' => 'body' ), $scope, $link );
+ok( false !== strpos( $fam, '#u1 .sgs-nav-drawer-menu__trailing-icon{font-family:var(--wp--preset--font-family--body);}' ), 'a preset slug prints its preset variable on the trailing icon' );
+$list = sgs_nav_drawer_menu_parity_css( array( 'itemTrailingIconFontFamily' => '"Open Sans", sans-serif' ), $scope, $link );
+ok( false !== strpos( $list, '.sgs-nav-drawer-menu__trailing-icon{font-family:"Open Sans", sans-serif;}' ), 'a CSS font list is kept' );
+$bad = sgs_nav_drawer_menu_parity_css( array( 'itemTrailingIconFontFamily' => 'x;}body{display:none' ), $scope, $link );
+ok( false === strpos( $bad, ';}body' ) && false === strpos( $bad, '{display:none' ) && false === strpos( $bad, '}body{' ), 'an unsafe font family cannot break out of the rule' );
+ok( false === strpos( sgs_nav_drawer_menu_parity_css( array( 'itemTrailingIconFontFamily' => 'var(--x;}' ), $scope, $link ), '--x;}' ), 'an unclosed var() reference is refused' );
 
 echo "\n$pass passed, $fail failed\n";
 exit( $fail > 0 ? 1 : 0 );

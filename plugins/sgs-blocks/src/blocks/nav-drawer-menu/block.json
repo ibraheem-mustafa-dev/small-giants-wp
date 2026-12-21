@@ -551,9 +551,10 @@
 					"prefix": "",
 					"attrMap": {
 						"css:color": "itemTrailingIconColour",
-						"css:font-size": "itemTrailingIconSize"
+						"css:font-size": "itemTrailingIconSize",
+						"css:font-family": "itemTrailingIconFontFamily"
 					},
-					"_note": "G-7, 2026-09-28: a per-item trailing glyph (.sgs-nav-drawer-menu__trailing-icon) after ANY row's label, independent of the accordion expander. The glyph CHOICE is per-item (itemTrailingIcons, a map keyed by item identifier); colour and size are block-level, matching the badge/ornament split. Unset colour inherits currentColor."
+					"_note": "G-7, 2026-09-28: a per-item trailing glyph (.sgs-nav-drawer-menu__trailing-icon) after ANY row's label, independent of the accordion expander. The glyph CHOICE is per-item (itemTrailingIcons, a map keyed by item identifier); colour, size and font family are block-level, matching the badge/ornament split. Unset colour inherits currentColor; unset font family inherits the row label's font (a typed text glyph such as an arrow takes its shape from that font)."
 				},
 				"mega-body": {
 					"label": "Mega panel body",
@@ -1875,6 +1876,11 @@
 			"type": "object",
 			"default": {},
 			"description": "G-7. Per-tier icon box size ({desktop,tablet,mobile}), same shape as itemOrnamentSize. Empty keeps the 10px default."
+		},
+		"itemTrailingIconFontFamily": {
+			"type": "string",
+			"default": "",
+			"description": "The font family of every row's trailing icon (block-level). It changes the shape of a text glyph icon (icon source 'emoji', such as a typed arrow); an SVG or icon-library icon ignores it. A theme font preset slug or a CSS font list, sanitised by sgs_font_family_sanitise(). '' inherits the row label's font."
 		},
 		"itemTrailingIconPosition": {
 			"type": "string",
