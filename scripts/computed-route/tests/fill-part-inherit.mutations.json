@@ -1,0 +1,128 @@
+[
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "\t\t\t\treturn { value: written.value, source: 'part-written' };",
+		"replace": "\t\t\t\treturn { value: undefined, source: 'part-written' };",
+		"why": "the written part gives the slot no value, so the stale root value stands"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "( undefined === ownAbove || written.depth >= ownAbove.depth )",
+		"replace": "( undefined === ownAbove )",
+		"why": "a written part never beats a stylesheet part above the slot"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "( undefined === ownAbove || written.depth >= ownAbove.depth )",
+		"replace": "( undefined === ownAbove || written.depth > ownAbove.depth )",
+		"why": "a write on the same part as the stylesheet's paint loses to the stylesheet"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "\t\t\tif ( undefined !== ownHere ) {",
+		"replace": "\t\t\tif ( false && undefined !== ownHere ) {",
+		"why": "the slot's own stylesheet paint is no longer the baseline"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "uncalibratedPainted( cal, slot, prop ) ? undefined : partWritten(",
+		"replace": "false ? undefined : partWritten(",
+		"why": "an element calibration never measured is judged against the written part"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "INHERITED.includes( prop ) && ! slot.includes( '::' ) ) {",
+		"replace": "INHERITED.includes( prop ) ) {",
+		"why": "a painted layer reads the inherited-property baseline"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "! layer && INHERITED.includes( prop ) && recordPartPaint(",
+		"replace": "false && recordPartPaint(",
+		"why": "a written part's value is never recorded"
+	},
+	{
+		"file": "lib/fill-part-inherit.mjs",
+		"find": "undefined !== draft[ width ] && undefined === held[ width ] && ( held[ width ] = draft[ width ] );",
+		"replace": "undefined !== draft[ width ] && ( held[ width ] = draft[ width ] );",
+		"why": "a later write replaces the value a part was first written as"
+	},
+	{
+		"file": "lib/fill-part-inherit.mjs",
+		"find": "'string' === typeof p && '' !== p && ! p.includes( '::' )",
+		"replace": "'string' === typeof p && ! p.includes( '::' )",
+		"why": "a root-painting setting is recorded as a part"
+	},
+	{
+		"file": "lib/fill-part-inherit.mjs",
+		"find": ".map( LOOSE );\n}",
+		"replace": ";\n}",
+		"why": "the painted path keeps its :nth-of-type steps, so a setting painting every item is recorded for one"
+	},
+	{
+		"file": "lib/fill-part-inherit.mjs",
+		"find": "for ( let depth = steps.length - 1; depth >= 1; depth-- ) {",
+		"replace": "for ( let depth = steps.length; depth >= 1; depth-- ) {",
+		"why": "a part reads its own written value as the one above it"
+	},
+	{
+		"file": "lib/fill-part-inherit.mjs",
+		"find": "const held = st.shownParts?.get( `${ index }|${ prop }` );",
+		"replace": "const held = [ ...( st.shownParts?.entries() || [] ) ].find( ( [ k ] ) => k.endsWith( `|${ prop }` ) )?.[ 1 ];",
+		"why": "another node's written part reaches this node"
+	},
+	{
+		"file": "lib/fill-part-inherit.mjs",
+		"find": "return { value: fs ? `${ Math.round( ( parseFloat( v ) / fs ) * ownFontPx * 100 ) / 100 }px` : v, depth };",
+		"replace": "return { value: v, depth };",
+		"why": "a line height below a written part is not carried as its ratio"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "\t\t\treturn { value: v, depth: i };",
+		"replace": "\t\t\treturn undefined;",
+		"why": "the nearest stylesheet part above a slot is no longer read"
+	},
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "\t\t\tpartsAbove( rec.targets, target ).filter( ( t ) => ! turned.has( t ) ).forEach( judgeAhead );",
+		"replace": "",
+		"why": "a part listed after the part below it is judged on its turn, after the part below it"
+	},
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "ahead.has( target ) ? 'rest' : null );",
+		"replace": "null );",
+		"why": "a part judged ahead is judged again on its turn"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "\t\tif ( ! inPass( prop ) || boxed.has( prop ) ) {",
+		"replace": "\t\tif ( boxed.has( prop ) ) {",
+		"why": "a pass answers every property"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "inPass( p ) && settled( st, rec, ref, { slot, property: p, value: String( valueAt( snaps[ w ], p ) ), widths: [ Number( w ) ], reason: 'not-painted', detail: `at ${ w }: ${ notPaintedWhy(",
+		"replace": "settled( st, rec, ref, { slot, property: p, value: String( valueAt( snaps[ w ], p ) ), widths: [ Number( w ) ], reason: 'not-painted', detail: `at ${ w }: ${ notPaintedWhy(",
+		"why": "a not-painted row is stated by both passes"
+	},
+	{
+		"file": "lib/fill-part-inherit.mjs",
+		"find": "mine.startsWith( `${ LOOSE( t.slot ) } > ` )",
+		"replace": "mine.startsWith( LOOSE( t.slot ) )",
+		"why": "a sibling whose name starts the same is a part above"
+	},
+	{
+		"file": "lib/fill-part-inherit.mjs",
+		"find": ".sort( ( a, b ) => STEPS( a.slot ).length - STEPS( b.slot ).length )",
+		"replace": ".sort( ( a, b ) => STEPS( b.slot ).length - STEPS( a.slot ).length )",
+		"why": "the parts above a target come deepest first"
+	},
+	{
+		"file": "lib/fill-prop.mjs",
+		"find": "&& ! writtenAbove &&",
+		"replace": "&&",
+		"why": "an element equal through the part written above it is asked of another slot that differs"
+	}
+]

@@ -19,6 +19,7 @@ import { elementContext } from './fill-held.mjs';
 import { ITEM_PROPS, nodeItemPaint } from './fill-parent-item.mjs';
 import { hostValue } from './fill-host-paint.mjs';
 import { parentPresetPaint, parentPartPaint } from './fill-parent-preset.mjs';
+import { partWritten } from './fill-part-inherit.mjs';
 
 export const GAP_PROPS = [ 'row-gap', 'column-gap' ];
 
@@ -268,18 +269,22 @@ export function ownPaint( cal, slot, w, prop, fs ) {
 }
 
 // The block's own paint of an inherited property on the nearest part that holds the slot's element and sets one (a glyph inside
-// an icon's shape inherits the shape's colour, not the colour the block's root shows). The root is not a part here: what the
-// root shows is the node's shown value. Undefined where no part between the root and the slot sets one.
-export function partOwnPaint( cal, slot, w, prop, fs ) {
+// an icon's shape inherits the shape's colour, not the colour the block's root shows), as { value, depth } where depth is the number
+// of steps of that part's path. The root is not a part here: what the root shows is the node's shown value. Undefined where no part
+// between the root and the slot sets one.
+export function partOwnPaintAt( cal, slot, w, prop, fs ) {
 	const steps = String( slot ?? '' ).split( /\s*>\s*/ ).filter( Boolean );
 	for ( let i = steps.length - 1; i >= 1; i-- ) {
 		const v = ownPaint( cal, steps.slice( 0, i ).join( ' > ' ), w, prop, fs );
 		if ( undefined !== v ) {
-			return v;
+			return { value: v, depth: i };
 		}
 	}
 	return undefined;
 }
+
+// The value alone of partOwnPaintAt.
+export const partOwnPaint = ( cal, slot, w, prop, fs ) => partOwnPaintAt( cal, slot, w, prop, fs )?.value;
 
 // The value a flex-only property (flex-wrap, flex-direction) paints once the block's layout is flex, for an element whose
 // calibrated default paint is no flex container: its computed value there is the CSS initial (a block reads `nowrap`, `row`),
@@ -317,17 +322,19 @@ export function baselineFn( st, rec, cal, prop, ownFontPx = () => undefined ) {
 		const r = at( slot, w );
 		return 'parent-preset' === r.source ? r.value : undefined;
 	};
+	// The source of the answer at a slot and width (BASELINE_SOURCES), or null.
+	value.sourceAt = ( slot, w ) => at( slot, w ).source;
 	return value;
 }
 
-// The names a baseline's source takes: what a block above paints on the node (parent-preset), the block's own stylesheet paint, the theme's style for the element, the node's own
+// The names a baseline's source takes: what a block above paints on the node (parent-preset), the block's own stylesheet paint, the value Fill wrote on a part above the slot (part-written, lib/fill-part-inherit.mjs), the theme's style for the element, the node's own
 // element (for a part), the parent's shown value, what the host surface's menu passes to a panel mounted in it
 // (lib/fill-host-paint.mjs), the painting setting's flex default, what the parent block paints on every
 // child's root as a flex item (lib/fill-parent-item.mjs), the calibration fixture's unstyled
 // value, the calibrated default paint, the page gutter (lib/fill-gutter.mjs::gutterBaseline's substitute), what a setting
 // the node holds paints there as calibration read it (contextBaseline), and the text colour the node shows, for a property that
 // follows it (contextBaseline).
-export const BASELINE_SOURCES = [ 'parent-preset', 'block-own', 'theme', 'own-element', 'parent', 'host', 'flex-default', 'parent-item', 'fixture-unstyled', 'calibrated-default', 'page-gutter', 'held-setting', 'own-colour' ];
+export const BASELINE_SOURCES = [ 'parent-preset', 'block-own', 'part-written', 'theme', 'own-element', 'parent', 'host', 'flex-default', 'parent-item', 'fixture-unstyled', 'calibrated-default', 'page-gutter', 'held-setting', 'own-colour' ];
 
 // The display the clone shows on each element of a node, recorded as Fill resolves `display` (it is the first property an
 // element resolves, lib/fill-read.mjs::PROPS): `shownAt( width )` where the caller knows it (the draft's value where it was
@@ -417,9 +424,19 @@ export function baselineSourceFn( st, rec, cal, prop, ownFontPx = () => undefine
 			if ( undefined !== preset ) {
 				return { value: preset, source: 'parent-preset' };
 			}
-			const own = ownPaint( cal, slot, w, prop, fs ) ?? partOwnPaint( cal, slot, w, prop, fs );
-			if ( undefined !== own ) {
-				return { value: own, source: 'block-own' };
+			const ownHere = ownPaint( cal, slot, w, prop, fs );
+			if ( undefined !== ownHere ) {
+				return { value: ownHere, source: 'block-own' };
+			}
+			// A part above the slot that Fill wrote the property on shows that value to the slot (lib/fill-part-inherit.mjs), unless a nearer
+			// part of the block's own stylesheet sets one. An element calibration never measured is left to the setting that paints it (below).
+			const ownAbove = partOwnPaintAt( cal, slot, w, prop, fs );
+			const written = uncalibratedPainted( cal, slot, prop ) ? undefined : partWritten( { st, index: rec.index, prop, slot, width: w, ownFontPx: fs } );
+			if ( undefined !== written && ( undefined === ownAbove || written.depth >= ownAbove.depth ) ) {
+				return { value: written.value, source: 'part-written' };
+			}
+			if ( undefined !== ownAbove ) {
+				return { value: ownAbove.value, source: 'block-own' };
 			}
 			if ( page.own( prop ) ) {
 				return { value: page.value( prop, w, fs ), source: 'theme' };

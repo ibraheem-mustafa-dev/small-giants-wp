@@ -591,7 +591,10 @@ function resolveOne( ctx ) {
 			// that paints its own value of it (an icon shape's colour) breaks that inheritance: the draft's value is then asked of
 			// the next slot, and only where no slot differs is the property equal.
 			const differs = ( next ) => Object.keys( tiersDiffering( prop, draft, ( w ) => baseline( next, w ), ( w ) => defaultPaint( calibration, next, w, prop ), contextOf, () => null ) ).length > 0;
-			if ( INHERITED.includes( prop ) && slots.slice( slots.indexOf( slot ) + 1 ).some( differs ) ) {
+			// A part above this element that Fill wrote as the draft's value (baseline source `part-written`, lib/fill-part-inherit.mjs) is the
+			// reason the element shows it: there is nothing to ask of another slot.
+			const writtenAbove = Object.keys( draft ).length > 0 && Object.keys( draft ).every( ( w ) => 'part-written' === baseline.sourceAt?.( slot, Number( w ) ) );
+			if ( INHERITED.includes( prop ) && ! writtenAbove && slots.slice( slots.indexOf( slot ) + 1 ).some( differs ) ) {
 				continue;
 			}
 			// A root read that is a part of the block at once (lib/fill-part-pairing.mjs::rootPartFor: the draft's icon disc is the

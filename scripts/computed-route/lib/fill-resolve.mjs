@@ -43,6 +43,7 @@ import { json, makeState, snapsOf, planSpacing, listLostSpacing, baselineSourceF
 import { menuPaints } from './fill-host-paint.mjs';
 import { MEGA_ALIGN } from './fill-mega-align.mjs';
 import { fillElement, unmapped } from './fill-resolve-element.mjs';
+import { partsAbove } from './fill-part-inherit.mjs';
 import { completePaint } from './css-families.mjs';
 import { makeSettle } from './fill-held.mjs';
 import { partWideWrites } from './fill-ancestor.mjs';
@@ -410,22 +411,50 @@ export function fillTree( opts ) {
 		if ( null !== rec.parent && hasRow( st.nodes[ rec.parent ].node ) ) {
 			continue;
 		}
-		for ( const target of rec.targets ) {
+		// What each target is read as: its snaps, or null for a part that is not read or not calibrated (each is reported once).
+		const prepared = new Map();
+		const prepare = ( target ) => {
+			if ( prepared.has( target ) ) {
+				return prepared.get( target );
+			}
+			prepared.set( target, null );
 			// The mark read at the block's leading layer takes the host's flex gap as its space to the words (lib/fill-leading-gap.mjs).
 			const host = LEADING_LAYER === target.slot ? rec.targets.find( ( t ) => '' === t.slot ) : null;
 			const asRead = host ? leadingGap( snapsOf( st, target.id ), snapsOf( st, host.id ) ) : snapsOf( st, target.id );
 			if ( ! Object.keys( asRead ).length ) {
-				continue;
+				return null;
 			}
 			// An em-box glyph part's font size is its drawn svg's width (lib/fill-em-glyph.mjs).
 			const em = emGlyphSize( { block: rec.name, slot: target.slot, snaps: asRead } );
-			const snaps = em.snaps;
 			st.out.notes?.push( ...em.notes.map( ( n ) => `${ ref } ${ rec.name } ${ target.slot }: ${ n }` ) );
 			if ( ! knownPaths( cal ).map( LOOSE ).includes( LOOSE( target.slot ) ) ) {
 				unmapped( st, rec, ref, { slot: target.slot, property: '(element)', value: json( target.finder ), reason: `unmapped-element: ${ rec.name } path "${ target.slot }" is not a calibrated element` } );
+				return null;
+			}
+			prepared.set( target, em.snaps );
+			return em.snaps;
+		};
+		// A part's inherited text properties are what the parts below it inherit (lib/fill-part-inherit.mjs), so they are judged before
+		// any part below it is: a part the skeleton lists after a part below it takes its inherited pass ahead of that part's turn (the
+		// shallowest first: every part above a part is above the part below it too), and its own turn then judges the rest. Every other
+		// order is the skeleton's own.
+		const ahead = new Set();
+		const turned = new Set();
+		const judgeAhead = ( target ) => {
+			if ( turned.has( target ) || ahead.has( target ) || ! prepare( target ) ) {
+				return;
+			}
+			ahead.add( target );
+			fillElement( st, rec, ref, cal, target, prepare( target ), null, 'inherited' );
+		};
+		for ( const target of rec.targets ) {
+			const snaps = prepare( target );
+			if ( ! snaps ) {
 				continue;
 			}
-			fillElement( st, rec, ref, cal, target, snaps );
+			partsAbove( rec.targets, target ).filter( ( t ) => ! turned.has( t ) ).forEach( judgeAhead );
+			fillElement( st, rec, ref, cal, target, snaps, null, ahead.has( target ) ? 'rest' : null );
+			turned.add( target );
 			for ( const layer of PSEUDO_LAYERS.filter( ( l ) => Object.values( snaps ).some( ( s ) => s.pseudo?.[ l ] ) ) ) {
 				if ( ! knownPaths( cal ).map( LOOSE ).includes( LOOSE( `${ target.slot }${ layer }` ) ) ) {
 					unmapped( st, rec, ref, { slot: `${ target.slot }${ layer }`, property: '(pseudo layer)', value: `content ${ Object.values( snaps ).find( ( s ) => s.pseudo?.[ layer ] ).pseudo[ layer ].content }`, reason: `unmapped-element: the draft paints ${ layer } on "${ target.slot }" and ${ rec.name } has no calibrated ${ layer } there` } );

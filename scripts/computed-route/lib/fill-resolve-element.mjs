@@ -35,6 +35,7 @@ import { nodeItemPaint } from './fill-parent-item.mjs';
 import { autoMargins, placedBy, SELF_PROPS } from './fill-auto-centre.mjs';
 import { GAP_PROPS, gapAgreement, pairedGap, textPartFirst, RADIUS_CORNERS, mergedRadius, valueText, json, alternateSlots, baselineFn, baselineSourceFn, equalBaseline, ledgerView, gapTarget, draftOf, recordDisplay } from './fill-resolve-state.mjs';
 import { reachesChildren } from './fill-parent-preset.mjs';
+import { recordPartPaint } from './fill-part-inherit.mjs';
 import { echoFollowers, colourEcho, holdEchoedColour, echoRecord } from './fill-colour-echo.mjs';
 import { sizeByInk, insetByInk, tileIsOwnPart } from './fill-glyph-ink.mjs';
 
@@ -191,8 +192,12 @@ export function ownerKeeps( st, rec, ref, target, prop, w, settingSlot, words = 
 	return keep === here;
 }
 
-// One element's properties at one slot, every one that differs. layer: '::before' | '::after' for a painted pseudo layer.
-export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
+// One element's properties at one slot, every one that differs. layer: '::before' | '::after' for a painted pseudo layer. pass: null
+// for every property, 'inherited' for the inherited text properties alone (lib/calibrate-props.mjs::INHERITED), which a part
+// judged ahead of its turn gives the parts below it (lib/fill-resolve.mjs::fillTree), or 'rest' for the others, which that
+// part's turn then judges, so a pass answers each property once.
+export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pass = null ) {
+	const inPass = ( p ) => ! pass || ( 'inherited' === pass ) === INHERITED.includes( p );
 	// A part drawn only below the block's own breakpoint takes its read at every tier up to the one holding that breakpoint.
 	const drawn = snaps;
 	snaps = belowBreakpointReads( { db: st.db, block: rec.name, attributes: st.flat[ rec.index ]?.attributes, snaps, readWidths: READ_WIDTHS } );
@@ -241,7 +246,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		// A root's flex-item value is judged against what its parent block paints on every child (lib/fill-parent-item.mjs).
 		const item = '' === target.slot ? nodeItemPaint( st.nodes, st.calFor, rec, p, Number( w ) ) : undefined;
 		if ( undeclaredInitial( p, valueAt( snaps[ w ], p ), declaredAll?.[ w ]?.[ target.id ] ?? null, item ?? defaultPaint( cal, target.slot, Number( w ), p ) ) ) {
-			settled( st, rec, ref, { slot, property: p, value: String( valueAt( snaps[ w ], p ) ), widths: [ Number( w ) ], reason: 'not-painted', detail: `at ${ w }: ${ p } is its initial value, nothing in the draft's code declares it and the block's own default look paints the same, so the block's own layout stands` } );
+			inPass( p ) && settled( st, rec, ref, { slot, property: p, value: String( valueAt( snaps[ w ], p ) ), widths: [ Number( w ) ], reason: 'not-painted', detail: `at ${ w }: ${ p } is its initial value, nothing in the draft's code declares it and the block's own default look paints the same, so the block's own layout stands` } );
 			( initials[ p ] ??= {} )[ w ] = valueAt( snaps[ w ], p );
 			return false;
 		}
@@ -255,12 +260,12 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		if ( cloneGapPaints( cal, target.slot, Number( w ), p ) && ! ( Number.isInteger( snaps[ w ].layoutChildren ) && snaps[ w ].layoutChildren < 2 ) ) {
 			return true;
 		}
-		settled( st, rec, ref, { slot, property: p, value: String( valueAt( snaps[ w ], p ) ), widths: [ Number( w ) ], reason: 'not-painted', detail: `at ${ w }: ${ notPaintedWhy( p, snaps[ w ].styles || {}, snaps[ w ] ) }` } );
+		inPass( p ) && settled( st, rec, ref, { slot, property: p, value: String( valueAt( snaps[ w ], p ) ), widths: [ Number( w ) ], reason: 'not-painted', detail: `at ${ w }: ${ notPaintedWhy( p, snaps[ w ].styles || {}, snaps[ w ] ) }` } );
 		return false;
 	} ) ) ] ) );
 	const gapProp = {};
 	// The side margins the draft's box leaves room for (lib/fill-auto-centre.mjs): written as `auto` on the root, never settled as the used size.
-	const autoM = layer ? null : autoMargins( { st, rec, target, snaps, cal } );
+	const autoM = layer || 'inherited' === pass ? null : autoMargins( { st, rec, target, snaps, cal } );
 	autoM && '' === target.slot && ( ( st.autoMargins ??= new Map() ).set( target.id, autoM ), ( st.autoHeld ??= new Map() ).set( target.id, { 'margin-left': new Set(), 'margin-right': new Set(), 'margin-top': new Set(), 'margin-bottom': new Set() } ) );
 	// Four equal corner radii are read as the one `border-radius` they make, unless the ledger decides one of the corners.
 	const radius = layer ? null : mergedRadius( allDrafts );
@@ -273,7 +278,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		RADIUS_CORNERS.forEach( ( c ) => delete allDrafts[ c ] );
 	}
 	// A decorative layer's stacking, anchor and sides-drawn size are written from the code the applier shares (lib/layer-box.mjs).
-	const boxed = layer ? new Set() : fillLayerBox( { st, rec, ref, target, snaps, apply } );
+	const boxed = layer || 'inherited' === pass ? new Set() : fillLayerBox( { st, rec, ref, target, snaps, apply } );
 	// A block reading the element its parent reads leaves the box look to the parent (lib/fill-shared-element.mjs).
 	const parentBox = ! layer && parentDrawsBox( st, rec, target );
 	// The padding a block above already wrote on its part round this element (lib/fill-shared-element.mjs::ancestorPartHolds).
@@ -285,7 +290,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 	const defers = layer ? null : rootDefersTo( cal, rec, target );
 	// A link drawn with no line whose underline grows on hover is the block's `sweep` underline (lib/fill-underline-sweep.mjs): the
 	// one write answers its text-decoration-line, and the gradient it grows from is the setting's own, so it is left out below.
-	const found = layer ? null : sweepResult( { db: st.db, cal, block: rec.name, slot, snaps, reads: { ...st.reads, declared: declaredAll }, id: target.id } );
+	const found = layer || 'inherited' === pass ? null : sweepResult( { db: st.db, cal, block: rec.name, slot, snaps, reads: { ...st.reads, declared: declaredAll }, id: target.id } );
 	// The write goes through the same owner check as every other write: a setting another element of the block already wrote
 	// with another value is a conflict row, not replaced. Only a sweep whose write is kept holds the looks below: a setting never
 	// written holds nothing.
@@ -306,7 +311,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		return;
 	}
 	for ( const prop of merged ? [ ...ids.filter( ( p ) => ! RADIUS_CORNERS.includes( p ) ), 'border-radius' ] : ids ) {
-		if ( boxed.has( prop ) ) {
+		if ( ! inPass( prop ) || boxed.has( prop ) ) {
 			continue;
 		}
 		if ( sweep && ( 'text-decoration-line' === prop || 'background-image' === prop ) ) {
@@ -658,6 +663,8 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 				res.writes = tokenWrites( st, target, prop, draft, res.writes, fontPx ).filter( ( w ) => ownerKeeps( st, rec, ref, target, prop, w, res.slot, words.has( w.attr ), bare ) );
 				apply( st, rec, ref, target, prop, { ...res, readSlot: slot, answers: answeredWidths( prop, draft, res ) }, res.slot );
 				res.writes.forEach( ( w ) => recordOwner( st, rec, target, prop, w.attr, target.slot === res.slot, words.has( w.attr ), bare ) );
+				// The parts below the ones this setting paints inherit what it wrote (lib/fill-part-inherit.mjs).
+				! layer && INHERITED.includes( prop ) && recordPartPaint( { st, rec, cal, prop, draft, widths: answeredWidths( prop, draft, res ), res } );
 			}
 			if ( res.fluid ) {
 				st.out.fluid.push( { node: ref, slot, prop, clamp: res.fluid.clamp, written: res.fluid.accepted ? 'clamp' : 'per-tier', reason: res.fluid.declared ? 'the code declares it as one value and calibration lists its form among the forms the setting takes: held as that one value' : res.fluid.accepted ? 'every sample lies on one line and calibration lists clamp among the setting\'s forms' : `${ attrs.join( ', ' ) } accepts no clamp() (calibration forms): per-tier values from 375, 768 and 1440` } );
