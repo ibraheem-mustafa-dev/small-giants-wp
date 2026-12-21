@@ -2,6 +2,8 @@
 // panel's text shift, card lift and tilt (sgs/mega-panel), and the footer list's text shift (sgs/icon-list). Every value is the
 // record's own `to`; a record that is absent leaves the setting alone.
 import { reachOf } from './apply-skeleton.mjs';
+import { INDENT_PROPS } from './fill-state-motion.mjs';
+import { paddingBox, staticStyle, templateOfRecord } from './motion-behaviour-settings.mjs';
 import { hoverTo, recordsOf, rotation, scaleOf, settle, translate } from './apply-chrome-records.mjs';
 import { rowIndentOff } from './apply-chrome-rows.mjs';
 import { singleShadow } from './apply-chrome-cards.mjs';
@@ -10,19 +12,50 @@ import { parseColour, toHex } from './normalise.mjs';
 
 const GLOW = /^(.*?)\s+((?:rgba?|hsla?)\([^)]*\)|#[0-9a-f]{3,8})$/i;
 
-// What the draft's hover records say of a drawer row: the label's slide (px, from a translateX) and the caret circle's single glow.
+// The start padding a hover rule changes on a draft row, as the label's shift: the rule's `padding-left` (or `padding-inline-start`)
+// less the row's resting start padding, both read from the draft's template element (the record's own `padding` look carries no
+// value). The draft's row keeps its end content (the arrow, the badge) where it is, as the label shift does. Returns
+// { px, record, records } (`records`: every hover record that states the same change), { gap } when a length is not px, or null.
+function startPaddingShift( ctx, records ) {
+	const found = [];
+	for ( const record of records.filter( ( r ) => 'hover' === r.trigger?.type ) ) {
+		const element = templateOfRecord( record, ctx )?.element;
+		const hover = ( element?.pseudo?.hover?.static || [] ).find( ( [ name ] ) => INDENT_PROPS.includes( name ) );
+		if ( ! hover ) {
+			continue;
+		}
+		const to = paddingBox( hover[ 1 ] )?.top;
+		const rest = INDENT_PROPS.map( ( name ) => staticStyle( element, name ) ).find( Boolean ) ?? paddingBox( staticStyle( element, 'padding' ) ?? '0' )?.left ?? '0px';
+		const from = paddingBox( rest )?.top;
+		if ( undefined === to || undefined === from ) {
+			return { gap: `${ record.id } changes the start padding to ${ hover[ 1 ] } from ${ rest }: the row shift takes px lengths`, record };
+		}
+		found.push( { px: parseFloat( to ) - parseFloat( from ), record } );
+	}
+	const first = found.find( ( f ) => 0 !== f.px );
+	return first ? { px: first.px, record: first.record, records: found.filter( ( f ) => f.px === first.px ).map( ( f ) => f.record ) } : null;
+}
+
+// What the draft's hover records say of a drawer row: the label's slide (`px`: a translateX, else a change of the start padding;
+// `shift.records`: the records that state it, the first one named in the write) and the caret circle's single glow. `gap` names a
+// start-padding change the shift cannot take.
 function drawerReads( ctx ) {
 	const records = recordsOf( ctx );
-	const shift = hoverTo( records, 'transform' );
+	const slide = hoverTo( records, 'transform' );
 	const glow = hoverTo( records, 'box-shadow' );
-	return { shift, px: shift && translate( shift.value ), glow, parts: glow && singleShadow( glow.value ) && GLOW.exec( glow.value ) };
+	const slidePx = slide ? translate( slide.value ) : null;
+	const padded = null === slidePx ? startPaddingShift( ctx, records ) : null;
+	const px = slidePx ?? padded?.px ?? null;
+	const shift = null !== slidePx ? { records: [ slide.record ] } : null !== px ? { records: padded.records } : null;
+	return { shift, px, gap: padded?.gap, glow, parts: glow && singleShadow( glow.value ) && GLOW.exec( glow.value ) };
 }
 
 function drawerMenu( ctx ) {
 	const out = [];
-	const { shift, px, glow, parts } = drawerReads( ctx );
+	const { shift, px, gap, glow, parts } = drawerReads( ctx );
+	gap && out.push( { status: 'no-setting', prop: 'itemPaddingShiftHover', why: `${ ctx.target.tpl } ${ gap }` } );
 	if ( null !== px && null !== shift ) {
-		out.push( settle( { prop: 'itemPaddingShiftHover', why: `${ ctx.target.tpl } row text shifts ${ px }px on hover (${ shift.record.id })`, saved: ctx.saved, writes: [ { attr: 'itemPaddingShiftHover', value: `${ px }px` } ], record: shift.record.id, state: 'hover' } ) );
+		out.push( settle( { prop: 'itemPaddingShiftHover', why: `${ ctx.target.tpl } row text shifts ${ px }px on hover (${ shift.records[ 0 ].id })`, saved: ctx.saved, writes: [ { attr: 'itemPaddingShiftHover', value: `${ px }px` } ], record: shift.records[ 0 ].id, state: 'hover' } ) );
 	}
 	if ( parts ) {
 		out.push( settle( { prop: 'caretBoxShadowHover', why: `the caret circle takes a ${ parts[ 1 ] } glow on hover (${ glow.record.id })`, saved: ctx.saved, writes: [ { attr: 'caretBoxShadowHover', value: parts[ 1 ] }, { attr: 'caretBoxShadowColourHover', value: parts[ 2 ] } ], record: glow.record.id, state: 'hover' } ) );
@@ -153,7 +186,7 @@ export function claimedRecords( ctx ) {
 		return [];
 	}
 	const { shift, px, glow, parts } = drawerReads( ctx );
-	return [ null !== px && null !== shift ? shift.record.id : null, parts ? glow.record.id : null ].filter( Boolean );
+	return [ ...( null !== px && null !== shift ? shift.records.map( ( r ) => r.id ) : [] ), parts ? glow.record.id : null ].filter( Boolean );
 }
 
 export function hoverRule( ctx ) {

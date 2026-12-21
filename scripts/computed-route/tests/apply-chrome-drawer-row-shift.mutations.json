@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "lib/apply-chrome-hover.mjs",
-		"find": "[ null !== px && null !== shift ? shift.record.id : null, parts ? glow.record.id : null ].filter( Boolean )",
-		"replace": "[ parts ? glow.record.id : null ].filter( Boolean )",
+		"find": "...( null !== px && null !== shift ? shift.records.map( ( r ) => r.id ) : [] )",
+		"replace": "",
 		"why": "the label slide record is not claimed"
 	},
 	{
@@ -22,5 +22,47 @@
 		"find": "if ( ctx.target.slot || 'sgs/nav-drawer-menu' !== ctx.block ) {",
 		"replace": "if ( ctx.target.slot ) {",
 		"why": "every block claims the drawer menu's records"
+	},
+	{
+		"file": "lib/apply-chrome-hover.mjs",
+		"find": "const padded = null === slidePx ? startPaddingShift( ctx, records ) : null;",
+		"replace": "const padded = null;",
+		"why": "a start-padding hover is not read as the label shift"
+	},
+	{
+		"file": "lib/apply-chrome-hover.mjs",
+		"find": "px: parseFloat( to ) - parseFloat( from ), record",
+		"replace": "px: parseFloat( to ), record",
+		"why": "the resting start padding is not subtracted"
+	},
+	{
+		"file": "lib/apply-chrome-hover.mjs",
+		"find": "paddingBox( staticStyle( element, 'padding' ) ?? '0' )?.left ?? '0px'",
+		"replace": "'0px'",
+		"why": "the resting padding shorthand is not read"
+	},
+	{
+		"file": "lib/apply-chrome-hover.mjs",
+		"find": "const first = found.find( ( f ) => 0 !== f.px );",
+		"replace": "const first = found[ 0 ];",
+		"why": "a row whose hover padding equals its resting one counts as a shift"
+	},
+	{
+		"file": "lib/apply-chrome-hover.mjs",
+		"find": "gap && out.push(",
+		"replace": "false && out.push(",
+		"why": "a start-padding change that is not px is dropped without a row"
+	},
+	{
+		"file": "lib/apply-chrome-hover.mjs",
+		"find": "INDENT_PROPS.includes( name ) );\n\t\tif ( ! hover )",
+		"replace": "'padding-left' === name );\n\t\tif ( ! hover )",
+		"why": "only the physical padding-left spelling is read"
+	},
+	{
+		"file": "lib/apply-chrome-hover.mjs",
+		"find": "records.filter( ( r ) => 'hover' === r.trigger?.type ) ) {\n\t\tconst element",
+		"replace": "records ) {\n\t\tconst element",
+		"why": "a record of another trigger counts as a hover"
 	}
 ]

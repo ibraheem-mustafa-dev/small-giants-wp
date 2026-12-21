@@ -1,5 +1,6 @@
-// A drawer row's hover: the draft slides the label alone, so the block's own label shift holds it and the row as a whole does not
-// move as well (the number would move with it). Run: node --test tests/apply-chrome-drawer-row-shift.test.mjs
+// A drawer row's hover: the draft slides the label alone (a translateX, or a change of the row's start padding that leaves the
+// arrow and badge where they are), so the block's own label shift holds it and the row as a whole does not move as well (the
+// number would move with it). Run: node --test tests/apply-chrome-drawer-row-shift.test.mjs
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chrome } from '../lib/apply-family-chrome.mjs';
@@ -32,4 +33,52 @@ test( 'drawer row hover negative control: a hover record the label rules do not 
 test( 'item card hover is unchanged for a block with no claimed record', () => {
 	const post = chrome.decide( ctx( [ rec( 'TR-091', 606, [ { property: 'transform', from: null, to: 'translateX(6px)', duration_ms: 350 } ] ) ], { block: 'sgs/post-grid', target: { ref: 'm', key: 'm', tpl: 'Root/604#0', owns: [ 604, 606 ] }, surface: { pairs: [ { ref: 'm', tpl: 'Root/604#0' } ] } } ) );
 	assert.equal( undefined !== motionPart( post, 'card' )?.value.elements.card.hover.state.values.translateX, true, 'a card slide is still the card motion, as only the drawer menu claims records' );
+} );
+
+// A draft row whose hover is `style-hover="padding-left:8px"`: the animation record names the padding with no value, the value is on
+// the template element's hover rule.
+const indent = ( id, tpl ) => rec( id, tpl, [ { property: 'padding', from: null, to: null, duration_ms: 250 }, { property: 'color', from: '#3A2A22', to: '#A8404F', duration_ms: 200 } ] );
+const rowElement = ( hover, rest = [] ) => ( { style: { static: rest }, pseudo: { hover: { static: hover, holds: [] } } } );
+const withTemplate = ( elements ) => ( { template: { elements } } );
+const rows = [ indent( 'TR-031', 127 ), indent( 'TR-032', 128 ) ];
+const shiftsOf = ( items ) => items.filter( ( i ) => 'itemPaddingShiftHover' === i.prop );
+
+test( 'drawer row hover: a start-padding change from 0 to 8px is the label shift of 8px', () => {
+	const t = withTemplate( { 'D/127': rowElement( [ [ 'padding-left', '8px' ], [ 'color', '#A8404F' ] ] ), 'D/128': rowElement( [ [ 'padding-left', '8px' ] ] ) } );
+	const items = chrome.decide( ctx( rows, t ) );
+	const [ op ] = shiftsOf( items );
+	assert.equal( 'op', op.status );
+	assert.deepEqual( op.writes, [ { attr: 'itemPaddingShiftHover', value: '8px' } ] );
+	assert.equal( 'TR-031', op.record );
+	assert.equal( motionPart( items, 'item' ), undefined, 'the row (arrow and badge too) must not move as motion' );
+} );
+
+test( 'drawer row hover: the shift is the hover padding less the resting padding', () => {
+	const t = withTemplate( { 'D/127': rowElement( [ [ 'padding-left', '20px' ] ], [ [ 'padding', '4px 0 4px 12px' ] ] ) } );
+	assert.equal( '8px', shiftsOf( chrome.decide( ctx( [ indent( 'TR-031', 127 ) ], t ) ) )[ 0 ]?.writes[ 0 ].value );
+} );
+
+test( 'drawer row hover negative control: no hover start padding, or a hover padding equal to the resting one, writes no shift', () => {
+	assert.deepEqual( shiftsOf( chrome.decide( ctx( rows, withTemplate( { 'D/127': rowElement( [ [ 'color', '#A8404F' ] ] ) } ) ) ) ), [] );
+	assert.deepEqual( shiftsOf( chrome.decide( ctx( rows, withTemplate( { 'D/127': rowElement( [ [ 'padding-left', '12px' ] ], [ [ 'padding-left', '12px' ] ] ) } ) ) ) ), [] );
+	assert.deepEqual( shiftsOf( chrome.decide( ctx( rows, {} ) ) ), [], 'a run with no fact template reads nothing' );
+} );
+
+test( 'drawer row hover: a start-padding change that is not a px length is named, not written', () => {
+	const t = withTemplate( { 'D/127': rowElement( [ [ 'padding-left', '1em' ] ] ) } );
+	const [ item ] = shiftsOf( chrome.decide( ctx( rows, t ) ) );
+	assert.equal( 'no-setting', item.status );
+	assert.match( item.why, /px lengths/ );
+} );
+
+test( 'drawer row hover: a block other than the drawer menu takes no start-padding shift', () => {
+	const t = withTemplate( { 'D/127': rowElement( [ [ 'padding-left', '8px' ] ] ) } );
+	assert.deepEqual( shiftsOf( chrome.decide( ctx( rows, { ...t, block: 'sgs/nav-bar-menu' } ) ) ), [] );
+} );
+
+test( 'drawer row hover: the logical start-padding spelling is read, and a record of another trigger is not a hover', () => {
+	const t = withTemplate( { 'D/127': rowElement( [ [ 'padding-inline-start', '6px' ] ] ) } );
+	assert.equal( '6px', shiftsOf( chrome.decide( ctx( [ indent( 'TR-031', 127 ) ], t ) ) )[ 0 ]?.writes[ 0 ].value );
+	const focus = { ...indent( 'TR-031', 127 ), trigger: { type: 'focus', detail: ':focus rule' } };
+	assert.deepEqual( shiftsOf( chrome.decide( ctx( [ focus ], t ) ) ), [] );
 } );
