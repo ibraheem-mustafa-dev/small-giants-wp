@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "framed: declaredLooks( view.declared( k ), k.tag ).has( 'border' ), ",
+		"replace": "framed: false, ",
+		"why": "no aside is ever read as drawing its own border"
+	},
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "cfg.separator && asides.some( ( c ) => c.framed )",
+		"replace": "cfg.separator",
+		"why": "every panel with an aside loses its divider"
+	},
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "cfg.separator && asides.some( ( c ) => c.framed )",
+		"replace": "false",
+		"why": "the separator is never decided"
+	},
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "[ cfg.separator.setting ]: cfg.separator.value",
+		"replace": "[ cfg.separator.setting ]: { style: 'line' }",
+		"why": "the divider is decided to stay a line"
+	}
+]
