@@ -86,10 +86,7 @@ if ( ! function_exists( 'sgs_nav_drawer_menu_parity_css' ) ) {
 			$css .= $scope . ' .sgs-nav-drawer-menu__trailing-icon{color:' . sgs_colour_value( $trail_colour ) . ';}';
 		}
 		// A text glyph icon (a typed arrow) takes its shape from the font it is drawn in; unset inherits the row label's font.
-		$trail_family = sgs_font_family_sanitise( $attributes['itemTrailingIconFontFamily'] ?? '' );
-		if ( '' !== $trail_family ) {
-			$css .= $scope . ' .sgs-nav-drawer-menu__trailing-icon{font-family:' . $trail_family . ';}';
-		}
+		$css .= sgs_typography_css_rule( $attributes, 'itemTrailingIcon', $scope . ' .sgs-nav-drawer-menu__trailing-icon', '', false, false, sgs_object_attr_keys( 'sgs/nav-drawer-menu' ) );
 		$trail_size = $attributes['itemTrailingIconSize'] ?? array();
 		if ( is_array( $trail_size ) && array() !== $trail_size ) {
 			$css .= sgs_emit_responsive_css(
