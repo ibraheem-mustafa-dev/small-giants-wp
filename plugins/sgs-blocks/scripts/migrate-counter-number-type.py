@@ -46,6 +46,7 @@ EXCLUDE_PREFIX = (
     'plugins/sgs-blocks/tests/php/CounterNumberTypographyTest.php',
     'plugins/sgs-blocks/tests/php/CounterNumberTypeFoldTest.php',
     'plugins/sgs-blocks/tests/php/run-counter-number-type-fold-standalone.php',
+    'plugins/sgs-blocks/tests/php/run-counter-number-type-command-standalone.php',
     'reports/',
     '.claude/reports/',
     '.claude/archive/',
