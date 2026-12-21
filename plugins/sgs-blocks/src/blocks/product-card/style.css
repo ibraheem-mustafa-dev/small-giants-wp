@@ -1728,7 +1728,8 @@
 		transition: transform 0.2s var(--wp--custom--easing--ease, ease); /* sgs-motion: exact */
 	}
 
-	.sgs-product-card__swatch:hover {
+	/* A swatch's own Motion hover scale (`data-sgs-mh-scale`) replaces this growth. */
+	.sgs-product-card__swatch:hover:where(:not([data-sgs-mh-scale])) {
 		transform: scale(var(--sgs-pc-swatch-hover-scale, 1));
 	}
 }
@@ -1843,6 +1844,10 @@
 
 .sgs-product-card__wishlist:hover {
 	background: var( --wp--preset--color--surface-alt, #ffffff );
+}
+
+/* The heart's own Motion hover scale (`data-sgs-mh-scale`) replaces this built-in growth. */
+.sgs-product-card__wishlist:hover:where(:not([data-sgs-mh-scale])) {
 	transform: scale( 1.08 );
 }
 

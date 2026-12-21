@@ -324,7 +324,8 @@
 	transform: none;
 }
 
-.sgs-gallery__item:hover {
+/* A tile's own Motion hover scale (`data-sgs-mh-scale`) replaces this growth. */
+.sgs-gallery__item:hover:where(:not([data-sgs-mh-scale])) {
 	transform: scale( var( --sgs-hover-scale, 1 ) );
 }
 

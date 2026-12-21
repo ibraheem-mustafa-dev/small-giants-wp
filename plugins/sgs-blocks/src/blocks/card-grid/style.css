@@ -369,7 +369,8 @@
 		transform: none;
 	}
 
-	.sgs-card-grid.sgs-has-hover-scale .sgs-card-grid__item:hover {
+	/* A card's own Motion hover scale (`data-sgs-mh-scale`) replaces this growth. */
+	.sgs-card-grid.sgs-has-hover-scale .sgs-card-grid__item:hover:where(:not([data-sgs-mh-scale])) {
 		transform: scale(var(--sgs-hover-scale, 1.05));
 	}
 

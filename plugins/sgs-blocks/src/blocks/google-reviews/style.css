@@ -428,6 +428,10 @@ a.sgs-google-reviews__maps-link {
 @media ( prefers-reduced-motion: no-preference ) {
 	.sgs-google-reviews--card-elevated .sgs-google-reviews__review:hover {
 		box-shadow: 0 12px 24px rgba( 0, 0, 0, 0.12 );
+	}
+
+	/* A card's own Motion hover movement (`data-sgs-mh-move`) replaces this built-in lift. */
+	.sgs-google-reviews--card-elevated .sgs-google-reviews__review:hover:where(:not([data-sgs-mh-move])) {
 		transform: translateY( -2px );
 	}
 }
@@ -679,11 +683,11 @@ a.sgs-google-reviews__author:hover {
    setting (render-wrapper.php) replaces the movement, and 0 holds the buttons still. Zero specificity, so that scoped
    rule wins. */
 @media ( prefers-reduced-motion: no-preference ) {
-	:where( .sgs-google-reviews__see-all:hover, .sgs-google-reviews__see-all:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-rests *)) ) {
+	:where( .sgs-google-reviews__see-all:hover, .sgs-google-reviews__see-all:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-rests *)) ):where(:not([data-sgs-mh-move], [data-sgs-mh-scale], [data-sgs-mh-rotate])) {
 		transform: var( --wp--custom--button-presets--default--hover-lift, ) var( --wp--custom--button-presets--default--hover-scale, ) var( --wp--custom--button-presets--default--hover-rotate, );
 	}
 
-	:where( .sgs-google-reviews__write-review:hover, .sgs-google-reviews__write-review:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-rests *)) ) {
+	:where( .sgs-google-reviews__write-review:hover, .sgs-google-reviews__write-review:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-rests *)) ):where(:not([data-sgs-mh-move], [data-sgs-mh-scale], [data-sgs-mh-rotate])) {
 		transform: var( --wp--custom--button-presets--default--hover-lift, ) var( --wp--custom--button-presets--default--hover-scale, ) var( --wp--custom--button-presets--default--hover-rotate, );
 	}
 

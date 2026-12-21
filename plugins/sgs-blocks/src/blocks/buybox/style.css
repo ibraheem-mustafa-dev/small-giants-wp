@@ -223,7 +223,7 @@
 
 /* Hover: the style presets below own the colour change; the site-wide button lift
    (buttonPresets.default.hover-transform) moves it when set, none otherwise. */
-.sgs-buybox .buybox__add-to-cart:hover:not([disabled]) {
+.sgs-buybox .buybox__add-to-cart:hover:not([disabled]):where(:not([data-sgs-mh-move], [data-sgs-mh-scale], [data-sgs-mh-rotate])) {
 	transform: var(--wp--custom--button-presets--default--hover-transform, none);
 }
 
@@ -353,7 +353,7 @@
 	transition: background-color var(--sgs-btn-transition-duration, var(--wp--custom--button-presets--default--hover-transition, 0.18s)) var(--sgs-btn-transition-easing-colour, var(--wp--custom--button-presets--default--hover-easing-colour, var(--sgs-btn-transition-easing, var(--wp--custom--button-presets--default--hover-easing, var(--wp--custom--easing--ease, ease))))), border-color var(--sgs-btn-transition-duration, var(--wp--custom--button-presets--default--hover-transition, 0.18s)) var(--sgs-btn-transition-easing-colour, var(--wp--custom--button-presets--default--hover-easing-colour, var(--sgs-btn-transition-easing, var(--wp--custom--button-presets--default--hover-easing, var(--wp--custom--easing--ease, ease))))), color var(--sgs-btn-transition-duration, var(--wp--custom--button-presets--default--hover-transition, 0.18s)) var(--sgs-btn-transition-easing-colour, var(--wp--custom--button-presets--default--hover-easing-colour, var(--sgs-btn-transition-easing, var(--wp--custom--button-presets--default--hover-easing, var(--wp--custom--easing--ease, ease))))), transform var(--sgs-btn-transition-duration, var(--wp--custom--button-presets--default--hover-transition, 0.18s)) var(--sgs-btn-transition-easing, var(--wp--custom--button-presets--default--hover-easing, var(--wp--custom--easing--ease, ease))), box-shadow var(--sgs-btn-transition-duration, var(--wp--custom--button-presets--default--hover-transition, 0.18s)) var(--sgs-btn-transition-easing-shadow, var(--wp--custom--button-presets--default--hover-easing-shadow, var(--sgs-btn-transition-easing, var(--wp--custom--button-presets--default--hover-easing, var(--wp--custom--easing--ease, ease)))));
 }
 
-.sgs-buybox .buybox__add-to-cart--hover-lift:hover:not([disabled]) {
+.sgs-buybox .buybox__add-to-cart--hover-lift:hover:not([disabled]):where(:not([data-sgs-mh-move], [data-sgs-mh-scale], [data-sgs-mh-rotate])) {
 	transform: var(--wp--custom--button-presets--default--hover-transform, translateY(-2px));
 }
 

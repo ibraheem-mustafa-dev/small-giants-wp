@@ -208,8 +208,12 @@
 
 .sgs-testimonial-slider__arrow:hover {
 	background: var(--wp--preset--color--primary-dark, #0A5B5D);
-	transform: scale(1.05);
 	box-shadow: 0 4px 12px color-mix(in srgb, var(--wp--custom--shadow-colour) 20%, transparent);
+}
+
+/* The arrow's own Motion hover scale (`data-sgs-mh-scale`, which the motion panel writes as the `scale` property) replaces this built-in growth, so the two never multiply. */
+.sgs-testimonial-slider__arrow:hover:where(:not([data-sgs-mh-scale])) {
+	transform: scale(1.05);
 }
 
 .sgs-testimonial-slider__arrow:active {

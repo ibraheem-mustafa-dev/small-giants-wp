@@ -225,7 +225,8 @@
 /* Applied via .sgs-has-hover-scale class set in render.php */
 
 @media (prefers-reduced-motion: no-preference) {
-	.sgs-team-member.sgs-has-hover-scale:hover {
+	/* The card's own Motion hover scale (`data-sgs-mh-scale`) replaces this growth. */
+	.sgs-team-member.sgs-has-hover-scale:hover:where(:not([data-sgs-mh-scale])) {
 		transform: scale(var(--sgs-hover-scale, 1.05));
 	}
 

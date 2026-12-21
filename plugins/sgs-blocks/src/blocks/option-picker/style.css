@@ -792,6 +792,11 @@
 .sgs-option-picker--tile .sgs-option-picker__option:hover .sgs-option-picker__pill,
 .sgs-option-picker--tile .sgs-option-picker__option:has(:focus-visible):where(:not(.sgs-focus-rests, .sgs-focus-rests *)) .sgs-option-picker__pill {
 	border-color: var(--sgs-op-border-hover, var(--sgs-op-border, var(--wp--preset--color--primary, currentColor)));
+}
+
+/* A tile's own Motion hover movement (`data-sgs-mh-move`, `-scale` or `-rotate`) replaces the site-wide button lift. */
+.sgs-option-picker--tile .sgs-option-picker__option:hover .sgs-option-picker__pill:where(:not([data-sgs-mh-move], [data-sgs-mh-scale], [data-sgs-mh-rotate])),
+.sgs-option-picker--tile .sgs-option-picker__option:has(:focus-visible):where(:not(.sgs-focus-rests, .sgs-focus-rests *)) .sgs-option-picker__pill:where(:not([data-sgs-mh-move], [data-sgs-mh-scale], [data-sgs-mh-rotate])) {
 	transform: var(--wp--custom--button-presets--default--hover-transform, translateY(-2px));
 }
 

@@ -192,6 +192,10 @@
 .sgs-trust-bar--text-only .sgs-trust-bar__badge:hover {
 	background: var(--wp--preset--color--surface, #fff);
 	border-color: var(--wp--preset--color--primary, currentColor);
+}
+
+/* A badge's own Motion hover movement (`data-sgs-mh-move`) replaces this built-in lift. */
+.sgs-trust-bar--text-only .sgs-trust-bar__badge:hover:where(:not([data-sgs-mh-move])) {
 	transform: translateY(-1px);
 }
 

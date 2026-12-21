@@ -177,8 +177,9 @@
 	color: var(--wp--preset--color--primary-dark);
 }
 
-.sgs-icon-list__item:hover .sgs-icon-list__icon,
-.sgs-icon-list__item:has(:focus-visible):where(:not(.sgs-focus-rests, .sgs-focus-rests *)) .sgs-icon-list__icon {
+/* The icon's own Motion hover scale (`data-sgs-mh-scale`) replaces this built-in growth. */
+.sgs-icon-list__item:hover .sgs-icon-list__icon:where(:not([data-sgs-mh-scale])),
+.sgs-icon-list__item:has(:focus-visible):where(:not(.sgs-focus-rests, .sgs-focus-rests *)) .sgs-icon-list__icon:where(:not([data-sgs-mh-scale])) {
 	transform: scale(1.05);
 }
 

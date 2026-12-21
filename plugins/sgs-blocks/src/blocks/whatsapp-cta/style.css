@@ -34,7 +34,7 @@
 /* Hover: the site-wide button lift (buttonPresets.default.hover-transform) applies
    when set; with none set the button does not move. The universal Hover panel's Lift
    and Opacity controls override it per instance (zero specificity here so they win). */
-:where(.sgs-whatsapp-cta__btn:hover) {
+:where(.sgs-whatsapp-cta__btn:hover:not([data-sgs-mh-move], [data-sgs-mh-scale], [data-sgs-mh-rotate])) {
 	transform: var(--wp--custom--button-presets--default--hover-transform, none);
 }
 

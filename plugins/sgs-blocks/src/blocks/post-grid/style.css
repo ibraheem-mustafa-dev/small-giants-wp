@@ -529,13 +529,13 @@
  * is declared LAST, so it wins by source order on the elements it targets.
  */
 .sgs-post-grid__card:hover {
-	transform: scale( var( --sgs-hover-scale, 1 ) );
+	transform: scale( var( --sgs-card-scale-hover, var( --sgs-hover-scale, 1 ) ) );
 	box-shadow: var( --sgs-hover-shadow, none );
 }
 
 .sgs-post-grid__card--card:hover,
 .sgs-post-grid__card--flat:hover {
-	transform: var( --sgs-card-lift-hover, translateY( -4px ) ) scale( var( --sgs-hover-scale, 1 ) );
+	transform: var( --sgs-card-lift-hover, translateY( -4px ) ) scale( var( --sgs-card-scale-hover, var( --sgs-hover-scale, 1 ) ) );
 	/* AUTOMATIC LIFT (design H4, task lift-2) — render.php fills --sgs-hover-shadow with
 	   the automatic lift (or an explicit hover, which always wins). Unset (switch off, or
 	   no resting shadow) falls back to the RESTING shadow itself (--sgs-card-shadow, same
@@ -548,6 +548,11 @@
    the built-in lift, so the two never stack. The empty value leaves only the scale. */
 .sgs-post-grid__card[data-sgs-mh-move] {
 	--sgs-card-lift-hover: ;
+}
+
+/* Likewise a card's own Motion hover scale (`data-sgs-mh-scale`) replaces the built-in scale setting; scale(1) leaves the lift. */
+.sgs-post-grid__card[data-sgs-mh-scale] {
+	--sgs-card-scale-hover: 1;
 }
 
 /*

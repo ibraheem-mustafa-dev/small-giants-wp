@@ -380,11 +380,12 @@
 	background: transparent;
 }
 
-.wp-block-sgs-before-after__range:hover ~ .wp-block-sgs-before-after__divider .wp-block-sgs-before-after__handle {
+/* The handle's own Motion hover scale (`data-sgs-mh-scale`) replaces this built-in growth; the resting centring stays. */
+.wp-block-sgs-before-after__range:hover ~ .wp-block-sgs-before-after__divider .wp-block-sgs-before-after__handle:where(:not([data-sgs-mh-scale])) {
 	transform: translate( -50%, -50% ) scale( 1.08 );
 }
 
-.wp-block-sgs-before-after[data-orientation="vertical"] .wp-block-sgs-before-after__range:hover ~ .wp-block-sgs-before-after__divider .wp-block-sgs-before-after__handle {
+.wp-block-sgs-before-after[data-orientation="vertical"] .wp-block-sgs-before-after__range:hover ~ .wp-block-sgs-before-after__divider .wp-block-sgs-before-after__handle:where(:not([data-sgs-mh-scale])) {
 	transform: translate( -50%, -50% ) rotate( 90deg ) scale( 1.08 );
 }
 

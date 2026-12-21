@@ -3247,5 +3247,23 @@
     "added_commit": null,
     "budget_ms": 5000,
     "order": 330
+  },
+  {
+    "id": "check-hover-transform-step-aside",
+    "cmd": "node scripts/check-hover-transform-step-aside.js --check",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 500,
+    "order": 331
+  },
+  {
+    "id": "check-hover-transform-step-aside-self-test",
+    "cmd": "node scripts/check-hover-transform-step-aside.js --self-test",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 300,
+    "order": 332
   }
 ]
