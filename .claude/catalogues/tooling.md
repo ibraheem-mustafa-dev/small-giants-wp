@@ -19,7 +19,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 2703 | repo-wide tooling (naming lint, site utilities) |
+| `scripts/` | 2720 | repo-wide tooling (naming lint, site utilities) |
 | `plugins/sgs-blocks/scripts/` | 1085 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
@@ -1076,7 +1076,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1137 scripts
+#### `scripts/` — 1143 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1287,6 +1287,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-ancestor.mjs` | manifest+script-call | A host's part-wide setting written once (Spec 48 FR-48-14b), Fill's side of the ancestor hop. A block that holds other blocks can own one setting… |
 | `computed-route/lib/fill-appearing.mjs` | manifest+script-call | A part the draft draws only in a state of its own surface (Spec 48 FR-48-81): an account icon wears a dot while the visitor is signed in (`<sc-if… |
 | `computed-route/lib/fill-auto-centre.mjs` | manifest+script-call | A draft box that sits off its parent's start edge because of automatic side margins (`margin: 0 auto`) or a self-alignment |
+| `computed-route/lib/fill-auto-tracks.mjs` | manifest+script-call | The draft's own auto-fill or auto-fit track list on one element (Spec 48 FR-48-8). A grid the draft declares as `repeat(auto-fill, minmax(150px… |
 | `computed-route/lib/fill-band.mjs` | manifest+script-call | The content band's width (Spec 48 FR-48-8, Spec 02 container `contentWidth`) for Fill. A block built on the shared container wrapper renders its… |
 | `computed-route/lib/fill-behaviour.mjs` | manifest+script-call | Writes the recognised script-driven effects of one skeleton node (Spec 48 FR-48-77; lib/motion-behaviours.mjs recognises them… |
 | `computed-route/lib/fill-binding-group.mjs` | script-call | Binding grouping (Spec 48 FR-48-41, row 5): elements that share one `{{ }}` binding in their style attribute share one setting. The fact record… |
@@ -1352,6 +1353,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-injected-svg.mjs` | manifest+script-call | The SVG a draft's code injects into an element at run time (Spec 48 RC12): a fetched SVG written into a stamped holder, or a custom element's own… |
 | `computed-route/lib/fill-inline-box.mjs` | manifest+script-call | An inline-level draft box (display inline-block, inline-flex or inline-grid) against a block that paints block-level (Spec 48 FR-48-8, Fill's… |
 | `computed-route/lib/fill-item-colours.mjs` | manifest+script-call | An item's own text colour the skeleton wrote as the draft's colour (Spec 48 FR-48-82, the item-array part; Spec 02 FR-2-53): propose gives a link of… |
+| `computed-route/lib/fill-item-gate.mjs` | manifest+script-call | The items of a strip the draft draws at some widths and not at others (Spec 48 FR-48-50, FR-48-79): a header strip whose claims the draft's code… |
 | `computed-route/lib/fill-item-lines.mjs` | manifest+script-call | The lines a draft draws on its repeated items' edges (Spec 48 FR-48-82, the line part): a list whose every row carries a border on its bottom (or… |
 | `computed-route/lib/fill-item-template.mjs` | manifest+script-call | A node that draws every record of a query with its one set of settings (the skeleton's `eachRecord`: the product card inside WooCommerce's product… |
 | `computed-route/lib/fill-item-tones.mjs` | manifest+script-call | The tone colours of a menu's row chips (rule badgeTones, data/skeleton-decisions.json; lib/skeleton-item-tones.mjs): propose set the block's per-item… |
@@ -1403,7 +1405,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-part-look-modes.mjs` | manifest+script-call | The part-look mode rules in Fill's output (RF7; Spec 48 FR-48-60 and FR-48-87): the content and mode settings of a shop block that choose what a part… |
 | `computed-route/lib/fill-part-look-page.mjs` | manifest+script-call | The in-page finder of the shop look settings (template-rework Task 4). It runs inside a served draft page: given the locator spec… |
 | `computed-route/lib/fill-part-look.mjs` | manifest+script-call | Fill's reader of the shop look settings (template-rework Task 4, Spec 48 FR-48-87): the Cart, Checkout, `sgs/account` and `sgs/cart` blocks hold a… |
-| `computed-route/lib/fill-part-margin.mjs` | script-call | A margin the draft states on one of a block's parts only at some read widths (Spec 48 FR-48-50). The residual pass refuses a layout property the… |
+| `computed-route/lib/fill-part-margin.mjs` | manifest+script-call | A margin the draft states on one of a block's parts only at some read widths (Spec 48 FR-48-50). The residual pass refuses a layout property the… |
 | `computed-route/lib/fill-part-pairing.mjs` | manifest+script-call | Part pairing (Spec 48 FR-48-3, "code first, render confirms"): a setting the framework DB places on a part of a block |
 | `computed-route/lib/fill-part-present.mjs` | manifest+script-call | Whether the part a calibrated slot names is in a node (Spec 48 FR-48-81). A slot path can run through a child block the block's own render does not… |
 | `computed-route/lib/fill-picture-box.mjs` | manifest+script-call | A picture the draft paints as a box's own background (`<div style="background-image:url(x.jpg); background-size:cover">`, a card photo drawn with… |
@@ -1454,7 +1456,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-state-code.mjs` | script-call | The code read of a state look (Spec 48 FR-48-81, R-47-4): a state the browser cannot be put into for a test (:visited, which scripts and DevTools… |
 | `computed-route/lib/fill-state-combos.mjs` | script-call | The state combinations a draft's stylesheets hold (Spec 48 FR-48-81, split from lib/fill-state-read.mjs): which vocabulary tokens a selector carries… |
 | `computed-route/lib/fill-state-defect.mjs` | script-call | A state rule the draft declares and never paints, built from the code (Spec 48 FR-48-69, FR-48-34 test 1, FR-48-73): intake lists a `style-hover`… |
-| `computed-route/lib/fill-state-focus.mjs` | script-call | Keyboard focus beside a written hover look (Spec 48 FR-48-81, plan decisions 1 and 6 of 2026-10-24). Every SGS hover setting also paints… |
+| `computed-route/lib/fill-state-focus.mjs` | manifest+script-call | Keyboard focus beside a written hover look (Spec 48 FR-48-81, plan decisions 1 and 6 of 2026-10-24). Every SGS hover setting also paints… |
 | `computed-route/lib/fill-state-line-detail.mjs` | manifest+script-call | A line detail set only in the state that draws the line (Spec 48 FR-48-81, Fill's state pass): an underline's thickness, offset or style paints… |
 | `computed-route/lib/fill-state-motion.mjs` | script-call | A hover (or state) transform read from the draft's state looks, as the hover record the motion writer takes |
 | `computed-route/lib/fill-state-parts.mjs` | manifest+script-call | A state look on another instance of a repeated part (Spec 48 FR-48-81, register row C3): calibration measures a state setting on one instance of a… |
@@ -1462,6 +1464,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-state-reach.mjs` | manifest+script-call | Where a state look of a target comes from (Spec 48 FR-48-81): the draft's state looks per target (stateDrafts), the ancestor whose pointer-state look… |
 | `computed-route/lib/fill-state-read.mjs` | manifest+script-call | The draft's state looks (Spec 48 FR-48-81, the states wave): what each target's code declares while a state holds, beside FR-48-8's resting read… |
 | `computed-route/lib/fill-state-reason.mjs` | script-call | Why the page cannot be put into a state combination (lib/fill-state-read.mjs): the first token that has no host or is never exposed to scripts. |
+| `computed-route/lib/fill-state-rest-hold.mjs` | manifest+script-call | A part that keeps its resting value through its row's state (Spec 48 FR-48-81): the block changes a part's property on a state by itself (a drawer… |
 | `computed-route/lib/fill-state-script.mjs` | script-call | The looks a draft sets from its script (Spec 48 FR-48-81, plan decision 6): a draft's template binds an element's style to state through `{{ }}`… |
 | `computed-route/lib/fill-state-tokens.mjs` | manifest+script-call | Fill's theme-token writes (Spec 48 FR-48-81, Spec 32 FR-32-19): three state looks live in the client's theme-snapshot.json, not in a block setting… |
 | `computed-route/lib/fill-state.mjs` | manifest+script-call | Fill's state pass (Spec 48 FR-48-81): writes each target's state looks (lib/fill-state-read.mjs::readStates, read into readDraft's `states`) into the… |
@@ -1653,6 +1656,8 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/media/write.mjs` | manifest+script-call+skill | Spec 49 section 11, Stage B: the route's writer. The draft's visible media at 375, 768 and 1440 (lib/fill-read-collect.mjs `media`) becomes one… |
 | `computed-route/lib/media-stock.mjs` | script-call | Stock previews for the media upload (Spec 48 FR-48-58, FR-48-33): the stock-host images a draft paints are found in the draft's own source… |
 | `computed-route/lib/media-upload.mjs` | manifest+script-call+skill | Media upload to an ID map (Spec 48 FR-48-58): every image under the export's `assets/` and the client's own images under `sites/<client>/assets/`… |
+| `computed-route/lib/mega-drawer-copy.mjs` | manifest+script-call | A mega menu's drawer copy as a surface of its own (Spec 36 FR-36-34). The draft's drawer shows each mega item's panel inside an accordion row: a… |
+| `computed-route/lib/mega-drawer-version.mjs` | manifest+script-call | Two versions of a mega panel (Bean, 2026-12-21; Spec 36 FR-36-34). A mega menu prints its panel twice: in the nav bar's dropdown and in the mobile… |
 | `computed-route/lib/menu-soon-entry.mjs` | script-call | A menu entry that says it is coming soon (data/skeleton-decisions.json `rules.navigation.briefOnlyEntry`; Bean, 2026-10-09: "there's no point of… |
 | `computed-route/lib/motion-behaviour-settings.mjs` | manifest+script-call | The settings behaviours (Spec 48 FR-48-77): a draft's script behaviours that SGS expresses as block settings rather than motion layers (the header's… |
 | `computed-route/lib/motion-behaviours.mjs` | manifest+script-call | The effect recogniser (Spec 48 FR-48-77, delivery unit U13): a draft's effects that its own script builds, recognised by their mechanism and never by… |
@@ -2049,6 +2054,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/tools/hand-vs-clone.mjs` | manifest | The answer sheet, first step of a live run on a surface the owner built by hand: the hand-built blocks against the clone's Fill tree, block by block… |
 | `computed-route/tools/ledger-compare.mjs` | manifest+script-call | Compares two runs of the clone difference ledger, so a merged batch shows what flipped. |
 | `computed-route/tools/ledger-run-all.mjs` | manifest+script-call | Runs tools/clone-ledger.mjs over every surface of a client, several at a time, and prints the wall-clock time. |
+| `computed-route/tools/mega-drawer-survey.mjs` | — | Says, for each mega menu item of a client's draft, how its drawer copy is drawn and which path the route takes for it |
 | `computed-route/tools/mutate.mjs` | manifest+script-call | Mutation check for a MUST FAIL test (a delivery plan's closing standard): node scripts/computed-route/tools/mutate.mjs <route dir> <mutations.json>… |
 | `computed-route/tools/no-setting-count.mjs` | — | Counts the `no-setting` rows of a client's Fill runs by the cause signatures of .claude/reports/2026-10-25-no-setting-diagnosis.md, so every route… |
 | `computed-route/tools/paint-conservation.mjs` | manifest+script-call | Lists every painted draft element that no skeleton node reads (lib/skeleton-paint-conservation.mjs::conservationRows), over the saved inventory… |
