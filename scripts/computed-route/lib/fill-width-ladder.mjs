@@ -37,6 +37,7 @@ import { initialOf } from './css-families.mjs';
 import { sameCanonical } from './css-equivalence/values.mjs';
 import { copyClassSlot } from './fill-loop-copy.mjs';
 import { tracksSetting } from './normalise.mjs';
+import { autoTrackList } from './fill-auto-tracks.mjs';
 
 // The gap rows this pass reads: the one-value-every-width shape gap, a value the setting's enum does not hold, a keyword a
 // tier-shaped setting's object shape cannot take ("shape: row cannot be held" on a per-device setting), and a property no
@@ -193,7 +194,7 @@ export function widthSpans( { widths, values, series } ) {
 	return { ranges, snaps };
 }
 
-const rangeText = ( [ lo, hi ] ) => ( Infinity === hi ? `${ lo }px and up` : `${ lo }-${ hi - 1 }px` );
+const rangeText = ( [ lo, hi ] ) => ( 0 === lo && Infinity === hi ? 'every width' : Infinity === hi ? `${ lo }px and up` : `${ lo }-${ hi - 1 }px` );
 
 // The skeleton target of the element the ladder writes (`slot`): the row's own target, or the node's target at that slot when
 // the row's element is another one (the block paints the property on a part that is the same box as the row's element).
@@ -426,8 +427,14 @@ function ladder( { row, hit, nodes, flat, ctx, out, scope, entries, date, collap
 	// block's default instance flows by row too), so each rule also states `grid-auto-flow: row`: a block whose stylesheet flows its
 	// grid by column from a width (a horizontal timeline from 768px) would otherwise lay every item in one row beside the tracks. A
 	// draft that declares another flow at a width keeps the block's own.
-	const flowed = proportional && widths.every( ( w ) => [ undefined, '', 'row' ].includes( reads.declared?.[ w ]?.[ home.id ]?.[ 'grid-auto-flow' ] ) );
-	const css = cssRules( { prop, slot: cssSlot, state, widths, values: ruleValues, series: ruleSeries, skip: holds ? ruleValues[ widest ] : null, companion: flowed ? 'grid-auto-flow: row;' : '' } );
+	// A grid the draft declares as an auto-fill or auto-fit track list is followed at every width by that list itself, one rule over
+	// every width (lib/fill-auto-tracks.mjs): the sampled windows put each flip of its column count within a sweep step of the draft's.
+	const auto = 'grid-template-columns' === prop && ! state ? autoTrackList( { reads, target: home, widths } ) : null;
+	const flowed = ( proportional || !! auto ) && widths.every( ( w ) => [ undefined, '', 'row' ].includes( reads.declared?.[ w ]?.[ home.id ]?.[ 'grid-auto-flow' ] ) );
+	const companion = flowed ? 'grid-auto-flow: row;' : '';
+	const css = auto && safeCss( prop, cssSlot, [ auto ] )
+		? { ranges: [ { range: [ 0, Infinity ], value: auto } ], css: `&${ cssSlot ? ` ${ cssSlot }` : '' } { ${ prop }: ${ auto };${ companion ? ` ${ companion }` : '' } }`, snaps: [] }
+		: cssRules( { prop, slot: cssSlot, state, widths, values: ruleValues, series: ruleSeries, skip: holds ? ruleValues[ widest ] : null, companion } );
 	if ( ! css ) {
 		return false;
 	}

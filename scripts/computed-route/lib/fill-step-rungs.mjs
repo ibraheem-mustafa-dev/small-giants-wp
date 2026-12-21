@@ -15,6 +15,7 @@ import { mediaRule, scopedCssPuts, snapThreshold, snapEntry, TIER_RANGES } from 
 import { rowTarget } from './fill-regap.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { SAFE_SLOT, SAFE_VALUE } from './fill-width-ladder.mjs';
+import { autoTrackList } from './fill-auto-tracks.mjs';
 
 // The writes whose value a read width stands for: a per-device or single value written from the tier reads.
 const READ_HOW = [ 'tiers', 'single' ];
@@ -42,7 +43,7 @@ export function holdsAuto( after, prop = '' ) {
 const tierOf = ( w ) => Object.keys( TIER_RANGES ).find( ( t ) => TIER_RANGES[ t ][ 0 ] <= w && w < TIER_RANGES[ t ][ 1 ] );
 const px = ( v ) => ( /^-?[\d.]+px$/.test( String( v ) ) ? parseFloat( v ) : null );
 const sameValue = ( a, b ) => ( null !== px( a ) && null !== px( b ) ? Math.abs( px( a ) - px( b ) ) <= PX_TOL : String( a ) === String( b ) );
-const rangeText = ( [ lo, hi ] ) => ( Infinity === hi ? `${ lo }px and up` : `${ lo }-${ hi - 1 }px` );
+const rangeText = ( [ lo, hi ] ) => ( 0 === lo && Infinity === hi ? 'every width' : Infinity === hi ? `${ lo }px and up` : `${ lo }-${ hi - 1 }px` );
 
 // The stretches of a sweep series where the draft's value differs from the tier read that stands for it, each next to a step:
 // [ { range: [lo, hi), value } ], one per run of widths of one value that no tier read stands for. `tierValue(tier)` is the read value of a tier.
@@ -110,7 +111,10 @@ export function stepRungWrites( { nodes, flat, refOf, reads, writes, scope = '',
 			continue;
 		}
 		const tierValue = ( tier ) => reads.widths?.[ TIER_READ[ tier ] ]?.[ hit.target.id ]?.styles?.[ g.prop ];
-		const stretches = stepStretches( g.prop, series, tierValue ).filter( ( s ) => SAFE_VALUE.test( s.value ) && ! /url\(|expression|javascript|@import/i.test( s.value ) )
+		// A grid the draft declares as an auto-fill or auto-fit track list is followed at every width by that list itself: one rule over
+		// every width replaces the windows around the sweep's steps, which put each flip within 16px of the draft's.
+		const auto = 'grid-template-columns' === g.prop && stepStretches( g.prop, series, tierValue ).length ? autoTrackList( { reads, target: hit.target } ) : null;
+		const stretches = ( auto && SAFE_VALUE.test( auto ) ? [ { range: [ 0, Infinity ], value: auto, auto: true } ] : stepStretches( g.prop, series, tierValue ) ).filter( ( s ) => SAFE_VALUE.test( s.value ) && ! /url\(|expression|javascript|@import/i.test( s.value ) )
 			.map( ( s ) => ( { ...s, snaps: s.range.map( ( edge ) => ( 0 === edge || Infinity === edge ? null : snapThreshold( edge ) ) ) } ) )
 			.map( ( s ) => ( { ...s, snapped: s.range.map( ( edge, i ) => ( s.snaps[ i ] ? s.snaps[ i ].tier : edge ) ) } ) );
 		const key = `${ g.node }|${ siblingSlot( g.slot ) }|${ g.prop }`;
@@ -131,6 +135,7 @@ export function stepRungWrites( { nodes, flat, refOf, reads, writes, scope = '',
 				const key = `${ m.g.node }|${ m.slot }|${ s.snapped.join( '-' ) }`;
 				const rule = rules.get( key ) || { node: m.g.node, rec: m.hit.rec, slot: m.slot, range: s.snapped, decls: [], props: [], attrs: [], covers: m.covers };
 				rule.decls.push( `${ m.g.prop }: ${ s.value };` );
+				rule.auto = rule.auto || !! s.auto;
 				rule.props.includes( m.g.prop ) || rule.props.push( m.g.prop );
 				m.g.attrs.forEach( ( a ) => rule.attrs.includes( a ) || rule.attrs.push( a ) );
 				rules.set( key, rule );
@@ -144,7 +149,10 @@ export function stepRungWrites( { nodes, flat, refOf, reads, writes, scope = '',
 	for ( const [ ref, list ] of byNode ) {
 		const rec = list[ 0 ].rec;
 		const node = flat[ rec.index ];
-		const ruleCss = ( r ) => mediaRule( r.range, `&${ r.slot ? ` ${ r.slot }` : '' } { ${ r.decls.join( ' ' ) } }` );
+		const ruleCss = ( r ) => {
+			const body = `&${ r.slot ? ` ${ r.slot }` : '' } { ${ r.decls.join( ' ' ) } }`;
+			return 0 === r.range[ 0 ] && Infinity === r.range[ 1 ] ? body : mediaRule( r.range, body );
+		};
 		const css = list.map( ruleCss ).join( ' ' );
 		const label = `Step ladder: ${ list.map( ( r ) => `${ r.slot || 'root' } ${ rangeText( r.range ) } ${ r.decls.join( ' ' ) }` ).join( ', ' ) }`;
 		for ( const x of scopedCssPuts( node, { css, index: rec.index, why: 'step ladder', label } ) ) {
@@ -160,6 +168,13 @@ export function stepRungWrites( { nodes, flat, refOf, reads, writes, scope = '',
 // The gaps row of one written rule: the native control it could become is the per-device setting the tier reads were
 // written to, given a step at the rule's own thresholds (the edges that are not a tier boundary).
 function gapRow( r, rec, ref, css ) {
+	if ( r.auto ) {
+		return {
+			node: ref, block: rec.name, slot: r.slot, properties: r.props, range: r.range, css, how: 'auto tracks',
+			control: `a minimum column width setting on ${ rec.name } (the draft's auto-fill track list: as many columns as fit)`,
+			reason: `custom-css: ${ r.props.join( ', ' ) } is the draft's own auto-fill track list in Additional CSS because ${ r.attrs.join( ', ' ) } holds a column count per device tier, which follows the draft's column flips only to within a sweep step; native once the block takes a minimum column width`,
+		};
+	}
 	const tiers = Object.values( TIER_RANGES ).flat();
 	const edges = r.range.filter( ( e ) => 0 !== e && Infinity !== e && ! tiers.includes( e ) );
 	const at = edges.length ? edges.map( ( e ) => `${ e }px` ).join( ' and ' ) : rangeText( r.range );

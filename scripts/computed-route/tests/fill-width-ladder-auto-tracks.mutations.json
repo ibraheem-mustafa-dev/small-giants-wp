@@ -1,0 +1,6 @@
+[
+	{"file": "lib/fill-width-ladder.mjs", "find": "const auto = 'grid-template-columns' === prop && ! state ? autoTrackList( { reads, target: home, widths } ) : null;", "replace": "const auto = null;", "why": "an auto-fill list is sampled into windows of proportional tracks"},
+	{"file": "lib/fill-width-ladder.mjs", "find": "const flowed = ( proportional || !! auto ) &&", "replace": "const flowed = proportional &&", "why": "the auto rule states no row flow"},
+	{"file": "lib/fill-width-ladder.mjs", "find": "const css = auto && safeCss( prop, cssSlot, [ auto ] )", "replace": "const css = auto && false", "why": "the auto rule is never written"},
+	{"file": "lib/fill-width-ladder.mjs", "find": "? { ranges: [ { range: [ 0, Infinity ], value: auto } ],", "replace": "? { ranges: [ { range: [ 0, Infinity ], value: 'x' } ],", "why": "the label names another value"}
+]
