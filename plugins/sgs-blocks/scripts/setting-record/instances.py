@@ -925,8 +925,9 @@ def _object_values(row, d, schema, held, set_, with_unit, length_in):
         if prop in KEYWORDS:
             words = [w for w in KEYWORDS[prop]]
             return [{'label': 'tiers-value', 'attrs': set_({t: words[i % len(words)] for i, t in enumerate(TIERS)})}]
-        if prop in FOCAL_PROPS:
-            # a focal point: one {x, y} pair of 0..1 shares per device (the media atom `focal`, includes/media/atoms/focal-point.php),
+        if prop in FOCAL_PROPS and d.get('_generated') == 'media-atoms':
+            # a focal point: one {x, y} pair of 0..1 shares per device (the media atom `focal`, includes/media/atoms/focal-point.php;
+            # its settings carry the generator's mark, which tells them from another object the scan sees beside a position property),
             # three different points so each device's paint is told apart
             return [{'label': 'tiers-focal', 'attrs': set_({t: {'x': x, 'y': y} for t, (x, y) in FOCAL_POINTS.items()})}]
         if prop == 'opacity':

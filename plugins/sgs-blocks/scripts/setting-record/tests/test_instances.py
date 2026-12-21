@@ -134,6 +134,13 @@ def test_a_focal_point_setting_gets_an_xy_share_per_device():
     assert len(set(json.dumps(v) for v in tiered[0].values())) == 3
 
 
+def test_a_hand_written_object_beside_a_position_property_is_not_a_focal_point():
+    # Catches: a setting of another shape (the basket's separator lines) tried with {x, y} points, so its real paint leaves the record.
+    plan = I.plan_block(block({'lines': {'type': 'object', 'description': 'per device'}},
+                              {'elements': {'row': {'selector': '.row', 'attrMap': {'css:object-position': 'lines'}}}}), plugin=PLUGIN)
+    assert not any(i.get('label') == 'tiers-focal' or (isinstance(i['attrs'].get('lines'), dict) and any(isinstance(v, dict) and set(v) == {'x', 'y'} for v in i['attrs']['lines'].values())) for i in setting_instances(plan, 'lines'))
+
+
 def test_a_focal_point_must_fail_without_the_focal_rule(monkeypatch):
     monkeypatch.setattr(I, 'FOCAL_PROPS', ())
     plan = I.plan_block(FOCAL, plugin=PLUGIN)
