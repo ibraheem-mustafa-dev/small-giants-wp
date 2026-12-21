@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/leftovers.mjs",
+		"find": "return row.code ? String( row.code ).split( ':' )[ 0 ] : 'not-offered-to-the-css-writer';",
+		"replace": "return 'not-offered-to-the-css-writer';",
+		"why": "the writer's reason is lost"
+	},
+	{
+		"file": "lib/leftovers.mjs",
+		"find": "\tif ( here.length ) {",
+		"replace": "\tif ( false ) {",
+		"why": "a setting of the part is not told from the rest"
+	},
+	{
+		"file": "lib/leftovers.mjs",
+		"find": "for ( const u of report.unread || [] ) {",
+		"replace": "for ( const u of [] ) {",
+		"why": "unread settings are not leftovers"
+	},
+	{
+		"file": "lib/leftovers.mjs",
+		"find": "filter( ( s ) => ! WIDTH_STATES.includes( s ) )",
+		"replace": "filter( () => false )",
+		"why": "unread states are not leftovers"
+	},
+	{
+		"file": "lib/leftovers.mjs",
+		"find": "|| ! String( r.ruling ?? '' ).trim() ",
+		"replace": "",
+		"why": "a rule needs no ruling"
+	},
+	{
+		"file": "lib/leftovers.mjs",
+		"find": "leftovers.filter( ( l ) => ! accepted.some(",
+		"replace": "leftovers.filter( ( l ) => accepted.some(",
+		"why": "accepted rows are the open ones"
+	},
+	{
+		"file": "lib/leftovers.mjs",
+		"find": "String( want ).endsWith( '*' ) ? have.startsWith( String( want ).slice( 0, -1 ) ) : ",
+		"replace": "",
+		"why": "a star matches nothing"
+	},
+	{
+		"file": "tools/leftovers.mjs",
+		"find": "args.includes( '--check' ) && runs.some(",
+		"replace": "false && runs.some(",
+		"why": "the check never fails"
+	}
+]

@@ -83,6 +83,9 @@ test( 'two parts read from one draft element write a look once', () => {
 	const r = run( [ look( 'one', 'color', '#ff0000', { at: [ 'E1' ] } ), look( 'other', 'color', '#ff0000', { at: [ 'E1', 'E2' ] } ) ] );
 	assert.equal( r.gaps.length, 1 );
 	assert.equal( r.unmapped.length, 1 );
+	assert.equal( r.unmapped[ 0 ].code, 'written-by-the-part-sharing-the-element' );
+	const same = run( [ look( 'one', 'color', '#ff0000', { at: [ 'E1' ] } ), look( 'other', 'color', '#ff0000', { at: [ 'E1' ], selector: '.sgs-account__one' } ) ] );
+	assert.equal( same.unmapped.length, 0, 'one selector for both parts: the rule paints both' );
 } );
 
 test( 'inherited text equal to the text round the block is not written, unless the stylesheet states another', () => {
@@ -128,7 +131,8 @@ test( 'the selector is the named one, else the one class the part\'s settings pa
 	assert.equal( of( 'two' ), null );
 	assert.equal( of( 'row' ), null );
 	assert.equal( of( 'x', '.sgs-account .a > b' ), '.a > b' );
-	assert.equal( of( 'x', '.a, .b' ), null );
+	assert.equal( of( 'x', '.a, .b' ), '.a, & .b', 'every place of the part is ruled' );
+	assert.equal( of( 'x', '.a, .sgs-account' ), null );
 	assert.equal( of( 'x', '.a::before' ), null );
 	assert.equal( of( 'x', '.sgs-account' ), null );
 } );
@@ -331,4 +335,26 @@ test( 'MUST FAIL: a rule that displays an element leaves one the block has put a
 	assert.equal( shown( { 1440: 'none', 375: 'flex' } ), '.edit:where(:not([hidden]))', 'at one width only' );
 	assert.equal( shown( { 1440: 'none' } ), '.edit', 'a part that is hidden anyway' );
 	assert.equal( unlessHidden( '.edit', [ { property: 'color', values: { 1440: 'red' } } ] ), '.edit' );
+} );
+
+test( 'MUST FAIL: a look the block already paints is settled, never unmapped, and one that is not names why', () => {
+	const equal = run( [ look( 'plain', 'color', '#141414' ) ] );
+	assert.deepEqual( [ equal.unmapped.length, equal.answered.length ], [ 0, 1 ] );
+	assert.match( equal.answered[ 0 ].settledDetail, /already paints/ );
+	const why = ( l, over ) => run( [ l ], over ).unmapped[ 0 ]?.code;
+	assert.equal( why( look( 'pill', 'margin-top', '4px' ) ), 'property-not-written' );
+	assert.equal( why( look( 'pill', 'color', '#000000', { conflicts: [ 1 ] } ) ), 'draft-copies-differ' );
+	assert.equal( why( look( 'pill', 'color', '#000000', { selector: '.a::before' } ) ), 'no-live-selector' );
+	assert.equal( why( look( 'pill', 'color', '#000000' ), { db: dbOf( { css: false } ) } ), 'no-custom-css-setting' );
+} );
+
+test( 'MUST FAIL: a look a placed setting paints is settled only where the node holds the draft value in it', () => {
+	const flatRun = ( saved ) => {
+		const flat = [ { name: 'sgs/account', attributes: saved } ];
+		const l = look( 'box', 'padding', { top: 5, right: 5, bottom: 5, left: 5 } );
+		return partCssWrites( { looks: [ l ], nodes: [ { index: 0, name: 'sgs/account', parent: null, targets: [] } ], flat, refOf: () => 'r', reads: { widths: {} }, db: dbOf(), unmapped: [ { block: 'sgs/account', slot: 'box', property: 'padding', reason: 'part-look in: a look the draft element carries and no setting of its part holds' } ], sheet: () => [] } );
+	};
+	assert.equal( flatRun( { boxPadding: { desktop: { top: '5px', right: '5px', bottom: '5px', left: '5px' } } } ).unmapped.length, 0 );
+	assert.equal( flatRun( {} ).unmapped[ 0 ].code, 'setting-left-empty: boxPadding' );
+	assert.equal( flatRun( { boxPadding: { desktop: '9px' } } ).unmapped[ 0 ].code, 'setting-holds-another-value: boxPadding' );
 } );

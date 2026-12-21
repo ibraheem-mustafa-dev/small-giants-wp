@@ -25,7 +25,7 @@ import { GLYPH, glyphRules } from './part-look-beyond.mjs';
 import { tokenised } from './fill-residual-css.mjs';
 import { SAFE_SLOT, safeCss } from './fill-width-ladder.mjs';
 import { markupOf, tagOf } from './part-own-paint.mjs';
-import { parseColour, toHex } from './normalise.mjs';
+import { parseColour, slugColourOf, snapFontFamily, toHex } from './normalise.mjs';
 import { WIDTHS, answer } from './fill-regap.mjs';
 
 export const PASS = 'part-css';
@@ -147,11 +147,43 @@ export function partSelector( { db, block, part, named = null } ) {
 	const root = `.sgs-${ block.split( '/' ).pop() }`;
 	if ( named ) {
 		const sel = named.startsWith( `${ root } ` ) ? named.slice( root.length + 1 ) : named;
-		return /[,]|::/.test( sel ) || sel === root ? null : sel;
+		// A list of selectors names every place the live page draws the part: each is ruled. A comma inside brackets (`:is()`) is no list.
+		const places = sel.split( ',' ).map( ( x ) => x.trim() ).map( ( x ) => ( x.startsWith( `${ root } ` ) ? x.slice( root.length + 1 ) : x ) );
+		return /::|\([^)]*,/.test( sel ) || places.includes( root ) ? null : places.join( ', & ' );
 	}
 	const at = db.prepare( "SELECT DISTINCT p.part FROM setting_placements p JOIN block_attributes a ON a.block_slug = p.block_slug AND a.attr_name = p.setting WHERE p.block_slug = ? AND a.css_element = ? AND p.state = ''" ).all( block, part ).map( ( r ) => r.part );
 	return 1 === at.length && at[ 0 ].startsWith( `${ root.slice( 1 ) }__` ) && ! /\s/.test( at[ 0 ] ) ? `.${ at[ 0 ] }` : null;
 }
+
+// The settings that paint any of `props` at rest on the class or through the named parts, as `attr, attr`.
+const holders = ( db, block, cls, parts, props ) => {
+	const rows = [ ...( cls ? db.prepare( "SELECT setting, props FROM setting_placements WHERE block_slug = ? AND part = ? AND state = ''" ).all( block, cls ) : [] ), ...parts.flatMap( ( part ) => db.prepare( "SELECT p.setting, p.props FROM setting_placements p JOIN block_attributes a ON a.block_slug = p.block_slug AND a.attr_name = p.setting WHERE p.block_slug = ? AND a.css_element = ? AND p.state = ''" ).all( block, part ) ) ];
+	return [ ...new Set( rows.filter( ( r ) => JSON.parse( r.props ).some( ( p ) => props.includes( p ) ) ).map( ( r ) => r.setting ) ) ].sort().join( ', ' );
+};
+
+// Whether a setting's saved value shows the draft's text `css` of `property` at the widest width: a colour by the palette, a font by its
+// family slug, a box by its desktop sides, a number with or without its unit.
+export function settingShows( { property, saved, css, snapshot = null } ) {
+	if ( undefined === saved || null === saved || '' === saved || undefined === css ) {
+		return false;
+	}
+	if ( 'object' === typeof saved ) {
+		const at = saved.desktop ?? saved;
+		return 'object' === typeof at ? box( at, 'border-radius' === property ? CORNERS : SIDES ) === css : sameLength( at, css );
+	}
+	if ( 'font-family' === property && snapshot && snapFontFamily( css, snapshot ) === saved ) {
+		return true;
+	}
+	if ( /colou?r/.test( property ) && snapshot ) {
+		const shade = slugColourOf( snapshot, saved ) ?? saved;
+		return sameText( 'object' === typeof shade ? toHex( shade ) : shade, css );
+	}
+	return sameLength( saved, css );
+}
+const sameLength = ( saved, css ) => sameText( String( saved ).replace( /px$/, '' ), String( css ).replace( /px$/, '' ) );
+
+// The outcomes of a declined look that leave nothing to write: the block already paints what the draft draws. Its row is settled, not unmapped.
+export const DECLINED_EQUAL = { 'equal-to-block': 'the block already paints the draft value there', 'no-line': 'the draft draws no line there for this border look to belong to', 'a-setting-already-holds-it': 'a setting that paints it already holds the draft value', 'written-through-another-part': 'another part drawn by the same element wrote it' };
 
 // The properties the block's placed settings paint at rest on a class, and through the settings of the named parts.
 const placedOn = ( db, block, cls ) => new Set( db.prepare( "SELECT props FROM setting_placements WHERE block_slug = ? AND part = ? AND state = ''" ).all( block, cls ).flatMap( ( r ) => JSON.parse( r.props ) ) );
@@ -177,7 +209,7 @@ export function lineDrawn( { property, looks, part, widthHeld, own } ) {
 const single = ( sel ) => sel.replace( /(\.[\w-]+)\1+(?![\w-])/g, '$1' );
 // A rule that says how an element is displayed leaves one the block has put away (the `hidden` attribute on the Edit link of an open form) put away:
 // Custom CSS stands above the block's own rule for that. `:where()` adds nothing to the rule's weight.
-export const unlessHidden = ( sel, props ) => ( props.some( ( d ) => 'display' === d.property && Object.values( d.values ).some( ( v ) => 'none' !== v ) ) ? `${ sel }:where(:not([hidden]))` : sel );
+export const unlessHidden = ( sel, props ) => ( props.some( ( d ) => 'display' === d.property && Object.values( d.values ).some( ( v ) => 'none' !== v ) ) ? sel.split( ', & ' ).map( ( x ) => `${ x }:where(:not([hidden]))` ).join( ', & ' ) : sel );
 
 // The rule that draws a drawing the draft carries beside a part's words (an arrow before "All orders", lib/fill-part-look-page.mjs `icon:mark`) on
 // a part the live block draws no mark for: a box of the drawing's size on the part's own class, before or after its words, painted in the part's
@@ -254,7 +286,7 @@ const alikeRules = ( rows, state ) => {
 	for ( const { sel, props, still } of [ ...rows ].sort( ( a, b ) => a.still - b.still ) ) {
 		const values = props.map( ( d ) => [ d.property, d.values ] ).sort( ( a, b ) => a[ 0 ].localeCompare( b[ 0 ] ) );
 		const key = JSON.stringify( [ still, values ] );
-		alike.set( key, { sels: [ ...( alike.get( key )?.sels || [] ), `${ single( sel ) }:${ state }` ], props: alike.get( key )?.props ?? props } );
+		alike.set( key, { sels: [ ...( alike.get( key )?.sels || [] ), ...single( sel ).split( ', & ' ).map( ( x ) => `${ x }:${ state }` ) ], props: alike.get( key )?.props ?? props } );
 	}
 	return [ ...alike.values() ].map( ( { sels, props } ) => groupText( [ { sel: sels.join( ', & ' ), props } ] ) );
 };
@@ -292,15 +324,22 @@ export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads,
 	const byBlock = new Map();
 	looks.forEach( ( l ) => byBlock.set( l.block, [ ...( byBlock.get( l.block ) || [] ), l ] ) );
 	layouts.forEach( ( l ) => byBlock.has( l.block ) || byBlock.set( l.block, [] ) );
+	// Why a look was not written, per block, part and property; the first reason given stands.
+	const declined = new Map();
+	const decline = ( look, code, setting = '' ) => {
+		const k = `${ look.block } ${ look.part } ${ look.property }`;
+		POINTED.has( look.state ) || declined.has( k ) || declined.set( k, { code, setting, look } );
+	};
 	for ( const [ block, list ] of byBlock ) {
 		const recs = nodes.filter( ( n ) => n.name === block );
 		if ( 1 !== recs.length || ! db.prepare( "SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = 'sgsCustomCss'" ).get( block ) ) {
+			list.forEach( ( l ) => decline( l, 1 !== recs.length ? 'blocks-on-surface' : 'no-custom-css-setting' ) );
 			continue;
 		}
 		const rec = recs[ 0 ];
 		const node = flat[ rec.index ];
 		const roots = textRound( { rec, nodes, reads } );
-		const taken = new Set();
+		const taken = new Map();
 		const decls = new Map();
 		const narrower = new Map();
 		const hovers = new Map();
@@ -314,7 +353,7 @@ export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads,
 				const own = cls && sheet( block ).some( ( r ) => r.selectors.some( ( s ) => new RegExp( `\\.${ cls }::?(before|after)$` ).test( s ) ) );
 				const rule = sel && ! own ? iconRule( sel, look.draft?.[ WIDTHS[ 0 ] ] ) : null;
 				if ( rule && ! taken.has( `${ sel } ${ ICON_MARK }` ) ) {
-					taken.add( `${ sel } ${ ICON_MARK }` );
+					taken.set( `${ sel } ${ ICON_MARK }`, { look, sel } );
 					icons.push( { sel, rule } );
 					rows.push( { look, sel } );
 				}
@@ -331,6 +370,15 @@ export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads,
 			const values = Object.fromEntries( Object.entries( look.draft || {} ).map( ( [ w, v ] ) => [ w, cssValue( look.property, v ) ] ).filter( ( [ , v ] ) => null !== v ) );
 			const keys = [ sel, ...( look.at || [] ) ].map( ( k ) => `${ look.beyond ? sel : '' } ${ k } ${ look.property } ${ POINTED.has( look.state ) ? look.state : '' }` );
 			if ( ! sel || ! Object.keys( values ).length || keys.some( ( k ) => taken.has( k ) ) ) {
+				const first = keys.map( ( k ) => taken.get( k ) ).find( Boolean );
+				if ( first ) {
+					// The look another part took for the same element: whatever became of that one is what became of this.
+					// Written on another live element, it stays a row: only the same selector paints this part too.
+					const was = declined.get( `${ block } ${ first.look.part } ${ first.look.property }` );
+					decline( look, was?.code ?? ( first.sel === sel ? 'written-through-another-part' : 'written-by-the-part-sharing-the-element' ), was?.setting );
+				} else {
+					decline( look, ! mayWrite( look ) ? 'property-not-written' : look.conflicts?.length ? 'draft-copies-differ' : ! sel ? 'no-live-selector' : 'no-draft-value' );
+				}
 				continue;
 			}
 			// A part beside another (`like`) has settings of its own for some looks; every other part beyond the settings is reached only by those of a
@@ -338,21 +386,29 @@ export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads,
 			const twins = look.beyond && ! look.direct ? ( look.shares || [] ).filter( ( p ) => partSelector( { db, block, part: p, named: list.find( ( l ) => l.part === p && ! l.beyond )?.selector ?? null } ) === sel ) : [];
 			const held = look.like ? placedBy( db, block, [ look.part ] ) : look.beyond ? placedBy( db, block, twins ) : new Set( [ ...( cls ? placedOn( db, block, cls ) : [] ), ...placedBy( db, block, [ look.part, ...( look.shares || [] ) ] ) ] );
 			if ( ( COVERS[ look.property ] || [ look.property ] ).some( ( p ) => held.has( p ) ) ) {
+				const names = holders( db, block, look.beyond || look.like ? null : cls, look.like ? [ look.part ] : look.beyond ? twins : [ look.part, ...( look.shares || [] ) ], COVERS[ look.property ] || [ look.property ] );
+				const saved = names.split( ', ' ).map( ( n ) => node.attributes?.[ n ] ).filter( ( v ) => undefined !== v && '' !== v );
+				const shown = saved.some( ( v ) => settingShows( { property: look.property, saved: v, css: values[ 1440 ] ?? Object.values( values ).at( -1 ), snapshot } ) );
+				decline( look, shown ? 'a-setting-already-holds-it' : saved.length ? 'setting-holds-another-value' : 'setting-left-empty', names );
 				continue;
 			}
 			// Two parts read from one draft element (a card that is also its one line of words): the box is the part's whose settings paint a box,
 			// as long as that part has the look to write (a menu's items share no one ground where the chosen item's differs, so the others' is written here).
 			const boxed = ( parts ) => [ ...placedBy( db, block, parts ) ].some( ( p ) => BOX_LOOK.test( p ) );
 			if ( ! look.beyond && BOX_LOOK.test( look.property ) && look.shares?.length && ! boxed( [ look.part ] ) && list.some( ( l ) => look.shares.includes( l.part ) && l.property === look.property && l.state === look.state && boxed( [ l.part ] ) && ! l.conflicts?.length && Object.values( l.draft || {} ).some( ( v ) => null !== v ) ) ) {
+				decline( look, 'written-by-the-part-sharing-the-element' );
 				continue;
 			}
-			keys.forEach( ( k ) => taken.add( k ) );
+			keys.forEach( ( k ) => taken.set( k, { look, sel } ) );
 			const own = cls ? stated( sheet( block ), cls ) : {};
-			if ( ! look.direct && ( ! lineDrawn( { property: look.property, looks: list.filter( ( l ) => !! l.beyond === !! look.beyond ), part: look.part, widthHeld: held.has( 'border-width' ), own } ) || ! needed( { property: look.property, values, own, roots, apart: look.apart } ) ) ) {
+			const line = look.direct || lineDrawn( { property: look.property, looks: list.filter( ( l ) => !! l.beyond === !! look.beyond ), part: look.part, widthHeld: held.has( 'border-width' ), own } );
+			if ( ! line || ( ! look.direct && ! needed( { property: look.property, values, own, roots, apart: look.apart } ) ) ) {
+				decline( look, line ? 'equal-to-block' : 'no-line' );
 				continue;
 			}
 			const written = Object.fromEntries( Object.entries( values ).map( ( [ w, v ] ) => [ w, tokenised( look.property, v, snapshot ).value ] ) );
-			if ( ! safeCss( look.property, sel, Object.values( written ) ) ) {
+			if ( ! sel.split( ', & ' ).every( ( x ) => safeCss( look.property, x, Object.values( written ) ) ) ) {
+				decline( look, 'unsafe-css' );
 				out.notes.push( `${ refOf( node ) } ${ block }: the ${ look.property } of ${ look.part } (${ sel }) is not written, because it cannot be stated as safe CSS` );
 				continue;
 			}
@@ -399,6 +455,7 @@ export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads,
 		const bytes = sentBytes( all );
 		if ( out.bytes + bytes > cap ) {
 			out.notes.push( `${ refOf( node ) } ${ block }: ${ bytes } bytes of part looks no setting holds would pass the page's Custom CSS cap, so none is written` );
+			list.forEach( ( l ) => decline( l, 'over-the-css-cap' ) );
 			out.gaps = out.gaps.filter( ( g ) => g.block !== block );
 			out.rules = out.rules.filter( ( r ) => r.block !== block );
 			continue;
@@ -414,5 +471,18 @@ export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads,
 		out.unmapped = out.unmapped.filter( ( u ) => ! done( u ) );
 		out.notes.push( `${ refOf( node ) } ${ block }: ${ rows.length } look${ 1 === rows.length ? '' : 's' } of ${ partCount } part${ 1 === partCount ? '' : 's' } no setting holds${ placing.length ? `, and the arrangement of ${ placing.length } of its parts` : '' }, written in Additional CSS (${ bytes } bytes)` );
 	}
+	// Every row still open names why its look was not written; one the block already paints is settled.
+	const still = [];
+	for ( const u of out.unmapped ) {
+		const d = declined.get( `${ u.block } ${ u.slot } ${ u.property }` );
+		if ( ! d || ! String( u.reason ).startsWith( `part-look ${ d.look.surface }: a look ` ) ) {
+			still.push( u );
+		} else if ( DECLINED_EQUAL[ d.code ] ) {
+			out.answered.push( { ...answer( u, WIDTHS ), settledDetail: `${ DECLINED_EQUAL[ d.code ] } (was: ${ u.reason })` } );
+		} else {
+			still.push( { ...u, code: d.setting ? `${ d.code }: ${ d.setting }` : d.code } );
+		}
+	}
+	out.unmapped = still;
 	return out;
 }

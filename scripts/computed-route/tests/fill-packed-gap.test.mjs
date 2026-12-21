@@ -161,3 +161,7 @@ test( 'negative controls: a root target, a grid, an unread box, another property
 	unchanged( ask( drawn( { '0:badge': read( box( 320, 20, 10, 10 ) ) } ) ), undefined, 'an item inside the close button runs into it: the row is not told apart' );
 	unchanged( ask( { 375: { ...w[ 375 ], '0:close': { ...read( box( 309, 15, 46, 46 ) ), inFlow: false } } } ), undefined, 'an out-of-flow item is no item: the pair left is far apart' );
 } );
+
+test( 'MUST FAIL: two child nodes whose elements overlap are compared without throwing', () => {
+	assert.doesNotThrow( () => ask( drawn( { '4:': read( box( 205, 16, 80, 44 ) ), '5:': read( box( 257, 16, 44, 44 ) ) } ), {}, { 375: '10px' }, 'column-gap', { children: [ 4, 5 ] } ) );
+} );

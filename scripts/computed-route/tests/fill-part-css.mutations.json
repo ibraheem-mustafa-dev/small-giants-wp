@@ -31,14 +31,14 @@
 	},
 	{
 		"file": "lib/fill-part-css.mjs",
-		"find": "[ look.part, ...( look.shares || [] ) ]",
-		"replace": "[ look.part ]",
+		"find": "placedBy( db, block, [ look.part, ...( look.shares || [] ) ] )",
+		"replace": "placedBy( db, block, [ look.part ] )",
 		"why": "a setting of another part on the same element is missed"
 	},
 	{
 		"file": "lib/fill-part-css.mjs",
-		"find": "props FROM setting_placements WHERE block_slug = ? AND part = ? AND state = ''",
-		"replace": "props FROM setting_placements WHERE block_slug = ? AND part = ?",
+		"find": "const placedOn = ( db, block, cls ) => new Set( db.prepare( \"SELECT props FROM setting_placements WHERE block_slug = ? AND part = ? AND state = ''\" )",
+		"replace": "const placedOn = ( db, block, cls ) => new Set( db.prepare( \"SELECT props FROM setting_placements WHERE block_slug = ? AND part = ?\" )",
 		"why": "a hover setting holds the resting look"
 	},
 	{
@@ -85,7 +85,7 @@
 	},
 	{
 		"file": "lib/fill-part-css.mjs",
-		"find": "if ( ! safeCss( look.property, sel, Object.values( written ) ) ) {",
+		"find": "if ( ! sel.split( ', & ' ).every( ( x ) => safeCss( look.property, x, Object.values( written ) ) ) ) {",
 		"replace": "if ( false ) {",
 		"why": "an unsafe value is written"
 	},
@@ -281,12 +281,22 @@
 		"replace": "SAFE_SLOT = /^[\\w\\s.#>",
 		"why": "a field named by the end of its name is dropped"
 	},
-	{"file": "lib/fill-part-css.mjs", "find": "&& 'a' === tagOf( sel, markup( block ) )", "replace": "", "why": "a paragraph is made an inline box"},
-	{"file": "lib/fill-part-css.mjs", "find": "! list.some( ( l ) => l.part === look.part && 'background-color' === l.property ) &&", "replace": "", "why": "a button is made an inline box"},
 	{
 		"file": "lib/fill-part-css.mjs",
-		"find": "some( ( v ) => 'none' !== v ) ) ? `",
-		"replace": "some( ( v ) => 'none' === v ) ) ? `",
+		"find": "&& 'a' === tagOf( sel, markup( block ) )",
+		"replace": "",
+		"why": "a paragraph is made an inline box"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "! list.some( ( l ) => l.part === look.part && 'background-color' === l.property ) &&",
+		"replace": "",
+		"why": "a button is made an inline box"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "some( ( v ) => 'none' !== v ) ) ? sel.split",
+		"replace": "some( ( v ) => 'none' === v ) ) ? sel.split",
 		"why": "a part the block has put away is displayed"
 	},
 	{
@@ -295,8 +305,52 @@
 		"replace": "single( sel )",
 		"why": "the rule as written displays a part the block has put away"
 	},
-	{"file": "lib/fill-part-css.mjs", "find": "hoverText( [ ...hovers.values() ] ), pressText( [ ...presses.values() ] ) ]", "replace": "pressText( [ ...presses.values() ] ), hoverText( [ ...hovers.values() ] ) ]", "why": "the hover wins over the press"},
-	{"file": "lib/fill-part-css.mjs", "find": "! presses.size && ", "replace": "", "why": "a part with a press alone is not written"},
-	{"file": "lib/fill-part-css.mjs", "find": "look.beyond ? placedBy( db, block, twins ) :", "replace": "look.beyond ? new Set() :", "why": "a resting look written over the setting hides that setting's hover"},
-	{"file": "lib/fill-part-css.mjs", "find": "?.selector ?? null } ) === sel ) : [];", "replace": "?.selector ?? null } ) ) : [];", "why": "a part drawn as another live element loses its look"}
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "hoverText( [ ...hovers.values() ] ), pressText( [ ...presses.values() ] ) ]",
+		"replace": "pressText( [ ...presses.values() ] ), hoverText( [ ...hovers.values() ] ) ]",
+		"why": "the hover wins over the press"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "! presses.size && ",
+		"replace": "",
+		"why": "a part with a press alone is not written"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "look.beyond ? placedBy( db, block, twins ) :",
+		"replace": "look.beyond ? new Set() :",
+		"why": "a resting look written over the setting hides that setting's hover"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "?.selector ?? null } ) === sel ) : [];",
+		"replace": "?.selector ?? null } ) ) : [];",
+		"why": "a part drawn as another live element loses its look"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "} else if ( DECLINED_EQUAL[ d.code ] ) {",
+		"replace": "} else if ( false ) {",
+		"why": "a look the block already paints stays unmapped"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "shown ? 'a-setting-already-holds-it' :",
+		"replace": "true ? 'a-setting-already-holds-it' :",
+		"why": "a setting holding another value settles the row"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "first.sel === sel ? 'written-through-another-part'",
+		"replace": "true ? 'written-through-another-part'",
+		"why": "a look written on another element settles the row"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "return /::|\\([^)]*,/.test( sel ) || places.includes( root ) ? null : places.join( ', & ' );",
+		"replace": "return /::|\\([^)]*,/.test( sel ) || places.includes( root ) ? null : places[ 0 ];",
+		"why": "only the first place of a part is ruled"
+	}
 ]

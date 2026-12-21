@@ -60,7 +60,7 @@ function itemsAt( st, rec, target, w, rowBox ) {
 	const all = [ ...items, ...lone ].filter( ( x ) => x.box );
 	// A node whose own element encloses another item (the draft's group around the close button) stands as its descendants alone.
 	for ( const x of lone ) {
-		if ( all.includes( x ) && all.some( ( y ) => y !== x && overlap( x.box, y.box ) ) ) {
+		if ( all.includes( x ) && all.some( ( y ) => y !== x && y.box && overlap( x.box, y.box ) ) ) {
 			x.box = x.innerBox ?? null;
 			x.styles = undefined;
 		}

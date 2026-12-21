@@ -1,5 +1,5 @@
 [
 	{ "file": "lib/fill-host-holds.mjs", "find": "! INNER_LAYOUT.test( a.prop ) && ! isInherited( a.prop ) &&", "replace": "! isInherited( a.prop ) &&", "why": "a sole child's grid, flex or gap settings move to the host, whose own children are not the child's" },
 	{ "file": "lib/fill-host-holds.mjs", "find": "|grid(?:-.+)?|", "replace": "|", "why": "a sole child's grid tracks move to the host" },
-	{ "file": "lib/fill-report.mjs", "find": "'buybox-columns', 'host-holds', 'panel-gap', 'held-by-setting' ];", "replace": "'buybox-columns', 'held-by-setting' ];", "why": "a host-holds or panel-gap settled row is counted under no reason and its report names no file" }
+	{ "file": "lib/fill-report.mjs", "find": "'buybox-columns', 'host-holds', 'panel-gap', 'held-by-setting', 'part-css' ];", "replace": "'buybox-columns', 'held-by-setting', 'part-css' ];", "why": "a host-holds or panel-gap settled row is counted under no reason and its report names no file" }
 ]

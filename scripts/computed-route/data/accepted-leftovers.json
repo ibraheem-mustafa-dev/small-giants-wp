@@ -1,0 +1,9 @@
+{
+	"_comment": "Leftovers of a Fill run (lib/leftovers.mjs) that need no work, each with the reason and the ruling that says so. A rule matches on cause, block, part, property or setting (a trailing * matches any ending), never on a client. The list only shrinks: tests/leftovers.test.mjs holds its count, so a new rule needs a ruling in the commit message and the ceiling raised there.",
+	"accepted": [
+		{ "match": { "cause": "resolver: CLIENT" }, "reason": "a recorded deliberate difference or client decision", "ruling": "Spec 48 FR-48-65 class CLIENT: the client's own ledger records it" },
+		{ "match": { "cause": "resolver: draft-defect" }, "reason": "a defect in the draft itself", "ruling": "Spec 48 FR-48-34 closed list of draft defects" },
+		{ "match": { "cause": "resolver: render-wins" }, "reason": "the draft's code and render disagree and the rendered value is the target", "ruling": "Spec 48 FR-48-36" },
+		{ "match": { "cause": "resolver: reduced-motion" }, "reason": "the motion model removes motion under prefers-reduced-motion itself", "ruling": "Spec 38 motion model" }
+	]
+}
