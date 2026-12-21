@@ -100,6 +100,8 @@ import { openerRow, openersUnrecorded, needsShopAddresses } from './lib/site-run
 import { pageMapKeys, surfaceKey } from './lib/manifest-build.mjs';
 import { rowKey, treeHash } from './lib/site-build-map.mjs';
 import { isOrderSurface, pointAtOrder } from './lib/order-address.mjs';
+import { checkRun, leftoverDetail } from './lib/leftovers.mjs';
+import { openDb } from './lib/db.mjs';
 import { buildThenMarkPost, deleteTestOrdersPhp, markPost, markTree, templateRecordPhp, testOrderPhp } from './lib/site-build-apply.mjs';
 import { draftProductSlugs, liveFactsPhp, readLiveFacts, templateAddresses, livePrimeFor } from './lib/template-live-address.mjs';
 import { wpCommand, wpEvalRunner } from './lib/calibration-refs.mjs';
@@ -159,6 +161,8 @@ export const POST_STAGES = [ 'build', 'solve', 'apply', 'walk', 'verify' ];
 // The stages a run takes only when --stages names them: verify (tools/clone-ledger.mjs reads the built page against the draft
 // and the run ledger file, after apply).
 const ASKED_STAGES = [ 'verify' ];
+// Recorded after every Fill, never named in --stages: the completeness check of its run folder (lib/leftovers.mjs).
+export const COMPLETE_STAGE = 'complete';
 
 // The names in a --stages list that are not stages: a misspelt one would otherwise leave its stage out without a word.
 export const unknownStages = ( stages ) => stages.filter( ( s ) => ! ALL_STAGES.includes( s ) && ! ASKED_STAGES.includes( s ) );
@@ -395,6 +399,15 @@ export const WOO_PAGE_STAGES = [ 'propose', 'fill', 'build', 'solve', 'apply', '
 // ( stage, fn ) => whether the surface goes on. A stage not asked for counts as passed; a stage of WooCommerce's own page
 // (`wooPage`: its role) in WOO_PAGE_STAGES is recorded not applicable, and its walk then stops; a failed stage stops the surface.
 // `fn( waits )` adds the time it queued to `waits.ms`. `now` is the clock.
+export function completeStage( { key, out, states, note, check = checkRun, db = openDb } ) {
+	try {
+		const open = check( out, { states, db: db() } );
+		open && note( key, COMPLETE_STAGE, ! open.length, 0, open.length ? leftoverDetail( open ) : 'nothing left over' );
+	} catch ( e ) {
+		note( key, COMPLETE_STAGE, false, 0, String( e.message || e ).slice( 0, 600 ) );
+	}
+}
+
 export function surfaceStepper( { stages, note, now = Date.now } ) {
 	return ( key, wooPage ) => async ( stage, fn ) => {
 		if ( ! stages.includes( stage ) ) {
@@ -756,6 +769,10 @@ async function siteRun( argv, openRecord ) {
 			return o ? `${ tail } (state "${ o.state }" open at ${ o.widthsOpen.join( ', ' ) }px)` : tail;
 		} ) ) {
 			return;
+		}
+		// FR-48-122: what Fill left over fails the run, named; the surface's later stages still run.
+		if ( stages.includes( 'fill' ) ) {
+			completeStage( { key, out, states: entry.states, note } );
 		}
 		// A mega panel's drawer copy (surfaces.json `versionOf`) is built, solved, applied and walked inside the panel it versions (the
 		// build merges its Filled tree into that panel's tree, lib/mega-drawer-version.mjs): its run ends with Fill.

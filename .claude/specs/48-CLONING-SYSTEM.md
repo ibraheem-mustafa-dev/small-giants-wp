@@ -8,6 +8,7 @@ created: 2026-10-11
 last_verified: 2026-11-19
 status: active
 status_history:
+  - 2026-12-21: v0.6.47, a part look the Custom CSS writer declines names why, one the block already paints or a setting already holds is settled, and every leftover of a Fill fails the run until a ruled entry accepts it (FR-48-122)
   - 2026-12-21: v0.6.46, Eye Care's desktop mega panels: a zero root margin read from a shell above a decided width cap is settled so the panel stays centred above its cap (`fill-residual-css.mjs::bandCentred`), an auto-fill or auto-fit grid is written as the draft's one track list over every width (`fill-auto-tracks.mjs`), a background picture on a block with an `<img>` part is read as that part's object-position and fit even when an empty derived graphic target was already there (`fill-picture-box.mjs`), and an aside that draws its own border makes the panel's `asideSeparator` none (`megaPanelRow.tracks.separator`), a focal-point setting is written as its {x, y} pair, and the same file read at two widths with the natural size missing at one writes no extra Source tier (`lib/media/kind-per-width.mjs`).
   - 2026-12-21: v0.6.45, a bar stack the draft draws as the menu button itself takes the bars' gap (`burgerBarGap`, not the button's text gap), and a header row's fr track is held open by its content when the draft's used tracks show it at any swept width of the tier, not only at the three full reads (`lib/part-derive.mjs`, `lib/fill-grid-tracks.mjs::floorTracksOverTier`; Eye Care's desktop tracks `1fr auto minmax(min-content, 1fr)`)
   - 2026-12-21: v0.6.44, Fill takes the draft's browser reads again while the draft, the reading code and the request are unchanged, so a rebuild after a Fill, Solve or Apply logic change does not read the draft (FR-48-120, `lib/fill-read-cache.mjs`; Mama's header Fill 338 s, then 5 s).
@@ -2199,6 +2200,14 @@ Status: partly built (2026-12-21); the parked items above are not built.
 The looks `lib/fill-part-css.mjs::partCssWrites` writes (FR-48-109, "Part looks no setting holds") are Custom CSS, so a client cannot recolour or resize them from the block's controls, which conflicts with "every customisable property has a block-editor inspector control". The choice is to keep them as Custom CSS, or to give the parts a client may want to change real settings (recommended for the order page's status badge, progress bar and chat panel; plain Custom CSS for the rest). Bean (19 December 2026): look at it only once cloning works fully on Mama's, Eye Care and Indus.
 
 Status: not built (parked; trigger: the pipeline clones Mama's, Eye Care and Indus and Bean has signed them off). Plan item: `.claude/plans/2026-11-25-land-fixes-and-editor-cleanup.md` Task 10b item 23.
+
+### FR-48-122 -- Nothing a Fill leaves over passes unnamed
+
+Every value read from the draft ends as a setting, a scoped Custom CSS rule, a settled row saying the block or a setting already holds it, or a leftover. A leftover is an UNMAPPED row, a setting no read reached (`unread`), or a state the surface names in `surfaces.json` that the run did not read. `scripts/computed-route/lib/leftovers.mjs` gives each a cause, the stage that owns it and the settings of the block that paint it; `data/accepted-leftovers.json` accepts one only with a reason and a ruling, and its ceiling is held by `tests/leftovers.test.mjs`, so the list only shrinks. `site-run.mjs::completeStage` records a failed `complete` stage after every Fill that leaves one open, writes them to `leftovers.json` in the Fill folder, and lets the later stages run. `node tools/leftovers.mjs <run dir>... --check` (or `--table`) runs it over saved runs.
+
+`lib/fill-part-css.mjs::partCssWrites` gives every look it declines a code on its row. A look the block already paints, a border look with no line under it, a value a setting of the node already holds (`settingShows`) and one a part with the same selector wrote are settled under `part-css`. The rest keep their row: `setting-left-empty` and `setting-holds-another-value` name the settings, and the others name the writer's own limit. A part's live selector may be a list, and each place is ruled.
+
+Status: partly built (2026-12-21). Not built: the states a draft shows through its own conditions (a field error, a created account) are not enumerated, so only the states `surfaces.json` names are checked.
 
 ## Appendix A. Fresh-site checklist
 

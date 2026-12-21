@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The completeness check of Fill runs (Spec 48 FR-48-110): every leftover of each run is accepted by data/accepted-leftovers.json or named.
+// The completeness check of Fill runs (Spec 48 FR-48-122): every leftover of each run is accepted by data/accepted-leftovers.json or named.
 //   node tools/leftovers.mjs <run dir>... [--surfaces <surfaces.json>] [--check] [--json <file>] [--table]
 // A run dir holds fill-report.json. --surfaces adds the states surfaces.json names for the run's surface. --check exits 1 while a leftover is
 // open. --table prints the cause table of all the runs; --json writes every leftover.

@@ -46,5 +46,17 @@
 		"find": "args.includes( '--check' ) && runs.some(",
 		"replace": "false && runs.some(",
 		"why": "the check never fails"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "open && note( key, COMPLETE_STAGE, ! open.length,",
+		"replace": "open && note( key, COMPLETE_STAGE, true,",
+		"why": "a run with leftovers passes"
+	},
+	{
+		"file": "lib/leftovers.mjs",
+		"find": "fs.writeFileSync( path.join( dir, LEFTOVERS_FILE ), JSON.stringify( open, null, 1 ) );",
+		"replace": "",
+		"why": "the open leftovers are not saved"
 	}
 ]

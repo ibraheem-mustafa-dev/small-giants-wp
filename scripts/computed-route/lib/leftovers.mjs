@@ -1,4 +1,4 @@
-// What a Fill run left over (Spec 48 FR-48-110): every draft value that ended in no setting, no Custom CSS rule and no record that the
+// What a Fill run left over (Spec 48 FR-48-122): every draft value that ended in no setting, no Custom CSS rule and no record that the
 // block already paints it, every setting no read reached, and every draft state the surface names that the run did not read. Each is one
 // leftover with a cause, the stage that owns it, and the settings of the block that already paint it. A leftover is open unless a rule of
 // data/accepted-leftovers.json, which names a reason and the ruling behind it, accepts it. No client name is read or written here:
@@ -124,6 +124,25 @@ export const openLeftovers = ( leftovers, accepted ) => leftovers.filter( ( l ) 
 
 // The line a failing run prints for one leftover.
 export const leftoverLine = ( l ) => `${ l.cause }: ${ [ l.block, l.part, l.property ].filter( Boolean ).join( ' ' ) }${ null === l.value || undefined === l.value ? '' : ` = ${ String( l.value ).slice( 0, 60 ) }` }${ l.settings.length ? ` [settings: ${ l.settings.slice( 0, 4 ).join( ', ' ) }${ l.settings.length > 4 ? `, +${ l.settings.length - 4 }` : '' }]` : '' } (${ l.stage })`;
+
+// The completeness check of one Fill run folder: writes its open leftovers beside its report (LEFTOVERS_FILE) and returns them, or null
+// where the folder holds no report. states: the surfaces.json entry's `states`.
+export function checkRun( dir, { states = null, db = null, accepted = loadAccepted() } = {} ) {
+	const file = path.join( dir, 'fill-report.json' );
+	if ( ! fs.existsSync( file ) ) {
+		return null;
+	}
+	const open = openLeftovers( leftoversOf( { report: JSON.parse( fs.readFileSync( file, 'utf8' ) ), states, db } ), accepted );
+	fs.writeFileSync( path.join( dir, LEFTOVERS_FILE ), JSON.stringify( open, null, 1 ) );
+	return open;
+}
+
+// The status detail of a checked run: how many leftovers are open, by cause, and the first of them.
+export function leftoverDetail( open ) {
+	const by = {};
+	open.forEach( ( l ) => ( by[ l.cause ] = ( by[ l.cause ] || 0 ) + 1 ) );
+	return `${ open.length } leftover(s) (${ Object.entries( by ).sort( ( a, b ) => b[ 1 ] - a[ 1 ] ).map( ( [ c, n ] ) => `${ c } ${ n }` ).join( ', ' ) }); first: ${ leftoverLine( open[ 0 ] ) }`;
+}
 
 // One cause table row per cause and existing level: { cause, stage, existing, count, surfaces: { name: n }, examples }.
 export function causeTable( runs ) {

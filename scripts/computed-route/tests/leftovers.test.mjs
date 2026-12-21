@@ -1,4 +1,4 @@
-// The completeness check of a Fill run (lib/leftovers.mjs, Spec 48 FR-48-110): every leftover is accepted by a ruled entry or it is open.
+// The completeness check of a Fill run (lib/leftovers.mjs, Spec 48 FR-48-122): every leftover is accepted by a ruled entry or it is open.
 // Run: node tools/run-tests.mjs tests/leftovers.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -80,4 +80,21 @@ test( 'MUST FAIL: the command exits 1 on an open leftover and 0 on a run with no
 	assert.equal( open.status, 1 );
 	assert.match( open.stdout, /resolver: unclassified: sgs\/heading box color/ );
 	assert.equal( check( { unmapped: [] } ).status, 0 );
+} );
+
+test( 'MUST FAIL: a site run records a failed `complete` stage while a Fill leaves something over, and a clean one when it does not', async () => {
+	const { completeStage } = await import( '../site-run.mjs' );
+	const stage = ( report ) => {
+		const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'left-' ) );
+		report && fs.writeFileSync( path.join( dir, 'fill-report.json' ), JSON.stringify( report ) );
+		const notes = [];
+		completeStage( { key: 'k', out: dir, states: null, note: ( ...a ) => notes.push( a ), db: () => null } );
+		return { dir, notes };
+	};
+	const open = stage( { unmapped: [ row( 'something open' ) ] } );
+	assert.deepEqual( open.notes.map( ( n ) => [ n[ 0 ], n[ 1 ], n[ 2 ] ] ), [ [ 'k', 'complete', false ] ] );
+	assert.match( open.notes[ 0 ][ 4 ], /1 leftover\(s\).*sgs\/x box color/ );
+	assert.equal( JSON.parse( fs.readFileSync( path.join( open.dir, 'leftovers.json' ), 'utf8' ) ).length, 1 );
+	assert.equal( stage( { unmapped: [] } ).notes[ 0 ][ 2 ], true );
+	assert.deepEqual( stage( null ).notes, [] );
 } );
