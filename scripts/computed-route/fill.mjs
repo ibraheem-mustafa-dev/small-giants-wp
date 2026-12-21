@@ -136,6 +136,7 @@ import { rootDraftOf } from './lib/key-space.mjs';
 import { resolveDraftLink, draftLinksFor, elementAddress } from './lib/draft-link.mjs';
 import { branchesShown } from './lib/fill-data-branches.mjs';
 import { surfaceRefusal } from './lib/skeleton-commerce-refusal.mjs';
+import { dropUnrendered } from './lib/fill-unrendered-tiers.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '../..' );
@@ -712,6 +713,9 @@ export async function fillSurface( o ) {
 		const emptySlots = emptySlotWrites( { reads, nodes, flat, refOf, db } );
 		result.writes.push( ...emptySlots.writes );
 		result.notes.push( ...emptySlots.notes );
+		// A tier at a width the opened surface does not render at is no draft value: it is dropped, so that width inherits (lib/fill-unrendered-tiers.mjs).
+		const unrendered = opener ? dropUnrendered( { rendered: reads.opener?.widths || {}, writes: result.writes, flat } ) : null;
+		unrendered && result.notes.push( ...unrendered.notes );
 		// FR-48-8: every written style value against what the draft's code declares, at each read width.
 		// A state write is judged by the state check (lib/state-check.mjs), never against the resting read.
 		result.confirm = confirmRecords( { writes: confirmable( result.writes ).filter( ( w ) => ! [ 'motion', 'width-gate', 'preset', 'width-ladder', 'dimension', 'part-margin', 'layer-rotation', 'grid-tracks', 'centred-line', PASS_FILTER_BAND, EMPTY_SLOT, PASS_LIST_GAP, PASS_RESIDUAL, PASS_PART_CSS, PASS_SIGNED_IN, PASS_STRIP_CARD, PASS_PIN_STAGE ].includes( w.how ) && ! w.state ), nodes, reads, defects: defectIndex( intakeParts.draftDefects ), rootComponent: intakeParts.rootComponent, calFor } );

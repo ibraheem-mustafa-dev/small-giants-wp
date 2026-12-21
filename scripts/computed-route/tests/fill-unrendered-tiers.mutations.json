@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/fill-unrendered-tiers.mjs",
+		"find": "const shown = ( w ) => true === rendered[ w ]?.ok;",
+		"replace": "const shown = ( w ) => false !== rendered[ w ]?.ok;",
+		"why": "a width with no verdict counts as rendered"
+	},
+	{
+		"file": "lib/fill-unrendered-tiers.mjs",
+		"find": "'desktop' !== tier && w in rendered && ! shown( w )",
+		"replace": "'desktop' !== tier && ! shown( w )",
+		"why": "a width the opener never judged is dropped"
+	},
+	{
+		"file": "lib/fill-unrendered-tiers.mjs",
+		"find": "if ( ! unseen.length || ! shown( Object.keys( WIDTH_TIER ).find( ( w ) => 'desktop' === WIDTH_TIER[ w ] ) ) ) {",
+		"replace": "if ( ! unseen.length ) {",
+		"why": "tiers are dropped even where the desktop width did not render"
+	},
+	{
+		"file": "lib/fill-unrendered-tiers.mjs",
+		"find": "tierObject( held ) && delete held[ t ];",
+		"replace": "",
+		"why": "the node keeps the invented tier"
+	},
+	{
+		"file": "lib/fill-unrendered-tiers.mjs",
+		"find": "tierObject( w.after ) && delete w.after[ t ];",
+		"replace": "",
+		"why": "the write still reports the invented tier"
+	},
+	{
+		"file": "lib/fill-unrendered-tiers.mjs",
+		"find": "const tierObject = ( v ) => !! v && 'object' === typeof v && ! Array.isArray( v ) && Object.keys( v ).length > 0 && Object.keys( v ).every( ( k ) => DEVICES.has( k ) );",
+		"replace": "const tierObject = ( v ) => !! v && 'object' === typeof v;",
+		"why": "a list or a plain object is treated as tiers"
+	},
+	{
+		"file": "lib/fill-unrendered-tiers.mjs",
+		"find": "out.dropped.length && out.notes.push(",
+		"replace": "false && out.notes.push(",
+		"why": "the drop goes unreported"
+	},
+	{
+		"file": "lib/fill-unrendered-tiers.mjs",
+		"find": "Object.keys( v ).every( ( k ) => DEVICES.has( k ) );",
+		"replace": "'desktop' in v;",
+		"why": "a mobile-only tier object is not judged"
+	}
+]
