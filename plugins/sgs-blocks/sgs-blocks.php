@@ -815,6 +815,10 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	require_once SGS_BLOCKS_PATH . 'includes/class-sgs-mega-panel-drawer-type-migrate-command.php';
 	\WP_CLI::add_command( 'sgs mega-panel-drawer-type-migrate', Sgs_Mega_Panel_Drawer_Type_Migrate_Command::class );
 
+	// sgs/counter's saved native font size and line height moved onto the number type group (numberFontSize, numberLineHeight).
+	require_once SGS_BLOCKS_PATH . 'includes/class-sgs-counter-number-type-migrate-command.php';
+	\WP_CLI::add_command( 'sgs counter-number-type-migrate', Sgs_Counter_Number_Type_Migrate_Command::class );
+
 	// A hand-placed submit button inside an sgs/form moved onto the form's own Submit settings (the cloner writes the form's own Submit).
 	require_once SGS_BLOCKS_PATH . 'includes/class-sgs-form-submit-migrate-command.php';
 	\WP_CLI::add_command( 'sgs form-submit-migrate', Sgs_Form_Submit_Migrate_Command::class );

@@ -1,0 +1,16 @@
+{
+  "_note": "The one table of how sgs/counter's retired native font size and line height move onto the number type group (numberFontSize with numberFontSizeUnit, numberLineHeight with numberLineHeightUnit). Read by scripts/migrate-counter-number-type.py (source files) and includes/class-sgs-counter-number-type-folder.php (saved content, `wp sgs counter-number-type-migrate`). A saved size lives in `style.typography.fontSize` or in the `fontSize` slug attribute: the style value is read first, is moved, and the other is dropped and reported. A length in size_units or a bare number becomes {desktop: <number>} with the unit in numberFontSizeUnit (a bare number is a pixel length); a `var:preset|font-size|<slug>` reference and a bare theme slug become {desktop: \"<slug>\"}; a CSS function (clamp(), calc(), min(), max(), var()) or a length in another unit stays a string under desktop, which the group prints as it is; anything else is reported and left. A line height that is a number becomes {desktop: <number>} unitless; a number with a line_units unit keeps the unit in numberLineHeightUnit; anything else is reported and left. A value already set in the group wins and the native one is dropped and reported.",
+  "block": "sgs/counter",
+  "bare_unit": "px",
+  "size_units": ["px", "em", "rem"],
+  "line_units": ["em", "rem", "px"],
+  "length_pattern": "^\\s*(-?\\d+(?:\\.\\d+)?|-?\\.\\d+)\\s*([a-z%]*)\\s*$",
+  "preset_ref_pattern": "^var:preset\\|font-size\\|([a-z0-9-]+)$",
+  "slug_pattern": "^[a-z0-9-]+$",
+  "function_pattern": "^(?:var|calc|min|max|clamp)\\(",
+  "plain_length_pattern": "^\\d+(?:\\.\\d+)?(?:px|em|rem|vh|vw|vmin|vmax|ch|ex|%)$",
+  "size_to": "numberFontSize",
+  "size_unit_to": "numberFontSizeUnit",
+  "line_to": "numberLineHeight",
+  "line_unit_to": "numberLineHeightUnit"
+}
