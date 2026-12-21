@@ -6,5 +6,7 @@
 	{ "file": "lib/ledger-cart.mjs", "find": "{ name: 'cart-filled', mockCart: items,", "replace": "{ name: 'cart-filled',", "why": "the filled state answers an empty cart" },
 	{ "file": "lib/ledger-cart.mjs", "find": "return /\\/wc\\/store\\/v1\\/cart\\/?$/.test( path );", "replace": "return /\\/wc\\/store\\/v1\\/cart/.test( path );", "why": "the cart's items are a cart read" },
 	{ "file": "lib/ledger-cart.mjs", "find": "const open = { clickName: BASKET_CONTROL, wait: 900 };", "replace": "const open = { clickText: BASKET_CONTROL, wait: 900 };", "why": "the draft basket is found by its words alone, so an aria-label icon is missed" },
-	{ "file": "lib/ledger-cart.mjs", "find": "export const BASKET_CONTROL = '^\\\\s*(?:(?:open|view|show)\\\\s+)?(?:your\\\\s+)?(?:basket|bag|cart)\\\\b';", "replace": "export const BASKET_CONTROL = '(?:basket|bag|cart)\\\\b';", "why": "an add-to-basket control is the basket control" }
+	{ "file": "lib/ledger-cart.mjs", "find": "export const BASKET_CONTROL = '^\\\\s*(?:(?:open|view|show)\\\\s+)?(?:your\\\\s+)?(?:basket|bag|cart)\\\\b';", "replace": "export const BASKET_CONTROL = '(?:basket|bag|cart)\\\\b';", "why": "an add-to-basket control is the basket control" },
+	{ "file": "lib/ledger-cart.mjs", "find": "return cfg?.live?.prime?.length ? Math.max( 0, Number( flagValue ) || 0 ) : 0;", "replace": "return Math.max( 0, Number( flagValue ) || 0 );", "why": "a surface that primes nothing is given a mock basket" },
+	{ "file": "lib/ledger-cart.mjs", "find": "Math.max( 0, Number( flagValue ) || 0 ) : 0;", "replace": "Number( flagValue ) || 0 : 0;", "why": "a negative basket is accepted" }
 ]

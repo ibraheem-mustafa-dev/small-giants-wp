@@ -2,7 +2,7 @@
 import test from 'node:test';
 import http from 'node:http';
 import assert from 'node:assert/strict';
-import { cartMock, isCartRead, isShopWrite, cartStates, CART_STATES, BASKET_CONTROL, mockCartOn } from '../lib/ledger-cart.mjs';
+import { basketFor, cartMock, isCartRead, isShopWrite, cartStates, CART_STATES, BASKET_CONTROL, mockCartOn } from '../lib/ledger-cart.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 
 test( 'only a GET of the cart itself is a cart read; items, add-item and a POST are not', () => {
@@ -61,4 +61,14 @@ test( 'in Chromium: the cart read is answered with the mock and a write never re
 		await browser.close();
 		server.close();
 	}
+} );
+
+test( '--mock-basket applies only to a surface whose walker config primes a product (negative control: a header, no flag, a flag that is not a number)', () => {
+	const needs = { live: { prime: [ { product: 1 } ] } };
+	assert.equal( basketFor( needs, '2' ), 2 );
+	assert.equal( basketFor( { live: { prime: [] } }, '2' ), 0, 'a surface that primes nothing is read as it was' );
+	assert.equal( basketFor( null, '2' ), 0, 'a surface with no walker config' );
+	assert.equal( basketFor( needs, undefined ), 0, 'no flag, no basket' );
+	assert.equal( basketFor( needs, 'x' ), 0 );
+	assert.equal( basketFor( needs, '-3' ), 0 );
 } );

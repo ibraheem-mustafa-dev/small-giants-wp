@@ -11,5 +11,6 @@
 	{ "file": "tools/sweep-matrix.mjs", "find": "const flat = ! names.length;", "replace": "const flat = false;", "why": "a flat drawer is asked for a panel copy" },
 	{ "file": "tools/sweep-matrix.mjs", "find": "const status = level ? 'read' : flat ? 'not-applicable' : 'missing';", "replace": "const status = level || flat ? 'read' : 'missing';", "why": "a drawer with levels and none like the panel is read" },
 	{ "file": "tools/sweep-matrix.mjs", "find": "surfaceCell( s, 'built', 'missing',", "replace": "surfaceCell( s, 'built', 'read',", "why": "a surface that was not built counts as read" },
-	{ "file": "tools/sweep-matrix.mjs", "find": "const surfaces = named.filter( ( s ) => ! notBuilt.includes( s ) );", "replace": "const surfaces = named;", "why": "a surface that was not built is read anyway" }
+	{ "file": "tools/sweep-matrix.mjs", "find": "const surfaces = named.filter( ( s ) => ! notBuilt.includes( s ) );", "replace": "const surfaces = named;", "why": "a surface that was not built is read anyway" },
+	{ "file": "tools/sweep-matrix.mjs", "find": "return lines.filter( ( l ) => ! /MODULE_TYPELESS|Reparsing|type\": \"module\"|trace-warnings/.test( l ) ).pop();", "replace": "return lines.pop();", "why": "the module warning is given as the reason a surface was not read" }
 ]

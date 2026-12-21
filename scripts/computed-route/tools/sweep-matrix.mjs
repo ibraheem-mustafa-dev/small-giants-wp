@@ -124,12 +124,14 @@ const runAll = async ( dir, args ) => {
 	const second = await runOnce( dir, args, again );
 	return { code: second.code, log: `${ first.log }\nretried ${ again.join( ', ' ) }\n${ second.log }` };
 };
+// A surface that needs a basket is read with the basket answered in the browser (--mock-basket), never primed: the sweep writes nothing to a site.
+const basketArgs = [ '--mock-basket', flag( '--mock-basket' ) || '2' ];
 const mainDir = path.join( out, 'ledger' );
 const flipDir = path.join( out, 'flips' );
 const have = ( dir ) => surfaces.every( ( s ) => fs.existsSync( path.join( dir, s, 'ledger.json' ) ) );
 if ( ! argv.includes( '--reuse' ) && ! argv.includes( '--no-run' ) ) {
-	const runs = [ runAll( mainDir, [ '--widths', baseWidths.join( ',' ), '--focus-active', '--expand', '--scrolled', '--motion', '--cart' ] ) ];
-	flipWidths.length && runs.push( runAll( flipDir, [ '--widths', flipWidths.join( ',' ), '--states', 'rest,open', '--no-hover', ...( bracketed.length ? [ '--bisect', bracketed.map( ( r ) => r.join( '-' ) ).join( ',' ) ] : [] ) ] ) );
+	const runs = [ runAll( mainDir, [ '--widths', baseWidths.join( ',' ), '--focus-active', '--expand', '--scrolled', '--motion', '--cart', ...basketArgs ] ) ];
+	flipWidths.length && runs.push( runAll( flipDir, [ '--widths', flipWidths.join( ',' ), '--states', 'rest,open', '--no-hover', ...basketArgs, ...( bracketed.length ? [ '--bisect', bracketed.map( ( r ) => r.join( '-' ) ).join( ',' ) ] : [] ) ] ) );
 	for ( const r of await Promise.all( runs ) ) {
 		console.error( r.log.split( '\n' ).filter( ( l ) => /surfaces,|FAILED/.test( l ) ).join( '\n' ) );
 	}
@@ -151,7 +153,12 @@ for ( const s of surfaces ) {
 	const from = `${ manifest[ s ].draftIndex ?? '' } (${ info[ s ].dcs.join( ', ' ) })`;
 	if ( ! ledger ) {
 		surfaceRows.push( { surface: s, kind: kindOf( s ), from, status: 'missing', reason: `no ledger at ${ f } (the run failed: see ${ path.join( out, 'ledger', `${ s }.log` ) })` } );
-		surfaceCell( s, 'ledger', 'missing', `no ledger.json: the surface was not read` );
+		const said = ( () => {
+			const lf = path.join( mainDir, `${ s }.log` );
+			const lines = fs.existsSync( lf ) ? fs.readFileSync( lf, 'utf8' ).split( '\n' ).map( ( l ) => l.trim() ).filter( Boolean ) : [];
+			return lines.filter( ( l ) => ! /MODULE_TYPELESS|Reparsing|type": "module"|trace-warnings/.test( l ) ).pop();
+		} )();
+		surfaceCell( s, 'ledger', 'missing', `no ledger.json: the surface was not read${ said ? ` (${ said.slice( 0, 240 ) })` : '' }` );
 		continue;
 	}
 	surfaceRows.push( { surface: s, kind: kindOf( s ), from, status: 'read', reason: null } );

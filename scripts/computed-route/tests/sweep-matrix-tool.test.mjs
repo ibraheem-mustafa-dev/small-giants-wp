@@ -129,3 +129,16 @@ test( 'MUST FAIL: a surface the route has not built (no skeleton inventory) is o
 	assert.equal( run( f, '--surfaces', 'cart', '--check' ).status, 2 );
 	assert.equal( run( f, '--surfaces', 'site-header', '--check' ).status, 0 );
 } );
+
+test( 'MUST FAIL: a surface whose run left no ledger is a missing cell that says why, from the last line of its log (the module warnings left out); a surface with a ledger has none', () => {
+	const f = fixture();
+	fs.writeFileSync( path.join( f.out, 'ledger', 'page-body.log' ), '(node:1) [MODULE_TYPELESS_PACKAGE_JSON] Warning: x\nthe order confirmation shows only at a real order\'s address: pass --order-site <scratch copy name>\n(Use `node --trace-warnings ...` to show where the warning was created)\n' );
+	const r = spawnSync( process.execPath, [ TOOL, 'acme', '--site', 'http://127.0.0.1:1', '--records', f.records, '--out', f.out, '--reuse', '--surfaces', 'site-header,page-body', '--check' ], { encoding: 'utf8', env: { ...process.env, SGS_NO_SITE: '1' } } );
+	assert.equal( r.status, 1, r.stdout + r.stderr );
+	const m = JSON.parse( fs.readFileSync( path.join( f.out, 'matrix.json' ), 'utf8' ) );
+	const miss = m.cells.filter( ( c ) => 'missing' === c.status && 'page-body' === c.surface && 'ledger' === c.key );
+	assert.equal( miss.length, 1 );
+	assert.match( miss[ 0 ].reason, /order confirmation shows only at a real order/ );
+	assert.doesNotMatch( miss[ 0 ].reason, /trace-warnings|MODULE_TYPELESS/ );
+	assert.equal( m.cells.filter( ( c ) => 'missing' === c.status && 'site-header' === c.surface && 'ledger' === c.key ).length, 0 );
+} );

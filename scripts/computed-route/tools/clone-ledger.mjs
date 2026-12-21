@@ -42,7 +42,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { isFormOrder, oneRowPerPartLook, partMissing, partTargets, finderGap } from '../lib/ledger-parts.mjs';
 import { twinPlan, twinItems, twinMissing } from '../lib/ledger-twins.mjs';
-import { cartStates } from '../lib/ledger-cart.mjs';
+import { cartStates, basketFor } from '../lib/ledger-cart.mjs';
 import { bisectFlip } from '../lib/sweep-breakpoints.mjs';
 import { statusEvidence } from '../lib/sweep-matrix.mjs';
 import { ledgerTargets, unpairedDraft, builtAttributes, refsOfContent, applyIndex, pairingMismatches } from '../lib/ledger-pairs.mjs';
@@ -128,7 +128,9 @@ withScrolled && ( ! onlyStates || onlyStates.includes( SCROLLED_STATE.name ) ) &
 // The basket states (lib/ledger-cart.mjs: the basket control opened, and opened with items in it), on a surface that is on the page and whose elements print a basket count (lib/sweep-matrix.mjs::statusEvidence).
 const withCart = argv.includes( '--cart' ) && ! argv.includes( '--no-states' ) && statusEvidence( inventory.elements ).length > 0;
 withCart && ! isOverlay( cfg ) && states.push( ...declaredStates( cartStates() ).filter( ( x ) => ! onlyStates || onlyStates.includes( x.name ) ) );
-const prime = argv.includes( '--no-prime' ) ? null : ( cfg?.live?.prime?.length ? cfg.live.prime : null );
+// --mock-basket <n>: the live side's basket read is answered in the browser with n items on every read of a surface whose walker config primes a product (lib/ledger-cart.mjs), so no product is primed and nothing is written to the site.
+const mockBasket = basketFor( cfg, flag( '--mock-basket' ) );
+const prime = argv.includes( '--no-prime' ) || mockBasket ? null : ( cfg?.live?.prime?.length ? cfg.live.prime : null );
 // Priming posts a product into a basket, which WooCommerce keeps as a session row in the site's database: a surface that needs one is read
 // only on a scratch copy made for it (--prime-site <address>, scratch-mirror.sh create), never on the copy the other surfaces are read on.
 const primeSite = flag( '--prime-site' );
@@ -280,7 +282,7 @@ try {
 		// The widths of one state are read side by side: each is its own page pair, and a state's reads at five widths one after another were the longest part of a header with thirty expanders.
 		await Promise.all( stWidths.map( async ( w ) => {
 			const t0 = Date.now();
-			const opts = ( side ) => ( { hover: hoverItemsAt( w ), focus: focusItems, active: activeItems, act: stateAct( { cfg, st, side } ), ...( 'live' === side && prime ? { prime } : {} ), ...( 'live' === side && st.mockCart ? { mockCart: st.mockCart } : {} ) } );
+			const opts = ( side ) => ( { hover: hoverItemsAt( w ), focus: focusItems, active: activeItems, act: stateAct( { cfg, st, side } ), ...( 'live' === side && prime ? { prime } : {} ), ...( 'live' === side && ( st.mockCart || mockBasket ) ? { mockCart: st.mockCart || mockBasket } : {} ) } );
 			const draftRead = await readPage( browser, draftUrl, w, draftItems, opts( 'draft' ) );
 // A twin is looked for on the live page by what the draft shows of it at this width (its words, else its tag and size).
 reads[ w ] = { draft: draftRead, live: await readPage( browser, st.live ? `${ base }${ st.live }` : liveUrl, w, [ ...liveItems, ...twinItems( targets, draftRead ) ], opts( 'live' ) ) };

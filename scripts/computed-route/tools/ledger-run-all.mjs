@@ -14,6 +14,8 @@
 // --prime-site <a scratch copy>: priming writes a session, so it never runs on --site; without it that surface fails (exit 3, no ledger).
 // The order confirmation shows only at a real order's address: --order-site <scratch copy name> makes one test order there for the read and
 // deletes it after (lib/order-address.mjs); without it that surface fails, never read at an order that no longer exists.
+// --mock-basket <n>: the live side's basket read is answered in the browser with n items (lib/ledger-cart.mjs), so a surface that needs a basket is read with items and
+// nothing is written to the site (no priming).
 // --parallel n: surfaces at once (default: lib/worker-pool.mjs::siteCeiling, every logical processor the memory holds on a local scratch copy and three on a hosted
 // site, which refuses bursts of automated loads). Exit 0 when every surface ran, 1 when one failed (its log is named).
 import fs from 'fs';
@@ -45,7 +47,7 @@ const surfaces = only ? all.filter( ( s ) => only.includes( s ) ) : all;
 fs.mkdirSync( out, { recursive: true } );
 
 // The clone-ledger flags passed on as given.
-const VALUE_FLAGS = [ '--widths', '--states', '--bisect' ];
+const VALUE_FLAGS = [ '--widths', '--states', '--bisect', '--mock-basket' ];
 const PASS = [ ...VALUE_FLAGS, '--focus-active', '--expand', '--scrolled', '--motion', '--cart', '--no-hover' ];
 const flagsFor = ( s ) => {
 	const c = config.surfaces?.[ s ] ?? {};

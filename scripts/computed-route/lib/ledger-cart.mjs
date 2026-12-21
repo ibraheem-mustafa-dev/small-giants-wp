@@ -24,6 +24,12 @@ export function cartStates( { items = 2 } = {} ) {
 }
 
 // A Store API cart of `n` items (the fields the clone's cart panel and badge read: lib/shared/cart-live, blocks/cart/panel-render.js).
+// The items a surface's live reads are answered with: `--mock-basket n` applies only to a surface whose walker config primes a product (`cfg.live.prime`), so a header
+// or a page that needs no basket is read exactly as before.
+export function basketFor( cfg, flagValue ) {
+	return cfg?.live?.prime?.length ? Math.max( 0, Number( flagValue ) || 0 ) : 0;
+}
+
 export function cartMock( n ) {
 	const money = { currency_code: 'GBP', currency_symbol: '\u00a3', currency_minor_unit: 2, currency_decimal_separator: '.', currency_thousand_separator: ',', currency_prefix: '\u00a3', currency_suffix: '' };
 	const items = Array.from( { length: Math.max( 1, n ) }, ( _, i ) => ( {
