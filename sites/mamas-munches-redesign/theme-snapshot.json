@@ -452,6 +452,7 @@
         "style": "solid",
         "bloom": "0",
         "ringOnly": "1",
+        "blockLinkRing": "outside",
         "source": "draft"
       },
       "scrollbar": {
