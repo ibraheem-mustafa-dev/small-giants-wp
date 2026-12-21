@@ -1,0 +1,17 @@
+[
+	{"file": "lib/fill-item-gate.mjs", "find": "const edge = tiers.find( ( t ) => t > a.width && t <= b.width ) ?? b.width;", "replace": "const edge = b.width;", "why": "a tier inside the swept step would be ignored"},
+	{"file": "lib/fill-item-gate.mjs", "find": "const edge = tiers.find( ( t ) => t > a.width && t <= b.width ) ?? b.width;", "replace": "const edge = tiers.find( ( t ) => t > a.width ) ?? b.width;", "why": "a tier outside the swept step would move the edge"},
+	{"file": "lib/fill-item-gate.mjs", "find": "\t\trec.targets = rec.targets.filter( ( t ) => ! String( t.slot ).startsWith( ITEM_SLOT ) );\n", "replace": "", "why": "the item targets would reach the resolver as unmapped elements"},
+	{"file": "lib/fill-item-gate.mjs", "find": "\t\t\treads.sweep && delete reads.sweep[ t.id ];\n", "replace": "", "why": "the item sweep would stay on the reads"},
+	{"file": "lib/fill-item-gate.mjs", "find": "\t\t\t\tdelete reads.widths[ w ]?.[ t.id ];\n", "replace": "", "why": "the item reads would stay on the draft reads"},
+	{"file": "lib/fill-item-gate.mjs", "find": "const ranges = series?.length ? presenceRanges( series ) : readRanges( reads, t.id );", "replace": "const ranges = readRanges( reads, t.id );", "why": "the sweep would be ignored"},
+	{"file": "lib/fill-item-gate.mjs", "find": "shown = intersect( shown, tierRanges( own ) );", "replace": "", "why": "a wording would show at the widths of the other wording"},
+	{"file": "lib/fill-item-gate.mjs", "find": "shown = complement( h.hidden );", "replace": "shown = logic.shown;", "why": "the logic's width range would not be snapped to a tier"},
+	{"file": "lib/fill-item-gate.mjs", "find": "\t\t\tfor ( const s of per.get( n ).snaps ) {", "replace": "\t\t\tfor ( const s of [] ) {", "why": "the snap would leave no ledger entry"},
+	{"file": "lib/fill-item-gate.mjs", "find": "'grid' !== node.attributes?.layout ? di.separator : null", "replace": "di.separator", "why": "a grid strip would get a glyph rule that matches nothing"},
+	{"file": "lib/fill-item-gate.mjs", "find": "node.attributes?.textBadgeSeparator && ", "replace": "", "why": "a strip with no glyph would get glyph rules"},
+	{"file": "lib/fill-item-gate.mjs", "find": "complement( intersect( per.get( n ).shown, later ) )", "replace": "complement( per.get( n ).shown )", "why": "a glyph would show after the last claim that shows"},
+	{"file": "lib/fill-item-gate.mjs", "find": "never.forEach( ( n ) => out.unmapped.push(", "replace": "[].forEach( ( n ) => out.unmapped.push(", "why": "an item drawn at no width would go unnamed"},
+	{"file": "lib/fill-item-gate.mjs", "find": "const rule = ( range, body ) => ( 0 === range[ 0 ] && Infinity === range[ 1 ] ? body : mediaRule( range, body ) );", "replace": "const rule = ( range, body ) => mediaRule( range, body );", "why": "an always-hidden item would get a malformed media rule"},
+	{"file": "lib/fill-item-gate.mjs", "find": "rec.itemPresence[ n ] = ranges && 1 === ranges.length && 0 === ranges[ 0 ][ 0 ] && Infinity === ranges[ 0 ][ 1 ] ? null : ranges;", "replace": "rec.itemPresence[ n ] = ranges;", "why": "an item drawn everywhere would count as gated"}
+]

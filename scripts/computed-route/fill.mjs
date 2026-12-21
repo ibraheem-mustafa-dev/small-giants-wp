@@ -91,6 +91,7 @@ import { foldSlotWrappers } from './lib/fill-slot-wrapper.mjs';
 import { foldLinkRoot } from './lib/fill-link-root.mjs';
 import { insetEdgeBorder } from './lib/fill-edge-border.mjs';
 import { foldSpaceAfter } from './lib/fill-space-after.mjs';
+import { foldItemGate, itemGateWrites } from './lib/fill-item-gate.mjs';
 import { foldRowSpacing } from './lib/fill-row-spacing.mjs';
 import { restReads } from './lib/fill-rest-read.mjs';
 import { foldPinStage, pinStageWrites, HOW as PASS_PIN_STAGE } from './lib/fill-pin-stage.mjs';
@@ -327,6 +328,8 @@ export async function fillSurface( o ) {
 		insetEdgeBorder( reads, nodes ).forEach( ( line ) => log( `edge border: ${ line }` ) );
 		// A dissolved wrapper's top margin is the space after the block before it, read as that block's bottom margin.
 		foldSpaceAfter( reads, nodes ).forEach( ( line ) => log( `space after: ${ line }` ) );
+		// A strip's items the draft draws at some widths only are read for where they show; their hiding rules follow the node gates (lib/fill-item-gate.mjs).
+		foldItemGate( reads, nodes ).forEach( ( line ) => log( `item gate: ${ line }` ) );
 		// A multi-step form's dissolved body wrapper is the padding its steps sit in: the form's inset (lib/fill-form-inset.mjs).
 		foldFormInset( reads, nodes ).forEach( ( line ) => log( `form inset: ${ line }` ) );
 		// A split hero's dissolved grid and media wrappers are the hero's own columns, gaps and media box: read as the hero's reads.
@@ -479,6 +482,12 @@ export async function fillSurface( o ) {
 		result.writes.push( ...gates.writes );
 		result.unmapped.push( ...gates.unmapped );
 		result.notes.push( ...gates.notes );
+		// A strip's item the draft draws at some widths only is hidden at the others by a scoped rule on its own position (lib/fill-item-gate.mjs).
+		const itemGates = itemGateWrites( { nodes, flat, refOf, facts: gateFacts, scope: o.surface, entries: [ ...loadLedger( ledgerFile ), ...gates.ledger ], rootComponent: intakeParts.rootComponent } );
+		addEntries( ledgerFile, itemGates.ledger );
+		result.writes.push( ...itemGates.writes );
+		result.unmapped.push( ...itemGates.unmapped );
+		result.notes.push( ...itemGates.notes );
 		// FR-48-51: a button whose looks equal a theme button preset is written as that variant and nothing per instance.
 		// A mount that names a preset (FR-48A-17 `version`) takes it before any look is matched (lib/fill-mount-version.mjs).
 		const mounts = facts ? mountVersions( { nodes, facts, rootComponent: intakeParts.rootComponent, defaults: versionDefaults( o.draftDir || path.join( repo, entry.draftDir || path.join( 'sites', o.client, 'handoff' ) ) ) } ) : null;
