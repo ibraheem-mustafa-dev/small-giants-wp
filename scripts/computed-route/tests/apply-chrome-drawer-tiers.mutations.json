@@ -1,0 +1,176 @@
+[
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "[ prop, `${ prop }-block` ].filter( ( p ) => claimed?.has( p ) )",
+		"replace": "[ prop ].filter( ( p ) => claimed?.has( p ) )",
+		"why": "a block-axis padding the panel paints is not seen, so the row keeps its own top and bottom beside the panel's"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "\t\t\tif ( claimed?.has( prop ) && ! sides.length ) {\n\t\t\t\tbreak;\n\t\t\t}\n",
+		"replace": "",
+		"why": "a property the panel paints is written again in the block's tier"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "\t\t\tif ( ! stated && ! carried ) {",
+		"replace": "\t\t\tif ( false ) {",
+		"why": "a property the copy neither states nor leaves the block carrying is written from the layout"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "const carried = ! HANDED_DOWN.has( prop ) && held( desktop( saved?.[ row.attr_name ] ) );",
+		"replace": "const carried = held( desktop( saved?.[ row.attr_name ] ) );",
+		"why": "a text property the copy only inherits is read as the copy's look"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "const plain = primitive( prop, styles, row, carried );",
+		"replace": "const plain = primitive( prop, styles, row );",
+		"why": "a copy that paints nothing where the block paints its desktop value is not read as 0"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "\t\tif ( skip.has( row.attr_name ) ) {",
+		"replace": "\t\tif ( false ) {",
+		"why": "what the grid rule writes is written again"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "const skip = new Set( drawerGridRule( ctx ).map( ( i ) => i.prop ) );",
+		"replace": "const skip = new Set();",
+		"why": "the grid rule's settings are not left to it"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "[ 'sgs/mega-panel', 'sgs/button' ].includes( ctx.block )",
+		"replace": "[ 'sgs/mega-panel' ].includes( ctx.block )",
+		"why": "the aside link button is given tiers beside the button rule's"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "if ( ctx.target.slot || ! ctx.block",
+		"replace": "if ( ! ctx.block",
+		"why": "a skeleton slot is given tiers"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "|| ! ctx.db ||",
+		"replace": "||",
+		"why": "a rule with no framework database throws instead of writing nothing"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "|| at === panelCopy ) {",
+		"replace": "|| false ) {",
+		"why": "the whole copy panel answers for a box above the draft's grid"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "matched.has( e ) || overlaid( e, at, copyTree.byKey ) ) ? at : null;",
+		"replace": "true ) ? at : null;",
+		"why": "a copy box holding other words in flow answers for the block"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "matched.has( e ) || overlaid( e, at, copyTree.byKey ) )",
+		"replace": "matched.has( e ) )",
+		"why": "a tag laid over the picture counts as words in the frame"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "( MEDIA.test( e.tag ) ? '(picture)' : '' )",
+		"replace": "''",
+		"why": "a picture frame has no leaf to pair by"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "there.length && there.length === copies.length ? [ leaf, copies[ there.indexOf( leaf ) ] ] : null",
+		"replace": "copies.length ? [ leaf, copies[ Math.max( 0, there.indexOf( leaf ) ) ] ] : null",
+		"why": "words the copy draws a different number of times are paired by position"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "i < up && at",
+		"replace": "i < 0 && at",
+		"why": "a wrapper takes the box that holds the matched words, not the one as far above them"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "claimed.forEach( ( { key, prop } ) => map.set( templateOf( key ), ( map.get( templateOf( key ) ) ?? new Set() ).add( prop ) ) );",
+		"replace": "claimed.forEach( ( { key, prop } ) => map.set( key, ( map.get( key ) ?? new Set() ).add( prop ) ) );",
+		"why": "only the first repeat of a row is painted by the panel"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "|| ! companionsHold( set.extra, saved, defaults )",
+		"replace": "",
+		"why": "a size in px is written beside a block whose unit setting holds em"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "( ! r.css_element || OWN_PARTS.has( r.css_element ) )",
+		"replace": "true",
+		"why": "a setting of another part of the block (a grid item, an arrow) is read from the block's own box"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "...panelRows( ctx.db ), refused: [], claimed, panelAttrs }",
+		"replace": "...panelRows( ctx.db ), refused: [], claimed }",
+		"why": "the drawer settings the panel already holds paint nothing"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "'text-align' ] );\n// The CSS",
+		"replace": "] );\n// The CSS",
+		"why": "an alignment the copy only inherits is read as the copy's look"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "[ 'row-gap', 'column-gap' ].forEach( ( p ) => p in styles || ( styles[ p ] = 'normal' ) );",
+		"replace": "",
+		"why": "a box that states no gap reads none, so the block's desktop gap carries over"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-tiers.mjs",
+		"find": "styles[ `border-${ side }-width` ] = '0px'",
+		"replace": "styles[ `border-${ side }-width` ] = '9px'",
+		"why": "a border the copy does not draw is read as a border"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "\t\tclaimed.push( { key: el.key, prop } );\n",
+		"replace": "",
+		"why": "a setting the panel places on a located part does not claim its property"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "const el = row && parts[ row.css_element ]?.find( Boolean );",
+		"replace": "const el = null;",
+		"why": "a setting the panel writes by name does not claim its property"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "claimed.push( { key: frame.key, prop: 'height' }, { key: frame.key, prop: 'min-height' } ), unclaimed.add( 'drawerCardMediaHeight' )",
+		"replace": "unclaimed.add( 'x' )",
+		"why": "the picture frame's height is not claimed"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "unclaimed.add( 'drawerCardMediaHeight' )",
+		"replace": "unclaimed.add( 'x' )",
+		"why": "the picture height setting claims the card its row names"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "...Object.keys( panelAttrs ).filter( ( a ) => /^drawer/.test( a ) )",
+		"replace": "",
+		"why": "the panel's saved drawer settings claim nothing"
+	},
+	{
+		"file": "lib/apply-family-chrome.mjs",
+		"find": "...[ drawerTiersRule, drawerRowInset,",
+		"replace": "...[ drawerRowInset,",
+		"why": "the chrome family never decides the tier rule"
+	}
+]

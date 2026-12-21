@@ -36,6 +36,13 @@ export function treeOf( inventory ) {
 	return { byKey, below };
 }
 
+// The tree of an inventory, built once per inventory list (the rules of one run ask for the same list for every block).
+const trees = new WeakMap();
+export function treeCached( inventory ) {
+	trees.has( inventory ) || trees.set( inventory, treeOf( inventory ) );
+	return trees.get( inventory );
+}
+
 // The colour an element's words take: its own declared colour, else the nearest ancestor's (the draft styles inline).
 export function inkOf( e, byKey ) {
 	for ( let x = e; x; x = byKey.get( x.parentKey ) ) {
@@ -54,7 +61,7 @@ export const ground = ( e ) => {
 };
 export const px = ( v ) => ( /^-?\d*\.?\d+px$/.test( String( v ?? '' ) ) ? parseFloat( v ) : null );
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
-const MEDIA = /^(?:img|picture|video|image-slot)$/;
+export const MEDIA = /^(?:img|picture|video|image-slot)$/;
 const wordless = ( e, below ) => ! [ e, ...below( e ) ].some( ( x ) => String( x.words ?? '' ).trim() );
 
 // Whether a feature card is drawn stacked with its tag over its picture: a box as wide as the card holds the picture and a
@@ -78,7 +85,7 @@ export function stackedOverlay( card, below ) {
 	} );
 	return over && round;
 }
-const worded = ( list ) => list.filter( ( e ) => String( e.words ?? '' ).trim() && ! list.some( ( c ) => c.parentKey === e.key && String( c.words ?? '' ).trim() ) );
+export const worded = ( list ) => list.filter( ( e ) => String( e.words ?? '' ).trim() && ! list.some( ( c ) => c.parentKey === e.key && String( c.words ?? '' ).trim() ) );
 const size = ( e ) => e?.resolved?.[ AT ]?.[ 'font-size' ] ?? null;
 // A drawer part's size is its type group's number and unit (`<group>FontSize` 14, `<group>FontSizeUnit` 'px'), the shape
 // TypographyControls stores; a draft size that is not a number with a unit writes nothing.
@@ -88,7 +95,7 @@ function sizeRows( group, e, what ) {
 }
 
 // The text properties a box hands down to the words inside it.
-const INHERITED = new Set( [ 'color', 'font-family', 'font-size', 'font-style', 'font-weight', 'letter-spacing', 'line-height', 'text-transform' ] );
+export const INHERITED = new Set( [ 'color', 'font-family', 'font-size', 'font-style', 'font-weight', 'letter-spacing', 'line-height', 'text-transform' ] );
 // The inline declarations that state a setting's property: the property itself, and the shorthands and longhands that set it.
 const STATED_BY = {
 	padding: /^padding(?:-(?:top|right|bottom|left))?$/,
@@ -100,6 +107,7 @@ const STATED_BY = {
 	'border-color': /^border(?:-(?:top|right|bottom|left))?(?:-color)?$/,
 	gap: /^(?:column-|row-)?gap$/,
 	'min-height': /^(?:min-)?height$/,
+	'border-width': /^border(?:-(?:top|right|bottom|left))?(?:-width)?$/,
 	'font-family': /^font(?:-family)?$/,
 };
 const statedBy = ( prop ) => STATED_BY[ prop ] ?? new RegExp( `^${ prop }$` );
@@ -126,8 +134,9 @@ function computed( p, v, styles ) {
 // not record (a font family, a gap, a margin) from the element's own inline declaration, or for a text property from the nearest inline
 // declaration on an ancestor inside the copy (`top`). Only a stated property is the copy's look: one the layout or the page above the
 // copy gives is the drawer's own, and a setting written from it would replace the block's default with the layout's accident.
-export function partStyle( e, byKey, top ) {
-	const styles = { ...( e.resolved?.[ AT ] ?? {} ) };
+// `at` is the width the computed values are read at (the drawer's phone width unless told: the drawer menu's tablet tier reads 768).
+export function partStyle( e, byKey, top, at = AT ) {
+	const styles = { ...( e.resolved?.[ at ] ?? {} ) };
 	const own = declarations( e );
 	const stated = new Set( own.map( ( [ p ] ) => p ) );
 	const fill = ( p, v ) => p in styles || ( styles[ p ] = computed( p, v, styles ) );
@@ -183,7 +192,7 @@ export function panelRows( db, block = 'sgs/mega-panel' ) {
 // its draft elements, tried in order) that no read above wrote, read where the copy states its property and written in the setting's own
 // form (fill-part-look.mjs::toSetting: a palette slug, a font preset, a number with its unit). { writes: [ [ setting, value, what ] ],
 // refused: [ why ] }: a value the setting cannot hold (four different sides in a one-length setting) is refused with the reason.
-export function placedLook( { parts, rows, names, snapshot, byKey, top, written } ) {
+export function placedLook( { parts, rows, names, snapshot, byKey, top, written, claimed = [] } ) {
 	const writes = [];
 	const refused = [];
 	for ( const row of rows ) {
@@ -208,6 +217,7 @@ export function placedLook( { parts, rows, names, snapshot, byKey, top, written 
 			continue;
 		}
 		const what = `${ el.key } ${ prop }`;
+		claimed.push( { key: el.key, prop } );
 		writes.push( [ row.attr_name, set.value, what ] );
 		written.add( row.attr_name );
 		Object.entries( set.extra ?? {} ).forEach( ( [ attr, value ] ) => written.has( attr ) || ( writes.push( [ attr, value, what ] ), written.add( attr ) ) );
@@ -216,11 +226,15 @@ export function placedLook( { parts, rows, names, snapshot, byKey, top, written 
 }
 
 // The settings the draft's drawer panel copy paints: [ [ setting, value, what ] ]. `rows`/`names`: the panel block's settings from the
-// framework database (panelRows); without them only the named reads run. `refused` collects placedLook's refusals.
-export function drawerLook( { panelCopy, tree, nodes, panel, snapshot, records = null, rows = [], names = new Set(), refused = [] } ) {
+// framework database (panelRows); without them only the named reads run. `refused` collects placedLook's refusals; `claimed` collects
+// { key, prop } for each CSS property of an element of the copy that a setting paints (the setting's row in the framework database
+// names the part and the property): every setting written here, and every drawer setting the panel already holds (`panelAttrs`, its saved
+// attributes), so a block's own tier never paints the same property again.
+export function drawerLook( { panelCopy, tree, nodes, panel, snapshot, records = null, rows = [], names = new Set(), refused = [], claimed = [], panelAttrs = {} } ) {
 	const { byKey, below } = tree;
 	const inside = below( panelCopy );
 	const out = [];
+	const unclaimed = new Set();
 	const add = ( attr, value, what, merge ) => null != value && '' !== value && out.push( [ attr, value, what, ...( merge ? [ merge ] : [] ) ] );
 	const hex = ( raw ) => ( raw ? colourValue( raw, snapshot ) : null );
 	const shell = inside.find( ground );
@@ -300,6 +314,8 @@ export function drawerLook( { panelCopy, tree, nodes, panel, snapshot, records =
 	const frame = card && below( card ).find( ( e ) => null != px( declared( e.attrs?.style, 'height' ) ) && below( e ).some( ( c ) => MEDIA.test( c.tag ) ) );
 	const held = frame && [ [ 'tablet', '768' ], [ 'mobile', AT ] ].map( ( [ tier, w ] ) => [ tier, frame.box?.[ w ]?.h ?? frame.resolved?.[ w ]?.height ] );
 	held && held.every( ( [ , h ] ) => null != px( typeof h === 'number' ? `${ h }px` : h ) ) && add( 'drawerCardMediaHeight', Object.fromEntries( held.map( ( [ tier, h ] ) => [ tier, typeof h === 'number' ? `${ Math.round( h * 100 ) / 100 }px` : h ] ) ), `${ frame.key } picture frame height`, 'deep' );
+	// The setting's database row names the card, but it sizes the picture frame inside it.
+	held && ( claimed.push( { key: frame.key, prop: 'height' }, { key: frame.key, prop: 'min-height' } ), unclaimed.add( 'drawerCardMediaHeight' ) );
 	// The feature card's place: the draft drawing it before the panel's first link group lifts it above the groups (the drawer
 	// copy keeps the panel post's own order unless told).
 	const firstAt = ( block ) => inside.indexOf( at( own( block ) )?.[ 0 ] );
@@ -359,10 +375,17 @@ export function drawerLook( { panelCopy, tree, nodes, panel, snapshot, records =
 		return null;
 	} )();
 	const parts = {
-		drawer: [ shell ], drawerLinks: [ row ], drawerLinkNumber: [ num ], drawerLinkLabel: [ label ], drawerLinkDesc: [ desc ],
+		group: [ group ], drawer: [ shell ], drawerLinks: [ row ], drawerLinkNumber: [ num ], drawerLinkLabel: [ label ], drawerLinkDesc: [ desc ],
 		drawerCard: [ card, body ], drawerCardTag: [ tag ], drawerCardTitle: [ title ], drawerCardDesc: [ last ], drawerCardLink: [ link ], drawerTiles: [ tile ],
 	};
-	const placed = placedLook( { parts, rows, names, snapshot, byKey, top: panelCopy, written: new Set( out.map( ( [ attr ] ) => attr ) ) } );
+	// The properties the reads above paint: each written setting's database row names the part it paints and the CSS property.
+	const rowOf = new Map( rows.map( ( r ) => [ r.attr_name, r ] ) );
+	for ( const attr of [ ...out.map( ( [ a ] ) => a ), ...Object.keys( panelAttrs ).filter( ( a ) => /^drawer/.test( a ) ) ].filter( ( a ) => ! unclaimed.has( a ) ) ) {
+		const row = rowOf.get( attr );
+		const el = row && parts[ row.css_element ]?.find( Boolean );
+		el && String( row.css_property ?? '' ).split( ',' ).map( ( p ) => p.trim() ).filter( Boolean ).forEach( ( prop ) => claimed.push( { key: el.key, prop } ) );
+	}
+	const placed = placedLook( { parts, rows, names, snapshot, byKey, top: panelCopy, written: new Set( out.map( ( [ attr ] ) => attr ) ), claimed } );
 	placed.writes.forEach( ( w ) => add( ...w ) );
 	refused.push( ...placed.refused );
 	return out;
@@ -420,7 +443,7 @@ export function ownCopy( ctx ) {
 	if ( ! panel ) {
 		return null;
 	}
-	const tree = treeOf( ctx.clientData?.inventory ?? [] );
+	const tree = treeCached( ctx.clientData?.inventory ?? [] );
 	const order = nodes.filter( ( n ) => 'sgs/mega-panel' === n.b && n.lo === panel.lo ).indexOf( panel );
 	return { nodes, panel, tree, order, panelCopy: tree.byKey.get( `Root/${ panel.lo }#${ order }` ) ?? null };
 }
@@ -450,7 +473,7 @@ export function drawerLookRule( ctx ) {
 // words: the node's own element when it sits in the copy (same template key), or the element the draft's drawer draws for the same
 // text. Only a worded text block is judged: a container or a button is carried by the drawer's own nodes, never hidden for lacking a match.
 const TEXT_BLOCKS = new Set( [ 'sgs/label', 'sgs/text', 'sgs/heading' ] );
-const wordsOf = ( e ) => String( e?.words ?? '' ).trim().replace( /\s+/g, ' ' ).toLowerCase();
+export const wordsOf = ( e ) => String( e?.words ?? '' ).trim().replace( /\s+/g, ' ' ).toLowerCase();
 export function drawerHideRule( ctx ) {
 	const found = ! ctx.target.slot && TEXT_BLOCKS.has( ctx.block ) && ownCopy( ctx );
 	const own = found?.panelCopy && ( ctx.clientData?.inventory ?? [] ).find( ( e ) => e.key === ctx.target.tpl );

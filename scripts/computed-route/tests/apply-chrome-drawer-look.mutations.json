@@ -295,7 +295,7 @@
 	},
 	{
 		"file": "lib/apply-chrome-drawer-look.mjs",
-		"find": "const placed = placedLook( { parts, rows, names, snapshot, byKey, top: panelCopy, written: new Set( out.map( ( [ attr ] ) => attr ) ) } );",
+		"find": "const placed = placedLook( { parts, rows, names, snapshot, byKey, top: panelCopy, written: new Set( out.map( ( [ attr ] ) => attr ) ), claimed } );",
 		"replace": "const placed = { writes: [], refused: [] };",
 		"why": "the placed reads never run"
 	},
