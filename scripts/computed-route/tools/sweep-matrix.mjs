@@ -49,10 +49,17 @@ if ( group && ! GROUPS[ group ] ) {
 	console.error( `--group ${ group } is not defined (${ Object.keys( GROUPS ).join( ', ' ) }); name the surfaces with --surfaces a,b,c` );
 	process.exit( 2 );
 }
-const surfaces = flag( '--surfaces' ) ? flag( '--surfaces' ).split( ',' ) : Object.keys( manifest ).filter( ( s ) => GROUPS[ group ].test( String( manifest[ s ]?.tree ?? '' ) ) );
-const unknown = surfaces.filter( ( s ) => ! manifest[ s ] || ! fs.existsSync( path.join( records, 'skeleton', `${ s }.inventory.json` ) ) );
-if ( ! surfaces.length || unknown.length ) {
-	console.error( `the group has ${ surfaces.length ? '' : 'no surfaces; ' }${ unknown.length ? `surfaces with no manifest entry or no skeleton inventory: ${ unknown.join( ', ' ) }` : '' }` );
+const named = flag( '--surfaces' ) ? flag( '--surfaces' ).split( ',' ) : Object.keys( manifest ).filter( ( s ) => GROUPS[ group ].test( String( manifest[ s ]?.tree ?? '' ) ) );
+const unknown = named.filter( ( s ) => ! manifest[ s ] );
+if ( ! named.length || unknown.length ) {
+	console.error( `the group has ${ named.length ? '' : 'no surfaces; ' }${ unknown.length ? `surfaces with no manifest entry: ${ unknown.join( ', ' ) }` : '' }` );
+	process.exit( 2 );
+}
+// A surface the route has not built on this copy (no skeleton inventory) is not read, and is one missing cell naming it: the sweep builds nothing.
+const notBuilt = named.filter( ( s ) => ! fs.existsSync( path.join( records, 'skeleton', `${ s }.inventory.json` ) ) );
+const surfaces = named.filter( ( s ) => ! notBuilt.includes( s ) );
+if ( ! surfaces.length ) {
+	console.error( `no surface of the group has a skeleton inventory: ${ notBuilt.join( ', ' ) }` );
 	process.exit( 2 );
 }
 const vocab = stateRows();
@@ -246,7 +253,10 @@ for ( const m of surfaces.filter( ( s ) => 'mega_menu' === kindOf( s ) || 'mega-
 	}
 }
 
-const matrix = { client, group: group ?? surfaces.join( ' ' ), surfaces, site, widths, baseWidths, flipWidths, generated: new Date().toISOString(), breakpoints, surfaceRows, stateSummary, vocabulary, cells };
+for ( const s of notBuilt ) {
+	surfaceCell( s, 'built', 'missing', 'the surface has no skeleton inventory on this copy: the route has not built it, so nothing of it was read' );
+}
+const matrix = { client, group: group ?? named.join( ' ' ), surfaces, notBuilt, site, widths, baseWidths, flipWidths, generated: new Date().toISOString(), breakpoints, surfaceRows, stateSummary, vocabulary, cells };
 fs.mkdirSync( out, { recursive: true } );
 fs.writeFileSync( path.join( out, 'matrix.json' ), JSON.stringify( matrix, null, 1 ) );
 fs.writeFileSync( path.join( out, 'MATRIX.md' ), matrixMarkdown( matrix ) );

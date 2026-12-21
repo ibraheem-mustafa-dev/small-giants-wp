@@ -9,5 +9,7 @@
 	{ "file": "tools/sweep-matrix.mjs", "find": "mine.add( key );", "replace": "", "why": "a condition round a drawn element is not the surface's" },
 	{ "file": "tools/sweep-matrix.mjs", "find": ": info[ s ].dcs.includes( r.component ) );", "replace": ": true );", "why": "with no facts every component's conditions are the surface's" },
 	{ "file": "tools/sweep-matrix.mjs", "find": "const flat = ! names.length;", "replace": "const flat = false;", "why": "a flat drawer is asked for a panel copy" },
-	{ "file": "tools/sweep-matrix.mjs", "find": "const status = level ? 'read' : flat ? 'not-applicable' : 'missing';", "replace": "const status = level || flat ? 'read' : 'missing';", "why": "a drawer with levels and none like the panel is read" }
+	{ "file": "tools/sweep-matrix.mjs", "find": "const status = level ? 'read' : flat ? 'not-applicable' : 'missing';", "replace": "const status = level || flat ? 'read' : 'missing';", "why": "a drawer with levels and none like the panel is read" },
+	{ "file": "tools/sweep-matrix.mjs", "find": "surfaceCell( s, 'built', 'missing',", "replace": "surfaceCell( s, 'built', 'read',", "why": "a surface that was not built counts as read" },
+	{ "file": "tools/sweep-matrix.mjs", "find": "const surfaces = named.filter( ( s ) => ! notBuilt.includes( s ) );", "replace": "const surfaces = named;", "why": "a surface that was not built is read anyway" }
 ]

@@ -18,7 +18,7 @@ function fixture( { runLedger = true, flipsRead = true, census = [], records: su
 		fs.mkdirSync( path.dirname( path.join( dir, rel ) ), { recursive: true } );
 		fs.writeFileSync( path.join( dir, rel ), JSON.stringify( data ) );
 	};
-	w( 'build/surfaces.json', { 'site-header': { tree: 'trees/sgs_header/site-header', draftIndex: 'Home.dc.html', states: {} }, 'page-body': { tree: 'trees/page/x', states: {} } } );
+	w( 'build/surfaces.json', { 'site-header': { tree: 'trees/sgs_header/site-header', draftIndex: 'Home.dc.html', states: {} }, 'cart': { tree: 'trees/page/cart.json', draftIndex: 'Home.dc.html', states: {} }, 'page-body': { tree: 'trees/page/x', states: {} } } );
 	w( 'build/skeleton/site-header.inventory.json', { elements: [ { key: 'Home@1#0/4#0' } ] } );
 	w( 'build/skeleton/page-body.inventory.json', { elements: [] } );
 	w( 'build/intake/intake.json', { breakpoints: [ { draft: 'Home.dc.html', thresholds: [ { value: 768, operator: '<', variable: 'w', location: 'Home.dc.html:3' } ] } ], inventory: { surfaces: { records: surfaceRecords }, animations: { records: [] } }, census } );
@@ -114,4 +114,18 @@ test( 'a mega panel\'s copy inside the group\'s drawer: read when a drawer level
 	run( missing, '--surfaces', 'mega-about,nav-drawer' );
 	assert.equal( cellOf( missing ).status, 'missing' );
 	assert.match( cellOf( missing ).reason, /named like "about"/ );
+} );
+
+test( 'MUST FAIL: a surface the route has not built (no skeleton inventory) is one missing cell naming it, the rest are read, and with none built it is a usage error (negative control: built, no such cell)', () => {
+	const f = fixture();
+	const r = run( f, '--surfaces', 'site-header,cart', '--check' );
+	assert.equal( r.status, 1, r.stdout + r.stderr );
+	const m = JSON.parse( fs.readFileSync( path.join( f.out, 'matrix.json' ), 'utf8' ) );
+	assert.deepEqual( m.notBuilt, [ 'cart' ] );
+	assert.deepEqual( m.surfaces, [ 'site-header' ] );
+	const miss = m.cells.filter( ( c ) => 'missing' === c.status );
+	assert.deepEqual( miss.map( ( c ) => `${ c.surface }/${ c.key }` ), [ 'cart/built' ] );
+	assert.match( miss[ 0 ].reason, /not built it/ );
+	assert.equal( run( f, '--surfaces', 'cart', '--check' ).status, 2 );
+	assert.equal( run( f, '--surfaces', 'site-header', '--check' ).status, 0 );
 } );
