@@ -113,7 +113,11 @@ if ( ! function_exists( 'sgs_nav_drawer_menu_trailing_position_css' ) ) {
 	 * glyph centred; a client circle size sets that floor to 0 and the circle
 	 * itself is the box. The icon's own width is `--sgs-ndm-trail-w` (the
 	 * trailing circle, when drawn) or 1em, so its end margin is half the
-	 * difference, never negative. Accordion-parent rows (the `--has-submenu`
+	 * difference, never negative. A leaf row's own end padding is dropped so the
+	 * icon reaches the expander line, unless `itemPadding` saves a right side:
+	 * `sgs_nav_item_padding_css` publishes that side per tier as
+	 * `--sgs-nav-link-pad-end` and the row keeps it, as the accordion summary
+	 * does. Accordion-parent rows (the `--has-submenu`
 	 * list items) are untouched: their link already reserves the expander gutter.
 	 *
 	 * @param array  $attributes Block attributes.
@@ -145,7 +149,7 @@ if ( ! function_exists( 'sgs_nav_drawer_menu_trailing_position_css' ) ) {
 			);
 		}
 		$icon = $scope . ' .sgs-nav-drawer-menu__trailing-icon';
-		$css .= $scope . ' .sgs-nav-drawer-menu__item--drawer:not(.sgs-nav-drawer-menu__item--has-submenu) > .sgs-nav-drawer-menu__link:has(> .sgs-nav-drawer-menu__trailing-icon){padding-inline-end:0;}';
+		$css .= $scope . ' .sgs-nav-drawer-menu__item--drawer:not(.sgs-nav-drawer-menu__item--has-submenu) > .sgs-nav-drawer-menu__link:has(> .sgs-nav-drawer-menu__trailing-icon){padding-inline-end:var(--sgs-nav-link-pad-end,0);}';
 		$css .= $icon . '{margin-inline-start:auto;}';
 		$css .= $scope . ' .sgs-nav-drawer-menu__item--drawer:not(.sgs-nav-drawer-menu__item--has-submenu) > .sgs-nav-drawer-menu__link > .sgs-nav-drawer-menu__trailing-icon{margin-inline-end:max(0px,calc((var(--sgs-ndm-caret-tap-min,44px) - var(--sgs-ndm-trail-w,1em)) / 2));}';
 		return $css;
