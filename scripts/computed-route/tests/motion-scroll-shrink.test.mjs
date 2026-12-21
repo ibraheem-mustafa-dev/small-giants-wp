@@ -70,8 +70,8 @@ test( 'MUST FAIL: a row whose padding the draft changes with its scrolled state 
 
 test( 'MUST FAIL: a logo whose width the draft changes with its scrolled state gets its shrunk width as the block own setting', () => {
 	const { attrs } = run( [ ROW, LOGO, WORDMARK ] );
-	assert.deepEqual( attrs( 2 ), { shrinkWidth: { desktop: '40px' } } );
-	assert.deepEqual( attrs( 3 ), { shrinkWidth: { desktop: '92px' } } );
+	assert.deepEqual( attrs( 2 ), { shrinkWidth: { desktop: '40px' }, shrinkDuration: 350, shrinkEasing: 'ease' } );
+	assert.deepEqual( attrs( 3 ), { shrinkWidth: { desktop: '92px' }, shrinkDuration: 350, shrinkEasing: 'ease' } );
 } );
 
 test( 'MUST FAIL: a narrower tier whose shrunk padding differs is written on its own tier; a width with no change is off beneath a tier that shrinks', () => {
@@ -162,4 +162,28 @@ test( 'MUST FAIL: an ease-out shrink is written as its cubic-bezier, never as th
 	assert.deepEqual( [ a.rowShrinkEasing, a.rowShrinkEasingCustom ], [ 'custom', 'cubic-bezier(0, 0, 0.58, 1)' ] );
 	const i = run( [ { ...ROW, easing: 'ease-in' } ] ).attrs( 1 );
 	assert.deepEqual( [ i.rowShrinkEasing, i.rowShrinkEasingCustom ], [ 'custom', 'cubic-bezier(0.42, 0, 1, 1)' ], 'ease-in too' );
+} );
+
+test( 'MUST FAIL: a shrinking logo takes the time and curve of its own transition (shrinkDuration, shrinkEasing), ease included, since empty follows the row', () => {
+	const logo = ( over ) => run( [ ROW, { ...LOGO, ...over } ] );
+	assert.deepEqual( logo( {} ).attrs( 1 ), { rowShrink: { desktop: 'on' }, rowShrinkPadding: { desktop: BOX }, rowShrinkDuration: 350 }, 'the row\'s own settings are not touched by the logo\'s timing' );
+	const bezier = logo( { duration_ms: 600, easing: 'cubic-bezier(0.3, 1.6, 0.5, 1)' } ).attrs( 2 );
+	assert.deepEqual( [ bezier.shrinkDuration, bezier.shrinkEasing, bezier.shrinkEasingCustom ], [ 600, 'custom', 'cubic-bezier(0.3, 1.6, 0.5, 1)' ] );
+	const out = logo( { easing: 'ease-out' } ).attrs( 2 );
+	assert.deepEqual( [ out.shrinkEasing, out.shrinkEasingCustom ], [ 'custom', 'cubic-bezier(0, 0, 0.58, 1)' ], 'ease-out is written as its curve' );
+	assert.equal( logo( { easing: 'linear' } ).attrs( 2 ).shrinkEasing, 'linear' );
+} );
+
+test( 'MUST FAIL: a logo that changes size at once writes shrinkDuration 0 and no curve, and never turns its row\'s animation off', () => {
+	const { out, attrs } = run( [ ROW, { ...LOGO, duration_ms: 0 } ] );
+	assert.deepEqual( attrs( 2 ), { shrinkWidth: { desktop: '40px' }, shrinkDuration: 0 } );
+	assert.equal( attrs( 1 ).rowAnimate, undefined );
+	assert.ok( ! out.notes.some( ( n ) => /rowAnimate off/.test( n.text ) ) );
+} );
+
+test( 'negative: a logo record with no duration or curve writes only its shrunk width, and an unnamed curve is noted, not guessed', () => {
+	assert.deepEqual( run( [ ROW, { ...LOGO, duration_ms: null, easing: null } ] ).attrs( 2 ), { shrinkWidth: { desktop: '40px' } } );
+	const { out, attrs } = run( [ ROW, { ...LOGO, easing: 'steps(4)' } ] );
+	assert.equal( attrs( 2 ).shrinkEasing, undefined );
+	assert.ok( out.notes.some( ( n ) => /logo shrinks with the easing "steps\(4\)"/.test( n.text ) ) );
 } );

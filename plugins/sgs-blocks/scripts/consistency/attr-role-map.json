@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 15554,
+    "row_count": 15557,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -11402,6 +11402,9 @@
     "sgs/responsive-logo::sgsHideOnDesktop": "boolean-visibility",
     "sgs/responsive-logo::sgsHideOnMobile": "boolean-visibility",
     "sgs/responsive-logo::sgsHideOnTablet": "boolean-visibility",
+    "sgs/responsive-logo::shrinkDuration": "motion",
+    "sgs/responsive-logo::shrinkEasing": "motion",
+    "sgs/responsive-logo::shrinkEasingCustom": null,
     "sgs/responsive-logo::shrinkWidth": "layout",
     "sgs/responsive-logo::svgParts": "behaviour",
     "sgs/responsive-logo::svgPartsHoverCooldown": "behaviour",

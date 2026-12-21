@@ -272,8 +272,15 @@ if ( '' !== $shrink_width_css ) {
 	// RESOLVES via var() still transitions smoothly when the variable's value
 	// changes, so no `@property` registration is needed.
 	// Timed by the shrinking row when it publishes its own speed and curve
-	// (--sgs-row-shrink-*, sgs_row_shrink_settings_css()), so logo and row move as one.
-	$scoped_css[] = $sel . '{transition:width var(--sgs-row-shrink-duration, 300ms) var(--sgs-row-shrink-easing, ease);}';
+	// (--sgs-row-shrink-*, sgs_row_shrink_settings_css()), so logo and row move as one;
+	// shrinkDuration and shrinkEasing time the logo on its own where they are set.
+	$shrink_ms    = sgs_flat_duration_ms( $attributes['shrinkDuration'] ?? null, -1 );
+	$shrink_ease  = (string) ( $attributes['shrinkEasing'] ?? '' );
+	$shrink_time  = $shrink_ms >= 0 ? $shrink_ms . 'ms' : 'var(--sgs-row-shrink-duration, 300ms)';
+	$shrink_curve = '' !== $shrink_ease
+		? sgs_motion_easing_css( $shrink_ease, (string) ( $attributes['shrinkEasingCustom'] ?? '' ), 'ease' )
+		: 'var(--sgs-row-shrink-easing, ease)';
+	$scoped_css[] = $sel . '{transition:width ' . $shrink_time . ' ' . $shrink_curve . ';}';
 	// Self-contained prefers-reduced-motion reset (mirrors sgs/site-header's
 	// own instance-scoped reset, render.php) -- this is per-instance CSS, so
 	// the shared stylesheet has no equivalent rule to fall back on.

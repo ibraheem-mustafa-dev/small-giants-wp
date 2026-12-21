@@ -1,14 +1,14 @@
 [
 	{
 		"file": "lib/motion-behaviour-settings.mjs",
-		"find": "if ( 0 === whole ) {",
+		"find": "if ( 0 === whole && ! into.logo ) {",
 		"replace": "if ( false ) {",
 		"why": "a 0ms shrink writes rowShrinkDuration 0, which the row reads as 200ms"
 	},
 	{
 		"file": "lib/motion-behaviour-settings.mjs",
-		"find": "const out = null === whole ? [] : [ { attr: 'rowShrinkDuration', value: whole } ];",
-		"replace": "const out = null === whole || 200 === whole ? [] : [ { attr: 'rowShrinkDuration', value: whole } ];",
+		"find": "const out = null === whole ? [] : [ { attr: into.duration, value: whole } ];",
+		"replace": "const out = null === whole || 200 === whole ? [] : [ { attr: into.duration, value: whole } ];",
 		"why": "a draft shrink at the block's own 200ms writes no duration, so the row prints no padding transition and snaps"
 	},
 	{
@@ -40,5 +40,41 @@
 		"find": "x !== r && x.id !== r.id && templateOfRecord( x, ctx )?.key === key",
 		"replace": "x !== r && x.id !== r.id",
 		"why": "a transform on another element counts as this row's collapse"
+	},
+	{
+		"file": "lib/motion-behaviour-settings.mjs",
+		"find": "shrinkTiming( r, notes, false, LOGO_TIMING )",
+		"replace": "[]",
+		"why": "a logo whose width shrinks is written no time or curve, so it follows the row's"
+	},
+	{
+		"file": "lib/motion-behaviour-settings.mjs",
+		"find": "( 'ease' !== curve || into.logo )",
+		"replace": "( 'ease' !== curve )",
+		"why": "a logo that eases with the default curve writes none and follows the row's curve instead"
+	},
+	{
+		"file": "lib/motion-behaviour-settings.mjs",
+		"find": "if ( 0 === whole && ! into.logo ) {",
+		"replace": "if ( 0 === whole ) {",
+		"why": "a logo that changes size at once turns the animation of its row off, or writes nothing"
+	},
+	{
+		"file": "lib/motion-behaviour-settings.mjs",
+		"find": "! ( into.logo && 0 === whole )",
+		"replace": "true",
+		"why": "a logo that changes size at once also writes a curve"
+	},
+	{
+		"file": "lib/motion-behaviour-settings.mjs",
+		"find": "const LOGO_TIMING = { duration: 'shrinkDuration', easing: 'shrinkEasing', custom: 'shrinkEasingCustom', logo: true };",
+		"replace": "const LOGO_TIMING = { duration: 'rowShrinkDuration', easing: 'rowShrinkEasing', custom: 'rowShrinkEasingCustom', logo: true };",
+		"why": "the logo's timing lands in the row's settings"
+	},
+	{
+		"file": "lib/motion-behaviour-settings.mjs",
+		"find": "into.custom, value: SHRINK_EASING_CURVES[ curve ] ?? curve",
+		"replace": "into.custom, value: curve",
+		"why": "ease-out is kept as the keyword in the custom curve"
 	}
 ]

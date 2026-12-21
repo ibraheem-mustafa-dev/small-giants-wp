@@ -188,6 +188,30 @@
 			"default": {},
 			"description": "Logo width while an ancestor SGS header (`sgs/site-header` headerShrink) or header row (`sgs/site-header-row` rowShrink) is in its shrunk scroll state. One CSS length per device, such as 120px or 60%. The default is empty: an untouched instance has no `shrinkWidth` value, so render.php emits nothing and the logo stays its resting width when the header shrinks. Height is not a separate attribute: the <img> keeps `height:auto` (style.scss), so the shrunk logo scales at its natural aspect ratio instead of being stretched/squashed."
 		},
+		"shrinkDuration": {
+			"type": "number",
+			"description": "How long the logo takes to change size when the header shrinks, in milliseconds (0 to 3000). 0 changes size at once. Empty follows the shrinking row's own time, or 300ms outside a row that sets one. Read only when shrinkWidth is set.",
+			"sgs": {
+				"ownsCss": [
+					"transition-duration"
+				]
+			}
+		},
+		"shrinkEasing": {
+			"type": "string",
+			"default": "",
+			"description": "The speed curve of the logo's size change when the header shrinks, a named easing from the shared motion easing list (includes/helpers-motion-easing.php) or custom. Empty follows the shrinking row's own curve, or ease outside a row that sets one. Read only when shrinkWidth is set.",
+			"sgs": {
+				"ownsCss": [
+					"transition-timing-function"
+				]
+			}
+		},
+		"shrinkEasingCustom": {
+			"type": "string",
+			"default": "",
+			"description": "The cubic-bezier() curve read when shrinkEasing is custom."
+		},
 		"maxWidth": {
 			"type": "object",
 			"default": {}

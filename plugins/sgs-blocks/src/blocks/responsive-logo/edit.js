@@ -19,6 +19,7 @@ import {
 	MediaElementPanel,
 	ResponsiveBoxControls,
 } from '../../components';
+import EasingAtom from '../../components/motion/EasingAtom';
 import metadata from './block.json';
 import DarkLogoRows from './DarkLogoRows';
 
@@ -113,6 +114,9 @@ export default function Edit( { attributes, setAttributes } ) {
 		widthTablet,
 		widthMobile,
 		shrinkWidth,
+		shrinkDuration,
+		shrinkEasing,
+		shrinkEasingCustom,
 		linkToHome,
 		inlineSvg,
 		borderColour,
@@ -126,6 +130,9 @@ export default function Edit( { attributes, setAttributes } ) {
 		backgroundColourHover,
 		backgroundColourHoverGradient,
 	} = attributes;
+
+	// The shrink time and curve apply only once a shrunk size is set.
+	const hasShrinkWidth = Object.values( shrinkWidth || {} ).some( Boolean );
 
 	// The picker persists BOTH the attachment ID and its URL, to the declared
 	// `logoId*` / `logoUrl*` attribute pairs — the shape every other SGS image
@@ -288,6 +295,48 @@ export default function Edit( { attributes, setAttributes } ) {
 							/>
 						) }
 					</ResponsiveOverride>
+					{ hasShrinkWidth && (
+						<>
+							<RangeControl
+								label={ __(
+									'Shrink time (ms)',
+									'sgs-blocks'
+								) }
+								help={ __(
+									'How long the logo takes to change size. 0 changes size at once; reset follows the shrinking row\'s own time.',
+									'sgs-blocks'
+								) }
+								value={ shrinkDuration }
+								min={ 0 }
+								max={ 3000 }
+								step={ 10 }
+								onChange={ ( val ) =>
+									setAttributes( {
+										shrinkDuration: val,
+									} )
+								}
+								allowReset
+								resetFallbackValue={ undefined }
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+							/>
+							<EasingAtom
+								vocab="nav"
+								label={ __( 'Shrink speed curve', 'sgs-blocks' ) }
+								value={ shrinkEasing }
+								custom={ shrinkEasingCustom }
+								fallback="ease"
+								onChange={ ( value ) =>
+									setAttributes( { shrinkEasing: value } )
+								}
+								onCustomChange={ ( value ) =>
+									setAttributes( {
+										shrinkEasingCustom: value,
+									} )
+								}
+							/>
+						</>
+					) }
 
 					<ToggleControl
 						label={ __( 'Print SVG inline', 'sgs-blocks' ) }

@@ -271,10 +271,15 @@ const LOOK_PROPERTY = { 'style:padding': 'padding', 'attr:width': 'width' };
 const SHRINK_EASING_NAMES = [ 'ease', 'ease-in-out', 'linear' ];
 const SHRINK_EASING_CURVES = { 'ease-out': 'cubic-bezier(0, 0, 0.58, 1)', 'ease-in': 'cubic-bezier(0.42, 0, 1, 1)' };
 const COLLAPSE_PROPERTIES = /^(?:transform|translate|block-size|height|max-height)$/;
-function shrinkTiming( r, notes, timedCollapse = false ) {
+// The settings a shrink's own timing lands in. A row's are rowShrinkDuration and rowShrinkEasing (its 0ms is `rowAnimate` off, and
+// its ease is the block's default, so it is not written). A logo's are shrinkDuration and shrinkEasing: empty follows the shrinking
+// row's own time and curve, so each time and curve the draft's logo states is written, ease and 0ms (it changes size at once) too.
+const ROW_TIMING = { duration: 'rowShrinkDuration', easing: 'rowShrinkEasing', custom: 'rowShrinkEasingCustom' };
+const LOGO_TIMING = { duration: 'shrinkDuration', easing: 'shrinkEasing', custom: 'shrinkEasingCustom', logo: true };
+function shrinkTiming( r, notes, timedCollapse = false, into = ROW_TIMING ) {
 	const ms = durationOf( r );
 	const whole = null === ms ? null : ( 0 === ms ? 0 : Math.max( 1, Math.round( ms ) ) );
-	if ( 0 === whole ) {
+	if ( 0 === whole && ! into.logo ) {
 		if ( timedCollapse ) {
 			notes.push( 'the draft shrinks the row in 0ms but the same row hides or collapses on a timed transition; the block times both with rowShrinkDuration, so no timing is written and the 0ms shrink is not mapped' );
 			return [];
@@ -283,14 +288,14 @@ function shrinkTiming( r, notes, timedCollapse = false ) {
 		return [ { attr: 'rowAnimate', value: false } ];
 	}
 	const curve = easingOf( r )?.trim().toLowerCase() ?? null;
-	const out = null === whole ? [] : [ { attr: 'rowShrinkDuration', value: whole } ];
-	if ( null !== curve && 'ease' !== curve ) {
+	const out = null === whole ? [] : [ { attr: into.duration, value: whole } ];
+	if ( null !== curve && ( 'ease' !== curve || into.logo ) && ! ( into.logo && 0 === whole ) ) {
 		if ( SHRINK_EASING_NAMES.includes( curve ) ) {
-			out.push( { attr: 'rowShrinkEasing', value: curve } );
+			out.push( { attr: into.easing, value: curve } );
 		} else if ( SHRINK_EASING_CURVES[ curve ] || /^cubic-bezier\(/.test( curve ) ) {
-			out.push( { attr: 'rowShrinkEasing', value: 'custom' }, { attr: 'rowShrinkEasingCustom', value: SHRINK_EASING_CURVES[ curve ] ?? curve } );
+			out.push( { attr: into.easing, value: 'custom' }, { attr: into.custom, value: SHRINK_EASING_CURVES[ curve ] ?? curve } );
 		} else {
-			notes.push( `the row shrinks with the easing "${ curve }", which rowShrinkEasing has no name for` );
+			notes.push( `the ${ into.logo ? 'logo' : 'row' } shrinks with the easing "${ curve }", which ${ into.easing } has no name for` );
 		}
 	}
 	return out;
@@ -335,7 +340,7 @@ export function scrollShrinkOf( r, ctx ) {
 	}
 	if ( width ) {
 		const value = tiersOf( Object.fromEntries( TIER_WIDTHS.map( ( [ , w ] ) => [ w, width.by[ w ] ? px( width.by[ w ].scrolled ) : null ] ) ) );
-		Object.keys( value ).length && ( ( placements[ key ] ??= {} )[ 'sgs/responsive-logo' ] = [ { attr: 'shrinkWidth', value } ] );
+		Object.keys( value ).length && ( ( placements[ key ] ??= {} )[ 'sgs/responsive-logo' ] = [ { attr: 'shrinkWidth', value }, ...shrinkTiming( r, notes, false, LOGO_TIMING ) ] );
 	}
 	if ( ! Object.keys( placements ).length ) {
 		return null;
