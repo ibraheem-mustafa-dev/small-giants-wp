@@ -489,8 +489,10 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 	$item_padding_shift = sgs_css_single_length_value( $attributes['itemPaddingShiftHover'] ?? '' );
 	if ( '' !== $item_padding_shift && 'sgs-nav-drawer-menu' === $bem_root ) {
 		// A drawer row keeps its number ornament in its own column: the label alone moves, so the shift is a
-		// translate on the label text, not a padding change that would carry the ornament with it.
-		$css .= $link_sel . ' .' . $bem_root . '__link-text{transition:translate var(--sgs-ndm-motion-duration, 350ms) var(--wp--custom--easing--emphasised, ease);}';
+		// translate on the label text, not a padding change that would carry the ornament with it. It slides on the
+		// block's shared item-motion pair (--sgs-nav-item-motion, published once itemMotionDuration is set,
+		// includes/nav-menu-item-transition-css.php), else 350ms on the house easing.
+		$css .= $link_sel . ' .' . $bem_root . '__link-text{transition:translate var(--sgs-nav-item-motion, 350ms var(--wp--custom--easing--emphasised, ease));}';
 		$css .= sgs_hover_state_rules( $link_sel, 'translate:' . $item_padding_shift . ' 0', ':focus-visible', ' .' . $bem_root . '__link-text' );
 	} elseif ( '' !== $item_padding_shift ) {
 		$css .= sgs_hover_state_rules( $link_sel, 'padding-inline-start:calc(var(--sgs-nav-link-pad-start, 12px) + ' . $item_padding_shift . ')', ':focus-visible' );

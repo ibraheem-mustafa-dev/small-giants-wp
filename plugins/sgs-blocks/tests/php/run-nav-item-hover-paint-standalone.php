@@ -80,7 +80,7 @@ ok( '' !== $item_section, 'the item opacity/padding-shift section is found in th
 // Trim back to just before the comment block that introduces the NEXT section.
 $item_section = (string) substr( $item_section, 0, (int) strrpos( $item_section, "\n\t/*" ) );
 
-function run_item_state( string $code, array $attributes ): string {
+function run_item_state( string $code, array $attributes, string $bem_root = 'sgs-nav-bar-menu' ): string {
 	$css           = '';
 	$link_sel      = '.uid .sgs-nav-bar-menu__link';
 	// nav-menu-css.php sets this before the extracted section; with no itemHoverScope it equals $link_sel.
@@ -114,6 +114,14 @@ ok( false !== strpos( $shift, SGS_HOVER_NOT_TOUCH ), 'item: the padding-shift ru
 
 ok( '' === run_item_state( $item_section, array( 'itemPaddingShiftHover' => 'red;}body{x' ) ), 'item: a hostile padding-shift value emits nothing' );
 ok( '' === run_item_state( $item_section, array( 'itemPaddingShiftHover' => '8px 4px' ) ), 'item: a two-value (shorthand) padding-shift is refused by the single-length validator' );
+
+// A drawer row's shift is a translate of the label alone, timed by the shared item-motion pair (--sgs-nav-item-motion, published once
+// itemMotionDuration is set), never by a custom property nothing publishes.
+$drawer_shift = run_item_state( $item_section, array( 'itemPaddingShiftHover' => '8px' ), 'sgs-nav-drawer-menu' );
+ok( false !== strpos( $drawer_shift, '__link-text{transition:translate var(--sgs-nav-item-motion, 350ms var(--wp--custom--easing--emphasised, ease));}' ), 'drawer: the label shift slides on the shared item-motion pair, 350ms on the house easing when unset' );
+ok( false === strpos( $drawer_shift, '--sgs-ndm-motion-duration' ), 'drawer: the label shift reads no custom property that nothing publishes' );
+ok( false !== strpos( $drawer_shift, 'translate:8px 0' ), 'drawer: the shift is a translate on the label text' );
+ok( false === strpos( run_item_state( $item_section, array( 'itemPaddingShiftHover' => '8px' ) ), '__link-text' ), 'bar: the bar menu keeps its padding shift and draws no label transition' );
 
 // Negative control: bypass the clamp — prove the clamp test above can fail.
 $bypass_clamp = str_replace(
