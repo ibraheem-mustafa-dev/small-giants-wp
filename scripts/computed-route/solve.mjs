@@ -37,7 +37,8 @@ import { surfaceStateCheck } from './lib/state-live.mjs';
 import { loadReasons, refusalsFor } from './lib/state-map-io.mjs';
 import { walkerLintFault } from './lib/walker-lint.mjs';
 import { hopCanvasSettable } from './lib/cite-emission.mjs';
-import { solveLoopBody, decidedByRef, draftKeysByRef } from './lib/solve-loop-body.mjs';
+import { solveLoopBody, decidedByRef, draftKeysByRef, echoesByRef } from './lib/solve-loop-body.mjs';
+import { echoedTarget } from './lib/solve-colour-echo.mjs';
 import { otherCarrierWidths, outerTextWidths } from './lib/solve-carrier.mjs';
 import { solveLoop } from './lib/solve-loop.mjs';
 import { nothingCompared, uncomparedWidths } from './lib/solve-compared.mjs';
@@ -255,7 +256,7 @@ export function unpaintedBorder( report, g ) {
 	return { gap: 'not-painted', detail: `the draft has no ${ m[ 1 ] } border (${ measured.map( ( w ) => `${ widths[ w ] } ${ styles[ w ] || '' }`.trim() + '@' + w ).join( ', ' ) }): its ${ g.prop } is currentColor and paints nothing` };
 }
 
-export function writeRound( report, tree, { db, snapshot, round, log, blocked = new Map(), stateMap, calFor, refs = detectReferences(), canvas = false, ancestorHop = resolveViaAncestor, ownerOf = () => null, refused = [], loopBody = null, heldBy = {}, owned = {}, draftKeys = {} } ) {
+export function writeRound( report, tree, { db, snapshot, round, log, blocked = new Map(), stateMap, calFor, refs = detectReferences(), canvas = false, ancestorHop = resolveViaAncestor, ownerOf = () => null, refused = [], loopBody = null, heldBy = {}, owned = {}, draftKeys = {}, echoes = {} } ) {
 	const { groups, stateConflict, content } = writableGroups( report, stateMap, refused );
 	const writes = [];
 	const gaps = {};
@@ -324,6 +325,16 @@ export function writeRound( report, tree, { db, snapshot, round, log, blocked = 
 				continue;
 			}
 			adoptUsedValue( perWidth, t );
+		}
+		// A colour the draft only has from the browser's default (a button's text) is judged against the colour Fill took for the setting
+		// from the parts it reaches, which the draft declares (lib/solve-colour-echo.mjs): the row is no fault where the page paints it already.
+		const echoed = echoedTarget( { echoes: echoes[ g.ref ], cal: calFor( node.name ), group: g, perWidth, declared, rows: g.rows } );
+		if ( echoed ) {
+			Object.assign( perWidth, echoed.perWidth );
+			if ( g.rows.every( ( x ) => echoed.met.includes( String( x.width ) ) ) ) {
+				gaps[ g.key ] = { gap: 'ua-default', detail: `the draft's ${ g.prop } at ${ echoed.met.join( ', ' ) } is the browser's own default (no rule declares it); the colour the draft declares on the parts this setting also paints is ${ echoed.met.map( ( w ) => `${ perWidth[ w ] } at ${ w }` ).join( ', ' ) }, which the page paints already` };
+				continue;
+			}
 		}
 		// The element's other draft properties, for a setting calibration found (a layout mode decided by several properties).
 		const siblings = Object.fromEntries( groups.filter( ( o ) => o.ref === g.ref && o.path === g.path && ! o.state && o.prop !== g.prop ).map( ( o ) => [ o.prop, draftValues( report, o.pair, o.prop, false, o.walkerStates, o.pseudo ).perWidth ] ) );
@@ -555,7 +566,7 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 	console.log( `solve ${ surface }: ${ loopNote }` );
 	// The properties Fill left to a block above, per walker pair (lib/fill-config.mjs::liveReads `held`).
 	const heldBy = Object.fromEntries( ( ( await import( pathToFileURL( walker ).href ) ).default.pairs || [] ).filter( ( p ) => p.held ).map( ( p ) => [ p.name, p.held ] ) );
-	const ctx = { db: openDb(), snapshot: loadSnapshot( path.join( REPO, 'sites', client, 'theme-snapshot.json' ) ), log: [], calFor, loopBody, heldBy, owned: decidedByRef( { repo: REPO, client, surface } ), draftKeys: draftKeysByRef( { repo: REPO, client, surface } ) };
+	const ctx = { db: openDb(), snapshot: loadSnapshot( path.join( REPO, 'sites', client, 'theme-snapshot.json' ) ), log: [], calFor, loopBody, heldBy, owned: decidedByRef( { repo: REPO, client, surface } ), echoes: echoesByRef( { repo: REPO, client, surface } ), draftKeys: draftKeysByRef( { repo: REPO, client, surface } ) };
 	const added = addRefs( tree, surface );
 	writeTree( treeFile, tree );
 	const refused = refusalsFor( loadReasons(), client, surface );

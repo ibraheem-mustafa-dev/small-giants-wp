@@ -1,0 +1,98 @@
+[
+	{
+		"file": "solve.mjs",
+		"find": "const echoed = echoedTarget( { echoes: echoes[ g.ref ], cal: calFor( node.name ), group: g, perWidth, declared, rows: g.rows } );",
+		"replace": "const echoed = null;",
+		"why": "Solve never consults the colour the setting took from the parts it reaches"
+	},
+	{
+		"file": "solve.mjs",
+		"find": "Object.assign( perWidth, echoed.perWidth );\n",
+		"replace": "",
+		"why": "the declared colour is not put in place of the browser default before the setting is resolved"
+	},
+	{
+		"file": "solve.mjs",
+		"find": "if ( g.rows.every( ( x ) => echoed.met.includes( String( x.width ) ) ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a row the page already paints at the declared colour is still written"
+	},
+	{
+		"file": "solve.mjs",
+		"find": "if ( g.rows.every( ( x ) => echoed.met.includes( String( x.width ) ) ) ) {",
+		"replace": "if ( g.rows.some( ( x ) => echoed.met.includes( String( x.width ) ) ) ) {",
+		"why": "one width that already matches excuses the widths that do not"
+	},
+	{
+		"file": "solve.mjs",
+		"find": "echoes: echoesByRef( { repo: REPO, client, surface } ), draftKeys:",
+		"replace": "draftKeys:",
+		"why": "a real Solve run is not given the origin map's echoes"
+	},
+	{
+		"file": "solve.mjs",
+		"find": "group: g, perWidth, declared, rows: g.rows } );",
+		"replace": "group: g, perWidth, declared: {}, rows: g.rows } );",
+		"why": "the colour the row's own draft element declares is ignored"
+	},
+	{
+		"file": "solve.mjs",
+		"find": "echoes: echoes[ g.ref ], cal",
+		"replace": "echoes: Object.values( echoes ).flat(), cal",
+		"why": "another node's echo is applied"
+	},
+	{
+		"file": "lib/solve-colour-echo.mjs",
+		"find": "if ( 'color' !== group.prop || group.state ) {",
+		"replace": "if ( 'color' !== group.prop ) {",
+		"why": "a hover colour is judged against the resting echo"
+	},
+	{
+		"file": "lib/solve-colour-echo.mjs",
+		"find": "if ( 'color' !== e.prop || ! [ LOOSE( e.slot ), ...reachedSlots( cal, e.slot ) ].includes( LOOSE( group.path ?? '' ) ) ) {",
+		"replace": "if ( 'color' !== e.prop ) {",
+		"why": "an echo is applied to a part the setting does not reach"
+	},
+	{
+		"file": "lib/solve-colour-echo.mjs",
+		"find": "undefined !== perWidth[ w ] && null == declared?.[ w ] && ( taken[ w ] = v );",
+		"replace": "null == declared?.[ w ] && ( taken[ w ] = v );",
+		"why": "a width the draft was not read at gets a target"
+	},
+	{
+		"file": "lib/solve-colour-echo.mjs",
+		"find": "squash( live[ w ] ) === squash( taken[ w ] ) )",
+		"replace": "live[ w ] === taken[ w ] )",
+		"why": "a computed colour is compared with its spaces"
+	},
+	{
+		"file": "lib/fill-colour-echo.mjs",
+		"find": "origin[ node ] && ( origin[ node ].echo = [ ...( origin[ node ].echo || [] ).filter( ( e ) => e.slot !== rest.slot || e.prop !== rest.prop ), rest ] );",
+		"replace": "origin[ node ] && ( origin[ node ].echo = [ ...( origin[ node ].echo || [] ), rest ] );",
+		"why": "a second echo of the same element and property piles up beside the first"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "echo.taken.length && st.out.echoes.push( echoRecord( { node: ref, slot: target.slot, prop, taken: echo.taken } ) );",
+		"replace": "",
+		"why": "Fill does not record what the echo took"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "settled: [], readSlots: {}, echoes: [] },",
+		"replace": "settled: [], readSlots: {} },",
+		"why": "the run state holds no echo list"
+	},
+	{
+		"file": "fill.mjs",
+		"find": "withEchoes( origin, echoes );\n",
+		"replace": "",
+		"why": "the echoes never reach the origin map"
+	},
+	{
+		"file": "fill.mjs",
+		"find": "writeOrigin( result.writes, result.echoes );",
+		"replace": "writeOrigin( result.writes );",
+		"why": "the run's echoes are not handed to the origin map"
+	}
+]

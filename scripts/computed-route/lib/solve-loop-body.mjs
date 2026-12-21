@@ -31,6 +31,14 @@ export function draftKeysByRef( { repo, client, surface } ) {
 	return Object.fromEntries( Object.entries( origin ).filter( ( [ , o ] ) => o?.tpl ).map( ( [ ref, o ] ) => [ ref, { '': o.tpl, ...( o.slots || {} ) } ] ) );
 }
 
+// The colours each node's colour setting took from the parts it reaches ({ ref: [ { slot, prop, at: { width: colour } } ] }), from the
+// surface's origin map (`echo`, lib/fill-colour-echo.mjs::withEchoes): a colour row on that element or a part it reaches is judged against
+// them (lib/solve-colour-echo.mjs). {} with no map.
+export function echoesByRef( { repo, client, surface } ) {
+	const origin = readJson( path.join( repo, 'sites', client, 'build', `${ surface }.origin.json` ) ) || {};
+	return Object.fromEntries( Object.entries( origin ).filter( ( [ , o ] ) => Array.isArray( o?.echo ) && o.echo.length ).map( ( [ ref, o ] ) => [ ref, o.echo ] ) );
+}
+
 // { loopBody, note }: loopBody is the hop's ctx.loopBody callback, or null with `note` naming the missing input. repo: the
 // checkout; client, surface: the run's; draftIndex: surfaces.json's `draftIndex` for the surface; readFacts( client ): the
 // fact record (loadFacts, which refuses an invalid or stale record).

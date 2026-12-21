@@ -107,3 +107,16 @@ export function holdEchoedColour( { reads, id, taken } ) {
 		snap && ! snap.missing && ( snap.ownColour = t.value );
 	}
 }
+
+// What the echo took, as the origin map records it for Solve (lib/solve-colour-echo.mjs): { node, slot, prop, at: { width: colour } },
+// the element's slot and the colour each width took from the parts the setting reaches.
+export const echoRecord = ( { node, slot, prop, taken } ) => ( { node, slot, prop, at: Object.fromEntries( taken.map( ( t ) => [ String( t.width ), t.value ] ) ) } );
+
+// The origin map with each echo added to its node's `echo` list (a node the map does not name, a hand-authored skeleton's, gets none).
+// Returns the map.
+export function withEchoes( origin, echoes ) {
+	for ( const { node, ...rest } of echoes || [] ) {
+		origin[ node ] && ( origin[ node ].echo = [ ...( origin[ node ].echo || [] ).filter( ( e ) => e.slot !== rest.slot || e.prop !== rest.prop ), rest ] );
+	}
+	return origin;
+}

@@ -34,7 +34,7 @@ import { nodeItemPaint } from './fill-parent-item.mjs';
 import { autoMargins, placedBy, SELF_PROPS } from './fill-auto-centre.mjs';
 import { GAP_PROPS, gapAgreement, pairedGap, textPartFirst, RADIUS_CORNERS, mergedRadius, valueText, json, alternateSlots, baselineFn, baselineSourceFn, equalBaseline, ledgerView, gapTarget, draftOf, recordDisplay } from './fill-resolve-state.mjs';
 import { reachesChildren } from './fill-parent-preset.mjs';
-import { echoFollowers, colourEcho, holdEchoedColour } from './fill-colour-echo.mjs';
+import { echoFollowers, colourEcho, holdEchoedColour, echoRecord } from './fill-colour-echo.mjs';
 import { sizeByInk, insetByInk, tileIsOwnPart } from './fill-glyph-ink.mjs';
 
 // Whether a resolver result writes only settings calibration measured painting `slot` itself (not ones that only reach it).
@@ -397,6 +397,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 			const echo = colourEcho( { draft, ownDeclared: ( w ) => declaredAll?.[ w ]?.[ target.id ]?.color ?? null, followers } );
 			draft = echo.draft;
 			holdEchoedColour( { reads: st.reads, id: target.id, taken: echo.taken } );
+			echo.taken.length && st.out.echoes.push( echoRecord( { node: ref, slot: target.slot, prop, taken: echo.taken } ) );
 			echo.taken.forEach( ( t ) => st.out.notes?.push( `${ ref } ${ rec.name } ${ slot } ${ prop }: ${ t.width }px takes ${ t.value } from ${ t.from.join( ', ' ) }, which the draft declares and this setting also paints; the element's own ${ t.was } is only the browser's default` ) );
 			echo.conflicts.forEach( ( c ) => unmapped( st, rec, ref, { slot, property: prop, value: rowText( Object.fromEntries( c.widths.map( ( w ) => [ w, draft[ w ] ] ) ) ), reason: `conflict: one colour setting paints this element and parts it reaches, and ${ c.reason } at ${ c.widths.join( ', ' ) }px; the element's read is kept` } ) );
 		}
