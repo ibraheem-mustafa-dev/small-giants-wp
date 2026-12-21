@@ -225,6 +225,38 @@ export function placedLook( { parts, rows, names, snapshot, byKey, top, written,
 	return { writes, refused };
 }
 
+// The widths the drawer copy is drawn at (the tablet and mobile tiers).
+const DRAWER_WIDTHS = [ '768', AT ];
+
+// The free space between two boxes of the draft's drawer copy, one above the other: the lower box's top less the upper box's bottom
+// at one width, whichever of the lower box's margin, the upper box's margin or the parent's gap makes it. Null where the boxes are not
+// read at that width or the lower one is not below the upper one (the two sit side by side).
+export function spaceBetween( upper, lower, width ) {
+	const a = upper?.box?.[ width ];
+	const b = lower?.box?.[ width ];
+	if ( ! a || ! b || b.x >= a.x + a.w || a.x >= b.x + b.w ) {
+		return null;
+	}
+	const space = b.y - ( a.y + a.h );
+	return space < -0.5 ? null : Math.round( space * 100 ) / 100;
+}
+
+// The drawer copy's `drawerCardSpacing`: the space between the feature card and the link group beside it in the column (below the
+// card when the draft draws it first, above it when last), read from the boxes at both drawer widths. One value serves both widths:
+// where they differ, `refuse` says why and nothing is written. `value` is absent for no space (under half a pixel), and for a card and group that are not
+// stacked at both widths (side by side, or a box the inventory did not read), which have no space between them to hold.
+export function cardSpacing( { card, group, cardFirst } ) {
+	const [ upper, lower ] = cardFirst ? [ card, group ] : [ group, card ];
+	const spaces = DRAWER_WIDTHS.map( ( w ) => spaceBetween( upper, lower, w ) );
+	if ( spaces.some( ( v ) => null == v ) ) {
+		return {};
+	}
+	if ( Math.abs( spaces[ 0 ] - spaces[ 1 ] ) > 0.5 ) {
+		return { refuse: `the space between the card and the link group is ${ spaces[ 0 ] }px at ${ DRAWER_WIDTHS[ 0 ] } and ${ spaces[ 1 ] }px at ${ DRAWER_WIDTHS[ 1 ] }, and the setting holds one value` };
+	}
+	return spaces[ 1 ] >= 0.5 ? { value: `${ spaces[ 1 ] }px` } : {};
+}
+
 // The settings the draft's drawer panel copy paints: [ [ setting, value, what ] ]. `rows`/`names`: the panel block's settings from the
 // framework database (panelRows); without them only the named reads run. `refused` collects placedLook's refusals; `claimed` collects
 // { key, prop } for each CSS property of an element of the copy that a setting paints (the setting's row in the framework database
@@ -322,6 +354,15 @@ export function drawerLook( { panelCopy, tree, nodes, panel, snapshot, records =
 	// copy keeps the panel post's own order unless told).
 	const firstAt = ( block ) => inside.indexOf( at( own( block ) )?.[ 0 ] );
 	firstAt( 'sgs/mega-aside' ) >= 0 && firstAt( 'sgs/mega-group' ) > firstAt( 'sgs/mega-aside' ) && add( 'drawerAsideOrder', 'first', 'the feature card before the link groups' );
+	// The space between the card and the group beside it, which the draft makes with the group's margin (a link list a few pixels under the
+	// card), the card's or the panel's gap: the mega group has no margin setting, so the card's spacing holds it.
+	const cardEl = at( own( 'sgs/mega-aside' ) )?.[ 0 ];
+	const groupEl = at( own( 'sgs/mega-group' ) )?.[ 0 ];
+	if ( cardEl && groupEl ) {
+		const spacing = cardSpacing( { card: cardEl, group: groupEl, cardFirst: firstAt( 'sgs/mega-aside' ) < firstAt( 'sgs/mega-group' ) } );
+		spacing.value && add( 'drawerCardSpacing', spacing.value, `${ groupEl.key } sits ${ spacing.value } from ${ cardEl.key }` );
+		spacing.refuse && refused.push( `drawerCardSpacing: ${ spacing.refuse }` );
+	}
 	// The feature card's layout: a picture box as wide as the card with the card's tag laid over it, and its link drawn as a
 	// round box holding no words (an icon in a circle), is the stacked card with its tag over the photo.
 	const aside = at( own( 'sgs/mega-aside' ) )?.[ 0 ];

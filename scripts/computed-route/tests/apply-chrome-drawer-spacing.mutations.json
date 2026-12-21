@@ -1,0 +1,74 @@
+[
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "const space = b.y - ( a.y + a.h );",
+		"replace": "const space = b.y - a.y;",
+		"why": "the space is measured from the upper box's top, not its bottom"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "if ( ! a || ! b || b.x >= a.x + a.w || a.x >= b.x + b.w ) {",
+		"replace": "if ( ! a || ! b ) {",
+		"why": "two boxes side by side have a space between them"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "return space < -0.5 ? null : Math.round( space * 100 ) / 100;",
+		"replace": "return Math.round( space * 100 ) / 100;",
+		"why": "overlapping boxes have a space between them"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "const [ upper, lower ] = cardFirst ? [ card, group ] : [ group, card ];",
+		"replace": "const [ upper, lower ] = [ card, group ];",
+		"why": "a card drawn after the group is read as before it"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "if ( Math.abs( spaces[ 0 ] - spaces[ 1 ] ) > 0.5 ) {",
+		"replace": "if ( false ) {",
+		"why": "a space that differs between the two widths is written as the mobile one"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "if ( Math.abs( spaces[ 0 ] - spaces[ 1 ] ) > 0.5 ) {",
+		"replace": "if ( Math.abs( spaces[ 0 ] - spaces[ 1 ] ) > 0 ) {",
+		"why": "a half-pixel difference between the widths is refused"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "return spaces[ 1 ] >= 0.5 ? { value: `${ spaces[ 1 ] }px` } : {};",
+		"replace": "return { value: `${ spaces[ 1 ] }px` };",
+		"why": "no space is written as a value"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "return spaces[ 1 ] >= 0.5 ? { value: `${ spaces[ 1 ] }px` } : {};",
+		"replace": "return spaces[ 1 ] > 0 ? { value: `${ spaces[ 1 ] }px` } : {};",
+		"why": "a hairline of rounding is written as a space"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "spacing.value && add( 'drawerCardSpacing', spacing.value,",
+		"replace": "false && add( 'drawerCardSpacing', spacing.value,",
+		"why": "the space is never written"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "spacing.refuse && refused.push( `drawerCardSpacing: ${ spacing.refuse }` );",
+		"replace": "",
+		"why": "a refused space is not reported"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "cardFirst: firstAt( 'sgs/mega-aside' ) < firstAt( 'sgs/mega-group' ) } );",
+		"replace": "cardFirst: true } );",
+		"why": "the card is always read as first"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "const DRAWER_WIDTHS = [ '768', AT ];",
+		"replace": "const DRAWER_WIDTHS = [ AT, AT ];",
+		"why": "the tablet width is never read"
+	}
+]
