@@ -538,6 +538,15 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_hover_state_rules` | `function sgs_hover_state_rules( string $selector, string $decls, string $focus = ':focus-visible', string…` | Emit a hover state as a PAIR: a guarded hover rule plus an unguarded focus rule carrying the identical declarations. | no markup |
 | `sgs_hover_media_wrap` | `function sgs_hover_media_wrap( string $rule ): string` | Pass an ALREADY-BUILT rule string through the hover-on-touch contract. | no markup |
 
+#### `includes/helpers-icon-current.php` — 4 function(s)
+
+| Function | Signature | Purpose | Prints |
+|---|---|---|---|
+| `sgs_icon_current_wanted` | `function sgs_icon_current_wanted( array $attributes, string $link_url ): bool` | Whether this icon paints a current-page look on a link of this site. | no markup |
+| `sgs_icon_current_path` | `function sgs_icon_current_path( string $link_url ): string` | The path a link names on this site: '' for a link to another site, a tel:, mailto: or fragment-only link. | no markup |
+| `sgs_icon_current_link_attrs` | `function sgs_icon_current_link_attrs( array $attributes, string $link_url ): string` | The attribute the view module reads on the icon's link. | no markup |
+| `sgs_icon_current_view_module` | `function sgs_icon_current_view_module( bool $needed ): void` | Keep the icon's view module on the page only when an icon on it needs it. WordPress enqueues a block's view module after its render… | no markup |
+
 #### `includes/helpers-icon-shadow.php` — 1 function(s)
 
 | Function | Signature | Purpose | Prints |
@@ -549,7 +558,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
 | `sgs_icon_signed_in_dot_html` | `function sgs_icon_signed_in_dot_html( array $attributes ): string` | The dot element, or '' when the setting is off. | tags span; aria aria-hidden |
-| `sgs_icon_signed_in_dot_css` | `function sgs_icon_signed_in_dot_css( array $attributes, string $shape_sel ): string` | Scoped CSS for the dot: fill, size, offsets and ring. | no markup |
+| `sgs_icon_signed_in_dot_css` | `function sgs_icon_signed_in_dot_css( array $attributes, string $shape_sel ): string` | Scoped CSS for the dot: fill, size, offsets and shadow (a ring is a shadow with spread only). | no markup |
 
 #### `includes/helpers-icon.php` — 18 function(s)
 
@@ -1267,7 +1276,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_value_ladder` | `function sgs_value_ladder( array $combos, ?int $base_pence, string $framing_mode, bool $decoy_enabled, string…` | Build a sorted, deduplicated comparative value ladder for a product's combos (Spec 27 Part 2 P1). | calls wc_price |
 | `sgs_value_ladder_markup` | `function sgs_value_ladder_markup( string $wrapper_class, array $rows, int $default_pack, bool $decoy_enabled…` | Markup for the comparative value ladder: one <ul> of pack rows (Spec 27 Part 2 P1). | tags li, span, ul; aria aria-current, aria-label |
 
-**123 files, 637 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
+**124 files, 641 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
 
 ### JS shared editor components — `src/components/*.js`
 
