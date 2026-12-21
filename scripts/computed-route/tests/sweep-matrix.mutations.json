@@ -3,7 +3,7 @@
 	{ "file": "lib/sweep-matrix.mjs", "find": "export const missingFamilies = ( vocab, families = VOCABULARY_FAMILIES ) => families.filter(", "replace": "export const missingFamilies = ( vocab, families = VOCABULARY_FAMILIES ) => [].filter(", "why": "a family the DB lacks is never reported" },
 	{ "file": "lib/sweep-matrix.mjs", "find": "closed ? { surface, axis: 'state', key: rd.state, width: w, status: 'not-applicable', reason: String( closed.reason ).slice( 0, 160 ) } : { surface, axis: 'state', key: rd.state, width: w, status: 'missing', reason: 'the ledger was not run at this width' }", "replace": "{ surface, axis: 'state', key: rd.state, width: w, status: 'not-applicable', reason: String( closed?.reason ?? 'closed' ).slice( 0, 160 ) }", "why": "a width not run is called not applicable" },
 	{ "file": "lib/sweep-matrix.mjs", "find": "if ( ! requested ) {\n\t\t\t\t\t\tcells.push( { surface, axis: 'element-state', key: ek, width: w, status: 'missing'", "replace": "if ( ! requested ) {\n\t\t\t\t\t\tcells.push( { surface, axis: 'element-state', key: ek, width: w, status: 'not-applicable'", "why": "an unrequested read is not a gap" },
-	{ "file": "lib/sweep-matrix.mjs", "find": "if ( pw.expander && ( pw.expander.draft?.nested || pw.expander.live?.nested ) ) {", "replace": "if ( false ) {", "why": "nested expander levels go unreported" },
+	{ "file": "lib/sweep-matrix.mjs", "find": "if ( revealed ) {", "replace": "if ( false ) {", "why": "nested expander levels go unreported" },
 	{ "file": "lib/sweep-matrix.mjs", "find": "} else if ( ! evidence ) {", "replace": "} else if ( evidence ) {", "why": "applicability inverted" },
 	{ "file": "lib/sweep-matrix.mjs", "find": "disabled: () => named( /disabled/ )[ 0 ] ?? null,", "replace": "disabled: () => 'assumed',", "why": "disabled counted read with no read" },
 	{ "file": "lib/sweep-matrix.mjs", "find": "} else if ( 'scrolled' === family && overlay ) {", "replace": "} else if ( false ) {", "why": "an overlay is asked for a scrolled state" },
@@ -11,7 +11,7 @@
 	{ "file": "lib/sweep-matrix.mjs", "find": "if ( ! keys.length ) {\n\t\t\t\treturn { ...base, status: 'missing'", "replace": "if ( ! keys.length ) {\n\t\t\t\treturn { ...base, status: 'read'", "why": "an unpaired record is read" },
 	{ "file": "lib/sweep-matrix.mjs", "find": "if ( ! motionWidths.length ) {", "replace": "if ( false ) {", "why": "a script record with no motion read is read" },
 	{ "file": "lib/sweep-matrix.mjs", "find": "if ( 'active' !== ( r.status ?? 'active' ) ) {", "replace": "if ( false ) {", "why": "a withdrawn record is compared" },
-	{ "file": "lib/sweep-matrix.mjs", "find": "( u.paints || [] ).length && out.push(", "replace": "false && out.push(", "why": "unpaired painting elements ignored" },
+	{ "file": "lib/sweep-matrix.mjs", "find": "if ( ( u.paints || [] ).length ) {", "replace": "if ( false ) {", "why": "unpaired painting elements ignored" },
 	{ "file": "lib/sweep-matrix.mjs", "find": "if ( ! ledger.run ) {", "replace": "if ( false ) {", "why": "an absent run ledger is silent" },
 	{ "file": "lib/sweep-matrix.mjs", "find": "export const missingCells = ( cells ) => cells.filter( ( c ) => 'missing' === c.status );", "replace": "export const missingCells = ( cells ) => cells.filter( ( c ) => 'missing' === c.status ).slice( 0, 1 );", "why": "only one missing cell listed" },
 	{ "file": "lib/sweep-matrix.mjs", "find": "looked.has( property )\n\t\t\t\t?", "replace": "true\n\t\t\t\t?", "why": "every painted property is called read" },
@@ -19,5 +19,14 @@
 	{ "file": "lib/sweep-matrix.mjs", "find": "const v = flipVerdict( at( lo ), at( hi ) );", "replace": "const v = flipVerdict( at( f.flip - 1 ), at( f.flip ) );", "why": "a value step the sweep bracketed is read one pixel before its upper edge" },
 	{ "file": "lib/sweep-matrix.mjs", "find": "const at = ( w ) => ledgers.map( ( x ) => read( x, w ) ).find( Boolean ) ?? null;", "replace": "const at = ( w ) => read( ledgers[ 0 ], w );", "why": "both widths must come from one run" },
 	{ "file": "lib/sweep-matrix.mjs", "find": "} else if ( ELEMENT_MODES.includes( family ) && ! readMode( family ) &&", "replace": "} else if ( false && ! readMode( family ) &&", "why": "an element state read with nothing to find is called missing" },
-	{ "file": "lib/sweep-matrix.mjs", "find": "} else if ( ELEMENT_MODES.includes( family ) && ! readMode( family ) && cells.some", "replace": "} else if ( ELEMENT_MODES.includes( family ) && cells.some", "why": "an element state read is also called not applicable" }
+	{ "file": "lib/sweep-matrix.mjs", "find": "} else if ( ELEMENT_MODES.includes( family ) && ! readMode( family ) && cells.some", "replace": "} else if ( ELEMENT_MODES.includes( family ) && cells.some", "why": "an element state read is also called not applicable" },
+	{ "file": "lib/sweep-matrix.mjs", "find": "kids < revealed && cells.push(", "replace": "cells.push(", "why": "an opened level that was read still counts as missing" },
+	{ "file": "lib/sweep-matrix.mjs", "find": "CART_STATES.includes( rd.state ) && draftMiss.length", "replace": "false", "why": "a cart state the draft could not reach is read" },
+	{ "file": "lib/sweep-matrix.mjs", "find": "const cloneOnly = Object.entries( ledger.expanders?.counts || {} ).filter( ( [ , c ] ) => ( c.live ?? 0 ) > ( c.draft ?? 0 ) );", "replace": "const cloneOnly = [];", "why": "clone-only expanders are not reported" },
+	{ "file": "lib/sweep-matrix.mjs", "find": "if ( undefined === dFlip || undefined === lFlip ) {", "replace": "if ( false ) {", "why": "a bracketed step with no exact flip is read" },
+	{ "file": "lib/sweep-matrix.mjs", "find": "( null !== dFlip && null !== lFlip ? { offsetPx: lFlip - dFlip } : {} )", "replace": "{ offsetPx: lFlip - dFlip }", "why": "a side that does not change has an offset" },
+	{ "file": "lib/sweep-matrix.mjs", "find": "u.notApplicable\n\t\t\t\t? {", "replace": "false\n\t\t\t\t? {", "why": "a removed unpaired element is missing" },
+	{ "file": "lib/sweep-matrix.mjs", "find": "const STATUS_VALUE = /\\{\\{\\s*!?\\s*(?:count|hasCount|hasItems|isEmpty|empty|[a-z]\\w*Count|[a-z]\\w*Empty)\\s*\\}\\}/g;", "replace": "const STATUS_VALUE = /count|items|empty/gi;", "why": "a loop item's count and a CSS word are status evidence" },
+	{ "file": "lib/sweep-matrix.mjs", "find": "const shown = index.filter( ( i ) => String( sig[ i ] ?? '' ).startsWith( '1|' ) ).length;", "replace": "const shown = index.length;", "why": "a hidden element under a condition counts as reaching it" },
+	{ "file": "lib/sweep-matrix.mjs", "find": "const revealed = pw.expander?.draft?.nested ?? 0;", "replace": "const revealed = Math.max( pw.expander?.draft?.nested ?? 0, 1 );", "why": "a level nothing revealed is called unread" }
 ]

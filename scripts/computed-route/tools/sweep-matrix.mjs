@@ -22,7 +22,7 @@ import { rootComponentOf } from '../lib/draft-branches-io.mjs';
 import { drawnKeys } from '../lib/fill-motion.mjs';
 import { templateKeyOf } from '../lib/fact-key.mjs';
 import { draftFlips, handledBy, flipReadWidths, surfaceScIfKeys } from '../lib/sweep-breakpoints.mjs';
-import { BASE_WIDTHS, sweepWidths, missingFamilies, VOCABULARY_FAMILIES, stateCells, vocabularyRows, flipCells, motionCells, propertyCells, missingCells, matrixMarkdown } from '../lib/sweep-matrix.mjs';
+import { BASE_WIDTHS, sweepWidths, missingFamilies, VOCABULARY_FAMILIES, stateCells, vocabularyRows, flipCells, motionCells, propertyCells, missingCells, matrixMarkdown, statusEvidence, conditionShown } from '../lib/sweep-matrix.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const argv = process.argv.slice( 2 );
@@ -93,7 +93,10 @@ for ( const s of surfaces ) {
 const breakpoints = [ ...allFlips.values() ].sort( ( a, b ) => a.flip - b.flip ).map( ( b ) => ( { ...b, handled: { how: [ ...new Set( Object.values( b.perSurface ).map( ( h ) => h.how ) ) ].join( ' / ' ), evidence: Object.entries( b.perSurface ).map( ( [ s, h ] ) => `${ s }: ${ h.evidence }` ).join( '; ' ) } } ) );
 const baseWidths = flag( '--widths' ) ? flag( '--widths' ).split( ',' ).map( Number ) : BASE_WIDTHS;
 const widths = sweepWidths( breakpoints, baseWidths );
-const flipWidths = flipReadWidths( breakpoints ).filter( ( w ) => ! baseWidths.includes( w ) );
+// A value step the sweep only bracketed (an interval wider than a pixel) is bisected to the pixel on each side: the run holding both edges reads it, so the flip run reads those edges even where a fixed width also holds them.
+const bracketed = breakpoints.filter( ( b ) => b.range[ 1 ] - b.range[ 0 ] > 1 ).map( ( b ) => b.range );
+const edges = new Set( bracketed.flat() );
+const flipWidths = flipReadWidths( breakpoints ).filter( ( w ) => ! baseWidths.includes( w ) || edges.has( w ) );
 
 // The ledger runs.
 const runAll = ( dir, args ) => new Promise( ( resolve ) => {
@@ -108,8 +111,8 @@ const mainDir = path.join( out, 'ledger' );
 const flipDir = path.join( out, 'flips' );
 const have = ( dir ) => surfaces.every( ( s ) => fs.existsSync( path.join( dir, s, 'ledger.json' ) ) );
 if ( ! argv.includes( '--reuse' ) && ! argv.includes( '--no-run' ) ) {
-	const runs = [ runAll( mainDir, [ '--widths', baseWidths.join( ',' ), '--focus-active', '--expand', '--scrolled', '--motion' ] ) ];
-	flipWidths.length && runs.push( runAll( flipDir, [ '--widths', flipWidths.join( ',' ), '--states', 'rest,open', '--no-hover' ] ) );
+	const runs = [ runAll( mainDir, [ '--widths', baseWidths.join( ',' ), '--focus-active', '--expand', '--scrolled', '--motion', '--cart' ] ) ];
+	flipWidths.length && runs.push( runAll( flipDir, [ '--widths', flipWidths.join( ',' ), '--states', 'rest,open', '--no-hover', ...( bracketed.length ? [ '--bisect', bracketed.map( ( r ) => r.join( '-' ) ).join( ',' ) ] : [] ) ] ) );
 	for ( const r of await Promise.all( runs ) ) {
 		console.error( r.log.split( '\n' ).filter( ( l ) => /surfaces,|FAILED/.test( l ) ).join( '\n' ) );
 	}
@@ -153,15 +156,24 @@ for ( const s of surfaces ) {
 		const own = ( r ) => ( facts ? mine.has( `${ r.component }/${ String( r.id ).split( ':' ).pop() }` ) : info[ s ].dcs.includes( r.component ) );
 		const map = { ...whole, scIf: whole.scIf.filter( own ), gaps: whole.gaps.filter( own ) };
 		const missing = diffReasons( map, reasons, client ).missing;
-		missing.forEach( ( g ) => cells.push( { surface: s, axis: 'state-map', key: g.id, status: 'missing', reason: `the state map has no way to reach this draft condition and states no reason: ${ g.reason }` } ) );
-		cells.push( { surface: s, axis: 'state-map', key: 'draft conditions', status: 'read', diffs: 0, compared: `${ map.scIf.length } sc-if conditions of the draft: ${ Object.entries( map.scIf.reduce( ( o, r ) => ( { ...o, [ r.reach ]: ( o[ r.reach ] || 0 ) + 1 } ), {} ) ).map( ( [ k, n ] ) => `${ k } ${ n }` ).join( ', ' ) }; ${ map.gaps.length - missing.length } gaps carry a stated reason` } );
+		// A condition the state map cannot force is reached all the same when the surface's own first read shows the elements under it on the draft (a mega panel's
+		// branch of the menu, shown while the panel is open): that read is the state.
+		let reached = 0;
+		missing.forEach( ( g ) => {
+			const shown = conditionShown( { id: g.id, rootComponent: info[ s ].rootComponent, inventory: info[ s ].inventory, ledger } );
+			shown && reached++;
+			cells.push( shown
+				? { surface: s, axis: 'state-map', key: g.id, status: 'read', diffs: 0, compared: `reached by the surface's own ${ shown.state } read: ${ shown.shown } of the ${ shown.under } elements under it are paired and shown on the draft at ${ shown.width }px` }
+				: { surface: s, axis: 'state-map', key: g.id, status: 'missing', reason: `the state map has no way to reach this draft condition and states no reason: ${ g.reason }` } );
+		} );
+		cells.push( { surface: s, axis: 'state-map', key: 'draft conditions', status: 'read', diffs: 0, compared: `${ map.scIf.length } sc-if conditions of the draft: ${ Object.entries( map.scIf.reduce( ( o, r ) => ( { ...o, [ r.reach ]: ( o[ r.reach ] || 0 ) + 1 } ), {} ) ).map( ( [ k, n ] ) => `${ k } ${ n }` ).join( ', ' ) }; ${ map.gaps.length - missing.length } gaps carry a stated reason, ${ reached } are reached by the surface's own read` } );
 	} catch ( e ) {
 		cells.push( { surface: s, axis: 'state-map', key: 'draft conditions', status: 'not-applicable', reason: String( e.message ).slice( 0, 140 ) } );
 	}
 	cells.push( ...flipCells( s, info[ s ].flips, [ flipLedger, ledger ].filter( Boolean ) ) );
 	const text = info[ s ].dcs.map( ( d ) => path.join( records, '..', '..', '..', manifest[ s ].draftDir ?? '', `${ d }.dc.html` ) ).concat( path.join( records, '..', '..', '..', manifest[ s ].draftDir ?? '', manifest[ s ].draftIndex ?? '' ) ).filter( ( x ) => fs.existsSync( x ) && fs.statSync( x ).isFile() ).map( ( x ) => fs.readFileSync( x, 'utf8' ) ).join( '\n' );
-	const own = cells.filter( ( c ) => c.surface === s && 'element-state' === c.axis );
-	const v = vocabularyRows( { surface: s, text, overlay, readNames: ledger.reads.map( ( r ) => r.state ), cells: own, vocab } );
+	const own = cells.filter( ( c ) => c.surface === s && [ 'element-state', 'state' ].includes( c.axis ) );
+	const v = vocabularyRows( { surface: s, text, overlay, readNames: ledger.reads.map( ( r ) => r.state ), cells: own, vocab, status: statusEvidence( info[ s ].inventory.elements ) } );
 	cells.push( ...v );
 	vocabulary[ s ] = { applicable: v.filter( ( x ) => 'not-applicable' !== x.status ).length, read: v.filter( ( x ) => 'read' === x.status ).length, notApplicable: v.filter( ( x ) => 'not-applicable' === x.status ).map( ( x ) => x.key ), of: VOCABULARY_FAMILIES.length };
 	const records_ = intake?.inventory?.animations?.records ?? [];
@@ -196,8 +208,16 @@ for ( const r of intake?.inventory?.surfaces?.records ?? [] ) {
 	if ( ! drawnBy.length && ! opener.some( ( k ) => union.has( k ) ) && ! named ) {
 		continue;
 	}
-	surfaceRows.push( { surface: `${ r.id } ${ r.name }`, kind: r.kind, from: `draft surface record (${ r.dc } ${ keys.join( ', ' ) })`, status: drawnBy.length ? 'read' : 'missing', reason: drawnBy.length ? `drawn by ${ drawnBy.join( ', ' ) }` : 'no surface of the group draws it' } );
-	! drawnBy.length && cells.push( { surface: `${ r.id }`, axis: 'surface', key: `${ r.name } (${ r.kind })`, status: 'missing', reason: 'a draft surface the group\'s controls open, drawn by no surface of the group: it has no clone surface to read' } );
+	// A basket panel is the clone cart block's own panel, opened from the header's basket control: the `cart-open` read of the surface that holds the control reads it.
+	const panelOf = named && ! drawnBy.length ? surfaces.filter( ( s ) => cells.some( ( c ) => c.surface === s && 'state' === c.axis && 'cart-open' === c.key ) ) : [];
+	const panelRead = panelOf.find( ( s ) => cells.some( ( c ) => c.surface === s && 'state' === c.axis && 'cart-open' === c.key && 'read' === c.status ) );
+	const panelNa = panelOf.length && ! panelRead ? cells.find( ( c ) => panelOf.includes( c.surface ) && 'state' === c.axis && 'cart-open' === c.key && 'not-applicable' === c.status ) : null;
+	const how = drawnBy.length ? `drawn by ${ drawnBy.join( ', ' ) }` : panelRead ? `the basket panel of ${ panelRead }'s cart block, opened from its basket control and read in the cart-open state` : panelNa ? `the basket panel of ${ panelNa.surface }'s cart block: ${ panelNa.reason }` : 'no surface of the group draws it';
+	const status = drawnBy.length || panelRead ? 'read' : panelNa ? 'not-applicable' : 'missing';
+	surfaceRows.push( { surface: `${ r.id } ${ r.name }`, kind: r.kind, from: `draft surface record (${ r.dc } ${ keys.join( ', ' ) })`, status, reason: how } );
+	panelRead && cells.push( { surface: `${ r.id }`, axis: 'surface', key: `${ r.name } (${ r.kind })`, status: 'read', diffs: cells.filter( ( c ) => c.surface === panelRead && 'state' === c.axis && 'cart-open' === c.key && 'read' === c.status ).reduce( ( n, c ) => n + ( c.diffs ?? 0 ), 0 ), compared: how } );
+	panelNa && cells.push( { surface: `${ r.id }`, axis: 'surface', key: `${ r.name } (${ r.kind })`, status: 'not-applicable', reason: how } );
+	'missing' === status && cells.push( { surface: `${ r.id }`, axis: 'surface', key: `${ r.name } (${ r.kind })`, status: 'missing', reason: 'a draft surface the group\'s controls open, drawn by no surface of the group: it has no clone surface to read' } );
 }
 // A mega panel's copy inside a drawer of the group: read through the drawer's expander states (its level names).
 const drawers = surfaces.filter( ( s ) => 'drawer' === kindOf( s ) );

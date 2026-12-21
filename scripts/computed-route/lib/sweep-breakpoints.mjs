@@ -130,6 +130,20 @@ export function handledBy( row, { writes = [], divergences = [], surface, tiers 
 // sweep's 16 px interval for a value step the sweep only bracketed).
 export const flipReadWidths = ( rows, { min = 320, max = 1920 } = {} ) => [ ...new Set( rows.flatMap( ( r ) => r.range ) ) ].filter( ( w ) => w >= min && w <= max ).sort( ( a, b ) => a - b );
 
+// The width at which a signature first differs from the one at `lo`, found to the pixel between two widths read at the edges of an interval the value
+// sweep only bracketed (`lo` < `hi`, the signature at `hi` known to differ from `lo`'s): halve the interval, read the middle (`at( width )`, async, a signature
+// string), keep the half that still holds the change. Returns the first whole pixel after the switch (`hi` when the two widths are adjacent), and the widths read.
+export async function bisectFlip( { lo, hi, at, edge } ) {
+	const read = [];
+	let [ a, b ] = [ lo, hi ];
+	while ( b - a > 1 ) {
+		const mid = Math.floor( ( a + b ) / 2 );
+		read.push( mid );
+		( await at( mid ) ) === edge ? ( a = mid ) : ( b = mid );
+	}
+	return { flip: b, read };
+}
+
 // Whether each side's layout changed between two reads: the targets whose signature differs ( { draft: [ sig ], live: [ sig ] } at each width).
 export function signatureFlips( before, after ) {
 	const changed = ( a = [], b = [] ) => a.map( ( s, i ) => ( s !== b[ i ] ? i : -1 ) ).filter( ( i ) => i >= 0 );

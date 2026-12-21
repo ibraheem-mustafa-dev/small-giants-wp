@@ -5,7 +5,10 @@
 	{ "file": "lib/sweep-breakpoints.mjs", "find": "if ( drafts && ! drafts.includes( d.draft ) ) {", "replace": "if ( false ) {", "why": "every draft's thresholds are taken" },
 	{ "file": "lib/sweep-breakpoints.mjs", "find": "( ! d.scope || d.scope === surface )", "replace": "true", "why": "another surface's snap counts" },
 	{ "file": "lib/sweep-breakpoints.mjs", "find": "if ( tiers.includes( row.flip ) ) {", "replace": "if ( true ) {", "why": "every flip is called a tier" },
-	{ "file": "lib/sweep-breakpoints.mjs", "find": "flipReadWidths = ( rows, { min = 320, max = 1920 } = {} ) => [ ...new Set( rows.flatMap( ( r ) => [ r.flip - 1, r.flip ] ) ) ]", "replace": "flipReadWidths = ( rows, { min = 320, max = 1920 } = {} ) => [ ...new Set( rows.flatMap( ( r ) => [ r.flip ] ) ) ]", "why": "only one side of each switch is read" },
+	{ "file": "lib/sweep-breakpoints.mjs", "find": "[ ...new Set( rows.flatMap( ( r ) => r.range ) ) ].filter( ( w ) => w >= min && w <= max )", "replace": "[ ...new Set( rows.flatMap( ( r ) => [ r.range[ 1 ] ] ) ) ].filter( ( w ) => w >= min && w <= max )", "why": "only one side of each switch is read" },
 	{ "file": "lib/sweep-breakpoints.mjs", "find": "const verdict = f.draft.length && f.live.length ? ( common.length ? 'match' : 'partial' ) : f.draft.length ? 'clone-misses' : f.live.length ? 'clone-extra' : 'no-layout-change';", "replace": "const verdict = f.draft.length && f.live.length ? 'match' : f.draft.length ? 'clone-misses' : f.live.length ? 'clone-extra' : 'no-layout-change';", "why": "two sides changing different targets are called a match" },
-	{ "file": "lib/sweep-breakpoints.mjs", "find": "'sc-if' === m.kind && dc && out.add", "replace": "dc && out.add", "why": "a loop is taken for a condition" }
+	{ "file": "lib/sweep-breakpoints.mjs", "find": "'sc-if' === m.kind && dc && out.add", "replace": "dc && out.add", "why": "a loop is taken for a condition" },
+	{ "file": "lib/sweep-breakpoints.mjs", "find": "( await at( mid ) ) === edge ? ( a = mid ) : ( b = mid );", "replace": "( await at( mid ) ) === edge ? ( b = mid ) : ( a = mid );", "why": "the interval keeps the wrong half" },
+	{ "file": "lib/sweep-breakpoints.mjs", "find": "while ( b - a > 1 ) {", "replace": "while ( b - a > 2 ) {", "why": "the flip is left two pixels wide" },
+	{ "file": "lib/sweep-breakpoints.mjs", "find": "const mid = Math.floor( ( a + b ) / 2 );", "replace": "const mid = a + 1;", "why": "a linear walk instead of halving" }
 ]

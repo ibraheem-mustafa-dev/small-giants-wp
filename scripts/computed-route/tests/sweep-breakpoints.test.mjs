@@ -2,7 +2,7 @@
 // route handled it, and whether the clone flips with the draft one pixel either side. It reports and verifies; it changes no handling.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { flipWidth, alignment, conditionLeaves, draftFlips, mediaFlips, handledBy, flipReadWidths, flipVerdict, surfaceScIfKeys } from '../lib/sweep-breakpoints.mjs';
+import { flipWidth, alignment, conditionLeaves, draftFlips, mediaFlips, handledBy, flipReadWidths, flipVerdict, surfaceScIfKeys, bisectFlip } from '../lib/sweep-breakpoints.mjs';
 
 test( 'a flip is the first whole pixel at which the condition has changed', () => {
 	assert.equal( flipWidth( '<', 768 ), 768 );
@@ -86,4 +86,19 @@ test( 'the flip verdict compares what changes on each side between the two width
 test( 'the sc-ifs round a surface\'s drawn elements are its template keys', () => {
 	const inv = { elements: [ { key: 'Root>SiteHeader@7#0/17#0', membership: [ { kind: 'sc-if', value: '{{ x }}', tpl: '16' }, { kind: 'sc-for', tpl: '9' } ] } ] };
 	assert.deepEqual( [ ...surfaceScIfKeys( inv ) ], [ 'SiteHeader/16' ] );
+} );
+
+test( 'a bracketed interval is halved to the first whole pixel at which the layout has changed, reading as few widths as the interval needs', async () => {
+	for ( const flip of [ 321, 327, 335, 336 ] ) {
+		const asked = [];
+		const r = await bisectFlip( { lo: 320, hi: 336, edge: 'a', at: async ( w ) => { asked.push( w ); return w < flip ? 'a' : 'b'; } } );
+		assert.equal( r.flip, flip, `the layout changes at ${ flip }` );
+		assert.ok( asked.length <= 4, `16 pixels take at most four reads, not ${ asked.length }` );
+		assert.ok( asked.every( ( w ) => w > 320 && w < 336 ), 'the edges were read already' );
+	}
+	const adjacent = await bisectFlip( { lo: 335, hi: 336, edge: 'a', at: async () => { throw new Error( 'nothing lies between adjacent widths' ); } } );
+	assert.equal( adjacent.flip, 336 );
+	const asked = [];
+	await bisectFlip( { lo: 320, hi: 336, edge: 'a', at: async ( w ) => { asked.push( w ); return 'a'; } } );
+	assert.equal( asked.length, 4, 'negative control: an interval whose middle never changes is still narrowed to its top, not skipped' );
 } );

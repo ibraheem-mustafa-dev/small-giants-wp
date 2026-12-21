@@ -8,15 +8,20 @@ import { readHover } from './ledger-hover.mjs';
 import { applyStateRoute } from './state-route.mjs';
 import { primeLive } from '../../parity/lib/prime.mjs';
 import { settleAnimations, settleAfter } from '../../parity/lib/devtools.mjs';
+import { mockCartOn } from './ledger-cart.mjs';
 
 // The look read on every element: the walker's list and the rest of what the eye sees (margins, offsets on every side, the
 // stacking, blend, filter and background family, the overflow and wrapping).
 export const LOOK_PROPS = [ ...new Set( [ ...DEFAULT_PROPS, 'position', 'right', 'bottom', 'z-index', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
 	'width', 'max-width', 'filter', 'mix-blend-mode', 'background-size', 'background-position', 'background-repeat', 'background-clip', 'visibility', 'overflow-x', 'overflow-y', 'white-space',
-	'border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius', 'border-bottom-style', 'border-left-style', 'border-right-style' ] ) ];
+	'border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius', 'border-bottom-style', 'border-left-style', 'border-right-style',
+	// The painted properties the inventory records or a block setting paints that the walker's list does not read (lib/ledger-look-coverage.mjs::unreadPainted names any left out):
+	// how an inline piece sits on its line, the text outline, a fixed background, the picture's crop point, a dashed or wavy underline, the text's indent, clamped lines.
+	'vertical-align', '-webkit-text-stroke-color', '-webkit-text-stroke-width', 'background-attachment', 'object-position', 'text-decoration-style', 'text-indent', 'text-wrap-mode', 'text-wrap-style', '-webkit-line-clamp', 'line-clamp', 'scrollbar-width',
+	'accent-color', 'border-image-source', 'clip-path', 'mask-image', 'mask-position', 'scrollbar-color', 'font-variant-numeric' ] ) ];
 
 // In-page: every item found, stamped (data-ledger-n) and read. items: [ { n, finder? , scopeN?, scope?, liveRoot?, liveSlot? } ]
-// in order (a slot item after the item whose element scopes it). An item with `liveNth` is a part the block draws (lib/ledger-parts.mjs):
+// in order (a slot item after the item whose element scopes it). An item with `liveTwin` ({ words } or { tag, size }) is looked for inside `liveRoot` (lib/ledger-twins.mjs). An item with `liveNth` is a part the block draws (lib/ledger-parts.mjs):
 // the nth shown element its selector `liveSlot` finds inside any `liveRoot`. Returns { [n]: { found, shown, snap?, err?, parent?, drawn?
 // (how many of the part show), holds? (how many part items' elements this one holds) } }.
 export function readBatchInPage( [ items, collectSrc, resolveSrc, paintSrc, props, pseudoProps ] ) {
@@ -32,7 +37,24 @@ export function readBatchInPage( [ items, collectSrc, resolveSrc, paintSrc, prop
 		let el = null;
 		let approx = false;
 		try {
-			if ( undefined !== it.liveNth ) {
+			if ( it.liveTwin ) {
+				// A draft element with no node or slot of its own (lib/ledger-twins.mjs): the first shown element inside the block that no other item reads and that has its
+				// words (the innermost one, lower-cased), or its tag and drawn size within 2px. Items run in order, so repeated copies each take the next one.
+				const root = it.liveRoot ? document.querySelector( it.liveRoot ) : document.body;
+				const taken = new Set( els.values() );
+				const shownEl = ( e ) => e.getClientRects().length > 0 && 'hidden' !== getComputedStyle( e ).visibility;
+				const all = root ? [ root, ...root.querySelectorAll( '*' ) ].filter( ( e ) => ! taken.has( e ) && shownEl( e ) ) : [];
+				const squash = ( v ) => String( v ?? '' ).replace( /\s+/g, ' ' ).trim().toLowerCase();
+				let hits;
+				if ( it.liveTwin.words ) {
+					const same = all.filter( ( e ) => squash( e.innerText ) === it.liveTwin.words );
+					hits = same.filter( ( e ) => ! [ ...e.children ].some( ( c ) => same.includes( c ) ) );
+				} else {
+					hits = all.filter( ( e ) => e.tagName.toLowerCase() === it.liveTwin.tag && ( ( r ) => Math.abs( r.width - it.liveTwin.size.w ) <= 2 && Math.abs( r.height - it.liveTwin.size.h ) <= 2 )( e.getBoundingClientRect() ) );
+				}
+				drawnOf.set( it.n, hits.length );
+				el = hits[ 0 ] ?? null;
+			} else if ( undefined !== it.liveNth ) {
 				const drawn = [ ...document.querySelectorAll( it.liveSlot ) ].filter( ( e ) => e.closest( it.liveRoot ) && e.getClientRects().length > 0 && 'hidden' !== getComputedStyle( e ).visibility );
 				drawnOf.set( it.n, drawn.length );
 				el = drawn[ it.liveNth ] ?? null;
@@ -139,18 +161,20 @@ export function holdEndlessAnimations() {
 // Opens `url` at `width` in a fresh context, scrolls through the page once so every entrance has run, returns to the top,
 // waits `settleMs`, and reads `items`. Returns readBatchInPage's result; with `hover` (lib/ledger-hover.mjs::readHover's
 // items, each naming a read item's n), the hover reads too, as `__hover`; `focus` and `active` the same for the keyboard focus and the held press (`__focus`, `__active`).
-// `prime` (the walker's `live.prime`, parity/lib/prime.mjs::primeLive) is sent before the page loads, so a page that needs a
+// `mockCart` answers the cart read with that many items. `prime` (the walker's `live.prime`, parity/lib/prime.mjs::primeLive) is sent before the page loads, so a page that needs a
 // basket shows it. `act` (async (page) => ...) runs after the scroll and before the read: it puts the page in a state
 // (lib/ledger-states.mjs::stateAct), and the page then settles (`actSettleMs`); a state a page scroll would undo (an open
 // overlay) is therefore opened after the scroll, never before it.
 // `evaluate` ([ fn, arg ]) adds one in-page read after the state is reached (`__eval`).
-export async function readPage( browser, url, width, items, { settleMs = 1500, height = 900, hover = null, focus = null, active = null, prime = null, act = null, actSettleMs = 900, evaluate = null, gotoMs = 90000 } = {} ) {
+export async function readPage( browser, url, width, items, { settleMs = 1500, height = 900, hover = null, focus = null, active = null, prime = null, mockCart = 0, act = null, actSettleMs = 900, evaluate = null, gotoMs = 90000 } = {} ) {
 	const ctx = await browser.newContext( { viewport: { width, height } } );
 	try {
 		const page = await ctx.newPage();
 		if ( prime?.length ) {
 			await primeLive( page, prime, url );
 		}
+		// `mockCart` (items): the page's cart read is answered in the browser and no shop write leaves it (lib/ledger-cart.mjs); nothing is written to the site.
+		mockCart && await mockCartOn( page, mockCart );
 		// A page that has not loaded in time is asked for once more: a machine shared with other runs stalls a load now and then, and one stalled load must not end a run of hundreds of reads.
 		await page.goto( url, { waitUntil: 'load', timeout: gotoMs } ).catch( ( e ) => {
 			if ( 'TimeoutError' !== e?.name ) {
@@ -192,7 +216,7 @@ export async function readPage( browser, url, width, items, { settleMs = 1500, h
 		if ( acted ) {
 			out.__act = acted;
 		}
-		// `evaluate` ([ fn, arg ]): one more in-page read of the page as the state left it (the expander count, lib/ledger-states.mjs::expanderProbe).
+		// `evaluate` ([ fn, arg ]): one more in-page read of the page as the state left it (the expander count, lib/ledger-states.mjs::expanderRun).
 		if ( evaluate ) {
 			out.__eval = await page.evaluate( evaluate[ 0 ], evaluate[ 1 ] );
 		}

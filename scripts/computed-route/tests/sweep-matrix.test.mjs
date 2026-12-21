@@ -2,7 +2,7 @@
 // a missing cell fails the check. The MUST FAIL cases plant a gap and assert it is reported; the negative controls plant none and assert silence.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sweepWidths, missingFamilies, rowStates, stateCells, vocabularyRows, flipCells, motionCells, propertyCells, missingCells, axisCounts, matrixMarkdown, BASE_WIDTHS } from '../lib/sweep-matrix.mjs';
+import { sweepWidths, missingFamilies, rowStates, stateCells, vocabularyRows, flipCells, motionCells, propertyCells, statusEvidence, conditionShown, missingCells, axisCounts, matrixMarkdown, BASE_WIDTHS } from '../lib/sweep-matrix.mjs';
 
 const pw = ( o = {} ) => ( { targets: 10, draftShown: 8, liveShown: 8, hover: { items: 3, draftReached: 2, liveReached: 2 }, focus: { items: 0, draftReached: 0, liveReached: 0 }, active: { items: 0, draftReached: 0, liveReached: 0 }, missed: [], expander: null, signature: { draft: [], live: [] }, ...o } );
 const ledger = ( o = {} ) => ( {
@@ -160,4 +160,87 @@ test( 'the markdown lists every missing cell and the axis counts', () => {
 	assert.match( md, /## Missing cells \(1\)/ );
 	assert.match( md, /- s \/ state \/ open @ 1440: not run here/ );
 	assert.match( md, /\| 768px \| js \(1\) \| yes \| device-tier \|/ );
+} );
+
+test( 'status evidence: a top-level count or emptiness value in an element or its sc-if is evidence; a loop item\'s dotted count and an unrelated word are not', () => {
+	const el = ( key, snippet, membership = [] ) => ( { key, snippet, membership } );
+	assert.deepEqual( statusEvidence( [ el( 'R/1', '<span>{{ count }}</span>' ), el( 'R/2', '<i>x</i>', [ { kind: 'sc-if', value: '{{ hasItems }}' } ] ), el( 'R/3', '<b>{{ bagCount }}</b>' ) ] ).map( ( x ) => x.split( ' ' )[ 0 ] ), [ '1', '2', '3' ] );
+	assert.deepEqual( statusEvidence( [ el( 'R/4', '<b>{{ b.count }}</b>' ), el( 'R/5', '<div style="align-items:center" data-items="{{ items }}"></div>' ) ] ), [], 'negative control: a loop item\'s content and a CSS word are no basket state' );
+} );
+
+test( 'vocabulary status: no element evidence is not applicable with the reason; evidence and the filled read is read; evidence and no read is missing; an unreachable draft basket is not applicable', () => {
+	const st = ( o ) => vocabularyRows( { surface: 'header', text: '', overlay: false, readNames: [ 'rest' ], cells: [], vocab, ...o } ).find( ( r ) => 'status' === r.key );
+	assert.equal( st( { status: [] } ).status, 'not-applicable' );
+	assert.match( st( { status: [] } ).reason, /prints a basket count/ );
+	assert.equal( st( { status: [ 'x {{ count }}' ], cells: [ { axis: 'state', key: 'cart-filled', status: 'read' } ] } ).status, 'read' );
+	assert.equal( st( { status: [ 'x {{ count }}' ] } ).status, 'missing', 'the draft prints a count and nothing read the filled basket' );
+	const na = st( { status: [ 'x {{ count }}' ], cells: [ { axis: 'state', key: 'cart-filled', status: 'not-applicable', reason: 'no add control' } ] } );
+	assert.equal( na.status, 'not-applicable' );
+	assert.match( na.reason, /not reachable on the draft: no add control/ );
+	assert.equal( st( { status: [ 'x {{ count }}' ], readNames: [ 'rest', 'basket-items' ] } ).status, 'missing', 'a state merely named for items is no basket read' );
+} );
+
+test( 'cart states: a click the draft could not make is not applicable with its reason and skips the element states; a read one is read', () => {
+	const l = ledger();
+	l.reads.push( { state: 'cart-filled', widths: [ 375 ], closed: [], perWidth: { 375: pw( { missed: [ 'draft click ^\\s*add\\b' ] } ) } } );
+	const cells = stateCells( 'header', l, [ 375 ] );
+	const c = cells.find( ( x ) => 'cart-filled' === x.key );
+	assert.equal( c.status, 'not-applicable' );
+	assert.match( c.reason, /found nothing to press on the draft/ );
+	assert.ok( ! cells.some( ( x ) => 'element-state' === x.axis && x.key.startsWith( 'cart-filled' ) ), 'no element state of a state that was not reached' );
+	const ok = ledger();
+	ok.reads.push( { state: 'cart-filled', widths: [ 375 ], closed: [], perWidth: { 375: pw() } } );
+	assert.equal( stateCells( 'header', ok, [ 375 ] ).find( ( x ) => 'cart-filled' === x.key ).status, 'read', 'negative control: nothing missed, so it is read' );
+} );
+
+test( 'MUST FAIL: nested expander levels the reads did not cover are missing; covered, they are read', () => {
+	const l = ledger();
+	l.reads[ 0 ].perWidth[ 375 ] = pw( { expander: { draft: { nested: 2 }, live: { nested: 2 } } } );
+	l.reads[ 0 ].state = 'expand-1';
+	assert.equal( missingCells( stateCells( 'header', l, [ 375 ] ) ).length, 1 );
+	l.reads.push( { state: 'expand-1.1', widths: [ 375 ], closed: [], perWidth: { 375: pw() } }, { state: 'expand-1.2', widths: [ 375 ], closed: [], perWidth: { 375: pw() } } );
+	assert.deepEqual( missingCells( stateCells( 'header', l, [ 375 ] ) ), [], 'every revealed level is a state of its own' );
+	const cloneOnly = ledger();
+	cloneOnly.reads[ 0 ].perWidth[ 375 ] = pw( { expander: { draft: { nested: 0 }, live: { nested: 3 } } } );
+	assert.deepEqual( missingCells( stateCells( 'header', cloneOnly, [ 375 ] ) ), [], 'levels only the clone revealed have no draft state to read' );
+} );
+
+test( 'clone-only expanders are one not-applicable cell naming them, never a missing cell', () => {
+	const l = ledger( { expanders: { counts: { 375: { draft: 0, live: 2 }, 1440: { draft: 1, live: 1 } }, names: { 375: { draft: [], live: [ 'Open menu', 'Open basket' ] } } } } );
+	const c = stateCells( 'header', l, [ 375 ] ).find( ( x ) => 'clone-only expanders' === x.key );
+	assert.equal( c.status, 'not-applicable' );
+	assert.match( c.reason, /375px: draft 0, clone 2: Open menu, Open basket/ );
+	assert.doesNotMatch( c.reason, /1440px/, 'a width with equal counts is not listed' );
+	assert.equal( stateCells( 'header', ledger(), [ 375 ] ).some( ( x ) => 'clone-only expanders' === x.key ), false );
+} );
+
+test( 'a bracketed value step needs the exact flip on both sides; with it the offset is stated', () => {
+	const f = [ { flip: 336, range: [ 320, 336 ] } ];
+	const base = { reads: [ { widths: [ 320, 336 ], closed: [], perWidth: { 320: { signature: sig( [ 'a' ], [ 'a' ] ) }, 336: { signature: sig( [ 'b' ], [ 'b' ] ) } } } ] };
+	assert.equal( flipCells( 'header', f, [ base ] )[ 0 ].status, 'missing', 'bracketed only' );
+	assert.match( flipCells( 'header', f, [ base ] )[ 0 ].reason, /exact flip width was not read on the draft/ );
+	const half = { ...base, bisect: [ { range: [ 320, 336 ], draft: { read: true, flip: 327 }, live: { read: false } } ] };
+	assert.match( flipCells( 'header', f, [ half ] )[ 0 ].reason, /on the clone/ );
+	const both = { ...base, bisect: [ { range: [ 320, 336 ], draft: { read: true, flip: 327 }, live: { read: true, flip: 330 } } ] };
+	const c = flipCells( 'header', f, [ both ] )[ 0 ];
+	assert.deepEqual( [ c.status, c.draftFlip, c.liveFlip, c.offsetPx ], [ 'read', 327, 330, 3 ] );
+	const none = { ...base, bisect: [ { range: [ 320, 336 ], draft: { read: true, flip: 327 }, live: { read: true, flip: null } } ] };
+	assert.equal( flipCells( 'header', f, [ none ] )[ 0 ].offsetPx, undefined, 'a side that does not change in the interval has no offset' );
+} );
+
+test( 'property cells: an unpaired element the route removes is not applicable with the route\'s reason; the twins read are one read cell', () => {
+	const l = { rows: [ { draftKey: 'R/9' } ], propsList: [], run: { coverage: { byProperty: {}, covered: 1, pairs: 1, elements: 1 } }, unpaired: [ { draftKey: 'R/1', widths: [ 375 ], paints: [ 'text' ], stage: 'no-node', notApplicable: 'the route removes this element on purpose' }, { draftKey: 'R/2', widths: [ 375 ], paints: [ 'text' ], stage: 'no-node' } ], twins: { adopted: [], looked: [ { draftKey: 'R/9', how: 'words' } ], notApplicable: [] } };
+	const cells = propertyCells( 'header', l );
+	assert.equal( cells.find( ( c ) => 'unpaired R/1' === c.key ).status, 'not-applicable' );
+	assert.equal( cells.find( ( c ) => 'unpaired R/2' === c.key ).status, 'missing', 'negative control: an unpaired painted element nothing reads stays missing' );
+	assert.equal( cells.find( ( c ) => 'unpaired draft elements read' === c.key ).diffs, 1 );
+} );
+
+test( 'a draft condition the state map cannot force is reached when a paired element under it is shown in the first read; hidden, it is not', () => {
+	const inventory = { elements: [ { key: 'T/5', template: 'Mega', membership: [ { kind: 'sc-if', tpl: '63' } ] }, { key: 'T/6', template: 'Mega', membership: [] } ] };
+	const ledgerOf = ( cell ) => ( { reads: [ { state: 'open', widths: [ 1440 ], perWidth: { 1440: { signature: { draft: [ '1|block', cell ] } } } } ], paired: [ { draftKey: 'T/6' }, { draftKey: 'T/5' } ] } );
+	const r = conditionShown( { id: 'Mega:63', inventory, ledger: ledgerOf( '1|flex' ) } );
+	assert.deepEqual( [ r.state, r.width, r.shown ], [ 'open', 1440, 1 ] );
+	assert.equal( conditionShown( { id: 'Mega:63', inventory, ledger: ledgerOf( '0|none' ) } ), null, 'hidden on the draft: not reached' );
+	assert.equal( conditionShown( { id: 'Mega:99', inventory, ledger: ledgerOf( '1|flex' ) } ), null, 'no element sits under another condition' );
 } );

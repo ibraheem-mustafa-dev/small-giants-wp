@@ -16,12 +16,18 @@ import { FOCUS_PROPS, ACTIVE_PROPS } from '../../parity/lib/collect.mjs';
 
 // The element states the ledger puts an element in (the vocabulary's pointer-keyboard and press families, lib/state-vocab.mjs):
 // the rule selectors that reach each, and how the page is put in it. hover: the real mouse over the element; focus: keyboard
-// modality then focus (so :focus-visible matches); active: the mouse button held down on it (released elsewhere, so no click).
+// modality then focus (so :focus-visible matches); active: the mouse button held down on it (released elsewhere, so no click), the pointer still over it,
+// so an element with no :active rule holds its hover look and a rule of either state reaches it.
 export const ELEMENT_STATES = Object.freeze( {
 	hover: { selectors: [ ':hover' ], props: null },
 	focus: { selectors: [ ':focus-visible', ':focus-within', ':focus' ], props: FOCUS_PROPS },
-	active: { selectors: [ ':active' ], props: ACTIVE_PROPS },
+	active: { selectors: [ ':active', ':hover' ], props: ACTIVE_PROPS },
 } );
+
+// What the keyboard can put focus on: the controls a Tab walk stops at. A paired element that is not one of these (a wrapper around the control, a
+// block whose control is inside it) is focused through the first drawn one inside it, and its focus look is read on that control, where the ring is
+// drawn, on both sides alike.
+export const FOCUSABLE = 'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex^="-"]), [contenteditable=""], [contenteditable="true"]';
 
 const PSEUDO = /(::(?:before|after))$/;
 
@@ -63,9 +69,9 @@ export function hoverPlan( targets, slotMapOf ) {
 	return plan;
 }
 
-// The properties a hover commonly moves: read on every paired element a :hover rule reaches when no setting of its block names a
+// The properties a hover commonly moves (colours, shadow, opacity and transform, and the box: a row that indents or lifts itself by padding, margin or translate): read on every paired element a :hover rule reaches when no setting of its block names a
 // hover look (the slot maps hold none for most blocks, so the settings' plan alone leaves a card or a link's hover unread).
-export const HOVER_PROPS = [ 'color', 'background-color', 'border-top-color', 'box-shadow', 'opacity', 'transform', 'text-decoration-line' ];
+export const HOVER_PROPS = [ 'color', 'background-color', 'border-top-color', 'box-shadow', 'opacity', 'transform', 'text-decoration-line', 'translate', 'scale', 'rotate', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left' ];
 
 // Map target position n -> { props, pseudo: {}, self: true } for each target with a draft element that `plan` (hoverPlan) leaves out;
 // `self` hovers it only where a :hover rule's own selector reaches the element (a rule on an ancestor is that ancestor's target's).
@@ -103,7 +109,7 @@ function longhandsOnly( list ) {
 // In-page: for each item ({ n, props, pseudo }) on the element stamped data-ledger-n~=n, its look now and whether a rule of the
 // state (stateSelectors: :hover, or the focus or active selectors, ELEMENT_STATES) reaches it (the element or an ancestor matches a :hover selector with :hover removed). Returns { [n]: { found, look,
 // ruled, shown } }.
-export function hoverLookInPage( [ items, withRules, stateSelectors = [ ':hover' ] ] ) {
+export function hoverLookInPage( [ items, withRules, stateSelectors = [ ':hover' ], focusable = null ] ) {
 	const hoverSels = [];
 	if ( withRules ) {
 		const walk = ( rules ) => {
@@ -126,9 +132,16 @@ export function hoverLookInPage( [ items, withRules, stateSelectors = [ ':hover'
 	}
 	const out = {};
 	for ( const it of items ) {
-		const el = document.querySelector( `[data-ledger-n~="${ it.n }"]` );
-		if ( ! el ) {
+		const own = document.querySelector( `[data-ledger-n~="${ it.n }"]` );
+		if ( ! own ) {
 			out[ it.n ] = { found: false };
+			continue;
+		}
+		// A focus read is of the control a Tab walk stops at: the element itself, else the first drawn one inside it; none inside, none to focus.
+		const el = focusable ? ( own.matches( focusable ) ? own : [ ...own.querySelectorAll( focusable ) ].find( ( c ) => c.getClientRects().length > 0 ) ?? null ) : own;
+		if ( ! el ) {
+			const cs0 = getComputedStyle( own );
+			out[ it.n ] = { found: true, look: Object.fromEntries( it.props.map( ( p ) => [ p, cs0.getPropertyValue( p ).trim() ] ) ), ruled: false, shown: own.getClientRects().length > 0 };
 			continue;
 		}
 		const cs = getComputedStyle( el );
@@ -166,7 +179,8 @@ export async function readHover( page, items, { mode = 'hover' } = {} ) {
 	if ( ! sels ) {
 		throw new Error( `readHover: ${ mode } is not an element state (hover, focus or active)` );
 	}
-	const rest = await page.evaluate( hoverLookInPage, [ items, true, sels ] );
+	const focusable = 'focus' === mode ? FOCUSABLE : null;
+	const rest = await page.evaluate( hoverLookInPage, [ items, true, sels, focusable ] );
 	await page.addStyleTag( { content: '*, *::before, *::after { transition: none !important; }' } );
 	const out = {};
 	for ( const it of items ) {
@@ -182,28 +196,54 @@ export async function readHover( page, items, { mode = 'hover' } = {} ) {
 		const loc = page.locator( `[data-ledger-n~="${ it.n }"]` ).first();
 		try {
 			await loc.scrollIntoViewIfNeeded( { timeout: HOVER_ACTION_MS } );
-			await loc.evaluate( ( el ) => {
-				const b = el.getBoundingClientRect();
-				const top = document.elementFromPoint( b.left + ( b.width / 2 ), b.top + ( b.height / 2 ) );
+			// What the pointer or the keyboard acts on is the element, or for a focus read its control; one that stays under something else once scrolled to the
+			// middle of the view (a header behind an open drawer) is not the one the visitor can reach, so its read is given up with the cover named.
+			const cover = await loc.evaluate( ( own, f ) => {
+				const el = f ? ( own.matches( f ) ? own : [ ...own.querySelectorAll( f ) ].find( ( c ) => c.getClientRects().length > 0 ) ) : own;
+				if ( ! el ) {
+					return null;
+				}
+				const topAt = () => {
+					const b = el.getBoundingClientRect();
+					return document.elementFromPoint( b.left + ( b.width / 2 ), b.top + ( b.height / 2 ) );
+				};
+				let top = topAt();
 				if ( ! top || ! ( el === top || el.contains( top ) ) ) {
 					el.scrollIntoView( { block: 'center', inline: 'center', behavior: 'instant' } );
+					top = topAt();
 				}
-			} );
-			const before = ( await page.evaluate( hoverLookInPage, [ [ it ], false ] ) )[ it.n ];
+				return ! top || el === top || el.contains( top ) ? null : `${ top.tagName.toLowerCase() }${ 'string' === typeof top.className && top.className.trim() ? `.${ top.className.trim().split( /\s+/ )[ 0 ] }` : '' }`;
+			}, focusable );
+			if ( cover ) {
+				out[ it.n ] = { rest: r.look, hover: null, why: `covered by ${ cover }: the visitor cannot reach it in this state` };
+				await page.mouse.move( 0, 0 );
+				continue;
+			}
+			const before = ( await page.evaluate( hoverLookInPage, [ [ it ], false, undefined, focusable ] ) )[ it.n ];
 			if ( 'focus' === mode ) {
 				// A key press first, so the browser is in keyboard modality and the focus matches :focus-visible.
 				await page.keyboard.press( 'Shift' );
-				await loc.focus( { timeout: HOVER_ACTION_MS } );
+				await loc.evaluate( ( own, f ) => ( own.matches( f ) ? own : [ ...own.querySelectorAll( f ) ].find( ( c ) => c.getClientRects().length > 0 ) )?.focus(), focusable );
 			} else {
 				await loc.hover( { force: true, timeout: HOVER_ACTION_MS } );
 				'active' === mode && await page.mouse.down();
 			}
 			await settleAfter( page, 40 );
-			let under = ( await page.evaluate( hoverLookInPage, [ [ it ], false ] ) )[ it.n ];
+			if ( 'focus' === mode ) {
+				// A focus a trap or a script handed back (a modal's focus return, a control that moves focus on its own) is not a focus the visitor's Tab walk puts there.
+				const held = await loc.evaluate( ( own, f ) => ( own.matches( f ) ? own : [ ...own.querySelectorAll( f ) ].find( ( c ) => c.getClientRects().length > 0 ) ) === document.activeElement, focusable );
+				if ( ! held ) {
+					await page.evaluate( () => document.activeElement?.blur?.() );
+					out[ it.n ] = { rest: before?.look || r.look, hover: null, why: 'focus did not stay on the control (a focus trap or a script moved it)' };
+					await page.mouse.move( 0, 0 );
+					continue;
+				}
+			}
+			let under = ( await page.evaluate( hoverLookInPage, [ [ it ], false, undefined, focusable ] ) )[ it.n ];
 			// A look that has not moved under the mouse may be a page still reacting (a script adding its hover class a moment late): look once more.
 			if ( JSON.stringify( under?.look ) === JSON.stringify( before?.look ) ) {
 				await settleAfter( page, HOVER_RETRY_MS );
-				under = ( await page.evaluate( hoverLookInPage, [ [ it ], false ] ) )[ it.n ];
+				under = ( await page.evaluate( hoverLookInPage, [ [ it ], false, undefined, focusable ] ) )[ it.n ];
 			}
 			// The state is left: the focus put back on the page, the held button released away from the element (a release over it would click).
 			if ( 'focus' === mode ) {
@@ -246,3 +286,7 @@ export function hoverDiffs( d, l, same, state = 'hover' ) {
 	}
 	return rows;
 }
+
+// The pressed rows (`state: active`) of one target without the ones a hover row of the same target already names: a press is read with the pointer still
+// over the element, so a look the hover row holds is not a second difference. `earlier`: the target's rows so far; `rows`: hoverDiffs' rows for the press.
+export const withoutHoverRepeats = ( earlier, rows ) => rows.filter( ( r ) => ! earlier.some( ( x ) => 'hover' === x.state && x.key === r.key && ( x.pseudo ?? null ) === ( r.pseudo ?? null ) && x.draft === r.draft && x.live === r.live ) );

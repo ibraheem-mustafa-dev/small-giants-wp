@@ -2,7 +2,7 @@
 // become targets, so an element of a checkout is compared instead of being counted as missing. Small canned records and one planted page in Chromium; no site.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isFormOrder, oneRowPerPartLook, partMissing, partTargets } from '../lib/ledger-parts.mjs';
+import { isFormOrder, oneRowPerPartLook, partMissing, partTargets, finderGap, FINDER_GAP } from '../lib/ledger-parts.mjs';
 import { ledgerTargets, unpairedDraft } from '../lib/ledger-pairs.mjs';
 import { draftElementOf } from '../part-look.mjs';
 import { findPartsInPage } from '../lib/fill-part-look.mjs';
@@ -93,4 +93,16 @@ test( 'the part reader names each element by the inventory\'s key: each copy of 
 	} finally {
 		await browser.close();
 	}
+} );
+
+test( 'a part or slot the live page draws and no finder locates in the draft is a finder gap, not a missing draft element; a root, a present element and another row are untouched', () => {
+	const row = { kind: 'presence', key: 'element', draft: 'missing', live: 'present' };
+	assert.equal( finderGap( { slot: '.burger-icon' }, row ).draft, FINDER_GAP );
+	assert.equal( finderGap( { slot: '', liveNth: 0 }, row ).draft, FINDER_GAP, 'a located part counts as one' );
+	assert.equal( finderGap( { slot: '' }, row ), row, 'negative control: a root target\'s finder is the node\'s own reference' );
+	assert.equal( finderGap( { slot: '.x' }, { ...row, draft: 'present', live: 'missing' } ).draft, 'present', 'the other direction is a real absence on the live page' );
+	assert.equal( finderGap( { slot: '.x' }, { ...row, live: 'missing' } ).draft, 'missing', 'absent on both sides is no gap of a finder' );
+	assert.equal( finderGap( { slot: '.x' }, { ...row, kind: 'style', key: 'color' } ).key, 'color' );
+	assert.equal( finderGap( { slot: '.x' }, { ...row, kind: 'style' } ).draft, 'missing', 'only a presence row is rewritten' );
+	assert.match( FINDER_GAP, /finder gap, not a missing element/ );
 } );

@@ -85,3 +85,13 @@ export function partMissing( target, drawn ) {
 		? { stage: 'content', proof: { record: 'live page', why: `the block draws ${ drawn } of the part ${ target.slot } and the draft shows more: how many there are is the page's content`, live: at } }
 		: { stage: 'block-render', proof: { record: 'live page', why: `the block shows no element of the part ${ target.slot } on this page`, live: at } };
 }
+
+// The presence row of a part or slot the live page draws and the draft read found no element for, as a finder gap: the draft's own element may well be there
+// (a burger's three bars, an icon's drawing), and the ledger has no finder that names it, so "missing" would say what it did not establish. Any other row,
+// and a row of a root target (whose finder is the node's own draft reference), passes through. `target`: a ledgerTargets or partTargets entry.
+export const FINDER_GAP = 'not located (no finder names this part in the draft: a finder gap, not a missing element)';
+export function finderGap( target, diff ) {
+	const named = undefined !== target?.liveNth || !! target?.slot;
+	return named && 'presence' === diff.kind && 'element' === diff.key && 'missing' === diff.draft && 'present' === diff.live ? { ...diff, draft: FINDER_GAP } : diff;
+}
+

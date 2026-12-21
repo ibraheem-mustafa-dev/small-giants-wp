@@ -42,8 +42,21 @@ async function sampleIn( [ rootSel, exclude, windowMs, trace, waitMs ] ) {
 		if ( ( ! media && ! words ) || r.width < 2 || r.bottom <= 0 || r.top >= innerHeight ) {
 			continue;
 		}
-		const key = media ? `media:${ ( el.getAttribute( 'alt' ) || el.getAttribute( 'aria-label' ) || el.currentSrc || el.tagName ).toLowerCase().split( '/' ).pop().slice( 0, 40 ) }`
+		let key = media ? `media:${ ( el.getAttribute( 'alt' ) || el.getAttribute( 'aria-label' ) || el.currentSrc || '' ).toLowerCase().split( '/' ).pop().slice( 0, 40 ) }`
 			: el.innerText.replace( /\s+/g, ' ' ).trim().toLowerCase().slice( 0, 40 );
+		// A drawing with no name of its own (an inline icon: no alt, no aria-label, no source) is named by the control or link that holds it, then by its place
+		// among the ones the same control holds, so the two sides pair icon with icon, never the first drawing of one side with the first of the other.
+		if ( media && 'media:' === key ) {
+			let holder = '';
+			for ( let a = el.parentElement; a && a !== root && ! holder; a = a.parentElement ) {
+				holder = ( a.getAttribute( 'aria-label' ) || ( /^(A|BUTTON)$/.test( a.tagName ) ? a.innerText : '' ) || '' ).replace( /\s+/g, ' ' ).trim().toLowerCase().slice( 0, 40 );
+			}
+			const base = `media:${ el.tagName.toLowerCase() }${ holder ? ` in ${ holder }` : '' }`;
+			key = base;
+			for ( let n = 2; blocks.has( key ); n++ ) {
+				key = `${ base } #${ n }`;
+			}
+		}
 		if ( key && ! blocks.has( key ) ) {
 			blocks.set( key, el );
 		}
