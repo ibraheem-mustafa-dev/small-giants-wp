@@ -5,7 +5,7 @@
 //        [--records <build dir>] [--fill <fill run dir>] [--out <dir>] [--widths 375,768,1440]
 //        [--draft-url <url>] [--live-url <url>] [--route <draft route>] [--build-diff <wp-build-page diff file>]
 //        [--config <ledger-run.json>] [--states a,b] [--no-states] [--prime-site <scratch copy address> | --no-prime] [--no-hover]
-//        [--run <run.jsonl> | --no-run]
+//        [--run <run.jsonl> | --no-run] [--focus-active] [--expand] [--scrolled] [--motion]
 // --records: the client's build folder holding skeleton/, qa/fill/, qa/apply/ and surfaces.json (default
 // sites/<client>/build of this checkout); the draft is served from that checkout's handoff folder unless --draft-url names
 // it. --fill: the Fill run whose report and Filled tree were built (default the newest run holding fill-report.json).
@@ -27,6 +27,15 @@
 // re-derived stage kept beside it as derivedStage; a box key, and a look no row decides, keep the re-derived stage. ledger.json
 // then carries `run`: the file, its rows by stage, the comparison of the two judges and the coverage check
 // (lib/run-ledger.mjs::runCoverage: each painted property of a named draft element with no row of any stage).
+// --focus-active: also read each paired element under keyboard focus and while pressed (:focus-visible and :active rules, lib/ledger-hover.mjs::
+// ELEMENT_STATES), rows `state: focus` and `state: active`. --expand: also read the surface with each of its collapsed expanders opened, one
+// state `expand-<i>` each (a drawer's levels, a header's mega triggers, an accordion's rows; lib/ledger-states.mjs::expanderStates), at the widths
+// where either side has an ith expander. ledger.json then also carries `reads` (per state and width: what was compared, which element states
+// were read, and the `signature`: each paired element's shown, display, position and grid track count on each side, for the sweep's flip check,
+// tools/sweep-matrix.mjs) and `paired` (the targets with a draft element, in the signature's order).
+// --scrolled: also read a surface that is on the page (not an overlay) with the page scrolled 700px, state `scrolled`, unless the walker already has a scroll state.
+// --motion: also sample what moves on the surface as it paints in, on both sides at each width, with the walker's entrance sampler and comparison
+// (lib/ledger-motion.mjs); ledger.json then carries `motion` ({ [width]: { draftBlocks, liveBlocks, moved, loops, rows } }).
 // Writes <out>/ledger.json and <out>/LEDGER.md (default out: <records>/qa/ledger/<surface>/). Exit 0 (a report), 2 usage.
 import fs from 'fs';
 import path from 'path';
@@ -42,7 +51,7 @@ import { PROPS as FILL_PROPS, loadChromium } from '../lib/fill-read.mjs';
 import { serveDraft } from '../lib/draft.mjs';
 import { loadCalibration } from '../lib/cache.mjs';
 import { paintSlots, paintedRead, unreadRecords } from '../lib/ledger-paint.mjs';
-import { hoverPlan, hoverDiffs } from '../lib/ledger-hover.mjs';
+import { hoverPlan, hoverDiffs, statePlan } from '../lib/ledger-hover.mjs';
 import { oneRowPerFact } from '../lib/ledger-fold.mjs';
 import { asRunRow } from '../lib/ledger-row.mjs';
 import { inventoryHolds } from '../lib/ledger-records.mjs';
@@ -52,7 +61,8 @@ import { LOOK_PROPS } from '../lib/ledger-page.mjs';
 import { sameValue } from '../../parity/lib/compare.mjs';
 import { withRoute } from '../lib/fill-open.mjs';
 import { readTargets, targetOf, siteUrl, SCRATCH_NAME } from '../lib/site-targets.mjs';
-import { loadWalkerConfig, surfaceStates, stateAt, stateAct, composeState, stateOnly, notApplicableAt, REST } from '../lib/ledger-states.mjs';
+import { readEntrances, compareMotion } from '../lib/ledger-motion.mjs';
+import { loadWalkerConfig, surfaceStates, stateAt, stateAct, composeState, stateOnly, notApplicableAt, isOverlay, declaredStates, expanderProbe, expanderStates, SCROLLED_STATE, REST } from '../lib/ledger-states.mjs';
 import { defaultHoverPlan } from '../lib/ledger-hover.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -83,6 +93,9 @@ const slotMapOf = ( block ) => {
 	return slotMaps.get( block );
 };
 const withHover = ! argv.includes( '--no-hover' );
+const withFocusActive = argv.includes( '--focus-active' );
+const withExpand = argv.includes( '--expand' ) && ! argv.includes( '--no-states' );
+const withMotion = argv.includes( '--motion' );
 
 const started = Date.now();
 const entry = readJson( path.join( records, 'surfaces.json' ) )[ surface ];
@@ -106,6 +119,8 @@ const onlyStates = flag( '--states' )?.split( ',' ) ?? null;
 // The client's ledger run config (qa/ledger-run.json, or --config): the states it declares for this surface (lib/ledger-states.mjs::declaredStates).
 const runConfig = maybe( flag( '--config' ) ? path.resolve( flag( '--config' ) ) : path.join( records, 'qa', 'ledger-run.json' ) );
 const states = surfaceStates( cfg, { only: onlyStates, declared: argv.includes( '--no-states' ) ? [] : runConfig?.surfaces?.[ surface ]?.states ?? [] } );
+const withScrolled = argv.includes( '--scrolled' ) && ! argv.includes( '--no-states' ) && ! isOverlay( cfg ) && ! states.some( ( x ) => /scroll/i.test( x.name ) );
+withScrolled && ( ! onlyStates || onlyStates.includes( SCROLLED_STATE.name ) ) && states.push( ...declaredStates( [ SCROLLED_STATE ] ) );
 const prime = argv.includes( '--no-prime' ) ? null : ( cfg?.live?.prime?.length ? cfg.live.prime : null );
 // Priming posts a product into a basket, which WooCommerce keeps as a session row in the site's database: a surface that needs one is read
 // only on a scratch copy made for it (--prime-site <address>, scratch-mirror.sh create), never on the copy the other surfaces are read on.
@@ -211,24 +226,83 @@ const browser = await chromium.launch();
 // The hover reads at a width: the settings' hovers at every width, and (a desktop width, where a pointer hovers) every other paired element a :hover rule reaches.
 const defaultHovers = withHover ? defaultHoverPlan( targets, hovers ) : new Map();
 const hoverItemsAt = ( w ) => ( w >= 1024 ? [ ...hoverItems, ...[ ...defaultHovers ].map( ( [ n, h ] ) => ( { n, ...h } ) ) ] : hoverItems );
+// The keyboard focus and the pressed reads: every paired element, touched only where a focus or active rule reaches it.
+const focusItems = withFocusActive ? [ ...statePlan( targets, 'focus' ) ].map( ( [ n, h ] ) => ( { n, ...h } ) ) : [];
+const activeItems = withFocusActive ? [ ...statePlan( targets, 'active' ) ].map( ( [ n, h ] ) => ( { n, ...h } ) ) : [];
+// The expanders each side draws at each width, read once from the surface as its first state leaves it (lib/ledger-states.mjs::expanderProbe):
+// each becomes a state `expand-<i>`, read where either side has an ith one.
+const expanderCounts = {};
+const expanderNames = {};
+if ( withExpand ) {
+	const roots = { draft: cfg?.auto?.root?.draft ?? null, live: cfg?.auto?.root?.live ?? null };
+	const first = states[ 0 ];
+	for ( const w of widths.filter( ( x ) => stateAt( cfg, first, x ) ) ) {
+		const probe = ( side, url ) => readPage( browser, url, w, [], { act: stateAct( { cfg, st: first, side } ), evaluate: [ expanderProbe, [ roots[ side ], null ] ], ...( 'live' === side && prime ? { prime } : {} ) } ).then( ( r ) => r.__eval );
+		const [ d, l ] = await Promise.all( [ probe( 'draft', draftUrl ), probe( 'live', liveUrl ) ] );
+		expanderCounts[ w ] = { draft: d?.count ?? 0, live: l?.count ?? 0 };
+		expanderNames[ w ] = { draft: d?.names ?? [], live: l?.names ?? [] };
+		console.error( `expanders ${ w }: draft ${ expanderCounts[ w ].draft }, live ${ expanderCounts[ w ].live }` );
+	}
+	states.push( ...declaredStates( expanderStates( expanderCounts, roots ) ).filter( ( x ) => ! onlyStates || onlyStates.includes( x.name ) ) );
+	notes.push( `expanders: ${ Object.entries( expanderCounts ).map( ( [ w, c ] ) => `${ w }px draft ${ c.draft }, live ${ c.live }` ).join( '; ' ) }; states read ${ states.map( ( x ) => x.name ).join( ', ' ) }` );
+}
 // Each state's reads: { st, widths, reads: { [width]: { draft, live } } }.
 const stateReads = [];
+const motionReads = {};
 try {
 	for ( const st of states ) {
 		const stWidths = widths.filter( ( w ) => stateAt( cfg, st, w ) );
 		const reads = {};
 		for ( const w of stWidths ) {
 			const t0 = Date.now();
-			const opts = ( side ) => ( { hover: hoverItemsAt( w ), act: stateAct( { cfg, st, side } ), ...( 'live' === side && prime ? { prime } : {} ) } );
+			const opts = ( side ) => ( { hover: hoverItemsAt( w ), focus: focusItems, active: activeItems, act: stateAct( { cfg, st, side } ), ...( 'live' === side && prime ? { prime } : {} ) } );
 			reads[ w ] = { draft: await readPage( browser, draftUrl, w, draftItems, opts( 'draft' ) ), live: await readPage( browser, st.live ? `${ base }${ st.live }` : liveUrl, w, liveItems, opts( 'live' ) ) };
 			console.error( `read ${ REST === st.name ? '' : `${ st.name } ` }${ w }: ${ Math.round( ( Date.now() - t0 ) / 1000 ) }s` );
 		}
 		stateReads.push( { st, widths: stWidths, reads } );
 	}
+	// The surface's entrances as it paints in, on the first state at each width it is read at (lib/ledger-motion.mjs).
+	if ( withMotion ) {
+		for ( const w of stateReads[ 0 ].widths ) {
+			const side = ( s, url ) => readEntrances( browser, url, w, { side: s, cfg, act: stateAct( { cfg, st: stateReads[ 0 ].st, side: s } ), overlay: isOverlay( cfg ), ...( 'live' === s && prime ? { prime } : {} ) } ).catch( ( e ) => ( { error: String( e.message || e ).split( '\n' )[ 0 ] } ) );
+			const [ d, l ] = await Promise.all( [ side( 'draft', draftUrl ), side( 'live', liveUrl ) ] );
+			motionReads[ w ] = { ...compareMotion( d?.error ? null : d, l?.error ? null : l ), ...( d?.error || l?.error ? { error: `draft: ${ d?.error ?? 'ok' }; live: ${ l?.error ?? 'ok' }` } : {} ) };
+			console.error( `motion ${ w }: draft ${ motionReads[ w ].moved.draft } of ${ motionReads[ w ].draftBlocks } blocks move, live ${ motionReads[ w ].moved.live } of ${ motionReads[ w ].liveBlocks }, ${ motionReads[ w ].rows.length } differ` );
+		}
+	}
 } finally {
 	await browser.close();
 	await served?.close();
 }
+
+// What each state read at each width compared, for the sweep's matrix (tools/sweep-matrix.mjs): the targets with a draft element, how many of
+// them each side drew, the element states read (hover, focus, active: the items looked at and those a rule of the state reached on each
+// side), what a click found nothing to press, and each target's layout signature (shown, display, position, grid tracks) on each side.
+const tracks = ( v ) => ( v && 'none' !== v ? String( v ).trim().split( /\s+/ ).length : 0 );
+const sigOf = ( r ) => ( r?.found ? `${ r.shown ? 1 : 0 }|${ r.snap?.styles?.display ?? '' }|${ r.snap?.styles?.position ?? '' }|${ tracks( r.snap?.styles?.[ 'grid-template-columns' ] ) }` : '-' );
+const stateOf = ( reads, mode ) => ( w ) => ( { items: ( reads[ w ].draft[ mode ] ? Object.keys( reads[ w ].draft[ mode ] ).length : 0 ), draftReached: Object.values( reads[ w ].draft[ mode ] || {} ).filter( ( x ) => undefined !== x.hover ).length, liveReached: Object.values( reads[ w ].live[ mode ] || {} ).filter( ( x ) => undefined !== x.hover ).length } );
+const pairedTargets = targets.map( ( t, n ) => ( { t, n } ) ).filter( ( { t } ) => t.draftFinder );
+const readsMap = stateReads.map( ( sr ) => ( {
+	state: sr.st.name,
+	widths: sr.widths,
+	closed: widths.filter( ( w ) => ! sr.widths.includes( w ) ).map( ( w ) => ( { width: w, reason: notApplicableAt( cfg, w ) ?? ( sr.st.state?.widths && ! sr.st.state.widths.includes( w ) ? 'the state is read only at the widths its definition names' : 'the state is not read at this width' ) } ) ),
+	perWidth: Object.fromEntries( sr.widths.map( ( w ) => {
+		const { draft, live } = sr.reads[ w ];
+		const act = [ 'draft', 'live' ].map( ( side ) => sr.reads[ w ][ side ].__act );
+		const exp = [ 'draft', 'live' ].map( ( side ) => ( sr.reads[ w ][ side ].__act?.log || [] ).find( ( e ) => 'expanders' === e.type ) );
+		return [ w, {
+			targets: pairedTargets.length,
+			draftShown: pairedTargets.filter( ( { n } ) => draft[ n ]?.shown ).length,
+			liveShown: pairedTargets.filter( ( { n } ) => live[ n ]?.found && live[ n ]?.shown ).length,
+			hover: stateOf( sr.reads, '__hover' )( w ),
+			focus: stateOf( sr.reads, '__focus' )( w ),
+			active: stateOf( sr.reads, '__active' )( w ),
+			missed: act.flatMap( ( a, i ) => ( a?.missed || [] ).map( ( m ) => `${ i ? 'live' : 'draft' } ${ m }` ) ),
+			...( exp[ 0 ] || exp[ 1 ] ? { expander: { draft: exp[ 0 ] ? { name: exp[ 0 ].name, nested: exp[ 0 ].nested } : null, live: exp[ 1 ] ? { name: exp[ 1 ].name, nested: exp[ 1 ].nested } : null } } : {} ),
+			signature: { draft: pairedTargets.map( ( { n } ) => sigOf( draft[ n ] ) ), live: pairedTargets.map( ( { n } ) => sigOf( live[ n ] ) ) },
+		} ];
+	} ) ),
+} ) );
 
 // The proof of a stage the run file names: the deciding row, in the shape lib/ledger-row.mjs::outcomeOf reads.
 function runProof( row, live ) {
@@ -290,11 +364,13 @@ function diffState( reads, stWidths ) {
 				return;
 			}
 			const diffs = pairDiffs( d, l, null === pn ? null : draft[ pn ], null === pn ? null : paintedAll[ pn ].read );
-			const hd = draft.__hover?.[ n ];
-			const hl = live.__hover?.[ n ];
-			diffs.push( ...hoverDiffs( hd, hl, ( p, a, b ) => sameValue( p, String( a ), String( b ), TOLERANCE.px ) ) );
-			if ( hd?.why || hl?.why ) {
-				hoverFailed.push( `${ t.ref }${ t.slot ? ` ${ t.slot }` : '' } at ${ w }: ${ hd?.why || hl?.why }` );
+			for ( const [ mode, key ] of [ [ 'hover', '__hover' ], [ 'focus', '__focus' ], [ 'active', '__active' ] ] ) {
+				const hd = draft[ key ]?.[ n ];
+				const hl = live[ key ]?.[ n ];
+				diffs.push( ...hoverDiffs( hd, hl, ( p, a, b ) => sameValue( p, String( a ), String( b ), TOLERANCE.px ), mode ) );
+				if ( hd?.why || hl?.why ) {
+					hoverFailed.push( `${ mode } ${ t.ref }${ t.slot ? ` ${ t.slot }` : '' } at ${ w }: ${ hd?.why || hl?.why }` );
+				}
 			}
 			const inv = t.draftKey ? ctx.inventory.get( t.draftKey ) : null;
 			const outOfFlow = [ d, l ].every( ( x ) => [ 'absolute', 'fixed' ].includes( x?.snap?.styles?.position ) );
@@ -421,6 +497,6 @@ const seconds = Math.round( ( Date.now() - started ) / 1000 );
 const out = path.resolve( flag( '--out', path.join( records, 'qa', 'ledger', surface ) ) );
 fs.mkdirSync( out, { recursive: true } );
 const fillName = path.basename( fillDir );
-fs.writeFileSync( path.join( out, 'ledger.json' ), JSON.stringify( { client, surface, site: base, liveUrl, draftUrl, widths, seconds, fillRun: fillDir, records: recordsHeld, ...( runAccount ? { run: runAccount } : {} ), summary, pairing: { checked: targets.filter( ( t ) => t.draftFinder && '' === t.slot ).length, mismatched: [ ...mispaired.values() ] }, rows: rows.map( ( r ) => asRunRow( r, { surface, fill: fillName } ) ), unpaired: unpairedRows, notes }, null, 1 ) );
+fs.writeFileSync( path.join( out, 'ledger.json' ), JSON.stringify( { client, surface, site: base, liveUrl, draftUrl, widths, seconds, fillRun: fillDir, records: recordsHeld, ...( runAccount ? { run: runAccount } : {} ), summary, pairing: { checked: targets.filter( ( t ) => t.draftFinder && '' === t.slot ).length, mismatched: [ ...mispaired.values() ] }, reads: readsMap, paired: pairedTargets.map( ( { t } ) => ( { draftKey: t.draftKey ?? null, ref: t.ref, slot: t.slot } ) ), expanders: withExpand ? { counts: expanderCounts, names: expanderNames } : null, options: { hover: withHover, focusActive: withFocusActive, expand: withExpand, scrolled: withScrolled, motion: withMotion, states: onlyStates }, ...( withMotion ? { motion: motionReads } : {} ), propsRead: LOOK_PROPS.length, propsList: LOOK_PROPS, rows: rows.map( ( r ) => asRunRow( r, { surface, fill: fillName } ) ), unpaired: unpairedRows, notes }, null, 1 ) );
 fs.writeFileSync( path.join( out, 'LEDGER.md' ), ledgerMarkdown( { client, surface, site: base, widths, seconds, summary, rows, unpaired: unpairedRows, notes } ) );
 console.log( `${ surface }: ${ rows.length } rows (${ Object.entries( summary.byStage ).map( ( [ s, n ] ) => `${ s } ${ n }` ).join( ', ' ) }); ${ seconds }s; ${ path.join( out, 'LEDGER.md' ) }` );

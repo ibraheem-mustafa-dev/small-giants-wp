@@ -12,6 +12,16 @@
 import { covered } from './ledger-paint.mjs';
 import { paintedProps } from './css-families.mjs';
 import { settleAfter } from '../../parity/lib/devtools.mjs';
+import { FOCUS_PROPS, ACTIVE_PROPS } from '../../parity/lib/collect.mjs';
+
+// The element states the ledger puts an element in (the vocabulary's pointer-keyboard and press families, lib/state-vocab.mjs):
+// the rule selectors that reach each, and how the page is put in it. hover: the real mouse over the element; focus: keyboard
+// modality then focus (so :focus-visible matches); active: the mouse button held down on it (released elsewhere, so no click).
+export const ELEMENT_STATES = Object.freeze( {
+	hover: { selectors: [ ':hover' ], props: null },
+	focus: { selectors: [ ':focus-visible', ':focus-within', ':focus' ], props: FOCUS_PROPS },
+	active: { selectors: [ ':active' ], props: ACTIVE_PROPS },
+} );
 
 const PSEUDO = /(::(?:before|after))$/;
 
@@ -69,16 +79,31 @@ export function defaultHoverPlan( targets, plan ) {
 	return out;
 }
 
+// Map target position n -> { props, pseudo: {}, self: true } for the focus or active read of every target with a draft element
+// (the properties the walker reads in that state, parity/lib/collect.mjs::FOCUS_PROPS and ACTIVE_PROPS); the read touches an element
+// only where a rule of that state reaches it.
+export function statePlan( targets, mode ) {
+	const out = new Map();
+	const props = ELEMENT_STATES[ mode ]?.props;
+	if ( ! props ) {
+		throw new Error( `statePlan: ${ mode } is not a focus or active read` );
+	}
+	targets.forEach( ( t, n ) => {
+		t.draftFinder && out.set( n, { props, pseudo: {}, self: true } );
+	} );
+	return out;
+}
+
 // A shorthand's longhands stand for it (a computed shorthand reads as one string that hides which part moved).
 function longhandsOnly( list ) {
 	const all = new Set( list );
 	return list.filter( ( p ) => ! [ ...covered( p ) ].some( ( x ) => x !== p && all.has( x ) ) );
 }
 
-// In-page: for each item ({ n, props, pseudo }) on the element stamped data-ledger-n~=n, its look now and whether a :hover
-// rule reaches it (the element or an ancestor matches a :hover selector with :hover removed). Returns { [n]: { found, look,
+// In-page: for each item ({ n, props, pseudo }) on the element stamped data-ledger-n~=n, its look now and whether a rule of the
+// state (stateSelectors: :hover, or the focus or active selectors, ELEMENT_STATES) reaches it (the element or an ancestor matches a :hover selector with :hover removed). Returns { [n]: { found, look,
 // ruled, shown } }.
-export function hoverLookInPage( [ items, withRules ] ) {
+export function hoverLookInPage( [ items, withRules, stateSelectors = [ ':hover' ] ] ) {
 	const hoverSels = [];
 	if ( withRules ) {
 		const walk = ( rules ) => {
@@ -88,8 +113,8 @@ export function hoverLookInPage( [ items, withRules ] ) {
 						walk( r.cssRules );
 					} catch {}
 				}
-				if ( r.selectorText && r.selectorText.includes( ':hover' ) ) {
-					r.selectorText.split( ',' ).filter( ( s ) => s.includes( ':hover' ) ).forEach( ( s ) => hoverSels.push( s.replace( /:hover/g, '' ).replace( /::?(before|after)\b/g, '' ).trim() || '*' ) );
+				if ( r.selectorText && stateSelectors.some( ( q ) => r.selectorText.includes( q ) ) ) {
+					r.selectorText.split( ',' ).filter( ( s ) => stateSelectors.some( ( q ) => s.includes( q ) ) ).forEach( ( s ) => hoverSels.push( stateSelectors.reduce( ( t, q ) => t.split( q ).join( '' ), s ).replace( /::?(before|after)\b/g, '' ).trim() || '*' ) );
 				}
 			}
 		};
@@ -136,8 +161,12 @@ export const HOVER_ACTION_MS = 8000;
 // when the hover failed.
 // Transitions are switched off for the hover reads (after the rest look is read), so the look under the mouse is its end
 // state at once.
-export async function readHover( page, items ) {
-	const rest = await page.evaluate( hoverLookInPage, [ items, true ] );
+export async function readHover( page, items, { mode = 'hover' } = {} ) {
+	const sels = ELEMENT_STATES[ mode ]?.selectors;
+	if ( ! sels ) {
+		throw new Error( `readHover: ${ mode } is not an element state (hover, focus or active)` );
+	}
+	const rest = await page.evaluate( hoverLookInPage, [ items, true, sels ] );
 	await page.addStyleTag( { content: '*, *::before, *::after { transition: none !important; }' } );
 	const out = {};
 	for ( const it of items ) {
@@ -161,13 +190,27 @@ export async function readHover( page, items ) {
 				}
 			} );
 			const before = ( await page.evaluate( hoverLookInPage, [ [ it ], false ] ) )[ it.n ];
-			await loc.hover( { force: true, timeout: HOVER_ACTION_MS } );
+			if ( 'focus' === mode ) {
+				// A key press first, so the browser is in keyboard modality and the focus matches :focus-visible.
+				await page.keyboard.press( 'Shift' );
+				await loc.focus( { timeout: HOVER_ACTION_MS } );
+			} else {
+				await loc.hover( { force: true, timeout: HOVER_ACTION_MS } );
+				'active' === mode && await page.mouse.down();
+			}
 			await settleAfter( page, 40 );
 			let under = ( await page.evaluate( hoverLookInPage, [ [ it ], false ] ) )[ it.n ];
 			// A look that has not moved under the mouse may be a page still reacting (a script adding its hover class a moment late): look once more.
 			if ( JSON.stringify( under?.look ) === JSON.stringify( before?.look ) ) {
 				await settleAfter( page, HOVER_RETRY_MS );
 				under = ( await page.evaluate( hoverLookInPage, [ [ it ], false ] ) )[ it.n ];
+			}
+			// The state is left: the focus put back on the page, the held button released away from the element (a release over it would click).
+			if ( 'focus' === mode ) {
+				await page.evaluate( () => document.activeElement?.blur?.() );
+			} else if ( 'active' === mode ) {
+				await page.mouse.move( 0, 0 );
+				await page.mouse.up();
 			}
 			out[ it.n ] = { rest: before?.look || r.look, hover: under?.look || null };
 		} catch ( e ) {
@@ -178,10 +221,10 @@ export async function readHover( page, items ) {
 	return out;
 }
 
-// Hover rows of one target at one width: [ { key, pseudo?, kind: 'style', state: 'hover', draft, live } ]. d, l: readHover
+// Hover (or focus, or active: `state`) rows of one target at one width: [ { key, pseudo?, kind: 'style', state, draft, live } ]. d, l: readHover
 // records of the draft and live sides (no `hover` on a side no :hover rule reaches: its hover look is its rest look).
 // same: (prop, a, b) => boolean (the walker's sameValue).
-export function hoverDiffs( d, l, same ) {
+export function hoverDiffs( d, l, same, state = 'hover' ) {
 	const rows = [];
 	if ( ! d?.rest || ! l?.rest ) {
 		return rows;
@@ -198,7 +241,7 @@ export function hoverDiffs( d, l, same ) {
 		}
 		const moves = ! same( p, dR, dH ) || ! same( p, lR, lH );
 		if ( moves && ! same( p, dH, lH ) ) {
-			rows.push( { kind: 'style', key: p, ...( ps ? { pseudo: ps } : {} ), state: 'hover', draft: dH, live: lH } );
+			rows.push( { kind: 'style', key: p, ...( ps ? { pseudo: ps } : {} ), state, draft: dH, live: lH } );
 		}
 	}
 	return rows;

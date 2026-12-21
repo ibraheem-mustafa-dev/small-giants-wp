@@ -49,7 +49,7 @@ export const notApplicableAt = ( cfg, width ) => cfg?.notApplicable?.[ width ] ?
 // is read at when the state is another page (a named product). A step is one of the walker helpers' calls
 // (parity/lib/helpers.mjs::makeHelpers): { clickText: <regex source>, within?, tag?, nth?, wait? } clicks the smallest visible
 // element whose words match, { click: <selector>, wait? } clicks one element, { hover: <selector> } points the mouse at it,
-// { wait: <ms> } waits.
+// { wait: <ms> } waits, { expandNth: <n>, within?: <selector | { draft, live }> } opens the nth collapsed expander inside the surface, { scrollY: <px> } scrolls the page.
 export function stepsAct( steps ) {
 	return async ( h ) => {
 		for ( const step of steps || [] ) {
@@ -57,16 +57,64 @@ export function stepsAct( steps ) {
 				await h.clickText( step.clickText, { ...( step.within ? { within: step.within } : {} ), ...( step.tag ? { tag: step.tag } : {} ), ...( null != step.nth ? { nth: step.nth } : {} ), wait: step.wait ?? 700, optional: !! step.optional } );
 			} else if ( null != step.click ) {
 				await h.click( step.click, { wait: step.wait ?? 700 } );
+			} else if ( null != step.expandNth ) {
+				const within = 'object' === typeof step.within && step.within ? step.within[ h.side ] : step.within ?? null;
+				const r = await h.page.evaluate( expanderProbe, [ within, step.expandNth ] );
+				h.log.push( { type: 'click', target: `expander ${ step.expandNth } of ${ r.count }`, hit: r.clicked, optional: false } );
+				h.log.push( { type: 'expanders', nth: step.expandNth, count: r.count, after: r.after, nested: Math.max( 0, r.after - r.count + 1 ), name: r.names[ step.expandNth - 1 ] ?? null } );
+				await h.wait( step.wait ?? 700 );
+			} else if ( null != step.scrollY ) {
+				await h.page.evaluate( ( y ) => window.scrollTo( { top: y, behavior: 'instant' } ), step.scrollY );
+				h.log.push( { type: 'scroll', target: step.scrollY, hit: true } );
+				await h.wait( step.wait ?? 900 );
 			} else if ( null != step.hover ) {
 				await h.hover( step.hover, { wait: step.wait ?? 400 } );
 			} else if ( null != step.wait ) {
 				await h.wait( step.wait );
 			} else {
-				throw new Error( `a declared state step is clickText, click, hover or wait: ${ JSON.stringify( step ) }` );
+				throw new Error( `a declared state step is clickText, click, expandNth, scrollY, hover or wait: ${ JSON.stringify( step ) }` );
 			}
 		}
 	};
 }
+
+// In-page: the collapsed expanders inside `within` (a selector, or the page): a control with aria-expanded="false", the summary of a
+// closed details, a popup control with no aria-expanded, each drawn. [ within, nth ]: with `nth` (1-based) the nth is clicked (an anchor's
+// navigation is held off, its handlers still run). Returns { found, count, names, after, clicked }: `after` is the count once the click
+// has run (a level the click opened holds more expanders than the click closed).
+export function expanderProbe( [ within, nth ] ) {
+	const root = within ? document.querySelector( within ) : document.body;
+	if ( ! root ) {
+		return { found: false, count: 0, names: [], after: 0, clicked: false };
+	}
+	const list = () => [ ...root.querySelectorAll( '[aria-expanded="false"], details:not([open]) > summary, [aria-haspopup]:not([aria-expanded])' ) ].filter( ( e ) => e.getClientRects().length > 0 && 'hidden' !== getComputedStyle( e ).visibility );
+	const before = list();
+	const names = before.map( ( e ) => String( e.getAttribute( 'aria-label' ) || e.innerText || e.textContent || e.tagName ).replace( /\s+/g, ' ' ).trim().slice( 0, 40 ) );
+	let clicked = false;
+	if ( null != nth && before[ nth - 1 ] ) {
+		document.addEventListener( 'click', ( ev ) => ev.target.closest?.( 'a[href]' ) && ev.preventDefault(), { capture: true, once: true } );
+		before[ nth - 1 ].click();
+		clicked = true;
+	}
+	return { found: true, count: before.length, names, after: clicked ? list().length : before.length, clicked };
+}
+
+// The states a surface's expanders make (the drawer's levels, a header's mega triggers, an accordion's rows), one `expand-<i>` per
+// expander: `counts` is { [width]: { draft, live } } (expanderProbe's count on each side); the state is read at the widths where
+// either side has an ith expander. `roots` is the surface's own element on each side (the walker config's auto.root).
+// Returns the declared-state list declaredStates takes.
+export function expanderStates( counts, roots = {} ) {
+	const most = Math.max( 0, ...Object.values( counts ).flatMap( ( c ) => [ c.draft ?? 0, c.live ?? 0 ] ) );
+	return Array.from( { length: most }, ( _, k ) => ( {
+		name: `expand-${ k + 1 }`,
+		widths: Object.keys( counts ).map( Number ).filter( ( w ) => Math.max( counts[ w ].draft ?? 0, counts[ w ].live ?? 0 ) > k ),
+		steps: [ { expandNth: k + 1, within: { draft: roots.draft ?? null, live: roots.live ?? null } } ],
+	} ) );
+}
+
+// The state of a page scrolled past its top (a sticky or shrinking header, a bar that hides on scroll): `scrolled`, read on a surface that is on the
+// page (an overlay is fixed to the viewport and has no scrolled state of its own).
+export const SCROLLED_STATE = { name: 'scrolled', steps: [ { scrollY: 700 } ] };
 
 // The declared states as the state list holds them: [ { name, state: { draft, live, widths }, live?, declared: true } ].
 export function declaredStates( list ) {

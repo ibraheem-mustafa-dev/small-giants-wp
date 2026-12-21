@@ -101,7 +101,7 @@ test( 'stepsAct: each step is the walker helper call it names; a step that names
 	const h = { clickText: async ( ...a ) => calls.push( [ 'clickText', ...a ] ), click: async ( ...a ) => calls.push( [ 'click', ...a ] ), hover: async ( ...a ) => calls.push( [ 'hover', ...a ] ), wait: async ( ...a ) => calls.push( [ 'wait', ...a ] ) };
 	await stepsAct( [ { clickText: '^Details$', within: '.tabs', wait: 100 }, { click: '.btn' }, { hover: '.card' }, { wait: 50 } ] )( h );
 	assert.deepEqual( calls, [ [ 'clickText', '^Details$', { within: '.tabs', wait: 100, optional: false } ], [ 'click', '.btn', { wait: 700 } ], [ 'hover', '.card', { wait: 400 } ], [ 'wait', 50 ] ] );
-	await assert.rejects( () => stepsAct( [ { tap: '.x' } ] )( h ), /clickText, click, hover or wait/ );
+	await assert.rejects( () => stepsAct( [ { tap: '.x' } ] )( h ), /clickText, click, expandNth, scrollY, hover or wait/ );
 	// `draftSteps` and `liveSteps` replace `steps` on their side; each side runs its own.
 	const [ st ] = declaredStates( [ { name: 'x', steps: [ { click: '.both' } ], liveSteps: [ { click: '.live-only' } ] } ] );
 	const seen = [];

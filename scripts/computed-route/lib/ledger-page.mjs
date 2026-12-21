@@ -138,12 +138,13 @@ export function holdEndlessAnimations() {
 
 // Opens `url` at `width` in a fresh context, scrolls through the page once so every entrance has run, returns to the top,
 // waits `settleMs`, and reads `items`. Returns readBatchInPage's result; with `hover` (lib/ledger-hover.mjs::readHover's
-// items, each naming a read item's n), the hover reads too, as `__hover`.
+// items, each naming a read item's n), the hover reads too, as `__hover`; `focus` and `active` the same for the keyboard focus and the held press (`__focus`, `__active`).
 // `prime` (the walker's `live.prime`, parity/lib/prime.mjs::primeLive) is sent before the page loads, so a page that needs a
 // basket shows it. `act` (async (page) => ...) runs after the scroll and before the read: it puts the page in a state
 // (lib/ledger-states.mjs::stateAct), and the page then settles (`actSettleMs`); a state a page scroll would undo (an open
 // overlay) is therefore opened after the scroll, never before it.
-export async function readPage( browser, url, width, items, { settleMs = 1500, height = 900, hover = null, prime = null, act = null, actSettleMs = 900 } = {} ) {
+// `evaluate` ([ fn, arg ]) adds one in-page read after the state is reached (`__eval`).
+export async function readPage( browser, url, width, items, { settleMs = 1500, height = 900, hover = null, focus = null, active = null, prime = null, act = null, actSettleMs = 900, evaluate = null } = {} ) {
 	const ctx = await browser.newContext( { viewport: { width, height } } );
 	try {
 		const page = await ctx.newPage();
@@ -175,8 +176,19 @@ export async function readPage( browser, url, width, items, { settleMs = 1500, h
 		if ( hover?.length ) {
 			out.__hover = await readHover( page, hover );
 		}
+		// The keyboard focus and the pressed reads (lib/ledger-hover.mjs::ELEMENT_STATES), after the hover reads, each from the page as it stands.
+		if ( focus?.length ) {
+			out.__focus = await readHover( page, focus, { mode: 'focus' } );
+		}
+		if ( active?.length ) {
+			out.__active = await readHover( page, active, { mode: 'active' } );
+		}
 		if ( acted ) {
 			out.__act = acted;
+		}
+		// `evaluate` ([ fn, arg ]): one more in-page read of the page as the state left it (the expander count, lib/ledger-states.mjs::expanderProbe).
+		if ( evaluate ) {
+			out.__eval = await page.evaluate( evaluate[ 0 ], evaluate[ 1 ] );
 		}
 		return out;
 	} finally {
