@@ -33,8 +33,10 @@ import { PRESENT } from './fill-read.mjs';
 import { thresholdsOf } from './skeleton-context.mjs';
 import { nextId } from './ledger.mjs';
 import path from 'node:path';
+import { SGS_TIERS } from './sgs-breakpoints.mjs';
 
-export const TIERS = [ 768, 1024 ];
+// The device tiers' first widths, from the shared breakpoint source (lib/sgs-breakpoints.mjs, FP-1).
+export const TIERS = [ ...SGS_TIERS ];
 export const SNAP_TOLERANCE = 0.05;
 export const HIDE_ATTR = { mobile: 'sgsHideOnMobile', tablet: 'sgsHideOnTablet', desktop: 'sgsHideOnDesktop' };
 // The width range each tier covers: [ start, end ).

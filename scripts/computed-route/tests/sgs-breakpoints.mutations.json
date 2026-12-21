@@ -1,0 +1,7 @@
+[
+	{ "file": "lib/sgs-breakpoints.mjs", "find": "tiers: [ mobileMax + 1, tabletMax + 1 ]", "replace": "tiers: [ mobileMax, tabletMax ]", "why": "a tier starts on the previous tier's last pixel" },
+	{ "file": "lib/sgs-breakpoints.mjs", "find": "if ( tabletMax <= mobileMax ) {", "replace": "if ( false ) {", "why": "tiers out of order are accepted" },
+	{ "file": "lib/fill-width-gate.mjs", "find": "export const TIERS = [ ...SGS_TIERS ];", "replace": "export const TIERS = [ 768, 1024 ];", "why": "the route's tier list typed again" },
+	{ "file": "lib/fill-values.mjs", "find": "export const SGS_BOUNDARIES = [ ...SGS_TIERS ];", "replace": "export const SGS_BOUNDARIES = [ 768, 1024 ];", "why": "the sweep's boundary list typed again" },
+	{ "file": "lib/sgs-breakpoints.mjs", "find": "const m = new RegExp( `\\\\b${ name }\\\\s*:\\\\s*(\\\\d+)\\\\b` ).exec( text );", "replace": "const m = new RegExp( `\\\\b${ name }\\\\s*:\\\\s*(\\\\d+)\\\\b` ).exec( 'MOBILE_MAX: 767 TABLET_MAX: 1023' );", "why": "the source's text is ignored" }
+]

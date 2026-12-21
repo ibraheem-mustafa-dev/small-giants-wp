@@ -3,11 +3,12 @@
 // step logged against the nearest SGS boundary so a human can decide (nothing here writes a ledger entry).
 import { parseLength, round } from './normalise.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
+import { SGS_TIERS } from './sgs-breakpoints.mjs';
 
 export const FLUID_WIDTHS = [ 375, 768, 1024, 1440, 1920 ];
 export const SWEEP_WIDTHS = Array.from( { length: 101 }, ( _, i ) => 320 + i * 16 );
-// The widths the SGS tiers change at: tablet from 768, desktop from 1024.
-export const SGS_BOUNDARIES = [ 768, 1024 ];
+// The widths the SGS tiers change at (tablet and desktop start), from the shared breakpoint source (lib/sgs-breakpoints.mjs, FP-1).
+export const SGS_BOUNDARIES = [ ...SGS_TIERS ];
 // The properties read at the extra fluid widths: the lengths a clamp() could carry.
 export const LENGTH_PROPS = [ 'font-size', 'line-height', 'letter-spacing', 'min-height', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'row-gap', 'column-gap' ];
 // Linear and equal both mean within this many px.
