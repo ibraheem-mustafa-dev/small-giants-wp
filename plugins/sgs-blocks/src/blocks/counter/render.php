@@ -24,11 +24,13 @@
  * `@media` 1023/767). Border-width/style/colour stay WP-native scalar
  * (base only, no tiers) — also routed through the style engine.
  *
- * The `numberColour`/`labelColour` SGS scalar attrs and the native
- * `typography` support (fontSize/lineHeight) are scoped to the NUMBER
- * element (`.sgs-counter__number`), matching block.json's declared
- * `selectors.typography` — WP's own `get_block_wrapper_attributes()` would
- * otherwise (incorrectly) inline them onto the outer wrapper.
+ * The `numberColour`/`labelColour` SGS scalar attrs are scoped to the NUMBER and
+ * LABEL elements — WP's own `get_block_wrapper_attributes()` would otherwise
+ * (incorrectly) inline them onto the outer wrapper. The number's type (size,
+ * weight, style, family, line height, letter spacing, case, decoration) is the
+ * `number*` group below; the block has no native font size or line height, so a
+ * counter saved with one is moved onto the group by `wp sgs
+ * counter-number-type-migrate`.
  *
  * @var array    $attributes Block attributes.
  * @var string   $content    Inner block content (unused).
@@ -172,30 +174,6 @@ if ( '' !== $label_colour_effective_hover ) {
 }
 
 // ---------------------------------------------------------------------------
-// Native `typography` support (fontSize/lineHeight) — skip-serialised in
-// block.json, scoped to selectors.typography (".sgs-counter__number"), NOT
-// the wrapper. `textAlign` is class-based (`has-text-align-*`, applied by WP
-// core automatically) — no scoped rule needed for it.
-// ---------------------------------------------------------------------------
-
-$typography_args = array();
-if ( isset( $attributes['style']['typography']['fontSize'] ) && '' !== $attributes['style']['typography']['fontSize'] ) {
-	$typography_args['fontSize'] = $attributes['style']['typography']['fontSize'];
-}
-if ( isset( $attributes['style']['typography']['lineHeight'] ) && '' !== $attributes['style']['typography']['lineHeight'] ) {
-	$typography_args['lineHeight'] = $attributes['style']['typography']['lineHeight'];
-}
-if ( ! empty( $typography_args ) ) {
-	$native_typo_styles = wp_style_engine_get_styles(
-		array( 'typography' => $typography_args ),
-		array( 'selector' => $number_sel )
-	);
-	if ( ! empty( $native_typo_styles['css'] ) ) {
-		$scoped_css[] = $native_typo_styles['css'];
-	}
-}
-
-// ---------------------------------------------------------------------------
 // Native `color` / `spacing` / `__experimentalBorder` supports (root-scoped)
 // — all skip-serialised in block.json; $attributes['style'] is still
 // populated by the editor, so emit scoped via the stable core style engine
@@ -322,8 +300,8 @@ if ( $mobile_decls ) {
 	$scoped_css[] = sgs_emit_tier_decls( $root_sel, array( 'mobile' => $mobile_decls ) );
 }
 
-// Number typography (size, weight, family, line height, letter spacing) through the shared helper, after the native
-// size and line height above so the group wins where both are set; every unset attribute prints nothing.
+// Number typography (size, weight, style, family, line height, letter spacing, case, decoration) through the shared helper;
+// every unset attribute prints nothing.
 $number_typo_css = sgs_typography_css_rule( $attributes, 'number', $number_sel, '', false, false, sgs_object_attr_keys( $block ) );
 if ( '' !== $number_typo_css ) {
 	$scoped_css[] = $number_typo_css;
