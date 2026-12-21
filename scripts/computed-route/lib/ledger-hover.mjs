@@ -63,7 +63,8 @@ export function hoverPlan( targets, slotMapOf ) {
 			}
 		}
 		if ( props.size || Object.keys( pseudo ).length ) {
-			plan.set( n, { props: [ ...props ], pseudo: Object.fromEntries( Object.entries( pseudo ).map( ( [ k, v ] ) => [ k, [ ...v ] ] ) ) } );
+			// A hover setting names the look it paints; a row that also indents or lifts itself by the box (padding, margin, translate) is read for that as well.
+			plan.set( n, { props: [ ...props, ...HOVER_BOX_PROPS.filter( ( p ) => ! props.has( p ) ) ], pseudo: Object.fromEntries( Object.entries( pseudo ).map( ( [ k, v ] ) => [ k, [ ...v ] ] ) ) } );
 		}
 	} );
 	return plan;
@@ -71,7 +72,8 @@ export function hoverPlan( targets, slotMapOf ) {
 
 // The properties a hover commonly moves (colours, shadow, opacity and transform, and the box: a row that indents or lifts itself by padding, margin or translate): read on every paired element a :hover rule reaches when no setting of its block names a
 // hover look (the slot maps hold none for most blocks, so the settings' plan alone leaves a card or a link's hover unread).
-export const HOVER_PROPS = [ 'color', 'background-color', 'border-top-color', 'box-shadow', 'opacity', 'transform', 'text-decoration-line', 'translate', 'scale', 'rotate', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left' ];
+export const HOVER_BOX_PROPS = [ 'translate', 'scale', 'rotate', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left' ];
+export const HOVER_PROPS = [ 'color', 'background-color', 'border-top-color', 'box-shadow', 'opacity', 'transform', 'text-decoration-line', ...HOVER_BOX_PROPS ];
 
 // Map target position n -> { props, pseudo: {}, self: true } for each target with a draft element that `plan` (hoverPlan) leaves out;
 // `self` hovers it only where a :hover rule's own selector reaches the element (a rule on an ancestor is that ancestor's target's).

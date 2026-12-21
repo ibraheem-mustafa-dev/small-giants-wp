@@ -41,5 +41,6 @@
 	{"file": "lib/ledger-paint.mjs", "find": "'' === placed && rec?.band ? rec.band : placed", "replace": "placed", "why": "a bandless setting is compared on the band"},
 	{"file": "lib/ledger-paint.mjs", "find": "! rec ? 'no setting record' : rec.paintMissing", "replace": "rec?.paintMissing", "why": "a block with no record is named"},
 	{"file": "lib/ledger-paint.mjs", "find": "! rec ? 'no setting record' : rec.paintMissing", "replace": "! rec ? 'no setting record' : null", "why": "a block with no look is named"},
-	{"file": "lib/ledger-paint.mjs", "find": ".filter( ( b ) => /^sgs\\//.test( b || '' ) )", "replace": "", "why": "a WooCommerce block is no fault"}
+	{"file": "lib/ledger-paint.mjs", "find": ".filter( ( b ) => /^sgs\\//.test( b || '' ) )", "replace": "", "why": "a WooCommerce block is no fault"},
+	{"file": "lib/ledger-hover.mjs", "find": "...HOVER_BOX_PROPS.filter( ( p ) => ! props.has( p ) )", "replace": "", "why": "a hover setting's row is not read for the box it moves"}
 ]

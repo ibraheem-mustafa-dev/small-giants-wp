@@ -8,7 +8,7 @@ import { paintSlots, paintedRead, unreadRecords } from '../lib/ledger-paint.mjs'
 import { oneRowPerFact } from '../lib/ledger-fold.mjs';
 import { pairDiffs } from '../lib/ledger-diff.mjs';
 import { readBatchInPage } from '../lib/ledger-page.mjs';
-import { hoverPlan, readHover, hoverDiffs } from '../lib/ledger-hover.mjs';
+import { hoverPlan, readHover, hoverDiffs, HOVER_BOX_PROPS } from '../lib/ledger-hover.mjs';
 import { stageOf, fillIndex, propsFor } from '../lib/ledger-stage.mjs';
 import { builtAttributes, applyIndex, ledgerTargets } from '../lib/ledger-pairs.mjs';
 import { markFollows } from '../lib/ledger-follow.mjs';
@@ -146,7 +146,7 @@ test( 'hover plan: the targets a hover setting paints, a pseudo layer\'s under i
 	const targets = [ { block: 'sgs/container', slot: '', draftFinder: { tpl: 'Root/1#0' } }, { block: 'sgs/container', slot: '.sgs-container__inner', draftFinder: { tpl: 'Root/2#0' } }, { block: 'sgs/text', slot: '', draftFinder: { tpl: 'Root/3#0' } } ];
 	const plan = hoverPlan( targets, ( b ) => ( 'sgs/container' === b ? CONTAINER : { settings: {} } ) );
 	assert.deepEqual( [ ...plan.keys() ], [ 0 ] );
-	assert.deepEqual( plan.get( 0 ), { props: [ 'background-color' ], pseudo: { '::after': [ 'opacity' ] } } );
+	assert.deepEqual( plan.get( 0 ), { props: [ 'background-color', ...HOVER_BOX_PROPS ], pseudo: { '::after': [ 'opacity' ] } }, 'the setting\'s own look, and the box a hover may move' );
 	const d = { rest: { 'background-color': 'rgb(255, 255, 255)' }, hover: { 'background-color': 'rgb(0, 0, 0)' } };
 	const l = { rest: { 'background-color': 'rgb(255, 255, 255)' } };
 	const same = ( p, a, b ) => sameValue( p, String( a ), String( b ), 0.5 );
