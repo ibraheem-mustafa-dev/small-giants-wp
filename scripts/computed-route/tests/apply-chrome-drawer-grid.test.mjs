@@ -149,3 +149,15 @@ test( 'MUST FAIL: the panel carries the ground of the drawer copy\'s repeated ti
 	const styled = inventory.map( ( e ) => ( /^Root\/171#/.test( e.key ) ? { ...e, resolved: { 375: RESOLVED, 768: RESOLVED }, attrs: { style: 'display: block; background: rgb(250, 250, 248);' } } : e ) );
 	assert.equal( writes( drawerLookRule, ctx( 'sgs/mega-panel', 'brands', { inventory: styled } ) ).drawerTileBg, '#FAFAF8', 'a ground the draft declares in the style attribute' );
 } );
+
+test( 'MUST FAIL: a grid container pairs with the drawer copy that repeats its cards whatever block the drawer names it; two such copies name none', () => {
+	const asCards = ( kids ) => [ { id: 'drawer', nodes: flatten( [ { b: 'sgs/nav-drawer', t: '108', c: [ panel( 'about', [ { b: 'sgs/mega-aside', t: '139' } ] ), panel( 'sectors', kids ), panel( 'brands', [] ) ] } ] ) } ];
+	const saved = { layout: 'grid', gridTemplateColumns: { desktop: 'repeat(4, 1fr)' }, gap: { desktop: '14px' } };
+	const grid = ( kids ) => writes( drawerGridRule, ctx( 'sgs/container', 'sectors', { saved, skeleton: asCards( kids ) } ) );
+	assert.deepEqual( grid( [ { b: 'sgs/card-grid', t: '158' } ] ).gridTemplateColumns, { tablet: 'repeat(2, minmax(0, 1fr))', mobile: 'repeat(2, minmax(0, 1fr))' }, 'the drawer names the copy a card grid' );
+	const twoGrids = [ ...inventory, el( 'Root/150#0', 'Root/134#1', 'div' ), ...tiles( 151, 'Root/150#0', 'a', 3, 3, 8, 90, 60 ) ];
+	const both = [ { b: 'sgs/card-grid', t: '150' }, { b: 'sgs/card-grid', t: '158' } ];
+	assert.deepEqual( drawerGridRule( ctx( 'sgs/container', 'sectors', { saved, skeleton: asCards( both ), inventory: twoGrids } ) ), [], 'NEGATIVE: two repeating copies, none of this block: none is named' );
+	const oneNamed = [ { b: 'sgs/card-grid', t: '150' }, { b: 'sgs/container', t: '158' } ];
+	assert.deepEqual( writes( drawerGridRule, ctx( 'sgs/container', 'sectors', { saved, skeleton: asCards( oneNamed ), inventory: twoGrids } ) ).gridTemplateColumns, { tablet: 'repeat(2, minmax(0, 1fr))', mobile: 'repeat(2, minmax(0, 1fr))' }, 'the copy of this block is preferred' );
+} );

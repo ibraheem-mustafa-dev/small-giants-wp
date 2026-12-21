@@ -58,10 +58,13 @@ export function drawerGridRule( ctx ) {
 		return [];
 	}
 	const { nodes, panel, tree } = found;
-	// The one drawer node of this block whose element repeats a child: a panel with two such grids names none.
-	const copies = nodes.slice( panel.index + 1, panel.last + 1 ).filter( ( n ) => ctx.block === n.b && null != n.lo )
-		.map( ( n ) => tree.byKey.get( `Root/${ n.lo }#${ found.order }` ) ?? tree.byKey.get( `Root/${ n.lo }#0` ) )
-		.map( ( e ) => ( e ? { e, kids: repeats( e, tree ) } : null ) ).filter( ( c ) => c?.kids );
+	// The one drawer node whose element repeats a child: of this block where the drawer names one, else of any block (the drawer's
+	// skeleton may name the copy of a grid container a card grid). A panel with two such grids names none.
+	const repeating = nodes.slice( panel.index + 1, panel.last + 1 ).filter( ( n ) => n.b && null != n.lo )
+		.map( ( n ) => ( { n, e: tree.byKey.get( `Root/${ n.lo }#${ found.order }` ) ?? tree.byKey.get( `Root/${ n.lo }#0` ) } ) )
+		.map( ( c ) => ( c.e ? { ...c, kids: repeats( c.e, tree ) } : null ) ).filter( ( c ) => c?.kids );
+	const named = repeating.filter( ( c ) => ctx.block === c.n.b );
+	const copies = named.length ? named : repeating;
 	if ( 1 !== copies.length ) {
 		return [];
 	}
