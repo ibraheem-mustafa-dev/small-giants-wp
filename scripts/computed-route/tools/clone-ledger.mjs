@@ -277,14 +277,15 @@ try {
 	for ( const st of states ) {
 		const stWidths = widths.filter( ( w ) => stateAt( cfg, st, w ) );
 		const reads = {};
-		for ( const w of stWidths ) {
+		// The widths of one state are read side by side: each is its own page pair, and a state's reads at five widths one after another were the longest part of a header with thirty expanders.
+		await Promise.all( stWidths.map( async ( w ) => {
 			const t0 = Date.now();
 			const opts = ( side ) => ( { hover: hoverItemsAt( w ), focus: focusItems, active: activeItems, act: stateAct( { cfg, st, side } ), ...( 'live' === side && prime ? { prime } : {} ), ...( 'live' === side && st.mockCart ? { mockCart: st.mockCart } : {} ) } );
 			const draftRead = await readPage( browser, draftUrl, w, draftItems, opts( 'draft' ) );
 // A twin is looked for on the live page by what the draft shows of it at this width (its words, else its tag and size).
 reads[ w ] = { draft: draftRead, live: await readPage( browser, st.live ? `${ base }${ st.live }` : liveUrl, w, [ ...liveItems, ...twinItems( targets, draftRead ) ], opts( 'live' ) ) };
 			console.error( `read ${ REST === st.name ? '' : `${ st.name } ` }${ w }: ${ Math.round( ( Date.now() - t0 ) / 1000 ) }s` );
-		}
+		} ) );
 		stateReads.push( { st, widths: stWidths, reads } );
 		// Opening an expander can reveal more of them (a drawer's level inside a level): each is a state of its own, `<parent>.<j>`, read where either side revealed it, down to the depth guard.
 		if ( withExpand && st.path ) {
