@@ -1,0 +1,146 @@
+[
+	{
+		"file": "lib/fill-packed-gap.mjs",
+		"find": "if ( ! target || '' === target.slot || ! [ 'column-gap', 'row-gap' ].includes( prop ) ) {",
+		"replace": "if ( ! target || ! [ 'column-gap', 'row-gap' ].includes( prop ) ) {",
+		"why": "the node's own root is decided too, over the children decision"
+	},
+	{
+		"file": "lib/fill-packed-gap.mjs",
+		"find": "|| ! /flex$/.test( display ) ) {",
+		"replace": ") {",
+		"why": "a grid's gap is read as a flex row's"
+	},
+	{
+		"file": "lib/fill-packed-gap.mjs",
+		"find": "if ( ( column ? 'row-gap' : 'column-gap' ) !== prop ) {",
+		"replace": "if ( false ) {",
+		"why": "the cross-axis gap is rewritten from main-axis distances"
+	},
+	{
+		"file": "lib/fill-packed-gap.mjs",
+		"find": "p.d >= 0 && p.d < g - PX_TOL",
+		"replace": "p.d < g - PX_TOL",
+		"why": "touching boxes write a negative gap"
+	},
+	{
+		"file": "lib/fill-packed-gap.mjs",
+		"find": "p.d >= 0 && p.d < g - PX_TOL",
+		"replace": "p.d >= 0 && p.d <= g + PX_TOL",
+		"why": "a pair at the declared gap counts as closer"
+	},
+	{
+		"file": "lib/fill-packed-gap.mjs",
+		"find": "if ( atGap.length || ! packed ) {",
+		"replace": "if ( ! packed ) {",
+		"why": "a pair at the declared gap does not stop the closer pair rewriting it"
+	},
+	{
+		"file": "lib/fill-packed-gap.mjs",
+		"find": "if ( atGap.length || ! packed ) {",
+		"replace": "if ( atGap.length ) {",
+		"why": "packed pairs that show different gaps are written as the first"
+	},
+	{
+		"file": "lib/fill-packed-gap.mjs",
+		"find": "0 === margin( a, after ) && 0 === margin( b, before )",
+		"replace": "0 === margin( b, before )",
+		"why": "a margin on the item before the pair is ignored"
+	},
+	{
+		"file": "lib/fill-packed-gap.mjs",
+		"find": "0 === margin( a, after ) && 0 === margin( b, before )",
+		"replace": "0 === margin( a, after )",
+		"why": "a margin on the item after the pair is ignored"
+	},
+	{
+		"file": "lib/fill-packed-gap.mjs",
+		"find": "const [ after, before ] = column ? [ 'bottom', 'top' ] : [ 'right', 'left' ];",
+		"replace": "const [ after, before ] = column ? [ 'bottom', 'top' ] : [ 'left', 'right' ];",
+		"why": "the margins of the far sides decide a row pair"
+	},
+	{
+		"file": "lib/fill-packed-gap.mjs",
+		"find": "if ( across( a.box, b.box ) && 0 === margin",
+		"replace": "if ( 0 === margin",
+		"why": "items on different lines are paired"
+	},
+	{
+		"file": "lib/fill-packed-gap.mjs",
+		"find": "const sorted = [ ...items ].sort( ( a, b ) => start( a.box ) - start( b.box ) );",
+		"replace": "const sorted = [ ...items ];",
+		"why": "items are paired in the order they were found, not along the axis"
+	},
+	{
+		"file": "lib/fill-packed-gap.mjs",
+		"find": "t.slot.split( ' > ' ).length === depth )",
+		"replace": "t.slot.split( ' > ' ).length >= depth )",
+		"why": "a part inside the close button is an item of the row"
+	},
+	{
+		"file": "lib/fill-packed-gap.mjs",
+		"find": "&& ! t.slot.includes( '::' ) );",
+		"replace": ");",
+		"why": "a pseudo-element is an item of the row"
+	},
+	{
+		"file": "lib/fill-packed-gap.mjs",
+		"find": "const withIn = mine && inside( mine, rowBox ) ? [ mine, ...inner ] : inner;",
+		"replace": "const withIn = mine ? [ mine, ...inner ] : inner;",
+		"why": "a node outside the row is an item of it"
+	},
+	{
+		"file": "lib/fill-packed-gap.mjs",
+		"find": ".filter( ( b ) => b && inside( b, rowBox ) );",
+		"replace": ".filter( ( b ) => b );",
+		"why": "a descendant outside the row is part of the node's box"
+	},
+	{
+		"file": "lib/fill-packed-gap.mjs",
+		"find": "all.some( ( y ) => y !== x && overlap( x.box, y.box ) )",
+		"replace": "all.some( ( y ) => overlap( x.box, y.box ) )",
+		"why": "every node stands as its descendants alone"
+	},
+	{
+		"file": "lib/fill-packed-gap.mjs",
+		"find": "x.box = x.innerBox ?? null;",
+		"replace": "x.box = x.box;",
+		"why": "a node whose element encloses the close button keeps that box"
+	},
+	{
+		"file": "lib/fill-packed-gap.mjs",
+		"find": "return kept.some( ( x, i ) => kept.some( ( y, j ) => j > i && overlap( x.box, y.box ) ) ) ? null : kept;",
+		"replace": "return kept;",
+		"why": "items that run into each other are paired anyway"
+	},
+	{
+		"file": "lib/fill-packed-gap.mjs",
+		"find": "const r = s && ! s.missing && false !== s.inFlow ? s.layoutRect || s.rect : null;",
+		"replace": "const r = s && ! s.missing ? s.layoutRect || s.rect : null;",
+		"why": "an out-of-flow box is an item"
+	},
+	{
+		"file": "lib/fill-packed-gap.mjs",
+		"find": "out.draft[ w ] = `${ closer[ 0 ].d }px`;",
+		"replace": "out.draft[ w ] = draft[ w ];",
+		"why": "the packed distance is never written"
+	},
+	{
+		"file": "lib/fill-packed-gap.mjs",
+		"find": "\t\tout.draft[ c.width ] = c.to;\n\t\tout.changed.push( c );",
+		"replace": "\t\tout.changed.push( c );",
+		"why": "the cross-axis gap keeps the declared value beside the changed main-axis gap"
+	},
+	{
+		"file": "lib/fill-packed-gap.mjs",
+		"find": "( x ) => String( draft[ x.width ] ) === String( x.from ) )",
+		"replace": "( x ) => true )",
+		"why": "a cross-axis gap of its own is replaced by the main-axis one"
+	},
+	{
+		"file": "lib/fill-packed-gap.mjs",
+		"find": "draft: drafts[ 'row-gap' === prop ? 'column-gap' : 'row-gap' ] ?? {} } );",
+		"replace": "draft } );",
+		"why": "the cross-axis gap follows its own distances, not the main axis' read"
+	}
+]

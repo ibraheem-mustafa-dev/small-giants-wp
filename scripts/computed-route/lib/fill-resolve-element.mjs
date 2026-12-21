@@ -15,6 +15,7 @@ import { gateFor, carriedFor, partSwitchFor } from './fill-fixture.mjs';
 import { switchHeldBy } from './fill-switch-held.mjs';
 import { fillEquivalent } from './fill-equivalents.mjs';
 import { gapAsChildMargin, heldByGapMargin } from './fill-gap-margin.mjs';
+import { packedGapDraft } from './fill-packed-gap.mjs';
 import { compareDR } from './fill-confirm.mjs';
 import { declaredTracks } from './normalise.mjs';
 import { elementContext } from './fill-held.mjs';
@@ -371,6 +372,13 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		// Spacing ownership (step 3): the parent's gap and the children's margins follow the rendered gaps.
 		if ( ! layer && target.id === gapTarget( st, rec )?.id && GAP_PROPS.includes( prop ) && st.gapSet.has( `${ rec.index }|${ prop }` ) ) {
 			draft = { ...draft, ...Object.fromEntries( Object.entries( st.gapSet.get( `${ rec.index }|${ prop }` ) ).filter( ( [ w ] ) => undefined !== draft[ w ] ) ) };
+		}
+		// A row of the block whose items the draft groups differently takes the gap its items show packed together (lib/fill-packed-gap.mjs).
+		if ( ! layer && GAP_PROPS.includes( prop ) && target.id !== gapTarget( st, rec )?.id ) {
+			const packed = packedGapDraft( { st, rec, target, prop, draft, drafts: allDrafts } );
+			packed.changed.forEach( ( c ) => st.out.notes?.push( `${ ref } ${ rec.name } ${ slot } ${ prop }: ${ c.width }px writes ${ c.to }, the gap between ${ c.between.join( ' and ' ) } as the draft draws them, not the row's declared ${ c.from }` ) );
+			packed.kept.forEach( ( k ) => st.out.notes?.push( `${ ref } ${ rec.name } ${ slot } ${ prop }: ${ k.width }px keeps the declared ${ k.declared }: ${ k.reason }` ) );
+			draft = packed.draft;
 		}
 		const owned = ! layer && '' === target.slot ? st.margins.get( rec.index ) : null;
 		if ( owned && /^margin-(top|right|bottom|left)$/.test( prop ) ) {
