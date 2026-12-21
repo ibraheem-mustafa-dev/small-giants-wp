@@ -143,3 +143,70 @@ test( 'negative controls: a root that does not start where the part’s margin b
 	const w = make( { x: 16, y: 20, w: 300, h: 44 } );
 	assert.deepEqual( soleWidths( w, w.nodes[ 0 ], w.nodes[ 0 ].targets[ 2 ], { side: 'margin-right', px: { 375: -8, 768: -8, 1440: 0 } } ), [], 'a leading-edge root does not hold a trailing margin' );
 } );
+
+// The nav draws its burger up to its own `collapsePoint` (1060 on the Eye Care header), above the desktop tier's first width (1024):
+// the tablet tier holds the margin to 1023, and the stretch from 1024 to the breakpoint's last pixel is a scoped @media rule.
+const ruleOf = ( w ) => w.flat[ 0 ].attributes.sgsCustomCss;
+test( 'MUST FAIL: a burger drawn up to the block\'s own breakpoint 1060 keeps its margin over 1024-1059, a rule with the exact edge, and nothing above it', () => {
+	const w = world( { attrs: { collapsePoint: 1060 } } );
+	const r = run( w, [ row() ] );
+	assert.deepEqual( r.unmapped, [] );
+	assert.equal( w.flat[ 0 ].attributes.margin.tablet.left, '-8px', 'the tiers keep what they held' );
+	assert.equal( w.flat[ 0 ].attributes.margin.desktop?.left, undefined, 'the desktop tier, whose root is the full nav above the breakpoint, takes no margin' );
+	assert.equal( ruleOf( w ), '@media (min-width: 1024px) and (max-width: 1059px) { & { margin-left: -8px; } }' );
+	assert.match( w.flat[ 0 ].attributes.sgsCustomCssId, /^[a-z0-9]{4,16}$/ );
+	assert.deepEqual( r.writes.filter( ( x ) => 'sgsCustomCss' === x.attr ).map( ( x ) => [ x.how, x.covers, x.readSlot ] ), [ [ 'part-margin', 'margin-left', BURGER ] ] );
+	assert.deepEqual( r.answered.map( ( a ) => a.widths ), [ [ 375, 768 ] ] );
+} );
+
+test( 'MUST FAIL: the breakpoint is the block\'s own value, not a 5% snap to the tier edge: 1030 gives max-width 1029px', () => {
+	const w = world( { attrs: { collapsePoint: 1030 } } );
+	run( w, [ row() ] );
+	assert.equal( ruleOf( w ), '@media (min-width: 1024px) and (max-width: 1029px) { & { margin-left: -8px; } }' );
+} );
+
+test( 'negative controls: a block with no breakpoint set, a breakpoint at or below the desktop tier edge, and a part drawn at every width take no rule', () => {
+	for ( const attrs of [ {}, { collapsePoint: 1024 }, { collapsePoint: 900 } ] ) {
+		const w = world( { attrs } );
+		const r = run( w, [ row() ] );
+		assert.equal( ruleOf( w ), undefined, JSON.stringify( attrs ) );
+		assert.equal( w.flat[ 0 ].attributes.margin.tablet.left, '-8px' );
+		assert.deepEqual( r.writes.map( ( x ) => x.attr ), [ 'margin' ] );
+	}
+	const all = world( { attrs: { collapsePoint: 1060 }, burger: [ 375, 768, 1440 ], root: [], bar: [] } );
+	run( all, [ row() ] );
+	assert.equal( ruleOf( all ), undefined );
+} );
+
+test( 'negative control: a block with no own breakpoint (another block) takes no rule even with a collapsePoint attribute', () => {
+	const w = world( { attrs: { collapsePoint: 1060 } } );
+	w.flat[ 0 ].name = 'sgs/container';
+	w.nodes[ 0 ].name = 'sgs/container';
+	run( w, [ row( { block: 'sgs/container' } ) ] );
+	assert.equal( ruleOf( w ), undefined );
+} );
+
+test( 'a rerun does not repeat the rule', () => {
+	const w = world( { attrs: { collapsePoint: 1060 } } );
+	run( w, [ row() ] );
+	const once = ruleOf( w );
+	run( w, [ row() ] );
+	assert.equal( ruleOf( w ), once );
+} );
+
+test( 'the rule carries the value at the widest width the part is drawn at, from the first tier the settings do not reach', () => {
+	const w = world( { attrs: { collapsePoint: 1060 } } );
+	run( w, [ row( { value: '{"375":"-4px","768":"-8px"}' } ) ] );
+	assert.equal( ruleOf( w ), '@media (min-width: 1024px) and (max-width: 1059px) { & { margin-left: -8px; } }' );
+	const phone = world( { attrs: { collapsePoint: 1060 }, burger: [ 375 ], root: [ 1440 ], bar: [ 1440 ] } );
+	run( phone, [ row() ] );
+	assert.equal( ruleOf( phone ), '@media (min-width: 768px) and (max-width: 1059px) { & { margin-left: -8px; } }', 'a part read at the phone only is carried from the tablet tier\'s first width' );
+} );
+
+test( 'negative control: a value that is not safe CSS is never written into Additional CSS', () => {
+	const w = world( { attrs: { collapsePoint: 1060 } } );
+	const resolver = () => ( { status: 'written', writes: [ { attr: 'margin', value: { tablet: { left: '1px' } } } ], included: { 375: true, 768: true } } );
+	const r = partMarginWrites( { nodes: w.nodes, flat: w.flat, refOf: w.refOf, reads: w.reads, db, unmapped: [ row( { value: '-8px; } x { color: red' } ) ], calFor: () => CAL, snapshot: SNAP, resolver } );
+	assert.equal( ruleOf( w ), undefined );
+	assert.deepEqual( r.writes.map( ( x ) => x.attr ), [ 'margin' ] );
+} );

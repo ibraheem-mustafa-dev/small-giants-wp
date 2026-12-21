@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/fill-part-margin.mjs",
+		"find": "const rule = belowPointRule( { db, rec, node, prop: row.property, draft, drawn: widths } );",
+		"replace": "const rule = null;",
+		"why": "a burger drawn up to the block's own breakpoint keeps no margin between the desktop tier edge and the breakpoint"
+	},
+	{
+		"file": "lib/fill-part-margin.mjs",
+		"find": "mediaRule( [ lo, point ],",
+		"replace": "mediaRule( [ lo, snapThreshold( point )?.tier ?? point ],",
+		"why": "the rule's end is the block's own breakpoint, never a snap to the tier edge"
+	},
+	{
+		"file": "lib/fill-part-margin.mjs",
+		"find": "! own || ! Number.isFinite( point ) || ! more.length",
+		"replace": "! Number.isFinite( point )",
+		"why": "a block with no own breakpoint, or a breakpoint the tablet tier already reaches, takes no rule"
+	},
+	{
+		"file": "lib/fill-part-margin.mjs",
+		"find": "! own || ! Number.isFinite( point ) || ! more.length",
+		"replace": "! own || ! Number.isFinite( point )",
+		"why": "a breakpoint at or below the desktop tier edge takes no rule"
+	},
+	{
+		"file": "lib/fill-part-margin.mjs",
+		"find": "edge <= Math.min( ...more )",
+		"replace": "edge <= Math.max( ...more )",
+		"why": "the rule starts at the tier edge the first widened width sits in"
+	},
+	{
+		"file": "lib/fill-part-margin.mjs",
+		"find": "draft[ wide ] === undefined || ! safeCss( prop, '', [ draft[ wide ] ] )",
+		"replace": "draft[ wide ] === undefined",
+		"why": "a value that is not safe CSS is not written into Additional CSS"
+	},
+	{
+		"file": "lib/fill-part-margin.mjs",
+		"find": "`& { ${ prop }: ${ draft[ wide ] }; }`",
+		"replace": "`& { ${ prop }: ${ draft[ Math.min( ...drawn ) ] }; }`",
+		"why": "the rule carries the value at the widest width the part is drawn at"
+	},
+	{
+		"file": "lib/fill-part-margin.mjs",
+		"find": "how: 'part-margin' } );\n\t\t\t}",
+		"replace": "how: 'width-gate' } );\n\t\t\t}",
+		"why": "the rule's writes are kept settings, so Solve does not write them back"
+	}
+]
