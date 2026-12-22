@@ -46,6 +46,7 @@ import { exactHome } from './fill-part-pairing.mjs';
 import { restHoldWrites, inheritedHolds } from './fill-state-rest-hold.mjs';
 import { stateDrafts, ancestorLook, ancestorHolds, motionHolds } from './fill-state-reach.mjs';
 import { presetHoverLook, hoverCover, linkHoverLook } from './fill-hover-cover.mjs';
+import { hostStateLooks, inheritingSlots } from './fill-state-host.mjs';
 import { currentIndicatorWrites } from './fill-current-indicator.mjs';
 import { currentHoverRows, CURRENT_HOVER } from './fill-current-hover.mjs';
 
@@ -609,7 +610,14 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 				// A line detail's resting setting holds one value for every state: a second state asking another value, or a value
 				// another writer gave the setting, is a conflict row, never an overwrite (lib/fill-state-line-detail.mjs::lineConflict).
 				const lineClash = lineDetail && 'written' === resolved.status ? resolved.writes.map( ( w ) => lineConflict( { attr: w.attr, value: w.value, current: node.attributes?.[ w.attr ], earlier: lineTaken.get( w.attr ), prop } ) ).find( Boolean ) : null;
-				const res = lineClash ? { status: 'gap', gap: lineClash } : resolved;
+				let res = lineClash ? { status: 'gap', gap: lineClash } : resolved;
+				// A colour no setting of the element itself holds, drawn by a part inside it through inheritance: the part's own state
+				// setting holds it (lib/fill-state-host.mjs::inheritingSlots).
+				const heirs = 'gap' === res.status && 'color' === prop && ! pseudo && ! atRest && ! lineDetail && [ 'no-setting', 'no-state-setting' ].includes( String( res.gap ).split( ':' )[ 0 ] ) ? inheritingSlots( { rec, target, reads, stated: ( t ) => [ ...stateDrafts( reads, t.id ).values() ].some( ( d ) => d.state === state && ! d.pseudo && 'color' === d.prop ) } ) : [];
+				if ( heirs.length && ! stateGap( writeState, held ) ) {
+					const through = resolveProperty( { node, block: rec.name, prop, draft: perWidth, baseline: () => undefined, slots: heirs, calibration: cal, db, snapshot, log: [], state: writeState, siblings: ctx.siblings, rest: restValue( reads, target.id, prop ) } );
+					res = 'written' === through.status && through.writes.every( ( w ) => ! taken.has( w.attr ) || same( taken.get( w.attr ), w.value ) ) ? through : res;
+				}
 				if ( 'written' === res.status ) {
 					for ( const w of res.writes ) {
 						const { before, after } = setAttr( node, w );
@@ -667,6 +675,10 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 		}
 		out.writes.push( ...holdAbsentLayers( { node, ref, rec, cal, interaction, reads, taken } ).writes );
 	}
+	// A look no setting of the element holds, which an enclosing block paints on every such child (lib/fill-state-host.mjs::hostStateLooks).
+	const hosted = hostStateLooks( { unmapped: out.unmapped, nodes, flat, calFor, db, snapshot, states: interaction, holdsState: ( block ) => settingStates( db, block ), restOf: ( rec, row ) => restValue( reads, rec.targets.find( ( t ) => '' === t.slot )?.id, row.property ) } );
+	out.writes.push( ...hosted.writes );
+	out.unmapped = hosted.unmapped;
 	const rests = settleFocusRests( { rows: shares, painted, db } );
 	out.writes.push( ...rests.writes );
 	out.unmapped.push( ...rests.unmapped, ...sink.conflicts.map( conflictRow ) );

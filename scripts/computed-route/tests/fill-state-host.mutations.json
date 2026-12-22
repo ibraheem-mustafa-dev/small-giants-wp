@@ -1,0 +1,8 @@
+[
+	{ "file": "lib/fill-state.mjs", "find": "const hosted = hostStateLooks( {", "replace": "const hosted = ( ( a ) => ( { writes: [], unmapped: a.unmapped } ) )( {", "why": "no enclosing block is asked, so a drawn card hover is dropped" },
+	{ "file": "lib/fill-state-host.mjs", "find": "if ( ask.clash || ! instances", "replace": "if ( ! instances", "why": "cards asking different grounds are averaged to one" },
+	{ "file": "lib/fill-state-host.mjs", "find": "|| ! instances.every( ( n ) => ask.rows.some( ( r ) => r.node === refOf( flat[ n.index ] ) ) )", "replace": "", "why": "a card with no drawn hover takes the shared one" },
+	{ "file": "lib/fill-state-host.mjs", "find": "|| ! [ undefined, null, '' ].includes( node.attributes?.[ ask.write.attr ] ) ) {", "replace": ") {", "why": "a value the host already holds is overwritten" },
+	{ "file": "lib/fill-state.mjs", "find": "res = 'written' === through.status &&", "replace": "res = false &&", "why": "a colour drawn by inheritance is dropped" },
+	{ "file": "lib/fill-state-host.mjs", "find": "return widths.length > 0 && widths.every( ( w ) => colourAt( target.id, w ) === colourAt( t.id, w ) );", "replace": "return true;", "why": "a part in its own colour is recoloured" }
+]
