@@ -44,6 +44,9 @@ test( 'MUST FAIL: an unpaired control\'s hover, focus and pressed looks are comp
 	for ( const p of [ 'hover transform', 'hover background-color', 'focus color', 'active color' ] ) {
 		assert.ok( props.includes( p ), `${ p }: ${ props.join( ', ' ) }` );
 	}
+	// A scale moves no words, so only the property says it.
+	const grown = await rows( link( 'a:hover{transform:scale(1.1)}' ), link( '' ) );
+	assert.ok( grown.rows.some( ( r ) => 'hover transform' === r.prop ), JSON.stringify( grown.rows ) );
 	const press = await rows( link( 'a:active{color:#f00}' ), link( '' ) );
 	assert.deepEqual( press.rows.map( ( r ) => r.prop ).filter( ( p ) => p.endsWith( ' color' ) ), [ 'active color' ] );
 	const slow = await rows( link( 'a:hover{transform:translate(0,-2px)}' ), link( 'a{transition-duration:.6s}a:hover{transform:translate(0,-2px)}' ) );
