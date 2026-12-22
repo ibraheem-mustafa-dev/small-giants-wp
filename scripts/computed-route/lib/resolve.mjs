@@ -1148,6 +1148,20 @@ function resolveUnowned( input, ctx ) {
 		// min-width and min-height (sgs/cart triggerSize, a floor) holds the property's dimension under `width` or `height`.
 		const dimension = isSizeBox( schema[ attr ] ) ? /^(?:min-)?(width|height)$/.exec( short )?.[ 1 ] : null;
 		writes.push( { attr, value: Object.fromEntries( Object.entries( out ).map( ( [ t, v ] ) => [ t, dimension ? { [ dimension ]: v } : member ? { [ member ]: v } : boxed( v, t ) ] ) ), merge: 'deep' } );
+	} else if ( 'desktop' in out && narrowerTiersOf( ctx.db, block, attr ) ) {
+		// A one-value box with a `<name>Tier` partner: the desktop value stays in the setting, a narrower tier goes to the partner and only
+		// where it differs from the tier above, which an empty tier inherits.
+		writes.push( { attr, value: boxed( out.desktop, 'desktop' ), merge: isBox ? 'deep' : 'replace' } );
+		const tier = `${ attr }Tier`;
+		let above = out.desktop;
+		const narrower = {};
+		for ( const t of [ 'tablet', 'mobile' ].filter( ( x ) => x in out ) ) {
+			if ( JSON.stringify( out[ t ] ) !== JSON.stringify( above ) || undefined !== current[ tier ]?.[ t ] ) {
+				narrower[ t ] = boxed( out[ t ], t );
+			}
+			above = out[ t ];
+		}
+		Object.keys( narrower ).length && writes.push( { attr: tier, value: narrower, merge: 'deep' } );
 	} else {
 		const vals = [ ...new Set( Object.values( out ).map( ( v ) => JSON.stringify( v ) ) ) ];
 		if ( 1 !== vals.length || undefined === vals[ 0 ] ) {
@@ -1162,6 +1176,10 @@ function resolveUnowned( input, ctx ) {
 	}
 	return done( { writes: fluid?.accepted ? applyClamp( writes, fluid.declared, side ) : writes } );
 }
+
+// Whether a setting's tablet and mobile values are held by a `<name>Tier` object beside it (sgs/product-card cardPadding and
+// cardPaddingTier): the database marks the partner as a tier object with no CSS property of its own.
+const narrowerTiersOf = ( db, block, attr ) => 'tier_object' === db.prepare( 'SELECT tier_shape FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( block, `${ attr }Tier` )?.tier_shape;
 
 // The measured descendants one ancestor setting's paint reaches: the element paths the CALLER measured an open row of
 // this property on (ctx.measuredSlots, in the ancestor's own path space), that the ancestor's calibration shows this

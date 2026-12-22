@@ -24,6 +24,13 @@ test( 'container padding-top: one side of a box inside a tier object', () => {
 	assert.deepEqual( r.writes, [ { attr: 'padding', value: { mobile: { top: '56px' }, desktop: { top: '104px' } }, merge: 'deep' } ] );
 } );
 
+test( 'MUST FAIL: a box with a <name>Tier partner holds a narrower width in the partner, not a gap', () => {
+	const ask = ( perWidth, attributes = {} ) => resolve( { block: 'sgs/product-card', slot: 'body', prop: 'padding-top', perWidth, node: { name: 'sgs/product-card', attributes } },
+		{ db, snapshot, calibration: cal( { cardPadding: { slot: 'body', property: 'padding' } } ) } );
+	assert.deepEqual( ask( { 375: '12px', 768: '16px', 1440: '16px' } ).writes, [ { attr: 'cardPadding', value: { top: '16px' }, merge: 'deep' }, { attr: 'cardPaddingTier', value: { mobile: { top: '12px' } }, merge: 'deep' } ] );
+	assert.deepEqual( ask( { 375: '16px', 768: '16px', 1440: '16px' } ).writes, [ { attr: 'cardPadding', value: { top: '16px' }, merge: 'deep' } ] );
+} );
+
 test( 'logo width: one flat_sibling attribute per tier, a tier equal to the wider one is not written', () => {
 	const cals = cal( { width: { slot: '', property: 'width' }, widthTablet: { slot: '', property: 'width' }, widthMobile: { slot: '', property: 'width' } } );
 	const three = resolve( { block: 'sgs/responsive-logo', slot: '', prop: 'width', perWidth: { 1440: '200px', 768: '160px', 375: '120px' } }, { db, snapshot, calibration: cals } );

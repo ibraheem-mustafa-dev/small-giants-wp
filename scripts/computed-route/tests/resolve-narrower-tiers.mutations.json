@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/resolve.mjs",
+		"find": "} else if ( 'desktop' in out && narrowerTiersOf( ctx.db, block, attr ) ) {",
+		"replace": "} else if ( false ) {",
+		"why": "a box with a Tier partner is a gap at every width"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "if ( JSON.stringify( out[ t ] ) !== JSON.stringify( above ) || undefined !== current[ tier ]?.[ t ] ) {",
+		"replace": "if ( true ) {",
+		"why": "a tier equal to the one above is written"
+	}
+]
