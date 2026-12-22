@@ -168,7 +168,7 @@
 .sgs-cart--trigger-pill.sgs-cart--pill-count-bubble .sgs-cart__badge--visible {
 	display: inline-flex;
 	align-items: center;
-	align-content: center;
+	justify-content: center;
 }
 
 /* ── Per-breakpoint trigger style (triggerStyleTablet / triggerStyleMobile) ───
@@ -773,7 +773,7 @@
 	gap: 2px;
 	/* The words make the row a 48px tap area, centred in it, whatever line height they take. */
 	min-height: 48px;
-	justify-content: center;
+	align-content: center;
 }
 
 :where(.sgs-cart__panel) .sgs-cart__panel-gift-label {
