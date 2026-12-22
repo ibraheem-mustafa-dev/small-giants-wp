@@ -78,5 +78,6 @@
 	{"file": "lib/part-own-paint.mjs", "find": " || ( 'max-width' === property && '100%' === v )", "replace": "", "why": "a cap of the whole room counts as a cap"},
 	{"file": "lib/fill-part-look.mjs", "find": "'max-width': '100%' }[ property ]", "replace": "}[ property ]", "why": "nothing is written for a card the draft does not cap"},
 	{"file": "lib/part-own-paint.mjs", "find": "...inherited, ", "replace": "", "why": "the body's line height, inherited by every part, is not seen"},
-	{"file": "lib/part-own-paint.mjs", "find": "headingLevelOf( s, looks ) ?? ", "replace": "", "why": "a title that wears a heading look without the tag keeps the heading's letter spacing"}
+	{"file": "lib/part-own-paint.mjs", "find": "headingLevelOf( s, looks ) ?? ", "replace": "", "why": "a title that wears a heading look without the tag keeps the heading's letter spacing"},
+	{"file": "lib/part-own-paint.mjs", "find": " ?? declaredSelector( name, block, elements )", "replace": "", "why": "a part filed under its class name takes no site look"}
 ]

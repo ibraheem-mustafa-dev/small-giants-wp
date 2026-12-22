@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { blocksOn, defaultPaints, headingLevelOf, headingLooks, paints, reaches, sheetPaints, sitePaints, tagOf, withOwnPaint } from '../lib/part-own-paint.mjs';
+import { blocksOn, declaredSelector, defaultPaints, headingLevelOf, headingLooks, paints, reaches, sheetPaints, sitePaints, tagOf, withOwnPaint } from '../lib/part-own-paint.mjs';
 import { noSettingFor, primitive, readPart } from '../lib/fill-part-look.mjs';
 import { partResolver } from '../lib/part-look-resolve.mjs';
 
@@ -123,4 +123,12 @@ test( 'MUST FAIL: what every element inherits from the body, and the look a titl
 	assert.deepEqual( out.words.keepInitial, [ 'line-height' ] );
 	assert.equal( headingLevelOf( '.x__words', looks ), null );
 	assert.deepEqual( sitePaints( 'p', site, [ { fontFamily: 'x', textDecoration: 'underline' } ] ), [], 'negative control: a font and a decoration are not inherited paint of these' );
+} );
+
+test( 'MUST FAIL: a part filed under its class name, not its element name, still takes the site\'s look for its element', () => {
+	const elements = { panelTitle: { selector: '.sgs-x__panel-heading' } };
+	const looks = [ { classes: [ 'sgs-x__panel-heading' ], level: 'h2' } ];
+	const out = withOwnPaint( { parts: { 'panel-heading': { sameAs: 'heading' } }, block: 'sgs/x', elements, looks, site: [ { h2: { typography: { letterSpacing: '-0.015em' } } } ], sheet: () => [] } );
+	assert.deepEqual( out[ 'panel-heading' ].keepInitial, [ 'letter-spacing' ] );
+	assert.equal( declaredSelector( 'panel', 'sgs/x', elements ), null, 'negative control: a class that only starts alike is not the part\'s' );
 } );

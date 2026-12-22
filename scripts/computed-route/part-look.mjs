@@ -306,7 +306,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 		const short = loc.block.split( '/' )[ 1 ];
 		const liveOf = ( names ) => liveSelectorsFor( { parts: names, blockKey, table, map: liveMap, elements: blockKey ? null : blockElementsOf( REPO, short ), short, block: loc.block } );
 		// A draft value that paints nothing is a look wherever the block paints one of its own.
-		const ownPaint = ( parts ) => withOwnPaint( { parts, block: loc.block, selectors: liveOf( Object.keys( parts ) ).selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], rows: blockRowsOf, site: siteElements, body: siteBody, looks: headingLooks( REPO ), markup: markupOf( REPO, short ) } );
+		const ownPaint = ( parts ) => withOwnPaint( { parts, block: loc.block, selectors: liveOf( Object.keys( parts ) ).selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], rows: blockRowsOf, site: siteElements, body: siteBody, looks: headingLooks( REPO ), elements: blockElementsOf( REPO, short ), markup: markupOf( REPO, short ) } );
 		spec = { ...spec, parts: ownPaint( spec.parts ) };
 		const noDraft = entry.noDraft ? String( entry.noDraft ) : null;
 		log( `${ surface }: ${ noDraft ? `no draft page (${ noDraft })` : `reading ${ mainFile }${ also.length ? ` and ${ also.join( ', ' ) }` : '' }` }` );
