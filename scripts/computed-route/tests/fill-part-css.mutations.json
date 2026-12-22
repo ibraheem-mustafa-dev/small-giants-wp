@@ -85,7 +85,7 @@
 	},
 	{
 		"file": "lib/fill-part-css.mjs",
-		"find": "if ( ! sel.split( ', & ' ).every( ( x ) => safeCss( look.property, x, Object.values( written ) ) ) ) {",
+		"find": "if ( ! safeCss( look.property, sel, Object.values( written ) ) ) {",
 		"replace": "if ( false ) {",
 		"why": "an unsafe value is written"
 	},
@@ -295,8 +295,8 @@
 	},
 	{
 		"file": "lib/fill-part-css.mjs",
-		"find": "some( ( v ) => 'none' !== v ) ) ? sel.split",
-		"replace": "some( ( v ) => 'none' === v ) ) ? sel.split",
+		"find": "some( ( v ) => 'none' !== v ) ) ? `",
+		"replace": "some( ( v ) => 'none' === v ) ) ? `",
 		"why": "a part the block has put away is displayed"
 	},
 	{
@@ -346,12 +346,6 @@
 		"find": "first.sel === sel ? 'written-through-another-part'",
 		"replace": "true ? 'written-through-another-part'",
 		"why": "a look written on another element settles the row"
-	},
-	{
-		"file": "lib/fill-part-css.mjs",
-		"find": "return /::|\\([^)]*,/.test( sel ) || places.includes( root ) ? null : places.join( ', & ' );",
-		"replace": "return /::|\\([^)]*,/.test( sel ) || places.includes( root ) ? null : places[ 0 ];",
-		"why": "only the first place of a part is ruled"
 	},
 	{
 		"file": "lib/fill-part-css.mjs",

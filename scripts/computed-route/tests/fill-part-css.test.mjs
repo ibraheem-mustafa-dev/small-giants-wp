@@ -132,8 +132,7 @@ test( 'the selector is the named one, else the one class the part\'s settings pa
 	assert.equal( of( 'two' ), null );
 	assert.equal( of( 'row' ), null );
 	assert.equal( of( 'x', '.sgs-account .a > b' ), '.a > b' );
-	assert.equal( of( 'x', '.a, .b' ), '.a, & .b', 'every place of the part is ruled' );
-	assert.equal( of( 'x', '.a, .sgs-account' ), null );
+	assert.equal( of( 'x', '.a, .b' ), null );
 	assert.equal( of( 'x', '.a::before' ), null );
 	assert.equal( of( 'x', '.sgs-account' ), null );
 } );

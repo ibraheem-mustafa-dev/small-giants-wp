@@ -127,7 +127,7 @@ test( 'MUST FAIL: every selector named beyond the settings is one the writer tak
 		.filter( ( sel ) => 'string' === typeof sel && null === partSelector( { block, part, named: sel } ) ).map( ( sel ) => `${ block } ${ part }: ${ sel }` ) ) );
 	const { beyondSettings } = JSON.parse( fs.readFileSync( new URL( '../data/part-live-selectors.json', import.meta.url ) ) );
 	assert.deepEqual( refused( beyondSettings ), [] );
-	assert.deepEqual( refused( { 'sgs/x': { p: { selector: ':is(.a, .b) .c' }, q: { first: '.a, .b' }, r: '.a .b' } } ), [ 'sgs/x p: :is(.a, .b) .c' ] );
+	assert.deepEqual( refused( { 'sgs/x': { p: { selector: ':is(.a, .b) .c' }, q: { first: '.a, .b' }, r: '.a .b' } } ), [ 'sgs/x p: :is(.a, .b) .c', 'sgs/x q: .a, .b' ] );
 } );
 
 test( 'MUST FAIL: a look the first copy alone draws goes to the first copy, and an entry with no selector writes nothing else', () => {

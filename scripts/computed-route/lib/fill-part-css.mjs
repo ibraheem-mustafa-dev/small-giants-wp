@@ -147,9 +147,7 @@ export function partSelector( { db, block, part, named = null } ) {
 	const root = `.sgs-${ block.split( '/' ).pop() }`;
 	if ( named ) {
 		const sel = named.startsWith( `${ root } ` ) ? named.slice( root.length + 1 ) : named;
-		// A list of selectors names every place the live page draws the part: each is ruled. A comma inside brackets (`:is()`) is no list.
-		const places = sel.split( ',' ).map( ( x ) => x.trim() ).map( ( x ) => ( x.startsWith( `${ root } ` ) ? x.slice( root.length + 1 ) : x ) );
-		return /::|\([^)]*,/.test( sel ) || places.includes( root ) ? null : places.join( ', & ' );
+		return /[,]|::/.test( sel ) || sel === root ? null : sel;
 	}
 	const at = db.prepare( "SELECT DISTINCT p.part FROM setting_placements p JOIN block_attributes a ON a.block_slug = p.block_slug AND a.attr_name = p.setting WHERE p.block_slug = ? AND a.css_element = ? AND p.state = ''" ).all( block, part ).map( ( r ) => r.part );
 	return 1 === at.length && at[ 0 ].startsWith( `${ root.slice( 1 ) }__` ) && ! /\s/.test( at[ 0 ] ) ? `.${ at[ 0 ] }` : null;
@@ -213,7 +211,7 @@ export function lineDrawn( { property, looks, part, widthHeld, own } ) {
 const single = ( sel ) => sel.replace( /(\.[\w-]+)\1+(?![\w-])/g, '$1' );
 // A rule that says how an element is displayed leaves one the block has put away (the `hidden` attribute on the Edit link of an open form) put away:
 // Custom CSS stands above the block's own rule for that. `:where()` adds nothing to the rule's weight.
-export const unlessHidden = ( sel, props ) => ( props.some( ( d ) => 'display' === d.property && Object.values( d.values ).some( ( v ) => 'none' !== v ) ) ? sel.split( ', & ' ).map( ( x ) => `${ x }:where(:not([hidden]))` ).join( ', & ' ) : sel );
+export const unlessHidden = ( sel, props ) => ( props.some( ( d ) => 'display' === d.property && Object.values( d.values ).some( ( v ) => 'none' !== v ) ) ? `${ sel }:where(:not([hidden]))` : sel );
 
 // The rule that draws a drawing the draft carries beside a part's words (an arrow before "All orders", lib/fill-part-look-page.mjs `icon:mark`) on
 // a part the live block draws no mark for: a box of the drawing's size on the part's own class, before or after its words, painted in the part's
@@ -290,7 +288,7 @@ const alikeRules = ( rows, state ) => {
 	for ( const { sel, props, still } of [ ...rows ].sort( ( a, b ) => a.still - b.still ) ) {
 		const values = props.map( ( d ) => [ d.property, d.values ] ).sort( ( a, b ) => a[ 0 ].localeCompare( b[ 0 ] ) );
 		const key = JSON.stringify( [ still, values ] );
-		alike.set( key, { sels: [ ...( alike.get( key )?.sels || [] ), ...single( sel ).split( ', & ' ).map( ( x ) => `${ x }:${ state }` ) ], props: alike.get( key )?.props ?? props } );
+		alike.set( key, { sels: [ ...( alike.get( key )?.sels || [] ), `${ single( sel ) }:${ state }` ], props: alike.get( key )?.props ?? props } );
 	}
 	return [ ...alike.values() ].map( ( { sels, props } ) => groupText( [ { sel: sels.join( ', & ' ), props } ] ) );
 };
@@ -417,7 +415,7 @@ export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat
 				continue;
 			}
 			const written = Object.fromEntries( Object.entries( values ).map( ( [ w, v ] ) => [ w, tokenised( look.property, v, snapshot ).value ] ) );
-			if ( ! sel.split( ', & ' ).every( ( x ) => safeCss( look.property, x, Object.values( written ) ) ) ) {
+			if ( ! safeCss( look.property, sel, Object.values( written ) ) ) {
 				decline( look, 'unsafe-css' );
 				out.notes.push( `${ refOf( node ) } ${ block }: the ${ look.property } of ${ look.part } (${ sel }) is not written, because it cannot be stated as safe CSS` );
 				continue;
