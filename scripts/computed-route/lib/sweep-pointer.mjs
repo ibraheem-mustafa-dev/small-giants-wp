@@ -1,6 +1,7 @@
 // The hover, focus and pressed looks of every shown control on a page, paired with the draft's or not (tools/clone-ledger.mjs --visible, lib/sweep-visible.mjs):
 // what each changes and how the change is timed, read by the completeness check's own reader (lib/leftovers-visible.mjs::stateTimings), so one movement
-// written as `translate` or `transform` is one look. A control's looks are summed over what is inside it, since the two sides draw them on different layers.
+// written as `translate` or `transform` is one look. A control's looks are summed over what is inside its painted box, since the two sides draw them on different layers: the box
+// a stretched transparent link covers, and a wrapper drawn exactly where the control is (lib/sweep-visible.mjs::collectInPage stamps it, data-sweep-at).
 import { stateTimings } from './leftovers-visible.mjs';
 
 // A pointer hovers from the desktop tier; below it only focus and press are read.
@@ -26,7 +27,11 @@ export function lookOfTimings( timings ) {
 		if ( /^(?:border-\w+-color|outline-color|text-decoration-color)$/.test( t.name ) && words.has( `${ t.mode } ${ t.to }` ) ) {
 			continue;
 		}
-		const moved = t.movedTo && movement( t.movedTo ).map( ( v, i ) => round( v - movement( t.movedFrom )[ i ] ) );
+		const moved = t.movedTo && movement( t.movedTo ).map( ( v, i ) => ( t.inPaint && i < 2 ? 0 : round( v - movement( t.movedFrom )[ i ] ) ) );
+		// A shift measured where it is painted (the `painted` entries) is not said again by the property that carries it.
+		if ( t.inPaint && ! moved ) {
+			continue;
+		}
 		const to = moved ? moved.join( ',' ) : null !== px( t.to ) && null !== px( t.from ) ? `${ round( px( t.to ) - px( t.from ) ) }px` : t.to;
 		if ( moved && moved.every( ( v ) => ! v ) ) {
 			continue;
@@ -54,7 +59,7 @@ export async function pointerLooks( page, things, width, known = null, keepPoint
 			continue;
 		}
 		try {
-			t.looks = lookOfTimings( await stateTimings( page, `[data-sweep-c="${ t.c }"]`, { modes, detail: true, extra: EXTRA } ) );
+			t.looks = lookOfTimings( await stateTimings( page, `[data-sweep-c="${ t.c }"]`, { modes, detail: true, extra: EXTRA, ...( t.covers ? { at: `[data-sweep-at~="${ t.c }"]` } : {} ) } ) );
 		} catch ( e ) {
 			t.lookError = String( e.message || e ).split( '\n' )[ 0 ].slice( 0, 160 );
 		}

@@ -112,8 +112,9 @@ export function isShopWrite( method, url ) {
 }
 
 // Installs the cart answer on a page: the cart read is fulfilled with `n` items, a shop write is refused. Call before the page loads.
-export async function mockCartOn( page, n ) {
-	const body = JSON.stringify( cartMock( n ) );
+// `later`: the basket reads as empty until the returned function is called, so the page fills it where the draft does (on the act that opens it).
+export async function mockCartOn( page, n, { later = false } = {} ) {
+	let body = JSON.stringify( cartMock( later ? [] : n ) );
 	await page.route( ( u ) => /wc\/store\/|wc-ajax|rest_route=/.test( u.href ), ( route ) => {
 		const r = route.request();
 		if ( isCartRead( r.method(), r.url() ) ) {
@@ -121,4 +122,7 @@ export async function mockCartOn( page, n ) {
 		}
 		return isShopWrite( r.method(), r.url() ) ? route.abort( 'blockedbyclient' ) : route.continue();
 	} );
+	return () => {
+		body = JSON.stringify( cartMock( n ) );
+	};
 }

@@ -1,3 +1,4 @@
+import fs from 'fs';
 // What a visitor sees of a surface, compared draft against clone (tools/clone-ledger.mjs --visible, run by tools/sweep-matrix.mjs). The ledger's
 // targets are the elements the route knows; this reads the page instead: every element that paints, holds words, a picture or a control and is shown.
 // On a surface at rest that is everything inside its root; in an opened or changed state it is everything the state newly shows (an open basket panel,
@@ -98,9 +99,11 @@ export function collectInPage( { mode, root = null } ) {
 		}
 		return 'OPTION' === el.tagName ? '' : norm( [ ...el.childNodes ].filter( ( n ) => 3 === n.nodeType ).map( ( n ) => n.textContent ).join( ' ' ) );
 	};
+	// What an element says, for telling a changed one: a count's words may sit in a child of the element that paints it.
+	const said = ( el ) => ( el.children.length && el.textContent.trim().length <= 4 ? norm( el.textContent ) : ownText( el ) );
 	const signature = ( el ) => {
 		const r = el.getBoundingClientRect();
-		return [ el.tagName, ownText( el ), Math.round( r.left ), Math.round( r.top ), Math.round( r.width ), Math.round( r.height ), getComputedStyle( el ).backgroundColor ].join( '|' );
+		return [ el.tagName, said( el ), Math.round( r.left ), Math.round( r.top ), Math.round( r.width ), Math.round( r.height ), getComputedStyle( el ).backgroundColor ].join( '|' );
 	};
 	const inSvg = ( el ) => !! el.parentElement?.closest( 'svg' );
 	// Elements of open shadow trees are on the screen too.
@@ -110,7 +113,7 @@ export function collectInPage( { mode, root = null } ) {
 		const seen = new Map();
 		const signs = new Set();
 		everything().forEach( ( el ) => {
-			seen.set( el, ownText( el ) );
+			seen.set( el, said( el ) );
 			signs.add( signature( el ) );
 		} );
 		window.__sweepSeen = { seen, signs };
@@ -127,12 +130,30 @@ export function collectInPage( { mode, root = null } ) {
 		}
 		return false;
 	};
-	document.querySelectorAll( '[data-sweep-c]' ).forEach( ( e ) => e.removeAttribute( 'data-sweep-c' ) );
+	document.querySelectorAll( '[data-sweep-c], [data-sweep-at], [data-sweep-p]' ).forEach( ( e ) => [ 'data-sweep-c', 'data-sweep-at', 'data-sweep-p' ].forEach( ( a ) => e.removeAttribute( a ) ) );
+	const CONTROL = 'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button]';
+	// The element whose box a visitor sees as the control: the box a transparent link is stretched over (a card's link), and then every wrapper drawn exactly
+	// where that is which holds no other control (a button's block root). Null where the control's own box is it.
+	const paintedBox = ( el ) => {
+		const near = ( a, b, by ) => Math.abs( a.left - b.left ) <= by && Math.abs( a.top - b.top ) <= by && Math.abs( a.right - b.right ) <= by && Math.abs( a.bottom - b.bottom ) <= by;
+		const empty = ! el.textContent.trim() && ! el.querySelector( 'img, svg, video, canvas' ) && ! paintOf( getComputedStyle( el ), boxOf( el.getBoundingClientRect() ) );
+		let at = el;
+		const holder = el.offsetParent;
+		if ( empty && holder && holder !== document.body && /absolute|fixed/.test( getComputedStyle( el ).position ) ) {
+			const h = holder.getBoundingClientRect();
+			const inner = { left: h.left + holder.clientLeft, top: h.top + holder.clientTop, right: h.left + holder.clientLeft + holder.clientWidth, bottom: h.top + holder.clientTop + holder.clientHeight };
+			( near( el.getBoundingClientRect(), inner, 2 ) || near( el.getBoundingClientRect(), h, 2 ) ) && ( at = holder );
+		}
+		for ( let p = at.parentElement; p && p !== document.body && near( p.getBoundingClientRect(), at.getBoundingClientRect(), 1 ) && 1 === [ ...p.querySelectorAll( CONTROL ) ].filter( ( x ) => x.checkVisibility( { visibilityProperty: true } ) ).length && ! p.matches( CONTROL ); p = p.parentElement ) {
+			at = p;
+		}
+		return at === el ? null : at;
+	};
 	let list = everything();
 	if ( 'fresh' === mode ) {
 		const { seen, signs } = window.__sweepSeen ?? { seen: new Map(), signs: new Set() };
 		// A node a script drew again with the same words, box and ground is not new.
-		list = list.filter( ( el ) => ( seen.has( el ) ? seen.get( el ) !== ownText( el ) : ! signs.has( signature( el ) ) ) );
+		list = list.filter( ( el ) => ( seen.has( el ) ? seen.get( el ) !== said( el ) : ! signs.has( signature( el ) ) ) );
 	}
 	const foot = top && narrow ? top.getBoundingClientRect().bottom : null;
 	// A surface whose root the page does not draw has nothing of its own here.
@@ -167,6 +188,17 @@ export function collectInPage( { mode, root = null } ) {
 			const range = document.createRange();
 			range.selectNodeContents( el );
 			return boxOf( range.getBoundingClientRect() );
+		}
+		// A form field has no text node: its words stand where the field's alignment puts them, one line high.
+		if ( /^(?:INPUT|SELECT|TEXTAREA)$/.test( el.tagName ) ) {
+			const s = getComputedStyle( el );
+			const r = el.getBoundingClientRect();
+			g.font = `${ s.fontStyle } ${ s.fontWeight } ${ s.fontSize } ${ s.fontFamily }`;
+			const w = g.measureText( ownText( el ) ).width;
+			const [ left, right ] = [ r.left + parseFloat( s.borderLeftWidth ) + parseFloat( s.paddingLeft ), r.right - parseFloat( s.borderRightWidth ) - parseFloat( s.paddingRight ) ];
+			const x = 'center' === s.textAlign ? ( left + right - w ) / 2 : /right|end/.test( s.textAlign ) ? right - w : left;
+			const h = parseFloat( s.lineHeight ) || parseFloat( s.fontSize ) * 1.2;
+			return boxOf( new DOMRect( x, 'TEXTAREA' === el.tagName ? r.top : r.top + ( r.height - h ) / 2, w, h ) );
 		}
 		const nodes = [ ...el.childNodes ].filter( ( n ) => 3 === n.nodeType && n.textContent.trim() );
 		if ( ! nodes.length ) {
@@ -251,7 +283,14 @@ export function collectInPage( { mode, root = null } ) {
 			whole.add( el );
 		}
 		const picture = pictureOf( el, s, text );
-		const control = el.matches( 'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button]' );
+		if ( picture ) {
+			const r = el.getBoundingClientRect();
+			el.setAttribute( 'data-sweep-p', String( records.length ) );
+			picture.n = records.length;
+			picture.offset = { x: picture.box.x - r.left, y: picture.box.y - r.top, w: picture.box.w, h: picture.box.h };
+		}
+		const control = el.matches( CONTROL );
+		const covers = control ? paintedBox( el ) : null;
 		const paint = paintOf( s, box );
 		// The outline of the control that holds the keyboard focus is the focus ring.
 		paint?.outline && el.matches( ':focus-visible' ) && ( paint.outline.ring = true );
@@ -274,7 +313,10 @@ export function collectInPage( { mode, root = null } ) {
 		if ( words || picture || control || paint ) {
 			const c = control && ! el.disabled ? records.length : null;
 			null !== c && el.setAttribute( 'data-sweep-c', String( c ) );
-			records.push( { ...base, box, ...( null === c ? {} : { c } ), ...( words ? { words } : {} ), ...( picture ? { picture } : {} ), ...( control ? { control: true } : {} ), ...( paint ? { paint } : {} ) } );
+			covers && null !== c && covers.setAttribute( 'data-sweep-at', `${ covers.getAttribute( 'data-sweep-at' ) ?? '' } ${ c }`.trim() );
+			// A stretched link says nothing itself: it is named by what it covers, and stands where that does.
+			const stretched = covers && ! el.textContent.trim() ? { box: boxOf( covers.getBoundingClientRect() ), label: label || norm( covers.innerText ).slice( 0, 60 ) } : {};
+			records.push( { ...base, box, ...stretched, ...( covers ? { covers: true } : {} ), ...( null === c ? {} : { c } ), ...( words ? { words } : {} ), ...( picture ? { picture } : {} ), ...( control ? { control: true } : {} ), ...( paint ? { paint } : {} ) } );
 		}
 		// A layer a pseudo element paints (a label's ground, a divider, a dot): placed where its computed offsets put it.
 		for ( const q of [ '::before', '::after' ] ) {
@@ -295,7 +337,7 @@ export function collectInPage( { mode, root = null } ) {
 			}
 			const w = parseFloat( p.width ) + parseFloat( p.borderLeftWidth ) + parseFloat( p.borderRightWidth );
 			const h = parseFloat( p.height ) + parseFloat( p.borderTopWidth ) + parseFloat( p.borderBottomWidth );
-			const at = { x: r1( box.x + ( parseFloat( p.left ) || 0 ) ), y: r1( box.y + ( parseFloat( p.top ) || 0 ) ), w: r1( w ), h: r1( h ) };
+			const at = { x: r1( box.x + ( parseFloat( s.borderLeftWidth ) || 0 ) + ( parseFloat( p.left ) || 0 ) ), y: r1( box.y + ( parseFloat( s.borderTopWidth ) || 0 ) + ( parseFloat( p.top ) || 0 ) ), w: r1( w ), h: r1( h ) };
 			const layer = w >= 0.5 && h >= 0.5 ? paintOf( p, at ) : null;
 			layer && records.push( { ...base, ledger: [], tag: `${ base.tag }${ q }`, box: at, paint: layer, fade: Math.round( fade * Number( p.opacity ) * 100 ) / 100 } );
 		}
@@ -386,11 +428,12 @@ export function facetsOf( read ) {
 		}
 		const { x, y, w, h } = t.box;
 		const thin = ( w <= 3 || h <= 3 ) && p.bg && ! p.image;
-		const cover = w * h >= 0.9 * view.w * view.h && p.bg && p.bg[ 3 ] < 0.95;
+		// Translucent however it is made so: by its colour's alpha, or by opacity on it or above it.
+		const cover = w * h >= 0.9 * view.w * view.h && p.bg && p.bg[ 3 ] * ( t.fade ?? 1 ) < 0.95;
 		if ( thin ) {
 			out.push( { ...base, type: 'line', side: w >= h ? 'across' : 'down', box: t.box, colour: p.bg, thickness: Math.min( w, h ) } );
 		} else if ( ( p.bg || p.image || p.shadow ) && ! cover ) {
-			out.push( { ...base, type: 'fill', box: t.box, colour: p.bg, image: p.image, shadow: p.shadow, radius: p.radius } );
+			out.push( { ...base, type: 'fill', box: t.box, colour: p.bg, image: p.image, shadow: p.shadow, radius: p.radius, inset: p.borders.map( ( e ) => e?.w ?? 0 ) } );
 		}
 		if ( p.outline ) {
 			out.push( { ...base, type: 'outline', box: t.box, colour: p.outline.c, thickness: p.outline.w, radius: p.radius, style: p.outline.style, ring: !! p.outline.ring } );
@@ -416,7 +459,20 @@ export function facetsOf( read ) {
 		// The later layer is on top: it keeps what it paints and takes what it leaves clear from the one under it.
 		at.set( key, under ? { ...under, ...f, colour: f.colour ?? under.colour, image: f.image || under.image, shadow: f.shadow || under.shadow, ledger: [ ...new Set( [ ...under.ledger, ...f.ledger ] ) ] } : f );
 	}
-	const facets = [ ...at.values() ];
+	// A box with a shadow or lines and no ground of its own, and a ground painted exactly inside its lines (a later layer of it), are one painted thing.
+	const layers = [ ...at.values() ];
+	const within = ( f, g ) => 'fill' === g.type && g.i > f.i && g.colour && g.label === f.label && sameBox( g.box, { x: f.box.x + f.inset[ 3 ], y: f.box.y + f.inset[ 0 ], w: f.box.w - f.inset[ 1 ] - f.inset[ 3 ], h: f.box.h - f.inset[ 0 ] - f.inset[ 2 ] } );
+	const taken = new Set();
+	for ( const f of layers.filter( ( x ) => 'fill' === x.type && ! x.colour ) ) {
+		const g = layers.find( ( x ) => ! taken.has( x ) && within( f, x ) );
+		if ( g ) {
+			f.colour = g.colour;
+			f.image ||= g.image;
+			f.ledger = [ ...new Set( [ ...f.ledger, ...g.ledger ] ) ];
+			taken.add( g );
+		}
+	}
+	const facets = layers.filter( ( x ) => ! taken.has( x ) );
 	// A ground is what shows of it: a band an opaque ground drawn later covers from side to side, at its top or foot, is not seen.
 	for ( const f of facets.filter( ( x ) => 'fill' === x.type ) ) {
 		for ( const g of facets.filter( ( x ) => 'fill' === x.type && x.i > f.i && 1 === x.colour?.[ 3 ] && 1 === x.fade ) ) {
@@ -434,6 +490,7 @@ export function facetsOf( read ) {
 	return facets;
 }
 
+const sameBox = ( a, b ) => [ 'x', 'y', 'w', 'h' ].every( ( k ) => Math.abs( a[ k ] - b[ k ] ) <= 2 );
 const centre = ( b ) => [ b.x + b.w / 2, b.y + b.h / 2 ];
 const distance = ( a, b ) => Math.abs( centre( a.box )[ 0 ] - centre( b.box )[ 0 ] ) + Math.abs( centre( a.box )[ 1 ] - centre( b.box )[ 1 ] ) + 0.5 * ( Math.abs( a.box.w - b.box.w ) + Math.abs( a.box.h - b.box.h ) );
 const reach = ( f ) => ( 'line' === f.type ? 48 : Math.max( 40, 0.3 * ( f.box.w + f.box.h ) ) );
@@ -485,30 +542,92 @@ const OFF = { words: [ 2, 3 ], picture: [ 2, 1.5 ], control: [ 2, 2 ], fill: [ 2
 
 const lookOf = ( f ) => ( 'words' === f.type ? `${ f.text }` : 'picture' === f.type ? `${ f.box.w }x${ f.box.h }${ f.src ? ` ${ f.src }` : '' }` : f.colour !== undefined ? `${ colourText( f.colour ) }${ f.thickness ? ` ${ f.thickness }px` : '' }` : `${ f.box.w }x${ f.box.h }` );
 
-const apart = ( a, b ) => a.reduce( ( t, v, i ) => t + Math.abs( v - b[ i ] ), 0 ) / a.length;
-// The mean difference of two drawings (each 0 to 1, its own darkest and lightest) past which they are not the same picture.
-export const DRAWN_APART = 0.2;
-
-// In-page: each picture's drawing from a screenshot of the whole page: its ink box on a 12 by 12 grid, light against dark, scaled to its own range
-// (so a colour is the colour row's business). null where the box holds one flat tone.
-export async function drawingsInPage( [ shot, boxes, scroll ] ) {
-	const img = new Image();
-	img.src = `data:image/jpeg;base64,${ shot }`;
-	await img.decode();
-	const c = new OffscreenCanvas( 12, 12 );
-	const g = c.getContext( '2d', { willReadFrequently: true } );
-	return boxes.map( ( b ) => {
-		const [ x, y ] = [ b.x + scroll.x, b.y + scroll.y ];
-		if ( b.w < 4 || b.h < 4 || x < 0 || y < 0 || x + b.w > img.width || y + b.h > img.height ) {
-			return null;
+// The mean difference of two drawings (each pixel 0 to 1 between its own darkest and lightest, so a colour is the colour row's business) past which they are
+// not the same picture, after a 3 by 3 blur and at the best of a one pixel shift either way (two renderers place an edge a fraction of a pixel apart).
+export const DRAWN_APART = 0.15;
+export function drawnApart( a, b ) {
+	const blur = ( { w, h, px } ) => px.map( ( _, i ) => {
+		const [ x, y ] = [ i % w, Math.floor( i / w ) ];
+		let [ sum, n ] = [ 0, 0 ];
+		for ( let v = Math.max( 0, y - 1 ); v <= Math.min( h - 1, y + 1 ); v++ ) {
+			for ( let u = Math.max( 0, x - 1 ); u <= Math.min( w - 1, x + 1 ); u++ ) {
+				sum += px[ v * w + u ];
+				n++;
+			}
 		}
-		g.clearRect( 0, 0, 12, 12 );
-		g.drawImage( img, x, y, b.w, b.h, 0, 0, 12, 12 );
-		const d = g.getImageData( 0, 0, 12, 12 ).data;
-		const l = Array.from( { length: 144 }, ( _, i ) => 0.3 * d[ i * 4 ] + 0.59 * d[ i * 4 + 1 ] + 0.11 * d[ i * 4 + 2 ] );
-		const [ lo, hi ] = [ Math.min( ...l ), Math.max( ...l ) ];
-		return hi - lo < 24 ? null : l.map( ( v ) => Math.round( ( ( v - lo ) / ( hi - lo ) ) * 100 ) / 100 );
+		return sum / n;
 	} );
+	const [ p, q ] = [ blur( a ), blur( b ) ];
+	// Pixel of `b` at the place of `a`'s pixel, the two boxes stretched to one.
+	const at = ( x, y ) => q[ Math.max( 0, Math.min( b.h - 1, Math.round( ( ( y + 0.5 ) * b.h ) / a.h - 0.5 ) ) ) * b.w + Math.max( 0, Math.min( b.w - 1, Math.round( ( ( x + 0.5 ) * b.w ) / a.w - 0.5 ) ) ) ];
+	const shifts = [ -1, 0, 1 ];
+	return Math.min( ...shifts.flatMap( ( dy ) => shifts.map( ( dx ) => p.reduce( ( t, v, i ) => t + Math.abs( v - at( ( i % a.w ) + dx, Math.floor( i / a.w ) + dy ) ), 0 ) / p.length ) ) );
+}
+
+// In-page: brings picture `n` (data-sweep-p) into view and returns where its ink box then stands, with what was scrolled to put back; null where
+// it cannot be brought whole into the viewport.
+export function viewPictureInPage( [ n, offset ] ) {
+	const el = document.querySelector( `[data-sweep-p="${ n }"]` );
+	if ( ! el ) {
+		return null;
+	}
+	const scrolled = [];
+	for ( let e = el.parentElement; e; e = e.parentElement ) {
+		scrolled.push( [ e, e.scrollLeft, e.scrollTop ] );
+	}
+	const where = () => {
+		const r = el.getBoundingClientRect();
+		return { x: r.left + offset.x, y: r.top + offset.y, w: offset.w, h: offset.h };
+	};
+	// Whole on screen: inside the viewport and inside every box above it that scrolls or clips.
+	const inView = ( b ) => {
+		const within = ( r ) => b.x >= r.left - 1 && b.y >= r.top - 1 && b.x + b.w <= r.right + 1 && b.y + b.h <= r.bottom + 1;
+		for ( let e = el.parentElement; e && e !== document.body && e !== document.documentElement; e = e.parentElement ) {
+			const s = getComputedStyle( e );
+			if ( 'visible' !== s.overflowY && ! within( e.getBoundingClientRect() ) ) {
+				return false;
+			}
+		}
+		return b.x >= 0 && b.y >= 0 && b.x + b.w <= innerWidth && b.y + b.h <= innerHeight;
+	};
+	inView( where() ) || el.scrollIntoView( { block: 'center', inline: 'nearest', behavior: 'instant' } );
+	window.__sweepScrolled = scrolled;
+	const b = where();
+	return inView( b ) ? b : null;
+}
+export function unscrollInPage() {
+	( window.__sweepScrolled || [] ).forEach( ( [ e, x, y ] ) => {
+		e.scrollLeft !== x && e.scrollTo( { left: x, behavior: 'instant' } );
+		e.scrollTop !== y && e.scrollTo( { top: y, behavior: 'instant' } );
+	} );
+}
+
+// In-page: the drawing in a screenshot of an ink box and `pad` pixels round it (`at`: where the box stands in the screenshot): the ink as the pixels show
+// it, trimmed to what differs from a flat ground (a glyph does not stand mid-line, so its computed box is a pixel or more out), drawn at its own size:
+// { w, h, px } grey 0 to 1 between its darkest and lightest; null where it holds one flat tone.
+export async function drawingInPage( [ shot, at ] ) {
+	const img = new Image();
+	img.src = `data:image/png;base64,${ shot }`;
+	await img.decode();
+	const whole = new OffscreenCanvas( img.width, img.height ).getContext( '2d', { willReadFrequently: true } );
+	whole.drawImage( img, 0, 0 );
+	const grey = ( d, n ) => Array.from( { length: n }, ( _, i ) => 0.3 * d[ i * 4 ] + 0.59 * d[ i * 4 + 1 ] + 0.11 * d[ i * 4 + 2 ] );
+	const all = grey( whole.getImageData( 0, 0, img.width, img.height ).data, img.width * img.height );
+	const corners = [ 0, img.width - 1, img.width * ( img.height - 1 ), img.width * img.height - 1 ].map( ( i ) => all[ i ] );
+	let box = at;
+	if ( Math.max( ...corners ) - Math.min( ...corners ) < 8 ) {
+		const inked = all.map( ( v, i ) => ( Math.abs( v - corners[ 0 ] ) > 48 ? [ i % img.width, Math.floor( i / img.width ) ] : null ) ).filter( Boolean );
+		if ( inked.length ) {
+			const [ xs, ys ] = [ 0, 1 ].map( ( k ) => inked.map( ( p ) => p[ k ] ) );
+			box = { x: Math.min( ...xs ), y: Math.min( ...ys ), w: Math.max( ...xs ) - Math.min( ...xs ) + 1, h: Math.max( ...ys ) - Math.min( ...ys ) + 1 };
+		}
+	}
+	const [ w, h ] = [ Math.max( 1, Math.min( 48, Math.round( box.w ) ) ), Math.max( 1, Math.min( 48, Math.round( box.h ) ) ) ];
+	const g = new OffscreenCanvas( w, h ).getContext( '2d', { willReadFrequently: true } );
+	g.drawImage( img, box.x, box.y, box.w, box.h, 0, 0, w, h );
+	const l = grey( g.getImageData( 0, 0, w, h ).data, w * h );
+	const [ lo, hi ] = [ Math.min( ...l ), Math.max( ...l ) ];
+	return hi - lo < 24 ? null : { w, h, px: l.map( ( v ) => Math.round( ( ( v - lo ) / ( hi - lo ) ) * 100 ) / 100 ) };
 }
 
 // The differences of one paired facet: [ { prop, draft, live } ].
@@ -519,7 +638,9 @@ export function facetDiffs( d, l ) {
 	// Words are placed by where they start; anything else by its centre, so a size change is not also a move.
 	const [ a, b ] = 'words' === d.type ? [ [ d.box.x, d.box.y ], [ l.box.x, l.box.y ] ] : [ centre( d.box ), centre( l.box ) ];
 	const placed = ! d.inHolder && ! l.inHolder;
-	if ( placed && ( Math.abs( a[ 0 ] - b[ 0 ] ) > place || Math.abs( a[ 1 ] - b[ 1 ] ) > place ) ) {
+	// A box that starts where the draft's does has not moved, however its size differs.
+	const moved = Math.abs( d.box.x - l.box.x ) > 0.5 || Math.abs( d.box.y - l.box.y ) > 0.5;
+	if ( placed && moved && ( Math.abs( a[ 0 ] - b[ 0 ] ) > place || Math.abs( a[ 1 ] - b[ 1 ] ) > place ) ) {
 		add( 'position', `${ d.box.x },${ d.box.y }`, `${ l.box.x },${ l.box.y }` );
 	}
 	const length = 'line' === d.type ? ( 'across' === d.side ? 'w' : 'h' ) : null;
@@ -553,7 +674,7 @@ export function facetDiffs( d, l ) {
 	if ( 'control' !== d.type && ( d.effects ?? '' ) !== ( l.effects ?? '' ) ) {
 		add( 'effect', d.effects || 'none', l.effects || 'none' );
 	}
-	if ( 'picture' === d.type && d.drawing && l.drawing && apart( d.drawing, l.drawing ) > DRAWN_APART ) {
+	if ( 'picture' === d.type && d.drawing && l.drawing && drawnApart( d.drawing, l.drawing ) > DRAWN_APART ) {
 		add( 'drawing', 'as drawn', 'another picture or shape' );
 	}
 	if ( 'fill' === d.type ) {
@@ -608,6 +729,7 @@ export const RULE_ECHO = 'moved by one difference above it, which says how many 
 export const RULE_SAME_COLOUR = 'painted over the same colour, so nothing shows';
 export const RULE_TAP_AREA = 'a tap area paints nothing (the control\'s own words and ground are compared apart)';
 export const RULE_MOCK_BASKET = 'the clone\'s basket is a mock (Item 1, £5.00), so its item words are not the draft\'s';
+export const RULE_BARE_LINK = 'a link one side wraps round content both sides draw, with no look of its own: what is seen matches, only what a press does differs';
 export const RULE_ANOTHER_LAYER = 'the same look drawn on another layer: what is painted in that place matches';
 export const RULE_FOCUS_RING = 'the universal focus ring (house rule)';
 export const RULE_COVERED = 'a press or focus read of an element under the open basket panel, which a visitor cannot reach';
@@ -623,6 +745,14 @@ export function compareVisible( draft, live, { dim = null, mock = false } = {} )
 	const alone = ( f, what, all ) => rows.push( { type: f.type, what, label: f.label, draft: 'missing' === what ? lookOf( f ) : 'nothing', live: 'extra' === what ? lookOf( f ) : 'nothing', box: f.box, ...( f.outside ? { outside: true } : {} ), ...( f.ring ? { technical: RULE_FOCUS_RING } : unseen( f, all ) ? { technical: RULE_SAME_COLOUR } : {} ) } );
 	missing.forEach( ( f ) => alone( f, 'missing', df ) );
 	extra.forEach( ( f ) => alone( f, 'extra', lf ) );
+	// A control only one side has, lying exactly on a picture or words the two sides share and changing nothing under the pointer or a press, shows nothing.
+	const shared = ( f, side ) => pairs.some( ( p ) => [ 'picture', 'words', 'fill', 'control' ].includes( p[ side ].type ) && p[ side ] !== f && ( p[ side ].i === f.i || sameBox( p[ side ].box, f.box ) ) );
+	const bare = ( f ) => 'control' === f.type && ! Object.entries( f.looks ?? { unread: 1 } ).some( ( [ mode, l ] ) => 'focus' !== mode && Object.keys( l ).length );
+	rows.filter( ( r ) => 'control' === r.type && 'differs' !== r.what ).forEach( ( r ) => {
+		const side = 'missing' === r.what ? 0 : 1;
+		const f = ( side ? extra : missing ).find( ( x ) => 'control' === x.type && x.box === r.box );
+		f && bare( f ) && shared( f, side ) && ( r.technical = RULE_BARE_LINK );
+	} );
 	for ( const [ d, l ] of pairs ) {
 		for ( const r of facetDiffs( d, l ) ) {
 			const technical = /^focus outline/.test( r.prop ) ? RULE_FOCUS_RING : 'control' === d.type && ! /^(?:hover|focus|active) /.test( r.prop ) ? RULE_TAP_AREA : mock && 'words' === d.type && /^item \d+$|^£[\d.]+$/i.test( l.text ) ? RULE_MOCK_BASKET : null;
@@ -700,6 +830,9 @@ export const rowKey = ( r ) => JSON.stringify( [ r.type, r.what, r.label, r.prop
 // { draft, live } page reads (each holding __visible), `loose` counts the things that are in no ledger pair, on each side.
 // `lines`: a state whose mocked basket is to hold the draft's lines.
 export function visibleState( reads, widths, { mock = false, lines = false } = {} ) {
+	if ( process.env.SGS_SWEEP_DUMP ) {
+		fs.appendFileSync( process.env.SGS_SWEEP_DUMP, `${ JSON.stringify( { mock, lines, widths, reads: Object.fromEntries( widths.map( ( w ) => [ w, { lines: reads[ w ].lines, draft: { __visible: reads[ w ].draft.__visible, __act: reads[ w ].draft.__act }, live: { __visible: reads[ w ].live.__visible, __act: reads[ w ].live.__act } } ] ) ) } ) }\n` );
+	}
 	return Object.fromEntries( widths.map( ( w ) => {
 		const [ d, l ] = [ reads[ w ].draft.__visible, reads[ w ].live.__visible ];
 		const failed = [ [ 'draft', d ], [ 'live', l ] ].filter( ( [ , v ] ) => ! v || v.error );
@@ -848,10 +981,20 @@ const ELSEWHERE_LISTED = 40;
 // The matrix's three reading sections: `noticed` (visibleRows without a rule, and ledger hover-state rows), `technical`, `accepted`.
 export function noticedMarkdown( { noticed = [], hover = [], technical = [], accepted = [], rest = {} } ) {
 	const out = [ '## What a visitor would notice', '' ];
+	// One difference seen in several states or surfaces is one row, under the first, naming the others and every width.
+	const found = new Map();
+	const push = ( r, what, say ) => {
+		const had = found.get( what ) ?? found.set( what, { r: { ...r, widths: [ ...( r.widths || [] ) ] }, say, places: [] } ).get( what );
+		had.r.widths = [ ...new Set( [ ...had.r.widths, ...( r.widths || [] ) ] ) ].sort( ( a, b ) => a - b );
+		const place = `${ r.surface }, ${ r.state }`;
+		! had.places.includes( place ) && had.places.push( place );
+	};
+	noticed.filter( ( r ) => ! r.outside ).forEach( ( r ) => push( r, rowKey( r ), noticedLine ) );
+	hover.forEach( ( r ) => push( r, ledgerLine( { ...r, state: '', widths: [] } ), ledgerLine ) );
 	const groups = new Map();
-	const push = ( surface, state, line ) => ( groups.get( `${ surface }, ${ state }` ) ?? groups.set( `${ surface }, ${ state }`, [] ).get( `${ surface }, ${ state }` ) ).push( line );
-	noticed.filter( ( r ) => ! r.outside ).forEach( ( r ) => push( r.surface, r.state, noticedLine( r ) ) );
-	hover.forEach( ( r ) => push( r.surface, r.state, ledgerLine( r ) ) );
+	for ( const { r, say, places: [ first, ...others ] } of found.values() ) {
+		( groups.get( first ) ?? groups.set( first, [] ).get( first ) ).push( `${ say( r ) }${ others.length ? ` (also in ${ others.join( '; ' ) })` : '' }` );
+	}
 	groups.size || out.push( 'Nothing: every shown element is paired and looks the same.', '' );
 	for ( const [ name, lines ] of groups ) {
 		out.push( `### ${ name } (${ lines.length })`, '', ...lines, '' );

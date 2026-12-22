@@ -1,0 +1,21 @@
+[
+	{ "file": "lib/leftovers-visible.mjs", "find": "'border-right-width', ", "replace": "", "why": "a colour on a side with no line is a row" },
+	{ "file": "lib/leftovers-visible.mjs", "find": "|| unpainted( p, rest.get( key ).values, after.get( key ).values ) ) {", "replace": ") {", "why": "a line colour with no line is a row" },
+	{ "file": "lib/leftovers-visible.mjs", "find": "test( p ) && false === r.ink )", "replace": "test( p ) && false )", "why": "the colour of a box with no words is a row" },
+	{ "file": "lib/leftovers-visible.mjs", "find": "[ ...new Set( [ ...names, ...driven ] ) ]", "replace": "names", "why": "a custom property's movement loses its timing" },
+	{ "file": "lib/leftovers-visible.mjs", "find": "timing.inPaint = true;", "replace": "timing.inPaint = false;", "why": "padding and translate are two looks" },
+	{ "file": "lib/leftovers-visible.mjs", "find": "add( 'ground movement', r.ground, a?.ground, true );", "replace": "", "why": "a line only one side moves is hidden" },
+	{ "file": "lib/sweep-visible.mjs", "find": "( near( el.getBoundingClientRect(), inner, 2 ) || near( el.getBoundingClientRect(), h, 2 ) ) && ( at = holder );", "replace": "", "why": "a stretched link is read alone" },
+	{ "file": "lib/sweep-visible.mjs", "find": "1 === p.querySelectorAll( CONTROL ).length", "replace": "false", "why": "a button's moving wrapper is not read" },
+	{ "file": "lib/sweep-visible.mjs", "find": "p.bg[ 3 ] * ( t.fade ?? 1 ) < 0.95", "replace": "p.bg[ 3 ] < 0.95", "why": "an opacity dimming is an extra ground" },
+	{ "file": "lib/sweep-visible.mjs", "find": "const g = layers.find( ( x ) => ! taken.has( x ) && within( f, x ) );", "replace": "const g = null;", "why": "a ground inside its lines is another ground" },
+	{ "file": "lib/sweep-visible.mjs", "find": "f && bare( f ) && shared( f, side ) && ( r.technical = RULE_BARE_LINK );", "replace": "", "why": "a bare link is noticed" },
+	{ "file": "lib/sweep-visible.mjs", "find": "f && bare( f ) && shared( f, side )", "replace": "f && shared( f, side )", "why": "a link that answers the pointer is hidden" },
+	{ "file": "lib/sweep-visible.mjs", "find": "if ( /^(?:INPUT|SELECT|TEXTAREA)$/.test( el.tagName ) ) {", "replace": "if ( false ) {", "why": "a field's words are its box" },
+	{ "file": "lib/sweep-visible.mjs", "find": "inView( where() ) || el.scrollIntoView(", "replace": "true || el.scrollIntoView(", "why": "a picture low in a panel is not photographed" },
+	{ "file": "lib/sweep-visible.mjs", "find": "export const DRAWN_APART = 0.15;", "replace": "export const DRAWN_APART = 0.9;", "why": "another shape passes" },
+	{ "file": "lib/sweep-visible.mjs", "find": "noticed.filter( ( r ) => ! r.outside ).forEach( ( r ) => push( r, rowKey( r ), noticedLine ) );", "replace": "noticed.filter( ( r ) => ! r.outside ).forEach( ( r ) => push( r, `${ r.surface }${ rowKey( r ) }`, noticedLine ) );", "why": "one difference is a row per surface" },
+	{ "file": "lib/ledger-cart.mjs", "find": "cartMock( later ? [] : n )", "replace": "cartMock( n )", "why": "a basket to be filled by the act is full at load" },
+	{ "file": "lib/sweep-visible.mjs", "find": "].filter( ( x ) => x.checkVisibility( { visibilityProperty: true } ) ).length", "replace": "].length", "why": "a hidden panel's controls stop the wrapper being read" },
+	{ "file": "lib/sweep-visible.mjs", "find": "el.children.length && el.textContent.trim().length <= 4 ?", "replace": "false ?", "why": "a changed count is new on one side only" }
+]

@@ -92,8 +92,10 @@ export async function otherStructure( page, tree ) {
 }
 
 // The looks a state can change, and the channel a visitor sees each as.
-const LOOKS = [ 'translate', 'rotate', 'scale', 'transform', 'opacity', 'color', 'fill', 'stroke', 'background-color', 'background-image', 'background-position', 'background-size', 'border-top-color', 'border-bottom-color', 'border-left-color', 'border-right-color', 'border-top-width', 'border-bottom-width', 'border-left-width', 'box-shadow', 'filter', 'backdrop-filter', 'text-decoration-color', 'text-decoration-line', 'text-underline-offset', 'width', 'height', 'max-height', 'padding-left', 'padding-top', 'margin-left', 'letter-spacing', 'gap', 'border-top-left-radius', 'left', 'top', 'right', 'visibility', 'clip-path', 'grid-template-rows' ];
+const LOOKS = [ 'translate', 'rotate', 'scale', 'transform', 'opacity', 'color', 'fill', 'stroke', 'background-color', 'background-image', 'background-position', 'background-size', 'border-top-color', 'border-bottom-color', 'border-left-color', 'border-right-color', 'border-top-width', 'border-bottom-width', 'border-left-width', 'border-right-width', 'box-shadow', 'filter', 'backdrop-filter', 'text-decoration-color', 'text-decoration-line', 'text-underline-offset', 'width', 'height', 'max-height', 'padding-left', 'padding-top', 'margin-left', 'letter-spacing', 'gap', 'border-top-left-radius', 'left', 'top', 'right', 'visibility', 'clip-path', 'grid-template-rows' ];
 const MOVEMENT = [ 'translate', 'rotate', 'scale', 'transform' ];
+// The looks whose only painted effect on a box is where it is drawn: with `detail` that is measured (`painted`), whatever carries it.
+const SHIFTS = [ 'translate', 'transform', 'padding-left', 'padding-top', 'margin-left', 'left', 'top', 'right' ];
 const EASINGS = { ease: 'cubic-bezier(0.25, 0.1, 0.25, 1)', 'ease-in': 'cubic-bezier(0.42, 0, 1, 1)', 'ease-out': 'cubic-bezier(0, 0, 0.58, 1)', 'ease-in-out': 'cubic-bezier(0.42, 0, 0.58, 1)', linear: 'cubic-bezier(0, 0, 1, 1)' };
 const list = ( v ) => String( v ).split( /,(?![^(]*\))/ ).map( ( x ) => x.trim() );
 const seconds = ( v ) => ( /ms$/.test( v ) ? parseFloat( v ) / 1000 : parseFloat( v ) );
@@ -101,8 +103,20 @@ const curve = ( v ) => ( EASINGS[ v ] ?? v ).replace( /\s+/g, '' ).replace( /(^|
 const channel = ( p ) => ( MOVEMENT.includes( p ) ? 'transform' : p );
 const covers = ( listed, p ) => 'all' === listed || channel( listed ) === p || p.startsWith( `${ listed }-` ) || ( 'border-color' === listed && /^border-.*-color$/.test( p ) ) || ( 'border-width' === listed && /^border-.*-width$/.test( p ) ) || ( 'border-radius' === listed && p.includes( 'radius' ) );
 
+// Whether a change of `p` paints nothing: a line colour with no line, or a shadow that is clear before and none after (or the other way).
+const unpainted = ( p, from, to ) => {
+	if ( 'text-decoration-color' === p ) {
+		return 'none' === from[ 'text-decoration-line' ] && 'none' === to[ 'text-decoration-line' ];
+	}
+	if ( 'outline-color' === p ) {
+		return [ from, to ].every( ( v ) => 'none' === v[ 'outline-style' ] || '0px' === v[ 'outline-width' ] );
+	}
+	const clear = ( v ) => 'none' === v || ! list( v ).some( ( shadow ) => ! /rgba\([^)]*,\s*0\)|transparent/.test( shadow ) );
+	return 'box-shadow' === p && clear( from[ p ] ) && clear( to[ p ] );
+};
+
 // Every drawn box of the element (itself, what is inside it, its pseudo-elements): its looks and its transition lists.
-const looks = ( { q, names } ) => {
+const looks = ( { q, names, painted } ) => {
 	const root = document.querySelector( q );
 	const els = [ root, ...root.querySelectorAll( '*' ) ].slice( 0, 30 );
 	return els.flatMap( ( el, i ) => [ null, '::before', '::after' ].map( ( pseudo ) => {
@@ -110,8 +124,27 @@ const looks = ( { q, names } ) => {
 		if ( pseudo && [ 'none', 'normal' ].includes( s.content ) ) {
 			return null;
 		}
+		// What the element paints and where: its own words and picture (`content`), and its box where it has a ground, a line, a shadow or a ring (`ground`).
+		const rects = () => {
+			if ( ! painted || pseudo || el.parentElement?.closest( 'svg' ) || 'hidden' === s.visibility ) {
+				return {};
+			}
+			const of = ( r ) => [ r.left + r.width / 2, r.top + r.height / 2, r.width, r.height ];
+			const content = [ ...el.childNodes ].filter( ( n ) => 3 === n.nodeType && n.textContent.trim() ).map( ( n ) => {
+				const range = document.createRange();
+				range.selectNodeContents( n );
+				return of( range.getBoundingClientRect() );
+			} );
+			/^(?:img|svg|video|canvas|input|select|textarea)$/i.test( el.tagName ) && content.push( of( el.getBoundingClientRect() ) );
+			const clear = ( c ) => 'transparent' === c || /rgba\([^)]*,\s*0\)$|\/\s*0\)$/.test( c );
+			const ground = ! clear( s.backgroundColor ) || 'none' !== s.backgroundImage || 'none' !== s.boxShadow || ( 'none' !== s.outlineStyle && parseFloat( s.outlineWidth ) > 0 )
+				|| [ 'Top', 'Right', 'Bottom', 'Left' ].some( ( side ) => parseFloat( s[ `border${ side }Width` ] ) > 0 && ! clear( s[ `border${ side }Color` ] ) );
+			// Words or a drawn shape inside it, or a pseudo element's: what a colour change paints.
+			const ink = !! el.textContent.trim() || !! el.querySelector( 'svg' ) || 'svg' === el.tagName.toLowerCase() || [ '::before', '::after' ].some( ( q_ ) => ! [ 'none', 'normal' ].includes( getComputedStyle( el, q_ ).content ) );
+			return { content, ink, ...( ground ? { ground: of( el.getBoundingClientRect() ) } : {} ) };
+		};
 		const props = [ ...names, ...s.transitionProperty.split( ',' ).map( ( p ) => p.trim() ).filter( ( p ) => p.startsWith( '--' ) ) ];
-		return { key: `${ i }${ pseudo ?? '' }`, parent: els.indexOf( el.parentElement ), values: Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ).trim() ] ) ), lists: [ s.transitionProperty, s.transitionDuration, s.transitionDelay, s.transitionTimingFunction ] };
+		return { key: `${ i }${ pseudo ?? '' }`, parent: els.indexOf( el.parentElement ), ...rects(), values: Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ).trim() ] ) ), lists: [ s.transitionProperty, s.transitionDuration, s.transitionDelay, s.transitionTimingFunction ] };
 	} ).filter( Boolean ) );
 };
 
@@ -119,7 +152,7 @@ const looks = ( { q, names } ) => {
 // changed look (the movement properties are one look, `transform`). Forced through the DevTools protocol, so a hidden element is read too.
 // `detail` (the group sweep's pointer looks, lib/sweep-pointer.mjs): one entry per mode and change, each with its `mode`, the look's `from` and `to`
 // values and the movement properties' values; `extra` adds looks to compare.
-export async function stateTimings( page, q, { modes = [ 'hover', 'focus' ], detail = false, extra = [] } = {} ) {
+export async function stateTimings( page, q, { modes = [ 'hover', 'focus' ], detail = false, extra = [], at = q } = {} ) {
 	const cdp = await page.context().newCDPSession( page );
 	const out = new Map();
 	try {
@@ -140,7 +173,10 @@ export async function stateTimings( page, q, { modes = [ 'hover', 'focus' ], det
 				await cdp.send( 'CSS.forcePseudoState', { nodeId: id, forcedPseudoClasses: on ? classes : [] } );
 			}
 		};
-		const read = () => page.evaluate( looks, { q, names: [ ...LOOKS, ...extra ] } );
+		const names = [ ...LOOKS, ...extra ];
+		// Stillness takes the transition lists away, and a custom property that drives a movement is named only there: they are read first.
+		const driven = ( await page.evaluate( looks, { q: at, names: [] } ) ).flatMap( ( r ) => Object.keys( r.values ) );
+		const read = () => page.evaluate( looks, { q: at, names: [ ...new Set( [ ...names, ...driven ] ) ], painted: detail } );
 		for ( const mode of modes ) {
 			const held = await page.addStyleTag( { content: STILL } );
 			const rest = new Map( ( await read() ).map( ( r ) => [ r.key, r ] ) );
@@ -149,12 +185,13 @@ export async function stateTimings( page, q, { modes = [ 'hover', 'focus' ], det
 			await held.evaluate( ( el ) => el.remove() );
 			const timed = new Map( ( await read() ).map( ( r ) => [ r.key, r ] ) );
 			await force( mode, false );
+			const carried = [];
 			const changed = ( key, p ) => rest.has( key ) && after.has( key ) && rest.get( key ).values[ p ] !== after.get( key ).values[ p ];
 			for ( const [ key, r ] of rest ) {
 				for ( const p of Object.keys( r.values ) ) {
 					// A change the box only inherits is its parent's, and a border colour with no line paints nothing.
 					const side = /^border-(\w+)-color$/.exec( p )?.[ 1 ];
-					if ( p.startsWith( '--' ) || ! changed( key, p ) || ( /^(color|fill|stroke|letter-spacing|visibility)$/.test( p ) && r.parent >= 0 && changed( String( r.parent ), p ) ) || ( side && 0 === parseFloat( after.get( key ).values[ `border-${ side }-width` ] ) ) ) {
+					if ( p.startsWith( '--' ) || ! changed( key, p ) || ( /^(color|fill|stroke|letter-spacing|visibility)$/.test( p ) && r.parent >= 0 && changed( String( r.parent ), p ) ) || ( side && 0 === parseFloat( after.get( key ).values[ `border-${ side }-width` ] ) ) || ( /^(color|fill|stroke|letter-spacing|text-decoration-color)$/.test( p ) && false === r.ink ) || unpainted( p, rest.get( key ).values, after.get( key ).values ) ) {
 						continue;
 					}
 					const [ names, durations, delays, curves ] = ( timed.get( key )?.lists ?? r.lists ).map( list );
@@ -166,16 +203,49 @@ export async function stateTimings( page, q, { modes = [ 'hover', 'focus' ], det
 					if ( detail ) {
 						const of = ( m ) => Object.fromEntries( MOVEMENT.map( ( x ) => [ x, m.get( key ).values[ x ] ] ) );
 						Object.assign( timing, { mode, name: p, from: r.values[ p ], to: after.get( key ).values[ p ], ...( MOVEMENT.includes( p ) ? { movedFrom: of( rest ), movedTo: of( after ) } : {} ) } );
+						// A pseudo element's box cannot be measured, so its movement is read from its properties.
+						if ( SHIFTS.includes( p ) && ! key.includes( '::' ) ) {
+							timing.inPaint = true;
+							carried.push( timing );
+						}
 					}
 					const id = detail ? `${ mode } ${ key } ${ p }` : `${ key } ${ timing.property }`;
 					( ! out.get( id )?.duration ) && out.set( id, timing );
 				}
+			}
+			if ( detail ) {
+				paintedShifts( rest, after, carried ).forEach( ( t, i ) => out.set( `${ mode } painted ${ i }`, { ...t, mode } ) );
 			}
 		}
 	} finally {
 		await cdp.detach();
 	}
 	return [ ...out.values() ];
+}
+
+// How far what is painted moved between two reads (`looks` with `painted`), one entry per distance: the words and pictures (`transform`), and the
+// boxes with a ground, line or shadow (`ground movement`), timed as the properties that carried the move are.
+function paintedShifts( rest, after, carried ) {
+	const found = new Map();
+	const add = ( property, from, to, size ) => {
+		if ( ! from || ! to ) {
+			return;
+		}
+		const d = ( size ? [ 0, 1, 2, 3 ] : [ 0, 1 ] ).map( ( i ) => Math.round( to[ i ] - from[ i ] ) );
+		if ( d.every( ( v ) => ! v ) ) {
+			return;
+		}
+		const value = size ? d.join( ',' ) : `${ d.join( ',' ) },0,0,0`;
+		found.set( `${ property } ${ value }`, { property, to: value } );
+	};
+	for ( const [ key, r ] of rest ) {
+		const a = after.get( key );
+		r.content?.forEach( ( box, i ) => add( 'transform', box, a?.content?.[ i ], false ) );
+		// A box painted in only one of the two states has not moved: its ground's own change says it.
+		add( 'ground movement', r.ground, a?.ground, true );
+	}
+	const times = carried.length ? carried : [ { duration: 0, delay: 0, easing: '' } ];
+	return [ ...found.values() ].flatMap( ( f ) => times.map( ( { duration, delay, easing } ) => ( { ...f, name: 'painted', duration, delay, easing } ) ) );
 }
 
 // Whether every change the element makes is already timed as the draft's value says. null where the value cannot be compared.

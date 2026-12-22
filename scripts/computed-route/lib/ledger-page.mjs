@@ -9,7 +9,7 @@ import { applyStateRoute } from './state-route.mjs';
 import { primeLive } from '../../parity/lib/prime.mjs';
 import { settleAnimations, settleAfter } from '../../parity/lib/devtools.mjs';
 import { mockCartOn } from './ledger-cart.mjs';
-import { collectInPage, dimFitInPage, drawingsInPage, drawnBoxes } from './sweep-visible.mjs';
+import { collectInPage, dimFitInPage, drawingInPage, drawnBoxes, unscrollInPage, viewPictureInPage } from './sweep-visible.mjs';
 import { pointerLooks } from './sweep-pointer.mjs';
 
 // The look read on every element: the walker's list and the rest of what the eye sees (margins, offsets on every side, the
@@ -184,7 +184,8 @@ export async function readPage( browser, url, width, items, { settleMs = 1500, h
 			await primeLive( page, prime, url );
 		}
 		// `mockCart` (items): the page's cart read is answered in the browser and no shop write leaves it (lib/ledger-cart.mjs); nothing is written to the site.
-		mockCart && await mockCartOn( page, mockCart );
+		// The draft's own lines arrive when its act adds them; so must the clone's, or what that changes outside the panel (a header count) is new on one side only.
+		const fill = mockCart && await mockCartOn( page, mockCart, { later: !! ( visible && act && Array.isArray( mockCart ) ) } );
 		// A page that has not loaded in time is asked for once more: a machine shared with other runs stalls a load now and then, and one stalled load must not end a run of hundreds of reads.
 		await page.goto( url, { waitUntil: 'load', timeout: gotoMs } ).catch( ( e ) => {
 			if ( 'TimeoutError' !== e?.name ) {
@@ -215,6 +216,7 @@ export async function readPage( browser, url, width, items, { settleMs = 1500, h
 			before = await page.screenshot().catch( failed );
 		}
 		const scrolledFrom = before ? await page.evaluate( () => scrollY ) : 0;
+		fill && fill();
 		const acted = act ? await act( page ) : null;
 		if ( act ) {
 			await settleAnimations( page, { floor: actSettleMs, cap: 3000 } );
@@ -232,10 +234,17 @@ export async function readPage( browser, url, width, items, { settleMs = 1500, h
 				const scrolled = act && scrolledFrom !== await page.evaluate( () => scrollY ) && ! seen.things.some( ( t ) => t.box.w * t.box.h >= 0.9 * width * height );
 				const dim = act && before && ! scrolled ? await fit().catch( fit ) : null;
 				const pictures = seen.things.filter( ( t ) => t.picture && ! t.picture.inHolder );
-				if ( pictures.length ) {
-					// A whole long page as a lossless picture is more than the page can decode.
-					const draw = async () => page.evaluate( drawingsInPage, [ ( await page.screenshot( { fullPage: true, type: 'jpeg', quality: 92 } ) ).toString( 'base64' ), pictures.map( ( t ) => t.picture.box ), await page.evaluate( () => ( { x: scrollX, y: scrollY } ) ) ] );
-					( await draw().catch( draw ) ).forEach( ( d, i ) => ( pictures[ i ].picture.drawing = d ) );
+				// Each picture is photographed where it stands, brought into view: a picture of the whole page lays a fixed or scrolling panel out again.
+				for ( const t of pictures ) {
+					const box = await page.evaluate( viewPictureInPage, [ t.picture.n, t.picture.offset ] );
+					if ( box && box.w >= 4 && box.h >= 4 ) {
+						// The box and two pixels round it, inside the viewport.
+						const [ x, y ] = [ Math.max( 0, Math.floor( box.x ) - 2 ), Math.max( 0, Math.floor( box.y ) - 2 ) ];
+						const clip = { x, y, width: Math.min( width, Math.ceil( box.x + box.w ) + 2 ) - x, height: Math.min( height, Math.ceil( box.y + box.h ) + 2 ) - y };
+						const draw = async () => page.evaluate( drawingInPage, [ ( await page.screenshot( { clip } ) ).toString( 'base64' ), { x: box.x - x, y: box.y - y, w: box.w, h: box.h } ] );
+						t.picture.drawing = await draw().catch( draw );
+					}
+					await page.evaluate( unscrollInPage );
 				}
 				await pointerLooks( page, seen.things, width, visible.known, visible.keepPointer );
 				out.__visible = visibleFailed ? { error: visibleFailed, things: seen.things } : { ...seen, dim };
