@@ -1028,7 +1028,7 @@ export const LOOKS = [
 	// the computed text of what no family converts, less the offsets a layout places (left, top, right, bottom)
 	...[ ...RAW_PROPS ].filter( ( p ) => ! [ 'left', 'top', 'right', 'bottom' ].includes( p ) ).map( ( p ) => [ p, 'raw' ] ),
 ];
-export const COVERS = { 'border-width': [ 'border-width', 'border-top-width', 'border-bottom-width', 'border', 'border-top', 'border-bottom', 'border-top-style' ], 'border-style': [ 'border-style', 'border', 'border-top', 'border-bottom', 'border-top-style' ], 'border-color': [ 'border-color', 'border', 'border-top', 'border-bottom', 'border-top-style' ], padding: [ 'padding', 'padding-top' ], margin: [ 'margin', 'margin-top', 'margin-bottom' ] };
+export const COVERS = { 'border-width': [ 'border-width', 'border-top-width', 'border-bottom-width', 'border', 'border-top', 'border-bottom', 'border-top-style' ], 'border-style': [ 'border-style', 'border', 'border-top', 'border-bottom', 'border-top-style' ], 'border-color': [ 'border-color', 'border', 'border-top', 'border-bottom', 'border-top-style' ], padding: [ 'padding', 'padding-top' ], margin: [ 'margin', 'margin-top', 'margin-bottom' ], 'min-height': [ 'min-height', 'height' ] };
 const ZERO_BOX = ( v ) => v && 'object' === typeof v && SIDES.every( ( s ) => isZero( v[ s ] ) );
 
 // For a surface's located parts ({ part: { width: [ instance ] } }), a lookup of `at`, the draft elements a part was read from, and `shares`, the other parts read from any of them.
@@ -1036,6 +1036,23 @@ export function sharedParts( reads ) {
 	const ats = new Map( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, new Set( Object.values( byWidth ).flat().map( ( i ) => i.named ).filter( Boolean ) ) ] ) );
 	return ( part ) => ( { at: [ ...( ats.get( part ) || [] ) ], shares: [ ...ats ].filter( ( [ other, l ] ) => other !== part && [ ...l ].some( ( a ) => ats.get( part )?.has( a ) ) ).map( ( [ other ] ) => other ) } );
 }
+
+// The value `of( instance )` states per width where every copy of a part at that width states the same one, or null where none does.
+export function statedAcross( byWidth, of ) {
+	const out = {};
+	for ( const w of WIDTHS ) {
+		const said = [ ...new Set( ( byWidth?.[ w ] || [] ).map( ( i ) => clean( of( i ) ) ) ) ];
+		1 === said.length && said[ 0 ] && ( out[ w ] = said[ 0 ] );
+	}
+	return Object.keys( out ).length ? out : null;
+}
+
+// The height in px the draft states for a button or link (`height`, else `min-height`), per width: what the control is at least as tall as,
+// whatever line box and padding the clone gives it.
+export const controlHeight = ( byWidth ) => statedAcross( byWidth, ( i ) => {
+	const stated = [ 'decl:height', 'decl:min-height' ].map( ( p ) => String( i.styles?.[ p ] ?? '' ).trim() ).find( ( v ) => PX.test( v ) );
+	return [ 'button', 'a' ].includes( i.tag ) ? stated ?? '' : '';
+} );
 
 // The looks of a surface no setting of its block holds, for lib/fill-part-css.mjs: the build's own rows with the part's live selector, then
 // every look of the parts data/part-live-selectors.json `beyondSettings` names, whose settings do not reach that place (lib/part-look-beyond.mjs); a part written whole there has no second rule from its own rows.
@@ -1045,6 +1062,12 @@ export function cssLooksOf( { block, build, live = {}, beyond = {}, reads = {} }
 	const apart = apartFromHolder( reads );
 	const all = [
 		...Object.entries( beyond ).flatMap( ( [ part, entry ] ) => beyondLooks( { part, entry, reads, read: ( name, instances ) => noSettingFor( { block, part: name, partRows: [], instances, selector: null } ) } ).map( ( n ) => ( { block, ...n, ...where( part ) } ) ) ),
+		...Object.entries( reads ).flatMap( ( [ part, byWidth ] ) => [
+			[ 'min-height', controlHeight( byWidth ), { sized: true } ],
+			[ '--sgs-checkbox-size', statedAcross( byWidth, ( i ) => i.styles?.[ 'tick:size' ] ), { token: 'size' } ],
+			[ '--sgs-checkbox-gap', statedAcross( byWidth, ( i ) => i.styles?.[ 'tick:gap' ] ), { token: 'gap' } ],
+			[ 'margin', statedAcross( byWidth, ( i ) => i.styles?.[ 'tick:margin' ] ), { token: 'margin', inner: 'input[type="checkbox"]' } ],
+		].flatMap( ( [ property, draft, how ] ) => ( draft ? [ { block, part, selector: live[ part ] ?? null, property, draft, state: 'rest', ...how, ...where( part ) } ] : [] ) ) ),
 		...build.noSetting.filter( ( n ) => 'rest' === ( n.state ?? 'rest' ) && ! beyond[ n.part ]?.whole ).map( ( n ) => ( { ...n, ...where( n.part ), selector: live[ n.part ] ?? null } ) ),
 		...Object.entries( reads ).flatMap( ( [ part, byWidth ] ) => {
 			const mark = iconMarkOf( byWidth );

@@ -252,16 +252,41 @@ function spaceBetween( { pair, reads, w } ) {
 	return a ? { space: b.box.y - a.box.y - a.box.h, margins: num( a.styles?.[ 'margin-bottom' ] ) + num( b.styles?.[ 'margin-top' ] ) } : null;
 }
 
+// Whether the draft draws the second part straight after the first in one box, so the space between their boxes is the draft's own.
+function adjacent( { pair, reads, w } ) {
+	const b = at( reads, pair[ 1 ], w )[ 0 ];
+	const steps = String( b?.key ?? '' ).split( '>' );
+	const [ , tag, index ] = /^(.*):(\d+)$/.exec( steps.at( -1 ) ) ?? [];
+	const up = steps.slice( 0, -1 ).join( '>' );
+	return !! tag && at( reads, pair[ 0 ], w ).some( ( a ) => new RegExp( `^[a-z0-9-]+:${ Number( index ) - 1 }$` ).test( String( a.key ).slice( up.length + 1 ) ) && String( a.key ).startsWith( `${ up }>` ) );
+}
+
+// The gap the draft's holder part keeps between its rows, 0 where it keeps none, or null where it is not read.
+function gapOf( { part, reads, w } ) {
+	const holder = at( reads, part, w )[ 0 ];
+	return holder ? num( holder.styles?.[ 'row-gap' ] ) : null;
+}
+
 // The space between two parts that stand one under the other (a form's rows), where the block keeps another: the gap of their holder (less the margins,
-// which have settings of their own), or the margin of one of them (`as`), less the holder's gap (`base`: a number, or a pair of parts the draft spaces by it).
+// which have settings of their own), or the margin of one of them (`as`), less the holder's gap (`base`: a number, a pair of parts the draft spaces
+// by it, or `{ gapOf: part }`, the gap of that part, which a setting of the block writes). `neighbours`: only where the draft draws the two parts
+// straight after each other. `tol`: the difference from the block's own that is left alone.
 function stackOf( { layout, reads } ) {
 	const css = new Map();
 	const as = layout.as ?? 'gap';
 	for ( const w of WIDE ) {
+		if ( layout.neighbours && ! adjacent( { pair: layout.stack, reads, w } ) ) {
+			continue;
+		}
 		const got = spaceBetween( { pair: layout.stack, reads, w } );
-		const base = Array.isArray( layout.base ) ? spaceBetween( { pair: layout.base, reads, w } )?.space ?? null : layout.base ?? 0;
+		// The boxes' places are read to the pixel: where the element holding the two (`holder`) states the gap they stand at, that is the space.
+		const held = layout.holder ? gapOf( { part: layout.holder, reads, w } ) : null;
+		if ( got && null !== held && Math.abs( got.space - got.margins - held ) <= 1 ) {
+			got.space = held + got.margins;
+		}
+		const base = Array.isArray( layout.base ) ? spaceBetween( { pair: layout.base, reads, w } )?.space ?? null : layout.base?.gapOf ? gapOf( { part: layout.base.gapOf, reads, w } ) : layout.base ?? 0;
 		const space = ! got || null === base ? null : Math.round( got.space - ( 'gap' === as ? got.margins : base ) );
-		if ( null !== space && ( 'gap' !== as || space >= 0 ) && Math.abs( space - layout.own ) > TOL ) {
+		if ( null !== space && ( 'gap' !== as || space >= 0 ) && Math.abs( space - layout.own ) > ( layout.tol ?? TOL ) ) {
 			css.set( layout.root, { ...( css.get( layout.root ) || {} ), [ w ]: { [ as ]: px( space ) } } );
 		}
 	}

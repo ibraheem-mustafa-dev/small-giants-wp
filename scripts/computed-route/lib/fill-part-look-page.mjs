@@ -172,6 +172,10 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		return /[A-Za-z]/.test( t ) ? 'words' : 'any';
 	};
 	const ownText = ( el ) => [ ...el.childNodes ].some( ( n ) => 3 === n.nodeType && norm( n.textContent ) );
+	// The bare span the draft runtime puts around every `{{ value }}` (support.js, `sc-interp`) is no element of the draft. Where it is all its
+	// holder holds, a part located on it is the holder, which carries the looks the draft states for those words (a number's `min-width`).
+	const isHole = ( el ) => 'sc-interp' === el.getAttribute?.( 'class' ) && ! el.hasAttribute( 'data-dc-tpl' );
+	const lift = ( el ) => ( isHole( el ) && 1 === el.parentElement.children.length ? el.parentElement : el );
 	// Turned by at least half a degree: the angle of the element's own transform matrix.
 	const isTilted = ( el ) => {
 		const [ a, b ] = ( /^matrix\(([^)]+)\)/.exec( styleOf( el ).transform )?.[ 1 ] || '1,0' ).split( ',' ).map( Number );
@@ -619,7 +623,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 			return el;
 		}
 		if ( 'parent' === rel ) {
-			return el.parentElement;
+			return lift( el ).parentElement;
 		}
 		const deepen = ( e, on ) => {
 			let cur = e;
@@ -1141,6 +1145,18 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		const left = box( words ).left - box( el ).left - ( parseFloat( styleOf( el ).borderLeftWidth ) || 0 );
 		return left > 0 ? `${ Math.round( left * 10 ) / 10 }px` : '';
 	};
+	// The tick box a row or card draws: its size and the space its label leaves between the box and the words (`tick:size`, `tick:gap`),
+	// for an element that is the box's label or holds that label directly. '' for anything else, so a panel round many rows states none.
+	const tickOf = ( el ) => {
+		const boxes = [ ...el.querySelectorAll( 'input[type="checkbox"]' ) ].filter( shown );
+		const label = 1 === boxes.length ? boxes[ 0 ].closest( 'label' ) : null;
+		if ( ! label || ( label !== el && label.parentElement !== el ) ) {
+			return { size: '', gap: '', margin: '' };
+		}
+		const gap = styleOf( label ).columnGap;
+		// The box's own margin (a browser gives a tick box one) moves the words too, and the shared look takes it off.
+		return { size: `${ Math.round( box( boxes[ 0 ] ).width * 10 ) / 10 }px`, gap: /px$/.test( gap ) ? gap : '', margin: styleOf( boxes[ 0 ] ).margin };
+	};
 	// Whether a label's words sit above the field it labels ('true' or 'false'): the field it holds or names (`for`), its first words'
 	// box ending above the field's top. '' for an element that labels no field.
 	const labelAbove = ( el ) => {
@@ -1306,14 +1322,16 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		if ( ! loc ) {
 			continue;
 		}
-		const els = locate( loc, `p:${ name }` );
+		const found = locate( loc, `p:${ name }` );
+		const els = Object.assign( found.map( lift ), found.fallback ? { fallback: true } : {} );
+		found.forEach( ( el ) => standIns.has( el ) && standIns.add( lift( el ) ) );
 		out[ name ] = els.map( ( el ) => {
 			const stand = standIns.has( el );
 			const s = stand ? getComputedStyle( el, '::placeholder' ) : styleOf( el );
 			const r = box( el );
 			const pitch = loc.linePitch ? linePitch( el, els ) : '';
 			const hint = 'LABEL' === el.tagName ? norm( el.control?.getAttribute( 'placeholder' ) ) : '';
-			return { key: pathOf( el ), ...stampOf( el ), named: namedOf( el ), ...( els.fallback ? { fallback: true } : {} ), tag: el.tagName.toLowerCase(), ...( 'IMG' === el.tagName ? { src: el.getAttribute( 'src' ) ?? '' } : {} ), ...( 'A' === el.tagName ? { href: el.getAttribute( 'href' ) ?? '' } : {} ), ...( 'INPUT' === el.tagName && [ 'text', 'email', '' ].includes( el.getAttribute( 'type' ) || '' ) && el.value ? { value: el.value } : {} ), ...( hint ? { hint } : {} ), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, ...( isTilted( el ) ? { flat: flatOf( el, r ) } : {} ), styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': 'row' === loc.stackGap ? rowStackGap( el, els ) : loc.stackGap ? stackGap( el, els, 'alone' === loc.stackGap ) : '', 'stack:read': loc.stackGap || loc.holdsField ? 'true' : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'stack:gap-below': loc.stackGapBelow ? gapBelow( el ) : '', 'next:space': nextSpace( el ).space, 'next:key': nextSpace( el ).key, 'spread:width': loc.spread ? spreadWidth( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': loc.markInPadding ? markTextLeft( el ) : '', 'label:above': labelAbove( el ), 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '', 'border:cut': loc.cutsBorder ? borderCut( el ) : '', 'cut:below': loc.cutsBorder ? cutBelow( el ) : '', 'cut:ground': loc.cutGround ? cutGround( el ) : '', 'centre:top': loc.byCentre ? centreFrom( el, 'top' ) : '', 'centre:right': loc.byCentre ? centreFrom( el, 'right' ) : '', 'icon:mark': loc.iconMark ? iconMark( el ) : '', 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'normal:ratio': ( loc.keepInitial || [] ).includes( 'line-height' ) || otherFace( el ) ? normalRatio( el ) : '', 'keep:varies': ( loc.varies || [] ).join( ' ' ), 'sticky:below': loc.stickyBelow ? stickyBelowHeader( el ) : '', 'glyph:w': loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphInk ? String( loc.glyphInk ) : '', 'glyph:line': loc.glyphCross ? glyphInk( el ).line : '', 'glyph:cross': loc.glyphCross || '', 'glyph:stroke': loc.glyphStroke ? glyphStroke( el, loc.glyphStroke ) : '', ...( pitch ? { 'line-height': pitch, 'decl:line-height': '' } : {} ) } };
+			return { key: pathOf( el ), ...stampOf( el ), named: namedOf( el ), ...( els.fallback ? { fallback: true } : {} ), tag: el.tagName.toLowerCase(), ...( 'IMG' === el.tagName ? { src: el.getAttribute( 'src' ) ?? '' } : {} ), ...( 'A' === el.tagName ? { href: el.getAttribute( 'href' ) ?? '' } : {} ), ...( 'INPUT' === el.tagName && [ 'text', 'email', '' ].includes( el.getAttribute( 'type' ) || '' ) && el.value ? { value: el.value } : {} ), ...( hint ? { hint } : {} ), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, ...( isTilted( el ) ? { flat: flatOf( el, r ) } : {} ), styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': 'row' === loc.stackGap ? rowStackGap( el, els ) : loc.stackGap ? stackGap( el, els, 'alone' === loc.stackGap ) : '', 'stack:read': loc.stackGap || loc.holdsField ? 'true' : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'stack:gap-below': loc.stackGapBelow ? gapBelow( el ) : '', 'next:space': nextSpace( el ).space, 'next:key': nextSpace( el ).key, 'spread:width': loc.spread ? spreadWidth( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': loc.markInPadding ? markTextLeft( el ) : '', 'label:above': labelAbove( el ), 'tick:size': tickOf( el ).size, 'tick:gap': tickOf( el ).gap, 'tick:margin': tickOf( el ).margin, 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '', 'border:cut': loc.cutsBorder ? borderCut( el ) : '', 'cut:below': loc.cutsBorder ? cutBelow( el ) : '', 'cut:ground': loc.cutGround ? cutGround( el ) : '', 'centre:top': loc.byCentre ? centreFrom( el, 'top' ) : '', 'centre:right': loc.byCentre ? centreFrom( el, 'right' ) : '', 'icon:mark': loc.iconMark ? iconMark( el ) : '', 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'normal:ratio': ( loc.keepInitial || [] ).includes( 'line-height' ) || otherFace( el ) ? normalRatio( el ) : '', 'keep:varies': ( loc.varies || [] ).join( ' ' ), 'sticky:below': loc.stickyBelow ? stickyBelowHeader( el ) : '', 'glyph:w': loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphInk ? String( loc.glyphInk ) : '', 'glyph:line': loc.glyphCross ? glyphInk( el ).line : '', 'glyph:cross': loc.glyphCross || '', 'glyph:stroke': loc.glyphStroke ? glyphStroke( el, loc.glyphStroke ) : '', ...( pitch ? { 'line-height': pitch, 'decl:line-height': '' } : {} ) } };
 		} );
 	}
 	return out;

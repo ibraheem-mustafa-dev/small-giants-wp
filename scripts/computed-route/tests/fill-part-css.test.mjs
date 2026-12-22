@@ -114,9 +114,9 @@ test( 'layouts, margins, timings and looks the draft draws two ways stay unmappe
 	assert.equal( r.unmapped.length, 4 );
 } );
 
-test( 'two blocks of the kind, no Custom CSS setting, an unsafe value or a full page write nothing', () => {
+test( 'no block of the kind, no Custom CSS setting, an unsafe value or a full page write nothing', () => {
 	const l = [ look( 'pill', 'color', '#ff0000' ) ];
-	assert.equal( run( l, { more: [ { index: 1, name: 'sgs/account', parent: 0, targets: [] } ] } ).writes.length, 0 );
+	assert.equal( run( [ { ...l[ 0 ], block: 'sgs/other' } ] ).writes.length, 0 );
 	assert.equal( run( l, { db: dbOf( { css: false } ) } ).writes.length, 0 );
 	assert.equal( run( [ look( 'pill', 'font-family', 'x; } body { color: red' ) ] ).writes.length, 0 );
 	const full = run( l, { cap: 10 } );

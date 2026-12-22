@@ -34,9 +34,11 @@ const SIZED = new Set( [ 'width', 'min-width', 'max-width', 'height', 'min-heigh
 // The looks a part's hover or press may state (lib/part-look-hover-css.mjs), and the resting transition that goes with them.
 const HOVERED = new Set( [ 'background-color', 'color', 'border-color', 'box-shadow', 'text-decoration', 'transform', 'opacity' ] );
 const POINTED = new Set( [ 'hover', 'active' ] );
-const mayWrite = ( look ) => ( POINTED.has( look.state ) ? HOVERED.has( look.property ) : WRITES.includes( look.property ) || ( look.sized && SIZED.has( look.property ) ) || ( look.direct && 'transition' === look.property ) );
+// The tick box tokens a site opted in to the shared look draws by default (theme assets/css/choice-controls.css).
+const TICK_DEFAULTS = { size: '22px', gap: '10px', margin: '0px' };
+const mayWrite = ( look ) => !! look.token || ( POINTED.has( look.state ) ? HOVERED.has( look.property ) : WRITES.includes( look.property ) || ( look.sized && SIZED.has( look.property ) ) || ( look.direct && 'transition' === look.property ) );
 // A layout rule's properties (lib/fill-part-layout.mjs); every other property is refused.
-export const LAYOUT_WRITES = new Set( [ 'display', 'grid-template-columns', 'grid-auto-flow', 'grid-area', 'grid-column', 'gap', 'align-items', 'align-content', 'align-self', 'justify-self', 'justify-content', 'flex-direction', 'order', 'margin', 'margin-top', 'margin-bottom', 'margin-left', 'margin-right', 'width', 'height', 'position', 'overflow', 'clip-path', 'white-space', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-radius', 'background-color', 'padding', 'opacity' ] );
+export const LAYOUT_WRITES = new Set( [ 'display', 'grid-template-columns', 'grid-auto-flow', 'grid-area', 'grid-column', 'gap', 'row-gap', 'align-items', 'align-content', 'align-self', 'justify-self', 'justify-content', 'flex-direction', 'order', 'margin', 'margin-top', 'margin-bottom', 'margin-left', 'margin-right', 'width', 'height', 'position', 'overflow', 'clip-path', 'white-space', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-radius', 'background-color', 'padding', 'opacity' ] );
 const TIER = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 const CORNERS = [ 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ];
@@ -321,7 +323,7 @@ export function layoutProps( { sel, css } ) {
 // looks: [ { surface, block, part, selector (the named live selector or null), property, draft: { width: value }, conflicts, beyond } ]
 // (lib/fill-part-look-modes.mjs `cssLooks`). layouts: [ { surface, block, rules: [ { sel, css: { width: { property: value } } } ] } ] (`layouts`, from
 // lib/fill-part-layout.mjs), written after the looks and under the same cap. Returns { writes, unmapped, answered, gaps, rules, notes, bytes }.
-export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat, refOf, reads, db, snapshot = null, unmapped, cap = Infinity, sheet = sheetOf, markup = ( block ) => markupOf( REPO, block.split( '/' ).pop() ) } ) {
+export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat, refOf, reads, db, snapshot = null, unmapped, cap = Infinity, draws = () => true, sheet = sheetOf, markup = ( block ) => markupOf( REPO, block.split( '/' ).pop() ) } ) {
 	const out = { writes: [], unmapped, answered: [], gaps: [], rules: [], notes: [], bytes: 0 };
 	const byBlock = new Map();
 	looks.forEach( ( l ) => byBlock.set( l.block, [ ...( byBlock.get( l.block ) || [] ), l ] ) );
@@ -334,12 +336,15 @@ export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat
 	};
 	for ( const [ block, list ] of byBlock ) {
 		const recs = nodes.filter( ( n ) => n.name === block );
-		if ( 1 !== recs.length || ! db.prepare( "SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = 'sgsCustomCss'" ).get( block ) ) {
-			list.forEach( ( l ) => decline( l, 1 !== recs.length ? 'blocks-on-surface' : 'no-custom-css-setting' ) );
+		if ( ! recs.length || ! db.prepare( "SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = 'sgsCustomCss'" ).get( block ) ) {
+			list.forEach( ( l ) => decline( l, recs.length ? 'no-custom-css-setting' : 'no-block-on-surface' ) );
 			continue;
 		}
-		const rec = recs[ 0 ];
+		// The draft draws one look for the surface, so every block of the kind takes it; a look of a part only some blocks draw (`draws`: a header's
+		// pill button beside its icon button) goes to those.
+		for ( const rec of recs ) {
 		const node = flat[ rec.index ];
+		const drawnHere = list.filter( ( l ) => draws( l, node.attributes || {} ) );
 		const roots = textRound( { rec, nodes, reads } );
 		const statedOn = ( cls ) => ( cls ? stated( sheet( block ), cls ) : {} );
 		const taken = new Map();
@@ -349,7 +354,7 @@ export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat
 		const presses = new Map();
 		const rows = [];
 		const icons = [];
-		for ( const look of list ) {
+		for ( const look of drawnHere ) {
 			if ( ICON_MARK === look.property ) {
 				const sel = partSelector( { db, block, part: look.part, named: look.selector } );
 				const cls = /\.([\w-]+)$/.exec( sel ?? '' )?.[ 1 ];
@@ -368,7 +373,9 @@ export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat
 				}
 				continue;
 			}
-			const sel = mayWrite( look ) && ! look.conflicts?.length ? partSelector( { db, block, part: look.part, named: look.selector } ) : null;
+			const row = mayWrite( look ) && ! look.conflicts?.length ? partSelector( { db, block, part: look.part, named: look.selector } ) : null;
+			// A look of an element inside the part (the tick box of its row).
+			const sel = row && look.inner ? `${ row } ${ look.inner }` : row;
 			const cls = sel ? /\.([\w-]+)$/.exec( sel )?.[ 1 ] ?? null : null;
 			const values = Object.fromEntries( Object.entries( look.draft || {} ).map( ( [ w, v ] ) => [ w, cssValue( look.property, v ) ] ).filter( ( [ , v ] ) => null !== v ) );
 			const keys = [ sel, ...( look.at || [] ) ].map( ( k ) => `${ look.beyond ? sel : '' } ${ k } ${ look.property } ${ POINTED.has( look.state ) ? look.state : '' }` );
@@ -387,7 +394,16 @@ export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat
 			// A part beside another (`like`) has settings of its own for some looks; every other part beyond the settings is reached only by those of a
 			// part read from the same draft element that the block draws as the same live element (an order's card and its row).
 			const twins = look.beyond && ! look.direct ? ( look.shares || [] ).filter( ( p ) => partSelector( { db, block, part: p, named: list.find( ( l ) => l.part === p && ! l.beyond )?.selector ?? null } ) === sel ) : [];
-			const held = look.like ? placedBy( db, block, [ look.part ] ) : look.beyond ? placedBy( db, block, twins ) : new Set( [ ...( cls ? placedOn( db, block, cls ) : [] ), ...placedBy( db, block, [ look.part, ...( look.shares || [] ) ] ) ] );
+			// No setting of the part paints its tick box.
+			const held = look.token ? new Set() : look.like ? placedBy( db, block, [ look.part ] ) : look.beyond ? placedBy( db, block, twins ) : new Set( [ ...( cls ? placedOn( db, block, cls ) : [] ), ...placedBy( db, block, [ look.part, ...( look.shares || [] ) ] ) ] );
+			// A tick box look is the site's own token: a part writes it only where its draft differs from the token, on a site that uses the shared look.
+			if ( look.token ) {
+				const site = snapshot?.choice ? snapshot.choice[ look.token ] ?? TICK_DEFAULTS[ look.token ] : null;
+				if ( ! site || Object.values( values ).every( ( v ) => v === site ) ) {
+					decline( look, site ? 'equal-to-block' : 'site-without-tick-box-tokens' );
+					continue;
+				}
+			}
 			if ( ( COVERS[ look.property ] || [ look.property ] ).some( ( p ) => held.has( p ) ) ) {
 				const names = holders( db, block, look.beyond || look.like ? null : cls, look.like ? [ look.part ] : look.beyond ? twins : [ look.part, ...( look.shares || [] ) ], COVERS[ look.property ] || [ look.property ] );
 				const saved = names.split( ', ' ).map( ( n ) => node.attributes?.[ n ] ).filter( ( v ) => undefined !== v && '' !== v );
@@ -409,8 +425,8 @@ export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat
 			}
 			keys.forEach( ( k ) => taken.set( k, { look, sel } ) );
 			const own = cls ? stated( sheet( block ), cls ) : {};
-			const line = look.direct || lineDrawn( { property: look.property, looks: list.filter( ( l ) => !! l.beyond === !! look.beyond ), part: look.part, widthHeld: held.has( 'border-width' ), own } );
-			if ( ! line || ( ! look.direct && ! needed( { property: look.property, values, own, roots, apart: look.apart } ) ) ) {
+			const line = look.direct || look.token || lineDrawn( { property: look.property, looks: list.filter( ( l ) => !! l.beyond === !! look.beyond ), part: look.part, widthHeld: held.has( 'border-width' ), own } );
+			if ( ! line || ( ! look.direct && ! look.token && ! needed( { property: look.property, values, own, roots, apart: look.apart } ) ) ) {
 				decline( look, line ? 'equal-to-block' : 'no-line' );
 				continue;
 			}
@@ -463,9 +479,9 @@ export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat
 		const bytes = sentBytes( all );
 		if ( out.bytes + bytes > cap ) {
 			out.notes.push( `${ refOf( node ) } ${ block }: ${ bytes } bytes of part looks no setting holds would pass the page's Custom CSS cap, so none is written` );
-			list.forEach( ( l ) => decline( l, 'over-the-css-cap' ) );
-			out.gaps = out.gaps.filter( ( g ) => g.block !== block );
-			out.rules = out.rules.filter( ( r ) => r.block !== block );
+			drawnHere.forEach( ( l ) => decline( l, 'over-the-css-cap' ) );
+			out.gaps = out.gaps.filter( ( g ) => g.node !== refOf( node ) );
+			out.rules = out.rules.filter( ( r ) => r.node !== refOf( node ) );
 			continue;
 		}
 		for ( const x of scopedCssPuts( node, { css: all, index: rec.index, why: 'part looks', label: 'Part looks no setting holds' } ) ) {
@@ -478,6 +494,7 @@ export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat
 		out.unmapped.filter( done ).forEach( ( u ) => out.answered.push( { ...answer( u, WIDTHS ), settledDetail: `lib/fill-part-css.mjs wrote it as Custom CSS on ${ rows.find( ( r ) => r.look.part === u.slot ).sel } (was: ${ u.reason })` } ) );
 		out.unmapped = out.unmapped.filter( ( u ) => ! done( u ) );
 		out.notes.push( `${ refOf( node ) } ${ block }: ${ rows.length } look${ 1 === rows.length ? '' : 's' } of ${ partCount } part${ 1 === partCount ? '' : 's' } no setting holds${ placing.length ? `, and the arrangement of ${ placing.length } of its parts` : '' }, written in Additional CSS (${ bytes } bytes)` );
+		}
 	}
 	// Every row still open names why its look was not written; one the block already paints is settled.
 	const still = [];

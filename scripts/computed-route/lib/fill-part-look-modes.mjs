@@ -27,7 +27,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setAttr } from './tree.mjs';
-import { instancePlan } from './part-look-instances.mjs';
+import { blockDraws, instancePlan, ownersOfPart } from './part-look-instances.mjs';
 import { pathReader, settingPaths } from './fill-unread.mjs';
 import { longhandsOf, paintedProps } from './css-families.mjs';
 import { LOOSE } from './resolve.mjs';
@@ -316,6 +316,28 @@ export const settingType = ( db ) => ( block, attr ) => db.prepare( 'SELECT attr
 // Whether the framework database holds a setting of a block (block_attributes, FP-1): WooCommerce's own blocks carry the framework's
 // extension settings (the chips' sgsChipCountPill, the cart's sgsFieldLabelPosition) that no SGS block.json lists.
 export const settingDeclared = ( db ) => ( block, attr ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( block, attr );
+
+// Whether a block draws the part of a look (`draws( look, attributes )`, look: { surface, block, part }): every block does, except where the
+// surface's locator group names an owner for the part's anchor (lib/part-look-instances.mjs::ownersOfPart: the pill button's padding goes to
+// the pill, never to the icon button beside it).
+export function drawsLook( { db, locators = readLocators() } ) {
+	const groups = new Map();
+	return ( look, attrs ) => {
+		const key = `${ look.surface } ${ look.block }`;
+		groups.has( key ) || groups.set( key, instanceOfLocators( { locators, db } )( look.surface, look.block ) );
+		const group = groups.get( key );
+		const own = group ? ownersOfPart( group.spec, group.owners, look.part ) : [];
+		const defaults = Object.fromEntries( ( group?.rows || [] ).filter( ( r ) => null !== r.default_value && undefined !== r.default_value ).map( ( r ) => [ r.attr_name, parsed( r.default_value ) ] ) );
+		return ! own.length || own.some( ( o ) => blockDraws( attrs, group.owners[ o ], defaults ) );
+	};
+}
+const parsed = ( s ) => {
+	try {
+		return JSON.parse( s );
+	} catch {
+		return s;
+	}
+};
 
 // Runs part-look's draft read for the surfaces this Fill surface reads and writes their mode rules (modeWrites). o: { client, repo,
 // entry (the surface's surfaces.json entry), nodes, flat, refOf, db (settings are checked in it; attrExists overrides), out (part-look's report folder), log, run

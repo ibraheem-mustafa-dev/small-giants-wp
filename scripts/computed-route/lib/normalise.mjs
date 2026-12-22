@@ -225,6 +225,8 @@ export function loadSnapshot( file ) {
 	const len = ( list, key ) => ( list || [] ).map( ( t ) => ( { slug: t.slug, px: toPx( t[ key ] ) } ) ).filter( ( t ) => null !== t.px );
 	return {
 		roles: s.custom?.colourRoles || {},
+		// The site's tick box tokens (`settings.custom.choiceControls`), null where it states none.
+		choice: s.custom?.choiceControls || null,
 		palette: ( s.color?.palette || [] ).map( ( t ) => ( { slug: t.slug, colour: parseColour( t.color ) } ) ).filter( ( t ) => t.colour ),
 		spacing: len( s.spacing?.spacingSizes, 'size' ),
 		fontSizes: len( s.typography?.fontSizes, 'size' ),

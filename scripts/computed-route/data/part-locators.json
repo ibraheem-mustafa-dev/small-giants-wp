@@ -2627,6 +2627,7 @@
 						}
 					}
 				},
+				"itemInfo": { "from": "lines", "match": { "ownText": true, "text": "words", "control": false, "upper": false, "square": false, "notInside": { "square": true, "inAnchor": "lines" } }, "perRoot": true, "pick": { "index": 0 }, "rel": "parent" },
 				"item-name": {
 					"from": "lines",
 					"match": {

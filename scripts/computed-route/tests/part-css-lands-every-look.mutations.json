@@ -1,0 +1,86 @@
+[
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "for ( const rec of recs ) {",
+		"replace": "for ( const rec of recs.slice( 0, 1 ) ) {",
+		"why": "only the first block of the kind is written"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "list.filter( ( l ) => draws( l, node.attributes || {} ) )",
+		"replace": "list",
+		"why": "a part only one block draws goes to both"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "Object.values( values ).every( ( v ) => v === site )",
+		"replace": "false",
+		"why": "a tick box at the site token is written again"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "if ( look.token ) {",
+		"replace": "if ( false ) {",
+		"why": "a site without the shared look takes the token"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "[ 'button', 'a' ].includes( i.tag ) ? stated ?? '' : ''",
+		"replace": "stated ?? ''",
+		"why": "a box that is no control is floored"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "'min-height': [ 'min-height', 'height' ]",
+		"replace": "'min-height': [ 'min-height' ]",
+		"why": "a height setting no longer holds the control's height"
+	},
+	{
+		"file": "lib/fill-part-layout.mjs",
+		"find": "if ( layout.neighbours && ! adjacent(",
+		"replace": "if ( false && ! adjacent(",
+		"why": "the space over a part standing between is written"
+	},
+	{
+		"file": "lib/fill-part-layout.mjs",
+		"find": "layout.base?.gapOf ? gapOf(",
+		"replace": "false ? gapOf(",
+		"why": "the holder's gap is counted twice"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "isHole( el ) && 1 === el.parentElement.children.length ? el.parentElement : el",
+		"replace": "el",
+		"why": "a part is read from the runtime's span"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "return lift( el ).parentElement;",
+		"replace": "return el.parentElement;",
+		"why": "a part's holder is the number's own element"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "row && look.inner ? `${ row } ${ look.inner }` : row",
+		"replace": "row",
+		"why": "the box's margin lands on its row"
+	},
+	{
+		"file": "lib/fill-part-layout.mjs",
+		"find": "got.space = held + got.margins;",
+		"replace": "",
+		"why": "a box rounding becomes the gap"
+	},
+	{
+		"file": "lib/part-look-run.mjs",
+		"find": "'error' === f.status || 'loading' === f.status",
+		"replace": "false",
+		"why": "a stand-in font is read"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "look.token ? new Set() : look.like",
+		"replace": "look.like",
+		"why": "the card's margin setting is taken to paint its tick box"
+	}
+]

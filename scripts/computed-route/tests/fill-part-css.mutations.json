@@ -1,12 +1,6 @@
 [
 	{
 		"file": "lib/fill-part-css.mjs",
-		"find": "if ( 1 !== recs.length ||",
-		"replace": "if ( ! recs.length ||",
-		"why": "two blocks of the kind are written"
-	},
-	{
-		"file": "lib/fill-part-css.mjs",
 		"find": " && ! look.conflicts?.length ?",
 		"replace": " ?",
 		"why": "a look the draft draws two ways is written"
