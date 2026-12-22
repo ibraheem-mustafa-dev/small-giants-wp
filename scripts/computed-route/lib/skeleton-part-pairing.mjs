@@ -973,7 +973,7 @@ function pairCore( { host, absorbed = [], beside = [], kids, isNode = () => fals
 		// Words take their colour and type from the parts round them, so a words part none of whose own settings paints the element
 		// (a menu row's name, typed by the row's link) is painted by the settings that reach it by inheritance, and is read at its slot.
 		const inherit = () => {
-			if ( ! ALNUM.test( String( e.words ?? '' ) ) ) {
+			if ( 'words' !== g.kind ) {
 				return false;
 			}
 			for ( const [ , s ] of settings.filter( ( [ , x ] ) => ! x.state || 'current' === x.state ) ) {

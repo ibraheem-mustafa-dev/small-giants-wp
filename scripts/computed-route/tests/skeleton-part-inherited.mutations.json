@@ -7,12 +7,6 @@
 	},
 	{
 		"file": "lib/skeleton-part-pairing.mjs",
-		"find": "if ( ! ALNUM.test( String( e.words ?? '' ) ) ) {",
-		"replace": "if ( false ) {",
-		"why": "a box with no words is read through inheritance"
-	},
-	{
-		"file": "lib/skeleton-part-pairing.mjs",
 		"find": "settings.filter( ( [ , x ] ) => ! x.state || 'current' === x.state ) ) {",
 		"replace": "settings ) {",
 		"why": "a state setting reaches a part"
@@ -40,5 +34,11 @@
 		"find": "lost[ surface ] = lostSlotsLine( { surface, before: slots, after: savedSlots( file ) } );",
 		"replace": "",
 		"why": "a run never says what it lost"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "if ( 'words' !== g.kind ) {",
+		"replace": "if ( false ) {",
+		"why": "a part that is no words part is read for its type"
 	}
 ]

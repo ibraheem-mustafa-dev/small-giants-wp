@@ -36,14 +36,17 @@ test( 'MUST FAIL: a name no setting of its own paints is read at its slot when a
 	assert.deepEqual( run( { size } ), { [ `${ LINK } > .m__name` ]: { tpl: 'Root/3#0' } }, 'with no setting at the name at all' );
 } );
 
-test( 'negative control: nothing reaching it, a state setting reaching it, a box with no words or a look inheritance does not give reads nothing', () => {
+test( 'negative control: nothing reaching it, a state setting reaching it, a part that is no words part or a look inheritance does not give reads nothing', () => {
 	assert.deepEqual( run( { size: { ...size, reaches: undefined }, nudge } ), {} );
 	assert.deepEqual( run( { size: { ...size, state: 'focus' }, nudge } ), {} );
-	assert.deepEqual( run( { size, nudge }, null, '' ), {} );
 	assert.deepEqual( run( { size, nudge }, [ 'background' ] ), {} );
-	const { host } = draft( 'Home' );
-	const [ link ] = host.kids;
-	assert.deepEqual( pairAbsorbed( { host, absorbed: [ { element: link, looks: null } ], kids, calibration: calibration( { root: { slot: '', property: 'color', reaches: [ '', LINK ] } } ), finder } ).slots, {}, 'a box with no words of its own shows no inherited type' );
+	// A link part is a control, which draws its own box: it is not read for the type it inherits.
+	const linked = { ...elements, [ `${ LINK } > .m__name` ]: at( 'a', 300 ) };
+	const name = el( 'Root/3#0', 'a', [], 'Home', 300 );
+	const row = el( 'Root/1#0', 'nav', [ el( 'Root/2#0', 'div', [ name ], '', 400 ) ], '', 400 );
+	const read = pairAbsorbed( { host: row, absorbed: [ { element: name, looks: null } ], kids, calibration: { elements: linked, settings: { size }, text: {} }, finder, taken: { [ LINK ]: { tpl: 'Root/2#0' } } } );
+	assert.deepEqual( read.slots, {} );
+	assert.deepEqual( read.unpainted.map( ( u ) => u.part ), [ `${ LINK } > .m__name` ], 'it is the part, and nothing of its own paints it' );
 } );
 
 test( 'MUST FAIL: what a setting reaches is read under each of its slots, only where the look draws a part', () => {
