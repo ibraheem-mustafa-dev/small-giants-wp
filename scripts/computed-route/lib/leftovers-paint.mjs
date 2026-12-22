@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadChromium } from './fill-read.mjs';
 import { cssValue } from './fill-part-css.mjs';
+import { visibility } from './leftovers-visible.mjs';
 import { parseColour, toHex } from './normalise.mjs';
 
 const BOX = /^(padding|margin|border-width|border-style|border-color|border-radius)$/;
@@ -39,8 +40,9 @@ function formOf( property, value ) {
 	return /^transition-/.test( property ) ? [ ...new Set( s.split( /,\s*(?![^(]*\))/ ) ) ].join( ', ' ) : s.replace( /\s+/g, ' ' );
 }
 
-// The draft's value of a row as CSS text at its widest width, or null where the row names none that a computed style can show.
-export function draftText( { property, value } ) {
+// The draft's value of a row as CSS text at one read width (by default its widest), or null where the row names none there that a
+// computed style can show. A `presence` row whose draft hides the element reads as `display: none` there.
+export function draftText( { property, value }, width = null ) {
 	let v = value;
 	try {
 		v = JSON.parse( value );
@@ -48,7 +50,12 @@ export function draftText( { property, value } ) {
 	if ( null === v || undefined === v || /^\(/.test( property ) || /^sgs|\s/.test( property ) ) {
 		return null;
 	}
-	if ( 'object' === typeof v && undefined !== ( v[ 1440 ] ?? v[ 375 ] ) ) {
+	if ( 'object' === typeof v && null !== width && Object.keys( v ).some( ( k ) => /^\d+$/.test( k ) ) ) {
+		if ( undefined === v[ width ] ) {
+			return null;
+		}
+		v = v[ width ];
+	} else if ( 'object' === typeof v && undefined !== ( v[ 1440 ] ?? v[ 375 ] ) ) {
 		v = v[ 1440 ] ?? v[ 375 ];
 	}
 	const text = 'object' === typeof v ? cssValue( property, v ) : String( v );
@@ -104,7 +111,15 @@ const readIn = ( { selectors, pseudo, property, sideProp } ) => {
 	return null;
 };
 
-// The open leftovers the page does not already paint. page: a Playwright page on the built surface at 1440.
+// What lib/leftovers-visible.mjs::visibility is asked of one row found at the selector `q`.
+export const rowAsk = ( l, q, pseudo ) => {
+	const hides = 'presence' === l.property;
+	const textAt = hides ? () => ( /hidden/.test( l.value ) ? 'none' : null ) : ( width ) => draftText( l, width );
+	return { q, pseudo, property: hides ? 'display' : l.property, textAt };
+};
+
+// The open leftovers the page does not already paint, less those whose draft value would paint nothing different
+// (lib/leftovers-visible.mjs). page: a Playwright page on the built surface at 1440.
 export async function unpainted( page, open, liveSelectors = {} ) {
 	const left = [];
 	for ( const l of open ) {
@@ -126,7 +141,7 @@ export async function unpainted( page, open, liveSelectors = {} ) {
 				await target.evaluate( ( el ) => el.blur?.() );
 			} catch {}
 		} else if ( got ) {
-			painted = shows( l.property, draft, got.value, got.font );
+			painted = shows( l.property, draft, got.value, got.font ) || 'invisible' === await visibility( page, rowAsk( l, got.q, pseudo ) );
 		}
 		painted || left.push( l );
 	}

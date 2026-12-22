@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/leftovers-visible.mjs",
+		"find": "if ( ! after || ! before.equals( after ) ) {",
+		"replace": "if ( false ) {",
+		"why": "every painted difference is called invisible"
+	},
+	{
+		"file": "lib/leftovers-visible.mjs",
+		"find": "return compared ? 'invisible' : 'unjudged';",
+		"replace": "return 'invisible';",
+		"why": "an element drawn nowhere is called invisible"
+	},
+	{
+		"file": "lib/leftovers-visible.mjs",
+		"find": "if ( ! CSS.supports( property, value ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a value the browser ignores proves invisibility"
+	},
+	{
+		"file": "lib/leftovers-visible.mjs",
+		"find": "if ( hit && [ ...r.style ].some( covers ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a transition a state uses is called invisible"
+	},
+	{
+		"file": "lib/leftovers-visible.mjs",
+		"find": "if ( hit && [ ...r.style ].some( covers ) ) {",
+		"replace": "if ( hit ) {",
+		"why": "a state that changes another property makes the transition seen"
+	},
+	{
+		"file": "lib/leftovers-visible.mjs",
+		"find": "if ( INTERACTION.test( property ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a cursor is judged by a screenshot"
+	},
+	{
+		"file": "lib/leftovers-visible.mjs",
+		"find": "return 'visible';\n\t\t\t}\n\t\t\tcompared++;",
+		"replace": "return 'visible';\n\t\t\t}\n\t\t\tcompared++;\n\t\t\tbreak;",
+		"why": "only the widest read width is compared"
+	},
+	{
+		"file": "lib/leftovers-visible.mjs",
+		"find": "await page.evaluate( freeze );",
+		"replace": "",
+		"why": "a page its script repaints is never compared"
+	},
+	{
+		"file": "lib/leftovers-visible.mjs",
+		"find": "all === all ? clip : null",
+		"replace": "all !== null ? clip : null",
+		"why": "a box that moves elsewhere on the page is not looked at"
+	}
+]
