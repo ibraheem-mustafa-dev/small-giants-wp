@@ -1628,12 +1628,12 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/mega-panel/style.css",
-   "selector": ".wp-block-sgs-mega-panel[ data-mega-style='cards' ] .sgs-icon-list__item:focus-within:where(:not(.sgs-focus-rests, .sgs-focus-rests *))",
+   "selector": ".editor-styles-wrapper .wp-block-sgs-mega-panel[ data-mega-style='cards' ] .sgs-icon-list__item:has(:focus-visible):where(:not(.sgs-focus-rests, .sgs-focus-rests *))",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/mega-panel/style.css",
-   "selector": ".wp-block-sgs-mega-panel[ data-mega-style='cards' ] .sgs-icon-list__item:hover",
+   "selector": ".editor-styles-wrapper .wp-block-sgs-mega-panel[ data-mega-style='cards' ] .sgs-icon-list__item:hover",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
@@ -1648,22 +1648,22 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/mega-panel/style.css",
-   "selector": ".wp-block-sgs-mega-panel[ data-mega-style='columns' ] .sgs-icon-list__item:focus-within:where(:not(.sgs-focus-rests, .sgs-focus-rests *))",
+   "selector": ".editor-styles-wrapper .wp-block-sgs-mega-panel[ data-mega-style='columns' ] .sgs-icon-list__item:has(:focus-visible):where(:not(.sgs-focus-rests, .sgs-focus-rests *))",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/mega-panel/style.css",
-   "selector": ".wp-block-sgs-mega-panel[ data-mega-style='columns' ] .sgs-icon-list__item:hover",
+   "selector": ".editor-styles-wrapper .wp-block-sgs-mega-panel[ data-mega-style='columns' ] .sgs-icon-list__item:hover",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/mega-panel/style.css",
-   "selector": ".wp-block-sgs-mega-panel[ data-mega-style='minimal' ] .sgs-icon-list__item:focus-within:where(:not(.sgs-focus-rests, .sgs-focus-rests *))",
+   "selector": ".editor-styles-wrapper .wp-block-sgs-mega-panel[ data-mega-style='minimal' ] .sgs-icon-list__item:has(:focus-visible):where(:not(.sgs-focus-rests, .sgs-focus-rests *))",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/mega-panel/style.css",
-   "selector": ".wp-block-sgs-mega-panel[ data-mega-style='minimal' ] .sgs-icon-list__item:hover",
+   "selector": ".editor-styles-wrapper .wp-block-sgs-mega-panel[ data-mega-style='minimal' ] .sgs-icon-list__item:hover",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
