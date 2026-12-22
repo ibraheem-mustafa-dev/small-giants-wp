@@ -4,9 +4,21 @@
 			{
 				"selector": ".sgs-accordion__chip",
 				"attrs": {
+					"filterChipBackgroundHover": {
+						"properties": [
+							"background-color"
+						],
+						"always": false
+					},
 					"filterChipBorderColourHover": {
 						"properties": [
 							"border-color"
+						],
+						"always": false
+					},
+					"filterChipColourHover": {
+						"properties": [
+							"color"
 						],
 						"always": false
 					}
@@ -35,6 +47,18 @@
 					"cardBorderColourHover": {
 						"properties": [
 							"border-color"
+						],
+						"always": false
+					}
+				},
+				"entries": []
+			},
+			{
+				"selector": ".sgs-account__header-back",
+				"attrs": {
+					"headerBackColourHover": {
+						"properties": [
+							"color"
 						],
 						"always": false
 					}
@@ -698,6 +722,12 @@
 							"border-color"
 						],
 						"always": false
+					},
+					"itemActionColourHover": {
+						"properties": [
+							"color"
+						],
+						"always": false
 					}
 				},
 				"entries": []
@@ -708,6 +738,12 @@
 					"itemRemoveBorderColourHover": {
 						"properties": [
 							"border-color"
+						],
+						"always": false
+					},
+					"itemRemoveColourHover": {
+						"properties": [
+							"color"
 						],
 						"always": false
 					}
@@ -722,6 +758,12 @@
 							"border-color"
 						],
 						"always": false
+					},
+					"itemActionColourHover": {
+						"properties": [
+							"color"
+						],
+						"always": false
 					}
 				},
 				"entries": []
@@ -729,9 +771,33 @@
 			{
 				"selector": ".sgs-cart__item-stepper",
 				"attrs": {
+					"itemQtyBgHover": {
+						"properties": [
+							"background-color"
+						],
+						"always": false
+					},
 					"itemQtyBorderColourHover": {
 						"properties": [
 							"border-color"
+						],
+						"always": false
+					},
+					"itemQtyColourHover": {
+						"properties": [
+							"color"
+						],
+						"always": false
+					}
+				},
+				"entries": []
+			},
+			{
+				"selector": ".sgs-cart__item-stepper a",
+				"attrs": {
+					"itemQtyColourHover": {
+						"properties": [
+							"color"
 						],
 						"always": false
 					}
@@ -748,6 +814,54 @@
 						"always": false
 					},
 					"checkoutColourHover": {
+						"properties": [
+							"color"
+						],
+						"always": false
+					}
+				},
+				"entries": []
+			},
+			{
+				"selector": ".sgs-cart__panel-close",
+				"attrs": {
+					"panelCloseBgHover": {
+						"properties": [
+							"background-color"
+						],
+						"always": false
+					},
+					"panelCloseColourHover": {
+						"properties": [
+							"color"
+						],
+						"always": false
+					}
+				},
+				"entries": []
+			},
+			{
+				"selector": ".sgs-cart__panel-empty-cta",
+				"attrs": {
+					"emptyCtaBgHover": {
+						"properties": [
+							"background-color"
+						],
+						"always": false
+					},
+					"emptyCtaColourHover": {
+						"properties": [
+							"color"
+						],
+						"always": false
+					}
+				},
+				"entries": []
+			},
+			{
+				"selector": ".sgs-cart__panel-empty-link",
+				"attrs": {
+					"emptyLinkColourHover": {
 						"properties": [
 							"color"
 						],
@@ -1545,6 +1659,18 @@
 				"entries": []
 			},
 			{
+				"selector": ".sgs-google-reviews__author",
+				"attrs": {
+					"authorColourHover": {
+						"properties": [
+							"color"
+						],
+						"always": false
+					}
+				},
+				"entries": []
+			},
+			{
 				"selector": ".sgs-google-reviews__pause",
 				"attrs": {
 					"arrowColourBorderHover": {
@@ -1618,6 +1744,18 @@
 					"box-shadow 200ms var(--wp--custom--easing--ease, ease)",
 					"transform 200ms var(--wp--custom--easing--ease, ease)"
 				]
+			},
+			{
+				"selector": ".sgs-google-reviews__review-link",
+				"attrs": {
+					"reviewLinkColourHover": {
+						"properties": [
+							"color"
+						],
+						"always": false
+					}
+				},
+				"entries": []
 			},
 			{
 				"selector": ".sgs-google-reviews__review::before",
@@ -2671,6 +2809,18 @@
 					"drawerTextColourHoverGradient": {
 						"properties": [
 							"color"
+						],
+						"always": false
+					}
+				},
+				"entries": []
+			},
+			{
+				"selector": ".sgs-nav-drawer__chrome-logo",
+				"attrs": {
+					"chromeLogoBoxBgHover": {
+						"properties": [
+							"background-color"
 						],
 						"always": false
 					}
@@ -4421,6 +4571,12 @@
 							"background-color"
 						],
 						"always": false
+					},
+					"tabTextColourHover": {
+						"properties": [
+							"color"
+						],
+						"always": false
 					}
 				},
 				"entries": [
@@ -5336,6 +5492,36 @@
 	"sgs/wishlist-panel": {
 		"root": [
 			{
+				"selector": ".sgs-wishlist-panel__move-to-basket",
+				"attrs": {
+					"buttonBackgroundColourHover": {
+						"properties": [
+							"background-color"
+						],
+						"always": false
+					},
+					"buttonTextColourHover": {
+						"properties": [
+							"color"
+						],
+						"always": false
+					}
+				},
+				"entries": []
+			},
+			{
+				"selector": ".sgs-wishlist-panel__move-to-basket a",
+				"attrs": {
+					"buttonTextColourHover": {
+						"properties": [
+							"color"
+						],
+						"always": false
+					}
+				},
+				"entries": []
+			},
+			{
 				"selector": ".sgs-wishlist-panel__notify-toggle",
 				"attrs": {
 					"linkColourHover": {
@@ -5363,6 +5549,18 @@
 				"selector": ".sgs-wishlist-panel__remove",
 				"attrs": {
 					"linkColourHover": {
+						"properties": [
+							"color"
+						],
+						"always": false
+					}
+				},
+				"entries": []
+			},
+			{
+				"selector": ".sgs-wishlist-panel__row-name",
+				"attrs": {
+					"itemNameColourHover": {
 						"properties": [
 							"color"
 						],
