@@ -14,6 +14,7 @@ import { competingWrite, rivalRow } from './fill-competing-write.mjs';
 import { timeToMs } from './resolve.mjs';
 import { candidates } from './db.mjs';
 import { easingOf } from './motion-tokens.mjs';
+import { easingChoice } from './apply-drawer-settings.mjs';
 import { READ_WIDTHS } from './fill-read.mjs';
 import { stateHover } from './fill-state-motion.mjs';
 
@@ -106,23 +107,42 @@ export const isPaint = ( property ) => PAINT.test( property );
 // The paint property the hover layer can time on its own (hover.state.values.shadowDuration and shadowEasing).
 export const SHADOW = 'box-shadow';
 
-// The paint timing one target's resting rule gives at each width, per longhand: { [width]: { [longhand]: { value, groups } } }
-// over the paint properties the transition list names (a property `all` covers stands for the paint properties the
-// element's hover look declares there), value being the timing most of them other than the shadow share (a tie keeps the
-// draft's order; a shadow alone is the value).
-// A width whose resting rule declares no transition-duration, or times no paint property, is left out (timingFacts reads
-// the same widths).
+// The states a visitor's pointer or press enters: a paint change in one is eased by the element's transition list.
+const POINTER = [ 'hover', 'active' ];
+const pointerLooks = ( reads, id, w ) => ( reads.states?.[ w ]?.looks?.[ id ] || [] ).filter( ( l ) => POINTER.includes( [ ...l.states ].sort().join( '+' ) ) && ! l.pseudo );
+
+// Whether a transition-list entry named `listed` times `property`: the property itself, or a shorthand holding it
+// (`background` times background-color, `border-color` and `border` time border-top-color).
+export const listTimes = ( listed, property ) => listed === property || property.startsWith( `${ listed }-` ) || ( 'border-color' === listed && /^border-.+-color$/.test( property ) );
+
+// The entry of a transition list that times a paint property: its own, else `all`'s, else the initial values (the
+// property changes at once, CSS Transitions §2).
+export function entryFor( entries, property ) {
+	const hit = [ ...entries ].reverse().find( ( e ) => listTimes( e.property, property ) ) ?? entries.find( ( e ) => 'all' === e.property );
+	return { ...INITIAL, ...( hit ?? {} ), property };
+}
+
+// The paint timing one target's draft gives at each width, per longhand: { [width]: { [longhand]: { value, groups } } }
+// over the paint properties its transition list names and those its hover or press look changes, value being the timing
+// most of them other than the shadow share (a tie keeps the draft's order; a shadow alone is the value). A changed
+// property the list does not time changes at once (0s), as does every one where the element has no transition. A look
+// that declares its own transition is left to the state timing (timingFacts).
+// A width whose resting rule declares no transition-duration and whose looks change no paint, or that times no paint
+// property, is left out.
 export function paintTimings( reads, id ) {
 	const out = {};
 	for ( const w of READ_WIDTHS ) {
 		const decl = restDeclOf( reads, id, w );
-		if ( undefined === decl[ 'transition-duration' ] ) {
+		const looks = pointerLooks( reads, id, w ).filter( ( l ) => undefined === l.declared?.[ 'transition-duration' ] );
+		const changed = [ ...new Set( looks.flatMap( ( l ) => Object.keys( l.declared || {} ) ).filter( isPaint ) ) ];
+		const rendered = reads.widths?.[ w ]?.[ id ]?.styles || {};
+		// An undeclared timing is the initial one only where the element is drawn: a width that does not draw it says nothing.
+		if ( undefined === decl[ 'transition-duration' ] && ( ! changed.length || undefined === rendered[ 'transition-duration' ] ) ) {
 			continue;
 		}
-		const entries = transitionEntries( decl );
-		const all = entries.find( ( e ) => 'all' === e.property );
-		const hovered = ( reads.states?.[ w ]?.looks?.[ id ] || [] ).filter( ( l ) => 'hover' === [ ...l.states ].sort().join( '+' ) && ! l.pseudo ).flatMap( ( l ) => Object.keys( l.declared || {} ) );
-		const paint = [ ...entries.filter( ( e ) => isPaint( e.property ) ), ...( all ? [ ...new Set( hovered ) ].filter( ( p ) => isPaint( p ) && ! entries.some( ( e ) => e.property === p ) ).map( ( p ) => ( { ...all, property: p } ) ) : [] ) ];
+		const entries = transitionEntries( undefined === decl[ 'transition-duration' ] ? pick( rendered ) : decl );
+		const listed = entries.filter( ( e ) => isPaint( e.property ) );
+		const paint = [ ...listed, ...changed.filter( ( p ) => ! listed.some( ( e ) => listTimes( e.property, p ) ) ).map( ( p ) => entryFor( entries, p ) ) ];
 		if ( ! paint.length ) {
 			continue;
 		}
@@ -140,14 +160,57 @@ export function paintTimings( reads, id ) {
 	return out;
 }
 
-// The paint timing of an element whose hover look changes colour, background, border colour or shadow (paintTimings'
-// result), or {} where it has no such hover look. Such an element needs the motion hover layer's `paintDuration` and
-// `shadowDuration` whether or not its hover moves it (Bean 2026-11-24: the timing of a hover colour or shadow lives in
-// the motion settings).
+// The paint timing of an element whose hover or press look changes colour, background, border colour or shadow
+// (paintTimings' result), or {} where it has no such look. Such an element needs the motion hover layer's
+// `paintDuration` and `shadowDuration` whether or not its hover moves it (Bean 2026-11-24: the timing of a hover colour
+// or shadow lives in the motion settings).
 export function paintHoverTimings( reads, id ) {
-	const looks = ( w ) => ( reads.states?.[ w ]?.looks?.[ id ] || [] ).filter( ( l ) => 'hover' === [ ...l.states ].sort().join( '+' ) && ! l.pseudo );
-	return READ_WIDTHS.some( ( w ) => looks( w ).some( ( l ) => Object.keys( l.declared || {} ).some( isPaint ) ) ) ? paintTimings( reads, id ) : {};
+	return READ_WIDTHS.some( ( w ) => pointerLooks( reads, id, w ).some( ( l ) => Object.keys( l.declared || {} ).some( isPaint ) ) ) ? paintTimings( reads, id ) : {};
 }
+
+// A draft list may name the shorthand where a default look names the longhand it paints.
+const PAINTED_BY = { background: 'background-color', border: 'border-top-color' };
+
+// The slot whose paint a hover or press look of an element changes: for the block's own element, the one slot where the
+// block's hover settings for the changed paint properties draw them (an icon's ground on its shape); else the element's
+// own.
+export function paintSlot( { db, cal, block, reads, id, slot = '' } ) {
+	if ( slot || ! db || ! block ) {
+		return slot || '';
+	}
+	const changed = [ ...new Set( READ_WIDTHS.flatMap( ( w ) => pointerLooks( reads, id, w ).flatMap( ( l ) => Object.keys( l.declared || {} ) ) ).filter( isPaint ) ) ];
+	const slots = new Set( changed.flatMap( ( p ) => candidates( db, block, PAINTED_BY[ p ] ?? p, 'hover' ).map( ( r ) => cal?.settings?.[ r.attr_name ]?.slot ) ).filter( ( s ) => undefined !== s && null !== s ) );
+	return 1 === slots.size ? [ ...slots ][ 0 ] : '';
+}
+
+// The paint timing an element renders with nothing written: its block's default look. ( width, property ) => { duration,
+// easing }, or null where the look records no transition for the slot.
+export function defaultTiming( cal, slot ) {
+	return ( width, property ) => {
+		const decl = Object.fromEntries( [ 'transition-property', ...LIST_PROPS ].map( ( p ) => [ p, defaultPaint( cal, slot || '', width, p ) ] ).filter( ( [ , v ] ) => undefined !== v ) );
+		if ( undefined === decl[ 'transition-duration' ] ) {
+			return null;
+		}
+		const e = entryFor( transitionEntries( decl ), PAINTED_BY[ property ] ?? property );
+		return { duration: e[ 'transition-duration' ], easing: e[ 'transition-timing-function' ] };
+	};
+}
+
+// Each paint property of one width's paint timing with its own timing: { [property]: { duration, easing } }.
+export function changedTimings( at ) {
+	const of = ( prop, property ) => at[ prop ].groups.find( ( g ) => g.properties.includes( property ) )?.value;
+	return Object.fromEntries( at[ 'transition-duration' ].groups.flatMap( ( g ) => g.properties ).map( ( p ) => [ p, { duration: of( 'transition-duration', p ), easing: of( 'transition-timing-function', p ) } ] ) );
+}
+
+// Whether two timings run alike: the same duration, and the same curve where there is one to run.
+export const sameRun = ( a, b ) => true === sameTiming( 'transition-duration', a.duration, b.duration ) && ( 0 === timeToMs( oneTiming( a.duration ) ) || sameEase( a.easing, b.easing ) );
+
+export const sameEase = ( a, b ) => null !== curve( a ) && curve( a ) === curve( b );
+
+// An easing as one canonical curve: a keyword is its cubic-bezier (CSS Easing 1 §2.2), so `ease` is the
+// cubic-bezier(0.25, 0.1, 0.25, 1) a token may spell out. null when it cannot be read.
+const KEYWORD = { ease: 'cubic-bezier(.25,.1,.25,1)', 'ease-in': 'cubic-bezier(.42,0,1,1)', 'ease-out': 'cubic-bezier(0,0,.58,1)', 'ease-in-out': 'cubic-bezier(.42,0,.58,1)' };
+export const curve = ( v ) => easingOf( KEYWORD[ String( oneTiming( v ) ?? v ).trim().toLowerCase() ] ?? oneTiming( v ) ?? v );
 
 // The resting rule's transition longhands at a width: the cascade winner of the resting read, its property list the
 // rendered one where the code states none.
@@ -230,6 +293,23 @@ export function timingWrites( { node, ref, rec, target, cal, db, snapshot, reads
 			[ state, ...also ].forEach( ( s ) => homes.set( `${ prop }|${ s || '' }`, w.attr ) );
 		}
 	};
+	// `<name>Easing` beside the `<name>Duration` that took the element's resting duration: the two time one transition, so
+	// the easing is that element's even where only the duration was seen painting it.
+	const pairedEasing = ( rest ) => {
+		const name = homes.get( 'transition-duration|' )?.replace( /Duration$/, 'Easing' );
+		const row = name && name !== homes.get( 'transition-duration|' ) && candidates( db, rec.name, 'transition-timing-function' ).find( ( r ) => r.attr_name === name );
+		const curves = [ ...new Set( Object.values( rest ) ) ];
+		const choice = row && 1 === curves.length ? easingChoice( curves[ 0 ], row ) : null;
+		if ( ! choice ) {
+			return false;
+		}
+		for ( const w of [ { attr: name, value: choice.value }, ...( choice.custom ? [ { attr: `${ name }Custom`, value: choice.custom } ] : [] ) ] ) {
+			const { before, after } = setAttr( node, w );
+			out.writes.push( { ...where, index: rec.index, prop: 'transition-timing-function', state: null, attr: w.attr, before, after, widths: Object.keys( rest ).map( Number ), how: 'fill-timing-paired' } );
+		}
+		homes.set( 'transition-timing-function|', name );
+		return true;
+	};
 	const gap = ( prop, state, draft, reason ) => out.unmapped.push( { ...where, property: prop, state, value: JSON.stringify( draft ), reason } );
 	const part = target.slot || 'this element';
 	// Whether the element's calibrated default paint shows the draft's declared resting `prop` at width `w` (a property
@@ -241,8 +321,12 @@ export function timingWrites( { node, ref, rec, target, cal, db, snapshot, reads
 		const rest = facts.rest[ prop ] || null;
 		const res = rest ? resolve( prop, rest, null ) : null;
 		res && tried.set( prop, res );
+		// An easing no record places on the element goes to the setting paired with the duration already written there.
+		const paired = 'transition-timing-function' === prop && res && 'written' !== res.status && pairedEasing( rest );
 		if ( 'written' === res?.status ) {
 			apply( prop, null, res, 'fill-timing' );
+		} else if ( paired ) {
+			// Written above.
 		} else if ( res && ! [ 'no-setting', 'unmapped-element' ].includes( res.gap ) ) {
 			gap( prop, null, rest, `${ res.gap }: ${ res.detail || 'the resting timing has no single value this setting holds' }` );
 		} else if ( res && ! facts.split.some( ( s ) => s.prop === prop && null === s.state ) && ! inertTiming( prop, rest, facts.rest[ 'transition-duration' ] ) && ! Object.keys( rest ).every( ( w ) => shown( prop, w ) ) ) {
@@ -287,7 +371,19 @@ export function timingWrites( { node, ref, rec, target, cal, db, snapshot, reads
 			}
 		}
 	}
-	out.unmapped.push( ...splitRows( { facts, homes, tried, where, rec, target, shown, motion: stateHover( reads, target ).base ?? ( paintOnly ? PAINT_ONLY_LAYER : null ), paint: paintTimings( reads, target.id ) } ) );
+	// A hover or press paint change the element's default look eases otherwise, with no motion layer to time it and no
+	// setting of the block written: a row, so a control that fades where the draft changes at once is listed.
+	const motion = stateHover( reads, target ).base ?? ( paintOnly ? PAINT_ONLY_LAYER : null );
+	// A setting of the block that already times the element (written by another pass) holds it; a repeated part is one part.
+	const onePart = ( slot ) => slot?.replace( /:nth-of-type\(\d+\)/g, '' );
+	const timed = () => candidates( db, rec.name, 'transition-duration' ).some( ( r ) => undefined !== node.attributes?.[ r.attr_name ] && onePart( cal?.settings?.[ r.attr_name ]?.slot ) === onePart( target.slot || '' ) );
+	if ( ! motion && ! homes.has( 'transition-duration|' ) && ! facts.rest[ 'transition-duration' ] && ! timed() ) {
+		const bare = defaultTiming( cal, paintSlot( { db, cal, block: rec.name, reads, id: target.id, slot: target.slot } ) );
+		const paint = paintHoverTimings( reads, target.id );
+		const width = Object.keys( paint ).map( Number ).sort( ( a, b ) => b - a ).find( ( w ) => Object.entries( changedTimings( paint[ w ] ) ).some( ( [ p, v ] ) => bare( w, p ) && ! sameRun( v, bare( w, p ) ) ) );
+		width && gap( 'transition-duration', null, { [ width ]: paint[ width ][ 'transition-duration' ].value }, `timing-no-home: ${ rec.name } has no setting or motion part that times the paint of ${ part }, which its default look eases and the draft changes at ${ paint[ width ][ 'transition-duration' ].value }` );
+	}
+	out.unmapped.push( ...splitRows( { facts, homes, tried, where, rec, target, shown, motion, paint: paintTimings( reads, target.id ) } ) );
 	return out;
 }
 

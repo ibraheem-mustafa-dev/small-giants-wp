@@ -24,6 +24,8 @@ const raw = { settings: { custom: { transition: { fast: '250ms cubic-bezier(0.25
 const ctx = { types: tokenTypes( schema ), tokens: clientTokens( raw ) };
 const byWidth = ( f ) => Object.fromEntries( W.map( ( w ) => [ w, f( w ) ] ) );
 const reads = ( at, hover = { transform: 'translateY(-2px)', 'background-color': '#fff' } ) => ( { declared: byWidth( ( w ) => ( { t: at( w ) } ) ), states: byWidth( () => ( { looks: { t: [ { states: [ 'hover' ], declared: hover, rendered: hover } ] } } ) ) } );
+// A hover that changes the shadow and no colour.
+const SHADOW_HOVER = { transform: 'translateY(-2px)', 'box-shadow': '0 2px 4px #000' };
 const run = ( r ) => timingWrites( { node: { name: 'sgs/button', attributes: {}, innerBlocks: [] }, ref: 'r0', rec: { index: 0, name: 'sgs/button' }, target: { id: 't', slot: '' }, cal: NONE, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, reads: r, held: settingStates( db, 'sgs/button' ) } );
 const conflicts = ( out ) => out.unmapped.filter( ( u ) => u.reason.startsWith( 'timing-conflict' ) );
 // A call-to-action button: the lift on its own curve, the shadow at 0.25s, the colours at 0.2s.
@@ -40,13 +42,15 @@ test( 'MUST FAIL: a shadow timed apart from the colours is the layer\'s shadow t
 	assert.equal( validateMotionWrite( doc, schema ).valid, true, 'the schema takes the shadow fields' );
 	// The paint timing is the one the colours share; the shadow does not outvote them.
 	assert.equal( paintTimings( reads( () => ( { [ PROP ]: 'box-shadow, color', [ DUR ]: '0.3s, 0.2s' } ) ), 't' )[ 1440 ][ DUR ].value, '0.2s' );
-	assert.equal( paintTimings( reads( () => ( { [ PROP ]: 'box-shadow', [ DUR ]: '0.3s' } ) ), 't' )[ 1440 ][ DUR ].value, '0.3s', 'a shadow alone is the paint timing' );
+	assert.equal( paintTimings( reads( () => ( { [ PROP ]: 'box-shadow', [ DUR ]: '0.3s' } ), SHADOW_HOVER ), 't' )[ 1440 ][ DUR ].value, '0.3s', 'a shadow alone is the paint timing' );
+	// The ground the look changes and the list does not name changes at once, and the shadow keeps its own time.
+	assert.deepEqual( paintLayer( paintTimings( reads( () => ( { [ PROP ]: 'box-shadow', [ DUR ]: '0.3s' } ) ), 't' ), ctx ).values, { paintDuration: 0, shadowDuration: 300, shadowEasing: 'token:easing.ease' } );
 } );
 
 test( 'MUST FAIL: a shadow on the paint timing writes no shadow field (negative control); a delay is still the movement\'s', () => {
 	const same = layer( () => ( { ...CTA, [ DUR ]: '0.25s, 0.2s, 0.2s, 0.2s' } ) );
 	assert.deepEqual( same.values, { paintDuration: 200, paintEasing: 'token:easing.ease' } );
-	const alone = layer( () => ( { [ PROP ]: 'box-shadow', [ DUR ]: '0.4s', [ EASE ]: 'linear' } ) );
+	const alone = paintLayer( paintTimings( reads( () => ( { [ PROP ]: 'box-shadow', [ DUR ]: '0.4s', [ EASE ]: 'linear' } ), SHADOW_HOVER ), 't' ), ctx );
 	assert.deepEqual( alone.values, { paintDuration: 400, paintEasing: 'linear' }, 'a lone shadow rides the paint fields' );
 	const delayed = run( reads( () => ( { ...CTA, 'transition-delay': '0s, 0.1s, 0s, 0s' } ) ) );
 	assert.deepEqual( conflicts( delayed ).map( ( u ) => [ u.property, JSON.parse( u.value ) ] ), [ [ 'transition-delay', [ { properties: [ 'box-shadow' ], value: '0.1s' } ] ] ], 'no shadow delay setting exists' );

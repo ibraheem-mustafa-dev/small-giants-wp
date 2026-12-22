@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/fill-timing.mjs",
-		"find": "motion: stateHover( reads, target ).base ?? ( paintOnly ? PAINT_ONLY_LAYER : null ),",
-		"replace": "motion: stateHover( reads, target ).base ?? ( Object.keys( paintHoverTimings( reads, target.id ) ).length ? PAINT_ONLY_LAYER : null ),",
+		"find": "const motion = stateHover( reads, target ).base ?? ( paintOnly ? PAINT_ONLY_LAYER : null );",
+		"replace": "const motion = stateHover( reads, target ).base ?? ( Object.keys( paintHoverTimings( reads, target.id ) ).length ? PAINT_ONLY_LAYER : null );",
 		"why": "the timing pass assumes a paint-only layer the motion writer may not write, dropping the split rows"
 	},
 	{
@@ -13,13 +13,13 @@
 	},
 	{
 		"file": "lib/fill-motion-element.mjs",
-		"find": "return paint.values ? paint : null;",
-		"replace": "return paint;",
+		"find": "return paint.values ? { ...paint, slot: painted } : null;",
+		"replace": "return { ...paint, slot: painted };",
 		"why": "a paint timing that writes no value still counts as a layer"
 	},
 	{
 		"file": "lib/fill-motion.mjs",
-		"find": "const paintOnly = reads && ! m.element.hover?.state ? paintOnlyLayer( { reads, id: t.id, holds: () => motionHolds( mdb, n, t, home ), mdb, ctx } ) : null;",
+		"find": "const paintOnly = reads && ! m.element.hover?.state ? paintOnlyLayer( { reads, id: t.id, holds: () => motionHolds( mdb, n, t, home ), mdb, ctx, cal, slot: t.slot, db, block: n.name } ) : null;",
 		"replace": "const paintOnly = null;",
 		"why": "a colour or shadow hover that moves nothing gets no paint timing"
 	},

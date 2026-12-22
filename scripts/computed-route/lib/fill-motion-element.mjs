@@ -9,7 +9,7 @@ import { loopEffect, loopCheck, chooseEffect, runtimeLoopsFor, smilLoop, marquee
 import { loopKeyframesCss, loopName, isLoopRecord } from './motion-loop-css.mjs';
 import { entranceCheck, timingDisagreements } from './motion-check.mjs';
 import { stateTrigger } from './motion-states.mjs';
-import { oneTiming, sameTiming, SHADOW, paintHoverTimings } from './fill-timing.mjs';
+import { oneTiming, sameTiming, SHADOW, paintHoverTimings, defaultTiming, paintSlot, changedTimings, sameRun, sameEase } from './fill-timing.mjs';
 import { timeToMs } from './resolve.mjs';
 
 // Every duration, easing and distance of a layer's values (and its device overrides) to a token reference where one
@@ -296,8 +296,10 @@ const TIER = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
 // timing is one paintLayer writes no value for. The one decision lib/fill-motion.mjs::motionWrites writes the layer by and
 // lib/fill-timing.mjs::timingWrites reports the element's split timings by (lib/fill-state.mjs::fillStates passes it on).
 // `holds` and `ctx` may each be a function, called only once the draft has a paint timing for the element (`ctx()` null
-// where the motion schema cannot be read: no layer).
-export function paintOnlyLayer( { reads, id, holds, mdb, ctx } ) {
+// where the motion schema cannot be read: no layer). cal and slot: the block's default look and the element's slot in it,
+// which say what the element's paint does with no layer (defaultTiming); db and block name where the block draws the
+// changed paint (paintSlot), returned as `slot`: the part the layer belongs on.
+export function paintOnlyLayer( { reads, id, holds, mdb, ctx, cal = null, slot = '', db = null, block = null } ) {
 	const timing = reads ? paintHoverTimings( reads, id ) : {};
 	if ( ! Object.keys( timing ).length || ! mdb?.field( 'hover.state', 'values.paintDuration' ) || ! ( 'function' === typeof holds ? holds() : holds ) ) {
 		return null;
@@ -306,20 +308,24 @@ export function paintOnlyLayer( { reads, id, holds, mdb, ctx } ) {
 	if ( ! context ) {
 		return null;
 	}
-	const paint = paintLayer( timing, context );
-	return paint.values ? paint : null;
+	const painted = paintSlot( { db, cal, block, reads, id, slot } );
+	const paint = paintLayer( timing, context, defaultTiming( cal, painted ) );
+	return paint.values ? { ...paint, slot: painted } : null;
 }
 
 // The motion hover layer's paint timing from lib/fill-timing.mjs::paintTimings' result: { values: { paintDuration,
 // paintEasing, shadowDuration, shadowEasing }, devices: { tablet|mobile: { paintDuration, shadowDuration } }, notes,
-// unmapped: [{ field, reason }] } (values null when nothing is written). Unset, the layer's paint runs on the client's
+// unmapped: [{ field, reason }] } (values null when nothing is written). `bare` (defaultTiming) is given where no layer
+// exists unless these fields are written: a draft timing equal to the element's default look at every width then writes
+// nothing, and any other (a change at once included) is written whole. Without it, the layer exists for its movement, and
+// unset its paint runs on the client's
 // transition.fast (its duration and easing; the framework's duration.fast and ease without it), so a draft paint timing
 // equal to it at every width is not written. Otherwise both fields are written from the widest width (set alone, either
 // field's other half falls back to duration.fast or easing.default, not to transition.fast), a narrower width's duration
 // where it differs from the wider tier's, and an easing that differs between widths, which the layer holds for all
 // devices at once, is a row. The shadow's own timing is judged against the paint timing it would otherwise run on
 // (shadowLayer). ctx: { types, tokens } (lib/motion-tokens.mjs).
-export function paintLayer( paint, ctx ) {
+export function paintLayer( paint, ctx, bare = null ) {
 	const out = { values: null, devices: {}, notes: [], unmapped: [] };
 	const widths = Object.keys( paint ).map( Number ).sort( ( a, b ) => b - a );
 	if ( ! widths.length ) {
@@ -329,20 +335,27 @@ export function paintLayer( paint, ctx ) {
 	const dur = ( w ) => paint[ w ][ 'transition-duration' ].value;
 	const ease = ( w ) => paint[ w ][ 'transition-timing-function' ].value;
 	const snap = ( v, type ) => snapToken( v, type, { ...ctx, prefer: [ type ] } );
-	const asFast = widths.every( ( w ) => sameTiming( 'transition-duration', dur( w ), fast.duration ) && sameEase( ease( w ), fast.easing ) );
+	const unset = bare && widths.every( ( w ) => bare( w, 'color' ) ) ? bare : null;
+	if ( unset && widths.every( ( w ) => Object.entries( changedTimings( paint[ w ] ) ).every( ( [ p, t ] ) => sameRun( t, unset( w, p ) ) ) ) ) {
+		out.notes.push( `the draft times colour, background, border colour and shadow as the element does by default; no paint field is written` );
+		return out;
+	}
+	const asFast = ! unset && widths.every( ( w ) => sameTiming( 'transition-duration', dur( w ), fast.duration ) && sameEase( ease( w ), fast.easing ) );
 	if ( asFast ) {
 		out.notes.push( `the draft times colour, background, border colour and shadow at ${ dur( widths[ 0 ] ) } ${ ease( widths[ 0 ] ) }, the client's transition.fast, which the hover layer's paint runs on unset; no paint field is written` );
 		shadowLayer( { paint, widths, out, snap, held: { duration: () => fast.duration, easing: () => fast.easing } } );
 		return out;
 	}
 	const ms = ( w ) => timeToMs( oneTiming( dur( w ) ) );
-	out.values = { paintDuration: snap( ms( widths[ 0 ] ), 'duration' ), paintEasing: snap( oneTiming( ease( widths[ 0 ] ) ) ?? ease( widths[ 0 ] ), 'easing' ) };
+	// A change at once has no curve to write.
+	const atOnce = widths.every( ( w ) => 0 === ms( w ) );
+	out.values = { paintDuration: snap( ms( widths[ 0 ] ), 'duration' ), ...( atOnce ? {} : { paintEasing: snap( oneTiming( ease( widths[ 0 ] ) ) ?? ease( widths[ 0 ] ), 'easing' ) } ) };
 	let wider = widths[ 0 ];
 	for ( const w of widths.slice( 1 ) ) {
 		if ( ! sameTiming( 'transition-duration', dur( w ), dur( wider ) ) && TIER[ w ] ) {
 			out.devices[ TIER[ w ] ] = { paintDuration: snap( ms( w ), 'duration' ) };
 		}
-		if ( ! sameEase( ease( w ), ease( widths[ 0 ] ) ) ) {
+		if ( ! atOnce && ! sameEase( ease( w ), ease( widths[ 0 ] ) ) ) {
 			out.unmapped.push( { field: 'paintEasing', reason: `the draft eases colour, background, border colour and shadow with ${ ease( w ) } at ${ w }px and ${ ease( widths[ 0 ] ) } at ${ widths[ 0 ] }px, and the hover layer holds paintEasing for all devices at once` } );
 		}
 		wider = w;
@@ -382,13 +395,6 @@ function shadowLayer( { paint, widths, out, snap, held } ) {
 		wider = w;
 	}
 }
-
-const sameEase = ( a, b ) => null !== curve( a ) && curve( a ) === curve( b );
-
-// An easing as one canonical curve: a keyword is its cubic-bezier (CSS Easing 1 §2.2), so `ease` is the
-// cubic-bezier(0.25, 0.1, 0.25, 1) a token may spell out. null when it cannot be read.
-const KEYWORD = { ease: 'cubic-bezier(.25,.1,.25,1)', 'ease-in': 'cubic-bezier(.42,0,1,1)', 'ease-out': 'cubic-bezier(0,0,.58,1)', 'ease-in-out': 'cubic-bezier(.42,0,.58,1)' };
-const curve = ( v ) => easingOf( KEYWORD[ String( oneTiming( v ) ?? v ).trim().toLowerCase() ] ?? oneTiming( v ) ?? v );
 
 // A `<duration> <easing>` pair (a transition token's value) as { duration, easing }, or null.
 function splitTiming( text ) {

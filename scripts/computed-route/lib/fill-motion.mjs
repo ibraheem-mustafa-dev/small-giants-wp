@@ -541,7 +541,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 			// The hover layer times colour, background, border colour and shadow apart from the movement (paint*, and shadow* for a
 			// shadow apart). A hover that only changes colour or shadow has no movement: it gets a layer of timing fields alone
 			// where lib/fill-motion-element.mjs::paintOnlyLayer decides one is written (the same decision the timing pass reports by).
-			const paintOnly = reads && ! m.element.hover?.state ? paintOnlyLayer( { reads, id: t.id, holds: () => motionHolds( mdb, n, t, home ), mdb, ctx } ) : null;
+			const paintOnly = reads && ! m.element.hover?.state ? paintOnlyLayer( { reads, id: t.id, holds: () => motionHolds( mdb, n, t, home ), mdb, ctx, cal, slot: t.slot, db, block: n.name } ) : null;
 			if ( reads && ( m.element.hover?.state || paintOnly ) ) {
 				const paint = paintOnly ?? paintLayer( paintTimings( reads, t.id ), ctx );
 				const hover = m.element.hover?.state || ( m.element.hover = { state: { values: {} } } ).state;
@@ -549,6 +549,13 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 				Object.entries( paint.devices ).forEach( ( [ tier, v ] ) => ( ( hover.devices ??= {} )[ tier ] = { ...( hover.devices[ tier ] || {} ), ...v } ) );
 				out.notes.push( ...paint.notes.map( ( text ) => ( { ...where, text } ) ) );
 				out.unmapped.push( ...paint.unmapped.map( ( u ) => ( { ...where, property: 'transition-timing-function', value: u.field, reason: `timing-conflict: ${ u.reason }` } ) ) );
+			}
+			// A paint timing belongs on the motion part that draws the paint (an icon's ground on its shape), where the block has one.
+			const painter = paintOnly?.slot && paintOnly.slot !== t.slot ? partForSlot( n.name, paintOnly.slot, targets, home ) : null;
+			if ( painter && painter !== target ) {
+				doc.elements[ painter ] = { ...( doc.elements[ painter ] || {} ), hover: m.element.hover };
+				delete m.element.hover;
+				pending.push( painter );
 			}
 			if ( Object.keys( m.element ).length ) {
 				doc.elements[ target ] = { ...( doc.elements[ target ] || {} ), ...m.element };
