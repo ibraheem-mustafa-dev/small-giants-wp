@@ -109,9 +109,9 @@ $stacked = sgs_separators_css( array( 'row' => $col['column'] ), array_merge( $l
 ok( has( $stacked, 'inset-block-start:calc(' ) && has( $stacked, 'border-block-start:var(--sgs-sep-w-row)' ) && has( $stacked, 'inset-inline:0;' ), 'stacked items draw a horizontal line on the block-start edge' );
 
 $edged_all = sgs_separators_css( array_merge( $col, array( 'edges' => 'all' ) ), $list, $caps );
-ok( has( $edged_all, ':first-child::before{' ) && has( $edged_all, ':last-child::after{' ), 'edges "all" draw both outer lines' );
+ok( has( $edged_all, ':first-child::before{' ) && has( $edged_all, '.item:not(:has(~.item))::after{' ), 'edges "all" draw both outer lines' );
 $edged_end = sgs_separators_css( array_merge( $col, array( 'edges' => 'end' ) ), $list, $caps );
-ok( ! has( $edged_end, ':first-child::before{' ) && has( $edged_end, ':last-child::after{' ), 'edges "end" draw only the trailing outer line' );
+ok( ! has( $edged_end, ':first-child::before{' ) && has( $edged_end, '.item:not(:has(~.item))::after{' ), 'edges "end" draw only the trailing outer line' );
 ok( has( $edged_all, 'border-inline-end:' ), 'the trailing edge line sits on the inline-end edge' );
 
 $heads = sgs_separators_css( $col, array_merge( $list, array( 'heads' => array( ' > .link', ' > .row > .summary' ) ) ), $caps );
@@ -171,9 +171,13 @@ ok( has( $between_default, ':not(:first-child)::before{' ) && ! has( $between_de
 
 // An outer line stands as far off its item as a between line does, so a padded, lined list keeps one distance on every row.
 $outer = ':calc(-1 * min(var(--sgs-sep-g-column,0px),(var(--sgs-sep-g-column,0px) + var(--sgs-sep-w-column)) / 2));';
-ok( has( $edged_end, ':last-child::after{content:"";position:absolute;pointer-events:none;top:0;bottom:0;inset-inline-end' . $outer ), 'the trailing outer line mirrors the between line offset (flush when there is no gap)' );
+ok( has( $edged_end, '.item:not(:has(~.item))::after{content:"";position:absolute;pointer-events:none;top:0;bottom:0;inset-inline-end' . $outer ), 'the trailing outer line mirrors the between line offset (flush when there is no gap)' );
 ok( has( $edged_all, ':first-child::before{content:"";position:absolute;pointer-events:none;top:0;bottom:0;inset-inline-start' . $outer ), 'the leading outer line mirrors it too' );
 ok( ! has( $edged_end, 'inset-inline-end:0;' ), 'negative control: the trailing line is no longer pinned to the item edge' );
+
+// The outer line belongs to the last item, not the list's last child (the basket keeps its gift box inside the list).
+ok( ! has( $edged_end, ':last-child' ), 'the trailing line does not depend on the item being the list\'s last child' );
+ok( '.item:nth-child(2)' === sgs_separators_leaf( '.a .b > .item:nth-child(2)' ) && '.item:not(.x > .y)' !== '' && 'li' === sgs_separators_leaf( 'ul > li' ), 'an item selector\'s last compound' );
 
 // Negative controls: each guarded assertion fails on a mutated rule.
 $mutated = str_replace( ':not(:first-child)::before', '::before', $css );

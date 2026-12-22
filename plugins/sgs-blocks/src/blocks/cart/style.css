@@ -771,6 +771,9 @@
 :where(.sgs-cart__panel) .sgs-cart__panel-gift-text {
 	display: grid;
 	gap: 2px;
+	/* The words make the row a 48px tap area, centred in it, whatever line height they take. */
+	min-height: 48px;
+	justify-content: center;
 }
 
 :where(.sgs-cart__panel) .sgs-cart__panel-gift-label {

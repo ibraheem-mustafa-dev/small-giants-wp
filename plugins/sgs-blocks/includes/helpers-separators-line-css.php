@@ -53,6 +53,18 @@ if ( ! function_exists( 'sgs_separators_line_geometry' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_separators_leaf' ) ) {
+	/**
+	 * The last compound of a selector: what one item is, apart from where the list sits.
+	 *
+	 * @param string $selector An item selector.
+	 * @return string The compound, or the whole selector when it has no combinator.
+	 */
+	function sgs_separators_leaf( string $selector ): string {
+		return preg_match( '/(?:^|[\s>+~])((?:[^\s>+~()]|\([^()]*\))+)$/', trim( $selector ), $found ) ? $found[1] : trim( $selector );
+	}
+}
+
 if ( ! function_exists( 'sgs_separators_line_css' ) ) {
 	/**
 	 * The item-drawn rules for a line-mode list.
@@ -117,7 +129,8 @@ if ( ! function_exists( 'sgs_separators_line_css' ) ) {
 			$css .= $item . ':first-child' . $before . '{' . $edge . $geo['start'] . $outer . $border . '}';
 		}
 		if ( 'all' === $n['edges'] || 'end' === $n['edges'] ) {
-			$css .= $item . ':last-child' . $after . '{' . $edge . $geo['end'] . $outer . str_replace( '-start:', '-end:', $border ) . '}';
+			// The last ITEM, not the list's last child: a list may carry other pieces after its items (the basket's gift box).
+			$css .= $item . ':not(:has(~' . sgs_separators_leaf( $item ) . '))' . $after . '{' . $edge . $geo['end'] . $outer . str_replace( '-start:', '-end:', $border ) . '}';
 		}
 		return $css;
 	}
