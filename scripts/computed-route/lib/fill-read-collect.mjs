@@ -700,6 +700,27 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 				snap.styles[ 'text-underline-offset' ] = dc ? dc.textUnderlineOffset : 'none';
 			}
 		}
+		// A box with a preferred aspect ratio starts in a grid or flex row whose alignment is left at `normal` (CSS Grid 6.2): its
+		// computed `align-self` still says auto, and the clone's parent may stretch it, which the ratio loses to. Where the draft's box
+		// keeps its ratio beside another box, the read states the start the draft draws.
+		const preferred = /^([\d.]+)(?:\s*\/\s*([\d.]+))?$/.exec( getComputedStyle( el ).aspectRatio );
+		if ( preferred && el.parentElement ) {
+			const own = getComputedStyle( el );
+			const held = getComputedStyle( el.parentElement );
+			const box = el.getBoundingClientRect();
+			const row = /grid/.test( held.display ) || ( /flex/.test( held.display ) && ! /^column/.test( held.flexDirection ) );
+			const starts = [ 'auto', 'normal' ].includes( own.alignSelf ) && 'normal' === held.alignItems && ! [ 'absolute', 'fixed' ].includes( own.position );
+			const beside = () => [ ...el.parentElement.children ].some( ( x ) => {
+				const r = x.getBoundingClientRect();
+				return x !== el && r.width > 0 && r.height > 0 && r.top < box.bottom && r.bottom > box.top && ( r.left >= box.right - 1 || r.right <= box.left + 1 ) && ! [ 'absolute', 'fixed' ].includes( getComputedStyle( x ).position );
+			} );
+			if ( row && starts && box.width > 0 && Math.abs( box.width * Number( preferred[ 2 ] || 1 ) / Number( preferred[ 1 ] ) - box.height ) <= 1 && beside() ) {
+				snap.styles[ 'align-self' ] = 'start';
+			} else {
+				// Stated at every width the ratio is read, so a start drawn beside a sibling at one width is a whole layout value.
+				snap.styles[ 'align-self' ] = own.alignSelf;
+			}
+		}
 		// collectPair reads a text colour off the paint carrying most of its text (parity/lib/paint.mjs::textCarrier); an element with no text (an icon-only link)
 		// keeps its own, which a glyph drawn in currentColor paints and lib/fill-state.mjs::holdDefaults holds with its ground.
 		if ( props.includes( 'color' ) && ! snap.styles.color ) {

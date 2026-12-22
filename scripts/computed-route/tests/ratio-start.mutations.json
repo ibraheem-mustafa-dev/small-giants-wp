@@ -1,0 +1,6 @@
+[
+	{"file": "lib/fill-read-collect.mjs", "find": "const row = /grid/.test( held.display ) || ", "replace": "const row = true || ", "why": "a column or block parent stretches nothing on that axis"},
+	{"file": "lib/fill-read-collect.mjs", "find": "[ 'auto', 'normal' ].includes( own.alignSelf ) && 'normal' === held.alignItems", "replace": "[ 'auto', 'normal' ].includes( own.alignSelf )", "why": "a parent that states its alignment places the box"},
+	{"file": "lib/fill-read-collect.mjs", "find": "- box.height ) <= 1 && beside() ) {", "replace": "- box.height ) <= 1 ) {", "why": "alone in its row nothing stretches it"},
+	{"file": "lib/fill-read-collect.mjs", "find": "snap.styles[ 'align-self' ] = 'start';", "replace": "snap.styles[ 'align-self' ] = own.alignSelf;", "why": "the start is stated"}
+]
