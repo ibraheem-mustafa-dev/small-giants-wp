@@ -400,6 +400,27 @@ t_eq(
 	'the live white-wins rule correctly judges #075E80 dark'
 );
 
+// ---------------------------------------------------------------------------
+// Stacked gradients: a layer above the bottom one covers only as much as its mean alpha.
+// ---------------------------------------------------------------------------
+$glow  = 'radial-gradient(80% 50% at 100% 0%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%)';
+$clear = 'radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.1), transparent 70%)';
+$ramp  = 'linear-gradient(165deg, rgb(14, 139, 184) 0%, rgb(10, 126, 168) 45%, rgb(7, 94, 128) 100%)';
+$solid = 'linear-gradient(90deg, #ffffff 0%, #f4f4f4 100%)';
+foreach (
+	array(
+		'glow over dark ramp'        => array( $glow . ', ' . $ramp, 'dark' ),
+		'transparent-ended glow'     => array( $clear . ', ' . $ramp, 'dark' ),
+		'two glows over a dark ramp' => array( $glow . ', ' . $clear . ', ' . $ramp, 'dark' ),
+		'glow over light ramp'       => array( $glow . ', ' . $solid, 'light' ),
+		'opaque top layer decides'   => array( $solid . ', ' . $ramp, 'light' ),
+	) as $label => $case
+) {
+	t_eq( $case[1], sgs_surface_tone( array( array( 'gradient' => $case[0] ) ) ), 'stack: ' . $label );
+}
+t_eq( 0.0, sgs_gradient_alpha( 'linear-gradient(to right, transparent, rgba(0,0,0,0) 100%)' ), 'alpha: all clear' );
+t_eq( 1.0, sgs_gradient_alpha( $ramp ), 'alpha: opaque ramp' );
+
 echo ( $fail > 0 ? "FAILED: {$fail} of {$total}" : "OK: {$total} assertions passed" ) . '
 ';
 exit( $fail > 0 ? 1 : 0 );

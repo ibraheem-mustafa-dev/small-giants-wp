@@ -13,13 +13,17 @@ require_once __DIR__ . '/helpers-colour-wcag.php';
 require_once __DIR__ . '/helpers-gradient-tone.php';
 
 /**
- * Judge what a composed surface looks like from its painted layers, top-down
- *.
+ * Judge what a composed surface looks like from its painted layers, top-down.
  *
  * Each entry of $layers is one of:
  *   - array('colour' => string, 'opacity' => float 0..1)
  *   - array('gradient' => string, 'opacity' => float 0..1)
  *   - array('image' => true, 'attachment_id' => int (optional))
+ *
+ * A gradient value may stack several layers (`a-gradient(...), b-gradient(...)`, the
+ * first on top, as CSS paints them). Each layer above the last covers only as much
+ * as its stops' mean alpha, so a faint glow over a solid ramp leaves the ramp to
+ * decide.
  *
  * Walks top-down, accumulating opacity. The first layer that brings the
  * accumulated opacity to >= 0.5 decides the result:
@@ -47,7 +51,7 @@ require_once __DIR__ . '/helpers-gradient-tone.php';
 function sgs_surface_tone( array $layers ): string {
 	$accumulated = 0.0;
 
-	foreach ( $layers as $layer ) {
+	foreach ( sgs_surface_unstack_gradients( $layers ) as $layer ) {
 		if ( ! is_array( $layer ) ) {
 			continue;
 		}
@@ -114,6 +118,41 @@ function sgs_surface_tone( array $layers ): string {
 	}
 
 	return '';
+}
+
+/**
+ * Each gradient layer whose value stacks several gradients, as one layer per gradient, top first.
+ * The last (bottom) one keeps the layer's opacity; each one above it has its opacity multiplied by
+ * its stops' mean alpha (sgs_gradient_alpha()).
+ *
+ * @param array<int, mixed> $layers Top-down painted layers (see sgs_surface_tone()).
+ * @return array<int, mixed>
+ */
+function sgs_surface_unstack_gradients( array $layers ): array {
+	$out = array();
+
+	foreach ( $layers as $layer ) {
+		$value = is_array( $layer ) && ! array_key_exists( 'colour', $layer ) && isset( $layer['gradient'] )
+			? sgs_gradient_resolve_value( (string) $layer['gradient'] )
+			: '';
+		$parts = '' === $value ? array() : array_values( array_filter( array_map( 'trim', sgs_split_top_level_commas( $value ) ) ) );
+
+		if ( count( $parts ) < 2 ) {
+			$out[] = $layer;
+			continue;
+		}
+
+		$opacity = isset( $layer['opacity'] ) && is_numeric( $layer['opacity'] ) ? (float) $layer['opacity'] : 1.0;
+		$bottom  = count( $parts ) - 1;
+		foreach ( $parts as $i => $part ) {
+			$out[] = array(
+				'gradient' => $part,
+				'opacity'  => $i === $bottom ? $opacity : $opacity * sgs_gradient_alpha( $part ),
+			);
+		}
+	}
+
+	return $out;
 }
 
 /**

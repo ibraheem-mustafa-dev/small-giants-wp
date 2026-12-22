@@ -168,5 +168,22 @@ const naiveCutoffTone = l075e80 < 0.05 ? 'dark' : 'light';
 eq( 'light', naiveCutoffTone, 'negative control: a copy using l < 0.05 misjudges #075E80 as light' );
 eq( 'dark', surfaceTone( [ { colour: '#075E80', opacity: 1.0 } ], palette, gradients ), 'the live white-wins rule correctly judges #075E80 dark' );
 
+// ---------------------------------------------------------------------------
+// Stacked gradients, mirroring the PHP standalone's cases.
+// ---------------------------------------------------------------------------
+const glow = 'radial-gradient(80% 50% at 100% 0%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%)';
+const clear = 'radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.1), transparent 70%)';
+const ramp = 'linear-gradient(165deg, rgb(14, 139, 184) 0%, rgb(10, 126, 168) 45%, rgb(7, 94, 128) 100%)';
+const solid = 'linear-gradient(90deg, #ffffff 0%, #f4f4f4 100%)';
+for ( const [ label, value, tone ] of [
+	[ 'glow over dark ramp', `${ glow }, ${ ramp }`, 'dark' ],
+	[ 'transparent-ended glow', `${ clear }, ${ ramp }`, 'dark' ],
+	[ 'two glows over a dark ramp', `${ glow }, ${ clear }, ${ ramp }`, 'dark' ],
+	[ 'glow over light ramp', `${ glow }, ${ solid }`, 'light' ],
+	[ 'opaque top layer decides', `${ solid }, ${ ramp }`, 'light' ],
+] ) {
+	eq( tone, surfaceTone( [ { gradient: value } ], palette, gradients ), `stack: ${ label }` );
+}
+
 console.log( fail > 0 ? `FAILED: ${ fail } of ${ total }` : `OK: ${ total } assertions passed` );
 process.exit( fail > 0 ? 1 : 0 );

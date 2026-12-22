@@ -82,6 +82,35 @@ function sgs_gradient_resolve_value( string $value ): string {
 }
 
 /**
+ * How much of the ground one gradient covers: the mean alpha of its colour stops, 0 to 1
+ * (`transparent` is 0). A segment that is no colour (the direction or shape) is not counted;
+ * a gradient with no readable stop counts as opaque.
+ *
+ * @param string $gradient One literal gradient function.
+ * @return float
+ */
+function sgs_gradient_alpha( string $gradient ): float {
+	if ( 1 !== preg_match( '/^(?:repeating-)?(?:linear|radial|conic)-gradient\(\s*(.*)\s*\)$/is', trim( $gradient ), $outer ) ) {
+		return 1.0;
+	}
+
+	$alphas = array();
+	foreach ( sgs_split_top_level_commas( $outer[1] ) as $segment ) {
+		$colour = trim( (string) preg_replace( '/(\s+-?[0-9]*\.?[0-9]+(%|px)?)+$/', '', trim( $segment ) ) );
+		if ( 'transparent' === strtolower( $colour ) ) {
+			$alphas[] = 0.0;
+			continue;
+		}
+		$parsed = sgs_colour_resolve_hex_alpha( $colour );
+		if ( '' !== $parsed['hex'] ) {
+			$alphas[] = (float) $parsed['alpha'];
+		}
+	}
+
+	return array() === $alphas ? 1.0 : array_sum( $alphas ) / count( $alphas );
+}
+
+/**
  * Judge a gradient's tone as the WEIGHTED MEAN luminance of its stops — each stop weighted by the share of the 0-100% line closest to
  * it (midpoints between neighbouring stop positions; a stop with no explicit
  * position is spread evenly between its neighbours, as CSS itself does), then

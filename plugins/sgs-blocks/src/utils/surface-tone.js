@@ -428,6 +428,79 @@ export function gradientTone( value, palette, gradients ) {
 }
 
 /**
+ * How much of the ground one gradient covers: the mean alpha of its colour
+ * stops. Exact mirror of `sgs_gradient_alpha()`.
+ *
+ * @param {string} gradient One literal gradient function.
+ * @param {Array}  palette  Active theme colour palette.
+ * @return {number} 0 to 1.
+ */
+export function gradientAlpha( gradient, palette ) {
+	const outer = gradient
+		.trim()
+		.match(
+			/^(?:repeating-)?(?:linear|radial|conic)-gradient\(\s*([\s\S]*)\s*\)$/i
+		);
+	if ( ! outer ) {
+		return 1.0;
+	}
+
+	const alphas = [];
+	for ( const segment of splitTopLevelCommas( outer[ 1 ] ) ) {
+		const colour = segment
+			.trim()
+			.replace( /(\s+-?[0-9]*\.?[0-9]+(%|px)?)+$/, '' )
+			.trim();
+		if ( 'transparent' === colour.toLowerCase() ) {
+			alphas.push( 0.0 );
+			continue;
+		}
+		const parsed = resolveColourHexAlpha( colour, palette );
+		if ( '' !== parsed.hex ) {
+			alphas.push( parsed.alpha );
+		}
+	}
+
+	return alphas.length
+		? alphas.reduce( ( sum, a ) => sum + a, 0 ) / alphas.length
+		: 1.0;
+}
+
+/**
+ * One layer per gradient for a stacked gradient value, top first. Exact mirror
+ * of `sgs_surface_unstack_gradients()`.
+ *
+ * @param {Array} layers    Top-down painted layers.
+ * @param {Array} palette   Active theme colour palette.
+ * @param {Array} gradients Active theme gradient presets.
+ * @return {Array} Top-down painted layers.
+ */
+function unstackGradients( layers, palette, gradients ) {
+	return layers.flatMap( ( layer ) => {
+		const value =
+			layer &&
+			'object' === typeof layer &&
+			! ( 'colour' in layer ) &&
+			layer.gradient
+				? resolveGradientValue( String( layer.gradient ), gradients )
+				: '';
+		const parts = splitTopLevelCommas( value ).filter( Boolean );
+		if ( parts.length < 2 ) {
+			return [ layer ];
+		}
+		const opacity =
+			'number' === typeof layer.opacity ? layer.opacity : 1.0;
+		return parts.map( ( part, i ) => ( {
+			gradient: part,
+			opacity:
+				i === parts.length - 1
+					? opacity
+					: opacity * gradientAlpha( part, palette ),
+		} ) );
+	} );
+}
+
+/**
  * Judge what a composed surface looks like from its painted layers, top-down.
  * Exact mirror of `sgs_surface_tone()` — see that function's docblock for the
  * full per-layer-shape rules (colour / gradient / image / accumulated-opacity
@@ -445,7 +518,11 @@ export function gradientTone( value, palette, gradients ) {
 export function surfaceTone( layers, palette = [], gradients = [] ) {
 	let accumulated = 0.0;
 
-	for ( const layer of layers || [] ) {
+	for ( const layer of unstackGradients(
+		layers || [],
+		palette,
+		gradients
+	) ) {
 		if ( ! layer || 'object' !== typeof layer ) {
 			continue;
 		}

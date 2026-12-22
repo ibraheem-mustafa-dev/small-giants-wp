@@ -389,18 +389,6 @@ if ( ! empty( $attributes['chromeSticky'] ) ) {
 	$css .= sgs_scrollbar_css( $body_sel, sgs_scrollbar_style( $attributes['scrollbarStyle'] ?? null, 'default' ) );
 }
 
-// The dialog is the scroll container. Its scrollbar thumb (style.css) reads
-// --sgs-scrollbar-thumb, which the drawer's own text colour sets here (the text
-// colour is painted on the body, not the root, so the root's currentColor would
-// miss it). A gradient text colour leaves the thumb at the theme's scrollbar
-// colour for the drawer's tone (the WCAG pairing for drawerBg).
-if ( '' !== $drawer_text_effective && ! preg_match( '/gradient\(/i', $drawer_text_effective ) ) {
-	$sgs_nd_scroll_ink = sgs_colour_value( $drawer_text_effective );
-	if ( '' !== $sgs_nd_scroll_ink ) {
-		$css .= $root_sel . '{--sgs-scrollbar-thumb:' . $sgs_nd_scroll_ink . ';}';
-	}
-}
-
 /*
  * Content alignment on the drawer body, PLUS the same pick published as two
  * inheritable custom properties so descendant blocks can honour it.
@@ -819,6 +807,22 @@ if ( '' !== $drawer_bg_paint ) {
 	);
 }
 $sgs_nd_tone_class = function_exists( 'sgs_surface_tone_class' ) ? sgs_surface_tone_class( $sgs_nd_tone_layers ) : '';
+
+// ── Scrollbar thumb. The dialog is the scroll container and its thumb (style.css) reads
+// --sgs-scrollbar-thumb. The drawer's own text colour sets it here (the text colour is
+// painted on the body, not the root, so the root's currentColor would miss it) while that
+// colour stands out from the ground. A text colour of the ground's own tone (dark ink set
+// on a dark drawer whose rows colour themselves) or a gradient one leaves the thumb to the
+// site's scrollbar colour for the drawer's tone.
+if ( '' !== $drawer_text_effective && ! preg_match( '/gradient\(/i', $drawer_text_effective ) ) {
+	$sgs_nd_scroll_ink   = sgs_colour_value( $drawer_text_effective );
+	$sgs_nd_ground_tone  = sgs_surface_tone( $sgs_nd_tone_layers );
+	$sgs_nd_ink_is_drawn = '' === $sgs_nd_ground_tone
+		|| sgs_surface_tone( array( array( 'colour' => $drawer_text_effective ) ) ) !== $sgs_nd_ground_tone;
+	if ( '' !== $sgs_nd_scroll_ink && $sgs_nd_ink_is_drawn ) {
+		$css .= $root_sel . '{--sgs-scrollbar-thumb:' . $sgs_nd_scroll_ink . ';}';
+	}
+}
 
 // ── Close-button SIZE (closeSize, mirrors sgs/nav-bar-menu's burgerSize mechanism —
 // nav-menu-trigger-css.php::sgs_nav_bar_menu_trigger_css()'s own size block).
