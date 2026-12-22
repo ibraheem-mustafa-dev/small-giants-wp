@@ -41,5 +41,17 @@
       "attribute": "firstLetterFontWeight",
       "reason": "The drop-cap weight is printed on the ::first-letter pseudo-element by the text block's own rule; the helper can take that selector, but the group has no family or size control yet. Moves with a first-letter typography surface (board follow-up to R258)."
     }
+  ],
+  "incomplete": [
+    {
+      "block": "form",
+      "prefix": "labelFloated",
+      "reason": "A state of the field label, not a text look of its own: the floated size. The label group carries the family, weight, line height, spacing and case the floated label keeps."
+    },
+    {
+      "block": "heading",
+      "prefix": "shrunk",
+      "reason": "A state of the heading, not a text look of its own: its size once the sticky header has shrunk. The heading's own group carries every other member."
+    }
   ]
 }

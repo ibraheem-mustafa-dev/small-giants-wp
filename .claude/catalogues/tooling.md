@@ -19,7 +19,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 2744 | repo-wide tooling (naming lint, site utilities) |
+| `scripts/` | 2745 | repo-wide tooling (naming lint, site utilities) |
 | `plugins/sgs-blocks/scripts/` | 1086 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
@@ -28,7 +28,7 @@ Worktrees under `.claude/worktrees/` mirror this tree — never cite them as a s
 
 ### The prebuild gate chain — what actually blocks a build
 
-Derived from `package.json`'s `prebuild` PLUS `scripts/gates.json`, in execution order. ⛔ **These are TWO tiers, not one chain.** The five generators and the `fast` tier run on every build. The `full` tier — `check-render-undefined-vars`, `check-render-undefined-vars-selftest`, `audit-block-file-consistency`, `wiring-fingerprint-tests`, `wiring-fingerprint-mutation-proof`, `survey-spacing-defaults`, `survey-spacing-defaults-selftest`, `run-motion-gates`, `migrate-core-blocks-tests`, `check-fx-off-switch-css`, `check-tap-area-fits-shape`, `block-identity-facts-check`, `test-media-adoption-selftest`, `assert-gate-wiring`, `test-media-base-css`, `test-scrim-state`, `setting-record-fixture-split`, `setting-record-dead-paint`, `setting-record-dead-paint-selftest`, `retire-calibration`, `php-suite-1`, `php-suite-2`, `php-suite-3`, `php-suite-4`, `php-suite-5`, `php-suite-6`, `setting-record-stamps-current` — was measured at 76.1% of the old chain's time and now runs PRE-DEPLOY only, via `build-deploy.py`'s `step_gate_full()`. Every gate that blocked before still blocks; only the timing changed. Run `npm run gate:list` for each gate's tier and measured cost, and `npm run gate:wired` to prove the `full` tier is still reachable. This chain is what `npm run build` runs first, and what every `/handoff` and deploy relies on. Each entry's purpose is quoted from the script's own header.
+Derived from `package.json`'s `prebuild` PLUS `scripts/gates.json`, in execution order. ⛔ **These are TWO tiers, not one chain.** The five generators and the `fast` tier run on every build. The `full` tier — `check-render-undefined-vars`, `check-render-undefined-vars-selftest`, `audit-block-file-consistency`, `wiring-fingerprint-tests`, `wiring-fingerprint-mutation-proof`, `survey-spacing-defaults`, `survey-spacing-defaults-selftest`, `run-motion-gates`, `migrate-core-blocks-tests`, `check-fx-off-switch-css`, `check-tap-area-fits-shape`, `block-identity-facts-check`, `test-media-adoption-selftest`, `assert-gate-wiring`, `test-media-base-css`, `test-scrim-state`, `setting-record-fixture-split`, `setting-record-dead-paint`, `setting-record-dead-paint-selftest`, `retire-calibration`, `php-suite-1`, `php-suite-2`, `php-suite-3`, `php-suite-4`, `php-suite-5`, `php-suite-6`, `setting-record-stamps-current`, `colour-part-hover-check` — was measured at 76.1% of the old chain's time and now runs PRE-DEPLOY only, via `build-deploy.py`'s `step_gate_full()`. Every gate that blocked before still blocks; only the timing changed. Run `npm run gate:list` for each gate's tier and measured cost, and `npm run gate:wired` to prove the `full` tier is still reachable. This chain is what `npm run build` runs first, and what every `/handoff` and deploy relies on. Each entry's purpose is quoted from the script's own header.
 
 | # | Script | Purpose (from its own header) |
 |---|---|---|
@@ -922,7 +922,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `setting-record/included-files.php` | script-call | Loaded before the offline runner (php -d auto_prepend_file=...) by the setting check's renderer (render.py::Renderer): when the render ends it writes… |
 | `setting-record/instances.py` | manifest+script-call | The renders an offline block check needs to see what every setting of one block changes. |
 | `setting-record/leaf_values.py` | script-call | Test values for the settings `instances.py` cannot value from a type and a name alone, read from the block's own code. |
-| `setting-record/loaded.py` | manifest+script-call+skill | Which files of src/shared a block's front end loads: what its browser verdicts depend on beyond its own folder. |
+| `setting-record/loaded.py` | script-call+skill | Which files of src/shared a block's front end loads: what its browser verdicts depend on beyond its own folder. |
 | `setting-record/proof.py` | manifest+script-call | Prove each placement the run found with the cascade, and decide its kind. |
 | `setting-record/removals.py` | script-call | The guard against a regeneration that silently drops placements (R248, 2026-12-16). |
 | `setting-record/render.py` | manifest+script-call+skill+test-import | Render a block offline through the plugin's own runner (scripts/qa/lib/render-css-harness.php), with a cache. |
@@ -1076,7 +1076,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1154 scripts
+#### `scripts/` — 1155 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1125,7 +1125,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/apply-chrome-aside.mjs` | manifest+script-call | Chrome rule: the drawer's feature card (the mega panel's aside) is one link with a hover shadow in the draft. The card's address is read from the… |
 | `computed-route/lib/apply-chrome-cards.mjs` | manifest+script-call | Chrome rules: hover on the parts a block draws itself, read from the draft's records on the elements inside the block's own span |
 | `computed-route/lib/apply-chrome-closeicon.mjs` | manifest+script-call | The nav drawer's close glyph size (closeIconSize): the draft draws the cross as two rotated bars of a set length; the live glyph is the svg saved in… |
-| `computed-route/lib/apply-chrome-data.mjs` | script-call | Client data the chrome, drawer and motion families read: `sites/<client>/build/skeleton/*.inventory.json`, the draft's elements with their boxes at… |
+| `computed-route/lib/apply-chrome-data.mjs` | manifest+script-call | Client data the chrome, drawer and motion families read: `sites/<client>/build/skeleton/*.inventory.json`, the draft's elements with their boxes at… |
 | `computed-route/lib/apply-chrome-drawer-grid.mjs` | manifest+script-call | Chrome rule: the drawer copy of a mega panel's repeated grid and its link button. The drawer reuses each mega panel's post, so a grid of tiles or… |
 | `computed-route/lib/apply-chrome-drawer-look.mjs` | manifest+script-call | Chrome rule: the drawer copy of a mega panel. The drawer reuses each mega panel's post inside its accordion row, and the draft draws that row's panel… |
 | `computed-route/lib/apply-chrome-drawer-row.mjs` | manifest+script-call | The nav drawer's top row inside the padding of the draft's drawer root. The draft draws its drawer as one padded panel whose first child is the row… |
@@ -1977,6 +1977,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/svg-screen.mjs` | script-call+skill | The SVG safety screen for handoff assets (Spec 48A FR-48A-10). Parses the SVG as namespace-aware XML (saxes, from the route's own pinned install) and… |
 | `computed-route/lib/sweep-breakpoints.mjs` | manifest+script-call | The breakpoint half of the group sweep (tools/sweep-matrix.mjs, Spec 48 FR-48-45): every width at which the draft's layout changes, whether it lines… |
 | `computed-route/lib/sweep-matrix.mjs` | manifest+script-call | The group sweep's coverage matrix (tools/sweep-matrix.mjs, Bean's rule of 2026-12-21: at the start of a group of surfaces one sweep covers every… |
+| `computed-route/lib/sweep-pointer.mjs` | manifest+script-call | The hover, focus and pressed looks of every shown control on a page, paired with the draft's or not (tools/clone-ledger.mjs --visible… |
 | `computed-route/lib/sweep-visible.mjs` | manifest+script-call | What a visitor sees of a surface, compared draft against clone (tools/clone-ledger.mjs --visible, run by tools/sweep-matrix.mjs). The ledger's… |
 | `computed-route/lib/sweep.mjs` | manifest+script-call+skill | The whole-site sweep (FR-47-3): every surface's latest Solve report as one row per distinct open issue. An issue is solve-report.mjs::wholePage's: a… |
 | `computed-route/lib/temp-guard.mjs` | manifest+script-call | Heavy route tools refuse to run with the system temp folder on C: (plan 2026-11-25-land-fixes-and-editor-cleanup, Task 1): tests, sweeps and browsers… |

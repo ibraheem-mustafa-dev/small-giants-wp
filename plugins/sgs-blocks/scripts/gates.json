@@ -3265,5 +3265,15 @@
     "added_commit": null,
     "budget_ms": 300,
     "order": 332
+  },
+  {
+    "id": "colour-part-hover-check",
+    "cmd": "python scripts/survey-colour-row-hover.py --check-parts",
+    "tier": "full",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 90000,
+    "order": 333,
+    "tier_reason": "Pre-deploy: a control with a resting colour setting has its hover partner, including the parts whose colour rows are built in a loop, which the row pass cannot read. It scans block source (about a minute), too slow for every build."
   }
 ]

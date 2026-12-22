@@ -21,6 +21,11 @@ group by hand, so it skips the helper's one shape (units, tiers, the inherit rul
 A call that reads the attribute through a computed key counts too (it paints a group whose name the scan cannot read). Each fault still on main is listed in `scripts/data/typography-helper-accepted.json` with its reason; the list only shrinks: an
 entry the scan no longer finds fails the gate, so a fixed block leaves the list in the same commit.
 
+CHECK 3, group not whole (Bean, 2026-12-22). A group whose block.json declares `P` + `FontSize` also declares every member of
+`SET_MEMBERS` (family, weight, line height, letter spacing, case), so a draft that states one of them has a setting to hold it.
+It reads block.json only. A group that is not a text look of its own (a state's size, such as a floated label) is listed in
+the accepted file's `incomplete` list with its reason; an entry whose group became whole or went fails the gate.
+
 Run from plugins/sgs-blocks:
   python scripts/check-typography-helper-owns-font.py --survey [--json]
   python scripts/check-typography-helper-owns-font.py --check      # exit 1 on a finding or a stale accepted entry
@@ -50,6 +55,8 @@ MEMBERS = (
     "FontFamily", "FontWeight", "FontSize", "LineHeight", "LetterSpacing",
     "FontStyle", "TextTransform", "TextDecoration",
 )
+# The members CHECK 3 requires of every group that offers a size.
+SET_MEMBERS = ("FontFamily", "FontWeight", "LineHeight", "LetterSpacing", "TextTransform")
 SANITISER_CALL = re.compile(r"\bsgs_(font_family_sanitise|font_weight_value)\s*\(")
 ATTR_LITERAL = re.compile(r"""['"]([A-Za-z][A-Za-z0-9_]*)['"]""")
 COMPUTED_KEY = re.compile(r"\$\w+\s*\[\s*\$")
@@ -88,6 +95,42 @@ def family_findings(attrs: set[str], placed: set[str]) -> tuple[list[dict], list
         elif family not in placed:
             gaps.append({"prefix": prefix, "placed": painted, "family": family})
     return gaps, undeclared
+
+
+def incomplete_groups(attrs: set[str]) -> list[dict]:
+    """The groups that declare a size and not every member of SET_MEMBERS."""
+    out = []
+    for prefix, members in sorted(groups_of(attrs).items()):
+        if "FontSize" not in members:
+            continue
+        missing = [m for m in SET_MEMBERS if m not in members]
+        if missing:
+            out.append({"prefix": prefix, "missing": missing})
+    return out
+
+
+def incomplete_verdict(found: list[dict], accepted: list[dict]) -> tuple[list[dict], list[dict]]:
+    """(unaccepted incomplete groups, stale accepted entries). An entry is keyed by block and prefix."""
+    keys = {(e["block"], e["prefix"]) for e in accepted}
+    seen = {(f["block"], f["prefix"]) for f in found}
+    return (
+        [f for f in found if (f["block"], f["prefix"]) not in keys],
+        [e for e in accepted if (e["block"], e["prefix"]) not in seen],
+    )
+
+
+def scan_incomplete() -> list[dict]:
+    out = []
+    for block_json in sorted(BLOCKS_DIR.glob("*/block.json")):
+        attrs = set(json.loads(block_json.read_text(encoding="utf-8")).get("attributes", {}))
+        out += [{"block": block_json.parent.name, **g} for g in incomplete_groups(attrs)]
+    return out
+
+
+def load_incomplete(path: Path = ACCEPTED) -> list[dict]:
+    if not path.exists():
+        return []
+    return json.loads(path.read_text(encoding="utf-8")).get("incomplete", [])
 
 
 def call_argument(text: str, open_paren: int) -> str:
@@ -170,7 +213,10 @@ def survey() -> dict:
             undeclared_by_block[slug] = undeclared
     found = scan_outside_helper()
     new, stale = accepted_verdict(found, load_accepted())
+    incomplete, stale_incomplete = incomplete_verdict(scan_incomplete(), load_incomplete())
     return {
+        "incomplete": incomplete,
+        "stale_incomplete": stale_incomplete,
         "family_not_placed": gaps_by_block,
         "no_family_attribute": undeclared_by_block,
         "outside_helper": new,
@@ -187,6 +233,11 @@ def report(result: dict) -> None:
         print(f"{f['file']}: paints {f['attribute']} by hand (use sgs_typography_css_rule)")
     for e in result["stale_accepted"]:
         print(f"{ACCEPTED.name}: {e['file']} {e['attribute']} is no longer found; remove the entry")
+    for g in result["incomplete"]:
+        print(f"sgs/{g['block']}: group '{g['prefix']}' offers a size but not {', '.join(g['missing'])}")
+    for e in result["stale_incomplete"]:
+        print(f"{ACCEPTED.name}: sgs/{e['block']} group '{e['prefix']}' is no longer incomplete; remove the entry")
+    print(f"{len(result['incomplete'])} group(s) with a size and not the whole set; {len(result['stale_incomplete'])} stale accepted group(s).")
     groups = sum(len(v) for v in result["no_family_attribute"].values())
     print(
         f"{sum(len(v) for v in result['family_not_placed'].values())} group(s) with a weight or size placed and the family not; "
@@ -244,6 +295,17 @@ def self_test() -> int:
     expect("an accepted finding passes", not new and not stale)
     new, stale = accepted_verdict([], [{"file": "includes/a.php", "attribute": "xFontFamily", "reason": "r"}])
     expect("an accepted entry the scan no longer finds is stale", not new and len(stale) == 1)
+    # Check 3: a size without the rest is found, a whole group is not, and the accepted list shrinks only.
+    whole = {"aFontSize"} | {"a" + m for m in SET_MEMBERS}
+    expect("a whole group is clean", incomplete_groups(whole) == [])
+    got = incomplete_groups(whole - {"aLineHeight"} | {"bFontSize", "bFontWeight"})
+    expect("a missing member is named per group", [(g["prefix"], g["missing"]) for g in got] == [("a", ["LineHeight"]), ("b", ["FontFamily", "LineHeight", "LetterSpacing", "TextTransform"])])
+    expect("a group with no size is not judged", incomplete_groups({"cFontWeight"}) == [])
+    expect("the root group is read", [g["prefix"] for g in incomplete_groups({"fontSize"})] == [""])
+    found = [{"block": "x", "prefix": "a", "missing": ["LineHeight"]}]
+    expect("an unaccepted group fails", len(incomplete_verdict(found, [])[0]) == 1)
+    expect("an accepted group passes", incomplete_verdict(found, [{"block": "x", "prefix": "a"}]) == ([], []))
+    expect("an accepted group that became whole is stale", len(incomplete_verdict([], [{"block": "x", "prefix": "a"}])[1]) == 1)
     return 0 if ok else 1
 
 
@@ -264,7 +326,8 @@ def main() -> int:
         print(json.dumps(result, indent=2))
     else:
         report(result)
-    if args.check and (result["family_not_placed"] or result["outside_helper"] or result["stale_accepted"]):
+    if args.check and (result["family_not_placed"] or result["outside_helper"] or result["stale_accepted"]
+                       or result["incomplete"] or result["stale_incomplete"]):
         return 1
     return 0
 

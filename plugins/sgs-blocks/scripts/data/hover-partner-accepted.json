@@ -1,0 +1,20 @@
+{
+  "_doc": "Parts survey-colour-row-hover.py --check-parts reads as controls with a resting colour that take no hover partner, each with its reason. The list only shrinks: an entry the pass no longer finds fails the gate.",
+  "accepted": [
+    {
+      "block": "sgs/choice-flow",
+      "part": "sgs-choice-flow__summary-toggle",
+      "reason": "The toggle paints the stage colour, which belongs to the whole stage, not to the control."
+    },
+    {
+      "block": "sgs/choice-flow-question",
+      "part": "sgs-choice-flow-question__option-media",
+      "reason": "The picture frame inside an option button, not a control of its own."
+    },
+    {
+      "block": "sgs/form",
+      "part": "sgs-form-field__input",
+      "reason": "A text field: the visitor types in it, and it takes a focus look, not a hover colour."
+    }
+  ]
+}

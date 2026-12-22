@@ -21,7 +21,9 @@ How it reads, with no file read by hand:
      Anything else is `no-state-evidence` (counted, not listed as a finding).
 
 Modes:
-  --survey        print the findings grouped by block, with the counts (default).
+  --survey        print the findings grouped by block, with the counts (default), then the part pass.
+  --check-parts   the part pass alone; exit 1 on a finding or a stale entry. It scans block source (about a minute), so it is
+                  registered in the pre-deploy tier.
   --check         exit 1 when there is a finding. Registered in the fast gate tier: a row either takes a hover attribute or
                   is exempt (below), so the list stays empty.
   --json          the survey as JSON.
@@ -32,6 +34,13 @@ is itself the hover effect) is recorded in its block.json as `supports.sgs.colou
 real reason. This is the same record the inspector-scan rule 31 and colour-codemod/survey.js read, with the same reading: the
 reason must be real (12 characters or more, not a seed template), and the exemption is void when the block already declares the
 base attribute's `...Hover` sibling (the attribute proves the element can carry a hover). An exempt row is counted, never listed.
+
+A second pass reads the parts, not the rows, so rows a block builds in a loop are judged too: a part that is a control
+(the block source scanner reads it as `a`, `button` or `summary`, or the block's own CSS gives it a `:hover`, a focus state
+or `cursor: pointer`) with a resting colour or ground setting (role `color` in the framework DB) needs a partner: a
+`<setting>Hover` attribute, or a hover or focus placement on the part painting the same property. A text field (`input`,
+`textarea`, `select`) is not a control here. Parts that are not controls, or whose colour belongs to another part, are listed
+in data/hover-partner-accepted.json with their reason; an entry the pass no longer finds fails the gate.
 
 There is no --fix: giving a row its hover attribute is a design (a new setting, its render rule, its default) per block, proved
 by that block's own test.
@@ -286,6 +295,88 @@ def survey(db_path: str | None = None) -> dict:
     return {"findings": findings, "counts": counts}
 
 
+CONTROL_TAGS = {"a", "button", "summary"}
+FIELD_TAGS = {"input", "textarea", "select"}
+ACCEPTED_PARTS = HERE / "data" / "hover-partner-accepted.json"
+COLOUR_PROPS = ("color", "background-color")
+
+
+def control_evidence(part: str, tags: set[str], css: str) -> list[str]:
+    """Why a part is a control: its tags, or a hover/focus rule or pointer cursor the block's code gives its class."""
+    if tags & FIELD_TAGS and not tags & CONTROL_TAGS:
+        return []
+    why = ["tag:" + ",".join(sorted(tags & CONTROL_TAGS))] if tags & CONTROL_TAGS else []
+    name = re.escape(part.split(" ")[-1])
+    if re.search(r"\." + name + r"(?![\w-])[^{};,]*:(?:hover|focus-visible|focus)\b", css):
+        why.append("css-state")
+    if re.search(r"\." + name + r"(?![\w-])[^{}]*\{[^}]*cursor\s*:\s*pointer", css):
+        why.append("cursor")
+    return why
+
+
+def part_findings(placements: list[tuple], roles: dict[str, str], attrs: set[str], tags: dict[str, set[str]], css: str) -> list[dict]:
+    """The controls with a resting colour and no hover partner. placements: (setting, part, props list, state)."""
+    rest: dict[str, set[tuple[str, str]]] = {}
+    stated: dict[str, set[str]] = {}
+    for setting, part, props, state in placements:
+        if "::" in part or part.startswith(("sgs-pressed", "is-", "has-", "wp-")):
+            continue
+        for prop in props:
+            if prop not in COLOUR_PROPS:
+                continue
+            if state in ("hover", "focus", "focus-visible"):
+                stated.setdefault(part, set()).add(prop)
+            elif state in (None, "", "rest") and roles.get(setting) == "color":
+                rest.setdefault(part, set()).add((setting, prop))
+    out = []
+    for part, pairs in sorted(rest.items()):
+        missing = sorted(s for s, p in pairs if s + "Hover" not in attrs and p not in stated.get(part, set()))
+        why = control_evidence(part, tags.get(part, set()), css)
+        if missing and why:
+            out.append({"part": part, "settings": missing, "evidence": why})
+    return out
+
+
+def part_survey(db_path: str | None = None) -> dict:
+    """{ findings, stale } for every SGS block with a placed resting colour."""
+    sys.path.insert(0, str(HERE / "block-source-scan"))
+    from scan import Scan  # noqa: E402
+
+    con = sqlite3.connect(f"file:{db_path or framework_db.framework_db_path()}?mode=ro", uri=True)
+    accepted = json.loads(ACCEPTED_PARTS.read_text(encoding="utf-8"))["accepted"] if ACCEPTED_PARTS.exists() else []
+    found = []
+    for block_json in sorted(BLOCKS.glob("*/block.json")):
+        folder = block_json.parent.name
+        bj = json.loads(block_json.read_text(encoding="utf-8"))
+        slug = bj.get("name", "")
+        placements = [(s, p, json.loads(props or "[]"), st) for s, p, props, st in con.execute(
+            "select setting, part, props, state from setting_placements where block_slug=?", (slug,))]
+        roles = dict(con.execute("select attr_name, role from block_attributes where block_slug=?", (slug,)))
+        attrs = set(bj.get("attributes", {}))
+        texts, _ = block_texts(block_json.parent)
+        css = re.sub(r"/\*.*?\*/", " ", "\n".join(t for p, t in texts.items() if p.startswith(f"src/blocks/{folder}/")), flags=re.S)
+        # Every candidate is judged with every tag first; only a block with one is scanned.
+        everything = {p: CONTROL_TAGS for _, p, _, _ in placements}
+        if not part_findings(placements, roles, attrs, everything, css):
+            continue
+        parts = Scan(folder).run().to_json()["parts"]
+        tags = {name: set(v.get("tags") or []) for name, v in parts.items()}
+        found += [{"block": slug, **f} for f in part_findings(placements, roles, attrs, tags, css)]
+    keys = {(e["block"], e["part"]) for e in accepted}
+    seen = {(f["block"], f["part"]) for f in found}
+    return {
+        "findings": [f for f in found if (f["block"], f["part"]) not in keys],
+        "stale": [e for e in accepted if (e["block"], e["part"]) not in seen],
+    }
+
+
+def render_parts(result: dict) -> str:
+    lines = [f"  {f['block']} part={f['part']} no hover partner for {', '.join(f['settings'])} ({', '.join(f['evidence'])})" for f in result["findings"]]
+    lines += [f"  {ACCEPTED_PARTS.name}: {e['block']} {e['part']} is no longer found; remove the entry" for e in result["stale"]]
+    lines.append(f"controls with a resting colour and no hover partner: {len(result['findings'])}; stale accepted: {len(result['stale'])}")
+    return "\n".join(lines)
+
+
 def render(result: dict) -> str:
     by_block: dict[str, list[dict]] = {}
     for f in result["findings"]:
@@ -350,6 +441,17 @@ def self_test() -> int:
     bj["attributes"]["aColourHover"] = {}
     check("a declared Hover attribute voids the exemption", not states_exempt(bj, "a", "aColour"))
     check("a block with no supports is not exempt", not states_exempt({}, "a", "aColour"))
+    rows = [("aColour", "p__b", ["color"], ""), ("aBg", "p__b", ["background-color"], "")]
+    roles = {"aColour": "color", "aBg": "color", "v": "enum"}
+    got = part_findings(rows, roles, set(), {"p__b": {"button"}}, "")
+    check("a button with resting colours and no hover is found", [f["settings"] for f in got] == [["aBg", "aColour"]])
+    check("a span with no state evidence is not", part_findings(rows, roles, set(), {"p__b": {"span"}}, "") == [])
+    check("a hover attribute is a partner", [f["settings"] for f in part_findings(rows, roles, {"aColourHover"}, {"p__b": {"a"}}, "")] == [["aBg"]])
+    hovered = rows + [("z", "p__b", ["color", "background-color"], "hover")]
+    check("a hover placement on the part is a partner", part_findings(hovered, roles, set(), {"p__b": {"a"}}, "") == [])
+    check("a variant setting is not a colour", part_findings([("v", "p__b", ["color"], "")], roles, set(), {"p__b": {"a"}}, "") == [])
+    check("a text field is not a control", part_findings(rows, roles, set(), {"p__b": {"input"}}, ".p__b:focus{}") == [])
+    check("a hover rule makes a control", len(part_findings(rows, roles, set(), {}, ".p__b:hover{}")) == 1)
     if failed:
         print("self-test FAILED: " + "; ".join(failed))
         return 1
@@ -364,15 +466,25 @@ def main() -> int:
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--json", action="store_true")
     mode.add_argument("--self-test", action="store_true")
+    mode.add_argument("--check-parts", action="store_true")
     args = ap.parse_args()
     if args.self_test:
         return self_test()
+    if args.check_parts:
+        parts = part_survey()
+        print(render_parts(parts))
+        return 1 if parts["findings"] or parts["stale"] else 0
     result = survey()
+    if args.check:
+        print(render(result))
+        return 1 if result["findings"] else 0
+    parts = part_survey()
     if args.json:
-        print(json.dumps(result, indent=1))
+        print(json.dumps({**result, "parts": parts}, indent=1))
         return 0
     print(render(result))
-    return 1 if args.check and result["findings"] else 0
+    print(render_parts(parts))
+    return 0
 
 
 if __name__ == "__main__":
