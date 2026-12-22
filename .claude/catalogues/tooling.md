@@ -1076,7 +1076,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1146 scripts
+#### `scripts/` — 1147 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1971,6 +1971,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/svg-screen.mjs` | script-call+skill | The SVG safety screen for handoff assets (Spec 48A FR-48A-10). Parses the SVG as namespace-aware XML (saxes, from the route's own pinned install) and… |
 | `computed-route/lib/sweep-breakpoints.mjs` | manifest+script-call | The breakpoint half of the group sweep (tools/sweep-matrix.mjs, Spec 48 FR-48-45): every width at which the draft's layout changes, whether it lines… |
 | `computed-route/lib/sweep-matrix.mjs` | manifest+script-call | The group sweep's coverage matrix (tools/sweep-matrix.mjs, Bean's rule of 2026-12-21: at the start of a group of surfaces one sweep covers every… |
+| `computed-route/lib/sweep-visible.mjs` | manifest+script-call | What a visitor sees of a surface, compared draft against clone (tools/clone-ledger.mjs --visible, run by tools/sweep-matrix.mjs). The ledger's… |
 | `computed-route/lib/sweep.mjs` | manifest+script-call+skill | The whole-site sweep (FR-47-3): every surface's latest Solve report as one row per distinct open issue. An issue is solve-report.mjs::wholePage's: a… |
 | `computed-route/lib/temp-guard.mjs` | manifest+script-call | Heavy route tools refuse to run with the system temp folder on C: (plan 2026-11-25-land-fixes-and-editor-cleanup, Task 1): tests, sweeps and browsers… |
 | `computed-route/lib/template-copies.mjs` | manifest+script-call | The site's own template copies (Spec 48 FR-48-56, Bean 2026-10-26): every theme template a site serves is the site's own copy, cloned from the draft… |

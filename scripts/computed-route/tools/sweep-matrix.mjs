@@ -157,7 +157,7 @@ const flipDir = path.join( out, 'flips' );
 const have = ( dir ) => surfaces.every( ( s ) => readable( path.join( dir, s, 'ledger.json' ) ) );
 if ( ! argv.includes( '--reuse' ) && ! argv.includes( '--no-run' ) ) {
 	const runs = [ runAll( mainDir, [ '--widths', baseWidths.join( ',' ), '--focus-active', '--expand', '--scrolled', '--motion', '--cart', '--visible', ...basketArgs ] ) ];
-	flipWidths.length && runs.push( runAll( flipDir, [ '--widths', flipWidths.join( ',' ), '--states', 'rest,open', '--no-hover', ...basketArgs, ...( bracketed.length ? [ '--bisect', bracketed.map( ( r ) => r.join( '-' ) ).join( ',' ) ] : [] ) ] ) );
+	flipWidths.length && runs.push( runAll( flipDir, [ '--widths', flipWidths.join( ',' ), '--states', 'rest,open', '--no-hover', '--visible', ...basketArgs, ...( bracketed.length ? [ '--bisect', bracketed.map( ( r ) => r.join( '-' ) ).join( ',' ) ] : [] ) ] ) );
 	for ( const r of await Promise.all( runs ) ) {
 		console.error( r.log.split( '\n' ).filter( ( l ) => /surfaces,|FAILED/.test( l ) ).join( '\n' ) );
 	}
@@ -193,8 +193,10 @@ for ( const s of surfaces ) {
 	surfaceRows.push( { surface: s, kind: kindOf( s ), from, status: 'read', reason: null } );
 	const flipLedger = maybe( path.join( flipDir, s, 'ledger.json' ) );
 	cells.push( ...visibleCells( s, ledger, widths.filter( ( w ) => baseWidths.includes( w ) ) ) );
+	// The flip widths are states read too.
+	flipLedger && cells.push( ...visibleCells( s, flipLedger, widths.filter( ( w ) => ! baseWidths.includes( w ) ) ) );
 	const ranked = rankLedgerRows( ledger, divergences, s );
-	const seen = visibleRows( s, ledger );
+	const seen = [ ...visibleRows( s, ledger ), ...( flipLedger ? visibleRows( s, { visible: Object.fromEntries( Object.entries( flipLedger.visible ?? {} ).map( ( [ st, byW ] ) => [ st, Object.fromEntries( Object.entries( byW ).filter( ( [ w ] ) => ! baseWidths.includes( Number( w ) ) ) ) ] ) ) } ) : [] ) ];
 	reading.noticed.push( ...seen.filter( ( r ) => ! r.technical ) );
 	reading.technical.push( ...seen.filter( ( r ) => r.technical ), ...ranked.technical.map( ( r ) => ( { ...r, surface: s } ) ) );
 	reading.hover.push( ...ranked.hover.map( ( r ) => ( { ...r, surface: s } ) ) );

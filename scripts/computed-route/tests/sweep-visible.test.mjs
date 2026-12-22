@@ -74,13 +74,14 @@ test( 'MUST FAIL: a doubled dimming (two covers where the draft draws one) is a 
 	assert.ok( has( v, 'extra', 'words', 'Only on the clone' ) );
 } );
 
-test( 'at rest every shown thing of the root is compared: a picture the clone\'s header lacks is a row, and things outside the root are not', async () => {
+test( 'at rest every shown thing is compared: a picture the clone\'s header lacks is a row', async () => {
 	const rest = ( url ) => readPage( browser, url, 768, [], { visible: { root: 'header' }, settleMs: 100, height: 600 } );
 	const [ d, l ] = await Promise.all( [ rest( page( 'rd', { header: `<img alt="mark" src="${ PNG }" style="width:30px;height:30px">` } ) ), rest( page( 'rl' ) ) ] );
 	const v = visibleState( { 768: { draft: d, live: l } }, [ 768 ] )[ 768 ];
 	assert.ok( has( v, 'missing', 'picture', 'mark' ) );
-	assert.ok( ! v.rows.some( ( r ) => r.label.includes( 'words behind' ) ) );
-	assert.equal( v.loose.draft, v.things.draft, 'no ledger pair on a page read with no targets' );
+	assert.ok( ! v.rows.some( ( r ) => r.label.includes( 'words behind' ) ), 'the same words outside the root are no difference' );
+	assert.equal( v.loose.draft + v.outside.draft, v.things.draft, 'no ledger pair on a page read with no targets' );
+	assert.ok( v.outside.draft > 0 && v.loose.draft > 0 );
 } );
 
 const thing = ( extra ) => ( { ledger: [], tag: 'div', cls: '', label: '', fade: 1, box: { x: 0, y: 0, w: 100, h: 20 }, ...extra } );
@@ -95,6 +96,13 @@ test( 'a ground over the same colour is technical; over another colour a visitor
 	assert.equal( r[ 0 ].technical, RULE_SAME_COLOUR );
 	const red = fill( [ 200, 0, 0, 1 ], { x: 10, y: 10, w: 100, h: 50 } );
 	assert.equal( compareVisible( { things: [ outer, red ], viewport: view }, { things: [ outer ], viewport: view } ).rows[ 0 ].technical, undefined );
+} );
+
+test( 'the focus ring a state leaves on a control is technical; an outline that is no focus ring is noticed', () => {
+	const ringed = ( ring ) => thing( { control: true, paint: { bg: null, image: '', shadow: '', borders: [ null, null, null, null ], radius: 0, outline: { w: 3, c: [ 0, 0, 0, 1 ], style: 'solid', ring } } } );
+	const rows = ( ring ) => compareVisible( { things: [], viewport: view }, { things: [ ringed( ring ) ], viewport: view } ).rows.filter( ( r ) => 'outline' === r.type );
+	assert.equal( rows( true )[ 0 ].technical, RULE_FOCUS_RING );
+	assert.equal( rows( false )[ 0 ].technical, undefined );
 } );
 
 test( 'the ledger pair number pairs two things the place alone would not', () => {
@@ -180,6 +188,50 @@ test( 'MUST FAIL: the pointer stays on the control pressed, so a line the opened
 	assert.deepEqual( r.__visible.things.find( ( t ) => t.paint?.borders[ 2 ] ).paint.borders[ 2 ].c, [ 0, 0, 0, 1 ] );
 	const out = rankLedgerRows( { reads: [ { state: 'rest' } ], rows: [ { ref: 'a', key: 'color', state: 'cart-open active', widths: [ 768 ], draft: 'a', live: 'b' } ] }, [], 'header' );
 	assert.equal( out.technical[ 0 ].technical, RULE_COVERED );
+} );
+
+const two = async ( a, b, opts = {} ) => {
+	const reads = [];
+	for ( const [ i, body ] of [ a, b ].entries() ) {
+		const file = path.join( dir, `two-${ i }-${ Math.random().toString( 36 ).slice( 2 ) }.html` );
+		fs.writeFileSync( file, `<!DOCTYPE html><meta charset="utf-8"><body style="margin:0;font:14px Arial">${ body }` );
+		reads.push( await readPage( browser, pathToFileURL( file ).href, 768, [], { visible: {}, settleMs: 50, ...opts } ) );
+	}
+	return visibleState( { 768: { draft: reads[ 0 ], live: reads[ 1 ] } }, [ 768 ] )[ 768 ];
+};
+const icon = ( d ) => `<svg width="24" height="24" viewBox="0 0 24 24" style="position:absolute;top:10px;left:10px"><path d="${ d }" stroke="#000" stroke-width="3" fill="none"/></svg>`;
+
+test( 'MUST FAIL: the class, not the panel: anything visible and different is a row wherever it sits: outside the root, in a pseudo element, in a shadow tree, another shape of one size', async () => {
+	const outside = await two( '<header style="height:20px">h</header><main><p>body words</p></main>', '<header style="height:20px">h</header><main></main>', { visible: { root: 'header' } } );
+	const row = outside.rows.find( ( r ) => 'body words' === r.label );
+	assert.equal( row?.outside, true );
+	assert.match( noticedMarkdown( { noticed: [ { ...row, widths: [ 768 ], surface: 's', state: 'rest' } ] } ), /Elsewhere on the page, outside the surface read \(1\)/ );
+	const pseudo = await two( '<style>p::before{content:"New "}p::after{content:"→"}</style><p>offer</p>', '<p>offer</p>' );
+	assert.ok( pseudo.rows.some( ( r ) => 'missing' === r.what && 'words' === r.type && 'New' === r.label ), JSON.stringify( pseudo.rows ) );
+	assert.ok( pseudo.rows.some( ( r ) => 'missing' === r.what && 'picture' === r.type ) );
+	const shadow = await two( '<div id="h"></div><script>document.getElementById("h").attachShadow({mode:"open"}).innerHTML="<p>in the shadow</p>"</script>', '<div></div>' );
+	assert.ok( has( shadow, 'missing', 'words', 'in the shadow' ) );
+	const shape = await two( icon( 'M4 4L20 20M20 4L4 20' ), icon( 'M4 12H20M12 4V20' ) );
+	assert.ok( shape.rows.some( ( r ) => 'drawing' === r.prop ), JSON.stringify( shape.rows ) );
+	const img = ( style ) => `<img alt="m" src="${ PNG }" style="width:40px;height:40px;${ style }">`;
+	assert.deepEqual( ( await two( img( '' ), img( 'opacity:0.4;filter:grayscale(1)' ) ) ).rows.map( ( r ) => r.prop ).sort(), [ 'effect', 'opacity' ] );
+	// Negative control: the same icon draws the same.
+	assert.deepEqual( ( await two( icon( 'M4 4L20 20M20 4L4 20' ), icon( 'M4 4L20 20M20 4L4 20' ) ) ).rows, [] );
+} );
+
+test( 'MUST FAIL: a shown control no ledger pair holds has no hover, focus or pressed compare, and that is a missing cell; so is a dimming that could not be measured', () => {
+	const v = ( extra ) => ( { rest: { 768: { rows: [], things: { draft: 2, live: 2 }, loose: {}, compared: 2, ...extra } } } );
+	const of = ( extra ) => visibleCells( 's', { reads: reads( [ 'rest' ] ), visible: v( extra ) }, [ 768 ] ).filter( ( c ) => 'missing' === c.status ).map( ( c ) => c.key );
+	assert.deepEqual( of( { unhovered: 3 } ), [ 'rest pointer looks' ] );
+	assert.deepEqual( of( { undimmed: 'flat' } ), [ 'rest dimming' ] );
+	assert.deepEqual( of( { unhovered: 0 } ), [] );
+} );
+
+test( 'a page pushed down by a missing block pairs what follows with itself, not as missing and extra', () => {
+	const at = ( y, text ) => thing( { box: { x: 0, y, w: 100, h: 20 }, words: { text, box: { x: 0, y, w: 100, h: 20 }, style: { color: [ 0, 0, 0, 1 ] } } } );
+	const ground = ( y ) => fill( [ 200, 0, 0, 1 ], { x: 0, y, w: 200, h: 100 } );
+	const r = compareVisible( { things: [ at( 600, 'below' ), ground( 620 ) ], viewport: view }, { things: [ at( 300, 'below' ), ground( 320 ) ], viewport: view } ).rows;
+	assert.deepEqual( r.map( ( x ) => x.what ), [ 'differs', 'differs' ], JSON.stringify( r ) );
 } );
 
 test( 'words split across spans are read once, on their holder', async () => {

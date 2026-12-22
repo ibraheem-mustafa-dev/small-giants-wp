@@ -9,7 +9,7 @@ import { applyStateRoute } from './state-route.mjs';
 import { primeLive } from '../../parity/lib/prime.mjs';
 import { settleAnimations, settleAfter } from '../../parity/lib/devtools.mjs';
 import { mockCartOn } from './ledger-cart.mjs';
-import { collectInPage, dimFitInPage, drawnBoxes } from './sweep-visible.mjs';
+import { collectInPage, dimFitInPage, drawingsInPage, drawnBoxes } from './sweep-visible.mjs';
 
 // The look read on every element: the walker's list and the rest of what the eye sees (margins, offsets on every side, the
 // stacking, blend, filter and background family, the overflow and wrapping).
@@ -227,6 +227,11 @@ export async function readPage( browser, url, width, items, { settleMs = 1500, h
 				// A screenshot a busy machine handed over cut short does not decode: it is taken once more.
 				const fit = async () => page.evaluate( dimFitInPage, [ before.toString( 'base64' ), ( await page.screenshot() ).toString( 'base64' ), drawnBoxes( seen ) ] );
 				const dim = act && before ? await fit().catch( fit ) : null;
+				const pictures = seen.things.filter( ( t ) => t.picture && ! t.picture.inHolder );
+				if ( pictures.length ) {
+					const draw = async () => page.evaluate( drawingsInPage, [ ( await page.screenshot( { fullPage: true } ) ).toString( 'base64' ), pictures.map( ( t ) => t.picture.box ), await page.evaluate( () => ( { x: scrollX, y: scrollY } ) ) ] );
+					( await draw().catch( draw ) ).forEach( ( d, i ) => ( pictures[ i ].picture.drawing = d ) );
+				}
 				out.__visible = visibleFailed ? { error: visibleFailed, things: seen.things } : { ...seen, dim };
 			} catch ( e ) {
 				out.__visible = { error: failed( e ) };

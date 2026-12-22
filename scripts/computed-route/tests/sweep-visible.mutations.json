@@ -31,13 +31,7 @@
 	},
 	{
 		"file": "lib/sweep-visible.mjs",
-		"find": "list = list.filter( ( el ) => ( seen.has( el ) ? seen.get( el ) !== ownText( el ) : ! signs.has( signature( el ) ) ) );",
-		"replace": "",
-		"why": "what was shown before the state counts as its own"
-	},
-	{
-		"file": "lib/sweep-visible.mjs",
-		"find": "if ( ! a || ! b || ( dimmed( a ) !== dimmed( b ) ) || far( a, b ) ) {",
+		"find": "if ( ! a || ! b || a.unknown || b.unknown || ( dimmed( a ) !== dimmed( b ) ) || far( a, b ) ) {",
 		"replace": "if ( false ) {",
 		"why": "a different dimming is silence"
 	},
@@ -118,5 +112,71 @@
 		"find": "( { ...r, key: r.property ?? r.key,",
 		"replace": "( { ...r, key: r.key,",
 		"why": "a ruling never matches a saved row"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "list = list.filter( ( el ) => ( seen.has( el ) ? seen.get( el ) !== ownText( el ) : ! signs.has( signature( el ) ) ) );",
+		"replace": "",
+		"why": "what was shown before the state counts as its own"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "const everything = () => deep( document.body ).filter(",
+		"replace": "const everything = () => [ ...document.body.querySelectorAll( '*' ) ].filter(",
+		"why": "a shadow tree is not read"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "if ( said ) {",
+		"replace": "if ( false ) {",
+		"why": "a pseudo element's words are silence"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "apart( d.drawing, l.drawing ) > DRAWN_APART",
+		"replace": "false",
+		"why": "another shape of one size passes"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "const cost = Math.min( distance( d, l ), distance( shifted.get( d ), l ) );",
+		"replace": "const cost = distance( d, l );",
+		"why": "a shifted page pairs nothing"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "v.unhovered > 0 && cells.push(",
+		"replace": "false && cells.push(",
+		"why": "unpaired controls' pointer looks pass"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "v.undimmed && cells.push(",
+		"replace": "false && cells.push(",
+		"why": "an unmeasured dimming passes"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "const outside = ( el ) => !! top &&",
+		"replace": "const outside = ( el ) => false &&",
+		"why": "outside the surface is not told apart"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "add( 'effect', d.effects || 'none', l.effects || 'none' );",
+		"replace": "",
+		"why": "a filter on an unpaired element passes"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "add( 'opacity', d.fade, l.fade );",
+		"replace": "",
+		"why": "a faded picture passes"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "...( f.ring ? { technical: RULE_FOCUS_RING } :",
+		"replace": "...( false ? { technical: RULE_FOCUS_RING } :",
+		"why": "the focus ring is noticed"
 	}
 ]
