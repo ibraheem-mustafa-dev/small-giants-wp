@@ -41,7 +41,7 @@
 					"axes": [
 						"row"
 					],
-					"edges": false,
+					"edges": true,
 					"hover": false,
 					"sweep": false
 				}

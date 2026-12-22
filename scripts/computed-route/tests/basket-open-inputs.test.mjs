@@ -136,8 +136,17 @@ const spaced = ( rows, extra = {} ) => {
 };
 const valuesOf = ( got ) => Object.fromEntries( got.writes.map( ( w ) => [ w.attr, w.value ] ) );
 
+// The framework DB's one row the rule asks for, with and without the outer-lines choice.
+const linesDb = ( edges ) => ( { prepare: () => ( { get: () => ( { support_value: JSON.stringify( { separators: { separators: { axes: [ 'row' ], edges } } } ) } ) } ) } );
+
+test( 'MUST FAIL: a line the draft also draws under the last row is the setting\'s outer line, where the block offers one', () => {
+	const got = spaced( [ row(), row() ], { db: linesDb( true ) } );
+	assert.deepEqual( valuesOf( got ).separators, { row: { style: 'solid', width: { desktop: '1px' }, colour: '#EADBC0' }, edges: 'end' } );
+	assert.deepEqual( got.gaps, [] );
+} );
+
 test( 'MUST FAIL: rows padded and lined by the draft become the block\'s row gap, list padding, follower margin and separators', () => {
-	const got = spaced( [ row(), row() ] );
+	const got = spaced( [ row(), row() ], { db: linesDb( false ) } );
 	assert.deepEqual( valuesOf( got ), {
 		panelBodyGap: { desktop: '33px' },
 		panelBodyPadding: { desktop: { top: '20px', left: '20px' } },
@@ -195,7 +204,7 @@ test( 'MUST FAIL: the stepper\'s weight is read from its number, as its locator 
 } );
 
 test( 'MUST FAIL: a block whose line the setting record accepts rather than proves (a list built by script) still has its line setting', () => {
-	assert.deepEqual( lineSetting( db, 'sgs/cart' ), { attr: 'separators', edges: false, part: 'sgs-cart__item' } );
+	assert.deepEqual( lineSetting( db, 'sgs/cart' ), { attr: 'separators', edges: true, part: 'sgs-cart__item' } );
 	assert.equal( lineSetting( db, 'sgs/hero' ), null, 'negative control: a block with no Separators support' );
 } );
 

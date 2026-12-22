@@ -6,8 +6,9 @@
 //   - the list's padding gains the first row's top padding, which no row of the block draws;
 //   - the element that follows the rows (`follows`: its margin setting) keeps its distance from the last row, less the gap the list now
 //     puts above it;
-//   - the line between rows is written to the Separators setting; a line the draft also draws under the last row is a gap row where the
-//     block offers no outer-lines choice (supports.sgs.separators.<setting>.edges).
+//   - the line between rows is written to the Separators setting. The draft's rows each carry it, the last one too, so the setting also
+//     takes its outer line at the end; where the block offers no outer-lines choice (supports.sgs.separators.<setting>.edges) that line is
+//     a gap row.
 // Rows with no padding of their own, rows that differ, or fewer than two rows write nothing. Pure: reads in, { writes, gaps, settings }
 // out, in lib/part-look-modes.mjs::evaluateModes' shape.
 import { parseColour, snapColour, toHex } from './normalise.mjs';
@@ -98,7 +99,7 @@ export function itemSpacing( { block, spec, reads, writes = [], snapshot = null,
 		const c = parseColour( first.line.colour );
 		const hex = c ? toHex( c ) : first.line.colour;
 		const colour = snapshot ? snapColour( hex, snapshot, { log: [], where: spec.lines } )?.value ?? hex : hex;
-		write( spec.lines, { row: { style: first.line.style, width: tiers( Object.fromEntries( lined.map( ( [ w, a ] ) => [ w, a.line.width ] ) ), text ), colour } }, `${ said } with a line on their bottom edge` );
+		write( spec.lines, { row: { style: first.line.style, width: tiers( Object.fromEntries( lined.map( ( [ w, a ] ) => [ w, a.line.width ] ) ), text ), colour }, ...( set.edges ? { edges: 'end' } : {} ) }, `${ said } with a line on their bottom edge` );
 		set.edges || out.gaps.push( { block, setting: spec.lines, what: 'the draft also draws the line under the last row, and the block offers no outer-lines choice for it (supports.sgs.separators edges)', evidence: `${ text( first.line.width ) } ${ first.line.style } ${ hex }` } );
 	}
 	return out;

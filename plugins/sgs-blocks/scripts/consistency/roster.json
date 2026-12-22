@@ -263,7 +263,7 @@
         "animation": true
       },
       "qualifies": {
-        "paintDeclarations": 36,
+        "paintDeclarations": 39,
         "replacedCoreSupports": []
       }
     },
@@ -910,7 +910,7 @@
         "animation": false
       },
       "qualifies": {
-        "paintDeclarations": 0,
+        "paintDeclarations": 1,
         "replacedCoreSupports": []
       }
     },
@@ -1469,7 +1469,7 @@
         "animation": false
       },
       "qualifies": {
-        "paintDeclarations": 0,
+        "paintDeclarations": 1,
         "replacedCoreSupports": []
       }
     },
@@ -1969,7 +1969,7 @@
         "animation": true
       },
       "qualifies": {
-        "paintDeclarations": 16,
+        "paintDeclarations": 17,
         "replacedCoreSupports": []
       }
     },
