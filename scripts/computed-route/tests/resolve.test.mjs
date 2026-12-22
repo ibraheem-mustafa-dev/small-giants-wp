@@ -31,6 +31,16 @@ test( 'MUST FAIL: a box with a <name>Tier partner holds a narrower width in the 
 	assert.deepEqual( ask( { 375: '16px', 768: '16px', 1440: '16px' } ).writes, [ { attr: 'cardPadding', value: { top: '16px' }, merge: 'deep' } ] );
 } );
 
+test( 'MUST FAIL: every setting the database gives a <name>Tier partner holds a narrower value in it (the class, not one block)', () => {
+	const pairs = db.prepare( "SELECT a.block_slug AS block, a.attr_name AS attr, a.css_property AS property, a.box_family AS family FROM block_attributes a JOIN block_attributes b ON b.block_slug = a.block_slug AND b.attr_name = a.attr_name || 'Tier' AND b.tier_shape = 'tier_object' WHERE a.css_property IS NOT NULL" ).all();
+	assert.ok( pairs.length, 'no pair to check' );
+	for ( const p of pairs ) {
+		const prop = /^(padding|margin)$/.test( p.property ) ? `${ p.property }-top` : p.property;
+		const r = resolve( { block: p.block, slot: 'x', prop, perWidth: { 375: '12px', 768: '16px', 1440: '16px' }, node: { name: p.block, attributes: {} } }, { db, snapshot, calibration: cal( { [ p.attr ]: { slot: 'x', property: p.property } } ) } );
+		assert.ok( r.writes?.some( ( w ) => w.attr === `${ p.attr }Tier` ), `${ p.block } ${ p.attr }: ${ JSON.stringify( r ) }` );
+	}
+} );
+
 test( 'logo width: one flat_sibling attribute per tier, a tier equal to the wider one is not written', () => {
 	const cals = cal( { width: { slot: '', property: 'width' }, widthTablet: { slot: '', property: 'width' }, widthMobile: { slot: '', property: 'width' } } );
 	const three = resolve( { block: 'sgs/responsive-logo', slot: '', prop: 'width', perWidth: { 1440: '200px', 768: '160px', 375: '120px' } }, { db, snapshot, calibration: cals } );
