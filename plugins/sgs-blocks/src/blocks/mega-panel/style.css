@@ -253,12 +253,13 @@
 :where( .wp-block-sgs-mega-panel[ data-mega-style='columns' ] ) .sgs-icon-list__item {
 	padding: 11px 12px;
 }
-/* itemPaddingShiftHover (M-21) — editor-canvas mirror of render.php's own
-   rule; `--sgs-mm-item-padding-shift` is set by edit.js from the live
-   attribute value. Unset -> the `calc(12px + 0px)` fallback is a no-op,
-   identical to the resting padding above. */
-.wp-block-sgs-mega-panel[ data-mega-style='columns' ] .sgs-icon-list__item:hover,
-.wp-block-sgs-mega-panel[ data-mega-style='columns' ] .sgs-icon-list__item:has(:focus-visible):where(:not(.sgs-focus-rests, .sgs-focus-rests *)) {
+/* itemPaddingShiftHover — editor-canvas mirror of render.php's own rule;
+   `--sgs-mm-item-padding-shift` is set by edit.js from the live attribute value.
+   `.editor-styles-wrapper` keeps it off the front end, where render.php prints the
+   hover rule only when the setting holds a length: a row whose own block sets
+   another resting padding keeps it on hover. */
+.editor-styles-wrapper .wp-block-sgs-mega-panel[ data-mega-style='columns' ] .sgs-icon-list__item:hover,
+.editor-styles-wrapper .wp-block-sgs-mega-panel[ data-mega-style='columns' ] .sgs-icon-list__item:has(:focus-visible):where(:not(.sgs-focus-rests, .sgs-focus-rests *)) {
 	padding-inline-start: calc( 12px + var( --sgs-mm-item-padding-shift, 0px ) );
 }
 .wp-block-sgs-mega-panel[ data-mega-style='columns' ] .sgs-icon-list__icon {
@@ -335,8 +336,8 @@
 	padding: 0;
 }
 /* itemPaddingShiftHover (M-21) — see the `columns` style's own comment above. */
-.wp-block-sgs-mega-panel[ data-mega-style='cards' ] .sgs-icon-list__item:hover,
-.wp-block-sgs-mega-panel[ data-mega-style='cards' ] .sgs-icon-list__item:has(:focus-visible):where(:not(.sgs-focus-rests, .sgs-focus-rests *)) {
+.editor-styles-wrapper .wp-block-sgs-mega-panel[ data-mega-style='cards' ] .sgs-icon-list__item:hover,
+.editor-styles-wrapper .wp-block-sgs-mega-panel[ data-mega-style='cards' ] .sgs-icon-list__item:has(:focus-visible):where(:not(.sgs-focus-rests, .sgs-focus-rests *)) {
 	padding-inline-start: calc( 0px + var( --sgs-mm-item-padding-shift, 0px ) );
 }
 .wp-block-sgs-mega-panel[ data-mega-style='cards' ] .sgs-icon-list__icon {
@@ -365,8 +366,8 @@
 	padding: 15px 14px;
 }
 /* itemPaddingShiftHover (M-21) — see the `columns` style's own comment above. */
-.wp-block-sgs-mega-panel[ data-mega-style='minimal' ] .sgs-icon-list__item:hover,
-.wp-block-sgs-mega-panel[ data-mega-style='minimal' ] .sgs-icon-list__item:has(:focus-visible):where(:not(.sgs-focus-rests, .sgs-focus-rests *)) {
+.editor-styles-wrapper .wp-block-sgs-mega-panel[ data-mega-style='minimal' ] .sgs-icon-list__item:hover,
+.editor-styles-wrapper .wp-block-sgs-mega-panel[ data-mega-style='minimal' ] .sgs-icon-list__item:has(:focus-visible):where(:not(.sgs-focus-rests, .sgs-focus-rests *)) {
 	padding-inline-start: calc( 14px + var( --sgs-mm-item-padding-shift, 0px ) );
 }
 .wp-block-sgs-mega-panel[ data-mega-style='minimal' ] .sgs-icon-list__icon {
