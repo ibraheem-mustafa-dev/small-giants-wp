@@ -86,6 +86,10 @@ const recordOf = ( id, block, target, to, timing ) => ( {
 
 // `looks`: lib/fill-part-look-modes.mjs's cssLooks (rows of every surface read); the rest are lib/part-look-entrance.mjs::partEntranceWrites's
 // arguments. Returns { writes, unmapped, notes, taken: Set of the rows written }.
+// The hover colour and shadow settings of a part.
+const candidatesOfPart = ( db, block, part ) => PAINTED.flatMap( ( p ) => candidates( db, block, p, 'hover' ) ).filter( ( r ) => r.css_element === part ).map( ( r ) => r.attr_name );
+const PAINTED = [ 'color', 'background-color', 'border-color', 'border-top-color', 'box-shadow' ];
+
 // The slot of the block's look where a part's hover settings paint the changed properties, or null where they name none or
 // more than one.
 function paintedSlot( { db, cal, block, part, paint } ) {
@@ -112,7 +116,9 @@ export function partPaintWrites( { paints, rawSnapshot, nodes, flat, refOf, db, 
 			for ( const [ part, paint ] of Object.entries( parts ) ) {
 				const held = doc.elements[ part ]?.hover?.state?.values;
 				const cal = calFor( block );
-				const slot = targets.has( part ) && undefined === held?.paintDuration ? paintedSlot( { db, cal, block, part, paint } ) : null;
+				// Only a node whose own settings paint the part takes its timing (a header's two basket buttons draw different ones).
+				const paints = candidatesOfPart( db, block, part ).some( ( attr ) => node.attributes?.[ attr ] );
+				const slot = targets.has( part ) && paints && undefined === held?.paintDuration ? paintedSlot( { db, cal, block, part, paint } ) : null;
 				if ( null === slot ) {
 					continue;
 				}

@@ -5,5 +5,6 @@
 	{ "file": "lib/part-hover-motion.mjs", "find": "const layer = paintLayer( paint, ctx, held ? null : defaultTiming( cal, slot ) );", "replace": "const layer = paintLayer( paint, ctx );", "why": "a part's 0s is judged against transition.fast, not its default look" },
 	{ "file": "lib/fill-state-inherited.mjs", "find": "read: 'entered', source: 'group' };", "replace": "read: 'entered' };", "why": "the card's move is taken for the element's own hover" },
 	{ "file": "lib/fill-state-motion.mjs", "find": "source = look.source ?? source;", "replace": "source = null;", "why": "the motion record loses the group source" },
-	{ "file": "lib/fill-state-reach.mjs", "find": "if ( look.source ) {", "replace": "if ( false ) {", "why": "the element's own settings take an ancestor's hover" }
+	{ "file": "lib/fill-state-reach.mjs", "find": "if ( look.source ) {", "replace": "if ( false ) {", "why": "the element's own settings take an ancestor's hover" },
+	{ "file": "lib/fill-state-motion.mjs", "find": "( r.properties || [] ).filter( valued ).map(", "replace": "( r.properties || [] ).map(", "why": "a transition with no hovered value hides the card hover's move" }
 ]

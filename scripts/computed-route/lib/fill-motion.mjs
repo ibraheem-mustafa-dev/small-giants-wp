@@ -512,12 +512,12 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 			}
 			// An element a part's timing reaches without being the part (a nav item's link): the part's hover state holds its
 			// movement and paint timings where the draft gives two.
-			const reached = ! target && ! own.length ? painterPart( n.name, t.slot, targets ) : null;
+			const reached = ! target ? painterPart( n.name, t.slot, targets ) : null;
 			const apart = reached && mdb?.field( 'hover.state', 'values.paintDuration' ) ? splitTimingLayer( { reads, id: t.id, ctx } ) : null;
 			if ( apart ) {
 				doc.elements[ reached ] = { ...( doc.elements[ reached ] || {} ), hover: { state: { values: apart } } };
+				// The element's own records stay rows below; the part's document is written with the node's.
 				pending.push( reached );
-				continue;
 			}
 			if ( ! target ) {
 				// An endless marquee on a lane no declared part is drives the block's own lane: the block-level effect goes to the root

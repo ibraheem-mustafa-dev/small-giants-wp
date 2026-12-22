@@ -176,7 +176,10 @@ export function stateMotionRecords( reads, target ) {
 const propKey = ( p ) => ( 'padding-inline-start' === p ? 'padding-left' : p );
 export function withStateHover( own, state ) {
 	const hover = own.filter( ( r ) => 'hover' === r.trigger?.type );
-	const covered = new Set( hover.flatMap( ( r ) => ( r.properties || [] ).map( ( p ) => propKey( p.property ) ) ) );
+	// A property an inventory record names with no hovered value (a transition the code declares for a value an ancestor's
+	// hover sets) covers nothing: the state read's value takes its place.
+	const valued = ( p ) => null !== p.to && undefined !== p.to;
+	const covered = new Set( hover.flatMap( ( r ) => ( r.properties || [] ).filter( valued ).map( ( p ) => propKey( p.property ) ) ) );
 	const keep = ( r ) => ( r ? { ...r, properties: ( r.properties || [] ).filter( ( p ) => ! covered.has( propKey( p.property ) ) ) } : r );
 	const adds = state.map( ( r ) => ( {
 		...keep( r ),
@@ -191,7 +194,9 @@ export function withStateHover( own, state ) {
 	const into = hover[ 0 ];
 	const extra = adds.flatMap( ( r ) => r.properties );
 	const flat = Object.fromEntries( Object.entries( into ).filter( ( [ k ] ) => 'tiers' !== k ) );
-	const merged = [ ...into.properties, ...extra ];
+	const added = new Set( extra.map( ( p ) => propKey( p.property ) ) );
+	const merged = [ ...into.properties.filter( ( p ) => valued( p ) || ! added.has( propKey( p.property ) ) ), ...extra ];
+	const source = adds.find( ( r ) => r.source )?.source;
 	// A tier holds the inventory's properties there (its own tier's, else the record's) beside the state read's (its own tier's,
 	// else the record's): a state tier of null has no hover transform there, so it adds nothing.
 	const tiers = {};
@@ -204,7 +209,7 @@ export function withStateHover( own, state ) {
 			tiers[ k ] = properties.length ? { ...flat, properties } : null;
 		}
 	}
-	return own.map( ( r ) => ( r === into ? { ...flat, properties: merged, ...( Object.keys( tiers ).length ? { tiers } : {} ) } : r ) );
+	return own.map( ( r ) => ( r === into ? { ...flat, ...( source ? { source } : {} ), properties: merged, ...( Object.keys( tiers ).length ? { tiers } : {} ) } : r ) );
 }
 
 // The hover layer's tablet and mobile overrides for a record with `tiers`: { devices, unmapped }. baseLayer is the layer

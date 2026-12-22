@@ -127,20 +127,6 @@
 				},
 				"entries": []
 			}
-		],
-		"cardBox": [
-			{
-				"selector": ".sgs-account__card",
-				"attrs": {
-					"cardBorderColourHover": {
-						"properties": [
-							"border-color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			}
 		]
 	},
 	"sgs/brand-strip": {
@@ -275,24 +261,6 @@
 			}
 		],
 		"title": [
-			{
-				"selector": ".sgs-brand-strip__title",
-				"attrs": {
-					"titleColourHover": {
-						"properties": [
-							"color"
-						],
-						"always": false
-					},
-					"titleColourHoverGradient": {
-						"properties": [
-							"color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			},
 			{
 				"selector": ".sgs-brand-strip__title a",
 				"attrs": {
@@ -567,92 +535,9 @@
 				"entries": []
 			}
 		],
-		"sticky-bar": [
-			{
-				"selector": ".sgs-buybox__bar",
-				"attrs": {
-					"stickyBarBorderColourHover": {
-						"properties": [
-							"border-color"
-						],
-						"always": false
-					}
-				},
-				"entries": [
-					"transform var(--wp--custom--duration--medium, 0.3s) cubic-bezier(0.2, 0.8, 0.2, 1)",
-					"visibility 0s var(--wp--custom--easing--linear, linear) 0.3s"
-				]
-			}
-		],
-		"gallery-thumb": [
-			{
-				"selector": ".sgs-buybox__gallery-thumb",
-				"attrs": {
-					"thumbBoxShadowColourHover": {
-						"properties": [
-							"box-shadow"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			}
-		],
-		"picker-label-link": [
-			{
-				"selector": ".sgs-buybox__picker-label-link",
-				"attrs": {
-					"pickerLabelLinkColourHover": {
-						"properties": [
-							"color"
-						],
-						"always": false
-					},
-					"pickerLabelLinkUnderlineColourHover": {
-						"properties": [
-							"border-color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			}
-		],
-		"picker-box": [
-			{
-				"selector": ".sgs-buybox__pick-box",
-				"attrs": {
-					"pickerBoxBorderColourHover": {
-						"properties": [
-							"border-color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			}
-		],
 		"main-photo-frame": [
 			{
-				"selector": ".sgs-buybox__main-photo-frame",
-				"attrs": {
-					"mainBorderColourHover": {
-						"properties": [
-							"border-color"
-						],
-						"always": false
-					},
-					"mainBoxShadowColourHover": {
-						"properties": [
-							"box-shadow"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			},
-			{
-				"selector": ".sgs-buybox__main-photo-frame::before",
+				"selector": "&::before",
 				"attrs": {
 					"mainBorderColourHoverGradient": {
 						"properties": [
@@ -1068,26 +953,6 @@
 				"entries": []
 			}
 		],
-		"badge": [
-			{
-				"selector": ".sgs-cart__badge",
-				"attrs": {
-					"badgeTextColourHover": {
-						"properties": [
-							"color"
-						],
-						"always": false
-					},
-					"badgeTextColourHoverGradient": {
-						"properties": [
-							"color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			}
-		],
 		"panel": [
 			{
 				"selector": ".sgs-cart__panel-inner",
@@ -1128,79 +993,11 @@
 				"entries": []
 			},
 			{
-				"selector": ".sgs-cart__trigger",
-				"attrs": {
-					"pillBorderColourHover": {
-						"properties": [
-							"border-color"
-						],
-						"always": false
-					},
-					"pillShadowHover": {
-						"properties": [
-							"box-shadow"
-						],
-						"always": false
-					}
-				},
-				"entries": [
-					"color var(--wp--custom--transition--fast, 0.15s ease)"
-				]
-			},
-			{
-				"selector": ".sgs-cart__trigger::after",
+				"selector": "&::after",
 				"attrs": {
 					"pillBgColourHover": {
 						"properties": [
 							"background-color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			}
-		],
-		"panelHead": [
-			{
-				"selector": ".sgs-cart__panel-header",
-				"attrs": {
-					"panelHeadBorderColourHover": {
-						"properties": [
-							"border-color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			}
-		],
-		"panelFooter": [
-			{
-				"selector": ".sgs-cart__panel-footer",
-				"attrs": {
-					"panelFooterBorderColourHover": {
-						"properties": [
-							"border-color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			}
-		],
-		"checkout": [
-			{
-				"selector": ".sgs-cart__panel-checkout",
-				"attrs": {
-					"checkoutBgHover": {
-						"properties": [
-							"background-color"
-						],
-						"always": false
-					},
-					"checkoutColourHover": {
-						"properties": [
-							"color"
 						],
 						"always": false
 					}
@@ -1266,34 +1063,6 @@
 					}
 				},
 				"entries": []
-			}
-		],
-		"back": [
-			{
-				"selector": ".sgs-choice-flow__nav-back",
-				"attrs": {
-					"backColourBackgroundHover": {
-						"properties": [
-							"background-color"
-						],
-						"always": false
-					},
-					"backColourBorderHover": {
-						"properties": [
-							"border-color"
-						],
-						"always": true
-					},
-					"backColourTextHover": {
-						"properties": [
-							"color"
-						],
-						"always": true
-					}
-				},
-				"entries": [
-					"border-color var(--wp--custom--transition--fast, 0.15s ease)"
-				]
 			}
 		]
 	},
@@ -1717,26 +1486,6 @@
 				},
 				"entries": []
 			}
-		],
-		"badge": [
-			{
-				"selector": ".sgs-google-rating-badge__link",
-				"attrs": {
-					"backgroundColourHover": {
-						"properties": [
-							"background-color"
-						],
-						"always": false
-					},
-					"borderColourHover": {
-						"properties": [
-							"border-color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			}
 		]
 	},
 	"sgs/google-reviews": {
@@ -1981,37 +1730,7 @@
 		],
 		"arrow": [
 			{
-				"selector": ".sgs-google-reviews__arrow",
-				"attrs": {
-					"arrowColourBorderHover": {
-						"properties": [
-							"border-color"
-						],
-						"always": false
-					},
-					"arrowColourBorderHoverGradient": {
-						"properties": [
-							"border-color"
-						],
-						"always": false
-					},
-					"arrowColourTextHover": {
-						"properties": [
-							"color"
-						],
-						"always": false
-					},
-					"arrowColourTextHoverGradient": {
-						"properties": [
-							"color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			},
-			{
-				"selector": ".sgs-google-reviews__arrow::after",
+				"selector": "&::after",
 				"attrs": {
 					"arrowColourBackgroundHover": {
 						"properties": [
@@ -2023,7 +1742,7 @@
 				"entries": []
 			},
 			{
-				"selector": ".sgs-google-reviews__arrow::before",
+				"selector": "&::before",
 				"attrs": {
 					"arrowColourBorderHoverGradient": {
 						"properties": [
@@ -2306,28 +2025,6 @@
 				},
 				"entries": []
 			}
-		],
-		"label": [
-			{
-				"selector": ".sgs-icon__label-text",
-				"attrs": {
-					"labelColourHover": {
-						"properties": [
-							"color"
-						],
-						"always": false
-					},
-					"labelColourHoverGradient": {
-						"properties": [
-							"color"
-						],
-						"always": false
-					}
-				},
-				"entries": [
-					"color var(--wp--custom--transition--fast, 0.15s ease)"
-				]
-			}
 		]
 	},
 	"sgs/icon-list": {
@@ -2393,54 +2090,10 @@
 				"entries": []
 			}
 		],
-		"item-icon": [
-			{
-				"selector": ".sgs-icon-list__icon",
-				"attrs": {
-					"iconBoxBorderColourHover": {
-						"properties": [
-							"border-color"
-						],
-						"always": false
-					},
-					"iconColourHover": {
-						"properties": [
-							"color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			}
-		],
 		"item-text": [
 			{
 				"selector": ".sgs-icon-list__item-link",
 				"attrs": {
-					"textColourHover": {
-						"properties": [
-							"color"
-						],
-						"always": false
-					},
-					"textColourHoverGradient": {
-						"properties": [
-							"color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			},
-			{
-				"selector": ".sgs-icon-list__text",
-				"attrs": {
-					"itemTextShiftHover": {
-						"properties": [
-							"transform"
-						],
-						"always": true
-					},
 					"textColourHover": {
 						"properties": [
 							"color"
@@ -2598,20 +2251,6 @@
 	},
 	"sgs/message-preview": {
 		"root": [
-			{
-				"selector": ".sgs-message-preview__input",
-				"attrs": {
-					"inputBorderColourHover": {
-						"properties": [
-							"border-color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			}
-		],
-		"input": [
 			{
 				"selector": ".sgs-message-preview__input",
 				"attrs": {
@@ -3005,19 +2644,7 @@
 		],
 		"submenu-panel": [
 			{
-				"selector": ".sgs-nav-bar-menu__submenu",
-				"attrs": {
-					"submenuBorderColourHover": {
-						"properties": [
-							"border-color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			},
-			{
-				"selector": ".sgs-nav-bar-menu__submenu::before",
+				"selector": "&::before",
 				"attrs": {
 					"submenuBorderColourHoverGradient": {
 						"properties": [
@@ -3434,19 +3061,7 @@
 		],
 		"submenu-panel": [
 			{
-				"selector": ".sgs-nav-drawer-menu__submenu",
-				"attrs": {
-					"submenuBorderColourHover": {
-						"properties": [
-							"border-color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			},
-			{
-				"selector": ".sgs-nav-drawer-menu__submenu::before",
+				"selector": "&::before",
 				"attrs": {
 					"submenuBorderColourHoverGradient": {
 						"properties": [
@@ -3456,34 +3071,6 @@
 					}
 				},
 				"entries": []
-			}
-		],
-		"caret-box": [
-			{
-				"selector": ".sgs-nav-drawer-menu__caret",
-				"attrs": {
-					"caretBoxBorderColourHover": {
-						"properties": [
-							"border-color"
-						],
-						"always": false
-					},
-					"caretBoxShadowColourHover": {
-						"properties": [
-							"box-shadow"
-						],
-						"always": false
-					},
-					"caretBoxShadowHover": {
-						"properties": [
-							"box-shadow"
-						],
-						"always": false
-					}
-				},
-				"entries": [
-					"transform var(--sgs-ndm-motion, 200ms ease)"
-				]
 			}
 		]
 	},
@@ -3815,23 +3402,6 @@
 				"entries": []
 			}
 		],
-		"filter": [
-			{
-				"selector": ".sgs-post-grid__filter",
-				"attrs": {
-					"filterBorderColourHover": {
-						"properties": [
-							"border-color"
-						],
-						"always": false
-					}
-				},
-				"entries": [
-					"background-color 200ms var(--wp--custom--easing--ease, ease)",
-					"color 200ms var(--wp--custom--easing--ease, ease)"
-				]
-			}
-		],
 		"title": [
 			{
 				"selector": ".sgs-post-grid__excerpt",
@@ -4019,18 +3589,6 @@
 				"entries": []
 			},
 			{
-				"selector": ".sgs-post-grid__readmore",
-				"attrs": {
-					"textColourHover": {
-						"properties": [
-							"color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			},
-			{
 				"selector": ".sgs-post-grid__title a",
 				"attrs": {
 					"textColourHover": {
@@ -4124,18 +3682,6 @@
 			}
 		],
 		"title": [
-			{
-				"selector": ".sgs-pricing-table__name",
-				"attrs": {
-					"titleColourHover": {
-						"properties": [
-							"color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			},
 			{
 				"selector": ".sgs-pricing-table__title",
 				"attrs": {
@@ -4415,54 +3961,6 @@
 					"descLinkColourHoverGradient": {
 						"properties": [
 							"color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			}
-		],
-		"tag": [
-			{
-				"selector": ".sgs-product-card__tag",
-				"attrs": {
-					"tagBackgroundColourHover": {
-						"properties": [
-							"background-color"
-						],
-						"always": false
-					},
-					"tagBorderColourHover": {
-						"properties": [
-							"border-color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			}
-		],
-		"swatch": [
-			{
-				"selector": ".sgs-product-card__swatch",
-				"attrs": {
-					"swatchBorderColourHover": {
-						"properties": [
-							"border-color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			}
-		],
-		"attributeTag": [
-			{
-				"selector": ".sgs-product-card__attribute-tag",
-				"attrs": {
-					"attributeTagBorderColourHover": {
-						"properties": [
-							"border-color"
 						],
 						"always": false
 					}
@@ -4856,19 +4354,7 @@
 		],
 		"panel": [
 			{
-				"selector": ".sgs-store-selector__list",
-				"attrs": {
-					"borderColourHover": {
-						"properties": [
-							"border-color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			},
-			{
-				"selector": ".sgs-store-selector__list::before",
+				"selector": "&::before",
 				"attrs": {
 					"borderColourHoverGradient": {
 						"properties": [
@@ -5100,18 +4586,6 @@
 		],
 		"quote-text": [
 			{
-				"selector": ".sgs-testimonial__quote",
-				"attrs": {
-					"quoteColourHover": {
-						"properties": [
-							"color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			},
-			{
 				"selector": ".sgs-testimonial__quote a",
 				"attrs": {
 					"quoteLinkColourHover": {
@@ -5121,48 +4595,6 @@
 						"always": false
 					},
 					"quoteLinkColourHoverGradient": {
-						"properties": [
-							"color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			}
-		],
-		"reviewer-name": [
-			{
-				"selector": ".sgs-testimonial__name",
-				"attrs": {
-					"nameColourHover": {
-						"properties": [
-							"color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			}
-		],
-		"reviewer-role": [
-			{
-				"selector": ".sgs-testimonial__role",
-				"attrs": {
-					"roleColourHover": {
-						"properties": [
-							"color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			}
-		],
-		"org-name": [
-			{
-				"selector": ".sgs-testimonial__org",
-				"attrs": {
-					"orgColourHover": {
 						"properties": [
 							"color"
 						],
@@ -5735,26 +5167,6 @@
 					"titleColourHoverGradient": {
 						"properties": [
 							"color"
-						],
-						"always": false
-					}
-				},
-				"entries": []
-			}
-		],
-		"icon-badge": [
-			{
-				"selector": ".sgs-trust-bar__circle",
-				"attrs": {
-					"iconCircleBackgroundHover": {
-						"properties": [
-							"background-color"
-						],
-						"always": false
-					},
-					"iconCircleBorderColourHover": {
-						"properties": [
-							"border-color"
 						],
 						"always": false
 					}

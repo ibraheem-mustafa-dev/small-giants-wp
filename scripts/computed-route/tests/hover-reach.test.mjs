@@ -9,7 +9,7 @@ import { loadMotionSchema } from '../lib/motion-schema.mjs';
 import { clientTokens, tokenTypes } from '../lib/motion-tokens.mjs';
 import { painterPart, splitTimingLayer, instancePaint, paintByPart } from '../lib/fill-motion-painters.mjs';
 import { partPaintWrites } from '../lib/part-hover-motion.mjs';
-import { stateHover } from '../lib/fill-state-motion.mjs';
+import { stateHover, withStateHover } from '../lib/fill-state-motion.mjs';
 import { stateDrafts } from '../lib/fill-state-reach.mjs';
 import { readStates } from '../lib/fill-state-read.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
@@ -52,10 +52,12 @@ test( 'MUST FAIL: a located part whose draft changes its ground at once gets a 0
 	const slot = '.sgs-cart__panel-checkout';
 	const cal = { elements: { [ slot ]: byWidth( { [ PROP ]: 'background-color, color', [ DUR ]: '0.2s, 0.2s', [ EASE ]: 'ease, ease' } ) }, settings: { checkoutBgHover: { slot } } };
 	const run = ( calFor ) => partPaintWrites( { paints, rawSnapshot: {}, nodes: [ { index: 0, name: 'sgs/cart', targets: [] } ], flat: [ node ], refOf: () => 'r0', db, calFor, mdb, schema } );
+	assert.equal( run( () => cal ).writes.length, 0, 'a node whose settings do not paint the part takes no timing' );
+	node.attributes = { checkoutBgHover: 'primary' };
 	assert.equal( run( () => cal ).writes.length, 1 );
 	assert.equal( node.attributes.sgsMotion.elements.checkout.hover.state.values.paintDuration, 0 );
 	// Negative control: a default look that already changes it at once writes nothing.
-	node.attributes = {};
+	node.attributes = { checkoutBgHover: 'primary' };
 	assert.equal( run( () => ( { ...cal, elements: { [ slot ]: byWidth( { [ DUR ]: '0s' } ) } } ) ).writes.length, 0 );
 } );
 
@@ -83,4 +85,12 @@ test( 'MUST FAIL: a move a card hover gives its icon through a custom property i
 	} finally {
 		await browser.close();
 	}
+} );
+
+test( 'MUST FAIL: an inventory record naming the property with no hovered value does not cover the card hover\'s move', () => {
+	const inventory = { id: 'TR', trigger: { type: 'hover' }, properties: [ { property: 'color', to: '#000' }, { property: 'transform', to: null } ] };
+	const state = { id: 'STATE', trigger: { type: 'hover' }, source: 'group', properties: [ { property: 'transform', to: 'scale(1.15)' } ] };
+	const [ merged ] = withStateHover( [ inventory ], [ state ] );
+	assert.deepEqual( merged.properties.map( ( p ) => [ p.property, p.to ] ), [ [ 'color', '#000' ], [ 'transform', 'scale(1.15)' ] ] );
+	assert.equal( merged.source, 'group' );
 } );

@@ -205,7 +205,9 @@ def part_painters(block_json, record, rules):
     elements = block_json.get("supports", {}).get("sgs", {}).get("elements") or {}
     painted = painted_elements(record, slug)
     out = {}
-    for target, own in targets(block_json).items():
+    for target, declared in targets(block_json).items():
+        # The target's own element, by its last class: a declared part selector is written under the block's class.
+        own = "." + declared.rsplit(".", 1)[-1]
         found = {}
         specs = elements.values() if target == "root" else [elements.get(target)]
         for spec in specs:

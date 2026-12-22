@@ -195,15 +195,18 @@ final class Sgs_Motion_Emitter {
 		}
 		if ( is_array( $state ) && empty( $context['no_transition'] ) ) {
 			$painters = Sgs_Motion_Base_Transitions::painters( (string) ( $context['block'] ?? '' ), (string) ( $context['target'] ?? '' ), (array) ( $context['attributes'] ?? array() ), self::set_timings( $state ), $inner ?? array() );
-			// The scope class is repeated so the timing beats the block's own scoped rule on the element.
-			$scoped = (string) preg_replace( '/^(\.[A-Za-z0-9_-]+)/', '$1$1', $selector );
+			// An element is reached from the block's scope class, not from the target's element, which need not hold it (a part's
+			// ground painted on the pill round it); the class is repeated so the timing beats the block's own scoped rules.
+			$scope = (string) strtok( $selector, ' ' );
+			$reach = str_repeat( $scope, 3 );
+			$self  = $scope . $selector;
 			foreach ( $painters as $part_selector => $lists ) {
 				$tiers = array_fill_keys( self::TIERS, array() );
 				foreach ( $lists as $tier => $list ) {
 					$tiers[ $tier ]['transition'] = $list;
 				}
 				// `&` is the target's own element (a pseudo-element it draws).
-				$css .= self::rules( 0 === strpos( $part_selector, '&' ) ? $scoped . substr( $part_selector, 1 ) : $scoped . ' ' . $part_selector, $tiers );
+				$css .= self::rules( 0 === strpos( $part_selector, '&' ) ? $self . substr( $part_selector, 1 ) : $reach . ' ' . $part_selector, $tiers );
 			}
 		}
 		if ( $entrance ) {
