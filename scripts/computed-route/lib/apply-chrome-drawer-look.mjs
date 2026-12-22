@@ -17,6 +17,7 @@ import { HIDE_ATTR } from './fill-width-gate.mjs';
 import { recordsFor, stateLook } from './apply-records.mjs';
 import { hoverDeclarations } from './apply-hover-span.mjs';
 import { drawerCopyVersion } from './mega-drawer-version.mjs';
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
 const AT = '375';
 const copyOf = ( key ) => Number( /#(\d+)$/.exec( key )?.[ 1 ] ?? -1 );
@@ -252,10 +253,10 @@ export function cardSpacing( { card, group, cardFirst } ) {
 	if ( spaces.some( ( v ) => null == v ) ) {
 		return {};
 	}
-	if ( Math.abs( spaces[ 0 ] - spaces[ 1 ] ) > 0.5 ) {
+	if ( Math.abs( spaces[ 0 ] - spaces[ 1 ] ) > PX_TOL ) {
 		return { refuse: `the space between the card and the link group is ${ spaces[ 0 ] }px at ${ DRAWER_WIDTHS[ 0 ] } and ${ spaces[ 1 ] }px at ${ DRAWER_WIDTHS[ 1 ] }, and the setting holds one value` };
 	}
-	return spaces[ 1 ] >= 0.5 ? { value: `${ spaces[ 1 ] }px` } : {};
+	return spaces[ 1 ] >= PX_TOL ? { value: `${ spaces[ 1 ] }px` } : {};
 }
 
 // The settings the draft's drawer panel copy paints: [ [ setting, value, what ] ]. `rows`/`names`: the panel block's settings from the

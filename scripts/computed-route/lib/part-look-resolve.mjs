@@ -238,7 +238,7 @@ export function resolveRow( { resolver, row, family, plainAt, stylesAt } ) {
 		const draft = byProp[ prop ];
 		const fluid = state ? null : declaredFluidOf( prop, stylesAt );
 		const res = resolver.resolve( {
-			node, calibration, prop, draft, slots: place.slots, state, siblings, fontPx, declaredFluid: fluid, declared: {},
+			node, calibration, prop, draft, slots: place.slots, state, siblings, fontPx, declaredFluid: fluid,
 			// A property the block paints differently from copy to copy (`keep:varies`: WooCommerce spaces every field of a step but the
 			// first) has no one default to compare with.
 			baseline: ( slot, w ) => ( state || varies( stylesAt, row.css_property ) ? undefined : drawnBaseline( resolver.cal, slot, w, prop ) ),

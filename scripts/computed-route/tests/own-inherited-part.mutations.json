@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/fill-resolve-state.mjs",
-		"find": "const own = ownPaint( cal, slot, w, prop, fs ) ?? partOwnPaint( cal, slot, w, prop, fs );",
-		"replace": "const own = ownPaint( cal, slot, w, prop, fs );",
+		"find": "const ownAbove = partOwnPaintAt( cal, slot, w, prop, fs );",
+		"replace": "const ownAbove = undefined;",
 		"why": "a glyph inside a part that paints its own colour is judged against the root's colour"
 	},
 	{

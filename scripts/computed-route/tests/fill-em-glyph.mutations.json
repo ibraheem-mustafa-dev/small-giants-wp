@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "lib/fill-resolve.mjs",
-		"find": "const snaps = em.snaps;",
-		"replace": "const snaps = asRead;",
+		"find": "emGlyphSize( { block: rec.name, slot: target.slot, snaps: asRead } )",
+		"replace": "{ snaps: asRead, notes: [] }",
 		"why": "Fill reads the draft's own snapshots and never the em-box glyph read"
 	},
 	{

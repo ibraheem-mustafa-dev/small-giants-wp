@@ -25,25 +25,25 @@
 	},
 	{
 		"file": "lib/apply-chrome-drawer-look.mjs",
-		"find": "if ( Math.abs( spaces[ 0 ] - spaces[ 1 ] ) > 0.5 ) {",
+		"find": "if ( Math.abs( spaces[ 0 ] - spaces[ 1 ] ) > PX_TOL ) {",
 		"replace": "if ( false ) {",
 		"why": "a space that differs between the two widths is written as the mobile one"
 	},
 	{
 		"file": "lib/apply-chrome-drawer-look.mjs",
-		"find": "if ( Math.abs( spaces[ 0 ] - spaces[ 1 ] ) > 0.5 ) {",
+		"find": "if ( Math.abs( spaces[ 0 ] - spaces[ 1 ] ) > PX_TOL ) {",
 		"replace": "if ( Math.abs( spaces[ 0 ] - spaces[ 1 ] ) > 0 ) {",
 		"why": "a half-pixel difference between the widths is refused"
 	},
 	{
 		"file": "lib/apply-chrome-drawer-look.mjs",
-		"find": "return spaces[ 1 ] >= 0.5 ? { value: `${ spaces[ 1 ] }px` } : {};",
+		"find": "return spaces[ 1 ] >= PX_TOL ? { value: `${ spaces[ 1 ] }px` } : {};",
 		"replace": "return { value: `${ spaces[ 1 ] }px` };",
 		"why": "no space is written as a value"
 	},
 	{
 		"file": "lib/apply-chrome-drawer-look.mjs",
-		"find": "return spaces[ 1 ] >= 0.5 ? { value: `${ spaces[ 1 ] }px` } : {};",
+		"find": "return spaces[ 1 ] >= PX_TOL ? { value: `${ spaces[ 1 ] }px` } : {};",
 		"replace": "return spaces[ 1 ] > 0 ? { value: `${ spaces[ 1 ] }px` } : {};",
 		"why": "a hairline of rounding is written as a space"
 	},

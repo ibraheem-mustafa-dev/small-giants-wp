@@ -7,7 +7,7 @@ import { SGS_TIERS } from './sgs-breakpoints.mjs';
 import { EXPANDER_MAX_DEPTH } from './ledger-states.mjs';
 import { CART_STATES } from './ledger-cart.mjs';
 import { flipVerdict } from './sweep-breakpoints.mjs';
-import { templateKeyOf } from './fact-key.mjs';
+import { templateKey, templateKeyOf } from './fact-key.mjs';
 
 export const BASE_WIDTHS = [ 375, 768, 1024, 1440, 1920 ];
 export const ELEMENT_MODES = [ 'hover', 'focus', 'active' ];
@@ -202,7 +202,7 @@ const DECLARED = /^(?:css-transition|css-animation|transition|keyframes)$/;
 export function motionCells( surface, { records, drawn, ledger, rootComponent = null } ) {
 	const own = ( records || [] ).filter( ( r ) => {
 		const ids = [ r.element?.template_tpl_id ].flat().filter( ( x ) => null != x );
-		return ids.some( ( id ) => drawn.has( `${ r.element.dc }/${ id }` ) );
+		return ids.some( ( id ) => drawn.has( templateKey( { dc: r.element.dc, tpl: id } ) ) );
 	} );
 	const pairedKeys = new Set( ( ledger.paired || [] ).map( ( p ) => templateKeyOf( p.draftKey, rootComponent ) ).filter( Boolean ) );
 	const motion = ledger.motion || {};
@@ -213,7 +213,7 @@ export function motionCells( surface, { records, drawn, ledger, rootComponent = 
 			return { ...base, status: 'not-applicable', reason: `the record's status is ${ r.status }` };
 		}
 		if ( DECLARED.test( String( r.mechanism ) ) ) {
-			const ids = [ r.element?.template_tpl_id ].flat().filter( ( x ) => null != x ).map( ( id ) => `${ r.element.dc }/${ id }` );
+			const ids = [ r.element?.template_tpl_id ].flat().filter( ( x ) => null != x ).map( ( id ) => templateKey( { dc: r.element.dc, tpl: id } ) );
 			const keys = ids.filter( ( k ) => pairedKeys.has( k ) );
 			if ( ! keys.length ) {
 				// An element the ledger names unpaired with a stated reason (a proposal that removes it) is judged by that reason.

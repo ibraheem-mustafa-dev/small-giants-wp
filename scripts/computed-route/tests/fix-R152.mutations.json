@@ -49,8 +49,8 @@
 	},
 	{
 		"file": "lib/apply-chrome-drawer-look.mjs",
-		"find": "const panel = nodes && ownPanel( nodes, ctx.surface );\n\tif ( ! panel ) {\n\t\treturn null;",
-		"replace": "const panel = nodes && ( ownPanel( nodes, ctx.surface ) ?? nodes.find( ( n ) => 'sgs/mega-panel' === n.b ) );\n\tif ( ! panel ) {\n\t\treturn null;",
+		"find": "const panel = nodes && ownPanel( nodes, ctx.surface );",
+		"replace": "const panel = nodes && ( ownPanel( nodes, ctx.surface ) ?? nodes.find( ( n ) => 'sgs/mega-panel' === n.b ) );",
 		"why": "a surface that owns no drawer panel borrows the first one"
 	},
 	{

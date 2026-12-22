@@ -1,7 +1,7 @@
 [
 	{
 		"file": "lib/fill-resolve-element.mjs",
-		"find": "const found = layer ? null : sweepResult(",
+		"find": "const found = layer || 'inherited' === pass ? null : sweepResult(",
 		"replace": "const found = true ? null : sweepResult(",
 		"why": "a growing underline is not told from a static gradient"
 	},

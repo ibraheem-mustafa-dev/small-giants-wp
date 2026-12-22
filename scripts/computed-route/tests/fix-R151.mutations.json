@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/apply-chrome-drawer-look.mjs",
-		"find": "add( 'drawerLinkNumFontFamily', num.resolved?.[ AT ]?.[ 'font-family' ], `${ num.key } number` );",
-		"replace": "",
+		"find": "'border-color', 'font-family', ",
+		"replace": "'border-color', ",
 		"why": "the number's font family is not written"
 	},
 	{
@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "lib/apply-chrome-drawer-look.mjs",
-		"find": "const tag = aside && below( aside ).find( ( e ) => ! wordless( e, below ) && /^(?:absolute|fixed)$/.test( declared( e.attrs?.style, 'position' ) ?? '' ) );",
-		"replace": "const tag = null;",
+		"find": "const tag = aside && ( below( aside )",
+		"replace": "const tag = null && ( below( aside )",
 		"why": "the card tag is never found"
 	},
 	{

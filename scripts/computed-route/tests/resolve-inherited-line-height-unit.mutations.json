@@ -1,26 +1,32 @@
 [
 	{
 		"file": "lib/resolve-declared.mjs",
-		"find": "'line-height' === prop && 'em' === unit && ! Object.keys( decl || {} ).length ? '' : null",
+		"find": "'line-height' === prop && 'em' === unit && read && ! Object.keys( decl || {} ).length ? '' : null",
 		"replace": "null",
 		"why": "an inherited line height keeps the em unit and hands a fixed length to every descendant"
 	},
 	{
 		"file": "lib/resolve-declared.mjs",
-		"find": "'line-height' === prop && 'em' === unit && ! Object.keys( decl || {} ).length ? '' : null",
-		"replace": "'line-height' === prop && 'em' === unit ? '' : null",
+		"find": "'line-height' === prop && 'em' === unit && read && ! Object.keys( decl || {} ).length ? '' : null",
+		"replace": "'line-height' === prop && 'em' === unit && read ? '' : null",
 		"why": "a line height the element declares in em is switched to unitless"
 	},
 	{
 		"file": "lib/resolve-declared.mjs",
-		"find": "'line-height' === prop && 'em' === unit && ! Object.keys( decl || {} ).length ? '' : null",
-		"replace": "'line-height' === prop && ! Object.keys( decl || {} ).length ? '' : null",
+		"find": "'line-height' === prop && 'em' === unit && read && ! Object.keys( decl || {} ).length ? '' : null",
+		"replace": "'line-height' === prop && read && ! Object.keys( decl || {} ).length ? '' : null",
 		"why": "a px unit setting is relabelled unitless, so a px count is read as a multiplier"
 	},
 	{
 		"file": "lib/resolve.mjs",
-		"find": " ?? inheritedUnit( { prop: short, decl, unit } ) : null;",
+		"find": " ?? inheritedUnit( { prop: short, decl, unit, read: input.declaredForm } ) : null;",
 		"replace": " : null;",
 		"why": "the resolver never asks for the inherited form"
+	},
+	{
+		"file": "lib/resolve-declared.mjs",
+		"find": "'em' === unit && read && ",
+		"replace": "'em' === unit && ",
+		"why": "a probe read with no declared values switches the unit, which a part's own setting list refuses as a stray write"
 	}
 ]

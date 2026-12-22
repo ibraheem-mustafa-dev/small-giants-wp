@@ -37,7 +37,7 @@ export function restHoldWrites( { node, block, target, prop, state, perWidth, re
 		return null;
 	}
 	const own = ownRestingSettings( cal, target.slot, prop );
-	const r = resolve( { block, slot: target.slot, anyIndex: false, tag: null, prop, state: null, perWidth, fontPx: {}, current: {}, variants: node.drawnVariants || [], siblings, initials: {}, declaredForm: {}, ...( restValue ? { rest: restValue } : {} ) }, { db, snapshot, calibration: cal, log: [] } );
+	const r = resolve( { block, slot: target.slot, anyIndex: false, tag: null, prop, state: null, perWidth, fontPx: {}, current: {}, variants: node.drawnVariants || [], siblings, initials: {}, ...( restValue ? { rest: restValue } : {} ) }, { db, snapshot, calibration: cal, log: [] } );
 	if ( r.gap || ! r.writes?.length || ! r.writes.every( ( w ) => own.includes( w.attr ) ) ) {
 		return null;
 	}

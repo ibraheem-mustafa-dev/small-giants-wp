@@ -61,20 +61,20 @@
 	},
 	{
 		"file": "lib/skeleton-part-content.mjs",
-		"find": "1 === says.length && out.parts.set( says[ 0 ].id, byName.get( p.setting ) );",
-		"replace": "says.length && out.parts.set( says[ 0 ].id, byName.get( p.setting ) );",
+		"find": "1 === says.length && out.parts.set( says[ 0 ].id, byName.get( settingOf( p ) ) );",
+		"replace": "says.length && out.parts.set( says[ 0 ].id, byName.get( settingOf( p ) ) );",
 		"why": "the first of two elements saying the value takes the part"
 	},
 	{
 		"file": "lib/skeleton-part-content.mjs",
-		"find": "'string' === typeof attributes[ x.setting ] && fold( attributes[ x.setting ] )",
-		"replace": "'string' === typeof attributes[ x.setting ]",
+		"find": "'string' === typeof attributes[ settingOf( x ) ] && fold( attributes[ settingOf( x ) ] )",
+		"replace": "'string' === typeof attributes[ settingOf( x ) ]",
 		"why": "an empty setting pairs with an element with no words"
 	},
 	{
 		"file": "lib/skeleton-part-content.mjs",
-		"find": "fold( e.words ) === fold( attributes[ p.setting ] )",
-		"replace": "e.words === attributes[ p.setting ]",
+		"find": "fold( e.words ) === fold( attributes[ settingOf( p ) ] )",
+		"replace": "e.words === attributes[ settingOf( p ) ]",
 		"why": "curly quotes hide a value"
 	},
 	{
@@ -91,13 +91,13 @@
 	},
 	{
 		"file": "lib/skeleton-part-pairing.mjs",
-		"find": "own?.length ? own : unheld.has( idOf( e ) )",
-		"replace": "unheld.has( idOf( e ) )",
+		"find": "own?.length ? own : ( unheld.has( idOf( e ) )",
+		"replace": "( unheld.has( idOf( e ) )",
 		"why": "the printed part is not the element's"
 	},
 	{
 		"file": "lib/skeleton-part-pairing.mjs",
-		"find": "unheld.has( idOf( e ) ) && 'control' !== kindOf.get( e ) ? [] : baseSets",
+		"find": "( unheld.has( idOf( e ) ) && 'control' !== kindOf.get( e ) ) || besideTree.has( e ) ? [] : baseSets",
 		"replace": "baseSets",
 		"why": "a headline is the part left over"
 	},

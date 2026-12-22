@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "lib/fill-motion-settle.mjs",
-		"find": "widths: Object.keys( perWidth( row, declaredAt.length ? declaredAt : READ_WIDTHS ) ).map( Number ), settledDetail: `lib/fill-motion-settle.mjs: ${ owner }",
-		"replace": "widths: [], settledDetail: `lib/fill-motion-settle.mjs: ${ owner }",
+		"find": "widths: Object.keys( ownedAt ).map( Number ), settledDetail:",
+		"replace": "widths: [], settledDetail:",
 		"why": "the answer names no width"
 	},
 	{
