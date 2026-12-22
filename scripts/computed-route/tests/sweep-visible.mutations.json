@@ -1,0 +1,122 @@
+[
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "} else if ( ! v ) {",
+		"replace": "} else if ( false ) {",
+		"why": "a state read without the visible compare is not named"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "cells.push( { ...cell, status: 'missing', reason: `${ v.uncompared } shown elements were not compared: ${ v.error }` } );",
+		"replace": "cells.push( { ...cell, status: 'read' } );",
+		"why": "an uncompared state passes"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "OPENING_STATE.test( rd.state ) && ! v.things.draft && ! v.things.live",
+		"replace": "false",
+		"why": "an opening state that showed nothing passes"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "missing.forEach( ( f ) => alone( f, 'missing', df ) );",
+		"replace": "",
+		"why": "a missing element is silence"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "extra.forEach( ( f ) => alone( f, 'extra', lf ) );",
+		"replace": "",
+		"why": "an extra element is silence"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "list = list.filter( ( el ) => ( seen.has( el ) ? seen.get( el ) !== ownText( el ) : ! signs.has( signature( el ) ) ) );",
+		"replace": "",
+		"why": "what was shown before the state counts as its own"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "if ( ! a || ! b || ( dimmed( a ) !== dimmed( b ) ) || far( a, b ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a different dimming is silence"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "! sameColour( dc, lc ) && add( 'colour', colourText( dc ), colourText( lc ) );",
+		"replace": "",
+		"why": "a different colour is silence"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "const under = facets.filter( holds )",
+		"replace": "const under = facets.filter( () => false )",
+		"why": "a ground over its own colour is noticed"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "const id = d.ledger.some( ( n ) => l.ledger.includes( n ) );",
+		"replace": "const id = false;",
+		"why": "the ledger pair number is ignored"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "} else if ( 'focus' === element && /^(?:outline|box-shadow)/.test( r.key ) ) {",
+		"replace": "} else if ( false ) {",
+		"why": "the focus ring is not kept apart"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "moved.add( t ).add( other );",
+		"replace": "",
+		"why": "translate against transform is not kept apart"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "const mine = ( divergences || [] ).filter( ( e ) => ( e.surfaces ? e.surfaces.includes( surface ) : String( e.scope ?? '' ).split( /\\s+/ ).includes( surface ) ) );",
+		"replace": "const mine = divergences || [];",
+		"why": "another surface's ruling accepts the row"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "return v?.rows && ! v.rows.some(",
+		"replace": "return v?.rows && ! v.rows.every(",
+		"why": "a painted difference in the place is called another layer"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "text = norm( el.textContent )",
+		"replace": "text = ownText( el ); void norm( el.textContent )",
+		"why": "split words are read apart"
+	},
+	{
+		"file": "lib/ledger-states.mjs",
+		"find": "const e = [ ...document.querySelectorAll( sel ) ].find( ( x ) => x.getClientRects().length > 0 && 'hidden' !== getComputedStyle( x ).visibility );",
+		"replace": "const e = document.querySelector( sel );",
+		"why": "a hidden control is pressed"
+	},
+	{
+		"file": "lib/ledger-states.mjs",
+		"find": "const restPointer = async ( h, at ) => at && h.page.mouse.move( at.x, at.y );",
+		"replace": "const restPointer = async () => null;",
+		"why": "the pointer is not left on the control"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "} else if ( element && /^cart-/.test( state ) ) {",
+		"replace": "} else if ( false ) {",
+		"why": "a press read under the basket is noticed"
+	},
+	{
+		"file": "lib/sweep-matrix.mjs",
+		"find": "const propertyOf = ( r ) => String( r.property ?? r.key );",
+		"replace": "const propertyOf = ( r ) => String( r.key );",
+		"why": "a ledger row's property is not read, so its differences count as none"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "( { ...r, key: r.property ?? r.key,",
+		"replace": "( { ...r, key: r.key,",
+		"why": "a ruling never matches a saved row"
+	}
+]

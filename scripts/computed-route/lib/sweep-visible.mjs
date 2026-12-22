@@ -1,0 +1,651 @@
+// What a visitor sees of a surface, compared draft against clone (tools/clone-ledger.mjs --visible, run by tools/sweep-matrix.mjs). The ledger's
+// targets are the elements the route knows; this reads the page instead: every element that paints, holds words, a picture or a control and is shown.
+// On a surface at rest that is everything inside its root; in an opened or changed state it is everything the state newly shows (an open basket panel,
+// a drawer level, a backdrop). The two sides are paired by the ledger's own pair numbers where the elements carry them (the route's part knowledge and
+// lib/ledger-twins.mjs), then by words, control name, and place. An element with no partner is a difference row; the dimming behind a panel is read
+// from the screen. collectInPage and dimFitInPage run in the page; everything else is pure.
+import { sameValue } from '../../parity/lib/compare.mjs';
+import { divergenceFor } from '../../parity/lib/divergences.mjs';
+
+// The states whose whole point is to show something: showing nothing new on either side means nothing was compared.
+export const OPENING_STATE = /^(?:open|cart-|expand-)/;
+
+// In-page. { mode: 'mark' } remembers what is shown now; { mode: 'fresh', root } returns what is shown now and was not then (a new element, or one whose
+// own words changed), inside `root` or in a layer over the page (a fixed box, a dialog), so a carousel moving on elsewhere is not the state's;
+// { mode: 'surface', root } returns everything shown inside `root` (a selector, [ selector, narrower ] or null for the page), and for a narrowed root
+// (a site header) the strips drawn above its foot too.
+// `ledger` on a record is the element's pair numbers (data-ledger-n, stamped by the ledger's read).
+export function collectInPage( { mode, root = null } ) {
+	const norm = ( t ) => String( t ?? '' ).replace( /\s+/g, ' ' ).trim();
+	const r1 = ( n ) => Math.round( n * 10 ) / 10;
+	const boxOf = ( r ) => ( { x: r1( r.left ), y: r1( r.top ), w: r1( r.width ), h: r1( r.height ) } );
+	const canvas = document.createElement( 'canvas' );
+	canvas.width = canvas.height = 1;
+	const g = canvas.getContext( '2d', { willReadFrequently: true } );
+	// Any CSS colour as [ r, g, b, a ]; null when it paints nothing.
+	const rgba = ( v ) => {
+		let m = /^rgba?\(([^)]+)\)$/.exec( v );
+		let c;
+		if ( m ) {
+			const p = m[ 1 ].split( /[\s,/]+/ ).map( Number );
+			c = [ p[ 0 ], p[ 1 ], p[ 2 ], p[ 3 ] ?? 1 ];
+		} else if ( ( m = /^color\(srgb ([^)]+)\)$/.exec( v ) ) ) {
+			const p = m[ 1 ].split( /[\s/]+/ ).map( Number );
+			c = [ p[ 0 ] * 255, p[ 1 ] * 255, p[ 2 ] * 255, p[ 3 ] ?? 1 ];
+		} else {
+			if ( ! v || 'transparent' === v ) {
+				return null;
+			}
+			g.clearRect( 0, 0, 1, 1 );
+			g.fillStyle = v;
+			g.fillRect( 0, 0, 1, 1 );
+			const d = g.getImageData( 0, 0, 1, 1 ).data;
+			c = [ d[ 0 ], d[ 1 ], d[ 2 ], d[ 3 ] / 255 ];
+		}
+		return c[ 3 ] > 0.004 ? [ Math.round( c[ 0 ] ), Math.round( c[ 1 ] ), Math.round( c[ 2 ] ), Math.round( c[ 3 ] * 1000 ) / 1000 ] : null;
+	};
+	const fadeOf = ( el ) => {
+		let f = 1;
+		for ( let e = el; e; e = e.parentElement ) {
+			f *= Number( getComputedStyle( e ).opacity );
+		}
+		return Math.round( f * 100 ) / 100;
+	};
+	const shown = ( el ) => {
+		const r = el.getBoundingClientRect();
+		if ( r.width < 0.5 || r.height < 0.5 || ( r.width <= 1.5 && r.height <= 1.5 ) || r.right <= 0 || r.left >= innerWidth ) {
+			return false;
+		}
+		if ( el.checkVisibility && ! el.checkVisibility( { opacityProperty: false, visibilityProperty: true, contentVisibilityAuto: true } ) ) {
+			return false;
+		}
+		if ( 'hidden' === getComputedStyle( el ).visibility || fadeOf( el ) < 0.02 ) {
+			return false;
+		}
+		// An ancestor that clips (not one that scrolls) and leaves none of the element: a collapsed level, a slide out of its frame. A fixed box escapes it.
+		for ( let e = el; e && 'fixed' !== getComputedStyle( e ).position; e = e.parentElement ) {
+			const p = e.parentElement;
+			if ( ! p || p === document.body || p === document.documentElement ) {
+				break;
+			}
+			const s = getComputedStyle( p );
+			const c = p.getBoundingClientRect();
+			if ( /hidden|clip/.test( s.overflowX ) && Math.min( r.right, c.right ) - Math.max( r.left, c.left ) < 0.5 ) {
+				return false;
+			}
+			if ( /hidden|clip/.test( s.overflowY ) && Math.min( r.bottom, c.bottom ) - Math.max( r.top, c.top ) < 0.5 ) {
+				return false;
+			}
+		}
+		return true;
+	};
+	const ownText = ( el ) => {
+		if ( 'INPUT' === el.tagName || 'TEXTAREA' === el.tagName ) {
+			return /^(?:hidden|checkbox|radio|range|color|file)$/.test( el.type ) ? '' : norm( el.value || el.placeholder );
+		}
+		if ( 'SELECT' === el.tagName ) {
+			return norm( el.selectedOptions?.[ 0 ]?.textContent );
+		}
+		return 'OPTION' === el.tagName ? '' : norm( [ ...el.childNodes ].filter( ( n ) => 3 === n.nodeType ).map( ( n ) => n.textContent ).join( ' ' ) );
+	};
+	const signature = ( el ) => {
+		const r = el.getBoundingClientRect();
+		return [ el.tagName, ownText( el ), Math.round( r.left ), Math.round( r.top ), Math.round( r.width ), Math.round( r.height ), getComputedStyle( el ).backgroundColor ].join( '|' );
+	};
+	const inSvg = ( el ) => !! el.parentElement?.closest( 'svg' );
+	const everything = () => [ ...document.body.querySelectorAll( '*' ) ].filter( ( el ) => ! inSvg( el ) && ! /^(?:SCRIPT|STYLE|TEMPLATE|NOSCRIPT|BR|OPTION)$/.test( el.tagName ) && shown( el ) );
+	if ( 'mark' === mode ) {
+		const seen = new Map();
+		const signs = new Set();
+		everything().forEach( ( el ) => {
+			seen.set( el, ownText( el ) );
+			signs.add( signature( el ) );
+		} );
+		window.__sweepSeen = { seen, signs };
+		return seen.size;
+	}
+	const [ sel, narrow ] = Array.isArray( root ) ? root : [ root, null ];
+	let top = sel ? document.querySelector( sel ) : document.body;
+	top = ( top && narrow && top.querySelector( narrow ) ) || ( ! top && narrow ? document.querySelector( narrow ) : top );
+	const layered = ( el ) => {
+		for ( let e = el; e && e !== document.body; e = e.parentElement ) {
+			if ( 'fixed' === getComputedStyle( e ).position || e.matches( 'dialog, [role=dialog], [aria-modal=true]' ) ) {
+				return true;
+			}
+		}
+		return false;
+	};
+	let list = everything();
+	if ( 'fresh' === mode ) {
+		const { seen, signs } = window.__sweepSeen ?? { seen: new Map(), signs: new Set() };
+		// A node a script drew again with the same words, box and ground is not new.
+		list = list.filter( ( el ) => ( seen.has( el ) ? seen.get( el ) !== ownText( el ) : ! signs.has( signature( el ) ) ) );
+		top && ( list = list.filter( ( el ) => top === el || top.contains( el ) || layered( el ) ) );
+	} else {
+		const foot = top && narrow ? top.getBoundingClientRect().bottom : null;
+		list = top ? list.filter( ( el ) => el === top || top.contains( el ) || ( null !== foot && el.getBoundingClientRect().bottom <= foot ) ) : [];
+	}
+	const underline = ( el ) => {
+		for ( let e = el; e; e = e.parentElement ) {
+			const d = getComputedStyle( e ).textDecorationLine;
+			if ( 'none' !== d ) {
+				return d;
+			}
+		}
+		return 'none';
+	};
+	const paintOf = ( s, box ) => {
+		const bg = rgba( s.backgroundColor );
+		const image = 'none' === s.backgroundImage ? '' : s.backgroundImage.replace( /url\("[^"]*\/([^"/]+)"\)/g, 'url($1)' ).slice( 0, 160 );
+		const shadow = 'none' === s.boxShadow ? '' : s.boxShadow;
+		const borders = [ 'Top', 'Right', 'Bottom', 'Left' ].map( ( side ) => {
+			const w = parseFloat( s[ `border${ side }Width` ] );
+			const c = w > 0 && ! /none|hidden/.test( s[ `border${ side }Style` ] ) ? rgba( s[ `border${ side }Color` ] ) : null;
+			return c ? { w, c, style: s[ `border${ side }Style` ] } : null;
+		} );
+		const radius = s.borderTopLeftRadius.includes( '%' ) ? Math.min( box.w, box.h ) / 2 : Math.min( parseFloat( s.borderTopLeftRadius ) || 0, Math.min( box.w, box.h ) / 2 );
+		return bg || image || shadow || borders.some( Boolean ) ? { bg, image, shadow, borders, radius } : null;
+	};
+	const inkOfText = ( el, all = false ) => {
+		if ( all ) {
+			const range = document.createRange();
+			range.selectNodeContents( el );
+			return boxOf( range.getBoundingClientRect() );
+		}
+		const nodes = [ ...el.childNodes ].filter( ( n ) => 3 === n.nodeType && n.textContent.trim() );
+		if ( ! nodes.length ) {
+			return boxOf( el.getBoundingClientRect() );
+		}
+		const range = document.createRange();
+		range.setStart( nodes[ 0 ], 0 );
+		range.setEnd( nodes.at( -1 ), nodes.at( -1 ).length );
+		return boxOf( range.getBoundingClientRect() );
+	};
+	const fileName = ( src ) => String( src || '' ).split( /[?#]/ )[ 0 ].split( '/' ).pop().replace( /\.[a-z0-9]+$/i, '' ).replace( /-(?:\d+x\d+|scaled)$/i, '' ).replace( /[^a-z0-9]/gi, '' ).toLowerCase();
+	const centred = ( r, w, h ) => ( { x: r1( r.x + r.w / 2 - w / 2 ), y: r1( r.y + r.h / 2 - h / 2 ), w: r1( w ), h: r1( h ) } );
+	const pictureOf = ( el, s, text ) => {
+		const tag = el.tagName.toLowerCase();
+		if ( 'img' === tag ) {
+			const src = el.currentSrc || el.src;
+			return { box: boxOf( el.getBoundingClientRect() ), src: /^(?:data|blob):/.test( src ) ? '' : fileName( src ) };
+		}
+		if ( 'svg' === tag ) {
+			// The drawn shapes, not the frame round them: an icon's size is its ink.
+			const shapes = [ ...el.querySelectorAll( 'path,line,circle,rect,polyline,polygon,ellipse,use' ) ].map( ( e ) => e.getBoundingClientRect() ).filter( ( r ) => r.width || r.height );
+			const ink = shapes.length ? boxOf( DOMRect.fromRect( { x: Math.min( ...shapes.map( ( r ) => r.left ) ), y: Math.min( ...shapes.map( ( r ) => r.top ) ), width: Math.max( ...shapes.map( ( r ) => r.right ) ) - Math.min( ...shapes.map( ( r ) => r.left ) ), height: Math.max( ...shapes.map( ( r ) => r.bottom ) ) - Math.min( ...shapes.map( ( r ) => r.top ) ) } ) ) : boxOf( el.getBoundingClientRect() );
+			const shape = el.querySelector( 'path,line,circle,rect,polyline,polygon,ellipse' );
+			const d = shape ? getComputedStyle( shape ) : s;
+			const stroked = 'none' !== d.stroke ? rgba( d.stroke ) : null;
+			// A stroke paints half its width outside the shape, at the scale the frame draws its units.
+			const unit = el.viewBox?.baseVal?.width ? el.getBoundingClientRect().width / el.viewBox.baseVal.width : 1;
+			const out = stroked ? parseFloat( d.strokeWidth ) * unit : 0;
+			return { box: { x: r1( ink.x - out / 2 ), y: r1( ink.y - out / 2 ), w: r1( ink.w + out ), h: r1( ink.h + out ) }, colour: ( 'none' !== d.fill ? rgba( d.fill ) : null ) || stroked, src: '' };
+		}
+		if ( 'video' === tag || 'canvas' === tag || 'iframe' === tag ) {
+			return { box: boxOf( el.getBoundingClientRect() ), src: '' };
+		}
+		// A symbol drawn as a letter (a cross, an arrow, a row of stars) is a picture: its size is the glyph's ink.
+		if ( text && text.length <= 8 && ! /[\p{L}\p{N}]/u.test( text ) ) {
+			// Measured large and scaled down: the ink of a small glyph is rounded out to whole pixels.
+			g.font = `${ s.fontStyle } ${ s.fontWeight } 200px ${ s.fontFamily }`;
+			const m = g.measureText( text );
+			const k = parseFloat( s.fontSize ) / 200;
+			return { box: centred( inkOfText( el ), k * ( m.actualBoundingBoxLeft + m.actualBoundingBoxRight ), k * ( m.actualBoundingBoxAscent + m.actualBoundingBoxDescent ) ), colour: rgba( s.color ), src: '', glyph: text };
+		}
+		const url = /url\("([^"]+)"\)/.exec( s.backgroundImage )?.[ 1 ];
+		return url && ! url.startsWith( 'data:' ) ? { box: boxOf( el.getBoundingClientRect() ), src: fileName( url ) } : null;
+	};
+	const records = [];
+	// Words split across spans ("(" <span>0</span> ")") are the holder's: its own text is punctuation only, so it says all its words and they say none.
+	const whole = new Set();
+	for ( const el of list ) {
+		const s = getComputedStyle( el );
+		const box = boxOf( el.getBoundingClientRect() );
+		let text = [ ...whole ].some( ( h ) => h !== el && h.contains( el ) ) ? '' : ownText( el );
+		if ( text && ! /[\p{L}\p{N}]/u.test( text ) && /[\p{L}\p{N}]/u.test( [ ...el.children ].map( ( c ) => c.textContent ).join( '' ) ) ) {
+			text = norm( el.textContent ).replace( /\( /g, '(' ).replace( / \)/g, ')' );
+			whole.add( el );
+		}
+		const picture = pictureOf( el, s, text );
+		const control = el.matches( 'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button]' );
+		const paint = paintOf( s, box );
+		const fade = fadeOf( el );
+		const ledger = String( el.getAttribute( 'data-ledger-n' ) || '' ).split( ' ' ).filter( ( n ) => /^\d+(?:@|$)/.test( n ) ).map( ( n ) => n.split( '@' )[ 0 ] );
+		const label = norm( el.getAttribute( 'aria-label' ) || el.innerText || el.querySelector( 'img' )?.alt || el.getAttribute( 'alt' ) || el.getAttribute( 'title' ) ).slice( 0, 60 );
+		const base = { ledger, tag: el.tagName.toLowerCase(), cls: String( el.getAttribute( 'class' ) ?? '' ).slice( 0, 60 ), label, fade };
+		const words = text && ! picture?.glyph ? {
+			text: ( 'uppercase' === s.textTransform ? text.toUpperCase() : 'lowercase' === s.textTransform ? text.toLowerCase() : text ).slice( 0, 160 ),
+			box: inkOfText( el, whole.has( el ) ),
+			style: { 'font-size': parseFloat( s.fontSize ), 'font-weight': s.fontWeight, 'font-family': s.fontFamily.split( ',' )[ 0 ].replace( /["']/g, '' ).trim().toLowerCase(), 'letter-spacing': parseFloat( s.letterSpacing ) || 0, color: rgba( s.color ), 'text-decoration': underline( el ) },
+		} : null;
+		if ( words || picture || control || paint ) {
+			records.push( { ...base, box, ...( words ? { words } : {} ), ...( picture ? { picture } : {} ), ...( control ? { control: true } : {} ), ...( paint ? { paint } : {} ) } );
+		}
+		// A layer a pseudo element paints (a label's ground, a divider, a dot): placed where its computed offsets put it.
+		for ( const q of [ '::before', '::after' ] ) {
+			const p = getComputedStyle( el, q );
+			if ( 'none' === p.content || 'normal' === p.content || 'none' === p.display || 'hidden' === p.visibility || Number( p.opacity ) < 0.02 || ! /absolute|fixed/.test( p.position ) ) {
+				continue;
+			}
+			const w = parseFloat( p.width ) + parseFloat( p.borderLeftWidth ) + parseFloat( p.borderRightWidth );
+			const h = parseFloat( p.height ) + parseFloat( p.borderTopWidth ) + parseFloat( p.borderBottomWidth );
+			const at = { x: r1( box.x + ( parseFloat( p.left ) || 0 ) ), y: r1( box.y + ( parseFloat( p.top ) || 0 ) ), w: r1( w ), h: r1( h ) };
+			const layer = w >= 0.5 && h >= 0.5 ? paintOf( p, at ) : null;
+			layer && records.push( { ...base, ledger: [], tag: `${ base.tag }${ q }`, box: at, paint: layer, fade: Math.round( fade * Number( p.opacity ) * 100 ) / 100 } );
+		}
+	}
+	return { things: records, viewport: { w: innerWidth, h: innerHeight } };
+}
+
+// In-page: the dimming between two screenshots of one page (before and after a state), outside `skip` (the boxes of what the state drew): the single
+// k and per-channel m of after = k * before + m, fitted with outliers dropped. { alpha, over: { white: [r,g,b], black: [r,g,b] }, share } or null when the
+// page outside holds too little variation to tell.
+export async function dimFitInPage( [ before, after, skip ] ) {
+	const read = async ( b64 ) => {
+		const img = new Image();
+		img.src = `data:image/png;base64,${ b64 }`;
+		await img.decode();
+		const c = new OffscreenCanvas( img.width, img.height );
+		const g = c.getContext( '2d' );
+		g.drawImage( img, 0, 0 );
+		return { d: g.getImageData( 0, 0, img.width, img.height ).data, w: img.width, h: img.height };
+	};
+	const [ a, b ] = [ await read( before ), await read( after ) ];
+	const inside = ( x, y ) => skip.some( ( r ) => x >= r.x - 24 && x <= r.x + r.w + 24 && y >= r.y - 24 && y <= r.y + r.h + 24 );
+	let points = [];
+	for ( let y = 3; y < Math.min( a.h, b.h ); y += 7 ) {
+		for ( let x = 3; x < Math.min( a.w, b.w ); x += 7 ) {
+			if ( ! inside( x, y ) ) {
+				const i = ( y * a.w + x ) * 4;
+				points.push( [ [ a.d[ i ], a.d[ i + 1 ], a.d[ i + 2 ] ], [ b.d[ i ], b.d[ i + 1 ], b.d[ i + 2 ] ] ] );
+			}
+		}
+	}
+	const total = points.length;
+	if ( total < 40 ) {
+		return null;
+	}
+	let k = 1;
+	let m = [ 0, 0, 0 ];
+	for ( let pass = 0; pass < 4; pass++ ) {
+		const mean = [ 0, 1 ].map( ( s ) => [ 0, 1, 2 ].map( ( c ) => points.reduce( ( t, p ) => t + p[ s ][ c ], 0 ) / points.length ) );
+		let num = 0;
+		let den = 0;
+		for ( const p of points ) {
+			for ( let c = 0; c < 3; c++ ) {
+				num += ( p[ 0 ][ c ] - mean[ 0 ][ c ] ) * ( p[ 1 ][ c ] - mean[ 1 ][ c ] );
+				den += ( p[ 0 ][ c ] - mean[ 0 ][ c ] ) ** 2;
+			}
+		}
+		if ( den / ( points.length * 3 ) < 25 ) {
+			return null;
+		}
+		k = num / den;
+		m = [ 0, 1, 2 ].map( ( c ) => mean[ 1 ][ c ] - k * mean[ 0 ][ c ] );
+		const off = ( p ) => Math.max( ...[ 0, 1, 2 ].map( ( c ) => Math.abs( p[ 1 ][ c ] - k * p[ 0 ][ c ] - m[ c ] ) ) );
+		const near = points.filter( ( p ) => off( p ) <= Math.max( 4, 24 / ( pass + 1 ) ) );
+		if ( near.length < 40 ) {
+			break;
+		}
+		points = near;
+	}
+	const clamp = ( v ) => Math.round( Math.max( 0, Math.min( 255, v ) ) );
+	return { alpha: Math.round( ( 1 - k ) * 1000 ) / 1000, over: { white: m.map( ( v ) => clamp( v + k * 255 ) ), black: m.map( clamp ) }, share: Math.round( ( points.length / total ) * 100 ) / 100 };
+}
+
+// The boxes of the things a state drew that the dimming fit leaves out: every one that is not a cover of the whole viewport.
+export const drawnBoxes = ( read ) => ( read?.things || [] ).map( ( t ) => t.box ).filter( ( b ) => b.w * b.h < 0.9 * read.viewport.w * read.viewport.h );
+
+const colourText = ( c ) => ( c ? `rgba(${ c[ 0 ] }, ${ c[ 1 ] }, ${ c[ 2 ] }, ${ c[ 3 ] })` : 'none' );
+const faded = ( c, fade ) => ( c ? [ c[ 0 ], c[ 1 ], c[ 2 ], c[ 3 ] * ( fade ?? 1 ) ] : null );
+const sameColour = ( a, b ) => ( a && b ? [ 0, 1, 2 ].every( ( i ) => Math.abs( a[ i ] - b[ i ] ) <= 2 ) && Math.abs( a[ 3 ] - b[ 3 ] ) <= 0.03 : ! a && ! b );
+
+// The things as facets, one per thing a visitor can tell apart: words, a picture, a control, a painted ground, a line, an outline. Boxes drawn in one
+// place with the same kind are one facet (a wrapper and the panel inside it paint one ground), and a translucent cover of the whole viewport is the
+// dimming, compared from the screen instead.
+export function facetsOf( read ) {
+	const out = [];
+	const view = read?.viewport ?? { w: 0, h: 0 };
+	( read?.things || [] ).forEach( ( t, i ) => {
+		const base = { i, ledger: t.ledger || [], fade: t.fade, label: t.words?.text || t.label || `${ t.tag }${ t.cls ? `.${ t.cls.trim().split( /\s+/ )[ 0 ] }` : '' }` };
+		t.words && out.push( { ...base, type: 'words', box: t.words.box, text: t.words.text, style: t.words.style } );
+		t.picture && out.push( { ...base, type: 'picture', box: t.picture.box, src: t.picture.src, colour: t.picture.colour ?? null, label: t.label || t.picture.glyph || t.picture.src || t.tag } );
+		t.control && out.push( { ...base, type: 'control', box: t.box, name: ( t.label || '' ).toLowerCase() } );
+		const p = t.paint;
+		if ( ! p ) {
+			return;
+		}
+		const { x, y, w, h } = t.box;
+		const thin = ( w <= 3 || h <= 3 ) && p.bg && ! p.image;
+		const cover = w * h >= 0.9 * view.w * view.h && p.bg && p.bg[ 3 ] < 0.95;
+		if ( thin ) {
+			out.push( { ...base, type: 'line', side: w >= h ? 'across' : 'down', box: t.box, colour: p.bg, thickness: Math.min( w, h ) } );
+		} else if ( ( p.bg || p.image || p.shadow ) && ! cover ) {
+			out.push( { ...base, type: 'fill', box: t.box, colour: p.bg, image: p.image, shadow: p.shadow, radius: p.radius } );
+		}
+		const edges = p.borders;
+		const whole = edges.every( Boolean ) && edges.every( ( e ) => e.w === edges[ 0 ].w && sameColour( e.c, edges[ 0 ].c ) );
+		if ( whole ) {
+			out.push( { ...base, type: 'outline', box: t.box, colour: edges[ 0 ].c, thickness: edges[ 0 ].w, radius: p.radius, style: edges[ 0 ].style } );
+			return;
+		}
+		edges.forEach( ( e, side ) => {
+			if ( ! e ) {
+				return;
+			}
+			const box = [ { x, y, w, h: e.w }, { x: x + w - e.w, y, w: e.w, h }, { x, y: y + h - e.w, w, h: e.w }, { x, y, w: e.w, h } ][ side ];
+			out.push( { ...base, type: 'line', side: side % 2 ? 'down' : 'across', box, colour: e.c, thickness: e.w } );
+		} );
+	} );
+	const at = new Map();
+	for ( const f of out ) {
+		const key = [ 'fill', 'line', 'outline' ].includes( f.type ) ? `${ f.type }|${ [ f.box.x, f.box.y, f.box.w, f.box.h ].map( Math.round ).join( ',' ) }` : `${ f.type }|${ f.i }`;
+		const under = at.get( key );
+		// The later layer is on top: it keeps what it paints and takes what it leaves clear from the one under it.
+		at.set( key, under ? { ...under, ...f, colour: f.colour ?? under.colour, image: f.image || under.image, shadow: f.shadow || under.shadow, ledger: [ ...new Set( [ ...under.ledger, ...f.ledger ] ) ] } : f );
+	}
+	const facets = [ ...at.values() ];
+	// A ground is what shows of it: a band an opaque ground drawn later covers from side to side, at its top or foot, is not seen.
+	for ( const f of facets.filter( ( x ) => 'fill' === x.type ) ) {
+		for ( const g of facets.filter( ( x ) => 'fill' === x.type && x.i > f.i && 1 === x.colour?.[ 3 ] && 1 === x.fade ) ) {
+			const b = f.box;
+			const c = g.box;
+			if ( c.x <= b.x + 0.5 && c.x + c.w >= b.x + b.w - 0.5 && c.h < b.h - 0.5 ) {
+				if ( c.y <= b.y + 0.5 && c.y + c.h > b.y ) {
+					f.box = { ...b, y: c.y + c.h, h: b.y + b.h - c.y - c.h };
+				} else if ( c.y + c.h >= b.y + b.h - 0.5 && c.y < b.y + b.h ) {
+					f.box = { ...b, h: c.y - b.y };
+				}
+			}
+		}
+	}
+	return facets;
+}
+
+const centre = ( b ) => [ b.x + b.w / 2, b.y + b.h / 2 ];
+const distance = ( a, b ) => Math.abs( centre( a.box )[ 0 ] - centre( b.box )[ 0 ] ) + Math.abs( centre( a.box )[ 1 ] - centre( b.box )[ 1 ] ) + 0.5 * ( Math.abs( a.box.w - b.box.w ) + Math.abs( a.box.h - b.box.h ) );
+const reach = ( f ) => ( 'line' === f.type ? 48 : Math.max( 40, 0.3 * ( f.box.w + f.box.h ) ) );
+const wordsKey = ( t ) => String( t ).toLowerCase().replace( /\s+/g, ' ' ).trim();
+
+// One-to-one pairs of facets of one type, best first: the same ledger pair and the same words or name, then the same words or name, then the same
+// ledger pair in reach, then the nearest in reach. Returns { pairs: [ [ d, l ] ], missing: [ d ], extra: [ l ] }.
+export function pairFacets( draft, live ) {
+	const candidates = [];
+	draft.forEach( ( d ) => live.forEach( ( l ) => {
+		if ( d.type !== l.type || ( 'line' === d.type && d.side !== l.side ) ) {
+			return;
+		}
+		const id = d.ledger.some( ( n ) => l.ledger.includes( n ) );
+		const named = ( 'words' === d.type && wordsKey( d.text ) === wordsKey( l.text ) ) || ( 'control' === d.type && !! d.name && d.name === l.name );
+		const cost = distance( d, l );
+		const near = cost <= reach( d );
+		const rank = named ? ( id ? 0 : 1 ) : id && near ? 2 : near ? 3 : null;
+		null !== rank && candidates.push( { d, l, rank, cost } );
+	} ) );
+	candidates.sort( ( a, b ) => a.rank - b.rank || a.cost - b.cost );
+	const used = new Set();
+	const pairs = [];
+	for ( const { d, l } of candidates ) {
+		if ( ! used.has( d ) && ! used.has( l ) ) {
+			used.add( d ).add( l );
+			pairs.push( [ d, l ] );
+		}
+	}
+	return { pairs, missing: draft.filter( ( d ) => ! used.has( d ) ), extra: live.filter( ( l ) => ! used.has( l ) ) };
+}
+
+// How far apart two boxes may be drawn before a visitor sees it, by facet type: [ position, size ] in px.
+const OFF = { words: [ 2, 3 ], picture: [ 2, 1.5 ], control: [ 2, 2 ], fill: [ 2, 2 ], line: [ 1.5, 2 ], outline: [ 1.5, 2 ] };
+
+const lookOf = ( f ) => ( 'words' === f.type ? `${ f.text }` : 'picture' === f.type ? `${ f.box.w }x${ f.box.h }${ f.src ? ` ${ f.src }` : '' }` : f.colour !== undefined ? `${ colourText( f.colour ) }${ f.thickness ? ` ${ f.thickness }px` : '' }` : `${ f.box.w }x${ f.box.h }` );
+
+// The differences of one paired facet: [ { prop, draft, live } ].
+export function facetDiffs( d, l ) {
+	const rows = [];
+	const add = ( prop, a, b ) => rows.push( { prop, draft: a, live: b } );
+	const [ place, size ] = OFF[ d.type ];
+	// Words are placed by where they start; anything else by its centre, so a size change is not also a move.
+	const [ a, b ] = 'words' === d.type ? [ [ d.box.x, d.box.y ], [ l.box.x, l.box.y ] ] : [ centre( d.box ), centre( l.box ) ];
+	if ( Math.abs( a[ 0 ] - b[ 0 ] ) > place || Math.abs( a[ 1 ] - b[ 1 ] ) > place ) {
+		add( 'position', `${ d.box.x },${ d.box.y }`, `${ l.box.x },${ l.box.y }` );
+	}
+	const length = 'line' === d.type ? ( 'across' === d.side ? 'w' : 'h' ) : null;
+	if ( length ? Math.abs( d.box[ length ] - l.box[ length ] ) > size : ( Math.abs( d.box.w - l.box.w ) > size || ( 'words' !== d.type && Math.abs( d.box.h - l.box.h ) > size ) ) ) {
+		add( 'size', `${ d.box.w }x${ d.box.h }`, `${ l.box.w }x${ l.box.h }` );
+	}
+	if ( 'words' === d.type ) {
+		wordsKey( d.text ) !== wordsKey( l.text ) ? add( 'words', d.text, l.text ) : d.text !== l.text && add( 'letter case', d.text, l.text );
+		for ( const prop of [ 'font-size', 'font-weight', 'font-family', 'letter-spacing', 'text-decoration' ] ) {
+			const [ x, y ] = [ d.style[ prop ], l.style[ prop ] ];
+			if ( 'number' === typeof x ? Math.abs( x - y ) > 0.2 : x !== y ) {
+				add( prop, x, y );
+			}
+		}
+	}
+	const [ dc, lc ] = [ faded( 'words' === d.type ? d.style.color : d.colour, d.fade ), faded( 'words' === l.type ? l.style.color : l.colour, l.fade ) ];
+	// A raster picture carries no colour: only a drawn one (a glyph, an svg) is compared.
+	if ( 'picture' !== d.type || ( dc && lc ) ) {
+		! sameColour( dc, lc ) && add( 'colour', colourText( dc ), colourText( lc ) );
+	}
+	// An upload of a file whose name the library already holds takes a number after it.
+	const numbered = ( x, y ) => x.startsWith( y ) && /^\d{1,2}$/.test( x.slice( y.length ) );
+	if ( 'picture' === d.type && d.src && l.src && d.src !== l.src && ! numbered( l.src, d.src ) ) {
+		add( 'picture', d.src, l.src );
+	}
+	if ( 'fill' === d.type ) {
+		d.image.replace( /url\([^)]*\)/g, 'url()' ) !== l.image.replace( /url\([^)]*\)/g, 'url()' ) && add( 'background image', d.image || 'none', l.image || 'none' );
+		! sameValue( 'box-shadow', d.shadow || 'none', l.shadow || 'none', 0.5 ) && add( 'shadow', d.shadow || 'none', l.shadow || 'none' );
+	}
+	if ( [ 'fill', 'outline' ].includes( d.type ) && Math.abs( d.radius - l.radius ) > 1 ) {
+		add( 'corner radius', d.radius, l.radius );
+	}
+	if ( [ 'line', 'outline' ].includes( d.type ) && Math.abs( d.thickness - l.thickness ) > 0.5 ) {
+		add( 'thickness', d.thickness, l.thickness );
+	}
+	return rows;
+}
+
+// Whether a ground or outline with no partner is the colour already under it: the smallest earlier ground holding it paints the same, so nothing shows.
+function unseen( f, facets ) {
+	if ( 'fill' !== f.type || f.image || f.shadow ) {
+		return false;
+	}
+	const holds = ( o ) => o !== f && 'fill' === o.type && o.i < f.i && o.box.x <= f.box.x + 0.5 && o.box.y <= f.box.y + 0.5 && o.box.x + o.box.w >= f.box.x + f.box.w - 0.5 && o.box.y + o.box.h >= f.box.y + f.box.h - 0.5;
+	const under = facets.filter( holds ).sort( ( a, b ) => a.box.w * a.box.h - b.box.w * b.box.h )[ 0 ];
+	return !! under && sameColour( under.colour, f.colour );
+}
+
+// The technical rules: a difference a visitor does not see, kept apart under the rule that put it there.
+export const RULE_SAME_COLOUR = 'painted over the same colour, so nothing shows';
+export const RULE_TAP_AREA = 'a tap area paints nothing (the control\'s own words and ground are compared apart)';
+export const RULE_MOCK_BASKET = 'the clone\'s basket is a mock (Item 1, £5.00), so its item words are not the draft\'s';
+export const RULE_ANOTHER_LAYER = 'the same look drawn on another layer: what is painted in that place matches';
+export const RULE_FOCUS_RING = 'the universal focus ring (house rule)';
+export const RULE_COVERED = 'a press or focus read of an element under the open basket panel, which a visitor cannot reach';
+export const RULE_TRANSLATE = 'the same movement written as translate on one side and transform on the other';
+
+// The differences of one state at one width. `draft` and `live` are collectInPage results ({ things, viewport }), `dim` { draft, live } dimFitInPage's,
+// `mock` true in a state whose clone basket is mocked. Rows: { type, what: 'missing' | 'extra' | 'differs', label, prop?, draft, live, box, technical? }.
+export function compareVisible( draft, live, { dim = null, mock = false } = {} ) {
+	const [ df, lf ] = [ facetsOf( draft ), facetsOf( live ) ];
+	const { pairs, missing, extra } = pairFacets( df, lf );
+	const rows = [];
+	const alone = ( f, what, all ) => rows.push( { type: f.type, what, label: f.label, draft: 'missing' === what ? lookOf( f ) : 'nothing', live: 'extra' === what ? lookOf( f ) : 'nothing', box: f.box, ...( unseen( f, all ) ? { technical: RULE_SAME_COLOUR } : {} ) } );
+	missing.forEach( ( f ) => alone( f, 'missing', df ) );
+	extra.forEach( ( f ) => alone( f, 'extra', lf ) );
+	for ( const [ d, l ] of pairs ) {
+		for ( const r of facetDiffs( d, l ) ) {
+			const technical = 'control' === d.type ? RULE_TAP_AREA : mock && 'words' === d.type && /^item \d+$|^£[\d.]+$/i.test( l.text ) ? RULE_MOCK_BASKET : null;
+			rows.push( { type: d.type, what: 'differs', label: d.label, ...r, box: d.box, ...( technical ? { technical } : {} ) } );
+		}
+	}
+	const dimmed = ( x ) => x && x.share >= 0.5 && x.alpha >= 0.03;
+	if ( dimmed( dim?.draft ) || dimmed( dim?.live ) ) {
+		const [ a, b ] = [ dim.draft, dim.live ];
+		const far = ( x, y ) => [ 'white', 'black' ].some( ( k ) => x.over[ k ].some( ( v, i ) => Math.abs( v - y.over[ k ][ i ] ) > 5 ) );
+		const say = ( x ) => ( dimmed( x ) ? `dimmed ${ Math.round( x.alpha * 100 ) }% (white shows as rgb(${ x.over.white.join( ', ' ) }))` : 'not dimmed' );
+		if ( ! a || ! b || ( dimmed( a ) !== dimmed( b ) ) || far( a, b ) ) {
+			rows.push( { type: 'dimming', what: 'differs', label: 'the page behind the panel', prop: 'colour', draft: a ? say( a ) : 'not measured', live: b ? say( b ) : 'not measured', box: null } );
+		}
+	}
+	return { draft: df.length, live: lf.length, compared: pairs.length, rows };
+}
+
+// The identity of a row, for leaving a state the rows the first read already shows.
+export const rowKey = ( r ) => JSON.stringify( [ r.type, r.what, r.label, r.prop ?? '', r.draft, r.live ] );
+
+// One state's visible account for ledger.json: { [width]: { draft, live, compared, loose, rows } | { error } }. `reads` is the ledger's per-width
+// { draft, live } page reads (each holding __visible), `loose` counts the things that are in no ledger pair, on each side.
+export function visibleState( reads, widths, { mock = false } = {} ) {
+	return Object.fromEntries( widths.map( ( w ) => {
+		const [ d, l ] = [ reads[ w ].draft.__visible, reads[ w ].live.__visible ];
+		const failed = [ [ 'draft', d ], [ 'live', l ] ].filter( ( [ , v ] ) => ! v || v.error );
+		if ( failed.length ) {
+			return [ w, { error: failed.map( ( [ side, v ] ) => `${ side }: ${ v?.error ?? 'not read' }` ).join( '; ' ), uncompared: ( d?.things?.length ?? 0 ) + ( l?.things?.length ?? 0 ) } ];
+		}
+		const loose = ( v ) => v.things.filter( ( t ) => ! t.ledger.length ).length;
+		// A state the run has no action for on the clone was never put there: what the draft shows of it has nothing to be compared with.
+		const acted = reads[ w ].live.__act;
+		if ( acted && ! acted.log?.length && d.things.length && ! l.things.length ) {
+			return [ w, { error: 'the clone has no action for this state', uncompared: d.things.length } ];
+		}
+		return [ w, { ...compareVisible( d, l, { dim: { draft: d.dim, live: l.dim }, mock } ), things: { draft: d.things.length, live: l.things.length }, loose: { draft: loose( d ), live: loose( l ) } } ];
+	} ) );
+}
+
+// The matrix cells of one surface: one per read state and width. A state whose elements were not compared is missing, with the count.
+export function visibleCells( surface, ledger, widths ) {
+	const cells = [];
+	for ( const rd of ledger.reads || [] ) {
+		for ( const w of widths.filter( ( x ) => rd.widths.includes( x ) ) ) {
+			const cell = { surface, axis: 'visible', key: rd.state, width: w };
+			const v = ledger.visible?.[ rd.state ]?.[ w ];
+			const pw = rd.perWidth?.[ w ] ?? {};
+			// A basket state the draft has no control for is the state cell's not applicable.
+			if ( /^cart-/.test( rd.state ) && ( pw.missed || [] ).some( ( m ) => m.startsWith( 'draft ' ) ) ) {
+				cells.push( { ...cell, status: 'not-applicable', reason: 'the state cannot be reached on the draft' } );
+			} else if ( ! v ) {
+				cells.push( { ...cell, status: 'missing', reason: `what a visitor sees in this state was not compared (the ledger ran without --visible); ${ pw.draftShown ?? 0 } paired targets are all that was read` } );
+			} else if ( v.error ) {
+				cells.push( { ...cell, status: 'missing', reason: `${ v.uncompared } shown elements were not compared: ${ v.error }` } );
+			} else if ( OPENING_STATE.test( rd.state ) && ! v.things.draft && ! v.things.live ) {
+				cells.push( { ...cell, status: 'missing', reason: 'the state showed nothing new on either side, so nothing of it was compared' } );
+			} else {
+				cells.push( { ...cell, status: 'read', diffs: v.rows.filter( ( r ) => ! r.technical ).length, compared: `${ v.things.draft } things shown on the draft, ${ v.things.live } on the clone (${ v.loose.draft } and ${ v.loose.live } in no ledger pair); ${ v.compared } facets paired` } );
+			}
+		}
+	}
+	return cells;
+}
+
+const ELEMENT_STATE = /(?:^| )(hover|focus|active)$/;
+const PAINT_KEY = /^(?:background|border|box-shadow|outline)/;
+const offsetOf = ( v ) => {
+	const s = String( v );
+	const m = /matrix\(\s*1,\s*0,\s*0,\s*1,\s*(-?[\d.]+),\s*(-?[\d.]+)\s*\)/.exec( s );
+	if ( m ) {
+		return `${ +m[ 1 ] },${ +m[ 2 ] }`;
+	}
+	if ( 'none' === s ) {
+		return '0,0';
+	}
+	const t = /^(-?[\d.]+)px(?: (-?[\d.]+)px)?$/.exec( s );
+	return t ? `${ +t[ 1 ] },${ +( t[ 2 ] ?? 0 ) }` : null;
+};
+const overlaps = ( a, b ) => a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+// The ledger's property rows of a surface put where a person reads them: `accepted` (a divergences entry rules them), `technical` (a rule above),
+// `hover` (a difference of a hover, focus or pressed look, which the visible compare does not take), `rest` (everything else, held in LEDGER.md).
+export function rankLedgerRows( ledger, divergences, surface ) {
+	const out = { accepted: [], technical: [], hover: [], rest: [] };
+	// A ledger.json row (lib/ledger-row.mjs::asRunRow) holds its property, part and live read under their own names.
+	const rows = ( ledger.rows || [] ).map( ( r ) => ( { ...r, key: r.property ?? r.key, slot: r.part ?? r.slot, box: r.live?.box ?? r.box, live: r.live && 'object' === typeof r.live && 'value' in r.live ? r.live.value : r.live, state: 'rest' === r.state ? undefined : r.state } ) );
+	const mine = ( divergences || [] ).filter( ( e ) => ( e.surfaces ? e.surfaces.includes( surface ) : String( e.scope ?? '' ).split( /\s+/ ).includes( surface ) ) );
+	// A transform row and a translate row of one element and state that move by the same amount.
+	const moved = new Set();
+	for ( const t of rows.filter( ( r ) => 'transform' === r.key ) ) {
+		const other = rows.find( ( r ) => 'translate' === r.key && r.ref === t.ref && r.slot === t.slot && r.state === t.state );
+		if ( other && offsetOf( t.draft ) && offsetOf( t.draft ) === offsetOf( other.live ) && offsetOf( t.live ) === offsetOf( other.draft ) ) {
+			moved.add( t ).add( other );
+		}
+	}
+	for ( const r of rows ) {
+		const [ , element = null ] = ELEMENT_STATE.exec( r.state ?? '' ) ?? [];
+		const state = String( r.state ?? '' ).replace( ELEMENT_STATE, '' ) || ledger.reads?.[ 0 ]?.state;
+		const block = r.block ? `sgs-${ String( r.block ).replace( /^sgs\//, '' ) }` : null;
+		const ruled = mine.find( ( e ) => ( r.widths || [] ).some( ( w ) => divergenceFor( [ 'transform' === e.property && 'translate' === r.key ? { ...e, property: 'translate' } : e ], { state: element ?? state, width: w }, { key: r.key, ref: r.ref, block, ...( 'hover' === element ? { kind: 'hover' } : {} ), ...( r.pseudo ? { pseudo: r.pseudo } : {} ) } ) ) );
+		if ( ruled ) {
+			out.accepted.push( { ...r, ruling: `${ ruled.id } (${ ruled.expected?.rule ?? `value ${ ruled.expected?.value }` }): ${ ruled.reason }` } );
+		} else if ( 'focus' === element && /^(?:outline|box-shadow)/.test( r.key ) ) {
+			out.technical.push( { ...r, technical: RULE_FOCUS_RING } );
+		} else if ( element && /^cart-/.test( state ) ) {
+			out.technical.push( { ...r, technical: RULE_COVERED } );
+		} else if ( moved.has( r ) ) {
+			out.technical.push( { ...r, technical: RULE_TRANSLATE } );
+		} else if ( element ) {
+			out.hover.push( r );
+		} else if ( PAINT_KEY.test( r.key ) && r.box && ( r.widths || [] ).every( ( w ) => {
+			const v = ledger.visible?.[ state ]?.[ w ];
+			return v?.rows && ! v.rows.some( ( x ) => [ 'fill', 'line', 'outline', 'dimming' ].includes( x.type ) && ( ! x.box || overlaps( x.box, r.box ) ) );
+		} ) ) {
+			out.technical.push( { ...r, technical: RULE_ANOTHER_LAYER } );
+		} else {
+			out.rest.push( r );
+		}
+	}
+	return out;
+}
+
+// The order a person reads the noticed rows in: what is not there, then what differs, by how much it shows.
+const ORDER = [ 'missing', 'extra', 'words', 'picture', 'dimming', 'colour', 'size', 'position' ];
+const rankOf = ( r ) => {
+	const i = ORDER.indexOf( 'differs' !== r.what ? r.what : 'dimming' === r.type ? 'dimming' : r.prop );
+	return -1 === i ? ORDER.length : i;
+};
+
+// The visible rows of a matrix's surfaces, one per difference with the widths it shows at: [ { surface, state, widths, ...row } ], ranked.
+export function visibleRows( surface, ledger ) {
+	const by = new Map();
+	for ( const [ state, widths ] of Object.entries( ledger.visible || {} ) ) {
+		for ( const [ w, v ] of Object.entries( widths ) ) {
+			for ( const r of v.rows || [] ) {
+				// A move or a resize is one difference however its numbers change from width to width.
+				const key = `${ state }|${ [ 'position', 'size' ].includes( r.prop ) ? JSON.stringify( [ r.type, r.label, r.prop ] ) : rowKey( r ) }|${ r.technical ?? '' }`;
+				const had = by.get( key ) ?? by.set( key, { surface, state, widths: [], ...r } ).get( key );
+				! had.widths.includes( Number( w ) ) && had.widths.push( Number( w ) );
+			}
+		}
+	}
+	return [ ...by.values() ].sort( ( a, b ) => rankOf( a ) - rankOf( b ) );
+}
+
+const short = ( v ) => String( v ?? '' ).replace( /\|/g, '\\|' ).replace( /\s+/g, ' ' ).slice( 0, 90 );
+export const noticedLine = ( r ) => {
+	const what = 'differs' !== r.what ? `${ r.what } ${ r.type } "${ short( r.label ) }" (${ short( 'missing' === r.what ? r.draft : r.live ) })${ r.box ? ` at ${ r.box.x },${ r.box.y } ${ r.box.w }x${ r.box.h }` : '' }` : `${ r.type } "${ short( r.label ) }" ${ r.prop }: ${ short( r.draft ) } -> ${ short( r.live ) }`;
+	return `- ${ what } [${ r.widths.join( '/' ) }]`;
+};
+const ledgerLine = ( r ) => `- ${ r.ref ?? r.draftKey } ${ r.block ?? '' }${ r.slot ? ` ${ r.slot }` : '' } ${ r.key }${ r.state ? ` (${ r.state })` : '' }: ${ short( JSON.stringify( r.draft ) ) } -> ${ short( JSON.stringify( r.live ) ) } [${ ( r.widths || [] ).join( '/' ) }]`;
+
+// The matrix's three reading sections: `noticed` (visibleRows without a rule, and ledger hover-state rows), `technical`, `accepted`.
+export function noticedMarkdown( { noticed = [], hover = [], technical = [], accepted = [], rest = {} } ) {
+	const out = [ '## What a visitor would notice', '' ];
+	const groups = new Map();
+	const push = ( surface, state, line ) => ( groups.get( `${ surface }, ${ state }` ) ?? groups.set( `${ surface }, ${ state }`, [] ).get( `${ surface }, ${ state }` ) ).push( line );
+	noticed.forEach( ( r ) => push( r.surface, r.state, noticedLine( r ) ) );
+	hover.forEach( ( r ) => push( r.surface, r.state, ledgerLine( r ) ) );
+	groups.size || out.push( 'Nothing: every shown element is paired and looks the same.', '' );
+	for ( const [ name, lines ] of groups ) {
+		out.push( `### ${ name } (${ lines.length })`, '', ...lines, '' );
+	}
+	out.push( '## Technical differences', '' );
+	const rules = new Map();
+	technical.forEach( ( r ) => ( rules.get( r.technical ) ?? rules.set( r.technical, [] ).get( r.technical ) ).push( r.what ? `${ noticedLine( r ) } (${ r.surface }, ${ r.state })` : `${ ledgerLine( r ) } (${ r.surface })` ) );
+	for ( const [ rule, lines ] of rules ) {
+		out.push( `### ${ rule } (${ lines.length })`, '', ...lines, '' );
+	}
+	for ( const [ surface, n ] of Object.entries( rest ) ) {
+		n && out.push( `- ${ surface }: ${ n } further property rows of paired elements are in ledger/${ surface }/LEDGER.md.` );
+	}
+	out.push( '', `## Accepted by a ruling (${ accepted.length })`, '', ...accepted.map( ( r ) => `${ ledgerLine( r ) } (${ r.surface }) ${ r.ruling }` ), '' );
+	return out.join( '\n' );
+}

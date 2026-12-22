@@ -49,9 +49,13 @@ export const notApplicableAt = ( cfg, width ) => cfg?.notApplicable?.[ width ] ?
 // is read at when the state is another page (a named product). A step is one of the walker helpers' calls
 // (parity/lib/helpers.mjs::makeHelpers): { clickText: <regex source>, within?, tag?, nth?, wait? } clicks the smallest visible
 // element whose words match, { click: <selector>, wait? } clicks one element, { hover: <selector> } points the mouse at it,
-// { clickName: <regex source> } clicks the smallest drawn control whose aria-label or words match (an icon button), { wait: <ms> } waits, a click or clickText step with `expect: true` does not throw when nothing matches and reports the miss, { expandNth: <n>, within?: <selector | { draft, live }> } opens the nth collapsed expander inside the surface, { expandPath: [ n, m, ... ], within? }
+// { clickName: <regex source> } clicks the smallest drawn control whose aria-label or words match (an icon button; this and a click with `expect` leave the
+// pointer on the control, as a visitor's does), { wait: <ms> } waits, a click or clickText step with `expect: true` does not throw when nothing matches and reports the miss, { expandNth: <n>, within?: <selector | { draft, live }> } opens the nth collapsed expander inside the surface, { expandPath: [ n, m, ... ], within? }
 // opens the nth collapsed expander, then the mth of the expanders that opening revealed, and so on down the levels (a drawer's level inside a level),
 // { scrollY: <px> } scrolls the page.
+// A visitor's pointer stays where they pressed, so what a state opens under it is seen with its pointer look: the press's place, null when there is none.
+const restPointer = async ( h, at ) => at && h.page.mouse.move( at.x, at.y );
+
 export function stepsAct( steps ) {
 	return async ( h ) => {
 		for ( const step of steps || [] ) {
@@ -62,11 +66,14 @@ export function stepsAct( steps ) {
 			} else if ( null != step.click ) {
 				if ( step.expect ) {
 					const hit = await h.page.evaluate( ( sel ) => {
-						const e = document.querySelector( sel );
+						// The control a visitor sees: a page may hold a second, hidden one first (a header's desktop and phone bars each draw a basket button).
+						const e = [ ...document.querySelectorAll( sel ) ].find( ( x ) => x.getClientRects().length > 0 && 'hidden' !== getComputedStyle( x ).visibility );
+						const r = e?.getBoundingClientRect();
 						e?.click();
-						return !! e;
+						return e ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
 					}, step.click );
-					h.log.push( { type: 'click', target: step.click, hit, optional: false } );
+					h.log.push( { type: 'click', target: step.click, hit: !! hit, optional: false } );
+					await restPointer( h, hit );
 					await h.wait( step.wait ?? 700 );
 				} else {
 					await h.click( step.click, { wait: step.wait ?? 700 } );
@@ -77,10 +84,12 @@ export function stepsAct( steps ) {
 					const re = new RegExp( src, 'i' );
 					const name = ( e ) => String( e.getAttribute( 'aria-label' ) || e.innerText || e.textContent || '' ).replace( /\s+/g, ' ' ).trim();
 					const el = [ ...document.querySelectorAll( 'a, button, [role=button], summary' ) ].filter( ( e ) => e.getClientRects().length > 0 && 'hidden' !== getComputedStyle( e ).visibility && re.test( name( e ) ) ).sort( ( a, b ) => name( a ).length - name( b ).length )[ 0 ];
+					const r = el?.getBoundingClientRect();
 					el?.click();
-					return !! el;
+					return el ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
 				}, step.clickName );
-				h.log.push( { type: 'click', target: `/${ step.clickName }/ by name`, hit, optional: false } );
+				h.log.push( { type: 'click', target: `/${ step.clickName }/ by name`, hit: !! hit, optional: false } );
+				await restPointer( h, hit );
 				await h.wait( step.wait ?? 700 );
 			} else if ( null != step.expandNth ) {
 				const within = 'object' === typeof step.within && step.within ? step.within[ h.side ] : step.within ?? null;

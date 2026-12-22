@@ -8,6 +8,7 @@ import { EXPANDER_MAX_DEPTH } from './ledger-states.mjs';
 import { CART_STATES } from './ledger-cart.mjs';
 import { flipVerdict } from './sweep-breakpoints.mjs';
 import { templateKey, templateKeyOf } from './fact-key.mjs';
+import { noticedMarkdown } from './sweep-visible.mjs';
 
 export const BASE_WIDTHS = [ 375, 768, 1024, 1440, 1920 ];
 export const ELEMENT_MODES = [ 'hover', 'focus', 'active' ];
@@ -38,6 +39,9 @@ export function rowStates( row, names, first ) {
 	const [ a, b ] = String( row.state ?? '' ).split( ' ' );
 	return names.includes( a ) ? { surfaceState: a, element: b ?? null } : { surfaceState: first, element: a || null };
 }
+
+// A ledger.json row holds its property as `property` (lib/ledger-row.mjs::asRunRow).
+const propertyOf = ( r ) => String( r.property ?? r.key );
 
 const countRows = ( ledger, names, first, state, width, element ) => ( ledger.rows || [] ).filter( ( r ) => {
 	const x = rowStates( r, names, first );
@@ -223,8 +227,8 @@ export function motionCells( surface, { records, drawn, ledger, rootComponent = 
 				}
 				return { ...base, status: 'missing', reason: 'no ledger target pairs this record\'s element, so its timing was not compared' };
 			}
-			const diffs = ( ledger.rows || [] ).filter( ( x ) => /^(?:transition|animation)/.test( x.key ) && keys.includes( templateKeyOf( x.draftKey, rootComponent ) ) );
-			return { ...base, status: 'read', diffs: diffs.length, how: 'the paired element\'s transition and animation rows', ...( diffs.length ? { differences: diffs.slice( 0, 4 ).map( ( x ) => `${ x.key } ${ x.draft } -> ${ JSON.stringify( x.live ) }` ) } : {} ) };
+			const diffs = ( ledger.rows || [] ).filter( ( x ) => /^(?:transition|animation)/.test( propertyOf( x ) ) && keys.includes( templateKeyOf( x.draftKey, rootComponent ) ) );
+			return { ...base, status: 'read', diffs: diffs.length, how: 'the paired element\'s transition and animation rows', ...( diffs.length ? { differences: diffs.slice( 0, 4 ).map( ( x ) => `${ propertyOf( x ) } ${ x.draft } -> ${ JSON.stringify( x.live ) }` ) } : {} ) };
 		}
 		if ( ! motionWidths.length ) {
 			return { ...base, status: 'missing', reason: 'a script or observer motion: the run did not sample entrances (run with --motion)' };
@@ -252,7 +256,7 @@ export function propertyCells( surface, ledger ) {
 		for ( const [ property, n ] of Object.entries( cov.byProperty || {} ) ) {
 			const who = `${ n } named draft element${ 1 === n ? '' : 's' } paint${ 1 === n ? 's' : '' } ${ property }`;
 			out.push( looked.has( property )
-				? { surface, axis: 'property', key: property, status: 'read', diffs: ( ledger.rows || [] ).filter( ( r ) => r.key === property ).length, compared: `${ who }; no stage row of the run ledger decided it, and the clone compare reads it` }
+				? { surface, axis: 'property', key: property, status: 'read', diffs: ( ledger.rows || [] ).filter( ( r ) => propertyOf( r ) === property ).length, compared: `${ who }; no stage row of the run ledger decided it, and the clone compare reads it` }
 				: { surface, axis: 'property', key: property, status: 'missing', reason: `${ who }; no stage row decided it and the clone compare does not read it` } );
 		}
 		cov.covered > 0 && out.push( { surface, axis: 'property', key: 'decided by a stage', status: 'read', diffs: 0, compared: `${ cov.covered } of ${ cov.pairs } painted properties of ${ cov.elements } named draft elements have a stage row` } );
@@ -311,6 +315,7 @@ export function axisCounts( cells ) {
 export function matrixMarkdown( m ) {
 	const L = [];
 	L.push( `# Sweep matrix: ${ m.client } ${ m.group }`, '', `Surfaces: ${ m.surfaces.join( ', ' ) }. Widths: ${ m.widths.join( ', ' ) }. Site ${ m.site }. ${ m.generated }.`, '' );
+	m.reading && L.push( noticedMarkdown( m.reading ) );
 	L.push( '## Cells', '', '| Axis | Read | Not applicable | Missing |', '|---|---|---|---|' );
 	for ( const [ axis, c ] of Object.entries( axisCounts( m.cells ) ) ) {
 		L.push( `| ${ axis } | ${ c.read } | ${ c[ 'not-applicable' ] } | ${ c.missing } |` );

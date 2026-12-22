@@ -5,7 +5,7 @@
 //        [--records <build dir>] [--fill <fill run dir>] [--out <dir>] [--widths 375,768,1440]
 //        [--draft-url <url>] [--live-url <url>] [--route <draft route>] [--build-diff <wp-build-page diff file>]
 //        [--config <ledger-run.json>] [--states a,b] [--no-states] [--prime-site <scratch copy address> | --no-prime] [--no-hover]
-//        [--run <run.jsonl> | --no-run] [--focus-active] [--expand] [--scrolled] [--motion] [--cart] [--bisect lo-hi,lo-hi]
+//        [--run <run.jsonl> | --no-run] [--focus-active] [--expand] [--scrolled] [--motion] [--cart] [--visible] [--bisect lo-hi,lo-hi]
 // --records: the client's build folder holding skeleton/, qa/fill/, qa/apply/ and surfaces.json (default
 // sites/<client>/build of this checkout); the draft is served from that checkout's handoff folder unless --draft-url names
 // it. --fill: the Fill run whose report and Filled tree were built (default the newest run holding fill-report.json).
@@ -36,6 +36,9 @@
 // --scrolled: also read a surface that is on the page (not an overlay) with the page scrolled 700px, state `scrolled`, unless the walker already has a scroll state.
 // --motion: also sample what moves on the surface as it paints in, on both sides at each width, with the walker's entrance sampler and comparison
 // (lib/ledger-motion.mjs); ledger.json then carries `motion` ({ [width]: { draftBlocks, liveBlocks, moved, loops, rows } }).
+// --visible: also compare what a visitor sees (lib/sweep-visible.mjs), element by element from the page and not from the targets: at rest everything shown in
+// the surface's root, in an opened or changed state everything it newly shows, and the dimming behind a panel; ledger.json then carries `visible`
+// ({ [state]: { [width]: { things, loose, compared, rows } } }).
 // Writes <out>/ledger.json and <out>/LEDGER.md (default out: <records>/qa/ledger/<surface>/). Exit 0 (a report), 2 usage.
 import fs from 'fs';
 import path from 'path';
@@ -59,6 +62,7 @@ import { hoverPlan, hoverDiffs, statePlan, withoutHoverRepeats } from '../lib/le
 import { oneRowPerFact } from '../lib/ledger-fold.mjs';
 import { asRunRow } from '../lib/ledger-row.mjs';
 import { inventoryHolds } from '../lib/ledger-records.mjs';
+import { visibleState, rowKey } from '../lib/sweep-visible.mjs';
 import { findRunLedger, readRunLedger, runCoverage } from '../lib/run-ledger.mjs';
 import { runIndex, rowsForDiff, stageFromRun, compareStages } from '../lib/ledger-run.mjs';
 import { LOOK_PROPS } from '../lib/ledger-page.mjs';
@@ -100,6 +104,7 @@ const withHover = ! argv.includes( '--no-hover' );
 const withFocusActive = argv.includes( '--focus-active' );
 const withExpand = argv.includes( '--expand' ) && ! argv.includes( '--no-states' );
 const withMotion = argv.includes( '--motion' );
+const withVisible = argv.includes( '--visible' );
 
 const started = Date.now();
 const entry = readJson( path.join( records, 'surfaces.json' ) )[ surface ];
@@ -282,7 +287,7 @@ try {
 		// The widths of one state are read side by side: each is its own page pair, and a state's reads at five widths one after another were the longest part of a header with thirty expanders.
 		await Promise.all( stWidths.map( async ( w ) => {
 			const t0 = Date.now();
-			const opts = ( side ) => ( { hover: hoverItemsAt( w ), focus: focusItems, active: activeItems, act: stateAct( { cfg, st, side } ), ...( 'live' === side && prime ? { prime } : {} ), ...( 'live' === side && ( st.mockCart || mockBasket ) ? { mockCart: st.mockCart || mockBasket } : {} ) } );
+			const opts = ( side ) => ( { hover: hoverItemsAt( w ), focus: focusItems, active: activeItems, act: stateAct( { cfg, st, side } ), ...( withVisible ? { visible: { root: expanderRoots[ side ] } } : {} ), ...( 'live' === side && prime ? { prime } : {} ), ...( 'live' === side && ( st.mockCart || mockBasket ) ? { mockCart: st.mockCart || mockBasket } : {} ) } );
 			let draftRead = await readPage( browser, draftUrl, w, draftItems, opts( 'draft' ) );
 			// A draft that drew none of the surface's elements was not ready: read once more before the state counts as showing nothing.
 			drewNothing( draftRead, draftItems ) && ( draftRead = await readPage( browser, draftUrl, w, draftItems, opts( 'draft' ) ) );
@@ -510,6 +515,17 @@ stateReads.forEach( ( sr ) => sr.widths.forEach( ( w ) => pairingMismatches( tar
 rows.forEach( ( r ) => r.ref && mispaired.has( r.ref ) && ( r.mispaired = mispaired.get( r.ref ).live ) );
 mispaired.size && notes.push( `PAIRING: ${ mispaired.size } skeleton nodes are not the live block of their number (${ [ ...mispaired.values() ].slice( 0, 8 ).map( ( m ) => `${ m.ref } ${ m.block } is ${ m.live.join( ' ' ) }` ).join( '; ' ) }); their rows are marked mispaired` );
 const raw = allRaw;
+// What a visitor sees in each state (lib/sweep-visible.mjs); a state keeps only what the first read does not already show.
+const visible = withVisible ? Object.fromEntries( stateReads.map( ( sr ) => [ sr.st.name, visibleState( sr.reads, sr.widths, { mock: !! ( sr.st.mockCart || mockBasket ) } ) ] ) ) : null;
+if ( visible ) {
+	const [ base_, ...others ] = Object.values( visible );
+	for ( const state of others ) {
+		for ( const [ w, v ] of Object.entries( state ) ) {
+			const shared = new Set( ( base_[ w ]?.rows || [] ).map( rowKey ) );
+			v.rows && ( v.rows = v.rows.filter( ( r ) => ! shared.has( rowKey( r ) ) ) );
+		}
+	}
+}
 parts.targets.length && notes.push( `parts: ${ sameLook } rows of a draft element that is several parts were folded (a look one of the parts draws as the draft does is drawn; else one row); ${ byOrder } words, kinds, widths and places of repeated parts were left out (the two forms order their fields differently)` );
 holders.size && notes.push( `${ holders.size } blocks the route added hold compared parts of the draft's region, so they are no rows of their own: ${ [ ...holders ].join( ', ' ) }` );
 // The state the unpaired draft elements and the per-width counts below are read from: the first.
@@ -567,6 +583,6 @@ const seconds = Math.round( ( Date.now() - started ) / 1000 );
 const out = path.resolve( flag( '--out', path.join( records, 'qa', 'ledger', surface ) ) );
 fs.mkdirSync( out, { recursive: true } );
 const fillName = path.basename( fillDir );
-fs.writeFileSync( path.join( out, 'ledger.json' ), JSON.stringify( { client, surface, site: base, liveUrl, draftUrl, widths, seconds, fillRun: fillDir, records: recordsHeld, ...( runAccount ? { run: runAccount } : {} ), summary, pairing: { checked: targets.filter( ( t ) => t.draftFinder && '' === t.slot ).length, mismatched: [ ...mispaired.values() ] }, reads: readsMap, paired: pairedTargets.map( ( { t } ) => ( { draftKey: t.draftKey ?? null, ref: t.ref, slot: t.slot } ) ), twins: { adopted: twins.adopt.map( ( a ) => ( { ref: a.target.ref, block: a.target.block, draftKey: a.key } ) ), looked: twins.twins.map( ( t ) => ( { draftKey: t.draftKey, how: t.twin.kind, inside: t.liveRoot, block: t.block } ) ), notApplicable: twins.notApplicable }, expanders: withExpand ? { counts: expanderCounts, names: expanderNames } : null, bisect: bisected, options: { hover: withHover, focusActive: withFocusActive, expand: withExpand, scrolled: withScrolled, motion: withMotion, cart: withCart, states: onlyStates }, ...( withMotion ? { motion: motionReads } : {} ), propsRead: LOOK_PROPS.length, propsList: LOOK_PROPS, rows: rows.map( ( r ) => asRunRow( r, { surface, fill: fillName } ) ), unpaired: unpairedRows, notes }, null, 1 ) );
+fs.writeFileSync( path.join( out, 'ledger.json' ), JSON.stringify( { client, surface, site: base, liveUrl, draftUrl, widths, seconds, fillRun: fillDir, records: recordsHeld, ...( runAccount ? { run: runAccount } : {} ), summary, pairing: { checked: targets.filter( ( t ) => t.draftFinder && '' === t.slot ).length, mismatched: [ ...mispaired.values() ] }, reads: readsMap, paired: pairedTargets.map( ( { t } ) => ( { draftKey: t.draftKey ?? null, ref: t.ref, slot: t.slot } ) ), twins: { adopted: twins.adopt.map( ( a ) => ( { ref: a.target.ref, block: a.target.block, draftKey: a.key } ) ), looked: twins.twins.map( ( t ) => ( { draftKey: t.draftKey, how: t.twin.kind, inside: t.liveRoot, block: t.block } ) ), notApplicable: twins.notApplicable }, expanders: withExpand ? { counts: expanderCounts, names: expanderNames } : null, bisect: bisected, options: { hover: withHover, focusActive: withFocusActive, expand: withExpand, scrolled: withScrolled, motion: withMotion, cart: withCart, visible: withVisible, states: onlyStates }, ...( withMotion ? { motion: motionReads } : {} ), ...( visible ? { visible } : {} ), propsRead: LOOK_PROPS.length, propsList: LOOK_PROPS, rows: rows.map( ( r ) => asRunRow( r, { surface, fill: fillName } ) ), unpaired: unpairedRows, notes }, null, 1 ) );
 fs.writeFileSync( path.join( out, 'LEDGER.md' ), ledgerMarkdown( { client, surface, site: base, widths, seconds, summary, rows, unpaired: unpairedRows, notes } ) );
 console.log( `${ surface }: ${ rows.length } rows (${ Object.entries( summary.byStage ).map( ( [ s, n ] ) => `${ s } ${ n }` ).join( ', ' ) }); ${ seconds }s; ${ path.join( out, 'LEDGER.md' ) }` );

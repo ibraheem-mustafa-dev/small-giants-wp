@@ -19,7 +19,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 2728 | repo-wide tooling (naming lint, site utilities) |
+| `scripts/` | 2730 | repo-wide tooling (naming lint, site utilities) |
 | `plugins/sgs-blocks/scripts/` | 1086 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
@@ -1137,7 +1137,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/apply-chrome-icons.mjs` | script-call | Chrome rule: the hover ground of icons a block draws as child blocks (a row of social icons inside the drawer). The skeleton names the row but not… |
 | `computed-route/lib/apply-chrome-logo.mjs` | manifest+script-call | Chrome rules, logo: the animated SVG logo. Its part animation is read from the draft's animation records of the inlined SVG's parts drawn on the… |
 | `computed-route/lib/apply-chrome-number.mjs` | script-call | Chrome rule: the process steps' number badge hover as the number part's own motion hover (sgs/process-steps). The draft's badge moves only when the… |
-| `computed-route/lib/apply-chrome-records.mjs` | script-call | The chrome family's record helpers: the animations.json records that name the draft ids a target owns (or reaches), read as hover looks. A record… |
+| `computed-route/lib/apply-chrome-records.mjs` | manifest+script-call | The chrome family's record helpers: the animations.json records that name the draft ids a target owns (or reaches), read as hover looks. A record… |
 | `computed-route/lib/apply-chrome-rows.mjs` | script-call | Chrome rule: a mega panel's link rows hover twice in the drawer. The row container's own hover (sgsMotion, an indent that moves the whole row, number… |
 | `computed-route/lib/apply-chrome-state.mjs` | manifest+script-call | Chrome rules, states and measured parts: the open-status badge (sgs/business-info), the header's top row leaving with the page |
 | `computed-route/lib/apply-drawer-core.mjs` | manifest+script-call | Shared pieces of the applier's drawer family (lib/apply-family-drawer.mjs): which draft records are open-triggered entrances, how one becomes an… |
@@ -1172,7 +1172,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/apply-ledger.mjs` | script-call | The client's accepted differences (qa/divergences.json) as the applier reads them. A row naming a cr-ref matches on the ref, its state and its… |
 | `computed-route/lib/apply-lengths.mjs` | manifest+script-call | Lengths the applier measures at one width. A width, inset or offset read as one pixel value at 1440 is wrong at 768 and 375, so it is written per… |
 | `computed-route/lib/apply-motion-behaviours.mjs` | manifest+script-call | The applier's behaviour decisions: a draft record the writer recognises as a script behaviour (lib/motion-behaviours.mjs:: recogniseBehaviour… |
-| `computed-route/lib/apply-motion-calls.mjs` | script-call | The applier's motion reads: a draft Element.animate call (lib/apply-read.mjs::factsOf) as the animation record the motion writer already turns into… |
+| `computed-route/lib/apply-motion-calls.mjs` | manifest+script-call | The applier's motion reads: a draft Element.animate call (lib/apply-read.mjs::factsOf) as the animation record the motion writer already turns into… |
 | `computed-route/lib/apply-motion-default.mjs` | script-call | The site reveal default as the applier reads it (Spec 38A §8.1, FR-38A-64): a block stores an entrance only where it differs from… |
 | `computed-route/lib/apply-motion-entrance.mjs` | script-call | The applier's entrance decision: a target's draft entrance (its Element.animate call per width) against the entrance saved in its sgsMotion. The… |
 | `computed-route/lib/apply-motion-items.mjs` | script-call | Draft calls on a block's descendants, placed on the block's own motion parts (the framework DB's `motion_targets`): |
@@ -1188,7 +1188,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/apply-probe-items.mjs` | manifest+script-call | Items from a probe (lib/apply-probes.mjs): one differing computed value of a part becomes a setting write through the resolver, found by the DB's… |
 | `computed-route/lib/apply-probes.mjs` | manifest+script-call | The applier's element probes: parts of a block the pairing does not reach, read on both sides at 1440 into facts[ key ].probes. |
 | `computed-route/lib/apply-read.mjs` | manifest+script-call | The applier's reads: one surface at one width on one side, every paired element's facts after entrances have played. |
-| `computed-route/lib/apply-records.mjs` | script-call | The handoff's animations.json as the applier's families read it: which records name a paired draft element, and what a state record asks for. A… |
+| `computed-route/lib/apply-records.mjs` | manifest+script-call | The handoff's animations.json as the applier's families read it: which records name a paired draft element, and what a state record asks for. A… |
 | `computed-route/lib/apply-reveal-read.mjs` | script-call | The applier's read of draft elements that exist only in a reveal state (lib/skeleton-reveal.mjs): an accordion's answer, a later step of a form. A… |
 | `computed-route/lib/apply-rulings.mjs` | script-call | Rulings the applier carries out. A divergence entry (sites/<client>/build/qa/divergences.json) that overrules the draft names the block, node, state… |
 | `computed-route/lib/apply-run-files.mjs` | manifest+script-call | The files every applier process of a client shares (sites/<client>/build/qa/apply/): verify.json     what each re-read measured, one row per record… |
@@ -1198,7 +1198,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/apply-state-scope.mjs` | script-call | Whether a pair compares like with like. A block that groups other blocks (a multi-button's buttons) can be paired with the draft's first button: the… |
 | `computed-route/lib/apply-state-timing.mjs` | script-call | Per-property duration and easing of a state's records (hover, focus), against the block's timing settings for that state |
 | `computed-route/lib/apply-state-verify.mjs` | manifest+script-call | Apply's state family verifies and never writes a state look: Fill writes every one (lib/fill-state.mjs::fillStates, the hover cover of… |
-| `computed-route/lib/apply-stray.mjs` | script-call | Effects and hovers that belong to another element. A paired block whose saved sgsMotion carries a script effect (parallax, glare, magnet, sheen… |
+| `computed-route/lib/apply-stray.mjs` | manifest+script-call | Effects and hovers that belong to another element. A paired block whose saved sgsMotion carries a script effect (parallax, glare, magnet, sheen… |
 | `computed-route/lib/apply-summary.mjs` | manifest+script-call | The applier's summary table (apply.mjs, summary.md and the .apply.log) and its reader in the site run (site-run.mjs::applyDetail): one status list… |
 | `computed-route/lib/apply-svg-file.mjs` | script-call | A hero whose background is an SVG file that animates itself. The draft draws such a background inline and plays its parts from a script (the hero's… |
 | `computed-route/lib/apply-targets.mjs` | manifest+script-call | The applier's targets (scripts/computed-route/apply.mjs): every surface with a post behind it or a saved template of its own |

@@ -2,7 +2,7 @@
 // Runs tools/clone-ledger.mjs over every surface of a client, several at a time, and prints the wall-clock time.
 //   node scripts/computed-route/tools/ledger-run-all.mjs <client> --site <scratch copy | url> --records <build dir> --out <run dir>
 //        [--parallel n] [--only a,b] [--config <ledger-run.json>] [--draft-url <url>] [--prime-site <scratch copy address>]
-//        [--widths 375,768,...] [--states a,b] [--focus-active] [--expand] [--scrolled] [--motion] [--cart] [--bisect lo-hi,lo-hi] [--no-hover]
+//        [--widths 375,768,...] [--states a,b] [--focus-active] [--expand] [--scrolled] [--motion] [--cart] [--visible] [--bisect lo-hi,lo-hi] [--no-hover]
 // The last line's flags go to every surface's clone-ledger.mjs as they are (the widths and states it reads, the element states, the expanders opened,
 // the scrolled page, the entrances sampled); tools/sweep-matrix.mjs is the caller that sets them all.
 // Surfaces: one per folder of <records>/qa/fill. Writes <run dir>/<surface>/ledger.json (what ledger-compare.mjs and
@@ -48,7 +48,7 @@ fs.mkdirSync( out, { recursive: true } );
 
 // The clone-ledger flags passed on as given.
 const VALUE_FLAGS = [ '--widths', '--states', '--bisect', '--mock-basket' ];
-const PASS = [ ...VALUE_FLAGS, '--focus-active', '--expand', '--scrolled', '--motion', '--cart', '--no-hover' ];
+const PASS = [ ...VALUE_FLAGS, '--focus-active', '--expand', '--scrolled', '--motion', '--cart', '--visible', '--no-hover' ];
 const flagsFor = ( s ) => {
 	const c = config.surfaces?.[ s ] ?? {};
 	return [ ...( c.route ? [ '--route', c.route ] : [] ), ...( c.live && /^https?:/.test( site ) ? [ '--live-url', `${ site.replace( /\/+$/, '' ) }${ c.live }` ] : [] ), ...( flag( '--draft-url' ) ? [ '--draft-url', flag( '--draft-url' ) ] : [] ), ...PASS.flatMap( ( f ) => ( argv.includes( f ) ? ( VALUE_FLAGS.includes( f ) ? [ f, flag( f ) ] : [ f ] ) : [] ) ), ...( flag( '--prime-site' ) ? [ '--prime-site', flag( '--prime-site' ) ] : [] ), ...( fs.existsSync( configFile ) ? [ '--config', configFile ] : [] ) ];

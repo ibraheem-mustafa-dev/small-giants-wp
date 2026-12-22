@@ -23,6 +23,7 @@ import { drawnKeys } from '../lib/fill-motion.mjs';
 import { templateKeyOf } from '../lib/fact-key.mjs';
 import { draftFlips, handledBy, flipReadWidths, surfaceScIfKeys } from '../lib/sweep-breakpoints.mjs';
 import { BASE_WIDTHS, sweepWidths, missingFamilies, VOCABULARY_FAMILIES, stateCells, vocabularyRows, flipCells, motionCells, propertyCells, missingCells, matrixMarkdown, statusEvidence, conditionShown, surfacesWithoutLedger, staleBuild } from '../lib/sweep-matrix.mjs';
+import { visibleCells, visibleRows, rankLedgerRows } from '../lib/sweep-visible.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const argv = process.argv.slice( 2 );
@@ -155,7 +156,7 @@ const mainDir = path.join( out, 'ledger' );
 const flipDir = path.join( out, 'flips' );
 const have = ( dir ) => surfaces.every( ( s ) => readable( path.join( dir, s, 'ledger.json' ) ) );
 if ( ! argv.includes( '--reuse' ) && ! argv.includes( '--no-run' ) ) {
-	const runs = [ runAll( mainDir, [ '--widths', baseWidths.join( ',' ), '--focus-active', '--expand', '--scrolled', '--motion', '--cart', ...basketArgs ] ) ];
+	const runs = [ runAll( mainDir, [ '--widths', baseWidths.join( ',' ), '--focus-active', '--expand', '--scrolled', '--motion', '--cart', '--visible', ...basketArgs ] ) ];
 	flipWidths.length && runs.push( runAll( flipDir, [ '--widths', flipWidths.join( ',' ), '--states', 'rest,open', '--no-hover', ...basketArgs, ...( bracketed.length ? [ '--bisect', bracketed.map( ( r ) => r.join( '-' ) ).join( ',' ) ] : [] ) ] ) );
 	for ( const r of await Promise.all( runs ) ) {
 		console.error( r.log.split( '\n' ).filter( ( l ) => /surfaces,|FAILED/.test( l ) ).join( '\n' ) );
@@ -171,6 +172,8 @@ const surfaceRows = [];
 const stateSummary = [];
 const vocabulary = {};
 const reasons = loadReasons();
+// What a person reads first (lib/sweep-visible.mjs): the visible differences, then the rows a rule or a ruling keeps apart.
+const reading = { noticed: [], hover: [], technical: [], accepted: [], rest: {} };
 const surfaceCell = ( surface, key, status, reason ) => cells.push( { surface, axis: 'surface', key, status, ...( reason ? { reason } : {} ) } );
 for ( const s of surfaces ) {
 	const f = path.join( mainDir, s, 'ledger.json' );
@@ -189,6 +192,14 @@ for ( const s of surfaces ) {
 	}
 	surfaceRows.push( { surface: s, kind: kindOf( s ), from, status: 'read', reason: null } );
 	const flipLedger = maybe( path.join( flipDir, s, 'ledger.json' ) );
+	cells.push( ...visibleCells( s, ledger, widths.filter( ( w ) => baseWidths.includes( w ) ) ) );
+	const ranked = rankLedgerRows( ledger, divergences, s );
+	const seen = visibleRows( s, ledger );
+	reading.noticed.push( ...seen.filter( ( r ) => ! r.technical ) );
+	reading.technical.push( ...seen.filter( ( r ) => r.technical ), ...ranked.technical.map( ( r ) => ( { ...r, surface: s } ) ) );
+	reading.hover.push( ...ranked.hover.map( ( r ) => ( { ...r, surface: s } ) ) );
+	reading.accepted.push( ...ranked.accepted.map( ( r ) => ( { ...r, surface: s } ) ) );
+	reading.rest[ s ] = ranked.rest.length;
 	const overlay = 'open' === ledger.reads?.[ 0 ]?.state;
 	cells.push( ...stateCells( s, ledger, widths.filter( ( w ) => baseWidths.includes( w ) ) ) );
 	// A state the surface's own list (surfaces.json `states`, the state map of FR-48-13) names and no read of this sweep reaches.
@@ -299,7 +310,7 @@ for ( const l of staleLines ) {
 for ( const s of notBuilt ) {
 	surfaceCell( s, 'built', 'missing', 'the surface has no skeleton inventory on this copy: the route has not built it, so nothing of it was read' );
 }
-const matrix = { client, group: group ?? named.join( ' ' ), surfaces, notBuilt, site, widths, baseWidths, flipWidths, generated: new Date().toISOString(), breakpoints, surfaceRows, stateSummary, vocabulary, cells };
+const matrix = { client, group: group ?? named.join( ' ' ), surfaces, notBuilt, site, widths, baseWidths, flipWidths, generated: new Date().toISOString(), breakpoints, surfaceRows, stateSummary, vocabulary, reading, cells };
 fs.mkdirSync( out, { recursive: true } );
 fs.writeFileSync( path.join( out, 'matrix.json' ), JSON.stringify( matrix, null, 1 ) );
 fs.writeFileSync( path.join( out, 'MATRIX.md' ), matrixMarkdown( matrix ) );

@@ -9,6 +9,7 @@ import { applyStateRoute } from './state-route.mjs';
 import { primeLive } from '../../parity/lib/prime.mjs';
 import { settleAnimations, settleAfter } from '../../parity/lib/devtools.mjs';
 import { mockCartOn } from './ledger-cart.mjs';
+import { collectInPage, dimFitInPage, drawnBoxes } from './sweep-visible.mjs';
 
 // The look read on every element: the walker's list and the rest of what the eye sees (margins, offsets on every side, the
 // stacking, blend, filter and background family, the overflow and wrapping).
@@ -172,7 +173,9 @@ export function holdEndlessAnimations() {
 // (lib/ledger-states.mjs::stateAct), and the page then settles (`actSettleMs`); a state a page scroll would undo (an open
 // overlay) is therefore opened after the scroll, never before it.
 // `evaluate` ([ fn, arg ]) adds one in-page read after the state is reached (`__eval`).
-export async function readPage( browser, url, width, items, { settleMs = 1500, height = 900, hover = null, focus = null, active = null, prime = null, mockCart = 0, act = null, actSettleMs = 900, evaluate = null, gotoMs = 90000 } = {} ) {
+// `visible` ({ root }, lib/sweep-visible.mjs) adds `__visible`: with `act`, what the state newly shows and the dimming between the screen before and
+// after it; without, everything shown inside `root`.
+export async function readPage( browser, url, width, items, { settleMs = 1500, height = 900, hover = null, focus = null, active = null, prime = null, mockCart = 0, act = null, actSettleMs = 900, evaluate = null, visible = null, gotoMs = 90000 } = {} ) {
 	const ctx = await browser.newContext( { viewport: { width, height } } );
 	try {
 		const page = await ctx.newPage();
@@ -201,6 +204,15 @@ export async function readPage( browser, url, width, items, { settleMs = 1500, h
 			window.scrollTo( { top: 0, behavior: 'instant' } );
 		} );
 		await settleAfter( page, settleMs );
+		// What is on screen before the state, for what it newly shows. A failure here or below is recorded, so the state is named not compared.
+		let before = null;
+		let visibleFailed = null;
+		const failed = ( e ) => ( visibleFailed = String( e.message || e ).split( '\n' )[ 0 ].slice( 0, 200 ) );
+		if ( visible && act ) {
+			await page.evaluate( holdEndlessAnimations );
+			await page.evaluate( collectInPage, { mode: 'mark' } ).catch( failed );
+			before = await page.screenshot().catch( failed );
+		}
 		const acted = act ? await act( page ) : null;
 		if ( act ) {
 			await settleAnimations( page, { floor: actSettleMs, cap: 3000 } );
@@ -209,6 +221,17 @@ export async function readPage( browser, url, width, items, { settleMs = 1500, h
 		await page.evaluate( () => document.fonts.ready.then( () => document.fonts.size ) ).catch( () => 0 );
 		await page.evaluate( holdEndlessAnimations );
 		const out = await page.evaluate( readBatchInPage, [ items, collectPair.toString(), resolveFinder.toString(), PAINT_SRC, LOOK_PROPS, PSEUDO_PROPS ] );
+		if ( visible ) {
+			try {
+				const seen = await page.evaluate( collectInPage, { mode: act ? 'fresh' : 'surface', root: visible.root ?? null } );
+				// A screenshot a busy machine handed over cut short does not decode: it is taken once more.
+				const fit = async () => page.evaluate( dimFitInPage, [ before.toString( 'base64' ), ( await page.screenshot() ).toString( 'base64' ), drawnBoxes( seen ) ] );
+				const dim = act && before ? await fit().catch( fit ) : null;
+				out.__visible = visibleFailed ? { error: visibleFailed, things: seen.things } : { ...seen, dim };
+			} catch ( e ) {
+				out.__visible = { error: failed( e ) };
+			}
+		}
 		if ( hover?.length ) {
 			out.__hover = await readHover( page, hover );
 		}

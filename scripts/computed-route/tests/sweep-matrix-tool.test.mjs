@@ -11,7 +11,7 @@ import { fileURLToPath } from 'url';
 const TOOL = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', 'tools', 'sweep-matrix.mjs' );
 const pw = () => ( { targets: 2, draftShown: 2, liveShown: 2, hover: { items: 0 }, focus: { items: 0 }, active: { items: 0 }, missed: [], expander: null, signature: { draft: [], live: [] } } );
 
-function fixture( { runLedger = true, flipsRead = true, census = [], records: surfaceRecords = [], facts = null } = {} ) {
+function fixture( { runLedger = true, flipsRead = true, compared = true, census = [], records: surfaceRecords = [], facts = null } = {} ) {
 	const dir = fs.mkdtempSync( path.join( process.env.TEMP || os.tmpdir(), 'sweep-tool-' ) );
 	const records = path.join( dir, 'build' );
 	const w = ( rel, data ) => {
@@ -25,7 +25,9 @@ function fixture( { runLedger = true, flipsRead = true, census = [], records: su
 	facts && w( 'build/intake/facts.json', { elements: facts } );
 	const widths = [ 375, 768, 1024, 1440, 1920 ];
 	const perWidth = Object.fromEntries( widths.concat( [ 767 ] ).map( ( x ) => [ x, pw() ] ) );
-	const ledger = { reads: [ { state: 'rest', widths: widths.concat( flipsRead ? [ 767 ] : [] ), closed: [], perWidth } ], rows: [], options: { hover: true, focusActive: true }, paired: [], unpaired: [], motion: {}, propsList: [ 'color' ], propsRead: 1, ...( runLedger ? { run: { coverage: { byProperty: {}, covered: 0, pairs: 0, elements: 0 } } } : {} ) };
+	// What a visitor sees of each read state (lib/sweep-visible.mjs).
+	const visible = { rest: Object.fromEntries( widths.map( ( x ) => [ x, { rows: [], things: { draft: 2, live: 2 }, loose: { draft: 0, live: 0 }, compared: 2 } ] ) ) };
+	const ledger = { ...( compared ? { visible } : {} ), reads: [ { state: 'rest', widths: widths.concat( flipsRead ? [ 767 ] : [] ), closed: [], perWidth } ], rows: [], options: { hover: true, focusActive: true }, paired: [], unpaired: [], motion: {}, propsList: [ 'color' ], propsRead: 1, ...( runLedger ? { run: { coverage: { byProperty: {}, covered: 0, pairs: 0, elements: 0 } } } : {} ) };
 	w( 'out/ledger/site-header/ledger.json', ledger );
 	return { dir, records, out: path.join( dir, 'out' ) };
 }
@@ -192,4 +194,13 @@ test( 'MUST FAIL: --check fails on a surface filled before the building code\'s 
 	const fresh = go();
 	assert.equal( fresh.status, 0, fresh.stdout + fresh.stderr );
 	assert.doesNotMatch( fresh.stderr, /STALE/ );
+} );
+
+test( 'MUST FAIL: a state read whose shown elements were not compared fails --check with the count, however clean its property rows are', () => {
+	const f = fixture( { compared: false } );
+	const r = run( f, '--surfaces', 'site-header', '--check' );
+	assert.equal( r.status, 1 );
+	const md = fs.readFileSync( path.join( f.out, 'MATRIX.md' ), 'utf8' );
+	assert.match( md, /site-header \/ visible \/ rest @ 375: .*not compared.*2 paired targets/ );
+	assert.match( md, /## What a visitor would notice/ );
 } );
