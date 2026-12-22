@@ -136,6 +136,19 @@ function typedCross( s ) {
 	return fit ? { size: fit.size, line: round( line ) } : null;
 }
 
+// The copies of a part with the space its next sibling's own top margin adds below it (`next:space`, lib/fill-part-look-page.mjs) in its
+// bottom margin, where `unheld( the sibling's key )` says no setting holds that margin.
+export function spacedBelow( instances, unheld ) {
+	const spaced = ( i ) => {
+		const extra = parseFloat( i.styles?.[ 'next:space' ] ) || 0;
+		if ( ! extra || ! unheld( i.styles[ 'next:key' ] ) ) {
+			return i;
+		}
+		return { ...i, styles: { ...i.styles, 'margin-bottom': `${ round( ( parseFloat( i.styles[ 'margin-bottom' ] ) || 0 ) + extra ) }px` } };
+	};
+	return Object.fromEntries( Object.entries( instances ).map( ( [ w, list ] ) => [ w, list.map( spaced ) ] ) );
+}
+
 // The copies of a control the draft states a height for (`height` or `min-height` in px, its padding equal above and below) with the
 // vertical padding that makes the block's own line box that tall: half of the height less the line box and the borders. The line box is
 // the font size times the site's body line height (`lineHeight`), which is what the block's control inherits, else the draft's own.
@@ -810,6 +823,8 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			}
 		}
 		const partLook = partRows.filter( ( r ) => ! isSwitch( r ) );
+		// The space below the part includes the next element's own top margin where that element has no margin setting to hold it.
+		const unheld = ( key ) => ! Object.entries( reads ).some( ( [ other, byWidth ] ) => WIDTHS.some( ( w ) => ( byWidth[ w ] || [] ).some( ( i ) => i.key === key ) ) && look.some( ( r ) => r.css_element === other && /^margin/.test( r.css_property ?? '' ) ) );
 		const hovered = Object.fromEntries( WIDTHS.map( ( w ) => [ w, ( instances[ w ] || [] ).map( hoveredView ) ] ) );
 		const stateInst = ( r ) => ( isChosenRow( r, locators ) ? chosen : hovered );
 		if ( ! found() ) {
@@ -823,7 +838,7 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 		const readFrom = ( r ) => ( loc.propsFrom?.[ r.css_property ] && found( loc.propsFrom[ r.css_property ] ) ? reads[ loc.propsFrom[ r.css_property ] ] : instances );
 		// A control the draft gives a height that the block has no height setting for is that tall by its padding.
 		const heightless = ! rows.some( ( r ) => r.css_element === part && /(^|,)(min-)?height(,|$)/.test( r.css_property ?? '' ) );
-		for ( const [ stored, inst ] of [ ...partLook.map( ( r ) => [ r, heightless && 'padding' === r.css_property ? heightPadded( instances, bodyLineHeight ) : readFrom( r ) ] ), ...hoverHere.map( ( r ) => [ r, stateInst( r ) ] ) ] ) {
+		for ( const [ stored, inst ] of [ ...partLook.map( ( r ) => [ r, heightless && 'padding' === r.css_property ? heightPadded( instances, bodyLineHeight ) : /^margin(-bottom)?$/.test( r.css_property ?? '' ) ? spacedBelow( readFrom( r ), unheld ) : readFrom( r ) ] ), ...hoverHere.map( ( r ) => [ r, stateInst( r ) ] ) ] ) {
 			// A setting that paints several properties of one kind at once (an icon's `height,width`) is read as its first, and
 			// written only where the draft states the same value for every one of them.
 			const together = String( stored.css_property ).split( ',' );
@@ -886,9 +901,11 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			}
 			// A typed cross's size and line are a conversion of the glyph's ink, which no measured paint predicts: written as converted.
 			const converted = [ 'width', 'height', 'stroke-width' ].includes( row.css_property ) && ( inst[ 1440 ] || [] ).some( ( i ) => typedCross( ( p ) => String( i.styles?.[ p ] ?? '' ) ) );
+			// The block's default for this property is off once a sibling part's setting is saved, so it is no baseline to judge against.
+			const unfloored = !! resolver?.switchedOffBy?.( row ).some( ( e ) => found( e ) );
 			// A setting the record places is written through the main road's resolver (lib/part-look-resolve.mjs): baseline, equivalence,
 			// tiers, clamp and tokens are its. A reading that paints nothing at every width has nothing to ask it.
-			if ( ! converted && resolver?.holds( row ) && ! composite( row, fam, nameSet ) && WIDTHS.some( ( w ) => null !== perWidth[ w ] && undefined !== perWidth[ w ] ) ) {
+			if ( ! converted && ! unfloored && resolver?.holds( row ) && ! composite( row, fam, nameSet ) && WIDTHS.some( ( w ) => null !== perWidth[ w ] && undefined !== perWidth[ w ] ) ) {
 				const stylesAt = Object.fromEntries( WIDTHS.map( ( w ) => [ w, ( inst[ w ] || [] )[ 0 ]?.styles ] ) );
 				const res = resolveRow( { resolver, row, family: fam, plainAt: perWidth, stylesAt } );
 				const base = ( a ) => String( a ).replace( /(Tablet|Mobile|Tier|Unit)$/, '' );

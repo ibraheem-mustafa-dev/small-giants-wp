@@ -8,7 +8,8 @@ import fs from 'node:fs';
 import { openDb } from '../lib/db.mjs';
 import { partLookModeWrites } from '../lib/fill-part-look-modes.mjs';
 import { alphaPairs, oneAlpha, scrimWrites, drawerScrimBlocks } from '../lib/fill-scrim.mjs';
-import { buildLook, heightPadded } from '../lib/fill-part-look.mjs';
+import { buildLook, heightPadded, spacedBelow } from '../lib/fill-part-look.mjs';
+import { partResolver } from '../lib/part-look-resolve.mjs';
 import { itemSpacing } from '../lib/part-look-item-spacing.mjs';
 import { lineSetting } from '../lib/fill-item-lines.mjs';
 
@@ -195,4 +196,27 @@ test( 'MUST FAIL: the stepper\'s weight is read from its number, as its locator 
 test( 'MUST FAIL: a block whose line the setting record accepts rather than proves (a list built by script) still has its line setting', () => {
 	assert.deepEqual( lineSetting( db, 'sgs/cart' ), { attr: 'separators', edges: false, part: 'sgs-cart__item' } );
 	assert.equal( lineSetting( db, 'sgs/hero' ), null, 'negative control: a block with no Separators support' );
+} );
+
+test( 'MUST FAIL: the next element\'s own top margin is part of the gap below the part where nothing else holds it', () => {
+	const message = { styles: { 'margin-bottom': '8px', 'next:space': '12px', 'next:key': 'k2' } };
+	const at = { 1440: [ message ] };
+	assert.equal( spacedBelow( at, () => true )[ 1440 ][ 0 ].styles[ 'margin-bottom' ], '20px' );
+	assert.equal( spacedBelow( at, () => false )[ 1440 ][ 0 ].styles[ 'margin-bottom' ], '8px', 'the next part holds its own margin (negative control)' );
+	const parts = { emptyMessage: {}, emptyCta: {} };
+	const reads = { emptyMessage: inst( 'p', { 'margin-bottom': '8px', 'next:space': '12px', 'next:key': 'button:0' } ), emptyCta: inst( 'button', {} ) };
+	assert.deepEqual( lookOf( [ 'emptyMessageGap' ], parts, reads ).emptyMessageGap, { desktop: '20px' } );
+} );
+
+test( 'MUST FAIL: a tap area equal to the default is still written where the cross\'s size drops that default', () => {
+	const resolver = partResolver( { block: 'sgs/cart', cal: { elements: {}, settings: {} }, db, snapshot: null } );
+	const rowOf = ( name ) => cartRows.find( ( r ) => r.attr_name === name );
+	assert.deepEqual( resolver.switchedOffBy( rowOf( 'closeSize' ) ), [ 'panelCloseIcon' ] );
+	assert.deepEqual( resolver.switchedOffBy( rowOf( 'emptyCtaPadding' ) ), [], 'negative control' );
+	const got = buildLook( {
+		block: 'sgs/cart', rows: rowsNamed( [ 'closeSize' ] ), names, locators: { parts: { panelClose: {} } },
+		reads: { panelClose: inst( 'button', { 'decl:min-height': '44px', 'decl:min-width': '44px', 'min-height': '44px', 'min-width': '44px' } ), panelCloseIcon: inst( 'button', {} ) },
+		resolver: { holds: () => true, switchedOffBy: resolver.switchedOffBy, resolve: () => null, paintsOwn: () => false },
+	} );
+	assert.deepEqual( got.writes.map( ( w ) => [ w.attr, w.value ] ), [ [ 'closeSize', '44px' ] ] );
 } );
