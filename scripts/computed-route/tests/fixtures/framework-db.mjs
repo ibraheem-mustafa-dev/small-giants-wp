@@ -9,9 +9,21 @@ import { DatabaseSync } from 'node:sqlite';
 
 const SCHEMA = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..', '..', '..', 'plugins', 'sgs-blocks', 'scripts', 'dbschema', 'schema.sql' );
 
-// rows: { <table>: [ { column: value } ] }. Returns the file path.
+// The folders this process made, removed when it ends: a full suite run makes thousands of them.
+const MADE = [];
+process.on( 'exit', () => MADE.forEach( ( dir ) => {
+	try {
+		fs.rmSync( dir, { recursive: true, force: true } );
+	} catch {
+		// A handle the test left open keeps the file until the process is gone; the next run is not affected.
+	}
+} ) );
+
+// rows: { <table>: [ { column: value } ] }. Returns the file path; its folder goes when the test process ends.
 export function fixtureDb( rows = {} ) {
-	const file = path.join( fs.mkdtempSync( path.join( os.tmpdir(), 'sgs-fixture-db-' ) ), 'sgs-framework.db' );
+	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'sgs-fixture-db-' ) );
+	MADE.push( dir );
+	const file = path.join( dir, 'sgs-framework.db' );
 	const db = new DatabaseSync( file );
 	db.exec( fs.readFileSync( SCHEMA, 'utf8' ) );
 	for ( const [ table, list ] of Object.entries( rows ) ) {

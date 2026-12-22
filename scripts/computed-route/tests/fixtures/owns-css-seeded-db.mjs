@@ -28,5 +28,15 @@ export function seededDb() {
 		}
 	}
 	rw.close();
-	return new DatabaseSync( file, { readOnly: true } );
+	const handle = new DatabaseSync( file, { readOnly: true } );
+	// The copy (about 75 MB) goes when the test process ends; Windows deletes it only once the handle is closed.
+	process.once( 'exit', () => {
+		try {
+			handle.isOpen && handle.close();
+			fs.rmSync( file, { force: true } );
+		} catch {
+			// Another open handle keeps it: the next run is not affected.
+		}
+	} );
+	return handle;
 }
