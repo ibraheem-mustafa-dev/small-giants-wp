@@ -17,7 +17,7 @@ import { fillEquivalent } from './fill-equivalents.mjs';
 import { gapAsChildMargin, heldByGapMargin } from './fill-gap-margin.mjs';
 import { packedGapDraft } from './fill-packed-gap.mjs';
 import { compareDR } from './fill-confirm.mjs';
-import { declaredTracks } from './normalise.mjs';
+import { declaredTracks, genericFamily } from './normalise.mjs';
 import { elementContext } from './fill-held.mjs';
 import { exactPaint } from './css-equivalence/tolerance.mjs';
 import { fillLayerBox } from './fill-layer-box.mjs';
@@ -746,7 +746,9 @@ export function notPaintedWhy( prop, styles, snap = null, declared = null ) {
 // `auto` tracks never equal the rendered px, which is what the browser resolves them to.
 export function agreedDeclared( st, target, prop, draft, fontPx, declared = st.reads.declared ) {
 	return Object.fromEntries( Object.keys( draft ).map( ( w ) => [ w, declared?.[ w ]?.[ target.id ]?.[ prop ] ] )
-		.filter( ( [ w, d ] ) => null != d && ( 'agree' === compareDR( prop, d, draft[ w ], fontPx[ w ] || 16 ).dr || ( 'grid-template-columns' === prop && !! declaredTracks( d, draft[ w ] ) ) ) ) );
+		// A font stack also has to end on the read's generic family: the read adds `serif` to a typed symbol the declared stack lacks
+		// (lib/fill-read-collect.mjs), and the declared stack written through a preset would draw it in the preset's fallback.
+		.filter( ( [ w, d ] ) => null != d && ( ( 'agree' === compareDR( prop, d, draft[ w ], fontPx[ w ] || 16 ).dr && ( 'font-family' !== prop || genericFamily( d ) === genericFamily( draft[ w ] ) ) ) || ( 'grid-template-columns' === prop && !! declaredTracks( d, draft[ w ] ) ) ) ) );
 }
 
 // The fluid value the code declares for a property when it declares the same clamp(), min() or max() at every read width

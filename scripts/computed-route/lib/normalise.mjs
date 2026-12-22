@@ -248,7 +248,7 @@ export function slugColourOf( snapshot, slug ) {
 const primaryFamily = ( stack ) => String( stack ?? '' ).split( ',' )[ 0 ].trim().replace( /^["']|["']$/g, '' ).toLowerCase();
 
 // The generic family a font stack ends on ("serif", "sans-serif", "monospace", "cursive"), or null.
-const genericFamily = ( stack ) => /(?:^|,)\s*(serif|sans-serif|monospace|cursive)\s*$/i.exec( String( stack ?? '' ) )?.[ 1 ].toLowerCase() ?? null;
+export const genericFamily = ( stack ) => /(?:^|,)\s*(serif|sans-serif|monospace|cursive)\s*$/i.exec( String( stack ?? '' ) )?.[ 1 ].toLowerCase() ?? null;
 
 // Snaps a measured font stack to the font-family preset whose first family matches and whose fallback is of the same kind
 // (a stack ending `serif` is not a preset ending `sans-serif`: the two draw a character the web font lacks differently):

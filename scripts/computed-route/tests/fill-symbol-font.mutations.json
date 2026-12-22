@@ -1,0 +1,3 @@
+[
+	{"file": "lib/fill-resolve-element.mjs", "find": "( 'font-family' !== prop || genericFamily( d ) === genericFamily( draft[ w ] ) )", "replace": "true", "why": "the declared stack without the read's serif is not the same stack"}
+]
