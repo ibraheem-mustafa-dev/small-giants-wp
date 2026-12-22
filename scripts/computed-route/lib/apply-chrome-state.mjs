@@ -369,38 +369,9 @@ function cursorField( { saved, target, recordsIndex } ) {
 	return [ settle( { prop: 'touchMode', why: `${ target.tpl } shows its hover circle on a tap (${ circle.id })`, saved, writes: [ { attr: 'sgsMotion', value: next } ], record: circle.id, state: 'hover' } ) ];
 }
 
-// The first row of the opened drawer's menu: its border is the list's divider (separators.row colour and width per tier).
-// The first row's parent is the element just before it in the draft's pre-order ids; the divider sits on the row or on that parent.
-export const rowWrapper = ( { target, block } ) => {
-	const lo = Number( /\/(\d+)#/.exec( target.tpl )?.[ 1 ] );
-	return 'sgs/nav-drawer-menu' === block && /^row /i.test( target.slot ?? '' ) && /01/.test( target.slot ) && lo > 1 ? [ { key: `${ target.key }~wrap`, tpl: `Root/${ lo - 1 }#0` } ] : [];
-};
-
-function drawerRow( { saved, draft, aux, target, all } ) {
-	const owner = all?.blocks?.[ target.ref ];
-	if ( 'sgs/nav-drawer-menu' !== owner?.block || ! /^row /i.test( target.slot ?? '' ) || target.slot.includes( 'rows' ) || ! /01/.test( target.slot ) ) {
-		return [];
-	}
-	const row = { ...( owner.attrs.separators?.row ?? {} ), style: 'solid' };
-	const width = {};
-	for ( const [ w, tier ] of Object.entries( TIER ) ) {
-		const f = [ draft[ w ], ...Object.values( aux ?? {} ).map( ( a ) => a[ w ] ) ].find( ( c ) => c && [ 'bottom', 'top' ].some( ( x ) => parseFloat( c.styles?.[ `border-${ x }-width` ] ) > 0 && 'none' !== c.styles?.[ `border-${ x }-style` ] ) ) ?? draft[ w ];
-		const side = f && [ 'bottom', 'top' ].find( ( x ) => parseFloat( f.styles?.[ `border-${ x }-width` ] ) > 0 && 'none' !== f.styles?.[ `border-${ x }-style` ] );
-		if ( shown( f ) && side ) {
-			width[ tier ] = f.styles[ `border-${ side }-width` ];
-			row.colour = toHex( f.styles[ `border-${ side }-color` ] );
-		}
-	}
-	if ( ! row.colour ) {
-		return [];
-	}
-	row.width = { ...( row.width ?? {} ), ...width };
-	return [ settle( { prop: 'separators', why: `${ target.tpl } the draft's row divider is ${ row.colour }`, saved: owner.attrs, writes: [ { attr: 'separators', value: { ...( owner.attrs.separators ?? {} ), row } } ] } ) ];
-}
-
 export function stateRule( ctx ) {
 	if ( ctx.target.slot ) {
-		return drawerRow( ctx );
+		return [];
 	}
 	const own = cursorField( ctx );
 	return [ ...own, ...( { 'sgs/business-info': openStatus, 'sgs/site-header-row': headerRow, 'sgs/nav-bar-menu': ( c ) => [ ...burger( c ), ...menuIntent( c ), ...menuPanelGap( c ) ], 'sgs/process-steps': processSteps, 'sgs/timeline': ( c ) => [ ...timelineRail( c ), ...timelineDate( c ) ], 'sgs/whatsapp-cta': whatsapp, 'sgs/nav-drawer': closeIconSize, 'sgs/icon': iconHoverColour }[ ctx.block ]?.( ctx ) ?? [] ) ];

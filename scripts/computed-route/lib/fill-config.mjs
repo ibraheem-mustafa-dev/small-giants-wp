@@ -34,7 +34,9 @@ export function walkerPairs( nodes, tree, inventory = null ) {
 // A block-root pair also carries `held` ({ property: why }): each property Fill settled `parent-held` on that block's root (a
 // block above draws it: the accordion's answer padding round the answer's text, lib/fill-shared-element.mjs), which Solve
 // leaves to that block instead of writing it again on this one (solve.mjs::writeRound). settled: Fill's settled rows.
-export function liveReads( pairs, { nodes, tree, writes, calFor, settled = [] } ) {
+// linePitches ({ ref: { width: px } }, lib/fill-resolve.mjs): a block-root pair whose list keeps the draft line's width in its gap
+// carries `lineSpace` (the walker accepts a row gap that much over the draft's) and holds `gap` / `row-gap` from Solve.
+export function liveReads( pairs, { nodes, tree, writes, calFor, settled = [], linePitches = {} } ) {
 	const flat = [];
 	const go = ( list ) => list.forEach( ( n ) => {
 		flat.push( n );
@@ -48,7 +50,10 @@ export function liveReads( pairs, { nodes, tree, writes, calFor, settled = [] } 
 		const moves = cal ? paintSlots( { slot: '' }, writes.filter( ( w ) => w.node === p.ref ), cal, { paint: cal, targetSlots: new Set( [ '', ...n.targets.map( ( t ) => t.slot ) ] ) } ) : new Map();
 		const held = p.slot ? [] : settled.filter( ( r ) => r.node === p.ref && '' === ( r.slot ?? '' ) && 'parent-held' === r.reason && ! r.state );
 		const out = moves.size ? { ...p, liveAt: Object.fromEntries( [ ...moves ].map( ( [ prop, m ] ) => [ prop, m.slot ] ) ) } : p;
-		return held.length ? { ...out, held: Object.fromEntries( held.map( ( r ) => [ r.property, String( r.detail || r.reason ).slice( 0, 160 ) ] ) ) } : out;
+		const space = p.slot ? null : linePitches[ p.ref ];
+		const why = Object.fromEntries( held.map( ( r ) => [ r.property, String( r.detail || r.reason ).slice( 0, 160 ) ] ) );
+		space && [ 'gap', 'row-gap' ].forEach( ( prop ) => ( why[ prop ] = "the gap keeps the draft line's width between the rows" ) );
+		return Object.keys( why ).length ? { ...out, held: why, ...( space ? { lineSpace: space } : {} ) } : out;
 	} );
 }
 
@@ -161,12 +166,12 @@ function statesText( walk, roots ) {
 
 // Both files' names and texts: { baseFile, baseText, fullFile, fullText }. The full file is what Solve and the walker run.
 // writes, settled and calFor: the run's write rows, settled rows and setting records, for liveReads.
-export function walkerConfigs( { surface, nodes, tree, inventory = null, draftUrl, liveUrl, open, opener = null, notApplicable = null, divergences, state, walk = null, prime = null, writes = [], settled = [], calFor = () => null } ) {
+export function walkerConfigs( { surface, nodes, tree, inventory = null, draftUrl, liveUrl, open, opener = null, notApplicable = null, divergences, state, walk = null, prime = null, writes = [], settled = [], calFor = () => null, linePitches = {} } ) {
 	const baseFile = `${ surface }.fill-base.mjs`;
 	return {
 		baseFile,
 		baseText: baseConfigText( { surface, draftUrl, liveUrl, open, opener, notApplicable, divergences, state, walk, prime, roots: surfaceRoots( nodes, tree, inventory ) } ),
 		fullFile: `${ surface }.fill.mjs`,
-		fullText: configText( baseFile, surface, liveReads( walkerPairs( nodes, tree, inventory ), { nodes, tree, writes, calFor, settled } ) ),
+		fullText: configText( baseFile, surface, liveReads( walkerPairs( nodes, tree, inventory ), { nodes, tree, writes, calFor, settled, linePitches } ) ),
 	};
 }

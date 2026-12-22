@@ -7,8 +7,8 @@
  },
  {
   "file": "lib/fill-item-lines.mjs",
-  "find": "! r.state && 'value' === r.kind && ( ! r.unproved || r.accepted ) && /::(before|after)$/.test( r.part ?? '' )",
-  "replace": "! r.state && 'value' === r.kind && /::(before|after)$/.test( r.part ?? '' )",
+  "find": "'value' === r.kind && ( ! r.unproved || r.accepted ) );",
+  "replace": "'value' === r.kind );",
   "why": "an unproved placement is acted on"
  },
  {
@@ -85,7 +85,7 @@
  },
  {
   "file": "lib/fill-item-lines.mjs",
-  "find": "'between' === first.edges && 'edges' in value && delete value.edges;",
+  "find": "'between' === edges && 'edges' in value && delete value.edges;",
   "replace": "",
   "why": "a between line keeps a stale outer-lines choice"
  },
@@ -145,8 +145,8 @@
  },
  {
   "file": "lib/fill-item-lines.mjs",
-  "find": "return Object.keys( out ).length ? out : stand;",
-  "replace": "return out;",
+  "find": "if ( Object.keys( out ).length ) {\n\t\treturn out;",
+  "replace": "if ( true ) {\n\t\treturn out;",
   "why": "a list whose items no draft element is paired to would have no item lines read"
  },
  {
@@ -160,5 +160,65 @@
   "find": "[ line.w, line.drawn ].some(",
   "replace": "[ line.w ].some(",
   "why": "a border row stating the rounded width is not the line as written"
+ },
+ {
+  "file": "lib/fill-item-lines.mjs",
+  "find": "const better = ! held || r.rect.w > reads[ held ].rect.w + PX_TOL || ( r.rect.w >= reads[ held ].rect.w - PX_TOL && depth( slot ) < depth( held ) );",
+  "replace": "const better = ! held;",
+  "why": "an accordion row is stood for by whatever is read first"
+ },
+ {
+  "file": "lib/fill-item-lines.mjs",
+  "find": "if ( lifted.has( line.slot ) ) {\n\t\treturn true;",
+  "replace": "if ( lifted.has( line.slot ) ) {\n\t\treturn false;",
+  "why": "a border taken from the element round a row adds no width"
+ },
+ {
+  "file": "lib/fill-item-lines.mjs",
+  "find": "/px$/.test( String( v ?? '' ) ) && parseFloat( v ) >= tall - PX_TOL",
+  "replace": "false",
+  "why": "a border inside a fixed-height row is added again"
+ },
+ {
+  "file": "lib/fill-item-lines.mjs",
+  "find": "'after-each' === first.edges && Object.values( draftGap ).every( ( g ) => 0 === g ) ? 'end'",
+  "replace": "'after-each' === first.edges ? 'end'",
+  "why": "spaced rows are redrawn as end"
+ },
+ {
+  "file": "lib/fill-item-lines.mjs",
+  "find": "held = written && ",
+  "replace": "held = ",
+  "why": "a default gap is taken for the draft's"
+ },
+ {
+  "file": "lib/fill-item-lines.mjs",
+  "find": "const base = held ? parseFloat( held[ 0 ] ) : line.draftGap[ w ];",
+  "replace": "const base = line.draftGap[ w ];",
+  "why": "the gap another writer set is dropped"
+ },
+ {
+  "file": "lib/fill-item-lines.mjs",
+  "find": "const items = stoodFor ? read.filter( ( i ) => SIDES.some( ( side ) => i.edges[ side ] ) ) : read;",
+  "replace": "const items = read;",
+  "why": "rows not read from their wrapper count as rows without a line"
+ },
+ {
+  "file": "lib/fill-item-lines.mjs",
+  "find": "read.some( ( i ) => lifted.has( i.edges[ side ]?.slot ) )",
+  "replace": "read.some( ( i ) => i.edges[ side ] )",
+  "why": "one row's own border speaks for every row"
+ },
+ {
+  "file": "lib/fill-item-lines.mjs",
+  "find": "filter( ( [ , s ] ) => reads[ s ].rect.w >= wide - PX_TOL )",
+  "replace": "filter( () => true )",
+  "why": "a small element inside a row stands for the row"
+ },
+ {
+  "file": "lib/fill-item-lines.mjs",
+  "find": "...( column ? [ column ] : [] )",
+  "replace": "",
+  "why": "the line's width is added to the column gap too"
  }
 ]

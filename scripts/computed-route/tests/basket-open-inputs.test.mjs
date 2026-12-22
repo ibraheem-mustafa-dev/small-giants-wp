@@ -204,7 +204,7 @@ test( 'MUST FAIL: the stepper\'s weight is read from its number, as its locator 
 } );
 
 test( 'MUST FAIL: a block whose line the setting record accepts rather than proves (a list built by script) still has its line setting', () => {
-	assert.deepEqual( lineSetting( db, 'sgs/cart' ), { attr: 'separators', edges: true, part: 'sgs-cart__item' } );
+	assert.deepEqual( lineSetting( db, 'sgs/cart' ), { attr: 'separators', edges: true, part: 'sgs-cart__item', gap: null } );
 	assert.equal( lineSetting( db, 'sgs/hero' ), null, 'negative control: a block with no Separators support' );
 } );
 

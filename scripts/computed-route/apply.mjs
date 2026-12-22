@@ -35,6 +35,7 @@ import { finish, noopWhy, rulingFor, same } from './lib/apply-rulings.mjs';
 import { changesPost, matches, patchesFor } from './lib/apply-ops.mjs';
 import { pendingProblem, recordChecks, undoneOf } from './lib/apply-run-files.mjs';
 import { writeAndCheck } from './lib/apply-write.mjs';
+import { secondWriter } from './lib/line-writers.mjs';
 import { withBuildTurn } from './lib/build-turn.mjs';
 import { workerCeiling } from './lib/worker-pool.mjs';
 import { applyOptions } from './apply-options.mjs';
@@ -461,12 +462,20 @@ async function main() {
 			// A read that cannot see a saved value (a grid on an inner element) proposes what is already saved: that is no change.
 			// A write the re-read rolled back stays out until --retry and keeps its no-effect row, so a run settles on zero ops.
 			const ops = decided.filter( ( op ) => {
-				const changes = changesPost( op, blocks );
+				let changes = changesPost( op, blocks );
 				const row = rows.find( ( r ) => r.ref === ( op.ref ?? r.ref ) && r.family === op.family && r.prop === op.prop && 'written' === r.status );
 				if ( ! changes && row ) {
 					row.status = 'equal';
 					row.why = 'already saved';
 				}
+				// One painted edge, one writer (lib/line-writers.mjs): a write that would paint a line a second time stays out.
+				const here = blocks[ op.postId ]?.blocks?.[ op.ref ];
+				const twice = changes && here ? secondWriter( { db, block: here.block, attributes: here.attrs, writes: op.writes } ) : null;
+				if ( twice && row ) {
+					row.status = 'differs';
+					row.why = `refused: ${ twice }`;
+				}
+				changes = changes && ! twice;
 				const rolledBack = changes && ! has( '--retry' ) && Object.hasOwn( undone, opKey( op ) );
 				if ( rolledBack && row ) {
 					row.status = 'no-effect';

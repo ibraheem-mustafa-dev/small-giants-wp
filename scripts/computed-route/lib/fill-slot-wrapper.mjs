@@ -9,8 +9,8 @@
 // lookOfProperty) at every width, in the 16px sweep and in the declared values, so the generic resolver writes them to the setting
 // that paints them at the slot, and removes the element's reads and target. A slot that draws a look of its own (a border width
 // at any width) keeps its own: the element's is then not the slot's to take. The slot's entry in `draftSlotWrappers` is marked
-// `lifted` when it took a look, and the item-line writer (lib/fill-item-lines.mjs) then leaves that slot's border to the setting
-// that paints it there: the item's box is the link's plus that border, which a line drawn flush inside the item would not add.
+// `lifted` when it took a look: the item's box is the slot's plus that border, which the item-line writer
+// (lib/fill-item-lines.mjs) keeps in the list's gap where it draws the border as the list's line.
 // Mutates `reads` and the records' targets; returns one line per slot folded.
 import { SLOT_WRAPPER_SLOT } from './fill-skeleton.mjs';
 import { lookOfProperty } from './skeleton-paint-conservation.mjs';
@@ -18,8 +18,8 @@ import { lookOfProperty } from './skeleton-paint-conservation.mjs';
 const WIDTH = /^border(?:-(?:top|right|bottom|left))?-width$/;
 const nonZero = ( v ) => null != v && '' !== String( v ).trim() && ! /^0(?:px)?$/.test( String( v ).trim() );
 
-// The targets of a node the item-line writer may read: those but a slot that took a look from the element round it (`lifted`).
-export const targetsForItemLines = ( rec ) => rec.targets.filter( ( t ) => ! ( rec.node?.draftSlotWrappers || [] ).some( ( x ) => x.lifted && x.slot === t.slot ) );
+// The node's slots that took a look from the element round them (`lifted`).
+export const liftedSlots = ( rec ) => new Set( ( rec.node?.draftSlotWrappers || [] ).filter( ( x ) => x.lifted ).map( ( x ) => x.slot ) );
 
 export function foldSlotWrappers( reads, nodes ) {
 	const lines = [];

@@ -1,0 +1,38 @@
+[
+ {
+  "file": "lib/line-writers.mjs",
+  "find": "ITEM_ELEMENTS.includes( r.css_element )",
+  "replace": "true",
+  "why": "the block's own border counts as an item border"
+ },
+ {
+  "file": "lib/line-writers.mjs",
+  "find": ".filter( ( s ) => AXIS_SIDES[ axis ].includes( s ) )",
+  "replace": ".filter( () => true )",
+  "why": "a side on the other axis counts"
+ },
+ {
+  "file": "lib/line-writers.mjs",
+  "find": "const lines = ( d?.axes ?? [] ).filter( ( a ) => anyTier( attributes[ attr ]?.[ a ]?.width ).some( drawn ) );",
+  "replace": "const lines = d?.axes ?? [];",
+  "why": "separators that draw nothing count"
+ },
+ {
+  "file": "lib/line-writers.mjs",
+  "find": "w.unset ? delete next[ w.attr ] :",
+  "replace": "",
+  "why": "a removed border still counts"
+ },
+ {
+  "file": "lib/line-writers.mjs",
+  "find": ".find( ( r ) => ! before.has( r ) )",
+  "replace": ".find( () => true )",
+  "why": "an edge already painted twice blocks every write"
+ },
+ {
+  "file": "lib/leftovers.mjs",
+  "find": "for ( const d of db && tree ? treeDoubleLines( { db, tree } ) : [] ) {",
+  "replace": "for ( const d of [] ) {",
+  "why": "the completeness check says nothing of a doubled edge"
+ }
+]

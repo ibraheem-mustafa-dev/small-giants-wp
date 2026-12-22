@@ -19,8 +19,8 @@ import { ownPartMedia } from './media/own-part.mjs';
 import { mapDecisions } from './fill-map.mjs';
 import { iconDecisions } from './fill-icon.mjs';
 import { listMarkerDecisions } from './fill-list-marker.mjs';
-import { itemLineDecisions, LINES, rowEdges } from './fill-item-lines.mjs';
-import { targetsForItemLines } from './fill-slot-wrapper.mjs';
+import { itemLineDecisions, linePitch, LINES, rowEdges } from './fill-item-lines.mjs';
+import { liftedSlots } from './fill-slot-wrapper.mjs';
 import { handoverEntry } from './fill-handover.mjs';
 import { unreadOf } from './fill-unread.mjs';
 import { ownedSwitches } from './fill-hover-cover.mjs';
@@ -287,7 +287,7 @@ function fillContent( st, rec, ref, cal ) {
 	// The lines the draft draws on each item's edge, written to the block's Separators setting (lib/fill-item-lines.mjs); what the
 	// node now draws is kept so the residual pass settles the draft's border rows on the item as written.
 	if ( st.db ) {
-		const lines = itemLineDecisions( { db: st.db, block: rec.name, attributes: node.attributes || {}, rows: rowEdges( { inventory: st.inventory, finders: Object.values( rec.node?.draftSlots || {} ).map( ( f ) => f?.tpl ).filter( Boolean ) } ), readsAt: Object.fromEntries( CONTENT_WIDTHS.map( ( w ) => [ w, Object.fromEntries( targetsForItemLines( rec ).map( ( t ) => [ t.slot, st.reads.widths[ w ]?.[ t.id ] && { ...st.reads.widths[ w ][ t.id ], declared: st.reads.declared?.[ w ]?.[ t.id ] } ] ) ) ] ) ) } );
+		const lines = itemLineDecisions( { db: st.db, block: rec.name, attributes: node.attributes || {}, rows: rowEdges( { inventory: st.inventory, finders: Object.values( rec.node?.draftSlots || {} ).map( ( f ) => f?.tpl ).filter( Boolean ) } ), lifted: liftedSlots( rec ), readsAt: Object.fromEntries( CONTENT_WIDTHS.map( ( w ) => [ w, Object.fromEntries( rec.targets.map( ( t ) => [ t.slot, st.reads.widths[ w ]?.[ t.id ] && { ...st.reads.widths[ w ][ t.id ], declared: st.reads.declared?.[ w ]?.[ t.id ] } ] ) ) ] ) ) } );
 		take( lines );
 		lines.line && LINES.set( node, lines.line );
 	}
@@ -509,6 +509,8 @@ export function fillTree( opts ) {
 		const r = settle( { unmapped: result.unmapped, writes: result.writes } );
 		return { unmapped: r.unmapped, alreadyHeld: [ ...( result.alreadyHeld || [] ), ...r.alreadyHeld ] };
 	};
+	// A list whose lines take space in the draft keeps that space in its gap, after every writer of the gap has run.
+	const linePitches = keepLinePitch( st );
 	// What reaches a mega panel mounted in each of this surface's menu blocks, for the panel surfaces' own Fill (lib/fill-host-paint.mjs).
 	const hostPaint = menuPaints( {
 		nodes: st.nodes, flat: st.flat, refOf,
@@ -518,5 +520,24 @@ export function fillTree( opts ) {
 		valueAt: ( rec, prop, w ) => st.shown.get( `${ rec.index }|${ prop }` )?.[ w ] ?? baselineSourceFn( st, rec, st.calFor( rec.name, rec ), prop )( '', w ).value,
 		itemAt: ( target, prop, w ) => st.reads.widths[ w ]?.[ target.id ]?.styles?.[ prop ],
 	} );
-	return { ...st.out, ...settleHeld( { unmapped: st.out.unmapped, writes: st.out.writes } ), snaps: st.snaps, settleHeld, hostPaint };
+	return { ...st.out, ...settleHeld( { unmapped: st.out.unmapped, writes: st.out.writes } ), snaps: st.snaps, settleHeld, hostPaint, linePitches };
+}
+
+// Each node whose item lines take space gets the line's width added to its gap (lib/fill-item-lines.mjs::linePitch). Returns
+// { <node ref>: { <width>: the added px } } for the walker configs.
+function keepLinePitch( st ) {
+	const out = {};
+	for ( const rec of st.nodes ) {
+		const node = st.flat[ rec.index ];
+		const line = LINES.get( node );
+		const pitch = linePitch( { line, attributes: node.attributes || {}, written: st.out.writes.some( ( w ) => w.index === rec.index && w.attr === line?.gap ) } );
+		if ( ! pitch ) {
+			continue;
+		}
+		const ref = refOf( node );
+		const { before, after } = setAttr( node, { attr: pitch.attr, value: pitch.value, merge: 'replace' } );
+		st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop: 'row-gap', attr: pitch.attr, before, after, widths: Object.keys( pitch.widths ).map( Number ), how: 'line-pitch' } );
+		out[ ref ] = pitch.widths;
+	}
+	return out;
 }

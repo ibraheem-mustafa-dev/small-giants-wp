@@ -103,6 +103,9 @@ export function compareState( run, d, l, { state, width, cfg, accept, divergence
 		// A presence row bareWrapper drops is recorded on the pair as `dropped` (rule `bare-wrapper`, with the nested pairs
 		// it rests on), so a wrong drop shows in report.json.
 		const raw = comparePair( p, d.snap[ p.name ], l.snap[ p.name ], { ...tol, ...( p.tolerance || {} ) }, everyState[ p.name ] ?? null );
+		// A list whose draft lines take space keeps their width in its gap (the pair's `lineSpace`, per width).
+		const space = p.lineSpace?.[ width ];
+		space && raw.filter( ( x ) => ( 'gap' === x.key || 'row-gap' === x.key ) && Math.abs( ( parseFloat( x.live ) || 0 ) - ( parseFloat( x.draft ) || 0 ) - space ) <= tol.px ).forEach( ( x ) => ( x.accepted = "the gap keeps the draft line's width between the rows" ) );
 		const bareDrops = raw.filter( ( x ) => 'presence' === x.kind && bareWrapper( p, d.snap, l.snap, { ...tol, ...( p.tolerance || {} ) } ) );
 		const own = raw.filter( ( x ) => ! bareDrops.includes( x ) );
 		const dropRows = bareDrops.map( ( x ) => ( { ...x, rule: 'bare-wrapper', nested: ( d.snap[ p.name ].missing ? l.snap[ p.name ] : d.snap[ p.name ] ).bare.nested } ) );

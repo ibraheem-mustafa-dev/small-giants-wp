@@ -11,7 +11,7 @@ import { iconRule } from './apply-chrome-icons.mjs';
 import { groundRule } from './apply-chrome-ground.mjs';
 import { headingLevel } from './apply-chrome-heading.mjs';
 import { arrowHover, itemCardHover } from './apply-chrome-cards.mjs';
-import { burgerBars, connectorLine, pulseDot, rowWrapper, stateRule } from './apply-chrome-state.mjs';
+import { burgerBars, connectorLine, pulseDot, stateRule } from './apply-chrome-state.mjs';
 import { closeGlyph } from './apply-chrome-closeicon.mjs';
 import { drawerRowAux, drawerRowInset } from './apply-chrome-drawer-row.mjs';
 
@@ -26,7 +26,7 @@ export const chrome = {
 	// Extra draft elements a block's rule reads beside its own.
 	aux( ctx ) {
 		if ( ctx.target.slot ) {
-			return rowWrapper( ctx );
+			return [];
 		}
 		return { 'sgs/nav-bar-menu': burgerBars, 'sgs/process-steps': connectorLine, 'sgs/timeline': connectorLine, 'sgs/business-info': pulseDot, 'sgs/nav-drawer': ( c ) => [ ...closeGlyph( c ), ...drawerRowAux( c ) ] }[ ctx.block ]?.( ctx ) ?? [];
 	},

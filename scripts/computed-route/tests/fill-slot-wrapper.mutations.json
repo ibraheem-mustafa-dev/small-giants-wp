@@ -7,7 +7,7 @@
 	{"file": "lib/fill-slot-wrapper.mjs", "find": "if ( series && at.length && reads.sweep[ slotId ] ) {", "replace": "if ( series && at.length ) {\n\t\t\t\t\treads.sweep[ slotId ] = reads.sweep[ slotId ] || {};", "why": "a sweep is made for a slot that had none"},
 	{"file": "lib/fill-slot-wrapper.mjs", "find": "reads.sweep && delete reads.sweep[ wrapId ];", "replace": "", "why": "the element's sweep series stays behind"},
 	{"file": "lib/fill-slot-wrapper.mjs", "find": "rec.targets = rec.targets.filter( ( t ) => t.id !== wrapId );", "replace": "", "why": "the element stays a target the resolver maps"},
-	{"file": "lib/fill-slot-wrapper.mjs", "find": "x.lifted && x.slot === t.slot", "replace": "x.slot === t.slot", "why": "a slot whose border was not lifted is hidden from the item-line writer"},
+	{"file": "lib/fill-slot-wrapper.mjs", "find": ".filter( ( x ) => x.lifted ).map(", "replace": ".map(", "why": "a slot that took nothing counts as lifted"},
 	{"file": "lib/skeleton-child-slots.mjs", "find": "} else if ( itemPath && resting && linkOf( resting ) !== resting ) {", "replace": "} else if ( itemPath && resting ) {", "why": "an item that is its own link is named as its own element"},
 	{"file": "lib/skeleton-child-slots.mjs", "find": "out.notes.push( `the calibration has no slot for ${ cfg.item }, so no item look slot` );", "replace": "", "why": "a missing item slot is not said"},
 	{"file": "lib/fill-skeleton.mjs", "find": "! node.draftSlots?.[ w?.slot ] || 'tpl' !== finderKind( w?.ref )", "replace": "'tpl' !== finderKind( w?.ref )", "why": "a wrapper naming a slot the node lacks passes"}

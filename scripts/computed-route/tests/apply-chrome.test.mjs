@@ -204,12 +204,10 @@ test( 'MUST FAIL: the open-status badge takes its text, ground and dot colours f
 	assert.deepEqual( writes( { draft: at( closed.draft[ 'cr-ref-x-1' ] ) } ), {}, 'both reads show one state: neither is taken for the other' );
 } );
 
-test( 'chrome slots: the drawer menu row border becomes the separators row colour; the touch circle follows a hover circle record', () => {
+test( 'chrome slots: the drawer menu row\'s divider is Fill\'s (Apply writes no second one); the touch circle follows a hover circle record', () => {
 	const row = { box: { w: 300, h: 50 }, styles: { display: 'block', 'border-bottom-width': '1px', 'border-bottom-style': 'solid', 'border-bottom-color': 'rgb(216, 202, 80)' } };
 	const all = { blocks: { 'cr-ref-x-1': { block: 'sgs/nav-drawer-menu', attrs: {} } } };
-	const [ op ] = chrome.decide( ctx( { block: 'sgs/nav-drawer-menu', all, target: { slot: 'row 01 Home' }, draft: { 1440: null, 768: row, 375: row } } ) );
-	assert.deepEqual( op.writes[ 0 ].value.row, { style: 'solid', colour: '#D8CA50', width: { tablet: '1px', mobile: '1px' } } );
-	assert.deepEqual( chrome.decide( ctx( { block: 'sgs/nav-drawer-menu', all, target: { slot: 'row 01 Home' }, draft: at( null ) } ) ), [] );
+	assert.deepEqual( chrome.decide( ctx( { block: 'sgs/nav-drawer-menu', all, target: { slot: 'row 01 Home' }, draft: { 1440: null, 768: row, 375: row } } ) ), [] );
 	const motion = { elements: { root: { effects: [ { effect: 'cursor-field', values: { field: 'image-reveal' } } ] } } };
 	const circle = rec( 'TR-078', 495, 'hover', [ { property: 'clip-path', from: 'circle(var(--pr,0px))', to: 'circle(90px at 50% 50%)' } ], ':hover parent-driven: --pr set by :hover on tpl 481' );
 	const [ touch ] = chrome.decide( ctx( { block: 'sgs/container', saved: { sgsMotion: motion }, recordsIndex: recordIndex( [ circle ], 'D' ), target: { tpl: 'Root/481#0' } } ) );

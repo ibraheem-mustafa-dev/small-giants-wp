@@ -3,7 +3,8 @@
 // Custom CSS on the row. Nothing here names a block:
 //   - the line setting is the attribute the framework DB's `block_supports` row names under `sgs.separators` with a row axis, that
 //     the setting record places on an item part's `::before` or `::after` (border width, style and colour: `lineSetting`);
-//   - an item is a slot of the node's reads whose last step is that part's class under `:nth-of-type(k)`; its line is the border
+//   - an item is a slot of the node's reads whose last step is that part's class under `:nth-of-type(k)` (else the widest, outermost
+//     element read inside it that fills the row's width); its line is the border
 //     its own element draws on a side, else the one a nested element draws that fills the item's width at that edge (the
 //     draft's row link carrying the border while the item is the list element around it);
 //   - every item that draws a line draws the same (width within PX_TOL, style, colour), and the sides they draw fix the choice:
@@ -11,8 +12,12 @@
 //     every item but the first) of a list stacked in one column is `between`. Anything else is a note, nothing written;
 //   - Fill reads one row of each look, so the skeleton's inventory (`rowEdges`) lists every row's lines: where the rows read all draw a
 //     line under them and the inventory shows the last row draws none, the choice is `between`, not `after-each` (and likewise above);
-//     an item no draft element is paired to is stood for by the one row link read directly inside it (`itemSlots`);
-//   - widths 375, 768 and 1440 are the mobile, tablet and desktop tiers; a tier equal to the one it falls back to is not written.
+//     an item no draft element is paired to is stood for by the row link or accordion head read inside it (`itemSlots`);
+//   - widths 375, 768 and 1440 are the mobile, tablet and desktop tiers; a tier equal to the one it falls back to is not written;
+//   - a draft border adds its width to the row's height and a separator does not. Where the line takes that space (the row is not
+//     held at a height the border sits inside) and the block has a setting for the space between its items (the record's `gap`
+//     on an element other than the item), the gap is the draft's plus the line's width (`linePitch`), and a list whose rows touch
+//     draws `after-each` as `end`, whose lines sit in that gap and under the last item, exactly where the draft's borders are.
 // `itemLineDecisions` returns { writes, notes, decided, line } like the other content writers; `line` is what the node now draws
 // (`LINES` keeps it per node) so Fill's residual pass settles the draft's border rows on the item as written (`lineHeld`).
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
@@ -26,7 +31,8 @@ const NONE_STYLES = [ 'none', 'hidden' ];
 
 const json = ( v ) => JSON.stringify( v );
 
-// The block's line setting: { attr, edges (whether the block offers the outer-lines choice), part (the item part's class) }, or null.
+// The block's line setting: { attr, edges (whether the block offers the outer-lines choice), part (the item part's class), gap (the
+// setting that spaces the items, or null) }, or null.
 export function lineSetting( db, block ) {
 	const sgs = ( () => {
 		try {
@@ -40,11 +46,15 @@ export function lineSetting( db, block ) {
 		return null;
 	}
 	// A row the record could not prove but accepts from the blocks it was proved on (a list built by script) places the line too.
-	const rows = recordRows( db, block ).rows.filter( ( r ) => ! r.state && 'value' === r.kind && ( ! r.unproved || r.accepted ) && /::(before|after)$/.test( r.part ?? '' ) );
+	const all = recordRows( db, block ).rows.filter( ( r ) => ! r.state && 'value' === r.kind && ( ! r.unproved || r.accepted ) );
+	const rows = all.filter( ( r ) => /::(before|after)$/.test( r.part ?? '' ) );
 	for ( const [ attr, d ] of declared ) {
 		const own = rows.find( ( r ) => r.setting === attr && [ 'border-width', 'border-style', 'border-color' ].every( ( p ) => r.props.includes( p ) ) );
 		if ( own ) {
-			return { attr, edges: true === d.edges, part: own.part.replace( /::(before|after)$/, '' ) };
+			const part = own.part.replace( /::(before|after)$/, '' );
+			// The space between the items: the block's `gap` setting where the record places it on an element other than the item.
+			const gap = all.some( ( r ) => 'gap' === r.setting && r.props.includes( 'gap' ) && r.part !== part ) ? 'gap' : null;
+			return { attr, edges: true === d.edges, part, gap };
 		}
 	}
 	return null;
@@ -66,21 +76,35 @@ function edgeOf( read, side ) {
 }
 
 // The slots of the reads that are an item (the part's class under `:nth-of-type(k)`): { <copy number>: slot }. An item no draft
-// element is paired to (a list element around the draft's row links, which the draft does not have) is stood for by the one element
-// read directly inside it, the row link that carries the line.
+// element is paired to (a list element around the draft's row links, which the draft does not have) is stood for by the widest,
+// outermost element read inside it: the row link, or an accordion row's head, that carries the line.
 export function itemSlots( reads, part ) {
 	const esc = part.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' );
 	const re = new RegExp( `(?:^|[\\s>])\\.${ esc }:nth-of-type\\((\\d+)\\)$` );
-	const inner = new RegExp( `(?:^|[\\s>])\\.${ esc }:nth-of-type\\((\\d+)\\) > [^>]+$` );
+	const inner = new RegExp( `(?:^|[\\s>])\\.${ esc }:nth-of-type\\((\\d+)\\) > ` );
 	const out = {};
 	const stand = {};
+	const depth = ( s ) => s.split( ' > ' ).length;
 	for ( const slot of Object.keys( reads ) ) {
+		const r = reads[ slot ];
+		if ( ! r || r.missing ) {
+			continue;
+		}
 		const k = re.exec( slot )?.[ 1 ];
-		k && reads[ slot ] && ! reads[ slot ].missing && ( out[ Number( k ) ] = slot );
+		k && ( out[ Number( k ) ] = slot );
 		const n = inner.exec( slot )?.[ 1 ];
-		n && reads[ slot ] && ! reads[ slot ].missing && reads[ slot ].rect && ( stand[ Number( n ) ] ??= slot );
+		if ( n && r.rect ) {
+			const held = stand[ Number( n ) ];
+			const better = ! held || r.rect.w > reads[ held ].rect.w + PX_TOL || ( r.rect.w >= reads[ held ].rect.w - PX_TOL && depth( slot ) < depth( held ) );
+			better && ( stand[ Number( n ) ] = slot );
+		}
 	}
-	return Object.keys( out ).length ? out : stand;
+	if ( Object.keys( out ).length ) {
+		return out;
+	}
+	// A row whose only element read is a small one inside it (an expander circle) is not stood for: a stand-in fills the row's width.
+	const wide = Math.max( ...Object.values( stand ).map( ( s ) => reads[ s ].rect.w ) );
+	return Object.fromEntries( Object.entries( stand ).filter( ( [ , s ] ) => reads[ s ].rect.w >= wide - PX_TOL ) );
 }
 
 // Whether a nested element can stand for its item on one edge: it fills the item's width and sits on that edge (within PX_TOL). An arrow
@@ -100,16 +124,29 @@ function itemEdges( reads, slot ) {
 	const found = {};
 	for ( const side of SIDES ) {
 		let line = edgeOf( own, side );
+		let on = [ slot, own ];
 		if ( ! line && own.rect ) {
 			for ( const [ s, r ] of Object.entries( reads ) ) {
 				if ( s.startsWith( `${ slot } > ` ) && onEdge( own, r, side ) && ( line = edgeOf( r, side ) ) ) {
+					on = [ s, r ];
 					break;
 				}
 			}
 		}
-		found[ side ] = line;
+		found[ side ] = line && { ...line, slot: on[ 0 ], on: on[ 1 ] };
 	}
 	return found;
+}
+
+// Whether a line adds its width to the row's height: it does unless the element it is on is held at a height (a `height` or
+// `min-height` at least as tall as its box) the border sits inside. A slot that took the border from the element round it
+// (`lifted`, lib/fill-slot-wrapper.mjs) is inside that element's box, so its border always adds.
+function takesSpace( line, lifted ) {
+	if ( lifted.has( line.slot ) ) {
+		return true;
+	}
+	const tall = line.on?.rect?.h;
+	return ! [ line.on?.styles?.[ 'min-height' ], line.on?.declared?.height ].some( ( v ) => /px$/.test( String( v ?? '' ) ) && parseFloat( v ) >= tall - PX_TOL );
 }
 
 const same = ( a, b ) => Math.abs( a.w - b.w ) <= PX_TOL && a.style === b.style && a.hex === b.hex;
@@ -173,13 +210,18 @@ function patternAt( items, rows = null ) {
 
 // db; block; attributes: the node's settings; readsAt: { <width>: { <slot>: the read, with `declared` the longhands the draft's code
 // states on it } } at 1440, 768 and 375; rows: rowEdges()'s list.
-export function itemLineDecisions( { db, block, attributes = {}, readsAt = {}, rows = null } ) {
+export function itemLineDecisions( { db, block, attributes = {}, readsAt = {}, rows = null, lifted = new Set() } ) {
 	const out = { writes: [], notes: [], unmapped: [] };
 	const set = lineSetting( db, block );
 	if ( ! set ) {
 		return out;
 	}
 	const perWidth = {};
+	// Per width: the width the lines add to each row (0 where they sit inside it), and the draft's own space between the rows.
+	const space = {};
+	const draftGap = {};
+	// The draft's column gap where the rows stand in more than one column, so adding to the row gap leaves it.
+	const across = {};
 	// The slots that draw an item's edge: the items, and what stands for one on that edge at any width.
 	const carriers = { top: new Set(), bottom: new Set() };
 	for ( const [ w, tier ] of Object.entries( TIERS ) ) {
@@ -191,9 +233,20 @@ export function itemLineDecisions( { db, block, attributes = {}, readsAt = {}, r
 				Object.entries( reads ).forEach( ( [ s, r ] ) => s.startsWith( `${ item } > ` ) && onEdge( reads[ item ], r, side ) && carriers[ side ].add( s ) );
 			}
 		}
-		const items = Object.entries( slots ).sort( ( a, b ) => a[ 0 ] - b[ 0 ] ).map( ( [ , slot ] ) => ( { x: reads[ slot ].rect?.x ?? 0, edges: itemEdges( reads, slot ) } ) );
+		const read = Object.entries( slots ).sort( ( a, b ) => a[ 0 ] - b[ 0 ] ).map( ( [ , slot ] ) => ( { x: reads[ slot ].rect?.x ?? 0, edges: itemEdges( reads, slot ) } ) );
+		// A row's border taken from the element round it is read on one row only (the slot the block paints every row with), so where
+		// the inventory shows the other rows draw it too, a row read without its own element says nothing about the line.
+		const stoodFor = !! rows && SIDES.some( ( side ) => rows.slice( 0, -1 ).every( ( r ) => r[ side ] ) && read.some( ( i ) => lifted.has( i.edges[ side ]?.slot ) ) );
+		const items = stoodFor ? read.filter( ( i ) => SIDES.some( ( side ) => i.edges[ side ] ) ) : read;
 		if ( items.length ) {
-			perWidth[ tier ] = patternAt( items, rows );
+			const p = patternAt( items, rows );
+			perWidth[ tier ] = p;
+			if ( p.line ) {
+				const carried = items.map( ( i ) => i.edges[ p.side ] ).filter( Boolean );
+				space[ w ] = carried.some( ( l ) => takesSpace( l, lifted ) ) ? p.line.w : 0;
+				draftGap[ w ] = parseFloat( reads[ '' ]?.styles?.[ 'row-gap' ] ) || 0;
+				items.some( ( i ) => Math.abs( i.x - items[ 0 ].x ) > PX_TOL ) && ( across[ w ] = parseFloat( reads[ '' ]?.styles?.[ 'column-gap' ] ) || 0 );
+			}
 		}
 	}
 	const drawn = Object.entries( perWidth ).filter( ( [ , p ] ) => ! p.none );
@@ -223,13 +276,43 @@ export function itemLineDecisions( { db, block, attributes = {}, readsAt = {}, r
 		( null === before || now !== before ) && null !== now && ( width[ tier ] = now );
 		before = now;
 	}
+	const spaced = !! set.gap && Object.values( space ).some( ( v ) => v > 0 );
+	// Rows that touch: `end`, with the gap the line's width, puts every line where the draft's border is.
+	const edges = spaced && set.edges && 'after-each' === first.edges && Object.values( draftGap ).every( ( g ) => 0 === g ) ? 'end' : first.edges;
 	const prior = attributes[ set.attr ] && 'object' === typeof attributes[ set.attr ] ? attributes[ set.attr ] : {};
-	const value = { ...prior, row: { ...( prior.row ?? {} ), style: first.line.style, width, colour: first.line.hex }, ...( 'between' === first.edges ? {} : { edges: first.edges } ) };
-	'between' === first.edges && 'edges' in value && delete value.edges;
+	const value = { ...prior, row: { ...( prior.row ?? {} ), style: first.line.style, width, colour: first.line.hex }, ...( 'between' === edges ? {} : { edges } ) };
+	'between' === edges && 'edges' in value && delete value.edges;
 	json( value ) !== json( attributes[ set.attr ] ) && out.writes.push( { attr: set.attr, value, merge: 'replace' } );
 	out.decided = { [ set.attr ]: value };
-	out.line = { attr: set.attr, part: set.part, side: first.side, edges: first.edges, line: first.line, slots: [ ...carriers[ first.side ] ], widths: Object.fromEntries( Object.entries( perWidth ).map( ( [ t, p ] ) => [ t, p.none ? null : p.line ] ) ) };
+	const bare = ( { slot: _slot, on: _on, ...line } ) => line;
+	out.line = { attr: set.attr, part: set.part, side: first.side, edges, line: bare( first.line ), slots: [ ...carriers[ first.side ] ], widths: Object.fromEntries( Object.entries( perWidth ).map( ( [ t, p ] ) => [ t, p.none ? null : bare( p.line ) ] ) ), ...( spaced ? { gap: set.gap, space, draftGap, across } : {} ) };
 	return out;
+}
+
+// The gap that keeps the rows as far apart as the draft's: per tier, the gap the node holds (a value Fill wrote, else the
+// draft's own row gap) plus the line's width. `written`: whether a writer set the gap setting from the draft. Returns
+// { attr, value, widths: { <width>: the added px } } or null.
+export function linePitch( { line, attributes = {}, written = false } ) {
+	if ( ! line?.gap ) {
+		return null;
+	}
+	const prior = attributes[ line.gap ] && 'object' === typeof attributes[ line.gap ] ? attributes[ line.gap ] : {};
+	const value = { ...prior };
+	const widths = {};
+	let held = null;
+	for ( const [ w, tier ] of Object.entries( TIERS ).reverse() ) {
+		const tokens = String( prior[ tier ] ?? '' ).trim().split( /\s+/ );
+		held = written && /^[\d.]+(px)?$/.test( tokens[ 0 ] ) ? tokens : held;
+		if ( ! ( line.space[ w ] > 0 ) ) {
+			continue;
+		}
+		const base = held ? parseFloat( held[ 0 ] ) : line.draftGap[ w ];
+		// One length sets both axes: rows in several columns keep their column gap as a second length (`row column`).
+		const column = held?.[ 1 ] ?? ( undefined === line.across?.[ w ] ? null : ( held?.[ 0 ] ?? `${ line.across[ w ] }px` ) );
+		value[ tier ] = [ `${ Math.round( ( base + line.space[ w ] ) * 100 ) / 100 }px`, ...( column ? [ column ] : [] ) ].join( ' ' );
+		widths[ w ] = line.space[ w ];
+	}
+	return Object.keys( widths ).length ? { attr: line.gap, value, widths } : null;
 }
 
 // Whether a resting border row (`border-bottom-width`, `-style` or `-color` on an item, or on what stands for it on that edge) is what

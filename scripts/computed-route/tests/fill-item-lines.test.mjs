@@ -5,7 +5,7 @@
 // needs no reseed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { itemLineDecisions, lineSetting, lineHeld, itemSlots, rowEdges, LINES } from '../lib/fill-item-lines.mjs';
+import { itemLineDecisions, lineSetting, lineHeld, itemSlots, rowEdges, linePitch, LINES } from '../lib/fill-item-lines.mjs';
 
 const row = ( setting, part, props ) => ( { setting, part, props: JSON.stringify( props ), state: '', tiers: '[]', kind: 'value', unproved: null, accepted: null, selector: '', setting_values: '[]', symbolic: null } );
 const RECORD = [
@@ -33,7 +33,7 @@ const run = ( readsAt, attributes = {}, d = withDb() ) => itemLineDecisions( { d
 const val = ( r ) => r.writes.find( ( w ) => 'separators' === w.attr )?.value;
 
 test( 'MUST FAIL: the line setting is the one block_supports names that the record places on an item\'s ::before or ::after', () => {
-	assert.deepEqual( lineSetting( withDb(), 'sgs/icon-list' ), { attr: 'separators', edges: true, part: 'sgs-icon-list__item' } );
+	assert.deepEqual( lineSetting( withDb(), 'sgs/icon-list' ), { attr: 'separators', edges: true, part: 'sgs-icon-list__item', gap: null } );
 	assert.equal( lineSetting( withDb( { sgs: null } ), 'sgs/icon-list' ), null, 'a block that declares no Separators setting has none' );
 	assert.equal( lineSetting( withDb( { sgs: { separators: { separators: { axes: [ 'column' ] } } } } ), 'sgs/icon-list' ), null, 'a column-only setting is no row line' );
 	assert.equal( lineSetting( withDb( { rows: RECORD.slice( 2 ) } ), 'sgs/icon-list' ), null, 'a setting the record does not place on an item pseudo-element draws no item line' );
@@ -213,7 +213,7 @@ const HOURS_ROW = ( k ) => `.sgs-business-hours > .sgs-business-hours__row:nth-o
 const hoursReads = () => widths( Object.fromEntries( [ 1, 2, 3, 4 ].map( ( k ) => [ HOURS_ROW( k ), item( { bottom: LINE, y: ( k - 1 ) * 39, w: 360, h: 39 } ) ] ) ) );
 
 test( 'MUST FAIL: the footer hours rows offer the outer-lines choice, so a line under every row (the last included) is after-each', async () => {
-	assert.deepEqual( lineSetting( await hoursDb(), 'sgs/business-info' ), { attr: 'separators', edges: true, part: 'sgs-business-hours__row' } );
+	assert.deepEqual( lineSetting( await hoursDb(), 'sgs/business-info' ), { attr: 'separators', edges: true, part: 'sgs-business-hours__row', gap: null } );
 	const r = itemLineDecisions( { db: await hoursDb(), block: 'sgs/business-info', attributes: {}, readsAt: hoursReads() } );
 	assert.equal( val( r )?.edges, 'after-each' );
 	assert.deepEqual( val( r )?.row, { style: 'solid', width: { desktop: '1px' }, colour: '#FFFFFF14' } );
@@ -223,4 +223,75 @@ test( 'MUST FAIL: without the outer-lines choice the hours rows cannot take a li
 	assert.equal( lineSetting( await hoursDb( { edges: false } ), 'sgs/business-info' )?.edges, false );
 	const r = itemLineDecisions( { db: await hoursDb( { edges: false } ), block: 'sgs/business-info', attributes: {}, readsAt: hoursReads() } );
 	assert.notEqual( val( r )?.edges, 'after-each' );
+} );
+
+// The rows of a drawer menu as Fill reads them: each row is stood for by the link (or, in an accordion, the head three elements
+// down) that took the row's border from the element round it; a row's border adds its width to the row, a separator does not.
+const MENU_RECORD = [ ...RECORD, row( 'gap', 'sgs-icon-list', [ 'gap' ] ) ];
+const HEAD = `${ ITEM( 3 ) } > .acc-row > .acc > .acc-summary`;
+const CARET = `${ HEAD } > .caret`;
+const rootOf = ( gap ) => ( { styles: { 'row-gap': gap }, rect: { x: 0, y: 0, w: 335, h: 400 } } );
+const menuReads = ( gap = 'normal' ) => widths( {
+	'': rootOf( gap ),
+	[ LINK( 1 ) ]: item( { bottom: LINE, w: 335, h: 72 } ),
+	[ LINK( 2 ) ]: item( { bottom: LINE, y: 73, w: 335, h: 72 } ),
+	[ HEAD ]: item( { bottom: LINE, y: 146, w: 335, h: 72 } ),
+	[ CARET ]: item( { bottom: LINE, x: 290, y: 160, w: 40, h: 40 } ),
+} );
+const menu = ( reads, lifted = new Set( [ LINK( 1 ), LINK( 2 ), HEAD ] ), sgsRows = MENU_RECORD ) => itemLineDecisions( { db: withDb( { rows: sgsRows } ), block: 'sgs/icon-list', attributes: {}, readsAt: reads, lifted } );
+
+test( 'MUST FAIL: an accordion row is stood for by its head, not by the circle inside it', () => {
+	assert.equal( itemSlots( menuReads()[ 375 ], 'sgs-icon-list__item' )[ 3 ], HEAD );
+	assert.equal( itemSlots( { [ CARET ]: menuReads()[ 375 ][ CARET ], [ HEAD ]: menuReads()[ 375 ][ HEAD ] }, 'sgs-icon-list__item' )[ 3 ], HEAD, 'whatever order they are read in' );
+} );
+
+test( 'MUST FAIL: rows that touch and each carry a border draw `end`, the gap the line\'s width, and every row\'s own border is held', () => {
+	const r = menu( menuReads() );
+	assert.equal( val( r ).edges, 'end' );
+	assert.deepEqual( r.line.space, { 1440: 1, 768: 1, 375: 1 } );
+	assert.deepEqual( linePitch( { line: r.line } ), { attr: 'gap', value: { desktop: '1px', tablet: '1px', mobile: '1px' }, widths: { 1440: 1, 768: 1, 375: 1 } } );
+	const node = {};
+	LINES.set( node, r.line );
+	assert.deepEqual( lineHeld( { node, slot: HEAD, property: 'border-bottom-width', stated: { 375: '1px' } } ), { attr: 'separators' } );
+} );
+
+test( 'rows the draft already spaces keep after-each, their gap the draft\'s plus the line', () => {
+	const r = menu( menuReads( '12px' ) );
+	assert.equal( val( r ).edges, 'after-each' );
+	assert.equal( linePitch( { line: r.line } ).value.mobile, '13px' );
+	assert.equal( linePitch( { line: r.line, attributes: { gap: { mobile: '20px 4px' } }, written: true } ).value.mobile, '21px 4px', 'a gap another writer set from the draft is the base' );
+	assert.equal( linePitch( { line: r.line, attributes: { gap: { mobile: '8px' } } } ).value.mobile, '13px', 'a gap nothing wrote from the draft (a default) is not the base' );
+} );
+
+test( 'a border inside a row held at a height adds nothing, and neither does a block with no setting for the space between items', () => {
+	const sized = menuReads();
+	Object.values( sized[ 375 ] ).forEach( ( s ) => s.styles && s.styles[ 'border-bottom-width' ] && ( s.styles[ 'min-height' ] = `${ s.rect.h }px` ) );
+	const held = menu( sized, new Set() );
+	assert.equal( val( held ).edges, 'after-each' );
+	assert.equal( held.line.gap, undefined );
+	assert.equal( linePitch( { line: held.line } ), null );
+	const none = menu( menuReads(), undefined, RECORD );
+	assert.equal( val( none ).edges, 'after-each' );
+	assert.equal( linePitch( { line: none.line } ), null );
+} );
+
+test( 'MUST FAIL: the border read from the element round one row stands for the rows the inventory shows drawing it too', () => {
+	const one = widths( { '': rootOf( 'normal' ), [ LINK( 1 ) ]: item( { bottom: LINE, w: 335, h: 72 } ), [ LINK( 2 ) ]: item( { y: 73, w: 335, h: 72 } ), [ HEAD ]: item( { y: 146, w: 335, h: 72 } ) } );
+	const every = Array( 6 ).fill( { top: false, bottom: true } );
+	const run1 = ( lifted, rows ) => itemLineDecisions( { db: withDb( { rows: MENU_RECORD } ), block: 'sgs/icon-list', attributes: {}, readsAt: one, rows, lifted } );
+	assert.equal( val( run1( new Set( [ LINK( 1 ) ] ), every ) )?.edges, 'end' );
+	assert.equal( val( run1( new Set( [ LINK( 1 ) ] ), [ ...every.slice( 1 ), { top: false, bottom: false } ] ) )?.edges, undefined, 'the last row bare: between' );
+	assert.equal( val( run1( new Set(), every ) ), undefined, 'a border read on the row\'s own element says nothing of the others' );
+} );
+
+test( 'MUST FAIL: a row read only through the circle inside it is stood for by nothing', () => {
+	const reads = { [ LINK( 1 ) ]: item( { bottom: LINE, w: 290 } ), [ LINK( 2 ) ]: item( { bottom: LINE, w: 290 } ), [ CARET ]: item( { bottom: LINE, w: 32 } ) };
+	assert.deepEqual( Object.keys( itemSlots( reads, 'sgs-icon-list__item' ) ), [ '1', '2' ] );
+} );
+
+test( 'MUST FAIL: rows standing in two columns keep their column gap beside the row gap that takes the line', () => {
+	const two = widths( { '': { styles: { 'row-gap': 'normal', 'column-gap': '24px' } }, [ LINK( 1 ) ]: item( { top: LINE } ), [ LINK( 2 ) ]: item( { top: LINE, x: 155 } ) } );
+	const r = menu( two, new Set() );
+	assert.equal( linePitch( { line: r.line } ).value.mobile, '1px 24px' );
+	assert.equal( linePitch( { line: r.line, attributes: { gap: { mobile: '0px' } }, written: true } ).value.mobile, '1px 0px' );
 } );

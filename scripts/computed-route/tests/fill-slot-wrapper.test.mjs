@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
-import { foldSlotWrappers, targetsForItemLines } from '../lib/fill-slot-wrapper.mjs';
+import { foldSlotWrappers, liftedSlots } from '../lib/fill-slot-wrapper.mjs';
 import { SLOT_WRAPPER_SLOT, skeletonNodes, skeletonProblems } from '../lib/fill-skeleton.mjs';
 import { childSlots } from '../lib/skeleton-child-slots.mjs';
 import { DECISIONS_FILE } from '../lib/skeleton-facts.mjs';
@@ -69,11 +69,11 @@ test( 'a slot with no sweep of its own gets none made for it', () => {
 	assert.equal( r.widths[ 375 ][ `0:${ SLOT }` ].styles[ 'border-bottom-width' ], '1px' );
 } );
 
-test( 'the item-line writer reads every target but a slot that took a look from the element round it', () => {
+test( 'the slots that took a look from the element round them are the lifted ones', () => {
 	const n = recs();
-	assert.equal( targetsForItemLines( n[ 0 ] ).length, 3 );
+	assert.equal( liftedSlots( n[ 0 ] ).size, 0 );
 	n[ 0 ].node.draftSlotWrappers[ 0 ].lifted = true;
-	assert.deepEqual( targetsForItemLines( n[ 0 ] ).map( ( t ) => t.slot ), [ '', `${ SLOT_WRAPPER_SLOT }0` ] );
+	assert.deepEqual( [ ...liftedSlots( n[ 0 ] ) ], [ SLOT ] );
 } );
 
 test( 'Fill reads the element as a target of its own; a wrapper naming no slot of the node is a problem', () => {

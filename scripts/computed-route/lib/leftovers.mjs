@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { classify, loadRules } from './fill-census.mjs';
 import { COVERS } from './fill-part-look.mjs';
+import { doubleLineReason, treeDoubleLines } from './line-writers.mjs';
 
 export const ACCEPTED_FILE = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', 'data', 'accepted-leftovers.json' );
 export const LEFTOVERS_FILE = 'leftovers.json';
@@ -36,6 +37,7 @@ export const STAGES = {
 	'setting-structure-not-read': 'calibration (structure values)',
 	'state-not-read': 'state reader',
 	'block-default-state': 'block default hover or focus paint',
+	'two-line-writers': 'Fill and Apply: one painted edge, one writer (lib/line-writers.mjs)',
 	'resolver': 'Fill: resolver',
 };
 
@@ -82,10 +84,14 @@ export function causeOfRow( row, rules ) {
 
 const UNREAD_CAUSE = { element: 'setting-element-not-read', presence: 'setting-presence-not-read', text: 'setting-content-not-read', link: 'setting-content-not-read', structure: 'setting-structure-not-read' };
 
-// The leftovers of one Fill run: { report: fill-report.json, states: the surfaces.json entry's `states`, db }.
-export function leftoversOf( { report, states = null, db = null, rules = loadRules() } ) {
+// The leftovers of one Fill run: { report: fill-report.json, states: the surfaces.json entry's `states`, db, tree: the filled tree }.
+export function leftoversOf( { report, states = null, db = null, rules = loadRules(), tree = null } ) {
 	const out = [];
 	const push = ( l ) => out.push( { ...l, stage: STAGES[ l.cause.split( ':' )[ 0 ] ] ?? STAGES.resolver } );
+	// An edge two settings paint is left over like a value no setting took: the clone shows the draft's one line as two.
+	for ( const d of db && tree ? treeDoubleLines( { db, tree } ) : [] ) {
+		push( { cause: 'two-line-writers', block: d.block, part: '', property: `border-${ d.sides.join( '/' ) }`, value: null, node: d.node, existing: 'part', settings: [ d.separators, d.border ], detail: doubleLineReason( d ) } );
+	}
 	for ( const row of report.unmapped || [] ) {
 		const cause = causeOfRow( row, rules );
 		const part = parts( row.slot );
@@ -132,7 +138,9 @@ export function checkRun( dir, { states = null, db = null, accepted = loadAccept
 	if ( ! fs.existsSync( file ) ) {
 		return null;
 	}
-	const open = openLeftovers( leftoversOf( { report: JSON.parse( fs.readFileSync( file, 'utf8' ) ), states, db } ), accepted );
+	const built = path.join( dir, 'filled.tree.json' );
+	const tree = fs.existsSync( built ) ? [ JSON.parse( fs.readFileSync( built, 'utf8' ) ) ].flat() : null;
+	const open = openLeftovers( leftoversOf( { report: JSON.parse( fs.readFileSync( file, 'utf8' ) ), states, db, tree } ), accepted );
 	fs.writeFileSync( path.join( dir, LEFTOVERS_FILE ), JSON.stringify( open, null, 1 ) );
 	return open;
 }

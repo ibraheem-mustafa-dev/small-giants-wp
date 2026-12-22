@@ -67,8 +67,8 @@
 	},
 	{
 		"file": "lib/fill-config.mjs",
-		"find": "liveReads( walkerPairs( nodes, tree, inventory ), { nodes, tree, writes, calFor, settled } )",
-		"replace": "liveReads( walkerPairs( nodes, tree, inventory ), { nodes, tree, writes, calFor } )",
+		"find": "liveReads( walkerPairs( nodes, tree, inventory ), { nodes, tree, writes, calFor, settled, linePitches } )",
+		"replace": "liveReads( walkerPairs( nodes, tree, inventory ), { nodes, tree, writes, calFor, linePitches } )",
 		"why": "the walker config is generated without Fill's settled rows"
 	}
 ]
