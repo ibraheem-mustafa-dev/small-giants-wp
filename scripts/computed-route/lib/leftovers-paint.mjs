@@ -1,0 +1,153 @@
+// A value the built page already paints is no leftover (Spec 48 FR-48-122). Fill judges a row against the block's bare default look, so a
+// hover a parent's setting holds, or a display a layout draws on an inner wrapper, is reported as unheld; the built page is the judge.
+// Each open row's element is read at 1440 and its row dropped where it paints the draft's value (a default hover or focus change: where the
+// element reads the same under the pointer as at rest). A row whose element or value cannot be read stays open. Reads only.
+import fs from 'node:fs';
+import path from 'node:path';
+import { loadChromium } from './fill-read.mjs';
+import { cssValue } from './fill-part-css.mjs';
+import { parseColour, toHex } from './normalise.mjs';
+
+const BOX = /^(padding|margin|border-width|border-style|border-color|border-radius)$/;
+const SIDE_PROPS = { padding: 'padding-X', margin: 'margin-X', 'border-width': 'border-X-width', 'border-style': 'border-X-style', 'border-color': 'border-X-color' };
+
+const sides = ( text ) => {
+	const p = String( text ).trim().split( /\s+(?![^()]*\))/ );
+	return [ p[ 0 ], p[ 1 ] ?? p[ 0 ], p[ 2 ] ?? p[ 0 ], p[ 3 ] ?? p[ 1 ] ?? p[ 0 ] ];
+};
+
+// One property's value in the form two readings are compared in.
+function formOf( property, value ) {
+	const s = String( value ).trim().replace( /["']/g, '' ).toLowerCase();
+	if ( 'font-family' === property ) {
+		return s.split( ',' )[ 0 ].trim();
+	}
+	const colour = /^(#|rgb|transparent)/.test( s ) ? parseColour( s ) : null;
+	if ( colour ) {
+		return 0 === colour.a ? 'transparent' : toHex( colour ).toLowerCase();
+	}
+	if ( /^-?[\d.]+(px)?$/.test( s ) ) {
+		return String( Math.round( parseFloat( s ) * 2 ) / 2 );
+	}
+	if ( /^(align|justify)-/.test( property ) && 'stretch' === s ) {
+		return 'normal';
+	}
+	if ( 'text-align' === property && 'start' === s ) {
+		return 'left';
+	}
+	// A transition list shorter than the element's own repeats.
+	return /^transition-/.test( property ) ? [ ...new Set( s.split( /,\s*(?![^(]*\))/ ) ) ].join( ', ' ) : s.replace( /\s+/g, ' ' );
+}
+
+// The draft's value of a row as CSS text at its widest width, or null where the row names none that a computed style can show.
+export function draftText( { property, value } ) {
+	let v = value;
+	try {
+		v = JSON.parse( value );
+	} catch {}
+	if ( null === v || undefined === v || /^\(/.test( property ) || /^sgs|\s/.test( property ) ) {
+		return null;
+	}
+	if ( 'object' === typeof v && undefined !== ( v[ 1440 ] ?? v[ 375 ] ) ) {
+		v = v[ 1440 ] ?? v[ 375 ];
+	}
+	const text = 'object' === typeof v ? cssValue( property, v ) : String( v );
+	return null === text || /url\(/.test( text ) ? null : text;
+}
+
+// Whether the computed text `live` shows the draft text. fontPx: the element's font size, for a line height given as a ratio.
+export function shows( property, draft, live, fontPx ) {
+	if ( '' === live || null === live || undefined === live ) {
+		return false;
+	}
+	if ( 'line-height' === property && /^[\d.]+$/.test( draft ) ) {
+		return Math.abs( parseFloat( draft ) * fontPx - parseFloat( live ) ) < 1;
+	}
+	if ( BOX.test( property ) ) {
+		return sides( draft ).map( ( x ) => formOf( property, x ) ).join() === sides( live ).map( ( x ) => formOf( property, x ) ).join();
+	}
+	return formOf( property, draft ) === formOf( property, live );
+}
+
+// The selectors a row's element is looked for by, inside its node: a part of a shop block by its live selector, else the row's own path.
+export function selectorsOf( { node, part }, liveSelectors = {} ) {
+	const root = `.${ node }`;
+	const slot = ( part ?? '' ).replace( /::[\w-]+$/, '' );
+	if ( /^[\w-]+$/.test( slot ) && ! /^(a|p|svg|img|span|li)$/.test( slot ) ) {
+		return liveSelectors[ slot ] ? [ `${ root } :is(${ liveSelectors[ slot ] })`, `${ root }:is(${ liveSelectors[ slot ] })` ] : [];
+	}
+	if ( ! slot ) {
+		return [ root ];
+	}
+	return slot.startsWith( '.' ) ? [ `${ root } ${ slot }`, `${ root }${ slot }` ] : [ `${ root } ${ slot }` ];
+}
+
+const readIn = ( { selectors, pseudo, property, sideProp } ) => {
+	for ( const q of selectors ) {
+		let el = null;
+		try {
+			el = document.querySelector( q );
+		} catch {
+			continue;
+		}
+		if ( el ) {
+			const s = getComputedStyle( el, pseudo );
+			const names = 'border-radius' === property ? [ 'top-left', 'top-right', 'bottom-right', 'bottom-left' ].map( ( d ) => `border-${ d }-radius` ) : sideProp ? [ 'top', 'right', 'bottom', 'left' ].map( ( d ) => sideProp.replace( 'X', d ) ) : [ property ];
+			return { q, value: names.map( ( n ) => s.getPropertyValue( n ) ).join( ' ' ), font: parseFloat( s.fontSize ) };
+		}
+	}
+	return null;
+};
+
+// The open leftovers the page does not already paint. page: a Playwright page on the built surface at 1440.
+export async function unpainted( page, open, liveSelectors = {} ) {
+	const left = [];
+	for ( const l of open ) {
+		const state = 'block-default-state' === l.cause ? /on (hover|focus)/.exec( l.detail ?? '' )?.[ 1 ] : null;
+		const draft = state ? '' : draftText( l );
+		const selectors = l.node && null !== draft ? selectorsOf( l, liveSelectors ) : [];
+		const pseudo = /::[\w-]+$/.exec( l.part ?? '' )?.[ 0 ] ?? null;
+		const ask = { selectors, pseudo, property: l.property, sideProp: SIDE_PROPS[ l.property ] ?? null };
+		const got = selectors.length ? await page.evaluate( readIn, ask ) : null;
+		let painted = false;
+		if ( got && state ) {
+			try {
+				const target = page.locator( got.q ).first();
+				await ( 'hover' === state ? target.hover( { timeout: 800, force: true } ) : target.focus( { timeout: 800 } ) );
+				await page.waitForTimeout( 350 );
+				const after = await page.evaluate( readIn, ask );
+				painted = !! after && shows( l.property, got.value, after.value, got.font );
+				await page.mouse.move( 0, 0 );
+				await target.evaluate( ( el ) => el.blur?.() );
+			} catch {}
+		} else if ( got ) {
+			painted = shows( l.property, draft, got.value, got.font );
+		}
+		painted || left.push( l );
+	}
+	return left;
+}
+
+// The live selectors a Fill run's part-look report names, by part.
+export function liveSelectorsIn( dir ) {
+	const file = path.join( dir, 'part-look', 'report.json' );
+	return fs.existsSync( file ) ? Object.assign( {}, ...Object.values( JSON.parse( fs.readFileSync( file, 'utf8' ) ).surfaces ).map( ( s ) => s.liveSelectors || {} ) ) : {};
+}
+
+// A reader of built pages: check( url, open, dir ) returns the leftovers of the page at `url` it does not paint; close() ends it.
+export async function builtReader( { load = loadChromium } = {} ) {
+	const { chromium } = await load();
+	const browser = await chromium.launch();
+	return {
+		async check( url, open, dir ) {
+			const page = await browser.newPage( { viewport: { width: 1440, height: 900 } } );
+			try {
+				const answer = await page.goto( url, { waitUntil: 'load', timeout: 60000 } );
+				return ! answer || answer.ok() ? await unpainted( page, open, liveSelectorsIn( dir ) ) : open;
+			} finally {
+				await page.close();
+			}
+		},
+		close: () => browser.close(),
+	};
+}

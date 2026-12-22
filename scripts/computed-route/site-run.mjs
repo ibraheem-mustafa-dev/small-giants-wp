@@ -100,7 +100,8 @@ import { openerRow, openersUnrecorded, needsShopAddresses } from './lib/site-run
 import { pageMapKeys, surfaceKey } from './lib/manifest-build.mjs';
 import { rowKey, treeHash } from './lib/site-build-map.mjs';
 import { isOrderSurface, pointAtOrder } from './lib/order-address.mjs';
-import { checkRun, leftoverDetail } from './lib/leftovers.mjs';
+import { checkRun, leftoverDetail, LEFTOVERS_FILE } from './lib/leftovers.mjs';
+import { builtReader } from './lib/leftovers-paint.mjs';
 import { openDb } from './lib/db.mjs';
 import { buildThenMarkPost, deleteTestOrdersPhp, markPost, markTree, templateRecordPhp, testOrderPhp } from './lib/site-build-apply.mjs';
 import { draftProductSlugs, liveFactsPhp, readLiveFacts, templateAddresses, livePrimeFor } from './lib/template-live-address.mjs';
@@ -399,13 +400,32 @@ export const WOO_PAGE_STAGES = [ 'propose', 'fill', 'build', 'solve', 'apply', '
 // ( stage, fn ) => whether the surface goes on. A stage not asked for counts as passed; a stage of WooCommerce's own page
 // (`wooPage`: its role) in WOO_PAGE_STAGES is recorded not applicable, and its walk then stops; a failed stage stops the surface.
 // `fn( waits )` adds the time it queued to `waits.ms`. `now` is the clock.
-export function completeStage( { key, out, states, note, check = checkRun, db = openDb } ) {
+export async function completeStage( { key, out, states, note, url = null, reader = null, check = checkRun, db = openDb } ) {
 	try {
-		const open = check( out, { states, db: db() } );
+		let open = check( out, { states, db: db() } );
+		// A value the built page already paints is no leftover (lib/leftovers-paint.mjs).
+		if ( open?.length && reader && url ) {
+			open = await reader.check( url, open, out );
+			fs.writeFileSync( path.join( out, LEFTOVERS_FILE ), JSON.stringify( open, null, 1 ) );
+		}
 		open && note( key, COMPLETE_STAGE, ! open.length, 0, open.length ? leftoverDetail( open ) : 'nothing left over' );
 	} catch ( e ) {
 		note( key, COMPLETE_STAGE, false, 0, String( e.message || e ).slice( 0, 600 ) );
 	}
+}
+
+// The completeness check of every surface a run filled, after its last stage: a run that built its pages reads them.
+export async function completeRuns( { runs, built, note, open = builtReader, stage = completeStage } ) {
+	let reader = null;
+	try {
+		reader = built && runs.length ? await open() : null;
+	} catch ( e ) {
+		note( 'run', COMPLETE_STAGE, false, 0, `no built page can be read, so every leftover stands: ${ String( e.message || e ).slice( 0, 300 ) }` );
+	}
+	for ( const r of runs ) {
+		await stage( { ...r, note, reader } );
+	}
+	await reader?.close();
 }
 
 export function surfaceStepper( { stages, note, now = Date.now } ) {
@@ -629,6 +649,7 @@ async function siteRun( argv, openRecord ) {
 	const certs = process.env.NODE_EXTRA_CA_CERTS || 'C:\\Users\\Bean\\AppData\\Roaming\\Python\\Python313\\site-packages\\certifi\\cacert.pem';
 
 	const stepper = surfaceStepper( { stages, note } );
+	const filledRuns = [];
 	const execFor = ( key ) => async ( stage, cmd, args, env, onChild ) => {
 		const r = await run( cmd, args, { logFile: path.join( dir, `${ key }.${ stage }.log` ), env, onChild } );
 		if ( 0 !== r.code ) {
@@ -772,7 +793,7 @@ async function siteRun( argv, openRecord ) {
 		}
 		// FR-48-122: what Fill left over fails the run, named; the surface's later stages still run.
 		if ( stages.includes( 'fill' ) ) {
-			completeStage( { key, out, states: entry.states, note } );
+			filledRuns.push( { key, out, states: entry.states, url: liveUrl } );
 		}
 		// A mega panel's drawer copy (surfaces.json `versionOf`) is built, solved, applied and walked inside the panel it versions (the
 		// build merges its Filled tree into that panel's tree, lib/mega-drawer-version.mjs): its run ends with Fill.
@@ -1192,6 +1213,7 @@ async function siteRun( argv, openRecord ) {
 		await servers.close();
 		await proposer.close();
 	}
+	await completeRuns( { runs: filledRuns, built: stages.includes( 'build' ) || stages.includes( 'apply' ), note } );
 	// PF11: the run ends by ranking every page's open walker rows (lib/site-run-rank.mjs), then the gate chain turns the ranked top rows into gaps.json and the framework backlog merges the F rows.
 	if ( stages.includes( 'walk' ) ) {
 		const ranking = writeRanking( { runDir: dir, parityOut: path.join( build, 'qa', 'parity', 'out' ), surfaces: keys, limit: TOP_N } );

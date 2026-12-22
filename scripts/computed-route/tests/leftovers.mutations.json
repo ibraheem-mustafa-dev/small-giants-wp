@@ -70,5 +70,35 @@
 		"find": "! u.state && ",
 		"replace": "",
 		"why": "a state row is settled"
+	},
+	{
+		"file": "lib/leftovers-paint.mjs",
+		"find": "painted || left.push( l );",
+		"replace": "left.push( l );",
+		"why": "a painted value stays a leftover"
+	},
+	{
+		"file": "lib/leftovers-paint.mjs",
+		"find": "painted = !! after && shows( l.property, got.value, after.value, got.font );",
+		"replace": "painted = true;",
+		"why": "a hover that changes the value is dropped"
+	},
+	{
+		"file": "lib/leftovers-paint.mjs",
+		"find": "return liveSelectors[ slot ] ? [",
+		"replace": "return true ? [",
+		"why": "a part with no live selector is looked for"
+	},
+	{
+		"file": "lib/leftovers-paint.mjs",
+		"find": "if ( 'line-height' === property && /^[\\d.]+$/.test( draft ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a ratio line height is compared as pixels"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "open = await reader.check( url, open, out );",
+		"replace": "",
+		"why": "the built page is not read"
 	}
 ]

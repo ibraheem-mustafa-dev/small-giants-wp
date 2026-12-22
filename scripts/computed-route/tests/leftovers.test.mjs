@@ -84,19 +84,19 @@ test( 'MUST FAIL: the command exits 1 on an open leftover and 0 on a run with no
 
 test( 'MUST FAIL: a site run records a failed `complete` stage while a Fill leaves something over, and a clean one when it does not', async () => {
 	const { completeStage } = await import( '../site-run.mjs' );
-	const stage = ( report ) => {
+	const stage = async ( report ) => {
 		const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'left-' ) );
 		report && fs.writeFileSync( path.join( dir, 'fill-report.json' ), JSON.stringify( report ) );
 		const notes = [];
-		completeStage( { key: 'k', out: dir, states: null, note: ( ...a ) => notes.push( a ), db: () => null } );
+		await completeStage( { key: 'k', out: dir, states: null, note: ( ...a ) => notes.push( a ), db: () => null } );
 		return { dir, notes };
 	};
-	const open = stage( { unmapped: [ row( 'something open' ) ] } );
+	const open = await stage( { unmapped: [ row( 'something open' ) ] } );
 	assert.deepEqual( open.notes.map( ( n ) => [ n[ 0 ], n[ 1 ], n[ 2 ] ] ), [ [ 'k', 'complete', false ] ] );
 	assert.match( open.notes[ 0 ][ 4 ], /1 leftover\(s\).*sgs\/x box color/ );
 	assert.equal( JSON.parse( fs.readFileSync( path.join( open.dir, 'leftovers.json' ), 'utf8' ) ).length, 1 );
-	assert.equal( stage( { unmapped: [] } ).notes[ 0 ][ 2 ], true );
-	assert.deepEqual( stage( null ).notes, [] );
+	assert.equal( ( await stage( { unmapped: [] } ) ).notes[ 0 ][ 2 ], true );
+	assert.deepEqual( ( await stage( null ) ).notes, [] );
 } );
 
 test( 'MUST FAIL: a display row the node\'s own layout setting draws is settled, and no other row is', async () => {
@@ -107,4 +107,41 @@ test( 'MUST FAIL: a display row the node\'s own layout setting draws is settled,
 	const r = layoutHeld( rows, { nodes: [ { index: 0 }, { index: 1 } ], flat, refOf: ( n ) => ( n === flat[ 0 ] ? 'a' : 'b' ), widths: [ 1440 ] } );
 	assert.equal( r.answered.length, 1 );
 	assert.deepEqual( r.unmapped, rows.slice( 1 ) );
+} );
+
+test( 'MUST FAIL: a row the built page already paints is dropped; one it paints otherwise, or cannot be read, stays', async () => {
+	const { builtReader, draftText, selectorsOf, shows } = await import( '../lib/leftovers-paint.mjs' );
+	assert.ok( shows( 'color', '#000000', 'rgb(0, 0, 0)' ) );
+	assert.ok( shows( 'padding', '4px 8px', '4px 8px 4px 8px' ) );
+	assert.ok( shows( 'line-height', '1.5', '24px', 16 ) );
+	assert.ok( shows( 'transition-duration', '0.2s', '0.2s, 0.2s' ) );
+	assert.ok( ! shows( 'display', 'grid', 'block' ) );
+	assert.equal( draftText( { property: 'gap', value: '{"375":"4px","1440":"8px"}' } ), '8px' );
+	assert.equal( draftText( { property: '(part)', value: '"x"' } ), null );
+	assert.deepEqual( selectorsOf( { node: 'n', part: 'badge' } ), [], 'a part with no live selector has no element' );
+	const reader = await builtReader();
+	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'paint-' ) );
+	const page = 'data:text/html,<style>.a{color:rgb(1,2,3)} .h:hover{color:rgb(9,9,9)}</style><div class="a">x</div><a class="h" href="x">y</a><a class="s" href="x">z</a>';
+	const l = ( node, property, value, over = {} ) => ( { node, part: '', property, value, cause: 'resolver: no-setting', ...over } );
+	const hover = { cause: 'block-default-state', detail: 'default-state: sgs/x changes color on hover by itself' };
+	const open = [ l( 'a', 'color', '"rgb(1, 2, 3)"' ), l( 'a', 'color', '"rgb(4, 4, 4)"' ), l( 'gone', 'color', '"rgb(1, 2, 3)"' ), l( 'h', 'color', 'null', hover ), l( 's', 'color', 'null', hover ) ];
+	const left = await reader.check( page, open, dir );
+	await reader.close();
+	assert.deepEqual( left, [ open[ 1 ], open[ 2 ], open[ 3 ] ] );
+} );
+
+test( 'MUST FAIL: a run that built its pages reads each; one that did not reads none', async () => {
+	const { completeRuns } = await import( '../site-run.mjs' );
+	const seen = [];
+	const stage = async ( r ) => seen.push( !! r.reader );
+	const open = async () => ( { close: async () => {} } );
+	await completeRuns( { runs: [ { key: 'a' } ], built: true, note: () => {}, open, stage } );
+	await completeRuns( { runs: [ { key: 'a' } ], built: false, note: () => {}, open, stage } );
+	assert.deepEqual( seen, [ true, false ] );
+	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'left-' ) );
+	fs.writeFileSync( path.join( dir, 'fill-report.json' ), JSON.stringify( { unmapped: [ row( 'something open' ) ] } ) );
+	const { completeStage } = await import( '../site-run.mjs' );
+	const notes = [];
+	await completeStage( { key: 'k', out: dir, states: null, url: 'u', reader: { check: async () => [] }, note: ( ...a ) => notes.push( a ), db: () => null } );
+	assert.equal( notes[ 0 ][ 2 ], true );
 } );
