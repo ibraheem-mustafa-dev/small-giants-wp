@@ -58,5 +58,17 @@
 		"find": "fs.writeFileSync( path.join( dir, LEFTOVERS_FILE ), JSON.stringify( open, null, 1 ) );",
 		"replace": "",
 		"why": "the open leftovers are not saved"
+	},
+	{
+		"file": "lib/fill-report.mjs",
+		"find": "layoutOf.get( u.node ) === u.value",
+		"replace": "true",
+		"why": "a layout the node does not hold settles the row"
+	},
+	{
+		"file": "lib/fill-report.mjs",
+		"find": "! u.state && ",
+		"replace": "",
+		"why": "a state row is settled"
 	}
 ]

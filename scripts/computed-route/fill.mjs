@@ -123,8 +123,9 @@ import { motionDb } from './lib/motion-db.mjs';
 import { loadMotionSchema } from './lib/motion-schema.mjs';
 import { sweepSteps } from './lib/fill-values.mjs';
 import { walkerConfigs, WALK_WIDTHS } from './lib/fill-config.mjs';
+import { WIDTHS as READ_WIDTHS } from './lib/fill-regap.mjs';
 import { walkerStates, walkRefusalRows } from './lib/walker-states.mjs';
-import { fillReport, unmappedList, readFailureRows, emptyPictureRows, passSettled } from './lib/fill-report.mjs';
+import { fillReport, unmappedList, readFailureRows, emptyPictureRows, layoutHeld, passSettled } from './lib/fill-report.mjs';
 import { emptySlotWrites, HOW as EMPTY_SLOT } from './lib/fill-empty-slot.mjs';
 import { calibrationFor } from './solve.mjs';
 import { prepareLooks, recordFixtures } from './lib/setting-record.mjs';
@@ -720,6 +721,9 @@ export async function fillSurface( o ) {
 		result.writes.push( ...partCss.writes, ...signedWidth.writes );
 		result.settled.push( ...passSettled( result.unmapped, partCss.unmapped, PASS_PART_CSS, partCss.answered ) );
 		result.unmapped = partCss.unmapped;
+		const laid = layoutHeld( result.unmapped, { nodes, flat, refOf, widths: READ_WIDTHS } );
+		result.settled.push( ...passSettled( result.unmapped, laid.unmapped, 'held-by-setting', laid.answered ) );
+		result.unmapped = laid.unmapped;
 		result.notes.push( ...partCss.notes, ...signedWidth.notes );
 		result.customCssGaps.push( ...partCss.gaps, ...signedWidth.gaps );
 		// A grid node's explicit tracks follow what the clone puts in them once cells were dissolved (lib/fill-grid-tracks.mjs).

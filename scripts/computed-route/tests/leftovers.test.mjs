@@ -98,3 +98,13 @@ test( 'MUST FAIL: a site run records a failed `complete` stage while a Fill leav
 	assert.equal( stage( { unmapped: [] } ).notes[ 0 ][ 2 ], true );
 	assert.deepEqual( stage( null ).notes, [] );
 } );
+
+test( 'MUST FAIL: a display row the node\'s own layout setting draws is settled, and no other row is', async () => {
+	const { layoutHeld } = await import( '../lib/fill-report.mjs' );
+	const flat = [ { attributes: { layout: 'grid' } }, { attributes: {} } ];
+	const of = ( node, property, value, state = null ) => ( { node, block: 'sgs/x', slot: '', property, value, state, reason: 'no-setting' } );
+	const rows = [ of( 'a', 'display', 'grid' ), of( 'b', 'display', 'grid' ), of( 'a', 'display', 'flex' ), of( 'a', 'color', 'grid' ), of( 'a', 'display', 'grid', 'hover' ) ];
+	const r = layoutHeld( rows, { nodes: [ { index: 0 }, { index: 1 } ], flat, refOf: ( n ) => ( n === flat[ 0 ] ? 'a' : 'b' ), widths: [ 1440 ] } );
+	assert.equal( r.answered.length, 1 );
+	assert.deepEqual( r.unmapped, rows.slice( 1 ) );
+} );

@@ -1,5 +1,6 @@
 // Fill's report (FR-47-4 step 5): fill-report.md for a reader and fill-report.json for a tool. The UNMAPPED list is the
 // framework work for the surface, known before the first build; the handover list is Solve's shape (§3.3).
+import { answer } from './fill-regap.mjs';
 import { handoverCounts, HANDOVER_OWNERS } from './fill-handover.mjs';
 import { HELD_REASONS, heldCounts } from './fill-held.mjs';
 import { KEPT_REASONS } from './fill-part-look-modes.mjs';
@@ -28,6 +29,14 @@ export function passSettled( before, after, reason, answered = [] ) {
 		return { node: a.node, block: a.block, slot: a.slot, ...( a.readSlot ? { readSlot: a.readSlot } : {} ), property: a.property, value: a.value, ...( a.state ? { state: a.state } : {} ), widths: a.widths, reason, detail: a.settledDetail ?? `lib/${ PASS_FILE[ reason ] } wrote or settled it${ was ? ` (was: ${ was.reason })` : '' }` };
 	} );
 }
+// A `display` row a node's own layout setting draws: the draft shows the grid or flex box the setting names, which the block prints on its
+// inner wrapper, so no other setting is missing. Returns { unmapped, answered } for passSettled, under `held-by-setting`.
+export function layoutHeld( unmapped, { nodes, flat, refOf, widths } ) {
+	const layoutOf = new Map( nodes.map( ( n ) => [ refOf( flat[ n.index ] ), flat[ n.index ].attributes?.layout ] ) );
+	const shown = ( u ) => 'display' === u.property && [ 'grid', 'flex' ].includes( u.value ) && ! u.state && layoutOf.get( u.node ) === u.value;
+	return { unmapped: unmapped.filter( ( u ) => ! shown( u ) ), answered: unmapped.filter( shown ).map( ( u ) => ( { ...answer( u, widths ), settledDetail: `the node's layout setting is ${ u.value }, which the block draws (was: ${ u.reason })` } ) ) };
+}
+
 const settledCounts = ( rows ) => Object.fromEntries( SETTLED.map( ( k ) => [ k, rows.filter( ( s ) => s.reason === k ).length ] ) );
 
 // The confirm record's verdicts (lib/fill-confirm.mjs, FR-48-36).
