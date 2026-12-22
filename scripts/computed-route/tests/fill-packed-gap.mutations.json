@@ -97,8 +97,8 @@
 	},
 	{
 		"file": "lib/fill-packed-gap.mjs",
-		"find": "all.some( ( y ) => y !== x && overlap( x.box, y.box ) )",
-		"replace": "all.some( ( y ) => overlap( x.box, y.box ) )",
+		"find": "all.some( ( y ) => y !== x && y.box && overlap( x.box, y.box ) )",
+		"replace": "all.some( ( y ) => y.box && overlap( x.box, y.box ) )",
 		"why": "every node stands as its descendants alone"
 	},
 	{

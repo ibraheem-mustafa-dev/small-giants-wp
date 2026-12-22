@@ -140,9 +140,10 @@ test( 'rootIsPart: nothing measured shows nothing', () => {
 // lists what a setting declares, not the values). That is certain only while every block with a setting on the framework's
 // background layer prints the layer through the one helper, which declares it absolutely positioned at inset 0 inside a
 // positioned root. This guard reads the DB and the plugin's PHP and fails the day either stops holding.
+// It asks about the settings that paint a ground: the same part name also holds a background picture's own box (its fit and position).
 test( 'guard: every block with a setting on the background layer prints it through sgs_block_background_layer_css, which places it at inset 0 inside a positioned root', () => {
 	const plugin = new URL( '../../../plugins/sgs-blocks/', import.meta.url );
-	const blocks = db.prepare( "SELECT DISTINCT block_slug FROM block_attributes WHERE css_element = 'background' AND source IN ( 'sgs', 'sgs-ext' )" ).all().map( ( r ) => r.block_slug );
+	const blocks = db.prepare( "SELECT DISTINCT block_slug FROM block_attributes WHERE css_element = 'background' AND css_property IN ( 'background-color', 'background-image' ) AND source IN ( 'sgs', 'sgs-ext' )" ).all().map( ( r ) => r.block_slug );
 	assert.ok( blocks.length > 0, 'the DB places some setting on the background layer' );
 	for ( const block of blocks ) {
 		const render = fs.readFileSync( new URL( `src/blocks/${ block.replace( /^sgs\//, '' ) }/render.php`, plugin ), 'utf8' );
