@@ -32,10 +32,23 @@ Stages in order: intake, inventory, propose, Fill (reads the draft, writes setti
 
 `cart/view.js::lazyPanel` downloads `cart-panel.js` on the first touch, only then asks for the basket (`/wp-json/wc/store/v1/cart`), only then loads the logo. The page had already asked for the same basket at load for the badge. Measured: `cart-panel.js` 0.8 s, 3.1 s and 7.1 s when Cloudflare did not hold it, 0.7 s when it did; the basket request 0.4 to 5.2 s; content after the tap 0.4 to 3.7 s. Server load average 31, no object cache. The lazy loading came in `353335b58`. Not tested: a filled basket.
 
-## Not yet proven
+## Proven after the first list
 
-- Points E, F and H: the rows' text move and black arrow, the Manufacturing card's white text (Fill wrote `textColourHover: surface-white` on `mega-sectors-drawer` node 9, state `fill-state`, read at 1440), the still circle. Cause 1 may cover E and H.
-- Whether Apply, once it loads the drawer copies, writes the right values. Needs a dry run.
-- Indus menu underline width and arrow colour; Eye Care's unfilled `freeDeliveryMessage`; the prescription flow not opening from the bag.
-- Mama's: `panelBodyPadding` top 20px and `panelBodyGap` 33px (written by `part-look-mode`), the 1.5px dashed border saved as 1px, `autoOpenDrawerOnAdd` never written (no route code mentions it), the separate gift box, the badge centring by line height, the circle 2px high.
-- The drawer versions built from plain containers instead of mega-group and mega-aside.
+12. **Fill loses what triggers a card-driven movement (points D, E, G).** Intake records it (`facts.json`, "parent-driven: --ax set by :hover on tpl N", 15 distinct records for Indus). `lib/fill-state-inherited.mjs::inheritedLook` keeps only a declaration that is exactly one variable (`plain`), so `translateX(var(--ax,0px))` is dropped and the move is saved with no `source: 'group'`. Apply's `arrowSource` repairs some, but never the drawer copies (cause 1). Page test (`tail.mjs`): the card carries `data-sgs-hover-group`, yet its arrow stays still with the pointer on the card and on the arrow. Such movements in the drafts' code: Indus 8, Mama's 23, Eye Care 0; Fill saved a driver on 5 Indus moves and no Mama's ones (Mama's result on the page is not checked).
+13. **Fill reads drawer hovers at 1440px, where the draft has no drawer (point F).** The Manufacturing card's white came from `widths [1440]`; its resting colour was read at 768. In the draft at 1440 the drawer cards do not exist; at 768 the card is `rgb(44, 62, 80)`. How the desktop read produced white is not traced. Reads at 1440: Indus 3, Mama's `drawer-menu` 17, Eye Care drawer 7; the last two drafts were not checked for drawing their drawer at 1440.
+14. **Basket spacing is counted twice.** The `itemList` rule in `data/part-look-modes.json` put each row's own 16px into the list (padding 4 + 16 = 20px; gap 16 + 1 + 16 = 33px), and `fill-part-css.mjs` wrote the same 16px on the rows again.
+15. **A 1.5px border is saved as 1px.** `lib/fill-part-look.mjs` takes border widths from the computed value, which the browser rounds; `fill-part-look-page.mjs` `SIZES` reads the written value for other lengths but not borders. 1.5px borders in the drafts: Mama's 11, Eye Care 2, Indus 26.
+16. **The badge centres its number by line height (block).** `cart/style.css` `.sgs-cart__badge`; the draft centres with flex, so its true line height (1.167) breaks ours.
+17. **Opening the basket on add is never read.** Mama's draft calls `M.openBasket()` after adding; no route code mentions `autoOpenDrawerOnAdd`.
+18. **Eye Care's "add more for free delivery" wording.** The rule for `freeDeliveryMessage` exists but only the unlocked wording was written, so the bag was read in its unlocked state alone (inferred from the two rules and the one write).
+19. **Point H, the still circle.** Fill refused it: "the render showed no matching endless animation on this element". The draft's circle does run one on a phone (3 of 3 rings animate). Cause 13 is the likely reason, unproven.
+
+## Still open
+
+- Whether Apply writes the right values once it loads the drawer copies (dry run needed).
+- Indus underline width and arrow colour: the draft puts label and arrow in one link; our block splits them for dropdown items. The bar trace is not finished.
+- The prescription flow opened from the bag (no code opens a flow from a link), the separate gift box, the badge circle 2px high, drawer versions built from plain containers instead of mega-group and mega-aside, the basket with items in it.
+
+## Run state
+
+The 16:57 restart left `qa/apply/pending.json` (food-service), which made every later Indus Apply refuse to run. It is kept at `E:/sgs-tmp/full-runs/indus-pending-1655-food-service.json`. `side22.sh` runs Eye Care and Mama's (label h22p) beside Indus (h22-b), then Apply for retail and food-service (h22-c).
