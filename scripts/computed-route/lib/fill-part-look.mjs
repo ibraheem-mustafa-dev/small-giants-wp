@@ -66,6 +66,7 @@ const PX = /^-?[\d.]+px$/;
 const VIEWPORT_CAP = /^(\d+(\.\d+)?vw|100%)$/;
 // What the draft states for a size setting's property: { text, own } (`own` when the property itself is stated, so the computed value
 // is read), or null when the draft states none. Also stated:
+//   - a width stated as a minimum alone, where the box sits at it;
 //   - a column's width as a flex basis, or as its track of a two-track grid whose declared columns hold a fraction (`1.35fr 1fr`,
 //     measured in the page as `track:width` at each width where the grid has two columns), or the whole row a label is laid apart in (`spread:width`);
 //   - a min-height as a declared height (a button drawn `height:66px` is at least that tall), and a min-width as a declared width
@@ -86,7 +87,13 @@ export function statedSize( property, s ) {
 			return { text: s( 'decl:flex-basis' ), own: true };
 		}
 		const laid = s( 'track:width' ) || s( 'spread:width' );
-		return laid ? { text: laid, own: false } : null;
+		if ( laid ) {
+			return { text: laid, own: false };
+		}
+		// A width the draft states as a minimum alone (a stepper's number drawn `min-width:22px`): where the box sits at that minimum it is
+		// the width the draft chose, so a block that fixes its own width takes the draft's.
+		const floor = s( 'decl:min-width' );
+		return PX.test( floor ) && px( floor ) > 0 && px( s( 'width' ) ) === px( floor ) ? { text: floor, own: false } : null;
 	}
 	// A height the draft states as a minimum alone (`min-height:48px`, no height): where the box sits at that minimum its height is the size the
 	// draft chose, so a block that fixes its own height (a field WooCommerce draws 50px tall) takes the draft's.

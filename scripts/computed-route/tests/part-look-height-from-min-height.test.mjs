@@ -35,3 +35,13 @@ test( 'control: a min-height setting still reads the draft\'s own min-height', (
 	const out = run( [ row( 'aFieldMinHeight', 'min-height', 'field' ) ], { field: all( { height: '48px', 'min-height': '48px', 'decl:min-height': '48px' } ) } );
 	assert.deepEqual( writeOf( out, 'aFieldMinHeight' )?.value, { desktop: '48px' } );
 } );
+
+test( 'MUST FAIL: a width setting takes the draft\'s min-width where the draft states no width and the box sits at it', () => {
+	const WIDTH = [ row( 'aNumberWidth', 'width', 'number' ) ];
+	const sits = run( WIDTH, { number: all( { width: '22px', 'min-width': '22px', 'decl:min-width': '22px' } ) } );
+	assert.deepEqual( writeOf( sits, 'aNumberWidth' )?.value, { desktop: '22px' }, JSON.stringify( sits.settings.aNumberWidth ) );
+	const grew = run( WIDTH, { number: all( { width: '40px', 'min-width': '22px', 'decl:min-width': '22px' } ) } );
+	assert.equal( writeOf( grew, 'aNumberWidth' ), undefined, 'a width beyond the minimum is a layout result' );
+	const reset = run( WIDTH, { number: all( { width: '0px', 'min-width': '0px', 'decl:min-width': '0px' } ) } );
+	assert.equal( writeOf( reset, 'aNumberWidth' ), undefined, 'a flex reset is no size' );
+} );

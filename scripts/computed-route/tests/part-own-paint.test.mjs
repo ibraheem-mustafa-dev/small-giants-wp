@@ -2,7 +2,8 @@
 // nothing a look to write: an uppercase back link the draft draws in plain letters, a tan status pill the draft draws with no ground.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { blocksOn, defaultPaints, paints, reaches, sheetPaints, sitePaints, tagOf, withOwnPaint } from '../lib/part-own-paint.mjs';
+import { fileURLToPath } from 'node:url';
+import { blocksOn, defaultPaints, headingLevelOf, headingLooks, paints, reaches, sheetPaints, sitePaints, tagOf, withOwnPaint } from '../lib/part-own-paint.mjs';
 import { noSettingFor, primitive, readPart } from '../lib/fill-part-look.mjs';
 import { partResolver } from '../lib/part-look-resolve.mjs';
 
@@ -79,14 +80,14 @@ test( 'MUST FAIL without the site\'s element looks: a heading and a link keep wh
 	const markup = '<h2 class="x__title x__big">\n<a class="x__back" href="#">\n<a class="x__both"><span class="x__both">';
 	const parts = { title: { from: 'page' }, back: { from: 'page' }, both: { from: 'page' }, link: { from: 'page' } };
 	const out = withOwnPaint( { parts, block: 'x/x', selectors: { title: '.x__title', back: '.x__back', both: '.x__both', link: '.x__list li > a' }, sheet: () => [], site, markup } );
-	assert.deepEqual( out.title.keepInitial, [ 'letter-spacing' ] );
+	assert.deepEqual( out.title.keepInitial, [ 'letter-spacing', 'line-height' ], 'the heading line height too' );
 	assert.deepEqual( out.back.keepInitial, [ 'text-decoration' ] );
 	assert.deepEqual( out.link.keepInitial, [ 'text-decoration' ] );
 	assert.equal( out.both, parts.both, 'a class the block prints on two kinds of element says nothing' );
 	assert.equal( tagOf( '.x__none', markup ), null );
-	assert.deepEqual( sitePaints( 'h6', site ), [ 'text-transform' ] );
+	assert.deepEqual( sitePaints( 'h6', site ), [ 'text-transform', 'line-height' ] );
 	assert.deepEqual( sitePaints( 'a', [ { link: { typography: { textDecoration: 'none' } } } ] ), [], 'a site whose links are plain' );
-	assert.deepEqual( sitePaints( 'h2', [ ...site, { h2: { typography: { letterSpacing: '0' } } } ] ), [], 'the client\'s own look wins' );
+	assert.deepEqual( sitePaints( 'h2', [ ...site, { h2: { typography: { letterSpacing: '0', lineHeight: 'normal' } } } ] ), [], 'the client\'s own look wins' );
 } );
 
 test( 'MUST FAIL: a line the block draws on one side is that side\'s own look, and a border with no line is none', () => {
@@ -109,4 +110,17 @@ test( 'MUST FAIL: a width the block caps by itself is written as the whole room 
 	assert.deepEqual( sheetPaints( [ rule( '.x__card', 'max-width: 100%' ), rule( '.x__card', 'max-width: none' ) ], '.x__card' ), [], 'neither caps anything' );
 	assert.equal( primitive( 'max-width', { 'keep:initial': 'max-width' }, { css_property: 'max-width' } ), '100%' );
 	assert.equal( primitive( 'max-width', {}, { css_property: 'max-width' } ), null, 'a block with no cap of its own is left alone' );
+} );
+
+test( 'MUST FAIL: what every element inherits from the body, and the look a title wears without its tag, are the site\'s own paint', () => {
+	const looks = headingLooks( fileURLToPath( new URL( '../../..', import.meta.url ) ) );
+	assert.ok( looks.length, 'the plugin\'s own heading-look table is read' );
+	const title = `.${ looks[ 0 ].classes.at( -1 ) }`;
+	const site = [ { heading: {}, [ looks[ 0 ].level ]: { typography: { letterSpacing: '-0.015em' } } } ];
+	const body = [ { lineHeight: '1.55' } ];
+	const out = withOwnPaint( { parts: { title: { from: 'page' }, words: { from: 'page' } }, block: 'x/x', selectors: { title, words: '.x__words' }, sheet: () => [], site, body, looks } );
+	assert.deepEqual( [ ...out.title.keepInitial ].sort(), [ 'letter-spacing', 'line-height' ] );
+	assert.deepEqual( out.words.keepInitial, [ 'line-height' ] );
+	assert.equal( headingLevelOf( '.x__words', looks ), null );
+	assert.deepEqual( sitePaints( 'p', site, [ { fontFamily: 'x', textDecoration: 'underline' } ] ), [], 'negative control: a font and a decoration are not inherited paint of these' );
 } );

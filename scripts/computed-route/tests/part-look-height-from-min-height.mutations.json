@@ -16,5 +16,7 @@
 		"find": "if ( 'height' === property && PX.test( s( 'decl:min-height' ) )",
 		"replace": "if ( PX.test( s( 'decl:min-height' ) )",
 		"why": "only a height setting takes the minimum as its size"
-	}
+	},
+	{ "file": "lib/fill-part-look.mjs", "find": "return PX.test( floor ) && px( floor ) > 0 &&", "replace": "return false &&", "why": "a number drawn with a minimum width alone gives its width setting that size" },
+	{ "file": "lib/fill-part-look.mjs", "find": " && px( s( 'width' ) ) === px( floor ) ?", "replace": " ?", "why": "a box that grew past its minimum is not that wide" }
 ]

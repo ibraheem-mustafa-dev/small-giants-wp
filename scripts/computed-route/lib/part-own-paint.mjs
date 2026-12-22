@@ -2,7 +2,7 @@
 // floor) is written where the live block would otherwise show a look of its own there. A part's reader leaves a property at its CSS initial out
 // unless the part's locator lists it in `keepInitial` (data/part-locators.json); this module works that list out from the three places a live part takes
 // a look from: the block's own stylesheet, the stored default of the part's setting, and the site's look for the element the block prints (its
-// headings' letter spacing, the underline of a link). `keepInitial` stays for what neither shows (WooCommerce's own
+// headings' letter spacing, the underline of a link, the body line height every element inherits). `keepInitial` stays for what neither shows (WooCommerce's own
 // stylesheet). A setting the setting record places is judged against the block's measured default instead (lib/fill-part-look.mjs::buildLook).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -134,23 +134,40 @@ export function tagOf( selector, markup = '' ) {
 	return 1 === tags.size ? [ ...tags ][ 0 ] : null;
 }
 
-// The text looks a site gives every element of a tag: its theme.json and the client's snapshot (`layers`, each a `styles.elements` object, the last
-// winning). WordPress underlines every link itself unless the site's link look states a decoration.
-const SITE_TEXT = { letterSpacing: 'letter-spacing', textTransform: 'text-transform', textDecoration: 'text-decoration', fontStyle: 'font-style' };
-export function sitePaints( tag, layers = [] ) {
+// The title elements that wear a heading level's look without being that tag (`Heading_Look::SELECTORS`): { selector's classes: level }.
+export function headingLooks( repo ) {
+	const file = path.join( repo, 'plugins', 'sgs-blocks', 'includes', 'class-heading-look.php' );
+	const table = fs.existsSync( file ) ? /SELECTORS\s*=\s*array\(([\s\S]*?)\n\t\);/.exec( fs.readFileSync( file, 'utf8' ) )?.[ 1 ] ?? '' : '';
+	return [ ...table.matchAll( /'([^']+)'\s*=>\s*'(h[1-6])'/g ) ].map( ( [ , selector, level ] ) => ( { classes: wordsOf( lastOf( selector.trim() ) ).classes, level } ) );
+}
+
+// The heading level a part's live selector wears, else null.
+export const headingLevelOf = ( selector, looks = [] ) => {
+	const mine = wordsOf( lastOf( selector ) ).classes;
+	return looks.find( ( l ) => l.classes.length && l.classes.every( ( c ) => mine.includes( c ) ) )?.level ?? null;
+};
+
+// The text looks a site gives an element: its theme.json and the client's snapshot, the last winning. Body typography (`body`, each a
+// `styles.typography` object) reaches every element by inheritance; `layers` (each a `styles.elements` object) gives a heading or a link its own
+// over that. WordPress underlines every link itself unless the site's link look states a decoration.
+const SITE_TEXT = { letterSpacing: 'letter-spacing', textTransform: 'text-transform', textDecoration: 'text-decoration', fontStyle: 'font-style', lineHeight: 'line-height' };
+const INHERITED_TEXT = [ 'letterSpacing', 'textTransform', 'fontStyle', 'lineHeight' ];
+export function sitePaints( tag, layers = [], body = [] ) {
 	const names = /^h[1-6]$/.test( tag ?? '' ) ? [ 'heading', tag ] : 'a' === tag ? [ 'link' ] : [];
-	const said = Object.assign( 'a' === tag ? { textDecoration: 'underline' } : {}, ...names.flatMap( ( n ) => layers.map( ( l ) => l?.[ n ]?.typography || {} ) ) );
+	const inherited = body.map( ( t ) => Object.fromEntries( INHERITED_TEXT.filter( ( k ) => undefined !== t?.[ k ] ).map( ( k ) => [ k, t[ k ] ] ) ) );
+	const said = Object.assign( 'a' === tag ? { textDecoration: 'underline' } : {}, ...inherited, ...names.flatMap( ( n ) => layers.map( ( l ) => l?.[ n ]?.typography || {} ) ) );
 	return Object.entries( SITE_TEXT ).filter( ( [ key, property ] ) => undefined !== said[ key ] && paints( property, said[ key ] ) ).map( ( [ , property ] ) => property );
 }
 
 // `parts` (a locator group's) with every part's `keepInitial` widened by what the block paints there: `selectors` is { part: live selector },
 // `beyond` the places its looks beyond the settings go to (data/part-live-selectors.json `beyondSettings`), `rows` the block's settings
-// (lib/db.mjs::blockRows), `site` the site's element looks and `markup` the block's (sitePaints, tagOf).
-export function withOwnPaint( { parts, block, selectors = {}, beyond = {}, rows = [], sheet = sheetOf, site = [], markup = '' } ) {
+// (lib/db.mjs::blockRows), `site` the site's element looks, `body` its body typography, `looks` the titles that wear a heading
+// look (headingLooks) and `markup` the block's (sitePaints, tagOf).
+export function withOwnPaint( { parts, block, selectors = {}, beyond = {}, rows = [], sheet = sheetOf, site = [], body = [], looks = [], markup = '' } ) {
 	const rules = sheet( block );
 	const placesOf = ( name ) => [ selectors[ name ], 'string' === typeof beyond[ name ] ? beyond[ name ] : beyond[ name ]?.selector ].filter( Boolean );
 	return Object.fromEntries( Object.entries( parts ).map( ( [ name, loc ] ) => {
-		const own = [ ...new Set( [ ...( loc.keepInitial || [] ), ...placesOf( name ).flatMap( ( s ) => [ ...sheetPaints( [ ...rules, ...blocksOn( s, block ).flatMap( ( b ) => sheet( b ) ) ], s ), ...( site.length ? sitePaints( tagOf( s, markup ), site ) : [] ) ] ), ...defaultPaints( rows, name ) ] ) ];
+		const own = [ ...new Set( [ ...( loc.keepInitial || [] ), ...placesOf( name ).flatMap( ( s ) => [ ...sheetPaints( [ ...rules, ...blocksOn( s, block ).flatMap( ( b ) => sheet( b ) ) ], s ), ...( site.length || body.length ? sitePaints( headingLevelOf( s, looks ) ?? tagOf( s, markup ), site, body ) : [] ) ] ), ...defaultPaints( rows, name ) ] ) ];
 		return [ name, own.length && 'object' === typeof loc ? { ...loc, keepInitial: own } : loc ];
 	} ) );
 }

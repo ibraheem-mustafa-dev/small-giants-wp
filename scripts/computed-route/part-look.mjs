@@ -34,7 +34,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb, statesVocabulary } from './lib/db.mjs';
-import { markupOf, withOwnPaint } from './lib/part-own-paint.mjs';
+import { headingLooks, markupOf, withOwnPaint } from './lib/part-own-paint.mjs';
 import { presetPresses } from './lib/fill-preset.mjs';
 import { buildLook, cssLooksOf, lookRowsOf, noSettingFor, tableSelector, sharedReadFlags } from './lib/fill-part-look.mjs';
 import { BOX_LOOK, sheetOf } from './lib/fill-part-css.mjs';
@@ -210,6 +210,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 	let snapshot = null;
 	let snapshotNote = null;
 	let siteElements = [];
+	let siteBody = [];
 	let buttonPresets = {};
 	// The line height the site's body text has, which a block's own control inherits.
 	let bodyLineHeight = null;
@@ -218,7 +219,9 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 		const clientTheme = readJson( path.join( repo, 'sites', client, 'theme-snapshot.json' ) );
 		buttonPresets = clientTheme.settings?.custom?.buttonPresets || {};
 		bodyLineHeight = Number( clientTheme.styles?.typography?.lineHeight ) || null;
-		siteElements = [ readJson( path.join( REPO, 'theme', 'sgs-theme', 'theme.json' ) ), clientTheme ].map( ( t ) => t.styles?.elements || {} );
+		const themes = [ readJson( path.join( REPO, 'theme', 'sgs-theme', 'theme.json' ) ), clientTheme ];
+		siteElements = themes.map( ( t ) => t.styles?.elements || {} );
+		siteBody = themes.map( ( t ) => t.styles?.typography || {} );
 	} catch ( e ) {
 		snapshotNote = `no theme snapshot read (${ e.message.split( '\n' )[ 0 ] }): colours and font families are written as literals`;
 	}
@@ -303,7 +306,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 		const short = loc.block.split( '/' )[ 1 ];
 		const liveOf = ( names ) => liveSelectorsFor( { parts: names, blockKey, table, map: liveMap, elements: blockKey ? null : blockElementsOf( REPO, short ), short, block: loc.block } );
 		// A draft value that paints nothing is a look wherever the block paints one of its own.
-		const ownPaint = ( parts ) => withOwnPaint( { parts, block: loc.block, selectors: liveOf( Object.keys( parts ) ).selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], rows: blockRowsOf, site: siteElements, markup: markupOf( REPO, short ) } );
+		const ownPaint = ( parts ) => withOwnPaint( { parts, block: loc.block, selectors: liveOf( Object.keys( parts ) ).selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], rows: blockRowsOf, site: siteElements, body: siteBody, looks: headingLooks( REPO ), markup: markupOf( REPO, short ) } );
 		spec = { ...spec, parts: ownPaint( spec.parts ) };
 		const noDraft = entry.noDraft ? String( entry.noDraft ) : null;
 		log( `${ surface }: ${ noDraft ? `no draft page (${ noDraft })` : `reading ${ mainFile }${ also.length ? ` and ${ also.join( ', ' ) }` : '' }` }` );
