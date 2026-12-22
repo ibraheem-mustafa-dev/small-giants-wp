@@ -67,6 +67,27 @@ export function presetHoverLook( { db, block, node, target, rawSnapshot, snapsho
 	return props.size ? { '': props } : {};
 }
 
+// What the theme's link hover (`styles.elements.link[':hover']`) paints on a target that is a link, when it differs from the
+// resting colour: { <slot>: Set of 'color' } in lib/fill-state.mjs::defaultStateLook's shape, or {}. The theme paints it on every
+// link a block renders, and calibration measures a block with no link, so no default look lists it. A target is a link where the
+// draft draws an `a` there, or, for the block's root, where the node holds a link address (the framework DB's `link-href` role:
+// the block renders a link though the draft draws a button). A block that sets a resting colour on the element paints it itself,
+// so the theme's link hover never reaches it. ownColour( slot ): whether the node holds such a setting; rest: the target's
+// resting values ({ prop: { width: value } }).
+export function linkHoverLook( { db, block, node, target, rawSnapshot, snapshot, reads, rest, ownColour } ) {
+	const token = rawSnapshot?.styles?.elements?.link?.[ ':hover' ]?.color?.text;
+	if ( ! token || ! hoverRead( reads, target.id ) || ownColour( target.slot ) ) {
+		return {};
+	}
+	const drawn = READ_WIDTHS.some( ( w ) => 'a' === String( reads.widths?.[ w ]?.[ target.id ]?.tag ?? '' ).toLowerCase() );
+	const rendered = '' === target.slot && db.prepare( "SELECT attr_name FROM block_attributes WHERE block_slug = ? AND role = 'link-href'" ).all( block ).some( ( r ) => ! [ undefined, null, '' ].includes( node.attributes?.[ r.attr_name ] ) );
+	const want = drawn || rendered ? plain( String( token ).replace( /^var:preset\|color\|(.+)$/, 'var(--wp--preset--color--$1)' ), snapshot ) : null;
+	if ( null === want || ! Object.entries( rest.color || {} ).some( ( [ w, v ] ) => ! equal( 'text', want, v, parseFloat( rest[ 'font-size' ]?.[ w ] ) || 16 ) ) ) {
+		return {};
+	}
+	return { [ target.slot ]: new Set( [ 'color' ] ) };
+}
+
 // Whether the site's `default` button preset lifts on hover: its `hover-transform` is a transform that is not the identity
 // (the stylesheet falls back to it for every button a block draws that sets no lift of its own).
 export function siteLifts( rawSnapshot ) {

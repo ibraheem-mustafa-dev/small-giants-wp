@@ -36,12 +36,12 @@ const reads = () => ( {
 	states: {},
 } );
 const reach = ( refusedAttrs ) => ( { node: 'cr-ref-x-0', block: 'sgs/button', slot: SVG, property: 'color', state: null, value: JSON.stringify( Object.fromEntries( W.map( ( w ) => [ w, INK ] ) ) ), reason: 'reach-only: iconColour is calibrated on another element of sgs/button and only reaches ".sgs-button__icon > svg"; a part\'s inherited value is never written on the whole block', ...( refusedAttrs ? { refusedAttrs } : {} ) } );
-const run = ( { open = [ reach( [ 'iconColour' ] ) ], owned = true, direct = true, svgColour = INK, rootOwned = false, rootColour = INK } = {} ) => {
+const run = ( { open = [ reach( [ 'iconColour' ] ) ], owned = true, direct = true, from = 1, svgColour = INK, rootOwned = false, rootColour = INK } = {} ) => {
 	const attributes = { className: 'cr-ref-x-0', iconSvg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><line x1="3" y1="8" x2="12" y2="8"/></svg>', iconColour: 'ink', colourText: 'ink', colourBackground: 'brand-gold' };
 	const tree = [ { name: 'sgs/button', attributes, innerBlocks: [] } ];
 	const rec = { index: 0, name: 'sgs/button', targets };
 	// What the main pass left behind: the wrapper's own read wrote iconColour (lib/fill-resolve-element.mjs::recordOwner).
-	owned && recordOwner( { flat: tree }, rec, targets[ 1 ], 'color', 'iconColour', direct );
+	owned && recordOwner( { flat: tree }, rec, targets[ from ], 'color', 'iconColour', direct );
 	rootOwned && recordOwner( { flat: tree }, rec, targets[ 0 ], 'color', 'colourText', true );
 	const r = reads();
 	W.forEach( ( w ) => ( r.widths[ w ].svg.styles.color = svgColour ) );
@@ -81,8 +81,14 @@ test( 'negative control: a row naming a second setting nothing wrote stays open'
 } );
 
 test( 'negative control: a setting carried from another element of the node (not sitting on the one that wrote it) does not hold the row', () => {
-	const r = run( { direct: false } );
+	const r = run( { direct: false, from: 2 } );
 	assert.ok( restOpenRows( r ).length > 0 );
+} );
+
+test( 'MUST FAIL: a setting on the element that read it holds the row, though the resolver wrote it through another slot', () => {
+	const r = run( { direct: false } );
+	assert.deepEqual( restOpenRows( r ).map( ( u ) => u.reason.slice( 0, 90 ) ), [] );
+	assert.equal( r.attrs.iconColourHover, '#1E2A3C' );
 } );
 
 test( 'MUST FAIL: an unpaired-part row (the root read, a setting painting the item part) is held the same way when the part\'s own element wrote the setting', () => {

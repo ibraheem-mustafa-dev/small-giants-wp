@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "[ presetLook, themeLook ].flatMap",
+		"replace": "[ presetLook ].flatMap",
+		"why": "the theme's link hover is no default look, so a link takes a hover colour the draft does not have"
+	},
+	{
+		"file": "lib/fill-hover-cover.mjs",
+		"find": "const want = drawn || rendered ?",
+		"replace": "const want = true ?",
+		"why": "an element that is no link is held as one"
+	},
+	{
+		"file": "lib/fill-hover-cover.mjs",
+		"find": "const want = drawn || rendered ?",
+		"replace": "const want = drawn ?",
+		"why": "a block that renders a link where the draft draws a button is missed"
+	},
+	{
+		"file": "lib/fill-hover-cover.mjs",
+		"find": "const want = drawn || rendered ?",
+		"replace": "const want = rendered ?",
+		"why": "a draft link with no link setting on the node is missed"
+	},
+	{
+		"file": "lib/fill-hover-cover.mjs",
+		"find": "|| ownColour( target.slot ) ) {",
+		"replace": ") {",
+		"why": "a glyph the block paints itself is held as if the theme painted it"
+	}
+]

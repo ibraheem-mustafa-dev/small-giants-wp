@@ -45,7 +45,7 @@ import { painterPart, splitTimingLayer } from './fill-motion-painters.mjs';
 import { exactHome } from './fill-part-pairing.mjs';
 import { restHoldWrites, inheritedHolds } from './fill-state-rest-hold.mjs';
 import { stateDrafts, ancestorLook, ancestorHolds, motionHolds } from './fill-state-reach.mjs';
-import { presetHoverLook, hoverCover } from './fill-hover-cover.mjs';
+import { presetHoverLook, hoverCover, linkHoverLook } from './fill-hover-cover.mjs';
 import { currentIndicatorWrites } from './fill-current-indicator.mjs';
 import { currentHoverRows, CURRENT_HOVER } from './fill-current-hover.mjs';
 
@@ -313,7 +313,10 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 			return false;
 		}
 		const part = ( rec.targets || [] ).find( ( t ) => LOOSE( t.slot ) === LOOSE( row.slot ) );
-		const ownedBy = ( attr ) => ( ( o ) => ( o?.direct && o.prop === row.property ? o : null ) )( ownerOf( node, attr ) );
+		// A setting that sits on the element that read it is that element's own, though the resolver placed the write on another of its
+		// slots (a button's text colour read on the root and written through its label): the part inherits it from there.
+		const onOwn = ( attr, from ) => ( cal?.settings?.[ attr ]?.slots || [ cal?.settings?.[ attr ]?.slot ] ).some( ( p ) => 'string' === typeof p && LOOSE( p ) === LOOSE( from ) );
+		const ownedBy = ( attr ) => ( ( o ) => ( o && o.prop === row.property && ( o.direct || onOwn( attr, o.from ) ) ? o : null ) )( ownerOf( node, attr ) );
 		// The settings the row names when all of them were written from their own element; when none was, the written settings that reach the part.
 		const names = row.refusedAttrs || [];
 		const named = names.filter( ownedBy );
@@ -336,9 +339,12 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 	const gapRow = ( prop, state, why ) => ( { node: ref, block: rec.name, slot: target.slot, property: prop, state, value: JSON.stringify( rest[ prop ] || {} ), reason: `default-state: ${ rec.name } changes ${ prop } on ${ state } by itself and the draft does not, and nothing holds it (${ why })` } );
 	// The hover colours the site's button preset paints on the block by default (lib/fill-hover-cover.mjs::presetHoverLook) are the block's own look too.
 	const presetLook = presetHoverLook( { db, block: rec.name, node, target, rawSnapshot, snapshot, reads, rest } );
+	// The theme's link hover colour, on a link whose colour no resting setting of the block paints (lib/fill-hover-cover.mjs::linkHoverLook).
+	const ownColour = ( slot ) => Object.entries( cal.settings || {} ).some( ( [ attr, s ] ) => ! s.state && ! [ undefined, null, '' ].includes( node.attributes?.[ attr ] ) && longhands( paintedProps( s ).join( ',' ) ).includes( 'color' ) && ( s.slots || [ s.slot ] ).some( ( p ) => nested( slot, p ) ) );
+	const themeLook = linkHoverLook( { db, block: rec.name, node, target, rawSnapshot, snapshot, reads, rest, ownColour } );
 	for ( const state of interaction ) {
 		const look = defaultStateLook( cal, state, rest, ctx.at );
-		'hover' === state && Object.entries( presetLook ).forEach( ( [ path, props ] ) => ( look[ LOOSE( path ) ] = new Set( [ ...( look[ LOOSE( path ) ] || [] ), ...props ] ) ) );
+		'hover' === state && [ presetLook, themeLook ].flatMap( ( l ) => Object.entries( l ) ).forEach( ( [ path, props ] ) => ( look[ LOOSE( path ) ] = new Set( [ ...( look[ LOOSE( path ) ] || [] ), ...props ] ) ) );
 		const plan = [];
 		for ( const changed of [ ...new Set( Object.values( look ).flatMap( ( s ) => [ ...s ] ) ) ] ) {
 			// A change of the ground colour is a change of the ground the draft paints, a gradient's included.
@@ -394,6 +400,12 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 				const slots = [ ...new Set( [ ...holdSlots( cal, node, target.slot, prop, rest[ prop ], apart, rec.targets ).filter( ( p ) => partPresent( { path: p, block: rec.name, node, db } ) ), at ] ) ];
 				plan.push( { prop, res: loneHold( prop, slots, resolveProperty( { node, block: rec.name, prop, draft: rest[ prop ], baseline: () => undefined, slots, calibration: cal, db, snapshot, log: [], state, siblings: ctx.siblings, rest: restValue( reads, target.id, prop ) } ) ) } );
 			}
+		}
+		// The theme's link colour is held only where a setting can hold it: an element with no colour setting keeps the ground hold it
+		// would otherwise have, so a colour row for it never drops the ground.
+		const themeOnly = 'hover' === state && themeLook[ target.slot ] && ! presetLook[ target.slot ]?.has( 'color' ) && ! defaultStateLook( cal, state, rest, ctx.at )[ LOOSE( target.slot ) ]?.has( 'color' );
+		for ( let i = plan.length - 1; themeOnly && i >= 0; i-- ) {
+			'color' === plan[ i ].prop && 'written' !== plan[ i ].res.status && plan.splice( i, 1 );
 		}
 		const pairBroken = pair.every( ( p ) => plan.some( ( x ) => x.prop === p ) ) && plan.some( ( x ) => pair.includes( x.prop ) && 'written' !== x.res.status );
 		// A part that keeps its resting value through the row's state, with no state setting of its own that can hold it (the one that reaches it
