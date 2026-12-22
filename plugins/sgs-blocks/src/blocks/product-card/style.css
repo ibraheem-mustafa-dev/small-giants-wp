@@ -802,6 +802,7 @@
 /* The no-photo label ("Photo to come", noImageLabel): small spaced capitals in
    the box's muted colour; the Typography target and colour override these. */
 :where(.product-card__no-image-label) {
+	text-align: center;
 	font-size: 11px;
 	letter-spacing: 0.16em;
 	text-transform: uppercase;
