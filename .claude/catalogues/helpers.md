@@ -469,12 +469,13 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 |---|---|---|---|
 | `sgs_global_custom_setting` | `function sgs_global_custom_setting( string $key )` | The value at `settings.custom.<key>`, or null when it is not set. | no markup |
 
-#### `includes/helpers-gradient-tone.php` — 3 function(s)
+#### `includes/helpers-gradient-tone.php` — 4 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
 | `sgs_resolve_palette_gradient` | `function sgs_resolve_palette_gradient( string $slug, string $fallback = '' ): string` | Resolve a theme.json gradient preset to its CSS value by slug, reading the MERGED global settings (default → theme → user), same origin… | no markup |
 | `sgs_gradient_resolve_value` | `function sgs_gradient_resolve_value( string $value ): string` | Resolve a gradient attribute value to a literal CSS gradient string. | no markup |
+| `sgs_gradient_alpha` | `function sgs_gradient_alpha( string $gradient ): float` | How much of the ground one gradient covers: the mean alpha of its colour stops, 0 to 1 (`transparent` is 0). A segment that is no colour… | no markup |
 | `sgs_gradient_tone` | `function sgs_gradient_tone( string $value ): string` | Judge a gradient's tone as the WEIGHTED MEAN luminance of its stops — each stop weighted by the share of the 0-100% line closest to it… | no markup |
 
 #### `includes/helpers-grid-item.php` — 9 function(s)
@@ -901,11 +902,12 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_separators_swap_hover_css` | `function sgs_separators_swap_hover_css( string $item, string $pseudo, array $heads, string $decls ): string` | A plain colour swap on hover and focus. | no markup |
 | `sgs_separators_sweep_band` | `function sgs_separators_sweep_band( string $axis, array $a, ?float $angle ): array` | The resting declarations and the hover position of a sweep band. | no markup |
 
-#### `includes/helpers-separators-line-css.php` — 2 function(s)
+#### `includes/helpers-separators-line-css.php` — 3 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
 | `sgs_separators_line_geometry` | `function sgs_separators_line_geometry( string $axis ): array` | The logical-property names for one axis of a line. | no markup |
+| `sgs_separators_leaf` | `function sgs_separators_leaf( string $selector ): string` | The last compound of a selector: what one item is, apart from where the list sits. | no markup |
 | `sgs_separators_line_css` | `function sgs_separators_line_css( array $n, array $list ): string` | The item-drawn rules for a line-mode list. | no markup |
 
 #### `includes/helpers-separators.php` — 10 function(s)
@@ -1066,11 +1068,12 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_surface_backdrop_decls` | `function sgs_surface_backdrop_decls( $blur, $saturate = null ): array` | Declarations (no trailing semicolons) for the backdrop filter. | no markup |
 | `sgs_surface_fill_alpha` | `function sgs_surface_fill_alpha( $fill, $opacity ): string` | A fill colour mixed with transparency, or '' when it cannot be done. | no markup |
 
-#### `includes/helpers-surface-tone.php` — 2 function(s)
+#### `includes/helpers-surface-tone.php` — 3 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
-| `sgs_surface_tone` | `function sgs_surface_tone( array $layers ): string` | Judge what a composed surface looks like from its painted layers, top-down . | no markup |
+| `sgs_surface_tone` | `function sgs_surface_tone( array $layers ): string` | Judge what a composed surface looks like from its painted layers, top-down. | no markup |
+| `sgs_surface_unstack_gradients` | `function sgs_surface_unstack_gradients( array $layers ): array` | Each gradient layer whose value stacks several gradients, as one layer per gradient, top first. The last (bottom) one keeps the layer's… | no markup |
 | `sgs_surface_tone_class` | `function sgs_surface_tone_class( array $layers ): string` | The `sgs-on-dark` / `sgs-on-light` marker class for a composed surface, enqueuing the dark-shadow stylesheet when the surface is dark. | no markup |
 
 #### `includes/helpers-svg-document.php` — 8 function(s)
@@ -1277,7 +1280,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_value_ladder` | `function sgs_value_ladder( array $combos, ?int $base_pence, string $framing_mode, bool $decoy_enabled, string…` | Build a sorted, deduplicated comparative value ladder for a product's combos (Spec 27 Part 2 P1). | calls wc_price |
 | `sgs_value_ladder_markup` | `function sgs_value_ladder_markup( string $wrapper_class, array $rows, int $default_pack, bool $decoy_enabled…` | Markup for the comparative value ladder: one <ul> of pack rows (Spec 27 Part 2 P1). | tags li, span, ul; aria aria-current, aria-label |
 
-**124 files, 642 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
+**124 files, 645 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
 
 ### JS shared editor components — `src/components/*.js`
 
