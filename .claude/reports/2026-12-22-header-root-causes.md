@@ -64,6 +64,8 @@ Mega blocks alone cure none of B to H; each needs its own fix.
 
 Each has a check that fails today; the scripts are in the investigators' folders.
 
+13. **Drawer editor crash (found by Bean on the approved Indus site, not a cloning fault).** Opening the editor's List View on any post holding `sgs/nav-drawer` crashes it (React error 31). The block saves its panel position as an object in an attribute named `anchor`; WordPress prints `attributes.anchor` as text in List View for every block, whatever `supports.anchor` says. Reproduced on `local-mediatest-in3` post 2223 with saves blocked: as saved and with the default `{}` it crashes, with a text value it does not, and with List View closed it does not (`E:/sgs-tmp/r6inv/so/me/listview.mjs`). It is the only block whose `anchor` is not text. Proposal: rename the attribute (for example `panelPosition`), update saved drawers on each site in the same step as its deploy (no fallback, FP-14), open List View in `editor-crash/check-editor-loads.mjs`, and add a gate that refuses a WordPress-reserved attribute name with another type. Awaiting Bean.
+
 ## 4. For Bean to decide
 
 - **Mega menus:** proposal 2 replaces the two whole copies built on 21 December. Bean suggested per-device settings and visibility for the differences (22 December); proposal 2 now uses them.
