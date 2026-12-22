@@ -76,5 +76,11 @@
 		"find": "reads.reduce( ( n, s ) => n + s.glyphs, 0 )",
 		"replace": "reads[ 0 ].glyphs",
 		"why": "only the first slot's glyphs count"
+	},
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "! ( / > svg( > |$)/.test( LOOSE( p ) ) && boxed( p ) ) && ",
+		"replace": "",
+		"why": "an icon box the skeleton named still reads as hidden through its svg"
 	}
 ]

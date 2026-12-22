@@ -92,7 +92,9 @@ export function glyphEvidence( { cal, targets = [], readAt = () => null, others 
 	const named = new Set( targets.map( ( t ) => LOOSE( t.slot ?? '' ) ) );
 	const paths = Object.values( cal?.presence || {} ).flatMap( ( e ) => [ ...( e.shows || [] ), ...( e.hides || [] ) ] );
 	const glyph = ( p ) => / > svg(?: > |$)|^svg(?: > |$)/.test( LOOSE( p ) ) || paths.some( ( q ) => LOOSE( q ) === `${ LOOSE( p ) } > svg` );
-	return Object.fromEntries( paths.filter( ( p ) => glyph( p ) && ! named.has( LOOSE( p ) ) && ! ( starsDrawn && STAR_PART.test( p ) ) ).map( ( p ) => [ p, false ] ) );
+	// A target on the box that directly holds the svg draws the glyph: whatever is in that box (a typed arrow, a shape) is the icon.
+	const boxed = ( p ) => named.has( LOOSE( p ).replace( /( > |^)svg( > .*)?$/, '' ) );
+	return Object.fromEntries( paths.filter( ( p ) => glyph( p ) && ! named.has( LOOSE( p ) ) && ! ( / > svg( > |$)/.test( LOOSE( p ) ) && boxed( p ) ) && ! ( starsDrawn && STAR_PART.test( p ) ) ).map( ( p ) => [ p, false ] ) );
 }
 
 // The image parts the block prints that the draft draws as an inline drawing: the part is missing at every width where the node's own

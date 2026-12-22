@@ -83,3 +83,8 @@ test( 'negative control: a glyph the other blocks do not hold, a slot read witho
 	assert.deepEqual( glyphEvidence( { cal: navCal, targets: [], readAt: slotReads( 3, 0 ), others } ), {}, 'a node with no target reads nothing' );
 	assert.deepEqual( glyphEvidence( { cal: navCal, targets: [ { id: '9:', slot: '', finder: GROUP } ], readAt: () => null, others } ), {}, 'a root target with no read is no evidence' );
 } );
+
+test( 'MUST FAIL: an icon box a target names is drawn whatever is in it (an arrow typed into its own span), so the svg inside is not absent', () => {
+	assert.deepEqual( glyphEvidence( { cal, targets: [ root, { id: '0:i', slot: ICON } ], readAt: reads( 0 ) } ), {} );
+	assert.equal( Object.keys( glyphEvidence( { cal, targets: [ root, { id: '0:l', slot: '.sgs-business-info > .sgs-business-info__link' } ], readAt: reads( 0 ) } ) ).length, 3, 'negative control: a target on a box further out draws no glyph' );
+} );
