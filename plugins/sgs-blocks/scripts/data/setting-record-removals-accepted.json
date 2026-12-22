@@ -315,6 +315,35 @@
       ],
       "state": null,
       "why": "The `avatar-image` media element now maps this slot's settings (supports.sgs.elements attrMap), so the record renders the hover gradient as a hover value on a border that is already on. The old entry came from the gradient alone switching the media box on; render code is unchanged and a hover colour sets no width."
+    },
+    {
+      "setting": "variant",
+      "part": "sgs-testimonial__quote",
+      "props": [
+        "opacity"
+      ],
+      "state": null,
+      "why": "22 December 2026: the subtitle or quote fades by its colour (color-mix with the text colour), not by opacity, so a colour set by the operator shows at full strength (8ef470730). `variant` still switches the same look on; opacity is no longer one of the properties it paints."
+    }
+  ],
+  "sgs/card-grid": [
+    {
+      "setting": "source",
+      "part": "sgs-card-grid__subtitle",
+      "props": [
+        "opacity"
+      ],
+      "state": null,
+      "why": "22 December 2026: the subtitle or quote fades by its colour (color-mix with the text colour), not by opacity, so a colour set by the operator shows at full strength (8ef470730). `source` still switches the same look on; opacity is no longer one of the properties it paints."
+    },
+    {
+      "setting": "variant",
+      "part": "sgs-card-grid__subtitle",
+      "props": [
+        "opacity"
+      ],
+      "state": null,
+      "why": "22 December 2026: the subtitle or quote fades by its colour (color-mix with the text colour), not by opacity, so a colour set by the operator shows at full strength (8ef470730). `variant` still switches the same look on; opacity is no longer one of the properties it paints."
     }
   ]
 }

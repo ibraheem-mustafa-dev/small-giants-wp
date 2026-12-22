@@ -150,6 +150,10 @@
 
 .sgs-gift-order__count {
 	font-size: 0.875em;
+}
+
+/* The default fade; the block's Count colour setting shows at full strength over it. */
+:where(.sgs-gift-order__count) {
 	color: color-mix(in srgb, currentColor 85%, transparent);
 }
 

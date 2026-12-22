@@ -25,8 +25,8 @@
 	},
 	{
 		"file": "lib/fill-report.mjs",
-		"find": "\t\t\tout.delete( key );\n",
-		"replace": "\t\t\tif ( out.has( key ) ) { continue; }\n",
+		"find": "\t\t\t\there.delete( key );\n",
+		"replace": "\t\t\t\tif ( here.has( key ) ) { continue; }\n",
 		"why": "the placeholder is listed on the outermost node, not the one that draws it"
 	},
 	{
