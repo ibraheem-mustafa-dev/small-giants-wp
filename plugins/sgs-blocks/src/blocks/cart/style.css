@@ -168,7 +168,7 @@
 .sgs-cart--trigger-pill.sgs-cart--pill-count-bubble .sgs-cart__badge--visible {
 	display: inline-flex;
 	align-items: center;
-	justify-content: center;
+	align-content: center;
 }
 
 /* ── Per-breakpoint trigger style (triggerStyleTablet / triggerStyleMobile) ───
