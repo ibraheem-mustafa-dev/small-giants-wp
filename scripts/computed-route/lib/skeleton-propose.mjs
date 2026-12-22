@@ -10,6 +10,7 @@
 import { drawerSlot } from './skeleton-drawer-slot.mjs';
 import { skeletonProblems, expandSiteInfoRows, dropRefusedLayers, REVEAL_IMAGE_SLOT, ITEM_SLOT } from './fill-skeleton.mjs';
 import { lintSkeleton } from '../lint.mjs';
+import { decideHostSettings } from './skeleton-panel-rules.mjs';
 import { inventoryModel } from './skeleton-model.mjs';
 import { listArrangement } from './skeleton-arrangement.mjs';
 import { makeClassifier, overrideFor, W } from './skeleton-classify.mjs';
@@ -802,6 +803,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	}
 
 	const rootNode = buildNode( m.root, null );
+	decideHostSettings( rootNode, R, ( block, setting ) => !! facts.attr( block, setting ) );
 	// A choice flow's steps are composed from the record and its absorbed rows settled (lib/skeleton-choice-flow-tree.mjs); the
 	// form passes never run on it (its panels' fields belong to its steps, not to an sgs/form).
 	const flowNode = cls.choiceFlow && nodeOfKey[ m.root.key ]?.name === R.choiceFlow?.block ? nodeOfKey[ m.root.key ] : null;

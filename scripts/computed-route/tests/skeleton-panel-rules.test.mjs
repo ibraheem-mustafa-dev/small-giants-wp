@@ -94,6 +94,12 @@ test( 'megaGroup, megaAside, megaContainer: a header disclosure panel\'s childre
 	assert.equal( kidAt( disclosure( { facts: facts( 'megaContainer' ) } ), 2 ).rule === 'megaContainer', false );
 } );
 
+test( 'MUST FAIL a proposed panel holding an aside decides no pointer glow over it (rules.megaAside.host); one without an aside does not', () => {
+	const glow = ( r ) => r.skeleton[ 0 ]?.decided?.accentBackgroundImageGradient ?? r.skeleton.decided?.accentBackgroundImageGradient;
+	assert.equal( glow( disclosure() ), 'linear-gradient(transparent, transparent)' );
+	assert.equal( glow( disclosure( { facts: facts( 'megaAside' ) } ) ), undefined );
+} );
+
 test( 'megaAside: a style-bound background is own paint', () => {
 	const tree = N( 'div', { style: 'display:flex' }, [ N( 'div', { style: 'width:300px;flex-shrink:0', holes: [ 'background' ] }, [ N( 'p', { words: 'Feature' } ) ] ) ] );
 	assert.equal( outcome( kidAt( run( tree, { kind: 'menu', name: 'Panel', surfaces: header, openers: OPEN } ), 0 ) ), 'sgs/mega-aside' );
@@ -671,12 +677,12 @@ test( 'MUST FAIL: the cap wrapper\'s width and padding reach the panel node as d
 	const r = capRun();
 	const panel = r.skeleton[ 0 ];
 	assert.equal( panel.name, 'sgs/mega-panel' );
-	assert.deepEqual( panel.decided, { maxWidth: { desktop: '1440px' }, panelPadding: { desktop: { top: '36px', right: '52px', bottom: '40px', left: '52px' } } } );
+	assert.deepEqual( panel.decided, { maxWidth: { desktop: '1440px' }, panelPadding: { desktop: { top: '36px', right: '52px', bottom: '40px', left: '52px' } }, accentBackgroundImageGradient: 'linear-gradient(transparent, transparent)' } );
 	assert.equal( panel.attributes?.maxWidth, undefined, 'a style value never sits among the skeleton\'s attributes (R-47-10)' );
 	const capOnly = capRun( { cap: 'max-width:1100px;margin-left:auto;margin-right:auto' } ).skeleton[ 0 ];
-	assert.deepEqual( capOnly.decided, { maxWidth: { desktop: '1100px' } }, 'no padding declared: no padding setting' );
+	assert.deepEqual( capOnly.decided, { maxWidth: { desktop: '1100px' }, accentBackgroundImageGradient: 'linear-gradient(transparent, transparent)' }, 'no padding declared: no padding setting' );
 	const bare = capRun( { cap: 'display:block' } ).skeleton[ 0 ];
-	assert.equal( bare.decided, undefined, 'a wrapper declaring neither a cap nor padding decides nothing' );
+	assert.deepEqual( bare.decided, { accentBackgroundImageGradient: 'linear-gradient(transparent, transparent)' }, 'a wrapper declaring neither a cap nor padding decides neither (the glow is the aside\'s own)' );
 } );
 
 test( 'MUST FAIL: the cap wrapper\'s width and padding are written per device as the browser read of the draft gives them, a narrower device only where it differs from what it inherits', () => {

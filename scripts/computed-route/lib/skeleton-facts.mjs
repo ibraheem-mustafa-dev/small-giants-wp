@@ -132,6 +132,9 @@ export function decisionsProblems( facts ) {
 	for ( const k of [ 'megaGroup', 'megaAside', 'megaContainer' ].filter( ( x ) => r[ x ]?.linkAttr && ! facts.attr( r[ x ].block, r[ x ].linkAttr ) ) ) {
 		problems.push( `rules.${ k }.linkAttr names ${ r[ k ].linkAttr }, which ${ r[ k ].block } does not have` );
 	}
+	// A panel child's setting on the block that holds it (lib/skeleton-panel-rules.mjs::decideHostSettings): some block has it.
+	Object.entries( r ).filter( ( [ , x ] ) => x?.host?.setting && ! Object.keys( facts.composition ).some( ( b ) => facts.attr( b, x.host.setting ) ) )
+		.forEach( ( [ k, x ] ) => problems.push( `rules.${ k }.host names ${ x.host.setting }, which no block has` ) );
 	// An unwrapped panel row's column widths: the group's sizing settings, the panel's aside width and its layout choice.
 	const tr = r.megaPanelRow?.tracks;
 	const panelBlock = tr && r.megaGroup?.block ? facts.composition[ r.megaGroup.block ] && Object.keys( facts.composition ).find( ( b ) => facts.composition[ b ]?.accepts?.includes( r.megaGroup.block ) ) : null;

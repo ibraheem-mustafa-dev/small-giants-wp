@@ -67,6 +67,21 @@ export function headedRunOf( { m, view, cfg, minLinks = 2 } ) {
 
 // o: { m (lib/skeleton-model.mjs), view (lib/skeleton-record.mjs::recordView), scope (surfaceContext, or null), R (the
 // decisions `rules`), facts, surface: { kind }, declared (lib/skeleton-rules.mjs::declared) }.
+// What a panel child asks of the block that holds it (`rules.<rule>.host`: { setting, value }): every node with a child of
+// that rule's block, however deep, under it, and that has the setting, holds the value in its `decided` (Fill writes it). A
+// setting the node already decides or holds is left. `has( block, setting )` answers from the framework database.
+export function decideHostSettings( root, rules, has ) {
+	const asks = Object.values( rules || {} ).filter( ( r ) => r?.block && r.host?.setting );
+	const walk = ( node ) => {
+		const under = new Set( ( node.innerBlocks || [] ).flatMap( ( k ) => [ k.name, ...walk( k ) ] ) );
+		asks.filter( ( r ) => under.has( r.block ) && has( node.name, r.host.setting ) && undefined === node.attributes?.[ r.host.setting ] && undefined === node.decided?.[ r.host.setting ] )
+			.forEach( ( r ) => ( node.decided = { ...node.decided, [ r.host.setting ]: r.host.value } ) );
+		return under;
+	};
+	root && walk( root );
+	return root;
+}
+
 export function makePanelRules( { m, view, scope, R, facts, surface = {}, declared } ) {
 	const root = m.root;
 	// The layout a panel lays its children out in: its declared display (the rendered display when the record holds no entry).

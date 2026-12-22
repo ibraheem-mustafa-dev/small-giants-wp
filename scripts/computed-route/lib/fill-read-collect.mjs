@@ -676,6 +676,16 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 				const v = cs.getPropertyValue( p ).trim();
 				snap.styles[ p ] = /color$/.test( p ) ? srgb( v ) : v;
 			}
+			// A typed symbol (no letter or digit) the stack lacks is drawn by the browser's default font, a serif one, where the
+			// stack names no generic of its own: the read says so, or a preset with sans fallbacks would be written and draw another shape.
+			// The two measures differ only where the generic added after the stack draws the character: a stack naming its own never does.
+			const symbol = ( el.textContent || '' ).trim();
+			const stack = snap.styles[ 'font-family' ];
+			if ( stack && symbol && ! /[\p{L}\p{N}]/u.test( symbol ) ) {
+				const measure = document.createElement( 'canvas' ).getContext( '2d' );
+				const widthIn = ( generic ) => ( ( measure.font = `100px ${ stack }, ${ generic }` ), measure.measureText( symbol ).width );
+				widthIn( 'serif' ) !== widthIn( 'monospace' ) && ( snap.styles[ 'font-family' ] = `${ stack }, serif` );
+			}
 			// A decoration paints down, never up: this element shows the one it or an ancestor draws, not the underline of a link
 			// somewhere inside it (the collector's first-text carrier). A wrapper around a breadcrumb of underlined links is not underlined.
 			if ( props.includes( 'text-decoration-line' ) ) {

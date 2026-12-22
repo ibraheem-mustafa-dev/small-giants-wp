@@ -1161,6 +1161,7 @@
 			"id": "megaAside",
 			"block": "sgs/mega-aside",
 			"linkAttr": "sgsBlockLink",
+			"host": { "setting": "accentBackgroundImageGradient", "value": "linear-gradient(transparent, transparent)", "reason": "the panel draws a soft pointer glow over its aside, which no draft asks for; a gradient in this setting replaces the glow, and a clear one draws nothing" },
 			"taughtBy": { "client": "indus-foods", "key": "Indus Foods Website v2/76#0", "runtime_sha256": "c60c49083997f51a592df118c0068475337afd20b8cfd8e1cd9d5eb0c7e254f6" },
 			"scope": "the same panel as megaGroup; the child is a fixed or ratio-sized box (a declared width that does not shrink, a fixed grid track, or an aspect ratio) with paint of its own (a declared background, border or shadow, or a style-bound one) and holds no run of links; a loop's repeated card is never an aside",
 			"clients": [ "indus-foods", "mamas-munches-redesign" ],

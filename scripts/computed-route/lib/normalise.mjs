@@ -230,7 +230,7 @@ export function loadSnapshot( file ) {
 		palette: ( s.color?.palette || [] ).map( ( t ) => ( { slug: t.slug, colour: parseColour( t.color ) } ) ).filter( ( t ) => t.colour ),
 		spacing: len( s.spacing?.spacingSizes, 'size' ),
 		fontSizes: len( s.typography?.fontSizes, 'size' ),
-		fontFamilies: ( s.typography?.fontFamilies || [] ).map( ( t ) => ( { slug: t.slug, family: primaryFamily( t.fontFamily ) } ) ).filter( ( t ) => t.family ),
+		fontFamilies: ( s.typography?.fontFamilies || [] ).map( ( t ) => ( { slug: t.slug, family: primaryFamily( t.fontFamily ), generic: genericFamily( t.fontFamily ) } ) ).filter( ( t ) => t.family ),
 	};
 }
 
@@ -247,11 +247,16 @@ export function slugColourOf( snapshot, slug ) {
 // The first family of a font stack, unquoted and lower-cased ("\"Playfair Display\", serif" is "playfair display").
 const primaryFamily = ( stack ) => String( stack ?? '' ).split( ',' )[ 0 ].trim().replace( /^["']|["']$/g, '' ).toLowerCase();
 
-// Snaps a measured font stack to the font-family preset whose first family matches: `prefer` (the slug the node already
-// holds) first, then the theme's order. Returns the slug, or null (the caller writes the stack as measured). Logs it.
+// The generic family a font stack ends on ("serif", "sans-serif", "monospace", "cursive"), or null.
+const genericFamily = ( stack ) => /(?:^|,)\s*(serif|sans-serif|monospace|cursive)\s*$/i.exec( String( stack ?? '' ) )?.[ 1 ].toLowerCase() ?? null;
+
+// Snaps a measured font stack to the font-family preset whose first family matches and whose fallback is of the same kind
+// (a stack ending `serif` is not a preset ending `sans-serif`: the two draw a character the web font lacks differently):
+// `prefer` (the slug the node already holds) first, then the theme's order. Returns the slug, or null (the caller writes the stack as measured). Logs it.
 export function snapFontFamily( value, snapshot, { log = [], where = '', prefer = null } = {} ) {
 	const fam = primaryFamily( value );
-	const matches = ( snapshot.fontFamilies || [] ).filter( ( t ) => t.family === fam );
+	const generic = genericFamily( value );
+	const matches = ( snapshot.fontFamilies || [] ).filter( ( t ) => t.family === fam && ( ! generic || ! t.generic || t.generic === generic ) );
 	const out = ( matches.find( ( t ) => t.slug === prefer ) || matches[ 0 ] )?.slug ?? null;
 	log.push( { where, from: value, to: out ?? value, distance: null, kind: out ? 'exact' : 'literal' } );
 	return out;

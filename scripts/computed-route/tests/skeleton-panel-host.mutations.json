@@ -1,0 +1,3 @@
+[
+	{"file": "lib/skeleton-propose.mjs", "find": "\tdecideHostSettings( rootNode, R, ( block, setting ) => !! facts.attr( block, setting ) );\n", "replace": "", "why": "the pass runs on the skeleton"}
+]

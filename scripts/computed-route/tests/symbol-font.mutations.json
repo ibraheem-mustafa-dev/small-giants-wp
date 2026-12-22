@@ -1,0 +1,9 @@
+[
+	{"file": "lib/fill-read-collect.mjs", "find": "widthIn( 'serif' ) !== widthIn( 'monospace' ) && ", "replace": "", "why": "a covered symbol keeps its stack"},
+	{"file": "lib/fill-read-collect.mjs", "find": "! /[\\p{L}\\p{N}]/u.test( symbol )", "replace": "symbol", "why": "words keep their stack"},
+	{"file": "lib/normalise.mjs", "find": " && ( ! generic || ! t.generic || t.generic === generic )", "replace": "", "why": "the fallback kind must match"},
+	{"file": "lib/normalise.mjs", "find": "( ! generic || ! t.generic || t.generic === generic )", "replace": "( t.generic === generic )", "why": "no stated generic matches any preset"},
+	{"file": "lib/skeleton-panel-rules.mjs", "find": "( node.innerBlocks || [] ).flatMap( ( k ) => [ k.name, ...walk( k ) ] )", "replace": "( node.innerBlocks || [] ).flatMap( ( k ) => ( walk( k ), [ k.name ] ) )", "why": "an aside however deep"},
+	{"file": "lib/skeleton-panel-rules.mjs", "find": "under.has( r.block ) && ", "replace": "", "why": "only a panel with the child"},
+	{"file": "lib/skeleton-panel-rules.mjs", "find": " && undefined === node.attributes?.[ r.host.setting ]", "replace": "", "why": "a stated setting is left"}
+]
