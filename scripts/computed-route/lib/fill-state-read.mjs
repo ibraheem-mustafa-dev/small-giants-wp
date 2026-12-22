@@ -81,7 +81,7 @@ export async function readStates( { page, cdp, jobs, rows, rest, resolveSrc, log
 			}
 			out.unreached.push( ...code.unreached );
 			// A movement an ancestor's hover gives through an inherited custom property (lib/fill-state-inherited.mjs).
-			const inherited = await inheritedLook( { page, cdp, job, rest: rest?.[ job.id ], resolveSrc, render: ( props ) => page.evaluate( renderedOf, [ job.finder, resolveSrc, props, null ] ) } ).catch( ( e ) => {
+			const inherited = await inheritedLook( { page, cdp, job, resolveSrc, render: ( props ) => page.evaluate( renderedOf, [ job.finder, resolveSrc, props, null ] ) } ).catch( ( e ) => {
 				log( `inherited state read failed for ${ job.id }: ${ e.message }` );
 				return null;
 			} );

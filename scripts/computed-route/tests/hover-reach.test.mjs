@@ -68,15 +68,16 @@ test( 'MUST FAIL: a move a card hover gives its icon through a custom property i
 	const browser = await chromium.launch();
 	try {
 		const page = await browser.newPage();
-		await page.setContent( `<style>.card:hover{--icT:translateY(-5px) scale(1.15)}.icon{transform:var(--icT,none);transition:transform .5s}</style><div class="card"><span class="icon" id="i">x</span></div>` );
+		await page.setContent( `<style>.card:hover{--icT:translateY(-5px) scale(1.15)}.icon{transform:var(--icT,none);transition:transform .5s}</style><div class="card"><span class="icon" id="i">x</span><b id="j" style="transform:var(--icT,none)">y</b></div>` );
 		const cdp = await openDevtools( page );
-		const jobs = [ { id: 't', finder: '#i' } ];
+		const jobs = [ { id: 't', finder: '#i' }, { id: 'inline', finder: '#j' } ];
 		const rest = { t: await declaredValues( cdp, '#i', resolveFinder.toString(), null ) };
 		const read = await readStates( { page, cdp, jobs, rows: [], rest, resolveSrc: resolveFinder.toString() } );
 		const look = ( read.looks.t || [] ).find( ( l ) => 'group' === l.source );
 		assert.equal( look?.declared.transform, 'translateY(-5px) scale(1.15)' );
 		const reads = { declared: byWidth( rest ), widths: byWidth( { t: { styles: {} } } ), states: byWidth( read ) };
 		assert.equal( stateHover( reads, { id: 't' } ).base?.source, 'group' );
+		assert.ok( read.looks.inline?.some( ( l ) => 'group' === l.source ), 'a variable taken in the inline style is read too' );
 		// The element's own settings never take it: it is no state of the element.
 		assert.equal( stateDrafts( reads, 't' ).size, 0 );
 	} finally {

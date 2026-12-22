@@ -2508,7 +2508,7 @@ Findings: `.claude/reports/2026-10-06-session-c2/CANVAS-SETTABLE-CONFIRMATION.md
 - `partPaintWrites({ paints, rawSnapshot, nodes, flat, refOf, db, calFor, mdb, schema })` → `{ writes, unmapped, notes }`: each located part's paint timing on its motion part.
 
 ### `lib/fill-state-inherited.mjs`
-- `inheritedLook({ page, cdp, job, rest, resolveSrc, render })` → the `group`-source hover look an ancestor's hover gives the element through a custom property, or null. `driven(rest)` → the custom properties each moving declaration takes; `MOVING`: the moving properties.
+- `inheritedLook({ page, cdp, job, resolveSrc, render })` → the `group`-source hover look an ancestor's hover gives the element through a custom property, or null. `MOVING`: the moving properties.
 
 ### `lib/fill-timing.mjs`
 - `changedTimings(at)` → each paint property of one width's paint timing with its own duration and easing; `sameRun(a, b)` → whether two timings run alike; `sameEase(a, b)` and `curve(v)` → easings compared as one canonical curve.

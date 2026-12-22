@@ -7,15 +7,12 @@ import { settleAnimations } from '../../parity/lib/devtools.mjs';
 const HOST = 'data-sgs-inherit-host';
 export const MOVING = [ 'transform', 'translate', 'rotate', 'scale' ];
 
-// The custom property names each moving declaration of a resting read takes: { prop: [ '--x' ] }.
-export function driven( rest ) {
-	return Object.fromEntries( MOVING.map( ( p ) => [ p, [ ...String( rest?.[ p ] ?? '' ).matchAll( /var\(\s*(--[\w-]+)/g ) ].map( ( m ) => m[ 1 ] ) ] ).filter( ( [ , names ] ) => names.length ) );
-}
-
-// In-page: the nearest ancestor of the element at `finder` that a :hover rule gives one of `names`, marked with `attr`;
-// { values: { name: the value that rule sets } } or null. A rule on the element itself is the state reader's own.
+// In-page: the custom properties the element's own declarations (its inline style and the rules that match it) take for
+// each moving property, and the nearest ancestor a :hover rule gives one of them, marked with `attr`;
+// { uses: { prop: [ '--x' ] }, values: { '--x': the value that rule sets }, plain: { prop: the whole value is var() } } or
+// null. A rule on the element itself is the state reader's own.
 /* global document */
-const findHost = ( [ finder, resolveSrc, names, attr ] ) => {
+const findHost = ( [ finder, resolveSrc, moving, attr ] ) => {
 	const el = new Function( `return ( ${ resolveSrc } );` )()( finder );
 	if ( ! el ) {
 		return null;
@@ -23,7 +20,7 @@ const findHost = ( [ finder, resolveSrc, names, attr ] ) => {
 	const rules = [];
 	const walk = ( list ) => {
 		for ( const r of list ) {
-			if ( r.selectorText && r.selectorText.includes( ':hover' ) && names.some( ( n ) => r.style.getPropertyValue( n ) ) ) {
+			if ( r.selectorText ) {
 				rules.push( r );
 			} else if ( r.cssRules && ( ! r.media || window.matchMedia( r.media.mediaText ).matches ) ) {
 				walk( r.cssRules );
@@ -35,30 +32,49 @@ const findHost = ( [ finder, resolveSrc, names, attr ] ) => {
 			walk( sheet.cssRules );
 		} catch {}
 	}
+	const matches = ( node, selector ) => {
+		try {
+			return node.matches( selector );
+		} catch {
+			return false;
+		}
+	};
+	const own = [ ...rules.filter( ( r ) => matches( el, r.selectorText ) ).map( ( r ) => r.style ), el.style ];
+	const uses = {};
+	const plain = {};
+	for ( const prop of moving ) {
+		const value = own.map( ( s ) => s.getPropertyValue( prop ).trim() ).filter( Boolean ).pop() ?? '';
+		const names = [ ...value.matchAll( /var\(\s*(--[\w-]+)/g ) ].map( ( m ) => m[ 1 ] );
+		if ( names.length ) {
+			uses[ prop ] = names;
+			plain[ prop ] = /^var\(.*\)$/.test( value ) && 1 === names.length;
+		}
+	}
+	const wanted = Object.values( uses ).flat();
+	if ( ! wanted.length ) {
+		return null;
+	}
+	const hovers = rules.filter( ( r ) => r.selectorText.includes( ':hover' ) && wanted.some( ( n ) => r.style.getPropertyValue( n ) ) );
 	for ( let host = el.parentElement; host; host = host.parentElement ) {
 		const values = {};
-		for ( const r of rules ) {
+		for ( const r of hovers ) {
 			// The rule's subject is this ancestor: its selector with the hover taken off matches it.
 			const subjects = r.selectorText.split( /,(?![^(]*\))/ ).filter( ( s ) => /:hover$/.test( s.trim() ) );
-			if ( subjects.some( ( s ) => host.matches( s.trim().replace( /:hover$/, '' ) || '*' ) ) ) {
-				names.forEach( ( n ) => r.style.getPropertyValue( n ) && ( values[ n ] = r.style.getPropertyValue( n ).trim() ) );
+			if ( subjects.some( ( s ) => matches( host, s.trim().replace( /:hover$/, '' ) || '*' ) ) ) {
+				wanted.forEach( ( n ) => r.style.getPropertyValue( n ) && ( values[ n ] = r.style.getPropertyValue( n ).trim() ) );
 			}
 		}
 		if ( Object.keys( values ).length ) {
 			host.setAttribute( attr, '' );
-			return { values };
+			return { uses, plain, values };
 		}
 	}
 	return null;
 };
 
-// The group hover look of one job, or null. rest: its resting declared read; render( props ): its computed values now.
-export async function inheritedLook( { page, cdp, job, rest, resolveSrc, render } ) {
-	const uses = driven( rest );
-	if ( ! Object.keys( uses ).length ) {
-		return null;
-	}
-	const hit = await page.evaluate( findHost, [ job.finder, resolveSrc, Object.values( uses ).flat(), HOST ] );
+// The group hover look of one job, or null. render( props ): its computed values now.
+export async function inheritedLook( { page, cdp, job, resolveSrc, render } ) {
+	const hit = await page.evaluate( findHost, [ job.finder, resolveSrc, MOVING, HOST ] );
 	if ( ! hit ) {
 		return null;
 	}
@@ -67,8 +83,8 @@ export async function inheritedLook( { page, cdp, job, rest, resolveSrc, render 
 	try {
 		await cdp.send( 'CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [ 'hover' ] } );
 		await settleAnimations( page, { floor: 30, cap: 3000 } );
-		// The value as the draft states it: each variable replaced by what the ancestor's hover sets.
-		const declared = Object.fromEntries( Object.entries( uses ).filter( ( [ , names ] ) => names.every( ( n ) => hit.values[ n ] ) ).map( ( [ p, names ] ) => [ p, names.length && /^var\(/.test( rest[ p ].trim() ) ? names.map( ( n ) => hit.values[ n ] ).join( ' ' ) : null ] ).filter( ( [ , v ] ) => v ) );
+		// The value as the draft states it: a declaration that is one variable takes what the ancestor's hover sets.
+		const declared = Object.fromEntries( Object.entries( hit.uses ).filter( ( [ p, [ name ] ] ) => hit.plain[ p ] && hit.values[ name ] ).map( ( [ p, [ name ] ] ) => [ p, hit.values[ name ] ] ) );
 		if ( ! Object.keys( declared ).length ) {
 			return null;
 		}
