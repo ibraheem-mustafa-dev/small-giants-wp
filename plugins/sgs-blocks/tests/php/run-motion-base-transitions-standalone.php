@@ -160,5 +160,33 @@ $GLOBALS['sgs_test_filters'] = array();
 $check( array( 'opacity 1s linear' ) === Base::retime( array( 'opacity 1s linear' ), array() ), 'negative control: retime() with nothing set returns the entries unchanged' );
 $check( array( 'opacity 2s var( --x )' ) === Base::retime( array( 'opacity var( --a ) var( --x )' ), array( 'duration' => '2s' ) ), 'retime() splits outside parentheses and replaces only what is set' );
 
+// Hover paint on an element inside the block, eased by the root's timing (the basket pill inside the cart's wrapper).
+$paint_attrs = array( 'pillShadowHover' => 'sticker', 'pillBorderColourHover' => '#000' );
+$cart        = Emitter::emit( $hover, '.sgs-m-test', array( 'block' => 'sgs/cart', 'target' => 'root', 'attributes' => $paint_attrs ) );
+preg_match( '/\.sgs-m-test \.sgs-cart__trigger\{transition:([^;}]*)/', $cart['css'], $pill );
+$pill = $pill[1] ?? '';
+$check( str_contains( $pill, 'box-shadow ' ) && str_contains( $pill, 'border-color ' ), "MUST FAIL: the pill that paints its own hover shadow and border eases them ($pill)" );
+$check( str_starts_with( $pill, 'color var(--wp--custom--transition--fast' ) && 1 === preg_match_all( '/(?:^|, )color /', $pill ), "the stylesheet's own colour entry is kept, once" );
+$check( ! str_contains( $pill, 'background-color' ), 'negative control: a paint this instance does not set is not added' );
+$check( ! str_contains( Emitter::emit( $hover, '.sgs-m-test', array( 'block' => 'sgs/cart', 'target' => 'root', 'attributes' => array() ) )['css'], '.sgs-cart__trigger' ), 'negative control: no inner hover paint, no inner rule' );
+$check( ! str_contains( Emitter::emit( $hover, '.sgs-m-test', array( 'block' => 'sgs/cart', 'target' => 'root', 'attributes' => $paint_attrs, 'own_hover' => array( 'pill' ) ) )['css'], '.sgs-m-test .sgs-cart__trigger' ), 'negative control: a part with a hover state of its own writes its own list' );
+
+// The class: every element in the generated table gets each paint it sets, from its stylesheet or from the root.
+$table   = json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/includes/motion/data/hover-paint-parts.json' ), true );
+$trans   = array( 'desktop' => array( 'color 1s', 'background-color 1s', 'border-color 1s', 'box-shadow 1s' ) );
+$snapped = array();
+foreach ( $table as $block => $parts ) {
+	foreach ( $parts as $part => $spec ) {
+		$set  = array_fill_keys( array_keys( $spec['attrs'] ), 'x' );
+		$list = Base::inner_paint( $block, $set, $trans )[ $spec['selector'] ]['desktop'] ?? implode( ', ', $spec['entries'] );
+		foreach ( $spec['attrs'] as $paint ) {
+			if ( ! preg_match( '/(?:^|, )(?:all|' . $paint['property'] . ') /', $list ) ) {
+				$snapped[] = "$block $part {$paint['property']}";
+			}
+		}
+	}
+}
+$check( count( $table ) > 30 && array() === $snapped, 'no inner element of any block snaps a paint its own settings set: ' . implode( '; ', array_slice( $snapped, 0, 5 ) ) );
+
 echo "RESULT {$pass} passed, {$fail} failed\n";
 exit( $fail > 0 ? 1 : 0 );

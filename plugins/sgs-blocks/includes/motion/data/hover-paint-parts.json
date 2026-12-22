@@ -1,0 +1,1399 @@
+{
+	"sgs/accordion": {
+		"header": {
+			"selector": ".sgs-accordion-item__header",
+			"attrs": {
+				"headerBackgroundHover": {
+					"property": "background-color",
+					"always": false
+				},
+				"headerColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"icon": {
+			"selector": ".sgs-accordion-item__icon-open",
+			"attrs": {
+				"iconColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": [
+				"opacity var(--wp--custom--duration--medium, 300ms) var(--wp--custom--easing--default, cubic-bezier(0.4, 0, 0.2, 1))",
+				"rotate var(--wp--custom--duration--medium, 300ms) var(--wp--custom--easing--default, cubic-bezier(0.4, 0, 0.2, 1))",
+				"color var(--wp--custom--duration--fast, 150ms) var(--wp--custom--easing--default, cubic-bezier(0.4, 0, 0.2, 1))"
+			]
+		},
+		"icon-ring": {
+			"selector": ".sgs-accordion-item__icons",
+			"attrs": {
+				"iconCircleBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"filterbar": {
+			"selector": ".sgs-accordion__filter",
+			"attrs": {
+				"filterBandBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"chip": {
+			"selector": ".sgs-accordion__chip",
+			"attrs": {
+				"filterChipBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/account": {
+		"fieldInput": {
+			"selector": ".sgs-account__wc form input.input-text",
+			"attrs": {
+				"fieldBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"cardBox": {
+			"selector": ".sgs-account__card",
+			"attrs": {
+				"cardBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"signed-out-button": {
+			"selector": ".sgs-account__signed-out-actions .sgs-button",
+			"attrs": {
+				"signedOutButtonShadowHover": {
+					"property": "box-shadow",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"signedOutCard": {
+			"selector": ".sgs-account__auth-card",
+			"attrs": {
+				"signedOutCardBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"ordersRows": {
+			"selector": ".sgs-account--orders-rows .woocommerce-orders-table__row",
+			"attrs": {
+				"ordersRowBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				},
+				"ordersRowBackgroundHover": {
+					"property": "background-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"ordersEmpty": {
+			"selector": ".sgs-account__orders-empty",
+			"attrs": {
+				"ordersEmptyBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"addressCard": {
+			"selector": ".woocommerce-Address",
+			"attrs": {
+				"addressCardBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"loginButton": {
+			"selector": ".sgs-account__wc form .woocommerce-form-login__submit",
+			"attrs": {
+				"loginButtonColourTextHover": {
+					"property": "color",
+					"always": false
+				},
+				"loginButtonColourBackgroundHover": {
+					"property": "background-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"loginLink": {
+			"selector": ".sgs-account__wc form .lost_password a",
+			"attrs": {
+				"loginLinkColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/audio": {
+		"accent": {
+			"selector": ".sgs-audio__play",
+			"attrs": {
+				"accentColourHover": {
+					"property": "background-color",
+					"always": false
+				}
+			},
+			"entries": [
+				"transform 0.12s var(--wp--custom--easing--ease, ease)"
+			]
+		}
+	},
+	"sgs/before-after": {
+		"label": {
+			"selector": ".wp-block-sgs-before-after__label",
+			"attrs": {
+				"labelColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"divider-line": {
+			"selector": ".wp-block-sgs-before-after__divider-line",
+			"attrs": {
+				"dividerColourHover": {
+					"property": "background-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"handle": {
+			"selector": ".wp-block-sgs-before-after__handle",
+			"attrs": {
+				"handleColourHover": {
+					"property": "background-color",
+					"always": false
+				}
+			},
+			"entries": [
+				"transform 200ms var(--wp--custom--easing--ease-out, ease-out)",
+				"box-shadow 200ms var(--wp--custom--easing--ease-out, ease-out)"
+			]
+		}
+	},
+	"sgs/brand-strip": {
+		"title": {
+			"selector": ".sgs-brand-strip__title",
+			"attrs": {
+				"titleColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/breadcrumbs": {
+		"current": {
+			"selector": ".sgs-breadcrumbs__item--current",
+			"attrs": {
+				"currentColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/buybox": {
+		"sticky-bar": {
+			"selector": ".sgs-buybox__bar",
+			"attrs": {
+				"stickyBarBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": [
+				"transform var(--wp--custom--duration--medium, 0.3s) cubic-bezier(0.2, 0.8, 0.2, 1)",
+				"visibility 0s var(--wp--custom--easing--linear, linear) 0.3s"
+			]
+		},
+		"gallery-thumb": {
+			"selector": ".sgs-buybox__gallery-thumb",
+			"attrs": {
+				"thumbBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"gallery-sticker": {
+			"selector": ".sgs-buybox__gallery-sticker",
+			"attrs": {
+				"galleryStickerBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"gallery-tag": {
+			"selector": ".sgs-buybox__gallery-tag",
+			"attrs": {
+				"galleryTagBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"picker-label-link": {
+			"selector": ".sgs-buybox__picker-label-link",
+			"attrs": {
+				"pickerLabelLinkColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"picker-box": {
+			"selector": ".sgs-buybox__pick-box",
+			"attrs": {
+				"pickerBoxBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"main-photo-frame": {
+			"selector": ".sgs-buybox__main-photo-frame",
+			"attrs": {
+				"mainBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/card-grid": {
+		"image": {
+			"selector": ".sgs-card-grid__image-wrap .sgs-media-el",
+			"attrs": {
+				"imageBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/cart": {
+		"icon": {
+			"selector": ".sgs-cart__icon",
+			"attrs": {
+				"iconColourHover": {
+					"property": "color",
+					"always": false
+				},
+				"iconBgHover": {
+					"property": "background-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"badge": {
+			"selector": ".sgs-cart__badge",
+			"attrs": {
+				"badgeTextColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"panel": {
+			"selector": ".sgs-cart__panel",
+			"attrs": {
+				"panelTextColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"pill": {
+			"selector": ".sgs-cart__trigger",
+			"attrs": {
+				"pillShadowHover": {
+					"property": "box-shadow",
+					"always": false
+				},
+				"pillBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				},
+				"pillBgColourHover": {
+					"property": "background-color",
+					"always": false
+				},
+				"pillTextColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": [
+				"color var(--wp--custom--transition--fast, 0.15s ease)"
+			]
+		},
+		"panelHead": {
+			"selector": ".sgs-cart__panel-header",
+			"attrs": {
+				"panelHeadBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"itemQty": {
+			"selector": ".sgs-cart__item-stepper",
+			"attrs": {
+				"itemQtyBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"panelView": {
+			"selector": ".sgs-cart__panel-view",
+			"attrs": {
+				"panelViewColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"freeDeliveryBand": {
+			"selector": ".sgs-cart__free-delivery",
+			"attrs": {
+				"freeDeliveryBandBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"itemAction": {
+			"selector": ".sgs-cart__item-action",
+			"attrs": {
+				"itemActionBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"itemRemove": {
+			"selector": ".sgs-cart__item-remove--text",
+			"attrs": {
+				"itemRemoveBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"panelFooter": {
+			"selector": ".sgs-cart__panel-footer",
+			"attrs": {
+				"panelFooterBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"checkout": {
+			"selector": ".sgs-cart__panel-checkout",
+			"attrs": {
+				"checkoutColourHover": {
+					"property": "color",
+					"always": false
+				},
+				"checkoutBgHover": {
+					"property": "background-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"giftBox": {
+			"selector": ".sgs-cart__panel-gift",
+			"attrs": {
+				"giftBoxBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"giftMessage": {
+			"selector": ".sgs-cart__panel-gift-message",
+			"attrs": {
+				"giftFieldBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"upsellButton": {
+			"selector": ".sgs-cart__panel-upsell-add",
+			"attrs": {
+				"upsellButtonColourHover": {
+					"property": "color",
+					"always": false
+				},
+				"upsellButtonBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				},
+				"upsellButtonBgHover": {
+					"property": "background-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/choice-flow": {
+		"info-toggle": {
+			"selector": ".sgs-info-toggle",
+			"attrs": {
+				"infoToggleColourHover": {
+					"property": "color",
+					"always": false
+				},
+				"infoToggleBgHover": {
+					"property": "background-color",
+					"always": false
+				},
+				"infoToggleBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"back": {
+			"selector": ".sgs-choice-flow__nav-back",
+			"attrs": {
+				"backColourBackgroundHover": {
+					"property": "background-color",
+					"always": false
+				},
+				"backColourTextHover": {
+					"property": "color",
+					"always": true
+				},
+				"backColourBorderHover": {
+					"property": "border-color",
+					"always": true
+				}
+			},
+			"entries": [
+				"border-color var(--wp--custom--transition--fast, 0.15s ease)"
+			]
+		},
+		"note": {
+			"selector": ".sgs-choice-flow__summary-note",
+			"attrs": {
+				"stageNoteBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				},
+				"summaryNoteColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/choice-flow-question": {
+		"option-card": {
+			"selector": ".sgs-choice-flow-question__option-button",
+			"attrs": {
+				"optionCardColourBackgroundHover": {
+					"property": "background-color",
+					"always": false
+				},
+				"optionCardColourBorderHover": {
+					"property": "border-color",
+					"always": false
+				},
+				"optionCardHoverShadow": {
+					"property": "box-shadow",
+					"always": false
+				}
+			},
+			"entries": [
+				"border-color var( --wp--custom--transition--fast, 0.15s ease )",
+				"transform var( --wp--custom--transition--fast, 0.15s ease )",
+				"box-shadow var( --wp--custom--transition--fast, 0.15s ease )"
+			]
+		}
+	},
+	"sgs/container": {
+		"overlay": {
+			"selector": ".sgs-bg-overlay",
+			"attrs": {
+				"backgroundOverlayColourHover": {
+					"property": "background-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/form": {
+		"actions": {
+			"selector": ".sgs-form__actions",
+			"attrs": {
+				"actionsStickyBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"submit-button": {
+			"selector": ".sgs-form__button--submit",
+			"attrs": {
+				"submitShadowHover": {
+					"property": "box-shadow",
+					"always": false
+				},
+				"submitColourBorderHover": {
+					"property": "border-color",
+					"always": false
+				},
+				"submitBackgroundHover": {
+					"property": "background-color",
+					"always": false
+				},
+				"submitColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"prev-button": {
+			"selector": ".sgs-form__button--prev",
+			"attrs": {
+				"prevColourBackgroundHover": {
+					"property": "background-color",
+					"always": false
+				},
+				"prevColourTextHover": {
+					"property": "color",
+					"always": false
+				},
+				"prevColourBorderHover": {
+					"property": "border-color",
+					"always": false
+				},
+				"prevShadowHover": {
+					"property": "box-shadow",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"next-button": {
+			"selector": ".sgs-form__button--next",
+			"attrs": {
+				"nextColourBackgroundHover": {
+					"property": "background-color",
+					"always": false
+				},
+				"nextColourTextHover": {
+					"property": "color",
+					"always": false
+				},
+				"nextColourBorderHover": {
+					"property": "border-color",
+					"always": false
+				},
+				"nextShadowHover": {
+					"property": "box-shadow",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"field-input": {
+			"selector": ".sgs-form-field__input",
+			"attrs": {
+				"fieldBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"submit-actions": {
+			"selector": ".sgs-form__actions",
+			"attrs": {
+				"actionsBorderTopColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"tile": {
+			"selector": ".sgs-form-tile",
+			"attrs": {
+				"tileBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"file-zone-box": {
+			"selector": ".sgs-form-field__file-label",
+			"attrs": {
+				"fileLabelBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/form-field-tiles": {
+		"tile": {
+			"selector": ".sgs-form-tile",
+			"attrs": {
+				"tileBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/free-delivery-bar": {
+		"track": {
+			"selector": ".sgs-free-delivery-bar__track",
+			"attrs": {
+				"freeDeliveryTrackBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/google-rating-badge": {
+		"badge": {
+			"selector": ".sgs-google-rating-badge__link",
+			"attrs": {
+				"backgroundColourHover": {
+					"property": "background-color",
+					"always": false
+				},
+				"borderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/google-reviews": {
+		"arrow": {
+			"selector": ".sgs-google-reviews__arrow",
+			"attrs": {
+				"arrowColourBackgroundHover": {
+					"property": "background-color",
+					"always": false
+				},
+				"arrowColourTextHover": {
+					"property": "color",
+					"always": false
+				},
+				"arrowColourBorderHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/hero": {
+		"overlay": {
+			"selector": ".sgs-bg-overlay",
+			"attrs": {
+				"backgroundOverlayColourHover": {
+					"property": "background-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/icon": {
+		"label": {
+			"selector": ".sgs-icon__label-text",
+			"attrs": {
+				"labelColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": [
+				"color var(--wp--custom--transition--fast, 0.15s ease)"
+			]
+		}
+	},
+	"sgs/icon-list": {
+		"item-icon": {
+			"selector": ".sgs-icon-list__icon",
+			"attrs": {
+				"iconColourHover": {
+					"property": "color",
+					"always": false
+				},
+				"iconBoxBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"item-text": {
+			"selector": ".sgs-icon-list__text",
+			"attrs": {
+				"textColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/media": {
+		"caption": {
+			"selector": ".sgs-media-caption",
+			"attrs": {
+				"captionColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/mega-panel": {
+		"drawerTiles": {
+			"selector": ".sgs-gallery__item",
+			"attrs": {
+				"drawerTileBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"icon": {
+			"selector": ".sgs-icon-list__icon",
+			"attrs": {
+				"iconBackgroundHover": {
+					"property": "background-color",
+					"always": false
+				},
+				"iconColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"group": {
+			"selector": ".sgs-mega-group",
+			"attrs": {
+				"groupBorderColourHover": {
+					"property": "border-color",
+					"always": true
+				},
+				"groupBgHover": {
+					"property": "background-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/message-preview": {
+		"input": {
+			"selector": ".sgs-message-preview__input",
+			"attrs": {
+				"inputBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/multi-button": {
+		"overlay": {
+			"selector": ".sgs-bg-overlay",
+			"attrs": {
+				"backgroundOverlayColourHover": {
+					"property": "background-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/nav-bar-menu": {
+		"featured": {
+			"selector": ".sgs-nav-bar-menu__item--featured .sgs-nav-bar-menu__link",
+			"attrs": {
+				"featuredColourHover": {
+					"property": "color",
+					"always": false
+				},
+				"featuredBgHover": {
+					"property": "background-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"submenu-panel": {
+			"selector": ".sgs-nav-bar-menu__submenu",
+			"attrs": {
+				"submenuBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/nav-drawer": {
+		"chromeButton": {
+			"selector": ".sgs-nav-drawer__chrome-slot",
+			"attrs": {
+				"chromeButtonColourBackgroundHover": {
+					"property": "background-color",
+					"always": false
+				},
+				"chromeButtonColourTextHover": {
+					"property": "color",
+					"always": false
+				},
+				"chromeButtonColourBorderHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"overlay": {
+			"selector": ".sgs-bg-overlay",
+			"attrs": {
+				"backgroundOverlayColourHover": {
+					"property": "background-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/nav-drawer-menu": {
+		"featured": {
+			"selector": ".sgs-nav-drawer-menu__item--featured .sgs-nav-drawer-menu__link",
+			"attrs": {
+				"featuredColourHover": {
+					"property": "color",
+					"always": false
+				},
+				"featuredBgHover": {
+					"property": "background-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"submenu-panel": {
+			"selector": ".sgs-nav-drawer-menu__submenu",
+			"attrs": {
+				"submenuBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"caret-box": {
+			"selector": ".sgs-nav-drawer-menu__caret",
+			"attrs": {
+				"caretBoxBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				},
+				"caretBoxShadowHover": {
+					"property": "box-shadow",
+					"always": false
+				}
+			},
+			"entries": [
+				"transform var(--sgs-ndm-motion, 200ms ease)"
+			]
+		}
+	},
+	"sgs/physics-canvas": {
+		"overlay": {
+			"selector": ".sgs-bg-overlay",
+			"attrs": {
+				"backgroundOverlayColourHover": {
+					"property": "background-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/post-grid": {
+		"filter": {
+			"selector": ".sgs-post-grid__filter",
+			"attrs": {
+				"filterBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": [
+				"background-color 200ms var(--wp--custom--easing--ease, ease)",
+				"color 200ms var(--wp--custom--easing--ease, ease)"
+			]
+		},
+		"category-badge": {
+			"selector": ".sgs-post-grid__category-badge",
+			"attrs": {
+				"categoryBadgeBgColourHover": {
+					"property": "background-color",
+					"always": false
+				},
+				"categoryBadgeColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"read-more": {
+			"selector": ".sgs-post-grid__readmore",
+			"attrs": {
+				"textColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/pricing-table": {
+		"title": {
+			"selector": ".sgs-pricing-table__name",
+			"attrs": {
+				"titleColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/product-card": {
+		"tag": {
+			"selector": ".sgs-product-card__tag",
+			"attrs": {
+				"tagBackgroundColourHover": {
+					"property": "background-color",
+					"always": false
+				},
+				"tagBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"swatch": {
+			"selector": ".sgs-product-card__swatch",
+			"attrs": {
+				"swatchBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"attributeTag": {
+			"selector": ".sgs-product-card__attribute-tag",
+			"attrs": {
+				"attributeTagBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"swatchMoreRing": {
+			"selector": ".sgs-product-card__swatch-more",
+			"attrs": {
+				"swatchMoreBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"cta2": {
+			"selector": ".sgs-product-card__cta--secondary",
+			"attrs": {
+				"cta2ColourBackgroundHover": {
+					"property": "background-color",
+					"always": false
+				},
+				"cta2ColourTextHover": {
+					"property": "color",
+					"always": false
+				},
+				"cta2ColourBorderHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"cta": {
+			"selector": ".sgs-product-card__cta--primary",
+			"attrs": {
+				"ctaColourBackgroundHover": {
+					"property": "background-color",
+					"always": false
+				},
+				"ctaColourTextHover": {
+					"property": "color",
+					"always": false
+				},
+				"ctaColourBorderHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/quote": {
+		"attribution": {
+			"selector": ".wp-block-sgs-quote__attribution",
+			"attrs": {
+				"attributionColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/site-footer": {
+		"overlay": {
+			"selector": ".sgs-bg-overlay",
+			"attrs": {
+				"backgroundOverlayColourHover": {
+					"property": "background-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/site-header": {
+		"overlay": {
+			"selector": ".sgs-bg-overlay",
+			"attrs": {
+				"backgroundOverlayColourHover": {
+					"property": "background-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/social-icons": {
+		"shape": {
+			"selector": ".sgs-icon__shape",
+			"attrs": {
+				"childIconBoxShadowHover": {
+					"property": "box-shadow",
+					"always": false
+				},
+				"childIconColourHover": {
+					"property": "color",
+					"always": false
+				},
+				"childIconBackgroundHover": {
+					"property": "background-color",
+					"always": false
+				},
+				"childIconBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"label": {
+			"selector": ".sgs-icon__label-text",
+			"attrs": {
+				"childIconLabelColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/store-selector": {
+		"panel": {
+			"selector": ".sgs-store-selector__list",
+			"attrs": {
+				"borderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/table-of-contents": {
+		"title": {
+			"selector": ".sgs-toc__title",
+			"attrs": {
+				"titleColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/team-member": {
+		"image": {
+			"selector": ".sgs-team-member__photo",
+			"attrs": {
+				"photoBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/testimonial": {
+		"quote-text": {
+			"selector": ".sgs-testimonial__quote",
+			"attrs": {
+				"quoteColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"reviewer-name": {
+			"selector": ".sgs-testimonial__name",
+			"attrs": {
+				"nameColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"reviewer-role": {
+			"selector": ".sgs-testimonial__role",
+			"attrs": {
+				"roleColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"org-name": {
+			"selector": ".sgs-testimonial__org",
+			"attrs": {
+				"orgColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"avatar-image": {
+			"selector": ".sgs-testimonial__avatar",
+			"attrs": {
+				"avatarBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/timeline": {
+		"description-text": {
+			"selector": ".sgs-timeline__description",
+			"attrs": {
+				"descriptionTextColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"description": {
+			"selector": ".sgs-timeline__description a",
+			"attrs": {
+				"descriptionLinkColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"card": {
+			"selector": ".sgs-timeline__entry",
+			"attrs": {
+				"cardBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"dateRing": {
+			"selector": ".sgs-timeline__date",
+			"attrs": {
+				"dateRingBackgroundColourHover": {
+					"property": "background-color",
+					"always": false
+				},
+				"dateRingBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/trust-bar": {
+		"icon-badge": {
+			"selector": ".sgs-trust-bar__circle",
+			"attrs": {
+				"iconCircleBackgroundHover": {
+					"property": "background-color",
+					"always": false
+				},
+				"iconColourHover": {
+					"property": "color",
+					"always": false
+				},
+				"iconCircleBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"text-badge": {
+			"selector": ".sgs-trust-bar__badge",
+			"attrs": {
+				"textBadgeBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"overlay": {
+			"selector": ".sgs-bg-overlay",
+			"attrs": {
+				"backgroundOverlayColourHover": {
+					"property": "background-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
+	"sgs/wishlist-panel": {
+		"link": {
+			"selector": ".sgs-wishlist-panel__remove",
+			"attrs": {
+				"linkColourHover": {
+					"property": "color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	}
+}

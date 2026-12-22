@@ -183,6 +183,16 @@ final class Sgs_Motion_Emitter {
 		if ( array() !== $parent ) {
 			$css .= self::rules( ':has(> ' . $selector . ')', $parent + array_fill_keys( self::TIERS, array() ) );
 		}
+		if ( is_array( $state ) && 'root' === ( $context['target'] ?? '' ) && empty( $context['no_transition'] ) ) {
+			$inner = Sgs_Motion_Base_Transitions::inner_paint( (string) ( $context['block'] ?? '' ), (array) ( $context['attributes'] ?? array() ), $trans, (array) ( $context['own_hover'] ?? array() ) );
+			foreach ( $inner as $part_selector => $lists ) {
+				$tiers = array_fill_keys( self::TIERS, array() );
+				foreach ( $lists as $tier => $list ) {
+					$tiers[ $tier ]['transition'] = $list;
+				}
+				$css .= self::rules( $selector . ' ' . $part_selector, $tiers );
+			}
+		}
 		if ( $entrance ) {
 			// A trigger's own rules beyond the entrance values: the `open` close values and the `state` rule
 			// (`Sgs_Motion_Trigger_Open_State`).

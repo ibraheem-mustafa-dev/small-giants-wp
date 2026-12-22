@@ -42,6 +42,55 @@ final class Sgs_Motion_Base_Transitions {
 		return $table;
 	}
 
+	/** The generated table of inner elements that paint their own hover. */
+	const HOVER_FILE = __DIR__ . '/data/hover-paint-parts.json';
+
+	/**
+	 * The `transition` lists for the inner elements that paint their own hover, under a root whose hover state holds the timing.
+	 *
+	 * A block whose hover paint sits on an element inside it (a button in the block's wrapper) is eased by the root's list only
+	 * on the root, so that paint would snap. Each such element whose hover paint this instance sets takes the root's entry for
+	 * each painted property its stylesheet does not transition itself, after its stylesheet's own entries.
+	 *
+	 * @param string                          $block      Block name.
+	 * @param array<string,mixed>             $attributes The block's stored attributes.
+	 * @param array<string,array<int,string>> $trans      The root's `transition` entries per device.
+	 * @param array<int,string>               $own        Motion parts with a hover state of their own, which write their own list.
+	 * @return array<string,array<string,string>> Element selector => device => `transition` value.
+	 */
+	public static function inner_paint( string $block, array $attributes, array $trans, array $own = array() ): array {
+		static $table = null;
+		if ( null === $table ) {
+			$decoded = json_decode( (string) file_get_contents( self::HOVER_FILE ), true );
+			$table   = is_array( $decoded ) ? $decoded : array();
+		}
+		$out = array();
+		foreach ( $table[ $block ] ?? array() as $part => $spec ) {
+			if ( in_array( (string) $part, $own, true ) ) {
+				continue;
+			}
+			$painted = array();
+			foreach ( $spec['attrs'] as $name => $paint ) {
+				$value = $attributes[ $name ] ?? null;
+				if ( $paint['always'] || ( null !== $value && '' !== $value && array() !== $value ) ) {
+					$painted[ $paint['property'] ] = true;
+				}
+			}
+			$held = array_map( static fn( $entry ): string => (string) strtok( (string) $entry, ' ' ), $spec['entries'] );
+			if ( array() === $painted || in_array( 'all', $held, true ) ) {
+				continue;
+			}
+			$painted = array_diff_key( $painted, array_flip( $held ) );
+			foreach ( $trans as $tier => $entries ) {
+				$added = array_values( array_filter( $entries, static fn( $entry ): bool => isset( $painted[ (string) strtok( (string) $entry, ' ' ) ] ) ) );
+				if ( array() !== $added ) {
+					$out[ $spec['selector'] ][ $tier ] = implode( ', ', array_merge( $spec['entries'], $added ) );
+				}
+			}
+		}
+		return $out;
+	}
+
 	/**
 	 * The entries the stylesheet holds on one part of a block.
 	 *

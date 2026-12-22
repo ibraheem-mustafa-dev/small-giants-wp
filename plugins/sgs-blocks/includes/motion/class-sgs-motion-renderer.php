@@ -818,6 +818,7 @@ final class Sgs_Motion_Renderer {
 					'target'            => $target,
 					'attributes'        => $attrs,
 					'parent_owned'      => $owned,
+					'own_hover'         => array_keys( array_filter( $doc['elements'], static fn( $part ): bool => ! empty( $part['hover']['state'] ) ) ),
 					'match'             => $resolved['match'],
 					'in_item'           => $in_item,
 				)
