@@ -150,7 +150,7 @@
 
 .sgs-gift-order__count {
 	font-size: 0.875em;
-	opacity: 0.85;
+	color: color-mix(in srgb, currentColor 85%, transparent);
 }
 
 .sgs-gift-order__gift-only {

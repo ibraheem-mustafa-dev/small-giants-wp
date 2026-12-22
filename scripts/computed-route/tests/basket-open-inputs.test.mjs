@@ -10,6 +10,7 @@ import { partLookModeWrites } from '../lib/fill-part-look-modes.mjs';
 import { alphaPairs, oneAlpha, scrimWrites, drawerScrimBlocks } from '../lib/fill-scrim.mjs';
 import { buildLook, heightPadded } from '../lib/fill-part-look.mjs';
 import { itemSpacing } from '../lib/part-look-item-spacing.mjs';
+import { lineSetting } from '../lib/fill-item-lines.mjs';
 
 const db = openDb();
 const read = ( f ) => fs.readFileSync( new URL( `../${ f }`, import.meta.url ), 'utf8' );
@@ -189,4 +190,9 @@ test( 'MUST FAIL: the stepper\'s weight is read from its number, as its locator 
 	for ( const name of [ 'freeDeliveryText', 'itemDetail', 'itemRemove' ] ) {
 		assert.ok( parts[ name ].keepInitial.includes( 'line-height' ), `${ name } reads a normal line height as a ratio` );
 	}
+} );
+
+test( 'MUST FAIL: a block whose line the setting record accepts rather than proves (a list built by script) still has its line setting', () => {
+	assert.deepEqual( lineSetting( db, 'sgs/cart' ), { attr: 'separators', edges: false, part: 'sgs-cart__item' } );
+	assert.equal( lineSetting( db, 'sgs/hero' ), null, 'negative control: a block with no Separators support' );
 } );

@@ -55,7 +55,7 @@
 	padding: 0;
 	list-style: none;
 	font-size: 0.875em;
-	opacity: 0.8;
+	color: color-mix(in srgb, currentColor 80%, transparent);
 }
 
 :where(.sgs-order-items .sgs-order-items__price) {

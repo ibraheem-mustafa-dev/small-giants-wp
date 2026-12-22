@@ -779,7 +779,7 @@
 
 :where(.sgs-cart__panel) .sgs-cart__panel-gift-help {
 	font-size: 0.85rem;
-	opacity: 0.75;
+	color: color-mix(in srgb, currentColor 75%, transparent);
 }
 
 :where(.sgs-cart__panel) .sgs-cart__panel-gift-fields {
@@ -907,7 +907,7 @@
 	font-size: 0.7rem;
 	letter-spacing: 0.12em;
 	text-transform: uppercase;
-	opacity: 0.8;
+	color: color-mix(in srgb, currentColor 80%, transparent);
 }
 
 /* The logo form of a bag line's brand. The text rules above describe a
@@ -1219,7 +1219,7 @@
 :where(.sgs-cart__panel) .sgs-cart__panel-tax-note {
 	margin: 0;
 	font-size: 0.75rem;
-	opacity: 0.75;
+	color: color-mix(in srgb, currentColor 75%, transparent);
 }
 
 :where(.sgs-cart__panel) .sgs-cart__panel-actions {

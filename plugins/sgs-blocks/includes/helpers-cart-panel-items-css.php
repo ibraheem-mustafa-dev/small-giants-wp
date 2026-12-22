@@ -131,10 +131,6 @@ function sgs_cart_view_cart_css( array $attributes, string $p ): array {
 function sgs_cart_footer_band_css( array $attributes, string $p ): array {
 	$css   = array();
 	$css[] = sgs_text_states_css( $p . ' .sgs-cart__panel-tax-note', $attributes, array( 'base' => 'panelTaxNoteColour' ) );
-	// The note is drawn faded by default; a chosen colour is drawn at full strength, as the gift helper line is.
-	if ( '' !== sgs_colour_value( trim( (string) ( $attributes['panelTaxNoteColour'] ?? '' ) ) ) ) {
-		$css[] = $p . ' .sgs-cart__panel-tax-note{opacity:1;}';
-	}
 
 	$band  = $p . ' .sgs-cart__free-delivery';
 	$css[] = sgs_fill_states_css( $band, $attributes, array( 'base' => 'freeDeliveryBandBg' ) );

@@ -130,5 +130,11 @@
 		"find": "\"propsFrom\": { \"font-weight\": \"itemQtyNumber\" },",
 		"replace": "",
 		"why": "the stepper names no number"
+	},
+	{
+		"file": "lib/fill-item-lines.mjs",
+		"find": "( ! r.unproved || r.accepted )",
+		"replace": "! r.unproved",
+		"why": "an accepted row places no line"
 	}
 ]

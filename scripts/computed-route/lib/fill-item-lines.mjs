@@ -39,7 +39,8 @@ export function lineSetting( db, block ) {
 	if ( ! declared.length ) {
 		return null;
 	}
-	const rows = recordRows( db, block ).rows.filter( ( r ) => ! r.state && 'value' === r.kind && ! r.unproved && /::(before|after)$/.test( r.part ?? '' ) );
+	// A row the record could not prove but accepts from the blocks it was proved on (a list built by script) places the line too.
+	const rows = recordRows( db, block ).rows.filter( ( r ) => ! r.state && 'value' === r.kind && ( ! r.unproved || r.accepted ) && /::(before|after)$/.test( r.part ?? '' ) );
 	for ( const [ attr, d ] of declared ) {
 		const own = rows.find( ( r ) => r.setting === attr && [ 'border-width', 'border-style', 'border-color' ].every( ( p ) => r.props.includes( p ) ) );
 		if ( own ) {
