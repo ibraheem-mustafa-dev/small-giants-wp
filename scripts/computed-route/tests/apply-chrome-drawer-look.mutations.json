@@ -97,7 +97,7 @@
 	},
 	{
 		"file": "lib/apply-chrome-drawer-look.mjs",
-		"find": "const paint = chain.map( ground ).find( Boolean );",
+		"find": "const paint = own.map( ground ).find( Boolean );",
 		"replace": "const paint = null;",
 		"why": "a painted box's ground is dropped"
 	},

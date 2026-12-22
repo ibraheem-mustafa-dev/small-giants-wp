@@ -254,7 +254,7 @@ export async function fillSurface( o ) {
 			return;
 		}
 		// The settings the post-passes wrote from another draft element join the skeleton's decided ones: Solve keeps them (lib/fill-kept.mjs).
-		withKept( origin, keptByRef( writes, flat ) );
+		withKept( origin, keptByRef( writes, flat, nodes, refOf ) );
 		// The colours a colour setting took from the parts it reaches (lib/fill-colour-echo.mjs::withEchoes): Solve reads the same choice.
 		withEchoes( origin, echoes );
 		// FR-48-10: each entry carries the draft hash of the export it was derived from, so pairing refuses it after a re-export.

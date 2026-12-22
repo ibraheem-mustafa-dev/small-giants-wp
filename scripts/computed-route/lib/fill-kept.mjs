@@ -8,14 +8,22 @@
 //   held-band        a width wrapper's band and padding, moved onto the held children's band settings;
 //   host-sole-child  a sole child's background, padding or size, written on the host block that paints the same box;
 //   grid-cells       a draft grid of children that fill their cells, written as the host's flex row and each child's filling sizing.
+// A block's overlay stack (`draftOverlay`, lib/fill-overlay-stack.mjs) is one more: its setting holds layers the draft draws as elements
+// of their own, which Solve's pair (the block's own element) does not read, so Solve would write the block's ground alone over the stack.
 // Their writes go into the surface's origin map as `decided` settings (lib/fill-skeleton.mjs::originMap carries the skeleton's),
 // which Solve already refuses to change (solve.mjs::writeRound `owned`, lib/solve-loop-body.mjs::decidedByRef).
 export const KEPT_HOWS = [ 'part-margin', 'held-band', 'host-sole-child', 'grid-cells' ];
 
 // { ref: { setting: value } } of the settings those passes wrote, each with the value the node holds once Fill has finished
 // (a later pass may have extended it). `flat`: the tree's nodes by index; a setting the node no longer holds is left out.
-export function keptByRef( writes, flat ) {
+export function keptByRef( writes, flat, nodes = [], refOf = () => null ) {
 	const out = {};
+	for ( const rec of nodes ) {
+		const setting = rec.node?.draftOverlay?.setting;
+		const value = setting ? flat[ rec.index ]?.attributes?.[ setting ] : undefined;
+		const ref = undefined === value || null === value ? null : refOf( flat[ rec.index ] );
+		ref && ( ( out[ ref ] ??= {} )[ setting ] = structuredClone( value ) );
+	}
 	for ( const w of writes || [] ) {
 		const value = KEPT_HOWS.includes( w.how ) ? flat[ w.index ]?.attributes?.[ w.attr ] : undefined;
 		if ( undefined === value || null === value || ! w.node ) {

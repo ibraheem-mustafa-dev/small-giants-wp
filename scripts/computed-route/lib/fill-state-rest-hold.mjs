@@ -45,3 +45,31 @@ export function restHoldWrites( { node, block, target, prop, state, perWidth, re
 	const unset = ( attr ) => [ undefined, null, '' ].includes( set( attr ) );
 	return r.writes.every( ( w ) => unset( w.attr ) || same( set( w.attr ), w.value ) ) ? r.writes.filter( ( w ) => unset( w.attr ) ) : null;
 }
+
+// The inherited colour a state look passes down (a row's current or hover colour reaching its trailing arrow): calibration names the part
+// a state setting paints, not the parts inside it that show its colour, so no default look lists them. A part the draft draws at rest in
+// another colour than the painted part's state colour does not follow that colour, so it must not follow it in the clone: its own
+// resting setting holds it. Compared with the state colour, not the painted part's resting one: a current row's words are read at rest
+// from the other rows, so both read white there. { writes (the node's state writes so far), targets (the node's targets), restOf( target )
+// → the resting draft colour per width, stateOf( target, state ) → the draft's colour of the part in that state per width, draftsState( target, state ) → whether the draft declares a colour for it in that state, args (the rest of
+// restHoldWrites' argument) }. Returns [ { target, state, perWidth, writes } ].
+export function inheritedHolds( { writes, targets, restOf, stateOf, draftsState, args } ) {
+	const out = [];
+	const { cal } = args;
+	for ( const w of writes.filter( ( x ) => x.state && 'color' === x.prop && x.attr && cal?.settings?.[ x.attr ] ) ) {
+		const home = ( cal.settings[ w.attr ].slots || [ cal.settings[ w.attr ].slot ] ).filter( ( p ) => 'string' === typeof p && '' !== p ).map( LOOSE );
+		for ( const target of targets ) {
+			// The painted part above this one, on the same item: the nearest of the node's targets that the state setting paints.
+			const above = targets.filter( ( t ) => String( target.slot ).startsWith( `${ t.slot } > ` ) && home.includes( LOOSE( t.slot ) ) ).sort( ( a, b ) => b.slot.length - a.slot.length )[ 0 ];
+			const mine = above && ! draftsState( target, w.state ) ? restOf( target ) : null;
+			const theirs = mine ? stateOf( above, w.state ) : null;
+			if ( ! theirs || ! Object.keys( mine ).some( ( x ) => undefined !== theirs[ x ] && mine[ x ] !== theirs[ x ] ) || ownStateSetting( cal, target.slot, 'color', w.state ) ) {
+				continue;
+			}
+			const holds = restHoldWrites( { ...args, target, prop: 'color', state: w.state, perWidth: mine, restValue: args.restValueOf?.( target ) } );
+			holds?.length && out.push( { target, state: w.state, perWidth: mine, writes: holds } );
+			holds?.forEach( ( h ) => args.taken.set( h.attr, h.value ) );
+		}
+	}
+	return out;
+}

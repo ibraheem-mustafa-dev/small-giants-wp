@@ -69,17 +69,26 @@ export function readFailureRows( { reads, nodes, flat, refOf } ) {
 // the last node listing a placeholder is the one that draws it. These are pictures the client supplies later: the block
 // gets no picture. nodes: lib/fill-skeleton.mjs::skeletonNodes; flat[index]: the tree node; refOf: its ref.
 export function emptyPictureRows( { reads, nodes, flat, refOf } ) {
-	const at = reads?.widths?.[ 1440 ] || {};
 	const out = new Map();
-	for ( const n of nodes ) {
-		for ( const p of at[ `${ n.index }:` ]?.emptyPictures || [] ) {
-			const key = p.id || `placeholder:${ p.placeholder }`;
-			out.delete( key );
-			out.set( key, { node: refOf( flat[ n.index ] ), block: n.name, id: p.id, placeholder: p.placeholder } );
+	for ( const w of widestFirst( reads ) ) {
+		const here = new Map();
+		for ( const n of nodes ) {
+			for ( const p of reads.widths[ w ][ `${ n.index }:` ]?.emptyPictures || [] ) {
+				const key = p.id || `placeholder:${ p.placeholder }`;
+				here.delete( key );
+				here.set( key, { node: refOf( flat[ n.index ] ), block: n.name, id: p.id, placeholder: p.placeholder } );
+			}
 		}
+		here.forEach( ( row, key ) => out.has( key ) || out.set( key, row ) );
 	}
 	return [ ...out.values() ];
 }
+
+// The read widths, widest first. A surface the draft draws only below the desktop width (a drawer) has nothing at 1440, so a fact read
+// off an element is taken from the widest width that holds it.
+export const widestFirst = ( reads ) => Object.keys( reads?.widths || {} ).sort( ( a, b ) => Number( b ) - Number( a ) );
+// `key` of target `id`'s read at the widest width that holds one, or undefined.
+export const widestRead = ( reads, id, key ) => widestFirst( reads ).map( ( w ) => reads.widths[ w ]?.[ id ]?.[ key ] ).find( Boolean );
 
 const isObj = ( v ) => v && 'object' === typeof v && ! Array.isArray( v );
 

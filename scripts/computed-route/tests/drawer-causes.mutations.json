@@ -1,0 +1,11 @@
+[
+	{ "file": "lib/fill-report.mjs", "find": "for ( const w of widestFirst( reads ) ) {", "replace": "for ( const w of [ 1440 ].filter( ( x ) => reads.widths[ x ] ) ) {", "why": "a placeholder drawn only below the desktop width is lost" },
+	{ "file": "lib/fill-inherit-pin.mjs", "find": "h === read || read.startsWith( `${ h } > ` )", "replace": "h === read", "why": "a setting written from the words inside its part pins nothing" },
+	{ "file": "lib/fill-inherit-pin.mjs", "find": "h === read || read.startsWith( `${ h } > ` )", "replace": "true", "why": "a write read outside the painted part passes its value on" },
+	{ "file": "lib/fill-state-rest-hold.mjs", "find": "const theirs = mine ? stateOf( above, w.state ) : null;", "replace": "const theirs = mine ? restOf( above ) : null;", "why": "a current row's words, read at rest from the other rows, hide the arrow's own colour" },
+	{ "file": "lib/fill-state-rest-hold.mjs", "find": "above && ! draftsState( target, w.state ) ? restOf( target ) : null", "replace": "above ? restOf( target ) : null", "why": "a part whose state colour the draft declares is held at rest" },
+	{ "file": "lib/fill-state-rest-hold.mjs", "find": "mine[ x ] !== theirs[ x ]", "replace": "true", "why": "a part in the row's own colour is held" },
+	{ "file": "lib/apply-chrome-drawer-look.mjs", "find": "const own = chain.filter( ( e ) => ! carried.has( templateOf( e.key ) ) );", "replace": "const own = chain;", "why": "the body pads what the drawer version already draws" },
+	{ "file": "lib/apply-chrome-data.mjs", "find": "entry?.drawerTwin && walk(", "replace": "false && walk(", "why": "no version is known to carry anything" },
+	{ "file": "lib/fill-kept.mjs", "find": "const setting = rec.node?.draftOverlay?.setting;", "replace": "const setting = undefined;", "why": "Solve writes the host's ground over its stacked overlay" }
+]

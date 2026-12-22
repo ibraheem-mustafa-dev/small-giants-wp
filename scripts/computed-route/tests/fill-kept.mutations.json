@@ -37,7 +37,7 @@
 	},
 	{
 		"file": "fill.mjs",
-		"find": "withKept( origin, keptByRef( writes, flat ) );",
+		"find": "withKept( origin, keptByRef( writes, flat, nodes, refOf ) );",
 		"replace": "",
 		"why": "Fill never hands its kept writes to the origin map"
 	}

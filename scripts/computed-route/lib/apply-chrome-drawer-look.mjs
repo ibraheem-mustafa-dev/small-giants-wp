@@ -441,7 +441,9 @@ export function drawerLook( { panelCopy, tree, nodes, panel, snapshot, records =
 // shell paints; the drawer menu draws that stretch as its sub-list (`__submenu`) and the mega item's body (`__mega-body`), which
 // paint the menu's sub-list ground and default padding unless told. The sub-list takes the chain's ground (none paints one:
 // transparent) and no padding, and the body the chain's padding summed side by side, so the shell sits where the draft's does.
-export function drawerBody( { panelCopy, tree } ) {
+// `carried`: the draft template numbers a drawer-only version of a panel draws itself (lib/mega-drawer-version.mjs): a box of the chain
+// that version holds is printed inside the body, so the body adds neither its ground nor its padding again.
+export function drawerBody( { panelCopy, tree, carried = new Set() } ) {
 	const { byKey, below } = tree;
 	const shell = below( panelCopy ).find( ground );
 	const looped = ( e ) => 'sc-for' === ( e.membership ?? [] ).at( -1 )?.kind;
@@ -453,9 +455,10 @@ export function drawerBody( { panelCopy, tree } ) {
 	if ( ! x || ! chain.length ) {
 		return [];
 	}
-	const paint = chain.map( ground ).find( Boolean );
+	const own = chain.filter( ( e ) => ! carried.has( templateOf( e.key ) ) );
+	const paint = own.map( ground ).find( Boolean );
 	// A side summed in px; a side some box pads in another unit has no sum.
-	const sums = SIDES.map( ( s ) => chain.map( ( e ) => px( e.resolved?.[ AT ]?.[ `padding-${ s }` ] ?? '0px' ) ).reduce( ( t, n ) => ( null == t || null == n ? null : t + n ), 0 ) );
+	const sums = SIDES.map( ( s ) => own.map( ( e ) => px( e.resolved?.[ AT ]?.[ `padding-${ s }` ] ?? '0px' ) ).reduce( ( t, n ) => ( null == t || null == n ? null : t + n ), 0 ) );
 	const what = `${ chain.at( -1 ).key } to ${ chain[ 0 ].key }, between the row ${ x.key } and the shell ${ shell.key }`;
 	const out = [];
 	if ( ! paint?.image ) {
@@ -468,6 +471,9 @@ export function drawerBody( { panelCopy, tree } ) {
 	return out;
 }
 
+// The template number of a draft element key (`Root/135#2` -> "135").
+const templateOf = ( key ) => /\/(\d+)#\d+$/.exec( String( key ) )?.[ 1 ] ?? null;
+
 // The drawer menu's sub-list and mega body, read from the drawer skeleton's first panel copy (every row's panel is one template).
 function drawerBodyRule( ctx ) {
 	const nodes = ctx.skeleton?.find( ( s ) => s.nodes.some( ( n ) => 'sgs/nav-drawer' === n.b ) )?.nodes;
@@ -477,7 +483,7 @@ function drawerBodyRule( ctx ) {
 	if ( ! panelCopy ) {
 		return [];
 	}
-	return drawerBody( { panelCopy, tree } ).map( ( [ attr, value, what ] ) => settle( { prop: attr, why: `${ ctx.target.tpl } the draft's drawer row paints ${ attr } ${ JSON.stringify( value ) } (${ what })`, saved: ctx.saved, writes: [ { attr, value: 'submenuBg' === attr ? ( colourValue( value, ctx.snapshot ) ?? value ) : value } ] } ) );
+	return drawerBody( { panelCopy, tree, carried: ctx.clientData?.drawerCarried } ).map( ( [ attr, value, what ] ) => settle( { prop: attr, why: `${ ctx.target.tpl } the draft's drawer row paints ${ attr } ${ JSON.stringify( value ) } (${ what })`, saved: ctx.saved, writes: [ { attr, value: 'submenuBg' === attr ? ( colourValue( value, ctx.snapshot ) ?? value ) : value } ] } ) );
 }
 
 // The drawer skeleton's node for the panel a mega surface owns, and the draft's drawer copy of it: { nodes, panel, tree, order,

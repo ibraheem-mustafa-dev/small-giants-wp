@@ -96,7 +96,10 @@ export function settingPins( { writes, nodes, flat, reads, calFor, written = nul
 		const c = cal?.settings?.[ w.attr ];
 		const home = new Set( ( c?.slots || [ c?.slot ] ).filter( ( p ) => p ).map( LOOSE ) );
 		const from = rec.targets.find( ( t ) => t.slot === w.slot );
-		if ( ! c || c.state || ! from || ! home.has( LOOSE( w.slot ) ) ) {
+		// The write was read on the part it paints, or on a part inside it (a link's font read on its words): either way the painted part
+		// passes the value to everything inside it.
+		const read = LOOSE( w.slot );
+		if ( ! c || c.state || ! from || ! [ ...home ].some( ( h ) => h === read || read.startsWith( `${ h } > ` ) ) ) {
 			continue;
 		}
 		const prop = canonicalName( w.prop );

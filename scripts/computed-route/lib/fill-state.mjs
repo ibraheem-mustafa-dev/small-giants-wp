@@ -42,7 +42,7 @@ import { loadMotionSchema } from './motion-schema.mjs';
 import { tokenTypes, clientTokens } from './motion-tokens.mjs';
 import { paintOnlyLayer } from './fill-motion-element.mjs';
 import { exactHome } from './fill-part-pairing.mjs';
-import { restHoldWrites } from './fill-state-rest-hold.mjs';
+import { restHoldWrites, inheritedHolds } from './fill-state-rest-hold.mjs';
 import { stateDrafts, ancestorLook, ancestorHolds, motionHolds } from './fill-state-reach.mjs';
 import { presetHoverLook, hoverCover } from './fill-hover-cover.mjs';
 import { currentIndicatorWrites } from './fill-current-indicator.mjs';
@@ -643,6 +643,14 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 			const hovered = currentHoverRows( { ref, rec, target, cal, drafts: stateDrafts( reads, target.id ), rest: restingOf( reads, target.id ), taken, gap: stateGap( CURRENT_HOVER, held ) ?? '' } );
 			out.unmapped.push( ...hovered.unmapped );
 			out.held.push( ...hovered.held );
+		}
+		// A part showing a painted part's colour by inheritance, which the draft draws in a resting colour of its own, keeps it through
+		// that part's state (lib/fill-state-rest-hold.mjs::inheritedHolds).
+		for ( const held of inheritedHolds( { writes: out.writes.filter( ( w ) => ref === w.node ), targets: rec.targets, restOf: ( t ) => restingOf( reads, t.id ).color, stateOf: ( t, state ) => [ ...stateDrafts( reads, t.id ).values() ].find( ( d ) => d.state === state && ! d.pseudo && 'color' === d.prop )?.perWidth, draftsState: ( t, state ) => [ ...stateDrafts( reads, t.id ).values() ].some( ( d ) => d.state === state && ! d.pseudo && 'color' === d.prop ), args: { node, block: rec.name, restValueOf: ( t ) => restValue( reads, t.id, 'color' ), siblings: stateContext( reads, rec.targets[ 0 ].id ).siblings, cal, db, snapshot, taken } } ) ) {
+			for ( const w of held.writes ) {
+				const { before, after } = setAttr( node, w );
+				out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: held.target.slot, prop: 'color', state: held.state, attr: w.attr, before, after, widths: READ_WIDTHS.filter( ( x ) => undefined !== held.perWidth[ x ] ), how: 'fill-state-hold-rest', hold: `${ rec.name } passes a ${ held.state } colour down to this part and the draft draws it in its own resting colour: its own resting setting holds it` } );
+			}
 		}
 		out.writes.push( ...holdAbsentLayers( { node, ref, rec, cal, interaction, reads, taken } ).writes );
 	}

@@ -62,5 +62,5 @@ test( 'MUST FAIL: kept settings join the origin map beside the skeleton\'s decid
 	fs.writeFileSync( path.join( repo, 'sites', 'c', 'build', 'header.origin.json' ), JSON.stringify( origin ) );
 	assert.deepEqual( decidedByRef( { repo, client: 'c', surface: 'header' } )[ 'cr-ref-h-4' ], { burgerSize: 22, margin: MARGIN } );
 	fs.rmSync( repo, { recursive: true, force: true } );
-	assert.match( fs.readFileSync( new URL( '../fill.mjs', import.meta.url ), 'utf8' ), /withKept\( origin, keptByRef\( writes, flat \) \);/, 'fill.mjs hands its writes to the origin map it writes' );
+	assert.match( fs.readFileSync( new URL( '../fill.mjs', import.meta.url ), 'utf8' ), /withKept\( origin, keptByRef\( writes, flat, nodes, refOf \) \);/, 'fill.mjs hands its writes to the origin map it writes' );
 } );

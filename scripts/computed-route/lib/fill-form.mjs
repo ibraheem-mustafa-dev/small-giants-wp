@@ -21,6 +21,7 @@
 // `submitLabel`, `sendingLabel`, button icon (`navIcon`, its size, stroke width and gap) and, for a button that is a direct child of the form, `submitAlign` (from where its box sits in its draft parent: lib/form-submit-align.mjs); its look reaches the form's submit settings through
 // the part pairing at the submit-button slot. No `sgs/button` with `isSubmit` is written for a form's submit. A linked reference block (a page's `sgs/form` with `formIsLinked`) renders the
 // saved post's blocks and ignores its own settings, so nothing on it or inside it is written.
+import { widestRead, widestFirst } from './fill-report.mjs';
 import { prefillParams } from './skeleton-form-prefill.mjs';
 import { promptOf } from './fill-form-prompt.mjs';
 import fs from 'node:fs';
@@ -344,7 +345,7 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 		const target = rec.targets.find( ( t ) => '' === t.slot );
 		// A file field's root is a wrapper round its label and its one input: the control is read at that input's own part. Only a
 		// file input stands for its wrapper: a radio or checkbox group has several controls, and one of them is not the group.
-		const own = ( t ) => reads.widths?.[ 1440 ]?.[ t.id ]?.form;
+		const own = ( t ) => widestRead( reads, t.id, 'form' );
 		const controls = target && ! own( target ) ? rec.targets.filter( ( t ) => t.slot && ! String( t.slot ).startsWith( '>' ) && [ 'input', 'select', 'textarea' ].includes( own( t )?.tag ) ) : [];
 		const inner = 1 === controls.length && 'file' === own( controls[ 0 ] ).type ? controls[ 0 ] : null;
 		const el = target ? own( target ) || ( inner ? own( inner ) : null ) : null;
@@ -407,7 +408,7 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 			// A multi-step form's Next button, which the form block also prints as its Submit, holds it when the draft has no separate Submit.
 			const iconSlot = node.draftChrome?.submitSlot ?? node.draftChrome?.nextSlot;
 			const submitTarget = iconSlot ? rec.targets.find( ( t ) => t.slot === iconSlot ) : null;
-			submitTarget && take( submitIconWrites( { snap: reads.widths?.[ 1440 ]?.[ submitTarget.id ], attributes: node.attributes || {}, def: defOf } ) );
+			submitTarget && take( submitIconWrites( { snap: widestFirst( reads ).map( ( w ) => reads.widths[ w ]?.[ submitTarget.id ] ).find( Boolean ), attributes: node.attributes || {}, def: defOf } ) );
 		} else if ( 'sgs/form-step' === rec.name && steps[ form.stepNo ] ) {
 			apply( out, node, ref, rec, { attr: 'label', value: steps[ form.stepNo++ ].label, merge: 'replace' } );
 		} else if ( 'sgs/form-review' === rec.name && review?.intro ) {

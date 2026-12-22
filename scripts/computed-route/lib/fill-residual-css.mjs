@@ -29,6 +29,7 @@
 // Values per width follow the width ladder's ranges (lib/fill-width-ladder.mjs::widthSpans: the sweep's threshold, snapped to
 // a tier); a value the snapshot carries as a token is written as that token's reference (a palette colour, a font family, a
 // font size or spacing preset of the same px).
+import { widestFirst } from './fill-report.mjs';
 import { ownedBySetting, paintedByHeld, heldStatesFor } from './fill-residual-owned.mjs';
 import { textHome, textLeak, textOpen } from './fill-text-home.mjs';
 import { statesInitialOnly } from './fill-part-pairing.mjs';
@@ -841,7 +842,8 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			// does (Fill wrote it, on whichever part calibration placed it) holds the row; a rule would repeat or fight it.
 			const heldBy = ALIGN.test( prop ) ? candidates( db, rec.name, prop, state ).find( ( c ) => {
 				const v = node.attributes?.[ c.attr_name ];
-				const ctx = { display: String( reads.widths?.[ 1440 ]?.[ target.id ]?.layoutDisplay || reads.widths?.[ 1440 ]?.[ target.id ]?.styles?.display || '' ) };
+				const drawnSnap = widestFirst( reads ).map( ( x ) => reads.widths[ x ]?.[ target.id ] ).find( Boolean );
+				const ctx = { display: String( drawnSnap?.layoutDisplay || drawnSnap?.styles?.display || '' ) };
 				return 'string' === typeof v && '' !== v && Object.values( statedValues( row ) ).every( ( x ) => effectOf( prop, x, ctx ) === effectOf( prop, v, ctx ) );
 			} ) : null;
 			if ( heldBy ) {
