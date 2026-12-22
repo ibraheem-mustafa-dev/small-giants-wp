@@ -20,10 +20,10 @@
  * tier that is not pinned needs no reset. Unset everywhere (the default `{}`)
  * emits nothing.
  *
- * The padding on the pinned edge is the container's own padding for that tier
- * (per-side cascade: mobile, then tablet, then desktop) plus `env(safe-area-inset-*)`. The wrapper prints
- * its tablet and mobile padding `!important` at (0,1,0), so the pinned rule is
- * `!important` at (0,2,0) to carry the inset on top of it.
+ * The padding on the pinned edge is the inset alone: sgs/container declares
+ * `contentWidth`, so its own `padding` paints the content band inside the
+ * pinned element (SGS_Container_Wrapper), and repeating it here would pad the
+ * edge twice. The rule is `!important` at (0,2,0), over the wrapper's tier rules.
  *
  * @package SGS\Blocks
  */
@@ -42,31 +42,6 @@ if ( ! function_exists( 'sgs_container_pin_edge_values' ) ) {
 	 */
 	function sgs_container_pin_edge_values(): array {
 		return array( 'none', 'top', 'bottom' );
-	}
-}
-
-if ( ! function_exists( 'sgs_container_pin_edge_padding' ) ) {
-	/**
-	 * The container's padding on one side at one tier, cascading per side from
-	 * the narrower tier up to desktop.
-	 *
-	 * @param array  $attributes Block attributes.
-	 * @param string $tier       desktop | tablet | mobile.
-	 * @param string $side       top | bottom.
-	 * @return string A CSS length, or '' when no padding is set on that side.
-	 */
-	function sgs_container_pin_edge_padding( array $attributes, string $tier, string $side ): string {
-		$tiers = sgs_responsive_normalise_object( $attributes['padding'] ?? null, true );
-		$order = array( 'mobile', 'tablet', 'desktop' );
-		$start = array_search( $tier, $order, true );
-		foreach ( array_slice( $order, false === $start ? 2 : (int) $start ) as $step ) {
-			$box   = is_array( $tiers[ $step ] ?? null ) ? $tiers[ $step ] : array();
-			$value = sgs_container_scroll_row_length( $box[ $side ] ?? '' );
-			if ( '' !== $value ) {
-				return $value;
-			}
-		}
-		return '';
 	}
 }
 
@@ -110,20 +85,18 @@ if ( ! function_exists( 'sgs_container_pin_edge_css' ) ) {
 			if ( ! in_array( $edge, array( 'top', 'bottom' ), true ) ) {
 				continue;
 			}
-			$pad    = sgs_container_pin_edge_padding( $attributes, $tier, $edge );
 			$offset = 'top' === $edge ? sgs_container_pin_below_header_offset( $attributes, $tier ) : '';
-			$key    = (string) json_encode( array( $edge, $pad, $offset ) );
+			$key    = (string) json_encode( array( $edge, $offset ) );
 
 			$groups[ $key ][] = $tier;
 		}
 
 		$css = '';
 		foreach ( $groups as $key => $tiers ) {
-			list( $edge, $pad, $offset ) = json_decode( $key, true );
+			list( $edge, $offset ) = json_decode( $key, true );
 
 			$inset = 'env(safe-area-inset-' . $edge . ', 0px)';
-			$rules = $selector . '{position:sticky;' . $edge . ':0;z-index:2;padding-' . $edge . ':'
-				. ( '' !== $pad ? 'calc(' . $pad . ' + ' . $inset . ')' : $inset ) . ' !important;}';
+			$rules = $selector . '{position:sticky;' . $edge . ':0;z-index:2;padding-' . $edge . ':' . $inset . ' !important;}';
 			if ( '' !== $offset ) {
 				$rules .= $selector . ':not(dialog *,[role="dialog"] *,[popover] *){top:calc(var(--sgs-header-height,0px) + ' . $offset . ');}';
 			}

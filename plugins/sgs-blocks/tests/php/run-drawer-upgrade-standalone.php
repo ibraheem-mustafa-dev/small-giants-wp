@@ -67,7 +67,8 @@ $css = sgs_container_pin_edge_css(
 	)
 );
 ok( 0 === strpos( $css, '@media (max-width:767.98px){' ), 'pin: mobile-only bottom sits inside the mobile query only' );
-ok( false !== strpos( $css, 'position:sticky;bottom:0;z-index:2;padding-bottom:calc(16px + env(safe-area-inset-bottom, 0px)) !important;' ), 'pin: bottom sticks at 0, sits above siblings and adds the safe area to the cascaded padding' );
+ok( false !== strpos( $css, 'position:sticky;bottom:0;z-index:2;padding-bottom:env(safe-area-inset-bottom, 0px) !important;' ), 'pin: bottom sticks at 0, sits above siblings and pads by the safe area' );
+ok( false === strpos( $css, '16px' ), 'pin: the container padding, painted on the content band, is not repeated on the pinned element' );
 $css = sgs_container_pin_edge_css( $sel, array( 'pinEdge' => array( 'desktop' => 'top' ) ) );
 ok( 0 === strpos( $css, $sel . '{position:sticky;top:0;' ) && false !== strpos( $css, 'padding-top:env(safe-area-inset-top, 0px) !important' ), 'pin: top on every device needs no media query and pads by the top inset' );
 $css = sgs_container_pin_edge_css(
