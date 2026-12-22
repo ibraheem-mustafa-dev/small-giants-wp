@@ -160,5 +160,11 @@
 		"find": "'switched-on' === r.kind && ",
 		"replace": "",
 		"why": "any sibling setting on the element counts as dropping the default"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "...( p.sameAs ? flags( p.sameAs, seen ) : [] ) ];",
+		"replace": "];",
+		"why": "a second spelling reads the part without its flags"
 	}
 ]

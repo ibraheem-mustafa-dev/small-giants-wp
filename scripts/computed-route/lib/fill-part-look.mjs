@@ -136,6 +136,24 @@ function typedCross( s ) {
 	return fit ? { size: fit.size, line: round( line ) } : null;
 }
 
+// A locator that stands for another part (`sameAs`: a second spelling of one element, which the database's typography and colour rows
+// name differently) reads the same element, so it also reads it the same way: the lists of properties the live block paints beyond the
+// CSS initial (`keepInitial`) are joined. Returns the parts with those lists carried.
+export function sharedReadFlags( parts ) {
+	const flags = ( name, seen = new Set() ) => {
+		const p = parts[ name ];
+		if ( ! p || seen.has( name ) ) {
+			return [];
+		}
+		seen.add( name );
+		return [ ...( p.keepInitial || [] ), ...( p.sameAs ? flags( p.sameAs, seen ) : [] ) ];
+	};
+	return Object.fromEntries( Object.entries( parts ).map( ( [ name, p ] ) => {
+		const keep = p.sameAs ? [ ...new Set( flags( name ) ) ] : [];
+		return [ name, keep.length ? { ...p, keepInitial: keep } : p ];
+	} ) );
+}
+
 // The copies of a part with the space its next sibling's own top margin adds below it (`next:space`, lib/fill-part-look-page.mjs) in its
 // bottom margin, where it has a bottom margin of its own to extend and `unheld( the sibling's key )` says no setting holds the sibling's.
 export function spacedBelow( instances, unheld ) {

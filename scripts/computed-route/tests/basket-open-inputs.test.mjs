@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import { openDb } from '../lib/db.mjs';
 import { partLookModeWrites } from '../lib/fill-part-look-modes.mjs';
 import { alphaPairs, oneAlpha, scrimWrites, drawerScrimBlocks } from '../lib/fill-scrim.mjs';
-import { buildLook, heightPadded, spacedBelow } from '../lib/fill-part-look.mjs';
+import { buildLook, heightPadded, sharedReadFlags, spacedBelow } from '../lib/fill-part-look.mjs';
 import { partResolver } from '../lib/part-look-resolve.mjs';
 import { itemSpacing } from '../lib/part-look-item-spacing.mjs';
 import { lineSetting } from '../lib/fill-item-lines.mjs';
@@ -224,4 +224,20 @@ test( 'MUST FAIL: a tap area equal to the default is still written where the cro
 		resolver: { holds: () => true, switchedOffBy: resolver.switchedOffBy, resolve: () => null, paintsOwn: () => false },
 	} );
 	assert.deepEqual( got.writes.map( ( w ) => [ w.attr, w.value ] ), [ [ 'closeSize', '44px' ] ] );
+} );
+
+test( 'MUST FAIL: every second spelling of a part reads it as the part is read (all locator groups)', () => {
+	let aliases = 0;
+	for ( const group of Object.values( locators ) ) {
+		const shared = sharedReadFlags( group.parts || {} );
+		for ( const [ name, p ] of Object.entries( group.parts || {} ) ) {
+			const target = p.sameAs ? shared[ p.sameAs ] : null;
+			for ( const property of target?.keepInitial || [] ) {
+				aliases++;
+				assert.ok( shared[ name ].keepInitial?.includes( property ), `${ name } reads ${ property } as ${ p.sameAs } does` );
+			}
+		}
+	}
+	assert.ok( aliases >= 3 );
+	assert.deepEqual( sharedReadFlags( { a: { keepInitial: [ 'line-height' ] }, b: { from: 'page' } } ).b, { from: 'page' }, 'a part that stands for no other is left (negative control)' );
 } );
