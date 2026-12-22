@@ -115,7 +115,7 @@
 	},
 	{
 		"file": "lib/sweep-visible.mjs",
-		"find": "list = list.filter( ( el ) => ( seen.has( el ) ? seen.get( el ) !== ownText( el ) : ! signs.has( signature( el ) ) ) );",
+		"find": "list = list.filter( ( el ) => ( seen.has( el ) ? seen.get( el ) !== said( el ) : ! signs.has( signature( el ) ) ) );",
 		"replace": "",
 		"why": "what was shown before the state counts as its own"
 	},
@@ -133,7 +133,7 @@
 	},
 	{
 		"file": "lib/sweep-visible.mjs",
-		"find": "apart( d.drawing, l.drawing ) > DRAWN_APART",
+		"find": "drawnApart( d.drawing, l.drawing ) > DRAWN_APART",
 		"replace": "false",
 		"why": "another shape of one size passes"
 	},

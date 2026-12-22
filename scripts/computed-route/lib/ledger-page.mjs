@@ -232,7 +232,7 @@ export async function readPage( browser, url, width, items, { settleMs = 1500, h
 				const fit = async () => page.evaluate( dimFitInPage, [ before.toString( 'base64' ), ( await page.screenshot() ).toString( 'base64' ), drawnBoxes( seen ) ] );
 				// A state that scrolled the page put other places under the screen: no dimming can be read from it, and none is drawn unless it newly covers the view.
 				const scrolled = act && scrolledFrom !== await page.evaluate( () => scrollY ) && ! seen.things.some( ( t ) => t.box.w * t.box.h >= 0.9 * width * height );
-				const dim = act && before && ! scrolled ? await fit().catch( fit ) : null;
+				const dim = act && before && ! scrolled ? await fit().catch( fit ).catch( fit ) : null;
 				const pictures = seen.things.filter( ( t ) => t.picture && ! t.picture.inHolder );
 				// Each picture is photographed where it stands, brought into view: a picture of the whole page lays a fixed or scrolling panel out again.
 				for ( const t of pictures ) {
