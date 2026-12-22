@@ -4,6 +4,31 @@ Working record for Front H, surface 2 (the header group on Indus, Eye Care and M
 
 Terms: **Fill** reads the draft and writes settings; **Solve** compares and corrects; **Apply** writes movement, hover states and shared looks. The clone must be opened at `http://localhost:8179` (Indus), not `127.0.0.1`, or inner pages lose fonts and scripts.
 
+## Corrections after Bean's questions (22 December, 23:15; these replace the rows below where they differ)
+
+Evidence: `E:/sgs-tmp/r7/q*/report.md`, my checks in `E:/sgs-tmp/r7/CHECKED.md`. Nothing here is built.
+
+| Item | Corrected cause | Corrected fix | Tried |
+|---|---|---|---|
+| 1 | `mega-drawer-copy.mjs::separateCode` and `mega-drawer-version.mjs::drawerCopyVersion` ask whether the draft wrote separate code, and `markVersions` copies the whole panel | Pair bar and drawer parts by link, text and image; copy only a part no setting can restyle; all four menus together, plus generated menus and a rename test. Sectors title beside arrow: per-device `gridTemplateColumns` | Grid only |
+| 3 | `:focus:not(:focus-visible)` reset (`09399f6da`) outlived the theme style it cancelled (removed in `8aa7274ef`) | Delete it in both menu blocks and `sgs/button` | Yes |
+| 5, 6 | `ancestorHover` drops the driving card; about ten places decide a hover's trigger; the hover layer has no resting opacity | One `hover-driver` function for Fill and Apply, a check refusing a second copy, `restOpacity` | Driver yes, opacity no |
+| 7 | `read-logic.mjs::resolveInPage` keeps distinct values only, at most 8; `holeValue` reads them by card number | Record positions; refuse a record without them. Not cured: Eye Care's repeated product card, read from its first copy only | Reader and pick rule |
+| 9 | The underline measures from a copied variable; the step rule reaches only items with no arrow | One box per item owns the padding, the line copies it, the route's rule targets that box | Yes, click area on arrow items not tried |
+| 10 | Each part has its own state list | State decided once per item; a part may still take its own colour (item 14 needs it); generated state matrix check. Changes approved Indus | Desktop bar only |
+| 12 | `apply-stray.mjs::strayHovers` removes the hold Fill wrote on purpose, taking "unset" to mean "inherit" | Remove only where the block paints nothing on hover. The approved site saves the same `colourTextHover` on all four buttons. No Link style | Replayed |
+| 13 | `itemCardHover` rewrote a shadow Fill had saved whole, guessed `shadowColourHover` (gallery: `shadowHoverColour`) and dropped the colour | Leave a whole saved shadow alone; use `shadowColourAttr` where one must be written | No |
+| 14 | In the draft the line means "open", not "hover" | An open colour for the line (new setting) | Yes |
+| 16 | Only the shown wording is recorded | List every wording condition, force both sides (intake already forces draft states: `intake-defects-force.mjs`, `intake-defects-keys.mjs`), report what has no setting | Both sentences on two shops; their look still needed a per-shop recipe |
+| 17 | The add route only knows "add" | Replace in one request, one pair set aside first | In memory |
+| 19 | `normalKeywords` and `fill-part-look-page.mjs::normalRatio` write the browser's "normal" over a line height the block derives from the badge size | The block marks the badge's line height as its own (`ownsCss` exists) and both writers respect it, whether or not a size is saved | No |
+| 20 | `itemSpacing` folds the row padding into 20px and 33px (right); `partCssWrites` writes the padding again | A used value is marked and skipped | Effect only |
+| 21 | Part-look saves computed values outside 21 size properties | Use Fill's declared-value reader | No |
+| 22 | No base rule for text boxes | `:where(textarea)` rule in `utilities.css` plus a check; the drawer takes `sgs/gift-order` in the planned extras area (Spec 27 FR-30-17) with its own help text and limit 200 | Rule yes |
+| 23 | Toast requested on every shop with no switch; the route finds add buttons by function name | Press the draft's button; write `autoOpenDrawerOnAdd` and a new message switch | Press yes |
+
+Shared cause of 12, 13, 19 and 20: a step writes without reading what an earlier step recorded or what the block already does, and 2,883 of 3,209 late writes have no page check. Rule: a late change to an existing value reads why it was written and passes a before-and-after check, or is refused.
+
 ## 1. Why Bean found these and the checks did not
 
 | Check | Fault | What it let through |
