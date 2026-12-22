@@ -1,11 +1,9 @@
 /**
  * SGS Nav Drawer — editor stylesheet.
  *
- * In the editor the drawer is a COLLAPSED summary strip by default, expanded by an
- * explicit "Preview drawer open" toggle in the inspector — the same shape
- * core/navigation uses for its overlay (collapsed in both style.scss and
- * editor.scss, opened by an explicit control, deliberately NOT gated on isSelected
- * so the canvas does not reflow as the operator moves between blocks).
+ * In the editor the drawer starts OPEN, and the "Preview drawer open" toggle in the
+ * inspector folds it to a summary strip. Deliberately NOT gated on isSelected, so the
+ * canvas does not reflow as the operator moves between blocks.
  *
  * It is a styled <div> shell rather than the real <dialog>: a closed <dialog>
  * cannot host an editable InnerBlocks region, and ServerSideRender cannot host
@@ -36,7 +34,7 @@
 	overflow-y: auto;
 }
 
-/* Collapsed (default): a summary strip. The body is hidden, never unmounted, so
+/* Collapsed (the toggle is off): a summary strip. The body is hidden, never unmounted, so
    the drawer's children survive untouched and stay reachable in List View. */
 .wp-block-sgs-nav-drawer.sgs-nav-drawer__editor--collapsed {
 	min-height: 0;

@@ -54,7 +54,7 @@ const ROOT = 'sgs/nav-drawer';
 const floatingCard = {
 	name: 'sgs/drawer-floating',
 	keywords: [ 'featured' ],
-	content: `<!-- wp:sgs/nav-drawer {"closeStyle":"corner","anchor":{"x":"right"},"panelSize":{"width":"420px"}} -->
+	content: `<!-- wp:sgs/nav-drawer {"closeStyle":"corner","panelPosition":{"x":"right"},"panelSize":{"width":"420px"}} -->
 <!-- wp:sgs/nav-drawer-menu {"listColumns":{"desktop":1},"itemFontSize":"18px"} /-->
 <!-- /wp:sgs/nav-drawer -->`,
 };
@@ -82,7 +82,7 @@ const drawerSchema = {
 	closeStyle: { type: 'string', default: 'corner' },
 	drawerBg: { type: 'string', default: 'canvas' },
 	drawerAlign: { type: 'string', default: 'centre' },
-	anchor: { type: 'object', default: { x: 'left' } },
+	panelPosition: { type: 'object', default: { x: 'left' } },
 	panelSize: { type: 'object', default: { width: '320px' } },
 	ariaLabel: { type: 'string', default: '' },
 	drawerRef: { type: 'string', default: '' },
@@ -104,8 +104,8 @@ equal( 'self-closing child captured', parsedFloating[ 0 ].innerBlocks.map( ( b )
 	'sgs/nav-drawer-menu',
 ] );
 equal( 'explicit attrs only', Object.keys( parsedFloating[ 0 ].attrs ).sort(), [
-	'anchor',
 	'closeStyle',
+	'panelPosition',
 	'panelSize',
 ] );
 equal( 'core shorthand namespaced', parseExplicitBlocks( '<!-- wp:paragraph /-->' )[ 0 ].name, 'core/paragraph' );
@@ -122,10 +122,10 @@ equal(
 console.log( '\nOwned-key union' );
 const ownedRoot = collectOwnedKeys( qualifying, ROOT );
 equal( 'root union across all looks', ownedRoot, [
-	'anchor',
 	'closeStyle',
 	'drawerAlign',
 	'drawerBg',
+	'panelPosition',
 	'panelSize',
 ] );
 check( 'metadata is never owned', ! ownedRoot.includes( 'metadata' ) );
@@ -155,14 +155,14 @@ const explicitTwoColumn = findExplicitRoot( parseExplicitBlocks( twoColumn.conte
 const patch = buildOwnedAttributes( ownedRoot, explicitTwoColumn, drawerSchema );
 equal( 'explicit value wins', patch.closeStyle, 'bar' );
 equal( 'explicit value wins (drawerBg)', patch.drawerBg, 'surface' );
-equal( 'unset owned key falls back to the declared default', patch.anchor, { x: 'left' } );
+equal( 'unset owned key falls back to the declared default', patch.panelPosition, { x: 'left' } );
 equal( 'unset owned key falls back to the declared default (panelSize)', patch.panelSize, {
 	width: '320px',
 } );
 equal( 'patch keys are exactly the owned keys', Object.keys( patch ).sort(), ownedRoot );
 
-const defaultAnchor = drawerSchema.anchor.default;
-patch.anchor.x = 'mutated';
+const defaultAnchor = drawerSchema.panelPosition.default;
+patch.panelPosition.x = 'mutated';
 equal( 'defaults are deep-cloned, never shared with the schema', defaultAnchor, { x: 'left' } );
 
 const menuPatch = buildOwnedAttributes(

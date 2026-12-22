@@ -3,7 +3,7 @@
  * The old `sgs/nav-drawer` motion attributes (Wave 3C U-5) read as Entrance layers (Spec 38A §13.1, §13.2,
  * FR-38A-51), for `mappers/class-sgs-motion-map-nav-drawer.php`.
  *
- * - PANEL: `entryAnimation` per tier (`auto` resolved from the tier's `anchor`), `entryDuration`, `exitDuration`,
+ * - PANEL: `entryAnimation` per tier (`auto` resolved from the tier's `panelPosition`), `entryDuration`, `exitDuration`,
  *   `entryEasing`/`entryEasingCustom` and `entryFade` become the root's `open` entrance with its close duration and
  *   easing, per-device from and to values where a tier differs, and the identity values on a `none` tier.
  * - ITEMS: `class-sgs-motion-legacy-nav-drawer-items.php`.
@@ -257,7 +257,7 @@ final class Sgs_Motion_Legacy_Nav_Drawer {
 			$shape = (string) self::tier( $attrs['entryAnimation'] ?? array(), $tier, 'auto' );
 			$shape = in_array( $shape, $shapes, true ) ? $shape : 'auto';
 			if ( 'auto' === $shape ) {
-				$shape = self::auto_shape( (string) self::tier( $attrs['anchor'] ?? array(), $tier, 'full-screen' ) );
+				$shape = self::auto_shape( (string) self::tier( $attrs['panelPosition'] ?? array(), $tier, 'full-screen' ) );
 			}
 			$used[ $shape ] = true;
 			if ( 'curtain' === $shape ) {

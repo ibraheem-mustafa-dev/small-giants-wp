@@ -1,13 +1,13 @@
 // A panel the draft pins to one screen edge with a declared width (lib/fill-drawer-geometry.mjs, Spec 48 FR-48-8): the drawer's
 // own CSS is `position: fixed; top: 0; left: 0; bottom: 0; width: min(88vw, 400px)`. The generic resolver refused that width as
 // the box's used size, so the clone's drawer kept the block's full-screen default (Mama's MM-012, Indus IN-008). The block that
-// places edge panels by its own settings (an `anchor` offering side-start and side-end, a per-device `panelSize`) takes the pinned
+// places edge panels by its own settings (a `panelPosition` offering side-start and side-end, a per-device `panelSize`) takes the pinned
 // side and the declared width. Real framework database; the node, reads and rows are made up in Fill's shapes.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openDb } from '../lib/db.mjs';
 import { dimensionWrites } from '../lib/fill-dimensions.mjs';
-import { pinnedPanel, pinnedSide, ANCHOR, PANEL_SIZE } from '../lib/fill-drawer-geometry.mjs';
+import { pinnedPanel, pinnedSide, PANEL_POSITION, PANEL_SIZE } from '../lib/fill-drawer-geometry.mjs';
 
 const db = openDb();
 const BODY = '.sgs-nav-drawer__body';
@@ -25,40 +25,40 @@ function setup( { declared = {}, attrs = {}, block = 'sgs/nav-drawer', db: own =
 }
 const run = ( s, row = rowOf() ) => pinnedPanel( { row, ...s } );
 
-test( 'MUST FAIL: a panel fixed to the left edge with a declared width is the block\'s side-start anchor and that panel size; the body part\'s width row is answered by the same write', () => {
+test( 'MUST FAIL: a panel fixed to the left edge with a declared width is the block\'s side-start position and that panel size; the body part\'s width row is answered by the same write', () => {
 	const s = setup();
 	assert.deepEqual( run( s ), { answered: [ 375, 768, 1440 ] } );
-	assert.deepEqual( s.flat[ 0 ].attributes[ ANCHOR ], { desktop: 'side-start' }, 'one value holds every tier' );
+	assert.deepEqual( s.flat[ 0 ].attributes[ PANEL_POSITION ], { desktop: 'side-start' }, 'one value holds every tier' );
 	assert.deepEqual( s.flat[ 0 ].attributes[ PANEL_SIZE ], { desktop: 'min(88vw, 400px)' }, 'the declared expression, never the used pixels' );
 	assert.deepEqual( run( s, rowOf( { slot: BODY } ) ), { answered: [ 375, 768, 1440 ] } );
-	assert.deepEqual( s.out.writes.map( ( w ) => w.attr ), [ ANCHOR, PANEL_SIZE ], 'written once' );
+	assert.deepEqual( s.out.writes.map( ( w ) => w.attr ), [ PANEL_POSITION, PANEL_SIZE ], 'written once' );
 } );
 
 test( 'MUST FAIL: pinned to the right edge is side-end, and a width that changes at a tier is written at that tier only', () => {
 	const s = setup( { declared: ( w ) => ( { left: 'auto', right: '0px', width: 1440 === w ? '440px' : 'min(88vw, 400px)' } ) } );
 	assert.deepEqual( run( s ), { answered: [ 375, 768, 1440 ] } );
-	assert.deepEqual( s.flat[ 0 ].attributes[ ANCHOR ], { desktop: 'side-end' } );
+	assert.deepEqual( s.flat[ 0 ].attributes[ PANEL_POSITION ], { desktop: 'side-end' } );
 	assert.deepEqual( s.flat[ 0 ].attributes[ PANEL_SIZE ], { desktop: '440px', tablet: 'min(88vw, 400px)' }, 'mobile inherits tablet' );
 } );
 
 test( 'MUST FAIL: a panel that covers the screen at a phone width and is pinned to the right edge above it is side-end there and full-screen below (Indus IN-008)', () => {
 	const s = setup( { declared: ( w ) => ( { left: 'auto', right: '0px', width: 375 === w ? '100%' : '440px' } ) } );
 	assert.deepEqual( run( s ), { answered: [ 375, 768, 1440 ] } );
-	assert.deepEqual( s.flat[ 0 ].attributes[ ANCHOR ], { desktop: 'side-end', mobile: 'full-screen' } );
+	assert.deepEqual( s.flat[ 0 ].attributes[ PANEL_POSITION ], { desktop: 'side-end', mobile: 'full-screen' } );
 	assert.deepEqual( s.flat[ 0 ].attributes[ PANEL_SIZE ], { desktop: '440px' }, 'no size where the panel covers the screen' );
 } );
 
 test( 'MUST FAIL: a width where the panel is pinned to both sides covers the screen, so a panel pinned to the left above it is side-start there and full-screen below', () => {
 	const s = setup( { declared: ( w ) => ( 375 === w ? { right: '0px', width: 'auto' } : {} ) } );
 	assert.deepEqual( run( s ), { answered: [ 375, 768, 1440 ] } );
-	assert.deepEqual( s.flat[ 0 ].attributes[ ANCHOR ], { desktop: 'side-start', mobile: 'full-screen' } );
+	assert.deepEqual( s.flat[ 0 ].attributes[ PANEL_POSITION ], { desktop: 'side-start', mobile: 'full-screen' } );
 } );
 
 test( 'MUST FAIL: the dimension pass sends a used-value width row of the drawer to the rule', () => {
 	const s = setup();
 	const res = dimensionWrites( { nodes: s.nodes, flat: s.flat, refOf: s.refOf, reads: s.reads, db, unmapped: [ rowOf(), rowOf( { slot: BODY } ) ], calFor: () => ( { elements: {} } ) } );
 	assert.equal( res.answered.length, 2, JSON.stringify( res.unmapped ) );
-	assert.deepEqual( s.flat[ 0 ].attributes[ ANCHOR ], { desktop: 'side-start' } );
+	assert.deepEqual( s.flat[ 0 ].attributes[ PANEL_POSITION ], { desktop: 'side-start' } );
 } );
 
 test( 'NEGATIVE: not fixed, no top pin, a top offset, both sides, full width, no width, one width pinned, another block and a state row are no side panel', () => {
@@ -79,16 +79,16 @@ test( 'NEGATIVE: not fixed, no top pin, a top offset, both sides, full width, no
 	assert.equal( pinnedSide( { ...PIN, bottom: 'auto', height: '300px' } ), null );
 } );
 
-test( 'NEGATIVE: a node that already holds an anchor or a panel size keeps it, with a reason', () => {
-	const s = setup( { attrs: { [ ANCHOR ]: { desktop: 'trigger' } } } );
-	assert.match( run( s ).raise, /anchor already hold/ );
-	assert.deepEqual( s.flat[ 0 ].attributes[ ANCHOR ], { desktop: 'trigger' } );
+test( 'NEGATIVE: a node that already holds a panel position or a panel size keeps it, with a reason', () => {
+	const s = setup( { attrs: { [ PANEL_POSITION ]: { desktop: 'trigger' } } } );
+	assert.match( run( s ).raise, /panelPosition already hold/ );
+	assert.deepEqual( s.flat[ 0 ].attributes[ PANEL_POSITION ], { desktop: 'trigger' } );
 	assert.equal( s.out.writes.length, 0 );
 } );
 
-test( 'NEGATIVE: a block whose anchor offers no side panel, or whose panel size is not set per device, takes no write', () => {
-	const stub = ( anchor, size ) => ( { prepare: () => ( { get: ( block, attr ) => ( 'anchor' === attr ? anchor : size ) } ) } );
-	const SIDE = { attr_name: 'anchor', attr_type: 'object', enum_values: '["full-screen","side-start","side-end"]' };
+test( 'NEGATIVE: a block whose panel position offers no side panel, or whose panel size is not set per device, takes no write', () => {
+	const stub = ( position, size ) => ( { prepare: () => ( { get: ( block, attr ) => ( 'panelPosition' === attr ? position : size ) } ) } );
+	const SIDE = { attr_name: 'panelPosition', attr_type: 'object', enum_values: '["full-screen","side-start","side-end"]' };
 	const SIZE = { attr_name: 'panelSize', attr_type: 'object', tier_shape: 'tier_object' };
 	assert.deepEqual( run( setup( { db: stub( SIDE, SIZE ) } ) ), { answered: [ 375, 768, 1440 ] }, 'the stub is the real shape' );
 	assert.equal( run( setup( { db: stub( { ...SIDE, enum_values: '["full-screen","header"]' }, SIZE ) } ) ), null, 'no side panel on offer' );

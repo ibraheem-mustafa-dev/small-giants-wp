@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * check-editor-loads.mjs: opens the real pages, posts, templates and template parts of a LOCAL mirror in the block
- * editor and fails when any block cannot render there. A server-side build or lint gate never loads the editor, so an
+ * check-editor-loads.mjs: opens the real pages, posts, templates, template parts and SGS layouts (headers, footers,
+ * drawers, mega menus, modals, forms, flows) of a LOCAL mirror in the block editor, with List View open, and fails when any
+ * block cannot render there or the editor itself crashes. A server-side build or lint gate never loads the editor, so an
  * `edit()` that throws (a tier object handed to a string method, a missing import) ships green and breaks every page
  * that holds the block. This is the gate that loads it.
  *
@@ -17,11 +18,14 @@
  *   crashed    elements the editor draws for a block whose edit() threw: "This block has encountered an error ..."
  *   console    JavaScript errors and uncaught page errors (failed network loads are not counted)
  *   invalid    blocks whose stored markup the editor flags as invalid (a note; a failure with --strict-invalid)
+ *   list view  the block list, opened on every target: it reads settings no block draws (a block's `anchor`, its name), and an
+ *              error there takes the whole editor down, not one block. It opens with nested blocks collapsed, so a nested
+ *              block's row is not drawn; `check-reserved-attribute-names.py` covers every block type
  *   blocks     how many blocks loaded, so an editor that opened empty cannot read as clean
  * Negative control, run on the first target of every invocation: a block type whose edit() throws is registered and
- * inserted in memory; the same detector must report it crashed, otherwise the run fails (a detector that cannot see a
- * crash proves nothing). Nothing is ever saved: every write request is aborted and recorded, and the run fails if one
- * would have changed content.
+ * inserted in memory, then one whose `anchor` is an object, which crashes List View; the same detectors must report both,
+ * otherwise the run fails (a detector that cannot see a crash proves nothing). Nothing is ever saved: every write request is
+ * aborted and recorded, and the run fails if one would have changed content.
  *
  * Exit: 0 every target clean and the control red; 1 a crash, a console error, a write or a control that stayed green;
  * 2 only UNANSWERED rows (the mirror was unreachable, login failed or an editor never settled).
@@ -59,7 +63,7 @@ const isContentWrite = ( entry ) => {
 	}
 	return CONTENT_WRITE.test( decoded );
 };
-const CONTENT_WRITE = /\/wp\/v2\/(posts|pages|templates|template-parts|wp_template|wp_template_part|blocks|navigation|global-styles|menu-items)\b/;
+const CONTENT_WRITE = /\/wp\/v2\/(posts|pages|templates|template-parts|sgs_[a-z_]+|wp_template|wp_template_part|blocks|navigation|global-styles|menu-items)\b/;
 
 /** In page: the blocks the editor drew as crashed or invalid, searched in the editor document and its canvas iframe. */
 function readEditorState() {
@@ -82,6 +86,22 @@ function readEditorState() {
 	return { crashed, invalid, blocks: all.length };
 }
 
+/** Opens List View and waits for its rows or for the editor's own error screen. Returns { rows, down }. */
+async function openListView( page ) {
+	await page.evaluate( () => window.wp.data.dispatch( 'core/editor' ).setIsListViewOpened( true ) );
+	const read = () => page.evaluate( () => ( {
+		rows: document.querySelectorAll( '.block-editor-list-view-leaf' ).length,
+		down: /editor has encountered an unexpected error/i.test( document.body.innerText ),
+	} ) );
+	const deadline = Date.now() + 15000;
+	let now = await read();
+	while ( ! now.rows && ! now.down && Date.now() < deadline ) {
+		await page.waitForTimeout( 250 );
+		now = await read();
+	}
+	return now;
+}
+
 /** In page: which of the named imports are missing from the live wp.* globals. `wanted` is [[package, [names]]]. */
 function missingRuntimeNames( wanted ) {
 	const camel = ( pkg ) => pkg.replace( '@wordpress/', '' ).replace( /-([a-z])/g, ( m, c ) => c.toUpperCase() );
@@ -98,7 +118,10 @@ function missingRuntimeNames( wanted ) {
 	return out;
 }
 
-/** In page: register a block whose edit() throws and insert it, in memory only. Returns its client id. */
+/**
+ * In page: register a block whose edit() throws and put it first, in memory only. Returns its client id. `resetBlocks`, not
+ * `insertBlocks`: a header, drawer or mega menu refuses a block its layout does not allow, and the control would test nothing.
+ */
 function plantCrash() {
 	const { registerBlockType, createBlock } = window.wp.blocks;
 	registerBlockType( 'sgs-gate/planted-crash', {
@@ -111,8 +134,23 @@ function plantCrash() {
 		save: () => null,
 	} );
 	const block = createBlock( 'sgs-gate/planted-crash' );
-	window.wp.data.dispatch( 'core/block-editor' ).insertBlocks( block );
+	window.wp.data.dispatch( 'core/block-editor' ).resetBlocks( [ block, ...window.wp.data.select( 'core/block-editor' ).getBlocks() ] );
 	return block.clientId;
+}
+
+/** In page: put first, in memory only, a block whose `anchor` is an object: List View prints it and the editor goes down. */
+function plantListViewCrash() {
+	const { registerBlockType, createBlock } = window.wp.blocks;
+	registerBlockType( 'sgs-gate/planted-anchor', {
+		apiVersion: 3,
+		title: 'Planted anchor',
+		category: 'text',
+		attributes: { anchor: { type: 'object', default: { desktop: 'planted' } } },
+		edit: () => null,
+		save: () => null,
+	} );
+	window.wp.data.dispatch( 'core/editor' ).setIsListViewOpened( false );
+	window.wp.data.dispatch( 'core/block-editor' ).resetBlocks( [ createBlock( 'sgs-gate/planted-anchor' ), ...window.wp.data.select( 'core/block-editor' ).getBlocks() ] );
 }
 
 const browser = await chromium.launch( { headless: true } );
@@ -174,13 +212,16 @@ const targets = await attempt( 'list-targets', async () => {
 			}
 			return all;
 		};
-		const [ pages, posts, templates, parts ] = await Promise.all( [ get( 'wp/v2/pages?status=any' ), get( 'wp/v2/posts?status=any' ), get( 'wp/v2/templates' ), get( 'wp/v2/template-parts' ) ] );
-		return { pages, posts, templates, parts };
+		const types = await ( await fetch( `${ root }wp/v2/types?context=edit`, { headers: { 'X-WP-Nonce': nonce } } ) ).json();
+		// The framework's own post types that hold blocks: headers, footers, drawers, mega menus, modals, forms, flows.
+		const own = Object.values( types ).filter( ( t ) => t.slug.startsWith( 'sgs_' ) && t.supports?.editor );
+		const [ pages, posts, templates, parts, ...layouts ] = await Promise.all( [ get( 'wp/v2/pages?status=any' ), get( 'wp/v2/posts?status=any' ), get( 'wp/v2/templates' ), get( 'wp/v2/template-parts' ), ...own.map( ( t ) => get( `${ t.rest_namespace || 'wp/v2' }/${ t.rest_base || t.slug }?status=any` ) ) ] );
+		return { pages, posts, templates, parts, layouts: layouts.flatMap( ( list, i ) => list.map( ( p ) => ( { ...p, type: own[ i ].slug } ) ) ) };
 	} );
 	// A target whose saved content holds no block (an emptied calibration page) has nothing for the editor to validate: it is
 	// listed as a note, never opened, so it can neither hang the run nor read as clean.
 	const hasBlocks = ( t ) => /<!-- wp:/.test( t.content?.raw ?? '' );
-	for ( const kind of [ 'pages', 'posts', 'templates', 'parts' ] ) {
+	for ( const kind of [ 'pages', 'posts', 'templates', 'parts', 'layouts' ] ) {
 		const empty = found[ kind ].filter( ( t ) => ! hasBlocks( t ) );
 		empty.length && note( `no-blocks-to-validate ${ kind }`, { ids: empty.map( ( t ) => t.id ) } );
 		found[ kind ] = found[ kind ].filter( hasBlocks );
@@ -188,6 +229,7 @@ const targets = await attempt( 'list-targets', async () => {
 	const list = [
 		...found.pages.map( ( p ) => ( { label: `page ${ p.id } ${ p.slug }`, id: String( p.id ), url: `/wp-admin/post.php?post=${ p.id }&action=edit` } ) ),
 		...found.posts.map( ( p ) => ( { label: `post ${ p.id } ${ p.slug }`, id: String( p.id ), url: `/wp-admin/post.php?post=${ p.id }&action=edit` } ) ),
+		...found.layouts.map( ( p ) => ( { label: `${ p.type } ${ p.id } ${ p.slug }`, id: String( p.id ), url: `/wp-admin/post.php?post=${ p.id }&action=edit` } ) ),
 		...found.templates.map( ( t ) => ( { label: `template ${ t.id }`, id: t.id, url: `/wp-admin/site-editor.php?postType=wp_template&postId=${ encodeURIComponent( t.id ) }&canvas=edit` } ) ),
 		...found.parts.map( ( t ) => ( { label: `part ${ t.id }`, id: t.id, url: `/wp-admin/site-editor.php?postType=wp_template_part&postId=${ encodeURIComponent( t.id ) }&canvas=edit` } ) ),
 	];
@@ -218,8 +260,10 @@ async function openTarget( { page, errors }, target ) {
 		await page.waitForTimeout( 800 );
 	}
 	if ( ! settled ) throw new Error( `the editor never settled with blocks (last read ${ JSON.stringify( last ) })` );
+	const list = await openListView( page );
 	await page.waitForTimeout( 1200 );
-	return page.evaluate( readEditorState );
+	const state = await page.evaluate( readEditorState );
+	return { ...state, blocks: settled.blocks, list };
 }
 
 /** Opens one target on `worker` and records its verdicts. Returns the editor state, or null when the target could not be opened. */
@@ -228,6 +272,7 @@ async function checkTarget( worker, target ) {
 	if ( ! state ) return null;
 	const errors = [ ...new Set( worker.errors ) ];
 	verdict( state.crashed.length === 0, `no-crash ${ target.label }`, { blocks: state.blocks, crashed: [ ...new Set( state.crashed ) ] } );
+	verdict( state.list.rows > 0 && ! state.list.down, `list-view-opens ${ target.label }`, state.list );
 	verdict( errors.length === 0, `no-console-error ${ target.label }`, { errors: errors.slice( 0, 3 ) } );
 	if ( state.invalid.length ) {
 		if ( strictInvalid ) verdict( false, `no-invalid-block ${ target.label }`, { invalid: [ ...new Set( state.invalid ) ] } );
@@ -251,6 +296,12 @@ async function checkOnce() {
 		await page.waitForTimeout( 1500 );
 		const after = await page.evaluate( readEditorState );
 		control( after.crashed.includes( 'sgs-gate/planted-crash' ), 'detector-sees-a-planted-crash', { crashed: [ ...new Set( after.crashed ) ].slice( 0, 3 ) } );
+	} );
+	// Last: it takes this editor down; the next target loads a fresh one.
+	await attempt( 'negative-control-list-view', async () => {
+		await page.evaluate( plantListViewCrash );
+		const after = await openListView( page );
+		control( after.down, 'detector-sees-a-list-view-crash', after );
 	} );
 }
 

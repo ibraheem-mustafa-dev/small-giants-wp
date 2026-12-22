@@ -424,9 +424,10 @@
 			"type": "string",
 			"default": "sgs-nav-drawer"
 		},
-		"anchor": {
+		"panelPosition": {
 			"type": "object",
-			"default": {}
+			"default": {},
+			"description": "Where the open panel sits, per device ({desktop, tablet, mobile}): full-screen, header, side-start, side-end, container, trigger, centred or header-box. Empty is full-screen."
 		},
 		"panelSize": {
 			"type": "object",

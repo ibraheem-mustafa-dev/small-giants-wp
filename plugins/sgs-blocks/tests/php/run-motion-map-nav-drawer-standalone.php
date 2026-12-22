@@ -230,7 +230,7 @@ namespace SGS\Blocks\Motion {
 		'entryFade'      => false,
 		'itemStagger'    => 55,
 		'itemStaggerMax' => 320,
-		'anchor'         => array( 'desktop' => 'trigger' ),
+		'panelPosition'         => array( 'desktop' => 'trigger' ),
 	);
 	$p     = $mapper->map_groups( array( blk( 'sgs/nav-drawer', $measured, array( blk( 'sgs/nav-drawer-menu', array( 'ref' => 0 ) ), blk( 'sgs/responsive-logo', array( 'width' => 140 ) ) ) ) ) );
 	$panel = base_of( $p['0'] );
@@ -313,18 +313,18 @@ namespace SGS\Blocks\Motion {
 		),
 		static fn( $v ) => null !== $v
 	);
-	$h  = $mapper->map_groups( array( blk( 'sgs/nav-drawer', array( 'anchor' => array( 'desktop' => 'header' ), 'itemStagger' => 40 ) ) ) );
+	$h  = $mapper->map_groups( array( blk( 'sgs/nav-drawer', array( 'panelPosition' => array( 'desktop' => 'header' ), 'itemStagger' => 40 ) ) ) );
 	$hb = base_of( $h['0'] );
 	ok( $expand_layer( array( 'from' => array( 'opacity' => 0, 'scaleY' => 0.85 ), 'to' => array( 'opacity' => 1, 'scaleY' => 1 ), 'duration' => 250, 'easing' => 'ease-out' ), array( 'closeDuration' => 200, 'closeEasing' => 'ease-out' ) ) === $hb, 'auto on a header anchor is expand-down: the root fades from 0 and scales from scaleY 0.85, 250ms in and 200ms out, ease-out', json_encode( $hb ) );
 	ok( false === strpos( reasons( $h['0'] ), 'expand-down' ) && false === strpos( reasons( $h['0'] ), 'scaleY' ) && in_array( 'itemStagger', $h['0']['consumed'], true ) && patches_valid( $h ), 'expand-down reports nothing, consumes the old attributes and the fragment is schema-valid', reasons( $h['0'] ) );
-	$hc = base_of( $mapper->map_groups( array( blk( 'sgs/nav-drawer', array( 'anchor' => array( 'desktop' => 'container' ), 'entryDuration' => 250 ) ) ) )['0'] );
+	$hc = base_of( $mapper->map_groups( array( blk( 'sgs/nav-drawer', array( 'panelPosition' => array( 'desktop' => 'container' ), 'entryDuration' => 250 ) ) ) )['0'] );
 	ok( array( 'opacity' => 0, 'scaleY' => 0.85 ) === ( $hc['values']['from'] ?? null ), 'auto on a container anchor is the same expand-down' );
-	$he = $mapper->map_groups( array( blk( 'sgs/nav-drawer', array( 'anchor' => array( 'desktop' => 'header' ), 'entryDuration' => 400, 'exitDuration' => 350, 'entryEasing' => 'linear', 'entryFade' => false ) ) ) );
+	$he = $mapper->map_groups( array( blk( 'sgs/nav-drawer', array( 'panelPosition' => array( 'desktop' => 'header' ), 'entryDuration' => 400, 'exitDuration' => 350, 'entryEasing' => 'linear', 'entryFade' => false ) ) ) );
 	$heb = base_of( $he['0'] );
 	ok( $expand_layer( array( 'from' => array( 'opacity' => 0, 'scaleY' => 0.85 ), 'to' => array( 'opacity' => 1, 'scaleY' => 1 ), 'duration' => 400, 'easing' => 'linear' ), array( 'closeDuration' => 350, 'closeEasing' => 'linear' ) ) === $heb && array() === $he['0']['reported'] && patches_valid( $he ), 'expand-down (it is only ever the `auto` shape) takes the stored 400ms, 350ms and linear, and still fades (its keyframes ignore entryFade), nothing reported', json_encode( $heb ) );
-	$ht = base_of( $mapper->map_groups( array( blk( 'sgs/nav-drawer', array( 'anchor' => array( 'desktop' => 'header' ), 'entryAnimation' => array( 'mobile' => 'none' ) ) ) ) )['0'] );
+	$ht = base_of( $mapper->map_groups( array( blk( 'sgs/nav-drawer', array( 'panelPosition' => array( 'desktop' => 'header' ), 'entryAnimation' => array( 'mobile' => 'none' ) ) ) ) )['0'] );
 	ok( array( 'mobile' => array( 'from' => array( 'opacity' => 1, 'scaleY' => 1 ) ) ) === ( $ht['devices'] ?? null ), 'a `none` mobile tier under expand-down holds the identity opacity and scaleY', json_encode( $ht ) );
-	$ha = $mapper->map_groups( array( blk( 'sgs/nav-drawer', array( 'anchor' => array( 'desktop' => 'header', 'mobile' => 'full-screen' ), 'entryDuration' => 250 ) ) ) );
+	$ha = $mapper->map_groups( array( blk( 'sgs/nav-drawer', array( 'panelPosition' => array( 'desktop' => 'header', 'mobile' => 'full-screen' ), 'entryDuration' => 250 ) ) ) );
 	$hab = base_of( $ha['0'] );
 	ok( array( 'opacity' => 0, 'translateY' => 0, 'scaleY' => 0.85 ) === ( $hab['values']['from'] ?? null ) && array( 'mobile' => array( 'from' => array( 'translateY' => -8, 'scaleY' => 1 ) ) ) === ( $hab['devices'] ?? null ) && patches_valid( $ha ), 'auto per tier: a header anchor on Desktop expands down, the full-screen phone keeps the -8px nudge as one Mobile override', json_encode( $hab ) );
 
@@ -405,14 +405,14 @@ namespace SGS\Blocks\Motion {
 
 	// 6c. The panel's transform origin: the model path takes it from the `auto` shape for the anchor
 	// (helpers-nav-drawer-motion-model.php::sgs_nav_drawer_motion_origin_css), the old path from the resolved shape.
-	$so = $mapper->map_groups( array( blk( 'sgs/nav-drawer', array( 'anchor' => array( 'desktop' => 'header' ), 'entryAnimation' => array( 'desktop' => 'scale' ) ) ) ) );
+	$so = $mapper->map_groups( array( blk( 'sgs/nav-drawer', array( 'panelPosition' => array( 'desktop' => 'header' ), 'entryAnimation' => array( 'desktop' => 'scale' ) ) ) ) );
 	ok( false !== strpos( reasons( $so['0'] ), 'origin' ) && false !== strpos( reasons( $so['0'] ), 'top center' ), 'an explicit scale on a header anchor is reported: it scaled from the centre and will scale from top center', reasons( $so['0'] ) );
-	$solo_origin = $mapper->map( 'sgs/nav-drawer', array( 'anchor' => array( 'desktop' => 'header' ), 'entryAnimation' => array( 'desktop' => 'scale' ) ) );
+	$solo_origin = $mapper->map( 'sgs/nav-drawer', array( 'panelPosition' => array( 'desktop' => 'header' ), 'entryAnimation' => array( 'desktop' => 'scale' ) ) );
 	ok( false !== strpos( implode( ' ', array_column( $solo_origin['reported'], 'reason' ) ), 'top center' ), 'map() without the group pass reports the same origin change' );
 	$quiet = array(
-		'auto on a trigger anchor (corner-scale, top right either way)' => array( 'anchor' => array( 'desktop' => 'trigger' ), 'entryDuration' => 250 ),
-		'an explicit scale on a centred anchor (center either way)'     => array( 'anchor' => array( 'desktop' => 'centred' ), 'entryAnimation' => array( 'desktop' => 'scale' ) ),
-		'a slide-down on a header anchor (no scale, the origin is inert)' => array( 'anchor' => array( 'desktop' => 'header' ), 'entryAnimation' => array( 'desktop' => 'slide-down' ) ),
+		'auto on a trigger anchor (corner-scale, top right either way)' => array( 'panelPosition' => array( 'desktop' => 'trigger' ), 'entryDuration' => 250 ),
+		'an explicit scale on a centred anchor (center either way)'     => array( 'panelPosition' => array( 'desktop' => 'centred' ), 'entryAnimation' => array( 'desktop' => 'scale' ) ),
+		'a slide-down on a header anchor (no scale, the origin is inert)' => array( 'panelPosition' => array( 'desktop' => 'header' ), 'entryAnimation' => array( 'desktop' => 'slide-down' ) ),
 	);
 	foreach ( $quiet as $label => $attrs ) {
 		$q = $mapper->map_groups( array( blk( 'sgs/nav-drawer', $attrs ) ) );
@@ -426,7 +426,7 @@ namespace SGS\Blocks\Motion {
 	// 8. A whole post through the real runner, then a second run.
 	$post  = render_tree( array( blk( 'sgs/nav-drawer', $measured, array( blk( 'sgs/nav-drawer-menu', array( 'ref' => 0 ) ), blk( 'sgs/responsive-logo', array( 'width' => 140, 'linkToHome' => true ) ) ) ) ) );
 	$first = $runner->migrate_content( $post );
-	ok( $first['changed'] && array() === $first['flags'] && false === strpos( $first['content'], '"itemStagger"' ) && false !== strpos( $first['content'], '"anchor"' ), 'the runner migrates the post with no flag; the anchor (not a motion attribute) stays', json_encode( $first['flags'] ) );
+	ok( $first['changed'] && array() === $first['flags'] && false === strpos( $first['content'], '"itemStagger"' ) && false !== strpos( $first['content'], '"panelPosition"' ), 'the runner migrates the post with no flag; the panel position (not a motion attribute) stays', json_encode( $first['flags'] ) );
 	$blocks = parse_blocks( $first['content'] );
 	ok( 55 === ( $blocks[0]['innerBlocks'][0]['attrs']['sgsMotion']['stagger']['step'] ?? null ) && 'open' === ( $blocks[0]['innerBlocks'][0]['attrs']['sgsMotion']['elements']['item']['entrance']['base']['trigger'] ?? null ) && 140 === $blocks[0]['innerBlocks'][1]['attrs']['width'], 'the stored menu carries its stagger and open item entrance; the logo keeps its width' );
 	$second = $runner->migrate_content( $first['content'] );
@@ -434,12 +434,12 @@ namespace SGS\Blocks\Motion {
 
 	// 9. The new shapes through the real runner: stored on the block, old attributes gone, a second run changes nothing.
 	foreach ( array( 'wipe-down' => '"clipEdge":"bottom"', 'reveal-from-bar' => '"clipFromAnchor":"opener-row"', 'curtain' => '"effect":"curtain"' ) as $shape => $needle ) {
-		$post  = render_tree( array( blk( 'sgs/nav-drawer', array( 'entryAnimation' => array( 'desktop' => $shape ), 'entryDuration' => 400, 'curtainColour' => '#131419', 'anchor' => array( 'desktop' => 'header' ) ) ) ) );
+		$post  = render_tree( array( blk( 'sgs/nav-drawer', array( 'entryAnimation' => array( 'desktop' => $shape ), 'entryDuration' => 400, 'curtainColour' => '#131419', 'panelPosition' => array( 'desktop' => 'header' ) ) ) ) );
 		$one   = $runner->migrate_content( $post );
 		$two   = $runner->migrate_content( $one['content'] );
 		$saved = parse_blocks( $one['content'] )[0]['attrs'] ?? array();
 		ok( $one['changed'] && array() === $one['flags'] && false !== strpos( json_encode( $saved['sgsMotion'] ?? array() ), $needle ), "$shape: the runner stores the layer (" . $needle . ")", json_encode( $one['flags'] ) );
-		ok( ! isset( $saved['entryAnimation'] ) && ! isset( $saved['entryDuration'] ) && ! isset( $saved['curtainColour'] ) && isset( $saved['anchor'] ), "$shape: the old motion attributes are removed, the anchor stays" );
+		ok( ! isset( $saved['entryAnimation'] ) && ! isset( $saved['entryDuration'] ) && ! isset( $saved['curtainColour'] ) && isset( $saved['panelPosition'] ), "$shape: the old motion attributes are removed, the anchor stays" );
 		ok( ! $two['changed'] && $two['content'] === $one['content'], "$shape: idempotent, a second run changes nothing" );
 	}
 	{

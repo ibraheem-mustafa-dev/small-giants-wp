@@ -294,7 +294,7 @@
     { "group": "Header, footer and navigation", "name": "Menu drawer", "blocks": ["sgs/nav-drawer", "sgs/nav-drawer-menu"],
       "is": "The panel the burger opens, holding the menu and anything else: a logo, a search, contact icons, a rating, buttons.",
       "versions": [
-        { "of": "sgs/nav-drawer.anchor", "label": "Opens", "say": { "full-screen": "over the whole screen", "header": "below the header", "side-start": "from the start side", "side-end": "from the end side", "container": "inside its section", "trigger": "from the burger itself", "centred": "as a centred box", "header-box": "as a box under the header" } },
+        { "of": "sgs/nav-drawer.panelPosition", "label": "Opens", "say": { "full-screen": "over the whole screen", "header": "below the header", "side-start": "from the start side", "side-end": "from the end side", "container": "inside its section", "trigger": "from the burger itself", "centred": "as a centred box", "header-box": "as a box under the header" } },
         { "of": "sgs/nav-drawer.submenuModel", "label": "Sub-menus", "say": { "accordion": "open in place", "drill-down": "slide to a new level" } }
       ] },
     { "group": "Header, footer and navigation", "name": "Footer", "blocks": ["sgs/site-footer", "sgs/site-footer-row"],

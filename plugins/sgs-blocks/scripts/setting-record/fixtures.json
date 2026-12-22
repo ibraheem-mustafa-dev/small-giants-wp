@@ -3671,7 +3671,7 @@
 		],
 		"preconditions": {
 			"anchorOffset": {
-				"anchor": {
+				"panelPosition": {
 					"desktop": "trigger",
 					"tablet": "trigger",
 					"mobile": "trigger"

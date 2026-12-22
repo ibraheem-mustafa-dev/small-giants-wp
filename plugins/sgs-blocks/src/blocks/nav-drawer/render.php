@@ -61,19 +61,6 @@ require_once dirname( __DIR__, 3 ) . '/includes/nav-menu-treatments.php';
 // CSS-keyword sanitiser — letters + hyphen only (for free-text keyword attrs
 // concatenated into raw CSS inside the scoped <style>). Mirrors sgs/hero.
 // CSS length/unit sanitiser — digits, dot, %, unit letters only.
-// ── Legacy HTML-anchor salt (WP core's `supports.anchor` feature) for the uid
-// hash below. Vestigial: block.json declares `supports.anchor:false`, so WP
-// never populates this key for the CORE feature — but block.json ALSO
-// declares a genuine object-typed `anchor` ATTRIBUTE (geometry
-// selector) that occupies the SAME 'anchor' key in parsed attrs, so this must
-// guard with is_string() or an array-to-string cast notice fires on every
-// render that sets a per-device anchor. $attributes is already hashed whole
-// via wp_json_encode() below, so the new attribute's contribution to uid
-// stability does not depend on this line at all.
-$anchor_val = isset( $block->parsed_block['attrs']['anchor'] ) && is_string( $block->parsed_block['attrs']['anchor'] )
-	? (string) $block->parsed_block['attrs']['anchor']
-	: '';
-
 // ── drawerRef — the <dialog> id the burger's aria-controls / store context
 // resolves. Defaults to 'sgs-nav-drawer' (the id Sgs_Drawer_Render::drawer_ref_for()
 // falls back to on sgs/nav-bar-menu) so the single-drawer case associates with zero config. An operator /
@@ -87,12 +74,12 @@ if ( '' === $drawer_ref ) {
 // ── uid — CLASS-scoped hook for this block's scoped <style> (kept SEPARATE from
 // the functional drawerRef id). Content-addressed so a scoped <style> dedups.
 // STOP-NO-KSORT: $attributes hashed verbatim, never reordered.
-$uid       = 'sgs-nav-drawer-' . substr( md5( wp_json_encode( $attributes ) . $anchor_val ), 0, 8 );
+$uid       = 'sgs-nav-drawer-' . substr( md5( wp_json_encode( $attributes ) ), 0, 8 );
 $root_sel  = '.' . $uid . '.wp-block-sgs-nav-drawer';
 $body_sel  = $root_sel . ' .sgs-nav-drawer__body';
 $close_sel = $root_sel . ' .sgs-nav-drawer__close';
 
-// ── Geometry — desktop-variant anchors. `anchor` is a per-device object
+// ── Geometry — desktop-variant anchors. `panelPosition` is a per-device object
 // { desktop, tablet, mobile } of full-screen|header|side-start|side-end|
 // container|trigger|centred, resolved via the shared sgs_resolve_tier()
 // cascade (identical semantics to every other §S9 responsive-object attribute
@@ -211,7 +198,7 @@ $sgs_nd_geometry_for_anchor = function ( $anchor_value, $panel_size, $modality_v
 	}
 };
 
-$anchor_attr_raw      = $attributes['anchor'] ?? array();
+$anchor_attr_raw      = $attributes['panelPosition'] ?? array();
 $panel_size_attr_raw  = $attributes['panelSize'] ?? array();
 $anchor_offset_raw    = $attributes['anchorOffset'] ?? array();
 $sgs_nd_anchor_is_set = is_array( $anchor_attr_raw ) && ! empty( $anchor_attr_raw );
@@ -302,7 +289,7 @@ $modality_raw = (string) ( $attributes['modality'] ?? 'modal' );
 $modality     = in_array( $modality_raw, array( 'modal', 'non-modal' ), true ) ? $modality_raw : 'modal';
 // A `header-box` drawer on any tier is non-modal: a modal dialog sits in the
 // top layer, above the header, and would cover the burger it grows from.
-if ( is_array( $attributes['anchor'] ?? null ) && in_array( 'header-box', array_map( 'strval', array_values( $attributes['anchor'] ) ), true ) ) {
+if ( is_array( $attributes['panelPosition'] ?? null ) && in_array( 'header-box', array_map( 'strval', array_values( $attributes['panelPosition'] ) ), true ) ) {
 	$modality = 'non-modal';
 }
 
@@ -604,7 +591,7 @@ if ( ! empty( $sgs_nd_shadow_decls ) ) {
 // below, so an operator radius wins by source order; an operator shadow
 // replaces the default shadow entirely.
 $sgs_nd_edge_for = function ( $tier ) use ( $attributes, $sgs_nd_allowed_anchors, $modality ) {
-	$raw    = is_array( $attributes['anchor'] ?? null ) ? $attributes['anchor'] : array();
+	$raw    = is_array( $attributes['panelPosition'] ?? null ) ? $attributes['panelPosition'] : array();
 	$anchor = sgs_resolve_tier( $raw, $tier, 'full-screen' )['value'];
 	$anchor = in_array( $anchor, $sgs_nd_allowed_anchors, true ) ? $anchor : 'full-screen';
 	$card   = in_array( $anchor, array( 'container', 'trigger', 'centred' ), true );

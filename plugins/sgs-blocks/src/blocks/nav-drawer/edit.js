@@ -120,9 +120,9 @@ const ALIGN_ITEMS = {
 };
 
 /**
- * Whether the drawer's `anchor` tier object uses any of the given values at any tier.
+ * Whether the drawer's `panelPosition` tier object uses any of the given values at any tier.
  *
- * @param {Object}   anchor The `anchor` attribute.
+ * @param {Object}   anchor The `panelPosition` attribute.
  * @param {string[]} values Anchor values to look for.
  * @return {boolean} True when some tier is set to one of them.
  */
@@ -135,7 +135,7 @@ function anchorUses( anchor, values ) {
 export default function Edit( { attributes, setAttributes, clientId, name } ) {
 	const {
 		drawerRef,
-		anchor,
+		panelPosition,
 		panelSize,
 		surfaceOpacity,
 		surfaceBlur,
@@ -192,7 +192,7 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 		] || 'desktop';
 	// The anchor at the previewed tier decides the shell shape and its fallback width.
 	const anchorActive =
-		resolveTier( anchor, activeDeviceTier, 'full-screen' ).value ||
+		resolveTier( panelPosition, activeDeviceTier, 'full-screen' ).value ||
 		'full-screen';
 	const isCompact = [
 		'trigger',
@@ -363,7 +363,7 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 	// attribute: it must never serialise into saved content. Deliberately NOT
 	// derived from isSelected either — core/navigation avoids that for its
 	// overlay so the canvas does not reflow as the operator moves between blocks.
-	const [ previewOpen, drawerPreviewControl ] = useDrawerPreviewToggle();
+	const [ previewOpen, drawerPreviewControl ] = useDrawerPreviewToggle( { startOpen: true } );
 	const shellStyle = {
 		backgroundColor:
 			typeof surfaceOpacity === 'number' && surfaceOpacity < 1 && drawerBg
@@ -615,7 +615,7 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 				   outside ToolsPanel since it doesn't reset with the block's saved attrs. */ }
 				{ drawerPreviewControl }
 
-				{ /* A ToolsPanel rather than a plain PanelBody — ariaLabel, drawerRef, and anchor (panel position) are
+				{ /* A ToolsPanel rather than a plain PanelBody — ariaLabel, drawerRef, and panelPosition are
 				   core block settings and stay always-visible (isShownByDefault); panelSize,
 				   closeStyle, and submenuModel are genuinely optional
 				   style/behaviour embellishments and are hideable/resettable per WP's native
@@ -626,7 +626,7 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 						setAttributes( {
 							ariaLabel: '',
 							drawerRef: 'sgs-nav-drawer',
-							anchor: {},
+							panelPosition: {},
 							panelSize: {},
 							submenuModel: 'accordion',
 							modality: 'modal',
@@ -685,7 +685,7 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 						/>
 					</ToolsPanelItem>
 
-					{ /* Spec 35 §12 audit item 3 (2026-09-24) — `anchor` is a `"type":
+					{ /* Spec 35 §12 audit item 3 (2026-09-24) — `panelPosition` is a `"type":
 					   "object"` tier attr with NO Tablet/Mobile sibling attrs (same
 					   storage shape as closeStyle/closePlacement/closeOffset/closeRadius
 					   below), so THE PAIRING IS BINDING routes it to `ResponsiveOverride`,
@@ -694,16 +694,16 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 					<ToolsPanelItem
 						label={ __( 'Panel position', 'sgs-blocks' ) }
 						hasValue={ () =>
-							!! anchor && Object.keys( anchor ).length > 0
+							!! panelPosition && Object.keys( panelPosition ).length > 0
 						}
-						onDeselect={ () => setAttributes( { anchor: {} } ) }
+						onDeselect={ () => setAttributes( { panelPosition: {} } ) }
 						isShownByDefault
 					>
 						<ResponsiveOverride
 							label={ __( 'Panel position', 'sgs-blocks' ) }
-							value={ anchor }
+							value={ panelPosition }
 							onChange={ ( obj ) =>
-								setAttributes( { anchor: obj } )
+								setAttributes( { panelPosition: obj } )
 							}
 						>
 							{ ( { ownValue, effectiveValue, setOwnValue } ) => (
@@ -790,7 +790,7 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 						</ResponsiveOverride>
 					</ToolsPanelItem>
 
-					{ anchorUses( anchor, [
+					{ anchorUses( panelPosition, [
 						'trigger',
 						'centred',
 						'side-start',
@@ -843,7 +843,7 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 						</ToolsPanelItem>
 					) }
 
-					{ anchorUses( anchor, [ 'trigger', 'container' ] ) && (
+					{ anchorUses( panelPosition, [ 'trigger', 'container' ] ) && (
 						<ToolsPanelItem
 							label={ __( 'Gap above the panel', 'sgs-blocks' ) }
 							hasValue={ () =>
@@ -904,7 +904,7 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 						<ToggleGroupControl
 							label={ __( 'Header stays live', 'sgs-blocks' ) }
 							help={
-								anchorUses( anchor, [ 'header-box' ] )
+								anchorUses( panelPosition, [ 'header-box' ] )
 									? __(
 											'A panel that grows out of the header is always non-modal, so the header and its menu button stay usable.',
 											'sgs-blocks'
@@ -915,13 +915,13 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 									  )
 							}
 							value={
-								anchorUses( anchor, [ 'header-box' ] )
+								anchorUses( panelPosition, [ 'header-box' ] )
 									? 'non-modal'
 									: modality || 'modal'
 							}
 							onChange={ ( value ) => {
 								if (
-									! anchorUses( anchor, [ 'header-box' ] )
+									! anchorUses( panelPosition, [ 'header-box' ] )
 								) {
 									setAttributes( {
 										modality: value || 'modal',

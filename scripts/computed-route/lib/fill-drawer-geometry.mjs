@@ -1,16 +1,16 @@
 // A panel the draft pins to one screen edge (Spec 48 FR-48-8): a drawer whose own CSS is `position: fixed` with `top: 0`, a
 // pinned side (`left: 0` or `right: 0`) and a declared width (`min(88vw, 400px)`). The generic resolver refuses that width as the
 // box's used size (`used-value`: the declared value is no plain length), so the clone's drawer kept the block's full-screen
-// default. A block whose own settings place an edge panel (an `anchor` setting that offers `side-start` and `side-end` beside a
-// `panelSize` length per device: the drawer block) takes the pinned side as its anchor and the declared width, verbatim, as its
+// default. A block whose own settings place an edge panel (a `panelPosition` setting that offers `side-start` and `side-end` beside a
+// `panelSize` length per device: the drawer block) takes the pinned side as its panel position and the declared width, verbatim, as its
 // panel size, per tier, from the declared values Fill read on the root; a width where the draft's panel covers the screen (both
-// sides pinned, or the full width) is the block's full-screen anchor there. A panel that is a side panel at no width, pinned to
+// sides pinned, or the full width) is the block's full-screen position there. A panel that is a side panel at no width, pinned to
 // different sides, or not fixed, below a top offset or short of the bottom edge at some width is not this rule's: the row stays. The same draft element is read at the block's body part
 // too, so that part's width row is answered by the root's write.
 import { attrRow } from './db.mjs';
 import { WIDTHS, TIER_OF, rowTarget, commit } from './fill-regap.mjs';
 
-export const ANCHOR = 'anchor';
+export const PANEL_POSITION = 'panelPosition';
 export const PANEL_SIZE = 'panelSize';
 const SIDES = { left: 'side-start', right: 'side-end' };
 const FULL_SCREEN = 'full-screen';
@@ -53,12 +53,12 @@ function tiered( byWidth ) {
 	return out;
 }
 
-// Whether the block places an edge panel by its own settings: the anchor offers both sides and the panel size is a per-device
+// Whether the block places an edge panel by its own settings: the panel position offers both sides and the panel size is a per-device
 // length. null, or the reason the block cannot.
 const placesEdgePanels = ( db, block ) => {
-	const anchor = attrRow( db, block, ANCHOR );
+	const position = attrRow( db, block, PANEL_POSITION );
 	const size = attrRow( db, block, PANEL_SIZE );
-	return anchor && size && 'object' === anchor.attr_type && 'tier_object' === size.tier_shape && [ 'side-start', 'side-end' ].every( ( s ) => String( anchor.enum_values ?? '' ).includes( `"${ s }"` ) );
+	return position && size && 'object' === position.attr_type && 'tier_object' === size.tier_shape && [ 'side-start', 'side-end' ].every( ( s ) => String( position.enum_values ?? '' ).includes( `"${ s }"` ) );
 };
 
 // A used-value width row on the root of a node whose block places edge panels, or on that block's part reading the same draft
@@ -82,16 +82,16 @@ export function pinnedPanel( { row, nodes, flat, refOf, reads, db, out, memo } )
 		if ( ! read.length || Object.keys( at ).length !== read.length || 1 !== sides.size ) {
 			memo.set( rec.index, null );
 		} else {
-			const held = [ ANCHOR, PANEL_SIZE ].filter( ( a ) => node.attributes?.[ a ] && Object.keys( node.attributes[ a ] ).length );
-			const anchor = tiered( Object.fromEntries( Object.entries( at ).map( ( [ w, p ] ) => [ w, p.side ] ) ) );
+			const held = [ PANEL_POSITION, PANEL_SIZE ].filter( ( a ) => node.attributes?.[ a ] && Object.keys( node.attributes[ a ] ).length );
+			const position = tiered( Object.fromEntries( Object.entries( at ).map( ( [ w, p ] ) => [ w, p.side ] ) ) );
 			const size = tiered( Object.fromEntries( Object.entries( at ).map( ( [ w, p ] ) => [ w, p.width ] ) ) );
 			if ( held.length ) {
 				memo.set( rec.index, { raise: `${ held.join( ' and ' ) } already hold ${ held.map( ( a ) => JSON.stringify( node.attributes[ a ] ) ).join( ' and ' ) }, so the draft's pinned panel is not written over them` } );
 			} else {
 				const side = [ ...sides ][ 0 ];
 				const widths = [ ...new Set( Object.values( at ).map( ( p ) => p.width ).filter( Boolean ) ) ].join( ' / ' );
-				commit( out, { rec, node, row, prop: 'width', res: { writes: [ { attr: ANCHOR, value: anchor }, { attr: PANEL_SIZE, value: size } ], included: Object.fromEntries( read.map( ( w ) => [ w, at[ w ].width ?? '100%' ] ) ) }, how: 'dimension', note: `the draft pins the panel to its ${ 'side-start' === side ? 'left' : 'right' } edge (position fixed, top 0, ${ 'side-start' === side ? 'left' : 'right' } 0) at ${ read.join( ', ' ) } with the declared width ${ widths }${ Object.values( at ).some( ( p ) => FULL_SCREEN === p.side ) ? `, covering the screen at ${ Object.keys( at ).filter( ( w ) => FULL_SCREEN === at[ w ].side ).join( ', ' ) }` : '' }` } );
-				out.notes.push( `${ row.node } ${ rec.name }: anchor ${ side }, panel size ${ widths } (the draft's pinned panel)` );
+				commit( out, { rec, node, row, prop: 'width', res: { writes: [ { attr: PANEL_POSITION, value: position }, { attr: PANEL_SIZE, value: size } ], included: Object.fromEntries( read.map( ( w ) => [ w, at[ w ].width ?? '100%' ] ) ) }, how: 'dimension', note: `the draft pins the panel to its ${ 'side-start' === side ? 'left' : 'right' } edge (position fixed, top 0, ${ 'side-start' === side ? 'left' : 'right' } 0) at ${ read.join( ', ' ) } with the declared width ${ widths }${ Object.values( at ).some( ( p ) => FULL_SCREEN === p.side ) ? `, covering the screen at ${ Object.keys( at ).filter( ( w ) => FULL_SCREEN === at[ w ].side ).join( ', ' ) }` : '' }` } );
+				out.notes.push( `${ row.node } ${ rec.name }: panel position ${ side }, panel size ${ widths } (the draft's pinned panel)` );
 				memo.set( rec.index, { answered: read } );
 			}
 		}

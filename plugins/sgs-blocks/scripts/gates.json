@@ -3072,6 +3072,33 @@
     "order": 312
   },
   {
+    "id": "check-reserved-attribute-names",
+    "cmd": "python scripts/check-reserved-attribute-names.py --check",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 15000,
+    "order": 334
+  },
+  {
+    "id": "check-reserved-attribute-names-self-test",
+    "cmd": "python scripts/check-reserved-attribute-names.py --self-test",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 15000,
+    "order": 335
+  },
+  {
+    "id": "check-reserved-name-audit",
+    "cmd": "python -m pytest scripts/tests/test_reserved_name_audit.py -q -p no:cacheprovider",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 15000,
+    "order": 336
+  },
+  {
     "id": "check-box-shape-labels",
     "cmd": "python scripts/check-box-shape-labels.py --check",
     "tier": "fast",

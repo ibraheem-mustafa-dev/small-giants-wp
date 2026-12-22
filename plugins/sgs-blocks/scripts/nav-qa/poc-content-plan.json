@@ -20,7 +20,7 @@
         { "text": "Contact" }
       ],
       "drawerAttrs": {
-        "anchor": { "desktop": "trigger" },
+        "panelPosition": { "desktop": "trigger" },
         "panelSize": { "desktop": "438px" },
         "surfaceOpacity": 0.85,
         "surfaceBlur": "4px",
@@ -46,7 +46,7 @@
         { "text": "Contact" }
       ],
       "drawerAttrs": {
-        "anchor": { "desktop": "trigger", "tablet": "full-screen" },
+        "panelPosition": { "desktop": "trigger", "tablet": "full-screen" },
         "panelSize": { "desktop": "310px" },
         "closeStyle": "text-swap",
         "drawerAlign": "start"

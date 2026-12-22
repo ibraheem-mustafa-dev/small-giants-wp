@@ -490,7 +490,7 @@ $run_edge     = function ( array $attributes, string $modality ) use ( $edge_sec
 	eval( $edge_section ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- CLI harness evaluating the extracted render.php section.
 	return $css;
 };
-$edge_trigger = $run_edge( array( 'anchor' => array( 'desktop' => 'trigger' ) ), 'non-modal' );
+$edge_trigger = $run_edge( array( 'panelPosition' => array( 'desktop' => 'trigger' ) ), 'non-modal' );
 ok( 0 === strpos( $edge_trigger, '.t.wp-block-sgs-nav-drawer{box-shadow:var(--wp--preset--shadow--floating);' ) && false !== strpos( $edge_trigger, 'border-radius:20px;' ), 'trigger card: floating shadow and 20px corners by default' );
 ok( false !== strpos( $edge_trigger, 'forced-colors:active' ), 'the default shadow keeps its forced-colours outline' );
 $edge_fs_nonmodal = $run_edge( array(), 'non-modal' );
@@ -498,7 +498,7 @@ ok( false !== strpos( $edge_fs_nonmodal, 'box-shadow:var(--wp--preset--shadow--f
 ok( '' === $run_edge( array(), 'modal' ), 'NEGATIVE CONTROL: modal full-screen gets no default edge at all' );
 $edge_operator = $run_edge(
 	array(
-		'anchor' => array( 'desktop' => 'trigger' ),
+		'panelPosition' => array( 'desktop' => 'trigger' ),
 		'shadow' => 'soft',
 	),
 	'non-modal'
@@ -506,7 +506,7 @@ $edge_operator = $run_edge(
 ok( false === strpos( $edge_operator, 'box-shadow' ) && false !== strpos( $edge_operator, 'border-radius:20px;' ), 'an operator shadow replaces the default shadow (the default emits none), corners still default' );
 $edge_mixed = $run_edge(
 	array(
-		'anchor' => array(
+		'panelPosition' => array(
 			'desktop' => 'trigger',
 			'mobile'  => 'full-screen',
 		),

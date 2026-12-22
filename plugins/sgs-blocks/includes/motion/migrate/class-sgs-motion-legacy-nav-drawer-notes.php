@@ -63,7 +63,7 @@ final class Sgs_Motion_Legacy_Nav_Drawer_Notes {
 		$fade   = ! array_key_exists( 'entryFade', $attrs ) || ! empty( $attrs['entryFade'] );
 		$moved  = array();
 		foreach ( Sgs_Motion_Legacy_Nav_Drawer::TIERS as $tier ) {
-			$anchor = (string) Sgs_Motion_Legacy_Nav_Drawer::tier( $attrs['anchor'] ?? array(), $tier, 'full-screen' );
+			$anchor = (string) Sgs_Motion_Legacy_Nav_Drawer::tier( $attrs['panelPosition'] ?? array(), $tier, 'full-screen' );
 			$shape  = (string) Sgs_Motion_Legacy_Nav_Drawer::tier( $attrs['entryAnimation'] ?? array(), $tier, 'auto' );
 			$shape  = in_array( $shape, $shapes, true ) ? $shape : 'auto';
 			$shape  = 'auto' === $shape ? Sgs_Motion_Legacy_Nav_Drawer::auto_shape( $anchor ) : $shape;

@@ -2,7 +2,7 @@
   {
     "name": "sgs/nav-drawer",
     "attributes": {
-      "anchor": {
+      "panelPosition": {
         "desktop": "header-box",
         "tablet": "header-box",
         "mobile": "header-box"

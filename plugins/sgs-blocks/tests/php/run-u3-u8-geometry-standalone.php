@@ -129,10 +129,10 @@ $run_edge = function ( array $attributes, string $modality ) use ( $edge_section
 	eval( $edge_section );
 	return $css;
 };
-$edge_side = $run_edge( array( 'anchor' => array( 'desktop' => 'side-start' ) ), 'modal' );
+$edge_side = $run_edge( array( 'panelPosition' => array( 'desktop' => 'side-start' ) ), 'modal' );
 ok( false !== strpos( $edge_side, 'box-shadow:var(--wp--preset--shadow--floating)' ) && false !== strpos( $edge_side, 'border-radius:0;' ) && false !== strpos( $edge_side, 'border:0;border-inline-end:1px solid var(--wp--preset--color--primary);' ), 'side-start: shadow, square corners, a line on the open (inline-end) edge' );
-ok( false !== strpos( $run_edge( array( 'anchor' => array( 'desktop' => 'side-end' ) ), 'modal' ), 'border-inline-start:1px solid' ), 'side-end: the line sits on the inline-start edge' );
-$edge_cont = $run_edge( array( 'anchor' => array( 'desktop' => 'container' ) ), 'modal' );
+ok( false !== strpos( $run_edge( array( 'panelPosition' => array( 'desktop' => 'side-end' ) ), 'modal' ), 'border-inline-start:1px solid' ), 'side-end: the line sits on the inline-start edge' );
+$edge_cont = $run_edge( array( 'panelPosition' => array( 'desktop' => 'container' ) ), 'modal' );
 ok( false !== strpos( $edge_cont, 'border-radius:20px;' ) && false !== strpos( $edge_cont, 'border:1px solid var(--wp--preset--color--primary);' ), 'container: the card edge (20px corners, 1px line)' );
 ok( '' === $run_edge( array(), 'modal' ), 'NEGATIVE CONTROL: a modal full-screen drawer still gets no default edge' );
 

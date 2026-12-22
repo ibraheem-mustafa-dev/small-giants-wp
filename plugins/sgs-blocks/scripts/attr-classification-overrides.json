@@ -2580,7 +2580,7 @@
 		},
 		{
 			"slug": "sgs/nav-drawer",
-			"attr": "anchor",
+			"attr": "panelPosition",
 			"fields": {
 				"css_element": "dialog"
 			},

@@ -33,6 +33,9 @@ DETECTION (all schema/source-derived — no hardcoded block lists, FP-1)
                     media element (supports.sgs.mediaElements) or the motion support
                     (supports.sgs.motion adds sgsMotion), and not a WP-native
                     / SGS-extension key.
+* reserved-name   : a name WordPress owns on every block (`anchor`, `className`, ...) that the block does not declare,
+                    holding a value of another type: a setting the block has since renamed. WordPress accepts the name, so
+                    undeclared-attr cannot see it; the block ignores the value.
 * type-mismatch   : stored attribute value type does not match the declared type
                     (e.g. string "48px" stored for an object-type attr). WP silently
                     substitutes the default on render; the authored value vanishes.
@@ -63,6 +66,7 @@ dead-controls-baseline.json pattern): {"accepted": {"<post>|<block>|<type>|<attr
 baseline instead of migrating it — entries need a register reference.
 """
 
+import importlib.util
 import json
 import pathlib
 import re
@@ -71,6 +75,13 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'lib'))
 from block_source_files import render_source  # noqa: E402
 import scalar_tier_rules as TIER_RULES  # noqa: E402
+
+# The names WordPress owns on every block and the type each holds, from the gate that stops a block declaring one otherwise.
+_reserved = importlib.util.spec_from_file_location('check_reserved_attribute_names',
+                                                   pathlib.Path(__file__).resolve().parent / 'check-reserved-attribute-names.py')
+_reserved_mod = importlib.util.module_from_spec(_reserved)
+_reserved.loader.exec_module(_reserved_mod)
+RESERVED_TYPES = _reserved_mod.RESERVED
 
 _BOX_ATTRS = None
 
@@ -355,6 +366,13 @@ def check_attr_type_and_enum(key, stored_val, spec, label, line, block_slug):
         }
 
 
+def reserved_type_ok(key, val):
+    """False when a name WordPress owns on every block (`anchor`, `className`, ...) holds a value of another type."""
+    want = RESERVED_TYPES.get(key)
+    # An empty PHP array is stored as [] where WordPress means an empty object.
+    return want is None or val is None or (want == 'object' and val == []) or _type_matches(val, want)
+
+
 def scan_text(label, markup, schemas):
     findings = []
     for slug, attrs, self_closing, line, parse_error in harvest_blocks(markup):
@@ -379,6 +397,12 @@ def scan_text(label, markup, schemas):
             else:
                 # Attr is declared; check type and enum conformance
                 spec = schema['attrs'].get(key)
+                if spec is None and not reserved_type_ok(key, val):
+                    findings.append({'post': label, 'line': line, 'block': slug,
+                                     'type': 'reserved-name', 'severity': 'HIGH',
+                                     'detail': f'"{key}" is a WordPress name that holds {RESERVED_TYPES[key]}, but the stored '
+                                               f'value is {type(val).__name__}: a setting saved under it before the block '
+                                               'renamed it, so the block ignores it (run the rename sweep first)'})
                 if spec:
                     findings.extend(check_attr_type_and_enum(key, val, spec, label, line, slug))
         # A string stored where a per-device box needs top/right/bottom/left renders no rule (valid object, wrong shape).
@@ -420,7 +444,7 @@ def collect_inputs(args):
 def finding_key(x):
     """Stable identity for baselining: post|block|type|attr (line numbers drift)."""
     attr = ''
-    if x['type'] in ('undeclared-attr', 'type-mismatch', 'enum-violation', 'box-string'):
+    if x['type'] in ('undeclared-attr', 'type-mismatch', 'enum-violation', 'box-string', 'reserved-name'):
         attr = x['detail'].split('"')[1]
     elif x['type'] == 'stranded-content':
         attr = x['detail'].split('stranded: ')[-1]

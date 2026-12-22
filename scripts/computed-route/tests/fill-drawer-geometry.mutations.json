@@ -27,7 +27,7 @@
 		"file": "lib/fill-drawer-geometry.mjs",
 		"find": "const SIDES = { left: 'side-start', right: 'side-end' };",
 		"replace": "const SIDES = { left: 'side-start', right: 'side-start' };",
-		"why": "a panel pinned to the right edge is anchored at the start"
+		"why": "a panel pinned to the right edge is placed at the start"
 	},
 	{
 		"file": "lib/fill-drawer-geometry.mjs",
@@ -49,15 +49,15 @@
 	},
 	{
 		"file": "lib/fill-drawer-geometry.mjs",
-		"find": "[ 'side-start', 'side-end' ].every( ( s ) => String( anchor.enum_values ?? '' ).includes( `\"${ s }\"` ) )",
+		"find": "[ 'side-start', 'side-end' ].every( ( s ) => String( position.enum_values ?? '' ).includes( `\"${ s }\"` ) )",
 		"replace": "true",
-		"why": "a block whose anchor offers no side panel takes the write"
+		"why": "a block whose panel position offers no side panel takes the write"
 	},
 	{
 		"file": "lib/fill-drawer-geometry.mjs",
 		"find": "if ( held.length ) {",
 		"replace": "if ( false ) {",
-		"why": "the draft's pin overwrites an anchor the node already holds"
+		"why": "the draft's pin overwrites a panel position the node already holds"
 	},
 	{
 		"file": "lib/fill-drawer-geometry.mjs",

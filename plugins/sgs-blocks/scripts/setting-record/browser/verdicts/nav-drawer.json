@@ -4,7 +4,7 @@
  "measured": "2026-12-20, on the local scratch site local-mediatest-srec running the plugin build of a3ff87e7d, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
-   "setting": "anchor",
+   "setting": "panelPosition",
    "part": "ROOT",
    "props": [
     "border-radius"
@@ -17,7 +17,7 @@
    "reason": "the value is written by a script when the visitor acts (the drawer opens); this pass did not take that action, so an unchanged value proves nothing"
   },
   {
-   "setting": "anchor",
+   "setting": "panelPosition",
    "part": "ROOT",
    "props": [
     "width"

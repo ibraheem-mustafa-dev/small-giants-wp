@@ -121,7 +121,7 @@ if ( ! function_exists( 'sgs_nav_drawer_motion_origin_css' ) ) {
 	 * tier is centred emits nothing, since the stylesheet's fallback is `center`.
 	 *
 	 * @param string $root_sel        The drawer's scoped root selector.
-	 * @param mixed  $anchor_raw      The raw `anchor` tier object.
+	 * @param mixed  $anchor_raw      The raw `panelPosition` tier object.
 	 * @param array  $allowed_anchors The anchor allow-list.
 	 * @return string Rules (the base declaration and any tier media queries), '' when every tier is centred.
 	 */

@@ -942,7 +942,7 @@
 						"sgs/container.shapeDividerTop",
 						"sgs/hero.shapeDividerBottom",
 						"sgs/hero.shapeDividerTop",
-						"sgs/nav-drawer.anchor"
+						"sgs/nav-drawer.panelPosition"
 					],
 					"motion": false
 				},
