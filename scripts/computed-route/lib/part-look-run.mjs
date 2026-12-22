@@ -10,6 +10,7 @@ import { blockRows, openDb } from './db.mjs';
 import { serveDraft } from './draft.mjs';
 import { loadChromium } from './fill-read.mjs';
 import { openState } from './fill-open.mjs';
+import { FONT_HOSTS } from './intake-census-template.mjs';
 import { READ_PROPS, WIDTHS, findPartsInPage } from './fill-part-look.mjs';
 import { SCRATCH_NAME, assertUnprotected, readTargets, targetOf } from './site-targets.mjs';
 import { wpEvalRunner } from './calibration-refs.mjs';
@@ -64,7 +65,33 @@ export async function runOpeningSteps( page, { route = null, init = null } ) {
 // A draft pulls its runtime and pictures from other hosts (unpkg, a photo library), and a request that hangs keeps the `load` event from
 // firing: the page is read once its document is ready and its runtime has mounted `#dc-root` (the next wait), and `load` is given `loadMs`
 // more to fire, never held against the read (a client draft's checkout read of 17 December timed out on `load` and decided none of the surface's settings).
-export async function openPage( browser, { url, width, config, loadMs = 30000 } ) {
+// The web fonts a page asked for and does not have: a font service's stylesheet that never loaded, and every face that failed or is still on its
+// way `wait` ms after the page was opened (words an opening step drew ask for their face only then).
+export const fontsMissing = ( page, wait, hosts = FONT_HOSTS ) => page.evaluate( async ( { ms, known } ) => {
+	await Promise.race( [ document.fonts?.ready, new Promise( ( r ) => setTimeout( r, ms ) ) ] );
+	return [
+		...[ ...document.querySelectorAll( 'link[rel~="stylesheet"]' ) ].filter( ( l ) => ! l.sheet && known.some( ( h ) => l.href.includes( `//${ h }/` ) ) ).map( ( l ) => l.href ),
+		...[ ...( document.fonts ?? [] ) ].filter( ( f ) => 'error' === f.status || 'loading' === f.status ).map( ( f ) => `${ f.family } ${ f.weight }` ),
+	];
+}, { ms: wait, known: hosts } );
+
+// A page opened and ready to read. A read in a stand-in font states wrong line heights and widths (a hand-written face's 1.25 reads 1.375), so
+// a page whose web fonts did not arrive is opened again, and after `tries` opens the read fails.
+export async function openPage( browser, { tries = 3, ...o } ) {
+	for ( let i = 1; ; i++ ) {
+		const opened = await openOnce( browser, o );
+		const missing = ( await fontsMissing( opened.page, o.loadMs ?? 30000 ) ) ?? [];
+		if ( ! missing.length ) {
+			return opened;
+		}
+		await opened.ctx.close();
+		if ( i >= tries ) {
+			throw new Error( `web fonts did not load after ${ tries } tries, so nothing is read in a stand-in font: ${ [ ...new Set( missing ) ].join( '; ' ) }` );
+		}
+	}
+}
+
+async function openOnce( browser, { url, width, config, loadMs = 30000 } ) {
 	const ctx = await browser.newContext( { viewport: { width, height: 900 } } );
 	const page = await ctx.newPage();
 	await page.goto( url, { waitUntil: 'domcontentloaded', timeout: 60000 } );
