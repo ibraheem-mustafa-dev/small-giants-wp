@@ -1,0 +1,8 @@
+[
+	{ "file": "lib/freshness.mjs", "find": "if ( ! record?.sources ) {\n\t\t\tconst unproved", "replace": "if ( false ) {\n\t\t\tconst unproved", "why": "a record with no draft hashes fills" },
+	{ "file": "lib/freshness.mjs", "find": "if ( changed.length ) {\n\t\t\tthrow new StaleRecordError( label, changed, 'run", "replace": "if ( false ) {\n\t\t\tthrow new StaleRecordError( label, changed, 'run", "why": "a record of another draft fills" },
+	{ "file": "lib/freshness.mjs", "find": "[ 'proposal', 'inventory' ].map", "replace": "[ 'proposal' ].map", "why": "the inventory is not checked" },
+	{ "file": "lib/fill-finder-tag.mjs", "find": "snap.tag !== saved", "replace": "false", "why": "another element is read in silence" },
+	{ "file": "lib/fill-finder-tag.mjs", "find": "! snap.missing && ", "replace": "", "why": "a missing element is judged by its tag" },
+	{ "file": "lib/fill-finder-tag.mjs", "find": "|| rec.node.widthAlternatives ", "replace": "", "why": "a width alternative is refused" }
+]

@@ -33,8 +33,8 @@ export function sourcesOf( handoffRoot, { commit = routeCommit() } = {} ) {
 }
 
 export class StaleRecordError extends Error {
-	constructor( label, changed ) {
-		super( `${ label } is stale: the export changed since it was written (${ changed.join( '; ' ) }); run intake again` );
+	constructor( label, changed, remedy = 'run intake again' ) {
+		super( `${ label } is stale: the export changed since it was written (${ changed.join( '; ' ) }); ${ remedy }` );
 		this.name = 'StaleRecordError';
 		this.changed = changed;
 	}
@@ -86,4 +86,31 @@ export function inventorySources( repo, client ) {
 export function assertInventoryCurrent( inventory, { repo, client, surface, warn } ) {
 	const root = handoffOf( repo, client );
 	return root ? assertCurrent( inventory, root, { label: `${ client } ${ surface }.inventory.json`, ...( warn ? { warn } : {} ) } ) : { checked: false };
+}
+
+// Refuses (StaleRecordError) to Fill a surface from records not proved current. A proposed skeleton has its proposal and inventory beside
+// it (<surface>.proposal.json, <surface>.inventory.json), each holding the `sources` of the draft it was read from: a record with none, or
+// with hashes the draft no longer matches, stops the run naming the surface and the file. A skeleton with neither beside it was written
+// by hand and names no draft version; a checkout with no handoff folder holds no draft to compare with. Returns the files checked.
+export function assertSkeletonInputsCurrent( { skeleton, repo, client, surface } ) {
+	const root = handoffOf( repo, client );
+	const beside = [ 'proposal', 'inventory' ].map( ( kind ) => skeleton.replace( /\.skeleton\.json$/, `.${ kind }.json` ) ).filter( ( file ) => file !== skeleton && fs.existsSync( file ) );
+	if ( ! root || ! beside.length ) {
+		return [];
+	}
+	const current = sourcesOf( root, { commit: null } );
+	for ( const file of beside ) {
+		const record = JSON.parse( fs.readFileSync( file, 'utf8' ) );
+		const label = `fill ${ surface }: ${ path.relative( repo, file ).split( path.sep ).join( '/' ) }`;
+		if ( ! record?.sources ) {
+			const unproved = new StaleRecordError( label, [ 'no draft hashes' ] );
+			unproved.message = `${ label } records no draft hashes (\`sources\`), so it is not proved current; run the inventory and propose stages again`;
+			throw unproved;
+		}
+		const changed = changedSources( record.sources, root, current );
+		if ( changed.length ) {
+			throw new StaleRecordError( label, changed, 'run the inventory and propose stages again' );
+		}
+	}
+	return beside;
 }

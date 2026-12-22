@@ -183,6 +183,8 @@ export function proposeSurface( { client, surface, repo = REPO, siteName = null,
 	Object.assign( r, { skeleton: pieces.tree, problems: [ ...( paint?.problems ?? r.problems ), ...pieces.problems ] } );
 	r.proposal.templatePieces = { placed: pieces.placed, problems: pieces.problems, notes: [ ...pieces.notes, ...( paint?.notes ?? [] ) ], missingFeatures: paint?.missing ?? [] };
 	const withoutLook = assertSkeletonPaints( { skeleton: r.skeleton, client, what: `skeleton propose ${ surface }`, cache, allow: allowMissingPaint } );
+	// The draft hashes the inventory was read from: Fill refuses a skeleton whose records do not match the draft (lib/freshness.mjs).
+	inventory.sources && ( r.proposal.sources = inventory.sources );
 	json( p.skeleton, r.skeleton );
 	json( p.proposal, r.proposal );
 	// The run ledger (lib/run-ledger.mjs, a writer from openRunLedger): what the proposal did with each painted element it does

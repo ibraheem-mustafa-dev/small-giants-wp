@@ -94,6 +94,15 @@ function skeletonRepo() {
 }
 const proposing = ( skeleton ) => () => ( { skeleton, proposal: { counts: {}, rows: [] }, problems: [] } );
 
+test( 'MUST FAIL: the proposal records the draft hashes its inventory was read from, so Fill can prove it current', () => {
+	const f = skeletonRepo();
+	const file = path.join( path.dirname( f.file ), 'footer.inventory.json' );
+	const sources = { files: { 'Home.dc.html': 'abc' } };
+	fs.writeFileSync( file, JSON.stringify( { ...JSON.parse( fs.readFileSync( file, 'utf8' ) ), sources } ) );
+	proposeSurface( { client: CLIENT, surface: 'footer', repo: f.repo, db, cache: fixtureCache(), propose: proposing( [ { name: 'sgs/container', innerBlocks: [ { name: 'sgs/text' } ] } ] ) } );
+	assert.deepEqual( JSON.parse( fs.readFileSync( f.file.replace( '.skeleton.', '.proposal.' ), 'utf8' ) ).sources, sources );
+} );
+
 test( 'the skeleton writer writes no skeleton that uses a block with no look for the client, and writes one that does not', () => {
 	const cache = fixtureCache();
 	const f = skeletonRepo();

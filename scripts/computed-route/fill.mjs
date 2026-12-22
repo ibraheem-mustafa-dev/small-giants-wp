@@ -135,7 +135,8 @@ import { restWidthWrites } from './lib/fill-rest-width.mjs';
 import { stateMap } from './lib/state-map.mjs';
 import { readMediaMap } from './lib/fill-media.mjs';
 import { injectedSvgWrites } from './lib/fill-injected-svg.mjs';
-import { assertCurrent } from './lib/freshness.mjs';
+import { assertCurrent, assertSkeletonInputsCurrent } from './lib/freshness.mjs';
+import { finderTagProblems, finderTagMessage } from './lib/fill-finder-tag.mjs';
 import { rootDraftOf } from './lib/key-space.mjs';
 import { resolveDraftLink, draftLinksFor, elementAddress } from './lib/draft-link.mjs';
 import { branchesShown } from './lib/fill-data-branches.mjs';
@@ -220,6 +221,8 @@ export async function fillSurface( o ) {
 	if ( problems.length ) {
 		throw new Error( `the skeleton is not valid (R-47-10):\n- ${ problems.join( '\n- ' ) }` );
 	}
+	// The skeleton and the inventory it was proposed from were read from this version of the draft, or no write is made (lib/freshness.mjs).
+	assertSkeletonInputsCurrent( { skeleton: path.resolve( o.skeleton ), repo, client: o.client, surface: o.surface } );
 	// A commerce-role surface whose skeleton holds no WooCommerce piece would Fill a static imitation of its form (FR-48-87).
 	const noRegion = surfaceRefusal( { repo, client: o.client, entry, tree: authored, surface: o.surface } );
 	if ( noRegion ) {
@@ -313,6 +316,11 @@ export async function fillSurface( o ) {
 		const appearing = await laps.lap( 'appearing parts', () => discoverAppearing( { cache: readCache, nodes, calFor, schemaOf: blockSchema, record: handoffRecord, facts, widthKeys, rootComponent: intakeParts.rootComponent, opener, read: { url: readUrl, open: o.open || null, external: !! o.external, mirror: o.mirror || {}, branches: branchesShown( inventory ), headless: o.headless ?? true }, log } ) );
 		appearing.notes.forEach( ( n ) => log( n ) );
 		const reads = await laps.lap( 'draft read', () => readDraftCached( readCache, { url: readUrl, nodes, open: o.open || null, opener, branches: branchesShown( inventory ), headless: o.headless ?? true, sweep: o.sweep ?? true, external: !! o.external, mirror: o.mirror || {}, states: vocab.rows, logicRows, currentGroups, currentAttr, marksOf: ( rec, slot, state ) => markedProps( rec && calFor( rec.name, rec ), slot, state ), log } ) );
+		// A finder that resolves to another kind of element than the one the skeleton was written on reads the wrong element (lib/fill-finder-tag.mjs).
+		const misread = finderTagProblems( { nodes, reads } );
+		if ( misread.length ) {
+			throw new Error( finderTagMessage( o.surface, misread ) );
+		}
 		// FR-48-69: a state declaration the draft never paints (intake.json `draftDefects`) is built from the code value, as a code look.
 		maskHiddenVariants( reads, nodes, facts, intakeParts.rootComponent );
 		// A picture the draft paints as a box's background is read at the block's picture part, its size and position as fit and focal.
