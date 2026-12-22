@@ -222,7 +222,8 @@ def part_painters(block_json, record, rules):
         if found:
             out[target] = [
                 {
-                    "selector": selector,
+                    # `&` is the target's own element: its pseudo-element is painted on it, never on a descendant of it.
+                    "selector": "&" + selector[len(own) :] if selector.startswith(own + "::") else selector,
                     "attrs": {a: {"properties": sorted(r["properties"]), "always": r["always"]} for a, r in sorted(attrs.items())},
                     "entries": stylesheet_list(rules, selector),
                 }
@@ -287,6 +288,12 @@ def self_test():
         top_level_rules(".sgs-x__link{transition:color 1s}"),
     )
     assert [r["selector"] for r in painters["item"]] == [".sgs-x__link", ".sgs-x__link::after"], painters
+    own_pseudo = part_painters(
+        {"name": "sgs/x", "attributes": {}, "supports": {"sgs": {"motion": True, "elements": {"pill": {"states": {"hover": {"attrMap": {"css:color": "c"}}}}}}}},
+        {"entries": [{"setting": "c", "state": "hover", "part": "sgs-x__pill::after", "props": ["color"]}]},
+        [],
+    )
+    assert own_pseudo["pill"][0]["selector"] == "&::after", own_pseudo
     assert painters["item"][0]["entries"] == ["color 1s"], "the element keeps its stylesheet list"
     assert any(r["selector"].endswith("__link") for r in build_painters()["sgs/nav-drawer-menu"]["item"]), "a nav item's link paints the item's hover"
     built = build()

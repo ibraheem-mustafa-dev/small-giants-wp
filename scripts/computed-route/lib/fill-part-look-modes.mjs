@@ -346,7 +346,7 @@ const parsed = ( s ) => {
 // surface is written.
 export async function partLookModeWrites( o ) {
 	const wanted = partLookSurfacesFor( { locators: o.locators ?? readLocators(), template: o.entry?.target?.template ?? null, nodes: o.nodes, surfaceKey: o.surfaceKey ?? null } );
-	const empty = { writes: [], unmapped: [], notes: [], siteOptions: [], kept: [], lost: [], placed: {}, cssLooks: [], statuses: {}, layouts: [], entrances: [], signedIn: null, signedOut: null, surfaces: wanted.map( ( w ) => w.surface ) };
+	const empty = { writes: [], unmapped: [], notes: [], siteOptions: [], kept: [], lost: [], placed: {}, cssLooks: [], statuses: {}, layouts: [], entrances: [], paints: [], signedIn: null, signedOut: null, surfaces: wanted.map( ( w ) => w.surface ) };
 	if ( ! wanted.length || o.entry?.noDraft ) {
 		return empty;
 	}
@@ -378,11 +378,13 @@ export async function partLookModeWrites( o ) {
 	// The draft elements a block's motion parts were read from (lib/part-look-entrance.mjs), for the entrances Fill's motion step writes.
 	const holds = readData( 'part-entrances.json' );
 	const entrances = ok.filter( ( w ) => ! w.cross && report.surfaces?.[ w.surface ]?.entranceHomes ).map( ( w ) => ( { surface: w.surface, block: w.block, holds: holds[ w.block ], homes: report.surfaces[ w.surface ].entranceHomes } ) );
+	// The paint timing each located part's draft element gives its hover and press looks, for Fill's motion step.
+	const paints = ok.filter( ( w ) => ! w.cross && report.surfaces?.[ w.surface ]?.paint ).map( ( w ) => ( { surface: w.surface, block: w.block, parts: report.surfaces[ w.surface ].paint } ) );
 	const layoutNotes = ok.flatMap( ( w ) => ( report.surfaces?.[ w.surface ]?.partLayout?.notes || [] ).map( ( n ) => `part-look ${ w.surface }: ${ n }` ) );
 	const signedKey = Object.keys( report.surfaces || {} ).find( ( s ) => locators.surfaces[ s ]?.signedIn );
 	const signedIn = report.surfaces?.[ signedKey ]?.located ?? null;
 	const signedOut = report.surfaces?.[ locators.surfaces[ signedKey ]?.entryOf ]?.located ?? null;
-	return { ...got, placed, cssLooks, statuses, layouts, entrances, signedIn, signedOut, siteOptions: got.siteOptions, notes: [ ...refused.map( ( f ) => `part-look refused ${ f }` ), ...( report.notes || [] ).map( ( n ) => `part-look ${ n }` ), ...layoutNotes, ...got.notes ], surfaces: empty.surfaces };
+	return { ...got, placed, cssLooks, statuses, layouts, entrances, paints, signedIn, signedOut, siteOptions: got.siteOptions, notes: [ ...refused.map( ( f ) => `part-look refused ${ f }` ), ...( report.notes || [] ).map( ( n ) => `part-look ${ n }` ), ...layoutNotes, ...got.notes ], surfaces: empty.surfaces };
 }
 
 // The notes of a Fill run that say part-look's draft read failed (a surface's settings decided from no read, or none written): a run says so on

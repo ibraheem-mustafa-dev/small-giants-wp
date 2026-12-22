@@ -55,6 +55,7 @@ import { loadSnapshot } from './lib/normalise.mjs';
 import { applyBuiltinButtons, declaredButtons, joinModesAndButtons } from './lib/fill-builtin-button.mjs';
 import { hoverPartsOf } from './lib/part-look-hover.mjs';
 import { entranceHomes } from './lib/part-look-entrance.mjs';
+import { paintByPart } from './lib/fill-motion-painters.mjs';
 import { heldHover, hoverLooks } from './lib/part-look-hover-css.mjs';
 import { GIFT_STEP_PART, INSTALMENTS_PART, OPENER_PART, flowControls, giftStepControls, instalmentsControls, openerShopParts, orderWrite } from './lib/part-look-controls.mjs';
 import { blockElementsOf, liveSelectorsFor, readLiveSurface, seedOf, shootLiveSurface, verifySurface } from './lib/part-look-verify.mjs';
@@ -481,7 +482,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 		const result = {
 			surface, owner: loc.entryOf || surface, block: loc.block, settingsStats, template: loc.template ?? null, postId: loc.template && site ? templateIdOf( site, loc.template ) : ( entry.target?.postId ?? null ), draftFile: noDraft ? `none (${ noDraft })` : mainFile, alsoRead: also, pages,
 			rowsPaired: { tableRows: { present: tableParts.length, paired: tableParts.filter( located ).length }, parts: { withSettings: partNames.length, paired: partNames.filter( located ).length } },
-			liveSelectors: live.selectors, build, cssLooks: [ ...cssLooksOf( { block: loc.block, build, live: live.selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], reads } ), ...hovers.looks ], partLayout, ...( derivedParts ? { derived: derivedParts } : {} ), ...( signedTabs ? { tabs: signedTabs } : {} ), ...( PART_ENTRANCES[ loc.block ] ? { entranceHomes: entranceHomes( { reads, holds: PART_ENTRANCES[ loc.block ] } ) } : {} ), located: Object.fromEntries( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, Object.fromEntries( Object.entries( byWidth ).map( ( [ w, l ] ) => [ w, l.map( ( i ) => ( { text: i.text, tag: i.tag, box: i.box, ...( draftElementOf( i, spec.rootName ) ) } ) ) ] ) ) ] ) ),
+			liveSelectors: live.selectors, build, paint: paintByPart( reads ), cssLooks: [ ...cssLooksOf( { block: loc.block, build, live: live.selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], reads } ), ...hovers.looks ], partLayout, ...( derivedParts ? { derived: derivedParts } : {} ), ...( signedTabs ? { tabs: signedTabs } : {} ), ...( PART_ENTRANCES[ loc.block ] ? { entranceHomes: entranceHomes( { reads, holds: PART_ENTRANCES[ loc.block ] } ) } : {} ), located: Object.fromEntries( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, Object.fromEntries( Object.entries( byWidth ).map( ( [ w, l ] ) => [ w, l.map( ( i ) => ( { text: i.text, tag: i.tag, box: i.box, ...( draftElementOf( i, spec.rootName ) ) } ) ) ] ) ) ] ) ),
 		};
 		// The post's blocks of the type: of several (a header's basket button per device), each takes the settings of the parts it
 		// draws (lib/part-look-instances.mjs).

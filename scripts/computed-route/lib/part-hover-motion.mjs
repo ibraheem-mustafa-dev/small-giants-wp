@@ -11,7 +11,9 @@
 // is left alone too. Only a pure translation is a move (a scale or rotation stays a CSS row), and the move is the change from the part's
 // resting transform.
 // Pure but for `flat` (the node's attributes get the document): the same entry points as lib/part-look-entrance.mjs.
-import { elementMotion } from './fill-motion-element.mjs';
+import { elementMotion, paintLayer } from './fill-motion-element.mjs';
+import { defaultTiming } from './fill-timing.mjs';
+import { candidates } from './db.mjs';
 import { writeNode } from './fill-motion.mjs';
 import { declaredButtons, transformShape } from './fill-builtin-button.mjs';
 import { clientPalette, clientTokens, tokenTypes } from './motion-tokens.mjs';
@@ -84,6 +86,51 @@ const recordOf = ( id, block, target, to, timing ) => ( {
 
 // `looks`: lib/fill-part-look-modes.mjs's cssLooks (rows of every surface read); the rest are lib/part-look-entrance.mjs::partEntranceWrites's
 // arguments. Returns { writes, unmapped, notes, taken: Set of the rows written }.
+// The slot of the block's look where a part's hover settings paint the changed properties, or null where they name none or
+// more than one.
+function paintedSlot( { db, cal, block, part, paint } ) {
+	const changed = [ ...new Set( Object.values( paint ).flatMap( ( at ) => at[ 'transition-duration' ].groups.flatMap( ( g ) => g.properties ) ) ) ];
+	const slots = new Set( changed.flatMap( ( p ) => candidates( db, block, p, 'hover' ).filter( ( r ) => r.css_element === part ).map( ( r ) => cal?.settings?.[ r.attr_name ]?.slot ) ).filter( ( s ) => undefined !== s && null !== s ) );
+	return 1 === slots.size ? [ ...slots ][ 0 ] : null;
+}
+
+// The paint timing of a located part (a cart panel's Checkout button), written to its motion part's hover layer on every
+// node of the block, as a paired target's is (lib/fill-motion-element.mjs::paintOnlyLayer): a change the draft makes at
+// once, which the part's default look fades, is written as 0s. `paints`: lib/fill-part-look-modes.mjs's per surface
+// { block, parts: { part: { width: paintTimings entry } } }. Returns { writes, unmapped, notes }.
+export function partPaintWrites( { paints, rawSnapshot, nodes, flat, refOf, db, calFor, mdb, schema } ) {
+	const out = { writes: [], unmapped: [], notes: [] };
+	const ctx = { types: tokenTypes( schema ), tokens: clientTokens( rawSnapshot ) };
+	for ( const block of new Set( ( paints || [] ).map( ( p ) => p.block ) ) ) {
+		const targets = new Set( mdb.targetsOf( block ).map( ( t ) => t.target ) );
+		const parts = Object.assign( {}, ...paints.filter( ( p ) => p.block === block ).map( ( p ) => p.parts ) );
+		for ( const rec of nodes.filter( ( n ) => n.name === block ) ) {
+			const node = flat[ rec.index ];
+			const doc = structuredClone( node.attributes?.sgsMotion ?? { v: 1, elements: {} } );
+			doc.elements ??= {};
+			const pending = [];
+			for ( const [ part, paint ] of Object.entries( parts ) ) {
+				const held = doc.elements[ part ]?.hover?.state?.values;
+				const cal = calFor( block );
+				const slot = targets.has( part ) && undefined === held?.paintDuration ? paintedSlot( { db, cal, block, part, paint } ) : null;
+				if ( null === slot ) {
+					continue;
+				}
+				// Under a movement layer the paint runs on transition.fast unset; with none, on the default look.
+				const layer = paintLayer( paint, ctx, held ? null : defaultTiming( cal, slot ) );
+				if ( ! layer.values ) {
+					continue;
+				}
+				const state = doc.elements[ part ]?.hover?.state ?? { values: {} };
+				doc.elements[ part ] = { ...( doc.elements[ part ] || {} ), hover: { ...( doc.elements[ part ]?.hover || {} ), state: { ...state, values: { ...state.values, ...layer.values } } } };
+				pending.push( part );
+			}
+			pending.length && writeNode( rec, doc, pending, { flat, ref: refOf( node ), schema, out, reads: null } );
+		}
+	}
+	return out;
+}
+
 export function partHoverMotionWrites( { looks, records, template, rawSnapshot, draftCss = [], nodes, flat, refOf, mdb, schema } ) {
 	const out = { writes: [], unmapped: [], notes: [], taken: new Set() };
 	const ctx = { types: tokenTypes( schema ), tokens: clientTokens( rawSnapshot ), palette: clientPalette( rawSnapshot ), css: draftCss, records, template };

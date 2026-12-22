@@ -61,6 +61,7 @@ function hoverAt( reads, target, w ) {
 		};
 	};
 	const properties = [];
+	let source = null;
 	for ( const look of reads.states?.[ w ]?.looks?.[ target.id ] || [] ) {
 		const states = [ ...look.states ].sort().join( '+' );
 		if ( 'hover' !== states || look.pseudo ) {
@@ -72,6 +73,8 @@ function hoverAt( reads, target, w ) {
 				return { gap: `the hover transform at ${ w }px (${ declared }) holds a var() or calc(), and the motion hover layer takes a literal transform` };
 			}
 			properties.push( { property: 'transform', from: null, to: declared, ...timing( 'transform' ) } );
+			// A move an ancestor's hover gives (lib/fill-state-inherited.mjs) is the layer's `group` source.
+			source = look.source ?? source;
 		}
 		const key = INDENT_PROPS.find( ( k ) => look.declared?.[ k ] );
 		if ( key ) {
@@ -98,6 +101,7 @@ function hoverAt( reads, target, w ) {
 			trigger: { type: 'hover', detail: "the draft's :hover look (state read)" },
 			element: { template_tpl_id: null },
 			properties,
+			...( source ? { source } : {} ),
 		},
 	};
 }

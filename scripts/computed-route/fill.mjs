@@ -116,7 +116,7 @@ import { listGapWrites, HOW as PASS_LIST_GAP } from './lib/fill-list-gap.mjs';
 import { stripCardWrites, stripRule, HOW as PASS_STRIP_CARD } from './lib/fill-strip-card.mjs';
 import { filterBandWrites, HOW as PASS_FILTER_BAND } from './lib/fill-filter-band.mjs';
 import { partEntranceWrites } from './lib/part-look-entrance.mjs';
-import { partHoverMotionWrites } from './lib/part-hover-motion.mjs';
+import { partHoverMotionWrites, partPaintWrites } from './lib/part-hover-motion.mjs';
 import { answersOf, drawsLook, lostMessage, pairedByFill, partLookModeWrites, partLookRefusals, siteOptionsOf, unansweredByFill } from './lib/fill-part-look-modes.mjs';
 import { blockSchema, defaultPaint, LOOSE } from './lib/resolve.mjs';
 import { motionDb } from './lib/motion-db.mjs';
@@ -621,6 +621,10 @@ export async function fillSurface( o ) {
 		result.writes.push( ...partHover.writes );
 		result.unmapped.push( ...partHover.unmapped );
 		result.notes.push( ...partHover.notes );
+		// A located part's paint timing on its motion part (lib/part-hover-motion.mjs::partPaintWrites).
+		const partPaint = partPaintWrites( { paints: partModes.paints, rawSnapshot, nodes, flat, refOf, db, calFor, mdb: motionDb( db ), schema: loadMotionSchema() } );
+		result.writes.push( ...partPaint.writes );
+		result.unmapped.push( ...partPaint.unmapped );
 		// A draft element carrying a scroll-reveal mark takes the token entrance where no record gave it one (lib/fill-reveal-marks.mjs).
 		const revealed = revealMarkWrites( { nodes, flat, refOf, inventory, mdb: motionDb( db ), schema: loadMotionSchema() } );
 		result.writes.push( ...revealed.writes );

@@ -1,0 +1,9 @@
+[
+	{ "file": "lib/fill-motion-painters.mjs", "find": "const hit = targets.find( ( t ) => 'part' === t.kind &&", "replace": "const hit = targets.find( ( t ) => 'root' === t.kind &&", "why": "a link is reached by no part's timing" },
+	{ "file": "lib/fill-motion-painters.mjs", "find": "if ( ! context || sameRun( move,", "replace": "if ( ! context || ! sameRun( move,", "why": "one timing for movement and paint is written as two" },
+	{ "file": "lib/fill-motion-painters.mjs", "find": "if ( timed.length && 1 === new Set(", "replace": "if ( timed.length && 0 < new Set(", "why": "copies that disagree are written from the first" },
+	{ "file": "lib/part-hover-motion.mjs", "find": "const layer = paintLayer( paint, ctx, held ? null : defaultTiming( cal, slot ) );", "replace": "const layer = paintLayer( paint, ctx );", "why": "a part's 0s is judged against transition.fast, not its default look" },
+	{ "file": "lib/fill-state-inherited.mjs", "find": "read: 'entered', source: 'group' };", "replace": "read: 'entered' };", "why": "the card's move is taken for the element's own hover" },
+	{ "file": "lib/fill-state-motion.mjs", "find": "source = look.source ?? source;", "replace": "source = null;", "why": "the motion record loses the group source" },
+	{ "file": "lib/fill-state-reach.mjs", "find": "if ( look.source ) {", "replace": "if ( false ) {", "why": "the element's own settings take an ancestor's hover" }
+]

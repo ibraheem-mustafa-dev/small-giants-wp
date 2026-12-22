@@ -17,6 +17,10 @@ export function stateDrafts( reads, id ) {
 	const out = new Map();
 	for ( const w of READ_WIDTHS ) {
 		for ( const look of reads.states?.[ w ]?.looks?.[ id ] || [] ) {
+			// A look an ancestor's hover gives is no state of the element's own settings: the motion layer holds it.
+			if ( look.source ) {
+				continue;
+			}
 			const state = [ ...look.states ].sort().join( '+' );
 			// The rendered value is what Fill writes (code first, the render confirms): a property with no render read
 			// (an unresolved var() or currentcolor in its declared text) is not written from its declaration.

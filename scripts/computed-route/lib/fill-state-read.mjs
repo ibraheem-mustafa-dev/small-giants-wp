@@ -13,6 +13,7 @@ import { codeLooks } from './fill-state-code.mjs';
 import { pseudoDeclared, pseudoRenderedOf } from './fill-state-pseudo.mjs';
 import { reasonOf } from './fill-state-reason.mjs';
 import { readScriptLooks } from './fill-state-script.mjs';
+import { inheritedLook } from './fill-state-inherited.mjs';
 
 const HOST_ATTR = 'data-sgs-state-host';
 
@@ -79,6 +80,12 @@ export async function readStates( { page, cdp, jobs, rows, rest, resolveSrc, log
 				( out.looks[ job.id ] ??= [] ).push( ...code.looks );
 			}
 			out.unreached.push( ...code.unreached );
+			// A movement an ancestor's hover gives through an inherited custom property (lib/fill-state-inherited.mjs).
+			const inherited = await inheritedLook( { page, cdp, job, rest: rest?.[ job.id ], resolveSrc, render: ( props ) => page.evaluate( renderedOf, [ job.finder, resolveSrc, props, null ] ) } ).catch( ( e ) => {
+				log( `inherited state read failed for ${ job.id }: ${ e.message }` );
+				return null;
+			} );
+			inherited && ( out.looks[ job.id ] ??= [] ).push( inherited );
 		}
 		// The looks the draft's script sets on pointer or focus (lib/fill-state-script.mjs), beside the stylesheet's.
 		Object.entries( await readScriptLooks( { page, cdp, jobs, resolveSrc, log } ) ).forEach( ( [ id, list ] ) => ( out.looks[ id ] ??= [] ).push( ...list ) );

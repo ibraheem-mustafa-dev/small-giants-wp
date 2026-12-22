@@ -35,6 +35,7 @@ import { carriedTurn } from './fill-motion-carried-turn.mjs';
 import { defaultTicker } from './fill-default-ticker.mjs';
 import { homeTargets } from './fill-motion-home.mjs';
 import { boundTransition } from './fill-motion-bound.mjs';
+import { painterPart, splitTimingLayer } from './fill-motion-painters.mjs';
 
 export { elementMotion, elementEffects, renderRefutes } from './fill-motion-element.mjs';
 
@@ -509,6 +510,15 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 				own = turns.map( ( x ) => x.c.record );
 				target = turns[ 0 ].c.target;
 			}
+			// An element a part's timing reaches without being the part (a nav item's link): the part's hover state holds its
+			// movement and paint timings where the draft gives two.
+			const reached = ! target && ! own.length ? painterPart( n.name, t.slot, targets ) : null;
+			const apart = reached && mdb?.field( 'hover.state', 'values.paintDuration' ) ? splitTimingLayer( { reads, id: t.id, ctx } ) : null;
+			if ( apart ) {
+				doc.elements[ reached ] = { ...( doc.elements[ reached ] || {} ), hover: { state: { values: apart } } };
+				pending.push( reached );
+				continue;
+			}
 			if ( ! target ) {
 				// An endless marquee on a lane no declared part is drives the block's own lane: the block-level effect goes to the root
 				// (lib/motion-effects.mjs::placeEffect, called through finishedEffect with no target name), its values the measured run where the code computes them.
@@ -549,6 +559,20 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 				Object.entries( paint.devices ).forEach( ( [ tier, v ] ) => ( ( hover.devices ??= {} )[ tier ] = { ...( hover.devices[ tier ] || {} ), ...v } ) );
 				out.notes.push( ...paint.notes.map( ( text ) => ( { ...where, text } ) ) );
 				out.unmapped.push( ...paint.unmapped.map( ( u ) => ( { ...where, property: 'transition-timing-function', value: u.field, reason: `timing-conflict: ${ u.reason }` } ) ) );
+			}
+			// A move the draft gives this element when a card round it is hovered: the layer's source is `group`, and the
+			// nearest block round it that can be a hover group (`hoverAsCard`) becomes one.
+			if ( reads && m.element.hover?.state && stateMotionRecords( reads, t )[ 0 ]?.source ) {
+				m.element.hover.state.source = 'group';
+				let card = nodes[ n.parent ];
+				while ( card && ! hasAttr?.( card.name, 'hoverAsCard' ) ) {
+					card = nodes[ card.parent ];
+				}
+				if ( card && ! flat[ card.index ].attributes?.hoverAsCard ) {
+					const { before, after } = setAttr( flat[ card.index ], { attr: 'hoverAsCard', value: true } );
+					out.writes.push( { node: refOf( flat[ card.index ] ), block: card.name, slot: '', prop: 'hover group', attr: 'hoverAsCard', before, after, widths: [], how: 'motion' } );
+				}
+				! card && out.unmapped.push( { ...where, property: 'motion', value: 'hover group', reason: `the draft moves this element when a box round it is hovered, and no block round it can be a hover group, so the move plays on the element's own hover` } );
 			}
 			// A paint timing belongs on the motion part that draws the paint (an icon's ground on its shape), where the block has one.
 			const painter = paintOnly?.slot && paintOnly.slot !== t.slot ? partForSlot( n.name, paintOnly.slot, targets, home ) : null;

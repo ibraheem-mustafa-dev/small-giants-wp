@@ -202,7 +202,8 @@ final class Sgs_Motion_Emitter {
 				foreach ( $lists as $tier => $list ) {
 					$tiers[ $tier ]['transition'] = $list;
 				}
-				$css .= self::rules( $scoped . ' ' . $part_selector, $tiers );
+				// `&` is the target's own element (a pseudo-element it draws).
+				$css .= self::rules( 0 === strpos( $part_selector, '&' ) ? $scoped . substr( $part_selector, 1 ) : $scoped . ' ' . $part_selector, $tiers );
 			}
 		}
 		if ( $entrance ) {

@@ -109,7 +109,7 @@ export const SHADOW = 'box-shadow';
 
 // The states a visitor's pointer or press enters: a paint change in one is eased by the element's transition list.
 const POINTER = [ 'hover', 'active' ];
-const pointerLooks = ( reads, id, w ) => ( reads.states?.[ w ]?.looks?.[ id ] || [] ).filter( ( l ) => POINTER.includes( [ ...l.states ].sort().join( '+' ) ) && ! l.pseudo );
+export const pointerLooks = ( reads, id, w ) => ( reads.states?.[ w ]?.looks?.[ id ] || [] ).filter( ( l ) => POINTER.includes( [ ...l.states ].sort().join( '+' ) ) && ! l.pseudo );
 
 // Whether a transition-list entry named `listed` times `property`: the property itself, or a shorthand holding it
 // (`background` times background-color, `border-color` and `border` time border-top-color).
@@ -120,6 +120,12 @@ export const listTimes = ( listed, property ) => listed === property || property
 export function entryFor( entries, property ) {
 	const hit = [ ...entries ].reverse().find( ( e ) => listTimes( e.property, property ) ) ?? entries.find( ( e ) => 'all' === e.property );
 	return { ...INITIAL, ...( hit ?? {} ), property };
+}
+
+// The resting rule's transition per property at one width (transitionEntries), empty where it declares no duration.
+export function restTimingOf( reads, id, w ) {
+	const decl = restDeclOf( reads, id, w );
+	return undefined === decl[ 'transition-duration' ] ? [] : transitionEntries( decl );
 }
 
 // The paint timing one target's draft gives at each width, per longhand: { [width]: { [longhand]: { value, groups } } }

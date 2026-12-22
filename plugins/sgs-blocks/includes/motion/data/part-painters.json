@@ -748,7 +748,7 @@
 		],
 		"item": [
 			{
-				"selector": ".sgs-card-grid__item::before",
+				"selector": "&::before",
 				"attrs": {
 					"cardBorderColourHoverGradient": {
 						"properties": [
@@ -1404,7 +1404,7 @@
 		],
 		"input": [
 			{
-				"selector": ".sgs-filter-search__input::before",
+				"selector": "&::before",
 				"attrs": {
 					"inputBorderColourHoverGradient": {
 						"properties": [
@@ -1684,7 +1684,7 @@
 		],
 		"item": [
 			{
-				"selector": ".sgs-gallery__item::before",
+				"selector": "&::before",
 				"attrs": {
 					"tileBorderColourHoverGradient": {
 						"properties": [
@@ -2103,7 +2103,7 @@
 				"entries": []
 			},
 			{
-				"selector": ".sgs-google-reviews__write-review::after",
+				"selector": "&::after",
 				"attrs": {
 					"writeReviewColourBackgroundHover": {
 						"properties": [
@@ -2117,7 +2117,7 @@
 		],
 		"review": [
 			{
-				"selector": ".sgs-google-reviews__review::before",
+				"selector": "&::before",
 				"attrs": {
 					"cardBorderColourHoverGradient": {
 						"properties": [
@@ -2131,7 +2131,7 @@
 		],
 		"see-all": [
 			{
-				"selector": ".sgs-google-reviews__see-all::after",
+				"selector": "&::after",
 				"attrs": {
 					"seeAllColourBackgroundHover": {
 						"properties": [
@@ -2143,7 +2143,7 @@
 				"entries": []
 			},
 			{
-				"selector": ".sgs-google-reviews__see-all::before",
+				"selector": "&::before",
 				"attrs": {
 					"seeAllColourBorderHoverGradient": {
 						"properties": [
@@ -2295,7 +2295,7 @@
 				"entries": []
 			},
 			{
-				"selector": ".sgs-icon__shape::before",
+				"selector": "&::before",
 				"attrs": {
 					"borderColourHoverGradient": {
 						"properties": [
@@ -2720,7 +2720,7 @@
 		],
 		"dialog": [
 			{
-				"selector": ".sgs-modal__dialog::before",
+				"selector": "&::before",
 				"attrs": {
 					"borderColourHoverGradient": {
 						"properties": [
@@ -2734,7 +2734,7 @@
 		],
 		"close": [
 			{
-				"selector": ".sgs-modal__close::after",
+				"selector": "&::after",
 				"attrs": {
 					"closeColourBackgroundHover": {
 						"properties": [
@@ -3665,7 +3665,7 @@
 		],
 		"pill": [
 			{
-				"selector": ".sgs-option-picker__pill::before",
+				"selector": "&::before",
 				"attrs": {
 					"pillBorderColourHoverGradient": {
 						"properties": [
@@ -4221,7 +4221,7 @@
 		],
 		"number": [
 			{
-				"selector": ".sgs-process-steps__number::before",
+				"selector": "&::before",
 				"attrs": {
 					"numberBorderColourHoverGradient": {
 						"properties": [
@@ -4630,7 +4630,7 @@
 		],
 		"input": [
 			{
-				"selector": ".sgs-product-search__input::before",
+				"selector": "&::before",
 				"attrs": {
 					"inputBorderColourHoverGradient": {
 						"properties": [
@@ -4946,7 +4946,7 @@
 		],
 		"panel": [
 			{
-				"selector": ".sgs-tabs__panel::before",
+				"selector": "&::before",
 				"attrs": {
 					"panelBorderColourHoverGradient": {
 						"properties": [
@@ -5307,7 +5307,7 @@
 		],
 		"dot": [
 			{
-				"selector": ".sgs-testimonial-slider__dot::before",
+				"selector": "&::before",
 				"attrs": {
 					"dotColourHover": {
 						"properties": [

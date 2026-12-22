@@ -14,6 +14,8 @@ import { declaredValues, openDevtools } from '../../parity/lib/devtools.mjs';
 import { HOVER_PROPS } from './fill-builtin-button.mjs';
 import { hoverRowsOf } from './fill-part-look.mjs';
 import { readStates } from './fill-state-read.mjs';
+import { LIST_PROPS } from './fill-timing.mjs';
+import { instancePaint } from './fill-motion-painters.mjs';
 
 // The CSS selector of an instance's key (lib/fill-part-look-page.mjs::findPartsInPage's pathOf: `tag:childIndex` from the body down).
 export function selectorOfKey( key ) {
@@ -111,7 +113,7 @@ export async function readHover( { page, found, parts = [], rows, log = () => {}
 		}
 		const read = await readStates( { page, cdp, jobs: present, rows, rest, resolveSrc, log, draftTokens: true } );
 		for ( const job of present ) {
-			const resting = await page.evaluate( restOf, [ job.finder, [ ...new Set( [ ...HOVER_PROPS, ...Object.keys( CHANGES ), 'transition' ] ) ] ] );
+			const resting = await page.evaluate( restOf, [ job.finder, [ ...new Set( [ ...HOVER_PROPS, ...Object.keys( CHANGES ), 'transition', 'transition-property', ...LIST_PROPS ] ) ] ] );
 			if ( ! resting ) {
 				continue;
 			}
@@ -126,6 +128,7 @@ export async function readHover( { page, found, parts = [], rows, log = () => {}
 				pushed.length && ( job.instance.pressed = { changed: pushed.map( ( p ) => CHANGES[ p ] ), styles: { ...job.instance.styles, ...Object.fromEntries( pushed.map( ( p ) => [ p, down[ p ] ] ) ) } } );
 				job.instance.hovered = { changed: moved.map( ( p ) => CHANGES[ p ] ), styles: { ...job.instance.styles, ...Object.fromEntries( moved.map( ( p ) => [ p, rendered[ p ] ] ) ) }, transition: /[1-9]/.test( String( resting.transition ).replace( /cubic-bezier\([^)]*\)/g, '' ) ) ? resting.transition : null };
 			}
+			job.instance.paint = instancePaint( { declared: rest[ job.id ], rendered: resting, looks: read.looks[ job.id ] } );
 			if ( job.whole ) {
 				job.instance.styles = { ...job.instance.styles, transform: resting.transform };
 				job.instance.hover = Object.fromEntries( HOVER_PROPS.map( ( p ) => [ p, rendered[ p ] ?? resting[ p ] ] ) );
