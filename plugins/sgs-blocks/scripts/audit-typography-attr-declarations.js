@@ -618,4 +618,6 @@ function runSelfTest() {
 	if ( failures > 0 ) process.exit( 1 );
 }
 
-main();
+if ( require.main === module ) main();
+// complete-typography-groups.js declares a group's members with the same shapes and the same text insertion.
+module.exports = { SUFFIX_SHAPES, applyFix };

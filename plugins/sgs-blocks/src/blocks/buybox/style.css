@@ -1395,7 +1395,7 @@
 
 .sgs-buybox__bar-price {
 	display: block;
-	font-weight: 700;
+	font-weight: var( --sgs-buybox-bar-price-weight, 700 );
 }
 
 .sgs-buybox__bar-variant {

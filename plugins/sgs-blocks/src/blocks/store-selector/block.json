@@ -43,6 +43,8 @@
 					],
 					"prefix": "",
 					"attrMap": {
+						"css:text-transform": "textTransform",
+						"css:letter-spacing": "letterSpacing",
 						"css:color": "triggerColour",
 						"css:font-size": "fontSize",
 						"css:font-weight": "fontWeight",
@@ -256,6 +258,25 @@
 		"fontFamily": {
 			"type": "string",
 			"default": ""
+		},
+		"textTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"letterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"letterSpacingUnit": {
+			"type": "string",
+			"default": "em"
 		}
 	},
 	"render": "file:./render.php",

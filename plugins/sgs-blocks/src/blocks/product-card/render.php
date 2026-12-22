@@ -101,6 +101,22 @@ $picker_label_font_size       = isset( $attributes['pickerLabelFontSize'] ) ? sa
 $picker_label_colour          = isset( $attributes['pickerLabelColour'] ) ? sanitize_text_field( $attributes['pickerLabelColour'] ) : '';
 $picker_label_colour_gradient = isset( $attributes['pickerLabelColourGradient'] ) ? sanitize_text_field( $attributes['pickerLabelColourGradient'] ) : '';
 
+// The label's text members, forwarded to the option picker's own `label` group when set.
+$picker_label_type = array();
+foreach ( array(
+	'pickerLabelFontFamily'        => 'labelFontFamily',
+	'pickerLabelFontWeight'        => 'labelFontWeight',
+	'pickerLabelLineHeight'        => 'labelLineHeight',
+	'pickerLabelLineHeightUnit'    => 'labelLineHeightUnit',
+	'pickerLabelLetterSpacing'     => 'labelLetterSpacing',
+	'pickerLabelLetterSpacingUnit' => 'labelLetterSpacingUnit',
+	'pickerLabelTextTransform'     => 'labelTextTransform',
+) as $from => $to ) {
+	if ( ! empty( $attributes[ $from ] ) ) {
+		$picker_label_type[ $to ] = $attributes[ $from ];
+	}
+}
+
 // R4 forward: pill-style attrs (R1 set) for the in-card option-picker(s). Each
 // is a no-op on the option-picker side when '' / 0 / null (its own render.php
 // guards on non-empty), so an un-set card looks unchanged. pickerColourPreset
@@ -1657,6 +1673,7 @@ if ( 'wc-product' === $source_mode && ! empty( $data['is_variable'] ) ) {
 									'labelColour'         => $picker_label_colour,
 									'labelColourGradient' => $picker_label_colour_gradient,
 								),
+								$picker_label_type,
 								$picker_style_attrs
 							),
 						)
@@ -2063,6 +2080,7 @@ echo sgs_product_card_wishlist_markup( $attributes );
 						'labelColour'         => $picker_label_colour,
 						'labelColourGradient' => $picker_label_colour_gradient,
 					),
+					$picker_label_type,
 					$picker_style_attrs
 				),
 			)

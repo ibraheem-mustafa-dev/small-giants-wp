@@ -20,7 +20,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 | Directory | Runnable files | Holds |
 |---|---|---|
 | `scripts/` | 2745 | repo-wide tooling (naming lint, site utilities) |
-| `plugins/sgs-blocks/scripts/` | 1086 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
+| `plugins/sgs-blocks/scripts/` | 1087 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
 
@@ -324,7 +324,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `check-tier-storage-shape.py` | manifest+script-call | Find per-device attribute families that are HALF-MIGRATED between storage shapes. |
 | `check-trim.js` | manifest | Fails when a block's trim list names a control that does not exist. |
 | `check-typography-family-has-part.py` | manifest | Gate: every typography family and paint-table setting a block paints has a part (`css_element`). |
-| `check-typography-helper-owns-font.py` | manifest | Gate: every font setting a block offers is painted by the shared typography helper, so a weight is never settable where a family is not. |
+| `check-typography-helper-owns-font.py` | manifest+script-call | Gate: every font setting a block offers is painted by the shared typography helper, so a weight is never settable where a family is not. |
 | `check-undeclared-attrs.py` | manifest+npm+script-call | Find block attributes destructured in edit.js that WordPress silently DISCARDS. |
 | `check-undefined-refs.js` | manifest+npm+script-call | THE GAP THIS CLOSES. On 2026-08-22 three blocks shipped broken editors: sgs/text, sgs/quote and sgs/testimonial referenced `borderColourHover` /… |
 | `check-undefined-refs.selftest.js` | script-call | Self-test for check-undefined-refs.js. |

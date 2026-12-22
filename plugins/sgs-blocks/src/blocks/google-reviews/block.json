@@ -56,6 +56,8 @@
 					"isWrapper": true,
 					"prefix": "",
 					"attrMap": {
+						"css:letter-spacing": "letterSpacing",
+						"css:text-transform": "textTransform",
 						"css:color": "native:color.text",
 						"css:background-color": "backgroundColour",
 						"css:border-width": "borderWidth",
@@ -2978,6 +2980,25 @@
 		},
 		"breakdownRowTextStrokeColourHover": {
 			"type": "string",
+			"default": ""
+		},
+		"letterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"letterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"textTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
 			"default": ""
 		},
 		"arrowPlacement": {"type":"string","_generated":"button-kit"},

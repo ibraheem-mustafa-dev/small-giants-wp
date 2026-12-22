@@ -233,6 +233,7 @@
 					],
 					"prefix": "",
 					"attrMap": {
+						"css:font-family": "numberFontFamily",
 						"css:color": "numberColour",
 						"css:font-size": "numberFontSize",
 						"css:font-weight": "numberFontWeight"
@@ -1148,6 +1149,10 @@
 				"vertical-rl",
 				"vertical-lr"
 			],
+			"default": ""
+		},
+		"numberFontFamily": {
+			"type": "string",
 			"default": ""
 		}
 	},

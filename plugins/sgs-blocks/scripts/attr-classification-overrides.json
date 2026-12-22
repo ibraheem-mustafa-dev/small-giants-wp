@@ -6827,6 +6827,29 @@
 		},
 		{
 			"slug": "sgs/buybox",
+			"attr": "priceLetterSpacing",
+			"fields": {
+				"css_element": "price"
+			},
+			"_why": "2026-12-10. The current-price figure's own type setting: render.php scopes it to .buybox__price--current, the part the shop look reads as `price` (sgs/product-card's priceFont* and sgs/pricing-table's name theirs `price` the same way). The classifier leaves css_element empty because the rule is written by sgs_typography_css_rule() with a prefix, not from an element manifest entry."
+		},
+		{
+			"slug": "sgs/buybox",
+			"attr": "priceTextTransform",
+			"fields": {
+				"css_element": "price"
+			},
+			"_why": "2026-12-10. The current-price figure's own type setting: render.php scopes it to .buybox__price--current, the part the shop look reads as `price` (sgs/product-card's priceFont* and sgs/pricing-table's name theirs `price` the same way). The classifier leaves css_element empty because the rule is written by sgs_typography_css_rule() with a prefix, not from an element manifest entry."
+		},
+		{ "slug": "sgs/product-card", "attr": "pickerLabelFontFamily", "fields": { "css_element": "label", "css_property": "font-family" }, "reason": "Forwarded to the option picker's own label group, which the card's source scan cannot follow." },
+		{ "slug": "sgs/product-card", "attr": "pickerLabelFontWeight", "fields": { "css_element": "label", "css_property": "font-weight" }, "reason": "Forwarded to the option picker's own label group, which the card's source scan cannot follow." },
+		{ "slug": "sgs/product-card", "attr": "pickerLabelLineHeight", "fields": { "css_element": "label", "css_property": "line-height" }, "reason": "Forwarded to the option picker's own label group, which the card's source scan cannot follow." },
+		{ "slug": "sgs/product-card", "attr": "pickerLabelLineHeightUnit", "fields": { "css_element": "label", "css_property": "line-height" }, "reason": "Forwarded to the option picker's own label group, which the card's source scan cannot follow." },
+		{ "slug": "sgs/product-card", "attr": "pickerLabelLetterSpacing", "fields": { "css_element": "label", "css_property": "letter-spacing" }, "reason": "Forwarded to the option picker's own label group, which the card's source scan cannot follow." },
+		{ "slug": "sgs/product-card", "attr": "pickerLabelLetterSpacingUnit", "fields": { "css_element": "label", "css_property": "letter-spacing" }, "reason": "Forwarded to the option picker's own label group, which the card's source scan cannot follow." },
+		{ "slug": "sgs/product-card", "attr": "pickerLabelTextTransform", "fields": { "css_element": "label", "css_property": "text-transform" }, "reason": "Forwarded to the option picker's own label group, which the card's source scan cannot follow." },
+		{
+			"slug": "sgs/buybox",
 			"attr": "priceLineHeight",
 			"fields": {
 				"css_element": "price"

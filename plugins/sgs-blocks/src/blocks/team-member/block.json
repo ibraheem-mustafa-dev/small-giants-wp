@@ -65,6 +65,9 @@
 					],
 					"isWrapper": true,
 					"attrMap": {
+						"css:font-family": "fontFamily",
+						"css:text-transform": "textTransform",
+						"css:letter-spacing": "letterSpacing",
 						"css:padding": "padding",
 						"css:margin": "margin",
 						"css:max-width": "maxWidth",
@@ -944,6 +947,29 @@
 				"vertical-lr"
 			],
 			"default": ""
+		},
+		"fontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"textTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"letterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"letterSpacingUnit": {
+			"type": "string",
+			"default": "em"
 		},
 		"photoSource": {"type":"object","_generated":"media-atoms"},
 		"photoLoading": {"type":"string","_generated":"media-atoms"},

@@ -601,6 +601,7 @@ export default function Edit( {
 			summaryColour,
 			summaryColourGradient
 		),
+		...typographyPreviewStyle( attributes, 'summary', previewTier ),
 		fontSize: summaryFontSize ? fontSizeVar( summaryFontSize ) : undefined,
 	};
 	const nameStyle = {
@@ -1865,6 +1866,18 @@ export default function Edit( {
 								setAttributes={ setAttributes }
 								targets={ [
 									{
+										key: 'summary',
+										label: __( 'Summary phrase', 'sgs-blocks' ),
+										prefix: 'summary',
+										showSize: false,
+										showStyle: false,
+										showFontFamily: true,
+										showWeight: true,
+										showLineHeight: true,
+										showLetterSpacing: true,
+										showTransform: true,
+									},
+									{
 										key: 'quote',
 										label: __( 'Quote text', 'sgs-blocks' ),
 										prefix: 'quote',
@@ -1917,11 +1930,11 @@ export default function Edit( {
 													),
 													prefix: 'reviewDate',
 													showSize: true,
-													showWeight: false,
+													showWeight: true,
 													showStyle: false,
-													showLineHeight: false,
+													showLineHeight: true,
 													showResponsive: true,
-													fontSizePresets: true,
+													fontSizePresets: true, showFontFamily: true, showLetterSpacing: true, showTransform: true,
 												},
 										  ]
 										: [] ),

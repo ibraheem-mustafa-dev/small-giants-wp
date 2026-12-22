@@ -700,6 +700,14 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 		}
 		const kebab = ( prop ) =>
 			prop.replace( /[A-Z]/g, ( c ) => `-${ c.toLowerCase() }` );
+		const pricedType = Object.entries(
+			typographyPreviewStyle( attributes, 'pickPriced', tier )
+		).map( ( [ prop, val ] ) => `${ kebab( prop ) }:${ val }` );
+		if ( pricedType.length ) {
+			css += `${ pill } .sgs-option-picker__pill{${ pricedType.join(
+				';'
+			) };}`;
+		}
 		const optionPad = Object.entries(
 			tierBoxLonghands( attributes.pickOptionPadding, tier, 'padding' )
 		).map( ( [ prop, val ] ) => `${ kebab( prop ) }:${ val }` );

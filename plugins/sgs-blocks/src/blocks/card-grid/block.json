@@ -359,6 +359,7 @@
           "_note": "FR-31-nn candidate: a per-item glyph icon (`items[].glyph`, a Lucide slug) rendered as `.sgs-card-grid__glyph` inside `.sgs-card-grid__image-wrap`, over the image or over the image-fallback tile. `glyphColour`/`glyphSize` are block-wide (one glyph treatment for every card, same scope as `cardBackground`) — resolved in the block's own `src/blocks/card-grid/glyph-fallback.php` helper file (kept out of render.php, which is already over the 300-line guidance) via a `--sgs-card-grid-glyph-colour` custom property, not a direct override, so an unset colour still inherits the theme's inverse-text token (FR-35-5 pattern). `clusters: [\"text\"]` added 2026-09-24 (compliance fix) — `css:color` is a `text` cluster member (mirrors sgs/icon's own `icon` element, which resolves its `iconColour` attrMap the same way); with `clusters: []` the attrMap was declared but never consulted by check-element-manifest-conformance.js's cluster-resolution pass, so `glyphColour` reported as an ORPHAN despite the mapping being correct. `glyphSize` has no css: mapping (a custom-property-driven size, not a standard cluster member, same honest gap as sgs/icon's own `iconSize`) and stays an unclaimed orphan by the same precedent."
         },
         "noImageLabel": {
+        	"attrMap": { "css:font-family": "noImageLabelFontFamily", "css:line-height": "noImageLabelLineHeight" },
           "absentIn": [ "products" ],
           "absentWhy": "source wc-product / cpt-collection print each result as the grid's template sgs/product-card, never the grid's own cards; every card part is a target of the template card's own Effects panel",
           "selector": ".sgs-card-grid__no-image-label",
@@ -1383,6 +1384,18 @@
       "description": "No-photo label colour. Theme token slug or raw colour. Empty = the tile's text colour at half strength."
     },
   	"imageRatio": {"type":"object","default":{"desktop":"16 / 9"},"description":"The ratio of each card's image area per device. Unset on every device keeps 16 / 9."},
+  	"noImageLabelFontFamily": {
+  	  "type": "string",
+  	  "default": ""
+  	},
+  	"noImageLabelLineHeight": {
+  	  "type": "object",
+  	  "default": {}
+  	},
+  	"noImageLabelLineHeightUnit": {
+  	  "type": "string",
+  	  "default": "em"
+  	},
   	"imageLoading": {"type":"string","_generated":"media-atoms"},
   	"imageFit": {"type":"object","_generated":"media-atoms"},
   	"imageWidth": {"type":"object","_generated":"media-atoms"},

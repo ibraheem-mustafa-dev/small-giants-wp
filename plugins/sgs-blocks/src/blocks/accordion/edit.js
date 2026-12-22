@@ -585,12 +585,12 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					<TypographyControls
 						fontSizePresets
 						showFontFamily
-						showWeight={ false }
+						showWeight={ true }
 						showStyle={ false }
 						showLetterSpacing
 						attributes={ attributes }
 						setAttributes={ setAttributes }
-						prefix="itemTitle"
+						prefix="itemTitle" showTransform
 					/>
 				</PanelBody>
 				{ /* Every item's category line (the small line over the heading). render.php paints it through

@@ -169,6 +169,8 @@
 					],
 					"prefix": "giftLabel",
 					"attrMap": {
+						"css:text-transform": "giftLabelTextTransform",
+						"css:letter-spacing": "giftLabelLetterSpacing",
 						"css:font-size": "giftLabelFontSize",
 						"css:font-family": "giftLabelFontFamily",
 						"css:font-weight": "giftLabelFontWeight",
@@ -187,6 +189,8 @@
 					],
 					"prefix": "giftNote",
 					"attrMap": {
+						"css:text-transform": "giftNoteTextTransform",
+						"css:letter-spacing": "giftNoteLetterSpacing",
 						"css:font-size": "giftNoteFontSize",
 						"css:font-family": "giftNoteFontFamily",
 						"css:font-weight": "giftNoteFontWeight",
@@ -220,6 +224,11 @@
 					],
 					"prefix": "giftHelp",
 					"attrMap": {
+						"css:font-family": "giftHelpFontFamily",
+						"css:font-weight": "giftHelpFontWeight",
+						"css:text-transform": "giftHelpTextTransform",
+						"css:line-height": "giftHelpLineHeight",
+						"css:letter-spacing": "giftHelpLetterSpacing",
 						"css:font-size": "giftHelpFontSize",
 						"css:color": "giftHelpColour"
 					}
@@ -234,6 +243,11 @@
 					],
 					"prefix": "giftCount",
 					"attrMap": {
+						"css:font-family": "giftCountFontFamily",
+						"css:font-weight": "giftCountFontWeight",
+						"css:text-transform": "giftCountTextTransform",
+						"css:line-height": "giftCountLineHeight",
+						"css:letter-spacing": "giftCountLetterSpacing",
 						"css:font-size": "giftCountFontSize",
 						"css:color": "giftCountColour",
 						"css:text-align": "giftCountTextAlign"
@@ -261,6 +275,8 @@
 					],
 					"prefix": "giftTileLabel",
 					"attrMap": {
+						"css:text-transform": "giftTileLabelTextTransform",
+						"css:letter-spacing": "giftTileLabelLetterSpacing",
 						"css:font-size": "giftTileLabelFontSize",
 						"css:font-family": "giftTileLabelFontFamily",
 						"css:font-weight": "giftTileLabelFontWeight",
@@ -278,6 +294,8 @@
 					],
 					"prefix": "giftTileText",
 					"attrMap": {
+						"css:text-transform": "giftTileTextTextTransform",
+						"css:letter-spacing": "giftTileTextLetterSpacing",
 						"css:font-size": "giftTileTextFontSize",
 						"css:font-family": "giftTileTextFontFamily",
 						"css:font-weight": "giftTileTextFontWeight",
@@ -737,6 +755,152 @@
 			"type": "object",
 			"default": {},
 			"description": "Alignment of the character count per device: {desktop,tablet,mobile}, each left, center or right."
+		},
+		"giftTileLabelTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"giftTileLabelLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"giftTileLabelLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"giftTileTextTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"giftTileTextLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"giftTileTextLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"giftLabelTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"giftLabelLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"giftLabelLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"giftNoteTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"giftNoteLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"giftNoteLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"giftHelpFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"giftHelpFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"giftHelpTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"giftHelpLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"giftHelpLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"giftHelpLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"giftHelpLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"giftCountFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"giftCountFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"giftCountTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"giftCountLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"giftCountLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"giftCountLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"giftCountLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
 		}
 	},
 	"editorScript": "file:./index.js",

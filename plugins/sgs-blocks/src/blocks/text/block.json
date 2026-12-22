@@ -147,6 +147,10 @@
 						"text"
 					],
 					"attrMap": {
+						"css:font-family": "firstLetterFontFamily",
+						"css:line-height": "firstLetterLineHeight",
+						"css:letter-spacing": "firstLetterLetterSpacing",
+						"css:text-transform": "firstLetterTextTransform",
 						"css:font-size": "firstLetterFontSize",
 						"css:font-weight": "firstLetterFontWeight",
 						"css:color": "firstLetterColour"
@@ -507,6 +511,37 @@
 		},
 		"firstLetterColourHover": {
 			"type": "string",
+			"default": ""
+		},
+		"firstLetterFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"firstLetterLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"firstLetterLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"firstLetterLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"firstLetterLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"firstLetterTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
 			"default": ""
 		}
 	},

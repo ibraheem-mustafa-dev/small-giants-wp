@@ -728,7 +728,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 								showStyle: false,
 								showLineHeight: true,
 								showLetterSpacing: true,
-								showTransform: true,
+								showTransform: true, showFontFamily: true,
 							},
 							{
 								key: 'ornamentText',

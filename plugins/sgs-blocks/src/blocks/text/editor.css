@@ -21,7 +21,10 @@
 .wp-block-sgs-text--has-drop-cap::first-letter {
 	float: left;
 	font-size: var( --sgs-ed-first-letter-font-size, 3em );
-	line-height: 0.8;
+	line-height: var( --sgs-ed-first-letter-line-height, 0.8 );
+	font-family: var( --sgs-ed-first-letter-family, inherit );
+	letter-spacing: var( --sgs-ed-first-letter-letter-spacing, inherit );
+	text-transform: var( --sgs-ed-first-letter-transform, inherit );
 	margin-right: 0.1em;
 	margin-top: 0.05em;
 	font-weight: var( --sgs-ed-first-letter-font-weight, inherit );

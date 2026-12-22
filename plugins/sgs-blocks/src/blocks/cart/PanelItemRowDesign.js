@@ -21,7 +21,7 @@ const QTY_TARGETS = [
 		prefix: 'itemQty',
 		label: __( 'Quantity stepper text', 'sgs-blocks' ),
 		showStyle: false,
-		showLineHeight: false,
+		showLineHeight: true, showFontFamily: true, showLetterSpacing: true, showTransform: true,
 	},
 ];
 

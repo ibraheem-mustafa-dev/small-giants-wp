@@ -121,9 +121,9 @@ export default function TextStylingPanel( {
 							label: __( 'No-photo label', 'sgs-blocks' ),
 							prefix: 'noImageLabel',
 							showStyle: false,
-							showLineHeight: false,
+							showLineHeight: true,
 							showLetterSpacing: true,
-							showTransform: true,
+							showTransform: true, showFontFamily: true,
 						},
 				]
 					.filter( Boolean )

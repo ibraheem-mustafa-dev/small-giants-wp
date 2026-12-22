@@ -557,6 +557,9 @@ if ( ! function_exists( 'sgs_accordion_filter_categories' ) ) {
 		foreach ( $rules as $selector => $specs ) {
 			$css .= sgs_emit_responsive_css( $root_sel . ' ' . $selector, $specs );
 		}
+		// The chip's and the search box's text members; their size and family are printed above.
+		$css .= sgs_typography_css_rule( $attributes, 'filterChip', $root_sel . ' .sgs-accordion__chip', '', false, false, sgs_object_attr_keys( 'sgs/accordion' ), array(), array( 'FontWeight', 'LineHeight', 'LetterSpacing', 'TextTransform' ) );
+		$css .= sgs_typography_css_rule( $attributes, 'filterSearch', $root_sel . ' .sgs-accordion__search-input', '', false, false, sgs_object_attr_keys( 'sgs/accordion' ), array(), array( 'FontWeight', 'LineHeight', 'LetterSpacing', 'TextTransform' ) );
 		return $css;
 	}
 

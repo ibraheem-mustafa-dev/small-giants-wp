@@ -19,8 +19,8 @@ const TAX_NOTE_TARGETS = [
 		prefix: 'panelTaxNote',
 		label: __( 'Note under the subtotal', 'sgs-blocks' ),
 		showStyle: false,
-		showLineHeight: false,
-		showTextAlign: true,
+		showLineHeight: true,
+		showTextAlign: true, showFontFamily: true, showLetterSpacing: true, showTransform: true,
 	},
 ];
 

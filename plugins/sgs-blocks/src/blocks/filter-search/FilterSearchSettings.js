@@ -25,8 +25,8 @@ const INPUT_TEXT_TARGETS = [
 		prefix: 'input',
 		label: __( 'Search input text', 'sgs-blocks' ),
 		showStyle: false,
-		showLineHeight: false,
-		showFontFamily: true,
+		showLineHeight: true,
+		showFontFamily: true, showLetterSpacing: true, showTransform: true,
 	},
 ];
 

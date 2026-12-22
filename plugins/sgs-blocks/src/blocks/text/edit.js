@@ -272,6 +272,19 @@ function buildDropCapStyle( attributes ) {
 			firstLetterFontWeight;
 	}
 
+	const type = typographyPreviewStyle( attributes, 'firstLetter' );
+	const members = {
+		fontFamily: 'family',
+		lineHeight: 'line-height',
+		letterSpacing: 'letter-spacing',
+		textTransform: 'transform',
+	};
+	Object.entries( members ).forEach( ( [ prop, name ] ) => {
+		if ( type[ prop ] ) {
+			dropCapStyle[ `--sgs-ed-first-letter-${ name }` ] = type[ prop ];
+		}
+	} );
+
 	// The drop-cap ::first-letter pseudo-element cannot receive an inline React
 	// style, so this custom property is consumed by a `color:var(...)`
 	// declaration in a companion stylesheet — a gradient string is not a valid
@@ -686,6 +699,21 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						showTextIndent={ true }
 						showWritingMode={ true }
 					/>
+
+					{ dropCap && (
+						<TypographyControls
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							prefix="firstLetter"
+							showSize={ false }
+							showStyle={ false }
+							showFontFamily={ true }
+							showWeight={ false }
+							showLineHeight={ true }
+							showLetterSpacing={ true }
+							showTransform={ true }
+						/>
+					) }
 
 					{ /* ⛔ The separate "Line height (tablet / mobile)" ResponsiveControl
 					   that used to sit here is DELETED (2026-09-06).

@@ -88,6 +88,10 @@
 					],
 					"prefix": "freeDeliveryText",
 					"attrMap": {
+						"css:font-family": "freeDeliveryTextFontFamily",
+						"css:text-transform": "freeDeliveryTextTextTransform",
+						"css:line-height": "freeDeliveryTextLineHeight",
+						"css:letter-spacing": "freeDeliveryTextLetterSpacing",
 						"css:color": "freeDeliveryTextColour"
 					},
 					"contentAttrs": [
@@ -320,6 +324,37 @@
 			"default": {
 				"desktop": {}
 			}
+		},
+		"freeDeliveryTextFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"freeDeliveryTextTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"freeDeliveryTextLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"freeDeliveryTextLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"freeDeliveryTextLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"freeDeliveryTextLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
 		}
 	},
 	"editorScript": "file:./index.js",

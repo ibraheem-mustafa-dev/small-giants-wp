@@ -48,8 +48,8 @@
 
 .sgs-testimonial__summary {
 	font-size: var(--sgs-testimonial-summary-size, var(--wp--preset--font-size--x-large, 1.75rem));
-	line-height: 1.3;
-	font-weight: 600;
+	line-height: var( --sgs-testimonial-summary-line-height, 1.3 );
+	font-weight: var( --sgs-testimonial-summary-weight, 600 );
 	margin: 0 0 var(--wp--preset--spacing--30, 1rem) 0;
 }
 

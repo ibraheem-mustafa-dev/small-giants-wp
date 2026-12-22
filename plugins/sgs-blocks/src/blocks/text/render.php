@@ -521,6 +521,8 @@ if ( $drop_cap ) {
 	}
 	$css_drop_cap  = $scope . '::first-letter{' . implode( ';', $fl_decls ) . '}';
 	$css_drop_cap .= sgs_text_colour_gradient_fallback_rule( $scope . '::first-letter', $first_letter_colour_effective );
+	// The drop cap's own family, line height, spacing and case; its size and weight are printed above.
+	$css_drop_cap .= sgs_typography_css_rule( $attributes, 'firstLetter', $scope . '::first-letter', '', false, false, sgs_object_attr_keys( 'sgs/text' ), array(), array( 'FontFamily', 'LineHeight', 'LetterSpacing', 'TextTransform' ) );
 }
 
 // Hover state scoped CSS.

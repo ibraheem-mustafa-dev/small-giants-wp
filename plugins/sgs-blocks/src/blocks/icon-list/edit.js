@@ -61,6 +61,7 @@ import {
 
 import AuthoredText from '../../components/AuthoredText';
 import SgsFreeTextField from '../../components/SgsFreeTextField';
+import { typographyPreviewStyle } from '../../utils/typography-preview';
 // The icon sources render.php's $render_icon draws (lucide, emoji, wp-icon, dashicon): the picker offers only these.
 const ICON_LIST_SOURCES = [ 'lucide', 'emoji', 'wp-icon', 'dashicon' ];
 
@@ -489,6 +490,13 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		}
 		if ( numberFontWeight ) {
 			previewStyle[ '--sgs-ilist-num-weight' ] = numberFontWeight;
+		}
+		const numberFamily = typographyPreviewStyle(
+			attributes,
+			'number'
+		).fontFamily;
+		if ( numberFamily ) {
+			previewStyle[ '--sgs-ilist-num-family' ] = numberFamily;
 		}
 	}
 	const paddingLonghands = tierBoxLonghands(
@@ -1198,6 +1206,18 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									} )
 								}
 								presets={ false }
+							/>
+							<TypographyControls
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								prefix="number"
+								showSize={ false }
+								showStyle={ false }
+								showFontFamily={ true }
+								showWeight={ false }
+								showLineHeight={ false }
+								showLetterSpacing={ false }
+								showTransform={ false }
 							/>
 							<SelectControl
 								label={ __( 'Number weight', 'sgs-blocks' ) }

@@ -197,13 +197,13 @@ export function CardTypographyPanel( { attributes, setAttributes } ) {
 				attributes={ attributes }
 				setAttributes={ setAttributes }
 				prefix="cardTitle"
-				fontSizePresets
+				fontSizePresets showFontFamily showLetterSpacing showTransform
 			/>
 			<TypographyControls
 				attributes={ attributes }
 				setAttributes={ setAttributes }
 				prefix="cardSubline"
-				fontSizePresets
+				fontSizePresets showFontFamily showLetterSpacing showTransform
 			/>
 		</PanelBody>
 	);

@@ -139,6 +139,8 @@
 						"motion"
 					],
 					"attrMap": {
+						"css:font-family": "tabFontFamily",
+						"css:line-height": "tabLineHeight",
 						"css:scrollbar-width": "scrollbarStyle",
 						"css:color": "tabTextColour",
 						"css:color-gradient": "tabTextColourGradient",
@@ -555,6 +557,18 @@
 			"default": {
 				"desktop": {}
 			}
+		},
+		"tabFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"tabLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"tabLineHeightUnit": {
+			"type": "string",
+			"default": "em"
 		}
 	},
 	"render": "file:./render.php",

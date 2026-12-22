@@ -8,9 +8,9 @@ const VIEW_TARGETS = [
 		prefix: 'panelView',
 		label: __( 'View cart text', 'sgs-blocks' ),
 		showStyle: false,
-		showLineHeight: false,
+		showLineHeight: true,
 		showLetterSpacing: true,
-		showTransform: true,
+		showTransform: true, showFontFamily: true,
 	},
 ];
 

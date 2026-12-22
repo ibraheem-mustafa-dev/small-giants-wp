@@ -404,9 +404,9 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 							prefix="pill"
 							showWeight
 							showStyle={ false }
-							showLineHeight={ false }
+							showLineHeight={ true }
 							showLetterSpacing
-							showTransform
+							showTransform showFontFamily
 						/>
 					</PanelBody>
 				) }
@@ -445,8 +445,8 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 							prefix="badge"
 							showWeight
 							showStyle={ false }
-							showLineHeight={ false }
-							showLetterSpacing
+							showLineHeight={ true }
+							showLetterSpacing showFontFamily showTransform
 						/>
 					</PanelBody>
 				) }

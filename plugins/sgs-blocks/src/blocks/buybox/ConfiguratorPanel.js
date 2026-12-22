@@ -20,6 +20,7 @@ import {
 	SgsLengthControl,
 	SgsBorderControl,
 	MediaElementPanel,
+	TypographyControls,
 } from '../../components';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import {
@@ -827,6 +828,18 @@ export default function ConfiguratorPanel( { attributes, setAttributes } ) {
 							}
 						/>
 					</Item>
+					<TypographyControls
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						prefix="pickPriced"
+						showSize={ false }
+						showStyle={ false }
+						showFontFamily={ true }
+						showWeight={ true }
+						showLineHeight={ true }
+						showLetterSpacing={ true }
+						showTransform={ true }
+					/>
 					<Item
 						label={ __( 'Priced pill layout', 'sgs-blocks' ) }
 						name="pickPricedLayout"

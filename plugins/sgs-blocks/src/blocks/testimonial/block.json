@@ -373,6 +373,11 @@
 					],
 					"prefix": "summary",
 					"attrMap": {
+						"css:font-family": "summaryFontFamily",
+						"css:font-weight": "summaryFontWeight",
+						"css:line-height": "summaryLineHeight",
+						"css:letter-spacing": "summaryLetterSpacing",
+						"css:text-transform": "summaryTextTransform",
 						"css:color": "summaryColour",
 						"css:font-size": "summaryFontSize",
 						"css:background-image": "summaryColourGradient"
@@ -399,6 +404,11 @@
 					],
 					"prefix": "reviewDate",
 					"attrMap": {
+						"css:font-family": "reviewDateFontFamily",
+						"css:font-weight": "reviewDateFontWeight",
+						"css:text-transform": "reviewDateTextTransform",
+						"css:line-height": "reviewDateLineHeight",
+						"css:letter-spacing": "reviewDateLetterSpacing",
 						"css:color": "reviewDateColour",
 						"css:font-size": "reviewDateFontSize"
 					},
@@ -1102,6 +1112,76 @@
 				"horizontal-tb",
 				"vertical-rl",
 				"vertical-lr"
+			],
+			"default": ""
+		},
+		"reviewDateFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"reviewDateFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"reviewDateTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"reviewDateLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"reviewDateLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"reviewDateLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"reviewDateLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"summaryFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"summaryFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"summaryLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"summaryLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"summaryLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"summaryLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"summaryTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
 			],
 			"default": ""
 		},

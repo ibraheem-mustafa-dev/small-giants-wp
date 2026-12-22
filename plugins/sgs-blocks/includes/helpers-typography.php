@@ -34,6 +34,34 @@
 
 defined( 'ABSPATH' ) || exit;
 
+if ( ! function_exists( 'sgs_typography_members' ) ) {
+	/**
+	 * The attributes of some members of a typography group only, for a part whose other members (its size, or a family)
+	 * another rule already prints. Used by `sgs_typography_css_rule()` when its `$members` names a subset.
+	 *
+	 * @param array    $attributes Block attributes.
+	 * @param string   $prefix     The group's attribute prefix.
+	 * @param string[] $members    Member names, for example `LineHeight`; a member's unit travels with it.
+	 * @return array The subset of `$attributes`.
+	 */
+	function sgs_typography_members( array $attributes, string $prefix, array $members ): array {
+		$units = array(
+			'LineHeight'    => 'LineHeightUnit',
+			'LetterSpacing' => 'LetterSpacingUnit',
+		);
+		$own   = array();
+		foreach ( $members as $member ) {
+			foreach ( array_filter( array( $member, $units[ $member ] ?? '' ) ) as $name ) {
+				$key = sgs_typography_attr( $prefix, $name );
+				if ( isset( $attributes[ $key ] ) ) {
+					$own[ $key ] = $attributes[ $key ];
+				}
+			}
+		}
+		return $own;
+	}
+}
+
 require_once __DIR__ . '/helpers-tokens.php';
 require_once __DIR__ . '/helpers-responsive.php';
 // sgs_css_length_value() — sanitises the text-indent length below. This file
@@ -267,9 +295,14 @@ if ( ! function_exists( 'sgs_typography_css_rule' ) ) {
 	 *   emitter never decides by the shape of the stored value (FW-F, footer framework batch).
 	 * @param array    $responsive_opts Options for `sgs_emit_responsive_css()` (`container => true` for blocks that sit in a
 	 *   narrow column).
+	 * @param string[] $members When given, only these members print (with their units), for a part whose other members another
+	 *   rule already prints.
 	 * @return string CSS text (no <style> wrapper); '' when nothing is set.
 	 */
-	function sgs_typography_css_rule( array $attributes, $prefix, $selector, $indent_sibling_selector = '', $inherit_font_family_when_blank = false, $inherit_font_size_when_blank = false, array $tiered_keys = array(), array $responsive_opts = array() ) {
+	function sgs_typography_css_rule( array $attributes, $prefix, $selector, $indent_sibling_selector = '', $inherit_font_family_when_blank = false, $inherit_font_size_when_blank = false, array $tiered_keys = array(), array $responsive_opts = array(), array $members = array() ) {
+		if ( $members ) {
+			$attributes = sgs_typography_members( $attributes, (string) $prefix, $members );
+		}
 		$k_size        = sgs_typography_attr( $prefix, 'FontSize' );
 		$k_size_unit   = sgs_typography_attr( $prefix, 'FontSizeUnit' );
 		$k_family      = sgs_typography_attr( $prefix, 'FontFamily' );

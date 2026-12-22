@@ -1255,10 +1255,11 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_trust_bar_separator_css` | `function sgs_trust_bar_separator_css( array $attributes, string $uid_scope ): string` | Scoped CSS for the separator's colour. Unset takes the bar's text colour (the separator inherits it). | no markup |
 | `sgs_trust_bar_text_badge_css` | `function sgs_trust_bar_text_badge_css( array $attributes, string $badge_style, string $root_sel ): string` | Scoped CSS for the text-only badge's own look (fill, border and corner radius). Every value is unset by default: an unset one prints… | no markup |
 
-#### `includes/helpers-typography.php` — 8 function(s)
+#### `includes/helpers-typography.php` — 9 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
+| `sgs_typography_members_css` | `function sgs_typography_members_css( array $attributes, string $prefix, string $selector, array $members…` | The typography rule for some members of a group only, for a part whose other members (its size, or a family) another rule already prints.… | no markup |
 | `sgs_typography_attr` | `function sgs_typography_attr( $prefix, $base )` | Build a prefixed attribute key. '' + 'FontSize' → 'fontSize'; 'label' + 'FontSize' → 'labelFontSize'. | no markup |
 | `sgs_font_family_sanitise` | `function sgs_font_family_sanitise( $value ): string` | Sanitise a font-family value for safe CSS interpolation. | no markup |
 | `sgs_font_family_preset_slugs` | `function sgs_font_family_preset_slugs(): array` | Slugs of every font-family preset the site defines (theme, custom and default origins), cached per request. | no markup |
@@ -1276,7 +1277,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_value_ladder` | `function sgs_value_ladder( array $combos, ?int $base_pence, string $framing_mode, bool $decoy_enabled, string…` | Build a sorted, deduplicated comparative value ladder for a product's combos (Spec 27 Part 2 P1). | calls wc_price |
 | `sgs_value_ladder_markup` | `function sgs_value_ladder_markup( string $wrapper_class, array $rows, int $default_pack, bool $decoy_enabled…` | Markup for the comparative value ladder: one <ul> of pack rows (Spec 27 Part 2 P1). | tags li, span, ul; aria aria-current, aria-label |
 
-**124 files, 641 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
+**124 files, 642 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
 
 ### JS shared editor components — `src/components/*.js`
 

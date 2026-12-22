@@ -51,6 +51,10 @@ if ( '' !== $sgs_ta_counter && is_array( $sgs_ta_counter_size ) && array() !== $
 	);
 }
 
+if ( '' !== $sgs_ta_counter ) {
+	$sgs_ta_css .= sgs_typography_css_rule( $attributes, 'counter', '.' . $sgs_ta_uid . ' .sgs-form-field__counter', '', false, false, sgs_object_attr_keys( 'sgs/form-field-textarea' ), array(), array( 'FontFamily', 'FontWeight', 'LineHeight', 'LetterSpacing', 'TextTransform' ) );
+}
+
 // The box itself: per-device minimum height and padding, and the line height. Each is opt-in; the chained
 // scope class is repeated so the rule outranks the label-inside and counter-inside padding defaults. With the
 // counter inside, the bottom padding is the larger of the counter clearance and the author's bottom.

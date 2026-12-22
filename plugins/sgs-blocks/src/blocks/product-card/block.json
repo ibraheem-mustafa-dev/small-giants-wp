@@ -293,6 +293,7 @@
 					}
 				},
 				"price": {
+					"attrMap": { "css:text-transform": "priceTextTransform", "css:letter-spacing": "priceLetterSpacing" },
 					"selector": ".sgs-product-card__price",
 					"text": true,
 					"label": "Price",
@@ -396,6 +397,7 @@
 					"_note": "CORRECTION 2026-08-15: an earlier pass in this same fix RENAMED 'desc' to 'description', which was WRONG - the DB tags descFontSize/descLineHeight css_element='desc' (matching the ORIGINAL key) and only descColour css_element='description'. Renaming would have cleared 1 orphan while creating 2 new ones. 'desc' is restored above; this bare 'description' element exists purely so the audit script's exact-key-match sees 'description' declared too. descColour already resolves fine functionally under 'desc' (prefix 'desc' + suffix Colour, default convention, text cluster) regardless of this element's own (empty) clusters. Found live 2026-08-15: DB tagged 1 attr css_element='description', undeclared until now."
 				},
 				"priceNote": {
+					"attrMap": { "css:font-weight": "priceNoteFontWeight", "css:text-transform": "priceNoteTextTransform", "css:line-height": "priceNoteLineHeight", "css:letter-spacing": "priceNoteLetterSpacing" },
 					"absentIn": ["live-wc-simple", "live-wc-no-photo", "readonly-variable"],
 					"absentWhy": "A WooCommerce card prints WooCommerce price HTML, which has no separate note; the typed card, an sgs_product card and the configurator card per-unit line print the note.",
 					"text": true,
@@ -488,6 +490,7 @@
 					}
 				},
 				"pill": {
+					"attrMap": { "css:font-family": "pillFontFamily", "css:text-transform": "pillTextTransform", "css:line-height": "pillLineHeight", "css:letter-spacing": "pillLetterSpacing" },
 					"selector": ".sgs-option-picker__pill",
 					"motion": false,
 					"label": "Option-picker pill",
@@ -808,6 +811,7 @@
 					"_note": "The secondary learn-more link (.sgs-product-card__cta--secondary typed, .product-card__cta-secondary bound). cta2TextAlign is emitted by render.php through sgs_button_element_text_align(); the look is the built-in button kit's cta2 button (supports.sgs.builtinButtons), printed through sgs_button_kit_css on the same selectors, the primary button's own map."
 				},
 				"noImageLabel": {
+					"attrMap": { "css:font-family": "noImageLabelFontFamily", "css:line-height": "noImageLabelLineHeight" },
 					"absentIn": ["typed", "live-wc-simple", "live-cpt", "readonly-variable", "interactive-variable"],
 					"absentWhy": "The label sits in the no-photo box, which the live card prints in place of the image only for a product with no photo (live-wc-no-photo); a typed card without an image and the read-only card print no media box at all.",
 					"selector": ".product-card__no-image-label",
@@ -3455,6 +3459,134 @@
 			"type": "boolean",
 			"default": true,
 			"description": "The card's resting drop shadow. Off = border only; the hover lift keeps its shadow."
+		},
+		"priceTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"priceLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"priceLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"priceNoteFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"priceNoteTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"priceNoteLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"priceNoteLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"priceNoteLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"priceNoteLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"pillFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"pillTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"pillLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"pillLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"pillLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"pillLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"noImageLabelFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"noImageLabelLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"noImageLabelLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"pickerLabelFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"pickerLabelFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"pickerLabelLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"pickerLabelLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"pickerLabelLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"pickerLabelLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"pickerLabelTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
 		},
 		"imageSource": {"type":"object","_generated":"media-atoms"},
 		"imageLoading": {"type":"string","_generated":"media-atoms"},

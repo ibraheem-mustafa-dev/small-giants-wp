@@ -352,13 +352,13 @@ export default function LookPanels( { attributes, setAttributes } ) {
 							key: 'tileLabel',
 							label: __( 'Tile first line', 'sgs-blocks' ),
 							prefix: 'giftTileLabel',
-							...TILE_TYPE,
+							...TILE_TYPE, showLetterSpacing: true, showTransform: true,
 						},
 						{
 							key: 'tileText',
 							label: __( 'Tile second line', 'sgs-blocks' ),
 							prefix: 'giftTileText',
-							...TILE_TYPE,
+							...TILE_TYPE, showLetterSpacing: true, showTransform: true,
 						},
 					] }
 				/>
@@ -423,7 +423,7 @@ export default function LookPanels( { attributes, setAttributes } ) {
 					fontSizePresets
 					showFontFamily
 					showWeight
-					showLineHeight
+					showLineHeight showLetterSpacing showTransform
 				/>
 				<TypographyControls
 					attributes={ attributes }
@@ -433,7 +433,7 @@ export default function LookPanels( { attributes, setAttributes } ) {
 					fontSizePresets
 					showFontFamily
 					showWeight
-					showLineHeight
+					showLineHeight showLetterSpacing showTransform
 				/>
 			</PanelBody>
 			<PanelBody
@@ -484,22 +484,22 @@ export default function LookPanels( { attributes, setAttributes } ) {
 					attributes={ attributes }
 					setAttributes={ setAttributes }
 					prefix="giftHelp"
-					showWeight={ false }
+					showWeight={ true }
 					showStyle={ false }
-					showLineHeight={ false }
+					showLineHeight={ true }
 					showResponsive
-					fontSizePresets
+					fontSizePresets showFontFamily showLetterSpacing showTransform
 				/>
 				<TypographyControls
 					attributes={ attributes }
 					setAttributes={ setAttributes }
 					prefix="giftCount"
-					showWeight={ false }
+					showWeight={ true }
 					showStyle={ false }
-					showLineHeight={ false }
+					showLineHeight={ true }
 					showResponsive
 					fontSizePresets
-					showTextAlign
+					showTextAlign showFontFamily showLetterSpacing showTransform
 				/>
 			</PanelBody>
 			<ResponsiveBoxControls

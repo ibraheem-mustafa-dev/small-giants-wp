@@ -2249,6 +2249,15 @@
 		"notes": "Seeded by seed_fixtures.py from calibration's fixture file (retired 2026-11-23)."
 	},
 	"sgs/form-field-textarea": {
+		"preconditions": {
+			"counterColour": {"showCounter": true, "maxLength": 200},
+			"counterFontFamily": {"showCounter": true, "maxLength": 200},
+			"counterFontSize": {"showCounter": true, "maxLength": 200},
+			"counterFontWeight": {"showCounter": true, "maxLength": 200},
+			"counterLineHeight": {"showCounter": true, "maxLength": 200},
+			"counterLetterSpacing": {"showCounter": true, "maxLength": 200},
+			"counterTextTransform": {"showCounter": true, "maxLength": 200}
+		},
 		"attributes": {
 			"fieldName": "message",
 			"label": "",
@@ -2817,6 +2826,11 @@
 			}
 		],
 		"preconditions": {
+			"numberColour": {"markerType": "numbered"},
+			"numberFontFamily": {"markerType": "numbered"},
+			"numberFontSize": {"markerType": "numbered"},
+			"numberFontWeight": {"markerType": "numbered"},
+			"numberFormat": {"markerType": "numbered"},
 			"itemMotionDuration": {
 				"siblingDimOpacity": 0.4
 			},
@@ -5075,6 +5089,10 @@
 			"text": "Calibration text for measuring, with a <a href=\"https://example.com/\">link</a>."
 		},
 		"preconditions": {
+			"firstLetterFontFamily": {"dropCap": true},
+			"firstLetterLineHeight": {"dropCap": true},
+			"firstLetterLetterSpacing": {"dropCap": true},
+			"firstLetterTextTransform": {"dropCap": true},
 			"firstLetterColour": {
 				"dropCap": true
 			},

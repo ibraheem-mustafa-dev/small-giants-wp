@@ -54,7 +54,7 @@ const TEXT_TARGETS = [
 		prefix: 'freeDeliveryText',
 		label: __( 'Message', 'sgs-blocks' ),
 		showStyle: false,
-		showLineHeight: false,
+		showLineHeight: true, showFontFamily: true, showLetterSpacing: true, showTransform: true,
 	},
 ];
 

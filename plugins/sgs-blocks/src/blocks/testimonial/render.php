@@ -329,6 +329,7 @@ $summary_rule = $sgs_el_rule(
 if ( '' !== $summary_rule ) {
 	$scoped_css[] = $summary_rule;
 }
+$scoped_css[] = sgs_typography_css_rule( $attributes, 'summary', $root_sel . ' .sgs-testimonial__summary', '', false, false, sgs_object_attr_keys( 'sgs/testimonial' ), array(), array( 'FontFamily', 'FontWeight', 'LineHeight', 'LetterSpacing', 'TextTransform' ) );
 $summary_colour_sel       = $root_sel . ' .sgs-testimonial__summary';
 $summary_colour_effective = sgs_resolve_text_colour_or_gradient( $summary_colour_raw, $summary_colour_gradient );
 if ( '' !== $summary_colour_effective ) {

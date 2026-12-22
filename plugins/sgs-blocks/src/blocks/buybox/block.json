@@ -174,6 +174,10 @@
 						"text"
 					],
 					"attrMap": {
+						"css:font-family": "pickerPillFontFamily",
+						"css:text-transform": "pickerPillTextTransform",
+						"css:line-height": "pickerPillLineHeight",
+						"css:letter-spacing": "pickerPillLetterSpacing",
 						"css:font-size": "pickerPillFontSize",
 						"css:border-width": "pickerPillBorderWidth"
 					},
@@ -188,6 +192,7 @@
 					],
 					"prefix": "pickerOption",
 					"attrMap": {
+						"css:font-family": "pickerOptionFontFamily",
 						"css:font-size": "pickerOptionFontSize",
 						"css:font-weight": "pickerOptionFontWeight",
 						"css:letter-spacing": "pickerOptionLetterSpacing",
@@ -206,6 +211,10 @@
 					],
 					"prefix": "pickerValue",
 					"attrMap": {
+						"css:font-family": "pickerValueFontFamily",
+						"css:font-weight": "pickerValueFontWeight",
+						"css:text-transform": "pickerValueTextTransform",
+						"css:letter-spacing": "pickerValueLetterSpacing",
 						"css:font-size": "pickerValueFontSize",
 						"css:line-height": "pickerValueLineHeight",
 						"css:color": "pickerValueColour",
@@ -1356,6 +1365,11 @@
 					],
 					"absentWhy": "Prints only in the Pick a set type (buyboxLayout configurator).",
 					"attrMap": {
+						"css:font-family": "pickPricedFontFamily",
+						"css:font-weight": "pickPricedFontWeight",
+						"css:line-height": "pickPricedLineHeight",
+						"css:letter-spacing": "pickPricedLetterSpacing",
+						"css:text-transform": "pickPricedTextTransform",
 						"css:font-size": "pickPricedFontSize",
 						"css:min-height": "pickPricedMinHeight",
 						"css:display": "pickPricedLayout",
@@ -1378,6 +1392,11 @@
 					],
 					"absentWhy": "Prints only in the Pick a set type (buyboxLayout configurator).",
 					"attrMap": {
+						"css:font-family": "pickBadgeFontFamily",
+						"css:font-weight": "pickBadgeFontWeight",
+						"css:text-transform": "pickBadgeTextTransform",
+						"css:line-height": "pickBadgeLineHeight",
+						"css:letter-spacing": "pickBadgeLetterSpacing",
 						"css:background-color": "pickBadgeBackgroundColour",
 						"css:color": "pickBadgeTextColour",
 						"css:font-size": "pickBadgeFontSize"
@@ -4710,6 +4729,169 @@
 				"horizontal-tb",
 				"vertical-rl",
 				"vertical-lr"
+			],
+			"default": ""
+		},
+		"priceTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"priceLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"priceLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"pickerLabelFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"pickerLabelLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"pickerLabelLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"pickerOptionFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"pickerPillFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"pickerPillTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"pickerPillLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"pickerPillLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"pickerPillLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"pickerPillLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"pickerValueFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"pickerValueFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"pickerValueTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"pickerValueLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"pickerValueLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"pickBadgeFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"pickBadgeFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"pickBadgeTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"pickBadgeLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"pickBadgeLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"pickBadgeLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"pickBadgeLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"pickPricedFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"pickPricedFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"pickPricedLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"pickPricedLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"pickPricedLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"pickPricedLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"pickPricedTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
 			],
 			"default": ""
 		},

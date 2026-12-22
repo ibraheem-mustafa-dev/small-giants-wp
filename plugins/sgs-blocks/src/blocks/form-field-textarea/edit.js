@@ -20,6 +20,7 @@ import {
 	BOX_UNITS,
 	normaliseResponsiveBox,
 	resolveColourToken,
+	TypographyControls,
 } from '../../components';
 import {
 	usePreviewTier,
@@ -35,6 +36,7 @@ import { ToolsPanel, ToolsPanelItem } from '../../components/primitives';
 
 import SgsFreeTextField from '../../components/SgsFreeTextField';
 import AuthoredText from '../../components/AuthoredText';
+import { typographyPreviewStyle } from '../../utils/typography-preview';
 const COUNTER_PLACEMENT_OPTIONS = [
 	{ label: __( 'Below the box', 'sgs-blocks' ), value: 'below' },
 	{
@@ -81,7 +83,17 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				) }:${ val }`
 		)
 		.join( ';' );
+	const counterType = Object.entries(
+		typographyPreviewStyle( attributes, 'counter', previewTier )
+	)
+		.map(
+			( [ prop, val ] ) =>
+				`${ prop.replace( /[A-Z]/g, '-$&' ).toLowerCase() }:${ val }`
+		)
+		.join( ';' );
 	const counterPreviewCss = [
+		counterType &&
+			`.${ counterScope } .sgs-form-field__counter{${ counterType };}`,
 		inputPaddingCss &&
 			`.${ counterScope }.sgs-form-field textarea.sgs-form-field__input{${ inputPaddingCss };}`,
 		inputMinHeight &&
@@ -436,6 +448,18 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									/>
 								) }
 							</ResponsiveOverride>
+						<TypographyControls
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							prefix="counter"
+							showSize={ false }
+							showStyle={ false }
+							showFontFamily={ true }
+							showWeight={ true }
+							showLineHeight={ true }
+							showLetterSpacing={ true }
+							showTransform={ true }
+						/>
 							<DesignTokenPicker
 								label={ __( 'Counter colour', 'sgs-blocks' ) }
 								value={ attributes.counterColour }

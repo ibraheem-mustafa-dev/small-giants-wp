@@ -23,6 +23,7 @@ import {
 	ShadowControl,
 	TextAlignTierControl,
 	normaliseResponsiveBox,
+	TypographyControls,
 } from '../../components';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { FontFamilyControl, ToolsPanelItem } from '../../components/primitives';
@@ -236,6 +237,18 @@ export function ChipLookFields( { attributes, setAttributes } ) {
 					}
 				/>
 			</TierItem>
+			<TypographyControls
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				prefix="filterChip"
+				showSize={ false }
+				showStyle={ false }
+				showFontFamily={ false }
+				showWeight={ true }
+				showLineHeight={ true }
+				showLetterSpacing={ true }
+				showTransform={ true }
+			/>
 			<FontFamilyItem
 				label={ __( 'Chip font', 'sgs-blocks' ) }
 				attribute="filterChipFontFamily"
@@ -369,6 +382,18 @@ export function SearchLookFields( { attributes, setAttributes } ) {
 					}
 				/>
 			</TierItem>
+			<TypographyControls
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				prefix="filterSearch"
+				showSize={ false }
+				showStyle={ false }
+				showFontFamily={ false }
+				showWeight={ true }
+				showLineHeight={ true }
+				showLetterSpacing={ true }
+				showTransform={ true }
+			/>
 			<FontFamilyItem
 				label={ __( 'Search text font', 'sgs-blocks' ) }
 				attribute="filterSearchFontFamily"

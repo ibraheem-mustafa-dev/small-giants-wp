@@ -45,6 +45,8 @@
 						"text"
 					],
 					"attrMap": {
+						"css:text-transform": "labelTextTransform",
+						"css:letter-spacing": "labelLetterSpacing",
 						"css:color": "textColour"
 					},
 					"states": {
@@ -297,6 +299,25 @@
 			"default": {}
 		},
 		"labelLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"labelTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"labelLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"labelLetterSpacingUnit": {
 			"type": "string",
 			"default": "em"
 		}

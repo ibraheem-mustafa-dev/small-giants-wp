@@ -52,6 +52,8 @@
 						"text"
 					],
 					"attrMap": {
+						"css:letter-spacing": "letterSpacing",
+						"css:text-transform": "textTransform",
 						"css:color": "linkColour",
 						"css:color-gradient": "linkColourGradient"
 					},
@@ -211,6 +213,25 @@
 		"panelPadding": {
 			"type": "object",
 			"default": {}
+		},
+		"textTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"letterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"letterSpacingUnit": {
+			"type": "string",
+			"default": "em"
 		}
 	},
 	"render": "file:./render.php",

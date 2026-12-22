@@ -491,7 +491,7 @@ export default function Edit( { attributes, setAttributes } ) {
 						showFontFamily
 						attributes={ attributes }
 						setAttributes={ setAttributes }
-						prefix=""
+						prefix="" showLetterSpacing showTransform
 					/>
 				</PanelBody>
 				<PanelBody

@@ -843,9 +843,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								label: __( 'Item badge', 'sgs-blocks' ),
 								prefix: 'itemBadge',
 								showStyle: false,
-								showLineHeight: false,
+								showLineHeight: true,
 								showLetterSpacing: true,
-								showTransform: true,
+								showTransform: true, showFontFamily: true,
 							},
 							...( triggerAnyTextBearing
 								? [

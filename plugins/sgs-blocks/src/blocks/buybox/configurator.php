@@ -232,6 +232,7 @@ if ( ! function_exists( 'sgs_buybox_configurator_look_css' ) ) {
 		}
 		$css = array_merge( $css, sgs_buybox_configurator_tier_css( $attributes['pickPricedPadding'] ?? null, $pill . ' .sgs-option-picker__pill' ) );
 		$css = array_merge( $css, sgs_buybox_configurator_tier_css( $attributes['pickPricedFontSize'] ?? null, $pill . ' .sgs-option-picker__pill', 'font-size', false ) );
+		$css[] = sgs_typography_css_rule( $attributes, 'pickPriced', $pill . ' .sgs-option-picker__pill', '', false, false, sgs_object_attr_keys( 'sgs/buybox' ), array(), array( 'FontFamily', 'FontWeight', 'LineHeight', 'LetterSpacing', 'TextTransform' ) );
 		$css = array_merge( $css, sgs_buybox_configurator_tier_css( $attributes['pickPricedMinHeight'] ?? null, $pill . ' .sgs-option-picker__pill', 'min-height', false ) );
 		if ( 'auto' === ( $attributes['pickPricedLayout'] ?? '' ) ) {
 			// Auto width: the options row wraps as a flex row and each pill sizes to its own text.

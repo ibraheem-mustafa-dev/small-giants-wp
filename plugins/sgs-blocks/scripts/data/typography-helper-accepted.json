@@ -44,6 +44,16 @@
   ],
   "incomplete": [
     {
+      "block": "icon-list",
+      "prefix": "number",
+      "reason": "The list number is the item's ::marker, which takes colour and font properties only: line height, letter spacing and case cannot paint on it. It offers family, size and weight."
+    },
+    {
+      "block": "multi-button",
+      "prefix": "childBtn",
+      "reason": "A default handed down to the child buttons, not a text look of its own: each sgs/button carries the whole typography set, which is where a stated value goes."
+    },
+    {
       "block": "form",
       "prefix": "labelFloated",
       "reason": "A state of the field label, not a text look of its own: the floated size. The label group carries the family, weight, line height, spacing and case the floated label keeps."

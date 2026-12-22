@@ -583,10 +583,10 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 				<PanelBody title={ __( 'Tab typography', 'sgs-blocks' ) } initialOpen={ false }>
 					<TypographyControls showTransform showLetterSpacing
 						showStyle={ false }
-						showLineHeight={ false }
+						showLineHeight={ true }
 						attributes={ attributes }
 						setAttributes={ setAttributes }
-						prefix="tab"
+						prefix="tab" showFontFamily
 					/>
 					{ /* tabPadding — flat box {top,right,bottom,left}, mirrors sgs/form's
 					   submitPadding exactly (same SgsBoxControl, no ResponsiveOverride/

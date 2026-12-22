@@ -1511,6 +1511,19 @@ if ( $buybox_linked_flow_post instanceof \WP_Post ) {
 				$buybox_picker_attrs['pillFontSize']     = $buybox_picker_pill_font_size;
 				$buybox_picker_attrs['pillFontSizeUnit'] = $buybox_picker_pill_font_size_unit;
 			}
+			// The pill's other text members, forwarded to the option picker's own `pill` group when set.
+			foreach ( array(
+				'pickerPillFontFamily'        => 'pillFontFamily',
+				'pickerPillLineHeight'        => 'pillLineHeight',
+				'pickerPillLineHeightUnit'    => 'pillLineHeightUnit',
+				'pickerPillLetterSpacing'     => 'pillLetterSpacing',
+				'pickerPillLetterSpacingUnit' => 'pillLetterSpacingUnit',
+				'pickerPillTextTransform'     => 'pillTextTransform',
+			) as $buybox_from => $buybox_to ) {
+				if ( 'tile' !== $buybox_axis_style && ! empty( $attributes[ $buybox_from ] ) ) {
+					$buybox_picker_attrs[ $buybox_to ] = $attributes[ $buybox_from ];
+				}
+			}
 			if ( '' !== $buybox_picker_sub_label_key ) {
 				$buybox_picker_attrs['subLabelMetaKey'] = $buybox_picker_sub_label_key;
 			}

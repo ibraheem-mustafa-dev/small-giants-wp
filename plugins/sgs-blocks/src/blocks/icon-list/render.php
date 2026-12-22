@@ -813,6 +813,7 @@ if ( 'numbered' === $marker_type ) {
 		$scoped_css[] = $sgs_ilist_list_sel . '{list-style-type:decimal-leading-zero;}';
 	}
 	$scoped_css[] = $sgs_ilist_list_sel . ' > .sgs-icon-list__item::marker{' . implode( ';', $sgs_ilist_num_decls ) . ';}';
+	$scoped_css[] = sgs_typography_css_rule( $attributes, 'number', $sgs_ilist_list_sel . ' > .sgs-icon-list__item::marker', '', false, false, array(), array(), array( 'FontFamily' ) );
 }
 if ( '' !== $marker_dot_size ) {
 	$marker_dot_offset = '' !== $marker_dot_offset ? $marker_dot_offset : '1.25em';

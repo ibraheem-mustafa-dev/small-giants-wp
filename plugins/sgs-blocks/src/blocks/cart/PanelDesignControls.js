@@ -21,16 +21,16 @@ import { spacingDefaultsFor } from '../../utils/spacing-defaults';
 // Typography per panel text element: [prefix, label, fields]. The fields match
 // the attributes block.json declares for that prefix.
 const TEXT_TARGETS = [
-	[ 'panelTitle', __( 'Heading', 'sgs-blocks' ), { showFontFamily: true } ],
+	[ 'panelTitle', __( 'Heading', 'sgs-blocks' ), { showFontFamily: true, showLineHeight: true, showLetterSpacing: true, showTransform: true } ],
 	[
 		'panelCount',
 		__( 'Heading count', 'sgs-blocks' ),
-		{ showFontFamily: true, showWeight: false },
+		{ showFontFamily: true, showWeight: true, showLineHeight: true, showLetterSpacing: true, showTransform: true },
 	],
 	[
 		'emptyMessage',
 		__( 'Empty message', 'sgs-blocks' ),
-		{ showFontFamily: true },
+		{ showFontFamily: true, showLineHeight: true, showLetterSpacing: true, showTransform: true },
 	],
 	[
 		'panelEmpty',
@@ -40,44 +40,44 @@ const TEXT_TARGETS = [
 	[
 		'emptyCta',
 		__( 'Empty button', 'sgs-blocks' ),
-		{ showLetterSpacing: true, showTransform: true },
+		{ showLetterSpacing: true, showTransform: true, showFontFamily: true, showLineHeight: true },
 	],
 	[
 		'itemBrand',
 		__( 'Item brand', 'sgs-blocks' ),
-		{ showWeight: false, showLetterSpacing: true, showTransform: true },
+		{ showWeight: true, showLetterSpacing: true, showTransform: true, showFontFamily: true, showLineHeight: true },
 	],
 	[
 		'itemName',
 		__( 'Item name', 'sgs-blocks' ),
-		{ showLineHeight: true, showFontFamily: true },
+		{ showLineHeight: true, showFontFamily: true, showLetterSpacing: true, showTransform: true },
 	],
 	[
 		'itemDetail',
 		__( 'Item details', 'sgs-blocks' ),
-		{ showWeight: false, showLineHeight: true },
+		{ showWeight: true, showLineHeight: true, showFontFamily: true, showLetterSpacing: true, showTransform: true },
 	],
-	[ 'itemPrice', __( 'Item price', 'sgs-blocks' ), {} ],
+	[ 'itemPrice', __( 'Item price', 'sgs-blocks' ), { showFontFamily: true, showLineHeight: true, showLetterSpacing: true, showTransform: true } ],
 	[
 		'itemAction',
 		__( 'Item links', 'sgs-blocks' ),
-		{ showWeight: false, showDecoration: true },
+		{ showWeight: true, showDecoration: true, showFontFamily: true, showLineHeight: true, showLetterSpacing: true, showTransform: true },
 	],
-	[ 'subtotal', __( 'Subtotal', 'sgs-blocks' ), {} ],
+	[ 'subtotal', __( 'Subtotal', 'sgs-blocks' ), { showFontFamily: true, showLineHeight: true, showLetterSpacing: true, showTransform: true } ],
 	[
 		'freeDeliveryText',
 		__( 'Free-delivery message', 'sgs-blocks' ),
-		{ showLineHeight: true },
+		{ showLineHeight: true, showFontFamily: true, showLetterSpacing: true, showTransform: true },
 	],
 	[
 		'checkout',
 		__( 'Checkout button', 'sgs-blocks' ),
-		{ showLetterSpacing: true, showTransform: true },
+		{ showLetterSpacing: true, showTransform: true, showFontFamily: true, showLineHeight: true },
 	],
 	[
 		'panelNote',
 		__( 'Note under Checkout', 'sgs-blocks' ),
-		{ showWeight: false, showTextAlign: true },
+		{ showWeight: true, showTextAlign: true, showFontFamily: true, showLineHeight: true, showLetterSpacing: true, showTransform: true },
 	],
 ].map( ( [ prefix, label, fields ] ) => ( {
 	key: prefix,

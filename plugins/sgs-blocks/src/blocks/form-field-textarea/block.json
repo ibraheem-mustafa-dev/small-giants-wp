@@ -61,6 +61,11 @@
                     "order": 5,
                     "clusters": [ "text" ],
                     "attrMap": {
+                        "css:font-family": "counterFontFamily",
+                        "css:font-weight": "counterFontWeight",
+                        "css:line-height": "counterLineHeight",
+                        "css:letter-spacing": "counterLetterSpacing",
+                        "css:text-transform": "counterTextTransform",
                         "css:font-size": "counterFontSize",
                         "css:color": "counterColour"
                     },
@@ -219,6 +224,41 @@
             "type": "string",
             "default": "",
             "description": "Line height of the typed text: a unitless number (1.5), a length or the word normal. Empty = inherited."
+        },
+        "counterFontFamily": {
+          "type": "string",
+          "default": ""
+        },
+        "counterFontWeight": {
+          "type": "string",
+          "default": ""
+        },
+        "counterLineHeight": {
+          "type": "object",
+          "default": {}
+        },
+        "counterLineHeightUnit": {
+          "type": "string",
+          "default": "em"
+        },
+        "counterLetterSpacing": {
+          "type": "object",
+          "default": {}
+        },
+        "counterLetterSpacingUnit": {
+          "type": "string",
+          "default": "em"
+        },
+        "counterTextTransform": {
+          "type": "string",
+          "enum": [
+            "",
+            "none",
+            "uppercase",
+            "lowercase",
+            "capitalize"
+          ],
+          "default": ""
         }
     },
     "render": "file:./render.php",

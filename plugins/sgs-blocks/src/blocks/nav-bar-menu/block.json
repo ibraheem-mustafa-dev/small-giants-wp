@@ -271,6 +271,8 @@
 					],
 					"prefix": "itemBadge",
 					"attrMap": {
+						"css:font-family": "itemBadgeFontFamily",
+						"css:line-height": "itemBadgeLineHeight",
 						"css:color": "itemBadgeTextColour",
 						"css:background-color": "itemBadgeColour",
 						"css:padding": "itemBadgePadding",
@@ -1891,6 +1893,18 @@
 			"type": "string",
 			"default": "text-muted",
 			"description": "Wave B — text colour of a disabled item/sublink. Token slug or hex."
+		},
+		"itemBadgeFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"itemBadgeLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"itemBadgeLineHeightUnit": {
+			"type": "string",
+			"default": "em"
 		}
 	},
 	"render": "file:./render.php",

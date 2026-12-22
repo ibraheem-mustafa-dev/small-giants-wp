@@ -486,6 +486,7 @@
 					],
 					"prefix": "itemBadge",
 					"attrMap": {
+						"css:font-family": "itemBadgeFontFamily",
 						"css:color": "itemBadgeTextColour",
 						"css:background-color": "itemBadgeColour",
 						"css:line-height": "itemBadgeLineHeight",
@@ -2082,6 +2083,10 @@
 			"type": "number"
 		},
 		"drillBackWritingMode": {
+			"type": "string",
+			"default": ""
+		},
+		"itemBadgeFontFamily": {
 			"type": "string",
 			"default": ""
 		}

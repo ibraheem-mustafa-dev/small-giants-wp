@@ -201,7 +201,7 @@ export function BrandTextStylePanel( { attributes, setAttributes } ) {
 				prefix="brandText"
 				showResponsive={ false }
 				showStyle={ false }
-				showLineHeight={ false }
+				showLineHeight={ true }
 				showFontFamily
 				showTransform
 				showLetterSpacing

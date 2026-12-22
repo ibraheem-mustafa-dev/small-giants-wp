@@ -100,8 +100,6 @@ export default function CardPanel( { name, attributes, setAttributes } ) {
 				targets={ [
 					typoTarget( '', __( 'Panel font', 'sgs-blocks' ), {
 						showDecoration: false,
-						showTransform: false,
-						showLetterSpacing: false,
 						showTextAlign: false,
 						showTextWrap: false,
 						showTextStroke: false,

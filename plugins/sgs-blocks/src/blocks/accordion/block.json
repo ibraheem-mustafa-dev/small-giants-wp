@@ -312,6 +312,7 @@
           "_note": "The small line above each item's heading that prints the item's category (sgs/accordion-item showCategoryEyebrow; categoryEyebrowAlways prints it with the filter off). Painted by this block's own scoped rule on its items' lines: colour plus the categoryEyebrow typography family through sgs_typography_css_rule(). Unset members keep style.css's 0.75em, 700, 0.06em uppercase line."
         },
         "item-title": {
+        	"attrMap": { "css:font-weight": "itemTitleFontWeight", "css:text-transform": "itemTitleTextTransform" },
           "selector": ".sgs-accordion-item__title",
           "motion": false,
           "label": "Item heading",
@@ -357,6 +358,10 @@
             "fill"
           ],
           "attrMap": {
+            "css:font-weight": "filterChipFontWeight",
+            "css:line-height": "filterChipLineHeight",
+            "css:letter-spacing": "filterChipLetterSpacing",
+            "css:text-transform": "filterChipTextTransform",
             "css:color": "filterChipColour",
             "css:background-color": "filterChipBackground",
             "css:border-color": "filterChipBorderColour",
@@ -411,6 +416,10 @@
             "layout"
           ],
           "attrMap": {
+            "css:font-weight": "filterSearchFontWeight",
+            "css:line-height": "filterSearchLineHeight",
+            "css:letter-spacing": "filterSearchLetterSpacing",
+            "css:text-transform": "filterSearchTextTransform",
             "css:background-color": "filterSearchBackground",
             "css:min-height": "filterSearchHeight",
             "css:padding": "filterSearchPadding",
@@ -1301,6 +1310,83 @@
       "type": "string",
       "default": "",
       "description": "A hand-typed cubic-bezier(x1, y1, x2, y2) curve, read only when panelEasing is 'custom'."
+    },
+    "itemTitleFontWeight": {
+      "type": "string",
+      "default": ""
+    },
+    "itemTitleTextTransform": {
+      "type": "string",
+      "enum": [
+        "",
+        "none",
+        "uppercase",
+        "lowercase",
+        "capitalize"
+      ],
+      "default": ""
+    },
+    "filterChipFontWeight": {
+      "type": "string",
+      "default": ""
+    },
+    "filterChipLineHeight": {
+      "type": "object",
+      "default": {}
+    },
+    "filterChipLineHeightUnit": {
+      "type": "string",
+      "default": "em"
+    },
+    "filterChipLetterSpacing": {
+      "type": "object",
+      "default": {}
+    },
+    "filterChipLetterSpacingUnit": {
+      "type": "string",
+      "default": "em"
+    },
+    "filterChipTextTransform": {
+      "type": "string",
+      "enum": [
+        "",
+        "none",
+        "uppercase",
+        "lowercase",
+        "capitalize"
+      ],
+      "default": ""
+    },
+    "filterSearchFontWeight": {
+      "type": "string",
+      "default": ""
+    },
+    "filterSearchLineHeight": {
+      "type": "object",
+      "default": {}
+    },
+    "filterSearchLineHeightUnit": {
+      "type": "string",
+      "default": "em"
+    },
+    "filterSearchLetterSpacing": {
+      "type": "object",
+      "default": {}
+    },
+    "filterSearchLetterSpacingUnit": {
+      "type": "string",
+      "default": "em"
+    },
+    "filterSearchTextTransform": {
+      "type": "string",
+      "enum": [
+        "",
+        "none",
+        "uppercase",
+        "lowercase",
+        "capitalize"
+      ],
+      "default": ""
     }
   },
   "providesContext": {

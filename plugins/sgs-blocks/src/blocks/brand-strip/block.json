@@ -220,6 +220,7 @@
 				"prefix": "brandText",
 				"_note": "Text fallback shown when Display is 'Text only', or on a per-item basis under 'Logo, else text' when that item's source has no image (chiefly the Product-brands source, where a WooCommerce brand term commonly has no thumbnail set). A DIFFERENT element from 'caption' above — caption is an optional label UNDER a logo image; this IS the visible content when there is no image, rendered on .sgs-brand-strip__brand-text (render.php + brand-display-render.php).",
 				"attrMap": {
+					"css:line-height": "brandTextLineHeight",
 					"css:min-width": "brandTextMinWidth",
 					"css:font-size": "brandTextFontSize",
 					"css:font-family": "brandTextFontFamily",
@@ -933,6 +934,14 @@
 		],
 		"default": ""
 	},
+		"brandTextLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"brandTextLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
 		"logoLoading": {"type":"string","_generated":"media-atoms"},
 		"logoFit": {"type":"object","_generated":"media-atoms"},
 		"logoShape": {"type":"object","_generated":"media-atoms"},

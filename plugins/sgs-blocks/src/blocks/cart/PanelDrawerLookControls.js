@@ -95,7 +95,7 @@ export default function PanelDrawerLookControls( {
 										__( 'Remove link', 'sgs-blocks' ),
 										{
 											showLineHeight: true,
-											showDecoration: true,
+											showDecoration: true, showFontFamily: true, showWeight: true, showLetterSpacing: true, showTransform: true,
 										}
 									),
 								] }
@@ -223,10 +223,10 @@ export default function PanelDrawerLookControls( {
 						target(
 							'emptyBody',
 							__( 'Line of text', 'sgs-blocks' ),
-							{ showLineHeight: true }
+							{ showLineHeight: true, showFontFamily: true, showWeight: true, showLetterSpacing: true, showTransform: true }
 						),
 						target( 'emptyLink', __( 'Text link', 'sgs-blocks' ), {
-							showWeight: true,
+							showWeight: true, showFontFamily: true, showLineHeight: true, showLetterSpacing: true, showTransform: true,
 						} ),
 					] }
 				/>
@@ -308,17 +308,17 @@ export default function PanelDrawerLookControls( {
 						setAttributes={ setAttributes }
 						targets={ [
 							target( 'giftLabel', __( 'Label', 'sgs-blocks' ), {
-								showWeight: true,
+								showWeight: true, showFontFamily: true, showLineHeight: true, showLetterSpacing: true, showTransform: true,
 							} ),
 							target(
 								'giftHelp',
 								__( 'Helper line', 'sgs-blocks' ),
-								{}
+								{ showFontFamily: true, showWeight: true, showLineHeight: true, showLetterSpacing: true, showTransform: true }
 							),
 							target(
 								'giftMessage',
 								__( 'Note field', 'sgs-blocks' ),
-								{ showLineHeight: true, showFontFamily: true }
+								{ showLineHeight: true, showFontFamily: true, showWeight: true, showLetterSpacing: true, showTransform: true }
 							),
 						] }
 					/>
@@ -426,17 +426,17 @@ export default function PanelDrawerLookControls( {
 							target(
 								'upsellTitle',
 								__( 'Heading', 'sgs-blocks' ),
-								{ showWeight: true }
+								{ showWeight: true, showFontFamily: true, showLineHeight: true, showLetterSpacing: true, showTransform: true }
 							),
 							target(
 								'upsellText',
 								__( 'Line under the heading', 'sgs-blocks' ),
-								{}
+								{ showFontFamily: true, showWeight: true, showLineHeight: true, showLetterSpacing: true, showTransform: true }
 							),
 							target(
 								'upsellButton',
 								__( 'Button', 'sgs-blocks' ),
-								{ showWeight: true }
+								{ showWeight: true, showFontFamily: true, showLineHeight: true, showLetterSpacing: true, showTransform: true }
 							),
 						] }
 					/>

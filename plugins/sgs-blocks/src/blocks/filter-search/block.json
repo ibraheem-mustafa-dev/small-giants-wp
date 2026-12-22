@@ -52,6 +52,9 @@
 					"clusters": [ "layout", "text" ],
 					"prefix": "input",
 					"attrMap": {
+						"css:text-transform": "inputTextTransform",
+						"css:line-height": "inputLineHeight",
+						"css:letter-spacing": "inputLetterSpacing",
 						"css:border-color": "inputBorderColour",
 						"css:border-color-gradient": "inputBorderColourGradient"
 					},
@@ -161,6 +164,33 @@
 		"textColourHover": {
 			"type": "string",
 			"default": ""
+		},
+		"inputTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"inputLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"inputLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"inputLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"inputLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
 		}
 	},
 	"render": "file:./render.php",

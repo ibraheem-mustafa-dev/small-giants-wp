@@ -228,6 +228,9 @@
 					"clusters": [ "text", "fill" ],
 					"prefix": "badge",
 					"attrMap": {
+						"css:font-family": "badgeFontFamily",
+						"css:text-transform": "badgeTextTransform",
+						"css:line-height": "badgeLineHeight",
 						"css:background-color": "badgeColour",
 						"css:background-image": "badgeColourGradient",
 						"css:color": "badgeTextColour",
@@ -279,6 +282,8 @@
 					"clusters": [ "text", "fill", "layout" ],
 					"prefix": "pill",
 					"attrMap": {
+						"css:font-family": "pillFontFamily",
+						"css:line-height": "pillLineHeight",
 						"css:background-color": "pillBgColour",
 						"css:background-image": "pillBgColourGradient",
 						"css:color": "pillTextColour",
@@ -382,7 +387,10 @@
 						"text"
 					],
 					"prefix": "panelTitle",
-					"attrMap": {},
+					"attrMap": {
+						"css:line-height": "panelTitleLineHeight",
+						"css:letter-spacing": "panelTitleLetterSpacing",
+						"css:text-transform": "panelTitleTextTransform"},
 					"absentIn": [ "icon-link", "pill-link" ],
 					"absentWhy": "Link mode opens the cart page and builds no flyout or drawer panel."
 				},
@@ -395,6 +403,10 @@
 					],
 					"prefix": "panelCount",
 					"attrMap": {
+						"css:font-weight": "panelCountFontWeight",
+						"css:line-height": "panelCountLineHeight",
+						"css:letter-spacing": "panelCountLetterSpacing",
+						"css:text-transform": "panelCountTextTransform",
 						"css:color": "panelCountColour"
 					},
 					"_note": "The bracketed live item count after the heading; shown when panelShowCount is on.",
@@ -460,6 +472,9 @@
 					],
 					"prefix": "emptyMessage",
 					"attrMap": {
+						"css:line-height": "emptyMessageLineHeight",
+						"css:letter-spacing": "emptyMessageLetterSpacing",
+						"css:text-transform": "emptyMessageTextTransform",
 						"css:color": "emptyMessageColour",
 						"css:margin-bottom": "emptyMessageGap"
 					}
@@ -476,6 +491,8 @@
 					],
 					"prefix": "emptyCta",
 					"attrMap": {
+						"css:font-family": "emptyCtaFontFamily",
+						"css:line-height": "emptyCtaLineHeight",
 						"css:color": "emptyCtaColour",
 						"css:background-color": "emptyCtaBg",
 						"css:padding": "emptyCtaPadding",
@@ -536,6 +553,10 @@
 					],
 					"prefix": "itemQty",
 					"attrMap": {
+						"css:font-family": "itemQtyFontFamily",
+						"css:text-transform": "itemQtyTextTransform",
+						"css:line-height": "itemQtyLineHeight",
+						"css:letter-spacing": "itemQtyLetterSpacing",
 						"css:color": "itemQtyColour",
 						"css:background-color": "itemQtyBg",
 						"css:border-color": "itemQtyBorderColour",
@@ -563,6 +584,8 @@
 					],
 					"prefix": "panelView",
 					"attrMap": {
+						"css:font-family": "panelViewFontFamily",
+						"css:line-height": "panelViewLineHeight",
 						"css:color": "panelViewColour"
 					},
 					"states": {
@@ -589,6 +612,10 @@
 					],
 					"prefix": "panelTaxNote",
 					"attrMap": {
+						"css:font-family": "panelTaxNoteFontFamily",
+						"css:text-transform": "panelTaxNoteTextTransform",
+						"css:line-height": "panelTaxNoteLineHeight",
+						"css:letter-spacing": "panelTaxNoteLetterSpacing",
 						"css:color": "panelTaxNoteColour"
 					},
 					"contentAttrs": [
@@ -637,6 +664,9 @@
 					],
 					"prefix": "itemBrand",
 					"attrMap": {
+						"css:font-family": "itemBrandFontFamily",
+						"css:font-weight": "itemBrandFontWeight",
+						"css:line-height": "itemBrandLineHeight",
 						"css:color": "itemBrandColour"
 					}
 				},
@@ -649,7 +679,9 @@
 						"text"
 					],
 					"prefix": "itemName",
-					"attrMap": {}
+					"attrMap": {
+						"css:letter-spacing": "itemNameLetterSpacing",
+						"css:text-transform": "itemNameTextTransform"}
 				},
 				"itemDetail": {
 					"selector": ".sgs-cart__item-details",
@@ -661,6 +693,10 @@
 					],
 					"prefix": "itemDetail",
 					"attrMap": {
+						"css:font-family": "itemDetailFontFamily",
+						"css:font-weight": "itemDetailFontWeight",
+						"css:letter-spacing": "itemDetailLetterSpacing",
+						"css:text-transform": "itemDetailTextTransform",
 						"css:color": "itemDetailColour"
 					}
 				},
@@ -673,7 +709,11 @@
 						"text"
 					],
 					"prefix": "itemPrice",
-					"attrMap": {}
+					"attrMap": {
+						"css:font-family": "itemPriceFontFamily",
+						"css:line-height": "itemPriceLineHeight",
+						"css:letter-spacing": "itemPriceLetterSpacing",
+						"css:text-transform": "itemPriceTextTransform"}
 				},
 				"itemAction": {
 					"selector": ".sgs-cart__item-action",
@@ -686,6 +726,11 @@
 					],
 					"prefix": "itemAction",
 					"attrMap": {
+						"css:font-family": "itemActionFontFamily",
+						"css:font-weight": "itemActionFontWeight",
+						"css:line-height": "itemActionLineHeight",
+						"css:letter-spacing": "itemActionLetterSpacing",
+						"css:text-transform": "itemActionTextTransform",
 						"css:color": "itemActionColour",
 						"css:border-color": "itemActionBorderColour",
 						"css:border-width": "itemActionBorderWidth",
@@ -710,6 +755,10 @@
 					],
 					"prefix": "itemRemove",
 					"attrMap": {
+						"css:font-family": "itemRemoveFontFamily",
+						"css:font-weight": "itemRemoveFontWeight",
+						"css:letter-spacing": "itemRemoveLetterSpacing",
+						"css:text-transform": "itemRemoveTextTransform",
 						"css:color": "itemRemoveColour",
 						"css:border-color": "itemRemoveBorderColour",
 						"css:padding": "itemRemovePadding",
@@ -756,6 +805,10 @@
 					],
 					"prefix": "subtotal",
 					"attrMap": {
+						"css:font-family": "subtotalFontFamily",
+						"css:line-height": "subtotalLineHeight",
+						"css:letter-spacing": "subtotalLetterSpacing",
+						"css:text-transform": "subtotalTextTransform",
 						"css:color": "subtotalLabelColour"
 					},
 					"_note": "subtotalLabelColour colours the label and row; the amount on the right is its own element (subtotalValue).",
@@ -786,6 +839,9 @@
 					],
 					"prefix": "freeDeliveryText",
 					"attrMap": {
+						"css:font-family": "freeDeliveryTextFontFamily",
+						"css:letter-spacing": "freeDeliveryTextLetterSpacing",
+						"css:text-transform": "freeDeliveryTextTextTransform",
 						"css:color": "freeDeliveryTextColour"
 					}
 				},
@@ -815,6 +871,8 @@
 					],
 					"prefix": "checkout",
 					"attrMap": {
+						"css:font-family": "checkoutFontFamily",
+						"css:line-height": "checkoutLineHeight",
 						"css:color": "checkoutColour",
 						"css:background-color": "checkoutBg",
 						"css:min-height": "checkoutMinHeight",
@@ -842,6 +900,11 @@
 					],
 					"prefix": "panelNote",
 					"attrMap": {
+						"css:font-family": "panelNoteFontFamily",
+						"css:font-weight": "panelNoteFontWeight",
+						"css:line-height": "panelNoteLineHeight",
+						"css:letter-spacing": "panelNoteLetterSpacing",
+						"css:text-transform": "panelNoteTextTransform",
 						"css:color": "panelNoteColour"
 					},
 					"absentIn": [ "icon-link", "pill-link" ],
@@ -901,6 +964,10 @@
 					],
 					"prefix": "emptyBody",
 					"attrMap": {
+						"css:font-family": "emptyBodyFontFamily",
+						"css:font-weight": "emptyBodyFontWeight",
+						"css:letter-spacing": "emptyBodyLetterSpacing",
+						"css:text-transform": "emptyBodyTextTransform",
 						"css:color": "emptyBodyColour",
 						"css:max-width": "emptyBodyMaxWidth"
 					},
@@ -921,6 +988,10 @@
 					],
 					"prefix": "emptyLink",
 					"attrMap": {
+						"css:font-family": "emptyLinkFontFamily",
+						"css:line-height": "emptyLinkLineHeight",
+						"css:letter-spacing": "emptyLinkLetterSpacing",
+						"css:text-transform": "emptyLinkTextTransform",
 						"css:color": "emptyLinkColour",
 						"css:padding": "emptyLinkPadding"
 					},
@@ -971,7 +1042,11 @@
 						"text"
 					],
 					"prefix": "giftLabel",
-					"attrMap": {},
+					"attrMap": {
+						"css:font-family": "giftLabelFontFamily",
+						"css:line-height": "giftLabelLineHeight",
+						"css:letter-spacing": "giftLabelLetterSpacing",
+						"css:text-transform": "giftLabelTextTransform"},
 					"absentIn": [
 						"icon-link",
 						"pill-link"
@@ -988,6 +1063,11 @@
 					],
 					"prefix": "giftHelp",
 					"attrMap": {
+						"css:font-family": "giftHelpFontFamily",
+						"css:font-weight": "giftHelpFontWeight",
+						"css:line-height": "giftHelpLineHeight",
+						"css:letter-spacing": "giftHelpLetterSpacing",
+						"css:text-transform": "giftHelpTextTransform",
 						"css:color": "giftHelpColour"
 					},
 					"absentIn": [
@@ -1008,6 +1088,9 @@
 					],
 					"prefix": "giftMessage",
 					"attrMap": {
+						"css:font-weight": "giftMessageFontWeight",
+						"css:letter-spacing": "giftMessageLetterSpacing",
+						"css:text-transform": "giftMessageTextTransform",
 						"css:background-color": "giftFieldBg",
 						"css:border-width": "giftFieldBorderWidth",
 						"css:border-style": "giftFieldBorderStyle",
@@ -1059,7 +1142,11 @@
 						"text"
 					],
 					"prefix": "upsellTitle",
-					"attrMap": {},
+					"attrMap": {
+						"css:font-family": "upsellTitleFontFamily",
+						"css:line-height": "upsellTitleLineHeight",
+						"css:letter-spacing": "upsellTitleLetterSpacing",
+						"css:text-transform": "upsellTitleTextTransform"},
 					"absentIn": [
 						"icon-link",
 						"pill-link"
@@ -1076,6 +1163,11 @@
 					],
 					"prefix": "upsellText",
 					"attrMap": {
+						"css:font-family": "upsellTextFontFamily",
+						"css:font-weight": "upsellTextFontWeight",
+						"css:line-height": "upsellTextLineHeight",
+						"css:letter-spacing": "upsellTextLetterSpacing",
+						"css:text-transform": "upsellTextTextTransform",
 						"css:color": "upsellTextColour"
 					},
 					"absentIn": [
@@ -1116,6 +1208,10 @@
 					],
 					"prefix": "upsellButton",
 					"attrMap": {
+						"css:font-family": "upsellButtonFontFamily",
+						"css:line-height": "upsellButtonLineHeight",
+						"css:letter-spacing": "upsellButtonLetterSpacing",
+						"css:text-transform": "upsellButtonTextTransform",
 						"css:color": "upsellButtonColour",
 						"css:background-color": "upsellButtonBg",
 						"css:border-width": "upsellButtonBorderWidth",
@@ -2314,6 +2410,712 @@
 		"upsellButtonFontSizeUnit": {"type": "string", "default": "px"},
 		"upsellButtonFontWeight": {"type": "string", "default": ""},
 		"upsellButtonPadding": {"type": "object", "default": {}, "description": "Upsell button padding: tier object of boxes. Empty keeps the stylesheet default."},
+		"pillFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"pillLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"pillLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"badgeFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"badgeTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"badgeLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"badgeLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"panelViewFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"panelViewLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"panelViewLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"panelTaxNoteFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"panelTaxNoteTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"panelTaxNoteLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"panelTaxNoteLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"panelTaxNoteLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"panelTaxNoteLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"itemQtyFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"itemQtyTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"itemQtyLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"itemQtyLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"itemQtyLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"itemQtyLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"panelTitleLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"panelTitleLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"panelTitleLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"panelTitleLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"panelTitleTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"panelCountFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"panelCountLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"panelCountLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"panelCountLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"panelCountLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"panelCountTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"emptyMessageLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"emptyMessageLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"emptyMessageLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"emptyMessageLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"emptyMessageTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"emptyCtaFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"emptyCtaLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"emptyCtaLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"itemBrandFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"itemBrandFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"itemBrandLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"itemBrandLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"itemNameLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"itemNameLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"itemNameTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"itemDetailFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"itemDetailFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"itemDetailLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"itemDetailLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"itemDetailTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"itemPriceFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"itemPriceLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"itemPriceLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"itemPriceLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"itemPriceLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"itemPriceTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"itemActionFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"itemActionFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"itemActionLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"itemActionLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"itemActionLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"itemActionLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"itemActionTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"subtotalFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"subtotalLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"subtotalLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"subtotalLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"subtotalLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"subtotalTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"freeDeliveryTextFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"freeDeliveryTextLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"freeDeliveryTextLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"freeDeliveryTextTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"checkoutFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"checkoutLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"checkoutLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"panelNoteFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"panelNoteFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"panelNoteLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"panelNoteLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"panelNoteLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"panelNoteLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"panelNoteTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"itemRemoveFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"itemRemoveFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"itemRemoveLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"itemRemoveLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"itemRemoveTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"emptyBodyFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"emptyBodyFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"emptyBodyLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"emptyBodyLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"emptyBodyTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"emptyLinkFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"emptyLinkLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"emptyLinkLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"emptyLinkLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"emptyLinkLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"emptyLinkTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"giftLabelFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"giftLabelLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"giftLabelLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"giftLabelLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"giftLabelLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"giftLabelTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"giftHelpFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"giftHelpFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"giftHelpLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"giftHelpLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"giftHelpLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"giftHelpLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"giftHelpTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"giftMessageFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"giftMessageLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"giftMessageLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"giftMessageTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"upsellTitleFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"upsellTitleLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"upsellTitleLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"upsellTitleLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"upsellTitleLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"upsellTitleTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"upsellTextFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"upsellTextFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"upsellTextLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"upsellTextLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"upsellTextLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"upsellTextLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"upsellTextTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"upsellButtonFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"upsellButtonLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"upsellButtonLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"upsellButtonLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"upsellButtonLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"upsellButtonTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
 		"emptyImageSource": {"type":"object","_generated":"media-atoms"},
 		"emptyImageLoading": {"type":"string","_generated":"media-atoms"},
 		"emptyImageAlt": {"type":"string","_generated":"media-atoms"},

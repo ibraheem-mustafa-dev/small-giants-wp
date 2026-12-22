@@ -329,7 +329,7 @@ export function EntryDescriptionTypography( { attributes, setAttributes } ) {
 			showFontFamily
 			attributes={ attributes }
 			setAttributes={ setAttributes }
-			prefix="descriptionText"
+			prefix="descriptionText" showLetterSpacing showTransform
 		/>
 	);
 }

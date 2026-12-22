@@ -714,7 +714,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								key: 'card',
 								label: __( 'Card', 'sgs-blocks' ),
 								prefix: '',
-								showTextAlign: true,
+								showTextAlign: true, showFontFamily: true, showLetterSpacing: true, showTransform: true,
 							},
 							{
 								key: 'name',

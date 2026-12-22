@@ -247,6 +247,8 @@
 					],
 					"prefix": "descriptionText",
 					"attrMap": {
+						"css:text-transform": "descriptionTextTextTransform",
+						"css:letter-spacing": "descriptionTextLetterSpacing",
 						"css:margin": "descriptionMargin",
 						"css:color": "descriptionTextColour",
 						"css:color-gradient": "descriptionTextColourGradient",
@@ -2026,6 +2028,25 @@
 				"capitalize"
 			],
 			"default": ""
+		},
+		"descriptionTextTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"descriptionTextLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"descriptionTextLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
 		},
 		"entrySource": {"type":"object","_generated":"media-atoms"},
 		"entryLoading": {"type":"string","_generated":"media-atoms"},

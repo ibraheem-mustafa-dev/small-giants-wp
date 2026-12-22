@@ -22,6 +22,7 @@ import {
 	spacingPreview,
 	tierValueOf,
 } from '../../utils';
+import { typographyPreviewStyle } from '../../utils/typography-preview';
 
 const WRAP_CSS = {
 	wrap: { flexWrap: 'wrap', overflowX: 'visible' },
@@ -85,6 +86,7 @@ export default function FilterCanvasBar( {
 				colour
 			) || undefined,
 		...borderRadiusLonghands( attributes.filterChipRadius, tier ),
+		...typographyPreviewStyle( attributes, 'filterChip', tier ),
 		fontSize: length( attributes.filterChipFontSize ),
 		fontFamily: fontFamilyCssValue( attributes.filterChipFontFamily ),
 		...( wrap
@@ -124,6 +126,7 @@ export default function FilterCanvasBar( {
 	const searchStyle = {
 		backgroundColor: colour( attributes.filterSearchBackground ),
 		minHeight: length( attributes.filterSearchHeight ),
+		...typographyPreviewStyle( attributes, 'filterSearch', tier ),
 		fontSize: length( attributes.filterSearchFontSize ),
 		fontFamily: fontFamilyCssValue( attributes.filterSearchFontFamily ),
 		...( iconOffset && searchIcon

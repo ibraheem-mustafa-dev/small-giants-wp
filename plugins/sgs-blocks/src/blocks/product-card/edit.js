@@ -2964,21 +2964,33 @@ export default function Edit( {
 									showWritingMode: true,
 								},
 								{
+									key: 'pickerLabel',
+									label: __( 'Picker label', 'sgs-blocks' ),
+									prefix: 'pickerLabel',
+									showSize: false,
+									showStyle: false,
+									showFontFamily: true,
+									showWeight: true,
+									showLineHeight: true,
+									showLetterSpacing: true,
+									showTransform: true,
+								},
+								{
 									key: 'price',
 									label: __( 'Price', 'sgs-blocks' ),
 									prefix: 'price',
 									showFontFamily: true,
 									showStyle: false,
-									showLineHeight: true,
+									showLineHeight: true, showLetterSpacing: true, showTransform: true,
 								},
 								{
 									key: 'priceNote',
 									label: __( 'Price note', 'sgs-blocks' ),
 									prefix: 'priceNote',
 									showFontFamily: true,
-									showWeight: false,
+									showWeight: true,
 									showStyle: false,
-									showLineHeight: false,
+									showLineHeight: true, showLetterSpacing: true, showTransform: true,
 								},
 								{
 									key: 'priceFromLabel',
@@ -3004,7 +3016,7 @@ export default function Edit( {
 									// declared nowhere at all, not just hidden here) -- render.php
 									// already forwarded them to sgs_typography_css_rule()'s 'pill'
 									// call, so this was the only missing piece.
-									showLineHeight: false,
+									showLineHeight: true, showFontFamily: true, showLetterSpacing: true, showTransform: true,
 								},
 								{
 									key: 'brand',
@@ -3025,9 +3037,9 @@ export default function Edit( {
 									label: __( 'No-photo label', 'sgs-blocks' ),
 									prefix: 'noImageLabel',
 									showStyle: false,
-									showLineHeight: false,
+									showLineHeight: true,
 									showLetterSpacing: true,
-									showTransform: true,
+									showTransform: true, showFontFamily: true,
 								},
 								/* Bound mode only: the ladder is a live-product element, so typed mode has nothing to style. */
 								isBound && {

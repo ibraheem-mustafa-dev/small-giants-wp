@@ -10,3 +10,8 @@
 .sgs-icon-list:hover {
 	outline-color: var(--wp--preset--color--primary, #0F7E80);
 }
+
+/* The number's chosen family on the canvas (render.php prints it on the front end). */
+.sgs-icon-list__item::marker {
+	font-family: var( --sgs-ilist-num-family );
+}

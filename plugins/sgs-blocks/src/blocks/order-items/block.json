@@ -114,6 +114,10 @@
 					],
 					"prefix": "itemName",
 					"attrMap": {
+						"css:font-family": "itemNameFontFamily",
+						"css:text-transform": "itemNameTextTransform",
+						"css:line-height": "itemNameLineHeight",
+						"css:letter-spacing": "itemNameLetterSpacing",
 						"css:color": "itemNameColour"
 					}
 				},
@@ -127,6 +131,10 @@
 					],
 					"prefix": "itemMeta",
 					"attrMap": {
+						"css:font-family": "itemMetaFontFamily",
+						"css:text-transform": "itemMetaTextTransform",
+						"css:line-height": "itemMetaLineHeight",
+						"css:letter-spacing": "itemMetaLetterSpacing",
 						"css:color": "itemMetaColour"
 					}
 				},
@@ -140,6 +148,10 @@
 					],
 					"prefix": "itemPrice",
 					"attrMap": {
+						"css:font-family": "itemPriceFontFamily",
+						"css:text-transform": "itemPriceTextTransform",
+						"css:line-height": "itemPriceLineHeight",
+						"css:letter-spacing": "itemPriceLetterSpacing",
 						"css:color": "itemPriceColour"
 					}
 				},
@@ -154,6 +166,10 @@
 					],
 					"prefix": "totals",
 					"attrMap": {
+						"css:font-family": "totalsFontFamily",
+						"css:text-transform": "totalsTextTransform",
+						"css:line-height": "totalsLineHeight",
+						"css:letter-spacing": "totalsLetterSpacing",
 						"css:color": "totalsColour",
 						"css:border-width": "totalsBorderWidth",
 						"css:border-style": "totalsBorderStyle",
@@ -178,10 +194,14 @@
 					],
 					"prefix": "total",
 					"attrMap": {
+						"css:text-transform": "totalTextTransform",
+						"css:line-height": "totalLineHeight",
+						"css:letter-spacing": "totalLetterSpacing",
 						"css:color": "totalColour"
 					}
 				},
 				"totalValue": {
+					"attrMap": { "css:text-transform": "totalValueTextTransform", "css:line-height": "totalValueLineHeight", "css:letter-spacing": "totalValueLetterSpacing" },
 					"selector": ".sgs-order-items__total .sgs-order-items__value",
 					"motion": false,
 					"label": "Total row value",
@@ -498,6 +518,184 @@
 			"default": {
 				"desktop": {}
 			}
+		},
+		"itemNameFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"itemNameTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"itemNameLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"itemNameLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"itemNameLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"itemNameLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"itemMetaFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"itemMetaTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"itemMetaLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"itemMetaLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"itemMetaLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"itemMetaLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"itemPriceFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"itemPriceTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"itemPriceLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"itemPriceLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"itemPriceLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"itemPriceLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"totalsFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"totalsTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"totalsLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"totalsLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"totalsLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"totalsLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"totalTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"totalLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"totalLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"totalLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"totalLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"totalValueTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"totalValueLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"totalValueLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"totalValueLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"totalValueLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
 		},
 		"thumbFit": {"type":"object","_generated":"media-atoms"},
 		"thumbRatio": {"type":"object","_generated":"media-atoms"},
