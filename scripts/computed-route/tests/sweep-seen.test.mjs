@@ -204,7 +204,7 @@ test( 'a shape that starts somewhere else is still a row', async () => {
 
 const lift = ( px, extra = '' ) => `<style>a{display:inline-block;margin:20px;transition:translate .2s;color:#000}a:hover{translate:0 ${ px }px}span{display:inline-block;transition:translate .2s}a:hover span{translate:0 -.4px}${ extra }</style><a href="#"><span>Shop now</span></a>`;
 test( 'MUST FAIL: pieces that settle within a pixel and a half of each other make one pose', async () => {
-	none( await state( lift( -3 ), lift( -3 ).replace( '-.4px', '0px' ) ) );
+	none( await state( lift( -3 ), lift( -4 ) ) );
 } );
 test( 'a pose only one side reaches is a row that names just that pose', async () => {
 	const row = shown( await state( lift( -3 ), lift( -9 ) ) ).find( ( r ) => 'hover transform' === r.prop );
