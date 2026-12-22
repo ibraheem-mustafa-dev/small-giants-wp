@@ -169,6 +169,12 @@ ok( has( $each_hover, '.u .bar > .item:hover::after' ) && has( $each_hover, 'bor
 $between_default = sgs_separators_css( $each_row, $each_list, $caps );
 ok( has( $between_default, ':not(:first-child)::before{' ) && ! has( $between_default, '.item::after{' ), 'the default edges still draw between the items only' );
 
+// An outer line stands as far off its item as a between line does, so a padded, lined list keeps one distance on every row.
+$outer = ':calc(-1 * min(var(--sgs-sep-g-column,0px),(var(--sgs-sep-g-column,0px) + var(--sgs-sep-w-column)) / 2));';
+ok( has( $edged_end, ':last-child::after{content:"";position:absolute;pointer-events:none;top:0;bottom:0;inset-inline-end' . $outer ), 'the trailing outer line mirrors the between line offset (flush when there is no gap)' );
+ok( has( $edged_all, ':first-child::before{content:"";position:absolute;pointer-events:none;top:0;bottom:0;inset-inline-start' . $outer ), 'the leading outer line mirrors it too' );
+ok( ! has( $edged_end, 'inset-inline-end:0;' ), 'negative control: the trailing line is no longer pinned to the item edge' );
+
 // Negative controls: each guarded assertion fails on a mutated rule.
 $mutated = str_replace( ':not(:first-child)::before', '::before', $css );
 ok( ! has( $mutated, '.u .bar > .item:not(:first-child)::before{' ), 'negative control: a line on the first item too is caught' );

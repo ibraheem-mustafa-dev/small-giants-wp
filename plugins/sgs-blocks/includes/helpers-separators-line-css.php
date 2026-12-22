@@ -7,7 +7,9 @@
  * centred in the gap at any thickness and gap, with no measuring. One line per gap
  * (n-1 for n items). `edges` adds the outer lines: 'all' draws the leading edge of
  * the first item and the trailing edge of the last, 'end' only the trailing edge of
- * the last. Edge lines sit flush inside their item (there is no gap beyond the list).
+ * the last. An outer line stands off its item as far as a between line does (half a
+ * gap plus half a line, outward), so every row of a padded, lined list carries its
+ * line at the same distance; with no gap it sits flush inside its item.
  * `edges` 'after-each' and 'before-each' draw no line in the gap: every item draws one
  * line on its own trailing (or leading) edge, flush inside, so a list laid out in several
  * columns keeps a line under each item (a line in the gap would cross the columns).
@@ -109,12 +111,13 @@ if ( ! function_exists( 'sgs_separators_line_css' ) ) {
 			$css .= '@media (prefers-reduced-motion:reduce){' . $between . '{transition:none;}}';
 		}
 
-		// The outer lines.
+		// The outer lines, as far out as a line between items; no gap puts them flush inside the item.
+		$outer = ':calc(-1 * min(' . $gap . ',(' . $gap . ' + ' . $w . ') / 2));';
 		if ( 'all' === $n['edges'] ) {
-			$css .= $item . ':first-child' . $before . '{' . $edge . $geo['start'] . ':0;' . $border . '}';
+			$css .= $item . ':first-child' . $before . '{' . $edge . $geo['start'] . $outer . $border . '}';
 		}
 		if ( 'all' === $n['edges'] || 'end' === $n['edges'] ) {
-			$css .= $item . ':last-child' . $after . '{' . $edge . $geo['end'] . ':0;' . str_replace( '-start:', '-end:', $border ) . '}';
+			$css .= $item . ':last-child' . $after . '{' . $edge . $geo['end'] . $outer . str_replace( '-start:', '-end:', $border ) . '}';
 		}
 		return $css;
 	}
