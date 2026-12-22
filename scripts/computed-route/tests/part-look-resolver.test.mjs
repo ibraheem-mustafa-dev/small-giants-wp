@@ -102,3 +102,12 @@ test( 'MUST FAIL: a draft border colour equal to the block\'s undrawn border col
 	assert.equal( write( held, 'addressCardBorderColour' ), undefined, 'the block draws this very border by default: nothing to write' );
 	assert.equal( held.settings.addressCardBorderColour.code, 'atDefault' );
 } );
+
+test( 'MUST FAIL: a card body padding that narrows on a phone keeps the phone value in its Tier partner, which the resolver names', () => {
+	const rows = db.prepare( "SELECT * FROM block_attributes WHERE block_slug = 'sgs/product-card' AND attr_name = 'cardPadding'" ).all();
+	const pad = { 1440: '16px', 768: '16px', 375: '12px' };
+	const read = { body: Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, [ { key: 'k', tag: 'div', text: 'x', styles: { ...BASE, ...Object.fromEntries( [ 'top', 'right', 'bottom', 'left' ].map( ( s ) => [ `padding-${ s }`, pad[ w ] ] ) ) } } ] ] ) ) };
+	const out = buildLook( { block: 'sgs/product-card', rows, names: [ 'cardPadding', 'cardPaddingTier' ], locators: { anchors: {}, parts: { body: { from: 'page', match: {} } } }, reads: read, snapshot, resolver: partResolver( { block: 'sgs/product-card', cal: { elements: { '': {} }, settings: { cardPadding: setting( 'padding', { slot: 'body', slots: [ 'body' ] } ) } }, db, snapshot } ) } );
+	assert.deepEqual( write( out, 'cardPaddingTier' )?.value, { mobile: all( '12px' ) }, JSON.stringify( out.writes ) );
+	assert.deepEqual( write( out, 'cardPadding' )?.value, all( '16px' ) );
+} );

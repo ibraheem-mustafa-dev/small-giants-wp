@@ -867,7 +867,7 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			if ( ! converted && resolver?.holds( row ) && ! composite( row, fam, nameSet ) && WIDTHS.some( ( w ) => null !== perWidth[ w ] && undefined !== perWidth[ w ] ) ) {
 				const stylesAt = Object.fromEntries( WIDTHS.map( ( w ) => [ w, ( inst[ w ] || [] )[ 0 ]?.styles ] ) );
 				const res = resolveRow( { resolver, row, family: fam, plainAt: perWidth, stylesAt } );
-				const base = ( a ) => String( a ).replace( /(Tablet|Mobile|Unit)$/, '' );
+				const base = ( a ) => String( a ).replace( /(Tablet|Mobile|Tier|Unit)$/, '' );
 				const mine = ( res.writes || [] ).filter( ( x ) => base( x.attr ) === base( row.attr_name ) );
 				const fault = faultOf( row.attr_name );
 				if ( 'written' === res.status && mine.length ) {

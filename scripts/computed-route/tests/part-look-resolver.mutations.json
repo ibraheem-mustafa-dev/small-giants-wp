@@ -46,5 +46,11 @@
 		"find": "drawnBaseline( resolver.cal, slot, w, prop ) ),",
 		"replace": "defaultPaint( resolver.cal, slot, w, prop ) ),",
 		"why": "an undrawn border's colour (the text colour) is the baseline a draft border colour equals, so it is never written"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "(Tablet|Mobile|Tier|Unit)$",
+		"replace": "(Tablet|Mobile|Unit)$",
+		"why": "the resolver's Tier partner write is dropped, so the phone padding is lost"
 	}
 ]
