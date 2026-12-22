@@ -116,6 +116,8 @@ test( 'MUST FAIL: a row the built page already paints is dropped; one it paints 
 	assert.ok( shows( 'line-height', '1.5', '24px', 16 ) );
 	assert.ok( shows( 'transition-duration', '0.2s', '0.2s, 0.2s' ) );
 	assert.ok( ! shows( 'display', 'grid', 'block' ) );
+	assert.ok( shows( 'border-radius', '999px', '50% 50% 50% 50%' ) );
+	assert.ok( ! shows( 'border-radius', '8px', '50% 50% 50% 50%' ) );
 	assert.equal( draftText( { property: 'gap', value: '{"375":"4px","1440":"8px"}' } ), '8px' );
 	assert.equal( draftText( { property: '(part)', value: '"x"' } ), null );
 	assert.deepEqual( selectorsOf( { node: 'n', part: 'badge' } ), [], 'a part with no live selector has no element' );

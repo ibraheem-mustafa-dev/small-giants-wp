@@ -63,6 +63,11 @@ export function shows( property, draft, live, fontPx ) {
 	if ( 'line-height' === property && /^[\d.]+$/.test( draft ) ) {
 		return Math.abs( parseFloat( draft ) * fontPx - parseFloat( live ) ) < 1;
 	}
+	// A pill radius and a half radius both round a square box fully.
+	const full = ( t ) => sides( t ).every( ( x ) => '50%' === x || parseFloat( x ) >= 999 );
+	if ( 'border-radius' === property && full( draft ) && full( live ) ) {
+		return true;
+	}
 	if ( BOX.test( property ) ) {
 		return sides( draft ).map( ( x ) => formOf( property, x ) ).join() === sides( live ).map( ( x ) => formOf( property, x ) ).join();
 	}
