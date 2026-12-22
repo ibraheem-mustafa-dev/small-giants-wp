@@ -2542,7 +2542,8 @@
 				},
 				"panelCloseIcon": {
 					"sameAs": "panelClose",
-					"glyphInk": 0.5833
+					"glyphInk": 0.5833,
+					"glyphCross": "x"
 				},
 				"scrim": {
 					"from": "page",

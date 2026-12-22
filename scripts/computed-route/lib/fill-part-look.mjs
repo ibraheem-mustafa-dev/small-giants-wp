@@ -19,6 +19,7 @@
 //     block, part, the look table's selector for the part where it has one, the CSS property, the draft value per width.
 import { apartFromHolder } from './part-holder.mjs';
 import { beyondLooks } from './part-look-beyond.mjs';
+import { crossFit, lucideSvg } from './close-glyph.mjs';
 import { deltaE, parseColour, parseLength, round, snapColour, snapFontFamily, toHex } from './normalise.mjs';
 import { PX_TOL, SCALE_TOL } from './css-equivalence/tolerance.mjs';
 import { sideWord } from './css-equivalence/keywords.mjs';
@@ -124,6 +125,17 @@ const clean = ( v ) => String( v ?? '' ).trim();
 // The first side (top, right, bottom, left) a part's styles draw a border on: a side with no style or no width draws nothing.
 const drawnSide = ( s ) => SIDES.find( ( d ) => ! [ '', 'none', 'hidden' ].includes( s( `border-${ d }-style` ) ) && ! isZero( px( s( `border-${ d }-width` ) ) ) );
 
+// The size and line thickness at which the live Lucide cross draws the ink of the cross the draft types (a part whose locator names it,
+// `glyphCross`): { size, line } in px (lib/apply-chrome-closeicon.mjs::crossFit), or null where the part names none or the read carries no
+// ink width or line thickness. s: a reader of the instance's styles.
+function typedCross( s ) {
+	const name = s( 'glyph:cross' );
+	const ink = Number( s( 'glyph:w' ) );
+	const line = Number( s( 'glyph:line' ) );
+	const fit = name && ink > 0 && line > 0 ? crossFit( { svg: lucideSvg( name ), ink, line } ) : null;
+	return fit ? { size: fit.size, line: round( line ) } : null;
+}
+
 // One computed-style reading of a part's element as the plain value its setting's property holds, or null when the look paints
 // nothing, or undefined when it cannot be read. `row` carries css_property and attr_type.
 export function primitive( property, styles, row = {}, keepAsked = false ) {
@@ -206,6 +218,12 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 				const width = px( s( property ) );
 				const drawn = null !== width && width > 0 && ! /^(none|hidden)$/.test( s( `border-${ side }-style` ) );
 				return drawn ? width : keep && ! /underline/.test( `${ s( 'text-decoration-line' ) } ${ s( 'text-decoration' ) }` ) ? 0 : null;
+			}
+			// A typed cross where the live block draws a Lucide cross (glyphCross): the size and line thickness that draw the same ink, as the
+			// nav drawer's close is fitted (typedCross). The thickness is in rendered px.
+			const cross = typedCross( s );
+			if ( cross && [ 'width', 'height', 'stroke-width' ].includes( property ) ) {
+				return 'stroke-width' === property ? `${ cross.line }px` : cross.size;
 			}
 			// A glyph the draft draws as text where the live block draws a drawing (glyphInk): the live glyph's size is the one whose ink fills
 			// the draft glyph's ink box (the box of the text itself, not the button around it).
@@ -629,15 +647,16 @@ export const isChosenRow = ( r, locators ) => [ 'checked', 'current' ].includes(
 export const HOVER_LOOK_PROPS = [ 'background-color', 'color', 'border-color', 'box-shadow' ];
 export const hoverRowsOf = ( rows ) => rows.filter( ( r ) => r.css_element && 'hover' === r.css_state && HOVER_LOOK_PROPS.includes( r.css_property ) && 'boolean' !== r.attr_type );
 
-// An instance as the pointer on it shows it: its resting styles with the hovered values over them (border-top-color stands for the
-// colour of every side), and `read` false for an instance no hover was read from.
+// An instance as the pointer on it shows it: its resting styles with the hovered values over them, and `read` false for an instance no
+// hover was read from. A border-top-color the hover changes stands for the colour of every side; one it leaves as at rest says nothing
+// about the other sides (a side the element does not draw computes the text colour, which is no line of its own).
 const hoveredView = ( instance ) => {
 	const h = instance.hover;
 	if ( ! h ) {
 		return { ...instance, read: false };
 	}
 	const over = { ...h };
-	if ( h[ 'border-top-color' ] ) {
+	if ( h[ 'border-top-color' ] && h[ 'border-top-color' ] !== instance.styles?.[ 'border-top-color' ] ) {
 		[ 'right', 'bottom', 'left' ].forEach( ( side ) => ( over[ `border-${ side }-color` ] = h[ 'border-top-color' ] ) );
 	}
 	return { ...instance, styles: { ...instance.styles, ...over }, read: true };
@@ -841,9 +860,11 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 				mark( row, 'not-written', `the draft states different values for the properties the setting paints together (${ stored.css_property })`, { code: 'splitLook' } );
 				continue;
 			}
+			// A typed cross's size and line are a conversion of the glyph's ink, which no measured paint predicts: written as converted.
+			const converted = [ 'width', 'height', 'stroke-width' ].includes( row.css_property ) && ( inst[ 1440 ] || [] ).some( ( i ) => typedCross( ( p ) => String( i.styles?.[ p ] ?? '' ) ) );
 			// A setting the record places is written through the main road's resolver (lib/part-look-resolve.mjs): baseline, equivalence,
 			// tiers, clamp and tokens are its. A reading that paints nothing at every width has nothing to ask it.
-			if ( resolver?.holds( row ) && ! composite( row, fam, nameSet ) && WIDTHS.some( ( w ) => null !== perWidth[ w ] && undefined !== perWidth[ w ] ) ) {
+			if ( ! converted && resolver?.holds( row ) && ! composite( row, fam, nameSet ) && WIDTHS.some( ( w ) => null !== perWidth[ w ] && undefined !== perWidth[ w ] ) ) {
 				const stylesAt = Object.fromEntries( WIDTHS.map( ( w ) => [ w, ( inst[ w ] || [] )[ 0 ]?.styles ] ) );
 				const res = resolveRow( { resolver, row, family: fam, plainAt: perWidth, stylesAt } );
 				const base = ( a ) => String( a ).replace( /(Tablet|Mobile|Unit)$/, '' );

@@ -178,7 +178,7 @@ export function routeHandlersOf( { roleRoutes, goRoutes = new Map() } ) {
 // the client's own entries, so a run reads a part-look surface on another surface's draft page (Fill reads the shop card's rules
 // on the product page's related cards, lib/fill-part-look-modes.mjs). derive: open a surface the client's part-look.json does not
 // describe from the draft's own facts (lib/part-look-opening.mjs: the route intake read, the documented states of its overlays).
-export async function runPartLook( { readCache = null, client, repo = REPO, entries = {}, nodeParts = {}, derive = false, surfaces: wanted = SURFACES, site = null, compare = false, verify = false, seed = null, login = null, shots = true, out = null, headed = false, log = ( m ) => console.log( m ) } ) {
+export async function runPartLook( { readCache = null, client, repo = REPO, entries = {}, nodeParts = {}, derive = false, surfaces: wanted = SURFACES, site = null, inputSite = null, compare = false, verify = false, seed = null, login = null, shots = true, out = null, headed = false, log = ( m ) => console.log( m ) } ) {
 	if ( ( compare || verify ) && ! site ) {
 		throw new Error( `${ verify ? '--verify' : '--compare' } needs --site <scratch copy>` );
 	}
@@ -415,7 +415,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 		} );
 		// Content and mode settings (what a card draws, what its button says): rules over the located parts.
 		readsOf[ surface ] = reads;
-		const modes = evaluateModes( { block: loc.block, rules: modesData.blocks?.[ loc.block ]?.rules, rows: blockRowsOf, reads, others: readsOf, stacks: stackBelow, written: new Set( build.writes.map( ( w ) => w.attr ) ), terms: catalogueTerms, axes: catalogueAxes, opens: rows.find( ( r ) => loc.template && r.template === loc.template )?.opens ?? null, hovers: hoverScales(), shifts: hoverShifts(), ...modeInputs( { repo, client, site } ) } );
+		const modes = evaluateModes( { block: loc.block, rules: modesData.blocks?.[ loc.block ]?.rules, rows: blockRowsOf, reads, others: readsOf, stacks: stackBelow, written: new Set( build.writes.map( ( w ) => w.attr ) ), terms: catalogueTerms, axes: catalogueAxes, opens: rows.find( ( r ) => loc.template && r.template === loc.template )?.opens ?? null, hovers: hoverScales(), shifts: hoverShifts(), ...modeInputs( { repo, client, site: site ?? inputSite } ) } );
 		// The account menu: which view each of the draft's tabs opens (lib/part-look-account-views.mjs).
 		const menuData = modesData.blocks?.[ loc.block ]?.menu;
 		if ( signedTabs && menuData ) {

@@ -3706,6 +3706,8 @@ Findings: `.claude/reports/2026-10-06-session-c2/CANVAS-SETTABLE-CONFIRMATION.md
 - `backdropPart( facts )`: the draft's backdrop element, a part of a drawer's surface or a surface of its own kind `backdrop`, or null.
 - `backdropLook( facts )`: the draft's backdrop beside its drawers (the fact record's surface part of kind `backdrop`) as an opaque colour, the strength (the rgba alpha times any opacity it declares), a blur radius and the opacity fade in ms.
 - `scrimWrites( { nodes, flat, refOf, facts, scrimBlocks, defaultOf } )`: writes `scrimColour`, `scrimOpacity`, `scrimBlur` and `scrimFadeDuration` on every node of a block whose settings paint a scrim (`css_element = 'scrim'`: `sgs/nav-drawer`, `sgs/cart`), skipping a default and a value the node already holds. Spec 48 FR-48-8.
+- `oneAlpha( { writes, flat, pairs, defaultOf } )`: rewrites every see-through colour that has an opacity setting of its own (`alphaPairs( db )`) as opaque, and writes its alpha to that setting unless it is already stated. `fill.mjs` runs it after `scrimWrites`, over every writer's writes. Tests: `tests/basket-open-inputs.test.mjs`.
+- `lib/close-glyph.mjs`: the straight strokes of a close glyph, the Lucide icon's svg, and `crossFit` (size and line thickness that draw a given cross), shared by the nav drawer's close and the basket panel's.
 ### `lib/fill-form-schema.mjs`
 - `formSchemaOf`: The form schema the fact record holds for a component: { component, entry, steps } or null. A component whose statics hold no array of steps with named fields has none.
 - `schemaFieldOf`: The schema field a rendered control is: its id or name ends with the field's name (`ta-tradingName` is `tradingName`).

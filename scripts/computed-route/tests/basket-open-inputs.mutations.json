@@ -1,0 +1,74 @@
+[
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "inputSite: o.site ?? null,",
+		"replace": "inputSite: null,",
+		"why": "the run's site never reaches part-look"
+	},
+	{
+		"file": "part-look.mjs",
+		"find": "site: site ?? inputSite } ) } );",
+		"replace": "site } ) } );",
+		"why": "the given site is not used for products and pictures"
+	},
+	{
+		"file": "fill.mjs",
+		"find": "repo, site, entry, surfaceKey",
+		"replace": "repo, entry, surfaceKey",
+		"why": "Fill does not pass its site"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "if ( h[ 'border-top-color' ] && h[ 'border-top-color' ] !== instance.styles?.[ 'border-top-color' ] ) {",
+		"replace": "if ( h[ 'border-top-color' ] ) {",
+		"why": "an unchanged top colour is spread over every side"
+	},
+	{
+		"file": "lib/fill-scrim.mjs",
+		"find": "write.after = `#${ long.slice( 0, 6 ) }`;",
+		"replace": "",
+		"why": "the colour keeps its alpha"
+	},
+	{
+		"file": "lib/fill-scrim.mjs",
+		"find": "if ( undefined !== node.attributes?.[ opacity ] || ",
+		"replace": "if ( ",
+		"why": "a stated strength is overwritten by the alpha"
+	},
+	{
+		"file": "lib/fill-scrim.mjs",
+		"find": "(?!ff)",
+		"replace": "",
+		"why": "an opaque 8-digit colour is split"
+	},
+	{
+		"file": "lib/fill-scrim.mjs",
+		"find": "! needed && json( value )",
+		"replace": "json( value )",
+		"why": "a default strength is left to the alpha"
+	},
+	{
+		"file": "lib/fill-scrim.mjs",
+		"find": "o.attr_name = REPLACE( c.attr_name, 'Colour', 'Opacity' )",
+		"replace": "o.attr_name = 'scrimOpacity'",
+		"why": "only scrims pair"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "return 'stroke-width' === property ? `${ cross.line }px` : cross.size;",
+		"replace": "return 'stroke-width' === property ? null : cross.size;",
+		"why": "the typed cross's line is not written"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "! converted && resolver?.holds( row )",
+		"replace": "resolver?.holds( row )",
+		"why": "a converted glyph size is asked of the paint predictor"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"glyphCross\": \"x\"",
+		"replace": "\"glyphCross\": \"\"",
+		"why": "the cart close names no cross"
+	}
+]

@@ -313,7 +313,8 @@ export const settingDeclared = ( db ) => ( block, attr ) => !! db.prepare( 'SELE
 
 // Runs part-look's draft read for the surfaces this Fill surface reads and writes their mode rules (modeWrites). o: { client, repo,
 // entry (the surface's surfaces.json entry), nodes, flat, refOf, db (settings are checked in it; attrExists overrides), out (part-look's report folder), log, run
-// (runPartLook; a stand-in in tests), locators, pairedByFill (modeWrites) }. A read that throws, a refusal and a verify failure are notes, and nothing of that
+// (runPartLook; a stand-in in tests), locators, pairedByFill (modeWrites), site (the site the run is aimed at: its products and uploaded
+// pictures are what a rule naming one reads; no live page of it is read) }. A read that throws, a refusal and a verify failure are notes, and nothing of that
 // surface is written.
 export async function partLookModeWrites( o ) {
 	const wanted = partLookSurfacesFor( { locators: o.locators ?? readLocators(), template: o.entry?.target?.template ?? null, nodes: o.nodes, surfaceKey: o.surfaceKey ?? null } );
@@ -326,7 +327,7 @@ export async function partLookModeWrites( o ) {
 	let report;
 	try {
 		const run = o.run ?? ( await import( '../part-look.mjs' ) ).runPartLook;
-		( { report } = await run( { readCache: o.readCache ?? null, client: o.client, repo: o.repo, derive: true, entries: Object.fromEntries( keys.map( ( k ) => [ k, o.entry ] ) ), surfaces: wanted.map( ( w ) => w.surface ), nodeParts: nodePartsOf( { wanted, locators, nodes: o.nodes } ), out: o.out, shots: false, log: o.log ?? ( () => {} ) } ) );
+		( { report } = await run( { readCache: o.readCache ?? null, client: o.client, repo: o.repo, inputSite: o.site ?? null, derive: true, entries: Object.fromEntries( keys.map( ( k ) => [ k, o.entry ] ) ), surfaces: wanted.map( ( w ) => w.surface ), nodeParts: nodePartsOf( { wanted, locators, nodes: o.nodes } ), out: o.out, shots: false, log: o.log ?? ( () => {} ) } ) );
 	} catch ( e ) {
 		return { ...empty, notes: [ `part-look (${ wanted.map( ( w ) => w.surface ).join( ', ' ) }): the draft read failed, so no mode setting is written: ${ String( e.message || e ).split( '\n' )[ 0 ] }` ] };
 	}

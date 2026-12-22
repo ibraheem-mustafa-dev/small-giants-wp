@@ -46,6 +46,8 @@
 //             resting look, so the chosen element's value is written even when the draft draws it the same as at rest (lib/fill-part-look.mjs::buildLook)
 //   varies    (a part) the properties the live block's own stylesheet paints differently from copy to copy (WooCommerce puts 12px above every
 //             field of a step but the first), so the block has no one default there: the draft's value is always written (`keep:varies`)
+//   glyphCross  (a part) the Lucide icon the live block draws its cross with, where the draft may type the cross as a character: the read
+//             also takes the thickness of the typed glyph's strokes, and size and line are fitted together (lib/fill-part-look.mjs).
 //   glyphInk  (a part) the share of its box that the live block's own glyph fills with ink (a number from 0 to 1: the x of the drawer's close
 //             button, 14 of its 24 units): where the draft draws the part as a short text glyph (a x sign in a button, no drawing), its ink box
 //             is measured at the node's own font (`glyph:w`, `glyph:h`) and the share (`glyph:share`) turns it into the size of the live glyph
@@ -876,14 +878,32 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 	const glyphInk = ( el ) => {
 		const text = textOf( el );
 		if ( ! text || [ ...text ].length > 2 || el.querySelector( 'svg, img, canvas, picture' ) ) {
-			return { w: '', h: '' };
+			return { w: '', h: '', line: '' };
 		}
 		const st = styleOf( el );
 		const SCALE = 16;
 		const ctx = document.createElement( 'canvas' ).getContext( '2d' );
 		ctx.font = `${ st.fontStyle } ${ st.fontWeight } ${ parseFloat( st.fontSize ) * SCALE }px ${ st.fontFamily }`;
 		const m = ctx.measureText( text );
-		return { w: String( ( m.actualBoundingBoxLeft + m.actualBoundingBoxRight ) / SCALE ), h: String( ( m.actualBoundingBoxAscent + m.actualBoundingBoxDescent ) / SCALE ) };
+		const w = ( m.actualBoundingBoxLeft + m.actualBoundingBoxRight ) / SCALE;
+		const h = ( m.actualBoundingBoxAscent + m.actualBoundingBoxDescent ) / SCALE;
+		// The thickness of a cross's strokes, as lib/apply-read.mjs::factsOf measures it: a row a quarter of the way down the drawn glyph
+		// crosses each arm once, and an arm's thickness is that run times the sine of the arm's slope. '' where the row crosses no two runs
+		// of like length.
+		const font = ctx.font;
+		ctx.canvas.width = Math.ceil( w * SCALE ) + 4;
+		ctx.canvas.height = Math.ceil( h * SCALE ) + 4;
+		ctx.font = font;
+		ctx.fillText( text, m.actualBoundingBoxLeft + 2, m.actualBoundingBoxAscent + 2 );
+		const row = w > 0 && h > 0 ? ctx.getImageData( 0, Math.round( 2 + ( h * SCALE ) / 4 ), ctx.canvas.width, 1 ).data : [];
+		const runs = [];
+		for ( let x = 0, inside = false; x < row.length / 4; x++ ) {
+			const on = row[ 4 * x + 3 ] > 127;
+			on && ( inside ? runs[ runs.length - 1 ]++ : runs.push( 1 ) );
+			inside = on;
+		}
+		const crosses = 2 === runs.length && Math.min( ...runs ) >= 0.7 * Math.max( ...runs );
+		return { w: String( w ), h: String( h ), line: crosses ? String( ( ( runs[ 0 ] + runs[ 1 ] ) / 2 / SCALE ) * Math.sin( Math.atan2( h, w ) ) ) : '' };
 	};
 	// The width of the line of the one svg a node is or holds, in the units of a viewBox `box` wide (a draft's stroke-width 1.8 on a 16-unit
 	// viewBox is 2.7 on a 24-unit one): '' where the node holds no one svg, no stroked drawing element or no viewBox. A non-scaling stroke is
@@ -1280,7 +1300,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 			const r = box( el );
 			const pitch = loc.linePitch ? linePitch( el, els ) : '';
 			const hint = 'LABEL' === el.tagName ? norm( el.control?.getAttribute( 'placeholder' ) ) : '';
-			return { key: pathOf( el ), ...stampOf( el ), named: namedOf( el ), ...( els.fallback ? { fallback: true } : {} ), tag: el.tagName.toLowerCase(), ...( 'IMG' === el.tagName ? { src: el.getAttribute( 'src' ) ?? '' } : {} ), ...( 'A' === el.tagName ? { href: el.getAttribute( 'href' ) ?? '' } : {} ), ...( 'INPUT' === el.tagName && [ 'text', 'email', '' ].includes( el.getAttribute( 'type' ) || '' ) && el.value ? { value: el.value } : {} ), ...( hint ? { hint } : {} ), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, ...( isTilted( el ) ? { flat: flatOf( el, r ) } : {} ), styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': 'row' === loc.stackGap ? rowStackGap( el, els ) : loc.stackGap ? stackGap( el, els, 'alone' === loc.stackGap ) : '', 'stack:read': loc.stackGap || loc.holdsField ? 'true' : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'stack:gap-below': loc.stackGapBelow ? gapBelow( el ) : '', 'spread:width': loc.spread ? spreadWidth( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': loc.markInPadding ? markTextLeft( el ) : '', 'label:above': labelAbove( el ), 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '', 'border:cut': loc.cutsBorder ? borderCut( el ) : '', 'cut:below': loc.cutsBorder ? cutBelow( el ) : '', 'cut:ground': loc.cutGround ? cutGround( el ) : '', 'centre:top': loc.byCentre ? centreFrom( el, 'top' ) : '', 'centre:right': loc.byCentre ? centreFrom( el, 'right' ) : '', 'icon:mark': loc.iconMark ? iconMark( el ) : '', 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'normal:ratio': ( loc.keepInitial || [] ).includes( 'line-height' ) || otherFace( el ) ? normalRatio( el ) : '', 'keep:varies': ( loc.varies || [] ).join( ' ' ), 'sticky:below': loc.stickyBelow ? stickyBelowHeader( el ) : '', 'glyph:w': loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphInk ? String( loc.glyphInk ) : '', 'glyph:stroke': loc.glyphStroke ? glyphStroke( el, loc.glyphStroke ) : '', ...( pitch ? { 'line-height': pitch, 'decl:line-height': '' } : {} ) } };
+			return { key: pathOf( el ), ...stampOf( el ), named: namedOf( el ), ...( els.fallback ? { fallback: true } : {} ), tag: el.tagName.toLowerCase(), ...( 'IMG' === el.tagName ? { src: el.getAttribute( 'src' ) ?? '' } : {} ), ...( 'A' === el.tagName ? { href: el.getAttribute( 'href' ) ?? '' } : {} ), ...( 'INPUT' === el.tagName && [ 'text', 'email', '' ].includes( el.getAttribute( 'type' ) || '' ) && el.value ? { value: el.value } : {} ), ...( hint ? { hint } : {} ), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, ...( isTilted( el ) ? { flat: flatOf( el, r ) } : {} ), styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': 'row' === loc.stackGap ? rowStackGap( el, els ) : loc.stackGap ? stackGap( el, els, 'alone' === loc.stackGap ) : '', 'stack:read': loc.stackGap || loc.holdsField ? 'true' : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'stack:gap-below': loc.stackGapBelow ? gapBelow( el ) : '', 'spread:width': loc.spread ? spreadWidth( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': loc.markInPadding ? markTextLeft( el ) : '', 'label:above': labelAbove( el ), 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '', 'border:cut': loc.cutsBorder ? borderCut( el ) : '', 'cut:below': loc.cutsBorder ? cutBelow( el ) : '', 'cut:ground': loc.cutGround ? cutGround( el ) : '', 'centre:top': loc.byCentre ? centreFrom( el, 'top' ) : '', 'centre:right': loc.byCentre ? centreFrom( el, 'right' ) : '', 'icon:mark': loc.iconMark ? iconMark( el ) : '', 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'normal:ratio': ( loc.keepInitial || [] ).includes( 'line-height' ) || otherFace( el ) ? normalRatio( el ) : '', 'keep:varies': ( loc.varies || [] ).join( ' ' ), 'sticky:below': loc.stickyBelow ? stickyBelowHeader( el ) : '', 'glyph:w': loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphInk ? String( loc.glyphInk ) : '', 'glyph:line': loc.glyphCross ? glyphInk( el ).line : '', 'glyph:cross': loc.glyphCross || '', 'glyph:stroke': loc.glyphStroke ? glyphStroke( el, loc.glyphStroke ) : '', ...( pitch ? { 'line-height': pitch, 'decl:line-height': '' } : {} ) } };
 		} );
 	}
 	return out;

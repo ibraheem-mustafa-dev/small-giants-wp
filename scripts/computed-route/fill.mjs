@@ -80,7 +80,7 @@ import { groupBindings, noFactsWarning } from './lib/fill-binding-group.mjs';
 import { factsFile, loadFacts } from './lib/fact-record.mjs';
 import { currentItemGroups } from './lib/fill-current-item.mjs';
 import { currentAttrKeys } from './lib/fill-current-attr.mjs';
-import { scrimWrites, drawerScrimBlocks } from './lib/fill-scrim.mjs';
+import { alphaPairs, scrimWrites, drawerScrimBlocks, oneAlpha } from './lib/fill-scrim.mjs';
 import { menuScrimBlocks, menuOpeners } from './lib/fill-scrim-menu.mjs';
 import { widthGateWrites, maskHiddenVariants, draftThresholds, menuPanelFacts, belowBreakpointReads } from './lib/fill-width-gate.mjs';
 import { surfaceKey } from './lib/manifest-build.mjs';
@@ -552,7 +552,7 @@ export async function fillSurface( o ) {
 		// looks of a block with no calibration file (the shop's filter chips and sort select), from part-look's own offline read of the
 		// draft, opened from the draft's own facts (lib/fill-part-look-modes.mjs).
 		const fillAnswers = answersOf( { writes: result.writes, rows: [ ...result.settled, ...result.unmapped, ...( result.alreadyHeld || [] ), ...( result.held || [] ) ], calOf: calFor } );
-		const partModes = await laps.lap( 'part-look pages', () => partLookModeWrites( { readCache, client: o.client, repo, entry, surfaceKey: o.surface, nodes, flat, refOf, db, pairedByFill: ( block, w, rec ) => pairedByFill( block, calFor( block ), w, result.readSlots[ rec.index ], () => fillAnswers( { node: refOf( flat[ rec.index ] ), block, setting: w.attr, of: w.companionOf ?? w.attr } ) ), out: path.join( outDir, 'part-look' ), log } ) );
+		const partModes = await laps.lap( 'part-look pages', () => partLookModeWrites( { readCache, client: o.client, repo, site, entry, surfaceKey: o.surface, nodes, flat, refOf, db, pairedByFill: ( block, w, rec ) => pairedByFill( block, calFor( block ), w, result.readSlots[ rec.index ], () => fillAnswers( { node: refOf( flat[ rec.index ] ), block, setting: w.attr, of: w.companionOf ?? w.attr } ) ), out: path.join( outDir, 'part-look' ), log } ) );
 		partModes.surfaces.length && log( `part-look modes: ${ partModes.surfaces.join( ', ' ) }: ${ partModes.writes.length } written, ${ partModes.unmapped.length } rows, ${ partModes.kept.length } kept` );
 		result.writes.push( ...partModes.writes );
 		result.unmapped.push( ...partModes.unmapped );
@@ -572,8 +572,10 @@ export async function fillSurface( o ) {
 		dimmed.note && result.notes.push( dimmed.note );
 		dimmed.note && log( `menu dimming: ${ dimmed.note }` );
 		dimmed.shown && menuBlocks.forEach( ( b ) => scrimBlocks.add( b ) );
-		const scrim = scrimWrites( { nodes, flat, refOf, facts, scrimBlocks, declares: ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ), defaultOf: ( b, a ) => JSON.parse( db.prepare( 'SELECT default_value FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a )?.default_value ?? 'null' ) } );
+		const scrimDefault = ( b, a ) => JSON.parse( db.prepare( 'SELECT default_value FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a )?.default_value ?? 'null' );
+		const scrim = scrimWrites( { nodes, flat, refOf, facts, scrimBlocks, declares: ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ), defaultOf: scrimDefault } );
 		result.writes.push( ...scrim.writes );
+		oneAlpha( { writes: result.writes, flat, pairs: alphaPairs( db ), defaultOf: scrimDefault } );
 		result.unmapped.push( ...scrim.unmapped );
 		result.notes.push( ...scrim.notes );
 		// FR-48-8: the draft's scrollbar colours, written to the theme's scrollbar tokens (the same snapshot patch).

@@ -4,6 +4,8 @@
 // scrim from `scrimColour` (opaque), `scrimOpacity` (per device), `scrimBlur` and `scrimFadeDuration` (css_element `scrim`).
 // The draft states colour and strength as one rgba(), so the colour is written opaque and its alpha, times any opacity the
 // backdrop declares itself, is the strength: written as the one value the block would otherwise multiply a second time.
+// Whoever writes a colour that has an opacity setting of its own (the look reader writes the draft's rgba() as it stands), oneAlpha
+// leaves the alpha in the opacity setting alone.
 // A value equal to the setting's default is not written. A block with no such settings is skipped (the framework DB names them).
 import { colourHex } from './tokens.mjs';
 import { setAttr } from './tree.mjs';
@@ -85,6 +87,40 @@ export function backdropCoversHeader( facts ) {
 	return null !== above && positioned( key ) && headers.length > 0 && headers.every( ( k ) => above > ( positioned( k ) ? z( k ) ?? 0 : 0 ) );
 }
 
+// A colour the block would multiply by an opacity setting of its own: `#rrggbbaa` (or `#rgba`) with an alpha below 1.
+const SEE_THROUGH = /^#(?:[0-9a-f]{6}(?!ff)[0-9a-f]{2}|[0-9a-f]{3}(?!f)[0-9a-f])$/i;
+
+// The (colour, opacity) setting pairs of each block, from the framework DB: two settings of one element and state, the opacity named as
+// the colour is (scrimColour and scrimOpacity, backgroundOverlayColour and backgroundOverlayOpacity), so the block multiplies the two.
+export const alphaPairs = ( db ) => new Map( db.prepare(
+	"SELECT c.block_slug, c.attr_name AS colour, o.attr_name AS opacity FROM block_attributes c JOIN block_attributes o ON o.block_slug = c.block_slug AND o.css_element IS c.css_element AND o.css_state IS c.css_state AND o.attr_name = REPLACE( c.attr_name, 'Colour', 'Opacity' ) WHERE c.css_property = 'background-color' AND o.css_property = 'opacity' AND c.attr_name LIKE '%Colour'"
+).all().map( ( r ) => [ `${ r.block_slug }|${ r.colour }`, r.opacity ] ) );
+
+// Keeps the alpha of every see-through colour this run writes in one place: the colour is rewritten opaque and the alpha goes to its
+// opacity setting, unless a writer or the skeleton already states that opacity (then that value is the strength). Changes `writes` and
+// the nodes in place. writes: the run's writes; flat: the tree's nodes by index; pairs: alphaPairs'; defaultOf: scrimWrites'.
+export function oneAlpha( { writes, flat, pairs, defaultOf } ) {
+	const added = [];
+	for ( const write of writes ) {
+		const opacity = pairs.get( `${ write.block }|${ write.attr }` );
+		if ( ! opacity || ! SEE_THROUGH.test( String( write.after ) ) ) {
+			continue;
+		}
+		const node = flat[ write.index ];
+		const hex = String( write.after ).slice( 1 );
+		const long = hex.length < 6 ? [ ...hex ].map( ( c ) => c + c ).join( '' ) : hex;
+		const value = { desktop: Math.round( parseInt( long.slice( 6 ), 16 ) / 2.55 ) / 100 };
+		write.after = `#${ long.slice( 0, 6 ) }`;
+		setAttr( node, { attr: write.attr, value: write.after } );
+		if ( undefined !== node.attributes?.[ opacity ] || json( value ) === json( defaultOf( write.block, opacity ) ) ) {
+			continue;
+		}
+		const { before, after } = setAttr( node, { attr: opacity, value } );
+		added.push( { ...write, prop: opacity, attr: opacity, before, after, note: `the alpha of ${ write.attr }, held by its opacity setting alone` } );
+	}
+	writes.push( ...added );
+}
+
 // nodes: Fill's records ({ index, name }); flat: the tree's nodes by index; refOf( node ): its ref; facts: the fact record;
 // scrimBlocks: the blocks whose scrim sits behind a drawer or the basket panel (drawerScrimBlocks); defaultOf( block, attr ): the
 // setting's default, parsed; declares( block, attr ): whether the block has that setting (a block without it is never written it).
@@ -112,7 +148,9 @@ export function scrimWrites( { nodes, flat, refOf, facts, scrimBlocks, defaultOf
 			out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop: 'scrimCoversHeader', attr: 'scrimCoversHeader', before, after, widths: [], how: 'scrim', note: 'the draft\'s backdrop paints above its header (its z-index is higher than the header\'s)' } );
 		}
 		for ( const [ attr, value ] of Object.entries( values ) ) {
-			if ( null === value || ! declares( rec.name, attr ) || json( value ) === json( defaultOf( rec.name, attr ) ) || undefined !== node.attributes?.[ attr ] ) {
+			// (a strength equal to the default is still written beside a see-through colour, whose alpha oneAlpha would otherwise put there)
+			const needed = 'scrimOpacity' === attr && SEE_THROUGH.test( String( node.attributes?.scrimColour ) );
+			if ( null === value || ! declares( rec.name, attr ) || ( ! needed && json( value ) === json( defaultOf( rec.name, attr ) ) ) || undefined !== node.attributes?.[ attr ] ) {
 				continue;
 			}
 			const { before, after } = setAttr( node, { attr, value } );

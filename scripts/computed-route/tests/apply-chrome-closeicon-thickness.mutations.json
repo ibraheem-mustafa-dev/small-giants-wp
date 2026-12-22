@@ -1,24 +1,24 @@
 [
 	{
-		"file": "lib/apply-chrome-closeicon.mjs",
+		"file": "lib/close-glyph.mjs",
 		"find": "const cap = 'butt' === ( attr( tag, 'stroke-linecap' ) ?? 'butt' ) ? 0 : line;",
 		"replace": "const cap = 0;",
 		"why": "the round ends of the glyph's lines are left out of a bar's length"
 	},
 	{
-		"file": "lib/apply-chrome-closeicon.mjs",
+		"file": "lib/close-glyph.mjs",
 		"find": "( ink - line ) / Math.max(",
 		"replace": "ink / Math.max(",
 		"why": "a text cross is sized as if its line added nothing to its ink"
 	},
 	{
-		"file": "lib/apply-chrome-closeicon.mjs",
+		"file": "lib/close-glyph.mjs",
 		"find": "Math.round( ( ( line * box[ 2 ] ) / size ) * 100 ) / 100",
 		"replace": "Math.round( line * 100 ) / 100",
 		"why": "the thickness is written in painted pixels, not in the glyph's own units"
 	},
 	{
-		"file": "lib/apply-chrome-closeicon.mjs",
+		"file": "lib/close-glyph.mjs",
 		"find": "return size > 0 ? {",
 		"replace": "return true ? {",
 		"why": "a line as wide as the ink writes a size of nothing"
