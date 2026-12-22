@@ -29,6 +29,10 @@ const path = require( 'path' );
 
 const PLUGIN_ROOT = path.resolve( __dirname, '..' );
 const SRC_DIR = path.join( PLUGIN_ROOT, 'src' );
+// The cloning route and the page comparison tools: plain Node scripts no bundler or type check reads, so a name a
+// function was never given surfaces only when a client's draft reaches that line. Their tests are left out: a test that
+// reaches such a line fails by itself. So are `runtimes` folders, which hold a draft's own vendored runtime.
+const SCRIPT_DIRS = [ 'computed-route', 'parity', 'render-check' ].map( ( d ) => path.resolve( PLUGIN_ROOT, '../../scripts', d ) );
 
 // Babel resolves transitively via @wordpress/scripts and is NOT a declared
 // devDependency. Same fail-CLOSED handling as inspector-scan/core/sources.js:
@@ -114,10 +118,19 @@ const GLOBALS = new Set( [
 	// item identity (crypto.randomUUID()). Genuine browser global, available
 	// in the WP editor's secure-context iframe.
 	'crypto',
+	// Node globals of the route's scripts.
+	'Buffer', 'global', 'setImmediate', 'clearImmediate', 'AbortSignal', 'TextDecoder', 'TextEncoder', 'WebSocket', 'Intl',
+	'Uint8Array', 'Uint8ClampedArray', 'Uint32Array', 'Float64Array', 'ArrayBuffer', 'SharedArrayBuffer', 'Atomics',
+	// Browser globals the route's in-page readers use (functions Playwright runs inside the page).
+	'addEventListener', 'removeEventListener', 'scrollTo', 'scrollBy', 'scrollX', 'scrollY', 'innerWidth', 'innerHeight', 'devicePixelRatio',
+	'Range', 'Text', 'NodeFilter', 'DOMMatrix', 'DOMMatrixReadOnly', 'EventTarget', 'MessageChannel', 'HTMLLinkElement',
+	'CSSRule', 'CSSTransition', 'CSSAnimation', 'CSSStyleRule', 'CSSMediaRule', 'CSSSupportsRule', 'CSSKeyframesRule', 'CSSKeyframeRule', 'CSSFontFaceRule', 'CSSImportRule', 'CSSStyleSheet',
+	'MouseEvent', 'PointerEvent', 'KeyboardEvent', 'FocusEvent', 'DragEvent', 'Touch', 'TouchEvent', 'InputEvent', 'TransitionEvent', 'AnimationEvent',
+	'createImageBitmap', 'OffscreenCanvas',
 ] );
 
 /**
- * Recursively collect every .js file under a base directory.
+ * Recursively collect every .js and .mjs file under a base directory.
  *
  * ⛔ Deliberately NOT inspector-scan's roster.js: that enumerator only admits
  * directories containing a block.json, which EXCLUDES src/components/. A shared
@@ -136,11 +149,11 @@ function collectFiles( baseDir = SRC_DIR ) {
 		for ( const entry of fs.readdirSync( dir, { withFileTypes: true } ) ) {
 			const full = path.join( dir, entry.name );
 			if ( entry.isDirectory() ) {
-				if ( entry.name === 'node_modules' || entry.name === 'build' ) {
+				if ( [ 'node_modules', 'build', 'tests', 'fixtures', 'runtimes' ].includes( entry.name ) ) {
 					continue;
 				}
 				walk( full );
-			} else if ( entry.isFile() && entry.name.endsWith( '.js' ) ) {
+			} else if ( entry.isFile() && /\.m?js$/.test( entry.name ) ) {
 				out.push( full );
 			}
 		}
@@ -276,7 +289,14 @@ function main() {
 		process.exit( 1 );
 	}
 
-	const { findings, filesScanned } = scanTree();
+	const scans = [ SRC_DIR, ...SCRIPT_DIRS ].map( ( dir ) => ( { dir, ...scanTree( dir ) } ) );
+	const empty = scans.filter( ( s ) => 0 === s.filesScanned );
+	if ( empty.length ) {
+		process.stdout.write( `[check-undefined-refs] FAILED CLOSED: no file found under ${ empty.map( ( s ) => s.dir ).join( ', ' ) }\n` );
+		process.exit( 1 );
+	}
+	const findings = scans.flatMap( ( s ) => s.findings );
+	const filesScanned = scans.reduce( ( n, s ) => n + s.filesScanned, 0 );
 
 	process.stdout.write( '[check-undefined-refs]\n\n' );
 	process.stdout.write( `Files scanned: ${ filesScanned }\n` );

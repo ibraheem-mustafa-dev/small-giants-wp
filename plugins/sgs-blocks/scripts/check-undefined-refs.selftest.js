@@ -173,11 +173,23 @@ function run( api ) {
 		].join( '\n' )
 	);
 
+	// ── POSITIVE 5 — the cloning route's shape: a plain .mjs module whose function reads a name only its caller holds.
+	write(
+		'route/bad-route.mjs',
+		[
+			'function inner( records ) {',
+			'\treturn records.length ? records[ 0 ] : ctx.tokens;',
+			'}',
+			'export const outer = ( records, { ctx } ) => inner( records, ctx );',
+			'',
+		].join( '\n' )
+	);
+
 	// ── CORPUS assertion. A findings count cannot detect a file the walker
 	// never opened; the denominator can. components/ is included on purpose —
 	// roster.js-style block.json-gated enumeration would miss it entirely.
 	const files = collectFiles( root );
-	assert( 'corpus: walker finds all 9 fixture files', files.length === 9 );
+	assert( 'corpus: walker finds all 10 fixture files', files.length === 10 );
 	assert(
 		'corpus: components/ is IN scope (not block.json-gated)',
 		files.some( ( f ) => f.replace( /\\/g, '/' ).includes( '/components/GoodGlobal.js' ) )
@@ -194,6 +206,10 @@ function run( api ) {
 		'CATCHES the sibling-helper-scope variant (bound in a helper, used in Edit JSX)',
 		at( 'bad-helper-scope' ).length === 1 &&
 			at( 'bad-helper-scope' )[ 0 ].name === 'quoteColourHover'
+	);
+	assert(
+		'CATCHES a name an .mjs module function was never given',
+		at( 'bad-route' ).length === 1 && at( 'bad-route' )[ 0 ].name === 'ctx'
 	);
 	assert(
 		'COUNTS an unparseable file rather than skipping it',
@@ -217,7 +233,7 @@ function run( api ) {
 
 	// ── The over-match control. Per-fixture assertions above catch a gate that
 	// finds too little; only this one catches a gate that finds too much.
-	assert( 'total findings are EXACTLY 4', findings.length === 4 );
+	assert( 'total findings are EXACTLY 5', findings.length === 5 );
 
 	fs.rmSync( root, { recursive: true, force: true } );
 

@@ -7,6 +7,7 @@ import { openDb } from '../lib/db.mjs';
 import { motionDb } from '../lib/motion-db.mjs';
 import { elementMotion } from '../lib/fill-motion-element.mjs';
 import { boundTransition } from '../lib/fill-motion-bound.mjs';
+import { siteTiming } from '../lib/fill-timing.mjs';
 import { motionFixtureDb } from './fixtures/motion-fixture-db.mjs';
 
 const mdb = motionDb( openDb( motionFixtureDb( { 'sgs/container': [] } ) ) );
@@ -70,4 +71,11 @@ test( 'a closing movement the record gave stays when the element is also mounted
 	const r = { ...boundTransition( record(), { element: element() } ), trigger: { type: 'state', detail: 'the element mounts under the sc-if on {{ nav }}' } };
 	const m = elementMotion( [ r ], { mdb, ctx, sampled: null, offers, target: 'root' } );
 	assert.equal( m.element.entrance?.base?.close?.closeDuration, 320 );
+} );
+
+test( 'MUST FAIL: a width hover whose draft states no time takes the site\'s normal hover time; a stated time is kept', () => {
+	const grow = ( o = {} ) => ( { id: 'TR-W', mechanism: 'css-transition', status: 'active', element: { template_tpl_id: 1 }, trigger: { type: 'hover', detail: ':hover' }, properties: [ { property: 'width', from: '10px', to: '18px' } ], ...o } );
+	const values = ( r, tokens = {} ) => elementMotion( [ r ], { mdb, ctx: { ...ctx, tokens }, sampled: {} } ).element.hover.state.values;
+	assert.equal( values( grow(), { 'transition.fast': '180ms ease', 'duration.fast': '180ms' } ).duration, siteTiming( { 'transition.fast': '180ms ease', 'duration.fast': '180ms' } ).durationRef );
+	assert.equal( values( grow( { duration_ms: 250 } ) ).duration, 250 );
 } );

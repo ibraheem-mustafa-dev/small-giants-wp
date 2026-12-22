@@ -7,5 +7,6 @@
  {"file":"lib/fill-motion-element.mjs","find":"|| r.boundState ) ? s : null;","replace":") ? s : null;","why":"a bound transition would be dropped as a transition not on a named state"},
  {"file":"lib/motion-layers.mjs","find":"( 'state' === named.trigger || record.boundState ) && values.from","replace":"'state' === named.trigger && values.from","why":"the drawer's closing movement would be lost"},
  {"file":"lib/fill-motion-element.mjs","find":"/\\bthe element mounts under the sc-if\\b/.test( String( record.trigger?.detail ?? '' ) )","replace":"true","why":"an element that stays mounted would close at once"},
- {"file":"lib/fill-motion-element.mjs","find":"'open' === named?.trigger && ! e.layer.close &&","replace":"'open' === named?.trigger &&","why":"a close the draft's record gave would be overwritten"}
+ {"file":"lib/fill-motion-element.mjs","find":"'open' === named?.trigger && ! e.layer.close &&","replace":"'open' === named?.trigger &&","why":"a close the draft's record gave would be overwritten"},
+ {"file":"lib/fill-motion-element.mjs","find":"function widthHover( records, { mdb, ctx } )","replace":"function widthHover( records, { mdb } )","why":"a width hover with no stated time would stop the fill with an undefined name"}
 ]

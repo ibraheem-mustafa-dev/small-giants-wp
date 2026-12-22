@@ -92,8 +92,9 @@ const pxLength = ( v ) => {
 
 // The width a hover grows or shrinks an element to, a real width change the hover layer holds as `width` with the
 // resting `restWidth` (motion.schema.json HoverStateValues): { values, taken (the records it read), unmapped } or null
-// when no record changes the width or the layer has no width fields. Its timing is the record's own.
-function widthHover( records, mdb ) {
+// when no record changes the width or the layer has no width fields. Its timing is the record's own, or the site's
+// normal ease (fill-timing.mjs::siteTiming) where the draft states none.
+function widthHover( records, { mdb, ctx } ) {
 	const taken = records.filter( ( r ) => ( r.properties || [] ).some( ( p ) => 'width' === p.property ) );
 	if ( ! taken.length || ! mdb.field( 'hover.state', 'values.width' ) || ! mdb.field( 'hover.state', 'values.restWidth' ) ) {
 		return null;
@@ -115,7 +116,7 @@ function widthHover( records, mdb ) {
 // hover (widthHover) joins the layer; a hover the draft drives from an ancestor's :hover takes the block's item host as
 // its source (`item`: supports.sgs.animationItems), which `itemHost` says the block declares.
 function finishedHover( records, { mdb, ctx, itemHost = false } ) {
-	const w = widthHover( records, mdb );
+	const w = widthHover( records, { mdb, ctx } );
 	const others = w ? records.map( ( r ) => ( w.taken.includes( r ) ? { ...r, properties: r.properties.filter( ( p ) => 'width' !== p.property ) } : r ) ) : records;
 	const h = hoverLayer( others, mdb );
 	if ( w ) {
