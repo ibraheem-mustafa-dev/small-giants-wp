@@ -105,12 +105,25 @@ def code_hash(plugin: Path, fixture_files=(), blocks=None) -> str:
     for f in [] if 'filter-scan' in MUTATE else render_block_filter_files(plugin):
         h.update(f.relative_to(plugin).as_posix().encode())
         h.update(f.read_bytes())
+    # the compiled stylesheet a block's PHP prints from (src/sheet-templates/<block>-*): it is a build output, so no source above holds it
+    for f in [] if 'sheet-templates' in MUTATE else sheet_templates(plugin, blocks):
+        h.update(f.relative_to(plugin).as_posix().encode())
+        h.update(f.read_bytes() if f.is_file() else b'not built')
     for f in sorted(str(x) for x in fixture_files):
         p = Path(f)
         if p.is_file():
             h.update(p.name.encode())
             h.update(p.read_bytes())
     return h.hexdigest()[:16]
+
+
+def sheet_templates(plugin: Path, blocks=None) -> list[Path]:
+    """The compiled sheet templates these blocks print from, built or not: src/sheet-templates/<block>-<use>/ compiles to
+    build/sheet-templates/<block>-<use>/style-index.css (includes/helpers-timeline-switch.php reads it). blocks=None: all of them."""
+    root = Path(plugin) / 'src' / 'sheet-templates'
+    names = sorted(d.name for d in root.iterdir() if d.is_dir()) if root.is_dir() else []
+    return [Path(plugin) / 'build' / 'sheet-templates' / n / 'style-index.css' for n in names
+            if blocks is None or any(n == b or n.startswith(f'{b}-') for b in blocks)]
 
 
 def theme_json(plugin: Path) -> Path:
@@ -357,6 +370,9 @@ class Renderer:
             names = re.findall(r'"name": "sgs/([a-z0-9-]+)"', json.dumps([fixture.get('inner') or [], fixture.get('parents') or [], fixture.get('paintStates') or []]))
             related = {short} if 'own-folder-only' in MUTATE else {short, *names}
         self.related = related
+        unbuilt = [f for f in sheet_templates(plugin, {short} if short else set()) if not f.is_file()]
+        if unbuilt:
+            raise ValueError(f'{short} prints from {unbuilt[0].relative_to(plugin).as_posix()}, which is not built in this checkout, so its renders would miss those rules: build the plugin (or copy a build of the same source in) and run the check again')
         self.hash = code_hash(plugin, fixture_files(fixture, fixtures_dir), related)
         self.cache = CACHE_ROOT / self.hash
         self.cache.mkdir(parents=True, exist_ok=True)
