@@ -9,6 +9,7 @@ import { applyStateRoute } from './state-route.mjs';
 import { primeLive } from '../../parity/lib/prime.mjs';
 import { settleAnimations, settleAfter } from '../../parity/lib/devtools.mjs';
 import { mockCartOn } from './ledger-cart.mjs';
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { collectInPage, dimFitInPage, drawingInPage, drawnBoxes, unscrollInPage, viewPictureInPage } from './sweep-visible.mjs';
 import { pointerLooks } from './sweep-pointer.mjs';
 
@@ -212,7 +213,7 @@ export async function readPage( browser, url, width, items, { settleMs = 1500, h
 		const failed = ( e ) => ( visibleFailed = String( e.message || e ).split( '\n' )[ 0 ].slice( 0, 200 ) );
 		if ( visible && act ) {
 			await page.evaluate( holdEndlessAnimations );
-			await page.evaluate( collectInPage, { mode: 'mark' } ).catch( failed );
+			await page.evaluate( collectInPage, { mode: 'mark', pxTol: PX_TOL } ).catch( failed );
 			before = await page.screenshot().catch( failed );
 		}
 		const scrolledFrom = before ? await page.evaluate( () => scrollY ) : 0;
@@ -227,7 +228,7 @@ export async function readPage( browser, url, width, items, { settleMs = 1500, h
 		const out = await page.evaluate( readBatchInPage, [ items, collectPair.toString(), resolveFinder.toString(), PAINT_SRC, LOOK_PROPS, PSEUDO_PROPS ] );
 		if ( visible ) {
 			try {
-				const seen = await page.evaluate( collectInPage, { mode: act ? 'fresh' : 'surface', root: visible.root ?? null } );
+				const seen = await page.evaluate( collectInPage, { mode: act ? 'fresh' : 'surface', root: visible.root ?? null, pxTol: PX_TOL } );
 				// A screenshot a busy machine handed over cut short does not decode: it is taken once more.
 				const fit = async () => page.evaluate( dimFitInPage, [ before.toString( 'base64' ), ( await page.screenshot() ).toString( 'base64' ), drawnBoxes( seen ) ] );
 				// A state that scrolled the page put other places under the screen: no dimming can be read from it, and none is drawn unless it newly covers the view.

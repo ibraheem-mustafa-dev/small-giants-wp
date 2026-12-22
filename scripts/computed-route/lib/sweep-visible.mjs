@@ -7,6 +7,7 @@ import fs from 'fs';
 // from the screen. collectInPage and dimFitInPage run in the page; everything else is pure.
 import { sameValue } from '../../parity/lib/compare.mjs';
 import { divergenceFor } from '../../parity/lib/divergences.mjs';
+import { BOX_TOL } from './css-equivalence/tolerance.mjs';
 
 // The states whose whole point is to show something: showing nothing new on either side means nothing was compared.
 export const OPENING_STATE = /^(?:open|cart-|expand-|hover-)/;
@@ -16,7 +17,7 @@ export const OPENING_STATE = /^(?:open|cart-|expand-|hover-)/;
 // [ selector, narrower ] or null for the page), not in a layer over it, and for a narrowed root (a site header) not a strip above its foot, is marked
 // `outside`, so it is compared and reported apart from the surface's own.
 // `ledger` on a record is the element's pair numbers (data-ledger-n, stamped by the ledger's read).
-export function collectInPage( { mode, root = null } ) {
+export function collectInPage( { mode, root = null, pxTol } ) {
 	const norm = ( t ) => String( t ?? '' ).replace( /\s+/g, ' ' ).trim();
 	const r1 = ( n ) => Math.round( n * 10 ) / 10;
 	const boxOf = ( r ) => ( { x: r1( r.left ), y: r1( r.top ), w: r1( r.width ), h: r1( r.height ) } );
@@ -64,7 +65,7 @@ export function collectInPage( { mode, root = null } ) {
 	};
 	const shown = ( el ) => {
 		const r = el.getBoundingClientRect();
-		if ( r.width < 0.5 || r.height < 0.5 || ( r.width <= 1.5 && r.height <= 1.5 ) || r.right <= 0 || r.left >= innerWidth ) {
+		if ( r.width < pxTol || r.height < pxTol || ( r.width <= 1.5 && r.height <= 1.5 ) || r.right <= 0 || r.left >= innerWidth ) {
 			return false;
 		}
 		if ( el.checkVisibility && ! el.checkVisibility( { opacityProperty: false, visibilityProperty: true, contentVisibilityAuto: true } ) ) {
@@ -81,10 +82,10 @@ export function collectInPage( { mode, root = null } ) {
 			}
 			const s = getComputedStyle( p );
 			const c = p.getBoundingClientRect();
-			if ( /hidden|clip/.test( s.overflowX ) && Math.min( r.right, c.right ) - Math.max( r.left, c.left ) < 0.5 ) {
+			if ( /hidden|clip/.test( s.overflowX ) && Math.min( r.right, c.right ) - Math.max( r.left, c.left ) < pxTol ) {
 				return false;
 			}
-			if ( /hidden|clip/.test( s.overflowY ) && Math.min( r.bottom, c.bottom ) - Math.max( r.top, c.top ) < 0.5 ) {
+			if ( /hidden|clip/.test( s.overflowY ) && Math.min( r.bottom, c.bottom ) - Math.max( r.top, c.top ) < pxTol ) {
 				return false;
 			}
 		}
@@ -341,7 +342,7 @@ export function collectInPage( { mode, root = null } ) {
 			const w = parseFloat( p.width ) + parseFloat( p.borderLeftWidth ) + parseFloat( p.borderRightWidth );
 			const h = parseFloat( p.height ) + parseFloat( p.borderTopWidth ) + parseFloat( p.borderBottomWidth );
 			const at = { x: r1( box.x + ( parseFloat( s.borderLeftWidth ) || 0 ) + ( parseFloat( p.left ) || 0 ) ), y: r1( box.y + ( parseFloat( s.borderTopWidth ) || 0 ) + ( parseFloat( p.top ) || 0 ) ), w: r1( w ), h: r1( h ) };
-			const layer = w >= 0.5 && h >= 0.5 ? paintOf( p, at ) : null;
+			const layer = w >= pxTol && h >= pxTol ? paintOf( p, at ) : null;
 			layer && records.push( { ...base, ledger: [], tag: `${ base.tag }${ q }`, box: at, paint: layer, fade: Math.round( fade * Number( p.opacity ) * 100 ) / 100 } );
 		}
 	}
@@ -481,10 +482,10 @@ export function facetsOf( read ) {
 		for ( const g of facets.filter( ( x ) => 'fill' === x.type && x.i > f.i && 1 === x.colour?.[ 3 ] && 1 === x.fade ) ) {
 			const b = f.box;
 			const c = g.box;
-			if ( c.x <= b.x + 0.5 && c.x + c.w >= b.x + b.w - 0.5 && c.h < b.h - 0.5 ) {
-				if ( c.y <= b.y + 0.5 && c.y + c.h > b.y ) {
+			if ( c.x <= b.x + BOX_TOL && c.x + c.w >= b.x + b.w - BOX_TOL && c.h < b.h - BOX_TOL ) {
+				if ( c.y <= b.y + BOX_TOL && c.y + c.h > b.y ) {
 					f.box = { ...b, y: c.y + c.h, h: b.y + b.h - c.y - c.h };
-				} else if ( c.y + c.h >= b.y + b.h - 0.5 && c.y < b.y + b.h ) {
+				} else if ( c.y + c.h >= b.y + b.h - BOX_TOL && c.y < b.y + b.h ) {
 					f.box = { ...b, h: c.y - b.y };
 				}
 			}
@@ -648,7 +649,7 @@ export function facetDiffs( d, l ) {
 	const [ a, b ] = 'words' === d.type ? [ [ d.box.x, d.box.y ], [ l.box.x, l.box.y ] ] : [ centre( d.box ), centre( l.box ) ];
 	const placed = ! d.inHolder && ! l.inHolder;
 	// A box that starts where the draft's does has not moved, however its size differs.
-	const moved = Math.abs( d.box.x - l.box.x ) > 0.5 || Math.abs( d.box.y - l.box.y ) > 0.5;
+	const moved = Math.abs( d.box.x - l.box.x ) > BOX_TOL || Math.abs( d.box.y - l.box.y ) > BOX_TOL;
 	if ( placed && moved && ( Math.abs( a[ 0 ] - b[ 0 ] ) > place || Math.abs( a[ 1 ] - b[ 1 ] ) > place ) ) {
 		add( 'position', `${ d.box.x },${ d.box.y }`, `${ l.box.x },${ l.box.y }` );
 	}
@@ -688,12 +689,12 @@ export function facetDiffs( d, l ) {
 	}
 	if ( 'fill' === d.type ) {
 		d.image.replace( /url\([^)]*\)/g, 'url()' ) !== l.image.replace( /url\([^)]*\)/g, 'url()' ) && add( 'background image', d.image || 'none', l.image || 'none' );
-		! sameValue( 'box-shadow', d.shadow || 'none', l.shadow || 'none', 0.5 ) && add( 'shadow', d.shadow || 'none', l.shadow || 'none' );
+		! sameValue( 'box-shadow', d.shadow || 'none', l.shadow || 'none', BOX_TOL ) && add( 'shadow', d.shadow || 'none', l.shadow || 'none' );
 	}
 	if ( [ 'fill', 'outline' ].includes( d.type ) && Math.abs( d.radius - l.radius ) > 1 ) {
 		add( 'corner radius', d.radius, l.radius );
 	}
-	if ( [ 'line', 'outline' ].includes( d.type ) && Math.abs( d.thickness - l.thickness ) > 0.5 ) {
+	if ( [ 'line', 'outline' ].includes( d.type ) && Math.abs( d.thickness - l.thickness ) > BOX_TOL ) {
 		add( 'thickness', d.thickness, l.thickness );
 	}
 	if ( 'control' === d.type && d.looks && l.looks ) {
@@ -711,7 +712,7 @@ export function lookDiffs( d, l ) {
 			const [ a, b ] = [ d[ mode ]?.[ look ], l[ mode ]?.[ look ] ];
 			const prop = `${ mode } ${ look }`;
 			const say = ( x ) => ( x ? x.to.join( ' | ' ) : 'no change' );
-			const same = ( x, y ) => x.every( ( v ) => y.some( ( w ) => v === w || sameValue( look.endsWith( 'color' ) ? 'color' : look, v, w, 0.5 ) ) );
+			const same = ( x, y ) => x.every( ( v ) => y.some( ( w ) => v === w || sameValue( look.endsWith( 'color' ) ? 'color' : look, v, w, BOX_TOL ) ) );
 			if ( ! a || ! b || ! same( a.to, b.to ) || ! same( b.to, a.to ) ) {
 				rows.push( { prop, draft: say( a ), live: say( b ) } );
 			} else if ( [ ...a.timed ].sort().join() !== [ ...b.timed ].sort().join() ) {
@@ -728,7 +729,7 @@ function unseen( f, facets ) {
 	if ( 'fill' !== f.type || f.image || f.shadow ) {
 		return false;
 	}
-	const holds = ( o ) => o !== f && 'fill' === o.type && o.i < f.i && o.box.x <= f.box.x + 0.5 && o.box.y <= f.box.y + 0.5 && o.box.x + o.box.w >= f.box.x + f.box.w - 0.5 && o.box.y + o.box.h >= f.box.y + f.box.h - 0.5;
+	const holds = ( o ) => o !== f && 'fill' === o.type && o.i < f.i && o.box.x <= f.box.x + BOX_TOL && o.box.y <= f.box.y + BOX_TOL && o.box.x + o.box.w >= f.box.x + f.box.w - BOX_TOL && o.box.y + o.box.h >= f.box.y + f.box.h - BOX_TOL;
 	const under = facets.filter( holds ).sort( ( a, b ) => a.box.w * a.box.h - b.box.w * b.box.h )[ 0 ];
 	return !! under && sameColour( under.colour, f.colour );
 }
