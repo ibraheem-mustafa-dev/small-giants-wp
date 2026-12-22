@@ -376,3 +376,23 @@ test( 'MUST FAIL: a read that drew none of the elements asked for is a page that
 	assert.equal( drewNothing( { 0: { found: true, shown: false }, 1: { found: true, shown: true } }, items ), false, 'one drawn is enough' );
 	assert.equal( drewNothing( {}, [] ), false, 'nothing asked for' );
 } );
+
+test( 'MUST FAIL: a revealed level is paired with the clone\'s level of the same name, not the one in the same place', () => {
+	const parent = { name: 'expand-1', path: [ 1 ] };
+	const nested = { 375: { draft: 3, live: 2, draftNames: [ '01 Home', '02 About', '03 Sectors' ], liveNames: [ 'About', 'Sectors' ] } };
+	const [ home, about, sectors ] = nestedStates( parent, nested );
+	assert.deepEqual( [ home.livePath, about.livePath, sectors.livePath ], [ null, [ 1, 1 ], [ 1, 2 ] ] );
+	// Negative control: the same names in the same places are the same path on both sides.
+	const [ same ] = nestedStates( parent, { 375: { draft: 1, live: 1, draftNames: [ 'About' ], liveNames: [ 'About' ] } } );
+	assert.equal( same.livePath, undefined );
+} );
+
+test( 'MUST FAIL: the draft\'s k-th opener is paired with the clone\'s opener of the same name at each width', () => {
+	const counts = { 375: { draft: 2, live: 1 }, 1440: { draft: 2, live: 3 } };
+	const names = { 375: { draft: [ 'Menu', 'Sign in' ], live: [ 'Menu' ] }, 1440: { draft: [ 'Brands', 'Sign in' ], live: [ 'Sunglasses', 'Brands', 'Bag' ] } };
+	const [ first, second ] = expanderStates( counts, {}, names );
+	assert.deepEqual( first.liveSteps[ 0 ].expandPath, [ 1 ] );
+	assert.deepEqual( first.liveSteps[ 0 ].byWidth, { 375: 1, 1440: 2 } );
+	// Negative control: no clone opener of that name at any width opens nothing.
+	assert.deepEqual( second.liveSteps, [ { wait: 1 } ] );
+} );

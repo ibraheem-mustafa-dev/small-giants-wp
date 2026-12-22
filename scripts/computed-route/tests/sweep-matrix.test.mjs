@@ -2,7 +2,7 @@
 // a missing cell fails the check. The MUST FAIL cases plant a gap and assert it is reported; the negative controls plant none and assert silence.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sweepWidths, missingFamilies, rowStates, stateCells, vocabularyRows, flipCells, motionCells, propertyCells, statusEvidence, conditionShown, surfacesWithoutLedger, staleBuild, missingCells, axisCounts, matrixMarkdown, BASE_WIDTHS } from '../lib/sweep-matrix.mjs';
+import { sweepWidths, missingFamilies, rowStates, stateCells, vocabularyRows, flipCells, motionCells, propertyCells, statusEvidence, conditionShown, surfacesWithoutLedger, staleBuild, missingCells, axisCounts, matrixMarkdown, BASE_WIDTHS, copyLevel } from '../lib/sweep-matrix.mjs';
 
 const pw = ( o = {} ) => ( { targets: 10, draftShown: 8, liveShown: 8, hover: { items: 3, draftReached: 2, liveReached: 2 }, focus: { items: 0, draftReached: 0, liveReached: 0 }, active: { items: 0, draftReached: 0, liveReached: 0 }, missed: [], expander: null, signature: { draft: [], live: [] }, ...o } );
 const ledger = ( o = {} ) => ( {
@@ -269,4 +269,16 @@ test( 'MUST FAIL: a surface filled or applied before the latest commit to the bu
 	assert.equal( staleBuild( { surface: 'cart', fillAt: at( '18:00' ), applyAt: null, code } ), null, 'no Apply plan: Fill alone is judged' );
 	assert.equal( staleBuild( { surface: 'cart', fillAt: null, applyAt: at( '12:00' ), code } ), null, 'never filled: the ledger cells say so' );
 	assert.equal( staleBuild( { surface: 'cart', fillAt: at( '12:00' ), applyAt: null, code: null } ), null, 'no code stamp' );
+} );
+
+test( 'MUST FAIL: a panel\'s drawer copy is held by the drawer level named like it, and one the drawer has no level for is read on its own', () => {
+	const drawers = [ { surface: 'drawer-menu', ledger: { expanders: { names: { 375: { draft: [ '02 About', '03 Sectors' ], live: [ 'About', 'Brands' ] } } } } } ];
+	assert.deepEqual( copyLevel( 'mega-sectors', drawers ), { in: 'drawer-menu', level: '03 Sectors' } );
+	assert.equal( copyLevel( 'mega-brands', drawers ), null );
+	assert.equal( copyLevel( 'mega-sectors', [ { surface: 'drawer-menu', ledger: null } ] ), null );
+} );
+
+test( 'MUST FAIL: a read that did not answer is a missing cell naming the state and width', () => {
+	const cells = stateCells( 's', { reads: [], unread: [ { state: 'open', width: 768, reason: 'no answer after 720 s' } ] }, [ 768 ] );
+	assert.deepEqual( cells, [ { surface: 's', axis: 'state', key: 'open', width: 768, status: 'missing', reason: 'no answer after 720 s' } ] );
 } );

@@ -95,6 +95,8 @@ export function stateCells( surface, ledger, widths ) {
 			}
 		}
 	}
+	// A read that did not answer (tools/clone-ledger.mjs, lib/ledger-page.mjs::withLimit) is a cell nothing read.
+	( ledger.unread || [] ).forEach( ( u ) => cells.push( { surface, axis: 'state', key: u.state, width: u.width, status: 'missing', reason: u.reason } ) );
 	// The expanders the clone draws and the draft does not (lib/ledger-states.mjs::cloneOnlyExpanders) have no draft state: one cell names them, never a row each.
 	const cloneOnly = Object.entries( ledger.expanders?.counts || {} ).filter( ( [ , c ] ) => ( c.live ?? 0 ) > ( c.draft ?? 0 ) );
 	cloneOnly.length && cells.push( { surface, axis: 'state', key: 'clone-only expanders', status: 'not-applicable', reason: `the clone draws expanders the draft does not offer at the same width (${ cloneOnly.map( ( [ w, c ] ) => `${ w }px: draft ${ c.draft ?? 0 }, clone ${ c.live }: ${ ( ledger.expanders?.names?.[ w ]?.live || [] ).slice( c.draft ?? 0 ).join( ', ' ) || 'unnamed' }` ).join( '; ' ) }): the clone's own controls, so there is no draft state to compare` } );
@@ -191,6 +193,20 @@ export function staleBuild( { surface, fillAt, applyAt, code } ) {
 	const when = ( t ) => ( null == t ? 'never' : new Date( t ).toISOString().replace( /\.\d+Z$/, 'Z' ) );
 	const old = [ fillAt < code.at ? 'Fill' : null, null != applyAt && applyAt < code.at ? 'Apply' : null ].filter( Boolean );
 	return old.length ? `${ surface }: built before the current code (last Fill ${ when( fillAt ) }, last Apply ${ when( applyAt ) }; the code's latest commit ${ String( code.commit ).slice( 0, 9 ) } is ${ when( code.at ) }): rebuild ${ old.join( ' and ' ) } first` : null;
+}
+
+// The level of a drawer that holds a surface which is another surface's drawer copy (surfaces.json `versionOf`): the panel's name among the
+// expander names the drawer's read found on the draft. `ledgers` are the group's drawer ledgers ({ surface, ledger }). Returns { in, level }
+// or null: no drawer holds it, so it is read on its own.
+export function copyLevel( versionOf, ledgers ) {
+	const word = String( versionOf ).replace( /^mega-(?:menu-)?/, '' ).replace( /-/g, ' ' ).toLowerCase();
+	for ( const { surface, ledger } of ledgers ) {
+		const level = Object.values( ledger?.expanders?.names ?? {} ).flatMap( ( x ) => x.draft ?? [] ).find( ( n ) => n.toLowerCase().includes( word ) );
+		if ( level ) {
+			return { in: surface, level };
+		}
+	}
+	return null;
 }
 
 // The surfaces of `surfaces` whose ledger.json is absent under `dir` (`exists` is the file test).

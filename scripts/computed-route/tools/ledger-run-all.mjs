@@ -28,6 +28,9 @@ import { deleteTestOrdersPhp, testOrderPhp } from '../lib/site-build-apply.mjs';
 import { wpEvalRunner } from '../lib/calibration-refs.mjs';
 import { SCRATCH_NAME, readTargets, targetOf } from '../lib/site-targets.mjs';
 
+// A surface's read that says nothing for this long is stopped (every page read has its own shorter limit, so this ends only a hang outside one).
+const SILENT_LIMIT_MS = Number( process.env.SGS_LEDGER_SILENT_S || 1500 ) * 1000;
+
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const argv = process.argv.slice( 2 );
 const flag = ( n, d = null ) => ( -1 === argv.indexOf( n ) ? d : argv[ argv.indexOf( n ) + 1 ] );
@@ -77,8 +80,23 @@ const run = ( s ) => orderSurfaces.includes( s ) && ! orderUrl ? Promise.resolve
 	const log = fs.createWriteStream( path.join( out, `${ s }.log` ) );
 	const p = spawn( process.execPath, [ path.join( HERE, 'clone-ledger.mjs' ), client, '--surface', s, '--site', site, '--records', records, ...( orderSurfaces.includes( s ) ? [ '--live-url', orderUrl ] : [] ), ...flagsFor( s ), '--out', path.join( out, s ) ], { stdio: [ 'ignore', 'pipe', 'pipe' ] } );
 	p.stdout.pipe( log, { end: false } );
-	p.stderr.pipe( log );
-	p.on( 'close', ( code ) => resolve( { s, code, seconds: Math.round( ( Date.now() - t0 ) / 1000 ) } ) );
+	p.stderr.pipe( log, { end: false } );
+	let silent;
+	const heard = () => {
+		clearTimeout( silent );
+		silent = setTimeout( () => {
+			log.write( `STOPPED ${ s }: nothing heard for ${ SILENT_LIMIT_MS / 1000 } s; the lines above say which read was last\n` );
+			p.kill();
+		}, SILENT_LIMIT_MS );
+	};
+	heard();
+	p.stdout.on( 'data', heard );
+	p.stderr.on( 'data', heard );
+	p.on( 'close', ( code ) => {
+		clearTimeout( silent );
+		log.end();
+		resolve( { s, code: code ?? 1, seconds: Math.round( ( Date.now() - t0 ) / 1000 ) } );
+	} );
 } );
 
 function noOrder( s ) {

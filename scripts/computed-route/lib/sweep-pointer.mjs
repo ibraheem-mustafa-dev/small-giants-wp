@@ -49,12 +49,12 @@ export function lookOfTimings( timings ) {
 // `known` (Set of lookKey) holds the controls an earlier state of the surface already read at this width: they are not read again (`seenBefore`).
 export const lookKey = ( t ) => `${ t.tag }|${ t.label }|${ Math.round( t.box.w ) }x${ Math.round( t.box.h ) }`;
 // `keepPointer`: the state is a panel the pointer holds open, so the pointer stays where it is.
-export async function pointerLooks( page, things, width, known = null, keepPointer = false ) {
+export async function pointerLooks( page, things, width, known = null, keepPointer = false, none = false ) {
 	const modes = width >= HOVER_FROM ? [ 'hover', 'focus', 'active' ] : [ 'focus', 'active' ];
 	const size = page.viewportSize();
 	keepPointer || await page.mouse.move( size.width - 1, size.height - 1 );
 	for ( const t of things.filter( ( x ) => undefined !== x.c && ! x.outside ) ) {
-		if ( known?.has( lookKey( t ) ) ) {
+		if ( none || known?.has( lookKey( t ) ) ) {
 			t.seenBefore = true;
 			continue;
 		}

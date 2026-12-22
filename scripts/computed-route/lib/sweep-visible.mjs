@@ -175,7 +175,9 @@ export function collectInPage( { mode, root = null, pxTol } ) {
 	const styleOf = ( s, el ) => ( { 'font-size': parseFloat( s.fontSize ), 'font-weight': s.fontWeight, 'font-style': s.fontStyle, 'font-family': s.fontFamily.split( ',' )[ 0 ].replace( /["']/g, '' ).trim().toLowerCase(), 'letter-spacing': parseFloat( s.letterSpacing ) || 0, color: rgba( s.color ), 'text-decoration': underline( el ), 'text-shadow': s.textShadow } );
 	const paintOf = ( s, box ) => {
 		const bg = rgba( s.backgroundColor );
-		const image = 'none' === s.backgroundImage ? '' : s.backgroundImage.replace( /url\("[^"]*\/([^"/]+)"\)/g, 'url($1)' ).slice( 0, 160 );
+		// A gradient sized to nothing (an underline waiting to grow) paints nothing.
+		const unsized = s.backgroundSize.split( ',' ).every( ( x ) => x.trim().split( ' ' ).some( ( v ) => 0 === parseFloat( v ) ) );
+		const image = 'none' === s.backgroundImage || unsized ? '' : s.backgroundImage.replace( /url\("[^"]*\/([^"/]+)"\)/g, 'url($1)' ).slice( 0, 160 );
 		const shadow = 'none' === s.boxShadow ? '' : s.boxShadow;
 		const borders = [ 'Top', 'Right', 'Bottom', 'Left' ].map( ( side ) => {
 			const w = parseFloat( s[ `border${ side }Width` ] );
@@ -215,11 +217,28 @@ export function collectInPage( { mode, root = null, pxTol } ) {
 	};
 	const fileName = ( src ) => String( src || '' ).split( /[?#]/ )[ 0 ].split( '/' ).pop().replace( /\.[a-z0-9]+$/i, '' ).replace( /-(?:\d+x\d+|scaled)$/i, '' ).replace( /[^a-z0-9]/gi, '' ).toLowerCase();
 	const centred = ( r, w, h ) => ( { x: r1( r.x + r.w / 2 - w / 2 ), y: r1( r.y + r.h / 2 - h / 2 ), w: r1( w ), h: r1( h ) } );
+	// What shows of an element: its box, less what a clipping frame above it cuts away.
+	const clipped = ( el ) => {
+		let { left, top, right, bottom } = el.getBoundingClientRect();
+		for ( let e = el; e && 'fixed' !== getComputedStyle( e ).position; e = up( e ) ) {
+			const p = up( e );
+			if ( ! p || p === document.body || p === document.documentElement ) {
+				break;
+			}
+			const s = getComputedStyle( p );
+			const c = p.getBoundingClientRect();
+			/hidden|clip/.test( s.overflowX ) && ( [ left, right ] = [ Math.max( left, c.left ), Math.min( right, c.right ) ] );
+			/hidden|clip/.test( s.overflowY ) && ( [ top, bottom ] = [ Math.max( top, c.top ), Math.min( bottom, c.bottom ) ] );
+		}
+		return boxOf( new DOMRect( left, top, right - left, bottom - top ) );
+	};
 	const pictureOf = ( el, s, text ) => {
 		const tag = el.tagName.toLowerCase();
 		if ( 'img' === tag ) {
 			const src = el.currentSrc || el.src;
-			return { box: boxOf( el.getBoundingClientRect() ), src: /^(?:data|blob):/.test( src ) ? '' : fileName( src ) };
+			// A photograph (no see-through ground to speak of): what lies wholly under it is not seen.
+			const photo = ! /^(?:data:image\/(?:svg|png|gif))|\.(?:svg|png|gif)(?:[?#]|$)/i.test( src );
+			return { box: clipped( el ), src: /^(?:data|blob):/.test( src ) ? '' : fileName( src ), ...( photo ? { photo: true } : {} ) };
 		}
 		if ( 'svg' === tag ) {
 			// The drawn shapes, not the frame round them: an icon's size is its ink.
@@ -275,6 +294,18 @@ export function collectInPage( { mode, root = null, pxTol } ) {
 		const n = String( counterOf( el, m[ 2 ] ) );
 		return 'decimal-leading-zero' === m[ 3 ] ? n.padStart( 2, '0' ) : n;
 	} ).join( '' ) );
+	// The design tool's own furniture (a Claude Design draft's <image-slot>): the photo credit chip it writes over a picture, and, while no picture has
+	// been dropped in, the placeholder it draws (dashed ring, icon, caption), whose box says where.
+	const designOf = ( el ) => {
+		let credit = false;
+		for ( let e = el; e; e = up( e ) ) {
+			credit ||= !! e.classList?.contains( 'credit' );
+			if ( 'IMAGE-SLOT' === e.tagName ) {
+				return credit ? { design: 'credit' } : e.hasAttribute( 'data-filled' ) ? {} : { design: 'placeholder', slot: boxOf( e.getBoundingClientRect() ) };
+			}
+		}
+		return {};
+	};
 	const records = [];
 	// Words split across spans ("(" <span>0</span> ")") are the holder's: its own text is punctuation only, so it says all its words and they say none.
 	const whole = new Set();
@@ -308,14 +339,15 @@ export function collectInPage( { mode, root = null, pxTol } ) {
 		const turned = one( Math.atan2( b, a ) * 180 / Math.PI + ( parseFloat( s.rotate ) || 0 ) );
 		const flipped = a * d - b * c < 0;
 		const effects = [ [ 'filter', s.filter ], [ 'backdrop', s.backdropFilter ], [ 'blend', s.mixBlendMode ], [ 'clip', s.clipPath ], [ 'mask', s.maskImage ], [ 'turned', turned ? `${ turned }deg` : '' ], [ 'scaled', 1 !== size ? String( size ) : '' ], [ 'flipped', flipped ? 'yes' : '' ] ].filter( ( [ , v ] ) => v && ! [ 'none', 'normal' ].includes( v ) ).map( ( [ k, v ] ) => `${ k } ${ v.slice( 0, 60 ) }` ).join( '; ' );
-		const base = { ...( effects ? { effects } : {} ), ledger, ...( outside( el ) ? { outside: true } : {} ), tag: el.tagName.toLowerCase(), cls: String( el.getAttribute( 'class' ) ?? '' ).slice( 0, 60 ), label, fade };
+		const base = { ...designOf( el ), ...( control && ( el.hasAttribute( 'aria-expanded' ) || el.hasAttribute( 'aria-haspopup' ) ) ? { toggle: true } : {} ), ...( effects ? { effects } : {} ), ledger, ...( outside( el ) ? { outside: true } : {} ), tag: el.tagName.toLowerCase(), cls: String( el.getAttribute( 'class' ) ?? '' ).slice( 0, 60 ), label, fade };
 		const words = text && ! picture?.glyph ? {
 			text: ( 'uppercase' === s.textTransform ? text.toUpperCase() : 'lowercase' === s.textTransform ? text.toLowerCase() : text ).slice( 0, 160 ),
 			box: inkOfText( el, whole.has( el ) ),
 			style: styleOf( s, el ),
 		} : null;
 		if ( words || picture || control || paint ) {
-			const c = control && ! el.disabled ? records.length : null;
+			// A control in a shadow tree (a design tool's chip) is out of the look reader's reach: it has no looks to read.
+		const c = control && ! el.disabled && el.getRootNode() === document ? records.length : null;
 			null !== c && el.setAttribute( 'data-sweep-c', String( c ) );
 			covers && null !== c && covers.setAttribute( 'data-sweep-at', `${ covers.getAttribute( 'data-sweep-at' ) ?? '' } ${ c }`.trim() );
 			// A stretched link says nothing itself: it is named by what it covers, and stands where that does.
@@ -422,10 +454,10 @@ export function facetsOf( read ) {
 	const out = [];
 	const view = read?.viewport ?? { w: 0, h: 0 };
 	( read?.things || [] ).forEach( ( t, i ) => {
-		const base = { i, ledger: t.ledger || [], fade: t.fade, effects: t.effects ?? '', outside: !! t.outside, inHolder: !! ( t.inHolder || t.words?.inHolder || t.picture?.inHolder ), label: t.words?.text || t.label || `${ t.tag }${ t.cls ? `.${ t.cls.trim().split( /\s+/ )[ 0 ] }` : '' }` };
+		const base = { i, ...( t.design ? { design: t.design } : {} ), ...( t.toggle ? { toggle: true } : {} ), ledger: t.ledger || [], fade: t.fade, effects: t.effects ?? '', outside: !! t.outside, inHolder: !! ( t.inHolder || t.words?.inHolder || t.picture?.inHolder ), label: t.words?.text || t.label || `${ t.tag }${ t.cls ? `.${ t.cls.trim().split( /\s+/ )[ 0 ] }` : '' }` };
 		t.words && out.push( { ...base, type: 'words', box: t.words.box, text: t.words.text, style: t.words.style } );
-		t.picture && out.push( { ...base, type: 'picture', box: t.picture.box, src: t.picture.src, drawing: t.picture.drawing ?? null, colour: t.picture.colour ?? null, label: t.label || t.picture.glyph || t.picture.src || t.tag } );
-		t.control && out.push( { ...base, type: 'control', box: t.box, name: ( t.label || '' ).toLowerCase(), looks: t.looks ?? null } );
+		t.picture && out.push( { ...base, type: 'picture', box: t.picture.box, src: t.picture.src, photo: !! t.picture.photo, drawing: t.picture.drawing ?? null, colour: t.picture.colour ?? null, label: t.label || t.picture.glyph || t.picture.src || t.tag } );
+		t.control && out.push( { ...base, type: 'control', box: t.box, name: plain( t.label || '' ).toLowerCase(), looks: t.looks ?? null } );
 		const p = t.paint;
 		if ( ! p ) {
 			return;
@@ -498,7 +530,9 @@ const sameBox = ( a, b ) => [ 'x', 'y', 'w', 'h' ].every( ( k ) => Math.abs( a[ 
 const centre = ( b ) => [ b.x + b.w / 2, b.y + b.h / 2 ];
 const distance = ( a, b ) => Math.abs( centre( a.box )[ 0 ] - centre( b.box )[ 0 ] ) + Math.abs( centre( a.box )[ 1 ] - centre( b.box )[ 1 ] ) + 0.5 * ( Math.abs( a.box.w - b.box.w ) + Math.abs( a.box.h - b.box.h ) );
 const reach = ( f ) => ( 'line' === f.type ? 48 : Math.max( 40, 0.3 * ( f.box.w + f.box.h ) ) );
-const wordsKey = ( t ) => String( t ).toLowerCase().replace( /\s+/g, ' ' ).trim();
+// A curly quote and a straight one are one word (WordPress turns the straight ones).
+const plain = ( t ) => String( t ).replace( /[\u2018\u2019]/g, "'" ).replace( /[\u201C\u201D]/g, '"' );
+const wordsKey = ( t ) => plain( t ).toLowerCase().replace( /\s+/g, ' ' ).trim();
 
 // One-to-one pairs of facets of one type, best first: the same ledger pair and the same words or name, then the same words or name, then the same
 // ledger pair in reach, then the nearest in reach. Returns { pairs: [ [ d, l ] ], missing: [ d ], extra: [ l ] }.
@@ -544,7 +578,7 @@ export function pairFacets( draft, live ) {
 // How far apart two boxes may be drawn before a visitor sees it, by facet type: [ position, size ] in px.
 const OFF = { words: [ 2, 3 ], picture: [ 2, 1.5 ], control: [ 2, 2 ], fill: [ 2, 2 ], line: [ 1.5, 2 ], outline: [ 1.5, 2 ] };
 
-const lookOf = ( f ) => ( 'words' === f.type ? `${ f.text }` : 'picture' === f.type ? `${ f.box.w }x${ f.box.h }${ f.src ? ` ${ f.src }` : '' }` : f.colour !== undefined ? `${ colourText( f.colour ) }${ f.thickness ? ` ${ f.thickness }px` : '' }` : `${ f.box.w }x${ f.box.h }` );
+const lookOf = ( f ) => ( 'words' === f.type ? `${ f.text }` : 'picture' === f.type ? `${ f.box.w }x${ f.box.h }${ f.src ? ` ${ f.src }` : '' }` : 'fill' === f.type && ! f.colour ? String( f.image || `shadow ${ f.shadow }` ).slice( 0, 80 ) : f.colour !== undefined ? `${ colourText( f.colour ) }${ f.thickness ? ` ${ f.thickness }px` : '' }` : `${ f.box.w }x${ f.box.h }` );
 
 // The mean difference of two drawings (each pixel 0 to 1 between its own darkest and lightest, so a colour is the colour row's business) past which they are
 // not the same picture, after a 3 by 3 blur and at the best of a one pixel shift either way (two renderers place an edge a fraction of a pixel apart).
@@ -658,7 +692,7 @@ export function facetDiffs( d, l ) {
 		add( 'size', `${ d.box.w }x${ d.box.h }`, `${ l.box.w }x${ l.box.h }` );
 	}
 	if ( 'words' === d.type ) {
-		wordsKey( d.text ) !== wordsKey( l.text ) ? add( 'words', d.text, l.text ) : d.text !== l.text && add( 'letter case', d.text, l.text );
+		wordsKey( d.text ) !== wordsKey( l.text ) ? add( 'words', d.text, l.text ) : plain( d.text ) !== plain( l.text ) && add( 'letter case', d.text, l.text );
 		for ( const prop of [ 'font-size', 'font-weight', 'font-style', 'font-family', 'letter-spacing', 'text-decoration', 'text-shadow' ] ) {
 			const [ x, y ] = [ d.style[ prop ], l.style[ prop ] ];
 			if ( 'number' === typeof x ? Math.abs( x - y ) > 0.2 : x !== y ) {
@@ -673,7 +707,9 @@ export function facetDiffs( d, l ) {
 	}
 	// An upload of a file whose name the library already holds takes a number after it.
 	const numbered = ( x, y ) => x.startsWith( y ) && /^\d{1,2}$/.test( x.slice( y.length ) );
-	if ( 'picture' === d.type && d.src && l.src && d.src !== l.src && ! numbered( l.src, d.src ) ) {
+	// A stock photo keeps its long number whatever word the upload puts before it.
+	const stock = ( x ) => /\d{10}[0-9a-f]*$/.exec( x )?.[ 0 ] ?? null;
+	if ( 'picture' === d.type && d.src && l.src && d.src !== l.src && ! numbered( l.src, d.src ) && ! ( stock( d.src ) && stock( d.src ) === stock( l.src ) ) ) {
 		add( 'picture', d.src, l.src );
 	}
 	// Two pictures of one size can still draw different things: their shapes as they stand on screen.
@@ -703,6 +739,21 @@ export function facetDiffs( d, l ) {
 	return rows;
 }
 
+// How far apart two settled poses may be before they are told apart: px of movement, size and ground, a share of scale, degrees of turn.
+const MOVE_TOL = [ 1.5, 1.5, 0.04, 0.04, 1.5 ];
+const PX_TOL_LOOK = 1.5;
+function samePose( look, v, w ) {
+	if ( v === w ) {
+		return true;
+	}
+	const [ a, b ] = [ v, w ].map( ( x ) => String( x ).split( ',' ).map( Number ) );
+	const tol = 'transform' === look ? MOVE_TOL : 'ground movement' === look ? [ PX_TOL_LOOK, PX_TOL_LOOK, PX_TOL_LOOK, PX_TOL_LOOK ] : null;
+	if ( tol && a.length === tol.length && b.length === tol.length ) {
+		return a.every( ( n, i ) => Math.abs( n - b[ i ] ) <= tol[ i ] );
+	}
+	return sameValue( look.endsWith( 'color' ) ? 'color' : look, v, w, /px$/.test( String( v ) ) ? PX_TOL_LOOK : BOX_TOL );
+}
+
 // The differences of two controls' hover, focus and pressed looks: [ { prop: '<mode> <look>', draft, live } ]. A look one side changes and the other does
 // not, a change to another value, or one timed otherwise.
 export function lookDiffs( d, l ) {
@@ -711,10 +762,12 @@ export function lookDiffs( d, l ) {
 		for ( const look of new Set( [ ...Object.keys( d[ mode ] ?? {} ), ...Object.keys( l[ mode ] ?? {} ) ] ) ) {
 			const [ a, b ] = [ d[ mode ]?.[ look ], l[ mode ]?.[ look ] ];
 			const prop = `${ mode } ${ look }`;
-			const say = ( x ) => ( x ? x.to.join( ' | ' ) : 'no change' );
-			const same = ( x, y ) => x.every( ( v ) => y.some( ( w ) => v === w || sameValue( look.endsWith( 'color' ) ? 'color' : look, v, w, BOX_TOL ) ) );
-			if ( ! a || ! b || ! same( a.to, b.to ) || ! same( b.to, a.to ) ) {
-				rows.push( { prop, draft: say( a ), live: say( b ) } );
+			// Only the settled poses one side reaches and the other does not: one control's pieces (its box, words, icon) are one list of poses.
+			const lone = ( x, y ) => ( x?.to ?? [] ).filter( ( v ) => ! ( y?.to ?? [] ).some( ( w ) => samePose( look, v, w ) ) );
+			const [ onlyDraft, onlyLive ] = [ lone( a, b ), lone( b, a ) ];
+			const say = ( x, only ) => ( ! x ? 'no change' : only.length ? only.join( ' | ' ) : 'the same' );
+			if ( ! a || ! b || onlyDraft.length || onlyLive.length ) {
+				rows.push( { prop, draft: say( a, onlyDraft ), live: say( b, onlyLive ) } );
 			} else if ( [ ...a.timed ].sort().join() !== [ ...b.timed ].sort().join() ) {
 				rows.push( { prop: `${ prop } timing`, draft: a.timed.join( ' | ' ), live: b.timed.join( ' | ' ) } );
 			}
@@ -734,9 +787,16 @@ function unseen( f, facets ) {
 	return !! under && sameColour( under.colour, f.colour );
 }
 
+// Whether a ground lies wholly under a photograph drawn over it: the frame a picture sits in.
+function underPhoto( f, facets ) {
+	const holds = ( o ) => 'picture' === o.type && o.photo && o.i > f.i && 1 === o.fade && o.box.x <= f.box.x + BOX_TOL && o.box.y <= f.box.y + BOX_TOL && o.box.x + o.box.w >= f.box.x + f.box.w - BOX_TOL && o.box.y + o.box.h >= f.box.y + f.box.h - BOX_TOL;
+	return 'fill' === f.type && facets.some( holds );
+}
+
 // The technical rules: a difference a visitor does not see, kept apart under the rule that put it there.
 export const RULE_ECHO = 'moved by one difference above it, which says how many moved';
 export const RULE_SAME_COLOUR = 'painted over the same colour, so nothing shows';
+export const RULE_UNDER_PHOTO = 'a ground wholly under a photograph, so nothing shows';
 export const RULE_TAP_AREA = 'a tap area paints nothing (the control\'s own words and ground are compared apart)';
 export const RULE_MOCK_BASKET = 'the clone\'s basket is a mock (Item 1, £5.00), so its item words are not the draft\'s';
 export const RULE_BARE_LINK = 'a link one side wraps round content both sides draw, with no look of its own: what is seen matches, only what a press does differs';
@@ -745,6 +805,12 @@ export const RULE_SAME_LOOK = 'a hover, focus or pressed property of part of a c
 export const RULE_FOCUS_RING = 'the universal focus ring (house rule)';
 export const RULE_COVERED = 'a press or focus read of an element under the open basket panel, which a visitor cannot reach';
 export const RULE_TRANSLATE = 'the same movement written as translate on one side and transform on the other';
+export const RULE_PLACEHOLDER = 'the draft\'s design-tool picture placeholder (no photo given yet): the clone draws its own no-photo box there';
+export const RULE_CREDIT = 'the design tool\'s photo credit caption on the draft';
+export const RULE_SPLIT_TOGGLE = 'the clone\'s separate button for a link\'s submenu (the draft folds it into the link): the same look, needed for keyboard and screen reader';
+export const RULE_CLOSE_CROSS = 'a cross drawn by two turned bars on one side and by one icon on the other: the same picture in the same place';
+// Rules whose rows are counted in one line, not listed: hundreds of them say one thing.
+const COUNTED_RULES = new Set( [ RULE_PLACEHOLDER, RULE_CREDIT, RULE_SPLIT_TOGGLE ] );
 
 // The differences of one state at one width. `draft` and `live` are collectInPage results ({ things, viewport }), `dim` { draft, live } dimFitInPage's,
 // `mock` true in a state whose clone basket is mocked. Rows: { type, what: 'missing' | 'extra' | 'differs', label, prop?, draft, live, box, technical? }.
@@ -754,7 +820,7 @@ export function compareVisible( draft, live, { dim = null, mock = false } = {} )
 	const [ df, lf ] = [ facetsOf( draft ), facetsOf( live ) ];
 	const { pairs, missing, extra } = pairFacets( df, lf );
 	const rows = [];
-	const alone = ( f, what, all ) => rows.push( { type: f.type, what, label: f.label, draft: 'missing' === what ? lookOf( f ) : 'nothing', live: 'extra' === what ? lookOf( f ) : 'nothing', box: f.box, ...( f.outside ? { outside: true } : {} ), ...( f.ring ? { technical: RULE_FOCUS_RING } : unseen( f, all ) ? { technical: RULE_SAME_COLOUR } : {} ) } );
+	const alone = ( f, what, all ) => rows.push( { type: f.type, what, label: f.label, draft: 'missing' === what ? lookOf( f ) : 'nothing', live: 'extra' === what ? lookOf( f ) : 'nothing', box: f.box, ...( f.outside ? { outside: true } : {} ), ...( f.ring ? { technical: RULE_FOCUS_RING } : unseen( f, all ) ? { technical: RULE_SAME_COLOUR } : underPhoto( f, all ) ? { technical: RULE_UNDER_PHOTO } : {} ) } );
 	missing.forEach( ( f ) => alone( f, 'missing', df ) );
 	extra.forEach( ( f ) => alone( f, 'extra', lf ) );
 	// A control only one side has, lying exactly on a picture or words the two sides share and changing nothing under the pointer or a press, shows nothing.
@@ -765,12 +831,28 @@ export function compareVisible( draft, live, { dim = null, mock = false } = {} )
 		const f = ( side ? extra : missing ).find( ( x ) => 'control' === x.type && x.box === r.box );
 		f && bare( f ) && shared( f, side ) && ( r.technical = RULE_BARE_LINK );
 	} );
+	// A clone-only button that opens something, beside a paired link whose name it holds ("Show submenu for About" beside "About").
+	const beside = ( a, b ) => Math.min( a.y + a.h, b.y + b.h ) - Math.max( a.y, b.y ) > 0 && Math.max( a.x, b.x ) - Math.min( a.x + a.w, b.x + b.w ) <= 8;
+	const splits = extra.filter( ( f ) => 'control' === f.type && f.toggle && pairs.some( ( [ , l ] ) => 'control' === l.type && l.name && f.name !== l.name && f.name.includes( l.name ) && beside( l.box, f.box ) ) );
+	rows.filter( ( r ) => 'extra' === r.what && splits.some( ( f ) => f.box === r.box || sameBox( f.box, r.box ) ) ).forEach( ( r ) => ( r.technical = RULE_SPLIT_TOGGLE ) );
+	// A bar turned 45 degrees (two of them about one centre read as one ground) and one picture at that centre on the other side.
+	const bar = ( f ) => 'fill' === f.type && /turned -?45deg/.test( f.effects ) && Math.abs( f.box.w - f.box.h ) <= 1;
+	const near = ( a, b ) => Math.abs( centre( a.box )[ 0 ] - centre( b.box )[ 0 ] ) <= 4 && Math.abs( centre( a.box )[ 1 ] - centre( b.box )[ 1 ] ) <= 4;
+	for ( const [ bars, icons ] of [ [ missing, extra ], [ extra, missing ] ] ) {
+		for ( const a of bars.filter( bar ) ) {
+			const icon = icons.find( ( f ) => 'picture' === f.type && near( a, f ) );
+			icon && rows.filter( ( r ) => [ a.box, icon.box ].includes( r.box ) ).forEach( ( r ) => ( r.technical = RULE_CLOSE_CROSS ) );
+		}
+	}
 	for ( const [ d, l ] of pairs ) {
 		for ( const r of facetDiffs( d, l ) ) {
-			const technical = /^focus outline/.test( r.prop ) ? RULE_FOCUS_RING : 'control' === d.type && ! /^(?:hover|focus|active) /.test( r.prop ) ? RULE_TAP_AREA : mock && 'words' === d.type && /^item \d+$|^£[\d.]+$/i.test( l.text ) ? RULE_MOCK_BASKET : null;
+			// The focus ring may be drawn as a spread shadow round the control where the draft draws none.
+			const ringShadow = 'focus box-shadow' === r.prop && 'no change' === r.draft && /^rgba?\([^)]*\) 0px 0px 0px \d+px$/.test( r.live );
+			const technical = /^focus outline/.test( r.prop ) || ringShadow ? RULE_FOCUS_RING : underPhoto( d, df ) && underPhoto( l, lf ) ? RULE_UNDER_PHOTO : 'control' === d.type && ! /^(?:hover|focus|active) /.test( r.prop ) ? RULE_TAP_AREA : mock && 'words' === d.type && /^item \d+$|^£[\d.]+$/i.test( l.text ) ? RULE_MOCK_BASKET : null;
 			rows.push( { type: d.type, what: 'differs', label: d.label, ...r, box: d.box, ...( d.outside && l.outside ? { outside: true } : {} ), ...( technical ? { technical } : {} ) } );
 		}
 	}
+	designRows( rows, draft );
 	const flat = dim?.draft?.flat || dim?.live?.flat;
 	if ( flat ) {
 		return { ...compared( flatRows( dim.draft, dim.live ) ) };
@@ -785,6 +867,26 @@ export function compareVisible( draft, live, { dim = null, mock = false } = {} )
 		}
 	}
 	return compared( {} );
+}
+
+// The rows that are the design tool's own furniture: whatever lies inside an empty picture slot of the draft (on either side), and its credit
+// chips. A control's own hover, focus and pressed looks stay: a tile that answers the pointer otherwise is a real difference.
+function designRows( rows, draft ) {
+	const things = draft?.things || [];
+	const slots = things.filter( ( t ) => 'placeholder' === t.design ).map( ( t ) => t.slot );
+	const credits = things.filter( ( t ) => 'credit' === t.design ).map( ( t ) => t.box );
+	const inside = ( b, s ) => Math.max( 0, Math.min( b.x + b.w, s.x + s.w ) - Math.max( b.x, s.x ) ) * Math.max( 0, Math.min( b.y + b.h, s.y + s.h ) - Math.max( b.y, s.y ) ) >= 0.7 * b.w * b.h;
+	for ( const r of rows ) {
+		if ( r.technical || ! r.box || /^(?:hover|focus|active) /.test( r.prop ?? '' ) ) {
+			continue;
+		}
+		// The clone has no chip to stand in a credit's place, so only the draft's own credit rows are its.
+		if ( 'extra' !== r.what && credits.some( ( c ) => inside( r.box, c ) ) ) {
+			r.technical = RULE_CREDIT;
+		} else if ( slots.some( ( s ) => inside( r.box, s ) ) ) {
+			r.technical = RULE_PLACEHOLDER;
+		}
+	}
 }
 
 // The dimming rows of two sides where one or both pages outside the panel are one flat tone: what a tone is painted as is compared, a fitted side
@@ -1031,7 +1133,7 @@ export function noticedMarkdown( { noticed = [], hover = [], technical = [], acc
 	const rules = new Map();
 	technical.forEach( ( r ) => ( rules.get( r.technical ) ?? rules.set( r.technical, [] ).get( r.technical ) ).push( r.what ? `${ noticedLine( r ) } (${ r.surface }, ${ r.state })` : `${ ledgerLine( r ) } (${ r.surface })` ) );
 	for ( const [ rule, lines ] of rules ) {
-		out.push( `### ${ rule } (${ lines.length })`, '', ...lines, '' );
+		out.push( `### ${ rule } (${ lines.length })`, '', ...( COUNTED_RULES.has( rule ) ? [ `${ lines[ 0 ] }${ lines.length > 1 ? ` and ${ lines.length - 1 } more like it (matrix.json \`reading.technical\`)` : '' }` ] : lines ), '' );
 	}
 	for ( const [ surface, n ] of Object.entries( rest ) ) {
 		n && out.push( `- ${ surface }: ${ n } further property rows of paired elements are in ledger/${ surface }/LEDGER.md.` );

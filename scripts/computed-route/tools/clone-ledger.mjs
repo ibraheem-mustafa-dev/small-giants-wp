@@ -50,7 +50,8 @@ import { HOVER_FROM, lookKey } from '../lib/sweep-pointer.mjs';
 import { bisectFlip } from '../lib/sweep-breakpoints.mjs';
 import { statusEvidence } from '../lib/sweep-matrix.mjs';
 import { ledgerTargets, unpairedDraft, builtAttributes, refsOfContent, applyIndex, pairingMismatches } from '../lib/ledger-pairs.mjs';
-import { readPage, drewNothing } from '../lib/ledger-page.mjs';
+import { readPage, drewNothing, withLimit, UnreadError, READ_LIMIT_MS } from '../lib/ledger-page.mjs';
+import { workerPool } from '../lib/worker-pool.mjs';
 import { pairDiffs, paintsOf, TOLERANCE } from '../lib/ledger-diff.mjs';
 import { stageOf, fillIndex, unpairedStage } from '../lib/ledger-stage.mjs';
 import { mergeWidths, innermostText, summarise, ledgerMarkdown } from '../lib/ledger-report.mjs';
@@ -106,6 +107,19 @@ const withFocusActive = argv.includes( '--focus-active' );
 const withExpand = argv.includes( '--expand' ) && ! argv.includes( '--no-states' );
 const withMotion = argv.includes( '--motion' );
 const withVisible = argv.includes( '--visible' );
+// The longest one page read may take, in seconds (lib/ledger-page.mjs::READ_LIMIT_MS), and how many widths of a state are read at once.
+const limitMs = Number( flag( '--read-limit' ) || READ_LIMIT_MS / 1000 ) * 1000;
+const WIDTHS_AT_ONCE = 6;
+// The reads that did not answer: each is a missing cell of the sweep's matrix, never a stalled run.
+const unread_ = [];
+const unanswered = ( state, width ) => ( e ) => {
+	if ( ! ( e instanceof UnreadError ) ) {
+		throw e;
+	}
+	unread_.push( { state, width, reason: e.message } );
+	console.error( `UNREAD ${ state } ${ width }: ${ e.message }` );
+	return null;
+};
 
 const started = Date.now();
 const entry = readJson( path.join( records, 'surfaces.json' ) )[ surface ];
@@ -258,12 +272,13 @@ const expanderCounts = {};
 const expanderNames = {};
 const expanderRoots = expanderRootsOf( cfg, entry.tree );
 // What an expander state's last click revealed on one side: the fresh expanders its `expanders` log entry counts.
-const revealed = ( read ) => ( read?.__act?.log || [] ).find( ( e ) => 'expanders' === e.type )?.nested ?? 0;
+const revealedBy = ( read ) => ( read?.__act?.log || [] ).find( ( e ) => 'expanders' === e.type );
+const revealed = ( read ) => revealedBy( read )?.nested ?? 0;
 if ( withExpand ) {
 	const roots = expanderRoots;
 	const first = states[ 0 ];
 	for ( const w of widths.filter( ( x ) => stateAt( cfg, first, x ) ) ) {
-		const probe = ( side, url ) => readPage( browser, url, w, [], { act: stateAct( { cfg, st: first, side } ), evaluate: [ expanderRun, [ roots[ side ], null, 'probe' ] ], ...( 'live' === side && prime ? { prime } : {} ) } ).then( ( r ) => r.__eval );
+		const probe = ( side, url ) => readPage( browser, url, w, [], { limitMs, label: `${ surface }, expander probe`, act: stateAct( { cfg, st: first, side } ), evaluate: [ expanderRun, [ roots[ side ], null, 'probe' ] ], ...( 'live' === side && prime ? { prime } : {} ) } ).then( ( r ) => r.__eval, unanswered( 'expander probe', w ) );
 		const [ d, l ] = await Promise.all( [ probe( 'draft', draftUrl ), probe( 'live', liveUrl ) ] );
 		expanderCounts[ w ] = { draft: d?.count ?? 0, live: l?.count ?? 0 };
 		expanderNames[ w ] = { draft: d?.names ?? [], live: l?.names ?? [] };
@@ -278,8 +293,8 @@ if ( withExpand ) {
 if ( withVisible && ! isOverlay( cfg ) && ! argv.includes( '--no-states' ) && ! argv.includes( '--no-hover' ) ) {
 	const desktop = widths.filter( ( w ) => w >= HOVER_FROM && stateAt( cfg, states[ 0 ], w ) );
 	if ( desktop.length ) {
-		const probe = await readPage( browser, draftUrl, desktop[ 0 ], [], { act: async ( page ) => ( { names: await hoverOpeners( page, expanderRoots.draft ) } ) } );
-		const names = probe.__act?.names ?? [];
+		const probe = await readPage( browser, draftUrl, desktop[ 0 ], [], { limitMs, label: `${ surface }, hover openers probe`, act: async ( page ) => ( { names: await hoverOpeners( page, expanderRoots.draft ) } ) } ).catch( unanswered( 'hover openers probe', desktop[ 0 ] ) );
+		const names = probe?.__act?.names ?? [];
 		names.length && notes.push( `controls that open a panel under the pointer: ${ names.join( ', ' ) }` );
 		states.push( ...declaredStates( hoverStates( names, desktop ) ).filter( ( x ) => ! onlyStates || onlyStates.includes( x.name ) ) );
 	}
@@ -298,11 +313,13 @@ try {
 		const stWidths = widths.filter( ( w ) => stateAt( cfg, st, w ) );
 		const reads = {};
 		// The widths of one state are read side by side: each is its own page pair, and a state's reads at five widths one after another were the longest part of a header with thirty expanders.
-		await Promise.all( stWidths.map( async ( w ) => {
+		let broke = null;
+		await workerPool( stWidths, async ( w ) => {
+			try {
 			const t0 = Date.now();
 			// The draft's filled basket says what the clone's mocked one holds.
 			let lines = null;
-			const opts = ( side ) => ( { hover: hoverItemsAt( w ), focus: focusItems, active: activeItems, act: stateAct( { cfg, st, side } ), ...( withVisible ? { visible: { root: expanderRoots[ side ], known: st === states[ 0 ] ? null : readControls[ side ][ w ], keepPointer: /^hover-/.test( st.name ) } } : {} ), ...( 'live' === side && prime ? { prime } : {} ), ...( 'draft' === side && st.mockCart ? { evaluate: [ basketLinesInPage, null ] } : {} ), ...( 'live' === side && ( st.mockCart || mockBasket ) ? { mockCart: lines?.length ? lines : st.mockCart || mockBasket } : {} ) } );
+			const opts = ( side ) => ( { limitMs, label: `${ surface }, state ${ st.name }, ${ side }`, hover: hoverItemsAt( w ), focus: focusItems, active: activeItems, act: stateAct( { cfg, st, side } ), ...( withVisible ? { visible: { root: expanderRoots[ side ], known: st === states[ 0 ] ? null : readControls[ side ][ w ], keepPointer: /^hover-/.test( st.name ), noLooks: ! withHover } } : {} ), ...( 'live' === side && prime ? { prime } : {} ), ...( 'draft' === side && st.mockCart ? { evaluate: [ basketLinesInPage, null ] } : {} ), ...( 'live' === side && ( st.mockCart || mockBasket ) ? { mockCart: lines?.length ? lines : st.mockCart || mockBasket } : {} ) } );
 			let draftRead = await readPage( browser, draftUrl, w, draftItems, opts( 'draft' ) );
 			// A draft that drew none of the surface's elements was not ready: read once more before the state counts as showing nothing.
 			drewNothing( draftRead, draftItems ) && ( draftRead = await readPage( browser, draftUrl, w, draftItems, opts( 'draft' ) ) );
@@ -315,11 +332,18 @@ reads[ w ] = { draft: draftRead, lines: lines?.length ?? 0, live: await readPage
 				}
 			}
 			console.error( `read ${ REST === st.name ? '' : `${ st.name } ` }${ w }: ${ Math.round( ( Date.now() - t0 ) / 1000 ) }s` );
-		} ) );
-		stateReads.push( { st, widths: stWidths, reads } );
+			} catch ( e ) {
+				delete reads[ w ];
+				unanswered( st.name, w )( e );
+			}
+		}, { jobs: WIDTHS_AT_ONCE, failed: ( _, e ) => ( broke ||= e ) } );
+		if ( broke ) {
+			throw broke;
+		}
+		stateReads.push( { st, widths: stWidths.filter( ( w ) => reads[ w ] ), reads } );
 		// Opening an expander can reveal more of them (a drawer's level inside a level): each is a state of its own, `<parent>.<j>`, read where either side revealed it, down to the depth guard.
 		if ( withExpand && st.path ) {
-			const nested = Object.fromEntries( stWidths.map( ( w ) => [ w, { draft: revealed( reads[ w ].draft ), live: revealed( reads[ w ].live ) } ] ) );
+			const nested = Object.fromEntries( stWidths.map( ( w ) => [ w, { draft: revealed( reads[ w ].draft ), live: revealed( reads[ w ].live ), draftNames: revealedBy( reads[ w ].draft )?.freshNames, liveNames: revealedBy( reads[ w ].live )?.freshNames } ] ) );
 			const room = EXPANDER_MAX_STATES - states.filter( ( x ) => x.path ).length;
 			const kids = declaredStates( nestedStates( st, nested, expanderRoots ) ).filter( ( x ) => ! onlyStates || onlyStates.includes( x.name ) );
 			states.push( ...kids.slice( 0, Math.max( 0, room ) ) );
@@ -329,7 +353,7 @@ reads[ w ] = { draft: draftRead, lines: lines?.length ?? 0, live: await readPage
 	// The surface's entrances as it paints in, on the first state at each width it is read at (lib/ledger-motion.mjs).
 	if ( withMotion ) {
 		for ( const w of stateReads[ 0 ].widths ) {
-			const side = ( s, url ) => readEntrances( browser, url, w, { side: s, cfg, act: stateAct( { cfg, st: stateReads[ 0 ].st, side: s } ), overlay: isOverlay( cfg ), ...( 'live' === s && prime ? { prime } : {} ) } ).catch( ( e ) => ( { error: String( e.message || e ).split( '\n' )[ 0 ] } ) );
+			const side = ( s, url ) => withLimit( readEntrances( browser, url, w, { side: s, cfg, act: stateAct( { cfg, st: stateReads[ 0 ].st, side: s } ), overlay: isOverlay( cfg ), ...( 'live' === s && prime ? { prime } : {} ) } ), limitMs, `${ url } at ${ w }px, ${ surface }, entrances` ).catch( ( e ) => ( { error: String( e.message || e ).split( '\n' )[ 0 ] } ) );
 			const [ d, l ] = await Promise.all( [ side( 'draft', draftUrl ), side( 'live', liveUrl ) ] );
 			motionReads[ w ] = { ...compareMotion( d?.error ? null : d, l?.error ? null : l ), ...( d?.error || l?.error ? { error: `draft: ${ d?.error ?? 'ok' }; live: ${ l?.error ?? 'ok' }` } : {} ) };
 			console.error( `motion ${ w }: draft ${ motionReads[ w ].moved.draft } of ${ motionReads[ w ].draftBlocks } blocks move, live ${ motionReads[ w ].moved.live } of ${ motionReads[ w ].liveBlocks }, ${ motionReads[ w ].rows.length } differ` );
@@ -342,7 +366,7 @@ reads[ w ] = { draft: draftRead, lines: lines?.length ?? 0, live: await readPage
 	const ranges = ( flag( '--bisect' ) || '' ).split( ',' ).filter( Boolean ).map( ( r ) => r.split( '-' ).map( Number ) ).filter( ( [ lo, hi ] ) => hi - lo > 1 );
 	const own = targets.map( ( t, n ) => ( { t, n } ) ).filter( ( { t } ) => t.draftFinder && ! t.twin );
 	const sigOfRead = ( read ) => own.map( ( { n } ) => sigOf( read[ n ] ) ).join( ',' );
-	const sigRead = async ( side, w ) => sigOfRead( await readPage( browser, 'draft' === side ? draftUrl : liveUrl, w, 'draft' === side ? draftItems : liveItems, { act: stateAct( { cfg, st: first.st, side } ), ...( 'live' === side && prime ? { prime } : {} ) } ) );
+	const sigRead = async ( side, w ) => sigOfRead( await readPage( browser, 'draft' === side ? draftUrl : liveUrl, w, 'draft' === side ? draftItems : liveItems, { limitMs, label: `${ surface }, bisect ${ side }`, act: stateAct( { cfg, st: first.st, side } ), ...( 'live' === side && prime ? { prime } : {} ) } ) );
 	for ( const [ lo0, hi0 ] of ranges ) {
 		const entry = { range: [ lo0, hi0 ] };
 		for ( const side of [ 'draft', 'live' ] ) {
@@ -355,7 +379,12 @@ reads[ w ] = { draft: draftRead, lines: lines?.length ?? 0, live: await readPage
 				entry[ side ] = { read: true, flip: null };
 				continue;
 			}
-			const { flip } = await bisectFlip( { lo: lo0, hi: hi0, at: ( w ) => sigRead( side, w ), edge: edge[ 0 ] } );
+			const found = await bisectFlip( { lo: lo0, hi: hi0, at: ( w ) => sigRead( side, w ), edge: edge[ 0 ] } ).catch( unanswered( `bisect ${ lo0 }-${ hi0 } ${ side }`, lo0 ) );
+			if ( ! found ) {
+				entry[ side ] = { read: false };
+				continue;
+			}
+			const { flip } = found;
 			entry[ side ] = { read: true, flip };
 			console.error( `bisect ${ lo0 }-${ hi0 } ${ side }: flips at ${ flip }` );
 		}
@@ -374,7 +403,7 @@ const pairedTargets = targets.map( ( t, n ) => ( { t, n } ) ).filter( ( { t } ) 
 const readsMap = stateReads.map( ( sr ) => ( {
 	state: sr.st.name,
 	widths: sr.widths,
-	closed: widths.filter( ( w ) => ! sr.widths.includes( w ) ).map( ( w ) => ( { width: w, reason: notApplicableAt( cfg, w ) ?? ( sr.st.path ? `the draft offers no expander ${ sr.st.path.join( '.' ) } at ${ w }px${ expanderCounts[ w ] ? ` (it draws ${ expanderCounts[ w ].draft } here; the clone ${ expanderCounts[ w ].live })` : '' }, so there is no draft state to read` : sr.st.state?.widths && ! sr.st.state.widths.includes( w ) ? 'the state is read only at the widths its definition names' : 'the state is not read at this width' ) } ) ),
+	closed: widths.filter( ( w ) => ! sr.widths.includes( w ) && ! unread_.some( ( u ) => u.state === sr.st.name && u.width === w ) ).map( ( w ) => ( { width: w, reason: notApplicableAt( cfg, w ) ?? ( sr.st.path ? `the draft offers no expander ${ sr.st.path.join( '.' ) } at ${ w }px${ expanderCounts[ w ] ? ` (it draws ${ expanderCounts[ w ].draft } here; the clone ${ expanderCounts[ w ].live })` : '' }, so there is no draft state to read` : sr.st.state?.widths && ! sr.st.state.widths.includes( w ) ? 'the state is read only at the widths its definition names' : 'the state is not read at this width' ) } ) ),
 	perWidth: Object.fromEntries( sr.widths.map( ( w ) => {
 		const { draft, live } = sr.reads[ w ];
 		const act = [ 'draft', 'live' ].map( ( side ) => sr.reads[ w ][ side ].__act );
@@ -604,6 +633,6 @@ const seconds = Math.round( ( Date.now() - started ) / 1000 );
 const out = path.resolve( flag( '--out', path.join( records, 'qa', 'ledger', surface ) ) );
 fs.mkdirSync( out, { recursive: true } );
 const fillName = path.basename( fillDir );
-fs.writeFileSync( path.join( out, 'ledger.json' ), JSON.stringify( { client, surface, site: base, liveUrl, draftUrl, widths, seconds, fillRun: fillDir, records: recordsHeld, ...( runAccount ? { run: runAccount } : {} ), summary, pairing: { checked: targets.filter( ( t ) => t.draftFinder && '' === t.slot ).length, mismatched: [ ...mispaired.values() ] }, reads: readsMap, paired: pairedTargets.map( ( { t } ) => ( { draftKey: t.draftKey ?? null, ref: t.ref, slot: t.slot } ) ), twins: { adopted: twins.adopt.map( ( a ) => ( { ref: a.target.ref, block: a.target.block, draftKey: a.key } ) ), looked: twins.twins.map( ( t ) => ( { draftKey: t.draftKey, how: t.twin.kind, inside: t.liveRoot, block: t.block } ) ), notApplicable: twins.notApplicable }, expanders: withExpand ? { counts: expanderCounts, names: expanderNames } : null, bisect: bisected, options: { hover: withHover, focusActive: withFocusActive, expand: withExpand, scrolled: withScrolled, motion: withMotion, cart: withCart, visible: withVisible, states: onlyStates }, ...( withMotion ? { motion: motionReads } : {} ), ...( visible ? { visible } : {} ), propsRead: LOOK_PROPS.length, propsList: LOOK_PROPS, rows: rows.map( ( r ) => asRunRow( r, { surface, fill: fillName } ) ), unpaired: unpairedRows, notes }, null, 1 ) );
+fs.writeFileSync( path.join( out, 'ledger.json' ), JSON.stringify( { client, surface, site: base, liveUrl, draftUrl, widths, seconds, fillRun: fillDir, records: recordsHeld, ...( runAccount ? { run: runAccount } : {} ), summary, pairing: { checked: targets.filter( ( t ) => t.draftFinder && '' === t.slot ).length, mismatched: [ ...mispaired.values() ] }, reads: readsMap, unread: unread_, paired: pairedTargets.map( ( { t } ) => ( { draftKey: t.draftKey ?? null, ref: t.ref, slot: t.slot } ) ), twins: { adopted: twins.adopt.map( ( a ) => ( { ref: a.target.ref, block: a.target.block, draftKey: a.key } ) ), looked: twins.twins.map( ( t ) => ( { draftKey: t.draftKey, how: t.twin.kind, inside: t.liveRoot, block: t.block } ) ), notApplicable: twins.notApplicable }, expanders: withExpand ? { counts: expanderCounts, names: expanderNames } : null, bisect: bisected, options: { hover: withHover, focusActive: withFocusActive, expand: withExpand, scrolled: withScrolled, motion: withMotion, cart: withCart, visible: withVisible, states: onlyStates }, ...( withMotion ? { motion: motionReads } : {} ), ...( visible ? { visible } : {} ), propsRead: LOOK_PROPS.length, propsList: LOOK_PROPS, rows: rows.map( ( r ) => asRunRow( r, { surface, fill: fillName } ) ), unpaired: unpairedRows, notes }, null, 1 ) );
 fs.writeFileSync( path.join( out, 'LEDGER.md' ), ledgerMarkdown( { client, surface, site: base, widths, seconds, summary, rows, unpaired: unpairedRows, notes } ) );
 console.log( `${ surface }: ${ rows.length } rows (${ Object.entries( summary.byStage ).map( ( [ s, n ] ) => `${ s } ${ n }` ).join( ', ' ) }); ${ seconds }s; ${ path.join( out, 'LEDGER.md' ) }` );

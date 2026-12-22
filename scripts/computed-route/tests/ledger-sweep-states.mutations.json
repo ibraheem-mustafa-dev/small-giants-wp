@@ -41,5 +41,7 @@
 	{ "file": "lib/ledger-states.mjs", "find": "inner && ( root = inner );", "replace": "", "why": "a root that spans the page is not narrowed to the header" },
 	{ "file": "lib/ledger-states.mjs", "find": "const inner = root && narrow ? root.querySelector( narrow ) : null;", "replace": "const inner = narrow ? document.querySelector( narrow ) : null;", "why": "the header is taken from anywhere on the page, not from inside the root" },
 	{ "file": "lib/ledger-page.mjs", "find": "return items.length > 0 && ! items.some(", "replace": "return ! items.some(", "why": "an empty ask is a page that was not ready" },
-	{ "file": "lib/ledger-page.mjs", "find": "read?.[ it.n ]?.found && read[ it.n ].shown );", "replace": "read?.[ it.n ]?.found );", "why": "a hidden element counts as drawn" }
+	{ "file": "lib/ledger-page.mjs", "find": "read?.[ it.n ]?.found && read[ it.n ].shown );", "replace": "read?.[ it.n ]?.found );", "why": "a hidden element counts as drawn" },
+	{ "file": "lib/ledger-states.mjs", "find": "const live = liveExpander( j, names );", "replace": "const live = j + 1;", "why": "a revealed level is paired by place" },
+	{ "file": "lib/ledger-states.mjs", "find": "const byWidth = Object.fromEntries( at.map( ( w ) => [ w, liveExpander( k, names && { [ w ]: names[ w ] } ) ] ) );", "replace": "const byWidth = Object.fromEntries( at.map( ( w ) => [ w, liveExpander( k, names ) ] ) );", "why": "one width's pairing is used at every width" }
 ]

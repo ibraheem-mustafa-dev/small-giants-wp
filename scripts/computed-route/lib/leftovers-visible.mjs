@@ -95,7 +95,7 @@ export async function otherStructure( page, tree ) {
 const LOOKS = [ 'translate', 'rotate', 'scale', 'transform', 'opacity', 'color', 'fill', 'stroke', 'background-color', 'background-image', 'background-position', 'background-size', 'border-top-color', 'border-bottom-color', 'border-left-color', 'border-right-color', 'border-top-width', 'border-bottom-width', 'border-left-width', 'border-right-width', 'box-shadow', 'filter', 'backdrop-filter', 'text-decoration-color', 'text-decoration-line', 'text-underline-offset', 'width', 'height', 'max-height', 'padding-left', 'padding-top', 'margin-left', 'letter-spacing', 'gap', 'border-top-left-radius', 'left', 'top', 'right', 'visibility', 'clip-path', 'grid-template-rows' ];
 const MOVEMENT = [ 'translate', 'rotate', 'scale', 'transform' ];
 // The looks whose only painted effect on a box is where it is drawn: with `detail` that is measured (`painted`), whatever carries it.
-const SHIFTS = [ 'translate', 'transform', 'padding-left', 'padding-top', 'margin-left', 'left', 'top', 'right' ];
+const SHIFTS = [ 'translate', 'transform', 'padding-left', 'padding-top', 'margin-left', 'left', 'top', 'right', 'width', 'height' ];
 const EASINGS = { ease: 'cubic-bezier(0.25, 0.1, 0.25, 1)', 'ease-in': 'cubic-bezier(0.42, 0, 1, 1)', 'ease-out': 'cubic-bezier(0, 0, 0.58, 1)', 'ease-in-out': 'cubic-bezier(0.42, 0, 0.58, 1)', linear: 'cubic-bezier(0, 0, 1, 1)' };
 const list = ( v ) => String( v ).split( /,(?![^(]*\))/ ).map( ( x ) => x.trim() );
 const seconds = ( v ) => ( /ms$/.test( v ) ? parseFloat( v ) / 1000 : parseFloat( v ) );
@@ -104,7 +104,12 @@ const channel = ( p ) => ( MOVEMENT.includes( p ) ? 'transform' : p );
 const covers = ( listed, p ) => 'all' === listed || channel( listed ) === p || p.startsWith( `${ listed }-` ) || ( 'border-color' === listed && /^border-.*-color$/.test( p ) ) || ( 'border-width' === listed && /^border-.*-width$/.test( p ) ) || ( 'border-radius' === listed && p.includes( 'radius' ) );
 
 // Whether a change of `p` paints nothing: a line colour with no line, or a shadow that is clear before and none after (or the other way).
+const unsized = ( size ) => list( size ?? '' ).every( ( x ) => x.split( ' ' ).some( ( v ) => 0 === parseFloat( v ) ) );
 const unpainted = ( p, from, to ) => {
+	// A picture sized to nothing before and after paints nothing, however its size or place changes.
+	if ( /^background-(?:size|image|position)$/.test( p ) ) {
+		return unsized( from[ 'background-size' ] ) && unsized( to[ 'background-size' ] );
+	}
 	if ( 'text-decoration-color' === p ) {
 		return 'none' === from[ 'text-decoration-line' ] && 'none' === to[ 'text-decoration-line' ];
 	}
@@ -130,18 +135,30 @@ const looks = ( { q, names, painted } ) => {
 				return {};
 			}
 			const of = ( r ) => [ r.left + r.width / 2, r.top + r.height / 2, r.width, r.height ];
-			const content = [ ...el.childNodes ].filter( ( n ) => 3 === n.nodeType && n.textContent.trim() ).map( ( n ) => {
+			// Words for a screen reader alone (clipped to a pixel) paint nothing, wherever they are carried.
+			const seen = ( e ) => {
+				for ( ; e && e !== root.parentElement; e = e.parentElement ) {
+					const r = e.getBoundingClientRect();
+					if ( r.width <= 1.5 && r.height <= 1.5 ) {
+						return false;
+					}
+				}
+				return true;
+			};
+			const words = [ ...el.childNodes ].filter( ( n ) => 3 === n.nodeType && n.textContent.trim() && seen( el ) );
+			const content = words.map( ( n ) => {
 				const range = document.createRange();
 				range.selectNodeContents( n );
 				return of( range.getBoundingClientRect() );
 			} );
 			/^(?:img|svg|video|canvas|input|select|textarea)$/i.test( el.tagName ) && content.push( of( el.getBoundingClientRect() ) );
 			const clear = ( c ) => 'transparent' === c || /rgba\([^)]*,\s*0\)$|\/\s*0\)$/.test( c );
-			const ground = ! clear( s.backgroundColor ) || 'none' !== s.backgroundImage || 'none' !== s.boxShadow || ( 'none' !== s.outlineStyle && parseFloat( s.outlineWidth ) > 0 )
+			const ground = ! clear( s.backgroundColor ) || ( 'none' !== s.backgroundImage && ! s.backgroundSize.split( ',' ).every( ( x ) => x.trim().split( ' ' ).some( ( v ) => 0 === parseFloat( v ) ) ) ) || 'none' !== s.boxShadow || ( 'none' !== s.outlineStyle && parseFloat( s.outlineWidth ) > 0 )
 				|| [ 'Top', 'Right', 'Bottom', 'Left' ].some( ( side ) => parseFloat( s[ `border${ side }Width` ] ) > 0 && ! clear( s[ `border${ side }Color` ] ) );
-			// Words or a drawn shape inside it, or a pseudo element's: what a colour change paints.
-			const ink = !! el.textContent.trim() || !! el.querySelector( 'svg' ) || 'svg' === el.tagName.toLowerCase() || [ '::before', '::after' ].some( ( q_ ) => ! [ 'none', 'normal' ].includes( getComputedStyle( el, q_ ).content ) );
-			return { content, ink, ...( ground ? { ground: of( el.getBoundingClientRect() ) } : {} ) };
+			// What a change of its own colour paints: its own words, a shape drawn in that colour, a pseudo element's.
+			const own = words.length > 0 || /^(?:input|select|textarea)$/i.test( el.tagName ) || ( el instanceof SVGElement && [ s.fill, s.stroke ].includes( s.color ) && ! el.childElementCount ) || [ '::before', '::after' ].some( ( q_ ) => ! [ 'none', 'normal' ].includes( getComputedStyle( el, q_ ).content ) );
+			const drawn = el instanceof SVGElement || !! el.querySelector( 'svg' );
+			return { content, own, drawn, ...( ground ? { ground: of( el.getBoundingClientRect() ) } : {} ) };
 		};
 		const props = [ ...names, ...s.transitionProperty.split( ',' ).map( ( p ) => p.trim() ).filter( ( p ) => p.startsWith( '--' ) ) ];
 		return { key: `${ i }${ pseudo ?? '' }`, parent: els.indexOf( el.parentElement ), ...rects(), values: Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ).trim() ] ) ), lists: [ s.transitionProperty, s.transitionDuration, s.transitionDelay, s.transitionTimingFunction ] };
@@ -187,11 +204,14 @@ export async function stateTimings( page, q, { modes = [ 'hover', 'focus' ], det
 			await force( mode, false );
 			const carried = [];
 			const changed = ( key, p ) => rest.has( key ) && after.has( key ) && rest.get( key ).values[ p ] !== after.get( key ).values[ p ];
+			// A colour change shows where the element, or one inside it that takes the change from it, paints something in that colour (a child that
+			// states a colour of its own keeps it, so the parent's change paints nothing there). `own` is measured only with `detail`.
+			const inked = ( key, p ) => false !== rest.get( key )?.own || [ ...rest ].some( ( [ k, c ] ) => ( String( c.parent ) === key || k.startsWith( `${ key }::` ) ) && changed( k, p ) && inked( k, p ) );
 			for ( const [ key, r ] of rest ) {
 				for ( const p of Object.keys( r.values ) ) {
 					// A change the box only inherits is its parent's, and a border colour with no line paints nothing.
 					const side = /^border-(\w+)-color$/.exec( p )?.[ 1 ];
-					if ( p.startsWith( '--' ) || ! changed( key, p ) || ( /^(color|fill|stroke|letter-spacing|visibility)$/.test( p ) && r.parent >= 0 && changed( String( r.parent ), p ) ) || ( side && 0 === parseFloat( after.get( key ).values[ `border-${ side }-width` ] ) ) || ( /^(color|fill|stroke|letter-spacing|text-decoration-color)$/.test( p ) && false === r.ink ) || unpainted( p, rest.get( key ).values, after.get( key ).values ) ) {
+					if ( p.startsWith( '--' ) || ! changed( key, p ) || ( /^(color|fill|stroke|letter-spacing|visibility)$/.test( p ) && r.parent >= 0 && changed( String( r.parent ), p ) ) || ( side && 0 === parseFloat( after.get( key ).values[ `border-${ side }-width` ] ) ) || ( /^(color|letter-spacing|text-decoration-color)$/.test( p ) && detail && ! inked( key, p ) ) || ( /^(fill|stroke)$/.test( p ) && false === r.drawn ) || unpainted( p, rest.get( key ).values, after.get( key ).values ) ) {
 						continue;
 					}
 					const [ names, durations, delays, curves ] = ( timed.get( key )?.lists ?? r.lists ).map( list );
@@ -206,7 +226,8 @@ export async function stateTimings( page, q, { modes = [ 'hover', 'focus' ], det
 						// A pseudo element's box cannot be measured, so its movement is read from its properties.
 						if ( SHIFTS.includes( p ) && ! key.includes( '::' ) ) {
 							timing.inPaint = true;
-							carried.push( timing );
+							// A size the words' own slide changes has no timing of its own to carry.
+							( timing.listed || ! /^(?:width|height)$/.test( p ) ) && carried.push( timing );
 						}
 					}
 					const id = detail ? `${ mode } ${ key } ${ p }` : `${ key } ${ timing.property }`;

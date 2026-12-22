@@ -22,7 +22,7 @@ import { rootComponentOf } from '../lib/draft-branches-io.mjs';
 import { drawnKeys } from '../lib/fill-motion.mjs';
 import { templateKeyOf } from '../lib/fact-key.mjs';
 import { draftFlips, handledBy, flipReadWidths, surfaceScIfKeys } from '../lib/sweep-breakpoints.mjs';
-import { BASE_WIDTHS, sweepWidths, missingFamilies, VOCABULARY_FAMILIES, stateCells, vocabularyRows, flipCells, motionCells, propertyCells, missingCells, matrixMarkdown, statusEvidence, conditionShown, surfacesWithoutLedger, staleBuild } from '../lib/sweep-matrix.mjs';
+import { BASE_WIDTHS, sweepWidths, missingFamilies, VOCABULARY_FAMILIES, stateCells, vocabularyRows, flipCells, motionCells, propertyCells, missingCells, matrixMarkdown, statusEvidence, conditionShown, surfacesWithoutLedger, staleBuild, copyLevel } from '../lib/sweep-matrix.mjs';
 import { visibleCells, visibleRows, rankLedgerRows } from '../lib/sweep-visible.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -141,9 +141,11 @@ const runOnce = ( dir, args, only ) => new Promise( ( resolve ) => {
 	p.on( 'close', ( code ) => resolve( { code, log } ) );
 } );
 // A surface whose read ended without a ledger (a page load that stalled on a machine shared with other runs) is read once more, alone; a second failure stays missing.
-const runAll = async ( dir, args ) => {
-	const first = await runOnce( dir, args, surfaces );
-	const again = surfacesWithoutLedger( surfaces, dir, readable );
+const runAll = async ( dir, args, these ) => {
+	const first = await runOnce( dir, args, these );
+	const again = surfacesWithoutLedger( these, dir, readable );
+	// A failed read's log is kept beside the second try's, so its reason can be read.
+	again.forEach( ( s ) => fs.existsSync( path.join( dir, `${ s }.log` ) ) && fs.copyFileSync( path.join( dir, `${ s }.log` ), path.join( dir, `${ s }.first.log` ) ) );
 	if ( ! again.length ) {
 		return first;
 	}
@@ -154,13 +156,21 @@ const runAll = async ( dir, args ) => {
 const basketArgs = [ '--mock-basket', flag( '--mock-basket' ) || '2' ];
 const mainDir = path.join( out, 'ledger' );
 const flipDir = path.join( out, 'flips' );
-const have = ( dir ) => surfaces.every( ( s ) => readable( path.join( dir, s, 'ledger.json' ) ) );
+// A drawer copy of a panel (surfaces.json `versionOf`) draws nothing until the drawer's level is opened, which the drawer's own read opens and compares:
+// each opened state is read once for the group. One no drawer of the group holds is read on its own.
+const drawers = surfaces.filter( ( s ) => 'drawer' === kindOf( s ) );
+const versions = drawers.length ? surfaces.filter( ( s ) => manifest[ s ].versionOf ) : [];
+const heldBy = () => Object.fromEntries( versions.map( ( s ) => [ s, copyLevel( manifest[ s ].versionOf, drawers.map( ( d ) => ( { surface: d, ledger: maybe( path.join( mainDir, d, 'ledger.json' ) ) } ) ) ) ] ).filter( ( [ , held ] ) => held ) );
+const own = surfaces.filter( ( s ) => ! versions.includes( s ) );
+const have = ( dir ) => surfaces.every( ( s ) => heldBy()[ s ] || readable( path.join( dir, s, 'ledger.json' ) ) );
 if ( ! argv.includes( '--reuse' ) && ! argv.includes( '--no-run' ) ) {
-	const runs = [ runAll( mainDir, [ '--widths', baseWidths.join( ',' ), '--focus-active', '--expand', '--scrolled', '--motion', '--cart', '--visible', ...basketArgs ] ) ];
-	flipWidths.length && runs.push( runAll( flipDir, [ '--widths', flipWidths.join( ',' ), '--states', 'rest,open', '--no-hover', '--visible', ...basketArgs, ...( bracketed.length ? [ '--bisect', bracketed.map( ( r ) => r.join( '-' ) ).join( ',' ) ] : [] ) ] ) );
-	for ( const r of await Promise.all( runs ) ) {
-		console.error( r.log.split( '\n' ).filter( ( l ) => /surfaces,|FAILED/.test( l ) ).join( '\n' ) );
-	}
+	const mainArgs = [ '--widths', baseWidths.join( ',' ), '--focus-active', '--expand', '--scrolled', '--motion', '--cart', '--visible', ...basketArgs ];
+	const flipArgs = [ '--widths', flipWidths.join( ',' ), '--states', 'rest,open', '--no-hover', '--visible', ...basketArgs, ...( bracketed.length ? [ '--bisect', bracketed.map( ( r ) => r.join( '-' ) ).join( ',' ) ] : [] ) ];
+	const both = ( these ) => Promise.all( [ runAll( mainDir, mainArgs, these ), ...( flipWidths.length ? [ runAll( flipDir, flipArgs, these ) ] : [] ) ] );
+	const said = ( runs ) => runs.forEach( ( r ) => console.error( r.log.split( '\n' ).filter( ( l ) => /surfaces,|FAILED/.test( l ) ).join( '\n' ) ) );
+	said( await both( own ) );
+	const loose = versions.filter( ( s ) => ! heldBy()[ s ] );
+	loose.length && said( await both( loose ) );
 } else if ( argv.includes( '--no-run' ) && ! have( mainDir ) ) {
 	console.error( `--no-run: no ledgers under ${ mainDir }` );
 	process.exit( 2 );
@@ -175,7 +185,14 @@ const reasons = loadReasons();
 // What a person reads first (lib/sweep-visible.mjs): the visible differences, then the rows a rule or a ruling keeps apart.
 const reading = { noticed: [], hover: [], technical: [], accepted: [], rest: {} };
 const surfaceCell = ( surface, key, status, reason ) => cells.push( { surface, axis: 'surface', key, status, ...( reason ? { reason } : {} ) } );
+const held = heldBy();
 for ( const s of surfaces ) {
+	if ( held[ s ] ) {
+		const how = `the drawer copy of ${ manifest[ s ].versionOf }: ${ held[ s ].in }'s read opens its level "${ held[ s ].level }" and compares it there`;
+		surfaceRows.push( { surface: s, kind: 'copy in another context', from: `${ held[ s ].in } expander levels`, status: 'read', reason: how } );
+		cells.push( { surface: s, axis: 'surface', key: 'copy in the drawer', status: 'read', diffs: 0, compared: how } );
+		continue;
+	}
 	const f = path.join( mainDir, s, 'ledger.json' );
 	const ledger = maybe( f );
 	const from = `${ manifest[ s ].draftIndex ?? '' } (${ info[ s ].dcs.join( ', ' ) })`;
@@ -283,8 +300,7 @@ for ( const r of intake?.inventory?.surfaces?.records ?? [] ) {
 	'missing' === status && cells.push( { surface: `${ r.id }`, axis: 'surface', key: `${ r.name } (${ r.kind })`, status: 'missing', reason: 'a draft surface the group\'s controls open, drawn by no surface of the group: it has no clone surface to read' } );
 }
 // A mega panel's copy inside a drawer of the group: read through the drawer's expander states (its level names).
-const drawers = surfaces.filter( ( s ) => 'drawer' === kindOf( s ) );
-for ( const m of surfaces.filter( ( s ) => 'mega_menu' === kindOf( s ) || 'mega-menu' === kindOf( s ) ) ) {
+for ( const m of surfaces.filter( ( s ) => ! held[ s ] && ( 'mega_menu' === kindOf( s ) || 'mega-menu' === kindOf( s ) ) ) ) {
 	for ( const d of drawers ) {
 		const seen = Object.values( maybe( path.join( mainDir, d, 'ledger.json' ) )?.expanders?.names ?? {} );
 		const [ draftNames, liveNames ] = [ 'draft', 'live' ].map( ( side ) => [ ...new Set( seen.flatMap( ( x ) => x[ side ] || [] ) ) ] );

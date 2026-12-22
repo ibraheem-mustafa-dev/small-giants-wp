@@ -112,9 +112,14 @@ export function stepsAct( steps ) {
 			} else if ( Array.isArray( step.expandPath ) ) {
 				const within = 'object' === typeof step.within && step.within ? step.within[ h.side ] : step.within ?? null;
 				let last = null;
-				for ( let i = 0; i < step.expandPath.length; i++ ) {
-					last = await h.page.evaluate( expanderRun, [ within, step.expandPath[ i ], i > 0 ? 'next' : 'step' ] );
-					h.log.push( { type: 'click', target: `expander ${ step.expandPath.slice( 0, i + 1 ).join( '.' ) } of ${ last.count }`, hit: last.clicked, optional: false } );
+				let path = step.expandPath;
+				if ( step.byWidth ) {
+					const first = step.byWidth[ h.page.viewportSize().width ];
+					path = first ? [ first, ...path.slice( 1 ) ] : [];
+				}
+				for ( let i = 0; i < path.length; i++ ) {
+					last = await h.page.evaluate( expanderRun, [ within, path[ i ], i > 0 ? 'next' : 'step' ] );
+					h.log.push( { type: 'click', target: `expander ${ path.slice( 0, i + 1 ).join( '.' ) } of ${ last.count }`, hit: last.clicked, optional: false } );
 					await h.wait( step.wait ?? 700 );
 					if ( ! last.clicked ) {
 						break;
@@ -182,7 +187,9 @@ export function expanderRun( [ within, nth, mode = 'probe' ] ) {
 		return !! h && /open|toggle|expand|show|reveal/i.test( h ) && ! /close|hide|dismiss/i.test( h ) && 'true' !== e.getAttribute( 'aria-expanded' ) && ! e.closest( 'details[open]' );
 	};
 	const COLLAPSED = '[aria-expanded="false"], details:not([open]) > summary, [aria-haspopup]:not([aria-expanded])';
-	const list = () => [ ...root.querySelectorAll( `${ COLLAPSED }, [data-dc-tpl]` ) ].filter( ( e ) => ( e.matches( COLLAPSED ) || opens( e ) ) && e.getClientRects().length > 0 && 'hidden' !== getComputedStyle( e ).visibility );
+	// A control that closes what is open is no opener, whatever its handler is called.
+	const closes = ( e ) => /^\s*close\b/i.test( e.getAttribute( 'aria-label' ) || e.innerText || '' );
+	const list = () => [ ...root.querySelectorAll( `${ COLLAPSED }, [data-dc-tpl]` ) ].filter( ( e ) => ( e.matches( COLLAPSED ) || opens( e ) ) && ! closes( e ) && e.getClientRects().length > 0 && 'hidden' !== getComputedStyle( e ).visibility );
 	const before = list();
 	const seen = ( e ) => e.hasAttribute( 'data-ledger-seen' );
 	if ( 'fresh' === mode ) {
@@ -243,13 +250,19 @@ export function expanderStates( counts, roots = {}, names = null ) {
 	const most = Math.max( 0, ...Object.values( counts ).map( ( c ) => c.draft ?? 0 ) );
 	return Array.from( { length: most }, ( _, k ) => {
 		const within = { draft: roots.draft ?? null, live: roots.live ?? null };
-		const live = liveExpander( k, names );
+		const at = Object.keys( counts ).map( Number ).filter( ( w ) => ( counts[ w ].draft ?? 0 ) > k );
+		// Which of the clone's openers the draft's k-th is differs by width (a bar of four menus on a desktop, one burger on a phone), so it is
+		// paired by name at each width.
+		const byWidth = Object.fromEntries( at.map( ( w ) => [ w, liveExpander( k, names && { [ w ]: names[ w ] } ) ] ) );
+		const lives = [ ...new Set( Object.values( byWidth ) ) ];
+		const [ live = null ] = lives;
+		const one = lives.length <= 1;
 		return {
 			name: `expand-${ k + 1 }`,
-			widths: Object.keys( counts ).map( Number ).filter( ( w ) => ( counts[ w ].draft ?? 0 ) > k ),
+			widths: at,
 			path: [ k + 1 ],
 			steps: [ { expandPath: [ k + 1 ], within } ],
-			...( live === k + 1 ? {} : { liveSteps: live ? [ { expandPath: [ live ], within } ] : [ { wait: 1 } ], livePath: live ? [ live ] : null } ),
+			...( one && live === k + 1 ? {} : { liveSteps: one && ! live ? [ { wait: 1 } ] : [ { expandPath: [ live ?? k + 1 ], within, ...( one ? {} : { byWidth } ) } ], livePath: live ? [ live ] : null } ),
 		};
 	} );
 }
@@ -268,12 +281,17 @@ export function nestedStates( parent, nested, roots = {} ) {
 		return [];
 	}
 	const most = Math.max( 0, ...Object.values( nested ).map( ( c ) => c.draft ?? 0 ) );
+	// The revealed levels are paired by what they are called, as the first level is: the draft may count a link among its openers.
+	const names = Object.fromEntries( Object.entries( nested ).map( ( [ w, c ] ) => [ w, { draft: c.draftNames ?? [], live: c.liveNames ?? [] } ] ) );
 	return Array.from( { length: most }, ( _, j ) => {
 		const path = [ ...parent.path, j + 1 ];
-		const under = undefined === parent.livePath ? null : parent.livePath;
+		const under = undefined === parent.livePath ? parent.path : parent.livePath;
+		const live = liveExpander( j, names );
+		const own = undefined === parent.livePath && live === j + 1;
+		const livePath = under && live ? [ ...under, live ] : null;
 		const within = { draft: roots.draft ?? null, live: roots.live ?? null };
 		return {
-			...( undefined === parent.livePath ? {} : { liveSteps: under ? [ { expandPath: [ ...under, j + 1 ], within } ] : [ { wait: 1 } ], livePath: under ? [ ...under, j + 1 ] : null } ),
+			...( own ? {} : { liveSteps: livePath ? [ { expandPath: livePath, within } ] : [ { wait: 1 } ], livePath } ),
 			name: `${ parent.name }.${ j + 1 }`,
 			path,
 			widths: Object.keys( nested ).map( Number ).filter( ( w ) => ( nested[ w ].draft ?? 0 ) > j ),

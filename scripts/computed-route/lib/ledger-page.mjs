@@ -12,6 +12,26 @@ import { mockCartOn } from './ledger-cart.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { collectInPage, dimFitInPage, drawingInPage, drawnBoxes, unscrollInPage, viewPictureInPage } from './sweep-visible.mjs';
 import { pointerLooks } from './sweep-pointer.mjs';
+import { fontsMissing } from './part-look-run.mjs';
+
+// The longest one page read may take, past what the slowest read of a loaded machine has needed (380 s). A read that passes it is ended: a
+// page script that blocks, or an in-page read that never resolves, would else hold its whole run for ever.
+export const READ_LIMIT_MS = 720000;
+// How often a page whose web fonts did not arrive is opened before the read is given up.
+const FONT_TRIES = 3;
+export class UnreadError extends Error {}
+
+// `work` (a promise) or, after `ms`, an UnreadError naming `what`. `end` closes what the work holds, so it stops too.
+export async function withLimit( work, ms, what, end = async () => {} ) {
+	let timer;
+	work.catch( () => {} );
+	try {
+		return await Promise.race( [ work, new Promise( ( _, reject ) => ( timer = setTimeout( () => reject( new UnreadError( `no answer after ${ Math.round( ms / 1000 ) } s: ${ what }` ) ), ms ) ) ) ] );
+	} finally {
+		clearTimeout( timer );
+		await Promise.race( [ end(), new Promise( ( r ) => setTimeout( r, 30000 ).unref?.() ) ] ).catch( () => {} );
+	}
+}
 
 // The look read on every element: the walker's list and the rest of what the eye sees (margins, offsets on every side, the
 // stacking, blend, filter and background family, the overflow and wrapping).
@@ -149,7 +169,7 @@ export function readBatchInPage( [ items, collectSrc, resolveSrc, paintSrc, prop
 }
 
 // In-page: puts every endless animation on the document's timeline (a marquee, a pulse; CSS or script-made) back at its first frame
-// and holds it there, and returns how many. A read of an element a marquee moves would otherwise catch it wherever the clock had
+// (its own delay counted out: a drifting shape started part way through, `delay: -3s`, would else be held wherever that puts it) and holds it there, and returns how many. A read of an element a marquee moves would otherwise catch it wherever the clock had
 // carried it, so two reads of one page differ and a row comes and goes. Both sides are held the same way; the animation's own rows
 // (name, duration) are read from the CSS.
 // Whether a read drew none of the elements asked for (`items`: [ { n } ]): the page was not ready when it was read (a draft that mounted late on a shared machine), not a state in which
@@ -162,7 +182,7 @@ export function holdEndlessAnimations() {
 	const loops = document.getAnimations().filter( ( a ) => a.timeline === document.timeline && Infinity === a.effect?.getComputedTiming?.().iterations );
 	loops.forEach( ( a ) => {
 		a.pause();
-		a.currentTime = 0;
+		a.currentTime = Number( a.effect.getTiming?.().delay ) || 0;
 	} );
 	return loops.length;
 }
@@ -177,9 +197,23 @@ export function holdEndlessAnimations() {
 // `evaluate` ([ fn, arg ]) adds one in-page read after the state is reached (`__eval`).
 // `visible` ({ root }, lib/sweep-visible.mjs) adds `__visible`: with `act`, what the state newly shows and the dimming between the screen before and
 // after it; without, everything shown inside `root`.
-export async function readPage( browser, url, width, items, { settleMs = 1500, height = 900, hover = null, focus = null, active = null, prime = null, mockCart = 0, act = null, actSettleMs = 900, evaluate = null, visible = null, gotoMs = 90000 } = {} ) {
-	const ctx = await browser.newContext( { viewport: { width, height } } );
-	try {
+// `limitMs` ends a read that does not answer (an UnreadError naming the address, the width and `label`); a page whose web fonts did not arrive is
+// opened again, since words drawn in a stand-in font have other widths and line heights.
+export async function readPage( browser, url, width, items, options = {} ) {
+	const { height = 900, limitMs = READ_LIMIT_MS, label = '' } = options;
+	for ( let attempt = 1; ; attempt++ ) {
+		const ctx = await browser.newContext( { viewport: { width, height } } );
+		const out = await withLimit( readOpened( ctx, url, width, items, options ), limitMs, `${ url } at ${ width }px${ label ? `, ${ label }` : '' }`, () => ctx.close() );
+		if ( ! out.__fonts ) {
+			return out;
+		}
+		if ( attempt >= FONT_TRIES ) {
+			throw new UnreadError( `web fonts did not load after ${ FONT_TRIES } tries (${ out.__fonts.join( '; ' ) }): ${ url } at ${ width }px${ label ? `, ${ label }` : '' }` );
+		}
+	}
+}
+
+async function readOpened( ctx, url, width, items, { settleMs = 1500, height = 900, hover = null, focus = null, active = null, prime = null, mockCart = 0, act = null, actSettleMs = 900, evaluate = null, visible = null, gotoMs = 90000 } ) {
 		const page = await ctx.newPage();
 		if ( prime?.length ) {
 			await primeLive( page, prime, url );
@@ -214,7 +248,13 @@ export async function readPage( browser, url, width, items, { settleMs = 1500, h
 		if ( visible && act ) {
 			await page.evaluate( holdEndlessAnimations );
 			await page.evaluate( collectInPage, { mode: 'mark', pxTol: PX_TOL } ).catch( failed );
-			before = await page.screenshot().catch( failed );
+			// A screenshot a busy machine handed over cut short does not decode: it is taken again now, while the page still shows the state before.
+			const whole = async () => {
+				const shot = await page.screenshot();
+				await page.evaluate( async ( b64 ) => ( await fetch( `data:image/png;base64,${ b64 }` ).then( ( r ) => r.blob() ).then( createImageBitmap ) ).close(), shot.toString( 'base64' ) );
+				return shot;
+			};
+			before = await whole().catch( whole ).catch( whole ).catch( failed );
 		}
 		const scrolledFrom = before ? await page.evaluate( () => scrollY ) : 0;
 		fill && fill();
@@ -223,7 +263,10 @@ export async function readPage( browser, url, width, items, { settleMs = 1500, h
 			await settleAnimations( page, { floor: actSettleMs, cap: 3000 } );
 		}
 		// A length in `ch` or `em` is the width of the font drawn: a read before a web font arrives gives another number than one after it.
-		await page.evaluate( () => document.fonts.ready.then( () => document.fonts.size ) ).catch( () => 0 );
+		const unfonted = ( await fontsMissing( page, 30000 ).catch( () => [] ) ) ?? [];
+		if ( unfonted.length ) {
+			return { __fonts: [ ...new Set( unfonted ) ] };
+		}
 		await page.evaluate( holdEndlessAnimations );
 		const out = await page.evaluate( readBatchInPage, [ items, collectPair.toString(), resolveFinder.toString(), PAINT_SRC, LOOK_PROPS, PSEUDO_PROPS ] );
 		if ( visible ) {
@@ -234,7 +277,7 @@ export async function readPage( browser, url, width, items, { settleMs = 1500, h
 				// A state that scrolled the page put other places under the screen: no dimming can be read from it, and none is drawn unless it newly covers the view.
 				const scrolled = act && scrolledFrom !== await page.evaluate( () => scrollY ) && ! seen.things.some( ( t ) => t.box.w * t.box.h >= 0.9 * width * height );
 				const dim = act && before && ! scrolled ? await fit().catch( fit ).catch( fit ) : null;
-				const pictures = seen.things.filter( ( t ) => t.picture && ! t.picture.inHolder );
+				const pictures = seen.things.filter( ( t ) => t.picture && ! t.picture.inHolder && ! t.outside );
 				// Each picture is photographed where it stands, brought into view: a picture of the whole page lays a fixed or scrolling panel out again.
 				for ( const t of pictures ) {
 					const box = await page.evaluate( viewPictureInPage, [ t.picture.n, t.picture.offset ] );
@@ -247,7 +290,7 @@ export async function readPage( browser, url, width, items, { settleMs = 1500, h
 					}
 					await page.evaluate( unscrollInPage );
 				}
-				await pointerLooks( page, seen.things, width, visible.known, visible.keepPointer );
+				await pointerLooks( page, seen.things, width, visible.known, visible.keepPointer, visible.noLooks );
 				out.__visible = visibleFailed ? { error: visibleFailed, things: seen.things } : { ...seen, dim };
 			} catch ( e ) {
 				out.__visible = { error: failed( e ) };
@@ -271,7 +314,4 @@ export async function readPage( browser, url, width, items, { settleMs = 1500, h
 			out.__eval = await page.evaluate( evaluate[ 0 ], evaluate[ 1 ] );
 		}
 		return out;
-	} finally {
-		await ctx.close();
-	}
 }

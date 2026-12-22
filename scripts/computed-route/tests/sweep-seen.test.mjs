@@ -7,10 +7,10 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { pathToFileURL } from 'url';
-import { readPage } from '../lib/ledger-page.mjs';
+import { readPage, UnreadError } from '../lib/ledger-page.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { mockCartOn } from '../lib/ledger-cart.mjs';
-import { visibleState, noticedMarkdown, drawnApart, rankLedgerRows, RULE_BARE_LINK, RULE_SAME_LOOK } from '../lib/sweep-visible.mjs';
+import { visibleState, noticedMarkdown, drawnApart, rankLedgerRows, RULE_BARE_LINK, RULE_SAME_LOOK, RULE_PLACEHOLDER, RULE_CREDIT, RULE_SPLIT_TOGGLE, RULE_CLOSE_CROSS } from '../lib/sweep-visible.mjs';
 
 const dir = fs.mkdtempSync( path.join( process.env.TEMP || os.tmpdir(), 'sweep-seen-' ) );
 let browser;
@@ -191,4 +191,150 @@ test( 'MUST FAIL: a state the clone has no action for is uncompared only where t
 	const thing = { tag: 'span', cls: '', label: 'x', box: { x: 0, y: 0, w: 10, h: 10 }, fade: 1, ledger: [] };
 	assert.equal( run( [ { ...thing, outside: true } ] ).error, undefined );
 	assert.equal( run( [ thing ] ).uncompared, 1 );
+} );
+
+// A shape that drifts for ever, started part way through (`delay: -Ns`, a different N on each load).
+const drift = ( delay, far = 40 ) => `<div id="r" style="width:40px;height:40px;margin:60px;border:2px solid #c00;border-radius:50%"></div><script>document.getElementById('r').animate([{translate:'0 0',scale:1},{translate:'${ far }px 0',scale:1.3}],{duration:4000,delay:${ delay },iterations:Infinity,direction:'alternate'})</script>`;
+test( 'MUST FAIL: two shapes drifting on the same path, started at different moments, are one picture', async () => {
+	none( await state( drift( -1000 ), drift( -3000 ) ) );
+} );
+test( 'a shape that starts somewhere else is still a row', async () => {
+	assert.ok( shown( await state( drift( -1000 ), drift( -3000 ).replace( 'margin:60px', 'margin:90px' ) ) ).length );
+} );
+
+const lift = ( px, extra = '' ) => `<style>a{display:inline-block;margin:20px;transition:translate .2s;color:#000}a:hover{translate:0 ${ px }px}span{display:inline-block;transition:translate .2s}a:hover span{translate:0 -.4px}${ extra }</style><a href="#"><span>Shop now</span></a>`;
+test( 'MUST FAIL: pieces that settle within a pixel and a half of each other make one pose', async () => {
+	none( await state( lift( -3 ), lift( -3 ).replace( '-.4px', '0px' ) ) );
+} );
+test( 'a pose only one side reaches is a row that names just that pose', async () => {
+	const row = shown( await state( lift( -3 ), lift( -9 ) ) ).find( ( r ) => 'hover transform' === r.prop );
+	assert.ok( row && /,-9/.test( row.live ) && ! /,-9/.test( row.draft ), JSON.stringify( row ) );
+} );
+
+const bar = ( extra ) => `<nav style="display:flex;gap:4px;margin:20px"><a href="#" style="color:#000">About</a>${ extra }</nav>`;
+const toggle = ( label, attrs ) => bar( `<button aria-label="${ label }" ${ attrs } style="width:24px;height:20px;border:0;padding:0;background:none"></button>` );
+test( 'MUST FAIL: the separate button that opens a link\'s submenu is not noticed', async () => {
+	const v = await state( bar( '' ), toggle( 'Show submenu for About', 'aria-expanded="false"' ) );
+	none( v );
+	assert.ok( v.rows.some( ( r ) => r.technical === RULE_SPLIT_TOGGLE ) );
+} );
+test( 'another button beside the link, or one that opens nothing, is still a row', async () => {
+	assert.ok( props( await state( bar( '' ), toggle( 'Search', 'aria-expanded="false"' ) ) ).includes( 'extra control' ) );
+	assert.ok( props( await state( bar( '' ), toggle( 'Show submenu for About', '' ) ) ).includes( 'extra control' ) );
+} );
+
+// The design tool's picture slot as its export draws it: an empty one holds a dashed ring and a caption in its shadow root, a filled one a credit chip.
+const slot = ( filled, brand = 'Sanam' ) => `<image-slot style="display:block;margin:20px;width:140px;height:60px;position:relative"${ filled ? ' data-filled=""' : '' }></image-slot><script>document.querySelector('image-slot').attachShadow({mode:'open'}).innerHTML=${ JSON.stringify( filled
+	? '<div style="width:140px;height:60px;background:#357"></div><span class="credit" style="position:absolute;left:4px;bottom:4px;font:10px Arial;background:#000;color:#fff">Photo on <a href="#" style="color:#fff">Unsplash</a></span>'
+	: `<div style="width:140px;height:60px;background:#eee;color:#357;font:13px Arial">${ brand }</div><div style="position:absolute;inset:0;border:2px dashed #357"></div>` ) }</script>`;
+const noPhoto = ( below = '' ) => `<div style="margin:20px;width:140px;height:60px;background:#ddd;color:#111;font:11px Arial;text-transform:uppercase">Sanam</div>${ below }`;
+test( 'MUST FAIL: an empty picture slot against the clone\'s no-photo box is the design tool\'s placeholder, not a difference', async () => {
+	const v = await state( slot( false ), noPhoto() );
+	none( v );
+	assert.ok( v.rows.length > 1 && v.rows.every( ( r ) => r.technical === RULE_PLACEHOLDER ), JSON.stringify( v.rows ) );
+} );
+test( 'a difference beside the slot is still a row', async () => {
+	assert.ok( props( await state( `${ slot( false ) }<p>Own brands</p>`, noPhoto( '<p style="color:#c00">Own brands</p>' ) ) ).includes( 'colour' ) );
+} );
+test( 'MUST FAIL: the design tool\'s photo credit is its own caption', async () => {
+	const v = await state( slot( true ), '<div style="margin:20px;width:140px;height:60px;background:#357"></div>' );
+	none( v );
+	assert.ok( v.rows.some( ( r ) => r.technical === RULE_CREDIT ), JSON.stringify( v.rows ) );
+} );
+test( 'MUST FAIL: the hundreds of rows of one design-tool rule are one counted line', () => {
+	const row = ( n ) => ( { surface: 's', state: 'open', widths: [ 375 ], type: 'words', what: 'missing', label: `L${ n }`, draft: `L${ n }`, live: 'nothing', technical: RULE_PLACEHOLDER } );
+	const md = noticedMarkdown( { technical: [ 1, 2, 3 ].map( row ) } );
+	assert.equal( md.split( '\n' ).filter( ( l ) => l.startsWith( '- ' ) ).length, 1, md );
+	assert.match( md, /and 2 more like it/ );
+} );
+
+const bars = ( colour = '#111' ) => `<div style="position:relative;margin:20px;width:24px;height:24px">${ [ 45, -45 ].map( ( d ) => `<span style="position:absolute;left:3px;top:11px;width:18px;height:2px;background:${ colour };rotate:${ d }deg"></span>` ).join( '' ) }</div>`;
+const cross = ( at = 20 ) => `<div style="margin:${ at }px;width:24px;height:24px"><svg width="24" height="24" viewBox="0 0 24 24" style="display:block"><path d="M5.5 5.5L18.5 18.5M18.5 5.5L5.5 18.5" stroke="#111" stroke-width="2"/></svg></div>`;
+test( 'MUST FAIL: a cross of two turned bars and a cross icon in its place are one picture', async () => {
+	const v = await state( bars(), cross() );
+	none( v );
+	assert.ok( v.rows.some( ( r ) => r.technical === RULE_CLOSE_CROSS ), JSON.stringify( v.rows ) );
+} );
+test( 'an icon standing somewhere else is still rows', async () => {
+	assert.ok( shown( await state( bars(), cross( 60 ) ) ).length );
+} );
+
+const photo = ( name ) => `<img src="${ name }.svg" style="width:80px;height:80px;margin:20px">`;
+test( 'MUST FAIL: a stock photo uploaded under another word is the same picture, and another stock photo is not', async () => {
+	const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="60" height="60" fill="#357"/></svg>';
+	[ 'photo-1563379091339-03b21ab4a4f8', 'stock-1563379091339-03b21ab4a4f8', 'stock-1500000000000-aaaaaaaaaaaa' ].forEach( ( n ) => fs.writeFileSync( path.join( dir, `${ n }.svg` ), svg ) );
+	none( await state( photo( 'photo-1563379091339-03b21ab4a4f8' ), photo( 'stock-1563379091339-03b21ab4a4f8' ) ) );
+	assert.deepEqual( props( await state( photo( 'photo-1563379091339-03b21ab4a4f8' ), photo( 'stock-1500000000000-aaaaaaaaaaaa' ) ) ), [ 'picture' ] );
+} );
+test( 'MUST FAIL: a control in a shadow tree has no looks to read, and is no error', async () => {
+	const v = await state( slot( true ), slot( true ) );
+	assert.equal( v.lookError, undefined );
+	assert.equal( v.unhovered, 0 );
+} );
+
+// A photograph in its frame: cut by the frame on one side, sized to it on the other, the frame's own ground under it on both.
+const jpg = ( h, ground ) => `<div style="margin:20px;width:120px;height:60px;overflow:hidden;background:${ ground }"><img src="shot.svg?x.jpg" data-jpg style="display:block;width:120px;height:${ h }px;object-fit:cover"></div>`;
+const shotFile = () => fs.writeFileSync( path.join( dir, 'shot.jpg' ), Buffer.from( '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=', 'base64' ) );
+const framed = ( h, ground ) => jpg( h, ground ).replace( 'shot.svg?x.jpg', 'shot.jpg' );
+test( 'MUST FAIL: a photograph cut by its frame is the size of what shows, and the ground under it is not seen', async () => {
+	shotFile();
+	none( await state( framed( 140, '#888' ), framed( 60, '#eee' ) ) );
+} );
+test( 'a frame of another height is still a row', async () => {
+	shotFile();
+	assert.ok( props( await state( framed( 140, '#888' ), framed( 140, '#888' ).replace( 'height:60px', 'height:100px' ) ) ).includes( 'size' ) );
+} );
+
+const field2 = ( css ) => `<style>a{display:block;width:120px;margin:30px;color:#000;outline:0}${ css }</style><a href="#">Home</a>`;
+test( 'MUST FAIL: a focus ring drawn as a spread shadow is the focus ring, and a focus colour is still a row', async () => {
+	none( await state( field2( '' ), field2( 'a:focus-visible{box-shadow:0 0 0 6px rgba(231,215,104,.2)}' ) ) );
+	assert.deepEqual( props( await state( field2( '' ), field2( 'a:focus-visible{color:#fff}' ) ) ), [ 'focus color' ] );
+} );
+
+// A link whose words state a colour of their own, with words for a screen reader inside a turning icon.
+const gold = ( hover, word = 'style="color:#b80"' ) => `<style>a{display:inline-block;margin:30px;color:#000;transition:rotate .2s}a:hover{rotate:-8deg}.sr{position:absolute;width:1px;height:1px;overflow:hidden;left:30px;top:20px}${ hover }</style><a href="#" aria-label="Home"><span ${ word }>Home</span></a>`;
+test( 'MUST FAIL: a link\'s colour change its words do not take paints nothing', async () => {
+	none( await state( gold( '' ), gold( 'a:hover{color:#f00}' ) ) );
+} );
+test( 'the colour change its words do take is still a row', async () => {
+	assert.ok( props( await state( gold( '', '' ), gold( 'a:hover{color:#f00}', '' ) ) ).includes( 'hover color' ) );
+} );
+test( 'MUST FAIL: words for a screen reader that move with their parent are no pose of the control', async () => {
+	const icon = ( extra ) => gold( '' ).replace( '>Home</span></a>', `>Home</span>${ extra }</a>` );
+	none( await state( icon( '' ), icon( '<span class="sr">LinkedIn profile</span>' ) ) );
+} );
+const narrow = ( css ) => `<style>a{display:block;margin:30px;width:200px;color:#000}a div{transition:padding-left .2s,translate .2s;width:100%;box-sizing:border-box}${ css }</style><a href="#"><div>Our Story</div></a>`;
+test( 'MUST FAIL: a box with no ground that narrows as its words slide is the slide alone', async () => {
+	none( await state( narrow( 'a:hover div{translate:6px 0}' ), narrow( 'a div{width:auto;box-sizing:content-box}a:hover div{padding-left:6px}' ) ) );
+} );
+
+test( 'MUST FAIL: a read that never answers is ended and names its address, width and state', { timeout: 60000 }, async () => {
+	const url = file( '<p>words</p>' );
+	await assert.rejects( readPage( browser, url, 800, [], { settleMs: 50, limitMs: 6000, label: 'header, state open', evaluate: [ () => new Promise( () => {} ), null ] } ), ( e ) => e instanceof UnreadError && e.message.includes( url ) && /at 800px, header, state open/.test( e.message ) );
+	// Negative control: a read that answers is returned, and the browser still reads after one was ended.
+	assert.ok( ( await readPage( browser, url, 800, [], { settleMs: 50, limitMs: 30000, evaluate: [ () => 7, null ] } ) ).__eval === 7 );
+} );
+test( 'MUST FAIL: a page whose font stylesheet never arrives is not read in the stand-in font', { timeout: 60000 }, async () => {
+	const body = '<style>@font-face{font-family:Nothing;src:url(https://fonts.gstatic.com/nothing.woff2)}p{font-family:Nothing,Arial}</style><p>words</p>';
+	const ctxless = { ...browser, newContext: async ( o ) => {
+		const ctx = await browser.newContext( o );
+		await ctx.route( '**/fonts.gstatic.com/**', ( r ) => r.abort() );
+		return ctx;
+	} };
+	await assert.rejects( readPage( ctxless, file( body ), 800, [], { settleMs: 50 } ), /web fonts did not load/ );
+	assert.ok( await readPage( ctxless, file( '<p>words</p>' ), 800, [], { settleMs: 50 } ) );
+} );
+
+const curly = ( q ) => `<a href="#" style="display:inline-block;margin:20px;color:#000">Women${ q }s</a>`;
+test( 'MUST FAIL: a curly apostrophe and a straight one are one word, and another word is still a row', async () => {
+	none( await state( curly( "'" ), curly( '&#8217;' ) ) );
+	assert.ok( props( await state( curly( "'" ), curly( ' ' ) ) ).length );
+} );
+
+const rule = ( size, hover ) => `<style>a{display:inline-block;margin:20px;color:#000;padding:8px;background:linear-gradient(#c00,#c00) 0 100%/${ size } no-repeat;transition:background-size .2s}a:hover{background-size:${ hover }}</style><a href="#">Pilot</a>`;
+test( 'MUST FAIL: a gradient with no height paints nothing, at rest or under the pointer', async () => {
+	none( await state( '<a href="#" style="display:inline-block;margin:20px;color:#000;padding:8px">Pilot</a>', rule( '0% 0px', '100% 0px' ) ) );
+} );
+test( 'an underline that grows is still a row', async () => {
+	assert.ok( props( await state( '<a href="#" style="display:inline-block;margin:20px;color:#000;padding:8px">Pilot</a>', rule( '0% 2px', '100% 2px' ) ) ).some( ( p ) => /^hover/.test( p ) ) );
 } );
