@@ -374,6 +374,8 @@
           "states": {
             "hover": {
               "attrMap": {
+                "css:background-color": "filterChipBackgroundHover",
+                "css:color": "filterChipColourHover",
                 "css:border-color": "filterChipBorderColourHover"
               }
             },
@@ -612,10 +614,20 @@
       "default": "",
       "description": "Chip text colour (palette slug or CSS colour). Empty keeps the theme default."
     },
+    "filterChipColourHover": {
+      "type": "string",
+      "default": "",
+      "description": "The colour of the filter chip text on hover and keyboard focus. Empty keeps the resting colour (filterChipColour)."
+    },
     "filterChipBackground": {
       "type": "string",
       "default": "",
       "description": "Chip background (palette slug or CSS colour). Empty keeps the theme default."
+    },
+    "filterChipBackgroundHover": {
+      "type": "string",
+      "default": "",
+      "description": "The colour of the filter chip ground on hover and keyboard focus. Empty keeps the resting colour (filterChipBackground)."
     },
     "filterChipBorderColour": {
     	"type": [

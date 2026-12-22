@@ -272,6 +272,16 @@ foreach ( array(
 ) as $gr_el => $gr_colour_attr ) {
 	$gr_responsive_css .= $gr_colour_rule( $gr_root_sel . ' .sgs-google-reviews__' . $gr_el, 'color', $attributes[ $gr_colour_attr ] ?? '' );
 }
+// The two links' hover colours (the reviewer name is a link only where the review has an address).
+foreach ( array(
+	'a.sgs-google-reviews__author'      => 'authorColourHover',
+	'.sgs-google-reviews__review-link'  => 'reviewLinkColourHover',
+) as $gr_link => $gr_hover_attr ) {
+	$gr_hover = sgs_colour_value( (string) ( $attributes[ $gr_hover_attr ] ?? '' ) );
+	if ( '' !== $gr_hover ) {
+		$gr_responsive_css .= sgs_hover_state_rules( $gr_root_sel . ' ' . $gr_link, 'color:' . $gr_hover );
+	}
+}
 // Google's two block-wide colours are custom properties the stylesheet reads (--sgs-gr-ink-muted for every muted
 // line, --sgs-gr-blue for links, the focus outline and the blue fills). Writing them on the block's own scoped rule
 // (0,2,0) out-ranks both the stylesheet default and its dark-mode counterpart; empty writes nothing, so Google's

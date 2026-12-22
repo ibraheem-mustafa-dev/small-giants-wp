@@ -23,11 +23,13 @@ export const COLOUR_ATTRS = [
 	'scoreColour',
 	'countColour',
 	'authorColour',
+	'authorColourHover',
 	'metaColour',
 	'dateColour',
 	'avatarTextColour',
 	'textColour',
 	'reviewLinkColour',
+	'reviewLinkColourHover',
 	'footnoteColour',
 	'mutedTextColour',
 	'accentColour',
@@ -44,8 +46,13 @@ export const COLOUR_ATTRS = [
 /** The row descriptors SgsColourPanel renders. */
 export function colourRows( attributes, setAttributes ) {
 	const own = { attributes, setAttributes };
-	const text = ( key, label, base ) =>
-		textRow( { key, label, attrs: { base }, ...own } );
+	const text = ( key, label, base, hover ) =>
+		textRow( {
+			key,
+			label,
+			attrs: { base, ...( hover && { hover } ) },
+			...own,
+		} );
 	// A gradient behind the See-all button hides which colour the text sits on, so only a flat fill is compared.
 	const seeAllBackdrop =
 		! attributes.seeAllColourBackgroundGradient &&
@@ -85,7 +92,12 @@ export function colourRows( attributes, setAttributes ) {
 		),
 		text( 'score', __( 'Rating figure', 'sgs-blocks' ), 'scoreColour' ),
 		text( 'count', __( 'Review count', 'sgs-blocks' ), 'countColour' ),
-		text( 'author', __( 'Reviewer name', 'sgs-blocks' ), 'authorColour' ),
+		text(
+			'author',
+			__( 'Reviewer name', 'sgs-blocks' ),
+			'authorColour',
+			'authorColourHover'
+		),
 		text( 'meta', __( 'Reviewer details', 'sgs-blocks' ), 'metaColour' ),
 		text( 'date', __( 'Review date', 'sgs-blocks' ), 'dateColour' ),
 		text(
@@ -97,7 +109,8 @@ export function colourRows( attributes, setAttributes ) {
 		text(
 			'review-link',
 			__( 'Full review link', 'sgs-blocks' ),
-			'reviewLinkColour'
+			'reviewLinkColour',
+			'reviewLinkColourHover'
 		),
 		text( 'footnote', __( 'Footnote', 'sgs-blocks' ), 'footnoteColour' ),
 		// Block-wide: each sets one custom property that every line or link in its family reads.

@@ -62,11 +62,25 @@ function Field( { label, attribute, attributes, setAttributes, children } ) {
 	);
 }
 
-function ColourField( { label, attribute, attributes, setAttributes } ) {
+function ColourField( {
+	label,
+	attribute,
+	hoverAttribute,
+	attributes,
+	setAttributes,
+} ) {
 	return (
 		<SgsResetItem
-			hasValue={ () => '' !== ( attributes[ attribute ] ?? '' ) }
-			onDeselect={ () => setAttributes( { [ attribute ]: '' } ) }
+			hasValue={ () =>
+				'' !== ( attributes[ attribute ] ?? '' ) ||
+				'' !== ( attributes[ hoverAttribute ] ?? '' )
+			}
+			onDeselect={ () =>
+				setAttributes( {
+					[ attribute ]: '',
+					...( hoverAttribute && { [ hoverAttribute ]: '' } ),
+				} )
+			}
 		>
 			<DesignTokenPicker
 				label={ label }
@@ -78,6 +92,19 @@ function ColourField( { label, attribute, attributes, setAttributes } ) {
 						onChange: ( val ) =>
 							setAttributes( { [ attribute ]: val ?? '' } ),
 					},
+					...( hoverAttribute
+						? [
+								{
+									key: 'hover',
+									label: __( 'Hover', 'sgs-blocks' ),
+									value: attributes[ hoverAttribute ] ?? '',
+									onChange: ( val ) =>
+										setAttributes( {
+											[ hoverAttribute ]: val ?? '',
+										} ),
+								},
+						  ]
+						: [] ),
 				] }
 			/>
 		</SgsResetItem>
@@ -102,7 +129,9 @@ export default function FilterPanel( { attributes, setAttributes } ) {
 			filterBandBorderColour: '',
 			filterBandFullWidth: false,
 			filterChipColour: '',
+			filterChipColourHover: '',
 			filterChipBackground: '',
+			filterChipBackgroundHover: '',
 			filterChipBorderColour: '',
 			filterChipRadius: '',
 			filterChipColourPressed: '',
@@ -298,11 +327,13 @@ export default function FilterPanel( { attributes, setAttributes } ) {
 							<ColourField
 								label={ __( 'Chip text colour', 'sgs-blocks' ) }
 								attribute="filterChipColour"
+								hoverAttribute="filterChipColourHover"
 								{ ...shared }
 							/>
 							<ColourField
 								label={ __( 'Chip background', 'sgs-blocks' ) }
 								attribute="filterChipBackground"
+								hoverAttribute="filterChipBackgroundHover"
 								{ ...shared }
 							/>
 							{ /* The chip's border: the stylesheet draws its line, so width and style are not stored; colour (resting and hover) and the corner radius are. */ }

@@ -6844,9 +6844,9 @@
 		{ "slug": "sgs/product-card", "attr": "pickerLabelFontFamily", "fields": { "css_element": "label", "css_property": "font-family" }, "reason": "Forwarded to the option picker's own label group, which the card's source scan cannot follow." },
 		{ "slug": "sgs/product-card", "attr": "pickerLabelFontWeight", "fields": { "css_element": "label", "css_property": "font-weight" }, "reason": "Forwarded to the option picker's own label group, which the card's source scan cannot follow." },
 		{ "slug": "sgs/product-card", "attr": "pickerLabelLineHeight", "fields": { "css_element": "label", "css_property": "line-height" }, "reason": "Forwarded to the option picker's own label group, which the card's source scan cannot follow." },
-		{ "slug": "sgs/product-card", "attr": "pickerLabelLineHeightUnit", "fields": { "css_element": "label", "css_property": "line-height" }, "reason": "Forwarded to the option picker's own label group, which the card's source scan cannot follow." },
+		{ "slug": "sgs/product-card", "attr": "pickerLabelLineHeightUnit", "fields": { "css_element": "label" }, "reason": "Forwarded to the option picker's own label group, which the card's source scan cannot follow." },
 		{ "slug": "sgs/product-card", "attr": "pickerLabelLetterSpacing", "fields": { "css_element": "label", "css_property": "letter-spacing" }, "reason": "Forwarded to the option picker's own label group, which the card's source scan cannot follow." },
-		{ "slug": "sgs/product-card", "attr": "pickerLabelLetterSpacingUnit", "fields": { "css_element": "label", "css_property": "letter-spacing" }, "reason": "Forwarded to the option picker's own label group, which the card's source scan cannot follow." },
+		{ "slug": "sgs/product-card", "attr": "pickerLabelLetterSpacingUnit", "fields": { "css_element": "label" }, "reason": "Forwarded to the option picker's own label group, which the card's source scan cannot follow." },
 		{ "slug": "sgs/product-card", "attr": "pickerLabelTextTransform", "fields": { "css_element": "label", "css_property": "text-transform" }, "reason": "Forwarded to the option picker's own label group, which the card's source scan cannot follow." },
 		{
 			"slug": "sgs/buybox",

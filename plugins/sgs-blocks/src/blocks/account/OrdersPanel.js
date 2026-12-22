@@ -243,6 +243,7 @@ export function extraColourRows( attributes, setAttributes ) {
 		} ),
 		t( 'headerBack', __( 'Back to sign in link', 'sgs-blocks' ), {
 			base: 'headerBackColour',
+			hover: 'headerBackColourHover',
 		} ),
 		f( 'resetForm', __( 'Lost password form background', 'sgs-blocks' ), {
 			base: 'resetFormBackground',

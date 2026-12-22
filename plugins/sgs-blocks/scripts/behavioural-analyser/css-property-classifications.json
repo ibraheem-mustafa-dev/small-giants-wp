@@ -1835,6 +1835,16 @@
     },
     {
       "slug": "sgs/account",
+      "attr": "headerBackColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "headerBack",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/account",
       "attr": "headerBackFontFamily",
       "fields": {
         "css_property": "font-family",
@@ -11197,6 +11207,15 @@
     },
     {
       "slug": "sgs/cart",
+      "attr": "panelCloseBg",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "panelClose"
+      }
+    },
+    {
+      "slug": "sgs/cart",
       "attr": "panelCloseColour",
       "fields": {
         "css_property": "color",
@@ -11782,16 +11801,6 @@
       "fields": {
         "css_property": "border-style",
         "css_element": "upsellButton"
-      }
-    },
-    {
-      "slug": "sgs/cart",
-      "attr": "upsellButtonColourHover",
-      "fields": {
-        "css_property": "color",
-        "role": "color",
-        "css_element": "upsellButton",
-        "css_state": "hover"
       }
     },
     {
@@ -18767,6 +18776,16 @@
         "css_property": "background-color",
         "role": "color",
         "css_element": "tile"
+      }
+    },
+    {
+      "slug": "sgs/gift-order",
+      "attr": "giftTileBackgroundHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "tile",
+        "css_state": "hover"
       }
     },
     {
@@ -26772,6 +26791,16 @@
       "fields": {
         "css_property": "padding",
         "css_element": "chromeButton"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer",
+      "attr": "chromeLogoBoxBgHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "chromeLogo",
+        "css_state": "hover"
       }
     },
     {
@@ -36523,6 +36552,16 @@
     },
     {
       "slug": "sgs/table-of-contents",
+      "attr": "linkColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "link",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/table-of-contents",
       "attr": "margin",
       "fields": {
         "css_property": "margin",
@@ -37020,6 +37059,16 @@
         "css_property": "color",
         "role": "color",
         "css_element": "tab"
+      }
+    },
+    {
+      "slug": "sgs/tabs",
+      "attr": "tabTextColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "tab",
+        "css_state": "hover"
       }
     },
     {
@@ -41315,11 +41364,31 @@
     },
     {
       "slug": "sgs/wishlist-panel",
+      "attr": "buttonBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "button",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/wishlist-panel",
       "attr": "buttonTextColour",
       "fields": {
         "css_property": "color",
         "role": "color",
         "css_element": "button"
+      }
+    },
+    {
+      "slug": "sgs/wishlist-panel",
+      "attr": "buttonTextColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "button",
+        "css_state": "hover"
       }
     },
     {
@@ -41356,6 +41425,16 @@
         "css_property": "color",
         "role": "color",
         "css_element": "itemName"
+      }
+    },
+    {
+      "slug": "sgs/wishlist-panel",
+      "attr": "itemNameColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "itemName",
+        "css_state": "hover"
       }
     },
     {
@@ -41543,6 +41622,16 @@
     },
     {
       "slug": "sgs/accordion",
+      "attr": "filterChipBackgroundHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "chip",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/accordion",
       "attr": "filterChipBackgroundPressed",
       "fields": {
         "css_property": "background-color",
@@ -41577,6 +41666,16 @@
         "css_property": "color",
         "role": "color",
         "css_element": "chip"
+      }
+    },
+    {
+      "slug": "sgs/accordion",
+      "attr": "filterChipColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "chip",
+        "css_state": "hover"
       }
     },
     {
@@ -46371,6 +46470,26 @@
     },
     {
       "slug": "sgs/cart",
+      "attr": "emptyCtaBgHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "emptyCta",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "emptyCtaColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "emptyCta",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/cart",
       "attr": "emptyCtaPadding",
       "fields": {
         "css_property": "padding",
@@ -46383,6 +46502,16 @@
       "fields": {
         "css_property": "border-radius",
         "css_element": "emptyCta"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "emptyLinkColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "emptyLink",
+        "css_state": "hover"
       }
     },
     {
@@ -46620,6 +46749,16 @@
     },
     {
       "slug": "sgs/cart",
+      "attr": "itemActionColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "itemAction",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/cart",
       "attr": "itemActionsFlexWrap",
       "fields": {
         "css_property": "flex-wrap",
@@ -46643,6 +46782,16 @@
         "css_property": "background-color",
         "role": "color",
         "css_element": "itemQty"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "itemQtyBgHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "itemQty",
+        "css_state": "hover"
       }
     },
     {
@@ -46683,6 +46832,16 @@
     },
     {
       "slug": "sgs/cart",
+      "attr": "itemQtyColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "itemQty",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/cart",
       "attr": "itemQtyHeight",
       "fields": {
         "css_property": "height",
@@ -46719,6 +46878,16 @@
       "attr": "itemRemoveBorderColourHover",
       "fields": {
         "css_property": "border-color",
+        "role": "color",
+        "css_element": "itemRemove",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "itemRemoveColourHover",
+      "fields": {
+        "css_property": "color",
         "role": "color",
         "css_element": "itemRemove",
         "css_state": "hover"
@@ -46780,6 +46949,26 @@
       "fields": {
         "css_property": "padding",
         "css_element": "panelBody"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "panelCloseBgHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "panelClose",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "panelCloseColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "panelClose",
+        "css_state": "hover"
       }
     },
     {
@@ -47057,6 +47246,16 @@
         "css_property": "color",
         "role": "color",
         "css_element": "upsellButton"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "upsellButtonColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "upsellButton",
+        "css_state": "hover"
       }
     },
     {
@@ -51215,6 +51414,17 @@
     },
     {
       "slug": "sgs/google-reviews",
+      "attr": "authorColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "author",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
       "attr": "avatarBorderRadius",
       "fields": {
         "css_property": "border-radius",
@@ -51477,6 +51687,17 @@
         "role": "color",
         "css_layer": "OUTER",
         "css_element": "review-link"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
+      "attr": "reviewLinkColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "review-link",
+        "css_state": "hover"
       }
     },
     {

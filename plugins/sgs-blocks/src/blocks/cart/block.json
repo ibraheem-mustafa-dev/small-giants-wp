@@ -419,14 +419,24 @@
 					"order": 13,
 					"clusters": [
 						"text",
+						"fill",
 						"layout"
 					],
 					"prefix": "panelClose",
 					"attrMap": {
+						"css:background-color": "panelCloseBg",
 						"css:color": "panelCloseColour",
 						"css:min-width": "closeSize",
 						"css:min-height": "closeSize",
 						"css:margin-right": "panelCloseOffset"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:background-color": "panelCloseBgHover",
+								"css:color": "panelCloseColourHover"
+							}
+						}
 					},
 					"absentIn": [ "icon-link", "pill-link", "flyout-panel" ],
 					"absentWhy": "Link mode opens the cart page and builds no flyout or drawer panel. The close button is drawer-only; a flyout panel closes on outside click and Escape."
@@ -497,6 +507,14 @@
 						"css:background-color": "emptyCtaBg",
 						"css:padding": "emptyCtaPadding",
 						"css:border-radius": "emptyCtaRadius"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:background-color": "emptyCtaBgHover",
+								"css:color": "emptyCtaColourHover"
+							}
+						}
 					}
 				},
 				"itemThumb": {
@@ -568,6 +586,8 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:background-color": "itemQtyBgHover",
+								"css:color": "itemQtyColourHover",
 								"css:border-color": "itemQtyBorderColourHover"
 							}
 						}
@@ -739,6 +759,7 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:color": "itemActionColourHover",
 								"css:border-color": "itemActionBorderColourHover"
 							}
 						}
@@ -767,6 +788,7 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:color": "itemRemoveColourHover",
 								"css:border-color": "itemRemoveBorderColourHover"
 							}
 						}
@@ -994,6 +1016,13 @@
 						"css:text-transform": "emptyLinkTextTransform",
 						"css:color": "emptyLinkColour",
 						"css:padding": "emptyLinkPadding"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "emptyLinkColourHover"
+							}
+						}
 					},
 					"absentIn": [
 						"icon-link",
@@ -1952,6 +1981,21 @@
 			"type": "string",
 			"default": ""
 		},
+		"panelCloseBg": {
+			"type": "string",
+			"default": "",
+			"description": "The ground of the panel close button. Empty keeps the button bare."
+		},
+		"panelCloseBgHover": {
+			"type": "string",
+			"default": "",
+			"description": "The colour of the ground behind the panel close button on hover and keyboard focus. Empty keeps the resting colour (panelCloseBg)."
+		},
+		"panelCloseColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "The colour of the panel close button on hover and keyboard focus. Empty keeps the resting colour (panelCloseColour)."
+		},
 		"panelFooterBg": {
 			"type": "string",
 			"default": ""
@@ -1982,9 +2026,19 @@
 			"type": "string",
 			"default": ""
 		},
+		"emptyCtaBgHover": {
+			"type": "string",
+			"default": "",
+			"description": "The colour of the empty-cart button ground on hover and keyboard focus. Empty keeps the resting colour (emptyCtaBg)."
+		},
 		"emptyCtaColour": {
 			"type": "string",
 			"default": ""
+		},
+		"emptyCtaColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "The colour of the empty-cart button text on hover and keyboard focus. Empty keeps the resting colour (emptyCtaColour)."
 		},
 		"itemThumbBg": {
 			"type": "string",
@@ -2001,6 +2055,11 @@
 		"itemRemoveColour": {
 			"type": "string",
 			"default": ""
+		},
+		"itemRemoveColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "The colour of the item remove link on hover and keyboard focus. Empty keeps the resting colour (itemRemoveColour)."
 		},
 		"itemRemoveBorderColour": {
 			"type": [
@@ -2019,6 +2078,11 @@
 		"itemActionColour": {
 			"type": "string",
 			"default": ""
+		},
+		"itemActionColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "The colour of the save for later and add options links on hover and keyboard focus. Empty keeps the resting colour (itemActionColour)."
 		},
 		"itemActionBorderColour": {
 			"type": [
@@ -2226,7 +2290,17 @@
 		"itemQtyStyle": {"type": "string", "default": "input", "enum": ["input", "stepper"], "description": "'input' is the native number box; 'stepper' is a minus button, the number and a plus button in one pill."},
 		"itemQtyHeight": {"type": "object", "default": {}, "description": "Stepper height per device (CSS length). Empty keeps 44px."},
 		"itemQtyBg": {"type": "string", "default": "", "description": "Stepper pill background colour."},
+		"itemQtyBgHover": {
+			"type": "string",
+			"default": "",
+			"description": "The colour of the quantity stepper fill on hover and keyboard focus. Empty keeps the resting colour (itemQtyBg)."
+		},
 		"itemQtyColour": {"type": "string", "default": "", "description": "Stepper text and button colour."},
+		"itemQtyColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "The colour of the quantity stepper text on hover and keyboard focus. Empty keeps the resting colour (itemQtyColour)."
+		},
 		"itemQtyBorderColour": {"type":["string","object"],"default":"","description":"Stepper pill border colour."},
 		"itemQtyBorderColourHover": {"type":["string","object"],"default":""},
 		"itemQtyBorderWidth": {"type": "object", "default": {}, "description": "Stepper pill border width (box object). Empty keeps no border."},
@@ -2351,6 +2425,11 @@
 		"emptyLinkFontSizeUnit": {"type": "string", "default": "px"},
 		"emptyLinkFontWeight": {"type": "string", "default": ""},
 		"emptyLinkColour": {"type": "string", "default": "", "description": "Colour of the empty-basket text link."},
+		"emptyLinkColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "The colour of the empty-basket text link on hover and keyboard focus. Empty keeps the resting colour (emptyLinkColour)."
+		},
 		"emptyLinkPadding": {"type": "object", "default": {}, "description": "Padding of the empty-basket text link: tier object of boxes. Empty keeps the stylesheet default."},
 		"closeSize": {"type": "string", "default": "", "description": "Close button tap area (its width and height floor), one CSS length for every device (the same name and shape as sgs/nav-drawer's closeSize). Empty keeps the stylesheet default (44px, or the icon alone when closeIconSize is set)."},
 		"panelCloseOffset": {"type": "object", "default": {}, "description": "Close button end margin (its gap to the header's padding edge), per device (CSS length, negative allowed, 0px puts the button on the padding edge). Empty keeps the stylesheet default (-10px, so the icon rather than the 44px hit area lines up with the padding)."},

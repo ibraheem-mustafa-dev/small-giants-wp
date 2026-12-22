@@ -358,6 +358,11 @@ if ( '' !== $link_colour_effective ) {
 	}
 	$scoped_css[] = sgs_text_colour_gradient_fallback_rule( $link_sel, $link_colour_effective );
 }
+// The links' hover colour. The current section's link keeps its own colour.
+$link_colour_hover = sgs_colour_value( (string) ( $attributes['linkColourHover'] ?? '' ) );
+if ( '' !== $link_colour_hover ) {
+	$scoped_css[] = sgs_hover_state_rules( $link_sel . ':not(.sgs-toc__link--active)', 'color:' . $link_colour_hover );
+}
 $active_colour_effective = sgs_resolve_text_colour_or_gradient( $active_colour, $active_colour_gradient );
 if ( '' !== $active_colour_effective ) {
 	$active_colour_decl = sgs_text_colour_decl( $active_colour_effective );

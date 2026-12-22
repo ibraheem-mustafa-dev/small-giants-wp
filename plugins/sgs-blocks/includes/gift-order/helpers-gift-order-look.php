@@ -178,6 +178,11 @@ if ( ! function_exists( 'sgs_gift_order_look_css' ) ) {
 			array()
 		);
 
+		$tile_hover = sgs_colour_value( (string) ( $attributes['giftTileBackgroundHover'] ?? '' ) );
+		if ( '' !== $tile_hover ) {
+			$css .= sgs_hover_state_rules( $tile, 'background-color:' . $tile_hover, ':focus-within' );
+		}
+
 		$css .= sgs_emit_responsive_css(
 			$root,
 			array(

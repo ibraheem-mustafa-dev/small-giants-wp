@@ -109,6 +109,7 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:background-color": "giftTileBackgroundHover",
 								"css:border-color": "giftTileBorderColourHover"
 							}
 						}
@@ -429,6 +430,11 @@
 			"type": "string",
 			"default": "",
 			"description": "Ground of the two choice tiles."
+		},
+		"giftTileBackgroundHover": {
+			"type": "string",
+			"default": "",
+			"description": "The colour of the gift tile ground on hover and keyboard focus. Empty keeps the resting colour (giftTileBackground)."
 		},
 		"giftTileBorderWidth": {
 			"type": "object",

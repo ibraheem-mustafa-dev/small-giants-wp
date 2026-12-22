@@ -426,6 +426,7 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:color": "authorColourHover",
 								"css:-webkit-text-stroke-color": "authorTextStrokeColourHover"
 							}
 						}
@@ -526,6 +527,7 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:color": "reviewLinkColourHover",
 								"css:-webkit-text-stroke-color": "reviewLinkTextStrokeColourHover"
 							}
 						}
@@ -1407,6 +1409,11 @@
 			"type": "string",
 			"default": ""
 		},
+		"authorColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "The colour of the reviewer name link on hover and keyboard focus. Empty keeps the resting colour (authorColour)."
+		},
 		"metaColour": {
 			"type": "string",
 			"default": ""
@@ -1449,6 +1456,11 @@
 		"reviewLinkColour": {
 			"type": "string",
 			"default": ""
+		},
+		"reviewLinkColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "The colour of the review link on hover and keyboard focus. Empty keeps the resting colour (reviewLinkColour)."
 		},
 		"footnote": {
 			"type": "string",

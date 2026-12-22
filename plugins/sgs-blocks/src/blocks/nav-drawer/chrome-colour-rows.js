@@ -40,6 +40,7 @@ export default function chromeColourRows( { attributes, setAttributes } ) {
 				label: __( 'Logo box background', 'sgs-blocks' ),
 				attrs: {
 					base: 'chromeLogoBoxBg',
+					hover: 'chromeLogoBoxBgHover',
 					gradient: 'chromeLogoBoxBgGradient',
 				},
 				attributes,

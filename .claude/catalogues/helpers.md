@@ -1259,7 +1259,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
-| `sgs_typography_members_css` | `function sgs_typography_members_css( array $attributes, string $prefix, string $selector, array $members…` | The typography rule for some members of a group only, for a part whose other members (its size, or a family) another rule already prints.… | no markup |
+| `sgs_typography_members` | `function sgs_typography_members( array $attributes, string $prefix, array $members ): array` | The attributes of some members of a typography group only, for a part whose other members (its size, or a family) another rule already… | no markup |
 | `sgs_typography_attr` | `function sgs_typography_attr( $prefix, $base )` | Build a prefixed attribute key. '' + 'FontSize' → 'fontSize'; 'label' + 'FontSize' → 'labelFontSize'. | no markup |
 | `sgs_font_family_sanitise` | `function sgs_font_family_sanitise( $value ): string` | Sanitise a font-family value for safe CSS interpolation. | no markup |
 | `sgs_font_family_preset_slugs` | `function sgs_font_family_preset_slugs(): array` | Slugs of every font-family preset the site defines (theme, custom and default origins), cached per request. | no markup |

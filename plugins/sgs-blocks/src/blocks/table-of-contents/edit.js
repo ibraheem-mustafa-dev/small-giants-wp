@@ -242,6 +242,13 @@ export default function Edit( { attributes, setAttributes } ) {
 									} ),
 							},
 							{
+								key: 'hover',
+								label: __( 'Hover', 'sgs-blocks' ),
+								value: attributes.linkColourHover,
+								onChange: ( val ) => setAttributes( { linkColourHover: val ?? '' } ),
+								linked: true,
+							},
+							{
 								key: 'current',
 								label: __( 'Active', 'sgs-blocks' ),
 								value: activeLinkColour,

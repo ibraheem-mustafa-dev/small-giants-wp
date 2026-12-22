@@ -110,6 +110,7 @@ export default function Edit( { attributes, setAttributes } ) {
 			label: __( 'Product name', 'sgs-blocks' ),
 			attrs: {
 				base: 'itemNameColour',
+				hover: 'itemNameColourHover',
 				gradient: 'itemNameColourGradient',
 			},
 			attributes,
@@ -148,6 +149,7 @@ export default function Edit( { attributes, setAttributes } ) {
 			label: __( 'Move to basket background', 'sgs-blocks' ),
 			attrs: {
 				base: 'buttonBackgroundColour',
+				hover: 'buttonBackgroundColourHover',
 				gradient: 'buttonBackgroundColourGradient',
 			},
 			attributes,
@@ -156,7 +158,10 @@ export default function Edit( { attributes, setAttributes } ) {
 		textRow( {
 			key: 'buttonText',
 			label: __( 'Move to basket text', 'sgs-blocks' ),
-			attrs: { base: 'buttonTextColour' },
+			attrs: {
+				base: 'buttonTextColour',
+				hover: 'buttonTextColourHover',
+			},
 			attributes,
 			setAttributes,
 		} ),

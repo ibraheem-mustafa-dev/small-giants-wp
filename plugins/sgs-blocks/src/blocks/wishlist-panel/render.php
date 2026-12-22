@@ -103,6 +103,11 @@ if ( '' !== $item_name_colour || '' !== $item_name_colour_gradient ) {
 	// `a` element's specificity).
 	$scoped_css[] = $root_sel . ' .sgs-wishlist-panel__row-name{color:var(--wp--preset--color--text);}';
 }
+// The name link's hover colour, over either resting colour above.
+$item_name_colour_hover = sgs_colour_value( (string) ( $attributes['itemNameColourHover'] ?? '' ) );
+if ( '' !== $item_name_colour_hover ) {
+	$scoped_css[] = sgs_hover_state_rules( $root_sel . ' .sgs-wishlist-panel__row-name', 'color:' . $item_name_colour_hover );
+}
 $scoped_css[] = sgs_text_states_css(
 	$root_sel . ' .sgs-wishlist-panel__row-price',
 	$attributes,
@@ -117,9 +122,10 @@ $scoped_css[] = sgs_fill_states_css(
 	array(
 		'base'     => 'buttonBackgroundColour',
 		'gradient' => 'buttonBackgroundColourGradient',
+		'hover'    => 'buttonBackgroundColourHover',
 	)
 );
-$scoped_css[] = sgs_text_states_css( $root_sel . ' .sgs-wishlist-panel__move-to-basket', $attributes, array( 'base' => 'buttonTextColour' ) );
+$scoped_css[] = sgs_text_states_css( $root_sel . ' .sgs-wishlist-panel__move-to-basket', $attributes, array( 'base' => 'buttonTextColour', 'hover' => 'buttonTextColourHover' ) );
 $scoped_css[] = sgs_text_states_css(
 	$root_sel . ' .sgs-wishlist-panel__remove, ' . $root_sel . ' .sgs-wishlist-panel__notify-toggle',
 	$attributes,

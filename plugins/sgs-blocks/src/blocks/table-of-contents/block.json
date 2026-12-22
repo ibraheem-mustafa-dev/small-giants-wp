@@ -134,6 +134,11 @@
 						"css:background-image": "linkColourGradient"
 					},
 					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "linkColourHover"
+							}
+						},
 						"current": {
 							"attrMap": {
 								"css:color": "activeLinkColour",
@@ -223,6 +228,11 @@
 		"linkColour": {
 			"type": "string",
 			"default": "text-muted"
+		},
+		"linkColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "The colour of the contents links on hover and keyboard focus. Empty keeps the resting colour (linkColour)."
 		},
 		"linkColourGradient": {
 			"type": "string",

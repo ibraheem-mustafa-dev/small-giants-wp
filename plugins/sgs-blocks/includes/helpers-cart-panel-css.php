@@ -155,6 +155,7 @@ function sgs_cart_panel_css( array $attributes, string $uid, bool $is_drawer ): 
 	$paints = array(
 		'panelCountColour'        => array( '.sgs-cart__panel-count', 'color' ),
 		'panelCloseColour'        => array( '.sgs-cart__panel-close', 'color' ),
+		'panelCloseBg'            => array( '.sgs-cart__panel-close', 'background-color' ),
 		'panelFooterBg'           => array( '.sgs-cart__panel-footer', 'background-color' ),
 		'panelEmptyColour'        => array( '.sgs-cart__panel-empty', 'color' ),
 		'emptyMessageColour'      => array( '.sgs-cart__panel-empty-message', 'color' ),
@@ -216,6 +217,24 @@ function sgs_cart_panel_css( array $attributes, string $uid, bool $is_drawer ): 
 	);
 	if ( $hover ) {
 		$css[] = sgs_hover_state_rules( $p . ' .sgs-cart__panel-checkout', implode( ';', $hover ) );
+	}
+
+	// The hover and keyboard-focus partners of the panel's controls: attribute => [ selectors, property ].
+	$hovers = array(
+		'emptyCtaColourHover'   => array( array( '.sgs-cart__panel-empty-cta' ), 'color' ),
+		'emptyCtaBgHover'       => array( array( '.sgs-cart__panel-empty-cta' ), 'background-color' ),
+		'emptyLinkColourHover'  => array( array( '.sgs-cart__panel-empty-link' ), 'color' ),
+		'panelCloseColourHover' => array( array( '.sgs-cart__panel-close' ), 'color' ),
+		'panelCloseBgHover'     => array( array( '.sgs-cart__panel-close' ), 'background-color' ),
+		'itemRemoveColourHover' => array( array( '.sgs-cart__item-remove--text' ), 'color' ),
+		'itemActionColourHover' => array( array( '.sgs-cart__item-save-for-later', '.sgs-cart__item-add-options' ), 'color' ),
+	);
+	foreach ( $hovers as $key => $target ) {
+		$value = $colour( $key );
+		if ( '' !== $value ) {
+			$selectors = implode( ',', array_map( static fn( string $sel ): string => $p . ' ' . $sel, $target[0] ) );
+			$css[]     = sgs_hover_state_rules( $selectors, $target[1] . ':' . $value );
+		}
 	}
 
 	// Per-device lengths (tier objects) and padding/margin boxes.

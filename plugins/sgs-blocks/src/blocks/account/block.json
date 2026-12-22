@@ -660,6 +660,13 @@
 						"attrMap": {
 							"css:color": "headerBackColour",
 							"css:border-width": "headerBackRuleWidth"
+						},
+						"states": {
+							"hover": {
+								"attrMap": {
+									"css:color": "headerBackColourHover"
+								}
+							}
 						}
 					},
 					"headerRule": {
@@ -3330,6 +3337,11 @@
 			},
 			"headerBackColour": {
 				"type": "string"
+			},
+			"headerBackColourHover": {
+				"type": "string",
+				"default": "",
+				"description": "The colour of the header back link on hover and keyboard focus. Empty keeps the resting colour (headerBackColour)."
 			},
 			"headerRuleColour": {
 				"type": "string"

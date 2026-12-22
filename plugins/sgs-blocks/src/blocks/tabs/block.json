@@ -168,6 +168,7 @@
 						},
 						"hover": {
 							"attrMap": {
+								"css:color": "tabTextColourHover",
 								"css:background-color": "tabHoverBgColour"
 							}
 						}
@@ -267,6 +268,11 @@
 		"tabTextColour": {
 			"type": "string",
 			"default": "text-muted"
+		},
+		"tabTextColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "The colour of the tab text on hover and keyboard focus. Empty keeps the resting colour (tabTextColour)."
 		},
 		"tabTextColourGradient": {
 			"type": "string",

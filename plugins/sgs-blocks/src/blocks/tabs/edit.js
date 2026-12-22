@@ -336,6 +336,13 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 									setAttributes( { tabTextColourGradient: val ?? '' } ),
 							},
 							{
+								key: 'hover',
+								label: __( 'Hover', 'sgs-blocks' ),
+								value: attributes.tabTextColourHover,
+								onChange: ( val ) => setAttributes( { tabTextColourHover: val ?? '' } ),
+								linked: true,
+							},
+							{
 								key: 'current',
 								label: __( 'Current', 'sgs-blocks' ),
 								value: tabActiveTextColour,

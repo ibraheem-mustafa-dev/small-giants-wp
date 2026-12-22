@@ -61,6 +61,7 @@ if ( ! function_exists( 'sgs_nav_drawer_chrome_extras_css' ) ) {
 				array(
 					'base'     => 'chromeLogoBoxBg',
 					'gradient' => 'chromeLogoBoxBgGradient',
+					'hover'    => 'chromeLogoBoxBgHover',
 				)
 			);
 			$decls = array_merge( $decls, $fill['normal'] );
@@ -77,6 +78,9 @@ if ( ! function_exists( 'sgs_nav_drawer_chrome_extras_css' ) ) {
 				$css .= $logo . '{' . implode( ';', $decls ) . ';}';
 			}
 			$css .= sgs_emit_tier_decls( $logo, array( 'tablet' => $logo_border['tablet'], 'mobile' => $logo_border['mobile'] ) );
+			if ( $fill['hover'] ) {
+				$css .= sgs_hover_state_rules( $logo, implode( ';', $fill['hover'] ) );
+			}
 		}
 
 		$css .= sgs_fill_states_css(

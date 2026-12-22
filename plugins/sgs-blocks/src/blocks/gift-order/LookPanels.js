@@ -205,8 +205,13 @@ function PaddingRow( { label, attr, attributes, setAttributes } ) {
  */
 export default function LookPanels( { attributes, setAttributes } ) {
 	const common = { attributes, setAttributes };
-	const fill = ( key, label, attr ) =>
-		fillRow( { key, label, attrs: { base: attr }, ...common } );
+	const fill = ( key, label, attr, hover ) =>
+		fillRow( {
+			key,
+			label,
+			attrs: { base: attr, ...( hover && { hover } ) },
+			...common,
+		} );
 	return (
 		<>
 			<PanelBody
@@ -276,7 +281,8 @@ export default function LookPanels( { attributes, setAttributes } ) {
 						fill(
 							'tile',
 							__( 'Tile background', 'sgs-blocks' ),
-							'giftTileBackground'
+							'giftTileBackground',
+							'giftTileBackgroundHover'
 						),
 						fill(
 							'tileSelected',

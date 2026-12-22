@@ -208,7 +208,7 @@ if ( ! function_exists( 'sgs_account_header_css' ) ) {
 		$css[]  = sgs_text_states_css( $root_sel . ' .sgs-account__header-intro', $attributes, array( 'base' => 'headerIntroColour' ) );
 		$css[]  = sgs_text_states_css( $root_sel . ' .sgs-account__header-meta', $attributes, array( 'base' => 'headerMetaColour' ) );
 		$css[]  = sgs_typography_css_rule( $attributes, 'headerBack', $root_sel . ' .sgs-account__header-back', '', false, false, $tiered );
-		$css[]  = sgs_text_states_css( $root_sel . ' .sgs-account__header-back', $attributes, array( 'base' => 'headerBackColour' ) );
+		$css[]  = sgs_text_states_css( $root_sel . ' .sgs-account__header-back', $attributes, array( 'base' => 'headerBackColour', 'hover' => 'headerBackColourHover' ) );
 		if ( '' !== (string) ( $attributes['headerLostSentIcon'] ?? '' ) ) {
 			$icon  = $root_sel . ' .sgs-account__header-mark .sgs-account__button-icon';
 			$css[] = sgs_emit_responsive_css(

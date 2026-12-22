@@ -270,6 +270,17 @@ if ( ! function_exists( 'sgs_accordion_filter_categories' ) ) {
 			$chip_border_css .= sgs_hover_state_rules( $root_sel . ' ' . $chip_sel, implode( ';', $chip_border['hover'] ), ':focus-visible' );
 		}
 
+		// The chip's hover and keyboard-focus colours. A pressed chip keeps its own.
+		$chip_hover = array_filter(
+			array(
+				'color'            => $colour( 'filterChipColourHover' ),
+				'background-color' => $colour( 'filterChipBackgroundHover' ),
+			)
+		);
+		foreach ( $chip_hover as $prop => $value ) {
+			$chip_border_css .= sgs_hover_state_rules( $root_sel . ' ' . $chip_sel . ':not([aria-pressed="true"])', $prop . ':' . $value );
+		}
+
 		// The chips (resting and selected) and the search box take the shared layered shadow; the selected chip also takes an offset
 		// through the individual `translate` property, so the chip's hover `transform` is untouched.
 		$resting_sh = sgs_shadow_decls(

@@ -58,8 +58,8 @@ function sgs_cart_qty_stepper_css( array $attributes, string $p ): array {
 	$sel = $p . ' .sgs-cart__item-stepper';
 	$css = array();
 
-	$css[] = sgs_text_states_css( $sel, $attributes, array( 'base' => 'itemQtyColour' ) );
-	$css[] = sgs_fill_states_css( $sel, $attributes, array( 'base' => 'itemQtyBg' ) );
+	$css[] = sgs_text_states_css( $sel, $attributes, array( 'base' => 'itemQtyColour', 'hover' => 'itemQtyColourHover' ) );
+	$css[] = sgs_fill_states_css( $sel, $attributes, array( 'base' => 'itemQtyBg', 'hover' => 'itemQtyBgHover' ) );
 
 	$border = sgs_border_element_decls(
 		$attributes,

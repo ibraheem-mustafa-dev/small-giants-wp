@@ -246,6 +246,11 @@ if ( ! empty( $tabs_style_engine_args ) ) {
 // the flat-colour box-shadow path below; '2px' stays the fallback so this is
 // byte-identical to before when unset.
 $tab_indicator_ring_width = '' !== $tab_indicator_thickness ? $tab_indicator_thickness : '2px';
+// A resting tab's hover and keyboard-focus text colour. The selected tab keeps its own.
+$tab_text_hover = sgs_colour_value( (string) ( $attributes['tabTextColourHover'] ?? '' ) );
+if ( '' !== $tab_text_hover ) {
+	$tabs_responsive_css .= sgs_hover_state_rules( "{$root_sel} .sgs-tabs__tab:not([aria-selected='true'])", 'color:' . $tab_text_hover );
+}
 if ( '' !== $tab_indicator_gradient ) {
 	$tabs_responsive_css .= sgs_border_gradient_css(
 		"{$root_sel} .sgs-tabs__tab:not([aria-selected='true'])",

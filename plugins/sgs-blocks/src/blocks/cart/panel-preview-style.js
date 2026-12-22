@@ -155,6 +155,7 @@ export function panelElementStyles( attributes, tier, palette ) {
 		},
 		close: {
 			color: colour( attributes.panelCloseColour ),
+			backgroundColor: colour( attributes.panelCloseBg ),
 			'--sgs-cart-editor-close-size': tierLengthPreview(
 				attributes.closeIconSize,
 				tier

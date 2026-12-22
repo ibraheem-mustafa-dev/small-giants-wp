@@ -284,6 +284,7 @@
 				}
 			},
 			"colourExemptions": {
+        "number": { "rule": "states", "reason": "The list number is the item's ::marker, a counter and not a control: nothing hovers it apart from the item, whose link colour has its own hover." },
 				"sibling-dim": {
 					"rule": "states",
 					"reason": "The row IS a pointer-driven state: its colour paints the OTHER items only while one item is hovered or keyboard-focused (a list-scoped :has() rule). There is no resting moment for it to differ from, so a separate Hover swatch would describe nothing."

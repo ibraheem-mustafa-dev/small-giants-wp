@@ -22,20 +22,41 @@ export default function buildPanelColourRows( {
 	}
 	const rows = [
 		[ 'panelCountColour', __( 'Panel heading count', 'sgs-blocks' ) ],
-		[ 'panelCloseColour', __( 'Panel close button', 'sgs-blocks' ) ],
+		[
+			'panelCloseColour',
+			__( 'Panel close button', 'sgs-blocks' ),
+			'panelCloseColourHover',
+		],
 		[
 			'panelHeadBorderColour',
 			__( 'Panel head divider', 'sgs-blocks' ),
 			'panelHeadBorderColourHover',
 		],
+		[
+			'panelCloseBg',
+			__( 'Panel close button background', 'sgs-blocks' ),
+			'panelCloseBgHover',
+		],
 		[ 'panelEmptyColour', __( 'Empty-cart text', 'sgs-blocks' ) ],
 		[ 'emptyMessageColour', __( 'Empty-cart message', 'sgs-blocks' ) ],
-		[ 'emptyCtaBg', __( 'Empty-cart button background', 'sgs-blocks' ) ],
-		[ 'emptyCtaColour', __( 'Empty-cart button text', 'sgs-blocks' ) ],
+		[
+			'emptyCtaBg',
+			__( 'Empty-cart button background', 'sgs-blocks' ),
+			'emptyCtaBgHover',
+		],
+		[
+			'emptyCtaColour',
+			__( 'Empty-cart button text', 'sgs-blocks' ),
+			'emptyCtaColourHover',
+		],
 		[ 'itemThumbBg', __( 'Item image background', 'sgs-blocks' ) ],
 		[ 'itemBrandColour', __( 'Item brand', 'sgs-blocks' ) ],
 		[ 'itemDetailColour', __( 'Item details', 'sgs-blocks' ) ],
-		[ 'itemActionColour', __( 'Save for later link', 'sgs-blocks' ) ],
+		[
+			'itemActionColour',
+			__( 'Save for later link', 'sgs-blocks' ),
+			'itemActionColourHover',
+		],
 		[
 			'itemActionBorderColour',
 			__( 'Save for later underline', 'sgs-blocks' ),
@@ -47,14 +68,20 @@ export default function buildPanelColourRows( {
 					[
 						'itemQtyBg',
 						__( 'Quantity stepper background', 'sgs-blocks' ),
+						'itemQtyBgHover',
 					],
 					[
 						'itemQtyColour',
 						__( 'Quantity stepper text', 'sgs-blocks' ),
+						'itemQtyColourHover',
 					],
 			  ]
 			: [] ),
-		[ 'itemRemoveColour', __( 'Remove link', 'sgs-blocks' ) ],
+		[
+			'itemRemoveColour',
+			__( 'Remove link', 'sgs-blocks' ),
+			'itemRemoveColourHover',
+		],
 		[
 			'itemRemoveBorderColour',
 			__( 'Remove link underline', 'sgs-blocks' ),
@@ -98,7 +125,11 @@ export default function buildPanelColourRows( {
 		],
 		[ 'panelNoteColour', __( 'Note under Checkout', 'sgs-blocks' ) ],
 		[ 'emptyBodyColour', __( 'Empty-cart line of text', 'sgs-blocks' ) ],
-		[ 'emptyLinkColour', __( 'Empty-cart text link', 'sgs-blocks' ) ],
+		[
+			'emptyLinkColour',
+			__( 'Empty-cart text link', 'sgs-blocks' ),
+			'emptyLinkColourHover',
+		],
 		...( attributes.panelGiftShow
 			? [
 					[ 'giftBoxBg', __( 'Gift box background', 'sgs-blocks' ) ],

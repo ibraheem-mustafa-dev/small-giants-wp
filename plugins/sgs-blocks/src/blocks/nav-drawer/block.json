@@ -269,6 +269,13 @@
 						"css:box-shadow": "chromeLogoBoxShadow",
 						"css:box-shadow-color": "chromeLogoBoxShadowColour"
 					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:background-color": "chromeLogoBoxBgHover"
+							}
+						}
+					},
 					"_note": "The optional logo in the chrome row: a `<picture>` art-directed per device from chromeLogoId/chromeLogoUrl and their Tablet/Mobile siblings (the sgs/responsive-logo pattern). It stays outside the generic image-controls path on purpose, per Spec 36 FR-36-6: a logo is a different image per device, not one image with fit and focal controls. chromeLogoShow hides it per device; chromeLogoLink links it home."
 				},
 				"chromeSlot": {
@@ -807,6 +814,11 @@
 			"type": "string",
 			"default": "",
 			"description": "Fill behind the top-row logo (a box around it). '' paints nothing."
+		},
+		"chromeLogoBoxBgHover": {
+			"type": "string",
+			"default": "",
+			"description": "The colour of the drawer logo box on hover and keyboard focus. Empty keeps the resting colour (chromeLogoBoxBg)."
 		},
 		"chromeLogoBoxBgGradient": {
 			"type": "string",

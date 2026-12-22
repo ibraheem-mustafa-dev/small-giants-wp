@@ -82,6 +82,13 @@
 					"attrMap": {
 						"css:color": "itemNameColour",
 						"css:color-gradient": "itemNameColourGradient"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "itemNameColourHover"
+							}
+						}
 					}
 				},
 				"price": {
@@ -108,6 +115,14 @@
 						"css:background-color": "buttonBackgroundColour",
 						"css:background-image": "buttonBackgroundColourGradient",
 						"css:color": "buttonTextColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:background-color": "buttonBackgroundColourHover",
+								"css:color": "buttonTextColourHover"
+							}
+						}
 					}
 				},
 				"link": {
@@ -392,6 +407,11 @@
 			"type": "string",
 			"default": ""
 		},
+		"itemNameColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "The colour of the saved item name link on hover and keyboard focus. Empty keeps the resting colour (itemNameColour)."
+		},
 		"itemNameColourGradient": {
 			"type": "string",
 			"default": "",
@@ -410,6 +430,11 @@
 			"type": "string",
 			"default": ""
 		},
+		"buttonBackgroundColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "The colour of the move to basket button ground on hover and keyboard focus. Empty keeps the resting colour (buttonBackgroundColour)."
+		},
 		"buttonBackgroundColourGradient": {
 			"type": "string",
 			"default": "",
@@ -418,6 +443,11 @@
 		"buttonTextColour": {
 			"type": "string",
 			"default": ""
+		},
+		"buttonTextColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "The colour of the move to basket button text on hover and keyboard focus. Empty keeps the resting colour (buttonTextColour)."
 		},
 		"linkColour": {
 			"type": "string",
