@@ -242,7 +242,7 @@ export async function readPage( browser, url, width, items, { settleMs = 1500, h
 						const [ x, y ] = [ Math.max( 0, Math.floor( box.x ) - 2 ), Math.max( 0, Math.floor( box.y ) - 2 ) ];
 						const clip = { x, y, width: Math.min( width, Math.ceil( box.x + box.w ) + 2 ) - x, height: Math.min( height, Math.ceil( box.y + box.h ) + 2 ) - y };
 						const draw = async () => page.evaluate( drawingInPage, [ ( await page.screenshot( { clip } ) ).toString( 'base64' ), { x: box.x - x, y: box.y - y, w: box.w, h: box.h } ] );
-						t.picture.drawing = await draw().catch( draw );
+						t.picture.drawing = await draw().catch( draw ).catch( draw );
 					}
 					await page.evaluate( unscrollInPage );
 				}

@@ -10,7 +10,7 @@ import { pathToFileURL } from 'url';
 import { readPage } from '../lib/ledger-page.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { mockCartOn } from '../lib/ledger-cart.mjs';
-import { visibleState, noticedMarkdown, drawnApart, RULE_BARE_LINK } from '../lib/sweep-visible.mjs';
+import { visibleState, noticedMarkdown, drawnApart, rankLedgerRows, RULE_BARE_LINK, RULE_SAME_LOOK } from '../lib/sweep-visible.mjs';
 
 const dir = fs.mkdtempSync( path.join( process.env.TEMP || os.tmpdir(), 'sweep-seen-' ) );
 let browser;
@@ -106,6 +106,12 @@ test( 'MUST FAIL: a drawing low in a scrolling panel is photographed where it st
 	const v = await state( panel( 'background:rgba(0,0,0,.4)', low( X ) ), panel( 'background:rgba(0,0,0,.4)', low( X, 900 ) ), open );
 	assert.deepEqual( props( v ).filter( ( p ) => 'drawing' === p ), [], JSON.stringify( v.rows ) );
 } );
+test( 'MUST FAIL: a picture with more ink than an argument list takes is still drawn', async () => {
+	const big = '<svg width="900" height="600" viewBox="0 0 9 6" style="display:block"><rect x="1" y="1" width="7" height="4" fill="#000"/></svg>';
+	const v = await state( big, big );
+	assert.equal( v.error, undefined );
+	none( v );
+} );
 test( 'another shape there is still a row, and the two shapes are far apart', async () => {
 	const v = await state( panel( 'background:rgba(0,0,0,.4)', low( X ) ), panel( 'background:rgba(0,0,0,.4)', low( O ) ), open );
 	assert.ok( props( v ).includes( 'drawing' ), JSON.stringify( v.rows ) );
@@ -162,4 +168,20 @@ test( 'MUST FAIL: one difference seen in two places is one row naming both, and 
 	const lines = md.split( '## Technical' )[ 0 ].split( '\n' ).filter( ( l ) => l.startsWith( '- ' ) );
 	assert.equal( lines.length, 2, md );
 	assert.match( lines[ 0 ], /\[375\/768\] \(also in drawer-menu, open\)$/ );
+} );
+
+// The ledger's own property rows of a state, beside what the pointer compare read of the control holding the element.
+const ledger = ( rows ) => ( { reads: [ { state: 'rest' } ], visible: { rest: { 1440: { looked: [ { x: 0, y: 0, w: 100, h: 40 } ], rows } } }, rows: [ { ref: 'a', part: '::after', property: 'background-color', state: 'hover', widths: [ 1440 ], draft: 'red', live: { value: 'none', box: { x: 2, y: 2, w: 96, h: 36 } } } ] } );
+test( 'MUST FAIL: a property of part of a control whose painted look matches is not noticed', () => {
+	assert.deepEqual( rankLedgerRows( ledger( [] ), [], 'header' ).technical.map( ( r ) => r.technical ), [ RULE_SAME_LOOK ] );
+} );
+test( 'it stays noticed where no control holding it was compared', () => {
+	const elsewhere = ledger( [] );
+	elsewhere.visible.rest[ 1440 ].looked = [ { x: 500, y: 0, w: 100, h: 40 } ];
+	assert.equal( rankLedgerRows( elsewhere, [], 'header' ).hover.length, 1 );
+} );
+test( 'MUST FAIL: only a control paired and read on both sides counts as compared', async () => {
+	const one = '<style>a:hover{color:#f00}</style><a href="#">Shop</a>';
+	assert.equal( ( await state( one, one ) ).looked.length, 1 );
+	assert.equal( ( await state( one, '<span>Shop</span>' ) ).looked.length, 0 );
 } );

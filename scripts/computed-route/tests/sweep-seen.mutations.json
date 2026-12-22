@@ -17,5 +17,7 @@
 	{ "file": "lib/sweep-visible.mjs", "find": "noticed.filter( ( r ) => ! r.outside ).forEach( ( r ) => push( r, rowKey( r ), noticedLine ) );", "replace": "noticed.filter( ( r ) => ! r.outside ).forEach( ( r ) => push( r, `${ r.surface }${ rowKey( r ) }`, noticedLine ) );", "why": "one difference is a row per surface" },
 	{ "file": "lib/ledger-cart.mjs", "find": "cartMock( later ? [] : n )", "replace": "cartMock( n )", "why": "a basket to be filled by the act is full at load" },
 	{ "file": "lib/sweep-visible.mjs", "find": "].filter( ( x ) => x.checkVisibility( { visibilityProperty: true } ) ).length", "replace": "].length", "why": "a hidden panel's controls stop the wrapper being read" },
-	{ "file": "lib/sweep-visible.mjs", "find": "el.children.length && el.textContent.trim().length <= 4 ?", "replace": "false ?", "why": "a changed count is new on one side only" }
+	{ "file": "lib/sweep-visible.mjs", "find": "el.children.length && el.textContent.trim().length <= 4 ?", "replace": "false ?", "why": "a changed count is new on one side only" },
+	{ "file": "lib/sweep-visible.mjs", "find": "element && comparedAsPainted( r, ledger, state, element )", "replace": "false", "why": "a part's property is noticed although the control looks the same" },
+	{ "file": "lib/sweep-visible.mjs", "find": ".some( ( c ) => holds( c, r.box ) ) ) );", "replace": ".some( ( c ) => true ) ) );", "why": "an element no control holds is hidden" }
 ]

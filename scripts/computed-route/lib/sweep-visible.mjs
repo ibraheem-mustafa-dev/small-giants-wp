@@ -100,7 +100,10 @@ export function collectInPage( { mode, root = null } ) {
 		return 'OPTION' === el.tagName ? '' : norm( [ ...el.childNodes ].filter( ( n ) => 3 === n.nodeType ).map( ( n ) => n.textContent ).join( ' ' ) );
 	};
 	// What an element says, for telling a changed one: a count's words may sit in a child of the element that paints it.
-	const said = ( el ) => ( el.children.length && el.textContent.trim().length <= 4 ? norm( el.textContent ) : ownText( el ) );
+	const said = ( el ) => {
+		const r = el.getBoundingClientRect();
+		return el.children.length && r.width <= 48 && r.height <= 48 && el.textContent.trim().length <= 4 ? norm( el.textContent ) : ownText( el );
+	};
 	const signature = ( el ) => {
 		const r = el.getBoundingClientRect();
 		return [ el.tagName, said( el ), Math.round( r.left ), Math.round( r.top ), Math.round( r.width ), Math.round( r.height ), getComputedStyle( el ).backgroundColor ].join( '|' );
@@ -616,10 +619,16 @@ export async function drawingInPage( [ shot, at ] ) {
 	const corners = [ 0, img.width - 1, img.width * ( img.height - 1 ), img.width * img.height - 1 ].map( ( i ) => all[ i ] );
 	let box = at;
 	if ( Math.max( ...corners ) - Math.min( ...corners ) < 8 ) {
-		const inked = all.map( ( v, i ) => ( Math.abs( v - corners[ 0 ] ) > 48 ? [ i % img.width, Math.floor( i / img.width ) ] : null ) ).filter( Boolean );
-		if ( inked.length ) {
-			const [ xs, ys ] = [ 0, 1 ].map( ( k ) => inked.map( ( p ) => p[ k ] ) );
-			box = { x: Math.min( ...xs ), y: Math.min( ...ys ), w: Math.max( ...xs ) - Math.min( ...xs ) + 1, h: Math.max( ...ys ) - Math.min( ...ys ) + 1 };
+		// A large picture holds more ink pixels than a spread argument list takes.
+		let [ x0, y0, x1, y1 ] = [ Infinity, Infinity, -1, -1 ];
+		for ( let i = 0; i < all.length; i++ ) {
+			if ( Math.abs( all[ i ] - corners[ 0 ] ) > 48 ) {
+				const [ x, y ] = [ i % img.width, Math.floor( i / img.width ) ];
+				[ x0, y0, x1, y1 ] = [ Math.min( x0, x ), Math.min( y0, y ), Math.max( x1, x ), Math.max( y1, y ) ];
+			}
+		}
+		if ( x1 >= 0 ) {
+			box = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
 		}
 	}
 	const [ w, h ] = [ Math.max( 1, Math.min( 48, Math.round( box.w ) ) ), Math.max( 1, Math.min( 48, Math.round( box.h ) ) ) ];
@@ -731,6 +740,7 @@ export const RULE_TAP_AREA = 'a tap area paints nothing (the control\'s own word
 export const RULE_MOCK_BASKET = 'the clone\'s basket is a mock (Item 1, £5.00), so its item words are not the draft\'s';
 export const RULE_BARE_LINK = 'a link one side wraps round content both sides draw, with no look of its own: what is seen matches, only what a press does differs';
 export const RULE_ANOTHER_LAYER = 'the same look drawn on another layer: what is painted in that place matches';
+export const RULE_SAME_LOOK = 'a hover, focus or pressed property of part of a control: what the control paints is compared in its own looks';
 export const RULE_FOCUS_RING = 'the universal focus ring (house rule)';
 export const RULE_COVERED = 'a press or focus read of an element under the open basket panel, which a visitor cannot reach';
 export const RULE_TRANSLATE = 'the same movement written as translate on one side and transform on the other';
@@ -738,7 +748,8 @@ export const RULE_TRANSLATE = 'the same movement written as translate on one sid
 // The differences of one state at one width. `draft` and `live` are collectInPage results ({ things, viewport }), `dim` { draft, live } dimFitInPage's,
 // `mock` true in a state whose clone basket is mocked. Rows: { type, what: 'missing' | 'extra' | 'differs', label, prop?, draft, live, box, technical? }.
 export function compareVisible( draft, live, { dim = null, mock = false } = {} ) {
-	const compared = ( more ) => echoes( { draft: df.length, live: lf.length, compared: pairs.length, ...more, rows: [ ...rows, ...( more.rows || [] ) ] } );
+	// `looked`: where the clone's controls stand whose looks were read on both sides, for the property rows of their parts.
+	const compared = ( more ) => echoes( { draft: df.length, live: lf.length, compared: pairs.length, looked: pairs.filter( ( [ d, l ] ) => 'control' === d.type && d.looks && l.looks ).map( ( [ , l ] ) => l.box ), ...more, rows: [ ...rows, ...( more.rows || [] ) ] } );
 	const [ df, lf ] = [ facetsOf( draft ), facetsOf( live ) ];
 	const { pairs, missing, extra } = pairFacets( df, lf );
 	const rows = [];
@@ -853,7 +864,7 @@ export function visibleState( reads, widths, { mock = false, lines = false } = {
 			return [ w, { error: 'the draft\'s basket lines could not be read, so the clone\'s basket does not hold them', uncompared: d.things.length } ];
 		}
 		const lookError = [ d, l ].flatMap( ( v ) => v.things ).find( ( t ) => t.lookError )?.lookError;
-		return [ w, { unhovered, ...( lookError ? { lookError } : {} ), ...compareVisible( d, l, { dim: { draft: d.dim, live: l.dim }, mock: mock && ! lines } ), things: { draft: d.things.length, live: l.things.length }, loose: { draft: loose( d ), live: loose( l ) }, outside: { draft: beyond( d ), live: beyond( l ) } } ];
+			return [ w, { unhovered, ...( lookError ? { lookError } : {} ), ...compareVisible( d, l, { dim: { draft: d.dim, live: l.dim }, mock: mock && ! lines } ), things: { draft: d.things.length, live: l.things.length }, loose: { draft: loose( d ), live: loose( l ) }, outside: { draft: beyond( d ), live: beyond( l ) } } ];
 	} ) );
 }
 
@@ -886,6 +897,16 @@ export function visibleCells( surface, ledger, widths ) {
 
 const ELEMENT_STATE = /(?:^| )(hover|focus|active)$/;
 const PAINT_KEY = /^(?:background|border|box-shadow|outline)/;
+// The properties whose change under a pointer, focus or press the pointer compare reads from what is painted.
+const LOOK_KEY = /^(?:color|background-color|border(?:-\w+)?-color|box-shadow|outline-color|text-decoration-color|transform|translate|padding-left)$/;
+const holds = ( a, b, by = 6 ) => b.x >= a.x - by && b.y >= a.y - by && b.x + b.w <= a.x + a.w + by && b.y + b.h <= a.y + a.h + by;
+// Whether an element-state row's element is part of a control both sides draw and both had their looks read (in the row's state, or in the first state,
+// which later ones leave a control to): the control's own rows then say every difference of what it paints.
+function comparedAsPainted( r, ledger, state ) {
+	const first = ledger.reads?.[ 0 ]?.state;
+	return !! r.box && LOOK_KEY.test( r.key ) && ( r.widths || [] ).some( ( w ) => [ state, first ].some( ( s ) => ( ledger.visible?.[ s ]?.[ w ]?.looked ?? [] ).some( ( c ) => holds( c, r.box ) ) ) );
+}
+
 const offsetOf = ( v ) => {
 	const s = String( v );
 	const m = /matrix\(\s*1,\s*0,\s*0,\s*1,\s*(-?[\d.]+),\s*(-?[\d.]+)\s*\)/.exec( s );
@@ -928,6 +949,8 @@ export function rankLedgerRows( ledger, divergences, surface ) {
 			out.technical.push( { ...r, technical: RULE_COVERED } );
 		} else if ( moved.has( r ) ) {
 			out.technical.push( { ...r, technical: RULE_TRANSLATE } );
+		} else if ( element && comparedAsPainted( r, ledger, state ) ) {
+			out.technical.push( { ...r, technical: RULE_SAME_LOOK } );
 		} else if ( element ) {
 			out.hover.push( r );
 		} else if ( PAINT_KEY.test( r.key ) && r.box && ( r.widths || [] ).every( ( w ) => {
