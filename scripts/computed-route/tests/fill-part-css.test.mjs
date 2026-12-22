@@ -8,6 +8,7 @@ import { unlessHidden, cssValue, iconRule, lineDrawn, needed, partCssWrites, par
 import fs from 'node:fs';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { ICON_MARK, cssLooksOf, iconMarkOf } from '../lib/fill-part-look.mjs';
+import { settingShows } from '../lib/fill-part-css.mjs';
 
 const W = [ 1440, 768, 375 ];
 const at = ( v ) => Object.fromEntries( W.map( ( w ) => [ w, v ] ) );
@@ -357,4 +358,16 @@ test( 'MUST FAIL: a look a placed setting paints is settled only where the node 
 	assert.equal( flatRun( { boxPadding: { desktop: { top: '5px', right: '5px', bottom: '5px', left: '5px' } } } ).unmapped.length, 0 );
 	assert.equal( flatRun( {} ).unmapped[ 0 ].code, 'setting-left-empty: boxPadding' );
 	assert.equal( flatRun( { boxPadding: { desktop: '9px' } } ).unmapped[ 0 ].code, 'setting-holds-another-value: boxPadding' );
+} );
+
+test( 'MUST FAIL: a setting left empty is settled where the shop read found it draws the draft, and stays a row where it does not', () => {
+	const of = ( statuses ) => partCssWrites( { looks: [ look( 'box', 'padding', { top: 5, right: 5, bottom: 5, left: 5 } ) ], statuses, nodes: [ { index: 0, name: 'sgs/account', parent: null, targets: [] } ], flat: [ { name: 'sgs/account', attributes: {} } ], refOf: () => 'r', reads: { widths: {} }, db: dbOf(), unmapped: [ { block: 'sgs/account', slot: 'box', property: 'padding', reason: 'part-look in: a look the draft element carries and no setting of its part holds' } ], sheet: () => [] } );
+	assert.equal( of( { 'sgs/account': { boxPadding: 'atDefault' } } ).unmapped.length, 0 );
+	assert.equal( of( { 'sgs/account': { boxPadding: 'unpaired' } } ).unmapped[ 0 ].code, 'setting-left-empty: boxPadding' );
+} );
+
+test( 'a letter spacing saved in ems shows the same draft pixels', () => {
+	assert.ok( settingShows( { property: 'letter-spacing', saved: 0.12, css: '1.56px', fontPx: 13 } ) );
+	assert.ok( ! settingShows( { property: 'letter-spacing', saved: 0.12, css: '2.6px', fontPx: 13 } ) );
+	assert.ok( ! settingShows( { property: 'padding', saved: 0.12, css: '1.56px', fontPx: 13 } ) );
 } );

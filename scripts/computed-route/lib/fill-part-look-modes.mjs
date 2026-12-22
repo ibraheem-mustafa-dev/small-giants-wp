@@ -318,7 +318,7 @@ export const settingDeclared = ( db ) => ( block, attr ) => !! db.prepare( 'SELE
 // surface is written.
 export async function partLookModeWrites( o ) {
 	const wanted = partLookSurfacesFor( { locators: o.locators ?? readLocators(), template: o.entry?.target?.template ?? null, nodes: o.nodes, surfaceKey: o.surfaceKey ?? null } );
-	const empty = { writes: [], unmapped: [], notes: [], siteOptions: [], kept: [], lost: [], placed: {}, cssLooks: [], layouts: [], entrances: [], signedIn: null, signedOut: null, surfaces: wanted.map( ( w ) => w.surface ) };
+	const empty = { writes: [], unmapped: [], notes: [], siteOptions: [], kept: [], lost: [], placed: {}, cssLooks: [], statuses: {}, layouts: [], entrances: [], signedIn: null, signedOut: null, surfaces: wanted.map( ( w ) => w.surface ) };
 	if ( ! wanted.length || o.entry?.noDraft ) {
 		return empty;
 	}
@@ -342,6 +342,9 @@ export async function partLookModeWrites( o ) {
 		return [ w.surface, { node: w.node, located: s.located, sizes: Object.fromEntries( ( s.build?.noSetting || [] ).filter( ( n ) => 'font-size' === n.property && 'rest' === ( n.state ?? 'rest' ) ).map( ( n ) => [ n.part, n.draft ] ) ) } ];
 	} ) );
 	const cssLooks = ok.filter( ( w ) => ! w.cross ).flatMap( ( w ) => ( report.surfaces?.[ w.surface ]?.cssLooks || [] ).map( ( l ) => ( { surface: w.surface, ...l } ) ) );
+	// Why the shop read wrote or left each setting of a block (lib/fill-part-look.mjs `settings`), for the Custom CSS writer.
+	const statuses = {};
+	ok.filter( ( w ) => ! w.cross ).forEach( ( w ) => Object.entries( report.surfaces?.[ w.surface ]?.build?.settings || {} ).forEach( ( [ attr, s ] ) => ( ( statuses[ w.block ] ??= {} )[ attr ] ??= s.code ) ) );
 	// The arrangements a block's own parts take from the draft (lib/fill-part-layout.mjs), for the same writer.
 	const layouts = ok.filter( ( w ) => ! w.cross && report.surfaces?.[ w.surface ]?.partLayout?.rules?.length ).map( ( w ) => ( { surface: w.surface, block: report.surfaces[ w.surface ].block, rules: report.surfaces[ w.surface ].partLayout.rules } ) );
 	// The draft elements a block's motion parts were read from (lib/part-look-entrance.mjs), for the entrances Fill's motion step writes.
@@ -351,7 +354,7 @@ export async function partLookModeWrites( o ) {
 	const signedKey = Object.keys( report.surfaces || {} ).find( ( s ) => locators.surfaces[ s ]?.signedIn );
 	const signedIn = report.surfaces?.[ signedKey ]?.located ?? null;
 	const signedOut = report.surfaces?.[ locators.surfaces[ signedKey ]?.entryOf ]?.located ?? null;
-	return { ...got, placed, cssLooks, layouts, entrances, signedIn, signedOut, siteOptions: got.siteOptions, notes: [ ...refused.map( ( f ) => `part-look refused ${ f }` ), ...( report.notes || [] ).map( ( n ) => `part-look ${ n }` ), ...layoutNotes, ...got.notes ], surfaces: empty.surfaces };
+	return { ...got, placed, cssLooks, statuses, layouts, entrances, signedIn, signedOut, siteOptions: got.siteOptions, notes: [ ...refused.map( ( f ) => `part-look refused ${ f }` ), ...( report.notes || [] ).map( ( n ) => `part-look ${ n }` ), ...layoutNotes, ...got.notes ], surfaces: empty.surfaces };
 }
 
 // The notes of a Fill run that say part-look's draft read failed (a surface's settings decided from no read, or none written): a run says so on

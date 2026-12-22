@@ -352,5 +352,17 @@
 		"find": "return /::|\\([^)]*,/.test( sel ) || places.includes( root ) ? null : places.join( ', & ' );",
 		"replace": "return /::|\\([^)]*,/.test( sel ) || places.includes( root ) ? null : places[ 0 ];",
 		"why": "only the first place of a part is ruled"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "'atDefault' === statuses[ block ]?.[ n ]",
+		"replace": "false",
+		"why": "the shop read's default verdict is ignored"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "if ( 'letter-spacing' === property && fontPx &&",
+		"replace": "if ( fontPx &&",
+		"why": "ems are read on any property"
 	}
 ]

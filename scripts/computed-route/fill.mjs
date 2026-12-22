@@ -716,7 +716,7 @@ export async function fillSurface( o ) {
 		// The looks of the parts a block prints itself that no setting holds (an account's order page), on the part's own class
 		// (lib/fill-part-css.mjs), and the signed-in width of a page whose signed-out view is narrower (lib/fill-signed-in-width.mjs).
 		const signedWidth = signedInWidthWrites( { signedIn: partModes.signedIn, signedOut: partModes.signedOut, nodes, flat, refOf } );
-		const partCss = partCssWrites( { looks: partModes.cssLooks.filter( ( l ) => ! partHover.taken.has( l ) ), layouts: partModes.layouts, nodes, flat, refOf, reads, db, snapshot, unmapped: result.unmapped, cap: PAGE_CAP_BYTES - residual.bytes - Buffer.byteLength( signedWidth.gaps.map( ( g ) => g.css ).join( '' ) ) } );
+		const partCss = partCssWrites( { looks: partModes.cssLooks.filter( ( l ) => ! partHover.taken.has( l ) ), layouts: partModes.layouts, statuses: partModes.statuses, nodes, flat, refOf, reads, db, snapshot, unmapped: result.unmapped, cap: PAGE_CAP_BYTES - residual.bytes - Buffer.byteLength( signedWidth.gaps.map( ( g ) => g.css ).join( '' ) ) } );
 		result.writes.push( ...partCss.writes, ...signedWidth.writes );
 		result.settled.push( ...passSettled( result.unmapped, partCss.unmapped, PASS_PART_CSS, partCss.answered ) );
 		result.unmapped = partCss.unmapped;

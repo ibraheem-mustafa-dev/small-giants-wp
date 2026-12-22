@@ -163,7 +163,7 @@ const holders = ( db, block, cls, parts, props ) => {
 
 // Whether a setting's saved value shows the draft's text `css` of `property` at the widest width: a colour by the palette, a font by its
 // family slug, a box by its desktop sides, a number with or without its unit.
-export function settingShows( { property, saved, css, snapshot = null } ) {
+export function settingShows( { property, saved, css, snapshot = null, fontPx = null } ) {
 	if ( undefined === saved || null === saved || '' === saved || undefined === css ) {
 		return false;
 	}
@@ -178,12 +178,16 @@ export function settingShows( { property, saved, css, snapshot = null } ) {
 		const shade = slugColourOf( snapshot, saved ) ?? saved;
 		return sameText( 'object' === typeof shade ? toHex( shade ) : shade, css );
 	}
+	// A letter spacing is saved in ems of the part's own text size.
+	if ( 'letter-spacing' === property && fontPx && Math.abs( Number( saved ) * fontPx - parseFloat( css ) ) < 0.05 ) {
+		return true;
+	}
 	return sameLength( saved, css );
 }
 const sameLength = ( saved, css ) => sameText( String( saved ).replace( /px$/, '' ), String( css ).replace( /px$/, '' ) );
 
 // The outcomes of a declined look that leave nothing to write: the block already paints what the draft draws. Its row is settled, not unmapped.
-export const DECLINED_EQUAL = { 'equal-to-block': 'the block already paints the draft value there', 'no-line': 'the draft draws no line there for this border look to belong to', 'a-setting-already-holds-it': 'a setting that paints it already holds the draft value', 'written-through-another-part': 'another part drawn by the same element wrote it' };
+export const DECLINED_EQUAL = { 'equal-to-block': 'the block already paints the draft value there', 'no-line': 'the draft draws no line there for this border look to belong to', 'a-setting-already-holds-it': 'a setting that paints it already holds the draft value', 'written-through-another-part': 'another part drawn by the same element wrote it', 'the-setting-default-shows-it': 'the setting that paints it draws the draft value left empty' };
 
 // The properties the block's placed settings paint at rest on a class, and through the settings of the named parts.
 const placedOn = ( db, block, cls ) => new Set( db.prepare( "SELECT props FROM setting_placements WHERE block_slug = ? AND part = ? AND state = ''" ).all( block, cls ).flatMap( ( r ) => JSON.parse( r.props ) ) );
@@ -319,7 +323,7 @@ export function layoutProps( { sel, css } ) {
 // looks: [ { surface, block, part, selector (the named live selector or null), property, draft: { width: value }, conflicts, beyond } ]
 // (lib/fill-part-look-modes.mjs `cssLooks`). layouts: [ { surface, block, rules: [ { sel, css: { width: { property: value } } } ] } ] (`layouts`, from
 // lib/fill-part-layout.mjs), written after the looks and under the same cap. Returns { writes, unmapped, answered, gaps, rules, notes, bytes }.
-export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads, db, snapshot = null, unmapped, cap = Infinity, sheet = sheetOf, markup = ( block ) => markupOf( REPO, block.split( '/' ).pop() ) } ) {
+export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat, refOf, reads, db, snapshot = null, unmapped, cap = Infinity, sheet = sheetOf, markup = ( block ) => markupOf( REPO, block.split( '/' ).pop() ) } ) {
 	const out = { writes: [], unmapped, answered: [], gaps: [], rules: [], notes: [], bytes: 0 };
 	const byBlock = new Map();
 	looks.forEach( ( l ) => byBlock.set( l.block, [ ...( byBlock.get( l.block ) || [] ), l ] ) );
@@ -339,6 +343,7 @@ export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads,
 		const rec = recs[ 0 ];
 		const node = flat[ rec.index ];
 		const roots = textRound( { rec, nodes, reads } );
+		const statedOn = ( cls ) => ( cls ? stated( sheet( block ), cls ) : {} );
 		const taken = new Map();
 		const decls = new Map();
 		const narrower = new Map();
@@ -388,8 +393,13 @@ export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads,
 			if ( ( COVERS[ look.property ] || [ look.property ] ).some( ( p ) => held.has( p ) ) ) {
 				const names = holders( db, block, look.beyond || look.like ? null : cls, look.like ? [ look.part ] : look.beyond ? twins : [ look.part, ...( look.shares || [] ) ], COVERS[ look.property ] || [ look.property ] );
 				const saved = names.split( ', ' ).map( ( n ) => node.attributes?.[ n ] ).filter( ( v ) => undefined !== v && '' !== v );
-				const shown = saved.some( ( v ) => settingShows( { property: look.property, saved: v, css: values[ 1440 ] ?? Object.values( values ).at( -1 ), snapshot } ) );
-				decline( look, shown ? 'a-setting-already-holds-it' : saved.length ? 'setting-holds-another-value' : 'setting-left-empty', names );
+				const fontPx = parseFloat( list.find( ( l ) => l.part === look.part && 'font-size' === l.property )?.draft?.[ 1440 ] ?? statedOn( cls )[ 'font-size' ] ?? roots?.[ 1440 ]?.[ 'font-size' ] ) || null;
+				const shown = saved.some( ( v ) => settingShows( { property: look.property, saved: v, css: values[ 1440 ] ?? Object.values( values ).at( -1 ), snapshot, fontPx } ) );
+				// Left empty, the setting shows the draft where the shop read found its own element drawing the block's default (`atDefault`), or
+				// where the look is no more than what the block already paints.
+				const own = statedOn( cls );
+				const atDefault = () => names.split( ', ' ).some( ( n ) => 'atDefault' === statuses[ block ]?.[ n ] ) || ! lineDrawn( { property: look.property, looks: list.filter( ( l ) => !! l.beyond === !! look.beyond ), part: look.part, widthHeld: false, own } ) || ! needed( { property: look.property, values, own, roots, apart: look.apart } );
+				decline( look, shown ? 'a-setting-already-holds-it' : saved.length ? 'setting-holds-another-value' : atDefault() ? 'the-setting-default-shows-it' : 'setting-left-empty', names );
 				continue;
 			}
 			// Two parts read from one draft element (a card that is also its one line of words): the box is the part's whose settings paint a box,
