@@ -52,5 +52,71 @@
 		"find": "all === all ? clip : null",
 		"replace": "all !== null ? clip : null",
 		"why": "a box that moves elsewhere on the page is not looked at"
+	},
+	{
+		"file": "lib/leftovers-visible.mjs",
+		"find": "if ( blocks.length && ! blocks.includes( want[ ref ] ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a node on another block is judged"
+	},
+	{
+		"file": "lib/leftovers-visible.mjs",
+		"find": "if ( ! want[ ref ] ) {",
+		"replace": "if ( false ) {",
+		"why": "a node the tree does not write is judged"
+	},
+	{
+		"file": "lib/leftovers-visible.mjs",
+		"find": "return 'not comparable';",
+		"replace": "return 'visible';",
+		"why": "another structure is judged visible"
+	},
+	{
+		"file": "lib/leftovers-paint.mjs",
+		"find": "const other = tree ? await otherStructure( page, tree ) : null;",
+		"replace": "const other = null;",
+		"why": "the reader judges rows against another page"
+	},
+	{
+		"file": "lib/leftovers-visible.mjs",
+		"find": "return ! timings.length || timedAs(",
+		"replace": "return timedAs(",
+		"why": "a state that changes nothing is timed"
+	},
+	{
+		"file": "lib/leftovers-visible.mjs",
+		"find": "const channel = ( p ) => ( MOVEMENT.includes( p ) ? 'transform' : p );",
+		"replace": "const channel = ( p ) => p;",
+		"why": "translate is no transform"
+	},
+	{
+		"file": "lib/leftovers-visible.mjs",
+		"find": "const curve = ( v ) => ( EASINGS[ v ] ?? v )",
+		"replace": "const curve = ( v ) => v",
+		"why": "a named curve differs from its bezier"
+	},
+	{
+		"file": "lib/leftovers-visible.mjs",
+		"find": "return timings.every( ( t ) => names.some( ( n ) => covers( n, t.property ) ) === t.duration > 0 );",
+		"replace": "return true;",
+		"why": "any property list matches"
+	},
+	{
+		"file": "lib/leftovers-visible.mjs",
+		"find": "return t.duration ? wanted[ 0 ] === t[ field ] : 'duration' === field && 0 === wanted[ 0 ];",
+		"replace": "return true;",
+		"why": "any timing matches"
+	},
+	{
+		"file": "lib/leftovers-visible.mjs",
+		"find": "return timings.filter( ( t ) => t.listed ).every( ( t ) => {",
+		"replace": "return timings.every( ( t ) => {",
+		"why": "an unlisted change is timed by the duration row"
+	},
+	{
+		"file": "lib/leftovers-paint.mjs",
+		"find": "painted = true;\n\t\t} else if ( got ) {",
+		"replace": "painted = false;\n\t\t} else if ( got ) {",
+		"why": "a part the page does not print is still left over"
 	}
 ]

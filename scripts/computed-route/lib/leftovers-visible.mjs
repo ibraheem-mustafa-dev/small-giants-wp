@@ -2,7 +2,10 @@
 // on the built element in the browser only, at each read width, and the page is compared pixel for pixel with itself: a display that lays
 // out the same boxes, a stroke width on a shape with no stroke or a colour on a box with no text paints nothing different. A transition
 // paints nothing at rest, so it is judged by the page's own rules: seen only where some state rule of the element declares a property.
-// The answer is 'invisible' only where every width that draws the element was compared; an element drawn at none is 'unjudged'.
+// A transition is judged by what the element does under the pointer and under focus: which of its looks change, and how long and on
+// what curve each takes, whatever property carries it (a `translate` for the draft's `transform`).
+// The answer is 'invisible' only where every width that draws the element was compared; an element drawn at none is 'unjudged'. A page
+// built from another structure than the row's Fill run (otherStructure) is judged not at all: its node classes name other elements.
 export const VISIBLE_WIDTHS = [ 1440, 768, 375 ];
 
 // Properties a screenshot cannot show and no rule of the page decides: they stay visible.
@@ -11,14 +14,14 @@ const TIMING = /^transition(-|$)/;
 const STILL = '*, *::before, *::after { animation-play-state: paused !important; transition: none !important; caret-color: transparent !important; }';
 const MARK = 'data-sgs-visible';
 
-// Whether a state of the element can change anything its transition eases: a rule of the page whose selector names a state (a pseudo
-// class, an ARIA or open attribute, an `is-` or `--active` class), matches the element with the state left out, and declares a property
+// Whether a state a script sets on the element can change anything its transition eases: a rule of the page whose selector names one
+// (an ARIA or open attribute, an `is-` or `--active` class), matches the element with the state left out, and declares a property
 // the transition covers. A sheet that cannot be read counts as one that does.
 const stateChanges = ( { q } ) => {
 	const el = document.querySelector( q );
 	const listed = getComputedStyle( el ).transitionProperty.split( ',' ).map( ( p ) => p.trim() );
 	const covers = ( p ) => ! p.startsWith( 'transition' ) && ( listed.includes( 'all' ) || listed.some( ( l ) => p === l || p.startsWith( `${ l }-` ) ) );
-	const STATE = /:(hover|focus-visible|focus-within|focus|active|checked|target)\b|\[(aria-[a-z]+|open|data-state)[^\]]*\]|\.is-[\w-]+|\.[\w-]+--(active|open|selected|current|pressed|expanded)/g;
+	const STATE = /:(checked|target)\b|\[(aria-[a-z]+|open|data-state)[^\]]*\]|\.is-[\w-]+|\.[\w-]+--(active|open|selected|current|pressed|expanded)/g;
 	const walk = ( rules ) => [ ...rules ].some( ( r ) => {
 		if ( r.selectorText && r.selectorText.match( STATE ) ) {
 			const hit = r.selectorText.split( /,(?![^(]*\))/ ).filter( ( s ) => s.match( STATE ) ).some( ( s ) => {
@@ -43,6 +46,166 @@ const stateChanges = ( { q } ) => {
 		}
 	} );
 };
+
+const blockClass = ( name ) => `wp-block-${ String( name ).replace( /^core\//, '' ).replace( '/', '-' ) }`;
+
+// Each node class a Filled tree writes (`cr-ref-<surface>-<i>`) and the class its block prints.
+export function nodeBlocks( tree ) {
+	const out = {};
+	const walk = ( n ) => {
+		if ( Array.isArray( n ) ) {
+			return n.forEach( walk );
+		}
+		const ref = /\bcr-ref-[\w-]+-\d+\b/.exec( n?.attributes?.className ?? '' )?.[ 0 ];
+		if ( ref && n.name ) {
+			out[ ref ] = blockClass( n.name );
+		}
+		n && 'object' === typeof n && Object.values( n ).forEach( ( v ) => v && 'object' === typeof v && walk( v ) );
+	};
+	walk( tree );
+	return out;
+}
+
+// Why the page was not built from the tree (a node class on another block, or one the tree does not write), or null. A node the page does
+// not print says nothing: its row is simply not found.
+export async function otherStructure( page, tree ) {
+	const want = nodeBlocks( tree );
+	const surfaces = [ ...new Set( Object.keys( want ).map( ( r ) => r.replace( /-\d+$/, '' ) ) ) ];
+	return page.evaluate( ( { want, surfaces } ) => {
+		const seen = new Map();
+		for ( const el of document.querySelectorAll( '[class*="cr-ref-"]' ) ) {
+			for ( const ref of [ ...el.classList ].filter( ( c ) => surfaces.includes( c.replace( /-\d+$/, '' ) ) ) ) {
+				const blocks = seen.get( ref ) ?? seen.set( ref, [] ).get( ref );
+				blocks.push( ...[ ...el.classList ].filter( ( c ) => c.startsWith( 'wp-block-' ) ) );
+			}
+		}
+		for ( const [ ref, blocks ] of seen ) {
+			if ( ! want[ ref ] ) {
+				return `the page prints ${ ref }, which the Fill run's tree does not write`;
+			}
+			if ( blocks.length && ! blocks.includes( want[ ref ] ) ) {
+				return `${ ref } is ${ blocks[ 0 ] } on the page and ${ want[ ref ] } in the Fill run's tree`;
+			}
+		}
+		return null;
+	}, { want, surfaces } );
+}
+
+// The looks a state can change, and the channel a visitor sees each as.
+const LOOKS = [ 'translate', 'rotate', 'scale', 'transform', 'opacity', 'color', 'fill', 'stroke', 'background-color', 'background-image', 'background-position', 'background-size', 'border-top-color', 'border-bottom-color', 'border-left-color', 'border-right-color', 'border-top-width', 'border-bottom-width', 'border-left-width', 'box-shadow', 'filter', 'backdrop-filter', 'text-decoration-color', 'text-decoration-line', 'text-underline-offset', 'width', 'height', 'max-height', 'padding-left', 'padding-top', 'margin-left', 'letter-spacing', 'gap', 'border-top-left-radius', 'left', 'top', 'right', 'visibility', 'clip-path', 'grid-template-rows' ];
+const MOVEMENT = [ 'translate', 'rotate', 'scale', 'transform' ];
+const EASINGS = { ease: 'cubic-bezier(0.25, 0.1, 0.25, 1)', 'ease-in': 'cubic-bezier(0.42, 0, 1, 1)', 'ease-out': 'cubic-bezier(0, 0, 0.58, 1)', 'ease-in-out': 'cubic-bezier(0.42, 0, 0.58, 1)', linear: 'cubic-bezier(0, 0, 1, 1)' };
+const list = ( v ) => String( v ).split( /,(?![^(]*\))/ ).map( ( x ) => x.trim() );
+const seconds = ( v ) => ( /ms$/.test( v ) ? parseFloat( v ) / 1000 : parseFloat( v ) );
+const curve = ( v ) => ( EASINGS[ v ] ?? v ).replace( /\s+/g, '' ).replace( /(^|[(,-])0\./g, '$1.' );
+const channel = ( p ) => ( MOVEMENT.includes( p ) ? 'transform' : p );
+const covers = ( listed, p ) => 'all' === listed || channel( listed ) === p || p.startsWith( `${ listed }-` ) || ( 'border-color' === listed && /^border-.*-color$/.test( p ) ) || ( 'border-width' === listed && /^border-.*-width$/.test( p ) ) || ( 'border-radius' === listed && p.includes( 'radius' ) );
+
+// Every drawn box of the element (itself, what is inside it, its pseudo-elements): its looks and its transition lists.
+const looks = ( { q, names } ) => {
+	const root = document.querySelector( q );
+	const els = [ root, ...root.querySelectorAll( '*' ) ].slice( 0, 30 );
+	return els.flatMap( ( el, i ) => [ null, '::before', '::after' ].map( ( pseudo ) => {
+		const s = getComputedStyle( el, pseudo );
+		if ( pseudo && [ 'none', 'normal' ].includes( s.content ) ) {
+			return null;
+		}
+		const props = [ ...names, ...s.transitionProperty.split( ',' ).map( ( p ) => p.trim() ).filter( ( p ) => p.startsWith( '--' ) ) ];
+		return { key: `${ i }${ pseudo ?? '' }`, parent: els.indexOf( el.parentElement ), values: Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ).trim() ] ) ), lists: [ s.transitionProperty, s.transitionDuration, s.transitionDelay, s.transitionTimingFunction ] };
+	} ).filter( Boolean ) );
+};
+
+// What the pointer and focus change on the element, and how each change is timed: [ { property, duration, delay, easing } ], one per
+// changed look (the movement properties are one look, `transform`). Forced through the DevTools protocol, so a hidden element is read too.
+export async function stateTimings( page, q ) {
+	const cdp = await page.context().newCDPSession( page );
+	const out = new Map();
+	try {
+		await cdp.send( 'DOM.enable' );
+		await cdp.send( 'CSS.enable' );
+		const { root } = await cdp.send( 'DOM.getDocument', { depth: -1 } );
+		const parents = new Map();
+		const walk = ( n ) => ( n.children || [] ).forEach( ( c ) => parents.set( c.nodeId, n ) && walk( c ) );
+		walk( root );
+		const { nodeId } = await cdp.send( 'DOM.querySelector', { nodeId: root.nodeId, selector: q } );
+		const chain = [ nodeId ];
+		for ( let p = parents.get( nodeId ); p && 1 === p.nodeType; p = parents.get( p.nodeId ) ) {
+			chain.push( p.nodeId );
+		}
+		const force = async ( mode, on ) => {
+			for ( const [ i, id ] of chain.entries() ) {
+				const classes = 'hover' === mode ? [ 'hover' ] : ( i ? [ 'focus-within' ] : [ 'focus', 'focus-visible', 'focus-within' ] );
+				await cdp.send( 'CSS.forcePseudoState', { nodeId: id, forcedPseudoClasses: on ? classes : [] } );
+			}
+		};
+		const read = () => page.evaluate( looks, { q, names: LOOKS } );
+		for ( const mode of [ 'hover', 'focus' ] ) {
+			const held = await page.addStyleTag( { content: STILL } );
+			const rest = new Map( ( await read() ).map( ( r ) => [ r.key, r ] ) );
+			await force( mode, true );
+			const after = new Map( ( await read() ).map( ( r ) => [ r.key, r ] ) );
+			await held.evaluate( ( el ) => el.remove() );
+			const timed = new Map( ( await read() ).map( ( r ) => [ r.key, r ] ) );
+			await force( mode, false );
+			const changed = ( key, p ) => rest.has( key ) && after.has( key ) && rest.get( key ).values[ p ] !== after.get( key ).values[ p ];
+			for ( const [ key, r ] of rest ) {
+				for ( const p of Object.keys( r.values ) ) {
+					// A change the box only inherits is its parent's, and a border colour with no line paints nothing.
+					const side = /^border-(\w+)-color$/.exec( p )?.[ 1 ];
+					if ( p.startsWith( '--' ) || ! changed( key, p ) || ( /^(color|fill|stroke|letter-spacing|visibility)$/.test( p ) && r.parent >= 0 && changed( String( r.parent ), p ) ) || ( side && 0 === parseFloat( after.get( key ).values[ `border-${ side }-width` ] ) ) ) {
+						continue;
+					}
+					const [ names, durations, delays, curves ] = ( timed.get( key )?.lists ?? r.lists ).map( list );
+					let at = names.findLastIndex( ( n ) => covers( n, channel( p ) ) || covers( n, p ) );
+					// Movement a custom property drives is timed by that property's entry.
+					at = at < 0 ? names.findIndex( ( n ) => n.startsWith( '--' ) && changed( key, n ) ) : at;
+					const duration = at < 0 ? 0 : seconds( durations[ at % durations.length ] );
+					const timing = { property: channel( p ), listed: at >= 0, duration, delay: duration ? seconds( delays[ at % delays.length ] ) : 0, easing: duration ? curve( curves[ at % curves.length ] ) : '' };
+					const id = `${ key } ${ timing.property }`;
+					( ! out.get( id )?.duration ) && out.set( id, timing );
+				}
+			}
+		}
+	} finally {
+		await cdp.detach();
+	}
+	return [ ...out.values() ];
+}
+
+// Whether every change the element makes is already timed as the draft's value says. null where the value cannot be compared.
+export function timedAs( property, draft, timings ) {
+	let value = draft;
+	try {
+		value = JSON.parse( draft );
+	} catch {}
+	if ( value && ! Array.isArray( value ) && 'object' === typeof value ) {
+		value = value[ 1440 ] ?? Object.values( value )[ 0 ];
+	}
+	const field = { 'transition-duration': 'duration', 'transition-delay': 'delay', 'transition-timing-function': 'easing' }[ property ];
+	if ( 'transition-property' === property && 'string' === typeof value ) {
+		const names = list( value );
+		return timings.every( ( t ) => names.some( ( n ) => covers( n, t.property ) ) === t.duration > 0 );
+	}
+	if ( ! field || null === value || undefined === value ) {
+		return null;
+	}
+	const form = ( v ) => ( 'easing' === field ? curve( v ) : seconds( v ) );
+	const entries = Array.isArray( value ) ? value : [ { properties: null, value: String( value ) } ];
+	// A look the element does not list is the transition-property row's to say.
+	return timings.filter( ( t ) => t.listed ).every( ( t ) => {
+		const entry = entries.find( ( e ) => ! e.properties || e.properties.some( ( n ) => covers( n, t.property ) ) );
+		if ( ! entry ) {
+			return true;
+		}
+		const wanted = [ ...new Set( list( entry.value ).map( form ) ) ];
+		// A list of differing values names no one change's timing.
+		if ( wanted.length > 1 ) {
+			return false;
+		}
+		// A change with no duration is instant whatever its curve or delay.
+		return t.duration ? wanted[ 0 ] === t[ field ] : 'duration' === field && 0 === wanted[ 0 ];
+	} );
+}
 
 const drawn = ( { q } ) => {
 	const el = document.querySelector( q );
@@ -118,12 +281,22 @@ const steady = async ( page, clip = null ) => {
 
 // page: a Playwright page on the built surface. row: { property, part }; q: the selector that found the element; textAt( width ): the
 // draft's value at a width as CSS text, or null where the draft has none there. Leaves the page as it found it (the 1440 viewport).
-export async function visibility( page, { q, pseudo = null, property, textAt, widths = VISIBLE_WIDTHS } ) {
+export async function visibility( page, { q, pseudo = null, property, textAt, raw = null, tree = null, widths = VISIBLE_WIDTHS } ) {
+	if ( tree && await otherStructure( page, tree ) ) {
+		return 'not comparable';
+	}
 	if ( INTERACTION.test( property ) ) {
 		return 'visible';
 	}
 	if ( TIMING.test( property ) ) {
-		return ( await page.evaluate( stateChanges, { q } ) ) ? 'visible' : 'invisible';
+		if ( ! ( await page.evaluate( drawn, { q } ) ) && ! ( await page.$( q ) ) ) {
+			return 'unjudged';
+		}
+		if ( await page.evaluate( stateChanges, { q } ) ) {
+			return 'visible';
+		}
+		const timings = await stateTimings( page, q );
+		return ! timings.length || timedAs( property, raw ?? textAt( widths[ 0 ] ), timings ) ? 'invisible' : 'visible';
 	}
 	const size = page.viewportSize();
 	await page.evaluate( freeze );

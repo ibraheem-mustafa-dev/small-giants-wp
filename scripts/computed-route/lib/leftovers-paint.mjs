@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadChromium } from './fill-read.mjs';
 import { cssValue } from './fill-part-css.mjs';
-import { visibility } from './leftovers-visible.mjs';
+import { otherStructure, visibility } from './leftovers-visible.mjs';
 import { parseColour, toHex } from './normalise.mjs';
 
 const BOX = /^(padding|margin|border-width|border-style|border-color|border-radius)$/;
@@ -115,12 +115,17 @@ const readIn = ( { selectors, pseudo, property, sideProp } ) => {
 export const rowAsk = ( l, q, pseudo ) => {
 	const hides = 'presence' === l.property;
 	const textAt = hides ? () => ( /hidden/.test( l.value ) ? 'none' : null ) : ( width ) => draftText( l, width );
-	return { q, pseudo, property: hides ? 'display' : l.property, textAt };
+	return { q, pseudo, property: hides ? 'display' : l.property, textAt, raw: l.value };
 };
 
 // The open leftovers the page does not already paint, less those whose draft value would paint nothing different
-// (lib/leftovers-visible.mjs). page: a Playwright page on the built surface at 1440.
-export async function unpainted( page, open, liveSelectors = {} ) {
+// (lib/leftovers-visible.mjs). page: a Playwright page on the built surface at 1440. tree: the Fill run's Filled tree; on a page built
+// from another structure no row is judged, and each stays open naming why (`notComparable`).
+export async function unpainted( page, open, liveSelectors = {}, tree = null ) {
+	const other = tree ? await otherStructure( page, tree ) : null;
+	if ( other ) {
+		return open.map( ( l ) => ( { ...l, notComparable: other } ) );
+	}
 	const left = [];
 	for ( const l of open ) {
 		const state = 'block-default-state' === l.cause ? /on (hover|focus)/.exec( l.detail ?? '' )?.[ 1 ] : null;
@@ -140,6 +145,9 @@ export async function unpainted( page, open, liveSelectors = {} ) {
 				await page.mouse.move( 0, 0 );
 				await target.evaluate( ( el ) => el.blur?.() );
 			} catch {}
+		} else if ( ! got && 'presence' === l.property && /hidden/.test( l.value ) && selectors.length && l.part && await page.$( `.${ l.node }` ) ) {
+			// The draft hides a part the built node does not print: it is hidden.
+			painted = true;
 		} else if ( got ) {
 			painted = shows( l.property, draft, got.value, got.font ) || 'invisible' === await visibility( page, rowAsk( l, got.q, pseudo ) );
 		}
@@ -154,6 +162,11 @@ export function liveSelectorsIn( dir ) {
 	return fs.existsSync( file ) ? Object.assign( {}, ...Object.values( JSON.parse( fs.readFileSync( file, 'utf8' ) ).surfaces ).map( ( s ) => s.liveSelectors || {} ) ) : {};
 }
 
+const filledTree = ( dir ) => {
+	const file = path.join( dir, 'filled.tree.json' );
+	return fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : null;
+};
+
 // A reader of built pages: check( url, open, dir ) returns the leftovers of the page at `url` it does not paint; close() ends it.
 export async function builtReader( { load = loadChromium } = {} ) {
 	const { chromium } = await load();
@@ -163,7 +176,7 @@ export async function builtReader( { load = loadChromium } = {} ) {
 			const page = await browser.newPage( { viewport: { width: 1440, height: 900 } } );
 			try {
 				const answer = await page.goto( url, { waitUntil: 'load', timeout: 60000 } );
-				return ! answer || answer.ok() ? await unpainted( page, open, liveSelectorsIn( dir ) ) : open;
+				return ! answer || answer.ok() ? await unpainted( page, open, liveSelectorsIn( dir ), filledTree( dir ) ) : open;
 			} finally {
 				await page.close();
 			}

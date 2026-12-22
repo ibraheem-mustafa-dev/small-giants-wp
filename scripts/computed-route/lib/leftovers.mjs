@@ -141,7 +141,9 @@ export function checkRun( dir, { states = null, db = null, accepted = loadAccept
 export function leftoverDetail( open ) {
 	const by = {};
 	open.forEach( ( l ) => ( by[ l.cause ] = ( by[ l.cause ] || 0 ) + 1 ) );
-	return `${ open.length } leftover(s) (${ Object.entries( by ).sort( ( a, b ) => b[ 1 ] - a[ 1 ] ).map( ( [ c, n ] ) => `${ c } ${ n }` ).join( ', ' ) }); first: ${ leftoverLine( open[ 0 ] ) }`;
+	const apart = open.filter( ( l ) => l.notComparable );
+	const refused = apart.length ? `${ apart.length } not comparable: page built from another structure (${ apart[ 0 ].notComparable }); ` : '';
+	return `${ refused }${ open.length } leftover(s) (${ Object.entries( by ).sort( ( a, b ) => b[ 1 ] - a[ 1 ] ).map( ( [ c, n ] ) => `${ c } ${ n }` ).join( ', ' ) }); first: ${ leftoverLine( open[ 0 ] ) }`;
 }
 
 // One cause table row per cause and existing level: { cause, stage, existing, count, surfaces: { name: n }, examples }.
