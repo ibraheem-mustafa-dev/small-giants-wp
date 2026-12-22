@@ -576,6 +576,14 @@ if ( visible ) {
 		}
 	}
 }
+// An opener the clone has no control of the same name for was opened on the draft only: the two sides are not in one state, so nothing of it is
+// compared. Where the draft's press drew nothing of its own it was a link, not an opener.
+for ( const sr of stateReads.filter( ( x ) => visible && null === x.st.livePath ) ) {
+	for ( const [ w, v ] of Object.entries( visible[ sr.st.name ] ) ) {
+		const drew = ( sr.reads[ w ].draft.__visible?.things || [] ).some( ( t ) => ! t.outside );
+		visible[ sr.st.name ][ w ] = drew && ! v.error ? { error: 'the clone has no control named like the draft\'s, so the state was opened on the draft only', uncompared: v.things.draft } : { skipped: 'the draft\'s control of this name opens nothing on the surface and the clone has none that does' };
+	}
+}
 parts.targets.length && notes.push( `parts: ${ sameLook } rows of a draft element that is several parts were folded (a look one of the parts draws as the draft does is drawn; else one row); ${ byOrder } words, kinds, widths and places of repeated parts were left out (the two forms order their fields differently)` );
 holders.size && notes.push( `${ holders.size } blocks the route added hold compared parts of the draft's region, so they are no rows of their own: ${ [ ...holders ].join( ', ' ) }` );
 // The state the unpaired draft elements and the per-width counts below are read from: the first.

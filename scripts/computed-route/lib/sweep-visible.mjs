@@ -177,7 +177,9 @@ export function collectInPage( { mode, root = null, pxTol } ) {
 		const bg = rgba( s.backgroundColor );
 		// A gradient sized to nothing (an underline waiting to grow) paints nothing.
 		const unsized = s.backgroundSize.split( ',' ).every( ( x ) => x.trim().split( ' ' ).some( ( v ) => 0 === parseFloat( v ) ) );
-		const image = 'none' === s.backgroundImage || unsized ? '' : s.backgroundImage.replace( /url\("[^"]*\/([^"/]+)"\)/g, 'url($1)' ).slice( 0, 160 );
+		// Nor does one whose every colour is clear.
+		const clear = /gradient\(/.test( s.backgroundImage ) && ! /url\(/.test( s.backgroundImage ) && ( s.backgroundImage.match( /(?:rgba?|color|oklab|oklch|lab|lch|hsla?)\([^()]*\)/g ) ?? [ 'x' ] ).every( ( c ) => /(?:,|\/)\s*0\)$/.test( c ) );
+		const image = 'none' === s.backgroundImage || unsized || clear ? '' : s.backgroundImage.replace( /url\("[^"]*\/([^"/]+)"\)/g, 'url($1)' ).slice( 0, 160 );
 		const shadow = 'none' === s.boxShadow ? '' : s.boxShadow;
 		const borders = [ 'Top', 'Right', 'Bottom', 'Left' ].map( ( side ) => {
 			const w = parseFloat( s[ `border${ side }Width` ] );
@@ -994,6 +996,8 @@ export function visibleCells( surface, ledger, widths ) {
 				cells.push( { ...cell, status: 'not-applicable', reason: 'the state cannot be reached on the draft' } );
 			} else if ( ! v ) {
 				cells.push( { ...cell, status: 'missing', reason: `what a visitor sees in this state was not compared (the ledger ran without --visible); ${ pw.draftShown ?? 0 } paired targets are all that was read` } );
+			} else if ( v.skipped ) {
+				cells.push( { ...cell, status: 'not-applicable', reason: v.skipped } );
 			} else if ( v.error ) {
 				cells.push( { ...cell, status: 'missing', reason: `${ v.uncompared } shown elements were not compared: ${ v.error }` } );
 			} else if ( OPENING_STATE.test( rd.state ) && ! v.things.draft && ! v.things.live ) {

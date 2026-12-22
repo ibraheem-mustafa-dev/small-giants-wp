@@ -10,7 +10,7 @@ import { pathToFileURL } from 'url';
 import { readPage, UnreadError } from '../lib/ledger-page.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { mockCartOn } from '../lib/ledger-cart.mjs';
-import { visibleState, noticedMarkdown, drawnApart, rankLedgerRows, RULE_BARE_LINK, RULE_SAME_LOOK, RULE_PLACEHOLDER, RULE_CREDIT, RULE_SPLIT_TOGGLE, RULE_CLOSE_CROSS } from '../lib/sweep-visible.mjs';
+import { visibleState, visibleCells, noticedMarkdown, drawnApart, rankLedgerRows, RULE_BARE_LINK, RULE_SAME_LOOK, RULE_PLACEHOLDER, RULE_CREDIT, RULE_SPLIT_TOGGLE, RULE_CLOSE_CROSS } from '../lib/sweep-visible.mjs';
 
 const dir = fs.mkdtempSync( path.join( process.env.TEMP || os.tmpdir(), 'sweep-seen-' ) );
 let browser;
@@ -346,4 +346,16 @@ test( 'MUST FAIL: an icon with more air in its box but the same drawn shape is t
 } );
 test( 'a smaller drawing is still a size row', async () => {
 	assert.ok( props( await state( glyph( 20, 16 ), glyph( 20, 11 ) ) ).some( ( p ) => [ 'size', 'drawing' ].includes( p ) ) );
+} );
+
+const veil = ( stop ) => `<div style="margin:20px;width:100px;height:40px;background-image:linear-gradient(rgba(0,0,0,0),${ stop })">Panel</div>`;
+test( 'MUST FAIL: a gradient of clear colours paints nothing, and one with a colour is still a row', async () => {
+	const bare = '<div style="margin:20px;width:100px;height:40px">Panel</div>';
+	none( await state( bare, veil( 'rgba(0,0,0,0)' ) ) );
+	assert.ok( props( await state( bare, veil( 'rgba(0,0,0,.5)' ) ) ).includes( 'extra fill' ) );
+} );
+test( 'MUST FAIL: a state with no clone opener that drew nothing is not applicable', () => {
+	const ledgerOf = ( v ) => ( { reads: [ { state: 'expand-1', widths: [ 375 ], perWidth: { 375: {} } } ], visible: { 'expand-1': { 375: v } } } );
+	assert.equal( visibleCells( 's', ledgerOf( { skipped: 'opens nothing' } ), [ 375 ] )[ 0 ].status, 'not-applicable' );
+	assert.equal( visibleCells( 's', ledgerOf( { error: 'x', uncompared: 3 } ), [ 375 ] )[ 0 ].status, 'missing' );
 } );
