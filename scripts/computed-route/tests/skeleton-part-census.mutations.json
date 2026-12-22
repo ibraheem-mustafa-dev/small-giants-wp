@@ -85,8 +85,8 @@
 	},
 	{
 		"file": "lib/skeleton-part-census.mjs",
-		"find": "before[ surface ] = savedPairing( file );\n\t\t\tconst r = await run();",
-		"replace": "const r = await run();\n\t\t\tbefore[ surface ] = savedPairing( file );",
+		"find": "before[ surface ] = savedPairing( file );\n\t\t\tconst slots = savedSlots( file );\n\t\t\tconst r = await run();",
+		"replace": "const slots = savedSlots( file );\n\t\t\tconst r = await run();\n\t\t\tbefore[ surface ] = savedPairing( file );",
 		"why": "the earlier count is read after it is replaced"
 	},
 	{
@@ -97,8 +97,8 @@
 	},
 	{
 		"file": "lib/skeleton-part-census.mjs",
-		"find": "} catch {\n\t\treturn null;",
-		"replace": "} catch ( e ) {\n\t\tthrow e;",
+		"find": "?? null;\n\t} catch {\n\t\treturn null;",
+		"replace": "?? null;\n\t} catch ( e ) {\n\t\tthrow e;",
 		"why": "an unreadable proposal stops the run"
 	}
 ]

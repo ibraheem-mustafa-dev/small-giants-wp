@@ -82,23 +82,49 @@ export function savedPairing( file ) {
 	}
 }
 
+// The slots a saved skeleton holds (the file beside proposal file `file`), one `<block> <slot>` per node that holds it, or null
+// (no skeleton yet, or one that cannot be read).
+export function savedSlots( file ) {
+	const walk = ( n, out ) => {
+		Object.keys( n?.draftSlots || {} ).forEach( ( slot ) => out.push( `${ n.name } ${ slot }` ) );
+		Object.values( n && 'object' === typeof n ? n : {} ).forEach( ( v ) => v && 'object' === typeof v && walk( v, out ) );
+		return out;
+	};
+	try {
+		return walk( JSON.parse( fs.readFileSync( file.replace( /\.proposal\.json$/, '.skeleton.json' ), 'utf8' ) ), [] );
+	} catch {
+		return null;
+	}
+}
+
+// The line naming the slots a surface's last skeleton read that this one does not, or null. A slot no longer read means the
+// settings at it are no longer taken from the draft, so the clone shows the block's default look there.
+export function lostSlotsLine( { surface, before, after } ) {
+	const left = ( after || [] ).reduce( ( m, s ) => m.set( s, ( m.get( s ) || 0 ) + 1 ), new Map() );
+	const lost = before && after ? before.filter( ( s ) => ! ( left.get( s ) > 0 && left.set( s, left.get( s ) - 1 ) ) ) : [];
+	return lost.length ? `slots lost ${ surface }: the last skeleton read ${ lost.length } this one does not: ${ lost.join( '; ' ) }` : null;
+}
+
 // What a site run keeps to say its line. propose( surface, file, run ): runs a surface's proposal, which replaces the saved one at
 // `file`, and keeps both records (read from the file: a run's proposals are made on another thread); resolves to what `run` does. lines( dir ): the run's line, then the whole client's count from the
 // proposals saved in `dir` where that is more surfaces than the run proposed.
 export function pairingWatch( client ) {
 	const now = {};
 	const before = {};
+	const lost = {};
 	return {
 		async propose( surface, file, run ) {
 			before[ surface ] = savedPairing( file );
+			const slots = savedSlots( file );
 			const r = await run();
+			lost[ surface ] = lostSlotsLine( { surface, before: slots, after: savedSlots( file ) } );
 			now[ surface ] = savedPairing( file );
 			return r;
 		},
 		lines( dir ) {
 			const line = pairingLine( { client, now, before } );
 			const saved = line && fs.existsSync( dir ) ? fs.readdirSync( dir ).filter( ( f ) => f.endsWith( '.proposal.json' ) ).map( ( f ) => savedPairing( path.join( dir, f ) ) ).filter( Boolean ) : [];
-			return [ line, saved.length > Object.keys( now ).length ? `parts not paired ${ client }, every surface proposed so far: ${ saved.reduce( ( n, x ) => n + x.unpaired.length, 0 ) } on ${ saved.length } surfaces` : null ].filter( Boolean );
+			return [ ...Object.values( lost ), line, saved.length > Object.keys( now ).length ? `parts not paired ${ client }, every surface proposed so far: ${ saved.reduce( ( n, x ) => n + x.unpaired.length, 0 ) } on ${ saved.length } surfaces` : null ].filter( Boolean );
 		},
 	};
 }

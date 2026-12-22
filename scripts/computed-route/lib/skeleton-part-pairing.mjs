@@ -82,6 +82,17 @@ export const templateOf = ( path ) => String( path ?? '' ).replace( NTH, ':nth-o
 export function typedSlots( settings ) {
 	return new Set( Object.values( settings || {} ).filter( ( st ) => ( ! st?.state || 'current' === st.state ) && paintedProps( st ).some( ( p ) => TYPE_PROPS.has( p ) ) ).flatMap( ( st ) => [ st.slot, ...( st.slots || [] ) ] ).filter( Boolean ).map( templateOf ) );
 }
+// The slots a setting paints by inheritance: its record's `reaches` (the parts under its first slot that take the inherited
+// property and do not paint it themselves), read under each of its slots, as each repeated item draws the same parts.
+// elements: the look's paint, whose paths are the parts that exist.
+export function reachedSlots( entry, elements = {} ) {
+	const from = entry?.slot;
+	if ( 'string' !== typeof from || ! entry.reaches?.length ) {
+		return [];
+	}
+	const under = entry.reaches.filter( ( r ) => r !== from && ( '' === from || r.startsWith( `${ from } > ` ) ) ).map( ( r ) => r.slice( from.length ) );
+	return [ ...new Set( [ from, ...( entry.slots || [] ) ].flatMap( ( slot ) => under.map( ( tail ) => ( '' === slot ? tail : `${ slot }${ tail }` ) ) ) ) ].filter( ( path ) => path in elements );
+}
 const levelOf = ( path ) => ( String( path ?? '' ).match( NTH ) || [] ).length;
 const px = ( v ) => {
 	const n = parseFloat( v );
@@ -958,7 +969,23 @@ function pairCore( { host, absorbed = [], beside = [], kids, isNode = () => fals
 			}
 		}
 		const painted = new Set( [ ...slotLooks.values() ].flatMap( ( x ) => [ ...x ] ) );
-		if ( null === looks ? ! shown.size : ! looks.some( ( l ) => painted.has( l ) ) ) {
+		const unreached = () => ( null === looks ? ! shown.size : ! looks.some( ( l ) => painted.has( l ) ) );
+		// Words take their colour and type from the parts round them, so a words part none of whose own settings paints the element
+		// (a menu row's name, typed by the row's link) is painted by the settings that reach it by inheritance, and is read at its slot.
+		const inherit = () => {
+			if ( ! ALNUM.test( String( e.words ?? '' ) ) ) {
+				return false;
+			}
+			for ( const [ , s ] of settings.filter( ( [ , x ] ) => ! x.state || 'current' === x.state ) ) {
+				for ( const slot of reachedSlots( s, elements ).filter( ( sl ) => ! sl.includes( '::' ) && members.includes( templateOf( sl ) ) ) ) {
+					const set = slotLooks.get( slot ) ?? slotLooks.set( slot, new Set() ).get( slot );
+					looksOfEntry( s, model.parts.get( templateOf( slot ) )?.tag ?? '' ).forEach( ( look ) => ( set.add( look ), painted.add( look ) ) );
+					showsAnElement( s ) && shown.add( slot );
+				}
+			}
+			return ! unreached();
+		};
+		if ( unreached() ) {
 			// A part switch of the block draws the look of another element on this part (a circle round each trailing icon is the
 			// caret's own box): the element is that look element's, read at its calibrated slots for this item.
 			const via = null === looks ? null : switchPaint( g, looks );
@@ -992,8 +1019,10 @@ function pairCore( { host, absorbed = [], beside = [], kids, isNode = () => fals
 				out.siblings.push( { key: e.key, part: g.head, slot: twin[ 0 ], settings: [ ...new Set( via.named.get( twin[ 0 ] ) || [] ) ], looks, readBy: twin[ 1 ].key } );
 				continue;
 			}
-			out.unpainted.push( { key: e.key, part: g.head, looks } );
-			continue;
+			if ( ! inherit() ) {
+				out.unpainted.push( { key: e.key, part: g.head, looks } );
+				continue;
+			}
 		}
 		const placed = placeSlots( e, [ ...slotLooks.keys() ].sort() );
 		if ( placed.length ) {

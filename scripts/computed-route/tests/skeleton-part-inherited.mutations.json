@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "if ( ! inherit() ) {",
+		"replace": "if ( true ) {",
+		"why": "a part painted by inheritance is left unpainted"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "if ( ! ALNUM.test( String( e.words ?? '' ) ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a box with no words is read through inheritance"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "settings.filter( ( [ , x ] ) => ! x.state || 'current' === x.state ) ) {",
+		"replace": "settings ) {",
+		"why": "a state setting reaches a part"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "[ from, ...( entry.slots || [] ) ].flatMap",
+		"replace": "[ from ].flatMap",
+		"why": "only the first slot's reach is read"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": ".filter( ( path ) => path in elements );",
+		"replace": ".filter( Boolean );",
+		"why": "a part the look lacks is read"
+	},
+	{
+		"file": "lib/skeleton-part-census.mjs",
+		"find": "! ( left.get( s ) > 0 && left.set( s, left.get( s ) - 1 ) )",
+		"replace": "! left.get( s )",
+		"why": "a second node's lost slot goes unsaid"
+	},
+	{
+		"file": "lib/skeleton-part-census.mjs",
+		"find": "lost[ surface ] = lostSlotsLine( { surface, before: slots, after: savedSlots( file ) } );",
+		"replace": "",
+		"why": "a run never says what it lost"
+	}
+]
