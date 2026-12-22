@@ -44,5 +44,6 @@
 	{ "file": "lib/ledger-page.mjs", "find": "return await Promise.race( [ work, new Promise( ( _, reject ) => ( timer = setTimeout( () => reject( new UnreadError( `no answer after ${ Math.round( ms / 1000 ) } s: ${ what }` ) ), ms ) ) ) ] );", "replace": "return await work;", "why": "a hung read is waited for" },
 	{ "file": "lib/ledger-page.mjs", "find": "if ( unfonted.length ) {", "replace": "if ( false ) {", "why": "a stand-in font is read" },
 	{ "file": "lib/sweep-visible.mjs", "find": "const plain = ( t ) => String( t ).replace( /[\\u2018\\u2019]/g, \"'\" )", "replace": "const plain = ( t ) => String( t )", "why": "a curly apostrophe is another word" },
-	{ "file": "lib/sweep-visible.mjs", "find": "'none' === s.backgroundImage || unsized ? ''", "replace": "'none' === s.backgroundImage ? ''", "why": "a gradient with no height is a ground" }
+	{ "file": "lib/sweep-visible.mjs", "find": "'none' === s.backgroundImage || unsized ? ''", "replace": "'none' === s.backgroundImage ? ''", "why": "a gradient with no height is a ground" },
+	{"file": "lib/sweep-visible.mjs", "find": "if ( placed && icon( d ) && icon( l ) ) {", "replace": "if ( false ) {", "why": "an icon is measured by its box"}
 ]

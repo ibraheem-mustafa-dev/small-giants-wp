@@ -653,6 +653,8 @@ export async function drawingInPage( [ shot, at ] ) {
 	const all = grey( whole.getImageData( 0, 0, img.width, img.height ).data, img.width * img.height );
 	const corners = [ 0, img.width - 1, img.width * ( img.height - 1 ), img.width * img.height - 1 ].map( ( i ) => all[ i ] );
 	let box = at;
+	// What the drawing itself covers, where a flat ground lets it be told from the box round it.
+	let ink = null;
 	if ( Math.max( ...corners ) - Math.min( ...corners ) < 8 ) {
 		// A large picture holds more ink pixels than a spread argument list takes.
 		let [ x0, y0, x1, y1 ] = [ Infinity, Infinity, -1, -1 ];
@@ -664,6 +666,7 @@ export async function drawingInPage( [ shot, at ] ) {
 		}
 		if ( x1 >= 0 ) {
 			box = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+			ink = { w: box.w, h: box.h };
 		}
 	}
 	const [ w, h ] = [ Math.max( 1, Math.min( 48, Math.round( box.w ) ) ), Math.max( 1, Math.min( 48, Math.round( box.h ) ) ) ];
@@ -671,7 +674,7 @@ export async function drawingInPage( [ shot, at ] ) {
 	g.drawImage( img, box.x, box.y, box.w, box.h, 0, 0, w, h );
 	const l = grey( g.getImageData( 0, 0, w, h ).data, w * h );
 	const [ lo, hi ] = [ Math.min( ...l ), Math.max( ...l ) ];
-	return hi - lo < 24 ? null : { w, h, px: l.map( ( v ) => Math.round( ( ( v - lo ) / ( hi - lo ) ) * 100 ) / 100 ) };
+	return hi - lo < 24 ? null : { w, h, ...( ink ? { ink } : {} ), px: l.map( ( v ) => Math.round( ( ( v - lo ) / ( hi - lo ) ) * 100 ) / 100 ) };
 }
 
 // The differences of one paired facet: [ { prop, draft, live } ].
@@ -688,7 +691,12 @@ export function facetDiffs( d, l ) {
 		add( 'position', `${ d.box.x },${ d.box.y }`, `${ l.box.x },${ l.box.y }` );
 	}
 	const length = 'line' === d.type ? ( 'across' === d.side ? 'w' : 'h' ) : null;
-	if ( placed && ( length ? Math.abs( d.box[ length ] - l.box[ length ] ) > size : ( Math.abs( d.box.w - l.box.w ) > size || ( 'words' !== d.type && Math.abs( d.box.h - l.box.h ) > size ) ) ) ) {
+	// An icon is the size of what it draws, not of the box round it: one drawing with more air in its box is the same picture.
+	const icon = ( f ) => 'picture' === f.type && f.box.w <= 48 && f.box.h <= 48 && f.drawing?.ink;
+	const sameInk = icon( d ) && icon( l ) && Math.abs( d.drawing.ink.w - l.drawing.ink.w ) <= size && Math.abs( d.drawing.ink.h - l.drawing.ink.h ) <= size;
+	if ( placed && icon( d ) && icon( l ) ) {
+		sameInk || add( 'size', `${ d.drawing.ink.w }x${ d.drawing.ink.h } drawn`, `${ l.drawing.ink.w }x${ l.drawing.ink.h } drawn` );
+	} else if ( placed && ( length ? Math.abs( d.box[ length ] - l.box[ length ] ) > size : ( Math.abs( d.box.w - l.box.w ) > size || ( 'words' !== d.type && Math.abs( d.box.h - l.box.h ) > size ) ) ) ) {
 		add( 'size', `${ d.box.w }x${ d.box.h }`, `${ l.box.w }x${ l.box.h }` );
 	}
 	if ( 'words' === d.type ) {

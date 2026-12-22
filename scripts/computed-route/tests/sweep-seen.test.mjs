@@ -338,3 +338,12 @@ test( 'MUST FAIL: a gradient with no height paints nothing, at rest or under the
 test( 'an underline that grows is still a row', async () => {
 	assert.ok( props( await state( '<a href="#" style="display:inline-block;margin:20px;color:#000;padding:8px">Pilot</a>', rule( '0% 2px', '100% 2px' ) ) ).some( ( p ) => /^hover/.test( p ) ) );
 } );
+
+// One drawing (a disc) in two files: one with air round it in its frame, one without.
+const glyph = ( box, ink ) => `<img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='${ box }' height='${ box }'><circle cx='${ box / 2 }' cy='${ box / 2 }' r='${ ink / 2 }' fill='black'/></svg>" style="display:block;margin:${ 30 - box / 2 }px">`;
+test( 'MUST FAIL: an icon with more air in its box but the same drawn shape is the same size', async () => {
+	none( await state( glyph( 20, 16 ), glyph( 16, 16 ) ) );
+} );
+test( 'a smaller drawing is still a size row', async () => {
+	assert.ok( props( await state( glyph( 20, 16 ), glyph( 20, 11 ) ) ).some( ( p ) => [ 'size', 'drawing' ].includes( p ) ) );
+} );
