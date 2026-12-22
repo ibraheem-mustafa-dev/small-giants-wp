@@ -588,5 +588,38 @@
     },
     "reason": "the topic buttons wrap onto a new line on a narrow screen, where the draft slides one row off the edge",
     "decided": "2026-12-19 Bean"
+  },
+  {
+    "id": "D-36",
+    "scope": "header drawer",
+    "node": "sgs/button",
+    "state": "active",
+    "property": "transform",
+    "surfaces": [
+      "header",
+      "drawer-menu"
+    ],
+    "expected": {
+      "rule": "draft-flaw"
+    },
+    "reason": "the draft hard-codes a 2px press on the drawer's Sign in and Create account buttons and its three contact tiles (Contact, email, Instagram) (SiteHeader.dc.html style-active translate(2px,2px)), where its own Button component presses by --mm-press, 3px: a draft inconsistency, not a design choice, so live takes the button style's 3px press and the draft's 2px is not copied",
+    "decided": "2026-12-21 (Bean left the choice to the session)"
+  },
+  {
+    "id": "D-37",
+    "scope": "product card",
+    "node": "sgs/product-card",
+    "state": "active",
+    "property": "transform",
+    "surfaces": [
+      "shop",
+      "home",
+      "product"
+    ],
+    "expected": {
+      "rule": "draft-flaw"
+    },
+    "reason": "the draft hard-codes a 2px press on the product card's button (ProductCard.dc.html style-active translate(2px,2px)), where its own Button component presses by --mm-press, 3px: a draft inconsistency, not a design choice, so live takes the button style's 3px press and the draft's 2px is not copied",
+    "decided": "2026-12-21 (Bean left the choice to the session)"
   }
 ]
