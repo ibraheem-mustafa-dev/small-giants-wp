@@ -47,6 +47,7 @@ import { recordIndexFor } from './lib/apply-records.mjs';
 import { loadSkeleton, panelIds } from './lib/apply-skeleton.mjs';
 import { motionTools } from './lib/apply-drawer-core.mjs';
 import { loadSurfaces, withSkeleton } from './lib/apply-targets.mjs';
+import { rootDraftOf } from './lib/key-space.mjs';
 import { placeSurfaces, templateReads } from './lib/apply-template-surface.mjs';
 import { staleRecordProblems, targetsOffOrigin } from './lib/apply-origin-gate.mjs';
 import { layerTargets } from './lib/apply-layer-targets.mjs';
@@ -169,6 +170,13 @@ function slotLive( db, calFor, block, target ) {
 
 // The properties a text block sharing its wrapper's element answers for (a CSS property, or a setting name about text).
 const TEXT_PROP = /^(color|font|letter-spacing|line-height|text|-webkit-text|word-spacing|white-space)|(Colour|Font|LetterSpacing|LineHeight|TextTransform|TextDecoration)/;
+
+// What withSkeleton needs to give a block that draws its own rows their draft elements (lib/apply-targets.mjs::withDrawnRows).
+export const drawnRows = ( template, handoff, surface ) => ( {
+	blocks: new Set( ( JSON.parse( fs.readFileSync( DECISIONS_FILE, 'utf8' ) ).rules.drawsChildren?.blocks ?? [] ).map( ( d ) => d.block ) ),
+	elements: template?.elements,
+	mainDc: rootDraftOf( handoff?.drafts, surface.draftIndex )?.dc,
+} );
 
 // Each target's outcome per family: the ops to write and the rows to report.
 export function decideSurface( { surface, drafts, lives, blocks, families, ledger, db, records, recordsIndex, calFor, clientData = {}, closed = null, skeleton = [], snapshot = null, links = null, rawSnapshot = null, template = null } ) {
@@ -393,7 +401,7 @@ async function main() {
 	for ( const surface of surfaces ) {
 		const recordsIndex = indexOf( surface );
 		const saved = blocks[ surface.postId ]?.blocks ?? {};
-		const joined = withSkeleton( surface, saved, skeleton );
+		const joined = withSkeleton( surface, saved, skeleton, drawnRows( template, handoff, surface ) );
 		surface.pairs = joined.pairs.map( ( t ) => {
 			const part = t.slot ? slotLive( db, calFor, saved[ t.ref ]?.block, t ) : undefined;
 			const aux = families.flatMap( ( f ) => f.aux?.( { target: t, block: saved[ t.ref ]?.block, recordsIndex, clientData } ) ?? [] );

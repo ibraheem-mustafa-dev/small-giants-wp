@@ -1,0 +1,19 @@
+[
+	{ "file": "lib/apply-targets.mjs", "find": "drawn.blocks.has( saved[ p.ref ]?.block )", "replace": "true", "why": "every block takes its descendants" },
+	{ "file": "lib/apply-targets.mjs", "find": "e.parentChain?.includes( key )", "replace": "e.parentChain", "why": "elements outside the block are taken" },
+	{ "file": "lib/apply-targets.mjs", "find": ".filter( ( id ) => ! held.has( id ) )", "replace": ".filter( Boolean )", "why": "a row another pair holds is taken" },
+	{ "file": "lib/apply-targets.mjs", "find": ".filter( ( q ) => q?.dc === own.dc )", "replace": ".filter( Boolean )", "why": "another component's number counts as held" },
+	{ "file": "lib/apply-targets.mjs", "find": "'Root' === id.dc ? drawn.mainDc : id.dc", "replace": "id.dc", "why": "a page's own element is not found" },
+	{ "file": "lib/apply-targets.mjs", "find": "return { pairs: withDrawnRows( surface.pairs, saved, drawn )", "replace": "return { pairs: surface.pairs", "why": "a client with no skeleton owns no rows" },
+	{ "file": "lib/apply-records.mjs", "find": "?? 'Root/' }${ id }#0`", "replace": "&& 'Root/' }${ id }#0`", "why": "owned ids are read in the main draft" },
+	{ "file": "lib/apply-chrome-records.mjs", "find": "siblingTpl( target.tpl, id )", "replace": "`Root/${ id }#0`", "why": "chrome rules read the main draft" },
+	{ "file": "lib/apply-motion-calls.mjs", "find": "siblingTpl( target.tpl, id )", "replace": "`Root/${ id }#0`", "why": "motion reads the main draft" },
+	{ "file": "lib/apply-stray.mjs", "find": "siblingTpl( target.tpl, id )", "replace": "`Root/${ id }#0`", "why": "a hovering row is missed and the colour removed" },
+	{ "file": "lib/apply-chrome-cards.mjs", "find": "return target.drawn;", "replace": "return [];", "why": "item card hover cannot see the rows" },
+	{ "file": "lib/apply-drawer-entrance.mjs", "find": "delayAt( st, Math.max( 0, rids.findIndex( ( id ) => owns.has( id ) ) ) )", "replace": "st.offset", "why": "the rows restart the run at its first delay" },
+	{ "file": "lib/apply-drawer-core.mjs", "find": "recordsFor( recordsIndex, siblingTpl( tpl, id ) )", "replace": "recordsFor( recordsIndex, `Root/${ id }#0` )", "why": "inner records come from the main draft" },
+	{ "file": "lib/apply-drawer-core.mjs", "find": "k.startsWith( siblingTpl( tpl, e ).slice( 0, -1 ) )", "replace": "k.startsWith( `Root/${ e }#` )", "why": "earlier instances are counted in the main draft" },
+	{ "file": "lib/apply-drawer-core.mjs", "find": "tpl: siblingTpl( tpl, e ).replace( /0$/, i )", "replace": "tpl: `Root/${ e }#${ i }`", "why": "earlier instances are read in the main draft" },
+	{ "file": "lib/apply-targets.mjs", "find": "! p.owns?.length && ", "replace": "", "why": "a skeleton node's ids are overruled" },
+	{ "file": "lib/apply-drawer-entrance.mjs", "find": "target.drawn ? delayAt(", "replace": "true ? delayAt(", "why": "a per-panel record's index is read as a run position" }
+]

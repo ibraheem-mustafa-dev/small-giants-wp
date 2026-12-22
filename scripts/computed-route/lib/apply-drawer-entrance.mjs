@@ -80,8 +80,11 @@ export function entranceItems( { c, target, block, saved, aux, records, animate 
 				continue;
 			}
 			delete o.layer.values.delay;
-			stagger = stagerOf( st );
-			place( 'root', o.layer, `opens its items: ${ JSON.stringify( o.layer.values.from ) }, ${ o.layer.values.duration }ms, stagger ${ st.offset } + ${ st.step } per item`, r );
+			// The record's run starts at its first item; a block that draws its rows from the template (`target.drawn`) starts where
+			// its first row stands in that run. Elsewhere a record's ids can be one per panel, so the run's own start stands.
+			const offset = target.drawn ? delayAt( st, Math.max( 0, rids.findIndex( ( id ) => owns.has( id ) ) ) ) : st.offset;
+			stagger = { ...stagerOf( st ), offset };
+			place( 'root', o.layer, `opens its items: ${ JSON.stringify( o.layer.values.from ) }, ${ o.layer.values.duration }ms, stagger ${ offset } + ${ st.step } per item`, r );
 		} else if ( st?.refused && direct && names.has( 'item' ) && inside( rids ) ) {
 			items.push( { status: 'no-setting', prop: r.id, why: st.refused } );
 		}

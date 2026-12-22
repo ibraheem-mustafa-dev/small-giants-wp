@@ -7,7 +7,7 @@ import { openWords, DISCLOSURE } from './motion-states.mjs';
 import { staggerOf } from './list-delay.mjs';
 import { validateMotionWrite, verdictProblems } from './motion-validate.mjs';
 import { stateRows } from './state-vocab.mjs';
-import { draftId, recordsFor } from './apply-records.mjs';
+import { draftId, recordsFor, siblingTpl } from './apply-records.mjs';
 import { sameEntrance } from './apply-motion-entrance.mjs';
 import { motionTools } from './apply-family-statemotion.mjs';
 
@@ -44,12 +44,12 @@ export const innerIdsOf = ( calls ) => new Set( Object.values( calls || {} ).fla
 // The draft template ids a record names, as numbers, and the position of an id among a record's ids.
 export const idsOfRecord = ( r ) => [].concat( r.element?.template_tpl_id ?? [] ).map( Number ).filter( Number.isFinite );
 
-// Every record naming a draft id of `ids` (numbers) on the page's main draft.
-export function recordsIn( recordsIndex, ids ) {
+// Every record naming a draft id of `ids` (numbers) in the component of the target's own `tpl`.
+export function recordsIn( recordsIndex, ids, tpl ) {
 	const seen = new Set();
 	const out = [];
 	for ( const id of ids ) {
-		for ( const r of recordsFor( recordsIndex, `Root/${ id }#0` ) ) {
+		for ( const r of recordsFor( recordsIndex, siblingTpl( tpl, id ) ) ) {
 			seen.has( r ) || ( seen.add( r ), out.push( r ) );
 		}
 	}
@@ -77,7 +77,7 @@ export function openLayer( rec, { part, mdb, ctx, open } ) {
 export const delayAt = ( s, index ) => Math.min( s.offset + s.step * index, null == s.cap ? Infinity : s.cap );
 
 // The position of a draft element among the elements a record names, in document order: instances of the record's earlier
-// templates (counted from `aux`, { 'Root/124#3': { width: facts } }) plus its own instance number. Null when it is not one.
+// templates (counted from `aux`, { 'Root/124#3': { width: facts } }, keyed in the target's own component) plus its own instance number. Null when it is not one.
 export function positionOf( rec, tpl, aux = {} ) {
 	const id = draftId( tpl );
 	const ids = idsOfRecord( rec );
@@ -85,7 +85,7 @@ export function positionOf( rec, tpl, aux = {} ) {
 	if ( ! id || at < 0 ) {
 		return null;
 	}
-	const before = ids.slice( 0, at ).reduce( ( n, e ) => n + Object.keys( aux ).filter( ( k ) => k.startsWith( `Root/${ e }#` ) && Object.values( aux[ k ] || {} ).some( Boolean ) ).length, 0 );
+	const before = ids.slice( 0, at ).reduce( ( n, e ) => n + Object.keys( aux ).filter( ( k ) => k.startsWith( siblingTpl( tpl, e ).slice( 0, -1 ) ) && Object.values( aux[ k ] || {} ).some( Boolean ) ).length, 0 );
 	return before + id.instance;
 }
 
@@ -94,7 +94,7 @@ export function auxFor( rec, tpl ) {
 	const id = draftId( tpl );
 	const ids = idsOfRecord( rec );
 	const at = ids.indexOf( Number( id?.id ) );
-	return at > 0 ? ids.slice( 0, at ).flatMap( ( e ) => Array.from( { length: 12 }, ( _, i ) => ( { tpl: `Root/${ e }#${ i }`, key: `${ tpl }~${ e }#${ i }` } ) ) ) : [];
+	return at > 0 ? ids.slice( 0, at ).flatMap( ( e ) => Array.from( { length: 12 }, ( _, i ) => ( { tpl: siblingTpl( tpl, e ).replace( /0$/, i ), key: `${ tpl }~${ e }#${ i }` } ) ) ) : [];
 }
 
 // Keys a saved layer holds that the wanted layer lacks are written back as the identity pose, so a deep merge of the wanted

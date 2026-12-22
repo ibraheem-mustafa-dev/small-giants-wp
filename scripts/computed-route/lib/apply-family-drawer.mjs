@@ -21,7 +21,7 @@ export function viewOf( ctx ) {
 	const { mdb, schema, ctx: tctx } = motionTools( ctx.db, ctx.rawSnapshot );
 	const owns = set( ctx.target.owns );
 	const reach = set( ctx.target.reach );
-	return { mdb, schema, tctx, open: openWordsOf( ctx.db ), owns, reach, recs: [ ...new Set( [ ...recordsOf( ctx.recordsIndex, ctx.target ), ...recordsIn( ctx.recordsIndex, [ ...innerIdsOf( callsAt( ctx.animate || {}, ctx.target.key ?? ctx.target.ref ) ) ] ) ] ) ], reachRecs: reach.size ? recordsIn( ctx.recordsIndex, [ ...reach ] ) : [] };
+	return { mdb, schema, tctx, open: openWordsOf( ctx.db ), owns, reach, recs: [ ...new Set( [ ...recordsOf( ctx.recordsIndex, ctx.target ), ...recordsIn( ctx.recordsIndex, [ ...innerIdsOf( callsAt( ctx.animate || {}, ctx.target.key ?? ctx.target.ref ) ) ], ctx.target.tpl ) ] ) ], reachRecs: reach.size ? recordsIn( ctx.recordsIndex, [ ...reach ], ctx.target.tpl ) : [] };
 }
 
 // The elements an open record's position needs read: the instances of its earlier templates.

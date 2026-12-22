@@ -9,6 +9,10 @@ export function draftId( tpl ) {
 	return m ? { dc: m[ 1 ], id: m[ 2 ], instance: Number( m[ 3 ] ) } : null;
 }
 
+// The tpl of draft element `id` in the same component (and mount) as a target's own element: ids are numbers of one
+// component, so `74` of a header mounted as `Root>SiteHeader@7#0` is that component's 74, never the main draft's.
+export const siblingTpl = ( tpl, id ) => `${ /^(.*\/)\d+#\d+$/.exec( String( tpl ?? '' ) )?.[ 1 ] ?? 'Root/' }${ id }#0`;
+
 const idsOf = ( record ) => [].concat( record.element?.template_tpl_id ?? [] ).map( String );
 
 // { 'Root/231': [ record ], 'EnquiryForm/6': [ record ] }. `mainDc` is the component the surface runs as Root: its own draft's.

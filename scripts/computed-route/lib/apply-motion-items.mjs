@@ -75,7 +75,7 @@ export function placeGroup( { block, group, mdb, db, recordsIndex, items } ) {
 		return null;
 	}
 	const names = new Set( mdb.targetsOf( block ).map( ( t ) => t.target ) );
-	const recs = recordsFor( recordsIndex, `Root/${ group.tpl }#0` );
+	const recs = recordsFor( recordsIndex, group.at ?? `Root/${ group.tpl }#0` );
 	// Only a record of a Web Animation that names this element among a few says what the element is: a transition record's
 	// text is the element's markup, and a rule for every grid child names no one part.
 	const specific = recs.filter( ( r ) => 'waapi' === r.mechanism && [ r.element?.template_tpl_id ].flat().length <= 3 );
@@ -139,7 +139,7 @@ export function siblingClaim( { group, surface, all, db, mdb, recordsIndex } ) {
 	if ( ! owner || ! block || owner.id >= id ) {
 		return null;
 	}
-	const recs = recordsFor( recordsIndex, `Root/${ group.tpl }#0` );
+	const recs = recordsFor( recordsIndex, group.at ?? `Root/${ group.tpl }#0` );
 	const own = ownNouns( recs, group.tpl );
 	const text = own ?? new Set( [ ...words( recs.flatMap( ( r ) => [ r.name, r.element?.description ] ).join( ' ' ) ) ].map( stem ) );
 	const items = itemsPartOf( db, block );

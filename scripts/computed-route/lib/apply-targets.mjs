@@ -2,6 +2,8 @@
 // (lib/apply-template-surface.mjs), its walker config, and one target per paired block. Pairing comes from the surface's `<surface>.fill.mjs`, then its `<surface>.origin.json`. A surface
 // without a post or template, or without a config, is reported, never skipped silently.
 import fs from 'node:fs';
+import { templateKey } from './fact-key.mjs';
+import { draftId } from './apply-records.mjs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadSkeleton, skeletonTargets, surfaceFor } from './apply-skeleton.mjs';
@@ -91,17 +93,46 @@ export function draftUrl( url, origin ) {
 // The surface's pairs plus the skeleton's targets (lib/apply-skeleton.mjs), each with `nearest_tpl`. Every pair also carries `owns`,
 // the draft ids its skeleton node owns, so a record that names a wrapper reaches the paired block. `saved`: { ref: { block } }.
 // Returns { pairs, notes, aliases }; a client with no skeleton gets its pairs back unchanged.
-export function withSkeleton( surface, saved, skeleton ) {
+// The draft elements a block that draws its own rows owns (decisions rules.drawsChildren: a menu, breadcrumbs, site info):
+// every element inside its draft element, read from the fact record's template, less those another pair holds. Such a block
+// has no child block to hold a row's records, so every rule reads them as the block's own. `drawn` is { blocks: Set of block
+// names, elements: the template's elements, mainDc: the component the surface runs as Root }. Sets `owns` and `drawn`. A target
+// that already has ids from a skeleton node keeps those: the skeleton says which of them belong to other blocks.
+export function withDrawnRows( pairs, saved, drawn ) {
+	if ( ! drawn?.elements ) {
+		return pairs;
+	}
+	const at = ( tpl ) => {
+		const id = draftId( tpl );
+		return id ? { dc: 'Root' === id.dc ? drawn.mainDc : id.dc, id: Number( id.id ) } : null;
+	};
+	return pairs.map( ( p ) => {
+		const own = ! p.slot && ! p.owns?.length && drawn.blocks.has( saved[ p.ref ]?.block ) && at( p.tpl );
+		if ( ! own ) {
+			return p;
+		}
+		const key = templateKey( { dc: own.dc, tpl: own.id } );
+		const held = new Set( pairs.filter( ( q ) => q.ref !== p.ref && ! q.part ).map( ( q ) => at( q.tpl ) ).filter( ( q ) => q?.dc === own.dc ).map( ( q ) => q.id ) );
+		const rows = Object.entries( drawn.elements )
+			.filter( ( [ k, e ] ) => k.startsWith( `${ own.dc }/` ) && e.parentChain?.includes( key ) )
+			.map( ( [ k ] ) => Number( k.slice( own.dc.length + 1 ) ) )
+			.filter( ( id ) => ! held.has( id ) )
+			.sort( ( a, b ) => a - b );
+		return rows.length ? { ...p, owns: [ own.id, ...rows ], drawn: rows } : p;
+	} );
+}
+
+export function withSkeleton( surface, saved, skeleton, drawn = null ) {
 	const sk = surfaceFor( skeleton || [], surface.name );
 	if ( ! sk ) {
-		return { pairs: surface.pairs, notes: [], aliases: {} };
+		return { pairs: withDrawnRows( surface.pairs, saved, drawn ), notes: [], aliases: {} };
 	}
 	const held = new Set( Object.entries( surface.origin ?? {} ).filter( ( [ , row ] ) => row?.tpl ).map( ( [ ref ] ) => ref ) );
 	const { targets, owners, notes, aliases } = skeletonTargets( { nodes: sk.nodes, pairs: surface.pairs, saved, held } );
 	const all = [ ...surface.pairs, ...targets ];
 	const mine = ( p, span ) => [ ...new Set( owners.get( p.ref )[ span ] ) ];
 	const pairs = surface.pairs.map( ( p ) => ( owners.has( p.ref ) ? { ...p, owns: ownsWithoutPaired( mine( p, 'owns' ), p, all ), reach: mine( p, 'reach' ) } : p ) );
-	return { pairs: [ ...pairs, ...targets.map( ( t ) => ( { ...t, owns: ownsWithoutPaired( t.owns, t, all ) } ) ) ], notes, aliases };
+	return { pairs: withDrawnRows( [ ...pairs, ...targets.map( ( t ) => ( { ...t, owns: ownsWithoutPaired( t.owns, t, all ) } ) ) ], saved, drawn ), notes, aliases };
 }
 
 export async function loadSurfaces( { repo, client, only = null, draftOrigin } ) {

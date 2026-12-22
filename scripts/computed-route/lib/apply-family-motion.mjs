@@ -15,7 +15,7 @@ import { openWords } from './motion-states.mjs';
 import { clientPalette, clientTokens, tokenTypes } from './motion-tokens.mjs';
 import { validateMotionWrite, verdictProblems } from './motion-validate.mjs';
 import { stateRows } from './state-vocab.mjs';
-import { carriesHook, recordsFor } from './apply-records.mjs';
+import { carriesHook, recordsFor, siblingTpl } from './apply-records.mjs';
 import { callsAt, recordsOf, triggerFor } from './apply-motion-calls.mjs';
 import { behaviourWrites } from './apply-motion-behaviours.mjs';
 import { draftEntrance, sameEntrance } from './apply-motion-entrance.mjs';
@@ -106,13 +106,13 @@ export const motion = {
 		const stagger = {};
 		if ( ! heroParts ) {
 			const auxKeys = new Set( ( target.aux || [] ).map( ( a ) => a.key ) );
-			const groups = groupsOf( animate, ( c ) => c.key === key || auxKeys.has( c.key ) || ( c.key !== key && null !== c.tpl && ownsGroup( target, { tpl: c.tpl } ) ), auxKeys );
+			const groups = groupsOf( animate, ( c ) => c.key === key || auxKeys.has( c.key ) || ( c.key !== key && null !== c.tpl && ownsGroup( target, { tpl: c.tpl } ) ), auxKeys ).map( ( g ) => ( { ...g, at: siblingTpl( target.tpl, g.tpl ) } ) );
 			// A row the draft draws before this target's element, keyed to the pair above, that this block's own part holds (filter chips).
 			const sibling = ( g ) => siblingClaim( { group: g, surface: input.surface, all: input.all, db, mdb, recordsIndex } );
 			const taken = groupsOf( animate, ( c ) => c.key !== key && ! c.own && null !== c.tpl, auxKeys ).map( ( g ) => ( { g, claim: sibling( g ) } ) ).filter( ( x ) => x.claim?.ref === target.ref );
 			for ( const group of [ ...groups, ...taken.map( ( x ) => x.g ) ] ) {
 				const claim = taken.find( ( x ) => x.g === group )?.claim;
-				const place = claim ? { part: claim.part, kind: 'items', recs: recordsFor( recordsIndex, `Root/${ group.tpl }#0` ), sibling: true } : placeGroup( { block, group, mdb, db, recordsIndex, items: draft[ 1440 ]?.items?.n ?? null } );
+				const place = claim ? { part: claim.part, kind: 'items', recs: recordsFor( recordsIndex, group.at ), sibling: true } : placeGroup( { block, group, mdb, db, recordsIndex, items: draft[ 1440 ]?.items?.n ?? null } );
 				const mine = group.calls[ 1440 ].concat( group.calls[ 768 ], group.calls[ 375 ] ).some( ( c ) => c.key === key );
 				if ( ! place ) {
 					mine && ( claimedElsewhere( { target, surface: input.surface, all: input.all, group, mdb, db, recordsIndex } ) || sibling( group ) ) && handedOver.add( group.tpl );
@@ -144,7 +144,7 @@ export const motion = {
 		for ( const [ name, pc ] of Object.entries( parts ) ) {
 			const widths = Object.values( pc.calls );
 			const has = widths.some( ( c ) => c.one.length || c.loops.length );
-			const recs = 'root' === name ? own : pc.recs ?? [ ...new Set( [ ...pc.tpls ].flatMap( ( tpl ) => recordsFor( recordsIndex, `Root/${ tpl }#0` ) ) ) ];
+			const recs = 'root' === name ? own : pc.recs ?? [ ...new Set( [ ...pc.tpls ].flatMap( ( tpl ) => recordsFor( recordsIndex, siblingTpl( target.tpl, tpl ) ) ) ) ];
 			if ( ! names.has( name ) ) {
 				has && items.push( { status: 'no-setting', prop: name, why: `${ block } has no ${ name } motion target` } );
 				continue;
@@ -216,7 +216,7 @@ export const motion = {
 			'root' === name && fx.push( ...b.fx );
 		}
 		const ownCalls = Object.values( calls ).some( ( c ) => c.one.length || c.loops.length );
-		const reached = recordsIn( recordsIndex, [ ...( target.reach || [] ), ...innerIdsOf( calls ) ] ).some( ( r ) => isOpenRecord( r, words(), records ) );
+		const reached = recordsIn( recordsIndex, [ ...( target.reach || [] ), ...innerIdsOf( calls ) ], target.tpl ).some( ( r ) => isOpenRecord( r, words(), records ) );
 		const left = heroParts ? [] : groupsOf( animate, ( c ) => c.key === key ).filter( ( g ) => ! placed.has( g.tpl ) && ! handedOver.has( g.tpl ) );
 		if ( ! ownCalls && ! reached && ! heroParts && left.length ) {
 			items.push( { status: 'no-setting', prop: 'motion', why: `the draft animates descendants of ${ target.tpl } (${ left.map( ( g ) => g.tpl ).join( ', ' ) }), which ${ block } draws with no motion part of its own to hold them` } );

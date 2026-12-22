@@ -13,7 +13,7 @@ import { motionTools } from './apply-family-statemotion.mjs';
 import { MOTION_LOOKS } from './apply-hover.mjs';
 import { validateMotionWrite, verdictProblems } from './motion-validate.mjs';
 import { hoverTo, settle } from './apply-chrome-records.mjs';
-import { recordsFor, stateLook } from './apply-records.mjs';
+import { recordsFor, stateLook, siblingTpl } from './apply-records.mjs';
 import { itemsPartOf } from './apply-motion-items.mjs';
 
 const GLOW = /^(.*?)\s+((?:rgba?|hsla?)\([^)]*\)|#[0-9a-f]{3,8})$/i;
@@ -21,15 +21,19 @@ const GLOW = /^(.*?)\s+((?:rgba?|hsla?)\([^)]*\)|#[0-9a-f]{3,8})$/i;
 export const singleShadow = ( v ) => ! /,(?![^(]*\))/.test( String( v ) ) && ! /inset/i.test( String( v ) ) && ( String( v ).match( /rgba?\(|hsla?\(|#[0-9a-f]{3,8}/gi ) || [] ).length <= 1;
 const idOf = ( tpl ) => Number( /^Root\/(\d+)#\d+$/.exec( String( tpl ?? '' ) )?.[ 1 ] ?? NaN );
 
-// The draft ids after the target's own, up to the next element that pairs with a live block.
+// The draft ids after the target's own, up to the next element that pairs with a live block. A block that draws its rows
+// (`target.drawn`, lib/apply-targets.mjs) has its rows' exact ids instead.
 export function spanAfter( { target, surface, all } ) {
+	if ( target.drawn ) {
+		return target.drawn;
+	}
 	const lo = idOf( target.tpl );
 	const later = ( surface?.pairs ?? [] ).filter( ( p ) => ! p.slot && ( ! all?.blocks || all.blocks[ p.ref ] ) ).map( ( p ) => idOf( p.tpl ) ).filter( ( id ) => id > lo );
 	const hi = later.length ? Math.min( ...later ) - 1 : lo + 12;
 	return Number.isFinite( lo ) ? Array.from( { length: Math.max( 0, Math.min( hi - lo, 12 ) ) }, ( _, i ) => lo + 1 + i ) : [];
 }
 
-const hoverRecords = ( ctx, ids ) => ids.flatMap( ( id ) => recordsFor( ctx.recordsIndex, `Root/${ id }#0` ) ).filter( ( r ) => 'hover' === r.trigger?.type && stateLook( r ) );
+const hoverRecords = ( ctx, ids ) => ids.flatMap( ( id ) => recordsFor( ctx.recordsIndex, siblingTpl( ctx.target.tpl, id ) ) ).filter( ( r ) => 'hover' === r.trigger?.type && stateLook( r ) );
 const holdsMotion = ( r ) => ( r.properties || [] ).some( ( p ) => MOTION_LOOKS.includes( p.property ) && null !== p.to && undefined !== p.to );
 const OFFERS = { names: [], opens: [], openWords: new Set() };
 

@@ -2,7 +2,7 @@
 // writer already turns into layers (lib/fill-motion-element.mjs::elementMotion, lib/motion-loops.mjs::loopEffect). A call
 // holds the values the draft's code resolved at run time (a selector-defined reveal, a per-item delay, a random ring), so
 // they come from the call and never from a record's list.
-import { recordsFor } from './apply-records.mjs';
+import { recordsFor, siblingTpl } from './apply-records.mjs';
 
 export const TIER = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
 const kebab = ( k ) => k.replace( /[A-Z]/g, ( c ) => `-${ c.toLowerCase() }` );
@@ -69,7 +69,7 @@ export function triggerFor( { call, recs, draft } ) {
 export function recordsOf( recordsIndex, target ) {
 	const seen = new Set();
 	const out = [];
-	for ( const tpl of [ target.tpl, ...( target.owns || [] ).map( ( id ) => `Root/${ id }#0` ) ] ) {
+	for ( const tpl of [ target.tpl, ...( target.owns || [] ).map( ( id ) => siblingTpl( target.tpl, id ) ) ] ) {
 		for ( const r of recordsFor( recordsIndex, tpl ) ) {
 			if ( ! seen.has( r ) ) {
 				seen.add( r );

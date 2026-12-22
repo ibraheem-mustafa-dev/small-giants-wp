@@ -1,12 +1,12 @@
 // The chrome family's record helpers: the animations.json records that name the draft ids a target owns (or reaches), read as
 // hover looks. A record names the element that moves; the block that owns it is the skeleton node whose id span holds it.
-import { recordsFor, stateLook } from './apply-records.mjs';
+import { recordsFor, siblingTpl, stateLook } from './apply-records.mjs';
 
 const idsOfTarget = ( target, span ) => ( target[ span ] ?? target.owns ?? [] ).length ? ( target[ span ] ?? target.owns ) : [ Number( /\/(\d+)#/.exec( target.tpl )?.[ 1 ] ) ];
 
 // Records on the draft ids of a target. span: 'owns' (the block's own ids) or 'reach' (its subtree as well).
 export function recordsOf( { target, recordsIndex }, span = 'owns' ) {
-	return [ ...new Set( idsOfTarget( target, span ).flatMap( ( id ) => recordsFor( recordsIndex, `Root/${ id }#0` ) ) ) ];
+	return [ ...new Set( idsOfTarget( target, span ).flatMap( ( id ) => recordsFor( recordsIndex, siblingTpl( target.tpl, id ) ) ) ) ];
 }
 
 // The `to` of the first hover look for `property` among records: { value, record } or null.

@@ -7,7 +7,7 @@
 // lib/motion-behaviours.mjs::recogniseBehaviour finds across every record).
 import { recogniseBehaviour } from './motion-behaviours.mjs';
 import { MOTION_LOOKS } from './apply-hover.mjs';
-import { carriesHook, recordsFor } from './apply-records.mjs';
+import { carriesHook, recordsFor, siblingTpl } from './apply-records.mjs';
 import { idOfTpl } from './apply-owned.mjs';
 import { parseColour, slugColourOf, toHex } from './normalise.mjs';
 
@@ -123,7 +123,7 @@ export function strayHovers( { target, block, saved, surface, recordsIndex, db, 
 	}
 	const held = new Set( ( surface?.pairs || [] ).filter( ( p ) => p.ref !== target.ref ).flatMap( ( p ) => [ idOfTpl( p.tpl ), ...( p.owns || [] ) ] ) );
 	const ids = [ idOfTpl( target.tpl ), ...( target.owns || [] ), ...( target.reach || [] ).filter( ( id ) => ! held.has( id ) ) ];
-	if ( ids.some( ( id ) => recordsFor( recordsIndex, `Root/${ id }#0` ).some( ( r ) => 'hover' === r.trigger?.type ) ) ) {
+	if ( ids.some( ( id ) => recordsFor( recordsIndex, siblingTpl( target.tpl, id ) ).some( ( r ) => 'hover' === r.trigger?.type ) ) ) {
 		return [];
 	}
 	const filled = ( v ) => undefined !== v && null !== v && '' !== v && false !== v && ! ( v && 'object' === typeof v && ! Object.keys( v ).length );
