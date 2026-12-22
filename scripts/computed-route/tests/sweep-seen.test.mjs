@@ -171,7 +171,7 @@ test( 'MUST FAIL: one difference seen in two places is one row naming both, and 
 } );
 
 // The ledger's own property rows of a state, beside what the pointer compare read of the control holding the element.
-const ledger = ( rows ) => ( { reads: [ { state: 'rest' } ], visible: { rest: { 1440: { looked: [ { x: 0, y: 0, w: 100, h: 40 } ], rows } } }, rows: [ { ref: 'a', part: '::after', property: 'background-color', state: 'hover', widths: [ 1440 ], draft: 'red', live: { value: 'none', box: { x: 2, y: 2, w: 96, h: 36 } } } ] } );
+const ledger = ( rows ) => ( { reads: [ { state: 'rest' } ], visible: { rest: { 1440: { looked: [ { x: 0, y: 0, w: 100, h: 40 } ], rows } } }, rows: [ { ref: 'a', part: '::after', property: '::after background-color', state: 'hover', widths: [ 1440 ], draft: 'red', live: { value: 'none', box: { x: 2, y: 2, w: 96, h: 36 } } } ] } );
 test( 'MUST FAIL: a property of part of a control whose painted look matches is not noticed', () => {
 	assert.deepEqual( rankLedgerRows( ledger( [] ), [], 'header' ).technical.map( ( r ) => r.technical ), [ RULE_SAME_LOOK ] );
 } );
@@ -184,4 +184,11 @@ test( 'MUST FAIL: only a control paired and read on both sides counts as compare
 	const one = '<style>a:hover{color:#f00}</style><a href="#">Shop</a>';
 	assert.equal( ( await state( one, one ) ).looked.length, 1 );
 	assert.equal( ( await state( one, '<span>Shop</span>' ) ).looked.length, 0 );
+} );
+
+test( 'MUST FAIL: a state the clone has no action for is uncompared only where the draft shows something of the surface\'s own', () => {
+	const run = ( things ) => visibleState( { 768: { draft: { __visible: { things, viewport: { w: 768, h: 900 } } }, live: { __visible: { things: [], viewport: { w: 768, h: 900 } }, __act: { log: [] } } } }, [ 768 ] )[ 768 ];
+	const thing = { tag: 'span', cls: '', label: 'x', box: { x: 0, y: 0, w: 10, h: 10 }, fade: 1, ledger: [] };
+	assert.equal( run( [ { ...thing, outside: true } ] ).error, undefined );
+	assert.equal( run( [ thing ] ).uncompared, 1 );
 } );

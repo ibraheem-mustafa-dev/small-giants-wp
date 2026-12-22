@@ -19,5 +19,7 @@
 	{ "file": "lib/sweep-visible.mjs", "find": "].filter( ( x ) => x.checkVisibility( { visibilityProperty: true } ) ).length", "replace": "].length", "why": "a hidden panel's controls stop the wrapper being read" },
 	{ "file": "lib/sweep-visible.mjs", "find": "el.children.length && el.textContent.trim().length <= 4 ?", "replace": "false ?", "why": "a changed count is new on one side only" },
 	{ "file": "lib/sweep-visible.mjs", "find": "element && comparedAsPainted( r, ledger, state, element )", "replace": "false", "why": "a part's property is noticed although the control looks the same" },
-	{ "file": "lib/sweep-visible.mjs", "find": ".some( ( c ) => holds( c, r.box ) ) ) );", "replace": ".some( ( c ) => true ) ) );", "why": "an element no control holds is hidden" }
+	{ "file": "lib/sweep-visible.mjs", "find": ".some( ( c ) => holds( c, r.box ) ) ) );", "replace": ".some( ( c ) => true ) ) );", "why": "an element no control holds is hidden" },
+	{ "file": "lib/sweep-visible.mjs", "find": "LOOK_KEY.test( r.key.replace( /^::(?:before|after) /, '' ) )", "replace": "LOOK_KEY.test( r.key )", "why": "a pseudo element ground of a compared control is noticed" },
+	{ "file": "lib/sweep-visible.mjs", "find": "const own = d.things.filter( ( t ) => ! t.outside ).length;", "replace": "const own = d.things.length;", "why": "a carousel elsewhere on the page makes a state uncompared" }
 ]

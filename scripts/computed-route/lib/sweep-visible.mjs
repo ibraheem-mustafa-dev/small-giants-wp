@@ -855,8 +855,10 @@ export function visibleState( reads, widths, { mock = false, lines = false } = {
 		const beyond = ( v ) => v.things.filter( ( t ) => t.outside ).length;
 		// A state the run has no action for on the clone was never put there: what the draft shows of it has nothing to be compared with.
 		const acted = reads[ w ].live.__act;
-		if ( acted && ! acted.log?.length && d.things.length && ! l.things.length ) {
-			return [ w, { error: 'the clone has no action for this state', uncompared: d.things.length } ];
+		// What the draft draws outside the surface moves on its own (a carousel), so only the surface's own things count.
+		const own = d.things.filter( ( t ) => ! t.outside ).length;
+		if ( acted && ! acted.log?.length && own && ! l.things.length ) {
+			return [ w, { error: 'the clone has no action for this state', uncompared: own } ];
 		}
 		const unhovered = [ d, l ].reduce( ( n, v ) => n + v.things.filter( ( t ) => undefined !== t.c && ! t.outside && ! t.looks && ! t.seenBefore ).length, 0 );
 		// A filled basket whose draft lines could not be read holds made-up items, which compare with nothing.
@@ -904,7 +906,7 @@ const holds = ( a, b, by = 6 ) => b.x >= a.x - by && b.y >= a.y - by && b.x + b.
 // which later ones leave a control to): the control's own rows then say every difference of what it paints.
 function comparedAsPainted( r, ledger, state ) {
 	const first = ledger.reads?.[ 0 ]?.state;
-	return !! r.box && LOOK_KEY.test( r.key ) && ( r.widths || [] ).some( ( w ) => [ state, first ].some( ( s ) => ( ledger.visible?.[ s ]?.[ w ]?.looked ?? [] ).some( ( c ) => holds( c, r.box ) ) ) );
+	return !! r.box && LOOK_KEY.test( r.key.replace( /^::(?:before|after) /, '' ) ) && ( r.widths || [] ).some( ( w ) => [ state, first ].some( ( s ) => ( ledger.visible?.[ s ]?.[ w ]?.looked ?? [] ).some( ( c ) => holds( c, r.box ) ) ) );
 }
 
 const offsetOf = ( v ) => {
