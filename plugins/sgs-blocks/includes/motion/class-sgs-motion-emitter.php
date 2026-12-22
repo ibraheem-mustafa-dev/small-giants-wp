@@ -193,6 +193,18 @@ final class Sgs_Motion_Emitter {
 				$css .= self::rules( $selector . ' ' . $part_selector, $tiers );
 			}
 		}
+		if ( is_array( $state ) && empty( $context['no_transition'] ) ) {
+			$painters = Sgs_Motion_Base_Transitions::painters( (string) ( $context['block'] ?? '' ), (string) ( $context['target'] ?? '' ), (array) ( $context['attributes'] ?? array() ), self::set_timings( $state ), $inner ?? array() );
+			// The scope class is repeated so the timing beats the block's own scoped rule on the element.
+			$scoped = (string) preg_replace( '/^(\.[A-Za-z0-9_-]+)/', '$1$1', $selector );
+			foreach ( $painters as $part_selector => $lists ) {
+				$tiers = array_fill_keys( self::TIERS, array() );
+				foreach ( $lists as $tier => $list ) {
+					$tiers[ $tier ]['transition'] = $list;
+				}
+				$css .= self::rules( $scoped . ' ' . $part_selector, $tiers );
+			}
+		}
 		if ( $entrance ) {
 			// A trigger's own rules beyond the entrance values: the `open` close values and the `state` rule
 			// (`Sgs_Motion_Trigger_Open_State`).
@@ -343,6 +355,41 @@ final class Sgs_Motion_Emitter {
 			return 'var(--wp--custom--transition--fast, ' . self::token_or( 'token:duration.fast', '200ms' ) . ' ease)';
 		}
 		return ( $duration ?? self::token_or( 'token:duration.fast', '200ms' ) ) . ' ' . ( $easing ?? self::token_or( 'token:easing.default', 'ease' ) );
+	}
+
+	/**
+	 * The `duration easing delay` a hover state sets itself for its movement, its colours and its shadow, per device: null
+	 * where it sets neither half. A narrower device inherits the wider one's values.
+	 *
+	 * @param array<string,mixed> $state Hover state layer.
+	 * @return array<string,array{paint:?string,shadow:?string,move:?string}>
+	 */
+	private static function set_timings( array $state ): array {
+		$values = array();
+		$out    = array();
+		foreach ( self::tier_values( $state ) as $tier => $own ) {
+			foreach ( $own as $key => $value ) {
+				$css = self::value_css( 'HoverStateValues', (string) $key, $value );
+				if ( null !== $css ) {
+					$values[ $key ] = $css;
+				}
+			}
+			$delay = $values['delay'] ?? '0ms';
+			$pair  = static function ( string $duration, string $easing ) use ( $values, $delay ): ?string {
+				if ( ! isset( $values[ $duration ] ) && ! isset( $values[ $easing ] ) ) {
+					return null;
+				}
+				return ( $values[ $duration ] ?? self::token_or( 'token:duration.fast', '200ms' ) ) . ' ' . ( $values[ $easing ] ?? self::token_or( 'token:easing.default', 'ease' ) ) . ' ' . $delay;
+			};
+			$paint = $pair( 'paintDuration', 'paintEasing' );
+
+			$out[ $tier ] = array(
+				'paint'  => $paint,
+				'shadow' => $pair( 'shadowDuration', 'shadowEasing' ) ?? $paint,
+				'move'   => $pair( 'duration', 'easing' ),
+			);
+		}
+		return $out;
 	}
 
 	/**

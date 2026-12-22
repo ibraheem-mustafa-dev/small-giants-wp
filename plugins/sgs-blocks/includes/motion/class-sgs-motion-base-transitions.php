@@ -91,6 +91,61 @@ final class Sgs_Motion_Base_Transitions {
 		return $out;
 	}
 
+	/** The generated table of the elements inside a motion target that paint its hover settings. */
+	const PAINTERS_FILE = __DIR__ . '/data/part-painters.json';
+
+	/**
+	 * The `transition` lists for the elements inside a motion target that paint its hover settings, under a hover state that
+	 * sets its own timing.
+	 *
+	 * A part's list sits on the part's element, but the paint and movement its hover settings make can sit on an element
+	 * inside it (a nav item's link and label, a pill's pseudo-element ground). Each such element this instance paints takes
+	 * the timing the state sets for each painted property, over its stylesheet's entry for it and keeping the others. A
+	 * state that sets no timing writes nothing.
+	 *
+	 * @param string                                                    $block      Block name.
+	 * @param string                                                    $target     Motion target (`root` or a part key).
+	 * @param array<string,mixed>                                       $attributes The block's stored attributes.
+	 * @param array<string,array{paint:?string,shadow:?string,move:?string}> $timings    Per device, the `duration easing` the state sets.
+	 * @param array<string,array<string,string>>                        $inner      `inner_paint()`'s lists, which a list here builds on.
+	 * @return array<string,array<string,string>> Element selector => device => `transition` value.
+	 */
+	public static function painters( string $block, string $target, array $attributes, array $timings, array $inner = array() ): array {
+		static $table = null;
+		if ( null === $table ) {
+			$decoded = json_decode( (string) file_get_contents( self::PAINTERS_FILE ), true );
+			$table   = is_array( $decoded ) ? $decoded : array();
+		}
+		$out = array();
+		foreach ( $table[ $block ][ $target ] ?? array() as $row ) {
+			$painted = array();
+			foreach ( $row['attrs'] as $name => $paint ) {
+				$value = $attributes[ $name ] ?? null;
+				if ( $paint['always'] || ( null !== $value && '' !== $value && array() !== $value ) ) {
+					$painted += array_fill_keys( $paint['properties'], true );
+				}
+			}
+			foreach ( $timings as $tier => $set ) {
+				$own = array();
+				foreach ( array_keys( $painted ) as $property ) {
+					$slot   = 'box-shadow' === $property ? 'shadow' : ( in_array( $property, array( 'color', 'background-color', 'border-color' ), true ) ? 'paint' : 'move' );
+					$timing = $set[ $slot ] ?? null;
+					if ( null !== $timing ) {
+						$own[ $property ] = $property . ' ' . $timing;
+					}
+				}
+				if ( array() === $own ) {
+					continue;
+				}
+				$listed = isset( $inner[ $row['selector'] ][ $tier ] ) ? self::split( $inner[ $row['selector'] ][ $tier ], ',' ) : $row['entries'];
+				$kept   = array_filter( $listed, static fn( $entry ): bool => ! isset( $own[ (string) strtok( (string) $entry, ' ' ) ] ) );
+
+				$out[ $row['selector'] ][ $tier ] = implode( ', ', array_merge( $kept, array_values( $own ) ) );
+			}
+		}
+		return $out;
+	}
+
 	/**
 	 * The entries the stylesheet holds on one part of a block.
 	 *
@@ -145,12 +200,14 @@ final class Sgs_Motion_Base_Transitions {
 	}
 
 	/**
-	 * Split an entry on whitespace outside parentheses, so a `var( --x )` or `cubic-bezier()` stays one token.
+	 * Split an entry on whitespace (or a list on commas) outside parentheses, so a `var( --x )` or `cubic-bezier()` stays
+	 * one token.
 	 *
-	 * @param string $entry A transition entry.
+	 * @param string $entry     A transition entry or list.
+	 * @param string $separator A space splits an entry into its tokens, a comma a list into its entries.
 	 * @return array<int,string>
 	 */
-	private static function split( string $entry ): array {
+	private static function split( string $entry, string $separator = ' ' ): array {
 		$parts = array();
 		$depth = 0;
 		$token = '';
@@ -160,17 +217,17 @@ final class Sgs_Motion_Base_Transitions {
 			} elseif ( ')' === $char ) {
 				--$depth;
 			}
-			if ( 0 === $depth && ( ' ' === $char || "	" === $char ) ) {
-				if ( '' !== $token ) {
-					$parts[] = $token;
+			if ( 0 === $depth && ( $separator === $char || ( ' ' === $separator && "\t" === $char ) ) ) {
+				if ( '' !== trim( $token ) ) {
+					$parts[] = trim( $token );
 					$token   = '';
 				}
 				continue;
 			}
 			$token .= $char;
 		}
-		if ( '' !== $token ) {
-			$parts[] = $token;
+		if ( '' !== trim( $token ) ) {
+			$parts[] = trim( $token );
 		}
 		return $parts;
 	}

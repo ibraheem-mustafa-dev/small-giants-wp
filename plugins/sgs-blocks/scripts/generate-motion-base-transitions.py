@@ -15,6 +15,11 @@ entries, word for word (whitespace collapsed), to `includes/motion/data/base-tra
 It also writes `includes/motion/data/hover-paint-parts.json`: the inner elements whose own settings paint them on hover, so a
 hover state whose timing sits on the root eases their paint too (`Sgs_Motion_Base_Transitions::inner_paint`).
 
+And `includes/motion/data/part-painters.json`: for the root and each motion part, the elements inside it that the setting
+records (`scripts/data/setting-records/`) show painting that part's hover settings (a nav item's link, its label and its
+pseudo-element ground), so a timing set on the part reaches the element that paints
+(`Sgs_Motion_Base_Transitions::painters`).
+
 Only a rule whose selector list names the part's own selector exactly counts; a rule inside an at-rule, a state
 (`:hover`, `.is-open`) or a descendant chain is conditional and left out.
 """
@@ -29,7 +34,10 @@ PLUGIN = Path(__file__).resolve().parents[1]
 BLOCKS = PLUGIN / "src" / "blocks"
 OUT = PLUGIN / "includes" / "motion" / "data" / "base-transitions.json"
 HOVER_OUT = PLUGIN / "includes" / "motion" / "data" / "hover-paint-parts.json"
+PAINTERS_OUT = PLUGIN / "includes" / "motion" / "data" / "part-painters.json"
+RECORDS = PLUGIN / "scripts" / "data" / "setting-records"
 HOVER_PAINT = ("color", "background-color", "border-color", "box-shadow")
+HOVER_MOVEMENT = ("transform", "translate", "scale", "rotate")
 PROPERTIES = ("transform", "translate", "opacity", "gap")
 
 
@@ -165,6 +173,79 @@ def build_hover():
     return table
 
 
+def stylesheet_list(rules, selector):
+    """The whole `transition` list of the selector's last unconditional rule, so a rule written over it loses nothing."""
+    entries = []
+    for names, body in rules:
+        listed = [n.strip() for n in names.split(",")]
+        if selector not in listed and f":where({selector})" not in listed:
+            continue
+        declared = re.findall(r"(?<![-\w])transition\s*:\s*([^;]+)(?:;|$)", own_declarations(body))
+        if declared:
+            entries = split_top_level(declared[-1])
+    return entries
+
+
+def painted_elements(record, slug):
+    """Setting name => {(element class chain, property)} the setting record shows it painting on hover."""
+    out = {}
+    for entry in record.get("entries", []):
+        part = entry.get("part") or ""
+        if entry.get("state") != "hover" or not part.startswith(f"sgs-{slug}__"):
+            continue
+        for prop in entry.get("props", []):
+            if prop in HOVER_PAINT or prop in HOVER_MOVEMENT:
+                out.setdefault(entry["setting"], set()).add((part, prop))
+    return out
+
+
+def part_painters(block_json, record, rules):
+    """Motion target => the elements inside it that paint its hover settings, each with those settings and its transition."""
+    slug = block_json["name"].split("/", 1)[1]
+    elements = block_json.get("supports", {}).get("sgs", {}).get("elements") or {}
+    painted = painted_elements(record, slug)
+    out = {}
+    for target, own in targets(block_json).items():
+        found = {}
+        specs = elements.values() if target == "root" else [elements.get(target)]
+        for spec in specs:
+            if not isinstance(spec, dict):
+                continue
+            for attr in ((spec.get("states") or {}).get("hover", {}).get("attrMap") or {}).values():
+                default = (block_json.get("attributes") or {}).get(attr, {}).get("default")
+                for part, prop in painted.get(attr, ()):
+                    selector = "." + part
+                    if selector == own:  # the target's own list already times it
+                        continue
+                    row = found.setdefault(selector, {}).setdefault(attr, {"properties": set(), "always": default not in (None, "", {}, [])})
+                    row["properties"].add(prop)
+        if found:
+            out[target] = [
+                {
+                    "selector": selector,
+                    "attrs": {a: {"properties": sorted(r["properties"]), "always": r["always"]} for a, r in sorted(attrs.items())},
+                    "entries": stylesheet_list(rules, selector),
+                }
+                for selector, attrs in sorted(found.items())
+            ]
+    return out
+
+
+def build_painters():
+    table = {}
+    for block_json_path in sorted(BLOCKS.glob("*/block.json")):
+        block_json = json.loads(block_json_path.read_text(encoding="utf-8"))
+        record_path = RECORDS / f"{block_json_path.parent.name}.json"
+        if not block_json.get("supports", {}).get("sgs", {}).get("motion") or not record_path.exists():
+            continue
+        css_path = block_json_path.parent / "style.css"
+        rules = top_level_rules(css_path.read_text(encoding="utf-8")) if css_path.exists() else []
+        parts = part_painters(block_json, json.loads(record_path.read_text(encoding="utf-8")), rules)
+        if parts:
+            table[block_json["name"]] = parts
+    return table
+
+
 def build():
     table = {}
     for block_json_path in sorted(BLOCKS.glob("*/block.json")):
@@ -200,6 +281,14 @@ def self_test():
     got = hover_parts(fake, top_level_rules(".sgs-x__b{transition:color 1s, transform 2s}"))
     assert got == {"b": {"selector": ".sgs-x__b", "attrs": {"bShadowHover": {"property": "box-shadow", "always": False}}, "entries": ["color 1s", "transform 2s"]}}, got
     assert "pill" in build_hover().get("sgs/cart", {}), "the cart's pill paints its own hover"
+    painters = part_painters(
+        {"name": "sgs/x", "attributes": {}, "supports": {"sgs": {"motion": True, "elements": {"item": {"states": {"hover": {"attrMap": {"css:color": "c"}}}}}}}},
+        {"entries": [{"setting": "c", "state": "hover", "part": p, "props": ["color"]} for p in ("sgs-x__link", "sgs-x__link::after", "sgs-x__item", "sgs-pressed")]},
+        top_level_rules(".sgs-x__link{transition:color 1s}"),
+    )
+    assert [r["selector"] for r in painters["item"]] == [".sgs-x__link", ".sgs-x__link::after"], painters
+    assert painters["item"][0]["entries"] == ["color 1s"], "the element keeps its stylesheet list"
+    assert any(r["selector"].endswith("__link") for r in build_painters()["sgs/nav-drawer-menu"]["item"]), "a nav item's link paints the item's hover"
     built = build()
     assert built.get("sgs/button", {}).get("root"), "sgs/button root must carry entries"
     print("generate-motion-base-transitions: self-test OK")
@@ -210,7 +299,7 @@ def main(argv):
     mode = argv[1] if len(argv) > 1 else ""
     if mode == "--self-test":
         return self_test()
-    outputs = [(OUT, render(build())), (HOVER_OUT, render(build_hover()))]
+    outputs = [(OUT, render(build())), (HOVER_OUT, render(build_hover())), (PAINTERS_OUT, render(build_painters()))]
     if mode == "--write":
         for path, text in outputs:
             path.parent.mkdir(parents=True, exist_ok=True)

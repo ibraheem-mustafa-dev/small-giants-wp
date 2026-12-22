@@ -188,5 +188,16 @@ foreach ( $table as $block => $parts ) {
 }
 $check( count( $table ) > 30 && array() === $snapped, 'no inner element of any block snaps a paint its own settings set: ' . implode( '; ', array_slice( $snapped, 0, 5 ) ) );
 
+// A motion part's own timing reaches the elements inside it that paint its hover settings (a nav item's link and label).
+$menu_attrs = array( 'itemColourHover' => 'primary', 'itemPaddingShiftHover' => '8px' );
+$item_sel   = '.sgs-m-test .sgs-nav-drawer-menu__item';
+$item_ctx   = array( 'block' => 'sgs/nav-drawer-menu', 'target' => 'item', 'attributes' => $menu_attrs );
+$own        = Emitter::emit( array( 'hover' => array( 'state' => array( 'values' => array( 'duration' => 250, 'easing' => 'linear', 'paintDuration' => 200, 'paintEasing' => 'ease' ) ) ) ), $item_sel, $item_ctx )['css'];
+$check( str_contains( $own, '.sgs-m-test.sgs-m-test .sgs-nav-drawer-menu__item .sgs-nav-drawer-menu__link{transition:' ) && str_contains( $own, 'color 200ms ease 0ms' ), 'the link takes the item part\'s paint timing' );
+$check( str_contains( $own, '.sgs-nav-drawer-menu__link-text{transition:translate 250ms linear 0ms;}' ), 'the label takes the item part\'s movement timing' );
+$check( str_contains( $own, 'background-color var(--sgs-nav-item-motion' ), 'the link keeps its stylesheet entry for a property the instance does not paint' );
+$check( ! str_contains( Emitter::emit( array( 'hover' => array( 'state' => array( 'values' => array( 'scale' => 1.1 ) ) ) ), $item_sel, $item_ctx )['css'], '__link' ), 'negative control: a state that sets no timing writes nothing inside the part' );
+
+
 echo "RESULT {$pass} passed, {$fail} failed\n";
 exit( $fail > 0 ? 1 : 0 );
