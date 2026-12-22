@@ -88,5 +88,41 @@
 		"find": "( readComputed( entry ) || answered( w ) )",
 		"replace": "readComputed( entry )",
 		"why": "a declared position Fill answered is written a second time"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "if ( writes.some( movedOn ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a value passed on to the part that paints it over is reported lost"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "&& json( w.after ) === k.value;",
+		"replace": ";",
+		"why": "a write of another value answers the read"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "w.node === k.node && undefined",
+		"replace": "undefined",
+		"why": "another node's write answers"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "w.readSlot !== w.slot && paths.includes( LOOSE( w.readSlot ) )",
+		"replace": "paths.includes( LOOSE( w.readSlot ) )",
+		"why": "a write on the read element by another setting answers"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "paths.includes( LOOSE( w.readSlot ) ) && withLonghands",
+		"replace": "withLonghands",
+		"why": "a read of another element answers"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "withLonghands( w.prop ).some( ( q ) => props.has( q ) ) && json",
+		"replace": "json",
+		"why": "another property answers"
 	}
 ]

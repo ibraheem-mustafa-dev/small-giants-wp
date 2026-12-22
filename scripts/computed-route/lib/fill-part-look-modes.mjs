@@ -240,7 +240,7 @@ export function unansweredByFill( { kept, ...of } ) {
 	return kept.filter( ( k ) => 'main-reader' === k.reason && ! answers( k ) );
 }
 
-// Whether Fill's own pairing left a write or a row of a setting on a node: `answers( { node, block, setting, of } )`. `of` is the setting a
+// Whether Fill's own pairing left a write or a row of a setting on a node, or wrote its value to a part the read was passed on to: `answers( { node, block, setting, of } )`. `of` is the setting a
 // companion belongs to, else its own. writes, rows, calOf: as unansweredByFill takes them.
 export function answersOf( { writes, rows, calOf } ) {
 	const written = new Set( writes.map( ( w ) => `${ w.node } ${ w.attr }` ) );
@@ -258,6 +258,12 @@ export function answersOf( { writes, rows, calOf } ) {
 		const entry = calOf( k.block )?.settings?.[ k.of ];
 		const paths = [ ...settingPaths( entry ), ...( entry?.reaches || [] ) ].map( LOOSE );
 		const props = new Set( paintedProps( entry ).flatMap( withLonghands ) );
+		// An inherited value equal on the element the setting paints is asked of a part that paints it over (lib/fill-prop.mjs::
+		// resolveOne): the write on that part, read from the setting's own element (`readSlot`) with this very value, answers the read.
+		const movedOn = ( w ) => w.node === k.node && undefined !== w.readSlot && w.readSlot !== w.slot && paths.includes( LOOSE( w.readSlot ) ) && withLonghands( w.prop ).some( ( q ) => props.has( q ) ) && json( w.after ) === k.value;
+		if ( writes.some( movedOn ) ) {
+			return true;
+		}
 		// A row names its property as `property`, a held one (the divergence ledger's, a default state's) as `prop`.
 		return ( byNode.get( k.node ) || [] ).some( ( r ) => {
 			const p = r.property ?? r.prop;

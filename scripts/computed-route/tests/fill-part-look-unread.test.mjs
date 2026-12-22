@@ -82,6 +82,18 @@ test( 'MUST FAIL: a value left to Fill\'s own pairing is answered by a write of 
 	assert.equal( un( { kept: [ { ...kept[ 0 ], reason: 'equal' } ] } ), 0, 'only what was left to Fill\'s pairing is asked' );
 } );
 
+test( 'MUST FAIL: a value equal on its element and written to the part that paints it over is answered by that write', () => {
+	const kept = [ { node: 'n1', block: 'sgs/buybox', setting: 'mainBorderColour', of: 'mainBorderColour', value: '"accent"', reason: 'main-reader' } ];
+	const moved = { node: 'n1', attr: 'linkColour', prop: 'border-color', readSlot: '.frame', slot: '.frame > a', after: 'accent' };
+	const un = ( over ) => unansweredByFill( { kept, writes: [ { ...moved, ...over } ], rows: [], calOf: () => CAL } ).length;
+	assert.equal( un( {} ), 0 );
+	assert.equal( un( { after: 'primary' } ), 1, 'another value written: the read one is still lost' );
+	assert.equal( un( { readSlot: '.title' } ), 1, 'read from another element' );
+	assert.equal( un( { prop: 'color' } ), 1, 'another property' );
+	assert.equal( un( { node: 'n2' } ), 1, 'another node' );
+	assert.equal( un( { slot: '.frame' } ), 1, 'a write on the read element by another setting was not passed on' );
+} );
+
 test( 'MUST FAIL: the report lists the kept and lost values', () => {
 	const r = { client: 'x', surface: 's', draft: 'd', nodes: 1, targets: 1, writes: [], unmapped: [], handover: [], notes: [], fluid: [], steps: [], held: [], spacing: [], entrances: [], snaps: [], partLook: { kept: [ { reason: 'equal' }, { reason: 'main-reader' } ], lost: [ { setting: 'a' } ] } };
 	const { json, markdown } = fillReport( r );
