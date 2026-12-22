@@ -4,5 +4,6 @@
 	{ "file": "lib/fill-state-host.mjs", "find": "|| ! instances.every( ( n ) => ask.rows.some( ( r ) => r.node === refOf( flat[ n.index ] ) ) )", "replace": "", "why": "a card with no drawn hover takes the shared one" },
 	{ "file": "lib/fill-state-host.mjs", "find": "|| ! [ undefined, null, '' ].includes( node.attributes?.[ ask.write.attr ] ) ) {", "replace": ") {", "why": "a value the host already holds is overwritten" },
 	{ "file": "lib/fill-state.mjs", "find": "res = 'written' === through.status &&", "replace": "res = false &&", "why": "a colour drawn by inheritance is dropped" },
-	{ "file": "lib/fill-state-host.mjs", "find": "return widths.length > 0 && widths.every( ( w ) => colourAt( target.id, w ) === colourAt( t.id, w ) );", "replace": "return true;", "why": "a part in its own colour is recoloured" }
+	{ "file": "lib/fill-state-host.mjs", "find": "return widths.length > 0 && widths.every( ( w ) => colourAt( target.id, w ) === colourAt( t.id, w ) );", "replace": "return true;", "why": "a part in its own colour is recoloured" },
+	{ "file": "lib/fill-state.mjs", "find": "! controls.has( LOOSE( p ) ) ) && partPresent", "replace": "true ) && partPresent", "why": "a wrapper hands its colour to a link inside it, which then turns that colour on hover" }
 ]

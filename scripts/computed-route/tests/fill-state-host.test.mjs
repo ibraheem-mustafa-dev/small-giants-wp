@@ -67,3 +67,23 @@ test( 'MUST FAIL: a link\'s hover colour is written to the glyph that draws it b
 test( 'negative control: a glyph in its own colour is left alone', () => {
 	assert.equal( icon( 'rgb(200, 0, 0)' ).iconColourHover, undefined );
 } );
+
+// A block whose root is a plain box holding a button of its own, with one hover colour setting on that button.
+const BUTTON = '.sgs-google-reviews__aggregate > .sgs-google-reviews__write-review';
+const BOX = { elements: { '': {}, [ BUTTON ]: {} }, settings: { writeReviewColourText: setting( BUTTON, 'color', null ), writeReviewColourTextHover: { ...setting( BUTTON, 'color', 'hover' ), reaches: [ '', BUTTON ], look: { '': { color: each( 'rgb(216, 202, 80)' ) }, [ BUTTON ]: { color: each( 'rgb(216, 202, 80)' ) } } } } };
+const wrapper = ( tag ) => {
+	const tree = [ { name: 'sgs/google-reviews', attributes: { className: 'cr-ref-x-0' }, innerBlocks: [] } ];
+	const nodes = [ { index: 0, name: 'sgs/google-reviews', targets: [ { id: 'root', slot: '' }, { id: 'button', slot: BUTTON } ] } ];
+	const reads = readsOf( { root: { color: 'rgb(20, 20, 20)' }, button: { color: 'rgb(26, 115, 232)' } }, {} );
+	W.forEach( ( w ) => ( reads.widths[ w ].button.tag = tag ) );
+	fillStates( { tree, nodes, reads, calFor: () => BOX, db, snapshot } );
+	return String( tree[ 0 ].attributes.writeReviewColourTextHover ?? '' ).toLowerCase();
+};
+
+test( 'MUST FAIL: a wrapper\'s hold never gives a link inside it the wrapper\'s colour on hover', () => {
+	assert.notEqual( wrapper( 'a' ), '#141414' );
+} );
+
+test( 'negative control: a part inside that is no control is still held with its wrapper', () => {
+	assert.equal( wrapper( 'span' ), '#141414' );
+} );

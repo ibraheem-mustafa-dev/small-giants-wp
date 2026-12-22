@@ -298,6 +298,7 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 	const ctx = stateContext( reads, target.id );
 	const read = ( prop ) => READ_WIDTHS.some( ( w ) => reads.widths?.[ w ]?.[ target.id ]?.styles?.[ prop ] );
 	const declared = ( state, prop ) => [ ...drafts.values() ].some( ( d ) => d.state === state && ! d.pseudo && ( d.prop === prop || longhands( d.prop ).includes( prop ) ) );
+	const isControl = ( t ) => READ_WIDTHS.some( ( w ) => [ 'a', 'button' ].includes( String( reads.widths?.[ w ]?.[ t.id ]?.tag ?? '' ).toLowerCase() ) );
 	const ground = groundOf( rest );
 	const apart = new Set( ( rec.targets || [] ).filter( ( t ) => t !== target ).map( ( t ) => LOOSE( t.slot ) ) );
 	const pair = [ 'color', ground ];
@@ -353,7 +354,10 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 			if ( plan.some( ( x ) => x.prop === prop ) ) {
 				continue;
 			}
-			const slots = holdSlots( cal, node, target.slot, prop, rest[ prop ] || {}, apart, rec.targets ).filter( ( p ) => partPresent( { path: p, block: rec.name, node, db } ) );
+			// A link or button inside an element that is neither, drawn in another resting value, holds its own: the wrapper's value never
+			// reaches that control's hover setting.
+			const controls = new Set( isControl( target ) ? [] : ( rec.targets || [] ).filter( ( t ) => t !== target && isControl( t ) && ( ( theirs ) => READ_WIDTHS.some( ( w ) => undefined !== theirs?.[ w ] && undefined !== rest[ prop ]?.[ w ] && theirs[ w ] !== rest[ prop ][ w ] ) )( restingOf( reads, t.id )[ prop ] ) ).map( ( t ) => LOOSE( t.slot ) ) );
+			const slots = holdSlots( cal, node, target.slot, prop, rest[ prop ] || {}, apart, rec.targets ).filter( ( p ) => ( LOOSE( p ) === LOOSE( target.slot ) || ! controls.has( LOOSE( p ) ) ) && partPresent( { path: p, block: rec.name, node, db } ) );
 			if ( declared( state, prop ) || ! slots.some( ( p ) => look[ LOOSE( p ) ]?.has( changed ) ) || ( ! rest[ prop ] && read( prop ) ) ) {
 				continue;
 			}
