@@ -137,14 +137,14 @@ function typedCross( s ) {
 }
 
 // The copies of a part with the space its next sibling's own top margin adds below it (`next:space`, lib/fill-part-look-page.mjs) in its
-// bottom margin, where `unheld( the sibling's key )` says no setting holds that margin.
+// bottom margin, where it has a bottom margin of its own to extend and `unheld( the sibling's key )` says no setting holds the sibling's.
 export function spacedBelow( instances, unheld ) {
 	const spaced = ( i ) => {
 		const extra = parseFloat( i.styles?.[ 'next:space' ] ) || 0;
-		if ( ! extra || ! unheld( i.styles[ 'next:key' ] ) ) {
+		if ( ! extra || ! ( parseFloat( i.styles[ 'margin-bottom' ] ) > 0 ) || ! unheld( i.styles[ 'next:key' ] ) ) {
 			return i;
 		}
-		return { ...i, styles: { ...i.styles, 'margin-bottom': `${ round( ( parseFloat( i.styles[ 'margin-bottom' ] ) || 0 ) + extra ) }px` } };
+		return { ...i, styles: { ...i.styles, 'margin-bottom': `${ round( parseFloat( i.styles[ 'margin-bottom' ] ) + extra ) }px` } };
 	};
 	return Object.fromEntries( Object.entries( instances ).map( ( [ w, list ] ) => [ w, list.map( spaced ) ] ) );
 }
@@ -838,7 +838,7 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 		const readFrom = ( r ) => ( loc.propsFrom?.[ r.css_property ] && found( loc.propsFrom[ r.css_property ] ) ? reads[ loc.propsFrom[ r.css_property ] ] : instances );
 		// A control the draft gives a height that the block has no height setting for is that tall by its padding.
 		const heightless = ! rows.some( ( r ) => r.css_element === part && /(^|,)(min-)?height(,|$)/.test( r.css_property ?? '' ) );
-		for ( const [ stored, inst ] of [ ...partLook.map( ( r ) => [ r, heightless && 'padding' === r.css_property ? heightPadded( instances, bodyLineHeight ) : /^margin(-bottom)?$/.test( r.css_property ?? '' ) ? spacedBelow( readFrom( r ), unheld ) : readFrom( r ) ] ), ...hoverHere.map( ( r ) => [ r, stateInst( r ) ] ) ] ) {
+		for ( const [ stored, inst ] of [ ...partLook.map( ( r ) => [ r, heightless && 'padding' === r.css_property ? heightPadded( instances, bodyLineHeight ) : /^margin(-bottom)?$/.test( r.css_property ?? '' ) && ! loc.stackGap && ! loc.stackGapBelow ? spacedBelow( readFrom( r ), unheld ) : readFrom( r ) ] ), ...hoverHere.map( ( r ) => [ r, stateInst( r ) ] ) ] ) {
 			// A setting that paints several properties of one kind at once (an icon's `height,width`) is read as its first, and
 			// written only where the draft states the same value for every one of them.
 			const together = String( stored.css_property ).split( ',' );

@@ -13,7 +13,6 @@ import { fluidForm } from './resolve.mjs';
 import { initialOf } from './css-families.mjs';
 import { parseColour, round, snapColour } from './normalise.mjs';
 import { deepMerge } from './deep-merge.mjs';
-import { recordRows } from './setting-record.mjs';
 import { keyOfSlot } from './slot-key.mjs';
 
 export const WIDTHS = [ 1440, 768, 375 ];
@@ -76,7 +75,7 @@ export const composite = ( row, family, names ) => ( 'shadow' === family && !! s
 
 // The resolver for one block: `holds( row )` says whether the record places the row's setting, `resolve( input )` is resolveProperty
 // with the block's record, the framework database and the site's snapshot (null when the block has no record).
-export function partResolver( { block, cal, db, snapshot, log = [] } ) {
+export function partResolver( { block, cal, db, snapshot, log = [], record = [] } ) {
 	if ( ! cal || ! db ) {
 		return null;
 	}
@@ -93,12 +92,11 @@ export function partResolver( { block, cal, db, snapshot, log = [] } ) {
 			return WIDTHS.some( ( w ) => paint?.[ String( w ) ] && ! [ undefined, null ].includes( read( row.css_property, paint[ String( w ) ], row ) ) );
 		} ),
 		// The parts whose settings, once saved, switch off what the block draws by default for a row's property on the row's own element (the
-		// record's `switched-on` rows: a close cross's size drops its button's tap floor), so a value equal to that default is still to write.
+		// `record`'s `switched-on` rows, the block's setting record: a close cross's size drops its button's tap floor), so a value equal to that default is still to write.
 		switchedOffBy: ( row ) => {
-			const rows = recordRows( db, block ).rows;
-			const own = rows.filter( ( r ) => r.setting === row.attr_name ).map( ( r ) => r.part );
+			const own = record.filter( ( r ) => r.setting === row.attr_name ).map( ( r ) => r.part );
 			const props = String( row.css_property ).split( ',' );
-			const others = rows.filter( ( r ) => 'switched-on' === r.kind && r.setting !== row.attr_name && own.includes( r.part ) && r.props.some( ( p ) => props.includes( p ) ) ).map( ( r ) => r.setting );
+			const others = record.filter( ( r ) => 'switched-on' === r.kind && r.setting !== row.attr_name && own.includes( r.part ) && r.props.some( ( p ) => props.includes( p ) ) ).map( ( r ) => r.setting );
 			const element = db.prepare( 'SELECT css_element FROM block_attributes WHERE block_slug = ? AND attr_name = ?' );
 			return [ ...new Set( others.map( ( a ) => element.get( block, a )?.css_element ).filter( ( e ) => e && e !== row.css_element ) ) ];
 		},

@@ -25,7 +25,7 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "if ( ! converted && resolver?.holds( row ) && ! composite( row, fam, nameSet ) && WIDTHS.some(",
+		"find": "if ( ! converted && ! unfloored && resolver?.holds( row ) && ! composite( row, fam, nameSet ) && WIDTHS.some(",
 		"replace": "if ( false && WIDTHS.some(",
 		"why": "a setting the record places is written by the main road's resolver"
 	},

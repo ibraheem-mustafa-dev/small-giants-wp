@@ -7,7 +7,7 @@
  },
  {
   "file": "lib/fill-item-lines.mjs",
-  "find": "! r.state && 'value' === r.kind && ! r.unproved && /::(before|after)$/.test( r.part ?? '' )",
+  "find": "! r.state && 'value' === r.kind && ( ! r.unproved || r.accepted ) && /::(before|after)$/.test( r.part ?? '' )",
   "replace": "! r.state && 'value' === r.kind && /::(before|after)$/.test( r.part ?? '' )",
   "why": "an unproved placement is acted on"
  },

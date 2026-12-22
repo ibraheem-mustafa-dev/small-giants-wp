@@ -18,7 +18,7 @@ const all = ( s ) => ( { 1440: [ { key: 'k', tag: 'button', text: 'Remove', styl
 const writeOf = ( out, attr ) => out.writes.find( ( w ) => w.attr === attr );
 
 test( 'the shipped locators list the properties the cart\'s links paint beyond the CSS initial', () => {
-	assert.deepEqual( GROUP.parts.itemRemove.keepInitial, [ 'min-height' ] );
+	assert.deepEqual( GROUP.parts.itemRemove.keepInitial, [ 'line-height', 'min-height' ] );
 	assert.deepEqual( GROUP.parts.itemAction.keepInitial, [ 'text-decoration' ] );
 	assert.deepEqual( GROUP.parts[ 'item-action' ].keepInitial, [ 'text-decoration' ], 'the text setting\'s part (the typography name) lists it too: a sameAs part carries its own list' );
 } );

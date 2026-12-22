@@ -41,7 +41,7 @@ import { BOX_LOOK, sheetOf } from './lib/fill-part-css.mjs';
 import { partLayouts } from './lib/fill-part-layout.mjs';
 import { partResolver } from './lib/part-look-resolve.mjs';
 import { loadCalibration } from './lib/cache.mjs';
-import { withEveryPart } from './lib/setting-record.mjs';
+import { recordRows, withEveryPart } from './lib/setting-record.mjs';
 import { compareSettings, faultsOf } from './lib/part-look-compare.mjs';
 import { REPO, assertMayWrite, blockRows, customCssOf, liveProductPath, modeInputs, readParts, readSavedBlock, templateIdOf, unlocatedParts } from './lib/part-look-run.mjs';
 import { instancePlan } from './lib/part-look-instances.mjs';
@@ -411,7 +411,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 		const live = liveOf( Object.keys( group.parts ) );
 		// The setting record places a block's settings: a value for a placed setting is the main road's resolver's (lib/part-look-resolve.mjs);
 		// a block with no record (WooCommerce's own) keeps the pairing by `css_element`.
-		const resolver = partResolver( { block: loc.block, cal: withEveryPart( loadCalibration( null, loc.block, client ) ), db, snapshot } );
+		const resolver = partResolver( { block: loc.block, cal: withEveryPart( loadCalibration( null, loc.block, client ) ), db, snapshot, record: recordRows( db, loc.block ).rows } );
 		const build = buildLook( {
 			block: loc.block, rows: blockRowsOf, names, locators: spec, reads, snapshot, resolver,
 			selectorOf: ( part ) => ( blockKey ? tableSelector( table, part, blockKey ) : null ),

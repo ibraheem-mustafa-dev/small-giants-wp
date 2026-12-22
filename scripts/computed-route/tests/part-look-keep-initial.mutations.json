@@ -37,7 +37,7 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"keepInitial\": [\n\t\t\t\t\t\t\"min-height\"\n\t\t\t\t\t],\n\t\t\t\t\t\"any\": [",
+		"find": "\"line-height\",\n\t\t\t\t\t\t\"min-height\"\n\t\t\t\t\t],\n\t\t\t\t\t\"any\": [",
 		"replace": "\n\t\t\t\t\t\"any\": [",
 		"why": "the Remove link lists no property"
 	},

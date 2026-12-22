@@ -12,6 +12,7 @@ import { buildLook, heightPadded, spacedBelow } from '../lib/fill-part-look.mjs'
 import { partResolver } from '../lib/part-look-resolve.mjs';
 import { itemSpacing } from '../lib/part-look-item-spacing.mjs';
 import { lineSetting } from '../lib/fill-item-lines.mjs';
+import { recordRows } from '../lib/setting-record.mjs';
 
 const db = openDb();
 const read = ( f ) => fs.readFileSync( new URL( `../${ f }`, import.meta.url ), 'utf8' );
@@ -203,16 +204,20 @@ test( 'MUST FAIL: the next element\'s own top margin is part of the gap below th
 	const at = { 1440: [ message ] };
 	assert.equal( spacedBelow( at, () => true )[ 1440 ][ 0 ].styles[ 'margin-bottom' ], '20px' );
 	assert.equal( spacedBelow( at, () => false )[ 1440 ][ 0 ].styles[ 'margin-bottom' ], '8px', 'the next part holds its own margin (negative control)' );
+	assert.equal( spacedBelow( { 1440: [ { styles: { 'margin-bottom': '0px', 'next:space': '12px' } } ] }, () => true )[ 1440 ][ 0 ].styles[ 'margin-bottom' ], '0px', 'no margin of its own to extend' );
 	const parts = { emptyMessage: {}, emptyCta: {} };
 	const reads = { emptyMessage: inst( 'p', { 'margin-bottom': '8px', 'next:space': '12px', 'next:key': 'button:0' } ), emptyCta: inst( 'button', {} ) };
 	assert.deepEqual( lookOf( [ 'emptyMessageGap' ], parts, reads ).emptyMessageGap, { desktop: '20px' } );
 } );
 
 test( 'MUST FAIL: a tap area equal to the default is still written where the cross\'s size drops that default', () => {
-	const resolver = partResolver( { block: 'sgs/cart', cal: { elements: {}, settings: {} }, db, snapshot: null } );
+	const resolver = partResolver( { block: 'sgs/cart', cal: { elements: {}, settings: {} }, db, snapshot: null, record: recordRows( db, 'sgs/cart' ).rows } );
 	const rowOf = ( name ) => cartRows.find( ( r ) => r.attr_name === name );
 	assert.deepEqual( resolver.switchedOffBy( rowOf( 'closeSize' ) ), [ 'panelCloseIcon' ] );
 	assert.deepEqual( resolver.switchedOffBy( rowOf( 'emptyCtaPadding' ) ), [], 'negative control' );
+	// A sibling that only sets another value of the property on that element drops no default.
+	const valued = partResolver( { block: 'sgs/cart', cal: { elements: {}, settings: {} }, db, snapshot: null, record: [ { setting: 'closeSize', part: 'p', props: [ 'min-height' ], kind: 'value' }, { setting: 'closeIconSize', part: 'p', props: [ 'min-height' ], kind: 'value' } ] } );
+	assert.deepEqual( valued.switchedOffBy( rowOf( 'closeSize' ) ), [] );
 	const got = buildLook( {
 		block: 'sgs/cart', rows: rowsNamed( [ 'closeSize' ] ), names, locators: { parts: { panelClose: {} } },
 		reads: { panelClose: inst( 'button', { 'decl:min-height': '44px', 'decl:min-width': '44px', 'min-height': '44px', 'min-width': '44px' } ), panelCloseIcon: inst( 'button', {} ) },

@@ -61,8 +61,8 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "! converted && resolver?.holds( row )",
-		"replace": "resolver?.holds( row )",
+		"find": "! converted && ! unfloored",
+		"replace": "! unfloored",
 		"why": "a converted glyph size is asked of the paint predictor"
 	},
 	{
@@ -136,5 +136,29 @@
 		"find": "( ! r.unproved || r.accepted )",
 		"replace": "! r.unproved",
 		"why": "an accepted row places no line"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "! converted && ! unfloored && resolver?.holds( row )",
+		"replace": "! converted && resolver?.holds( row )",
+		"why": "a dropped default is still the baseline"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "! ( parseFloat( i.styles[ 'margin-bottom' ] ) > 0 ) || ",
+		"replace": "",
+		"why": "a part with no margin of its own gains the next one's"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "|| ! unheld( i.styles[ 'next:key' ] )",
+		"replace": "",
+		"why": "a held margin is counted twice"
+	},
+	{
+		"file": "lib/part-look-resolve.mjs",
+		"find": "'switched-on' === r.kind && ",
+		"replace": "",
+		"why": "any sibling setting on the element counts as dropping the default"
 	}
 ]
