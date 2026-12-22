@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "!! w.unit && ! writes.some( ( v ) => ! v.unit ) &&",
+		"replace": "false && ! writes.some( ( v ) => ! v.unit ) &&",
+		"why": "a lone unit is written again"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "! writes.some( ( v ) => ! v.unit ) && undefined",
+		"replace": "undefined === null || undefined",
+		"why": "a unit beside its value is dropped"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "w.attr.replace( /Unit$/, '' ) ];",
+		"replace": "w.attr ];",
+		"why": "the held value is read under the unit's own name"
+	}
+]

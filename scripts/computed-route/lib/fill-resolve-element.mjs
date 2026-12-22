@@ -49,6 +49,10 @@ const writesOwnSlot = ( res, cal, slot ) => 'written' === res?.status && res.wri
 // element the setting sits on; `res.readSlot`, when it differs, the element the value was read on (a property read on the
 // root carried to a setting on an inner element), kept on the row as `readSlot` so the read stays answered. A row's
 // `widths` are the tiers it changes; `res.answers`, every read width the result leaves showing the draft's value (a
+// A unit companion with no value to qualify: the pass writes no value setting and the node holds none, so the unit alone
+// prints nothing and is not written.
+export const loneUnit = ( w, writes, attributes ) => !! w.unit && ! writes.some( ( v ) => ! v.unit ) && undefined === attributes?.[ w.attr.replace( /Unit$/, '' ) ];
+
 // width the resolver left out already shows it, or takes it from a wider tier), kept on the row as `answers`.
 export function apply( st, rec, ref, target, prop, res, slot ) {
 	const node = st.flat[ rec.index ];
@@ -56,6 +60,9 @@ export function apply( st, rec, ref, target, prop, res, slot ) {
 	const from = { ...( undefined !== res.readSlot && res.readSlot !== slot ? { readSlot: res.readSlot } : {} ), ...( res.answers ? { answers: res.answers } : {} ) };
 	let changed = 0;
 	for ( const w of res.writes ) {
+		if ( loneUnit( w, res.writes, node.attributes ) ) {
+			continue;
+		}
 		if ( json( w.value ) === json( node.attributes?.[ w.attr ] ) ) {
 			settled( st, rec, ref, { slot, ...from, property: prop, value: json( w.value ), widths: res.answers || widths, reason: 'already-set', attr: w.attr, detail: `${ w.attr } already holds this value in the tree` } );
 			continue;
