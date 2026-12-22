@@ -34,8 +34,8 @@ export function walkerPairs( nodes, tree, inventory = null ) {
 // A block-root pair also carries `held` ({ property: why }): each property Fill settled `parent-held` on that block's root (a
 // block above draws it: the accordion's answer padding round the answer's text, lib/fill-shared-element.mjs), which Solve
 // leaves to that block instead of writing it again on this one (solve.mjs::writeRound). settled: Fill's settled rows.
-// linePitches ({ ref: { width: px } }, lib/fill-resolve.mjs): a block-root pair whose list keeps the draft line's width in its gap
-// carries `lineSpace` (the walker accepts a row gap that much over the draft's) and holds `gap` / `row-gap` from Solve.
+// linePitches ({ ref: { attr, widths: { width: px } } }, lib/fill-resolve.mjs): a block-root pair whose list keeps the draft line's width in its gap
+// carries `lineSpace` (the walker accepts a row gap that much over the draft's) and holds `gap` / `row-gap` and that setting's tiers (`heldTiers`) from Solve.
 export function liveReads( pairs, { nodes, tree, writes, calFor, settled = [], linePitches = {} } ) {
 	const flat = [];
 	const go = ( list ) => list.forEach( ( n ) => {
@@ -50,10 +50,10 @@ export function liveReads( pairs, { nodes, tree, writes, calFor, settled = [], l
 		const moves = cal ? paintSlots( { slot: '' }, writes.filter( ( w ) => w.node === p.ref ), cal, { paint: cal, targetSlots: new Set( [ '', ...n.targets.map( ( t ) => t.slot ) ] ) } ) : new Map();
 		const held = p.slot ? [] : settled.filter( ( r ) => r.node === p.ref && '' === ( r.slot ?? '' ) && 'parent-held' === r.reason && ! r.state );
 		const out = moves.size ? { ...p, liveAt: Object.fromEntries( [ ...moves ].map( ( [ prop, m ] ) => [ prop, m.slot ] ) ) } : p;
-		const space = p.slot ? null : linePitches[ p.ref ];
+		const pitch = p.slot ? null : linePitches[ p.ref ];
 		const why = Object.fromEntries( held.map( ( r ) => [ r.property, String( r.detail || r.reason ).slice( 0, 160 ) ] ) );
-		space && [ 'gap', 'row-gap' ].forEach( ( prop ) => ( why[ prop ] = "the gap keeps the draft line's width between the rows" ) );
-		return Object.keys( why ).length ? { ...out, held: why, ...( space ? { lineSpace: space } : {} ) } : out;
+		pitch && [ 'gap', 'row-gap' ].forEach( ( prop ) => ( why[ prop ] = "the gap keeps the draft line's width between the rows" ) );
+		return Object.keys( why ).length ? { ...out, held: why, ...( pitch ? { lineSpace: pitch.widths, heldTiers: { ref: p.ref, attr: pitch.attr, widths: Object.keys( pitch.widths ).map( Number ) } } : {} ) } : out;
 	} );
 }
 

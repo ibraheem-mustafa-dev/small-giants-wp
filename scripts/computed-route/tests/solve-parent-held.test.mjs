@@ -6,6 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { writeRound } from '../solve.mjs';
+import { holdsOf } from '../lib/solve-holds.mjs';
 import { liveReads, walkerConfigs } from '../lib/fill-config.mjs';
 import { configText } from '../lib/pairs.mjs';
 import { skeletonNodes, cleanTree } from '../lib/fill-skeleton.mjs';
@@ -20,9 +21,10 @@ const row = ( path = '' ) => ( { kind: 'style', key: 'font-size', draft: '15px',
 const runAt = ( width, diffs ) => ( { state: 'opening', width, pairs: { head: { draft: { styles: { 'font-size': '15px' } }, diffs } } } );
 const report = ( path ) => ( { runs: [ 375, 768, 1440 ].map( ( w ) => runAt( w, [ row( path ) ] ) ) } );
 const opts = { db, snapshot, log: [], stateMap: { opening: null }, calFor: cal, round: 1 };
+const held = ( name, props ) => holdsOf( [ { name, held: props } ] );
 
 test( 'MUST FAIL: a property the pair holds for a block above is not written, and its gap names the holder', () => {
-	const r = writeRound( report(), tree(), { ...opts, heldBy: { head: { 'font-size': 'sgs/accordion contentPadding' } } } );
+	const r = writeRound( report(), tree(), { ...opts, heldBy: held( 'head', { 'font-size': 'sgs/accordion contentPadding' } ) } );
 	assert.equal( r.writes.length, 0 );
 	const gap = Object.values( r.gaps )[ 0 ];
 	assert.equal( gap.gap, 'parent-held' );
@@ -30,10 +32,10 @@ test( 'MUST FAIL: a property the pair holds for a block above is not written, an
 } );
 
 test( 'negative control: another pair, another property or a part of the block is written as before', () => {
-	assert.equal( writeRound( report(), tree(), { ...opts, heldBy: { other: { 'font-size': 'x' } } } ).writes.length, 1 );
-	assert.equal( writeRound( report(), tree(), { ...opts, heldBy: { head: { color: 'x' } } } ).writes.length, 1 );
+	assert.equal( writeRound( report(), tree(), { ...opts, heldBy: held( 'other', { 'font-size': 'x' } ) } ).writes.length, 1 );
+	assert.equal( writeRound( report(), tree(), { ...opts, heldBy: held( 'head', { color: 'x' } ) } ).writes.length, 1 );
 	assert.equal( writeRound( report(), tree(), { ...opts } ).writes.length, 1, 'no heldBy at all' );
-	const part = writeRound( report( '.inner' ), tree(), { ...opts, heldBy: { head: { 'font-size': 'x' } } } );
+	const part = writeRound( report( '.inner' ), tree(), { ...opts, heldBy: held( 'head', { 'font-size': 'x' } ) } );
 	assert.ok( Object.values( part.gaps ).every( ( g ) => 'parent-held' !== g.gap ), 'a row on a part of the block is not the block root' );
 } );
 

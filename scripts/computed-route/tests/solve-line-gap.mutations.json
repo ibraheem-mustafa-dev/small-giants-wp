@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/solve-holds.mjs",
+		"find": "[ '', pair.at[ group.prop ] ].includes( group.path ?? '' )",
+		"replace": "'' === ( group.path ?? '' )",
+		"why": "the hold covers the block's root only"
+	},
+	{
+		"file": "lib/solve-holds.mjs",
+		"find": "return changed ? { write: { ...write, value, merge: 'replace' } } : { why: held.why };",
+		"replace": "return { write };",
+		"why": "a row on another property writes the held setting"
+	},
+	{
+		"file": "lib/solve-holds.mjs",
+		"find": "for ( const tier of held.tiers ) {",
+		"replace": "for ( const tier of [] ) {",
+		"why": "no tier is kept"
+	},
+	{
+		"file": "lib/pairs.mjs",
+		"find": ", heldTiers: ${ JSON.stringify( p.heldTiers ) }",
+		"replace": "",
+		"why": "the written config drops the held tiers"
+	},
+	{
+		"file": "solve.mjs",
+		"find": "r = { ...r, writes: allowed.filter( ( a ) => a.write ).map( ( a ) => a.write ) };",
+		"replace": "",
+		"why": "the writer ignores the held tiers"
+	}
+]

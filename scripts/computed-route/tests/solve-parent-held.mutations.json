@@ -1,26 +1,26 @@
 [
 	{
-		"file": "solve.mjs",
-		"find": "const holder = '' === ( g.path ?? '' ) && ! g.state ? heldBy[ g.pair ]?.[ g.prop ] : null;",
-		"replace": "const holder = null;",
+		"file": "lib/solve-holds.mjs",
+		"find": "return why && [ '', pair.at[ group.prop ] ].includes( group.path ?? '' ) ? why : null;",
+		"replace": "return null;",
 		"why": "Solve writes the answer padding back on the text block, doubling it"
 	},
 	{
-		"file": "solve.mjs",
-		"find": "const holder = '' === ( g.path ?? '' ) && ! g.state ? heldBy[ g.pair ]?.[ g.prop ] : null;",
-		"replace": "const holder = ! g.state ? heldBy[ g.pair ]?.[ g.prop ] : null;",
+		"file": "lib/solve-holds.mjs",
+		"find": "[ '', pair.at[ group.prop ] ].includes( group.path ?? '' )",
+		"replace": "true",
 		"why": "a row on a part of the block is skipped as if it were the root"
 	},
 	{
-		"file": "solve.mjs",
-		"find": "heldBy[ g.pair ]?.[ g.prop ]",
-		"replace": "Object.values( heldBy )[ 0 ]?.[ g.prop ]",
+		"file": "lib/solve-holds.mjs",
+		"find": "const pair = holds.props?.[ group.pair ];",
+		"replace": "const pair = Object.values( holds.props || {} )[ 0 ];",
 		"why": "another pair's held properties skip this pair"
 	},
 	{
-		"file": "solve.mjs",
-		"find": "heldBy[ g.pair ]?.[ g.prop ]",
-		"replace": "( heldBy[ g.pair ] && Object.values( heldBy[ g.pair ] )[ 0 ] )",
+		"file": "lib/solve-holds.mjs",
+		"find": "pair?.why[ group.prop ]",
+		"replace": "( pair && Object.values( pair.why )[ 0 ] )",
 		"why": "any held property skips every property of the pair"
 	},
 	{

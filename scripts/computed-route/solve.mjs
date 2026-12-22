@@ -30,6 +30,7 @@ import { guardRound, closeTrials } from './lib/guard.mjs';
 import { readWinningRules } from './lib/winning-rule.mjs';
 import { detectReferences, referenceOf, BLOCKS_SRC } from './lib/references.mjs';
 import { entranceStart, groupRects } from './lib/entrance.mjs';
+import { heldProperty, holdsOf, keepHeldTiers } from './lib/solve-holds.mjs';
 import { retargetLive } from '../parity/lib/helpers.mjs';
 import { candidatesOf, applyVerdicts } from './lib/trial.mjs';
 import { openTrial, draftBoxes } from './lib/trial-run.mjs';
@@ -274,7 +275,7 @@ export function writeRound( report, tree, { db, snapshot, round, log, blocked = 
 		}
 		// A property Fill left to a block above on this block's root (the walker config pair's `held`, lib/fill-config.mjs::
 		// liveReads): writing it here would draw it twice (the answer's padding inside the accordion's answer padding).
-		const holder = '' === ( g.path ?? '' ) && ! g.state ? heldBy[ g.pair ]?.[ g.prop ] : null;
+		const holder = heldProperty( heldBy, g );
 		if ( holder ) {
 			gaps[ g.key ] = { gap: 'parent-held', detail: holder };
 			continue;
@@ -401,6 +402,13 @@ export function writeRound( report, tree, { db, snapshot, round, log, blocked = 
 			gaps[ g.key ] = r;
 			continue;
 		}
+		// A setting's tier Fill computed (lib/solve-holds.mjs) keeps its value whichever property or part the row names.
+		const allowed = r.writes.map( ( w ) => keepHeldTiers( heldBy, target.ref, target.node, w ) );
+		if ( allowed.length && allowed.every( ( a ) => a.why ) ) {
+			gaps[ g.key ] = { gap: 'parent-held', detail: allowed[ 0 ].why };
+			continue;
+		}
+		r = { ...r, writes: allowed.filter( ( a ) => a.write ).map( ( a ) => a.write ) };
 		// A group wanting a part of a setting (a side, a device) that another group already wrote this round with another
 		// value is not written and is reported as a conflict: one shared setting cannot hold both elements' draft values.
 		const clash = r.writes.map( ( w ) => [ w, leafChanges( target.node.attributes?.[ w.attr ], setAttr( structuredClone( target.node ), w ).after ) ] )
@@ -568,8 +576,8 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 	// FR-48-14: the fact record and origin map the ancestor hop's loop-body check reads (lib/solve-loop-body.mjs).
 	const { loopBody, note: loopNote } = solveLoopBody( { repo: REPO, client, surface, draftIndex: s.draftIndex } );
 	console.log( `solve ${ surface }: ${ loopNote }` );
-	// The properties Fill left to a block above, per walker pair (lib/fill-config.mjs::liveReads `held`).
-	const heldBy = Object.fromEntries( ( ( await import( pathToFileURL( walker ).href ) ).default.pairs || [] ).filter( ( p ) => p.held ).map( ( p ) => [ p.name, p.held ] ) );
+	// What Fill's walker pairs leave as Fill wrote it (lib/solve-holds.mjs).
+	const heldBy = holdsOf( ( await import( pathToFileURL( walker ).href ) ).default.pairs );
 	const ctx = { db: openDb(), snapshot: loadSnapshot( path.join( REPO, 'sites', client, 'theme-snapshot.json' ) ), log: [], calFor, loopBody, heldBy, owned: decidedByRef( { repo: REPO, client, surface } ), echoes: echoesByRef( { repo: REPO, client, surface } ), draftKeys: draftKeysByRef( { repo: REPO, client, surface } ) };
 	const added = addRefs( tree, surface );
 	writeTree( treeFile, tree );

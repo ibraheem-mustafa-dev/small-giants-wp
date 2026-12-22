@@ -524,7 +524,7 @@ export function fillTree( opts ) {
 }
 
 // Each node whose item lines take space gets the line's width added to its gap (lib/fill-item-lines.mjs::linePitch). Returns
-// { <node ref>: { <width>: the added px } } for the walker configs.
+// { <node ref>: { attr, widths: { <width>: the added px } } } for the walker configs.
 function keepLinePitch( st ) {
 	const out = {};
 	for ( const rec of st.nodes ) {
@@ -537,7 +537,7 @@ function keepLinePitch( st ) {
 		const ref = refOf( node );
 		const { before, after } = setAttr( node, { attr: pitch.attr, value: pitch.value, merge: 'replace' } );
 		st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop: 'row-gap', attr: pitch.attr, before, after, widths: Object.keys( pitch.widths ).map( Number ), how: 'line-pitch' } );
-		out[ ref ] = pitch.widths;
+		out[ ref ] = { attr: pitch.attr, widths: pitch.widths };
 	}
 	return out;
 }
