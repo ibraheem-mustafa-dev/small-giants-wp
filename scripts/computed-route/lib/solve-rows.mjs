@@ -71,6 +71,18 @@ function draftValueOf( d, prop, hover, pseudo ) {
 	return d.styles?.[ prop ];
 }
 
+// Drops the widths of a transition timing group where the draft times nothing: no declaration there and a computed 0s (or,
+// for the curve, no declaration) is the initial value, and the site's normal ease stands (Bean), so Solve writes none. A
+// stated 0s is declared and stays. Returns whether any width was dropped; perWidth is changed in place.
+export function dropUntimed( prop, perWidth, declared ) {
+	if ( ! /^transition-(duration|timing-function)$/.test( prop ) ) {
+		return false;
+	}
+	const gone = Object.keys( perWidth ).filter( ( w ) => undefined === declared?.[ w ] && ( 'transition-timing-function' === prop || /^\s*0m?s(\s*,\s*0m?s)*\s*$/.test( String( perWidth[ w ] ) ) ) );
+	gone.forEach( ( w ) => delete perWidth[ w ] );
+	return gone.length > 0;
+}
+
 // The draft's value of `prop` on a pair at every width it was measured (rest styles, or the hover end state), and the
 // draft font size there (for em conversions). Read from the pair snapshots, so widths with no difference count too.
 // walkerStates: only runs in these walker states are read (the states mapped to the group's setting state).

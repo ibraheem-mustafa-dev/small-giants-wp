@@ -1,8 +1,8 @@
 // A hover that only changes colour or shadow gets the motion hover layer's `paintDuration` and `shadowDuration`
 // (lib/fill-motion.mjs::motionWrites, lib/fill-timing.mjs::paintHoverTimings), written where
 // lib/fill-motion-element.mjs::paintOnlyLayer decides, the one decision the timing pass reports the element's split timings
-// by (lib/fill-timing.mjs::timingWrites `paintOnly`). A draft's undeclared 0s duration is written where the block's own
-// transition lasts, so the block's own transition is removed; it is a leftover only where the block's own default is 0s
+// by (lib/fill-timing.mjs::timingWrites `paintOnly`). A draft's undeclared 0s duration is never written: the draft times
+// nothing, so the site's normal ease stands
 // too (lib/fill-prop.mjs::notPainted). Spec 48 FR-48-81.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -52,14 +52,14 @@ test( 'MUST FAIL: a hover with no paint look, or a block with no motion support,
 	assert.equal( run( 'sgs/text', reads( '0:', { 'background-color': 'red' } ) ).flat[ 0 ].attributes.sgsMotion, undefined );
 } );
 
-test( 'MUST FAIL: an undeclared 0s duration is a leftover only where the block\'s own transition is 0s too', () => {
+test( 'MUST FAIL: an undeclared 0s duration is a leftover whatever the block\'s own transition; a stated one is a value', () => {
 	const none = { 'transition-duration': '0s' };
-	assert.equal( notPainted( 'transition-duration', none, null, {}, '0s' ), true, 'the block has no transition of its own' );
-	assert.equal( notPainted( 'transition-duration', none, null, {}, undefined ), true, 'no calibrated default: judged as before' );
-	assert.equal( notPainted( 'transition-duration', none, null, {}, '0.3s' ), false, 'the block\'s own 300ms is removed by the draft\'s none: written' );
-	assert.equal( notPainted( 'transition-duration', none, null, {}, '0s, 0.3s' ), false );
-	assert.equal( notPainted( 'transition-duration', none, null, { 'transition-duration': '0s' }, '0.3s' ), false );
+	assert.equal( notPainted( 'transition-duration', none, null, {} ), true, 'the site\'s ease stands' );
+	assert.equal( notPainted( 'transition-duration', none, null, { 'transition-duration': '0s' } ), false, 'negative control: the draft states 0s, so it is written' );
+	assert.equal( notPainted( 'transition-duration', none, null, null ), false, 'negative control: a failed declared read judges nothing' );
 } );
+
+
 
 // The timing pass reports by the motion writer's decision: a colour and shadow hover whose list also times another
 // property leaves the layer's rows only where the paint-only layer is written, and its own split rows otherwise.

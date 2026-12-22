@@ -21,7 +21,7 @@ import { assertPaints, treeBlocks, allowMissingPaintArg } from './lib/paint-gate
 import { loadSnapshot } from './lib/normalise.mjs';
 import { resolve, resolveViaAncestor } from './lib/resolve.mjs';
 import { readTree, writeTree, addRefs, nodeByRef, setAttr, assertWritable, assertQuiet } from './lib/tree.mjs';
-import { writableGroups, draftValues, usedValueTarget, dropAutoMarginWidths, adoptUsedValue, classify, openRows, rowDistance, intendedCount, regressedRows, groupKey, settingState, cssProp, knownPaths, resolveContent, handoverOf, HANDOVER_OWNERS } from './lib/solve-rows.mjs';
+import { writableGroups, dropUntimed, draftValues, usedValueTarget, dropAutoMarginWidths, adoptUsedValue, classify, openRows, rowDistance, intendedCount, regressedRows, groupKey, settingState, cssProp, knownPaths, resolveContent, handoverOf, HANDOVER_OWNERS } from './lib/solve-rows.mjs';
 import { writeSolveReport } from './lib/solve-report.mjs';
 import { writeConfirmLive } from './lib/confirm-live.mjs';
 import { confirmLiveLine } from './lib/solve-summary.mjs';
@@ -303,6 +303,10 @@ export function writeRound( report, tree, { db, snapshot, round, log, blocked = 
 		} );
 		if ( otherWidths.length && ! Object.keys( perWidth ).length ) {
 			gaps[ g.key ] = { gap: 'other-element', detail: `the draft's ${ g.prop } at ${ otherWidths.join( ', ' ) } is read on another element than the one the origin map names for ${ g.path }` };
+			continue;
+		}
+		if ( dropUntimed( g.prop, perWidth, declared ) && ! Object.keys( perWidth ).length ) {
+			gaps[ g.key ] = { gap: 'untimed', detail: `the draft times no ${ g.prop } here: the site's normal ease stands` };
 			continue;
 		}
 		const unpainted = unpaintedBorder( report, g );

@@ -3,7 +3,7 @@
 // (includes/motion/class-sgs-motion-base-transitions.php::painters, table data/part-painters.json). Where the draft times
 // such an element's movement apart from its paint, the part's hover state holds both, which one block setting cannot.
 import fs from 'node:fs';
-import { paintHoverTimings, restTimingOf, sameRun, isPaint, pointerLooks, entryFor } from './fill-timing.mjs';
+import { paintHoverTimings, restTimingOf, sameRun, isPaint, pointerLooks, entryFor, atSite, siteTiming, SITE } from './fill-timing.mjs';
 import { paintLayer } from './fill-motion-element.mjs';
 import { snapToken } from './motion-tokens.mjs';
 import { timeToMs } from './resolve.mjs';
@@ -31,7 +31,7 @@ function movementTiming( reads, id ) {
 	for ( const w of [ ...READ_WIDTHS ].sort( ( a, b ) => b - a ) ) {
 		const moved = pointerLooks( reads, id, w ).flatMap( ( l ) => Object.keys( l.declared || {} ) ).find( ( p ) => ! isPaint( p ) && ! p.startsWith( 'transition' ) && ! p.startsWith( '--' ) );
 		const entries = restTimingOf( reads, id, w );
-		if ( moved && entries.length ) {
+		if ( moved ) {
 			const e = entryFor( entries, moved );
 			return { duration: e[ 'transition-duration' ], easing: e[ 'transition-timing-function' ] };
 		}
@@ -40,19 +40,32 @@ function movementTiming( reads, id ) {
 }
 
 // The hover state values the part needs where the draft times the element's movement apart from its paint:
-// { duration, easing, paintDuration, paintEasing }, or null where one timing serves both. ctx: lib/motion-tokens.mjs.
-export function splitTimingLayer( { reads, id, ctx } ) {
+// { duration, easing, paintDuration, paintEasing }; where one timing serves both, the paint fields alone when `bare` (the
+// element's default look, lib/fill-timing.mjs::defaultTiming) would run its paint otherwise; else null. ctx:
+// lib/motion-tokens.mjs.
+export function splitTimingLayer( { reads, id, ctx, bare = null } ) {
 	const paint = reads ? paintHoverTimings( reads, id ) : {};
 	const widest = Object.keys( paint ).map( Number ).sort( ( a, b ) => b - a )[ 0 ];
 	const move = widest ? movementTiming( reads, id ) : null;
-	const context = move && ( 'function' === typeof ctx ? ctx() : ctx );
-	if ( ! context || sameRun( move, { duration: paint[ widest ][ 'transition-duration' ].value, easing: paint[ widest ][ 'transition-timing-function' ].value } ) ) {
+	const context = widest && ( 'function' === typeof ctx ? ctx() : ctx );
+	if ( ! context ) {
 		return null;
+	}
+	const paintOnly = () => ( bare ? paintLayer( paint, context, bare ).values : null );
+	if ( ! move ) {
+		return paintOnly();
+	}
+	const site = siteTiming( context.tokens );
+	const at = atSite( paint, site )[ widest ];
+	const real = SITE === move.duration ? { duration: site.duration, easing: site.easing } : move;
+	// Both untimed are both the site's ease, which the element's own look holds.
+	if ( sameRun( real, { duration: at[ 'transition-duration' ].value, easing: at[ 'transition-timing-function' ].value } ) ) {
+		return paintOnly();
 	}
 	// The part has no timing of its own for the element yet, so both halves of the paint timing are written.
 	const painted = paintLayer( paint, context, () => ( { duration: null, easing: null } ) );
 	const snap = ( v, type ) => snapToken( v, type, { ...context, prefer: [ type ] } );
-	return { ...painted.values, duration: snap( timeToMs( move.duration ), 'duration' ), easing: snap( move.easing, 'easing' ) };
+	return { ...painted.values, duration: SITE === move.duration ? site.durationRef : snap( timeToMs( move.duration ), 'duration' ), easing: SITE === move.duration ? site.easingRef : snap( move.easing, 'easing' ) };
 }
 
 // The paint timing of one located draft element (the part-look reader has no skeleton target for it), through the same

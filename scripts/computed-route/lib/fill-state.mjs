@@ -36,7 +36,7 @@ import { settingStates, statesVocabulary, candidates } from './db.mjs';
 import { longhands } from './calibrate-props.mjs';
 import { alternateSlots } from './fill-resolve-state.mjs';
 import { READ_WIDTHS } from './fill-read.mjs';
-import { timingWrites } from './fill-timing.mjs';
+import { timingWrites, defaultTiming } from './fill-timing.mjs';
 import { motionDb } from './motion-db.mjs';
 import { loadMotionSchema } from './motion-schema.mjs';
 import { tokenTypes, clientTokens } from './motion-tokens.mjs';
@@ -542,7 +542,7 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 			}
 			// Transition timings follow CSS direction semantics (lib/fill-timing.mjs), not the one-look-one-state rule below.
 			// The paint-only hover layer the motion writer gives the element, decided as it decides it.
-			const paintOnly = Boolean( mdb && paintOnlyLayer( { reads, id: target.id, holds: () => motionHolds( mdb, rec, target, ( el ) => exactHome( db, rec.name, cal, el ) ), mdb, ctx: motionCtx, cal, slot: target.slot, db, block: rec.name } ) || ( painterPart( rec.name, target.slot, mdb.targetsOf( rec.name ) ) && splitTimingLayer( { reads, id: target.id, ctx: motionCtx } ) ) );
+			const paintOnly = Boolean( mdb && paintOnlyLayer( { reads, id: target.id, holds: () => motionHolds( mdb, rec, target, ( el ) => exactHome( db, rec.name, cal, el ) ), mdb, ctx: motionCtx, cal, slot: target.slot, db, block: rec.name } ) || ( painterPart( rec.name, target.slot, mdb.targetsOf( rec.name ) ) && splitTimingLayer( { reads, id: target.id, ctx: motionCtx, bare: defaultTiming( cal, target.slot ) } ) ) );
 			const timing = timingWrites( { node, ref, rec, target, cal, db, snapshot, reads, held, paintOnly, earlier: out.writes } );
 			out.writes.push( ...timing.writes );
 			out.unmapped.push( ...timing.unmapped );

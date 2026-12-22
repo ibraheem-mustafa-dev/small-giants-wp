@@ -9,7 +9,7 @@ import { loopEffect, loopCheck, chooseEffect, runtimeLoopsFor, smilLoop, marquee
 import { loopKeyframesCss, loopName, isLoopRecord } from './motion-loop-css.mjs';
 import { entranceCheck, timingDisagreements } from './motion-check.mjs';
 import { stateTrigger } from './motion-states.mjs';
-import { oneTiming, sameTiming, SHADOW, paintHoverTimings, defaultTiming, paintSlot, changedTimings, sameRun, sameEase } from './fill-timing.mjs';
+import { oneTiming, sameTiming, SHADOW, paintHoverTimings, defaultTiming, paintSlot, atSite, siteTiming, changedTimings, sameRun, sameEase } from './fill-timing.mjs';
 import { timeToMs } from './resolve.mjs';
 
 // Every duration, easing and distance of a layer's values (and its device overrides) to a token reference where one
@@ -105,7 +105,7 @@ function widthHover( records, mdb ) {
 		return { values: null, taken, unmapped: [ `width hover from ${ p.from } to ${ p.to }: the hover layer's width and restWidth take px lengths, and ${ rest ? p.to : p.from } is not one` ] };
 	}
 	const at = ( k ) => p[ k ] ?? r[ k ];
-	const values = { restWidth: rest, width: to, duration: 'number' === typeof at( 'duration_ms' ) ? at( 'duration_ms' ) : 0 };
+	const values = { restWidth: rest, width: to, duration: 'number' === typeof at( 'duration_ms' ) ? at( 'duration_ms' ) : siteTiming( ctx.tokens ).durationRef };
 	'number' === typeof at( 'delay_ms' ) && at( 'delay_ms' ) > 0 && ( values.delay = at( 'delay_ms' ) );
 	/^(?:linear|ease|ease-in|ease-out|ease-in-out)$|^(?:cubic-bezier|linear)\(/.test( String( at( 'easing' ) ?? '' ).trim() ) && ( values.easing = String( at( 'easing' ) ).trim() );
 	return { values, taken, unmapped: taken.slice( 1 ).map( ( x ) => `${ x.id }: a second width hover on the same element: the hover layer holds one width` ) };
@@ -325,16 +325,21 @@ export function paintOnlyLayer( { reads, id, holds, mdb, ctx, cal = null, slot =
 // where it differs from the wider tier's, and an easing that differs between widths, which the layer holds for all
 // devices at once, is a row. The shadow's own timing is judged against the paint timing it would otherwise run on
 // (shadowLayer). ctx: { types, tokens } (lib/motion-tokens.mjs).
-export function paintLayer( paint, ctx, bare = null ) {
+export function paintLayer( drafted, ctx, bare = null ) {
 	const out = { values: null, devices: {}, notes: [], unmapped: [] };
+	const site = siteTiming( ctx.tokens );
+	// An untimed property takes the site's ease: unset under a movement layer (transition.fast itself), written by token
+	// only where the default look would run otherwise.
+	const paint = atSite( drafted, site );
 	const widths = Object.keys( paint ).map( Number ).sort( ( a, b ) => b - a );
 	if ( ! widths.length ) {
 		return out;
 	}
-	const fast = splitTiming( ctx.tokens?.[ 'transition.fast' ] ) ?? { duration: String( ctx.tokens?.[ 'duration.fast' ] ?? '200ms' ), easing: 'ease' };
+	const fast = site;
 	const dur = ( w ) => paint[ w ][ 'transition-duration' ].value;
 	const ease = ( w ) => paint[ w ][ 'transition-timing-function' ].value;
-	const snap = ( v, type ) => snapToken( v, type, { ...ctx, prefer: [ type ] } );
+	// The site's own values are written as their token references.
+	const snap = ( v, type ) => ( 'easing' === type && v === site.easing ? site.easingRef : snapToken( v, type, { ...ctx, prefer: [ type ] } ) );
 	const unset = bare && widths.every( ( w ) => bare( w, 'color' ) ) ? bare : null;
 	if ( unset && widths.every( ( w ) => Object.entries( changedTimings( paint[ w ] ) ).every( ( [ p, t ] ) => sameRun( t, unset( w, p ) ) ) ) ) {
 		out.notes.push( `the draft times colour, background, border colour and shadow as the element does by default; no paint field is written` );
@@ -394,10 +399,4 @@ function shadowLayer( { paint, widths, out, snap, held } ) {
 		}
 		wider = w;
 	}
-}
-
-// A `<duration> <easing>` pair (a transition token's value) as { duration, easing }, or null.
-function splitTiming( text ) {
-	const m = /^\s*(-?[\d.]+m?s)\s+(.+?)\s*$/.exec( String( text ?? '' ) );
-	return m ? { duration: m[ 1 ], easing: m[ 2 ] } : null;
 }

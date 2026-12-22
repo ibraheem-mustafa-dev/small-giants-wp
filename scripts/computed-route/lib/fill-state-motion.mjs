@@ -3,6 +3,8 @@
 // transform as its sgsMotion hover layer, never as a per-property setting, so one path writes it for every such block
 // whether the draft's animation inventory names the element or only the state read finds it (a generated Site Info icon
 // has no template identity of its own, so no inventory record reaches it).
+import { entryFor, restTimingOf, SITE } from './fill-timing.mjs';
+import { timeToMs } from './resolve.mjs';
 import { READ_WIDTHS } from './fill-read.mjs';
 
 // The state looks the hover layer holds: the transform, and a change of the start padding as `indent` (Spec 38A §5.1).
@@ -49,10 +51,14 @@ const fmt = ( n ) => `${ Math.round( n * 100 ) / 100 }px`;
 // The hover look one width's state looks give a target: { record } (the hover record the motion writer takes, one
 // property for the transform and one for a start-padding change), { gap } (a hover the motion layer cannot hold, with
 // the reason) or {} (no hover transform or start-padding change at that width).
-function hoverAt( reads, target, w ) {
+function hoverAt( reads, target, w, site ) {
 	const rest = reads.declared?.[ w ]?.[ target.id ] || {};
 	const rendered = reads.widths?.[ w ]?.[ target.id ]?.styles || {};
 	const timing = ( prop, shorthands ) => {
+		// A move the draft does not time takes the site's normal ease (lib/fill-timing.mjs::entryFor).
+		if ( site && SITE === entryFor( restTimingOf( reads, target.id, w ), prop )[ 'transition-duration' ] ) {
+			return { duration_ms: timeToMs( site.duration ), delay_ms: 0, easing: site.easing };
+		}
 		const props = splitList( rest[ 'transition-property' ] ?? rendered[ 'transition-property' ] ?? '' );
 		return {
 			duration_ms: ( ( d ) => ( Number.isNaN( d ) ? 0 : d ) )( ms( timed( splitList( rest[ 'transition-duration' ] ?? rendered[ 'transition-duration' ] ), props, prop, shorthands ) ) ),
@@ -112,14 +118,14 @@ const TIER_WIDTHS = { tablet: 768, mobile: 375 };
 // A target's hover transform held per width: { base (the widest width's record), tiers ({ tablet, mobile }: a record,
 // or null where the draft has no hover transform at that width; only a tier that differs from the base), gaps (reasons
 // a width's hover transform cannot be held) }. A width where the element is not drawn is left out.
-export function stateHover( reads, target ) {
+export function stateHover( reads, target, site = null ) {
 	const at = {};
 	const gaps = [];
 	for ( const w of READ_WIDTHS ) {
 		if ( true === reads.widths?.[ w ]?.[ target.id ]?.missing ) {
 			continue;
 		}
-		const h = hoverAt( reads, target, w );
+		const h = hoverAt( reads, target, w, site );
 		if ( h.gap ) {
 			gaps.push( h.gap );
 			continue;
@@ -162,8 +168,8 @@ export function withRestPadding( records, reads, target ) {
 // The hover records a target's state looks make: [ record ] with one transform property, or []. The record carries the
 // tablet and mobile looks that differ from the widest look as `tiers`.
 // reads: readDraft's result; target: { id }.
-export function stateMotionRecords( reads, target ) {
-	const { base, tiers } = stateHover( reads, target );
+export function stateMotionRecords( reads, target, site = null ) {
+	const { base, tiers } = stateHover( reads, target, site );
 	return base ? [ { ...base, tiers } ] : [];
 }
 

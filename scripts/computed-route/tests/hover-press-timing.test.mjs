@@ -1,6 +1,7 @@
 // Every paint property a hover or press look changes takes the timing the draft gives it (lib/fill-timing.mjs::paintTimings,
-// lib/fill-motion-element.mjs::paintOnlyLayer): a property the draft's transition list does not time changes at once, and a
-// 0s is written only where the element's default look would fade it.
+// lib/fill-motion-element.mjs::paintOnlyLayer): a stated timing, 0s or `transition: none` included, is copied; a property the
+// draft does not time takes the client's transition.fast by token reference, written only where the element's default look
+// would change it at once or at another speed.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { openDb, settingStates } from '../lib/db.mjs';
@@ -16,7 +17,8 @@ const W = [ 375, 768, 1440 ];
 const PROP = 'transition-property';
 const DUR = 'transition-duration';
 const EASE = 'transition-timing-function';
-const ctx = { types: tokenTypes( schema ), tokens: clientTokens( { settings: { custom: { transition: { fast: '200ms ease' } } } } ) };
+const ctx = { types: tokenTypes( schema ), tokens: clientTokens( { settings: { custom: { transition: { fast: '200ms cubic-bezier(0.25, 0.1, 0.25, 1)' }, duration: { fast: '200ms' }, easing: { ease: 'ease' } } } } ) };
+const SITE_EASE = { paintDuration: 'token:duration.fast', paintEasing: 'token:easing.ease' };
 const mdb = { field: () => ( {} ) };
 const byWidth = ( f ) => Object.fromEntries( W.map( ( w ) => [ w, f( w ) ] ) );
 // declared: the draft's resting rule; looks: { state: { property: value } }.
@@ -32,12 +34,20 @@ const layer = ( r, cal = FADES ) => paintOnlyLayer( { reads: r, id: 't', holds: 
 const GROUND = { 'background-color': '#000' };
 const valid = ( values ) => validateMotionWrite( { v: 1, elements: { root: { hover: { state: { values } } } } }, schema ).valid;
 
-test( 'MUST FAIL: a ground that changes at once in the draft, which the default look fades, is written as 0s', () => {
+test( 'MUST FAIL: a ground the draft does not time takes the site\'s ease where the default look changes it at once', () => {
 	for ( const state of [ 'hover', 'active' ] ) {
-		const out = layer( reads( {}, { [ state ]: GROUND } ) );
-		assert.deepEqual( out?.values, { paintDuration: 0 }, state );
-		assert.equal( valid( out.values ), true, 'the schema takes a 0 duration' );
+		const out = layer( reads( {}, { [ state ]: GROUND } ), look( '0s, 0s' ) );
+		assert.deepEqual( out?.values, SITE_EASE, state );
+		assert.equal( valid( out.values ), true, 'the schema takes the token references' );
 	}
+} );
+
+test( 'negative control: nothing is written where the default look already eases it at the site\'s speed', () => {
+	assert.equal( layer( reads( {}, { hover: GROUND } ) ), null );
+} );
+
+test( 'MUST FAIL: the site\'s ease replaces a default look at another speed', () => {
+	assert.deepEqual( layer( reads( {}, { hover: GROUND } ), look( '0.4s, 0.4s' ) ).values, SITE_EASE );
 } );
 
 test( 'MUST FAIL: a width that does not draw the element says nothing about how its paint changes', () => {
@@ -46,44 +56,42 @@ test( 'MUST FAIL: a width that does not draw the element says nothing about how 
 	r.declared[ 1440 ] = { t: {} };
 	r.widths[ 1440 ] = { t: { missing: true } };
 	assert.equal( paintTimings( r, 't' )[ 1440 ], undefined );
-	assert.deepEqual( layer( r ).values, { paintDuration: 300, paintEasing: 'ease' } );
+	assert.deepEqual( layer( r ).values, { paintDuration: 300, paintEasing: 'token:easing.ease' } );
 } );
 
-test( 'MUST FAIL: a transition list that times only movement leaves a changed colour at once', () => {
+test( 'MUST FAIL: a list that times only movement leaves a changed colour untimed, at the site\'s ease', () => {
 	const r = reads( { [ PROP ]: 'transform', [ DUR ]: '0.3s' }, { hover: { color: '#000', transform: 'scale(1.1)' } } );
-	assert.equal( paintHoverTimings( r, 't' )[ 1440 ][ DUR ].value, '0s' );
-	assert.deepEqual( layer( r ).values, { paintDuration: 0 } );
+	assert.equal( paintHoverTimings( r, 't' )[ 1440 ][ DUR ].value, 'site' );
+	assert.equal( layer( r ), null, 'the default look already eases at the site\'s speed' );
+	assert.deepEqual( layer( r, look( '0s, 0s' ) ).values, SITE_EASE );
 } );
 
-test( 'negative control: nothing is written where the default look already changes it at once', () => {
-	assert.equal( layer( reads( {}, { hover: GROUND } ), look( '0s, 0s' ) ), null );
+test( 'MUST FAIL: a stated 0s and `transition: none` are copied, not replaced by the site\'s ease', () => {
+	for ( const declared of [ { [ DUR ]: '0s' }, { [ PROP ]: 'none', [ DUR ]: '0s' }, { [ PROP ]: 'background', [ DUR ]: '0s' } ] ) {
+		assert.deepEqual( layer( reads( declared, { hover: GROUND } ) ).values, { paintDuration: 0 }, JSON.stringify( declared ) );
+	}
 } );
 
 test( 'negative control: a draft timed as the default look writes nothing; another time is written whole', () => {
 	assert.equal( layer( reads( { [ PROP ]: 'background, color', [ DUR ]: '0.2s, 0.2s' }, { hover: GROUND } ) ), null );
-	assert.deepEqual( layer( reads( { [ PROP ]: 'background', [ DUR ]: '0.3s' }, { hover: GROUND } ) ).values, { paintDuration: 300, paintEasing: 'ease' } );
-} );
-
-test( 'MUST FAIL: the client\'s transition.fast is written where the default look runs otherwise', () => {
-	const slow = look( '0.4s, 0.4s' );
-	assert.deepEqual( layer( reads( { [ PROP ]: 'background', [ DUR ]: '0.2s' }, { hover: GROUND } ), slow ).values, { paintDuration: 200, paintEasing: 'ease' } );
+	assert.deepEqual( layer( reads( { [ PROP ]: 'background', [ DUR ]: '0.3s' }, { hover: GROUND } ) ).values, { paintDuration: 300, paintEasing: 'token:easing.ease' } );
 } );
 
 test( 'MUST FAIL: a shorthand in the list times the longhand the look changes', () => {
 	const entries = transitionEntries( { [ PROP ]: 'background, border', [ DUR ]: '0.3s, 0.4s' } );
 	assert.equal( entryFor( entries, 'background-color' )[ DUR ], '0.3s' );
 	assert.equal( entryFor( entries, 'border-top-color' )[ DUR ], '0.4s' );
-	assert.equal( entryFor( entries, 'color' )[ DUR ], '0s' );
+	assert.equal( entryFor( entries, 'color' )[ DUR ], 'site' );
 } );
 
 test( 'negative control: a look that declares its own transition is the state timing\'s, not a change at once', () => {
 	assert.deepEqual( paintTimings( reads( {}, { hover: { ...GROUND, [ DUR ]: '0.3s' } } ), 't' ), {} );
 } );
 
-test( 'MUST FAIL: a fade no motion part or setting can stop is a row; none where a layer holds it', () => {
-	const run = ( paintOnly ) => timingWrites( { node: { name: 'sgs/heading', attributes: {}, innerBlocks: [] }, ref: 'r0', rec: { index: 0, name: 'sgs/heading' }, target: { id: 't', slot: '' }, cal: FADES, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, reads: reads( {}, { hover: GROUND } ), held: settingStates( db, 'sgs/heading' ), paintOnly } );
-	assert.equal( run( false ).unmapped.filter( ( u ) => /^timing-no-home:.*default look eases/.test( u.reason ) ).length, 1 );
-	assert.equal( run( true ).unmapped.filter( ( u ) => /default look eases/.test( u.reason ) ).length, 0 );
+test( 'MUST FAIL: a change at once no motion part or setting can ease is a row; none where a layer holds it', () => {
+	const run = ( paintOnly ) => timingWrites( { node: { name: 'sgs/heading', attributes: {}, innerBlocks: [] }, ref: 'r0', rec: { index: 0, name: 'sgs/heading' }, target: { id: 't', slot: '' }, cal: look( '0s, 0s' ), db, snapshot: { palette: [], spacing: [], fontSizes: [] }, reads: reads( {}, { hover: GROUND } ), held: settingStates( db, 'sgs/heading' ), paintOnly } );
+	assert.equal( run( false ).unmapped.filter( ( u ) => /^timing-no-home:.*default look changes at once/.test( u.reason ) ).length, 1 );
+	assert.equal( run( true ).unmapped.filter( ( u ) => /default look/.test( u.reason ) ).length, 0 );
 } );
 
 test( 'MUST FAIL: an easing no record places goes to the setting paired with the duration written on the element', () => {
@@ -94,4 +102,9 @@ test( 'MUST FAIL: an easing no record places goes to the setting paired with the
 	assert.equal( node.attributes.itemMotionDuration, 250, JSON.stringify( out.unmapped ) );
 	assert.equal( node.attributes.itemMotionEasing, 'custom' );
 	assert.equal( node.attributes.itemMotionEasingCustom, 'cubic-bezier(.3,1.4,.5,1)' );
+} );
+
+test( 'MUST FAIL: untimed colours never outvote the one the draft times', () => {
+	const r = reads( { [ PROP ]: 'background', [ DUR ]: '0.3s' }, { hover: { 'background-color': '#000', color: '#fff', 'border-top-color': '#111' } } );
+	assert.equal( paintTimings( r, 't' )[ 1440 ][ DUR ].value, '0.3s' );
 } );

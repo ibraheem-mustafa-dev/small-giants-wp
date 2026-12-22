@@ -25,9 +25,9 @@
 	},
 	{
 		"file": "lib/fill-prop.mjs",
-		"find": "&& ! lasts( own ) &&",
-		"replace": "&&",
-		"why": "the draft's 0s is dropped where the block's own transition lasts"
+		"find": "undefined === declared[ 'transition-duration' ] && /^",
+		"replace": "/^",
+		"why": "a stated 0s is dropped as if the draft timed nothing"
 	},
 	{
 		"file": "lib/fill-motion-element.mjs",

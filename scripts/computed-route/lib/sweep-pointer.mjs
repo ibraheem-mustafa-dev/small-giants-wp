@@ -38,7 +38,7 @@ export function lookOfTimings( timings ) {
 		}
 		const at = ( ( out[ t.mode ] ||= {} )[ t.property ] ||= { to: [], timed: [] } );
 		! at.to.includes( to ) && at.to.push( to );
-		const timed = t.duration ? `${ t.duration }s ${ t.delay }s ${ t.easing }` : 'at once';
+		const timed = t.duration ? `${ t.duration }s ${ t.delay }s ${ t.easing }` : t.untimed ? 'untimed' : 'at once';
 		! at.timed.includes( timed ) && at.timed.push( timed );
 	}
 	return out;

@@ -1,56 +1,15 @@
 [
-	{
-		"file": "lib/fill-timing.mjs",
-		"find": "const POINTER = [ 'hover', 'active' ];",
-		"replace": "const POINTER = [ 'hover' ];",
-		"why": "a paint change on press only gets no timing"
-	},
-	{
-		"file": "lib/fill-timing.mjs",
-		"find": "const paint = [ ...listed, ...changed.filter( ( p ) => ! listed.some( ( e ) => listTimes( e.property, p ) ) ).map( ( p ) => entryFor( entries, p ) ) ];",
-		"replace": "const paint = listed;",
-		"why": "a changed property the list does not time is left to the default fade"
-	},
-	{
-		"file": "lib/fill-timing.mjs",
-		"find": "const looks = pointerLooks( reads, id, w ).filter( ( l ) => undefined === l.declared?.[ 'transition-duration' ] );",
-		"replace": "const looks = pointerLooks( reads, id, w );",
-		"why": "a look with its own transition is written as a change at once"
-	},
-	{
-		"file": "lib/fill-timing.mjs",
-		"find": "const hit = [ ...entries ].reverse().find( ( e ) => listTimes( e.property, property ) ) ??",
-		"replace": "const hit = [ ...entries ].reverse().find( ( e ) => e.property === property ) ??",
-		"why": "a shorthand in the list no longer times its longhand"
-	},
-	{
-		"file": "lib/fill-motion-element.mjs",
-		"find": "const unset = bare && widths.every( ( w ) => bare( w, 'color' ) ) ? bare : null;",
-		"replace": "const unset = null;",
-		"why": "a 0s is judged against transition.fast instead of the default look"
-	},
-	{
-		"file": "lib/fill-motion-element.mjs",
-		"find": "if ( unset && widths.every(",
-		"replace": "if ( false && widths.every(",
-		"why": "a timing the default look already gives is written"
-	},
-	{
-		"file": "lib/fill-timing.mjs",
-		"find": "width && gap( 'transition-duration', null,",
-		"replace": "false && gap( 'transition-duration', null,",
-		"why": "a fade nothing can stop leaves no row"
-	},
-	{
-		"file": "lib/fill-timing.mjs",
-		"find": "const paired = 'transition-timing-function' === prop && res && 'written' !== res.status && pairedEasing( rest );",
-		"replace": "const paired = false;",
-		"why": "an easing the records place nowhere on the element is dropped beside the duration that was written"
-	},
-	{
-		"file": "lib/fill-timing.mjs",
-		"find": "( ! changed.length || undefined === rendered[ 'transition-duration' ] )",
-		"replace": "! changed.length",
-		"why": "a width that does not draw the element writes its paint as changing at once"
-	}
+	{"file": "lib/fill-timing.mjs", "find": "const POINTER = [ 'hover', 'active' ];", "replace": "const POINTER = [ 'hover' ];", "why": "a paint change on press only gets no timing"},
+	{"file": "lib/fill-timing.mjs", "find": "const paint = [ ...listed, ...changed.filter( ( p ) => ! listed.some( ( e ) => listTimes( e.property, p ) ) ).map( ( p ) => entryFor( entries, p ) ) ];", "replace": "const paint = listed;", "why": "a changed property the list does not time is left to the default fade"},
+	{"file": "lib/fill-timing.mjs", "find": "const looks = pointerLooks( reads, id, w ).filter( ( l ) => undefined === l.declared?.[ 'transition-duration' ] );", "replace": "const looks = pointerLooks( reads, id, w );", "why": "a look with its own transition is written as a change at once"},
+	{"file": "lib/fill-timing.mjs", "find": "const hit = [ ...entries ].reverse().find( ( e ) => listTimes( e.property, property ) ) ??", "replace": "const hit = [ ...entries ].reverse().find( ( e ) => e.property === property ) ??", "why": "a shorthand in the list no longer times its longhand"},
+	{"file": "lib/fill-motion-element.mjs", "find": "const unset = bare && widths.every( ( w ) => bare( w, 'color' ) ) ? bare : null;", "replace": "const unset = null;", "why": "a 0s is judged against transition.fast instead of the default look"},
+	{"file": "lib/fill-motion-element.mjs", "find": "if ( unset && widths.every(", "replace": "if ( false && widths.every(", "why": "a timing the default look already gives is written"},
+	{"file": "lib/fill-timing.mjs", "find": "width && gap( 'transition-duration', null,", "replace": "false && gap( 'transition-duration', null,", "why": "a fade nothing can stop leaves no row"},
+	{"file": "lib/fill-timing.mjs", "find": "const paired = 'transition-timing-function' === prop && res && 'written' !== res.status && pairedEasing( rest );", "replace": "const paired = false;", "why": "an easing the records place nowhere on the element is dropped beside the duration that was written"},
+	{"file": "lib/fill-timing.mjs", "find": "( ! changed.length || undefined === rendered[ 'transition-duration' ] )", "replace": "! changed.length", "why": "a width that does not draw the element writes its paint as changing at once"},
+	{"file": "lib/fill-timing.mjs", "find": "return { ...( hit ?? UNTIMED ), property };", "replace": "return { ...( hit ?? INITIAL ), property };", "why": "an untimed property changes at once instead of taking the site ease"},
+	{"file": "lib/fill-timing.mjs", "find": "return 'none' === String( decl[ 'transition-property' ] ).trim() ? [ { ...INITIAL, property: 'all' } ] : transitionEntries( decl );", "replace": "return transitionEntries( decl );", "why": "transition: none is taken for no timing"},
+	{"file": "lib/fill-timing.mjs", "find": "return splitList( rendered[ 'transition-duration' ] ).some( ( d ) => 0 < timeToMs( d ) ) ? transitionEntries( pick( rendered ) ) : [];", "replace": "return transitionEntries( pick( rendered ) );", "why": "the computed initial 0s is taken for a stated one"},
+	{"file": "lib/fill-timing.mjs", "find": "const share = ( g ) => ( SITE === g.value ? 0 : colours( g ) );", "replace": "const share = ( g ) => colours( g );", "why": "untimed properties outvote the timed one"}
 ]

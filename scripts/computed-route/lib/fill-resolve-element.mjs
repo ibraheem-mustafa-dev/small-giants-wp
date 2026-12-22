@@ -366,7 +366,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 			draft = { ...draft };
 			for ( const w of Object.keys( draft ) ) {
 				const declaredHere = declaredAll?.[ w ]?.[ target.id ] ?? null;
-				if ( notPainted( prop, snaps[ w ].styles || {}, snaps[ w ], declaredHere, defaultPaint( cal, slot, Number( w ), prop ) ) ) {
+				if ( notPainted( prop, snaps[ w ].styles || {}, snaps[ w ], declaredHere ) ) {
 					settled( st, rec, ref, { slot, property: prop, value: String( draft[ w ] ), widths: [ Number( w ) ], reason: 'not-painted', detail: `at ${ w }: ${ notPaintedWhy( prop, snaps[ w ].styles || {}, snaps[ w ], declaredHere ) }` } );
 					delete draft[ w ];
 				}

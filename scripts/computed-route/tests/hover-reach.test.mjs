@@ -13,6 +13,9 @@ import { stateHover, withStateHover } from '../lib/fill-state-motion.mjs';
 import { stateDrafts } from '../lib/fill-state-reach.mjs';
 import { readStates } from '../lib/fill-state-read.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
+import { stateTimings } from '../lib/leftovers-visible.mjs';
+import { lookOfTimings } from '../lib/sweep-pointer.mjs';
+import { lookDiffs } from '../lib/sweep-visible.mjs';
 import { declaredValues, openDevtools } from '../../parity/lib/devtools.mjs';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 
@@ -45,8 +48,8 @@ test( 'MUST FAIL: movement and paint timed apart give the part both; timed alike
 } );
 
 test( 'MUST FAIL: a located part whose draft changes its ground at once gets a 0s paint timing on its motion part', () => {
-	const paint = instancePaint( { declared: {}, rendered: { [ DUR ]: '0s' }, looks: [ { states: [ 'hover' ], declared: { 'background-color': '#000' } } ] } );
-	assert.equal( paint[ DUR ].value, '0s' );
+	const paint = instancePaint( { declared: { [ DUR ]: '0s' }, rendered: { [ DUR ]: '0s' }, looks: [ { states: [ 'hover' ], declared: { 'background-color': '#000' } } ] } );
+	assert.equal( paint[ DUR ].value, '0s', 'a stated 0s is copied' );
 	const paints = [ { block: 'sgs/cart', parts: paintByPart( { checkout: { 1440: [ { paint }, { paint } ] } } ) } ];
 	const node = { name: 'sgs/cart', attributes: {}, innerBlocks: [] };
 	const slot = '.sgs-cart__panel-checkout';
@@ -93,4 +96,31 @@ test( 'MUST FAIL: an inventory record naming the property with no hovered value 
 	const [ merged ] = withStateHover( [ inventory ], [ state ] );
 	assert.deepEqual( merged.properties.map( ( p ) => [ p.property, p.to ] ), [ [ 'color', '#000' ], [ 'transform', 'scale(1.15)' ] ] );
 	assert.equal( merged.source, 'group' );
+} );
+
+test( 'MUST FAIL: the sweep reads an untimed change apart from a stated 0s, and lists a clone easing it only where the draft stated one', async () => {
+	const { chromium } = await loadChromium();
+	const browser = await chromium.launch();
+	try {
+		const page = await browser.newPage();
+		await page.setContent( '<style>button{border:0;background:#fff;color:#000}button:hover{background:#000}#stated{transition:none}#zero{transition:background-color 0s}#listed{transition:color .2s}#eased{transition:background-color .2s ease}</style><button id="bare">a</button><button id="stated">b</button><button id="zero">c</button><button id="listed">d</button><button id="eased">e</button>' );
+		const look = async ( id ) => lookOfTimings( await stateTimings( page, `#${ id }`, { modes: [ 'hover' ], detail: true } ) ).hover[ 'background-color' ];
+		const [ bare, stated, zero, listed, eased ] = [ await look( 'bare' ), await look( 'stated' ), await look( 'zero' ), await look( 'listed' ), await look( 'eased' ) ];
+		assert.deepEqual( [ bare.timed, stated.timed, zero.timed, listed.timed ], [ [ 'untimed' ], [ 'at once' ], [ 'at once' ], [ 'untimed' ] ] );
+		const rows = ( draft, live ) => lookDiffs( { hover: { 'background-color': draft } }, { hover: { 'background-color': live } } ).length;
+		assert.equal( rows( bare, eased ), 0, 'a clone easing what the draft does not time differs in nothing' );
+		assert.equal( rows( bare, stated ), 1, 'a clone changing it at once differs' );
+		assert.equal( rows( stated, eased ), 1, 'a stated 0s the clone eases differs' );
+		assert.equal( rows( stated, bare ), 0, 'negative control: both at once' );
+	} finally {
+		await browser.close();
+	}
+} );
+
+test( 'MUST FAIL: a link whose default look changes an untimed line at once takes the site\'s ease on its part; one eased so takes nothing', () => {
+	const hover = { 'border-bottom-color': '#000' };
+	const reads = { declared: byWidth( { t: {} } ), widths: byWidth( { t: { styles: { [ DUR ]: '0s' } } } ), states: byWidth( { looks: { t: [ { states: [ 'hover' ], declared: hover, rendered: hover } ] } } ) };
+	const bare = ( duration ) => () => ( { duration, easing: 'ease' } );
+	assert.ok( splitTimingLayer( { reads, id: 't', ctx, bare: bare( '0s' ) } )?.paintDuration );
+	assert.equal( splitTimingLayer( { reads, id: 't', ctx, bare: bare( '200ms' ) } ), null );
 } );

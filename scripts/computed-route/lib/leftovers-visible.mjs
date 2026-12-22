@@ -165,6 +165,37 @@ const looks = ( { q, names, painted } ) => {
 	} ).filter( Boolean ) );
 };
 
+// The boxes `looks` reads (same keys) whose rules or inline style state a transition: a box with none is untimed, whatever
+// its computed 0s says.
+const statesTransition = ( q ) => {
+	const rules = [];
+	const walk = ( list ) => [ ...list ].forEach( ( r ) => {
+		if ( r.selectorText ) {
+			/transition/.test( r.style.cssText ) && rules.push( r.selectorText );
+		} else if ( r.cssRules && ( ! r.media || window.matchMedia( r.media.mediaText ).matches ) ) {
+			walk( r.cssRules );
+		}
+	} );
+	for ( const sheet of document.styleSheets ) {
+		try {
+			walk( sheet.cssRules );
+		} catch {}
+	}
+	const root = document.querySelector( q );
+	const stated = ( el, pseudo ) => ( ! pseudo && /transition/.test( el.style?.cssText ?? '' ) ) || rules.some( ( selectors ) => selectors.split( /,(?![^(]*\))/ ).some( ( one ) => {
+		const own = /::?(before|after)\s*$/.exec( one );
+		if ( ( own ? `::${ own[ 1 ] }` : null ) !== pseudo ) {
+			return false;
+		}
+		try {
+			return el.matches( one.replace( /::?(before|after)\s*$/, '' ).trim() || '*' );
+		} catch {
+			return false;
+		}
+	} ) );
+	return [ root, ...root.querySelectorAll( '*' ) ].slice( 0, 30 ).flatMap( ( el, i ) => [ null, '::before', '::after' ].filter( ( pseudo ) => stated( el, pseudo ) ).map( ( pseudo ) => `${ i }${ pseudo ?? '' }` ) );
+};
+
 // What the pointer and focus change on the element, and how each change is timed: [ { property, duration, delay, easing } ], one per
 // changed look (the movement properties are one look, `transform`). Forced through the DevTools protocol, so a hidden element is read too.
 // `detail` (the group sweep's pointer looks, lib/sweep-pointer.mjs): one entry per mode and change, each with its `mode`, the look's `from` and `to`
@@ -191,6 +222,7 @@ export async function stateTimings( page, q, { modes = [ 'hover', 'focus' ], det
 			}
 		};
 		const names = [ ...LOOKS, ...extra ];
+		const stated = detail ? new Set( await page.evaluate( statesTransition, at ) ) : null;
 		// Stillness takes the transition lists away, and a custom property that drives a movement is named only there: they are read first.
 		const driven = ( await page.evaluate( looks, { q: at, names: [] } ) ).flatMap( ( r ) => Object.keys( r.values ) );
 		const read = () => page.evaluate( looks, { q: at, names: [ ...new Set( [ ...names, ...driven ] ) ], painted: detail } );
@@ -221,6 +253,8 @@ export async function stateTimings( page, q, { modes = [ 'hover', 'focus' ], det
 					const duration = at < 0 ? 0 : seconds( durations[ at % durations.length ] );
 					const timing = { property: channel( p ), listed: at >= 0, duration, delay: duration ? seconds( delays[ at % delays.length ] ) : 0, easing: duration ? curve( curves[ at % curves.length ] ) : '' };
 					if ( detail ) {
+						// Untimed: no transition stated on the box, or a list that does not name this look (`none` is a stated 0s).
+						! duration && ( ! stated.has( key ) || ( at < 0 && 'none' !== names[ 0 ] ) ) && ( timing.untimed = true );
 						const of = ( m ) => Object.fromEntries( MOVEMENT.map( ( x ) => [ x, m.get( key ).values[ x ] ] ) );
 						Object.assign( timing, { mode, name: p, from: r.values[ p ], to: after.get( key ).values[ p ], ...( MOVEMENT.includes( p ) ? { movedFrom: of( rest ), movedTo: of( after ) } : {} ) } );
 						// A pseudo element's box cannot be measured, so its movement is read from its properties.
@@ -266,7 +300,7 @@ function paintedShifts( rest, after, carried ) {
 		add( 'ground movement', r.ground, a?.ground, true );
 	}
 	const times = carried.length ? carried : [ { duration: 0, delay: 0, easing: '' } ];
-	return [ ...found.values() ].flatMap( ( f ) => times.map( ( { duration, delay, easing } ) => ( { ...f, name: 'painted', duration, delay, easing } ) ) );
+	return [ ...found.values() ].flatMap( ( f ) => times.map( ( { duration, delay, easing, untimed } ) => ( { ...f, name: 'painted', duration, delay, easing, ...( untimed ? { untimed } : {} ) } ) ) );
 }
 
 // Whether every change the element makes is already timed as the draft's value says. null where the value cannot be compared.

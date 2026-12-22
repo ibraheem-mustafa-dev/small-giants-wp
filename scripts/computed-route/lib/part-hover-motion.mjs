@@ -12,7 +12,8 @@
 // resting transform.
 // Pure but for `flat` (the node's attributes get the document): the same entry points as lib/part-look-entrance.mjs.
 import { elementMotion, paintLayer } from './fill-motion-element.mjs';
-import { defaultTiming } from './fill-timing.mjs';
+import { defaultTiming, siteTiming } from './fill-timing.mjs';
+import { timeToMs } from './resolve.mjs';
 import { candidates } from './db.mjs';
 import { writeNode } from './fill-motion.mjs';
 import { declaredButtons, transformShape } from './fill-builtin-button.mjs';
@@ -171,7 +172,10 @@ export function partHoverMotionWrites( { looks, records, template, rawSnapshot, 
 				continue;
 			}
 			const [ row, move ] = [ rows[ 0 ], moves[ 0 ] ];
-			const timing = transitionOf( looks.find( ( l ) => l.block === block && l.part === target && 'transition' === l.property && 'rest' === l.state )?.draft?.[ WIDEST ] );
+			const stated = transitionOf( looks.find( ( l ) => l.block === block && l.part === target && 'transition' === l.property && 'rest' === l.state )?.draft?.[ WIDEST ] );
+			// A move the draft does not time takes the site's normal ease.
+			const site = siteTiming( ctx.tokens );
+			const timing = undefined === stated.duration_ms ? { duration_ms: timeToMs( site.duration ), delay_ms: 0, easing: site.easing } : stated;
 			const record = { ...recordOf( `PART-HOVER-${ block }-${ target }`, block, target, move.base, timing ), tiers: Object.fromEntries( Object.entries( move.tiers ).map( ( [ k, to ] ) => [ k, to ? recordOf( `PART-HOVER-${ block }-${ target }-${ k }`, block, target, to, timing ) : null ] ) ) };
 			const m = elementMotion( [ record ], { mdb, ctx, sampled: null, target } );
 			m.unmapped.forEach( ( u ) => out.unmapped.push( { node: refOf( node ), block, slot: target, property: 'motion', value: u.record, reason: u.reason } ) );

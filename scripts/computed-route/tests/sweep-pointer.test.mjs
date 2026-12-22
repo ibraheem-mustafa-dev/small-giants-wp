@@ -29,7 +29,8 @@ const file = ( body ) => {
 	fs.writeFileSync( f, `<!DOCTYPE html><meta charset="utf-8"><body style="margin:0;font:14px Arial">${ body }` );
 	return pathToFileURL( f ).href;
 };
-const link = ( css ) => `<style>a{display:inline-block;padding:8px;color:#000;transition:transform .2s ease}${ css }</style><a href="#">Shop</a>`;
+// The colours are stated at 0s, so a side changing them at once differs from no other.
+const link = ( css ) => `<style>a{display:inline-block;padding:8px;color:#000;transition:transform .2s ease,color 0s,background-color 0s}${ css }</style><a href="#">Shop</a>`;
 const rows = async ( a, b ) => {
 	const [ d, l ] = await Promise.all( [ a, b ].map( ( body ) => readPage( browser, file( body ), 1440, [], { visible: {}, settleMs: 50 } ) ) );
 	return visibleState( { 1440: { draft: d, live: l } }, [ 1440 ] )[ 1440 ];

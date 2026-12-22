@@ -43,8 +43,8 @@ test( 'MUST FAIL: a shadow timed apart from the colours is the layer\'s shadow t
 	// The paint timing is the one the colours share; the shadow does not outvote them.
 	assert.equal( paintTimings( reads( () => ( { [ PROP ]: 'box-shadow, color', [ DUR ]: '0.3s, 0.2s' } ) ), 't' )[ 1440 ][ DUR ].value, '0.2s' );
 	assert.equal( paintTimings( reads( () => ( { [ PROP ]: 'box-shadow', [ DUR ]: '0.3s' } ), SHADOW_HOVER ), 't' )[ 1440 ][ DUR ].value, '0.3s', 'a shadow alone is the paint timing' );
-	// The ground the look changes and the list does not name changes at once, and the shadow keeps its own time.
-	assert.deepEqual( paintLayer( paintTimings( reads( () => ( { [ PROP ]: 'box-shadow', [ DUR ]: '0.3s' } ) ), 't' ), ctx ).values, { paintDuration: 0, shadowDuration: 300, shadowEasing: 'token:easing.ease' } );
+	// The ground the look changes and the list does not name runs on the site's ease unset, and the shadow keeps its own time.
+	assert.deepEqual( paintLayer( paintTimings( reads( () => ( { [ PROP ]: 'box-shadow', [ DUR ]: '0.3s' } ) ), 't' ), ctx ).values, { shadowDuration: 300, shadowEasing: 'token:easing.ease' } );
 } );
 
 test( 'MUST FAIL: a shadow on the paint timing writes no shadow field (negative control); a delay is still the movement\'s', () => {

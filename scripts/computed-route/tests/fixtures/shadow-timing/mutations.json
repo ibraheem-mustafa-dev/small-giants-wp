@@ -1,5 +1,5 @@
 [
-	{ "file": "lib/fill-timing.mjs", "find": "const share = ( g ) => g.properties.filter( ( p ) => SHADOW !== p ).length;", "replace": "const share = ( g ) => g.properties.length;", "why": "the shadow outvotes the colours for the paint timing" },
+	{ "file": "lib/fill-timing.mjs", "find": "const colours = ( g ) => g.properties.filter( ( p ) => SHADOW !== p ).length;", "replace": "const colours = ( g ) => g.properties.length;", "why": "the shadow outvotes the colours for the paint timing" },
 	{ "file": "lib/fill-timing.mjs", "find": "! ( SHADOW === p && 'transition-delay' !== prop ) && ", "replace": "", "why": "a shadow off the paint timing is still a timing-conflict row" },
 	{ "file": "lib/fill-timing.mjs", "find": "SHADOW === p && 'transition-delay' !== prop", "replace": "SHADOW === p", "why": "a shadow delay is taken as held" },
 	{ "file": "lib/fill-motion-element.mjs", "find": "shadowLayer( { paint, widths, out, snap, held: { duration: () => fast.duration, easing: () => fast.easing } } );", "replace": "", "why": "over transition.fast the shadow is never written" },

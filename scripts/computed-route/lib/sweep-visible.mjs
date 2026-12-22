@@ -764,6 +764,19 @@ function samePose( look, v, w ) {
 	return sameValue( look.endsWith( 'color' ) ? 'color' : look, v, w, /px$/.test( String( v ) ) ? PX_TOL_LOOK : BOX_TOL );
 }
 
+// Whether the clone times a change otherwise than the draft. A hover or press change of paint, shadow or movement the draft
+// does not time ('untimed') takes the site's normal ease (Bean): any ease the clone gives it stands, and only a clone that
+// changes it at once differs. A stated 0s ('at once'), a focus look and a look no ease can carry are compared as written.
+const EASED = /^(?:color|background-color|border-.*color|box-shadow|fill|stroke|opacity|filter|transform|ground movement)$/;
+function timedOtherwise( draft, live, mode, look ) {
+	const atOnce = ( t ) => ( 'untimed' === t ? 'at once' : t );
+	const stated = draft.filter( ( t ) => 'untimed' !== t );
+	if ( ! stated.length && 'focus' !== mode && EASED.test( look ) ) {
+		return live.some( ( t ) => 'at once' === atOnce( t ) );
+	}
+	return [ ...new Set( draft.map( atOnce ) ) ].sort().join() !== [ ...new Set( live.map( atOnce ) ) ].sort().join();
+}
+
 // The differences of two controls' hover, focus and pressed looks: [ { prop: '<mode> <look>', draft, live } ]. A look one side changes and the other does
 // not, a change to another value, or one timed otherwise.
 export function lookDiffs( d, l ) {
@@ -778,7 +791,7 @@ export function lookDiffs( d, l ) {
 			const say = ( x, only ) => ( ! x ? 'no change' : only.length ? only.join( ' | ' ) : 'the same' );
 			if ( ! a || ! b || onlyDraft.length || onlyLive.length ) {
 				rows.push( { prop, draft: say( a, onlyDraft ), live: say( b, onlyLive ) } );
-			} else if ( [ ...a.timed ].sort().join() !== [ ...b.timed ].sort().join() ) {
+			} else if ( timedOtherwise( a.timed, b.timed, mode, look ) ) {
 				rows.push( { prop: `${ prop } timing`, draft: a.timed.join( ' | ' ), live: b.timed.join( ' | ' ) } );
 			}
 		}

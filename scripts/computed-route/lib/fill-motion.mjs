@@ -15,7 +15,7 @@ import { applyBehaviours, applyControls, applyGlobals, applySettings, applyStrip
 import { accountedIds, accountedAt, targetKey, silentRows, makeHomeOf, readingProgressHandover, motionWidths, styleSourceIds } from './fill-motion-account.mjs';
 import { elementMotion, elementEffects, snapLayer, paintLayer, paintOnlyLayer } from './fill-motion-element.mjs';
 import { templateValueLoop } from './motion-loops.mjs';
-import { paintHoverTimings, paintTimings } from './fill-timing.mjs';
+import { paintHoverTimings, paintTimings, siteTiming, defaultTiming } from './fill-timing.mjs';
 import { openWords } from './motion-states.mjs';
 import { setRecord } from './motion-set.mjs';
 import { stateRows } from './state-vocab.mjs';
@@ -463,7 +463,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 			// A hover look only the state read finds (no inventory record reaches the element with that property) joins the
 			// element's one hover layer (lib/fill-state-motion.mjs::withStateHover).
 			if ( reads && targetName( n, t, targets, home ) ) {
-				own = withStateHover( own, stateMotionRecords( reads, t ) );
+				own = withStateHover( own, stateMotionRecords( reads, t, siteTiming( ctx.tokens ) ) );
 			}
 			// The draft element is another target's: its records, hover and sample are written there, so this one holds none.
 			if ( homes.has( key ) && homes.get( key ) !== t.id ) {
@@ -513,7 +513,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 			// An element a part's timing reaches without being the part (a nav item's link): the part's hover state holds its
 			// movement and paint timings where the draft gives two.
 			const reached = ! target ? painterPart( n.name, t.slot, targets ) : null;
-			const apart = reached && mdb?.field( 'hover.state', 'values.paintDuration' ) ? splitTimingLayer( { reads, id: t.id, ctx } ) : null;
+			const apart = reached && mdb?.field( 'hover.state', 'values.paintDuration' ) ? splitTimingLayer( { reads, id: t.id, ctx, bare: defaultTiming( cal, t.slot ) } ) : null;
 			if ( apart ) {
 				doc.elements[ reached ] = { ...( doc.elements[ reached ] || {} ), hover: { state: { values: apart } } };
 				// The element's own records stay rows below; the part's document is written with the node's.

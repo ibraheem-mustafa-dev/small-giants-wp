@@ -4,6 +4,8 @@
 // that layer is what makes the child's hover rules also answer the card's hover (includes/helpers-hover-state.php::
 // sgs_hover_state_rules). The child's own hover setting is Fill's to write: here it is only verified (lib/apply-state-verify.mjs::stateRow). The decision comes from the card read in lib/apply-group-read.mjs, never from a record: a child that
 // does not change while only the card is hovered (a button with a hover of its own) is left on its own hover.
+import { siteTiming } from './fill-timing.mjs';
+import { timeToMs } from './resolve.mjs';
 import { MOTION_LOOKS, motionClose, motionOf } from './apply-hover.mjs';
 import { elementMotion } from './fill-motion-element.mjs';
 import { recordsFor } from './apply-records.mjs';
@@ -62,8 +64,10 @@ function groupLayer( { child, pose, existing, card, records, tools } ) {
 	const named = records.flatMap( ( r ) => r.properties || [] ).filter( ( p ) => Number.isFinite( p.duration_ms ) );
 	const timed = named.find( ( p ) => ( pose ? 'transform' : 'color' ) === p.property ) ?? named[ 0 ];
 	const own = msOf( child.hover[ 'transition-duration' ] );
-	const duration = own > 0 ? own : timed?.duration_ms ?? 0;
-	const easing = ( own > 0 ? child.hover[ 'transition-timing-function' ]?.split( /,(?![^(]*\))/ )[ 0 ].trim() : null ) || timed?.easing || 'ease';
+	// A change no record times takes the site's normal ease.
+	const site = siteTiming( ctx.tokens );
+	const duration = own > 0 ? own : timed?.duration_ms ?? timeToMs( site.duration );
+	const easing = ( own > 0 ? child.hover[ 'transition-timing-function' ]?.split( /,(?![^(]*\))/ )[ 0 ].trim() : null ) || timed?.easing || site.easing;
 	let made = null;
 	if ( pose ) {
 		const r = ( n, d ) => Number( n.toFixed( d ) );
