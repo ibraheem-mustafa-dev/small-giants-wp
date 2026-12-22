@@ -45,7 +45,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { isFormOrder, oneRowPerPartLook, partMissing, partTargets, finderGap } from '../lib/ledger-parts.mjs';
 import { twinPlan, twinItems, twinMissing } from '../lib/ledger-twins.mjs';
-import { cartStates, basketFor } from '../lib/ledger-cart.mjs';
+import { cartStates, basketFor, basketLinesInPage } from '../lib/ledger-cart.mjs';
+import { HOVER_FROM, lookKey } from '../lib/sweep-pointer.mjs';
 import { bisectFlip } from '../lib/sweep-breakpoints.mjs';
 import { statusEvidence } from '../lib/sweep-matrix.mjs';
 import { ledgerTargets, unpairedDraft, builtAttributes, refsOfContent, applyIndex, pairingMismatches } from '../lib/ledger-pairs.mjs';
@@ -70,7 +71,7 @@ import { sameValue } from '../../parity/lib/compare.mjs';
 import { withRoute } from '../lib/fill-open.mjs';
 import { readTargets, targetOf, siteUrl, SCRATCH_NAME } from '../lib/site-targets.mjs';
 import { readEntrances, compareMotion } from '../lib/ledger-motion.mjs';
-import { loadWalkerConfig, surfaceStates, stateAt, stateAct, composeState, stateOnly, notApplicableAt, isOverlay, declaredStates, expanderRun, expanderRootsOf, expanderStates, cloneOnlyExpanders, nestedStates, EXPANDER_MAX_STATES, SCROLLED_STATE, REST } from '../lib/ledger-states.mjs';
+import { loadWalkerConfig, surfaceStates, stateAt, stateAct, composeState, stateOnly, notApplicableAt, isOverlay, declaredStates, expanderRun, expanderRootsOf, expanderStates, cloneOnlyExpanders, nestedStates, hoverOpeners, hoverStates, EXPANDER_MAX_STATES, SCROLLED_STATE, REST } from '../lib/ledger-states.mjs';
 import { defaultHoverPlan } from '../lib/ledger-hover.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -268,10 +269,20 @@ if ( withExpand ) {
 		expanderNames[ w ] = { draft: d?.names ?? [], live: l?.names ?? [] };
 		console.error( `expanders ${ w }: draft ${ expanderCounts[ w ].draft }, live ${ expanderCounts[ w ].live }` );
 	}
-	states.push( ...declaredStates( expanderStates( expanderCounts, roots ) ).filter( ( x ) => ! onlyStates || onlyStates.includes( x.name ) ) );
+	states.push( ...declaredStates( expanderStates( expanderCounts, roots, expanderNames ) ).filter( ( x ) => ! onlyStates || onlyStates.includes( x.name ) ) );
 	const cloneOnly = cloneOnlyExpanders( expanderCounts, expanderNames );
 	cloneOnly.length && notes.push( `clone-only expanders (the draft offers fewer at that width, so no draft state is read for them): ${ cloneOnly.map( ( c ) => `${ c.width }px draft ${ c.draft }, clone ${ c.live } (${ c.names.join( ', ' ) || 'unnamed' })` ).join( '; ' ) }` );
 	notes.push( `expanders: ${ Object.entries( expanderCounts ).map( ( [ w, c ] ) => `${ w }px draft ${ c.draft }, live ${ c.live }` ).join( '; ' ) }; states read ${ states.map( ( x ) => x.name ).join( ', ' ) }` );
+}
+// The panels a pointer alone opens, probed on the draft at its first desktop width: each a state `hover-<name>` (lib/ledger-states.mjs::hoverOpeners).
+if ( withVisible && ! isOverlay( cfg ) && ! argv.includes( '--no-states' ) && ! argv.includes( '--no-hover' ) ) {
+	const desktop = widths.filter( ( w ) => w >= HOVER_FROM && stateAt( cfg, states[ 0 ], w ) );
+	if ( desktop.length ) {
+		const probe = await readPage( browser, draftUrl, desktop[ 0 ], [], { act: async ( page ) => ( { names: await hoverOpeners( page, expanderRoots.draft ) } ) } );
+		const names = probe.__act?.names ?? [];
+		names.length && notes.push( `controls that open a panel under the pointer: ${ names.join( ', ' ) }` );
+		states.push( ...declaredStates( hoverStates( names, desktop ) ).filter( ( x ) => ! onlyStates || onlyStates.includes( x.name ) ) );
+	}
 }
 // A target's layout signature on one side (shown, display, position, grid track count): the sweep's flip check and the bisect compare it.
 const tracks = ( v ) => ( v && 'none' !== v ? String( v ).trim().split( /\s+/ ).length : 0 );
@@ -280,6 +291,8 @@ const sigOf = ( r ) => ( r?.found ? `${ r.shown ? 1 : 0 }|${ r.snap?.styles?.dis
 const stateReads = [];
 const motionReads = {};
 const bisected = [];
+// The controls whose pointer looks the first state read, per side and width: later states read only what is new (lib/sweep-pointer.mjs::pointerLooks).
+const readControls = { draft: {}, live: {} };
 try {
 	for ( const st of states ) {
 		const stWidths = widths.filter( ( w ) => stateAt( cfg, st, w ) );
@@ -287,12 +300,20 @@ try {
 		// The widths of one state are read side by side: each is its own page pair, and a state's reads at five widths one after another were the longest part of a header with thirty expanders.
 		await Promise.all( stWidths.map( async ( w ) => {
 			const t0 = Date.now();
-			const opts = ( side ) => ( { hover: hoverItemsAt( w ), focus: focusItems, active: activeItems, act: stateAct( { cfg, st, side } ), ...( withVisible ? { visible: { root: expanderRoots[ side ] } } : {} ), ...( 'live' === side && prime ? { prime } : {} ), ...( 'live' === side && ( st.mockCart || mockBasket ) ? { mockCart: st.mockCart || mockBasket } : {} ) } );
+			// The draft's filled basket says what the clone's mocked one holds.
+			let lines = null;
+			const opts = ( side ) => ( { hover: hoverItemsAt( w ), focus: focusItems, active: activeItems, act: stateAct( { cfg, st, side } ), ...( withVisible ? { visible: { root: expanderRoots[ side ], known: st === states[ 0 ] ? null : readControls[ side ][ w ], keepPointer: /^hover-/.test( st.name ) } } : {} ), ...( 'live' === side && prime ? { prime } : {} ), ...( 'draft' === side && st.mockCart ? { evaluate: [ basketLinesInPage, null ] } : {} ), ...( 'live' === side && ( st.mockCart || mockBasket ) ? { mockCart: lines?.length ? lines : st.mockCart || mockBasket } : {} ) } );
 			let draftRead = await readPage( browser, draftUrl, w, draftItems, opts( 'draft' ) );
 			// A draft that drew none of the surface's elements was not ready: read once more before the state counts as showing nothing.
 			drewNothing( draftRead, draftItems ) && ( draftRead = await readPage( browser, draftUrl, w, draftItems, opts( 'draft' ) ) );
 // A twin is looked for on the live page by what the draft shows of it at this width (its words, else its tag and size).
-reads[ w ] = { draft: draftRead, live: await readPage( browser, st.live ? `${ base }${ st.live }` : liveUrl, w, [ ...liveItems, ...twinItems( targets, draftRead ) ], opts( 'live' ) ) };
+lines = st.mockCart ? draftRead.__eval ?? null : null;
+reads[ w ] = { draft: draftRead, lines: lines?.length ?? 0, live: await readPage( browser, st.live ? `${ base }${ st.live }` : liveUrl, w, [ ...liveItems, ...twinItems( targets, draftRead ) ], opts( 'live' ) ) };
+			if ( st === states[ 0 ] ) {
+				for ( const side of [ 'draft', 'live' ] ) {
+					readControls[ side ][ w ] = new Set( ( reads[ w ][ side ].__visible?.things || [] ).filter( ( t ) => t.looks ).map( lookKey ) );
+				}
+			}
 			console.error( `read ${ REST === st.name ? '' : `${ st.name } ` }${ w }: ${ Math.round( ( Date.now() - t0 ) / 1000 ) }s` );
 		} ) );
 		stateReads.push( { st, widths: stWidths, reads } );
@@ -516,7 +537,7 @@ rows.forEach( ( r ) => r.ref && mispaired.has( r.ref ) && ( r.mispaired = mispai
 mispaired.size && notes.push( `PAIRING: ${ mispaired.size } skeleton nodes are not the live block of their number (${ [ ...mispaired.values() ].slice( 0, 8 ).map( ( m ) => `${ m.ref } ${ m.block } is ${ m.live.join( ' ' ) }` ).join( '; ' ) }); their rows are marked mispaired` );
 const raw = allRaw;
 // What a visitor sees in each state (lib/sweep-visible.mjs); a state keeps only what the first read does not already show.
-const visible = withVisible ? Object.fromEntries( stateReads.map( ( sr ) => [ sr.st.name, visibleState( sr.reads, sr.widths, { mock: !! ( sr.st.mockCart || mockBasket ) } ) ] ) ) : null;
+const visible = withVisible ? Object.fromEntries( stateReads.map( ( sr ) => [ sr.st.name, visibleState( sr.reads, sr.widths, { mock: !! ( sr.st.mockCart || mockBasket ), lines: !! sr.st.mockCart } ) ] ) ) : null;
 if ( visible ) {
 	const [ base_, ...others ] = Object.values( visible );
 	for ( const state of others ) {

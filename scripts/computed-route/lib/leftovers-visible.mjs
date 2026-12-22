@@ -117,7 +117,9 @@ const looks = ( { q, names } ) => {
 
 // What the pointer and focus change on the element, and how each change is timed: [ { property, duration, delay, easing } ], one per
 // changed look (the movement properties are one look, `transform`). Forced through the DevTools protocol, so a hidden element is read too.
-export async function stateTimings( page, q ) {
+// `detail` (the group sweep's pointer looks, lib/sweep-pointer.mjs): one entry per mode and change, each with its `mode`, the look's `from` and `to`
+// values and the movement properties' values; `extra` adds looks to compare.
+export async function stateTimings( page, q, { modes = [ 'hover', 'focus' ], detail = false, extra = [] } = {} ) {
 	const cdp = await page.context().newCDPSession( page );
 	const out = new Map();
 	try {
@@ -134,12 +136,12 @@ export async function stateTimings( page, q ) {
 		}
 		const force = async ( mode, on ) => {
 			for ( const [ i, id ] of chain.entries() ) {
-				const classes = 'hover' === mode ? [ 'hover' ] : ( i ? [ 'focus-within' ] : [ 'focus', 'focus-visible', 'focus-within' ] );
+				const classes = 'hover' === mode ? [ 'hover' ] : 'active' === mode ? [ 'hover', 'active' ] : ( i ? [ 'focus-within' ] : [ 'focus', 'focus-visible', 'focus-within' ] );
 				await cdp.send( 'CSS.forcePseudoState', { nodeId: id, forcedPseudoClasses: on ? classes : [] } );
 			}
 		};
-		const read = () => page.evaluate( looks, { q, names: LOOKS } );
-		for ( const mode of [ 'hover', 'focus' ] ) {
+		const read = () => page.evaluate( looks, { q, names: [ ...LOOKS, ...extra ] } );
+		for ( const mode of modes ) {
 			const held = await page.addStyleTag( { content: STILL } );
 			const rest = new Map( ( await read() ).map( ( r ) => [ r.key, r ] ) );
 			await force( mode, true );
@@ -161,7 +163,11 @@ export async function stateTimings( page, q ) {
 					at = at < 0 ? names.findIndex( ( n ) => n.startsWith( '--' ) && changed( key, n ) ) : at;
 					const duration = at < 0 ? 0 : seconds( durations[ at % durations.length ] );
 					const timing = { property: channel( p ), listed: at >= 0, duration, delay: duration ? seconds( delays[ at % delays.length ] ) : 0, easing: duration ? curve( curves[ at % curves.length ] ) : '' };
-					const id = `${ key } ${ timing.property }`;
+					if ( detail ) {
+						const of = ( m ) => Object.fromEntries( MOVEMENT.map( ( x ) => [ x, m.get( key ).values[ x ] ] ) );
+						Object.assign( timing, { mode, name: p, from: r.values[ p ], to: after.get( key ).values[ p ], ...( MOVEMENT.includes( p ) ? { movedFrom: of( rest ), movedTo: of( after ) } : {} ) } );
+					}
+					const id = detail ? `${ mode } ${ key } ${ p }` : `${ key } ${ timing.property }`;
 					( ! out.get( id )?.duration ) && out.set( id, timing );
 				}
 			}

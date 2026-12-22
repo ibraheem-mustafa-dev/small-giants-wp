@@ -30,16 +30,67 @@ export function basketFor( cfg, flagValue ) {
 	return cfg?.live?.prime?.length ? Math.max( 0, Number( flagValue ) || 0 ) : 0;
 }
 
+// In-page (the draft's filled basket, opened): its lines as a visitor reads them, [ { name, details, price (pence), qty, image } ]. A line is the smallest
+// block that draws one picture and a price and holds a control of its own; its words in order, less the price, the quantity and the controls, are the
+// name and then the details.
+export function basketLinesInPage() {
+	const PRICE = /[£$€]\s?\d+(?:[.,]\d{2})?/;
+	const shown = ( e ) => e.getClientRects().length > 0 && 'hidden' !== getComputedStyle( e ).visibility;
+	const picture = ( e ) => [ ...e.querySelectorAll( '*' ) ].filter( ( x ) => shown( x ) && ( 'IMG' === x.tagName || /url\(/.test( getComputedStyle( x ).backgroundImage ) ) );
+	const isLine = ( e ) => 1 === picture( e ).length && PRICE.test( e.textContent ) && e.querySelector( 'button, a, input' ) && e.getBoundingClientRect().height < 320;
+	const all = [ ...document.body.querySelectorAll( '*' ) ].filter( ( e ) => shown( e ) && isLine( e ) );
+	// Inside a layer over the page (the basket panel), and the outermost block that is still one line.
+	const layered = ( e ) => {
+		for ( let x = e; x && x !== document.body; x = x.parentElement ) {
+			if ( 'fixed' === getComputedStyle( x ).position || x.matches( 'dialog, [role=dialog]' ) ) {
+				return true;
+			}
+		}
+		return false;
+	};
+	const lines = all.filter( layered ).filter( ( e ) => ! all.some( ( x ) => x !== e && e.contains( x ) ) );
+	return lines.map( ( line ) => {
+		const words = [];
+		const walk = document.createTreeWalker( line, NodeFilter.SHOW_TEXT );
+		let price = null;
+		let qty = 1;
+		for ( let t = walk.nextNode(); t; t = walk.nextNode() ) {
+			const text = t.textContent.replace( /\s+/g, ' ' ).trim();
+			if ( ! text || ! shown( t.parentElement ) ) {
+				continue;
+			}
+			const money = PRICE.exec( text )?.[ 0 ];
+			if ( money && text === money ) {
+				price = Math.round( parseFloat( money.replace( /[^\d.,]/g, '' ).replace( ',', '.' ) ) * 100 );
+			} else if ( /^\d{1,3}$/.test( text ) ) {
+				qty = Number( text );
+			} else if ( ! t.parentElement.closest( 'button, a' ) && /[\p{L}\p{N}]/u.test( text ) ) {
+				words.push( text );
+			}
+		}
+		const input = line.querySelector( 'input[type=number]' );
+		const p = picture( line )[ 0 ];
+		const image = 'IMG' === p.tagName ? p.currentSrc || p.src : /url\("?([^")]+)/.exec( getComputedStyle( p ).backgroundImage )[ 1 ];
+		return { name: words[ 0 ] ?? '', details: words.slice( 1 ), price: price ?? 0, qty: input ? Number( input.value ) : qty, image };
+	} );
+}
+
+// A Store API cart of `n` items, or of the lines given (basketLinesInPage).
 export function cartMock( n ) {
 	const money = { currency_code: 'GBP', currency_symbol: '\u00a3', currency_minor_unit: 2, currency_decimal_separator: '.', currency_thousand_separator: ',', currency_prefix: '\u00a3', currency_suffix: '' };
-	const items = Array.from( { length: Math.max( 1, n ) }, ( _, i ) => ( {
-		key: `sweep-item-${ i + 1 }`, id: 9000 + i, type: 'simple', quantity: 1, quantity_limits: { minimum: 1, maximum: 99, multiple_of: 1, editable: true }, name: `Item ${ i + 1 }`, short_description: '', description: '', sku: '', permalink: '#', images: [], variation: [], item_data: [], extensions: {},
-		prices: { ...money, price: '500', regular_price: '500', sale_price: '500', price_range: null },
-		totals: { ...money, line_subtotal: '500', line_subtotal_tax: '0', line_total: '500', line_total_tax: '0' },
-	} ) );
+	const lines = Array.isArray( n ) ? n : Array.from( { length: Math.max( 1, n ) }, ( _, i ) => ( { name: `Item ${ i + 1 }`, details: [], price: 500, qty: 1, image: '' } ) );
+	const items = lines.map( ( line, i ) => {
+		const price = String( line.price );
+		return {
+			key: `sweep-item-${ i + 1 }`, id: 9000 + i, type: 'simple', quantity: line.qty, quantity_limits: { minimum: 1, maximum: 99, multiple_of: 1, editable: true }, name: line.name, short_description: '', description: '', sku: '', permalink: '#', images: line.image ? [ { id: 1, src: line.image, thumbnail: line.image, alt: '' } ] : [], variation: [], item_data: line.details.map( ( value ) => ( { name: '', value } ) ), extensions: {},
+			prices: { ...money, price, regular_price: price, sale_price: price, price_range: null },
+			totals: { ...money, line_subtotal: price, line_subtotal_tax: '0', line_total: price, line_total_tax: '0' },
+		};
+	} );
+	const sum = String( lines.reduce( ( t, l ) => t + l.price, 0 ) );
 	return {
-		items, items_count: items.length, items_weight: 0, coupons: [], fees: [], needs_payment: true, needs_shipping: false, has_calculated_shipping: false, shipping_rates: [], shipping_address: {}, billing_address: {}, payment_requirements: [ 'products' ], errors: [], extensions: {},
-		totals: { ...money, total_items: String( 500 * items.length ), total_items_tax: '0', total_fees: '0', total_fees_tax: '0', total_discount: '0', total_discount_tax: '0', total_shipping: null, total_shipping_tax: null, total_price: String( 500 * items.length ), total_tax: '0', tax_lines: [] },
+		items, items_count: lines.reduce( ( t, l ) => t + l.qty, 0 ), items_weight: 0, coupons: [], fees: [], needs_payment: true, needs_shipping: false, has_calculated_shipping: false, shipping_rates: [], shipping_address: {}, billing_address: {}, payment_requirements: [ 'products' ], errors: [], extensions: {},
+		totals: { ...money, total_items: sum, total_items_tax: '0', total_fees: '0', total_fees_tax: '0', total_discount: '0', total_discount_tax: '0', total_shipping: null, total_shipping_tax: null, total_price: sum, total_tax: '0', tax_lines: [] },
 	};
 }
 

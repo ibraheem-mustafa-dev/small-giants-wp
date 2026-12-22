@@ -78,6 +78,18 @@ export function stepsAct( steps ) {
 				} else {
 					await h.click( step.click, { wait: step.wait ?? 700 } );
 				}
+			} else if ( null != step.hoverName ) {
+				// A panel a pointer alone opens: the pointer is rested on the control of that name.
+				const at = await h.page.evaluate( ( src ) => {
+					const re = new RegExp( src, 'i' );
+					const name = ( e ) => String( e.getAttribute( 'aria-label' ) || e.innerText || e.textContent || '' ).replace( /\s+/g, ' ' ).trim();
+					const e = [ ...document.querySelectorAll( 'a, button, [role=button], summary' ) ].filter( ( x ) => x.getClientRects().length > 0 && 'hidden' !== getComputedStyle( x ).visibility && re.test( name( x ) ) ).sort( ( a, b ) => name( a ).length - name( b ).length )[ 0 ];
+					const r = e?.getBoundingClientRect();
+					return e ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
+				}, step.hoverName );
+				h.log.push( { type: 'click', target: `/${ step.hoverName }/ under the pointer`, hit: !! at, optional: false } );
+				at && await h.page.mouse.move( at.x, at.y, { steps: 4 } );
+				await h.wait( step.wait ?? 900 );
 			} else if ( null != step.clickName ) {
 				// The control a visitor names by what it says or what it is labelled (an icon button's aria-label): the smallest drawn link, button or summary whose name matches.
 				const hit = await h.page.evaluate( ( src ) => {
@@ -211,14 +223,35 @@ export const EXPANDER_MAX_STATES = 80;
 // Returns the declared-state list declaredStates takes.
 // An expander state exists only where the DRAFT offers the expander: a control the clone draws that the draft does not (a burger the draft's bar
 // replaces at that width, the clone's own drawer toggles) has no draft state to compare, and is reported once by `cloneOnlyExpanders` instead.
-export function expanderStates( counts, roots = {} ) {
+// `names` ({ [width]: { draft, live } }, expanderRun's) pairs the two sides' expanders by what they are called, a number before the name left out:
+// the draft may count a link among its openers that the clone draws as a link. A draft expander no clone expander is named for is opened on the draft only.
+const calledAs = ( n ) => String( n ).toLowerCase().replace( /^\s*\d+\s*/, '' ).replace( /\s+/g, ' ' ).trim();
+export function liveExpander( k, names ) {
+	for ( const at of Object.values( names ?? {} ) ) {
+		const want = calledAs( at.draft?.[ k ] ?? '' );
+		if ( ! want || ! at.live?.length ) {
+			continue;
+		}
+		const i = at.live.findIndex( ( n ) => calledAs( n ) === want );
+		const near = -1 === i ? at.live.findIndex( ( n ) => calledAs( n ).includes( want ) || ( calledAs( n ) && want.includes( calledAs( n ) ) ) ) : i;
+		return -1 === near ? null : near + 1;
+	}
+	return k + 1;
+}
+
+export function expanderStates( counts, roots = {}, names = null ) {
 	const most = Math.max( 0, ...Object.values( counts ).map( ( c ) => c.draft ?? 0 ) );
-	return Array.from( { length: most }, ( _, k ) => ( {
-		name: `expand-${ k + 1 }`,
-		widths: Object.keys( counts ).map( Number ).filter( ( w ) => ( counts[ w ].draft ?? 0 ) > k ),
-		path: [ k + 1 ],
-		steps: [ { expandPath: [ k + 1 ], within: { draft: roots.draft ?? null, live: roots.live ?? null } } ],
-	} ) );
+	return Array.from( { length: most }, ( _, k ) => {
+		const within = { draft: roots.draft ?? null, live: roots.live ?? null };
+		const live = liveExpander( k, names );
+		return {
+			name: `expand-${ k + 1 }`,
+			widths: Object.keys( counts ).map( Number ).filter( ( w ) => ( counts[ w ].draft ?? 0 ) > k ),
+			path: [ k + 1 ],
+			steps: [ { expandPath: [ k + 1 ], within } ],
+			...( live === k + 1 ? {} : { liveSteps: live ? [ { expandPath: [ live ], within } ] : [ { wait: 1 } ], livePath: live ? [ live ] : null } ),
+		};
+	} );
 }
 
 // The expanders the clone draws and the draft does not, per width: [ { width, draft, live, names (the clone's, past the draft's count) } ]. `counts` and `names` are
@@ -237,7 +270,10 @@ export function nestedStates( parent, nested, roots = {} ) {
 	const most = Math.max( 0, ...Object.values( nested ).map( ( c ) => c.draft ?? 0 ) );
 	return Array.from( { length: most }, ( _, j ) => {
 		const path = [ ...parent.path, j + 1 ];
+		const under = undefined === parent.livePath ? null : parent.livePath;
+		const within = { draft: roots.draft ?? null, live: roots.live ?? null };
 		return {
+			...( undefined === parent.livePath ? {} : { liveSteps: under ? [ { expandPath: [ ...under, j + 1 ], within } ] : [ { wait: 1 } ], livePath: under ? [ ...under, j + 1 ] : null } ),
 			name: `${ parent.name }.${ j + 1 }`,
 			path,
 			widths: Object.keys( nested ).map( Number ).filter( ( w ) => ( nested[ w ].draft ?? 0 ) > j ),
@@ -245,6 +281,35 @@ export function nestedStates( parent, nested, roots = {} ) {
 		};
 	} );
 }
+
+// The controls of a surface's root under which the pointer alone opens something: each hovered in turn on a loaded page, those after which more than
+// `HOVER_OPENS` elements are newly drawn. The pointer is moved off between them. Returns their names.
+export const HOVER_OPENS = 4;
+export async function hoverOpeners( page, root ) {
+	const found = await page.evaluate( ( r ) => {
+		const [ sel, narrow ] = Array.isArray( r ) ? r : [ r, null ];
+		let top = sel ? document.querySelector( sel ) : document.body;
+		top = ( top && narrow && top.querySelector( narrow ) ) || ( ! top && narrow ? document.querySelector( narrow ) : top ) || document.body;
+		return [ ...top.querySelectorAll( 'a, button, [role=button], summary' ) ].filter( ( e ) => e.getClientRects().length > 0 && 'hidden' !== getComputedStyle( e ).visibility ).slice( 0, 40 ).map( ( e ) => {
+			const b = e.getBoundingClientRect();
+			return { name: String( e.getAttribute( 'aria-label' ) || e.innerText || '' ).replace( /\s+/g, ' ' ).trim(), x: b.x + b.width / 2, y: b.y + b.height / 2 };
+		} ).filter( ( c ) => c.name && c.x > 0 && c.y > 0 && c.x < innerWidth && c.y < innerHeight );
+	}, root );
+	const drawn = () => page.evaluate( () => [ ...document.body.querySelectorAll( '*' ) ].filter( ( e ) => e.checkVisibility( { opacityProperty: true, visibilityProperty: true } ) && e.getClientRects().length > 0 ).length );
+	const opens = [];
+	for ( const c of found ) {
+		await page.mouse.move( 1, page.viewportSize().height - 2 );
+		await page.waitForTimeout( 450 );
+		const before = await drawn();
+		await page.mouse.move( c.x, c.y, { steps: 3 } );
+		await page.waitForTimeout( 700 );
+		( await drawn() ) - before > HOVER_OPENS && ! opens.includes( c.name ) && opens.push( c.name );
+	}
+	return opens;
+}
+
+// The hover states those controls make: `hover-<name>`, read at `widths`.
+export const hoverStates = ( names, widths ) => names.map( ( n ) => ( { name: `hover-${ n.toLowerCase().replace( /[^a-z0-9]+/g, '-' ).replace( /^-|-$/g, '' ).slice( 0, 24 ) }`, widths, steps: [ { hoverName: `^\\s*${ n.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ).replace( / /g, '\\s+' ) }\\s*$` } ] } ) );
 
 // The state of a page scrolled past its top (a sticky or shrinking header, a bar that hides on scroll): `scrolled`, read on a surface that is on the
 // page (an overlay is fixed to the viewport and has no scrolled state of its own).
@@ -257,7 +322,7 @@ export function declaredStates( list ) {
 			throw new Error( `a declared state needs a name of its own (not "${ REST }" or "${ OPEN }"): ${ JSON.stringify( d ) }` );
 		}
 		const both = d.steps || [];
-		return { name: d.name, declared: true, ...( d.mockCart ? { mockCart: d.mockCart } : {} ), ...( d.path ? { path: d.path } : {} ), ...( d.live ? { live: d.live } : {} ), state: { name: d.name, ...( d.widths ? { widths: d.widths } : {} ), draft: stepsAct( d.draftSteps || both ), live: stepsAct( d.liveSteps || both ) } };
+		return { name: d.name, declared: true, ...( d.mockCart ? { mockCart: d.mockCart } : {} ), ...( d.path ? { path: d.path } : {} ), ...( undefined === d.livePath ? {} : { livePath: d.livePath } ), ...( d.live ? { live: d.live } : {} ), state: { name: d.name, ...( d.widths ? { widths: d.widths } : {} ), draft: stepsAct( d.draftSteps || both ), live: stepsAct( d.liveSteps || both ) } };
 	} );
 }
 

@@ -10,6 +10,7 @@ import { primeLive } from '../../parity/lib/prime.mjs';
 import { settleAnimations, settleAfter } from '../../parity/lib/devtools.mjs';
 import { mockCartOn } from './ledger-cart.mjs';
 import { collectInPage, dimFitInPage, drawingsInPage, drawnBoxes } from './sweep-visible.mjs';
+import { pointerLooks } from './sweep-pointer.mjs';
 
 // The look read on every element: the walker's list and the rest of what the eye sees (margins, offsets on every side, the
 // stacking, blend, filter and background family, the overflow and wrapping).
@@ -213,6 +214,7 @@ export async function readPage( browser, url, width, items, { settleMs = 1500, h
 			await page.evaluate( collectInPage, { mode: 'mark' } ).catch( failed );
 			before = await page.screenshot().catch( failed );
 		}
+		const scrolledFrom = before ? await page.evaluate( () => scrollY ) : 0;
 		const acted = act ? await act( page ) : null;
 		if ( act ) {
 			await settleAnimations( page, { floor: actSettleMs, cap: 3000 } );
@@ -226,12 +228,16 @@ export async function readPage( browser, url, width, items, { settleMs = 1500, h
 				const seen = await page.evaluate( collectInPage, { mode: act ? 'fresh' : 'surface', root: visible.root ?? null } );
 				// A screenshot a busy machine handed over cut short does not decode: it is taken once more.
 				const fit = async () => page.evaluate( dimFitInPage, [ before.toString( 'base64' ), ( await page.screenshot() ).toString( 'base64' ), drawnBoxes( seen ) ] );
-				const dim = act && before ? await fit().catch( fit ) : null;
+				// A state that scrolled the page put other places under the screen: no dimming can be read from it, and none is drawn unless it newly covers the view.
+				const scrolled = act && scrolledFrom !== await page.evaluate( () => scrollY ) && ! seen.things.some( ( t ) => t.box.w * t.box.h >= 0.9 * width * height );
+				const dim = act && before && ! scrolled ? await fit().catch( fit ) : null;
 				const pictures = seen.things.filter( ( t ) => t.picture && ! t.picture.inHolder );
 				if ( pictures.length ) {
-					const draw = async () => page.evaluate( drawingsInPage, [ ( await page.screenshot( { fullPage: true } ) ).toString( 'base64' ), pictures.map( ( t ) => t.picture.box ), await page.evaluate( () => ( { x: scrollX, y: scrollY } ) ) ] );
+					// A whole long page as a lossless picture is more than the page can decode.
+					const draw = async () => page.evaluate( drawingsInPage, [ ( await page.screenshot( { fullPage: true, type: 'jpeg', quality: 92 } ) ).toString( 'base64' ), pictures.map( ( t ) => t.picture.box ), await page.evaluate( () => ( { x: scrollX, y: scrollY } ) ) ] );
 					( await draw().catch( draw ) ).forEach( ( d, i ) => ( pictures[ i ].picture.drawing = d ) );
 				}
+				await pointerLooks( page, seen.things, width, visible.known, visible.keepPointer );
 				out.__visible = visibleFailed ? { error: visibleFailed, things: seen.things } : { ...seen, dim };
 			} catch ( e ) {
 				out.__visible = { error: failed( e ) };

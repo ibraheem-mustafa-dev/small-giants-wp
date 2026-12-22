@@ -8,7 +8,7 @@ import { sameValue } from '../../parity/lib/compare.mjs';
 import { divergenceFor } from '../../parity/lib/divergences.mjs';
 
 // The states whose whole point is to show something: showing nothing new on either side means nothing was compared.
-export const OPENING_STATE = /^(?:open|cart-|expand-)/;
+export const OPENING_STATE = /^(?:open|cart-|expand-|hover-)/;
 
 // In-page. { mode: 'mark' } remembers what is shown now; { mode: 'fresh', root } returns everything shown now and not then (a new element, or one whose
 // own words changed); { mode: 'surface', root } returns everything shown on the page. Nothing shown is left out: a record outside `root` (a selector,
@@ -44,9 +44,19 @@ export function collectInPage( { mode, root = null } ) {
 		}
 		return c[ 3 ] > 0.004 ? [ Math.round( c[ 0 ] ), Math.round( c[ 1 ] ), Math.round( c[ 2 ] ), Math.round( c[ 3 ] * 1000 ) / 1000 ] : null;
 	};
+	// The element that holds this one on screen: a shadow tree's top is held by its host.
+	const up = ( e ) => e.parentElement || e.getRootNode().host || null;
+	const holds = ( top, el ) => {
+		for ( let e = el; e; e = up( e ) ) {
+			if ( e === top ) {
+				return true;
+			}
+		}
+		return false;
+	};
 	const fadeOf = ( el ) => {
 		let f = 1;
-		for ( let e = el; e; e = e.parentElement ) {
+		for ( let e = el; e; e = up( e ) ) {
 			f *= Number( getComputedStyle( e ).opacity );
 		}
 		return Math.round( f * 100 ) / 100;
@@ -63,8 +73,8 @@ export function collectInPage( { mode, root = null } ) {
 			return false;
 		}
 		// An ancestor that clips (not one that scrolls) and leaves none of the element: a collapsed level, a slide out of its frame. A fixed box escapes it.
-		for ( let e = el; e && 'fixed' !== getComputedStyle( e ).position; e = e.parentElement ) {
-			const p = e.parentElement;
+		for ( let e = el; e && 'fixed' !== getComputedStyle( e ).position; e = up( e ) ) {
+			const p = up( e );
 			if ( ! p || p === document.body || p === document.documentElement ) {
 				break;
 			}
@@ -110,13 +120,14 @@ export function collectInPage( { mode, root = null } ) {
 	let top = sel ? document.querySelector( sel ) : document.body;
 	top = ( top && narrow && top.querySelector( narrow ) ) || ( ! top && narrow ? document.querySelector( narrow ) : top );
 	const layered = ( el ) => {
-		for ( let e = el; e && e !== document.body; e = e.parentElement ) {
+		for ( let e = el; e && e !== document.body; e = up( e ) ) {
 			if ( 'fixed' === getComputedStyle( e ).position || e.matches( 'dialog, [role=dialog], [aria-modal=true]' ) ) {
 				return true;
 			}
 		}
 		return false;
 	};
+	document.querySelectorAll( '[data-sweep-c]' ).forEach( ( e ) => e.removeAttribute( 'data-sweep-c' ) );
 	let list = everything();
 	if ( 'fresh' === mode ) {
 		const { seen, signs } = window.__sweepSeen ?? { seen: new Map(), signs: new Set() };
@@ -124,9 +135,11 @@ export function collectInPage( { mode, root = null } ) {
 		list = list.filter( ( el ) => ( seen.has( el ) ? seen.get( el ) !== ownText( el ) : ! signs.has( signature( el ) ) ) );
 	}
 	const foot = top && narrow ? top.getBoundingClientRect().bottom : null;
-	const outside = ( el ) => !! top && top !== el && ! top.contains( el ) && ! ( 'fresh' === mode && layered( el ) ) && ! ( 'surface' === mode && null !== foot && el.getBoundingClientRect().bottom <= foot );
+	// A surface whose root the page does not draw has nothing of its own here.
+	const absent = !! sel && ! document.querySelector( sel );
+	const outside = ( el ) => absent ? ! ( 'fresh' === mode && layered( el ) ) : !! top && ! holds( top, el ) && ! ( 'fresh' === mode && layered( el ) ) && ! ( 'surface' === mode && null !== foot && el.getBoundingClientRect().bottom <= foot );
 	const underline = ( el ) => {
-		for ( let e = el; e; e = e.parentElement ) {
+		for ( let e = el; e; e = up( e ) ) {
 			const d = getComputedStyle( e ).textDecorationLine;
 			if ( 'none' !== d ) {
 				return d;
@@ -198,6 +211,34 @@ export function collectInPage( { mode, root = null } ) {
 		const url = /url\("([^"]+)"\)/.exec( s.backgroundImage )?.[ 1 ];
 		return url && ! url.startsWith( 'data:' ) ? { box: boxOf( el.getBoundingClientRect() ), src: fileName( url ) } : null;
 	};
+	// The number a pseudo element's counter() writes, counted as the page does for a flat list: from the last reset, each element that steps it.
+	const counted = new Map();
+	const counterOf = ( el, name ) => {
+		if ( ! counted.has( name ) ) {
+			const at = new Map();
+			let v = 0;
+			const steps = ( value ) => new RegExp( `(?:^| )${ name }( -?\\d+)?(?: |$)` ).exec( value );
+			for ( const e of deep( document.body ) ) {
+				const s = getComputedStyle( e );
+				steps( s.counterReset ) && ( v = Number( steps( s.counterReset )[ 1 ] ?? 0 ) );
+				for ( const x of [ s, getComputedStyle( e, '::before' ) ] ) {
+					const m = steps( x.counterIncrement );
+					m && ( v += Number( m[ 1 ] ?? 1 ) );
+				}
+				at.set( e, v );
+			}
+			counted.set( name, at );
+		}
+		return counted.get( name ).get( el ) ?? 0;
+	};
+	// What a pseudo element writes: its quoted words and counters, the spoken alternative after "/" left out.
+	const written = ( el, content ) => norm( [ ...content.split( / \/ / )[ 0 ].matchAll( /"((?:[^"\\]|\\.)*)"|counter\(\s*([\w-]+)\s*(?:,\s*([\w-]+)\s*)?\)/g ) ].map( ( m ) => {
+		if ( undefined !== m[ 1 ] ) {
+			return m[ 1 ];
+		}
+		const n = String( counterOf( el, m[ 2 ] ) );
+		return 'decimal-leading-zero' === m[ 3 ] ? n.padStart( 2, '0' ) : n;
+	} ).join( '' ) );
 	const records = [];
 	// Words split across spans ("(" <span>0</span> ")") are the holder's: its own text is punctuation only, so it says all its words and they say none.
 	const whole = new Set();
@@ -218,8 +259,12 @@ export function collectInPage( { mode, root = null } ) {
 		const ledger = String( el.getAttribute( 'data-ledger-n' ) || '' ).split( ' ' ).filter( ( n ) => /^\d+(?:@|$)/.test( n ) ).map( ( n ) => n.split( '@' )[ 0 ] );
 		const label = norm( el.getAttribute( 'aria-label' ) || el.innerText || el.querySelector( 'img' )?.alt || el.getAttribute( 'alt' ) || el.getAttribute( 'title' ) ).slice( 0, 60 );
 		// What changes how the element is seen without changing its box: a filter, a blend, a clip, a turn or a flip.
-		const turn = /^matrix\(([^)]+)\)$/.exec( s.transform )?.[ 1 ].split( ',' ).slice( 0, 4 ).map( ( v ) => Math.round( Number( v ) * 100 ) / 100 ).join( ',' );
-		const effects = [ [ 'filter', s.filter ], [ 'backdrop', s.backdropFilter ], [ 'blend', s.mixBlendMode ], [ 'clip', s.clipPath ], [ 'mask', s.maskImage ], [ 'rotate', s.rotate ], [ 'scale', s.scale ], [ 'turn', turn && '1,0,0,1' !== turn ? turn : '' ] ].filter( ( [ , v ] ) => v && ! [ 'none', 'normal' ].includes( v ) ).map( ( [ k, v ] ) => `${ k } ${ v.slice( 0, 60 ) }` ).join( '; ' );
+		const [ a = 1, b = 0, c = 0, d = 1 ] = /^matrix\(([^)]+)\)$/.exec( s.transform )?.[ 1 ].split( ',' ).map( Number ) ?? [];
+		const one = ( v ) => Math.round( v * 10 ) / 10;
+		const size = one( Math.hypot( a, b ) * ( 'none' === s.scale ? 1 : Number( s.scale.split( ' ' )[ 0 ] ) ) );
+		const turned = one( Math.atan2( b, a ) * 180 / Math.PI + ( parseFloat( s.rotate ) || 0 ) );
+		const flipped = a * d - b * c < 0;
+		const effects = [ [ 'filter', s.filter ], [ 'backdrop', s.backdropFilter ], [ 'blend', s.mixBlendMode ], [ 'clip', s.clipPath ], [ 'mask', s.maskImage ], [ 'turned', turned ? `${ turned }deg` : '' ], [ 'scaled', 1 !== size ? String( size ) : '' ], [ 'flipped', flipped ? 'yes' : '' ] ].filter( ( [ , v ] ) => v && ! [ 'none', 'normal' ].includes( v ) ).map( ( [ k, v ] ) => `${ k } ${ v.slice( 0, 60 ) }` ).join( '; ' );
 		const base = { ...( effects ? { effects } : {} ), ledger, ...( outside( el ) ? { outside: true } : {} ), tag: el.tagName.toLowerCase(), cls: String( el.getAttribute( 'class' ) ?? '' ).slice( 0, 60 ), label, fade };
 		const words = text && ! picture?.glyph ? {
 			text: ( 'uppercase' === s.textTransform ? text.toUpperCase() : 'lowercase' === s.textTransform ? text.toLowerCase() : text ).slice( 0, 160 ),
@@ -227,7 +272,9 @@ export function collectInPage( { mode, root = null } ) {
 			style: styleOf( s, el ),
 		} : null;
 		if ( words || picture || control || paint ) {
-			records.push( { ...base, box, ...( words ? { words } : {} ), ...( picture ? { picture } : {} ), ...( control ? { control: true } : {} ), ...( paint ? { paint } : {} ) } );
+			const c = control && ! el.disabled ? records.length : null;
+			null !== c && el.setAttribute( 'data-sweep-c', String( c ) );
+			records.push( { ...base, box, ...( null === c ? {} : { c } ), ...( words ? { words } : {} ), ...( picture ? { picture } : {} ), ...( control ? { control: true } : {} ), ...( paint ? { paint } : {} ) } );
 		}
 		// A layer a pseudo element paints (a label's ground, a divider, a dot): placed where its computed offsets put it.
 		for ( const q of [ '::before', '::after' ] ) {
@@ -236,7 +283,7 @@ export function collectInPage( { mode, root = null } ) {
 				continue;
 			}
 			// Words or a symbol a pseudo element writes: placed on its holder, whose box is all the page can tell of it.
-			const said = norm( ( /^"((?:[^"\\]|\\.)*)"/.exec( p.content )?.[ 1 ] ?? '' ) );
+			const said = written( el, p.content );
 			if ( said ) {
 				const symbol = ! /[\p{L}\p{N}]/u.test( said );
 				records.push( { ...base, ledger: [], tag: `${ base.tag }${ q }`, box, ...( symbol ? { picture: { box, src: '', glyph: said, colour: rgba( p.color ), inHolder: true } } : { words: { text: said.slice( 0, 160 ), box, inHolder: true, style: styleOf( p, el ) } } ) } );
@@ -284,23 +331,26 @@ export async function dimFitInPage( [ before, after, skip ] ) {
 	if ( total < 40 ) {
 		return null;
 	}
+	const mean = ( list, s ) => [ 0, 1, 2 ].map( ( c ) => Math.round( list.reduce( ( t, p ) => t + p[ s ][ c ], 0 ) / list.length ) );
+	const all = points;
 	let k = 1;
 	let m = [ 0, 0, 0 ];
 	for ( let pass = 0; pass < 4; pass++ ) {
-		const mean = [ 0, 1 ].map( ( s ) => [ 0, 1, 2 ].map( ( c ) => points.reduce( ( t, p ) => t + p[ s ][ c ], 0 ) / points.length ) );
+		const centre = [ 0, 1 ].map( ( s ) => [ 0, 1, 2 ].map( ( c ) => points.reduce( ( t, p ) => t + p[ s ][ c ], 0 ) / points.length ) );
 		let num = 0;
 		let den = 0;
 		for ( const p of points ) {
 			for ( let c = 0; c < 3; c++ ) {
-				num += ( p[ 0 ][ c ] - mean[ 0 ][ c ] ) * ( p[ 1 ][ c ] - mean[ 1 ][ c ] );
-				den += ( p[ 0 ][ c ] - mean[ 0 ][ c ] ) ** 2;
+				num += ( p[ 0 ][ c ] - centre[ 0 ][ c ] ) * ( p[ 1 ][ c ] - centre[ 1 ][ c ] );
+				den += ( p[ 0 ][ c ] - centre[ 0 ][ c ] ) ** 2;
 			}
 		}
 		if ( den / ( points.length * 3 ) < 25 ) {
-			return { unknown: 'the page outside what was drawn is one flat tone' };
+			// One flat tone gives no line to fit: what the tone was and what it shows as now.
+			return { flat: { before: mean( all, 0 ), after: mean( all, 1 ) } };
 		}
 		k = num / den;
-		m = [ 0, 1, 2 ].map( ( c ) => mean[ 1 ][ c ] - k * mean[ 0 ][ c ] );
+		m = [ 0, 1, 2 ].map( ( c ) => centre[ 1 ][ c ] - k * centre[ 0 ][ c ] );
 		const off = ( p ) => Math.max( ...[ 0, 1, 2 ].map( ( c ) => Math.abs( p[ 1 ][ c ] - k * p[ 0 ][ c ] - m[ c ] ) ) );
 		const near = points.filter( ( p ) => off( p ) <= Math.max( 4, 24 / ( pass + 1 ) ) );
 		if ( near.length < 40 ) {
@@ -329,7 +379,7 @@ export function facetsOf( read ) {
 		const base = { i, ledger: t.ledger || [], fade: t.fade, effects: t.effects ?? '', outside: !! t.outside, inHolder: !! ( t.inHolder || t.words?.inHolder || t.picture?.inHolder ), label: t.words?.text || t.label || `${ t.tag }${ t.cls ? `.${ t.cls.trim().split( /\s+/ )[ 0 ] }` : '' }` };
 		t.words && out.push( { ...base, type: 'words', box: t.words.box, text: t.words.text, style: t.words.style } );
 		t.picture && out.push( { ...base, type: 'picture', box: t.picture.box, src: t.picture.src, drawing: t.picture.drawing ?? null, colour: t.picture.colour ?? null, label: t.label || t.picture.glyph || t.picture.src || t.tag } );
-		t.control && out.push( { ...base, type: 'control', box: t.box, name: ( t.label || '' ).toLowerCase() } );
+		t.control && out.push( { ...base, type: 'control', box: t.box, name: ( t.label || '' ).toLowerCase(), looks: t.looks ?? null } );
 		const p = t.paint;
 		if ( ! p ) {
 			return;
@@ -443,7 +493,7 @@ export const DRAWN_APART = 0.2;
 // (so a colour is the colour row's business). null where the box holds one flat tone.
 export async function drawingsInPage( [ shot, boxes, scroll ] ) {
 	const img = new Image();
-	img.src = `data:image/png;base64,${ shot }`;
+	img.src = `data:image/jpeg;base64,${ shot }`;
 	await img.decode();
 	const c = new OffscreenCanvas( 12, 12 );
 	const g = c.getContext( '2d', { willReadFrequently: true } );
@@ -516,7 +566,31 @@ export function facetDiffs( d, l ) {
 	if ( [ 'line', 'outline' ].includes( d.type ) && Math.abs( d.thickness - l.thickness ) > 0.5 ) {
 		add( 'thickness', d.thickness, l.thickness );
 	}
+	if ( 'control' === d.type && d.looks && l.looks ) {
+		rows.push( ...lookDiffs( d.looks, l.looks ) );
+	}
 	return rows;
+}
+
+// The differences of two controls' hover, focus and pressed looks: [ { prop: '<mode> <look>', draft, live } ]. A look one side changes and the other does
+// not, a change to another value, or one timed otherwise.
+export function lookDiffs( d, l ) {
+	const rows = [];
+	for ( const mode of [ 'hover', 'focus', 'active' ] ) {
+		for ( const look of new Set( [ ...Object.keys( d[ mode ] ?? {} ), ...Object.keys( l[ mode ] ?? {} ) ] ) ) {
+			const [ a, b ] = [ d[ mode ]?.[ look ], l[ mode ]?.[ look ] ];
+			const prop = `${ mode } ${ look }`;
+			const say = ( x ) => ( x ? x.to.join( ' | ' ) : 'no change' );
+			const same = ( x, y ) => x.every( ( v ) => y.some( ( w ) => v === w || sameValue( look.endsWith( 'color' ) ? 'color' : look, v, w, 0.5 ) ) );
+			if ( ! a || ! b || ! same( a.to, b.to ) || ! same( b.to, a.to ) ) {
+				rows.push( { prop, draft: say( a ), live: say( b ) } );
+			} else if ( [ ...a.timed ].sort().join() !== [ ...b.timed ].sort().join() ) {
+				rows.push( { prop: `${ prop } timing`, draft: a.timed.join( ' | ' ), live: b.timed.join( ' | ' ) } );
+			}
+		}
+	}
+	// A press is read with the pointer over the control: what the hover row already says is not said again.
+	return rows.filter( ( r ) => ! ( r.prop.startsWith( 'active ' ) && rows.some( ( h ) => h.prop === r.prop.replace( 'active ', 'hover ' ) && h.draft === r.draft && h.live === r.live ) ) );
 }
 
 // Whether a ground or outline with no partner is the colour already under it: the smallest earlier ground holding it paints the same, so nothing shows.
@@ -530,6 +604,7 @@ function unseen( f, facets ) {
 }
 
 // The technical rules: a difference a visitor does not see, kept apart under the rule that put it there.
+export const RULE_ECHO = 'moved by one difference above it, which says how many moved';
 export const RULE_SAME_COLOUR = 'painted over the same colour, so nothing shows';
 export const RULE_TAP_AREA = 'a tap area paints nothing (the control\'s own words and ground are compared apart)';
 export const RULE_MOCK_BASKET = 'the clone\'s basket is a mock (Item 1, £5.00), so its item words are not the draft\'s';
@@ -541,6 +616,7 @@ export const RULE_TRANSLATE = 'the same movement written as translate on one sid
 // The differences of one state at one width. `draft` and `live` are collectInPage results ({ things, viewport }), `dim` { draft, live } dimFitInPage's,
 // `mock` true in a state whose clone basket is mocked. Rows: { type, what: 'missing' | 'extra' | 'differs', label, prop?, draft, live, box, technical? }.
 export function compareVisible( draft, live, { dim = null, mock = false } = {} ) {
+	const compared = ( more ) => echoes( { draft: df.length, live: lf.length, compared: pairs.length, ...more, rows: [ ...rows, ...( more.rows || [] ) ] } );
 	const [ df, lf ] = [ facetsOf( draft ), facetsOf( live ) ];
 	const { pairs, missing, extra } = pairFacets( df, lf );
 	const rows = [];
@@ -549,9 +625,13 @@ export function compareVisible( draft, live, { dim = null, mock = false } = {} )
 	extra.forEach( ( f ) => alone( f, 'extra', lf ) );
 	for ( const [ d, l ] of pairs ) {
 		for ( const r of facetDiffs( d, l ) ) {
-			const technical = 'control' === d.type ? RULE_TAP_AREA : mock && 'words' === d.type && /^item \d+$|^£[\d.]+$/i.test( l.text ) ? RULE_MOCK_BASKET : null;
+			const technical = /^focus outline/.test( r.prop ) ? RULE_FOCUS_RING : 'control' === d.type && ! /^(?:hover|focus|active) /.test( r.prop ) ? RULE_TAP_AREA : mock && 'words' === d.type && /^item \d+$|^£[\d.]+$/i.test( l.text ) ? RULE_MOCK_BASKET : null;
 			rows.push( { type: d.type, what: 'differs', label: d.label, ...r, box: d.box, ...( d.outside && l.outside ? { outside: true } : {} ), ...( technical ? { technical } : {} ) } );
 		}
+	}
+	const flat = dim?.draft?.flat || dim?.live?.flat;
+	if ( flat ) {
+		return { ...compared( flatRows( dim.draft, dim.live ) ) };
 	}
 	const dimmed = ( x ) => x && ! x.unknown && x.share >= 0.5 && x.alpha >= 0.03;
 	if ( dimmed( dim?.draft ) || dimmed( dim?.live ) ) {
@@ -562,8 +642,55 @@ export function compareVisible( draft, live, { dim = null, mock = false } = {} )
 			rows.push( { type: 'dimming', what: 'differs', label: 'the page behind the panel', prop: 'colour', draft: a ? say( a ) : 'not measured', live: b ? say( b ) : 'not measured', box: null } );
 		}
 	}
-	const unmeasured = [ dim?.draft, dim?.live ].find( ( x ) => x?.unknown )?.unknown;
-	return { draft: df.length, live: lf.length, compared: pairs.length, rows, ...( unmeasured && ! rows.some( ( r ) => 'dimming' === r.type ) ? { undimmed: unmeasured } : {} ) };
+	return compared( {} );
+}
+
+// The dimming rows of two sides where one or both pages outside the panel are one flat tone: what a tone is painted as is compared, a fitted side
+// saying what it would paint the other's tone as; two different tones with no fit cannot be compared (`undimmed`).
+export function flatRows( draft, live ) {
+	const painted = ( x, tone ) => x?.over && x.over.black.map( ( b, i ) => b + ( ( x.over.white[ i ] - b ) * tone[ i ] ) / 255 );
+	const near = ( a, b, by = 6 ) => a.every( ( v, i ) => Math.abs( v - b[ i ] ) <= by );
+	const [ f, other ] = draft?.flat ? [ draft.flat, live ] : [ live.flat, draft ];
+	const theirs = other?.flat ? ( near( f.before, other.flat.before ) ? other.flat.after : null ) : painted( other, f.before ) || null;
+	const shows = theirs ?? ( other ? null : f.before );
+	if ( ! shows ) {
+		return { undimmed: 'the two pages behind the panel are different flat tones' };
+	}
+	if ( near( f.after, shows ) ) {
+		return { rows: [] };
+	}
+	const [ mine, its ] = [ `shows rgb(${ f.after.join( ', ' ) })`, `shows rgb(${ shows.map( Math.round ).join( ', ' ) })` ];
+	return { rows: [ { type: 'dimming', what: 'differs', label: 'the page behind the panel', prop: 'colour', draft: draft?.flat ? mine : its, live: draft?.flat ? its : mine, box: null } ] };
+}
+
+// Rows that follow from one difference: everything below an element that changed height stands the same distance off. The cause (the thing above them
+// whose size or presence accounts for the distance, else the topmost moved thing) says how many moved with it; the others are technical.
+export function echoes( result ) {
+	const by = new Map();
+	for ( const r of result.rows ) {
+		if ( 'position' !== r.prop || r.technical || ! r.box ) {
+			continue;
+		}
+		const [ x, y ] = [ r.draft, r.live ].map( ( v ) => String( v ).split( ',' ).map( Number ) );
+		const [ dx, dy ] = [ y[ 0 ] - x[ 0 ], y[ 1 ] - x[ 1 ] ];
+		if ( Math.abs( dx ) <= 2 && Math.abs( dy ) > 1.5 ) {
+			const key = [ ...by.keys() ].find( ( k ) => Math.abs( k - dy ) <= 1.5 ) ?? dy;
+			( by.get( key ) ?? by.set( key, [] ).get( key ) ).push( r );
+		}
+	}
+	const height = ( v ) => Number( String( v ).split( 'x' )[ 1 ]?.split( ' ' )[ 0 ] );
+	for ( const [ dy, group ] of by ) {
+		group.sort( ( a, b ) => a.box.y - b.box.y );
+		const cause = result.rows.find( ( r ) => r.box && r.box.y <= group[ 0 ].box.y && ( 'size' === r.prop ? Math.abs( height( r.live ) - height( r.draft ) - dy ) <= 2 : 'differs' !== r.what && Math.abs( r.box.h - Math.abs( dy ) ) <= 0.35 * Math.abs( dy ) && ( 'extra' === r.what ) === dy > 0 ) );
+		const followers = cause ? group : group.slice( 1 );
+		if ( ! followers.length ) {
+			continue;
+		}
+		const head = cause ?? group[ 0 ];
+		head.moved = { n: followers.length, px: Math.round( dy * 10 ) / 10 };
+		followers.forEach( ( r ) => ( r.technical = RULE_ECHO ) );
+	}
+	return result;
 }
 
 // The identity of a row, for leaving a state the rows the first read already shows.
@@ -571,7 +698,8 @@ export const rowKey = ( r ) => JSON.stringify( [ r.type, r.what, r.label, r.prop
 
 // One state's visible account for ledger.json: { [width]: { draft, live, compared, loose, rows } | { error } }. `reads` is the ledger's per-width
 // { draft, live } page reads (each holding __visible), `loose` counts the things that are in no ledger pair, on each side.
-export function visibleState( reads, widths, { mock = false } = {} ) {
+// `lines`: a state whose mocked basket is to hold the draft's lines.
+export function visibleState( reads, widths, { mock = false, lines = false } = {} ) {
 	return Object.fromEntries( widths.map( ( w ) => {
 		const [ d, l ] = [ reads[ w ].draft.__visible, reads[ w ].live.__visible ];
 		const failed = [ [ 'draft', d ], [ 'live', l ] ].filter( ( [ , v ] ) => ! v || v.error );
@@ -586,8 +714,13 @@ export function visibleState( reads, widths, { mock = false } = {} ) {
 		if ( acted && ! acted.log?.length && d.things.length && ! l.things.length ) {
 			return [ w, { error: 'the clone has no action for this state', uncompared: d.things.length } ];
 		}
-		const unhovered = Math.max( ...[ d, l ].map( ( v ) => v.things.filter( ( t ) => t.control && ! t.ledger.length && ! t.outside ).length ) );
-		return [ w, { unhovered, ...compareVisible( d, l, { dim: { draft: d.dim, live: l.dim }, mock } ), things: { draft: d.things.length, live: l.things.length }, loose: { draft: loose( d ), live: loose( l ) }, outside: { draft: beyond( d ), live: beyond( l ) } } ];
+		const unhovered = [ d, l ].reduce( ( n, v ) => n + v.things.filter( ( t ) => undefined !== t.c && ! t.outside && ! t.looks && ! t.seenBefore ).length, 0 );
+		// A filled basket whose draft lines could not be read holds made-up items, which compare with nothing.
+		if ( lines && ! reads[ w ].lines ) {
+			return [ w, { error: 'the draft\'s basket lines could not be read, so the clone\'s basket does not hold them', uncompared: d.things.length } ];
+		}
+		const lookError = [ d, l ].flatMap( ( v ) => v.things ).find( ( t ) => t.lookError )?.lookError;
+		return [ w, { unhovered, ...( lookError ? { lookError } : {} ), ...compareVisible( d, l, { dim: { draft: d.dim, live: l.dim }, mock: mock && ! lines } ), things: { draft: d.things.length, live: l.things.length }, loose: { draft: loose( d ), live: loose( l ) }, outside: { draft: beyond( d ), live: beyond( l ) } } ];
 	} ) );
 }
 
@@ -610,7 +743,7 @@ export function visibleCells( surface, ledger, widths ) {
 				cells.push( { ...cell, status: 'missing', reason: 'the state showed nothing new on either side, so nothing of it was compared' } );
 			} else {
 				v.undimmed && cells.push( { ...cell, key: `${ rd.state } dimming`, status: 'missing', reason: `the dimming behind what the state drew was not compared: ${ v.undimmed }` } );
-				v.unhovered > 0 && cells.push( { ...cell, key: `${ rd.state } pointer looks`, status: 'missing', reason: `${ v.unhovered } shown controls are in no ledger pair, so their hover, focus and pressed looks were not compared` } );
+				v.unhovered > 0 && cells.push( { ...cell, key: `${ rd.state } pointer looks`, status: 'missing', reason: `the hover, focus and pressed looks of ${ v.unhovered } shown controls were not read${ v.lookError ? ` (${ v.lookError })` : '' }` } );
 				cells.push( { ...cell, status: 'read', diffs: v.rows.filter( ( r ) => ! r.technical && ! r.outside ).length, compared: `${ v.things.draft } things shown on the draft, ${ v.things.live } on the clone (${ v.loose.draft } and ${ v.loose.live } of the surface's own in no ledger pair); ${ v.compared } facets paired; ${ v.rows.filter( ( r ) => r.outside && ! r.technical ).length } differences elsewhere on the page` } );
 			}
 		}
@@ -679,6 +812,9 @@ export function rankLedgerRows( ledger, divergences, surface ) {
 // The order a person reads the noticed rows in: what is not there, then what differs, by how much it shows.
 const ORDER = [ 'missing', 'extra', 'words', 'picture', 'dimming', 'colour', 'size', 'position' ];
 const rankOf = ( r ) => {
+	if ( /^(?:hover|focus|active) /.test( r.prop ?? '' ) ) {
+		return ORDER.length + 1;
+	}
 	const i = ORDER.indexOf( 'differs' !== r.what ? r.what : 'dimming' === r.type ? 'dimming' : r.prop );
 	return -1 === i ? ORDER.length : i;
 };
@@ -702,7 +838,7 @@ export function visibleRows( surface, ledger ) {
 const short = ( v ) => String( v ?? '' ).replace( /\|/g, '\\|' ).replace( /\s+/g, ' ' ).slice( 0, 90 );
 export const noticedLine = ( r ) => {
 	const what = 'differs' !== r.what ? `${ r.what } ${ r.type } "${ short( r.label ) }" (${ short( 'missing' === r.what ? r.draft : r.live ) })${ r.box ? ` at ${ r.box.x },${ r.box.y } ${ r.box.w }x${ r.box.h }` : '' }` : `${ r.type } "${ short( r.label ) }" ${ r.prop }: ${ short( r.draft ) } -> ${ short( r.live ) }`;
-	return `- ${ what } [${ r.widths.join( '/' ) }]`;
+	return `- ${ what }${ r.moved ? `; and ${ r.moved.n } below it move by the same ${ r.moved.px }px` : '' } [${ r.widths.join( '/' ) }]`;
 };
 const ledgerLine = ( r ) => `- ${ r.ref ?? r.draftKey } ${ r.block ?? '' }${ r.slot ? ` ${ r.slot }` : '' } ${ r.key }${ r.state ? ` (${ r.state })` : '' }: ${ short( JSON.stringify( r.draft ) ) } -> ${ short( JSON.stringify( r.live ) ) } [${ ( r.widths || [] ).join( '/' ) }]`;
 

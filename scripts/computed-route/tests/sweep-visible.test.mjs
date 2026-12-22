@@ -211,6 +211,8 @@ test( 'MUST FAIL: the class, not the panel: anything visible and different is a 
 	assert.ok( pseudo.rows.some( ( r ) => 'missing' === r.what && 'picture' === r.type ) );
 	const shadow = await two( '<div id="h"></div><script>document.getElementById("h").attachShadow({mode:"open"}).innerHTML="<p>in the shadow</p>"</script>', '<div></div>' );
 	assert.ok( has( shadow, 'missing', 'words', 'in the shadow' ) );
+	const rooted = await two( '<header><div id="h"></div></header><script>document.getElementById("h").attachShadow({mode:"open"}).innerHTML="<p>tile name</p>"</script>', '<header></header>', { visible: { root: 'header' } } );
+	assert.equal( rooted.rows.find( ( r ) => 'tile name' === r.label )?.outside, undefined, 'a shadow tree\'s words belong to the surface that holds its host' );
 	const shape = await two( icon( 'M4 4L20 20M20 4L4 20' ), icon( 'M4 12H20M12 4V20' ) );
 	assert.ok( shape.rows.some( ( r ) => 'drawing' === r.prop ), JSON.stringify( shape.rows ) );
 	const img = ( style ) => `<img alt="m" src="${ PNG }" style="width:40px;height:40px;${ style }">`;

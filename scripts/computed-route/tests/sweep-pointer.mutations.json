@@ -1,0 +1,68 @@
+[
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "rows.push( ...lookDiffs( d.looks, l.looks ) );",
+		"replace": "",
+		"why": "unpaired controls' looks are not compared"
+	},
+	{
+		"file": "lib/sweep-pointer.mjs",
+		"find": "if ( moved && moved.every( ( v ) => ! v ) ) {",
+		"replace": "if ( moved ) {",
+		"why": "a movement is dropped"
+	},
+	{
+		"file": "lib/sweep-pointer.mjs",
+		"find": "await page.mouse.move( size.width - 1, size.height - 1 );",
+		"replace": "await page.mouse.move( 0, 0 );",
+		"why": "the pointer rests on a control while reading it"
+	},
+	{
+		"file": "lib/leftovers-visible.mjs",
+		"find": "'active' === mode ? [ 'hover', 'active' ] :",
+		"replace": "",
+		"why": "the pressed look is not forced"
+	},
+	{
+		"file": "lib/ledger-cart.mjs",
+		"find": "const lines = Array.isArray( n ) ? n :",
+		"replace": "const lines = false ? n :",
+		"why": "the mock ignores the draft's lines"
+	},
+	{
+		"file": "lib/ledger-cart.mjs",
+		"find": "const lines = all.filter( layered ).filter( ( e ) => ! all.some( ( x ) => x !== e && e.contains( x ) ) );",
+		"replace": "const lines = all.filter( layered );",
+		"why": "a panel is read as a line"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "followers.forEach( ( r ) => ( r.technical = RULE_ECHO ) );",
+		"replace": "",
+		"why": "echoes stay"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "if ( near( f.after, shows ) ) {",
+		"replace": "if ( true ) {",
+		"why": "a flat dimming always passes"
+	},
+	{
+		"file": "lib/ledger-states.mjs",
+		"find": "( await drawn() ) - before > HOVER_OPENS && ! opens.includes( c.name ) && opens.push( c.name );",
+		"replace": "",
+		"why": "hover panels are not found"
+	},
+	{
+		"file": "lib/ledger-states.mjs",
+		"find": "at && await h.page.mouse.move( at.x, at.y, { steps: 4 } );",
+		"replace": "",
+		"why": "the hover state does not hover"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "if ( lines && ! reads[ w ].lines ) {",
+		"replace": "if ( false ) {",
+		"why": "an unreadable draft basket passes"
+	}
+]

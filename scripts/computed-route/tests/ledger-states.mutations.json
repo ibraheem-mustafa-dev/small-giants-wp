@@ -211,8 +211,8 @@
 	},
 	{
 		"file": "lib/ledger-page.mjs",
-		"find": "\t\tawait page.evaluate( holdEndlessAnimations );\n",
-		"replace": "",
+		"find": "fonts.size ) ).catch( () => 0 );\n\t\tawait page.evaluate( holdEndlessAnimations );\n",
+		"replace": "fonts.size ) ).catch( () => 0 );\n",
 		"why": "readPage holds endless animations before the read"
 	},
 	{

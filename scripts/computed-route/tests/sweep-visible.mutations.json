@@ -157,8 +157,8 @@
 	},
 	{
 		"file": "lib/sweep-visible.mjs",
-		"find": "const outside = ( el ) => !! top &&",
-		"replace": "const outside = ( el ) => false &&",
+		"find": "const outside = ( el ) => absent ?",
+		"replace": "const outside = () => false; const unused = ( el ) => absent ?",
 		"why": "outside the surface is not told apart"
 	},
 	{
@@ -178,5 +178,11 @@
 		"find": "...( f.ring ? { technical: RULE_FOCUS_RING } :",
 		"replace": "...( false ? { technical: RULE_FOCUS_RING } :",
 		"why": "the focus ring is noticed"
+	},
+	{
+		"file": "lib/sweep-visible.mjs",
+		"find": "!! top && ! holds( top, el ) &&",
+		"replace": "!! top && ! top.contains( el ) &&",
+		"why": "a shadow tree's words are another surface's"
 	}
 ]
