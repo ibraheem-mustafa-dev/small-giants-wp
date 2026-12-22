@@ -69,6 +69,18 @@ final class CartDrawerLookTest extends TestCase {
 		}
 	}
 
+	public function test_a_chosen_note_or_brand_colour_is_drawn_at_full_strength(): void {
+		$css = $this->css(
+			array(
+				'panelTaxNoteColour' => '#6b5646',
+				'itemBrandColour'    => '#111111',
+			)
+		);
+		$this->assertStringContainsString( '.sgs-cart__panel-tax-note{opacity:1;}', $css );
+		$this->assertStringContainsString( '.sgs-cart__item-brand{opacity:1;}', $css );
+		$this->assertStringNotContainsString( 'opacity:1', $this->css( array() ), 'no chosen colour keeps the stylesheet\'s fade' );
+	}
+
 	public function test_the_remove_link_takes_type_decoration_and_padding(): void {
 		$css = $this->css(
 			array(

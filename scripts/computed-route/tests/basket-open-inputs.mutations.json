@@ -70,5 +70,65 @@
 		"find": "\"glyphCross\": \"x\"",
 		"replace": "\"glyphCross\": \"\"",
 		"why": "the cart close names no cross"
+	},
+	{
+		"file": "lib/part-look-item-spacing.mjs",
+		"find": "+ shape.bottom + ( shape.line?.width ?? 0 ) + shape.top",
+		"replace": "+ shape.bottom + shape.top",
+		"why": "the gap forgets the line"
+	},
+	{
+		"file": "lib/part-look-item-spacing.mjs",
+		"find": "listTop: px( list[ 'padding-top' ] ) + shape.top",
+		"replace": "listTop: px( list[ 'padding-top' ] )",
+		"why": "the first row's top padding is lost"
+	},
+	{
+		"file": "lib/part-look-item-spacing.mjs",
+		"find": "shape.top + shape.bottom > 0",
+		"replace": "shape.top + shape.bottom >= 0",
+		"why": "unpadded rows are read as spaced by themselves"
+	},
+	{
+		"file": "lib/part-look-item-spacing.mjs",
+		"find": "return each.every( ( e ) => json( e ) === json( each[ 0 ] ) ) ? each[ 0 ] : null;",
+		"replace": "return each[ 0 ];",
+		"why": "rows that differ take the first row's shape"
+	},
+	{
+		"file": "lib/part-look-item-spacing.mjs",
+		"find": "a.after + a.listGap + a.bottom + ( a.line?.width ?? 0 ) - a.gap",
+		"replace": "a.after",
+		"why": "the follower keeps its own margin and gains the gap"
+	},
+	{
+		"file": "lib/part-look-item-spacing.mjs",
+		"find": "set.edges || out.gaps.push(",
+		"replace": "set.edges && out.gaps.push(",
+		"why": "the missing last line is not said"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "heightless && 'padding' === r.css_property",
+		"replace": "'padding' === r.css_property && false",
+		"why": "a stated height is not padding"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "! [ 'button', 'a' ].includes( i.tag ) || ",
+		"replace": "",
+		"why": "any box is padded to its height"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "loc.propsFrom?.[ r.css_property ] && found(",
+		"replace": "false && found(",
+		"why": "the property is read from the part's own element"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"propsFrom\": { \"font-weight\": \"itemQtyNumber\" },",
+		"replace": "",
+		"why": "the stepper names no number"
 	}
 ]

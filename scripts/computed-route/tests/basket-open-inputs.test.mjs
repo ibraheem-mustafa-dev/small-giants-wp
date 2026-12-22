@@ -8,7 +8,8 @@ import fs from 'node:fs';
 import { openDb } from '../lib/db.mjs';
 import { partLookModeWrites } from '../lib/fill-part-look-modes.mjs';
 import { alphaPairs, oneAlpha, scrimWrites, drawerScrimBlocks } from '../lib/fill-scrim.mjs';
-import { buildLook } from '../lib/fill-part-look.mjs';
+import { buildLook, heightPadded } from '../lib/fill-part-look.mjs';
+import { itemSpacing } from '../lib/part-look-item-spacing.mjs';
 
 const db = openDb();
 const read = ( f ) => fs.readFileSync( new URL( `../${ f }`, import.meta.url ), 'utf8' );
@@ -119,5 +120,73 @@ test( 'a part that names no cross, or a read with no line, is asked of the resol
 		const got = closeLook( glyph, asked );
 		assert.ok( asked.includes( 'closeIconSize' ) );
 		assert.deepEqual( got.writes.map( ( w ) => w.attr ), [ 'closeIconSize' ] );
+	}
+} );
+
+// ── The filled panel: rows the draft spaces and lines itself, a control's height, a stepper's weight ────────────────────────
+const row = ( o = {} ) => ( { styles: { 'padding-top': '16px', 'padding-bottom': '16px', 'border-bottom-width': '1px', 'border-bottom-style': 'solid', 'border-bottom-color': 'rgb(234, 219, 192)', ...o } } );
+const list = { styles: { display: 'block', 'padding-top': '4px', 'row-gap': 'normal' } };
+const spec = JSON.parse( read( 'data/part-look-modes.json' ) ).blocks[ 'sgs/cart' ].itemList;
+const spaced = ( rows, extra = {} ) => {
+	const at = ( v ) => ( { 1440: v, 768: v, 375: v } );
+	return itemSpacing( { block: 'sgs/cart', spec, db, reads: { item: at( rows ), panelBody: at( [ list ] ), giftBox: at( [ { styles: { 'margin-top': '18px' } } ] ) }, writes: [ { attr: 'panelBodyPadding', value: { desktop: { top: '4px', left: '20px' } } } ], ...extra } );
+};
+const valuesOf = ( got ) => Object.fromEntries( got.writes.map( ( w ) => [ w.attr, w.value ] ) );
+
+test( 'MUST FAIL: rows padded and lined by the draft become the block\'s row gap, list padding, follower margin and separators', () => {
+	const got = spaced( [ row(), row() ] );
+	assert.deepEqual( valuesOf( got ), {
+		panelBodyGap: { desktop: '33px' },
+		panelBodyPadding: { desktop: { top: '20px', left: '20px' } },
+		giftBoxMargin: { desktop: { top: '2px' } },
+		separators: { row: { style: 'solid', width: { desktop: '1px' }, colour: '#EADBC0' } },
+	} );
+	assert.equal( got.gaps.length, 1, 'the line under the last row has no setting' );
+	assert.equal( got.gaps[ 0 ].setting, 'separators' );
+} );
+
+test( 'unpadded rows, rows that differ and a single row write nothing (negative controls)', () => {
+	const bare = { 'padding-top': '0px', 'padding-bottom': '0px' };
+	assert.deepEqual( spaced( [ row( bare ), row( bare ) ] ).writes, [] );
+	assert.deepEqual( spaced( [ row(), row( { 'padding-top': '8px' } ) ] ).writes, [] );
+	assert.deepEqual( spaced( [ row() ] ).writes, [] );
+	assert.deepEqual( spaced( [ row(), row() ], { spec: undefined } ).writes, [] );
+} );
+
+const button = ( styles = {}, tag = 'button' ) => ( { 1440: [ { tag, styles: { 'decl:height': '56px', 'font-size': '17px', 'padding-top': '0px', 'padding-bottom': '0px', 'line-height': 'normal', ...styles } } ] } );
+const padOf = ( b, lh = 1.55 ) => heightPadded( b, lh )[ 1440 ][ 0 ].styles[ 'padding-top' ];
+
+test( 'MUST FAIL: a control\'s stated height on a part with no height setting is its padding, from the block\'s own line box', () => {
+	assert.equal( padOf( button() ), '14px' );
+	assert.equal( padOf( button( { 'decl:height': '', 'decl:min-height': '44px', 'font-size': '12.5px' } ) ), '12px' );
+	assert.equal( padOf( button( {}, 'a' ), null ), '17px', 'with no body line height, the draft\'s own line box' );
+} );
+
+test( 'a box that is no control, one with no stated height and one already padded that tall are as read (negative controls)', () => {
+	assert.equal( padOf( button( {}, 'div' ) ), '0px' );
+	assert.equal( padOf( button( { 'decl:height': '' } ) ), '0px' );
+	assert.equal( padOf( button( { 'padding-top': '18px', 'padding-bottom': '18px' } ) ), '18px' );
+} );
+
+const rowsNamed = ( names2 ) => cartRows.filter( ( r ) => names2.includes( r.attr_name ) );
+const lookOf = ( attrs, parts, reads ) => Object.fromEntries( buildLook( { block: 'sgs/cart', rows: rowsNamed( attrs ), names, locators: { parts }, reads, bodyLineHeight: 1.55 } ).writes.map( ( w ) => [ w.attr, w.value ] ) );
+const every = ( i ) => ( { 1440: [ i ], 768: [ i ], 375: [ i ] } );
+const inst = ( tag, styles ) => every( { key: `${ tag }:0`, tag, box: { w: 100, h: 56 }, text: 'x', styles } );
+
+test( 'MUST FAIL: the empty basket\'s button is padded to the draft\'s height, and a part with a height setting is not', () => {
+	const styles = { 'decl:height': '56px', 'font-size': '17px', 'padding-top': '0px', 'padding-bottom': '0px', 'padding-left': '28px', 'padding-right': '28px' };
+	assert.deepEqual( lookOf( [ 'emptyCtaPadding' ], { emptyCta: {} }, { emptyCta: inst( 'button', styles ) } ).emptyCtaPadding, { desktop: { top: '14px', right: '28px', bottom: '14px', left: '28px' } } );
+	const held = lookOf( [ 'itemRemovePadding', 'itemRemoveMinHeight' ], { itemRemove: {} }, { itemRemove: inst( 'button', styles ) } ).itemRemovePadding;
+	assert.equal( held.desktop.top, '0px' );
+} );
+
+test( 'MUST FAIL: the stepper\'s weight is read from its number, as its locator names', () => {
+	const parts = Object.values( locators ).find( ( g ) => g.parts?.panelCloseIcon ).parts;
+	assert.deepEqual( parts.itemQty.propsFrom, { 'font-weight': 'itemQtyNumber' } );
+	const reads = { itemQty: inst( 'div', { 'font-weight': '400' } ), itemQtyNumber: inst( 'span', { 'font-weight': '700' } ) };
+	assert.equal( lookOf( [ 'itemQtyFontWeight' ], { itemQty: parts.itemQty }, reads ).itemQtyFontWeight, '700' );
+	assert.equal( lookOf( [ 'itemQtyFontWeight' ], { itemQty: parts.itemQty }, { itemQty: reads.itemQty } ).itemQtyFontWeight, '400', 'no number read: the part\'s own (negative control)' );
+	for ( const name of [ 'freeDeliveryText', 'itemDetail', 'itemRemove' ] ) {
+		assert.ok( parts[ name ].keepInitial.includes( 'line-height' ), `${ name } reads a normal line height as a ratio` );
 	}
 } );

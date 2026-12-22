@@ -136,6 +136,26 @@ function typedCross( s ) {
 	return fit ? { size: fit.size, line: round( line ) } : null;
 }
 
+// The copies of a control the draft states a height for (`height` or `min-height` in px, its padding equal above and below) with the
+// vertical padding that makes the block's own line box that tall: half of the height less the line box and the borders. The line box is
+// the font size times the site's body line height (`lineHeight`), which is what the block's control inherits, else the draft's own.
+// A control already padded that tall, or one that is not a button or link, is as read.
+export function heightPadded( instances, lineHeight = null ) {
+	const padded = ( i ) => {
+		const s = i.styles || {};
+		const stated = [ 'decl:height', 'decl:min-height' ].map( ( p ) => /^([\d.]+)px$/.exec( String( s[ p ] ?? '' ).trim() )?.[ 1 ] ).find( Boolean );
+		const font = parseFloat( s[ 'font-size' ] );
+		const line = lineHeight && font ? font * lineHeight : parseFloat( s[ 'line-height' ] ) || font * 1.2;
+		const border = ( parseFloat( s[ 'border-top-width' ] ) || 0 ) + ( parseFloat( s[ 'border-bottom-width' ] ) || 0 );
+		const space = Math.floor( ( Number( stated ) - line - border ) / 2 );
+		if ( ! stated || ! line || ! [ 'button', 'a' ].includes( i.tag ) || s[ 'padding-top' ] !== s[ 'padding-bottom' ] || ! ( space > ( parseFloat( s[ 'padding-top' ] ) || 0 ) ) ) {
+			return i;
+		}
+		return { ...i, styles: { ...s, 'padding-top': `${ space }px`, 'padding-bottom': `${ space }px` } };
+	};
+	return Object.fromEntries( Object.entries( instances ).map( ( [ w, list ] ) => [ w, list.map( padded ) ] ) );
+}
+
 // One computed-style reading of a part's element as the plain value its setting's property holds, or null when the look paints
 // nothing, or undefined when it cannot be read. `row` carries css_property and attr_type.
 export function primitive( property, styles, row = {}, keepAsked = false ) {
@@ -725,7 +745,7 @@ export function holdsColumn( part, reads, liveSelectors = {} ) {
 //   ({ part: the selector that finds the part on the live page }, lib/part-look-verify.mjs::liveSelectorsFor: which part is a grid's
 //   column, holdsColumn).
 // Returns { writes, settings, unpaired, noLocator, noSetting, conflicts, unsupported, widthVaries, counts }.
-export function buildLook( { block, rows, names, locators, reads, snapshot = null, selectorOf = () => null, faultOf = () => null, tableParts = [], switches = null, force = null, policy = null, liveSelectors = {}, hoverSkip = [], resolver = null } ) {
+export function buildLook( { block, rows, names, locators, reads, snapshot = null, selectorOf = () => null, faultOf = () => null, tableParts = [], switches = null, force = null, policy = null, liveSelectors = {}, hoverSkip = [], resolver = null, bodyLineHeight = null } ) {
 	const out = { block, writes: [], settings: {}, unpaired: [], noLocator: [], noSetting: [], conflicts: [], minority: [], gaps: [], unsupported: {}, widthVaries: [], atInitial: [], log: [] };
 	const nameSet = names instanceof Set ? names : new Set( names );
 	const look = lookRowsOf( rows, locators );
@@ -799,7 +819,11 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			}
 			continue;
 		}
-		for ( const [ stored, inst ] of [ ...partLook.map( ( r ) => [ r, instances ] ), ...hoverHere.map( ( r ) => [ r, stateInst( r ) ] ) ] ) {
+		// A part whose locator reads one property from another part's element (`propsFrom`: a stepper's weight is its number's).
+		const readFrom = ( r ) => ( loc.propsFrom?.[ r.css_property ] && found( loc.propsFrom[ r.css_property ] ) ? reads[ loc.propsFrom[ r.css_property ] ] : instances );
+		// A control the draft gives a height that the block has no height setting for is that tall by its padding.
+		const heightless = ! rows.some( ( r ) => r.css_element === part && /(^|,)(min-)?height(,|$)/.test( r.css_property ?? '' ) );
+		for ( const [ stored, inst ] of [ ...partLook.map( ( r ) => [ r, heightless && 'padding' === r.css_property ? heightPadded( instances, bodyLineHeight ) : readFrom( r ) ] ), ...hoverHere.map( ( r ) => [ r, stateInst( r ) ] ) ] ) {
 			// A setting that paints several properties of one kind at once (an icon's `height,width`) is read as its first, and
 			// written only where the draft states the same value for every one of them.
 			const together = String( stored.css_property ).split( ',' );

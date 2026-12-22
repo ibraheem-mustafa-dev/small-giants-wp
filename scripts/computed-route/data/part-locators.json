@@ -2576,6 +2576,7 @@
 					"insideOf": "panelFooter"
 				},
 				"freeDeliveryText": {
+					"keepInitial": [ "line-height" ],
 					"any": [
 						{
 							"from": "band",
@@ -2645,6 +2646,7 @@
 					}
 				},
 				"itemDetail": {
+					"keepInitial": [ "line-height" ],
 					"from": "lines",
 					"match": {
 						"ownText": true,
@@ -2696,10 +2698,12 @@
 					"smallest": true
 				},
 				"itemQty": {
+					"propsFrom": { "font-weight": "itemQtyNumber" },
 					"sameAs": "item-stepper"
 				},
 				"itemRemove": {
 					"keepInitial": [
+						"line-height",
 						"min-height"
 					],
 					"any": [

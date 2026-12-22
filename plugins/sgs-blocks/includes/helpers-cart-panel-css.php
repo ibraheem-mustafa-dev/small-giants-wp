@@ -152,6 +152,10 @@ function sgs_cart_panel_css( array $attributes, string $uid, bool $is_drawer ): 
 	}
 
 	// Single-property colour rules: attribute => [ selector, property ].
+	// A line's brand is drawn faded by default; a chosen colour is drawn at full strength.
+	if ( '' !== $colour( 'itemBrandColour' ) ) {
+		$css[] = $p . ' .sgs-cart__item-brand{opacity:1;}';
+	}
 	$paints = array(
 		'panelCountColour'        => array( '.sgs-cart__panel-count', 'color' ),
 		'panelCloseColour'        => array( '.sgs-cart__panel-close', 'color' ),

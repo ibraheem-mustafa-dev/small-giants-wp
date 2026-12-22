@@ -60,6 +60,7 @@ import { GIFT_STEP_PART, INSTALMENTS_PART, OPENER_PART, flowControls, giftStepCo
 import { blockElementsOf, liveSelectorsFor, readLiveSurface, seedOf, shootLiveSurface, verifySurface } from './lib/part-look-verify.mjs';
 import { READ_PROPS } from './lib/fill-part-look.mjs';
 import { evaluateModes, attributeAxes, attributeTerms, hoverScalesOf } from './lib/part-look-modes.mjs';
+import { itemSpacing } from './lib/part-look-item-spacing.mjs';
 import { hoverShiftsOf } from './lib/part-look-place-reads.mjs';
 import { accountViewModes } from './lib/part-look-account-views.mjs';
 import { loadDraft } from './lib/intake-ast.mjs';
@@ -210,10 +211,13 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 	let snapshotNote = null;
 	let siteElements = [];
 	let buttonPresets = {};
+	// The line height the site's body text has, which a block's own control inherits.
+	let bodyLineHeight = null;
 	try {
 		snapshot = loadSnapshot( path.join( repo, 'sites', client, 'theme-snapshot.json' ) );
 		const clientTheme = readJson( path.join( repo, 'sites', client, 'theme-snapshot.json' ) );
 		buttonPresets = clientTheme.settings?.custom?.buttonPresets || {};
+		bodyLineHeight = Number( clientTheme.styles?.typography?.lineHeight ) || null;
 		siteElements = [ readJson( path.join( REPO, 'theme', 'sgs-theme', 'theme.json' ) ), clientTheme ].map( ( t ) => t.styles?.elements || {} );
 	} catch ( e ) {
 		snapshotNote = `no theme snapshot read (${ e.message.split( '\n' )[ 0 ] }): colours and font families are written as literals`;
@@ -411,7 +415,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 		const build = buildLook( {
 			block: loc.block, rows: blockRowsOf, names, locators: spec, reads, snapshot, resolver,
 			selectorOf: ( part ) => ( blockKey ? tableSelector( table, part, blockKey ) : null ),
-			faultOf: faultsOf( { block: loc.block, blockKey, table, listed } ), tableParts, switches, policy: loc.instances || null, liveSelectors: live.selectors, hoverSkip: builtin.map( ( b ) => b.part ),
+			faultOf: faultsOf( { block: loc.block, blockKey, table, listed } ), tableParts, switches, policy: loc.instances || null, liveSelectors: live.selectors, hoverSkip: builtin.map( ( b ) => b.part ), bodyLineHeight,
 		} );
 		// Content and mode settings (what a card draws, what its button says): rules over the located parts.
 		readsOf[ surface ] = reads;
@@ -437,6 +441,11 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 			modes.writes.push( { attr, value, part: null, property: '(content)', mode: true, evidence: 'the draft places the parts in these two columns on a wide screen', draft: { 1440: value } } );
 			modes.settings[ attr ] = { code: 'written' };
 		}
+		// A list whose rows the draft spaces and lines itself (lib/part-look-item-spacing.mjs).
+		const spaced = itemSpacing( { block: loc.block, spec: modesData.blocks?.[ loc.block ]?.itemList, reads, writes: build.writes, snapshot, db } );
+		modes.writes.push( ...spaced.writes );
+		modes.gaps.push( ...spaced.gaps );
+		Object.assign( modes.settings, spaced.settings );
 		// The modes' writes join the build, then a built-in button's preset and hover look are decided (lib/fill-builtin-button.mjs): the declared
 		// buttons of the block, which read a mode's `<prefix>ShowPrice` write to know the button spreads its label and price.
 		const builtinResult = joinModesAndButtons( { build, modes, buttons: () => applyBuiltinButtons( { block: loc.block, build, rows: blockRowsOf, names, db, reads, presets: buttonPresets, snapshot, buttons: builtin } ) } );

@@ -1,0 +1,105 @@
+// A list whose rows the draft spaces by their own padding and draws a line on, where the block spaces its rows by one gap and draws its
+// lines through its Separators setting (data/part-look-modes.json, a block's `itemList`): the basket panel's lines. From the located
+// rows and list:
+//   - the gap setting is the list's own row gap (a flex or grid list) plus a row's bottom padding, bottom line and top padding, so two rows
+//     stand as far apart as the draft draws them;
+//   - the list's padding gains the first row's top padding, which no row of the block draws;
+//   - the element that follows the rows (`follows`: its margin setting) keeps its distance from the last row, less the gap the list now
+//     puts above it;
+//   - the line between rows is written to the Separators setting; a line the draft also draws under the last row is a gap row where the
+//     block offers no outer-lines choice (supports.sgs.separators.<setting>.edges).
+// Rows with no padding of their own, rows that differ, or fewer than two rows write nothing. Pure: reads in, { writes, gaps, settings }
+// out, in lib/part-look-modes.mjs::evaluateModes' shape.
+import { parseColour, snapColour, toHex } from './normalise.mjs';
+
+const WIDTHS = [ 1440, 768, 375 ];
+const TIERS = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
+const px = ( v ) => parseFloat( v ) || 0;
+const text = ( n ) => `${ Math.round( n * 100 ) / 100 }px`;
+const json = ( v ) => JSON.stringify( v );
+
+// A tier object written only where a tier differs from the one above it.
+const tiers = ( byWidth, form ) => {
+	const out = {};
+	let above = null;
+	for ( const w of WIDTHS ) {
+		if ( undefined !== byWidth[ w ] && json( byWidth[ w ] ) !== above ) {
+			out[ TIERS[ w ] ] = form( byWidth[ w ] );
+			above = json( byWidth[ w ] );
+		}
+	}
+	return out;
+};
+
+// The block's Separators support for its lines setting (`supports.sgs.separators` in the framework DB), or null where it draws no row line.
+const linesOf = ( db, block, attr ) => {
+	const sgs = JSON.parse( db.prepare( "SELECT support_value FROM block_supports WHERE block_slug = ? AND support_name = 'sgs'" ).get( block )?.support_value ?? 'null' );
+	const declared = sgs?.separators?.[ attr ];
+	return declared?.axes?.includes( 'row' ) ? declared : null;
+};
+
+// One width's rows as one shape, or null where there are fewer than two, or their padding or line differ.
+function shapeOf( rows ) {
+	if ( rows.length < 2 ) {
+		return null;
+	}
+	const each = rows.map( ( { styles: s } ) => {
+		const width = 'none' === s[ 'border-bottom-style' ] ? 0 : px( s[ 'border-bottom-width' ] );
+		return { top: px( s[ 'padding-top' ] ), bottom: px( s[ 'padding-bottom' ] ), line: width ? { width, style: s[ 'border-bottom-style' ], colour: s[ 'border-bottom-color' ] } : null };
+	} );
+	return each.every( ( e ) => json( e ) === json( each[ 0 ] ) ) ? each[ 0 ] : null;
+}
+
+// spec: { item, list, gap, padding, lines, follows: { part, margin } }. writes: the block's look writes (the list padding and the
+// follower's margin they already hold are added to). db: the framework DB (for the outer-lines choice).
+export function itemSpacing( { block, spec, reads, writes = [], snapshot = null, db } ) {
+	const out = { writes: [], gaps: [], settings: {} };
+	if ( ! spec ) {
+		return out;
+	}
+	const at = {};
+	for ( const w of WIDTHS ) {
+		const shape = shapeOf( reads[ spec.item ]?.[ w ] || [] );
+		const list = reads[ spec.list ]?.[ w ]?.[ 0 ]?.styles;
+		if ( shape && list && shape.top + shape.bottom > 0 ) {
+			const flex = /flex|grid/.test( String( list.display ) );
+			at[ w ] = { ...shape, gap: ( flex ? px( list[ 'row-gap' ] ) : 0 ) + shape.bottom + ( shape.line?.width ?? 0 ) + shape.top, listTop: px( list[ 'padding-top' ] ) + shape.top, listGap: flex ? px( list[ 'row-gap' ] ) : 0, after: px( reads[ spec.follows?.part ]?.[ w ]?.[ 0 ]?.styles?.[ 'margin-top' ] ) };
+		}
+	}
+	if ( ! Object.keys( at ).length ) {
+		return out;
+	}
+	const held = ( attr ) => writes.find( ( x ) => x.attr === attr )?.value ?? {};
+	const write = ( attr, value, evidence ) => {
+		out.writes.push( { attr, value, part: null, property: '(content)', mode: true, evidence, draft: {} } );
+		out.settings[ attr ] = { code: 'written' };
+	};
+	const pick = ( key ) => Object.fromEntries( Object.entries( at ).map( ( [ w, a ] ) => [ w, a[ key ] ] ) );
+	const said = `the draft's ${ spec.item } rows are padded and lined themselves`;
+	write( spec.gap, tiers( pick( 'gap' ), text ), `${ said }, so the block's one gap between rows holds both paddings and the line` );
+	const padding = { ...held( spec.padding ) };
+	for ( const [ tier, top ] of Object.entries( tiers( pick( 'listTop' ), text ) ) ) {
+		padding[ tier ] = { ...( padding[ tier ] ?? {} ), top };
+	}
+	write( spec.padding, padding, `${ said }: the first row's top padding is the list's` );
+	if ( spec.follows && Object.values( at ).some( ( a ) => a.after ) ) {
+		const margin = { ...held( spec.follows.margin ) };
+		// Below the last row the draft has its padding, its line, the list's gap and the follower's own margin.
+		const tops = Object.fromEntries( Object.entries( at ).map( ( [ w, a ] ) => [ w, Math.max( 0, a.after + a.listGap + a.bottom + ( a.line?.width ?? 0 ) - a.gap ) ] ) );
+		for ( const [ tier, top ] of Object.entries( tiers( tops, text ) ) ) {
+			margin[ tier ] = { ...( margin[ tier ] ?? {} ), top };
+		}
+		write( spec.follows.margin, margin, `${ said }: the ${ spec.follows.part } keeps its distance from the last row` );
+	}
+	const lined = Object.entries( at ).filter( ( [ , a ] ) => a.line );
+	const set = linesOf( db, block, spec.lines );
+	if ( lined.length && set ) {
+		const [ , first ] = lined[ 0 ];
+		const c = parseColour( first.line.colour );
+		const hex = c ? toHex( c ) : first.line.colour;
+		const colour = snapshot ? snapColour( hex, snapshot, { log: [], where: spec.lines } )?.value ?? hex : hex;
+		write( spec.lines, { row: { style: first.line.style, width: tiers( Object.fromEntries( lined.map( ( [ w, a ] ) => [ w, a.line.width ] ) ), text ), colour } }, `${ said } with a line on their bottom edge` );
+		set.edges || out.gaps.push( { block, setting: spec.lines, what: 'the draft also draws the line under the last row, and the block offers no outer-lines choice for it (supports.sgs.separators edges)', evidence: `${ text( first.line.width ) } ${ first.line.style } ${ hex }` } );
+	}
+	return out;
+}
