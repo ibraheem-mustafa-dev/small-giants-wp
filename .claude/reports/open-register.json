@@ -1,0 +1,1326 @@
+{
+ "MM-029": {
+  "outcome": "open",
+  "surface": "7-footer",
+  "words": "Missing the pink sparkle that gets placed as a separator between items.",
+  "reviewNote": "Main issue and 'seen, not an item' point are the same issue but the track animation pausing gap mentioned is not true",
+  "reported": "Mama's yellow marquee: the sparkle is 16px (draft 32px) in a zero-width box so the next phrase touches it, and the lane is only a quarter of the screen wide. (The track does move.)",
+  "lastSeen": "before 18 December"
+ },
+ "MM-034": {
+  "outcome": "open",
+  "surface": "7-footer",
+  "words": "List hover effect for items should just be motion right and sweep white underline. Clone turns text white too and makes the under…",
+  "note": "Mostly fixed. Only issue remaining is that the move right hover effect and state needs to be per item in the menu but currently its one hover area that covers the whole list and the hover effect moves the whole list to the right.",
+  "reported": "Footer links: the move-right hover acts on the whole list as one area; it should move each link on its own.",
+  "lastSeen": "before 18 December"
+ },
+ "MM-044": {
+  "outcome": "open",
+  "surface": "8a-home",
+  "words": "Missing the top and bottom padding.",
+  "reported": "Missing the top and bottom padding.",
+  "lastSeen": "before 18 December"
+ },
+ "MM-046": {
+  "outcome": "open",
+  "surface": "8a-home",
+  "words": "The cards on desktop are taller.",
+  "note": "It's the opposite now, the clone cards are shorter than the draft and the arrow icon's bg is not a circle anymore, it's a pill that fills the width of its container.",
+  "reported": "Homepage cards: now shorter than the draft, and the arrow's background is a pill filling its container instead of a circle.",
+  "lastSeen": "before 18 December"
+ },
+ "MM-049": {
+  "outcome": "open",
+  "surface": "8a-home",
+  "words": "Zoom of gift card image too high on clone.",
+  "reported": "The gift card's logo is still zoomed in: the clone fills the whole pink tile with the picture (cropped), where the draft shows the round logo at 62% of the tile, centred on pink with space around it.",
+  "lastSeen": "before 18 December"
+ },
+ "MM-058": {
+  "outcome": "open",
+  "surface": "8a-home",
+  "words": "Disclaimer note box - missing the end including the allergens hyperlink.",
+  "reviewNote": "The only issue is that the allergens links gets a second underline sweep in when hovered in the draft.",
+  "reported": "Mama's recipe disclaimer: on hover the draft sweeps in a second underline under 'Allergens'; the clone does not.",
+  "lastSeen": "before 18 December"
+ },
+ "MM-061": {
+  "outcome": "open",
+  "surface": "8a-home",
+  "words": "Testimonial slider is a horrible mess, half of the entries that get scrolled through are empty. Missing quote symbol in top right…",
+  "note": "This somehow got even worse.",
+  "reported": "Testimonial slider: half the entries it scrolls through are empty, and the quote symbol is missing (Bean: it got worse since the last checkpoint).",
+  "lastSeen": "18 December",
+  "seen18December": "partly on the 18 December rebuild (checker A): The empty entries are gone: every review in the clone's slider now has its text (6 reviews plus 6 loop copies, none blank). The red quote mark at the top of each card is still missing, as are the headline and date."
+ },
+ "MM-062": {
+  "outcome": "open",
+  "surface": "8a-home",
+  "words": "On mobile the edges of the cards get cut off due to buttons being on sides incorrectly.",
+  "note": "Also, an issue on desktop and tablet too.",
+  "reported": "Testimonial cards' edges are cut off by the side buttons at every width (mobile, tablet and desktop).",
+  "lastSeen": "before 18 December"
+ },
+ "MM-073": {
+  "outcome": "open",
+  "surface": "5-shop",
+  "words": "Vertical between sort button and filters is non-existant on clone",
+  "reported": "Vertical between sort button and filters is non-existant on clone",
+  "lastSeen": "before 18 December"
+ },
+ "MM-075": {
+  "outcome": "open",
+  "surface": "5-shop",
+  "words": "Arrow doesn't match draft and circle shape from draft isn't preserved.",
+  "note": "Yeah, although I think we taught the pipeline to replace the thin arrow with a normal one so I'll accept that without needing to investigate it. But, the only issue is that the bg behind the arrow is filling the full width of the container and the corners aren't round enough to make it a circle even at the right width.",
+  "reviewNote": "I noticed that it matches the draft when hovered on. I think this is because the clone makes it a button with a hover state even thought its parent is a block link so the whole card should have 1 unified hover state and hover area.\nBe worth figuring out what's causing the difference in height tbh.",
+  "reported": "Mama's shop 'Build your own box' card: the 'Start building' row is a full-width dark bar with the label invisible. It matches the draft on hover: the clone makes it a button with its own hover although the whole card is the link, so the card should have one hover state and one hover area. The page is also 88px taller (3909 against 3821): find why.",
+  "lastSeen": "18 December",
+  "seen18December": "not-fixed on the 18 December rebuild (checker A): On the Shop page's 'Build your own box' card the clone still shows 'Start building' as a full-width dark bar with the label invisible (dark text on a dark fill) and a thin arrow, where the draft has a visible label and a round dark arrow circle. The page is also still taller than the draft."
+ },
+ "MM-078": {
+  "outcome": "open",
+  "surface": "8c-pages",
+  "words": "Note's positioning and tilt is missing.",
+  "note": "The tilt is fixed. The positioning is still wrong it doesn't adapt to the screen width, seems like it's attached to the bottom of the image above it.",
+  "reported": "Gifts note: the tilt is fixed, but its position does not adapt to the screen width (it looks attached to the bottom of the image above), and the logo should sit top right of the note, not above the note's text on the top left.",
+  "lastSeen": "before 18 December"
+ },
+ "MM-080": {
+  "outcome": "open",
+  "surface": "8c-pages",
+  "words": "Product cards have similar missing styles to shop page.",
+  "note": "Shop cards look perfect. These cards still have issues, the label styling is totally off and the button isn't aligned to the bottom of the card/the content in the card isn't set to stretch or spread out vertically to fill the card.",
+  "reported": "Gifts product cards: the label styling is off, and the button does not sit at the bottom of the card (the card's content does not stretch to fill it). Shop cards are now right.",
+  "lastSeen": "before 18 December"
+ },
+ "MM-085": {
+  "outcome": "open",
+  "surface": "8c-pages",
+  "words": "Filters have same issue as filter options on gift page.",
+  "note": "1. The filter options and search bar don't work at all, clicking on them and typing in something changes nothing.\n2. The filter option pills are supposed to wrap by default when there's no space left but these just stay where they are and sit on top of eachother.",
+  "reported": "The Help filter pills now work and wrap onto new lines when there is no room (they overlap no more): tapping 'Subscriptions' cuts the list from 12 answers to 2. Still different from the draft: the typed search does nothing (12 answers stay after typing 'fenugreek', the draft drops to 2), the '12 answers' count does not update, and every pill is yellow with a shadow where the draft shows only the picked one that way (others cream, no shadow). The pills also sit in a band below the hero, not inside it.",
+  "lastSeen": "before 18 December"
+ },
+ "MM-091": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "words": "The logo is pushed far in from the right side and it's stretched vertically on desktop and tablet.",
+  "note": "Just need to make it so that the logo image has fixed ratio, the text should wrap to the line below when the space is getting too small",
+  "reported": "The Contact hero now has the draft's two columns (952px text and 240px logo at 1440, 472px and 200px at tablet) and its heading no longer wraps early. The logo is still stretched upright at tablet (200 wide by 268 tall, it should be 190 tall) and slightly at desktop (240 by 243 where its shape gives 228); at 375 it is correct (150 by 143).",
+  "lastSeen": "before 18 December"
+ },
+ "MM-095": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "words": "What's it about options have wrong hover states. Should be white button non-picked, yellow button with shadow picked. But on clon…",
+  "reported": "What's it about options have wrong hover states. Should be white button non-picked, yellow button with shadow picked. On the clone every pill is yellow, and the tick covers the picked label (found by the checker).",
+  "lastSeen": "before 18 December"
+ },
+ "MM-139": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "words": "Draft allergy warning has no bg colour and smaller line height.",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "reviewNote": "That stock issue existed on the previous clone, this one works. There's still several discrepancies on this checkout page including this issue.",
+  "reported": "Mama's checkout allergy warning: the draft has no background colour and a smaller line height. Also carries MM-222: The draft puts the allergen note in a dashed, rounded box (643x75, 2px dashed, 20px corners, 14px text, link 'Full allergen info' inside); the clone shows it as two plain 16px lines with no box (MM-139 names only the background and line height).",
+  "lastSeen": "18 December",
+  "seen18December": "partly on the 18 December rebuild (checker D, re-read by Claude): the dashed rounded box, no background, 14px text and 21.7px line height now match at every width. Left: at 1440 the box is 760px wide against the draft's 643px (equal at 768 and 375), and the 'Full allergen info' link is pink 400 where the draft's is cocoa 700."
+ },
+ "MM-140": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "words": "The section number and heading should be a cut out of the top border.",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "reviewNote": "That stock issue existed on the previous clone, this one works. There's still several discrepancies on this checkout page including this issue.",
+  "reported": "Mama's checkout: the step number and heading should be cut out of the box's top border.",
+  "lastSeen": "before 18 December"
+ },
+ "MM-142": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "words": "Discount code/coupon code section input box and button are differently styled.",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "reviewNote": "That stock issue existed on the previous clone, this one works. There's still several discrepancies on this checkout page including this issue.",
+  "reported": "Could not read the discount code input and Apply button: the clone's checkout shows 'Your cart is empty' and no checkout form, and putting a product in the basket is a write on the clone, which this check may not do. The draft's checkout page (with its sample order) was read fine.",
+  "lastSeen": "18 December",
+  "seen18December": "partly on the 18 December rebuild (checker A): The clone's checkout now opens with a basket (Add to basket works) and the discount code box and Apply button can be read. They do not yet match the draft: at 1440 the clone's input is 177px wide against 345px and its Apply button is 91px against 71px with a hard shadow, and the clone's field is white where the draft's is cream."
+ },
+ "MM-143": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "words": "Select dot on royal mail is different on clone and test.",
+  "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
+  "reported": "Select dot on royal mail is different on clone and test.",
+  "lastSeen": "18 December",
+  "seen18December": "partly on the 18 December rebuild (checker A): The Royal Mail select dot now looks the same as the draft (22px, solid dark when chosen, empty ring when not). It sits 4px higher in its row on the clone, because the clone's delivery rows have no 'Arrives 2-3 days after the bake' line under the name. Adding a product to the basket works on the clone now, so the stock fault is gone."
+ },
+ "MM-028": {
+  "outcome": "open",
+  "surface": "7-footer",
+  "words": "Strip is taller with larger gap on bottom than top.",
+  "reported": "Strip is taller with larger gap on bottom than top.",
+  "lastSeen": "18 December",
+  "seen18December": "partly on the 18 December rebuild (checker E): The yellow strip above the footer is no longer taller than the draft's: it is now 2px shorter (1px at phone width), and its top and bottom gaps are equal, like the draft's. Bean's call whether 1 to 2px is acceptable. Separately, the clone's scrolling text shows through only a 360px-wide window with no pink star separators, where the draft's runs the full width."
+ },
+ "MM-032": {
+  "outcome": "open",
+  "surface": "7-footer",
+  "words": "Vertical spacing between content and dashed line at the top and bottom is like twice as high on the clone.",
+  "note": "It's just the middle footer row with this issue.",
+  "reported": "Footer: only the middle footer row has twice the draft's spacing between its content and the dashed lines.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-017": {
+  "outcome": "open",
+  "surface": "7-footer",
+  "words": "Opening Hours block has issues:",
+  "note": "Some things have changed but the issues still remain.",
+  "reported": "Indus footer opening hours card: 306px tall against 296 (rows 38.8 against 39.8, extra padding at the bottom).",
+  "lastSeen": "before 18 December"
+ },
+ "IN-019": {
+  "outcome": "open",
+  "surface": "7-footer",
+  "words": "Status pill has a big transcluscent green pill over it.",
+  "reviewNote": "Only point to fix is the text size for the open/closed pill and the Closed bit should start with a capital letter.",
+  "reported": "Indus footer open or closed pill: the text is 17px regular where the draft's is small and bold, and 'closed' should start with a capital letter.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-027": {
+  "outcome": "open",
+  "surface": "7-footer",
+  "words": "Link list bullet points are white, draft is gold.",
+  "note": "Colour issue is fixed but the menu items have 2 hover effects that are tied to 2 different element hover states, need to unify them. Also, the bullet point are placed up and to the right of where they should be.",
+  "reported": "Footer link list: the colour is fixed, but each link has 2 hover effects tied to 2 different elements (they should be one), and the bullets sit up and to the right of where they should be.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-038": {
+  "outcome": "open",
+  "surface": "7-footer",
+  "words": "Vertical separator line between copyright and attribution link is missing.",
+  "reported": "Vertical separator line between copyright and attribution link is missing.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-046": {
+  "outcome": "open",
+  "surface": "7-footer",
+  "words": "When hovered the arrow icon and its circle around it need an expand effect and up motion and the icon bg colour is supposed to ge…",
+  "reported": "When hovered the arrow icon and its circle around it need an expand effect and up motion and the icon bg colour is supposed to ge…",
+  "lastSeen": "before 18 December"
+ },
+ "IN-062": {
+  "outcome": "open",
+  "surface": "8a-home",
+  "words": "The brand slider is supposed to be full width and have a blur effect effect on each side.",
+  "note": "Blur effect works but full width is still not there. The brand slider doesn't move anymore. Also, regarding the specific issue of width and blur effects - The mobile version's width and blur is a match, but the tablet and desktop versions still have it not be full width and are anchored to the left, leaving a gap on the right side. I think it's all incorrect due to the rules in the animation layer that parent's the brand strip due the mask image rule and the overflow y rule, the lack of animation will also be caused by that strip too.",
+  "reviewNote": "It does slow down, however another error that I thought we fixed already is that the hover shadow gets cut of at the bottom.\nThe not an item point is not legit because those are placeholders anyway.",
+  "reported": "Indus brand slider: not full width at desktop and tablet (it stops short on the right), and the hover shadow is cut off at the bottom. It does slow down on hover. (The placeholder cards are not a fault.) Rechecked live on 18 December: the brand strip is 1298px wide at 1440 (draft 1440) and 736px at 768 (draft 768), so it still stops short on the right. The hover shadow was not checked.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-073": {
+  "outcome": "open",
+  "surface": "8a-home",
+  "words": "Draft has the hover area for each circles 3 hover effects (enlarge, bg colour nad text colour change) tied solely to the area of…",
+  "note": "It's almost fixed. Only bits wrong are the top of the circle gets cut off out of visibility when it enlarges and the date text doesn't change colour to white.",
+  "reviewNote": "They also get partially cut off/hidden when they enlarge because they can't escape their container.",
+  "reported": "Indus heritage timeline circles: on hover the year stays blue and vanishes against the blue fill (the draft turns it white), and the enlarged circle is cut off by its container. The line colour is IN-074.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-074": {
+  "outcome": "open",
+  "surface": "8a-home",
+  "words": "The timeline progress line is supposed to draw for left to right on entrance. Also, it's supposed to have a gradient colour, the…",
+  "reported": "The heritage timeline's line is still a plain pale grey line that just appears. The draft's line draws itself from left to right when it scrolls into view (about 1.6 seconds, growing across the full 691px) and is a gradient from gold to blue.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-079": {
+  "outcome": "open",
+  "surface": "8a-home",
+  "words": "Styling and look of the arrows and dots are very different on the draft to the clone.",
+  "note": "Much closer than before. The only differences now are the shape of the arrows in the clone are chevrons and not actual arrows like the draft. And, the dots are the same look as the draft but there is a big gap in between each dot in the clone, the draft's dots are collected together.",
+  "reported": "Both complaints on the testimonial slider are still there: the arrows are still chevrons (< >) where the draft has real arrows (a line with a head), and the dots are still spread about 35px apart where the draft's are grouped about 16px apart.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-096": {
+  "outcome": "open",
+  "surface": "8c-pages",
+  "words": "Starting year stat was weirdly cloned. The year is 19620 instead of 1962, the number's colour is black (draft is blue) and the 'F…",
+  "reported": "Starting year stat was weirdly cloned. The year is 19620 instead of 1962, the number's colour is black (draft is blue) and the 'F…",
+  "lastSeen": "before 18 December"
+ },
+ "IN-098": {
+  "outcome": "open",
+  "surface": "8c-pages",
+  "words": "Timeline is super broken. The progress bar text is tiny and so small it can't be read, squished in the middle of the screen. The…",
+  "note": "It is mostly fixed. The progress bar is aligned left instead of middle and the rest of the timeline still has several issues.",
+  "reviewNote": "It's partial as you've said and those extra points you've raised are valid too. But, I think the shadows point may be due to the shadow getting cut off by the container.",
+  "reported": "Indus About timeline: the photo is cropped, the next year is filled instead of outlined, the section is not pinned the same way (the Explore section overlaps it mid-scroll), and the first card's large soft shadow is missing (probably cut off by its container). Rechecked live on 18 December: the photo is still cropped (190px tall at 1440), the card corners are square (draft 30px at 1440, 24px at 768 and 375: cardBorderRadius holds one radius for every width, so Fill writes none), the next year is filled instead of outlined, and the next card is cut off at the right. At 768 the year sits above the photo and the card has no inner spacing.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-111": {
+  "outcome": "open",
+  "surface": "8c-pages",
+  "words": "These 2 page's breadcrumbs are supposed to be white, just like the rest of the text on the hero.",
+  "reported": "On the Wholesale and Retail pages the breadcrumb 'Home / Sectors' is now white like the draft's, but the last crumb (the page's own name) is still a dim grey (rgb 74, 85, 99, normal weight) where the draft's is white and bold. Also carries IN-167: Inner pages (Certifications, Community, Sustainability, Careers, Our Story, Delivery, Terms, FAQs, Catalogue, the four sector pages, Brands, the brand pages and the articles), all widths: the breadcrumb in the top banner is pale grey on the clone and dark navy in the draft, and the current page name is bolder.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-118": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "words": "Clicking the other 2 reply by options doesn't do anything.",
+  "reviewNote": "All issues including the main and 'seen, not an item' differences are legit and need fixing.",
+  "reported": "Clicking Phone or WhatsApp now works: the chosen pill takes the selected state (white text, ticked) and the others clear, as in the draft. What is still wrong is how it looks. In the clone the unselected pills are painted dark blue with dark text, so Email, Phone and WhatsApp read as blank dark blobs and only the selected one shows its word; the draft's unselected pills are white with a grey border and dark text. The clone also has no 'Reply by' heading and nothing is pre-selected (the draft starts on Email).",
+  "lastSeen": "before 18 December"
+ },
+ "IN-120": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "words": "The heading font is way too small on the clone and the text looks like its bold and header sized.",
+  "note": "Everything now fixed aside from the contact form's placeholder text and normal text. Seems much heavier than the draft.",
+  "reviewNote": "Original issue fixed, 'Seen, not an item' points are legit gaps that need fixing.",
+  "reported": "Indus contact form: each 'What can we help with?' description line is bold Montserrat instead of regular Source Sans (it wraps at 375, so the option is 106px tall against 85); Send message is 15px weight 600 against 16px 700; the two-column field pitch is 547px against 570. The counter's place is IN-149. Also carries IN-147: Contact form: the small line under each topic (for example Open an account with us) is bold on the clone and light in the draft. Rechecked live on 18 December: the description line and Send message now match. The two-column fields are still 547px wide against 570, starting 11px further in.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-033": {
+  "outcome": "open",
+  "surface": "7-footer",
+  "words": "On tablet the brand description text's box is centred.",
+  "note": "The text is now correctly left aligned but the logo above it is now incorrectly left aligned when it should be centred.",
+  "reported": "Footer logo is left-aligned; the draft centres it (the text under it is now correctly left-aligned).",
+  "lastSeen": "before 18 December"
+ },
+ "EC-112": {
+  "outcome": "open",
+  "surface": "3-product",
+  "words": "Font sizes and familes are different across every text element.",
+  "note": "I said elsewhere that the font families for all text was globally wrong. I think it was just a loading issue before so please take this into context when you see those comments.",
+  "reviewNote": "Differences for reviews being missing and differences with photos to come and missing thumbnail strip make sense because it has no extra images to insert into the additional product images to create the strip on wp.\n\nAlso, loads of vertical spacing discrepancies, the colour thumbnails are missing the gradient/overlay effect.\n\nThink some text colour might be off e.g. text in whatsapp cta strip is supposed to be green but it's grey in the clone. The font size of that text is also much bigger in the clone than the draft too.",
+  "reported": "Eye Care product page fonts: 8 small text items still differ from the draft (see the round 4 evidence). Size letters are EC-117, spacing EC-114, WhatsApp card EC-120, swatches EC-111. Also carries EC-120: Eye Care product WhatsApp call-out: the message line is 16px grey-brown against the draft's 13px dark green (47,92,63), and the 'Need advice?' heading 13px against 14.5px. | EC-121: Eye Care product selling points: the text is 12px against 14.5px (the separators are fixed). | EC-242: Eye Care product page: the trust list under the buy button is 12px text on the clone against 14.5px in the draft. | EC-117: Eye Care product size options: the letters are weight 500 against the draft's 400. (Spacing is EC-114.)",
+  "lastSeen": "18 December",
+  "seen18December": "partly on the 18 December rebuild (checker C): Every font family on the Eye Care product page now matches the draft, and the 'Need advice?' heading is now 14.5px like the draft. Still different at all three widths: the WhatsApp message line is the wrong grey-brown, the selling points and trust list are 12px against 14.5px, and the size letters S, M and L are weight 500 against 400, with a few other small items off."
+ },
+ "EC-073": {
+  "outcome": "open",
+  "surface": "8a-home",
+  "words": "Card grid is just a list 6 black of black rectangles stacked in the centre of the screen on all devices with hover enlarge effect…",
+  "note": "They just look totally wrong. The titles aren't there, the symbols are missing and the photos aren't set to fill and centre in the tiles. Also, the hover effect enlarges the tiles, it is supposed to raise it.",
+  "reported": "The homepage 'Start with a shape' grid is now a real row of six tiles at the draft's size (208x260 at 1440, 209x262 at 768, 163x203 at 375), and the titles show on five of them. Three things are still wrong. The frame symbols under each title in the draft are missing. The photos do not fill the tile: the clone's photo covers only the top 116px of the 260px tile (117px of 262px at 768, 90px of 203px at 375) and the rest is plain dark. And on hover the tile still grows (208x260 to 222x278, about 7 percent) where the draft lifts it 4px with a soft shadow. The first tile (Pilot) shows a white block with no readable title.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-089": {
+  "outcome": "open",
+  "surface": "5-shop",
+  "words": "Search box for brand has a container border wrapped around it in the clone. (Similar to the input box issue with contact form inp…",
+  "reviewNote": "Also, the tick boxes for each brand under the search bar are the wrong colour.",
+  "reported": "Eye Care shop filter, brand search: the box sits in a second bordered container (sidebar and pop-up), and the brand tick boxes under it are the wrong colour (EC-252). Also carries EC-252: Eye Care shop filter: the brand tick boxes are the wrong colour and style.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-107": {
+  "outcome": "open",
+  "surface": "5-shop",
+  "words": "Hover zoom on image is missing.",
+  "reviewNote": "It's missing the zoom effect and also I checked the product page. The main product image is also missing its hover zoom effect and it's missing the entrance animation for pretty much everything above the fold, so everything in the Buybox.",
+  "reported": "Eye Care shop cards: the photo does not zoom on hover (draft scales to 1.06 over 0.9s).",
+  "lastSeen": "before 18 December"
+ },
+ "EC-108": {
+  "outcome": "open",
+  "surface": "3-product",
+  "words": "Main buybox image has no enlarge hover effect",
+  "note": "The main buybox image is tiny and sitting in the top left of the huge area it should fit in.",
+  "reviewNote": "Main issue status is correct, also clone 3rd point in the 'seen, not an item' list is valid and needs fixing too.",
+  "reported": "Eye Care product page: the main photo does not enlarge on hover (draft scales to 1.04). The buy box's 8px lower start and the missing gap under the stock line are EC-114.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-111": {
+  "outcome": "open",
+  "surface": "3-product",
+  "words": "The order, layout and rendered version of the buy box's right side content and options is totally different.",
+  "note": "It's so much closer and much better but there are still several differences that you can find quite easily,",
+  "reviewNote": "You're right but several of those gaps are not real:\n- the draft's star rating line ('4.9 · 41 reviews') is missing in the clone; - This is supposed to be hidden unless there are reviews on the product so it's correct.\n- the draft's thin divider under the price is missing; - This is present in clone\n- the colour swatches are flat blocks where the draft shows shaded photo-style swatches with a 'colourway shots are stand-ins' note under them; -  Flat colour swatches point is legit but it missing the colourway shots point is not a gap as it's draft text.",
+  "reported": "Eye Care product page: the colour swatches are flat blocks where the draft shows shaded, photo-style swatches. (The star line rightly hides without reviews; the divider is there; the stand-ins note is draft text.)",
+  "lastSeen": "before 18 December"
+ },
+ "EC-114": {
+  "outcome": "open",
+  "surface": "3-product",
+  "words": "Spacing between each element is inconsistent with draft.",
+  "note": "Very close but still a few differences.",
+  "reviewNote": "The vertical spacing is consistently wrong and there are several other differences like:\n- The font size of the 3 selling points.\n- Size and weight of the heading and text in the whatsapp cta card. The text in the card is the wrong colour too.\n- The way the payment options text wraps onto another line. The Klarna and 3 pay types look like they are supposed to be treated as separate text elements that stack on mobile from the draft screenshot, but the clone just wraps the text that no longer fits on the same line. It could be caused by the spacer dot in between the 2 bits of text, in the draft there's a space on either side of the dot and on the clone the space is removed. Also, the word Klarna is supposed to be bold.\n- The size options are clearly using the wrong sizing settings in the clone because the draft fits all 3 on the same line on mobile but the clone has them tiled with 2 on one row and the 2nd wrapping to its own row.",
+  "reported": "Eye Care product buy box, vertical spacing, at every width: stock line to Colour 21px against 47; swatches to Size 20 against 73; the buy box starts about 8px lower and the swatch row sits straight under the stock line. Bean: consistently wrong throughout.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-122": {
+  "outcome": "open",
+  "surface": "3-product",
+  "words": "Clicking details and sizing to switch to those tabs doesn't work and each of the tab headings has a lift effect on hover which it…",
+  "note": "It does work now but the selected tab style is different, the clone has a white button look. The draft has the selected tab heading turn black and the underline turn black.",
+  "reviewNote": "Original issue not fixed. Also, new issues discovered in the content in each of the tabs.\n- Description:  The first 2 lines of the list under the paragraph mention the key details of the frame but the clone copies over the wrong details, I think the product template probably gets these details hard-coded into it by the cloning pipeline instead of matching the data sources it's referencing so that each product pulls its own data.\n- Details is supposed to be a responsive grid that has 4 columns at max and changes the number of columns depending on space. The clone has it all stacked as 1 column.\n- Sizing - The 2 frame diagrams are missing so the measurements are just floating in space and extending outside the page's right side.\n- Good to know isn't one of the tabs but it's in the column next to them -\n1. The whole accordion is indented so it starts further to the right then it should.\n2. When opened the + symbol turns into a chevron instead of doing the spin animation to turn it into a x symbol.\n3. The answers/text in the accordion items is 1px too big, black instead of grey and doesn't use the fade in effect when the item is opened.\nAlso, the text in the",
+  "reported": "Eye Care product tabs: the selected tab looks like a white button; in the draft its text turns black with a 2px black underline. (The tabs' contents are EC-262 to EC-264.)",
+  "lastSeen": "before 18 December"
+ },
+ "EC-125": {
+  "outcome": "open",
+  "surface": "3-product",
+  "words": "The + icon has been replaced by a chevron. And, due to this the spinning close animation of the + turning into an x is gone too.",
+  "reviewNote": "Partial fix as described.",
+  "reported": "Eye Care product accordions (dropdown rows and Good to know): the plus is 24px and heavy against a thin 22px plus, and opening turns it into a chevron instead of spinning 45 degrees into a cross; rows are 60px against 65 with 20px of left padding the draft lacks; the Good to know list starts indented; the answers are 1px too big, black instead of grey, and do not fade in. Also carries MM-066: Mama's accordions (home FAQ, Help FAQ, Contact FAQ; Bean: every Mama's accordion): a closed item shows a heavy dark blob with a tiny plus where the draft has one thin plus, and opening swaps to a separate cross instead of spinning the plus.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-143": {
+  "outcome": "open",
+  "surface": "8c-pages",
+  "words": "The same issues as the FAQ on the product page.",
+  "note": "Only issue here is with the faq item headings and text being more pushed inwards than the 'Questions' heading and the open/close icon and animation is wrong.",
+  "reported": "The Help page FAQ still differs in both ways the item names. The question text starts 20px further in than the 'Questions' heading (clone text at x242 against heading and draft text at x222, at 1440; 20px at 768 as well), where the draft's questions line up with the heading. The open and close symbol is a larger 24px icon that does not move when a row opens, where the draft's thin plus turns 45 degrees into a cross over 0.3s. The clone rows are also 64px tall against the draft's 70px.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-146": {
+  "outcome": "open",
+  "surface": "3-product",
+  "words": "Completely empty with only thing visible being the top strip with the close button. And, the close button doesn't even match the…",
+  "note": "It is fixed but there are still 2 main points that haven't been cloned properly, the title of the modal is on a lower row than the close button and the padding on the outside of the content section is too big on the clone.",
+  "reported": "Size guide modal: the title sits on a lower row than the close button, and the padding around the content is too big.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-193": {
+  "outcome": "check",
+  "surface": "2-checkout",
+  "words": "There is not a single element, line, number or container on the page aside from the page title which has the correct styles.",
+  "note": "Lot has been fixed but there's still a lot of inconsistent styles and settings.",
+  "reviewNote": "I've listed several issues still present on Eye Care checkout page elsewhere. The testing should be able to add products and interact with the site, otherwise we can't tell like half of the settings.",
+  "reported": "Eye Care checkout: many styles and settings still differ (Bean). Claude compares the whole page with a product in the bag. Also carries EC-195: Eye Care checkout text: many sizes and colours still differ (Bean). Claude compares every text style with a product in the bag. | EC-200: Eye Care checkout alignment: close but not the same (Bean). Claude measures it with a product in the bag. | EC-214: Eye Care checkout spacing between sections differs from the draft (Bean: compare it fully, every instance).",
+  "lastSeen": "18 December",
+  "seen18December": "not-fixed on the 18 December rebuild (checker B): The Eye Care checkout is still visibly different from the draft in many styles (this entry also covers EC-195 text, EC-200 alignment and EC-214 spacing). The biggest ones: every small heading is spread out with huge letter gaps, the Apple Pay/PayPal row and mobile field are missing, the pay bar and fields do not line up, and the Contact section sits 36px under its heading instead of 16px. What now matches: the input boxes (48px high, 15px, 1px border), the delivery options sitting above the address, and the tick box."
+ },
+ "EC-202": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "words": "Parts are in the wrong order, the delivery options are supposed to be above the address input boxes.",
+  "reviewNote": "address input above the post/collect options. Also, noticed the dropdown and input box labels/help text are supposed to be hidden when an option is picked but they don't and the text ends up being indented inwards and overlapping with the helptext/label sitting above it.",
+  "reported": "Eye Care checkout: the address boxes sit above the post or collect options (the draft puts the options first). Once an option is picked, the dropdown and input labels and help text stay showing, and the typed text is indented and overlaps the label above it.",
+  "lastSeen": "18 December",
+  "seen18December": "partly on the 18 December rebuild (checker B): The delivery options now sit above the address boxes, as in the draft. Still wrong: choosing Collect in Birmingham does not hide the address boxes, and the typed text in a filled field sits on top of its small label."
+ },
+ "EC-LF-03": {
+  "outcome": "open",
+  "surface": "3-product",
+  "words": "(lens flow difference)",
+  "note": "Seems pretty consistent only real difference I can pick out is the missing whatsapp logo from the not sure what to pick card and the back button isnt' rectangular, the border is rounded and it wraps directly around the word instead of being sized like all of the other buttons on the site. Also, the close button  should be in the top right, not in the middle next to the text in the top left.",
+  "reported": "Lens flow: the 'Not sure what to pick' card is missing its WhatsApp logo; the Back button is rounded and hugs its word instead of being sized like the site's other buttons; the close button should be top right, not in the middle beside the text at the top left. Rechecked live on 19 December: the Back button now matches the draft (52px high, 0 20px padding, 1px border, square corners) at 1440, 768 and 375; the WhatsApp logo and the close button were not rechecked.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-LF-11": {
+  "outcome": "open",
+  "surface": "3-product",
+  "words": "(lens flow difference)",
+  "note": "The upload a photo and especially type it in sections that are made visible when you pick them are very different to the draft. The upload thing seems like it could just be how it looks on WP sites so that can be fine to compromise on but there's a really unnecessary tiny heading above the box and the typing section is not a nice looking grid like the draft shows.",
+  "reported": "Lens flow: the 'upload a photo' and 'type it in' sections are very different from the draft. The upload box may be acceptable as WordPress's own look, but it has an unnecessary tiny heading above it, and the typing section is not the draft's neat grid.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-223": {
+  "outcome": "open",
+  "surface": "7-footer",
+  "page": "Eye Care: Footer",
+  "reported": "Footer, All brands link: on the clone it is plain text that links nowhere. Bean, 12 December: make it a normal link to the shop page (there is no all-brands page; the shop filters by brand), the same address the header's Brands item uses, instead of opening the brands panel as the draft does.",
+  "lastSeen": "before 18 December"
+ },
+ "MM-148": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Mama's: Order confirmation",
+  "reported": "Order confirmation, all widths: in What's coming, the 'Paid' label is large serif on the clone but small in the draft, and the thumbnail lacks the draft's dark rounded frame.",
+  "lastSeen": "18 December",
+  "seen18December": "partly on the 18 December rebuild (checker D): In What's coming on the order-received page the 'Paid' label is now small bold type like the draft, but the product picture still has no dark rounded frame (clone picture 64x64 with no border or corners; draft 56x56 with a 2px dark border and 12px corners)."
+ },
+ "MM-151": {
+  "outcome": "open",
+  "surface": "3-product",
+  "page": "Mama's: Product",
+  "reported": "Product page, all widths: the breadcrumb says Home / Products / Zookies on the clone but Home / Shop / Zookies in the draft; Zookies is an underlined link only on the clone.",
+  "lastSeen": "18 December",
+  "seen18December": "partly on the 18 December rebuild (checker E): The crumb now reads Home / Shop / Zookies like the draft, and Zookies is no longer a link. But the clone underlines the whole breadcrumb, so Zookies and the two slashes are underlined, where the draft underlines only Home and Shop."
+ },
+ "MM-152": {
+  "outcome": "open",
+  "surface": "3-product",
+  "page": "Mama's: Product",
+  "reported": "Product page, all widths: the big photo has no thick dark frame, no yellow 'Build your own' label and no pink 'baked with love' tag on the clone.",
+  "lastSeen": "18 December",
+  "seen18December": "partly on the 18 December rebuild (checker E): The photo's thick dark frame (28px corners, 2px border, hard offset shadow) and the yellow 'Build your own' label now match the draft at all three widths. The pink 'baked with love' tag is there but is not tilted and has a plain square end, where the draft's tag is tilted about 4 degrees with a notched end."
+ },
+ "MM-153": {
+  "outcome": "open",
+  "surface": "3-product",
+  "page": "Mama's: Product",
+  "reported": "Product page, all widths: the small thumbnails under the photo are smaller and flat on the clone, without the draft's dark offset shadow, and the picked one gets a yellow ring.",
+  "lastSeen": "before 18 December"
+ },
+ "MM-154": {
+  "outcome": "open",
+  "surface": "3-product",
+  "page": "Mama's: Product",
+  "reported": "Product page, all widths: the pack-size buttons (8, 20, 40) are not in a pink panel and are small: numbers 15px sans, not 26px serif, with tiny prices and badges. At 768 the pack, base and chip buttons are tiny and their text overflows.",
+  "lastSeen": "18 December",
+  "seen18December": "partly on the 18 December rebuild (checker E): The pack-size buttons now sit inside a pink panel with rounded corners, as in the draft. The buttons themselves are still small: the numbers 8, 20 and 40 are 15px sans-serif where the draft has 26px serif, and the clone shows no total price (the draft's £9.50, £21.50, £38.00) so each button is 56px tall instead of 87px."
+ },
+ "MM-155": {
+  "outcome": "open",
+  "surface": "3-product",
+  "page": "Mama's: Product",
+  "reported": "Product page, all widths: the clone adds a price list under the pack sizes (8 £1.19, 20 £1.08, 40 £0.95) that the draft does not have.",
+  "lastSeen": "before 18 December"
+ },
+ "MM-156": {
+  "outcome": "open",
+  "surface": "3-product",
+  "page": "Mama's: Product",
+  "reported": "Product page, all widths: the Base and Chips option buttons (Classic oat, Milk choc and so on) have smaller, lighter text, 13px medium not 15px bold, and wrap at 768.",
+  "lastSeen": "18 December",
+  "seen18December": "partly on the 18 December rebuild (checker E): The Base and Chips button text is now 15px bold, the same as the draft. At tablet width the clone's buttons are still too narrow, so Classic oat, Vegan oat, White choc and similar labels wrap onto two lines; the draft keeps each on one line."
+ },
+ "MM-160": {
+  "outcome": "open",
+  "surface": "3-product",
+  "page": "Mama's: Product",
+  "reported": "Product page: the draft's button reads 'Add to basket · £21.50' centred and on hover lifts up and to the left with a bigger shadow; the clone puts the price at the right edge and lifts straight up with the shadow unchanged.",
+  "lastSeen": "before 18 December"
+ },
+ "MM-161": {
+  "outcome": "open",
+  "surface": "3-product",
+  "page": "Mama's: Product",
+  "reported": "Product page, all widths: the What people are saying cards have no stars, bold title or name-and-date footer on the clone, the text is wide-spaced, and at 1440 only two show.",
+  "lastSeen": "18 December",
+  "seen18December": "partly on the 18 December rebuild (checker A): On the product page's 'What people are saying' cards the stars are back and three cards now show at 1440. Each card still lacks the bold headline and the date after the name, and its quote text is set larger (20px with 32px lines against 16px with 25.6px in the draft), which is what reads as wide-spaced."
+ },
+ "MM-162": {
+  "outcome": "open",
+  "surface": "3-product",
+  "page": "Mama's: Product",
+  "reported": "Product page, all widths: in You might also like, buttons say Pick flavours on the clone, not Add to basket, and corner labels are white capitals, not yellow pills.",
+  "lastSeen": "before 18 December"
+ },
+ "MM-164": {
+  "outcome": "open",
+  "surface": "3-product",
+  "page": "Mama's: Product",
+  "reported": "Product page, 375: the three You might also like cards scroll sideways in the draft; the clone squeezes them small and wraps the third onto a second row.",
+  "lastSeen": "before 18 December"
+ },
+ "MM-165": {
+  "outcome": "open",
+  "surface": "3-product",
+  "page": "Mama's: Product",
+  "reported": "Product page, 1440: the header menu highlights Subscribe & save on the clone but Shop in the draft. Also carries MM-167: Mama's product page, phone menu: the clone highlights 'Subscribe & save' as the page you are on; the draft highlights 'Shop all'.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-122": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "page": "Indus: Apply",
+  "reported": "Apply page: the breadcrumb is Home / Trade / Apply for Trade Account, darker, in the draft; the clone has Apply for Trade Account twice, no Trade, in lighter grey. Also carries IN-178: Breadcrumb wording: Food service shows Home / Food Service / Food Service (draft Home / Sectors / Food Service). Brands shows All Brands for Brands. Falak article adds an extra Products crumb.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-126": {
+  "outcome": "open",
+  "surface": "9-blog",
+  "page": "Indus: Article pages",
+  "reported": "Inside our packing line and Ramadan articles: the pull quote has a gold top line and blue quote mark in the draft; the clone has dark lines and no quote mark.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-127": {
+  "outcome": "open",
+  "surface": "9-blog",
+  "page": "Indus: Article pages",
+  "reported": "All six article pages: hovering the \"All articles\" link at the end of the article turns its text blue in the draft; on the clone the text stays dark navy.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-129": {
+  "outcome": "open",
+  "surface": "9-blog",
+  "page": "Indus: Article pages",
+  "reported": "Article pages, More from the blog cards: the draft has white rounded cards, yellow tag, short date, Read article; the clone has square cards, blue tag, long date, Read more. Also carries IN-136: Blog page cards: the draft has white rounded cards with yellow tag, short date, Read article; the clone has grey square blocks, teal titles, long uppercase dates, bigger text.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-132": {
+  "outcome": "open",
+  "surface": "9-blog",
+  "page": "Indus: Article pages",
+  "note": " [17 December re-measure: 1440 photo frame draft 555x416 at x785,y240 (banner y~133-742: 110px above, 86px below); clone 589x442 at x751,y177 (banner 133-707: 44px above, 88px below), so the clone photo sits 63px higher, 34px wider, 26px taller, not centred. 768 frame top draft 483 vs clone 439; 375 draft 508 vs clone 472 (sizes equal 704x528 and 335x251).]",
+  "reported": "All six article pages: the banner photo sits at the top of the banner on the clone and is cropped shorter; the draft centres a taller framed photo beside the heading.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-135": {
+  "outcome": "open",
+  "surface": "9-blog",
+  "page": "Indus: Blog",
+  "reported": "Blog page, all widths: the row of filter buttons (All, Company news, Products, Seasonal, Industry) above the cards is missing on the clone.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-137": {
+  "outcome": "open",
+  "surface": "9-blog",
+  "page": "Indus: Blog",
+  "reported": "Blog page: the draft shows 4 cards per row on desktop and 2 on tablet; the clone shows 3 per row on both.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-149": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "page": "Indus: Form Enquiry",
+  "reported": "Contact form message box: the character counter's weight is fixed, but the clone draws it 13px grey-brown in a strip 28 to 30px below the box; the draft puts it 14px, lighter grey, inside the box's corner, at all widths.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-153": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "page": "Indus: Form Enquiry",
+  "reported": "Contact form, Send with everything empty: the draft flags topics in red and tints empty fields pink; the clone adds the browser popup, no tint, and never asks for a topic.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-158": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "reported": "Careers form, CV field, all widths: the draft shows the browser's own Choose File button; the clone shows a large dashed drag-and-drop box, which makes the card taller.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-159": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "reported": "Careers and Catalogue forms, hover: the clone's Send application button grows 5% as it lifts (the draft only lifts 2px), and its Request catalogue button does not move (the draft lifts 2px). The contact form's Send message matches. Also carries IN-205: Indus About and Trade mega menus: the 'Read our story' button grows 5% on hover in the clone; the draft's does not grow.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-161": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "reported": "Catalogue and careers, empty Send: the clone prints Please check this box if you want to proceed. one letter per line, out of the card; the draft shows nothing.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-162": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "reported": "Apply form: the draft shows STEP 1 OF 5, a full-width bar and pills in a row; the clone drops that line, has a short bar and shows Saves as you go twice. Rechecked live on 18 December: the step line now matches. 'Saves as you go' still shows twice.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-165": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "reported": "Apply form, tablet and desktop: the draft pairs fields side by side (Trading name, Registered name; Business structure, VAT) with roomy gaps; the clone stacks every field full width, tightly.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-166": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "page": "Indus: Forms (careers, catalogue, contact, apply)",
+  "reported": "Apply form: the draft Continue is a large rounded button with arrow, beside the note Takes about 5 minutes; the clone has a small square Continue, no arrow or note. Rechecked live on 18 December: the button's size, arrow and note now match. At 1440 it sits at x515 (draft x783, the right edge); at 375 it is 333px wide (draft 289) and shows the note the draft hides there.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-170": {
+  "outcome": "open",
+  "surface": "8c-pages",
+  "page": "Indus: Inner pages",
+  "reported": "Inner pages with a banner photo: at 1440 the clone banner is 16 to 100px taller with a bigger photo and its text starts about 18px further right; at 375 and 768 the text column is narrower, so lines break earlier.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-172": {
+  "outcome": "open",
+  "surface": "8c-pages",
+  "page": "Indus: Inner pages",
+  "reported": "Food Service and Certifications, 375: the gap between the gold button and the Call link is 21 to 22px on the clone against 13 to 14px in the draft, and the Food Service card is 416px tall against 408.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-174": {
+  "outcome": "open",
+  "surface": "8c-pages",
+  "page": "Indus: Inner pages",
+  "reported": "FAQs and Delivery: clicking a question opens its answer in the draft; on the clone nothing opens and the answer text is not on the page (12 questions).",
+  "lastSeen": "before 18 December"
+ },
+ "IN-176": {
+  "outcome": "open",
+  "surface": "8c-pages",
+  "page": "Indus: Our Story",
+  "reported": "Our Story, 1440: the Our heritage timeline shows one wide card per year in the draft, with the photo beside the text; the clone shows a row of four narrow cards with the photo above a giant year. Also carries IN-177: Our Story, 375 and 768: the draft timeline card has a wide photo above a small year plus a Swipe hint; the clone has a tall photo, a giant year and no hint.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-182": {
+  "outcome": "open",
+  "surface": "8c-pages",
+  "page": "Indus: Terms",
+  "reported": "Terms page: the contents list shows teal 01 to 07 in the draft; the clone shows grey 1. to 7. pressed against the left line, flush with the screen edge at 375.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-184": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "page": "Indus: Apply, Contact step, 'Home postcode'",
+  "reported": "Indus Apply, Contact step, 'Home postcode': the draft prints a small grey 'Optional' beside the label (14px, medium weight, #8793A0) when the field is not needed; the clone prints no 'Optional'.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-188": {
+  "outcome": "open",
+  "surface": "8c-pages",
+  "page": "Indus: About, 1440",
+  "reported": "Indus About, 1440: the draft leaves about 36px between the counter row and the cards (row ends at 219px, track starts at 255px, cards 48px below the row); the clone leaves none, so the counter row sits directly on top of the cards.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-190": {
+  "outcome": "open",
+  "surface": "7-footer",
+  "page": "Indus: bullet lists (brands, careers, catalogue, delivery, food service, footer, manufacturing, retail, sustainability and others)",
+  "reported": "Indus bullet lists (brands, careers, catalogue, delivery, food service, footer, manufacturing, retail, sustainability and others): the draft's list sits flush with the content edge with the text 20px in from it; the clone adds 23.75px of left padding, so the text starts 14px further right at 1440 (134 against 120) and 9px at 375 (49 against 40), and the list is 23px narrower. The separator line above each row also starts at the text on the clone; in the draft it runs from the row's left edge, under the bullet (seen 12 December on the sector pages).",
+  "lastSeen": "before 18 December"
+ },
+ "MM-169": {
+  "outcome": "open",
+  "surface": "8a-home",
+  "page": "Mama's: home, contact and gifts, mostly at 375",
+  "reported": "Mama's home, contact and gifts, mostly at 375: several gaps are about double the draft's (heading to link 24px against 12px, the reviews header to its rating line 32px against 18px, the Instagram header 24px against 12px), the footer link rows are closer (20px against 32px), and at 1440 the Trustpilot items sit 10px apart against 20px.",
+  "lastSeen": "18 December",
+  "seen18December": "partly on the 18 December rebuild (checker E): Most of the doubled gaps now match the draft on the home page: heading to link (12 and 12), the Instagram header (12 and 12), the reviews header to its rating line (18 and 18) and the Trustpilot items at 1440 (20 and 20). What is left is the footer link rows, which still sit about 2px closer together than the draft's (32px between rows against 34px) with 20px-tall links where the draft's are 32px."
+ },
+ "MM-170": {
+  "outcome": "open",
+  "surface": "8a-home",
+  "page": "Mama's: home, 1440",
+  "reported": "Mama's home, 1440: the draft's four trust badges (clock, house, tick, lorry) are spread across the page centre with clear gaps in a taller band; the clone's run left-aligned, touching each other, in a shorter band.",
+  "lastSeen": "before 18 December"
+ },
+ "MM-172": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Mama's: checkout, 375",
+  "reported": "Mama's checkout, 375: the draft's top bar says 'Secure' on phones; the clone keeps the long 'Secure checkout'. (At 1440 the draft says 'Secure checkout' at the far right, which is MM-133.)",
+  "lastSeen": "before 18 December"
+ },
+ "MM-177": {
+  "outcome": "open",
+  "surface": "3-product",
+  "page": "Mama's: Contact, Gifts, Help, Product and footer, 1440",
+  "reported": "Mama's Contact, Gifts, Help, Product and footer, 1440: 13 sub-headings (for example 'Send a message', 'How gifting works', 'Delivery', 'You might also like', '@mamasmunches') are drawn with tight letter spacing, about -0.6 to -0.8px, where the draft has normal spacing; the big page headings are also about 0.25px tighter than the draft's.",
+  "lastSeen": "18 December",
+  "seen18December": "partly on the 18 December rebuild (checker A): The sub-headings (for example 'Send a message', 'How gifting works', 'Delivery', 'You might also like', '@mamasmunches') now have normal letter spacing like the draft. The big headings are still a quarter of a pixel off on two of them: the Contact page title and the footer's 'Hungry? Of course you are.' on every page."
+ },
+ "MM-178": {
+  "outcome": "open",
+  "surface": "8a-home",
+  "page": "Mama's: home, reviews slider",
+  "reported": "Mama's home, reviews slider: the draft shows each review's headline ('Works like magic', 'Healthy and filling', 'Sweet, soft, addictive') and the date 'June 2026'; the clone shows neither.",
+  "lastSeen": "18 December",
+  "seen18December": "not-fixed on the 18 December rebuild (checker A): The clone's review slider still shows no headline ('Works like magic', 'Healthy and filling', 'Sweet, soft, addictive') and no date ('June 2026') on any review, at all three widths."
+ },
+ "IN-193": {
+  "outcome": "open",
+  "surface": "8a-home",
+  "page": "Indus: Home",
+  "reported": "Indus home, reviews slider, 1440 and 768: the draft's review card shows a round logo badge beside the reviewer's name; the clone's card has none.",
+  "lastSeen": "before 18 December"
+ },
+ "MM-187": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Mama's: Checkout",
+  "reported": "Mama's checkout summary card (1440 and 768): an extra inner frame and padding on every side of the listed items, and extra space under the heading (the item pictures sit 41px lower).",
+  "lastSeen": "18 December",
+  "seen18December": "partly on the 18 December rebuild (checker D): The clone's summary card still has extra padding around the listed items and the pictures still sit lower under the heading than in the draft (24px below the heading at 1440 and 41px at 768, against 14px in the draft). At 768 the items also sit inside a thin extra bordered box rather than the draft's pink card."
+ },
+ "MM-188": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Mama's: Checkout",
+  "reported": "Mama's checkout, 1440 and 768: the gift card's Apply button is a wide yellow pill 88px tall (its panel stretches it to the label plus the box); the draft's Apply is a small cream button with a 2px dark outline, 71x48.",
+  "lastSeen": "before 18 December"
+ },
+ "MM-190": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Mama's: Checkout",
+  "reported": "Mama's checkout and basket: the draft calls the coupon a discount ('Discount code'); the clone's panel is titled 'Add coupons' (WooCommerce's fixed words).",
+  "lastSeen": "18 December",
+  "seen18December": "partly on the 18 December rebuild (checker D): On the checkout the clone's panel is now titled 'Discount code' as in the draft, but on the basket page the summary still offers 'Add coupons'. At 375 the draft shows no discount box at all."
+ },
+ "MM-192": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Mama's: Checkout",
+  "reported": "Mama's checkout, 1440: the draft's summary card starts level with the small label above the page heading (y=114) and stays pinned 24px from the top on scroll; the clone's starts level with the first form box (y=218) and pins 104px from the top (an 80px header allowance although the checkout header does not stick). At 768 the clone also puts the summary above the forms; the draft puts it below them.",
+  "lastSeen": "before 18 December"
+ },
+ "MM-193": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Mama's: Checkout",
+  "reported": "Mama's checkout, 1440, 768 and 375, with It's a gift ticked: the draft's name and note boxes are rounded (14px), 2px cocoa-outlined, 54px and 114px tall, the note's placeholder in the handwritten font, labels 6px above each box and a ticked 'We'll leave the prices off the packing slip' line; the clone's are square grey boxes 44px and 75px tall with the body font, labels 17px above, about 40px between the name box and the note label (draft 16px), extra '0 of 40 characters' counters, and a bold prices line with no tick.",
+  "lastSeen": "18 December",
+  "seen18December": "not-fixed on the 18 December rebuild (checker D): With It's a gift ticked, the clone's name and note boxes are still square grey boxes in the body font, 44px and 75px tall, with a '0 of 40 characters' and '0 of 200 characters' counter under each and a bold prices line with no tick. The draft's are rounded cocoa-outlined boxes 54px and 114px tall with a handwritten placeholder."
+ },
+ "MM-194": {
+  "outcome": "open",
+  "surface": "8a-home",
+  "page": "Mama's: Home",
+  "reported": "Mama's Home, 375: under the gift cards the draft shows small round dots and two round 46px arrow buttons; the clone's dots are tall pills showing their hidden words ('Go to gift 1' and so on, squeezed into each dot) and its arrows are flattened ovals.",
+  "lastSeen": "before 18 December"
+ },
+ "ALL-001": {
+  "outcome": "open",
+  "surface": "shared",
+  "page": "All clients: WhatsApp icons",
+  "reported": "WhatsApp icons are cloned at the wrong size on every client: Eye Care footer (18px against 15), About 'Message me' (16 against 19), nav drawer, Mama's footer, Indus floating button (18.5 against 22, button 50.5 against 54 wide). Bean: compare with how the hand-built test sites set it, find why the clone misses those settings, and fix it once for all.",
+  "lastSeen": "before 18 December"
+ },
+ "ALL-002": {
+  "outcome": "open",
+  "surface": "shared",
+  "page": "All clients: close buttons",
+  "reported": "Close button icons are bigger and thinner than the draft's (Eye Care bag drawer, Mama's nav drawer). Bean asks whether a shared close-button size already exists; use it if so.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-249": {
+  "outcome": "open",
+  "surface": "5-shop",
+  "page": "Eye Care: Shop",
+  "reported": "Eye Care shop filter: the unselected gender buttons have a white background in the draft; the clone's have none.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-250": {
+  "outcome": "open",
+  "surface": "5-shop",
+  "page": "Eye Care: Shop",
+  "reported": "Eye Care shop price filter: the draft has one solid black circle handle, a different line thickness and gap between label and slider, and 12px price labels; the clone has two outlined handles and 14.5px labels. (The min and max option is a feature extension, not a fault.)",
+  "lastSeen": "before 18 December"
+ },
+ "EC-253": {
+  "outcome": "open",
+  "surface": "5-shop",
+  "page": "Eye Care: Shop",
+  "reported": "Eye Care shop filter: the gap between the count and the chevron on the Style and Brand headings is smaller than the draft's.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-254": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "page": "Eye Care: Contact",
+  "reported": "Eye Care contact: the directions link should be in full capitals, and that section's background is darker than the draft's.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-257": {
+  "outcome": "open",
+  "surface": "8a-home",
+  "page": "Eye Care: Home",
+  "reported": "Eye Care home reviews, 1440: the clone's cards show square blue 40px avatars with no stars or date under the name and '2 years ago' wrapping in a narrow column; the draft's avatars are round and coloured with stars and a date. The clone also cuts the text with an ellipsis where the draft has a 'Read the full review' link.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-259": {
+  "outcome": "open",
+  "surface": "3-product",
+  "page": "Eye Care: Product",
+  "reported": "Eye Care product page: the entrance animation is missing for almost everything above the fold (the whole buy box).",
+  "lastSeen": "before 18 December"
+ },
+ "EC-260": {
+  "outcome": "open",
+  "surface": "3-product",
+  "page": "Eye Care: Product",
+  "reported": "Eye Care product payment line: the draft treats the Klarna text and the three pay types as separate pieces that stack on a phone, with a space either side of the dot and 'Klarna' in bold; the clone wraps one line of text, drops the spaces around the dot and does not bold Klarna.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-261": {
+  "outcome": "open",
+  "surface": "3-product",
+  "page": "Eye Care: Product",
+  "reported": "Eye Care product size options, 375: the draft fits all three on one line; the clone puts two on one row and wraps the third, so it uses the wrong size settings.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-262": {
+  "outcome": "open",
+  "surface": "3-product",
+  "page": "Eye Care: Product",
+  "reported": "Eye Care product Description tab: the first two lines of the list give a frame's key details, but the clone shows the wrong details. Bean suspects the template has them written in by the route instead of reading each product's own data.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-263": {
+  "outcome": "open",
+  "surface": "3-product",
+  "page": "Eye Care: Product",
+  "reported": "Eye Care product Details tab: the draft's grid is responsive, up to 4 columns depending on space; the clone stacks it in 1 column.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-264": {
+  "outcome": "open",
+  "surface": "3-product",
+  "page": "Eye Care: Product",
+  "reported": "Eye Care product Sizing tab: the two frame diagrams are missing, so the measurements float on their own and run off the page's right side.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-265": {
+  "outcome": "open",
+  "surface": "3-product",
+  "page": "Eye Care: Product",
+  "reported": "Eye Care product, 768: the photo frame starts 32px lower than the draft's (y247 against 215).",
+  "lastSeen": "before 18 December"
+ },
+ "EC-266": {
+  "outcome": "open",
+  "surface": "8a-home",
+  "page": "Eye Care: Home",
+  "reported": "Eye Care home brand strip, hover: the draft greys out the brands you are not pointing at and darkens the one you are; the clone keeps every brand dark.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-267": {
+  "outcome": "open",
+  "surface": "8a-home",
+  "page": "Eye Care: Home",
+  "reported": "Eye Care home brand strip: the spacing around 'Dolce & Gabbana' is uneven (it nearly touches the next divider and 'Michael Kors').",
+  "lastSeen": "before 18 December"
+ },
+ "IN-197": {
+  "outcome": "open",
+  "surface": "8a-home",
+  "page": "Indus: Home",
+  "reported": "Indus home hero: the image sits 14px higher than the draft's at 1440 and 8px lower at 768 (Bean: investigate). The 'Photo on Unsplash' caption is draft text.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-198": {
+  "outcome": "open",
+  "surface": "8a-home",
+  "page": "Indus: Home",
+  "reported": "Indus heritage timeline: at 768 the grid is inset 14px (x46 against 32, 676 wide against 704) and the rows are 164px apart against 177, with 1975 sitting about 10px right of 1962; at 375 it is 737px tall against 656 because the gaps between entries are bigger.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-199": {
+  "outcome": "open",
+  "surface": "7-footer",
+  "page": "Indus: Footer",
+  "reported": "Indus footer Quick links, 1440: the draft centres each link in its row and starts each divider under the bullet; the clone top-aligns the links and starts the dividers at the text, 8px in. The columns are 119.8px wide against 131.7 (Bean: probably the gap between bullet and text; see IN-190).",
+  "lastSeen": "before 18 December"
+ },
+ "IN-201": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "page": "Indus: Contact",
+  "reported": "Indus contact form: the draft's options are toggle buttons where several can be chosen ('Choose all that apply'); the clone's are single-choice radio buttons.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-209": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "page": "Indus: Contact",
+  "note": " [17 December re-measure: Second box gone: inputs identical rects (1440 name 570x62 at x141; textarea 1158 wide, parents no border) and typed text starts x160 in both. But label sits at x157 in clone vs x160 in draft (768: 89 vs 92; 375: 59 vs 62), so typed text is 3px right of the label (draft 0); textarea 173.5 tall vs 166. Minor 3px residual of the item's second clause.]",
+  "reported": "Indus contact form: each input sits inside a second box, so only its corners and borders show around it, and the typed text starts further right than the label.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-210": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "page": "Indus: Contact",
+  "reported": "Indus contact form: the 'Reply by' text is missing. Rechecked live on 18 December: the 'Reply by' words are now there, but at 17px weight 600 grey against the draft's 16px weight 700 navy.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-211": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "page": "Indus: Contact",
+  "reported": "Indus contact form: the Send message button is nearly square where the draft's is a pill, and its hover effect is missing.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-213": {
+  "outcome": "open",
+  "surface": "8a-home",
+  "page": "Indus: Home",
+  "reported": "Indus home testimonials, 768: the round image is 180px against 200, and the review card 203px tall against 233. (The dots are IN-079, the logo badge IN-193.)",
+  "lastSeen": "before 18 December"
+ },
+ "MM-199": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Mama's: Checkout",
+  "reported": "Mama's checkout summary: the 'Baked fresh for you' line's spacing, position, alignment and font differ from the draft.",
+  "lastSeen": "18 December",
+  "seen18December": "partly on the 18 December rebuild (checker D): At 1440 the 'Baked fresh for you' line now sits inside the summary card, centred, in the same 14px type as the draft. At 768 it has moved to the collapsed 'Your order' card at the top of the clone's page while the draft has it at the bottom of the card, and at 375 neither side shows it."
+ },
+ "MM-200": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Mama's: Checkout",
+  "reported": "Mama's checkout: the terms line's link colour is wrong and the space between it and the pay button is missing; the pay button puts a wide gap between 'Pay' and the total where the draft has one space.",
+  "lastSeen": "18 December",
+  "seen18December": "not-fixed on the 18 December rebuild (checker D): At the pay button the clone still has a wide gap between 'Pay' and the total where the draft has one space, the 'terms' link is pink where the draft's is cocoa, and the terms line sits about 60px under the button where the draft's is 22px under."
+ },
+ "EC-269": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Eye Care: Checkout",
+  "state": "with-product",
+  "reported": "The draft's Contact section is Email plus a 'Mobile - so I can WhatsApp you updates' box, a 'Create an account' tick with the grey line 'Optional. Follow this order and keep your addresses and saved frames for next time.' The clone has Email only, adds 'You are currently checking out as a guest.' (13px) and puts 'Phone (optional)' down in Delivery after Postcode. The clone also adds a Country/Region dropdown, '+ Add flat, suite, etc.' and a ticked 'Use same address for billing' box that the draft does not have.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-270": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Eye Care: Checkout",
+  "state": "with-product",
+  "reported": "In the draft 'Already have an account? Sign in' sits under the create-account box, left aligned in grey (107,101,94) with an underlined dark link. In the clone it is on the Contact heading row, pushed to the right edge (text starts x588, colour 94,88,79).",
+  "lastSeen": "before 18 December"
+ },
+ "EC-271": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Eye Care: Checkout",
+  "state": "with-product",
+  "reported": "Draft: two cards side by side (320x80 each at x172 and x500), the chosen one filled warm grey with a thin dark border, 'Free' in 16px/500 warm brown (111,97,82), the small line in grey (94,88,79); Collect says \"I'll fit and adjust them to you in person.\" Clone: two full-width stacked cards (615 wide), the chosen one with a heavy black outline, 'FREE' in capitals near-black (20,20,20), the small line near-black, and the Collect card has no description line at all.",
+  "lastSeen": "18 December",
+  "seen18December": "not-fixed on the 18 December rebuild (checker B): The delivery choice still looks different: the draft has two cards side by side at 1440 and 768, while the clone shows two full-width rows, the chosen one in a heavy black outline, with FREE in capitals and no Collect description."
+ },
+ "EC-272": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Eye Care: Checkout",
+  "state": "hover",
+  "reported": "Pointing at a delivery card fills it warm grey (239,234,226) in the draft; in the clone the card does not change at all.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-273": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Eye Care: Checkout",
+  "state": "with-product",
+  "reported": "The clone's 'Your bag' card is 384 wide starting x884, y278; the draft's is 400 wide at x868, y254 (24px higher, 16px wider). Inside it the 48x48 picture and its '1' count badge sit on top of the 'YOUR BAG' heading (heading y319 high 18, picture starts y337 with the badge on the G of BAG); the draft keeps them apart. The clone adds an 'Add coupons' row (13px with a chevron) that the draft does not have.",
+  "lastSeen": "18 December",
+  "seen18December": "partly on the 18 December rebuild (checker B): The picture no longer sits on top of the 'YOUR BAG' heading. Still different: the card is 16px narrower and 24px lower than the draft's, the picture is smaller, there is a count badge, and the clone still has the 'Add coupons' row."
+ },
+ "EC-274": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Eye Care: Checkout",
+  "state": "with-product",
+  "reported": "'Edit' in the summary is 12px warm grey (107,101,94) with no underline in the draft and does not change on hover; in the clone it is 13px near-black (20,20,20), underlined, and turns brown (111,97,82) on hover.",
+  "lastSeen": "18 December",
+  "seen18December": "not-fixed on the 18 December rebuild (checker B): The 'Edit' link in the order summary still differs: on the clone it is larger, near-black and underlined, and turns brown when hovered. The draft's is smaller warm grey and does not change."
+ },
+ "EC-275": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Eye Care: Checkout",
+  "state": "with-product",
+  "reported": "The summary and the bag drawer line say 'Frame only - Size M' in the draft (no lenses) and 'Colour: Ivory - Size: M' in the clone.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-276": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Eye Care: Checkout",
+  "state": "with-product",
+  "reported": "Draft pay bar is 648x56 with 'PAY NOW' pinned left (x194) and the price pinned right ('£289'); the clone's bar is 615x56 with 'PAY NOW £289.00' bunched together in the centre (x399 to 559).",
+  "lastSeen": "18 December",
+  "seen18December": "not-fixed on the 18 December rebuild (checker B): The Pay now bar still has its label and price bunched together in the centre with wide letter gaps, where the draft pins PAY NOW to the left and the price to the right. At 1440 the bar is also narrower than the draft's; at 768 the widths now match."
+ },
+ "EC-277": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Eye Care: Checkout",
+  "state": "with-product",
+  "reported": "Under the pay bar the draft prints 'Secure payment. Prescription details are held under UK GDPR and seen only by me.' as small grey (119,113,106) 12.5px centred with a 12px gap. The clone prints it 16px near-black (20,20,20), left aligned, touching the bar (bar ends y1343, text starts y1345). (The 'By proceeding...' line is now 12.5px grey and matches: EC-224 no longer holds for it.)",
+  "lastSeen": "18 December",
+  "seen18December": "partly on the 18 December rebuild (checker C): The 'Secure payment. Prescription details...' line now looks right at every width: small grey 12.5px, centred. It is still in the wrong place under the pay bar: 36px below it at desktop (draft 12px), and on tablet and phone about 480px below it, because the clone's order summary sits between the bar and the line."
+ },
+ "EC-278": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Eye Care: Checkout",
+  "state": "hover",
+  "reported": "On hover the clone's Pay now button also rises 3px; the draft's only lightens from (20,20,20) to (42,42,42) and stays put. The clone's border also flips to cream.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-280": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Eye Care: Checkout",
+  "state": "with-product",
+  "reported": "On a phone and tablet the clone shows an empty white bar (335x50 at 375) between the 'Checkout' heading and Contact; the draft has nothing there. At 375 the clone's order summary, which sits under the pay button in both, has no frame and no padding: 'YOUR BAG', 'Subtotal', 'Delivery' and 'Total' touch the left edge of the column, where the draft's is a bordered white card with 24px padding. (Carries EC-213: the draft's order summary is its framed 'Your bag' card under Pay now.)",
+  "lastSeen": "18 December",
+  "seen18December": "not-fixed on the 18 December rebuild (checker B): On tablet and phone the clone still has the empty white bar between the 'Checkout' heading and Contact, and its order summary still has no frame or padding (the draft's is a bordered white card with 24px padding)."
+ },
+ "EC-281": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Eye Care: Checkout",
+  "state": "with-product",
+  "reported": "After typing in the last box the first click on Pay now does nothing (a second click places the order); in 3 of 3 runs the first click only made the page re-save the address. The draft pays on the first click.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-282": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Eye Care: Order confirmed",
+  "state": "after real test order",
+  "reported": "The clone's heading says 'Thank you - order 1517.' (plain WooCommerce number); the draft says 'order EC-10482.' and the clone's own My account list calls the same order 'EC-1524' (EC- prefix). So the number is written two ways in the clone.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-283": {
+  "outcome": "open",
+  "surface": "7-footer",
+  "page": "Eye Care: Footer (seen on every page)",
+  "state": "rest",
+  "reported": "Footer link rows are 31px apart in the draft (y1535, 1566, 1597) and 21px apart in the clone (y1666, 1687, 1708); each draft link is 21px high against 18. The draft's address wraps to two lines ('644 Washwood Heath Rd / Birmingham B8 2HQ'), the clone's runs on one. (The missing 'Glasses - arriving soon' row is by design.)",
+  "lastSeen": "before 18 December"
+ },
+ "EC-298": {
+  "outcome": "open",
+  "surface": "3-product",
+  "page": "Eye Care: Product page",
+  "state": "hover",
+  "reported": "Pointing at a size box only darkens its border to (20,20,20) in the draft; the clone fills the box cool grey (243,244,246) and changes the text and border to (42,42,42). That grey is not in the site's palette.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-300": {
+  "outcome": "open",
+  "surface": "3-product",
+  "page": "Eye Care: Home, shop and product page",
+  "state": "hover",
+  "reported": "On hover the draft turns the product name on the card brown (111,97,82) and the card rises 4px with a soft shadow; the clone rises and shadows the card but the visible name stays near-black (20,20,20) - only an invisible link layer changes colour.",
+  "lastSeen": "before 18 December"
+ },
+ "EC-301": {
+  "outcome": "open",
+  "surface": "8a-home",
+  "page": "Eye Care: Home",
+  "state": "hover",
+  "reported": "Pointing at a shape tile (Wayfarer, Round, Cat-eye, Square) lifts it 4px and softens the border to (207,199,187) in the draft; the clone does not lift and turns the border solid near-black (20,20,20).",
+  "lastSeen": "before 18 December"
+ },
+ "EC-303": {
+  "outcome": "open",
+  "surface": "5-shop",
+  "page": "Eye Care: Shop",
+  "state": "hover",
+  "reported": "The draft's sort and filter group toggles (Featured / Price, Gender, All, Size) turn brown (111,97,82) on hover and 'Men' darkens from (74,69,62) to (20,20,20); the clone shows no change. Colour dots grow 1.12x in the draft and 1.08x in the clone.",
+  "lastSeen": "before 18 December"
+ },
+ "MM-204": {
+  "outcome": "open",
+  "surface": "3-product",
+  "page": "Mama's: Shop, Gifts, Product, Home",
+  "state": "hover",
+  "reported": "In the draft every pill lifts 2px up and left on hover. The Shop category pills (Zookies, Gifts, Subscribe, Taster, Bundles, Vegan; about 100-142x46) and the Gifts page pills (Baby shower, The first 40 days, Under £20 and so on; 44px tall) do not move at all on the clone. The Help page pills lift 2px straight up on the clone against up-left in the draft.",
+  "lastSeen": "before 18 December"
+ },
+ "MM-205": {
+  "outcome": "open",
+  "surface": "3-product",
+  "page": "Mama's: Product, Home",
+  "state": "hover",
+  "reported": "Hovering an option pill on the clone turns it pale grey (#F3F4F6) with cream text (#FFFAF0) and a cream border, so the label (for example 'Dark choc') almost disappears; the draft pill keeps its cream fill and brown label and lifts 2px up and left.",
+  "lastSeen": "before 18 December"
+ },
+ "MM-208": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "page": "Mama's: Contact",
+  "state": "rest and hover",
+  "reported": "The draft button is a yellow pill (200x60, 2px brown border, 4px hard shadow, brown text) at the left edge (x=142); the clone button is a square-cornered yellow block (203x49.5, 4px radius, no border, no shadow) centred on the page (x=570) with cream text (#FFFAF0) on yellow, which is hard to read. On hover the draft turns cream, grows the shadow to 7px and lifts 3px; the clone does nothing.",
+  "lastSeen": "before 18 December"
+ },
+ "MM-212": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Mama's: Basket, basket drawer, checkout summary (with products)",
+  "state": "with-product",
+  "reported": "The draft names an item 'Zookies · 20 pack' with the line 'Oat · Milk choc · Strawberry' (and 'Taster Trio' / '3 Classic Zookies'); the clone shows only 'Zookies' with '20 · Classic oat · Milk choc · 20 Strawberry' (the pack size repeated and the count glued to the flavour) and 'Classic oat · Milk choc · Vanilla'. In the drawer the clone drops the pence on whole pounds: '£5' where the draft shows '£5.00'.",
+  "lastSeen": "before 18 December"
+ },
+ "MM-217": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Mama's: Checkout (with products)",
+  "state": "with-product",
+  "reported": "The draft has one line under the step heading, 'Checking out as a guest. Have an account? Sign in' with the link bold and underlined (15px/700, 181x18). The clone puts 'Checking out as a guest.' at the right of the heading, shows the link plain (15px/400, not underlined) and repeats the idea in a second 13px line under Email: 'You are currently checking out as a guest.'",
+  "lastSeen": "18 December",
+  "seen18December": "partly on the 18 December rebuild (checker D): The sign-in link on the clone is now underlined, but it is still plain weight, 'Checking out as a guest.' still sits at the right of the step heading instead of on its own line under it, and the second line 'You are currently checking out as a guest.' under Email is still there."
+ },
+ "MM-218": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Mama's: Checkout (with products)",
+  "state": "with-product",
+  "reported": "The draft's step 1 has a 'Mobile, for delivery updates (optional)' field and a 587x76 dashed, 18px-cornered 'Create an account (optional)' box with the line 'See your bake dates and manage subscriptions online.'; the clone has neither the field (its phone box is 'Phone (optional)' down in step 3) nor the dashed box nor the helper line: just a plain checkbox row.",
+  "lastSeen": "18 December",
+  "seen18December": "not-fixed on the 18 December rebuild (checker D): Step 1 on the clone still has no Mobile field and no dashed 'Create an account (optional)' box with the 'See your bake dates...' line; its phone box is still 'Phone (optional)' down in the delivery step and the account option is a plain checkbox row."
+ },
+ "MM-219": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Mama's: Checkout (with products)",
+  "state": "with-product",
+  "reported": "The draft's chosen tile is yellow (#F9CF6E, 289x76, 4px hard shadow) with the label in the handwritten font ('for me', 'it's a gift ♥', 18px) above 'Send to my address'; the clone's tiles are transparent 288x68 boxes with plain 16px bold Karla labels, and the chosen one is shown only by an extra double outline.",
+  "lastSeen": "18 December",
+  "seen18December": "not-fixed on the 18 December rebuild (checker D): The who-is-it-for tiles on the clone are still transparent outlined boxes with plain bold labels and no yellow chosen tile; the draft's chosen tile is yellow with a hard shadow and handwritten label."
+ },
+ "MM-220": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Mama's: Checkout (with products)",
+  "state": "with-product",
+  "reported": "The draft's Delivery box holds Postcode with a 'Find address' button (122x54), Address line 1 and 2 and Town, and the two Royal Mail options sit inside it with an 'Arrives 2–3 days after the bake' line and the price at the right edge (£3.95 at x=702-737). The clone's box starts with Country/Region, First and Last name, Address, a '+ Add apartment, suite, etc.' link, Town, Postcode, Phone and 'Use same address for billing'; its options sit in a separate box with no arrival line and the price left of centre (3.95 at x=479, 13px, no pound sign in the text).",
+  "lastSeen": "before 18 December"
+ },
+ "MM-221": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Mama's: Checkout (with products)",
+  "state": "with-product",
+  "reported": "The draft's Payment box is a short card form (Card number, Expiry, Security code; box 643x249). The clone's box is 643x784 at 1440 (704 at 768, 835 at 375): a 'Credit/Debit Cards' row, a large empty yellow panel where the card form loads, a broken-image 'Credit Cards' icon and a second 'Popular payment methods' option.",
+  "lastSeen": "before 18 December"
+ },
+ "MM-223": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Mama's: Checkout (with products)",
+  "state": "with-product",
+  "reported": "In the clone's summary the option line wraps to two lines ('20 · Classic oat · Milk choc · 20 / Strawberry', 13px) so it runs straight into the next item's title (line at y=354-387, next title at y=390); the draft rows are single-line pairs 70px apart (titles y=200 and y=270). (MM-187 covers the extra frame and the 41px drop; this crowding is separate.)",
+  "lastSeen": "18 December",
+  "seen18December": "partly on the 18 December rebuild (checker D): At 768 the clone's option lines now stay on one line, so nothing runs into the next item, but the rows are about 95px apart against the draft's 70px. At 1440 the option line still wraps to three lines (two for the Taster Trio) and the rows are about 114px apart."
+ },
+ "MM-224": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Mama's: Checkout (with products)",
+  "state": "with-product",
+  "reported": "The draft's '← Basket' link is bold and underlined (15px/700); the clone's is not underlined and is slightly lighter (the clone is 68x18 and left-aligned).",
+  "lastSeen": "before 18 December"
+ },
+ "MM-225": {
+  "outcome": "open",
+  "surface": "2-checkout",
+  "page": "Mama's: Checkout (with products)",
+  "state": "gift ticked",
+  "reported": "With 'it's a gift' chosen the clone adds two counters ('0 of 40 characters', '0 of 200 characters') the draft does not have, shows 'We'll leave the prices off the packing slip' as a 16px bold line where the draft has a small 14px line with a yellow tick circle, and keeps the step title '3 · Delivery' where the draft changes it to '3 · Her address & delivery'. (The box shapes and fonts are MM-193.)",
+  "lastSeen": "18 December",
+  "seen18December": "not-fixed on the 18 December rebuild (checker D): With It's a gift chosen the clone still shows the two character counters, still shows the prices line as a 16px bold line with no yellow tick, and still keeps the step title '3 · Delivery' instead of changing to '3 · Her address & delivery'."
+ },
+ "IN-214": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "page": "Indus: contact, careers, catalogue",
+  "state": "sent",
+  "reported": "The draft swaps the whole form for a white card: a gold tick tile, a heading ('Message sent', 'Thanks for your interest.' or 'Catalogue on its way.'), a sentence (the contact one names the visitor: 'Thanks, Test value. Your new trade account enquiry is with the right team...') and a 'Send another' button. The clone keeps the filled form on screen and adds a plain green bar that reads 'Message sent' or 'Thank you! Your submission has been received.' under the Send button, half cut off by the card edge.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-215": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "page": "Indus: contact, careers, catalogue",
+  "state": "filled",
+  "reported": "Once a field holds a valid value the clone turns its border green (rgb 46,125,79), adds a green tick inside the right edge and pushes the text in (right padding 14px to 40px). The draft leaves a filled field exactly as it was: pale grey border rgb 220,227,233 or rgba 30,42,60 at 0.2, no tick.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-216": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "page": "Indus: contact",
+  "state": "rest",
+  "reported": "The clone's Visit card prints the phone number '0121 771 4330' as its bold line; the draft prints the address '55-58 Stratford Street North'. The grey line under both reads 'Sparkbrook, Birmingham B11 1BU'.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-217": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "page": "Indus: apply",
+  "state": "hover",
+  "reported": "Indus Apply page, Continue button on hover: the label turns the same blue as the fill (rgb 10,126,168 on 10,126,168), so the button goes blank, and it neither lifts nor grows; the draft lifts 2px, grows 4% and keeps a white label and arrow. The clone's button has no arrow at all.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-218": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "page": "Indus: careers",
+  "state": "hover",
+  "reported": "On hover both turn the button navy with gold text, but the clone's arrow stays navy, so it disappears into the navy fill (contrast 1.32:1); the draft's arrow turns gold with the label. The clone's border also turns gold where the draft's does not.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-219": {
+  "outcome": "open",
+  "surface": "8c-pages",
+  "page": "Indus: retail, wholesale, food-service, manufacturing, sanam",
+  "state": "hover",
+  "reported": "On hover the clone flips these buttons to a navy fill (gold 'Open a trade account' and blue 'View our brands' both become rgb 44,62,80). The draft keeps each button's own colour and only grows it 5%, lifts it 2px and softens the shadow. (The home hero buttons do flip to navy in the draft, and match.)",
+  "lastSeen": "before 18 December"
+ },
+ "IN-220": {
+  "outcome": "open",
+  "surface": "8c-pages",
+  "page": "Indus: about, retail, wholesale, manufacturing, food-service, contact, home",
+  "state": "hover",
+  "reported": "The clone lifts each card by the right amount but leaves out the draft's hover shadow, and on some the border tint. About cards: draft adds a blue-tinted border and a soft shadow, clone only darkens the text. Sector cards: draft adds a deep shadow under the lifted card, clone has none. Contact cards: draft turns the border blue and adds a shadow, clone only lifts. Sectors mega tiles: draft deepens the shadow as the tile lifts 6px; clone lifts with no shadow. Brands mega tiles: the draft grows each tile 5% with a shadow, the clone lifts 3.6px only.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-222": {
+  "outcome": "open",
+  "surface": "8c-pages",
+  "page": "Indus: faqs, delivery",
+  "state": "hover",
+  "reported": "Hovering a question turns the question text blue in both, but the draft also turns the plus icon blue (rgb 10,126,168); the clone's icon stays navy (rgb 30,42,60).",
+  "lastSeen": "before 18 December"
+ },
+ "IN-225": {
+  "outcome": "open",
+  "surface": "8a-home",
+  "page": "Indus: home",
+  "state": "hover",
+  "reported": "On hover the draft grows each round arrow 10% (42px to 46.2px) and fills it gold; the clone grows it 15.5% (42px to 48.5px) because two growth rules stack (scale 1.1 on top of the 1.05 transform).",
+  "lastSeen": "before 18 December"
+ },
+ "IN-226": {
+  "outcome": "open",
+  "surface": "7-footer",
+  "page": "Indus: contact, all pages (footer)",
+  "state": "rest",
+  "reported": "The draft opens Google Maps directions to the address (maps/dir with destination 55-58 Stratford Street North); the clone opens a Maps place search for the same address.",
+  "lastSeen": "before 18 December"
+ },
+ "ALL-003": {
+  "outcome": "open",
+  "surface": "shared",
+  "page": "All clients: text links and buttons",
+  "state": "hover",
+  "reported": "On Eye Care and Mama's the clone lifts many text links and buttons 3px on hover where the draft keeps them still: Eye Care home 'See all reviews' and 'Write a review', About 'Message me', Contact's phone link, Help and footer links; Mama's links on Home, Help, Contact and the footer (lifted 3px up and left). One cause is likely (a lift the framework adds by default): find it once. Also carries EC-305: On the clone's green WhatsApp buttons (about 'Message me', contact 'WhatsApp 07960...') the text colour turns brown (111,97,82) on hover and the button rises 3px; in the draft the green only darkens (about) or rises 2px (contact) and the text stays.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-230": {
+  "outcome": "open",
+  "surface": "9-blog",
+  "page": "Indus: Blog",
+  "reported": "Indus blog listing: the clone lists 5 cards where the draft shows 3.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-231": {
+  "outcome": "open",
+  "surface": "8b-contact-forms",
+  "page": "Indus: Contact",
+  "reported": "Indus contact pills, 375: the WhatsApp pill wraps onto a second row on the clone, and the pills are 44px tall against the draft's 41px.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-233": {
+  "outcome": "open",
+  "surface": "8a-home",
+  "page": "Indus: Home",
+  "state": "hover",
+  "reported": "Indus certification badges, hover: the draft's badges rotate and grow slightly on hover; the clone's do not move.",
+  "lastSeen": "before 18 December"
+ },
+ "IN-234": {
+  "outcome": "open",
+  "surface": "7-footer",
+  "page": "Indus: Footer",
+  "state": "hover",
+  "reported": "Indus footer credit link, hover: the clone draws an underline that sweeps in on hover; the draft's link only turns gold.",
+  "lastSeen": "before 18 December"
+ }
+}
