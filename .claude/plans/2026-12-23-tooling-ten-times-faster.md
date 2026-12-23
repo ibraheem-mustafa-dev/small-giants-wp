@@ -52,12 +52,23 @@ Indus stage clock times: Solve 51 min, walk 48, menu current-page read 29, apply
 | Route modules load Playwright only when a browser opens (from `sp-tests`) | 1,184 of the suite's processes loaded it | 257 | 283 test files that touch them: 2,872 pass, 4 skipped, 1 known failure that waits for the reseed (`drawer-causes`) |
 | A page is built once, with no separate rehearsal first (from `sp-solve`) | two editor loads a page | one | a refused page still stops before anything is saved, with the same message; 189 tests pass |
 | Empty nested settings sent in the form WordPress reads back (from `sp-solve`) | a second save on 10 of 44 pages | on 6 of 44 | the helper built 44 real pages both ways: 38 byte-identical, 6 differ only in ids the editor makes on each load; not repeated by me |
+| Filling in settings, Mama's home (from `sp-fill`) | 1,787 s | 246 s | all widths read at once, waits end when the page has nothing left to do. The helper's old against new: header trees identical on Eye Care and Indus, one 2 ms animation time on Mama's home. On the joined code 376 test files: 3,172 pass, 3 known failures waiting for the reseed |
+| Filling in settings, the headers and Mama's contact (from `sp-fill`) | 282, 162 and 164 s | 134 to 184, 125 and 79 s | as above |
+| Gate chain, Indus footer (from `sp-fill`) | 8.9 min | 1 s | output identical (helper) |
+
+Fixed with it: a draft whose React file failed to download still reported "loaded" with nothing drawn, and the reading was saved as good. Fill, the motion sample, the inventory, the part looks and the act check now refuse such a page (`lib/draft-boot.mjs`), and every reading saved before the fix is read again. Added on review: the new wait counts a component the draft is still fetching (`b72467ceb`). The kept copy of the draft's internet files holds pinned versions only. Still open: the page comparison (`sp-walk`) and the other draft readers (`sp-fill`, round 2).
+
+**Read again at the reclone, because they were built from a failed reading:** Indus `brands` and `faqs`; Mama's `gifts` and sign-in; Eye Care `modal-size-guide` (wrong from an older rule, right in the current code).
 
 Held, not joined: the page reader reading several states at once (`c626a39e6`, `0e8ea8179` in `wt-f-chk`; Indus home 1,133 to 430 s, one walker at a time, rows identical). One run read an entrance animation before it had played, which could make a false difference. `sp-walk` is proving the cause and measuring many readers at once; it joins only when both are clean.
 
 Held, not joined: comparing each page as soon as its own fixes end (`2f8256cf3` in `wt-f-ind`). One of two trial runs lost three link differences; `sp-solve` is finding why.
 
 Found on the way, not built: the split hero on Indus inner pages keeps the desktop column gap (72px) on tablet and phone, so it stands 28px and 36px taller than the draft (measured on wholesale, retail, careers and our-story; the home page is right). Cause: Fill judges the inner grid's gap from blocks that are not that grid's own items, writes only the desktop value, and the comparison reads the section instead of the grid. Fix put to Bean on 23 December: read layout from the recorded grid (`draftHostWrappers.grid`) in Fill and in the comparison. The button icon size (57 needless Solve corrections) goes to `sp-fill`; treating a text margin as equal when the box is the same changes reports, so it joins Bean's combined plan.
+
+For Bean's one combined plan, beside the items already listed: sampling motion beside the draft reading (about 45 s a heavy surface), telling endless animation loops from unfinished work in the inventory (357 of the Eye Care shop's 690 s), treating a text margin as equal when the box is the same, and reusing the render check's "before" pictures.
+
+Waiting for Bean: yes or no to the split hero fix before the reclone (asked 23 December, recommended yes).
 
 Left out: replaying a gate's stored pass (tag `keep-input-cache`), because it showed no gain on a quiet machine. Being built: one check at the start of a clone run that refuses old versions of what it reads (Bean, 23 December; `sp-gates`, report `E:/sgs-tmp/sp/sp-gates-versions.md`); no reclone starts before it is joined.
 
