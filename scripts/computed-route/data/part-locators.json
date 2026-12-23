@@ -1223,6 +1223,13 @@
 					},
 					"perRoot": true
 				},
+				"item-qty-input": {
+					"_comment": "The number between a line's two stepper buttons: text in a draft, a number field on the live page.",
+					"any": [
+						{ "from": "lines", "match": { "tag": [ "input" ], "inputType": [ "number" ] }, "perRoot": true, "pick": "first" },
+						{ "fromPart": "line-item-stepper", "match": { "ownText": true, "text": "count", "control": false }, "perRoot": true, "pick": "first" }
+					]
+				},
 				"item-remove": {
 					"sameAs": "line-item-remove"
 				},
