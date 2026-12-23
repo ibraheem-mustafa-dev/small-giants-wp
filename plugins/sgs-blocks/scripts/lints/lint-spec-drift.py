@@ -49,6 +49,8 @@ import sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), *([_os.pardir] * 1), "lib"))
 from framework_db import framework_db_path  # noqa: E402
 import argparse
+import fnmatch
+import functools
 import re
 import sqlite3
 import sys
@@ -149,18 +151,33 @@ class Finding:
     message: str
 
 
+@functools.lru_cache(maxsize=None)
+def _everything_under(root: Path) -> tuple:
+    """Every path under a search root, walked once a run (the roots hold the installed packages, so a walk is long)."""
+    return tuple(root.rglob("*")) if root.exists() else ()
+
+
+def _named(root: Path, pattern: str) -> list:
+    """The paths `root.rglob(pattern)` yields, in its order, from the one walk."""
+    return [p for p in _everything_under(root) if fnmatch.fnmatch(p.name, pattern)]
+
+
+def _read(p: Path):
+    try:
+        return p.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return None
+
+
+@functools.lru_cache(maxsize=None)
+def _php_sources(root: Path) -> tuple:
+    """The text of every PHP file under a root, read once a run however many classes are looked up."""
+    return tuple(text for text in map(_read, _named(root, "*.php")) if text is not None)
+
+
 def _php_class_exists(name: str) -> bool:
     needle = f"class {name}"
-    for root in SEARCH_ROOTS:
-        if not root.exists():
-            continue
-        for p in root.rglob("*.php"):
-            try:
-                if needle in p.read_text(encoding="utf-8", errors="ignore"):
-                    return True
-            except OSError:
-                continue
-    return False
+    return any(needle in text for root in SEARCH_ROOTS for text in _php_sources(root))
 
 
 def _db_slugs() -> set:
@@ -278,10 +295,8 @@ def check_fr_orphans(spec_files) -> list:
 
     seen = {}
     for root in SEARCH_ROOTS:
-        if not root.exists():
-            continue
         for pattern in _CODE_EXTS:
-            for p in root.rglob(pattern):
+            for p in _named(root, pattern):
                 if "node_modules" in p.parts or "vendor" in p.parts:
                     continue
                 try:
@@ -421,6 +436,28 @@ def _self_test() -> int:
         print("  [PASS] FR-ID extraction")
     else:
         print("  [FAIL] FR-ID extraction")
+
+    # Class look-ups and code scans share one walk of each root, and a planted class is still found.
+    total += 1
+    import tempfile
+    walks, rglob, roots = [], Path.rglob, list(SEARCH_ROOTS)
+    with tempfile.TemporaryDirectory() as tmp:
+        planted = Path(tmp)
+        (planted / "vendor").mkdir()
+        (planted / "vendor" / "a.PHP").write_text("<?php class Sgs_Planted {}", encoding="utf-8")
+        SEARCH_ROOTS[:] = [planted]
+        Path.rglob = lambda self, pattern: walks.append(pattern) or rglob(self, pattern)
+        try:
+            found = [_php_class_exists(n) for n in ("Sgs_Absent_One", "Sgs_Absent_Two", "Sgs_Planted")]
+            check_fr_orphans([])
+        finally:
+            Path.rglob = rglob
+            SEARCH_ROOTS[:] = roots
+    if found == [False, False, True] and walks.count("*") == 1 and not [w for w in walks if w not in ("*", "*.md")]:
+        ok += 1
+        print("  [PASS] one walk a root serves every look-up")
+    else:
+        print(f"  [FAIL] one walk a root serves every look-up (found {found}, walks {walks})")
 
     print(f"\n{ok}/{total} self-tests passed")
     return 0 if ok == total else 1
