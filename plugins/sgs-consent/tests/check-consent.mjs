@@ -67,6 +67,7 @@ async function visit( { width = 1440, storage, js = true } = {}, run ) {
 			open: ! document.getElementById( 'sgs-consent' )?.hidden,
 			ask: window.sgsConsentConfig?.ask,
 			tag: window.sgsConsentConfig?.tag,
+			order: window.sgsConsentConfig?.order,
 			days: window.sgsConsentConfig?.days,
 			stored: JSON.parse( localStorage.getItem( 'sgs_consent_v1' ) ),
 			api: window.wp_has_consent
@@ -141,7 +142,7 @@ const cases = {
 			check( 'Accept turns on exactly what was asked', now.ask.every( ( category ) => now.stored[ category ] ) && now.stored.marketing === asked.includes( 'marketing' ) );
 			check( 'after Accept the Google tag loads once', ! now.tag || seen.trackers.filter( ( url ) => url.includes( now.tag ) ).length === 1, seen.trackers );
 			check( 'other plugins are told yes', now.api && asked.every( ( category ) => now.api[ category ] ) && now.api.marketing === asked.includes( 'marketing' ), JSON.stringify( now.api ) );
-			check( 'shop order tracking follows marketing', now.attribution === null || !! now.attribution === asked.includes( 'marketing' ), now.attribution );
+			check( 'shop order tracking follows its category', now.attribution === null || !! now.attribution === now.stored[ now.order ], now.attribution );
 			await recorded( 1 );
 			check( 'the yes is recorded', seen.logs.length === 1 && seen.logs[ 0 ].status === 201, JSON.stringify( seen.logs ) );
 			const reference = now.stored.ref;
@@ -181,7 +182,7 @@ const cases = {
 			const source = async () => decodeURIComponent( ( await context.cookies() ).find( ( cookie ) => cookie.name === 'sbjs_first' )?.value || '' );
 			await go( '/?utm_source=advert&utm_medium=cpc' );
 			const now = await state();
-			if ( now.attribution === null || ! now.ask.includes( 'marketing' ) ) {
+			if ( now.attribution === null ) {
 				return;
 			}
 			await press( 'accept' );

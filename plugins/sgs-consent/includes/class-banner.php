@@ -22,8 +22,13 @@ class Banner {
 	const HANDLE       = 'sgs-consent';
 	const COOKIE_NAMES = array(
 		'statistics' => array( '_ga', '_gid', '_gat', '_clck', '_clsk', '_hj' ),
-		'marketing'  => array( '_gcl', '_gac', '_fbp', '_fbc', '_ttp', 'li_fat_id', 'sbjs_' ),
+		'marketing'  => array( '_gcl', '_gac', '_fbp', '_fbc', '_ttp', 'li_fat_id' ),
 	);
+
+	/**
+	 * The class in Google for WooCommerce that prints the Tag Manager loader.
+	 */
+	const OTHER_CONTAINER_LOADER = 'Automattic\\WooCommerce\\GoogleListingsAndAds\\Google\\TagManagerSiteTag';
 
 	/**
 	 * Whether the banner's markup is already on this page.
@@ -42,6 +47,7 @@ class Banner {
 		add_filter( 'wp_cookie_expiration', array( __CLASS__, 'choice_days' ) );
 		add_filter( 'wc_order_attribution_allow_tracking', array( __CLASS__, 'order_attribution' ), 20 );
 		add_filter( 'wp_consent_api_registered_' . plugin_basename( SGS_CONSENT_FILE ), '__return_true' );
+		add_action( 'template_redirect', array( __CLASS__, 'hold_other_container' ) );
 		add_action( 'wp_head', array( __CLASS__, 'head' ), 0 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'keep_order_source' ), 100 );
@@ -81,7 +87,17 @@ class Banner {
 	}
 
 	/**
-	 * Switches WooCommerce's order tracking on, for a visitor who has accepted marketing, before its script runs. Its
+	 * The category a shop's order source (which link or advert led to an order) belongs to: marketing on a site that asks
+	 * about it, else analytics, so a shop with no adverts can ask one question.
+	 *
+	 * @return string
+	 */
+	private static function order_category(): string {
+		return in_array( 'marketing', Settings::categories(), true ) ? 'marketing' : 'statistics';
+	}
+
+	/**
+	 * Switches WooCommerce's order tracking on, for a visitor who has accepted its category, before its script runs. Its
 	 * script deletes the source it stored on earlier pages when it starts with tracking off, so switching it on
 	 * afterwards would lose the advert that brought the visitor.
 	 *
@@ -91,9 +107,33 @@ class Banner {
 		if ( Settings::categories() && wp_script_is( 'wc-order-attribution', 'registered' ) ) {
 			wp_add_inline_script(
 				'wc-order-attribution',
-				'(function(k){var c=k&&k.read&&k.read();if(c&&c.marketing){window.wc_order_attribution.params.allowTracking=true;}})(window.sgsConsentConfig);',
+				'(function(k){var c=k&&k.read&&k.read();if(c&&c[k.order]){window.wc_order_attribution.params.allowTracking=true;}})(window.sgsConsentConfig);',
 				'before'
 			);
+		}
+	}
+
+	/**
+	 * Stops Google for WooCommerce loading Tag Manager by itself. Once a shop links a container there, it prints the
+	 * loader on every page before anyone has chosen, and has no setting or filter against it. Only that loader goes: the
+	 * shop events it writes for the container stay, and are read when this plugin loads the container after a yes.
+	 *
+	 * @return void
+	 */
+	public static function hold_other_container(): void {
+		global $wp_filter;
+		if ( ! Settings::categories() ) {
+			return;
+		}
+		foreach ( array( 'wp_head', 'wp_body_open' ) as $hook ) {
+			foreach ( isset( $wp_filter[ $hook ] ) ? $wp_filter[ $hook ]->callbacks : array() as $priority => $callbacks ) {
+				foreach ( $callbacks as $callback ) {
+					$run = $callback['function'];
+					if ( $run instanceof \Closure && is_a( ( new \ReflectionFunction( $run ) )->getClosureThis(), self::OTHER_CONTAINER_LOADER ) ) {
+						remove_action( $hook, $run, $priority );
+					}
+				}
+			}
 		}
 	}
 
@@ -110,11 +150,16 @@ class Banner {
 		 * @param array<string,string[]> $names Names by category.
 		 */
 		$cookies = (array) apply_filters( 'sgs_consent_cookie_names', self::COOKIE_NAMES );
+		$order   = self::order_category();
+
+		$cookies[ $order ] = array_merge( (array) ( $cookies[ $order ] ?? array() ), array( 'sbjs_' ) );
 		return array(
 			'key'     => self::STORAGE_KEY,
 			'days'    => self::CHOICE_DAYS,
 			'ask'     => Settings::categories(),
-			'tag'     => $settings['tag_id'],
+			// The site's own administrators are not counted while they are signed in.
+			'tag'     => current_user_can( 'manage_options' ) ? '' : $settings['tag_id'],
+			'order'   => $order,
 			'cookies' => $cookies,
 			'wording' => Log::wording_version(),
 			'log'     => esc_url_raw( rest_url( 'sgs-consent/v1/log' ) ),

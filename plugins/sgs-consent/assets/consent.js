@@ -314,6 +314,10 @@
 			( pageFooter() || document.body ).appendChild( link );
 		}
 		const choice = current();
+		if ( window.wc_order_attribution ) {
+			// WooCommerce files its order source under marketing, which this site may not ask about.
+			window.wc_order_attribution.params.consentCategory = config.order;
+		}
 		tellPlugins( choice );
 		window.wp_consent_type = 'optin';
 		document.dispatchEvent( new CustomEvent( 'wp_consent_type_defined' ) );

@@ -122,12 +122,17 @@ class Admin {
 			$warnings[] = __( 'The GTM4WP plugin loads Tag Manager before anyone accepts. In its settings, set the container code placement to Off, and enter the same GTM number here.', 'sgs-consent' );
 		}
 
+		// Where Google for WooCommerce keeps the container its owner linked.
+		$linked = get_option( 'gla_tag_manager' );
+		$linked = is_array( $linked ) ? (string) ( $linked['container_public_id'] ?? '' ) : '';
+		if ( in_array( 'google-listings-and-ads', $folders, true ) && '' !== $linked && $linked !== $settings['tag_id'] ) {
+			/* translators: %s: a Tag Manager number such as GTM-ABC123. */
+			$warnings[] = sprintf( __( 'Google for WooCommerce is linked to the Tag Manager container %s. Enter that number as the Google tag here, so it loads after a visitor accepts.', 'sgs-consent' ), $linked );
+		}
+
 		if ( Settings::categories() ) {
 			if ( '' === Settings::privacy_url() ) {
 				$warnings[] = __( 'The banner has no privacy policy link: publish the page chosen under Settings, Privacy, or enter an address below.', 'sgs-consent' );
-			}
-			if ( class_exists( 'WooCommerce' ) && ! $settings['marketing'] ) {
-				$warnings[] = __( 'WooCommerce only records where an order came from when a visitor accepts marketing, which this banner does not ask about, so new orders will show no source.', 'sgs-consent' );
 			}
 		} elseif ( '' !== $settings['tag_id'] ) {
 			$warnings[] = __( 'The Google tag is not loading, because neither Analytics nor Marketing is ticked.', 'sgs-consent' );
@@ -197,12 +202,12 @@ class Admin {
 		<table class="form-table" role="presentation">
 			<tr><th scope="row"><?php esc_html_e( 'Ask visitors about', 'sgs-consent' ); ?></th><td><fieldset><legend class="screen-reader-text"><?php esc_html_e( 'Ask visitors about', 'sgs-consent' ); ?></legend>
 				<?php
-				self::tick( 'statistics', __( 'Analytics: counting visits and which pages are useful', 'sgs-consent' ) );
-				self::tick( 'marketing', __( 'Marketing: adverts, and where shop orders came from', 'sgs-consent' ) );
+				self::tick( 'statistics', __( 'Analytics: counting visits, which pages are useful, and where shop orders came from', 'sgs-consent' ) );
+				self::tick( 'marketing', __( 'Marketing: adverts. Where shop orders came from then counts as marketing', 'sgs-consent' ) );
 				?>
 				<p class="description"><?php esc_html_e( 'Tick only what this site uses. With neither ticked there is no banner.', 'sgs-consent' ); ?></p></fieldset></td></tr>
 			<?php
-			self::text_row( 'tag_id', __( 'Google tag', 'sgs-consent' ), __( 'A Tag Manager number (GTM-…) or an Analytics one (G-…). It loads only after a visitor accepts. Remove it from anywhere else on the site.', 'sgs-consent' ) );
+			self::text_row( 'tag_id', __( 'Google tag', 'sgs-consent' ), __( 'A Tag Manager number (GTM-…) or an Analytics one (G-…). It loads only after a visitor accepts, and never for an administrator who is signed in. Remove it from anywhere else on the site.', 'sgs-consent' ) );
 			self::text_row( 'heading', __( 'Heading', 'sgs-consent' ), __( 'Blank uses the wording shown.', 'sgs-consent' ), $defaults['heading'] );
 			self::text_row( 'statistics_text', __( 'About analytics', 'sgs-consent' ), __( 'Name the company that receives the data. The banner adds: They stay off unless you say yes.', 'sgs-consent' ), $defaults['statistics_text'] );
 			self::text_row( 'marketing_text', __( 'About marketing', 'sgs-consent' ), __( 'Name every advertising company the site uses, such as Google or Meta.', 'sgs-consent' ), $defaults['marketing_text'] );

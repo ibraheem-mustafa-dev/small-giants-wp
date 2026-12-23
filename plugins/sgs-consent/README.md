@@ -6,8 +6,8 @@ It needs the free [WP Consent API](https://wordpress.org/plugins/wp-consent-api/
 
 ## What it does
 
-- **Asks only about what the site uses.** Settings, Cookie consent has two tick boxes, Analytics and Marketing. With neither ticked there is no banner. With both, visitors can also accept just one.
-- **Loads the Google tag after a yes.** Enter a Tag Manager (`GTM-`) or Analytics (`G-`) number. It must not be loaded anywhere else on the site.
+- **Asks only about what the site uses.** Settings, Cookie consent has two tick boxes, Analytics and Marketing. With neither ticked there is no banner. With both, visitors can also accept just one. A shop's order source (which link led to an order) counts as marketing where the site asks about that, and as analytics where it does not.
+- **Loads the Google tag after a yes.** Enter a Tag Manager (`GTM-`) or Analytics (`G-`) number. It must not be loaded anywhere else on the site. A signed-in administrator's visits are not counted.
 - **Follows the theme.** Fonts and colours come from the theme's own, and a pair too hard to read is never used. Two settings override the colours.
 - **Remembers for six months**, then asks again, whether the answer was yes or no. It also asks again when the site starts asking about something new.
 - **Lets people change their mind.** Any link to `#cookie-settings` reopens the banner; a page with no such link gets one at the bottom. Withdrawing deletes the tracking cookies and reloads the page.
@@ -29,7 +29,7 @@ Do it on the client's test site first, then on the live one with their agreement
 1. Read what is in their Tag Manager container. Google's own tags obey the choice by themselves. For any other tag (Meta, TikTok), open its Consent Settings and require `ad_storage`; do the same with `analytics_storage` for a tag that counts visits. Without that, accepting one category would start a tag from the other.
 2. Deploy the plugin: `python plugins/sgs-blocks/scripts/deploy-small-plugin.py --plugin sgs-consent --target <target>`.
 3. In Settings, Cookie consent: tick the categories, enter the tag, and name every company that receives data in the wording.
-4. If the site uses the GTM4WP plugin, set its container code placement to Off. It keeps writing its shop data, and this plugin loads the container.
+4. If the site uses the GTM4WP plugin, set its container code placement to Off. It keeps writing its shop data, and this plugin loads the container. Google for WooCommerce also loads a container linked to it, with no setting to stop it; this plugin removes that loader and keeps the shop events it writes (`Banner::hold_other_container`).
 5. Pause the CookieYes tag in Tag Manager and publish, or switch its plugin off, straight after step 4, so visitors see one banner throughout.
 6. Update the privacy policy. WordPress suggests wording under Settings, Privacy, Policy guide.
 7. Run the check below on the site, and on a shop place a test order.
@@ -39,8 +39,10 @@ Do it on the client's test site first, then on the live one with their agreement
 | Site | State | Next |
 |---|---|---|
 | Small Giants Studio test site (`sgs-test`) | On since 2026-12-23, with no Google tag so test visits are not counted | Goes live with the site's move to WordPress, tag `GTM-TVZZV596` |
-| Muslims in Construction | CookieYes through Tag Manager, container loaded by GTM4WP | The steps above, once Bean agrees; first check who can edit its container |
-| Mama's Munches | The same, plus Google for WooCommerce | Last, because it is a live shop. Its Google plugin says it waits for the marketing yes; prove that on a copy, and place a test order |
+| Eye Care test site (`eye-care-test`) | On since 2026-12-23, analytics only, no Google tag | Add the client's tag and privacy page before launch |
+| Indus test site (`indus-test`) | The same | The same |
+| Mama's Munches | CookieYes through Tag Manager; the switch is rehearsed on a copy with the live plugins | The steps above, on the live shop |
+| Muslims in Construction | CookieYes through Tag Manager, container loaded by GTM4WP | Only when the site moves to the SGS theme; first check who can edit its container |
 
 ## Checks
 
