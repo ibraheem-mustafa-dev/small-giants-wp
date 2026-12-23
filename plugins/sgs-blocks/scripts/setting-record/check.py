@@ -32,6 +32,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import cascade as C  # noqa: E402
 import diff as D  # noqa: E402
 import host_block as H  # noqa: E402  (a WooCommerce block SGS adds settings to: host_block.py)
 import render as RN  # noqa: E402

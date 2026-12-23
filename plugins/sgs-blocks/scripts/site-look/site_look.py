@@ -91,89 +91,10 @@ EXTRA_INHERITED = {'font-style': 'normal', 'text-shadow': 'none'}
 
 import cascade as C  # noqa: E402
 
-SELECT_KEEP = 24  # markups whose selections SelectMemo keeps at once (least recently used dropped first)
-
-
-class SelectMemo:
-    """Which elements each selector selects in a page's markup, kept per markup. The pages a block is read from share their
-    markup far more often than not: a value in a held state (hover, focus, active, an attribute condition) is the same render
-    as at rest, parsed again, and only the rules that test the state select anything different. soupsieve's answer depends
-    on the markup alone, so an answer is reused for a page whose markup serialises byte for byte the same, as the element at
-    the same place in document order. A markup is named by the md5 of its serialisation."""
-
-    def __init__(self, keep: int = SELECT_KEEP):
-        self.keep, self.docs = keep, {}
-        self.selects = self.reused = 0  # selections run, and selections answered from the memo
-
-    def picks(self, soup) -> dict:
-        """{selector: tuple of element indices in soup.find_all(True) order, or None when the selector raised}."""
-        key = hashlib.md5(str(soup).encode('utf-8', 'surrogatepass')).hexdigest()
-        got = self.docs.pop(key, None)
-        self.docs[key] = got = {} if got is None else got  # most recently used last
-        while len(self.docs) > self.keep:
-            del self.docs[next(iter(self.docs))]
-        return got
-
-
-class MemoCascade(C.Cascade):
-    """cascade.py::Cascade with each selection taken from MemoCascade.memo when the same markup has answered it (SelectMemo):
-    the same rules matched to the same elements, in the same order, with the same error count. The cascade module builds
-    every page's Cascade through this class while the site look runs (installed below); with no memo it is Cascade itself."""
-
-    memo = None  # the SelectMemo of the block being built (build_block sets a fresh one)
-
-    def __init__(self, soup, rules: list, held=()):
-        memo = MemoCascade.memo
-        if memo is None:
-            super().__init__(soup, rules, held)
-            return
-        self.soup, self.rules, self.held, self.errors, self.match = soup, rules, frozenset(held), 0, {}
-        page = C.PageIndex(soup)
-        els = page.all
-        present = {c for el in els for c in (el.get('class') or [])}
-        picks, index = memo.picks(soup), None
-        for r in rules:
-            sel = _resting(r.selector, self.held)
-            if not C.required_classes(sel) <= present:
-                continue  # a class the selector needs is on no element: the rule cannot match
-            got = picks.get(sel, _UNSEEN)
-            if got is _UNSEEN:
-                memo.selects += 1
-                try:
-                    hits = C.select(sel, page)
-                except Exception:  # noqa: BLE001 - as Cascade: an unreadable selector is an error and matches nothing
-                    picks[sel] = None
-                    self.errors += 1
-                    continue
-                if index is None:
-                    index = {id(e): n for n, e in enumerate(els)}
-                got = tuple(index[id(e)] for e in hits) if all(id(e) in index for e in hits) else None
-                if got is None:  # an element outside the document order (never seen): matched, not kept
-                    for el in hits:
-                        self.match.setdefault(id(el), []).append(r)
-                    continue
-                picks[sel] = got
-            elif got is None:
-                memo.reused += 1
-                self.errors += 1
-                continue
-            else:
-                memo.reused += 1
-            for n in got:
-                self.match.setdefault(id(els[n]), []).append(r)
-
-
-_UNSEEN = object()
-
-
-@functools.lru_cache(maxsize=1 << 16)
-def _resting(sel: str, held: frozenset) -> str:
-    """cascade.py::resting, kept per selector and held set (the same rules are rested for every page)."""
-    return C.resting(sel, held)
-
-
-if 'select-memo' not in MUTATE:
-    C.Cascade = MemoCascade
+# Selections shared between the pages of one markup are cascade.py's (SelectMemo, Cascade.memo); build_block sets the memo.
+SelectMemo, MemoCascade, SELECT_KEEP = C.SelectMemo, C.Cascade, C.SELECT_KEEP
+if 'select-memo' in MUTATE:
+    C.SelectMemo.picks = lambda self, soup: {}
 
 
 def builder_hash(files=None) -> str:
@@ -632,7 +553,7 @@ def build_block(short: str, snapshot_file: Path, woocommerce: bool, parts=None, 
     the value forms and the content facts, which come from `shared` (shared_facts, assembled by with_forms and
     with_content); SHARED_PARTS reads only those two and returns the shared document (shared_doc)."""
     parts = ALL_PARTS if parts is None else parts
-    MemoCascade.memo = SelectMemo()  # selections are shared between this block's pages only
+    C.Cascade.memo = C.SelectMemo()  # shared between this block's pages only
     snapshot = json.loads(snapshot_file.read_text(encoding='utf-8'))
     props = load_props()
     fixtures = json.loads(FIXTURES.read_text(encoding='utf-8'))

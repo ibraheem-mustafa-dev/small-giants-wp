@@ -1,4 +1,4 @@
-"""The site look's shared selections (site_look.py::SelectMemo, ::MemoCascade) and the states a choice's values are read in
+"""The site look's shared selections (cascade.py::SelectMemo, ::Cascade) and the states a choice's values are read in
 (::enum_states, ::enum_reads). Fast: no render, no build.
 
     python -m pytest plugins/sgs-blocks/scripts/site-look/tests/test_select_memo.py
@@ -14,7 +14,15 @@ sys.path.insert(0, str(HERE.parent))
 import site_look as SL  # noqa: E402
 
 C = SL.C
-PLAIN = SL.MemoCascade.__mro__[1]  # cascade.py's own Cascade, which MemoCascade must agree with exactly
+
+
+def PLAIN(soup, rules, held=()):
+    """The Cascade with no memo, which a memoised one must agree with exactly."""
+    keep, C.Cascade.memo = C.Cascade.memo, None
+    try:
+        return C.Cascade(soup, rules, held)
+    finally:
+        C.Cascade.memo = keep
 
 HTML = ('<div class="sgs-x"><a class="sgs-x__link" href="/a">one</a><span class="sgs-x__tag" aria-current="page">two</span>'
         '<details class="sgs-x__more" open><summary>s</summary></details><p class="is-lit">three</p></div>')

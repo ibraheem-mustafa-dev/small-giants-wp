@@ -352,6 +352,9 @@ def cache_key(e: dict) -> str:
     return json.dumps([e['setting'], e['part'], list(e['props']), e.get('state'), list(e.get('tiers') or [])])
 
 
+_MENTIONS = {}  # id(corpus) -> (corpus, mentions, file hashes), for every block this process proves
+
+
 class Fingerprints:
     """What one entry's proof reads, as one hash: the plain and changed renders of each of its pairs, every declaration
     (in the theme, the block's and its parents' stylesheets) of a property the entry names or of a longhand of one, the
@@ -370,14 +373,22 @@ class Fingerprints:
                         self.index.setdefault(name, []).append(rule)
         self.base = [ST.check_hash(run['plugin']), pages.frame, pages.theme.get('error')]
         self.corpus = corpus(str(run['plugin']))
-        self.mentions = {}  # token -> [(file, hash)] of the front-end files whose text holds it
+        held = _MENTIONS.get(id(self.corpus))
+        if held is None or held[0] is not self.corpus:
+            held = _MENTIONS[id(self.corpus)] = (self.corpus, {}, {})
+        # token -> [(file, hash)] of the front-end files whose text holds it, and file -> hash: the same for every block
+        self.mentions, self.hashes = held[1], held[2]
 
     def files_naming(self, token: str) -> list:
         """The plugin's and theme's front-end files that mention a token (a part's class, its element name, a custom
         property): where the proof's part_source and script_holds look for what prints a part or sets a value."""
         import stamp as ST
         if token not in self.mentions:
-            self.mentions[token] = [(rel, ST.text_hash(text)) for rel, text in self.corpus if token in text]
+            found = [(rel, text) for rel, text in self.corpus if token in text]
+            for rel, text in found:
+                if rel not in self.hashes:
+                    self.hashes[rel] = ST.text_hash(text)
+            self.mentions[token] = [(rel, self.hashes[rel]) for rel, _ in found]
         return self.mentions[token]
 
     def rules_for(self, names, varnames=None) -> list:
@@ -514,7 +525,8 @@ def printed_by_server(run, pairs, tok: dict) -> bool:
         pat = re.compile(r'<[a-zA-Z][^<>]*\s' + re.escape(tok['name']) + r'(?:\s*=|[\s/>])')
     for b, c in pairs:
         for j in (b, c):
-            if pat.search((run['results'].get(j) or {}).get('html', '')):
+            html = (run['results'].get(j) or {}).get('html', '')
+            if tok['name'] in html and pat.search(html):  # the pattern needs the name; looking for it first is far cheaper
                 return True
     return False
 
@@ -636,6 +648,7 @@ def scan_pairs(pages, run, setting, part, names, pairs, held, conds, widths, sel
 
 def prove(short: str, run: dict):
     """(entries with kind, report). Entries proved or blind keep their key; re-filed ones move; removed ones go."""
+    C.Cascade.memo = C.SelectMemo()  # this block's pages share their selections
     pages = Pages(short, run)
     plain = Pages(short, run, with_theme=False) if pages.theme['loaded'] else pages
     out, report = {}, {'proved': [], 'refiled': [], 'removed': [], 'blind': [], 'deadParts': [], 'completions': [],
@@ -1413,7 +1426,7 @@ def part_source(plugin, short: str, part: str, scan) -> dict:
     shared_dirs = ('includes/', 'src/shared/', 'assets/')
     hits = {'php': [], 'script': [], 'other': []}
     for rel, text in files:
-        if not pat.search(text):
+        if base not in text or not pat.search(text):  # the pattern needs the name; looking for it first is far cheaper
             continue
         if rel.startswith(own) or rel.startswith(shared_dirs):
             hits['php' if rel.endswith('.php') else 'script'].append(rel)
@@ -1431,8 +1444,9 @@ def part_source(plugin, short: str, part: str, scan) -> dict:
     suffix = None
     if '__' in base:
         sfx = re.compile(r'__' + re.escape(base.split('__', 1)[1]) + r'(?![\w-])')
+        ending = '__' + base.split('__', 1)[1]
         for rel, text in files:
-            if rel.startswith(own) or rel.startswith(shared_dirs):
+            if (rel.startswith(own) or rel.startswith(shared_dirs)) and ending in text:
                 for m in sfx.finditer(text):
                     if not re.search(r'sgs-[a-z0-9-]*$', text[max(0, m.start() - 60):m.start()]):  # not the full class written out
                         suffix = rel

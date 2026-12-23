@@ -55,8 +55,7 @@ def _getter_guard(expr: str, scripts) -> str:
     name = m.group(1)
     pat = re.compile(r'(?:get\s+' + re.escape(name) + r'\s*\(|(?<![\w$.])' + re.escape(name) + r'\s*(?:\([^)]*\)\s*\{|:\s*(?:\(|function|async)))')
     for rel, text in scripts:
-        hit = pat.search(text)
-        if hit:
+        if name in text and pat.search(text):  # the pattern needs the name; looking for it first is far cheaper
             return f'{rel}::{name}'
     return expr
 
@@ -92,8 +91,9 @@ def scan(files: tuple) -> tuple:
             seen.add(k)
             out.append(tok)
 
+    # each pattern needs a literal: a file without it is not scanned, which is far cheaper than the pattern
     for rel, text in php:
-        for m in DIRECTIVE.finditer(text):
+        for m in DIRECTIVE.finditer(text) if 'data-wp-' in text else ():
             kind, name, expr = m.group(1), m.group(2), m.group(3) if m.group(3) is not None else m.group(4)
             start = max(text.rfind('<', 0, m.start()), 0)
             while text[start:start + 2] == '<?':  # a PHP tag, not the element's opening tag
@@ -108,13 +108,13 @@ def scan(files: tuple) -> tuple:
             add({'kind': 'class' if kind == 'class' else 'attr', 'name': name, 'landing': f'.{part}' if part else None,
                  'guard': _getter_guard(expr, scripts), 'source': 'directive', 'file': rel})
     for rel, text in scripts:
-        for m in JS_CLASS.finditer(text):
+        for m in JS_CLASS.finditer(text) if '.classList.' in text else ():
             add({'kind': 'class', 'name': m.group(4), 'landing': _landing_of(m.group(1), text, m.start()),
                  'guard': _guard_of(text, m.start(), rel), 'source': 'script', 'file': rel})
-        for m in JS_SETATTR.finditer(text):
+        for m in JS_SETATTR.finditer(text) if '.setAttribute(' in text else ():
             add({'kind': 'attr', 'name': m.group(3), 'landing': _landing_of(m.group(1), text, m.start()),
                  'guard': _guard_of(text, m.start(), rel), 'source': 'script', 'file': rel})
-        for m in JS_DATASET.finditer(text):
+        for m in JS_DATASET.finditer(text) if '.dataset.' in text else ():
             add({'kind': 'attr', 'name': 'data-' + _kebab(m.group(2)), 'landing': _landing_of(m.group(1), text, m.start()),
                  'guard': _guard_of(text, m.start(), rel), 'source': 'script', 'file': rel})
     return tuple(out)

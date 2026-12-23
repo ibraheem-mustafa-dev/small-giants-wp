@@ -11,6 +11,7 @@ Page.value(el, pseudo, prop, width) -> the computed value when the property is i
 """
 from __future__ import annotations
 
+import functools
 import re
 from pathlib import Path
 
@@ -196,6 +197,7 @@ def border_parts(v):
     return w, s, c
 
 
+@functools.lru_cache(maxsize=1 << 16)
 def expand(prop: str, v: str) -> dict:
     logical = {'inline-start': 'left', 'inline-end': 'right', 'block-start': 'top', 'block-end': 'bottom'}
     m = re.fullmatch(r'(margin|padding|inset|scroll-padding|scroll-margin|border)-(inline|block)(-start|-end)?(-width|-style|-color)?', prop)
@@ -625,7 +627,8 @@ class Page:
             v = substitute(value, custom)
             if v is None:
                 v = 'unset'
-            v = re.sub(r'\s*!important\s*$', '', v)
+            if '!important' in v:
+                v = re.sub(r'\s*!important\s*$', '', v)
             for k, x in expand(prop, v).items():
                 raw[k] = x.strip()
             if prop == 'border-radius':

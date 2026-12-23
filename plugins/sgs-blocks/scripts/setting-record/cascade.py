@@ -13,6 +13,7 @@ Two evaluation inputs beyond the width:
 from __future__ import annotations
 
 import functools
+import hashlib
 import re
 import sys
 from dataclasses import dataclass, field
@@ -453,7 +454,12 @@ def resting(sel: str, held=()) -> str:
     that is not held never matches. A markup token that is not held (an attribute, an .is- class, a BEM modifier,
     :disabled, :checked, :indeterminate, :placeholder-shown) is
     left to match the markup as rendered; aria-*="false" is never replaced, because it describes the markup as it is."""
-    held = frozenset(held)
+    return _resting(sel, frozenset(held))
+
+
+@functools.lru_cache(maxsize=1 << 16)
+def _resting(sel: str, held: frozenset) -> str:
+    """``resting`` for one held set, kept: the same rules are rested for every page."""
     for h in held:
         if h.startswith('.'):  # a class the state is written as (.is-detached): held means the element carries it
             sel = re.sub(re.escape(h) + r'(?![\w-])', ALWAYS, sel)
@@ -594,7 +600,36 @@ def select(sel: str, page: PageIndex) -> list:
     return [page.all[n] for n in sorted(got) if match(page.all[n])]
 
 
+# The two ways soupsieve says it cannot read a selector (NotImplementedError: a pseudo-element). Nothing else is expected.
+UNREADABLE = (sv.SelectorSyntaxError, NotImplementedError)
+SELECT_KEEP = 24  # markups whose selections a SelectMemo keeps at once (least recently used dropped first)
+_UNSEEN = object()
+
+
+class SelectMemo:
+    """Which elements each selector selects in a page's markup, kept per markup. The pages a block is read from share their
+    markup far more often than not: a value in a held state (hover, focus, active, an attribute condition) is the same render
+    as at rest, parsed again, and only the rules that test the state select anything different. soupsieve's answer depends
+    on the markup alone, so an answer is reused for a page whose markup serialises byte for byte the same, as the element at
+    the same place in document order. A markup is named by the md5 of its serialisation."""
+
+    def __init__(self, keep: int = SELECT_KEEP):
+        self.keep, self.docs = keep, {}
+        self.selects = self.reused = 0  # selections run, and selections answered from the memo
+
+    def picks(self, soup) -> dict:
+        """{selector: tuple of element indices in soup.find_all(True) order, or None when the selector raised}."""
+        key = hashlib.md5(str(soup).encode('utf-8', 'surrogatepass')).hexdigest()
+        got = self.docs.pop(key, None)
+        self.docs[key] = got = {} if got is None else got  # most recently used last
+        while len(self.docs) > self.keep:
+            del self.docs[next(iter(self.docs))]
+        return got
+
+
 class Cascade:
+    memo = None  # the SelectMemo of the block being read (proof.py::prove and the site look set a fresh one per block)
+
     def __init__(self, soup, rules: list, held=()):
         self.soup = soup
         self.rules = rules
@@ -602,18 +637,30 @@ class Cascade:
         self.errors = 0
         self.match = {}   # id(element) -> [rule]
         page = PageIndex(soup)
-        present = {c for el in page.all for c in (el.get('class') or [])}
+        els = page.all
+        present = {c for el in els for c in (el.get('class') or [])}
+        memo = Cascade.memo
+        picks = {} if memo is None else memo.picks(soup)
         for r in rules:
-            sel = resting(r.selector, self.held)
+            sel = _resting(r.selector, self.held)
             if not required_classes(sel) <= present:
                 continue  # a class the selector needs is on no element: the rule cannot match
-            try:
-                hits = select(sel, page)
-            except Exception:
+            got = picks.get(sel, _UNSEEN)
+            if got is _UNSEEN:
+                try:
+                    got = tuple(page.at[id(el)] for el in select(sel, page))
+                except Exception:  # noqa: BLE001 - counted, matches nothing
+                    got = None
+                picks[sel] = got
+                if memo is not None:
+                    memo.selects += 1
+            elif memo is not None:
+                memo.reused += 1
+            if got is None:
                 self.errors += 1
                 continue
-            for el in hits:
-                self.match.setdefault(id(el), []).append(r)
+            for n in got:
+                self.match.setdefault(id(els[n]), []).append(r)
 
     PRESENTATION = ('fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-dasharray', 'opacity', 'fill-opacity', 'stroke-opacity')
 
