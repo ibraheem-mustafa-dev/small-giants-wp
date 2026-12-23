@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<header>
+  <div>
+    <a href="#">Home</a>
+    <div>
+      <button type="button" aria-label="Open basket">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 8h14"></path></svg>
+        <sc-if value="{{ hasCount }}"><span style="min-width:20px;height:20px">{{ count }}</span></sc-if>
+      </button>
+      <sc-if value="{{ hasCount }}"><b>{{ total }}</b></sc-if>
+    </div>
+  </div>
+  <sc-if value="{{ hasCount }}">
+    <ul>
+      <sc-for list="{{ lines }}" as="line"><li>{{ line }}</li></sc-for>
+    </ul>
+  </sc-if>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.on = () => this.forceUpdate();
+    window.addEventListener('shop-changed', this.on);
+  }
+  componentWillUnmount() {
+    window.removeEventListener('shop-changed', this.on);
+  }
+  renderVals() {
+    const items = JSON.parse(localStorage.getItem('shop_items') || '[]');
+    const count = items.reduce((a, x) => a + x.qty, 0);
+    return { count, hasCount: count > 0, total: '£' + items.reduce((a, x) => a + x.qty * x.price, 0), lines: items.map((x) => x.qty + ' × £' + x.price) };
+  }
+}
+</script>
+</body>
+</html>

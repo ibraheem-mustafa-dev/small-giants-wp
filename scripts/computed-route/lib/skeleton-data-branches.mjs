@@ -41,6 +41,8 @@ import { SERVED_ROOT } from './key-space.mjs';
 import { loadPieces, readsDataBranches } from './template-pieces.mjs';
 import { orderStateOf, originsOf, referencesIn, statePathOf, topValues } from './template-piece-order-read.mjs';
 import { settleAnimations } from '../../parity/lib/devtools.mjs';
+import { tplKeyOf } from '../../parity/lib/collect.mjs';
+import { basketControlsInPage, BASKET_CONTROL, drawnByBasket, fillBasket } from './ledger-cart.mjs';
 
 const DEPTH = 8;
 const SKIP = new Set( [ 'loc', 'start', 'end', 'extra', 'leadingComments', 'trailingComments', 'innerComments', 'range' ] );
@@ -295,4 +297,30 @@ export async function addDataBranches( { page, res, collect, args, branches, w, 
 	const before = res.records.length;
 	res.records = await readDataBranches( { page, branches: branches.list, hosts: branches.hosts, read, base: res.records, log, ...( settle ? { settle } : {} ) } );
 	log( `inventory ${ w }px data branches: ${ branches.list.length } read, ${ res.records.length - before } elements added` );
+}
+
+// The filled basket beside the forced branches: a surface that holds a basket control (a header, a bar, a menu) is read
+// again once the basket holds an item, and what the control draws only then (lib/ledger-cart.mjs::drawnByBasket) joins the
+// records, each marked `branch: { basket: 'filled' }` (lib/fill-data-branches.mjs fills the basket for Fill's read). No
+// shop, key or name is assumed: the control and the add control are found by their names, and a press that changes nothing
+// leaves the surface read with an empty basket, which the log says. `filled`: the basket already holds the item (a page
+// read at a second width). read(): the reader's records now. Returns { records, holds, filled }.
+export async function addFilledBasket( { page, records, root, read, w, filled = false, beforePress = async () => {}, log = () => {}, settle = () => settleAnimations( page, { floor: 700, cap: 3000 } ) } ) {
+	const control = await page.evaluate( basketControlsInPage, [ root, BASKET_CONTROL, tplKeyOf.toString() ] );
+	if ( ! control ) {
+		return { records, holds: false, filled };
+	}
+	let keys = control.keys;
+	if ( ! filled ) {
+		await beforePress();
+		const got = await fillBasket( page, { root, settle, keyOf: tplKeyOf.toString() } );
+		if ( ! got.filled ) {
+			log( `inventory ${ w }px: the surface holds a basket control and no add control on this page changes it (${ got.tried?.join( ', ' ) || 'none found' }), so it is read with an empty basket only` );
+			return { records, holds: true, filled: false };
+		}
+		keys = got.keys;
+	}
+	const drawn = drawnByBasket( records, await read(), keys );
+	drawn.length && log( `inventory ${ w }px filled basket: ${ drawn.length } elements added` );
+	return { records: drawn.length ? mergeDataReads( records, [ { branch: { basket: 'filled' }, records: drawn } ] ) : records, holds: true, filled: true };
 }

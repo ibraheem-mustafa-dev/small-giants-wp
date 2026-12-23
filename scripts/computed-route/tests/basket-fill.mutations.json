@@ -1,0 +1,10 @@
+[
+	{ "file": "lib/ledger-cart.mjs", "find": "if ( after && after.drawn !== before.drawn ) {", "replace": "if ( after ) {", "why": "a press that changes nothing counts as filling the basket" },
+	{ "file": "lib/ledger-cart.mjs", "find": "holders.has( r.parentKey ) || kept.has( r.parentKey ) || inControl( r ) )", "replace": "true )", "why": "everything a filled basket draws is taken, its lines too" },
+	{ "file": "lib/ledger-cart.mjs", "find": "const holders = new Set( [ ...controls, ...controls.map( ( k ) => byKey.get( k )?.parentKey ).filter( Boolean ) ] );", "replace": "const holders = new Set( controls );", "why": "what sits beside the control is missed" },
+	{ "file": "lib/fill-data-branches.mjs", "find": "basket ||= 'filled' === b?.basket;", "replace": "basket ||= false;", "why": "Fill reads a marked surface with an empty basket" },
+	{ "file": "lib/skeleton-inventory.mjs", "find": "res.records = ( await addFilledBasket( { page, records: res.records, root, read: records, w, log } ) ).records;", "replace": "void records;", "why": "the reader's own browser never fills the basket" },
+	{ "file": "lib/skeleton-inventory.mjs", "find": "await readFilledOnPage( { page, runs, root, settleAt, height, uaPadding, log } );", "replace": "", "why": "a caller's page is never read filled" },
+	{ "file": "lib/skeleton-inventory.mjs", "find": "window[ name ].clear();", "replace": "", "why": "a caller's page keeps the item in its basket" },
+	{ "file": "lib/skeleton-inventory.mjs", "find": "if ( stored ) {", "replace": "if ( filled ) {", "why": "a press that fills nothing is left standing on a caller's page" }
+]

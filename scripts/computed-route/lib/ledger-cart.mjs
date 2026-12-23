@@ -126,3 +126,75 @@ export async function mockCartOn( page, n, { later = false } = {} ) {
 		body = JSON.stringify( cartMock( n ) );
 	};
 }
+
+// What a basket control draws only once the basket holds items (a count badge, a total beside it) is not on the page of a
+// draft read at rest. The basket is filled as a visitor fills it, by pressing the page's own add control; a press counts
+// only when the control's name, words or elements change.
+
+// In-page: the shown basket controls in `root` (a selector; null: the whole page): { keys (keySource's key of each), drawn
+// (what they show) }, or null when there is none.
+export function basketControlsInPage( [ root, pattern, keySource ] ) {
+	const top = root ? document.querySelector( root ) : document.body;
+	const re = new RegExp( pattern, 'i' );
+	const words = ( e ) => e.textContent.replace( /\s+/g, ' ' ).trim();
+	const controls = top ? [ top, ...top.querySelectorAll( '*' ) ].filter( ( e ) => e.matches( 'button, a[href], [role=button]' ) && e.getClientRects().length && re.test( ( e.getAttribute( 'aria-label' ) || e.textContent ).replace( /\s+/g, ' ' ).trim() ) ) : [];
+	// eslint-disable-next-line no-new-func
+	const keyOf = keySource ? new Function( `return ( ${ keySource } )` )() : null;
+	return controls.length ? { keys: keyOf ? controls.map( ( e ) => keyOf( e ) ) : [], drawn: controls.map( ( e ) => `${ e.getAttribute( 'aria-label' ) ?? '' }|${ words( e ) }|${ e.querySelectorAll( '*' ).length }` ).join( '\n' ) } : null;
+}
+
+// In-page: clicks the `n`th shown add control (those naming the basket first) and returns its name; null past the last.
+export function pressAddInPage( [ pattern, n ] ) {
+	const re = new RegExp( pattern, 'i' );
+	const name = ( e ) => ( e.getAttribute( 'aria-label' ) || e.textContent ).replace( /\s+/g, ' ' ).trim();
+	const basket = ( e ) => Number( /\b(?:basket|bag|cart)\b/i.test( name( e ) ) );
+	const found = [ ...document.querySelectorAll( 'button, [role=button]' ) ].filter( ( e ) => e.getClientRects().length && re.test( name( e ) ) ).sort( ( a, b ) => basket( b ) - basket( a ) );
+	if ( ! found[ n ] ) {
+		return null;
+	}
+	found[ n ].click();
+	return name( found[ n ] );
+}
+
+// Fills the draft's basket on an open page: { holds: false } when `root` holds no basket control; else { holds: true,
+// filled, keys (the controls' keys), by | tried }. settle(): waits for the page after a press.
+export async function fillBasket( page, { root = null, settle, keyOf = null, tries = 5 } ) {
+	const control = () => page.evaluate( basketControlsInPage, [ root, BASKET_CONTROL, keyOf ] );
+	const before = await control();
+	if ( ! before ) {
+		return { holds: false };
+	}
+	const tried = [];
+	for ( let n = 0; n < tries; n++ ) {
+		const name = await page.evaluate( pressAddInPage, [ ADD_CONTROL, n ] );
+		if ( null === name ) {
+			break;
+		}
+		tried.push( name );
+		await settle();
+		const after = await control();
+		if ( after && after.drawn !== before.drawn ) {
+			return { holds: true, filled: true, by: name, keys: after.keys };
+		}
+	}
+	return { holds: true, filled: false, keys: before.keys, tried };
+}
+
+// The inventory records of a filled read that the basket draws: those `base` lacks that sit in a basket control or beside
+// it, with everything under them. A filled basket also changes what a working block draws itself (the basket's lines), so
+// nothing further from the control is taken. `controls`: the controls' record keys.
+export function drawnByBasket( base, filled, controls ) {
+	const have = new Set( base.map( ( r ) => r.key ) );
+	const byKey = new Map( filled.map( ( r ) => [ r.key, r ] ) );
+	const holders = new Set( [ ...controls, ...controls.map( ( k ) => byKey.get( k )?.parentKey ).filter( Boolean ) ] );
+	const inControl = ( r ) => {
+		for ( let x = r; x; x = byKey.get( x.parentKey ) ) {
+			if ( controls.includes( x.parentKey ) ) {
+				return true;
+			}
+		}
+		return false;
+	};
+	const kept = new Set();
+	return filled.filter( ( r ) => ! have.has( r.key ) && ( holders.has( r.parentKey ) || kept.has( r.parentKey ) || inControl( r ) ) && kept.add( r.key ) );
+}

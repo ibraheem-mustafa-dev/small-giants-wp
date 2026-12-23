@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<dc-import name="SiteHeader"></dc-import>
+<main>
+  <button type="button" onClick="{{ addPrescription }}">Add your prescription</button>
+  <button type="button" onClick="{{ addTrio }}">Add a Trio · £5</button>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      addPrescription: () => {},
+      addTrio: () => {
+        localStorage.setItem('shop_items', JSON.stringify([ { qty: 2, price: 5 } ]));
+        window.dispatchEvent(new Event('shop-changed'));
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

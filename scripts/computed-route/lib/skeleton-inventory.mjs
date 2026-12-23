@@ -10,7 +10,7 @@ import { loadChromium } from './fill-read.mjs';
 import { applyStateRoute } from './state-route.mjs';
 import { discoverReveals, readReveals } from './skeleton-reveal.mjs';
 import { readProductTexts } from './skeleton-product-texts.mjs';
-import { addDataBranches } from './skeleton-data-branches.mjs';
+import { addDataBranches, addFilledBasket } from './skeleton-data-branches.mjs';
 import { recId } from './reveal-merge.mjs';
 import { clockDriven } from './harness-evaluate.mjs';
 import { ALL_TEXT_CAP } from './skeleton-model.mjs';
@@ -564,7 +564,65 @@ async function readOnPage( { page, url, root, shotsDir, log, settle: settleAt, s
 		await addDataBranches( { page, res, collect, args, branches, w, log } );
 		await measureUaPadding( page, res.records, uaPadding );
 	}
+	await readFilledOnPage( { page, runs, root, settleAt, height, uaPadding, log } );
 	return summarise( { runs, shots, skipped, url: url ?? page.url(), root, uaPadding } );
+}
+
+// The reader's records of the root on the page as it stands (a filled basket's read).
+async function recordsNow( page, args, w ) {
+	await page.evaluate( () => document.querySelectorAll( '[data-inv-i]' ).forEach( ( e ) => e.removeAttribute( 'data-inv-i' ) ) );
+	const res = await page.evaluate( collect, args );
+	if ( res.error ) {
+		throw new Error( `${ res.error } with a filled basket at ${ w }px` );
+	}
+	return res.records;
+}
+
+// The filled basket on a caller's page, after every width is read empty (a basket stays filled across a resize, so it is
+// filled last): each width's records gain what the basket control draws, then the storage is put back and the page loaded
+// again, so no later surface is read with the item in the basket.
+async function readFilledOnPage( { page, runs, root, settleAt, height, uaPadding, log } ) {
+	// Taken before the first press only: a page with no basket control is left alone (one with no origin has no storage to read).
+	let stored = null;
+	const keep = async () => {
+		stored ??= await page.evaluate( () => {
+			try {
+				return [ { ...window.localStorage }, { ...window.sessionStorage } ];
+			} catch ( e ) {
+				return [ null, null ];
+			}
+		} );
+	};
+	let filled = false;
+	for ( const w of INVENTORY_WIDTHS ) {
+		await page.setViewportSize( { width: w, height } );
+		await settleAt( page, w );
+		const args = [ root, tplKeyOf.toString(), ATTRS, tplLineOf.toString(), null, holdsOtherRoot.toString(), ALL_TEXT_CAP, codeItemsOf.toString(), RESOLVED, PAINT_INITIAL, NOT_DRAFT_DATA.source, PAINT_CURRENT_COLOUR, svgMarkupOf.toString() ];
+		const got = await addFilledBasket( { page, records: runs[ w ].records, root, read: () => recordsNow( page, args, w ), w, filled, beforePress: keep, log, settle: () => settleAt( page, w ) } );
+		if ( ! got.holds && ! filled ) {
+			continue;
+		}
+		await measureUaPadding( page, got.records, uaPadding );
+		runs[ w ].records = got.records;
+		filled ||= got.filled;
+		// A press that filled nothing is not pressed again at the next width.
+		if ( ! filled ) {
+			break;
+		}
+	}
+	// Any press may have changed the page (an add control that opens a dialog fills nothing), so it is put back either way.
+	if ( stored ) {
+		await page.evaluate( ( [ local, session ] ) => {
+			for ( const [ name, saved ] of [ [ 'localStorage', local ], [ 'sessionStorage', session ] ] ) {
+				if ( saved ) {
+					window[ name ].clear();
+					Object.entries( saved ).forEach( ( [ k, v ] ) => window[ name ].setItem( k, v ) );
+				}
+			}
+		}, stored );
+		await page.reload( { waitUntil: 'load' } );
+		await settleAt( page, INVENTORY_WIDTHS.at( -1 ) );
+	}
 }
 
 // Reads the draft at every width and returns { generated, source, root, keyFormat, checks, elements }. Screenshots go to
@@ -605,6 +663,8 @@ export async function readInventory( { url, root, shotsDir, log = () => {}, page
 			const states = await addReveals( { page, res, args, reveal, w, log } );
 			await addProductTexts( { page, res, args, productTexts, states, w, log } );
 			await addDataBranches( { page, res, collect, args, branches, w, log } );
+			const records = () => recordsNow( page, args, w );
+			res.records = ( await addFilledBasket( { page, records: res.records, root, read: records, w, log } ) ).records;
 			await measureUaPadding( page, res.records, uaPadding );
 			await ctx.close();
 		}
