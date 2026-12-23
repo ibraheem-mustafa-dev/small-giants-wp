@@ -207,6 +207,10 @@ export async function byWidth( widths, read ) {
 	return Object.fromEntries( await Promise.all( widths.map( async ( width ) => [ width, await read( width ) ] ) ) );
 }
 
+// The draft read and the live read of the same things, side by side: each opens pages of its own on its own site, and one after
+// the other they are most of an applier's time.
+export const bothSides = ( draft, live ) => Promise.all( [ draft(), live() ] );
+
 // One side of a surface at one width. A draft that has not rendered is opened again: its runtime loads from the network.
 // `extras` ({ hover: [ keys ], probes: [ keys ] }, lib/apply-hover.mjs::extrasOf) adds a real-pointer hover read and a form probe at 1440.
 export async function readSurface( { browser, surface, side, width, props, extras = null, clock = null } ) {

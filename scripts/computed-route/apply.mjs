@@ -45,7 +45,7 @@ import { loadDraftSource } from './lib/apply-intent.mjs';
 import { loadPanelGap } from './lib/apply-panel-gap.mjs';
 import { extrasOf, motionClose, motionNear, motionOf } from './lib/apply-hover.mjs';
 import { numeric } from './lib/apply-motion-default.mjs';
-import { CLOSED_CLOCK, byWidth, readSurface } from './lib/apply-read.mjs';
+import { CLOSED_CLOCK, bothSides, byWidth, readSurface } from './lib/apply-read.mjs';
 import { recordIndexFor } from './lib/apply-records.mjs';
 import { loadSkeleton, panelIds } from './lib/apply-skeleton.mjs';
 import { motionTools } from './lib/apply-drawer-core.mjs';
@@ -150,8 +150,10 @@ async function closedReads( { browser, surface, props, wanted } ) {
 	if ( ! wanted ) {
 		return null;
 	}
-	const draft = await readSurface( { browser, surface, side: 'draft', width: 1440, props, clock: CLOSED_CLOCK } );
-	const live = await readSurface( { browser, surface, side: 'live', width: 1440, props, clock: CLOSED_CLOCK } );
+	const [ draft, live ] = await bothSides(
+		() => readSurface( { browser, surface, side: 'draft', width: 1440, props, clock: CLOSED_CLOCK } ),
+		() => readSurface( { browser, surface, side: 'live', width: 1440, props, clock: CLOSED_CLOCK } )
+	);
 	return { draft: draft.facts, live: live.facts, animate: draft.animate };
 }
 
@@ -440,8 +442,10 @@ async function main() {
 		const readAndDecide = async ( surface ) => {
 			const recordsIndex = indexOf( surface );
 			const extras = extrasOf( { surface, saved: blocks[ surface.postId ]?.blocks, recordsIndex, db } );
-			const drafts = await draftReads( { browser, surface, widths, props, extras, cache: tmp, fresh: has( '--fresh' ) } );
-			const lives = await liveReads( { browser, surface, widths, props, extras } );
+			const [ drafts, lives ] = await bothSides(
+				() => draftReads( { browser, surface, widths, props, extras, cache: tmp, fresh: has( '--fresh' ) } ),
+				() => liveReads( { browser, surface, widths, props, extras } )
+			);
 			const closed = await closedReads( { browser, surface, props, wanted: families.some( ( f ) => f.closedClock?.( { saved: blocks[ surface.postId ]?.blocks ?? {} } ) ) } );
 			const { rows, ops: decided } = decideSurface( { surface, drafts, lives, blocks, families, ledger, db, records, recordsIndex, calFor, clientData, closed, skeleton, snapshot, links, rawSnapshot, template } );
 			const saved = blocks[ surface.postId ]?.blocks ?? {};
@@ -452,8 +456,10 @@ async function main() {
 			added.forEach( ( t ) => console.log( `${ surface.name }: position ${ t.tpl } -> ${ t.ref } (overlap ${ t.overlap }, inside ${ t.nearest_tpl })` ) );
 			if ( added.length ) {
 				const second = { ...surface, pairs: added, coverage: false };
-				const d2 = await draftReads( { browser, surface: second, widths, props, extras: extrasOf( { surface: second, saved, recordsIndex, db } ), cache: tmp, fresh: has( '--fresh' ) } );
-				const l2 = await liveReads( { browser, surface: second, widths, props, extras: extrasOf( { surface: second, saved, recordsIndex, db } ) } );
+				const [ d2, l2 ] = await bothSides(
+					() => draftReads( { browser, surface: second, widths, props, extras: extrasOf( { surface: second, saved, recordsIndex, db } ), cache: tmp, fresh: has( '--fresh' ) } ),
+					() => liveReads( { browser, surface: second, widths, props, extras: extrasOf( { surface: second, saved, recordsIndex, db } ) } )
+				);
 				const again = decideSurface( { surface: second, drafts: d2, lives: l2, blocks, families, ledger, db, records, recordsIndex, calFor, clientData, closed, skeleton, snapshot, links, rawSnapshot, template } );
 				rows.push( ...again.rows );
 				decided.push( ...again.ops );

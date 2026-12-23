@@ -5,6 +5,7 @@
 // A block the origin file holds (`held`: a set of refs) has its draft element too, even when no pair reads it now (a refused pair):
 // no other element is attached to it by position.
 // The pass runs after the first read and returns extra targets for a second decide pass; every match is logged.
+import { bothSides } from './apply-read.mjs';
 import { overlap, positionMatch } from './apply-skeleton.mjs';
 
 const WIDTH = 1440;
@@ -53,8 +54,10 @@ export async function positionTargets( { surface, saved, recordsIndex, readFacts
 	if ( ! ids.length ) {
 		return [];
 	}
-	const draftFacts = await readFacts( 'draft', [ ...surface.pairs.map( ( p ) => ( { key: p.key ?? p.ref, tpl: p.tpl } ) ), ...ids.map( ( id ) => ( { key: `pos~${ id }`, tpl: `Root/${ id }#0` } ) ) ] );
-	const liveFacts = await readFacts( 'live', Object.keys( saved ).map( ( ref ) => ( { key: ref, ref } ) ) );
+	const [ draftFacts, liveFacts ] = await bothSides(
+		() => readFacts( 'draft', [ ...surface.pairs.map( ( p ) => ( { key: p.key ?? p.ref, tpl: p.tpl } ) ), ...ids.map( ( id ) => ( { key: `pos~${ id }`, tpl: `Root/${ id }#0` } ) ) ] ),
+		() => readFacts( 'live', Object.keys( saved ).map( ( ref ) => ( { key: ref, ref } ) ) )
+	);
 	const held = new Set( Object.entries( surface.origin ?? {} ).filter( ( [ , row ] ) => row?.tpl ).map( ( [ ref ] ) => ref ) );
 	return matchByPosition( { ids, draftFacts, liveFacts, pairs: surface.pairs, saved, held } ).map( ( m ) => ( {
 		key: `${ m.ref }@${ m.id }`,

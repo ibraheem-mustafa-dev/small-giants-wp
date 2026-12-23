@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/apply-read.mjs",
+		"find": "export const bothSides = ( draft, live ) => Promise.all( [ draft(), live() ] );",
+		"replace": "export const bothSides = async ( draft, live ) => [ await draft(), await live() ];",
+		"why": "the live read waits for the draft read, so an applier's reads are a chain again"
+	},
+	{
+		"file": "lib/apply-position.mjs",
+		"find": "const [ draftFacts, liveFacts ] = await bothSides(",
+		"replace": "const [ draftFacts, liveFacts ] = await ( async ( d, l ) => [ await d(), await l() ] )(",
+		"why": "position matching reads one side after the other"
+	},
+	{
+		"file": "apply.mjs",
+		"find": "const [ drafts, lives ] = await bothSides(",
+		"replace": "const [ drafts, lives ] = await ( async ( d, l ) => [ await d(), await l() ] )(",
+		"why": "the applier's main reads are a chain again"
+	}
+]
