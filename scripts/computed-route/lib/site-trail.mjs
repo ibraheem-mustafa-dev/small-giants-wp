@@ -259,6 +259,12 @@ export function planSiteTrail( { recorded, surfaces, rows, snapshot = null, addr
 			continue;
 		}
 		const values = held( trails, ( t ) => t.attributes[ key ] );
+		// A hover colour that is the section's own on most pages follows the section: the part leaves it unset, so a page whose
+		// section has another text colour is not hovered in the first pages' one. A page's meta holds no hover colour.
+		if ( COLOURS.includes( key ) && ! REST_COLOURS.includes( key ) && trails.filter( ( [ , t ] ) => isSection( t, t.attributes[ key ] ) ).length * 2 > trails.length ) {
+			disagreements.push( { setting: key, chosen: 'each page keeps its section\'s own colour', values } );
+			continue;
+		}
 		if ( 1 === values.length ) {
 			part[ key ] = values[ 0 ].value;
 			continue;
@@ -311,7 +317,10 @@ export const partTree = ( plan ) => [ { name: plan.block, attributes: plan.part,
 
 // The writes Solve asked of the site's one look, across the surfaces that compared it (`asks`: { surface: [ { attr, value } ] },
 // a surface that asks nothing listed with none). A write every one of at least two surfaces asks, at one value, goes to the part;
-// any other is reported. { apply: { attr: value }, report: [ { attr, value, surfaces } ] }.
+// any other is reported. { apply: { attr: value }, report: [ { attr, value, surfaces } ] }. The part's margin is the space the
+// draft leaves under its trail, which Fill reads from the boxes (a parent's gap included), so a computed margin asks nothing of
+// it: those writes are only reported.
+const FILL_HOLDS = [ 'margin' ];
 export function mergeAsks( asks ) {
 	const compared = Object.keys( asks );
 	const by = new Map();
@@ -323,7 +332,7 @@ export function mergeAsks( asks ) {
 	}
 	const out = { apply: {}, report: [] };
 	for ( const ask of by.values() ) {
-		if ( compared.length > 1 && ask.surfaces.length === compared.length && ! PAGE_KEYS.includes( ask.attr ) ) {
+		if ( compared.length > 1 && ask.surfaces.length === compared.length && ! PAGE_KEYS.includes( ask.attr ) && ! FILL_HOLDS.includes( ask.attr ) ) {
 			out.apply[ ask.attr ] = ask.value;
 		} else {
 			out.report.push( ask );

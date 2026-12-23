@@ -171,6 +171,19 @@ test( 'a colour of its own goes to the part, or to the page where pages differ, 
 	assert.equal( all.part.linkColourHover, 'moss', 'a placed block keeps its link colour on hover' );
 } );
 
+test( 'MUST FAIL: a hover colour that is the section\'s own on most pages is left unset, and the pages that differ are reported', () => {
+	// The white section's page holds the other sections' text colour as its hover colour: written to the part, its trail would
+	// turn that colour under the pointer.
+	const white = { linkColour: 'paper', linkColourHover: 'ink', sgsCustomCss: '& { color: var(--wp--preset--color--paper); }' };
+	const recorded = { sheds: rec( 'r1', look( { linkColourHover: 'ink' } ) ), potting: rec( 'r2', look( { linkColourHover: 'ink' } ) ), fences: rec( 'r3', look( white ), 'paper' ) };
+	const plan = planSiteTrail( { recorded, surfaces: {}, rows: ROWS, snapshot: SNAPSHOT, address } );
+	assert.equal( plan.part.linkColourHover, undefined );
+	assert.deepEqual( plan.disagreements.filter( ( d ) => 'linkColourHover' === d.setting ).map( ( d ) => d.chosen ), [ 'each page keeps its section\'s own colour' ] );
+	// Negative control: a hover colour no section holds is the trail's own.
+	const own = planSiteTrail( { recorded: { sheds: rec( 'r1', look( { linkColourHover: 'moss' } ) ), potting: rec( 'r2', look( { linkColourHover: 'moss' } ) ) }, surfaces: {}, rows: ROWS, snapshot: SNAPSHOT, address } );
+	assert.equal( own.part.linkColourHover, 'moss' );
+} );
+
 test( 'a template surface speaks for the posts with no record of their own, and its ref rides on the post it is walked at', () => {
 	const surfaces = { 'template-single': { copy: { from: 'fill' }, target: { template: 'single' } } };
 	const recorded = { 'template-single': rec( 't1', look( { middleCrumbLabel: 'News', middleCrumbUrl: '/news/', currentCrumbLabel: 'Article' } ) ), 'news-one': rec( 'p1', look( { currentCrumbLabel: 'News one' } ) ) };
@@ -275,6 +288,10 @@ test( 'MUST FAIL: the part takes only what every compared page asks, at one valu
 	assert.deepEqual( some.report, [ { attr: 'fontSize', value: 14, surfaces: [ 'a' ] } ] );
 	assert.deepEqual( mergeAsks( { a: [ { attr: 'fontSize', value: 14 } ] } ).apply, {}, 'one page is never every page' );
 	assert.deepEqual( mergeAsks( { a: [ { attr: 'currentCrumbLabel', value: 'x' } ], b: [ { attr: 'currentCrumbLabel', value: 'x' } ] } ).apply, {} );
+	// The draft spaces its trail with its parent's gap, so its computed margin is 0: the space under it is Fill's alone.
+	const flat = { attr: 'margin', value: { desktop: { bottom: '0px' } } };
+	const spaced = mergeAsks( { a: [ flat ], b: [ flat ] } );
+	assert.deepEqual( [ spaced.apply, spaced.report.length ], [ {}, 1 ] );
 } );
 
 test( 'the asks a run saved are joined into the record\'s part, and older ones are not', () => {

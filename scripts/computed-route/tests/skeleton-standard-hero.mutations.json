@@ -1,6 +1,5 @@
 [
-	{ "file": "lib/skeleton-standard-band.mjs", "find": "const at = `${ Math.round( cap + sides( hero, w ) ) }px`;", "replace": "const at = `${ Math.round( cap ) }px`;", "why": "the band leaves out the side padding it carries" },
-	{ "file": "lib/skeleton-standard-band.mjs", "find": "if ( TIERS.some( ( [ , w ] ) => sides( x, w ) > 0 ) ) {", "replace": "if ( false ) {", "why": "a padded box between is summed wrongly" },
-	{ "file": "lib/skeleton-hero-background.mjs", "find": "if ( Math.abs( above ) > 2 || below <= 2 ) {", "replace": "if ( below <= 2 ) {", "why": "centred content is aligned top" },
-	{"file": "lib/skeleton-paint-conservation.mjs", "find": "if ( readAtRest.has( sameElement( e ) ) ) {", "replace": "if ( false ) {", "why": "a state that shows a recorded wrapper again lists it unread"}
+	{"file": "lib/skeleton-standard-band.mjs", "find": "const at = `${ Math.round( cap + sides( hero, w ) ) }px`;", "replace": "const at = `${ Math.round( cap ) }px`;", "why": "the band leaves out the side padding it carries"},
+	{"file": "lib/skeleton-standard-band.mjs", "find": "if ( TIERS.some( ( [ , w ] ) => sides( x, w ) > 0 ) ) {", "replace": "if ( false ) {", "why": "a padded box between is summed wrongly"},
+	{"file": "lib/skeleton-hero-background.mjs", "find": "if ( Math.abs( above ) > 2 || below <= 2 ) {", "replace": "if ( below <= 2 ) {", "why": "centred content is aligned top"}
 ]

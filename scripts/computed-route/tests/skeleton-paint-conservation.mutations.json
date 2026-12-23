@@ -613,7 +613,7 @@
 	},
 	{
 		"file": "lib/skeleton-paint-conservation.mjs",
-		"find": "\t\tif ( shownIn ) {\n\t\t\tlistRow( e, looks, 'state-only', null, shownIn );\n\t\t\treturn;\n\t\t}\n",
+		"find": "\t\t\tlistRow( e, looks, 'state-only', null, shownIn );\n\t\t\treturn;\n",
 		"replace": "",
 		"why": "a state element takes the proposal row of the opening element with its key"
 	},
@@ -784,5 +784,6 @@
 		"find": "true === n.draftSlotsOnly && ! n.draftRef && Object.values",
 		"replace": "true === n.draftSlotsOnly && Object.values",
 		"why": "a node with a draftRef is indexed as a slots-only node"
-	}
+	},
+	{"file": "lib/skeleton-paint-conservation.mjs", "find": "if ( readAtRest.has( sameElement( e ) ) ) {", "replace": "if ( false ) {", "why": "a state that shows a recorded wrapper again lists it unread"}
 ]

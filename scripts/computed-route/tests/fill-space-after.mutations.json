@@ -1,7 +1,7 @@
 [
 	{"file": "lib/fill-space-after.mjs", "find": "\t\t\t\town.styles[ 'margin-bottom' ] = `${ gap }px`;\n", "replace": "", "why": "the wrapper's top margin would be read and dropped, so the breadcrumbs keep no space after them (IN-095, IN-109)"},
 	{"file": "lib/fill-space-after.mjs", "find": "declared && ( declared[ 'margin-bottom' ] = `${ gap }px` );", "replace": "", "why": "the code-first read would still say the block declares no bottom margin"},
-	{"file": "lib/fill-space-after.mjs", "find": "|| ( ! trail && px( wrapper.styles?.[ 'margin-top' ] ) <= PX_TOL ) ) {", "replace": ") ) {", "why": "a width the wrapper adds no top margin at would take a parent's gap as the block's margin"},
+	{"file": "lib/fill-space-after.mjs", "find": "|| ( ! trail && px( wrapper.styles?.[ 'margin-top' ] ) <= PX_TOL ) ) {", "replace": ") {", "why": "a width the wrapper adds no top margin at would take a parent's gap as the block's margin"},
 	{"file": "lib/fill-space-after.mjs", "find": "return gap > px( own.styles?.[ 'margin-bottom' ] ) + PX_TOL ? gap : null;", "replace": "return gap;", "why": "a block whose own margin already gives the space would be folded and lose its sweep"},
 	{"file": "lib/fill-space-after.mjs", "find": "if ( ! drawn( own ) || ! drawn( wrapper ) ||", "replace": "if ( ! own || ! wrapper ||", "why": "a box not read or out of the flow would be measured"},
 	{"file": "lib/fill-space-after.mjs", "find": "\t\trec.targets = rec.targets.filter( ( t ) => SPACE_AFTER_SLOT !== t.slot );\n", "replace": "", "why": "the wrapper target would reach the resolver as an unmapped element"},
