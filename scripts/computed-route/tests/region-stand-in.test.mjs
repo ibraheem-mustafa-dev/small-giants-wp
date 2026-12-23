@@ -26,7 +26,7 @@ async function collect( jobs, dom ) {
 	globalThis.document = { createElement: () => ( { getContext: () => ( {} ), remove: () => {} } ), head: { appendChild: () => {} }, documentElement: { getBoundingClientRect: () => ( {} ) } };
 	globalThis.__standInDom = dom.byTpl;
 	try {
-		return await collectMany( [ jobs, '() => ( { missing: true } )', '( f ) => globalThis.__standInDom[ f.tpl ] || null', '', [], null, 'data-fill-scope' ] );
+		return await collectMany( [ jobs, '() => ( { missing: true } )', '( f ) => globalThis.__standInDom[ f.tpl ] || null', 'const layoutElement = ( e ) => e;', [], null, 'data-fill-scope' ] );
 	} finally {
 		globalThis.document = saved;
 		delete globalThis.__standInDom;

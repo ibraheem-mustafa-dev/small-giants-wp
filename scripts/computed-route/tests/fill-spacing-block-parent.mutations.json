@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/fill-resolve-state.mjs",
-		"find": "spacingOwnership( rects, { unmeasured, gapPaints, declared:",
-		"replace": "spacingOwnership( rects, { unmeasured, declared:",
+		"find": "spacingOwnership( boxes, { unmeasured, gapPaints, declared:",
+		"replace": "spacingOwnership( boxes, { unmeasured, declared:",
 		"why": "the parent's layout would never be asked, so its gap is decided and then dropped"
 	},
 	{

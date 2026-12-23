@@ -13,8 +13,8 @@
  },
  {
 	"file": "lib/guard.mjs",
-	"find": "for ( const [ ref, t ] of [ ...trials ].filter( ( [ , x ] ) => x.setting ) ) {",
-	"replace": "for ( const [ ref, t ] of [ ...trials ] ) {",
+	"find": "[ ...trials ].filter( ( [ , x ] ) => x.setting ).map(",
+	"replace": "[ ...trials ].map(",
 	"why": "a remembered record with no open trial would be settled as if it held one"
  },
  {

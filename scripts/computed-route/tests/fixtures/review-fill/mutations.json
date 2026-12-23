@@ -91,19 +91,19 @@
 	},
 	{
 		"file": "lib/ledger.mjs",
-		"find": "! all.some( ( x ) => same( x, e ) )",
+		"find": "! all.some( ( x ) => sameEntry( x, e ) )",
 		"replace": "true",
 		"why": "a snap would be added every run"
 	},
 	{
 		"file": "lib/ledger.mjs",
-		"find": "a.node === b.node && a.property",
-		"replace": "a.property",
+		"find": "[ scope, node, state,",
+		"replace": "[ scope, state,",
 		"why": "a snap on another node would be dropped"
 	},
 	{
 		"file": "fill.mjs",
-		"find": "addEntries( ledgerFile, gates.ledger );",
+		"find": "divergenceLedger.add( gates.ledger );",
 		"replace": "",
 		"why": "the snaps would not reach the ledger"
 	},

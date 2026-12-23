@@ -133,14 +133,14 @@
 	},
 	{
 		"file": "../parity/draft-live-walk.mjs",
-		"find": "atOrigin( cached[ cacheKey( width ) ], origins.draft ) :",
-		"replace": "cached[ cacheKey( width ) ] :",
+		"find": "saved ? atOrigin( saved, origins.draft ) : null",
+		"replace": "saved ? saved : null",
 		"why": "the walker reads the kept walk without moving it to this run's draft port"
 	},
 	{
 		"file": "../parity/draft-live-walk.mjs",
-		"find": "'draft', width ), origin: origins.draft };",
-		"replace": "'draft', width ) };",
+		"find": "{ board, lanes } ), origin: origins.draft };",
+		"replace": "{ board, lanes } ) };",
 		"why": "a walk is kept without the address it was read at, so a later run cannot move it"
 	}
 ]
