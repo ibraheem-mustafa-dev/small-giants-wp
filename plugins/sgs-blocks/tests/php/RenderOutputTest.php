@@ -76,13 +76,144 @@ class RenderOutputTest extends TestCase {
     // ── Helpers ───────────────────────────────────────────────────────────────
 
     /**
-     * Run `php -l` on a file and return the output.
+     * The longest argument list one lint process is given (Windows stops a command line at 32,767 characters).
+     */
+    private const LINT_BATCH_CHARS = 20000;
+
+    /**
+     * Lint output of each file already linted, keyed by the path it was linted as.
+     *
+     * @var array<string, string>
+     */
+    private static array $lint_outputs = [];
+
+    /**
+     * Every PHP file the plugin ships and this class lints: each block's render.php, includes/ and the main file.
+     *
+     * @return string[]
+     */
+    private static function lint_targets(): array {
+        $paths = [ SGS_BLOCKS_PLUGIN_DIR . '/sgs-blocks.php' ];
+
+        foreach ( array_keys( self::server_rendered_block_provider() ) as $slug ) {
+            $render = SGS_BLOCKS_PLUGIN_DIR . '/src/blocks/' . $slug . '/render.php';
+            if ( file_exists( $render ) ) {
+                $paths[] = $render;
+            }
+        }
+
+        foreach ( self::includes_php_files() as $file ) {
+            $paths[] = $file;
+        }
+
+        return $paths;
+    }
+
+    /**
+     * Every PHP file under includes/.
+     *
+     * @return string[]
+     */
+    private static function includes_php_files(): array {
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator( SGS_BLOCKS_PLUGIN_DIR . '/includes', FilesystemIterator::SKIP_DOTS )
+        );
+        $files    = [];
+
+        foreach ( $iterator as $file ) {
+            if ( $file->getExtension() === 'php' ) {
+                $files[] = $file->getPathname();
+            }
+        }
+
+        return $files;
+    }
+
+    /**
+     * Run `php -l` in one process on the given files, without a shell between.
+     *
+     * @param string[] $paths Absolute paths.
+     * @return string Everything it printed.
+     */
+    private static function run_lint( array $paths ): string {
+        $process = proc_open(
+            array_merge( [ PHP_BINARY, '-l' ], $paths ),
+            [
+                1 => [ 'pipe', 'w' ],
+                2 => [ 'redirect', 1 ],
+            ],
+            $pipes
+        );
+
+        if ( ! is_resource( $process ) ) {
+            return '';
+        }
+
+        $output = (string) stream_get_contents( $pipes[1] );
+        fclose( $pipes[1] );
+        proc_close( $process );
+
+        return $output;
+    }
+
+    /**
+     * Lint files, many to a process where PHP takes several in one call (8.3 and later), else one each.
+     *
+     * A file passes only on its own "No syntax errors detected in <path>" line. Every file without one (a broken file,
+     * one the process never reached, or any file below PHP 8.3) is linted by itself, so a failure carries its own
+     * message and names its file.
+     *
+     * @param string[] $paths Absolute paths.
+     * @return array<string, string> Lint output by path.
+     */
+    private static function lint_files( array $paths ): array {
+        $outputs = [];
+
+        if ( PHP_VERSION_ID >= 80300 ) {
+            $batches = [];
+            $batch   = 0;
+            $length  = 0;
+            foreach ( $paths as $path ) {
+                if ( $length + strlen( $path ) > self::LINT_BATCH_CHARS ) {
+                    ++$batch;
+                    $length = 0;
+                }
+                $batches[ $batch ][] = $path;
+                $length             += strlen( $path ) + 3;
+            }
+
+            foreach ( $batches as $files ) {
+                $printed = array_flip( preg_split( '/\R/', self::run_lint( $files ) ) );
+                foreach ( $files as $path ) {
+                    $clean = 'No syntax errors detected in ' . $path;
+                    if ( isset( $printed[ $clean ] ) ) {
+                        $outputs[ $path ] = $clean;
+                    }
+                }
+            }
+        }
+
+        foreach ( $paths as $path ) {
+            if ( ! isset( $outputs[ $path ] ) ) {
+                $outputs[ $path ] = self::run_lint( [ $path ] );
+            }
+        }
+
+        return $outputs;
+    }
+
+    /**
+     * The lint output for one file. The first call lints every file this class checks.
      *
      * @param string $path Absolute path to a PHP file.
      * @return string
      */
     private function php_lint( string $path ): string {
-        return shell_exec( 'php -l ' . escapeshellarg( $path ) . ' 2>&1' ) ?? '';
+        if ( ! self::$lint_outputs ) {
+            self::$lint_outputs = self::lint_files( self::lint_targets() );
+        }
+
+        return self::$lint_outputs[ $path ] ?? self::run_lint( [ $path ] );
     }
 
     // ── Tests ─────────────────────────────────────────────────────────────────
@@ -203,21 +334,13 @@ class RenderOutputTest extends TestCase {
             $this->markTestSkipped( 'includes/ directory not found.' );
         }
 
-        $iterator = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator( $includes_dir, FilesystemIterator::SKIP_DOTS )
-        );
-
         $failures = [];
 
-        foreach ( $iterator as $file ) {
-            if ( $file->getExtension() !== 'php' ) {
-                continue;
-            }
-
-            $output = $this->php_lint( $file->getPathname() );
+        foreach ( self::includes_php_files() as $path ) {
+            $output = $this->php_lint( $path );
 
             if ( ! str_contains( $output, 'No syntax errors' ) ) {
-                $failures[] = $file->getPathname() . ': ' . trim( $output );
+                $failures[] = $path . ': ' . trim( $output );
             }
         }
 
@@ -225,6 +348,38 @@ class RenderOutputTest extends TestCase {
             $failures,
             'PHP syntax errors in includes/: ' . PHP_EOL . implode( PHP_EOL, $failures )
         );
+    }
+
+    /**
+     * A broken file among good ones fails, under its own name, and the good ones still pass.
+     */
+    public function test_lint_fails_and_names_a_broken_file(): void {
+        $dir   = sys_get_temp_dir() . '/sgs-lint-' . bin2hex( random_bytes( 6 ) );
+        $files = [
+            'first.php'  => "<?php\necho 1;\n",
+            'broken.php' => "<?php\nfunction (\n",
+            'fatal.php'  => "<?php\nfunction sgs_twice() {}\nfunction sgs_twice() {}\n",
+            'last.php'   => "<?php\necho 2;\n",
+        ];
+        mkdir( $dir );
+        $paths = [];
+        foreach ( $files as $name => $code ) {
+            $paths[ $name ] = $dir . '/' . $name;
+            file_put_contents( $paths[ $name ], $code );
+        }
+
+        $outputs = self::lint_files( array_values( $paths ) );
+
+        array_map( 'unlink', $paths );
+        rmdir( $dir );
+
+        foreach ( [ 'first.php', 'last.php' ] as $good ) {
+            $this->assertStringContainsString( 'No syntax errors', $outputs[ $paths[ $good ] ] );
+        }
+        foreach ( [ 'broken.php', 'fatal.php' ] as $bad ) {
+            $this->assertStringNotContainsString( 'No syntax errors', $outputs[ $paths[ $bad ] ] );
+            $this->assertStringContainsString( $bad, $outputs[ $paths[ $bad ] ] );
+        }
     }
 
     /**
