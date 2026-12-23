@@ -24,6 +24,7 @@ TREE = {
     "theme/sgs-theme/theme.json": "{}",
     "scripts/computed-route/data/decisions.json": "{}",
     "sites/a-client/theme-snapshot.json": "{}",
+    ".githooks/sgs-gates.sh": "# gates",
 }
 
 
@@ -85,6 +86,7 @@ PLANTED = {
     "a PHP file edited": _write("plugins/sgs-blocks/includes/helpers.php", "<?php // two"),
     "a theme file": _write("theme/sgs-theme/theme.json", '{"a": 1}'),
     "a site snapshot": _write("sites/a-client/theme-snapshot.json", '{"a": 1}'),
+    "the commit gate list the tooling catalogue reads": _write(".githooks/sgs-gates.sh", "# other gates"),
     "a route data file": _write("scripts/computed-route/data/decisions.json", '{"a": 1}'),
     "a file it wrote, edited by hand": _write("plugins/sgs-blocks/scripts/consistency/roster.json", "[1]"),
     "a CSV export deleted": lambda world, monkeypatch: (world.csv / "blocks.csv").unlink(),

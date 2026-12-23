@@ -31,3 +31,15 @@ def test_a_new_derivation_reads_a_changed_file_again(tmp_path):
     assert I.source_text(f) == "one"
     I.forget()
     assert I.source_text(f) == "two"
+
+
+def test_a_new_derivation_strips_and_scans_a_changed_script_again(tmp_path):
+    import identity_markup as M  # noqa: PLC0415
+
+    f = tmp_path / "view.js"
+    f.write_text("const one = 1;", encoding="utf-8")
+    assert "one" in M._js_file_code(f)
+    f.write_text("const two = 2;", encoding="utf-8")
+    I.forget()
+    M._js_file_code.cache_clear()  # as Extractor.__init__ does
+    assert "two" in M._js_file_code(f)

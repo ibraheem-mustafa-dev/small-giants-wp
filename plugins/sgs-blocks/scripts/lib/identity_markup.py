@@ -467,7 +467,6 @@ def _line(text: str, pos: int) -> str:
 
 
 @lru_cache(maxsize=None)
-@lru_cache(maxsize=None)
 def _js_file_code(f: Path) -> str:
     return _js_code(I.source_text(f))
 

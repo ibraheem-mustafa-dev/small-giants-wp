@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOTS = ("plugins", "theme", "scripts/computed-route/data")
 # Read or written outside those folders. The package locks stand for the installed Node modules.
-FILES = ("sites/*/theme-snapshot.json", "reports/phase4-*.txt", ".claude/specs/02-SGS-BLOCKS-REFERENCE.md",
+FILES = ("sites/*/theme-snapshot.json", "reports/phase4-*.txt", ".claude/specs/02-SGS-BLOCKS-REFERENCE.md", ".githooks/sgs-gates.sh",
          "plugins/sgs-blocks/node_modules/.package-lock.json", "scripts/computed-route/node_modules/.package-lock.json")
 SKIPPED_FOLDERS = frozenset({"node_modules", "build", "__pycache__", ".pytest_cache"})
 # Files a full run rewrites. Any other file that changes while a run is going leaves no record, so the next run is full.
