@@ -395,7 +395,12 @@
 					},
 					"textColour": {
 						"type": "string",
-						"description": "Per-item text colour override (a palette slug or a colour). Empty falls back to the block-level textColour. The hover colour stays the block's textColourHover.",
+						"description": "Per-item text colour override (a palette slug or a colour). Empty falls back to the block-level textColour.",
+						"role": "colour-text"
+					},
+					"textColourHover": {
+						"type": "string",
+						"description": "Per-item text hover and keyboard-focus colour override (a palette slug or a colour). Empty falls back to the block-level textColourHover.",
 						"role": "colour-text"
 					},
 					"url": {

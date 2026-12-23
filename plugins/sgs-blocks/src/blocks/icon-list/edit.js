@@ -356,10 +356,24 @@ function ItemEditor( { item, fallback, onChange, onRemove } ) {
 			/>
 			<GradientCapableColourControl
 				label={ __( 'Text colour (this item)', 'sgs-blocks' ) }
-				value={ item.textColour || '' }
-				onChange={ ( val ) =>
-					onChange( { ...item, textColour: val ?? '' } )
-				}
+				states={ [
+					{
+						key: 'normal',
+						label: __( 'Normal', 'sgs-blocks' ),
+						value: item.textColour || '',
+						onChange: ( val ) =>
+							onChange( { ...item, textColour: val ?? '' } ),
+						linked: true,
+					},
+					{
+						key: 'hover',
+						label: __( 'Hover', 'sgs-blocks' ),
+						value: item.textColourHover || '',
+						onChange: ( val ) =>
+							onChange( { ...item, textColourHover: val ?? '' } ),
+						linked: true,
+					},
+				] }
 				clearable
 			/>
 			<Button
