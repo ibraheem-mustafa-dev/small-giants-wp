@@ -2340,6 +2340,7 @@
   {
     "id": "setting-record-changed",
     "cmd": "python scripts/lib/setting_record_fast.py --changed --no-proof",
+    "slow_note": "blocks with no saved pass on this machine are each rendered in full (20 to 30 minutes for the whole library); check.py --changed --restamp once, committed, ends it",
     "tier": "fast",
     "added_commit": null,
     "budget_ms": 3000,
