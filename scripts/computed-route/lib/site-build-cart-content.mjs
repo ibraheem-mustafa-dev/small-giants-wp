@@ -20,6 +20,7 @@
 //   - the summary's words and the parts below the totals, and the free-delivery card above the lines (lib/site-build-cart-summary.mjs):
 //     the summary heading, the total line, the checkout button's words, the lines and links under that button as `sgs/commerce-note`s
 //     in the totals block, and one `sgs/free-delivery-bar` in the items column.
+// Every block placed carries the draft element it was read from (`draftKey`, and `draftSlots` for its parts), so Fill reads its look.
 // Found from the structure, never from the words. The look is Fill's (data/part-locators.json surface `cart-gift`). Pure apart from
 // readProducts.
 import fs from 'node:fs';
@@ -182,9 +183,9 @@ export function emptyBasket( { all, link = () => null, gaps = [], L = null, prod
 
 // What the basket draft draws that WooCommerce's Cart blocks do not: { gift: { key, attrs, side } | null, empty: emptyBasket() | null, gaps }. `inventory` is the
 // cart surface's skeleton inventory (which elements are shown), `source` the draft file, `settings` giftSettings().
-export function cartDraft( { inventory, source = null, settings = giftSettings(), link = () => null, products = null } ) {
+export function cartDraft( { inventory, source = null, settings = giftSettings(), link = () => null, products = null, wordings = null, file = '' } ) {
 	const gaps = [];
-	const summary = inventory ? cartSummaryDraft( { inventory, link } ) : null;
+	const summary = inventory ? cartSummaryDraft( { inventory, link, wordings, file } ) : null;
 	summary && gaps.push( ...summary.gaps );
 	if ( ! inventory || ! source ) {
 		return { gift: null, empty: null, summary, gaps };
@@ -222,7 +223,7 @@ export function cartDraft( { inventory, source = null, settings = giftSettings()
 	words.notes.forEach( ( n ) => gaps.push( `the gift switch ${ tick.key }: ${ n }` ) );
 	const side = sideOfLines( box );
 	side || gaps.push( `the gift switch ${ tick.key } sits beside no loop of order lines, so it goes after WooCommerce's line items` );
-	return { gift: { key: tick.key, attrs: words.attributes, side: side || 'after' }, empty, summary, gaps };
+	return { gift: { key: tick.key, box: `Root/${ box.tpl }#0`, attrs: words.attributes, side: side || 'after' }, empty, summary, gaps };
 }
 
 // The plan from what the basket draft draws, in the checkout step's shape (lib/site-build-checkout-content.mjs::applyCheckoutPlan).
@@ -232,8 +233,8 @@ export function planCartContent( draft, { noteRows = null, snapshot = null } = {
 	const { strings = {}, checkoutLabel = null, notes = [], freeDelivery = null } = draft.summary || {};
 	Object.keys( strings ).length && sets.push( { block: CART.cart, attrs: { sgsCheckoutStrings: { ...strings } }, why: 'the basket draft\'s summary heading and total line' } );
 	checkoutLabel && sets.push( { block: CART.proceed, attrs: { buttonLabel: checkoutLabel }, why: 'the basket draft\'s checkout button' } );
-	freeDelivery && inserts.push( { block: FREE_DELIVERY, attrs: { freeDeliveryMessage: freeDelivery.message }, anchor: CART.lines, parent: CART.items, before: 'before' === freeDelivery.side, once: true, draftKey: freeDelivery.key, why: `the free-delivery card ${ freeDelivery.key }` } );
-	draft.gift && inserts.push( { block: GIFT, attrs: draft.gift.attrs, parent: CART.items, anchor: CART.lines, before: 'before' === draft.gift.side, why: `the gift switch ${ draft.gift.key }` } );
+	freeDelivery && inserts.push( { block: FREE_DELIVERY, attrs: { freeDeliveryMessage: freeDelivery.message, ...( freeDelivery.met ? { freeDeliverySuccessMessage: freeDelivery.met } : {} ) }, anchor: CART.lines, parent: CART.items, before: 'before' === freeDelivery.side, once: true, draftKey: freeDelivery.key, draftSlots: freeDelivery.slots, why: `the free-delivery card ${ freeDelivery.key }` } );
+	draft.gift && inserts.push( { block: GIFT, attrs: draft.gift.attrs, parent: CART.items, anchor: CART.lines, before: 'before' === draft.gift.side, draftKey: draft.gift.box, why: `the gift switch ${ draft.gift.key }` } );
 	// A note's words and link are its attributes; its look is Fill's (the node carries the draft line it was read from), and the link's colour
 	// and height travel as `decided` values, as the checkout's notes do.
 	for ( const n of notes ) {

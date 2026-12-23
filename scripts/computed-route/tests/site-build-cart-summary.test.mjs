@@ -13,6 +13,8 @@ import { cartSummaryDraft } from '../lib/site-build-cart-summary.mjs';
 import { NOTE, readWooArtefacts } from '../lib/site-build-checkout-content.mjs';
 import { blocksOf, parseContent } from '../lib/checkout-content-markup.mjs';
 import { applyCartPlan } from './woo-content-text-helper.mjs';
+import { wordingConditions } from '../lib/draft-wordings.mjs';
+import { wooContentNode } from '../lib/woo-content-tree.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '..', '..', '..' );
@@ -68,4 +70,32 @@ test( 'negative controls: a basket whose summary has no rows reads no summary; a
 	const b = cartSummaryDraft( { inventory: two, link } );
 	assert.equal( b.freeDelivery, null );
 	assert.match( b.gaps[ 0 ], /2 boxes of the basket draft hold an amount beside a progress bar/ );
+} );
+
+const HANDOFF = path.join( REPO, 'sites', MM, 'handoff' );
+const nodesOf = ( n ) => [ n, ...( n.innerBlocks || [] ).flatMap( nodesOf ) ];
+const barOf = ( opts ) => {
+	const a = artefacts();
+	const got = wooContentNode( { repo: REPO, role: 'cart', inventory: a.inventory, source: a.source, file: a.file, link, ...opts } );
+	return { got, bar: nodesOf( got.node ).find( ( n ) => FREE_DELIVERY === n.name ) };
+};
+const SLOTS = [ '.sgs-free-delivery-bar__text', '.sgs-free-delivery-bar__track', '.sgs-free-delivery-bar__track > .sgs-free-delivery-bar__fill' ];
+
+test( 'MUST FAIL: the free-delivery card\'s line, track and fill are read from their own draft elements, and the line said once the amount is met comes from the draft\'s code', () => {
+	const { bar } = barOf( { wordings: wordingConditions( HANDOFF ) } );
+	assert.deepEqual( bar.draftRef, { tpl: 'Root/24#0' } );
+	assert.deepEqual( bar.draftSlots, { [ SLOTS[ 0 ] ]: { tpl: 'Root/25#0' }, [ SLOTS[ 1 ] ]: { tpl: 'Root/26#0' }, [ SLOTS[ 2 ] ]: { tpl: 'Root/27#0' } } );
+	assert.equal( bar.attributes.freeDeliverySuccessMessage, 'Free UK delivery unlocked ✦' );
+} );
+
+test( 'the other line: a draft whose code words none keeps the block\'s own and says so; two lines name neither; the surface\'s own draft file wins over another\'s', () => {
+	const two = ( file, won ) => ( { file, line: 1, test: 'left', sides: [ 'Add %s more for free UK delivery', won ] } );
+	const none = barOf( { wordings: [] } );
+	assert.equal( none.bar.attributes.freeDeliverySuccessMessage, undefined );
+	assert.ok( none.got.notes.some( ( n ) => /once the amount is met/.test( n ) ), none.got.notes.join( '\n' ) );
+	const both = barOf( { wordings: [ two( 'A.dc.html', 'Delivery is on us' ), two( 'B.dc.html', 'You got free delivery' ) ] } );
+	assert.equal( both.bar.attributes.freeDeliverySuccessMessage, undefined );
+	assert.ok( both.got.notes.some( ( n ) => /2 other lines/.test( n ) ), both.got.notes.join( '\n' ) );
+	const own = barOf( { wordings: [ two( 'Drawer.dc.html', 'Delivery is on us' ), two( artefacts().file, 'Yours is free' ) ] } );
+	assert.equal( own.bar.attributes.freeDeliverySuccessMessage, 'Yours is free' );
 } );

@@ -304,6 +304,7 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 	let brand = false;
 	const summaryNotes = [];
 	let payLater = false;
+	let payLaterKey = null;
 	if ( summary ) {
 		const inner = below( summary ).slice( 1 );
 		const firstAmount = inner.findIndex( ( n ) => AMOUNT_IN.test( rendered( n ) ) );
@@ -317,7 +318,7 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 		const kids = summary.children;
 		for ( let i = kids.length - 1; i >= 0 && hasWords( kids[ i ] ) && kids[ i ] !== title; i-- ) {
 			const n = kids[ i ];
-			AMOUNT_IN.test( rendered( n ) ) || live( n.text ) ? ( payLater = true ) : summaryNotes.unshift( noteOf( n ) );
+			AMOUNT_IN.test( rendered( n ) ) || live( n.text ) ? ( payLater = true, payLaterKey = n.key ) : summaryNotes.unshift( noteOf( n ) );
 		}
 		const t = title ? templateOf( summary ) : null;
 		const loop = t ? [ ...templateBelow( t ) ].find( ( x ) => 'sc-for' === x.tag ) : null;
@@ -405,7 +406,7 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 		gift = { key: g.step.key, attrs };
 	}
 
-	return { steps: read, numbered, pay: payRead, notesBefore, notesAfter, terms, termsUnwritten, summary: summary?.key ?? null, strings, editLabel, brand, payLater, summaryNotes, orderNote, signup, reminder, gift, gaps };
+	return { steps: read, numbered, pay: payRead, notesBefore, notesAfter, terms, termsUnwritten, summary: summary?.key ?? null, strings, editLabel, brand, payLater, payLaterKey, summaryNotes, orderNote, signup, reminder, gift, gaps };
 }
 
 // The plan from what the draft draws: { sets: [ { block, attrs, why } ], removes: [ { block, why } ], moves: [ { block, after,
@@ -443,7 +444,7 @@ export function planCheckoutContent( draft, { noteRows = null, snapshot = null }
 		const at = mapped.findIndex( ( s ) => s.gift );
 		const before = mapped.slice( 0, at ).reverse().find( ( s ) => ! s.gift );
 		const next = mapped.slice( at + 1 ).find( ( s ) => ! s.gift );
-		inserts.push( { block: GIFT, attrs: draft.gift.attrs, parent: WC.fields, anchor: before ? before.blocks[ before.blocks.length - 1 ] : next?.blocks[ 0 ] ?? null, before: ! before, why: `the gift step ${ draft.gift.key }` } );
+		inserts.push( { block: GIFT, attrs: draft.gift.attrs, parent: WC.fields, anchor: before ? before.blocks[ before.blocks.length - 1 ] : next?.blocks[ 0 ] ?? null, before: ! before, draftKey: draft.gift.key, why: `the gift step ${ draft.gift.key }` } );
 	}
 	// A note's words and link are its attributes. Its text look is Fill's: the node carries the draft line it was read from (`draftKey`),
 	// so Fill reads the line's look through the main road. The link's colour and height have no draft element of their own
@@ -453,7 +454,7 @@ export function planCheckoutContent( draft, { noteRows = null, snapshot = null }
 	const noteInsert = ( n, at ) => ( { block: NOTE, attrs: noteAttrs( n ), decided: noteDecided( n ), draftKey: n.key, ...at } );
 	draft.notesBefore.forEach( ( n ) => inserts.push( noteInsert( n, { parent: WC.fields, anchor: WC.actions, before: true, why: `the note ${ n.key } above the place-order button` } ) ) );
 	[ ...draft.notesAfter ].reverse().forEach( ( n ) => inserts.push( noteInsert( n, { parent: WC.fields, anchor: WC.actions, before: false, why: `the note ${ n.key } below the place-order button` } ) ) );
-	draft.payLater && inserts.push( { block: PAY_LATER, attrs: {}, parent: WC.totals, anchor: null, before: false, why: 'the summary\'s line carrying an instalment amount' } );
+	draft.payLater && inserts.push( { block: PAY_LATER, attrs: {}, parent: WC.totals, anchor: null, before: false, draftKey: draft.payLaterKey, why: 'the summary\'s line carrying an instalment amount' } );
 	draft.summaryNotes.forEach( ( n ) => inserts.push( noteInsert( n, { parent: WC.totals, anchor: null, before: false, why: `the summary's closing line ${ n.key }` } ) ) );
 	draft.signup && options.push( { name: SIGNUP_OPTION, value: 'yes', why: 'the contact step draws a tick box to create an account' } );
 	draft.reminder && options.push( { name: REMINDER_OPTION, value: 'yes', why: 'the contact step draws a sign-in link' } );
@@ -464,7 +465,8 @@ const same = ( a, b ) => JSON.stringify( a ) === JSON.stringify( b );
 
 // The plan applied to a block tree (checkout-content-markup.mjs::parseContent): { changes: [ text ], notes: [ text ], root: <the
 // root block>, missing? }. A setting the block holds with another value is kept and noted; a class is added beside the block's own; a
-// block already there is not placed again. A placed block carries the draft element it was read from (`draftKey`) and the settings the
+// block already there is not placed again. A placed block carries the draft element it was read from (`draftKey`, and `draftSlots` for
+// its parts) and the settings the
 // builder decided (`decided`) as fields of the block, which lib/woo-content-tree.mjs::wooContentNode reads. Removing and moving
 // WooCommerce's blocks happen on `firstRun`; where it is false a block the client put back or moved is kept and noted. `root` is the
 // WooCommerce block every named block is looked for in (the Checkout block; the basket, lib/site-build-cart-content.mjs, gives the Cart block).
@@ -572,7 +574,7 @@ export function applyPlanTree( tree, plan, { firstRun = true, root = WC.checkout
 			continue;
 		}
 		const anchor = ins.anchor ? parent.inner.find( ( x ) => 'string' !== typeof x && x.name === ins.anchor ) ?? null : null;
-		insertBlock( parent, Object.assign( newBlock( ins.block, ins.attrs ), ins.draftKey ? { draftKey: ins.draftKey } : {}, ins.decided && Object.keys( ins.decided ).length ? { decided: ins.decided } : {} ), { anchor, before: ins.before } );
+		insertBlock( parent, Object.assign( newBlock( ins.block, ins.attrs ), ins.draftKey ? { draftKey: ins.draftKey } : {}, ins.draftSlots ? { draftSlots: ins.draftSlots } : {}, ins.decided && Object.keys( ins.decided ).length ? { decided: ins.decided } : {} ), { anchor, before: ins.before } );
 		changes.push( `${ ins.block } placed in ${ ins.parent }${ anchor ? ` ${ ins.before ? 'before' : 'after' } ${ ins.anchor }` : '' } (${ ins.why }): ${ JSON.stringify( ins.attrs ) }` );
 	}
 	return { changes, notes, root: checkout };
