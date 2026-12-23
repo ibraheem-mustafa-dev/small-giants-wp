@@ -44,7 +44,11 @@ test( 'control: the live side never takes it, even where a part answers to the s
 
 test( 'control: a wrapper that is not drawn at this width, or not on the page, leaves the section\'s own layout', async () => {
 	const own = ( await read( DRAFT(), 'draft', { ...PAIR, draftLayoutAt: undefined } ) )[ 'column-gap' ];
-	assert.equal( ( await read( DRAFT( 'display:none;' ), 'draft' ) )[ 'column-gap' ], ( await read( DRAFT( 'display:none;' ), 'draft', { ...PAIR, draftLayoutAt: undefined } ) )[ 'column-gap' ] );
+	// A wrapper found by its place in the draft is found hidden too, unlike one found by a selector.
+	const byPlace = { ...PAIR, draftLayoutAt: { js: 'root.querySelector( ".grid" )' } };
+	const lays = ( grid ) => DRAFT( grid ).replace( 'padding:44px', 'display:flex;gap:10px;padding:44px' ).replace( '<div><nav>', '<p>One</p><div><nav>' );
+	assert.equal( ( await read( lays( 'display:none;' ), 'draft', byPlace ) )[ 'column-gap' ], '10px' );
+	assert.equal( ( await read( lays( '' ), 'draft', byPlace ) )[ 'column-gap' ], '72px' );
 	assert.equal( ( await read( DRAFT(), 'draft', { ...PAIR, draftLayoutAt: '.missing' } ) )[ 'column-gap' ], own );
 	assert.notEqual( own, '72px' );
 } );

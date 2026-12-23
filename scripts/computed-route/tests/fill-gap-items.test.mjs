@@ -29,7 +29,7 @@ body, h1, p { margin: 0 } h1, p { font: 16px/20px sans-serif }
 </style></head><body>
 <div class="split" id="hero"><div class="col"><h1>Heading</h1><p id="lead">Lead</p></div><div class="pic" id="pic">Picture</div></div>
 <div class="fields"><label><span>Name</span><input id="f1"></label><label><span>Email</span><input id="f2"></label><label><span>Phone</span><input id="f3"></label></div>
-<div class="bar"><div class="pad"><p id="b1">One</p></div><div><p id="b2">Two</p></div><div><p id="b3">Three</p></div></div>
+<div class="bar"><div><div class="pad"><p id="b1">One</p></div></div><div><p id="b2">Two</p></div><div><p id="b3">Three</p></div></div>
 <div class="plain"><p id="p1">One</p><p id="p2">Two</p></div>
 </body></html>`;
 
