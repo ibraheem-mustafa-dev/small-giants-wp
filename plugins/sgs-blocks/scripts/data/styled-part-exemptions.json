@@ -249,6 +249,12 @@
   },
   "parts_exemptions": [
     {
+      "id": "nav-bar-menu-item-box",
+      "block": "nav-bar-menu",
+      "part": "^(box|subtoggle)$",
+      "reason": "The item box is what the item settings paint (element `item`: itemPadding, itemMinHeight, itemBg, itemBorderWidth and the rest), and the sub-menu toggle inside it draws the caret, which submenuCaretSize, submenuCaretColour and submenuCaretGap set."
+    },
+    {
       "id": "account-wc-wrapper",
       "block": "account",
       "part": "^wc$",

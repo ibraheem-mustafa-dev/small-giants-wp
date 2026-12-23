@@ -178,11 +178,11 @@
  * target is an invisible ::before reaching the box's inline end, so any
  * shortfall extends back over the gap and never into the neighbouring item.
  */
-.sgs-nav-bar-menu__box:not(.sgs-nav-bar-menu__link) {
+.sgs-nav-bar-menu__box:where(:not(.sgs-nav-bar-menu__link)) {
 	align-items: center;
 	box-sizing: border-box;
 	display: flex;
-	min-height: 44px;
+	min-height: var(--sgs-nav-item-min-h, 44px);
 	padding: 8px var(--sgs-nav-link-pad-end) 8px 12px;
 	position: relative;
 	transition: background-color var(--sgs-nav-item-motion, var(--wp--custom--transition--fast, 150ms ease)),

@@ -423,7 +423,7 @@
    "block": "nav-bar-menu",
    "selector": ".sgs-nav-bar-menu__link",
    "property": "min-height",
-   "reason": "includes/nav-menu-item-padding-css.php::sgs_nav_item_padding_css prints `.uid .sgs-nav-bar-menu__link{min-height:<itemMinHeight>}` per tier at 0,2,0 over this 0,1,0 literal; the link has no width floor or hit-area pseudo-element, so the literal applies only when itemMinHeight is unset."
+   "reason": "includes/nav-menu-item-padding-css.php::sgs_nav_item_padding_css prints `.uid .sgs-nav-bar-menu__box{min-height:<itemMinHeight>}` per tier (the link carries `__box` on an item with no arrow) at 0,2,0 over this 0,1,0 literal; the link has no width floor or hit-area pseudo-element, so the literal applies only when itemMinHeight is unset."
   },
   {
    "block": "nav-drawer",

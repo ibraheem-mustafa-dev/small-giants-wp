@@ -971,7 +971,7 @@
 	},
 	"sgs/nav-bar-menu": {
 		"featured": {
-			"selector": ".sgs-nav-bar-menu__item--featured .sgs-nav-bar-menu__link",
+			"selector": ".sgs-nav-bar-menu__item--featured .sgs-nav-bar-menu__box",
 			"attrs": {
 				"featuredColourHover": {
 					"property": "color",
@@ -1037,7 +1037,7 @@
 	},
 	"sgs/nav-drawer-menu": {
 		"featured": {
-			"selector": ".sgs-nav-drawer-menu__item--featured .sgs-nav-drawer-menu__link",
+			"selector": ".sgs-nav-drawer-menu__item--featured .sgs-nav-drawer-menu__box",
 			"attrs": {
 				"featuredColourHover": {
 					"property": "color",
