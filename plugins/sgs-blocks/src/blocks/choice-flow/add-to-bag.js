@@ -26,6 +26,7 @@ import { collectFlowFields, validateTerminalFields } from './flow-fields.js';
 import { getResolvedVariation } from './variation.js';
 import { FLOW_SELECTOR, getActiveResultEl } from './navigation.js';
 import { closeEnclosingModal } from './flow-modal.js';
+import { forgetLine, replaceFields } from './flow-replace.js';
 import { fetchWithNonce } from '../../shared/rest-nonce';
 
 /**
@@ -135,7 +136,13 @@ async function addFlowToBag(
 		} )
 	);
 
-	const body = { id, quantity: 1, addons: bareFrame ? [] : addons };
+	// FR-43-31: a flow opened from a basket line replaces that line.
+	const body = {
+		id,
+		quantity: 1,
+		addons: bareFrame ? [] : addons,
+		...replaceFields( !! resolvedVariation ),
+	};
 	const fields = bareFrame ? [] : collectFlowFields( flowRoot, resultEl );
 	if ( fields.length ) {
 		body.fields = fields;
@@ -177,18 +184,34 @@ async function addFlowToBag(
 			return false;
 		}
 
-		if ( redirectToCheckout ) {
-			toastActions.showSuccess( 'Added — taking you to checkout…' );
-		} else {
-			toastActions.showAdded( ! bareFrame && addons.length > 0 );
+		// A replaced line, or a finish that brought nothing to change it with ("no add-ons" from the bag).
+		const outcome = body.replaces
+			? await response.json().catch( () => ( {} ) )
+			: {};
+		if ( body.replaces ) {
+			forgetLine();
 		}
+		if ( ! outcome.unchanged ) {
+			if ( redirectToCheckout ) {
+				toastActions.showSuccess( 'Added — taking you to checkout…' );
+			} else {
+				toastActions.showAdded( ! bareFrame && addons.length > 0 );
+			}
 
-		// Same post-success signalling as sgs/product-card's own addToCart —
-		// so a page's mini-cart/bag badge updates regardless of which block
-		// added the item. The bag drawer is deliberately NOT opened: the
-		// toast's "View bag" is the way in.
-		document.dispatchEvent( new CustomEvent( 'wc-blocks_added_to_cart' ) );
-		window.dispatchEvent( new CustomEvent( 'sgs-cart-updated' ) );
+			// Same post-success signalling as sgs/product-card's own addToCart —
+			// so a page's mini-cart/bag badge updates regardless of which block
+			// added the item. The bag drawer is deliberately NOT opened: the
+			// toast's "View bag" is the way in. A replaced line is announced as a
+			// removal, which refreshes the basket without counting as an add.
+			document.dispatchEvent(
+				new CustomEvent(
+					outcome.replaced
+						? 'wc-blocks_removed_from_cart'
+						: 'wc-blocks_added_to_cart'
+				)
+			);
+			window.dispatchEvent( new CustomEvent( 'sgs-cart-updated' ) );
+		}
 
 		if ( redirectToCheckout && checkoutUrl ) {
 			window.location.assign( checkoutUrl );

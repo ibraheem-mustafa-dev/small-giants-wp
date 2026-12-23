@@ -30,6 +30,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/class-cart-limits.php';
 require_once __DIR__ . '/class-cart-cache-purge.php';
+require_once __DIR__ . '/class-cart-line-replace.php';
 
 /**
  * Class Cart_Proxy
@@ -199,6 +200,20 @@ final class Cart_Proxy {
 						'default'           => array(),
 						'description'       => \__( 'Picks per option group: {attributeKey: [{slug, count}]}, checked and turned into a cart row server-side.', 'sgs-blocks' ),
 						'validate_callback' => array( __CLASS__, 'validate_picks_shape' ),
+					),
+					// Spec 43 FR-43-31 — the basket line these choices replace (the bag's "add options" link names it).
+					'replaces'    => array(
+						'required'          => false,
+						'type'              => 'string',
+						'default'           => '',
+						'description'       => \__( 'Key of the basket line to replace with this one.', 'sgs-blocks' ),
+						'sanitize_callback' => array( Cart_Line_Replace::class, 'sanitise_key' ),
+					),
+					'own_variation' => array(
+						'required'    => false,
+						'type'        => 'boolean',
+						'default'     => false,
+						'description' => \__( 'With replaces: the flow asked for the product option itself, so the one sent here is used and not the replaced line\'s.', 'sgs-blocks' ),
 					),
 				),
 			)
@@ -442,6 +457,10 @@ final class Cart_Proxy {
 	 *   6. Rate-limit  (global per-variation + per-fingerprint cooldown)
 	 *   7. add_to_cart
 	 *
+	 * With `replaces` naming a line of this basket (Spec 43 FR-43-31) the request replaces one unit of that line, through
+	 * Cart_Line_Replace: the line's own product and options are used (unless `own_variation`), and no rate limit or cooldown
+	 * applies since no unit is added. A line that has gone is added as normal.
+	 *
 	 * @param \WP_REST_Request $request Incoming REST request.
 	 * @return \WP_REST_Response|\WP_Error
 	 */
@@ -513,6 +532,20 @@ final class Cart_Proxy {
 				\__( 'Invalid product ID.', 'sgs-blocks' ),
 				array( 'status' => 400 )
 			);
+		}
+
+		// Step 2d: replacing a basket line (FR-43-31). The line must be this product's.
+		$replaces = Cart_Line_Replace::sanitise_key( $request->get_param( 'replaces' ) );
+		$line     = Cart_Line_Replace::line( $replaces );
+		if ( null !== $line && (int) $line['product_id'] !== (int) $parent_id ) {
+			return new \WP_Error(
+				'sgs_line_mismatch',
+				\__( 'That item in your basket is a different product.', 'sgs-blocks' ),
+				array( 'status' => 400 )
+			);
+		}
+		if ( null !== $line && ! $request->get_param( 'own_variation' ) ) {
+			return self::replace_line( $request, $replaces, (int) $line['product_id'], (int) $line['variation_id'], (array) $line['variation'] );
 		}
 
 		// Step 2c: a parent variable-product ID with no variation is invalid —
@@ -717,6 +750,11 @@ final class Cart_Proxy {
 		}
 		$final_qty = \max( 1, $final_qty );
 
+		// The flow asked for the option itself: the checks above apply to it, and it replaces the line.
+		if ( null !== $line ) {
+			return self::replace_line( $request, $replaces, $cart_product_id, $cart_variation_id, $variation_attributes_for_wc );
+		}
+
 		// ── Step 6: Rate-limit ────────────────────────────────────────────────
 		//
 		// Two layers:
@@ -819,26 +857,7 @@ final class Cart_Proxy {
 			);
 		}
 
-		// Spec 43 FR-43-18 — thread the client's {group, key} add-on pairs
-		// through as cart item data. Only {group, key} ever leaves the
-		// browser; SGS\Blocks\Addon_Price_List_Cart::add_cart_item_data()
-		// (hooked to woocommerce_add_cart_item_data, which
-		// WC()->cart->add_to_cart() fires below) resolves and prices them
-		// server-side and throws to abort the add on an unknown/duplicate
-		// group or key.
-		$cart_item_data = array();
-		$addon_pairs    = (array) $request->get_param( 'addons' );
-		if ( ! empty( $addon_pairs ) ) {
-			$cart_item_data['sgs_addon_pairs'] = $addon_pairs;
-		}
-		$flow_fields = $request->get_param( 'fields' );
-		if ( ! empty( $flow_fields ) ) {
-			$cart_item_data['sgs_flow_fields_raw'] = $flow_fields;
-		}
-		$picks = $request->get_param( 'picks' );
-		if ( ! empty( $picks ) ) {
-			$cart_item_data['sgs_picks_raw'] = $picks;
-		}
+		$cart_item_data = self::cart_item_data_from( $request );
 
 		// ── Step 7: Add to cart ───────────────────────────────────────────────
 		// WC()->cart->add_to_cart() recomputes price + re-validates stock.
@@ -883,20 +902,84 @@ final class Cart_Proxy {
 		// notice) so they do not leak into the next frontend render (Review S1).
 		\wc_clear_notices();
 
-		// Build the response summary.
-		$cart       = \WC()->cart;
-		$cart_count = (int) $cart->get_cart_contents_count();
-		$cart_total = \html_entity_decode(
-			\wp_strip_all_tags( $cart->get_cart_total() ),
-			ENT_QUOTES,
-			'UTF-8'
-		);
+		return self::summary( array( 'added' => true ) );
+	}
 
-		return new \WP_REST_Response(
+	/**
+	 * The cart item data a request carries. Only {group, key}, the raw answers and the raw picks ever leave the browser;
+	 * the `woocommerce_add_cart_item_data` hooks resolve, price and check them as `add_to_cart()` runs, and abort the add on
+	 * a refusal.
+	 *
+	 * @param \WP_REST_Request $request The request.
+	 * @return array<string,mixed>
+	 */
+	private static function cart_item_data_from( \WP_REST_Request $request ): array {
+		$data = array();
+		// Spec 43 FR-43-18: resolved and priced by SGS\Blocks\Addon_Price_List_Cart::add_cart_item_data().
+		$addon_pairs = (array) $request->get_param( 'addons' );
+		if ( ! empty( $addon_pairs ) ) {
+			$data['sgs_addon_pairs'] = $addon_pairs;
+		}
+		$flow_fields = $request->get_param( 'fields' );
+		if ( ! empty( $flow_fields ) ) {
+			$data['sgs_flow_fields_raw'] = $flow_fields;
+		}
+		$picks = $request->get_param( 'picks' );
+		if ( ! empty( $picks ) ) {
+			$data['sgs_picks_raw'] = $picks;
+		}
+		return $data;
+	}
+
+	/**
+	 * Replace one unit of a basket line with the request's choices (FR-43-31). A request with no choices changes nothing.
+	 *
+	 * @param \WP_REST_Request     $request      The request.
+	 * @param string               $key          The line's key.
+	 * @param int                  $product_id   Parent or simple product.
+	 * @param int                  $variation_id Variation, 0 for none.
+	 * @param array<string,string> $variation    `attribute_*` values.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	private static function replace_line( \WP_REST_Request $request, string $key, int $product_id, int $variation_id, array $variation ) {
+		$data = self::cart_item_data_from( $request );
+		if ( ! Cart_Line_Replace::brings_choices( $data ) ) {
+			return self::summary(
+				array(
+					'added'     => false,
+					'replaced'  => false,
+					'unchanged' => true,
+				)
+			);
+		}
+		$done = Cart_Line_Replace::replace( $key, $product_id, $variation_id, $variation, $data );
+		if ( \is_wp_error( $done ) ) {
+			return $done;
+		}
+		return self::summary(
 			array(
-				'added'       => true,
-				'items_count' => $cart_count,
-				'cart_total'  => $cart_total,
+				'added'    => true,
+				'replaced' => true,
+			)
+		);
+	}
+
+	/**
+	 * The basket summary a successful request answers with.
+	 *
+	 * @param array<string,mixed> $outcome What the request did.
+	 * @return \WP_REST_Response
+	 */
+	private static function summary( array $outcome ): \WP_REST_Response {
+		$cart = \WC()->cart;
+		return new \WP_REST_Response(
+			$outcome + array(
+				'items_count' => (int) $cart->get_cart_contents_count(),
+				'cart_total'  => \html_entity_decode(
+					\wp_strip_all_tags( $cart->get_cart_total() ),
+					ENT_QUOTES,
+					'UTF-8'
+				),
 			),
 			200
 		);
