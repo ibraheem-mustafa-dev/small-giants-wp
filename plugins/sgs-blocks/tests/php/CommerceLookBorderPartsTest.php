@@ -309,7 +309,7 @@ final class CommerceLookBorderPartsTest extends TestCase {
 			. "\$out = array();\nforeach ( \$cases as \$name => list( \$kind, \$attrs ) ) {\n\t\$css = " . $call . ";\n\t\$out[ \$name ] = sgs_test_border_decls( \$css, \$keep );\n}\necho json_encode( \$out );\n";
 		file_put_contents( $script, $code );
 		try {
-			$raw = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+			$raw = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		} finally {
 			@unlink( $script ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		}

@@ -40,7 +40,7 @@ final class ButtonMigrationDefaultsPinTest extends TestCase {
 			$cmd .= ' --' . $key . '-file ' . escapeshellarg( $tmp[ $key ] );
 		}
 		try {
-			$out = (string) shell_exec( $cmd . ' 2>&1' );
+			$out = (string) sgs_shell_exec( $cmd . ' 2>&1' );
 		} finally {
 			array_map( 'unlink', $tmp );
 		}
@@ -80,7 +80,7 @@ final class ButtonMigrationDefaultsPinTest extends TestCase {
 			$out[ 'product-card ' . $name . ' outline' ] = self::render( 'sgs/product-card', $files );
 		}
 		// sgs/account's form buttons print through one CSS function: with nothing set it prints nothing for them.
-		$css = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/../playwright/support/button-migration-account-css.php' ) . ' ' . escapeshellarg( dirname( __DIR__, 2 ) ) . ' ' . escapeshellarg( '{}' ) . ' ' . escapeshellarg( '{}' ) );
+		$css = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/../playwright/support/button-migration-account-css.php' ) . ' ' . escapeshellarg( dirname( __DIR__, 2 ) ) . ' ' . escapeshellarg( '{}' ) . ' ' . escapeshellarg( '{}' ) );
 		$out['account form buttons'] = (string) ( json_decode( substr( $css, (int) strpos( $css, '{' ) ), true )['css'] ?? 'runner failed: ' . $css );
 		return $out;
 	}

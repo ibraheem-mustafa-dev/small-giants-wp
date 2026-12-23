@@ -33,6 +33,9 @@ if ( ! file_exists( $sgs_autoload ) ) {
 
 require_once $sgs_autoload;
 
+// sgs_shell_exec(): a test's harness renders answered by one warm PHP process.
+require_once dirname( __DIR__, 2 ) . '/scripts/qa/lib/php-service/client.php';
+
 // ── Plugin root constants ─────────────────────────────────────────────────────
 define( 'SGS_BLOCKS_TESTS_DIR', __DIR__ );
 define( 'SGS_BLOCKS_PLUGIN_DIR', dirname( __DIR__, 2 ) );

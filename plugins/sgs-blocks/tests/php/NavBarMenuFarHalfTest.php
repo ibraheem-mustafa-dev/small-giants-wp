@@ -42,7 +42,7 @@ echo sgs_nav_shared_submenu_css( \$attrs, '.u', 'none', '', '', array(), array()
 "
 		);
 		try {
-			$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+			$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		} finally {
 			@unlink( $script ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		}

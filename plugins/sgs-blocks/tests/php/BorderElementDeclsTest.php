@@ -262,7 +262,7 @@ final class BorderElementDeclsTest extends TestCase {
 	 */
 	public function test_radius_cases_in_a_child_process(): void {
 		$runner = __DIR__ . '/run-border-element-radius.php';
-		$out    = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $runner ) . ' 2>&1' );
+		$out    = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $runner ) . ' 2>&1' );
 		$r      = json_decode( $out, true );
 		$this->assertIsArray( $r, 'radius runner did not return JSON: ' . $out );
 

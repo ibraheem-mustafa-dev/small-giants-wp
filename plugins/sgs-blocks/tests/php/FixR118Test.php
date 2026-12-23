@@ -54,7 +54,7 @@ final class FixR118Test extends TestCase {
 			)
 		);
 		try {
-			$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' -d auto_prepend_file=' . escapeshellarg( __DIR__ . '/stubs/filter-search-stubs.php' ) . ' ' . escapeshellarg( $harness ) . ' --slug sgs/filter-search --attrs-file ' . escapeshellarg( $attrs_f ) . ' --taxonomies-file ' . escapeshellarg( $tax_f ) . ' 2>&1' );
+			$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' -d auto_prepend_file=' . escapeshellarg( __DIR__ . '/stubs/filter-search-stubs.php' ) . ' ' . escapeshellarg( $harness ) . ' --slug sgs/filter-search --attrs-file ' . escapeshellarg( $attrs_f ) . ' --taxonomies-file ' . escapeshellarg( $tax_f ) . ' 2>&1' );
 		} finally {
 			@unlink( $attrs_f ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 			@unlink( $tax_f ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.

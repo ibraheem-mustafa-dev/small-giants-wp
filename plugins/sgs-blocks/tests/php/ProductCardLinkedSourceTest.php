@@ -55,7 +55,7 @@ final class ProductCardLinkedSourceTest extends TestCase {
 				. ' --slug sgs/product-card --attrs-file ' . escapeshellarg( $files['attrs'] )
 				. ' --product-file ' . escapeshellarg( $files['product'] )
 				. ( isset( $files['queried'] ) ? ' --queried-file ' . escapeshellarg( $files['queried'] ) : '' ) . ' 2>&1';
-			$out = (string) shell_exec( $cmd );
+			$out = (string) sgs_shell_exec( $cmd );
 		} finally {
 			foreach ( $files as $file ) {
 				@unlink( $file );

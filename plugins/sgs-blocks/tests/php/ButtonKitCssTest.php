@@ -63,7 +63,7 @@ final class ButtonKitCssTest extends TestCase {
 			. '$GLOBALS[\'sgs_qa_global_settings\'] = json_decode( ' . var_export( json_encode( $settings ), true ) . ", true );\n" . $code
 		);
 		try {
-			return (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+			return (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		} finally {
 			unlink( $script );
 		}

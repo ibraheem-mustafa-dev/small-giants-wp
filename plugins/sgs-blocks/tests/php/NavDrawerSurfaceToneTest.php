@@ -54,7 +54,7 @@ final class NavDrawerSurfaceToneTest extends TestCase {
 				. ' --attrs-file ' . escapeshellarg( $paths['attrs'] )
 				. ' --context-file ' . escapeshellarg( $paths['context'] )
 				. ' --global-settings-file ' . escapeshellarg( $paths['settings'] ) . ' 2>&1';
-			$out = (string) shell_exec( $cmd );
+			$out = (string) sgs_shell_exec( $cmd );
 		} finally {
 			foreach ( $paths as $path ) {
 				@unlink( $path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.

@@ -99,7 +99,7 @@ final class CustomCssOutranksSettingsTest extends TestCase {
 			. "require ABSPATH . 'includes/woocommerce/commerce-look/writer.php';\nrequire ABSPATH . 'includes/custom-css.php';\necho " . $expression . ";\n"
 		);
 		try {
-			return (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' -d display_errors=0 ' . escapeshellarg( $script ) . ' 2>&1' );
+			return (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' -d display_errors=0 ' . escapeshellarg( $script ) . ' 2>&1' );
 		} finally {
 			unlink( $script );
 		}

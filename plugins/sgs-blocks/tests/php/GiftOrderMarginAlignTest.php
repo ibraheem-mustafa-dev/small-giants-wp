@@ -28,7 +28,7 @@ final class GiftOrderMarginAlignTest extends TestCase {
 		$file    = (string) tempnam( sys_get_temp_dir(), 'sgsgo' );
 		file_put_contents( $file, json_encode( (object) $attrs, JSON_THROW_ON_ERROR ) );
 		try {
-			$out = (string) shell_exec(
+			$out = (string) sgs_shell_exec(
 				escapeshellarg( PHP_BINARY ) . ' -d auto_prepend_file=' . escapeshellarg( __DIR__ . '/stubs/gift-order-render-prepend.php' )
 				. ' ' . escapeshellarg( $harness ) . ' --slug sgs/gift-order --attrs-file ' . escapeshellarg( $file ) . ' 2>&1'
 			);

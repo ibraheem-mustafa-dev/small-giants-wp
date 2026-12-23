@@ -27,7 +27,7 @@ final class ButtonMigrationSweepTest extends TestCase {
 		$file = tempnam( sys_get_temp_dir(), 'sgsbm' );
 		file_put_contents( $file, json_encode( $cases, JSON_THROW_ON_ERROR ) );
 		try {
-			$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/run-button-migration-sweep-standalone.php' ) . ' ' . escapeshellarg( $file ) . ' 2>&1' );
+			$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/run-button-migration-sweep-standalone.php' ) . ' ' . escapeshellarg( $file ) . ' 2>&1' );
 		} finally {
 			unlink( $file );
 		}
@@ -185,7 +185,7 @@ final class ButtonMigrationSweepTest extends TestCase {
 		$file = tempnam( sys_get_temp_dir(), 'sgsak' );
 		file_put_contents( $file, json_encode( $cases, JSON_THROW_ON_ERROR ) );
 		try {
-			$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/run-account-button-kit-standalone.php' ) . ' ' . escapeshellarg( $file ) . ' 2>&1' );
+			$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/run-account-button-kit-standalone.php' ) . ' ' . escapeshellarg( $file ) . ' 2>&1' );
 		} finally {
 			unlink( $file );
 		}

@@ -46,7 +46,7 @@ final class CommerceLookCheckoutPartsTest extends TestCase {
 			. var_export( $block, true ) . ", 'sgs-x' );\n"
 		);
 		try {
-			return (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+			return (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		} finally {
 			unlink( $script );
 		}
@@ -144,7 +144,7 @@ final class CommerceLookCheckoutPartsTest extends TestCase {
 			. "echo json_encode( array( 'route' => \$GLOBALS['sgs_route'][0] . \$GLOBALS['sgs_route'][1], 'methods' => \$a['methods'], 'args' => array_keys( \$a['args'] ), 'has_permission' => is_callable( \$a['permission_callback'] ) ) );\n"
 		);
 		try {
-			$out = json_decode( (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' ), true );
+			$out = json_decode( (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' ), true );
 		} finally {
 			unlink( $script );
 		}

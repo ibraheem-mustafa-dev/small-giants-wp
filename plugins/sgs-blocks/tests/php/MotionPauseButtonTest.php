@@ -36,7 +36,7 @@ final class MotionPauseButtonTest extends TestCase {
 			. ' require ' . var_export( self::PLUGIN . '/includes/helpers-motion-pause.php', true ) . ';'
 			. ' echo sgs_motion_pause_button( ' . $args . ' );'
 		);
-		$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+		$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		unlink( $script );
 		return $out;
 	}

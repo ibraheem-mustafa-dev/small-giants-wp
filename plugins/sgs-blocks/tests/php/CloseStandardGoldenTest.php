@@ -33,7 +33,7 @@ final class CloseStandardGoldenTest extends TestCase {
 			$file = tempnam( sys_get_temp_dir(), 'sgscs' );
 			file_put_contents( $file, json_encode( (object) $attrs, JSON_THROW_ON_ERROR ) );
 			try {
-				$out = (string) shell_exec(
+				$out = (string) sgs_shell_exec(
 					escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $root . '/scripts/qa/lib/render-css-harness.php' ) . ' --slug sgs/nav-drawer --attrs-file ' . escapeshellarg( $file )
 					. ' --context-file ' . escapeshellarg( $file ) . ' --global-settings-file ' . escapeshellarg( $file ) . ' 2>&1'
 				);
@@ -58,7 +58,7 @@ final class CloseStandardGoldenTest extends TestCase {
 		}
 		file_put_contents( $script, $code );
 		try {
-			$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+			$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		} finally {
 			@unlink( $script ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		}
@@ -129,7 +129,7 @@ final class CloseStandardGoldenTest extends TestCase {
 			. ' echo json_encode( array( "rules" => sgs_close_tap_floor_css( ".u.sgs-cart__panel", array( "desktop" => "20px", "mobile" => "16px" ), "--sgs-cart-close-tap-min" ), "none" => sgs_close_tap_floor_css( ".u", array(), "--v" ) ) );'
 		);
 		try {
-			$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+			$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		} finally {
 			@unlink( $script ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		}

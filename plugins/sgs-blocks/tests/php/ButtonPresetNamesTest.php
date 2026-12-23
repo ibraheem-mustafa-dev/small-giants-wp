@@ -75,7 +75,7 @@ final class ButtonPresetNamesTest extends TestCase {
 				$files[ $key ] = (string) tempnam( sys_get_temp_dir(), 'sgsbn' );
 				file_put_contents( $files[ $key ], json_encode( $data, JSON_THROW_ON_ERROR ) );
 			}
-			$out = (string) shell_exec(
+			$out = (string) sgs_shell_exec(
 				escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $harness ) . ' --slug ' . escapeshellarg( $slug )
 				. ' --attrs-file ' . escapeshellarg( $files['attrs'] ) . ' --global-settings-file ' . escapeshellarg( $files['settings'] ) . ' 2>&1'
 			);
@@ -111,7 +111,7 @@ final class ButtonPresetNamesTest extends TestCase {
 			. '$GLOBALS[\'sgs_qa_global_settings\'] = json_decode( ' . var_export( json_encode( $settings ), true ) . ", true );\n" . $code
 		);
 		try {
-			return (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+			return (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		} finally {
 			unlink( $script );
 		}

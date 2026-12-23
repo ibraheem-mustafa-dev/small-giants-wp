@@ -128,7 +128,7 @@ final class TrustBarSafetyTest extends TestCase {
 			. $body
 		);
 		try {
-			return (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+			return (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		} finally {
 			@unlink( $script ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		}
@@ -177,7 +177,7 @@ final class TrustBarSafetyTest extends TestCase {
 			. 'echo json_encode( array( "n" => $n, "bad" => $bad, "use_passes" => false !== strpos( wp_kses( "<svg><use href=\"https://evil/x.svg#a\"/></svg>", sgs_svg_kses_allowed_tags() ), "<use" ) ) );'
 		);
 		try {
-			$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+			$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		} finally {
 			@unlink( $script ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		}

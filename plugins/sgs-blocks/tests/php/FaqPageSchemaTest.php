@@ -101,7 +101,7 @@ final class FaqPageSchemaTest extends TestCase {
 				. ' --earlier-blocks-file ' . escapeshellarg( $files['earlier'] )
 				. ' --attrs-file ' . escapeshellarg( $files['attrs'] )
 				. ' --inner-blocks-file ' . escapeshellarg( $files['inner'] ) . ' 2>&1';
-			$out = (string) shell_exec( $cmd );
+			$out = (string) sgs_shell_exec( $cmd );
 		} finally {
 			foreach ( $files as $file ) {
 				@unlink( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.

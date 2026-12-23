@@ -63,7 +63,7 @@ final class FixR116Test extends TestCase {
 		try {
 			$cmd = escapeshellarg( PHP_BINARY ) . ' -d auto_prepend_file=' . escapeshellarg( $prepend )
 				. ' ' . escapeshellarg( $harness ) . ' --slug sgs/order-items --attrs-file ' . escapeshellarg( $attrs_f ) . ' 2>&1';
-			$out = (string) shell_exec( $cmd );
+			$out = (string) sgs_shell_exec( $cmd );
 		} finally {
 			putenv( 'SGS_T_SCENARIO' );
 			putenv( 'SGS_QA_OPTIONS' );

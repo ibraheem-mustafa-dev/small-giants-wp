@@ -111,7 +111,7 @@ final class BuyboxStickyBarTest extends TestCase {
 				. ' --product-file ' . escapeshellarg( $files['product'] )
 				. ' --manifest-file ' . escapeshellarg( $files['manifest'] )
 				. ' --context-file ' . escapeshellarg( $files['context'] ) . ' 2>&1';
-			$out = (string) shell_exec( $cmd );
+			$out = (string) sgs_shell_exec( $cmd );
 		} finally {
 			array_map( 'unlink', $files );
 		}

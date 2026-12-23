@@ -77,7 +77,7 @@ final class ShopHeadingTest extends TestCase {
 				. ' --slug sgs/' . ( $request['block'] ?? 'heading' ) . ' --attrs-file ' . escapeshellarg( $attrs_file )
 				. ' --wc-attributes --taxonomies-file ' . escapeshellarg( $terms_file )
 				. ' --render-file ' . escapeshellarg( __DIR__ . '/stubs/shop-heading-render.php' ) . ' 2>&1';
-			$output  = (string) shell_exec( $command );
+			$output  = (string) sgs_shell_exec( $command );
 		} finally {
 			putenv( 'SGS_SHOP_HEADING_CASE' );
 			unlink( $attrs_file );

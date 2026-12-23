@@ -533,7 +533,7 @@ final class BorderNavFamilyMoveTest extends TestCase {
 			$spec[ $name ] = array( 'group' => $row[0], 'attrs' => array( $row[1] => $row[2] ) );
 		}
 		$runner = __DIR__ . '/run-border-nav-radius-groups.php';
-		$out    = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $runner ) . ' ' . escapeshellarg( base64_encode( (string) json_encode( $spec ) ) ) . ' 2>&1' );
+		$out    = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $runner ) . ' ' . escapeshellarg( base64_encode( (string) json_encode( $spec ) ) ) . ' 2>&1' );
 		$r      = json_decode( $out, true );
 		$this->assertIsArray( $r, 'radius runner did not return JSON: ' . $out );
 		return $r;
@@ -562,7 +562,7 @@ final class BorderNavFamilyMoveTest extends TestCase {
 	 */
 	public function test_drawer_aside_card_css_is_unchanged(): void {
 		$runner = __DIR__ . '/run-border-nav-drawer-card.php';
-		$out    = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $runner ) . ' 2>&1' );
+		$out    = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $runner ) . ' 2>&1' );
 		$got    = json_decode( $out, true );
 		$this->assertIsArray( $got, 'drawer card runner did not return JSON: ' . $out );
 		$want = json_decode( (string) file_get_contents( __DIR__ . '/fixtures/mega-panel-drawer-card.json' ), true );

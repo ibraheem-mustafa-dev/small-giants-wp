@@ -555,7 +555,7 @@ final class BorderElementParityTest extends TestCase {
 				. ' --context-file ' . escapeshellarg( $context_f )
 				. $flags
 				. ' --content ' . escapeshellarg( $content ) . ' 2>&1';
-			$out = (string) shell_exec( $cmd );
+			$out = (string) sgs_shell_exec( $cmd );
 		} finally {
 			foreach ( $files as $tmp ) {
 				@unlink( $tmp ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.

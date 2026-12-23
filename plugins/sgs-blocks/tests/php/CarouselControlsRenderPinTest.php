@@ -82,7 +82,7 @@ final class CarouselControlsRenderPinTest extends TestCase {
 		file_put_contents( $attrs_f, json_encode( (object) $attrs, JSON_THROW_ON_ERROR ) );
 		file_put_contents( $inner_f, json_encode( $inner, JSON_THROW_ON_ERROR ) );
 		try {
-			$out = (string) shell_exec(
+			$out = (string) sgs_shell_exec(
 				escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $harness )
 				. ' --slug ' . escapeshellarg( $slug )
 				. ' --attrs-file ' . escapeshellarg( $attrs_f )

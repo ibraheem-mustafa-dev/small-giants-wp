@@ -22,7 +22,7 @@ class IconLibraryTest extends TestCase {
 	private const FIXTURE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z"/><path d="M8 12h8"/></svg>';
 
 	protected function setUp(): void {
-		if ( false === strpos( (string) shell_exec( 'node --version 2>&1' ), 'v' ) ) {
+		if ( false === strpos( (string) sgs_shell_exec( 'node --version 2>&1' ), 'v' ) ) {
 			$this->markTestSkipped( 'node is required to run scripts/generate-icons.js' );
 		}
 		$this->tmp = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'sgs-icon-lib-' . bin2hex( random_bytes( 6 ) );
@@ -92,7 +92,7 @@ class IconLibraryTest extends TestCase {
 			. 'require ' . var_export( SGS_BLOCKS_PLUGIN_DIR . '/includes/render-helpers.php', true ) . ';'
 			. 'require ' . var_export( $map_file, true ) . ';' . $body
 		);
-		return (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+		return (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 	}
 
 	public function test_sgs_get_lucide_icon_returns_a_library_icon_after_generation(): void {

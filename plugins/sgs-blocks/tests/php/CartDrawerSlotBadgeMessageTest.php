@@ -50,7 +50,7 @@ final class CartDrawerSlotBadgeMessageTest extends TestCase {
 			}
 		}
 		try {
-			$out = (string) shell_exec( $command . ' 2>&1' );
+			$out = (string) sgs_shell_exec( $command . ' 2>&1' );
 		} finally {
 			foreach ( $paths as $path ) {
 				@unlink( $path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
@@ -165,7 +165,7 @@ final class CartDrawerSlotBadgeMessageTest extends TestCase {
 			. ' echo sgs_gift_order_product_html( array(), $config, $value ) . sgs_gift_order_product_html( array(), $config, $value );'
 		);
 		try {
-			$html = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+			$html = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		} finally {
 			@unlink( $script ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		}

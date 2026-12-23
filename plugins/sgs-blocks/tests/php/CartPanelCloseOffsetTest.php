@@ -118,7 +118,7 @@ final class CartPanelCloseOffsetTest extends TestCase {
 			$script = tempnam( sys_get_temp_dir(), 'sgsoff' );
 			file_put_contents( $script, '<?php define( "ABSPATH", "/" ); function is_rtl() { return ' . ( $rtl ? 'true' : 'false' ) . '; } require ' . var_export( $root . '/includes/helpers-close-offset.php', true ) . '; echo sgs_close_offset_end_margin();' );
 			try {
-				return trim( (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' ) );
+				return trim( (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' ) );
 			} finally {
 				@unlink( $script ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 			}

@@ -36,7 +36,7 @@ final class CommerceLookNewSettingsTest extends TestCase {
 			. "require ABSPATH . 'includes/woocommerce/commerce-look/writer.php';\n" . $body
 		);
 		try {
-			return (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+			return (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		} finally {
 			unlink( $script );
 		}

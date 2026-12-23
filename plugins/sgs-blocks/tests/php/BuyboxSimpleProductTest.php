@@ -44,7 +44,7 @@ final class BuyboxSimpleProductTest extends TestCase {
 			$cmd .= ' --' . $key . '-file ' . escapeshellarg( $files[ $key ] );
 		}
 		try {
-			$out = (string) shell_exec( $cmd . ' 2>&1' );
+			$out = (string) sgs_shell_exec( $cmd . ' 2>&1' );
 		} finally {
 			array_map( 'unlink', $files );
 		}

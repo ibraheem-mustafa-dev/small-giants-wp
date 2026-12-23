@@ -46,7 +46,7 @@ final class MotionPauseRenderTest extends TestCase {
 				. ( '' !== $override ? ' --render-file ' . escapeshellarg( $override ) : '' )
 				. ' --attrs-file ' . escapeshellarg( $file )
 				. ' --inner-blocks-file ' . escapeshellarg( $inner_f ) . ' 2>&1';
-			$out = (string) shell_exec( $cmd );
+			$out = (string) sgs_shell_exec( $cmd );
 		} finally {
 			@unlink( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 			@unlink( $inner_f ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.

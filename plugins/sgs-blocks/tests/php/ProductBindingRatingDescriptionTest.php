@@ -44,7 +44,7 @@ final class ProductBindingRatingDescriptionTest extends TestCase {
 			. 'echo json_encode( $out );'
 		);
 		try {
-			$raw = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' ' . escapeshellarg( $data ) . ' 2>&1' );
+			$raw = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' ' . escapeshellarg( $data ) . ' 2>&1' );
 		} finally {
 			unlink( $script );
 			unlink( $data );

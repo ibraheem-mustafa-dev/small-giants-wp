@@ -77,7 +77,7 @@ class SvgKsesCaseTest extends TestCase {
 			. 'echo wp_kses( "<svg><filter id=\"g\" color-interpolation-filters=\"sRGB\"></filter><path pathLength=\"1\" d=\"M0 0L9 9\"/><circle pathLength=\"1\" r=\"2\"/><script>x</script></svg>", sgs_svg_kses_allowed_tags() );'
 		);
 		try {
-			$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+			$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		} finally {
 			@unlink( $script ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		}

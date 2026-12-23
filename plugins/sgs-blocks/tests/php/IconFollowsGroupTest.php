@@ -26,7 +26,7 @@ final class IconFollowsGroupTest extends TestCase {
 		$file = tempnam( sys_get_temp_dir(), 'sgsfg' );
 		file_put_contents( $file, json_encode( array( 'attributes' => (object) $attributes, 'site_info' => (object) array(), 'load_motion' => true ), JSON_THROW_ON_ERROR ) );
 		try {
-			$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/fixtures/icon-render-child.php' ) . ' ' . escapeshellarg( $file ) . ' 2>&1' );
+			$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/fixtures/icon-render-child.php' ) . ' ' . escapeshellarg( $file ) . ' 2>&1' );
 		} finally {
 			@unlink( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		}

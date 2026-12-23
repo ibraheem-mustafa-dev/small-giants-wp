@@ -59,7 +59,7 @@ final class CartPanelHoverPartnersTest extends TestCase {
 			. ' echo "[" . sgs_typography_css_rule( array(), "a", ".x", "", false, false, array(), array(), array( "LineHeight" ) ) . "]";';
 		$script = tempnam( sys_get_temp_dir(), 'sgsmem' );
 		file_put_contents( $script, '<?php error_reporting( E_ERROR | E_PARSE ); ' . $code );
-		$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+		$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		@unlink( $script ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		$this->assertStringContainsString( 'line-height:1.7px', $out );
 		$this->assertStringContainsString( 'text-transform:uppercase', $out );

@@ -104,7 +104,7 @@ class FormSubmissionTest extends TestCase {
      * @return string Lint output.
      */
     private function php_lint( string $path ): string {
-        return shell_exec( 'php -l ' . escapeshellarg( $path ) . ' 2>&1' ) ?? '';
+        return sgs_shell_exec( 'php -l ' . escapeshellarg( $path ) . ' 2>&1' ) ?? '';
     }
 
     /**

@@ -36,7 +36,7 @@ final class BrandStripProductBrandsVisibilityTest extends TestCase {
 		$scenario_file = tempnam( sys_get_temp_dir(), 'sgsbs' );
 		file_put_contents( $scenario_file, json_encode( $scenario, JSON_THROW_ON_ERROR ) );
 		try {
-			$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $harness ) . ' ' . escapeshellarg( $source ) . ' ' . escapeshellarg( $scenario_file ) . ' 2>&1' );
+			$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $harness ) . ' ' . escapeshellarg( $source ) . ' ' . escapeshellarg( $scenario_file ) . ' 2>&1' );
 		} finally {
 			@unlink( $scenario_file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		}

@@ -30,7 +30,7 @@ trait TrustBarRenderTrait {
 			$cmd = escapeshellarg( PHP_BINARY )
 				. ' ' . escapeshellarg( $harness )
 				. ' --slug sgs/trust-bar --attrs-file ' . escapeshellarg( $file ) . ' 2>&1';
-			$out = (string) shell_exec( $cmd );
+			$out = (string) sgs_shell_exec( $cmd );
 		} finally {
 			@unlink( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		}

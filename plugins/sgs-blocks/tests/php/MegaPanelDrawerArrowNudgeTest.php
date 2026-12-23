@@ -31,7 +31,7 @@ final class MegaPanelDrawerArrowNudgeTest extends TestCase {
 			. ' echo sgs_mega_panel_drawer_hover_css( ' . var_export( $attributes, true ) . ', ".row", ".aside" );';
 		file_put_contents( $script, $code );
 		try {
-			return (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+			return (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		} finally {
 			@unlink( $script ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		}

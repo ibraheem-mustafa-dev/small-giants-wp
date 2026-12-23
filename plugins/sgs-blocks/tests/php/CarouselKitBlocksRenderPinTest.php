@@ -90,7 +90,7 @@ final class CarouselKitBlocksRenderPinTest extends TestCase {
 		$attrs_f = (string) tempnam( sys_get_temp_dir(), 'sgsck' );
 		file_put_contents( $attrs_f, json_encode( (object) $attrs, JSON_THROW_ON_ERROR ) );
 		try {
-			$out = (string) shell_exec(
+			$out = (string) sgs_shell_exec(
 				escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $harness )
 				. ' --slug ' . escapeshellarg( $slug )
 				. ' --attrs-file ' . escapeshellarg( $attrs_f )

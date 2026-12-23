@@ -25,7 +25,7 @@ final class FixR110Test extends TestCase {
 		file_put_contents( $context_f, '{}' );
 		file_put_contents( $content_f, $content );
 		try {
-			$out = (string) shell_exec(
+			$out = (string) sgs_shell_exec(
 				escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $harness ) . ' --slug sgs/hero --motion-targets --attrs-file ' . escapeshellarg( $attrs_f )
 				. ' --context-file ' . escapeshellarg( $context_f ) . ' --content-file ' . escapeshellarg( $content_f ) . ' 2>&1'
 			);

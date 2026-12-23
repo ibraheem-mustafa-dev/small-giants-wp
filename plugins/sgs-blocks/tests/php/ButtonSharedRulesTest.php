@@ -46,7 +46,7 @@ final class ButtonSharedRulesTest extends TestCase {
 				$files[ $key ] = (string) tempnam( sys_get_temp_dir(), 'sgsbs' );
 				file_put_contents( $files[ $key ], json_encode( $data, JSON_THROW_ON_ERROR ) );
 			}
-			$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $harness ) . ' --slug sgs/button --attrs-file ' . escapeshellarg( $files['attrs'] ) . ' --global-settings-file ' . escapeshellarg( $files['settings'] ) . ' 2>&1' );
+			$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $harness ) . ' --slug sgs/button --attrs-file ' . escapeshellarg( $files['attrs'] ) . ' --global-settings-file ' . escapeshellarg( $files['settings'] ) . ' 2>&1' );
 		} finally {
 			foreach ( $files as $file ) {
 				unlink( $file );

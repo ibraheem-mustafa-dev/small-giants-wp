@@ -824,7 +824,6 @@
     "id": "check-media-breakpoints",
     "cmd": "node scripts/check-media-breakpoints.js",
     "tier": "fast",
-
     "added_commit": null,
     "budget_ms": 46,
     "order": 88
@@ -833,7 +832,6 @@
     "id": "check-media-atom-purity",
     "cmd": "node scripts/check-media-atom-purity.js",
     "tier": "fast",
-
     "added_commit": null,
     "budget_ms": 57,
     "order": 91
@@ -898,7 +896,6 @@
     "id": "nav-qa-logical-props",
     "cmd": "python scripts/nav-qa/logical-props-lint.py --check",
     "tier": "fast",
-
     "added_commit": null,
     "budget_ms": 65,
     "order": 101
@@ -1884,22 +1881,22 @@
     "budget_ms": 300,
     "order": 234
   },
-    {
-      "id": "check-authored-text-rich-self-test",
-      "cmd": "python scripts/check-authored-text-rich.py --self-test",
-      "tier": "fast",
-      "added_commit": null,
-      "budget_ms": null,
-      "order": 232
-    },
-    {
-      "id": "check-authored-text-rich",
-      "cmd": "python scripts/check-authored-text-rich.py --check",
-      "tier": "fast",
-      "added_commit": null,
-      "budget_ms": null,
-      "order": 233
-    },
+  {
+    "id": "check-authored-text-rich-self-test",
+    "cmd": "python scripts/check-authored-text-rich.py --self-test",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": null,
+    "order": 232
+  },
+  {
+    "id": "check-authored-text-rich",
+    "cmd": "python scripts/check-authored-text-rich.py --check",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": null,
+    "order": 233
+  },
   {
     "id": "check-unsanitised-length-emit",
     "cmd": "python scripts/check-unsanitised-length-emit.py --check",
@@ -2884,7 +2881,7 @@
     "added_commit": null,
     "budget_ms": 3000,
     "order": 326
-    },
+  },
   {
     "id": "check-login-click-timeout",
     "cmd": "python ../../scripts/check-login-click-timeout.py --check",
@@ -2973,5 +2970,21 @@
     "added_commit": null,
     "budget_ms": 500,
     "order": 340
+  },
+  {
+    "id": "check-test-shell-exec",
+    "cmd": "python scripts/check-test-shell-exec.py --check",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 1500,
+    "order": 342
+  },
+  {
+    "id": "check-test-shell-exec-selftest",
+    "cmd": "python scripts/check-test-shell-exec.py --self-test",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 1500,
+    "order": 343
   }
 ]

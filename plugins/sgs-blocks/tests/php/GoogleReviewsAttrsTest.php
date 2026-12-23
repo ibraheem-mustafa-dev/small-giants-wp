@@ -63,7 +63,7 @@ final class GoogleReviewsAttrsTest extends TestCase {
 				. ' -d auto_prepend_file=' . escapeshellarg( $prepend )
 				. ' ' . escapeshellarg( $harness )
 				. ' --slug sgs/google-reviews --attrs-file ' . escapeshellarg( $file ) . ' 2>&1';
-			$out = (string) shell_exec( $cmd );
+			$out = (string) sgs_shell_exec( $cmd );
 		} finally {
 			putenv( 'SGS_GR_TEST_MODE' );
 			unlink( $file );

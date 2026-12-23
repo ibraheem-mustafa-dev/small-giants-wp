@@ -30,7 +30,7 @@ final class CartLineReplaceTest extends TestCase {
 	 */
 	private function run_request( array $state ): array {
 		putenv( 'SGS_T_STATE=' . json_encode( $state ) );
-		$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/stubs/cart-line-replace-runner.php' ) . ' 2>&1' );
+		$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/stubs/cart-line-replace-runner.php' ) . ' 2>&1' );
 		putenv( 'SGS_T_STATE' );
 		$json = json_decode( $out, true );
 		$this->assertIsArray( $json, $out );

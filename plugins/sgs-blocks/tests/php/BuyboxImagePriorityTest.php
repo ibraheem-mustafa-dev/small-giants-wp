@@ -115,7 +115,7 @@ final class BuyboxImagePriorityTest extends TestCase {
 				. ' --context-file ' . escapeshellarg( $files['context'] )
 				. ( isset( $files['queried'] ) ? ' --queried-file ' . escapeshellarg( $files['queried'] ) : '' )
 				. ( $first_section ? ' --first-section' : ( $armed ? ' --armed' : '' ) ) . ' 2>&1';
-			$out = (string) shell_exec( $cmd );
+			$out = (string) sgs_shell_exec( $cmd );
 		} finally {
 			array_map( 'unlink', $files );
 		}

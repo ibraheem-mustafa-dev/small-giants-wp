@@ -24,7 +24,7 @@ class IconLibrarySecurityTest extends TestCase {
 	private const V = 'viewBox="0 0 24 24"';
 
 	protected function setUp(): void {
-		if ( false === strpos( (string) shell_exec( 'node --version 2>&1' ), 'v' ) ) {
+		if ( false === strpos( (string) sgs_shell_exec( 'node --version 2>&1' ), 'v' ) ) {
 			$this->markTestSkipped( 'node is required to run scripts/generate-icons.js' );
 		}
 		$this->tmp = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'sgs-icon-sec-' . bin2hex( random_bytes( 6 ) );

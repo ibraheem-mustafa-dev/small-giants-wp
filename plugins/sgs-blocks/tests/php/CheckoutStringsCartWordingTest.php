@@ -62,7 +62,7 @@ final class CheckoutStringsCartWordingTest extends TestCase {
 			. 'global.window={wp:{hooks:{addFilter:function(h,n,cb){f.push(cb);}}}};' . $script
 			. 'var t=' . json_encode( $texts ) . ';console.log(JSON.stringify(f.length?t.map(function(x){return f[0](x,x,"woocommerce");}):t));'
 		);
-		$out = trim( (string) shell_exec( 'node ' . escapeshellarg( $file ) . ' 2>&1' ) );
+		$out = trim( (string) sgs_shell_exec( 'node ' . escapeshellarg( $file ) . ' 2>&1' ) );
 		unlink( $file );
 		return json_decode( $out, true ) ?? array( 'node said: ' . $out );
 	}

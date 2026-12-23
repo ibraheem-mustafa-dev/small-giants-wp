@@ -31,7 +31,7 @@ final class MegaPanelEyebrowPresetTest extends TestCase {
 			. ' echo sgs_mega_panel_eyebrow_css( ' . var_export( $scope, true ) . ' );';
 		file_put_contents( $script, $code );
 		try {
-			return (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+			return (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		} finally {
 			@unlink( $script ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		}

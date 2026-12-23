@@ -37,7 +37,7 @@ final class IconOutlineShapesTest extends TestCase {
 		$file = tempnam( sys_get_temp_dir(), 'sgsoutl' );
 		file_put_contents( $file, json_encode( $spec, JSON_THROW_ON_ERROR ) );
 		try {
-			$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/fixtures/' . $child ) . ' ' . escapeshellarg( $file ) . ' 2>&1' );
+			$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/fixtures/' . $child ) . ' ' . escapeshellarg( $file ) . ' 2>&1' );
 		} finally {
 			@unlink( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		}
