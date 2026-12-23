@@ -204,7 +204,7 @@ if ( ! function_exists( 'sgs_nav_bar_menu_render_items' ) ) {
 							// FR-36-5 "Section page" with the caret off: one link
 							// that is also the trigger.
 							$root_class   = 'sgs-nav-bar-menu__mega';
-							$trigger_html = sgs_nav_bar_menu_link_trigger_html( (string) $item['url'], $label_html, 'sgs-nav-bar-menu__label', $panel_dom_id, 'sgs-nav-bar-menu__mega-trigger' );
+							$trigger_html = sgs_nav_bar_menu_link_trigger_html( (string) $item['url'], $label_html, 'sgs-nav-bar-menu__label', $panel_dom_id, 'sgs-nav-bar-menu__box sgs-nav-bar-menu__mega-trigger' );
 						} elseif ( ! empty( $item['has_url'] ) ) {
 							/*
 							 * FR-36-5 "Section page": the panel has a page of its
@@ -218,9 +218,9 @@ if ( ! function_exists( 'sgs_nav_bar_menu_render_items' ) ) {
 							 */
 							$root_class   = 'sgs-nav-bar-menu__mega sgs-nav-bar-menu__mega--split';
 							$trigger_html = sprintf(
-								'<a class="sgs-nav-bar-menu__link" href="%1$s" data-sgs-nav-path="%2$s" data-wp-on--keydown="actions.linkKeydown"><span class="sgs-nav-bar-menu__label sgs-nav-bar-menu__magnet-target">%3$s</span></a>'
+								'<span class="sgs-nav-bar-menu__box sgs-focus-card"><a class="sgs-nav-bar-menu__link sgs-focus-source" href="%1$s" data-sgs-nav-path="%2$s" data-wp-on--keydown="actions.linkKeydown"><span class="sgs-nav-bar-menu__label sgs-nav-bar-menu__magnet-target">%3$s</span></a>'
 								. '<button type="button" class="sgs-nav-bar-menu__subtoggle sgs-nav-bar-menu__mega-trigger sgs-focus--inset" data-sgs-mega-trigger aria-expanded="false" aria-controls="%4$s" data-wp-bind--aria-expanded="context.isOpen" data-wp-on--click="actions.toggle" data-wp-on--keydown="actions.triggerKeydown">'
-								. '<span class="screen-reader-text">%5$s</span>%6$s</button>',
+								. '<span class="screen-reader-text">%5$s</span>%6$s</button></span>',
 								esc_url( $item['url'] ),
 								esc_attr( wp_parse_url( $item['url'], PHP_URL_PATH ) ?? '' ),
 								$label_html, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sgs_label_roll_markup() esc_html's the label.
@@ -237,7 +237,7 @@ if ( ! function_exists( 'sgs_nav_bar_menu_render_items' ) ) {
 								: '';
 							$root_class   = 'sgs-nav-bar-menu__mega';
 							$trigger_html = sprintf(
-								'<button type="button" class="sgs-nav-bar-menu__link sgs-nav-bar-menu__mega-trigger" data-sgs-mega-trigger aria-expanded="false" aria-controls="%1$s" data-wp-bind--aria-expanded="context.isOpen" data-wp-on--click="actions.toggle" data-wp-on--keydown="actions.triggerKeydown">'
+								'<button type="button" class="sgs-nav-bar-menu__link sgs-nav-bar-menu__box sgs-nav-bar-menu__mega-trigger" data-sgs-mega-trigger aria-expanded="false" aria-controls="%1$s" data-wp-bind--aria-expanded="context.isOpen" data-wp-on--click="actions.toggle" data-wp-on--keydown="actions.triggerKeydown">'
 								. '<span class="sgs-nav-bar-menu__label sgs-nav-bar-menu__magnet-target">%2$s</span>%3$s'
 								. '</button>',
 								esc_attr( $panel_dom_id ),
@@ -384,13 +384,14 @@ if ( ! function_exists( 'sgs_nav_bar_menu_render_items' ) ) {
 								(string) $item['url'],
 								sgs_label_roll_markup( (string) $item['label'], (string) ( $submenu['label_roll'] ?? '' ) ),
 								'sgs-nav-bar-menu__link-text',
-								$sub_dom_id
+								$sub_dom_id,
+								'sgs-nav-bar-menu__box'
 							);
 						} elseif ( ! empty( $item['has_url'] ) ) {
 							$trigger_html = sprintf(
-								'<a class="sgs-nav-bar-menu__link" href="%s" data-sgs-nav-path="%s" data-wp-on--keydown="actions.linkKeydown"><span class="sgs-nav-bar-menu__link-text sgs-nav-bar-menu__magnet-target">%s</span></a>'
+								'<span class="sgs-nav-bar-menu__box sgs-focus-card"><a class="sgs-nav-bar-menu__link sgs-focus-source" href="%s" data-sgs-nav-path="%s" data-wp-on--keydown="actions.linkKeydown"><span class="sgs-nav-bar-menu__link-text sgs-nav-bar-menu__magnet-target">%s</span></a>'
 								. '<button type="button" class="sgs-nav-bar-menu__subtoggle sgs-focus--inset" data-sgs-mega-trigger aria-expanded="false" aria-controls="%s" data-wp-bind--aria-expanded="context.isOpen" data-wp-on--click="actions.toggle" data-wp-on--keydown="actions.triggerKeydown">'
-								. '<span class="screen-reader-text">%s</span>%s</button>',
+								. '<span class="screen-reader-text">%s</span>%s</button></span>',
 								esc_url( $item['url'] ),
 								esc_attr( wp_parse_url( $item['url'], PHP_URL_PATH ) ?? '' ),
 								sgs_label_roll_markup( (string) $item['label'], (string) ( $submenu['label_roll'] ?? '' ) ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sgs_label_roll_markup() esc_html's the label.
@@ -401,7 +402,7 @@ if ( ! function_exists( 'sgs_nav_bar_menu_render_items' ) ) {
 							);
 						} else {
 							$trigger_html = sprintf(
-								'<button type="button" class="sgs-nav-bar-menu__link sgs-nav-bar-menu__subtoggle sgs-focus--inset" data-sgs-mega-trigger aria-expanded="false" aria-controls="%s" data-wp-bind--aria-expanded="context.isOpen" data-wp-on--click="actions.toggle" data-wp-on--keydown="actions.triggerKeydown">'
+								'<button type="button" class="sgs-nav-bar-menu__link sgs-nav-bar-menu__box sgs-nav-bar-menu__subtoggle sgs-focus--inset" data-sgs-mega-trigger aria-expanded="false" aria-controls="%s" data-wp-bind--aria-expanded="context.isOpen" data-wp-on--click="actions.toggle" data-wp-on--keydown="actions.triggerKeydown">'
 								. '<span class="sgs-nav-bar-menu__link-text sgs-nav-bar-menu__magnet-target">%s</span>%s</button>',
 								esc_attr( $sub_dom_id ),
 								sgs_label_roll_markup( (string) $item['label'], (string) ( $submenu['label_roll'] ?? '' ) ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sgs_label_roll_markup() esc_html's the label.
@@ -447,14 +448,14 @@ if ( ! function_exists( 'sgs_nav_bar_menu_render_items' ) ) {
 				// target), aria-disabled="true".
 				if ( $is_disabled ) {
 					$html .= sprintf(
-						'<li class="%s"><span class="sgs-nav-bar-menu__link" aria-disabled="true"><span class="sgs-nav-bar-menu__link-text">%s</span>%s</span></li>',
+						'<li class="%s"><span class="sgs-nav-bar-menu__link sgs-nav-bar-menu__box" aria-disabled="true"><span class="sgs-nav-bar-menu__link-text">%s</span>%s</span></li>',
 						esc_attr( $li_class ),
 						esc_html( $item['label'] ),
 						$leaf_badge // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sgs_nav_shared_badge_html() esc_attr/esc_html's internally.
 					);
 				} else {
 					$html .= sprintf(
-						'<li class="%s"><a class="sgs-nav-bar-menu__link" href="%s" data-sgs-nav-path="%s"><span class="sgs-nav-bar-menu__link-text sgs-nav-bar-menu__magnet-target">%s</span>%s</a></li>',
+						'<li class="%s"><a class="sgs-nav-bar-menu__link sgs-nav-bar-menu__box" href="%s" data-sgs-nav-path="%s"><span class="sgs-nav-bar-menu__link-text sgs-nav-bar-menu__magnet-target">%s</span>%s</a></li>',
 						esc_attr( $li_class ),
 						esc_url( $item['url'] ),
 						esc_attr( wp_parse_url( $item['url'], PHP_URL_PATH ) ?? '' ),
@@ -536,7 +537,7 @@ if ( ! function_exists( 'sgs_nav_drawer_menu_render_items' ) ) {
 				$link_html   = $is_disabled
 					? sgs_nav_drawer_disabled_link_html( $li_class, sgs_nav_drawer_menu_label_inner( $item, $options ), $leaf_badge )
 					: sprintf(
-						'<li class="%1$s"><a class="sgs-nav-drawer-menu__link" href="%2$s" data-sgs-nav-path="%3$s">%4$s%5$s</a></li>',
+						'<li class="%1$s"><a class="sgs-nav-drawer-menu__link sgs-nav-drawer-menu__box" href="%2$s" data-sgs-nav-path="%3$s">%4$s%5$s</a></li>',
 						esc_attr( $li_class ),
 						esc_url( $item['url'] ),
 						esc_attr( wp_parse_url( $item['url'], PHP_URL_PATH ) ?? '' ),

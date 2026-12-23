@@ -85,12 +85,12 @@ ok( false === strpos( sgs_nav_drawer_menu_caret_box_css( array( 'caretBoxBg' => 
 
 // itemMinHeight: the link rule and the property the link-bearing sub-toggle reads.
 $padding = sgs_nav_item_padding_css( '.u', 'sgs-nav-bar-menu', array( 'itemMinHeight' => array( 'desktop' => 30 ) ) );
-ok( false !== strpos( $padding, '.u .sgs-nav-bar-menu__link{min-height:30px;--sgs-nav-item-min-h:30px;}' ), 'item height: itemMinHeight prints min-height and --sgs-nav-item-min-h' );
+ok( false !== strpos( $padding, '.u .sgs-nav-bar-menu__box{min-height:30px;--sgs-nav-item-min-h:30px;}' ), 'item height: itemMinHeight prints min-height and --sgs-nav-item-min-h' );
 ok( false === strpos( sgs_nav_item_padding_css( '.u', 'sgs-nav-bar-menu', array() ), 'min-h' ), 'item height: unset prints neither' );
 
 // The link-bearing sub-toggle reads that property with 44px as the fallback.
 $submenu_link = (string) file_get_contents( $root . '/includes/nav-menu-submenu-link-css.php' );
-ok( false !== strpos( $submenu_link, "__link{min-width:44px;min-height:var(--sgs-nav-item-min-h, 44px);padding:0;}" ), 'sub-toggle link: min-height reads --sgs-nav-item-min-h, 44px when unset' );
+ok( false !== strpos( $submenu_link, "__link{min-width:44px;min-height:var(--sgs-nav-item-min-h, 44px);}" ), 'sub-toggle link: min-height reads --sgs-nav-item-min-h, 44px when unset' );
 
 echo "\n$pass passed, $fail failed\n";
 exit( $fail > 0 ? 1 : 0 );

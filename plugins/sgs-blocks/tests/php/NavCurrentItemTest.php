@@ -49,8 +49,8 @@ final class NavCurrentItemTest extends TestCase {
 	public function test_each_top_level_bar_link_prints_its_item_identifier(): void {
 		$html = $this->run_child( ' echo sgs_nav_keyed_items_html( $items, $bar, "sgs-nav-bar-menu__link" );' );
 
-		$this->assertStringContainsString( '<a data-sgs-nav-key="id:11" class="sgs-nav-bar-menu__link" href="https://example.test/shop/"', $html );
-		$this->assertStringContainsString( '<a data-sgs-nav-key="id:12" class="sgs-nav-bar-menu__link" href="https://example.test/gifts/"', $html );
+		$this->assertStringContainsString( '<a data-sgs-nav-key="id:11" class="sgs-nav-bar-menu__link sgs-nav-bar-menu__box" href="https://example.test/shop/"', $html );
+		$this->assertStringContainsString( '<a data-sgs-nav-key="id:12" class="sgs-nav-bar-menu__link sgs-nav-bar-menu__box" href="https://example.test/gifts/"', $html );
 		$this->assertSame( 2, substr_count( $html, 'data-sgs-nav-key=' ), 'an item rendered as disabled text has no link to key' );
 		$this->assertStringContainsString( 'aria-disabled="true"', $html, 'control: the disabled item is in the output' );
 	}
@@ -58,8 +58,8 @@ final class NavCurrentItemTest extends TestCase {
 	public function test_each_top_level_drawer_link_prints_its_item_identifier(): void {
 		$html = $this->run_child( ' echo sgs_nav_keyed_items_html( $items, $drawer, "sgs-nav-drawer-menu__link" );' );
 
-		$this->assertStringContainsString( '<a data-sgs-nav-key="id:11" class="sgs-nav-drawer-menu__link" href="https://example.test/shop/"', $html );
-		$this->assertStringContainsString( '<a data-sgs-nav-key="id:12" class="sgs-nav-drawer-menu__link"', $html );
+		$this->assertStringContainsString( '<a data-sgs-nav-key="id:11" class="sgs-nav-drawer-menu__link sgs-nav-drawer-menu__box" href="https://example.test/shop/"', $html );
+		$this->assertStringContainsString( '<a data-sgs-nav-key="id:12" class="sgs-nav-drawer-menu__link sgs-nav-drawer-menu__box"', $html );
 		$this->assertSame( 2, substr_count( $html, 'data-sgs-nav-key=' ) );
 	}
 

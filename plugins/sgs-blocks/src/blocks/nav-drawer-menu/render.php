@@ -116,9 +116,12 @@ if ( ! function_exists( 'sgs_nav_shared_typography_hover_rule' ) ) {
 	 * @param string $selector           Base selector (no `:hover`).
 	 * @param string $sweep_hover_colour RESOLVED sweep hover colour, or '' when this
 	 *                                   prefix's resolved treatment is not 'sweep'.
+	 * @param callable|null $emit Prints the hover declarations on the caller's own hover states instead of
+	 *                            `$selector:hover`.
+	 *
 	 * @return string CSS, or '' when nothing permitted is set.
 	 */
-	function sgs_nav_shared_typography_hover_rule( array $attributes, string $prefix, string $selector, string $sweep_hover_colour = '' ): string {
+	function sgs_nav_shared_typography_hover_rule( array $attributes, string $prefix, string $selector, string $sweep_hover_colour = '', ?callable $emit = null ): string {
 		if ( '' === $selector ) {
 			return '';
 		}
@@ -146,7 +149,11 @@ if ( ! function_exists( 'sgs_nav_shared_typography_hover_rule' ) ) {
 			$decls[] = 'font-weight:' . $weight;
 		}
 
-		return $decls ? sgs_hover_state_rules( $selector, implode( ';', $decls ), ':focus-visible' ) : '';
+		if ( ! $decls ) {
+			return '';
+		}
+		// A caller with its own hover states (the item's) prints the declarations on them.
+		return $emit ? $emit( implode( ';', $decls ) ) : sgs_hover_state_rules( $selector, implode( ';', $decls ), ':focus-visible' );
 	}
 }
 

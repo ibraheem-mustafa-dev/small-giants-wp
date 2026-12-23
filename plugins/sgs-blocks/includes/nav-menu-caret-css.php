@@ -75,16 +75,17 @@ if ( ! function_exists( 'sgs_nav_menu_caret_css' ) ) {
 			$css .= $caret_sel . '{opacity:' . max( 0, min( 1, (float) $opacity ) ) . ';}';
 		}
 
-		// Hover/keyboard-focus opacity — keyed on the SAME submenu-root
-		// hover/has-focus condition nav-menu-css.php's own caret colour
-		// pairing already uses ($bar_mouse_caret_sel / $bar_keyboard_caret_sel),
-		// so the caret's opacity and colour brighten/dim together.
+		// Hover/keyboard-focus opacity — the same moments the item's colour changes
+		// (includes/nav-menu-item-states.php), so the caret's opacity and colour
+		// brighten and dim together.
 		$opacity_hover = $attributes['submenuCaretOpacityHover'] ?? null;
 		if ( is_numeric( $opacity_hover ) ) {
 			$decl               = 'opacity:' . max( 0, min( 1, (float) $opacity_hover ) ) . ';';
+			// The bar's caret brightens wherever its item holds its hover: the item box, and a dropdown's child list.
+			$box_sel            = $uid_sel . ' .' . $bem_root . '__box';
 			$submenu_root_sel   = $uid_sel . ' .' . $bem_root . '__submenu-root';
-			$mouse_caret_sel    = (string) ( $selectors['hover_mouse'] ?? $submenu_root_sel . ':hover .' . $bem_root . '__caret' );
-			$keyboard_caret_sel = (string) ( $selectors['hover_keyboard'] ?? $submenu_root_sel . ':is( :has( ul.' . $bem_root . '__submenu :focus-visible ), [data-sgs-nav-has-focus] ) .' . $bem_root . '__caret' );
+			$mouse_caret_sel    = (string) ( $selectors['hover_mouse'] ?? $box_sel . ':hover .' . $bem_root . '__caret,' . $submenu_root_sel . ':hover .' . $bem_root . '__box .' . $bem_root . '__caret' );
+			$keyboard_caret_sel = (string) ( $selectors['hover_keyboard'] ?? $box_sel . ':is( :focus-visible, :has( :focus-visible ) ) .' . $bem_root . '__caret,' . $submenu_root_sel . ':is( :has( ul.' . $bem_root . '__submenu :focus-visible ), [data-sgs-nav-has-focus] ) .' . $bem_root . '__caret' );
 			$css               .= sgs_hover_guarded_rule( $mouse_caret_sel, $decl );
 			$css               .= $keyboard_caret_sel . '{' . $decl . '}';
 		}

@@ -170,15 +170,36 @@
 }
 
 /*
- * Split item: a link followed by its own sub-toggle button. The toggle draws only
- * the caret, a gap after the label and the item's right padding after the caret,
- * so the item is label + gap + caret + both paddings wide. The link's right
- * padding moves onto the toggle (--sgs-nav-link-pad-end). The toggle's 44px tap
- * target is an invisible ::before anchored to its inline end, so any shortfall
- * extends back over the gap and never into the neighbouring item.
+ * Split item: a link followed by its own sub-toggle button, both in one
+ * `__box` wrapper. The box owns the item's padding, height, fill, border and
+ * line, so they span the label and the arrow. The link's stretched ::after
+ * makes the whole box (padding included) the link's click area; the toggle sits
+ * above it. The toggle draws only the caret, a gap after the label. Its 44px tap
+ * target is an invisible ::before reaching the box's inline end, so any
+ * shortfall extends back over the gap and never into the neighbouring item.
  */
-.sgs-nav-bar-menu .sgs-nav-bar-menu__link:has(+ .sgs-nav-bar-menu__subtoggle) {
-	padding-inline-end: 0;
+.sgs-nav-bar-menu__box:not(.sgs-nav-bar-menu__link) {
+	align-items: center;
+	box-sizing: border-box;
+	display: flex;
+	min-height: 44px;
+	padding: 8px var(--sgs-nav-link-pad-end) 8px 12px;
+	position: relative;
+	transition: background-color var(--sgs-nav-item-motion, var(--wp--custom--transition--fast, 150ms ease)),
+		color var(--sgs-nav-item-motion, var(--wp--custom--transition--fast, 150ms ease));
+}
+
+.sgs-nav-bar-menu__box > .sgs-nav-bar-menu__link {
+	align-self: stretch;
+	color: inherit;
+	min-height: 0;
+	padding: 0;
+}
+
+.sgs-nav-bar-menu__box > .sgs-nav-bar-menu__link::after {
+	content: "";
+	inset: 0;
+	position: absolute;
 }
 
 .sgs-nav-bar-menu .sgs-nav-bar-menu__subtoggle:not(.sgs-nav-bar-menu__link) {
@@ -187,18 +208,19 @@
 	min-height: 0;
 	min-width: 0;
 	padding-block: 0;
-	padding-inline: var(--sgs-nav-caret-gap, 0.4em) var(--sgs-nav-link-pad-end);
+	padding-inline: var(--sgs-nav-caret-gap, 0.4em) 0;
 	position: relative;
+	z-index: 1;
 }
 
 .sgs-nav-bar-menu .sgs-nav-bar-menu__subtoggle:not(.sgs-nav-bar-menu__link)::before {
 	content: "";
 	height: max(100%, var(--sgs-nav-caret-tap-min, 44px));
 	inset-block-start: 50%;
-	inset-inline-end: 0;
+	inset-inline-end: calc(-1 * var(--sgs-nav-link-pad-end, 12px));
 	position: absolute;
 	transform: translateY(-50%);
-	width: max(100%, var(--sgs-nav-caret-tap-min, 44px));
+	width: max(100% + var(--sgs-nav-link-pad-end, 12px), var(--sgs-nav-caret-tap-min, 44px));
 }
 
 /* The toggle-wrap / burger — hidden above collapsePoint by render.php's
@@ -556,6 +578,7 @@
 
 @media (prefers-reduced-motion: reduce) {
 	.sgs-nav-bar-menu__burger,
+	.sgs-nav-bar-menu__box,
 	.sgs-nav-bar-menu__link,
 	.sgs-nav-bar-menu__indicator,
 	[data-magnet] .sgs-nav-bar-menu__magnet-target {

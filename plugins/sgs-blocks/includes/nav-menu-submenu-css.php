@@ -260,7 +260,8 @@ if ( ! function_exists( 'sgs_nav_shared_submenu_css' ) ) {
 		// panel leaves the menu exactly where it did before the room was added (hover intent and close are unchanged).
 		$css .= $uid_sel . ' .' . $bem_root . '__mega-panel-wrap:not([data-sgs-mm-bleed]){pointer-events:none;}';
 		$css .= $uid_sel . ' .' . $bem_root . '__mega-panel-wrap:not([data-sgs-mm-bleed]) > *{pointer-events:auto;}';
-		$css .= $uid_sel . ' .' . $bem_root . '__mega-trigger[aria-expanded="true"] ~ .' . $bem_root . '__mega-panel-wrap{display:block;}';
+		// The trigger is a sibling of the panel, or sits in the item box beside its link (the split item).
+		$css .= $uid_sel . ' .' . $bem_root . '__mega:has(> .' . $bem_root . '__mega-trigger[aria-expanded="true"], > .' . $bem_root . '__box > .' . $bem_root . '__mega-trigger[aria-expanded="true"]) > .' . $bem_root . '__mega-panel-wrap{display:block;}';
 		/*
 		 * ENTRANCE SCROLLBAR — items that enter from below (a translate offset) count
 		 * toward the wrap's scrollable overflow, so the wrap would show a scrollbar
@@ -454,7 +455,7 @@ if ( ! function_exists( 'sgs_nav_shared_submenu_css' ) ) {
 		 */
 		$css .= $uid_sel . ':has([data-sgs-mega-trigger][aria-expanded="true"]){position:relative;z-index:101;}';
 		$css .= $uid_sel . ' .' . $bem_root . '__bar:has([data-sgs-mega-trigger][aria-expanded="true"]){z-index:101;}';
-		$css .= $uid_sel . ' [data-sgs-mega-trigger][aria-expanded="true"] ~ .' . $bem_root . '__submenu-wrap{display:block;}';
+		$css .= $uid_sel . ' .' . $bem_root . '__submenu-root:has(> [data-sgs-mega-trigger][aria-expanded="true"], > .' . $bem_root . '__box > [data-sgs-mega-trigger][aria-expanded="true"]) > .' . $bem_root . '__submenu-wrap{display:block;}';
 		
 		/*
 		 * EVERY default here is a THEME TOKEN, never a literal (a hardcoded `#fff`

@@ -29,6 +29,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once dirname( __DIR__, 2 ) . '/includes/helpers-hover-state.php';
 require_once dirname( __DIR__, 2 ) . '/includes/helpers-css-safety.php';
+require_once dirname( __DIR__, 2 ) . '/includes/nav-menu-item-states.php';
+// The mega-panel section (4) paints through the shared background helper.
+require_once dirname( __DIR__, 2 ) . '/includes/helpers-tokens.php';
 
 $pass = 0;
 $fail = 0;
@@ -74,7 +77,7 @@ $css_source = (string) file_get_contents( dirname( __DIR__, 2 ) . '/includes/nav
 list( $item_section ) = cut_between(
 	$css_source,
 	"\$item_opacity = \$attributes['itemOpacity']",
-	'── ITEM BACKGROUND — ALL THREE fills'
+	'── ITEM BACKGROUND — every fill'
 );
 ok( '' !== $item_section, 'the item opacity/padding-shift section is found in the real nav-menu-css.php' );
 // Trim back to just before the comment block that introduces the NEXT section.
@@ -82,10 +85,11 @@ $item_section = (string) substr( $item_section, 0, (int) strrpos( $item_section,
 
 function run_item_state( string $code, array $attributes, string $bem_root = 'sgs-nav-bar-menu' ): string {
 	$css           = '';
-	$link_sel      = '.uid .sgs-nav-bar-menu__link';
-	// nav-menu-css.php sets this before the extracted section; with no itemHoverScope it equals $link_sel.
-	$link_hover_sel = $link_sel;
-	$caret_svg_sel = '.uid .sgs-nav-bar-menu__caret svg';
+	$link_sel      = '.uid .' . $bem_root . '__link';
+	// nav-menu-css.php sets these before the extracted section.
+	$states  = sgs_nav_item_states( '.uid', $bem_root, $attributes );
+	$pointed = sgs_nav_item_pointed_states();
+	$tail    = array( 'tail' => true );
 	eval( $code ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- CLI harness evaluating the extracted nav-menu-css.php section.
 	return $css;
 }
@@ -94,12 +98,12 @@ ok( '' === run_item_state( $item_section, array() ), 'item: no attributes -> not
 ok( '' === run_item_state( $item_section, array( 'itemOpacity' => null, 'itemOpacityHover' => null, 'itemPaddingShiftHover' => '' ) ), 'item: every new attribute unset/empty -> nothing emitted' );
 
 $rest = run_item_state( $item_section, array( 'itemOpacity' => 1 ) );
-ok( false !== strpos( $rest, '.uid .sgs-nav-bar-menu__link,.uid .sgs-nav-bar-menu__caret svg{opacity:1;}' ), 'item: resting opacity paints the link AND the paired caret glyph' );
+ok( false !== strpos( $rest, '.uid .sgs-nav-bar-menu__box{opacity:1;}' ), 'item: resting opacity paints the item box, so the words and the arrow dim together' );
 
 $hover = run_item_state( $item_section, array( 'itemOpacityHover' => 0.5 ) );
 ok( false !== strpos( $hover, 'opacity:0.5' ), 'item: hover opacity 0.5 is emitted' );
 ok( false !== strpos( $hover, SGS_HOVER_NOT_TOUCH ), 'item: the hover opacity rule is touch-guarded, never a bare :hover' );
-ok( false !== strpos( $hover, ':focus-visible{opacity:0.5}' ), 'item: the paired :focus-visible rule is unguarded' );
+ok( false !== strpos( $hover, ':has(:focus-visible)){opacity:0.5;}' ), 'item: the paired :focus-visible rule is unguarded' );
 
 $clamped = run_item_state( $item_section, array( 'itemOpacity' => 4, 'itemOpacityHover' => -2 ) );
 ok( false !== strpos( $clamped, 'opacity:1;' ), 'item: an out-of-range resting opacity (4) is clamped to 1' );

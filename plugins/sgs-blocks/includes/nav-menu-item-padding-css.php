@@ -41,7 +41,8 @@ if ( ! function_exists( 'sgs_nav_item_padding_css' ) ) {
 		$css = '';
 
 		/*
-		 * itemPadding — the top-level menu link (`.{bem}__link`). Default
+		 * itemPadding and itemMinHeight — the top-level item's box (`.{bem}__box`: the
+		 * link, or the wrapper of a link and its arrow toggle). Default
 		 * 8px 12px (style.css). Emitted per side, tier-diffed, at (0,2,0) —
 		 * beats the (0,1,0) stylesheet default. The resting inline-start
 		 * side is ALSO published as a custom property so itemPaddingShiftHover
@@ -49,15 +50,16 @@ if ( ! function_exists( 'sgs_nav_item_padding_css' ) ) {
 		 * attribute set it.
 		 */
 		$link_sel     = $uid_sel . ' .' . $bem_root . '__link';
+		$box_sel      = $uid_sel . ' .' . $bem_root . '__box';
 
 		/*
-		 * itemMinHeight — the top-level link's height floor per device. Unset
+		 * itemMinHeight — the top-level item's height floor per device. Unset
 		 * keeps the stylesheet's 44px touch-target default; a design with a
 		 * slimmer desktop bar sets it here (0,2,0 beats the 0,1,0 default).
 		 */
 		if ( is_array( $attributes['itemMinHeight'] ?? null ) && array() !== $attributes['itemMinHeight'] ) {
 			$css .= sgs_emit_responsive_css(
-				$link_sel,
+				$box_sel,
 				array(
 					array(
 						'value'        => $attributes['itemMinHeight'],
@@ -104,7 +106,7 @@ if ( ! function_exists( 'sgs_nav_item_padding_css' ) ) {
 				}
 			}
 			$css .= sgs_emit_responsive_css(
-				$link_sel,
+				$box_sel,
 				array(
 					array(
 						'value'        => $item_padding,
@@ -119,9 +121,9 @@ if ( ! function_exists( 'sgs_nav_item_padding_css' ) ) {
 					),
 				)
 			);
-			// The right side is also published on the root: a link followed by its
-			// split toggle gives that padding to the toggle, which closes the item
-			// after the caret (nav-bar-menu/style.css).
+			// The right side is also published on the root: the split toggle's tap area
+			// reaches over it (nav-bar-menu/style.css), and the drawer's trailing
+			// icon keeps it (nav-drawer-menu-parity-css.php).
 			$item_padding_end = array();
 			foreach ( array( 'desktop', 'tablet', 'mobile' ) as $tier ) {
 				if ( isset( $item_padding[ $tier ]['right'] ) && '' !== $item_padding[ $tier ]['right'] ) {

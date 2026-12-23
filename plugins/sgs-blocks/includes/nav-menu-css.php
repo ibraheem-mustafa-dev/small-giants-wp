@@ -28,7 +28,7 @@ defined( 'ABSPATH' ) || exit;
 // REST render, where no bar may have run) finds them.
 require_once __DIR__ . '/nav-menu-item-padding-css.php';
 require_once __DIR__ . '/nav-menu-item-transition-css.php';
-require_once __DIR__ . '/nav-menu-item-hover-scope-css.php';
+require_once __DIR__ . '/nav-menu-item-states.php';
 
 if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 	/**
@@ -53,17 +53,15 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 	function sgs_nav_shared_item_state_css( array $attributes, string $uid_sel, string $bem_root, array $treatments = array(), string $default_item_colour_hover = 'accent' ): string {
 	$css      = '';
 	$link_sel = $uid_sel . ' .' . $bem_root . '__link';
+	$box_sel  = $uid_sel . ' .' . $bem_root . '__box';
 
-	/*
-	 * `.{bem}__link` (the <a>) and `.{bem}__subtoggle` (the <button> containing
-	 * `.{bem}__caret > svg`) are DOM SIBLINGS under one shared parent
-	 * (`.{bem}__submenu-root`), never an ancestor/descendant pair — CSS
-	 * cannot select a sibling's sibling by value. `$caret_svg_sel` is the
-	 * companion selector every item TEXT-colour rule below pairs alongside
-	 * `$link_sel` so the caret's `stroke="currentColor"` glyph tracks the
-	 * item's own colour instead of the ambient/theme default.
-	 */
-	$caret_svg_sel = $uid_sel . ' .' . $bem_root . '__caret svg';
+	// One box per item and one decision per state (includes/nav-menu-item-states.php): the fill, the border, the line and
+	// the padding go on the box, the colour goes on the box and is inherited by the words and the arrow, and a property
+	// the link sets itself (weight, decoration, sweep) goes on the words in the box.
+	$states  = sgs_nav_item_states( $uid_sel, $bem_root, $attributes );
+	$pointed = sgs_nav_item_pointed_states();
+	$words   = array( 'words' => $bem_root );
+	$tail    = array( 'tail' => true );
 
 	// ⛔ The RESOLVED treatment, never the stored attribute. render.php resolves
 	// it once (sgs_nav_shared_resolved_treatments()) immediately after the
@@ -82,19 +80,9 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 	// sgs/nav-drawer-menu): includes/nav-menu-item-padding-css.php.
 	$css .= sgs_nav_item_padding_css( $uid_sel, $bem_root, $attributes );
 
-	/*
-	 * G-13 (U-18): `itemHoverScope`. 'with-submenu' narrows the item's OWN
-	 * hover-triggered text/background rules (below) to items that actually
-	 * open a dropdown or mega panel — a plain link (no `.{bem}__item--has-submenu`
-	 * or `.{bem}__item--mega` ancestor) opens nothing, so it should not paint
-	 * a hover colour/background either. `$link_hover_sel` is the selector
-	 * every HOVER-ONLY rule below targets in place of `$link_sel`; the
-	 * item's RESTING styling (typography, colour, `itemPadding` above)
-	 * keeps using `$link_sel` unscoped, so a non-qualifying item still gets
-	 * its normal resting appearance — only its hover/focus paint is withheld.
-	 */
-	$item_hover_scope = 'with-submenu' === (string) ( $attributes['itemHoverScope'] ?? 'all' );
-	$link_hover_sel   = $item_hover_scope
+	// `itemHoverScope` 'with-submenu': the sweep's hover half keys on the links of items that open something (the other
+	// hover rules take the scope from the states).
+	$link_hover_sel = 'with-submenu' === (string) ( $attributes['itemHoverScope'] ?? 'all' )
 		? $uid_sel . ' .' . $bem_root . '__item--has-submenu .' . $bem_root . '__link,'
 			. $uid_sel . ' .' . $bem_root . '__item--mega .' . $bem_root . '__link'
 		: $link_sel;
@@ -370,32 +358,16 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 	} elseif ( '' !== $item_colour_effective ) {
 		$item_colour_decl = sgs_text_colour_decl( $item_colour_effective );
 		if ( '' !== $item_colour_decl ) {
-			// Paired with $caret_svg_sel — same value,
-			// same rule, reaches the caret's `stroke="currentColor"` glyph too
-			// (a DOM sibling `$link_sel` alone cannot select).
-			$css .= $link_sel . ',' . $caret_svg_sel . '{' . $item_colour_decl . ';}';
+			// A gradient clips to glyphs, so it goes on the words; a flat colour goes on the box and the arrow takes it.
+			$css .= sgs_nav_item_state_rule( $states, array( 'rest' ), $item_colour_decl . ';', str_contains( $item_colour_decl, 'gradient(' ) ? $words : $tail );
 		}
 		$css .= sgs_text_colour_gradient_fallback_rule( $link_sel, $item_colour_effective );
 	}
 
-	// The Open state: a top-level item whose dropdown or mega panel is open. The item's `{link}` is the trigger itself
-	// (a button, or a link that is also the trigger) or the sibling of a separate chevron trigger, so the marker is the
-	// root that wraps both: `:has( > [data-sgs-mega-trigger][aria-expanded="true"] )` (the marker mega-disclosure.js
-	// binds; the burger binds `aria-expanded` too, which is why it is never keyed bare). An item with no panel has
-	// no such root, so it stays plain. It out-ranks hover by specificity: open holds while the pointer is on the item.
-	$item_open_sel       = $uid_sel . ' :is(.' . $bem_root . '__submenu-root, .' . $bem_root . '__mega):has(> [data-sgs-mega-trigger][aria-expanded="true"]) > .' . $bem_root . '__link';
-	$item_colour_open    = isset( $attributes['itemColourOpen'] ) ? (string) $attributes['itemColourOpen'] : '';
-	$item_colour_open_ok = '' !== sgs_colour_value( $item_colour_open );
-	if ( $item_colour_open_ok ) {
-		$css .= $item_open_sel . '{color:' . sgs_colour_value( $item_colour_open ) . ';}';
-	}
-
-	// ⛔ Current BEFORE Hover, and never guarded — it is not pointer-dependent.
-	// Both states differ from the base by one single-specificity suffix, so the
-	// pair always ties and source order is the only tie-breaker: hover wins when
-	// you point at the item for the page you are already on.
+	// ⛔ Current BEFORE Hover, and never guarded — it is not pointer-dependent. The item of a page under it (a dropdown
+	// child, a link in its panel) shows the same Current look.
 	if ( '' !== $item_colour_current ) {
-		$css .= $link_sel . '[aria-current="page"]{color:' . sgs_colour_value( $item_colour_current ) . ';}';
+		$css .= sgs_nav_item_state_rule( $states, array( 'current', 'parent' ), 'color:' . sgs_colour_value( $item_colour_current ) . ';', $tail );
 	}
 
 	// G-13 itemHoverScope: the sweep's BASE half (resting appearance) stays on
@@ -414,25 +386,28 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 
 	if ( '' !== $item_text_sweep_hover ) {
 		$css .= $item_text_sweep_hover;
+		// The words hold the swept state wherever the item holds its hover, and the arrow takes the hover colour.
+		$css .= sgs_nav_item_state_rule( $states, $pointed, 'background-position:0 0;', $words );
+		$css .= sgs_nav_item_state_rule( $states, $pointed, 'color:' . $item_sweep_hover . ';', $tail );
 	} elseif ( 'none' !== $t_text && '' !== $item_colour_hover_effective ) {
-		// $caret_svg_sel is paired in the same call — a
-		// direct :hover/:focus-visible on the caret's own svg fires when the
-		// pointer/focus is on the caret itself (e.g. the has_url fork's
-		// separate `.{bem}__subtoggle` button).
-		// itemColourHoverGradient: sgs_text_colour_decl() detects a
-		// gradient function on its own and swaps in the background-clip:text
-		// declaration set; a flat colour resolves via `color:`. Guarded on a non-empty decl (an invalid stored value
-		// resolves to '', matching every other colour branch in this file).
+		// itemColourHoverGradient: sgs_text_colour_decl() detects a gradient function on its own and swaps in the
+		// background-clip:text declaration set; a flat colour resolves via `color:`. Guarded on a non-empty decl (an
+		// invalid stored value resolves to '', matching every other colour branch in this file).
 		$item_colour_hover_decl = sgs_text_colour_decl( $item_colour_hover_effective );
 		if ( '' !== $item_colour_hover_decl ) {
-			// $link_hover_sel (not $link_sel): G-13 itemHoverScope narrows
-			// which items take this hover colour — see its own definition above.
-			$css .= sgs_hover_state_rules( $link_hover_sel . ',' . $caret_svg_sel, $item_colour_hover_decl, ':focus-visible' );
+			$css .= sgs_nav_item_state_rule( $states, $pointed, $item_colour_hover_decl . ';', str_contains( $item_colour_hover_decl, 'gradient(' ) ? $words : $tail );
 			$css .= sgs_text_colour_gradient_fallback_rule(
-				$link_hover_sel . ':hover,' . $caret_svg_sel . ':hover' . ( sgs_focus_rests_active() ? '' : ',' . $link_hover_sel . ':focus-visible,' . $caret_svg_sel . ':focus-visible' ),
+				$link_hover_sel . ':hover' . ( sgs_focus_rests_active() ? '' : ',' . $link_hover_sel . ':focus-visible' ),
 				$item_colour_hover_effective
 			);
 		}
+	}
+
+	// The Open state: a bar item whose dropdown or mega panel is open. It out-ranks hover by specificity, so it holds
+	// while the pointer is on the item. The drawer's open state is its accordion's (nav-drawer-menu-parity-css.php).
+	$item_colour_open = (string) ( $attributes['itemColourOpen'] ?? '' );
+	if ( '' !== sgs_colour_value( $item_colour_open ) ) {
+		$css .= sgs_nav_item_state_rule( $states, array( 'open' ), 'color:' . sgs_colour_value( $item_colour_open ) . ';' );
 	}
 
 	// FR-41-6 — the Current-state weight, under the NEVER-LIGHTER rule. An
@@ -442,11 +417,17 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 	// "600" always emits.
 	$item_weight_current = (int) ( $attributes['itemFontWeightCurrent'] ?? 0 );
 	if ( $item_weight_current > (int) ( $attributes['itemFontWeight'] ?? 0 ) ) {
-		$css .= $uid_sel . ' .' . $bem_root . '__link[aria-current="page"],'
-			. $uid_sel . ' .' . $bem_root . '__sublink[aria-current="page"]{font-weight:' . $item_weight_current . ';}';
+		$css .= sgs_nav_item_state_rule( $states, array( 'current', 'parent' ), 'font-weight:' . $item_weight_current . ';', $words );
+		$css .= $uid_sel . ' .' . $bem_root . '__sublink[aria-current="page"]{font-weight:' . $item_weight_current . ';}';
 	}
 
-	$css .= sgs_nav_shared_typography_hover_rule( $attributes, 'item', $link_sel, $item_sweep_hover );
+	$css .= sgs_nav_shared_typography_hover_rule(
+		$attributes,
+		'item',
+		$link_sel,
+		$item_sweep_hover,
+		static fn( string $decls ): string => sgs_nav_item_state_rule( $states, $pointed, $decls . ';', $words )
+	);
 
 	/*
 	 * ── ITEM OPACITY + hover padding shift (M-21, item_states). ───────────────
@@ -459,22 +440,16 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 	 * pair, `submenuOpacity`/`submenuOpacityHover` (includes/nav-menu-submenu-css.php).
 	 * Both numbers are clamped to 0-1 (RangeControl already restricts the
 	 * inspector to that range; a pattern or programmatic writer is not bound by
-	 * the control, so the clamp is the real gate). Paired with $caret_svg_sel —
-	 * same reasoning as every item TEXT rule above: a dimmed item reads oddly
-	 * with a full-opacity caret glyph beside it.
+	 * the control, so the clamp is the real gate). On the box, so the arrow
+	 * dims with the words.
 	 */
 	$item_opacity = $attributes['itemOpacity'] ?? null;
 	if ( is_numeric( $item_opacity ) ) {
-		$css .= $link_sel . ',' . $caret_svg_sel . '{opacity:' . max( 0, min( 1, (float) $item_opacity ) ) . ';}';
+		$css .= sgs_nav_item_state_rule( $states, array( 'rest' ), 'opacity:' . max( 0, min( 1, (float) $item_opacity ) ) . ';', $tail );
 	}
 	$item_opacity_hover = $attributes['itemOpacityHover'] ?? null;
 	if ( is_numeric( $item_opacity_hover ) ) {
-		// $link_hover_sel (not $link_sel): G-13 itemHoverScope narrows scope.
-		$css .= sgs_hover_state_rules(
-			$link_hover_sel . ',' . $caret_svg_sel,
-			'opacity:' . max( 0, min( 1, (float) $item_opacity_hover ) ),
-			':focus-visible'
-		);
+		$css .= sgs_nav_item_state_rule( $states, $pointed, 'opacity:' . max( 0, min( 1, (float) $item_opacity_hover ) ) . ';', $tail );
 	}
 
 	/*
@@ -493,21 +468,21 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 		// block's shared item-motion pair (--sgs-nav-item-motion, published once itemMotionDuration is set,
 		// includes/nav-menu-item-transition-css.php), else 350ms on the house easing.
 		$css .= $link_sel . ' .' . $bem_root . '__link-text{transition:translate var(--sgs-nav-item-motion, 350ms var(--wp--custom--easing--emphasised, ease));}';
-		$css .= sgs_hover_state_rules( $link_sel, 'translate:' . $item_padding_shift . ' 0', ':focus-visible', ' .' . $bem_root . '__link-text' );
+		$css .= sgs_nav_item_state_rule( $states, $pointed, 'translate:' . $item_padding_shift . ' 0;', array( 'suffix' => ' .' . $bem_root . '__link-text' ) );
 	} elseif ( '' !== $item_padding_shift ) {
-		$css .= sgs_hover_state_rules( $link_sel, 'padding-inline-start:calc(var(--sgs-nav-link-pad-start, 12px) + ' . $item_padding_shift . ')', ':focus-visible' );
+		$css .= sgs_nav_item_state_rule( $states, $pointed, 'padding-inline-start:calc(var(--sgs-nav-link-pad-start, 12px) + ' . $item_padding_shift . ');' );
 	}
 
 	/*
-	 * ── ITEM BACKGROUND — ALL THREE fills on `{link}::before` (FR-41-23). ────
+	 * ── ITEM BACKGROUND — every fill on `{box}::before` (FR-41-23). ──────────
 	 *
-	 * ⛔ No state's fill is emitted onto `.{bem}__link` itself. If any of
+	 * ⛔ No state's fill is emitted onto the box itself. If any of
 	 * them landed there, the item TEXT row's
 	 * Sweep would clip the operator's hover fill to the shape of the letters —
 	 * the exact defect class FR-41-26's eligibility section exists to prevent,
-	 * arriving through the front door. `{link}::before` is contested by nothing:
-	 * the border-sweep band owns `::after`, and the text sweep claims no
-	 * pseudo-element at all.
+	 * arriving through the front door. `{box}::before` is contested by nothing:
+	 * the border line and sweep band own `::after`, and the text sweep claims
+	 * no pseudo-element at all.
 	 *
 	 * ⚠ `position:relative;isolation:isolate` is emitted whenever ANY of the
 	 * three fills is set, not only the resting one — a Hover-only fill would
@@ -546,324 +521,51 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 	// it costs nothing when the colours already differ.
 	if ( 'highlight' === $t_bg ) {
 		$highlight_hover_weight = max( 700, (int) ( $attributes['itemFontWeight'] ?? 400 ) + 200 );
-		// $link_hover_sel (not $link_sel): G-13 itemHoverScope narrows scope.
-		$css .= sgs_hover_state_rules( $link_hover_sel, 'font-weight:' . $highlight_hover_weight, ':focus-visible' );
+		$css .= sgs_nav_item_state_rule( $states, $pointed, 'font-weight:' . $highlight_hover_weight . ';', $words );
 	}
 
 	if ( '' !== $item_bg_normal_decl || '' !== $item_bg_hover_decl || '' !== $item_bg_current_decl || '' !== $item_bg_open_decl ) {
 		// Radius only ever rounds a VISIBLE fill (G13 scenario 4) — emitted here,
 		// alongside the background branch it exists for, not unconditionally.
 		if ( null !== $item_radius_shorthand && '' !== $item_radius_shorthand ) {
-			$css .= $link_sel . '{' . $item_radius_shorthand . ';}';
+			$css .= sgs_nav_item_state_rule( $states, array( 'rest' ), $item_radius_shorthand . ';' );
 		}
-		$css .= sgs_emit_tier_decls( $link_sel, $item_radius_tier_decls );
+		$css .= sgs_emit_tier_decls( $box_sel, $item_radius_tier_decls );
 		/*
 		 * `itemColour`'s `color:` and `itemBg`'s `background-color:` must not
-		 * paint the SAME selector ($link_sel) — a same-selector text/background
+		 * paint the SAME box — a same-selector text/background
 		 * collision would block an `itemColourGradient` sibling from using
 		 * `background-clip:text` (it clips the element's whole background
 		 * paint area, not just this declaration). The usual fix is
 		 * `sgs_block_background_layer_css()`, which moves the paint onto a
-		 * `::after` layer, but the border sweep band claims `::after` here, so
+		 * `::after` layer, but the border line claims `::after` here, so
 		 * the background is painted on `::before` instead (same shape,
 		 * hand-composed for that slot).
 		 */
-		$css .= $link_sel . '{position:relative;isolation:isolate;}';
-		$css .= $link_sel . '::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;'
+		$css     .= $box_sel . '{position:relative;isolation:isolate;}';
+		$css     .= $box_sel . '::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;'
 			. $item_bg_normal_decl . ';}';
+		$before = array( 'suffix' => '::before' );
 		// Current before Hover, same tie-breaker rule as the text row above.
 		if ( '' !== $item_bg_current_decl ) {
-			$css .= $link_sel . '[aria-current="page"]::before{' . $item_bg_current_decl . ';}';
+			$css .= sgs_nav_item_state_rule( $states, array( 'current', 'parent' ), $item_bg_current_decl . ';', $before );
 		}
 		if ( '' !== $item_bg_hover_decl ) {
-			// $link_hover_sel (not $link_sel): G-13 itemHoverScope narrows scope.
-			$css .= sgs_hover_state_rules( $link_hover_sel, $item_bg_hover_decl, ':focus-visible', '::before' );
+			$css .= sgs_nav_item_state_rule( $states, array_merge( $pointed, array( 'mega_held', 'mega_held_keys' ) ), $item_bg_hover_decl . ';', $before );
 		}
 		// Open after Hover: an open item keeps its open fill while pointed at.
 		if ( '' !== $item_bg_open_decl ) {
-			$css .= $item_open_sel . '::before{' . $item_bg_open_decl . ';}';
+			$css .= sgs_nav_item_state_rule( $states, array( 'open' ), $item_bg_open_decl . ';', $before );
 		}
 	}
 
-	/*
-	 * ── FR-41-13-adjacent — ANCESTOR shows Current styling when a descendant
-	 * submenu item IS the current page. ──────────────────────────────────────
-	 *
-	 * No THIRD visual language (a diluted/tinted
-	 * treatment) — the ancestor reuses the LITERAL existing Current
-	 * declarations verbatim, the same values `$item_colour_current` /
-	 * `$item_bg_current_decl` / `itemBorderColourCurrent` / `$item_weight_current`
-	 * already computed above for the item's OWN current-page rule. No new
-	 * custom property, no new colour.
-	 *
-	 * Selector shape extends the SAME `:has()` pattern the FR-41-13 rescue block
-	 * below already uses (there keyed on `[aria-expanded="true"]` /
-	 * `:focus-visible`), here keyed on `a[aria-current="page"]` instead, for
-	 * both forks (bar `.submenu-root` / drawer `.accordion-row`). `:has()` needs
-	 * no browser-support gate — FR-41-13 already ships it unconditionally.
-	 *
-	 * `:not(:hover):not(:focus-visible)` on the trailing `.{bem}__link`
-	 * is what guarantees hover always wins over a propagated-current ancestor —
-	 * NOT specificity. Measured: the `:has(ul.{bem}__submenu
-	 * a[aria-current="page"])` selector's own specificity (0,5,2) already
-	 * OUTRANKS the item's plain `:hover` rule (0,3,0), so relying on source
-	 * order or specificity here would be backwards — a directly-hovered
-	 * parent would keep showing the propagated Current paint underneath.
-	 * The `:not()` pair sidesteps the arithmetic entirely: while the link is
-	 * itself hovered or focus-visible, this rule simply does not match.
-	 *
-	 * ⚠ BAR FORK ONLY — `[data-sgs-nav-has-current]` `:has()` rescue.
-	 * `mega-disclosure.js`'s
-	 * `reparentPanelIfNeeded()` moves the bar's `[data-sgs-mega-panel]`
-	 * (containing `ul.{bem}__submenu`) to `<body>` while a page-embedded
-	 * dropdown is open, which breaks `:has()` above for exactly that long — the
-	 * `<ul>` is no longer a DOM descendant of `.submenu-root` to check. JS
-	 * mirrors the same fact onto `.submenu-root` itself (which never moves) as
-	 * `data-sgs-nav-has-current`, set/cleared for the duration of the reparent
-	 * only — see `attachAncestorFlagWatcher()`/`detachAncestorFlagWatcher()` in
-	 * `mega-disclosure.js`. The DRAWER fork never reparents (its submenu `<ul>`
-	 * carries `data-sgs-drill-panel`, not `[data-sgs-mega-panel]` —
-	 * `reparentPanelIfNeeded()`'s `root.querySelector('[data-sgs-mega-panel]')`
-	 * finds nothing for it), so `$sgs_nm_ancestor_drawer_sel` below needs no
-	 * equivalent fallback.
-	 */
-	$sgs_nm_ancestor_current_decls = array();
-	if ( '' !== $item_colour_current ) {
-		$sgs_nm_ancestor_current_decls[] = 'color:' . sgs_colour_value( $item_colour_current );
-	}
-	$sgs_nm_item_border_colour_current = (string) ( $attributes['itemBorderColourCurrent'] ?? '' );
-	if ( '' !== $sgs_nm_item_border_colour_current ) {
-		$sgs_nm_ancestor_current_decls[] = 'border-color:' . sgs_colour_value( $sgs_nm_item_border_colour_current );
-	}
-	if ( $item_weight_current > (int) ( $attributes['itemFontWeight'] ?? 0 ) ) {
-		$sgs_nm_ancestor_current_decls[] = 'font-weight:' . $item_weight_current;
-	}
-	$sgs_nm_ancestor_current_decl_str = implode( ';', $sgs_nm_ancestor_current_decls );
-
-	/*
-	 * `:is( :has(…), [data-sgs-nav-has-current] )` — a single compound
-	 * selector, NOT a comma-joined pair, deliberately: `$sgs_nm_ancestor_bar_sel`
-	 * gets `::before` appended directly below (`$sgs_nm_ancestor_bar_sel .
-	 * '::before'`), and appending a pseudo-element to a top-level comma list
-	 * only attaches it to the LAST selector in the string — the exact trap
-	 * already recorded for this file. `:is()` keeps the OR internal so
-	 * `::before` still applies to both the `:has()` match and the reparent
-	 * fallback.
-	 */
-	$sgs_nm_submenu_has_current = 'ul.' . $bem_root . '__submenu a[aria-current="page"]';
-	// A mega item (`__mega`) is covered through the flag alone: its panel links carry no
-	// `aria-current`; view.js flags the item root when one of them is the current page.
-	$sgs_nm_ancestor_bar_sel    = $uid_sel . ' :is(.' . $bem_root . '__submenu-root, .' . $bem_root . '__mega):is(:has(' . $sgs_nm_submenu_has_current . '), [data-sgs-nav-has-current]) > .' . $bem_root . '__link:not(:hover):not(:focus-visible)';
-	$sgs_nm_ancestor_drawer_sel = $uid_sel . ' .' . $bem_root . '__accordion-row:is(:has(' . $sgs_nm_submenu_has_current . '), [data-sgs-nav-has-current]) > .' . $bem_root . '__link:not(:hover):not(:focus-visible)';
-
-	if ( '' !== $sgs_nm_ancestor_current_decl_str ) {
-		$css .= $sgs_nm_ancestor_bar_sel . ',' . $sgs_nm_ancestor_drawer_sel . '{' . $sgs_nm_ancestor_current_decl_str . ';}';
-	}
-	if ( '' !== $item_bg_current_decl ) {
-		$css .= $sgs_nm_ancestor_bar_sel . '::before,' . $sgs_nm_ancestor_drawer_sel . '::before{' . $item_bg_current_decl . ';}';
-	}
-
-	/*
-	 * Split item (a link plus its own chevron button, `__mega--split` or a dropdown root
-	 * holding `__link + __subtoggle`): the pill spans label and chevron. The link's
-	 * `::before` paints the label half and the toggle's `::after` the chevron half, with the
-	 * inner corners squared so the two read as one pill. Every state is keyed on the
-	 * wrapper, so pointing at either half, opening the panel, or being on the page (or in
-	 * its panel) paints both. The toggle has no `::after` of its own.
-	 */
-	if ( '' !== $item_bg_normal_decl || '' !== $item_bg_hover_decl || '' !== $item_bg_current_decl || '' !== $item_bg_open_decl ) {
-		$sgs_nm_split_root   = $uid_sel . ' :is(.' . $bem_root . '__mega--split, .' . $bem_root . '__submenu-root:has(> .' . $bem_root . '__link + .' . $bem_root . '__subtoggle))';
-		$sgs_nm_split_link   = $sgs_nm_split_root . ' > .' . $bem_root . '__link';
-		$sgs_nm_split_toggle = $sgs_nm_split_root . ' > .' . $bem_root . '__subtoggle:not(.' . $bem_root . '__link)';
-		$sgs_nm_split_both   = static function ( string $wrapper_state, string $decl ) use ( $sgs_nm_split_root, $bem_root ): string {
-			return $sgs_nm_split_root . $wrapper_state . ' > .' . $bem_root . '__link::before,'
-				. $sgs_nm_split_root . $wrapper_state . ' > .' . $bem_root . '__subtoggle:not(.' . $bem_root . '__link)::after{' . $decl . ';}';
-		};
-		$css .= $sgs_nm_split_link . '::before{border-start-end-radius:0;border-end-end-radius:0;}';
-		$css .= $sgs_nm_split_toggle . '{isolation:isolate;' . ( null !== $item_radius_shorthand && '' !== $item_radius_shorthand ? $item_radius_shorthand . ';' : '' ) . 'border-start-start-radius:0;border-end-start-radius:0;}';
-		foreach ( array_filter( $item_radius_tier_decls ) as $tier => $decls ) {
-			$css .= sgs_emit_tier_decls( $sgs_nm_split_toggle, array( $tier => array_merge( $decls, array( 'border-start-start-radius:0', 'border-end-start-radius:0' ) ) ) );
-		}
-		$css .= $sgs_nm_split_toggle . '::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;' . $item_bg_normal_decl . ';}';
-		$sgs_nm_split_current = ':is(:has(> .' . $bem_root . '__link[aria-current="page"]), :has(' . $sgs_nm_submenu_has_current . '), [data-sgs-nav-has-current])';
-		if ( '' !== $item_bg_current_decl ) {
-			$css .= $sgs_nm_split_both( $sgs_nm_split_current, $item_bg_current_decl );
-		}
-		if ( '' !== $item_bg_hover_decl ) {
-			$css .= sgs_hover_guarded_rule(
-				$sgs_nm_split_root . ':hover > .' . $bem_root . '__link::before,' . $sgs_nm_split_root . ':hover > .' . $bem_root . '__subtoggle:not(.' . $bem_root . '__link)::after',
-				$item_bg_hover_decl
-			);
-		}
-		if ( '' !== $item_bg_open_decl ) {
-			$css .= $sgs_nm_split_both( ':has(> [data-sgs-mega-trigger][aria-expanded="true"])', $item_bg_open_decl );
-		}
-	}
-
-	// Item BORDER (three states + Sweep band) and item SEPARATOR — emitted by
-	// includes/nav-menu-item-border-featured-css.php: fully self-contained, no
-	// shared state beyond $attributes/$link_sel/$uid_sel/$t_border.
-	$css .= sgs_nav_shared_item_border_css( $attributes, $link_sel, $uid_sel, $t_border, $bem_root );
-	// G-13 itemHoverScope, border channel — an ADDITIVE override (not a
-	// re-scope of the shared border module above); see that file's own
-	// docblock for why. includes/nav-menu-item-hover-scope-css.php.
-	$css .= sgs_nav_item_hover_scope_border_css( $uid_sel, $bem_root, $attributes, $t_border );
+	// Item BORDER (three states, the line, the Sweep band) and item SEPARATOR — emitted by
+	// includes/nav-menu-item-border-featured-css.php.
+	$css .= sgs_nav_shared_item_border_css( $attributes, $states, $uid_sel, $t_border, $bem_root );
 
 	// Featured items (LABEL/PILL forms + republished custom properties + Hover
 	// state) — emitted by the same module.
 	$css .= sgs_nav_shared_featured_css( $attributes, $uid_sel, $bem_root );
-
-	/*
-	 * ── FR-41-13 — Parent item keeps Hover state while submenu is hovered ─────
-	 *
-	 * When the pointer enters the open dropdown, the parent link loses its `:hover`
-	 * because `:hover` does not match an ancestor whose visual box does not contain
-	 * the target. This rule restores it by keying on the wrapper's `:hover` state,
-	 * which DOES persist for ancestors in the DOM tree.
-	 *
-	 * FOUR rules: mouse variant (bar + drawer) + keyboard variant (bar + drawer).
-	 * Mouse needs no `:has()` (hover bubbles); keyboard needs `:has()` (focus does
-	 * not bubble). Always key keyboard on `ul.{bem}__submenu` — the ONE
-	 * class present in both forks. `.{bem}__submenu-wrap` exists bar-only.
-	 *
-	 * A mega item (`.{bem}__mega`) holds the parts that belong to the whole item,
-	 * its border and its background, the same way while the pointer or the
-	 * keyboard is in its panel. Its words stay on their own hover: a design whose
-	 * words hold while the panel is open sets `itemColourOpen`.
-	 *
-	 * ⚠ Declarations are the SAME as the existing item hover rules — reuse their
-	 * output, never hand-copy a duplicate that can drift.
-	 */
-
-	// Collect the exact hover declarations the item already uses.
-	$item_hover_decls = array();
-
-	// Text colour hover — only emit simple colour hover, not sweep.
-	// Sweep is too complex to apply to the parent selector.
-	if ( '' === $item_text_sweep['hover'] && 'none' !== $t_text && '' !== $item_colour_hover ) {
-		$item_hover_decls['text'] = 'color:' . sgs_colour_value( $item_colour_hover );
-	}
-
-	// Background hover.
-	if ( '' !== $item_bg_hover_decl ) {
-		$item_hover_decls['bg'] = $item_bg_hover_decl;
-	}
-
-	// Border hover — re-derive the hover declaration from the border state.
-	// ⛔ 'sweep' is deliberately EXCLUDED: its hover mechanism is an animated
-	// band with a permanent `border-bottom-color:transparent` on the base
-	// state (not a plain colour swap). Emitting `border-color:X` here would
-	// out-specify that transparent declaration via this rule's `:has()`
-	// selector and reintroduce a solid bottom border exactly while the
-	// submenu is hovered/focused — a technique mismatch, not a fix. Only
-	// 'swap' uses a plain border-colour hover this rule can faithfully copy.
-	// ⛔ Gated on the BORDER'S OWN hover colour, not $item_colour_hover — an
-	// item with a border-only hover (no text hover colour at all) must still
-	// reach this branch, or the rescue rule never computes for it.
-	// Per device: the desktop colour joins the declarations below, and a smaller
-	// device's own prints on the same selectors inside its query.
-	$item_border_hover = array_map(
-		static fn( $value ): string => implode( ';', sgs_border_colour_decls( $value ) ),
-		sgs_border_value_tiers( 'swap' === $t_border ? ( $attributes['itemBorderColourHover'] ?? null ) : null )
-	);
-	if ( '' !== $item_border_hover['desktop'] ) {
-		$item_hover_decls['border'] = $item_border_hover['desktop'];
-	}
-	$item_border_hover = array_filter( array_diff_key( $item_border_hover, array( 'desktop' => 1 ) ) );
-
-	// Only emit FR-41-13 rules if there are hover declarations to paint.
-	//
-	// ⛔ 'text' and 'border' both paint the LINK element itself and are
-	// combined into ONE declaration string; 'bg' paints the `::before` layer
-	// (FR-41-23's item-background mechanism) and stays separate. All three
-	// keys are read, so a border-only hover (`itemBorderColourHover` set with no
-	// text hover colour) still emits.
-	if ( ! empty( $item_hover_decls ) || $item_border_hover ) {
-		$link_decls = array_filter(
-			array( $item_hover_decls['text'] ?? '', $item_hover_decls['border'] ?? '' )
-		);
-		$link_decl_str = implode( ';', $link_decls );
-		$bg_decl_str   = $item_hover_decls['bg'] ?? '';
-
-		// Mouse half — bar fork.
-		//
-		// $bar_mouse_caret_sel pairs alongside
-		// $bar_mouse_sel for the LINK declaration only (never `::before`, which
-		// is the link's own background-fill pseudo-element and has no
-		// caret-svg equivalent) — closes the caret's own hover-persistence gap
-		// with the SAME selector shape paired above, no separate mechanism. Bar-only: the drawer fork's caret pairing is
-		// a different mechanism owned by nav-menu-submenu-css.php.
-		$bar_mouse_sel       = $uid_sel . ' .' . $bem_root . '__submenu-root:hover > .' . $bem_root . '__link';
-		$bar_mouse_caret_sel = $uid_sel . ' .' . $bem_root . '__submenu-root:hover .' . $bem_root . '__caret svg';
-		if ( '' !== $link_decl_str ) {
-			$css .= sgs_hover_guarded_rule( $bar_mouse_sel . ',' . $bar_mouse_caret_sel, $link_decl_str );
-		}
-		if ( '' !== $bg_decl_str ) {
-			$css .= sgs_hover_guarded_rule( $bar_mouse_sel . '::before', $bg_decl_str );
-		}
-
-		// Mouse and keyboard halves, a mega item: border and background only.
-		$mega_mouse_sel    = $uid_sel . ' .' . $bem_root . '__mega:hover > .' . $bem_root . '__link';
-		$mega_keyboard_sel = $uid_sel . ' .' . $bem_root . '__mega:is( :has( [data-sgs-mega-panel] :focus-visible ), [data-sgs-nav-has-focus] ) > .' . $bem_root . '__link';
-		$mega_border_decl  = $item_hover_decls['border'] ?? '';
-		if ( '' !== $mega_border_decl ) {
-			$css .= sgs_hover_guarded_rule( $mega_mouse_sel, $mega_border_decl ) . $mega_keyboard_sel . '{' . $mega_border_decl . ';}';
-		}
-		if ( '' !== $bg_decl_str ) {
-			$css .= sgs_hover_guarded_rule( $mega_mouse_sel . '::before', $bg_decl_str ) . $mega_keyboard_sel . '::before{' . $bg_decl_str . ';}';
-		}
-
-		// Mouse half — drawer fork.
-		$drawer_mouse_sel = $uid_sel . ' .' . $bem_root . '__accordion-row:hover > .' . $bem_root . '__link';
-		if ( '' !== $link_decl_str ) {
-			$css .= sgs_hover_guarded_rule( $drawer_mouse_sel, $link_decl_str );
-		}
-		if ( '' !== $bg_decl_str ) {
-			$css .= sgs_hover_guarded_rule( $drawer_mouse_sel . '::before', $bg_decl_str );
-		}
-
-		// Keyboard half — bar fork.
-		//
-		// Same caret pairing as the mouse half above.
-		//
-		// ⚠ `:is( :has(…), [data-sgs-nav-has-focus] )` is the same reparent-safe
-		// `:has()` rescue as the current-page ancestor rule above
-		// — while `reparentPanelIfNeeded()` has moved the bar's panel to
-		// `<body>`, `:has( ul.{bem}__submenu :focus-visible )` can no
-		// longer see the focus-visible descendant, so `mega-disclosure.js`
-		// mirrors that LIVE fact onto `.submenu-root` itself (via a
-		// `focusin`/`focusout` listener on the moved panel, kept in sync for
-		// as long as the reparent lasts) as `data-sgs-nav-has-focus`. `:is()`,
-		// not a comma-joined pair, because `$bar_keyboard_sel` gets `::before`
-		// appended directly below — a pseudo-element appended to a top-level
-		// comma list only attaches to the LAST selector, the exact trap
-		// already recorded for this file. Drawer fork needs no equivalent —
-		// its submenu never reparents (see the note above the current-page
-		// rule).
-		$bar_keyboard_sel       = $uid_sel . ' .' . $bem_root . '__submenu-root:is( :has( ul.' . $bem_root . '__submenu :focus-visible ), [data-sgs-nav-has-focus] ) > .' . $bem_root . '__link';
-		$bar_keyboard_caret_sel = $uid_sel . ' .' . $bem_root . '__submenu-root:is( :has( ul.' . $bem_root . '__submenu :focus-visible ), [data-sgs-nav-has-focus] ) .' . $bem_root . '__caret svg';
-		if ( '' !== $link_decl_str ) {
-			$css .= $bar_keyboard_sel . ',' . $bar_keyboard_caret_sel . '{' . $link_decl_str . ';}';
-		}
-		if ( '' !== $bg_decl_str ) {
-			$css .= $bar_keyboard_sel . '::before{' . $bg_decl_str . ';}';
-		}
-
-		// Keyboard half — drawer fork.
-		$drawer_keyboard_sel = $uid_sel . ' .' . $bem_root . '__accordion-row:has( ul.' . $bem_root . '__submenu :focus-visible ) > .' . $bem_root . '__link';
-		if ( '' !== $link_decl_str ) {
-			$css .= $drawer_keyboard_sel . '{' . $link_decl_str . ';}';
-		}
-		if ( '' !== $bg_decl_str ) {
-			$css .= $drawer_keyboard_sel . '::before{' . $bg_decl_str . ';}';
-		}
-
-		foreach ( $item_border_hover as $tier => $decl ) {
-			$css .= SGS_Breakpoints::media( $tier ) . '{'
-				. sgs_hover_guarded_rule( $bar_mouse_sel . ',' . $bar_mouse_caret_sel . ',' . $drawer_mouse_sel . ',' . $mega_mouse_sel, $decl )
-				. $bar_keyboard_sel . ',' . $bar_keyboard_caret_sel . ',' . $drawer_keyboard_sel . ',' . $mega_keyboard_sel . '{' . $decl . ';}}';
-		}
-	}
 
 		return $css;
 	}

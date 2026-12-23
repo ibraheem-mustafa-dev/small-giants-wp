@@ -39,6 +39,8 @@ if ( ! function_exists( 'sgs_nav_drawer_menu_parity_css' ) ) {
 			$decl = 'color:' . sgs_colour_value( $open_colour ) . ';';
 			$css .= $scope . ' .sgs-nav-drawer-menu__accordion-row:has(> .sgs-nav-drawer-menu__accordion[open]) > .sgs-nav-drawer-menu__link{' . $decl . '}';
 			$css .= $scope . ' .sgs-nav-drawer-menu__accordion[open] > .sgs-nav-drawer-menu__accordion-summary--row{' . $decl . '}';
+			// The chevron follows its item.
+			$css .= $scope . ' .sgs-nav-drawer-menu__accordion[open] > .sgs-nav-drawer-menu__accordion-summary:not(.sgs-nav-drawer-menu__accordion-summary--row){' . $decl . '}';
 		}
 
 		// Parity — badge colour (block-level; copy is per-item).

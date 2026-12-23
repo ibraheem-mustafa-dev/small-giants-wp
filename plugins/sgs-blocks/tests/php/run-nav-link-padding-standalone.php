@@ -73,7 +73,7 @@ require_once $root . '/includes/nav-menu-item-border-featured-css.php';
 require_once $root . '/includes/nav-menu-treatments.php';
 require_once $root . '/includes/nav-menu-css.php';
 
-$link  = '.u .sgs-nav-bar-menu__link';
+$link  = '.u .sgs-nav-bar-menu__box';
 $attrs = array(
 	'itemPadding'           => array(
 		'desktop' => array(
@@ -88,9 +88,9 @@ $attrs = array(
 );
 $css   = sgs_nav_shared_item_state_css( $attrs, '.u', 'sgs-nav-bar-menu', array() );
 
-ok( false !== strpos( $css, $link . '{padding-top:10px;padding-right:20px;padding-bottom:10px;padding-left:20px;--sgs-nav-link-pad-start:20px;}' ), 'desktop: four sides on the link, the left side published as --sgs-nav-link-pad-start' );
-ok( false !== strpos( $css, '@media (max-width:767.98px){' . $link . '{padding-left:var(--wp--preset--spacing--20);--sgs-nav-link-pad-start:var(--wp--preset--spacing--20);}}' ), 'mobile: a spacing preset on one side overrides only that side, and the variable follows it' );
-ok( false === strpos( $css, '@media (max-width:1023.98px){' . $link . '{padding' ), 'tablet: unset, so no tablet padding rule (desktop carries through)' );
+ok( false !== strpos( $css, $link . '{padding-top:10px;padding-right:20px;padding-bottom:10px;padding-left:20px;--sgs-nav-link-pad-start:20px;}' ), 'desktop: four sides on the item box, the left side published as --sgs-nav-link-pad-start' );
+ok( false !== strpos( $css, '@media(max-width:767.98px){' . $link . '{padding-left:var(--wp--preset--spacing--20);--sgs-nav-link-pad-start:var(--wp--preset--spacing--20);}}' ), 'mobile: a spacing preset on one side overrides only that side, and the variable follows it' );
+ok( false === strpos( $css, '@media(max-width:1023.98px){' . $link . '{padding' ), 'tablet: unset, so no tablet padding rule (desktop carries through)' );
 ok( false !== strpos( $css, 'padding-inline-start:calc(var(--sgs-nav-link-pad-start, 12px) + 8px)' ), 'the hover shift adds to the resting left padding, with the 12px default as fallback' );
 
 $empty = sgs_nav_shared_item_state_css( array( 'itemPadding' => array() ), '.u', 'sgs-nav-bar-menu', array() );
@@ -102,6 +102,11 @@ ok( is_string( $old ) && '' !== trim( $old ), 'negative control: the pre-change 
 if ( is_string( $old ) && '' !== trim( $old ) ) {
 	$old = str_replace( 'sgs_nav_shared_item_state_css', 'sgs_old_nav_shared_item_state_css', $old );
 	$old = preg_replace( '/^<\?php/', '', $old );
+	// The pre-change file calls the border module with its old arguments; this control is about padding only.
+	$old = str_replace( 'sgs_nav_shared_item_border_css', 'sgs_old_nav_no_border_css', $old );
+	function sgs_old_nav_no_border_css(): string {
+		return '';
+	}
 	// Safe: the evaluated text is this repository's own committed file at a pinned commit, never input.
 	eval( $old );
 	$old_css = sgs_old_nav_shared_item_state_css( $attrs, '.u', 'sgs-nav-bar-menu', array() );

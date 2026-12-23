@@ -19,6 +19,7 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/nav-drawer-menu-ornament-reveal-css.php';
 require_once __DIR__ . '/nav-drawer-menu-parity-css.php';
 require_once __DIR__ . '/nav-drawer-menu-ornament-frames.php';
+require_once __DIR__ . '/nav-menu-item-states.php';
 
 if ( ! function_exists( 'sgs_nav_drawer_menu_tier_map' ) ) {
 	/**
@@ -121,14 +122,17 @@ if ( ! function_exists( 'sgs_nav_drawer_menu_extras_css' ) ) {
 		$scope_decls[] = '--sgs-ndm-motion:' . sgs_item_motion_transition( $attributes );
 		$css          .= $scope . '{' . implode( ';', $scope_decls ) . ';}';
 
+		// The number or glyph takes its own hover look wherever its item holds its hover (includes/nav-menu-item-states.php).
+		$states    = sgs_nav_item_states( $scope, 'sgs-nav-drawer-menu', $attributes );
+		$pointed   = sgs_nav_item_pointed_states();
 		$orn_hover = trim( (string) ( $attributes['itemOrnamentColourHover'] ?? '' ) );
 		if ( '' !== $orn_hover ) {
-			$css .= sgs_hover_state_rules( $link, 'color:' . sgs_colour_value( $orn_hover ), ':focus-visible', ' .sgs-nav-drawer-menu__ornament' );
+			$css .= sgs_nav_item_state_rule( $states, $pointed, 'color:' . sgs_colour_value( $orn_hover ) . ';', array( 'suffix' => ' .sgs-nav-drawer-menu__ornament' ) );
 		}
 		// The hover glyph crossfades in, only when one is set.
 		if ( '' !== (string) ( $attributes['itemOrnamentIconHover']['name'] ?? '' ) ) {
-			$css .= sgs_hover_state_rules( $link, 'opacity:0', ':focus-visible', ' .sgs-nav-drawer-menu__ornament--swap > .sgs-nav-drawer-menu__ornament-glyph:first-child' );
-			$css .= sgs_hover_state_rules( $link, 'opacity:1', ':focus-visible', ' .sgs-nav-drawer-menu__ornament--swap > .sgs-nav-drawer-menu__ornament-glyph--hover' );
+			$css .= sgs_nav_item_state_rule( $states, $pointed, 'opacity:0;', array( 'suffix' => ' .sgs-nav-drawer-menu__ornament--swap > .sgs-nav-drawer-menu__ornament-glyph:first-child' ) );
+			$css .= sgs_nav_item_state_rule( $states, $pointed, 'opacity:1;', array( 'suffix' => ' .sgs-nav-drawer-menu__ornament--swap > .sgs-nav-drawer-menu__ornament-glyph--hover' ) );
 		}
 
 		$css .= sgs_nav_drawer_menu_ornament_reveal_css( $attributes, $scope, $link );

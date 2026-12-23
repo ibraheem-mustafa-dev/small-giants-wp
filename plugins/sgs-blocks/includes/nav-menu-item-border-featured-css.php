@@ -3,12 +3,9 @@
  * SGS Nav Bar Menu / Nav Drawer Menu — scoped CSS, part 1b: item border (+ the
  * separators call) and featured-item styling.
  *
- * Holds the two sections that are fully self-contained — no shared derived
- * state with the rest of `sgs_nav_shared_item_state_css()` beyond `$attributes`,
- * `$link_sel`, `$uid_sel` and the resolved `$t_border` treatment. The FR-41-13
- * hover-persistence rescue block lives in `nav-menu-css.php` because it reads
- * several OTHER modules' already-computed locals (`$item_text_sweep`,
- * `$item_colour_hover`, `$item_bg_hover_decl`) that this module never touches.
+ * Holds the two sections that are self-contained: they read `$attributes`, the
+ * item's states (`nav-menu-item-states.php`), `$uid_sel` and the resolved
+ * `$t_border` treatment.
  *
  * ⚠ LOAD ORDER: NOT bootstrap-loaded — `require_once`'d per-instance from
  * render.php, immediately after `nav-menu-css.php` (matching that file's own
@@ -22,6 +19,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/helpers-border-style.php';
 require_once __DIR__ . '/nav-menu-separators.php';
+require_once __DIR__ . '/nav-menu-item-states.php';
 
 if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 	/**
@@ -29,14 +27,17 @@ if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 	 * lines between items (the shared Separators setting).
 	 *
 	 * @param array  $attributes Block attributes (verbatim render.php param).
-	 * @param string $link_sel   `.{bem}__link` selector for this instance.
+	 * @param array  $states     The item's states (sgs_nav_item_states()).
 	 * @param string $uid_sel    This instance's CSS scope selector (`.{uid}`).
 	 * @param string $t_border   RESOLVED border hover treatment ('swap'/'none'/'sweep')
 	 *                           from `sgs_nav_shared_resolved_treatments()`.
 	 * @return string CSS fragment (no wrapping <style> tag).
 	 */
-	function sgs_nav_shared_item_border_css( array $attributes, string $link_sel, string $uid_sel, string $t_border, string $bem_root ): string {
-		$css = '';
+	function sgs_nav_shared_item_border_css( array $attributes, array $states, string $uid_sel, string $t_border, string $bem_root ): string {
+		$css     = '';
+		$box_sel = $uid_sel . ' .' . $bem_root . '__box';
+		// A line or a fill holds while the pointer or keyboard is in the item's dropdown or its mega panel.
+		$held = array_merge( sgs_nav_item_pointed_states(), array( 'mega_held', 'mega_held_keys' ) );
 
 		/*
 		 * ── ITEM BORDER — three states + the directional Sweep band (FR-41-7/8). ─
@@ -79,30 +80,29 @@ if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 		/*
 		 * `itemBorderScope` 'label' (sgs/nav-bar-menu only; the drawer menu declares no
 		 * such attribute, so it always reads 'item'): the bottom edge is drawn as a flat
-		 * band on the link's `::after`, as wide as the label (the link's own padding is
-		 * left out), instead of as the link's own border-bottom. The link keeps its
-		 * border COLOUR declarations (resting, hover, current, ancestor-current,
-		 * parent-keeps-hover): the band reads them through `border-bottom-color:inherit`,
-		 * so no second colour channel exists. No width/style is put on the link, so
-		 * `itemBorderRadius` never bends the band.
+		 * band on the box's `::after`, as wide as the box's content (the words and, where
+		 * the item has one, its arrow: the box's inline padding is left out), instead of
+		 * as the box's own border-bottom. The box keeps its border COLOUR declarations:
+		 * the band reads them through `border-bottom-color:inherit`, so no second colour
+		 * channel exists. No width/style is put on the box, so `itemBorderRadius` never
+		 * bends the band.
 		 */
 		$label_scope = 'label' === (string) ( $attributes['itemBorderScope'] ?? 'item' );
 		if ( $label_scope ) {
 			// A device with no bottom width of its own draws the band 0 wide: the band exists where any device draws it.
 			$label_edge = '' !== $item_bottom_edges['desktop'] ? $item_bottom_edges['desktop'] : ( array_filter( $item_bottom_edges ) ? '0' : '' );
 			if ( '' !== $label_edge && 'sweep' !== $t_border ) {
-				$css .= $link_sel . '{position:relative;}';
+				$css .= $box_sel . '{position:relative;}';
 				$label_style = array_map( static fn( $value ) => is_array( $value ) ? ( $value['bottom'] ?? null ) : $value, $item_border_style );
-				$css        .= $link_sel . '::after{' . sgs_nav_label_band_geometry() . 'border-bottom:' . $label_edge . ' ' . sgs_border_style_keyword( $label_style['desktop'] ) . ' currentColor;border-bottom-color:inherit;pointer-events:none;}';
+				$css        .= $box_sel . '::after{' . sgs_nav_label_band_geometry() . 'border-bottom:' . $label_edge . ' ' . sgs_border_style_keyword( $label_style['desktop'] ) . ' currentColor;border-bottom-color:inherit;pointer-events:none;}';
 				foreach ( array( 'tablet', 'mobile' ) as $tier ) {
 					if ( '' !== $item_bottom_edges[ $tier ] ) {
-						$css .= sgs_emit_tier_decls( $link_sel . '::after', array( $tier => array( 'border-bottom-width:' . $item_bottom_edges[ $tier ] ) ) );
+						$css .= sgs_emit_tier_decls( $box_sel . '::after', array( $tier => array( 'border-bottom-width:' . $item_bottom_edges[ $tier ] ) ) );
 					}
 				}
 				foreach ( array_filter( array_diff_key( $label_style, array( 'desktop' => 1 ) ) ) as $tier => $style ) {
-					$css .= sgs_emit_tier_decls( $link_sel . '::after', array( $tier => array( 'border-bottom-style:' . sgs_border_style_keyword( $style ) ) ) );
+					$css .= sgs_emit_tier_decls( $box_sel . '::after', array( $tier => array( 'border-bottom-style:' . sgs_border_style_keyword( $style ) ) ) );
 				}
-				$css .= $link_sel . ':has(+ .' . $bem_root . '__subtoggle)::after{inset-inline-end:0;}';
 			}
 		} elseif ( ( null !== $item_border_width && '' !== $item_border_width ) || array_filter( $item_tier_widths ) ) {
 			// A width with no style paints nothing at all, so `solid` is the shape
@@ -111,14 +111,14 @@ if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 			// A border that starts on a smaller device takes the desktop style there.
 			$styled = null !== $item_border_width && '' !== $item_border_width;
 			if ( $styled ) {
-				$css .= $link_sel . '{border-width:' . $item_border_width . ';' . implode( ';', sgs_border_style_decls( $item_border_style['desktop'], true ) ) . ';}';
+				$css .= $box_sel . '{border-width:' . $item_border_width . ';' . implode( ';', sgs_border_style_decls( $item_border_style['desktop'], true ) ) . ';}';
 			}
 			foreach ( array_filter( $item_tier_widths ) as $tier => $tier_width ) {
-				$css   .= sgs_emit_tier_decls( $link_sel, array( $tier => array_merge( array( 'border-width:' . $tier_width ), $styled ? array() : sgs_border_style_decls( $item_border_style['desktop'], true ) ) ) );
+				$css   .= sgs_emit_tier_decls( $box_sel, array( $tier => array_merge( array( 'border-width:' . $tier_width ), $styled ? array() : sgs_border_style_decls( $item_border_style['desktop'], true ) ) ) );
 				$styled = true;
 			}
 			foreach ( array_filter( array_diff_key( $item_border_style, array( 'desktop' => 1 ) ) ) as $tier => $style ) {
-				$css .= sgs_emit_tier_decls( $link_sel, array( $tier => sgs_border_style_decls( $style, false ) ) );
+				$css .= sgs_emit_tier_decls( $box_sel, array( $tier => sgs_border_style_decls( $style, false ) ) );
 			}
 		}
 		/*
@@ -145,18 +145,7 @@ if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 		 * emission identical to the non-sweep case (the helper emits the flat
 		 * `border-color` shorthand, not per-edge longhands).
 		 */
-		$item_border_map = array(
-			'base'    => 'itemBorderColour',
-			'hover'   => 'itemBorderColourHover',
-			'current' => 'itemBorderColourCurrent',
-		);
-		if ( 'none' === $t_border ) {
-			unset( $item_border_map['hover'] );
-		}
-		if ( 'sweep' === $t_border ) {
-			$item_border_map['suppress_edges'] = array( 'bottom' => true );
-		}
-		$css .= sgs_border_states_css( $link_sel, $attributes, $item_border_map );
+		$css .= sgs_nav_item_border_colour_css( $attributes, $states, $box_sel, $t_border, $held );
 
 		if ( 'sweep' === $t_border ) {
 			$sweep_edge   = '' !== $item_bottom_edges['desktop'] ? $item_bottom_edges['desktop'] : ( array_filter( $item_bottom_edges ) ? '0px' : '' );
@@ -188,7 +177,7 @@ if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 				 * rules sit on the same selector with compatible declarations —
 				 * harmless duplication, not a conflict.
 				 */
-				$css .= $link_sel . '{position:relative;border-bottom-color:transparent;}';
+				$css .= $box_sel . '{position:relative;border-bottom-color:transparent;}';
 
 				/*
 				 * Directional sweep (FR-41-37) — `sgs_directional_sweep_css()`
@@ -215,16 +204,16 @@ if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 				$sweep = sgs_directional_sweep_css( $sweep_angle, $sweep_normal, '' !== $sweep_hover ? $sweep_hover : $sweep_normal );
 
 				$sweep_geometry = $label_scope
-					? sgs_nav_label_band_geometry()
+					? sgs_nav_label_band_geometry() . 'background-origin:content-box;background-clip:content-box;'
 					: 'content:"";position:absolute;inset-inline:0;bottom:calc(-1 * ' . $sweep_edge . ');';
-				$css           .= $link_sel . '::after{' . $sweep_geometry . 'height:' . $sweep_edge . ';'
+				$css           .= $box_sel . '::after{' . $sweep_geometry . 'height:' . $sweep_edge . ';'
 					. 'background-image:' . $sweep['gradient'] . ';'
 					. 'background-size:' . $sweep['background_size'] . ';background-position:' . $sweep['rest_position'] . ';background-repeat:no-repeat;'
 					. 'transition:background-position var(--wp--custom--duration--medium, 300ms) var(--wp--custom--easing--ease, ease);pointer-events:none;}';
 				// A smaller device's own bottom width resizes the band (and, on the link's own edge, moves it onto that border).
 				foreach ( array( 'tablet', 'mobile' ) as $tier ) {
 					if ( '' !== $item_bottom_edges[ $tier ] ) {
-						$css .= sgs_emit_tier_decls( $link_sel . '::after', array( $tier => array_merge( array( 'height:' . $item_bottom_edges[ $tier ] ), $label_scope ? array() : array( 'bottom:calc(-1 * ' . $item_bottom_edges[ $tier ] . ')' ) ) ) );
+						$css .= sgs_emit_tier_decls( $box_sel . '::after', array( $tier => array_merge( array( 'height:' . $item_bottom_edges[ $tier ] ), $label_scope ? array() : array( 'bottom:calc(-1 * ' . $item_bottom_edges[ $tier ] . ')' ) ) ) );
 					}
 				}
 				foreach ( array( 'tablet', 'mobile' ) as $tier ) {
@@ -234,14 +223,11 @@ if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 					$sweep_normal = '' !== $sweep_normals[ $tier ] ? $sweep_normals[ $tier ] : $sweep_normal;
 					$sweep_hover  = '' !== $sweep_hovers[ $tier ] ? $sweep_hovers[ $tier ] : $sweep_hover;
 					$sweep_tier   = sgs_directional_sweep_css( $sweep_angle, $sweep_normal, '' !== $sweep_hover ? $sweep_hover : $sweep_normal );
-					$css         .= sgs_emit_tier_decls( $link_sel . '::after', array( $tier => array( 'background-image:' . $sweep_tier['gradient'] ) ) );
+					$css         .= sgs_emit_tier_decls( $box_sel . '::after', array( $tier => array( 'background-image:' . $sweep_tier['gradient'] ) ) );
 				}
-				if ( $label_scope ) {
-					$css .= $link_sel . ':has(+ .' . $bem_root . '__subtoggle)::after{inset-inline-end:0;}';
-				}
-				$css .= sgs_hover_state_rules( $link_sel, 'background-position:' . $sweep['hover_position'], ':focus-visible', '::after' );
+				$css .= sgs_nav_item_state_rule( $states, $held, 'background-position:' . $sweep['hover_position'] . ';', array( 'suffix' => '::after' ) );
 				// MANDATORY companion: keep both end states, drop only the travel.
-				$css .= '@media (prefers-reduced-motion:reduce){' . $link_sel . '::after{transition:none;}}';
+				$css .= '@media (prefers-reduced-motion:reduce){' . $box_sel . '::after{transition:none;}}';
 			}
 		}
 
@@ -249,6 +235,74 @@ if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 		// Separators setting: includes/nav-menu-separators.php.
 		$css .= sgs_nav_menu_separators_css( $attributes, $uid_sel, $bem_root );
 
+		return $css;
+	}
+}
+
+if ( ! function_exists( 'sgs_nav_item_border_colour_css' ) ) {
+	/**
+	 * The item's border colour in each state: resting on the box, Current on the item and on the parent of the current
+	 * page, hover wherever the item holds its hover (its own box, and its dropdown or mega panel). A gradient border is
+	 * the shared ring (`sgs_border_states_css()`), which paints resting and hover only.
+	 *
+	 * Under 'sweep' the band owns the bottom edge, so the hover and Current rules leave that edge alone. Under 'none'
+	 * there is no hover rule.
+	 *
+	 * @param array    $attributes Block attributes.
+	 * @param array    $states     The item's states.
+	 * @param string   $box_sel    The item box selector.
+	 * @param string   $t_border   Resolved hover treatment.
+	 * @param string[] $held       The states that take the hover colour.
+	 * @return string CSS.
+	 */
+	function sgs_nav_item_border_colour_css( array $attributes, array $states, string $box_sel, string $t_border, array $held ): string {
+		$map = array( 'base' => 'itemBorderColour' );
+		if ( 'none' !== $t_border ) {
+			$map['hover'] = 'itemBorderColourHover';
+		}
+		foreach ( array( 'itemBorderColourGradient', 'itemBorderColourHoverGradient' ) as $gradient ) {
+			if ( '' !== (string) ( is_string( $attributes[ $gradient ] ?? '' ) ? ( $attributes[ $gradient ] ?? '' ) : '' ) ) {
+				return sgs_border_states_css( $box_sel, $attributes, $map );
+			}
+		}
+
+		$tiers = array(
+			'base'    => sgs_border_value_tiers( $attributes['itemBorderColour'] ?? null ),
+			'current' => sgs_border_value_tiers( $attributes['itemBorderColourCurrent'] ?? null ),
+			'hover'   => sgs_border_value_tiers( 'none' === $t_border ? null : ( $attributes['itemBorderColourHover'] ?? null ) ),
+		);
+		$decls = static function ( $value, bool $leave_bottom ): string {
+			if ( null === $value ) {
+				return '';
+			}
+			if ( $leave_bottom ) {
+				$value = is_array( $value ) ? $value : array_fill_keys( sgs_border_sides(), $value );
+				unset( $value['bottom'] );
+			}
+			return implode( '', array_map( static fn( string $d ): string => $d . ';', sgs_border_colour_decls( $value ) ) );
+		};
+
+		$css        = '';
+		$hover_decl = '';
+		foreach ( array( 'desktop', 'tablet', 'mobile' ) as $tier ) {
+			$rules   = '';
+			$resting = $decls( $tiers['base'][ $tier ], false );
+			if ( '' !== $resting ) {
+				$rules .= $box_sel . '{' . $resting . '}';
+			}
+			// Current before hover: hover wins when you point at the item for the page you are on. A device that sets its
+			// own Current prints the hover again after it, for the same order.
+			$current = $decls( $tiers['current'][ $tier ], 'sweep' === $t_border );
+			$rules  .= sgs_nav_item_state_rule( $states, array( 'current', 'parent' ), $current );
+			$own     = $decls( $tiers['hover'][ $tier ], 'sweep' === $t_border );
+			$hover_decl .= $own;
+			if ( '' !== $own || '' !== $current ) {
+				$rules .= sgs_nav_item_state_rule( $states, $held, $hover_decl );
+			}
+			if ( '' !== $rules ) {
+				$css .= 'desktop' === $tier ? $rules : SGS_Breakpoints::media( $tier ) . '{' . $rules . '}';
+			}
+		}
 		return $css;
 	}
 }
@@ -286,15 +340,18 @@ if ( ! function_exists( 'sgs_nav_item_bottom_edges' ) ) {
 if ( ! function_exists( 'sgs_nav_label_band_geometry' ) ) {
 	/**
 	 * Position declarations of the label-wide bottom band (`itemBorderScope` 'label'):
-	 * flush with the link's bottom edge, spanning the link minus its inline padding
-	 * (the resting start side and the root-published end side, with the style.css
-	 * defaults as fallbacks), so its width is the label's.
+	 * flush with the box's bottom edge and as wide as the box's content. The band takes
+	 * the box's own inline padding (`padding-inline:inherit`) and is masked to its
+	 * content box, so it follows whatever padding the box has, from a setting, the
+	 * stylesheet or custom CSS. The mask layer is taller than any line, so a dashed or
+	 * dotted border keeps its style.
 	 *
 	 * @return string Declarations ending in a semicolon.
 	 */
 	function sgs_nav_label_band_geometry(): string {
-		return 'content:"";position:absolute;bottom:0;'
-			. 'inset-inline-start:var(--sgs-nav-link-pad-start,12px);inset-inline-end:var(--sgs-nav-link-pad-end,12px);';
+		return 'content:"";position:absolute;bottom:0;inset-inline:0;box-sizing:border-box;padding-inline:inherit;'
+			. '-webkit-mask:linear-gradient(#000 0 0) 0 0/100% 100px no-repeat content-box border-box;'
+			. 'mask:linear-gradient(#000 0 0) 0 0/100% 100px no-repeat content-box border-box;';
 	}
 }
 
@@ -334,7 +391,9 @@ if ( ! function_exists( 'sgs_nav_shared_featured_css' ) ) {
 		 * wins when it clears AA, else the guaranteed-safe binary fallback, so a
 		 * draft's own pairing is adopted verbatim when it passes.
 		 */
-		$featured_sel    = $uid_sel . ' .' . $bem_root . '__item--featured .' . $bem_root . '__link';
+		$featured_sel    = $uid_sel . ' .' . $bem_root . '__item--featured .' . $bem_root . '__box';
+		// The link sets the item's weight itself, so the featured weight goes on the words, not the box.
+		$featured_words = $featured_sel . ':where(.' . $bem_root . '__link),' . $featured_sel . ' > :where(.' . $bem_root . '__link)';
 		$featured_colour = isset( $attributes['featuredColour'] ) && '' !== $attributes['featuredColour']
 			? (string) $attributes['featuredColour']
 			: 'accent';
@@ -393,13 +452,14 @@ if ( ! function_exists( 'sgs_nav_shared_featured_css' ) ) {
 			}
 			$css .= $featured_sel . '{' . $featured_bg_decl
 				. ( '' !== $featured_fg ? ';color:' . esc_attr( $featured_fg ) : '' )
-				. ';font-weight:' . esc_attr( (string) $featured_weight )
 				. ';border-radius:' . esc_attr( $featured_radius['desktop'] ) . ';}';
+			$css .= $featured_words . '{font-weight:' . esc_attr( (string) $featured_weight ) . ';}';
 			$css .= sgs_emit_tier_decls( $featured_sel, array_diff_key( sgs_tier_property_decls( array( 'border-radius' => $featured_radius ) ), array( 'desktop' => 1 ) ) );
 		} else {
 			$featured_colour_decl = sgs_text_colour_decl( $featured_colour_effective );
 			if ( '' !== $featured_colour_decl ) {
-				$css .= $featured_sel . '{' . $featured_colour_decl . ';font-weight:' . esc_attr( (string) $featured_weight ) . ';}';
+				$css .= ( str_contains( $featured_colour_decl, 'gradient(' ) ? $featured_words : $featured_sel ) . '{' . $featured_colour_decl . ';}';
+				$css .= $featured_words . '{font-weight:' . esc_attr( (string) $featured_weight ) . ';}';
 			}
 			$css .= sgs_text_colour_gradient_fallback_rule( $featured_sel, $featured_colour_effective );
 		}
@@ -493,7 +553,8 @@ if ( ! function_exists( 'sgs_nav_shared_featured_css' ) ) {
 			}
 		}
 		if ( $featured_weight_hover !== $featured_weight ) {
-			$css .= sgs_hover_state_rules( $featured_sel, 'font-weight:' . esc_attr( (string) $featured_weight_hover ), ':focus-visible' );
+			$css .= sgs_hover_state_rules( $featured_sel, 'font-weight:' . esc_attr( (string) $featured_weight_hover ), ':focus-visible', ' > :where(.' . $bem_root . '__link)' );
+			$css .= sgs_hover_state_rules( $featured_sel, 'font-weight:' . esc_attr( (string) $featured_weight_hover ), ':focus-visible', ':where(.' . $bem_root . '__link)' );
 		}
 
 		/*

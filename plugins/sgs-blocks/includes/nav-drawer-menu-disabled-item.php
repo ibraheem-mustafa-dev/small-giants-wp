@@ -31,7 +31,7 @@ if ( ! function_exists( 'sgs_nav_drawer_disabled_link_html' ) ) {
 	 */
 	function sgs_nav_drawer_disabled_link_html( string $li_class, string $label_html, string $badge_html ): string {
 		return sprintf(
-			'<li class="%1$s"><span class="sgs-nav-drawer-menu__link" aria-disabled="true">%2$s%3$s</span></li>',
+			'<li class="%1$s"><span class="sgs-nav-drawer-menu__link sgs-nav-drawer-menu__box" aria-disabled="true">%2$s%3$s</span></li>',
 			esc_attr( $li_class ),
 			$label_html, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sgs_nav_drawer_menu_label_inner() esc_html/esc_attr's internally.
 			$badge_html // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sgs_nav_shared_badge_html() esc_attr/esc_html's internally.

@@ -94,12 +94,15 @@ export function initNavIndicator( barEl, bemRoot = 'sgs-nav-bar-menu' ) {
 	const currentLink = () =>
 		barEl.querySelector( `${ LINK_SELECTOR }[aria-current="page"]` );
 
+	// The pill covers the item's box: the link, or the wrapper of a link and its arrow toggle.
+	const boxOf = ( link ) => link.closest( `.${ bemRoot }__box` ) || link;
+
 	const moveTo = ( link, visible ) => {
 		if ( ! link ) {
 			pill.style.setProperty( '--sgs-nav-indicator-opacity', '0' );
 			return;
 		}
-		const { x, w } = measure( barEl, link );
+		const { x, w } = measure( barEl, boxOf( link ) );
 		pill.style.setProperty( '--sgs-nav-indicator-x', `${ x }px` );
 		pill.style.setProperty( '--sgs-nav-indicator-w', `${ w }px` );
 		pill.style.setProperty(

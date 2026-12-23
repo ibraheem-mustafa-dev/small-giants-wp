@@ -76,7 +76,6 @@ require_once dirname( __DIR__, 3 ) . '/includes/nav-menu-item-padding-css.php';
 require_once dirname( __DIR__, 3 ) . '/includes/nav-menu-item-transition-css.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-nav-bar-motion-model.php';
 require_once dirname( __DIR__, 3 ) . '/includes/nav-menu-caret-css.php';
-require_once dirname( __DIR__, 3 ) . '/includes/nav-menu-item-hover-scope-css.php';
 // class-sgs-container-wrapper.php is deliberately NOT required — this block
 // renders its root block-private (see §5). Requiring it would add a
 // dependency nothing uses.
@@ -114,9 +113,12 @@ if ( ! function_exists( 'sgs_nav_shared_typography_hover_rule' ) ) {
 	 *                                   NOT governed by `-webkit-text-fill-color`, so
 	 *                                   without this the glyphs travel and the line
 	 *                                   under them stays at the resting colour.
+	 * @param callable|null $emit Prints the hover declarations on the caller's own hover states instead of
+	 *                            `$selector:hover`.
+	 *
 	 * @return string CSS, or '' when nothing permitted is set.
 	 */
-	function sgs_nav_shared_typography_hover_rule( array $attributes, string $prefix, string $selector, string $sweep_hover_colour = '' ): string {
+	function sgs_nav_shared_typography_hover_rule( array $attributes, string $prefix, string $selector, string $sweep_hover_colour = '', ?callable $emit = null ): string {
 		if ( '' === $selector ) {
 			return '';
 		}
@@ -144,7 +146,11 @@ if ( ! function_exists( 'sgs_nav_shared_typography_hover_rule' ) ) {
 			$decls[] = 'font-weight:' . $weight;
 		}
 
-		return $decls ? sgs_hover_state_rules( $selector, implode( ';', $decls ), ':focus-visible' ) : '';
+		if ( ! $decls ) {
+			return '';
+		}
+		// A caller with its own hover states (the item's) prints the declarations on them.
+		return $emit ? $emit( implode( ';', $decls ) ) : sgs_hover_state_rules( $selector, implode( ';', $decls ), ':focus-visible' );
 	}
 }
 

@@ -84,9 +84,9 @@ $li      = 'sgs-nav-drawer-menu__item';
 $nav     = sgs_nav_drawer_menu_accordion_html( $item, $li, 'd', true, '<li>x</li>', $options );
 $tog_opt = sgs_nav_drawer_menu_row_options( array( 'parentRowAction' => 'toggle' ) );
 $tog     = sgs_nav_drawer_menu_accordion_html( $item, $li, 'd', true, '<li>x</li>', $tog_opt );
-$check( $has( $nav, '<a class="sgs-nav-drawer-menu__link" href="https://example.test/about"' ), 'navigate: the parent label is a link to its page' );
+$check( $has( $nav, '<a class="sgs-nav-drawer-menu__link sgs-nav-drawer-menu__box" href="https://example.test/about"' ), 'navigate: the parent label is a link to its page' );
 $check( $has( $nav, 'aria-label="Show submenu for About"' ) && ! $has( $nav, 'accordion-summary--row' ), 'navigate: a caret-only summary toggles the section' );
-$check( ! $has( $tog, '<a class="sgs-nav-drawer-menu__link"' ) && ! $has( $tog, 'href="https://example.test/about"' ), 'toggle: no link to the parent page is printed' );
+$check( ! $has( $tog, '<a class="sgs-nav-drawer-menu__link' ) && ! $has( $tog, 'href="https://example.test/about"' ), 'toggle: no link to the parent page is printed' );
 $check( $has( $tog, 'sgs-nav-drawer-menu__accordion-summary--row' ) && $has( $tog, '>About' ), 'toggle: the label sits inside the whole-row summary' );
 $check( $has( $tog, '<summary class="sgs-nav-drawer-menu__accordion-summary sgs-focus--inset sgs-nav-drawer-menu__link' ), 'toggle: the summary carries the link class so the row looks the same' );
 

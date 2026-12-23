@@ -49,10 +49,10 @@ final class BorderValuePlacesTest extends TestCase {
 		$item    = array( 'itemBorderWidth' => self::BOX );
 		$icons   = array( 'childIconBorderWidth' => self::BOX );
 		return array(
-			'nav item colour'          => array( 'sgs/nav-bar-menu', $item, 'itemBorderColour', '__link', self::COLOURS, 'border-color:%s', self::SIDES, $edges ),
-			'nav item hover colour'    => array( 'sgs/nav-bar-menu', $item, 'itemBorderColourHover', '__link:hover', self::COLOURS, 'border-color:%s', self::SIDES, $edges ),
-			'nav item style'           => array( 'sgs/nav-bar-menu', $item, 'itemBorderStyle', '__link', self::STYLES, 'border-style:%s', self::STYLED, 'border-top-style:groove;border-bottom-style:ridge' ),
-			'nav item sweep'           => array( 'sgs/nav-bar-menu', $item + array( 'itemBorderHoverTreatment' => 'sweep' ), 'itemBorderColourHover', '__link::after', self::COLOURS, 'background-image:linear-gradient(90deg,%s 50%%,var(--wp--preset--color--border-light, currentColor) 50%%)', self::SIDES, 'background-image:linear-gradient(90deg,#555555 50%,var(--wp--preset--color--border-light, currentColor) 50%)' ),
+			'nav item colour'          => array( 'sgs/nav-bar-menu', $item, 'itemBorderColour', '__box', self::COLOURS, 'border-color:%s', self::SIDES, $edges ),
+			'nav item hover colour'    => array( 'sgs/nav-bar-menu', $item, 'itemBorderColourHover', '__box:hover', self::COLOURS, 'border-color:%s', self::SIDES, $edges ),
+			'nav item style'           => array( 'sgs/nav-bar-menu', $item, 'itemBorderStyle', '__box', self::STYLES, 'border-style:%s', self::STYLED, 'border-top-style:groove;border-bottom-style:ridge' ),
+			'nav item sweep'           => array( 'sgs/nav-bar-menu', $item + array( 'itemBorderHoverTreatment' => 'sweep' ), 'itemBorderColourHover', '__box::after', self::COLOURS, 'background-image:linear-gradient(90deg,%s 50%%,var(--wp--preset--color--border-light, currentColor) 50%%)', self::SIDES, 'background-image:linear-gradient(90deg,#555555 50%,var(--wp--preset--color--border-light, currentColor) 50%)' ),
 			'nav submenu colour'       => array( 'sgs/nav-bar-menu', array( 'submenuBorderWidth' => self::BOX ), 'submenuBorderColour', '__submenu', self::COLOURS, 'border-color:%s', self::SIDES, $edges ),
 			'nav submenu style'        => array( 'sgs/nav-bar-menu', array( 'submenuBorderWidth' => self::BOX ), 'submenuBorderStyle', '-ID', self::STYLES, '--sgs-nm-submenu-border-style:%s', self::STYLED, '--sgs-nm-submenu-border-style:groove solid ridge solid' ),
 			'social icon colour'       => array( 'sgs/social-icons', $icons, 'childIconBorderColour', '.sgs-social-icons', self::COLOURS, '--sgs-si-border-colour:%s', self::SIDES, $list( '--sgs-si-border-colour', $primary ) ),

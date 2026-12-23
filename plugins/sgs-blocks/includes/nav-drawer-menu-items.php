@@ -251,10 +251,10 @@ if ( ! function_exists( 'sgs_nav_drawer_menu_accordion_html' ) ) {
 			$summary_label = $inner;
 		} elseif ( $is_disabled ) {
 			// `aria-disabled` names what this span is: link-styled, no href.
-			$label_html = '<span class="sgs-nav-drawer-menu__link sgs-nav-drawer-menu__link--label" aria-disabled="true">' . $inner . '</span>';
+			$label_html = '<span class="sgs-nav-drawer-menu__link sgs-nav-drawer-menu__box sgs-nav-drawer-menu__link--label" aria-disabled="true">' . $inner . '</span>';
 		} else {
 			$label_html = sprintf(
-				'<a class="sgs-nav-drawer-menu__link" href="%1$s" data-sgs-nav-path="%2$s">%3$s</a>',
+				'<a class="sgs-nav-drawer-menu__link sgs-nav-drawer-menu__box" href="%1$s" data-sgs-nav-path="%2$s">%3$s</a>',
 				esc_url( $item['url'] ),
 				esc_attr( wp_parse_url( $item['url'], PHP_URL_PATH ) ?? '' ),
 				$inner
@@ -268,7 +268,7 @@ if ( ! function_exists( 'sgs_nav_drawer_menu_accordion_html' ) ) {
 		// item rule keyed on `.sgs-nav-drawer-menu__link` (typography, colour,
 		// hover/open state, padding, ornament and trailing-icon hover) paints it
 		// exactly like a link row. The caret-only summary stays a bare toggle.
-		$summary_class = 'sgs-nav-drawer-menu__accordion-summary sgs-focus--inset' . ( $row_toggle ? ' sgs-nav-drawer-menu__link sgs-nav-drawer-menu__accordion-summary--row' : '' );
+		$summary_class = 'sgs-nav-drawer-menu__accordion-summary sgs-focus--inset' . ( $row_toggle ? ' sgs-nav-drawer-menu__link sgs-nav-drawer-menu__box sgs-nav-drawer-menu__accordion-summary--row' : '' );
 		$expander      = (string) $options['expander_html'];
 		$caret_html    = '<span class="sgs-nav-drawer-menu__caret" aria-hidden="true">' . $expander . '</span>';
 
