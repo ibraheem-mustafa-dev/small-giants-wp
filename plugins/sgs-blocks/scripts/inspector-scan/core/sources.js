@@ -135,15 +135,18 @@ class SourceCache {
 		if ( path.extname( file ) === '.js' ) {
 			const parsed = this.parse( file );
 			if ( parsed.ok ) {
-				out = raw;
 				// Blank out comment ranges without shifting offsets, so any
 				// downstream index/line math derived from the raw text stays valid.
+				// Comments come in source order and never overlap, so the text is
+				// joined once from its pieces.
+				const pieces = [];
+				let done = 0;
 				for ( const c of parsed.comments ) {
-					out =
-						out.slice( 0, c.start ) +
-						out.slice( c.start, c.end ).replace( /[^\n]/g, ' ' ) +
-						out.slice( c.end );
+					pieces.push( raw.slice( done, c.start ), raw.slice( c.start, c.end ).replace( /[^\n]/g, ' ' ) );
+					done = c.end;
 				}
+				pieces.push( raw.slice( done ) );
+				out = pieces.join( '' );
 			} else {
 				out = raw; // parse-error already surfaced as its own finding
 			}

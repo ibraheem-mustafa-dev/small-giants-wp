@@ -323,6 +323,25 @@ function escapeRegExp( s ) {
 	return s.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' );
 }
 
+// Every Identifier and string literal of a file by name, from one traversal per file.
+function referencesByName( ctx, editFile ) {
+	const files = ctx.__namedPaths || ( ctx.__namedPaths = new Map() );
+	let names = files.get( editFile );
+	if ( names ) return names;
+	names = new Map();
+	const add = ( name, type, nodePath ) => {
+		let entry = names.get( name );
+		if ( ! entry ) names.set( name, ( entry = { Identifier: [], StringLiteral: [] } ) );
+		entry[ type ].push( nodePath );
+	};
+	ctx.cache.traverse( editFile, {
+		Identifier: ( nodePath ) => add( nodePath.node.name, 'Identifier', nodePath ),
+		StringLiteral: ( nodePath ) => add( nodePath.node.value, 'StringLiteral', nodePath ),
+	} );
+	files.set( editFile, names );
+	return names;
+}
+
 /**
  * Every AST reference to `attrName` in the file, classified WRITE (a real
  * inspector control: bound to a JSX control prop, or written via
@@ -381,9 +400,8 @@ function classifyAttrReferences( ctx, editFile, attrName ) {
 		return false;
 	}
 
-	ctx.cache.traverse( editFile, {
+	const classify = {
 		Identifier( nodePath ) {
-			if ( nodePath.node.name !== attrName ) return;
 			// Skip the declaration site itself (e.g. destructuring `const { attrName } = attributes`)
 			// and any JSXAttribute NAME (not value) — neither is a reference to check.
 			if ( nodePath.parentPath.isObjectProperty( { key: nodePath.node } ) && ! nodePath.parentPath.node.computed ) {
@@ -406,7 +424,6 @@ function classifyAttrReferences( ctx, editFile, attrName ) {
 			refs.push( { start: nodePath.node.start, end: nodePath.node.end, isWrite } );
 		},
 		StringLiteral( nodePath ) {
-			if ( nodePath.node.value !== attrName ) return;
 			const call = nodePath.parentPath;
 			if (
 				call &&
@@ -419,7 +436,12 @@ function classifyAttrReferences( ctx, editFile, attrName ) {
 				refs.push( { start: nodePath.node.start, end: nodePath.node.end, isWrite: true } );
 			}
 		},
-	} );
+	};
+	const named = referencesByName( ctx, editFile ).get( attrName );
+	if ( named ) {
+		named.Identifier.forEach( classify.Identifier );
+		named.StringLiteral.forEach( classify.StringLiteral );
+	}
 
 	ctx[ cacheKey ] = refs;
 	return refs;
