@@ -129,4 +129,21 @@ final class PhpRenderServiceTest extends TestCase {
 		$this->assertNotNull( $reply, 'the render server answered' );
 		$this->assertMatchesRegularExpression( '/sgsph-.+\.scan$/', $reply['out'] );
 	}
+
+	public function test_the_python_client_reuses_a_server_across_thread_pools(): void {
+		$script = sys_get_temp_dir() . '/sgs-pool-' . uniqid() . '.py';
+		file_put_contents(
+			$script,
+			"import sys\nfrom concurrent.futures import ThreadPoolExecutor\nsys.path.insert(0, sys.argv[1])\nimport php_render_service as s\n"
+			. "for batch in range(3):\n    with ThreadPoolExecutor(1) as pool:\n        assert pool.submit(s.render, sys.argv[2], []).result() is not None\n"
+			. "print(len(s._keepers))\n"
+		);
+		$echo = sys_get_temp_dir() . '/sgs-pool-' . uniqid() . '.php';
+		file_put_contents( $echo, '<?php echo 1;' );
+		$lib = dirname( __DIR__, 2 ) . '/scripts/qa/lib';
+		$got = sgs_shell_exec( 'python ' . escapeshellarg( $script ) . ' ' . escapeshellarg( $lib ) . ' ' . escapeshellarg( $echo ) );
+		unlink( $script );
+		unlink( $echo );
+		$this->assertSame( '1', trim( (string) $got ) );
+	}
 }
