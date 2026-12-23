@@ -25,7 +25,7 @@
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "&& R.heroInner?.contentSetting ? { hostSetting: R.heroInner.contentSetting } : {};",
+		"find": "&& R.heroInner?.contentSetting && ! ( own && desc( e ).some( stacksAll ) ) ? { hostSetting: R.heroInner.contentSetting } : {};",
 		"replace": "? { hostSetting: 'contentGap' } : {};",
 		"why": "a rule naming no content setting would still hand over a slot"
 	}

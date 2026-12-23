@@ -48,6 +48,7 @@
 // (sites/<client>/build/nav-current.json, written by `intake.mjs --nav-current`) turned into the identifier of the item the header menu holds
 // for it (menu-map.json) and written to the post's `sgs_nav_current_item` meta, read back with --apply. A whole build runs it after it records the menus.
 // Exit 0 done, 1 failure or a stopped run, 2 usage.
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { wpCommand, wpEvalRunner } from './lib/calibration-refs.mjs';
@@ -70,6 +71,7 @@ import { runMenus, supersededItems } from './lib/site-build-menus-step.mjs';
 import { menuLinksOf } from './lib/site-build-menu-links.mjs';
 import { runAddonPrices } from './lib/site-build-addon-prices.mjs';
 import { runShopOptions, switchTermSlug } from './lib/site-build-shop-options.mjs';
+import { planLines, planOf, readRecord, writeSiteTrail } from './lib/site-trail-site.mjs';
 import { runCheckoutOptions } from './lib/site-build-checkout-content.mjs';
 import { recordAddresses } from './lib/site-addresses.mjs';
 
@@ -269,6 +271,10 @@ try {
 	const first = plan();
 	print( first );
 	const counts = tally( first.actions );
+	// The site's trail as the site run recorded it (lib/site-trail-site.mjs): a whole build writes it once the posts exist.
+	const trailDir = path.join( repo, 'sites', client, 'build' );
+	const trail = templatesOnly || onlyRows ? null : planOf( readRecord( trailDir ) );
+	trail && planLines( trail ).forEach( ( l ) => console.log( `site trail: ${ l }` ) );
 	if ( ! apply ) {
 		console.log( `${ counts.creates } to create, ${ counts.changes } to change (${ first.actions.filter( ( a ) => 'template-remove' === a.type ).length } of them saved templates removed), ${ counts.adopts } to adopt (dry run: re-run with --apply)` );
 		process.exit( templatesOnly || onlyRows ? 0 : runFlowLinks( { rows, runPhp, apply: false, pending: true } ) || runOpenerLabels( { rows, controlsOf: openerControlsOf( { repo, client } ), runPhp, apply: false, pending: true } ) || runAccountRegistration( { rows, repo, client, runPhp, apply: false } ) || runShopOptions( { repo, client, runPhp, apply: false } ) || runCheckoutOptions( { repo, client, runPhp, apply: false } ) );
@@ -289,6 +295,13 @@ try {
 		const p = 'posts' === phase ? first : plan();
 		console.log( `${ phase }: running ${ p.actions.filter( ( a ) => a.phase === phase ).length } step(s)` );
 		ran += applyPhase( p.actions, phase, { wp, build, onId, log: console.log, refs } );
+	}
+	if ( trail ) {
+		const r = await writeSiteTrail( { buildDir: trailDir, plan: trail, rows, buildPart: ( slug, file ) => build( { templatePart: slug }, JSON.parse( fs.readFileSync( file, 'utf8' ) ) ), runPhp } );
+		if ( ! r.ok ) {
+			throw new Error( `site trail: ${ r.detail }` );
+		}
+		console.log( `site trail: wrote ${ r.detail }` );
 	}
 	await session.close();
 	const left = tally( plan().actions );

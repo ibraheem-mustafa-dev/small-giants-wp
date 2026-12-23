@@ -16,6 +16,7 @@ import { formOpenerOf, prefillHref } from './skeleton-form-prefill.mjs';
 import { templateKey } from './fact-key.mjs';
 import { recordView } from './skeleton-record.mjs';
 import { pxOf, everyWidth, someWidth } from './element-facts.mjs';
+import { standardBand } from './skeleton-standard-band.mjs';
 import { paintsBox, lookOfProperty, BAND_LOOKS, INHERITED_LOOKS } from './skeleton-paint-conservation.mjs';
 import { positioned, clash } from './skeleton-absorb-wrapper.mjs';
 import { makePanelRules } from './skeleton-panel-rules.mjs';
@@ -41,7 +42,7 @@ import { mapBar } from './skeleton-map-bar.mjs';
 import { keptSvg, lucideNearest, statedSvgSize } from './fill-icon.mjs';
 import { draftTokenLookup, handoffOf, resolvedOrRaw } from './draft-tokens.mjs';
 import { heroSplitOrder, heroMediaAlignment } from './skeleton-hero-order.mjs';
-import { behindContent, contentAnchor } from './skeleton-hero-background.mjs';
+import { behindContent, contentAnchor, flowTop } from './skeleton-hero-background.mjs';
 import { heroCollage, wordedLayer } from './skeleton-hero-collage.mjs';
 import { splitWrappers } from './skeleton-hero-wrappers.mjs';
 import { trailOf } from './skeleton-child-slots.mjs';
@@ -2210,10 +2211,11 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			} ) : { value: null, problems: [] };
 			// Its picture's own alignment in its column: the draft's declared justify-self or auto side margins.
 			const align = media ? heroMediaAlignment( { style: declared( pictures.find( ( p ) => Object.values( p.visible || {} ).some( Boolean ) ) || pictures[ 0 ], tokens ), rule: R.hero?.splitAlignment } ) : null;
-			// The side an absolutely placed content block is anchored to is the hero's vertical alignment (rules.hero.verticalAlignment): a
-			// setting that paints CSS, so the verdict carries it as `decided` and Fill writes it (lib/fill-resolve.mjs::fillContent).
+			// The side an absolutely placed content block is anchored to, or the top where in-flow content sits under free space, is the
+			// hero's vertical alignment (rules.hero.verticalAlignment): a setting that paints CSS, so the verdict carries it as `decided`
+			// and Fill writes it (lib/fill-resolve.mjs::fillContent).
 			const V = R.hero?.verticalAlignment;
-			const anchor = ! media && V?.setting ? contentAnchor( { hero: e, m, desc, isMedia } ) : null;
+			const anchor = ! media && V?.setting ? contentAnchor( { hero: e, m, desc, isMedia } ) ?? flowTop( { hero: e, m } ) : null;
 			const vertical = anchor && V.values?.[ anchor ] && ( facts.enumOf?.( R.hero.block, V.setting ) || [] ).includes( V.values[ anchor ] ) ? { [ V.setting ]: V.values[ anchor ] } : {};
 			const attributes = media ? { variant: 'split', ...( order.value ? { [ R.hero.splitOrder.setting ]: order.value } : {} ), ...( align ? { [ R.hero.splitAlignment.setting ]: align } : {} ) } : {};
 			// The wrapper framing the picture: the outermost element above it that holds the picture alone (each a lone block child on
@@ -2310,8 +2312,14 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 				}
 				return false;
 			};
-			const holdsContent = desc( heroEl ).filter( ( k ) => m.words( k ) && ! isHeroMedia( k ) && ! underMedia( k ) && ! inTrail( k ) ).every( ( k ) => mine.has( k ) );
-			const column = kidsB.length > 1 && ! desc( e ).some( isHeroMedia ) && holdsContent && R.heroInner?.contentSetting ? { hostSetting: R.heroInner.contentSetting } : {};
+			const worded = desc( heroEl ).filter( ( k ) => m.words( k ) && ! isHeroMedia( k ) && ! underMedia( k ) && ! inTrail( k ) );
+			const holdsContent = worded.every( ( k ) => mine.has( k ) );
+			// A standard hero (no picture) caps its content in a centred wrapper: the hero's content band holds that cap, so whatever
+			// else the hero draws (a trail) shares it (lib/skeleton-standard-band.mjs). Where a wrapper further in stacks the items,
+			// that one is the content column.
+			const own = R.heroInner?.hostBandSetting && holdsContent && ! desc( heroEl ).some( ( k ) => isHeroMedia( k ) && ! behindContent( { hero: heroEl, picture: k, m, desc } ) ) ? standardBand( { wrapper: e, hero: heroEl, byKey: m.byKey, st: declared( e, tokens ) } ) : null;
+			const stacksAll = ( x ) => m.blockKids( x ).length > 1 && worded.every( ( k ) => desc( x ).includes( k ) );
+			const column = kidsB.length > 1 && ! desc( e ).some( isHeroMedia ) && holdsContent && R.heroInner?.contentSetting && ! ( own && desc( e ).some( stacksAll ) ) ? { hostSetting: R.heroInner.contentSetting } : {};
 			// A wrapper holding the hero's picture is the split's media side, which the hero lays out itself (`hostLays`).
 			const lays = desc( e ).some( isHeroMedia ) ? { hostLays: hero.key } : {};
 			// The width cap and auto side margins on the wrapper that holds the hero's columns (rules.heroInner.hostBandSetting): the hero
@@ -2326,7 +2334,8 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			// inside it the media wrapper: Fill reads both on the hero (rules.heroInner.mediaSetting; lib/skeleton-hero-wrappers.mjs).
 			const split = lays.hostLays ? splitWrappers( { hero: heroEl, m, desc, isMedia: isHeroMedia } ) : null;
 			const wrapper = split?.grid === e ? { heroWrapper: 'grid' } : split?.media === e ? { heroWrapper: 'media' } : {};
-			return ! m.words( e ) && kidsB.length && ! row ? v( 'heroInner', { action: 'unwrap', ...column, ...lays, ...bandCap, ...wrapper } ) : null;
+			const standard = own ? { decided: { [ R.heroInner.hostBandSetting ]: own }, conserve: [ { kind: 'setting', node: hero.key, setting: R.heroInner.hostBandSetting, looks: R.heroInner.hostBand, width: parseFloat( own.desktop ) } ] } : {};
+			return ! m.words( e ) && kidsB.length && ! row ? v( 'heroInner', { action: 'unwrap', ...column, ...lays, ...bandCap, ...standard, ...wrapper } ) : null;
 		},
 	];
 

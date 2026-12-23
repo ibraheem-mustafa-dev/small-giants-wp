@@ -45,6 +45,8 @@ export function pairsReport( cfg, origin = {}, refreshed = null ) {
 		}
 		out.set( ref, { key: ref, ref, tpl: row.tpl, via: out.has( ref ) && out.get( ref ).tpl === row.tpl ? 'pair' : 'origin', ...( row.reveal ? { reveal: row.reveal } : {} ) } );
 	}
+	// The site's trail (lib/site-trail.mjs) is in no post: the plugin draws it from the breadcrumbs part.
+	Object.entries( origin ).filter( ( [ , row ] ) => row?.siteTrail ).forEach( ( [ ref ] ) => out.delete( ref ) );
 	const refused = [];
 	// The refreshed file names every saved block, paired or with a reason: an old pair whose ref it does not name is on no block of
 	// the post any more, so it is dropped (reported in `stale`), not left to show as a pair without a block.

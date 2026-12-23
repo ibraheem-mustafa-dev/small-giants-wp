@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/fill-skeleton.mjs",
-		"find": "...( n.node.draftReveal ? { reveal: n.node.draftReveal } : {} ), ...decided",
-		"replace": "...decided",
+		"find": "...( n.node.draftReveal ? { reveal: n.node.draftReveal } : {} ), ...( n.node.siteTrail ? { siteTrail: true } : {} ), ...decided",
+		"replace": "...( n.node.siteTrail ? { siteTrail: true } : {} ), ...decided",
 		"why": "the origin map forgets the state, so Apply reads the node at rest"
 	},
 	{

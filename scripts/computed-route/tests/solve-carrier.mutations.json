@@ -49,8 +49,8 @@
 	},
 	{
 		"file": "solve.mjs",
-		"find": "heldBy, owned: decidedByRef( { repo: REPO, client, surface } ), echoes: echoesByRef( { repo: REPO, client, surface } ), draftKeys: draftKeysByRef( { repo: REPO, client, surface } ) };",
-		"replace": "heldBy, owned: decidedByRef( { repo: REPO, client, surface } ), echoes: echoesByRef( { repo: REPO, client, surface } ) };",
+		"find": "echoes: echoesByRef( { repo: REPO, client, surface } ), draftKeys: draftKeysByRef( { repo: REPO, client, surface } ), outside: new Map() };",
+		"replace": "echoes: echoesByRef( { repo: REPO, client, surface } ), outside: new Map() };",
 		"why": "Solve is never given the origin map's keys"
 	},
 	{

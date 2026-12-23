@@ -1,5 +1,5 @@
 [
-	{"file": "lib/skeleton-rules.mjs", "find": "&& ! underMedia( k ) && ! inTrail( k ) ).every(", "replace": "&& ! underMedia( k ) ).every(", "why": "the breadcrumb row outside the content div keeps it from being the content column (IN-173)"},
+	{"file": "lib/skeleton-rules.mjs", "find": "&& ! underMedia( k ) && ! inTrail( k ) );", "replace": "&& ! underMedia( k ) );", "why": "the breadcrumb row outside the content div keeps it from being the content column (IN-173)"},
 	{"file": "lib/skeleton-rules.mjs", "find": "const split = lays.hostLays ? splitWrappers(", "replace": "const split = false ? splitWrappers(", "why": "no hero is ever handed its grid or media wrapper"},
 	{"file": "lib/skeleton-hero-wrappers.mjs", "find": "if ( lays( up ) && m.blockKids( up )", "replace": "if ( m.blockKids( up )", "why": "a stacked hero's wrapper would be taken for the split's grid"},
 	{"file": "lib/skeleton-classify.mjs", "find": "...( r.heroWrapper ? { heroWrapper: r.heroWrapper } : {} ), ", "replace": "", "why": "the verdict's wrapper role never reaches the host, so nothing is handed to Fill"},

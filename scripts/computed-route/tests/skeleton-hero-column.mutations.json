@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "m.words( k ) && ! isHeroMedia( k ) && ! underMedia( k ) && ! inTrail( k ) ).every(",
-		"replace": "m.words( k ) ).every(",
+		"find": "m.words( k ) && ! isHeroMedia( k ) && ! underMedia( k ) && ! inTrail( k ) );",
+		"replace": "m.words( k ) );",
 		"why": "words under the media count, so no column holds them all"
 	},
 	{
@@ -43,7 +43,7 @@
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "...lays, ...bandCap, ...wrapper } )",
+		"find": "...lays, ...bandCap, ...standard, ...wrapper } )",
 		"replace": "...lays } )",
 		"why": "the hero is never given the wrapper's cap as its content width, so the clone draws the hero at the theme width"
 	},
@@ -55,8 +55,8 @@
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "holdsContent && R.heroInner?.contentSetting ? {",
-		"replace": "holdsContent && ! Object.values( e.position || {} ).includes( 'absolute' ) && R.heroInner?.contentSetting ? {",
+		"find": "holdsContent && R.heroInner?.contentSetting && ! ( own",
+		"replace": "holdsContent && ! Object.values( e.position || {} ).includes( 'absolute' ) && R.heroInner?.contentSetting && ! ( own",
 		"why": "a content column placed out of flow is not the hero's content"
 	}
 ]

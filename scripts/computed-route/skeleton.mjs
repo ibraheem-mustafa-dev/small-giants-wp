@@ -46,6 +46,8 @@ import { draftLinksFor } from './lib/draft-link.mjs';
 import { detectReferences } from './lib/references.mjs';
 import { withSiteIds } from './lib/intake-pagemap-regen.mjs';
 import { savedInventoryOf } from './lib/skeleton-saved-inventory.mjs';
+import { markSiteTrail, siteTrailOfSurface, trailBlockTest } from './lib/site-trail.mjs';
+import { parseInstanceKey } from './lib/fact-key.mjs';
 import { skeletonDir, readDecisions, readPicks, recordDecision, recordSiteName, finaliseRequest, applyPicks } from './lib/skeleton-finalise.mjs';
 import { pairingLine, savedPairing, savedSlots, lostSlotsLine } from './lib/skeleton-part-census.mjs';
 import { commerceOf, regionRun } from './lib/skeleton-commerce-region.mjs';
@@ -131,6 +133,20 @@ export function reviewSurface( { client, surface, repo = REPO } ) {
 	return reviewHtml( { inventory, proposal, surface: ctx.slug, clientDecisions, picks: readPicks( p.picks ) } );
 }
 
+// A trail at the top of the page's first section that another draft page repeats is the site's (lib/site-trail.mjs): its node is
+// marked, so Fill reads the host without it and no build puts it in the page's content.
+function markSiteTrailOf( { r, repo, client, surface, inventory, facts } ) {
+	const buildDir = path.join( repo, 'sites', client, 'build' );
+	const surfaces = JSON.parse( fs.readFileSync( path.join( buildDir, 'surfaces.json' ), 'utf8' ) );
+	const trail = siteTrailOfSurface( { buildDir, surfaces, surface, inventory } );
+	const isTrail = trailBlockTest( facts );
+	const node = trail ? markSiteTrail( r.skeleton, { trail, isTrail, finder: ( key ) => ( parseInstanceKey( key ) ? { tpl: key } : null ) } ) : null;
+	if ( node ) {
+		const row = r.proposal.rows.find( ( x ) => x.key === trail.key );
+		row && ( row.rowNote = [ row.rowNote, `the site's trail (also on ${ trail.pages.length } other page${ 1 === trail.pages.length ? '' : 's' } of the draft): the plugin draws it from the breadcrumbs part, so no page holds it` ].filter( Boolean ).join( '; ' ) );
+	}
+}
+
 // Runs propose from the files on disk and writes <surface>.skeleton.json and <surface>.proposal.json. Returns the result.
 // A served inventory (`Root/…` keys) is proposed with the decisions and motion keys written in intake's space rewritten
 // to its root (lib/key-space.mjs). `cache`: a folder of fixture records (tests), else the setting record and the client's
@@ -182,6 +198,7 @@ export function proposeSurface( { client, surface, repo = REPO, siteName = null,
 	paint && Object.assign( r.proposal, { problems: paint.problems, paintUnread: paint.unread } );
 	Object.assign( r, { skeleton: pieces.tree, problems: [ ...( paint?.problems ?? r.problems ), ...pieces.problems ] } );
 	r.proposal.templatePieces = { placed: pieces.placed, problems: pieces.problems, notes: [ ...pieces.notes, ...( paint?.notes ?? [] ) ], missingFeatures: paint?.missing ?? [] };
+	markSiteTrailOf( { r, repo, client, surface, inventory, facts } );
 	const withoutLook = assertSkeletonPaints( { skeleton: r.skeleton, client, what: `skeleton propose ${ surface }`, cache, allow: allowMissingPaint } );
 	// The draft hashes the inventory was read from: Fill refuses a skeleton whose records do not match the draft (lib/freshness.mjs).
 	inventory.sources && ( r.proposal.sources = inventory.sources );

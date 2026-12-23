@@ -25,12 +25,14 @@ const boxOf = ( s ) => s.layoutRect || s.rect;
 
 // The bottom margin the block takes at one width: the rendered distance from its box to the wrapper's, or null when the wrapper
 // adds no top margin there, either box is not drawn in the flow, or the distance is no more than the block's own bottom margin.
-export function spaceAt( own, wrapper ) {
-	if ( ! drawn( own ) || ! drawn( wrapper ) || px( wrapper.styles?.[ 'margin-top' ] ) <= PX_TOL ) {
+// The site's trail (`trail`, lib/site-trail.mjs) leaves its host, so all the space below it is its own margin, however the draft
+// made it (a margin or the parent's row gap); `kept`: the element after it is a block of the page, which keeps its own margin.
+export function spaceAt( own, wrapper, { trail = false, kept = false } = {} ) {
+	if ( ! drawn( own ) || ! drawn( wrapper ) || ( ! trail && px( wrapper.styles?.[ 'margin-top' ] ) <= PX_TOL ) ) {
 		return null;
 	}
 	const a = boxOf( own );
-	const gap = round2( boxOf( wrapper ).y - ( a.y + a.h ) );
+	const gap = round2( boxOf( wrapper ).y - ( a.y + a.h ) - ( trail && kept ? px( wrapper.styles?.[ 'margin-top' ] ) : 0 ) );
 	return gap > px( own.styles?.[ 'margin-bottom' ] ) + PX_TOL ? gap : null;
 }
 
@@ -43,9 +45,12 @@ export function foldSpaceAfter( reads, nodes ) {
 		const rootId = `${ rec.index }:`;
 		const id = `${ rec.index }:${ SPACE_AFTER_SLOT }`;
 		const folded = [];
+		const after = rec.node?.draftSpaceAfter?.tpl;
+		const trail = !! rec.node?.siteTrail;
+		const kept = trail && nodes.some( ( n ) => after && n.node?.draftRef?.tpl === after );
 		for ( const w of Object.keys( reads?.widths || {} ) ) {
 			const own = reads.widths[ w ]?.[ rootId ];
-			const gap = spaceAt( own, reads.widths[ w ]?.[ id ] );
+			const gap = spaceAt( own, reads.widths[ w ]?.[ id ], { trail, kept } );
 			if ( null !== gap ) {
 				own.styles[ 'margin-bottom' ] = `${ gap }px`;
 				const declared = reads.declared?.[ w ]?.[ rootId ];

@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "lib/fill-skeleton.mjs",
-		"find": "...( n.node.draftReveal ? { reveal: n.node.draftReveal } : {} ), ...decided };",
-		"replace": "...( n.node.draftReveal ? { reveal: n.node.draftReveal } : {} ) };",
+		"find": "...( n.node.siteTrail ? { siteTrail: true } : {} ), ...decided };",
+		"replace": "...( n.node.siteTrail ? { siteTrail: true } : {} ) };",
 		"why": "the origin map drops the decided settings"
 	},
 	{

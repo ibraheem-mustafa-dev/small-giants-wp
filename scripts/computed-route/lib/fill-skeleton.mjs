@@ -162,7 +162,9 @@ export function skeletonNodes( tree ) {
 		const index = nodes.length;
 		const rec = { index, name: node.name, node, parent, children: [], targets: [] };
 		nodes.push( rec );
-		if ( null !== parent ) {
+		// The site's trail (lib/site-trail.mjs) is drawn by the plugin above its host's own content: it reads its look as any node
+		// and counts as no child of the host, whose children, gaps and spacing are read without it.
+		if ( null !== parent && ! node.siteTrail ) {
 			nodes[ parent ].children.push( index );
 		}
 		if ( true === node.draftSlotsOnly && undefined === node.draftRef ) {
@@ -475,7 +477,7 @@ export function originMap( nodes, refs ) {
 		const slots = Object.fromEntries( Object.entries( n.node.draftSlots || {} ).filter( ( [ k, sf ] ) => ! k.startsWith( ITEM_SLOT ) && 'tpl' === finderKind( sf ) ).map( ( [ k, sf ] ) => [ k, sf.tpl ] ) );
 		// The settings the skeleton decided from the draft (`decided`): Solve never writes over them (solve.mjs::writeRound `owned`).
 		const decided = n.node.decided && Object.keys( n.node.decided ).length ? { decided: structuredClone( n.node.decided ) } : {};
-		out[ refs[ n.index ] ] = { tpl: f.tpl, fingerprint: n.node.draftFingerprint || null, ...( Object.keys( slots ).length ? { slots } : {} ), ...( n.node.draftReveal ? { reveal: n.node.draftReveal } : {} ), ...decided };
+		out[ refs[ n.index ] ] = { tpl: f.tpl, fingerprint: n.node.draftFingerprint || null, ...( Object.keys( slots ).length ? { slots } : {} ), ...( n.node.draftReveal ? { reveal: n.node.draftReveal } : {} ), ...( n.node.siteTrail ? { siteTrail: true } : {} ), ...decided };
 	}
 	return out;
 }

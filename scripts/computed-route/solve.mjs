@@ -45,6 +45,7 @@ import { solveLoop } from './lib/solve-loop.mjs';
 import { nothingCompared, uncomparedWidths } from './lib/solve-compared.mjs';
 import { postKey, withBuildTurn } from './lib/build-turn.mjs';
 import { journalFile, readJournal, resumeFrom, writeJournal } from './lib/solve-journal.mjs';
+import { saveAsks, solveTrail } from './lib/site-trail-site.mjs';
 import { assertScratchRunPlace, assertUnprotected, readTargets, secretsPath, surfaceOnSite, targetOf } from './lib/site-targets.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -254,7 +255,7 @@ export function unpaintedBorder( report, g ) {
 	return { gap: 'not-painted', detail: `the draft has no ${ m[ 1 ] } border (${ measured.map( ( w ) => `${ widths[ w ] } ${ styles[ w ] || '' }`.trim() + '@' + w ).join( ', ' ) }): its ${ g.prop } is currentColor and paints nothing` };
 }
 
-export function writeRound( report, tree, { db, snapshot, round, log, blocked = new Map(), stateMap, calFor, refs = detectReferences(), canvas = false, ancestorHop = resolveViaAncestor, ownerOf = () => null, refused = [], loopBody = null, heldBy = {}, owned = {}, draftKeys = {}, echoes = {} } ) {
+export function writeRound( report, tree, { db, snapshot, round, log, blocked = new Map(), stateMap, calFor, refs = detectReferences(), canvas = false, ancestorHop = resolveViaAncestor, ownerOf = () => null, refused = [], loopBody = null, heldBy = {}, owned = {}, draftKeys = {}, echoes = {}, outside = new Map() } ) {
 	const { groups, stateConflict, content } = writableGroups( report, stateMap, refused );
 	const writes = [];
 	const gaps = {};
@@ -279,7 +280,7 @@ export function writeRound( report, tree, { db, snapshot, round, log, blocked = 
 		}
 		const node = nodeByRef( tree, g.ref );
 		if ( ! node ) {
-			gaps[ g.key ] = { gap: 'unmapped', detail: `ref ${ g.ref } is not in the tree` };
+			gaps[ g.key ] = outside.get( g.ref ) ?? { gap: 'unmapped', detail: `ref ${ g.ref } is not in the tree` };
 			continue;
 		}
 		// A linked placeholder renders another post's block and ignores its own settings: the write belongs to that
@@ -442,7 +443,7 @@ export function writeRound( report, tree, { db, snapshot, round, log, blocked = 
 			continue;
 		}
 		if ( ! node ) {
-			gaps[ g.key ] = { gap: 'unmapped', detail: `ref ${ g.ref } is not in the tree` };
+			gaps[ g.key ] = outside.get( g.ref ) ?? { gap: 'unmapped', detail: `ref ${ g.ref } is not in the tree` };
 			continue;
 		}
 		const ref = referenceOf( node, refs );
@@ -471,6 +472,14 @@ export function writeRound( report, tree, { db, snapshot, round, log, blocked = 
 // written, and the token-snap log the caller passes is left as it was (the copy's resolve calls would repeat its entries).
 export function heldGroups( report, tree, opts ) {
 	return writeRound( report, structuredClone( tree ), { ...opts, round: 'held', log: [] } );
+}
+
+// The writes a round would make on a part's block that is in no page's tree (`look`, a one-block tree carrying its ref):
+// [ { attr, after } ], the last value per setting. The look is changed, the report and the token-snap log are not.
+export function partAsks( report, look, opts ) {
+	const ref = look[ 0 ].attributes.className;
+	const { writes } = writeRound( report, look, { ...opts, round: 'part', log: [], blocked: new Map(), outside: new Map() } );
+	return [ ...new Map( writes.filter( ( w ) => w.ref === ref ).map( ( w ) => [ w.attr, { attr: w.attr, after: w.after } ] ) ).values() ];
 }
 
 // The regression guard (R-47-9) lives in lib/guard.mjs. This wrapper keeps the single-call form: the writes undone this
@@ -575,9 +584,12 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 	console.log( `solve ${ surface }: ${ loopNote }` );
 	// What Fill's walker pairs leave as Fill wrote it (lib/solve-holds.mjs).
 	const heldBy = holdsOf( ( await import( pathToFileURL( walker ).href ) ).default.pairs );
-	const ctx = { db: openDb(), snapshot: loadSnapshot( path.join( REPO, 'sites', client, 'theme-snapshot.json' ) ), log: [], calFor, loopBody, heldBy, owned: decidedByRef( { repo: REPO, client, surface } ), echoes: echoesByRef( { repo: REPO, client, surface } ), draftKeys: draftKeysByRef( { repo: REPO, client, surface } ) };
+	const ctx = { db: openDb(), snapshot: loadSnapshot( path.join( REPO, 'sites', client, 'theme-snapshot.json' ) ), log: [], calFor, loopBody, heldBy, owned: decidedByRef( { repo: REPO, client, surface } ), echoes: echoesByRef( { repo: REPO, client, surface } ), draftKeys: draftKeysByRef( { repo: REPO, client, surface } ), outside: new Map() };
 	const added = addRefs( tree, surface );
 	writeTree( treeFile, tree );
+	// The site's trail is drawn on the page from the breadcrumbs part, so this tree does not hold its block (lib/site-trail.mjs).
+	const trail = solveTrail( buildDir, surface );
+	trail && ctx.outside.set( trail.ref, { gap: 'linked', detail: `${ trail.block } is the site's trail, drawn from the breadcrumbs part: its settings are there, and what this page asks of them is judged with the other pages'` } );
 	const refused = refusalsFor( loadReasons(), client, surface );
 	const blocked = new Map();
 	const trials = new Map();
@@ -645,6 +657,11 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 		process.exit( 1 );
 	}
 	closeTrials( trials, blocked ).forEach( ( w ) => gaps[ w.group ] = blocked.get( w.group ) );
+	// What Solve would change in the site's trail: read on a copy of the part's block against the last walk, never built here.
+	if ( trail ) {
+		const look = [ { name: trail.block, attributes: { ...trail.part, className: trail.ref }, innerBlocks: [] } ];
+		saveAsks( buildDir, surface, partAsks( report, look, { ...ctx, stateMap: s.states, canvas: !! s.canvas, refs } ) );
+	}
 	const before = JSON.parse( fs.readFileSync( path.join( outDir, 'round-1', 'report.json' ), 'utf8' ) );
 	// What the tree already holds for each still-open group, read against the final walk on a copy (nothing is written):
 	// a setting holding the draft value while the paint differs is a Hardcode, however many rounds ran.

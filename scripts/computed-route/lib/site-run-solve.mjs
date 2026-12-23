@@ -25,7 +25,7 @@ const REFUSED = 2;
 // on. Solves and applies go wave by wave (`waves`), an apply wave reading side by side and writing in order (lib/apply-lanes.mjs). The verify
 // stage reads the pages once nothing is left to apply, and the walks then measure the result. With `walkNeeds( item, items )`
 // (lib/site-run-walk-order.mjs) a surface is verified and walked as soon as the applies its page reads have ended instead.
-export async function runPasses( { ready, pool, build, toast = async () => {}, navCurrent = async () => {}, solve, apply, verify = async ( ctx ) => ctx, waves, closeSession = async () => {}, walk, walkNeeds = null } ) {
+export async function runPasses( { ready, pool, build, toast = async () => {}, navCurrent = async () => {}, solve, afterSolves = async () => {}, apply, verify = async ( ctx ) => ctx, waves, closeSession = async () => {}, walk, walkNeeds = null } ) {
 	const kept = async ( list, fn ) => ( await pool( list, fn ) ).filter( Boolean );
 	const built = await kept( ready, build );
 	await toast();
@@ -35,6 +35,8 @@ export async function runPasses( { ready, pool, build, toast = async () => {}, n
 	for ( const wave of waves( built ) ) {
 		solved.push( ...await kept( wave, solve ) );
 	}
+	// What the Solves asked of a part every page shares is written once, before any page is walked (lib/site-trail-site.mjs::takeAsks).
+	await afterSolves( solved );
 	const early = walkNeeds && walkEarly( { items: solved, pool, verify, walk, walkNeeds } );
 	const applied = [];
 	try {

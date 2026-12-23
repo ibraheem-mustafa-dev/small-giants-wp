@@ -604,6 +604,8 @@ export function conservationRows( { inventory, proposal, skeleton, view = null, 
 		return null;
 	};
 	const out = [];
+	// What makes two records one element: a state can read the page's own elements again.
+	const sameElement = ( e ) => JSON.stringify( [ e.key, e.tag, e.words ?? '', e.attrs?.style ?? '' ] );
 	const partOf = new Map( ( proposal?.rows || [] ).flatMap( ( r ) => ( r.parts || [] ).map( ( k ) => [ k, r ] ) ) );
 	const hostOf = ( row ) => {
 		let r = row;
@@ -655,6 +657,11 @@ export function conservationRows( { inventory, proposal, skeleton, view = null, 
 			return;
 		}
 		if ( shownIn ) {
+			// The element as the page shows it at rest, already read or recorded there: its own record covers it.
+			if ( readAtRest.has( sameElement( e ) ) ) {
+				counts.recorded++;
+				return;
+			}
 			listRow( e, looks, 'state-only', null, shownIn );
 			return;
 		}
@@ -668,11 +675,16 @@ export function conservationRows( { inventory, proposal, skeleton, view = null, 
 		const cls = ! row ? 'no-row' : 'unwrap' === row.action ? 'unwrapped' : 'absorbed' === row.action ? 'host-unread' : 'remove' === row.action ? 'removed' : 'unresolved' === row.action ? 'unresolved' : 'kept-unnamed';
 		listRow( e, looks, cls, hostOf( row ) );
 	};
-	elements.forEach( ( e ) => check( e ) );
+	const readAtRest = new Set();
+	elements.forEach( ( e ) => {
+		const listed = out.length;
+		check( e );
+		out.length === listed && readAtRest.add( sameElement( e ) );
+	} );
 	// An element several states show is one element: checked once, in the first state that shows it.
 	const seen = new Set();
 	for ( const e of revealed ) {
-		const id = JSON.stringify( [ e.key, e.tag, e.words ?? '', e.attrs?.style ?? '' ] );
+		const id = sameElement( e );
 		seen.has( id ) || ( seen.add( id ), check( e, e.reveal ?? {} ) );
 	}
 	return { rows: out, counts };

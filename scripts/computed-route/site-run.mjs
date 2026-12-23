@@ -114,6 +114,8 @@ import { layoutRowsOnSite } from './lib/layout-posts.mjs';
 import { pointAfterBuild } from './lib/site-run-layout.mjs';
 import { removeStaleTemplates } from './lib/site-run-stale-templates.mjs';
 import { flowTreeFile, writeFlowTree } from './lib/site-run-flow-tree.mjs';
+import { RECORD as SITE_TRAIL, trailIn, withoutSiteTrail } from './lib/site-trail.mjs';
+import { planLines, planOf, readRecord, recordSiteTrail, takeAsks, writeSiteTrail } from './lib/site-trail-site.mjs';
 import { writeSolveTree } from './lib/site-run-solve-tree.mjs';
 import { TOP_N, writeRanking } from './lib/site-run-rank.mjs';
 import { buildRank, hostsFirst, fillGate } from './lib/site-run-order.mjs';
@@ -620,6 +622,7 @@ async function siteRun( argv, openRecord ) {
 	fs.mkdirSync( dir, { recursive: true } );
 	openRecord( { dir, client, site, jobs, stages, widths, surfaces: keys.length, commit: commitOf( REPO ), versions: versions.record } );
 	const status = {};
+	const startedAt = Date.now();
 	// The tree each surface's post holds after its build or its Solve this run (gateChainArgs).
 	const builtTrees = new Map();
 	// The surfaces a failed Solve left with no finished post (solveStage).
@@ -923,6 +926,16 @@ async function siteRun( argv, openRecord ) {
 		if ( unplaced.length ) {
 			return note( key, 'build', false, 0, `${ unplaced.join( '; ' ) }: rerun propose and fill after the site's menus are made (site-build.mjs --menus), so menu-map.json records the item` );
 		}
+		// The site's trail is in the Filled tree for the route's own readers and in no page: the plugin draws it (lib/site-trail.mjs).
+		if ( tree ) {
+			const read = readJson( path.join( REPO, tree ) );
+			const bare = withoutSiteTrail( read );
+			if ( bare !== read ) {
+				const file = slug ? path.join( dir, `${ key }.page.tree.json` ) : path.join( ctx.out, 'page.tree.json' );
+				fs.writeFileSync( file, `${ JSON.stringify( bare, null, 2 ) }\n` );
+				tree = path.relative( REPO, file );
+			}
+		}
 		const builder = builderArgs( entry, tree );
 		if ( ! await step( 'build', ( waits ) => exclusive( () => withBuildTurn( { site, label: `site-run-${ key }`, waits }, async () => {
 			// A template's own parts (lib/template-frame.mjs::partsOf: the page's own top bar) are built first, as wp_template_part.
@@ -1142,11 +1155,57 @@ async function siteRun( argv, openRecord ) {
 		r.none || note( 'run', SETTINGS, true, Date.now() - t, settingsDetail( r ).slice( 0, 600 ) );
 	}
 
+	// The site's trail (lib/site-trail-site.mjs): recorded once from the Filled trees, under `run`.
+	function siteTrailRecord( trees ) {
+		const t = Date.now();
+		const snapFile = path.join( REPO, 'sites', client, 'theme-snapshot.json' );
+		try {
+			const plan = recordSiteTrail( { buildDir: build, surfaces, trees, rows, snapshot: fs.existsSync( snapFile ) ? loadSnapshot( snapFile ) : null } );
+			if ( plan ) {
+				const [ first, ...rest ] = planLines( plan );
+				note( 'run', 'site-trail', true, Date.now() - t, `${ first }; ${ path.relative( REPO, path.join( build, SITE_TRAIL ) ) }` );
+				rest.forEach( ( l ) => console.log( `site trail: ${ l }` ) );
+			}
+		} catch ( e ) {
+			note( 'run', 'site-trail', false, Date.now() - t, String( e.message || e ).slice( 0, 400 ) );
+		}
+	}
+
+	// The site's trail on the site: the breadcrumbs part, the option and each page's meta, written once the pages are built and
+	// before any is measured, and again when the Solves changed the look.
+	async function siteTrailStage( why = '' ) {
+		const plan = writesSite( stages ) ? planOf( readRecord( build ) ) : null;
+		const env = keys.map( ( k ) => surfaces[ k ] ).find( ( e ) => e?.envFile && e?.envKey );
+		if ( ! plan || ! env ) {
+			return;
+		}
+		const t = Date.now();
+		const buildPart = ( slug, file ) => exclusive( () => withBuildTurn( { site, label: 'site-run-site-trail', waits: { ms: 0 } }, async () => execFor( 'run' )( 'site-trail', 'node', [ ...builderArgs( { ...env, target: { postId: 0 } }, '' ).slice( 0, 5 ), '--tree', path.relative( REPO, file ), '--template-part', slug ] ) ) );
+		const r = await writeSiteTrail( { buildDir: build, plan, rows, buildPart, runPhp } ).catch( ( e ) => ( { ok: false, detail: String( e.message || e ).slice( 0, 400 ) } ) );
+		note( 'run', why ? `site-trail-${ why }` : 'site-trail-write', r.ok, Date.now() - t, r.detail );
+	}
+
+	// What every compared page's Solve asked of the trail's look goes into the part; what only some asked is reported.
+	async function siteTrailAsks( since ) {
+		const trailed = keys.filter( ( k ) => planOf( readRecord( build ) )?.surfaces?.[ k ] );
+		if ( ! stages.includes( SOLVE ) || ! trailed.length ) {
+			return;
+		}
+		const asks = takeAsks( { buildDir: build, keys: trailed, since } );
+		asks.report.forEach( ( a ) => console.log( `site trail: ${ a.attr } = ${ JSON.stringify( a.value ) } asked by ${ a.surfaces.length } of ${ asks.compared } compared page(s) (${ a.surfaces.join( ', ' ) }): not written to the part` ) );
+		if ( Object.keys( asks.apply ).length ) {
+			console.log( `site trail: every compared page asks ${ JSON.stringify( asks.apply ) }: written to the part` );
+			await siteTrailStage( 'solved' );
+		}
+	}
+
 	// The build rows of one surface (lib/run-ledger-build.mjs): each Fill write against what the build saved.
 	function buildLedgerRows( { key, ctx, tree, builtFile } ) {
 		const report = readJson( path.join( ctx.out, 'fill-report.json' ) );
 		const keys = new Map( ledgerTargets( readJson( ctx.skeletonFile ), key ).map( ( t ) => [ `${ t.ref }|${ t.slot }`, t.draftKey ] ) );
-		return buildRunRows( { surface: key, writes: report.writes, filled: tree, saved: readJson( builtFile ).saved, savedFile: path.relative( build, builtFile ).split( path.sep ).join( '/' ), draftKeyOf: ( node, slot ) => keys.get( `${ node }|${ slot || '' }` ) ?? keys.get( `${ node }|` ) ?? null, schemaOf: blockSchema } );
+		// The site trail's block is in no post, so its writes have no build row (they go to the breadcrumbs part).
+		const trail = trailIn( ctx.filled ?? [], () => false ).site?.node.attributes?.className?.split( /\s+/ ).find( ( c ) => c.startsWith( 'cr-ref-' ) );
+		return buildRunRows( { surface: key, writes: ( report.writes ?? [] ).filter( ( w ) => ! trail || w.node !== trail ), filled: tree, saved: readJson( builtFile ).saved, savedFile: path.relative( build, builtFile ).split( path.sep ).join( '/' ), draftKeyOf: ( node, slot ) => keys.get( `${ node }|${ slot || '' }` ) ?? keys.get( `${ node }|` ) ?? null, schemaOf: blockSchema } );
 	}
 
 	// The verify stage of one surface: tools/clone-ledger.mjs on the built page, reading the run ledger file. A template copy
@@ -1236,7 +1295,12 @@ async function siteRun( argv, openRecord ) {
 		await looked;
 		// Between the passes: every template copy's tree, from this run's Filled trees and the shells recorded before.
 		const filled = Object.fromEntries( ready.filter( ( c ) => c.filled ).map( ( c ) => [ c.key, c.filled ] ) );
-		copies = copyTrees( { surfaces, keys, filled, buildDir: build } );
+		// The site's trail as this run's Filled trees show it, recorded with what earlier runs held (lib/site-trail-site.mjs), then left
+		// out of the trees the copies are made from.
+		if ( stages.includes( 'fill' ) ) {
+			siteTrailRecord( filled );
+		}
+		copies = copyTrees( { surfaces, keys, filled: Object.fromEntries( Object.entries( filled ).map( ( [ k, t ] ) => [ k, withoutSiteTrail( t ) ] ) ), buildDir: build } );
 		// The slug of the on-off filter's term on the site, read once and only for a shop copy (lib/site-build-shop-options.mjs::switchTermSlug).
 		let term;
 		const shopTerm = () => ( term ??= switchTermSlug( { repo: REPO, client, runPhp } ) );
@@ -1286,7 +1350,9 @@ async function siteRun( argv, openRecord ) {
 				}
 			},
 			toast: () => toastStage().catch( ( e ) => note( 'run', TOAST, false, 0, String( e.message || e ).slice( 0, 400 ) ) )
-				.then( () => settingsStage() ).catch( ( e ) => note( 'run', SETTINGS, false, 0, String( e.message || e ).slice( 0, 400 ) ) ),
+				.then( () => settingsStage() ).catch( ( e ) => note( 'run', SETTINGS, false, 0, String( e.message || e ).slice( 0, 400 ) ) )
+				.then( () => siteTrailStage() ),
+			afterSolves: () => siteTrailAsks( startedAt ).catch( ( e ) => note( 'run', 'site-trail-solved', false, 0, String( e.message || e ).slice( 0, 400 ) ) ),
 			walk: walkStage,
 		} );
 	} finally {

@@ -52,3 +52,31 @@ export function contentAnchor( { hero, m, desc, isMedia } ) {
 	return sides.length && sides.every( ( x ) => x && x === sides[ 0 ] ) ? sides[ 0 ] : null;
 }
 
+// 'top' where the draft leaves a hero's in-flow content at the top of a taller box (a min-height with nothing centring it, as a
+// block-flow section leaves it), else null. The hero's setting centres content in that free space unless told otherwise, and no
+// declared value says where the draft puts it, so the boxes do: at every width where the section has space over, the first
+// in-flow child starts where the padding ends and the space is all below the last. Elements out of flow say nothing.
+export function flowTop( { hero, m } ) {
+	let found = null;
+	for ( const w of [ 375, 768, 1440 ] ) {
+		const box = hero.box?.[ w ];
+		const pad = ( side ) => parseFloat( hero.resolved?.[ w ]?.[ `padding-${ side }` ] );
+		if ( ! hero.visible?.[ w ] || ! box || Number.isNaN( pad( 'top' ) ) || Number.isNaN( pad( 'bottom' ) ) ) {
+			continue;
+		}
+		const kids = m.blockKids( hero ).filter( ( k ) => k.visible?.[ w ] && k.box?.[ w ] && ! [ 'absolute', 'fixed' ].includes( k.position?.[ w ] ?? 'static' ) );
+		if ( ! kids.length ) {
+			continue;
+		}
+		const above = Math.min( ...kids.map( ( k ) => k.box[ w ].y ) ) - ( box.y + pad( 'top' ) );
+		const below = box.y + box.h - pad( 'bottom' ) - Math.max( ...kids.map( ( k ) => k.box[ w ].y + k.box[ w ].h ) );
+		if ( Math.abs( above ) <= 2 && Math.abs( below ) <= 2 ) {
+			continue;
+		}
+		if ( Math.abs( above ) > 2 || below <= 2 ) {
+			return null;
+		}
+		found = 'top';
+	}
+	return found;
+}

@@ -1,0 +1,16 @@
+[
+	{ "file": "lib/site-trail.mjs", "find": "if ( t.separators.length !== t.links.length ) {", "replace": "if ( false ) {", "why": "a row of links with no trail shape is read as a trail" },
+	{ "file": "lib/site-trail.mjs", "find": "other !== page && topTrailOfFile( file )?.pattern === own.pattern", "replace": "topTrailOfFile( file )?.pattern === own.pattern", "why": "a trail drawn on one page only counts as the site's" },
+	{ "file": "lib/site-trail.mjs", "find": "! PIECE_TEMPLATES.includes( entry.target?.template )", "replace": "true", "why": "the product page's trail is taken as the site's" },
+	{ "file": "lib/site-trail.mjs", "find": "const out = go( tree );\n\treturn cut ? out : tree;", "replace": "return tree;", "why": "the trail stays in the built page" },
+	{ "file": "lib/site-trail.mjs", "find": "if ( COLOURS.includes( key ) && trails.every( ( [ , t ] ) => isSection( t, t.attributes[ key ] ) ) ) {", "replace": "if ( false ) {", "why": "the section's own colour is written into the shared look" },
+	{ "file": "lib/site-trail.mjs", "find": "if ( label && ! ( parent && lower( parent.title ) === lower( label ) && address( parent ) === ( url ?? '' ) ) ) {", "replace": "if ( label ) {", "why": "a page repeats what WordPress knows from its parent" },
+	{ "file": "lib/site-trail.mjs", "find": "'front-page' !== row.template && ! out.has( id )", "replace": "! out.has( id )", "why": "the front page is written as hidden" },
+	{ "file": "lib/site-trail.mjs", "find": "if ( compared.length > 1 && ask.surfaces.length === compared.length && ! PAGE_KEYS.includes( ask.attr ) ) {", "replace": "if ( true ) {", "why": "one page's ask changes every page's trail" },
+	{ "file": "lib/fill-skeleton.mjs", "find": "if ( null !== parent && ! node.siteTrail ) {", "replace": "if ( null !== parent ) {", "why": "the trail counts among its host's children" },
+	{ "file": "lib/run-ledger-build.mjs", "find": "out.set( refOf( n ) ?? place,", "replace": "out.set( place,", "why": "a tree without the trail shifts every later ledger row" },
+	{ "file": "solve.mjs", "find": "gaps[ g.key ] = outside.get( g.ref ) ?? { gap: 'unmapped', detail: `ref ${ g.ref } is not in the tree` };\n\t\t\tcontinue;\n\t\t}\n\t\t// A linked placeholder", "replace": "gaps[ g.key ] = { gap: 'unmapped', detail: `ref ${ g.ref } is not in the tree` };\n\t\t\tcontinue;\n\t\t}\n\t\t// A linked placeholder", "why": "Solve reports the trail as a lost node" },
+	{ "file": "lib/site-trail-site.mjs", "find": "fs.statSync( f ).mtimeMs >= since", "replace": "true", "why": "an earlier run's asks change the look" },
+	{"file": "lib/site-trail-site.mjs", "find": "get_page_by_path( $page['path'], OBJECT, $type )", "replace": "( get_posts( array( 'name' => $page['slug'], 'post_type' => $type ) )[0] ?? null )", "why": "a slug two pages share writes the wrong one"},
+	{"file": "lib/site-trail-site.mjs", "find": "if ( $found->post_type !== $type || ( $key !== $page['rowKey'] && ( '' !== $key || $found->post_name !== $page['slug'] ) ) ) {", "replace": "if ( false ) {", "why": "another copy's post id is written"}
+]

@@ -7,16 +7,19 @@
 //   judged-equal (equal, or a divergence-ledger entry) or dropped (no setting, unchecked, unpaired, structural, with its why).
 import { runRow } from './run-ledger.mjs';
 import { refsOfContent } from './ledger-pairs.mjs';
+import { refOf } from './tree.mjs';
 
 const canon = ( v ) => JSON.stringify( v, ( k, x ) => ( x && 'object' === typeof x && ! Array.isArray( x ) ? Object.fromEntries( Object.keys( x ).sort().map( ( y ) => [ y, x[ y ] ] ) ) : x ) );
 const propOf = ( p ) => String( p ?? '' ).replace( /^\(([^)]+)\).*$/, '$1' );
 
-// The attributes of every node of a Filled tree by its cr-ref (the build's order: depth first).
+// The attributes of every node of a Filled tree by its cr-ref: the one its className carries, else its depth-first place (a
+// built tree can leave nodes of the Filled tree out: a page under a shell, a site trail).
 export function filledByRef( tree, surface ) {
 	const out = new Map();
 	let i = 0;
 	const walk = ( list ) => ( list || [] ).forEach( ( n ) => {
-		out.set( `cr-ref-${ surface }-${ i++ }`, { block: n.name, attributes: n.attributes || {} } );
+		const place = `cr-ref-${ surface }-${ i++ }`;
+		out.set( refOf( n ) ?? place, { block: n.name, attributes: n.attributes || {} } );
 		walk( n.innerBlocks );
 	} );
 	walk( tree );

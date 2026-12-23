@@ -669,6 +669,19 @@ test( 'an element only a state shows is checked like the others: read through a 
 	assert.ok( paintProblems( t ).some( ( p ) => /state-only/.test( p ) && /Root\/20#0/.test( p ) ) );
 } );
 
+test( 'a state that shows an element the page holds at rest adds no row where the rest element is recorded (MUST FAIL where the state copy is checked alone)', () => {
+	const open = { component: 'Root', keys: { sent: true } };
+	const E = ( key, parentKey, style ) => el( key, style, { parentKey } );
+	const band = E( 'Root/2#0', 'Root/1#0', 'max-width: 1240px; margin: 0 auto' );
+	const inventory = { elements: [ E( 'Root/1#0', null, '' ), band ], revealed: [ { ...band, reveal: open } ] };
+	const proposal = { rows: [ { key: 'Root/1#0', block: 'sgs/hero' }, { key: 'Root/2#0', action: 'unwrap', conserve: [ { kind: 'setting', node: 'Root/1#0', setting: 'contentWidth', looks: [ 'max-width', 'margin-auto' ] } ] } ] };
+	const skeleton = [ { name: 'sgs/hero', draftRef: { tpl: 'Root/1#0' }, decided: { contentWidth: { desktop: '1320px' } }, innerBlocks: [] } ];
+	assert.deepEqual( conservationRows( { inventory, proposal, skeleton } ).rows, [] );
+	// Negative control: an element the state shows with another style is its own element, and nothing records it.
+	inventory.revealed = [ { ...E( 'Root/2#0', 'Root/1#0', 'max-width: 600px; margin: 0 auto' ), reveal: open } ];
+	assert.deepEqual( conservationRows( { inventory, proposal, skeleton } ).rows.map( ( r ) => r.class ), [ 'state-only' ] );
+} );
+
 test( 'conservationRows counts computed padding against the inventory\'s measurement of the browser\'s own, and only declared padding without one (MUST FAIL where any computed padding is a look)', () => {
 	const pad = ( left ) => ( { 375: { 'padding-left': left }, 768: { 'padding-left': left }, 1440: { 'padding-left': left } } );
 	const elements = [ el( 'Root/1#0', null, { tag: 'ul', resolved: pad( '40px' ) } ), el( 'Root/2#0', null, { tag: 'ul', resolved: pad( '24px' ) } ), el( 'Root/3#0', 'padding-left: 24px', { tag: 'ul', resolved: pad( '24px' ) } ) ];
