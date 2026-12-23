@@ -102,6 +102,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 from block_source_files import edit_source  # noqa: E402
 from framework_db import builds_default_db_by_hand, code_of, framework_db_path, shared_csv_dir, shared_framework_db_path  # noqa: E402
+import seed_stamp  # noqa: E402  (lib/: which code a database was seeded from)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "dbschema"))
 from block_source import BlockSource, is_tier_object  # noqa: E402
@@ -7919,6 +7920,10 @@ def main() -> None:
 
     conn = open_db()
     ensure_schema_metadata(conn)
+    # Which code this database now holds rows from (lib/seed_stamp.py; build-deploy.py compares it with what it deploys).
+    # Recorded as partial until a complete run reaches its end.
+    if not args.dry_run:
+        seed_stamp.record(conn, REPO_ROOT, complete=False)
 
     stages_to_run = [args.stage] if args.stage else list(FULL_RUN_ORDER)
     dispatch = _build_stage_dispatch(conn, args)
@@ -8011,6 +8016,11 @@ def main() -> None:
     # Full runs only. A single --stage N run is not a seeding run, and recording one
     # would pollute the history's sense of what a normal run moves; --dry-run wrote
     # nothing, so there is nothing to record.
+    if not args.dry_run and not args.stage:
+        stamp_conn = open_db()
+        seed_stamp.record(stamp_conn, REPO_ROOT, complete=True)
+        stamp_conn.close()
+
     if args.dry_run:
         print("[seed history: skipped — dry run wrote nothing to record]")
     elif args.stage:

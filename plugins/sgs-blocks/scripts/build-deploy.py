@@ -50,6 +50,10 @@ import deploy_cache  # a commit's build and gate:full, done once (sibling module
 import deploy_editor_check  # opt-in: open a local mirror's content in the block editor (sibling module)
 import deploy_multi  # several sites from one build (sibling module)
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+import seed_stamp  # which code the framework database was seeded from  # noqa: E402
+from framework_db import framework_db_path  # noqa: E402
+
 # The deploy steps live in sibling modules; build-deploy.py is the command. Names other
 # scripts load from this file by path (TARGETS, the SSH and run helpers,
 # NON_BLOCK_POST_TYPES) are re-exported here.
@@ -109,6 +113,15 @@ def editor_check_step(args: argparse.Namespace) -> int:
     return rc
 
 
+def say_database_mismatch() -> None:
+    """A warning when the framework database was not seeded from the code being deployed, and how to seed one that was.
+    Said before the build, and again beside a failed build or gate, whose own message would read as a code fault."""
+    db = framework_db_path()
+    reason = seed_stamp.mismatch(db, REPO_ROOT)
+    if reason:
+        log(seed_stamp.advice(db, reason, REPO_ROOT))
+
+
 def build_and_gate(args: argparse.Namespace, deploy_blocks: bool) -> int:
     """[1/5] the build and the pre-deploy gate:full, once per commit.
 
@@ -160,6 +173,7 @@ def build_and_gate(args: argparse.Namespace, deploy_blocks: bool) -> int:
     else:
         rc = timed("build", step_build, args.dry_run)
         if rc != 0:
+            say_database_mismatch()
             print(f"[ABORTED] reason: build-failed (exit {rc})", flush=True)
             return 1
 
@@ -170,6 +184,7 @@ def build_and_gate(args: argparse.Namespace, deploy_blocks: bool) -> int:
         began = time.time()
         rc = timed("gate-full", step_gate_full, args.dry_run)
         if rc != 0:
+            say_database_mismatch()
             print(f"[ABORTED] reason: gate-full-failed (exit {rc}). Nothing was "
                   "uploaded.", flush=True)
             return 1
@@ -425,6 +440,9 @@ def main() -> int:
                 "deliberate")
             print("[ABORTED] reason: deployed-files-dirty", flush=True)
             return 1
+
+    if not args.built_by_parent:
+        say_database_mismatch()
 
     if args.gate_only:
         if os.environ.get(deploy_cache.ISOLATED_ENV) != "1":

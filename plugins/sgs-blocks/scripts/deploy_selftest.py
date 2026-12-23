@@ -15,7 +15,8 @@ import sys
 import tempfile
 from deploy_scratch import scratch_dir
 from pathlib import Path
-import deploy_cache
+import deploy_cache  # also puts lib/ on the path
+import seed_stamp
 import deploy_cart_trigger_guard
 import deploy_common
 import deploy_ship
@@ -1388,6 +1389,7 @@ def self_test() -> int:
     failures.extend(self_test_page_weight())
     failures.extend(self_test_image_sizes())
     failures.extend(self_test_shop_check())
+    failures.extend(seed_stamp.self_test())
     failures.extend(self_test_litespeed_probe())
     failures.extend(self_test_purge_legs())
     failures.extend(self_test_oldshape_fetch())
@@ -1474,4 +1476,6 @@ def self_test() -> int:
           "fail; the check script runs under real PHP; each check is proven red on a planted fault")
     print(" 31. shop check: a failure carries its picture, an unreached site or a crashed browser is NOT CHECKED, a warning is "
           "noted, a dry run runs nothing")
+    print(" 32. framework database stamp (lib/seed_stamp.py): a database seeded before or after a change a reseed reads, by a single "
+          "stage from other code, or from a commit the checkout lacks is named; an unrecorded one and an unrelated change raise nothing")
     return 0
