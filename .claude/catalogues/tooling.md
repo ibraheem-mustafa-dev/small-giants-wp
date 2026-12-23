@@ -121,7 +121,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 
 ⚠ The naming is not consistent — the same idea appears as `census-*`, `survey-*`, `audit-*`, `check-*`, `scan-*`, `probe-*` and `report-*`. Grep for the SUBJECT (colour, gradient, token, element, inline, parity), never for the verb you happen to have in mind.
 
-#### `plugins/sgs-blocks/scripts/` — 951 scripts
+#### `plugins/sgs-blocks/scripts/` — 953 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -290,6 +290,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `check-raw-spacing-controls.py` | manifest | Detector: inspector spacing controls that still use a raw numeric/text input. |
 | `check-render-tier-object-spacing.py` | manifest+npm | GUARD gate (Step 8 shape 2 — 'compares a derived copy to its source; 0 |
 | `check-render-undefined-vars.py` | manifest+npm+script-call | Undefined-variable gate for block render templates (PHPStan level 1). |
+| `check-reserved-attribute-names.py` | manifest+script-call | a block setting never takes a WordPress-reserved attribute name with another type. |
 | `check-reset-only-menus.js` | manifest+script-call | A three-dots menu whose only job is "reset" is a permanent 24 to 32 px button on a panel that may hold no value. The small reset… |
 | `check-rest-route-require.py` | npm | STRUCTURAL GUARD — catches a REST route registered against a callback class |
 | `check-retired-blocks.py` | manifest+npm+skill | - a block that has been removed leaves no trace in live sources or the framework DB. |
@@ -688,6 +689,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `migrate-motion-part-kinds.py` | manifest+script-call | Mark the kind of every motion part in block.json (Spec 38A section 5.4, plan unit M3.6 part-kind markers). |
 | `migrate-motion-resting-shadows.py` | — | Mark every block element whose own stylesheet paints a resting box-shadow (Spec 38A FR-38A-42, the hover ring). |
 | `migrate-motion-support.py` | script-call | Declare `supports.sgs.motion: true` in every block.json that can carry the motion model (Spec 38A FR-38A-1). |
+| `migrate-nav-drawer-panel-position.php` | — | Live-content sweep: `sgs/nav-drawer` saves where its panel sits under `panelPosition`, not `anchor` (FP-14). |
 | `migrate-palette-roster-slugs.py` | script-call | Palette roster migration (Spec 32 FR-32-14): five palette slugs for heading text, link, link hover |
 | `migrate-panel-initial-open.js` | manifest | The codemod behind `check-panel-initial-open.js` (Spec 49 section 9.1: only the first panel of each inspector tab opens). It rewrites every… |
 | `migrate-render-closures.py` | manifest+npm | Adopt the shared render helpers in place of per-file inline sanitiser closures. |
@@ -2068,7 +2070,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/tools/compare-intake.mjs` | — | Compares two intake runs of one export (Spec 48 FR-48-28: identical input gives identical output), for proving a speed change byte-identical against… |
 | `computed-route/tools/draft-viewer.mjs` | — | Opens a client's Claude Design draft as one working site for a person to review, beside the live site. |
 | `computed-route/tools/equal-context.mjs` | manifest+script-call | Lists every settled `equal` row of saved Fill reports whose baseline is the block's default look and whose node sits in a context other than the one… |
-| `computed-route/tools/hand-vs-clone.mjs` | manifest | The answer sheet, first step of a live run on a surface the owner built by hand: the hand-built blocks against the clone's Fill tree, block by block… |
+| `computed-route/tools/hand-vs-clone.mjs` | manifest | The answer sheet for a surface the owner built by hand (root CLAUDE.md, "Finding a cause", step 4): the hand-built blocks against the clone's Fill… |
 | `computed-route/tools/ledger-compare.mjs` | manifest+script-call | Compares two runs of the clone difference ledger, so a merged batch shows what flipped. |
 | `computed-route/tools/ledger-run-all.mjs` | manifest+script-call | Runs tools/clone-ledger.mjs over every surface of a client, several at a time, and prints the wall-clock time. |
 | `computed-route/tools/leftovers.mjs` | manifest+script-call | The completeness check of Fill runs (Spec 48 FR-48-122): every leftover of each run is accepted by data/accepted-leftovers.json or named. |

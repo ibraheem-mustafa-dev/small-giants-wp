@@ -7,7 +7,7 @@ SGS is a standalone WordPress block framework and AI website-builder: theme + bl
 ## How to work here
 
 - **Read the governing spec that `LEDGER.md` names** before touching its surface.
-- **Find causes and design fixes by "Finding a cause" below**, before proposing any fix, new setting or tool.
+- **Find causes and design fixes by "Finding a cause" below**, before proposing or making any fix, new setting or tool.
 - **Verify the rendered page at 375/768/1440** (Playwright or Chrome: DOM and computed styles). A green gate or build proves only what it asserts.
 - **Decide a new setting's default on merit, not on what the canary renders.** A change that extends a feature for one client (a new look, layout or option) never alters what another client's site renders unless that site opts in (Bean, 2026-11-18): add a new option value or an off-by-default setting instead of changing what an existing value or default renders, and check a live site's saved settings before calling an option unused. A fix (something that renders wrong or broken today) applies everywhere (Bean, 2026-11-20): it lands for every site, and the pages whose output changes are listed (render-scope) and checked before each site's next deploy. Framework-wide systems (the focus ring, scrollbars) stay universal, are flagged to Bean, and are checked on the other sites before their next deploy. The tick box look is a per-site token (`settings.custom.choiceControls` in the snapshot, Spec 32 FR-32-31): a site gets it only by setting that token.
 - **Same change in more than 3 files: build the detector first** with the migration-method skill (`.claude/skills/migration-method/SKILL.md`) before the 4th edit.
@@ -17,27 +17,32 @@ SGS is a standalone WordPress block framework and AI website-builder: theme + bl
 
 ## Finding a cause
 
-This is the one investigation method for this repo (Bean, 2026-12-23). It replaces every older order of steps in a report, plan or memory note. The general form is `/root-cause-fix`; this section adds where this project keeps its facts.
+This is the one investigation method for this repo; it overrides any other order of steps. `/root-cause-fix` is the general form. For a crash, an error or a failing test there is no draft to compare: reproduce it, then start at step 5.
 
 **Definitions**
 
 - **Symptom:** what is seen on the page. **Fault point:** the first step where the value goes wrong ("Fill wrote 1px"). Neither is a cause.
-- **Root cause:** the decision or assumption, in code, data or spec, that produced the fault point, and why it was made. Removing it makes the symptom impossible. If "why does it do that?" still has an answer in the code or its history, keep going.
+- **Root cause:** the decision or assumption, in code, data or spec, that produced the fault point: how the thing is meant to work, why it was made that way, and how that causes this. Removing it makes the symptom impossible. If "why does it do that?" still has an answer in the code or its history, keep going.
 - **Fix:** what changes, in which function, table or rule, and how it then behaves. "The shadow is saved whole" is a goal, not a fix.
-- **Universal fix:** its rule is stated about the kind of input, never the example, and it is right on the reported case, a second real case, a case that properly does the opposite, and one invented case. **Spot fix:** it names a page, item, client or amount, or only the reported case is shown cured.
+- **Universal fix:** its rule is about the kind of input, never the example; it keeps what the old rule does well; it works on a draft nobody has built by hand; and it is right on the reported case, a second real case, a case that properly does the opposite, and one invented case. **Spot fix:** it names a page, item, client or amount, or only the reported case is shown cured. A narrow fix is right only when the cause is that narrow; say why.
 
 **Steps**
 
-1. List every point, value and question in Bean's words. Each one appears in the answer; a value Bean measured is checked, never summarised away. Where Bean's number, the draft and the finished site disagree, the draft decides unless Bean has ruled; show all three.
-2. Measure draft and clone in every state and width that applies (rest, hover, inside an open menu, current page, after a click), and write the numbers. Measure the result, not one property: movement can be `transform`, `translate` or `scale`, centring can be flex or line height.
-3. Look for a reason they should differ: a ruling, WooCommerce, a slip in the draft.
-4. See how the finished site does it: does it match the draft there, and with which saved settings?
+1. List every point, value and question in Bean's words. Each is investigated and answered, the ones others depend on first; a value Bean measured is checked, never summarised away. Where Bean's number, the draft and the finished site disagree, the draft decides unless Bean has ruled for the clone; show all three.
+2. Inspect draft and clone side by side, in every state, width and movement that applies (rest, hover, inside an open menu, current page, after a click; the draft's own breakpoints too). Write the numbers, then name exactly what makes them differ: the winning CSS rule, element, block or setting on each side. Measure the result, not one property: movement can be `transform`, `translate` or `scale`, centring can be flex or line height.
+3. Prove it in reverse in a browser tab: put the draft's rule or value on the clone and the fault goes; take it off and the fault returns. Until both happen it is a suspect.
+4. Look for a reason they should differ (a ruling, WooCommerce, a slip in the draft). If there is none, see how the finished site does it: does it match the draft there, with which blocks and saved settings, and how do they differ from the clone's? It shows a way, not the rule; its shortcuts are not targets.
 5. Read the spec's design for it, then class the fault: the code departs from a sound spec, the code follows the spec but fails, or the spec does not fit.
-6. Trace the value through each stage's record to the fault point. Prove which function wrote it (the plan's or report's own `why` and record id, or the write gone with that function off); one that could have is only a suspect. Then read its history for why it was written and whether the reason still holds. Explain both sides: why the pipeline wrote the value, and why the block let it do harm.
-7. Find what already exists: this block's settings in every state, the same look on a sibling block, a rule that covers most cases and misses this one, a helper another stage uses. Extend that before adding anything.
-8. Search for the same cause elsewhere, and find the case that properly does the opposite.
-9. State the root cause and the fix by the definitions above, try the fix on all the cases in the universal-fix definition (before a build: injected CSS in a browser tab, or the function run on saved records), and name the check that fails today; write it with the fix. Say "not tried" where it was not.
-10. Before a list of causes or fixes reaches Bean, a `verifier` that did not write it gets Bean's exact words and tries to break each answer.
+6. Trace the value through each stage's record to the fault point (draft, tokens, reading, a pipeline stage, the database, block code, the spec), and compare with a case where the same thing works. Prove which function wrote it: the record's own `why` and id, or the write gone with that function off. If nothing wrote it, check the element was read at all, in the state you measured (`build/skeleton/<surface>.inventory.json`). Then read its history for why it was written and whether the reason still holds. Explain both sides: why the pipeline wrote the value, and why the block let it do harm.
+7. Before calling anything missing or broken, find what exists: another block or child block meant for this, a part the host block already draws (`what-paints.py --part`), this block's settings in every state, the motion settings made for that effect, a sibling block where the same control works (compare the two `render.php` and `style.css`), a rule that covers most cases and misses this one, a helper another stage uses, a fix already built and lost or never merged. An empty database query alone proves nothing. Extend what is there. If it really is missing, list every other place in the drafts that needs it and design for all of them.
+8. Search for the same cause elsewhere, list every symptom it does or could produce, and group the points that share it. Find the case that properly does the opposite.
+9. State the root cause and the fix by the definitions above, and try the fix on all four cases before a build (injected CSS, or the function run on saved records). Write "not tried" where it was not. Name the check that fails today and write it with the fix; after the build, run it again and see every point from step 1 and place from step 8 cured on the page.
+10. Before a list of causes or fixes reaches Bean, a `verifier` that did not write it gets Bean's exact words and any answer Bean rejected, and tries to break each one.
+11. Report each point: where the fault sits, the cause and why, what will behave differently, what else it cures, what is proved. Settle open points yourself: "unclear", "needs a browser" and a plan to investigate are not answers. Ask Bean only for a taste or business choice, with your recommendation.
+
+You are one layer too shallow if the cause names a step but not why it behaves so, says "wrongly", "fails to" or "overwrites" with no reason after it, stops at the fragile part without asking who gave it the bad value, or would leave Bean asking "but why?".
+
+A brief for an investigation quotes Bean's words in full and goes to an agent that loads this file (not `Explore` or `Plan`).
 
 **Where each fact lives**
 
@@ -47,10 +52,10 @@ This is the one investigation method for this repo (Bean, 2026-12-23). It replac
 | What the draft does | the draft served and driven in a browser (press, hover, open), never the code alone. A state that needs data, such as a filled basket, is reached by pressing the page's own buttons, or by filling the browser's own storage on a draft or local clone; never place an order |
 | What the pipeline read | `sites/<client>/build/intake/facts.json`, `intake.json` |
 | What each stage wrote | `sites/<client>/build/qa/fill/<surface>/<run>/` (`fill-report.json`, `filled.tree.json`), `qa/solve/<surface>/<run>/`, `qa/apply/<surface>.plan.json` (planned changes, each with its reason), in the checkout that ran the clone |
-| What the running clone holds now | `python scripts/local-wp/read-block-attrs.py --site local-<name> --out <file> <post id>`; the clone's site name is in `sites/<client>/build/page-map.site`, its page ids in `page-map.json`, a mega menu's or header part's in the `postId` of its apply plan |
+| What the running clone holds now | `python scripts/local-wp/read-block-attrs.py --site local-<name> --out <file> <post id>`; the clone's site name is in `sites/<client>/build/page-map.site` of the checkout that ran the clone (another checkout's may name an approved site or a deleted copy), its page ids in `page-map.json` beside it, a mega menu's or header part's in the `postId` of its apply plan |
 | What feeds a stage | Spec 48 FR-48-7, `scripts/computed-route/README.md` |
 | Which setting paints a look, in which state, and on which sibling blocks | `python plugins/sgs-blocks/scripts/what-paints.py <block> --prop <css property> [--part <part>] [--state hover]` |
-| What a finished site saved | the same command with `--site local-<client>` (`--site-all` for every saved setting) |
+| What a finished site saved | the same command with `--site local-indus`, `local-mamas` or, for Eye Care, `local-mediatest-eyecaretest` (`local-eye-care` copies the clone's test site, not the finished one); `--site-all` for every saved setting |
 | How a finished site looks | its local mirror (`scripts/local-wp/README.md`) or live address, read only |
 | Block facts, roles, states, motion parts | `sgs-framework.db`, read only (`/sgs-db`): `block_attributes`, `setting_placements`, `states`, `motion_targets`, `roles` |
 | What a block really prints | `plugins/sgs-blocks/src/blocks/<block>/render.php`, `style.css`, and the `includes/` helpers they call |
@@ -59,7 +64,7 @@ This is the one investigation method for this repo (Bean, 2026-12-23). It replac
 | Why code is as it is | `git log -S '<text>' -- <file>`, then the commit message |
 | Bean's rulings | the spec's text, `LEDGER.md`, auto memory |
 
-Searches skip dated reports, archived plans and the archive (`.ignore`): they record past beliefs and are never evidence for a cause. Open one only when a live doc links to it.
+Searches skip dated reports with no open work in them, archived plans and the archive (`.ignore`): they record past beliefs and are never evidence for a cause. Open one only when a live doc links to it.
 
 ## Non-negotiables
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The answer sheet, first step of a live run on a surface the owner built by hand: the hand-built blocks against the
+// The answer sheet for a surface the owner built by hand (root CLAUDE.md, "Finding a cause", step 4): the hand-built blocks against the
 // clone's Fill tree, block by block and setting by setting (lib/hand-vs-clone.mjs).
 //   node scripts/computed-route/tools/hand-vs-clone.mjs --saved <saved-blocks.txt> (--section <text> | --surface <name>)
 //        (--clone <filled.tree.json> | --run <fill run folder> | --fill <build/qa/fill/<surface> folder>) [--content] [--json <file>]
