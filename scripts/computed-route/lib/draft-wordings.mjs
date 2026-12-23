@@ -1,4 +1,4 @@
-// Every wording a draft can say, read from its own code (Spec 48 FR-48-136). A read of the draft records only the wording
+// Every wording a draft can say, read from its own code (Spec 48 FR-48-7). A read of the draft records only the wording
 // that shows in the state it reads; the logic holds the others. So every place the code chooses between words (a ternary,
 // a `||`/`??`/`&&` fallback, an `if`, a template `sc-if` holding fixed words) is listed with all its sides, a part the code
 // fills in at run time written `%s`. Read from the syntax tree, never run: a side no click or state reaches is read like any
