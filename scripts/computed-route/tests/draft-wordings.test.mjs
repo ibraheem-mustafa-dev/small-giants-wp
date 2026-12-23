@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { siblingWordings, wordingConditions, wordingReport, writeWordingReport } from '../lib/draft-wordings.mjs';
+import { siblingWordings, wordingConditions, wordingReport, writeWordingReport, isWords } from '../lib/draft-wordings.mjs';
 import { evaluateModes } from '../lib/part-look-modes.mjs';
 
 const MODES = JSON.parse( fs.readFileSync( new URL( '../data/part-look-modes.json', import.meta.url ), 'utf8' ) );
@@ -85,8 +85,56 @@ test( 'the report lists each side as held or not, and names a held other side', 
 	assert.deepEqual( [ row( 'Ordered in from the brand — 3–5 days' ).held, row( 'Ordered in from the brand — 3–5 days' ).other ], [ false, 'In stock — dispatched tomorrow' ] );
 	assert.equal( row( 'Add to bag' ).held, false );
 	const line = writeWordingReport( { repo: dir, client: 'shop' } );
-	assert.match( line, /^draft wordings: \d+ in \d+ conditions, \d+ held by no saved setting/ );
+	assert.match( line, /^draft wordings: \d+ in \d+ conditions, 0 said by the block itself, \d+ held by neither/ );
 	const file = fs.readFileSync( path.join( dir, 'sites', 'shop', 'build', 'qa', 'draft-wordings.md' ), 'utf8' );
 	assert.match( file, /Added ✓/ );
 	assert.doesNotMatch( file, /\| Your bag is empty \|/ );
+} );
+
+// A client draft whose logic chooses each of the wordings given.
+const writeConditions = ( root, sides ) => {
+	const folder = path.join( root, 'sites', 'shop', 'handoff' );
+	fs.mkdirSync( folder, { recursive: true } );
+	const values = sides.map( ( s, i ) => `v${ i }: this.state.x ? ${ JSON.stringify( s ).replace( /%s/g, '" + this.state.n + "' ) } : ''` );
+	fs.writeFileSync( path.join( folder, 'Home.dc.html' ), `<x-dc>\n<p>{{ v0 }}</p>\n</x-dc>\n<script type="text/x-dc" data-dc-script>\nclass Component extends DCLogic {\n  renderVals() {\n    return { ${ values.join( ', ' ) } };\n  }\n}\n</script>\n` );
+};
+
+// A shop block that says words of its own, beside a helper every block shares.
+const pluginOf = ( root ) => {
+	const put = ( file, text ) => {
+		fs.mkdirSync( path.dirname( path.join( root, file ) ), { recursive: true } );
+		fs.writeFileSync( path.join( root, file ), text );
+	};
+	const shared = "require_once dirname( __DIR__, 3 ) . '/includes/shared.php';";
+	put( 'src/blocks/plan/block.json', JSON.stringify( { name: 'sgs/plan', attributes: { pauseLabel: { type: 'string', default: 'Pause for a month' }, endLabel: { type: 'string', default: 'End my plan' } } } ) );
+	put( 'src/blocks/plan/render.php', `<?php\n// Never printed: "Restart the plan"\n${ shared }\nrequire_once dirname( __DIR__, 3 ) . '/includes/own.php';\necho esc_html__( 'Cancel subscription', 'x' );\nprintf( __( 'Next box on %1$s', 'x' ), $day );\n?>\n<p class="a b">Skip a box</p>` );
+	put( 'src/blocks/plan/view.js', "import './parts';\n// Never printed: 'Changed your mind'\nel.textContent = `Saved ${ n } boxes`;" );
+	put( 'src/blocks/plan/parts.js', "export const gone = 'Plan ended';" );
+	put( 'includes/own.php', "<?php return __( 'Yes, cancel', 'x' );" );
+	put( 'includes/shared.php', "<?php return __( 'Shared apology text', 'x' );" );
+	[ 'a', 'b', 'c' ].forEach( ( slug ) => put( `src/blocks/${ slug }/render.php`, `<?php\n${ shared }` ) );
+	return root;
+};
+
+test( 'MUST FAIL: a wording the placed block says itself is its own state, never listed as missing', () => {
+	const root = fs.mkdtempSync( path.join( os.tmpdir(), 'sgs-block-words-' ) );
+	const plugin = pluginOf( path.join( root, 'plugin' ) );
+	const trees = path.join( root, 'trees' );
+	fs.mkdirSync( trees );
+	fs.writeFileSync( path.join( trees, 'account.json' ), JSON.stringify( [ { name: 'sgs/plan', attributes: { endLabel: 'Stop it' } } ] ) );
+	const sides = [ 'Cancel subscription', 'Next box on %s', 'Skip a box', 'Saved %s boxes', 'Plan ended', 'Yes, cancel', 'Pause for a month', 'End my plan', 'Restart the plan', 'Changed your mind', 'Shared apology text' ];
+	const conditions = sides.map( ( s ) => ( { file: 'Home.dc.html', line: 1, test: 'x', sides: [ s, '' ] } ) );
+	writeConditions( root, sides );
+	const line = writeWordingReport( { repo: root, client: 'shop', saved: [ trees ], plugin, out: path.join( root, 'out' ) } );
+	assert.match( line, /7 said by the block itself, 4 held by neither/ );
+	const rows = JSON.parse( fs.readFileSync( path.join( root, 'out.json' ), 'utf8' ) ).rows;
+	assert.deepEqual( rows.filter( ( r ) => r.block ).map( ( r ) => r.wording ), sides.slice( 0, 7 ) );
+	assert.deepEqual( wordingReport( { conditions, saved: [] } ).unheld, sides.length, 'with no block read, every one counts' );
+	fs.rmSync( root, { recursive: true, force: true } );
+} );
+
+test( 'MUST FAIL: a CSS value of any number of parts is no wording, a word with brackets still is', () => {
+	const css = [ '0 0 auto', '0 0 0 0 currentColor', 'px -', '0 0 0 0 rgba(216,202,80,0)', 'minmax(0,1.1fr) minmax(0,1fr)', 'repeat(%s,minmax(0,1fr))', 'minmax(0, 1fr) auto' ];
+	assert.deepEqual( css.filter( isWords ), [] );
+	assert.deepEqual( [ 'DipTp(IP)', 'Order (2 items)', 'Auto renew', 'None of these', 'No box this month' ].filter( isWords ).length, 5 );
 } );

@@ -7,11 +7,13 @@
 // Two readers use the list:
 // - part-look's mode rules (lib/part-look-modes.mjs): a setting pair told apart by an amount (an "away from free delivery"
 //   sentence and its "unlocked" one) takes the side the read did not show from the draft's own condition.
-// - the wording report (`wordingReport`, printed by site-run and wordings.mjs): every side is either held by a saved value
-//   or listed as a wording no setting holds, so none is dropped without saying so.
+// - the wording report (`wordingReport`, printed by site-run and wordings.mjs): every side is held by a saved value, said by
+//   a placed block itself (lib/block-wordings.mjs), or listed as a wording that would be missing, so none is dropped without
+//   saying so.
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadDraft, resolveName, snippet } from './intake-ast.mjs';
+import { blockWords } from './block-wordings.mjs';
 
 const DEPTH = 3;
 const SIDES_MAX = 12;
@@ -23,9 +25,14 @@ export const squash = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
 // Words compared as a reader compares them: a curly apostrophe is a straight one.
 const loose = ( s ) => squash( s ).replace( /[‘’]/g, "'" );
 const literalLetters = ( s ) => squash( s ).split( HOLE ).join( '' ).replace( /[^\p{L}]/gu, '' );
+// A CSS value however many parts it has (`0 0 auto`, a zero shadow in `currentColor`): every part, its functions taken out,
+// is a number with or without a unit, or a CSS keyword.
+const CSS_PART = /^(?:-?\d*\.?\d+(?:px|em|rem|%|s|ms|vh|vw|deg|fr)?|auto|none|inherit|initial|unset|currentcolor|inset|transparent|solid|dashed|px|em|rem|[,/+*-])$/i;
+const CSS_CALL = /\b(?:var|calc|min|max|clamp|minmax|repeat|fit-content|rgba?|hsla?|url|cubic-bezier|(?:translate|scale|rotate)[xyz3d]{0,2}|(?:repeating-)?(?:linear|radial|conic)-gradient)\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/gi;
+const cssValue = ( t ) => t.replace( CSS_CALL, ' 0 ' ).split( /[\s,]+/ ).filter( Boolean ).every( ( part ) => CSS_PART.test( part ) );
 export const isWords = ( s ) => {
 	const t = squash( String( s ?? '' ).split( HOLE ).join( ' ' ) );
-	return /\p{L}{2}/u.test( t ) && ! NOT_WORDS.test( t ) && ( /\s/.test( t ) || /^\p{Lu}/u.test( t ) );
+	return /\p{L}{2}/u.test( t ) && ! NOT_WORDS.test( t ) && ! cssValue( t ) && ( /\s/.test( t ) || /^\p{Lu}/u.test( t ) );
 };
 
 const joins = ( a, b ) => a.flatMap( ( x ) => b.map( ( y ) => `${ x }${ y }` ) ).slice( 0, SIDES_MAX );
@@ -141,6 +148,27 @@ export function siblingWordings( conditions, shown ) {
 	} ) ) ];
 }
 
+// The parsed JSON documents of the route outputs named (files, and every file under a named folder).
+export function savedDocuments( files ) {
+	const out = [];
+	const open = ( at ) => {
+		if ( ! fs.existsSync( at ) ) {
+			return;
+		}
+		if ( fs.statSync( at ).isDirectory() ) {
+			fs.readdirSync( at ).forEach( ( f ) => open( path.join( at, f ) ) );
+		} else if ( at.endsWith( '.json' ) ) {
+			try {
+				out.push( JSON.parse( fs.readFileSync( at, 'utf8' ) ) );
+			} catch {
+				// A file that is not JSON holds no setting.
+			}
+		}
+	};
+	files.forEach( open );
+	return out;
+}
+
 // Every string a route output holds (a tree's settings, the site options, the theme snapshot), squashed.
 export function savedStrings( files ) {
 	const out = new Set();
@@ -151,21 +179,7 @@ export function savedStrings( files ) {
 			Object.values( v ).forEach( walk );
 		}
 	};
-	const open = ( at ) => {
-		if ( ! fs.existsSync( at ) ) {
-			return;
-		}
-		if ( fs.statSync( at ).isDirectory() ) {
-			fs.readdirSync( at ).forEach( ( f ) => open( path.join( at, f ) ) );
-		} else if ( at.endsWith( '.json' ) ) {
-			try {
-				walk( JSON.parse( fs.readFileSync( at, 'utf8' ) ) );
-			} catch {
-				// A file that is not JSON holds no setting.
-			}
-		}
-	};
-	files.forEach( open );
+	savedDocuments( files ).forEach( walk );
 	return [ ...out ].filter( Boolean );
 }
 
@@ -181,15 +195,20 @@ const holds = ( saved, side ) => {
 	} );
 };
 
-// Every worded side of every choice: { rows: [ { file, line, test, wording, held, other (another side of the same choice a
-// setting holds) } ], conditions, wordings, unheld }.
-export function wordingReport( { conditions, saved } ) {
+// Every worded side of every choice: { rows: [ { file, line, test, wording, held (a saved value says it), block (the placed
+// block that says it itself, where none is saved), other (another side of the same choice a setting holds) } ], conditions,
+// wordings, said (by a block), unheld (neither) }. blocks: lib/block-wordings.mjs::blockWords.
+export function wordingReport( { conditions, saved, blocks = [] } ) {
 	const rows = conditions.flatMap( ( c ) => {
 		const worded = c.sides.filter( isWords );
 		const held = worded.filter( ( s ) => holds( saved, s ) );
-		return worded.map( ( s ) => ( { file: c.file, line: c.line, test: c.test, wording: s, held: held.includes( s ), ...( held.includes( s ) || ! held.length ? {} : { other: held[ 0 ] } ) } ) );
+		return worded.map( ( s ) => {
+			const by = held.includes( s ) ? null : blocks.find( ( b ) => holds( b.words, s ) )?.block;
+			return { file: c.file, line: c.line, test: c.test, wording: s, held: held.includes( s ), ...( by ? { block: by } : {} ), ...( held.includes( s ) || by || ! held.length ? {} : { other: held[ 0 ] } ) };
+		} );
 	} );
-	return { rows, conditions: conditions.length, wordings: rows.length, unheld: rows.filter( ( r ) => ! r.held ).length };
+	const said = rows.filter( ( r ) => r.block ).length;
+	return { rows, conditions: conditions.length, wordings: rows.length, said, unheld: rows.filter( ( r ) => ! r.held && ! r.block ).length };
 }
 
 // Where a client's build keeps the values the route writes.
@@ -199,11 +218,13 @@ const cell = ( s ) => String( s ).replace( /\|/g, '\\|' );
 
 // Writes <out>.json and <out>.md for a client and returns the one-line summary. `saved`: files and folders read for the
 // written values (savedFilesOf by default).
-export function writeWordingReport( { repo, client, out = path.join( repo, 'sites', client, 'build', 'qa', 'draft-wordings' ), saved = savedFilesOf( repo, client ) } ) {
-	const report = wordingReport( { conditions: wordingConditions( path.join( repo, 'sites', client, 'handoff' ) ), saved: savedStrings( saved ) } );
+export function writeWordingReport( { repo, client, out = path.join( repo, 'sites', client, 'build', 'qa', 'draft-wordings' ), saved = savedFilesOf( repo, client ), plugin = path.join( repo, 'plugins', 'sgs-blocks' ) } ) {
+	const blocks = blockWords( { plugin, values: savedDocuments( saved ) } ).map( ( b ) => ( { ...b, words: [ ...new Set( b.words.map( squash ) ) ].filter( isWords ) } ) );
+	const report = wordingReport( { conditions: wordingConditions( path.join( repo, 'sites', client, 'handoff' ) ), saved: savedStrings( saved ), blocks } );
 	fs.mkdirSync( path.dirname( out ), { recursive: true } );
 	fs.writeFileSync( `${ out }.json`, `${ JSON.stringify( report, null, 2 ) }\n` );
-	const lines = report.rows.filter( ( r ) => ! r.held ).map( ( r ) => `| ${ r.file }:${ r.line } | ${ cell( r.test ) } | ${ cell( r.wording ) } | ${ r.other ? `no saved value (its other side is held: ${ cell( r.other ) })` : 'no saved value holds it or any other side' } |` );
-	fs.writeFileSync( `${ out }.md`, `# Draft wordings no saved setting holds: ${ client }\n\n${ report.unheld } of ${ report.wordings } wordings, from ${ report.conditions } places where the draft's code chooses its words. A wording here either has no setting yet or has one the route did not write; a sentence the shop's own data fills (a product's note) is listed too.\n\n| Where | When | The draft says | State |\n|---|---|---|---|\n${ lines.join( '\n' ) }\n` );
-	return `draft wordings: ${ report.wordings } in ${ report.conditions } conditions, ${ report.unheld } held by no saved setting (${ path.relative( repo, `${ out }.md` ) })`;
+	const lines = report.rows.filter( ( r ) => ! r.held && ! r.block ).map( ( r ) => `| ${ r.file }:${ r.line } | ${ cell( r.test ) } | ${ cell( r.wording ) } | ${ r.other ? `no saved value (its other side is held: ${ cell( r.other ) })` : 'no saved value holds it or any other side' } |` );
+	const said = report.rows.filter( ( r ) => r.block ).map( ( r ) => `| ${ r.file }:${ r.line } | ${ cell( r.wording ) } | ${ r.block } |` );
+	fs.writeFileSync( `${ out }.md`, `# Draft wordings no saved setting holds: ${ client }\n\n${ report.unheld } of ${ report.wordings } wordings, from ${ report.conditions } places where the draft's code chooses its words, would be missing: no saved value holds them and no placed block says them. A wording here either has no setting yet or has one the route did not write; a sentence the shop's own data fills (a product's note) is listed too.\n\n| Where | When | The draft says | State |\n|---|---|---|---|\n${ lines.join( '\n' ) }\n\n## The block says it itself\n\n${ report.said } wordings no saved value holds are a placed block's own (a default the content leaves unset, or a fixed string of its source).\n\n| Where | The draft says | Block |\n|---|---|---|\n${ said.join( '\n' ) }\n` );
+	return `draft wordings: ${ report.wordings } in ${ report.conditions } conditions, ${ report.said } said by the block itself, ${ report.unheld } held by neither a saved setting nor a block (${ path.relative( repo, `${ out }.md` ) })`;
 }
