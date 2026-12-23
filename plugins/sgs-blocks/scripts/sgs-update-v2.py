@@ -7069,6 +7069,12 @@ def stage_12_run_audit_scanners(dry_run: bool = False, self_test: bool = False) 
             print(f"  {len(missing)} scanner(s) not found: {', '.join(s[1] for s in missing)}")
         return {"dry_run": True, "scanners_found": len(found), "scanners_missing": len(missing)}
 
+    # The tracked consistency/attr-role-map.json follows the reseeded database. The scanners below read a fresh map of
+    # their own and write nothing tracked.
+    role_map = subprocess.run([sys.executable, str(scripts_dir / "generate-attr-role-map.py")], cwd=str(scripts_dir),
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
+    print(f"Stage 12 attr-role-map: {(role_map.stdout or '').strip() or 'not regenerated: ' + (role_map.stderr or '').strip()[-200:]}")
+
     findings_by_scanner: dict[str, dict] = {}
     total_findings = 0
     stage_began = time.perf_counter()

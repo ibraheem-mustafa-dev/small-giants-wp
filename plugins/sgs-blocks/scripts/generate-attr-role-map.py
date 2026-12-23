@@ -8,6 +8,9 @@ file the Node linter (check-element-manifest-conformance.js) can read without
 adding a new npm sqlite dependency (repo has none; see that script's header
 for the "options in order of preference" note this follows).
 
+Writes consistency/attr-role-map.json (tracked; the reseed and publish-framework-db.py regenerate it), or the file
+`--out <path>` names: a check reads a fresh map that way without touching the tracked one.
+
 Regenerate whenever block_attributes changes (new block/attr registered, or
 after `/sgs-update`):
 
@@ -23,6 +26,7 @@ import sys as _sys
 
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), *([_os.pardir] * 0), "lib"))
 from framework_db import framework_db_path  # noqa: E402
+import argparse
 import json
 import os
 import sqlite3
@@ -47,6 +51,9 @@ def resolve_db_path():
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+    parser.add_argument('--out', default=OUT_PATH, help='file to write (default: the tracked attr-role-map.json)')
+    out_path = os.path.abspath(parser.parse_args().out)
     db_path = resolve_db_path()
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
@@ -76,12 +83,12 @@ def main():
         'roles': role_map,
     }
 
-    os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
-    with open(OUT_PATH, 'w', encoding='utf-8', newline='\n') as f:
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    with open(out_path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(out, f, indent=2, sort_keys=True)
         f.write('\n')
 
-    print(f'Wrote {len(role_map)} (block_slug, attr_name) role rows to {OUT_PATH}')
+    print(f'Wrote {len(role_map)} (block_slug, attr_name) role rows to {out_path}')
 
 
 if __name__ == '__main__':

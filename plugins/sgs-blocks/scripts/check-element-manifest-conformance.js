@@ -125,8 +125,8 @@ const SGS_FRAMEWORK_DB_CANDIDATES = [
 ];
 
 /**
- * Regenerate attr-role-map.json from sgs-framework.db before this gate reads
- * it — ONLY when a real (non-empty) copy of that DB is reachable on this
+ * Regenerate the role map from sgs-framework.db into a temporary file for this
+ * run to read — ONLY when a real (non-empty) copy of that DB is reachable on this
  * machine (2026-09-06, Bean-directed: "don't make me run this by hand every
  * time"). The DB lives OUTSIDE the repo tree at a user-machine path, with a
  * deliberately-empty 0-byte vendored fallback (generate-attr-role-map.py's own
@@ -134,8 +134,14 @@ const SGS_FRAMEWORK_DB_CANDIDATES = [
  * this regeneration at all; it silently falls through to the existing
  * stale-map DETECTION path below (`orphan_role_map_stale`), unchanged. This is
  * a convenience for local runs, not a new hard dependency for every run.
+ *
+ * The tracked consistency/attr-role-map.json is never written here: checks run
+ * side by side, and a check that writes a tracked file leaves the tree changed.
+ * The reseed and publish-framework-db.py are what update it.
+ *
+ * @return {?Object} The freshly generated map file, or null when it could not be generated.
  */
-function maybeRegenerateAttrRoleMap() {
+function regenerateAttrRoleMap() {
 	const hasUsableDb = SGS_FRAMEWORK_DB_CANDIDATES.some( ( dbPath ) => {
 		try {
 			return fs.statSync( dbPath ).size > 0;
@@ -143,18 +149,22 @@ function maybeRegenerateAttrRoleMap() {
 			return false;
 		}
 	} );
-	if ( ! hasUsableDb ) return;
+	if ( ! hasUsableDb ) return null;
+	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'sgs-attr-role-map-' ) );
+	const out = path.join( dir, 'attr-role-map.json' );
 	try {
-		execFileSync( 'python', [ GENERATE_ROLE_MAP_SCRIPT ], { cwd: __dirname, stdio: 'ignore' } );
+		execFileSync( 'python', [ GENERATE_ROLE_MAP_SCRIPT, '--out', out ], { cwd: __dirname, stdio: 'ignore' } );
+		return loadJson( out, null );
 	} catch {
-		// Best-effort only — a failed regeneration falls through to whatever
-		// attr-role-map.json already has on disk, same as before this existed.
+		// Best-effort only — a failed regeneration falls through to the tracked map.
+		return null;
+	} finally {
+		fs.rmSync( dir, { recursive: true, force: true } );
 	}
 }
 
 function loadAttrRoleMap() {
-	maybeRegenerateAttrRoleMap();
-	const parsed = loadJson( ATTR_ROLE_MAP_PATH, null );
+	const parsed = regenerateAttrRoleMap() || loadJson( ATTR_ROLE_MAP_PATH, null );
 	return parsed && parsed.roles ? parsed.roles : {};
 }
 
