@@ -107,6 +107,22 @@ Left out: replaying a gate's stored pass (tag `keep-input-cache`), because it sh
 
 The whole route suite is not ten times faster: its longest files alone take 100 to 150 s. Its failures on an older database are the reseed's: against a freshly seeded copy `fill-button-circle-diameter`, `fix-R067`, `drawer-causes`, `fill-current-indicator`, `effect-settings`, `part-look-verify` and `in-198-discover-deeper-effects` all pass (that last file keeps one case marked as known work). Three others were records nobody had brought up to date (the page map's `address` in the spec, the basket's extra blocks area, the accordion's scroll gap) and pass now.
 
+**Beside the speed work (Bean, 23 December: "Go"):** two helpers, both ending in the group deploy.
+
+- **Brands** (`brands`, `E:/sgs-tmp/wt-f-lat`, report `E:/sgs-tmp/brands/report.md`). Bean: "That's how it should be done and then we'd actually have pages for them too the proper way." Found on the Eye Care clone: the route writes WooCommerce brands, but only for a brand a product carries (14 of the draft's 40); menu links open `/shop/?brands=<slug>`; `/brand/gucci/` works but is headed "Sunglasses"; the calibration brands and a published calibration product show in the clone's shop. Wanted: every brand the draft lists exists, a link to one brand opens that brand's page, the page is headed with the brand's name, a brand combined with another filter stays a shop filter, no calibration data in a client's shop. Indus (no shop) and Mama's (no brands) must not change.
+- **Small faults** (`small-bugs`, `E:/sgs-tmp/wt-ent`, report `E:/sgs-tmp/bugs/report.md`): the price filter's server error (reproduced: a product with a null tax class), product category breadcrumbs without Shop and parent, the search button before scripts load, the brand strip's keyboard focus, the gift card amount "12,50" on a decimal-comma shop. Each is reproduced before it is fixed.
+
+**Page comparison trials (`sp-walk`, not joined):** the six-surface Indus stage took 489 s with six lanes against about 1,610 s, and 650 s with a second design. The 489 s version lands first, once its rows equal the old ones twice (six Indus surfaces, then a Mama's and Eye Care mix). Still to settle by measurement: whether few drawn frames a second spoil readings that count frames, and how many pages may be open at once. The graphics card is only a proven, off-by-default trial.
+
+**The C: project folder, sorted 23 December (nothing deleted):**
+
+- It has no commit this work lacks: it can move straight forward.
+- Its edited `CLAUDE.md`, `.ignore`, cloning rule and `save-point.py` are older drafts of what is joined here: take the joined versions. `reviewed.json`, the disabled-render audit and the three `reports/phase4-*` files are records deleted here on purpose.
+- `.claude/settings.json` holds one accidental permission entry (a pasted PowerShell command); take the joined version.
+- Saved here, because they existed only there: Mama's blog draft (`sites/mamas-munches-redesign/blog-addition-handoff/`, which Spec 48 FR-48-118 needs) and the three original Indus hero animations.
+- Kept in place, untracked: `sites/small-giants-studio/sgs-website-pages/` (Bean's own site pages) and `scripts/computed-route/cache-dir.local`.
+- To delete at the tidy-up: `.claude/backups/` (about 25,000 old calibration files and page and database backups of October and November), `sites/eye-care-ward-end/build/backups/`, `.claude/archive/memory/`, `tab.py`, `scripts/local-wp/.reset-login.php` (holds no password), `sites/indus-foods/build/page-map.site`, the October critique folder in `sites/indus-foods/`, and the October reports.
+
 ## Choices for Bean (the one combined plan)
 
 Bean, 23 December: "Yes, but you estimated it'd be a lot faster." All four are approved and being built: 1 `sp-solve` (`wt-f-bag`), 2 with pages moving on by themselves `sp-fill` (`wt-f-mnu`), 3 `sp-gates` (`wt-ent`), 4 `sp-walk` (`wt-f-chk`, margin and random number) and `sp-seed` (`wt-f-lat`, reseed). The target for a first full clone stays 22 min; the walk decides it, so `sp-walk` also builds the state reads from style rules and the inner hovers over several pages (same records). No more estimates to Bean: the next figure is a timed full clone.
