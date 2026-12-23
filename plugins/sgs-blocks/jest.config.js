@@ -26,6 +26,7 @@
 
 'use strict';
 
+const os = require( 'os' );
 const path = require( 'path' );
 const defaultPreset = require( '@wordpress/jest-preset-default/jest-preset' );
 
@@ -37,6 +38,10 @@ module.exports = {
 	// ─── Display ────────────────────────────────────────────────────────────
 	displayName: 'SGS Blocks',
 	verbose: true,
+
+	// At most 8 workers: each loads jsdom and Babel for itself, so a worker per logical processor spends three times the
+	// processor time and more memory for a slower run.
+	maxWorkers: Math.max( 1, Math.min( 8, os.availableParallelism() - 1 ) ),
 
 	// ─── Test discovery ──────────────────────────────────────────────────────
 	testMatch: [
