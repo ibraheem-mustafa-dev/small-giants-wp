@@ -9,7 +9,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { world, row, runResidual, css } from './fixtures/fix-pipeline-world.mjs';
-import { iconDecisions, BRAND_FILE } from '../lib/fill-icon.mjs';
+import { iconDecisions, BRAND_FILE, LUCIDE_FILE } from '../lib/fill-icon.mjs';
 
 const bound = ( brand, source = 'brand' ) => ( { iconSource: source, brandName: brand, metadata: { bindings: { url: { source: 'sgs/site-info', args: { key: `socials.${ brand }` } } } } } );
 const SVG = '.sgs-icon__svg';
@@ -85,4 +85,35 @@ test( 'control: the draft mark of the registry\'s own kind keeps the brand sourc
 	const solid = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor"/></svg>';
 	const r = iconDecisions( { svg: { markup: solid }, schema: SCHEMA, attributes: bound( 'instagram' ), href: HREF.instagram } );
 	assert.equal( r.decided.iconSource, 'brand', 'a solid draft drawn by another shape is the registry kind: nothing changes' );
+} );
+
+// (iii) The same for a brand whose library drawing is itself an outline (the phone and email glyphs): a draft that draws another
+// outline, or the same shape at another line weight, is written as its own drawing; the library's own drawing stays the brand.
+const drawn = ( body, width = '1.7px', box = '0 0 20 20' ) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${ box }">${ body.replace( /\/>/g, ` fill="none" stroke="currentColor" stroke-width="${ width }" stroke-linecap="round" stroke-linejoin="round"/>` ) }</svg>`;
+const PHONE = drawn( '<path d="M5 3h2.6l1.3 3.6-1.8 1.2a9 9 0 0 0 5 5l1.2-1.8 3.7 1.3V15a2 2 0 0 1-2 2A13.5 13.5 0 0 1 3 5a2 2 0 0 1 2-2z"/>' );
+const MAIL = drawn( '<rect x="2.5" y="4" width="15" height="12" rx="2"/><polyline points="3.5,5.5 10,10.5 16.5,5.5"/>' );
+const LUCIDE_PHONE_D = /'phone' => '.*?<path d="([^"]+)"/.exec( fs.readFileSync( LUCIDE_FILE, 'utf8' ) )[ 1 ];
+const lucidePhone = ( width ) => drawn( `<path d="${ LUCIDE_PHONE_D }"/>`, width, '0 0 24 24' );
+const siteInfo = ( key ) => ( { brandName: key, metadata: { bindings: { linkUrl: { source: 'sgs/site-info', args: { key } } } } } );
+const icon = ( key, markup, href ) => iconDecisions( { svg: { markup }, schema: SCHEMA, attributes: siteInfo( key ), href } );
+
+test( 'a phone or email link drawn another way than the library\'s outline is the draft\'s own drawing, binding kept', () => {
+	for ( const [ key, markup, href ] of [ [ 'phone', PHONE, 'tel:01210000000' ], [ 'email', MAIL, 'mailto:a@example.test' ], [ 'phone', lucidePhone( '1.7px' ), 'tel:01210000000' ] ] ) {
+		const r = icon( key, markup, href );
+		assert.equal( r.decided.iconSource, 'custom', `${ key }: ${ r.decided.iconSource }` );
+		assert.match( String( val( r, 'iconSvg' ) ), /stroke-width="1\.7/ );
+		assert.equal( r.writes.find( ( x ) => 'brandName' === x.attr ), undefined );
+	}
+} );
+
+test( 'control: the library\'s own phone drawing stays the brand icon, with no note about another drawing', () => {
+	const r = icon( 'phone', lucidePhone( '2px' ), 'tel:01210000000' );
+	assert.equal( r.decided.iconSource, 'brand' );
+	assert.equal( val( r, 'iconSvg' ), undefined );
+	assert.deepEqual( r.notes, [] );
+} );
+
+test( 'control: a solid phone drawing is not an outline, so the library glyph stays', () => {
+	const solid = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor"/></svg>';
+	assert.equal( icon( 'phone', solid, 'tel:01210000000' ).decided.iconSource, 'brand' );
 } );

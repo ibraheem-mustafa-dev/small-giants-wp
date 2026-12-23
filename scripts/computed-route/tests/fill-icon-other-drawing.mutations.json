@@ -1,6 +1,7 @@
 [
-	{"file": "lib/fill-icon.mjs", "find": "const outlineAgainstSolid = !! keepsBrand && outlineLed( kept ) && registryKind( bound ) && 'stroke' !== registryKind( bound );", "replace": "const outlineAgainstSolid = false;", "why": "an outline drawn for a solid registry brand keeps the registry glyph again"},
-	{"file": "lib/fill-icon.mjs", "find": "const outlineAgainstSolid = !! keepsBrand && outlineLed( kept ) &&", "replace": "const outlineAgainstSolid = !! keepsBrand &&", "why": "any draft mark of a bound brand, solid ones too, is written as custom"},
+	{"file": "lib/fill-icon.mjs", "find": "const otherOutline = !! keepsBrand && outlineLed( kept ) && ! drawsBrandGlyph( bound, sig, kind, lucideStyle );", "replace": "const otherOutline = false;", "why": "an outline the library draws otherwise keeps the library glyph again"},
+	{"file": "lib/fill-icon.mjs", "find": "const otherOutline = !! keepsBrand && outlineLed( kept ) &&", "replace": "const otherOutline = !! keepsBrand &&", "why": "any draft mark of a bound brand, solid ones too, is written as custom"},
+	{"file": "lib/fill-icon.mjs", "find": "const named = lucideStyle ? ", "replace": "const named = true ? ", "why": "the library's shape at another line weight counts as the library's drawing"},
 	{"file": "lib/fill-icon.mjs", "find": "|| ! OTHER_DRAWING_PAINT.test( prop ) ) {", "replace": "|| false ) {", "why": "every property of the glyph, layout included, is refused beside an outline"},
 	{"file": "lib/fill-icon.mjs", "find": "return outline ? `the draft draws an outline,", "replace": "return true ? `the draft draws an outline,", "why": "a solid draft glyph's fill and size are refused too (Indus footer)"},
 	{"file": "lib/fill-icon.mjs", "find": "if ( ! [ 'brand', 'custom' ].includes( attributes?.iconSource )", "replace": "if ( ! [ 'brand', 'custom', 'lucide' ].includes( attributes?.iconSource )", "why": "a Lucide icon's paint is refused as well"}

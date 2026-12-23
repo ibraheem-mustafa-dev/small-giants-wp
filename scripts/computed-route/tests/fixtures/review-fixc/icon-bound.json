@@ -37,7 +37,7 @@
 	},
 	{
 		"file": "lib/fill-icon.mjs",
-		"find": "brandSignatures().bySlug.get( bound ) !== sig && out.notes.push(",
+		"find": "! drawsBrandGlyph( bound, sig, kind, lucideStyle ) && out.notes.push(",
 		"replace": "false && out.notes.push(",
 		"why": "the draft's own glyph is kept silently"
 	},
@@ -49,8 +49,8 @@
 	},
 	{
 		"file": "lib/fill-icon.mjs",
-		"find": "if ( keepsBrand && ! outlineAgainstSolid ) {\n\t\tput( 'iconSource', 'brand' );",
-		"replace": "if ( keepsBrand && ! outlineAgainstSolid ) {",
+		"find": "if ( keepsBrand && ! otherOutline ) {\n\t\tput( 'iconSource', 'brand' );",
+		"replace": "if ( keepsBrand && ! otherOutline ) {",
 		"why": "a bound row an earlier write turned to emoji is not put back to brand"
 	},
 	{

@@ -12,9 +12,10 @@
 // bound to `sgs/site-info`; its iconSource may already have been turned to another value by an earlier write of the same
 // run, so it is not part of the test) stays that brand, iconSource "brand" written back, when the draft mark is that brand by the registry: its glyph, the host
 // of the address the mark links to, or its name in the mark's title or label or in the aria-label the node already holds
-// from the draft's link (a draft's icon links often point at `/` or `#`). The draft's own drawing of the brand is
-// named in a note, never a custom override that would drop the Site Info-driven glyph; a mark that is not that brand is
-// case 3 (a bound row is never re-pointed at another brand's glyph).
+// from the draft's link (a draft's icon links often point at `/` or `#`). A bound row is never re-pointed at another
+// brand's glyph: a mark that is not that brand is case 3. A bound brand drawn as an outline other than the library's (the
+// registry's SVG, else the Lucide icon it names, drawn Lucide's way) is case 3 too, the draft's own drawing with the Site
+// Info link kept; a solid drawing of the brand keeps the library's glyph and is named in a note.
 // The sanitiser is the block's own: the tags and attributes `sgs_svg_kses_allowed_tags()` keeps, read from
 // plugins/sgs-blocks/includes/helpers-svg-kses.php; a tag it would drop (script, foreignObject, style, animation) is a named
 // UNMAPPED row and is left out of the markup, never written for the page to discard.
@@ -575,6 +576,17 @@ function registryKind( slug ) {
 	return tree ? markKind( tree ).kind : null;
 }
 
+// Whether a mark (its signature, its kind and whether it is drawn Lucide's way) is the drawing the block shows for a brand:
+// the registry's own SVG, else the Lucide icon the registry names for it.
+function drawsBrandGlyph( slug, sig, kind, lucideStyle ) {
+	const glyph = brandBySlug( slug )?.glyph;
+	if ( glyph?.svg ) {
+		return brandSignatures().bySlug.get( slug ) === sig && registryKind( slug ) === kind;
+	}
+	const named = lucideStyle ? lucideShapes().find( ( i ) => i.name === glyph?.lucide ) : null;
+	return !! named && signature( { name: 'svg', attrs: {}, children: named.shapes } ) === sig;
+}
+
 // Whether the draft mark is the registry brand `slug`: the mark links to an address the brand owns, or its title, label or the node's aria-label names it.
 function markIsBrand( slug, tree, href, ariaLabel = '' ) {
 	const brand = brandBySlug( slug );
@@ -673,18 +685,18 @@ export function iconDecisions( { svg, schema, attributes = {}, allowed = null, h
 	};
 	const bound = boundBrand( attributes );
 	const keepsBrand = bound && ( brandSignatures().bySig.get( sig ) === bound || markIsBrand( bound, tree, href, attributes.ariaLabel ) );
-	// An outline (see outlineLed) the draft draws for a brand whose registry glyph is a solid mark is another drawing than the registry's: it is written as the
-	// draft's own mark (iconSource custom), which keeps the Site Info link and the colour mode, never the registry glyph with the outline's paint over it.
-	const outlineAgainstSolid = !! keepsBrand && outlineLed( kept ) && registryKind( bound ) && 'stroke' !== registryKind( bound );
+	// An outline (see outlineLed) the draft draws for a brand that the library draws otherwise is written as the draft's own mark (iconSource
+	// custom), which keeps the Site Info link and the colour mode: the library glyph would show another shape or another line weight.
+	const otherOutline = !! keepsBrand && outlineLed( kept ) && ! drawsBrandGlyph( bound, sig, kind, lucideStyle );
 	const brand = bound ? null : brandSignatures().bySig.get( sig );
 	const lucide = lucideStyle ? lucideSignatures().get( sig ) : null;
-	if ( keepsBrand && ! outlineAgainstSolid ) {
+	if ( keepsBrand && ! otherOutline ) {
 		put( 'iconSource', 'brand' );
-		brandSignatures().bySlug.get( bound ) !== sig && out.notes.push( `the draft draws its own ${ bound } glyph; the icon is bound to Site Info, so it stays the ${ bound } brand icon and the registry glyph shows` );
+		! drawsBrandGlyph( bound, sig, kind, lucideStyle ) && out.notes.push( `the draft draws its own ${ bound } glyph; the icon is bound to Site Info, so it stays the ${ bound } brand icon and the registry glyph shows` );
 	} else if ( brand ) {
 		put( 'iconSource', 'brand' );
 		put( 'brandName', brand );
-	} else if ( lucide && ! outlineAgainstSolid ) {
+	} else if ( lucide && ! otherOutline ) {
 		put( 'iconSource', 'lucide' );
 		put( 'iconName', lucide );
 	} else {

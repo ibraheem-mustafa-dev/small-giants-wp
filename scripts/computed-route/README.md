@@ -3828,7 +3828,7 @@ FR-48-57: the words of a multi-step form's own buttons. The draft's Next and Bac
 - `lucideNearest(markup, tolerance = 1, file?)` → the Lucide icon a hand-drawn mark copies: the one icon whose every drawing element has a counterpart in the mark (same tag, same geometry attributes and path commands, every number within `tolerance`, in any order of drawing), or null when none does or two different icons are equally close. The skeleton's `rules.formControl.fieldIcon` reads a field's mark through it.
 - `brandSignatures`: { signature: brand slug } for each registry brand whose glyph is its own SVG, and { slug: signature } the other way round.
 - `markKind`: The kind of mark: 'stroke' (every drawing element is stroked and unfilled), 'filled' (none is stroked, every one is filled) or 'mixed'; and whether it is drawn the way Lucide draws (stroke width 2, round caps and joins).
-- `iconDecisions`: svg: the element's read ({ markup, position }) or null. schema: the block's settings. attributes: what the node already holds. href: the address the mark links to in the draft (or ''), the evidence a Site Info brand row is that brand.
+- `iconDecisions`: svg: the element's read ({ markup, position }) or null. schema: the block's settings. attributes: what the node already holds. href: the address the mark links to in the draft (or ''), the evidence a Site Info brand row is that brand. A bound brand drawn as an outline other than the library's own (the registry's SVG, else the Lucide icon it names) is written as `custom` with the draft's drawing, its link kept.
 
 ### `lib/fill-logo-size.mjs`
 - `logoSizeSettings`: { width, max, unit } setting names a block has for a logo's size, or null.
