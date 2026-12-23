@@ -32,6 +32,7 @@ require_once __DIR__ . '/class-sgs-motion-registry.php';
 const SGS_BLEED_FALLBACK_PX = 80;
 const SGS_BLEED_ROOM_PX     = 2;
 const SGS_BLEED_UNKNOWN     = '__unknown__';
+const SGS_BLEED_MARKER      = '--sgs-bleed-band';
 
 /**
  * A length or angle literal in px or deg (rem/em at 16px, turn and rad converted); null when not a plain literal.
@@ -289,6 +290,41 @@ function sgs_bleed_declarations( array $band ): array {
 }
 
 /**
+ * The collected CSS chunks that hold a band marker. A chunk's key is the hash of its text, so each is searched once; only
+ * those still in the collector are returned.
+ *
+ * @return array<string,string>
+ */
+function sgs_bleed_marked_chunks(): array {
+	static $searched = array();
+	static $marked   = array();
+	$collected       = (array) ( $GLOBALS['sgs_collected_css'] ?? array() );
+	foreach ( array_diff_key( $collected, $searched ) as $key => $chunk ) {
+		$searched[ $key ] = true;
+		if ( false !== strpos( (string) $chunk, SGS_BLEED_MARKER ) ) {
+			$marked[ $key ] = (string) $chunk;
+		}
+	}
+	return array_intersect_key( $marked, $collected );
+}
+
+/**
+ * Whether a CSS chunk names one of the scope classes.
+ *
+ * @param string   $chunk CSS.
+ * @param string[] $uids  Scope classes.
+ * @return bool
+ */
+function sgs_bleed_names_scope( string $chunk, array $uids ): bool {
+	foreach ( $uids as $uid ) {
+		if ( false !== strpos( $chunk, '.' . $uid ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
  * Size the bleed band of a block that has one. `render_block` priority 90: after the motion renderer (20) and Additional
  * CSS (10) print their rules into the block, before the collector lifts them (99).
  *
@@ -312,22 +348,37 @@ function sgs_shadow_bleed_render( string $block_content, array $block ): string 
 			$sheets[] = null === $rel ? '' : SGS_BLOCKS_PATH . $rel;
 		}
 	}
-	static $read = array();
-	$css         = '';
-	foreach ( array_filter( array_unique( $sheets ) ) as $path ) {
-		$read[ $path ] ??= is_readable( $path ) ? (string) file_get_contents( $path ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local stylesheet.
-		$css            .= $read[ $path ];
+	static $read   = array();
+	static $holds  = array();
+	$sheets        = array_filter( array_unique( $sheets ) );
+	$has_band_rule = false !== strpos( $block_content, SGS_BLEED_MARKER );
+	foreach ( $sheets as $path ) {
+		$read[ $path ]  ??= is_readable( $path ) ? (string) file_get_contents( $path ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local stylesheet.
+		$holds[ $path ] ??= false !== strpos( $read[ $path ], SGS_BLEED_MARKER );
+		$has_band_rule    = $has_band_rule || $holds[ $path ];
 	}
-	preg_match_all( '#<style\b[^>]*>(.*?)</style>#is', $block_content, $styles );
 	// Rules already in the collector for a scope class the block's own root carries (the motion renderer collects its
 	// own). Only the root's: an ancestor must not take a nested row's band for its own.
-	preg_match_all( '/(?<![\w-])sgs-[a-z0-9-]*?-[0-9a-f]{8,10}(?![\w-])/', $root, $uids );
-	foreach ( (array) ( $GLOBALS['sgs_collected_css'] ?? array() ) as $chunk ) {
-		foreach ( array_unique( $uids[0] ) as $uid ) {
-			if ( false !== strpos( (string) $chunk, '.' . $uid ) ) {
-				$css .= (string) $chunk;
-				break;
-			}
+	preg_match_all( '/(?<![\w-])sgs-[a-z0-9-]*?-[0-9a-f]{8,10}(?![\w-])/', $root, $found );
+	$uids = array_unique( $found[0] );
+	foreach ( $has_band_rule ? array() : sgs_bleed_marked_chunks() as $chunk ) {
+		if ( sgs_bleed_names_scope( $chunk, $uids ) ) {
+			$has_band_rule = true;
+			break;
+		}
+	}
+	// Most blocks have no band rule: stop before their CSS is gathered and every collected chunk is searched.
+	if ( ! $has_band_rule ) {
+		return $block_content;
+	}
+	$css = '';
+	foreach ( $sheets as $path ) {
+		$css .= $read[ $path ];
+	}
+	preg_match_all( '#<style\b[^>]*>(.*?)</style>#is', $block_content, $styles );
+	foreach ( array() === $uids ? array() : (array) ( $GLOBALS['sgs_collected_css'] ?? array() ) as $chunk ) {
+		if ( sgs_bleed_names_scope( (string) $chunk, $uids ) ) {
+			$css .= (string) $chunk;
 		}
 	}
 	$band = sgs_bleed_compute( $css . implode( '', $styles[1] ), $block_content, sgs_bleed_global_vars(), (array) sgs_global_custom_setting( 'focus' ), str_replace( '/', '-', (string) $block['blockName'] ) );
