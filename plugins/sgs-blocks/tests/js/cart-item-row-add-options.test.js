@@ -37,6 +37,20 @@ describe( 'add-options link', () => {
 		expect( el.textContent ).toBe( 'Add my prescription' );
 	} );
 
+	it( 'goes to the address the server sends for that line, escaped like the permalink', () => {
+		const url = 'https://example.test/p/7?attribute_pa_size=l&sgs_line=abc#lenses';
+		const el = link( { hasChoiceFlow: true, configureUrl: url } );
+		expect( el.getAttribute( 'href' ) ).toBe( url );
+		const odd = link( { hasChoiceFlow: true, configureUrl: 'https://example.test/"><img src=x>' } );
+		expect( odd.getAttribute( 'href' ) ).toBe( 'https://example.test/"><img src=x>' );
+		expect( odd.querySelector( 'img' ) ).toBeNull();
+	} );
+
+	it( 'falls back to the product page when the server sends no address', () => {
+		expect( link( { hasChoiceFlow: true, configureUrl: '' } ).getAttribute( 'href' ) ).toBe( 'https://example.test/p/7' );
+		expect( link( { hasChoiceFlow: true } ).getAttribute( 'href' ) ).toBe( 'https://example.test/p/7' );
+	} );
+
 	it( 'does not show on a product with no choice flow, though it has a permalink', () => {
 		expect( link( { hasChoiceFlow: false, hasLenses: false } ) ).toBeNull();
 		expect( link( {} ) ).toBeNull();

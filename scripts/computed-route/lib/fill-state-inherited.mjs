@@ -1,7 +1,7 @@
 // A movement an ancestor's hover gives a child through an inherited custom property: the child declares
 // `transform: var(--x, none)` and only the ancestor's :hover rule sets `--x`, so no rule of the child's carries a state and
 // the state reader's combinations (lib/fill-state-combos.mjs) never name it. The ancestor is hovered and the child read; the
-// look carries `source: 'group'`, the motion hover source of a child that moves with its card (Spec 38A).
+// look carries `ancestorDriven: { id }`, the ancestor's template id (lib/hover-driver.mjs decides how the block says it).
 import { settleAnimations } from '../../parity/lib/devtools.mjs';
 
 const HOST = 'data-sgs-inherit-host';
@@ -9,8 +9,8 @@ export const MOVING = [ 'transform', 'translate', 'rotate', 'scale' ];
 
 // In-page: the custom properties the element's own declarations (its inline style and the rules that match it) take for
 // each moving property, and the nearest ancestor a :hover rule gives one of them, marked with `attr`;
-// { uses: { prop: [ '--x' ] }, values: { '--x': the value that rule sets }, plain: { prop: the whole value is var() } } or
-// null. A rule on the element itself is the state reader's own.
+// { uses: { prop: [ '--x' ] }, values: { '--x': the value that rule sets }, plain: { prop: the whole value is var() },
+// id: that ancestor's template id, null where it has none } or null. A rule on the element itself is the state reader's own.
 /* global document */
 const findHost = ( [ finder, resolveSrc, moving, attr ] ) => {
 	const el = new Function( `return ( ${ resolveSrc } );` )()( finder );
@@ -66,13 +66,13 @@ const findHost = ( [ finder, resolveSrc, moving, attr ] ) => {
 		}
 		if ( Object.keys( values ).length ) {
 			host.setAttribute( attr, '' );
-			return { uses, plain, values };
+			return { uses, plain, values, id: host.getAttribute( 'data-dc-tpl' ) };
 		}
 	}
 	return null;
 };
 
-// The group hover look of one job, or null. render( props ): its computed values now.
+// The ancestor-driven hover look of one job, or null. render( props ): its computed values now.
 export async function inheritedLook( { page, cdp, job, resolveSrc, render } ) {
 	const hit = await page.evaluate( findHost, [ job.finder, resolveSrc, MOVING, HOST ] );
 	if ( ! hit ) {
@@ -89,7 +89,7 @@ export async function inheritedLook( { page, cdp, job, resolveSrc, render } ) {
 			return null;
 		}
 		const rendered = await render( Object.keys( declared ) );
-		return { states: [ 'hover' ], family: 'pointer', selector: ':hover (an ancestor)', tokens: [ ':hover' ], declared, rendered, read: 'entered', source: 'group' };
+		return { states: [ 'hover' ], family: 'pointer', selector: ':hover (an ancestor)', tokens: [ ':hover' ], declared, rendered, read: 'entered', ancestorDriven: { id: hit.id } };
 	} finally {
 		await cdp.send( 'CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] } );
 		await page.evaluate( ( a ) => document.querySelectorAll( `[${ a }]` ).forEach( ( e ) => e.removeAttribute( a ) ), HOST );

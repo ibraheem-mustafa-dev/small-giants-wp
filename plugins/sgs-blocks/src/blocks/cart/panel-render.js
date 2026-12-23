@@ -7,6 +7,9 @@
  * item, inline qty-edit + remove with NO redirect, subtotal + a shipping/tax
  * transparency note, and a distinct actionable empty-cart state.
  *
+ * Opening draws at once from the basket the page already holds, then reads the basket again quietly and corrects what
+ * changed. A held drawing is never left standing as final: a read that fails replaces it with the error state.
+ *
  * @package
  */
 
@@ -27,7 +30,7 @@ import { addWishlistId } from '../../shared/wishlist-store';
 import { appendAuthoredText } from '../../utils/authored-text-dom';
 import { updatePanelExtras } from './panel-extras';
 import { publishCart } from '../../shared/cart-live';
-import { initGift } from './panel-gift';
+import { initGift, GIFT_EVENT, GIFT_HEADERS } from './panel-gift';
 
 /**
  * Wire one panel instance against the Store API.
@@ -41,13 +44,15 @@ import { initGift } from './panel-gift';
  *                                                         numeric string, or '' to hide the bar.
  * @param {string}      [opts.freeDelivery.message]        The "you're %s away" message template.
  * @param {string}      [opts.freeDelivery.successMessage] The message shown once unlocked.
- * @return {Object} A `{ refresh }` controller.
+ * @param {Function}    [opts.heldCart]                    Returns the basket the page already holds, or null when it
+ *                                                         holds none or knows its reading is out of date.
+ * @return {Object} A `{ refresh, prime }` controller.
  */
-export function initPanel( panelRoot, { freeDelivery } = {} ) {
+export function initPanel( panelRoot, { freeDelivery, heldCart } = {} ) {
 	const itemsEl = panelRoot.querySelector( '[data-sgs-cart-items]' );
 
 	if ( ! itemsEl ) {
-		return { refresh: () => {} };
+		return { refresh: () => {}, prime: () => {} };
 	}
 
 	const footerEl = panelRoot.querySelector( '[data-sgs-cart-footer]' );
@@ -60,6 +65,13 @@ export function initPanel( panelRoot, { freeDelivery } = {} ) {
 	);
 	// The gift box (opt-in): shown while the basket has an item, filled from the session value the cart read returns.
 	const gift = initGift( panelRoot );
+	// The extras area (the cart block's inner blocks): server-rendered, shown while the basket has an item, never rebuilt.
+	const extrasEl = panelRoot.querySelector( '[data-sgs-cart-extras]' );
+	// A gift note block among them reads the same basket value, so this panel's own readings ask for it and pass it on.
+	const giftBlock = extrasEl?.querySelector( '.sgs-gift-order' );
+	const readHeaders = gift.headers || ( giftBlock ? GIFT_HEADERS : null );
+	// The markup of the lines as last drawn ('' is the empty state, null is neither), so an unchanged basket is not redrawn.
+	let drawnRows = null;
 	// Counts every drawing of the cart, so a cart read can tell that a newer one was drawn while it was in flight.
 	let drawn = 0;
 	// The centred empty state (opt-in): server-built markup kept in a template and copied in whenever the basket is empty.
@@ -138,10 +150,16 @@ export function initPanel( panelRoot, { freeDelivery } = {} ) {
 
 	/**
 	 * Render the empty-cart state — distinct + actionable, not a blank panel.
+	 *
+	 * @param {boolean} keep Leave it alone when it is already showing (its button may hold focus).
 	 */
-	function renderEmpty() {
+	function renderEmpty( keep ) {
 		homeAfterRows();
 		itemsEl.removeAttribute( 'aria-busy' );
+		if ( keep && '' === drawnRows ) {
+			return;
+		}
+		drawnRows = '';
 		if ( emptyTemplate ) {
 			itemsEl.replaceChildren( emptyTemplate.content.cloneNode( true ) );
 			if ( footerEl ) {
@@ -172,6 +190,17 @@ export function initPanel( panelRoot, { freeDelivery } = {} ) {
 	function renderError() {
 		homeAfterRows();
 		itemsEl.removeAttribute( 'aria-busy' );
+		drawnRows = null;
+		// A basket drawn from what the page held could be out of date: none of its figures stays on screen.
+		const countEl = panelRoot.querySelector(
+			'[data-sgs-cart-panel-count]'
+		);
+		if ( countEl ) {
+			countEl.textContent = '';
+		}
+		if ( extrasEl ) {
+			extrasEl.hidden = true;
+		}
 		itemsEl.innerHTML =
 			'<p class="sgs-cart__panel-error">' +
 			escapeHtml(
@@ -189,22 +218,27 @@ export function initPanel( panelRoot, { freeDelivery } = {} ) {
 	/**
 	 * Render a populated cart: item rows + subtotal + footer CTAs.
 	 *
-	 * @param {Object} cart The Store API cart response.
+	 * @param {Object}  cart The Store API cart response.
+	 * @param {boolean} keep Leave the lines alone when they would come out the same (focus and typed text stay).
 	 */
-	function renderItems( cart ) {
+	function renderItems( cart, keep ) {
 		itemsEl.removeAttribute( 'aria-busy' );
-		setRows(
-			cart.items
-				.map( ( item ) => itemRowHtml( item, cart.totals, itemOpts ) )
-				.join( '' )
-		);
-		itemsEl
-			.querySelectorAll( '[data-sgs-rich-remove]' )
-			.forEach( ( slot ) => {
-				appendAuthoredText( slot, itemOpts.removeLabel || 'Remove', {
-					links: false,
+		const rows = cart.items
+			.map( ( item ) => itemRowHtml( item, cart.totals, itemOpts ) )
+			.join( '' );
+		if ( ! keep || rows !== drawnRows ) {
+			drawnRows = rows;
+			setRows( rows );
+			itemsEl
+				.querySelectorAll( '[data-sgs-rich-remove]' )
+				.forEach( ( slot ) => {
+					appendAuthoredText(
+						slot,
+						itemOpts.removeLabel || 'Remove',
+						{ links: false }
+					);
 				} );
-			} );
+		}
 
 		if ( subtotalEl ) {
 			subtotalEl.textContent = formatMoney(
@@ -218,24 +252,54 @@ export function initPanel( panelRoot, { freeDelivery } = {} ) {
 	}
 
 	/**
-	 * Render the fetched cart (empty vs populated) and publish it to the page's live cart readers.
+	 * Hand the basket's gift value to a gift note block in the extras area (it listens on the document).
 	 *
 	 * @param {Object} cart The Store API cart response.
 	 */
-	function render( cart ) {
+	function passGiftOn( cart ) {
+		const stored = cart?.extensions?.sgs_gift;
+		if ( giftBlock && stored ) {
+			document.dispatchEvent(
+				new CustomEvent( GIFT_EVENT, {
+					detail: {
+						on: !! stored.on,
+						to: stored.to || '',
+						message: stored.message || '',
+						source: panelRoot,
+					},
+				} )
+			);
+		}
+	}
+
+	/**
+	 * Render a cart (empty vs populated) and publish it to the page's live cart readers.
+	 *
+	 * @param {Object}  cart       The Store API cart response.
+	 * @param {Object}  [how]      How to draw it.
+	 * @param {boolean} [how.held] The reading the page already held, not a fresh one: it is not published back, and it
+	 *                             never shows or fills the gift fields, whose value it may not carry.
+	 * @param {boolean} [how.keep] Do not redraw lines that would come out the same.
+	 */
+	function render( cart, { held = false, keep = false } = {} ) {
 		drawn += 1;
-		if (
-			! cart ||
-			! Array.isArray( cart.items ) ||
-			0 === cart.items.length
-		) {
-			renderEmpty();
+		const hasItems = Array.isArray( cart?.items ) && cart.items.length > 0;
+		if ( hasItems ) {
+			renderItems( cart, keep );
 		} else {
-			renderItems( cart );
+			renderEmpty( keep );
 		}
 		updateFreeDeliveryProgress( freeDeliveryEl, cart, freeDelivery );
 		updatePanelExtras( panelRoot, cart );
-		gift.sync( cart );
+		if ( ! held || ! hasItems ) {
+			gift.sync( cart );
+			if ( extrasEl ) {
+				extrasEl.hidden = ! hasItems;
+			}
+		}
+		if ( ! held ) {
+			passGiftOn( cart );
+		}
 		if ( upsellEl ) {
 			// The upsell row shows while the basket has lines and none of them is its product (or a variation of it).
 			const offered = Number( upsellEl.dataset.sgsCartUpsell ) || 0;
@@ -248,26 +312,79 @@ export function initPanel( panelRoot, { freeDelivery } = {} ) {
 						offered === Number( line.parent_id )
 				);
 		}
-		publishCart( cart );
+		if ( ! held ) {
+			publishCart( cart );
+		}
 	}
 
 	/**
-	 * Fetch the live cart and render it. A reply that arrives after the panel has drawn a newer cart (the shopper changed a
-	 * quantity while the read was in flight) is dropped, so an older reading never replaces a newer one.
+	 * Whether a held reading has everything the rows are drawn from.
+	 *
+	 * @param {Object} cart A cart, or null.
+	 * @return {boolean} True when it can be drawn.
+	 */
+	function canDraw( cart ) {
+		return (
+			!! cart?.totals &&
+			Array.isArray( cart.items ) &&
+			cart.items.every( ( item ) => item.prices && item.totals )
+		);
+	}
+
+	/**
+	 * Correct the drawn basket with a fresh reading, keeping the shopper's place: unchanged lines are not rebuilt, and a
+	 * rebuilt line gets its focus back.
+	 *
+	 * @param {Object} cart The Store API cart response.
+	 */
+	function correct( cart ) {
+		const focused = itemsEl.ownerDocument.activeElement;
+		const hadFocus = itemsEl.contains( focused );
+		const was = focusedQtyControl();
+		const index = lineIndex(
+			focused?.closest?.( '.sgs-cart__item' )?.dataset.key
+		);
+		render( cart, { keep: true } );
+		restoreQtyFocus( was );
+		keepFocusInPanel( cart, hadFocus, index );
+	}
+
+	/**
+	 * Draw the basket the page already holds, then fetch the live one and correct it. A reply that arrives after the panel
+	 * has drawn a newer cart (the shopper changed a quantity while the read was in flight) is dropped, so an older reading
+	 * never replaces a newer one. A failed read replaces whatever is drawn with the error state, footer and checkout hidden.
 	 */
 	async function refresh() {
-		itemsEl.setAttribute( 'aria-busy', 'true' );
+		const held = heldCart?.();
+		if ( canDraw( held ) ) {
+			render( held, { held: true, keep: true } );
+		} else {
+			itemsEl.setAttribute( 'aria-busy', 'true' );
+		}
 		const at = drawn;
 		try {
-			const cart = await fetchCart( gift.headers );
+			const cart = await fetchCart( readHeaders );
 			if ( at === drawn ) {
-				render( cart );
+				correct( cart );
 			}
 		} catch {
 			if ( at === drawn ) {
 				renderError();
 			}
 		}
+	}
+
+	// The empty state's pictures wait in a template, which fetches nothing: ask for them ahead of the first open.
+	let readyPictures = null;
+	function prime() {
+		if ( ! emptyTemplate || readyPictures || heldCart?.()?.items?.length ) {
+			return;
+		}
+		// Imported into this document (never attached), so the browser fetches them and keeps them for the drawing.
+		readyPictures = document.importNode( emptyTemplate.content, true );
+		readyPictures
+			.querySelectorAll( 'img' )
+			.forEach( ( img ) => img.setAttribute( 'loading', 'eager' ) );
 	}
 
 	/**
@@ -278,6 +395,11 @@ export function initPanel( panelRoot, { freeDelivery } = {} ) {
 	 */
 	function setBusy( busy ) {
 		itemsEl.querySelectorAll( 'input, button' ).forEach( ( el ) => {
+			// The pieces kept under the lines (gift box, extras, upsell) are never rebuilt, so one switched off here would
+			// stay off after the redraw.
+			if ( el.closest( '[data-sgs-cart-after-rows]' ) ) {
+				return;
+			}
 			// A stepper button already off at the line's limit stays off when the panel goes idle again.
 			el.disabled = busy || el.hasAttribute( 'data-at-limit' );
 		} );
@@ -471,9 +593,9 @@ export function initPanel( panelRoot, { freeDelivery } = {} ) {
 					button.dataset.nonce,
 					JSON.parse( button.dataset.addBody )
 				);
-				cart = await fetchCart( gift.headers );
+				cart = await fetchCart( readHeaders );
 			} else {
-				cart = await addCartItem( id, 1, gift.headers );
+				cart = await addCartItem( id, 1, readHeaders );
 			}
 			render( cart );
 			focusFirstLine();
@@ -544,5 +666,5 @@ export function initPanel( panelRoot, { freeDelivery } = {} ) {
 		}
 	} );
 
-	return { refresh };
+	return { refresh, prime };
 }

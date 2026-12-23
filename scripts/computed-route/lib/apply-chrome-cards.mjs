@@ -5,9 +5,8 @@
 //     a shadow already saved whole stays). The block's
 //     built-in lift switches (`builtInHoverLift`, `shadowLiftOnHover`, whichever it declares) are turned off, so the draft's lift is not added to them. A strip whose own element has no hover but whose
 //     saved root hover moves it loses that root hover: the draft's strip does not move.
-//   - arrowHover: a block with an `icon` motion part takes the draft arrow's parent-driven slide as the icon part's hover. Its source
-//     is the block's own hover (`root`), the hover group the draft drives it from when that row or card is a linked block (`group`),
-//     else none: the layer plays on the icon's own hover.
+//   - arrowHover: a block with an `icon` motion part takes the draft arrow's parent-driven slide as the icon part's hover. Which
+//     element's hover sets it off, and the `hoverAsCard` a card needs to be listened to, are lib/hover-driver.mjs's decision.
 // The part, the shadow attributes and the built-in lift switch are found in the framework DB (block_attributes, motion_targets).
 import { elementMotion } from './fill-motion-element.mjs';
 import { motionTools } from './apply-family-statemotion.mjs';
@@ -17,6 +16,8 @@ import { hoverTo, settle } from './apply-chrome-records.mjs';
 import { recordsFor, stateLook, siblingTpl } from './apply-records.mjs';
 import { itemsPartOf } from './apply-motion-items.mjs';
 import { hoverShadowWrites } from './shadow-setting.mjs';
+import { hoverDriver, isAncestorDriven, savedChain, statedDrivers, withHoverSource } from './hover-driver.mjs';
+import { attrRow } from './db.mjs';
 
 // One shadow with one colour; a list of shadows, or a shadow with an inset or a second colour, has no single hover shadow setting.
 export const singleShadow = ( v ) => ! /,(?![^(]*\))/.test( String( v ) ) && ! /inset/i.test( String( v ) ) && ( String( v ).match( /rgba?\(|hsla?\(|#[0-9a-f]{3,8}/gi ) || [] ).length <= 1;
@@ -45,7 +46,7 @@ function attrRows( db, block, sql, ...args ) {
 // The motion document with `part` holding `hover`, validated; the op's write or a no-setting reason.
 function partWrite( { ctx, part, hover, prop, why, record, extra = [], source = null, dropRootHover = false } ) {
 	const { schema } = motionTools( ctx.db, ctx.rawSnapshot );
-	const layer = source ? { ...hover, state: { ...hover.state, source } } : hover;
+	const layer = source ? { ...hover, state: withHoverSource( hover.state, source ) } : hover;
 	const doc = structuredClone( ctx.saved.sgsMotion ?? { v: 1, elements: {} } );
 	doc.elements = { ...( doc.elements || {} ), [ part ]: { ...( doc.elements?.[ part ] || {} ), hover: layer } };
 	if ( dropRootHover && doc.elements.root ) {
@@ -113,7 +114,7 @@ export function arrowHover( ctx ) {
 	if ( ! mdb.targetsOf( block ).some( ( t ) => 'icon' === t.target ) ) {
 		return [];
 	}
-	const records = hoverRecords( ctx, spanAfter( ctx ) ).filter( ( r ) => /arrowIcon/.test( r.element?.description ?? '' ) && /parent-driven/.test( r.trigger?.detail ?? '' ) && hoverTo( [ r ], 'transform' ) );
+	const records = hoverRecords( ctx, spanAfter( ctx ) ).filter( ( r ) => /arrowIcon/.test( r.element?.description ?? '' ) && isAncestorDriven( r ) && hoverTo( [ r ], 'transform' ) );
 	if ( ! records.length ) {
 		return [];
 	}
@@ -121,19 +122,23 @@ export function arrowHover( ctx ) {
 	if ( ! m.element.hover ) {
 		return [ { status: 'no-setting', prop: 'icon hover', state: 'hover', why: m.unmapped.map( ( u ) => u.reason ).join( '; ' ) || 'no hover layer came from the arrow record' } ];
 	}
-	const { source, how } = arrowSource( ctx, records[ 0 ] );
-	return partWrite( { ctx, part: 'icon', hover: m.element.hover, source, prop: 'icon hover', why: `${ target.tpl } the arrow slides with ${ how } (${ records[ 0 ].id })`, record: records[ 0 ].id } );
+	const driver = arrowDriver( ctx, records[ 0 ] );
+	const how = driver.unplaced ? `the icon's own hover (${ driver.why })` : driver.why;
+	const items = partWrite( { ctx, part: 'icon', hover: m.element.hover, source: driver.source, prop: 'icon hover', why: `${ target.tpl } the arrow slides with ${ how } (${ records[ 0 ].id })`, record: records[ 0 ].id } );
+	if ( driver.makeCard && items.some( ( i ) => 'no-setting' !== i.status ) ) {
+		const { ref, block: card } = driver.host;
+		items.push( { status: 'op', prop: 'hover group', state: 'hover', ref, block: card, record: records[ 0 ].id, why: `${ ref } drives the hover of ${ target.ref }, so it is made a hover group (${ records[ 0 ].id })`, writes: [ { attr: 'hoverAsCard', value: true } ], checks: [] } );
+	}
+	return items;
 }
 
-// What drives a parent-driven arrow slide (`--ax set by :hover on tpl N`): the hover source the icon's layer takes (Spec 38A §6.2).
-// The block itself hovered is `root`; a row or card that is a live block carrying a whole-block link (a hover group) is `group`;
-// anything else has no host the layer can listen to, so the layer plays on the icon's own hover (no source).
-function arrowSource( ctx, record ) {
-	const driver = Number( /set by :hover on tpl (\d+)/.exec( record.trigger?.detail ?? '' )?.[ 1 ] ?? NaN );
-	if ( driver === idOf( ctx.target.tpl ) ) {
-		return { source: 'root', how: 'the block\'s own hover' };
-	}
-	const host = ( ctx.surface?.pairs ?? [] ).find( ( p ) => ! p.slot && idOf( p.tpl ) === driver );
-	const attrs = host ? ctx.all?.blocks?.[ host.ref ]?.attrs : null;
-	return attrs?.sgsBlockLink || attrs?.sgsBlockLinkAuto ? { source: 'group', how: 'its row or card' } : { source: null, how: 'the icon\'s own hover (no hover group holds the row or card the draft drives it from)' };
+// Which element's hover sets off a parent-driven arrow slide (lib/hover-driver.mjs), from the saved blocks.
+function arrowDriver( { db, block, target, surface, all }, record ) {
+	return hoverDriver( {
+		stated: statedDrivers( [ record ] ),
+		chain: savedChain( { ref: target.ref, tpl: target.tpl, pairs: surface?.pairs, blocks: all?.blocks } ),
+		part: 'icon',
+		isItemHost: Boolean( itemsPartOf( db, block ) ),
+		canHoverAsCard: ( name ) => Boolean( attrRow( db, name, 'hoverAsCard' ) ),
+	} );
 }

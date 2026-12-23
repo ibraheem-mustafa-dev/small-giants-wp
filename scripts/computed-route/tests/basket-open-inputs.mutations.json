@@ -127,8 +127,8 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"propsFrom\": { \"font-weight\": \"itemQtyNumber\" },",
-		"replace": "",
+		"find": "\"propsFrom\": { \"font-weight\": \"itemQtyNumber\" },\n\t\t\t\t\t\"from\": \"lines\",",
+		"replace": "\"from\": \"lines\",",
 		"why": "the stepper names no number"
 	},
 	{

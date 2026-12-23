@@ -45,6 +45,8 @@ defined( 'ABSPATH' ) || exit;
 // data callback runs inside a Store API response where a missing function
 // would fatal the whole cart rather than one line.
 require_once __DIR__ . '/helpers-brand-logo.php';
+// The pop-up address the buy box gives a product's linked flow (sgs_buybox_linked_flow_modal_anchor).
+require_once __DIR__ . '/buybox-linked-flow.php';
 
 /**
  * The brand name and logo for one cart line, from the framework's shared
@@ -84,10 +86,37 @@ function sgs_cart_item_has_choice_flow( $cart_item ) {
 }
 
 /**
+ * Where the bag's "add options" link leads (Spec 43 FR-43-31): the line's own product page with its colour and size, naming
+ * the line (`sgs_line`, so finishing the flow replaces it) and the flow's pop-up (`#…`, so the flow opens over the page).
+ * '' when the line has no flow left to finish, or its product has no page on this site.
+ *
+ * @param array $cart_item A WooCommerce cart item.
+ * @return string
+ */
+function sgs_cart_item_configure_url( $cart_item ) {
+	$product = $cart_item['data'] ?? null;
+	$key     = (string) ( $cart_item['key'] ?? '' );
+	if ( '' === $key || ! is_object( $product ) || ! sgs_cart_item_has_choice_flow( $cart_item ) ) {
+		return '';
+	}
+	$permalink = (string) $product->get_permalink( $cart_item );
+	$host      = (string) wp_parse_url( $permalink, PHP_URL_HOST );
+	if ( '' === $permalink || ( '' !== $host && wp_parse_url( home_url(), PHP_URL_HOST ) !== $host ) ) {
+		return '';
+	}
+	$slug = (string) get_post_meta( absint( $cart_item['product_id'] ?? 0 ), '_sgs_choice_flow', true );
+	$flow = \SGS\Blocks\Sgs_Block_CPTs::resolve_choice_flow( $slug );
+	if ( null === $flow ) {
+		return '';
+	}
+	return esc_url_raw( add_query_arg( 'sgs_line', rawurlencode( $key ), $permalink ) . '#' . sgs_buybox_linked_flow_modal_anchor( $flow->post_name ) );
+}
+
+/**
  * All of this framework's extension data for one cart line.
  *
  * @param array $cart_item A WooCommerce cart item.
- * @return array{brand:string,brandLogo:array,lineSummary:array<int,string>,hasLenses:bool,hasChoiceFlow:bool}
+ * @return array{brand:string,brandLogo:array,lineSummary:array<int,string>,hasLenses:bool,hasChoiceFlow:bool,configureUrl:string}
  */
 function sgs_cart_item_extension_data( $cart_item ) {
 	$cart_item = is_array( $cart_item ) ? $cart_item : array();
@@ -109,6 +138,7 @@ function sgs_cart_item_extension_data( $cart_item ) {
 		'lineSummary'   => $has_builder ? \SGS\Blocks\sgs_cart_line_summary_for_cart_item( $cart_item ) : array(),
 		'hasLenses'     => $has_builder && \SGS\Blocks\sgs_cart_line_summary_has_addons( $cart_item ),
 		'hasChoiceFlow' => sgs_cart_item_has_choice_flow( $cart_item ),
+		'configureUrl'  => sgs_cart_item_configure_url( $cart_item ),
 	);
 }
 
@@ -155,6 +185,11 @@ function sgs_register_cart_item_extensions() {
 					'hasChoiceFlow' => array(
 						'description' => __( 'Whether the product on this line links a published choice flow.', 'sgs-blocks' ),
 						'type'        => 'boolean',
+						'readonly'    => true,
+					),
+					'configureUrl'  => array(
+						'description' => __( 'The link that opens this line\'s choice flow and replaces the line when it is finished, or empty.', 'sgs-blocks' ),
+						'type'        => 'string',
 						'readonly'    => true,
 					),
 				);

@@ -194,10 +194,15 @@ test( 'MUST FAIL: the empty basket\'s button is padded to the draft\'s height, a
 
 test( 'MUST FAIL: the stepper\'s weight is read from its number, as its locator names', () => {
 	const parts = Object.values( locators ).find( ( g ) => g.parts?.panelCloseIcon ).parts;
-	assert.deepEqual( parts.itemQty.propsFrom, { 'font-weight': 'itemQtyNumber' } );
-	const reads = { itemQty: inst( 'div', { 'font-weight': '400' } ), itemQtyNumber: inst( 'span', { 'font-weight': '700' } ) };
-	assert.equal( lookOf( [ 'itemQtyFontWeight' ], { itemQty: parts.itemQty }, reads ).itemQtyFontWeight, '700' );
-	assert.equal( lookOf( [ 'itemQtyFontWeight' ], { itemQty: parts.itemQty }, { itemQty: reads.itemQty } ).itemQtyFontWeight, '400', 'no number read: the part\'s own (negative control)' );
+	// The database files the stepper's typography under one of its two names; either reads the weight the same way.
+	const names = [ 'itemQty', 'item-stepper' ];
+	for ( const name of names ) {
+		assert.deepEqual( parts[ name ].propsFrom, { 'font-weight': 'itemQtyNumber' }, name );
+	}
+	const both = Object.fromEntries( names.map( ( name ) => [ name, parts[ name ] ] ) );
+	const own = Object.fromEntries( names.map( ( name ) => [ name, inst( 'div', { 'font-weight': '400' } ) ] ) );
+	assert.equal( lookOf( [ 'itemQtyFontWeight' ], both, { ...own, itemQtyNumber: inst( 'span', { 'font-weight': '700' } ) } ).itemQtyFontWeight, '700' );
+	assert.equal( lookOf( [ 'itemQtyFontWeight' ], both, own ).itemQtyFontWeight, '400', 'no number read: the part\'s own (negative control)' );
 	for ( const name of [ 'freeDeliveryText', 'itemDetail', 'itemRemove' ] ) {
 		assert.ok( parts[ name ].keepInitial.includes( 'line-height' ), `${ name } reads a normal line height as a ratio` );
 	}

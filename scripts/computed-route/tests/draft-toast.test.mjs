@@ -1,11 +1,9 @@
 // The draft's add-to-bag message into the site's toast tokens and words (lib/draft-toast.mjs, EC-027). Pure mapper tests on planted
-// reads, then the in-page read on a planted draft component (a `#dc-root` whose React fiber holds a logic instance with an add handler).
+// reads. The read of the message in a page, by pressing the draft's add button, is tested in tests/draft-add-press.test.mjs.
 // Run: SGS_NO_SITE=1 node --test tests/draft-toast.test.mjs (from scripts/computed-route)
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import test, { after, before } from 'node:test';
-import { addHandlerPatterns, readToastInPage, TOAST_PROPS, toastTokens } from '../lib/draft-toast.mjs';
-import { loadChromium } from '../lib/fill-read.mjs';
+import test from 'node:test';
+import { toastTokens } from '../lib/draft-toast.mjs';
 
 const SNAPSHOT = { palette: [ { slug: 'ink', colour: { r: 20, g: 20, b: 20, a: 1 } }, { slug: 'paper', colour: { r: 250, g: 248, b: 245, a: 1 } } ] };
 const read = ( over = {} ) => ( {
@@ -15,13 +13,6 @@ const read = ( over = {} ) => ( {
 	action: { color: 'rgb(250, 248, 245)', 'font-size': '13px', 'border-bottom-width': '1px', 'border-bottom-style': 'solid', 'border-bottom-color': 'rgba(250, 248, 245, 0.6)', 'text-decoration-line': 'none' },
 	icon: { 'background-color': 'rgb(156, 139, 120)', color: 'rgb(250, 248, 245)', 'border-top-left-radius': '50%', width: '22px' },
 	...over,
-} );
-
-test( 'the handler patterns are the skeleton decisions\' own', () => {
-	const patterns = addHandlerPatterns();
-	assert.ok( patterns.length >= 1 );
-	assert.ok( patterns.some( ( p ) => new RegExp( p ).test( 'addToBag' ) ) );
-	assert.ok( ! patterns.some( ( p ) => new RegExp( p ).test( 'toast' ) ), 'a toast method is not an add handler' );
 } );
 
 test( 'MUST FAIL: the message\'s look becomes toast tokens and its words the addedToBag key', () => {
@@ -61,52 +52,4 @@ test( 'negative control: no message, or a part the draft does not draw, writes n
 	assert.equal( toastTokens( { read: read(), snapshot: null } ).tokens.background, '#141414', 'no snapshot: a literal' );
 	assert.equal( toastTokens( { read: read( { box: { ...read().box, 'box-shadow': 'none' } } ), snapshot: SNAPSHOT } ).tokens.shadow, 'none' );
 	assert.equal( toastTokens( { read: read( { box: { ...read().box, 'padding-top': '10px', 'padding-bottom': '20px' } } ), snapshot: SNAPSHOT } ).tokens.padding, '10px 22px 20px 22px' );
-} );
-
-let browser;
-let page;
-before( async () => {
-	const { chromium } = await loadChromium();
-	browser = await chromium.launch( { headless: true } );
-	page = await ( await browser.newContext( { viewport: { width: 1200, height: 800 } } ) ).newPage();
-} );
-after( async () => {
-	await browser?.close();
-} );
-
-const PLANT = ( handler ) => `<!doctype html><body><div id="dc-root"></div><script>( () => {
-const logic = { state: { bag: [] }, toast() {}, ${ handler } };
-document.getElementById( 'dc-root' )[ '__reactContainer$x' ] = { stateNode: null, child: { stateNode: { logic } } };
-} )();</script></body>`;
-const SHOW = `const d = document.createElement( 'div' ); d.setAttribute( 'role', 'status' ); d.style.cssText = 'position:fixed;bottom:10px;left:10px;background:#141414;color:#faf8f5;padding:14px 22px;column-gap:16px;display:flex'; d.innerHTML = '<span>Added to bag</span><button style="border:0;border-bottom:1px solid #faf8f5">View bag</button>'; document.body.appendChild( d );`;
-
-test( 'MUST FAIL: the in-page read performs the add handler and reads the status element that appears', async () => {
-	await page.setContent( PLANT( `addToBag( p ) { if ( ! p || null == p.id ) throw new Error( 'no product' ); ${ SHOW } }` ) );
-	const out = await page.evaluate( readToastInPage, { patterns: addHandlerPatterns(), props: TOAST_PROPS } );
-	assert.equal( out.found, true );
-	assert.equal( out.called, 'addToBag' );
-	assert.equal( out.read.words, 'Added to bag' );
-	assert.equal( out.read.actionText, 'View bag' );
-	assert.equal( out.read.box[ 'background-color' ], 'rgb(20, 20, 20)' );
-	assert.equal( out.read.action[ 'border-bottom-width' ], '1px' );
-} );
-
-test( 'negative control: a draft with no add handler, or one that shows no status element, reads nothing and says why', async () => {
-	await page.setContent( PLANT( 'noop() {}' ) );
-	assert.equal( ( await page.evaluate( readToastInPage, { patterns: addHandlerPatterns(), props: TOAST_PROPS } ) ).found, false );
-	await page.setContent( PLANT( 'addToBag() {}' ) );
-	const quiet = await page.evaluate( readToastInPage, { patterns: addHandlerPatterns(), props: TOAST_PROPS } );
-	assert.equal( quiet.found, false );
-	assert.match( quiet.why, /showed no fixed status element/ );
-	await page.setContent( '<!doctype html><body><p>no draft component</p></body>' );
-	assert.match( ( await page.evaluate( readToastInPage, { patterns: addHandlerPatterns(), props: TOAST_PROPS } ) ).why, /no component instance/ );
-} );
-
-test( 'MUST FAIL: the handler is tried with each argument shape, and a status element already on screen is not the toast', async () => {
-	await page.setContent( PLANT( `addToBag( p ) { if ( ! p || 0 !== p.id ) return; ${ SHOW } }` ) );
-	const out = await page.evaluate( readToastInPage, { patterns: addHandlerPatterns(), props: TOAST_PROPS } );
-	assert.equal( out.found, true, 'the second shape shows the message' );
-	await page.setContent( PLANT( `addToBag( p ) { ${ SHOW } }` ).replace( '<div id="dc-root"></div>', '<div id="dc-root"></div><div role="status" style="position:fixed;top:0;left:0">Cookie notice</div>' ) );
-	const again = await page.evaluate( readToastInPage, { patterns: addHandlerPatterns(), props: TOAST_PROPS } );
-	assert.equal( again.read.words, 'Added to bag', 'the notice that was there before is not read' );
 } );

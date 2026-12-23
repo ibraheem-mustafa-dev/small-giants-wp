@@ -10,6 +10,7 @@ import { iconHoverColour } from './apply-chrome-iconcolour.mjs';
 import { closeIconSize } from './apply-chrome-closeicon.mjs';
 import { menuIntent } from './apply-intent.mjs';
 import { menuPanelGap } from './apply-panel-gap.mjs';
+import { drivenBy, isAncestorDriven, isOwnStyleHover, namedDrivers } from './hover-driver.mjs';
 import { constantLength, relativeLength } from './apply-lengths.mjs';
 
 const TIER = { [ TIER_WIDTHS[ 0 ] ]: 'desktop', [ TIER_WIDTHS[ 1 ] ]: 'tablet', [ TIER_WIDTHS[ 2 ] ]: 'mobile' };
@@ -151,9 +152,8 @@ export const burgerBars = ( { target, recordsIndex } ) => {
 	const out = new Map();
 	for ( const list of recordsIndex.values() ) {
 		for ( const r of list ) {
-			const parent = /set by :hover on tpl (\d+)/.exec( r.trigger?.detail ?? '' )?.[ 1 ];
 			const id = [].concat( r.element?.template_tpl_id ?? [] )[ 0 ];
-			if ( parent && reach.has( Number( parent ) ) && 'width' === stateLook( r )?.looks[ 0 ]?.property && id ) {
+			if ( namedDrivers( r ).some( ( parent ) => reach.has( parent ) ) && 'width' === stateLook( r )?.looks[ 0 ]?.property && id ) {
 				out.set( id, { key: `${ target.key ?? target.ref }~${ id }`, tpl: `Root/${ id }#0` } );
 			}
 		}
@@ -258,8 +258,8 @@ function timelineRail( ctx ) {
 function timelineDate( ctx ) {
 	const { saved, target, snapshot } = ctx;
 	const records = recordsOf( ctx, 'reach' ).filter( ( r ) => 'hover' === r.trigger?.type );
-	const own = records.filter( ( r ) => /style-hover/.test( r.trigger?.detail ?? '' ) );
-	if ( ! own.length || records.some( ( r ) => /parent-driven/.test( r.trigger?.detail ?? '' ) ) ) {
+	const own = records.filter( isOwnStyleHover );
+	if ( ! own.length || records.some( isAncestorDriven ) ) {
 		return [];
 	}
 	const out = [ settle( { prop: 'dateHoverTrigger', why: `${ target.tpl } the date circle repaints on its own hover (${ own[ 0 ].id })`, saved, writes: [ { attr: 'dateHoverTrigger', value: 'date' } ], record: own[ 0 ].id, state: 'hover' } ) ];
@@ -327,9 +327,8 @@ function processSteps( ctx ) {
 		out.push( settle( { prop: 'connectorLine', why: `${ target.tpl } draws one ${ line.styles.height } connector line`, saved, writes } ), ...lengths.gaps );
 	}
 	const records = recordsOf( ctx, 'reach' ).filter( ( r ) => 'hover' === r.trigger?.type );
-	const own = records.filter( ( r ) => /style-hover/.test( r.trigger?.detail ?? '' ) );
-	const parent = records.filter( ( r ) => /parent-driven/.test( r.trigger?.detail ?? '' ) );
-	if ( own.length && ! parent.length ) {
+	const own = records.filter( isOwnStyleHover );
+	if ( own.length && ! records.some( isAncestorDriven ) ) {
 		out.push( settle( { prop: 'numberHoverTrigger', why: `${ target.tpl } the badge repaints on its own hover (${ own[ 0 ].id })`, saved, writes: [ { attr: 'numberHoverTrigger', value: 'number' } ], record: own[ 0 ].id, state: 'hover' } ) );
 	}
 	out.push( ...numberHover( ctx ) );
@@ -360,7 +359,7 @@ function cursorField( { saved, target, recordsIndex } ) {
 		return [];
 	}
 	const id = /\/(\d+)#/.exec( target.tpl )?.[ 1 ];
-	const circle = [ ...recordsIndex.values() ].flat().find( ( r ) => new RegExp( 'set by :hover on tpl ' + id + String.raw`(?!\d)` ).test( r.trigger?.detail ?? '' ) && ( r.properties || [] ).some( ( p ) => 'clip-path' === p.property && /^circle\(/.test( p.to ?? '' ) ) );
+	const circle = [ ...recordsIndex.values() ].flat().find( ( r ) => drivenBy( r, id ) && ( r.properties || [] ).some( ( p ) => 'clip-path' === p.property && /^circle\(/.test( p.to ?? '' ) ) );
 	if ( ! circle ) {
 		return [];
 	}

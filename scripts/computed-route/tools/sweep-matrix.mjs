@@ -9,7 +9,10 @@
 // The comparison engine is tools/clone-ledger.mjs, looped by tools/ledger-run-all.mjs, which this runs twice: once at the fixed widths (and 1 px either
 // side of every draft flip) in every state (rest or open, the walker's states, the surface's expanders opened, scrolled, hover, focus, active, the entrances
 // sampled), once at the flip widths in the first state. --reuse reads the ledgers already under <out>/ledger and <out>/flips; --no-run is --reuse that fails
-// when they are not there. Writes <out>/matrix.json and <out>/MATRIX.md. Exit 0, or with --check 1 when any cell is missing, 2 usage.
+// when they are not there. Writes <out>/matrix.json and <out>/MATRIX.md: both are replaced as the sweep starts by ones marked NOT COMPLETE (the last complete
+// pair kept as *.previous.*), so a sweep that stops partway says so. tools/act-check.mjs (what a press and a scroll do, what a control paints, the declared line
+// widths) runs with it where a site header is read, and its rows are differences too. Exit 0; with --check 1 when a cell is missing or a difference is not on the client's accepted list
+// (lib/sweep-verdict.mjs), 2 usage.
 // Reads only: the site is viewed, never written (the ledger's own rule).
 import fs from 'fs';
 import path from 'path';
@@ -24,6 +27,8 @@ import { templateKeyOf } from '../lib/fact-key.mjs';
 import { draftFlips, handledBy, flipReadWidths, surfaceScIfKeys } from '../lib/sweep-breakpoints.mjs';
 import { BASE_WIDTHS, sweepWidths, missingFamilies, VOCABULARY_FAMILIES, stateCells, vocabularyRows, flipCells, motionCells, propertyCells, missingCells, matrixMarkdown, statusEvidence, conditionShown, surfacesWithoutLedger, staleBuild, copyLevel } from '../lib/sweep-matrix.mjs';
 import { visibleCells, visibleRows, rankLedgerRows } from '../lib/sweep-visible.mjs';
+import { motionRows, splitAccepted, verdict } from '../lib/sweep-verdict.mjs';
+import { beginSweep, setAsideLedgers } from '../lib/sweep-files.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const argv = process.argv.slice( 2 );
@@ -64,6 +69,8 @@ if ( ! named.length || unknown.length ) {
 	console.error( `the group has ${ named.length ? '' : 'no surfaces; ' }${ unknown.length ? `surfaces with no manifest entry: ${ unknown.join( ', ' ) }` : '' }` );
 	process.exit( 2 );
 }
+// From here the folder holds an unfinished sweep until the last line writes the result over the marker.
+beginSweep( out, `${ client } ${ group ?? named.join( ' ' ) }` );
 // A surface the route has not built on this copy (no skeleton inventory) is not read, and is one missing cell naming it: the sweep builds nothing.
 const notBuilt = named.filter( ( s ) => ! fs.existsSync( path.join( records, 'skeleton', `${ s }.inventory.json` ) ) );
 const surfaces = named.filter( ( s ) => ! notBuilt.includes( s ) );
@@ -163,7 +170,15 @@ const versions = drawers.length ? surfaces.filter( ( s ) => manifest[ s ].versio
 const heldBy = () => Object.fromEntries( versions.map( ( s ) => [ s, copyLevel( manifest[ s ].versionOf, drawers.map( ( d ) => ( { surface: d, ledger: maybe( path.join( mainDir, d, 'ledger.json' ) ) } ) ) ) ] ).filter( ( [ , held ] ) => held ) );
 const own = surfaces.filter( ( s ) => ! versions.includes( s ) );
 const have = ( dir ) => surfaces.every( ( s ) => heldBy()[ s ] || readable( path.join( dir, s, 'ledger.json' ) ) );
+const actDir = path.join( out, 'act' );
+// A sweep that reads a site header also reads what only doing shows (tools/act-check.mjs); its own verdict is not read (its rows are, below).
+const acts = surfaces.some( ( s ) => String( manifest[ s ]?.tree ?? '' ).startsWith( 'trees/sgs_header/' ) );
+const actRun = () => new Promise( ( resolve ) => {
+	const p = spawn( process.execPath, [ path.join( HERE, 'act-check.mjs' ), client, '--site', site, '--records', records, '--out', actDir ], { stdio: [ 'ignore', 'inherit', 'inherit' ] } );
+	p.on( 'close', resolve );
+} );
 if ( ! argv.includes( '--reuse' ) && ! argv.includes( '--no-run' ) ) {
+	setAsideLedgers( [ mainDir, flipDir, actDir ], surfaces );
 	const mainArgs = [ '--widths', baseWidths.join( ',' ), '--focus-active', '--expand', '--scrolled', '--motion', '--cart', '--visible', ...basketArgs ];
 	const flipArgs = [ '--widths', flipWidths.join( ',' ), '--states', 'rest,open', '--no-hover', '--visible', ...basketArgs, ...( bracketed.length ? [ '--bisect', bracketed.map( ( r ) => r.join( '-' ) ).join( ',' ) ] : [] ) ];
 	const both = ( these ) => Promise.all( [ runAll( mainDir, mainArgs, these ), ...( flipWidths.length ? [ runAll( flipDir, flipArgs, these ) ] : [] ) ] );
@@ -171,6 +186,8 @@ if ( ! argv.includes( '--reuse' ) && ! argv.includes( '--no-run' ) ) {
 	said( await both( own ) );
 	const loose = versions.filter( ( s ) => ! heldBy()[ s ] );
 	loose.length && said( await both( loose ) );
+	// Alone, after the ledgers: its timings are read on a quiet machine and no more than two browsers read the site at once.
+	acts && await actRun();
 } else if ( argv.includes( '--no-run' ) && ! have( mainDir ) ) {
 	console.error( `--no-run: no ledgers under ${ mainDir }` );
 	process.exit( 2 );
@@ -183,7 +200,7 @@ const stateSummary = [];
 const vocabulary = {};
 const reasons = loadReasons();
 // What a person reads first (lib/sweep-visible.mjs): the visible differences, then the rows a rule or a ruling keeps apart.
-const reading = { noticed: [], hover: [], technical: [], accepted: [], rest: {} };
+const reading = { noticed: [], hover: [], technical: [], accepted: [], motion: [], rest: {} };
 const surfaceCell = ( surface, key, status, reason ) => cells.push( { surface, axis: 'surface', key, status, ...( reason ? { reason } : {} ) } );
 const held = heldBy();
 for ( const s of surfaces ) {
@@ -219,6 +236,7 @@ for ( const s of surfaces ) {
 	reading.hover.push( ...ranked.hover.map( ( r ) => ( { ...r, surface: s } ) ) );
 	reading.accepted.push( ...ranked.accepted.map( ( r ) => ( { ...r, surface: s } ) ) );
 	reading.rest[ s ] = ranked.rest.length;
+	reading.motion.push( ...motionRows( s, ledger ) );
 	const overlay = 'open' === ledger.reads?.[ 0 ]?.state;
 	cells.push( ...stateCells( s, ledger, widths.filter( ( w ) => baseWidths.includes( w ) ) ) );
 	// A state the surface's own list (surfaces.json `states`, the state map of FR-48-13) names and no read of this sweep reaches.
@@ -328,10 +346,23 @@ for ( const l of staleLines ) {
 for ( const s of notBuilt ) {
 	surfaceCell( s, 'built', 'missing', 'the surface has no skeleton inventory on this copy: the route has not built it, so nothing of it was read' );
 }
-const matrix = { client, group: group ?? named.join( ' ' ), surfaces, notBuilt, site, widths, baseWidths, flipWidths, generated: new Date().toISOString(), breakpoints, surfaceRows, stateSummary, vocabulary, reading, cells };
+// The press, scroll, paint and line rows (tools/act-check.mjs).
+if ( acts ) {
+	const act = maybe( path.join( actDir, 'act.json' ) );
+	if ( ! act || ! act.complete ) {
+		surfaceCell( 'header', 'press, scroll, paint and lines', 'missing', `tools/act-check.mjs left no complete result at ${ path.join( actDir, 'act.json' ) }` );
+	} else {
+		reading.motion.push( ...act.rows );
+		act.unread.forEach( ( u ) => surfaceCell( 'header', `${ u.part } @ ${ u.width }`, 'missing', u.reason ) );
+		surfaceCell( 'header', 'press, scroll, paint and lines', 'read' );
+	}
+}
+const judged = splitAccepted( reading, divergences );
+const result = verdict( judged, missingCells( cells ).length );
+const matrix = { complete: true, client, group: group ?? named.join( ' ' ), surfaces, notBuilt, site, widths, baseWidths, flipWidths, generated: new Date().toISOString(), breakpoints, surfaceRows, stateSummary, vocabulary, reading: judged, verdict: result, cells };
 fs.mkdirSync( out, { recursive: true } );
 fs.writeFileSync( path.join( out, 'matrix.json' ), JSON.stringify( matrix, null, 1 ) );
 fs.writeFileSync( path.join( out, 'MATRIX.md' ), matrixMarkdown( matrix ) );
-const miss = missingCells( cells );
-console.log( `${ client } ${ matrix.group }: ${ cells.length } cells, ${ miss.length } missing; ${ path.join( out, 'MATRIX.md' ) }` );
-process.exit( argv.includes( '--check' ) && miss.length ? 1 : 0 );
+console.log( `${ client } ${ matrix.group }: ${ cells.length } cells, ${ result.missing } missing, ${ result.open } differences; ${ path.join( out, 'MATRIX.md' ) }` );
+console.log( result.line );
+process.exit( argv.includes( '--check' ) && ! result.passed ? 1 : 0 );

@@ -2632,6 +2632,66 @@ def _load_element_layers(block_dir: Path) -> dict[str, str]:
     }
 
 
+def _load_element_classes(block_dir: Path) -> dict[str, str]:
+    """{element_key: BEM element class} for every manifest element whose `selector` ends at that one class
+    (`.sgs-<block>__<class>`, with or without a `--modifier`, alone or as the last step of a descendant selector).
+    A listed selector (with a comma) names no one class."""
+    bj_path = block_dir / "block.json"
+    if not bj_path.exists():
+        return {}
+    try:
+        data = json.loads(bj_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    elements = ((data.get("supports") or {}).get("sgs", {}) or {}).get("elements")
+    if not isinstance(elements, dict):
+        return {}
+    one = re.compile(r"\.sgs-" + re.escape(block_dir.name) + r"__([a-z0-9-]+?)(?:--[a-z0-9-]+)?")
+    found = {}
+    for key, element in elements.items():
+        selector = str(element.get("selector") or "").strip() if isinstance(element, dict) else ""
+        match = one.fullmatch(selector.split()[-1]) if selector and "," not in selector else None
+        if match:
+            found[key] = match.group(1)
+    return found
+
+
+_TYPOGRAPHY_MEMBERS = (
+    "FontSize", "FontFamily", "FontWeight", "FontStyle",
+    "LineHeight", "LetterSpacing", "TextTransform", "TextDecoration",
+)
+
+
+def _one_part_per_family(entries: "list[dict]", overrides: dict, classes_by_block: dict) -> int:
+    """File a typography family whose resting settings came out under two names of ONE element (the manifest element's
+    own name, from the block's declaration, and the BEM class its selector ends at, from the rendered rule) under one:
+    the class name, which the route's part locators and data are keyed by, or the manifest's where an override pins a
+    member to it. Names that are not one element's two names are left (the typography gate reports them). Returns the
+    number of settings renamed."""
+    merged = {(e["slug"], e["attr"]): {**e["fields"], **overrides.get((e["slug"], e["attr"]), {})} for e in entries}
+    by_key = {(e["slug"], e["attr"]): e["fields"] for e in entries}
+    families: dict[tuple, list[tuple]] = defaultdict(list)
+    for (slug, attr), fields in merged.items():
+        if not fields.get("css_property") or fields.get("css_state"):
+            continue
+        for member in _TYPOGRAPHY_MEMBERS:
+            if attr.endswith(member):
+                families[(slug, attr[: -len(member)])].append((slug, attr))
+    renamed = 0
+    for (slug, _prefix), members in sorted(families.items()):
+        names = {merged[m].get("css_element") for m in members}
+        for key, cls in sorted((classes_by_block.get(slug) or {}).items()):
+            if key == cls or key not in names or cls not in names:
+                continue
+            pinned = any(overrides.get(m, {}).get("css_element") == key for m in members)
+            keep, drop = (key, cls) if pinned else (cls, key)
+            for m in members:
+                if merged[m].get("css_element") == drop and "css_element" not in overrides.get(m, {}):
+                    by_key[m]["css_element"] = merged[m]["css_element"] = keep
+                    renamed += 1
+    return renamed
+
+
 def _load_root_element(block_dir: Path) -> "str | None":
     """The manifest element key marked `isWrapper: true` — the block's OWN root/outer
     element (2026-07-23). Used to gate the block-private structural css_layer fallback
@@ -2949,6 +3009,7 @@ def extract_css_property_and_layer() -> dict:
     unresolved_reasons: dict[tuple[str, str], str] = {}
     manifest_by_block: dict[str, dict[str, dict[str, "str | None"]]] = {}
     elem_layer_by_block: dict[str, dict[str, str]] = {}
+    elem_class_by_block: dict[str, dict[str, str]] = {}
     root_elem_by_block: dict[str, "str | None"] = {}
 
     import php_include_graph
@@ -3173,6 +3234,7 @@ def extract_css_property_and_layer() -> dict:
         block_attr_names = attrs_by_block.get(slug, set())
         manifest_by_block[slug] = _load_element_manifest_reverse(block_dir, block_attr_names)
         elem_layer_by_block[slug] = _load_element_layers(block_dir)
+        elem_class_by_block[slug] = _load_element_classes(block_dir)
         root_elem_by_block[slug] = _load_root_element(block_dir)
 
         if not php_path.exists() or not css_path.exists():
@@ -3616,6 +3678,8 @@ def extract_css_property_and_layer() -> dict:
         classification_entries, attrs_by_block, {(x["slug"], x["attr"]) for x in _slot_eviction_log},
         _load_override_fields(),
     )
+
+    _one_part_per_family(classification_entries, _load_override_fields(), elem_class_by_block)
 
     # Strip the internal bookkeeping key from every entry before it reaches the
     # on-disk truth file — it is provenance for THIS pass only, never a real

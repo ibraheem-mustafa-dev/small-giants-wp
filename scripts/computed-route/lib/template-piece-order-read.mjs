@@ -25,7 +25,7 @@ import { classMethod, decodeEntities, enclosingFn, isFn, keyName, loadDraft, pro
 import { returnsOf } from './intake-ast-eval.mjs';
 import { isMoney, valuesOf } from './shop-parts-logic.mjs';
 import { parseTemplateKey } from './fact-key.mjs';
-import { summaryAt } from './read-logic.mjs';
+import { summaryAt, holeAnswers } from './read-logic.mjs';
 
 const DEPTH = 8;
 const SKIP = new Set( [ 'loc', 'start', 'end', 'extra', 'leadingComments', 'trailingComments', 'innerComments', 'range' ] );
@@ -215,7 +215,7 @@ const stringAt = ( answer, instance ) => {
 	const s = summaryAt( answer, instance );
 	return 'string' === s.t ? s.v || null : null;
 };
-const samples = ( el, id ) => Object.values( el?.logic?.holes?.[ id ] || {} ).flatMap( ( w ) => w?.v || [] );
+const samples = ( el, id ) => holeAnswers( el?.logic, id ).flatMap( ( w ) => w?.v || [] );
 const isMoneySample = ( vs ) => vs.length > 0 && vs.every( ( x ) => 'string' === x.t && CURRENCY.test( x.v ) );
 const isNumberSample = ( vs ) => vs.length > 0 && vs.every( ( x ) => 'number' === x.t && Number.isInteger( x.v ) );
 
@@ -516,7 +516,7 @@ export function readOrder( { record, tops, draft, facts } ) {
 			const base = { el: e.key, id: h.id, expr: h.expr, where: where.split( '#' )[ 0 ], loops: loopsOf( e ).map( ( l ) => l.key ) };
 			const steps = stepValues( e, h );
 			if ( steps ) {
-				const firstSamples = Object.values( e.logic?.holes?.[ h.id ] || {} )[ 0 ];
+				const firstSamples = holeAnswers( e.logic, h.id )[ 0 ];
 				steps.forEach( ( node, instance ) => {
 					const stepReads = node ? ofOrder( readsOf( L, node ) ) : [];
 					if ( ! stepReads.length ) {

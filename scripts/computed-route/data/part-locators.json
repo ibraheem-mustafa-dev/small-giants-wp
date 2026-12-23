@@ -2678,6 +2678,7 @@
 					"pick": "first"
 				},
 				"item-stepper": {
+					"propsFrom": { "font-weight": "itemQtyNumber" },
 					"from": "lines",
 					"match": {
 						"hasAll": [

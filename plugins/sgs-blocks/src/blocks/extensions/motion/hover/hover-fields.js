@@ -61,6 +61,7 @@ export const FIELD_LABELS = Object.freeze( {
 	resetEasing: { label: __( 'Reset easing', 'sgs-blocks' ) },
 	opacity: { label: __( 'Opacity on hover', 'sgs-blocks' ) },
 	blur: { label: __( 'Blur on hover', 'sgs-blocks' ) },
+	restOpacity: { label: __( 'Opacity at rest', 'sgs-blocks' ) },
 	restGrayscale: { label: __( 'Grayscale at rest', 'sgs-blocks' ) },
 	grayscale: { label: __( 'Grayscale on hover', 'sgs-blocks' ) },
 	brightness: { label: __( 'Brightness on hover', 'sgs-blocks' ) },
@@ -141,7 +142,14 @@ export const HOVER_GROUPS = Object.freeze( [
 	{
 		id: 'look',
 		label: __( 'Opacity and filter', 'sgs-blocks' ),
-		keys: [ 'opacity', 'blur', 'restGrayscale', 'grayscale', 'brightness' ],
+		keys: [
+			'restOpacity',
+			'opacity',
+			'blur',
+			'restGrayscale',
+			'grayscale',
+			'brightness',
+		],
 	},
 	{
 		id: 'ring',

@@ -35,6 +35,7 @@ import { answerLimits } from './choice-flow-limit.mjs';
 import { chosenField, lineWords, wordsByField } from './choice-flow-items.mjs';
 import { filterKey, optionReader, priceGroupOf, stepField } from './choice-flow-options.mjs';
 import { optionPictures, pictureFile } from './choice-flow-pictures.mjs';
+import { answersAt, holeAnswers } from './read-logic.mjs';
 
 const HEADING = /^h[1-6]$/;
 const FIELD_TAGS = new Set( [ 'input', 'select', 'textarea', 'sc-raw-select' ] );
@@ -94,8 +95,7 @@ export function choiceFlowModel( { view, rootKey, R, formControl = null, brands 
 	const handler = ( k ) => rec( k ).events?.find( ( ev ) => /^onclick$/i.test( ev.name ) )?.expr ?? /^\{\{\s*([^}\s]+)\s*\}\}$/.exec( rec( k ).attrs?.onClick ?? '' )?.[ 1 ] ?? mounted( k );
 	const control = ( k ) => [ 'button', 'a' ].includes( rec( k ).realTag ) || !! handler( k );
 	const values = ( k, hole ) => {
-		const a = els[ k ].logic?.holes?.[ hole.id ] || {};
-		const at = a[ 1440 ] ?? Object.values( a )[ 0 ];
+		const at = answersAt( els[ k ].logic, hole.id, 1440 )[ 0 ] ?? holeAnswers( els[ k ].logic, hole.id )[ 0 ];
 		return at && ! at.err ? { v: ( at.v || [] ).filter( ( x ) => [ 'string', 'number' ].includes( x.t ) ).map( ( x ) => squash( x.v ) ), n: at.n, loop: !! at.loop, more: at.more ?? 0 } : null;
 	};
 	const textHoles = ( list ) => list.flatMap( ( k ) => rec( k ).holes.filter( ( h ) => 'text' === h.where ).map( ( h ) => ( { k, path: h.path, vals: values( k, h ) } ) ) );
@@ -111,8 +111,8 @@ export function choiceFlowModel( { view, rootKey, R, formControl = null, brands 
 		const as = rec( k ).attrs.as;
 		const button = t.desc( k ).find( ( d ) => [ 'button', 'dc-import' ].includes( rec( d ).realTag ) && handler( d ).startsWith( `${ as }.` ) );
 		const list = rec( k ).holes.find( ( h ) => 'attr:list' === h.where );
-		const counted = list ? ( els[ k ].logic?.holes?.[ list.id ]?.[ 1440 ]?.v?.[ 0 ]?.n ?? null ) : null;
-		return button ? { k, as, button, list: list?.path ?? null, count: counted ?? Math.max( 0, ...textHoles( t.desc( k ) ).map( ( x ) => x.vals?.n ?? 0 ) ) } : null;
+		const counted = list ? ( answersAt( els[ k ].logic, list.id, 1440 )[ 0 ]?.v?.[ 0 ]?.n ?? null ) : null;
+		return button ? { k, as, button, list: list?.path ?? null, count: counted || Math.max( 0, ...textHoles( t.desc( k ) ).map( ( x ) => x.vals?.n ?? 0 ) ) } : null;
 	} ).filter( Boolean );
 	const inLoop = ( loop ) => new Set( [ loop.k, ...t.desc( loop.k ) ] );
 	// The question's container: up from the loop while the element holds no other loop and no control outside this one.

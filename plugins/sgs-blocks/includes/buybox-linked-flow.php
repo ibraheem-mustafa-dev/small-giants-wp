@@ -232,9 +232,11 @@ if ( ! function_exists( 'sgs_buybox_render_linked_flow_modal' ) ) {
 		$modal_block = array(
 			'blockName'    => 'sgs/modal',
 			'attrs'        => array(
-				'anchor'       => $anchor,
-				'size'         => 'fullscreen',
-				'triggerStyle' => 'none',
+				'anchor'         => $anchor,
+				'size'           => 'fullscreen',
+				'triggerStyle'   => 'none',
+				// The bag's "add options" link opens the flow by its address (FR-43-31).
+				'openOnHashLoad' => true,
 			),
 			'innerBlocks'  => array( $choice_flow_block ),
 			'innerHTML'    => '',

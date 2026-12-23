@@ -3302,5 +3302,41 @@
     "budget_ms": 90000,
     "order": 333,
     "tier_reason": "Pre-deploy: a control with a resting colour setting has its hover partner, including the parts whose colour rows are built in a loop, which the row pass cannot read. It scans block source (about a minute), too slow for every build."
+  },
+  {
+    "id": "check-text-boxes",
+    "cmd": "python scripts/check-text-boxes.py --check",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 337
+  },
+  {
+    "id": "check-text-boxes-selftest",
+    "cmd": "python scripts/check-text-boxes.py --self-test",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 500,
+    "order": 338
+  },
+  {
+    "id": "check-line-centred",
+    "cmd": "python scripts/check-line-centred.py --check",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 339
+  },
+  {
+    "id": "check-line-centred-selftest",
+    "cmd": "python scripts/check-line-centred.py --self-test",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 500,
+    "order": 340
   }
 ]

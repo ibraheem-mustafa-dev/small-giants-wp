@@ -1,0 +1,10 @@
+[
+	{ "file": "lib/read-logic.mjs", "find": "const got = states.map( ( [ job, a ] ) => [ job, summaryAt( a, copy, chain ) ] ).filter( ( [ , v ] ) => ! v.gap );", "replace": "const got = [];", "why": "a list empty at rest is read from the resting answer alone" },
+	{ "file": "lib/read-logic.mjs", "find": "return surfaces.filter( Boolean ).map(", "replace": "return [].map(", "why": "the surface being filled picks nothing" },
+	{ "file": "lib/read-logic.mjs", "find": "if ( new Set( got.map( ( [ , v ] ) => JSON.stringify( v ) ) ).size > 1 ) {", "replace": "if ( false ) {", "why": "states that disagree are guessed between" },
+	{ "file": "lib/read-logic.mjs", "find": "const states = drawsCopies( rest, chain ) ? [] : stateAnswers( logic, holeId, width, chain, surfaces );\n\tconst got", "replace": "const states = stateAnswers( logic, holeId, width, chain, surfaces );\n\tconst got", "why": "a state overrides what rest draws" },
+	{ "file": "lib/read-logic.mjs", "find": "return ! a.loop || ( a.at ? a.at.length > ( a.off?.length || 0 ) : a.n > 0 );", "replace": "return ! a.loop || a.n > 0;", "why": "items all hidden at rest count as drawn" },
+	{ "file": "lib/read-logic.mjs", "find": "return states.length ? states.map( ( [ , a ] ) => a ) : [ rest ].filter( Boolean );", "replace": "return [ rest ].filter( Boolean );", "why": "set readers see only the resting answer" },
+	{ "file": "lib/fill-state-defect.mjs", "find": "copyValue( el.logic, hole.id, w, copy, { chain, surfaces } )", "replace": "copyValue( el.logic, hole.id, w, copy, { chain } )", "why": "Fill forgets which surface it is filling" },
+	{ "file": "lib/loop-body.mjs", "find": "holeAnswers( el.logic, h.id ).every(", "replace": "Object.values( el.logic?.holes?.[ h.id ] || {} ).every(", "why": "a loop body reads the resting answers alone" }
+]

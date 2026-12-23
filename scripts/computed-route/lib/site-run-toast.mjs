@@ -5,7 +5,7 @@
 //   toastPlan       pure: whether the run takes the stage, and the draft pages to look for the message on (one per draft file)
 //   toastOf         pure: the reads at each width as { tokens, words, notes, unmapped } (the first width's tokens are the site's)
 //   writeToastFiles the run folder's `theme-snapshot.patch.json`, `site-options.json` and `toast-read.json`
-//   runToastStage   finds the first page whose add handler shows a message, reads it at every width and writes the files
+//   runToastStage   finds the first page whose add button shows a message, reads it at every width and writes the files
 import fs from 'node:fs';
 import path from 'node:path';
 import { toastTokens } from './draft-toast.mjs';
@@ -85,5 +85,5 @@ export async function runToastStage( { pages, readToast, out, snapshot = null, w
 		const result = toastOf( { reads, widths, snapshot } );
 		return { found: true, key: page.key, files: writeToastFiles( { out, reads, result } ), result, reads };
 	}
-	return { found: false, tried, notes: [ `no draft page showed an add-to-bag message after its add handler ran (looked at ${ tried.join( ', ' ) })` ] };
+	return { found: false, tried, notes: [ `no draft page showed an add-to-bag message after its add button was pressed (looked at ${ tried.join( ', ' ) })` ] };
 }

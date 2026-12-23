@@ -15,6 +15,8 @@
 //             on its own is the flow title. A group before the first step goes before the flow, any other after it.
 // Nothing is read from a name or a literal text: only tags, bindings, recorded values and document order.
 
+import { answersAt, holeAnswers } from './read-logic.mjs';
+
 const HEADING = /^h[1-6]$/;
 const BOUND = /\{\{/;
 const squash = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
@@ -36,8 +38,8 @@ export function toggleGroups( x ) {
 	};
 	const shownPressed = ( k ) => {
 		const hole = rec( k ).holes.find( ( h ) => 'attr:aria-pressed' === h.where );
-		const at = hole ? els[ k ].logic?.holes?.[ hole.id ] : null;
-		return true === ( at?.[ 1440 ] ?? Object.values( at || {} )[ 0 ] )?.v?.[ 0 ]?.v;
+		const at = hole ? answersAt( els[ k ].logic, hole.id, 1440 )[ 0 ] ?? holeAnswers( els[ k ].logic, hole.id )[ 0 ] : null;
+		return true === at?.v?.[ 0 ]?.v;
 	};
 	const byParent = new Map();
 	all.filter( ( k ) => ! inQuestion.has( k ) && control( k ) && pressed( k ) && ! inLoop( k ) ).forEach( ( k ) => {

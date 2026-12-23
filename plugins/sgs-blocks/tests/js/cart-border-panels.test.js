@@ -50,6 +50,7 @@ jest.mock( '../../src/components/primitives', () => ( {
 	ToggleGroupControlOption: () => null,
 } ) );
 jest.mock( '../../src/components/SgsFreeTextField', () => ( { __esModule: true, default: () => null } ) );
+jest.mock( '../../src/components/ResponsiveLengthControl', () => ( { __esModule: true, default: () => null } ) );
 jest.mock( '../../src/components/motion/EasingAtom', () => ( { __esModule: true, default: () => null } ) );
 jest.mock( '../../src/blocks/icon/inspector-shape', () => ( { __esModule: true, ShapeSizeControl: () => null } ) );
 

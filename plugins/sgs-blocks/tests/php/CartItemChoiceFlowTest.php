@@ -56,4 +56,43 @@ final class CartItemChoiceFlowTest extends TestCase {
 		$this->assertSame( 'no', $this->has_flow( array( 'product_id' => 42 ), 'lens-flow', array() ), 'a link to a flow that is not published' );
 		$this->assertSame( 'no', $this->has_flow( array(), 'lens-flow', array( 'lens-flow' ) ), 'a line with no product' );
 	}
+
+	/**
+	 * Where the bag's "add options" link leads for a line (sgs_cart_item_configure_url, FR-43-31).
+	 *
+	 * @param string[] $published The flow slugs that resolve to a published flow.
+	 */
+	private function configure_url( string $meta, array $published, string $permalink ): string {
+		$root   = dirname( __DIR__, 2 );
+		$script = tempnam( sys_get_temp_dir(), 'sgsflow' );
+		$code   = '<?php namespace SGS\Blocks { class Sgs_Block_CPTs { public static $published = array();'
+			. ' public static function resolve_choice_flow( string $slug ) { return in_array( $slug, self::$published, true ) ? (object) array( "post_name" => $slug ) : null; } } }'
+			. ' namespace { define( "ABSPATH", "/" ); error_reporting( E_ERROR | E_PARSE );'
+			. ' require ' . var_export( $root . '/scripts/qa/lib/wp-stubs.php', true ) . ';'
+			. ' if ( ! function_exists( "add_query_arg" ) ) { function add_query_arg( $k, $v, $u ) { return $u . ( false === strpos( $u, "?" ) ? "?" : "&" ) . $k . "=" . $v; } }'
+			. ' if ( ! function_exists( "wp_parse_url" ) ) { function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); } }'
+			. ' if ( ! function_exists( "home_url" ) ) { function home_url() { return "https://example.test/"; } }'
+			. ' if ( ! function_exists( "esc_url_raw" ) ) { function esc_url_raw( $u ) { return $u; } }'
+			. ' $GLOBALS["sgs_qa_product"] = array( "id" => 42, "meta" => array( "_sgs_choice_flow" => ' . var_export( $meta, true ) . ' ) );'
+			. ' \SGS\Blocks\Sgs_Block_CPTs::$published = ' . var_export( $published, true ) . ';'
+			. ' require ' . var_export( $root . '/includes/cart-item-extensions.php', true ) . ';'
+			. ' $p = new class { public function get_permalink( $item = null ) { return ' . var_export( $permalink, true ) . '; } };'
+			. ' echo "[" . sgs_cart_item_configure_url( array( "key" => "' . md5( 'line' ) . '", "product_id" => 42, "data" => $p ) ) . "]"; }';
+		file_put_contents( $script, $code );
+		try {
+			return trim( (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' ) );
+		} finally {
+			@unlink( $script ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
+		}
+	}
+
+	public function test_the_add_options_link_names_the_line_and_the_flow(): void {
+		$this->assertSame(
+			'[https://example.test/frame/?attribute_pa_size=l&sgs_line=' . md5( 'line' ) . '#sgs-flow-lens-flow]',
+			$this->configure_url( 'lens-flow', array( 'lens-flow' ), 'https://example.test/frame/?attribute_pa_size=l' )
+		);
+		$this->assertSame( '[]', $this->configure_url( '', array( 'lens-flow' ), 'https://example.test/frame/' ), 'no flow' );
+		$this->assertSame( '[]', $this->configure_url( 'lens-flow', array( 'lens-flow' ), '' ), 'a product with no page' );
+		$this->assertSame( '[]', $this->configure_url( 'lens-flow', array( 'lens-flow' ), 'https://elsewhere.test/frame/' ), 'a page on another site' );
+	}
 }

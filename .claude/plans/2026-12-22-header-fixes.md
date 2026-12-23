@@ -8,7 +8,7 @@ created: 2026-12-22
 
 ## Where it stands
 
-- **2026-12-23.** The 27 entries measured on 22 December are answered by Bean; the fixes are partly joined and partly building. None is pushed or seen on a page. Mama's basket page is the one surface never measured.
+- **2026-12-23.** The 27 entries measured on 22 December are answered by Bean; the fixes are joined or joining in `E:/sgs-tmp/wt-push-1219`. None is pushed or seen on a page. Mama's basket page is the one surface never measured.
 - **Next step:** join the builds, then the checks under "At the join" and "Proof owed".
 - **Needed from Bean:** nothing until the three clones are rebuilt for review.
 
@@ -18,14 +18,9 @@ The page-group method, decisions, traps and run copies are in `2026-11-25-land-f
 
 Bean (23 December): the 27 entries measured on 22 December are the register for headers and basket drawers (`E:/sgs-tmp/checklist/r6/entries.json`, answers `E:/sgs-tmp/checklist/r6-answers.json`, Bean's words `E:/sgs-tmp/r6inv/so/notes.md`, page `http://127.0.0.1:5397/review` served by `E:/sgs-tmp/checklist/serve.py`, drafts on 5390, 5392, 5393). Only Mama's basket page (`template-cart`) was never measured.
 
-**Joined in `E:/sgs-tmp/wt-push-1219`** (318 commits ahead of `origin/main` on 23 December, unpushed; keep that worktree): rows (the table below) 1 (mega, menu, drawer and modal content enters as opened content; a part is read at the widest width it exists at), 3, 7, 9, 10, 12, 13, 14, 16, 17 (the shop "own line for every item" switch only), 19, 20, 21, 22, 23 (the block's message switch), the drawer bottom bar, the slow basket, burger lines, one owner per property and part, 1.5px borders, a header with a basket control read with the basket filled.
+**Joined in `E:/sgs-tmp/wt-push-1219`** (unpushed on 23 December; keep that worktree; compare `git log` for the current state): opened content (mega, menu, drawer and modal content enters as it opens; a part is read at the widest width it exists at), late writes and one owner per property and part, all of the draft reading, the menu blocks (`check-nav-state-matrix.mjs`), the basket block and the gift note inside it, one hover-driver decision (`lib/hover-driver.mjs`) and `restOpacity` (rows 5 and 6), the bag routes (pressing the draft's Add button: drawer on add, added message; bag line wording and short cart words; "Add my prescription" replaces the line, Spec 43 FR-43-31), one part name per typography family (basket headings), the sweep failing on a difference off the accepted list and saying when it stopped partway, act-check and the entrance rows, and rows 1, 3, 7, 9, 10, 12, 13, 14, 16, 17 (the shop "own line for every item" switch), 19 to 23, the drawer bottom bar, the slow basket, burger lines, 1.5px borders and a header read with its basket filled. The Indus and Mama's header sweeps did not fail: a session stopped them.
 
-**Built in side worktrees** (one each under `E:/sgs-tmp`, brief `E:/sgs-tmp/tmp/fix-brief-23dec.md`; some of their commits are in `wt-push-1219`, so compare `git log` before joining):
-
-- `wt-f-hvr`: rows 5 and 6 (one hover-driver decision, `lib/hover-driver.mjs`; `restOpacity`).
-- `wt-f-bag`: row 17 read from the draft (`data/shop-options.json`, `SITE_OPTIONS`), row 23 route side (press the draft's Add button: drawer on add, added message), bag line wording and short cart words, "Add my prescription" replaces the line (Spec 43 FR-43-31), one part name per typography group with a gate (basket headings).
-- `wt-f-chk`: the sweep fails on a difference not on the accepted list and says when it stopped partway; act-check (drawer foot bar after scrolling, first basket open, Add to basket, control paint inside its shape, line widths on a sharp screen); entrance rows. The Indus and Mama's header sweeps did not fail: a session stopped them.
-- Three site checkers' reports, `E:/sgs-tmp/r8/<client>/report.md` (brief `E:/sgs-tmp/r8/brief.md`): older items against the 27 entries, unread run logs, uncovered causes, and Mama's basket page in full.
+**Site checkers** (brief `E:/sgs-tmp/r8/brief.md`): their reports, `E:/sgs-tmp/r8/<client>/report.md`, cover older items against the 27 entries, unread run logs, uncovered causes and Mama's basket page in full.
 
 **At the join:** `setting-record-changed` is unproved for the hover, menu and basket builds; `check-nav-state-matrix.mjs` is not in `gates.json`; the basket script now loads when the page is idle, so measure page weight before the deploy; draft wordings no setting or block holds (Mama's 104, Eye Care 120, Indus 37) are listed in `E:/sgs-tmp/tmp-wt-f-rdr/words-<client>.md`, to check group by group on the recloned pages.
 

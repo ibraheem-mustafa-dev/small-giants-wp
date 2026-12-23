@@ -533,9 +533,12 @@ final class Sgs_Motion_Emitter {
 			}
 		}
 		foreach ( self::TIERS as $tier ) {
-			// A resting width alone still sets the width, so the part rests at its own length without a hover width.
+			// A resting width or opacity alone still paints its channel, so the part rests at its own value without a hover one.
 			if ( isset( $decls[ $tier ]['--sgs-w-rest'] ) ) {
 				$channels['width'] = true;
+			}
+			if ( isset( $decls[ $tier ]['--sgs-op-rest'] ) ) {
+				$channels['opacity'] = true;
 			}
 		}
 		Sgs_Motion_Rotation::angle_channels( $angles, $channels );

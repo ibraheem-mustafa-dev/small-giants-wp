@@ -131,6 +131,8 @@ function sgs_cart_trigger_html( string $mode, string $inner_html, array $args ):
  *     @type bool   $show_save          Show each item's Save for later action.
  *     @type bool   $show_add_options   Show each item's "finish configuring this" link.
  *     @type string $add_options_label  That link's label; '' hides it.
+ *     @type string $extras_html        The rendered inner blocks, or ''.
+ *     @type string $extras_placement   Where they sit: after-items | above-totals | below-totals.
  * }
  * @return string Escaped panel-body markup.
  */
@@ -165,7 +167,21 @@ function sgs_cart_panel_body_html( array $args ): string {
 
 	// Optional drawer additions, each printed only when its setting built it: the gift box between the rows and the footer, and the
 	// rich empty state as a template the view script copies in when the basket is empty.
-	$gift_html  = (string) ( $args['gift_html'] ?? '' ) . (string) ( $args['upsell_html'] ?? '' );
+	// The extras area (the block's inner blocks) is printed hidden and shown by the view script while the basket has an item.
+	// It is outside the node the view script rewrites; under the lines it is moved into the list and never rebuilt.
+	$extras_place = (string) ( $args['extras_placement'] ?? 'after-items' );
+	$extras       = '' !== (string) ( $args['extras_html'] ?? '' )
+		? sprintf(
+			'<div class="sgs-cart__panel-extras sgs-cart__panel-extras--%1$s" data-sgs-cart-extras%2$s hidden>%3$s</div>',
+			esc_attr( $extras_place ),
+			'after-items' === $extras_place ? ' data-sgs-cart-after-rows' : '',
+			$args['extras_html']
+		)
+		: '';
+	$extras_at    = static function ( string $place ) use ( $extras, $extras_place ): string {
+		return $place === $extras_place ? $extras : '';
+	};
+	$gift_html    = (string) ( $args['gift_html'] ?? '' ) . $extras_at( 'after-items' ) . (string) ( $args['upsell_html'] ?? '' ) . $extras_at( 'above-totals' );
 	$empty_html = '' !== (string) ( $args['empty_state_html'] ?? '' )
 		? '<template data-sgs-cart-empty-template>' . $args['empty_state_html'] . '</template>'
 		: '';
@@ -198,6 +214,7 @@ function sgs_cart_panel_body_html( array $args ): string {
 					'%23$s' .
 				'</div>' .
 				'%10$s' .
+				'%26$s' .
 			'</div>' .
 		'</div>',
 		esc_attr( $args['panel_id'] ),
@@ -224,7 +241,8 @@ function sgs_cart_panel_body_html( array $args ): string {
 		$actions_modifier, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed string.
 		$view_after, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from esc_url/esc_html above.
 		$empty_html, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by sgs_cart_empty_state_html().
-		$gift_html // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by sgs_cart_gift_box_html().
+		$gift_html, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by sgs_cart_gift_box_html(); extras are rendered blocks.
+		$extras_at( 'below-totals' ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered inner blocks.
 	);
 }
 
@@ -273,12 +291,14 @@ function sgs_cart_panel_wrapper_html( string $mode, string $body_html, array $ar
 	// dialog to <body> on open, so a rule scoped to the block wrapper would stop
 	// matching the moment the drawer opens. It also scopes the U-2 scrim's
 	// `open` selector (`.{uid}.sgs-cart__panel--drawer[open]`).
+	// `data-sgs-motion-state=""` makes the panel its own motion state host (Spec 38A FR-38A-51): its `open` entrances
+	// wait for the panel to open, whatever holds the cart.
 	$uid_class = isset( $args['uid'] ) ? sanitize_html_class( (string) $args['uid'] ) : '';
 	$uid_attr  = '' !== $uid_class ? ' ' . esc_attr( $uid_class ) : '';
 
 	if ( 'flyout' === $mode ) {
 		return sprintf(
-			'<div id="%1$s" class="sgs-cart__panel sgs-cart__panel--flyout%3$s" hidden data-sgs-cart-panel data-sgs-cart-mode="flyout" aria-labelledby="%1$s-heading">%2$s</div>',
+			'<div id="%1$s" class="sgs-cart__panel sgs-cart__panel--flyout%3$s" hidden data-sgs-cart-panel data-sgs-cart-mode="flyout" data-sgs-motion-state="" aria-labelledby="%1$s-heading">%2$s</div>',
 			esc_attr( $args['panel_id'] ),
 			$body_html, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built entirely from esc_* calls in sgs_cart_panel_body_html().
 			$uid_attr // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_attr above.
@@ -287,7 +307,7 @@ function sgs_cart_panel_wrapper_html( string $mode, string $body_html, array $ar
 
 	if ( 'drawer' === $mode ) {
 		return sprintf(
-			'<dialog id="%1$s" class="sgs-cart__panel sgs-cart__panel--drawer%2$s" data-sgs-nav-drawer data-sgs-cart-panel data-sgs-cart-mode="drawer" aria-labelledby="%3$s-heading">%4$s</dialog>',
+			'<dialog id="%1$s" class="sgs-cart__panel sgs-cart__panel--drawer%2$s" data-sgs-nav-drawer data-sgs-cart-panel data-sgs-cart-mode="drawer" data-sgs-motion-state="" aria-labelledby="%3$s-heading">%4$s</dialog>',
 			esc_attr( $args['drawer_id'] ),
 			$uid_attr, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_attr above.
 			esc_attr( $args['panel_id'] ),

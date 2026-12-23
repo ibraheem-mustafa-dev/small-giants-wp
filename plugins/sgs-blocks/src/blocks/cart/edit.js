@@ -26,6 +26,7 @@ import {
 	colourVar,
 	usePreviewTier,
 	tierBoxLonghands,
+	tierLengthPreview,
 	resolveTier,
 } from '../../utils';
 import PanelSettingsControls from './PanelSettingsControls';
@@ -187,6 +188,11 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 			null !== pillBadgeSizePreview
 				? `${ pillBadgeSizePreview }px`
 				: undefined,
+		'--sgs-cart-badge-top':
+			tierLengthPreview( attributes.badgeTop, previewTier ) || undefined,
+		'--sgs-cart-badge-right':
+			tierLengthPreview( attributes.badgeRight, previewTier ) ||
+			undefined,
 		'--sgs-cart-icon-colour': colourVar( iconColour ) || undefined,
 		'--sgs-cart-badge-colour': colourVar( badgeColour ) || undefined,
 		'--sgs-cart-badge-text-colour':
@@ -265,6 +271,7 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 					checkoutLabel={ checkoutLabel }
 					autoOpenOnAdd={ autoOpenOnAdd }
 					autoOpenDrawerOnAdd={ attributes.autoOpenDrawerOnAdd }
+					showAddedMessage={ attributes.showAddedMessage }
 					hideOnCartCheckoutPages={ hideOnCartCheckoutPages }
 					freeDeliveryThresholdOverride={
 						freeDeliveryThresholdOverride

@@ -49,6 +49,19 @@
 	color: inherit;
 }
 
+/* ─── A multi-line text box grows downwards only ───
+ *
+ * A browser lets every textarea be dragged sideways unless a style says
+ * otherwise, so a dragged box broke out of its column or drawer. `resize` is
+ * the guard (max-width alone does not stop a drag in a shrink-to-fit parent);
+ * zero specificity, so a block can still choose `resize: none`.
+ */
+:where(textarea) {
+	box-sizing: border-box;
+	max-width: 100%;
+	resize: vertical;
+}
+
 html {
 	scroll-padding-top: var(--sgs-header-height-live, var(--sgs-header-height));
 }

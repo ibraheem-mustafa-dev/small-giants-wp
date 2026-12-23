@@ -265,6 +265,53 @@ export function summaryAt( answer, copy, chain = '' ) {
 	return a.v[ a.at[ drawn[ copy ] ] ] ?? only ?? { gap: `the binding has no value for copy ${ copy }` };
 }
 
+// Whether an answer draws any copy for one host: a value outside a loop, or a loop with a scope its conditions leave drawn.
+export function drawsCopies( answer, chain = '' ) {
+	const a = answer?.byHost ? answer.byHost[ String( chain ).split( '>' ).slice( 1 ).join( '>' ) ] : answer;
+	if ( ! a || a.err ) {
+		return false;
+	}
+	return ! a.loop || ( a.at ? a.at.length > ( a.off?.length || 0 ) : a.n > 0 );
+}
+
+// The state reads that draw a hole at one width, [ [ <surface id>:<state>, answer ] ]: those of the surface being read
+// (`surfaces`: its id, then its parent's) where one of them draws it, else all of them. A record holds a state's answer only
+// for elements inside that state's surface (lib/read-logic-statics.mjs::holesByState).
+function stateAnswers( logic, holeId, width, chain, surfaces ) {
+	const all = Object.entries( logic?.holesByState || {} ).map( ( [ job, holes ] ) => [ job, holes?.[ holeId ]?.[ width ] ] ).filter( ( [ , a ] ) => drawsCopies( a, chain ) );
+	return surfaces.filter( Boolean ).map( ( id ) => all.filter( ( [ job ] ) => job.startsWith( `${ id }:` ) ) ).find( ( own ) => own.length ) ?? all;
+}
+
+// The answers to read a hole from at one width: the resting one where it draws a copy; else the state reads that draw it (a
+// list that is empty until a panel opens or a page state holds); else the resting one. Every reader of a hole's values takes
+// them from here or from copyValue, never from `logic.holes` alone.
+export function answersAt( logic, holeId, width, { chain = '', surfaces = [] } = {} ) {
+	const rest = logic?.holes?.[ holeId ]?.[ width ];
+	const states = drawsCopies( rest, chain ) ? [] : stateAnswers( logic, holeId, width, chain, surfaces );
+	return states.length ? states.map( ( [ , a ] ) => a ) : [ rest ].filter( Boolean );
+}
+
+// Every answer of one hole over the record's widths, for a reader of the set of values a binding takes.
+export function holeAnswers( logic, holeId ) {
+	const widths = new Set( [ logic?.holes, ...Object.values( logic?.holesByState || {} ) ].flatMap( ( holes ) => Object.keys( holes?.[ holeId ] || {} ) ) );
+	return [ ...widths ].flatMap( ( w ) => answersAt( logic, holeId, w ) );
+}
+
+// One copy's summary of a hole at one width, by position (summaryAt), from the resting answer where it draws a copy, else
+// from the state reads that draw it. States that give the copy different values are a gap: nothing says which one is meant.
+export function copyValue( logic, holeId, width, copy, { chain = '', surfaces = [] } = {} ) {
+	const rest = logic?.holes?.[ holeId ]?.[ width ];
+	const states = drawsCopies( rest, chain ) ? [] : stateAnswers( logic, holeId, width, chain, surfaces );
+	const got = states.map( ( [ job, a ] ) => [ job, summaryAt( a, copy, chain ) ] ).filter( ( [ , v ] ) => ! v.gap );
+	if ( ! got.length ) {
+		return summaryAt( rest, copy, chain );
+	}
+	if ( new Set( got.map( ( [ , v ] ) => JSON.stringify( v ) ) ).size > 1 ) {
+		return { gap: `the states that draw this list give copy ${ copy } different values (${ got.map( ( [ job ] ) => job ).join( ', ' ) })` };
+	}
+	return got[ 0 ][ 1 ];
+}
+
 // The holes to ask each component for: { <component>: [ { k: '<n>|<hole id>', expr, loops (outermost first), when (the
 // element's conditions that name a loop item, which decide which items are drawn), cap, maxLoop, max } ] } from
 // lib/read-template.mjs's elements.

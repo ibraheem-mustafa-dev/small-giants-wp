@@ -2518,6 +2518,33 @@
 			"context": {}
 		},
 		{
+			"name": "a resting opacity fades up on hover, with a mobile rest amount",
+			"block": "sgs/text",
+			"motion": {
+				"v": 1,
+				"elements": {
+					"root": {
+						"hover": {
+							"state": {
+								"values": {
+									"restOpacity": 0.4,
+									"opacity": 1,
+									"duration": "token:duration.medium"
+								},
+								"devices": {
+									"mobile": {
+										"restOpacity": 0.7
+									}
+								}
+							}
+						}
+					}
+				}
+			},
+			"root": ".sgs-m-0123456789",
+			"context": {}
+		},
+		{
 			"name": "rest grayscale alone switches the filter channel on",
 			"block": "sgs/text",
 			"motion": {

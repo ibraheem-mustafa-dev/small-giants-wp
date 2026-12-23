@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openDb } from '../lib/db.mjs';
 import { dimensionWrites } from '../lib/fill-dimensions.mjs';
-import { ANCHOR, PANEL_SIZE } from '../lib/fill-drawer-geometry.mjs';
+import { PANEL_POSITION, PANEL_SIZE } from '../lib/fill-drawer-geometry.mjs';
 
 const db = openDb();
 const FINDER = { tpl: 'Root/56#0' };
@@ -33,7 +33,7 @@ const rightPanel = ( w ) => ( { ...RIGHT, width: 375 === w ? '100%' : '440px' } 
 for ( const reason of REASONS ) {
 	test( `a width row with the reason "${ reason.split( ':' )[ 0 ] }" becomes the drawer's side and panel size`, () => {
 		const { attrs, res } = run( { reason, declaredAt: rightPanel } );
-		assert.deepEqual( attrs[ ANCHOR ], { desktop: 'side-end', mobile: 'full-screen' } );
+		assert.deepEqual( attrs[ PANEL_POSITION ], { desktop: 'side-end', mobile: 'full-screen' } );
 		assert.deepEqual( attrs[ PANEL_SIZE ], { desktop: '440px' } );
 		assert.deepEqual( res.unmapped, [], 'the row is answered, not left for the ladder' );
 	} );
@@ -42,14 +42,14 @@ for ( const reason of REASONS ) {
 test( 'a panel pinned to the left edge takes side-start at every reason', () => {
 	for ( const reason of REASONS ) {
 		const { attrs } = run( { reason, declaredAt: ( w ) => ( { ...LEFT, width: 375 === w ? '100%' : '320px' } ) } );
-		assert.equal( attrs[ ANCHOR ].desktop, 'side-start', reason );
+		assert.equal( attrs[ PANEL_POSITION ].desktop, 'side-start', reason );
 		assert.deepEqual( attrs[ PANEL_SIZE ], { desktop: '320px' }, reason );
 	}
 } );
 
 test( 'control: a block with no edge-panel settings keeps the ladder (no anchor, no panel size)', () => {
 	const { attrs } = run( { reason: REASONS[ 0 ], block: 'sgs/container', declaredAt: rightPanel } );
-	assert.equal( attrs[ ANCHOR ], undefined );
+	assert.equal( attrs[ PANEL_POSITION ], undefined );
 	assert.equal( attrs[ PANEL_SIZE ], undefined );
 } );
 
@@ -61,18 +61,18 @@ test( 'control: a drawer the draft covers the screen with at every width is not 
 
 test( 'control: a box that is not pinned (static) is not an edge panel', () => {
 	const { attrs } = run( { reason: REASONS[ 0 ], declaredAt: () => ( { position: 'static', width: '440px' } ) } );
-	assert.equal( attrs[ ANCHOR ], undefined );
+	assert.equal( attrs[ PANEL_POSITION ], undefined );
 	assert.equal( attrs[ PANEL_SIZE ], undefined );
 } );
 
 test( 'control: a row in a state is not the panel\'s width', () => {
 	const { attrs } = run( { reason: REASONS[ 0 ], declaredAt: rightPanel, state: 'hover' } );
-	assert.equal( attrs[ ANCHOR ], undefined );
+	assert.equal( attrs[ PANEL_POSITION ], undefined );
 } );
 
 test( 'a drawer whose anchor and panel size are already held raises instead of overwriting', () => {
-	const { attrs, res } = run( { reason: REASONS[ 1 ], declaredAt: rightPanel, held: { [ ANCHOR ]: { desktop: 'side-start' }, [ PANEL_SIZE ]: { desktop: '300px' } } } );
-	assert.deepEqual( attrs[ ANCHOR ], { desktop: 'side-start' } );
+	const { attrs, res } = run( { reason: REASONS[ 1 ], declaredAt: rightPanel, held: { [ PANEL_POSITION ]: { desktop: 'side-start' }, [ PANEL_SIZE ]: { desktop: '300px' } } } );
+	assert.deepEqual( attrs[ PANEL_POSITION ], { desktop: 'side-start' } );
 	assert.deepEqual( attrs[ PANEL_SIZE ], { desktop: '300px' } );
 	assert.ok( res.unmapped.some( ( u ) => /already hold/.test( u.reason ) ), JSON.stringify( res.unmapped ) );
 } );

@@ -111,7 +111,7 @@ Three 0-byte `sgs-framework.db` stubs exist on disk (repo root, `plugins/sgs-blo
 
 - `role`: What KIND of thing the attribute is — the single best attribute classifier here. A gate (db-consistency/check_orphan_roles.py) fails the build if a value has no `roles` row, so it cannot rot quietly.
 - `css_property`: The CSS longhand(s) this attribute writes. WARNING: a NULL means TWO different things — for a painting role it is a real gap; for `text-content`/`content`/`boolean-visibility` it is correct by design (100% NULL, they do not paint). Condition on `role` before reading a NULL as a defect.
-- `css_element`: Which sub-element inside the block it paints. Must be paired with `css_layer` — matching on element alone mis-routes.
+- `css_element`: Which sub-element inside the block it paints. Must be paired with `css_layer` — matching on element alone mis-routes. One typography family's resting settings carry one part name (`behavioural-analyser/extract-signatures.py::_one_part_per_family`; gate `check-typography-family-has-part.py`).
 - `css_state`: Pseudo-state the value applies to. Exact where present; the only state marker.
 - `css_layer`: Which layer of the 3-layer wrapper model (OUTER / CONTENT / GRID / GRID_AREA) the attribute belongs to.
 - `css_tier`: Responsive tier. Deliberately SPARSE — responsive siblings intentionally carry NULL and only anomalies keep a value. Do NOT treat these NULLs as gaps; 'fixing' them breaks the base-row lookups that treat NULL as the base tier.

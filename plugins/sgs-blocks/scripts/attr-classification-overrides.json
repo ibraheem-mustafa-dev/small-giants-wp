@@ -3610,13 +3610,15 @@
 				"css_element": "featured"
 			}
 		},
+		{"slug": "sgs/nav-drawer-menu", "attr": "justifyContent", "fields": {"css_element": "item"}, "_why": "The setting paints the nav item's own link, the one element the item settings are filed under (the manifest's `item`); the rule's class is `__link`, which would file it under a second name for that element."},
+		{"slug": "sgs/nav-bar-menu", "attr": "submenuCaretGap", "fields": {"css_element": "item"}, "_why": "The setting paints the nav item's own link, the one element the item settings are filed under (the manifest's `item`); the rule's class is `__link`, which would file it under a second name for that element."},
 		{
 			"slug": "sgs/nav-bar-menu",
 			"attr": "itemLetterSpacing",
 			"fields": {
 				"role": "typography",
 				"css_property": "letter-spacing",
-				"css_element": "link"
+				"css_element": "item"
 			}
 		},
 		{
@@ -3625,7 +3627,7 @@
 			"fields": {
 				"role": "typography",
 				"css_property": "letter-spacing",
-				"css_element": "link"
+				"css_element": "item"
 			}
 		},
 		{
@@ -7304,6 +7306,7 @@
 			"slug": "sgs/product-card",
 			"attr": "pickerLabelFontSize",
 			"fields": {
+				"css_element": "label",
 				"css_property": "font-size",
 				"derived_selector": ".sgs-option-picker__label",
 				"_why": "Forwarded into render_block('sgs/option-picker') (product-card/render.php $picker_style_attrs and the per-axis attrs); the option-picker's own route for the receiving attribute."

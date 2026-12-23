@@ -111,6 +111,7 @@ import { formDraftFolder } from './lib/fill-form-behaviour.mjs';
 import { listContentWrites, logicReader, applyChildren, markItemChildren } from './lib/fill-list-content.mjs';
 import { itemTextColourWrites } from './lib/fill-item-colours.mjs';
 import { loadShopParts, shopPartWrites } from './lib/fill-shop-parts.mjs';
+import { addPressWrites, loadAddPress } from './lib/draft-add-press.mjs';
 import { buyboxColumnWrites } from './lib/fill-buybox-columns.mjs';
 import { holdItemVariants } from './lib/fill-item-template.mjs';
 import { listGapWrites, HOW as PASS_LIST_GAP } from './lib/fill-list-gap.mjs';
@@ -352,7 +353,7 @@ export async function fillSurface( o ) {
 		revealPictures.lines.forEach( ( line ) => log( `reveal picture: ${ line }` ) );
 		// A child host read at the node's own element leaves the root's properties to the root's read.
 		dropSharedReads( reads, nodes ).forEach( ( line ) => log( `one box: ${ line }` ) );
-		const defectLooks = addDefectLooks( { reads, jobs: nodes.flatMap( ( n ) => n.targets.map( ( t ) => ( { id: t.id, finder: t.finder } ) ) ), facts, draftDefects: intakeParts.draftDefects, rootComponent: intakeParts.rootComponent } );
+		const defectLooks = addDefectLooks( { reads, jobs: nodes.flatMap( ( n ) => n.targets.map( ( t ) => ( { id: t.id, finder: t.finder } ) ) ), facts, draftDefects: intakeParts.draftDefects, rootComponent: intakeParts.rootComponent, surfaces: [ handoffRecord?.id, handoffRecord?.parent ] } );
 		const ledgerFile = path.join( buildDir, 'qa', 'divergences.json' );
 		// The space a draft puts on the box after a header row the block draws is the row's own bottom margin (lib/fill-row-spacing.mjs).
 		const rowSpacing = foldRowSpacing( { reads, nodes, flat, refOf, db, calFor: ( block ) => calFor( block ), scope: o.surface, entries: loadLedger( ledgerFile ) } );
@@ -560,6 +561,10 @@ export async function fillSurface( o ) {
 		result.writes.push( ...shop.writes );
 		result.unmapped.push( ...shop.unmapped );
 		result.notes.push( ...shop.notes, ...derivedSlots.notes );
+		// What pressing the draft's add button did (build/add-press.json), on the basket block's settings (lib/draft-add-press.mjs).
+		const pressed = addPressWrites( { record: loadAddPress( buildDir ), nodes, flat, refOf, attrExists: ( b, a ) => Object.hasOwn( blockSchema( b ) || {}, a ), writes: result.writes } );
+		result.writes.push( ...pressed.writes );
+		result.unmapped.push( ...pressed.unmapped );
 		// RF7: the part-look mode rules of the shop blocks this tree holds (what a card or the buy box draws: a wishlist heart, a brand
 		// overlay, a saving badge, the button's words; the header's basket drawer; the account page and its signed-in views), and the
 		// looks of a block with no calibration file (the shop's filter chips and sort select), from part-look's own offline read of the

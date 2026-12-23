@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gate: every typography family and paint-table setting a block paints has a part (`css_element`).
+"""Gate: every typography family and paint-table setting a block paints has a part (`css_element`), and one only.
 
 WHY THIS EXISTS (root cause, 2026-11-22, shop pages F-37). The cloning route's
 part-look pairs a draft element with a block setting through the setting's part
@@ -12,7 +12,7 @@ tells them apart", although the block's own manifest names the element (a prefix
 convention entry: `"prefix": "addressTitle"` + the `text` cluster). The net only
 looked for an element in the rendered selector, never in the manifest.
 
-WHAT IT CHECKS (two passes). Pass 1, type families. A typography family is a prefix P whose block declares attributes
+WHAT IT CHECKS (three passes). Pass 1, type families. A typography family is a prefix P whose block declares attributes
 `P<Member>` for the members FontSize, FontFamily, FontWeight, FontStyle, LineHeight,
 LetterSpacing, TextTransform, TextDecoration (the `...Unit` companions are length
 units, not looks, and are excluded). A family is PAINTED when its prefix appears as the
@@ -28,6 +28,12 @@ Pass 2, paint tables. A block that paints spacing, size and border settings from
 element in `supports.sgs.elements` gets no part, and two such settings on one property are refused as ambiguous.
 Every row's setting must have a part. Only sgs/account has such a table today; a table of the same shape in
 another block is read the same way.
+
+Pass 3, one part per family. A family's resting settings that write a CSS property (`css_property` set) are all
+filed under one part name in the framework DB: a second name for the same element (`panelTitle` for the size,
+`panel-heading` for the weight) splits one heading's look into two pairings, and the route cannot solve either whole.
+The one allowed difference: parts the block's manifest declares as separate elements printing in different
+layouts (their `absentIn` lists differ), such as a weight a single layout adds to its own drawing of the part.
 
 POPULATION DECLARED BEFORE THE FIRST RUN (2026-11-22, DB at the F-37 baseline): sgs/account
 13 families (accountSection, addressEditLink, addressText, addressTitle, authHeading,
@@ -117,6 +123,43 @@ def find_gaps(
     return gaps
 
 
+def split_families(rows: "list[tuple]", elements: "dict[str, dict]") -> list[dict]:
+    """One finding per typography family whose painted resting settings carry more than one part name.
+    rows: (slug, attr, css_property, css_element, css_state); elements: slug -> the manifest's element map."""
+    families: dict[tuple[str, str], dict[str, str | None]] = {}
+    for slug, attr, prop, element, state in rows:
+        if not prop or state:
+            continue
+        for member in MEMBERS:
+            if attr.endswith(member):
+                families.setdefault((slug, attr[: -len(member)]), {})[attr] = element
+    splits = []
+    for (slug, prefix), members in sorted(families.items()):
+        names = set(members.values())
+        if len(names) < 2:
+            continue
+        declared = elements.get(slug, {})
+        if all(n in declared for n in names):
+            layouts = {tuple(sorted(declared[n].get("absentIn") or [])) for n in names}
+            if len(layouts) == len(names):
+                continue  # separate manifest elements, each printing in its own layouts
+        by_part: dict[str, list[str]] = {}
+        for attr, element in sorted(members.items()):
+            by_part.setdefault(element or "(no part)", []).append(attr)
+        splits.append({"block": slug, "prefix": prefix, "parts": by_part})
+    return splits
+
+
+def manifest_elements(slug: str) -> dict:
+    """The block's `supports.sgs.elements` map, empty when it declares none."""
+    block_json = BLOCKS_DIR / slug.split("/", 1)[1] / "block.json"
+    if not block_json.is_file():
+        return {}
+    data = json.loads(block_json.read_text(encoding="utf-8"))
+    found = data.get("supports", {}).get("sgs", {}).get("elements", {})
+    return found if isinstance(found, dict) else {}
+
+
 def load_state(db_path: Path, classifications: Path):
     conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     rows = conn.execute("SELECT block_slug, attr_name, css_element FROM block_attributes WHERE source='sgs'").fetchall()
@@ -152,7 +195,13 @@ def survey(db_path: Path, classifications: Path) -> dict:
             blocks[slug] = {"families_without_part": gaps, "variable_prefix_calls": variable}
         total += sum(len(g["missing"]) for g in gaps)
     total += sum(len(v) for v in tables.values())
-    return {"settings_without_part": total, "paint_table_settings_without_part": tables, "blocks": {b: v for b, v in blocks.items() if v["families_without_part"]},
+    conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    rows = conn.execute(
+        "SELECT block_slug, attr_name, css_property, css_element, css_state FROM block_attributes WHERE source='sgs'"
+    ).fetchall()
+    conn.close()
+    splits = split_families(rows, {slug: manifest_elements(slug) for slug in attrs})
+    return {"families_split_across_parts": splits, "settings_without_part": total, "paint_table_settings_without_part": tables, "blocks": {b: v for b, v in blocks.items() if v["families_without_part"]},
             "variable_prefix_calls": {b: v["variable_prefix_calls"] for b, v in blocks.items() if v["variable_prefix_calls"]}}
 
 
@@ -186,6 +235,20 @@ def self_test() -> int:
     row = "array( 'authPairGap', 'len', '@r .sgs-account__wc > #customer_login', array( 'gap' ), '' ),"
     expect("a paint-table row is read", table_settings(row) == {"authPairGap"})
     expect("a non-table array is not read", table_settings("array( 'a', 'b', 'c' )") == set())
+    # Pass 3: one part name per family, and its negative controls.
+    two = [("sgs/x", "headFontSize", "font-size", "headTitle", None), ("sgs/x", "headFontWeight", "font-weight", "head-title", None)]
+    found = split_families(two, {"sgs/x": {"headTitle": {}}})
+    expect("a family under two names is found", len(found) == 1 and set(found[0]["parts"]) == {"headTitle", "head-title"})
+    expect("a member with no part beside a parted one is found",
+           len(split_families([two[0], ("sgs/x", "headFontWeight", "font-weight", None, None)], {})) == 1)
+    expect("two declared elements printing in the same layouts are found",
+           len(split_families(two, {"sgs/x": {"headTitle": {}, "head-title": {}}})) == 1)
+    expect("two declared elements printing in different layouts are allowed",
+           split_families(two, {"sgs/x": {"headTitle": {}, "head-title": {"absentIn": ["main"]}}}) == [])
+    expect("one name is clean", split_families([two[0], ("sgs/x", "headFontWeight", "font-weight", "headTitle", None)], {}) == [])
+    expect("a hover setting and a unit companion are not compared",
+           split_families([two[0], ("sgs/x", "headFontWeight", "font-weight", "other", "hover"),
+                           ("sgs/x", "headFontSizeUnit", None, "other", None)], {}) == [])
     return 0 if ok else 1
 
 
@@ -216,7 +279,11 @@ def main() -> int:
         for slug, n in (result["variable_prefix_calls"].items() if args.verbose else ()):
             print(f"note {slug}: {n} sgs_typography_css_rule call(s) with a variable prefix (not resolved)")
         print(f"{result['settings_without_part']} painted setting(s) without a part (type families and paint-table rows)")
-    if args.check and result["settings_without_part"]:
+        for split in result["families_split_across_parts"]:
+            detail = "; ".join(f"{part}: {', '.join(names)}" for part, names in split["parts"].items())
+            print(f"{split['block']}: {split['prefix'] or '(root)'} is filed under {len(split['parts'])} parts ({detail})")
+        print(f"{len(result['families_split_across_parts'])} typography family(ies) filed under more than one part")
+    if args.check and (result["settings_without_part"] or result["families_split_across_parts"]):
         return 1
     return 0
 

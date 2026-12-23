@@ -13,6 +13,7 @@ import { shadowParts } from './motion-shadow.mjs';
 import { colourHex } from './tokens.mjs';
 import { recogniseBehaviour } from './motion-behaviours.mjs';
 import { staggerOf } from './list-delay.mjs';
+import { hasVar, resolvedOrRaw } from '../../parity/lib/css-vars.mjs';
 
 // Each layer keeps only fields the framework DB lists for it; the rest are reported.
 function keepFields( mdb, layer, base, obj, dropped ) {
@@ -405,7 +406,8 @@ export function hoverLayer( records, mdb ) {
 					unmapped.push( `${ t.unsupported.join( ', ' ) } has no hover channel` );
 				}
 				Object.assign( values, t.channels );
-				const f = propertyChannels( p.property, p.from );
+				// A resting value written as a var() is its fallback: the hover is what sets the variable.
+				const f = propertyChannels( p.property, hasVar( p.from ) ? resolvedOrRaw( p.from, () => undefined ) : p.from );
 				Object.assign( rest, f.channels || {} );
 				Object.assign( values, perspectiveOf( t.perspective ?? f.perspective, mdb, 'hover.state', notes ) );
 			}
@@ -421,6 +423,10 @@ export function hoverLayer( records, mdb ) {
 	}
 	if ( 'grayscale' in rest && 0 !== rest.grayscale ) {
 		values.restGrayscale = rest.grayscale;
+	}
+	// An element faint at rest that a hover shows in full (the draft's resting opacity, written or a var() fallback).
+	if ( undefined !== values.opacity && Number.isFinite( rest.opacity ) && 1 !== rest.opacity ) {
+		values.restOpacity = rest.opacity;
 	}
 	const dropped = [];
 	const kept = keepFields( mdb, 'hover.state', 'values', values, dropped );

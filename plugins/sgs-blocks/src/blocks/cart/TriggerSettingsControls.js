@@ -23,6 +23,7 @@ import {
 } from '../../components/primitives';
 
 import SgsFreeTextField from '../../components/SgsFreeTextField';
+import ResponsiveLengthControl from '../../components/ResponsiveLengthControl';
 import { pillIconObject, pillIconOn, pillWordOn } from './pill-show';
 
 /**
@@ -640,6 +641,25 @@ export default function TriggerSettingsControls( {
 						/>
 					) }
 				</ResponsiveControl>
+				<ResponsiveLengthControl
+					label={ __( 'Badge distance from the top', 'sgs-blocks' ) }
+					help={ __(
+						'Empty keeps 2px on the icon button, and -6px on a pill corner. A negative number overhangs the edge.',
+						'sgs-blocks'
+					) }
+					negative
+					value={ attributes.badgeTop }
+					onChange={ ( obj ) => setAttributes( { badgeTop: obj } ) }
+				/>
+				<ResponsiveLengthControl
+					label={ __(
+						'Badge distance from the right',
+						'sgs-blocks'
+					) }
+					negative
+					value={ attributes.badgeRight }
+					onChange={ ( obj ) => setAttributes( { badgeRight: obj } ) }
+				/>
 				{ isPill && (
 					<ResponsiveControl
 						label={ __(

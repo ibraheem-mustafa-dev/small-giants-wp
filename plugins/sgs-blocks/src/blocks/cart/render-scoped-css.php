@@ -93,6 +93,32 @@ foreach ( array(
 	}
 }
 
+// Badge place per breakpoint: the distance from the trigger's top and right edges. style.css reads each property with its
+// own fallback (2px in on the icon button, -6px on a pill corner), so unset prints nothing. A negative length overhangs.
+$sgs_cart_badge_offset = static function ( $raw ): string {
+	return is_numeric( $raw ) ? (string) (float) $raw . 'px' : sgs_css_single_length_value( $raw, true );
+};
+foreach ( array(
+	'badgeTop'   => '--sgs-cart-badge-top',
+	'badgeRight' => '--sgs-cart-badge-right',
+) as $sgs_cart_offset_attr => $sgs_cart_offset_prop ) {
+	if ( is_array( $attributes[ $sgs_cart_offset_attr ] ?? null ) && ! empty( $attributes[ $sgs_cart_offset_attr ] ) ) {
+		$sgs_cart_offset_css = sgs_emit_responsive_css(
+			$sel,
+			array(
+				array(
+					'value'     => $attributes[ $sgs_cart_offset_attr ],
+					'css'       => $sgs_cart_offset_prop,
+					'transform' => $sgs_cart_badge_offset,
+				),
+			)
+		);
+		if ( '' !== $sgs_cart_offset_css ) {
+			$scoped_css[] = $sgs_cart_offset_css;
+		}
+	}
+}
+
 // Panel: panelBg (fill) / panelTextColour (text) share .sgs-cart__panel —
 // same split, only rendered when $has_panel (flyout|drawer displayMode).
 // Also HAND-BUILT: the panel's own `--flyout`/`--drawer` modifier classes

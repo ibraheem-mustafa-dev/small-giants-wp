@@ -3,33 +3,14 @@
 // `addedToBag` key of the `sgs_cart_line_summary` option (includes/cart-line-summary/wording.php). Neither is a block setting, so
 // neither belongs to part-look: the toast is one page-level element the whole site shares, shown only after an add-to-bag action.
 //
-//   readDraftToast   opens the draft at a width, performs the draft's own add-to-bag handler on its component instance (the handler name
-//                    is the one `rules.choiceFlow.addToBag.handlers` of data/skeleton-decisions.json names), and reads the fixed
-//                    status element that appears: its box, its words, its action link and its icon disc, as computed styles.
+//   the read         lib/draft-add-press.mjs presses the draft's own add button and reads the floating message that appears: its box,
+//                    its words, its action link and its icon disc, as computed styles (TOAST_PROPS).
 //   toastTokens      pure: the read as { tokens, words, notes, unmapped } (tokens in the snapshot's own shape, a colour snapped to the
 //                    site's palette like Fill's scrollbar tokens, a length as written); an unset key keeps the framework's look.
 //
 // The caller (toast-read.mjs) writes `theme-snapshot.patch.json` (laid over the snapshot by the theme extractor's `--patch`) and
 // `site-options.json` (promoted by `site-build.mjs --promote-options`), the same two files Fill writes for the other site-wide looks.
-import fs from 'node:fs';
 import { snapColour, toHex, parseColour } from './normalise.mjs';
-
-const DECISIONS = new URL( '../data/skeleton-decisions.json', import.meta.url );
-
-// The patterns that name a draft's add-to-bag handler, from the skeleton decisions (never typed here).
-export function addHandlerPatterns( decisions = JSON.parse( fs.readFileSync( DECISIONS, 'utf8' ) ) ) {
-	const found = [];
-	const walk = ( o ) => {
-		if ( o && 'object' === typeof o ) {
-			if ( o.addToBag?.handlers?.patterns ) {
-				found.push( ...o.addToBag.handlers.patterns );
-			}
-			Object.values( o ).forEach( walk );
-		}
-	};
-	walk( decisions );
-	return [ ...new Set( found ) ];
-}
 
 const px = ( v ) => {
 	const m = /^(-?[\d.]+)px$/.exec( String( v ?? '' ).trim() );
@@ -62,7 +43,7 @@ function paddingText( [ t, r, b, l ] ) {
 	return t === b && r === l ? ( t === r ? p( t ) : `${ p( t ) } ${ p( r ) }` ) : `${ p( t ) } ${ p( r ) } ${ p( b ) } ${ p( l ) }`;
 }
 
-// read: { text, words, box, message, action, icon } where each element is a plain object of the computed properties asked for below
+// read: { text, words, box, message, action, icon } (lib/draft-add-press.mjs::readMessage) where each element is a plain object of the computed properties asked for below
 // (TOAST_PROPS); null where the draft draws no such part. snapshot: lib/normalise.mjs::loadSnapshot (or null: literals).
 export function toastTokens( { read, snapshot = null } ) {
 	const out = { tokens: {}, words: null, notes: [], unmapped: [] };
@@ -125,76 +106,3 @@ export function toastTokens( { read, snapshot = null } ) {
 export const TOAST_PROPS = [ 'background-color', 'color', 'font-size', 'font-weight', 'column-gap', 'box-shadow', 'width', 'height', 'text-decoration-line',
 	...[ 'top', 'right', 'bottom', 'left' ].map( ( d ) => `padding-${ d }` ),
 	'border-top-width', 'border-top-color', 'border-top-left-radius', 'border-bottom-width', 'border-bottom-style', 'border-bottom-color' ];
-
-// Runs in the page: performs the add-to-bag handler named by `patterns` on the draft's component instance, then reads the toast.
-// Returns { found, why } or { found: true, read }. The status element is the fixed, shown element with role="status" or aria-live that
-// holds words and is not on screen before the action.
-export async function readToastInPage( { patterns, props, lines = null } ) {
-	const doc = document;
-	const re = patterns.map( ( p ) => new RegExp( p ) );
-	const instance = () => {
-		const root = doc.getElementById( 'dc-root' );
-		const key = root && Object.keys( root ).find( ( k ) => k.startsWith( '__reactContainer' ) );
-		let found = null;
-		const walk = ( f, d ) => {
-			if ( ! f || found || d > 80 ) {
-				return;
-			}
-			const logic = f.stateNode && f.stateNode.logic;
-			if ( logic && logic.state && Object.getOwnPropertyNames( Object.getPrototypeOf( logic ) ).concat( Object.keys( logic ) ).some( ( n ) => re.some( ( r ) => r.test( n ) ) ) ) {
-				found = logic;
-				return;
-			}
-			walk( f.child, d + 1 );
-			walk( f.sibling, d + 1 );
-		};
-		key && walk( root[ key ], 0 );
-		return found;
-	};
-	const toastEls = () => [ ...doc.querySelectorAll( '[role="status"], [aria-live]' ) ].filter( ( e ) => e.getClientRects().length && 'fixed' === getComputedStyle( e ).position && e.textContent.trim() );
-	const logic = instance();
-	if ( ! logic ) {
-		return { found: false, why: 'no component instance carries an add-to-bag handler' };
-	}
-	const before = new Set( toastEls() );
-	const names = Object.getOwnPropertyNames( Object.getPrototypeOf( logic ) ).concat( Object.keys( logic ) ).filter( ( n ) => 'function' === typeof logic[ n ] && re.some( ( r ) => r.test( n ) ) );
-	let called = null;
-	for ( const name of names ) {
-		for ( const args of [ [ { id: 1 }, null ], [ { id: 0 }, null ], [ { id: 1 } ] ] ) {
-			try {
-				logic[ name ]( ...args );
-				called = name;
-			} catch ( e ) {
-				continue;
-			}
-			// A deliberate dwell: a toast the draft's method raises shows within this time or the method raised none, so the absence of a toast is the answer and no condition could end the wait earlier.
-			await new Promise( ( r ) => setTimeout( r, 700 ) );
-			if ( toastEls().some( ( e ) => ! before.has( e ) ) ) {
-				break;
-			}
-		}
-		if ( toastEls().some( ( e ) => ! before.has( e ) ) ) {
-			break;
-		}
-	}
-	const el = toastEls().find( ( e ) => ! before.has( e ) );
-	if ( ! el ) {
-		return { found: false, why: `calling ${ names.join( ', ' ) || 'no handler' } showed no fixed status element` };
-	}
-	// A line width that is a fraction of a px is read as the draft states it (lib/fill-declared.mjs::lineStylesInPage).
-	// eslint-disable-next-line no-new-func
-	const lineStyles = lines ? new Function( `return ( ${ lines.styles } )` )() : null;
-	const style = ( e ) => {
-		if ( ! e ) {
-			return null;
-		}
-		const styles = Object.fromEntries( props.map( ( p ) => [ p, getComputedStyle( e ).getPropertyValue( p ) ] ) );
-		return lineStyles ? lineStyles( e, styles, lines.line ) : styles;
-	};
-	const leaves = [ ...el.querySelectorAll( '*' ) ].filter( ( e ) => e.children.length === 0 && e.textContent.trim() );
-	const action = el.querySelector( 'a, button' ) && [ ...el.querySelectorAll( 'a, button' ) ].find( ( e ) => e.textContent.trim().length > 1 );
-	const message = leaves.find( ( e ) => e !== action && ! action?.contains( e ) && e.textContent.trim().length > 3 );
-	// The icon disc: a leaf-level box before the message with a size of its own, a background and a rounded corner or a glyph.
-	const icon = [ ...el.querySelectorAll( '*' ) ].find( ( e ) => e !== message && e !== action && ! e.contains( message ) && ! e.contains( action ) && ( e.querySelector( 'svg' ) || e.textContent.trim().length <= 2 ) && parseFloat( getComputedStyle( e ).width ) <= 48 );
-	return { found: true, called, read: { text: el.textContent.replace( /\s+/g, ' ' ).trim(), words: message ? message.textContent : '', box: style( el ), message: style( message ), action: style( action ), icon: style( icon ), actionText: action ? action.textContent.trim() : '' } };
-}

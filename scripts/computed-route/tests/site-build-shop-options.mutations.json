@@ -85,7 +85,7 @@
 	},
 	{
 		"file": "lib/site-build-shop-options.mjs",
-		"find": "if ( blank( mods[ m ] ) ) {",
+		"find": "if ( unset( mods[ m ], d.value ) ) {",
 		"replace": "if ( true ) {",
 		"why": "a value the site holds is overwritten"
 	},

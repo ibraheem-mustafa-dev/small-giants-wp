@@ -1,0 +1,5 @@
+[
+	{"file": "../parity/lib/entrances.mjs", "find": "a && ! inStep( a ) && (", "replace": "false && (", "why": "a block the clone does not hold is dropped again"},
+	{"file": "../parity/lib/entrances.mjs", "find": "a && ! inStep( a ) && (", "replace": "a && (", "why": "a number riding its panel is reported"},
+	{"file": "../parity/lib/entrances.mjs", "find": "const held = k in l ? l : k in wider ? wider : null;", "replace": "const held = k in l ? l : null;", "why": "a block the whole page holds is called missing"}
+]

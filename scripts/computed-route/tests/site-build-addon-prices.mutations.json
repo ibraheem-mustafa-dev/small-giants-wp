@@ -5,10 +5,16 @@
 	{ "file": "lib/site-build-addon-prices.mjs", "find": "price( a.options[ i ].price ) === price( o.price )", "replace": "a.options[ i ].price === o.price", "why": "10 and \"10\" are one price" },
 	{ "file": "lib/site-build-addon-prices.mjs", "find": "short: g.options.find( ( x ) => x.key === o.key )?.short ?? ''", "replace": "short: ''", "why": "the short cart words stay" },
 	{ "file": "lib/site-build-addon-prices.mjs", "find": "\t\tlist.push( g );", "replace": "", "why": "a new group is added" },
-	{ "file": "lib/site-build-addon-prices.mjs", "find": "\tif ( ! apply ) {\n\t\tlog( `${ plan.say.length } group(s) to write", "replace": "\tif ( false ) {\n\t\tlog( `${ plan.say.length } group(s) to write", "why": "a dry run writes nothing" },
+	{ "file": "lib/site-build-addon-prices.mjs", "find": "\tif ( ! apply ) {\n\t\tlog( `${ plan.say.length } price list change(s) to write", "replace": "\tif ( false ) {\n\t\tlog( `${ plan.say.length } price list change(s) to write", "why": "a dry run writes nothing" },
 	{ "file": "lib/site-build-addon-prices.mjs", "find": "\tif ( left.length ) {", "replace": "\tif ( false ) {", "why": "a list that reads back otherwise fails" },
 	{ "file": "lib/site-build-addon-prices.mjs", "find": "String( text ).trim().split( /\\r?\\n/ ).pop()", "replace": "String( text )", "why": "the reply is the last line" },
 	{ "file": "lib/site-build-addon-prices.mjs", "find": "const plan = flows.length ?", "replace": "const plan = true ?", "why": "a flow with no proposal reads nothing" },
 	{ "file": "site-build.mjs", "find": "\tif ( ! templatesOnly && ! onlyRows && 0 !== runAddonPrices( { repo, client, rows, runPhp, apply: true } ) ) {", "replace": "\tif ( false ) {", "why": "a whole build writes the prices" },
-	{ "file": "site-run.mjs", "find": "if ( flowTree && 0 !== runAddonPrices(", "replace": "if ( flowTree && 0 !== ( () => 0 )(", "why": "the site run writes the flow's prices" }
+	{ "file": "site-run.mjs", "find": "if ( flowTree && 0 !== runAddonPrices(", "replace": "if ( flowTree && 0 !== ( () => 0 )(", "why": "the site run writes the flow's prices" },
+	{ "file": "lib/site-build-addon-prices.mjs", "find": "if ( ! short || o.short ) {", "replace": "if ( true ) {", "why": "no short cart word is given" },
+	{ "file": "lib/site-build-addon-prices.mjs", "find": "if ( ! owner( g.key ) ) {\n\t\t\treturn g;", "replace": "if ( false ) {\n\t\t\treturn g;", "why": "another group's word is rewritten" },
+	{ "file": "lib/site-build-addon-prices.mjs", "find": "if ( none( now?.[ key ] ) || equal( now[ key ], defaults[ key ] ) ) {", "replace": "if ( true ) {", "why": "a person's wording is overwritten" },
+	{ "file": "lib/site-build-addon-prices.mjs", "find": "equal( now[ key ], defaults[ key ] )", "replace": "false", "why": "the framework's default counts as a person's words" },
+	{ "file": "lib/site-build-addon-prices.mjs", "find": "found.set( label, found.has( label ) && found.get( label ) !== o.short ? null : o.short );", "replace": "found.set( label, o.short );", "why": "a label shortened two ways takes the last" },
+	{ "file": "lib/site-build-addon-prices.mjs", "find": "const worded = summary ? runWords( { summary, runPhp, apply, log, error } ) : 0;", "replace": "const worded = 0;", "why": "the wording is never written" }
 ]

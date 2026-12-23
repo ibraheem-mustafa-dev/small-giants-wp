@@ -1,5 +1,13 @@
 {
 	"_comment": "The theme's shop options (the sgs_shop_* ids, theme/sgs-theme/inc/shop-*.php) and how the site build's shop step (lib/site-build-shop-options.mjs) decides each from the shop draft. Where a decided value lands is not listed here: the plugin's includes/woocommerce/shop-settings/settings.json names the owner block and attribute of each id (lib/site-build-shop-blocks.mjs reads it), an id that table has no row for is a theme mod, and sgs_shop_hide_zero_decimals is a site option. `read` names the reader that decides it from the draft (the surface's skeleton inventory, proposal and filled tree, the draft's template and logic); a null `read` is an option the step never writes, reported with `why`. `evidence` says what in the draft decides it. Values come only from the draft, never from another site. The five boolean-toggle options are written by the catalogue step (lib/site-build-catalogue-toggle.mjs) and are not listed here. The product list's columns, gaps and card minimum width (sgsShopGridColumns, sgsShopGridGap, sgsShopCardMinWidth) and the filter column's width and gap (the shop layout container's gridTemplateColumns and gap) are written by Fill through the main resolver, so no option for them is listed here (Spec 48 FR-48-61).",
+	"addPress": {
+		"_comment": "What pressing the draft's own add-to-bag button answers (lib/draft-add-press.mjs) and the basket block's setting each answer changes from its default. Fill writes `value` onto `attr` of every `block` node when the record's `answer` equals `when`.",
+		"block": "sgs/cart",
+		"settings": [
+			{ "answer": "drawerOpens", "when": true, "attr": "autoOpenDrawerOnAdd", "value": true },
+			{ "answer": "message", "when": false, "attr": "showAddedMessage", "value": false }
+		]
+	},
 	"options": [
 		{ "option": "sgs_shop_filter_drawer_breakpoint", "read": "ownAlternative", "evidence": "the width below which the draft swaps its filter rail for a drawer: the rail node's ownAlternativeBelow.value, which Fill's width gate writes from the draft's own threshold (lib/fill-width-gate.mjs)" },
 		{ "option": "sgs_shop_count_label", "read": "countLabel", "evidence": "the words of the listing's count (the element the results-count piece replaced) with the number of products as %d" },
@@ -8,6 +16,7 @@
 		{ "option": "sgs_shop_sort_biggest_saving_enabled", "read": "sortSaving", "evidence": "a draft sort option ordering by the saving (recommended price minus price) downwards" },
 		{ "option": "sgs_shop_sort_rrp_meta_key", "read": "sortSavingKey", "evidence": "the saving order needs the recommended price, which the catalogue step stores in _sgs_rrp" },
 		{ "option": "sgs_shop_sort_brand_az_enabled", "read": "sortBrand", "evidence": "a draft sort option ordering by the brand as text upwards" },
+		{ "option": "sgs_shop_separate_bag_lines", "read": "separateLines", "evidence": "pressing the draft's add-to-bag button twice (lib/draft-add-press.mjs): two identical items stay two lines (on) or merge into one with a number up (off)" },
 		{ "option": "sgs_shop_hide_zero_decimals", "read": "wholeAmounts", "evidence": "the listing's prices: a whole amount printed with no pence (\"£139\") is on; a whole amount printed with .00 is off" },
 		{ "option": "sgs_shop_result_count_enabled", "read": "drawerApply", "evidence": "the filter drawer's apply button carries the listing's count (\"Show {{ count }}\")" },
 		{ "option": "sgs_shop_result_count_label", "read": "drawerApplyLabel", "evidence": "the apply button's words, the count's own wording standing for the number (\"Show %d frames\")" },

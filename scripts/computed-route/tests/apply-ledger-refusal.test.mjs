@@ -19,10 +19,10 @@ const refused = ( rows, options ) => {
 
 test( 'writableProps is derived from the families and the state, form, tile and timing reads', () => {
 	const props = writableProps();
-	for ( const p of [ 'box-shadow', 'background-color', 'color', 'opacity', 'display', 'transition-duration', 'font-family', 'grid-column', 'border-top-width' ] ) {
+	for ( const p of [ 'min-height', 'box-shadow', 'background-color', 'color', 'opacity', 'display', 'transition-duration', 'font-family', 'grid-column', 'border-top-width' ] ) {
 		assert.ok( props.includes( p ), p );
 	}
-	for ( const p of [ 'breakpoint', 'min-height', 'content', 'tile count' ] ) {
+	for ( const p of [ 'breakpoint', 'writing-mode', 'content', 'tile count' ] ) {
 		assert.ok( ! props.includes( p ), `${ p } is never written` );
 	}
 } );
@@ -43,7 +43,7 @@ test( 'negative control: naming a cr-ref, a block, a block-slug node or a part k
 } );
 
 test( 'negative control: a ruling about what the applier never writes stays as it is', () => {
-	assert.equal( refused( [ { id: 'D-2', scope: 'home', node: 'x', property: 'breakpoint' }, { id: 'D-3', scope: 'about', node: 'x', property: 'min-height' }, { id: 'D-4', scope: 'home', node: 'x', property: 'content' } ] ), null );
+	assert.equal( refused( [ { id: 'D-2', scope: 'home', node: 'x', property: 'breakpoint' }, { id: 'D-3', scope: 'about', node: 'x', property: 'writing-mode' }, { id: 'D-4', scope: 'home', node: 'x', property: 'content' } ] ), null );
 } );
 
 test( 'a ruling that lists a writable property among others is refused; the whole list is read', () => {

@@ -26,8 +26,9 @@
 //     drawer threshold, written by Fill's width gate) gives that value to the shop setting id it names, which placeShopSettings
 //     puts on its block like every other id; a node with no value is reported, never guessed.
 //   - Each reader returns { value, evidence } or { why } (not decided, reported).
-//   - `sgs_shop_hide_zero_decimals` is a site option on SGS > Shop settings, not a theme mod (SITE_OPTIONS): the step reads and
-//     writes it with get_option and update_option.
+//   - `sgs_shop_hide_zero_decimals` and `sgs_shop_separate_bag_lines` are site options on SGS > Shop settings, not theme mods
+//     (SITE_OPTIONS): the step reads and writes them with get_option and update_option. The second is decided by pressing the
+//     draft's add button (lib/draft-add-press.mjs, `add-press.json`), not from the shop surface's markup.
 //   - A value the site (or the template's block) already holds that differs is never overwritten: it is a note, as the catalogue
 //     toggle does.
 // Pure apart from runShopOptions and readShopArtefacts (files and the site's PHP runner).
@@ -44,6 +45,7 @@ import { toggleFacet, toggleStatePhp } from './site-build-catalogue-toggle.mjs';
 import { loadCatalogue } from './catalogue-read.mjs';
 import { findBlock, holdsShopPanel, placeFilterSwitch, placeFilterToggle, placeShopSettings, SHOP_COPY } from './site-build-shop-blocks.mjs';
 import { placeShopLayout } from './site-build-shop-layout.mjs';
+import { loadAddPress } from './draft-add-press.mjs';
 import { GRID_TIERS, PHONE, WIDE, firstRow, gridOf as gridRead } from './grid-track.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -78,6 +80,7 @@ export function readShopArtefacts( { repo, client } ) {
 		source: draft && fs.existsSync( draft ) ? fs.readFileSync( draft, 'utf8' ) : null,
 		productFields: productFieldsOf( folder ),
 		catalogue: loadCatalogue( repo, client ),
+		addPress: loadAddPress( build ),
 	};
 }
 
@@ -253,6 +256,13 @@ GRID_READERS.narrowLayout = ( ev ) => {
 
 export const READERS = {
 	...GRID_READERS,
+	separateLines: ( ev ) => {
+		const r = ev.addPress;
+		if ( ! r?.found || ! r.lines ) {
+			return no( r ? `pressing the draft's add button did not say: ${ r.found ? `"${ r.pressed }" twice changed no basket list in one clear way` : r.why }` : 'no add-press record: run site-run.mjs with its fill stage' );
+		}
+		return yes( 'separate' === r.lines, `pressing "${ r.pressed }" twice on ${ r.page } ${ 'separate' === r.lines ? 'made two lines' : 'raised one line\'s number' }` );
+	},
 	countLabel: ( ev ) => {
 		const w = countWording( ev.count );
 		return w ? yes( w.words, `the listing's count reads "${ squash( ev.count.words ) }" (${ ev.count.key })` ) : no( ev.count ? `the listing's count "${ squash( ev.count.words ) }" holds no single number` : 'the draft shows no count of the listing (no results-count piece was placed)' );
@@ -464,7 +474,7 @@ export function decideShopOptions( artefacts, options = SHOP_OPTIONS ) {
 }
 
 // The shop settings that are site options (SGS > Shop settings): read with get_option, written with update_option.
-export const SITE_OPTIONS = [ 'sgs_shop_hide_zero_decimals' ];
+export const SITE_OPTIONS = [ 'sgs_shop_hide_zero_decimals', 'sgs_shop_separate_bag_lines' ];
 
 // The read of the site's values of the given site options (get_option); the answer's `mods` key is the plan's `state.mods`.
 export function shopOptionsStatePhp( options ) {
@@ -474,7 +484,8 @@ foreach ( $in as $m ) { $out[ $m ] = get_option( $m, null ); }
 echo wp_json_encode( array( 'mods' => (object) $out ) );`;
 }
 
-const blank = ( v ) => null == v || '' === v;
+// Whether the site has said nothing: no option at all, or an empty one the draft's value is not already (an off switch stores empty).
+const unset = ( v, value ) => null == v || ( '' === v && false !== value );
 const same = ( a, b ) => ( 'boolean' === typeof b ? ( Boolean( a ) && ! [ '0', 'false', '' ].includes( String( a ) ) ) === b : String( a ) === String( b ) );
 
 // The plan: { set: { mod: value }, exists: [ mod ], left: [ say ] } from the decisions and the site's values.
@@ -482,7 +493,7 @@ export function planShopOptions( decided, state ) {
 	const mods = state?.mods || {};
 	const out = { set: {}, exists: [], left: [] };
 	for ( const [ m, d ] of Object.entries( decided.set ) ) {
-		if ( blank( mods[ m ] ) ) {
+		if ( unset( mods[ m ], d.value ) ) {
 			out.set[ m ] = d.value;
 		} else if ( same( mods[ m ], d.value ) ) {
 			out.exists.push( m );

@@ -2808,6 +2808,16 @@
 						"perDevice": true
 					}
 				},
+				"restOpacity": {
+					"$ref": "#/$defs/opacity",
+					"description": "The resting opacity, a styling value written to --sgs-op-rest, which the opacity channel interpolates from to the hover opacity (a faint arrow that shows in full on hover). Unset rests at 1.",
+					"x-sgs-field": {
+						"fieldType": "opacity",
+						"cssProperty": "--sgs-op-rest",
+						"state": "rest",
+						"perDevice": true
+					}
+				},
 				"blur": {
 					"$ref": "#/$defs/distance",
 					"minimum": 0,
@@ -3102,6 +3112,9 @@
 					"description": "How long Follow pointer's angles take to settle."
 				},
 				"opacity": {
+					"$ref": "#/$defs/opacity"
+				},
+				"restOpacity": {
 					"$ref": "#/$defs/opacity"
 				},
 				"blur": {

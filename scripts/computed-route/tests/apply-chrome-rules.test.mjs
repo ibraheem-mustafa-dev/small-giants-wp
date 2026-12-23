@@ -41,7 +41,7 @@ test( 'item card hover negative control: a block that declares no items, and a s
 
 test( 'arrow hover: a parent-driven arrow slide becomes the icon part hover driven by the linked card it is set from', () => {
 	const records = [ rec( 'TR-071', 419, [ { property: 'transform', from: 'translateX(var(--ax,0px))', to: 'translateX(4px)', duration_ms: 300 } ], ':hover - parent-driven: --ax set by :hover on tpl 410', { description: 'span {{ arrowIcon }}' } ) ];
-	const ctx = { db, rawSnapshot, block: 'sgs/button', saved: {}, target: pair( 'btn', 418 ), surface: { pairs: [ pair( 'card', 410 ), pair( 'btn', 418 ), pair( 'next', 421 ) ] }, all: { blocks: { card: { block: 'sgs/container', attrs: { sgsBlockLink: '/x' } }, btn: {}, next: {} } }, recordsIndex: index( records ) };
+	const ctx = { db, rawSnapshot, block: 'sgs/button', saved: {}, target: pair( 'btn', 418 ), surface: { pairs: [ pair( 'card', 410 ), pair( 'btn', 418 ), pair( 'next', 421 ) ] }, all: { blocks: { card: { block: 'sgs/container', attrs: { sgsBlockLink: '/x' } }, btn: { parent: 'card' }, next: {} } }, recordsIndex: index( records ) };
 	const [ item ] = arrowHover( ctx );
 	assert.equal( item.status, 'op' );
 	const state = item.writes[ 0 ].value.elements.icon.hover.state;

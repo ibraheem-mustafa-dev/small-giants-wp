@@ -24,6 +24,19 @@ if ( ! function_exists( 'sgs_gift_order_is_product_page' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_gift_order_is_basket_panel' ) ) {
+	/**
+	 * Whether the block is being drawn inside a `sgs/cart` panel (it is one of the cart's inner blocks): the cart block
+	 * passes its display mode down as context.
+	 *
+	 * @param object|null $block The block instance.
+	 * @return bool
+	 */
+	function sgs_gift_order_is_basket_panel( $block ): bool {
+		return ! empty( $block->context['sgs/cartDisplayMode'] );
+	}
+}
+
 if ( ! function_exists( 'sgs_gift_order_count_text' ) ) {
 	/**
 	 * The character count line: %1$d characters used, %2$d the maximum, %3$d the characters left.
@@ -57,7 +70,8 @@ if ( ! function_exists( 'sgs_gift_order_product_html' ) ) {
 	 * @return string HTML.
 	 */
 	function sgs_gift_order_product_html( array $attributes, array $config, array $value ): string {
-		$id      = 'sgs-gift-order-' . substr( md5( wp_json_encode( $attributes ) ), 0, 8 );
+		// Unique per printed box: one page can hold the product page's box and a basket drawer's, or two header carts.
+		$id      = wp_unique_id( 'sgs-gift-order-' . substr( md5( wp_json_encode( $attributes ) ), 0, 8 ) . '-' );
 		$limit   = (int) $config['messageLimit'];
 		$message = mb_substr( (string) $value['message'], 0, $limit );
 		$config  = array_merge(

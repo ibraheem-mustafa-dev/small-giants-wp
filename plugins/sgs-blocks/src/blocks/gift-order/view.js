@@ -6,10 +6,13 @@
  * nonce) and reads the stored value back from the Store API cart, so a page served from a cache still shows the
  * shopper's own state. The recipient name is not on this page; it is sent back as it was stored.
  *
+ * The same markup is printed inside a `sgs/cart` panel (the block as one of the cart's inner blocks). There it asks for
+ * nothing at load: the drawer's own basket reading carries the value and announces it with `sgs:gift-changed`.
+ *
  * @package
  */
 
-import { fetchWithNonce } from '../../shared/rest-nonce';
+import { fetchWithNonce, primeNonce } from '../../shared/rest-nonce';
 
 const TYPING_DELAY = 600;
 
@@ -53,6 +56,7 @@ function init( root ) {
 	let recipient = String( config.to || '' );
 	let timer = null;
 	let edits = 0;
+	let inFlight = 0;
 
 	const draw = () => {
 		fields.hidden = ! box.checked;
@@ -78,11 +82,14 @@ function init( root ) {
 			to: box.checked ? recipient : '',
 			message: box.checked ? note.value : '',
 		};
+		inFlight += 1;
 		fetchWithNonce(
 			config.restUrl,
 			{
 				method: 'POST',
 				credentials: 'same-origin',
+				// The shopper may be leaving for the checkout as this goes.
+				keepalive: true,
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify( value ),
 			},
@@ -104,7 +111,16 @@ function init( root ) {
 				}
 				fail( response.ok ? '' : body.message || config.saveErrorText );
 			} )
-			.catch( () => fail( config.saveErrorText ) );
+			.catch( () => fail( config.saveErrorText ) )
+			.finally( () => {
+				inFlight -= 1;
+			} );
+	};
+	const flush = () => {
+		if ( null !== timer ) {
+			window.clearTimeout( timer );
+			save();
+		}
 	};
 	const later = ( immediate ) => {
 		edits += 1;
@@ -124,17 +140,15 @@ function init( root ) {
 		draw();
 		later( false );
 	} );
-	note.addEventListener( 'blur', () => {
-		if ( timer ) {
-			window.clearTimeout( timer );
-			save();
-		}
-	} );
+	note.addEventListener( 'blur', flush );
+	// The last save before leaving cannot retry a stale nonce: get a fresh one as the shopper starts typing.
+	note.addEventListener( 'focus', primeNonce );
+	window.addEventListener( 'pagehide', flush );
 	draw();
 
 	document.addEventListener( GIFT_EVENT, ( event ) => {
 		const value = event.detail;
-		if ( ! value || value.source === root || null !== timer ) {
+		if ( ! value || value.source === root || null !== timer || inFlight ) {
 			return;
 		}
 		box.checked = !! value.on;
@@ -142,6 +156,11 @@ function init( root ) {
 		recipient = value.on ? value.to || '' : '';
 		draw();
 	} );
+
+	// In a cart panel the drawer's basket reading brings the value, so the page makes no request of its own.
+	if ( root.closest( '[data-sgs-cart-panel]' ) ) {
+		return;
+	}
 
 	// A cached page carries someone else's state: read this shopper's own from the cart.
 	fetch( config.storeUrl, {

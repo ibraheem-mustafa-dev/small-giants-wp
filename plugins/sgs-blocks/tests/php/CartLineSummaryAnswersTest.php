@@ -21,7 +21,8 @@ namespace SGS\Blocks {
 			return array(
 				'leadWithAddons'    => 'Prescription',
 				'leadWithoutAddons' => 'Frame only',
-				'labelSeparator'    => ': ',
+				'labelSeparator'    => $GLOBALS['sgs_test_label_separator'] ?? ': ',
+				'answerSeparator'   => $GLOBALS['sgs_test_answer_separator'] ?? '',
 				'labelFormat'       => $GLOBALS['sgs_test_label_format'] ?? 'labelled',
 			);
 		}
@@ -67,7 +68,7 @@ namespace SGS\Blocks\Tests {
 	final class CartLineSummaryAnswersTest extends TestCase {
 
 		protected function tearDown(): void {
-			unset( $GLOBALS['sgs_test_label_format'] );
+			unset( $GLOBALS['sgs_test_label_format'], $GLOBALS['sgs_test_label_separator'], $GLOBALS['sgs_test_answer_separator'] );
 		}
 
 		private function answers(): array {
@@ -176,6 +177,28 @@ namespace SGS\Blocks\Tests {
 				\SGS\Blocks\sgs_cart_line_summary_for_cart_item( array( 'variation' => array( 'attribute_size' => 'M' ) ) )
 			);
 			$this->assertSame( array(), \SGS\Blocks\sgs_cart_line_summary_for_cart_item( array() ) );
+		}
+
+		public function test_answers_keep_their_own_separator_beside_space_separated_attributes(): void {
+			$GLOBALS['sgs_test_label_separator']  = ' ';
+			$GLOBALS['sgs_test_answer_separator'] = ': ';
+			$item                                 = array(
+				'variation'       => array( 'attribute_size' => 'M' ),
+				'sgs_flow_fields' => $this->answers(),
+			);
+			$this->assertSame(
+				array( 'Frame only · Size M · Flavours: A, B, C · Dietary: Vegan' ),
+				\SGS\Blocks\sgs_cart_line_summary_for_cart_item( $item )
+			);
+		}
+
+		public function test_with_no_answer_separator_answers_follow_the_label_separator(): void {
+			$GLOBALS['sgs_test_label_separator'] = ' ';
+			$item                                = array( 'sgs_flow_fields' => $this->answers() );
+			$this->assertSame(
+				array( 'Flavours A, B, C · Dietary Vegan' ),
+				\SGS\Blocks\sgs_cart_line_summary_for_cart_item( $item )
+			);
 		}
 	}
 }

@@ -1673,6 +1673,24 @@
 		"losers": {}
 	},
 	{
+		"name": "a resting opacity fades up on hover, with a mobile rest amount",
+		"css": ".sgs-m-0123456789{--sgs-op-rest:0.4;--sgs-mh-to-op:1;transition:--sgs-mh-op var(--wp--custom--duration--medium) var(--wp--custom--hover--easing, var(--wp--custom--easing--emphasised)) 0ms, color var(--wp--custom--transition--fast, var(--wp--custom--duration--fast) ease) 0ms, background-color var(--wp--custom--transition--fast, var(--wp--custom--duration--fast) ease) 0ms, border-color var(--wp--custom--transition--fast, var(--wp--custom--duration--fast) ease) 0ms, box-shadow var(--wp--custom--transition--fast, var(--wp--custom--duration--fast) ease) 0ms;}@media(max-width:767.98px){.sgs-m-0123456789{--sgs-op-rest:0.7;}}",
+		"plans": [
+			{
+				"target": "root",
+				"selector": ".sgs-m-0123456789",
+				"root": true,
+				"attrs": {
+					"data-sgs-mh": "self",
+					"data-sgs-mc": "opacity"
+				},
+				"entrance": false
+			}
+		],
+		"rootAttrs": {},
+		"losers": {}
+	},
+	{
 		"name": "rest grayscale alone switches the filter channel on",
 		"css": ".sgs-m-0123456789{--sgs-mh-to-blur:2px;--sgs-gray-rest:0.6;transition:--sgs-mh-blur var(--wp--custom--hover--duration, var(--wp--custom--duration--fast)) var(--wp--custom--hover--easing, var(--wp--custom--easing--emphasised)) 0ms, color var(--wp--custom--transition--fast, var(--wp--custom--duration--fast) ease) 0ms, background-color var(--wp--custom--transition--fast, var(--wp--custom--duration--fast) ease) 0ms, border-color var(--wp--custom--transition--fast, var(--wp--custom--duration--fast) ease) 0ms, box-shadow var(--wp--custom--transition--fast, var(--wp--custom--duration--fast) ease) 0ms;}",
 		"plans": [

@@ -12,6 +12,7 @@ import { translateElement } from './key-space.mjs';
 import { templateKey } from './fact-key.mjs';
 import { readJson } from './handoff.mjs';
 import path from 'path';
+import { holeAnswers } from './read-logic.mjs';
 
 const loaded = new Map();
 
@@ -158,7 +159,7 @@ export function recordView( record, { openers = {}, rootComponent = null } = {} 
 	// Whether the record resolves an attribute binding to a value: its answers hold one at any width (not undefined, not a
 	// failed read), or its expression is a constant other than false, null or undefined (`{{ true }}`).
 	const holeResolved = ( rec, name, text ) => {
-		const answered = Object.entries( rec.logic?.holes ?? {} ).some( ( [ id, answers ] ) => id.startsWith( `attr:${ name }#` ) && Object.values( answers ).some( ( a ) => ! a.err && ( a.v ?? [] ).some( ( x ) => 'undefined' !== x.t ) ) );
+		const answered = Object.keys( rec.logic?.holes ?? {} ).some( ( id ) => id.startsWith( `attr:${ name }#` ) && holeAnswers( rec.logic, id ).some( ( a ) => ! a.err && ( a.v ?? [] ).some( ( x ) => 'undefined' !== x.t ) ) );
 		return answered || /^\s*\{\{\s*(?:true|-?\d+(?:\.\d+)?|'[^']*'|"[^"]*")\s*\}\}\s*$/.test( String( text ) );
 	};
 	// An attribute's template text (a literal, or a draft binding such as `{{ open }}`), or null when the template has none.

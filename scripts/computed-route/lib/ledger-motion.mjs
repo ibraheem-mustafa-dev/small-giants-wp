@@ -2,7 +2,7 @@
 // by the parity walker's own entrance sampler and comparison (parity/lib/entrances.mjs: sampleEntrances for a surface that is on the page at load,
 // sampleRegion for an overlay sampled as its opener fires, compareEntrances for the rows). Judged by what paints, so a draft that reveals with a
 // script and a clone that reveals with a CSS animation compare on the same terms. Page views only: the opener is the ledger's state action.
-import { sampleEntrances, sampleRegion, compareEntrances } from '../../parity/lib/entrances.mjs';
+import { sampleEntrances, sampleRegion, compareEntrances, NOT_HELD } from '../../parity/lib/entrances.mjs';
 import { applyStateRoute } from './state-route.mjs';
 import { primeLive } from '../../parity/lib/prime.mjs';
 import { settleAfter } from '../../parity/lib/devtools.mjs';
@@ -32,14 +32,20 @@ export async function readEntrances( browser, url, width, { side, cfg, act = nul
 }
 
 // The motion account of one width: both sides' reads compared. { draftBlocks, liveBlocks, moved: { draft, live } (blocks that animate),
-// loops: { draft, live }, rows: compareEntrances rows (a block animated on one side only, or a start or end more than 150 ms apart) }.
-export function compareMotion( draft, live ) {
+// loops: { draft, live }, rows: compareEntrances rows (a block animated on one side only, one the draft animates and the clone does not hold, or a start
+// or end more than 150 ms apart) }. `elsewhere`: the clone's whole page sampled, for the draft's blocks its surface's own root does not hold.
+export function compareMotion( draft, live, elsewhere = null ) {
 	const moved = ( s ) => Object.values( s?.blocks || {} ).filter( Boolean ).length;
 	return {
 		draftBlocks: Object.keys( draft?.blocks || {} ).length,
 		liveBlocks: Object.keys( live?.blocks || {} ).length,
 		moved: { draft: moved( draft ), live: moved( live ) },
 		loops: { draft: ( draft?.loops || [] ).length, live: ( live?.loops || [] ).length },
-		rows: compareEntrances( draft, live ),
+		rows: compareEntrances( draft, live, 150, elsewhere ),
 	};
 }
+
+// Whether an account has a draft mover the clone's sample did not hold, so the whole clone page is worth sampling.
+export const holdsNotHeld = ( account ) => ( account?.rows ?? [] ).some( ( r ) => NOT_HELD === r.live );
+// A walker config with no root on either side: the sampler then reads the whole page.
+export const unrooted = ( cfg ) => ( { ...( cfg ?? {} ), auto: { ...( cfg?.auto ?? {} ), root: null, exclude: {} } } );

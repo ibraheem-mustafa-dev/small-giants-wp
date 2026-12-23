@@ -12,6 +12,9 @@
 //     data/offline-test-spawns.json does not list with its reason, or lists and the test no longer spawns (lintTestSpawns);
 //   - a route file (tests included) names the plugin's node_modules folder; the route imports its third-party packages
 //     from its own pinned install (FR-48-75);
+//   - a route file other than lib/hover-driver.mjs and the tests reads or writes the parent-driven trigger wording, tests a
+//     record for a style-hover trigger, lists what makes a block a hover group or sets a hover layer's source
+//     (secondHoverDeciders, FR-48-78);
 //   - a --tree carries a core `style` attribute or a native_wp setting (both serialise as inline style, Spec 32), or a
 //     `content` or `text` markup string holding a tag with a style attribute (rich-text formats are class-only);
 //   - a --skeleton carries any attribute whose css_property is not null (Fill skeletons hold no style values: a value the
@@ -45,10 +48,28 @@ const TARGETS_READER = 'lib/site-targets.mjs';
 // merely mentions the file (a message or a comment) has no slash before the name inside its quotes.
 const TARGETS_PATH = /(['"`])(?:[^'"`\r\n]*[\\/])?calibration-targets\.json\1/;
 
-// Whether a source file names the committed site targets file as a path in its code (comments dropped first).
+// A source file's code, comments dropped.
+const codeOf = ( src ) => src.replace( /\/\*[\s\S]*?\*\//g, '' ).replace( /^\s*\/\/.*$/gm, '' ).replace( /([;{}),])\s*\/\/.*$/gm, '$1' );
+
+// Whether a source file names the committed site targets file as a path in its code.
 export function readsTargetsFile( src ) {
-	const code = src.replace( /\/\*[\s\S]*?\*\//g, '' ).replace( /^\s*\/\/.*$/gm, '' ).replace( /([;{}),])\s*\/\/.*$/gm, '$1' );
-	return TARGETS_PATH.test( code );
+	return TARGETS_PATH.test( codeOf( src ) );
+}
+
+// The one module that decides what sets off a hover effect; the tests may spell out what it reads and writes.
+const HOVER_DECIDER = 'lib/hover-driver.mjs';
+const HOVER_COPIES = [
+	[ /parent-driven|set by :hover|parent's style-hover/, 'reads or writes the parent-driven wording of a trigger detail' ],
+	[ /\/style-hover\/[a-z]*\s*\.\s*(?:test|exec)\s*\(|\.(?:match|includes|search)\(\s*['"`/]style-hover['"`/]/, 'tests a record for a style-hover trigger' ],
+	// A group test or a flag list: `hoverAsCard` or `sgsBlockLinkAuto` in a chain of alternatives or beside a link flag.
+	[ /(?:hoverAsCard|sgsBlockLinkAuto)\b\s*\|\||\|\|\s*[\w$?.]*\b(?:hoverAsCard|sgsBlockLinkAuto)\b|['"](?:hoverAsCard|sgsBlockLinkAuto)['"]\s*,\s*['"]sgsBlockLink|['"]sgsBlockLink\w*['"]\s*,\s*['"](?:hoverAsCard|sgsBlockLinkAuto)['"]/, 'lists what makes a block a hover group' ],
+	[ /\bsource\s*(?::|=(?!=))\s*['"`](?:root|group|item)['"`]/, 'sets a hover layer\'s source itself' ],
+];
+
+// The ways a source file decides a hover's trigger for itself.
+export function secondHoverDeciders( src ) {
+	const code = codeOf( src );
+	return HOVER_COPIES.filter( ( [ pattern ] ) => pattern.test( code ) ).map( ( [ , what ] ) => what );
 }
 
 // The route's entry points: every top-level .mjs command of the route folder, and the two scripts outside it that reach a site.
@@ -234,6 +255,9 @@ export function lintFolder( root ) {
 		}
 		if ( TARGETS_READER !== f && ! f.startsWith( 'tests/' ) && readsTargetsFile( src ) ) {
 			problems.push( `${ f } names calibration-targets.json as a path: read the site targets with lib/site-targets.mjs::readTargets (it adds the local scratch entries and the protected rule)` );
+		}
+		if ( HOVER_DECIDER !== f && 'lint.mjs' !== f && ! f.startsWith( 'tests/' ) ) {
+			secondHoverDeciders( src ).forEach( ( what ) => problems.push( `${ f } ${ what }: what sets off a hover effect is read and decided in ${ HOVER_DECIDER } only (FR-48-78)` ) );
 		}
 		for ( const name of exportsOf( src ) ) {
 			// Listed as `name` or `name(...)`.

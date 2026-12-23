@@ -376,3 +376,36 @@ def test_update_db_flag_ignores_the_shared_path_named_only_in_a_comment(tmp_path
     update._guard_children_for_db_override()
     subprocess.run([sys.executable, str(child)], check=True)
     assert marker.read_text() == "c"
+
+
+def test_a_typography_family_under_one_elements_two_names_is_filed_under_one(tmp_path):
+    """A title whose size is read from its class and whose line height the manifest claims by name is one part."""
+    block = tmp_path / "widget"
+    block.mkdir()
+    (block / "block.json").write_text(json.dumps({"supports": {"sgs": {"elements": {
+        "panelTitle": {"selector": ".sgs-widget__panel-heading"},
+        "totalValue": {"selector": ".sgs-widget__total .sgs-widget__value"},
+        "listed": {"selector": ".sgs-widget__a, .sgs-widget__b"},
+        "compound": {"selector": ".sgs-widget .sgs-other__pill"},
+    }}}}), encoding="utf-8")
+    classes = es._load_element_classes(block)
+    assert classes == {"panelTitle": "panel-heading", "totalValue": "value"}
+
+    def entry(attr, element, prop="font-size"):
+        return {"slug": "sgs/widget", "attr": attr, "fields": {"css_property": prop, "css_element": element}}
+
+    def run(entries, overrides=None):
+        es._one_part_per_family(entries, overrides or {}, {"sgs/widget": classes})
+        return [e["fields"]["css_element"] for e in entries]
+
+    split = lambda: [entry("headFontSize", "panel-heading"), entry("headLineHeight", "panelTitle", "line-height")]
+    assert run(split()) == ["panel-heading", "panel-heading"]
+    # A nested selector's last class is the element's class too.
+    assert run([entry("totalFontSize", "value"), entry("totalFontWeight", "totalValue", "font-weight")]) == ["value", "value"]
+    # An override pinning a member to the manifest's name makes that the family's name.
+    assert run(split(), {("sgs/widget", "headLineHeight"): {"css_element": "panelTitle"}}) == ["panelTitle", "panelTitle"]
+    # The opposite: two different elements stay apart, and a family under one name is left as it is.
+    assert run([entry("headFontSize", "panel-heading"), entry("headFontWeight", "panel-close", "font-weight")]) == ["panel-heading", "panel-close"]
+    assert run([entry("headFontSize", "panelTitle")]) == ["panelTitle"]
+    # Another family's name never moves this one.
+    assert run([entry("headFontSize", "panel-heading"), entry("noteFontSize", "panelTitle")]) == ["panel-heading", "panelTitle"]

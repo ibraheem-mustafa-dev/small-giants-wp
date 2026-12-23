@@ -4,5 +4,10 @@
 	{ "file": "lib/draft-wordings.mjs", "find": "return either( sidesOf( idx, node.consequent, depth ), sidesOf( idx, node.alternate, depth ) );", "replace": "return sidesOf( idx, node.consequent, depth );", "why": "one side of a ternary is read" },
 	{ "file": "lib/draft-wordings.mjs", "find": "n = up;", "replace": "break;", "why": "a choice inside a sentence loses the sentence" },
 	{ "file": "lib/draft-wordings.mjs", "find": "const loose = ( s ) => squash( s ).replace( /[‘’]/g, \"'\" );", "replace": "const loose = ( s ) => squash( s );", "why": "a saved straight apostrophe no longer matches the draft's curly one" },
-	{ "file": "lib/draft-wordings.mjs", "find": "return d.cut ? [ ...( d.idx ? logicChoices( d.idx ) : [] ), ...templateChoices( d ) ]", "replace": "return d.cut ? [ ...( d.idx ? logicChoices( d.idx ) : [] ) ]", "why": "the template's own conditions are not listed" }
+	{ "file": "lib/draft-wordings.mjs", "find": "return d.cut ? [ ...( d.idx ? logicChoices( d.idx ) : [] ), ...templateChoices( d ) ]", "replace": "return d.cut ? [ ...( d.idx ? logicChoices( d.idx ) : [] ) ]", "why": "the template's own conditions are not listed" },
+	{ "file": "lib/draft-wordings.mjs", "find": "const by = held.includes( s ) ? null : blocks.find( ( b ) => holds( b.words, s ) )?.block;", "replace": "const by = null;", "why": "a wording the block prints is listed as missing" },
+	{ "file": "lib/draft-wordings.mjs", "find": "&& ! cssValue( t )", "replace": "", "why": "a many-part CSS value counts as a wording" },
+	{ "file": "lib/block-wordings.mjs", "find": "( namedBy( plugin ).get( n ) ?? 0 ) <= SHARED_BY ||", "replace": "true ||", "why": "a shared helper's strings are claimed by every block" },
+	{ "file": "lib/block-wordings.mjs", "find": "const PHP_TOKENS = /\\/\\*[\\s\\S]*?\\*\\/|\\/\\/[^\\n]*|#(?!\\[)[^\\n]*|", "replace": "const PHP_TOKENS = /", "why": "words in a comment count as printed" },
+	{ "file": "lib/block-wordings.mjs", "find": "filter( ( [ attr ] ) => ! overridden?.has( attr ) )", "replace": "filter( () => true )", "why": "a default every node overrides still counts" }
 ]

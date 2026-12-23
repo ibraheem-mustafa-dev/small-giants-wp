@@ -60,7 +60,8 @@
 
 /* ── Badge ─────────────────────────────────────────────────────────────────── */
 /*
- * Positioned top-right of the trigger.
+ * Positioned top-right of the trigger (badgeTop and badgeRight move it; 2px in from each edge unset).
+ * The digit is centred with flex, so a saved line height cannot move it.
  * Hidden by default (display:none on the element; view.js adds --visible modifier).
  * aria-live="polite" on the badge element so screen readers announce count updates.
  */
@@ -69,8 +70,8 @@
 	position: absolute;
 	/* Its ::after circle stays above the trigger's own z-index:-1 hover fill. */
 	isolation: isolate;
-	top: 2px;
-	right: 2px;
+	top: var(--sgs-cart-badge-top, 2px);
+	right: var(--sgs-cart-badge-right, 2px);
 	min-width: var(--sgs-cart-badge-size, 18px);
 	height: var(--sgs-cart-badge-size, 18px);
 	padding: 0 4px;
@@ -88,7 +89,9 @@
 
 /* Visible state — added by view.js when count > 0 (or showZero=true) */
 .sgs-cart__badge--visible {
-	display: block;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 }
 
 /* ── Trigger — pill style (Wave B, U-1): a word (pillLabel) + the live count,
@@ -409,8 +412,8 @@
 	.sgs-cart.sgs-cart--pill-badge-absolute-lg .sgs-cart__badge {
 		position: absolute;
 		z-index: 1;
-		top: -6px;
-		right: -6px;
+		top: var(--sgs-cart-badge-top, -6px);
+		right: var(--sgs-cart-badge-right, -6px);
 	}
 }
 
@@ -418,8 +421,8 @@
 	.sgs-cart.sgs-cart--pill-badge-absolute-md .sgs-cart__badge {
 		position: absolute;
 		z-index: 1;
-		top: -6px;
-		right: -6px;
+		top: var(--sgs-cart-badge-top, -6px);
+		right: var(--sgs-cart-badge-right, -6px);
 	}
 }
 
@@ -427,8 +430,8 @@
 	.sgs-cart.sgs-cart--pill-badge-absolute-sm .sgs-cart__badge {
 		position: absolute;
 		z-index: 1;
-		top: -6px;
-		right: -6px;
+		top: var(--sgs-cart-badge-top, -6px);
+		right: var(--sgs-cart-badge-right, -6px);
 	}
 }
 
@@ -810,6 +813,20 @@
 /* Gift box placed after the items: inside the scrolling list, under the last line (the list's own padding frames it). */
 :where(.sgs-cart__panel) .sgs-cart__panel-gift--after-items {
 	padding: 12px 0;
+}
+
+/* ── Extras area — the block's inner blocks. Framed like the gift box in the same place; it sets no `display`, so the
+   `hidden` attribute hides it while the basket is empty. ── */
+:where(.sgs-cart__panel) .sgs-cart__panel-extras {
+	padding: 12px 20px;
+}
+
+:where(.sgs-cart__panel) .sgs-cart__panel-extras--after-items {
+	padding: 12px 0;
+}
+
+:where(.sgs-cart__panel) .sgs-cart__panel-extras--below-totals {
+	padding: 12px 0 0;
 }
 
 /* ── Upsell row — one product offered under the basket lines (upsellProductId) ───────── */

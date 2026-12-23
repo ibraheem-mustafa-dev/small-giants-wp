@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { draftGroups, planPrices, runAddonPrices } from '../lib/site-build-addon-prices.mjs';
+import { clientWords, draftGroups, planPrices, planWords, runAddonPrices } from '../lib/site-build-addon-prices.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const ROWS = [ { postType: 'sgs_choice_flow', slug: 'hamper' }, { postType: 'page', slug: 'home' } ];
@@ -77,4 +77,61 @@ test( 'MUST FAIL: the site build runs the step alone and in a whole build, and t
 	const run = fs.readFileSync( path.join( HERE, '..', 'site-run.mjs' ), 'utf8' );
 	assert.match( run, /const runPhp = wpEvalRunner\( target, site, REPO \);/ );
 	assert.match( run, /flowTree && 0 !== runAddonPrices\( \{ repo: REPO, client, rows: rows\.filter\( \( r \) => 'sgs_choice_flow' === r\.postType && surfaceKey\( r \) === key \), runPhp, apply: true/ );
+} );
+
+const LENS = { key: 'hamper-1', label: 'How thin', options: [ { key: 'std', label: 'Standard · 1.5', price: '0' }, { key: 'thin', label: 'Thin · 1.6', price: '30' } ] };
+const FILE = {
+	groups: [ { key: 'lens-thickness', label: 'How thin', options: [ { key: 'std', label: 'Standard · 1.5', short: 'Standard', price: '0.00' }, { key: 'thin', label: 'Thin · 1.6', short: 'Thin', price: '30.00' } ] } ],
+	summary: { leadWithAddons: 'Prescription', labelSeparator: ' ', answerSeparator: ': ', attributeLabels: { pa_x: 'Size' }, sizeBand: { axis: 'pa_x', scale: 'S:52,M:57,L' } },
+};
+const DEFAULTS = { leadWithAddons: '', labelSeparator: ': ', answerSeparator: '', attributeLabels: [], sizeBand: { axis: '', scale: '' } };
+const withWords = ( repo ) => {
+	const dir = path.join( repo, 'sites', 'c', 'woo-seed' );
+	fs.mkdirSync( dir, { recursive: true } );
+	fs.writeFileSync( path.join( dir, 'addon-prices.json' ), JSON.stringify( FILE ) );
+	return repo;
+};
+// A site with a price list and a wording option.
+const shop = ( list, words ) => {
+	const prices = site( list );
+	return {
+		list: prices.list, words: () => words,
+		runPhp: ( php ) => {
+			if ( ! php.includes( 'sgs_cart_line_summary' ) ) {
+				return prices.runPhp( php );
+			}
+			const m = /base64_decode\( '([^']+)' \)/.exec( php );
+			m && ( words = { ...words, ...JSON.parse( Buffer.from( m[ 1 ], 'base64' ).toString() ) } );
+			return JSON.stringify( { now: words, defaults: DEFAULTS } );
+		},
+	};
+};
+
+test( 'MUST FAIL: the client\'s line wording and short cart words go to the site, beside the toast words already there', () => {
+	const s = shop( [ OTHER ], { addedToBag: 'Added to bag', labelSeparator: ': ' } );
+	assert.equal( runAddonPrices( { repo: withWords( repoWith( [ LENS ] ) ), client: 'c', rows: ROWS, runPhp: s.runPhp, apply: true, ...quiet } ), 0 );
+	assert.deepEqual( s.words(), { addedToBag: 'Added to bag', ...FILE.summary } );
+	assert.deepEqual( s.list().find( ( g ) => 'hamper-1' === g.key ).options.map( ( o ) => o.short ), [ 'Standard', 'Thin' ] );
+	assert.equal( s.list()[ 0 ].options[ 0 ].short, 'SV', 'another group keeps its own' );
+	const theirs = planPrices( [ { slug: 'hamper', groups: [ LENS ] } ], [ { key: 'theirs', label: 'Theirs', options: [ { key: 'std', label: 'Standard · 1.5', price: 0 } ] } ], new Map( [ [ 'Standard · 1.5', 'Standard' ] ] ) );
+	assert.equal( theirs.list[ 0 ].options[ 0 ].short, undefined, 'a group no flow owns is not reworded' );
+	// A client with a wording file and no flow still gets its words.
+	const plain = shop( [], {} );
+	assert.equal( runAddonPrices( { repo: withWords( repoWith() ), client: 'c', rows: [], runPhp: plain.runPhp, apply: true, ...quiet } ), 0 );
+	assert.equal( plain.words().leadWithAddons, 'Prescription' );
+} );
+
+test( 'NEGATIVE: words a person wrote are left and noted; a dry run writes nothing; no file, no wording; a label shortened two ways stays long', () => {
+	const plan = planWords( FILE.summary, { leadWithAddons: 'Lenses', labelSeparator: ': ', attributeLabels: [] }, DEFAULTS );
+	assert.equal( plan.set.leadWithAddons, undefined );
+	assert.equal( plan.set.labelSeparator, ' ', 'the framework\'s own default is nothing said' );
+	assert.match( plan.left[ 0 ], /"leadWithAddons" is "Lenses" on the site/ );
+	assert.deepEqual( planWords( FILE.summary, { ...FILE.summary }, DEFAULTS ), { set: {}, left: [] } );
+	const dry = shop( [], {} );
+	assert.equal( runAddonPrices( { repo: withWords( repoWith( [ LENS ] ) ), client: 'c', rows: ROWS, runPhp: dry.runPhp, apply: false, ...quiet } ), 0 );
+	assert.deepEqual( [ dry.words(), dry.list() ], [ {}, [] ] );
+	assert.deepEqual( clientWords( { repo: repoWith(), client: 'c' } ), { summary: null, shorts: new Map() } );
+	const repo = withWords( repoWith() );
+	fs.writeFileSync( path.join( repo, 'sites', 'c', 'woo-seed', 'addon-prices.json' ), JSON.stringify( { groups: [ { options: [ { label: 'Oak', short: 'O' } ] }, { options: [ { label: 'Oak', short: 'Ok' } ] } ] } ) );
+	assert.equal( clientWords( { repo, client: 'c' } ).shorts.size, 0 );
 } );

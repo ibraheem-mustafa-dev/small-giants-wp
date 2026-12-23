@@ -22,6 +22,8 @@ const SKIP_KEYS = new Set( [ 'loc', 'start', 'end', 'extra', 'leadingComments', 
 
 // The 0.5s that are no length tolerance: `<file> <how the literal sits>` -> why.
 export const NOT_A_LENGTH = {
+	'lib/act-checks.mjs x + 0.5': 'the centre of a pixel column when it is asked whether the pixel lies inside a control\'s shape, not a tolerance',
+	'lib/act-checks.mjs y + 0.5': 'the centre of a pixel row when it is asked whether the pixel lies inside a control\'s shape, not a tolerance',
 	'lib/fill-part-look-page.mjs Math.abs( Math.atan2( b, a ) * 180 / Math.PI ) >= 0.5': 'an angle in degrees: a smaller turn is drawn upright, not a length',
 	'lib/fill-scrollbar.mjs c.a < 0.5': 'an alpha: a colour more than half transparent paints no bar',
 	'lib/motion-loops.mjs ( loop.offsets?.[ 1 ] ?? 0.5 ) - 0.5': 'the midpoint offset of a keyframe loop (0 to 1), not a length',

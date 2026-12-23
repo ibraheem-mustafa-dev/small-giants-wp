@@ -12,10 +12,11 @@
  *      SHARED `store('sgs/nav')` (registers the same dialog/DIALOG plumbing
  *      used by `sgs/nav-bar-menu` + `sgs/nav-drawer` — FP-9, no
  *      second open/close/focus utility).
- *   4. Either way, opening the panel triggers `panel-render.js` to fetch +
- *      render the live item list/qty/remove/subtotal, never a redirect. That
- *      code loads on the first pointer, key or focus on the widget
- *      (`lazyPanel()`), not at page load.
+ *   4. Either way, opening the panel triggers `panel-render.js`, which draws the
+ *      item list/qty/remove/subtotal from the basket the page already holds and
+ *      then corrects it with a fresh read, never a redirect. That code loads
+ *      once the page has loaded and the browser is idle, or sooner on the first
+ *      pointer, key or focus on the widget (`lazyPanel()`).
  *   5. On every `wc-blocks_added_to_cart` / `added_to_cart` /
  *      `wc-blocks_removed_from_cart` document event (fired elsewhere on the
  *      page, e.g. by `sgs/product-card`'s Store API add-to-cart), the cart
@@ -51,16 +52,21 @@ import '@sgs/nav-store';
 import { onCartChange } from '../../shared/cart-live';
 import { initFlyout } from './flyout';
 import { maybeAnimateCountPop } from './count-pop';
+import { wireDrawerMotionState } from '../nav-drawer/drawer-motion-state';
+
+// The last basket the page read, or null when it holds none or knows that reading is out of date.
+let lastCart = null;
 
 /**
- * The panel renderer (`panel-render.js`, with its item rows, free-delivery bar and extras), loaded the first time a
- * panel is about to be needed rather than at page load: the badge needs only the cart reader, and the panel is hidden
- * until opened. Loading starts on the first pointer or key press on the trigger, so it is usually ready before the
- * click that opens the panel lands; `refresh()` waits for it either way. A failed load is retried on the next open.
+ * The panel renderer (`panel-render.js`, with its item rows, free-delivery bar and extras), kept out of the page load:
+ * the badge needs only the cart reader, and the panel is hidden until opened. It loads when the browser is idle after
+ * the page has loaded, or sooner on the first pointer or key press on the trigger; `refresh()` waits for it either way.
+ * A failed load is retried on the next open.
  *
  * @param {HTMLElement} panelRoot The `[data-sgs-cart-panel]` element.
  * @param {Object}      options   `initPanel` options.
- * @return {{ refresh: Function, warm: Function }} `refresh` renders the live cart once loaded; `warm` starts loading.
+ * @return {{ refresh: Function, warm: Function, prime: Function }} `refresh` renders the cart once loaded; `warm` starts
+ *         loading; `prime` loads and readies the empty basket's pictures.
  */
 function lazyPanel( panelRoot, options ) {
 	let ready = null;
@@ -87,7 +93,28 @@ function lazyPanel( panelRoot, options ) {
 	return {
 		refresh: () => quietly( warm().then( ( panel ) => panel.refresh() ) ),
 		warm: () => quietly( warm() ),
+		prime: () => quietly( warm().then( ( panel ) => panel.prime() ) ),
 	};
+}
+
+/**
+ * Run a task when the browser is idle, never before the page has finished loading.
+ *
+ * @param {Function} task The task.
+ */
+function whenIdle( task ) {
+	const schedule = () => {
+		if ( 'function' === typeof window.requestIdleCallback ) {
+			window.requestIdleCallback( () => task(), { timeout: 5000 } );
+		} else {
+			window.setTimeout( task, 2000 );
+		}
+	};
+	if ( 'complete' === document.readyState ) {
+		schedule();
+	} else {
+		window.addEventListener( 'load', schedule, { once: true } );
+	}
 }
 
 /**
@@ -184,6 +211,7 @@ function initWidgetPanel( widget ) {
 	// `$has_panel` there). Threaded through to `panel-render.js`, which builds
 	// and updates the progress bar client-side (the panel BODY markup lives in
 	// the shared includes/helpers-cart-panel.php, outside this build's scope).
+	const heldCart = () => lastCart;
 	const freeDelivery = {
 		threshold: widget.dataset.freeDeliveryThreshold || '',
 		message: widget.dataset.freeDeliveryMessage || '',
@@ -197,18 +225,19 @@ function initWidgetPanel( widget ) {
 		if ( ! flyout ) {
 			return null;
 		}
-		const panel = lazyPanel( panelRoot, { freeDelivery } );
+		const panel = lazyPanel( panelRoot, { freeDelivery, heldCart } );
 		warmOnIntent( widget, panel.warm );
 		flyout.setOnOpen( panel.refresh );
 		return {
 			mode,
+			prime: panel.prime,
 			open: flyout.open,
 			refresh: panel.refresh,
 			autoOpenOnAdd,
 		};
 	}
 
-	const panel = lazyPanel( panelRoot, { freeDelivery } );
+	const panel = lazyPanel( panelRoot, { freeDelivery, heldCart } );
 	warmOnIntent( widget, panel.warm );
 
 	// drawer — the shared store owns open/close (imported above for its side
@@ -223,6 +252,10 @@ function initWidgetPanel( widget ) {
 	// A drawer opens on add only when the block opted in (`data-auto-open-drawer`, render.php): the trigger's own
 	// click is the open path the shared store owns, and it refreshes the rows. Already open: just refresh.
 	const dialog = panelRoot.matches( 'dialog' ) ? panelRoot : null;
+	// The same store opens and closes this dialog as the nav drawer's, so it publishes its motion states the same way.
+	if ( dialog ) {
+		wireDrawerMotionState( dialog );
+	}
 	const open = () => {
 		if ( dialog?.open ) {
 			panel.refresh();
@@ -232,6 +265,7 @@ function initWidgetPanel( widget ) {
 	};
 	return {
 		mode,
+		prime: panel.prime,
 		open: trigger ? open : undefined,
 		refresh: panel.refresh,
 		autoOpenOnAdd: autoOpenOnAdd && widget.dataset.autoOpenDrawer === '1',
@@ -265,7 +299,24 @@ function init() {
 	document.addEventListener( 'wc-blocks_added_to_cart', onAdded );
 	document.addEventListener( 'added_to_cart', onAdded );
 
+	// An add or remove elsewhere on the page, or a page restored from the back-forward cache, makes the held basket out of
+	// date until the next reading arrives: a panel opened in between shows its loading state, not the old lines.
+	const forget = () => {
+		lastCart = null;
+	};
+	[
+		'wc-blocks_added_to_cart',
+		'added_to_cart',
+		'wc-blocks_removed_from_cart',
+	].forEach( ( name ) => document.addEventListener( name, forget ) );
+	window.addEventListener( 'pageshow', ( event ) => {
+		if ( event.persisted ) {
+			forget();
+		}
+	} );
+
 	onCartChange( ( cart ) => {
+		lastCart = cart;
 		updateCartWidgets( cart );
 		if ( ! openOnNextReading ) {
 			return;
@@ -282,6 +333,8 @@ function init() {
 			}
 		} );
 	} );
+
+	whenIdle( () => panels.forEach( ( panel ) => panel.prime() ) );
 }
 
 if ( document.readyState === 'loading' ) {

@@ -284,6 +284,7 @@ function sgs_cart_panel_css( array $attributes, string $uid, bool $is_drawer ): 
 		array( ' .sgs-cart__panel-gift-to,' . $p . ' .sgs-cart__panel-gift-message', 'giftFieldPadding', 'padding' ),
 		array( ' .sgs-cart__panel-upsell', 'upsellPadding', 'padding' ),
 		array( ' .sgs-cart__panel-upsell-add', 'upsellButtonPadding', 'padding' ),
+		array( ' .sgs-cart__panel-extras', 'panelExtrasPadding', 'padding' ),
 	);
 	foreach ( $boxes as $row ) {
 		$css[] = $tier( $p . $row[0], $row[1], array( $row[2] ), true );

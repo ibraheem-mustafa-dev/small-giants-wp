@@ -11,7 +11,7 @@ import { fileURLToPath } from 'url';
 const TOOL = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', 'tools', 'sweep-matrix.mjs' );
 const pw = () => ( { targets: 2, draftShown: 2, liveShown: 2, hover: { items: 0 }, focus: { items: 0 }, active: { items: 0 }, missed: [], expander: null, signature: { draft: [], live: [] } } );
 
-function fixture( { runLedger = true, flipsRead = true, compared = true, census = [], records: surfaceRecords = [], facts = null } = {} ) {
+function fixture( { runLedger = true, flipsRead = true, compared = true, census = [], records: surfaceRecords = [], facts = null, acts = { complete: true, rows: [], unread: [] } } = {} ) {
 	const dir = fs.mkdtempSync( path.join( process.env.TEMP || os.tmpdir(), 'sweep-tool-' ) );
 	const records = path.join( dir, 'build' );
 	const w = ( rel, data ) => {
@@ -29,6 +29,8 @@ function fixture( { runLedger = true, flipsRead = true, compared = true, census 
 	const visible = { rest: Object.fromEntries( widths.map( ( x ) => [ x, { rows: [], things: { draft: 2, live: 2 }, loose: { draft: 0, live: 0 }, compared: 2 } ] ) ) };
 	const ledger = { ...( compared ? { visible } : {} ), reads: [ { state: 'rest', widths: widths.concat( flipsRead ? [ 767 ] : [] ), closed: [], perWidth } ], rows: [], options: { hover: true, focusActive: true }, paired: [], unpaired: [], motion: {}, propsList: [ 'color' ], propsRead: 1, ...( runLedger ? { run: { coverage: { byProperty: {}, covered: 0, pairs: 0, elements: 0 } } } : {} ) };
 	w( 'out/ledger/site-header/ledger.json', ledger );
+	// What a press, a scroll, paint and lines showed (tools/act-check.mjs), which the header group reads.
+	acts && w( 'out/act/act.json', acts );
 	return { dir, records, out: path.join( dir, 'out' ) };
 }
 const run = ( f, ...more ) => spawnSync( process.execPath, [ TOOL, 'acme', '--site', 'http://127.0.0.1:1', '--records', f.records, '--out', f.out, '--no-run', ...more ], { encoding: 'utf8', env: { ...process.env, SGS_NO_SITE: '1' } } );
