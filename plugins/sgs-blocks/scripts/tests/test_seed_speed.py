@@ -76,3 +76,28 @@ def test_one_reseed_converges_a_database_behind_the_code(monkeypatch):
     assert len(runs) == 2
     seed.stage_1_sgs_codebase_scan(conn)
     assert len(runs) == 3
+
+
+def test_the_includes_folder_is_walked_once_for_all_blocks(monkeypatch):
+    emits = load("lib/render_emits.py", "render_emits_once")
+    walks = []
+    rglob = Path.rglob
+
+    def counted(self, pattern, *args, **kwargs):
+        walks.append(pattern)
+        return rglob(self, pattern, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "rglob", counted)
+    for block in sorted(p.name for p in emits._BLOCKS_DIR.iterdir() if p.is_dir()):
+        emits._render_source(block)
+    assert len(walks) <= 1, walks[:5]
+
+
+def test_one_php_source_is_stripped_and_expanded_once():
+    signatures = load("behavioural-analyser/extract-signatures.py", "extract_signatures_once")
+    preprocess = load("behavioural-analyser/php_preprocess.py", "php_preprocess_once")
+    source = "<?php /* a */ $b = 'x // y'; echo \"c {$b}\"; # d\n"
+    for function in (signatures._strip_php_comments, preprocess.expand_double_quoted):
+        first = function(source)
+        assert function(source) is first
+        assert function.cache_info().hits == 1
