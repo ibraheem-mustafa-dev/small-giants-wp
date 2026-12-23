@@ -1,0 +1,6 @@
+[
+	{"file": "../parity/lib/state-passes.mjs", "find": "'draft' === side && p.draftLayoutAt ?", "replace": "false ?", "why": "the draft read would never be told its wrapper"},
+	{"file": "../parity/lib/state-passes.mjs", "find": "'draft' === side && p.draftLayoutAt ?", "replace": "p.draftLayoutAt ?", "why": "the live read would take the draft's wrapper"},
+	{"file": "../parity/lib/collect.mjs", "find": "wrapper?.getClientRects().length ? wrapper : el", "replace": "wrapper ? wrapper : el", "why": "a wrapper not drawn at this width would be read"},
+	{"file": "lib/fill-config.mjs", "find": "const out = grid ? { ...moved, draftLayoutAt: grid } : moved;", "replace": "const out = moved;", "why": "Fill would never name the wrapper"}
+]

@@ -1,0 +1,9 @@
+[
+	{"file": "lib/fill-gap-items.mjs", "find": "new Set( named.map( ( s ) => s.item ) ).size < named.length", "replace": "false", "why": "two lines of one column would be judged as two items, and the columns' gap refused"},
+	{"file": "lib/fill-gap-items.mjs", "find": "stands[ i ] && ! stands[ i ].self ? {", "replace": "false ? {", "why": "a field's gap would be measured between the inputs, across the labels"},
+	{"file": "lib/fill-gap-items.mjs", "find": "stands[ i ]?.item === item ? r : null", "replace": "r", "why": "the space from the last line to the picture would be carried on the line as well as in the gap"},
+	{"file": "lib/fill-gap-items.mjs", "find": "return 'written' === res.status ? parseFloat( gap ) : 0;", "replace": "return 0;", "why": "a column's own gap and the first line's margin would both hold the space between the lines"},
+	{"file": "lib/fill-resolve-state.mjs", "find": "ownership.decisions.filter( ( x ) => ! x.inside )", "replace": "ownership.decisions", "why": "the spaces inside an item would be written as the holder's gap"},
+	{"file": "lib/fill-read-collect.mjs", "find": "at !== el && 1 === inside.length && 1 === inside[ 0 ].nodeType;", "replace": "false;", "why": "the padding of a wrapper round one child would be lost"},
+	{"file": "lib/fill-read-collect.mjs", "find": "( out[ j.id ].layoutItemOf ??= {} )[ r.owner ] =", "replace": "( {} )[ r.owner ] =", "why": "no item would be recorded"}
+]

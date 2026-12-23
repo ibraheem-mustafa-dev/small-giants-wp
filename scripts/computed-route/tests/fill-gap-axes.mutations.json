@@ -1,0 +1,6 @@
+[
+	{"file": "lib/fill-resolve-element.mjs", "find": "joined && ( { res, draft } = joined );", "replace": "", "why": "the axis read first and settled as equal would be moved by the other axis's write"},
+	{"file": "lib/fill-resolve-element.mjs", "find": "const joined = held ? joinAxes(", "replace": "const joined = false ? joinAxes(", "why": "the axis read second would be settled as equal although the first one's write moved it"},
+	{"file": "lib/fill-gap-axes.mjs", "find": "undefined !== shows( Number( w ) ) && ", "replace": "", "why": "a size wider than every written one, which keeps the default, would be written too"},
+	{"file": "lib/fill-gap-axes.mjs", "find": "!== String( equal[ w ] ) );", "replace": "!== '' );", "why": "sizes the written axis already covers would be written again"}
+]

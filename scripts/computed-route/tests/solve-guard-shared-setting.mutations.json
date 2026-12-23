@@ -1,0 +1,4 @@
+[
+	{"file": "lib/guard.mjs", "find": "! clear && proven.has( nameOf( t.setting ) )", "replace": "false", "why": "the second node's trial would restore the value the first proved wrong"},
+	{"file": "lib/guard.mjs", "find": "verdicts.filter( ( v ) => v.clear ).map(", "replace": "verdicts.map(", "why": "an innocent write would never go back"}
+]
