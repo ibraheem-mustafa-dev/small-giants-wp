@@ -694,7 +694,7 @@ footer .is-style-no-bullets a {
  * The double :where() wrapper brings specificity to (0,0,0) so any inline
  * style attribute beats it without needing !important.
  */
-:where(.wp-block-button .wp-block-button__link.has-text-color) {
+:where(.wp-block-button .wp-block-button__link.has-text-color:not(.wc-block-components-button)) {
 	color: unset;
 }
 
@@ -705,7 +705,7 @@ footer .is-style-no-bullets a {
  * inline style attributes are stripped and only class-based styles apply.
  * These rules ensure a button WITHOUT any inline attributes still looks right.
  */
-:where(.wp-block-button) .wp-block-button__link:not([style*="background"]):not(.has-background) {
+:where(.wp-block-button) .wp-block-button__link:where(:not(.wc-block-components-button)):not([style*="background"]):not(.has-background) {
 	background-color: var(--wp--custom--button-presets--primary--background, var(--wp--preset--color--primary, #0a7ea8));
 	color: var(--wp--custom--button-presets--primary--text, var(--wp--preset--color--primary-text, var(--wp--preset--color--surface, #ffffff)));
 }
@@ -759,8 +759,8 @@ footer .is-style-no-bullets a {
  * Using .has-primary-background-color as the parent context keeps this
  * scoped — we are not overriding button text colour globally.
  */
-:where(.wp-block-button) .wp-block-button__link.has-surface-color.has-text-color,
-:where(.wp-block-button) .wp-block-button__link.has-text-inverse-color.has-text-color {
+:where(.wp-block-button) .wp-block-button__link:where(:not(.wc-block-components-button)).has-surface-color.has-text-color,
+:where(.wp-block-button) .wp-block-button__link:where(:not(.wc-block-components-button)).has-text-inverse-color.has-text-color {
 	color: var(--wp--preset--color--surface, #ffffff) !important;
 }
 
@@ -771,7 +771,7 @@ footer .is-style-no-bullets a {
  * When a button sits on an accent background, force text to dark (#2c3e50).
  * Uses the footer-bg token which is e.g. #2c3e50.
  */
-:where(.wp-block-button) .wp-block-button__link.has-accent-background-color:not([style*="color"]) {
+:where(.wp-block-button) .wp-block-button__link:where(:not(.wc-block-components-button)).has-accent-background-color:not([style*="color"]) {
 	color: var(--wp--preset--color--text, #1e1e1e);
 }
 

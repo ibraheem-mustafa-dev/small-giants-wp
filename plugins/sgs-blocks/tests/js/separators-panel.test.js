@@ -189,7 +189,7 @@ describe( 'SeparatorsPanel', () => {
 			const withEdges = { ...row, edges: 'all' };
 			const line = { item: '.l > .i', direction: 'column', gap: '8px' };
 			expect( probe( { separators: withEdges, name: 'sgs/icon-list', line } ).css ).toContain( ':first-child::before' );
-			expect( probe( { separators: withEdges, name: 'sgs/cart', line } ).css ).not.toContain( ':first-child::before' );
+			expect( probe( { separators: withEdges, name: 'sgs/card-grid', line } ).css ).not.toContain( ':first-child::before' );
 		} );
 
 		it( 'a flow list returns the native-decoration style and no css', () => {

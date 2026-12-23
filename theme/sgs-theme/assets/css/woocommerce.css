@@ -364,9 +364,13 @@ body .wc-block-components-form .wc-block-components-text-input input[type]:focus
 
 /* The action buttons' press, and no movement for a visitor who asks for none. */
 .wc-block-mini-cart__footer-checkout.wc-block-components-button:active,
+.wc-block-mini-cart__footer-checkout.wc-block-components-button.sgs-pressed,
 .wp-block-woocommerce-proceed-to-checkout-block .wc-block-components-button:active,
+.wp-block-woocommerce-proceed-to-checkout-block .wc-block-components-button.sgs-pressed,
 .wc-block-components-checkout-place-order-button.wc-block-components-button:active,
-.wc-block-components-totals-coupon__button.wc-block-components-button:active {
+.wc-block-components-checkout-place-order-button.wc-block-components-button.sgs-pressed,
+.wc-block-components-totals-coupon__button.wc-block-components-button:active,
+.wc-block-components-totals-coupon__button.wc-block-components-button.sgs-pressed {
 	transform: var(--wp--custom--button-presets--primary--active-transform, translateY(0) scale(0.97));
 }
 @media (prefers-reduced-motion: reduce) {
@@ -375,12 +379,12 @@ body .wc-block-components-form .wc-block-components-text-input input[type]:focus
 	.wc-block-components-checkout-place-order-button.wc-block-components-button,
 	.wc-block-components-totals-coupon__button.wc-block-components-button,
 	.wc-block-mini-cart__footer-checkout.wc-block-components-button:active,
-	.wp-block-woocommerce-proceed-to-checkout-block .wc-block-components-button:active,
-	.wc-block-components-checkout-place-order-button.wc-block-components-button:active,
-	.wc-block-components-totals-coupon__button.wc-block-components-button:active,
 	.wc-block-mini-cart__footer-checkout.wc-block-components-button.sgs-pressed,
+	.wp-block-woocommerce-proceed-to-checkout-block .wc-block-components-button:active,
 	.wp-block-woocommerce-proceed-to-checkout-block .wc-block-components-button.sgs-pressed,
+	.wc-block-components-checkout-place-order-button.wc-block-components-button:active,
 	.wc-block-components-checkout-place-order-button.wc-block-components-button.sgs-pressed,
+	.wc-block-components-totals-coupon__button.wc-block-components-button:active,
 	.wc-block-components-totals-coupon__button.wc-block-components-button.sgs-pressed,
 	:where(:root:not(.sgs-touch-input)) .wc-block-mini-cart__footer-checkout.wc-block-components-button:hover,
 	:where(:root:not(.sgs-touch-input)) .wp-block-woocommerce-proceed-to-checkout-block .wc-block-components-button:hover,

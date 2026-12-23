@@ -69,6 +69,23 @@
 				"note": "SgsColourPanel: the mount passes initialOpen"
 			}
 		},
+		"basket-offer": {
+			"settings": {
+				"title": "Offer",
+				"kind": "body",
+				"opened": true,
+				"source": "block",
+				"note": "src/blocks/basket-offer/edit.js::Edit",
+				"count": 1
+			},
+			"styles": {
+				"title": "Colour",
+				"kind": "tools",
+				"opened": true,
+				"source": "tools",
+				"note": "a ToolsPanel has no collapse: always open"
+			}
+		},
 		"before-after": {
 			"settings": {
 				"title": "Before: Media",

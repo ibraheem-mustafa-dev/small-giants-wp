@@ -10,9 +10,10 @@ page ground on a light yellow brand colour measures 1.3:1. The accepted form kee
     color: var(--wp--preset--color--primary-text, var(--wp--preset--color--text-inverse, #fff));
 
 Two more rules keep a button in the site's button preset (`settings.custom.buttonPresets`), whoever draws it:
-  - a rule for WordPress's button block names it, `:where(.wp-block-button) .wp-block-button__link`. WooCommerce puts
-    `wp-block-button__link` on its own basket and checkout buttons, so a rule for the bare class paints those too, over
-    the rules that give them the preset;
+  - a rule for WordPress's button block leaves WooCommerce's buttons out:
+    `:where(.wp-block-button) .wp-block-button__link:where(:not(.wc-block-components-button))`. WooCommerce puts
+    `wp-block-button__link` on its own basket and checkout buttons and wraps the basket's in `.wp-block-button`, so
+    neither class alone tells the two apart, and the rule would paint over the ones that give them the preset;
   - a rule that gives a WordPress or WooCommerce button (`wp-block-button__link`, `wp-element-button`,
     `wc-block-components-button`) the primary ground reads the preset first:
     background-color: var(--wp--custom--button-presets--primary--background, var(--wp--preset--color--primary));
@@ -55,12 +56,13 @@ def wrong_text(value):
 
 BUTTON_CLASS = r'\.(?:wp-block-button__link|wp-element-button|wc-block-components-button)(?![\w-])'
 BUTTON = re.compile(BUTTON_CLASS + r'[^\s>+~]*$')
-BARE_LINK = re.compile(r'(?::where\(\s*)?\.wp-block-button__link(?![\w-])')
+BARE_LINK = re.compile(r'(?::where\(\s*)?(?:(?::where\()?\.wp-block-button\)?\s+)?\.wp-block-button__link(?![\w-])')
+NOT_WOO = ':not(.wc-block-components-button)'
 TOUCH_SCOPE = re.compile(r'^:where\(:root:not\(\.sgs-touch-input\)\)\s*')
 PRESET = re.compile(r'^\s*var\(\s*--(?:wp--custom--button-presets--|sgs-)')
 TEXT, BARE, NO_PRESET = (
     'text on a primary ground takes primary-text first (another colour only as its fallback)',
-    "reaches WooCommerce's own buttons; write :where(.wp-block-button) .wp-block-button__link",
+    "reaches WooCommerce's own buttons; write :where(.wp-block-button) .wp-block-button__link:where(:not(.wc-block-components-button))",
     'a button on the primary ground reads --wp--custom--button-presets--primary--background first',
 )
 
@@ -85,7 +87,7 @@ def findings_in(text):
         line = text.count('\n', 0, m.start(2)) + 1
         if grounds and colours and on_primary(grounds[-1]) and wrong_text(colours[-1]):
             out.append((line, selectors[-1] if selectors else '', TEXT))
-        bare = [x for x in selectors if BARE_LINK.match(TOUCH_SCOPE.sub('', x))]
+        bare = [x for x in selectors if BARE_LINK.match(TOUCH_SCOPE.sub('', x)) and NOT_WOO not in x]
         if bare:
             out.append((line, bare[0], BARE))
         button = [x for x in selectors if BUTTON.search(re.sub(r'\([^()]*\)', '', x))]
@@ -130,14 +132,19 @@ def self_test():
     bad = [b for b in wrong if len(findings_in('.x{' + b + '}')) != 1] + [g for g in right if findings_in('.x{' + g + '}')]
     preset = 'background-color:var(--wp--custom--button-presets--primary--background, var(--wp--preset--color--primary));color:' + text + ';'
     link = '.wp-block-button__link'
+    own = link + ':where(:not(.wc-block-components-button))'
     touch = ':where(:root:not(.sgs-touch-input)) '
     buttons = [
         (link + ':not([style*="background"])', 'color:red;', [BARE]),
         (touch + link + ':hover::before', 'transform:none;', [BARE]),
         (':where(' + link + '.has-text-color)', 'color:unset;', [BARE]),
         ('.x, ' + link + ' svg', 'color:red;', [BARE]),
-        (':where(.wp-block-button) ' + link, preset, []),
-        (touch + ':where(.wp-block-button) ' + link + ':hover', 'color:red;', []),
+        (':where(.wp-block-button) ' + link, preset, [BARE]),
+        (touch + ':where(.wp-block-button) ' + link + ':hover', 'color:red;', [BARE]),
+        (':where(.wp-block-button) ' + own, preset, []),
+        (touch + ':where(.wp-block-button) ' + own + ':hover::before', 'color:red;', []),
+        (':where(.wp-block-button ' + link + '.has-text-color)', 'color:unset;', [BARE]),
+        ('.wp-block-button.is-style-outline ' + link, 'color:red;', []),
         ('.x a:not(' + link + ')', 'color:red;', []),
         ('.x .wc-block-components-button', ground + 'color:' + text + ';', [NO_PRESET]),
         ('.x .wp-element-button:hover', ground + 'color:' + text + ';', [NO_PRESET]),

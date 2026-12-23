@@ -25,7 +25,7 @@ describe( 'coupon button preset', () => {
 		const rule = ruleFor( COUPON );
 		expect( rule ).not.toBeNull();
 		expect( rule ).toContain( '.wc-block-components-checkout-place-order-button.wc-block-components-button' );
-		expect( rule ).toContain( 'background-color: var(--wp--preset--color--primary)' );
+		expect( rule ).toContain( 'background-color: var(--wp--custom--button-presets--primary--background, var(--wp--preset--color--primary))' );
 	} );
 
 	test( 'the hover rule lists it too', () => {
