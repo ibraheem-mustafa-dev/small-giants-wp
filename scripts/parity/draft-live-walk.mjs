@@ -57,6 +57,8 @@ import { REF_PROPS, elementPath, traceRef, loadUnmatched, loadMispaired, appendU
 import { loadDivergences } from './lib/divergences.mjs';
 import { widthLanes } from './lib/width-lanes.mjs';
 import { laneCount, stateChains, stateBoard, inLanes } from './lib/state-lanes.mjs';
+import { guardDraft } from './lib/draft-guard.mjs';
+import { serveInternet } from '../computed-route/lib/draft-internet.mjs';
 import { openDevtools, settleAnimations, settleReveals, declaredValues, WALK_DECLARED, pageDwell } from './lib/devtools.mjs';
 import { readRest, toRest, untriggered, unmeasuredRun, appendStateLines } from './lib/state-rest.mjs';
 import { primeLive } from './lib/prime.mjs';
@@ -161,6 +163,14 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 		// Runs before any page script, so it can reset a setting or strip an attribute the page reads.
 		await ctx.addInitScript( injectJs );
 	}
+	// Whether this side reads the draft (with --self both sides read one side). A draft loads parts of itself from the internet:
+	// every page of its context takes them from the kept copy (computed-route/lib/draft-internet.mjs).
+	const isDraft = 'draft' === ( self || side );
+	if ( isDraft ) {
+		await serveInternet( ctx );
+	}
+	// The draft's pictures that never arrived: a walk missing one is compared and not cached.
+	const brokenPictures = [];
 	// One page with what reads it: the console errors it raises, its helpers and its DevTools sessions.
 	const openPage = async () => {
 		const tab = { page: await ctx.newPage(), errors: [], tracked: [], regionRoot: null };
@@ -184,6 +194,18 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 			return Math.max( t.spent, ln.spent, reg ? cfg.regionWindow ?? 1200 : 0 );
 		} : null;
 		tab.h = makeHelpers( page, side, { cb, RESOLVE, onAction } );
+		if ( isDraft ) {
+			// Every load of a draft page is proved to have come up (lib/draft-guard.mjs): state reloads and a config's own `open` too.
+			tab.draft = guardDraft( page, { url: cb( cfg[ side ].url ), what: `${ cfg.name } ${ width }px draft` } );
+			const goto = tab.h.goto;
+			tab.h.goto = ( url ) => {
+				const logged = tab.h.log.length;
+				return tab.draft.load( () => {
+					tab.h.log.length = logged;
+					return goto( url );
+				} );
+			};
+		}
 		// Ref-traced walks read through the DevTools protocol too: every pair's forced hover and its declared sizes.
 		tab.cdp = refPrefix ? await openDevtools( page ) : null;
 		// Pressed states (section 23): a ref-traced walk reads every pair through that session; a hand config flags pairs
@@ -227,7 +249,10 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 			if ( 0 === index ) {
 				await h.goto( cfg[ side ].url );
 				// Load entrances (GAP-CHECKLIST.md section 15): the page reloaded and sampled as it paints in.
-				entrances = header && ! lean && false !== cfg.entrances && ( ! onlyStates || onlyStates.includes( firstState ) ) ? await sampleEntrances( page, side, cfg, { route: h.routed ? h.route : null } ) : null;
+				if ( header && ! lean && false !== cfg.entrances && ( ! onlyStates || onlyStates.includes( firstState ) ) ) {
+					const sample = () => sampleEntrances( page, side, cfg, { route: h.routed ? h.route : null } );
+					entrances = tab.draft ? await tab.draft.load( sample ) : await sample();
+				}
 				if ( cfg[ side ].open ) {
 					await cfg[ side ].open( h );
 				}
@@ -402,6 +427,7 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 					}, SPACER_ATTR );
 				}
 				}
+			brokenPictures.push( ...( tab.draft?.done() ?? [] ) );
 		} finally {
 			// A group that ran no state here settled no rest of its own: the group before it stands.
 			restAfter[ index ].publish( rest ?? ( index ? await restAfter[ index - 1 ].promise : null ) );
@@ -413,7 +439,7 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 	const errors = ( await inLanes( chains, lanes, walkChain ) ).flat();
 	await ctx.close();
 	// In the config's state order, whichever page finished first.
-	return { states: Object.fromEntries( cfg.states.filter( ( state ) => states[ state.name ] ).map( ( state ) => [ state.name, states[ state.name ] ] ) ), errors };
+	return { states: Object.fromEntries( cfg.states.filter( ( state ) => states[ state.name ] ).map( ( state ) => [ state.name, states[ state.name ] ] ) ), errors, ...( brokenPictures.length ? { brokenPictures: [ ...new Set( brokenPictures ) ] } : {} ) };
 }
 
 // Headed by default: the Hostinger sites answer a headless browser with a 403 bot challenge.
@@ -452,7 +478,10 @@ const walked = await widthLanes( widths, origins.live, async ( width ) => {
 			Object.entries( kept?.states || {} ).forEach( ( [ name, record ] ) => board.set( name, record ) );
 			const draft = kept || await walkSide( browser, 'draft', width, { board, lanes } );
 			board.end();
-			if ( draftCache ) {
+			// A walk of a draft with a picture missing is compared (the walk's own errors name it) and never kept for a later run.
+			if ( draft.brokenPictures ) {
+				console.warn( `${ cfg.name } ${ width }px draft: not cached, ${ draft.brokenPictures.length } picture(s) did not arrive: ${ draft.brokenPictures.slice( 0, 4 ).join( ', ' ) }` );
+			} else if ( draftCache ) {
 				storeEntry( cached, cacheKey( width ), draft );
 				fs.mkdirSync( path.dirname( draftCache ), { recursive: true } );
 				fs.writeFileSync( draftCache, JSON.stringify( cached ) );

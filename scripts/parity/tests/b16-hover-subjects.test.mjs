@@ -239,5 +239,5 @@ test( 'the walk hands the live side the draft\'s snapshot of the state, and a ca
 	const walk = fs.readFileSync( path.join( HERE, '../draft-live-walk.mjs' ), 'utf8' );
 	assert.match( walk, /const drafted = draftBoard \? await draftBoard\.get\( state\.name \) : null;/ );
 	assert.match( walk, /partsPass\( page, pairs, side, snap, RESOLVE, !! phone\.isMobile, 'live' === side \? drafted\?\.snap : null \)/ );
-	assert.ok( SNAPSHOT_VERSION >= 4 );
+	assert.ok( SNAPSHOT_VERSION >= 5 );
 } );

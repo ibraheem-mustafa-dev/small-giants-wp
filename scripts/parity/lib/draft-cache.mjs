@@ -5,7 +5,7 @@ import path from 'path';
 // self flags, and the snapshot schema. Bump SNAPSHOT_VERSION whenever collect.mjs or a state pass adds or changes a
 // snapshot field: a rule reading a field an older cached draft lacks (`textless`, `bare`, a state's `icon`) would read
 // its absence as "nothing there", so a cache written by an older walker must miss and the draft be walked afresh.
-export const SNAPSHOT_VERSION = 4;
+export const SNAPSHOT_VERSION = 5;
 // A cache file that outlives one run (computed-route site-run.mjs walk stage) is read by a later walker, so the key also names what the
 // draft walk was made from: `draft` (hashTree of the folder the draft is served from), `code` (codeHash of the walker's modules) and
 // `configHash` (draftSideHash of the walker config). A change to any of them is a different key and the draft is walked afresh. Each is

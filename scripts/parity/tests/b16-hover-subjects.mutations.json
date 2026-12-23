@@ -121,8 +121,8 @@
 	},
 	{
 		"file": "lib/draft-cache.mjs",
-		"find": "export const SNAPSHOT_VERSION = 4;",
-		"replace": "export const SNAPSHOT_VERSION = 3;",
+		"find": "export const SNAPSHOT_VERSION = 5;",
+		"replace": "export const SNAPSHOT_VERSION = 4;",
 		"why": "a draft cached before declared parts is read"
 	}
 ]
