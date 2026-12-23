@@ -30,8 +30,10 @@
 // basket's `{{ count }}`, `items.reduce( ( a, x ) => a + x.qty, 0 )` over the `items` the lines loop) is the live basket count
 // (basketCounts): the node becomes a row holding its own words and an `sgs/text` drawing the "Basket count" format
 // (`<span class="sgs-basket-count">`, filled by src/shared/cart-live/basket-count.js), which reads the piece's look. The row
-// has no draft element, so its gap (one word space at the heading's font size) and its centring (the count's
-// `vertical-align: middle`) are read from the heading's and the count's draft elements and travel as the row's `decided`.
+// has no draft element, so its gap (one word space at the heading's font size) and its items alignment (the count's
+// `vertical-align`) are read from the heading's and the count's draft elements and travel as the row's `decided`. Where the
+// draft's boxes show one line of words with the count off the baseline, the row aligns to the top instead and the count takes
+// its drawn offset as its own margin (pieceMargins).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -243,6 +245,49 @@ function perDevice( read ) {
 }
 const widths = ( devices ) => `${ devices.join( ' and ' ) } width${ devices.length > 1 ? 's' : '' }`;
 
+const SIDES = [ 'top', 'right', 'bottom', 'left' ];
+// An element's margin on each side at one width, in px: the computed side, else what the served inline style declares (the
+// `margin-<side>` longhand or the `margin` shorthand), else 0.
+const marginsOf = ( el, width ) => {
+	const short = String( readAt( el, 'margin', width ) ?? '' ).split( /\s+/ ).filter( Boolean );
+	const [ top, right = top, bottom = top, left = right ] = short;
+	return Object.fromEntries( SIDES.map( ( side, i ) => [ side, parseFloat( readAt( el, `margin-${ side }`, width ) ?? [ top, right, bottom, left ][ i ] ) || 0 ] ) );
+};
+
+// Where the draft draws each piece beside one line of words, as the piece's own margin in a row aligned to the top, per device: its
+// top is its drawn offset from the words' top, plus the words' top margin where the words' block draws the element's own margins
+// (`wordsKeepMargin`; else the offset is from the element's content top, its padding and border being the row's). Centring the row
+// instead would centre the piece against the words' margin box, not their line. Null, so the row's items alignment stands, where
+// every piece sits on the baseline (flex aligns baselines whatever the margins), a box or the line height was not measured at a
+// width, the words run over more than one line, or a piece's middle is outside them.
+export function pieceMargins( { hostEl, pieceEls, wordsKeepMargin } ) {
+	if ( pieceEls.every( ( p ) => DEVICES.every( ( [ w ] ) => 'baseline' === String( readAt( p, 'vertical-align', w ) ?? 'baseline' ).trim().toLowerCase() ) ) ) {
+		return null;
+	}
+	const at = ( pieceEl, width ) => {
+		const [ host, piece ] = [ hostEl?.box?.[ width ], pieceEl?.box?.[ width ] ];
+		const line = pxOf( hostEl, 'line-height', width );
+		if ( ! host?.h || ! piece?.h || ! line ) {
+			return null;
+		}
+		const inset = wordsKeepMargin ? 0 : ( pxOf( hostEl, 'padding-top', width ) ?? 0 ) + ( pxOf( hostEl, 'border-top-width', width ) ?? 0 );
+		const content = host.h - ( pxOf( hostEl, 'padding-top', width ) ?? 0 ) - ( pxOf( hostEl, 'padding-bottom', width ) ?? 0 );
+		const offset = piece.y - host.y - inset;
+		const middle = offset + piece.h / 2;
+		if ( content >= line * 1.5 || middle < 0 || middle > host.h ) {
+			return null;
+		}
+		const own = marginsOf( pieceEl, width );
+		const top = offset + ( wordsKeepMargin ? marginsOf( hostEl, width ).top : 0 );
+		return Object.fromEntries( SIDES.map( ( side ) => [ side, Math.round( ( 'top' === side ? top : own[ side ] ) * 10 ) / 10 ] ).filter( ( [ side, v ] ) => 'top' === side || v ).map( ( [ side, v ] ) => [ side, `${ v }px` ] ) );
+	};
+	const read = pieceEls.map( ( p ) => DEVICES.map( ( [ w ] ) => at( p, w ) ) );
+	if ( read.some( ( per ) => per.includes( null ) ) ) {
+		return null;
+	}
+	return read.map( ( per ) => Object.fromEntries( DEVICES.map( ( [ , device ], i ) => [ device, per[ i ] ] ).filter( ( [ , v ], i ) => 0 === i || JSON.stringify( v ) !== JSON.stringify( per[ i - 1 ] ) ) ) );
+}
+
 // The row's own settings, read from the draft: its gap is one word space at the host heading's font size at each device's read
 // width (the space the draft's line carried between the words and the count; rules.commerceRegion.basketCount.wordSpaceEm is that
 // space in em; a device whose size is the one it inherits is not written again), and its items sit where the draft's count sits on
@@ -284,7 +329,11 @@ function countRow( n, { hostEl, chipEl, expr, m, rule } ) {
 	const chip = { name: 'sgs/text', attributes: { text: LIVE_COUNT }, draftRef: { tpl: chipEl.key }, draftFingerprint: fingerprintOf( chipEl, m.byKey ), innerBlocks: [] };
 	const snippet = String( hostEl.snippet || '' ).replace( /^<[^>]*>/, '' );
 	const first = ! ws( snippet.slice( 0, Math.max( 0, snippet.indexOf( '<' ) ) ) );
-	const { decided, missing } = countRowDecided( { hostEl, chipEl, rule } );
+	const line = countRowDecided( { hostEl, chipEl, rule } );
+	const margins = pieceMargins( { hostEl, pieceEls: [ chipEl ], wordsKeepMargin: true } );
+	const decided = margins ? { ...line.decided, alignItems: { desktop: 'flex-start' } } : line.decided;
+	const missing = margins ? line.missing.filter( ( u ) => 'align-items' !== u.property ) : line.missing;
+	margins && ( chip.decided = { margin: margins[ 0 ] } );
 	// What the draft's elements did not give is listed by name as an unmapped row, never dropped: the row still has no draft element
 	// of its own, so Fill cannot read it (the block has the settings; their values are what the draft did not say).
 	const unmapped = missing.map( ( u ) => ( { property: u.property, reason: `the basket count ${ chipEl.key } sits in the line of ${ hostEl.key }'s words (a word space ${ first ? 'after' : 'before' } it): the row's ${ 'gap' === u.property ? 'gap' : 'items alignment' } is not set (${ u.why }); set it to match` } ) );

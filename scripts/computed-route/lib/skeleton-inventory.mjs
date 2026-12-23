@@ -303,9 +303,12 @@ function collect( [ rootSelector, keySrc, attrNames, lineSrc, strips, holdsSrc, 
 			v !== initial && ( resolved[ n ] = v );
 		}
 		// A link paints its own colour (the browser's or the theme's, never only its parent's), so every link records it; a minimum
-		// height is recorded only where one is set.
+		// height and a margin side are recorded only where one is set.
 		'a' === e.localName && ( resolved.color = cs.color );
 		[ '0px', 'auto' ].includes( cs.minHeight ) || ( resolved[ 'min-height' ] = cs.minHeight );
+		for ( const n of [ 'margin-top', 'margin-right', 'margin-bottom', 'margin-left' ] ) {
+			'0px' === cs.getPropertyValue( n ) || ( resolved[ n ] = cs.getPropertyValue( n ) );
+		}
 		for ( const n of currentColour ) {
 			const v = cs.getPropertyValue( n );
 			v !== cs.color && ( resolved[ n ] = v );

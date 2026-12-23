@@ -10,7 +10,8 @@ import { inventoryModel } from '../lib/skeleton-model.mjs';
 import { recordView } from '../lib/skeleton-record.mjs';
 import { makeContent } from '../lib/skeleton-write-content.mjs';
 import { makeInlineFlow } from '../lib/skeleton-inline-flow.mjs';
-import { N, run, row, find, build, draftRepo, facts } from './fixtures/skeleton-widgets/build.mjs';
+import { N, run, row, find, build, draftRepo, facts, db } from './fixtures/skeleton-widgets/build.mjs';
+import { proposeSkeleton } from '../lib/skeleton-propose.mjs';
 
 const LOGIC = 'class Component { renderVals() { return {}; } }';
 const page = ( ...els ) => N( 'section', {}, [ N( 'div', {}, els ) ] );
@@ -124,4 +125,30 @@ test( 'MUST FAIL: an element\'s own words never take a child\'s words in with it
 	const read = ( x ) => x.ownWords( x.byKey.a );
 	assert.equal( read( m( '<p>One<br>two</p>', 'One two' ) ), 'One<br>two' );
 	assert.equal( read( m( '<p>One<br><b>two</b></p>', 'One' ) ), 'One', 'MUST FAIL' );
+} );
+
+// `run`, with the drawn boxes and computed values `edit` gives the built inventory's elements (by key).
+const runDrawn = ( root, edit ) => {
+	const b = build( root );
+	edit( Object.fromEntries( b.inventory.elements.map( ( e ) => [ e.key, e ] ) ) );
+	const draft = draftRepo( b.html, LOGIC );
+	return proposeSkeleton( { inventory: b.inventory, facts: facts( draft.repo ), surface: 'fixture', surfaceKind: 'page', surfaceName: 'Fixture', motion: new Set(), db, factRecord: { schema: '1', client: 'fixture-client', elements: b.recs, surfaces: {}, sources: { files: { 'Root.dc.html': draft.hash } } }, openers: {}, carried: null } );
+};
+
+test( 'MUST FAIL: a pill set in the middle of a heading\'s line takes its drawn offset as its own top margin, in a row aligned to the top', () => {
+	const tree = () => page( N( 'h2', { words: 'Your basket', parts: [ 'Your basket ', 0 ] }, [ N( 'span', { words: '2', style: `${ PILL.style };vertical-align:middle`, recordStyle: PILL.recordStyle } ) ] ) );
+	const drawn = ( align ) => ( els ) => {
+		for ( const [ key, box, resolved ] of [ [ EL, { x: 0, y: 100, w: 600, h: 60 }, { 'line-height': '60px', 'margin-top': '4px', 'font-size': '60px' } ], [ 'Root/4#0', { x: 200, y: 117, w: 40, h: 32 }, { 'vertical-align': align } ] ] ) {
+			els[ key ].box = Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, box ] ) );
+			els[ key ].resolved = Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, resolved ] ) );
+		}
+	};
+	const rowOf = ( r ) => find( r.skeleton, ( n ) => 'flex' === n.attributes.layout )[ 0 ];
+	const set = rowOf( runDrawn( tree(), drawn( 'middle' ) ) );
+	const [ heading, pill ] = set.innerBlocks;
+	assert.equal( heading.name, 'sgs/heading' );
+	assert.deepEqual( set.decided.alignItems, { desktop: 'flex-start' } );
+	assert.deepEqual( pill.decided?.margin, { desktop: { top: '21px' } } );
+	const onLine = rowOf( runDrawn( tree(), drawn( 'baseline' ) ) );
+	assert.deepEqual( [ onLine.decided.alignItems, onLine.innerBlocks[ 1 ].decided ], [ { desktop: 'baseline' }, undefined ], 'a baseline pill is left to the row' );
 } );
