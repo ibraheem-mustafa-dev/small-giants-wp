@@ -751,22 +751,23 @@ class Reader:
             self.style_memo[key] = transpose(els)
         return self.style_memo[key]
 
-    def part(self, job: str, held, paths: list, longhands: list) -> dict:
-        """style() cut to what a caller reads: those paths and longhands, or the full reading when one is already kept. A
-        ::placeholder path takes the full reading, the only one that holds it."""
-        full = self.style_memo.get((job, tuple(held), None))
-        if full is not None:
-            return full
-        if any(p.endswith('::placeholder') for p in paths) or 'full-reads' in MUTATE:
-            return self.style(job, held)
-        return self.style(job, held, (frozenset(paths), tuple(longhands)))
-
     def content(self, job: str, needles: tuple) -> dict:
         """{width: {path: {shown, t?, a?}}}, as lib/calibrate-content.mjs::readContentInPage returned a reading."""
         key = (job, needles)
         if key not in self.content_memo:
             self.content_memo[key] = read_content(self.page(job), needles)
         return self.content_memo[key]
+
+
+def part_reading(reader, job: str, held, paths: list, longhands: list) -> dict:
+    """Reader.style() cut to what a caller judges: those paths and longhands, or the full reading when one is already kept.
+    A ::placeholder path takes the full reading, the only one that holds it."""
+    full = getattr(reader, 'style_memo', {}).get((job, tuple(held), None))
+    if full is not None:
+        return full
+    if any(p.endswith('::placeholder') for p in paths) or 'full-reads' in MUTATE:
+        return reader.style(job, held)
+    return reader.style(job, held, (frozenset(paths), tuple(longhands)))
 
 
 def transpose(els: dict) -> dict:
@@ -1111,7 +1112,7 @@ def record_facts(short: str, bridge: dict, reader: Reader, elements: dict, class
         base, job = _baseline(i, plan), f'b:{i["key"]}'
         if not ps or not base or not (reader.ok(base) and reader.ok(job)):
             continue
-        if form_accepted(i['marker'], i['props'], ps, reader.part(base, held, ps, i['props']), reader.part(job, held, ps, i['props'])):
+        if form_accepted(i['marker'], i['props'], ps, part_reading(reader, base, held, ps, i['props']), part_reading(reader, job, held, ps, i['props'])):
             forms = out.setdefault(i['setting'], {}).setdefault('forms', [])
             if i['marker']['form'] not in forms:
                 forms.append(i['marker']['form'])
@@ -1122,7 +1123,7 @@ def record_facts(short: str, bridge: dict, reader: Reader, elements: dict, class
         if not held or not ps or not reader.ok(job) or 'look' in out.get(i['setting'], {}):
             continue
         look_props = bridge.get('stateLookProps') or []
-        look = state_look(reader.part(job, held, ps, [q for q in look_props if q not in i['props']]), ps, i['props'], look_props)
+        look = state_look(part_reading(reader, job, held, ps, [q for q in look_props if q not in i['props']]), ps, i['props'], look_props)
         if look:
             out.setdefault(i['setting'], {})['look'] = look
     for setting, facts in enum_reads(bridge, reader, paths, plan).items():
@@ -1285,12 +1286,12 @@ def own_builder_hash() -> str:
 # ---------------------------------------------------------------- everything else a look is built from
 
 SCRIPTS = PLUGIN / 'scripts'
-# the folders whose modules the builder reaches by `import` (setting-record puts block-source-scan, behavioural-analyser and
-# lib on sys.path); a module of another folder is not reachable
-PY_DIRS = tuple(SCRIPTS / d for d in ('site-look', 'setting-record', 'block-source-scan', 'behavioural-analyser', 'lib'))
+# the folders whose modules the builder reaches by `import` (setting-record puts block-source-scan, behavioural-analyser,
+# lib and qa/lib on sys.path); a module of another folder is not reachable
+PY_DIRS = tuple(SCRIPTS / d for d in ('site-look', 'setting-record', 'block-source-scan', 'behavioural-analyser', 'lib', 'qa/lib'))
 # data files those modules read beside themselves (fixtures.json is hashed per block, as the block's entry)
 PY_DATA = (SETREC / 'included-files.php', SETREC / 'service-harness.php', SETREC / 'shipped-css.js', SETREC / 'record.schema.json',
-           SCRIPTS / 'block-source-scan' / 'reference-faults.json')
+           SCRIPTS / 'block-source-scan' / 'reference-faults.json', *sorted((SCRIPTS / 'qa' / 'lib' / 'php-service').glob('*.php')))
 # the build rewrites a shipped block stylesheet with these (setting-record/diff.py::shipped_css)
 SHIPPED_DIRS = tuple(SCRIPTS / d for d in ('shadow-lift', 'hover-guard', 'shadow-fallback'))
 

@@ -1,4 +1,4 @@
-"""The cut readings the value forms and state looks take (site_look.py::Reader.part) hold exactly what the full reading holds
+"""The cut readings the value forms and state looks take (site_look.py::part_reading) hold exactly what the full reading holds
 for those paths and longhands. Fast: no render.
 
     python -m pytest plugins/sgs-blocks/scripts/site-look/tests/test_part_reads.py
@@ -34,7 +34,7 @@ def test_a_cut_reading_agrees_with_the_full_one_and_reads_only_what_was_asked():
     paths = [p for p in paths if not p.endswith('::placeholder')]
     longhands = ['color', 'gap', 'font-size', 'width', 'padding-top']
     for path in paths:
-        cut = reader().part('j', (), [path], longhands)
+        cut = SL.part_reading(reader(), 'j', (), [path], longhands)
         for w, els in cut.items():
             assert set(els) <= {path}, path  # nothing else was read
             want = {q: v for q, v in (full[w].get(path) or {}).items() if q in longhands}
@@ -44,4 +44,4 @@ def test_a_cut_reading_agrees_with_the_full_one_and_reads_only_what_was_asked():
 def test_a_placeholder_path_takes_the_full_reading():
     full = reader().style('j')
     path = next(p for p in full['1440'] if p.endswith('::placeholder'))
-    assert reader().part('j', (), [path], ['color'])['1440'][path] == full['1440'][path]
+    assert SL.part_reading(reader(), 'j', (), [path], ['color'])['1440'][path] == full['1440'][path]
