@@ -16,8 +16,7 @@ test( 'MUST FAIL: capitals the block sets on a heading make the draft\'s "none" 
 	assert.equal( asks( 'text-transform', { '_own:text-transform': 'uppercase' }, { 'text-transform': 'none' } ), true );
 } );
 
-test( 'MUST FAIL: centring and tracking the block sets on a part are defaults too', () => {
-	assert.equal( asks( 'text-align', { '_own:text-align': 'center' }, { 'text-align': 'start' } ), true );
+test( 'MUST FAIL: tracking and slant the block sets on a part are defaults too', () => {
 	assert.equal( asks( 'letter-spacing', { '_own:letter-spacing': '0.5px' }, { 'letter-spacing': 'normal' } ), true );
 	assert.equal( asks( 'font-style', { '_own:font-style': 'italic' }, { 'font-style': 'normal' } ), true );
 } );
@@ -26,8 +25,14 @@ test( 'negative control: a part the block gives no look of its own has nothing t
 	assert.equal( asks( 'text-transform', { 'text-decoration-line': 'none' }, { 'text-transform': 'none' } ), false );
 } );
 
+// A computed `text-align` is inherited by a box as narrow as its words too (a price at the end of a row), where it places nothing:
+// written onto the live part, a wider box, it would move the words.
+test( 'MUST FAIL: the alignment the block sets on a part is not overturned by the start the draft\'s element merely inherits', () => {
+	assert.equal( asks( 'text-align', { '_own:text-align': 'right' }, { 'text-align': 'start' } ), false );
+} );
+
 test( 'negative control: the block\'s own value equal to the draft\'s is nothing to write', () => {
-	assert.equal( asks( 'text-align', { '_own:text-align': 'left' }, { 'text-align': 'start' } ), false );
+	assert.equal( asks( 'letter-spacing', { '_own:letter-spacing': '0px' }, { 'letter-spacing': 'normal' } ), false );
 	assert.equal( asks( 'text-transform', { '_own:text-transform': 'none' }, { 'text-transform': 'none' } ), false );
 } );
 
