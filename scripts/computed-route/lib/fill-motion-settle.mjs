@@ -59,10 +59,15 @@ function carries( prop, raw, values, tok ) {
 	if ( 'width' === prop ) {
 		return undefined !== values.restWidth && parseFloat( values.restWidth ) === parseFloat( raw ) && /px$/.test( String( values.restWidth ) ) && /px$/.test( String( raw ) );
 	}
+	if ( 'opacity' === prop ) {
+		return undefined !== values.restOpacity && Number( values.restOpacity ) === Number( raw );
+	}
 	return false;
 }
 
-const PROPS = [ 'transition-duration', 'transition-delay', 'transition-timing-function', 'width', 'transform' ];
+const PROPS = [ 'transition-duration', 'transition-delay', 'transition-timing-function', 'width', 'transform', 'opacity' ];
+// The resting values the block root's hover state holds as its own rest pose.
+const ROOT_REST = [ 'transform', 'opacity' ];
 
 // Whether the hover state's resting pose gives a computed resting transform: the pose is rotate(restRotate) (the motion
 // layer's rest fields, motion_fields of state rest), so a 2D matrix equal to that rotation within 0.001 per term and 0.5px
@@ -112,8 +117,8 @@ export function motionSettled( { unmapped, writes, nodes, flat, refOf, mdb, db, 
 			answered.push( { ...row, slot: row.slot ?? '', widths: Object.keys( ownedAt ).map( Number ), settledDetail: `lib/fill-motion-settle.mjs: ${ owner } is set on this node and owns ${ row.property } (sgs.ownsCss), so the draft's value is not saved as CSS` } );
 			continue;
 		}
-		// A part's rows, and the root's resting transform (the hover state's rest pose is the root's own).
-		const n = ( row.slot || 'transform' === row.property ) && PROPS.includes( row.property ) && ! row.state ? nodes.find( ( x ) => refOf( flat[ x.index ] ) === row.node ) : null;
+		// A part's rows, and the root's resting transform and opacity (the hover state's rest pose is the root's own).
+		const n = ( row.slot || ROOT_REST.includes( row.property ) ) && PROPS.includes( row.property ) && ! row.state ? nodes.find( ( x ) => refOf( flat[ x.index ] ) === row.node ) : null;
 		const t = n?.targets.find( ( x ) => x.slot === ( row.slot ?? '' ) );
 		const doc = t ? heldMotion( { writes, ref: row.node, node: flat[ n.index ] } ) : null;
 		if ( ! doc ) {

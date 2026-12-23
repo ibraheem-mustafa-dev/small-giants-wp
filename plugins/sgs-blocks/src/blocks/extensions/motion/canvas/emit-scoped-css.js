@@ -253,9 +253,12 @@ function hoverState( state, decls, trans, channels, extra, context ) {
 		}
 	} );
 	TIERS.forEach( ( tier ) => {
-		// A resting width alone still sets the width, so the part rests at its own length without a hover width.
+		// A resting width or opacity alone still paints its channel, so the part rests at its own value without a hover one.
 		if ( has( decls[ tier ], '--sgs-w-rest' ) ) {
 			channels.width = true;
+		}
+		if ( has( decls[ tier ], '--sgs-op-rest' ) ) {
+			channels.opacity = true;
 		}
 	} );
 	angleChannels( angles, channels );

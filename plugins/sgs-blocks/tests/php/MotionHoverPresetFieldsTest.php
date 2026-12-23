@@ -104,6 +104,26 @@ final class MotionHoverPresetFieldsTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/@media\(max-width:767.98px\\)\\{[^}]*--sgs-gray-rest:0\\.5;--sgs-mh-to-gray:calc\\(0 - 0\\.5\\);/', $this->css() );
 	}
 
+	public function test_a_resting_opacity_is_written_plain_and_the_hover_opacity_beside_it(): void {
+		$out = $this->render( 'sgs/text', self::state( array( 'restOpacity' => 0.4, 'opacity' => 1, 'duration' => 300 ) ), self::TEXT );
+		$css = $this->css();
+		$this->assertStringContainsString( '--sgs-op-rest:0.4;', $css, 'the rest amount is a resting styling value' );
+		$this->assertStringContainsString( '--sgs-mh-to-op:1;', $css );
+		$this->assertMatchesRegularExpression( '/data-sgs-mc="[^"]*\\bopacity\\b/', $out, 'the opacity channel is switched on' );
+		$this->assertMatchesRegularExpression( '/transition:[^;}]*--sgs-mh-op 300ms /', $css, 'the change runs on the state\'s timing' );
+		$this->assertStringNotContainsString( 'style="', $out, 'no inline style (Spec 32)' );
+	}
+
+	public function test_a_resting_opacity_alone_switches_the_opacity_channel_on_and_none_writes_no_rest(): void {
+		$out = $this->render( 'sgs/text', self::state( array( 'restOpacity' => 0.6 ) ), self::TEXT );
+		$this->assertStringContainsString( '--sgs-op-rest:0.6;', $this->css() );
+		$this->assertMatchesRegularExpression( '/data-sgs-mc="[^"]*\\bopacity\\b/', $out );
+		$GLOBALS['sgs_collected_css'] = array();
+		Sgs_Motion_Renderer::reset();
+		$this->render( 'sgs/text', self::state( array( 'opacity' => 0.5 ) ), self::TEXT );
+		$this->assertStringNotContainsString( '--sgs-op-rest', $this->css(), 'unset keeps what renders today' );
+	}
+
 	public function test_border_accent_writes_its_owner_values_the_box_shadow_channel_and_its_transition(): void {
 		$out = $this->render( 'sgs/text', self::state( array( 'accentWidth' => 3, 'accentColour' => 'accent', 'duration' => 250 ) ), self::TEXT );
 		$css = $this->css();

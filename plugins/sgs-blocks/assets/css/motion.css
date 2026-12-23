@@ -18,6 +18,7 @@
  *   --sgs-rot-rest, --sgs-rx-rest, --sgs-ry-rest
  *                                     the rest Z, X and Y angles, resting styling values (FR-38A-42)
  *   --sgs-gray-rest                   the resting grayscale (Grayscale to colour), a resting styling value
+ *   --sgs-op-rest                     the resting opacity a hover fades from, to --sgs-mh-to-op (default 1)
  *   --sgs-persp-self                  the element's one perspective (a length, or none), read by the transform channel
  *   data-sgs-mroot                    a block root whose targets use source root
  *   data-sgs-hover-group              the hover-group block (source group reads the nearest one)
@@ -166,6 +167,7 @@
 @property --sgs-mh-to-indent { syntax: '*'; inherits: false; }
 @property --sgs-mh-to-w { syntax: '*'; inherits: false; }
 @property --sgs-w-rest { syntax: '*'; inherits: false; }
+@property --sgs-op-rest { syntax: '*'; inherits: false; }
 @property --sgs-mh-to-ring { syntax: '*'; inherits: false; }
 @property --sgs-mh-to-ring-c { syntax: '*'; inherits: false; }
 @property --sgs-mh-to-accent { syntax: '*'; inherits: false; }
@@ -272,7 +274,7 @@ img[data-sgs-mc~="background-position"][data-sgs-mc~="translate"] {
 	--sgs-mh-rx: calc(var(--sgs-mh-to-rx, 0deg) * var(--sgs-mh-on));
 	--sgs-mh-ry: calc(var(--sgs-mh-to-ry, 0deg) * var(--sgs-mh-on));
 	--sgs-mh-s: calc(1 + (var(--sgs-mh-to-s, 1) - 1) * var(--sgs-mh-on));
-	--sgs-mh-op: calc(1 + (var(--sgs-mh-to-op, 1) - 1) * var(--sgs-mh-on));
+	--sgs-mh-op: calc(var(--sgs-op-rest, 1) + (var(--sgs-mh-to-op, var(--sgs-op-rest, 1)) - var(--sgs-op-rest, 1)) * var(--sgs-mh-on));
 	--sgs-mh-blur: calc(var(--sgs-mh-to-blur, 0px) * var(--sgs-mh-on));
 	--sgs-mh-gray: calc(var(--sgs-mh-to-gray, 0) * var(--sgs-mh-on));
 	--sgs-mh-bright: calc(1 + (var(--sgs-mh-to-bright, 1) - 1) * var(--sgs-mh-on));

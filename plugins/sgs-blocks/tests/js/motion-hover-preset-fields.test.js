@@ -56,7 +56,7 @@ describe( 'the Fine-tune fields', () => {
 	const keysOf = ( groups, id ) => groups.find( ( g ) => g.id === id )?.fields.map( ( f ) => f.key ) || [];
 	it( 'draws the rest grayscale in the filter group and the accent line beside the ring', () => {
 		const groups = fieldGroups( 'HoverStateValues', HOVER_GROUPS );
-		expect( keysOf( groups, 'look' ) ).toEqual( expect.arrayContaining( [ 'restGrayscale', 'grayscale' ] ) );
+		expect( keysOf( groups, 'look' ) ).toEqual( expect.arrayContaining( [ 'restOpacity', 'opacity', 'restGrayscale', 'grayscale' ] ) );
 		expect( keysOf( groups, 'ring' ) ).toEqual( [ 'ringSpread', 'ringColour', 'accentWidth', 'accentColour' ] );
 	} );
 	it( 'leaves the ring and the accent out of a shadowed element and says why for both', () => {
@@ -73,6 +73,16 @@ describe( 'the canvas emitter', () => {
 		expect( out.css ).toContain( '--sgs-gray-rest:1;' );
 		expect( out.css ).toContain( '--sgs-mh-to-gray:calc(0 - 1);' );
 		expect( out.plans[ 0 ].attrs[ 'data-sgs-mc' ] ).toContain( 'filter' );
+	} );
+	it( 'writes the resting opacity plain beside the hover opacity, on the opacity channel', () => {
+		const out = emit( { restOpacity: 0.4, opacity: 1 } );
+		expect( out.css ).toContain( '--sgs-op-rest:0.4;' );
+		expect( out.css ).toContain( '--sgs-mh-to-op:1;' );
+		expect( out.plans[ 0 ].attrs[ 'data-sgs-mc' ] ).toContain( 'opacity' );
+	} );
+	it( 'switches the opacity channel on for a resting opacity alone, and writes none when unset', () => {
+		expect( emit( { restOpacity: 0.6 } ).plans[ 0 ].attrs[ 'data-sgs-mc' ] ).toContain( 'opacity' );
+		expect( emit( { opacity: 0.5 } ).css ).not.toContain( '--sgs-op-rest' );
 	} );
 	it( 'writes the accent line on the box-shadow channel', () => {
 		const out = emit( { accentWidth: 3, accentColour: 'accent' } );

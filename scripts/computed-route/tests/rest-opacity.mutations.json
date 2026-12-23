@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/motion-layers.mjs",
+		"find": "Number.isFinite( rest.opacity ) && 1 !== rest.opacity",
+		"replace": "Number.isFinite( rest.opacity )",
+		"why": "a full resting opacity would be saved"
+	},
+	{
+		"file": "lib/motion-layers.mjs",
+		"find": "hasVar( p.from ) ? resolvedOrRaw( p.from, () => undefined ) : p.from",
+		"replace": "p.from",
+		"why": "a var() fallback would be lost"
+	},
+	{
+		"file": "lib/motion-layers.mjs",
+		"find": "values.restOpacity = rest.opacity;",
+		"replace": "values.restOpacity = 1;",
+		"why": "the wrong rest would be saved"
+	},
+	{
+		"file": "lib/fill-motion-settle.mjs",
+		"find": "return undefined !== values.restOpacity && Number( values.restOpacity ) === Number( raw );",
+		"replace": "return undefined !== values.restOpacity;",
+		"why": "another resting value would be swallowed"
+	},
+	{
+		"file": "lib/fill-motion-settle.mjs",
+		"find": "const ROOT_REST = [ 'transform', 'opacity' ];",
+		"replace": "const ROOT_REST = [ 'transform' ];",
+		"why": "the root row would stay pinned as Custom CSS"
+	}
+]
