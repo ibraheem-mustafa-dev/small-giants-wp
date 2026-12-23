@@ -4,6 +4,7 @@ built is reused by another only when everything the look is built from is the sa
     python -m pytest plugins/sgs-blocks/scripts/site-look/tests/test_look_store.py
 """
 import json
+import subprocess
 import sys
 import threading
 from pathlib import Path
@@ -238,17 +239,27 @@ def test_look_key_follows_reach_hash(monkeypatch):
     assert SL.look_key('icon', SNAP, False) != one
 
 
+# Run in its own interpreter: in a shared test run sys.modules also holds every module the other tests imported.
+LOADED = """
+import importlib, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import site_look as SL
+for name in ('instances', 'object_attr_shape'):
+    importlib.import_module(name)
+root = str(SL.REPO).lower()
+loaded = {Path(m.__file__).resolve() for m in list(sys.modules.values())
+          if getattr(m, '__file__', None) and str(m.__file__).lower().startswith(root) and m.__file__.endswith('.py')}
+assert Path(SL.__file__).resolve() in loaded
+print(sorted(str(f.relative_to(SL.REPO)) for f in loaded if f not in set(SL.reach_files())))
+"""
+
+
 def test_every_repo_module_the_builder_loads_is_hashed():
     """Imports the builder runs (and the lazy ones the record check makes) are all in the key, whichever folder they sit in."""
-    import importlib
-    for name in ('instances', 'object_attr_shape'):
-        importlib.import_module(name)
-    root = str(SL.REPO).lower()
-    loaded = {Path(m.__file__).resolve() for m in list(sys.modules.values())
-              if getattr(m, '__file__', None) and str(m.__file__).lower().startswith(root) and m.__file__.endswith('.py')
-              and 'tests' not in Path(m.__file__).parts}
-    missing = sorted(str(f.relative_to(SL.REPO)) for f in loaded if f not in set(SL.reach_files()) and f != Path(__file__).resolve())
-    assert not missing, missing
+    run = subprocess.run([sys.executable, '-c', LOADED, str(Path(SL.__file__).resolve().parent)], capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr
+    assert run.stdout.strip() == '[]', run.stdout
 
 
 BS = chr(92)
