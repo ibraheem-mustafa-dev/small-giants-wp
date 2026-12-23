@@ -50,8 +50,14 @@ Indus stage clock times: Solve 51 min, walk 48, menu current-page read 29, apply
 | Block compile, `wp-scripts build` (from `sp-gates`) | 53 s cold | 8 s unchanged, 26 s after five edits on a busy machine | 1,133 files byte-identical to a build with the saved cache off, after edits to a script, a shared component, a stylesheet, a `render.php` and a `block.json`, and again after they were put back |
 | Colour hover partner survey (from `sp-gates`) | 74 s | 21 s | output identical |
 | Route modules load Playwright only when a browser opens (from `sp-tests`) | 1,184 of the suite's processes loaded it | 257 | 283 test files that touch them: 2,872 pass, 4 skipped, 1 known failure that waits for the reseed (`drawer-causes`) |
+| A page is built once, with no separate rehearsal first (from `sp-solve`) | two editor loads a page | one | a refused page still stops before anything is saved, with the same message; 189 tests pass |
+| Empty nested settings sent in the form WordPress reads back (from `sp-solve`) | a second save on 10 of 44 pages | on 6 of 44 | the helper built 44 real pages both ways: 38 byte-identical, 6 differ only in ids the editor makes on each load; not repeated by me |
 
 Held, not joined: the page reader reading several states at once (`c626a39e6`, `0e8ea8179` in `wt-f-chk`; Indus home 1,133 to 430 s, one walker at a time, rows identical). One run read an entrance animation before it had played, which could make a false difference. `sp-walk` is proving the cause and measuring many readers at once; it joins only when both are clean.
+
+Held, not joined: comparing each page as soon as its own fixes end (`2f8256cf3` in `wt-f-ind`). One of two trial runs lost three link differences; `sp-solve` is finding why.
+
+Found on the way, not built: the split hero on Indus inner pages keeps the desktop column gap (72px) on tablet and phone, so it stands 28px and 36px taller than the draft (measured on wholesale, retail, careers and our-story; the home page is right). Cause: Fill judges the inner grid's gap from blocks that are not that grid's own items, writes only the desktop value, and the comparison reads the section instead of the grid. Fix put to Bean on 23 December: read layout from the recorded grid (`draftHostWrappers.grid`) in Fill and in the comparison. The button icon size (57 needless Solve corrections) goes to `sp-fill`; treating a text margin as equal when the box is the same changes reports, so it joins Bean's combined plan.
 
 Left out: replaying a gate's stored pass (tag `keep-input-cache`), because it showed no gain on a quiet machine. Being built: one check at the start of a clone run that refuses old versions of what it reads (Bean, 23 December; `sp-gates`, report `E:/sgs-tmp/sp/sp-gates-versions.md`); no reclone starts before it is joined.
 
