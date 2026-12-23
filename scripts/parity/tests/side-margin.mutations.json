@@ -1,4 +1,10 @@
 [
-	{ "why": "every side margin difference is a row again", "file": "../parity/lib/compare.mjs", "find": "|| sideMarginHeld( p, d, l, tol ) ", "replace": "" },
-	{ "why": "a side margin is held whatever it does to the box", "file": "../parity/lib/compare.mjs", "find": "&& [ 'x', 'w' ].every( ( k ) => Math.abs( d.box[ k ] - l.box[ k ] ) <= tol.box );", "replace": ";" }
+	{ "why": "every side margin difference is a row again", "file": "../parity/lib/compare.mjs", "find": "|| sideMarginHeld( p, d, l ) ", "replace": "" },
+	{ "why": "a side margin is held whatever it does to the box", "file": "../parity/lib/compare.mjs", "find": "&& [ 'x', 'w' ].every( ( k ) => d.box[ k ] === l.box[ k ] );", "replace": ";" },
+	{ "why": "a box a pixel away holds its margins", "file": "../parity/lib/compare.mjs", "find": "d.box[ k ] === l.box[ k ]", "replace": "Math.abs( d.box[ k ] - l.box[ k ] ) <= 2" },
+	{ "why": "a draft margin that pushes a neighbour is held", "file": "../parity/lib/compare.mjs", "find": "false === d.marginShows?.[ p ] && ", "replace": "" },
+	{ "why": "a clone margin that pushes a neighbour is held", "file": "../parity/lib/compare.mjs", "find": "&& false === l.marginShows?.[ p ] ", "replace": "" },
+	{ "why": "text a margin pushes is not looked at", "file": "../parity/lib/collect.mjs", "find": "texts.push( ...[ ...e.childNodes ].filter( ( t ) => 3 === t.nodeType && t.textContent.trim() ) );", "replace": "" },
+	{ "why": "a parent a margin widens is not looked at", "file": "../parity/lib/collect.mjs", "find": "for ( const e of [ parent, ...parent.querySelectorAll( '*' ) ] ) {", "replace": "for ( const e of parent.querySelectorAll( '*' ) ) {" },
+	{ "why": "boxes a margin pushes are not looked at", "file": "../parity/lib/collect.mjs", "find": "return [ b.x, b.y, b.width, b.height ];\n\t\t\t} ),\n\t\t\t...texts", "replace": "return [];\n\t\t\t} ),\n\t\t\t...texts" }
 ]

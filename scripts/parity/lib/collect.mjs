@@ -633,9 +633,56 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 		return ! svgs && replaced ? 'replaced' : 'other';
 	} )();
 	// The one image this element is or holds (its painted address, alt and natural size), for the image check.
+	// Whether each side margin of the element shows anything beyond the element's own place (its x and width, read with its
+	// box): with that margin at 0, does any other box or line of text move or change size (a neighbour pushed, a
+	// shrink-to-fit parent widened)? Proved on the page, then put back exactly. Not read where the margin is an inner part's,
+	// whose own place is in no record.
+	const movesOthers = ( prop ) => {
+		const watched = [];
+		const texts = [];
+		const parent = el.parentElement;
+		if ( ! parent ) {
+			return true;
+		}
+		for ( const e of [ parent, ...parent.querySelectorAll( '*' ) ] ) {
+			if ( ! el.contains( e ) ) {
+				watched.push( e );
+				texts.push( ...[ ...e.childNodes ].filter( ( t ) => 3 === t.nodeType && t.textContent.trim() ) );
+			}
+		}
+		for ( let below = parent, a = parent.parentElement; a; below = a, a = a.parentElement ) {
+			watched.push( a, ...[ ...a.children ].filter( ( c ) => c !== below ) );
+		}
+		const places = () => [
+			...watched.flatMap( ( e ) => {
+				const b = e.getBoundingClientRect();
+				return [ b.x, b.y, b.width, b.height ];
+			} ),
+			...texts.flatMap( ( t ) => {
+				const range = document.createRange();
+				range.selectNodeContents( t );
+				return [ ...range.getClientRects() ].flatMap( ( b ) => [ b.x, b.y, b.width, b.height ] );
+			} ),
+		];
+		const attr = el.getAttribute( 'style' );
+		const keep = el.style.getPropertyValue( prop );
+		const priority = el.style.getPropertyPriority( prop );
+		const before = places();
+		el.style.setProperty( 'transition', 'none', 'important' );
+		el.style.setProperty( prop, '0px', 'important' );
+		const without = places();
+		// The value goes back while transitions are still off, so none starts.
+		keep ? el.style.setProperty( prop, keep, priority ) : el.style.removeProperty( prop );
+		el.getBoundingClientRect();
+		null === attr ? el.removeAttribute( 'style' ) : el.setAttribute( 'style', attr );
+		return before.length !== without.length || before.some( ( v, i ) => Math.abs( v - without[ i ] ) > 0.5 );
+	};
+	const marginShows = Object.fromEntries( props.filter( ( p ) => ! run && ( 'margin-left' === p || 'margin-right' === p ) && ( ! parts[ p ] || parts[ p ] === el ) )
+		.map( ( p ) => [ p, '0px' !== cs.getPropertyValue( p ) && movesOthers( p ) ] ) );
 	const imgEl = el.matches( 'img' ) ? el : ( 1 === el.querySelectorAll( 'img' ).length ? el.querySelector( 'img' ) : null );
 	return {
 		trace,
+		...( Object.keys( marginShows ).length ? { marginShows } : {} ),
 		img: imgEl ? { src: imgEl.currentSrc || imgEl.getAttribute( 'src' ) || '', alt: imgEl.getAttribute( 'alt' ), w: imgEl.naturalWidth, h: imgEl.naturalHeight } : null,
 		text: ( paintedText.trim() || el.getAttribute( 'aria-label' ) || hiddenText ).replace( /\s+/g, ' ' ).trim().slice( 0, 400 ),
 		keyframes: cs.animationName.split( ',' ).every( ( n ) => 'none' === n.trim() ) ? 'none' : cs.animationName.split( ',' ).map( ( n ) => keyframes( n.trim() ) ).join( ' | ' ),
