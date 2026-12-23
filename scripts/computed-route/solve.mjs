@@ -43,7 +43,7 @@ import { echoedTarget } from './lib/solve-colour-echo.mjs';
 import { otherCarrierWidths, outerTextWidths } from './lib/solve-carrier.mjs';
 import { solveLoop } from './lib/solve-loop.mjs';
 import { nothingCompared, uncomparedWidths } from './lib/solve-compared.mjs';
-import { withBuildTurn } from './lib/build-turn.mjs';
+import { postKey, withBuildTurn } from './lib/build-turn.mjs';
 import { journalFile, readJournal, resumeFrom, writeJournal } from './lib/solve-journal.mjs';
 import { assertScratchRunPlace, assertUnprotected, readTargets, secretsPath, surfaceOnSite, targetOf } from './lib/site-targets.mjs';
 
@@ -619,10 +619,10 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 		loopOut = await solveLoop( {
 			maxRounds,
 			blocked,
-			// One build at a time on the site: a site run Solves several surfaces at once (lib/build-turn.mjs).
+			// One build at a time on the post, a few on the site: a site run Solves several surfaces at once (lib/build-turn.mjs).
 			build: () => {
 				assertQuiet( site.sshArgs );
-				return withBuildTurn( { site: s.site, label: `solve-${ surface }`, log: console.log }, () => build( s, treeFile ) );
+				return withBuildTurn( { site: s.site, post: postKey( s.target ), label: `solve-${ surface }`, log: console.log }, () => build( s, treeFile ) );
 			},
 			walk: async ( round ) => {
 				const rep = await walk( walker, path.join( outDir, `round-${ round }` ), s.walkStates, site.liveOrigin );
