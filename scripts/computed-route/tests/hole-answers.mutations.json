@@ -6,5 +6,7 @@
 	{ "file": "lib/read-logic.mjs", "find": "return ! a.loop || ( a.at ? a.at.length > ( a.off?.length || 0 ) : a.n > 0 );", "replace": "return ! a.loop || a.n > 0;", "why": "items all hidden at rest count as drawn" },
 	{ "file": "lib/read-logic.mjs", "find": "return states.length ? states.map( ( [ , a ] ) => a ) : [ rest ].filter( Boolean );", "replace": "return [ rest ].filter( Boolean );", "why": "set readers see only the resting answer" },
 	{ "file": "lib/fill-state-defect.mjs", "find": "copyValue( el.logic, hole.id, w, copy, { chain, surfaces } )", "replace": "copyValue( el.logic, hole.id, w, copy, { chain } )", "why": "Fill forgets which surface it is filling" },
-	{ "file": "lib/loop-body.mjs", "find": "holeAnswers( el.logic, h.id ).every(", "replace": "Object.values( el.logic?.holes?.[ h.id ] || {} ).every(", "why": "a loop body reads the resting answers alone" }
+	{ "file": "lib/loop-body.mjs", "find": "holeAnswers( el.logic, h.id ).every(", "replace": "Object.values( el.logic?.holes?.[ h.id ] || {} ).every(", "why": "a loop body reads the resting answers alone" },
+	{ "file": "lib/read-logic.mjs", "find": "\tif ( own ) {", "replace": "\tif ( false ) {", "why": "a page reads the first page's value over its own" },
+	{ "file": "lib/read-logic.mjs", "find": ".find( ( a ) => drawsCopies( a, chain ) );", "replace": ".find( Boolean );", "why": "a default state that draws no copy answers" }
 ]

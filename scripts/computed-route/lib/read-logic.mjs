@@ -297,9 +297,19 @@ export function holeAnswers( logic, holeId ) {
 	return [ ...widths ].flatMap( ( w ) => answersAt( logic, holeId, w ) );
 }
 
-// One copy's summary of a hole at one width, by position (summaryAt), from the resting answer where it draws a copy, else
-// from the state reads that draw it. States that give the copy different values are a gap: nothing says which one is meant.
+// The answer the surface being read (else its parent) records in its own default state, or undefined. A record lists a state's
+// answer only where it differs from the resting one, and the resting one is the first page that draws the element: an element
+// several pages draw (a page banner) has another value on this page exactly where this answer exists.
+const ownAnswer = ( logic, holeId, width, chain, surfaces ) => surfaces.filter( Boolean ).map( ( id ) => logic?.holesByState?.[ `${ id }:default` ]?.[ holeId ]?.[ width ] ).find( ( a ) => drawsCopies( a, chain ) );
+
+// One copy's summary of a hole at one width, by position (summaryAt): from the surface's own default state where it records
+// one, else from the resting answer where it draws a copy, else from the state reads that draw it. States that give the copy
+// different values are a gap: nothing says which one is meant.
 export function copyValue( logic, holeId, width, copy, { chain = '', surfaces = [] } = {} ) {
+	const own = ownAnswer( logic, holeId, width, chain, surfaces );
+	if ( own ) {
+		return summaryAt( own, copy, chain );
+	}
 	const rest = logic?.holes?.[ holeId ]?.[ width ];
 	const states = drawsCopies( rest, chain ) ? [] : stateAnswers( logic, holeId, width, chain, surfaces );
 	const got = states.map( ( [ job, a ] ) => [ job, summaryAt( a, copy, chain ) ] ).filter( ( [ , v ] ) => ! v.gap );

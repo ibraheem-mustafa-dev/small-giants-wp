@@ -40,6 +40,17 @@ test( 'MUST FAIL: items every one hidden at rest are read by position from the s
 	assert.deepEqual( [ 0, 1, 2 ].map( ( i ) => read( logic, i ).v ), [ 'a', 'b', 'c' ] );
 } );
 
+// Indus's page banner: every page draws the element, the resting answer is the first page's, and two pages record their own.
+test( 'MUST FAIL: a page whose own default state records a value reads that value, not the first page\'s', () => {
+	const one = ( v ) => ( { v: [ { t: 'string', v } ], n: 1, loop: false } );
+	const logic = logicOf( one( 'slate' ), { 'S-25:default': one( 'white' ), 'S-25:open': one( 'gold' ), 'S-05:default': EMPTY } );
+	assert.equal( read( logic, 0, [ 'S-25' ] ).v, 'white' );
+	assert.equal( read( logic, 0, [ 'S-99', 'S-25' ] ).v, 'white', 'a part of the page reads the page\'s value' );
+	assert.equal( read( logic, 0, [ 'S-17' ] ).v, 'slate', 'a page that records nothing has the resting value' );
+	assert.equal( read( logic, 0, [ 'S-05' ] ).v, 'slate', 'a default state that draws no copy answers nothing' );
+	assert.equal( read( logic, 0 ).v, 'slate' );
+} );
+
 test( 'a list empty in every state stays a gap, and a list drawn at rest is never taken from a state', () => {
 	const never = logicOf( EMPTY, { 'S-01:open': EMPTY } );
 	assert.match( read( never, 0 ).gap, /no value for copy 0/ );
