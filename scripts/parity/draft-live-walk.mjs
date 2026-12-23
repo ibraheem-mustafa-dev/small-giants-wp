@@ -168,6 +168,10 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 	const isDraft = 'draft' === ( self || side );
 	if ( isDraft ) {
 		await serveInternet( ctx );
+		// The fixed random number the apply stage reads the draft with (apply-read.mjs::instrument), so two walks agree.
+		await ctx.addInitScript( () => {
+			Math.random = () => 0.5;
+		} );
 	}
 	// The draft's pictures that never arrived: a walk missing one is compared and not cached.
 	const brokenPictures = [];

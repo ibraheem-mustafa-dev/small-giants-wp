@@ -1,0 +1,4 @@
+[
+	{ "why": "every side margin difference is a row again", "file": "../parity/lib/compare.mjs", "find": "|| sideMarginHeld( p, d, l, tol ) ", "replace": "" },
+	{ "why": "a side margin is held whatever it does to the box", "file": "../parity/lib/compare.mjs", "find": "&& [ 'x', 'w' ].every( ( k ) => Math.abs( d.box[ k ] - l.box[ k ] ) <= tol.box );", "replace": ";" }
+]

@@ -1,0 +1,3 @@
+[
+	{ "why": "the draft keeps the browser's random number, so two walks differ", "file": "../parity/draft-live-walk.mjs", "find": "Math.random = () => 0.5;", "replace": "" }
+]

@@ -297,6 +297,10 @@ const iconJudged = ( x, y, field, mixed, tol ) => {
 const stateTextNone = ( p, d, l, field, mixed, tol ) => TEXT_CARRIED.includes( p ) && [ [ d, l ], [ l, d ] ].every( ( [ x, y ] ) => 'none' === x.textFrom &&
 	( 'replaced' === x.textless || ( 'svg' === x.textless && 'color' === p && iconJudged( x, y, field, mixed, tol ) ) ) );
 
+// A side margin is a difference only where it shows: two boxes with the same x and width (within tol.box) hold their side
+// margins equal however each is written (auto against its used pixels); one that moves or narrows the box is a row.
+const sideMarginHeld = ( p, d, l, tol ) => ( 'margin-left' === p || 'margin-right' === p ) && [ 'x', 'w' ].every( ( k ) => Math.abs( d.box[ k ] - l.box[ k ] ) <= tol.box );
+
 // Returns [{ kind, key, draft, live }] for one pair in one state at one width. `every` is the pair's change and read sets
 // across every state walked at this width ({ changes, read }, lib/state-changes.mjs::everyStateChanges), or null where
 // they are not known; the transition comparison then uses this state's hover, focus and pressed changes only.
@@ -354,7 +358,7 @@ export function comparePair( pair, d, l, tol, every = null ) {
 		if ( 'icon-colour' === p ? ! mixed : ( loops.has( p ) || ( ( mixed || textAlone ) && GLYPH_TEXT.has( p ) ) || ( mixed && /^icon-(fill|stroke)$/.test( p ) ) ) ) {
 			continue;
 		}
-		if ( borderColourIrrelevant( p, d.styles, l.styles ) || partIrrelevant( p, d.styles, l.styles ) || ratioHeld( p, d, l, tol ) || timingIrrelevant( p, d, l, everyState ? every : null ) || equivalent( p, d.styles[ p ], l.styles[ p ], [ d, l ].every( ( x ) => /(^|-)flex$/.test( x.layoutDisplay || '' ) ) ) || ! layoutComparable( p, d, l ) || controlPaddingIrrelevant( p, d, l ) ) {
+		if ( borderColourIrrelevant( p, d.styles, l.styles ) || partIrrelevant( p, d.styles, l.styles ) || ratioHeld( p, d, l, tol ) || sideMarginHeld( p, d, l, tol ) || timingIrrelevant( p, d, l, everyState ? every : null ) || equivalent( p, d.styles[ p ], l.styles[ p ], [ d, l ].every( ( x ) => /(^|-)flex$/.test( x.layoutDisplay || '' ) ) ) || ! layoutComparable( p, d, l ) || controlPaddingIrrelevant( p, d, l ) ) {
 			continue;
 		}
 		// A transition timing compares per animated property where both sides transition something (lib/transitions.mjs).
