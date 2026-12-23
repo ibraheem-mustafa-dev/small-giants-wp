@@ -793,6 +793,43 @@ def self_test_page_weight() -> list[str]:
     return failures
 
 
+def self_test_shop_check() -> list[str]:
+    """Self-test case 31: the after-upload shop check's verdicts (no browser, no network). A FAIL carries its picture, a
+    site that was not reached or a crashed browser is NOT CHECKED, a warning is noted and a dry run runs nothing."""
+    failures: list[str] = []
+    rows = [
+        ("a pass", 0, "[shop-check] PASS: ok\n", (0, ""), ""),
+        ("no shop", 0, "[shop-check] NO SHOP: none\n", (0, ""), ""),
+        ("a warning before a pass", 0, "[shop-check] WARNING: page error before the checkout: x\n[shop-check] PASS: ok\n",
+         (0, ""), "page error before the checkout"),
+        ("a broken shop", 1, "[shop-check] FAIL: basket: no line\n[shop-check] picture: C:/p.png\n", (1, "C:/p.png"), ""),
+        ("an unreachable site", 2, "[shop-check] NOT CHECKED: could not be reached\n", (0, ""), "NOT CHECKED: could not be reached"),
+        ("a crash before any verdict", 1, "", (0, ""), "NOT CHECKED"),
+    ]
+    original, noted = deploy_verify.subprocess.run, deploy_common.NOTES[:]
+    try:
+        for label, code, out, want, want_note in rows:
+            deploy_verify.subprocess.run = lambda cmd, **kw: subprocess.CompletedProcess(cmd, code, out, "")
+            del deploy_common.NOTES[:]
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                got = deploy_verify.step_shop_check(False, "sandybrown")
+            said = " ".join(deploy_common.NOTES)
+            ok = got == want and (want_note in said if want_note else not said)
+            print(f"  [shop-check case] {label}: {'GREEN' if ok else 'RED'}")
+            if not ok:
+                failures.append(f"shop-check: {label}: gave {got} and noted {said!r}")
+        ran: list[str] = []
+        deploy_verify.subprocess.run = lambda cmd, **kw: ran.append(cmd)
+        with contextlib.redirect_stdout(io.StringIO()):
+            got = deploy_verify.step_shop_check(True, "sandybrown")
+        if ran or got != (0, ""):
+            failures.append(f"shop-check: a dry run ran {ran} and gave {got}")
+    finally:
+        deploy_verify.subprocess.run = original
+        deploy_common.NOTES[:] = noted
+    return failures
+
+
 def self_test_image_sizes() -> list[str]:
     """Self-test: the live image-sizes gate builds its command for a site with a baseline, skips a site with no data
     entry or no baseline yet, and only logs on a dry run (no deploy, no network). Each check is proven red on a planted
@@ -1350,6 +1387,7 @@ def self_test() -> int:
     failures.extend(self_test_motion_qa_args())
     failures.extend(self_test_page_weight())
     failures.extend(self_test_image_sizes())
+    failures.extend(self_test_shop_check())
     failures.extend(self_test_litespeed_probe())
     failures.extend(self_test_purge_legs())
     failures.extend(self_test_oldshape_fetch())
@@ -1434,4 +1472,6 @@ def self_test() -> int:
           "closed, a theme-only deploy to a site whose plugin lacks the command is refused; after the upload a refusal stops before the real copy, a clean "
           "copy is dry run, copied as Claude and dry run again, a second dry run that still finds work, a failed copy and a dry run with no count line all "
           "fail; the check script runs under real PHP; each check is proven red on a planted fault")
+    print(" 31. shop check: a failure carries its picture, an unreached site or a crashed browser is NOT CHECKED, a warning is "
+          "noted, a dry run runs nothing")
     return 0

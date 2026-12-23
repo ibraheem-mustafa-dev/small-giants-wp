@@ -63,7 +63,7 @@ from deploy_timing import finish as finish_timings, record as record_stage, stag
 from deploy_ship import SHIP_APPLY_FAILED, SHIP_STAGE_FAILED, SHIP_TREE_DIFFERS, SHIP_UPLOAD_FAILED, run_isolated, step_build, step_collect, step_local_cleanup, step_ship
 from deploy_qa_tier import motion_qa_action, shipped_uncommitted
 from deploy_litespeed_probe import step_litespeed_probe
-from deploy_verify import page_weight_mode, step_first_paint, step_image_sizes, step_motion_qa, step_no_inline, step_page_weight, step_purge_caches, step_scoped_selector_audit, step_verify, step_verify_payload, step_verify_theme_json
+from deploy_verify import page_weight_mode, step_first_paint, step_image_sizes, step_motion_qa, step_no_inline, step_page_weight, step_purge_caches, step_scoped_selector_audit, step_shop_check, step_verify, step_verify_payload, step_verify_theme_json
 
 
 # The pre-build checks that read the target run side by side, at most this many SSH connections at once.
@@ -186,9 +186,16 @@ def done_line(elapsed: int) -> str:
 
 
 def live_checks(args: argparse.Namespace, target_key: str) -> list[str]:
-    """After the upload: the inline-style check and the page weight of the deployed site. Returns the status line of each
-    that failed. What could not be checked is noted (deploy_common.note), so it shows on the last line."""
+    """After the upload: the shop, the inline-style check and the page weight of the deployed site. Returns the status line
+    of each that failed. What could not be checked is noted (deploy_common.note), so it shows on the last line."""
     failed: list[str] = []
+    if args.skip_shop_check:
+        log("[shop-check] SKIPPED (--skip-shop-check)")
+    else:
+        rc, picture = timed("shop-check", step_shop_check, args.dry_run, target_key)
+        if rc != 0:
+            failed.append("[DEPLOYED-BUT-SHOP-BROKEN] the deploy completed, but a shopper cannot add, see the basket or reach "
+                          f"the checkout on the deployed site (lines above). Picture: {picture or 'none taken'}")
     if args.skip_inline_check:
         log("[no-inline] SKIPPED (--skip-inline-check)")
     elif timed("no-inline", step_no_inline, args.dry_run, target_key) != 0:
@@ -278,6 +285,8 @@ def parse_args() -> argparse.Namespace:
                         "--motion-qa-tier full. Without it every deploy still reports page weight (one load a page, a "
                         "warning only). The target needs an entry in scripts/data/page-weight.json (and, for the image "
                         "check, a seeded baseline in scripts/data/image-sizes.json)")
+    p.add_argument("--skip-shop-check", action="store_true",
+                   help="leave out the after-upload shop check (add a product, basket, checkout; nothing is ever ordered)")
     p.add_argument("--skip-page-weight", action="store_true",
                    help="leave out the after-upload page-weight report")
     p.add_argument("--skip-inline-check", action="store_true",

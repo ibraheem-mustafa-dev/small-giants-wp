@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """deploy_verify.py - build-deploy.py's checks after the files land: cache purge, the theme.json and
-payload checks, the smoke test, the inline-style and page-weight checks, the live motion probes and the
+payload checks, the smoke test, the shop, inline-style and page-weight checks, the live motion probes and the
 scoped-selector audit.
 """
 from __future__ import annotations
@@ -15,6 +15,7 @@ from pathlib import Path
 
 from deploy_common import PLUGIN_DIR, REPO_ROOT, ROLLBACK_HINT, TARGETS, err, log, note, run, ssh_base_cmd, urlopen_tls
 from deploy_guards import _remote_md5
+from deploy_scratch import scratch_dir
 from deploy_qa_tier import note_full_pass, resolve_tier
 
 
@@ -341,6 +342,46 @@ def step_no_inline(dry_run: bool, target_key: str) -> int:
         note("no-inline", "NOT CHECKED: not every page of the deployed site could be inspected (lines above)")
         return 0
     return 1
+
+
+SHOP_CHECK_TIMEOUT_S = 90  # the script gives up after 58s; this only ends a browser that hangs
+
+
+def step_shop_check(dry_run: bool, target_key: str) -> tuple[int, str]:
+    """Post-deploy LIVE shop check (`scripts/check-shop.mjs`): can a shopper still add a product, see the basket and
+    reach a drawn checkout? It never places an order, and says NO SHOP for a site without one.
+
+    Returns (1, the failure's picture path or '') when the shop is broken, else (0, ''). A site that could not be checked,
+    and the script's WARNING lines, are noted. A dry run only prints the command.
+    """
+    node = "node.exe" if os.name == "nt" else "node"
+    cmd = [node, str(REPO_ROOT / "scripts" / "check-shop.mjs"), "--url", f"https://{TARGETS[target_key]['host']}",
+           "--out", str(Path(scratch_dir()) / "shop-check")]
+    if dry_run:
+        log(f"[shop-check] SKIPPED (--dry-run); would run: {' '.join(cmd)}")
+        return 0, ""
+    log(f"  $ {' '.join(cmd)}")
+    try:
+        done = subprocess.run(cmd, cwd=REPO_ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                              timeout=SHOP_CHECK_TIMEOUT_S, check=False)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        note("shop-check", f"NOT CHECKED: the browser check did not run or did not end ({type(exc).__name__})")
+        return 0, ""
+    lines = (done.stdout or "").splitlines()
+    for line in lines:
+        log(line)
+    if done.returncode == 1 and any(line.startswith("[shop-check] FAIL") for line in lines):
+        picture = next((line.split("picture: ", 1)[1] for line in lines if "picture: " in line), "")
+        return 1, picture
+    if done.returncode != 0:
+        why = next((line.split("NOT CHECKED: ", 1)[1] for line in lines if "NOT CHECKED: " in line),
+                   f"the check ended with exit {done.returncode}: {(done.stderr or '').strip()[-200:]}")
+        note("shop-check", f"NOT CHECKED: {why}")
+        return 0, ""
+    for line in lines:
+        if line.startswith("[shop-check] WARNING: "):
+            note("shop-check", line[len("[shop-check] "):])
+    return 0, ""
 
 
 def step_image_sizes(dry_run: bool, target_key: str) -> int:
