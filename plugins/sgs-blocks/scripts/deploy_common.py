@@ -224,6 +224,9 @@ TAR_EXCLUDES = [
     # The npm lockfile and the plugin's reports/ folder (design notes and audit
     # output) are read by nothing on the server; only PHP comments name reports/.
     "plugins/sgs-blocks/package-lock.json",
+    # The source hashes a webpack compile writes into build/ for the clone run's version check
+    # (scripts/computed-route/lib/run-versions.mjs::buildCheck): repository paths no page reads.
+    "plugins/sgs-blocks/build/.source-stamp*",
     "plugins/sgs-blocks/reports",
     # Session notes and tool configs that are tracked inside the plugin but read by nothing on a request; the old
     # tar shipped them into the web root (plugins/sgs-blocks/.claude held a saved page's content).
