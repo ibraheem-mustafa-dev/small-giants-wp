@@ -17,6 +17,7 @@ import { wpEvalRunner } from './calibration-refs.mjs';
 import { productAddressPhp, readLiveFacts } from './template-live-address.mjs';
 import { assertSiteContact } from './site-contact.mjs';
 import { readHover } from './part-look-hover.mjs';
+import { declaredFromCascade } from './part-look-declared.mjs';
 import { readPress } from './part-look-press.mjs';
 import { readTick } from './part-look-tick.mjs';
 import { readChoose } from './part-look-choose.mjs';
@@ -214,6 +215,7 @@ async function readPartsFresh( { draftDir, files, spec, names, pages, config = n
 				const { ctx, page } = await openPage( browser, { url, width, config: file === files[ 0 ] ? config : null } );
 				try {
 					const found = await page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, pages, pxTol: PX_TOL, keyOf: tplKeyOf.toString() } );
+					await declaredFromCascade( { page, found, spec } );
 					states.length && await readHover( { page, found, parts: hover, rows: states, log } );
 					spec.probe && 'press' === spec.probe && await readPress( { page, found, log } );
 					'tick' === spec.probe && await readTick( { page, found, spec, names, props: READ_PROPS, pages, log } );
@@ -249,6 +251,7 @@ async function readPartsFresh( { draftDir, files, spec, names, pages, config = n
 				try {
 					const pins = emptyPins( spec, reads, width );
 					const found = await page.evaluate( findPartsInPage, { spec: { ...spec, pins }, names: names.filter( ( n ) => ! filled[ n ] ), props: READ_PROPS, pages, pxTol: PX_TOL, keyOf: tplKeyOf.toString() } );
+					await declaredFromCascade( { page, found, spec } );
 					for ( const [ part, list ] of Object.entries( found ) ) {
 						if ( list.length ) {
 							( reads[ part ] ??= {} )[ width ] = list;

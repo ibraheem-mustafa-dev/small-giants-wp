@@ -31,6 +31,8 @@
 // font size or spacing preset of the same px).
 import { widestFirst } from './fill-report.mjs';
 import { ownedBySetting, paintedByHeld, heldStatesFor } from './fill-residual-owned.mjs';
+import { followsTextColour } from './fill-colour-echo.mjs';
+import { sheetOf, stated } from './fill-part-css.mjs';
 import { textHome, textLeak, textOpen } from './fill-text-home.mjs';
 import { statesInitialOnly } from './fill-part-pairing.mjs';
 import { inheritPins, pinThroughSetting, settingPins, nests } from './fill-inherit-pin.mjs';
@@ -732,10 +734,17 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 		// One home part per property and state among the parts that read one draft element.
 		const kept = [];
 		const twins = [];
-		for ( const pin of settingPinned.get( rec.index ) || [] ) {
+		// A colour that follows the text colour is the colour setting's (lib/fill-colour-echo.mjs::followsTextColour), never a rule.
+		const followed = ( { row, target } ) => ( row.state ? null : followsTextColour( { rec, node, target, cal, reads, prop: canonicalName( row.property ), widths: Object.keys( statedValues( row ) ).map( Number ), stated: ( slot ) => stated( sheetOf( rec.name ), /\.([\w-]+)(?::[\w-]+(?:\([^)]*\))?)*$/.exec( String( slot ) )?.[ 1 ] ?? '(none)' ) } ) );
+		for ( const pin of ( settingPinned.get( rec.index ) || [] ).filter( ( p ) => ! followed( p ) ) ) {
 			pinThroughSetting( { pin, rec, node, cal, prop: pin.row.property, ctx: { reads, db, calFor, snapshot }, out } ) || kept.push( pin );
 		}
 		for ( const r of rows ) {
+			const host = followed( r );
+			if ( host ) {
+				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `it follows the text colour of ${ host.slot || 'the root' }, which ${ host.attr } holds; no rule, so it keeps following` } );
+				continue;
+			}
 			const inside = heldInside( { cal, rec, node, reads, r, snapshot } );
 			if ( inside ) {
 				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `${ inside.attr } paints it on ${ inside.slot }, which ${ inside.same ? 'reads the same draft element' : 'sits inside it and holds the same value' }` } );

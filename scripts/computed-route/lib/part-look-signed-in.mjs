@@ -24,6 +24,7 @@ import path from 'node:path';
 import { serveDraft } from './draft.mjs';
 import { loadChromium } from './fill-read.mjs';
 import { READ_PROPS, WIDTHS, findPartsInPage } from './fill-part-look.mjs';
+import { declaredFromCascade } from './part-look-declared.mjs';
 import { readLiveInPage } from './part-look-verify.mjs';
 import { runOpeningSteps } from './part-look-run.mjs';
 import { readHover, selectorOfKey } from './part-look-hover.mjs';
@@ -341,6 +342,7 @@ export function tabRecord( found, list = false, empty = null, amount = false ) {
 // Returns the finds.
 export async function readView( { page, width, view, names, spec, parts, pages, hover = [], states = [], reads, filled, views, log = () => {} } ) {
 	const found = await page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, pages, pxTol: PX_TOL, keyOf: tplKeyOf.toString() } );
+	await declaredFromCascade( { page, found, spec } );
 	states.length && await readHover( { page, found, parts: hover.filter( ( part ) => names.includes( part ) ), rows: states, log } );
 	mergeViewReads( { reads, filled, found, width, view, parts } );
 	( views[ view ] ??= {} )[ width ] = Object.values( found ).filter( ( l ) => l.length ).length;

@@ -19,6 +19,7 @@
 // of the group's `viewParts` ({ view, from: "viewTitle" ... }) is read in its view with the same styles as every other part, and that read
 // stands for the part: the block draws its own header only on these views.
 import { WIDTHS, READ_PROPS, findPartsInPage } from './fill-part-look.mjs';
+import { declaredFromCascade } from './part-look-declared.mjs';
 import { tplKeyOf } from '../../parity/lib/collect.mjs';
 import { serveDraft } from './draft.mjs';
 import { loadChromium } from './fill-read.mjs';
@@ -348,6 +349,7 @@ export async function readSignedOutViews( { draftDir, mainFile, signinFile = nul
 							return;
 						}
 						const found = await page.evaluate( findPartsInPage, { spec: { ...spec, parts: { ...spec.parts, ...parts }, pins }, names, props: READ_PROPS, pages, pxTol: PX_TOL, keyOf: tplKeyOf.toString() } );
+						await declaredFromCascade( { page, found, spec: { ...spec, parts: { ...spec.parts, ...parts } } } );
 						states.length && await readHover( { page, found, parts: hover.filter( ( part ) => names.includes( part ) ), rows: states, log } );
 						for ( const [ part, list ] of Object.entries( found ) ) {
 							if ( list.length && ! reads[ part ]?.[ width ] ) {

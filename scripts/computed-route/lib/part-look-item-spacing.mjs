@@ -10,7 +10,8 @@
 //     takes its outer line at the end; where the block offers no outer-lines choice (supports.sgs.separators.<setting>.edges) that line is
 //     a gap row.
 // Rows with no padding of their own, rows that differ, or fewer than two rows write nothing. Pure: reads in, { writes, gaps, settings }
-// out, in lib/part-look-modes.mjs::evaluateModes' shape.
+// out, in lib/part-look-modes.mjs::evaluateModes' shape, and `used`: the row's sides these settings took, which no later writer states
+// again (`unusedLooks`).
 import { parseColour, snapColour, toHex } from './normalise.mjs';
 
 const WIDTHS = [ 1440, 768, 375 ];
@@ -54,7 +55,7 @@ function shapeOf( rows ) {
 // spec: { item, list, gap, padding, lines, follows: { part, margin } }. writes: the block's look writes (the list padding and the
 // follower's margin they already hold are added to). db: the framework DB (for the outer-lines choice).
 export function itemSpacing( { block, spec, reads, writes = [], snapshot = null, db } ) {
-	const out = { writes: [], gaps: [], settings: {} };
+	const out = { writes: [], gaps: [], settings: {}, used: null };
 	if ( ! spec ) {
 		return out;
 	}
@@ -94,6 +95,8 @@ export function itemSpacing( { block, spec, reads, writes = [], snapshot = null,
 	}
 	const lined = Object.entries( at ).filter( ( [ , a ] ) => a.line );
 	const set = linesOf( db, block, spec.lines );
+	// The row's top and bottom padding are in the gap and the list's padding, and its bottom line in the Separators setting.
+	out.used = { part: spec.item, padding: [ 'top', 'bottom' ], line: lined.length && set ? [ 'bottom' ] : null };
 	if ( lined.length && set ) {
 		const [ , first ] = lined[ 0 ];
 		const c = parseColour( first.line.colour );
@@ -103,4 +106,28 @@ export function itemSpacing( { block, spec, reads, writes = [], snapshot = null,
 		set.edges || out.gaps.push( { block, setting: spec.lines, what: 'the draft also draws the line under the last row, and the block offers no outer-lines choice for it (supports.sgs.separators edges)', evidence: `${ text( first.line.width ) } ${ first.line.style } ${ hex }` } );
 	}
 	return out;
+}
+
+const SIDES = [ 'top', 'right', 'bottom', 'left' ];
+const sided = ( v ) => ( v && 'object' === typeof v ? v : Object.fromEntries( SIDES.map( ( n ) => [ n, v ] ) ) );
+const without = ( draft, taken ) => Object.fromEntries( Object.entries( draft ?? {} ).map( ( [ w, v ] ) => [ w, null === v || undefined === v ? v : { ...sided( v ), ...Object.fromEntries( taken.map( ( n ) => [ n, 0 ] ) ) } ] ) );
+const nothingLeft = ( draft ) => Object.values( draft ).every( ( v ) => ! v || SIDES.every( ( n ) => ! px( v[ n ] ) ) );
+
+// The part looks (lib/fill-part-look.mjs::cssLooksOf) less what a setting already took (`used`, from itemSpacing): a taken side is
+// zero in the look, a look with no side left is marked `usedAll` (written only where the block's own stylesheet paints that side), and
+// the colour and style of a line wholly taken are marked `used` (no line is left for them to paint).
+export function unusedLooks( looks, used ) {
+	if ( ! used ) {
+		return looks;
+	}
+	const mine = ( l ) => l.part === used.part && 'rest' === ( l.state ?? 'rest' );
+	const widthLeft = ! used.line || looks.some( ( l ) => mine( l ) && 'border-width' === l.property && ! nothingLeft( without( l.draft, used.line ) ) );
+	return looks.map( ( l ) => {
+		const taken = ! mine( l ) ? null : 'padding' === l.property ? used.padding : used.line && 'border-width' === l.property ? used.line : null;
+		if ( taken ) {
+			const draft = without( l.draft, taken );
+			return { ...l, draft, ...( nothingLeft( draft ) ? { usedAll: true } : {} ) };
+		}
+		return mine( l ) && ! widthLeft && /^border-(style|color)$/.test( l.property ) ? { ...l, used: true } : l;
+	} );
 }

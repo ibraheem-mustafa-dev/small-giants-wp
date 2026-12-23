@@ -70,6 +70,45 @@ export function echoFollowers( { st, rec, target, cal, ownAt, widths } ) {
 	return out;
 }
 
+const sameColour = ( a, b ) => String( a ).replace( /\s+/g, '' ) === String( b ).replace( /\s+/g, '' );
+const holdsValue = ( v ) => undefined !== v && null !== v && '' !== v;
+
+// The shorthands that state a follow property's colour.
+const SHORTHANDS = { 'background-color': [ 'background' ], 'outline-color': [ 'outline' ], 'text-decoration-color': [ 'text-decoration' ] };
+
+// Whether a part takes `prop` from the colour of another element of its block: the block's stylesheet draws the property from
+// currentColor on the part (stated( slot ): its declarations there, lib/fill-part-css.mjs::stated), a colour setting the node saves
+// on that element reaches the part, no setting paints the property on the part itself, and at each width in `widths` the draft
+// draws the part in that element's colour. Written as a rule of its own, such a colour stays put while the element's hover or
+// pressed colour changes. Returns { slot, attr } of the element it follows, or null.
+export function followsTextColour( { rec, node, target, cal, reads, prop, widths, stated } ) {
+	if ( ! FOLLOW_PROPS.includes( prop ) || ! widths.length || paintedHere( cal, target.slot, prop ) ) {
+		return null;
+	}
+	const own = stated( target.slot );
+	const borders = prop.startsWith( 'border-' ) ? [ 'border', 'border-color', prop.replace( '-color', '' ) ] : [];
+	if ( ! [ prop, ...( SHORTHANDS[ prop ] ?? [] ), ...borders ].some( ( p ) => /\bcurrentcolor\b/i.test( own[ p ] ?? '' ) ) ) {
+		return null;
+	}
+	for ( const [ attr, s ] of Object.entries( cal?.settings ?? {} ) ) {
+		const home = 'string' === typeof s.slot ? LOOSE( s.slot ) : null;
+		if ( s.state || null === home || home === LOOSE( target.slot ) || ! paintedProps( s ).includes( 'color' ) || ! holdsValue( node.attributes?.[ attr ] ) || ! ( s.reaches ?? [] ).some( ( r ) => LOOSE( r ) === LOOSE( target.slot ) ) ) {
+			continue;
+		}
+		const host = rec.targets.find( ( t ) => ! t.state && LOOSE( t.slot ) === home );
+		const follows = !! host && widths.every( ( w ) => {
+			const [ mine, theirs ] = [ reads.widths?.[ w ]?.[ target.id ], reads.widths?.[ w ]?.[ host.id ] ];
+			const text = theirs && ( theirs.ownColour ?? theirs.styles?.color );
+			const value = mine?.styles?.[ prop ];
+			return !! value && !! text && sameColour( value, text );
+		} );
+		if ( follows ) {
+			return { slot: host.slot, attr };
+		}
+	}
+	return null;
+}
+
 // The element's colour per width after the reached parts' declared colours are weighed in.
 //   draft: { width: colour } the element's read; ownDeclared: ( width ) => the colour the draft declares on the element (null: none);
 //   followers: echoFollowers' list.

@@ -187,7 +187,7 @@ export function settingShows( { property, saved, css, snapshot = null, fontPx = 
 const sameLength = ( saved, css ) => sameText( String( saved ).replace( /px$/, '' ), String( css ).replace( /px$/, '' ) );
 
 // The outcomes of a declined look that leave nothing to write: the block already paints what the draft draws. Its row is settled, not unmapped.
-export const DECLINED_EQUAL = { 'equal-to-block': 'the block already paints the draft value there', 'no-line': 'the draft draws no line there for this border look to belong to', 'a-setting-already-holds-it': 'a setting that paints it already holds the draft value', 'written-through-another-part': 'another part drawn by the same element wrote it', 'the-setting-default-shows-it': 'the setting that paints it draws the draft value left empty' };
+export const DECLINED_EQUAL = { 'equal-to-block': 'the block already paints the draft value there', 'no-line': 'the draft draws no line there for this border look to belong to', 'a-setting-already-holds-it': 'a setting that paints it already holds the draft value', 'written-through-another-part': 'another part drawn by the same element wrote it', 'the-setting-default-shows-it': 'the setting that paints it draws the draft value left empty', 'used-by-a-block-setting': 'a setting of the block already took this value into what it paints' };
 
 // The properties the block's placed settings paint at rest on a class, and through the settings of the named parts.
 const placedOn = ( db, block, cls ) => new Set( db.prepare( "SELECT props FROM setting_placements WHERE block_slug = ? AND part = ? AND state = ''" ).all( block, cls ).flatMap( ( r ) => JSON.parse( r.props ) ) );
@@ -425,9 +425,14 @@ export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat
 			}
 			keys.forEach( ( k ) => taken.set( k, { look, sel } ) );
 			const own = cls ? stated( sheet( block ), cls ) : {};
+			// A look a setting already took whole (lib/part-look-item-spacing.mjs::unusedLooks) is not stated a second time.
+			if ( look.used ) {
+				decline( look, 'used-by-a-block-setting' );
+				continue;
+			}
 			const line = look.direct || look.token || lineDrawn( { property: look.property, looks: list.filter( ( l ) => !! l.beyond === !! look.beyond ), part: look.part, widthHeld: held.has( 'border-width' ), own } );
 			if ( ! line || ( ! look.direct && ! look.token && ! needed( { property: look.property, values, own, roots, apart: look.apart } ) ) ) {
-				decline( look, line ? 'equal-to-block' : 'no-line' );
+				decline( look, look.usedAll ? 'used-by-a-block-setting' : line ? 'equal-to-block' : 'no-line' );
 				continue;
 			}
 			const written = Object.fromEntries( Object.entries( values ).map( ( [ w, v ] ) => [ w, tokenised( look.property, v, snapshot ).value ] ) );

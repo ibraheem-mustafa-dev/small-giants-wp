@@ -118,9 +118,15 @@ export function factsOf( { items, props, resolveSrc } ) {
 			const c = getComputedStyle( k );
 			return { oy: c.overflowY, g: c.flexGrow, s: c.flexShrink, pos: c.position, h: k.offsetHeight };
 		} );
+		// The parent's own paint and box: what shows through a see-through child of it.
+		const groundOf = ( node ) => {
+			const c = getComputedStyle( node );
+			const b = node.getBoundingClientRect();
+			return { colour: c.backgroundColor, image: c.backgroundImage, x: b.left + scrollX, y: b.top + scrollY, w: b.width, h: b.height };
+		};
 		const flow = {
 			own: { ...boxOf( el ), kids: kidsOf( el ) },
-			parent: el.parentElement ? { ...boxOf( el.parentElement ), index: [ ...el.parentElement.children ].indexOf( el ), kids: kidsOf( el.parentElement ) } : null,
+			parent: el.parentElement ? { ...boxOf( el.parentElement ), ground: groundOf( el.parentElement ), index: [ ...el.parentElement.children ].indexOf( el ), kids: kidsOf( el.parentElement ) } : null,
 		};
 		const anchor = el.closest( 'a[href]' );
 		// The ink box of a short text glyph (a x sign drawn as the text of a button) at its own computed font, measured on a canvas 16
