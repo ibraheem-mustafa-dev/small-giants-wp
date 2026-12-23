@@ -124,6 +124,7 @@ def _renderer(tmp_path, monkeypatch):
     (plugin / 'src' / 'blocks' / 'demo').mkdir(parents=True)
     (plugin / 'src' / 'blocks' / 'demo' / 'block.json').write_text('{"name": "sgs/demo"}', encoding='utf-8')
     monkeypatch.setattr(RN, 'CACHE_ROOT', tmp_path / 'cache')
+    monkeypatch.setattr(RN, 'service_render', None)  # the faked php is the command line's: the warm process would bypass it
     return RN.Renderer(plugin, {}, tmp_path, 'demo')
 
 

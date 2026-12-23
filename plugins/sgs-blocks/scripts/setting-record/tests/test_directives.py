@@ -110,6 +110,7 @@ def test_must_fail_render_applies_directives_before_post(tmp_path, monkeypatch):
                       'interactivityState': {'n': {'h': False}}})
     monkeypatch.setattr(subprocess, 'run', lambda *a, **k: php_result(k, out))
     monkeypatch.setattr(RN, 'CACHE_ROOT', tmp_path)
+    monkeypatch.setattr(RN, 'service_render', None)  # the faked php is the command line's: the warm process would bypass it
     plugin = tmp_path / 'plugin'
     (plugin / 'includes').mkdir(parents=True)
     r = RN.Renderer(plugin, {}, tmp_path)
