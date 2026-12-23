@@ -90,6 +90,9 @@ require_once SGS_BLOCKS_PATH . 'includes/forms/field-render-helpers.php';
 // route class, same shape as Flow_Fields_Upload.
 require_once SGS_BLOCKS_PATH . 'includes/forms/class-choice-flow-submit.php';
 
+// The plugin's own settings a page reads, fetched in one query.
+require_once SGS_BLOCKS_PATH . 'includes/option-priming.php';
+
 // Schema output filters.
 require_once SGS_BLOCKS_PATH . 'includes/review-schema.php';
 
