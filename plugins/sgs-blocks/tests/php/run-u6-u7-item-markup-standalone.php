@@ -39,6 +39,8 @@ function sgs_get_lucide_icon( $name ) { return '' === $name ? '' : '<svg data-ic
 function sanitize_key( $k ) { return strtolower( preg_replace( '/[^a-z0-9_\-]/i', '', (string) $k ) ); }
 function wp_enqueue_style( $h ) {}
 function wp_strip_all_tags( $s ) { return strip_tags( (string) $s ); }
+function wp_kses_allowed_html( $c = '' ) { return array( 'br' => array(), 'em' => array(), 'strong' => array(), 'span' => array( 'class' => true ) ); }
+function wp_kses( $html, $allowed ) { return preg_replace( '/&(?![a-zA-Z0-9#]+;)/', '&amp;', strip_tags( (string) $html, array_keys( $allowed ) ) ); }
 $GLOBALS['sgs_test_filters'] = array();
 function add_filter( $h, $cb, $p = 10, $a = 1 ) { $GLOBALS['sgs_test_filters'][ $h ][] = $cb; return true; }
 function remove_filter( $h, $cb, $p = 10 ) { $GLOBALS['sgs_test_filters'][ $h ] = array_values( array_filter( $GLOBALS['sgs_test_filters'][ $h ] ?? array(), fn( $x ) => $x !== $cb ) ); return true; }
@@ -61,7 +63,7 @@ eval( $stubs ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- CLI stubs shared w
 eval( $cpt_stub ); // phpcs:ignore Squiz.PHP.Eval.Discouraged
 
 $inc = dirname( __DIR__, 2 ) . '/includes/';
-foreach ( array( 'helpers-css-safety.php', 'helpers-tokens.php', 'helpers-hover-state.php', 'helpers-motion-easing.php', 'helpers-responsive.php', 'helpers-mega-render.php', 'nav-menu-markup.php' ) as $f ) {
+foreach ( array( 'helpers-css-safety.php', 'helpers-tokens.php', 'helpers-hover-state.php', 'helpers-motion-easing.php', 'helpers-responsive.php', 'helpers-mega-render.php', 'helpers-inline-formats.php', 'nav-menu-markup.php' ) as $f ) {
 	require_once $inc . $f;
 }
 
@@ -137,7 +139,7 @@ ok( '' === sgs_sibling_dim_css( '.L', '.i', ' .p', array() ), 'sibling dim emits
 $dim = sgs_sibling_dim_css( '.L', '.i', ' .p', array( 'siblingDimColour' => '#4c4c4c' ) );
 ok( false !== strpos( $dim, ':where(:root:not(.sgs-touch-input)) .L:has(> .i:hover) > .i:not(:hover) .p{color:#4c4c4c;}' ), 'the hover rule is list-scoped and touch-guarded as ONE unsplit selector' );
 ok( false !== strpos( $dim, '.L:has(> .i :focus-visible) > .i:not(:has(:focus-visible)) .p{color:#4c4c4c;}' ), 'the keyboard rule keys on :focus-visible' );
-ok( ! preg_match( '/:has\([^{]*:has\(/', preg_replace( '/:not\(:has\([^)]*\)\)/', '', $dim ) ), 'no :has() inside a :has() (browsers drop the whole rule)' );
+ok( ! preg_match( '/:has\((?:[^()]|(\((?:[^()]|(?1))*\)))*?:has\(/', preg_replace( '/:not\(:has\([^)]*\)\)/', '', $dim ) ), 'no :has() inside a :has() (browsers drop the whole rule)' );
 ok( false === strpos( $dim, 'focus-within' ), 'no :focus-within (a tap on a <summary> would hold the dim)' );
 $dim_grad = sgs_sibling_dim_css( '.L', '.i', ' .p', array( 'siblingDimColourGradient' => 'linear-gradient(90deg,#111111,#222222)' ) );
 ok( false !== strpos( $dim_grad, 'background-clip:text' ) && false !== strpos( $dim_grad, '@supports not' ), 'a gradient dim uses the text-gradient trio with its fallback' );
