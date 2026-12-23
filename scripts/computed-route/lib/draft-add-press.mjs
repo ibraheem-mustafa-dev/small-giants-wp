@@ -135,7 +135,21 @@ export function readMessage( { props, lines = null } ) {
 	const message = leaves.find( ( e ) => e !== action && ! action?.contains( e ) && e.textContent.trim().length > 3 );
 	// The icon disc: a leaf-level box beside the message with a size of its own, holding a glyph.
 	const icon = [ ...el.querySelectorAll( '*' ) ].find( ( e ) => e !== message && e !== action && ! e.contains( message ) && ! e.contains( action || null ) && ( e.querySelector( 'svg' ) || e.textContent.trim().length <= 2 ) && parseFloat( getComputedStyle( e ).width ) <= 48 );
-	return { text: el.textContent.replace( /\s+/g, ' ' ).trim(), words: message ? message.textContent : '', box: style( el ), message: style( message ), action: style( action ), icon: style( icon ), actionText: action ? action.textContent.trim() : '' };
+	// The glyph's own size: the picture's width, else the letter's font size.
+	const glyph = icon?.querySelector( 'svg' );
+	const iconSize = icon ? ( glyph ? getComputedStyle( glyph ).width : getComputedStyle( icon ).fontSize ) : null;
+	// What places the message on screen: itself or the nearest fixed element round it, its distance from the bottom edge and
+	// whether it sits in the lower half.
+	let holder = el;
+	while ( holder && holder !== document.body && 'fixed' !== getComputedStyle( holder ).position ) {
+		holder = holder.parentElement;
+	}
+	const rect = holder?.getBoundingClientRect();
+	const place = holder && holder !== document.body ? { bottom: getComputedStyle( holder ).bottom, lower: rect.top + rect.height / 2 > window.innerHeight / 2 } : null;
+	// The first motion on the message or what places it: how long the draft keeps it.
+	const duration = [ el, holder ].map( ( e ) => e && getComputedStyle( e ).animationDuration.split( ',' )[ 0 ].trim() ).find( ( d ) => d && '0s' !== d ) ?? '0s';
+	action?.setAttribute( 'data-sgs-action', '' );
+	return { text: el.textContent.replace( /\s+/g, ' ' ).trim(), words: message ? message.textContent : '', box: style( el ), message: style( message ), action: style( action ), icon: style( icon ), actionText: action ? action.textContent.trim() : '', iconSize, place, duration };
 }
 
 // In the page: presses the add button and returns its words, or null when none is drawn. The first press takes a button before a link and
@@ -252,6 +266,28 @@ export function decideLines( none, one, two ) {
 	return 1 === verdicts.size ? [ ...verdicts ][ 0 ] : null;
 }
 
+// In the page: the marked action's computed styles, read while the pointer is on it.
+export function readStyles( { selector, props } ) {
+	const el = document.querySelector( selector );
+	return el ? Object.fromEntries( props.map( ( p ) => [ p, getComputedStyle( el ).getPropertyValue( p ) ] ) ) : null;
+}
+
+const ACTION = '[data-sgs-message] [data-sgs-action]';
+
+// The message's action with the pointer on it (read once its own transition has run), or null where it cannot be pointed at (the
+// message has closed, or it draws no action).
+async function actionUnderPointer( page, props, settle = 400 ) {
+	try {
+		await page.hover( ACTION, { force: true, timeout: 1000 } );
+		await page.waitForTimeout( settle );
+		const styles = await page.evaluate( readStyles, { selector: ACTION, props } );
+		await page.mouse.move( 0, 0 );
+		return styles;
+	} catch {
+		return null;
+	}
+}
+
 // Presses the add button of a loaded page and watches. `lines`: press a second time and judge the lines (false: the message only).
 // Returns { found: false, why } when no button is drawn or the press adds nothing, else
 // { found: true, pressed, drawerOpens, message, read, lines } (`read`: the message's styles, null with no message).
@@ -266,6 +302,8 @@ export async function observeAdd( page, { words = addWords(), props = [], lines 
 	await page.waitForTimeout( wait );
 	const seen = await page.evaluate( seenAfter, ON_SCREEN );
 	const message = seen.message ? await page.evaluate( readMessage, { props, lines: lineSources } ) : null;
+	// A read that asks for styles also asks how the action looks under the pointer.
+	message && props.length && message.action && ( message.actionHover = await actionUnderPointer( page, props ) );
 	const one = await page.evaluate( snapshotLists );
 	if ( ! tookThePress( none, one ) && ( ! seen.message || seen.drawer ) ) {
 		return { found: false, why: `pressing "${ pressed }" added nothing the draft keeps` };

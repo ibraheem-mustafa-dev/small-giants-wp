@@ -180,3 +180,19 @@ test( 'MUST FAIL: an off switch the site stores as empty counts as set, so the w
 	assert.deepEqual( planShopOptions( { set: { o: { value: true, evidence: 'e' } } }, { mods: { o: '' } } ).set, { o: true } );
 	assert.deepEqual( planShopOptions( { set: { o: { value: 'words', evidence: 'e' } } }, { mods: { o: '' } } ).set, { o: 'words' } );
 } );
+
+// An invented message: a fixed wrapper places it, its own motion times it, its icon is an svg and its action washes and thickens on hover.
+const TIMED = `<style>@keyframes pop{from{opacity:1}to{opacity:1}} #w{position:fixed;bottom:24px;right:10px} #m{animation:pop 4s;background:#141414;color:#faf8f5;padding:8px} #m a{padding:0 6px;font-weight:500;color:#faf8f5} #m a:hover{background:#333333;text-decoration-thickness:3px} #m i{display:inline-block;width:20px;height:20px} #m svg{width:14px;height:14px}</style>
+<button id="add">Add to bag £5</button><script>( () => {
+document.getElementById( 'add' ).onclick = () => { localStorage.setItem( 'cart', JSON.stringify( [ { qty: 1 } ] ) ); document.body.insertAdjacentHTML( 'beforeend', '<div id="w"><div id="m" role="status"><i><svg viewBox="0 0 2 2"><path d="M0 0h2v2z"/></svg></i><span>Added to bag</span><a href="#b">View bag</a></div></div>' ); };
+} )();</script>`;
+
+test( 'MUST FAIL: the read says where the message sits, how long its motion lasts, its icon\'s size and its action under the pointer', async () => {
+	const seen = await observe( TIMED, { props: TOAST_PROPS, lines: false } );
+	assert.equal( seen.found, true, seen.why );
+	assert.deepEqual( seen.read.place, { bottom: '24px', lower: true } );
+	assert.equal( seen.read.duration, '4s' );
+	assert.equal( seen.read.iconSize, '14px' );
+	assert.equal( seen.read.action[ 'font-weight' ], '500' );
+	assert.deepEqual( [ seen.read.actionHover[ 'background-color' ], seen.read.actionHover[ 'text-decoration-thickness' ] ], [ 'rgb(51, 51, 51)', '3px' ] );
+} );

@@ -51,7 +51,8 @@
 // draft's add-to-bag message (toast-read.mjs: presses the draft's own add button on the first draft page that shows a message, reads the status
 // element that appears, at 1440, 768 and 375) and leaves `theme-snapshot.patch.json` (`settings.custom.toast.*`, for the theme extractor's
 // `--patch`), `site-options.json` (the `addedToBag` words, for `site-build.mjs --promote-options`) and `toast-read.json` in the run's `toast`
-// folder. It reads the draft only and writes no site.
+// folder. It reads the draft only and writes no site. Straight after it, a run that writes the site applies every token patch and option file
+// its Fills and the toast read wrote (lib/site-run-settings.mjs, recorded as `site-settings`).
 // The shop's looks (the basket, the checkout, the account, the header's basket drawer, the product page, the shop's cards, chips, sorting and
 // count, the order confirmation) are no stage of this run: Fill writes each into the tree of the surface that holds its block
 // (lib/fill-part-look-modes.mjs::partLookModeWrites reads the draft through part-look.mjs's draft read) and Solve judges it like any setting.
@@ -140,6 +141,7 @@ import { summaryRows } from './lib/apply-summary.mjs';
 import { writeWordingReport } from './lib/draft-wordings.mjs';
 import { pageMapStaleProblem, PAGE_MAP_STAGES } from './lib/page-map-fresh.mjs';
 import { runToastStage, TOAST, toastPlan } from './lib/site-run-toast.mjs';
+import { applyRunSettings, settingsDetail } from './lib/site-run-settings.mjs';
 import { readToast } from './toast-read.mjs';
 import { ADD_PRESS, addPressDue, addPressStep, pageAddress, pressPages } from './lib/draft-add-press.mjs';
 import { loadSnapshot } from './lib/normalise.mjs';
@@ -165,6 +167,8 @@ export const POST_STAGES = [ 'build', 'solve', 'apply', 'walk', 'verify' ];
 // The stages a run takes only when --stages names them: verify (tools/clone-ledger.mjs reads the built page against the draft
 // and the run ledger file, after apply).
 const ASKED_STAGES = [ 'verify' ];
+// Recorded after the toast read, never named in --stages: the run's site-wide settings (lib/site-run-settings.mjs).
+const SETTINGS = 'site-settings';
 // Recorded after every Fill, never named in --stages: the completeness check of its run folder (lib/leftovers.mjs).
 export const COMPLETE_STAGE = 'complete';
 
@@ -657,6 +661,8 @@ async function siteRun( argv, openRecord ) {
 
 	const stepper = surfaceStepper( { stages, note } );
 	const filledRuns = [];
+	// The Fill folder of every surface this run may write the site from: its site-wide files are applied after the builds (settingsStage).
+	const siteRuns = new Map();
 	const execFor = ( key ) => async ( stage, cmd, args, env, onChild ) => {
 		const r = await run( cmd, args, { logFile: path.join( dir, `${ key }.${ stage }.log` ), env, onChild } );
 		if ( 0 !== r.code ) {
@@ -803,6 +809,7 @@ async function siteRun( argv, openRecord ) {
 		if ( partial ) {
 			return void note( key, 'build', false, 0, `held, so nothing was built or applied: ${ partial }` );
 		}
+		siteRuns.set( key, out );
 		// FR-48-122: what Fill left over fails the run, named; the surface's later stages still run.
 		if ( stages.includes( 'fill' ) ) {
 			filledRuns.push( { key, out, states: entry.states, url: liveUrl } );
@@ -1095,6 +1102,17 @@ async function siteRun( argv, openRecord ) {
 		note( 'run', TOAST, true, Date.now() - t, `read from ${ r.key }: ${ Object.keys( r.result.tokens ).length } tokens${ r.result.words ? `, words "${ r.result.words }"` : '' }, ${ r.files.join( ', ' ) } in ${ path.relative( REPO, out ) }${ r.result.unmapped.length ? `; ${ r.result.unmapped.length } unmapped` : '' }` );
 	}
 
+	// Every site-wide file the run's Fills and toast read wrote, put into effect on the site (lib/site-run-settings.mjs).
+	function settingsStage() {
+		if ( ! writesSite( stages ) ) {
+			return;
+		}
+		const t = Date.now();
+		const folders = [ ...keys.filter( ( k ) => siteRuns.has( k ) ).map( ( k ) => ( { dir: siteRuns.get( k ), from: k } ) ), { dir: path.join( dir, TOAST ), from: TOAST } ];
+		const r = applyRunSettings( { repo: REPO, client, site, targets: readTargets(), folders, runPhp, wp } );
+		r.none || note( 'run', SETTINGS, true, Date.now() - t, settingsDetail( r ).slice( 0, 600 ) );
+	}
+
 	// The build rows of one surface (lib/run-ledger-build.mjs): each Fill write against what the build saved.
 	function buildLedgerRows( { key, ctx, tree, builtFile } ) {
 		const report = readJson( path.join( ctx.out, 'fill-report.json' ) );
@@ -1233,7 +1251,8 @@ async function siteRun( argv, openRecord ) {
 					note( 'run', NAV_CURRENT_WRITE, false, Date.now() - t, String( e.message || e ).slice( 0, 400 ) );
 				}
 			},
-			toast: () => toastStage().catch( ( e ) => note( 'run', TOAST, false, 0, String( e.message || e ).slice( 0, 400 ) ) ),
+			toast: () => toastStage().catch( ( e ) => note( 'run', TOAST, false, 0, String( e.message || e ).slice( 0, 400 ) ) )
+				.then( () => settingsStage() ).catch( ( e ) => note( 'run', SETTINGS, false, 0, String( e.message || e ).slice( 0, 400 ) ) ),
 			walk: walkStage,
 		} );
 	} finally {

@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/site-run-settings.mjs",
+		"find": "assertUnprotected( site, targets );",
+		"replace": "",
+		"why": "a live or reference site is written"
+	},
+	{
+		"file": "lib/site-run-settings.mjs",
+		"find": "if ( ! equal && browser && undefined !== current && fromDraft( snapshot, keys ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a browser-computed value replaces the draft's own focus ring"
+	},
+	{
+		"file": "lib/site-run-settings.mjs",
+		"find": "const equal = JSON.stringify( current ) === JSON.stringify( value ) || ( null !== colour && colour === colourOf( current, snapshot ) );",
+		"replace": "const equal = JSON.stringify( current ) === JSON.stringify( value );",
+		"why": "a palette reference is replaced by the literal that paints the same colour"
+	},
+	{
+		"file": "lib/site-run-settings.mjs",
+		"find": "const option = path.join( dir, OPTION_FILE );\n\t\tfs.existsSync( option ) && options.push( option );",
+		"replace": "",
+		"why": "the option files are read and never applied"
+	},
+	{
+		"file": "lib/site-build-options.mjs",
+		"find": "(?:fill/[^\\\\s]+|site-run/[^\\\\s/]+/toast)",
+		"replace": "(?:fill/[^\\\\s]+)",
+		"why": "the toast's words cannot be promoted"
+	},
+	{
+		"file": "lib/site-build-options.mjs",
+		"find": "const KEY = /^[a-z][a-zA-Z0-9_]*$/;",
+		"replace": "const KEY = /^[a-z][a-z0-9_]*$/;",
+		"why": "the camel-case addedToBag key is refused"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": ".then( () => settingsStage() )",
+		"replace": "",
+		"why": "the run writes the files and never applies them"
+	}
+]

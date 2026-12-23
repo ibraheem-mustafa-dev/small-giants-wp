@@ -58,5 +58,35 @@
 		"find": "if ( ! read?.box ) {",
 		"replace": "if ( false ) {",
 		"why": "a missing message is read as one"
+	},
+	{
+		"file": "lib/draft-toast.mjs",
+		"find": "set( 'offsetBottom', `${ offset }px` );",
+		"replace": "",
+		"why": "the toast keeps the framework's distance from the bottom"
+	},
+	{
+		"file": "lib/draft-toast.mjs",
+		"find": "if ( read.place && ! read.place.lower ) {",
+		"replace": "if ( false ) {",
+		"why": "a toast at the top of the screen writes a bottom offset"
+	},
+	{
+		"file": "lib/draft-toast.mjs",
+		"find": "set( 'duration', read.duration );",
+		"replace": "set( 'duration', null );",
+		"why": "the draft's time on screen is never written"
+	},
+	{
+		"file": "lib/draft-toast.mjs",
+		"find": "glyph && set( 'iconSize', `${ glyph }px` );",
+		"replace": "",
+		"why": "the icon keeps the framework's size"
+	},
+	{
+		"file": "lib/draft-toast.mjs",
+		"find": "set( 'actionHoverBackground', colourToken( over[ 'background-color' ], snapshot ) );",
+		"replace": "",
+		"why": "the hovered action keeps the framework's white wash"
 	}
 ]

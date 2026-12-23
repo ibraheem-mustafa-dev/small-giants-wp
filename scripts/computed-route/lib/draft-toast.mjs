@@ -43,8 +43,9 @@ function paddingText( [ t, r, b, l ] ) {
 	return t === b && r === l ? ( t === r ? p( t ) : `${ p( t ) } ${ p( r ) }` ) : `${ p( t ) } ${ p( r ) } ${ p( b ) } ${ p( l ) }`;
 }
 
-// read: { text, words, box, message, action, icon } (lib/draft-add-press.mjs::readMessage) where each element is a plain object of the computed properties asked for below
-// (TOAST_PROPS); null where the draft draws no such part. snapshot: lib/normalise.mjs::loadSnapshot (or null: literals).
+// read: { text, words, box, message, action, actionHover, icon, iconSize, place, duration } (lib/draft-add-press.mjs::readMessage)
+// where each element is a plain object of the computed properties asked for below (TOAST_PROPS); null where the draft draws no
+// such part. snapshot: lib/normalise.mjs::loadSnapshot (or null: literals).
 export function toastTokens( { read, snapshot = null } ) {
 	const out = { tokens: {}, words: null, notes: [], unmapped: [] };
 	if ( ! read?.box ) {
@@ -80,10 +81,32 @@ export function toastTokens( { read, snapshot = null } ) {
 		const w = px( read.icon.width );
 		w && set( 'iconBox', `${ w }px` );
 	}
+	const offset = px( read.place?.bottom );
+	if ( read.place && ! read.place.lower ) {
+		out.unmapped.push( { property: 'toast position', value: 'the upper half of the screen', reason: 'the toast sits at the foot of the screen; only its distance from there is a token' } );
+	} else if ( null !== offset ) {
+		set( 'offsetBottom', `${ offset }px` );
+	}
+	// A message with no motion of its own is timed by the draft's script, which this read does not see: the framework's time stays.
+	const seconds = /^([\d.]+)s$/.exec( String( read.duration ?? '' ) );
+	seconds && Number( seconds[ 1 ] ) > 0 && set( 'duration', read.duration );
+	const glyph = px( read.iconSize );
+	glyph && set( 'iconSize', `${ glyph }px` );
 	if ( read.action ) {
 		set( 'actionColour', colourToken( read.action.color, snapshot ) );
 		const af = px( read.action[ 'font-size' ] );
 		null !== af && set( 'actionFontSize', `${ af }px` );
+		set( 'actionWeight', String( read.action[ 'font-weight' ] ?? '' ).trim() );
+		// The framework pads the action left and right only; its 44px tap area stays.
+		const side = [ px( read.action[ 'padding-left' ] ), px( read.action[ 'padding-right' ] ) ];
+		null !== side[ 0 ] && null !== side[ 1 ] && set( 'actionPadding', side[ 0 ] === side[ 1 ] ? `${ side[ 0 ] }px` : `${ side[ 0 ] }px ${ side[ 1 ] }px` );
+		const over = read.actionHover;
+		if ( over ) {
+			set( 'actionHoverBackground', colourToken( over[ 'background-color' ], snapshot ) );
+			// The rule under the hovered action: the draft's drawn border, else its own underline's thickness.
+			const rule = px( over[ 'border-bottom-width' ] ) > 0 && ! isNone( over[ 'border-bottom-style' ] ) ? px( over[ 'border-bottom-width' ] ) : px( over[ 'text-decoration-thickness' ] );
+			null !== rule && set( 'actionHoverUnderlineThickness', `${ rule }px` );
+		}
 		// The framework underlines the action with text-decoration in a colour of its own; a draft that rules it with a bottom
 		// border (the rule's colour) gives that colour, and the rule's thickness has no token.
 		const drawn = px( read.action[ 'border-bottom-width' ] ) > 0 && ! isNone( read.action[ 'border-bottom-style' ] );
@@ -103,6 +126,6 @@ export function toastTokens( { read, snapshot = null } ) {
 }
 
 // The computed properties the read asks of each part.
-export const TOAST_PROPS = [ 'background-color', 'color', 'font-size', 'font-weight', 'column-gap', 'box-shadow', 'width', 'height', 'text-decoration-line',
+export const TOAST_PROPS = [ 'background-color', 'color', 'font-size', 'font-weight', 'column-gap', 'box-shadow', 'width', 'height', 'text-decoration-line', 'text-decoration-thickness',
 	...[ 'top', 'right', 'bottom', 'left' ].map( ( d ) => `padding-${ d }` ),
 	'border-top-width', 'border-top-color', 'border-top-left-radius', 'border-bottom-width', 'border-bottom-style', 'border-bottom-color' ];

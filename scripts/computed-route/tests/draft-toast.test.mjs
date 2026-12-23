@@ -53,3 +53,21 @@ test( 'negative control: no message, or a part the draft does not draw, writes n
 	assert.equal( toastTokens( { read: read( { box: { ...read().box, 'box-shadow': 'none' } } ), snapshot: SNAPSHOT } ).tokens.shadow, 'none' );
 	assert.equal( toastTokens( { read: read( { box: { ...read().box, 'padding-top': '10px', 'padding-bottom': '20px' } } ), snapshot: SNAPSHOT } ).tokens.padding, '10px 22px 20px 22px' );
 } );
+
+test( 'MUST FAIL: where the message sits, how long it stays, its icon\'s size and its action\'s weight, padding and hover are tokens too', () => {
+	const out = toastTokens( { read: read( {
+		place: { bottom: '32px', lower: true }, duration: '3.2s', iconSize: '12px',
+		action: { ...read().action, 'font-weight': '400', 'padding-top': '0px', 'padding-right': '0px', 'padding-bottom': '0px', 'padding-left': '0px' },
+		actionHover: { 'background-color': 'rgba(0, 0, 0, 0)', 'border-bottom-width': '1px', 'border-bottom-style': 'solid', 'text-decoration-thickness': 'auto' },
+	} ), snapshot: SNAPSHOT } );
+	assert.deepEqual( [ 'offsetBottom', 'duration', 'iconSize', 'actionWeight', 'actionPadding', 'actionHoverBackground', 'actionHoverUnderlineThickness' ].map( ( k ) => out.tokens[ k ] ), [ '32px', '3.2s', '12px', '400', '0px', 'transparent', '1px' ] );
+	assert.deepEqual( out.unmapped, [] );
+} );
+
+test( 'the opposite case: a message at the top of the screen with no motion of its own gives no offset and no duration', () => {
+	const out = toastTokens( { read: read( { place: { bottom: '700px', lower: false }, duration: '0s', actionHover: null } ), snapshot: SNAPSHOT } );
+	assert.equal( out.tokens.offsetBottom, undefined );
+	assert.equal( out.tokens.duration, undefined );
+	assert.equal( out.tokens.actionHoverBackground, undefined );
+	assert.match( out.unmapped.map( ( u ) => u.property ).join(), /toast position/ );
+} );

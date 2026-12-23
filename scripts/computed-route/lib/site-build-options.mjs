@@ -17,7 +17,8 @@ import fs from 'fs';
 import path from 'path';
 
 const NAME = /^[a-z][a-z0-9_]*$/;
-const KEY = /^[a-z][a-z0-9_]*$/;
+// An option's own keys: the site's PHP reads some in camel case (`sgs_cart_line_summary`'s `addedToBag`).
+const KEY = /^[a-z][a-zA-Z0-9_]*$/;
 
 export const siteOptionsFile = ( repo, client ) => path.join( repo, 'sites', client, 'build', 'site-options.json' );
 
@@ -44,8 +45,8 @@ function checked( name, entry ) {
 	return { records: Array.isArray( entry.records ) ? entry.records.map( String ) : [], value: entry.value };
 }
 
-// A Fill run file path for this client, repo-relative with forward slashes.
-const fillRun = ( client ) => new RegExp( `^sites/${ client.replace( /[^a-z0-9-]/g, '' ) }/build/qa/fill/[^\s]+/site-options\.json$` );
+// A Fill run file path, or a site run's toast read, for this client, repo-relative with forward slashes.
+const fillRun = ( client ) => new RegExp( `^sites/${ client.replace( /[^a-z0-9-]/g, '' ) }/build/qa/(?:fill/[^\\s]+|site-run/[^\\s/]+/toast)/site-options\\.json$` );
 
 // Throws on a committed entry that names no Fill run of this client as its source.
 function sourced( client, name, entry ) {
@@ -71,7 +72,8 @@ export function readSiteOptions( repo, client ) {
 
 // Merges a Fill run's `site-options.json` (a folder holding it, or the file) into the client's committed file: the
 // run's keys replace the same keys, other keys and records stay, and the run's file joins the option's sources. The run
-// must sit in this client's Fill output (`sites/<client>/build/qa/fill/`). Returns { file, changed, options }.
+// must sit in this client's Fill output (`sites/<client>/build/qa/fill/`) or be a site run's toast read
+// (`.../qa/site-run/<time>/toast/`). Returns { file, changed, options }.
 export function promoteSiteOptions( { repo, client, from } ) {
 	const source = fs.existsSync( from ) && fs.statSync( from ).isDirectory() ? path.join( from, 'site-options.json' ) : from;
 	if ( ! fs.existsSync( source ) ) {

@@ -19,7 +19,7 @@
 	{ "file": "lib/site-build-options.mjs", "find": "[ name, sourced( client, name, entry ) ]", "replace": "[ name, { ...checked( name, entry ), sources: entry.sources } ]", "why": "the reader never checks the source" },
 	{ "file": "lib/site-build-options.mjs", "find": "if ( ! fillRun( client ).test( where ) ) {", "replace": "if ( false ) {", "why": "a site-options.json outside the client's Fill output is promoted" },
 	{ "file": "lib/site-build-options.mjs", "find": "sources: [ ...new Set( [ ...was.sources, where ] ) ].sort(),", "replace": "sources: [ where ],", "why": "an earlier run's source is dropped" },
-	{ "file": "lib/site-build-options.mjs", "find": "/build/qa/fill/[^\\s]+/site-options", "replace": "/build/qa/[^\\s]+/site-options", "why": "any qa file counts as a Fill run" },
+	{ "file": "lib/site-build-options.mjs", "find": "/build/qa/(?:fill/[^\\\\s]+|", "replace": "/build/qa/(?:[^\\\\s]+|", "why": "any qa file counts as a Fill run" },
 	{"file": "lib/site-build-options.mjs", "find": "const desired = { ...skeleton.options, ...committed };", "replace": "const desired = committed;", "why": "the skeleton rows' site options never reach the site build"},
 	{"file": "lib/site-build-options.mjs", "find": ".filter( ( r ) => isObject( r.siteOptions ) );", "replace": ".filter( ( r ) => false );", "why": "no row's site options are read"},
 	{"file": "lib/site-build-options.mjs", "find": "if ( held && ! same( held.value, value ) ) {", "replace": "if ( false ) {", "why": "two rows disagreeing on one option go unnoticed"},
