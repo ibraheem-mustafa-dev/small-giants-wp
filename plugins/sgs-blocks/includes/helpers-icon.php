@@ -15,6 +15,7 @@ require_once __DIR__ . '/helpers-css-safety.php';
 require_once __DIR__ . '/helpers-brand-glyphs.php';
 require_once __DIR__ . '/helpers-box.php';
 require_once __DIR__ . '/helpers-border-style.php';
+require_once __DIR__ . '/helpers-icon-shadow.php';
 
 if ( ! function_exists( 'sgs_icon_length_value' ) ) {
 	/**
@@ -211,7 +212,7 @@ if ( ! function_exists( 'sgs_icon_group_context' ) ) {
 	 * the attribute has a default, so core always passes it.
 	 *
 	 * @param mixed $context The icon's block context (`$block->context`).
-	 * @return array{in_group:bool, colour_mode:string, hidden:string[], shape:string, show_bg:bool, border:bool, border_width:array, border_style:string, show_label:bool, label_position:string, brand_hover:string}
+	 * @return array{in_group:bool, colour_mode:string, hidden:string[], shape:string, show_bg:bool, border:bool, border_width:array, border_style:string, show_label:bool, label_position:string, brand_hover:string, hover_shadow:bool}
 	 */
 	function sgs_icon_group_context( $context ): array {
 		$context   = is_array( $context ) ? $context : array();
@@ -234,6 +235,7 @@ if ( ! function_exists( 'sgs_icon_group_context' ) ) {
 			'show_label'     => ! empty( $context['sgs/socialIconsShowLabel'] ),
 			'label_position' => in_array( $label_pos, array( 'end', 'start', 'below', 'above' ), true ) ? $label_pos : '',
 			'brand_hover'    => 'hold' === $hover ? 'hold' : 'swap',
+			'hover_shadow'   => sgs_icon_saves_hover_shadow( $context['sgs/socialIconsShadow'] ?? '', $context['sgs/socialIconsShadowHover'] ?? '', $context['sgs/socialIconsShadowColourHover'] ?? '' ),
 		);
 	}
 }

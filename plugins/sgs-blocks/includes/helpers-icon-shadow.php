@@ -17,6 +17,21 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/helpers-colour-variants.php';
 require_once __DIR__ . '/helpers-shadow-hover.php';
 
+if ( ! function_exists( 'sgs_icon_saves_hover_shadow' ) ) {
+	/**
+	 * Whether saved values give a hover shadow of their own: a hover shadow, or a hover colour over a resting shadow. A
+	 * resting shadow alone is not one, although sgs_icon_shadow_vars() fills the hover variable from it.
+	 *
+	 * @param mixed $rest         The saved resting shadow.
+	 * @param mixed $hover        The saved hover shadow.
+	 * @param mixed $hover_colour The saved hover shadow colour.
+	 * @return bool
+	 */
+	function sgs_icon_saves_hover_shadow( $rest, $hover, $hover_colour ): bool {
+		return ! empty( $hover ) || ( ! empty( $hover_colour ) && ! empty( $rest ) );
+	}
+}
+
 if ( ! function_exists( 'sgs_icon_shadow_vars' ) ) {
 	/**
 	 * The resting and hover shadow as custom properties.

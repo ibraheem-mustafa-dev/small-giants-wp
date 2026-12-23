@@ -516,7 +516,8 @@ if ( $glyph_only && in_array( $gradient_source, array( 'lucide', 'fill-glyph' ),
 }
 // Hover and keyboard focus: the border turns the brand colour (an own border hover colour, or the row's, first) and a
 // 1px ring in it appears; the glyph and ground stay (the background flip below only undoes style.css's `has-bg`
-// swap); no scale. Touch-guarded through sgs_hover_state_rules().
+// swap); no scale. A saved hover shadow keeps the box-shadow: the ring would replace it. It is the icon's own when the
+// icon has a shadow of its own, else the row's. Touch-guarded through sgs_hover_state_rules().
 if ( $glyph_only && '' !== $brand_paint['ring'] && ! $is_outline ) {
 	$ring_decls = array();
 	if ( ! $border['hover'] ) {
@@ -528,8 +529,14 @@ if ( $glyph_only && '' !== $brand_paint['ring'] && ! $is_outline ) {
 	if ( '' !== (string) ( $border['hover_colour'] ?? '' ) ) {
 		$ring_colour = $border['hover_colour'];
 	}
-	// sgs-shadow-fallback: a 1px state ring on the border, not a drop shadow: it takes no lift and carries its own forced-colours outline.
-	$ring_decls[] = 'box-shadow:0 0 0 1px ' . $ring_colour;
+	$own_shadow = ! empty( $attributes['boxShadow'] ) || ! empty( $attributes['boxShadowHover'] );
+	$saved_hover_shadow = $own_shadow
+		? sgs_icon_saves_hover_shadow( $attributes['boxShadow'] ?? '', $attributes['boxShadowHover'] ?? '', $attributes['boxShadowColourHover'] ?? '' )
+		: $group['hover_shadow'];
+	if ( ! $saved_hover_shadow ) {
+		// sgs-shadow-fallback: a 1px state ring on the border, not a drop shadow: it takes no lift and carries its own forced-colours outline.
+		$ring_decls[] = 'box-shadow:0 0 0 1px ' . $ring_colour;
+	}
 	if ( $show_bg ) {
 		$ring_decls[] = 'background-color:var(--sgs-icon-bg-hover,var(--sgs-si-bg-hover,var(--sgs-icon-bg,var(--sgs-si-bg,var(--wp--preset--color--surface-alt)))))';
 		$ring_decls[] = 'color:var(--sgs-icon-colour-hover,var(--sgs-si-colour-hover,var(--sgs-icon-colour,var(--sgs-si-colour,var(--sgs-icon-brand-glyph,var(--wp--preset--color--primary))))))';

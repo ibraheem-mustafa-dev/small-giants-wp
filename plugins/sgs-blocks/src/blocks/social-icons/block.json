@@ -29,7 +29,10 @@
 		"sgs/socialIconsBorderStyle": "childIconBorderStyle",
 		"sgs/socialIconsShowLabel": "childIconShowLabel",
 		"sgs/socialIconsLabelPosition": "childIconLabelPosition",
-		"sgs/socialIconsBrandHover": "childIconBrandHover"
+		"sgs/socialIconsBrandHover": "childIconBrandHover",
+		"sgs/socialIconsShadow": "childIconBoxShadow",
+		"sgs/socialIconsShadowHover": "childIconBoxShadowHover",
+		"sgs/socialIconsShadowColourHover": "childIconBoxShadowColourHover"
 	},
 	"supports": {
 		"align": false,

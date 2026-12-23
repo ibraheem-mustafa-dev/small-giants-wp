@@ -365,6 +365,54 @@ final class IconBrandGlyphTest extends TestCase {
 		$this->assertStringContainsString( 'box-shadow:0 0 0 1px #25D366', $html );
 	}
 
+	/** A saved hover shadow is the client's hover look: the brand ring does not replace it. */
+	public function test_a_saved_hover_shadow_leaves_the_ring_out(): void {
+		$google = array(
+			'iconSource' => 'brand',
+			'brandName'  => 'google',
+		);
+		$ring   = '#box-shadow:0 0 0 1px#';
+		// The reported case: a hover shadow of its own.
+		$css = $this->css( $this->glyph_mode( $google + array( 'boxShadowHover' => '0px 10px 20px -6px #000000' ) ) );
+		$this->assertDoesNotMatchRegularExpression( $ring, $css );
+		$this->assertStringContainsString( '--sgs-icon-shadow-hover:0px 10px 20px -6px', $css );
+		$this->assertStringContainsString( 'border-color:var(--sgs-si-border-colour-hover,', $css, 'the border still turns the brand colour' );
+		// A hover colour recolouring the icon's resting shadow is a saved hover look too.
+		$css = $this->css(
+			$this->glyph_mode(
+				$google + array(
+					'boxShadow'            => '0px 4px 8px 0px #000000',
+					'boxShadowColourHover' => '#FF0000',
+				)
+			)
+		);
+		$this->assertDoesNotMatchRegularExpression( $ring, $css );
+		// The opposite: a resting shadow alone fills the hover variable, and the ring stays.
+		$css = $this->css( $this->glyph_mode( $google + array( 'boxShadow' => '0px 4px 8px 0px #000000' ) ) );
+		$this->assertMatchesRegularExpression( $ring, $css );
+		// A hover colour with no shadow to colour paints nothing, so the ring stays.
+		$css = $this->css( $this->glyph_mode( $google + array( 'boxShadowColourHover' => '#FF0000' ) ) );
+		$this->assertMatchesRegularExpression( $ring, $css );
+	}
+
+	/** The row's saved hover shadow counts for every icon it reaches, not for one that keeps a shadow of its own. */
+	public function test_a_saved_row_hover_shadow_leaves_the_ring_out_of_the_icons_it_reaches(): void {
+		$icon = array(
+			'iconSource' => 'brand',
+			'brandName'  => 'whatsapp',
+		);
+		$row  = array(
+			'colourMode'              => 'brand-glyph',
+			'childIconBoxShadowHover' => '0px 6px 20px 0px #000000',
+		);
+		$html = $this->render_row( $row, array( array( $icon, 'socials.whatsapp' ) ) );
+		$this->assertStringNotContainsString( 'box-shadow:0 0 0 1px', $html );
+		$html = $this->render_row( $row, array( array( $icon + array( 'boxShadow' => '0px 4px 8px 0px #000000' ), 'socials.whatsapp' ) ) );
+		$this->assertStringContainsString( 'box-shadow:0 0 0 1px #25D366', $html );
+		$html = $this->render_row( array( 'colourMode' => 'brand-glyph' ), array( array( $icon, 'socials.whatsapp' ) ) );
+		$this->assertStringContainsString( 'box-shadow:0 0 0 1px #25D366', $html );
+	}
+
 	public function test_brand_paint_for_the_new_mode(): void {
 		if ( ! defined( 'ABSPATH' ) ) {
 			define( 'ABSPATH', dirname( __DIR__, 2 ) . '/' );
