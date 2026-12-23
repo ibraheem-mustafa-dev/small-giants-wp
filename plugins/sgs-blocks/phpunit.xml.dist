@@ -32,18 +32,13 @@
         </testsuite>
     </testsuites>
 
-    <!-- Code coverage source -->
+    <!-- Code coverage source. An <exclude> here is walked in full before the first test that runs in its own process, so
+         name only folders inside an <include> (PhpunitConfigTest). -->
     <source>
         <include>
             <directory>includes</directory>
             <file>sgs-blocks.php</file>
         </include>
-        <exclude>
-            <directory>vendor</directory>
-            <directory>node_modules</directory>
-            <directory>build</directory>
-            <directory>tests</directory>
-        </exclude>
     </source>
 
     <!-- PHP INI settings for the test run -->
