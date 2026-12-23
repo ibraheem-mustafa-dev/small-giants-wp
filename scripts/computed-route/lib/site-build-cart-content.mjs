@@ -287,7 +287,7 @@ export function planCartContent( draft, { noteRows = null, snapshot = null } = {
 	const inserts = [];
 	const sets = [];
 	const { strings = {}, checkoutLabel = null, notes = [], freeDelivery = null } = draft.summary || {};
-	Object.keys( strings ).length && sets.push( { block: CART.cart, attrs: { sgsCheckoutStrings: { ...strings } }, why: 'the basket draft\'s summary heading and total line' } );
+	Object.keys( strings ).length && sets.push( { block: CART.cart, attrs: { sgsCheckoutStrings: { ...strings } }, why: 'the basket draft\'s summary heading, delivery row and total line' } );
 	checkoutLabel && sets.push( { block: CART.proceed, attrs: { buttonLabel: checkoutLabel }, why: 'the basket draft\'s checkout button' } );
 	freeDelivery && inserts.push( { block: FREE_DELIVERY, attrs: { freeDeliveryMessage: freeDelivery.message, ...( freeDelivery.met ? { freeDeliverySuccessMessage: freeDelivery.met } : {} ) }, anchor: CART.lines, parent: CART.items, before: 'before' === freeDelivery.side, once: true, draftKey: freeDelivery.key, draftSlots: freeDelivery.slots, why: `the free-delivery card ${ freeDelivery.key }` } );
 	draft.gift && inserts.push( { block: GIFT, attrs: draft.gift.attrs, parent: CART.items, anchor: CART.lines, before: 'before' === draft.gift.side, draftKey: draft.gift.box, why: `the gift switch ${ draft.gift.key }` } );
