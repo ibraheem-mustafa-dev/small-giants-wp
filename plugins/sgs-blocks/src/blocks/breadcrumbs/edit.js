@@ -353,7 +353,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					<ToggleControl
 						label={ __( 'Show the archive crumb', 'sgs-blocks' ) }
 						help={ __(
-							'On a single post or product, the link to its archive (e.g. the shop page).',
+							'The link to the page that lists this content: the shop page for products and product categories, or the blog or archive page.',
 							'sgs-blocks'
 						) }
 						checked={ showArchiveCrumb !== false }
@@ -375,9 +375,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						__nextHasNoMarginBottom
 					/>
 					<ToggleControl
-						label={ __( 'Show the category', 'sgs-blocks' ) }
+						label={ __( 'Show the categories', 'sgs-blocks' ) }
 						help={ __(
-							'On a single post, the link to its first category.',
+							'The post’s category and those above it; on a category page, the ones above it.',
 							'sgs-blocks'
 						) }
 						checked={ showTermCrumb !== false }

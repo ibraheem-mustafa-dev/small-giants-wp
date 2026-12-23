@@ -561,7 +561,7 @@ if ( ! function_exists( 'get_the_category' ) ) {
 		$found = sgs_qa_find_post( $post ?: null );
 		$out   = array();
 		foreach ( (array) ( $found->categories ?? array() ) as $i => $name ) {
-			$out[] = (object) array( 'term_id' => $i + 1, 'name' => (string) $name, 'slug' => strtolower( preg_replace( '/[^A-Za-z0-9]+/', '-', (string) $name ) ) );
+			$out[] = (object) array( 'term_id' => $i + 1, 'name' => (string) $name, 'slug' => strtolower( preg_replace( '/[^A-Za-z0-9]+/', '-', (string) $name ) ), 'taxonomy' => 'category' );
 		}
 		return $out;
 	}
@@ -1099,6 +1099,40 @@ if ( ! function_exists( 'get_option' ) ) {
 			}
 		}
 		return $default;
+	}
+}
+
+// The harness has no term pages and registers no term tree: no request is a category, tag or taxonomy page, a taxonomy is
+// hierarchical when core's or WooCommerce's category is named, and no term has a parent.
+if ( ! function_exists( 'get_term_link' ) ) {
+	// A category's address as get_category_link() builds it; no other taxonomy has an address in the harness.
+	function get_term_link( $term, $taxonomy = '' ) {
+		return 'category' === $taxonomy ? get_category_link( $term ) : '';
+	}
+}
+if ( ! function_exists( 'is_category' ) ) {
+	function is_category(): bool {
+		return false;
+	}
+}
+if ( ! function_exists( 'is_tag' ) ) {
+	function is_tag(): bool {
+		return false;
+	}
+}
+if ( ! function_exists( 'is_tax' ) ) {
+	function is_tax(): bool {
+		return false;
+	}
+}
+if ( ! function_exists( 'is_taxonomy_hierarchical' ) ) {
+	function is_taxonomy_hierarchical( $taxonomy ): bool {
+		return in_array( $taxonomy, array( 'category', 'product_cat' ), true );
+	}
+}
+if ( ! function_exists( 'get_ancestors' ) ) {
+	function get_ancestors( $object_id, $object_type = '', $resource_type = '' ): array {
+		return array();
 	}
 }
 

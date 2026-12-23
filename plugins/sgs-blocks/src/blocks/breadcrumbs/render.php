@@ -430,13 +430,13 @@ if ( is_singular() ) {
 	$post = get_queried_object();
 
 	if ( $post ) {
-		// Post type archive link.
+		// The listing this type of content has: the shop page for a product, else its archive. A post's is the posts page, below.
 		$post_type = get_post_type_object( $post->post_type );
-		if ( $show_archive_crumb && $post_type && $post_type->has_archive ) {
-			$crumbs[] = array(
-				'label' => esc_html( $post_type->labels->name ),
-				'url'   => esc_url( get_post_type_archive_link( $post->post_type ) ),
-			);
+		if ( $show_archive_crumb && 'post' !== $post->post_type && $post_type && $post_type->has_archive ) {
+			$listing = \SGS\Blocks\Page_Breadcrumbs::listing_crumb( $post->post_type );
+			if ( $listing ) {
+				$crumbs[] = $listing;
+			}
 		}
 
 		// The site's posts page leads a single post's trail when no middle crumb stands in for it.
@@ -450,16 +450,9 @@ if ( is_singular() ) {
 			}
 		}
 
-		// Categories for posts, unless showTermCrumb is off.
+		// A post's category and the categories above it, unless showTermCrumb is off.
 		if ( 'post' === $post->post_type && $show_term_crumb ) {
-			$categories = get_the_category( $post->ID );
-			if ( ! empty( $categories ) ) {
-				$cat      = $categories[0];
-				$crumbs[] = array(
-					'label' => esc_html( $cat->name ),
-					'url'   => esc_url( get_category_link( $cat->term_id ) ),
-				);
-			}
+			$crumbs = array_merge( $crumbs, \SGS\Blocks\Page_Breadcrumbs::post_term_crumbs( (array) get_the_category( $post->ID ) ) );
 		}
 
 		// Page ancestors.
@@ -473,39 +466,16 @@ if ( is_singular() ) {
 			}
 		}
 
-		// Product primary category + brand (WooCommerce product pages only,
-		// opt-in via $product_page_crumbs — off ('none') leaves today's
-		// trail unchanged: Home / Shop archive / Product title). Any-client:
-		// no product/category/brand data is hardcoded, both taxonomies are
-		// existence-checked, and the block degrades to no extra crumb when
-		// a product has no term in the relevant taxonomy. Mirrors the
-		// existing brand-resolution precedent (first term wins) in
-		// Sgs_Product_Schema::resolve_brand().
+		// Product category + brand (product pages only, opt-in via $product_page_crumbs; 'none' adds neither). Each is
+		// the product's term furthest down its tree, after the terms above it. A product with no term adds nothing.
 		if ( 'product' === $post->post_type && 'none' !== $product_page_crumbs ) {
-			$wants_category = in_array( $product_page_crumbs, array( 'category', 'both' ), true );
-			$wants_brand    = in_array( $product_page_crumbs, array( 'brand', 'both' ), true );
-
-			if ( $wants_category && taxonomy_exists( 'product_cat' ) ) {
-				$primary_cat_terms = get_the_terms( $post->ID, 'product_cat' );
-				if ( $primary_cat_terms && ! is_wp_error( $primary_cat_terms ) ) {
-					$primary_cat_term = $primary_cat_terms[0];
-					$primary_cat_link = get_term_link( $primary_cat_term, 'product_cat' );
-					$crumbs[]         = array(
-						'label' => esc_html( $primary_cat_term->name ),
-						'url'   => is_wp_error( $primary_cat_link ) ? '' : esc_url( $primary_cat_link ),
-					);
+			foreach ( array( 'product_cat' => 'category', 'product_brand' => 'brand' ) as $taxonomy => $wanted ) {
+				if ( ! in_array( $product_page_crumbs, array( $wanted, 'both' ), true ) || ! taxonomy_exists( $taxonomy ) ) {
+					continue;
 				}
-			}
-
-			if ( $wants_brand && taxonomy_exists( 'product_brand' ) ) {
-				$primary_brand_terms = get_the_terms( $post->ID, 'product_brand' );
-				if ( $primary_brand_terms && ! is_wp_error( $primary_brand_terms ) ) {
-					$primary_brand_term = $primary_brand_terms[0];
-					$primary_brand_link = get_term_link( $primary_brand_term, 'product_brand' );
-					$crumbs[]           = array(
-						'label' => esc_html( $primary_brand_term->name ),
-						'url'   => is_wp_error( $primary_brand_link ) ? '' : esc_url( $primary_brand_link ),
-					);
+				$product_terms = get_the_terms( $post->ID, $taxonomy );
+				if ( $product_terms && ! is_wp_error( $product_terms ) ) {
+					$crumbs = array_merge( $crumbs, \SGS\Blocks\Page_Breadcrumbs::post_term_crumbs( $product_terms ) );
 				}
 			}
 		}
@@ -526,6 +496,39 @@ if ( is_singular() ) {
 		$posts_page_title = $posts_page_id > 0 ? get_the_title( $posts_page_id ) : '';
 		$crumbs[]         = array(
 			'label' => esc_html( '' !== $current_crumb_label ? $current_crumb_label : ( '' !== $posts_page_title ? $posts_page_title : __( 'Blog', 'sgs-blocks' ) ) ),
+			'url'   => '',
+		);
+	}
+} elseif ( ( is_category() || is_tag() || is_tax() ) && ! empty( get_queried_object()->taxonomy ) ) {
+	// A category, tag, brand or attribute page: the listing its content belongs to (the shop or the posts page), the
+	// terms above this one, then this term.
+	$term          = get_queried_object();
+	$term_taxonomy = get_taxonomy( $term->taxonomy );
+	$term_types    = $term_taxonomy ? (array) $term_taxonomy->object_type : array();
+	$term_type     = (string) reset( $term_types );
+	foreach ( array( 'product', 'post' ) as $known_type ) {
+		if ( in_array( $known_type, $term_types, true ) ) {
+			$term_type = $known_type;
+			break;
+		}
+	}
+	if ( $show_archive_crumb && '' === $middle_crumb_label && ( 'post' !== $term_type || empty( $attributes['hidePostsPageCrumb'] ) ) ) {
+		$listing = \SGS\Blocks\Page_Breadcrumbs::listing_crumb( $term_type );
+		if ( $listing ) {
+			$crumbs[] = $listing;
+		}
+	}
+	if ( $show_term_crumb ) {
+		$crumbs = array_merge( $crumbs, \SGS\Blocks\Page_Breadcrumbs::parent_term_crumbs( $term ) );
+	}
+	if ( ! empty( $attributes['hideListPageCrumb'] ) ) {
+		$last_is_current = false;
+	} else {
+		add_filter( 'get_the_archive_title_prefix', '__return_empty_string' );
+		$archive_label = get_the_archive_title();
+		remove_filter( 'get_the_archive_title_prefix', '__return_empty_string' );
+		$crumbs[] = array(
+			'label' => esc_html( '' !== $current_crumb_label ? $current_crumb_label : wp_strip_all_tags( $archive_label ) ),
 			'url'   => '',
 		);
 	}

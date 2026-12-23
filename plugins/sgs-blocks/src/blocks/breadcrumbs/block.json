@@ -238,7 +238,7 @@
 		"showArchiveCrumb": {
 			"type": "boolean",
 			"default": true,
-			"description": "On a single post, product or custom post, show the crumb for its post-type archive (e.g. the shop page, 'Products'). Off gives Home / Sunglasses / Ray-Ban instead of Home / Products / Sunglasses / Ray-Ban."
+			"description": "Show the crumb for the page that lists this content: the shop page on a product, product category or brand page, the posts page on a blog category or tag page, or a custom post's archive. Off gives Home / Sunglasses / Ray-Ban instead of Home / Shop / Sunglasses / Ray-Ban."
 		},
 		"linkUnderline": {
 			"type": "string",
@@ -274,7 +274,7 @@
 		"showTermCrumb": {
 			"type": "boolean",
 			"default": true,
-			"description": "On a single post, show the crumb for the post's first category. Off leaves it out."
+			"description": "On a single post, show the crumbs for its category and the categories above it; on a category page, the categories above it. Off leaves them out."
 		},
 		"currentCrumbLabel": {
 			"type": "string",

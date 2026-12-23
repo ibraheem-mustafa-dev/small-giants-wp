@@ -683,4 +683,88 @@ final class Page_Breadcrumbs {
 		}
 		return $attributes;
 	}
+
+	/**
+	 * The page that lists a post type, as a crumb: the shop page for products, the posts page for posts, else the type's
+	 * archive. Null when the type has none.
+	 *
+	 * @param string $post_type Post type.
+	 * @return array{label:string,url:string}|null Escaped label and address.
+	 */
+	public static function listing_crumb( string $post_type ): ?array {
+		$page_id = 0;
+		if ( 'product' === $post_type && \function_exists( 'wc_get_page_id' ) ) {
+			$page_id = (int) \wc_get_page_id( 'shop' );
+		} elseif ( 'post' === $post_type ) {
+			$page_id = (int) \get_option( 'page_for_posts' );
+		}
+		if ( $page_id > 0 && 'publish' === \get_post_status( $page_id ) ) {
+			return array(
+				'label' => \esc_html( \get_the_title( $page_id ) ),
+				'url'   => \esc_url( \get_permalink( $page_id ) ),
+			);
+		}
+		$type = \get_post_type_object( $post_type );
+		if ( 'post' === $post_type || ! $type || ! $type->has_archive ) {
+			return null;
+		}
+		return array(
+			'label' => \esc_html( $type->labels->name ),
+			'url'   => \esc_url( \get_post_type_archive_link( $post_type ) ),
+		);
+	}
+
+	/**
+	 * A term as a crumb.
+	 *
+	 * @param object $term Term.
+	 * @return array{label:string,url:string} Escaped label and address.
+	 */
+	public static function term_crumb( object $term ): array {
+		$link = \get_term_link( $term, $term->taxonomy );
+		return array(
+			'label' => \esc_html( $term->name ),
+			'url'   => \is_wp_error( $link ) ? '' : \esc_url( $link ),
+		);
+	}
+
+	/**
+	 * The terms above a term as crumbs, highest first.
+	 *
+	 * @param object $term Term.
+	 * @return array<int,array{label:string,url:string}>
+	 */
+	public static function parent_term_crumbs( object $term ): array {
+		$crumbs = array();
+		if ( ! \is_taxonomy_hierarchical( $term->taxonomy ) ) {
+			return $crumbs;
+		}
+		foreach ( \array_reverse( \get_ancestors( $term->term_id, $term->taxonomy, 'taxonomy' ) ) as $id ) {
+			$parent = \get_term( $id, $term->taxonomy );
+			if ( $parent && ! \is_wp_error( $parent ) ) {
+				$crumbs[] = self::term_crumb( $parent );
+			}
+		}
+		return $crumbs;
+	}
+
+	/**
+	 * A post's own crumbs in one taxonomy: the term furthest down the tree (the first of those level), after the terms
+	 * above it.
+	 *
+	 * @param object[] $terms The post's terms in one taxonomy.
+	 * @return array<int,array{label:string,url:string}>
+	 */
+	public static function post_term_crumbs( array $terms ): array {
+		$term  = null;
+		$depth = -1;
+		foreach ( $terms as $candidate ) {
+			$level = \is_taxonomy_hierarchical( $candidate->taxonomy ) ? \count( \get_ancestors( $candidate->term_id, $candidate->taxonomy, 'taxonomy' ) ) : 0;
+			if ( $level > $depth ) {
+				$term  = $candidate;
+				$depth = $level;
+			}
+		}
+		return null === $term ? array() : \array_merge( self::parent_term_crumbs( $term ), array( self::term_crumb( $term ) ) );
+	}
 }
