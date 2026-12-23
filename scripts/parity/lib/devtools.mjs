@@ -39,6 +39,12 @@ export function endTransitions() {
 	return list.length ? new Promise( ( done ) => requestAnimationFrame( () => requestAnimationFrame( () => done( list.length ) ) ) ) : 0;
 }
 
+// In-page: resolves two frames from now. An animation that has finished sends its `animationend` at the page's next frame,
+// so a script's handler for it has run by then, however far apart a busy machine draws the frames.
+export function dueAnimationEvents() {
+	return new Promise( ( done ) => requestAnimationFrame( () => requestAnimationFrame( () => done() ) ) );
+}
+
 // The ceiling for one Playwright action (click, check, hover, innerText) that waits for its element to be visible, stable and
 // enabled. The action returns the moment the element is ready; a busy machine can make that take seconds, so the ceiling is generous
 // and only a page that never shows the element reaches it.
