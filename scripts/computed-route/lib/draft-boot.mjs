@@ -15,12 +15,22 @@ export function draftUp() {
 // fonts and child components).
 const runsOn = ( request ) => [ 'document', 'script', 'stylesheet', 'font' ].includes( request.resourceType() ) || /\.dc\.html(\?|#|$)/.test( request.url() );
 
+// Whether an embedded frame (a map, a video) asked for it: what it fails to load changes nothing the draft itself draws.
+const embedded = ( page, request ) => {
+	try {
+		return request.frame() !== page.mainFrame();
+	} catch {
+		// A service worker's request has no frame.
+		return false;
+	}
+};
+
 // The requests of `page` that failed on the way: a network failure, a 429 or a 5xx. A 404 is a file the draft names and
-// does not have, a cancelled request is a navigation's, and a request the route itself refused (`refused`) is the read's
-// own rule. { critical(), pictures(), stop() }, each a list of 'url (why)'.
+// does not have, a cancelled request is a navigation's, a request of an embedded frame is not the draft's, and a request the
+// route itself refused (`refused`) is the read's own rule. { critical(), pictures(), stop() }, each a list of 'url (why)'.
 export function watchLoads( page, refused = null ) {
 	const bad = new Map();
-	const add = ( request, why ) => refused?.has( request.url() ) || bad.set( request.url(), { why, critical: runsOn( request ), picture: 'image' === request.resourceType() } );
+	const add = ( request, why ) => embedded( page, request ) || refused?.has( request.url() ) || bad.set( request.url(), { why, critical: runsOn( request ), picture: 'image' === request.resourceType() } );
 	const failed = ( request ) => {
 		const why = request.failure()?.errorText ?? 'failed';
 		'net::ERR_ABORTED' === why || add( request, why );

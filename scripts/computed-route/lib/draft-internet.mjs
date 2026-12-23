@@ -23,8 +23,12 @@ const nameOf = ( request ) => {
 	return crypto.createHash( 'sha256' ).update( [ request.url(), headers[ 'user-agent' ] ?? '', headers.accept ?? '' ].join( '\n' ) ).digest( 'hex' );
 };
 
-// Answers one request from the kept copy, fetching and keeping it when there is none. A request the network cannot answer is
-// failed as it would have been, so the page's load check sees it (lib/draft-boot.mjs).
+// How long a fetch for the kept copy may take before the browser is left to load the file itself.
+const FETCH_MS = 10000;
+
+// Answers one request from the kept copy, fetching and keeping it when there is none. One that cannot be fetched for the copy
+// (many asked for at once, a slow host) is left to the browser, which loads it its own way, so a network that is really down
+// still fails the request and the page's load check sees it (lib/draft-boot.mjs).
 export async function answerFromCopy( route, dir = folder() ) {
 	const request = route.request();
 	if ( ! dir || 'GET' !== request.method() ) {
@@ -37,24 +41,23 @@ export async function answerFromCopy( route, dir = folder() ) {
 	} catch {
 		// No kept copy (or a part-written one): the network answers below.
 	}
-	let response;
 	try {
-		response = await route.fetch();
+		const response = await route.fetch( { timeout: FETCH_MS } );
+		if ( 200 === response.status() ) {
+			const body = await response.body();
+			const headers = Object.fromEntries( Object.entries( response.headers() ).filter( ( [ k ] ) => ! DROP.has( k.toLowerCase() ) ) );
+			fs.mkdirSync( dir, { recursive: true } );
+			// Each half is renamed into place, the headers last, so a reader never takes a half-written copy.
+			const tmp = `${ file }.${ process.pid }.tmp`;
+			fs.writeFileSync( tmp, body );
+			fs.renameSync( tmp, file );
+			fs.writeFileSync( tmp, JSON.stringify( { url: request.url(), headers } ) );
+			fs.renameSync( tmp, `${ file }.json` );
+		}
+		return await route.fulfill( { response } );
 	} catch {
-		return route.abort( 'failed' ).catch( () => {} );
+		return route.continue().catch( () => {} );
 	}
-	if ( 200 === response.status() ) {
-		const body = await response.body();
-		const headers = Object.fromEntries( Object.entries( response.headers() ).filter( ( [ k ] ) => ! DROP.has( k.toLowerCase() ) ) );
-		fs.mkdirSync( dir, { recursive: true } );
-		// Each half is renamed into place, the headers last, so a reader never takes a half-written copy.
-		const tmp = `${ file }.${ process.pid }.tmp`;
-		fs.writeFileSync( tmp, body );
-		fs.renameSync( tmp, file );
-		fs.writeFileSync( tmp, JSON.stringify( { url: request.url(), headers } ) );
-		fs.renameSync( tmp, `${ file }.json` );
-	}
-	return route.fulfill( { response } );
 }
 
 // Serves a browser context's internet files from the kept copy, for a context that routes nothing else.

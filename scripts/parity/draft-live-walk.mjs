@@ -57,7 +57,8 @@ import { REF_PROPS, elementPath, traceRef, loadUnmatched, loadMispaired, appendU
 import { loadDivergences } from './lib/divergences.mjs';
 import { widthLanes } from './lib/width-lanes.mjs';
 import { laneCount, stateChains, stateBoard, inLanes, enterWalk, otherWalkers } from './lib/state-lanes.mjs';
-import { guardDraft, serveDraftInternet } from './lib/draft-guard.mjs';
+import { guardDraft } from './lib/draft-guard.mjs';
+import { serveInternet } from '../computed-route/lib/draft-internet.mjs';
 import { openDevtools, settleAnimations, settleReveals, declaredValues, WALK_DECLARED, pageDwell } from './lib/devtools.mjs';
 import { readRest, toRest, untriggered, unmeasuredRun, appendStateLines } from './lib/state-rest.mjs';
 import { primeLive } from './lib/prime.mjs';
@@ -166,7 +167,7 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 	// every page of its context takes them from the kept copy (computed-route/lib/draft-internet.mjs).
 	const isDraft = 'draft' === ( self || side );
 	if ( isDraft ) {
-		await serveDraftInternet( ctx );
+		await serveInternet( ctx );
 	}
 	// The draft's pictures that never arrived: a walk missing one is compared and not cached.
 	const brokenPictures = [];

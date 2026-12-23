@@ -57,9 +57,16 @@ test( 'MUST FAIL: a failed answer is never kept, and another browser gets its ow
 	await answerFromCopy( n.route( RUNTIME, out ), dir );
 	await answerFromCopy( n.route( RUNTIME, out, 'phone' ), dir );
 	assert.equal( n.asked, 3 );
+} );
+
+test( 'MUST FAIL: a file that cannot be fetched for the copy is left to the browser, not failed', async ( t ) => {
+	const dir = scratch( t );
+	const n = net();
+	const out = [];
 	n.down = true;
 	await answerFromCopy( n.route( 'https://unpkg.com/never-read.js', out ), dir );
-	assert.deepEqual( out.at( -1 ), { aborted: 'failed' } );
+	assert.deepEqual( out, [ { continued: true } ] );
+	assert.deepEqual( fs.readdirSync( dir ), [] );
 } );
 
 test( 'MUST FAIL: only files that are the same whoever fetches them are served from the copy', () => {

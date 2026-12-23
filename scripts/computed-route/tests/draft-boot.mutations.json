@@ -1,0 +1,3 @@
+[
+	{"file": "lib/draft-boot.mjs", "find": "const add = ( request, why ) => embedded( page, request ) || ", "replace": "const add = ( request, why ) => ", "why": "an embedded map's failed script refuses the draft"}
+]

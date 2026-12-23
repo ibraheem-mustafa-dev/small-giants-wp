@@ -1,7 +1,7 @@
 // The walker against a draft that does not come up (lib/draft-guard.mjs): a Claude Design draft whose runtime file fails is
 // refused by name, a file that fails when a state asks for it refuses the walk, and neither is written to --draft-cache; a
-// draft with a picture missing is compared and not cached. What an embedded frame fails to load does not count, and a file
-// the kept copy cannot fetch is left to the browser. A live side that is not a Claude Design page passes as before.
+// draft with a picture missing is compared and not cached. What an embedded frame fails to load does not count. A live side
+// that is not a Claude Design page passes as before.
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -10,7 +10,6 @@ import path from 'node:path';
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { serveDraftInternet } from '../lib/draft-guard.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const BODY = `<main><h1>Title</h1><button id="open">Open</button><img src="/picture.png" width="20" height="20" alt=""></main>`;
@@ -105,27 +104,4 @@ test( 'a draft with a picture missing is compared and not cached; an embedded ma
 	const run = await walk( 'picture', [ '/picture.png', '/map.js' ], [ '--lean', '--states', 'default' ] );
 	assert.match( run.log, /draft: not cached, 1 picture\(s\) did not arrive: http:\/\/127\.0\.0\.1:\d+\/picture\.png/ );
 	assert.deepEqual( [ run.reported, run.cached ], [ true, false ] );
-} );
-
-test( 'a file the kept copy cannot fetch is left to the browser, not failed', async () => {
-	const kept = process.env.SGS_DRAFT_INTERNET_DIR;
-	process.env.SGS_DRAFT_INTERNET_DIR = path.join( dir, 'internet' );
-	let handler;
-	await serveDraftInternet( { route: ( hosts, fn ) => ( handler = fn ) } );
-	const did = [];
-	await handler( {
-		request: () => ( { method: () => 'GET', url: () => 'https://unpkg.com/x.js', headers: () => ( {} ) } ),
-		fetch: async () => {
-			throw new Error( 'route.fetch: read ECONNRESET' );
-		},
-		continue: async () => did.push( 'continue' ),
-		abort: async () => did.push( 'abort' ),
-		fulfill: async () => did.push( 'fulfill' ),
-	} );
-	if ( undefined === kept ) {
-		delete process.env.SGS_DRAFT_INTERNET_DIR;
-	} else {
-		process.env.SGS_DRAFT_INTERNET_DIR = kept;
-	}
-	assert.deepEqual( did, [ 'continue' ] );
 } );

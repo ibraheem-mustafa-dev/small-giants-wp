@@ -27,7 +27,12 @@ before( async () => {
 				return;
 			}
 		}
-		const [ type, body ] = { '/': [ 'text/html', PAGE ], '/support.js': [ 'text/javascript', SUPPORT ], '/react.js': [ 'text/javascript', '' ] }[ req.url ] ?? [ 'text/plain', '' ];
+		if ( '/map.js' === req.url ) {
+			res.writeHead( 503 ).end();
+			return;
+		}
+		const map = '<script src="/map.js"></script>';
+		const [ type, body ] = { '/embed': [ 'text/html', map ], '/with-map': [ 'text/html', `<iframe src="http://localhost:${ server.address().port }/embed"></iframe>` ], '/own-map': [ 'text/html', map ], '/': [ 'text/html', PAGE ], '/support.js': [ 'text/javascript', SUPPORT ], '/react.js': [ 'text/javascript', '' ] }[ req.url ] ?? [ 'text/plain', '' ];
 		res.writeHead( 200, { 'content-type': type, 'cache-control': 'no-store' } ).end( body );
 	} );
 	await new Promise( ( done ) => server.listen( 0, '127.0.0.1', done ) );
@@ -37,6 +42,13 @@ before( async () => {
 after( async () => {
 	await browser?.close();
 	server?.close();
+} );
+
+test( 'MUST FAIL: what an embedded frame fails to load refuses no draft; the same file on the draft itself does', async () => {
+	const page = await browser.newPage();
+	await loadDraft( page, () => page.goto( `${ url }with-map` ), { what: 'read 1024px', wait: 1000 } );
+	await assert.rejects( loadDraft( page, () => page.goto( `${ url }own-map` ), { what: 'read 1024px', wait: 1000 } ), /map\.js \(HTTP 503\)/ );
+	await page.close();
 } );
 
 const nodes = () => skeletonNodes( [ { name: 'sgs/container', draftRef: '.card', attributes: {} } ] );
