@@ -32,6 +32,7 @@
 import { widestFirst } from './fill-report.mjs';
 import { ownedBySetting, paintedByHeld, heldStatesFor } from './fill-residual-owned.mjs';
 import { followsTextColour } from './fill-colour-echo.mjs';
+import { SIDE_KEYS, SIDE_OF, heldAtWidth, partOfPath, settingHolding } from './setting-holds.mjs';
 import { sheetOf, stated } from './fill-part-css.mjs';
 import { textHome, textLeak, textOpen } from './fill-text-home.mjs';
 import { statesInitialOnly } from './fill-part-pairing.mjs';
@@ -470,31 +471,6 @@ function heldInside( { cal, rec, node, reads, r, snapshot } ) {
 // plugin's media queries do. A box object (one value per side, itself flat or inside a tier) is one value only for a `side`: the
 // side of the row's property, given where the setting's own property is the four-sided shorthand that lists it (border-width for
 // border-right-width); without one a box is not one value and gives undefined.
-const TIER_OF = { 375: [ 'mobile', 'tablet', 'desktop' ], 768: [ 'tablet', 'desktop' ], 1440: [ 'desktop' ] };
-const TIER_KEYS = [ 'desktop', 'tablet', 'mobile' ];
-const SIDE_KEYS = [ 'top', 'right', 'bottom', 'left' ];
-const SIDE_OF = /^(?:padding|margin|border)-(top|right|bottom|left)(?:-(?:width|style|color))?$/;
-const scalar = ( v ) => [ 'string', 'number' ].includes( typeof v ) && '' !== v;
-function heldAtWidth( attrValue, width, side = null ) {
-	if ( scalar( attrValue ) ) {
-		return attrValue;
-	}
-	if ( ! attrValue || 'object' !== typeof attrValue ) {
-		return undefined;
-	}
-	const keys = Object.keys( attrValue );
-	if ( keys.length && keys.every( ( k ) => TIER_KEYS.includes( k ) ) ) {
-		for ( const t of TIER_OF[ width ] ?? [] ) {
-			const v = heldAtWidth( attrValue[ t ], width, side );
-			if ( undefined !== v ) {
-				return v;
-			}
-		}
-		return undefined;
-	}
-	return side && keys.length && keys.every( ( k ) => SIDE_KEYS.includes( k ) ) && scalar( attrValue[ side ] ) ? attrValue[ side ] : undefined;
-}
-
 // The setting this instance already holds that paints a resting row's property on another part reading the row's draft element,
 // with the value the draft states at every width it states: { attr, slot }, or null. One draft element is drawn by two parts of
 // the block, the other nested inside this one's part or outside it (a list item and its link, the draft's one link row; a strip's
@@ -1025,6 +1001,12 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			const stated = widths.filter( ( w ) => own.has( w ) );
 			if ( ! stated.length ) {
 				refuse( r, `the row states ${ [ ...own ].join( ', ' ) || 'no width' }, and the draft element is read at ${ read.join( ', ' ) || 'none' }` );
+				continue;
+			}
+			// One owner: a setting of the node that already states this on the part keeps it (lib/setting-holds.mjs).
+			const holder = state ? null : settingHolding( { db, block: rec.name, attributes: node.attributes, part: partOfPath( cssSlot ), prop, values: Object.fromEntries( stated.map( ( w ) => [ w, values[ w ] ] ) ), snapshot } );
+			if ( holder ) {
+				r.pin || out.answered.push( { ...answer( row, stated ), settledDetail: `${ holder } holds it on ${ cssSlot || 'the root' }; no rule, so the setting is its one owner` } );
 				continue;
 			}
 			// A part the draft does not draw at a width where the block's own element is drawn (a pinned timeline's header row, absent where the

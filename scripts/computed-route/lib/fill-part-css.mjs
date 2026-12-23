@@ -27,6 +27,7 @@ import { SAFE_SLOT, safeCss } from './fill-width-ladder.mjs';
 import { markupOf, tagOf } from './part-own-paint.mjs';
 import { parseColour, slugColourOf, snapFontFamily, toHex } from './normalise.mjs';
 import { WIDTHS, answer } from './fill-regap.mjs';
+import { settingHolding } from './setting-holds.mjs';
 
 export const PASS = 'part-css';
 // The sizes a part beyond the settings may state (lib/part-look-beyond.mjs `sized`, `fills`).
@@ -414,6 +415,13 @@ export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat
 				const own = statedOn( cls );
 				const atDefault = () => names.split( ', ' ).some( ( n ) => 'atDefault' === statuses[ block ]?.[ n ] ) || ! lineDrawn( { property: look.property, looks: list.filter( ( l ) => !! l.beyond === !! look.beyond ), part: look.part, widthHeld: false, own } ) || ! needed( { property: look.property, values, own, roots, apart: look.apart } );
 				decline( look, shown ? 'a-setting-already-holds-it' : saved.length ? 'setting-holds-another-value' : atDefault() ? 'the-setting-default-shows-it' : 'setting-left-empty', names );
+				continue;
+			}
+			// One owner: a setting of the node that already states this on the very class written keeps it, whatever the part's
+			// settings are said not to reach (lib/setting-holds.mjs).
+			const owner = ! POINTED.has( look.state ) && cls && sel === `.${ cls }` ? settingHolding( { db, block, attributes: node.attributes, part: cls, prop: look.property, values, snapshot } ) : null;
+			if ( owner ) {
+				decline( look, 'a-setting-already-holds-it', owner );
 				continue;
 			}
 			// Two parts read from one draft element (a card that is also its one line of words): the box is the part's whose settings paint a box,
