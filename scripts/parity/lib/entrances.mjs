@@ -306,6 +306,12 @@ export function sampleRegion( page, side, cfg, rootSel ) {
 	return page.evaluate( sampleIn, [ rootSel, excludeFor( side, cfg ), cfg.regionWindow ?? 1200, traceArgs( side, cfg ), cfg.regionWait ?? 400 ] ).catch( () => null );
 }
 
+// The sampler's frame: two blocks that start and end within it move as one.
+const STEP = 40;
+
+// What a row says of a block the live side's sample does not hold.
+export const NOT_HELD = 'not on the clone';
+
 // Times from the side's own first entrance: a draft that renders its page by script after
 // DOMContentLoaded starts everything later than a server-rendered copy, which is not a difference.
 function fromFirst( side, loops ) {
@@ -315,20 +321,40 @@ function fromFirst( side, loops ) {
 }
 
 // One row per block whose entrance differs: animated on one side only, or a start or end more than
-// `tol` ms apart (default 150). Blocks on one side only are the word check's business.
-export function compareEntrances( draft, live, tol = 150 ) {
+// `tol` ms apart (default 150). A block that moves in the draft and that the live sample does not hold at all
+// (another name, not drawn, or outside the live root) is reported too, one row per draft timing, since a
+// missing entrance looks the same to a visitor as a still one; one that moves in step with a block both sides
+// move alike (a number or an icon riding a panel that slides in) is that block's movement, already compared.
+// `elsewhere` is a live sample of the whole page,
+// for telling those apart when `live` was rooted at one element: a block found there is compared with it. A
+// draft block that stands still and is not held, and a block only live holds, are the word check's business.
+export function compareEntrances( draft, live, tol = 150, elsewhere = null ) {
 	if ( ! draft?.blocks || ! live?.blocks ) {
 		return [];
 	}
-	const loops = new Set( [ ...draft.loops, ...live.loops ] );
+	const loops = new Set( [ ...draft.loops, ...live.loops, ...( elsewhere?.loops ?? [] ) ] );
+	const wider = elsewhere?.blocks ? fromFirst( elsewhere.blocks, loops ) : {};
 	const d = fromFirst( draft.blocks, loops );
 	const l = fromFirst( live.blocks, loops );
 	const fmt = ( v ) => ( v ? `${ v[ 0 ] }-${ v[ 1 ] }ms` : 'static' );
-	return Object.keys( d ).filter( ( k ) => k in l && ! loops.has( k ) ).flatMap( ( k ) => {
+	const apart = ( a, b ) => !! a !== !! b || ( a && ( Math.abs( a[ 0 ] - b[ 0 ] ) > tol || Math.abs( a[ 1 ] - b[ 1 ] ) > tol ) );
+	const unheld = new Map();
+	// The draft timings both sides play alike.
+	const alike = Object.keys( d ).filter( ( k ) => d[ k ] && ! loops.has( k ) && ! apart( d[ k ], l[ k ] ?? wider[ k ] ?? null ) ).map( ( k ) => d[ k ] );
+	const inStep = ( a ) => alike.some( ( b ) => Math.abs( a[ 0 ] - b[ 0 ] ) <= STEP && Math.abs( a[ 1 ] - b[ 1 ] ) <= STEP );
+	const rows = Object.keys( d ).filter( ( k ) => ! loops.has( k ) ).flatMap( ( k ) => {
 		const a = d[ k ];
-		const b = l[ k ];
-		const differs = !! a !== !! b || ( a && ( Math.abs( a[ 0 ] - b[ 0 ] ) > tol || Math.abs( a[ 1 ] - b[ 1 ] ) > tol ) );
+		const held = k in l ? l : k in wider ? wider : null;
+		if ( ! held ) {
+			a && ! inStep( a ) && ( unheld.get( fmt( a ) ) ?? unheld.set( fmt( a ), [] ).get( fmt( a ) ) ).push( k );
+			return [];
+		}
+		const b = held[ k ];
 		// The live block's ref and path (ref-traced walks), so the row maps back to one block as a style row does.
-		return differs ? [ { kind: 'entrance', key: `entrance "${ k }"`, draft: fmt( a ), live: fmt( b ), ...( live.refs?.[ k ] || {} ) } ] : [];
+		return apart( a, b ) ? [ { kind: 'entrance', key: `entrance "${ k }"`, draft: fmt( a ), live: fmt( b ), ...( live.refs?.[ k ] || {} ) } ] : [];
 	} );
+	for ( const [ timing, keys ] of unheld ) {
+		rows.push( { kind: 'entrance', key: `entrance "${ keys[ 0 ] }"${ keys.length > 1 ? ` and ${ keys.length - 1 } more` : '' }`, draft: timing, live: NOT_HELD } );
+	}
+	return rows;
 }

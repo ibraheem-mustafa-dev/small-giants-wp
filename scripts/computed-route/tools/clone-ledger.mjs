@@ -71,7 +71,7 @@ import { LOOK_PROPS } from '../lib/ledger-page.mjs';
 import { sameValue } from '../../parity/lib/compare.mjs';
 import { withRoute } from '../lib/fill-open.mjs';
 import { readTargets, targetOf, siteUrl, SCRATCH_NAME } from '../lib/site-targets.mjs';
-import { readEntrances, compareMotion } from '../lib/ledger-motion.mjs';
+import { readEntrances, compareMotion, holdsNotHeld, unrooted } from '../lib/ledger-motion.mjs';
 import { loadWalkerConfig, surfaceStates, stateAt, stateAct, composeState, stateOnly, notApplicableAt, isOverlay, declaredStates, expanderRun, expanderRootsOf, expanderStates, cloneOnlyExpanders, nestedStates, hoverOpeners, hoverStates, EXPANDER_MAX_STATES, SCROLLED_STATE, REST } from '../lib/ledger-states.mjs';
 import { defaultHoverPlan } from '../lib/ledger-hover.mjs';
 
@@ -353,9 +353,13 @@ reads[ w ] = { draft: draftRead, lines: lines?.length ?? 0, live: await readPage
 	// The surface's entrances as it paints in, on the first state at each width it is read at (lib/ledger-motion.mjs).
 	if ( withMotion ) {
 		for ( const w of stateReads[ 0 ].widths ) {
-			const side = ( s, url ) => withLimit( readEntrances( browser, url, w, { side: s, cfg, act: stateAct( { cfg, st: stateReads[ 0 ].st, side: s } ), overlay: isOverlay( cfg ), ...( 'live' === s && prime ? { prime } : {} ) } ), limitMs, `${ url } at ${ w }px, ${ surface }, entrances` ).catch( ( e ) => ( { error: String( e.message || e ).split( '\n' )[ 0 ] } ) );
+			const side = ( s, url, sampled = cfg, overlay = isOverlay( cfg ) ) => withLimit( readEntrances( browser, url, w, { side: s, cfg: sampled, act: stateAct( { cfg, st: stateReads[ 0 ].st, side: s } ), overlay, ...( 'live' === s && prime ? { prime } : {} ) } ), limitMs, `${ url } at ${ w }px, ${ surface }, entrances` ).catch( ( e ) => ( { error: String( e.message || e ).split( '\n' )[ 0 ] } ) );
 			const [ d, l ] = await Promise.all( [ side( 'draft', draftUrl ), side( 'live', liveUrl ) ] );
-			motionReads[ w ] = { ...compareMotion( d?.error ? null : d, l?.error ? null : l ), ...( d?.error || l?.error ? { error: `draft: ${ d?.error ?? 'ok' }; live: ${ l?.error ?? 'ok' }` } : {} ) };
+			const account = compareMotion( d?.error ? null : d, l?.error ? null : l );
+			// A block the draft moves and the surface's own root does not hold may stand elsewhere on the clone's page (a root drawn wider on the draft than
+			// on the clone): the whole page tells a still one from a missing one. An overlay is only itself.
+			const wider = ! isOverlay( cfg ) && holdsNotHeld( account ) ? await side( 'live', liveUrl, unrooted( cfg ), false ) : null;
+			motionReads[ w ] = { ...( wider && ! wider.error ? compareMotion( d, l, wider ) : account ), ...( d?.error || l?.error ? { error: `draft: ${ d?.error ?? 'ok' }; live: ${ l?.error ?? 'ok' }` } : {} ) };
 			console.error( `motion ${ w }: draft ${ motionReads[ w ].moved.draft } of ${ motionReads[ w ].draftBlocks } blocks move, live ${ motionReads[ w ].moved.live } of ${ motionReads[ w ].liveBlocks }, ${ motionReads[ w ].rows.length } differ` );
 		}
 	}
