@@ -14,8 +14,7 @@ changes the uid for identical content — fragmenting the CSS cache (Spec 37 FR-
 "re-save = same uid" golden) with no visible symptom; the page still renders correctly,
 it just leaks scoped `<style>` blocks that never dedup. `nav-bar-menu/render.php` and
 `site-header/render.php` both carry a `STOP-NO-KSORT` comment recording this — this gate
-is what makes the comment true rather than aspirational
-(`.claude/reports/2026-08-21-unenforced-prohibition-register.md`).
+is what makes the comment true rather than aspirational.
 
 SCOPE — universal, not per-block (FP-9)
 ------------------------------------------

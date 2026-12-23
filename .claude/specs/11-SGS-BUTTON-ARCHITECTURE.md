@@ -83,7 +83,7 @@ Each preset (primary, secondary, outline) carries the full per-state set: backgr
 ## 5. Rulings
 
 - **Decision 22:** button presets are native theme.json `settings.custom.buttonPresets` (plus the Customiser panel). There is no Settings page and no `wp_options` bridge (`sgs_button_presets` names only a Customiser panel). Bean-approved.
-- **Decision 24:** WordPress natively generates every consumed `--wp--custom--button-presets--*` property from `theme.json` `settings.custom.buttonPresets`, so no PHP bridge exists. The coverage audit is `.claude/reports/phase-5b-button-property-coverage.md`.
+- **Decision 24:** WordPress natively generates every consumed `--wp--custom--button-presets--*` property from `theme.json` `settings.custom.buttonPresets`, so no PHP bridge exists.
 - **D283:** the locked inline-preset system is removed; presets seed attributes and every value stays editable. Bean-approved.
 - **D280:** per-device button width and the hover underline (`textDecorationHover`) are part of the surface.
 - **D270, D271, D293:** no `deprecated.js` and no version bumps pre-production; an attribute change ships without a deprecation path (`.claude/rules/block-authoring.md`).

@@ -4828,10 +4828,7 @@ if __name__ == "__main__":
     print(f"  Unresolved (ambiguous / no reference found)  : {len(task_b_stats['unresolved'])}")
 
     # Dump full JSON for the report-writer to consume without re-running extraction.
-    # REDIRECTED 2026-07-21 (Bean instruction): the old fixed filename
-    # "emission-derived-classification-raw.json" is a PRIOR SESSION's cited evidence
-    # artefact, not a regenerable output — this run must never overwrite it. Every
-    # run now writes its own dated filename instead.
+    # Every run writes its own dated filename, so no earlier run's output is overwritten.
     from datetime import date as _date
     out_path = (
         REPO_ROOT / ".claude" / "reports"

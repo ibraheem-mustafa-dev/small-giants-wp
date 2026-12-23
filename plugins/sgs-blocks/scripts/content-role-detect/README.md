@@ -2,8 +2,6 @@
 
 Three independent structural detectors that find which `block_attributes` rows are genuinely content-bearing (client-editable text/image), replacing the ~60-entry hardcoded name-regex in `plugins/sgs-blocks/scripts/behavioural-analyser/assign-canonical.py:1279-1316`.
 
-Full writeup, union table, precision/recall, and blind-spot analysis: `.claude/reports/2026-08-04-content-attr-miss-denominator.md`.
-
 **Read-only on the DB.** These scripts only read source files; they never write to `sgs-framework.db`. They are the seeder's detector inputs for Step 2 — re-run them, don't hand-roll a fresh scan.
 
 ## Detector 1 — render.php output-escaping walk
@@ -45,7 +43,3 @@ python detector3_i18n_default.py --glob --audit-counterexamples   # prints suspe
 ```
 
 Known blind spots: narrow recall by design (only catches this one shape — most content attrs default to `''` with no i18n wrap at all), can't see `block.json`-declared defaults. Full list in the report §4.
-
-## Building the union
-
-The report's union table (`.claude/reports/2026-08-04-content-attr-miss-denominator.md` §2) was built by cross-referencing all three NDJSON outputs against the eligible-262 pool (query in the report §0/header) and applying manual triangulation for disagreements (§5) and false positives (§4/§5). No standalone "union builder" script is checked in here — the reconciliation logic is documented inline in the report so the Step-2 seeder author can see the reasoning, not just consume a number.

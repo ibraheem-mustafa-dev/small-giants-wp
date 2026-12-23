@@ -663,8 +663,7 @@ def run() -> None:
     gap_count = 0
     updates: list[tuple[str, str, str, int]] = []  # (canonical_slot, role, derived_selector, id)
     # Role-only updates for rows where canonical_slot did NOT resolve but role
-    # is independently derivable (2026-08-04, see the root-cause report at
-    # .claude/reports/2026-08-04-attribute-seeding-root-cause.md §2). Writing
+    # is independently derivable. Writing
     # `role` was illegally coupled to `canonical_slot` resolving: root-scoped
     # block-level colour props (e.g. borderColourHover) have no element word
     # left after the peel, so canonical_slot correctly stays NULL — but a
@@ -827,7 +826,7 @@ def run() -> None:
     # ------------------------------------------------------------------
     # Role detection — WIRED into the standard flow (2026-06-30).
     # Previously CLI-only (--apply-roles), so the deterministic reseed never
-    # ran it (root cause: .claude/reports/2026-06-30-role-derivation-root-cause.md).
+    # ran it.
     # Fills NULL content roles + UPGRADES the generic 'content' catch-all to a
     # specific content-bearing role (high-confidence name-regex only). DB-driven;
     # never touches a specific non-'content' role.
@@ -1805,7 +1804,7 @@ def apply_companion_role_tier(conn: sqlite3.Connection) -> dict:
 def apply_role_detection_inline(conn: sqlite3.Connection) -> dict:
     """Role detection wired into the standard /sgs-update flow (2026-06-30).
 
-    Root cause (`.claude/reports/2026-06-30-role-derivation-root-cause.md`): the
+    Root cause: the
     role-detection classifier was a CLI-only mode (--apply-roles) that the
     deterministic reseed (`sgs-update-v2.py` runs `assign-canonical.py` with NO
     args) never invoked — so content-bearing roles for url/image/icon/text attrs

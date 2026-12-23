@@ -3,7 +3,7 @@
 
 WHY THIS EXISTS
 ---------------
-`.claude/reports/2026-08-21-unenforced-prohibition-register.md` lists four rules that
+Four rules
 each live only as a comment on ONE specific block, guarding ONE specific silent-failure
 mode already measured live on this project. None of the four shares enough machinery with
 the others (or with `check-ksort-before-hash.py` / `check-tier-object-cast.py`, which ARE

@@ -17,7 +17,7 @@ default is i18n-wrapped. **No attribute name is ever pattern-matched.**
 THE COMBINATION RULE, AND WHY IT IS SHAPED THIS WAY
 --------------------------------------------------
 The rule is derived from each detector's MEASURED precision on the real tree
-(2026-08-04, `.claude/reports/2026-08-04-content-attr-miss-denominator.md` §4), not from
+(2026-08-04), not from
 preference:
 
     D1 (render.php escaping walk)  precision 97%  ->  TRUSTED ALONE

@@ -12,8 +12,7 @@ prints as literal `gap:Array` in generated CSS — invalid, and the browser drop
 declaration with zero visible error anywhere in the pipeline. This is the recurrent
 D569/D570/D574 bug class: `multi-button` and `card-grid` both carry inline comments
 recording it (`multi-button/render.php:36-38`, `card-grid/render.php:55-56`) — this gate
-is what makes those comments enforceable rather than just remembered
-(`.claude/reports/2026-08-21-unenforced-prohibition-register.md`).
+is what makes those comments enforceable rather than just remembered.
 
 SCOPE — schema-derived, not a hardcoded attribute list (FP-1)
 ------------------------------------------------------------------
