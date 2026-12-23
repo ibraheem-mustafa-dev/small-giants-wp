@@ -756,8 +756,9 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 	}
 	// The items each read element's layout separates (`layoutItemOf`: { node index: { item, self, box, by } }): which direct in-flow
 	// item of the flex or grid box laying the element out (paint.mjs::layoutElement) every other node's root stands in, whether it is
-	// that item itself, the item's box (transforms off, page coordinates), and the read elements whose layout holds the root directly
-	// (`by`). A gap separates items, never the blocks inside one (lib/fill-gap-items.mjs).
+	// all that item holds (`self`: the item itself, or alone inside wrappers whose padding is empty space), else the box of what the item
+	// draws round it (a field's label and control; transforms off, page coordinates), and the read elements whose layout holds the root
+	// directly (`by`). A gap separates items, never the blocks inside one (lib/fill-gap-items.mjs).
 	const { layoutElement: layoutOf } = new Function( `${ paintSrc }; return { layoutElement };` )();
 	const upFrom = ( e ) => {
 		let up = e.parentElement;
@@ -765,6 +766,25 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 			up = up.parentElement;
 		}
 		return up;
+	};
+	// What an element draws in flow: its elements with a box (a display: contents one's own children), and its text.
+	const drawnIn = ( e ) => [ ...e.childNodes ].flatMap( ( n ) => {
+		if ( 1 !== n.nodeType ) {
+			return 3 === n.nodeType && n.textContent.trim() ? [ n ] : [];
+		}
+		const cs = getComputedStyle( n );
+		return 'contents' === cs.display ? drawnIn( n ) : ( 'none' === cs.display || /absolute|fixed/.test( cs.position ) || ! n.getClientRects().length ? [] : [ n ] );
+	} );
+	const heldIn = ( item, el ) => {
+		let at = item;
+		for ( let inside = drawnIn( at ); at !== el && 1 === inside.length && 1 === inside[ 0 ].nodeType; inside = drawnIn( at ) ) {
+			at = inside[ 0 ];
+		}
+		const b = at.getBoundingClientRect();
+		const cs = getComputedStyle( at );
+		const edge = ( s ) => ( at === el ? 0 : parseFloat( cs[ `padding-${ s }` ] ) + parseFloat( cs[ `border-${ s }-width` ] ) );
+		const three = ( v ) => Math.round( v * 1000 ) / 1000;
+		return { self: at === el, box: { x: three( b.x + edge( 'left' ) ), y: three( b.y + window.scrollY + edge( 'top' ) ), w: three( b.width - edge( 'left' ) - edge( 'right' ) ), h: three( b.height - edge( 'top' ) - edge( 'bottom' ) ) } };
 	};
 	const hosts = new Map();
 	for ( const j of jobs.filter( ( x ) => out[ x.id ] && ! out[ x.id ].missing ) ) {
@@ -779,8 +799,7 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 		for ( let item = el; item; item = upFrom( item ) ) {
 			for ( const j of ( hosts.get( upFrom( item ) ) ?? [] ).filter( ( x ) => x.owner !== r.owner ) ) {
 				items.has( item ) || items.set( item, items.size );
-				const b = item.getBoundingClientRect();
-				( out[ j.id ].layoutItemOf ??= {} )[ r.owner ] = { item: items.get( item ), self: item === el, by, box: { x: Math.round( b.x * 1000 ) / 1000, y: Math.round( ( b.y + window.scrollY ) * 1000 ) / 1000, w: Math.round( b.width * 1000 ) / 1000, h: Math.round( b.height * 1000 ) / 1000 } };
+				( out[ j.id ].layoutItemOf ??= {} )[ r.owner ] = { item: items.get( item ), by, ...heldIn( item, el ) };
 			}
 		}
 	}

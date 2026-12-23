@@ -2,8 +2,8 @@
 // it. A node's child blocks are those items in an ordinary container, but not where the block draws the layout itself: a split
 // hero's grid lays out a text column and a picture, while its child blocks are the lines inside the column. The draft read names the
 // item each child stands in (`layoutItemOf`, lib/fill-read-collect.mjs::collectMany), so the gap is judged from the items:
-//   own      each child is an item itself: the children's boxes are measured, as before;
-//   inside   each child stands alone inside an item (a form field inside its label): the item's box is measured;
+//   own      each child is all its item holds: the children's boxes are measured, so a dissolved wrapper's padding counts as space;
+//   inside   the item draws more than the child (a field's label above its control): the box of what it draws is measured;
 //   shared   two shown children stand in one item: the spaces between them are not the gap, so the draft's own gap stands and the
 //            children keep those spaces themselves.
 // A read with no item for a child (an older read, a child drawn elsewhere in the draft) decides as `own`.
