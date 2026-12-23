@@ -60,13 +60,17 @@ module.exports = function makeResolver( { SRC, BLOCKS, parser, OPTS } ) {
 		return out;
 	}
 
+	// One look per target for the run: a collector never writes, and every block's walk resolves the same imports.
+	const resolved = new Map();
 	function resolveSpec( fromFile, spec ) {
 		if ( ! spec.startsWith( '.' ) ) return null;
 		const base = path.resolve( path.dirname( fromFile ), spec );
-		for ( const c of [ base, base + '.js', path.join( base, 'index.js' ) ] ) {
-			if ( fs.existsSync( c ) && fs.statSync( c ).isFile() ) return c;
+		let hit = resolved.get( base );
+		if ( hit === undefined ) {
+			hit = [ base, base + '.js', path.join( base, 'index.js' ) ].find( ( c ) => fs.existsSync( c ) && fs.statSync( c ).isFile() ) || null;
+			resolved.set( base, hit );
 		}
-		return null;
+		return hit;
 	}
 
 	// Follow `export {x} from` / `export * from` until the file that declares `name`.
