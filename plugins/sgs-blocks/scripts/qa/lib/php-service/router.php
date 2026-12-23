@@ -56,6 +56,9 @@ foreach ( (array) ( $sgs_request['ini'] ?? array() ) as $sgs_name => $sgs_value 
 	ini_set( (string) $sgs_name, (string) $sgs_value ); // PHP puts it back when the request ends.
 }
 $sgs_env = (array) $sgs_request['env'];
+if ( getenv( 'SGS_QA_SCAN_MEMO' ) ) {
+	$sgs_env['SGS_QA_SCAN_MEMO'] = getenv( 'SGS_QA_SCAN_MEMO' ); // this server's own, never the caller's.
+}
 foreach ( array_keys( getenv() ) as $sgs_name ) {
 	if ( ! array_key_exists( $sgs_name, $sgs_env ) ) {
 		putenv( (string) $sgs_name ); // PHP puts the environment back when the request ends.

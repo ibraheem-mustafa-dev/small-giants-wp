@@ -24,6 +24,10 @@ $ini = array(
 	'register_argc_argv=1',
 );
 
+// Named afresh for each server, so no server ever reads what an earlier one found.
+$memo = sys_get_temp_dir() . '/sgsph-' . uniqid( getmypid() . '-', true ) . '.scan';
+putenv( 'SGS_QA_SCAN_MEMO=' . $memo );
+
 $server = null;
 $port   = 0;
 for ( $attempt = 0; $attempt < 5 && ! $port; $attempt++ ) {
@@ -76,4 +80,5 @@ if ( $port ) {
 	proc_terminate( $server );
 	proc_close( $server );
 	@unlink( $log ); // router.php's warning log.
+	@unlink( $memo );
 }

@@ -98,4 +98,35 @@ final class PhpRenderServiceTest extends TestCase {
 		$command = escapeshellarg( PHP_BINARY ) . ' -r ' . escapeshellarg( 'echo getmypid() > 0 ? 7 : 0;' );
 		$this->assertSame( '7', trim( (string) sgs_shell_exec( $command ) ) );
 	}
+
+	public function test_a_server_reads_the_render_block_registrars_once_and_a_new_memo_reads_them_again(): void {
+		require_once dirname( __DIR__, 2 ) . '/scripts/qa/lib/render-block-registrars.php';
+		$dir = sys_get_temp_dir() . '/sgs-registrars-' . uniqid();
+		mkdir( $dir . '/includes', 0777, true );
+		file_put_contents( $dir . '/includes/one.php', "<?php add_filter( 'render_block', 'f' );" );
+		file_put_contents( $dir . '/includes/other.php', "<?php add_filter( 'the_content', 'f' );" );
+		$was = getenv( 'SGS_QA_SCAN_MEMO' );
+		putenv( 'SGS_QA_SCAN_MEMO=' . $dir . '/a.scan' );
+		$this->assertSame( array( 'includes/one.php' ), sgs_qa_render_block_registrars( $dir ) );
+		file_put_contents( $dir . '/includes/two.php', "<?php add_filter( 'render_block_sgs/x', 'f' );" );
+		$this->assertSame( array( 'includes/one.php' ), sgs_qa_render_block_registrars( $dir ), 'the same memo' );
+		putenv( 'SGS_QA_SCAN_MEMO=' . $dir . '/b.scan' );
+		$this->assertContains( 'includes/two.php', sgs_qa_render_block_registrars( $dir ), 'a new memo' );
+		putenv( 'SGS_QA_SCAN_MEMO' );
+		file_put_contents( $dir . '/includes/three.php', "<?php add_filter( 'render_block_data', 'f' );" );
+		$this->assertCount( 3, sgs_qa_render_block_registrars( $dir ), 'no memo: always read' );
+		putenv( false === $was ? 'SGS_QA_SCAN_MEMO' : 'SGS_QA_SCAN_MEMO=' . $was );
+		array_map( 'unlink', array_merge( glob( $dir . '/includes/*' ), glob( $dir . '/*.scan' ) ) );
+		rmdir( $dir . '/includes' );
+		rmdir( $dir );
+	}
+
+	public function test_each_render_server_names_its_own_memo(): void {
+		$script = sys_get_temp_dir() . '/sgs-memo-' . uniqid() . '.php';
+		file_put_contents( $script, "<?php echo getenv( 'SGS_QA_SCAN_MEMO' );" );
+		$reply = sgs_php_render( $script, array() );
+		unlink( $script );
+		$this->assertNotNull( $reply, 'the render server answered' );
+		$this->assertMatchesRegularExpression( '/sgsph-.+\.scan$/', $reply['out'] );
+	}
 }
