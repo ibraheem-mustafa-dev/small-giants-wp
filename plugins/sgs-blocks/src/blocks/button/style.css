@@ -140,21 +140,6 @@
 }
 
 /*
- * Focus that is NOT keyboard focus — a mouse click, or a script moving focus
- * (a mega panel focuses its first focusable element when it opens) — matches
- * `:focus` without `:focus-visible`, so neither rule above applies. theme.json's
- * `styles.elements.link[':focus']` prints `:root :where(a:where(:not(.wp-element-button)):focus)`
- * (primary-dark text, underlined) at the same specificity as `.sgs-button` and
- * later in the document, so on its own it repaints a focused link-button in the palette's
- * link colour. This keeps the button's own resting colour and decoration there;
- * keyboard focus keeps the hover treatment and the ring above.
- */
-.sgs-button:focus:not(:focus-visible) {
-	color: var(--sgs-btn-color, var(--sgs-mb-btn-color-default, var(--wp--preset--color--text)));
-	text-decoration: none;
-}
-
-/*
  * Visual-only button (`visualOnly`): a <span> that looks like the button inside a card that is itself the link
  * (sgsBlockLink). It is no control: it never takes pointer events, and it takes the hover look of the card (the
  * nearest `[data-sgs-hover-group]`, the same group the card's motion reads) instead of its own hover.

@@ -63,7 +63,7 @@ final class ButtonLinkUnderlineTest extends TestCase {
 			)
 		);
 		$css = $out['css'];
-		$this->assertMatchesRegularExpression( '/(\.sgs-btn-[0-9a-f]{8})\1\.sgs-button,\1\1\.sgs-button:focus:not\(:focus-visible\)\{text-decoration-line:underline;text-decoration-thickness:2px;text-decoration-color:#ff3366;text-underline-offset:4px;\}/', $css );
+		$this->assertMatchesRegularExpression( '/(\.sgs-btn-[0-9a-f]{8})\1\.sgs-button\{text-decoration-line:underline;text-decoration-thickness:2px;text-decoration-color:#ff3366;text-underline-offset:4px;\}/', $css );
 		$this->assertMatchesRegularExpression( '/\.sgs-button:hover,\.sgs-btn-[0-9a-f]{8}\.sgs-btn-[0-9a-f]{8}\.sgs-button:focus-visible\{text-decoration-line:underline;/', $css, 'hover and keyboard focus keep the line' );
 		$this->assertStringNotContainsString( '.sgs-button a', $css, 'self mode never styles a descendant link' );
 	}

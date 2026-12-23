@@ -106,11 +106,6 @@
 	white-space: normal;
 }
 
-.sgs-nav-drawer-menu__link:focus:not(:focus-visible) {
-	color: inherit;
-	text-decoration: none;
-}
-
 /*
  * Badge — a bare letter-spaced word, not a chip (the bar's
  * version is a tinted chip; a drawer row already has its own row background,

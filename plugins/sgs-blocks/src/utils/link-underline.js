@@ -120,8 +120,8 @@ export function linkUnderlinePreviewCss(
 }
 
 /**
- * Twin of `sgs_link_underline_self_css`: the underline of an element that is itself the link, in four variants (rest,
- * hover, keyboard focus, mouse focus) so the button stylesheet's resets never win.
+ * Twin of `sgs_link_underline_self_css`: the underline of an element that is itself the link, in three variants (rest,
+ * hover, keyboard focus) so the button stylesheet's reset never wins.
  *
  * @param {string} selector The link itself.
  * @param {Object} values   As `linkUnderlinePreviewCss`.
@@ -135,7 +135,7 @@ function selfPreviewCss(
 	const gap = offset ? bareLength( offset ) : '';
 	const ink = colourVar( colour ) || '';
 	const inkHover = colourVar( colourHover ) || '';
-	const restSel = `${ selector },${ selector }:focus:not(:focus-visible)`;
+	const restSel = selector;
 	const stateSel = `${ selector }:hover,${ selector }:focus-visible`;
 	const forced = `@media (forced-colors: active){${ selector }{text-decoration-line:underline;}}`;
 	const line = ( c ) =>

@@ -137,10 +137,10 @@ if ( ! function_exists( 'sgs_link_underline_self_css' ) ) {
 	/**
 	 * `sgs_link_underline_css()` for an element that is itself the link (`sgs/button`).
 	 *
-	 * The button stylesheet resets the decoration with `.sgs-button:hover, .sgs-button:focus-visible { text-decoration: none }`
-	 * and `.sgs-button:focus:not(:focus-visible)` (0,3,0), so the line is written as longhands in four variants (rest,
-	 * hover, keyboard focus, mouse focus), each at a specificity above the resets: the caller passes the doubled-uid
-	 * selector (`.{uid}.{uid}.sgs-button`, 0,3,0), and the mouse-focus variant adds its own pseudo-classes. 'always' and
+	 * The button stylesheet resets the decoration with `.sgs-button:hover, .sgs-button:focus-visible { text-decoration: none }`,
+	 * so the line is written as longhands in three variants (rest, hover, keyboard focus), each at a specificity above
+	 * that reset: the caller passes the doubled-uid selector (`.{uid}.{uid}.sgs-button`, 0,3,0). A mouse click leaves
+	 * the rest and hover rules in charge. 'always' and
 	 * 'none' keep the hover rule unguarded: a tap leaves `:hover` stuck on a touch device, and the reset would
 	 * otherwise remove the line after the first tap. 'sweep' paints on `$paint` (the label span) and is skipped when the
 	 * button has a hover fill, a gradient or an image of its own.
@@ -158,7 +158,7 @@ if ( ! function_exists( 'sgs_link_underline_self_css' ) ) {
 		$colour       = sgs_colour_value( (string) ( $attributes[ sgs_typography_attr( $prefix, 'LinkUnderlineColour' ) ] ?? '' ) );
 		$colour_hover = sgs_colour_value( (string) ( $attributes[ sgs_typography_attr( $prefix, 'LinkUnderlineColourHover' ) ] ?? '' ) );
 
-		$rest_sel  = $selector . ',' . $selector . ':focus:not(:focus-visible)';
+		$rest_sel  = $selector;
 		$state_sel = $selector . ':hover,' . $selector . ':focus-visible';
 		$forced    = '@media (forced-colors: active){' . $selector . '{text-decoration-line:underline;}}';
 
