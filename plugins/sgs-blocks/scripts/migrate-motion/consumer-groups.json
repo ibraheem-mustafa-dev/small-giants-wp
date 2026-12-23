@@ -126,7 +126,6 @@
   {"glob": ".claude/plans/2026-10-11-spec48-*-build.md", "group": "keep", "reason": "judgement: the one hit is inside the closed task 8 note, which records the calibration refusals Stage 0 raised on its run date"},
   {"glob": ".claude/plans/2026-10-12-clone-coverage-foundation.md", "group": "keep", "reason": "judgement: the one task is the done 0.2 Brief, which records Bean's dated target and the attributes that target replaced"},
   {"glob": "plugins/sgs-blocks/tests/fixtures/motion/rotate-council/rotate.md", "group": "keep", "reason": "judgement: a dated council measurement record; section 5 states what the spec, schema and stylesheet held when the council ran and the change list it produced"},
-  {"glob": ".claude/LEDGER.md", "group": "keep", "reason": "judgement: the main thread replaces the ledger at handoff, so no sweep edits it"},
   {"glob": ".claude/specs/02-SGS-BLOCKS.md", "group": "M6.7-docs", "reason": "plan R11: M6.7 sweeps Spec 02"},
   {"glob": ".claude/specs/35A-*.md", "group": "M6.7-docs", "reason": "plan R11: M6.7 sweeps Spec 35A"},
   {"glob": ".claude/specs/36-*.md", "group": "M6.7-docs", "reason": "plan R11: M6.7 sweeps Spec 36"},

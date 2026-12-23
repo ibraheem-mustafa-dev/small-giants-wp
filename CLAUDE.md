@@ -2,11 +2,12 @@
 
 SGS is a standalone WordPress block framework and AI website-builder: theme + blocks plugin (with forms) + booking, client-notes, accessibility and configurator plugins. It competes with Kadence / Spectra / GenerateBlocks and delivers client builds with Bean as QC only. Everything must work for ANY client ("a restaurant, a wedding planner AND a law firm"): client colours, copy, imagery and structure live in `sites/<client>/` only, never in the theme or plugins.
 
-**Where things live:** see `.claude/CLAUDE.md` (status in `LEDGER.md`, specs roster in `specs/README.md`, plans, dev-setup). Client design context → `sites/<client>/CLAUDE.md`; each plugin and the theme has its own CLAUDE.md. Path-scoped rules in `.claude/rules/` load automatically when you touch their paths; `framework-principles.md` (the `FP-<n>` rules) always loads.
+**Where things live:** see `.claude/CLAUDE.md` (status at the top of each plan under "Where it stands", listed by `python scripts/where-we-are.py`; there is no status file; specs roster in `specs/README.md`, plans, dev-setup). Client design context → `sites/<client>/CLAUDE.md`; each plugin and the theme has its own CLAUDE.md. Path-scoped rules in `.claude/rules/` load automatically when you touch their paths; `framework-principles.md` (the `FP-<n>` rules) always loads.
 
 ## How to work here
 
-- **Read the governing spec that `LEDGER.md` names** before touching its surface.
+- **Read the governing spec** before touching its surface: the plan for the work names it (`python scripts/where-we-are.py`), and `.claude/specs/README.md` is the roster.
+- **Outside general cloning the framework is frozen** (Bean, 2026-11-12): security updates and client fixes only.
 - **Find causes and design fixes by "Finding a cause" below**, before proposing or making any fix, new setting or tool.
 - **Verify the rendered page at 375/768/1440** (Playwright or Chrome: DOM and computed styles). A green gate or build proves only what it asserts.
 - **Decide a new setting's default on merit, not on what the canary renders.** A change that extends a feature for one client (a new look, layout or option) never alters what another client's site renders unless that site opts in (Bean, 2026-11-18): add a new option value or an off-by-default setting instead of changing what an existing value or default renders, and check a live site's saved settings before calling an option unused. A fix (something that renders wrong or broken today) applies everywhere (Bean, 2026-11-20): it lands for every site, and the pages whose output changes are listed (render-scope) and checked before each site's next deploy. Framework-wide systems (the focus ring, scrollbars) stay universal, are flagged to Bean, and are checked on the other sites before their next deploy. The tick box look is a per-site token (`settings.custom.choiceControls` in the snapshot, Spec 32 FR-32-31): a site gets it only by setting that token.
@@ -62,9 +63,9 @@ A brief for an investigation quotes Bean's words in full and goes to an agent th
 | Block facts, roles, states, motion parts | `sgs-framework.db`, read only (`/sgs-db`): `block_attributes`, `setting_placements`, `states`, `motion_targets`, `roles` |
 | What a block really prints | `plugins/sgs-blocks/src/blocks/<block>/render.php`, `style.css`, and the `includes/` helpers they call |
 | Helpers and scripts that exist | `.claude/catalogues/helpers.md`, `tooling.md` |
-| The agreed design | the spec `LEDGER.md` names. Its status line is a claim: confirm it in the code |
+| The agreed design | the spec the area's plan names (`.claude/specs/README.md`). Its status line is a claim: confirm it in the code |
 | Why code is as it is | `git log -S '<text>' -- <file>`, then the commit message |
-| Bean's rulings | the spec's text, `LEDGER.md`, auto memory |
+| Bean's rulings | the spec's text, the area's plan, auto memory |
 
 Searches skip dated reports with no open work in them, archived plans and the archive (`.ignore`): they record past beliefs and are never evidence for a cause. Open one only when a live doc links to it.
 
@@ -104,7 +105,7 @@ python plugins/sgs-blocks/scripts/push-theme-snapshot.py --client <slug> --targe
 - Canary pages 2103, 2109, 2113, 2603, 2740, 3037, 5223, 5226, 5229, 5395 are motion-QA fixtures: never delete or repurpose them (`.claude/rules/motion-qa.md`).
 - Clones go to PAGES (`page.html`), never posts (`single.html` caps `.entry-content` at 800px).
 - Each client has its own test site, because the active header/footer/drawer/snapshot pointers are single global options; the clone owns every site-wide setting there (built on the local mirror, copied with `push-to-remote.sh`, checked with `scripts/computed-route/site-check.mjs`). A client draft comes from Claude Design's handoff skill run by `.claude/claude-design-handoff/PROMPT.txt` and lives unchanged in `sites/<client>/handoff/` (`.claude/dev-setup.md` "Client drafts").
-- `eye-care-test` (darkcyan-grouse-898606) is Eye Care's hand-built site and the one Bean presents: its own finishing stream (LEDGER Front F) edits it directly, and no clone, push or calibration ever writes to it. Eye Care clones go to `eye-care-clone-test`. `indus-test` (lavender-dinosaur-183533) is Indus's client-approved site, kept the same way (kind `reference`, `protected` in `calibration-targets.json`; Bean, 2026-12-01): Indus clones are built and checked on a local copy only, and the site takes a code deploy only when named.
+- `eye-care-test` (darkcyan-grouse-898606) is Eye Care's hand-built site and the one Bean presents: its own finishing stream edits it directly, and no clone, push or calibration ever writes to it. Eye Care clones go to `eye-care-clone-test`. `indus-test` (lavender-dinosaur-183533) is Indus's client-approved site, kept the same way (kind `reference`, `protected` in `calibration-targets.json`; Bean, 2026-12-01): Indus clones are built and checked on a local copy only, and the site takes a code deploy only when named.
 - Mama's Munches is LIVE on `mamasmunches.com` since 2026-11-18 (deploy target `mamas-test`, kind `live`). Its real files sit in the server folder `domains/mamasmunches.com/public_html` (the folder hPanel's File Manager shows) and `domains/lightsalmon-tarsier-683012.hostingersite.com/public_html` is a link to it, so old paths keep working; neither hosting entry is ever deleted. Never copy a mirror onto it (`push-to-remote.sh` refuses), check basket, checkout and account before and after any deploy to it, and run `bash scripts/local-wp/backup-remote-db.sh mamas-test <label>` before any script edits its content or settings.
 - SSH: `ssh hd` (`-i ~/.ssh/id_ed25519 -p 65002 u945238940@141.136.39.73`); WP admin user `Claude`. Credentials are always in `.claude/secrets/` (gitignored): the file and key a site uses are its entry's `envFile` and `envKey` in `scripts/computed-route/calibration-targets.json` (the live shop's is `live-mamas.env`, keys `WP_*_MAMAS`), and a name with no entry uses `<name>.env`. Read them through `lib/site-targets.mjs::secretsOf` (Node), `plugins/sgs-blocks/scripts/lib/site_secrets.py::secrets_of` (Python, shell) or `plugins/sgs-blocks/scripts/lib/site-secrets.mjs` (plugin probes), never by building a path from a site name: `python scripts/check-secrets-lookup.py --check` refuses that.
 
@@ -115,7 +116,7 @@ python plugins/sgs-blocks/scripts/push-theme-snapshot.py --client <slug> --targe
 | Lay out a page, header, footer, drawer or modal on a live site | `scripts/wp-build-page.js` from a JSON block tree in `sites/<client>/build/` (it refuses unknown or wrongly typed settings) |
 | Block, theme and client-site work | `/sgs-wp-engine` (+ `/wp-block-development` for core block-API questions) |
 | Deploy ceremony | `/wp-sgs-deploy` |
-| Cloning (Spec 48) | the computed route in `scripts/computed-route` (LEDGER Front H); `/sgs-update` after framework changes |
+| Cloning (Spec 48) | the computed route in `scripts/computed-route` (`.claude/plans/2026-11-25-land-fixes-and-editor-cleanup.md`); `/sgs-update` after framework changes |
 | Iterate on one stage of a clone without rerunning the whole pipeline | `site-run.mjs --stages ...` (`scripts/computed-route/README.md` "Running only what a change needs") |
 | DB and schema questions | `/sgs-db`, `python ~/.claude/hooks/wp-blocks.py dump` |
 | Pages built with banned core blocks | `plugins/sgs-blocks/scripts/migrate-core-blocks/` (see its README) |

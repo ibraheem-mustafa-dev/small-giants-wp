@@ -1,6 +1,6 @@
 # Mama's Munches: client site (canary brand and product reference)
 
-**Status:** the canary (`sandybrown-nightingale-600381.hostingersite.com`) runs the real WooCommerce catalogue on `sgs-theme` + `sgs-blocks`. The redesign lives in `sites/mamas-munches-redesign/`. Current status: `.claude/LEDGER.md`; accepted design differences: `sites/mamas-munches/accepted-differences.md`; choice-flow demo IDs: `choice-flow-demos.md`. This file is brand and product reference.
+**Status:** the canary (`sandybrown-nightingale-600381.hostingersite.com`) runs the real WooCommerce catalogue on `sgs-theme` + `sgs-blocks`. The redesign lives in `sites/mamas-munches-redesign/`. accepted design differences: `sites/mamas-munches/accepted-differences.md`; choice-flow demo IDs: `choice-flow-demos.md`. This file is brand and product reference.
 
 **Public/marketing site:** https://mamasmunches.com/ (brand facts below were captured from it)
 

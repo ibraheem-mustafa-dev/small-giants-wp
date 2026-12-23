@@ -402,6 +402,10 @@ Stage 1 of `sgs-update-v2.py` inserts the new rows and leaves the old ones in th
 
 **Prove a deploy by the host's marker, never by an exit code.** `ssh … cat ~/.sgs-deploy-marker-<target>.json` must name your commit. A deploy piped through `tail` reports `tail`'s exit code, and one run ended with exit 0 after only packaging; the marker was unchanged. Run it with output to a log file and read `[DONE]` and the `[payload-verify]` line.
 
+### What each site runs
+
+`ssh hd "cat ~/.sgs-deploy-marker-<target>.json"` names the commit each target runs; read it, never a copied hash. Every SGS site runs WordPress 7.2. `sgs-test` and `mic-test` have never been deployed. `eye-care-clone-test` deploys with no database backup and no dry run (Bean, 2026-12-01). The live shop's debug mode is off. The new SGS website is live on its own domain (a static site, `.claude/plans/2026-11-28-sgs-redesign-swap.md`) and MIC's placeholder sits at the root of `mic-test`. After a site's folder moves, LiteSpeed's own purge leaves pages cached before the move: clear them with a raw `X-LiteSpeed-Purge: *`.
+
 ### Full deployment (ALL targets) — always via `build-deploy.py`
 
 > **⛔ Use the script. Never hand-roll a tar/scp deploy.** A raw deploy has no dirty-file gate, no post-deploy check, and no rollback copy: an unfinished uncommitted edit reaches the live site and the deploy still reports success. `build-deploy.py` carries three defences: a scoped dirty gate, a fail-closed post-deploy smoke test, and a `.bak` rotation for one-command rollback.

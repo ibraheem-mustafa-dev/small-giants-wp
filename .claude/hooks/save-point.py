@@ -2,8 +2,8 @@
 """PostToolBatch hook: before the conversation is compacted, tell Claude to write what is unrecorded into the docs.
 
 Once the main conversation holds SAVE_AT tokens it adds a reminder to save decisions, findings and next steps in the
-plan (and LEDGER.md when the status changed), and repeats it every REPEAT tokens until this session has changed one of
-those files. Compaction starts it afresh. It reads the size from the transcript's last usage figures, because hook
+plan (and its "Where it stands" when the status changed), and repeats it every REPEAT tokens until this session has
+changed a plan. Compaction starts it afresh. It reads the size from the transcript's last usage figures, because hook
 input carries none. Helpers are skipped: their report is their record. Any error lets the work go on.
 
 SAVE_AT sits below the point where this project's sessions compact (about 366,000 tokens). After changing that point
@@ -21,7 +21,7 @@ SAVE_AT = int(os.environ.get("SGS_SAVE_POINT_TOKENS") or 300_000)
 REPEAT = 15_000
 CHUNK = 1 << 20
 MAX_TAIL = 16 << 20
-RECORD = re.compile(r"(?:^|[\\/\s\"'=])\.claude[\\/](?:LEDGER\.md|plans[\\/][^\s\"']+\.md)")
+RECORD = re.compile(r"(?:^|[\\/\s\"'=])\.claude[\\/]plans[\\/][^\s\"']+\.md")
 
 
 def context_tokens(transcript):
@@ -52,17 +52,16 @@ def context_tokens(transcript):
 
 
 def record_files(cwd):
-    """LEDGER.md and every plan, in each worktree of the repository."""
+    """Every plan, in each worktree of the repository."""
     out = subprocess.run(["git", "worktree", "list", "--porcelain"], cwd=cwd, capture_output=True, text=True, timeout=5).stdout
     for root in (line[9:] for line in out.splitlines() if line.startswith("worktree ")):
-        yield os.path.join(root, ".claude", "LEDGER.md")
         plans = os.path.join(root, ".claude", "plans")
         if os.path.isdir(plans):
             yield from (os.path.join(plans, name) for name in os.listdir(plans) if name.endswith(".md"))
 
 
 def saved(calls, since, cwd):
-    """Whether this batch wrote the plan or LEDGER.md: an edit of one, or a command naming one that left it changed."""
+    """Whether this batch wrote a plan: an edit of one, or a command naming one that left it changed."""
     for call in calls:
         given = call.get("tool_input") or {}
         if call.get("tool_name") in ("Edit", "Write") and RECORD.search(str(given.get("file_path", ""))):
@@ -104,9 +103,9 @@ def reminder(data, now):
         state = {"since": state.get("since", now), "at": tokens}
         text = (
             f"Save point: this conversation holds about {tokens // 1000}k tokens and will be compacted soon. Before the next piece of work, "
-            "write every decision, finding and next step that is not recorded yet into the plan this work belongs to (.claude/plans/), and update "
-            ".claude/LEDGER.md if the status changed. Include decisions Bean made in this conversation. Keep it short and replace stale text; "
-            "this is not a full /handoff. This reminder repeats until one of those files has changed."
+            "write every decision, finding and next step that is not recorded yet into the plan this work belongs to (.claude/plans/), and bring its "
+            "'Where it stands' up to date if the status changed. Include decisions Bean made in this conversation. Keep it short and replace stale text; "
+            "this is not a full /handoff. This reminder repeats until a plan has changed."
         )
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(state, fh)

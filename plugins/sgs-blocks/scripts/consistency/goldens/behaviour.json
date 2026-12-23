@@ -111,7 +111,7 @@
    "qualifiesWhen": {
     "colourState": "a row's required state set = ['normal'] + the states DECLARED on its element in block.json supports.sgs.elements.<el>.states — never parsed from attribute names",
     "hoverEffects": "a block renders a `:hover`/`:focus-visible` CSS rule or is in hover-effects.js's SCALE_SHADOW_DEFAULT_BLOCKS allow-list",
-    "openFinding": "5 blocks in the LEDGER's carried Open list have `:hover` with no `:focus-visible` — this predicate must classify all 5 as MISSING/VIOLATION under the colourState mechanism; not independently re-verified against the final predicate implementation this session, flagged for the executing detector to confirm."
+    "openFinding": "5 blocks known to have `:hover` with no `:focus-visible` — this predicate must classify all 5 as MISSING/VIOLATION under the colourState mechanism; not independently re-verified against the final predicate implementation this session, flagged for the executing detector to confirm."
    },
    "scope": {
     "eligible": "roster.json has no dedicated state surface for either mechanism — colourState scope: Spec 35 §6.5's 23-block query (attr_name LIKE '%Hover%' OR css_state IN (...)); hoverEffects scope: every block eligible for supports.sgs.enabledExtensions opt-in (potentially all 83, gated by opt-in not by capability)"

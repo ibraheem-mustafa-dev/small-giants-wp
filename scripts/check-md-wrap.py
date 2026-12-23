@@ -218,7 +218,7 @@ def self_test(old_unwrap=None):
             assert render(old_unwrap(src)) != render(src), f"MUST FAIL case passes under the old joiner: {src!r}"
         print(f"check-md-wrap self-test: all {len(MUST_FAIL_OLD)} MUST FAIL cases render differently under the old joiner")
     assert not same_text("a *b*", "a _b_"), "MUST FAIL: the safety check refuses any non-whitespace change"
-    assert not in_scope("sites/acme/handoff/README.md") and not in_scope(".claude/archive/x.md") and in_scope(".claude/LEDGER.md")
+    assert not in_scope("sites/acme/handoff/README.md") and not in_scope(".claude/archive/x.md") and in_scope(".claude/dev-setup.md")
     assert not in_scope("scripts/computed-route/tests/fixtures/x/README.md"), "fixtures are never rewritten"
     print("check-md-wrap self-test: OK")
     return 0

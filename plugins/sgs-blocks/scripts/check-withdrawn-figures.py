@@ -77,7 +77,7 @@ SHAPES = [
     (re.compile(r"(?:Measured: three codemod\s*\n?migrations did [^\n]*\n?"
                 r"|the block-by-block colour rollout\s*\n?)?"
                 r"took 33 blocks over 13 days and 25 correction commits\.", re.M), "B"),
-    # C + D were MISSED by the first census and survived in .claude/LEDGER.md --
+    # C + D were MISSED by the first census and survived in the project status file --
     # the repo's single living status doc -- while this gate reported clean.
     # A and B are anchored on SENTENCES. C and D are anchored on the FIGURE,
     # which is the thing that actually must not recur: prose gets reworded,

@@ -1,6 +1,6 @@
 # Ward End Eye Care: client design context
 
-**Status:** draft from Claude Design (`Ward End Eye Care - SGS Gap Handoff/`, live at https://mintcream-lyrebird-224487.hostingersite.com/); hand-built to client-ready on eye-care-test (https://darkcyan-grouse-898606.hostingersite.com). Current state and next steps: `.claude/LEDGER.md` Front F. Page and surface trees: `build/*.tree.json`.
+**Status:** draft from Claude Design (`Ward End Eye Care - SGS Gap Handoff/`, live at https://mintcream-lyrebird-224487.hostingersite.com/); hand-built to client-ready on eye-care-test (https://darkcyan-grouse-898606.hostingersite.com). This hand-built site has its own finishing stream. Page and surface trees: `build/*.tree.json`.
 
 Read before any work on this client. Framework rules are in the root `CLAUDE.md`; this file is only this business.
 

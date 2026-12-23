@@ -2,7 +2,7 @@
 
 ## What This Is
 
-A custom Gutenberg block library (WordPress plugin) that replaces Spectra Pro. Produces clean semantic markup that reads design tokens from the SGS Theme. Per-block status: query `python ~/.claude/skills/sgs-wp-engine/scripts/sgs-db.py` / `/wp-blocks`; live status: `.claude/LEDGER.md`.
+A custom Gutenberg block library (WordPress plugin) that replaces Spectra Pro. Produces clean semantic markup that reads design tokens from the SGS Theme. Per-block status: query `python ~/.claude/skills/sgs-wp-engine/scripts/sgs-db.py` / `/wp-blocks`; live work: `python scripts/where-we-are.py`.
 
 Full spec: `.claude/specs/02-SGS-BLOCKS.md` (blocks) + `.claude/specs/04-SGS-FORMS.md` (forms, incl. the form processing engine — DB table `{prefix}sgs_form_submissions`, REST namespace `sgs-forms/v1`, notification emails via `includes/mail/` `Sgs_Mailer` over `wp_mail()`; N8N is an optional automation hook).
 

@@ -10,7 +10,7 @@ last_verified: 2026-10-09
 
 # Small Giants Studio — WordPress Framework
 
-Current status, fronts and parked work: `.claude/LEDGER.md`.
+Current status: each live plan's "Where it stands" (`python scripts/where-we-are.py`). Parked work: the spec of its area.
 
 ---
 
@@ -145,7 +145,7 @@ No "it works on desktop but breaks on mobile" — mobile is the starting point.
 - **Deployment:** **`python plugins/sgs-blocks/scripts/build-deploy.py --target sandybrown`** — the ONE path for every target (ceremony/gates via `/wp-sgs-deploy`). It builds, gates on a dirty working tree, verifies fail-closed, and rotates a `.bak` for rollback. ⛔ **Not SFTP, and never a hand-rolled tar/`scp -r`/`ssh rm -rf`** — that recipe took two client sites down for ~2.5h on 2026-07-14 (D336).
 - **Per-client tokens:** `sites/<client>/theme-snapshot.json` → `push-theme-snapshot.py` (Spec 32 Part C), never a framework deploy.
 - **Local testing:** WordPress Playground or Local by Flywheel
-- **Targets, canary, page IDs, WP version:** `.claude/dev-setup.md` and `.claude/LEDGER.md` (query `wp core version` for the live value).
+- **Targets, canary, page IDs, WP version:** `.claude/dev-setup.md` (query `wp core version` for the live value).
 - **Automation:** N8N workflows (see `.claude/dev-setup.md` §N8N) for notifications, webhooks, scheduled tasks
 - **Updates:** theme/plugin updates are code changes deployed via `build-deploy.py`, not WordPress auto-updates.
 
@@ -179,4 +179,4 @@ Each component has its own spec document:
 6. [SGS Pop-ups](./07-SGS-POPUPS.md) — Conversion pop-up plugin (deferred)
 7. [SGS Chatbot](./08-SGS-CHATBOT.md) — Live chat and AI assistant (deferred)
 
-The full roster is [README.md](./README.md); live sequencing is `.claude/LEDGER.md`.
+The full roster is [README.md](./README.md); live sequencing is in the plans (`python scripts/where-we-are.py`).

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """programme-progress.py — burn-down reporter for the tier-object migration programme.
 
-WHY THIS EXISTS (LEDGER.md "COLOUR-GOLDEN / TOOLING TRACK", 2026-08-24, council
+WHY THIS EXISTS (colour-golden and tooling work, 2026-08-24, council
 finding #2): this repo runs 61 build gates and every one of them detects
 REGRESSION. Not one of them measures PROGRESS towards finishing the flat-scalar
 -> tier-object migration (`<prop>` / `<prop>Tablet` / `<prop>Mobile` -> one
@@ -29,7 +29,7 @@ session, not grepped): `css_property`/`css_layer`/`css_element`/`css_state`/
 during a cloning run. They are a completely SEPARATE mechanism from "has this
 attribute been migrated from a flat per-device trio to one tier object" — the
 tier-object migration programme's own `migrate-tier-object.py` docstring states
-plainly (LEDGER council finding #3, re-verified this session): "Every
+plainly (council finding #3): "Every
 migrate-*.py reads ZERO rows from the 3,166-row DB — they re-glob block.json."
 Empirically confirmed live this session: of the 306 `%Tablet`/`%Mobile` rows,
 only 23 have `css_tier` populated at all, and every one of those 23 ALSO has

@@ -40,7 +40,7 @@ Why:
 
 No official Google percentage exists for "small fraction of the screen"; any threshold adopted here is our design rule, not a citation.
 
-**Status:** deferred; needs a design gate before any build. The open item is tracked in `.claude/LEDGER.md`.
+**Status:** deferred; needs a design gate before any build.
 
 ### 1.2 FR-18-1 — Pin an authored block to a screen corner
 

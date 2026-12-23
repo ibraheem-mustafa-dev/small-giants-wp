@@ -8,7 +8,11 @@ date: 2026-09-26
 
 # Forms and choice flows: cloning-pipeline creation and analytics (parked)
 
-**Why this is separate:** Bean, 2026-09-26: these two items are not being built yet. Every other part of the form and choice-flow track is in `archive/2026-09-14-spec42-43-form-choiceflow-phase-plan.md`.
+## Where it stands
+
+- **Parked.** Trigger: a clone needs its forms or flows built as saved posts, or Bean asks for form analytics.
+
+**Why this is separate:** Bean, 2026-09-26: these two items are not being built yet. Every other part of the form and choice-flow track is built (Specs 42 and 43).
 
 ## 1. The cloning pipeline creates form and flow posts (Spec 42 FR-42-10, Spec 43 FR-43-14)
 - **Gap:** the Spec 48 computed route creates the saved `sgs_form` and `sgs_choice_flow` posts the page map names (`scripts/computed-route/site-build.mjs`, Spec 48 FR-48-55, built 2026-10-20), but each holds a placeholder: stage 3 (Spec 48 FR-48-19, Indus plan step 21) has yet to build the fields into the saved post and link the page's `sgs/form` to it, so a cloned draft's form or flow still lands as inline content. That breaches the rule that forms and flows live as saved posts.
@@ -23,4 +27,4 @@ date: 2026-09-26
 ## 3. An "any of" field condition (Spec 04)
 - **Gap:** a form field can be shown only by one condition operator at a time (`conditionalOperator`: equals, not equals, contains, greater than, is empty; several conditions are combined with "and"), so "show this field when the answer is Limited company or LLP" cannot be expressed. Found on the Indus trade application (Companies House number); the hand-built form works round it with "contains L".
 - **Needs:** an "any of" operator in `plugins/sgs-blocks/src/blocks/form/view.js::evaluateCondition`, every `form-field-*` block.json `conditionalOperator`, the editor control `FormAnswerConditionControl.js`, any PHP that validates the operator, and Spec 04's condition table; then the cloning route's `lib/fill-form-schema.mjs::conditionsFromSource` writes a list instead of refusing it.
-- **Not urgent:** cloning works without it (the field shows unconditionally); added 2026-11-24 from the clone investigation (`.claude/plans/2026-11-24-clone-root-fixes.md`).
+- **Not urgent:** cloning works without it (the field shows unconditionally); added 2026-11-24.

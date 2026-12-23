@@ -41,8 +41,8 @@ class SavePoint(unittest.TestCase):
         self.assertTrue(self.run_at(used(315_000)))
         self.assertIsNone(self.run_at(used(320_000)))
 
-    def test_an_edit_of_the_plan_or_ledger_ends_it(self):
-        for path in ("E:\\wt\\.claude\\plans\\a.md", "C:/repo/.claude/LEDGER.md"):
+    def test_an_edit_of_a_plan_ends_it(self):
+        for path in ("E:\\wt\\.claude\\plans\\a.md", "C:/repo/.claude/plans/b.md"):
             self.run_at(used(1000))
             self.run_at(used(300_000))
             self.assertIsNone(self.run_at(used(301_000), calls=[{"tool_name": "Edit", "tool_input": {"file_path": path}}]))
@@ -52,14 +52,14 @@ class SavePoint(unittest.TestCase):
         self.run_at(used(300_000))
         self.run_at(used(301_000), calls=[
             {"tool_name": "Edit", "tool_input": {"file_path": "/r/.claude/specs/48.md"}},
-            {"tool_name": "Read", "tool_input": {"file_path": "/r/.claude/LEDGER.md"}},
+            {"tool_name": "Read", "tool_input": {"file_path": "/r/.claude/plans/a.md"}},
         ])
         self.assertTrue(self.run_at(used(320_000)))
 
     def test_a_command_counts_only_when_the_file_changed(self):
-        record = os.path.join(self.dir.name, "LEDGER.md")
+        record = os.path.join(self.dir.name, "a.md")
         open(record, "w").close()
-        call = [{"tool_name": "Bash", "tool_input": {"command": "cat .claude/LEDGER.md"}}]
+        call = [{"tool_name": "Bash", "tool_input": {"command": "cat .claude/plans/a.md"}}]
         with mock.patch.object(hook, "record_files", lambda cwd: [record]):
             self.run_at(used(300_000), now=100.0)
             os.utime(record, (50, 50))

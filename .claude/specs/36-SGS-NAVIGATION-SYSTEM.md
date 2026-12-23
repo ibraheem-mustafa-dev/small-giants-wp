@@ -46,7 +46,7 @@ A set of blocks + a CPT that render a WordPress menu as a best-in-class navigati
 
 **FR numbers are stable identifiers, not a reading order.** FR-36-27 falls between FR-36-6 and FR-36-7; FR-36-24 between FR-36-8 and FR-36-9; FR-36-19…26 are grouped in §4. They are cited from live PHP/JS comments and other specs, so ⛔ **do NOT renumber**. Use this index instead.
 
-⛔ **Status lives on each FR, not in this index.** Every FR in this spec carries a one-line `Status:` (BUILT / PARTLY BUILT: what is missing / NOT BUILT) with its evidence in `path::symbol` form, directly under its heading (Part 14's FRs: §14.0a). `.claude/LEDGER.md` holds only short notes on work in progress. Do not cache a step count or percentage; re-verify the evidence before relying on a `Status:` line.
+⛔ **Status lives on each FR, not in this index.** Every FR in this spec carries a one-line `Status:` (BUILT / PARTLY BUILT: what is missing / NOT BUILT) with its evidence in `path::symbol` form, directly under its heading (Part 14's FRs: §14.0a). Do not cache a step count or percentage; re-verify the evidence before relying on a `Status:` line.
 
 | FR | § | Topic |
 |---|---|---|
@@ -650,7 +650,7 @@ Both hold identically under `showModal()` and `.show()`. `SGS_Container_Wrapper`
 
 ## 6a. Build order
 
-⛔ **Each FR records its own build status.** The `Status:` line under every FR heading names what is built and what is not, with the evidence as `path::symbol`; a status that cannot cite evidence is not written. A status line is a dated claim (this version was verified 2026-10-09): re-run its evidence before relying on it, and update the line in the same change that changes the code. `.claude/LEDGER.md` carries only short notes on work in progress.
+⛔ **Each FR records its own build status.** The `Status:` line under every FR heading names what is built and what is not, with the evidence as `path::symbol`; a status that cannot cite evidence is not written. A status line is a dated claim (this version was verified 2026-10-09): re-run its evidence before relying on it, and update the line in the same change that changes the code.
 
 **Specs 36+37 complete first; Spec 48's route then writes headers, footers and drawers through their block attributes.** FR-36-15 is blocked by nothing; FR-36-25 depends on FR-36-21/22/23; only the *branded* Indus header sliver of FR-36-18 waits for Spec 48. See Spec 37 §6.
 
@@ -785,7 +785,7 @@ Companions: Spec 35 (PART O control-type contract), Spec 35A (Part L control com
 
 ### 14.0a Build status
 
-Requirement-level status is BUILT unless named in §14.0a.3. Do not cache a step count or percentage here; each FR's status is recorded in this section (§14.0a.2 and §14.0a.3) and on the FR's own `Status:` line, and `.claude/LEDGER.md` holds only short notes on work in progress.
+Requirement-level status is BUILT unless named in §14.0a.3. Do not cache a step count or percentage here; each FR's status is recorded in this section (§14.0a.2 and §14.0a.3) and on the FR's own `Status:` line.
 
 #### 14.0a.1 The CSS is emitted by a set of PHP files, not by `render.php` alone
 
