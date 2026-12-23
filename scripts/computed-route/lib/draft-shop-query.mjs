@@ -5,18 +5,23 @@
 //     `filter_<slug>=<term slug>` (several choices of one facet add `query_type_<slug>=or`), a yes/no one the slug of its one term;
 //   - a number the draft's filter compares with the product's price: `max_price` or `min_price`;
 //   - a sort order the shop can offer (lib/template-piece-shop-sort.mjs::sortOptionsOf's orders): `orderby`;
+//   - words for the key the shop's heading falls back to (lib/draft-shop-heading.mjs): `sgs_heading=<their slug>`, the
+//     saved heading the built shop prints;
 //   - a value that is the state's own starting value sets nothing, and neither does a key the draft's filter never reads (a
 //     heading, an open menu).
 // A setting the filter reads that the site has no parameter for is named (`why`) and no query is made: an address that shows
 // more than the draft does is the wrong destination.
 import { catalogueSources } from './catalogue-source.mjs';
 import { testOf } from './catalogue-facets.mjs';
+import { headingOf } from './draft-shop-heading.mjs';
 import { isFn, keyName, subtree } from './intake-ast.mjs';
 import { orderFor } from './template-piece-shop-sort.mjs';
 import { productFieldsOf } from './template-pieces-context.mjs';
 
-// WooCommerce's taxonomy query keys (`?brands=`, `?categories=`, `?tags=`), written under the draft's own key.
-export const SHOP_FILTER_GROUPS = [ 'brands', 'categories', 'tags' ];
+// WooCommerce's taxonomy query keys (`?brands=`, `?categories=`, `?tags=`), written under the draft's own key, and the
+// taxonomy each filters.
+export const SHOP_GROUP_TAXONOMIES = { brands: 'product_brand', categories: 'product_cat', tags: 'product_tag' };
+export const SHOP_FILTER_GROUPS = Object.keys( SHOP_GROUP_TAXONOMIES );
 
 // WordPress's slug for a term name (sanitize_title: accents folded, entities and every character outside a-z 0-9 space _ - dropped,
 // runs of spaces and dashes one dash), the slug the catalogue builder's wp_set_object_terms gives a brand named so.
@@ -73,7 +78,8 @@ export function shopFacts( { folder, catalogue = null } ) {
 	const { sources } = catalogueSources( folder );
 	const fields = productFieldsOf( folder );
 	const order = ( key, value ) => sources.map( ( s ) => orderFor( s.idx, key, value, fields ) ).find( ( o ) => undefined !== o );
-	return { facets: catalogue?.facets || [], ...logicFacts( sources, fields.price ), order };
+	const facts = logicFacts( sources, fields.price );
+	return { facets: catalogue?.facets || [], ...facts, order, heading: headingOf( { folder, facts } ) };
 }
 
 // The values one item gives the handler's settings: Map( key -> values ), or { why } when the item holds no value for one.
@@ -101,6 +107,10 @@ export function shopQuery( set, item, facts = null ) {
 	for ( const [ key, all ] of by ) {
 		const values = all.filter( ( v ) => '' !== v && v !== facts?.defaults?.[ key ] && false !== v );
 		if ( ! values.length ) {
+			continue;
+		}
+		if ( facts?.heading?.key === key ) {
+			facts.heading.names.includes( values[ 0 ] ) && query.push( [ 'sgs_heading', termSlug( values[ 0 ] ) ] );
 			continue;
 		}
 		const facet = facts?.facets?.find( ( f ) => f.key === key );

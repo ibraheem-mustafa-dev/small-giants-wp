@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/draft-shop-heading.mjs",
+		"find": "filters.push( key );\n",
+		"replace": "",
+		"why": "the chain's filters are lost, so no heading is read"
+	},
+	{
+		"file": "lib/draft-shop-heading.mjs",
+		"find": "|| nameOf( first.object ) !== key ",
+		"replace": "",
+		"why": "a heading showing another filter's choice is taken as the rule"
+	},
+	{
+		"file": "lib/draft-shop-heading.mjs",
+		"find": "s.value !== start )",
+		"replace": "true )",
+		"why": "the starting word is saved as a second heading"
+	},
+	{
+		"file": "lib/draft-shop-query.mjs",
+		"find": "facts.heading.names.includes( values[ 0 ] ) && query.push( [ 'sgs_heading', termSlug( values[ 0 ] ) ] );",
+		"replace": "",
+		"why": "a link naming a heading opens the plain shop"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "const r = placeShopHeading( work, artefacts.heading, squash( h1.words ), artefacts.catalogue?.facets || [] );",
+		"replace": "const r = { placed: false, notes: [] };",
+		"why": "the built shop's heading never follows the filters"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "if ( 1 !== held.length || ",
+		"replace": "if ( ! held.length || ",
+		"why": "two headings holding the same words take the rule on the first"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "( facet ? `pa_${ facet.slug }` : null )",
+		"replace": "null",
+		"why": "an attribute filter never names the heading"
+	}
+]

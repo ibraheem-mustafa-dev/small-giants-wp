@@ -43,7 +43,8 @@ import { sortOptionsOf } from './template-piece-shop-sort.mjs';
 import { productFieldsOf } from './template-pieces-context.mjs';
 import { toggleFacet, toggleStatePhp } from './site-build-catalogue-toggle.mjs';
 import { loadCatalogue } from './catalogue-read.mjs';
-import { findBlock, holdsShopPanel, placeFilterSwitch, placeFilterToggle, placeShopSettings, SHOP_COPY } from './site-build-shop-blocks.mjs';
+import { findBlock, holdsShopPanel, placeFilterSwitch, placeFilterToggle, placeShopHeading, placeShopSettings, SHOP_COPY } from './site-build-shop-blocks.mjs';
+import { shopFacts } from './draft-shop-query.mjs';
 import { placeShopLayout } from './site-build-shop-layout.mjs';
 import { loadAddPress } from './draft-add-press.mjs';
 import { GRID_TIERS, PHONE, WIDE, firstRow, gridOf as gridRead } from './grid-track.mjs';
@@ -59,8 +60,8 @@ const styleOf = ( e, prop ) => new RegExp( `(?:^|;)\\s*${ prop }\\s*:\\s*([^;]+)
 const px = ( v ) => ( /^-?\d+(?:\.\d+)?px$/.test( String( v ?? '' ).trim() ) ? parseFloat( v ) : null );
 const AMOUNT = /[£$€]\s?(\d[\d,]*)(\.\d{1,2})?/g;
 
-// The shop surface's artefacts for a client: { entry, key, inventory, proposal, tree, source, catalogue } (each null when its
-// file is absent), or null when no surfaces.json entry builds the shop template.
+// The shop surface's artefacts for a client: { entry, key, inventory, proposal, tree, source, catalogue, heading } (each null when
+// its file or draft rule is absent), or null when no surfaces.json entry builds the shop template.
 export function readShopArtefacts( { repo, client } ) {
 	const build = path.join( repo, 'sites', client, 'build' );
 	const json = ( f ) => ( fs.existsSync( f ) ? JSON.parse( fs.readFileSync( f, 'utf8' ) ) : null );
@@ -72,6 +73,7 @@ export function readShopArtefacts( { repo, client } ) {
 	const entry = surfaces[ key ];
 	const folder = entry.draftDir ? path.resolve( repo, entry.draftDir ) : path.join( repo, 'sites', client, 'handoff' );
 	const draft = entry.draftIndex ? path.join( folder, entry.draftIndex ) : null;
+	const catalogue = loadCatalogue( repo, client );
 	return {
 		entry, key,
 		inventory: json( path.join( build, 'skeleton', `${ key }.inventory.json` ) ),
@@ -79,7 +81,8 @@ export function readShopArtefacts( { repo, client } ) {
 		tree: json( copyFile( build, 'archive-product' ) ) || ( entry.tree ? json( path.join( build, entry.tree ) ) : null ),
 		source: draft && fs.existsSync( draft ) ? fs.readFileSync( draft, 'utf8' ) : null,
 		productFields: productFieldsOf( folder ),
-		catalogue: loadCatalogue( repo, client ),
+		catalogue,
+		heading: fs.existsSync( folder ) ? shopFacts( { folder, catalogue } ).heading : null,
 		addPress: loadAddPress( build ),
 	};
 }
@@ -553,6 +556,13 @@ export function planShopBlocks( artefacts, tree, termSlug = '' ) {
 		// A toolbar button with no sort menu to sit beside keeps its row ahead of the layout, so the line reads where it landed.
 		const { block, class: toggle } = SHOP_COPY.button;
 		r.placed && lines.push( `filter button -> sgs/button with the class sgs-shop-filters__toggle, ahead of the ${ findBlock( work, block, `${ toggle }--toolbar` ) ? 'sort menu' : 'shop layout' }` );
+		notes.push( ...r.notes.map( ( n ) => `shop options: ${ n }` ) );
+	}
+	// A draft whose shop heading follows the filter state: the built heading takes the rule, found by the words the draft shows.
+	const h1 = artefacts.heading ? ev.index.elements.find( ( e ) => /^h[1-6]$/.test( e.tag ) && `{{ ${ artefacts.heading.binding } }}` === squash( e.srcOwnText ) ) : null;
+	if ( h1 ) {
+		const r = placeShopHeading( work, artefacts.heading, squash( h1.words ), artefacts.catalogue?.facets || [] );
+		r.placed && lines.push( `shop heading -> sgs/heading follows ${ artefacts.heading.filters.join( ', then ' ) }${ artefacts.heading.names.length ? `; saved headings: ${ artefacts.heading.names.join( ', ' ) }` : '' }` );
 		notes.push( ...r.notes.map( ( n ) => `shop options: ${ n }` ) );
 	}
 	const wanted = Object.fromEntries( Object.entries( decided.set ).filter( ( [ m ] ) => ! SITE_OPTIONS.includes( m ) && SWITCH_PLACE !== m ) );
