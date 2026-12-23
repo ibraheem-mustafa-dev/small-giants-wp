@@ -75,3 +75,24 @@ test( 'MUST FAIL: a page whose clock a harness drives is never watched', async (
 	assert.equal( await held.evaluate( () => typeof window.__sgsRest ), 'undefined' );
 	await held.close();
 } );
+
+test( 'MUST FAIL: a render sliced across message-port tasks, as React schedules one, is waited for', async () => {
+	// 30 slices of 8 ms, each posting the next, that show their result in the last one.
+	await page.evaluate( () => {
+		delete document.body.dataset.rendered;
+		const channel = new MessageChannel();
+		let slices = 30;
+		channel.port1.onmessage = () => {
+			const end = performance.now() + 8;
+			while ( performance.now() < end ) {}
+			if ( --slices ) {
+				channel.port2.postMessage( null );
+			} else {
+				document.body.dataset.rendered = 'y';
+			}
+		};
+		channel.port2.postMessage( null );
+	} );
+	await settleWork( page, 3000 );
+	assert.equal( await page.evaluate( () => document.body.dataset.rendered ), 'y' );
+} );

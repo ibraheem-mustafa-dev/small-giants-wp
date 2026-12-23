@@ -105,18 +105,22 @@ export function fireScript( [ finder, resolveSrc, types, handlerProps ] ) {
 
 // How long a handler may take to show its panel (a hover-intent timer runs 100 to 300 ms), in ms.
 export const PANEL_WAIT_MS = 600;
+const PANEL_CAP_MS = 5000;
 
 // After the enter event: waits for the work the event set off (lib/pending-work.mjs) and the element's own animations, then, while the event has shown nothing outside the handler's
-// element and the page still has work due (a timer that opens a panel late), up to PANEL_WAIT_MS, and lets the panel's own
-// entrance finish. Returns the count of elements shown outside the handler's element (fireScript's), which a read that opened a
-// panel finds above `base`.
-async function awaitPanel( page, args, base ) {
+// element and the page still has work due (a timer that opens a panel late) within PANEL_WAIT_MS of the event on the page's
+// own clock, and lets the panel's own entrance finish. The count is read once more after the last due work, however long the
+// reads themselves took on a busy machine (PANEL_CAP_MS at most). Returns the count of elements shown outside the handler's
+// element (fireScript's), which a read that opened a panel finds above `base`.
+export async function awaitPanel( page, args, base ) {
 	const start = Date.now();
+	const deadline = await page.evaluate( ( ms ) => ( window.__sgsWork ? performance.now() + ms : null ), PANEL_WAIT_MS );
+	const cap = null === deadline ? PANEL_WAIT_MS : PANEL_CAP_MS;
 	await settleWork( page, 120 );
 	let shown = await page.evaluate( fireScript, args );
-	while ( null !== base && null !== shown && shown <= base && Date.now() - start < PANEL_WAIT_MS ) {
+	while ( null !== base && null !== shown && shown <= base && Date.now() - start < cap ) {
 		// Whether work is due is read before the count, so a change the last of it made is counted.
-		const due = await workDue( page, PANEL_WAIT_MS - ( Date.now() - start ) );
+		const due = await workDue( page, PANEL_WAIT_MS - ( Date.now() - start ), deadline );
 		due && await page.waitForTimeout( 20 );
 		shown = await page.evaluate( fireScript, args );
 		if ( ! due ) {
