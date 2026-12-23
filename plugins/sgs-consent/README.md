@@ -13,6 +13,10 @@ It needs the free [WP Consent API](https://wordpress.org/plugins/wp-consent-api/
 - **Lets people change their mind.** Any link to `#cookie-settings` reopens the banner; a page with no such link gets one at the bottom. Withdrawing deletes the tracking cookies and reloads the page.
 - **Keeps a record of each yes** for 12 months: a random reference, the choice, the wording shown and the time, with no name, email or IP address. It downloads from the settings page. Someone who only rejects is not recorded.
 
+## Speed and search
+
+The banner adds about 1 KB of styles inside the page and two small scripts at its end, so nothing waits for it. It sits over the page and moves nothing, and `data-nosnippet` keeps its wording out of Google's results. On a copy of Mama's Munches the home page dropped from 1,078 KB to 732 KB against CookieYes's set-up, with the same Lighthouse score (about 90 on the copy, 98 on the live site). After a change to the banner, run Lighthouse with and without `--blocked-url-patterns="*sgs-consent*"`.
+
 ## Page caches
 
 Every visitor gets the same page, so a page cache can keep it; the choice is read in the browser. WooCommerce would otherwise print one visitor's order-tracking choice into a cached page and serve it to the next, so `Banner::order_attribution` makes the page always say no and the script turns tracking on for a visitor who accepted.
@@ -41,7 +45,7 @@ Do it on the client's test site first, then on the live one with their agreement
 | Small Giants Studio test site (`sgs-test`) | On since 2026-12-23, with no Google tag so test visits are not counted | Goes live with the site's move to WordPress, tag `GTM-TVZZV596` |
 | Eye Care test site (`eye-care-test`) | On since 2026-12-23, analytics only, no Google tag | Add the client's tag and privacy page before launch |
 | Indus test site (`indus-test`) | The same | The same |
-| Mama's Munches | CookieYes through Tag Manager; the switch is rehearsed on a copy with the live plugins | The steps above, on the live shop |
+| Mama's Munches (live) | On since 2026-12-23, analytics only, tag `GTM-WT3MJGK4`. CookieYes is paused in the container (version 5; version 4 is the undo) and GTM4WP's placement is Off | When Zainab's Google adverts start: tick Marketing, name Google Ads in the wording, and update the privacy policy |
 | Muslims in Construction | CookieYes through Tag Manager, container loaded by GTM4WP | Only when the site moves to the SGS theme; first check who can edit its container |
 
 ## Checks

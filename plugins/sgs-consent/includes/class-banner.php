@@ -199,7 +199,8 @@ JS;
 	}
 
 	/**
-	 * Loads the banner's script and styles.
+	 * Loads the banner's script at the end of the page and prints its styles into the page: they are about 1 KB
+	 * compressed, and as a file they would be one more thing the browser waits for before it draws anything.
 	 *
 	 * @return void
 	 */
@@ -207,7 +208,10 @@ JS;
 		if ( ! Settings::categories() ) {
 			return;
 		}
-		wp_enqueue_style( self::HANDLE, SGS_CONSENT_URL . 'assets/consent.css', array(), (string) filemtime( SGS_CONSENT_PATH . 'assets/consent.css' ) );
+		wp_register_style( self::HANDLE, false, array(), SGS_CONSENT_VERSION );
+		wp_enqueue_style( self::HANDLE );
+		$styles = (string) file_get_contents( SGS_CONSENT_PATH . 'assets/consent.css' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A file of this plugin.
+		wp_add_inline_style( self::HANDLE, (string) preg_replace( array( '#/\*.*?\*/#s', '/\s+/' ), array( '', ' ' ), $styles ) );
 		$pair = Colours::pair();
 		wp_add_inline_style( self::HANDLE, sprintf( '.sgs-consent{--sgs-consent-bg:%s;--sgs-consent-ink:%s}', $pair['background'], $pair['text'] ) );
 		wp_enqueue_script(
@@ -221,7 +225,8 @@ JS;
 
 	/**
 	 * Prints the banner, hidden until the script knows whether to ask. It sits at the top of the page so a keyboard
-	 * reaches it first; a theme without that hook gets it at the end.
+	 * reaches it first; a theme without that hook gets it at the end. `data-nosnippet` keeps its wording out of the text
+	 * Google shows for the page.
 	 *
 	 * @return void
 	 */
@@ -248,7 +253,7 @@ JS;
 				'accept' => __( 'Accept', 'sgs-consent' ),
 			);
 		?>
-<div class="sgs-consent" id="sgs-consent" role="region" aria-labelledby="sgs-consent-heading" tabindex="-1" hidden>
+<div class="sgs-consent" id="sgs-consent" data-nosnippet role="region" aria-labelledby="sgs-consent-heading" tabindex="-1" hidden>
 	<p class="sgs-consent__heading" id="sgs-consent-heading"><?php echo esc_html( $wording['heading'] ); ?></p>
 	<p class="sgs-consent__text">
 		<?php echo esc_html( implode( ' ', $wording['texts'] ) . ' ' . $wording['promise'] ); ?>
