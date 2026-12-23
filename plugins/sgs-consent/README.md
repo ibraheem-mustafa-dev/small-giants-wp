@@ -34,6 +34,14 @@ Do it on the client's test site first, then on the live one with their agreement
 6. Update the privacy policy. WordPress suggests wording under Settings, Privacy, Policy guide.
 7. Run the check below on the site, and on a shop place a test order.
 
+## Sites
+
+| Site | State | Next |
+|---|---|---|
+| Small Giants Studio test site (`sgs-test`) | On since 2026-12-23, with no Google tag so test visits are not counted | Goes live with the site's move to WordPress, tag `GTM-TVZZV596` |
+| Muslims in Construction | CookieYes through Tag Manager, container loaded by GTM4WP | The steps above, once Bean agrees; first check who can edit its container |
+| Mama's Munches | The same, plus Google for WooCommerce | Last, because it is a live shop. Its Google plugin says it waits for the marketing yes; prove that on a copy, and place a test order |
+
 ## Checks
 
 ```bash
