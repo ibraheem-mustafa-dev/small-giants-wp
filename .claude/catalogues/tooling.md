@@ -19,7 +19,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 2795 | repo-wide tooling (naming lint, site utilities) |
+| `scripts/` | 2798 | repo-wide tooling (naming lint, site utilities) |
 | `plugins/sgs-blocks/scripts/` | 1058 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
@@ -894,7 +894,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `setting-record/included-files.php` | script-call | Loaded before the offline runner (php -d auto_prepend_file=...) by the setting check's renderer (render.py::Renderer): when the render ends it writes… |
 | `setting-record/instances.py` | manifest+script-call | The renders an offline block check needs to see what every setting of one block changes. |
 | `setting-record/leaf_values.py` | script-call | Test values for the settings `instances.py` cannot value from a type and a name alone, read from the block's own code. |
-| `setting-record/loaded.py` | script-call+skill | Which files of src/shared a block's front end loads: what its browser verdicts depend on beyond its own folder. |
+| `setting-record/loaded.py` | manifest+script-call+skill | Which files of src/shared a block's front end loads: what its browser verdicts depend on beyond its own folder. |
 | `setting-record/proof.py` | manifest+script-call | Prove each placement the run found with the cascade, and decide its kind. |
 | `setting-record/removals.py` | script-call | The guard against a regeneration that silently drops placements (R248, 2026-12-16). |
 | `setting-record/render.py` | manifest+script-call+skill+test-import | Render a block offline through the plugin's own runner (scripts/qa/lib/render-css-harness.php), with a cache. |
@@ -1047,7 +1047,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1175 scripts
+#### `scripts/` — 1176 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1686,6 +1686,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/origin-pairs.mjs` | manifest+script-call | The walker pairs a skeleton's own draft identities give (lib/fill-config.mjs::walkerPairs; the config text is lib/pairs.mjs::configText's). One pair… |
 | `computed-route/lib/page-map-fresh.mjs` | script-call | Is a client's committed page map the one today's reader proposes? `intake.mjs --page-map <client>` (lib/intake-pagemap-regen.mjs) rebuilds… |
 | `computed-route/lib/page-map-names.mjs` | script-call | The page map's naming conventions, shared by intake (lib/intake-pagemap-surfaces.mjs writes them) and the site build |
+| `computed-route/lib/page-slots.mjs` | manifest+script-call | How many browser pages the reads of one run may hold open at once, shared by every process of the run: a sweep reads several surfaces in processes of… |
 | `computed-route/lib/paint-gate.mjs` | manifest+script-call | A run stops before it writes when a block its tree uses has no default look in the client's theme snapshot (its site look… |
 | `computed-route/lib/paint-state.mjs` | manifest+script-call | A block's paint states (the setting record's fixtures.json `paintStates`, drawn by the site look into its `paintStates`): ways the block renders… |
 | `computed-route/lib/pair-scope.mjs` | script-call | Twin containment: whether a hand pair's two elements hold the same words (scripts/computed-route/pairs.mjs). |
