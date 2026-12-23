@@ -62,10 +62,11 @@ export const ACTION_MS = 20000;
 
 // Waits `ms` on the page's own timer queue, not the caller's clock: a timer the page set a moment before (a script adding its
 // hover class after 100 ms) is due before this one, however long a busy machine makes the page take to run either. It then waits
-// for drawn frames (drawnFrames), so what a frame delivers has arrived too. A page whose timers do not run (a virtual clock
+// for drawn frames (drawnFrames), so what a frame delivers has arrived too; `frames` false leaves them out, and a zero dwell is
+// no wait at all. A page whose timers do not run (a virtual clock
 // installed, a page that is closing) is waited on by the caller's clock instead, after `2 * ms + 1500` ms, so this never waits
 // for ever.
-export async function pageDwell( page, ms ) {
+export async function pageDwell( page, ms, { frames = ms > 0 } = {} ) {
 	let ran = true;
 	if ( ms > 0 ) {
 		let timer;
@@ -74,7 +75,7 @@ export async function pageDwell( page, ms ) {
 		ran = await Promise.race( [ own.then( () => true ), guard ] );
 		clearTimeout( timer );
 	}
-	if ( ran ) {
+	if ( ran && frames ) {
 		await drawnFrames( page );
 	}
 }
@@ -163,9 +164,9 @@ export async function quietAfter( page, ceiling, { quiet = QUIET_MS } = {} ) {
 // Waits `floor` ms (scripts that start an animation late), then takes every CSS transition to its end (endTransitions),
 // those an ended one sets off included, and waits until no finite animation is left, up to `cap` ms: a read sees the page's
 // end state without a transition being played out. Returns { settled, waited, pending }.
-export async function settleAnimations( page, { floor = 300, cap = 6000, step = 50 } = {} ) {
+export async function settleAnimations( page, { floor = 300, cap = 6000, step = 50, frames } = {} ) {
 	const start = Date.now();
-	await pageDwell( page, floor );
+	await pageDwell( page, floor, { frames } );
 	for ( ;; ) {
 		if ( await page.evaluate( endTransitions ).catch( () => 0 ) && Date.now() - start < cap ) {
 			continue;
@@ -376,7 +377,8 @@ export async function forcedPseudo( cdp, page, finder, resolveSrc, states, read,
 	const force = ( own, above ) => Promise.all( ids.map( ( nodeId, i ) => cdp.send( 'CSS.forcePseudoState', { nodeId, forcedPseudoClasses: 0 === i ? own : above } ) ) );
 	await force( states, up );
 	try {
-		await settleAnimations( page, { floor: 30, cap: 3000 } );
+		// A forced state is style alone: no script hears of it and no frame delivers anything, so no frame is waited for.
+		await settleAnimations( page, { floor: 30, cap: 3000, frames: false } );
 		return await read();
 	} finally {
 		await force( [], [] );

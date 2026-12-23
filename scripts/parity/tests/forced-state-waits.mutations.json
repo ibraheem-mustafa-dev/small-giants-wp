@@ -1,0 +1,4 @@
+[
+	{ "why": "a forced state waits for drawn frames again", "file": "../parity/lib/devtools.mjs", "find": "cap: 3000, frames: false } );", "replace": "cap: 3000 } );" },
+	{ "why": "a zero dwell draws frames again", "file": "../parity/lib/devtools.mjs", "find": "{ frames = ms > 0 } = {}", "replace": "{ frames = true } = {}" }
+]
