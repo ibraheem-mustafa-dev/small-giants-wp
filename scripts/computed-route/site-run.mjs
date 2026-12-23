@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Phase 2 site run (Spec 48, plan 2026-10-23-cloning-tool-completion, Phase 2 step 4 and 5): every surface of one client
-// through inventory, skeleton propose, Fill, the build's dry run, the build, Solve, the applier, the shop look and the parity walk, with one status
+// through inventory, skeleton propose, Fill, the build, Solve, the applier, the shop look and the parity walk, with one status
 // line per surface. A failed surface is logged and the run goes on. Each draft file is served from a process of its own
 // (lib/draft.mjs::serveDraftApart), asked for as each stage that reads it starts and replaced if it has stopped (::draftServerPool), and surfaces are proposed on a thread of their own (lib/propose-apart.mjs), so neither stalls another surface's browser read; each page surface opens at
 // its hash route.
@@ -147,6 +147,7 @@ import { readToast } from './toast-read.mjs';
 import { ADD_PRESS, addPressDue, addPressStep, pageAddress, pressPages } from './lib/draft-add-press.mjs';
 import { loadSnapshot } from './lib/normalise.mjs';
 import { SOLVE, runPasses, solveNone, solveStagesProblem, solveSurface, solveWaves, wholeTree } from './lib/site-run-solve.mjs';
+import { checkBeforeParts } from './lib/site-run-build-check.mjs';
 import { launchSolve } from './lib/site-run-launch.mjs';
 import { rebaseDraftUrl, serveSurfaceDraft } from './lib/solve-draft.mjs';
 import { turnWaitIn, withBuildTurn } from './lib/build-turn.mjs';
@@ -908,9 +909,10 @@ async function siteRun( argv, openRecord ) {
 		}
 		const builder = builderArgs( entry, tree );
 		if ( ! await step( 'build', ( waits ) => exclusive( () => withBuildTurn( { site, label: `site-run-${ key }`, waits }, async () => {
-			await exec( 'dry', 'node', [ ...builder, '--dry-run' ] );
 			// A template's own parts (lib/template-frame.mjs::partsOf: the page's own top bar) are built first, as wp_template_part.
-			for ( const part of slug ? partsOf( ctx.filled ) : [] ) {
+			const parts = slug ? partsOf( ctx.filled ) : [];
+			await checkBeforeParts( { parts, builder, exec } );
+			for ( const part of parts ) {
 				await exec( 'build', 'node', [ ...builder.slice( 0, 5 ), '--tree', path.relative( REPO, writePart( build, part ) ), '--template-part', part.slug ] );
 			}
 			// A surface's own tree saves what it built for the run ledger's build rows (a template copy's tree is no surface's).
