@@ -695,6 +695,7 @@ return array(
 	'sgsShopHideDesktopHeading' => array( 'type' => 'boolean' ),
 	'sgsShopHideStickyTrigger' => array( 'type' => 'boolean' ),
 	'sgsShopHideToggleCount' => array( 'type' => 'boolean' ),
+	'sgsShopLineFilters' => array( 'type' => 'array' ),
 	'sgsShopListBoxBorderWidth' => array( 'type' => 'string' ),
 	'sgsShopListBoxSize' => array( 'type' => 'string' ),
 	'sgsShopListCountColour' => array( 'type' => 'string' ),

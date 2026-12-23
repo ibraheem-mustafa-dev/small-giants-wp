@@ -32,7 +32,7 @@ const STRINGS_FILE = path.join( ROOT, 'src', 'blocks', 'extensions', 'shop-setti
 const ROSTER_FILE = path.join( ROOT, 'src', 'blocks', 'extensions', 'extension-roster.json' );
 const MARK = '"gen": "shop-settings"';
 const TYPES = [ 'string', 'number', 'boolean', 'array', 'object' ];
-const CONTROLS = [ 'length-tier', 'gap-tier', 'count-tier', 'length', 'range', 'toggle', 'select', 'select-width', 'text', 'number', 'colour', 'options-list', 'taxonomy-list' ];
+const CONTROLS = [ 'length-tier', 'gap-tier', 'count-tier', 'length', 'range', 'toggle', 'select', 'select-width', 'text', 'number', 'colour', 'options-list', 'taxonomy-list', 'taxonomy-words' ];
 
 function readTable( file = TABLE_FILE ) {
 	return JSON.parse( fs.readFileSync( file, 'utf8' ) );

@@ -55,4 +55,5 @@ export const SHOP_SETTINGS_ATTRIBUTES = {
 	sgsShopHideToggleCount: { type: 'boolean' },
 	sgsShopHeadingFilters: { type: 'array' },
 	sgsShopHeadingNames: { type: 'array' },
+	sgsShopLineFilters: { type: 'array' },
 };

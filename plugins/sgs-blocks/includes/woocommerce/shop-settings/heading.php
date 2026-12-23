@@ -1,6 +1,7 @@
 <?php
 /**
- * A shop listing's heading follows what the shopper picked (sgs/heading's "Shop heading" settings, settings.json).
+ * A shop listing's heading, and the line of text beside it, follow what the shopper picked (the "Shop heading" settings of
+ * sgs/heading and sgs/label, settings.json).
  *
  * On the shop, a term's own page and a product search, a heading that holds either setting prints, in this order:
  *   1. the name of the one chosen term of the first filter in `sgsShopHeadingFilters` that has exactly one;
@@ -8,8 +9,14 @@
  *   3. its own words.
  * A filter's chosen terms come from the address parameter WooCommerce reads for that taxonomy (`?brands=`,
  * `?filter_<attribute>=`) and from the term page being viewed. Text from the address is never printed: only a term's own
- * name or saved words. The heading is an Interactivity API router region, so a product filter that navigates without a
- * reload replaces it with the new address's heading. A heading with neither setting is untouched.
+ * name or saved words.
+ *
+ * A line (sgs/label) holding `sgsShopLineFilters`, rows of `taxonomy` and `words`, shows the words of the first listed
+ * filter that has exactly one chosen term: the same rule that names the heading, when both hold the same filters in the
+ * same order. Empty words, or no such filter, keep the line's own words.
+ *
+ * Both blocks are Interactivity API router regions, so a product filter that navigates without a reload replaces them
+ * with the new address's words. A block with none of these settings is untouched.
  *
  * @package SGS\Blocks
  */
@@ -119,6 +126,32 @@ function sgs_shop_heading_reads_key( bool $mark = false ): bool {
 }
 
 /**
+ * Whether this request is a shop listing: the shop, a product search or a term's own page.
+ *
+ * @return bool
+ */
+function sgs_shop_heading_listing(): bool {
+	return function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() );
+}
+
+/**
+ * The first listed filter with exactly one chosen term.
+ *
+ * @param array<int, mixed> $taxonomies Taxonomy names, in order of priority.
+ * @return array{0: int, 1: string}|null Its place in the list and the chosen term's name, or null when no filter has one.
+ */
+function sgs_shop_heading_first( array $taxonomies ): ?array {
+	$params = sgs_shop_heading_params();
+	foreach ( $taxonomies as $place => $taxonomy ) {
+		$chosen = is_string( $taxonomy ) && '' !== $taxonomy ? sgs_shop_heading_chosen( $taxonomy, $params ) : array();
+		if ( 1 === count( $chosen ) ) {
+			return array( (int) $place, $chosen[0] );
+		}
+	}
+	return null;
+}
+
+/**
  * What a heading with a shop setting prints on a shop listing.
  *
  * @param array<string, mixed> $attributes The sgs/heading block's attributes.
@@ -128,22 +161,36 @@ function sgs_shop_heading_reads_key( bool $mark = false ): bool {
 function sgs_shop_heading( array $attributes ): ?string {
 	$filters = is_array( $attributes['sgsShopHeadingFilters'] ?? null ) ? $attributes['sgsShopHeadingFilters'] : array();
 	$rows    = is_array( $attributes['sgsShopHeadingNames'] ?? null ) ? $attributes['sgsShopHeadingNames'] : array();
-	$listing = function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() );
-	if ( ! $listing || ( ! $filters && ! $rows ) ) {
+	if ( ! sgs_shop_heading_listing() || ( ! $filters && ! $rows ) ) {
 		return null;
 	}
 	if ( $rows ) {
 		sgs_shop_heading_reads_key( true );
 	}
-	$params = sgs_shop_heading_params();
-	foreach ( $filters as $taxonomy ) {
-		$chosen = is_string( $taxonomy ) && '' !== $taxonomy ? sgs_shop_heading_chosen( $taxonomy, $params ) : array();
-		if ( 1 === count( $chosen ) ) {
-			// A term's name is stored entity-encoded; the block escapes what it prints.
-			return html_entity_decode( $chosen[0], ENT_QUOTES, 'UTF-8' );
-		}
+	$found = sgs_shop_heading_first( $filters );
+	// A term's name is stored entity-encoded; the block escapes what it prints.
+	return $found ? html_entity_decode( $found[1], ENT_QUOTES, 'UTF-8' ) : sgs_shop_heading_named( $rows );
+}
+
+/**
+ * What a line with the shop setting prints on a shop listing.
+ *
+ * @param array<string, mixed> $attributes The sgs/label block's attributes.
+ * @return string|null The words that replace the line's own ('' keeps them), or null when the line has no setting or this
+ *                     request is no shop listing.
+ */
+function sgs_shop_line( array $attributes ): ?string {
+	$rows = is_array( $attributes['sgsShopLineFilters'] ?? null ) ? array_values( $attributes['sgsShopLineFilters'] ) : array();
+	if ( ! $rows || ! sgs_shop_heading_listing() ) {
+		return null;
 	}
-	return sgs_shop_heading_named( $rows );
+	$found = sgs_shop_heading_first(
+		array_map(
+			static fn( $row ) => is_array( $row ) ? ( $row['taxonomy'] ?? '' ) : '',
+			$rows
+		)
+	);
+	return $found ? trim( (string) ( $rows[ $found[0] ]['words'] ?? '' ) ) : '';
 }
 
 /**

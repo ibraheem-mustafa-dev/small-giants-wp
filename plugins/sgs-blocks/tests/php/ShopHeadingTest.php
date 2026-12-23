@@ -2,7 +2,8 @@
 /**
  * A shop listing's heading follows what the shopper picked (includes/woocommerce/shop-settings/heading.php): the one term
  * of the first listed filter that has one, else the words saved under the address's `sgs_heading` key, else the heading's
- * own words. Each case renders the real sgs/heading.
+ * own words. A line of text (sgs/label) shows the words its list holds for the filter that named the heading, else its
+ * own. Each case renders the real block.
  *
  * Run with: php vendor/bin/phpunit --filter ShopHeadingTest
  *
@@ -44,6 +45,20 @@ final class ShopHeadingTest extends TestCase {
 		),
 	);
 
+	private const LINE = array(
+		'text'               => 'Shop',
+		'sgsShopLineFilters' => array(
+			array(
+				'taxonomy' => 'product_brand',
+				'words'    => 'Brand',
+			),
+			array(
+				'taxonomy' => 'pa_style',
+				'words'    => 'Shape',
+			),
+		),
+	);
+
 	/**
 	 * The heading rendered for one request.
 	 *
@@ -59,7 +74,7 @@ final class ShopHeadingTest extends TestCase {
 		putenv( 'SGS_SHOP_HEADING_CASE=' . json_encode( $request + array( 'listing' => true ), JSON_THROW_ON_ERROR ) );
 		try {
 			$command = escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( dirname( __DIR__, 2 ) . '/scripts/qa/lib/render-css-harness.php' )
-				. ' --slug sgs/heading --attrs-file ' . escapeshellarg( $attrs_file )
+				. ' --slug sgs/' . ( $request['block'] ?? 'heading' ) . ' --attrs-file ' . escapeshellarg( $attrs_file )
 				. ' --wc-attributes --taxonomies-file ' . escapeshellarg( $terms_file )
 				. ' --render-file ' . escapeshellarg( __DIR__ . '/stubs/shop-heading-render.php' ) . ' 2>&1';
 			$output  = (string) shell_exec( $command );
@@ -125,6 +140,65 @@ final class ShopHeadingTest extends TestCase {
 		$html = $this->heading( self::SETTING, array( 'listing' => false, 'get' => array( 'brands' => 'ray-ban' ) ) );
 		$this->assertSame( 'Sunglasses', $this->words( $html ) );
 		$this->assertStringNotContainsString( 'data-wp-router-region', $html );
+	}
+
+	private function line( array $attrs, array $request ): string {
+		return $this->heading( $attrs, $request + array( 'block' => 'label' ) );
+	}
+
+	private function line_words( string $html ): string {
+		$this->assertSame( 1, preg_match( '#<span\b[^>]*wp-block-sgs-label[^>]*>(.*?)</span>#s', $html, $found ), 'no line in: ' . $html );
+		return trim( $found[1] );
+	}
+
+	/**
+	 * @return array<string, array{0: array<string, mixed>, 1: string}>
+	 */
+	public static function line_requests(): array {
+		return array(
+			'nothing picked'          => array( array(), 'Shop' ),
+			'one brand'               => array( array( 'get' => array( 'brands' => 'ray-ban' ) ), 'Brand' ),
+			'two brands fall through' => array( array( 'get' => array( 'brands' => 'ray-ban,gucci' ) ), 'Shop' ),
+			'two brands, one shape'   => array( array( 'get' => array( 'brands' => 'ray-ban,gucci', 'filter_style' => 'aviator' ) ), 'Shape' ),
+			'a brand beats a shape'   => array( array( 'get' => array( 'filter_style' => 'aviator', 'brands' => 'gucci' ) ), 'Brand' ),
+			'a brand\'s own page'     => array( array( 'archive' => array( 'taxonomy' => 'product_brand', 'slug' => 'ray-ban' ) ), 'Brand' ),
+			'a named heading'         => array( array( 'get' => array( 'sgs_heading' => 'all-brands' ) ), 'Shop' ),
+		);
+	}
+
+	/**
+	 * @dataProvider line_requests
+	 * @param array<string, mixed> $request The request.
+	 * @param string               $words   The line's words.
+	 */
+	public function test_the_line_follows_the_filter_that_named_the_heading( array $request, string $words ): void {
+		$html = $this->line( self::LINE, $request );
+		$this->assertSame( $words, $this->line_words( $html ) );
+		$this->assertMatchesRegularExpression( '#data-wp-router-region="sgs-shop-line-sgs-lbl-[0-9a-f]{8}"#', $html, 'the line is replaced when a filter navigates without a reload' );
+		$this->assertStringContainsString( 'data-wp-interactive="sgs/shop-heading"', $html );
+	}
+
+	public function test_a_filter_with_no_words_keeps_the_lines_own_words_and_no_later_one_speaks(): void {
+		$attrs = self::LINE;
+		$attrs['sgsShopLineFilters'][0]['words'] = '';
+		$html = $this->line( $attrs, array( 'get' => array( 'brands' => 'gucci', 'filter_style' => 'aviator' ) ) );
+		$this->assertSame( 'Shop', $this->line_words( $html ) );
+	}
+
+	public function test_the_lines_saved_words_are_escaped(): void {
+		$attrs = self::LINE;
+		$attrs['sgsShopLineFilters'][0]['words'] = '<img src=x onerror=alert(1)>';
+		$html = $this->line( $attrs, array( 'get' => array( 'brands' => 'gucci' ) ) );
+		$this->assertSame( '&lt;img src=x onerror=alert(1)&gt;', $this->line_words( $html ) );
+	}
+
+	public function test_an_unset_line_and_a_line_away_from_the_shop_are_left_alone(): void {
+		$attrs = array( 'text' => 'Shop' );
+		$plain = $this->render_block( 'sgs/label', $attrs )['html'];
+		$this->assertSame( trim( $plain ), trim( $this->line( $attrs, array( 'get' => array( 'brands' => 'ray-ban' ) ) ) ) );
+		$away = $this->line( self::LINE, array( 'listing' => false, 'get' => array( 'brands' => 'ray-ban' ) ) );
+		$this->assertSame( 'Shop', $this->line_words( $away ) );
+		$this->assertStringNotContainsString( 'data-wp-router-region', $away );
 	}
 
 	public function test_an_address_naming_a_heading_is_canonicalised_without_it(): void {

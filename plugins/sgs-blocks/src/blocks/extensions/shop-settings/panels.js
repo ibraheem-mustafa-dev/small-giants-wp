@@ -276,8 +276,14 @@ function ShopSettingRow( { row, attributes, setAttributes } ) {
 				/>
 			);
 		case 'taxonomy-list':
+		case 'taxonomy-words':
 			return (
 				<TaxonomyListRow
+					wordsLabel={
+						'taxonomy-words' === row.control
+							? strings.wordsLabel
+							: undefined
+					}
 					label={ label }
 					help={ help }
 					rows={ Array.isArray( value ) ? value : [] }
@@ -394,25 +400,29 @@ function useProductTaxonomies() {
 }
 
 /**
- * An ordered list of product taxonomies, one select per row.
+ * An ordered list of product taxonomies, one select per row, each with a words field when `wordsLabel` is given.
  *
- * @param {Object}   props          Props.
- * @param {string}   props.label    Label.
- * @param {string}   props.help     Help line.
- * @param {string[]} props.rows     Stored taxonomy names, in order.
- * @param {Function} props.onChange Receives the next list.
+ * @param {Object}   props              Props.
+ * @param {string}   props.label        Label.
+ * @param {string}   props.help         Help line.
+ * @param {Array}    props.rows         Stored taxonomy names, or rows of `taxonomy` and `words`, in order.
+ * @param {Function} props.onChange     Receives the next list, in the shape it was given.
+ * @param {string}   [props.wordsLabel] Label of each row's words field; rows are objects when set.
  * @return {JSX.Element} The rows.
  */
-function TaxonomyListRow( { label, help, rows, onChange } ) {
+function TaxonomyListRow( { label, help, rows, onChange, wordsLabel } ) {
 	const options = useProductTaxonomies();
-	const unused = options.filter( ( o ) => ! rows.includes( o.value ) );
+	const taxonomies = wordsLabel ? rows.map( ( r ) => r.taxonomy ) : rows;
+	const unused = options.filter( ( o ) => ! taxonomies.includes( o.value ) );
+	const update = ( index, next ) =>
+		onChange( rows.map( ( row, i ) => ( i === index ? next : row ) ) );
 	return (
 		<fieldset className="sgs-shop-options-list">
 			<legend>{ label }</legend>
 			{ help && (
 				<p className="components-base-control__help">{ help }</p>
 			) }
-			{ rows.map( ( taxonomy, index ) => (
+			{ taxonomies.map( ( taxonomy, index ) => (
 				<div key={ taxonomy } className="sgs-shop-options-list__row">
 					<SelectControl
 						label={ sprintf(
@@ -429,15 +439,25 @@ function TaxonomyListRow( { label, help, rows, onChange } ) {
 							...options,
 						] }
 						onChange={ ( next ) =>
-							onChange(
-								rows.map( ( t, i ) =>
-									i === index ? next : t
-								)
+							update(
+								index,
+								wordsLabel
+									? { ...rows[ index ], taxonomy: next }
+									: next
 							)
 						}
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
 					/>
+					{ wordsLabel && (
+						<SgsFreeTextField
+							label={ wordsLabel }
+							value={ rows[ index ].words || '' }
+							onChange={ ( words ) =>
+								update( index, { ...rows[ index ], words } )
+							}
+						/>
+					) }
 					<Button
 						variant="tertiary"
 						isDestructive
@@ -452,7 +472,14 @@ function TaxonomyListRow( { label, help, rows, onChange } ) {
 			<Button
 				variant="secondary"
 				disabled={ ! unused.length }
-				onClick={ () => onChange( [ ...rows, unused[ 0 ].value ] ) }
+				onClick={ () =>
+					onChange( [
+						...rows,
+						wordsLabel
+							? { taxonomy: unused[ 0 ].value, words: '' }
+							: unused[ 0 ].value,
+					] )
+				}
 			>
 				{ __( 'Add a filter', 'sgs-blocks' ) }
 			</Button>

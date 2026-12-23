@@ -346,6 +346,14 @@
 			}
 		},
 		{
+			"id": "shopSettings-label",
+			"file": "shop-settings/attributes.generated.js",
+			"rule": { "mode": "named", "blocks": [ "sgs/label" ], "gen": "shop-settings" },
+			"attributes": {
+				"sgsShopLineFilters": { "type": "array", "role": "content" }
+			}
+		},
+		{
 			"id": "commerceLook",
 			"file": "commerce-look/attributes.js",
 			"rule": { "mode": "named", "blocks": [ "woocommerce/cart", "woocommerce/checkout" ], "seedRows": true },

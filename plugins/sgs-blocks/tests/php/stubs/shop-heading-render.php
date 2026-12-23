@@ -1,7 +1,8 @@
 <?php
 /**
- * sgs/heading's real render.php on a shop listing, for ShopHeadingTest: the render harness requires this file in its own
- * scope (--render-file). The case comes from the SGS_SHOP_HEADING_CASE environment variable: `listing` (the request is a
+ * A block's real render.php on a shop listing, for ShopHeadingTest: the render harness requires this file in its own
+ * scope (--render-file). The case comes from the SGS_SHOP_HEADING_CASE environment variable: `block` (`heading`, the
+ * default, or `label`), `listing` (the request is a
  * shop listing), `get` (the address's parameters), `archive` ({taxonomy, slug}: a term's own page), `canonical` (also run
  * the canonical printer and append what it prints).
  *
@@ -49,7 +50,7 @@ if ( ! function_exists( 'remove_query_arg' ) ) {
 	}
 }
 
-require dirname( __DIR__, 3 ) . '/src/blocks/heading/render.php';
+require dirname( __DIR__, 3 ) . '/src/blocks/' . ( 'label' === ( $sgs_case['block'] ?? '' ) ? 'label' : 'heading' ) . '/render.php';
 
 if ( ! empty( $sgs_case['canonical'] ) && function_exists( 'SGS\Blocks\sgs_shop_heading_canonical' ) ) {
 	\SGS\Blocks\sgs_shop_heading_canonical();

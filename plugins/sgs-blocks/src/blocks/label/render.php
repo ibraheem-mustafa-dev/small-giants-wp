@@ -503,9 +503,21 @@ if ( '' !== $preset_text_slug ) {
 	$root_classes[] = 'has-' . $preset_text_slug . '-color';
 }
 
-$wrapper_attrs = get_block_wrapper_attributes(
-	array( 'class' => implode( ' ', $root_classes ) )
-);
+$wrapper_args = array( 'class' => implode( ' ', $root_classes ) );
+
+// The shop's line beside its heading (Shop heading settings): on a shop listing it shows the words saved for the chosen
+// filter, and is a router region so a filter that navigates without a reload replaces it.
+if ( ! empty( $attributes['sgsShopLineFilters'] ) ) {
+	require_once dirname( __DIR__, 3 ) . '/includes/woocommerce/shop-settings/heading.php';
+	$sgs_shop_line_words = \SGS\Blocks\sgs_shop_line( $attributes );
+	if ( null !== $sgs_shop_line_words ) {
+		$wrapper_args['data-wp-interactive']   = 'sgs/shop-heading';
+		$wrapper_args['data-wp-router-region'] = 'sgs-shop-line-' . $uid;
+		$text                                  = '' === $sgs_shop_line_words ? $text : esc_html( $sgs_shop_line_words );
+	}
+}
+
+$wrapper_attrs = get_block_wrapper_attributes( $wrapper_args );
 
 if ( $scoped_css ) :
 	// wp_strip_all_tags (NOT esc_html) blocks a </style> breakout while leaving
