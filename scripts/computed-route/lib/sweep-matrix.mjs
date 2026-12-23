@@ -330,7 +330,7 @@ export function axisCounts( cells ) {
 // The short markdown summary of a matrix: the counts, the breakpoint list with SGS alignment and handling, the motion rows, the states, and every missing cell.
 export function matrixMarkdown( m ) {
 	const L = [];
-	L.push( `# Sweep matrix: ${ m.client } ${ m.group }`, '', `Surfaces: ${ m.surfaces.join( ', ' ) }. Widths: ${ m.widths.join( ', ' ) }. Site ${ m.site }. ${ m.generated }.`, '' );
+	L.push( `# Sweep matrix: ${ m.client } ${ m.group }`, '', ...( m.verdict ? [ `**${ m.verdict.line }**`, '' ] : [] ), `Surfaces: ${ m.surfaces.join( ', ' ) }. Widths: ${ m.widths.join( ', ' ) }. Site ${ m.site }. ${ m.generated }.`, '' );
 	m.reading && L.push( noticedMarkdown( m.reading ) );
 	L.push( '## Cells', '', '| Axis | Read | Not applicable | Missing |', '|---|---|---|---|' );
 	for ( const [ axis, c ] of Object.entries( axisCounts( m.cells ) ) ) {

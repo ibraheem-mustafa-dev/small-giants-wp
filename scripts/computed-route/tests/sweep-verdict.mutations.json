@@ -1,0 +1,10 @@
+[
+	{"file": "lib/sweep-verdict.mjs", "find": "const passed = ! open && ! missing;", "replace": "const passed = ! missing;", "why": "a difference no longer fails the check"},
+	{"file": "lib/sweep-verdict.mjs", "find": "const e = row.outside || row.technical ? null : acceptedSeen( entries, row );", "replace": "const e = acceptedSeen( entries, row ) ?? ( row.outside ? {} : null );", "why": "a row outside the surface is listed as accepted without a ruling"},
+	{"file": "lib/sweep-verdict.mjs", "find": "( ! e.widths || ( row.widths || [] ).every( ( w ) => e.widths.includes( w ) ) ) &&", "replace": "", "why": "an entry holds at widths it does not name"},
+	{"file": "lib/sweep-verdict.mjs", "find": "( 'rule' in ( e.expected ?? {} ) || String( e.expected?.value ) === String( row.live ) ) ) ?? null;", "replace": "true ) ?? null;", "why": "an entry holds whatever the clone shows"},
+	{"file": "lib/sweep-files.mjs", "find": "const keep = ( file ) => complete( file ) && setAside( file );", "replace": "const keep = () => false;", "why": "the finished result before a run is written over"},
+	{"file": "lib/sweep-files.mjs", "find": "fs.existsSync( as ) && fs.renameSync(", "replace": "false && fs.renameSync(", "why": "a second finished result writes over the first"},
+	{"file": "lib/apply-ledger.mjs", "find": "rows.filter( ( r ) => undefined === r.seen )", "replace": "rows", "why": "a seen entry reaches Apply's index"},
+	{"file": "tools/sweep-matrix.mjs", "find": "process.exit( argv.includes( '--check' ) && ! result.passed ? 1 : 0 );", "replace": "process.exit( 0 );", "why": "the check passes whatever it found"}
+]
