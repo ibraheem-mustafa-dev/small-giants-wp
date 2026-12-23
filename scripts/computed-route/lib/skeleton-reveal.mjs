@@ -12,7 +12,7 @@
 //     keys plus the change's. One level only: a nested state is never probed again, and at most MAX_NESTED are kept.
 // A state counts only when the root then holds an element (key, tag and text) the opening state does not. Every state is put
 // on with lib/intake-state.mjs::setDraftState, the same path the pairing and the applier use.
-import { settleAnimations } from '../../parity/lib/devtools.mjs';
+import { settleWork, watchWork } from './pending-work.mjs';
 import { setDraftState, reachDraftState, draftStateChanges, snapshotDraftState, restoreDraftState } from './intake-state.mjs';
 import { openStates, stateWays } from './state-openers.mjs';
 import { toggleStates, splitMerged, holdsAll, mergeRevealRecords, revealId } from './reveal-merge.mjs';
@@ -99,7 +99,8 @@ export async function probeToggles( { rootSelector, max, choices = false } ) {
 	if ( ! root ) {
 		return { error: `no element matches ${ rootSelector }` };
 	}
-	const wait = ( ms ) => new Promise( ( r ) => setTimeout( r, ms ) );
+	// A watched page (lib/pending-work.mjs::watchWork) is waited on only while the click may still change it, `ms` at the longest.
+	const wait = ( ms ) => ( window.__sgsRest ? window.__sgsRest( ms ) : new Promise( ( r ) => setTimeout( r, ms ) ) );
 	const ws = ( s ) => ( s || '' ).replace( /\s+/g, ' ' ).trim();
 	const logics = () => {
 		const out = [];
@@ -235,11 +236,12 @@ const grew = ( base, now ) => Object.keys( now ).some( ( s ) => ( now[ s ] || 0 
 // handoff's surfaces.json records. Returns [ { component, keys, covers?, merged?, source } ]; the page is back in its opening
 // state.
 export async function discoverReveals( page, { root, records = [], log = () => {}, reach = false, ready = null } ) {
+	await page.evaluate( watchWork );
 	const base = await page.evaluate( countSigs, root );
 	// After each state change the page settles and `ready` (when the caller gives one) runs: a root the draft draws again when its
 	// state changes (a modal that closes and opens) is marked again by the caller's own settle.
 	const settleSmall = async () => {
-		await settleAnimations( page, { floor: 400, cap: 2500 } );
+		await settleWork( page, 400, 2500 );
 		ready && await ready();
 	};
 	const states = [];
@@ -401,17 +403,18 @@ export async function readReveals( { page, states, read, base, log = () => {}, r
 		return base;
 	}
 	const reads = [];
+	await page.evaluate( watchWork );
 	await snapshotDraftState( page, SLOT );
 	for ( const st of states ) {
 		if ( ! await setDraftState( page, st ) ) {
 			log( `reveal ${ JSON.stringify( st.keys ) }: ${ st.component } is not mounted` );
 			continue;
 		}
-		await settleAnimations( page, { floor: 500, cap: 3000 } );
+		await settleWork( page, 500, 3000 );
 		ready && await ready();
 		reads.push( { reveal: { component: st.component, keys: st.keys }, records: await read(), ...( st.of ? { of: st.of } : {} ), ...( st.swap ? { swap: true } : {} ) } );
 		await restoreDraftState( page, SLOT );
-		await settleAnimations( page, { floor: 300, cap: 2000 } );
+		await settleWork( page, 300, 2000 );
 		ready && await ready();
 	}
 	return mergeRevealRecords( base, reads );
