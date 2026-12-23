@@ -9,7 +9,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { draftCacheKey, currentEntries, storeEntry, hashTree, codeHash, draftSideHash, cacheParts } from '../../parity/lib/draft-cache.mjs';
+import { draftCacheKey, currentEntries, storeEntry, hashTree, codeHash, draftSideHash, cacheParts, atOrigin } from '../../parity/lib/draft-cache.mjs';
 import { walkArgs, draftCacheFile } from '../lib/site-run-walk.mjs';
 
 const ROUTE = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..' );
@@ -111,6 +111,16 @@ test( 'a cache file kept across runs holds one entry per walk: storing a walk of
 	assert.deepEqual( cache, { [ other ]: 'old768', [ fresh ]: 'new1440' } );
 	assert.deepEqual( Object.keys( currentEntries( cache ) ).sort(), [ other, fresh ].sort() );
 	assert.deepEqual( storeEntry( { [ fresh ]: 'x' }, fresh, 'y' ), { [ fresh ]: 'y' }, 'the same key is overwritten' );
+} );
+
+test( 'MUST FAIL: a kept draft walk is read at this run\'s draft port, so its own pages are not read as outside links', () => {
+	const kept = { origin: 'http://127.0.0.1:5000', states: { rest: { links: [ { href: '#/apply', url: 'http://127.0.0.1:5000/#/apply' }, { href: 'x', url: 'https://outside.example/' } ] } } };
+	const links = ( entry ) => entry.states.rest.links.map( ( l ) => new URL( l.url ).origin );
+	assert.deepEqual( links( atOrigin( kept, 'http://127.0.0.1:61234' ) ), [ 'http://127.0.0.1:61234', 'https://outside.example' ] );
+	assert.equal( atOrigin( kept, 'http://127.0.0.1:61234' ).origin, 'http://127.0.0.1:61234' );
+	assert.equal( atOrigin( kept, 'http://127.0.0.1:5000' ), kept, 'the same port is read as it is' );
+	const src = fs.readFileSync( path.join( PARITY, 'draft-live-walk.mjs' ), 'utf8' );
+	assert.match( src, /const draft = cached\[ cacheKey\( width \) \] \? atOrigin\( cached\[ cacheKey\( width \) \], origins\.draft \) : \{ \.\.\.await walkSide\( browser, 'draft', width \), origin: origins\.draft \};/ );
 } );
 
 test( 'the walker reads the draft cache through the key parts and stores through storeEntry (the real walker file is hashed too)', () => {

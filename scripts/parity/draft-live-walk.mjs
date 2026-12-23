@@ -41,7 +41,7 @@ import { sampleEntrances, sampleRegion } from './lib/entrances.mjs';
 import { isAccepted } from './lib/compare.mjs';
 import { compareState } from './lib/compare-state.mjs';
 import { everyStateMap } from './lib/state-changes.mjs';
-import { draftCacheKey, currentEntries, storeEntry, cacheParts } from './lib/draft-cache.mjs';
+import { atOrigin, draftCacheKey, currentEntries, storeEntry, cacheParts } from './lib/draft-cache.mjs';
 import { writeReport, sideBySide } from './lib/report.mjs';
 import { clearCaptures, cachedShots, shotsExist } from './lib/captures.mjs';
 import { lintRun } from './lib/lint.mjs';
@@ -382,7 +382,7 @@ const walked = await widthLanes( widths, origins.live, async ( width ) => {
 	if ( cfg.notApplicable?.[ width ] ) {
 		return { width };
 	}
-	const draft = cached[ cacheKey( width ) ] || await walkSide( browser, 'draft', width );
+	const draft = cached[ cacheKey( width ) ] ? atOrigin( cached[ cacheKey( width ) ], origins.draft ) : { ...await walkSide( browser, 'draft', width ), origin: origins.draft };
 	if ( draftCache ) {
 		storeEntry( cached, cacheKey( width ), draft );
 		fs.mkdirSync( path.dirname( draftCache ), { recursive: true } );

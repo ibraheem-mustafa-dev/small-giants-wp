@@ -11,6 +11,9 @@ export const SNAPSHOT_VERSION = 4;
 // `configHash` (draftSideHash of the walker config). A change to any of them is a different key and the draft is walked afresh. Each is
 // null when the caller does not pass it (solve.mjs reuses a cache within one run, where none can change).
 export const draftCacheKey = ( { config, width, states = null, lean = false, self = false, draft = null, code = null, configHash = null } ) => JSON.stringify( { config, width, states, lean, self, snapshot: SNAPSHOT_VERSION, draft, code, configHash } );
+// A kept draft walk at this run's draft address: the draft server listens on a new port per run, and the walk holds absolute
+// addresses (link targets), which are compared with the draft's origin to tell the draft's own pages from an outside link.
+export const atOrigin = ( entry, origin ) => ( entry.origin && entry.origin !== origin ? JSON.parse( JSON.stringify( entry ).replaceAll( entry.origin, origin ) ) : entry );
 // The entries of a loaded cache file written under the current schema: an older entry is never read, and is not
 // written back either (a reader that takes a file's first entry, computed-route lib/trial-run.mjs::draftBoxes, then
 // reads the fresh walk).
