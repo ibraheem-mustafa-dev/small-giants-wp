@@ -24,6 +24,7 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/helpers-border-style.php';
+require_once __DIR__ . '/nav-menu-solid-css.php';
 
 if ( ! function_exists( 'sgs_nav_shared_submenu_link_css' ) ) {
 	/**
@@ -177,6 +178,10 @@ if ( ! function_exists( 'sgs_nav_shared_submenu_link_css' ) ) {
 				. 'font-weight:var(--sgs-nm-featured-weight, 600);'
 				. 'border-radius:var(--sgs-nm-featured-radius, 4px);'
 				. 'margin:4px 8px;}';
+			if ( sgs_nav_solid_scope( $attributes )['sub'] ) {
+				$css .= $uid_sel . ' .' . $bem_root . '__subitem--featured .' . $bem_root . '__sublink{'
+					. '--sgs-nm-solid:var(--sgs-nm-featured-colour, var(--wp--preset--color--text-inverse));}';
+			}
 		}
 
 		/*

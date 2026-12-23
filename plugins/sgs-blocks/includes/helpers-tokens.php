@@ -1261,12 +1261,46 @@ function sgs_text_colour_gradient_fallback_rule( string $selector, ?string $valu
 		return '';
 	}
 
-	$fallback_colour = 'inherit';
-	if ( preg_match( '/(#[0-9a-fA-F]{3,8}|rgba?\([^)]+\)|hsla?\([^)]+\)|var\(--wp--preset--color--[a-z0-9-]+\))/', $gradient, $stop_match ) ) {
-		$fallback_colour = $stop_match[1];
-	}
+	$fallback_colour = sgs_gradient_first_stop( $gradient );
+	$fallback_colour = '' !== $fallback_colour ? $fallback_colour : 'inherit';
 
 	return '@supports not ((background-clip:text) or (-webkit-background-clip:text)){' . $selector . '{background-image:none;color:' . esc_attr( $fallback_colour ) . ';}}';
+}
+
+/**
+ * The first colour stop of an already-validated gradient string.
+ *
+ * @param string $gradient A value that has passed sgs_css_gradient_value().
+ * @return string The stop as written (hex, rgb(), hsl() or a preset var()), or '' when none is written that way.
+ */
+function sgs_gradient_first_stop( string $gradient ): string {
+	return preg_match( '/(#[0-9a-fA-F]{3,8}|rgba?\([^)]+\)|hsla?\([^)]+\)|var\(--wp--preset--color--[a-z0-9-]+\))/', $gradient, $match ) ? $match[1] : '';
+}
+
+/**
+ * The one solid colour that stands for a text colour value, for the parts of an element that are not text.
+ *
+ * A text gradient paints through `color:transparent`, so an icon drawing with `currentColor` beside the
+ * words needs a colour of its own.
+ *
+ * @param string|null $value Flat colour or gradient, as handed to sgs_text_colour_decl().
+ * @param string|null $flat  The flat sibling of a gradient value; used in its place when set.
+ * @return string A CSS colour, or '' when there is none.
+ */
+function sgs_text_solid_colour( ?string $value, ?string $flat = '' ): string {
+	$value = trim( (string) $value );
+
+	if ( ! preg_match( '/^(repeating-)?(linear|radial|conic)-gradient\(/i', $value ) ) {
+		return '' === $value ? '' : sgs_colour_value( $value );
+	}
+
+	$gradient = sgs_css_gradient_value( $value );
+	if ( '' === $gradient ) {
+		return '';
+	}
+
+	$flat = trim( (string) $flat );
+	return '' !== $flat ? sgs_colour_value( $flat ) : esc_attr( sgs_gradient_first_stop( $gradient ) );
 }
 
 /**

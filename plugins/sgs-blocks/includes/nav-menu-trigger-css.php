@@ -79,11 +79,22 @@ if ( ! function_exists( 'sgs_nav_bar_menu_trigger_css' ) ) {
 			}
 			$css .= sgs_text_colour_gradient_fallback_rule( $burger_sel, $burger_colour_effective );
 		}
+		// A text gradient turns the button's `color` transparent, so its icon takes a solid colour of its own.
+		$burger_gradient_on = '' === $burger_sweep['base'] && '' !== sgs_css_gradient_value( $burger_colour_effective );
+		$burger_icon_sel    = ' :where(.sgs-nav-bar-menu__burger-icon)';
+		if ( $burger_gradient_on ) {
+			$burger_solid = sgs_text_solid_colour( $burger_colour_effective, $burger_colour );
+			$css         .= $uid_sel . $burger_icon_sel . '{color:' . $burger_solid . ';}';
+			$css         .= $uid_sel . ' :where(.sgs-nav-bar-menu__burger){border-color:' . $burger_solid . ';}';
+		}
 
 		if ( '' !== $burger_sweep['hover'] ) {
 			$css .= $burger_sweep['hover'];
 		} elseif ( 'none' !== $t_burger && '' !== $burger_colour_hover ) {
 			$css .= sgs_hover_state_rules( $burger_sel, 'color:' . sgs_colour_value( $burger_colour_hover ), ':focus-visible' );
+			if ( $burger_gradient_on ) {
+				$css .= sgs_hover_state_rules( $burger_sel, 'color:' . sgs_colour_value( $burger_colour_hover ), ':focus-visible', $burger_icon_sel );
+			}
 		}
 
 		/*

@@ -50,9 +50,10 @@ if ( ! function_exists( 'sgs_sibling_dim_css' ) ) {
 	 * @param string $item_sel   The item selector, relative to the list (a child).
 	 * @param string $paint_sel  The painted descendant of an item (e.g. ` .x__link`), or ''.
 	 * @param array  $attributes Block attributes (`siblingDimColour`, `siblingDimOpacity`).
+	 * @param string $extra_decl A further declaration that holds with the dim, or ''.
 	 * @return string CSS, or '' when neither dim value is set.
 	 */
-	function sgs_sibling_dim_css( string $list_sel, string $item_sel, string $paint_sel, array $attributes ): string {
+	function sgs_sibling_dim_css( string $list_sel, string $item_sel, string $paint_sel, array $attributes, string $extra_decl = '' ): string {
 		$decls = array();
 		// Flat colour or gradient (the text-gradient trio; a gradient wins).
 		$value     = sgs_resolve_text_colour_or_gradient(
@@ -70,7 +71,7 @@ if ( ! function_exists( 'sgs_sibling_dim_css' ) ) {
 		if ( empty( $decls ) ) {
 			return '';
 		}
-		$body = implode( ';', $decls );
+		$body = implode( ';', $decls ) . ( '' !== $extra_decl ? ';' . rtrim( $extra_decl, ';' ) : '' );
 
 		$hover_sel = $list_sel . ':has(> ' . $item_sel . ':hover) > ' . $item_sel . ':not(:hover)' . $paint_sel;
 		// One level of :has() only: a :has() nested in another is invalid and the browser drops the rule.

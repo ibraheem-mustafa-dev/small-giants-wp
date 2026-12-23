@@ -200,7 +200,12 @@ if ( ! function_exists( 'sgs_nav_drawer_menu_extras_css' ) ) {
 			$css .= $scope . ' .sgs-nav-drawer-menu__mega-body{--sgs-list-marker-colour:' . sgs_colour_value( $marker ) . ';}';
 		}
 
-		$css .= sgs_sibling_dim_css( $scope . ' .sgs-nav-drawer-menu__bar', '.sgs-nav-drawer-menu__item', ' .sgs-nav-drawer-menu__link', $attributes );
+		// A dimmed link's icons dim with it under a text gradient too (nav-menu-solid-css.php).
+		$dim_solid = sgs_nav_solid_decl(
+			sgs_nav_solid_scope( $attributes )['item'],
+			sgs_resolve_text_colour_or_gradient( (string) ( $attributes['siblingDimColour'] ?? '' ), (string) ( $attributes['siblingDimColourGradient'] ?? '' ) )
+		);
+		$css      .= sgs_sibling_dim_css( $scope . ' .sgs-nav-drawer-menu__bar', '.sgs-nav-drawer-menu__item', ' .sgs-nav-drawer-menu__link', $attributes, $dim_solid );
 		$css .= sgs_label_roll_css( $scope, ' .sgs-nav-drawer-menu__link', '', $attributes );
 
 		// G-11 (itemColourOpen), and parity with sgs/nav-bar-menu (badge/

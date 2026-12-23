@@ -85,9 +85,15 @@ if ( ! function_exists( 'sgs_nav_menu_caret_css' ) ) {
 			$box_sel            = $uid_sel . ' .' . $bem_root . '__box';
 			$submenu_root_sel   = $uid_sel . ' .' . $bem_root . '__submenu-root';
 			$mouse_caret_sel    = (string) ( $selectors['hover_mouse'] ?? $box_sel . ':hover .' . $bem_root . '__caret,' . $submenu_root_sel . ':hover .' . $bem_root . '__box .' . $bem_root . '__caret' );
-			$keyboard_caret_sel = (string) ( $selectors['hover_keyboard'] ?? $box_sel . ':is( :focus-visible, :has( :focus-visible ) ) .' . $bem_root . '__caret,' . $submenu_root_sel . ':is( :has( ul.' . $bem_root . '__submenu :focus-visible ), [data-sgs-nav-has-focus] ) .' . $bem_root . '__caret' );
+			// With `sgsFocusRests` the item's own focus keeps the resting arrow; a focus in its dropdown still holds it.
+			$rests              = sgs_focus_rests_active();
+			$held_caret_sel     = $submenu_root_sel . ':is( :has( ul.' . $bem_root . '__submenu :focus-visible ), [data-sgs-nav-has-focus] ) .' . $bem_root . '__caret';
+			$own_caret_sel      = $box_sel . ':is( :focus-visible, :has( :focus-visible ) ) .' . $bem_root . '__caret,';
+			$keyboard_caret_sel = isset( $selectors['hover_keyboard'] )
+				? ( $rests ? '' : (string) $selectors['hover_keyboard'] )
+				: ( $rests ? '' : $own_caret_sel ) . $held_caret_sel;
 			$css               .= sgs_hover_guarded_rule( $mouse_caret_sel, $decl );
-			$css               .= $keyboard_caret_sel . '{' . $decl . '}';
+			$css               .= '' !== $keyboard_caret_sel ? $keyboard_caret_sel . '{' . $decl . '}' : '';
 		}
 
 		// The bar's item magnet moves the label; the caret beside it takes the same pull (view.js passes it to the magnet as

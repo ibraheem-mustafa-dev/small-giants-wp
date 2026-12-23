@@ -14,6 +14,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/helpers-tiered-border.php';
 require_once __DIR__ . '/helpers-typography.php';
+require_once __DIR__ . '/nav-menu-solid-css.php';
 
 if ( ! function_exists( 'sgs_nav_drawer_menu_parity_css' ) ) {
 	/**
@@ -80,6 +81,8 @@ if ( ! function_exists( 'sgs_nav_drawer_menu_parity_css' ) ) {
 		$disabled_decl = sgs_text_colour_decl( (string) ( $attributes['itemDisabledColour'] ?? 'text-muted' ) );
 		if ( '' !== $disabled_decl ) {
 			$css .= $scope . ' .sgs-nav-drawer-menu__link[aria-disabled="true"],' . $scope . ' .sgs-nav-drawer-menu__sublink[aria-disabled="true"]{' . $disabled_decl . ';}';
+			$disabled_solid = sgs_nav_solid_decl( sgs_nav_solid_scope( $attributes )['item'], (string) ( $attributes['itemDisabledColour'] ?? 'text-muted' ) );
+			$css           .= '' !== $disabled_solid ? $scope . ' .sgs-nav-drawer-menu__link[aria-disabled="true"]{' . $disabled_solid . '}' : '';
 		}
 
 		// G-7 — trailing icon colour (block-level), font family (block-level) + size (per tier).

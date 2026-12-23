@@ -25,6 +25,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/nav-menu-solid-css.php';
+
 if ( ! function_exists( 'sgs_nav_shared_submenu_css' ) ) {
 	/**
 	 * Build the submenu/dropdown/burger/indicator/root-box half of the nav blocks'
@@ -773,6 +775,11 @@ if ( ! function_exists( 'sgs_nav_shared_submenu_css' ) ) {
 			}
 			$css .= sgs_text_colour_gradient_fallback_rule( $sublink_sel, $submenu_colour_effective );
 		}
+		// Under a sub-item text gradient each state publishes its solid colour for the marker (nav-menu-solid-css.php).
+		$solid_on = sgs_nav_solid_scope( $attributes )['sub'];
+		$solid    = static fn( string $value, string $flat = '' ): string => sgs_nav_solid_decl( $solid_on, $value, $flat );
+		$sub_rest = $solid( '' !== $sublink_sweep['base'] ? $submenu_colour : $submenu_colour_effective, $submenu_colour );
+		$css     .= '' !== $sub_rest ? $sublink_sel . '{' . $sub_rest . '}' : '';
 
 		/*
 		 * Current BEFORE Hover, and never guarded (FR-41-3 binding rule 3).
@@ -800,11 +807,14 @@ if ( ! function_exists( 'sgs_nav_shared_submenu_css' ) ) {
 		 */
 		$css .= $uid_sel . ' .' . $bem_root . '__sublink[aria-current="page"]{'
 			. 'color:var(--sgs-nm-submenu-current-colour, var(--wp--preset--color--text, currentColor));}';
+		$sub_current = $solid( '' !== $submenu_colour_current ? $submenu_colour_current : 'text' );
+		$css        .= '' !== $sub_current ? $uid_sel . ' .' . $bem_root . '__sublink[aria-current="page"]{' . $sub_current . '}' : '';
 
 		if ( '' !== $sublink_sweep['hover'] ) {
 			$css .= $sublink_sweep['hover'];
 		} elseif ( 'none' !== $t_sub_text && '' !== $submenu_colour_hover ) {
 			$css .= sgs_hover_state_rules( $sublink_sel, 'color:' . sgs_colour_value( $submenu_colour_hover ), ':focus-visible' );
+			$css .= sgs_hover_state_rules( $sublink_sel, $solid( $submenu_colour_hover ), ':focus-visible' );
 		}
 
 		// Submenu LINK background/border/typography-hover, in-drawer overrides,

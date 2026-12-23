@@ -20,6 +20,7 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/helpers-border-style.php';
 require_once __DIR__ . '/nav-menu-separators.php';
 require_once __DIR__ . '/nav-menu-item-states.php';
+require_once __DIR__ . '/nav-menu-solid-css.php';
 
 if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 	/**
@@ -153,7 +154,9 @@ if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 			// The band is the bottom edge, so it takes that side's colours.
 			$sweep_hovers  = sgs_border_colour_first( $attributes['itemBorderColourHover'] ?? null, 'bottom' );
 			$sweep_normals = sgs_border_colour_first( $attributes['itemBorderColour'] ?? null, 'bottom' );
-			$sweep_normal  = '' !== $sweep_normals['desktop'] ? $sweep_normals['desktop'] : 'currentColor';
+			// With a text gradient the item's `currentColor` is transparent, so the unset colour is the state's solid one.
+			$unset_colour  = sgs_nav_solid_scope( $attributes )['item'] ? 'var(--sgs-nm-solid, currentColor)' : 'currentColor';
+			$sweep_normal  = '' !== $sweep_normals['desktop'] ? $sweep_normals['desktop'] : $unset_colour;
 			$sweep_hover   = $sweep_hovers['desktop'];
 			/*
 			 * ⚠ A sweep with no bottom border width emits NOTHING — there is no line
@@ -368,7 +371,8 @@ if ( ! function_exists( 'sgs_nav_shared_featured_css' ) ) {
 	 * @return string CSS fragment (no wrapping <style> tag).
 	 */
 	function sgs_nav_shared_featured_css( array $attributes, string $uid_sel, string $bem_root ): string {
-		$css = '';
+		$css      = '';
+		$solid_on = sgs_nav_solid_scope( $attributes )['item'];
 
 		/*
 		 * Shape + motion come from ATTRIBUTES and theme TOKENS, never literals —
@@ -456,6 +460,8 @@ if ( ! function_exists( 'sgs_nav_shared_featured_css' ) ) {
 				. ( '' !== $featured_fg ? ';color:' . esc_attr( $featured_fg ) : '' )
 				. ';border-radius:' . esc_attr( $featured_radius['desktop'] ) . ';}';
 			$css .= $featured_words . '{font-weight:' . esc_attr( (string) $featured_weight ) . ';}';
+			$featured_solid = sgs_nav_solid_decl( $solid_on, (string) $featured_fg );
+			$css           .= '' !== $featured_solid ? $featured_sel . '{' . $featured_solid . '}' : '';
 			$css .= sgs_emit_tier_decls( $featured_sel, array_diff_key( sgs_tier_property_decls( array( 'border-radius' => $featured_radius ) ), array( 'desktop' => 1 ) ) );
 		} else {
 			$featured_colour_decl = sgs_text_colour_decl( $featured_colour_effective );
@@ -464,6 +470,8 @@ if ( ! function_exists( 'sgs_nav_shared_featured_css' ) ) {
 				$css .= $featured_words . '{font-weight:' . esc_attr( (string) $featured_weight ) . ';}';
 			}
 			$css .= sgs_text_colour_gradient_fallback_rule( $featured_sel, $featured_colour_effective );
+			$featured_solid = sgs_nav_solid_decl( $solid_on, (string) $featured_colour_effective, (string) $featured_colour );
+			$css           .= '' !== $featured_solid ? $featured_sel . '{' . $featured_solid . '}' : '';
 		}
 
 		/*
@@ -542,8 +550,10 @@ if ( ! function_exists( 'sgs_nav_shared_featured_css' ) ) {
 				$featured_bg_hover_decl . ( '' !== $featured_fg_h ? ';color:' . esc_attr( $featured_fg_h ) : '' ) . ';transition:background-color ' . $transition_fast . ',color ' . $transition_fast,
 				':focus-visible'
 			);
+			$css .= sgs_hover_state_rules( $featured_sel, sgs_nav_solid_decl( $solid_on, (string) $featured_fg_h ), ':focus-visible' );
 		} elseif ( '' !== $featured_fg_hover ) {
 			$css .= sgs_hover_state_rules( $featured_sel, 'color:' . sgs_colour_value( $featured_fg_hover ) . ';transition:color ' . $transition_fast, ':focus-visible' );
+			$css .= sgs_hover_state_rules( $featured_sel, sgs_nav_solid_decl( $solid_on, $featured_fg_hover ), ':focus-visible' );
 		}
 
 		// Featured pill SHAPE on hover — emitted only when it differs from the resting

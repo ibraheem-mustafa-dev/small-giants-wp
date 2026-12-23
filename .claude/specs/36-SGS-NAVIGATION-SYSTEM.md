@@ -865,7 +865,7 @@ The two menu blocks' inspectors, `block.json` manifests and rendered CSS; three 
 
 #### FR-41-1 — Every stateful control paints the item's BOX. Nothing targets the `<li>`.
 
-Each top-level item has one box, `.{bem_root}__box`: the link itself, or, where an arrow toggle sits beside the link, the wrapper round the two. **Text colour, background, border, line, padding, opacity and the hover animation apply to the box**; the words and the arrow take its colour (FR-41-13). `markCurrentPage` stamps `aria-current="page"` on the anchors, never on the `<li>` or a drawer ancestor, so a wrapper box reads it with `:has( > [aria-current] )`; `:focus-visible` binds on the link and toggle inside.
+Each top-level item has one box, `.{bem_root}__box`: the link itself, or, where an arrow toggle sits beside the link, the wrapper round the two. **Text colour, background, border, line, padding, opacity and the hover animation apply to the box**; the words and the arrow take its colour (FR-41-13). A text gradient turns `color` transparent, so while one is set every state also publishes a solid colour (the state's flat colour, else the gradient's first stop) that paints the parts that are not text: the arrow, an SVG ornament, trailing icon or sub-item marker, and a border with no colour of its own (`plugins/sgs-blocks/includes/nav-menu-solid-css.php`). Under `sgsFocusRests` the arrow keeps its resting look on the item's own focus, as the words do. `markCurrentPage` stamps `aria-current="page"` on the anchors, never on the `<li>` or a drawer ancestor, so a wrapper box reads it with `:has( > [aria-current] )`; `:focus-visible` binds on the link and toggle inside.
 
 DOM shape (each block calls its own emitter in `plugins/sgs-blocks/includes/nav-menu-markup.php`):
 

@@ -29,6 +29,7 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/nav-menu-item-padding-css.php';
 require_once __DIR__ . '/nav-menu-item-transition-css.php';
 require_once __DIR__ . '/nav-menu-item-states.php';
+require_once __DIR__ . '/nav-menu-solid-css.php';
 
 if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 	/**
@@ -62,6 +63,10 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 	$pointed = sgs_nav_item_pointed_states();
 	$words   = array( 'words' => $bem_root );
 	$tail    = array( 'tail' => true );
+
+	// With a text gradient on an item, each state also publishes its solid colour for the icons (nav-menu-solid-css.php).
+	$solid_on = sgs_nav_solid_scope( $attributes )['item'];
+	$solid    = static fn( string $value, string $flat = '' ): string => sgs_nav_solid_decl( $solid_on, $value, $flat );
 
 	// ⛔ The RESOLVED treatment, never the stored attribute. render.php resolves
 	// it once (sgs_nav_shared_resolved_treatments()) immediately after the
@@ -182,9 +187,12 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 			$css .= $uid_sel . '{' . $nav_colour_decl . ';}';
 		}
 		$css .= sgs_text_colour_gradient_fallback_rule( $uid_sel, $nav_colour_effective );
+		$nav_solid = $solid( $nav_colour_effective, $nav_colour );
+		$css      .= '' !== $nav_solid ? $uid_sel . '{' . $nav_solid . '}' : '';
 	}
 	if ( '' !== ( $attributes['navColourHover'] ?? '' ) ) {
 		$css .= sgs_hover_state_rules( "{$uid_sel}", "color:" . sgs_colour_value( $attributes['navColourHover'] ), ':focus-visible' );
+		$css .= sgs_hover_state_rules( $uid_sel, $solid( (string) $attributes['navColourHover'] ), ':focus-visible' );
 	}
 	
 	// 4b. Item colours (resting). Base is `inherit` in style.css; an unset slug
@@ -363,11 +371,14 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 		}
 		$css .= sgs_text_colour_gradient_fallback_rule( $link_sel, $item_colour_effective );
 	}
+	// A sweep paints its own resting words, so the flat colour is the only one in play under it.
+	$css .= sgs_nav_item_state_rule( $states, array( 'rest' ), $solid( '' !== $item_text_sweep['base'] ? $item_colour : $item_colour_effective, $item_colour ), $tail );
 
 	// ⛔ Current BEFORE Hover, and never guarded — it is not pointer-dependent. The item of a page under it (a dropdown
 	// child, a link in its panel) shows the same Current look.
 	if ( '' !== $item_colour_current ) {
 		$css .= sgs_nav_item_state_rule( $states, array( 'current', 'parent' ), 'color:' . sgs_colour_value( $item_colour_current ) . ';', $tail );
+		$css .= sgs_nav_item_state_rule( $states, array( 'current', 'parent' ), $solid( $item_colour_current ), $tail );
 	}
 
 	// G-13 itemHoverScope: the sweep's BASE half (resting appearance) stays on
@@ -389,6 +400,7 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 		// The words hold the swept state wherever the item holds its hover, and the arrow takes the hover colour.
 		$css .= sgs_nav_item_state_rule( $states, $pointed, 'background-position:0 0;', $words );
 		$css .= sgs_nav_item_state_rule( $states, $pointed, 'color:' . $item_sweep_hover . ';', $tail );
+		$css .= sgs_nav_item_state_rule( $states, $pointed, $solid( $item_colour_hover ), $tail );
 	} elseif ( 'none' !== $t_text && '' !== $item_colour_hover_effective ) {
 		// itemColourHoverGradient: sgs_text_colour_decl() detects a gradient function on its own and swaps in the
 		// background-clip:text declaration set; a flat colour resolves via `color:`. Guarded on a non-empty decl (an
@@ -400,6 +412,8 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 				$link_hover_sel . ':hover' . ( sgs_focus_rests_active() ? '' : ',' . $link_hover_sel . ':focus-visible' ),
 				$item_colour_hover_effective
 			);
+			// Under a hover gradient the icons take the client's own flat hover colour, not the built-in default.
+			$css .= sgs_nav_item_state_rule( $states, $pointed, $solid( $item_colour_hover_effective, (string) ( $attributes['itemColourHover'] ?? '' ) ), $tail );
 		}
 	}
 
@@ -408,6 +422,7 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 	$item_colour_open = (string) ( $attributes['itemColourOpen'] ?? '' );
 	if ( '' !== sgs_colour_value( $item_colour_open ) ) {
 		$css .= sgs_nav_item_state_rule( $states, array( 'open' ), 'color:' . sgs_colour_value( $item_colour_open ) . ';' );
+		$css .= sgs_nav_item_state_rule( $states, array( 'open' ), $solid( $item_colour_open ) );
 	}
 
 	// FR-41-6 — the Current-state weight, under the NEVER-LIGHTER rule. An
@@ -566,6 +581,8 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 	// Featured items (LABEL/PILL forms + republished custom properties + Hover
 	// state) — emitted by the same module.
 	$css .= sgs_nav_shared_featured_css( $attributes, $uid_sel, $bem_root );
+
+	$css .= sgs_nav_solid_paint_css( $attributes, $uid_sel, $bem_root );
 
 		return $css;
 	}

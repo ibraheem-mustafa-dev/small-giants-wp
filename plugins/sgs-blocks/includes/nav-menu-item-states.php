@@ -68,7 +68,8 @@ if ( ! function_exists( 'sgs_nav_item_states' ) ) {
 				$uid_sel . ' ' . $b . 'accordion-row' . $cond . ' > ' . $b . 'accordion > ' . $b . 'box',
 			);
 			$tail  = static fn( string $cond ): array => array( $uid_sel . ' ' . $b . 'accordion-row' . $cond . $summary );
-			$keys  = ':where(:has(ul' . $b . 'submenu :focus-visible), :has(' . $b . 'accordion-summary:focus-visible))';
+			// The arrow holds the row while keyboard focus is on it, unless focus rests (`sgsFocusRests`).
+			$keys  = ':where(:has(ul' . $b . 'submenu :focus-visible)' . ( $rests ? '' : ', :has(' . $b . 'accordion-summary:focus-visible)' ) . ')';
 			$on    = ':where(:has(> ' . $b . 'box:focus-visible))';
 			$child = ':where(' . $current . ')';
 
