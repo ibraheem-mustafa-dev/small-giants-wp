@@ -86,13 +86,17 @@ def test_a_variant_extractor_failure_stops_the_reseed(planted, tmp_path):
     assert update._extract_variation_attribute_values(tmp_path) is None  # no variations.js: nothing to extract, nothing to fail
 
 
-def test_a_roster_that_was_not_rebuilt_stops_stage_12_before_any_scanner_reads_it(planted, monkeypatch):
-    monkeypatch.setattr(update, "SCANNER_TIMEOUT_S", 1)
-    scanners = [("consistency/build-roster.py", "build-roster", []), ("check-no-core-blocks.py", "no-core-blocks", [])]
+def test_a_roster_that_was_not_rebuilt_stops_the_reseed(planted, monkeypatch):
+    monkeypatch.setattr(update, "ROSTER_TIMEOUT_S", 1)
+    planted_run = update.subprocess.run
+
+    def roster_only(command, **kwargs):  # the role map before it is left out: only the roster child is planted
+        return planted_run(command, **kwargs) if "build-roster" in str(command[-1]) else subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr(update.subprocess, "run", roster_only)
     with pytest.raises(SystemExit) as stop:
-        update._prerun_scanners(update.REPO_ROOT / "plugins" / "sgs-blocks" / "scripts", scanners)
+        update.stage_12_regenerate_roster()
     assert "build-roster" in str(stop.value.code) and "roster.json" in str(stop.value.code)
-    assert planted["started"] == 1, "a scanner started after the roster failed"
 
 
 def test_the_standalone_rebuild_seeders_list_every_gap_then_stop(planted, tmp_path, monkeypatch, capsys):
