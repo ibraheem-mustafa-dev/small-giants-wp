@@ -1,0 +1,14 @@
+[
+	{"file": "lib/setting-holds.mjs", "find": "return undefined !== saved && sameAsSaved( { prop, saved, css, unit: heldAtWidth( attributes?.[ `${ r.setting }Unit` ], Number( w ) ) ?? '', snapshot } );", "replace": "return undefined !== saved;", "why": "a setting holding another value would swallow the draft's rule"},
+	{"file": "lib/setting-holds.mjs", "find": "\tif ( ! part || ! widths.length ) {", "replace": "\tif ( ! part || ! widths.length || true ) {", "why": "no setting would hold anything, so the duplicates come back"},
+	{"file": "lib/setting-holds.mjs", "find": "return slug === theirs[ 2 ];", "replace": "return false;", "why": "a palette token in a rule would never match the setting"},
+	{"file": "lib/setting-holds.mjs", "find": "const own = bare && ( unit || /px$/.test( String( css ) ) ) ? `${ saved }${ unit || 'px' }` : saved;", "replace": "const own = saved;", "why": "a bare number would never be its px value"},
+	{"file": "lib/setting-holds.mjs", "find": "unit || 'px' }` : saved;", "replace": "'px' }` : saved;", "why": "a number in percent would read as px"},
+	{"file": "lib/setting-holds.mjs", "find": "return !! size && sameCanonical( prop, `${ size.px }px`, css );", "replace": "return false;", "why": "a spacing token would never be its px value"},
+	{"file": "lib/setting-holds.mjs", "find": "return /(?:^|[\\s>+~])(?:\\.[\\w-]+)*\\.([\\w-]+)$/.exec( text )?.[ 1 ] ?? null;", "replace": "return /\\.([\\w-]+)/.exec( text )?.[ 1 ] ?? null;", "why": "a pseudo-element or one copy would read as the part"},
+	{"file": "lib/fill-residual-css.mjs", "find": "const holder = state ? null : settingHolding(", "replace": "const holder = state || true ? null : settingHolding(", "why": "the last style pass would state held values again"},
+	{"file": "lib/fill-part-css.mjs", "find": "if ( owner ) {", "replace": "if ( false && owner ) {", "why": "a look beyond the settings would state a held value again"},
+	{"file": "lib/fill-part-layout.mjs", "find": "\tleaveHeld( { layout, css, held: margins } );\n", "replace": "", "why": "the arrangement's margin reset would cancel the held margin"},
+	{"file": "lib/fill-part-layout.mjs", "find": "const parts = withMargins( drawnParts, margins, w );", "replace": "const parts = drawnParts;", "why": "the held margin would be stated a second time as space"},
+	{"file": "lib/fill-part-layout.mjs", "find": "SIDE_KEYS.filter( ( s ) => undefined === sides[ s ]?.[ w ] )", "replace": "SIDE_KEYS.filter( () => false )", "why": "the sides no setting holds would lose their reset"}
+]
