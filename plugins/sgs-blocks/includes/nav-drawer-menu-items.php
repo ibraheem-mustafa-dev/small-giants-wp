@@ -277,7 +277,12 @@ if ( ! function_exists( 'sgs_nav_drawer_menu_accordion_html' ) ) {
 		// sprintf ARGUMENT (%7$s) it is inert; concatenated into the format
 		// string it would be re-parsed for placeholders.
 		if ( $row_toggle ) {
-			$summary_html = '<summary class="' . esc_attr( $summary_class ) . '">' . $summary_label . $caret_html . '</summary>';
+			// A parent with a page stands for it: view.js marks the row current on that page. An address with a query is
+			// left out, as a summary has no query of its own to compare.
+			$path_attr    = $has_url && ! $is_disabled && null === wp_parse_url( $item['url'], PHP_URL_QUERY )
+				? ' data-sgs-nav-path="' . esc_attr( wp_parse_url( $item['url'], PHP_URL_PATH ) ?? '' ) . '"'
+				: '';
+			$summary_html = '<summary class="' . esc_attr( $summary_class ) . '"' . $path_attr . '>' . $summary_label . $caret_html . '</summary>';
 		} else {
 			/* translators: %s is the parent menu item's label. */
 			$aria_label   = esc_attr( sprintf( __( 'Show submenu for %s', 'sgs-blocks' ), $label ) );

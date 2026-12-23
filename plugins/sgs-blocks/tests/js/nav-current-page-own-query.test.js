@@ -82,6 +82,33 @@ describe.each( Object.entries( visitors ) )( 'a link is current only when its ow
 	} );
 } );
 
+describe( 'a drawer row that only toggles stands for its own page', () => {
+	const ROW = ( id, path ) => `<li><div class="sgs-nav-drawer-menu__accordion-row"><details><summary id="${ id }" class="sgs-nav-drawer-menu__accordion-summary sgs-nav-drawer-menu__link sgs-nav-drawer-menu__accordion-summary--row" data-sgs-nav-path="${ path }">${ id }</summary></details></div></li>`;
+	const MEGA = `<li><div class="sgs-nav-drawer-menu__accordion-row" id="trade"><details><summary>Trade</summary><div class="sgs-nav-drawer-menu__mega-body"><a href="/about/">About us</a></div></details></div></li>`;
+
+	const open = ( url ) => {
+		jest.resetModules();
+		document.body.innerHTML = `<nav class="wp-block-sgs-nav-drawer-menu"><ul>${ ROW( 'about', '/about/' ) }${ ROW( 'brands', '/brands/' ) }${ MEGA }</ul></nav>`;
+		window.history.pushState( {}, '', url );
+		require( '../../src/blocks/nav-drawer-menu/view.js' );
+		return [ 'about', 'brands' ].map( ( id ) => document.getElementById( id ).getAttribute( 'aria-current' ) );
+	};
+
+	it( 'marks the row on its own page', () => {
+		expect( open( '/about/' ) ).toEqual( [ 'page', null ] );
+		expect( open( '/brands/' ) ).toEqual( [ null, 'page' ] );
+	} );
+
+	it( 'marks no row as the page itself on a child page', () => {
+		expect( open( '/about/our-story/' ) ).toEqual( [ null, null ] );
+	} );
+
+	it( 'keeps another item\'s panel from claiming a page that is a row of its own', () => {
+		open( '/about/' );
+		expect( document.getElementById( 'trade' ).hasAttribute( 'data-sgs-nav-has-current' ) ).toBe( false );
+	} );
+} );
+
 describe( 'the shared helper the mega panel links use', () => {
 	const { panelLinkIsCurrent, topItemIsCurrent } = require( '../../src/shared/nav-interactivity/current-page' );
 	const anchor = ( href ) => {

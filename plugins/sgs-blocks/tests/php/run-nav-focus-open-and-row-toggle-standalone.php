@@ -88,6 +88,9 @@ $check( $has( $nav, '<a class="sgs-nav-drawer-menu__link sgs-nav-drawer-menu__bo
 $check( $has( $nav, 'aria-label="Show submenu for About"' ) && ! $has( $nav, 'accordion-summary--row' ), 'navigate: a caret-only summary toggles the section' );
 $check( ! $has( $tog, '<a class="sgs-nav-drawer-menu__link' ) && ! $has( $tog, 'href="https://example.test/about"' ), 'toggle: no link to the parent page is printed' );
 $check( $has( $tog, 'sgs-nav-drawer-menu__accordion-summary--row' ) && $has( $tog, '>About' ), 'toggle: the label sits inside the whole-row summary' );
+$check( $has( $tog, 'data-sgs-nav-path="/about"' ), 'toggle: the whole-row summary names the parent page, so it is marked on that page' );
+$query_item = array_merge( $item, array( 'url' => 'https://example.test/shop?tag=new' ) );
+$check( ! $has( sgs_nav_drawer_menu_accordion_html( $query_item, $li, 'd', true, '<li>x</li>', $tog_opt ), 'data-sgs-nav-path' ), 'toggle: an address with a query names no page by its path alone' );
 $check( $has( $tog, '<summary class="sgs-nav-drawer-menu__accordion-summary sgs-focus--inset sgs-nav-drawer-menu__link' ), 'toggle: the summary carries the link class so the row looks the same' );
 
 $no_page = $item;
