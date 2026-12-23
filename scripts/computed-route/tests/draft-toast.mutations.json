@@ -58,17 +58,5 @@
 		"find": "if ( ! read?.box ) {",
 		"replace": "if ( false ) {",
 		"why": "a missing message is read as one"
-	},
-	{
-		"file": "lib/draft-toast.mjs",
-		"find": "if ( toastEls().some( ( e ) => ! before.has( e ) ) ) {\n\t\t\t\tbreak;",
-		"replace": "if ( true ) {\n\t\t\t\tbreak;",
-		"why": "the first argument shape is the only one tried"
-	},
-	{
-		"file": "lib/draft-toast.mjs",
-		"find": "const before = new Set( toastEls() );",
-		"replace": "const before = new Set();",
-		"why": "a status element on screen before the action counts as the toast"
 	}
 ]

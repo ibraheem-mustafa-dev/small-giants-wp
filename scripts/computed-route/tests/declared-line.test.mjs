@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { declaredLine, declaredLines, LINE_SOURCES } from '../lib/fill-declared.mjs';
 import { findPartsInPage } from '../lib/fill-part-look.mjs';
-import { readToastInPage, TOAST_PROPS } from '../lib/draft-toast.mjs';
+import { TOAST_PROPS } from '../lib/draft-toast.mjs';
+import { observeAdd } from '../lib/draft-add-press.mjs';
 import { readDraft } from '../lib/fill-read.mjs';
 import { serveDraft } from '../lib/draft.mjs';
 import { skeletonNodes } from '../lib/fill-skeleton.mjs';
@@ -56,19 +57,8 @@ test( 'the toast read takes the declared width', async () => {
 	const browser = await chromium.launch();
 	try {
 		const page = await browser.newPage();
-		await page.setContent( '<div id="dc-root"></div><style>#t{position:fixed;border:1.5px solid #333}</style>' );
-		await page.evaluate( () => {
-			class Logic {
-				constructor() {
-					this.state = {};
-				}
-				addToBag() {
-					document.body.insertAdjacentHTML( 'beforeend', '<div id="t" role="status">Added</div>' );
-				}
-			}
-			document.getElementById( 'dc-root' ).__reactContainer$x = { stateNode: { logic: new Logic() } };
-		} );
-		const out = await page.evaluate( readToastInPage, { patterns: [ '^add' ], props: TOAST_PROPS, lines: LINE_SOURCES } );
+		await page.setContent( '<style>#t{position:fixed;border:1.5px solid #333}</style><button onclick="document.body.insertAdjacentHTML(\'beforeend\',\'<div id=t role=status>Added</div>\')">Add to bag</button>' );
+		const out = await observeAdd( page, { props: TOAST_PROPS, lines: false, wait: 100, lineSources: LINE_SOURCES } );
 		assert.equal( out.read.box[ 'border-top-width' ], '1.5px' );
 		assert.equal( out.read.box[ 'border-bottom-width' ], '1.5px' );
 	} finally {

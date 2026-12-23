@@ -140,6 +140,7 @@ import { writeWordingReport } from './lib/draft-wordings.mjs';
 import { pageMapStaleProblem, PAGE_MAP_STAGES } from './lib/page-map-fresh.mjs';
 import { runToastStage, TOAST, toastPlan } from './lib/site-run-toast.mjs';
 import { readToast } from './toast-read.mjs';
+import { ADD_PRESS, addPressDue, addPressStep, pageAddress, pressPages } from './lib/draft-add-press.mjs';
 import { loadSnapshot } from './lib/normalise.mjs';
 import { SOLVE, runPasses, solveNone, solveStagesProblem, solveSurface, solveWaves, wholeTree } from './lib/site-run-solve.mjs';
 import { launchSolve } from './lib/site-run-launch.mjs';
@@ -1057,6 +1058,12 @@ async function siteRun( argv, openRecord ) {
 		} );
 	}
 
+	// The draft pages an add button is pressed on (lib/draft-add-press.mjs): every surface's, not only the run's, product page first.
+	async function addPages() {
+		const pages = pressPages( { surfaces, skeletons: intake.skeletons } );
+		return Promise.all( pages.map( async ( p ) => ( { key: p.key, url: pageAddress( ( await serverFor( p.entry ) ).url, p.route, intake.routing?.adapter ) } ) ) );
+	}
+
 	// The toast stage (lib/site-run-toast.mjs): the draft's add-to-bag message into the run's `toast` folder; recorded once under `run`.
 	async function toastStage() {
 		const plan = toastPlan( { asked: stages.includes( TOAST ), rows, surfaces, keys } );
@@ -1064,7 +1071,7 @@ async function siteRun( argv, openRecord ) {
 			return note( 'run', TOAST, true, 0, null, plan.none.reason, plan.none.na );
 		}
 		const t = Date.now();
-		const pages = await Promise.all( plan.pages.map( async ( p ) => ( { key: p.key, url: ( await serverFor( p.entry ) ).url } ) ) );
+		const pages = await addPages();
 		const snapFile = path.join( REPO, 'sites', client, 'theme-snapshot.json' );
 		const out = path.join( dir, TOAST );
 		const r = await runToastStage( { pages, readToast, out, snapshot: fs.existsSync( snapFile ) ? loadSnapshot( snapFile ) : null, widths: widths.split( ',' ).map( Number ) } );
@@ -1150,6 +1157,12 @@ async function siteRun( argv, openRecord ) {
 			const t = Date.now();
 			const r = await navCurrentReadStep( { repo: REPO, client, stages } ).catch( ( e ) => ( { code: 1, lines: [ String( e.message || e ) ] } ) );
 			note( 'run', NAV_CURRENT_READ, 0 === r.code, Date.now() - t, r.lines.slice( -3 ).join( ' | ' ).slice( 0, 400 ) );
+		}
+		// What pressing the draft's add button does is read before the surfaces are filled and the shop options decided.
+		if ( addPressDue( { stages, rows } ) ) {
+			const t = Date.now();
+			const r = await addPages().then( ( pages ) => addPressStep( { buildDir: build, pages } ) ).catch( ( e ) => ( { ok: false, line: String( e.message || e ) } ) );
+			note( 'run', ADD_PRESS, r.ok, Date.now() - t, r.line.slice( 0, 400 ) );
 		}
 		const looked = stages.some( ( s ) => [ 'propose', 'fill' ].includes( s ) ) ? looks().catch( ( e ) => note( 'run', 'looks', false, 0, String( e.message || e ).slice( 0, 400 ) ) ) : null;
 		const ready = ( await pool( hostsFirst( keys, hostOf ), async ( key ) => {

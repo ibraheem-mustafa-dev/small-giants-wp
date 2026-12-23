@@ -1,0 +1,19 @@
+[
+	{ "file": "lib/draft-add-press.mjs", "find": "button = marked && live( marked ) ? marked : all.find( ( el ) => words( el ) === window.sgsPressedWords );", "replace": "button = marked && usable( marked ) ? marked : all[ 0 ];", "why": "a button that changed its words hands the second press to a different add button" },
+	{ "file": "lib/draft-add-press.mjs", "find": "return box.height >= 0.6 * window.innerHeight && box.width >= 200;", "replace": "return false;", "why": "no drawer is ever seen" },
+	{ "file": "lib/draft-add-press.mjs", "find": "return said && said !== el.getAttribute( 'data-sgs-said' ) && small( el ) && floats( el );", "replace": "return said && small( el ) && floats( el );", "why": "a status region already on screen counts as the message" },
+	{ "file": "lib/draft-add-press.mjs", "find": "if ( ! tookThePress( none, one ) && ( ! seen.message || seen.drawer ) ) {", "replace": "if ( false ) {", "why": "a button that adds nothing is an answer" },
+	{ "file": "lib/draft-add-press.mjs", "find": "if ( after.length > first.length && first.length > ( none?.[ at ]?.length || 0 ) ) {", "replace": "if ( after.length >= first.length ) {", "why": "a merging basket reads as separate lines" },
+	{ "file": "lib/draft-add-press.mjs", "find": "return 1 === verdicts.size ? [ ...verdicts ][ 0 ] : null;", "replace": "return [ ...verdicts ][ 0 ] || null;", "why": "lists that disagree still give a verdict" },
+	{ "file": "lib/draft-add-press.mjs", "find": "if ( ! first || ! addedTo( none?.[ at ], first ) ) {", "replace": "if ( ! first ) {", "why": "a list the first press left alone is judged" },
+	{ "file": "lib/draft-add-press.mjs", "find": "( 'product' === entry?.target?.postType ? 0 : RANK[ entry?.target?.template ] ?? 2 );", "replace": "( 2 );", "why": "pages are tried in manifest order" },
+	{ "file": "lib/draft-add-press.mjs", "find": "return 'state-page' === adapter ?", "replace": "return false ?", "why": "a state route is opened as a url" },
+	{ "file": "lib/draft-add-press.mjs", "find": "if ( seen.found ) {", "replace": "if ( seen ) {", "why": "the first page answers even with no add button" },
+	{ "file": "lib/draft-add-press.mjs", "find": "stages.includes( 'fill' ) && hasShop( rows )", "replace": "stages.includes( 'fill' )", "why": "a brochure site's draft is pressed" },
+	{ "file": "lib/draft-add-press.mjs", "find": "( s ) => record[ s.answer ] === s.when", "replace": "( s ) => true", "why": "settings are written whatever the draft does" },
+	{ "file": "lib/draft-add-press.mjs", "find": "} else if ( undefined !== held && held !== value ) {", "replace": "} else if ( false ) {", "why": "another writer's value is overwritten" },
+	{ "file": "lib/draft-add-press.mjs", "find": "if ( ! attrExists( table.block, attr ) ) {", "replace": "if ( false ) {", "why": "a setting the block lacks is written" },
+	{ "file": "lib/site-build-shop-options.mjs", "find": "if ( ! r?.found || ! r.lines ) {", "replace": "if ( ! r?.found ) {", "why": "an unjudged draft turns the option off" },
+	{ "file": "lib/site-build-shop-options.mjs", "find": "return yes( 'separate' === r.lines,", "replace": "return yes( true,", "why": "a merging draft turns separate lines on" },
+	{ "file": "lib/site-build-shop-options.mjs", "find": "const unset = ( v, value ) => null == v || ( '' === v && false !== value );", "replace": "const unset = ( v ) => null == v || '' === v;", "why": "an off switch never reads back" }
+]

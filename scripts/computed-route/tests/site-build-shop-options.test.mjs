@@ -172,7 +172,7 @@ test( 'MUST FAIL: the plan sets what the site leaves blank, keeps what matches a
 	assert.match( plan.left[ 0 ], /^c is 300 on the site, the draft's 270/ );
 	assert.doesNotMatch( shopOptionsApplyPhp( { a: 'x' } ), /set_theme_mod/, 'no shop theme mod is written: nothing reads one' );
 	// The whole-pound prices setting is a site option on SGS > Shop settings, so the write and the read name option functions.
-	assert.deepEqual( SITE_OPTIONS, [ 'sgs_shop_hide_zero_decimals' ] );
+	assert.deepEqual( SITE_OPTIONS, [ 'sgs_shop_hide_zero_decimals', 'sgs_shop_separate_bag_lines' ] );
 	assert.match( shopOptionsApplyPhp( { a: 'x' } ), /update_option\( \$m, \$v \? '1' : '' \)/ );
 	assert.match( shopOptionsStatePhp( [ 'a' ] ), /get_option\( \$m, null \)/ );
 	assert.doesNotMatch( shopOptionsStatePhp( [ 'a' ] ), /get_theme_mod/ );
