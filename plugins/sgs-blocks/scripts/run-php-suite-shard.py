@@ -20,8 +20,8 @@ heaviest first to the lightest part, ties broken by file name and then by part n
 always give the same parts. A new test file joins a part on its first run with no other step.
 
 USAGE (from plugins/sgs-blocks; the caller's working folder does not matter)
-    python scripts/run-php-suite-shard.py --shard 1 --of 6      # run part 1 of 6; the exit code is PHPUnit's
-    python scripts/run-php-suite-shard.py --of 6 --plan         # print each part's files and weight
+    python scripts/run-php-suite-shard.py --shard 1 --of 12     # run part 1 of 12; the exit code is PHPUnit's
+    python scripts/run-php-suite-shard.py --of 12 --plan        # print each part's files and weight
     python scripts/run-php-suite-shard.py --times-from J.xml    # rewrite the times file from a whole-suite JUnit log
     python scripts/run-php-suite-shard.py --each-alone          # run every test file in its own process; list the failures
     python scripts/run-php-suite-shard.py --self-test           # prove the split and the JUnit reader

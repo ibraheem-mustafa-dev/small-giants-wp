@@ -11,13 +11,13 @@ declare( strict_types=1 );
 // phpcs:disable WordPress.PHP.DevelopmentFunctions, WordPress.WP.AlternativeFunctions, WordPress.PHP.NoSilencedErrors, Generic.PHP.NoSilencedErrors -- offline test server, not shipped code.
 
 $null = 'Windows' === PHP_OS_FAMILY ? 'NUL' : '/dev/null';
-// A file written in the last two seconds is never kept compiled (opcache.file_update_protection), so a test that
-// writes and rewrites a render file under the temporary folder always gets the new one.
+// Every file's date is checked on every render (revalidate_freq=0), and a file written in the last two seconds is never
+// kept compiled (opcache.file_update_protection), so a render always runs the source as it is on disk.
 $ini = array(
 	'opcache.enable=1',
 	'opcache.enable_cli=1',
 	'opcache.validate_timestamps=1',
-	'opcache.revalidate_freq=2',
+	'opcache.revalidate_freq=0',
 	'html_errors=0',
 	'output_buffering=0',
 	'max_execution_time=0',

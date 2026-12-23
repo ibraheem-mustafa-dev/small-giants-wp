@@ -69,6 +69,17 @@ final class PhpRenderServiceTest extends TestCase {
 		$this->assert_same_both_ways( $command );
 	}
 
+	public function test_a_source_file_changed_between_two_renders_is_read_again_at_once(): void {
+		$script = sys_get_temp_dir() . '/sgs-recompile-' . uniqid() . '.php';
+		file_put_contents( $script, '<?php echo "old";' );
+		touch( $script, time() - 60 ); // Old enough for its compiled copy to be kept.
+		$this->assertSame( 'old', sgs_php_render( $script, array() )['out'] );
+		$this->assertSame( 'old', sgs_php_render( $script, array() )['out'] );
+		file_put_contents( $script, '<?php echo "new";' );
+		$this->assertSame( 'new', sgs_php_render( $script, array() )['out'] );
+		unlink( $script );
+	}
+
 	public function test_many_renders_side_by_side_match_one_at_a_time(): void {
 		$harness = dirname( __DIR__, 2 ) . '/scripts/qa/lib/render-css-harness.php';
 		$jobs    = array();
