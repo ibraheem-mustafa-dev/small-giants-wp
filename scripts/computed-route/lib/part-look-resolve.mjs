@@ -84,12 +84,27 @@ export function partResolver( { block, cal, db, snapshot, log = [], record = [] 
 		holds: ( row ) => !! placementOf( cal, row.attr_name ),
 		placement: ( row ) => placementOf( cal, row.attr_name ),
 		// Whether the block's measured default paints something of the row's property where the record places the setting, read by the same reader
-		// as the draft (`read`, lib/fill-part-look.mjs::primitive): a draft that paints nothing there is then a look to write. A line height is left
-		// out: every element inherits one, and what a draft's `normal` is as a number is read only for a listed part (lib/part-own-paint.mjs). So is a
-		// property the draft's element cannot show: how a picture fills its box (`object-fit`) on an element that is no picture.
+		// as the draft (`read`, lib/fill-part-look.mjs::primitive): a draft that paints nothing there is then a look to write. An inherited property
+		// the block's stylesheet sets on the element is read where the site look records it (`_own:<property>`), and counts where the draft's element
+		// reads otherwise. A line height is left out: every element inherits one, and what a draft's `normal` is as a number is read only for a
+		// listed part (lib/part-own-paint.mjs). So is a property the draft's element cannot show: how a picture fills its box (`object-fit`) on an
+		// element that is no picture.
 		paintsOwn: ( row, read, drawn = {} ) => 'line-height' !== row.css_property && ( 'object-fit' !== row.css_property || Object.values( drawn ).flat().some( ( i ) => /^(img|video|canvas)$/.test( i.tag ) ) ) && ( placementOf( cal, row.attr_name )?.slots || [] ).some( ( slot ) => {
 			const paint = cal.elements?.[ keyOfSlot( cal.elements, slot ) ];
-			return WIDTHS.some( ( w ) => paint?.[ String( w ) ] && ! [ undefined, null ].includes( read( row.css_property, paint[ String( w ) ], row ) ) );
+			const stated = ( v ) => ! [ undefined, null ].includes( v );
+			return WIDTHS.some( ( w ) => {
+				const at = paint?.[ String( w ) ];
+				if ( ! at ) {
+					return false;
+				}
+				if ( stated( read( row.css_property, at, row ) ) ) {
+					return true;
+				}
+				const set = at[ `_own:${ row.css_property }` ];
+				const own = undefined === set ? null : read( row.css_property, { ...at, [ row.css_property ]: set }, row );
+				const theirs = stated( own ) ? read( row.css_property, drawn[ w ]?.[ 0 ]?.styles ?? {}, row, true ) : undefined;
+				return stated( theirs ) && String( theirs ) !== String( own );
+			} );
 		} ),
 		// The parts whose settings, once saved, switch off what the block draws by default for a row's property on the row's own element (the
 		// `record`'s `switched-on` rows, the block's setting record: a close cross's size drops its button's tap floor), so a value equal to that default is still to write.
