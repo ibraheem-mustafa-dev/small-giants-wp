@@ -66,12 +66,13 @@ if ( ! function_exists( __NAMESPACE__ . '\\sgs_cart_line_summary_lines' ) ) {
 	 * An attribute with an empty label prints its value bare, so a value that
 	 * already reads as a sentence needs no invented label.
 	 *
-	 * `labelSeparator` (default ": ") sits between an attribute's label and its value.
+	 * `labelSeparator` (default ": ") sits between an attribute's label and its value; an attribute carrying its own `separator`
+	 * uses that instead (a question's answer may read "Label: answer" beside attributes reading "Label value").
 	 * `labelFormat` "values" drops every attribute's label and prints the value alone
 	 * ("Classic oat · Milk choc · Vanilla, Chocolate"); anything else, or absent, keeps
 	 * the "Label: value" shape.
 	 *
-	 * @param array{lead?:string,addons?:array<int,string>,attributes?:array<int,array{label?:string,value?:string}>,labelSeparator?:string,labelFormat?:string} $parts Summary parts.
+	 * @param array{lead?:string,addons?:array<int,string>,attributes?:array<int,array{label?:string,value?:string,separator?:string}>,labelSeparator?:string,labelFormat?:string} $parts Summary parts.
 	 * @return array<int,string> 0, 1 or 2 non-empty lines.
 	 */
 	function sgs_cart_line_summary_lines( array $parts ): array {
@@ -107,7 +108,10 @@ if ( ! function_exists( __NAMESPACE__ . '\\sgs_cart_line_summary_lines' ) ) {
 			$label                = isset( $attribute['label'] ) && \is_scalar( $attribute['label'] )
 				? \trim( (string) $attribute['label'] )
 				: '';
-			$attribute_segments[] = ( '' !== $label && ! $values_only ) ? $label . $join . $value : $value;
+			$own                  = isset( $attribute['separator'] ) && \is_string( $attribute['separator'] ) && '' !== $attribute['separator']
+				? $attribute['separator']
+				: $join;
+			$attribute_segments[] = ( '' !== $label && ! $values_only ) ? $label . $own . $value : $value;
 		}
 		$attribute_line = \implode( $sep, $attribute_segments );
 
@@ -353,7 +357,10 @@ if ( ! function_exists( __NAMESPACE__ . '\\sgs_cart_line_summary_for_cart_item' 
 		$has_addons  = sgs_cart_line_summary_has_addons( $cart_item );
 		$addon_lines = $has_addons ? (array) $cart_item[ Addon_Price_List_Cart::LINES_KEY ] : array();
 		$attributes  = sgs_cart_line_summary_attributes( $cart_item );
-		$answers     = sgs_cart_line_summary_answers( $cart_item );
+		$answers     = \array_map(
+			static fn( array $answer ): array => $answer + array( 'separator' => $wording['answerSeparator'] ?? '' ),
+			sgs_cart_line_summary_answers( $cart_item )
+		);
 
 		/*
 		 * The "without add-ons" lead names something the shopper DECLINED, so

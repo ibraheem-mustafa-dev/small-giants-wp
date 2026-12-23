@@ -67,6 +67,10 @@ final class Cart_Line_Summary_Admin {
 				\__( 'Label separator', 'sgs-blocks' ),
 				\__( 'Printed between an attribute label and its value. ": " gives "Colour: Ivory"; a single space gives "Colour Ivory". Up to 5 characters.', 'sgs-blocks' ),
 			),
+			'answerSeparator'   => array(
+				\__( 'Answer separator', 'sgs-blocks' ),
+				\__( 'Printed between a question and the shopper\'s answer. ": " gives "Delivery: Tomorrow". Leave empty to use the label separator above. Up to 5 characters.', 'sgs-blocks' ),
+			),
 			'addedToBag'        => array(
 				\__( 'Added-to-bag message', 'sgs-blocks' ),
 				\__( 'The sentence the pop-up shows after an item is added.', 'sgs-blocks' ),

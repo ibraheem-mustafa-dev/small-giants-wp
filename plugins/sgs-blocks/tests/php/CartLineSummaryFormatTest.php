@@ -104,4 +104,10 @@ final class CartLineSummaryFormatTest extends TestCase {
 		$this->assertSame( 'values', $this->normalised( array( 'labelFormat' => 'values' ) )['labelFormat'] );
 		$this->assertSame( 'labelled', $this->normalised( array( 'labelFormat' => '<b>values</b>' ) )['labelFormat'], 'anything but the exact word is the default' );
 	}
+
+	public function test_the_wording_keeps_the_answer_separator_and_its_edge_spaces(): void {
+		$stored = $this->normalised( array( 'answerSeparator' => ': ' ) );
+		$this->assertSame( ': ', $stored['answerSeparator'] );
+		$this->assertSame( '', $this->normalised( array() )['answerSeparator'] );
+	}
 }
