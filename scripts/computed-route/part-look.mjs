@@ -38,7 +38,7 @@ import { headingLooks, markupOf, withOwnPaint } from './lib/part-own-paint.mjs';
 import { presetPresses } from './lib/fill-preset.mjs';
 import { buildLook, cssLooksOf, lookRowsOf, noSettingFor, tableSelector, sharedReadFlags } from './lib/fill-part-look.mjs';
 import { BOX_LOOK, sheetOf } from './lib/fill-part-css.mjs';
-import { partLayouts } from './lib/fill-part-layout.mjs';
+import { heldMargins, partLayouts } from './lib/fill-part-layout.mjs';
 import { partResolver } from './lib/part-look-resolve.mjs';
 import { loadCalibration } from './lib/cache.mjs';
 import { recordRows, withEveryPart } from './lib/setting-record.mjs';
@@ -440,7 +440,8 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 			Object.assign( modes.settings, views.settings );
 		}
 		// Where the block's own parts stand (lib/fill-part-layout.mjs), with the switches that arrangement needs.
-		const partLayout = partLayouts( { layouts: readJson( path.join( HERE, 'data', 'part-layouts.json' ) ).blocks[ loc.block ], reads, known: blockRowsOf.map( ( r ) => r.attr_name ) } );
+		const arranged = readJson( path.join( HERE, 'data', 'part-layouts.json' ) ).blocks[ loc.block ];
+		const partLayout = partLayouts( { layouts: arranged, reads, known: blockRowsOf.map( ( r ) => r.attr_name ), held: heldMargins( { db, block: loc.block, layouts: arranged, writes: [ ...build.writes, ...modes.writes ] } ) } );
 		for ( const [ attr, value ] of Object.entries( partLayout.settings ) ) {
 			modes.writes.push( { attr, value, part: null, property: '(content)', mode: true, evidence: 'the draft places the parts in these two columns on a wide screen', draft: { 1440: value } } );
 			modes.settings[ attr ] = { code: 'written' };

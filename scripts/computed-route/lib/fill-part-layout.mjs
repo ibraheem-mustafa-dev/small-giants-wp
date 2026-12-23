@@ -7,6 +7,7 @@
 import { arrange, around, gridCss, leaves, lineCss, repeated, settle, signature, statedTree } from './part-layout.mjs';
 import { WIDTHS } from './fill-regap.mjs';
 import { parseColour, toHex } from './normalise.mjs';
+import { SIDE_KEYS, SIDE_OF, heldAtWidth, partOfPath } from './setting-holds.mjs';
 
 const WIDE = [ ...WIDTHS ].sort( ( a, b ) => b - a );
 const TOL = 2;
@@ -130,16 +131,59 @@ function placeColumns( { layout, found, joined, w, put } ) {
 // A joined card's boxes, one under the other in its place.
 const sliced = ( n, joined ) => joined.members.map( ( m, i ) => ( { name: m, box: { ...n.box, y: n.box.y + i * n.box.h / joined.members.length, h: n.box.h / joined.members.length }, ...( i ? {} : { after: n.after } ) } ) );
 
+// The margin sides of a layout's parts that a setting this run writes holds: { part: { side: { width: px } } }. The setting is
+// their one owner: the arrangement counts such a margin as part of the part's box and states nothing on that side.
+export function heldMargins( { db, block, layouts = [], writes = [] } ) {
+	const out = {};
+	const rows = db.prepare( "SELECT DISTINCT p.setting, a.css_property FROM setting_placements p JOIN block_attributes a ON a.block_slug = p.block_slug AND a.attr_name = p.setting WHERE p.block_slug = ? AND p.part = ? AND p.state = ''" );
+	for ( const [ part, selector ] of layouts.flatMap( ( l ) => Object.entries( l.parts || {} ) ) ) {
+		const cls = partOfPath( selector );
+		for ( const { setting, css_property: property } of cls && 'ROOT' !== cls ? rows.all( block, cls ) : [] ) {
+			const write = /^margin(-(top|right|bottom|left))?$/.test( property ?? '' ) && writes.find( ( w ) => w.attr === setting );
+			for ( const side of write ? SIDE_KEYS.filter( ( s ) => 'margin' === property || s === SIDE_OF.exec( property )?.[ 1 ] ) : [] ) {
+				for ( const w of WIDTHS ) {
+					const v = String( heldAtWidth( write.value, w, side ) ?? '' );
+					if ( /^-?[\d.]+(px)?$/.test( v ) ) {
+						( ( out[ part ] ??= {} )[ side ] ??= {} )[ w ] = parseFloat( v );
+					}
+				}
+			}
+		}
+	}
+	return out;
+}
+
+// The parts' boxes with their held margins, so the space those margins make is not stated again as a gap or another part's margin.
+const withMargins = ( parts, held, w ) => Object.fromEntries( Object.entries( parts ).map( ( [ name, part ] ) => {
+	const at = ( side ) => held[ name ]?.[ side ]?.[ w ] ?? 0;
+	return [ name, held[ name ] ? { ...part, box: { x: part.box.x - at( 'left' ), y: part.box.y - at( 'top' ), w: part.box.w + at( 'left' ) + at( 'right' ), h: part.box.h + at( 'top' ) + at( 'bottom' ) } } : part ];
+} ) );
+
+// A `margin` the arrangement states on a part with held sides, restated side by side without them.
+function leaveHeld( { layout, css, held } ) {
+	for ( const [ name, sides ] of Object.entries( held ) ) {
+		for ( const [ w, decl ] of Object.entries( css.get( layout.parts?.[ name ] ) ?? {} ) ) {
+			if ( undefined !== decl.margin ) {
+				const [ top, right = top, bottom = top, left = right ] = String( decl.margin ).split( ' ' );
+				const stated = { top, right, bottom, left };
+				delete decl.margin;
+				SIDE_KEYS.filter( ( s ) => undefined === sides[ s ]?.[ w ] ).forEach( ( s ) => ( decl[ `margin-${ s }` ] = stated[ s ] ) );
+			}
+		}
+	}
+}
+
 // One arrangement at every width: { changed, css: Map( selector -> { width: declarations } ), why, split } (`why` where the draft's cannot be stated, `split`
 // where it takes the block's own two columns). `known` the names of the block's settings.
-function oneLayout( { layout, reads, known = [] } ) {
+function oneLayout( { layout, reads, known = [], held: margins = {} } ) {
 	const css = new Map();
 	const put = ( sel, w, decl ) => css.set( sel, { ...( css.get( sel ) || {} ), [ w ]: { ...( css.get( sel )?.[ w ] || {} ), ...decl } } );
 	let changed = false;
 	let read = 0;
 	let split = false;
 	for ( const w of WIDE ) {
-		const { root, parts } = boxesAt( { layout, reads, w } );
+		const { root, parts: drawnParts } = boxesAt( { layout, reads, w } );
+		const parts = withMargins( drawnParts, margins, w );
 		const joined = joinedIn( { layout, parts } );
 		const names = Object.keys( parts ).filter( ( p ) => ! joined || ! joined.members.slice( 1 ).includes( p ) );
 		if ( names.length < 2 ) {
@@ -152,7 +196,7 @@ function oneLayout( { layout, reads, known = [] } ) {
 		}
 		settle( tree, at( reads, layout.drawn, w ).filter( ( i ) => ! Object.values( parts ).some( ( p ) => p.keys.some( ( k ) => inside( { key: k }, i ) || inside( i, { key: k } ) ) ) ).map( ( i ) => i.box ) );
 		const own = statedTree( stated( layout.own, w ), ( p ) => !! parts[ p ] );
-		const resized = Object.entries( layout.sized || {} ).filter( ( [ p, size ] ) => parts[ p ] && Math.abs( parts[ p ].box.w - size ) > TOL );
+		const resized = Object.entries( layout.sized || {} ).filter( ( [ p, size ] ) => parts[ p ] && Math.abs( drawnParts[ p ].box.w - size ) > TOL );
 		const found = columnsOf( { columns: layout.columns, tree } );
 		// The widest screen decides: a block in two columns is one column on a narrow one, never the other way round.
 		split ||= 'row' === found?.dir && known.includes( layout.columns.setting );
@@ -160,9 +204,10 @@ function oneLayout( { layout, reads, known = [] } ) {
 		const frame = layout.contentPart ? at( reads, layout.contentPart, w )[ 0 ]?.box : contentBox( root );
 		const held = split && found ? placeColumns( { layout, found, joined, w, put } ) : tree;
 		place( { layout: split ? { ...layout, holders: held === tree ? [ layout.columns.holder, layout.columns.main.selector, layout.columns.side.selector ].map( ( selector ) => ( { selector, parts: [] } ) ) : [] } : layout, parts, tree: held, frame, joined, w, put } );
-		resized.forEach( ( [ p ] ) => put( layout.parts[ p ], w, { width: px( parts[ p ].box.w ) } ) );
+		resized.forEach( ( [ p ] ) => put( layout.parts[ p ], w, { width: px( drawnParts[ p ].box.w ) } ) );
 	}
 	css.forEach( released );
+	leaveHeld( { layout, css, held: margins } );
 	return { changed: changed && read > 0, css, why: null, split };
 }
 
@@ -369,7 +414,7 @@ function forThePageHolding( { layout, held, plain } ) {
 }
 
 // layouts: data/part-layouts.json `blocks[ block ]`; `known` the names of the block's settings. `settings` the switches an arrangement needs, by name.
-export function partLayouts( { layouts = [], reads = {}, known = [] } ) {
+export function partLayouts( { layouts = [], reads = {}, known = [], held: margins = {} } ) {
 	const out = { rules: [], notes: [], settings: {} };
 	for ( const layout of layouts ) {
 		const kind = Object.keys( KINDS ).find( ( k ) => layout[ k ] );
@@ -379,14 +424,14 @@ export function partLayouts( { layouts = [], reads = {}, known = [] } ) {
 		}
 		// A part the block prints for some items only (`extra`) moves the others on the page that holds it and on no other.
 		const extra = layout.extra && drawnAnywhere( reads, layout.extra );
-		const got = ( KINDS[ kind ] ?? oneLayout )( { layout, known, reads: extra ? withoutExtra( reads, layout.extra ) : reads } );
+		const got = ( KINDS[ kind ] ?? oneLayout )( { layout, known, held: margins, reads: extra ? withoutExtra( reads, layout.extra ) : reads } );
 		got.split && ( out.settings[ layout.columns.setting ] = true );
 		got.why && out.notes.push( got.why );
 		if ( got.changed ) {
 			got.css.forEach( ( css, sel ) => out.rules.push( { layout: layout.id, sel, css } ) );
 			out.notes.push( `${ layout.id }: the draft places the parts differently from the block, so its arrangement is written` );
 		}
-		const held = extra ? oneLayout( { layout, reads, known } ) : null;
+		const held = extra ? oneLayout( { layout, reads, known, held: margins } ) : null;
 		held?.why && out.notes.push( held.why );
 		held?.changed && forThePageHolding( { layout, held: held.css, plain: got.changed ? got.css : new Map() } ).forEach( ( [ sel, css ] ) => out.rules.push( { layout: layout.id, sel, css } ) );
 		// What the block prints and the draft does not draw.
