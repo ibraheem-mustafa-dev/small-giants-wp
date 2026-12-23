@@ -101,12 +101,12 @@ function confirm( s, rows, blocked, how ) {
 // base: the report the last writes were computed from; report: the latest walk; lastWrites: the last write round's
 // writes; blocked: groupKey → breaks-layout gap; trials: Map ref → { setting, rows, tried: Set<'ref|attr'> } carried between
 // rounds; a node's record outlives its trials (setting null), so a suspect tried once is never tried again for that node
-// (Spec 48 FR-48-5). Mutates the tree. Returns every write whose state changed this round (reverted, under trial, or restored);
+// (Spec 48 FR-48-5). `only` limits the regressed rows judged (lib/solve-drawing.mjs::guardOnDrawings). Mutates the tree. Returns every write whose state changed this round (reverted, under trial, or restored);
 // an empty list means the guard is done.
-export function guardRound( base, report, tree, lastWrites, blocked, calFor, trials ) {
+export function guardRound( base, report, tree, lastWrites, blocked, calFor, trials, { only = () => true } = {} ) {
 	const anc = refAncestors( tree );
 	const rank = ( r ) => ( anc.get( r.ref )?.length ?? 0 ) * 2 + ( 'box' === r.kind ? 1 : 0 );
-	const bad = regressedRows( base, report ).sort( ( a, b ) => rank( a ) - rank( b ) );
+	const bad = regressedRows( base, report ).filter( only ).sort( ( a, b ) => rank( a ) - rank( b ) );
 	const under = ( ref, root ) => ref === root || ( anc.get( ref ) || [] ).includes( root );
 	const changed = [];
 	// Settle last round's trials first: the walk just taken is their verdict.
@@ -115,12 +115,14 @@ export function guardRound( base, report, tree, lastWrites, blocked, calFor, tri
 	const nameOf = ( s ) => `${ s.ref }|${ s.attr }`;
 	const verdicts = [ ...trials ].filter( ( [ , x ] ) => x.setting ).map( ( [ ref, t ] ) => ( { t, clear: ! bad.some( ( r ) => under( r.ref, ref ) ) } ) );
 	const proven = new Set( verdicts.filter( ( v ) => v.clear ).map( ( v ) => nameOf( v.t.setting ) ) );
+	// A setting is proven wrong only when it was the one setting undone for that walk.
+	const undone = new Set( verdicts.map( ( v ) => nameOf( v.t.setting ) ) ).size;
 	for ( const { t, clear } of verdicts.sort( ( a, b ) => b.clear - a.clear ) ) {
 		if ( ! clear && proven.has( nameOf( t.setting ) ) ) {
 			t.tried.add( nameOf( t.setting ) );
 			t.setting = null;
 		} else if ( clear ) {
-			confirm( t.setting, t.rows, blocked, 'proven: undoing it alone cleared the regression' );
+			confirm( t.setting, t.rows, blocked, undone > 1 ? `not proven: cleared with ${ undone - 1 } other setting(s) undone in the same walk` : 'proven: undoing it alone cleared the regression' );
 			changed.push( ...t.setting.writes );
 			t.tried.add( `${ t.setting.ref }|${ t.setting.attr }` );
 			t.setting = null;

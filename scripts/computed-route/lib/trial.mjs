@@ -158,6 +158,21 @@ export function judgeTrial( { before, after, draft, blockX, anchorY = {} }, tol 
 	return { verdict, keep: 'keep' === verdict, delta: +delta.toFixed( 1 ), sumTol: +sumTol.toFixed( 1 ), worse, pairs };
 }
 
+// A loaded drawing's reject counts when a second look shows it too: the same pair further out at the same width, or the
+// sum worse both times. A pair that moves by itself is further out in one look and not the other. Returns the second
+// verdict, judged so.
+export function agreedVerdict( first, second ) {
+	if ( 'reject' !== second.verdict ) {
+		return second;
+	}
+	const seen = new Set( first.worse.map( ( x ) => `${ x.width }|${ x.pair }` ) );
+	const worse = second.worse.filter( ( x ) => seen.has( `${ x.width }|${ x.pair }` ) );
+	if ( worse.length || ( first.delta > first.sumTol && second.delta > second.sumTol ) ) {
+		return { ...second, worse };
+	}
+	return { ...second, worse, verdict: second.delta < -second.sumTol ? 'keep' : 'no-box-change' };
+}
+
 // The last write of each setting on each block in a round: [ { ref, block, attr, after, group, ... } ]. A setting
 // several groups wrote in one round carries its whole value in the last write's `after`.
 export function candidatesOf( writes, round ) {
@@ -168,7 +183,8 @@ export function candidatesOf( writes, round ) {
 	return [ ...last.values() ];
 }
 
-// Applies one round's trial verdicts to Solve's tree (R6 step 3). Each rejected setting goes back to its value in
+// Applies one round's trial verdicts to Solve's tree (R6 step 3). Each rejected setting, and each one a drawing shows to
+// change nothing (`no-change`), goes back to its value in
 // `start` (the tree before the round's first write), or is removed where start lacks it; its writes leave the round;
 // every group that wrote it is blocked, and gapped, with the trial's reason. Every other verdict (keep, no-box-change,
 // needs-rebuild, no-css, error) leaves the write to the rebuild and the guard. Throws, before changing anything, when
@@ -180,7 +196,7 @@ export function applyVerdicts( { tree, start, writes, gaps, blocked, results } )
 	if ( dirty.length ) {
 		throw new Error( `the trial could not restore the live page after ${ dirty.map( ( r ) => `${ r.ref } ${ r.attr }` ).join( ', ' ) }: no verdict of this round is trusted` );
 	}
-	const rejects = new Map( results.filter( ( r ) => 'reject' === r.verdict ).map( ( r ) => [ `${ r.ref }|${ r.attr }`, r ] ) );
+	const rejects = new Map( results.filter( ( r ) => [ 'reject', 'no-change' ].includes( r.verdict ) ).map( ( r ) => [ `${ r.ref }|${ r.attr }`, r ] ) );
 	const rejected = writes.filter( ( w ) => rejects.has( `${ w.ref }|${ w.attr }` ) );
 	for ( const r of rejects.values() ) {
 		const node = nodeByRef( tree, r.ref );
@@ -194,7 +210,9 @@ export function applyVerdicts( { tree, start, writes, gaps, blocked, results } )
 	for ( const w of rejected ) {
 		const r = rejects.get( `${ w.ref }|${ w.attr }` );
 		const worse = ( r.worse || [] ).map( ( x ) => `${ x.pair }@${ x.width } +${ x.by }px` ).join( ', ' );
-		const entry = { gap: 'trial-reject', detail: `tried before writing, ${ w.block } ${ w.attr } moves the page away from the draft (summed ${ r.delta ?? '?' }px${ worse ? `; further: ${ worse }` : '' })` };
+		const entry = 'no-change' === r.verdict
+			? { gap: 'no-effect', detail: `tried before writing, ${ w.block } ${ w.attr } changes nothing on the page` }
+			: { gap: 'trial-reject', detail: `tried before writing, ${ w.block } ${ w.attr } moves the page away from the draft (summed ${ r.delta ?? '?' }px${ worse ? `; further: ${ worse }` : '' })${ r.why ? `: ${ r.why }` : '' }` };
 		blocked.set( w.group, entry );
 		gaps[ w.group ] = entry;
 	}

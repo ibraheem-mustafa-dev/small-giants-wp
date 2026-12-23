@@ -113,6 +113,24 @@ export function applyTrialInPage( [ css, remove ] ) {
 	return deleted.length;
 }
 
+// In-page: swaps whole <style> texts, [ { from, to } ] (lib/drawing.mjs::stylePatch), in place, so the rules keep their
+// order. False, changing nothing, when the page holds no element with a `from` text. restyleUndoInPage puts them back.
+export function restyleInPage( patch ) {
+	const free = [ ...document.querySelectorAll( 'style' ) ];
+	const found = patch.map( ( c ) => free.splice( free.findIndex( ( e ) => e.textContent.replace( /\r\n?/g, '\n' ) === c.from ), 1 )[ 0 ] );
+	if ( found.some( ( e, i ) => ! e || e.textContent.replace( /\r\n?/g, '\n' ) !== patch[ i ].from ) ) {
+		return false;
+	}
+	window.__sgsRestyle = found.map( ( e ) => ( { e, text: e.textContent } ) );
+	found.forEach( ( e, i ) => ( e.textContent = patch[ i ].to ) );
+	return true;
+}
+
+export function restyleUndoInPage() {
+	( window.__sgsRestyle || [] ).forEach( ( { e, text } ) => ( e.textContent = text ) );
+	window.__sgsRestyle = null;
+}
+
 // In-page: a fingerprint of every style rule the page holds, in order, to compare before a trial and after its undo.
 export function rulesPrintInPage() {
 	let n = 0;

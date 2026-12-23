@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Solve (FR-47-3): compare a built surface with its draft, turn each open style or hover difference into a setting
 // write through the resolver, rebuild, and repeat (at most three write rounds), then classify what survives.
-//   node scripts/computed-route/solve.mjs --client eye-care-ward-end --surface footer [--out <dir>] [--rounds 3] [--site <calibration target>] [--no-trial] [--no-states] [--fill-report <fill-report.json>]
+//   node scripts/computed-route/solve.mjs --client eye-care-ward-end --surface footer [--out <dir>] [--rounds 3] [--site <calibration target>] [--no-trial] [--no-drawing] [--no-states] [--fill-report <fill-report.json>]
 // Each write round's settings are tried in the open live page before the rebuild (lib/trial-run.mjs); a rejected one
-// is undone and blocked (lib/trial.mjs::applyVerdicts). --no-trial skips the trial. The state check (lib/state-live.mjs)
+// is undone and blocked (lib/trial.mjs::applyVerdicts); on a local site the trial and the guard use unsaved drawings of the
+// page (lib/solve-drawing.mjs; --no-drawing keeps the saved-site trial and guard). --no-trial skips both. The state check (lib/state-live.mjs)
 // reads every paired element's state looks on both pages after the last walk; --no-states skips it.
 // Reads only sites/<client>/build/surfaces.json for the surface. Writes the updated tree back to the surface's tree
 // file, and solve-report.md / solve-report.json (plus every round's walker report) to --out.
@@ -27,6 +28,8 @@ import { writeConfirmLive } from './lib/confirm-live.mjs';
 import { confirmLiveLine } from './lib/solve-summary.mjs';
 import { readMediaMap } from './lib/fill-media.mjs';
 import { guardRound, closeTrials } from './lib/guard.mjs';
+import { openDrawing, drawingSession } from './lib/solve-drawing.mjs';
+import { drawingHeaders } from './lib/drawing.mjs';
 import { readWinningRules } from './lib/winning-rule.mjs';
 import { detectReferences, referenceOf, BLOCKS_SRC } from './lib/references.mjs';
 import { entranceStart, groupRects } from './lib/entrance.mjs';
@@ -203,11 +206,11 @@ export function mergeReports( parts ) {
 	return { ...parts[ 0 ], runs: parts.flatMap( ( r ) => r.runs || [] ), errors: Object.assign( {}, ...parts.map( ( r ) => r.errors || {} ) ) };
 }
 
-async function walk( walker, outDir, walkStates = null, liveOrigin = null ) {
+async function walk( walker, outDir, walkStates = null, liveOrigin = null, { env = {}, cacheDir = path.dirname( outDir ) } = {} ) {
 	const dirOf = ( ws ) => path.join( outDir, `w${ ws.join( '-' ) }` );
 	const one = ( ws ) => new Promise( ( done ) => {
-		const args = [ 'scripts/parity/draft-live-walk.mjs', walker, ...WALK_FLAGS, '--widths', ws.join( ',' ), '--out', dirOf( ws ), '--draft-cache', path.join( path.dirname( outDir ), `draft-cache-${ ws.join( '-' ) }.json` ), ...( walkStates?.length ? [ '--states', walkStates.join( ',' ) ] : [] ) ];
-		spawn( 'node', args, { cwd: REPO, stdio: 'inherit', timeout: 1800000, env: { ...process.env, ...( liveOrigin ? { SGS_LIVE_ORIGIN: liveOrigin } : {} ) } } ).on( 'close', done );
+		const args = [ 'scripts/parity/draft-live-walk.mjs', walker, ...WALK_FLAGS, '--widths', ws.join( ',' ), '--out', dirOf( ws ), '--draft-cache', path.join( cacheDir, `draft-cache-${ ws.join( '-' ) }.json` ), ...( walkStates?.length ? [ '--states', walkStates.join( ',' ) ] : [] ) ];
+		spawn( 'node', args, { cwd: REPO, stdio: 'inherit', timeout: 1800000, env: { ...process.env, ...( liveOrigin ? { SGS_LIVE_ORIGIN: liveOrigin } : {} ), ...env } } ).on( 'close', done );
 	} );
 	await Promise.all( WIDTH_GROUPS.map( one ) );
 	const parts = WIDTH_GROUPS.map( ( ws ) => {
@@ -601,17 +604,34 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 	const trialVerdicts = [];
 	const trialRejected = [];
 	let trialRun = null;
+	// The unsaved drawing (lib/solve-drawing.mjs): on a local site with the add-on, settings are tried and guard suspects
+	// undone on pages drawn without saving. --no-drawing keeps the trial and guard of a saved site.
+	const drawn = drawingSession( {
+		enabled: trialOn && ! argv.includes( '--no-drawing' ),
+		open: () => openDrawing( { walkerCfg, target: s.target } ),
+		tree,
+		blocked,
+		walkDrawn: ( writes, states, name ) => {
+			const dir = path.join( outDir, 'drawn', name );
+			return walk( walker, dir, states, site.liveOrigin, { env: { SGS_LIVE_HEADERS: JSON.stringify( drawingHeaders( writes ) ) }, cacheDir: dir } );
+		},
+	} );
 	const writeStep = async ( rep, round ) => {
 		const start = structuredClone( tree );
 		const r = writeRound( rep, tree, { ...ctx, round, blocked, stateMap: s.states, refused, canvas: !! s.canvas, refs, ownerOf: ( node ) => outsideOwner( node, { refs } ) } );
 		if ( ! trialOn || ! r.writes.length ) {
 			return r;
 		}
-		trialRun ||= await openTrial( { envFile: s.envFile, envKey: s.envKey, walkerCfg, target: s.target } );
-		const results = await trialRun.round( candidatesOf( r.writes, round ), draftBoxes( outDir, trialWidths ), trialWidths );
+		const cands = candidatesOf( r.writes, round );
+		let results = await drawn.trial( cands, draftBoxes( outDir, trialWidths ), trialWidths );
+		if ( ! results ) {
+			trialRun ||= await openTrial( { envFile: s.envFile, envKey: s.envKey, walkerCfg, target: s.target } );
+			results = await trialRun.round( cands, draftBoxes( outDir, trialWidths ), trialWidths );
+		}
 		trialVerdicts.push( ...results.map( ( x ) => ( { round, ...x } ) ) );
 		const v = applyVerdicts( { tree, start, writes: r.writes, gaps: r.gaps, blocked, results } );
 		trialRejected.push( ...v.rejected );
+		drawn.left( v.rejected );
 		console.log( `round ${ round } trial: ${ results.length } settings tried, ${ new Set( v.rejected.map( ( w ) => `${ w.ref }|${ w.attr }` ) ).size } rejected before writing` );
 		return { ...r, writes: v.writes, gaps: v.gaps };
 	};
@@ -629,16 +649,16 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 			maxRounds,
 			blocked,
 			// One build at a time on the post, a few on the site: a site run Solves several surfaces at once (lib/build-turn.mjs).
-			build: () => {
+			build: () => drawn.build( () => {
 				assertQuiet( site.sshArgs );
 				return withBuildTurn( { site: s.site, post: postKey( s.target ), label: `solve-${ surface }`, log: console.log }, () => build( s, treeFile ) );
-			},
+			} ),
 			walk: async ( round ) => {
 				const rep = await walk( walker, path.join( outDir, `round-${ round }` ), s.walkStates, site.liveOrigin );
 				reads.push( { round, report: rep, trialOpen: [ ...trials.values() ].some( ( t ) => t.setting ) } );
 				return rep;
 			},
-			guard: ( prev, rep, lastWrites ) => guardRound( prev, rep, tree, lastWrites, blocked, calFor, trials ),
+			guard: async ( prev, rep, lastWrites ) => await drawn.guard( { base: prev, report: rep, lastWrites, calFor, trials, round: reads.length } ) ?? guardRound( prev, rep, tree, lastWrites, blocked, calFor, trials ),
 			// The settling walk only judges open trials: with no last writes the guard opens no new one.
 			settle: ( prev, rep ) => guardRound( prev, rep, tree, [], blocked, calFor, trials ),
 			pending: () => [ ...trials.values() ].some( ( t ) => t.setting ),
@@ -649,6 +669,7 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 		} );
 	} finally {
 		await trialRun?.close();
+		await drawn.close();
 	}
 	const { report, writes: allWrites, gaps, rounds, lastWrote, buildFailed } = loopOut;
 	// A build that failed before any walk leaves nothing to classify or compare: say so and stop.
@@ -666,6 +687,7 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 	// What the tree already holds for each still-open group, read against the final walk on a copy (nothing is written):
 	// a setting holding the draft value while the paint differs is a Hardcode, however many rounds ran.
 	const { held } = heldGroups( report, tree, { ...ctx, blocked, stateMap: s.states, canvas: !! s.canvas, refs, ownerOf: ( node ) => outsideOwner( node, { refs } ) } );
+	drawn.settleGaps( gaps, allWrites );
 	const classes = classify( report, { writes: allWrites, gaps, held, stateMap: s.states } );
 	// The rule that wins on the live page for each Hardcode row (read-only; --no-rules skips it).
 	const heldRows = classes.hardcode;
@@ -684,7 +706,7 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 	const wrong = wrongWrites( allWrites, report, s.states, reads );
 	const unmappedState = writableGroups( report, s.states, refused ).unmappedState.length;
 	const handover = handoverOf( classes );
-	const trial = { verdicts: trialVerdicts, rejected: trialRejected, ...( trialOn ? {} : { off: '--no-trial' } ) };
+	const trial = { verdicts: trialVerdicts, rejected: trialRejected, ...( trialOn ? { drawing: drawn.note() } : { off: '--no-trial' } ) };
 	writeSolveReport( outDir, { trial, handover, surface, refsAdded: added, rounds, roundThreeWrote: rounds >= 3 && lastWrote, writes: allWrites, wrong, wrongSettings: settingRatio( wrong, allWrites ), gaps, classes, snaps: ctx.log, intended: intendedCount( report ), unmappedState, states: states.json, statesMarkdown: states.markdown, before, after: report } );
 	// FR-48-36: with --fill-report <fill-report.json>, the confirm records get their rendered-live half from the final walk
 	// (confirm-live.json beside the report).
