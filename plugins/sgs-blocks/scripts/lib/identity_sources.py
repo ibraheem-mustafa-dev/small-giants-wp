@@ -92,6 +92,28 @@ class Filter:
     via_callee: bool = False      # the gate was read from a function the callback calls: applies at most "possible"
 
 
+# One derivation reads the same files and follows the same paths thousands of times: each is read, resolved or searched
+# once. `forget()` empties these when a new derivation starts (the files may have changed since the last).
+@lru_cache(maxsize=None)
+def real_path(p: Path) -> Path:
+    return p.resolve()
+
+
+@lru_cache(maxsize=None)
+def source_text(p: Path) -> str:
+    return p.read_text(encoding="utf-8", errors="replace")
+
+
+@lru_cache(maxsize=None)
+def _named_scripts(src_dir: Path, name: str) -> tuple:
+    return tuple(sorted(src_dir.rglob(name + ".js")))
+
+
+def forget() -> None:
+    for memo in (real_path, source_text, _named_scripts):
+        memo.cache_clear()
+
+
 class RepoIndex:
     def __init__(self, repo: Path, php_roots: list[Path], blocks_dir: Path, src_dir: Path, effect_names: frozenset = frozenset()):
         self.repo = repo
@@ -103,6 +125,7 @@ class RepoIndex:
         self.methods: dict[tuple[str, str], Unit] = {}
         self.consts: dict[str, str] = {}
         self._unit_toks: dict = {}
+        self._callees: dict = {}
         for root in php_roots:
             for f in sorted(root.rglob("*.php")) if root.is_dir() else [root]:
                 parts = set(f.relative_to(repo).parts)
@@ -194,6 +217,14 @@ class RepoIndex:
 
     # -- calls ---------------------------------------------------------------------------------------------------------
     def callees(self, u: Unit) -> tuple[list[Unit], dict[str, int]]:
+        """`_read_callees` of the unit, read once (callers get their own copies)."""
+        key = (u.file, u.start, u.end, u.cls)
+        if key not in self._callees:
+            self._callees[key] = self._read_callees(u)
+        out, ext = self._callees[key]
+        return list(out), dict(ext)
+
+    def _read_callees(self, u: Unit) -> tuple[list[Unit], dict[str, int]]:
         """Repo units this unit calls (named calls, static and `$this` calls, string callbacks), and the calls it makes
         to code outside the repo that print markup (name -> offset)."""
         masked = self.masked(u.file)[u.start:u.end]
@@ -432,10 +463,10 @@ def js_closure(entry: Path, modules: dict, src_dir: Path, npm=None) -> tuple[lis
             continue
         seen.add(f)
         files.append(f)
-        for m in _JS_IMPORT.finditer(f.read_text(encoding="utf-8", errors="replace")):
+        for m in _JS_IMPORT.finditer(source_text(f)):
             spec = m.group(1)
             if spec.startswith("."):
-                base = (f.parent / spec).resolve()
+                base = real_path(f.parent / spec)
                 for cand in (base, base.with_suffix(".js"), base / "index.js"):
                     if cand.is_file():
                         stack.append(cand)
@@ -444,7 +475,7 @@ def js_closure(entry: Path, modules: dict, src_dir: Path, npm=None) -> tuple[lis
                 target = modules.get(spec)
                 if target is None and spec not in modules:
                     # Registered without a literal build path: the one src file of that name.
-                    found = sorted(src_dir.rglob(spec[len("@sgs/"):] + ".js"))
+                    found = _named_scripts(src_dir, spec[len("@sgs/"):])
                     target = found[0] if len(found) == 1 else None
                 if target is not None:
                     stack.append(target)

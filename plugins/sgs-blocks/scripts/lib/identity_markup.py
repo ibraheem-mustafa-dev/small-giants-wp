@@ -113,6 +113,9 @@ class Extractor(ValueReader):
     def __init__(self, paths: Paths | None = None, db: DbInputs | None = None):
         self.p = paths or Paths()
         self.db = db
+        I.forget()
+        _js_scan.cache_clear()
+        _js_file_code.cache_clear()
         self.block_json: dict[str, dict] = {}
         self.block_dir: dict[str, Path] = {}
         for bj in sorted(self.p.blocks.glob("*/block.json")):
@@ -399,7 +402,7 @@ class Extractor(ValueReader):
 
     def _absorb_scan(self, m: Markup, sc: S.Scan, label: str, f: Path, bucket: str = "yes") -> None:
         target = m.yes if bucket == "yes" else m.possible
-        text = f.read_text(encoding="utf-8", errors="replace")
+        text = I.source_text(f)
         for fact, found in (("renders-tag", sc.tags), ("renders-role", sc.roles), ("renders-aria", sc.arias)):
             for value, pos in found.items():
                 _put(target[fact], value, f"{label} \"{_line(text, pos)}\"")
@@ -424,7 +427,7 @@ class Extractor(ValueReader):
 
     def _absorb_js(self, m: Markup, files: list, outside: list, bucket: str, label: str) -> None:
         # The repo files of this closure: where an option a package reads (`tag:`) is passed.
-        self._js_callers = "\n".join(_js_code(f.read_text(encoding="utf-8", errors="replace"))
+        self._js_callers = "\n".join(_js_file_code(f)
                                       for f in files if "node_modules" not in f.parts)
         for f in files:
             sc = _js_scan(f)
@@ -464,8 +467,14 @@ def _line(text: str, pos: int) -> str:
 
 
 @lru_cache(maxsize=None)
+@lru_cache(maxsize=None)
+def _js_file_code(f: Path) -> str:
+    return _js_code(I.source_text(f))
+
+
+@lru_cache(maxsize=None)
 def _js_scan(f: Path) -> S.Scan:
-    return S.scan(S.js_tokens(f.read_text(encoding="utf-8", errors="replace")))
+    return S.scan(S.js_tokens(I.source_text(f)))
 
 
 def _strip_inner(text: str) -> str:

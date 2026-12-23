@@ -16,6 +16,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import identity_sources as I
+
 _IMPORT = re.compile(r"""(?:^|\n)\s*import\s[^;]*?from\s*['"](\.{1,2}/[^'"]+)['"]""")
 _PICKER = re.compile(r"<IconPicker\b")
 _SOURCES_LIST = re.compile(r"\bsources=\{\s*\[([^\]]*)\]")
@@ -49,18 +51,18 @@ def default_sources(src: Path) -> list | None:
 
 def editor_files(src: Path, block_dir: Path) -> list[Path]:
     """The block folder's scripts and every repo module under `src` they import by relative path, transitively."""
-    picker_dir = (src / "components" / "IconPicker").resolve()
+    picker_dir, root = I.real_path(src / "components" / "IconPicker"), I.real_path(src)
     todo = sorted(p for p in block_dir.rglob("*.js") if p.is_file())
     seen: list[Path] = []
     while todo:
-        f = todo.pop(0).resolve()
+        f = I.real_path(todo.pop(0))
         if f in seen or picker_dir in f.parents:
             continue
         seen.append(f)
-        for rel in _IMPORT.findall(f.read_text(encoding="utf-8", errors="replace")):
-            base = (f.parent / rel).resolve()
+        for rel in _IMPORT.findall(I.source_text(f)):
+            base = I.real_path(f.parent / rel)
             for cand in (base, base.with_suffix(".js"), base / "index.js"):
-                if cand.is_file() and src.resolve() in cand.parents:
+                if cand.is_file() and root in cand.parents:
                     todo.append(cand)
                     break
     return seen
@@ -86,7 +88,7 @@ def icon_pickers(src: Path, block_dir: Path) -> list[tuple]:
     defaults = default_sources(src)
     out = []
     for f in editor_files(src, block_dir):
-        code = _strip_comments(f.read_text(encoding="utf-8", errors="replace"))
+        code = _strip_comments(I.source_text(f))
         for m in _PICKER.finditer(code):
             el = _element(code, m.start())
             lit = _SOURCES_LIST.search(el)
