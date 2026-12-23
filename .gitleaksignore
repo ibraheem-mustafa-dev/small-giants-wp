@@ -6,3 +6,4 @@
 # A basket item id in a client draft's demo basket data, not a secret.
 sites/mamas-munches-redesign/handoff/store.js:generic-api-key:93
 sites/mamas-munches-blog/handoff/store.js:generic-api-key:95
+sites/mamas-munches-redesign/blog-addition-handoff/store.js:generic-api-key:95
