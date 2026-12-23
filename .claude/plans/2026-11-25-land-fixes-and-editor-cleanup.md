@@ -77,6 +77,7 @@ created: 2026-11-25
 Run `render-scope.py` from each site's deployed commit (read it: `.claude/dev-setup.md`, "What each site runs") to the build, then the live shop ritual (database backup, render-check on the listed states, basket, checkout and account before and after). Look at Mama's checkout and sign-in first, and check Mama's footer logo.
 
 - **Drawer panel position:** run `migrate-nav-drawer-panel-position.php` straight before each site's deploy, and on each local mirror in the same step as `sync-build.sh` (`.claude/dev-setup.md`, the `reserved-name` refusal). Every site holds two to five such drawers, the live shop's menu drawer included.
+- **Sweeps on the three deployed sites:** whether the account merge, ticker and spacing sweeps were applied there is not recorded, so run each sweep's dry run on the three sites and apply where it finds rows. The per-block content sweeps (`migrate-close-standard.py`, `migrate-icon-list-gap.py`, `migrate-connector-line-style.php`, `migrate-gallery-layout.php`, `migrate-hero-custom-fit.php`, `migrate-trust-bar-ticker.php`, `migrate-border-control.js`) are deleted once every site's dry run finds nothing.
 - **Counter:** in the release that carries it to indus-test, after upload and before Bean looks, run `wp sgs counter-number-type-migrate` (dry: one post, page 92), `--apply`, dry again (nothing).
 - **Mega panel drawer type:** on a site with a `sgs_mega_menu` post, dry-run `wp sgs mega-panel-drawer-type-migrate` after the code lands, never before (Indus is done).
 - **Saved text styles:** confirm no saved post on each hosted site holds `is-style-quote`, `-caption` or `-lead` on `sgs/text`.
@@ -196,3 +197,4 @@ Both sites (`sgs-test`, `mic-test`, mirrors 8085 and 8086) are set up; the live 
 - Indus logo badge: its sun speeding up on hover lives in the draft's own drawing script and cannot be held by a setting.
 - Mark the new motion review rows when convenient (they block nothing): Indus J-05, J-06, J-07, J-08, J-10, J-12, J-13, J-31, J-45 (glare), A-02, A-12; Eye Care J-15, TR-001, TR-005, TR-006.
 - Check the signed-in account menu, basket and checkout on eye-care-test (unverified as done).
+- Look at a post-grid carousel, a Trustpilot carousel and a wishlist strip on a site that has one (their sizing changed in `fix/bleed-size`; no mirror page holds them) (unverified as done).

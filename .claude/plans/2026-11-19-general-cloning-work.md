@@ -79,13 +79,15 @@ Bean designs, builds and clones whole new sites (SGS with no shop, MIC with a sh
 
 ### Proof still owed
 
-- The overall proof: draft-against-clone pairs at 375, 768 and 1440 with Bean's eye (FP-13), run through `2026-11-25-land-fixes-and-editor-cleanup.md` Task 10.
+- The overall proof: draft-against-clone pairs at 375, 768 and 1440 with Bean's eye (FP-13), run through `2026-11-25-land-fixes-and-editor-cleanup.md`, "Order and method for the page groups".
 - Button presets (Spec 32 FR-32-2): on a scratch copy, a fifth named preset paints a button, a WooCommerce button and the basket drawer's buttons from the snapshot alone (switches `settings.custom.namedButtonPresets`, `shopButtonPreset`). Also a mount `version` bound in a loop. (unverified)
+- The foundation command's full live run (Spec 48 FR-48-113; built and run only through the manifest): strip a scratch copy of `local-mamas` with `scripts/local-wp/scratch-mirror.sh strip local-mediatest-<name>` (it also clears the copy's `wp_global_styles` post), keep `plugins/sgs-blocks/node_modules` in the worktree, run `node scripts/computed-route/build-foundation.mjs mamas-munches-redesign --site <copy> --plan`, then without `--plan` and with `--replace-snapshot`; set the copy's plugin folder to mode 777 after the sync.
 - The `verify` stage of `site-run.mjs` (`tools/clone-ledger.mjs` with the run ledger) has no proven full run with build and apply, and some reads still leave no ledger row (carried skeleton elements, inventory read). (unverified)
 
 ### Route mechanisms
 
 - Residual Custom CSS (Spec 48 FR-48-109 "Not built"): the script-effect CSS equivalent, a loop's shared look on every copy, an out-of-flow element placed against a matched ancestor.
+- A draft's header blur is never written: `surfaceBlur` has no `css_property` in the framework database on any block that holds it, and `surfaceSaturate` none except on `sgs/mega-panel`. Seed them (both paint `backdrop-filter`; `lib/resolve.mjs::formatValue` already converts the blur) and check `lib/fill-header-sticky.mjs::stickyHeaderWrites` writes it (EC-023, MM-010).
 - A slider whose slides are not quotes has no block: try the container's sideways-scroll mode before calling it missing. (unverified)
 - The collage hero rules need two fixtures: a pixel-placed case and a layered section that is not a hero.
 - Mama's view-order card keeps its link on the button (`rules.cardAction.boundLink` in `lib/skeleton-rules.mjs`) until `lib/template-piece-order.mjs` writes `sgsBlockLinkSource: 'order-view'` on the card; then `boundLink` goes.

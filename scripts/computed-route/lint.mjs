@@ -384,7 +384,8 @@ export function lintSurfaceLedger( surfacesFile, registerFile = null, repo = REP
 	const config = path.join( qa, 'ledger.config.json' );
 	const named = registerFile || ( fs.existsSync( config ) ? JSON.parse( fs.readFileSync( config, 'utf8' ) ).register : null );
 	if ( ! named ) {
-		return [ `${ file } has ${ entries.length } entries and no register to check their decisions against (--register, or "register" in ${ config })` ];
+		const why = fs.existsSync( config ) ? `${ config } names none` : `${ config } does not exist`;
+		return [ `${ file } has ${ entries.length } entries and no register to check their decisions against: ${ why } (pass --register, or write { "register": "<path>" } there)` ];
 	}
 	const register = registerFile ? path.resolve( named ) : path.resolve( repo, named );
 	if ( ! fs.existsSync( register ) ) {
