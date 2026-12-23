@@ -26,6 +26,8 @@ body { margin: 0 }
 @media ( max-width: 480px ) { .flat375 { transform: none } }
 .moved { transform: translateX(4px) }
 .btn { padding: 12px 20px }
+.brown { color: rgb(58, 42, 34) }
+.tall { min-height: 32px }
 dl { padding: 2px }
 @media ( max-width: 480px ) { .row { display: block } }
 </style></head><body>
@@ -47,6 +49,7 @@ dl { padding: 2px }
 		<div data-dc-tpl="24" class="tilt">Tilted</div>
 		<div data-dc-tpl="25" class="moved">Moved</div>
 		<div data-dc-tpl="26" class="flat375">Flat on phones</div>
+		<div data-dc-tpl="27" class="brown"><a data-dc-tpl="28" href="#x">Keep shopping</a><a data-dc-tpl="29" href="#y" class="tall" style="color: inherit; display: block">Brown too</a></div>
 		<div data-dc-tpl="7" class="row"><span data-dc-tpl="8">One</span><span data-dc-tpl="10">Two</span></div>
 	</main></div>
 </div></body></html>`;
@@ -171,4 +174,19 @@ test( 'MUST FAIL: an element turned or moved at rest records its resting transfo
 	}
 	assert.deepEqual( Object.keys( el( 26 ).transform ).sort(), [ '1440', '768' ], 'a width query that takes the turn off on phones is read there' );
 	assert.equal( 'transform' in el( 3 ), false, 'negative control: no transform, no field' );
+} );
+
+test( 'MUST FAIL: every link records the colour it paints, the browser\'s own or one equal to its parent\'s, and no other element does', () => {
+	for ( const w of [ 375, 768, 1440 ] ) {
+		assert.equal( el( 28 ).resolved[ w ].color, 'rgb(0, 0, 238)', 'a link the draft gives no colour paints the browser\'s' );
+		assert.equal( el( 29 ).resolved[ w ].color, 'rgb(58, 42, 34)', 'a link that inherits its parent\'s colour still records it' );
+		assert.equal( 'color' in el( 27 ).resolved[ w ], false );
+		assert.equal( 'color' in el( 3 ).resolved[ w ], false );
+	}
+} );
+
+test( 'MUST FAIL: a minimum height is recorded where one is set, and nowhere else (a plain box, a flex child\'s auto)', () => {
+	assert.equal( el( 29 ).resolved[ 1440 ][ 'min-height' ], '32px' );
+	assert.equal( 'min-height' in el( 3 ).resolved[ 1440 ], false );
+	assert.equal( 'min-height' in el( 8 ).resolved[ 1440 ], false, 'a flex item computes auto' );
 } );

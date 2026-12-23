@@ -25,7 +25,7 @@ const OTHER = new Set( Object.values( READ_ANOTHER_WAY ).flat() );
 export function paintedProperties( db ) {
 	const out = new Map();
 	const add = ( p, from ) => ! out.has( p ) && out.set( p, from );
-	[ ...RESOLVED, ...Object.keys( PAINT_INITIAL ), ...PAINT_CURRENT_COLOUR ].forEach( ( p ) => add( p, 'the draft inventory records it' ) );
+	[ ...RESOLVED, ...Object.keys( PAINT_INITIAL ), ...PAINT_CURRENT_COLOUR, 'color', 'min-height' ].forEach( ( p ) => add( p, 'the draft inventory records it' ) );
 	for ( const r of db.prepare( 'SELECT DISTINCT css_property FROM block_attributes WHERE css_property IS NOT NULL' ).all() ) {
 		for ( const p of listedProperties( r.css_property ) ) {
 			! p.startsWith( 'input:' ) && ! OTHER.has( p ) && add( p, 'a block setting paints it (block_attributes.css_property)' );
