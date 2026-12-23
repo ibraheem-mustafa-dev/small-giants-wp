@@ -29,6 +29,8 @@ import { bootGated } from './off-switch';
 
 const SELECTOR = '[data-sgs-fx~="ripple"]';
 const PLAY = 'data-sgs-ripple';
+/** The circle's `@keyframes` name (assets/css/fx-ripple.css). */
+const CIRCLE = 'sgs-ripple';
 const DEFAULT_FACTOR = 2.2;
 const DEFAULT_DURATION = 650;
 const DEFAULT_EASING = 'ease-out';
@@ -199,7 +201,17 @@ function bindElement( el ) {
 	}
 	const down = ( event ) => onEvent( el, 'pointerdown', event );
 	const click = ( event ) => onEvent( el, 'click', event );
-	const end = () => stop( el );
+	// Only the element's own circle ends the play marker: its other animations, and every descendant's (a sheen's sweep),
+	// report here too. A circle restarted by a second press reports the first one cancelled while the second still runs.
+	const end = ( event ) => {
+		if ( event.target !== el || CIRCLE !== event.animationName ) {
+			return;
+		}
+		const running = el.getAnimations?.( { subtree: true } ).some( ( a ) => CIRCLE === a.animationName && 'running' === a.playState );
+		if ( ! running ) {
+			stop( el );
+		}
+	};
 	el.addEventListener( 'pointerdown', down );
 	el.addEventListener( 'click', click );
 	el.addEventListener( 'animationend', end );

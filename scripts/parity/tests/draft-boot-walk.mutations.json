@@ -1,0 +1,7 @@
+[
+	{ "file": "../parity/draft-live-walk.mjs", "find": "tab.h.goto = ( url ) => {", "replace": "tab.h.unguarded = ( url ) => {", "why": "a draft load is not proved to have come up" },
+	{ "file": "../parity/lib/draft-guard.mjs", "find": "if ( failed.size ) {", "replace": "if ( false ) {", "why": "a file that fails after the load is read past" },
+	{ "file": "../parity/draft-live-walk.mjs", "find": "if ( draft.brokenPictures ) {", "replace": "if ( false ) {", "why": "a walk with a picture missing is cached" },
+	{ "file": "../parity/lib/draft-guard.mjs", "find": "const others = { has: ( url ) => ! asked.has( url ) };", "replace": "const others = null;", "why": "an embedded map's failure refuses the draft" },
+	{ "file": "../parity/lib/draft-guard.mjs", "find": "abort: browsers,", "replace": "abort: () => route.abort( 'failed' ),", "why": "a file the copy could not be made of is failed" }
+]

@@ -64,7 +64,7 @@
 // stage after apply, tools/clone-ledger.mjs on the built page with that file, writing ledger.json and LEDGER.md beside it.
 // The walk stage reuses the draft side an earlier run kept (sites/<client>/build/qa/parity/draft-cache/<surface>.json, keyed by the
 // draft's files, the walker's code and the config's draft side: lib/site-run-walk.mjs); --fresh-draft walks the draft afresh.
-// The Fill stage likewise reuses the browser reads an earlier Fill saved (sites/<client>/build/qa/fill-reads/<surface>.json, keyed by the draft's files,
+// The Fill stage likewise reuses the browser reads an earlier Fill saved (one store shared by every work folder, keyed by the draft's files,
 // the reading code and what is asked: lib/fill-read-cache.mjs, FR-48-120), and says per read in its log whether it reused or read fresh and why;
 // --rerun-reads makes every Fill read the draft again.
 // Output: sites/<client>/build/qa/site-run/<stamp>/status.json (rewritten after every stage), run.json (lib/site-run-timing.mjs::openRunRecord:

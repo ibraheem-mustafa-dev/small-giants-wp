@@ -119,7 +119,8 @@ function handleVariationChange( event ) {
 }
 
 document.addEventListener( 'animationend', ( event ) => {
-	if ( event.target?.hasAttribute?.( 'data-sgs-bound-changed' ) ) {
+	// The change fade only (includes/class-product-field-variations.php): the span's other animations report here too.
+	if ( 'sgs-bound-in' === event.animationName && event.target?.hasAttribute?.( 'data-sgs-bound-changed' ) ) {
 		event.target.removeAttribute( 'data-sgs-bound-changed' );
 	}
 } );

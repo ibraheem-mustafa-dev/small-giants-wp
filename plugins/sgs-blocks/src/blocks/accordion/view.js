@@ -41,6 +41,23 @@ const NATIVE_GROUPS =
 
 let groupCounter = 0;
 
+/**
+ * Run `done` once, when the content's own height transition ends. A transition inside the item (a button's hover) reports
+ * its end here too and is passed over.
+ *
+ * @param {HTMLElement} content Accordion item content.
+ * @param {Function}    done    Callback.
+ */
+function onHeightEnd( content, done ) {
+	const end = ( event ) => {
+		if ( event.target === content && 'height' === event.propertyName ) {
+			content.removeEventListener( 'transitionend', end );
+			done();
+		}
+	};
+	content.addEventListener( 'transitionend', end );
+}
+
 function syncAriaExpanded( details ) {
 	const summary = details.querySelector( ':scope > summary' );
 	if ( summary ) {
@@ -267,15 +284,11 @@ function openItem( details, content, wrapper, animatingItems ) {
 		}
 		content.style.setProperty( '--sgs-accordion-height', height + 'px' );
 
-		content.addEventListener(
-			'transitionend',
-			() => {
-				content.classList.remove( 'is-animating' );
-				content.style.removeProperty( '--sgs-accordion-height' );
-				animatingItems.delete( details );
-			},
-			{ once: true }
-		);
+		onHeightEnd( content, () => {
+			content.classList.remove( 'is-animating' );
+			content.style.removeProperty( '--sgs-accordion-height' );
+			animatingItems.delete( details );
+		} );
 
 		if ( prefersReducedMotion ) {
 			content.style.removeProperty( '--sgs-accordion-height' );
@@ -314,16 +327,12 @@ function closeItem( details, content, wrapper, animatingItems ) {
 		}
 		content.style.setProperty( '--sgs-accordion-height', '0px' );
 
-		content.addEventListener(
-			'transitionend',
-			() => {
-				details.removeAttribute( 'open' );
-				content.classList.remove( 'is-animating', 'is-open' );
-				content.style.removeProperty( '--sgs-accordion-height' );
-				animatingItems.delete( details );
-			},
-			{ once: true }
-		);
+		onHeightEnd( content, () => {
+			details.removeAttribute( 'open' );
+			content.classList.remove( 'is-animating', 'is-open' );
+			content.style.removeProperty( '--sgs-accordion-height' );
+			animatingItems.delete( details );
+		} );
 
 		if ( prefersReducedMotion ) {
 			details.removeAttribute( 'open' );

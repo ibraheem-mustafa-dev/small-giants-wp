@@ -36,6 +36,13 @@ function fire( el, type, x, y, extra = {} ) {
 	el.dispatchEvent( event );
 }
 
+// jsdom has no AnimationEvent: the name the browser sends is set on a plain event.
+function ends( el, type, animationName ) {
+	const event = new Event( type, { bubbles: true } );
+	Object.defineProperty( event, 'animationName', { value: animationName } );
+	el.dispatchEvent( event );
+}
+
 const INDUS =
 	'data-sgs-fx-ripple-size-factor="2.2" data-sgs-fx-ripple-duration="650" data-sgs-fx-ripple-colour="#ffffff" data-sgs-fx-ripple-easing="linear"';
 
@@ -127,9 +134,29 @@ describe( 'ripple writer', () => {
 	it( 'clears the play marker when the animation ends and never writes an inline transform or opacity', () => {
 		const el = mount( INDUS );
 		fire( el, 'pointerdown', 60, 70 );
-		el.dispatchEvent( new Event( 'animationend' ) );
+		ends( el, 'animationend', 'sgs-ripple' );
 		expect( el.hasAttribute( 'data-sgs-ripple' ) ).toBe( false );
 		expect( el.getAttribute( 'style' ) ).not.toMatch( /(^|;|\s)(transform|translate|scale|opacity)\s*:/ );
+	} );
+
+	it( 'keeps the circle when a sheen sweep or a descendant animation ends during it', () => {
+		const el = mount( INDUS );
+		const layer = el.appendChild( document.createElement( 'span' ) );
+		fire( el, 'pointerdown', 60, 70 );
+		ends( layer, 'animationend', 'sgs-sheen-sweep' );
+		ends( layer, 'animationend', 'sgs-ripple' );
+		ends( el, 'animationend', 'sgs-sheen-sweep' );
+		ends( layer, 'animationcancel', 'sgs-sheen-sweep' );
+		expect( el.getAttribute( 'data-sgs-ripple' ) ).toBe( 'play' );
+	} );
+
+	it( 'keeps a restarted circle when the first one reports itself cancelled', () => {
+		const el = mount( INDUS );
+		el.getAnimations = () => [ { animationName: 'sgs-ripple', playState: 'running' } ];
+		fire( el, 'pointerdown', 60, 70 );
+		fire( el, 'pointerdown', 80, 70 );
+		ends( el, 'animationcancel', 'sgs-ripple' );
+		expect( el.getAttribute( 'data-sgs-ripple' ) ).toBe( 'play' );
 	} );
 
 	it( 'ignores a secondary mouse button', () => {

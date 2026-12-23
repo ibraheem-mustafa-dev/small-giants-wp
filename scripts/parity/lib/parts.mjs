@@ -17,7 +17,7 @@ import { HOVER_SRC } from './hover-subjects.mjs';
 import { PAINT_SRC } from './paint.mjs';
 import { sameValue } from './compare.mjs';
 import { TRANSFORM_PARTS, sameTransform, effectiveText } from './transform.mjs';
-import { settleAfter } from './devtools.mjs';
+import { settleAfter, drawnFrames } from './devtools.mjs';
 
 // A part's destination as both sides can name it alike: tel: digits, a mailto: address, or another site's host, path and
 // query, lower-case, without www. or a trailing slash. null for '#', javascript: and the page's own site (a draft's own
@@ -300,6 +300,9 @@ export async function readParts( page, finder, others, RESOLVE, wait = 800, targ
 			await page.mouse.move( 1, 1 );
 			await settleAfter( page, 300 );
 		} else {
+			// The hover animation's end reaches the page's scripts before the press: a script that clears its press effect on
+			// any `animationend` would otherwise clear the one this press starts.
+			await drawnFrames( page );
 			await page.evaluate( effectArm, [ part.i ] );
 			await page.mouse.down();
 			await settleAfter( page, 400 );

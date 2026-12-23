@@ -1,6 +1,7 @@
 // Full-check glue for draft-live-walk.mjs: samples motion after each action, collects each
 // pair's painted ground, text inset and (for `inventory: true` roots) inventory, reads what a hover
 // visibly does, and compares all of it. GAP-CHECKLIST.md section 11.
+import { drawnFrames } from './devtools.mjs';
 import { paintedExtras, inventory, timelineSample, hoverDetail } from './chrome.mjs';
 import { PAINT_SRC } from './paint.mjs';
 import { compareExtras, compareInventory, compareTimeline, hoverEffects, compareHover } from './chrome-compare.mjs';
@@ -71,6 +72,8 @@ export async function hoverChrome( page, p, side, RESOLVE, centreOf, reach, wait
 	}
 	// A deliberate dwell: the end look is read after the rule's own transition time.
 	await page.waitForTimeout( Math.max( 0, wait - 200 ) );
+	// A transition advances only as frames are drawn.
+	await drawnFrames( page );
 	const end = await page.evaluate( hoverDetail, [ p[ side ], RESOLVE ] );
 	return { at, fx: [ ...hoverEffects( rest, end, mids ) ] };
 }

@@ -65,8 +65,8 @@ REVIEWED: Dict[str, Tuple[int, str]] = {
     # The loaders themselves.
     S + "lib/draft-boot.mjs": (1, "the blank page between two tries"),
     S + "lib/goto-retry.mjs": (2, "the retry helper; its callers are counted"),
+    "scripts/parity/draft-live-walk.mjs": (2, "both sides load through h.goto, which lib/draft-guard.mjs wraps in loadDraft on a draft page"),
     "scripts/parity/lib/helpers.mjs": (4, "h.goto's own loads; fill-read and fill-entrance give it to loadDraft"),
-    "scripts/parity/draft-live-walk.mjs": (2, "the walker's loads of both sides through h.goto: not guarded"),
     # Drafts with no runtime, and pages that are not a draft.
     P + "nav-qa/palette-contrast-sweep.mjs": (1, "a plain HTML panel file, with no runtime to fail"),
     S + "tools/draft-viewer.mjs": (2, "opens both pages for a person to look at; reads nothing"),

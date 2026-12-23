@@ -115,14 +115,14 @@
 	},
 	{
 		"file": "draft-live-walk.mjs",
-		"find": "'live' === side ? draftStates?.[ state.name ]?.snap : null );",
+		"find": "'live' === side ? drafted?.snap : null );",
 		"replace": "null );",
 		"why": "the live walk is not given the draft's declared parts"
 	},
 	{
 		"file": "lib/draft-cache.mjs",
-		"find": "export const SNAPSHOT_VERSION = 4;",
-		"replace": "export const SNAPSHOT_VERSION = 3;",
+		"find": "export const SNAPSHOT_VERSION = 5;",
+		"replace": "export const SNAPSHOT_VERSION = 4;",
 		"why": "a draft cached before declared parts is read"
 	}
 ]

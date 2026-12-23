@@ -67,6 +67,9 @@ describe( 'Pick a set preview hooks', () => {
 		expect( preview.classList.contains( 'is-changed' ) ).toBe( false );
 		choose( 'b2' );
 		expect( preview.classList.contains( 'is-changed' ) ).toBe( true );
+		// A photo or dot inside the preview ending its own animation leaves the hook set.
+		preview.appendChild( document.createElement( 'i' ) ).dispatchEvent( new Event( 'animationend', { bubbles: true } ) );
+		expect( preview.classList.contains( 'is-changed' ) ).toBe( true );
 		preview.dispatchEvent( new Event( 'animationend' ) );
 		expect( preview.classList.contains( 'is-changed' ) ).toBe( false );
 		choose( 'b1' );
