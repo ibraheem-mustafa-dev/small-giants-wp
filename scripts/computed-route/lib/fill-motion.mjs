@@ -457,7 +457,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 			const placedHere = ( x ) => Object.keys( x.b.placements ).some( ( k ) => targetKeys.has( k ) );
 			const settings = [ ...behaviourSettings.filter( ( x ) => ! x.b.placements || ! placedHere( x ) ), ...keys.flatMap( ( k ) => idx.placedFor( k ) ) ];
 			if ( settings.length ) {
-				applySettings( { items: settings, n, out, where, flat, hasAttr, palette: ctx.palette, measured } );
+				applySettings( { items: settings, n, out, where, flat, hasAttr, palette: ctx.palette, measured, nodes, refOf } );
 			}
 			own = own.filter( ( r ) => ! behaviourSettings.some( ( x ) => x.r === r ) );
 			// A behaviour the block expresses as its own settings (a nav label's magnet as the nav's item magnet) needs no declared

@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "lib/fill-motion.mjs",
-		"find": "palette: ctx.palette, measured } );",
-		"replace": "palette: ctx.palette } );",
+		"find": "palette: ctx.palette, measured, nodes, refOf } );",
+		"replace": "palette: ctx.palette, nodes, refOf } );",
 		"why": "the measured writes never reach the settings writer"
 	},
 	{

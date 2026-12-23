@@ -28,7 +28,7 @@ const EASE = 'cubic-bezier(.16,.84,.32,1)';
 
 const rec = ( id, over ) => ( { id, name: id, mechanism: 'waapi', status: 'active', element: { dc: 'Site', template_tpl_id: '10', selector: '', description: '' }, trigger: { type: 'state', detail: '', state_keys: [] }, properties: [], duration_ms: 600, delay_ms: 0, easing: 'ease', iterations: 1, direction: 'normal', ...over } );
 const run = ( blocks, records, over = {} ) => {
-	const nodes = blocks.map( ( [ name, tpl ], index ) => ( { index, name, targets: [ { id: `${ index }:`, slot: '', finder: { tpl: `Site/${ tpl }#0` } } ] } ) );
+	const nodes = blocks.map( ( [ name, tpl, children = [] ], index ) => ( { index, name, children, targets: tpl ? [ { id: `${ index }:`, slot: '', finder: { tpl: `Site/${ tpl }#0` } } ] : [] } ) );
 	const flat = nodes.map( ( n ) => ( { name: n.name, attributes: {}, ref: `r${ n.index }` } ) );
 	const out = motionWrites( { nodes, flat, refOf: ( x ) => x.ref, records, mdb, schema, rawSnapshot: { settings: { custom: {}, color: { palette: [ { slug: 'accent', color: '#D8CA50' } ] } } }, stateVocab: VOCAB, hasAttr: declared, ...over } );
 	return { flat, out, attrs: ( i = 0 ) => flat[ i ].attributes, doc: ( i = 0 ) => out.writes.find( ( w ) => 'sgsMotion' === w.attr && w.node === `r${ i }` )?.after ?? null };
@@ -115,6 +115,25 @@ test( 'MUST FAIL: a script that scrolls the container to the accordion row it op
 	const SCROLL = rec( 'S-3', { mechanism: 'js-scroll', trigger: { type: 'state', detail: '560ms after state.acc opens', state_keys: [ 'acc' ] }, source: { function: 'animateAcc', code: 'sc.scrollTo({ top, behavior: this.rm ? \'auto\' : \'smooth\' })' }, delay_ms: 560, properties: [ { property: 'scrollTop', from: null, to: 'row.offsetTop - 6' } ] } );
 	assert.deepEqual( run( [ [ 'sgs/nav-drawer-menu', '10' ] ], [ SCROLL ] ).attrs(), { accordionScrollIntoView: true } );
 	assert.deepEqual( run( [ [ 'sgs/accordion', '10' ] ], [ SCROLL ] ).attrs(), { scrollToOpened: true, scrollToOpenedGap: '6px' } );
+} );
+
+test( 'MUST FAIL: a scroll box that declares none of the scroll settings passes them to the blocks inside it that do', () => {
+	const SCROLL = rec( 'S-31', { mechanism: 'js-scroll', trigger: { type: 'state', detail: '560ms after state.acc opens', state_keys: [ 'acc' ] }, source: { function: 'animateAcc', code: 'sc.scrollTo({ top, behavior: \'smooth\' })' }, properties: [ { property: 'scrollTop', from: null, to: 'row.offsetTop - 6' } ] } );
+	// The drawer's scroll box holding the menu and a heading.
+	const menu = run( [ [ 'sgs/container', '10', [ 1, 2 ] ], [ 'sgs/nav-drawer-menu' ], [ 'sgs/heading' ] ], [ SCROLL ] );
+	assert.deepEqual( reasons( menu.out ), [] );
+	assert.deepEqual( [ menu.attrs( 0 ), menu.attrs( 1 ), menu.attrs( 2 ) ], [ {}, { accordionScrollIntoView: true }, {} ] );
+	assert.deepEqual( menu.out.writes.map( ( w ) => [ w.node, w.block, w.attr ] ), [ [ 'r1', 'sgs/nav-drawer-menu', 'accordionScrollIntoView' ] ], 'the write names the block that holds the setting' );
+	// A second case two levels down, and both kinds of accordion in one box.
+	const deep = run( [ [ 'sgs/container', '10', [ 1, 3 ] ], [ 'sgs/container', null, [ 2 ] ], [ 'sgs/accordion' ], [ 'sgs/nav-drawer-menu' ] ], [ SCROLL ] );
+	assert.deepEqual( [ deep.attrs( 2 ), deep.attrs( 3 ) ], [ { scrollToOpened: true, scrollToOpenedGap: '6px' }, { accordionScrollIntoView: true } ] );
+	// The opposite: the script's own element holds the setting itself, so nothing inside it takes one.
+	const own = run( [ [ 'sgs/accordion', '10', [ 1 ] ], [ 'sgs/accordion' ] ], [ SCROLL ] );
+	assert.deepEqual( [ own.attrs( 0 ), own.attrs( 1 ) ], [ { scrollToOpened: true, scrollToOpenedGap: '6px' }, {} ] );
+	// Nothing inside holds it either: the row still says where the behaviour has no home.
+	const none = run( [ [ 'sgs/container', '10', [ 1 ] ], [ 'sgs/heading' ] ], [ SCROLL ] );
+	assert.match( reasons( none.out ).join( '\n' ), /S-31: S-31 maps onto settings of sgs\/nav-drawer-menu or sgs\/accordion; this element is sgs\/container/ );
+	assert.equal( none.out.writes.length, 0 );
 } );
 
 test( 'MUST FAIL: a state-driven card entrance with an interval is the testimonial slider\'s autoplay: one card, the interval in ms, the change duration; the slide-change differences are accepted', () => {

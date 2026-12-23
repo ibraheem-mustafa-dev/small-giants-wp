@@ -76,13 +76,17 @@ export function stripKeysOf( found, template ) {
 	return keys;
 }
 
+// Every skeleton node inside a node, at any depth.
+const descendantsOf = ( nodes, n ) => ( n.children ?? [] ).flatMap( ( i ) => ( nodes[ i ] ? [ nodes[ i ], ...descendantsOf( nodes, nodes[ i ] ) ] : [] ) );
+
 // Writes a node's block settings from its settings behaviours (the behaviours whose block declares each attribute, a
 // framework DB query); `colour` values equal to a palette colour are written by their slug. A behaviour no settings of
 // this node's block belong to is reported. A setting Fill measured from the draft's render on this node (`measured`: Fill's
 // writes, { node, attr }, such as the slider's visible-card count, lib/fill-visible-count.mjs) keeps the measured value and
 // is noted; the behaviour's own note (which describes every setting it sets) is then replaced by the list of settings it
-// wrote. Returns the items it wrote or reported.
-export function applySettings( { items, n, out, where, flat, hasAttr = declaredAttr, palette = null, measured = [] } ) {
+// wrote. An element whose block none of the settings belong to (a scroll box round a menu) passes them to the blocks inside it
+// that they do belong to (`nodes`: skeletonNodes(); `refOf`: a tree node's ref); a slot of a block passes nothing.
+export function applySettings( { items, n, out, where, flat, hasAttr = declaredAttr, palette = null, measured = [], nodes = [], refOf = null } ) {
 	const seen = ( out.settingsDone ||= new Set() );
 	for ( const { r, b } of items ) {
 		if ( seen.has( `${ where.node }|${ r.id }` ) ) {
@@ -91,6 +95,11 @@ export function applySettings( { items, n, out, where, flat, hasAttr = declaredA
 		seen.add( `${ where.node }|${ r.id }` );
 		const mine = b.blocks[ n.name ];
 		if ( ! mine ) {
+			const inside = '' === where.slot && refOf ? descendantsOf( nodes, n ).filter( ( d ) => b.blocks[ d.name ] ) : [];
+			if ( inside.length ) {
+				inside.forEach( ( d ) => applySettings( { items: [ { r, b } ], n: d, out, where: { node: refOf( flat[ d.index ] ), block: d.name, slot: '' }, flat, hasAttr, palette, measured } ) );
+				continue;
+			}
 			out.unmapped.push( { ...where, property: 'motion', value: r.id, reason: `${ r.id } maps onto settings of ${ Object.keys( b.blocks ).join( ' or ' ) }; this element is ${ n.name }` } );
 			continue;
 		}

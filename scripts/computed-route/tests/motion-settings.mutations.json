@@ -10,5 +10,17 @@
 		"find": "shadowMs && 200 !== shadowMs ?",
 		"replace": "shadowMs ?",
 		"why": "the block's own 200ms is written as if it were a change"
+	},
+	{
+		"file": "lib/fill-behaviour.mjs",
+		"find": "'' === where.slot && refOf ? descendantsOf( nodes, n )",
+		"replace": "false ? descendantsOf( nodes, n )",
+		"why": "a scroll box keeps its scroll setting to itself and the menu inside never gets it"
+	},
+	{
+		"file": "lib/fill-behaviour.mjs",
+		"find": "[ nodes[ i ], ...descendantsOf( nodes, nodes[ i ] ) ]",
+		"replace": "[ nodes[ i ] ]",
+		"why": "a menu two levels inside the scroll box is missed"
 	}
 ]
