@@ -1,10 +1,15 @@
 // A draft's hash route (`#/apply`, the Claude Design single-page navigation) as the permalink of the page the page map
 // names for that route (FR-48-30 rows: `route`, `slug`, `parent`, `postType`). A route with no page row is no route.
 
-// The permalink of one page row: its parents' slugs (the `parent` chain) then its own, or `/` for the home page.
+// The permalink of one page row. A row built on a site holds the address that site gives it (`address`,
+// lib/site-addresses.mjs), which wins: a published page can sit under a parent the page map does not name. A row not built
+// yet takes its parents' slugs (the `parent` chain) then its own, under the nearest built parent's address. `/` for home.
 export function permalinkOf( row, pages ) {
 	if ( 'home' === row.route || 'home' === row.slug ) {
 		return '/';
+	}
+	if ( row.address ) {
+		return row.address;
 	}
 	const parts = [ row.slug ];
 	const seen = new Set( [ row.slug ] );
@@ -16,6 +21,10 @@ export function permalinkOf( row, pages ) {
 		const up = pages.find( ( r ) => r.slug === p && 'page' === r.postType );
 		if ( ! up ) {
 			return null;
+		}
+		// The front page's address is `/`, which names none of the path its child pages sit under.
+		if ( up.address && '/' !== up.address ) {
+			return `${ up.address.replace( /\/*$/, '/' ) }${ parts.join( '/' ) }/`;
 		}
 		parts.unshift( up.slug );
 		p = up.parent;

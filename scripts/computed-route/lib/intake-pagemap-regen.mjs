@@ -70,10 +70,13 @@ export function lostIds( current, rows, marks ) {
 		.map( ( r ) => `${ rowKey( r ) } (id ${ r.id })` );
 }
 
-// The rows with each current row's id carried by row key (a row whose key is new keeps id null).
+// The rows with each current row's id and recorded site address carried by row key (a row whose key is new keeps id null).
 export const carryIds = ( rows, current ) => {
-	const ids = new Map( current.map( ( r ) => [ rowKey( r ), r.id ] ) );
-	return rows.map( ( r ) => ( { ...r, id: ids.get( rowKey( r ) ) ?? null } ) );
+	const had = new Map( current.map( ( r ) => [ rowKey( r ), r ] ) );
+	return rows.map( ( r ) => {
+		const was = had.get( rowKey( r ) );
+		return { ...r, id: was?.id ?? null, ...( was?.address ? { address: was.address } : {} ) };
+	} );
 };
 
 // The intake record's page-map rows with the WordPress ids the site build wrote to the client's page-map.json, so a skeleton

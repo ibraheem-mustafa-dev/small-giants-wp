@@ -107,6 +107,7 @@ import { openDb } from './lib/db.mjs';
 import { buildThenMarkPost, deleteTestOrdersPhp, markPost, markTree, templateRecordPhp, testOrderPhp } from './lib/site-build-apply.mjs';
 import { draftProductSlugs, liveFactsPhp, readLiveFacts, templateAddresses, livePrimeFor } from './lib/template-live-address.mjs';
 import { wpCommand, wpEvalRunner } from './lib/calibration-refs.mjs';
+import { recordAddresses } from './lib/site-addresses.mjs';
 import { layoutRowsOnSite } from './lib/layout-posts.mjs';
 import { pointAfterBuild } from './lib/site-run-layout.mjs';
 import { removeStaleTemplates } from './lib/site-run-stale-templates.mjs';
@@ -576,6 +577,12 @@ async function siteRun( argv, openRecord ) {
 	const rerunReads = argv.includes( '--rerun-reads' );
 	const build = path.join( REPO, 'sites', client, 'build' );
 	const { surfaces, base, target } = prepareSite( { site, surfaces: readJson( path.join( build, 'surfaces.json' ) ), targets: readTargets(), repo: REPO, liveOverride, only, client, layout: stages.some( ( st ) => POST_STAGES.includes( st ) ) ? null : false } );
+	// The address the site gives each page, before any stage writes a link (lib/site-addresses.mjs).
+	try {
+		recordAddresses( { mapFile: path.join( build, 'page-map.json' ), site, targets: readTargets(), runPhp: wpEvalRunner( target, site, REPO, { readOnly: true } ) } );
+	} catch ( e ) {
+		console.log( `site-run: page addresses not read, links keep the addresses the page map records: ${ e.message.split( '\n' )[ 0 ] }` );
+	}
 	// A layout row's id is the post its surface now names on this site, so the row and its surface name one post (the active pointer, the openers).
 	const rows = layoutRowsOnSite( readJson( path.join( build, 'page-map.json' ) ), surfaces );
 	let intake = readJson( path.join( build, 'intake', 'intake.json' ) );

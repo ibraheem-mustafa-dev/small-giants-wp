@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-route.mjs",
+		"find": "\tif ( row.address ) {\n\t\treturn row.address;\n\t}\n",
+		"replace": "",
+		"why": "a built page is linked at the computed flat address, which redirects"
+	},
+	{
+		"file": "lib/fill-route.mjs",
+		"find": "if ( up.address && '/' !== up.address ) {",
+		"replace": "if ( up.address ) {",
+		"why": "a child of the front page loses the front page's slug"
+	},
+	{
+		"file": "lib/site-build-map.mjs",
+		"find": "rows.map( ( { address: _other, ...r } ) => ( { ...r, id: null } ) ) : rows );",
+		"replace": "rows.map( ( r ) => ( { ...r, id: null } ) ) : rows );",
+		"why": "another site's addresses travel with a page map whose ids were dropped"
+	}
+]

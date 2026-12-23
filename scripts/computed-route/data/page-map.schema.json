@@ -157,6 +157,10 @@
           "integer",
           "null"
         ]
+      },
+      "address": {
+        "type": "string",
+        "pattern": "^/"
       }
     }
   }

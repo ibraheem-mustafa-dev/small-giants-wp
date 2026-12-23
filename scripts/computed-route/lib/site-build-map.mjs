@@ -33,7 +33,8 @@ export const builtTemplate = ( row ) => ( SHOP_TYPES.includes( row.postType ) ? 
 export const rowKey = ( row ) => `${ row.postType }:${ row.slug }`;
 
 const format = ( rows ) => `${ JSON.stringify( rows, null, 2 ) }\n`;
-const withoutId = ( row ) => JSON.stringify( { ...row, id: undefined } );
+// A row without what a site gave it: its post id and that post's address.
+const withoutId = ( row ) => JSON.stringify( { ...row, id: undefined, address: undefined } );
 
 // The rows, refusing a file the write-back could not reproduce byte for byte, or two rows with one key.
 export function readPageMap( file ) {
@@ -63,10 +64,31 @@ export function writePageMap( file, original, ids ) {
 		throw new Error( `${ file } changed while the site build ran; its ids so far: ${ JSON.stringify( ids ) }` );
 	}
 	const rows = original.map( ( row ) => ( ids[ rowKey( row ) ] ? { ...row, id: ids[ rowKey( row ) ] } : row ) );
-	// Written beside the map and renamed over it, so a run stopped mid-write never leaves half a map.
+	replaceMap( file, rows );
+	return rows;
+}
+
+// Written beside the map and renamed over it, so a run stopped mid-write never leaves half a map.
+function replaceMap( file, rows ) {
 	fs.writeFileSync( `${ file }.tmp`, format( rows ) );
 	fs.renameSync( `${ file }.tmp`, file );
-	return rows;
+}
+
+// Writes each row's `address` from `found` (row key -> root-relative address, or null for a row the site gives none, whose
+// recorded address is dropped); a row `found` does not name keeps what it has. Returns the row keys that changed.
+export function writeAddresses( file, found ) {
+	const changed = [];
+	const rows = readPageMap( file ).map( ( row ) => {
+		const key = rowKey( row );
+		if ( ! Object.hasOwn( found, key ) || ( row.address ?? null ) === found[ key ] ) {
+			return row;
+		}
+		changed.push( key );
+		const { address: _old, ...rest } = row;
+		return found[ key ] ? { ...rest, address: found[ key ] } : rest;
+	} );
+	changed.length && replaceMap( file, rows );
+	return changed;
 }
 
 // The row of the child's own post type that a row's `parent` names: a parent is a slug (the page map's and a review mark's form), so a slug
@@ -216,11 +238,11 @@ const idsHolder = ( name, targets ) => {
 	return siteOf( ( site && Object.hasOwn( targets, site ) && targets[ site ]?.mirrorOf ) || site, targets );
 };
 
-// The rows as a run against `site` should plan from them: ids written for another site name nothing there, so they are
-// dropped (a post carrying a row key is adopted, FR-48-17) and the run's write-back replaces them. A scratch copy counts as
+// The rows as a run against `site` should plan from them: ids and addresses written for another site name nothing there, so
+// they are dropped (a post carrying a row key is adopted, FR-48-17) and the run's write-back replaces them. A scratch copy counts as
 // the site it copies and a mirror as its test site (`idsHolder` through `targets`); with no `targets` the names are compared
 // as they stand.
-export const rowsForSite = ( rows, idsSite, site, targets = {} ) => ( idsSite && idsHolder( idsSite, targets ) !== idsHolder( site, targets ) ? rows.map( ( r ) => ( { ...r, id: null } ) ) : rows );
+export const rowsForSite = ( rows, idsSite, site, targets = {} ) => ( idsSite && idsHolder( idsSite, targets ) !== idsHolder( site, targets ) ? rows.map( ( { address: _other, ...r } ) => ( { ...r, id: null } ) ) : rows );
 
 // Whether the ids a page map holds for `idsSite` are only presumed to be `site`'s: they were written on a different name that
 // holds the same ids (a mirror and the test site it is a copy of, or a scratch copy of either). The two databases drift after

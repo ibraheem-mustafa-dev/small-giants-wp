@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/site-check-links.mjs",
+		"find": "if ( 200 === a.status ) {",
+		"replace": "if ( 200 === a.status || ( a.status >= 300 && a.status < 400 ) ) {",
+		"why": "a redirecting link passes, which is the fault the check exists for"
+	},
+	{
+		"file": "lib/site-check-links.mjs",
+		"find": "u.origin !== origin || ACTS.test( u.href )",
+		"replace": "u.origin !== origin",
+		"why": "the check requests an add-to-cart address and writes to the basket"
+	}
+]

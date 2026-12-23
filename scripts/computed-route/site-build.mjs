@@ -71,6 +71,7 @@ import { menuLinksOf } from './lib/site-build-menu-links.mjs';
 import { runAddonPrices } from './lib/site-build-addon-prices.mjs';
 import { runShopOptions, switchTermSlug } from './lib/site-build-shop-options.mjs';
 import { runCheckoutOptions } from './lib/site-build-checkout-content.mjs';
+import { recordAddresses } from './lib/site-addresses.mjs';
 
 const args = process.argv.slice( 2 );
 const opt = ( name ) => ( args.includes( name ) ? args[ args.indexOf( name ) + 1 ] : null );
@@ -297,6 +298,9 @@ try {
 	}
 	console.log( 'a fresh read plans 0 creates and 0 changes' );
 	writeMenuMap( path.join( repo, 'sites', client, 'build', 'menu-map.json' ), site, readState( runPhp, rows ).menus );
+	// The address the site gives each page, for the link writers (lib/site-addresses.mjs).
+	const moved = recordAddresses( { mapFile, site, targets, runPhp } );
+	moved.length && console.log( `page addresses recorded in ${ path.relative( repo, mapFile ) }: ${ moved.join( ', ' ) }` );
 	// The header item each page and product marks as its own (R104), now that the menus and their item identifiers are recorded (lib/site-build-nav-current.mjs).
 	if ( ! templatesOnly && ! onlyRows && 0 !== runNavCurrent( { repo, client, site, rows, runPhp, apply: true } ) ) {
 		throw new Error( 'the pages\' and products\' own menu items did not complete' );

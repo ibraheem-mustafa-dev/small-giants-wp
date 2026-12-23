@@ -1,4 +1,4 @@
-// The result of a site check (site-check.mjs): the eight checks, each one's verdict from its items, the result.json
+// The result of a site check (site-check.mjs): the nine checks, each one's verdict from its items, the result.json
 // shape and result.md. An item is { status: 'pass' | 'fail' | 'n-a', subject, url?, selector?, screenshot?, error?,
 // detail? }; a check is { id, n, title, status, summary, items }. Pure: nothing here touches a browser or the disk.
 
@@ -11,6 +11,7 @@ export const CHECKS = [
 	{ id: 'forms', title: 'Every form submits to its success state (one marked test entry)' },
 	{ id: 'flows', title: "The client's scripted flows pass" },
 	{ id: 'woocommerce', title: "Cart, checkout and my-account show WooCommerce's working forms" },
+	{ id: 'links', title: 'Every internal link answers 200 at its own address (a redirect fails)' },
 ].map( ( c, i ) => ( { ...c, n: i + 1 } ) );
 
 export const STATUSES = [ 'pass', 'fail', 'n-a' ];

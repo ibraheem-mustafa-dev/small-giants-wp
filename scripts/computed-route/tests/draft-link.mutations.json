@@ -55,7 +55,7 @@
 	},
 	{
 		"file": "lib/draft-link.mjs",
-		"find": "return { address: PERMALINKS.replace( '%postname%', row.slug ) };",
+		"find": "return { address: row.address || PERMALINKS.replace( '%postname%', row.slug ) };",
 		"replace": "return { owner: 'content-page', why: 'mutated' };",
 		"why": "a post row has no address"
 	},

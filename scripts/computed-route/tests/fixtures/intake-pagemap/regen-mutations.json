@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/intake-pagemap-regen.mjs",
-		"find": "id: ids.get( rowKey( r ) ) ?? null",
-		"replace": "id: ids.get( `page:${ r.slug }` ) ?? null",
+		"find": "const was = had.get( rowKey( r ) );",
+		"replace": "const was = had.get( `page:${ r.slug }` );",
 		"why": "ids carry by slug alone"
 	},
 	{

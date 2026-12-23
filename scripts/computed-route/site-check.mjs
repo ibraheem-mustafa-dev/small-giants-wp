@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // The functional check of one client's clone (Spec 48 §3.7): does it WORK, where the walker only compares styles.
 //   node scripts/computed-route/site-check.mjs <client> --site <site> [--only pages,menu,...] [--out <dir>] [--with-cart] [--repo <root>]
-// One headless Chromium for the whole run (SGS_HEADED=1 shows it), page views only, never the editor. The eight checks
+// One headless Chromium for the whole run (SGS_HEADED=1 shows it), page views only, never the editor. The nine checks
 // (lib/site-check-report.mjs::CHECKS): every page-map page loads 200 with its main content; the header menu's links
 // reach page-map pages; each mega menu opens and closes; the drawer opens and closes at 375 and 768; every modal and
 // choice flow the pages render opens from its trigger and closes (a page-map flow or form no page renders fails); every
 // form submits once to its success state with a test entry marked "SGS site-check test"; the client's scripted flows in
 // scripts/parity/flows pass (n-a for a client that has none); and cart, checkout and my-account show WooCommerce's
-// working forms. Before them the home page is loaded as a visitor: when WooCommerce's coming-soon holding page stands in
+// working forms; and every internal link on those pages answers 200 without a redirect. Before them the home page is loaded as a visitor: when WooCommerce's coming-soon holding page stands in
 // place of the site (lib/site-check-coming-soon.mjs), the run reports that one failure with the fix command and marks
 // every other check n-a with the reason. A failed check never stops the run. The only write to the site is one submission per form (and, with
 // --with-cart, one basket line in this run's own WooCommerce session): on a site calibration-targets.json marks protected both are
@@ -24,6 +24,7 @@ import { targetOf, siteBase, candidateRoots, pageTargets, findBySlug, readRows, 
 import { MARK, readHeaderLinksInPage, readDraftLinksInPage, menuItems, headerRowsOf, megaItems, markMegaInPage, drawerItem, pathKey } from './lib/site-check-nav.mjs';
 import { menuLinksOf } from './lib/site-build-menu-links.mjs';
 import { readPartsInPage, modalItem, flowItem, formItem, wooItem, addOneLine, missingFlowRows } from './lib/site-check-parts.mjs';
+import { readLinksInPage, linkTargets, linkItems } from './lib/site-check-links.mjs';
 import { openersInPage, missingModalRows, deadOpeners } from './lib/site-check-openers.mjs';
 import { COMING_SOON_ROOT, comingSoonChecks, comingSoonInPage } from './lib/site-check-coming-soon.mjs';
 import { isAccountRow } from './lib/site-build-map.mjs';
@@ -191,7 +192,8 @@ async function main() {
 			const parts = failed ? { modals: [], flows: [], forms: [] } : await sweep.page.evaluate( readPartsInPage, MARK ).catch( () => ( { modals: [], flows: [], forms: [] } ) );
 			const draftLinks = failed ? [] : await sweep.page.evaluate( readDraftLinksInPage ).catch( () => [] );
 			const openers = failed ? null : await sweep.page.evaluate( openersInPage ).catch( () => null );
-			loaded.push( { ...p, finalUrl: failed ? null : sweep.page.url(), status: failed ? null : res?.status() ?? null, error: failed ? res.message.split( '\n' )[ 0 ] : null, content, parts, openers, draftLinks, errors: [ ...errors ], screenshot: failed ? null : await sweep.shoot( `page-${ p.slug }` ) } );
+			const links = failed ? [] : await sweep.page.evaluate( readLinksInPage ).catch( () => [] );
+			loaded.push( { ...p, finalUrl: failed ? null : sweep.page.url(), status: failed ? null : res?.status() ?? null, error: failed ? res.message.split( '\n' )[ 0 ] : null, content, parts, openers, draftLinks, links, errors: [ ...errors ], screenshot: failed ? null : await sweep.shoot( `page-${ p.slug }` ) } );
 			sweep.page.off( 'pageerror', onError );
 		}
 		await sweep.context.close();
@@ -374,6 +376,22 @@ async function main() {
 				}
 			}
 			return checkRecord( 'woocommerce', items );
+		} );
+
+		await guard( 'links', async () => {
+			const { page, context } = await newPage();
+			const answer = async ( t ) => {
+				const res = await page.request.get( t.url, { maxRedirects: 0, timeout: LOAD.timeout } ).catch( ( e ) => e );
+				return res instanceof Error ? { ...t, status: null, error: res.message.split( '\n' )[ 0 ] } : { ...t, status: res.status(), location: res.headers().location ?? null };
+			};
+			const wanted = linkTargets( loaded, base );
+			const answers = [];
+			for ( let i = 0; i < wanted.length; i += 4 ) {
+				answers.push( ...await Promise.all( wanted.slice( i, i + 4 ).map( answer ) ) );
+			}
+			await context.close();
+			const at = ( role ) => loaded.find( ( p ) => role === p.template )?.permalink ?? null;
+			return checkRecord( 'links', linkItems( answers, { base, cart: at( 'cart' ), checkout: at( 'checkout' ) } ), 'no checked page carries an internal link' );
 		} );
 	} finally {
 		await closeBrowser( browser, pid );

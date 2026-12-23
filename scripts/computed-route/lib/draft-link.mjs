@@ -148,7 +148,7 @@ function rowAddress( row, rows, query, catalogue = null ) {
 		return { owner: 'product-data', why: `the draft product ${ id ? `"${ id }"` : 'with no id' } is no product of the draft catalogue (sites/<client>/build/catalogue.json; its ${ row.slug } row is WooCommerce's single-product template; products are WooCommerce data)` };
 	}
 	if ( 'post' === row.postType ) {
-		return { address: PERMALINKS.replace( '%postname%', row.slug ) };
+		return { address: row.address || PERMALINKS.replace( '%postname%', row.slug ) };
 	}
 	if ( [ 'page', 'shop' ].includes( row.postType ) ) {
 		const address = isFront( row ) ? '/' : permalinkOf( row, rows );
