@@ -29,14 +29,20 @@ This gate catches the post-D345 defect class it permits — inline `--var` value
 and empty `style=""` — by reading the rendered DOM. Two different signals, two
 different defect classes.
 
-DEGRADE-SAFE (build never breaks on a network blip)
----------------------------------------------------
-  * canary reachable + inline style found  -> FAIL (exit 1), names the block(s)
-  * canary reachable + clean               -> PASS (exit 0)
-  * canary UNREACHABLE (all URLs)          -> WARN + PASS (exit 0) — a network
-                                              outage must not break the build;
-                                              only a *detected* regression fails
-  * some URLs reachable, some not          -> gate on the reachable ones
+WHERE IT RUNS
+-------------
+After a deploy, against the pages of the deployed site (`build-deploy.py`,
+`deploy_verify.step_no_inline`), on by default. The build runs `--selftest` only:
+a live page shows the code already deployed, never the code being built.
+
+VERDICTS (never a pass for something not seen)
+----------------------------------------------
+  * inline style found                      -> FAIL (exit 1), names the block(s)
+  * every page read, each with sgs blocks,
+    and clean                               -> PASS (exit 0)
+  * a page unreachable (network error, 4xx,
+    5xx) or holding no sgs block at all     -> NOT CHECKED (exit 2), names the
+                                               page(s); violations still win
 
 The `sgsCustomCss` residual (Spec 31 FR-31-5.2) is a scoped `<style>` RULE, not
 an inline attribute, so it is structurally invisible to this gate (the scanner
@@ -61,6 +67,8 @@ Usage
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
 import re
 import sys
 from html.parser import HTMLParser
@@ -78,31 +86,16 @@ try:
 except Exception:
     pass
 
-# The canary pages verified zero-inline (both client homepages) PLUS the two
-# seeded gate-canary pages added 2026-07-30.
-#
-# WHY THE SEEDED PAGES ARE LOAD-BEARING (P-NO-INLINE-GATE-COVERAGE-GAPS item 1):
-# with the two homepages alone this gate reported
-#   "PASS - 0 inline styles across 0 sgs block type(s)"
-# i.e. it found NO sgs blocks to inspect and passed vacuously. A gate that cannot
-# see a violation cannot fail, and this one had been reading green on that basis.
-# The seeded pages carry one instance of each var-driven feature (per-item stagger
-# and fill, SVG background opacity, shape dividers, post-grid card vars, countdown
-# colours, gallery aspect, form progress, review breakdown, plan ribbon, badge fg),
-# so the gate has real subjects.
-#
-# UPDATED 2026-08-07: pages 2064 + 2071 were DELETED on Bean's instruction
-# (enforcement moves to Spec 35 scripts). They are replaced here by page 2164,
-# /spec32-guard-capture-canary/, which renders 10 sgs blocks with real text.
-# THE HAZARD IS UNCHANGED AND IS THE POINT OF THIS COMMENT: if a listed page
-# 404s or is emptied, this gate sees zero blocks and passes VACUOUSLY. It does
-# not distinguish 'clean' from 'saw nothing'. Either re-seed, or make the gate
-# fail when a canary URL yields zero sgs blocks - do not simply drop the URL.
+# The pages a hand run reads when none is named. A deploy passes the deployed site's own pages instead.
+# The second sandybrown page is seeded with one instance of each var-driven feature (per-item stagger and fill, SVG
+# background opacity, shape dividers, post-grid card vars, countdown colours, gallery aspect, form progress, review
+# breakdown, plan ribbon, badge fg), so the check has real subjects: a home page alone can hold none of them.
 CANARY_URLS = [
     "https://lavender-dinosaur-183533.hostingersite.com/",                     # wholesale-food client test site front page
     "https://sandybrown-nightingale-600381.hostingersite.com/",                # bakery client (staging canary)
-    "https://sandybrown-nightingale-600381.hostingersite.com/spec32-guard-capture-canary/",  # seeded 2026-08-07, page 2164
+    "https://sandybrown-nightingale-600381.hostingersite.com/spec32-guard-capture-canary/",  # seeded page 2164
 ]
+NOT_CHECKED = 2
 
 
 def scan_html(html: str) -> dict[str, dict]:
@@ -213,19 +206,29 @@ def scan_html_deep(html: str) -> dict[str, dict]:
 
 
 def run_live(urls: list[str], deep: bool = False) -> int:
-    """Fetch each URL, scan, and gate. Degrade-safe: unreachable != fail."""
+    """Fetch each URL, scan, and judge: 1 for an inline style, 2 for a page not checked, 0 only when all were."""
     reachable = 0
     violations: list[str] = []
+    unchecked: list[str] = []
     seen_blocks: set[str] = set()
 
     for url in urls:
-        try:
-            html = detect.fetch(url)
-        except Exception as exc:  # network blip / site down -> warn, do not fail
-            print(f"  [check-no-inline] WARN: could not fetch {url}: {exc}")
+        # Twice: the first view after a deploy's cache purge renders from nothing and can outlast the timeout.
+        html, problem = None, None
+        for _attempt in (1, 2):
+            try:
+                html = detect.fetch(url)
+                break
+            except Exception as exc:  # network error, 4xx or 5xx
+                problem = exc
+        if html is None:
+            unchecked.append(f"{url} (could not be read: {problem})")
+            continue
+        per_block = scan_html_deep(html) if deep else scan_html(html)
+        if not per_block:
+            unchecked.append(f"{url} (holds no sgs block, so nothing was inspected)")
             continue
         reachable += 1
-        per_block = scan_html_deep(html) if deep else scan_html(html)
         for slug, counts in per_block.items():
             seen_blocks.add(slug)
             if counts["style_var"]:
@@ -237,13 +240,8 @@ def run_live(urls: list[str], deep: bool = False) -> int:
                     f'sgs/{slug}  empty style=""  x{counts["style_empty"]}  ({url})'
                 )
 
-    if reachable == 0:
-        # Every canary unreachable — a network problem, not a code regression.
-        print(
-            "[check-no-inline] WARN: no canary URL reachable — inline-zero NOT "
-            "verified this build (degrade-safe PASS). Re-run when the canary is up."
-        )
-        return 0
+    for page in unchecked:
+        print(f"[check-no-inline] NOT CHECKED: {page}")
 
     if violations:
         print(
@@ -261,16 +259,17 @@ def run_live(urls: list[str], deep: bool = False) -> int:
         )
         return 1
 
+    if unchecked or not urls:
+        print(f"[check-no-inline] NOT CHECKED: {len(unchecked)} of {len(urls)} page(s); "
+              f"{reachable} read and clean. This is not a pass.")
+        return NOT_CHECKED
+
     print(
         f"[check-no-inline] PASS — 0 inline styles across {len(seen_blocks)} "
-        f"sgs block type(s) on {reachable} canary page(s)."
+        f"sgs block type(s) on {reachable} page(s)."
     )
-    if seen_blocks:
-        print(f"  verified blocks: {', '.join(sorted(seen_blocks))}")
-    print(
-        "  NOTE (coverage): blocks absent from the canary page(s) are NOT "
-        "verified by this run — widen CANARY_URLS to cover more blocks."
-    )
+    print(f"  verified blocks: {', '.join(sorted(seen_blocks))}")
+    print("  NOTE (coverage): blocks absent from these page(s) are NOT verified by this run.")
     return 0
 
 
@@ -353,6 +352,36 @@ def run_selftest() -> int:
         print(f"  X selftest[deep]: clean markup false-flagged: {hit}"); ok = False
     else:
         print("  ok[deep]: clean markup NOT flagged")
+
+    # ---- verdicts: nothing unseen is ever a pass --------------------------
+    real_fetch = detect.fetch
+
+    def served(pages: dict[str, str]):
+        def fake(url: str) -> str:
+            if url not in pages:
+                raise OSError("unreachable")
+            return pages[url]
+        return fake
+
+    verdicts = [
+        ("every page unreachable", {}, ["a", "b"], NOT_CHECKED),
+        ("one page unreachable, the rest clean", {"a": clean}, ["a", "b"], NOT_CHECKED),
+        ("a page with no sgs block", {"a": "<main>nothing</main>"}, ["a"], NOT_CHECKED),
+        ("no page named", {}, [], NOT_CHECKED),
+        ("an inline style beside an unreachable page", {"a": inject}, ["a", "b"], 1),
+        ("every page read and clean", {"a": clean, "b": clean}, ["a", "b"], 0),
+    ]
+    try:
+        for label, pages, urls, want in verdicts:
+            detect.fetch = served(pages)
+            with contextlib.redirect_stdout(io.StringIO()):
+                got = run_live(urls, deep=True)
+            if got != want:
+                print(f"  X selftest[verdict]: {label} gave exit {got}, not {want}"); ok = False
+            else:
+                print(f"  ok[verdict]: {label} -> exit {want}")
+    finally:
+        detect.fetch = real_fetch
 
     if ok:
         print("\n[check-no-inline --selftest] PASS — detector fires on inject, clears on remove.")

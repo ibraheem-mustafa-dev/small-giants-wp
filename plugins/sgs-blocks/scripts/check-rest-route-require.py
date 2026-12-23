@@ -88,9 +88,8 @@ COVERAGE LIMITATIONS (read before trusting a clean run)
     needs a live canary and is deliberately NOT built here: every live-probe
     gate in this repo (`scripts/motion-qa/`) is post-deploy-only, never in
     `prebuild`, because a network-dependent check in a build gate can only
-    ever fail-closed-on-unreachable or warn-and-pass, and warn-and-pass is
-    the exact vacuity this repo's `check-no-inline.py --live-default`
-    already carries. This script's static, network-free, prebuild-safe
+    ever fail-closed-on-unreachable or warn-and-pass, and warn-and-pass
+    proves nothing. This script's static, network-free, prebuild-safe
     check closes the root cause directly (the missing `require`)
     without that tradeoff.
 

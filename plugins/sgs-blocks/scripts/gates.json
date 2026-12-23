@@ -341,7 +341,7 @@
   },
   {
     "id": "no-inline-check-no-inline",
-    "cmd": "python scripts/no-inline/check-no-inline.py --live-default",
+    "cmd": "python scripts/no-inline/check-no-inline.py --selftest",
     "tier": "fast",
     "added_commit": "da9d6ddb",
     "budget_ms": 1395,
