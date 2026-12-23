@@ -10,7 +10,7 @@ created: 2026-12-22
 
 - **2026-12-23.** The 27 entries measured on 22 December are answered by Bean; the fixes are joined or joining in `E:/sgs-tmp/wt-push-1219`. None is pushed or seen on a page. Mama's basket page is the one surface never measured.
 - **Next step:** every build is joined and the route suite passes (12,627 tests; only `part-locator-gaps` fails, recheck it after the reseed); build the approved causes, then the checks under "At the join" and "Proof owed".
-- **Approved and being built (23 December):** Eye Care causes A to E and Mama's basket page (`E:/sgs-tmp/r8/list/new-causes.md`), from `E:/sgs-tmp/r10/rules.md` in `wt-f-lat` (links, state reading, apply step), `wt-f-prg` (pop-up dim, filter header), `wt-f-bag` (basket block settings) and `wt-f-rdr` (basket route side); reports `E:/sgs-tmp/r10/<name>.md`.
+- **Approved (23 December), causes in `E:/sgs-tmp/r8/list/new-causes.md`:** Eye Care causes A to E are built, reviewed and joined here, each still to be proved by the reclone. Being built from `E:/sgs-tmp/r10/rules.md`: Mama's basket page in `wt-f-bag` (block settings) and `wt-f-rdr` (route side, which then needs the new setting names from `wt-f-bag`), and Indus points 1 to 4 in `wt-f-ind`; reports `E:/sgs-tmp/r10/<name>.md`.
 - **Indus causes 1 to 4 approved** (23 December: "Fix 1-4"; the phone and email icons use the icon block's custom SVG), building in `wt-f-ind`. Mama's pinned checkout button accepted. **Needed from Bean:** Eye Care's shop heading following the draft ("All brands", or the shape or brand when filtered), benefits explained on 23 December, not built.
 
 The page-group method, decisions, traps and run copies are in `2026-11-25-land-fixes-and-editor-cleanup.md`.
