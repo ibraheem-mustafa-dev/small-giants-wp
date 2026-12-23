@@ -58,6 +58,20 @@ function parse_blocks( $markup ) {
 		: array();
 }
 function render_block( array $parsed ) { return '<trail ' . json_encode( $parsed['attrs'] ) . '>'; }
+// A hook table, run in priority then registration order, as WordPress runs one.
+function hook_id( $callback ) { return is_object( $callback ) ? spl_object_id( $callback ) : implode( '::', (array) $callback ); }
+function add_filter( $tag, $callback, $priority = 10, $args = 1 ) { $GLOBALS['hooks'][ $tag ][ $priority ][ hook_id( $callback ) ] = $callback; }
+function remove_filter( $tag, $callback, $priority = 10 ) { unset( $GLOBALS['hooks'][ $tag ][ $priority ][ hook_id( $callback ) ] ); }
+function apply_filters( $tag, $value, ...$args ) {
+	$table = $GLOBALS['hooks'][ $tag ] ?? array();
+	ksort( $table );
+	foreach ( $table as $callbacks ) {
+		foreach ( $callbacks as $callback ) {
+			$value = $callback( $value, ...$args );
+		}
+	}
+	return $value;
+}
 
 require dirname( __DIR__, 3 ) . '/includes/class-page-breadcrumbs.php';
 use SGS\Blocks\Page_Breadcrumbs;
@@ -71,7 +85,12 @@ function parsed( array $b ): array {
 	);
 }
 
-// As WP_Block::render() does: the data filter on the way in, the children, then the output filter.
+// Stands for the listeners that write on a block's first tag: the case's `stamp` priority, on `render_block`.
+if ( isset( $GLOBALS['case']['stamp'] ) ) {
+	add_filter( 'render_block', static fn( $html ) => preg_replace( '/^<([a-z]+)/', '<$1 stamped', $html ), PHP_INT_MAX );
+}
+
+// As WP_Block::render() does: the data filter on the way in, the children, then `render_block` and `render_block_<name>`.
 function render( array $parsed ): string {
 	$parsed   = Page_Breadcrumbs::find_section( $parsed );
 	$children = 'core/post-content' === $parsed['blockName'] ? array_map( 'parsed', sgs_case( 'content', array() ) ) : $parsed['innerBlocks'];
@@ -83,7 +102,8 @@ function render( array $parsed ): string {
 	foreach ( $children as $child ) {
 		$html .= render( $child );
 	}
-	return (string) Page_Breadcrumbs::after_block( $html . "</$name>", $parsed );
+	$html = apply_filters( 'render_block', Page_Breadcrumbs::after_block( $html . "</$name>", $parsed ), $parsed );
+	return (string) apply_filters( 'render_block_' . $parsed['blockName'], $html, $parsed );
 }
 
 $template = sgs_case( 'template', array( array( 'n' => 'core/group', 'a' => array( 'tagName' => 'main' ), 'b' => array( array( 'n' => 'core/post-content' ) ) ) ) );

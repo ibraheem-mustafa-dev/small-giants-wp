@@ -472,12 +472,19 @@ final class Page_Breadcrumbs {
 		}
 		self::$search         = 'done';
 		$parsed[ self::MARK ] = \in_array( $name, self::SECTIONS, true ) ? 'inside' : 'above';
+		if ( 'above' === $parsed[ self::MARK ] ) {
+			// Many `render_block` listeners write on the block's first tag (motion, custom CSS, visibility, anchors), so
+			// the trail joins after all of them: WordPress runs `render_block_<name>` once every `render_block` listener
+			// has, and this listener is the last one added to it.
+			\remove_filter( 'render_block_' . $name, array( __CLASS__, 'above_block' ), PHP_INT_MAX );
+			\add_filter( 'render_block_' . $name, array( __CLASS__, 'above_block' ), PHP_INT_MAX, 2 );
+		}
 		return $parsed;
 	}
 
 	/**
-	 * A block has rendered (`render_block`): stop passing over it, print a trail that stands above it, and drop another
-	 * plugin's placed trail where the site or the page hides trails.
+	 * A block has rendered (`render_block`): stop passing over it, and drop another plugin's placed trail where the site
+	 * or the page hides trails.
 	 *
 	 * @param mixed $html  Rendered block.
 	 * @param mixed $block Parsed block.
@@ -494,11 +501,23 @@ final class Page_Breadcrumbs {
 		if ( 'sgs/breadcrumbs' !== $name && \in_array( $name, self::TRAIL_BLOCKS, true ) && self::hidden_here() ) {
 			return '';
 		}
-		if ( 'above' === ( $block[ self::MARK ] ?? '' ) && \is_string( $html ) ) {
-			$trail = self::draw();
-			return '' === $trail ? $html : '<div class="sgs-page-trail sgs-page-trail--above">' . $trail . '</div>' . $html;
-		}
 		return $html;
+	}
+
+	/**
+	 * The first block of a page that is no section has rendered and been written on (`render_block_<name>`): the trail
+	 * goes above it.
+	 *
+	 * @param mixed $html  Rendered block.
+	 * @param mixed $block Parsed block.
+	 * @return mixed
+	 */
+	public static function above_block( $html, $block = null ) {
+		if ( self::$drawing || ! \is_array( $block ) || 'above' !== ( $block[ self::MARK ] ?? '' ) || ! \is_string( $html ) ) {
+			return $html;
+		}
+		$trail = self::draw();
+		return '' === $trail ? $html : '<div class="sgs-page-trail sgs-page-trail--above">' . $trail . '</div>' . $html;
 	}
 
 	/**

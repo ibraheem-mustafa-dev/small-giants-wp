@@ -101,6 +101,47 @@ final class PageBreadcrumbsTest extends TestCase {
 		$this->assertSame( 1, substr_count( $html, self::TRAIL ) );
 	}
 
+	public function test_what_is_written_on_the_first_block_lands_on_the_block_not_the_trail(): void {
+		// The listener runs at PHP_INT_MAX on `render_block`, after every priority the plugin or theme can give one.
+		$html = $this->html( array( self::b( 'core/paragraph' ) ), array( 'stamp' => true ) );
+		$this->assertStringContainsString( '<div class="sgs-page-trail sgs-page-trail--above"><trail ', $html );
+		$this->assertStringContainsString( '</div><paragraph stamped>', $html );
+	}
+
+	/**
+	 * The trail joins on `render_block_<name>` at PHP_INT_MAX. Only a listener on that kind of hook at the same priority
+	 * could run after it, so none may be added. The two named here are added as their files load, before any page
+	 * renders, so they run first.
+	 */
+	public function test_no_listener_can_be_added_after_the_trail(): void {
+		$loaded_first = array( 'includes/forms/field-name-scope.php', 'includes/section-anchored-layers.php' );
+		$root         = dirname( __DIR__, 4 );
+		$late         = array();
+		$seen         = 0;
+		foreach ( array( 'plugins/sgs-blocks/includes', 'plugins/sgs-blocks/src', 'plugins/sgs-blocks/sgs-blocks.php', 'theme/sgs-theme' ) as $top ) {
+			$files = is_file( "$root/$top" ) ? array( new SplFileInfo( "$root/$top" ) ) : new RecursiveIteratorIterator( new RecursiveDirectoryIterator( "$root/$top", FilesystemIterator::SKIP_DOTS ) );
+			foreach ( $files as $file ) {
+				if ( 'php' !== $file->getExtension() || false !== strpos( $file->getPathname(), 'node_modules' ) ) {
+					continue;
+				}
+				$code = php_strip_whitespace( $file->getPathname() );
+				preg_match_all( '/add_filter\s*\(\s*([\'"])render_block_(?!data\b|context\b)[^;]*;/', $code, $calls );
+				foreach ( $calls[0] as $call ) {
+					++$seen;
+					$rel = str_replace( '\\', '/', substr( $file->getPathname(), strlen( $root ) + 1 ) );
+					if ( false === strpos( $call, 'PHP_INT_MAX' ) || false !== strpos( $call, "'above_block'" ) ) {
+						continue;
+					}
+					if ( ! in_array( str_replace( 'plugins/sgs-blocks/', '', $rel ), $loaded_first, true ) ) {
+						$late[] = $rel;
+					}
+				}
+			}
+		}
+		$this->assertGreaterThan( 10, $seen, 'the scan reads the listeners' );
+		$this->assertSame( array(), $late );
+	}
+
 	public function test_a_section_some_visitors_never_see_is_passed_over_with_its_children(): void {
 		$hidden = self::b( 'sgs/container', array( self::b( 'sgs/hero' ) ), array( 'sgsHideOnMobile' => true ) );
 		$html   = $this->html( array( $hidden, self::b( 'sgs/container', array( self::b( 'sgs/text' ) ) ) ) );
