@@ -70,6 +70,9 @@ final class CartItemChoiceFlowTest extends TestCase {
 			. ' namespace { define( "ABSPATH", "/" ); error_reporting( E_ERROR | E_PARSE );'
 			. ' require ' . var_export( $root . '/scripts/qa/lib/wp-stubs.php', true ) . ';'
 			. ' if ( ! function_exists( "add_query_arg" ) ) { function add_query_arg( $k, $v, $u ) { return $u . ( false === strpos( $u, "?" ) ? "?" : "&" ) . $k . "=" . $v; } }'
+			. ' if ( ! function_exists( "wp_parse_url" ) ) { function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); } }'
+			. ' if ( ! function_exists( "home_url" ) ) { function home_url() { return "https://shop.test"; } }'
+			. ' if ( ! function_exists( "esc_url_raw" ) ) { function esc_url_raw( $u ) { return $u; } }'
 			. ' $GLOBALS["sgs_qa_product"] = array( "id" => 42, "meta" => array( "_sgs_choice_flow" => ' . var_export( $meta, true ) . ' ) );'
 			. ' \SGS\Blocks\Sgs_Block_CPTs::$published = ' . var_export( $published, true ) . ';'
 			. ' require ' . var_export( $root . '/includes/cart-item-extensions.php', true ) . ';'
@@ -90,5 +93,6 @@ final class CartItemChoiceFlowTest extends TestCase {
 		);
 		$this->assertSame( '[]', $this->configure_url( '', array( 'lens-flow' ), 'https://shop.test/frame/' ), 'no flow' );
 		$this->assertSame( '[]', $this->configure_url( 'lens-flow', array( 'lens-flow' ), '' ), 'a product with no page' );
+		$this->assertSame( '[]', $this->configure_url( 'lens-flow', array( 'lens-flow' ), 'https://elsewhere.test/frame/' ), 'a page on another site' );
 	}
 }

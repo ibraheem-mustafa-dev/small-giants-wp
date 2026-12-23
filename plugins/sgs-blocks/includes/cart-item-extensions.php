@@ -88,7 +88,7 @@ function sgs_cart_item_has_choice_flow( $cart_item ) {
 /**
  * Where the bag's "add options" link leads (Spec 43 FR-43-31): the line's own product page with its colour and size, naming
  * the line (`sgs_line`, so finishing the flow replaces it) and the flow's pop-up (`#…`, so the flow opens over the page).
- * '' when the line has no flow left to finish, or its product has no page.
+ * '' when the line has no flow left to finish, or its product has no page on this site.
  *
  * @param array $cart_item A WooCommerce cart item.
  * @return string
@@ -100,7 +100,8 @@ function sgs_cart_item_configure_url( $cart_item ) {
 		return '';
 	}
 	$permalink = (string) $product->get_permalink( $cart_item );
-	if ( '' === $permalink ) {
+	$host      = (string) wp_parse_url( $permalink, PHP_URL_HOST );
+	if ( '' === $permalink || ( '' !== $host && wp_parse_url( home_url(), PHP_URL_HOST ) !== $host ) ) {
 		return '';
 	}
 	$slug = (string) get_post_meta( absint( $cart_item['product_id'] ?? 0 ), '_sgs_choice_flow', true );
@@ -108,7 +109,7 @@ function sgs_cart_item_configure_url( $cart_item ) {
 	if ( null === $flow ) {
 		return '';
 	}
-	return add_query_arg( 'sgs_line', rawurlencode( $key ), $permalink ) . '#' . sgs_buybox_linked_flow_modal_anchor( $flow->post_name );
+	return esc_url_raw( add_query_arg( 'sgs_line', rawurlencode( $key ), $permalink ) . '#' . sgs_buybox_linked_flow_modal_anchor( $flow->post_name ) );
 }
 
 /**
