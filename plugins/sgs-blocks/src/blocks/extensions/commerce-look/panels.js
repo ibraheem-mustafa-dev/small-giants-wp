@@ -72,6 +72,7 @@ export function LineItemsPanel( { attributes, setAttributes, isCart } ) {
 				value={ attributes.sgsItemGap || '' }
 				units={ LENGTH_UNITS }
 				onChange={ ( val ) => setAttributes( { sgsItemGap: val || undefined } ) }
+				help={ __( 'Drawn between the items, not under the last one.', 'sgs-blocks' ) }
 			/> }
 			<ResponsiveLengthControl
 				scale="spacing"
@@ -120,7 +121,7 @@ export function LineItemsPanel( { attributes, setAttributes, isCart } ) {
 			{ isCart && (
 				<ToggleControl
 					label={ __( 'Hide the lines WooCommerce draws inside each item', 'sgs-blocks' ) }
-					help={ __( 'The thin rules above the picture, the name and the price.', 'sgs-blocks' ) }
+					help={ __( 'The thin rules above the picture, the name and the price, and the one under the list.', 'sgs-blocks' ) }
 					checked={ !! attributes.sgsItemHideSeparators }
 					onChange={ ( val ) => setAttributes( { sgsItemHideSeparators: val || undefined } ) }
 					__nextHasNoMarginBottom

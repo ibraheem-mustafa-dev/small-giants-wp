@@ -95,13 +95,16 @@ function sgs_commerce_look_line_items_css( array $attrs, string $block, string $
 		$css .= $remove . ' svg{display:none;}' . $remove . '::after{content:' . $word . ';}';
 	}
 
-	// WooCommerce's 1px rules above the picture, name and total cells of each line item.
+	// WooCommerce's 1px rules above the picture, name and total cells of each line item, and the one under the Cart's table
+	// (its rule carries two classes, so the scope class leads twice).
 	if ( '' !== $cell && true === ( $attrs['sgsItemHideSeparators'] ?? false ) ) {
 		$css .= $cell . '{border-top-width:0;}';
+		$list = sgs_commerce_look_selector( 'item_list', $block, $root );
+		$css .= '' === $list ? '' : $root . $list . '{border-bottom-width:0;}';
 	}
 
-	// Space between line-item cards.
-	$row = sgs_commerce_look_selector( 'item', $block, $root );
+	// Space between line-item cards: under every row but the last, so what follows the list keeps its own space.
+	$row = sgs_commerce_look_selector( 'item', $block, $root, ':not(:last-child)' );
 	$gap = sgs_css_single_length_value( (string) ( $attrs['sgsItemGap'] ?? '' ) );
 	if ( '' !== $row && '' !== $gap ) {
 		$css .= $row . '{margin-block-end:' . $gap . ';}';
