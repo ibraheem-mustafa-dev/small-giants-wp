@@ -44,7 +44,7 @@ import { loadDraftSource } from './lib/apply-intent.mjs';
 import { loadPanelGap } from './lib/apply-panel-gap.mjs';
 import { extrasOf, motionClose, motionNear, motionOf } from './lib/apply-hover.mjs';
 import { numeric } from './lib/apply-motion-default.mjs';
-import { CLOSED_CLOCK, readSurface } from './lib/apply-read.mjs';
+import { CLOSED_CLOCK, byWidth, readSurface } from './lib/apply-read.mjs';
 import { recordIndexFor } from './lib/apply-records.mjs';
 import { loadSkeleton, panelIds } from './lib/apply-skeleton.mjs';
 import { motionTools } from './lib/apply-drawer-core.mjs';
@@ -129,27 +129,19 @@ function patch( site, postId, ops, tmp, dry ) {
 const DRAFT_READ_SHAPE = 'flow-2';
 // Draft reads are kept: a draft does not change between runs on the same handoff, and a page read takes seconds.
 async function draftReads( { browser, surface, widths, props, extras, cache, fresh } ) {
-	const out = {};
-	for ( const width of widths ) {
+	return byWidth( widths, async ( width ) => {
 		const key = crypto.createHash( 'sha1' ).update( JSON.stringify( [ surface.cfg.draft.url, surface.pairs, props, width, extras, DRAFT_READ_SHAPE ] ) ).digest( 'hex' ).slice( 0, 12 );
 		const file = path.join( cache, `${ surface.name }-${ width }-${ key }.json` );
 		if ( ! fresh && fs.existsSync( file ) ) {
-			out[ width ] = JSON.parse( fs.readFileSync( file, 'utf8' ) );
-			continue;
+			return JSON.parse( fs.readFileSync( file, 'utf8' ) );
 		}
-		out[ width ] = await readSurface( { browser, surface, side: 'draft', width, props, extras } );
-		fs.writeFileSync( file, JSON.stringify( out[ width ] ) );
-	}
-	return out;
+		const read = await readSurface( { browser, surface, side: 'draft', width, props, extras } );
+		fs.writeFileSync( file, JSON.stringify( read ) );
+		return read;
+	} );
 }
 
-async function liveReads( { browser, surface, widths, props, extras } ) {
-	const out = {};
-	for ( const width of widths ) {
-		out[ width ] = await readSurface( { browser, surface, side: 'live', width, props, extras } );
-	}
-	return out;
-}
+const liveReads = ( { browser, surface, widths, props, extras } ) => byWidth( widths, ( width ) => readSurface( { browser, surface, side: 'live', width, props, extras } ) );
 
 // The surface read once more under the closed clock (lib/apply-read.mjs::CLOSED_CLOCK) at 1440, draft and live, for the families
 // that ask for it (`closedClock( { saved } )`): { draft: facts, live: facts, animate: the draft's Element.animate calls }.
