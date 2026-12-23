@@ -68,7 +68,7 @@ test( 'MUST FAIL: copies of a part that time it differently write nothing', () =
 	assert.deepEqual( paintByPart( { checkout: { 1440: [ { paint: { a: 1 } }, { paint: { a: 2 } } ] } } ), {} );
 } );
 
-test( 'MUST FAIL: a move a card hover gives its icon through a custom property is read as a group-source hover', async () => {
+test( 'MUST FAIL: a move a card hover gives its icon through a custom property is read as an ancestor\'s hover', async () => {
 	const { chromium } = await loadChromium();
 	const browser = await chromium.launch();
 	try {
@@ -78,11 +78,11 @@ test( 'MUST FAIL: a move a card hover gives its icon through a custom property i
 		const jobs = [ { id: 't', finder: '#i' }, { id: 'inline', finder: '#j' } ];
 		const rest = { t: await declaredValues( cdp, '#i', resolveFinder.toString(), null ) };
 		const read = await readStates( { page, cdp, jobs, rows: [], rest, resolveSrc: resolveFinder.toString() } );
-		const look = ( read.looks.t || [] ).find( ( l ) => 'group' === l.source );
+		const look = ( read.looks.t || [] ).find( ( l ) => l.ancestorDriven );
 		assert.equal( look?.declared.transform, 'translateY(-5px) scale(1.15)' );
 		const reads = { declared: byWidth( rest ), widths: byWidth( { t: { styles: {} } } ), states: byWidth( read ) };
-		assert.equal( stateHover( reads, { id: 't' } ).base?.source, 'group' );
-		assert.ok( read.looks.inline?.some( ( l ) => 'group' === l.source ), 'a variable taken in the inline style is read too' );
+		assert.ok( stateHover( reads, { id: 't' } ).base?.ancestorDriven );
+		assert.ok( read.looks.inline?.some( ( l ) => l.ancestorDriven ), 'a variable taken in the inline style is read too' );
 		// The element's own settings never take it: it is no state of the element.
 		assert.equal( stateDrafts( reads, 't' ).size, 0 );
 	} finally {
@@ -92,10 +92,10 @@ test( 'MUST FAIL: a move a card hover gives its icon through a custom property i
 
 test( 'MUST FAIL: an inventory record naming the property with no hovered value does not cover the card hover\'s move', () => {
 	const inventory = { id: 'TR', trigger: { type: 'hover' }, properties: [ { property: 'color', to: '#000' }, { property: 'transform', to: null } ] };
-	const state = { id: 'STATE', trigger: { type: 'hover' }, source: 'group', properties: [ { property: 'transform', to: 'scale(1.15)' } ] };
+	const state = { id: 'STATE', trigger: { type: 'hover' }, ancestorDriven: { id: null }, properties: [ { property: 'transform', to: 'scale(1.15)' } ] };
 	const [ merged ] = withStateHover( [ inventory ], [ state ] );
 	assert.deepEqual( merged.properties.map( ( p ) => [ p.property, p.to ] ), [ [ 'color', '#000' ], [ 'transform', 'scale(1.15)' ] ] );
-	assert.equal( merged.source, 'group' );
+	assert.deepEqual( merged.ancestorDriven, { id: null } );
 } );
 
 test( 'MUST FAIL: the sweep reads an untimed change apart from a stated 0s, and lists a clone easing it only where the draft stated one', async () => {

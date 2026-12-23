@@ -8,6 +8,7 @@ import { motionTools } from './apply-family-statemotion.mjs';
 import { MOTION_LOOKS } from './apply-hover.mjs';
 import { validateMotionWrite, verdictProblems } from './motion-validate.mjs';
 import { recordsOf, settle } from './apply-chrome-records.mjs';
+import { isOwnStyleHover } from './hover-driver.mjs';
 
 const TARGET = /\.sgs-process-steps__step:hover\s+\.sgs-process-steps__number(?![\w:-])/;
 const SOLE = '& .sgs-process-steps__step:hover .sgs-process-steps__number';
@@ -72,7 +73,7 @@ const holdsMotion = ( r ) => ( r.properties || [] ).some( ( p ) => MOTION_LOOKS.
 
 export function numberHover( ctx ) {
 	const { saved, target, block, db, rawSnapshot } = ctx;
-	const own = recordsOf( ctx, 'reach' ).filter( ( r ) => 'hover' === r.trigger?.type && /style-hover/.test( r.trigger?.detail ?? '' ) && holdsMotion( r ) );
+	const own = recordsOf( ctx, 'reach' ).filter( ( r ) => 'hover' === r.trigger?.type && isOwnStyleHover( r ) && holdsMotion( r ) );
 	if ( ! db ) {
 		return [];
 	}

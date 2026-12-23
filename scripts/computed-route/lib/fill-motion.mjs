@@ -21,7 +21,8 @@ import { setRecord } from './motion-set.mjs';
 import { stateRows } from './state-vocab.mjs';
 import { setAttr } from './tree.mjs';
 import { scopeKeyOf } from './fill-width-gate.mjs';
-import { templateKey, templateKeyOf } from './fact-key.mjs';
+import { parseTemplateKey, templateKey, templateKeyOf } from './fact-key.mjs';
+import { hoverDriver, statedDrivers, treeChain, withHoverSource } from './hover-driver.mjs';
 import { staggerPlans, applyStagger } from './fill-motion-stagger.mjs';
 import { itemsPartOf } from './apply-motion-items.mjs';
 import { positionsByTemplate } from './motion-behaviour-settings.mjs';
@@ -389,7 +390,9 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 	const ctx = { types: tokenTypes( schema ), tokens: clientTokens( rawSnapshot ), palette: clientPalette( rawSnapshot ), css: draftCss, records, template };
 	// The draft's computed position per template element and width, so a header pinned only at some widths is sticky only there.
 	const idx = behaviourIndex( { records, template, css: draftCss, positions: reads ? positionsByTemplate( { reads, nodes, rootComponent } ) : undefined } );
-	const targetKeys = new Set( nodes.flatMap( ( n ) => [ ...n.targets.map( ( t ) => elementKey( t.finder, rootComponent ) ), elementKey( n.node?.loopCell, rootComponent ) ] ).filter( Boolean ) );
+	// The template keys of the draft elements a node is read from.
+	const drawnBy = ( n ) => [ ...n.targets.map( ( t ) => elementKey( t.finder, rootComponent ) ), elementKey( n.node?.loopCell, rootComponent ) ].filter( Boolean );
+	const targetKeys = new Set( nodes.flatMap( drawnBy ) );
 	rehomeParts( split.parts, { targetKeys, template } );
 	const refused = [];
 	const drawn = drawnKeys( inventory, rootComponent );
@@ -565,7 +568,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 			// render shows on the element, where it shows one (lib/motion-loops.mjs::templateValueLoop), not a one-shot entrance.
 			own = own.map( ( r, _i, all ) => templateValueLoop( r, loops[ t.id ], all ) );
 			own = own.map( ( r ) => boundTransition( r, { element: facts?.elements?.[ key ] } ) );
-			const m = elementMotion( own, { mdb, ctx, sampled: sampled[ t.id ], runtime, offers: stateOffers, target, itemHost: itemHost( db, n.name ) } );
+			const m = elementMotion( own, { mdb, ctx, sampled: sampled[ t.id ], runtime, offers: stateOffers, target } );
 			m.unmapped.push( ...sets.filter( ( s ) => s.reason ).map( ( s ) => ( { record: '<set>', reason: s.reason } ) ) );
 			used.push( ...m.used );
 			out.notes.push( ...m.notes.map( ( text ) => ( { ...where, text } ) ) );
@@ -582,19 +585,21 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 				out.notes.push( ...paint.notes.map( ( text ) => ( { ...where, text } ) ) );
 				out.unmapped.push( ...paint.unmapped.map( ( u ) => ( { ...where, property: 'transition-timing-function', value: u.field, reason: `timing-conflict: ${ u.reason }` } ) ) );
 			}
-			// A move the draft gives this element when a card round it is hovered: the layer's source is `group`, and the
-			// nearest block round it that can be a hover group (`hoverAsCard`) becomes one.
-			if ( reads && m.element.hover?.state && stateMotionRecords( reads, t )[ 0 ]?.source ) {
-				m.element.hover.state.source = 'group';
-				let card = nodes[ n.parent ];
-				while ( card && ! hasAttr?.( card.name, 'hoverAsCard' ) ) {
-					card = nodes[ card.parent ];
+			// Whose hover sets the layer off (lib/hover-driver.mjs), from what the element's records, the draft's animation
+			// list and the state read say of it; a card made a hover group for it takes `hoverAsCard`.
+			if ( m.element.hover?.state ) {
+				const effects = keys.flatMap( ( k ) => ( facts?.elements?.[ k ]?.effects ?? [] ).filter( ( e ) => 'self' === e.reach ) );
+				const stated = statedDrivers( [ ...own, ...effects, ...( reads ? stateMotionRecords( reads, t ) : [] ) ] );
+				const dc = parseTemplateKey( key )?.dc;
+				const chain = treeChain( { node: n, nodes, flat, keysOf: drawnBy, keyFor: ( id ) => ( dc ? templateKey( { dc, tpl: id } ) : null ) } );
+				const driver = hoverDriver( { stated, chain, part: target, isItemHost: itemHost( db, n.name ), canHoverAsCard: ( block ) => Boolean( hasAttr?.( block, 'hoverAsCard' ) ) } );
+				m.element.hover.state = withHoverSource( m.element.hover.state, driver.source );
+				if ( driver.makeCard ) {
+					const card = flat[ driver.host.index ];
+					const { before, after } = setAttr( card, { attr: 'hoverAsCard', value: true } );
+					out.writes.push( { node: refOf( card ), block: driver.host.block, slot: '', prop: 'hover group', attr: 'hoverAsCard', before, after, widths: [], how: 'motion' } );
 				}
-				if ( card && ! flat[ card.index ].attributes?.hoverAsCard ) {
-					const { before, after } = setAttr( flat[ card.index ], { attr: 'hoverAsCard', value: true } );
-					out.writes.push( { node: refOf( flat[ card.index ] ), block: card.name, slot: '', prop: 'hover group', attr: 'hoverAsCard', before, after, widths: [], how: 'motion' } );
-				}
-				! card && out.unmapped.push( { ...where, property: 'motion', value: 'hover group', reason: `the draft moves this element when a box round it is hovered, and no block round it can be a hover group, so the move plays on the element's own hover` } );
+				driver.unplaced && out.unmapped.push( { ...where, property: 'motion', value: 'hover driver', reason: `the draft drives this hover from a box round the element, and ${ driver.why }, so it plays on the element's own hover` } );
 			}
 			// A paint timing belongs on the motion part that draws the paint (an icon's ground on its shape), where the block has one.
 			const painter = paintOnly?.slot && paintOnly.slot !== t.slot ? partForSlot( n.name, paintOnly.slot, targets, home ) : null;

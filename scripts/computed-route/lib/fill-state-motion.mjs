@@ -67,7 +67,7 @@ function hoverAt( reads, target, w, site ) {
 		};
 	};
 	const properties = [];
-	let source = null;
+	let ancestorDriven = null;
 	for ( const look of reads.states?.[ w ]?.looks?.[ target.id ] || [] ) {
 		const states = [ ...look.states ].sort().join( '+' );
 		if ( 'hover' !== states || look.pseudo ) {
@@ -79,8 +79,8 @@ function hoverAt( reads, target, w, site ) {
 				return { gap: `the hover transform at ${ w }px (${ declared }) holds a var() or calc(), and the motion hover layer takes a literal transform` };
 			}
 			properties.push( { property: 'transform', from: null, to: declared, ...timing( 'transform' ) } );
-			// A move an ancestor's hover gives (lib/fill-state-inherited.mjs) is the layer's `group` source.
-			source = look.source ?? source;
+			// A move an ancestor's hover gives (lib/fill-state-inherited.mjs).
+			ancestorDriven = look.ancestorDriven ?? ancestorDriven;
 		}
 		const key = INDENT_PROPS.find( ( k ) => look.declared?.[ k ] );
 		if ( key ) {
@@ -107,7 +107,7 @@ function hoverAt( reads, target, w, site ) {
 			trigger: { type: 'hover', detail: "the draft's :hover look (state read)" },
 			element: { template_tpl_id: null },
 			properties,
-			...( source ? { source } : {} ),
+			...( ancestorDriven ? { ancestorDriven } : {} ),
 		},
 	};
 }
@@ -202,7 +202,7 @@ export function withStateHover( own, state ) {
 	const flat = Object.fromEntries( Object.entries( into ).filter( ( [ k ] ) => 'tiers' !== k ) );
 	const added = new Set( extra.map( ( p ) => propKey( p.property ) ) );
 	const merged = [ ...into.properties.filter( ( p ) => valued( p ) || ! added.has( propKey( p.property ) ) ), ...extra ];
-	const source = adds.find( ( r ) => r.source )?.source;
+	const ancestorDriven = adds.find( ( r ) => r.ancestorDriven )?.ancestorDriven;
 	// A tier holds the inventory's properties there (its own tier's, else the record's) beside the state read's (its own tier's,
 	// else the record's): a state tier of null has no hover transform there, so it adds nothing.
 	const tiers = {};
@@ -215,7 +215,7 @@ export function withStateHover( own, state ) {
 			tiers[ k ] = properties.length ? { ...flat, properties } : null;
 		}
 	}
-	return own.map( ( r ) => ( r === into ? { ...flat, ...( source ? { source } : {} ), properties: merged, ...( Object.keys( tiers ).length ? { tiers } : {} ) } : r ) );
+	return own.map( ( r ) => ( r === into ? { ...flat, ...( ancestorDriven ? { ancestorDriven } : {} ), properties: merged, ...( Object.keys( tiers ).length ? { tiers } : {} ) } : r ) );
 }
 
 // The hover layer's tablet and mobile overrides for a record with `tiers`: { devices, unmapped }. baseLayer is the layer

@@ -50,7 +50,7 @@ test( 'MUST FAIL: a hover driven from an ancestor plays from the block\'s item h
 	} ) );
 	const none = run( { handle: bare } );
 	assert.equal( none.motion.elements[ 'burger-bar-2' ].hover.state.source, undefined );
-	assert.ok( none.out.unmapped.some( ( u ) => /drives this hover from an ancestor's hover, and the block declares no item host/.test( u.reason ) ) );
+	assert.ok( none.out.unmapped.some( ( u ) => /drives this hover from a box round the element, and the block declares no item host/.test( u.reason ) ) );
 	// A hover on the element's own :hover takes no source.
 	const own = run( { records: [ { ...RECORDS[ 0 ], trigger: { type: 'hover', detail: 'style-hover rule on the same element (!important)' } } ] } );
 	assert.equal( own.motion.elements[ 'burger-bar-2' ].hover.state.source, undefined );

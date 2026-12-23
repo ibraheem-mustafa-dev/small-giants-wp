@@ -6,6 +6,7 @@
 // census read (lib/intake-census-template.mjs), never from the .dc.html text.
 import { cssDecls, splitTop, parseTransition, parseAnimation, cssBlocks, sameSelector, reducedMotionMedia, matchSelector, longhandsAfter, withLonghands } from './intake-inventory-css.mjs';
 import { pseudoTrigger } from './state-vocab.mjs';
+import { parentDrivenDetail } from './hover-driver.mjs';
 
 const nOf = ( id ) => id.slice( id.lastIndexOf( ':' ) + 1 );
 const attr = ( e, name ) => e?.attrs.find( ( [ a ] ) => a === name )?.[ 1 ] ?? null;
@@ -34,7 +35,7 @@ export function inlineValue( inline, name ) {
 }
 
 // The value a property takes when an ancestor's `style-hover` sets the custom property its inline value reads:
-// { name, to } (the inline value with the var() replaced by the ancestor's hover value), or null.
+// { name, to, by } (the inline value with the var() replaced by the ancestor's hover value, and the ancestor's template id), or null.
 function ancestorHover( elOf, comp, e, from ) {
 	const m = /var\(\s*(--[\w-]+)\s*(?:,[^()]*(?:\([^()]*\))?[^()]*)?\)/.exec( from || '' );
 	if ( ! m ) {
@@ -43,7 +44,7 @@ function ancestorHover( elOf, comp, e, from ) {
 	for ( let p = e?.parent ? elOf.get( `${ comp }:${ e.parent }` ) : null, guard = 0; p && guard < 100; p = p.parent ? elOf.get( `${ comp }:${ p.parent }` ) : null, guard++ ) {
 		const hit = p.attrs.filter( ( [ a ] ) => a.startsWith( 'style-' ) ).map( ( [ , v ] ) => new Map( cssDecls( v || '' ) ) ).find( ( d ) => d.has( m[ 1 ] ) );
 		if ( hit ) {
-			return { name: m[ 1 ], to: from.replace( m[ 0 ], hit.get( m[ 1 ] ) ) };
+			return { name: m[ 1 ], to: from.replace( m[ 0 ], hit.get( m[ 1 ] ) ), by: p.n };
 		}
 	}
 	return null;
@@ -111,16 +112,20 @@ export function templateRecords( census, add ) {
 					const from = inlineValue( st.inline, name );
 					const own = st.pseudo.find( ( [ , m ] ) => m.has( name ) )?.[ 1 ].get( name ) ?? null;
 					const via = null === own ? ancestorHover( elOf, comp, e, from ) : null;
-					props.push( { property: name, from, to: own ?? via?.to ?? null, ...( via ? { viaVar: via.name } : {} ), duration_ms: it.duration_ms, delay_ms: it.delay_ms, easing: it.easing, ...( it.raw ? { formula: it.raw } : {} ) } );
+					props.push( { property: name, from, to: own ?? via?.to ?? null, ...( via ? { viaVar: via.name, viaId: via.by } : {} ), duration_ms: it.duration_ms, delay_ms: it.delay_ms, easing: it.easing, ...( it.raw ? { formula: it.raw } : {} ) } );
 				} );
 			}
 			const pseudo = st.pseudo.find( ( [ , m ] ) => props.some( ( x ) => m.has( x.property ) ) )?.[ 0 ];
 			const uniform = ( k ) => props.every( ( x ) => x[ k ] === props[ 0 ][ k ] );
 			const one = 1 === props.length || ( uniform( 'duration_ms' ) && uniform( 'delay_ms' ) && uniform( 'easing' ) );
-			const viaVar = props.find( ( x ) => x.viaVar )?.viaVar;
-				props.forEach( ( x ) => delete x.viaVar );
-				const trigger = pseudo ? { type: pseudoTrigger( pseudo ), detail: `style-${ pseudo } rule on the same element (!important)` }
-				: viaVar ? { type: 'hover', detail: `the parent's style-hover sets ${ viaVar }` }
+			const driven = props.filter( ( x ) => x.viaVar );
+			const driverDetail = driven.length ? parentDrivenDetail( [ ...new Set( driven.map( ( x ) => x.viaVar ) ) ], driven[ 0 ].viaId ) : null;
+			props.forEach( ( x ) => {
+				delete x.viaVar;
+				delete x.viaId;
+			} );
+			const trigger = pseudo ? { type: pseudoTrigger( pseudo ), detail: `style-${ pseudo } rule on the same element (!important)` }
+				: driverDetail ? { type: 'hover', detail: driverDetail }
 				: bound ? { type: 'state', detail: 'state-bound inline value ({{ }})' } : { type: 'state', detail: 'no template trigger: the value is changed by code' };
 			const rec = add( 'TR', {
 				name: `Transition on ${ base.description }`, mechanism: 'css-transition', element: base,

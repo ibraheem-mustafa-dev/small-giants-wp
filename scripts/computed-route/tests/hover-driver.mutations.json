@@ -1,0 +1,80 @@
+[
+	{
+		"file": "lib/hover-driver.mjs",
+		"find": "return { source: null, why: 'the element\\'s own hover' };",
+		"replace": "return { source: 'group', why: 'the element\\'s own hover' };",
+		"why": "an element's own hover would take the card's"
+	},
+	{
+		"file": "lib/hover-driver.mjs",
+		"find": "if ( isItemHost && 'root' !== part ) {",
+		"replace": "if ( false ) {",
+		"why": "a part of a repeated-item block would follow the whole block"
+	},
+	{
+		"file": "lib/hover-driver.mjs",
+		"find": "return { source: 'root' === part ? null : 'root', why",
+		"replace": "return { source: 'root' === part ? null : null, why",
+		"why": "a part its own block drives would listen to itself"
+	},
+	{
+		"file": "lib/hover-driver.mjs",
+		"find": "if ( nearer ) {",
+		"replace": "if ( false ) {",
+		"why": "a nearer hover group would answer in place of the driver"
+	},
+	{
+		"file": "lib/hover-driver.mjs",
+		"find": "return canHoverAsCard( host.block ) ? { source: 'group', host, makeCard: true,",
+		"replace": "return canHoverAsCard( host.block ) ? { source: 'group', host, makeCard: false,",
+		"why": "the card would never be made a hover group"
+	},
+	{
+		"file": "lib/hover-driver.mjs",
+		"find": "if ( isItemHost ) {\n\t\treturn",
+		"replace": "if ( false ) {\n\t\treturn",
+		"why": "a printed item would lose its item source"
+	},
+	{
+		"file": "lib/hover-driver.mjs",
+		"find": "if ( stated.seen || ! stated.ids.length ) {",
+		"replace": "if ( true ) {",
+		"why": "a driver no block draws would take any box"
+	},
+	{
+		"file": "lib/hover-driver.mjs",
+		"find": "! NEVER_RUNS.includes( r.status ) && isAncestorDriven( r ) );",
+		"replace": "isAncestorDriven( r ) );",
+		"why": "a dead-code hover would drive the card"
+	},
+	{
+		"file": "lib/hover-driver.mjs",
+		"find": "OWN.test( detailOf( record ) ) && ! isAncestorDriven( record );",
+		"replace": "OWN.test( detailOf( record ) );",
+		"why": "the parent's style-hover would read as the element's own"
+	},
+	{
+		"file": "lib/hover-driver.mjs",
+		"find": "set by :hover on tpl ${ id }` ).join",
+		"replace": "set by hover of ${ id }` ).join",
+		"why": "intake's wording would name no driver"
+	},
+	{
+		"file": "lib/fill-motion.mjs",
+		"find": "if ( driver.makeCard ) {",
+		"replace": "if ( false ) {",
+		"why": "Fill would give a group source with no group"
+	},
+	{
+		"file": "lib/apply-chrome-cards.mjs",
+		"find": "if ( driver.makeCard && items.some(",
+		"replace": "if ( false && items.some(",
+		"why": "Apply would give a group source with no group"
+	},
+	{
+		"file": "lint.mjs",
+		"find": "return HOVER_COPIES.filter( ( [ pattern ] ) => pattern.test( code ) )",
+		"replace": "return HOVER_COPIES.filter( ( [ pattern ] ) => false )",
+		"why": "the gate would pass a second copy"
+	}
+]

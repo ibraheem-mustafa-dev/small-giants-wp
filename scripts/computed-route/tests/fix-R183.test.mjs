@@ -1,7 +1,5 @@
-// R183 (IN-046, D8-b): lib/apply-chrome-cards.mjs::arrowHover hard-codes source 'group' for the icon hover, but sgs/button declares no item
-// host (supports.sgs.animationItems), so a group-sourced layer has nothing to listen to and the footer button's ring never moves. Without a
-// declared host the layer plays on the part's own hover (the host check lib/fill-motion.mjs::itemHost applies to the same layer).
-// The older arrow-hover case in apply-chrome-rules.test.mjs asserts 'group' for sgs/button and is replaced by this when the fix is built.
+// R183 (IN-046, D8-b): a group-sourced layer needs a hover group round the block to listen to, so lib/apply-chrome-cards.mjs::arrowHover
+// takes the source from lib/hover-driver.mjs: `group` only where a block that holds the button is, or can be made, a hover group.
 // Run: node tools/run-tests.mjs tests/fix-R183.test.mjs
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -25,17 +23,18 @@ test( 'R183: an arrow hover on a block that declares no item host plays on the i
 } );
 
 const records = [ rec( 'TR-106', 419, [ { property: 'transform', from: 'translateX(var(--ax,0px))', to: 'translateX(4px)', duration_ms: 300 } ], ':hover - parent-driven: --ax set by :hover on tpl 410', 'span {{ arrowIcon }}' ) ];
-const ctxOf = ( over = {} ) => ( { db, rawSnapshot, block: 'sgs/button', saved: {}, target: pair( 'btn', 418 ), surface: { pairs: [ pair( 'card', 410 ), pair( 'btn', 418 ), pair( 'next', 421 ) ] }, all: { blocks: { card: { block: 'sgs/container', attrs: {} }, btn: {}, next: {} } }, recordsIndex: recordIndex( records, 'D' ), ...over } );
+const ctxOf = ( over = {} ) => ( { db, rawSnapshot, block: 'sgs/button', saved: {}, target: pair( 'btn', 418 ), surface: { pairs: [ pair( 'card', 410 ), pair( 'btn', 418 ), pair( 'next', 421 ) ] }, all: { blocks: { card: { block: 'sgs/container', attrs: {} }, btn: { parent: 'card' }, next: {} } }, recordsIndex: recordIndex( records, 'D' ), ...over } );
 const sourceOf = ( ctx ) => arrowHover( ctx )[ 0 ].writes[ 0 ].value.elements.icon.hover.state.source;
 
 test( 'negative control: the row or card the draft drives the arrow from is a linked block (a hover group), so the layer keeps the group source', () => {
-	const all = { blocks: { card: { block: 'sgs/container', attrs: { sgsBlockLink: '/x' } }, btn: {}, next: {} } };
+	const all = { blocks: { card: { block: 'sgs/container', attrs: { sgsBlockLink: '/x' } }, btn: { parent: 'card' }, next: {} } };
 	assert.equal( sourceOf( ctxOf( { all } ) ), 'group' );
-	assert.equal( sourceOf( ctxOf( { all: { blocks: { card: { block: 'sgs/container', attrs: { sgsBlockLinkAuto: true } }, btn: {} } } } ) ), 'group' );
+	assert.equal( sourceOf( ctxOf( { all: { blocks: { card: { block: 'sgs/container', attrs: { sgsBlockLinkAuto: true } }, btn: { parent: 'card' } } } } ) ), 'group' );
 } );
 
-test( 'a card block with no link is no hover group: the layer plays on the icon\'s own hover', () => {
-	assert.equal( sourceOf( ctxOf() ), undefined );
+test( 'a card that is no hover group and cannot be one: the layer plays on the icon\'s own hover', () => {
+	const all = { blocks: { card: { block: 'sgs/text', attrs: {} }, btn: { parent: 'card' } } };
+	assert.equal( sourceOf( ctxOf( { all } ) ), undefined );
 } );
 
 test( 'the arrow driven by the block\'s own hover takes the block root as its source', () => {
@@ -45,6 +44,6 @@ test( 'the arrow driven by the block\'s own hover takes the block root as its so
 
 test( 'only the block the arrow is driven from decides: a linked block elsewhere on the surface does not make a group', () => {
 	const surface = { pairs: [ pair( 'other', 300 ), pair( 'card', 410 ), pair( 'btn', 418 ) ] };
-	const all = { blocks: { other: { block: 'sgs/container', attrs: { sgsBlockLink: '/y' } }, card: { block: 'sgs/container', attrs: {} }, btn: {} } };
+	const all = { blocks: { other: { block: 'sgs/container', attrs: { sgsBlockLink: '/y' } }, card: { block: 'sgs/text', attrs: {} }, btn: { parent: 'card' } } };
 	assert.equal( sourceOf( ctxOf( { surface, all } ) ), undefined );
 } );

@@ -4,6 +4,7 @@
 // lib/draft-link.mjs::resolveDraftLink; a click row with no href takes the address its paired button already reaches (the
 // form's in-page anchor the clone resolved). A draft hash is never written.
 import { attrRow } from './db.mjs';
+import { isHoverGroup } from './hover-driver.mjs';
 import { resolveDraftLink } from './draft-link.mjs';
 import { recordsFor } from './apply-records.mjs';
 
@@ -23,7 +24,7 @@ export function buttonsIn( { target, draft, live, all } ) {
 // A pointer cursor inherits, so a click row is the outermost paired box that shows one: a cell inside it is not a second row.
 // A card that is hovered as one but links nowhere: its own hover record, and hover records on ids its box reaches (its children).
 export function hoverCard( { target, recordsIndex, saved, block, db } ) {
-	if ( ! recordsIndex || saved.hoverAsCard || saved.sgsBlockLink || ! attrRow( db, block, 'hoverAsCard' ) ) {
+	if ( ! recordsIndex || isHoverGroup( saved ) || ! attrRow( db, block, 'hoverAsCard' ) ) {
 		return null;
 	}
 	const hovers = ( tpl ) => recordsFor( recordsIndex, tpl ).some( ( r ) => 'hover' === r.trigger?.type );

@@ -82,8 +82,6 @@ function finishedEntrance( record, { mdb, ctx, sampled, named = null } ) {
 	return { layer: e.layer, notes: [ ...e.notes, ...check.differences.map( ( d ) => `render check ${ d }` ) ] };
 }
 
-// A hover the draft drives from an ancestor's :hover through a custom property (lib/intake-inventory-tpl.mjs).
-const ANCESTOR_HOVER = /^the parent's style-hover\b/;
 // A px length, or a `var(--x, <px>)` whose fallback is one (the custom property is unset at rest), else null.
 const pxLength = ( v ) => {
 	const s = String( v ?? '' ).trim();
@@ -115,9 +113,8 @@ function widthHover( records, { mdb, ctx } ) {
 }
 
 // One hover layer from an element's hover records, token-snapped and preset-named: { layer, notes, unmapped }. A width
-// hover (widthHover) joins the layer; a hover the draft drives from an ancestor's :hover takes the block's item host as
-// its source (`item`: supports.sgs.animationItems), which `itemHost` says the block declares.
-function finishedHover( records, { mdb, ctx, itemHost = false } ) {
+// hover (widthHover) joins the layer. Whose hover the layer listens to is the caller's (lib/hover-driver.mjs).
+function finishedHover( records, { mdb, ctx } ) {
 	const w = widthHover( records, { mdb, ctx } );
 	const others = w ? records.map( ( r ) => ( w.taken.includes( r ) ? { ...r, properties: r.properties.filter( ( p ) => 'width' !== p.property ) } : r ) ) : records;
 	const h = hoverLayer( others, mdb );
@@ -136,9 +133,6 @@ function finishedHover( records, { mdb, ctx, itemHost = false } ) {
 		const d = hoverDevices( tiered, h.layer, ( rec ) => hoverLayer( [ rec ], mdb ).layer, ( k ) => Boolean( mdb.field( 'hover.state', `values.${ k }` )?.perDevice ) );
 		Object.keys( d.devices ).length && ( h.layer.devices = d.devices );
 		h.unmapped.push( ...d.unmapped );
-	}
-	if ( h.layer && records.some( ( r ) => ANCESTOR_HOVER.test( String( r.trigger?.detail ?? '' ) ) ) ) {
-		itemHost ? ( h.layer.source = 'item' ) : h.unmapped.push( `the draft drives this hover from an ancestor's hover, and the block declares no item host (supports.sgs.animationItems) for the hover layer's Card hovered source, so it is written to play on the element's own hover` );
 	}
 	if ( h.layer ) {
 		snapLayer( h.layer, ( p ) => mdb.field( 'hover.state', p ), ctx, [ 'duration', 'easing', 'distance' ] );
@@ -192,7 +186,7 @@ function pickEntrance( own, measured, runtime, others = [] ) {
 // open entrance on a block that publishes that state (an animation on either, a transition only on a named state), and on
 // opened content (`offers.opened`) makes a load or mount one an `open` entrance too;
 // `target` is the part the element is. An endless animation a state starts is an effect, never an entrance.
-export function elementMotion( records, { mdb, ctx, sampled, runtime = [], offers = null, target = 'root', itemHost = false } ) {
+export function elementMotion( records, { mdb, ctx, sampled, runtime = [], offers = null, target = 'root' } ) {
 	const element = {};
 	const named = new Map();
 	const kinds = records.map( ( r ) => {
@@ -229,7 +223,7 @@ export function elementMotion( records, { mdb, ctx, sampled, runtime = [], offer
 	}
 	const hovers = kinds.filter( ( x ) => 'hover' === x.c.kind ).map( ( x ) => x.r );
 	if ( hovers.length ) {
-		const h = finishedHover( hovers, { mdb, ctx, itemHost } );
+		const h = finishedHover( hovers, { mdb, ctx } );
 		unmapped.push( ...h.unmapped.map( ( reason ) => ( { record: hovers.map( ( x ) => x.id ).join( ',' ), reason } ) ) );
 		notes.push( ...h.notes );
 		if ( h.layer ) {

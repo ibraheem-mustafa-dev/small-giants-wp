@@ -18,7 +18,7 @@ export function stateDrafts( reads, id ) {
 	for ( const w of READ_WIDTHS ) {
 		for ( const look of reads.states?.[ w ]?.looks?.[ id ] || [] ) {
 			// A look an ancestor's hover gives is no state of the element's own settings: the motion layer holds it.
-			if ( look.source ) {
+			if ( look.ancestorDriven ) {
 				continue;
 			}
 			const state = [ ...look.states ].sort().join( '+' );

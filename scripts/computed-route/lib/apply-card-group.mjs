@@ -11,6 +11,7 @@ import { elementMotion } from './fill-motion-element.mjs';
 import { recordsFor } from './apply-records.mjs';
 import { differs } from './apply-state-resolve.mjs';
 import { stateRow } from './apply-state-verify.mjs';
+import { hoverDriver, withHoverSource } from './hover-driver.mjs';
 
 const SKIP = [ ...MOTION_LOOKS, 'icon', 'unreached', 'transition-duration', 'transition-timing-function', 'border-top-width' ];
 const iou = ( a, b ) => {
@@ -58,8 +59,8 @@ const msOf = ( v ) => {
 	return /ms$/.test( t ) ? parseFloat( t ) : /s$/.test( t ) ? parseFloat( t ) * 1000 : null;
 };
 
-// The child's hover layer for the card's hover: the draft pose it reads (when it has one) and `source: group`.
-function groupLayer( { child, pose, existing, card, records, tools } ) {
+// The child's hover layer for the card's hover: the draft pose it reads (when it has one), listening to `source`.
+function groupLayer( { child, pose, existing, card, records, tools, source } ) {
 	const { mdb, ctx } = tools;
 	const named = records.flatMap( ( r ) => r.properties || [] ).filter( ( p ) => Number.isFinite( p.duration_ms ) );
 	const timed = named.find( ( p ) => ( pose ? 'transform' : 'color' ) === p.property ) ?? named[ 0 ];
@@ -77,7 +78,7 @@ function groupLayer( { child, pose, existing, card, records, tools } ) {
 	}
 	const base = existing ?? {};
 	const values = { ...( base.values ?? {} ), ...( made?.values ?? {} ) };
-	return { ...base, ...( made ?? {} ), values: Object.keys( values ).length ? values : { duration }, source: 'group' };
+	return withHoverSource( { ...base, ...( made ?? {} ), values: Object.keys( values ).length ? values : { duration } }, source );
 }
 
 // One card's items: for each draft child that changes under the card's hover, the child's own hover settings and its group layer.
@@ -122,8 +123,15 @@ export function cardGroup( ctx ) {
 			items.push( { ...base, status: 'no-setting', prop: 'hover group', why: `${ block } declares no motion support, so its hover cannot answer the card's hover` } );
 			continue;
 		}
+		// The card read saw the card's hover change the child (lib/apply-group-read.mjs). A card that is not yet a hover group
+		// takes `hoverAsCard` or a block link from the link family (lib/apply-family-link.mjs::link).
+		const driver = hoverDriver( { stated: { ancestor: true, ids: [], seen: true }, chain: [ { block, attrs, draws: () => false }, { block: all.blocks[ target.ref ]?.block, attrs: all.blocks[ target.ref ]?.attrs, draws: () => false } ], canHoverAsCard: () => true } );
+		if ( driver.unplaced ) {
+			items.push( { ...base, status: 'no-setting', prop: 'hover group', why: driver.why } );
+			continue;
+		}
 		const held = attrs.sgsMotion?.elements?.root?.hover;
-		const layer = groupLayer( { child: d, pose: poseWrong ? pose : null, existing: held?.state, card: target.ref, records: card, tools } );
+		const layer = groupLayer( { child: d, pose: poseWrong ? pose : null, existing: held?.state, card: target.ref, records: card, tools, source: driver.source } );
 		if ( same( held?.state, layer ) ) {
 			items.push( { ...base, status: 'equal', prop: 'hover group', why: 'the saved hover layer already answers the card hover' } );
 			continue;

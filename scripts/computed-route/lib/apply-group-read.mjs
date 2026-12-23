@@ -5,10 +5,9 @@
 import { HOVER_PROPS, hoverStyles } from '../../parity/lib/collect.mjs';
 import { PAINT_SRC } from '../../parity/lib/paint.mjs';
 import { attrRow } from './db.mjs';
+import { isHoverGroup } from './hover-driver.mjs';
 import { recordsFor, stateLook } from './apply-records.mjs';
 import { settleAfter } from '../../parity/lib/devtools.mjs';
-
-const FLAGS = [ 'hoverAsCard', 'sgsBlockLink', 'sgsBlockLinkAuto' ];
 
 // The keys of the surface's cards to hover as one: a block already holding a hover group flag, or a block that can hold one
 // (the DB row) whose own draft element has a hover record and whose box reaches another element with one.
@@ -19,7 +18,7 @@ export function groupHosts( { surface, saved, recordsIndex, db = null } ) {
 		if ( t.slot || ! b ) {
 			return false;
 		}
-		if ( FLAGS.some( ( f ) => b.attrs?.[ f ] ) ) {
+		if ( isHoverGroup( b.attrs ) ) {
 			return true;
 		}
 		const prefix = String( t.tpl ).replace( /\/\d+#\d+$/, '' );

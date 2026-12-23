@@ -7,6 +7,7 @@ import { recordsFor, stateLook } from './apply-records.mjs';
 import { colourValue } from './apply-probe-items.mjs';
 import { parseColour } from './normalise.mjs';
 import { idOfTpl } from './apply-owned.mjs';
+import { drivenBy } from './hover-driver.mjs';
 
 // The declarations of a record's `style-hover="..."` text: { color: '#D8CA50', '--tb': '#D8CA50' }.
 export function hoverDeclarations( record ) {
@@ -17,14 +18,8 @@ export function hoverDeclarations( record ) {
 const refsVar = ( look, name ) => [ look.from, look.to ].some( ( v ) => String( v ?? '' ).includes( `var(${ name },` ) || String( v ?? '' ).includes( `var(${ name })` ) );
 
 // The parent-driven records that name this element's tpl as the one that sets their custom properties.
-function drivenBy( recordsIndex, id ) {
-	const out = new Map();
-	for ( const list of recordsIndex.values() ) {
-		for ( const r of list ) {
-			new RegExp( `set by :hover on tpl ${ id }(?!\\d)` ).test( r.trigger?.detail ?? '' ) && out.set( r.id, r );
-		}
-	}
-	return [ ...out.values() ];
+function recordsDrivenBy( recordsIndex, id ) {
+	return [ ...new Map( [ ...recordsIndex.values() ].flat().filter( ( r ) => drivenBy( r, id ) ).map( ( r ) => [ r.id, r ] ) ).values() ];
 }
 
 // Items for the elements a hover record reaches beyond the element's own pair. Each item can carry `ref` and `block` of a child pair.
@@ -35,7 +30,7 @@ export function spanItems( ctx ) {
 	for ( const rec of own ) {
 		const decl = hoverDeclarations( rec );
 		const colour = stateLook( rec )?.looks.find( ( l ) => 'color' === l.property )?.to ?? decl.color;
-		const kids = drivenBy( recordsIndex, idOfTpl( target.tpl ) );
+		const kids = recordsDrivenBy( recordsIndex, idOfTpl( target.tpl ) );
 		if ( ! colour || ! kids.length ) {
 			continue;
 		}
