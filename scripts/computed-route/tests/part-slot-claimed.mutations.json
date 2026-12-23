@@ -1,0 +1,4 @@
+[
+	{ "file": "lib/skeleton-part-slots.mjs", "find": "const claimed = hit.el ? named.find( ( n ) => n?.element?.key === hit.el.key ) : null;", "replace": "const claimed = null;", "why": "the count is handed to the icon box as well" },
+	{ "file": "lib/skeleton-part-slots.mjs", "find": "const claimed = hit.el ? named.find( ( n ) => n?.element?.key === hit.el.key ) : null;", "replace": "const claimed = hit.el ? named.find( ( n ) => n?.part ) : null;", "why": "a named role takes every other part's element away" }
+]

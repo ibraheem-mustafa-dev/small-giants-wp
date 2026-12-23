@@ -122,6 +122,13 @@ export function partSlots( { db, block, cal, part, opener, m, finder, named = []
 		}
 		const steps = p.slice( homeSlot.length + 3 ).split( ' > ' );
 		const hit = walk( steps, opener, kids, ( i ) => holders.has( [ homeSlot, ...steps.slice( 0, i + 1 ) ].join( ' > ' ) ) );
+		// An element a role claims is that part's alone: a path whose walk lands on it (the icon's box, where the draft draws only
+		// the count beside its glyph) has no element of its own.
+		const claimed = hit.el ? named.find( ( n ) => n?.element?.key === hit.el.key ) : null;
+		if ( claimed ) {
+			out.notes.push( `${ p }: the one draft element for this step is the ${ claimed.part } part, so it has none of its own` );
+			continue;
+		}
 		hit.el ? ( out.slots[ p ] = finder( hit.el ) ) : hit.absent ? ( out.slots[ p ] = ABSENT_PART, out.notes.push( `${ p }: ${ hit.note }` ) ) : out.notes.push( `${ p }: ${ hit.note }` );
 	}
 	return out;
