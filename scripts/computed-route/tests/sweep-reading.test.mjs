@@ -55,6 +55,18 @@ test( 'MUST FAIL: a paint in currentColor is timed where the colour is changed; 
 	assert.deepEqual( own[ 'background-color' ].timed, [ 'untimed' ] );
 } );
 
+test( 'MUST FAIL: a movement a box takes from a custom property another box eases is timed there; one it states itself is not', async () => {
+	const shell = '<style>@property --tx{syntax:"<length>";inherits:false;initial-value:0px}button{border:0;width:80px;height:40px}span{display:inline-block;--gx:var(--tx);transition:--tx .3s linear}button:hover span{--tx:4px}';
+	const svg = '<button><span><svg width="10" height="10"><path d="M0 0L9 9" stroke="#000"/></svg></span></button>';
+	// Reported case (an arrow glyph), an invented one (words), the case that does the opposite (a move of the child's own, stated at once).
+	const glyph = await looksOf( `${ shell }svg{translate:var(--gx) 0}</style>${ svg }`, 'button' );
+	assert.deepEqual( glyph.transform.timed, [ '0.3s 0s cubic-bezier(0,0,1,1)' ] );
+	const words = await looksOf( `${ shell }b{display:inline-block;transform:translateX(var(--gx))}</style><button><span><b>go</b></span></button>`, 'button' );
+	assert.deepEqual( words.transform.timed, [ '0.3s 0s cubic-bezier(0,0,1,1)' ] );
+	const own = await looksOf( `${ shell }svg{translate:0 0}button:hover svg{translate:0 3px}</style>${ svg }`, 'button' );
+	assert.ok( own.transform.timed.includes( 'untimed' ) );
+} );
+
 test( 'MUST FAIL: a layer that only follows its box\'s new size adds no change at once; a move the hover states at once still does', async () => {
 	const shell = '<style>a{position:relative;display:inline-block;width:100px;height:30px;background:#eee;transition:transform .2s ease}a span{position:absolute;left:50%;top:0;width:10px;height:10px;background:#000}';
 	const grown = await looksOf( `${ shell }a:hover{width:140px;transform:translateY(-2px)}</style><a href="#"><span></span></a>`, 'a' );

@@ -20,5 +20,6 @@
 	{"file": "lib/ledger-hover.mjs", "find": "if ( r.blank ) {", "replace": "if ( false ) {", "why": "an element nothing can point at is waited for"},
 	{"file": "lib/ledger-hover.mjs", "find": "( ( ! it.self || inherits ) && !! el.closest( s ) )", "replace": "( ! it.self && !! el.closest( s ) )", "why": "words under a hovered control are read at rest"},
 	{"file": "lib/page-slots.mjs", "find": "if ( ! HELD.includes( e.code ) ) {", "replace": "if ( 'EEXIST' !== e.code ) {", "why": "a slot being let go fails the read on Windows"},
-	{"file": "lib/leftovers-visible.mjs", "find": "? p : 'color';", "replace": "? p : p;", "why": "an icon that eases its own colour has its stroke read at once"}
+	{"file": "lib/leftovers-visible.mjs", "find": "? p : 'color';", "replace": "? p : p;", "why": "an icon that eases its own colour has its stroke read at once"},
+	{"file": "lib/leftovers-visible.mjs", "find": "? handed.get( `${ from } ${ p }` ) : undefined;", "replace": "? undefined : undefined;", "why": "a move handed down by a custom property is read at once"}
 ]

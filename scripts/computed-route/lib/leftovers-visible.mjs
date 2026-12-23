@@ -171,6 +171,16 @@ const looks = ( { q, names, painted } ) => {
 	} ).filter( Boolean ) );
 };
 
+// Puts a custom property on one box `looks` reads (its key), or with `value` null takes it back off; answers what the inline style held.
+const setProperty = ( { q, key, name, value, held } ) => {
+	const root = document.querySelector( q );
+	const { style } = [ root, ...root.querySelectorAll( '*' ) ][ Number( key ) ];
+	const was = [ style.getPropertyValue( name ), style.getPropertyPriority( name ) ];
+	const [ next, priority ] = null === value ? held : [ value, 'important' ];
+	next ? style.setProperty( name, next, priority ) : style.removeProperty( name );
+	return was;
+};
+
 // The boxes `looks` reads (same keys) whose rules or inline style state a transition: a box with none is untimed, whatever
 // its computed 0s says.
 const statesTransition = ( q ) => {
@@ -243,11 +253,24 @@ export async function stateTimings( page, q, { modes = [ 'hover', 'focus' ], det
 			const rest = new Map( ( await read() ).map( ( r ) => [ r.key, r ] ) );
 			await force( mode, true );
 			const after = new Map( ( await read() ).map( ( r ) => [ r.key, r ] ) );
+			const changed = ( key, p ) => rest.has( key ) && after.has( key ) && rest.get( key ).values[ p ] !== after.get( key ).values[ p ];
+			// A box moved by a custom property another box eases and hands down to it is timed there. Proved, not guessed: with the property
+			// put back to its rest value on that box, this one goes back too. Keys of `handed` are `<box> <property>`, values the easing box.
+			const handed = new Map();
+			for ( const [ key, r ] of rest ) {
+				for ( const name of key.includes( '::' ) ? [] : driven.filter( ( n ) => changed( key, n ) ) ) {
+					const was = await page.evaluate( setProperty, { q: at, key, name, value: r.values[ name ] } );
+					const back = await read();
+					await page.evaluate( setProperty, { q: at, key, name, value: null, held: was } );
+					for ( const b of back ) {
+						MOVEMENT.filter( ( p ) => b.key !== key && changed( b.key, p ) && b.values[ p ] === rest.get( b.key ).values[ p ] ).forEach( ( p ) => handed.set( `${ b.key } ${ p }`, key ) );
+					}
+				}
+			}
 			await held.evaluate( ( el ) => el.remove() );
 			const timed = new Map( ( await read() ).map( ( r ) => [ r.key, r ] ) );
 			await force( mode, false );
 			const carried = [];
-			const changed = ( key, p ) => rest.has( key ) && after.has( key ) && rest.get( key ).values[ p ] !== after.get( key ).values[ p ];
 			// A colour change shows where the element, or one inside it that takes the change from it, paints something in that colour (a child that
 			// states a colour of its own keeps it, so the parent's change paints nothing there). `own` is measured only with `detail`.
 			const inked = ( key, p ) => false !== rest.get( key )?.own || [ ...rest ].some( ( [ k, c ] ) => ( String( c.parent ) === key || k.startsWith( `${ key }::` ) ) && changed( k, p ) && inked( k, p ) );
@@ -268,12 +291,19 @@ export async function stateTimings( page, q, { modes = [ 'hover', 'focus' ], det
 					}
 					const follows = followsInk( key, p );
 					const from = follows ? inkOwner( key ) : key;
-					const [ names, durations, delays, curves ] = ( timed.get( from )?.lists ?? rest.get( from ).lists ).map( list );
+					const listsOf = ( k ) => ( timed.get( k )?.lists ?? rest.get( k ).lists ).map( list );
+					let [ names, durations, delays, curves ] = listsOf( from );
 					// A paint that follows the ink is timed by the ink's entry, where the box does not name the paint itself.
 					const by = from === key && ( ! follows || names.some( ( n ) => covers( n, channel( p ) ) || covers( n, p ) ) ) ? p : 'color';
 					let at = names.findLastIndex( ( n ) => covers( n, channel( by ) ) || covers( n, by ) );
 					// Movement a custom property drives is timed by that property's entry.
 					at = at < 0 ? names.findIndex( ( n ) => n.startsWith( '--' ) && changed( key, n ) ) : at;
+					// A move handed down by another box's eased property is timed there, whatever 0s this box's own list computes to.
+					const source = at < 0 || ! seconds( durations[ at % durations.length ] ) ? handed.get( `${ from } ${ p }` ) : undefined;
+					if ( undefined !== source ) {
+						[ names, durations, delays, curves ] = listsOf( source );
+						at = names.findIndex( ( n ) => n.startsWith( '--' ) && changed( source, n ) );
+					}
 					const duration = at < 0 ? 0 : seconds( durations[ at % durations.length ] );
 					const timing = { property: channel( p ), listed: at >= 0, duration, delay: duration ? seconds( delays[ at % delays.length ] ) : 0, easing: duration ? curve( curves[ at % curves.length ] ) : '' };
 					if ( detail ) {
