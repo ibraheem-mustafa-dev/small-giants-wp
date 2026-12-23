@@ -317,6 +317,11 @@ final class SGS_Blocks {
 	 * Each subdirectory of build/blocks/ that contains a block.json
 	 * is automatically registered. No manual registration needed —
 	 * just create the block folder, build, and it appears.
+	 *
+	 * The build also writes every block.json into build/blocks-manifest.php
+	 * (gate: scripts/check-blocks-manifest.php), which core and the loop below
+	 * read instead of decoding each file on every request. Without the file, or
+	 * for a block it does not hold, block.json is read as usual.
 	 */
 	public function register_blocks(): void {
 		$blocks_dir = SGS_BLOCKS_PATH . 'build/blocks';
@@ -336,6 +341,13 @@ final class SGS_Blocks {
 				&& ! \in_array( $item, [ '.', '..' ], true )
 		);
 
+		$manifest_file = SGS_BLOCKS_PATH . 'build/blocks-manifest.php';
+		$manifest      = array();
+		if ( function_exists( 'wp_register_block_metadata_collection' ) && is_readable( $manifest_file ) ) {
+			wp_register_block_metadata_collection( $blocks_dir, $manifest_file );
+			$manifest = (array) require $manifest_file;
+		}
+
 		foreach ( $block_dirs as $block ) {
 			$block_json = $blocks_dir . '/' . $block . '/block.json';
 
@@ -347,7 +359,7 @@ final class SGS_Blocks {
 				// non-English client onboards.
 				// Module ID convention: @sgs/<block-slug>/view (WP auto-registers this from
 				// viewScriptModule in block.json via WP_Script_Modules::register()).
-				$block_json_data = json_decode( file_get_contents( $block_json ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+				$block_json_data = $manifest[ $block ] ?? json_decode( file_get_contents( $block_json ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 				if ( ! empty( $block_json_data['viewScriptModule'] ) && function_exists( 'wp_set_script_module_translations' ) ) {
 					$module_id = '@sgs/' . $block . '/view';
 					wp_set_script_module_translations( $module_id, 'sgs-blocks', SGS_BLOCKS_PATH . 'languages' );
