@@ -8,6 +8,7 @@ result in ``block_attributes.emit_shape``).
 """
 from __future__ import annotations
 
+import os
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -24,6 +25,20 @@ def _short(slug: str) -> str:
     return slug.split("/")[-1]
 
 
+@lru_cache(maxsize=8)
+def _includes_by_name(includes: Path) -> dict:
+    """{file name: the first file of that name under ``includes``}, from one walk."""
+    found: dict = {}
+    for path in includes.rglob("*.php"):
+        found.setdefault(os.path.normcase(path.name), path)
+    return found
+
+
+@lru_cache(maxsize=4096)
+def _resolved(path: Path) -> Path:
+    return path.resolve()
+
+
 def _render_source(slug: str) -> str:
     """render.php + resolved require'd .php helpers (block-local + includes/)."""
     bd = _BLOCKS_DIR / _short(slug)
@@ -34,8 +49,8 @@ def _render_source(slug: str) -> str:
     out = [src]
     for m in _REQUIRE_RE.finditer(src):
         base = m.group(1).split("/")[-1]
-        for cand in [bd / base, _INCLUDES_DIR / base, *list(_INCLUDES_DIR.rglob(base))[:1]]:
-            if cand.exists():
+        for cand in [bd / base, _INCLUDES_DIR / base, _includes_by_name(_INCLUDES_DIR).get(os.path.normcase(base))]:
+            if cand is not None and cand.exists():
                 out.append(cand.read_text(encoding="utf-8", errors="replace"))
                 break
     return "\n".join(out)
@@ -84,7 +99,7 @@ def _render_reach_source(slug: str) -> str:
     base = _render_source(slug)
     if not base:
         return ""
-    rp = (_BLOCKS_DIR / _short(slug) / "render.php").resolve()
+    rp = _resolved(_BLOCKS_DIR / _short(slug) / "render.php")
     seen = {rp}
     frontier = [(rp, rp.read_text(encoding="utf-8", errors="replace"))]
     extra: list[str] = []
@@ -92,7 +107,7 @@ def _render_reach_source(slug: str) -> str:
         nxt: list[tuple[Path, str]] = []
         for path, text in frontier:
             for target in _static_require_targets(path, text):
-                target = target.resolve()
+                target = _resolved(target)
                 if target in seen:
                     continue
                 seen.add(target)
