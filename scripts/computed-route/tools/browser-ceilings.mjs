@@ -4,8 +4,8 @@
 // clock, not on what it checks). A call returns the moment its page or element is ready, so the ceiling only costs time when something
 // really hangs, and an explicit `{ timeout }` on a call still wins. Covers the route's own Playwright and the plugin's (loaded by
 // scripts/wp-build-page.js and the walker); a worker process a test spawns is not covered.
-import { createRequire } from 'node:module';
-import path from 'node:path';
+import { readFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 export const NAVIGATION_MS = 180000;
@@ -48,12 +48,21 @@ export function applyCeilings( browserType, limits = { navigationMs: NAVIGATION_
 	return browserType;
 }
 
-// The preload itself: patch every Playwright this checkout has installed.
-const ROUTE = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..' );
-for ( const folder of [ ROUTE, path.resolve( ROUTE, '..', '..', 'plugins', 'sgs-blocks' ) ] ) {
-	try {
-		applyCeilings( createRequire( path.join( folder, 'package.json' ) )( 'playwright' ).chromium );
-	} catch {
-		// Not installed here: a test that needs it fails with its own message (tools/run-tests.mjs::driverProblems names it first).
-	}
+// The preload itself. It loads no Playwright: loading it costs about a second, and most test files open no browser. Instead each
+// Playwright install gets the ceilings as the process loads it (`require` or `import`, the route's copy or the plugin's): every way in
+// goes through playwright-core's CommonJS entry, whose source gains one closing line that hands its `chromium` to applyCeilings.
+const APPLY = Symbol.for( 'sgs.applyCeilings' );
+const ENTRY = /\/node_modules\/playwright-core\/index\.js$/;
+if ( ! globalThis[ APPLY ] ) {
+	globalThis[ APPLY ] = applyCeilings;
+	registerHooks( {
+		load( url, context, nextLoad ) {
+			const loaded = nextLoad( url, context );
+			if ( ! ENTRY.test( url ) ) {
+				return loaded;
+			}
+			const source = String( loaded.source ?? readFileSync( fileURLToPath( url ), 'utf8' ) );
+			return { ...loaded, source: `${ source }\n;globalThis[ Symbol.for( 'sgs.applyCeilings' ) ]( module.exports.chromium );\n` };
+		},
+	} );
 }

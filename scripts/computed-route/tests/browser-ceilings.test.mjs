@@ -54,3 +54,15 @@ test( 'the preload patches the Playwright a test process imports, and run-tests 
 	const bare = spawnSync( process.execPath, [ '--input-type=module', '-e', "const { chromium } = await import( 'playwright' ); console.log( String( !! chromium[ Symbol.for( 'sgs.browserCeilings' ) ] ) );" ], { cwd: ROUTE, encoding: 'utf8' } );
 	assert.equal( bare.stdout.trim(), 'false', 'negative control: without the preload nothing is patched' );
 } );
+
+test( 'MUST FAIL: the preload loads no Playwright by itself, and each way of loading either install afterwards is patched', () => {
+	const script = [
+		"const mark = Symbol.for( 'sgs.browserCeilings' );",
+		"const loaded = () => Object.keys( require.cache ).filter( ( f ) => /playwright/.test( f ) ).length;",
+		'const before = loaded();',
+		"const plugin = require( 'node:module' ).createRequire( require( 'node:path' ).resolve( '../../plugins/sgs-blocks/package.json' ) );",
+		"Promise.all( [ import( 'playwright' ), import( 'playwright-core' ) ] ).then( ( [ a, b ] ) => console.log( JSON.stringify( [ before, !! a.chromium[ mark ], !! b.chromium[ mark ], !! plugin( 'playwright' ).chromium[ mark ] ] ) ) );",
+	].join( '\n' );
+	const r = spawnSync( process.execPath, [ ...CEILINGS_ARGS, '-e', script ], { cwd: ROUTE, encoding: 'utf8' } );
+	assert.equal( r.stdout.trim(), '[0,true,true,true]', r.stderr );
+} );
