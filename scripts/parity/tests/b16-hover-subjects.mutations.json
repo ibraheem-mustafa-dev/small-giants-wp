@@ -115,7 +115,7 @@
 	},
 	{
 		"file": "draft-live-walk.mjs",
-		"find": "'live' === side ? draftStates?.[ state.name ]?.snap : null );",
+		"find": "'live' === side ? drafted?.snap : null );",
 		"replace": "null );",
 		"why": "the live walk is not given the draft's declared parts"
 	},
