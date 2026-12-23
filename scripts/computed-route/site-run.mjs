@@ -149,6 +149,7 @@ import { readToast } from './toast-read.mjs';
 import { ADD_PRESS, addPressDue, addPressStep, pageAddress, pressPages } from './lib/draft-add-press.mjs';
 import { loadSnapshot } from './lib/normalise.mjs';
 import { SOLVE, runPasses, solveNone, solveStagesProblem, solveSurface, solveWaves, wholeTree } from './lib/site-run-solve.mjs';
+import { walkNeeds } from './lib/site-run-walk-order.mjs';
 import { checkBeforeParts } from './lib/site-run-build-check.mjs';
 import { launchSolve } from './lib/site-run-launch.mjs';
 import { rebaseDraftUrl, serveSurfaceDraft } from './lib/solve-draft.mjs';
@@ -1250,9 +1251,14 @@ async function siteRun( argv, openRecord ) {
 		// The template copies build first, so a page never shows its content-only post inside the theme's generic template; then the
 		// header, footer, drawer, menus, forms, modals and flows pages link by reference (lib/site-run-order.mjs).
 		const rank = ( c ) => buildRank( { entry: c.entry, kind: intake.skeletons?.[ c.entry.intakeSurface ]?.kind, buildDir: build } );
+		// A walk starts once the applies its page reads have ended (lib/site-run-walk-order.mjs).
+		const cssInline = 'head' === String( await Promise.resolve().then( () => runPhp( 'echo \\SGS\\Blocks\\sgs_css_output_mode();' ) ).catch( () => '' ) ).trim();
+		const configText = ( c ) => [ c.entry.walkerFull, c.entry.walkerFull?.replace( /\.mjs$/, '-base.mjs' ) ].filter( Boolean )
+			.map( ( f ) => path.join( build, 'qa', 'parity', path.basename( f ) ) ).filter( ( f ) => fs.existsSync( f ) ).map( ( f ) => fs.readFileSync( f, 'utf8' ) ).join( '\n' );
 		await runPasses( {
 			ready: ready.sort( ( a, b ) => rank( a ) - rank( b ) ), pool, waves: ( list ) => solveWaves( list, rank ),
 			build: buildStage, solve: solveStage, apply: applyPass, verify: verifyPass, closeSession: async () => session && await session.close(),
+			walkNeeds: ( item, items ) => walkNeeds( { item, items, rank, config: configText, cssInline } ),
 			navCurrent: async () => {
 				if ( ! navCurrentSteps( stages ).write ) {
 					return;

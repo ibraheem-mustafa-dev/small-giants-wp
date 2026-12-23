@@ -4,6 +4,7 @@
 //   siteCeiling     the same for a run on a site: a hosted site refuses bursts of automated loads, so only a local copy takes more than MIN_WORKERS
 //   jobsFlag        a --jobs value: a whole number of workers, or null when the flag is absent (the machine decides)
 //   workerPool      runs a list, starting with MIN_WORKERS and doubling the workers after each load sample that shows room
+//   liveList        a list a caller adds to while the pool runs it
 import os from 'node:os';
 import { hasRoom, machineLoad, ROOM } from './machine-load.mjs';
 
@@ -33,15 +34,41 @@ export function jobsFlag( value ) {
 // (machine-load.mjs::hasRoom), the number of workers doubles, up to `ceiling` and never by more workers than the memory free beyond the
 // floor holds; the sample takes seconds, so the load of the workers added shows before more are. While free memory is below the floor, a
 // worker beyond MIN_WORKERS ends after its item. `grew( n )` is told the new number of workers each time workers are added.
-// `load` is for tests.
+// `load` is for tests. A liveList is run as items are added to it, until it is closed: a worker with nothing to take waits.
+export function liveList() {
+	const items = [];
+	let waiting = [];
+	const wake = () => waiting.splice( 0 ).forEach( ( r ) => r() );
+	return {
+		open: true,
+		get length() {
+			return items.length;
+		},
+		shift: () => items.shift(),
+		push( item ) {
+			items.push( item );
+			wake();
+		},
+		close() {
+			this.open = false;
+			wake();
+		},
+		wait: () => new Promise( ( r ) => waiting.push( r ) ),
+	};
+}
+
 export async function workerPool( list, fn, { jobs = null, ceiling = workerCeiling(), failed = () => {}, grew = () => {}, load = machineLoad } = {} ) {
-	const pending = [ ...list ];
+	const pending = 'function' === typeof list.wait ? list : [ ...list ];
 	const results = [];
 	const lanes = new Set();
 	let running = 0;
 	let short = false;
 	const lane = async () => {
-		while ( pending.length && ! ( short && running > MIN_WORKERS ) ) {
+		while ( ( pending.length || pending.open ) && ! ( short && running > MIN_WORKERS ) ) {
+			if ( ! pending.length ) {
+				await pending.wait();
+				continue;
+			}
 			const item = pending.shift();
 			try {
 				results.push( await fn( item ) );
@@ -56,11 +83,11 @@ export async function workerPool( list, fn, { jobs = null, ceiling = workerCeili
 		const l = lane().finally( () => lanes.delete( l ) );
 		lanes.add( l );
 	};
-	for ( let i = Math.min( jobs ?? MIN_WORKERS, pending.length ); i > 0; i-- ) {
+	for ( let i = pending.open ? jobs ?? MIN_WORKERS : Math.min( jobs ?? MIN_WORKERS, pending.length ); i > 0; i-- ) {
 		start();
 	}
 	const grow = async () => {
-		while ( pending.length && lanes.size ) {
+		while ( ( pending.length || pending.open ) && lanes.size ) {
 			const now = await load();
 			short = now.freeMem < ROOM.freeMemBytes;
 			const step = Math.min( running, ceiling - running, pending.length, Math.floor( ( now.freeMem - ROOM.freeMemBytes ) / WORKER_BYTES ) );

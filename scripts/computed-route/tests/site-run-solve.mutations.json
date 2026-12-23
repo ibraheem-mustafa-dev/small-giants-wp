@@ -7,7 +7,7 @@
 	},
 	{
 		"file": "lib/site-run-solve.mjs",
-		"find": "applied.push( ...await applyWave( wave, { pool, apply } ) );",
+		"find": "applied.push( ...await applyWave( wave, { pool, apply: early ? early.watch( apply ) : apply } ) );",
 		"replace": "applied.push( ...wave );",
 		"why": "nothing is applied after Solve"
 	},

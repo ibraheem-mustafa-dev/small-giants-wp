@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { applyWave } from './apply-lanes.mjs';
 import { turnWaitIn } from './build-turn.mjs';
+import { liveList } from './worker-pool.mjs';
 import { clearJournal, journalFile } from './solve-journal.mjs';
 import { walkNone } from './site-run-walk.mjs';
 
@@ -22,8 +23,9 @@ const REFUSED = 2;
 // take a surface and resolve it, or nothing when the surface stopped. No Solve starts before every surface is built (a page is measured with its
 // header, footer, forms and template in place) and no apply before every Solve ended; without Solve in the run, `solve` hands each surface
 // on. Solves and applies go wave by wave (`waves`), an apply wave reading side by side and writing in order (lib/apply-lanes.mjs). The verify
-// stage reads the pages once nothing is left to apply. The walks then measure the result.
-export async function runPasses( { ready, pool, build, toast = async () => {}, navCurrent = async () => {}, solve, apply, verify = async ( ctx ) => ctx, waves, closeSession = async () => {}, walk } ) {
+// stage reads the pages once nothing is left to apply, and the walks then measure the result. With `walkNeeds( item, items )`
+// (lib/site-run-walk-order.mjs) a surface is verified and walked as soon as the applies its page reads have ended instead.
+export async function runPasses( { ready, pool, build, toast = async () => {}, navCurrent = async () => {}, solve, apply, verify = async ( ctx ) => ctx, waves, closeSession = async () => {}, walk, walkNeeds = null } ) {
 	const kept = async ( list, fn ) => ( await pool( list, fn ) ).filter( Boolean );
 	const built = await kept( ready, build );
 	await toast();
@@ -33,13 +35,60 @@ export async function runPasses( { ready, pool, build, toast = async () => {}, n
 	for ( const wave of waves( built ) ) {
 		solved.push( ...await kept( wave, solve ) );
 	}
+	const early = walkNeeds && walkEarly( { items: solved, pool, verify, walk, walkNeeds } );
 	const applied = [];
-	for ( const wave of waves( solved ) ) {
-		applied.push( ...await applyWave( wave, { pool, apply } ) );
+	try {
+		for ( const wave of waves( solved ) ) {
+			applied.push( ...await applyWave( wave, { pool, apply: early ? early.watch( apply ) : apply } ) );
+		}
+		if ( early ) {
+			await closeSession();
+			return;
+		}
+	} finally {
+		await early?.done();
 	}
 	const finished = await kept( applied, verify );
 	await closeSession();
 	await pool( finished, walk );
+}
+
+// The walks of runPasses, each started when the applies it needs have ended (passed or not) and its own has passed. `watch( apply )`
+// is the apply that reports its end; `done()`, called once no apply is left, resolves when every walk has ended.
+function walkEarly( { items, pool, verify, walk, walkNeeds } ) {
+	const needs = new Map( items.map( ( item ) => [ item, walkNeeds( item, items ) ] ) );
+	const ended = new Map();
+	const held = new Set( items );
+	const walks = liveList();
+	// `pool( list, fn )` records a throw under the item, so the walk's own surface is named: the live list holds the surfaces.
+	const walking = pool( walks, async ( item ) => {
+		const verified = await verify( item );
+		verified && await walk( verified );
+	} );
+	const end = ( item, result ) => {
+		ended.set( item, result );
+		for ( const h of held ) {
+			if ( ended.has( h ) && needs.get( h ).every( ( n ) => ended.has( n ) ) ) {
+				held.delete( h );
+				ended.get( h ) && walks.push( ended.get( h ) );
+			}
+		}
+	};
+	return {
+		watch: ( apply ) => async ( item, readsDone ) => {
+			let result = null;
+			try {
+				result = await apply( item, readsDone );
+				return result;
+			} finally {
+				end( item, result );
+			}
+		},
+		done: async () => {
+			walks.close();
+			await walking;
+		},
+	};
 }
 
 // Why `stages` cannot hold Solve: it rebuilds each post, so the stages that patch the post afterwards must run in the same run.
