@@ -61,7 +61,8 @@ const surfaceShape = require( './lib/surface-tree-shape' );
 const objectAttrCheck = require( './lib/object-attr-check' );
 const noSite = require( './lib/no-site' );
 const pluginRequire = createRequire( path.join( __dirname, '..', 'plugins', 'sgs-blocks', 'package.json' ) );
-const { chromium } = pluginRequire( 'playwright' );
+const playwright = () => pluginRequire( 'playwright' ).chromium; // loaded when a browser is first opened or joined
+const chromium = { launch: ( ...a ) => playwright().launch( ...a ), connectOverCDP: ( ...a ) => playwright().connectOverCDP( ...a ) };
 
 function parseArgs( argv ) {
 	const args = { status: 'publish', dryRun: false, editorTimeout: 60000 };

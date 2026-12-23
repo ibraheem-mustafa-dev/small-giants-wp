@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+const chromium = { launch: async ( ...a ) => { const { chromium: real } = await import( 'playwright' ); return real.launch( ...a ); } }; // loaded when a browser is first opened
 import { assertSiteContact } from './lib/site-contact.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..' );

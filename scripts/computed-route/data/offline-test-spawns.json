@@ -2,6 +2,13 @@
 	"backlog-recheck.test.mjs": {
 		"backlog-recheck.mjs": "the backlog it is given names a client with no surfaces.json, so the command stops before gate-chain.mjs::defaultProbes (the only step that reaches a site); a backlog row of a real client would probe its live site"
 	},
+	"browser-ceilings.test.mjs": {
+		"apply-options.mjs": "imported in a child, never run: the child reads what importing the module loads, under SGS_NO_SITE=1, and the one browser it opens goes to no page",
+		"apply.mjs": "imported in a child, never run: the child reads what importing the module loads, under SGS_NO_SITE=1, and the one browser it opens goes to no page",
+		"confirm-canvas.mjs": "imported in a child, never run: the child reads what importing the module loads, under SGS_NO_SITE=1, and the one browser it opens goes to no page",
+		"toast-read.mjs": "imported in a child, never run: the child reads what importing the module loads, under SGS_NO_SITE=1, and the one browser it opens goes to no page",
+		"wp-build-page.js": "imported in a child, never run: the child reads what importing the module loads, under SGS_NO_SITE=1, and the one browser it opens goes to no page"
+	},
 	"census-all.test.mjs": {
 		"census-all.mjs": "--root names a temporary folder of qa report files; the command reads reports and the calibration cache and calls no wp-cli, REST, session or login function"
 	},

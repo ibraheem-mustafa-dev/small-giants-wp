@@ -34,7 +34,7 @@ function fakeStart( { code = 0, error = false, throws = false } = {} ) {
 test( 'MUST FAIL: the builder is asked for each SGS block once, with the client snapshot, its own folder and at most 4 workers', async () => {
 	const { repo, dir } = site();
 	const f = fakeStart();
-	const code = await prepareLooksAhead( [ 'sgs/heading', 'core/paragraph', 'sgs/button', 'sgs/heading' ], 'acme', { repo, dir, build: true, start: f.start } );
+	const code = await prepareLooksAhead( [ 'sgs/heading', 'core/paragraph', 'sgs/button', 'sgs/heading' ], 'acme', { repo, dir, build: true, start: f.start, jobs: 4 } );
 	assert.equal( code, 0 );
 	assert.equal( f.calls.length, 1 );
 	const a = f.calls[ 0 ].args;

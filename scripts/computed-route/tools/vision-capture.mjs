@@ -5,7 +5,7 @@
 // Env: SIDES=draft|live (default both); LIVE_LOCAL=1 captures the local mirror instead of the test site; SUFFIX names
 // the live files (e.g. -28oct); LIVE_PATHS overrides a surface's live path. Scroll entrances are played by a page sweep before each capture.
 import fs from 'fs';
-import { chromium } from 'playwright';
+const chromium = { launch: async ( ...a ) => { const { chromium: real } = await import( 'playwright' ); return real.launch( ...a ); } }; // loaded when a browser is first opened
 import { serveDraft } from '../lib/draft.mjs';
 const [ client, envKey, list ] = process.argv.slice( 2 );
 // A surface with no draftIndex in build/surfaces.json opens the client's main draft file: the largest .dc.html in its handoff.

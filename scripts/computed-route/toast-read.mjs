@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+const chromium = { launch: async ( ...a ) => { const { chromium: real } = await import( 'playwright' ); return real.launch( ...a ); } }; // loaded when a browser is first opened
 import { TOAST_PROPS } from './lib/draft-toast.mjs';
 import { observeAdd } from './lib/draft-add-press.mjs';
 import { applyStateRoute } from './lib/state-route.mjs';
