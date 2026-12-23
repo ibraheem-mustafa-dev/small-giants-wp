@@ -48,7 +48,7 @@
 // surface like any stage; the stage result names the ops written and lists any no-setting row naming a setting the block has
 // (apply-gate's `unresolved`): a look the clone cannot place is listed there and never fails the stage or the applier.
 // The toast stage (Spec 48 FR-48-87, EC-027, lib/site-run-toast.mjs) runs once every surface is built and before any Solve or apply: it reads the
-// draft's add-to-bag message (toast-read.mjs: performs the draft's own add handler on the first draft page that has one, reads the status
+// draft's add-to-bag message (toast-read.mjs: presses the draft's own add button on the first draft page that shows a message, reads the status
 // element that appears, at 1440, 768 and 375) and leaves `theme-snapshot.patch.json` (`settings.custom.toast.*`, for the theme extractor's
 // `--patch`), `site-options.json` (the `addedToBag` words, for `site-build.mjs --promote-options`) and `toast-read.json` in the run's `toast`
 // folder. It reads the draft only and writes no site.
