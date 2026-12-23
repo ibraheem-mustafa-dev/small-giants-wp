@@ -5,8 +5,8 @@ import { askHoles } from '../lib/read-logic.mjs';
 
 const ask = async ( expr ) => {
 	const logic = { props: {}, renderVals: () => ( {} ) };
-	const host = { __reactFiber$x: { stateNode: { logic, __name: 'C' } } };
-	globalThis.document = { querySelector: () => host };
+	const host = { __reactFiber$x: { stateNode: { logic, __name: 'C' } }, querySelectorAll: () => [] };
+	globalThis.document = { querySelectorAll: () => [ host ] };
 	globalThis.CSS = { escape: ( s ) => s };
 	try {
 		const page = { evaluate: async ( fn, arg ) => fn( arg ) };
