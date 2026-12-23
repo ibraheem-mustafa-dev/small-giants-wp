@@ -74,6 +74,14 @@ import { readLiveSignedIn, readSignedInParts, shootLiveSignedIn, signedInSeedOf 
 import { readSignedOutViews, showsSignedOutViews, viewPartsOf } from './lib/part-look-signed-out.mjs';
 import { signedOutModes } from './lib/part-look-signed-out-modes.mjs';
 import { chooseEmptied, chooseOpenings, documentedOpenings, handoffRecords, pinsOf, probeOpenings, visitorAtEveryWidth, visitorOpening } from './lib/part-look-opening.mjs';
+import { wordingConditions } from './lib/draft-wordings.mjs';
+
+// Each draft folder's wording choices, read once a run.
+const conditionsByFolder = new Map();
+const wordingsOf = ( folder ) => {
+	conditionsByFolder.has( folder ) || conditionsByFolder.set( folder, wordingConditions( folder ) );
+	return conditionsByFolder.get( folder );
+};
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const SURFACES = [ 'cart', 'checkout', 'cart-gift', 'checkout-gift', 'my-account', 'sign-in', 'header', 'product', 'product-related', 'shop', 'shop-chips', 'shop-sort', 'shop-count', 'shop-filter', 'shop-filter-search', 'my-account-in', 'confirmation' ];
@@ -423,7 +431,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 		} );
 		// Content and mode settings (what a card draws, what its button says): rules over the located parts.
 		readsOf[ surface ] = reads;
-		const modes = evaluateModes( { block: loc.block, rules: modesData.blocks?.[ loc.block ]?.rules, rows: blockRowsOf, reads, others: readsOf, stacks: stackBelow, written: new Set( build.writes.map( ( w ) => w.attr ) ), terms: catalogueTerms, axes: catalogueAxes, opens: rows.find( ( r ) => loc.template && r.template === loc.template )?.opens ?? null, hovers: hoverScales(), shifts: hoverShifts(), ...modeInputs( { repo, client, site: site ?? inputSite } ) } );
+		const modes = evaluateModes( { block: loc.block, rules: modesData.blocks?.[ loc.block ]?.rules, rows: blockRowsOf, reads, others: readsOf, stacks: stackBelow, written: new Set( build.writes.map( ( w ) => w.attr ) ), terms: catalogueTerms, axes: catalogueAxes, opens: rows.find( ( r ) => loc.template && r.template === loc.template )?.opens ?? null, hovers: hoverScales(), shifts: hoverShifts(), wordings: wordingsOf( path.resolve( repo, entry.draftDir ) ), ...modeInputs( { repo, client, site: site ?? inputSite } ) } );
 		// The account menu: which view each of the draft's tabs opens (lib/part-look-account-views.mjs).
 		const menuData = modesData.blocks?.[ loc.block ]?.menu;
 		if ( signedTabs && menuData ) {

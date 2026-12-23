@@ -136,6 +136,7 @@ import { applyRunRows, buildRunRows } from './lib/run-ledger-build.mjs';
 import { ledgerTargets } from './lib/ledger-pairs.mjs';
 import { blockSchema } from './lib/resolve.mjs';
 import { summaryRows } from './lib/apply-summary.mjs';
+import { writeWordingReport } from './lib/draft-wordings.mjs';
 import { pageMapStaleProblem, PAGE_MAP_STAGES } from './lib/page-map-fresh.mjs';
 import { runToastStage, TOAST, toastPlan } from './lib/site-run-toast.mjs';
 import { readToast } from './toast-read.mjs';
@@ -1237,6 +1238,8 @@ async function siteRun( argv, openRecord ) {
 	const problems = stageProblems( status );
 	console.log( `site run ${ client }: ${ keys.length } surfaces, ${ failed.length } with a failed stage, ${ problems.skipped.length } stages not run. ${ path.join( dir, 'status.json' ) }` );
 	pairing.lines( path.join( build, 'skeleton' ) ).forEach( ( l ) => console.log( l ) );
+	// Every wording the draft can say is held by a saved setting or listed as one that is not (lib/draft-wordings.mjs).
+	console.log( writeWordingReport( { repo: REPO, client } ) );
 	// --strict: a stage that did not run counts as a failure of the run, and the run lists each one.
 	strict && problems.skipped.forEach( ( l ) => console.log( `strict: not run: ${ l }` ) );
 	problems.failed.forEach( ( l ) => console.log( `failed: ${ l }` ) );

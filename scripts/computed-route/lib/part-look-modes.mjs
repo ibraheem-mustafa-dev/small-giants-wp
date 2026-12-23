@@ -49,6 +49,7 @@
 //   from.minus              with from.text: a part inside it whose words are cut from the end (the count after a heading's words)
 //   from.amount             with from.text: true takes only words holding an amount and writes the amount as `%s` ("Add %s more
 //                           for free delivery"), false only words holding none; a part whose words do not fit is not written
+//                           The side the read did not show is taken from the draft's own condition (`wordings`, lib/draft-wordings.mjs).
 //   from.ratio              [ total part, share part ]: the whole number of shares the total is, within 2% (the number of payments
 //                           an instalments line splits the subtotal into), from their amounts
 //   from.prefix             a part whose every copy reads the same characters before a number ("MM-1031", "MM-1012"): those characters
@@ -109,6 +110,7 @@ import { slugify } from './catalogue-read.mjs';
 import { parseColour } from './normalise.mjs';
 import { nameFromWords, productFor } from './site-build-cart-content.mjs';
 import { itemSource } from './media/write.mjs';
+import { HOLE, siblingWordings } from './draft-wordings.mjs';
 
 const AMOUNT = /\s*[·•|–-]?\s*[£$€]\s?\d[\d.,]*|\s*\d[\d.,]*\s?[£$€]/;
 const has = ( reads, part ) => WIDTHS.some( ( w ) => ( reads[ part ]?.[ w ] || [] ).length );
@@ -205,7 +207,7 @@ export function hoverScalesOf( records ) {
 	return out;
 }
 
-export function evaluateModes( { block, rules, rows, reads, others = null, written = null, stacks = null, terms = null, hovers = null, axes = null, opens = null, products = null, pictures = null, shifts = null } ) {
+export function evaluateModes( { block, rules, rows, reads, others = null, written = null, stacks = null, terms = null, hovers = null, axes = null, opens = null, products = null, pictures = null, shifts = null, wordings = [] } ) {
 	const out = { writes: [], gaps: [], settings: {} };
 	const known = new Set( rows.map( ( r ) => r.attr_name ) );
 	for ( const rule of rules || [] ) {
@@ -299,8 +301,16 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			};
 			let texts = [ ...new Set( instances( reads, rule.from.text ).map( ( i ) => cut( rule.from.label ? labelOf( i.text ) : i.text ) ).map( ( t ) => ( rule.from.bare ? bareOf( t ) : t ) ) ) ];
 			rule.from.priceToken && ( texts = texts.map( ( t ) => t.replace( AMOUNT_IN, rule.from.priceToken ) ) );
+			let unshown = false;
 			if ( undefined !== rule.from.amount ) {
-				texts = texts.filter( ( t ) => AMOUNT_IN.test( t ) === rule.from.amount ).map( ( t ) => ( rule.from.amount ? t.replace( AMOUNT_IN, '%s' ) : t ) );
+				const fits = ( t ) => ( AMOUNT_IN.test( t ) || t.includes( HOLE ) ) === rule.from.amount;
+				// The read saw one side of the draft's choice; the other is read from the condition that makes it (lib/draft-wordings.mjs).
+				if ( texts.length && ! texts.some( fits ) ) {
+					const others = [ ...new Set( texts.flatMap( ( t ) => siblingWordings( wordings, t ) ).map( ( t ) => t.replace( /[£$€]\s?(?=%s)/g, '' ) ) ) ].filter( fits );
+					unshown = others.length > 0;
+					unshown && ( texts = others );
+				}
+				texts = texts.filter( fits ).map( ( t ) => ( rule.from.amount ? t.replace( AMOUNT_IN, HOLE ) : t ) );
 				if ( ! texts.length ) {
 					out.settings[ rule.setting ] = { code: rule.from.amount ? 'noAmount' : 'amount' };
 					continue;
@@ -311,7 +321,7 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 				continue;
 			}
 			[ value ] = texts;
-			evidence = `the draft's ${ rule.from.text } says ${ JSON.stringify( value ) }`;
+			evidence = unshown ? `the draft's code says ${ JSON.stringify( value ) } on the other side of what its ${ rule.from.text } shows` : `the draft's ${ rule.from.text } says ${ JSON.stringify( value ) }`;
 			if ( '' === value ) {
 				gap( 'the draft part has no words to write', evidence );
 				continue;

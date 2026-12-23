@@ -1,0 +1,8 @@
+[
+	{ "file": "lib/part-look-modes.mjs", "find": "unshown && ( texts = others );", "replace": "void others;", "why": "only the side that showed is written" },
+	{ "file": "lib/draft-wordings.mjs", "find": "const mine = c.sides.filter( ( s ) => distinct( s ) && patternOf( s ).test( text ) );", "replace": "const mine = c.sides;", "why": "any choice counts as the one the words came from" },
+	{ "file": "lib/draft-wordings.mjs", "find": "return either( sidesOf( idx, node.consequent, depth ), sidesOf( idx, node.alternate, depth ) );", "replace": "return sidesOf( idx, node.consequent, depth );", "why": "one side of a ternary is read" },
+	{ "file": "lib/draft-wordings.mjs", "find": "n = up;", "replace": "break;", "why": "a choice inside a sentence loses the sentence" },
+	{ "file": "lib/draft-wordings.mjs", "find": "const loose = ( s ) => squash( s ).replace( /[‘’]/g, \"'\" );", "replace": "const loose = ( s ) => squash( s );", "why": "a saved straight apostrophe no longer matches the draft's curly one" },
+	{ "file": "lib/draft-wordings.mjs", "find": "return d.cut ? [ ...( d.idx ? logicChoices( d.idx ) : [] ), ...templateChoices( d ) ]", "replace": "return d.cut ? [ ...( d.idx ? logicChoices( d.idx ) : [] ) ]", "why": "the template's own conditions are not listed" }
+]
