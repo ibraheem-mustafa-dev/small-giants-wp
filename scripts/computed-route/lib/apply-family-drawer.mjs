@@ -5,7 +5,8 @@
 //   - the menu's section settings and the close button's hover fade (lib/apply-drawer-settings.mjs);
 //   - the close button's hover, a ring's scale drift, a form's step and success states, a menu panel's entrance
 //     (lib/apply-drawer-misc.mjs).
-// The motion family leaves an open-triggered entrance, a drift on a target with no ambient-float and a form's states to this one.
+// The motion family leaves an open-triggered entrance (by its record, or one already saved), a drift on a target with no
+// ambient-float and a form's states to this one.
 import { recordsFor } from './apply-records.mjs';
 import { callsAt, recordsOf } from './apply-motion-calls.mjs';
 import { auxFor, innerIdsOf, isOpenRecord, motionItem, motionTools, openWordsOf, recordsIn, staggerOf } from './apply-drawer-core.mjs';
@@ -40,7 +41,7 @@ export const drawer = {
 	decide( ctx ) {
 		const { target, block, saved, db, animate, aux, skeleton, surface, records } = ctx;
 		const c = viewOf( ctx );
-		const items = [ ...entranceItems( { c, target, block, saved, aux, records, animate } ) ];
+		const items = [ ...entranceItems( { c, target, block, saved, aux, records, animate, panelCarried: ctx.clientData?.panelCarried } ) ];
 		const direct = ! target.slot && 'position' !== target.via;
 		if ( direct && c.reach.size && listsMenuSettings( db, block ) ) {
 			const s = menuSettings( { block, saved, db, tokens: c.tctx.tokens, reachRecs: c.reachRecs } );

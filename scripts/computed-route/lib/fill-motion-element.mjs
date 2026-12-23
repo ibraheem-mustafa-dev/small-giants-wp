@@ -8,7 +8,7 @@ import { snapToken, presetFor, intensityPresetFor, tokenises, easingOf } from '.
 import { loopEffect, loopCheck, chooseEffect, runtimeLoopsFor, smilLoop, marqueeTag, measuredLoopOf, limitedBelow } from './motion-loops.mjs';
 import { loopKeyframesCss, loopName, isLoopRecord } from './motion-loop-css.mjs';
 import { entranceCheck, timingDisagreements } from './motion-check.mjs';
-import { stateTrigger } from './motion-states.mjs';
+import { stateTrigger, mountTrigger, openedTrigger } from './motion-states.mjs';
 import { oneTiming, sameTiming, SHADOW, paintHoverTimings, defaultTiming, paintSlot, atSite, siteTiming, changedTimings, sameRun, sameEase } from './fill-timing.mjs';
 import { timeToMs } from './resolve.mjs';
 
@@ -55,7 +55,8 @@ export const widestSample = ( sampled ) => [ 1440, 768, 375 ].map( ( w ) => samp
 // SVG <set> are not played by the load-time render sample, so they are not render-checked. A state transition (a
 // css-transition on a published motion state) is an entrance whose poses and timing are the transition's.
 function finishedEntrance( record, { mdb, ctx, sampled, named = null } ) {
-	const unsampled = named || 'smil-set' === record.mechanism;
+	// An entrance that starts as opened content mounts was sampled with the surface open, so the render still checks it.
+	const unsampled = ( named && ! named.mounted ) || 'smil-set' === record.mechanism;
 	if ( ! unsampled && renderRefutes( sampled ) ) {
 		return { unmapped: `the code's record names this element, but the render shows no entrance at ${ Object.keys( sampled ).join( ', ' ) }, so the render wins and nothing is written` };
 	}
@@ -187,7 +188,8 @@ function pickEntrance( own, measured, runtime, others = [] ) {
 // The layers one draft element's records make on one target: { element, notes, unmapped: [{ record, reason }] }.
 // `runtime` holds the entrance records whose element the code picks at run time; `offers` ({ names, opens, openWords },
 // lib/motion-states.mjs::stateTrigger) lets a one-shot animation the draft starts on a state change become a state or
-// open entrance on a block that publishes that state (an animation on either, a transition only on a named state);
+// open entrance on a block that publishes that state (an animation on either, a transition only on a named state), and on
+// opened content (`offers.opened`) makes a load or mount one an `open` entrance too;
 // `target` is the part the element is. An endless animation a state starts is an effect, never an entrance.
 export function elementMotion( records, { mdb, ctx, sampled, runtime = [], offers = null, target = 'root', itemHost = false } ) {
 	const element = {};
@@ -201,7 +203,12 @@ export function elementMotion( records, { mdb, ctx, sampled, runtime = [], offer
 		if ( s ) {
 			named.set( r.id, s );
 		}
-		return { r, c: s ? { kind: 'entrance' } : classify( r, { css: ctx.css, records: ctx.records, template: ctx.template } ) };
+		const c = s ? { kind: 'entrance' } : classify( r, { css: ctx.css, records: ctx.records, template: ctx.template } );
+		const mounts = ! s && 'entrance' === c.kind && ! endless && /^(?:waapi|css-animation)$/.test( r.mechanism ) ? mountTrigger( r, offers?.opened ) : null;
+		if ( mounts ) {
+			named.set( r.id, mounts );
+		}
+		return { r, c };
 	} );
 	const unmapped = kinds.filter( ( x ) => 'skip' === x.c.kind ).map( ( x ) => ( { record: x.r.id, reason: x.c.reason } ) );
 	const pick = pickEntrance( kinds.filter( ( x ) => 'entrance' === x.c.kind ).map( ( x ) => x.r ), sampled?.[ 1440 ] || null, runtime, kinds.filter( ( x ) => 'skip' === x.c.kind ).map( ( x ) => x.r ) );
@@ -209,7 +216,8 @@ export function elementMotion( records, { mdb, ctx, sampled, runtime = [], offer
 	const used = [];
 	unmapped.push( ...pick.unmapped );
 	if ( pick.record ) {
-		const e = finishedEntrance( pick.record, { mdb, ctx, sampled, named: named.get( pick.record.id ) || null } );
+		// An entrance the code picks at run time is judged by the same opening rule as the element's own records.
+		const e = finishedEntrance( pick.record, { mdb, ctx, sampled, named: named.get( pick.record.id ) || openedTrigger( pick.record, offers?.opened ) } );
 		if ( e.unmapped ) {
 			unmapped.push( { record: pick.record.id, reason: e.unmapped } );
 		} else {

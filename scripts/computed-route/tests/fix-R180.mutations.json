@@ -18,7 +18,7 @@
 		"why": "a scroll or load entrance gets a close too"
 	},
 	{
-		"file": "lib/apply-drawer-core.mjs",
+		"file": "lib/motion-states.mjs",
 		"find": "export const INSTANT_CLOSE = Object.freeze( { closeDuration: 0 } );",
 		"replace": "export const INSTANT_CLOSE = Object.freeze( { closeDuration: 1 } );",
 		"why": "the stated close is no longer instant"

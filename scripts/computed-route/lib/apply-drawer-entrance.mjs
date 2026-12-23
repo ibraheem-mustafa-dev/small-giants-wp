@@ -3,7 +3,8 @@
 //   - the element itself (a drawer panel, a pinned bar, a row, a mega item): the root's entrance, its delay the record's
 //     stagger at the element's position among the elements the record names;
 //   - the items a list block draws (a menu's rows, a gallery's tiles): the root's entrance plus the document's stagger;
-//   - the content of an opened section (a menu's mega body): the block's `*-body` part;
+//   - the content of an opened section (a menu's mega body): the block's `*-body` part, unless a panel post draws the animated
+//     elements, whose own blocks then carry the entrance;
 //   - the close the draft plays when the same drawer closes: the saved layer's `close` values.
 // Every layer comes from lib/fill-motion-element.mjs::elementMotion, as a build writes it.
 import { elementMotion } from './fill-motion-element.mjs';
@@ -29,7 +30,7 @@ function closeOf( rec, { part, mdb, ctx, open } ) {
 // The draft's delay is `offset + step * index` over the items in document order: one run across the whole list, so a grid does not restart it per row (`perRow: false`).
 const stagerOf = ( st ) => ( { apply: true, offset: st.offset, step: st.step, cap: st.cap ?? LIMITS.cap, perRow: false } );
 
-export function entranceItems( { c, target, block, saved, aux, records, animate } ) {
+export function entranceItems( { c, target, block, saved, aux, records, animate, panelCarried = new Set() } ) {
 	const { mdb, schema, tctx, open, owns, reach, reachRecs, recs } = c;
 	const inner = innerIdsOf( callsAt( animate || {}, target.key ?? target.ref ) );
 	const isOpen = ( x ) => isOpenRecord( x, open, records || [] );
@@ -91,6 +92,10 @@ export function entranceItems( { c, target, block, saved, aux, records, animate 
 	}
 	const bodyPart = [ ...names ].find( ( n ) => BODY.test( n ) );
 	for ( const r of direct && bodyPart ? ( reachRecs || [] ).filter( ( x ) => isOpen( x ) && idsOfRecord( x ).some( ( id ) => reach.has( id ) && ! owns.has( id ) ) ) : [] ) {
+		if ( idsOfRecord( r ).some( ( id ) => reach.has( id ) && ! owns.has( id ) && panelCarried.has( String( id ) ) ) ) {
+			items.push( { status: 'equal', prop: `${ bodyPart } open entrance`, why: `the panel's own blocks carry ${ r.id }, so the section body does not play it a second time` } );
+			continue;
+		}
 		const o = openLayer( r, { part: bodyPart, mdb, ctx: tctx, open } );
 		if ( o.reason ) {
 			items.push( { status: 'no-setting', prop: r.id, why: o.reason } );

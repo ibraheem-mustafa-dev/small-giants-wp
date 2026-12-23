@@ -151,7 +151,8 @@ export const motion = {
 			}
 			const el = ( doc.elements[ name ] ??= {} );
 			const first = widths.flatMap( ( c ) => c.one )[ 0 ];
-			const opened = recs.some( ( r ) => isOpenRecord( r, words(), records ) );
+			// A saved `open` entrance (Fill writes one on opened content, whatever key the draft opens it by) stays: one step writes it.
+			const opened = recs.some( ( r ) => isOpenRecord( r, words(), records ) ) || 'open' === el.entrance?.base?.trigger;
 			if ( first && ! opened ) {
 				const t = triggerFor( { call: first, recs, draft } );
 				const e = draftEntrance( { calls: pc.calls, trig: t.trigger, draft, mdb, ctx, target: name, offers, held: el.entrance?.base } );

@@ -6,6 +6,6 @@
 	{ "file": "lib/fill-state-rest-hold.mjs", "find": "above && ! draftsState( target, w.state ) ? restOf( target ) : null", "replace": "above ? restOf( target ) : null", "why": "a part whose state colour the draft declares is held at rest" },
 	{ "file": "lib/fill-state-rest-hold.mjs", "find": "mine[ x ] !== theirs[ x ]", "replace": "true", "why": "a part in the row's own colour is held" },
 	{ "file": "lib/apply-chrome-drawer-look.mjs", "find": "const own = chain.filter( ( e ) => ! carried.has( templateOf( e.key ) ) );", "replace": "const own = chain;", "why": "the body pads what the drawer version already draws" },
-	{ "file": "lib/apply-chrome-data.mjs", "find": "entry?.drawerTwin && walk(", "replace": "false && walk(", "why": "no version is known to carry anything" },
+	{ "file": "lib/apply-chrome-data.mjs", "find": "entry?.drawerTwin && drawnBy(", "replace": "false && drawnBy(", "why": "no version is known to carry anything" },
 	{ "file": "lib/fill-kept.mjs", "find": "const setting = rec.node?.draftOverlay?.setting;", "replace": "const setting = undefined;", "why": "Solve writes the host's ground over its stacked overlay" }
 ]

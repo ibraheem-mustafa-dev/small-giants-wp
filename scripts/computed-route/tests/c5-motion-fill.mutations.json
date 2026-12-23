@@ -67,8 +67,8 @@
 	},
 	{
 		"file": "lib/fill-motion-element.mjs",
-		"find": "classify( r, { css: ctx.css, records: ctx.records, template: ctx.template } ) };",
-		"replace": "classify( r, { css: ctx.css, template: ctx.template } ) };",
+		"find": "classify( r, { css: ctx.css, records: ctx.records, template: ctx.template } );",
+		"replace": "classify( r, { css: ctx.css, template: ctx.template } );",
 		"why": "the hiding writes are not seen beside their reveal"
 	},
 	{

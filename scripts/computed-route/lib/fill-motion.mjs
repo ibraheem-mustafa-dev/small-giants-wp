@@ -16,7 +16,7 @@ import { accountedIds, accountedAt, targetKey, silentRows, makeHomeOf, readingPr
 import { elementMotion, elementEffects, snapLayer, paintLayer, paintOnlyLayer } from './fill-motion-element.mjs';
 import { templateValueLoop } from './motion-loops.mjs';
 import { paintHoverTimings, paintTimings, siteTiming, defaultTiming } from './fill-timing.mjs';
-import { openWords } from './motion-states.mjs';
+import { openWords, animatesBox, INSTANT_CLOSE } from './motion-states.mjs';
 import { setRecord } from './motion-set.mjs';
 import { stateRows } from './state-vocab.mjs';
 import { setAttr } from './tree.mjs';
@@ -256,16 +256,31 @@ export function motionHolds( mdb, rec, target, home = null ) {
 }
 
 // The parts of a block an `open` entrance plays on: those it declares (supports.sgs.motion.opens), and every part of a block
-// placed inside one that opens. The disclosure that opens a container opens what the container holds, whether or not the inner
-// block lists `open` itself (the editor's rule: src/blocks/extensions/motion/entrance/stagger-write.js).
-function opensFor( n, nodes, mdb ) {
+// placed inside one that opens or drawn on a surface that is opened content (`opened`, lib/fill-open.mjs::openedContent). The
+// disclosure that opens a container opens what the container holds, whether or not the inner block lists `open` itself (the
+// editor's rule: src/blocks/extensions/motion/entrance/stagger-write.js).
+function opensFor( n, nodes, mdb, opened ) {
 	const own = mdb.opensOf( n.name );
+	const every = () => [ ...new Set( [ ...own, 'root', ...mdb.targetsOf( n.name ).map( ( t ) => t.target ) ] ) ];
+	if ( opened ) {
+		return every();
+	}
 	for ( let p = n.parent; null !== p && undefined !== p; p = nodes[ p ]?.parent ) {
 		if ( nodes[ p ] && mdb.opensOf( nodes[ p ].name ).length ) {
-			return [ ...new Set( [ ...own, 'root', ...mdb.targetsOf( n.name ).map( ( t ) => t.target ) ] ) ];
+			return every();
 		}
 	}
 	return own;
+}
+
+// Every open entrance of a document states its close (lib/motion-states.mjs::INSTANT_CLOSE where the draft gives none).
+function statedCloses( doc, mdb ) {
+	for ( const el of Object.values( doc.elements ) ) {
+		const layer = el.entrance?.base;
+		if ( 'open' === layer?.trigger && ! layer.close && mdb.field( 'entrance.base', 'close.closeDuration' ) ) {
+			layer.close = { ...INSTANT_CLOSE };
+		}
+	}
 }
 
 // Whether a block declares an item host for the hover layer's Card hovered source (supports.sgs.animationItems, read
@@ -351,7 +366,7 @@ export function sameTriggerResolved( records ) {
 // lib/motion-effects.mjs::loadEffectOffers; stateVocab: the `states` table rows that give the words meaning "open"
 // (default: the framework DB's); inventory: the surface's skeleton inventory, whose elements are the ones a behaviour may be
 // adopted from (adoptDrawnBehaviours). Returns { writes, unmapped, notes } in the shapes fill-resolve.mjs uses.
-export function motionWrites( { facts = null, nodes, flat, refOf, records: given, sampled = {}, loops = {}, mdb, schema, rawSnapshot, rootComponent = null, offers = loadEffectOffers(), stateVocab = null, template = null, draftCss = [], hasAttr: givenHasAttr = undefined, itemsPart: givenItemsPart = null, db = null, reads = null, calFor = null, fillWrites = [], cssEffects = new Set(), inventory = null, revealImages = new Map(), media = {} } ) {
+export function motionWrites( { facts = null, nodes, flat, refOf, records: given, sampled = {}, loops = {}, mdb, schema, rawSnapshot, rootComponent = null, offers = loadEffectOffers(), stateVocab = null, template = null, draftCss = [], hasAttr: givenHasAttr = undefined, itemsPart: givenItemsPart = null, db = null, reads = null, calFor = null, fillWrites = [], cssEffects = new Set(), inventory = null, opened = null, revealImages = new Map(), media = {} } ) {
 	const out = { writes: [], unmapped: [], notes: [], site: [], handover: [] };
 	// The settings Fill measured from the draft's render (`fillWrites`: Fill's writes so far), which a settings behaviour keeps
 	// (lib/fill-behaviour.mjs::applySettings): the slider's visible-card count (lib/fill-visible-count.mjs).
@@ -394,8 +409,9 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 	const controls = [ ...idx.controls ];
 	const deferred = [];
 	let words = null;
+	const openSet = () => ( words ??= openWords( stateVocab || stateRows() ) );
 	for ( const n of nodes ) {
-		const stateOffers = { names: mdb.statesOf( n.name ), opens: opensFor( n, nodes, mdb ), openWords: () => ( words ??= openWords( stateVocab || stateRows() ) ) };
+		const stateOffers = { names: mdb.statesOf( n.name ), opens: opensFor( n, nodes, mdb, opened ), openWords: openSet, opened };
 		const ref = refOf( flat[ n.index ] );
 		const targets = mdb.targetsOf( n.name );
 		const cal = db && calFor ? calFor( n.name ) : null;
@@ -468,6 +484,12 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 			// The draft element is another target's: its records, hover and sample are written there, so this one holds none.
 			if ( homes.has( key ) && homes.get( key ) !== t.id ) {
 				continue;
+			}
+			// The box of a panel the header opens plays once: where the header menu's `panel` part plays it, this surface does not.
+			for ( const r of opened?.menuPlays ? own.filter( ( x ) => animatesBox( x, opened ) ) : [] ) {
+				out.notes.push( { ...where, text: `${ r.id }: the header's menu plays this panel entrance on its panel part, so the panel's own surface does not play it a second time` } );
+				used.push( r.id );
+				own = own.filter( ( x ) => x !== r );
 			}
 			own.forEach( ( r ) => expected.set( r.id, { ...( expected.get( r.id ) || {} ), [ at.key ]: where } ) );
 			const lists = staggers.filter( ( p ) => p.at?.t === t && ! p.refused );
@@ -629,6 +651,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 			writeLoopCss( n, boxes, { flat, ref, out } );
 		}
 		if ( pending.length ) {
+			opened && statedCloses( doc, mdb );
 			deferred.push( () => writeNode( n, doc, [ ...new Set( pending ) ], { flat, ref, schema, out, reads } ) );
 		}
 	}

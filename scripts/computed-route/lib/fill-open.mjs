@@ -23,7 +23,9 @@
 // The walker config's live side opens the same surface through the control that owns it (liveOpenerSource).
 import { setDraftState, reachDraftState, logicState } from './intake-state.mjs';
 import { widthBounds, fitsWidth, waysHeldAt } from './state-reach.mjs';
-import { openStates, judgeKeys, stateWays, describeWay, boundsText, noWayReason, withParentKeys } from './state-openers.mjs';
+import { openStates, judgeKeys, stateWays, describeWay, boundsText, noWayReason, withParentKeys, openingKeys } from './state-openers.mjs';
+import { headerOpens } from './header-opens.mjs';
+import { playedOnMenuPanel } from './motion-states.mjs';
 import { ROOT_HOST, isStatePage, stateRouteHash } from './state-route.mjs';
 import { walkerKey, OPENABLE } from './manifest-build.mjs';
 import { settleAnimations } from '../../parity/lib/devtools.mjs';
@@ -62,6 +64,22 @@ export function readUrlOf( { url, opener, record, routing } ) {
 	return opener || isStatePage( routing ) ? withRoute( url, opener?.route ?? record?.route ?? null, routing ) : url;
 }
 
+// Whether a surface is content something opens, from its handoff record alone: an open-able kind (menu, drawer, modal,
+// accordion) or a panel the header opens. A page, a tab panel or a signed-in view is none. { keys (the state keys that open
+// it, an accordion row's with its open-able parent's), mounted (its elements exist only while it is open), header (the
+// header opens it), box (the surface root's template id), menuPlays (the header's menu plays that box's entrance on its
+// `panel` part, judged on the export's `animations` records as the applier judges them) } or null. own: the component's
+// width keys, which open nothing.
+export function openedContent( { record, parent = null, mounted = false, own = new Set(), box = null, animations = [], open = new Set( [ 'open' ] ) } ) {
+	const header = headerOpens( record, parent ? [ parent ] : [] );
+	if ( ! header && ! OPENABLE.includes( record?.kind ) ) {
+		return null;
+	}
+	const keys = [ ...new Set( [ ...openingKeys( record, own ), ...( OPENABLE.includes( parent?.kind ) ? openingKeys( parent, own ) : [] ) ] ) ];
+	const menuPlays = header && animations.some( ( r ) => playedOnMenuPanel( r, open, animations ) && [].concat( r.element?.template_tpl_id ?? [] ).some( ( id ) => String( id ) === String( box ) ) );
+	return { keys, mounted, header, box, menuPlays };
+}
+
 // The opener for one surface, or null when the surface is not state-driven (its intake skeleton's root does not exist
 // without a state). entry: the `surfaces.json` entry; skeleton: intake.json `skeletons[<intakeSurface>]`; record: the
 // handoff `surfaces.json` record (`skeleton.id`); facts: the fact record or null; rootComponent: the served entry draft's
@@ -69,11 +87,11 @@ export function readUrlOf( { url, opener, record, routing } ) {
 // component writes from the width (lib/state-reach.mjs::widthStateKeys over intake.json `breakpoints`), the only keys a
 // state's comparison bounds. parent: the handoff record of the record's parent, or null (withParentKeys).
 // Returns { id, root (the root's template id), component (the runtime's host name), dc (the record's component, the facts key), route, ways, state,
-// keys, calls, dropped, expect, refused: [ { state, reason } ] }. `ways` lists every way to open the surface in the order
+// keys, calls, dropped, expect, refused: [ { state, reason } ], opened (openedContent) }. `ways` lists every way to open the surface in the order
 // they are tried: [{ via ('state' | 'reach'), state, keys | calls, dropped, expect, bounds }] (candidate states named
 // open first, each state's two ways in lib/state-openers.mjs::plainState's order); `state`, `keys`, `calls`, `dropped`
 // and `expect` are the first way's. `state` is null when no candidate state has a way (each is refused with its reason).
-export function stateOpener( { entry, skeleton, record, facts, rootComponent = null, widthKeys = null, parent = null } ) {
+export function stateOpener( { entry, skeleton, record, facts, rootComponent = null, widthKeys = null, parent = null, animations = [], open = undefined } ) {
 	const named = new Set( Object.keys( entry?.states || {} ).map( lower ) );
 	const names = ( s ) => named.has( lower( s.name ) ) || named.has( walkerKey( s.name || '' ) );
 	// A root that renders closed is state-driven only when its record is an open-able surface and the surface names one of
@@ -82,7 +100,8 @@ export function stateOpener( { entry, skeleton, record, facts, rootComponent = n
 	if ( ! skeleton?.root || ! ( skeleton.root.viaState || shut ) ) {
 		return null;
 	}
-	const base = { id: skeleton.id ?? null, root: skeleton.root.tpl ?? null, component: record && record.dc === rootComponent ? ROOT_HOST : record?.dc ?? null, dc: record?.dc ?? null, route: record?.route ?? null, state: null, keys: {}, dropped: [], expect: [], refused: [] };
+	const widthOwn = new Set( [ ...( widthKeys?.get( record?.dc ) ?? [] ), ...( facts?.state?.[ record?.dc ]?.widthKeys ?? [] ) ] );
+	const base = { opened: openedContent( { record, parent, mounted: !! skeleton.root.viaState, own: widthOwn, box: skeleton.root.tpl ?? null, animations, open } ), id: skeleton.id ?? null, root: skeleton.root.tpl ?? null, component: record && record.dc === rootComponent ? ROOT_HOST : record?.dc ?? null, dc: record?.dc ?? null, route: record?.route ?? null, state: null, keys: {}, dropped: [], expect: [], refused: [] };
 	if ( ! record ) {
 		return { ...base, refused: [ { state: null, reason: `no handoff record ${ skeleton.id } in surfaces.json, so no state is known` } ] };
 	}

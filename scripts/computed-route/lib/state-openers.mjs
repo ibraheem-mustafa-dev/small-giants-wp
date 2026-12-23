@@ -71,6 +71,22 @@ export function judgeKeys( st, { own, live = null } ) {
 	return { keys, dropped, bounds };
 }
 
+// A value a state key holds while its surface is shut.
+const isShut = ( v ) => null === v || undefined === v || false === v || '' === v || ( 'object' === typeof v && 0 === Object.keys( v ).length );
+
+// The state keys that open a record's surface: those a closed or at-rest state names and an open state gives another value;
+// where there is none, every key an open state gives a value and no closed state names. A width key (`own`) bounds a state and
+// opens nothing; an underscore key is the component's own.
+export function openingKeys( record, own = new Set() ) {
+	const states = ( record?.states || [] ).map( ( s ) => ( { name: s.name || '', keys: Object.entries( s.state_keys || {} ).filter( ( [ k ] ) => ! own.has( k ) && ! k.startsWith( '_' ) ) } ) );
+	const shut = states.filter( ( s ) => CLOSED.test( s.name ) || ( s.keys.length && s.keys.every( ( [ , v ] ) => isShut( v ) ) ) );
+	const atShut = shut.flatMap( ( s ) => s.keys );
+	const set = states.filter( ( s ) => ! shut.includes( s ) ).flatMap( ( s ) => s.keys.filter( ( [ , v ] ) => ! isShut( v ) ) );
+	const named = ( k ) => atShut.some( ( [ x ] ) => x === k );
+	const turned = set.filter( ( [ k, v ] ) => named( k ) && ! atShut.some( ( [ x, y ] ) => x === k && JSON.stringify( y ) === JSON.stringify( v ) ) );
+	return [ ...new Set( ( turned.length ? turned : set.filter( ( [ k ] ) => ! named( k ) ) ).map( ( [ k ] ) => k ) ) ];
+}
+
 // The ways to open a surface through `states` (already picked and ordered by the caller), in the order they are tried:
 // { ways: [{ via ('state' | 'reach'), state (its name), keys | calls, bounds, dropped, ...extra( state record ) }],
 // refused: [{ state, dropped }] (a state with neither a settable key nor a setState call) }. `extra` gives a caller's own

@@ -9,19 +9,29 @@ import { svgMarkup } from './fill-injected-svg.mjs';
 
 const readJson = ( f ) => ( fs.existsSync( f ) ? JSON.parse( fs.readFileSync( f, 'utf8' ) ) : null );
 
-// The draft template numbers the drawer-only panel versions draw themselves: every draft element the skeleton of a surface named as a
-// panel's `drawerTwin` (surfaces.json, lib/manifest-build.mjs) takes its blocks from.
-function carriedByDrawerVersions( buildDir ) {
-	const out = new Set();
-	const walk = ( list ) => [].concat( list || [] ).forEach( ( n ) => {
+// The draft template numbers a skeleton's blocks are taken from, added to `out`.
+function drawnBy( list, out ) {
+	for ( const n of [].concat( list || [] ) ) {
 		const tpl = /\/(\d+)#\d+$/.exec( String( n?.draftRef?.tpl ?? '' ) )?.[ 1 ];
 		tpl && out.add( tpl );
-		walk( n?.innerBlocks );
-	} );
-	for ( const entry of Object.values( readJson( path.join( buildDir, 'surfaces.json' ) ) || {} ) ) {
-		entry?.drawerTwin && walk( readJson( path.join( buildDir, 'skeleton', `${ entry.drawerTwin }.skeleton.json` ) ) );
+		drawnBy( n?.innerBlocks, out );
 	}
 	return out;
+}
+
+// The draft template numbers the panel posts draw: `drawerCarried`, those of the drawer-only panel versions (every surface named as
+// a panel's `drawerTwin`, surfaces.json, lib/manifest-build.mjs), and `panelCarried`, those and the mega panels' own.
+function carriedByPanels( buildDir ) {
+	const drawerCarried = new Set();
+	const panelCarried = new Set();
+	const skeletonOf = ( key ) => readJson( path.join( buildDir, 'skeleton', `${ key }.skeleton.json` ) );
+	for ( const [ key, entry ] of Object.entries( readJson( path.join( buildDir, 'surfaces.json' ) ) || {} ) ) {
+		entry?.drawerTwin && drawnBy( skeletonOf( entry.drawerTwin ), drawerCarried );
+		const own = skeletonOf( key );
+		'sgs/mega-panel' === [].concat( own || [] )[ 0 ]?.name && drawnBy( own, panelCarried );
+	}
+	drawerCarried.forEach( ( tpl ) => panelCarried.add( tpl ) );
+	return { drawerCarried, panelCarried };
 }
 
 export function loadClientData( repo, client ) {
@@ -33,5 +43,5 @@ export function loadClientData( repo, client ) {
 	const inventory = Object.values( inventories ).flat();
 	const sources = [ ...new Set( inventory.flatMap( ( e ) => Object.values( e.injected || {} ).map( ( v ) => v?.source ) ).filter( Boolean ) ) ].sort();
 	const injectedSvgs = Object.fromEntries( sources.map( ( s ) => [ s, path.join( handoff, s ) ] ).filter( ( [ , f ] ) => fs.existsSync( f ) ).map( ( [ s, f ] ) => [ s, svgMarkup( fs.readFileSync( f, 'utf8' ) ) ] ) );
-	return { inventory, inventories, injectedSvgs, drawerCarried: carriedByDrawerVersions( dir ) };
+	return { inventory, inventories, injectedSvgs, ...carriedByPanels( dir ) };
 }

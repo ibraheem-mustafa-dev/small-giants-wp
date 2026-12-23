@@ -3,7 +3,7 @@
 // stagger delay by position, and the one sgsMotion write that merges parts into the saved document and must pass
 // lib/motion-validate.mjs::validateMotionWrite.
 import { elementMotion } from './fill-motion-element.mjs';
-import { openWords, DISCLOSURE } from './motion-states.mjs';
+import { openWords, isOpenRecord, isPanelRecord, playedOnMenuPanel, INSTANT_CLOSE } from './motion-states.mjs';
 import { staggerOf } from './list-delay.mjs';
 import { validateMotionWrite, verdictProblems } from './motion-validate.mjs';
 import { stateRows } from './state-vocab.mjs';
@@ -11,32 +11,13 @@ import { draftId, recordsFor, siblingTpl } from './apply-records.mjs';
 import { sameEntrance } from './apply-motion-entrance.mjs';
 import { motionTools } from './apply-family-statemotion.mjs';
 
-export { motionTools, sameEntrance, staggerOf };
+export { motionTools, sameEntrance, staggerOf, isOpenRecord, isPanelRecord, playedOnMenuPanel, INSTANT_CLOSE };
 
 const words = new Map();
 export const openWordsOf = ( db ) => {
 	words.has( db ) || words.set( db, openWords( stateRows( db ) ) );
 	return words.get( db );
 };
-
-const WORDS = ( t ) => String( t ?? '' ).replace( /([a-z0-9])([A-Z])/g, '$1 $2' ).toLowerCase().split( /[^a-z0-9]+/ ).filter( Boolean );
-
-// A one-shot animation the draft starts when a disclosure opens (a drawer, a menu panel, an accordion section).
-// A record whose trigger reads "Same as <id>" starts on that record's trigger (`all`, the handoff's records).
-export function isOpenRecord( r, open, all = [], depth = 0 ) {
-	if ( 'active' !== ( r.status ?? 'active' ) || ! /^(?:waapi|css-animation)$/.test( r.mechanism ) || 'state' !== r.trigger?.type || ( r.iterations && 1 !== Number( r.iterations ) ) ) {
-		return false;
-	}
-	const same = /^same as ([\w-]+)/i.exec( String( r.trigger.detail ?? '' ).trim() )?.[ 1 ];
-	const twin = same && depth < 3 ? all.find( ( x ) => x.id === same ) : null;
-	if ( twin ) {
-		return isOpenRecord( twin, open, all, depth + 1 );
-	}
-	return DISCLOSURE.test( String( r.trigger.detail ?? '' ) ) || ( r.trigger.state_keys || [] ).flatMap( WORDS ).some( ( w ) => open.has( w ) );
-}
-
-// The panel a floating menu opens (not a drawer's): its entrance belongs to the menu block's `panel` part.
-export const isPanelRecord = ( r ) => ! r.stagger && /\bpanel\b/i.test( String( r.element?.description ?? '' ) ) && ! /drawer/i.test( String( r.element?.description ?? '' ) );
 
 // The draft template ids of the elements inside a target that the draft's calls animate, as numbers (`inner` calls of lib/apply-motion-calls.mjs::callsAt).
 export const innerIdsOf = ( calls ) => new Set( Object.values( calls || {} ).flatMap( ( c ) => ( c.inner || [] ).map( ( x ) => Number( x.tpl ) ) ).filter( Number.isFinite ) );
@@ -56,10 +37,8 @@ export function recordsIn( recordsIndex, ids, tpl ) {
 	return out;
 }
 
-// An open entrance with no close values plays back in reverse on close, and the dialog waits for it (a menu's item at 520ms
-// holds the drawer open that long where the draft closes at once). So every open entrance the route writes states its close:
-// the layer's own, else the one already saved (the draft's slide-out from its exit record, lib/apply-drawer-entrance.mjs), else an explicit instant close (`closeDuration: 0`).
-export const INSTANT_CLOSE = Object.freeze( { closeDuration: 0 } );
+// Every open entrance the route writes states its close (lib/motion-states.mjs::INSTANT_CLOSE): the layer's own, else the one
+// already saved (the draft's slide-out from its exit record, lib/apply-drawer-entrance.mjs), else an explicit instant close.
 export const withClose = ( layer, savedBase ) => ( 'open' !== layer.trigger || layer.close ? layer : { ...layer, close: savedBase?.close ?? { ...INSTANT_CLOSE } } );
 
 // The open entrance layer a record makes on `part` of a block: { layer } or { reason }. The record's own start delay is the

@@ -1,0 +1,14 @@
+[
+	{ "file": "lib/motion-states.mjs", "find": "if ( keyOpens( record, offers.opened ) ) {", "replace": "if ( false ) {", "why": "an opening key no longer counts as the opening unless its name sounds like one" },
+	{ "file": "lib/motion-states.mjs", "find": "opened?.mounted && /^(?:load|mount)$/", "replace": "false && /^(?:load|mount)$/", "why": "content that mounts open would load-play instead of opening" },
+	{ "file": "lib/motion-states.mjs", "find": "( opened?.mounted && /^(?:load|mount)$/", "replace": "( opened && /^(?:load|mount)$/", "why": "content drawn while shut would lose its load entrance" },
+	{ "file": "lib/fill-motion.mjs", "find": "opened?.menuPlays ? own.filter( ( x ) => animatesBox( x, opened ) ) : []", "replace": "[]", "why": "the panel box would play twice: the header menu's panel part and the panel's own surface" },
+	{ "file": "lib/fill-motion.mjs", "find": "opened?.menuPlays ? own", "replace": "opened ? own", "why": "a panel box nothing else plays would be dropped" },
+	{ "file": "lib/fill-motion.mjs", "find": "opened && statedCloses( doc, mdb );", "replace": "", "why": "an open entrance with no close plays back in reverse and holds the menu open" },
+	{ "file": "lib/state-openers.mjs", "find": "turned.length ? turned : set.filter( ( [ k ] ) => ! named( k ) )", "replace": "set", "why": "a key every state holds would count as an opening key" },
+	{ "file": "lib/fill-open.mjs", "find": "if ( ! header && ! OPENABLE.includes( record?.kind ) ) {", "replace": "if ( false ) {", "why": "a page's tab panel would count as opened content" },
+	{ "file": "lib/fill-open.mjs", "find": "const menuPlays = header && animations.some(", "replace": "const menuPlays = header || animations.some(", "why": "Fill would hand the box to a header menu that plays nothing" },
+	{ "file": "lib/apply-drawer-entrance.mjs", "find": "reach.has( id ) && ! owns.has( id ) && panelCarried.has( String( id ) )", "replace": "false", "why": "the section body fades the items the panel's own blocks already play" },
+	{ "file": "lib/apply-family-motion.mjs", "find": " || 'open' === el.entrance?.base?.trigger;", "replace": ";", "why": "a second step would overwrite the open entrance Fill wrote" },
+	{ "file": "lib/apply-chrome-data.mjs", "find": "'sgs/mega-panel' === [].concat( own || [] )[ 0 ]?.name && drawnBy( own, panelCarried );", "replace": "", "why": "a panel with no drawer copy would leave the section body doubling its own blocks" }
+]

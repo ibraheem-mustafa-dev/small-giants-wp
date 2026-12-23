@@ -4,6 +4,10 @@
 // naming one of the block's published motion states (`supports.sgs.motion.states`, the data-sgs-motion-state tokens
 // of src/shared/effects/motion-state.js) when the state's words spell that name. Names come from the framework DB
 // (lib/motion-db.mjs::statesOf, ::opensOf) and the open words from its `states` table (FP-1); no state is named here.
+// Content a surface opens (`offers.opened`, lib/fill-open.mjs::openedContent: a menu, drawer, modal, accordion or a panel
+// the header opens) is opened content by definition: an animation one of its opening keys starts, or one that starts as an
+// element inside it mounts, is an `open` entrance, whatever the key is called.
+import { staggerOf } from './list-delay.mjs';
 
 const WORDS = ( text ) => String( text ?? '' ).replace( /([a-z0-9])([A-Z])/g, '$1 $2' ).toLowerCase().split( /[^a-z0-9]+/ ).filter( Boolean );
 
@@ -29,6 +33,44 @@ export function openWords( rows ) {
 
 // Whether `needle` words appear in `hay` in order and adjacent.
 const hasRun = ( hay, needle ) => needle.length > 0 && hay.some( ( _, i ) => needle.every( ( w, k ) => hay[ i + k ] === w ) );
+
+// Whether a key that opens the surface starts this record. `opened`: lib/fill-open.mjs::openedContent's result, or null.
+const keyOpens = ( record, opened ) => 'state' === record.trigger?.type && ( record.trigger.state_keys || [] ).some( ( k ) => opened?.keys?.includes( k ) );
+
+// The trigger of a one-shot that starts as its element mounts: inside content that exists only while it is open
+// (`opened.mounted`) that mount is the opening, so { trigger: 'open', mounted: true }; else null.
+export const mountTrigger = ( record, opened ) => ( opened?.mounted && /^(?:load|mount)$/.test( record.trigger?.type ?? '' ) ? { trigger: 'open', mounted: true } : null );
+
+// The open trigger opened content gives a record, by its opening keys or by its mount; null where it gives none.
+export const openedTrigger = ( record, opened ) => ( keyOpens( record, opened ) ? { trigger: 'open' } : mountTrigger( record, opened ) );
+
+// An open entrance with no close values plays back in reverse on close, and the dialog waits for it (a menu's item at 520ms
+// holds the drawer open that long where the draft closes at once). So every open entrance the route writes states its close.
+export const INSTANT_CLOSE = Object.freeze( { closeDuration: 0 } );
+
+// A one-shot animation the draft starts when a disclosure opens (a drawer, a menu panel, an accordion section).
+// A record whose trigger reads "Same as <id>" starts on that record's trigger (`all`, the handoff's records).
+export function isOpenRecord( r, open, all = [], depth = 0 ) {
+	if ( 'active' !== ( r.status ?? 'active' ) || ! /^(?:waapi|css-animation)$/.test( r.mechanism ) || 'state' !== r.trigger?.type || ( r.iterations && 1 !== Number( r.iterations ) ) ) {
+		return false;
+	}
+	const same = /^same as ([\w-]+)/i.exec( String( r.trigger.detail ?? '' ).trim() )?.[ 1 ];
+	const twin = same && depth < 3 ? all.find( ( x ) => x.id === same ) : null;
+	if ( twin ) {
+		return isOpenRecord( twin, open, all, depth + 1 );
+	}
+	return DISCLOSURE.test( String( r.trigger.detail ?? '' ) ) || ( r.trigger.state_keys || [] ).flatMap( WORDS ).some( ( w ) => open.has( w ) );
+}
+
+// The panel a floating menu opens (not a drawer's): its entrance belongs to the menu block's `panel` part.
+export const isPanelRecord = ( r ) => ! r.stagger && /\bpanel\b/i.test( String( r.element?.description ?? '' ) ) && ! /drawer/i.test( String( r.element?.description ?? '' ) );
+
+// Whether the header's menu plays this record on its own `panel` part (lib/apply-drawer-misc.mjs::panelItems writes it there),
+// so the panel's own surface does not play it a second time.
+export const playedOnMenuPanel = ( r, open, all = [] ) => isOpenRecord( r, open, all ) && ! staggerOf( r ) && isPanelRecord( r );
+
+// Whether a record animates the panel surface's own box as it opens: the entrance the header menu's `panel` part stands for.
+export const animatesBox = ( r, opened ) => Boolean( openedTrigger( r, opened ) ) && ! staggerOf( r ) && [].concat( r.element?.template_tpl_id ?? [] ).some( ( id ) => String( id ) === String( opened.box ) );
 
 // The trigger a state-triggered record plays on, or null when the record is not one or names no state this block
 // publishes: { trigger: 'open' } for a disclosure opening on a part the block opens (`opens` lists them), else
@@ -57,6 +99,10 @@ export function stateTrigger( record, offers, target = 'root' ) {
 	const name = [ ...( offers.names || [] ) ].filter( ( n ) => hasRun( hay, WORDS( n ) ) ).sort( ( a, b ) => WORDS( b ).length - WORDS( a ).length )[ 0 ];
 	if ( name ) {
 		return { trigger: 'state', state: name };
+	}
+	// A state the block names (a form's step) stays that state; any other change of an opening key is the opening.
+	if ( keyOpens( record, offers.opened ) ) {
+		return { trigger: 'open' };
 	}
 	const open = words();
 	if ( ! open || ! hay.some( ( w ) => open.has( w ) ) ) {

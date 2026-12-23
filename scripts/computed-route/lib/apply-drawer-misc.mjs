@@ -5,7 +5,7 @@ import { surfaceFor } from './apply-skeleton.mjs';
 import { callsAt } from './apply-motion-calls.mjs';
 import { draftId } from './apply-records.mjs';
 import { loopOp, ringScale } from './apply-motion-loops.mjs';
-import { idsOfRecord, isOpenRecord, isPanelRecord, motionItem, openLayer, sameEntrance, staggerOf, withClose } from './apply-drawer-core.mjs';
+import { idsOfRecord, motionItem, openLayer, playedOnMenuPanel, sameEntrance, withClose } from './apply-drawer-core.mjs';
 
 const stem = ( w ) => w.replace( /(?:ed|es|s|d)$/, '' );
 const wordsOf = ( t ) => String( t ?? '' ).replace( /([a-z0-9])([A-Z])/g, '$1 $2' ).toLowerCase().split( /[^a-z0-9]+/ ).filter( Boolean ).map( stem );
@@ -120,7 +120,7 @@ export function panelItems( { c, saved, block, reach, owns, reachRecs, records }
 		return [];
 	}
 	const items = [];
-	for ( const r of ( reachRecs || [] ).filter( ( x ) => isOpenRecord( x, open, records || [] ) && ! staggerOf( x ) && isPanelRecord( x ) && idsOfRecord( x ).some( ( id ) => reach.has( id ) || owns.has( id ) ) ) ) {
+	for ( const r of ( reachRecs || [] ).filter( ( x ) => playedOnMenuPanel( x, open, records || [] ) && idsOfRecord( x ).some( ( id ) => reach.has( id ) || owns.has( id ) ) ) ) {
 		const o = openLayer( r, { part: 'panel', mdb, ctx: tctx, open } );
 		const held = saved.sgsMotion?.elements?.panel?.entrance?.base;
 		const layer = o.layer && withClose( o.layer, held );
