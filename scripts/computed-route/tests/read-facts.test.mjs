@@ -16,6 +16,7 @@ import { draftSources } from '../lib/intake-census-template.mjs';
 import { splitDecls } from '../lib/read-template.mjs';
 import { buildFactRecord, writeFacts, loadFacts, factsFile, instancesOf, factsProblems, warnMissingFacts } from '../lib/fact-record.mjs';
 import { StaleRecordError, sourcesOf, changedSources, assertCurrent } from '../lib/freshness.mjs';
+import { recordReader } from '../lib/record-reader.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const EXPORT = path.join( HERE, 'fixtures', 'read-facts', 'export' );
@@ -159,7 +160,8 @@ test( 'MUST FAIL (hash before reading): the record carries the hashes taken befo
 	// hash taken first is the one that differs).
 	const hashed = { ...taken, files: { ...taken.files, 'Home.dc.html': '0'.repeat( 64 ) } };
 	const built = ( await buildFactRecord( { folder: handoff, client: 'fixture', entry: ENTRY, harPath, sources, hashed } ) ).record;
-	assert.deepEqual( built.sources, hashed );
+	// The record also carries the hash of the code that read it (lib/record-reader.mjs).
+	assert.deepEqual( built.sources, { ...hashed, reader: recordReader( 'facts.json' ) } );
 	writeFacts( factsFile( repo, 'fixture' ), built );
 	assert.throws( () => loadFacts( 'fixture', { repo } ), ( e ) => e instanceof StaleRecordError && /Home\.dc\.html changed/.test( e.message ) );
 } );

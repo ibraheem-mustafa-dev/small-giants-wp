@@ -52,7 +52,7 @@ test( 'site-run stops on a stale page map before any stage', () => {
 	const source = fs.readFileSync( path.join( REPO, 'scripts', 'computed-route', 'site-run.mjs' ), 'utf8' );
 	const check = fs.readFileSync( path.join( REPO, 'scripts', 'computed-route', 'lib', 'run-versions.mjs' ), 'utf8' );
 	assert.match( check, /const why = pageMapStaleProblem\( \{ repo, client \} \);/ );
-	assert.match( source, /if \( versions\.problems\.length \) \{\r?\n\s*throw new Error\( refusal\( versions\.problems \) \);/ );
+	assert.match( source, /if \( versions\.problems\.length \) \{\r?\n\s*throw new Error\( refusal\( versions\.problems, site \) \);/ );
 	assert.ok( source.indexOf( 'await checkRunVersions(' ) > 0 && source.indexOf( 'await checkRunVersions(' ) < source.indexOf( 'const missingInputs = intakeInputsMissing(' ), 'it runs ahead of the other input checks' );
 } );
 
