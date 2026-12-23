@@ -33,6 +33,15 @@ Indus stage clock times: Solve 51 min, walk 48, menu current-page read 29, apply
 
 **Known:** the local WordPress sites are not the limit (0.5 s a page, 16 at once in 1.5 s). Solve on Indus home did five read rounds at four widths for 24 writes in 32 min. Builds on one site wait in turn (Solve 3 h 38 m and apply 2 h 31 m of queueing summed over the surfaces). One PHP render costs 260 ms as a new process and 3 ms in a warm one, byte-identical output (`E:/sgs-tmp/r9/council/tools/`). The PHP suite's part times (`scripts/data/php-suite-times.json`) were recorded before the isolation fix and need a refresh.
 
+## Joined so far
+
+| Change | Before | After | Proof |
+|---|---|---|---|
+| Client-name, rule-label, spec-drift and route lints (from `sp-tests`) | 20, 19, 87 and 32 s, run together | 8, 2, 9 and 8 s | all five outputs identical on the same files |
+| Route test preload without Playwright (from `sp-tests`) | 1.24 s a light test file | 0.16 s | 12,688 tests by name, old against new |
+
+The whole route suite is not ten times faster: its longest files alone take 100 to 150 s. After the reseed recheck `fill-button-circle-diameter` (6), `in-198-discover-deeper-effects`, `intake-schemas`, `ledger-look-coverage`, `part-look-verify` and `fix-R067`, which fail on a database copy older than the code.
+
 ## Second group: question the design
 
 Bean, 23 December: hardware is a bonus, "the main focus is the goal speed without lowering the quality of the results"; helpers do their own research and test replacing stages, merging two into one, or more streamlined logic. Brief `A:/sgs-bench/r/brief.md`, reports `A:/sgs-bench/r/<name>/report.md`: `read` (one shared reading of a page for every stage), `solve` (settings found without saving the page each round), `flow` (the shape of the whole clone, redoing only what changed), `checks` (gates, tests, build, deploy, seeding), `wp` (local WordPress and what the hardware can give). Prototypes only, in that folder; when both groups have reported, one combined design goes to Bean with only the choices that change records or checks.
