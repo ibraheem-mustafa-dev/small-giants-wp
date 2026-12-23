@@ -76,18 +76,31 @@ function sgs_extension_attribute_scope(): array {
  * block type carries is sent to the editor with its settings, so a named
  * extension's attributes on every block type multiplied the editor's block
  * settings payload (15.4 MB on a shop site, 719 attributes on 388 block types).
+ * Kept per set of left-out groups, so hundreds of block types build it once or a
+ * few times a request.
  *
  * @param string $block_name Block name.
  * @return array<string, array<string, string>>
  */
 function sgs_extension_attribute_schema_for( string $block_name ): array {
-	$schema = sgs_extension_attribute_schema();
-	foreach ( sgs_extension_attribute_scope() as $group ) {
+	static $kept = array();
+
+	$left_out = array();
+	foreach ( sgs_extension_attribute_scope() as $index => $group ) {
 		if ( ! in_array( $block_name, $group['blocks'], true ) ) {
-			$schema = array_diff_key( $schema, array_flip( $group['attributes'] ) );
+			$left_out[ $index ] = $group['attributes'];
 		}
 	}
-	return $schema;
+
+	$key = implode( ',', array_keys( $left_out ) );
+	if ( ! isset( $kept[ $key ] ) ) {
+		$schema = sgs_extension_attribute_schema();
+		foreach ( $left_out as $attributes ) {
+			$schema = array_diff_key( $schema, array_flip( $attributes ) );
+		}
+		$kept[ $key ] = $schema;
+	}
+	return $kept[ $key ];
 }
 
 /**
