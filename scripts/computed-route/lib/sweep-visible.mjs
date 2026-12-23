@@ -834,6 +834,7 @@ export const RULE_TAP_AREA = 'a tap area paints nothing (the control\'s own word
 export const RULE_MOCK_BASKET = 'the clone\'s basket is a mock (Item 1, £5.00), so its item words are not the draft\'s';
 export const RULE_BARE_LINK = 'a link one side wraps round content both sides draw, with no look of its own: what is seen matches, only what a press does differs';
 export const RULE_ANOTHER_LAYER = 'the same look drawn on another layer: what is painted in that place matches';
+export const RULE_FOLLOWS_WORDS = 'a line, outline or stroke in the words\' own colour: the colour has its own row';
 export const RULE_SAME_LOOK = 'a hover, focus or pressed property of part of a control: what the control paints is compared in its own looks';
 export const RULE_FOCUS_RING = 'the universal focus ring (house rule)';
 export const RULE_COVERED = 'a press or focus read of an element under the open basket panel, which a visitor cannot reach';
@@ -1036,6 +1037,12 @@ export function visibleCells( surface, ledger, widths ) {
 }
 
 const ELEMENT_STATE = /(?:^| )(hover|focus|active)$/;
+// The paints CSS draws in the element's own colour where none is set for them.
+const INK_KEY = /^(?:border(?:-\w+)?-color|outline-color|text-decoration-color|-webkit-text-stroke-color)$/;
+const coloursIn = ( v ) => String( v ).match( /rgba?\([^)]*\)/g ) ?? [ String( v ) ];
+// Whether a row's two values are, side for side, the two values of the same element's `color` row in the same state: a paint that only
+// follows the words, drawn or not.
+const followsWords = ( r, rows ) => INK_KEY.test( r.key ) && rows.some( ( c ) => 'color' === c.key && c.ref === r.ref && c.slot === r.slot && c.state === r.state && coloursIn( r.draft ).every( ( x ) => x === c.draft ) && coloursIn( r.live ).every( ( x ) => x === c.live ) );
 const PAINT_KEY = /^(?:background|border|box-shadow|outline)/;
 // The properties whose change under a pointer, focus or press the pointer compare reads from what is painted.
 const LOOK_KEY = /^(?:color|background-color|border(?:-\w+)?-color|box-shadow|outline-color|text-decoration-color|transform|translate|padding-left)$/;
@@ -1091,6 +1098,8 @@ export function rankLedgerRows( ledger, divergences, surface ) {
 			out.technical.push( { ...r, technical: RULE_TRANSLATE } );
 		} else if ( element && comparedAsPainted( r, ledger, state ) ) {
 			out.technical.push( { ...r, technical: RULE_SAME_LOOK } );
+		} else if ( element && followsWords( r, rows ) ) {
+			out.technical.push( { ...r, technical: RULE_FOLLOWS_WORDS } );
 		} else if ( element ) {
 			out.hover.push( r );
 		} else if ( PAINT_KEY.test( r.key ) && r.box && ( r.widths || [] ).every( ( w ) => {

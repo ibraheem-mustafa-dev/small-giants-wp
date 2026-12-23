@@ -266,9 +266,11 @@ export async function stateTimings( page, q, { modes = [ 'hover', 'focus' ], det
 					if ( p.startsWith( '--' ) || ! changed( key, p ) || ( /^(color|fill|stroke|letter-spacing|visibility)$/.test( p ) && r.parent >= 0 && changed( String( r.parent ), p ) ) || ( side && 0 === parseFloat( after.get( key ).values[ `border-${ side }-width` ] ) ) || ( /^(color|letter-spacing|text-decoration-color)$/.test( p ) && detail && ! inked( key, p ) ) || ( /^(fill|stroke)$/.test( p ) && false === r.drawn ) || unpainted( p, rest.get( key ).values, after.get( key ).values ) ) {
 						continue;
 					}
-					const from = followsInk( key, p ) ? inkOwner( key ) : key;
-					const by = from === key ? p : 'color';
+					const follows = followsInk( key, p );
+					const from = follows ? inkOwner( key ) : key;
 					const [ names, durations, delays, curves ] = ( timed.get( from )?.lists ?? rest.get( from ).lists ).map( list );
+					// A paint that follows the ink is timed by the ink's entry, where the box does not name the paint itself.
+					const by = from === key && ( ! follows || names.some( ( n ) => covers( n, channel( p ) ) || covers( n, p ) ) ) ? p : 'color';
 					let at = names.findLastIndex( ( n ) => covers( n, channel( by ) ) || covers( n, by ) );
 					// Movement a custom property drives is timed by that property's entry.
 					at = at < 0 ? names.findIndex( ( n ) => n.startsWith( '--' ) && changed( key, n ) ) : at;

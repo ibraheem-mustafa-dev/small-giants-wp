@@ -184,5 +184,7 @@
 		"find": "!! top && ! holds( top, el ) &&",
 		"replace": "!! top && ! top.contains( el ) &&",
 		"why": "a shadow tree's words are another surface's"
-	}
+	},
+	{"file": "lib/sweep-visible.mjs", "find": "element && followsWords( r, rows )", "replace": "false", "why": "a line in the words' colour is listed beside the colour"},
+	{"file": "lib/sweep-visible.mjs", "find": "coloursIn( r.draft ).every( ( x ) => x === c.draft ) && ", "replace": "", "why": "a paint of its own colour is taken for the words'"}
 ]

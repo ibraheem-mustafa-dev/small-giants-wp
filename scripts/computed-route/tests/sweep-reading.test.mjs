@@ -48,6 +48,9 @@ test( 'MUST FAIL: a paint in currentColor is timed where the colour is changed; 
 	assert.deepEqual( bar[ 'background-color' ].timed, [ '0.2s 0s cubic-bezier(.25,.1,.25,1)' ] );
 	const icon = await looksOf( `${ BUTTON }</style><button><svg width="20" height="20"><path d="M0 0L20 20" stroke="currentColor"/></svg>a</button>`, 'button' );
 	assert.deepEqual( icon.stroke.timed, [ '0.2s 0s cubic-bezier(.25,.1,.25,1)' ] );
+	// The icon that is handed the new colour itself, and eases it there.
+	const eased = await looksOf( '<style>button{border:0;background:#fff;color:#000;width:40px;height:40px}svg{color:#000;transition:color .2s ease}button:hover svg{color:#f00}</style><button><svg width="20" height="20"><path d="M0 0L20 20" stroke="currentColor"/></svg>a</button>'.replace( '<svg ', '<svg stroke="currentColor" ' ), 'button' );
+	assert.deepEqual( eased.stroke.timed, [ '0.2s 0s cubic-bezier(.25,.1,.25,1)' ] );
 	const own = await looksOf( `${ BUTTON }i{display:block;width:20px;height:2px;background:#00f}button:hover i{background:#0f0}</style><button><i></i>a</button>`, 'button' );
 	assert.deepEqual( own[ 'background-color' ].timed, [ 'untimed' ] );
 } );

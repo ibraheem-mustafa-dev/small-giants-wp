@@ -10,7 +10,7 @@ import { propertyCells } from '../lib/sweep-matrix.mjs';
 import { readPage } from '../lib/ledger-page.mjs';
 import { declaredStates, stateAct } from '../lib/ledger-states.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
-import { compareVisible, visibleState, visibleCells, visibleRows, rankLedgerRows, noticedMarkdown, RULE_SAME_COLOUR, RULE_ANOTHER_LAYER, RULE_FOCUS_RING, RULE_TRANSLATE, RULE_COVERED } from '../lib/sweep-visible.mjs';
+import { compareVisible, visibleState, visibleCells, visibleRows, rankLedgerRows, noticedMarkdown, RULE_SAME_COLOUR, RULE_ANOTHER_LAYER, RULE_FOCUS_RING, RULE_TRANSLATE, RULE_COVERED, RULE_FOLLOWS_WORDS } from '../lib/sweep-visible.mjs';
 
 const dir = fs.mkdtempSync( path.join( process.env.TEMP || os.tmpdir(), 'sweep-visible-' ) );
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
@@ -123,6 +123,20 @@ test( 'MUST FAIL: a state whose shown elements were not compared is a missing ce
 	assert.match( cells[ 3 ].reason, /without --visible.*17 paired targets/ );
 	const na = visibleCells( 's', { reads: [ { state: 'cart-filled', widths: [ 768 ], perWidth: { 768: { missed: [ 'draft add' ] } } } ] }, [ 768 ] );
 	assert.equal( na[ 0 ].status, 'not-applicable' );
+} );
+
+test( 'a paint that only follows the words\' colour is technical where the colour has its own row; one with its own colour is noticed', () => {
+	const row = ( key, draft, live, extra = {} ) => ( { ref: 'r1', block: 'sgs/button', slot: '', key, widths: [ 768 ], draft, live, state: 'open hover', ...extra } );
+	const ledger = { reads: [ { state: 'open' } ], rows: [
+		row( 'color', 'rgb(1, 1, 1)', 'rgb(2, 2, 2)' ),
+		row( '-webkit-text-stroke-color', 'rgb(1, 1, 1)', 'rgb(2, 2, 2)' ),
+		row( 'border-color', 'top rgb(1, 1, 1), bottom rgb(1, 1, 1)', 'top rgb(2, 2, 2), bottom rgb(2, 2, 2)' ),
+		row( 'outline-color', 'rgb(9, 9, 9)', 'rgb(2, 2, 2)' ),
+		row( 'text-decoration-color', 'rgb(1, 1, 1)', 'rgb(2, 2, 2)', { ref: 'r2' } ),
+	] };
+	const out = rankLedgerRows( ledger, [], 'header' );
+	assert.deepEqual( out.technical.map( ( r ) => [ r.key, r.technical ] ), [ [ '-webkit-text-stroke-color', RULE_FOLLOWS_WORDS ], [ 'border-color', RULE_FOLLOWS_WORDS ] ] );
+	assert.deepEqual( out.hover.map( ( r ) => r.key ), [ 'color', 'outline-color', 'text-decoration-color' ] );
 } );
 
 test( 'ledger rows are ranked: a ruled one accepted, the focus ring, translate against transform and another layer technical, a hover look noticed', () => {

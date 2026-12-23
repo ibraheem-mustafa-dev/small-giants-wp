@@ -1,6 +1,6 @@
 [
 	{"file": "lib/leftovers-visible.mjs", "find": "parent: pseudo ? i : els.indexOf( el.parentElement )", "replace": "parent: els.indexOf( el.parentElement )", "why": "a pseudo element's inherited colour is read as a second change"},
-	{"file": "lib/leftovers-visible.mjs", "find": "const from = followsInk( key, p ) ? inkOwner( key ) : key;", "replace": "const from = key;", "why": "a currentColor paint is timed apart from its colour"},
+	{"file": "lib/leftovers-visible.mjs", "find": "const from = follows ? inkOwner( key ) : key;", "replace": "const from = key;", "why": "a currentColor paint is timed apart from its colour"},
 	{"file": "lib/leftovers-visible.mjs", "find": "|| resized( key ) ) ) && carried.push( timing );", "replace": ") ) && carried.push( timing );", "why": "a layer following a box's new size is a change at once"},
 	{"file": "lib/sweep-visible.mjs", "find": "return ! live.every( stands );", "replace": "return live.some( ( t ) => 'at once' === atOnce( t ) );", "why": "any ease stands for an untimed draft hover"},
 	{"file": "lib/sweep-visible.mjs", "find": "const modes = narrow && ! Object.keys( d.hover ?? {} ).length ?", "replace": "const modes = false ?", "why": "a phone hover the draft states none for is listed"},
@@ -19,5 +19,6 @@
 	{"file": "lib/ledger-hover.mjs", "find": "'active' === mode && await page.evaluate( swallowPresses );", "replace": "", "why": "a held button clicks the page and closes the panel"},
 	{"file": "lib/ledger-hover.mjs", "find": "if ( r.blank ) {", "replace": "if ( false ) {", "why": "an element nothing can point at is waited for"},
 	{"file": "lib/ledger-hover.mjs", "find": "( ( ! it.self || inherits ) && !! el.closest( s ) )", "replace": "( ! it.self && !! el.closest( s ) )", "why": "words under a hovered control are read at rest"},
-	{"file": "lib/page-slots.mjs", "find": "if ( ! HELD.includes( e.code ) ) {", "replace": "if ( 'EEXIST' !== e.code ) {", "why": "a slot being let go fails the read on Windows"}
+	{"file": "lib/page-slots.mjs", "find": "if ( ! HELD.includes( e.code ) ) {", "replace": "if ( 'EEXIST' !== e.code ) {", "why": "a slot being let go fails the read on Windows"},
+	{"file": "lib/leftovers-visible.mjs", "find": "? p : 'color';", "replace": "? p : p;", "why": "an icon that eases its own colour has its stroke read at once"}
 ]
