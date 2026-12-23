@@ -11,6 +11,7 @@ import { PluginDocumentSettingPanel } from '@wordpress/editor';
 import { useSelect } from '@wordpress/data';
 import { useEntityProp, store as coreStore } from '@wordpress/core-data';
 import {
+	BaseControl,
 	CheckboxControl,
 	TextControl,
 	ToggleControl,
@@ -18,6 +19,7 @@ import {
 import { decodeEntities } from '@wordpress/html-entities';
 import { __ } from '@wordpress/i18n';
 import { DesignTokenPicker, LinkPopoverField } from '../../components';
+import { VStack } from '../../components/primitives';
 
 const META_KEY = '_sgs_breadcrumbs';
 
@@ -67,93 +69,102 @@ if ( ! window.__sgsPageBreadcrumbsPanelRegistered ) {
 				name="sgs-page-breadcrumbs-panel"
 				title={ __( 'Breadcrumbs', 'sgs-blocks' ) }
 			>
-				<ToggleControl
-					__nextHasNoMarginBottom
-					label={ __( 'Hide on this page', 'sgs-blocks' ) }
-					help={ __(
-						'Breadcrumbs are switched on for the whole site in SGS > Breadcrumbs.',
-						'sgs-blocks'
-					) }
-					checked={ !! value.hide }
-					onChange={ ( hide ) => set( { hide } ) }
-				/>
-				{ ! value.hide && (
-					<>
-						<TextControl
-							__nextHasNoMarginBottom
-							__next40pxDefaultSize
-							label={ __( 'Section', 'sgs-blocks' ) }
-							help={ __(
-								'The part of the site this page belongs to, shown between Home and the page, such as "About". Empty uses the parent page.',
-								'sgs-blocks'
-							) }
-							placeholder={ parent }
-							value={ value.sectionLabel || '' }
-							onChange={ ( sectionLabel ) =>
-								set( { sectionLabel } )
-							}
-						/>
-						{ value.sectionLabel && (
-							<LinkPopoverField
-								searchOnly
-								label={ __( 'Section link', 'sgs-blocks' ) }
+				<VStack spacing={ 4 }>
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __( 'Hide on this page', 'sgs-blocks' ) }
+						help={ __(
+							'Breadcrumbs are switched on for the whole site in SGS > Breadcrumbs.',
+							'sgs-blocks'
+						) }
+						checked={ !! value.hide }
+						onChange={ ( hide ) => set( { hide } ) }
+					/>
+					{ ! value.hide && (
+						<>
+							<TextControl
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+								label={ __( 'Section', 'sgs-blocks' ) }
 								help={ __(
-									'Empty shows the section as plain text.',
+									'The part of the site this page belongs to, shown between Home and the page, such as "About". Empty uses the parent page.',
 									'sgs-blocks'
 								) }
-								value={ value.sectionUrl || '' }
-								onChange={ ( url ) =>
-									set( { sectionUrl: url || '' } )
+								placeholder={ parent }
+								value={ value.sectionLabel || '' }
+								onChange={ ( sectionLabel ) =>
+									set( { sectionLabel } )
 								}
 							/>
-						) }
-						<TextControl
-							__nextHasNoMarginBottom
-							__next40pxDefaultSize
-							label={ __( 'Name for this page', 'sgs-blocks' ) }
-							help={ __(
-								'Empty uses the page title.',
-								'sgs-blocks'
-							) }
-							placeholder={ decodeEntities( title || '' ) }
-							value={ value.label || '' }
-							onChange={ ( label ) => set( { label } ) }
-						/>
-						<fieldset className="sgs-page-breadcrumbs__layers">
-							<legend className="components-base-control__label">
-								{ __( 'Leave out', 'sgs-blocks' ) }
-							</legend>
-							{ LAYERS.map( ( [ layer, label ] ) => (
-								<CheckboxControl
-									__nextHasNoMarginBottom
-									key={ layer }
-									label={ label }
-									checked={ hidden.includes( layer ) }
-									onChange={ ( off ) =>
-										set( {
-											hideLayers: off
-												? [ ...hidden, layer ]
-												: hidden.filter(
-														( l ) => l !== layer
-												  ),
-										} )
+							{ value.sectionLabel && (
+								<LinkPopoverField
+									searchOnly
+									label={ __( 'Section link', 'sgs-blocks' ) }
+									help={ __(
+										'Empty shows the section as plain text.',
+										'sgs-blocks'
+									) }
+									value={ value.sectionUrl || '' }
+									onChange={ ( url ) =>
+										set( { sectionUrl: url || '' } )
 									}
 								/>
-							) ) }
-						</fieldset>
-						<DesignTokenPicker
-							label={ __( 'Colour', 'sgs-blocks' ) }
-							help={ __(
-								'Empty follows the text colour of the section the breadcrumbs sit in.',
-								'sgs-blocks'
 							) }
-							value={ value.colour || '' }
-							onChange={ ( colour ) =>
-								set( { colour: colour || '' } )
-							}
-						/>
-					</>
-				) }
+							<TextControl
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+								label={ __(
+									'Name for this page',
+									'sgs-blocks'
+								) }
+								help={ __(
+									'Empty uses the page title.',
+									'sgs-blocks'
+								) }
+								placeholder={ decodeEntities( title || '' ) }
+								value={ value.label || '' }
+								onChange={ ( label ) => set( { label } ) }
+							/>
+							<VStack
+								as="fieldset"
+								spacing={ 2 }
+								className="sgs-page-breadcrumbs__layers"
+							>
+								<BaseControl.VisualLabel as="legend">
+									{ __( 'Leave out', 'sgs-blocks' ) }
+								</BaseControl.VisualLabel>
+								{ LAYERS.map( ( [ layer, label ] ) => (
+									<CheckboxControl
+										__nextHasNoMarginBottom
+										key={ layer }
+										label={ label }
+										checked={ hidden.includes( layer ) }
+										onChange={ ( off ) =>
+											set( {
+												hideLayers: off
+													? [ ...hidden, layer ]
+													: hidden.filter(
+															( l ) => l !== layer
+													  ),
+											} )
+										}
+									/>
+								) ) }
+							</VStack>
+							<DesignTokenPicker
+								label={ __( 'Colour', 'sgs-blocks' ) }
+								help={ __(
+									'Empty follows the text colour of the section the breadcrumbs sit in.',
+									'sgs-blocks'
+								) }
+								value={ value.colour || '' }
+								onChange={ ( colour ) =>
+									set( { colour: colour || '' } )
+								}
+							/>
+						</>
+					) }
+				</VStack>
 			</PluginDocumentSettingPanel>
 		);
 	};

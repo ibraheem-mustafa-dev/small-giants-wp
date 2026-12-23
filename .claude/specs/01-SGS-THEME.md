@@ -169,7 +169,8 @@ add_theme_support( 'wc-product-gallery-slider' );
 
 | Part | Purpose |
 |------|---------|
-| `sgs-archive-toolbar.html` | Shop archive: `sgs/product-search` + `sgs/filter-search` chips toolbar |
+| `breadcrumbs.html` | The look of the site's breadcrumb trail (SGS > Breadcrumbs, Spec 02 FR-2-63): one `sgs/breadcrumbs`; no template places the part |
+| `sgs-archive-toolbar.html` | The breadcrumb trail above the shop, archive, blog and search lists |
 | `sgs-pdp-buybox.html` | PDP option pickers → cart bridge (`sgs/buybox`); variation manifest; add-to-cart |
 | `sgs-pdp-content.html` | PDP description, `sgs/tabs` (Description/Ingredients/Nutritional/Allergens), collapsible SEO copy (`sgs/collapsible-text`) |
 

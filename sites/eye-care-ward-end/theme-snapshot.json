@@ -872,6 +872,11 @@
     },
     {
       "area": "uncategorized",
+      "name": "breadcrumbs",
+      "title": "Breadcrumbs"
+    },
+    {
+      "area": "uncategorized",
       "name": "sgs-pdp-buybox",
       "title": "PDP: Buy Box"
     },
