@@ -43,14 +43,14 @@
 	},
 	{
 		"file": "lib/fill-read-cache.mjs",
-		"find": "const parts = file && from ? partsOf( kind, inputs, from, tokenised ) : null;",
-		"replace": "const parts = file ? partsOf( kind, inputs, from ?? '.', tokenised ) : null;",
+		"find": "const parts = dir && from ? partsOf( kind, inputs, from, tokenised ) : null;",
+		"replace": "const parts = dir ? partsOf( kind, inputs, from ?? '.', tokenised ) : null;",
 		"why": "a draft read from a remote address is saved and reused with nothing proving it unchanged"
 	},
 	{
 		"file": "lib/fill-read-cache.mjs",
-		"find": "saved.entries[ kind ] = {",
-		"replace": "saved.entries.all = {",
+		"find": "const prefixOf = ( kind ) => `${ kind.replace( /\\W+/g, '-' ) }.`;",
+		"replace": "const prefixOf = () => 'read.';",
 		"why": "every kind of read shares one entry, so each replaces the others"
 	},
 	{
@@ -97,8 +97,8 @@
 	},
 	{
 		"file": "lib/fill-read-cache.mjs",
-		"find": "if ( ! changed.length ) {",
-		"replace": "if ( true ) {",
+		"find": "} else if ( entry && keyOf( entry.parts ) === keyOf( parts ) ) {",
+		"replace": "} else if ( entry || savedOf( dir, kind ).length ) {",
 		"why": "every saved read is reused, whatever changed"
 	},
 	{
@@ -154,5 +154,17 @@
 		"find": "readerCode( READ_ROOTS[ kind ] ?? [], { route } ).hash",
 		"replace": "'same'",
 		"why": "a changed reading declaration is not noticed"
+	},
+	{
+		"file": "lib/fill-read-cache.mjs",
+		"find": "return path.dirname( path.resolve( gitDir, fs.readFileSync( path.join( gitDir, 'commondir' ), 'utf8' ).trim() ) );",
+		"replace": "return repo;",
+		"why": "each work folder keeps a store of its own, so no read is shared"
+	},
+	{
+		"file": "lib/fill-read-cache.mjs",
+		"find": "const file = fileOf( kind, parts );\n\t\tfs.mkdirSync",
+		"replace": "const file = path.join( dir, `${ prefixOf( kind ) }one.json` );\n\t\tfs.mkdirSync",
+		"why": "a writer on other code replaces this one's read"
 	}
 ]

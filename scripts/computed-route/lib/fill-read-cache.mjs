@@ -1,7 +1,11 @@
 // The saved browser reads of a Fill run (Spec 48 FR-48-120): Fill reads the draft in a browser (the targets at every width, their states, the
 // width sweep, the motion sample, the pages part-look reads), and a rebuild after a change to Fill's, Solve's or Apply's resolve logic would
-// read the unchanged draft again. A read's raw result is saved before any resolve logic touches it, in one file per surface
-// (sites/<client>/build/qa/fill-reads/<surface>.json, gitignored), and a later run takes it when nothing the read depends on changed.
+// read the unchanged draft again. A read's raw result is saved before any resolve logic touches it, and a later run takes it when nothing the
+// read depends on changed.
+//
+// Every work folder of the repo shares one store (`sharedReadsDir`): a folder per surface, one file per kind of read and key
+// (`<kind>.<key>.json`), so writers in different folders, or on different code, never replace each other's reads; the newest
+// KEPT of each kind stay.
 //
 // The key of a saved read (`partsOf`), each part named so a miss says which one changed:
 //   draft       the hash of every file under the draft folder (scripts/parity/lib/draft-cache.mjs::hashTree);
@@ -28,6 +32,9 @@ import { backdropPart } from './fill-scrim.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const ROUTE = path.dirname( HERE );
+const REPO = path.join( ROUTE, '..', '..' );
+// The saved reads of one kind kept per surface: enough for the work folders in use at once.
+const KEPT = 4;
 // 2: a read is taken only from a page proved to have loaded (lib/draft-boot.mjs), so an earlier save is read again.
 export const SCHEMA = 2;
 export const TOKEN = '@@draft-origin@@';
@@ -39,8 +46,53 @@ const sha = ( text ) => crypto.createHash( 'sha256' ).update( text ).digest( 'he
 const LOCAL = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/;
 export const isLocalOrigin = ( origin ) => LOCAL.test( String( origin ) );
 
-// The file a surface's saved reads are kept in.
-export const readCacheFile = ( buildDir, surface ) => path.join( buildDir, 'qa', 'fill-reads', `${ surface }.json` );
+// The main checkout of a work folder: a linked worktree's `.git` is a file naming its git folder, whose `commondir` is the
+// main checkout's `.git`.
+export function mainCheckout( repo ) {
+	try {
+		const gitDir = path.resolve( repo, fs.readFileSync( path.join( repo, '.git' ), 'utf8' ).replace( /^gitdir:\s*/, '' ).trim() );
+		return path.dirname( path.resolve( gitDir, fs.readFileSync( path.join( gitDir, 'commondir' ), 'utf8' ).trim() ) );
+	} catch {
+		return repo;
+	}
+}
+
+// The store every work folder of the repo shares: SGS_DRAFT_READS_DIR, else the main checkout's (gitignored); 'off' keeps each
+// surface's reads beside its own run folders.
+export function sharedReadsDir( repo = REPO, set = process.env.SGS_DRAFT_READS_DIR ) {
+	if ( set ) {
+		return 'off' === set ? null : path.resolve( set );
+	}
+	return path.join( mainCheckout( repo ), 'scripts', 'computed-route', '.draft-reads' );
+}
+
+// The folder a surface's saved reads are kept in: in the shared store for a client of this repo (buildDir sites/<client>/build),
+// else beside the build folder's run folders.
+export function readCacheDir( buildDir, surface, { repo = REPO, shared = sharedReadsDir( repo ) } = {} ) {
+	const inSites = path.relative( path.join( repo, 'sites' ), path.resolve( buildDir ) );
+	return shared && inSites && ! inSites.startsWith( '..' ) && ! path.isAbsolute( inSites )
+		? path.join( shared, inSites.split( path.sep )[ 0 ], surface )
+		: path.join( buildDir, 'qa', 'fill-reads', surface );
+}
+
+const prefixOf = ( kind ) => `${ kind.replace( /\W+/g, '-' ) }.`;
+// The saved files of one kind in a surface's folder, newest used first.
+const savedOf = ( dir, kind ) => {
+	try {
+		return fs.readdirSync( dir ).filter( ( f ) => f.startsWith( prefixOf( kind ) ) && f.endsWith( '.json' ) )
+			.map( ( f ) => ( { file: path.join( dir, f ), at: fs.statSync( path.join( dir, f ) ).mtimeMs } ) ).sort( ( a, b ) => b.at - a.at ).map( ( x ) => x.file );
+	} catch {
+		return [];
+	}
+};
+const entryIn = ( file ) => {
+	try {
+		const saved = JSON.parse( fs.readFileSync( file, 'utf8' ) );
+		return SCHEMA === saved?.schema && saved.parts ? saved : null;
+	} catch {
+		return null;
+	}
+};
 
 // The version of the browser library the route runs (scripts/computed-route/node_modules/playwright), 'unknown' when it cannot be read.
 export function playwrightVersion( route = ROUTE ) {
@@ -60,58 +112,71 @@ export const addressOf = ( url ) => {
 	return `${ u.pathname }${ u.search }${ u.hash }`;
 };
 
-// The saved reads of one surface. o: { file (null: nothing is saved or reused), folder (the draft folder the read is served from; null when the
+// The saved reads of one surface. o: { dir (null: nothing is saved or reused), folder (the draft folder the read is served from; null when the
 // draft is not read from a local folder), origin (the address of the draft server this run reads), force, log, route (the route folder) }.
 // run( kind, { inputs, read, folder } ) returns the read's result, saved when it ended clean: read( trouble ) returns the raw result and pushes a
 // line into `trouble` for each part of the read that did not complete.
-export function openReadCache( { file, folder = null, origin, force = false, log = () => {}, route = ROUTE } ) {
+export function openReadCache( { dir, folder = null, origin, force = false, log = () => {}, route = ROUTE } ) {
 	const hashed = new Map();
 	const once = ( key, make ) => ( hashed.has( key ) ? hashed.get( key ) : ( hashed.set( key, make() ), hashed.get( key ) ) );
-	const load = () => {
-		try {
-			const saved = JSON.parse( fs.readFileSync( file, 'utf8' ) );
-			return SCHEMA === saved?.schema && saved.entries ? saved : { schema: SCHEMA, entries: {} };
-		} catch {
-			return { schema: SCHEMA, entries: {} };
-		}
-	};
 	const partsOf = ( kind, inputs, from, tokenised ) => ( {
 		draft: once( `draft:${ from }`, () => hashTree( from ) ),
 		code: once( `code:${ kind }`, () => readerCode( READ_ROOTS[ kind ] ?? [], { route } ).hash ),
 		playwright: once( 'playwright', () => playwrightVersion( route ) ),
 		inputs: sha( tokenised( JSON.stringify( inputs ) ) ),
 	} );
+	const keyOf = ( parts ) => sha( JSON.stringify( [ SCHEMA, parts ] ) );
+	const fileOf = ( kind, parts ) => path.join( dir, `${ prefixOf( kind ) }${ keyOf( parts ).slice( 0, 16 ) }.json` );
 	const save = ( kind, parts, text ) => {
-		const saved = load();
-		saved.entries[ kind ] = { key: sha( JSON.stringify( [ SCHEMA, parts ] ) ), parts, savedOn: new Date().toISOString(), result: JSON.parse( text ) };
-		fs.mkdirSync( path.dirname( file ), { recursive: true } );
+		const file = fileOf( kind, parts );
+		fs.mkdirSync( dir, { recursive: true } );
 		const tmp = `${ file }.${ process.pid }.tmp`;
-		fs.writeFileSync( tmp, `${ JSON.stringify( saved ) }\n` );
-		fs.renameSync( tmp, file );
+		fs.writeFileSync( tmp, `${ JSON.stringify( { schema: SCHEMA, key: keyOf( parts ), parts, savedOn: new Date().toISOString(), result: JSON.parse( text ) } ) }\n` );
+		try {
+			fs.renameSync( tmp, file );
+		} catch ( e ) {
+			// Windows refuses to replace a file another run is reading: that file holds this same read.
+			fs.rmSync( tmp, { force: true } );
+			if ( ! fs.existsSync( file ) ) {
+				throw e;
+			}
+		}
+		for ( const old of savedOf( dir, kind ).slice( KEPT ) ) {
+			try {
+				fs.rmSync( old, { force: true } );
+			} catch {
+				// Another run is reading it; a later save drops it.
+			}
+		}
 	};
 	return {
-		file,
+		dir,
 		async run( kind, { inputs, read, folder: from = folder, origin: here = origin } ) {
 			const tokenised = ( text ) => ( here ? text.split( here ).join( TOKEN ) : text );
 			const restore = ( text ) => ( here ? text.split( TOKEN ).join( here ) : text );
-			const parts = file && from ? partsOf( kind, inputs, from, tokenised ) : null;
-			const entry = parts ? load().entries[ kind ] : null;
+			const parts = dir && from ? partsOf( kind, inputs, from, tokenised ) : null;
+			const entry = parts ? entryIn( fileOf( kind, parts ) ) : null;
 			let why;
-			if ( ! file ) {
+			if ( ! dir ) {
 				why = 'no place to save reads';
 			} else if ( ! from ) {
 				why = `the draft is read from ${ here ?? 'a remote address' }, not from a local folder, so nothing says its files are unchanged`;
 			} else if ( force ) {
 				why = 'forced (--rerun-reads)';
-			} else if ( ! entry ) {
-				why = 'no saved read';
-			} else {
-				const changed = Object.keys( PART_NAMES ).filter( ( k ) => entry.parts?.[ k ] !== parts[ k ] );
-				if ( ! changed.length ) {
-					log( `${ kind }: reused the read saved ${ String( entry.savedOn ).slice( 0, 19 ) } (the draft files, the reading code and the request are unchanged)` );
-					return JSON.parse( restore( JSON.stringify( entry.result ) ) );
+			} else if ( entry && keyOf( entry.parts ) === keyOf( parts ) ) {
+				log( `${ kind }: reused the read saved ${ String( entry.savedOn ).slice( 0, 19 ) } (the draft files, the reading code and the request are unchanged)` );
+				const now = new Date();
+				try {
+					fs.utimesSync( fileOf( kind, parts ), now, now );
+				} catch {
+					// Only the order old reads are dropped in.
 				}
-				why = `${ changed.map( ( k ) => PART_NAMES[ k ] ).join( ' and ' ) } changed since the saved read`;
+				return JSON.parse( restore( JSON.stringify( entry.result ) ) );
+			} else {
+				// What differs from the read of this kind used last, for the log.
+				const last = entryIn( savedOf( dir, kind )[ 0 ] ?? '' );
+				const changed = last ? Object.keys( PART_NAMES ).filter( ( k ) => last.parts[ k ] !== parts[ k ] ) : [];
+				why = changed.length ? `${ changed.map( ( k ) => PART_NAMES[ k ] ).join( ' and ' ) } changed since the saved read` : 'no saved read';
 			}
 			const trouble = [];
 			const text = tokenised( JSON.stringify( await read( trouble ) ) );

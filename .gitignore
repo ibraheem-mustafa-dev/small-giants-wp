@@ -210,3 +210,4 @@ sites/*/build/qa/flows/
 sites/*/build/intake/intake.prev.json
 sites/*/build/qa/fill-reads/
 scripts/computed-route/.draft-internet/
+scripts/computed-route/.draft-reads/

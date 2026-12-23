@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { openReadCache, readCacheFile, readDraftCached, sampleMotionCached, TOKEN, addressOf, mirrorKey, isLocalOrigin } from '../lib/fill-read-cache.mjs';
+import { openReadCache, readCacheDir, sharedReadsDir, mainCheckout, readDraftCached, sampleMotionCached, TOKEN, addressOf, mirrorKey, isLocalOrigin } from '../lib/fill-read-cache.mjs';
 import { READ_WIDTHS } from '../lib/fill-read.mjs';
 import { SAMPLE_WIDTHS } from '../lib/fill-entrance.mjs';
 import { readParts } from '../lib/part-look-run.mjs';
@@ -29,13 +29,16 @@ function world() {
 	put( route, 'lib/fill-read.mjs', "import { WIDTHS } from './widths.mjs';\nexport async function readDraft() {\n\treturn WIDTHS;\n}\n" );
 	put( route, 'lib/widths.mjs', 'export const WIDTHS = [ 375, 768, 1440 ];\n' );
 	put( route, 'node_modules/playwright/package.json', '{"name":"playwright","version":"1.50.0"}' );
-	return { build, draft, route, file: readCacheFile( build, 'header' ) };
+	return { build, draft, route, dir: readCacheDir( build, 'header' ) };
 }
 const open = ( w, extra = {} ) => {
 	const lines = [];
-	const cache = openReadCache( { file: w.file, folder: w.draft, origin: 'http://127.0.0.1:5001', route: w.route, log: ( l ) => lines.push( l ), ...extra } );
+	const cache = openReadCache( { dir: w.dir, folder: w.draft, origin: 'http://127.0.0.1:5001', route: w.route, log: ( l ) => lines.push( l ), ...extra } );
 	return { cache, lines };
 };
+// The saved files of a surface's folder, and their text.
+const saved = ( w ) => ( fs.existsSync( w.dir ) ? fs.readdirSync( w.dir ).filter( ( f ) => f.endsWith( '.json' ) ).map( ( f ) => path.join( w.dir, f ) ) : [] );
+const savedText = ( w ) => saved( w ).map( ( f ) => fs.readFileSync( f, 'utf8' ) ).join( '' );
 const INPUTS = { url: '/', widths: [ 375, 768, 1440 ], jobs: [ { id: '0:', finder: { tpl: 'a' } } ] };
 // A read that counts its calls and returns what it was asked at this port.
 const reader = ( result = { widths: { 375: { '0:': { href: 'http://127.0.0.1:5001/x.html', w: 10 } } }, origin: 'http://127.0.0.1:5001' } ) => {
@@ -58,7 +61,7 @@ test( 'a read is saved after a clean read and reused by the next run: read once,
 	assert.deepEqual( b, a, 'the reused read equals the fresh one' );
 	assert.match( first.lines.join( '\n' ), /draft read: read fresh \(no saved read\) and saved/ );
 	assert.match( second.lines.join( '\n' ), /draft read: reused the read saved \d{4}-\d\d-\d\dT/ );
-	assert.ok( fs.existsSync( w.file ), 'the surface has a saved-reads file' );
+	assert.equal( saved( w ).length, 1, 'the surface has one saved file for the read' );
 } );
 
 test( 'a changed draft file forces a fresh read, and the log names the draft', async () => {
@@ -138,7 +141,7 @@ test( 'the same read at another port is the same read: reused, with the new port
 	assert.equal( got.origin, 'http://127.0.0.1:6002' );
 	assert.equal( got.widths[ 375 ][ '0:' ].href, 'http://127.0.0.1:6002/x.html' );
 	assert.ok( ! JSON.stringify( got ).includes( TOKEN ) && ! JSON.stringify( got ).includes( ':5001' ), 'no token and no old port is left' );
-	assert.ok( fs.readFileSync( w.file, 'utf8' ).includes( TOKEN ) && ! fs.readFileSync( w.file, 'utf8' ).includes( ':5001' ), 'the saved file holds the token, not a port' );
+	assert.ok( savedText( w ).includes( TOKEN ) && ! savedText( w ).includes( ':5001' ), 'the saved file holds the token, not a port' );
 } );
 
 test( 'a read that ended in trouble is not saved, and the next run reads again', async () => {
@@ -150,7 +153,7 @@ test( 'a read that ended in trouble is not saved, and the next run reads again',
 	};
 	const first = open( w );
 	await first.cache.run( 'draft read', { inputs: INPUTS, read: troubled } );
-	assert.ok( ! fs.existsSync( w.file ) || ! JSON.parse( fs.readFileSync( w.file, 'utf8' ) ).entries[ 'draft read' ], 'nothing was saved' );
+	assert.equal( saved( w ).length, 0, 'nothing was saved' );
 	assert.match( first.lines.join( '\n' ), /not saved, because it did not complete: declared read of 3/ );
 	await open( w ).cache.run( 'draft read', { inputs: INPUTS, read } );
 	assert.equal( read.calls, 2 );
@@ -161,7 +164,7 @@ test( 'a read that threw (a timeout) leaves nothing saved and the error reaches 
 	await assert.rejects( open( w ).cache.run( 'draft read', { inputs: INPUTS, read: async () => {
 		throw new Error( 'page.goto: Timeout 60000ms exceeded' );
 	} } ), /Timeout 60000ms/ );
-	assert.ok( ! fs.existsSync( w.file ), 'no file' );
+	assert.equal( saved( w ).length, 0, 'no file' );
 	const read = reader();
 	await open( w ).cache.run( 'draft read', { inputs: INPUTS, read } );
 	assert.equal( read.calls, 1 );
@@ -186,7 +189,7 @@ test( 'a draft that is not read from a local folder is never reused or saved: no
 	await remote.cache.run( 'draft read', { inputs: INPUTS, read } );
 	await open( w, { folder: null, origin: 'https://draft.example' } ).cache.run( 'draft read', { inputs: INPUTS, read } );
 	assert.equal( read.calls, 2 );
-	assert.ok( ! fs.existsSync( w.file ) );
+	assert.equal( saved( w ).length, 0 );
 	assert.match( remote.lines.join( '\n' ), /not from a local folder/ );
 	assert.ok( isLocalOrigin( 'http://127.0.0.1:8123' ) && isLocalOrigin( 'http://localhost:3000' ) && ! isLocalOrigin( 'https://draft.example' ) );
 } );
@@ -287,7 +290,7 @@ test( 'the read, sweep and sample widths are declarations the readers use, so th
 test( 'the wiring: Fill sends every browser read through the saved reads, --rerun-reads reaches it, and a site run passes the flag to each Fill', () => {
 	const read = ( ...parts ) => fs.readFileSync( path.join( HERE, '..', ...parts ), 'utf8' );
 	const fill = read( 'fill.mjs' );
-	assert.match( fill, /const readCache = openReadCache\( \{ file: readCacheFile\( buildDir, o\.surface \)/ );
+	assert.match( fill, /const readCache = openReadCache\( \{ dir: readCacheDir\( buildDir, o\.surface \)/ );
 	assert.match( fill, /force: !! o\.rerunReads/ );
 	assert.match( fill, /rerunReads: argv\.includes\( '--rerun-reads' \)/ );
 	for ( const call of [ 'readDraftCached( readCache,', 'sampleMotionCached( readCache,', 'menuShowsBackdropCached( readCache,', 'discoverAppearing( { cache: readCache,', 'partLookModeWrites( { readCache,' ] ) {
@@ -323,10 +326,47 @@ test( 'MUST FAIL: a read saved before reads were proved to come from a loaded pa
 	const w = world();
 	const read = reader();
 	await open( w ).cache.run( 'draft read', { inputs: INPUTS, read } );
-	const saved = JSON.parse( fs.readFileSync( w.file, 'utf8' ) );
-	fs.writeFileSync( w.file, JSON.stringify( { ...saved, schema: 1 } ) );
+	const [ file ] = saved( w );
+	fs.writeFileSync( file, JSON.stringify( { ...JSON.parse( fs.readFileSync( file, 'utf8' ) ), schema: 1 } ) );
 	const next = open( w );
 	await next.cache.run( 'draft read', { inputs: INPUTS, read } );
 	assert.equal( read.calls, 2 );
 	assert.match( next.lines.join( '\n' ), /read fresh \(no saved read\)/ );
+} );
+
+test( 'work folders share one store, kept in the main checkout; a build folder outside the repo keeps its own', () => {
+	const main = tmp( 'frc-main-' );
+	const linked = tmp( 'frc-linked-' );
+	put( main, '.git/worktrees/linked/commondir', '../..\n' );
+	put( linked, '.git', `gitdir: ${ path.join( main, '.git', 'worktrees', 'linked' ) }\n` );
+	assert.equal( path.resolve( mainCheckout( linked ) ), path.resolve( main ) );
+	assert.equal( path.resolve( mainCheckout( main ) ), path.resolve( main ) );
+	const shared = sharedReadsDir( linked, '' );
+	assert.equal( path.resolve( shared ), path.resolve( main, 'scripts', 'computed-route', '.draft-reads' ) );
+	const at = ( repo ) => readCacheDir( path.join( repo, 'sites', 'a-client', 'build' ), 'header', { repo, shared } );
+	assert.equal( at( linked ), at( main ) );
+	assert.equal( at( linked ), path.join( shared, 'a-client', 'header' ) );
+	const outside = tmp( 'frc-outside-' );
+	assert.equal( readCacheDir( outside, 'header', { repo: linked, shared } ), path.join( outside, 'qa', 'fill-reads', 'header' ) );
+	assert.equal( sharedReadsDir( linked, 'off' ), null );
+} );
+
+test( 'two writers on different code keep both reads, and only the newest of a kind stay', async () => {
+	const w = world();
+	const other = world();
+	put( other.route, 'lib/widths.mjs', 'export const WIDTHS = [ 375 ];\n' );
+	const read = reader();
+	await open( w ).cache.run( 'draft read', { inputs: INPUTS, read } );
+	await open( w, { route: other.route } ).cache.run( 'draft read', { inputs: INPUTS, read } );
+	await open( w ).cache.run( 'draft read', { inputs: INPUTS, read } );
+	await open( w, { route: other.route } ).cache.run( 'draft read', { inputs: INPUTS, read } );
+	assert.equal( read.calls, 2, 'neither writer lost its read to the other' );
+	const motion = reader();
+	await open( w ).cache.run( 'motion sample', { inputs: INPUTS, read: motion } );
+	for ( let i = 0; i < 6; i++ ) {
+		await open( w ).cache.run( 'draft read', { inputs: { ...INPUTS, url: `/${ i }` }, read } );
+	}
+	assert.equal( saved( w ).length, 5, 'four of the draft read, and the other kind' );
+	await open( w ).cache.run( 'motion sample', { inputs: INPUTS, read: motion } );
+	assert.equal( motion.calls, 1, 'one kind never pushes another out' );
 } );

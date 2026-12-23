@@ -6,7 +6,7 @@
 //        [--site <target>] [--out <dir>] [--open <regex>] [--cache <dir>] [--no-sweep] [--headed] [--allow-external] [--mirror <url> <file>]... [--run-ledger <run.jsonl>] [--rerun-reads]
 //   --site: the site the run is aimed at (site-run passes its own --site), whose uploaded images the run links. Default:
 //   the surface entry's site in surfaces.json. The blocks' default look is the client's, whatever the site.
-//   --rerun-reads: read the draft in the browser again, though a read saved beside the surface's run folders (sites/<client>/build/qa/fill-reads/<surface>.json, lib/fill-read-cache.mjs) is still valid.
+//   --rerun-reads: read the draft in the browser again, though a saved read (shared by every work folder, lib/fill-read-cache.mjs) is still valid.
 //   node scripts/computed-route/fill.mjs --serve <folder> [--draft-index <file>]    serve a draft folder until Ctrl-C
 // Reads sites/<client>/build/surfaces.json (the surface's walker states), sites/<client>/theme-snapshot.json and the
 // divergence ledger; writes into --out (and adds each width-threshold snap to that ledger as a `breakpoint-snap` entry): filled.tree.json, fill-report.md, fill-report.json, unmapped.json,
@@ -28,7 +28,7 @@ import { keptByRef, withKept } from './lib/fill-kept.mjs';
 import { withEchoes } from './lib/fill-colour-echo.mjs';
 import { draftHashOf, stampOrigin } from './lib/origin-file.mjs';
 import { markFill, clearFill } from './lib/stage-mark.mjs';
-import { openReadCache, readCacheFile, isLocalOrigin, readDraftCached, sampleMotionCached, menuShowsBackdropCached } from './lib/fill-read-cache.mjs';
+import { openReadCache, readCacheDir, isLocalOrigin, readDraftCached, sampleMotionCached, menuShowsBackdropCached } from './lib/fill-read-cache.mjs';
 import { fillLaps } from './lib/fill-laps.mjs';
 import { markedProps } from './lib/fill-odd-row.mjs';
 import { stateOpener, readUrlOf, refusalRows, openedAt, describeWays } from './lib/fill-open.mjs';
@@ -308,7 +308,7 @@ export async function fillSurface( o ) {
 		const readUrl = readUrlOf( { url, opener, record: skeletonRecord, routing: intakeData?.routing } );
 		// The browser reads below are saved, and taken again while the draft, the reading code and the request are unchanged (lib/fill-read-cache.mjs).
 		const readOrigin = new URL( readUrl ).origin;
-		const readCache = openReadCache( { file: readCacheFile( buildDir, o.surface ), folder: isLocalOrigin( readOrigin ) ? formDraftFolder( { draftDir: o.draftDir, repo, entryDraftDir: entry.draftDir, client: o.client } ) : null, origin: readOrigin, force: !! o.rerunReads, log } );
+		const readCache = openReadCache( { dir: readCacheDir( buildDir, o.surface ), folder: isLocalOrigin( readOrigin ) ? formDraftFolder( { draftDir: o.draftDir, repo, entryDraftDir: entry.draftDir, client: o.client } ) : null, origin: readOrigin, force: !! o.rerunReads, log } );
 		opener && log( opener.state ? `state opener: ${ describeWays( opener ) } on ${ opener.component }${ opener.route && '*' !== opener.route ? ` at ${ opener.route }` : '' }${ opener.dropped.length ? ` (not offered: ${ opener.dropped.map( ( d ) => d.key ).join( ', ' ) })` : '' }` : `state opener refused: ${ opener.refused.map( ( r ) => r.reason ).join( '; ' ) }` );
 		// FR-48-60 to FR-48-62: the draft elements of the shop parts (build/shop-parts.json locators) are measured at their parts' slots.
 		const shopRecord = loadShopParts( buildDir );
