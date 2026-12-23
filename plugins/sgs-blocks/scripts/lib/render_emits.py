@@ -25,6 +25,23 @@ def _short(slug: str) -> str:
     return slug.split("/")[-1]
 
 
+@lru_cache(maxsize=None)
+def file_text(path: Path) -> str:
+    """The file's text, read once until ``reset_caches``: one seeder run sees one view of the source."""
+    return path.read_text(encoding="utf-8", errors="replace")
+
+
+@lru_cache(maxsize=None)
+def is_file(path: Path) -> bool:
+    return path.is_file()
+
+
+def reset_caches() -> None:
+    """Forgets everything read, so the next question looks at the files as they are now."""
+    for cached in (file_text, is_file, _includes_by_name, _resolved, _render_reach_source, _own_source, render_reads_attr):
+        cached.cache_clear()
+
+
 @lru_cache(maxsize=8)
 def _includes_by_name(includes: Path) -> dict:
     """{file name: the first file of that name under ``includes``}, from one walk."""
@@ -45,13 +62,13 @@ def _render_source(slug: str) -> str:
     rp = bd / "render.php"
     if not rp.exists():
         return ""
-    src = rp.read_text(encoding="utf-8", errors="replace")
+    src = file_text(rp)
     out = [src]
     for m in _REQUIRE_RE.finditer(src):
         base = m.group(1).split("/")[-1]
         for cand in [bd / base, _INCLUDES_DIR / base, _includes_by_name(_INCLUDES_DIR).get(os.path.normcase(base))]:
-            if cand is not None and cand.exists():
-                out.append(cand.read_text(encoding="utf-8", errors="replace"))
+            if cand is not None and is_file(cand):
+                out.append(file_text(cand))
                 break
     return "\n".join(out)
 
@@ -83,7 +100,7 @@ def _static_require_targets(path: Path, src: str) -> list[Path]:
             for _ in range(int(m.group("levels") or 1)):
                 base = base.parent
         cand = base / m.group("lit").lstrip("/\\")
-        if cand.is_file():
+        if is_file(cand):
             out.append(cand)
     return out
 
@@ -101,7 +118,7 @@ def _render_reach_source(slug: str) -> str:
         return ""
     rp = _resolved(_BLOCKS_DIR / _short(slug) / "render.php")
     seen = {rp}
-    frontier = [(rp, rp.read_text(encoding="utf-8", errors="replace"))]
+    frontier = [(rp, file_text(rp))]
     extra: list[str] = []
     for _ in range(_MAX_REQUIRE_HOPS):
         nxt: list[tuple[Path, str]] = []
@@ -111,7 +128,7 @@ def _render_reach_source(slug: str) -> str:
                 if target in seen:
                     continue
                 seen.add(target)
-                body = target.read_text(encoding="utf-8", errors="replace")
+                body = file_text(target)
                 extra.append(body)
                 nxt.append((target, body))
         frontier = nxt

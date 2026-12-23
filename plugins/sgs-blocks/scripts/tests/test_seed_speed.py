@@ -122,3 +122,66 @@ def test_no_site_means_the_drift_gate_contacts_nothing(monkeypatch):
     assert seed.stage_8_drift_gate(conn)["status"] == "drift_detected"
     assert calls == ["ssh"]
     assert conn.execute("SELECT value FROM schema_metadata").fetchall() == [("7.1",)]
+
+
+def test_the_emit_classifier_reads_each_source_file_once(tmp_path, monkeypatch):
+    emit = load("lib/emit_shape.py", "emit_shape_reads")
+    reach = emit.RE
+    require = "<?php\nrequire_once dirname( __DIR__, 3 ) . '/includes/shared.php';\n"
+    root = tree(tmp_path, {"src/blocks/one/render.php": require, "src/blocks/two/render.php": require,
+                           "includes/shared.php": "<?php\n$v = $attributes['label'];\n"})
+    for name, path in (("_PLUGIN_DIR", root), ("_BLOCKS_DIR", root / "src/blocks"), ("_INCLUDES_DIR", root / "includes")):
+        monkeypatch.setattr(reach, name, path)
+    reads = []
+    real = Path.read_text
+    monkeypatch.setattr(Path, "read_text", lambda self, *a, **k: (reads.append(self.name), real(self, *a, **k))[1])
+    emit.EmitContext([])
+    assert reach.render_reads_attr("sgs/one", "label") and reach.render_reads_attr("sgs/two", "label")
+    assert reads.count("shared.php") == 1
+    (root / "includes/shared.php").write_text("<?php\n", encoding="utf-8")
+    emit.EmitContext([])  # a new run looks again
+    assert not reach.render_reads_attr("sgs/one", "label")
+    monkeypatch.undo()
+    reach.reset_caches()
+
+
+def test_the_tier_scan_asks_once_whether_an_include_exists(tmp_path, monkeypatch):
+    update = load("sgs-update-v2.py", "sgs_update_isfile")
+    require = "<?php\nrequire_once SGS_DIR . '/includes/shared.php';\n"
+    root = tree(tmp_path, {"one/render.php": require, "two/render.php": require, "includes/shared.php": "<?php\n"})
+    monkeypatch.setattr(update, "_INCLUDES_DIR", root / "includes")
+    asked = []
+    real = Path.is_file
+    monkeypatch.setattr(Path, "is_file", lambda self: (asked.append(str(self)), real(self))[1])
+    update._reset_php_scan_memo()
+    for block in ("one", "two"):
+        update._render_tier_attrs_for_block(root / block / "render.php", lambda path: set())
+    assert asked.count(str(root / "includes/shared.php")) == 1
+
+
+def test_stage_1_starts_the_block_source_readers_first(monkeypatch):
+    update = load("sgs-update-v2.py", "sgs_update_block_source")
+    events = []
+
+    class Stop(Exception):
+        pass
+
+    def index(*args):
+        events.append("index")
+        raise Stop
+
+    monkeypatch.setattr(update.BlockSource, "read", classmethod(lambda cls, plugin_dir: events.append("read") or plugin_dir))
+    monkeypatch.setattr(update, "_start_content_role_detectors", lambda: None)
+    monkeypatch.setattr(update, "_start_component_scan", lambda: None)
+    started = update._start_block_source
+    monkeypatch.setattr(update, "_start_block_source", lambda d: (events.append("start"), started(d)))
+    monkeypatch.setattr(update, "_prewarm_source_files", lambda d: events.append("prewarm"))
+    monkeypatch.setattr(update, "_index_sgs_block_files", index)
+    try:
+        update._stage_1_once(sqlite3.connect(":memory:"), dry_run=False)
+    except Stop:
+        pass
+    plugin = update.REPO_ROOT / "plugins" / "sgs-blocks"
+    assert update._take_block_source(plugin) == plugin
+    assert events.index("start") < events.index("prewarm") and events.count("read") == 1
+    assert update._take_block_source(plugin) == plugin and events.count("read") == 2

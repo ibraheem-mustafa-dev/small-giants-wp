@@ -60,6 +60,7 @@ Run ``python emit_shape.py --self-test`` for the fixtures (including negative co
 """
 from __future__ import annotations
 
+import functools
 import json
 import re
 import sys
@@ -87,7 +88,7 @@ _NOT_FRONTEND_JS = frozenset(
 
 
 def _read(path: Path) -> str:
-    return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
+    return RE.file_text(path) if RE.is_file(path) else ""
 
 
 def _read_json(path: Path) -> dict:
@@ -162,6 +163,7 @@ class EmitContext:
 
     def __init__(self, slot_rows: list[tuple[str, str | None, str | None]]):
         # slot_rows: (slot_name, aliases JSON text or None, standalone_block or None)
+        RE.reset_caches()  # a new run sees the files as they are now; within it each is read once
         self.slot_blocks: dict[str, set[str]] = {}
         for slot_name, aliases, standalone in slot_rows:
             if not standalone:
@@ -270,11 +272,18 @@ def _items_type(block_dir: Path, attr: str) -> str:
 Verdict = tuple[str, str] | None
 
 
+@functools.lru_cache(maxsize=256)
+def _family_fragments(src: str) -> tuple[list[str], list[str]]:
+    """The literal key prefixes and suffixes a render source builds names from, found once per source."""
+    return sorted(set(_PREFIX_RE.findall(src))), sorted(set(_SUFFIX_RE.findall(src)))
+
+
 def _family_key(src: str, attr: str) -> Verdict:
-    for frag in sorted(set(_PREFIX_RE.findall(src))):
+    prefixes, suffixes = _family_fragments(src)
+    for frag in prefixes:
         if attr.startswith(frag):
             return "nested", f"render-key-family:{frag}"
-    for frag in sorted(set(_SUFFIX_RE.findall(src))):
+    for frag in suffixes:
         if attr.endswith(frag) and attr != frag:
             return "nested", f"render-key-family:{frag}"
     return None
@@ -451,9 +460,7 @@ def self_test() -> int:
         print(f"  [{'PASS' if ok else 'FAIL'}] {label}: {got} (expected {want_shape} / {want_proof_prefix}*)")
 
     def reset() -> None:
-        RE._render_reach_source.cache_clear()
-        RE._own_source.cache_clear()
-        RE.render_reads_attr.cache_clear()
+        RE.reset_caches()
 
     slots = [("heading", json.dumps(["headline", "title"]), "sgs/heading"), ("button", "[]", "sgs/button")]
     demo, bare, tab = "sgs/demo", "sgs/bare", "sgs/tab"

@@ -697,11 +697,21 @@ def _block_render_text(block_dir: Path) -> str:
 # the files as they are then.
 _PHP_TEXT_MEMO: dict = {}
 _PHP_SCAN_MEMO: dict = {}
+_PHP_ISFILE_MEMO: dict = {}
 
 
 def _reset_php_scan_memo() -> None:
     _PHP_TEXT_MEMO.clear()
     _PHP_SCAN_MEMO.clear()
+    _PHP_ISFILE_MEMO.clear()
+
+
+def _is_file_once(path: Path) -> bool:
+    """path.is_file(), asked once per run per path."""
+    key = str(path)
+    if key not in _PHP_ISFILE_MEMO:
+        _PHP_ISFILE_MEMO[key] = path.is_file()
+    return _PHP_ISFILE_MEMO[key]
 
 
 def _php_text_once(path: Path) -> str:
@@ -739,7 +749,7 @@ def _render_tier_attrs_for_block(
     per tier.
     """
     found = _scan_once(scan, render_path)
-    if not render_path.is_file():
+    if not _is_file_once(render_path):
         return found
     own_files = [render_path] + _block_sibling_php(render_path.parent)
     queue = []
@@ -759,7 +769,7 @@ def _render_tier_attrs_for_block(
         seen.add(name)
         include_path = _INCLUDES_DIR / name
         found |= _scan_once(scan, include_path)
-        if not include_path.is_file():
+        if not _is_file_once(include_path):
             continue
         try:
             include_text = _php_text_once(include_path)
@@ -1208,7 +1218,7 @@ def _index_sgs_block_files(
 
     # What each block's own source declares and block.json does not (dbschema/block_source.py): a setting's allowed values and
     # an array setting's item fields. A reader that cannot run stops the seed rather than writing a half-read database.
-    _block_source = BlockSource.read(blocks_dir.parent.parent)
+    _block_source = _take_block_source(blocks_dir.parent.parent)
     _source_gaps: list[tuple[str, str, str, str]] = []
 
     for block_dir in sorted(blocks_dir.iterdir()):
@@ -3869,6 +3879,25 @@ def _timed(timings: list, label: str, fn, *args, **kwargs):
         timings.append((label, time.perf_counter() - began))
 
 
+_BLOCK_SOURCE_RUN: dict = {}
+
+
+def _start_block_source(plugin_dir: Path) -> None:
+    """Starts the block-source readers at the top of Stage 1; they only read source files, so they overlap the work
+    before and at the start of block indexing."""
+    from concurrent.futures import ThreadPoolExecutor  # noqa: PLC0415
+
+    pool = ThreadPoolExecutor(max_workers=1)
+    _BLOCK_SOURCE_RUN[plugin_dir] = pool.submit(BlockSource.read, plugin_dir)
+    pool.shutdown(wait=False)
+
+
+def _take_block_source(plugin_dir: Path) -> BlockSource:
+    """The early read of ``plugin_dir`` when one was started (its BlockSourceError raises here), else a read now."""
+    early = _BLOCK_SOURCE_RUN.pop(plugin_dir, None)
+    return early.result() if early is not None else BlockSource.read(plugin_dir)
+
+
 def stage_1_sgs_codebase_scan(conn: sqlite3.Connection, dry_run: bool = False) -> dict:
     """Stage 1, run a second time when the first left the database unconverged.
 
@@ -3911,6 +3940,7 @@ def _stage_1_once(conn: sqlite3.Connection, dry_run: bool = False) -> dict:
     c = conn.cursor()
     timings: list = []
     if not dry_run:
+        _start_block_source(blocks_dir.parent.parent)
         _timed(timings, "prewarm source files", _prewarm_source_files, blocks_dir.parent.parent)
         _start_content_role_detectors()
         _start_component_scan()
