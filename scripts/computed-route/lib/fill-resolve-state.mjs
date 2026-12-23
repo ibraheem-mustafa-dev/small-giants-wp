@@ -590,7 +590,13 @@ export function planSpacing( st, rec ) {
 		} );
 		const held = holder && st.reads.widths[ w ]?.[ holder.id ];
 		const gapPaints = ( prop ) => ( held && ! held.missing ? gapPaintsNothing( prop, held.styles || {}, held ) : null );
-		const ownership = spacingOwnership( rects, { unmeasured, gapPaints, declared: ( holder && st.reads.declared?.[ w ]?.[ holder.id ] ) || null } );
+		const { shared, boxes } = gapItems( measured, rects, held );
+		const ownership = spacingOwnership( boxes, { unmeasured, gapPaints, declared: ( holder && st.reads.declared?.[ w ]?.[ holder.id ] ) || null } );
+		// Spaces inside one item are the children's own; the holder keeps the gap the draft states on it (lib/fill-gap-items.mjs).
+		if ( shared ) {
+			ownership.owner = 'none' === ownership.owner ? 'none' : 'children';
+			ownership.decisions = ownership.decisions.map( ( d ) => ( { ...d, owner: 'children', inside: 'item' } ) );
+		}
 		if ( 'unknown' === ownership.owner || ownership.decisions.length ) {
 			st.out.spacing.push( { node: refOf( st.flat[ rec.index ] ), index: rec.index, width: w, owner: ownership.owner, count: ownership.count, decisions: ownership.decisions } );
 		}
@@ -601,7 +607,8 @@ export function planSpacing( st, rec ) {
 			const px = ( v ) => ( /^-?[\d.]+px$/.test( String( v ?? '' ).trim() ) ? parseFloat( v ) : null );
 			const own = measured.map( ( c ) => {
 				const styles = st.reads.widths[ w ]?.[ `${ c }:` ]?.styles;
-				return styles ? { top: px( styles[ 'margin-top' ] ), bottom: px( styles[ 'margin-bottom' ] ) } : null;
+				const bottom = styles ? px( styles[ 'margin-bottom' ] ) : null;
+				return styles ? { top: px( styles[ 'margin-top' ] ), bottom: null === bottom ? null : bottom + ( shared ? innerGap( { st, rec, child: c, held, holderId: holder?.id, width: w } ) : 0 ) } : null;
 			} );
 			carriedGaps( rects, own, ! /flex$|grid$/.test( String( held?.layoutDisplay ?? 'block' ) ) && ! cloneAddsMargins( st.calFor( rec.name, rec ), holder?.slot ?? '', w ) ).forEach( ( { at, bottom } ) => {
 				const per = st.carried.get( measured[ at ] ) || {};
@@ -609,7 +616,7 @@ export function planSpacing( st, rec ) {
 				st.carried.set( measured[ at ], per );
 			} );
 		}
-		for ( const d of ownership.decisions ) {
+		for ( const d of ownership.decisions.filter( ( x ) => ! x.inside ) ) {
 			const gaps = st.gapSet.get( `${ rec.index }|${ d.prop }` ) || {};
 			gaps[ w ] = d.value;
 			st.gapSet.set( `${ rec.index }|${ d.prop }`, gaps );

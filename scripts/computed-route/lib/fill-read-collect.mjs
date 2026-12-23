@@ -754,6 +754,36 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 			out[ j.id ].layoutRect = { x: Math.round( r.x * 1000 ) / 1000, y: Math.round( ( r.y + window.scrollY ) * 1000 ) / 1000, w: Math.round( r.width * 1000 ) / 1000, h: Math.round( r.height * 1000 ) / 1000 };
 		}
 	}
+	// The items each read element's layout separates (`layoutItemOf`: { node index: { item, self, box, by } }): which direct in-flow
+	// item of the flex or grid box laying the element out (paint.mjs::layoutElement) every other node's root stands in, whether it is
+	// that item itself, the item's box (transforms off, page coordinates), and the read elements whose layout holds the root directly
+	// (`by`). A gap separates items, never the blocks inside one (lib/fill-gap-items.mjs).
+	const { layoutElement: layoutOf } = new Function( `${ paintSrc }; return { layoutElement };` )();
+	const upFrom = ( e ) => {
+		let up = e.parentElement;
+		while ( up && 'contents' === getComputedStyle( up ).display ) {
+			up = up.parentElement;
+		}
+		return up;
+	};
+	const hosts = new Map();
+	for ( const j of jobs.filter( ( x ) => out[ x.id ] && ! out[ x.id ].missing ) ) {
+		const el = resolve( j.finder );
+		const host = el ? layoutOf( el ) : null;
+		host && /(^|-)(flex|grid)$/.test( getComputedStyle( host ).display ) && hosts.set( host, [ ...( hosts.get( host ) ?? [] ), j ] );
+	}
+	const items = new Map();
+	for ( const r of jobs.filter( ( x ) => x.root && out[ x.id ] && ! out[ x.id ].missing ) ) {
+		const el = resolve( r.finder );
+		const by = el ? ( hosts.get( upFrom( el ) ) ?? [] ).map( ( j ) => j.id ) : [];
+		for ( let item = el; item; item = upFrom( item ) ) {
+			for ( const j of ( hosts.get( upFrom( item ) ) ?? [] ).filter( ( x ) => x.owner !== r.owner ) ) {
+				items.has( item ) || items.set( item, items.size );
+				const b = item.getBoundingClientRect();
+				( out[ j.id ].layoutItemOf ??= {} )[ r.owner ] = { item: items.get( item ), self: item === el, by, box: { x: Math.round( b.x * 1000 ) / 1000, y: Math.round( ( b.y + window.scrollY ) * 1000 ) / 1000, w: Math.round( b.width * 1000 ) / 1000, h: Math.round( b.height * 1000 ) / 1000 } };
+			}
+		}
+	}
 	flat.remove();
 	document.documentElement.getBoundingClientRect();
 	calm.remove();

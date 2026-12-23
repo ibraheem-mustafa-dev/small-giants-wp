@@ -110,9 +110,16 @@ export function guardRound( base, report, tree, lastWrites, blocked, calFor, tri
 	const under = ( ref, root ) => ref === root || ( anc.get( ref ) || [] ).includes( root );
 	const changed = [];
 	// Settle last round's trials first: the walk just taken is their verdict.
-	for ( const [ ref, t ] of [ ...trials ].filter( ( [ , x ] ) => x.setting ) ) {
-		const still = bad.filter( ( r ) => under( r.ref, ref ) );
-		if ( ! still.length ) {
+	// Two nodes' trials can hold one setting (a banner's gap, blamed for its picture and for its text). Undoing it is proven right as
+	// soon as one node's regression clears, so the proven trials settle first and no other trial puts that setting back.
+	const nameOf = ( s ) => `${ s.ref }|${ s.attr }`;
+	const verdicts = [ ...trials ].filter( ( [ , x ] ) => x.setting ).map( ( [ ref, t ] ) => ( { t, clear: ! bad.some( ( r ) => under( r.ref, ref ) ) } ) );
+	const proven = new Set( verdicts.filter( ( v ) => v.clear ).map( ( v ) => nameOf( v.t.setting ) ) );
+	for ( const { t, clear } of verdicts.sort( ( a, b ) => b.clear - a.clear ) ) {
+		if ( ! clear && proven.has( nameOf( t.setting ) ) ) {
+			t.tried.add( nameOf( t.setting ) );
+			t.setting = null;
+		} else if ( clear ) {
 			confirm( t.setting, t.rows, blocked, 'proven: undoing it alone cleared the regression' );
 			changed.push( ...t.setting.writes );
 			t.tried.add( `${ t.setting.ref }|${ t.setting.attr }` );
