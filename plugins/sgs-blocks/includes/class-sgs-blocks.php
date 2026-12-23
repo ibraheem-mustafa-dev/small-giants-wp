@@ -198,6 +198,8 @@ final class SGS_Blocks {
 		// Stripe.js on the basket waits for the shopper's first interaction (site switch, off by default).
 		require_once SGS_BLOCKS_PATH . 'includes/woocommerce/basket-stripe-hold.php';
 		require_once SGS_BLOCKS_PATH . 'includes/woocommerce/checkout-delivery-cards.php';
+		// The price filter's list of tax classes, read as strings on WooCommerce below 11.3.0.
+		require_once SGS_BLOCKS_PATH . 'includes/woocommerce/price-filter-tax-classes.php';
 
 		// Product Collection "Minimum card width" -- `woocommerce/product-collection`
 		// only. Adds the per-device `sgsCardMinWidth` length as an auto-fill grid rule.

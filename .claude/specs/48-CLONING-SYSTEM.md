@@ -2309,7 +2309,7 @@ Run in order on a new client site, by an agent. Commands run over SSH as `ssh hd
    - store country: `wp option update woocommerce_default_country GB` (check the client's region);
    - pages: `wp wc tool run install_pages --user=Claude` (check), then the page options in FR-48-55 step 6;
    - shipping: one UK zone with the client's rates, via `wp wc shipping_zone create --name="UK" --user=Claude` and `wp wc shipping_zone_method create <zone> --method_id=flat_rate --user=Claude` (check);
-   - tax: `wp option update woocommerce_calc_taxes yes` and `woocommerce_prices_include_tax yes` for UK VAT-inclusive pricing (check with the client);
+   - tax: `wp option update woocommerce_calc_taxes yes` and `woocommerce_prices_include_tax yes` for UK VAT-inclusive pricing, with `woocommerce_tax_display_shop incl` and `woocommerce_tax_display_cart incl` so the prices are shown as entered (a trade-only shop may show them without VAT; check with the client);
    - test payments: `wp option update woocommerce_cod_settings '{"enabled":"yes"}' --format=json` or the payment plugin's test mode (check).
 5. **Snapshot.** `python plugins/sgs-blocks/scripts/push-theme-snapshot.py --client <client> --target <ssh user@host, e.g. u945238940@141.136.39.73> --target-domain <host> --dry-run`, then `--yes` (`--target` is the SSH host, not the `TARGETS` key).
 6. **Site email.** `python plugins/sgs-blocks/scripts/provision-site-mail.py --target <key> --smtp-user <mailbox> --secret-key <KEY> --from-email <address> --from-name "<name>" --alert-email <address> --test-to <address>`, then `--check` exits 0. On a test site holding a real client's details, add `--redirect-all-to <address>`.

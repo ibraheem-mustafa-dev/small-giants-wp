@@ -1197,6 +1197,8 @@ SGS-BEM: `.sgs-cart` root + `__icon` / `__count` + `--empty` modifier.
 
 The blocks below form the WooCommerce commerce layer. They are production blocks — not experimental. All integrate with the SGS design-token system and WC REST API/Store API.
 
+**Price filter and tax display.** WooCommerce below 11.3.0 answers every `min_price` or `max_price` address with a server error on a shop that enters prices one way and shows them the other with regard to tax: `$wpdb->get_col()` hands the Standard tax class (an empty string) back as null. `includes/woocommerce/price-filter-tax-classes.php::sgs_prime_price_filter_tax_classes` puts the list in WooCommerce's object cache as strings before its price clauses run. Nothing in the database is wrong or needs repair; updating WooCommerce to 11.3.0 or later fixes it too. Test: `tests/php/PriceFilterTaxClassesTest.php`.
+
 ### sgs/choice-flow and sgs/choice-flow-question
 
 - **Add to basket closes the pop-up.** When the flow sits in a pop-up, Add to basket closes it after the line is added (`src/blocks/choice-flow/flow-modal.js::closeEnclosingModal`).
