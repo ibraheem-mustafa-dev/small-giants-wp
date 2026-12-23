@@ -8,6 +8,7 @@
 import {
 	announce,
 	anchorKey,
+	batchOffer,
 	formatCount,
 	readBatches,
 	rememberAnchor,
@@ -161,8 +162,8 @@ function sync() {
 	const next = scope.querySelector( NEXT_LINK );
 	const loaded = items().length;
 	const total = readTotal( scope );
-	const more = total ? loaded < total : !! next;
 	const batches = readBatches( window.location.href );
+	const { more, pages } = batchOffer( { loaded, total, batches, max: settings.maxBatches, hasNext: !! next } );
 	const showBox = loaded > 0 && ( more || ( batches > 1 && total > 0 ) );
 	const existing = scope.querySelector( '.' + ROOT_CLASS );
 	const state = loaded + '/' + total + '/' + ( more ? 1 : 0 );
@@ -176,11 +177,11 @@ function sync() {
 	if ( nav ) {
 		const numbers = nav.querySelector( NUMBERS );
 		const nextBlock = nav.querySelector( NEXT );
-		if ( numbers && ! numbers.hidden ) {
-			numbers.hidden = true;
+		if ( numbers && numbers.hidden === pages ) {
+			numbers.hidden = ! pages;
 		}
-		if ( nextBlock && ! nextBlock.hidden ) {
-			nextBlock.hidden = true;
+		if ( nextBlock && nextBlock.hidden === pages ) {
+			nextBlock.hidden = ! pages;
 		}
 	}
 	const keep = existing && ( existing.dataset.state === state || busy );

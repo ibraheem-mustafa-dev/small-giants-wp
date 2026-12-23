@@ -21,6 +21,18 @@ namespace SGS\Theme;
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * Whether this request is a shop archive surface (the shop or any product taxonomy's page: category, tag, brand or
+ * attribute), the one place the shop filter script is enqueued and the server prints the filter button, panel header
+ * and `is-enhanced` class. Known during template render, before `wp_enqueue_scripts` runs.
+ *
+ * @return bool
+ */
+function is_shop_filters_surface(): bool {
+	return function_exists( 'is_shop' ) &&
+		( is_shop() || is_post_type_archive( 'product' ) || is_product_taxonomy() );
+}
+
+/**
  * Whether this request prints the shop filter panel.
  *
  * @return bool

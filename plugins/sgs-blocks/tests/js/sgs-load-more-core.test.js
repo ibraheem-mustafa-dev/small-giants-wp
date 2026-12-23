@@ -10,6 +10,7 @@ import {
 	anchorKey,
 	rememberAnchor,
 	restoreAnchor,
+	batchOffer,
 } from '../../assets/js/sgs-load-more-core.js';
 
 const BASE = 'https://example.test/shop/';
@@ -106,5 +107,22 @@ describe( 'anchors', () => {
 		};
 		expect( () => rememberAnchor( bad, 'k', 1, 1 ) ).not.toThrow();
 		expect( restoreAnchor( bad, 'k' ) ).toBeNull();
+	} );
+} );
+
+describe( 'batchOffer', () => {
+	it( 'offers the button while the server serves another batch', () => {
+		expect( batchOffer( { loaded: 60, total: 500, batches: 1, max: 3 } ) ).toEqual( { more: true, pages: false } );
+	} );
+	it( 'offers the numbered pages once no batch is left and products remain', () => {
+		expect( batchOffer( { loaded: 180, total: 500, batches: 3, max: 3 } ) ).toEqual( { more: false, pages: true } );
+		expect( batchOffer( { loaded: 200, total: 201, batches: 1, max: 1 } ) ).toEqual( { more: false, pages: true } );
+	} );
+	it( 'offers neither when everything is shown', () => {
+		expect( batchOffer( { loaded: 16, total: 16, batches: 1, max: 3 } ) ).toEqual( { more: false, pages: false } );
+	} );
+	it( 'follows the next-page link when the total is unknown', () => {
+		expect( batchOffer( { loaded: 24, total: 0, batches: 1, max: 8, hasNext: true } ) ).toEqual( { more: true, pages: false } );
+		expect( batchOffer( { loaded: 24, total: 0, batches: 1, max: 8, hasNext: false } ) ).toEqual( { more: false, pages: false } );
 	} );
 } );

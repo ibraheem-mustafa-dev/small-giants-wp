@@ -83,7 +83,9 @@ add_filter( 'woocommerce_default_catalog_orderby_options', __NAMESPACE__ . '\app
 
 /**
  * The result count in `sgs_shop_count_label`'s wording ("16 frames"). The
- * number is the loop's total, or the last number WooCommerce printed.
+ * number is the loop's total, or the last number WooCommerce printed. An empty
+ * shop, brand or category list, for which WooCommerce prints no line, is
+ * counted too ("0 frames").
  *
  * @param string $html Rendered woocommerce/product-results-count block.
  * @return string
@@ -99,7 +101,13 @@ function apply_shop_count_label( string $html ): string {
 	}
 	$single = trim( (string) shop_block_setting( 'sgs_shop_count_label_single', '' ) );
 	$label  = sprintf( 1 === $total && false !== strpos( $single, '%d' ) ? $single : $plural, $total );
-	$result = preg_replace( '#(<p\b[^>]*>).*?(</p>)#s', '${1}' . esc_html( $label ) . '${2}', $html, 1 );
+	if ( preg_match( '#<p\b#', $html ) ) {
+		$result = preg_replace( '#(<p\b[^>]*>).*?(</p>)#s', '${1}' . esc_html( $label ) . '${2}', $html, 1 );
+	} elseif ( 0 === $total && function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() ) ) {
+		$result = preg_replace( '#</div>\s*$#', '<p class="woocommerce-result-count">' . esc_html( $label ) . '</p></div>', $html, 1 );
+	} else {
+		return $html;
+	}
 	return is_string( $result ) ? $result : $html;
 }
 add_filter( 'render_block_woocommerce/product-results-count', __NAMESPACE__ . '\apply_shop_count_label' );

@@ -40,6 +40,19 @@ namespace {
 	function get_theme_mod( $name, $default = false ) {
 		return array_key_exists( $name, $GLOBALS['t_mods'] ) ? $GLOBALS['t_mods'][ $name ] : $default;
 	}
+	function esc_html( $v ) {
+		return htmlspecialchars( (string) $v, ENT_QUOTES );
+	}
+	/** The loop total and the page kind the count line is read against. */
+	function wc_get_loop_prop( $name ) {
+		return 'total' === $name ? ( $GLOBALS['t_total'] ?? 0 ) : null;
+	}
+	function is_shop() {
+		return ! empty( $GLOBALS['t_shop'] );
+	}
+	function is_product_taxonomy() {
+		return false;
+	}
 	function sanitize_hex_color( $c ) {
 		return preg_match( '/^#[0-9a-f]{6}$/i', (string) $c ) ? $c : null;
 	}
@@ -74,6 +87,7 @@ namespace SGS\Theme {
 	$argv = $_SERVER['argv'] ?? array();
 	if ( isset( $argv[1] ) && '--print' === $argv[1] ) {
 		// The plugin's own builders, loaded the way its unit tests load them.
+		require_once dirname( $theme, 2 ) . '/plugins/sgs-blocks/includes/helpers-close-icon.php';
 		require_once dirname( $theme, 2 ) . '/plugins/sgs-blocks/includes/woocommerce/shop-settings/css.php';
 		echo \SGS\Blocks\sgs_shop_set_css( (string) ( $argv[2] ?? '' ), json_decode( $argv[3] ?? '{}', true ), 'sgs-shop-set-test' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI test output.
 		exit( 0 );
@@ -138,6 +152,21 @@ namespace SGS\Theme {
 	$same( "price|Cheapest\ndate|Newest", $read( array( 'sgs_shop_sort_menu' => 'old|Old' ), array( 'sgs_shop_sort_menu' => "price|Cheapest\ndate|Newest" ), static fn() => shop_block_setting( 'sgs_shop_sort_menu', '' ) ), 'the sort menu lines come from the block' );
 	$same( '', $read( array( 'sgs_shop_sort_menu' => 'old|Old' ), array(), static fn() => shop_block_setting( 'sgs_shop_sort_menu', '' ) ), 'with no block menu the default is returned, never a saved theme mod' );
 	$same( 'x', $read( array(), array(), static fn() => shop_block_setting( 'sgs_shop_clear_label', 'x' ) ), 'the default passed in is what an unset setting returns' );
+
+	// The result count line, as WooCommerce's block prints it: a line for a list with products, an empty wrapper for none.
+	$line  = static function ( int $total, bool $shop, array $block ): string {
+		$GLOBALS['t_total'] = $total;
+		$GLOBALS['t_shop']  = $shop;
+		$GLOBALS['t_block'] = $block;
+		$html               = '<div class="wc-block-product-results-count" data-wp-router-region="x">' . ( $total ? '<p class="woocommerce-result-count">Showing all ' . $total . ' results</p>' : '' ) . '</div>';
+		return trim( wp_strip_all_tags( apply_shop_count_label( $html ) ) );
+	};
+	$words = array( 'sgs_shop_count_label' => '%d frames', 'sgs_shop_count_label_single' => '%d frame' );
+	$same( '0 frames', $line( 0, true, $words ), 'an empty list is counted in the draft\'s words' );
+	$same( '1 frame', $line( 1, true, $words ), 'one product takes the one-product words' );
+	$same( '40 frames', $line( 40, true, $words ), 'many products take the plural words' );
+	$same( '', $line( 0, false, $words ), 'a page that is not the shop or a product list gains no line' );
+	$same( '', $line( 0, true, array() ), 'a site with no count words keeps WooCommerce\'s empty line' );
 
 	// 4. The stylesheet reads the properties the blocks print, with its own fallbacks, and keeps upright cards under the body classes.
 	$css = (string) file_get_contents( $theme . '/assets/css/woocommerce.css' );

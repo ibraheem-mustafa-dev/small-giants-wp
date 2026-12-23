@@ -41,6 +41,24 @@ export function readBatches( url, base ) {
 }
 
 /**
+ * What a list shown in batches offers next: the button while another batch can be asked for, the numbered pages once
+ * the server serves no more batches and products remain (they would be unreachable without the page links).
+ *
+ * @param {Object}  list         The list on screen.
+ * @param {number}  list.loaded  Products shown.
+ * @param {number}  list.total   Products in the list, 0 when unknown.
+ * @param {number}  list.batches Batches asked for.
+ * @param {number}  list.max     Most batches the server serves.
+ * @param {boolean} list.hasNext Whether there is a next-page link, used when the total is unknown.
+ * @return {{more: boolean, pages: boolean}} Offer the button; offer the numbered pages.
+ */
+export function batchOffer( { loaded, total, batches, max, hasNext } ) {
+	const left = total ? loaded < total : hasNext;
+	const more = left && ! ( batches >= max );
+	return { more, pages: left && ! more };
+}
+
+/**
  * Fill a "Showing %1$d of %2$d products" template.
  *
  * @param {string} template Template with %1$d (loaded) and %2$d (total).

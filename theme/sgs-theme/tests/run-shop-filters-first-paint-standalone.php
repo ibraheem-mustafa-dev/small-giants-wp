@@ -11,6 +11,7 @@
 namespace {
 	define( 'ABSPATH', __DIR__ );
 	$GLOBALS['t_shop']       = false;
+	$GLOBALS['t_taxonomy']   = false;
 	$GLOBALS['t_printed']    = '';
 	$GLOBALS['t_inline_css'] = '';
 	function add_action( ...$a ) {}
@@ -21,8 +22,8 @@ namespace {
 	function is_post_type_archive( $t ) {
 		return false;
 	}
-	function is_tax( $t ) {
-		return false;
+	function is_product_taxonomy() {
+		return $GLOBALS['t_taxonomy'];
 	}
 	function wp_script_is( $h, $s ) {
 		return false; // Scripts are not enqueued yet while the template renders.
@@ -61,9 +62,6 @@ namespace {
 }
 
 namespace SGS\Theme {
-	function is_shop_filters_surface(): bool {
-		return function_exists( 'is_shop' ) && ( \is_shop() || \is_post_type_archive( 'product' ) || \is_tax( 'product_cat' ) || \is_tax( 'product_tag' ) );
-	}
 	require dirname( __DIR__ ) . '/inc/shop-filters-first-paint.php';
 
 	$pass  = 0;
@@ -78,6 +76,9 @@ namespace SGS\Theme {
 	$check( shop_filters_first_paint_active(), 'active on a shop page with the filter template while the script is not yet enqueued' );
 	$GLOBALS['t_shop'] = false;
 	$check( ! shop_filters_first_paint_active(), 'not active off the shop surface' );
+	$GLOBALS['t_taxonomy'] = true;
+	$check( is_shop_filters_surface() && shop_filters_first_paint_active(), "a product taxonomy's page (a brand's, say) is a shop surface" );
+	$GLOBALS['t_taxonomy'] = false;
 	$GLOBALS['t_shop']                       = true;
 	$GLOBALS['_wp_current_template_content'] = '<p>no filters</p>';
 	$check( ! shop_filters_first_paint_active(), 'not active when the template has no filter panel' );
