@@ -7,8 +7,7 @@ previews either. A render path that treats the value as a palette NAME drops a c
 silently: `sanitize_html_class( '#123456' )` returns `123456`, which becomes
 `var(--wp--preset--color--123456)` (a variable that does not exist), and
 `sgs_resolve_palette_hex()` returns '' for anything that is not a slug, so the WCAG foreground
-maths never runs. Nothing else detects this (census-colour-paint-route.py counts which helper
-paints, not whether a custom value survives).
+maths never runs. Nothing else detects this.
 
 Two checks:
 

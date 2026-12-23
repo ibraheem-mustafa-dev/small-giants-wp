@@ -5,7 +5,7 @@ WHY THIS EXISTS (2026-07-17). The pipeline's existing hardcode gate
 render.php/style.css — it has never looked at the THEME's hand-authored CSS.
 That hole let `.wp-block-heading { letter-spacing: -0.01em; }` ship into
 `core-blocks-critical.css`: an arbitrary magic number with no token basis,
-found via `extract-css-diff.js` to be tightening EVERY client's headings and
+tightening EVERY client's headings and
 making clones drift from their reference sites (reference sites render
 headings at `normal`). See the removal note left in `core-blocks-critical.css`
 directly above the `/* ─── HEADINGS ─── */` block.

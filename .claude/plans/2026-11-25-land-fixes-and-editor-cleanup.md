@@ -10,7 +10,13 @@ created: 2026-11-25
 
 - **2026-12-23.** Account and sign-in are closed. Header, menu, drawer and basket fixes are being joined (`2026-12-22-header-fixes.md`). The other groups hold 170 open items in `.claude/reports/open-register.json`; none is compared with its draft since the 22 December reclone. Nothing from the header set is deployed.
 - **Next step:** join the header builds, one framework DB reseed and plugin build, reclone every page of all three clones with the walk, read the results, then measure group by group.
-- **Needed from Bean:** review each group after it is recloned; the items under "For Bean".
+- **Needed from Bean:** review each group after it is recloned; the items under "For Bean"; a yes to put the coupon fix on the live shop; approval of the new causes for all three sites (`E:/sgs-tmp/r8/list/new-causes.md`, checked by a second agent, none built).
+
+## Beside the page groups
+
+- **Coupon codes are public on the live shop.** `/sgs-blocks/v1/posts` listed any post type to any visitor. Fixed in `5641a130d`, and alone on the live shop's own version in `a9f37e9e5` (`E:/sgs-tmp/wt-hotfix`, based on `d036c33bf`); proved on the 8141 copy. Waiting for Bean's yes to deploy it alone to `mamas-test`: database backup first, basket, checkout and account checked before and after, then the coupon request must return 400. Private codes should be changed.
+- **Tools clean-up (Bean approved both steps).** Step 1 is done (36 one-off tools deleted, `8377ee9dc`). `migrate-border-control.js` and the per-block content sweeps (close standard, icon list gap, connector line, gallery layout, hero fit, trust bar ticker) go once every site is swept. Step 2, after the group deploy: trim history and overlong comments (compare each file to prove only comments changed), merge overlapping checks, add a check that refuses new ones.
+- **Speed, bugs and upgrades review (Bean, 23 December).** Propose only: Bean gets one short plan with two or three approaches. Brief, reports and checked results: `E:/sgs-tmp/r9/council/` (`verified.md`).
 
 ## Order and method for the page groups (was Task 10 item 22 (e))
 

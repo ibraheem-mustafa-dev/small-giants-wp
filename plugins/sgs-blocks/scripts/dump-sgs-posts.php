@@ -2,7 +2,7 @@
 /**
  * WP-CLI read-only dump: every saved post that holds an SGS block, one JSON object per line.
  *
- * The surveys and checks that count saved instances of a block's attribute across a site (survey-commerce-saved-content.py) read
+ * The surveys and checks that count saved instances of a block's attribute across a site read
  * this file instead of querying the database themselves, so one scanner reads a mirror's rows, a repo tree and a backup alike.
  * It reads `post_content` of every row in the posts table except revisions and auto drafts (pages, posts, `wp_template`,
  * `wp_template_part`, `wp_block`, `wp_navigation` and the plugin's own post types), and writes nothing to the database.

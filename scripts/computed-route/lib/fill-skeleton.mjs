@@ -61,6 +61,10 @@ export const REVEAL_IMAGE_SLOT = '>reveal-image';
 // of item n, read as a target of its own for whether it is drawn at each width, folded into the item's own hiding rule before anything is
 // resolved (lib/fill-item-gate.mjs). No setting is calibrated at it.
 export const ITEM_SLOT = '>item:';
+// The slot name of one item of a list whose items hold their own text colours (`draftItemTexts`: { <item number>: finder }): the
+// draft element of item n, read as a target of its own at rest and on hover, taken off the reads before anything is resolved and
+// compared with the list's hover colour once that is settled (lib/fill-item-hover.mjs). No setting is calibrated at it.
+export const ITEM_TEXT_SLOT = '>item-text:';
 
 // The attribute Fill puts on a node's draft element while its slots resolve (scopeSelector names it).
 export const SCOPE_ATTR = 'data-fill-scope';
@@ -172,6 +176,7 @@ export function skeletonNodes( tree ) {
 				const reveal = node.draftSlotReveals?.[ slot ] ?? node.draftReveal;
 				rec.targets.push( { id: `${ index }:${ slot }`, index, slot, finder, scoped: true, state: node.draftSlotStates?.[ slot ] ?? null, ...( node.draftSlotGlyphs?.[ slot ] ? { glyph: true } : {} ), ...( reveal ? { reveal } : {} ) } );
 			}
+			Object.entries( node.draftItemTexts || {} ).forEach( ( [ n, finder ] ) => rec.targets.push( { id: `${ index }:${ ITEM_TEXT_SLOT }${ n }`, index, slot: `${ ITEM_TEXT_SLOT }${ n }`, finder, scoped: true, state: null, ...( node.draftReveal ? { reveal: node.draftReveal } : {} ) } ) );
 			// The wrappers the block dissolved (`draftBandWrappers`): read only as evidence of the content band's width
 			// (lib/fill-band.mjs), at a slot name no setting is calibrated at.
 			( Array.isArray( node.draftBandWrappers ) ? node.draftBandWrappers : [] ).forEach( ( finder, i ) => rec.targets.push( { id: `${ index }:${ BAND_WRAPPER_SLOT }${ i }`, index, slot: `${ BAND_WRAPPER_SLOT }${ i }`, finder, scoped: true, state: null } ) );
@@ -405,6 +410,11 @@ export function skeletonProblems( tree ) {
 		if ( undefined !== node.draftLayers && ( ! node.draftLayers || 'object' !== typeof node.draftLayers || Array.isArray( node.draftLayers ) || Object.entries( node.draftLayers ).some( ( [ p, copies ] ) => ! node.draftSlots?.[ p ] || ! /::(before|after)$/.test( p ) || ! Array.isArray( copies ) || copies.some( ( f ) => 'tpl' !== finderKind( f ) ) ) ) ) {
 			problems.push( `${ label } draftLayers must map draftSlots paths that each end in a pseudo layer to lists of tpl finders` );
 		}
+		if ( undefined !== node.draftItemTexts ) {
+			const list = node.draftItemTexts && 'object' === typeof node.draftItemTexts && ! Array.isArray( node.draftItemTexts ) ? Object.entries( node.draftItemTexts ) : [];
+			( undefined === node.draftRef || ! list.length || list.some( ( [ n, finder ] ) => ! /^[1-9]\d*$/.test( n ) || finderProblem( finder ) ) )
+				&& problems.push( `${ label } draftItemTexts must map item numbers to finders on a node with a draftRef` );
+		}
 		// A strip's items: the block's item part (a class path) and, for an item that is one wording of its label, the widths that wording is drawn at.
 		if ( undefined !== node.draftItems ) {
 			const di = node.draftItems;
@@ -448,7 +458,7 @@ export function skeletonProblems( tree ) {
 
 // `draftFingerprint` ({ tag, cls, styleHash }) is the skeleton writer's record of the draft element a tpl finder names;
 // Fill moves it into the surface's origin map (originMap) and strips it with the other draft keys.
-const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftSlotGlyphs', 'draftBandWrappers', 'draftSpaceAfter', 'draftHostWrappers', 'draftStage', 'draftFormBody', 'draftFormInset', 'draftAbsorbed', 'draftSharedBox', 'draftFilter', 'draftUnrendered', 'draftOverlay', 'draftLinkRoot', 'draftSlotWrappers', 'draftRootApart', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftItems', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
+const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftSlotGlyphs', 'draftBandWrappers', 'draftSpaceAfter', 'draftHostWrappers', 'draftStage', 'draftFormBody', 'draftFormInset', 'draftAbsorbed', 'draftSharedBox', 'draftFilter', 'draftUnrendered', 'draftOverlay', 'draftLinkRoot', 'draftSlotWrappers', 'draftRootApart', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftItems', 'draftItemTexts', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
 // The draft element holding a block's items (lib/part-derive.mjs): a draft key too, dropped from the tree Fill writes.
 const ITEM_HOLDER_KEY = 'draftItemHolder';
 

@@ -497,6 +497,7 @@ $sgs_ilist_text_hover_resolved  = sgs_resolve_text_colour_or_gradient(
 	(string) ( $attributes['textColourHover'] ?? '' ),
 	(string) ( $attributes['textColourHoverGradient'] ?? '' )
 );
+$sgs_ilist_text_has_gradient    = false !== strpos( $sgs_ilist_text_normal_resolved . $sgs_ilist_text_hover_resolved, 'gradient(' );
 $sgs_ilist_text_normal_decl     = sgs_text_colour_decl( $sgs_ilist_text_normal_resolved );
 $sgs_ilist_text_hover_decl      = sgs_text_colour_decl( $sgs_ilist_text_hover_resolved );
 if ( '' !== $sgs_ilist_text_normal_decl || '' !== $sgs_ilist_text_hover_decl ) {
@@ -923,6 +924,22 @@ foreach ( $resolved_items as $item ) {
 		$item_text_val = sgs_colour_value( $item_text_colour );
 		if ( '' !== $item_text_val ) {
 			$scoped_css[] = "{$item_text_sel} .sgs-icon-list__text,{$item_text_sel} .sgs-icon-list__text .sgs-icon-list__item-link{color:{$item_text_val};}";
+		}
+	}
+
+	// Per-item text hover colour, over the block-level textColourHover, on the same states and the same hover area as that
+	// one: the row where the hover shift moves the text, else the text and its link. The item is named without :where(), so
+	// these rules outrank the block-level hover rules. A block-level gradient is cleared so it cannot show through.
+	$item_text_hover = isset( $item['textColourHover'] ) && is_string( $item['textColourHover'] ) ? sgs_colour_value( trim( $item['textColourHover'] ) ) : '';
+	if ( '' !== $item_text_hover ) {
+		$item_hover_row  = "{$item_row_sel}:nth-child({$sgs_icon_list_item_idx})";
+		$item_hover_decl = 'color:' . $item_text_hover . ( $sgs_ilist_text_has_gradient ? ';background-image:none' : '' );
+		if ( $sgs_ilist_text_shift > 0 ) {
+			foreach ( array( ' .sgs-icon-list__text', ' .sgs-icon-list__text .sgs-icon-list__item-link' ) as $item_hover_suffix ) {
+				$scoped_css[] = sgs_hover_state_rules( $item_hover_row, $item_hover_decl, ':focus-within', $item_hover_suffix );
+			}
+		} else {
+			$scoped_css[] = sgs_hover_state_rules( "{$item_hover_row} .sgs-icon-list__text,{$item_hover_row} .sgs-icon-list__text .sgs-icon-list__item-link", $item_hover_decl, ':focus-visible' );
 		}
 	}
 

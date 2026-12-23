@@ -19,8 +19,8 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 2794 | repo-wide tooling (naming lint, site utilities) |
-| `plugins/sgs-blocks/scripts/` | 1093 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
+| `scripts/` | 2795 | repo-wide tooling (naming lint, site utilities) |
+| `plugins/sgs-blocks/scripts/` | 1058 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
 
@@ -121,11 +121,10 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 
 ⚠ The naming is not consistent — the same idea appears as `census-*`, `survey-*`, `audit-*`, `check-*`, `scan-*`, `probe-*` and `report-*`. Grep for the SUBJECT (colour, gradient, token, element, inline, parity), never for the verb you happen to have in mind.
 
-#### `plugins/sgs-blocks/scripts/` — 956 scripts
+#### `plugins/sgs-blocks/scripts/` — 921 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
-| `add-colour-row-hover-attrs.py` | — | Colour-row hover attributes: give every row the survey lists its `<base>Hover` attribute and manifest entry, by text edit. |
 | `adopt-media-blocks.mjs` | manifest+script-call | Stage B adoption script (Spec 49 §8.3, §14.1, §14.4). |
 | `audit-bindable-attrs.py` | manifest+npm | C15-5/C15-12 detector: which SGS block attributes are SAFE Block Bindings targets? |
 | `audit-block-file-consistency.py` | manifest+script-call | WHOLE-BLOCK CROSS-FILE CONSISTENCY CHECKER. |
@@ -164,8 +163,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `block-source-scan/settings.py` | manifest+script-call+skill+test-import | Setting reading: where each block setting paints (part, CSS properties, state, tier) |
 | `block-source-scan/values.py` | manifest+script-call+skill+test-import | Which block settings a PHP expression carries: direct `$attributes['x']` reads, |
 | `border-settings/calls.py` | script-call | Border settings, part 2: the editor side. |
-| `border-settings/fix_shapes.py` | — | Border-settings fixer: puts every block.json border attribute on the target shape (the survey.py block.json rules). |
-| `border-settings/map_hover.py` | script-call | Border settings: map a hover attribute into its block's supports.sgs.elements manifest by a text edit (no re-serialise). |
+| `border-settings/map_hover.py` | — | Border settings: map a hover attribute into its block's supports.sgs.elements manifest by a text edit (no re-serialise). |
 | `border-settings/names.py` | manifest+script-call+skill | Border settings, part 1: the names, the groups and the target-shape rules. |
 | `border-settings/narrowed_types.py` | — | Border settings: every block attribute whose type on a branch lacks a type the base ref declares (WordPress drops a saved |
 | `border-settings/render.py` | manifest+script-call+skill+test-import | Border settings, part 3: how each group is painted in PHP. |
@@ -184,7 +182,6 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `business_info/shapes.py` | script-call+skill+test-import | Shape validation: a value is kept only if it LOOKS like the field it claims to be. |
 | `business_info/vocabulary.py` | script-call+test-import | Vocabulary and shape tables for the business-details extractor. DATA only, no behaviour. |
 | `capture-tier-fixture.py` | script-call | Measure the tier-fixture page — one scoped measurement per block, three viewports. |
-| `census-colour-paint-route.py` | script-call | Census: how does each block's render.php route its COLOUR PAINT? |
 | `check-authored-text-rich.py` | manifest | : every text setting whose words the author types is rich text (Bean 2026-10-30). |
 | `check-background-panel-mount.js` | manifest+script-call | `BackgroundMediaPanel` renders the shared Background panel in place inside the caller's own `<InspectorControls group="styles">`… |
 | `check-background-part-effects.mjs` | — | (Spec 49 section 10.5). Open a page built from tests/fixtures/motion/background-part-effects.json at 1440 and 375 with a pointer, and check for every… |
@@ -416,7 +413,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `deploy_timing.py` | script-call | wall-clock time of each deploy stage, a summary table and an append-only history. |
 | `deploy_verify.py` | script-call | build-deploy.py's checks after the files land: cache purge, the theme.json and |
 | `derive-dark-palette.py` | script-call+test-import | automatic dark palette derivation (U-12 §D). |
-| `dump-sgs-posts.php` | script-call | WP-CLI read-only dump: every saved post that holds an SGS block, one JSON object per line. |
+| `dump-sgs-posts.php` | — | WP-CLI read-only dump: every saved post that holds an SGS block, one JSON object per line. |
 | `editor-crash/check-editor-loads.mjs` | script-call | drawers, mega menus, modals, forms, flows) of a LOCAL mirror in the block editor, with List View open, and fails when any block cannot render there… |
 | `editor-render-parity/check-a-editor-canvas-desync.js` | script-call | CHECK A: editor-canvas desync. |
 | `editor-render-parity/check-b-invalid-keyword.js` | script-call | CHECK B: invalid CSS keyword passthrough. |
@@ -615,17 +612,15 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `migrate-box-longhands.py` | manifest+npm+script-call | CR6: move padding, margin and corner-radius boxes off the shorthands that zero-fill unset sides. |
 | `migrate-breakpoint-bounds.py` | script-call | : rewrite whole-pixel device upper bounds to the fractional-safe form. |
 | `migrate-close-standard.py` | — | Move the close-button settings of sgs/cart and the shop filter panel onto sgs/nav-drawer's standard names (source tree). |
-| `migrate-colour-picker-to-panel.py` | — | - migrate raw <DesignTokenPicker> colour mounts in a |
 | `migrate-connector-line-style.php` | — | Live-content sweep that moves the connector line style onto `connectorLineStyle` (FP-14: the render carries no fallback, the saved content is… |
 | `migrate-core-blocks/block_parser.py` | script-call+test-import | Span-preserving WordPress block-comment parser. |
 | `migrate-core-blocks/build_register.py` | script-call | Track C register builder — read-only survey of replaceable core blocks. |
-| `migrate-core-blocks/capture-page.js` | — | Generic Track C first-paint capture: screenshots a URL at 375/768/1440 into reports/visual-diff/ and flags horizontal overflow. |
 | `migrate-core-blocks/contract.py` | manifest+script-call | Shared contract between the migration driver and pairing modules. |
 | `migrate-core-blocks/driver.py` | script-call+test-import | Track C migration driver — swaps core blocks for their SGS replacements. |
 | `migrate-core-blocks/lint-page.py` | script-call+test-import | Lint (and optionally fix) banned core blocks in a PAGE's block markup. |
 | `migrate-core-blocks/migrate-details-to-accordion.py` | — | core/details -> sgs/accordion + sgs/accordion-item (N sibling details -> 1 accordion). |
 | `migrate-core-blocks/pairings/__init__.py` | script-call |  |
-| `migrate-core-blocks/pairings/button_pairing.py` | script-call+script-call(dynamic) | core/button -> sgs/button transformer (Track C pairing module). |
+| `migrate-core-blocks/pairings/button_pairing.py` | script-call(dynamic) | core/button -> sgs/button transformer (Track C pairing module). |
 | `migrate-core-blocks/pairings/buttons_pairing.py` | script-call(dynamic) | core/buttons -> sgs/multi-button transformer (Track C pairing module). |
 | `migrate-core-blocks/pairings/column_pairing.py` | script-call(dynamic) | core/column -> sgs/container (a grid cell). Track C pairing module. |
 | `migrate-core-blocks/pairings/columns_pairing.py` | script-call(dynamic) | core/columns -> sgs/container (a grid row). Track C pairing module. |
@@ -644,20 +639,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `migrate-core-blocks/pairings/site_logo_pairing.py` | script-call(dynamic) | core/site-logo → sgs/responsive-logo transformer (Track C pairing module). |
 | `migrate-core-blocks/pairings/stack_pairing.py` | script-call(dynamic) | core/stack -> sgs/container (Track C pairing module). |
 | `migrate-core-blocks/pairings/typography_common.py` | script-call+script-call(dynamic) | Shared helpers for the core/heading + core/paragraph pairing modules. |
-| `migrate-core-blocks/probe-accordion.js` | — | Verify the migrated FAQ accordion works end-to-end: all 5 questions present, answers hidden until clicked, and clicking a header reveals its answer. |
-| `migrate-core-blocks/probe-button-equivalence.js` | — | Content-keyed button equivalence probe (rule 4a): compares each button's rendered geometry + paint between a BEFORE page (core/button) and an AFTER… |
-| `migrate-core-blocks/probe-columns-responsive.js` | — | Columns→container responsive equivalence: compares the two column cells' geometry between BEFORE (core/columns) and AFTER (sgs/container grid) at… |
-| `migrate-core-blocks/probe-cw-cause.js` | — | Prove-the-cause probe: on the minimal contentWidth:800 repro, find the sgs-container OUTER element and enumerate EXACTLY which CSS rule caps its… |
-| `migrate-core-blocks/probe-group-layout.js` | — | Group→container layout equivalence: compare the wrapper element's box + background + the inner content-band width between a BEFORE (core/group) and… |
-| `migrate-core-blocks/probe-heading-cascade.js` | — | Diagnose WHY a heading's colour/letter-spacing differs between the core and SGS renders: dump the theme's preset custom properties and enumerate… |
-| `migrate-core-blocks/probe-image-pairing.js` | — | Track C image-pairing equivalence probe — compares the rendered geometry of the three representative images on the BEFORE (core/image) and AFTER |
-| `migrate-core-blocks/probe-multibutton-margin.js` | — | Settles one question empirically: does `style.spacing.margin` actually RENDER on sgs/multi-button (which declares no spacing support, but routes… |
-| `migrate-core-blocks/probe-overflow.js` | — | Track C overflow probe — at 375px, finds every element wider than the viewport and reports its selector path + the computed properties that govern… |
-| `migrate-core-blocks/probe-page8-media.js` | — | Page-8 (homepage clone) media geometry probe — regression net for the sgs/media naked-mode max-width fix. Run before and after the deploy; the two… |
-| `migrate-core-blocks/probe-preset-gap.js` | — | Track C preset-gap probe — measures the LIVE computed font-size of the four PROBE blocks on the canary test page (id 1468, /tc-preset-gap-probe/). |
-| `migrate-core-blocks/probe-text-equivalence.js` | — | Content-keyed typography equivalence probe (rule 4a). |
 | `migrate-core-blocks/publish-pattern-pair.py` | — | Publish a BEFORE/AFTER canary page pair for a migrated pattern file. |
-| `migrate-core-blocks/upgrade-button-presets.py` | — | One-shot: upgrade already-emitted sgs/button instances to use PRESETS. |
 | `migrate-counter-number-type.py` | — | Move sgs/counter's saved native font size and line height onto the number type group in source files (patterns, build trees, fixtures). |
 | `migrate-easing-option-lists.js` | — | (Spec 38A FR-38A-54, unit M1.9). |
 | `migrate-fx-list-match.py` | script-call | Make every reader of `data-sgs-fx` match a TOKEN, not the whole attribute value (Spec 38A FR-38A-23). |
@@ -688,7 +670,6 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `migrate-motion/migrate_motion.py` | manifest+script-call | Detector for the old motion attributes (Spec 38A section 13, FR-38A-31). |
 | `migrate-motion/strip-retired-motion-attrs.py` | script-call | Strip retired motion attributes from a site's stored block content (Spec 38A M6.6). |
 | `migrate-motion/sweep-easing-vocabulary.py` | manifest | Move stored easing names to the CSS-keyword vocabulary (Bean, 2026-10-18). |
-| `migrate-motion-helpers.py` | — | retire `sgs_motion_valid_cubic_bezier` and `sgs_motion_ms` (Spec 38A FR-38A-55). |
 | `migrate-motion-part-kinds.py` | manifest+script-call | Mark the kind of every motion part in block.json (Spec 38A section 5.4, plan unit M3.6 part-kind markers). |
 | `migrate-motion-resting-shadows.py` | — | Mark every block element whose own stylesheet paints a resting box-shadow (Spec 38A FR-38A-42, the hover ring). |
 | `migrate-motion-support.py` | script-call | Declare `supports.sgs.motion: true` in every block.json that can carry the motion model (Spec 38A FR-38A-1). |
@@ -708,18 +689,9 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `migrate-tier-object.py` | manifest+npm+script-call | collapse a flat per-device attribute trio into ONE tier object. |
 | `migrate-trust-bar-ticker.php` | — | Saved-content sweep that gives every saved trust bar with no marquee of its own the overflow-only ticker, so it scrolls when its badges do not fit… |
 | `migrations/2026-06-13-testimonial-selector-fingerprint-override.py` | manifest | Migration: write multi-alias derived_selector for sgs/testimonial styling attrs. |
-| `migrations/2026-06-26-testimonial-media-role-selector.py` | manifest+script-call | Migration: set role + derived_selector for sgs/testimonial object media attrs. |
-| `migrations/2026-08-13-register-core-role-and-seed-native-wp.py` | skill | Migration: register the 'core' role + seed it onto every source='native_wp' row. |
-| `migrations/2026-08-13-role-remediation-part2-overrides.py` | skill | One-shot script: apply this session's confirmed one-off role classifications. |
+| `migrations/2026-06-26-testimonial-media-role-selector.py` | manifest | Migration: set role + derived_selector for sgs/testimonial object media attrs. |
 | `migrations/2026-08-24-drop-fossil-columns.py` | manifest+script-call | retire three provably dead columns. |
-| `migrations/2026-08-27-before-after-boxshadowcolour-css-element-fix.py` | — | Migration: relabel sgs/before-after.boxShadowColour's css_element to |
-| `migrations/2026-08-27-gradient-family-synthetic-css-property-census-fix.py` | — | Migration: correct every unreachable, synthetic `css_property` value on the |
-| `migrations/2026-08-27-product-card-background-gradient-css-property-fix.py` | — | Migration: correct sgs/product-card.backgroundColourGradient's css_property |
-| `migrations/2026-09-05-helper-function-catalogue.py` | — | per-FUNCTION rows for PHP helpers. |
-| `migrations/2026-09-07-fix-border-radius-formats.py` | — | Fix borderRadius format issues: |
-| `migrations/2026-09-07-migrate-dead-border-attrs.py` | — | Migrate style.border to typed border attributes in SGS pattern files. |
-| `migrations/2026-09-10-add-tier-shape-column.py` | manifest+script-call | add block_attributes.tier_shape. |
-| `migrations/2026-09-11-add-co-animates-opacity-column.py` | — | add |
+| `migrations/2026-09-10-add-tier-shape-column.py` | manifest | add block_attributes.tier_shape. |
 | `migrations/2026-10-13-motion-fields-tables.py` | manifest+script-call | - Spec 38A FR-38A-3 (DB clause), decision 3 option B. |
 | `migrations/2026-10-13-motion-presets-and-fx-columns.py` | manifest+script-call | - Spec 38A FR-38A-6 (DB clauses). |
 | `migrations/2026-10-20-drop-css-state-selector.py` | manifest | - Spec 48 FR-48-81, the states wave. |
@@ -783,7 +755,6 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `motion-qa/probe-motion-stacks.mjs` | script-call | Spec 38A unit M5.Z: live acceptance of stacked-effect composition (FR-38A-23, FR-38A-47, FR-38A-49, FR-38A-50) and the page-weight budget (spec… |
 | `motion-qa/probe-motion-support.mjs` | — | Editor probe: the motion support registers `sgsMotion` for blocks that declare it and for no others (Spec 38A FR-38A-1). |
 | `motion-qa/probe-parallax.mjs` | script-call | Spec 38A unit M5.7: live acceptance of the parallax effect (FR-38A-43, FR-38A-50) on a deployed site. |
-| `motion-qa/probe-reduced-motion.mjs` | script-call | Horizontal panel — reduced-motion arm probe. Spec 38 FR-38-8 / §10. |
 | `motion-qa/probe-ripple.mjs` | — | Spec 38A unit M5.9: live acceptance of the ripple effect (FR-38A-45, FR-38A-47, FR-38A-49) on a deployed site. |
 | `motion-qa/probe-row-collapse-reduced-motion.mjs` | — | Header row-collapse under `prefers-reduced-motion` (Spec 37 FR-37-40 / Spec 38 §12). |
 | `motion-qa/probe-scheduler.mjs` | manifest+script-call | Probe scheduling for `run-live-probes.mjs`: command-line options, tier and `--only` selection, and the parallel scheduler with its captured-output… |
@@ -832,8 +803,6 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `no-inline/check-no-inline.py` | manifest+npm+script-call | Anti-regression GATE for the framework-wide inline-zero win (Spec 32 FR-32-1 / |
 | `no-inline/check-stranded-guards.py` | manifest+npm | Anti-regression GATE for STRANDED inline-style guards (Spec 32). |
 | `no-inline/detect.py` | manifest+script-call | No-inline detector — the worklist generator for the framework-wide inline-zero |
-| `no-inline-land-verify.js` | script-call | For a manifest of blocks, it: |
-| `parity/extract-css-diff.js` | script-call | THE STANDARD first step for matching a clone section to its reference |
 | `pattern-classify.py` | script-call | SGS Pattern Classifier |
 | `pattern-fingerprint.py` | script-call | Compute a deterministic fingerprint for an HTML pattern + CSS bundle. |
 | `pattern-register.py` | script-call | Pattern registration orchestrator — Step 6 of /sgs-clone pipeline. 2026-05-06. |
@@ -847,11 +816,9 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `perf/measure-frame-cost.mjs` | — | Q6 (generative-background engine) — what does a frame of the WebGL folded-ribbon layer actually cost? |
 | `placement-reach.py` | manifest+npm+script-call | how far does THE PLACEMENT RULE actually reach? |
 | `playwright-fetch.js` | script-call+skill | Usage: node playwright-fetch.js <url> Writes the fully-rendered HTML to stdout. Used by sgs-update-v2.py Stage 2 Source 4 as a fallback when urllib… |
-| `probes/build-noJS-autoplay-fixture.py` | script-call | Create (or verify) the canary page for owed-debt item 3: the no-JS autoplay/muted |
+| `probes/build-noJS-autoplay-fixture.py` | — | Create (or verify) the canary page for owed-debt item 3: the no-JS autoplay/muted |
 | `probes/build-smil-bypass-fixture.py` | script-call | Create the canary page carrying the REAL-PATH SMIL bypass payload for |
 | `probes/extend-page-3145-video-svg.py` | script-call | Extend canary page 3145 (`[GATE - DO NOT DELETE] media atom object-fit |
-| `probes/probe-media-object-fit-video-svg.mjs` | — | were reasoned from the census and the deleted style.css selector, never measured on a rendered element. |
-| `probes/probe-noJS-autoplay.mjs` | — | coupling (VideoAutoplay -> [VideoMuted, VideoPlaysInline]) was verified at the PHP level but never checked in a real browser with JavaScript disabled… |
 | `probes/probe-smil-bypass.mjs` | script-call | (`<a><animate attributeName="href" to="javascript:...">`) was reasoned about during an earlier change's SVG-sanitiser unification and written down as… |
 | `product-search-leak-check.php` | script-call | SGS Product Search — Behavioural Leak Test (FR-30-5 Named Enforcement Runner). |
 | `programme-progress.py` | npm+script-call | burn-down reporter for the tier-object migration programme. |
@@ -886,7 +853,6 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `qa/lib/wp-stubs.php` | manifest+script-call+test-import | Minimal WordPress core function/class stubs for standalone render.php execution (scripts/qa/lib/render-css-harness.php). |
 | `qa/lib-length-control-live.mjs` | script-call | Shared steps for the SgsLengthControl live probes: log in, open a page in the post editor, pick a block, open the inspector control by its label, and… |
 | `qa/mutate-php.py` | — | : prove a PHPUnit test can fail. Apply each listed mutation, run the test, require it to go red, restore. |
-| `qa/probe-css-only-value.mjs` | — | Live probe: a stored CSS value that is not one length (the canary homepage's trust-bar gap "16px 12px") shows as "Set as CSS: ..." in the length… |
 | `qa/probe-focus-editor.mjs` | — | Probe: the unified keyboard focus system inside the block editor's canvas (Task 14). focus.css loads in the canvas iframe too (theme… |
 | `qa/probe-focus-system.mjs` | script-call | Probe: the unified keyboard focus system, measured. |
 | `qa/probe-gap-control.mjs` | — | Live probe: SgsGapControl on sgs/container Gap. In the real inspector it unlinks the gap, types a row gap and a column gap, and checks (1) the stored… |
@@ -966,8 +932,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `stage-c/survey-probe.php` | script-call | Stage C survey probe (must-use plugin, local mirrors only; never deployed). |
 | `stage8-audit.js` | npm+script-call | ONE Lighthouse run. ⚠ **header disputes this — it IS wired** |
 | `survey-border-control-migration.py` | manifest+npm+script-call | Classify every block's border UI against the SgsBorderControl target shape. |
-| `survey-colour-row-hover.py` | manifest+script-call | Colour-row hover survey: every textRow / fillRow call that gives only a resting colour for an element that has a hover or focus state. |
-| `survey-commerce-saved-content.py` | script-call | counts the saved instances Stage E3's commerce change will touch, on every mirror and in the repo. |
+| `survey-colour-row-hover.py` | manifest | Colour-row hover survey: every textRow / fillRow call that gives only a resting colour for an element that has a hover or focus state. |
 | `survey-length-control-scale.py` | manifest+npm+script-call | Classify every <SgsLengthControl> mount by the scale its ROLE needs ("spacing" or "font-size"). |
 | `survey-link-underline-family.js` | manifest | link-underline setting set, wires it into its inspector and its canvas preview, and is registered (Spec 32 FR-32-24). |
 | `survey-rich-text-formats.js` | manifest | render that prints one sanitises it without inline style (Spec 02 FR-2-4, FR-2-5). |
@@ -1367,6 +1332,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-inline-box.mjs` | manifest+script-call | An inline-level draft box (display inline-block, inline-flex or inline-grid) against a block that paints block-level (Spec 48 FR-48-8, Fill's… |
 | `computed-route/lib/fill-item-colours.mjs` | manifest+script-call | An item's own text colour the skeleton wrote as the draft's colour (Spec 48 FR-48-82, the item-array part; Spec 02 FR-2-53): propose gives a link of… |
 | `computed-route/lib/fill-item-gate.mjs` | manifest+script-call | The items of a strip the draft draws at some widths and not at others (Spec 48 FR-48-50, FR-48-79): a header strip whose claims the draft's code… |
+| `computed-route/lib/fill-item-hover.mjs` | manifest+script-call | Each item's own text hover colour (Spec 48 FR-48-82, the item-array part; Spec 02 FR-2-53). A block that draws repeated items holds one hover colour… |
 | `computed-route/lib/fill-item-lines.mjs` | manifest+script-call | The lines a draft draws on its repeated items' edges (Spec 48 FR-48-82, the line part): a list whose every row carries a border on its bottom (or… |
 | `computed-route/lib/fill-item-template.mjs` | manifest+script-call | A node that draws every record of a query with its one set of settings (the skeleton's `eachRecord`: the product card inside WooCommerce's product… |
 | `computed-route/lib/fill-item-tones.mjs` | manifest+script-call | The tone colours of a menu's row chips (rule badgeTones, data/skeleton-decisions.json; lib/skeleton-item-tones.mjs): propose set the block's per-item… |
@@ -2249,7 +2215,6 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `render-check/selftest/account-wishlist-cards.php` | script-call | Self-test seed step: sets `wishlistLayout` to `cards` on every `sgs/account` block in the account page's content, so the signed-in saved-items view… |
 | `render-check/selftest/negate-product-image.php` | script-call | Self-test step: inverts the colours of the seeded product's main photo and every resized copy of it, in place and under the same file names, so… |
 | `render-check/states.php` | manifest+script-call+skill | Lists the pages and states the render check captures on a site, as JSON, from the site itself: every published page, the front page, the posts page… |
-| `render-mobile-override-audit.js` | — | Render.php inline-vs-media audit. |
 | `render-scope/posts-holding.php` | script-call | Read only: the saved posts of this site whose content holds one of the named blocks, as one JSON line. |
 | `render-scope/render-scope.py` | script-call | What a plugin or theme change can alter on a visitor's page, read from two built checkouts in seconds. |
 | `shop-settings/assets.py` | manifest+script-call+test-import | Everything outside PHP that touches a shop setting: the stylesheet rules and scripts that read what the readers print, |

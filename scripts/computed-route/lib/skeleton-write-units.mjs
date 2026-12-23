@@ -396,6 +396,10 @@ export function makeUnits( ctx ) {
 		const calSettings = ctx.calSettings?.( slug ) || {};
 		const apart = [ ...new Set( uniform.filter( ( s ) => Object.hasOwn( linkSlots, calSettings[ s ]?.slot ?? '' ) ).flatMap( ( s ) => LL.itemSlotsUniform[ s ].map( ( p ) => settingKey( p ) ) ) ) ];
 		! host && apart.length && ( node.draftRootApart = apart );
+		// A link's hover colour is what the browser paints, so each link is read at rest and on hover by Fill, which writes the item's
+		// own hover colour where it differs from the list's (lib/fill-item-hover.mjs).
+		const linked = els.filter( ( l ) => ! removedBy( l ) );
+		li?.textColourHover && ! rows && node.draftRef && ( node.draftItemTexts = Object.fromEntries( linked.map( ( l, i ) => [ i + 1, finder( l ) ] ) ) );
 		// Each item's own marker is read at the draft element that draws it, at that copy's marker part (lib/fill-list-marker.mjs).
 		const markers = markerSlotsOf( slug, els.filter( ( l ) => ! removedBy( l ) ), host ?? first );
 		Object.keys( markers ).length && node.draftRef && ( node.draftSlots = { ...node.draftSlots, ...markers } );

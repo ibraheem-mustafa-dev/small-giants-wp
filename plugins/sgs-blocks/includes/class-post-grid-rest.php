@@ -63,6 +63,7 @@ class Post_Grid_REST {
 				'type'              => 'string',
 				'default'           => 'post',
 				'sanitize_callback' => 'sanitize_key',
+				'validate_callback' => array( __CLASS__, 'is_listable_post_type' ),
 			],
 			'page'                 => [
 				'type'              => 'integer',
@@ -275,6 +276,17 @@ class Post_Grid_REST {
 				},
 			],
 		];
+	}
+
+	/**
+	 * Whether a visitor may list a post type through this public route: only a type whose posts have a public page.
+	 * A published coupon, menu, saved block or form entry is stored as a post but has none, so its type is refused.
+	 *
+	 * @param mixed $value The requested post type.
+	 * @return bool
+	 */
+	public static function is_listable_post_type( $value ): bool {
+		return is_string( $value ) && \is_post_type_viewable( sanitize_key( $value ) );
 	}
 
 	/**

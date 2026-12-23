@@ -377,8 +377,7 @@ html:has(:is(input, textarea, select):focus) {
 /*
  * No framework-wide heading letter-spacing. A former `-0.01em` default tightened
  * EVERY client's headings and made clones drift from their reference sites
- * (caught via extract-css-diff.js) — reference
- * sites render headings at `normal`. Per-design tightening transfers from the
+ * (reference sites render headings at `normal`). Per-design tightening transfers from the
  * draft; it is not a framework default. The same holds for line breaking:
  * headings wrap the browser's normal way, as drafts and reference sites do,
  * and a design that wants balanced lines sets the heading's own text wrap.
