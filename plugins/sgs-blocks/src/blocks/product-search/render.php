@@ -23,20 +23,19 @@
  *                          panel via a native <details>/<summary> DISCLOSURE
  *                          element (FR-36-10). Works with JS disabled.
  *   full-screen-overlay — icon trigger that opens a native <dialog> DIALOG
- *                          (FR-36-10) via the shared store('sgs/nav')
- *                          open/close/focus/inert plumbing (FR-36-7); dimmed
- *                          ::backdrop while open. No-JS fallback: the dialog
- *                          renders with the `open` attribute (non-modal,
- *                          inline, no backdrop) so the GET form still works.
- *   command-palette      — Same <dialog> DIALOG + shared
- *                          store('sgs/nav') plumbing as full-screen-overlay
+ *                          (FR-36-10) by the shared drawer controller
+ *                          (open/close/focus/inert, FR-36-7); dimmed by the
+ *                          shared scrim while open. With scripts off, style.css
+ *                          shows the dialog in place so the GET form works.
+ *   command-palette      — Same <dialog> DIALOG + shared drawer
+ *                          controller as full-screen-overlay
  *                          (deliberately NOT a second containment mechanism —
  *                          only the wrapper/dialog modifier class differs, so
  *                          CSS can render it as a smaller centred ~600px
  *                          modal with a blurred backdrop rather than a true
  *                          full-screen panel). Also opens on Ctrl/Cmd+K
  *                          (view.js) by dispatching a real click on the same
- *                          trigger button the shared store already binds.
+ *                          trigger button.
  * Aliases 'inline'/'icon' map onto 'inline-bar'/'icon-expand', so stored
  * instances keep rendering.
  *
@@ -111,7 +110,7 @@ $display                = in_array( $display_raw, array( 'inline-bar', 'icon-exp
 	: 'inline-bar';
 
 // full-screen-overlay AND command-palette both open a <dialog> DIALOG through
-// the SAME shared store('sgs/nav') plumbing — command-palette is deliberately
+// the SAME shared drawer controller — command-palette is deliberately
 // NOT a second containment mechanism, only a CSS modifier class differs.
 $sgs_ps_is_dialog_mode = in_array( $display, array( 'full-screen-overlay', 'command-palette' ), true );
 
@@ -214,8 +213,7 @@ $input_id  = $uid . '-input';
 $list_id   = $uid . '-listbox';
 $status_id = $uid . '-status';
 $label_id  = $uid . '-label';
-// full-screen-overlay only — the <dialog> id doubles as the shared sgs/nav
-// store's drawerRef (FR-36-20: reuse store('sgs/nav'), never a second utility).
+// Dialog modes only — the <dialog> id is the drawer controller's drawerRef (FR-36-20: never a second utility).
 $dialog_id = $uid . '-dialog';
 
 $sgs_scoped_css = array();
@@ -526,7 +524,7 @@ $form_html = ob_get_clean();
 
 // -------------------------------------------------------------------------
 // Dialog-mode chrome — trigger button + <dialog>, wired through the shared
-// store('sgs/nav') (FR-36-20: reuse the ONE nav open/close/focus/inert
+// drawer controller (FR-36-20: reuse the ONE nav open/close/focus/inert
 // utility rather than hand-rolling a second one, FP-9). The dialog is the
 // DIALOG half of FR-36-10's disclosure-vs-dialog swap; icon-expand below is
 // the DISCLOSURE half — one attribute (displayMode) selects which pattern
@@ -534,7 +532,7 @@ $form_html = ob_get_clean();
 // implementation reused across all display modes" differentiator).
 //
 // command-palette shares this EXACT block with full-screen-overlay
-// — same trigger markup, same <dialog>, same store('sgs/nav') plumbing.
+// — same trigger markup, same <dialog>, same controller.
 // Only a dialog modifier class differs (style.css renders --cmdk as a
 // smaller centred ~600px modal with a blurred backdrop). Ctrl/Cmd+K
 // (view.js) opens it by dispatching a real click on this SAME trigger
@@ -550,7 +548,7 @@ if ( $sgs_ps_is_dialog_mode ) {
 	);
 
 	$overlay_context_attr = wp_interactivity_data_wp_context( $overlay_context );
-	// The store's actions open this dialog through the inline drawer controller.
+	// The button is a drawer opener: the inline controller opens the dialog as soon as the button is painted.
 	if ( function_exists( 'sgs_drawer_early_arm' ) ) {
 		sgs_drawer_early_arm();
 	}
@@ -568,7 +566,7 @@ if ( $sgs_ps_is_dialog_mode ) {
 
 	$overlay_trigger_html = sprintf(
 		'<div class="sgs-product-search__overlay-trigger-wrap" data-wp-interactive="sgs/nav" %1$s>' .
-			'<button type="button" class="sgs-product-search__icon-toggle" data-wp-on--click="actions.toggleDrawer" data-wp-bind--aria-expanded="state.isOpen" aria-controls="%2$s" aria-label="%3$s">' .
+			'<button type="button" class="sgs-product-search__icon-toggle" data-sgs-drawer-toggle aria-expanded="false" data-wp-bind--aria-expanded="state.isOpen" aria-controls="%2$s" aria-label="%3$s">' .
 				'<svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>' .
 			'</button>' .
 		'</div>',
@@ -589,11 +587,9 @@ if ( $sgs_ps_is_dialog_mode ) {
 	// Dialog modifier class — 'command-palette' 'sgs-product-search__dialog--cmdk'.
 	$dialog_modifier_class = 'command-palette' === $display ? ' sgs-product-search__dialog--cmdk' : '';
 
-	// No-JS fallback: the `open` attribute renders the dialog inline
-	// (non-modal, no ::backdrop, no showModal semantics) so the form's real
-	// GET submit works with zero JS — mirrors icon-expand's native <details>
-	// no-JS story. view.js closes it on load, then the shared store re-opens
-	// it as a true showModal() on trigger click.
+	// The dialog is served closed: a served `open` would paint it over the page until the scripts arrive, and the
+	// inline drawer controller would read it as already open. With scripts off, style.css shows it in place, so the
+	// form's GET submit still works.
 	// The colour custom properties (--sgs-ps-*) are declared in a scoped rule
 	// keyed on $sgs_style_uid (see below). view.js REPARENTS this <dialog> to
 	// <body> on open (isInsideComponent() containment), which removes it from
@@ -603,7 +599,7 @@ if ( $sgs_ps_is_dialog_mode ) {
 	// the uid class directly on the dialog keeps it addressable by the same
 	// selector regardless of where in the tree it currently sits.
 	$overlay_dialog_html = sprintf(
-		'<dialog id="%1$s" class="sgs-product-search__dialog %6$s%5$s" data-sgs-nav-drawer open aria-label="%2$s">%3$s<div class="sgs-product-search__dialog-body">%4$s</div></dialog>',
+		'<dialog id="%1$s" class="sgs-product-search__dialog %6$s%5$s" data-sgs-nav-drawer aria-label="%2$s">%3$s<div class="sgs-product-search__dialog-body">%4$s</div></dialog>',
 		esc_attr( $dialog_id ),
 		esc_attr__( 'Search', 'sgs-blocks' ),
 		$close_html,
@@ -616,10 +612,8 @@ if ( $sgs_ps_is_dialog_mode ) {
 // -------------------------------------------------------------------------
 // Scrim (Wave 3C U-2, family M-14) — the see-through layer dimming the page
 // behind the open dialog. Design: includes/helpers-scrim.php. The open
-// selector MUST be `:modal`, never `[open]` — this render.php always emits
-// a literal `open` attribute for the no-JS fallback (above), which `[open]`
-// would match even while the dialog is a non-modal inline fallback with no
-// backdrop at all; `:modal` matches only a real showModal() open.
+// selector is `:modal`, which matches only a real showModal() open, never the
+// in-place dialog shown when scripts are off.
 //
 // Per-mode defaults — applied ONLY when the client has set neither
 // scrimOpacity nor scrimBlur (block.json ships both attributes empty), so an

@@ -8,8 +8,8 @@
  *   state.isOpen          — whether the caller's drawer is open (keyed by the context's `drawerRef`, so every opener
  *                           of one drawer agrees). The burger binds `data-wp-bind--aria-expanded="state.isOpen"` and
  *                           its rolling label reads it.
- *   actions.openDrawer / closeDrawer / toggleDrawer — for a `data-wp-on--click` opener (the product search overlay);
- *                           an opener carrying `data-sgs-drawer-toggle` needs no directive.
+ *                           Every opener carries `data-sgs-drawer-toggle` and `aria-controls`, so the controller
+ *                           opens its drawer with no directive and no store action.
  *   callbacks.pruneDanglingAriaControls
  *
  * Context (`data-wp-context` on the wrapper that contains the opener): `{ "drawerRef": "<dialog id>" }`.
@@ -92,20 +92,6 @@ const { state } = store( 'sgs/nav', {
 			if ( burger ) {
 				burger.removeAttribute( 'aria-controls' );
 			}
-		},
-	},
-	actions: {
-		openDrawer() {
-			window.sgsDrawer?.open( getElement().ref, getContext().drawerRef );
-		},
-		closeDrawer() {
-			window.sgsDrawer?.close( getContext().drawerRef );
-		},
-		toggleDrawer() {
-			window.sgsDrawer?.toggle(
-				getElement().ref,
-				getContext().drawerRef
-			);
 		},
 	},
 } );

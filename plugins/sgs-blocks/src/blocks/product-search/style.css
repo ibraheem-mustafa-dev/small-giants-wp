@@ -377,9 +377,13 @@
 	opacity: 0.9;
 }
 
-/* No-JS fallback state: render.php emits the dialog with the `open`
-   attribute so it is visible, non-modal, in-flow — the form's real GET
-   submit works with zero JS. view.js closes it once JS is available. */
+/* With scripts off the button cannot open the dialog, so it shows in place and the form's GET submit works. */
+@media ( scripting: none ) {
+	.sgs-product-search__dialog {
+		display: block;
+	}
+}
+
 .sgs-product-search__dialog {
 	width: min( 480px, 92vw );
 	max-width: 92vw;

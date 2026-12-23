@@ -10,26 +10,22 @@
  *   (none / "inline")     — always-visible search bar, unchanged behaviour.
  *   "icon"                — <details>/<summary> DISCLOSURE (FR-36-10); JS
  *                           enhances focus management + Escape/outside-click.
- *   "full-screen-overlay" — <dialog> DIALOG (FR-36-10) opened/closed through
- *                           the shared store('sgs/nav') plumbing (FR-36-7) —
- *                           the side-effect import below registers it, so
- *                           this block never hand-rolls a second open/close/
- *                           focus/inert utility (FP-9).
+ *   "full-screen-overlay" — <dialog> DIALOG (FR-36-10) opened/closed by the
+ *                           shared drawer controller, printed inline so the
+ *                           button works before this module arrives (FR-36-7,
+ *                           FP-9: no second open/close/focus/inert utility).
  *   "command-palette"     — The SAME <dialog> DIALOG mechanism as
  *                           full-screen-overlay (isInsideComponent() below
  *                           already covers it — no second containment
  *                           guard). Adds ONE thing on top: a global Ctrl/
  *                           Cmd+K shortcut that dispatches a real click on
- *                           the existing trigger button, reusing the shared
- *                           store's actions.toggleDrawer exactly as a mouse
- *                           click would.
+ *                           the existing trigger button.
  *
  * No jQuery. Only dependency is the shared nav store (FR-36-7 reuse).
  */
 
-// Side-effect import — registers store('sgs/nav') so the full-screen-overlay
-// trigger's data-wp-on--click="actions.toggleDrawer" / data-wp-bind directives
-// resolve even on a page with no other nav block present. `@sgs/nav-store` is
+// Side-effect import — registers store('sgs/nav') so the trigger's
+// data-wp-bind--aria-expanded resolves on a page with no other nav block. `@sgs/nav-store` is
 // one script module shared with the other nav views, so the page loads it once.
 // eslint-disable-next-line import/no-unresolved -- a webpack external: the script module `@sgs/nav-store` (one copy per page).
 import '@sgs/nav-store';
@@ -97,7 +93,7 @@ function initInstance( root ) {
 	// Display-mode detection — set by render.php as data-display.
 	// icon: <details>/<summary> DISCLOSURE (FR-36-10).
 	// full-screen-overlay / command-palette: <dialog> DIALOG (FR-36-10),
-	// driven by the shared store('sgs/nav') import above — command-palette
+	// opened by the shared drawer controller — command-palette
 	// is the SAME dialog mechanism, only its CSS modifier class
 	// differs, so it is included here rather than given a second dialog
 	// detection branch.
@@ -107,12 +103,19 @@ function initInstance( root ) {
 	const details = isIcon
 		? root.querySelector( '.sgs-product-search__disclosure' )
 		: null;
+	// Looked up by id: a tap before this module arrived has already moved the open dialog to <body>.
 	const dialog =
 		isOverlay || isPalette
-			? root.querySelector( '.sgs-product-search__dialog' )
+			? document.getElementById(
+					root
+						.querySelector(
+							'.sgs-product-search__overlay-trigger-wrap [aria-controls]'
+						)
+						?.getAttribute( 'aria-controls' )
+			  )
 			: null;
 	// The trigger button is NOT reparented (only the dialog + scrim are —
-	// see the shared store's reparentToBody()), so it stays queryable from
+	// see the drawer controller's reparentToBody()), so it stays queryable from
 	// `root` for the whole life of the instance.
 	const overlayTrigger = isPalette
 		? root.querySelector(
@@ -121,9 +124,10 @@ function initInstance( root ) {
 		: null;
 
 	// DOM refs.
-	const input = root.querySelector( '.sgs-product-search__input' );
-	const ul = root.querySelector( '.sgs-product-search__results' );
-	const status = root.querySelector( '.sgs-product-search__status' );
+	const scope = dialog || root;
+	const input = scope.querySelector( '.sgs-product-search__input' );
+	const ul = scope.querySelector( '.sgs-product-search__results' );
+	const status = scope.querySelector( '.sgs-product-search__status' );
 
 	if ( ! input || ! ul || ! status ) {
 		return;
@@ -133,7 +137,7 @@ function initInstance( root ) {
 
 	/**
 	 * Whether an element is inside this component. Overlay mode's <dialog>
-	 * is REPARENTED to <body> on first open by the shared store (so it escapes
+	 * is REPARENTED to <body> on first open by the drawer controller (so it escapes
 	 * transformed ancestors) — after that, `root.contains()` alone would
 	 * wrongly treat every click/focus inside the (now-detached) dialog as
 	 * "outside", closing the listbox the instant the input gains focus. This
@@ -278,20 +282,13 @@ function initInstance( root ) {
 	}
 
 	// -------------------------------------------------------------------------
-	// Overlay mode — the <dialog> is opened/closed by the shared store('sgs/nav')
-	// (FR-36-7 reuse). render.php renders it with the `open` attribute as the
-	// no-JS fallback (a plain in-flow, non-modal form); close it once on load so
-	// the enhanced behaviour is showModal()-only from here on, then watch the
-	// `open` attribute to react to the store's actions.toggleDrawer.
+	// Overlay mode — the <dialog> is opened/closed by the inline drawer controller, which may already have opened it
+	// before this module arrived. Watch the `open` attribute to react to it.
 	// -------------------------------------------------------------------------
 	if ( dialog ) {
-		if ( dialog.open ) {
-			dialog.close();
-		}
-
 		const observer = new window.MutationObserver( () => {
 			if ( dialog.open ) {
-				// Override the store's default focus-first (the × close button,
+				// Override the controller's default focus-first (the × close button,
 				// FR-36-6 chrome-first-in-DOM convention) — a search dialog
 				// should land focus on the input for immediate typing.
 				input.focus();
@@ -307,18 +304,14 @@ function initInstance( root ) {
 			attributes: true,
 			attributeFilter: [ 'open' ],
 		} );
+		if ( dialog.open ) {
+			input.focus();
+		}
 	}
 
 	// -------------------------------------------------------------------------
-	// Command palette — global Ctrl/Cmd+K opens the SAME trigger the shared
-	// store already binds `actions.toggleDrawer` to. Dispatching a
-	// real .click() on the live button — rather than importing/calling the
-	// store's `actions` directly — is deliberate: those actions read
-	// getContext()/getElement() from the Interactivity runtime's currently-
-	// executing directive, which only resolves correctly from a real
-	// directive-bound event. A synthetic click on the already-hydrated
-	// button re-enters that exact directive, so this extends the existing
-	// open/close guard instead of adding a second one.
+	// Command palette — global Ctrl/Cmd+K clicks the trigger button, so the drawer controller opens the dialog
+	// exactly as it does for a pointer click.
 	// -------------------------------------------------------------------------
 	if ( isPalette && overlayTrigger ) {
 		document.addEventListener( 'keydown', ( event ) => {
@@ -566,7 +559,7 @@ function initInstance( root ) {
 	// Close on outside click
 	// Inline: close the dropdown.
 	// Icon: also close the disclosure panel when the click is outside.
-	// Overlay: the dialog itself closes via the shared store (ESC/×); this
+	// Overlay: the dialog itself closes via the drawer controller (ESC/×); this
 	// only ever needs to close the internal listbox, using isInsideComponent()
 	// so a click on the reparented dialog is never mistaken for "outside".
 	// -------------------------------------------------------------------------
