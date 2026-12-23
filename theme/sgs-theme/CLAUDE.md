@@ -27,6 +27,7 @@ Per client only: the theme snapshot (pushed with `push-theme-snapshot.py`), font
 - Sanctioned library exceptions are npm-bundled and conditionally loaded per Spec 38 §1: **Tier G** (GSAP) and **Tier H** (helper/utility, a CLOSED list, currently Lenis alone for site-level smooth scrolling). A page using neither ships zero bytes of either.
 - Critical CSS inlined, block CSS loaded conditionally (WP 6.9 handles core blocks automatically)
 - Preload critical fonts via `<link rel="preload">`
+- WordPress's speculative loading prefetches at `moderate` eagerness, never the basket, checkout or account pages (`inc/speculative-loading.php`)
 
 ## Requirements
 

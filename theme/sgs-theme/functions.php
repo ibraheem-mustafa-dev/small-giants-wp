@@ -21,6 +21,7 @@ if ( file_exists( __DIR__ . '/vendor/autoload.php' ) ) {
 // Shared SGS PHP helpers.
 require_once __DIR__ . '/inc/colour-helpers.php';
 require_once __DIR__ . '/inc/meta-description.php';
+require_once __DIR__ . '/inc/speculative-loading.php';
 require_once __DIR__ . '/inc/type-scale-ranges.php';
 require_once __DIR__ . '/inc/shop-filters-settings.php';
 require_once __DIR__ . '/inc/shop-filters-drawer-css.php';
