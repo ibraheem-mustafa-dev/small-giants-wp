@@ -9,7 +9,7 @@ import path from 'node:path';
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { DEFAULT_LANES, inLanes, laneCount, stateBoard, stateChains } from '../lib/state-lanes.mjs';
+import { DEFAULT_LANES, enterWalk, inLanes, laneCount, otherWalkers, stateBoard, stateChains } from '../lib/state-lanes.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 
@@ -23,6 +23,21 @@ test( 'lanes apply only to a headless walk of a site on this machine', () => {
 	assert.equal( laneCount( { ...on, freeMem: gb } ), 1 );
 	assert.equal( laneCount( { ...on, headless: false } ), 1 );
 	assert.equal( laneCount( { ...on, liveOrigin: 'https://example.com' } ), 1 );
+} );
+
+test( 'a walk beside other walkers takes one lane, unless told how many', () => {
+	const on = { liveOrigin: 'http://localhost:8000', headless: true, env: {}, freeMem: 32 * 1024 ** 3 };
+	assert.equal( laneCount( { ...on, others: 2 } ), 1 );
+	assert.equal( laneCount( { ...on, others: 2, env: { SGS_WALK_LANES: '4' } } ), 4 );
+	const running = fs.mkdtempSync( path.join( os.tmpdir(), 'walkers-' ) );
+	enterWalk( { dir: running, pid: process.pid } );
+	// This process's own file does not count; another live one does; a file left by a walker since stopped is removed.
+	assert.equal( otherWalkers( { dir: running } ), 0 );
+	fs.writeFileSync( path.join( running, String( process.ppid ) ), '' );
+	fs.writeFileSync( path.join( running, '999999999' ), '' );
+	assert.equal( otherWalkers( { dir: running } ), 1 );
+	assert.equal( fs.existsSync( path.join( running, '999999999' ) ), false );
+	fs.rmSync( running, { recursive: true, force: true } );
 } );
 
 test( 'each state takes a page of its own, but one that runs on the previous state’s page stays with it', () => {

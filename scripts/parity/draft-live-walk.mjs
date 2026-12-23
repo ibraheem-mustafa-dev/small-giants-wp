@@ -56,7 +56,7 @@ import closeOnExit from '../lib/close-browser-on-exit.js';
 import { REF_PROPS, elementPath, traceRef, loadUnmatched, loadMispaired, appendUnmatchedReport } from './lib/ref-trace.mjs';
 import { loadDivergences } from './lib/divergences.mjs';
 import { widthLanes } from './lib/width-lanes.mjs';
-import { laneCount, stateChains, stateBoard, inLanes } from './lib/state-lanes.mjs';
+import { laneCount, stateChains, stateBoard, inLanes, enterWalk, otherWalkers } from './lib/state-lanes.mjs';
 import { guardDraft, serveDraftInternet } from './lib/draft-guard.mjs';
 import { openDevtools, settleAnimations, settleReveals, declaredValues, WALK_DECLARED, pageDwell } from './lib/devtools.mjs';
 import { readRest, toRest, untriggered, unmeasuredRun, appendStateLines } from './lib/state-rest.mjs';
@@ -455,6 +455,8 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 // PARITY_CHROMIUM points at the installed browser. Unset (a local run), nothing changes.
 const cloudProxy = process.env.PARITY_PROXY_SPKI && process.env.HTTPS_PROXY;
 const closeBrowser = closeOnExit.closeBrowserOnExit();
+// Told before the browser starts, so walkers started together have seen each other when each sets its lanes.
+enterWalk();
 const browser = await chromium.launch( {
 	headless: argv.includes( '--headless' ),
 	args: [ '--hide-scrollbars', ...closeOnExit.browserOwnerArgs(), ...( cloudProxy ? [ '--ignore-certificate-errors-spki-list=' + process.env.PARITY_PROXY_SPKI ] : [] ) ],
@@ -473,7 +475,7 @@ const cacheKey = ( width ) => draftCacheKey( { config: cfg.name, width, states: 
 clearCaptures( outDir, cachedShots( widths.map( ( w ) => cached[ cacheKey( w ) ] ) ) );
 // Both sides of every width, in width order (lib/width-lanes.mjs says when the widths are walked side by side, and
 // lib/state-lanes.mjs when the two sides and their states are).
-const lanes = laneCount( { liveOrigin: origins.live, headless: argv.includes( '--headless' ) } );
+const lanes = laneCount( { liveOrigin: origins.live, headless: argv.includes( '--headless' ), others: otherWalkers() } );
 const walked = await widthLanes( widths, origins.live, async ( width ) => {
 	if ( cfg.notApplicable?.[ width ] ) {
 		return { width };

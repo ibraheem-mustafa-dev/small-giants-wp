@@ -1,5 +1,6 @@
 [
 	{ "file": "../parity/lib/state-lanes.mjs", "find": "if ( ! headless || ! isLocalOrigin( liveOrigin ) ) {", "replace": "if ( false ) {", "why": "a hosted site or a headed browser is walked with many pages at once" },
+	{ "file": "../parity/lib/state-lanes.mjs", "find": "return others ? 1 : ", "replace": "return ", "why": "walkers side by side each take several pages and lose walks to load time" },
 	{ "file": "../parity/lib/state-lanes.mjs", "find": "if ( chains.length && 'previous' === state.from ) {", "replace": "if ( false ) {", "why": "a state that runs on the previous state's page gets a fresh one" },
 	{ "file": "../parity/lib/state-lanes.mjs", "find": "const settle = ( cell ) => ( ended.error ? cell.reject( ended.error ) : cell.resolve( undefined ) );", "replace": "const settle = ( cell ) => cell.resolve( undefined );", "why": "a failed draft side is read as a draft with no record" },
 	{ "file": "../parity/lib/state-lanes.mjs", "find": "while ( ! failure && next < items.length ) {", "replace": "while ( next < items.length ) {", "why": "items keep starting after a failure" },

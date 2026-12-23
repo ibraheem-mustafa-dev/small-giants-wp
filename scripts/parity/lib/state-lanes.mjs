@@ -2,21 +2,58 @@
 // of their own. Every wait a state makes stays as it is; the waits of different pages overlap. Both apply only to a headless
 // walk of a site on this machine: a hosted site's edge refuses bursts of automated loads, and a headed browser stops
 // painting the tabs that are not in front. SGS_WALK_LANES sets the states walked at once on each side (1: one page, in turn);
-// unset, the memory free when the walk starts sets it.
+// unset, a walk with no other walker running takes as many as the free memory holds, and one beside others takes 1: several
+// walkers with several pages each load third-party embeds so slowly that a page runs out of load time and the walk is lost.
+import fs from 'node:fs';
 import os from 'node:os';
+import path from 'node:path';
 import { isLocalOrigin } from './width-lanes.mjs';
 
 export const DEFAULT_LANES = 4;
 // The memory free for each state walked at once on a side: a lane is a page on each side of every width.
 export const LANE_BYTES = 2 * 1024 ** 3;
 
+// Where each running walker leaves a file named by its process id.
+const RUNNING = path.join( os.tmpdir(), 'sgs-walkers' );
+
+// Marks this walker as running, until its process ends.
+export function enterWalk( { dir = RUNNING, pid = process.pid } = {} ) {
+	const mine = path.join( dir, String( pid ) );
+	fs.mkdirSync( dir, { recursive: true } );
+	fs.writeFileSync( mine, '' );
+	process.on( 'exit', () => fs.rmSync( mine, { force: true } ) );
+}
+
+// How many other walkers are running. A file left by a walker that was stopped is removed.
+export function otherWalkers( { dir = RUNNING, pid = process.pid } = {} ) {
+	return ( fs.existsSync( dir ) ? fs.readdirSync( dir ) : [] ).filter( ( name ) => {
+		if ( Number( name ) === pid ) {
+			return false;
+		}
+		try {
+			process.kill( Number( name ), 0 );
+			return true;
+		} catch ( error ) {
+			// EPERM: the process is there and belongs to someone else.
+			if ( 'EPERM' === error.code ) {
+				return true;
+			}
+			fs.rmSync( path.join( dir, name ), { force: true } );
+			return false;
+		}
+	} ).length;
+}
+
 // The states one side walks at once: 1 unless the walk is headless and the live site is on this machine.
-export function laneCount( { liveOrigin, headless, env = process.env, freeMem = os.freemem() } ) {
+export function laneCount( { liveOrigin, headless, env = process.env, freeMem = os.freemem(), others = 0 } ) {
 	if ( ! headless || ! isLocalOrigin( liveOrigin ) ) {
 		return 1;
 	}
 	const n = Number( env.SGS_WALK_LANES );
-	return Number.isInteger( n ) && n >= 1 ? n : Math.max( 1, Math.min( DEFAULT_LANES, Math.floor( freeMem / LANE_BYTES ) ) );
+	if ( Number.isInteger( n ) && n >= 1 ) {
+		return n;
+	}
+	return others ? 1 : Math.max( 1, Math.min( DEFAULT_LANES, Math.floor( freeMem / LANE_BYTES ) ) );
 }
 
 // The states as the groups that each take a page of their own: a state opens a group unless it runs on the previous state's
