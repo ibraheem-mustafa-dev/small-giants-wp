@@ -7,14 +7,58 @@ SGS is a standalone WordPress block framework and AI website-builder: theme + bl
 ## How to work here
 
 - **Read the governing spec that `LEDGER.md` names** before touching its surface.
-- **Find the cause in the artefacts** (code, DB, logs, live DOM), and classify the layer: an implementation bug, or a gap in the spec or plan. Fix the right layer.
-- **Before saying a setting, mechanism or tool is missing, look where each kind of truth lives.** What paints a property on a part of a block: `python plugins/sgs-blocks/scripts/what-paints.py <block> --prop <css property> [--part <part>] [--state hover]` (one answer from the placements, settings and motion-target tables, with the sibling blocks that paint the same thing; a control that "doesn't work" already works on one of them, so diff that block's `render.php`/`style.css` with yours; add `--site local-indus` (or `local-mamas`, `local-eye-care`, `local-sandybrown`) to see which of those settings a hand-finished mirror already saves, with values, block counts and posts, read-only from a cached export, and `--site-all` for the block's other saved settings). Shared helpers and scripts: `.claude/catalogues/helpers.md` and `tooling.md`. What feeds a cloning stage: Spec 48 FR-48-7 and Spec 48A section 3. Local sites and scratch copies: `scripts/local-wp/README.md`. A spec's status line is a claim: confirm it in the code before relying on it.
+- **Find causes and design fixes by "Finding a cause" below**, before proposing any fix, new setting or tool.
 - **Verify the rendered page at 375/768/1440** (Playwright or Chrome: DOM and computed styles). A green gate or build proves only what it asserts.
 - **Decide a new setting's default on merit, not on what the canary renders.** A change that extends a feature for one client (a new look, layout or option) never alters what another client's site renders unless that site opts in (Bean, 2026-11-18): add a new option value or an off-by-default setting instead of changing what an existing value or default renders, and check a live site's saved settings before calling an option unused. A fix (something that renders wrong or broken today) applies everywhere (Bean, 2026-11-20): it lands for every site, and the pages whose output changes are listed (render-scope) and checked before each site's next deploy. Framework-wide systems (the focus ring, scrollbars) stay universal, are flagged to Bean, and are checked on the other sites before their next deploy. The tick box look is a per-site token (`settings.custom.choiceControls` in the snapshot, Spec 32 FR-32-31): a site gets it only by setting that token.
 - **Same change in more than 3 files: build the detector first** with the migration-method skill (`.claude/skills/migration-method/SKILL.md`) before the 4th edit.
 - **DB first, no hardcoded lookup dicts.** Framework facts and counts live in `~/.claude/skills/sgs-wp-engine/sgs-framework.db` (`/sgs-db`, `/wp-blocks`); never cache a count in a doc. Open it read-only (`sqlite3.connect(f'file:{db}?mode=ro', uri=True)`); `sgs-update-v2.py` is the only writer (reference tables via `plugins/sgs-blocks/scripts/dbschema/seed_reference_data.py`).
 - **Cite code by symbol, never by line** (`path/file.php::function_name`, `block.json::supports.sgs.mediaElements`); a verification claim carries the command that produced it. `lint-spec-drift.py` enforces this.
 - **Docs state current truth only.** Replace stale text in place; why a decision was made goes in the doc it changes and the commit message.
+
+## Finding a cause
+
+This is the one investigation method for this repo (Bean, 2026-12-23). It replaces every older order of steps in a report, plan or memory note. The general form is `/root-cause-fix`; this section adds where this project keeps its facts.
+
+**Definitions**
+
+- **Symptom:** what is seen on the page. **Fault point:** the first step where the value goes wrong ("Fill wrote 1px"). Neither is a cause.
+- **Root cause:** the decision or assumption, in code, data or spec, that produced the fault point, and why it was made. Removing it makes the symptom impossible. If "why does it do that?" still has an answer in the code or its history, keep going.
+- **Fix:** what changes, in which function, table or rule, and how it then behaves. "The shadow is saved whole" is a goal, not a fix.
+- **Universal fix:** its rule is stated about the kind of input, never the example, and it is right on the reported case, a second real case, and a case that properly does the opposite. **Spot fix:** it names a page, item, client or amount, or only the reported case is shown cured.
+
+**Steps**
+
+1. List every point, value and question in Bean's words. Each one appears in the answer; a value Bean measured is checked, never summarised away.
+2. Measure draft and clone in every state and width that applies (rest, hover, inside an open menu, current page, after a click), and write the numbers.
+3. Look for a reason they should differ: a ruling, WooCommerce, a slip in the draft.
+4. See how the finished site does it: does it match the draft there, and with which saved settings?
+5. Read the spec's design for it, then class the fault: the code departs from a sound spec, the code follows the spec but fails, or the spec does not fit.
+6. Trace the value through each stage's record to the fault point, then read that code's history for why it was written and whether the reason still holds.
+7. Find what already exists: this block's settings in every state, the same look on a sibling block, a rule that covers most cases and misses this one, a helper another stage uses. Extend that before adding anything.
+8. Search for the same cause elsewhere, and find the case that properly does the opposite.
+9. State the root cause and the fix by the definitions above, try the fix on all the cases in the universal-fix definition, and name the check that fails today. Say "not tried" where it was not.
+10. Before a list of causes or fixes reaches Bean, a `verifier` that did not write it gets Bean's exact words and tries to break each answer.
+
+**Where each fact lives**
+
+| Question | Source |
+|---|---|
+| What the draft says | `sites/<client>/handoff/*.dc.html` (markup, `style-hover`, the script's values and handlers), `tokens/*.css`, `animations.json`, `surfaces.json`. Each file's reader: Spec 48A section 3 |
+| What the draft does | the draft served and driven in a browser (press, hover, open), never the code alone |
+| What the pipeline read | `sites/<client>/build/intake/facts.json`, `intake.json` |
+| What each stage wrote | `sites/<client>/build/qa/fill/<surface>/<run>/` (`fill-report.json`, `filled.tree.json`), `qa/solve/<surface>/<run>/`, `qa/apply/<surface>.plan.json`, in the checkout that ran the clone |
+| What feeds a stage | Spec 48 FR-48-7, `scripts/computed-route/README.md` |
+| Which setting paints a look, in which state, and on which sibling blocks | `python plugins/sgs-blocks/scripts/what-paints.py <block> --prop <css property> [--part <part>] [--state hover]` |
+| What a finished site saved | the same command with `--site local-<client>` (`--site-all` for every saved setting) |
+| How a finished site looks | its local mirror (`scripts/local-wp/README.md`) or live address, read only |
+| Block facts, roles, states, motion parts | `sgs-framework.db`, read only (`/sgs-db`): `block_attributes`, `setting_placements`, `states`, `motion_targets`, `roles` |
+| What a block really prints | `plugins/sgs-blocks/src/blocks/<block>/render.php`, `style.css`, and the `includes/` helpers they call |
+| Helpers and scripts that exist | `.claude/catalogues/helpers.md`, `tooling.md` |
+| The agreed design | the spec `LEDGER.md` names. Its status line is a claim: confirm it in the code |
+| Why code is as it is | `git log -S '<text>' -- <file>`, then the commit message |
+| Bean's rulings | the spec's text, `LEDGER.md`, auto memory |
+
+Searches skip dated reports, archived plans and the archive (`.ignore`): they record past beliefs and are never evidence for a cause. Open one only when a live doc links to it.
 
 ## Non-negotiables
 

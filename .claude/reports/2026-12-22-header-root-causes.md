@@ -4,13 +4,13 @@ Working record for Front H, surface 2 (the header group on Indus, Eye Care and M
 
 Terms: **Fill** reads the draft and writes settings; **Solve** compares and corrects; **Apply** writes movement, hover states and shared looks. The clone must be opened at `http://localhost:8179` (Indus), not `127.0.0.1`, or inner pages lose fonts and scripts.
 
-## Corrections after Bean's questions (22 December, 23:15; these replace the rows below where they differ)
+## Causes and fixes that bind (23 December)
 
 Evidence: `E:/sgs-tmp/r7/q*/report.md`, my checks in `E:/sgs-tmp/r7/CHECKED.md`. Nothing here is built.
 
 | Item | Corrected cause | Corrected fix | Tried |
 |---|---|---|---|
-| 1 | `mega-drawer-copy.mjs::separateCode` and `mega-drawer-version.mjs::drawerCopyVersion` ask whether the draft wrote separate code, and `markVersions` copies the whole panel | Pair bar and drawer parts by link, text and image; copy only a part no setting can restyle; all four menus together, plus generated menus and a rename test. Sectors title beside arrow: per-device `gridTemplateColumns` | Grid only |
+| 1 | The two-version drawer menus are right (their screenshots differ from the draft by 2 to 7%, the approved one-menu site by 11 to 35%, `E:/sgs-tmp/r7/r14/all.png`). What is left: the drawer copy is read without its mega panel, so `opensFor` refuses its entrance and `surfaceContext` gives it no mega blocks; the ring is read at 1440, where no drawer exists | Keep two versions (`mega-drawer-version.mjs`). Tell the drawer copy it sits in a mega panel that opens, in both places; read a part at the widest width where it exists | No |
 | 3 | `:focus:not(:focus-visible)` reset (`09399f6da`) outlived the theme style it cancelled (removed in `8aa7274ef`) | Delete it in both menu blocks and `sgs/button` | Yes |
 | 5, 6 | `ancestorHover` drops the driving card; about ten places decide a hover's trigger; the hover layer has no resting opacity | One `hover-driver` function for Fill and Apply, a check refusing a second copy, `restOpacity` | Driver yes, opacity no |
 | 7 | `read-logic.mjs::resolveInPage` keeps distinct values only, at most 8; `holeValue` reads them by card number | Record positions; refuse a record without them. Not cured: Eye Care's repeated product card, read from its first copy only | Reader and pick rule |
@@ -18,14 +18,19 @@ Evidence: `E:/sgs-tmp/r7/q*/report.md`, my checks in `E:/sgs-tmp/r7/CHECKED.md`.
 | 10 | Each part has its own state list | State decided once per item; a part may still take its own colour (item 14 needs it); generated state matrix check. Changes approved Indus | Desktop bar only |
 | 12 | `apply-stray.mjs::strayHovers` removes the hold Fill wrote on purpose, taking "unset" to mean "inherit" | Remove only where the block paints nothing on hover. The approved site saves the same `colourTextHover` on all four buttons. No Link style | Replayed |
 | 13 | `itemCardHover` rewrote a shadow Fill had saved whole, guessed `shadowColourHover` (gallery: `shadowHoverColour`) and dropped the colour | Leave a whole saved shadow alone; use `shadowColourAttr` where one must be written | No |
-| 14 | In the draft the line means "open", not "hover" | An open colour for the line (new setting) | Yes |
+| 14 | The rule that keeps an item's hover on while the pointer is in its dropdown (`nav-menu-css.php`, FR-41-13) selects `__submenu-root` only, so mega items were never covered | Extend it to `__mega` for the line and background, mouse and keyboard; the words stay on their own hover, with `itemColourOpen` for a draft that holds them (Indus). No new setting | Yes: all four Eye Care items equal the draft at rest, on hover and in the panel (`E:/sgs-tmp/r7/r14/`) |
 | 16 | Only the shown wording is recorded | List every wording condition, force both sides (intake already forces draft states: `intake-defects-force.mjs`, `intake-defects-keys.mjs`), report what has no setting | Both sentences on two shops; their look still needed a per-shop recipe |
-| 17 | The add route only knows "add" | Replace in one request, one pair set aside first | In memory |
+| 17 | The add route only knows "add"; WooCommerce merges identical pairs, where the draft gives every pair its own line (`addToBag` always pushes) | Replace in one request, one pair set aside first; separate lines per pair on Eye Care (asked of Bean, 23 December) | Replace in memory |
 | 19 | `normalKeywords` and `fill-part-look-page.mjs::normalRatio` write the browser's "normal" over a line height the block derives from the badge size | The block marks the badge's line height as its own (`ownsCss` exists) and both writers respect it, whether or not a size is saved | No |
 | 20 | `itemSpacing` folds the row padding into 20px and 33px (right); `partCssWrites` writes the padding again | A used value is marked and skipped | Effect only |
 | 21 | Part-look saves computed values outside 21 size properties | Use Fill's declared-value reader | No |
 | 22 | No base rule for text boxes | `:where(textarea)` rule in `utilities.css` plus a check; the drawer takes `sgs/gift-order` in the planned extras area (Spec 27 FR-30-17) with its own help text and limit 200 | Rule yes |
 | 23 | Toast requested on every shop with no switch; the route finds add buttons by function name | Press the draft's button; write `autoOpenDrawerOnAdd` and a new message switch | Press yes |
+| Drawer bottom bar | Fill copied the old scroller's `min-height: 0` and half-transparent fill while Apply made the whole drawer scroll | Drop the old scroller's `min-height` when scrolling moves to the drawer body; a pinned bar takes the solid colour the draft shows | Partly |
+| Slow basket | `cart/panel-render.js::refresh` always asks the server again; the script loads on first touch | Draw from the basket the page holds, then refresh quietly; load the script when idle; have the logo ready | No |
+| Burger lines | `fill-residual-css.mjs` pins a colour that follows the button's text colour | A colour that follows the text is never written as CSS (`fill-colour-echo.mjs::echoFollowers` has the list) | No |
+| Bag details line | No stage writes the line wording | Write it through `wp sgs addon-prices seed`, which already does; drop "1.5", keep "Your prescription: Send it later", dots between parts | No |
+| Basket headings | One heading's typography is filed under two part names in the database | One part name per typography group, with a gate | No |
 
 Shared cause of 12, 13, 19 and 20: a step writes without reading what an earlier step recorded or what the block already does, and 2,883 of 3,209 late writes have no page check. Rule: a late change to an existing value reads why it was written and passes a before-and-after check, or is refused.
 
@@ -41,7 +46,7 @@ Shared cause of 12, 13, 19 and 20: a step writes without reading what an earlier
 | All of them | imitate a sharp screen with Playwright's `deviceScaleFactor`, which does not change how Chrome rounds borders | 1.5px borders |
 | None | clicks "add to basket", or times the first open | basket opening, basket speed |
 
-## 2. Causes, by point
+## 2. What was measured, by point (the first table holds the causes and fixes)
 
 | Point | Difference, measured | Finished site | Cause and stage |
 |---|---|---|---|
@@ -72,33 +77,8 @@ Shared cause of 12, 13, 19 and 20: a step writes without reading what an earlier
 
 Mega blocks alone cure none of B to H; each needs its own fix.
 
-## 3. Proposals, in order
+## 3. Not proven
 
-1. **Checks that behave like Bean.** Every wording intake holds for a surface, in every state, is matched to a saved setting or reported. Every copy of a repeated part is compared in every state for any difference, not for one property. Every difference is fixed, excused by a written reason, or fails. Open every menu, hover at every width, scroll the drawer, click "add", time the first open, and use a real screen scale.
-2. **One mega menu per item, built from the mega blocks.** As the approved site does: one tree restyled by the `drawer*` settings, with per-device settings and per-device visibility for parts that differ or appear in one place only (Sectors description, tenth logo, circle, row arrows). `sgsShowIn` is only for a site whose drawer also opens on the desktop tier (Eye Care, 1024 to 1059px). FR-36-34 already says parts drawn the same stay one version; the route copies the whole tree as soon as any markup differs (`lib/mega-drawer-version.mjs::drawerCopyVersion`). The restyling rules still exist (`lib/apply-chrome-drawer-*.mjs`). Trial on About first: it must match the draft in both places before the other three. The draft's drawer adds no words, images or link targets.
-3. **A later stage may not undo a saved value unless the draft agrees.** Covers gold text (keep the button and its saved colour, as approved) and the shadow (reuse `lib/part-look-resolve.mjs::shadowColourAttr`). About 2,017 planned removals exist; visible harm is shown only on buttons (24 Indus, 2 Eye Care).
-4. **Movement and state reading in Fill:** card-driven hovers get `source: 'group'`; loop values are kept per copy; the reference width is the widest at which the part exists; a colour that follows the text is never written as CSS; border widths are read as written.
-5. **Drawer bottom bar:** when scrolling moves to the drawer body, drop the old scroller's `min-height`; a pinned bar takes the solid colour the draft shows.
-6. **Menu block:** underline spans text and arrow through the split-item rule the hover fill already uses (`$sgs_nm_split_root`); the arrow takes the current, open and hover colours; the underline follows the real padding; the existing "keep the hover look while the pointer or keyboard is in the child menu" rules cover mega items as well as ordinary dropdowns, so no new setting is needed; the click rule stops overriding a saved colour (`:where()`, tested on the clone). The approved Indus site changes slightly, towards the draft.
-7. **Basket block:** draw from the basket the page holds, then refresh quietly; load the script when idle; have the logo ready. Centre the badge with flex so no line height can move it.
-8. **Basket reading in the route:** read the bag below and above the free-delivery amount, click "add", stop writing row padding twice, and write the bag wording through the existing seed command.
-9. **WhatsApp:** a per-item text hover colour on `sgs/icon-list`, beside the per-item resting colour and matching the per-item icon hover colour it already has; Fill reads every item in every state and writes any difference to the item's setting, or to Custom CSS on that item where no setting exists. It also fixes the footer address; splitting into buttons was tried and reverted because the address lost its link to Site Info.
-10. **Gift box:** let the basket drawer hold `sgs/gift-order` (FR-30-17), with the draft's full help text and an up-and-down-only drag corner.
-11. **Add prescription:** see section 4. The draft passes the bag line's position through the flow and swaps that line at the end (`addToBag(p, lens, replaceIndex)`). Ours carries WooCommerce's key for the line in the link; on finish the cart route adds the version with lenses, then removes the old line only if the add succeeded, keeping its quantity and place. The route has no such replace step today.
-12. **DB:** one part name per typography group, with a gate.
-
-Each has a check that fails today; the scripts are in the investigators' folders.
-
-13. **Drawer editor crash (found by Bean on the approved Indus site, not a cloning fault).** Opening the editor's List View on any post holding `sgs/nav-drawer` crashes it (React error 31). The block saves its panel position as an object in an attribute named `anchor`; WordPress prints `attributes.anchor` as text in List View for every block, whatever `supports.anchor` says. Reproduced on `local-mediatest-in3` post 2223 with saves blocked: as saved and with the default `{}` it crashes, with a text value it does not, and with List View closed it does not (`E:/sgs-tmp/r6inv/so/me/listview.mjs`). It is the only block whose `anchor` is not text. Proposal: rename the attribute (for example `panelPosition`), update saved drawers on each site in the same step as its deploy (no fallback, FP-14), open List View in `editor-crash/check-editor-loads.mjs`, and add a gate that refuses a WordPress-reserved attribute name with another type. Awaiting Bean.
-
-## 4. For Bean to decide
-
-- **Mega menus:** proposal 2 replaces the two whole copies built on 21 December. Bean suggested per-device settings and visibility for the differences (22 December); proposal 2 now uses them.
-- **Add prescription:** (a) the bag link opens the product page with the flow already open and replaces the bag line, which is what the draft does; or (b) the flow opens over whatever page the visitor is on, a larger build.
-
-## 5. Not proven
-
-- The one-menu trial has not been run.
 - Bean's 5-second basket open was not reproduced; the slowest first open timed was 1.7s.
 - Touch on the drawer arrows was not tested.
 - The drawer bar's button eases differently on hover (approved `easing.spring`, clone `easing.default`); not yet compared with the draft.

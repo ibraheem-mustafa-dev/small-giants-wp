@@ -1,6 +1,6 @@
 ---
 name: wp-sgs-deploy
-description: "Use when deploying sgs-blocks plugin, sgs-theme, or both to an SGS site (sandybrown canary by default; indus-test and eye-care-test on explicit opt-in). Stage 1 = pre-flight check; Stages 2-5 = build + `build-deploy.py` (the ONE deploy path, never hand-rolled tar/scp) + cache + OPcache reset + verify. Invoke as /wp-sgs-deploy plugin, /wp-sgs-deploy theme, or /wp-sgs-deploy both. Optional --skip-check flag for trusted micro-patches on the default canary only. Do NOT invoke for: Next.js projects (use /deploy-nextjs), DB-only refresh after code changes (use /sgs-update), building a client page or surface from a draft (use /sgs-clone, the computed route), verification + QA without deploying (use /qc), pre-flight checklist alone without the actual deploy step (still use /wp-sgs-deploy — Phase 1 is the checklist and always runs with the deploy)."
+description: "Use when deploying sgs-blocks plugin, sgs-theme, or both to an SGS site (sandybrown canary by default; indus-test and eye-care-test on explicit opt-in). Stage 1 = pre-flight check; Stages 2-5 = build + `build-deploy.py` (the ONE deploy path, never hand-rolled tar/scp) + cache + OPcache reset + verify. Invoke as /wp-sgs-deploy plugin, /wp-sgs-deploy theme, or /wp-sgs-deploy both. Optional --skip-check flag for trusted micro-patches on the default canary only. Do NOT invoke for: Next.js projects (use /deploy-nextjs), DB-only refresh after code changes (use /sgs-update), building a client page or surface from a draft (use the computed route, scripts/computed-route/README.md), verification + QA without deploying (use /qc), pre-flight checklist alone without the actual deploy step (still use /wp-sgs-deploy — Phase 1 is the checklist and always runs with the deploy)."
 ---
 
 # SGS Deploy (consolidated)
@@ -142,9 +142,9 @@ Stage 2's `npm run build` is what the script runs itself unless you pass `--skip
 
 ---
 
-## Per-page deploy (DIFFERENT, handled by `/sgs-clone`)
+## Per-page deploy (DIFFERENT, handled by the computed route (`scripts/computed-route/README.md`))
 
-For a **single client page or surface**, DO NOT use this skill. Use `/sgs-clone`: the computed route (Spec 48) builds the tree onto the client's own test site through `scripts/wp-build-page.js` and Solve writes the settings. Per-client tokens deploy with `python plugins/sgs-blocks/scripts/push-theme-snapshot.py --client <slug> --target <ssh-host>`. This skill ships the plugin and theme build only.
+For a **single client page or surface**, DO NOT use this skill. Use the computed route (`scripts/computed-route/README.md`): the computed route (Spec 48) builds the tree onto the client's own test site through `scripts/wp-build-page.js` and Solve writes the settings. Per-client tokens deploy with `python plugins/sgs-blocks/scripts/push-theme-snapshot.py --client <slug> --target <ssh-host>`. This skill ships the plugin and theme build only.
 
 ---
 
@@ -177,7 +177,7 @@ When deploying a change to `class-sgs-safety-guard.php` or `class-sgs-migrations
 
 - **Next.js projects** → `/deploy-nextjs`
 - **DB-only refresh** → `/sgs-update`
-- **Per-page client builds** → `/sgs-clone` (the computed route)
+- **Per-page client builds** → the computed route (`scripts/computed-route/README.md`) (the computed route)
 - **Verification + QA without deploying** → `/qc`
 
 ---
@@ -190,7 +190,7 @@ When deploying a change to `class-sgs-safety-guard.php` or `class-sgs-migrations
 | Forgetting `npm run build` before plugin deploys | Phase 2 must run for plugin / both scopes. Skipping it ships stale build/ output. |
 | Hand-rolling a tar / `scp` / `ssh` deploy instead of running `build-deploy.py` | Skips the dirty gate, the fail-closed verify and the `.bak` rotation, and a hand-rolled `rm -rf` of the live directory before the extract succeeds takes the site down. Stage 3 is one command. |
 | Resetting OPcache via WP-CLI | CLI runs in a separate OPcache pool and has no effect on web requests. `build-deploy.py` resets it over HTTP (Stage 4). |
-| Mistaking `/wp-sgs-deploy` for `/sgs-clone` | This skill is framework-wide (sgs-blocks + sgs-theme to a test site). `/sgs-clone` builds one client page or surface. Use the right one. |
+| Mistaking `/wp-sgs-deploy` for the computed route (`scripts/computed-route/README.md`) | This skill is framework-wide (sgs-blocks + sgs-theme to a test site). the computed route (`scripts/computed-route/README.md`) builds one client page or surface. Use the right one. |
 | Running on a fresh CC session without WP context | Phase 1 needs the operator to see what's being deployed. Do not invoke from a context that has not read the diff. |
 | Adding `Co-Authored-By:` to deploy commit messages | Banned globally. Deploy commits never carry co-author attribution. |
 

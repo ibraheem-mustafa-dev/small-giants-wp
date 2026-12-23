@@ -1,0 +1,9 @@
+# Read by ripgrep-based searches only (git ignores this file's rules). Dated records are past beliefs, not evidence:
+# open one by its path when a live doc links to it. Root CLAUDE.md, "Finding a cause".
+.claude/reports/*
+!.claude/reports/2026-12-*
+.claude/archive/
+.claude/plans/archive/
+.claude/specs/archive/
+.claude/backups/
+/reports/
