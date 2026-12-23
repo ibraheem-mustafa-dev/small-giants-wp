@@ -117,7 +117,7 @@ function sgs_cart_item_configure_url( $cart_item ) {
  * All of this framework's extension data for one cart line.
  *
  * @param array $cart_item A WooCommerce cart item.
- * @return array{nameValue:string,nameAttribute:string,brand:string,brandLogo:array,lineSummary:array<int,string>,hasLenses:bool,hasChoiceFlow:bool,configureUrl:string}
+ * @return array{productId:int,nameValue:string,nameAttribute:string,brand:string,brandLogo:array,lineSummary:array<int,string>,hasLenses:bool,hasChoiceFlow:bool,configureUrl:string}
  */
 function sgs_cart_item_extension_data( $cart_item ) {
 	$cart_item = is_array( $cart_item ) ? $cart_item : array();
@@ -132,6 +132,7 @@ function sgs_cart_item_extension_data( $cart_item ) {
 	$named = $has_builder ? \SGS\Blocks\sgs_cart_line_summary_name_part( $cart_item ) : null;
 
 	return array(
+		'productId'     => absint( $cart_item['product_id'] ?? 0 ),
 		'nameValue'     => null === $named ? '' : $named['value'],
 		'nameAttribute' => null === $named ? '' : $named['key'],
 		'brand'         => $brand['name'],
@@ -161,6 +162,11 @@ function sgs_register_cart_item_extensions() {
 			'data_callback'   => 'sgs_cart_item_extension_data',
 			'schema_callback' => static function () {
 				return array(
+					'productId'     => array(
+						'description' => __( 'The line\'s product: for a variation, the product it belongs to.', 'sgs-blocks' ),
+						'type'        => 'integer',
+						'readonly'    => true,
+					),
 					'nameValue'     => array(
 						'description' => __( 'The attribute value the item name carries, or empty. Cleared once the name has it.', 'sgs-blocks' ),
 						'type'        => 'string',

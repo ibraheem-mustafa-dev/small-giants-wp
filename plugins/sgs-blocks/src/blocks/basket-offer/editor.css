@@ -1,0 +1,8 @@
+/* ===== SGS Basket Offer: editor-only ===== */
+
+.sgs-basket-offer__notice {
+	margin: 0;
+	padding: 0.75rem 1rem;
+	border: 1px dashed currentcolor;
+	font-size: 0.875rem;
+}

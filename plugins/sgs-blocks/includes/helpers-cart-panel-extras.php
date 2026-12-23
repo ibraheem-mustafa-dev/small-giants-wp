@@ -277,24 +277,70 @@ if ( ! function_exists( 'sgs_cart_upsell_html' ) ) {
 		$label = trim( (string) ( $args['button_label'] ?? '' ) );
 		$label = '' === $label ? __( 'Add', 'sgs-blocks' ) : $label;
 
-		$html = sprintf( '<div class="sgs-cart__panel-upsell" data-sgs-cart-upsell="%d" data-sgs-cart-after-rows hidden>', (int) $product['id'] );
+		// The drawer's classes and wrapper unless the caller names its own (sgs/basket-offer).
+		$part = (string) ( $args['part_prefix'] ?? 'sgs-cart__panel-upsell-' );
+		$html = (string) ( $args['open_tag'] ?? sprintf( '<div class="sgs-cart__panel-upsell" data-sgs-cart-upsell="%d" data-sgs-cart-after-rows hidden>', (int) $product['id'] ) );
 		$img  = (string) ( $args['image_html'] ?? '' );
 		if ( '' !== $img ) {
 			$html .= $img; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WooCommerce's escaped product image markup.
 		}
-		$html .= '<div class="sgs-cart__panel-upsell-text"><p class="sgs-cart__panel-upsell-title">' . esc_html( $words( $title ) ) . '</p>';
+		$html .= '<div class="' . esc_attr( $part . 'text' ) . '"><p class="' . esc_attr( $part . 'title' ) . '">' . esc_html( $words( $title ) ) . '</p>';
 		if ( '' !== $text ) {
-			$html .= '<p class="sgs-cart__panel-upsell-body">' . esc_html( $words( $text ) ) . '</p>';
+			$html .= '<p class="' . esc_attr( $part . 'body' ) . '">' . esc_html( $words( $text ) ) . '</p>';
 		}
 		$html .= '</div>';
 		if ( (int) ( $product['add_id'] ?? 0 ) > 0 ) {
 			$proxy = is_array( $product['body'] ?? null )
 				? sprintf( ' data-add-body="%1$s" data-rest-url="%2$s" data-nonce="%3$s"', esc_attr( (string) wp_json_encode( $product['body'] ) ), esc_url( (string) ( $product['rest_url'] ?? '' ) ), esc_attr( (string) ( $product['nonce'] ?? '' ) ) )
 				: '';
-			$html .= sprintf( '<button type="button" class="sgs-cart__panel-upsell-add" data-sgs-cart-empty-add="%1$d"%3$s>%2$s</button>', (int) $product['add_id'], esc_html( $words( $label ) ), $proxy ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $proxy is built from esc_attr/esc_url above.
+			$html .= sprintf( '<button type="button" class="%4$s" data-sgs-cart-empty-add="%1$d"%3$s>%2$s</button>', (int) $product['add_id'], esc_html( $words( $label ) ), $proxy, esc_attr( $part . 'add' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $proxy is built from esc_attr/esc_url above.
 		} else {
-			$html .= sprintf( '<a class="sgs-cart__panel-upsell-add" href="%1$s">%2$s</a>', esc_url( (string) ( $product['url'] ?? '' ) ), esc_html( $words( $label ) ) );
+			$html .= sprintf( '<a class="%3$s" href="%1$s">%2$s</a>', esc_url( (string) ( $product['url'] ?? '' ) ), esc_html( $words( $label ) ), esc_attr( $part . 'add' ) );
 		}
 		return $html . '</div>';
+	}
+}
+
+if ( ! function_exists( 'sgs_cart_upsell_row' ) ) {
+	/**
+	 * The offer row for the product the settings name, resolved from the shop: the cart drawer's upsell row and the whole of
+	 * sgs/basket-offer. '' when no published product is named.
+	 *
+	 * @param array $attributes `upsellProductId`, `upsellTitle`, `upsellText`, `upsellButtonLabel`, `upsellShowImage`.
+	 * @param array $markup     `part_prefix` and `open_tag` for a caller with its own classes (see sgs_cart_upsell_html()).
+	 * @return string Markup.
+	 */
+	function sgs_cart_upsell_row( array $attributes, array $markup = array() ): string {
+		$id = absint( $attributes['upsellProductId'] ?? 0 );
+		if ( $id <= 0 || ! function_exists( 'wc_get_product' ) ) {
+			return '';
+		}
+		$wc_product = wc_get_product( $id );
+		if ( ! $wc_product || 'publish' !== get_post_status( $id ) ) {
+			return '';
+		}
+		$product               = sgs_cart_empty_product( $wc_product );
+		$product['name']       = wp_strip_all_tags( (string) $wc_product->get_name() );
+		$product['rest_url']   = esc_url_raw( rest_url( 'sgs/v1/cart/add-item' ) );
+		$product['nonce']      = wp_create_nonce( 'wp_rest' );
+		$product['price_text'] = html_entity_decode( wp_strip_all_tags( wc_price( (float) $product['price'] ) ), ENT_QUOTES, 'UTF-8' );
+		$part                  = (string) ( $markup['part_prefix'] ?? 'sgs-cart__panel-upsell-' );
+
+		return sgs_cart_upsell_html(
+			$markup + array(
+				'product'      => $product,
+				'title'        => (string) ( $attributes['upsellTitle'] ?? '' ),
+				'text'         => (string) ( $attributes['upsellText'] ?? '' ),
+				'button_label' => (string) ( $attributes['upsellButtonLabel'] ?? '' ),
+				'image_html'   => false === ( $attributes['upsellShowImage'] ?? true ) ? '' : (string) $wc_product->get_image(
+					'woocommerce_gallery_thumbnail',
+					array(
+						'class'   => $part . 'image',
+						'alt'     => '',
+						'loading' => 'lazy',
+					)
+				),
+			)
+		);
 	}
 }

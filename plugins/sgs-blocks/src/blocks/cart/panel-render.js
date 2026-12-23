@@ -21,6 +21,7 @@ import {
 	removeCartItem,
 	formatMoney,
 } from './store-api';
+import { basketHasProduct } from '../../shared/cart-live/has-product';
 import { escapeHtml, itemRowHtml } from './item-row-template';
 import {
 	initFreeDeliveryElement,
@@ -310,15 +311,10 @@ export function initPanel( panelRoot, { freeDelivery, heldCart } = {} ) {
 		}
 		if ( upsellEl ) {
 			// The upsell row shows while the basket has lines and none of them is its product (or a variation of it).
-			const offered = Number( upsellEl.dataset.sgsCartUpsell ) || 0;
 			const lines = Array.isArray( cart?.items ) ? cart.items : [];
 			upsellEl.hidden =
 				! lines.length ||
-				lines.some(
-					( line ) =>
-						offered === Number( line.id ) ||
-						offered === Number( line.parent_id )
-				);
+				basketHasProduct( cart, upsellEl.dataset.sgsCartUpsell );
 		}
 		if ( ! held ) {
 			publishCart( cart );

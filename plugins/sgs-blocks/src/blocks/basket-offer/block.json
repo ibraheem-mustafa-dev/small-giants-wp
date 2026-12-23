@@ -1,0 +1,553 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "sgs/basket-offer",
+	"version": "0.1.0",
+	"title": "SGS Basket Offer",
+	"category": "sgs-interactive",
+	"description": "One product offered beside the basket, added in one tap and hidden while the basket holds it: the cart drawer's offer row, placed on a page (Spec 27).",
+	"keywords": [
+		"basket",
+		"cart",
+		"offer",
+		"upsell",
+		"add",
+		"woocommerce"
+	],
+	"textdomain": "sgs-blocks",
+	"icon": "cart",
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"color": {
+			"background": false,
+			"text": false
+		},
+		"sgs": {
+			"enabledExtensions": [
+				"childSizing"
+			],
+			"motion": true,
+			"specRef": "27",
+			"boxFamilies": {
+				"padding": [
+					"padding"
+				],
+				"margin": [
+					"margin"
+				],
+				"borderRadius": [
+					"borderRadius"
+				],
+				"borderWidth": [
+					"borderWidth"
+				],
+				"upsellImageBorderWidth": [
+					"upsellImageBorderWidth"
+				],
+				"upsellButtonBorderWidth": [
+					"upsellButtonBorderWidth"
+				],
+				"upsellButtonPadding": [
+					"upsellButtonPadding"
+				]
+			},
+			"elements": {
+				"card": {
+					"label": "Offer card",
+					"order": 1,
+					"clusters": [
+						"fill",
+						"layout"
+					],
+					"isWrapper": true,
+					"attrMap": {
+						"css:background-color": "backgroundColour",
+						"css:background-image": "backgroundColourGradient",
+						"css:padding": "padding",
+						"css:margin": "margin",
+						"css:border-width": "borderWidth",
+						"css:border-style": "borderStyle",
+						"css:border-color": "borderColour",
+						"css:border-radius": "borderRadius",
+						"css:box-shadow": "boxShadow",
+						"css:border-color-gradient": "borderColourGradient",
+						"css:box-shadow-color": "boxShadowColour",
+						"css:gap": "gap"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "borderColourHover",
+								"css:border-color-gradient": "borderColourHoverGradient"
+							}
+						}
+					}
+				},
+				"image": {
+					"selector": ".sgs-basket-offer__image",
+					"motion": false,
+					"label": "Offer picture",
+					"order": 2,
+					"clusters": [
+						"layout"
+					],
+					"prefix": "upsellImage",
+					"attrMap": {
+						"css:width": "upsellImageSize",
+						"css:height": "upsellImageSize",
+						"css:border-radius": "upsellImageRadius",
+						"css:border-width": "upsellImageBorderWidth",
+						"css:border-style": "upsellImageBorderStyle",
+						"css:border-color": "upsellImageBorderColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "upsellImageBorderColourHover"
+							}
+						}
+					}
+				},
+				"title": {
+					"selector": ".sgs-basket-offer__title",
+					"motion": false,
+					"label": "Offer heading",
+					"order": 3,
+					"clusters": [
+						"text"
+					],
+					"prefix": "upsellTitle",
+					"attrMap": {
+						"css:font-family": "upsellTitleFontFamily",
+						"css:font-weight": "upsellTitleFontWeight",
+						"css:line-height": "upsellTitleLineHeight",
+						"css:letter-spacing": "upsellTitleLetterSpacing",
+						"css:text-transform": "upsellTitleTextTransform",
+						"css:color": "upsellTitleColour"
+					},
+					"contentAttrs": [
+						"upsellTitle"
+					]
+				},
+				"text": {
+					"selector": ".sgs-basket-offer__body",
+					"motion": false,
+					"label": "Offer text line",
+					"order": 4,
+					"clusters": [
+						"text"
+					],
+					"prefix": "upsellText",
+					"attrMap": {
+						"css:font-family": "upsellTextFontFamily",
+						"css:font-weight": "upsellTextFontWeight",
+						"css:line-height": "upsellTextLineHeight",
+						"css:letter-spacing": "upsellTextLetterSpacing",
+						"css:text-transform": "upsellTextTextTransform",
+						"css:color": "upsellTextColour"
+					},
+					"contentAttrs": [
+						"upsellText"
+					]
+				},
+				"button": {
+					"selector": ".sgs-basket-offer__add",
+					"motion": false,
+					"label": "Offer button",
+					"order": 5,
+					"clusters": [
+						"text",
+						"fill",
+						"layout"
+					],
+					"prefix": "upsellButton",
+					"attrMap": {
+						"css:font-family": "upsellButtonFontFamily",
+						"css:font-weight": "upsellButtonFontWeight",
+						"css:line-height": "upsellButtonLineHeight",
+						"css:letter-spacing": "upsellButtonLetterSpacing",
+						"css:text-transform": "upsellButtonTextTransform",
+						"css:color": "upsellButtonColour",
+						"css:background-color": "upsellButtonBg",
+						"css:border-width": "upsellButtonBorderWidth",
+						"css:border-style": "upsellButtonBorderStyle",
+						"css:border-color": "upsellButtonBorderColour",
+						"css:border-radius": "upsellButtonRadius",
+						"css:padding": "upsellButtonPadding",
+						"css:box-shadow": "upsellButtonShadow",
+						"css:box-shadow-color": "upsellButtonShadowColour"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:color": "upsellButtonColourHover",
+								"css:border-color": "upsellButtonBorderColourHover",
+								"css:background-color": "upsellButtonBgHover"
+							}
+						}
+					},
+					"contentAttrs": [
+						"upsellButtonLabel"
+					]
+				}
+			}
+		}
+	},
+	"attributes": {
+		"upsellProductId": {
+			"type": "integer",
+			"default": 0,
+			"description": "The product offered. The block prints nothing until one is chosen, and hides while the basket holds it."
+		},
+		"upsellTitle": {
+			"type": "string",
+			"default": "",
+			"description": "The heading. Empty uses the product name. '{price}' prints the price."
+		},
+		"upsellText": {
+			"type": "string",
+			"default": "",
+			"description": "A line of text under the upsell heading; {price} is replaced with the product's current price. Empty prints none."
+		},
+		"upsellButtonLabel": {
+			"type": "string",
+			"default": "Add",
+			"description": "The label on the upsell row's button; {price} is replaced with the product's current price."
+		},
+		"upsellShowImage": {
+			"type": "boolean",
+			"default": true,
+			"description": "Show the product's picture at the start of the upsell row."
+		},
+		"gap": {
+			"type": "object",
+			"default": {},
+			"description": "Space between the picture, the words and the button, per device (CSS length). Empty keeps 12px."
+		},
+		"backgroundColour": {
+			"type": "string",
+			"default": ""
+		},
+		"backgroundColourGradient": {
+			"type": "string",
+			"default": ""
+		},
+		"padding": {
+			"type": "object",
+			"default": {
+				"desktop": {}
+			}
+		},
+		"margin": {
+			"type": "object",
+			"default": {
+				"desktop": {}
+			}
+		},
+		"borderWidth": {
+			"type": "object",
+			"default": {}
+		},
+		"borderStyle": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "solid"
+		},
+		"borderColour": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderColourGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderColourHoverGradient": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"borderRadius": {
+			"type": "object",
+			"default": {
+				"desktop": {}
+			}
+		},
+		"boxShadow": {
+			"type": "string",
+			"default": ""
+		},
+		"boxShadowColour": {
+			"type": "string",
+			"default": ""
+		},
+		"upsellImageSize": {
+			"type": "object",
+			"default": {},
+			"description": "The picture's width and height per device. Empty keeps 56px."
+		},
+		"upsellImageRadius": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "",
+			"description": "Upsell picture corner radius (CSS length)."
+		},
+		"upsellImageBorderWidth": {
+			"type": "object",
+			"default": {},
+			"description": "Picture border width per device: a box or a tier object of boxes. Empty prints no border."
+		},
+		"upsellImageBorderStyle": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "solid"
+		},
+		"upsellImageBorderColour": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"upsellImageBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"upsellTitleColour": {
+			"type": "string",
+			"default": ""
+		},
+		"upsellTextColour": {
+			"type": "string",
+			"default": "",
+			"description": "Colour of the line under the upsell heading."
+		},
+		"upsellButtonBg": {
+			"type": "string",
+			"default": "",
+			"description": "Upsell button background colour."
+		},
+		"upsellButtonBgHover": {
+			"type": "string",
+			"default": "",
+			"description": "Upsell button background colour on hover and keyboard focus."
+		},
+		"upsellButtonColour": {
+			"type": "string",
+			"default": "",
+			"description": "Upsell button text colour."
+		},
+		"upsellButtonColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "Upsell button text colour on hover and keyboard focus."
+		},
+		"upsellButtonBorderWidth": {
+			"type": "object",
+			"default": {},
+			"description": "Upsell button border width (box object). Empty keeps the stylesheet border."
+		},
+		"upsellButtonBorderStyle": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "",
+			"description": "Upsell button border style."
+		},
+		"upsellButtonBorderColour": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "",
+			"description": "Upsell button border colour."
+		},
+		"upsellButtonBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"upsellButtonRadius": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "",
+			"description": "Upsell button corner radius (CSS length)."
+		},
+		"upsellButtonPadding": {
+			"type": "object",
+			"default": {},
+			"description": "Upsell button padding: tier object of boxes. Empty keeps the stylesheet default."
+		},
+		"upsellButtonShadow": {
+			"type": "string",
+			"default": ""
+		},
+		"upsellButtonShadowColour": {
+			"type": "string",
+			"default": ""
+		},
+		"upsellTitleFontSize": {
+			"type": "object",
+			"default": {}
+		},
+		"upsellTitleFontSizeUnit": {
+			"type": "string",
+			"default": "px"
+		},
+		"upsellTitleFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"upsellTitleFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"upsellTitleLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"upsellTitleLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"upsellTitleLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"upsellTitleLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"upsellTitleTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"upsellTextFontSize": {
+			"type": "object",
+			"default": {}
+		},
+		"upsellTextFontSizeUnit": {
+			"type": "string",
+			"default": "px"
+		},
+		"upsellTextFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"upsellTextFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"upsellTextLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"upsellTextLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"upsellTextLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"upsellTextLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"upsellTextTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"upsellButtonFontSize": {
+			"type": "object",
+			"default": {}
+		},
+		"upsellButtonFontSizeUnit": {
+			"type": "string",
+			"default": "px"
+		},
+		"upsellButtonFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"upsellButtonFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"upsellButtonLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"upsellButtonLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"upsellButtonLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"upsellButtonLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"upsellButtonTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		}
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php",
+	"viewScriptModule": "file:./view.js"
+}

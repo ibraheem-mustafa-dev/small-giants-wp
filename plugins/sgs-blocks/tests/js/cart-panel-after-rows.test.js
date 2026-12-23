@@ -84,6 +84,14 @@ describe( 'after-rows pieces in the drawer', () => {
 		expect( items().lastElementChild.classList.contains( 'sgs-cart__panel-upsell' ) ).toBe( true );
 	} );
 
+	// The Store API's line carries no parent id: a variation names its product in the framework's extension data.
+	test( 'the upsell row hides for a variation line of its product', async () => {
+		document.body.innerHTML = base( upsell );
+		api.fetchCart.mockResolvedValue( cart( { ...line( 'k1', 791 ), extensions: { sgs: { productId: 30 } } } ) );
+		await initPanel( document.querySelector( '[data-sgs-cart-panel]' ) ).refresh();
+		expect( document.querySelector( '.sgs-cart__panel-upsell' ).hidden ).toBe( true );
+	} );
+
 	test( 'the upsell row hides while its product, or a variation of it, is in the basket', async () => {
 		document.body.innerHTML = base( upsell );
 		api.fetchCart.mockResolvedValue( cart( line( 'k1', 30 ) ) );
