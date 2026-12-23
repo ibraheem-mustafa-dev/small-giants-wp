@@ -25,7 +25,8 @@ export const liveTargets = ( key ) =>
 export async function openDraft( browser, key, width ) {
 	const page = await browser.newPage( { viewport: { width, height: 900 } } );
 	for ( let attempt = 0; attempt < 4; attempt++ ) {
-		await page.goto( DRAFTS[ key ].url, { waitUntil: 'load' } );
+		const { loadDraft } = await import( '../../../../scripts/computed-route/lib/draft-boot.mjs' );
+		await loadDraft( page, () => page.goto( DRAFTS[ key ].url, { waitUntil: 'load' } ), { what: `social icons ${ key }` } );
 		await page.waitForTimeout( 2500 );
 		if ( await page.evaluate( () => ! document.querySelector( '.sc-has-error' ) && document.querySelector( 'footer' ) ) ) {
 			return page;

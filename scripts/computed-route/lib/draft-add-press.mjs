@@ -17,6 +17,7 @@ const chromium = { launch: async ( ...a ) => { const { chromium: real } = await 
 import { applyStateRoute, isEntryRoute, stateRouteHash } from './state-route.mjs';
 import { hasShop } from './site-run-toast.mjs';
 import { gotoRetrying } from './goto-retry.mjs';
+import { loadDraft } from './draft-boot.mjs';
 import { setAttr } from './tree.mjs';
 
 export const ADD_PRESS_FILE = 'add-press.json';
@@ -325,11 +326,15 @@ export async function observeAt( browser, address, { width = 1440, settle = 3000
 	const context = await browser.newContext( { viewport: { width, height: 900 } } );
 	try {
 		const page = await context.newPage();
-		await gotoRetrying( page, address, { waitUntil: 'load' } );
+		await loadDraft( page, () => gotoRetrying( page, address, { waitUntil: 'load' } ), { what: `add press ${ width }px` } );
 		await applyStateRoute( page );
 		await page.waitForTimeout( settle );
 		return await observeAdd( page, options );
 	} catch ( e ) {
+		// A draft that did not load says nothing about its add button.
+		if ( 'DraftLoadError' === e.name ) {
+			throw e;
+		}
 		return { found: false, why: String( e.message || e ).split( '\n' )[ 0 ] };
 	} finally {
 		await context.close();

@@ -44,6 +44,8 @@ export function watchLoads( page, refused = null ) {
 // failed, which a caller records, since a picture's own size is part of what is read.
 export async function loadDraft( page, load, { what, refused = null, tries = 2, wait = 20000, log = () => {} } ) {
 	for ( let attempt = 1; ; attempt++ ) {
+		// A second try starts from a blank page: an address that differs only by its fragment would otherwise not load again.
+		attempt > 1 && await page.goto( 'about:blank' ).catch( () => {} );
 		const loads = watchLoads( page, refused );
 		try {
 			await load();
@@ -55,7 +57,9 @@ export async function loadDraft( page, load, { what, refused = null, tries = 2, 
 			const blocked = ! up && refused?.size ? `; the route blocked ${ [ ...refused ].slice( 0, 4 ).join( ', ' ) }, and a Claude Design draft loads its runtime from the internet, so run Fill with --allow-external` : '';
 			const why = `${ up ? 'the page drew, but not everything it runs on arrived' : 'the draft\'s runtime never drew the page' }${ critical.length ? `: ${ critical.slice( 0, 4 ).join( ', ' ) }` : '' }${ blocked }`;
 			if ( attempt >= tries ) {
-				throw new Error( `${ what }: the draft did not load after ${ tries } tries (${ why }), so nothing is read from it` );
+				const error = new Error( `${ what }: the draft did not load after ${ tries } tries (${ why }), so nothing is read from it` );
+				error.name = 'DraftLoadError';
+				throw error;
 			}
 			log( `${ what }: the draft did not load (${ why }); loading once more` );
 		} finally {

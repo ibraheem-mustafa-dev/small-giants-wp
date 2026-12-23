@@ -5,6 +5,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { resolveFinder } from '../lib/collect.mjs';
 import { markPairs, samplePairs, pointsFor, scopeOf, markAncestor, readOwn, hoverRulesFor, quietSpot } from './c12-inpage.mjs';
+import { loadDraft } from '../../computed-route/lib/draft-boot.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 export const REPO = path.resolve( HERE, '../../..' );
@@ -46,7 +47,8 @@ export async function openSide( browser, { side, url, width, pairs } ) {
 		} );
 	}
 	const page = await ctx.newPage();
-	await page.goto( url, { waitUntil: 'load', timeout: 60000 } );
+	const load = () => page.goto( url, { waitUntil: 'load', timeout: 60000 } );
+	await ( 'draft' === side ? loadDraft( page, load, { what: `detector draft ${ width }px` } ) : load() );
 	if ( 'draft' === side ) {
 		await page.waitForSelector( '.sc-host', { timeout: 15000 } ).catch( () => {} );
 	}

@@ -349,7 +349,8 @@ async function main() {
   try {
     const page = await (await browser.newContext({ deviceScaleFactor: 1 })).newPage();
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(url, { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {});
+    const { loadDraft } = await import('../../../../scripts/computed-route/lib/draft-boot.mjs');
+    await loadDraft(page, () => page.goto(url, { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {}), { what: 'theme measure' });
     await page.waitForTimeout(400);
 
     const facts = await page.evaluate('(' + CAPTURE_SRC.toString() + ')(' + JSON.stringify(GENERATED_CLASS_RE.source) + ', ' + JSON.stringify(BUTTON_REST_PROPS) + ')');

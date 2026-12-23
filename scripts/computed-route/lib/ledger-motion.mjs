@@ -5,6 +5,7 @@
 import { sampleEntrances, sampleRegion, compareEntrances, NOT_HELD } from '../../parity/lib/entrances.mjs';
 import { applyStateRoute } from './state-route.mjs';
 import { primeLive } from '../../parity/lib/prime.mjs';
+import { loadDraft } from './draft-boot.mjs';
 import { settleAfter } from '../../parity/lib/devtools.mjs';
 
 // One side's entrance read at one width: { loops, blocks, refs } (parity/lib/entrances.mjs), null when the page was lost mid-sample.
@@ -16,7 +17,8 @@ export async function readEntrances( browser, url, width, { side, cfg, act = nul
 		if ( prime?.length ) {
 			await primeLive( page, prime, url );
 		}
-		await page.goto( url, { waitUntil: 'load', timeout: 90000 } );
+		const load = () => page.goto( url, { waitUntil: 'load', timeout: 90000 } );
+		await ( 'draft' === side ? loadDraft( page, load, { what: `entrances ${ width }px` } ) : load() );
 		await applyStateRoute( page );
 		await settleAfter( page, 800 );
 		const root = cfg?.auto?.root?.[ side ] ?? null;

@@ -294,7 +294,7 @@ if ( withExpand ) {
 	const roots = expanderRoots;
 	const first = states[ 0 ];
 	await Promise.all( widths.filter( ( x ) => stateAt( cfg, first, x ) ).map( async ( w ) => {
-		const probe = ( side, url ) => readPage( browser, url, w, [], { slot, limitMs, label: `${ surface }, expander probe`, act: stateAct( { cfg, st: first, side } ), evaluate: [ expanderRun, [ roots[ side ], null, 'probe' ] ], ...( 'live' === side && prime ? { prime } : {} ) } ).then( ( r ) => r.__eval, unanswered( 'expander probe', w ) );
+		const probe = ( side, url ) => readPage( browser, url, w, [], { side, slot, limitMs, label: `${ surface }, expander probe`, act: stateAct( { cfg, st: first, side } ), evaluate: [ expanderRun, [ roots[ side ], null, 'probe' ] ], ...( 'live' === side && prime ? { prime } : {} ) } ).then( ( r ) => r.__eval, unanswered( 'expander probe', w ) );
 		const [ d, l ] = await Promise.all( [ probe( 'draft', draftUrl ), probe( 'live', liveUrl ) ] );
 		expanderCounts[ w ] = { draft: d?.count ?? 0, live: l?.count ?? 0 };
 		expanderNames[ w ] = { draft: d?.names ?? [], live: l?.names ?? [] };
@@ -318,7 +318,7 @@ if ( withVisible && ! pageRow && /^trees\/sgs_(?:header|drawer)\//.test( String(
 if ( withVisible && ! isOverlay( cfg ) && ! argv.includes( '--no-states' ) && ! argv.includes( '--no-hover' ) ) {
 	const desktop = widths.filter( ( w ) => w >= HOVER_FROM && stateAt( cfg, states[ 0 ], w ) );
 	if ( desktop.length ) {
-		const probe = await readPage( browser, draftUrl, desktop[ 0 ], [], { slot, limitMs, label: `${ surface }, hover openers probe`, act: async ( page ) => ( { names: await hoverOpeners( page, expanderRoots.draft ) } ) } ).catch( unanswered( 'hover openers probe', desktop[ 0 ] ) );
+		const probe = await readPage( browser, draftUrl, desktop[ 0 ], [], { side: 'draft', slot, limitMs, label: `${ surface }, hover openers probe`, act: async ( page ) => ( { names: await hoverOpeners( page, expanderRoots.draft ) } ) } ).catch( unanswered( 'hover openers probe', desktop[ 0 ] ) );
 		const names = probe?.__act?.names ?? [];
 		names.length && notes.push( `controls that open a panel under the pointer: ${ names.join( ', ' ) }` );
 		states.push( ...declaredStates( hoverStates( names, desktop ) ).filter( ( x ) => ! onlyStates || onlyStates.includes( x.name ) ) );
@@ -344,7 +344,7 @@ try {
 		const first = st === states[ 0 ];
 		// The draft's filled basket says what the clone's mocked one holds.
 		let lines = null;
-		const opts = ( side ) => ( { slot, limitMs, label: `${ surface }, state ${ st.name }, ${ side }`, hover: hoverItemsAll, focus: focusItems, active: activeItems, hoverCache: hoverCache( side, w, first ), act: stateAct( { cfg, st, side } ), ...( withVisible ? { visible: { root: expanderRoots[ side ], known: first || st.draftUrl ? null : readControls[ side ][ w ], keepPointer: /^hover-/.test( st.name ), noLooks: ! withHover } } : {} ), ...( 'live' === side && prime ? { prime } : {} ), ...( 'draft' === side && st.mockCart ? { evaluate: [ basketLinesInPage, null ] } : {} ), ...( 'live' === side && ( st.mockCart || mockBasket ) ? { mockCart: lines?.length ? lines : st.mockCart || mockBasket } : {} ) } );
+		const opts = ( side ) => ( { side, slot, limitMs, label: `${ surface }, state ${ st.name }, ${ side }`, hover: hoverItemsAll, focus: focusItems, active: activeItems, hoverCache: hoverCache( side, w, first ), act: stateAct( { cfg, st, side } ), ...( withVisible ? { visible: { root: expanderRoots[ side ], known: first || st.draftUrl ? null : readControls[ side ][ w ], keepPointer: /^hover-/.test( st.name ), noLooks: ! withHover } } : {} ), ...( 'live' === side && prime ? { prime } : {} ), ...( 'draft' === side && st.mockCart ? { evaluate: [ basketLinesInPage, null ] } : {} ), ...( 'live' === side && ( st.mockCart || mockBasket ) ? { mockCart: lines?.length ? lines : st.mockCart || mockBasket } : {} ) } );
 		const atLive = st.live ? `${ base }${ st.live }` : liveUrl;
 		// A twin is looked for on the live page by what the draft shows of it at this width (its words, else its tag and size).
 		const liveList = ( draftRead ) => [ ...liveItems, ...twinItems( targets, draftRead ) ];
@@ -458,7 +458,7 @@ try {
 	const ranges = ( flag( '--bisect' ) || '' ).split( ',' ).filter( Boolean ).map( ( r ) => r.split( '-' ).map( Number ) ).filter( ( [ lo, hi ] ) => hi - lo > 1 );
 	const own = targets.map( ( t, n ) => ( { t, n } ) ).filter( ( { t } ) => t.draftFinder && ! t.twin );
 	const sigOfRead = ( read ) => own.map( ( { n } ) => sigOf( read[ n ] ) ).join( ',' );
-	const sigRead = async ( side, w ) => sigOfRead( await readPage( browser, 'draft' === side ? draftUrl : liveUrl, w, 'draft' === side ? draftItems : liveItems, { slot, limitMs, label: `${ surface }, bisect ${ side }`, act: stateAct( { cfg, st: first.st, side } ), ...( 'live' === side && prime ? { prime } : {} ) } ) );
+	const sigRead = async ( side, w ) => sigOfRead( await readPage( browser, 'draft' === side ? draftUrl : liveUrl, w, 'draft' === side ? draftItems : liveItems, { side, slot, limitMs, label: `${ surface }, bisect ${ side }`, act: stateAct( { cfg, st: first.st, side } ), ...( 'live' === side && prime ? { prime } : {} ) } ) );
 	for ( const [ lo0, hi0 ] of ranges ) {
 		const entry = { range: [ lo0, hi0 ] };
 		for ( const side of [ 'draft', 'live' ] ) {

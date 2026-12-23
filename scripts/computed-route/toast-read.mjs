@@ -18,6 +18,7 @@ import { toastOf, writeToastFiles } from './lib/site-run-toast.mjs';
 import { loadSnapshot } from './lib/normalise.mjs';
 import { LINE_SOURCES } from './lib/fill-declared.mjs';
 import { gotoRetrying } from './lib/goto-retry.mjs';
+import { loadDraft } from './lib/draft-boot.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..' );
 const flag = ( name, fallback = null ) => {
@@ -32,7 +33,7 @@ export async function readToast( { draft, widths = [ 1440, 768, 375 ], browser =
 	try {
 		for ( const width of widths ) {
 			const page = await ( await own.newContext( { viewport: { width, height: 900 } } ) ).newPage();
-			await gotoRetrying( page, draft, { waitUntil: 'load' } );
+			await loadDraft( page, async () => { await gotoRetrying( page, draft, { waitUntil: 'load' } ); }, { what: `toast read ${ width }px`, log: console.log } );
 			await applyStateRoute( page );
 			await page.waitForTimeout( 3000 );
 			const seen = await observeAdd( page, { props: TOAST_PROPS, lines: false, lineSources: LINE_SOURCES } );

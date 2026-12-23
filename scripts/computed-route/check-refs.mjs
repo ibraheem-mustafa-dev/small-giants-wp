@@ -16,6 +16,7 @@ import { loadChromium } from './lib/fill-read.mjs';
 import { stateOpener, readUrlOf, openState } from './lib/fill-open.mjs';
 import { widthStateKeys } from './lib/state-reach.mjs';
 import { serveDraft, assertDraftPage } from './lib/draft.mjs';
+import { loadDraft } from './lib/draft-boot.mjs';
 import { factsFile, loadFacts } from './lib/fact-record.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -84,7 +85,7 @@ export async function checkRefs( { skeleton, draftUrl, opener = null } ) {
 	const browser = await chromium.launch( { headless: true } );
 	try {
 		const page = await ( await browser.newContext( { viewport: { width: 1440, height: 900 } } ) ).newPage();
-		await page.goto( draftUrl, { waitUntil: 'networkidle', timeout: 90000 } );
+		await loadDraft( page, () => page.goto( draftUrl, { waitUntil: 'networkidle', timeout: 90000 } ), { what: 'reference check' } );
 		await page.waitForTimeout( 2500 );
 		const opened = opener ? await openState( page, opener, 1440 ) : null;
 		const read = await page.evaluate( readTargets, [ targets, resolveFinder.toString() ] );

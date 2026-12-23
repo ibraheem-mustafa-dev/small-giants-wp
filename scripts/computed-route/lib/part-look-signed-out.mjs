@@ -22,6 +22,7 @@ import { WIDTHS, READ_PROPS, findPartsInPage } from './fill-part-look.mjs';
 import { declaredFromCascade } from './part-look-declared.mjs';
 import { tplKeyOf } from '../../parity/lib/collect.mjs';
 import { serveDraft } from './draft.mjs';
+import { loadDraft } from './draft-boot.mjs';
 import { loadChromium } from './fill-read.mjs';
 import { readHover } from './part-look-hover.mjs';
 import { runOpeningSteps } from './part-look-run.mjs';
@@ -324,7 +325,7 @@ export async function readSignedOutViews( { draftDir, mainFile, signinFile = nul
 			try {
 				const page = await ctx.newPage();
 				const open = async () => {
-					await page.goto( `${ served.url }${ encodeURIComponent( file ) }`, { waitUntil: 'load', timeout: 60000 } );
+					await loadDraft( page, () => page.goto( `${ served.url }${ encodeURIComponent( file ) }`, { waitUntil: 'load', timeout: 60000 } ), { what: `signed-out views ${ width }px`, log } );
 					await page.waitForFunction( () => document.querySelector( '#dc-root' )?.children.length > 0, null, { timeout: 45000 } ).catch( () => {} );
 					await page.evaluate( () => document.fonts?.ready ).catch( () => {} );
 					await settleAfter( page, 900 );

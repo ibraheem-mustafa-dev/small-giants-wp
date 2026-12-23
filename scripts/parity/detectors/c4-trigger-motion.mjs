@@ -5,6 +5,7 @@
 import fs from 'fs';
 import path from 'path';
 import { chromium, recordDrawerOpen, recordAccordion, recordMega, recordArrow, recordScrollSteps } from './c4-record.mjs';
+import { loadDraft } from '../../computed-route/lib/draft-boot.mjs';
 
 const TOL = 0.25;
 const median = ( a ) => {
@@ -94,13 +95,14 @@ export function applyRulings( findings, entries ) {
 	} );
 }
 
-async function openPage( browser, url, width ) {
+async function openPage( browser, side, url, width ) {
 	let last;
 	for ( let attempt = 0; attempt < 3; attempt++ ) {
 		const ctx = await browser.newContext( { viewport: { width, height: width < 500 ? 812 : 900 }, reducedMotion: 'no-preference' } );
 		const page = await ctx.newPage();
 		try {
-			await page.goto( url, { waitUntil: 'load', timeout: 60000 } );
+			const load = () => page.goto( url, { waitUntil: 'load', timeout: 60000 } );
+			await ( 'draft' === side ? loadDraft( page, load, { what: `detector draft ${ width }px` } ) : load() );
 			await page.waitForTimeout( 3500 );
 			return { ctx, page };
 		} catch ( e ) {
@@ -116,7 +118,7 @@ async function openPage( browser, url, width ) {
 async function onBothSides( browser, urls, width, recorder, reps = 1 ) {
 	const res = {};
 	for ( const side of [ 'draft', 'live' ] ) {
-		const { ctx, page } = await openPage( browser, urls[ side ], width );
+		const { ctx, page } = await openPage( browser, side, urls[ side ], width );
 		try {
 			res[ side ] = await recorder( page );
 		} catch ( e ) {

@@ -22,6 +22,7 @@
 import { tplKeyOf } from '../../parity/lib/collect.mjs';
 import path from 'node:path';
 import { serveDraft } from './draft.mjs';
+import { loadDraft } from './draft-boot.mjs';
 import { loadChromium } from './fill-read.mjs';
 import { READ_PROPS, WIDTHS, findPartsInPage } from './fill-part-look.mjs';
 import { declaredFromCascade } from './part-look-declared.mjs';
@@ -377,7 +378,7 @@ export async function readSignedInParts( { draftDir, mainFile, signinFile = null
 				const where = await signInDraft( {
 					page, mainFile, signinFile, signinRoute,
 					goto: async ( file ) => {
-						await page.goto( `${ served.url }${ encodeURIComponent( file ) }`, { waitUntil: 'load', timeout: 60000 } );
+						await loadDraft( page, () => page.goto( `${ served.url }${ encodeURIComponent( file ) }`, { waitUntil: 'load', timeout: 60000 } ), { what: `signed-in views ${ width }px`, log } );
 						await settle( page );
 					},
 					openRoute: ( route ) => runOpeningSteps( page, { route } ),

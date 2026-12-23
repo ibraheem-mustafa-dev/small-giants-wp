@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import { parseExpression } from '@babel/parser';
 import { classMethod, loadDraft } from './intake-ast.mjs';
+import { loadDraft as loadDraftPage } from './draft-boot.mjs';
 import { controlsMadeLinks } from './opener-made-links.mjs';
 import { quietAfter } from '../../parity/lib/devtools.mjs';
 import { UNKNOWN, dcLogicName, fnWrites, handlerEnv, handlerFns, literalWrites, ownWrites } from './intake-pagemap-flow-openers.mjs';
@@ -46,7 +47,7 @@ export async function notOfferedBeyondFill( browser, { url, opener, root, folder
 	const all = [ ...new Set( [ ...asked, ...widths ] ) ].sort( ( a, b ) => a - b );
 	const page = await browser.newPage( { viewport: { width: all.at( -1 ), height: 900 } } );
 	try {
-		await page.goto( url );
+		await loadDraftPage( page, () => page.goto( url ), { what: 'opener widths' } );
 		await quietAfter( page, 5000, { quiet: 500 } );
 		const controls = {};
 		for ( const width of all ) {

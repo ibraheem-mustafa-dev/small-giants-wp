@@ -7,6 +7,7 @@
 import fs from 'fs';
 const chromium = { launch: async ( ...a ) => { const { chromium: real } = await import( 'playwright' ); return real.launch( ...a ); } }; // loaded when a browser is first opened
 import { serveDraft } from '../lib/draft.mjs';
+import { loadDraft } from '../lib/draft-boot.mjs';
 const [ client, envKey, list ] = process.argv.slice( 2 );
 // A surface with no draftIndex in build/surfaces.json opens the client's main draft file: the largest .dc.html in its handoff.
 const INDEX = fs.readdirSync( `sites/${ client }/handoff` ).filter( ( f ) => f.endsWith( '.dc.html' ) ).sort( ( a, b ) => fs.statSync( `sites/${ client }/handoff/${ b }` ).size - fs.statSync( `sites/${ client }/handoff/${ a }` ).size )[ 0 ];
@@ -31,9 +32,14 @@ for ( const surface of list.split( ',' ) ) {
 			try {
 				if ( 'draft' === side ) {
 					const draftUrl = ( cfg.draft?.url || '' ).replace( /^https?:\/\/127\.0\.0\.1:\d+\//, servers[ index ].url );
-					await p.goto( draftUrl.startsWith( 'http' ) ? draftUrl : servers[ index ].url );
+					const goto = ( url ) => loadDraft( p, () => p.goto( url ), { what: `vision capture ${ surface } ${ w }px` } );
+					await goto( draftUrl.startsWith( 'http' ) ? draftUrl : servers[ index ].url );
 					await p.waitForTimeout( 2500 );
-					typeof cfg.states?.[ 0 ]?.draft === 'function' && await cfg.states[ 0 ].draft( { page: p, log: [], goto: ( u ) => p.goto( u ), wait: ( ms ) => p.waitForTimeout( ms ) } ).catch( () => {} );
+					typeof cfg.states?.[ 0 ]?.draft === 'function' && await cfg.states[ 0 ].draft( { page: p, log: [], goto, wait: ( ms ) => p.waitForTimeout( ms ) } ).catch( ( e ) => {
+						if ( 'DraftLoadError' === e.name ) {
+							throw e;
+						}
+					} );
 				} else {
 					await p.goto( liveUrl, { waitUntil: 'load', timeout: 60000 } );
 				}

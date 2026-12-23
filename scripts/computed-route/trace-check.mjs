@@ -6,6 +6,7 @@
 // Negative control: --shift=7 adds 7ms to every record's duration, so a sound match count drops to 0.
 import { fileURLToPath } from 'node:url'; import fs from 'node:fs'; import path from 'node:path';
 import { serveDraft } from './lib/draft.mjs';
+import { loadDraft } from './lib/draft-boot.mjs';
 import { eventKey, matchFor } from './lib/trace-match.mjs';
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const chromium = { launch: async ( ...a ) => { const { chromium: real } = await import( 'playwright' ); return real.launch( ...a ); } }; // loaded when a browser is first opened
@@ -48,7 +49,7 @@ await page.addInitScript(() => {
     push('css-transition', e.target, Math.round(ms(cs.transitionDuration.split(',')[Math.max(0, i)] || '0s')), e.propertyName);
   }, true);
 });
-await page.goto(srv.url + encodeURI(index), { waitUntil: 'networkidle', timeout: 60000 });
+await loadDraft(page, () => page.goto(srv.url + encodeURI(index), { waitUntil: 'networkidle', timeout: 60000 }), { what: `trace check ${index}` });
 await page.waitForTimeout(3000);
 await page.evaluate(async () => {
   for (let y = 0; y < document.body.scrollHeight; y += 300) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 150)); }

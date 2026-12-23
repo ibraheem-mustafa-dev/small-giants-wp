@@ -7,6 +7,7 @@ import { PAINT_SRC } from '../../parity/lib/paint.mjs';
 import { readHover } from './ledger-hover.mjs';
 import { applyStateRoute } from './state-route.mjs';
 import { primeLive } from '../../parity/lib/prime.mjs';
+import { loadDraft } from './draft-boot.mjs';
 import { settleAnimations, quietAfter } from '../../parity/lib/devtools.mjs';
 import { mockCartOn } from './ledger-cart.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
@@ -217,7 +218,7 @@ export async function readPage( browser, url, width, items, options = {} ) {
 	}
 }
 
-async function readOpened( ctx, url, width, items, { settleMs = 1500, height = 900, hover = null, focus = null, active = null, prime = null, mockCart = 0, act = null, actSettleMs = 900, evaluate = null, visible = null, gotoMs = 90000, onBatch = null, hoverCache = null } ) {
+async function readOpened( ctx, url, width, items, { settleMs = 1500, height = 900, hover = null, focus = null, active = null, prime = null, mockCart = 0, act = null, actSettleMs = 900, evaluate = null, visible = null, gotoMs = 90000, onBatch = null, hoverCache = null, side = null } ) {
 		const page = await ctx.newPage();
 		if ( prime?.length ) {
 			await primeLive( page, prime, url );
@@ -226,12 +227,16 @@ async function readOpened( ctx, url, width, items, { settleMs = 1500, height = 9
 		// The draft's own lines arrive when its act adds them; so must the clone's, or what that changes outside the panel (a header count) is new on one side only.
 		const fill = mockCart && await mockCartOn( page, mockCart, { later: !! ( visible && act && Array.isArray( mockCart ) ) } );
 		// A page that has not loaded in time is asked for once more: a machine shared with other runs stalls a load now and then, and one stalled load must not end a run of hundreds of reads.
-		await page.goto( url, { waitUntil: 'load', timeout: gotoMs } ).catch( ( e ) => {
+		const load = () => page.goto( url, { waitUntil: 'load', timeout: gotoMs } ).catch( ( e ) => {
 			if ( 'TimeoutError' !== e?.name ) {
 				throw e;
 			}
 			return page.goto( url, { waitUntil: 'load', timeout: gotoMs } );
 		} );
+		// A draft that did not load reads as a surface with nothing in it: it is an unread state, never a difference.
+		await ( 'draft' === side ? loadDraft( page, load, { what: `ledger read ${ width }px`, log: console.error } ).catch( ( e ) => {
+			throw 'DraftLoadError' === e.name ? new UnreadError( e.message ) : e;
+		} ) : load() );
 		// A state-page draft's route travels as a `#@state/page=<route>` fragment (lib/state-route.mjs); a url without one is untouched.
 		await applyStateRoute( page );
 		await quietAfter( page, 800 );

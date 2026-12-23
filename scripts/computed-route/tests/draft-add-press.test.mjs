@@ -33,7 +33,7 @@ const observe = async ( body, options = {} ) => {
 
 const TOAST_HTML = `'<div role="status" style="position:fixed;bottom:10px;left:10px;background:#141414;color:#faf8f5;padding:14px 22px"><span>Added to bag</span><a href="#b">View bag</a></div>'`;
 // The reported case: a bag held in a component's state, every press a new line, a floating message, no drawer.
-const PUSHES = `<div id="dc-root"></div><button id="add">Add to bag as they are £139</button><script>( () => {
+const PUSHES = `<div id="dc-root"><button id="add">Add to bag as they are £139</button></div><script>( () => {
 const logic = { state: { bag: [] } };
 document.getElementById( 'dc-root' )[ '__reactContainer$x' ] = { stateNode: null, child: { stateNode: { logic } } };
 document.getElementById( 'add' ).onclick = () => { logic.state.bag.push( { id: 7, price: 139, qty: 1 } ); document.body.insertAdjacentHTML( 'beforeend', ${ TOAST_HTML } ); };

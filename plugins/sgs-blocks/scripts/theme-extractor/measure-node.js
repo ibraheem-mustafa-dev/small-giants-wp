@@ -171,7 +171,8 @@ async function measureComponents(browser, served, probes, restProps) {
   try {
     const page = await context.newPage();
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(served.url + harnessPath.slice(1), { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {});
+    const { loadDraft } = await import('../../../../scripts/computed-route/lib/draft-boot.mjs');
+    await loadDraft(page, () => page.goto(served.url + harnessPath.slice(1), { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {}), { what: 'theme component measure' });
     await page.waitForTimeout(400);
     const cdp = await openStateSession(page);
     const out = [];

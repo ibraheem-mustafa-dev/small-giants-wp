@@ -3059,5 +3059,21 @@
     "added_commit": null,
     "budget_ms": 10000,
     "order": 345
+  },
+  {
+    "id": "check-draft-loads",
+    "cmd": "python ../../scripts/check-draft-loads.py --check",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 346
+  },
+  {
+    "id": "check-draft-loads-selftest",
+    "cmd": "python ../../scripts/check-draft-loads.py --self-test",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 1000,
+    "order": 347
   }
 ]

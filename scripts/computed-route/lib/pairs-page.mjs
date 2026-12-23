@@ -3,6 +3,7 @@
 import { collectAuto } from '../../parity/lib/auto-collect.mjs';
 import { AUTO_EXCLUDE } from '../../parity/lib/auto-walk.mjs';
 import { makeHelpers, waitOutHostCheck } from '../../parity/lib/helpers.mjs';
+import { loadDraft } from './draft-boot.mjs';
 import { liftExclusions, rootFor, assertReachable } from './pairs.mjs';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { PAINT_SRC } from '../../parity/lib/paint.mjs';
@@ -275,7 +276,8 @@ export async function openDraft( browser, cfg, width, state = null ) {
 		const RESOLVE = resolveFinder.toString();
 		const h = makeHelpers( page, 'draft', { cb: ( u ) => u.replace( '{cb}', String( Date.now() ) ), RESOLVE, onAction: null } );
 		h.log = [];
-		await page.goto( cfg.draft.url.replace( '{cb}', String( Date.now() ) ), { waitUntil: 'networkidle', timeout: 90000 } ).catch( () => {} );
+		const url = cfg.draft.url.replace( '{cb}', String( Date.now() ) );
+		await loadDraft( page, () => page.goto( url, { waitUntil: 'networkidle', timeout: 90000 } ).catch( () => {} ), { what: `draft page ${ width }px`, log: console.log } );
 		await settleAfter( page, 1500 );
 		await waitOutHostCheck( page );
 		await applyStateRoute( page );
