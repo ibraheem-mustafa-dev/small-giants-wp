@@ -27,15 +27,18 @@ function shouldTrimZeros() {
  *
  * @param {string|number} minorAmount The amount in minor currency units (e.g. pence).
  * @param {Object}        totals      The Store API `totals` object carrying currency_*.
+ * @param {boolean}       [keepPennies] Keep the decimals of a whole amount on a site that trims them.
  * @return {string} A formatted money string, e.g. "£12.50".
  */
-export function formatMoney( minorAmount, totals ) {
+export function formatMoney( minorAmount, totals, keepPennies = false ) {
 	const minorUnit = Number( totals?.currency_minor_unit ?? 2 );
 	const amount = Number( minorAmount ) / 10 ** minorUnit;
 	const prefix = totals?.currency_prefix ?? totals?.currency_symbol ?? '';
 	const suffix = totals?.currency_suffix ?? '';
 	const minor = Math.round( Number( minorAmount ) );
 	const places =
-		shouldTrimZeros() && 0 === minor % 10 ** minorUnit ? 0 : minorUnit;
+		! keepPennies && shouldTrimZeros() && 0 === minor % 10 ** minorUnit
+			? 0
+			: minorUnit;
 	return `${ prefix }${ amount.toFixed( places ) }${ suffix }`;
 }

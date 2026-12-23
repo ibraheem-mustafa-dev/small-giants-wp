@@ -676,6 +676,7 @@ $panel_args = array(
 	'view_cart_label'    => $view_cart_label,
 	'checkout_label'     => $checkout_label,
 	'show_count'         => ! empty( $attributes['panelShowCount'] ),
+	'keep_pennies'       => ! empty( $attributes['panelKeepPennies'] ),
 	'show_view_cart'     => ! isset( $attributes['panelShowViewCart'] ) || ! empty( $attributes['panelShowViewCart'] ),
 	'view_style'         => 'text-link' === ( $attributes['panelViewStyle'] ?? 'outline' ) ? 'text-link' : 'outline',
 	'actions_layout'     => 'stacked' === ( $attributes['panelActionsLayout'] ?? 'row' ) ? 'stacked' : 'row',

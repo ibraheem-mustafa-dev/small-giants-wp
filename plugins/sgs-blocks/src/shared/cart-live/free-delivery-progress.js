@@ -163,7 +163,11 @@ export function updateFreeDeliveryProgress( el, cart, freeDelivery, options ) {
 	}
 
 	const remainingMinor = Math.round( remaining * 10 ** minorUnit );
-	const formattedRemaining = formatMoney( remainingMinor, totals );
+	const formattedRemaining = formatMoney(
+		remainingMinor,
+		totals,
+		freeDelivery.keepPennies
+	);
 	const template =
 		freeDelivery.message || "You're %s away from free delivery";
 	setText(

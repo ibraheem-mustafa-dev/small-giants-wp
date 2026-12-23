@@ -116,6 +116,7 @@ function sgs_cart_trigger_html( string $mode, string $inner_html, array $args ):
  *     @type string $view_cart_label    Operator-set "View cart" label.
  *     @type string $checkout_label     Operator-set "Checkout" label.
  *     @type bool   $show_count         Show the live "(N)" after the heading.
+ *     @type bool   $keep_pennies       Sums keep ".00" on a site that drops it from whole-pound prices.
  *     @type bool   $show_view_cart     Show the View cart button.
  *     @type string $view_style         View cart: outline (an outlined button) | text-link (underlined text).
  *     @type string $actions_layout     Footer actions: row (side by side) | stacked (Checkout, then View cart, full width).
@@ -158,6 +159,7 @@ function sgs_cart_panel_body_html( array $args ): string {
 	// Optional item-list switches the view script reads; each prints nothing at its default.
 	$extra_data  = 'stepper' === ( $args['qty_style'] ?? 'input' ) ? ' data-qty-style="stepper"' : '';
 	$extra_data .= 'inline-end' === ( $args['remove_place'] ?? 'under' ) ? ' data-remove-place="end"' : '';
+	$extra_data .= ! empty( $args['keep_pennies'] ) ? ' data-keep-pennies="1"' : '';
 
 	// Stacked: Checkout above View cart, full width, in that order in the markup too so the reading and tab order match the picture.
 	$stacked          = 'stacked' === ( $args['actions_layout'] ?? 'row' );

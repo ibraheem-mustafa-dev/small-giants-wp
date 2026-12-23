@@ -89,7 +89,10 @@ export function initPanel( panelRoot, { freeDelivery, heldCart } = {} ) {
 	const emptyMessage = itemsEl.dataset.emptyMessage || 'Your cart is empty';
 	const emptyCtaLabel = itemsEl.dataset.emptyCtaLabel || 'Continue shopping';
 	const shopUrl = itemsEl.dataset.shopUrl || '/';
+	// A site that drops ".00" keeps it in this panel's sums when the block says so (panelKeepPennies).
+	const keepPennies = '1' === itemsEl.dataset.keepPennies;
 	const itemOpts = {
+		keepPennies,
 		removeStyle: itemsEl.dataset.removeStyle || 'icon',
 		removeLabel: itemsEl.dataset.removeLabel || '',
 		showQty: '0' !== itemsEl.dataset.showQty,
@@ -243,7 +246,8 @@ export function initPanel( panelRoot, { freeDelivery, heldCart } = {} ) {
 		if ( subtotalEl ) {
 			subtotalEl.textContent = formatMoney(
 				cart.totals?.total_items ?? 0,
-				cart.totals
+				cart.totals,
+				keepPennies
 			);
 		}
 		if ( footerEl ) {
@@ -289,8 +293,12 @@ export function initPanel( panelRoot, { freeDelivery, heldCart } = {} ) {
 		} else {
 			renderEmpty( keep );
 		}
-		updateFreeDeliveryProgress( freeDeliveryEl, cart, freeDelivery );
-		updatePanelExtras( panelRoot, cart );
+		updateFreeDeliveryProgress(
+			freeDeliveryEl,
+			cart,
+			freeDelivery && { ...freeDelivery, keepPennies }
+		);
+		updatePanelExtras( panelRoot, cart, keepPennies );
 		if ( ! held || ! hasItems ) {
 			gift.sync( cart );
 			if ( extrasEl ) {

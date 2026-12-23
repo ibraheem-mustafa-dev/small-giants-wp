@@ -204,7 +204,11 @@ export function itemRowHtml( item, totals, opts = {} ) {
 		? `<span class="sgs-cart__item-brand sgs-cart__item-brand--logo"><img class="sgs-cart__item-brand-logo" src="${ brandLogoUrl }" alt="${ brand }"${ brandLogoSize } loading="lazy" decoding="async" /></span>`
 		: `<span class="sgs-cart__item-brand">${ brand }</span>`;
 	const thumb = item.images?.[ 0 ]?.thumbnail || '';
-	const linePrice = formatMoney( item.totals?.line_total ?? 0, totals );
+	const linePrice = formatMoney(
+		item.totals?.line_total ?? 0,
+		totals,
+		opts.keepPennies
+	);
 	const key = escapeHtml( item.key );
 	const qty = Number( item.quantity ) || 0;
 	const qtyInputId = `sgs-cart-qty-${ key }`;

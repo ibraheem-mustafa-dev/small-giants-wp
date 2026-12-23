@@ -21,8 +21,9 @@ import { appendAuthoredText } from '../../utils/authored-text-dom';
  *
  * @param {HTMLElement} panelRoot The `[data-sgs-cart-panel]` element.
  * @param {Object}      [cart]    The Store API cart response.
+ * @param {boolean}     [keepPennies] Keep the pennies of a whole amount.
  */
-export function updatePanelExtras( panelRoot, cart ) {
+export function updatePanelExtras( panelRoot, cart, keepPennies ) {
 	const count = Number( cart?.items_count ) || 0;
 	const countEl = panelRoot.querySelector( '[data-sgs-cart-panel-count]' );
 	if ( countEl ) {
@@ -41,7 +42,8 @@ export function updatePanelExtras( panelRoot, cart ) {
 	}
 	const amount = formatMoney(
 		instalmentMinor( total, noteEl.dataset.noteCount ),
-		cart.totals
+		cart.totals,
+		keepPennies
 	);
 	// The note is typed rich text with a %s for the amount: the amount goes in as text, the note as DOM nodes.
 	const safeAmount = String( amount )

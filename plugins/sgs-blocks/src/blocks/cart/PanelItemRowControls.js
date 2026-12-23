@@ -1,5 +1,5 @@
 import { __ } from '@wordpress/i18n';
-import { PanelBody, SelectControl } from '@wordpress/components';
+import { PanelBody, SelectControl, ToggleControl } from '@wordpress/components';
 
 /**
  * SGS Cart — how an item row in the mini-cart is laid out: the quantity control's
@@ -78,6 +78,18 @@ export default function PanelItemRowControls( {
 					__next40pxDefaultSize
 				/>
 			) }
+			<ToggleControl
+				label={ __( 'Always show pennies on basket sums', 'sgs-blocks' ) }
+				help={ __(
+					'Line totals, the subtotal and the delivery amount show pennies (for example 5.00) even when the shop hides .00 on whole-pound prices. Button and offer prices keep the shop setting.',
+					'sgs-blocks'
+				) }
+				checked={ !! attributes.panelKeepPennies }
+				onChange={ ( val ) =>
+					setAttributes( { panelKeepPennies: val } )
+				}
+				__nextHasNoMarginBottom
+			/>
 		</PanelBody>
 	);
 }

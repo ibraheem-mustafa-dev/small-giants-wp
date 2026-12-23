@@ -65,6 +65,12 @@ final class CartDrawerExtrasTest extends TestCase {
 		return $this->run_php( 'echo "#JSON#" . json_encode( sgs_cart_empty_state_html( ' . var_export( $args, true ) . ' ) );' );
 	}
 
+	public function test_keeping_pennies_marks_the_item_list_only_when_switched_on(): void {
+		$this->assertStringNotContainsString( 'data-keep-pennies', $this->body() );
+		$this->assertStringNotContainsString( 'data-keep-pennies', $this->body( array( 'keep_pennies' => false ) ) );
+		$this->assertMatchesRegularExpression( '/<div class="sgs-cart__panel-items"[^>]* data-keep-pennies="1"/', $this->body( array( 'keep_pennies' => true ) ) );
+	}
+
 	public function test_the_defaults_print_no_gift_box_and_no_empty_state_template(): void {
 		$body = $this->body();
 		$this->assertStringNotContainsString( 'data-sgs-cart-gift', $body );

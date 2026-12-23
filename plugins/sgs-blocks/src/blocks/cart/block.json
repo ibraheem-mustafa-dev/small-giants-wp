@@ -2331,6 +2331,11 @@
 			"default": false,
 			"description": "Show the live item count in brackets after the panel heading, e.g. \"Bag (2)\"."
 		},
+		"panelKeepPennies": {
+			"type": "boolean",
+			"default": false,
+			"description": "The panel's sums (line totals, subtotal, delivery and instalment amounts) show pennies even when the shop drops .00 from whole-pound prices."
+		},
 		"panelShowViewCart": {
 			"type": "boolean",
 			"default": true,
