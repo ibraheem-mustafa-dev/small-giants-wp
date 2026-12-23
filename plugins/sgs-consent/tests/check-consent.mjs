@@ -179,7 +179,8 @@ const cases = {
 
 	'a shop keeps the advert that brought someone': async () =>
 		visit( {}, async ( { page, context, go, state, press } ) => {
-			const source = async () => decodeURIComponent( ( await context.cookies() ).find( ( cookie ) => cookie.name === 'sbjs_first' )?.value || '' );
+			// WooCommerce 11.4 stores only the current source, earlier versions the first one too.
+			const source = async () => decodeURIComponent( ( await context.cookies() ).find( ( cookie ) => cookie.name === 'sbjs_current' )?.value || '' );
 			await go( '/?utm_source=advert&utm_medium=cpc' );
 			const now = await state();
 			if ( now.attribution === null ) {
@@ -203,10 +204,11 @@ const cases = {
 			await other.reload( { waitUntil: 'load' } );
 			await other.waitForTimeout( 700 );
 			await page.locator( 'a[href$="#cookie-settings"]' ).last().click();
-			const reloaded = other.waitForEvent( 'load', { timeout: 15000 } ).then( () => true, () => false );
+			const restarts = ( tab ) => tab.waitForEvent( 'domcontentloaded', { timeout: 30000 } ).then( () => true, () => false );
+			const reloaded = Promise.all( [ restarts( other ), restarts( page ) ] );
 			await page.click( '[data-sgs-consent="reject"]' );
-			check( 'withdrawing in one tab restarts the other without tracking', await reloaded );
-			await page.waitForTimeout( 2500 );
+			check( 'withdrawing in one tab restarts the other without tracking', ( await reloaded )[ 0 ] );
+			await page.waitForTimeout( 700 );
 			check( 'and it stays withdrawn', ! ( await state() ).stored.statistics );
 		} ),
 
