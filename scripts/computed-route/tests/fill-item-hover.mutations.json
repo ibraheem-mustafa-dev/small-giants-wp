@@ -1,0 +1,13 @@
+[
+	{"file": "lib/fill-item-hover.mjs", "find": "if ( shows && sameColour( hover, shows ) ) {", "replace": "if ( sameColour( hover, parseColour( seen.rest ) ) ) {", "why": "an item whose hover is its resting colour takes the list's hover"},
+	{"file": "lib/fill-item-hover.mjs", "find": "( listColour ?? parseColour( seen.rest ) );", "replace": "( listColour ?? hover );", "why": "with no list hover, an item that changes on hover is left without its colour"},
+	{"file": "lib/fill-item-hover.mjs", "find": "const shows = listGradient || (", "replace": "const shows = (", "why": "a list gradient is taken for the item's resting colour"},
+	{"file": "lib/fill-item-hover.mjs", "find": "( '' !== held && ! listColour ) ? null", "replace": "false ? null", "why": "a list value nothing resolves is taken for the item's resting colour"},
+	{"file": "lib/fill-item-hover.mjs", "find": "const AT = [ 1440, 768, 375 ];", "replace": "const AT = [ 1440 ];", "why": "a list drawn only on a phone is never read"},
+	{"file": "lib/fill-item-hover.mjs", "find": "if ( ! hover || 0 === hover.a ) {", "replace": "if ( ! hover ) {", "why": "a transparent hover is written as an item colour"},
+	{"file": "lib/fill-item-hover.mjs", "find": "items.length !== Object.keys( rec.itemTexts ).length", "replace": "false", "why": "a rewritten list takes colours read for other items"},
+	{"file": "lib/fill-item-hover.mjs", "find": "rec.targets = rec.targets.filter( ( t ) => ! String( t.slot ).startsWith( ITEM_TEXT_SLOT ) );", "replace": "", "why": "the item targets stay on the node and are resolved as parts"},
+	{"file": "lib/fill-item-hover.mjs", "find": "stateDrafts( reads, t.id ).get( 'hover||color' )?.perWidth[ at ] ?? rest", "replace": "rest", "why": "the draft's hover state is never read"},
+	{"file": "lib/fill-skeleton.mjs", "find": "'draftItems', 'draftItemTexts', ", "replace": "'draftItems', ", "why": "the draft key is written into the built page"},
+	{"file": "lib/fill-skeleton.mjs", "find": "( undefined === node.draftRef || ! list.length", "replace": "( ! list.length", "why": "item finders on a node with no draft element pass"}
+]

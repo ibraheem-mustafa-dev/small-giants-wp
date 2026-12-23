@@ -49,3 +49,9 @@ test( 'negative control: links with no colour of their own, or one colour in sev
 	assert.deepEqual( lists( [ '#1B7F43', '#1b7f43', ' #1B7F43 ' ] )[ 0 ].attributes.items.map( ( i ) => i.textColour ?? null ), [ null, null, null ] );
 	assert.deepEqual( lists( [ '#1B7F43', null, null ] )[ 0 ].attributes.items.map( ( i ) => i.textColour ?? null ), [ null, null, null ], 'a link that declares no colour holds none' );
 } );
+
+test( 'MUST FAIL: each link of the run is named for its own text colours, rest and hover, in item order (lib/fill-item-hover.mjs)', () => {
+	const list = lists( [ null, null, null ] )[ 0 ];
+	assert.deepEqual( list.draftItemTexts, { 1: { tpl: 'Root/3#0' }, 2: { tpl: 'Root/4#0' }, 3: { tpl: 'Root/5#0' } } );
+} );
+

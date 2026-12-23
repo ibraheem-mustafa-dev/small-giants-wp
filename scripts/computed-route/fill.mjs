@@ -110,6 +110,7 @@ import { bandSetting, fillBorderBoxBand } from './lib/fill-band.mjs';
 import { formDraftFolder } from './lib/fill-form-behaviour.mjs';
 import { listContentWrites, logicReader, applyChildren, markItemChildren } from './lib/fill-list-content.mjs';
 import { itemTextColourWrites } from './lib/fill-item-colours.mjs';
+import { foldItemTexts, itemHoverWrites } from './lib/fill-item-hover.mjs';
 import { loadShopParts, shopPartWrites } from './lib/fill-shop-parts.mjs';
 import { addPressWrites, loadAddPress } from './lib/draft-add-press.mjs';
 import { buyboxColumnWrites } from './lib/fill-buybox-columns.mjs';
@@ -344,6 +345,8 @@ export async function fillSurface( o ) {
 		foldSpaceAfter( reads, nodes ).forEach( ( line ) => log( `space after: ${ line }` ) );
 		// A strip's items the draft draws at some widths only are read for where they show; their hiding rules follow the node gates (lib/fill-item-gate.mjs).
 		foldItemGate( reads, nodes ).forEach( ( line ) => log( `item gate: ${ line }` ) );
+		// A list's items are read for their own text colours at rest and on hover, compared once the list's hover colour is settled (lib/fill-item-hover.mjs).
+		foldItemTexts( reads, nodes ).forEach( ( line ) => log( `item text: ${ line }` ) );
 		// A multi-step form's dissolved body wrapper is the padding its steps sit in: the form's inset (lib/fill-form-inset.mjs).
 		foldFormInset( reads, nodes ).forEach( ( line ) => log( `form inset: ${ line }` ) );
 		// A split hero's dissolved grid and media wrappers are the hero's own columns, gaps and media box: read as the hero's reads.
@@ -545,6 +548,11 @@ export async function fillSurface( o ) {
 		const equalCopies = equalCopyConflicts( { settled: result.settled, nodes, flat, refOf, reads, db, calFor: nodeCal, snapshot } );
 		result.settled = result.settled.filter( ( r ) => ! equalCopies.dropped.includes( r ) );
 		result.unmapped.push( ...equalCopies.unmapped );
+		// An item whose draft hover colour is not the one the list's hover colour would give it holds its own (lib/fill-item-hover.mjs).
+		const itemHovers = itemHoverWrites( { nodes, flat, refOf, db, snapshot } );
+		result.writes.push( ...itemHovers.writes );
+		result.unmapped.push( ...itemHovers.unmapped );
+		result.notes.push( ...itemHovers.notes );
 		// An item's own text colour propose gave (a link painted its own colour) is written as the site's palette token or hex (lib/fill-item-colours.mjs).
 		const itemColours = itemTextColourWrites( { nodes, flat, refOf, db, snapshot } );
 		result.writes.push( ...itemColours.writes );

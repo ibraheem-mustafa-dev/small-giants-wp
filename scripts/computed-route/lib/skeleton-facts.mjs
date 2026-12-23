@@ -47,7 +47,9 @@ export function loadFacts( { db, client, repo = REPO, siteName = null, decisions
 		const file = path.join( repo, 'plugins/sgs-blocks/src/blocks', listSlug.replace( /^sgs\//, '' ), 'block.json' );
 		const props = fs.existsSync( file ) ? readJson( file ).attributes?.items?.items?.properties || {} : {};
 		const kinds = /([a-z]+(?:\s*\|\s*[a-z]+)+)/.exec( props.siteInfoSource?.description || '' )?.[ 1 ].split( /\s*\|\s*/ ) || [];
-		listItem = { text: props.text ? 'text' : null, url: Object.keys( props ).find( ( k ) => 'url-href' === props[ k ].role ) || null, siteInfoSource: props.siteInfoSource ? 'siteInfoSource' : null, siteInfoLink: props.siteInfoLink ? 'siteInfoLink' : null, textColour: Object.keys( props ).find( ( k ) => 'colour-text' === props[ k ].role ) || null, iconSource: props.iconSource ? 'iconSource' : null, iconName: Object.keys( props ).find( ( k ) => [ 'icon', 'icon-slug' ].includes( props[ k ].role ) ) || null, kinds };
+		// An item colour field whose name the block also holds as a hover-state attribute is the item's hover colour.
+		const hoverState = ( name ) => q( "SELECT 1 AS found FROM block_attributes WHERE block_slug = ? AND attr_name = ? AND css_state = 'hover'", listSlug, name ).length > 0;
+		listItem = { text: props.text ? 'text' : null, url: Object.keys( props ).find( ( k ) => 'url-href' === props[ k ].role ) || null, siteInfoSource: props.siteInfoSource ? 'siteInfoSource' : null, siteInfoLink: props.siteInfoLink ? 'siteInfoLink' : null, textColour: Object.keys( props ).find( ( k ) => 'colour-text' === props[ k ].role && ! hoverState( k ) ) || null, textColourHover: Object.keys( props ).find( ( k ) => 'colour-text' === props[ k ].role && hoverState( k ) ) || null, iconSource: props.iconSource ? 'iconSource' : null, iconName: Object.keys( props ).find( ( k ) => [ 'icon', 'icon-slug' ].includes( props[ k ].role ) ) || null, kinds };
 	}
 	return {
 		client, repo, decisions, placeholderMap, composition, tagMap, capsOf, blocksWithCap, attr, attrsByRole, firstAttrByRole, blocksWithDisplayType, enumOf, q,
