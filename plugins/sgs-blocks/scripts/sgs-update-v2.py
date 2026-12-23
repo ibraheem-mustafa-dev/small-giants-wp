@@ -58,12 +58,16 @@ Stages (per .claude/plans/phase-4-sgs-update-rebuild.md):
                               literal). Idempotent + deterministic. Removes CSVs for
                               retired tables. Reports tables exported, row counts, added/removed.
 
+A whole run whose inputs and written files are all as the last good run left them runs only the Stage 8 drift gate
+(lib/reseed_inputs.py). Stage 14's code read starts before Stage 1 in its own process (lib/identity_early.py).
+
 Usage:
-    python sgs-update-v2.py [--stage N] [--dry-run] [--wp-version X.Y] [--prune-mode MODE] [--self-test]
+    python sgs-update-v2.py [--stage N] [--dry-run] [--force] [--wp-version X.Y] [--prune-mode MODE] [--self-test]
                             [--allow-stale-tree]
 
     --stage N               Run only stage N (1-14, except retired 7). Omit to run all (order 1-6, 8-12, 14, 13).
     --db PATH               Seed this framework DB instead of the shared one (a copy for a proof run).
+    --force                 Run every stage even when nothing has changed since the last good run.
     --dry-run               Compute row counts without writing to DB or files
     --wp-version X.Y        WP version tag for Stage 2 (default: 7.0)
     --prune-mode MODE       Stage 9 only: 'aggressive' (default) DELETEs stale support rows.

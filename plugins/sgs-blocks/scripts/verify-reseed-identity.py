@@ -15,9 +15,9 @@ writes:
   python plugins/sgs-blocks/scripts/verify-reseed-identity.py --baseline A --candidate B --plant-difference
   python plugins/sgs-blocks/scripts/verify-reseed-identity.py --self-test
 
---stage N runs only that stage in both trees. --shared-readonly is for a report-only stage (Stage 12): a --db run
-skips every child script that does not read $SGS_FRAMEWORK_DB, so the scanners never run there. This mode runs the
-stage without --db, on the shared database, and compares only the repository files; it fails if the shared
+--stage N runs only that stage in both trees. --shared-readonly is for the stage that writes no database row (Stage
+12, which regenerates two tracked files): it runs the stage without --db, on the shared database, and compares only
+the repository files; it fails if the shared
 database's sha256 changed during the run (a peer's reseed makes it inconclusive, so repeat it).
 
 Both repositories must be separate worktrees (a reseed writes files into its own tree), each with node_modules
@@ -116,7 +116,7 @@ DB_NAME = re.compile(r"\b(?:baseline|candidate)\.db\b")
 
 
 def report_lines(log: Path, root: str) -> list[str]:
-    """The Stage 12 per-scanner finding lines and the Stage 13 total, repository path and clock times normalised."""
+    """The Stage 12 and Stage 13 summary lines, repository path and clock times normalised."""
     if not log.is_file():
         return []
     out = []
@@ -315,7 +315,7 @@ def main() -> int:
     ap.add_argument("--workdir", type=Path, default=Path("E:/sgs-tmp/identity"))
     ap.add_argument("--plant-difference", action="store_true", help="negative control: plant a database and a file difference and require them to be caught")
     ap.add_argument("--stage", type=int, help="run only this stage in both trees")
-    ap.add_argument("--shared-readonly", action="store_true", help="run on the shared database without --db and compare repository files only (report-only stages)")
+    ap.add_argument("--shared-readonly", action="store_true", help="run on the shared database without --db and compare repository files only (Stage 12)")
     ap.add_argument("--reuse", action="store_true", help="compare the databases and trees already in --workdir without reseeding")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
@@ -324,7 +324,7 @@ def main() -> int:
     if not (a.baseline and a.candidate):
         ap.error("--baseline and --candidate are required")
     if a.shared_readonly and not a.reuse and a.stage != 12:
-        ap.error("--shared-readonly runs on the shared database without --db, so it is limited to the report-only Stage 12 (--stage 12)")
+        ap.error("--shared-readonly runs on the shared database without --db, so it is limited to Stage 12, which writes no database row (--stage 12)")
     work = a.workdir
     work.mkdir(parents=True, exist_ok=True)
     db_a, db_b = work / "baseline.db", work / "candidate.db"

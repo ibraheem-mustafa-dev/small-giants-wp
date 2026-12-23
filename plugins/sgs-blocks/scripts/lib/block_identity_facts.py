@@ -443,7 +443,7 @@ def live_rows(code_rows: list[tuple], path: Path) -> tuple[list[tuple], dict]:
 def seed(conn: sqlite3.Connection, dry_run: bool = False, paths: Paths | None = None, derived: tuple | None = None) -> dict:
     """Replace every row with a fresh derivation (the seeder's stage 14): the source='code' rows from the code read, the
     source='live' rows from the live read's file (`live_rows`). `derived` is a finished `derive_from` result (the seeder
-    starts it during Stage 12); without it the code read runs here."""
+    starts it before Stage 1, identity_early.py); without it the code read runs here."""
     rows, x = derived if derived is not None else _derive(conn, paths)
     live, stats = live_rows(rows, x.p.live)
     counts = Counter((r[1], r[3]) for r in rows)
