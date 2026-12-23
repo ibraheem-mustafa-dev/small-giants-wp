@@ -3610,6 +3610,8 @@
 				"css_element": "featured"
 			}
 		},
+		{"slug": "sgs/nav-drawer-menu", "attr": "justifyContent", "fields": {"css_element": "item"}, "_why": "The setting paints the nav item's own link, the one element the item settings are filed under (the manifest's `item`); the rule's class is `__link`, which would file it under a second name for that element."},
+		{"slug": "sgs/nav-bar-menu", "attr": "submenuCaretGap", "fields": {"css_element": "item"}, "_why": "The setting paints the nav item's own link, the one element the item settings are filed under (the manifest's `item`); the rule's class is `__link`, which would file it under a second name for that element."},
 		{
 			"slug": "sgs/nav-bar-menu",
 			"attr": "itemLetterSpacing",
