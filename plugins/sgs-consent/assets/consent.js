@@ -1,0 +1,344 @@
+/**
+ * The cookie banner. The visitor's choice is kept in this browser for six months; until there is one, or once it runs
+ * out, everything is off and the banner asks. The PHP side prints `window.sgsConsentConfig` in the page head, with
+ * `read()` (the stored choice, or null when it is missing, old or did not cover a category now asked about) and
+ * `google()` (a choice in Google's terms).
+ *
+ * A theme or plugin can use: any link to `#cookie-settings`, `sgsConsent.has( 'statistics' )`, `sgsConsent.open()`, and
+ * the WP Consent API's own `wp_has_consent()` and `wp_listen_for_consent_change`.
+ */
+( function () {
+	'use strict';
+
+	const config = window.sgsConsentConfig;
+	const banner = document.getElementById( 'sgs-consent' );
+	if ( ! config || ! config.read || ! banner ) {
+		return;
+	}
+
+	const CATEGORIES = [ 'statistics', 'marketing' ];
+	const choices = document.getElementById( 'sgs-consent-choices' );
+	const now = banner.querySelector( '[data-sgs-consent-now]' );
+	const boxes = choices
+		? Array.from( choices.querySelectorAll( 'input' ) )
+		: [];
+	let memory = null; // The choice for this page only, in a browser that refuses storage.
+	let running = {}; // The categories switched on in this page, which only a reload can stop.
+	let tagLoaded = false;
+	let returnTo = null;
+
+	const focused = () => banner.ownerDocument.activeElement;
+	const current = () => config.read() || memory;
+	/* The last choice made here, even one that has run out or did not cover everything now asked about. */
+	const lastChoice = () => {
+		try {
+			return JSON.parse( window.localStorage.getItem( config.key ) );
+		} catch ( e ) {
+			return null;
+		}
+	};
+	const button = ( name ) =>
+		banner.querySelector( '[data-sgs-consent="' + name + '"]' );
+
+	/* Tell the shared consent system, which is what other plugins listen to. */
+	function tellPlugins( choice ) {
+		if ( typeof window.wp_set_consent !== 'function' ) {
+			return;
+		}
+		const set = ( category, on ) =>
+			window.wp_set_consent( category, on ? 'allow' : 'deny' );
+		if ( choice ) {
+			set( 'functional', true );
+		}
+		CATEGORIES.forEach( ( category ) => {
+			// With no choice nothing is stored, unless a choice that has run out left an old yes behind.
+			if ( choice || window.wp_has_consent( category ) ) {
+				set( category, choice && choice[ category ] );
+				if ( category === 'statistics' ) {
+					set( 'statistics-anonymous', choice && choice.statistics );
+				}
+			}
+		} );
+	}
+
+	/* Switches on what was accepted. A Tag Manager container can hold tags of either kind, so either yes loads it, and
+	   its tags read the choice; an Analytics tag only counts visits, so it needs the Analytics yes. */
+	function run( choice ) {
+		running = choice;
+		const container = config.tag.indexOf( 'GTM-' ) === 0;
+		const wanted = choice.statistics || ( container && choice.marketing );
+		if ( tagLoaded || ! config.tag || ! wanted ) {
+			return;
+		}
+		tagLoaded = true;
+		if ( container ) {
+			window.dataLayer.push( {
+				'gtm.start': Date.now(),
+				event: 'gtm.js',
+			} );
+		} else {
+			window.gtag( 'js', new Date() );
+			window.gtag( 'config', config.tag );
+		}
+		const script = document.createElement( 'script' );
+		script.async = true;
+		script.src =
+			'https://www.googletagmanager.com/' +
+			( container ? 'gtm.js' : 'gtag/js' ) +
+			'?id=' +
+			encodeURIComponent( config.tag );
+		document.head.appendChild( script );
+	}
+
+	function clearCookies( category ) {
+		const names = config.cookies[ category ] || [];
+		const host = window.location.hostname.split( '.' );
+		document.cookie.split( ';' ).forEach( ( cookie ) => {
+			const name = cookie.split( '=' )[ 0 ].trim();
+			if ( ! names.some( ( prefix ) => name.indexOf( prefix ) === 0 ) ) {
+				return;
+			}
+			const gone = name + '=; Max-Age=0; path=/';
+			document.cookie = gone;
+			for ( let i = 0; i < host.length - 1; i++ ) {
+				document.cookie =
+					gone + '; domain=.' + host.slice( i ).join( '.' );
+			}
+		} );
+	}
+
+	function newReference() {
+		if ( window.crypto.randomUUID ) {
+			return window.crypto.randomUUID();
+		}
+		const bytes = window.crypto.getRandomValues( new Uint8Array( 16 ) );
+		bytes[ 6 ] = ( bytes[ 6 ] % 16 ) + 64;
+		bytes[ 8 ] = ( bytes[ 8 ] % 64 ) + 128;
+		const hex = Array.from( bytes, ( n ) =>
+			n.toString( 16 ).padStart( 2, '0' )
+		).join( '' );
+		return hex.replace(
+			/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,
+			'$1-$2-$3-$4-$5'
+		);
+	}
+
+	/* The record that proves a yes, or the withdrawal of one. */
+	function record( reference, choice ) {
+		return window
+			.fetch( config.log, {
+				method: 'POST',
+				keepalive: true,
+				credentials: 'omit',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify( {
+					reference,
+					wording: config.wording,
+					statistics: choice.statistics,
+					marketing: choice.marketing,
+				} ),
+			} )
+			.catch( () => {} );
+	}
+
+	function save( accepted ) {
+		const before = current() || lastChoice();
+		const choice = { at: Date.now(), asked: config.ask };
+		CATEGORIES.forEach( ( category ) => {
+			choice[ category ] =
+				config.ask.includes( category ) &&
+				accepted.includes( category );
+		} );
+		const anyYes = choice.statistics || choice.marketing;
+		const reference =
+			( before && before.ref ) || ( anyYes ? newReference() : '' );
+		if ( anyYes ) {
+			choice.ref = reference;
+		}
+		memory = choice;
+		try {
+			window.localStorage.setItem( config.key, JSON.stringify( choice ) );
+		} catch ( e ) {} // `memory` still holds it for this page.
+
+		window.gtag( 'consent', 'update', config.google( choice ) );
+		tellPlugins( choice );
+		const recorded = reference ? record( reference, choice ) : null;
+		close();
+
+		// Every refused category is cleared, because a yes that ran out can have left its cookies behind.
+		const refused = CATEGORIES.filter(
+			( category ) => ! choice[ category ]
+		);
+		refused.forEach( clearCookies );
+		if ( refused.some( ( category ) => running[ category ] ) ) {
+			// Scripts already running cannot be stopped, so the page starts again without them.
+			Promise.race( [
+				recorded,
+				new Promise( ( done ) => setTimeout( done, 1500 ) ),
+			] ).then( () => {
+				refused.forEach( clearCookies );
+				window.location.reload();
+			} );
+		} else {
+			run( choice );
+		}
+	}
+
+	function setChoosing( on ) {
+		if ( ! choices ) {
+			return;
+		}
+		choices.hidden = ! on;
+		button( 'choose' ).hidden = on;
+		button( 'choose' ).setAttribute( 'aria-expanded', String( on ) );
+		button( 'save' ).hidden = ! on;
+	}
+
+	function measure() {
+		// Keeps a focused link clear of the banner while it is open (WCAG 2.4.11).
+		document.documentElement.style.scrollPaddingBottom = banner.hidden
+			? ''
+			: banner.offsetHeight + 24 + 'px';
+	}
+
+	function open( focus ) {
+		const choice = current();
+		setChoosing( false );
+		boxes.forEach( ( box ) => {
+			box.checked = !! ( choice && choice[ box.value ] );
+		} );
+		now.hidden = ! choice;
+		if ( choice ) {
+			const yes = config.ask.filter(
+				( category ) => choice[ category ]
+			).length;
+			const all = yes === config.ask.length;
+			now.textContent =
+				now.dataset[ yes === 0 ? 'no' : all ? 'yes' : 'some' ]; // eslint-disable-line no-nested-ternary
+		}
+		banner.hidden = false;
+		measure();
+		if ( focus ) {
+			returnTo = focused();
+			banner.focus();
+		}
+	}
+
+	function close() {
+		const inside = banner.contains( focused() );
+		banner.hidden = true;
+		measure();
+		if ( inside && returnTo && returnTo.isConnected ) {
+			returnTo.focus();
+		}
+		returnTo = null;
+	}
+
+	banner.addEventListener( 'click', ( event ) => {
+		const pressed = event.target.closest( '[data-sgs-consent]' );
+		if ( ! pressed ) {
+			return;
+		}
+		const action = pressed.dataset.sgsConsent;
+		if ( action === 'choose' ) {
+			setChoosing( true );
+			measure();
+			boxes[ 0 ].focus();
+		} else if ( action === 'save' ) {
+			save(
+				boxes
+					.filter( ( box ) => box.checked )
+					.map( ( box ) => box.value )
+			);
+		} else {
+			save( action === 'accept' ? config.ask : [] );
+		}
+	} );
+
+	banner.addEventListener( 'keydown', ( event ) => {
+		if ( event.key === 'Escape' && current() ) {
+			close();
+		}
+	} );
+
+	document.addEventListener( 'click', ( event ) => {
+		const link =
+			event.target.closest &&
+			event.target.closest( 'a[href$="#cookie-settings"]' );
+		if ( link ) {
+			event.preventDefault();
+			open( true );
+		}
+	} );
+
+	window.sgsConsent = {
+		has: ( category ) => !! ( current() && current()[ category ] ),
+		open: () => open( true ),
+	};
+
+	/* The choice was changed in another tab, or before the Back button brought this page back: follow it here. */
+	function follow() {
+		const choice = current();
+		if (
+			CATEGORIES.some(
+				( category ) =>
+					running[ category ] && ! ( choice && choice[ category ] )
+			)
+		) {
+			window.location.reload();
+		} else if ( choice && ! banner.hidden ) {
+			close();
+		}
+	}
+
+	/* The page's own footer: not one inside an article or a panel, nor one that is hidden. */
+	function pageFooter() {
+		return Array.from( document.querySelectorAll( 'footer' ) )
+			.filter(
+				( footer ) =>
+					! footer.closest(
+						'article, aside, blockquote, dialog, [aria-hidden="true"], [inert]'
+					) &&
+					footer.getClientRects().length &&
+					window.getComputedStyle( footer ).visibility === 'visible'
+			)
+			.pop();
+	}
+
+	function start() {
+		// Saying no has to stay as easy as saying yes, so a page with no link to the settings gets one.
+		if ( ! document.querySelector( 'a[href$="#cookie-settings"]' ) ) {
+			const link = document
+				.getElementById( 'sgs-consent-settings-link' )
+				.content.cloneNode( true );
+			( pageFooter() || document.body ).appendChild( link );
+		}
+		const choice = current();
+		tellPlugins( choice );
+		window.wp_consent_type = 'optin';
+		document.dispatchEvent( new CustomEvent( 'wp_consent_type_defined' ) );
+		if ( choice ) {
+			run( choice );
+		}
+		if ( ! choice || window.location.hash === '#cookie-settings' ) {
+			open( !! choice );
+		}
+	}
+
+	window.addEventListener( 'resize', measure );
+	window.addEventListener( 'storage', ( event ) => {
+		if ( event.key === config.key || event.key === null ) {
+			follow();
+		}
+	} );
+	window.addEventListener( 'pageshow', ( event ) => {
+		if ( event.persisted ) {
+			follow();
+		}
+	} );
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', start );
+	} else {
+		start();
+	}
+} )();

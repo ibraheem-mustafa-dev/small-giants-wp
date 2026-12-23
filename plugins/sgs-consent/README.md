@@ -1,0 +1,44 @@
+# SGS Cookie Consent
+
+A cookie banner for any WordPress site, on the SGS theme or not. Analytics and marketing stay off until a visitor accepts. It replaces CookieYes on client sites.
+
+It needs the free [WP Consent API](https://wordpress.org/plugins/wp-consent-api/) plugin, which is how WooCommerce, Google for WooCommerce and other plugins learn the visitor's choice. `deploy-small-plugin.py` installs it.
+
+## What it does
+
+- **Asks only about what the site uses.** Settings, Cookie consent has two tick boxes, Analytics and Marketing. With neither ticked there is no banner. With both, visitors can also accept just one.
+- **Loads the Google tag after a yes.** Enter a Tag Manager (`GTM-`) or Analytics (`G-`) number. It must not be loaded anywhere else on the site.
+- **Follows the theme.** Fonts and colours come from the theme's own, and a pair too hard to read is never used. Two settings override the colours.
+- **Remembers for six months**, then asks again, whether the answer was yes or no. It also asks again when the site starts asking about something new.
+- **Lets people change their mind.** Any link to `#cookie-settings` reopens the banner; a page with no such link gets one at the bottom. Withdrawing deletes the tracking cookies and reloads the page.
+- **Keeps a record of each yes** for 12 months: a random reference, the choice, the wording shown and the time, with no name, email or IP address. It downloads from the settings page. Someone who only rejects is not recorded.
+
+## Page caches
+
+Every visitor gets the same page, so a page cache can keep it; the choice is read in the browser. WooCommerce would otherwise print one visitor's order-tracking choice into a cached page and serve it to the next, so `Banner::order_attribution` makes the page always say no and the script turns tracking on for a visitor who accepted.
+
+## Where it does not fit
+
+- A site that shows Google adverts for income (AdSense, Ad Manager) needs a [Google-certified banner](https://support.google.com/adsense/answer/13554116) for personalised adverts.
+- Embedded videos and maps are not held back by this plugin. SGS media blocks use YouTube's no-cookie address.
+
+## Moving a site from CookieYes
+
+Do it on the client's test site first, then on the live one with their agreement.
+
+1. Read what is in their Tag Manager container. Google's own tags obey the choice by themselves. For any other tag (Meta, TikTok), open its Consent Settings and require `ad_storage`; do the same with `analytics_storage` for a tag that counts visits. Without that, accepting one category would start a tag from the other.
+2. Deploy the plugin: `python plugins/sgs-blocks/scripts/deploy-small-plugin.py --plugin sgs-consent --target <target>`.
+3. In Settings, Cookie consent: tick the categories, enter the tag, and name every company that receives data in the wording.
+4. If the site uses the GTM4WP plugin, set its container code placement to Off. It keeps writing its shop data, and this plugin loads the container.
+5. Pause the CookieYes tag in Tag Manager and publish, or switch its plugin off, straight after step 4, so visitors see one banner throughout.
+6. Update the privacy policy. WordPress suggests wording under Settings, Privacy, Policy guide.
+7. Run the check below on the site, and on a shop place a test order.
+
+## Checks
+
+```bash
+node plugins/sgs-consent/tests/check-consent.mjs <site address> --expect statistics,marketing --shots <folder>
+SGS_USER=<admin> SGS_PASS=<password> node plugins/sgs-consent/tests/check-settings.mjs http://localhost:<port>
+```
+
+The first uses the site as visitors do, on any site: it adds a few test rows to the consent record, and sends nothing to Google unless given `--real-google`. The second changes settings, so it refuses anything but a local copy.
