@@ -10,7 +10,7 @@ created: 2026-12-23
 ## Where it stands
 
 - **2026-12-23, Bean:** "go into our full cloning pipeline and the tooling we use to seed our databases, calibrate our saved data, deploy, build, our gates, enforcement scripts etc. I want our cloning pipeline's tooling to take a 1/10th of the time". The goal is wall-clock time of the everyday commands, with the same results and no check dropped.
-- **Now:** six helpers profile, design and build one area each (rules `E:/sgs-tmp/sp/rules.md`, reports `E:/sgs-tmp/sp/<name>.md`). They build only what gives identical output; anything that changes a record, a check or a file format comes back as a design first.
+- **Now:** six helpers profile, design and build one area each (rules `E:/sgs-tmp/sp/rules.md`, reports `E:/sgs-tmp/sp/<name>.md`). They build only what gives identical output; anything that changes a record, a check or a file format comes back as a design first. A second group of five researches and prototypes a different design for each area (section "Second group").
 - **Next step:** read each report and diff, repeat its old-against-new comparison, join in `E:/sgs-tmp/wt-push-1219`, then time a full clone and a gated deploy (dry run) against the table. The reclone of the three sites waits until the helpers have finished reading the current clones (ports 8141, 8179, 8189).
 
 ## Baseline and target
@@ -32,6 +32,17 @@ Measured on the 32-thread machine from recorded runs (`scripts/computed-route/to
 Indus stage clock times: Solve 51 min, walk 48, menu current-page read 29, apply 24, gate chain 10, inventory 10, propose 9, Fill 8, looks 7, build 4. The walk is 10 h of work over 48 min.
 
 **Known:** the local WordPress sites are not the limit (0.5 s a page, 16 at once in 1.5 s). Solve on Indus home did five read rounds at four widths for 24 writes in 32 min. Builds on one site wait in turn (Solve 3 h 38 m and apply 2 h 31 m of queueing summed over the surfaces). One PHP render costs 260 ms as a new process and 3 ms in a warm one, byte-identical output (`E:/sgs-tmp/r9/council/tools/`). The PHP suite's part times (`scripts/data/php-suite-times.json`) were recorded before the isolation fix and need a refresh.
+
+## Second group: question the design
+
+Bean, 23 December: hardware is a bonus, "the main focus is the goal speed without lowering the quality of the results"; helpers do their own research and test replacing stages, merging two into one, or more streamlined logic. Brief `A:/sgs-bench/r/brief.md`, reports `A:/sgs-bench/r/<name>/report.md`: `read` (one shared reading of a page for every stage), `solve` (settings found without saving the page each round), `flow` (the shape of the whole clone, redoing only what changed), `checks` (gates, tests, build, deploy, seeding), `wp` (local WordPress and what the hardware can give). Prototypes only, in that folder; when both groups have reported, one combined design goes to Bean with only the choices that change records or checks.
+
+## Hardware
+
+- The work drive E: (work folders, and the Linux disk holding every local site) is an old SATA drive: 99% busy with the processor at 30 to 50% (seven helpers running). The NVMe is A: and sat idle. Copying one source tree and deleting it took 7.7 s on E: and 1.3 s on A:; 300 safe database-style writes 3.5 s and 0.26 s. A step that is held up by the processor gains nothing from the move, so long jobs are to be timed on both drives when the machine is quiet.
+- Proposed: move `E:/sgs-tmp` and the Linux disk to A:, with E:/sgs-tmp left as a link so no path changes, when no helper is running. Needs Bean's word (A: is the games drive).
+- Twelve helpers at once fill the processor (99%) and memory (11 GB spilled to the C: page file): fewer at a time for anything that is timed.
+- `A:/sgs-bench` is temporary: remove it with `git worktree remove` once the second group has reported and the timing is done.
 
 ## Rules for every change here
 
