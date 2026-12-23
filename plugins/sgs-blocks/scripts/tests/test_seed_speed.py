@@ -20,6 +20,14 @@ def load(rel: str, name: str):
     return module
 
 
+def tree(tmp_path: Path, files: dict) -> Path:
+    for rel, text in files.items():
+        path = tmp_path / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    return tmp_path
+
+
 def test_block_file_consistency_word_lookup_matches_the_regex():
     audit = load("audit-block-file-consistency.py", "block_file_consistency")
     shared = "\nshared gapTablet $titlePrefix sgs_x( $a, 'cta' )\n"

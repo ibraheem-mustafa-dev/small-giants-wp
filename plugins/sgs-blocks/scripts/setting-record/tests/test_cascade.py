@@ -308,3 +308,14 @@ def test_a_selector_is_compiled_once_however_many_pages_select_it(monkeypatch):
     for _ in range(3):
         C.select(sel, C.PageIndex(soup_of(INDEXED_PAGE)))
     assert compiled == [sel]
+
+
+def test_a_state_rule_beside_a_resting_one_never_costs_the_resting_match():
+    """soupsieve compiles :hover, :focus and :active to a selector that matches nothing; one standing left of a combinator,
+    or inside :has(), in the same list as a resting selector must leave the resting matches as they are."""
+    from bs4 import BeautifulSoup
+    soup = BeautifulSoup('<html><body><a class="x"><b>1</b></a><p class="x">2</p><input></body></html>', 'html.parser')
+    page = C.PageIndex(soup)
+    for sel in ('a:hover b, p', 'p, a:hover > b', 'a:focus b', 'html:has(input:focus), p', 'b:not(a:hover b)',
+                ':where(:root:not(.t)) a:hover b, .x', ':is(a:hover b, p)', 'a:active + p, input'):
+        assert C.select(sel, page) == C.sv.select(sel, soup), sel

@@ -550,14 +550,15 @@ def _could(one, page):
     """The elements a compiled soupsieve selector could select, from what it cannot match without: its classes, id and tag,
     one alternative of each :is() / :where(), and an element matching the selector left of its combinator. A superset of what
     it does select (soupsieve still decides); None when nothing narrows it."""
-    if isinstance(one, sm.ct.SelectorNull):
+    # :hover, :focus and the like compile to a selector nothing matches, alone or left of a combinator.
+    if isinstance(one, sm.ct.SelectorNull) or any(isinstance(r, sm.ct.SelectorNull) for r in one.relation):
         return set()
     needs = [page.classes.get(c, set()) for c in one.classes] + [page.ids.get(i, set()) for i in one.ids]
     if one.tag is not None and one.tag.name not in (None, '*'):
         needs.append(page.tags.get(one.tag.name.lower(), set()))
     for group in one.selectors:
         # :not() excludes, :has() looks forward (its relations begin ':'), html's own pseudo-classes are left to soupsieve
-        if group.is_not or group.is_html or any(r.rel_type and r.rel_type.startswith(':') for s in group for r in getattr(s, 'relation', ())):
+        if group.is_not or group.is_html or any((getattr(r, 'rel_type', None) or ':').startswith(':') for s in group for r in getattr(s, 'relation', ())):
             continue
         got = _either(group, page)
         if got is not None:
