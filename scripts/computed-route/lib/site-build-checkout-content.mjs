@@ -574,7 +574,7 @@ export function applyPlanTree( tree, plan, { firstRun = true, root = WC.checkout
 			continue;
 		}
 		const anchor = ins.anchor ? parent.inner.find( ( x ) => 'string' !== typeof x && x.name === ins.anchor ) ?? null : null;
-		insertBlock( parent, Object.assign( newBlock( ins.block, ins.attrs ), ins.draftKey ? { draftKey: ins.draftKey } : {}, ins.draftSlots ? { draftSlots: ins.draftSlots } : {}, ins.decided && Object.keys( ins.decided ).length ? { decided: ins.decided } : {} ), { anchor, before: ins.before } );
+		insertBlock( parent, Object.assign( newBlock( ins.block, ins.attrs ), ins.draftKey ? { draftKey: ins.draftKey } : {}, ins.draftSlots ? { draftSlots: ins.draftSlots } : {}, ins.draftReveal ? { draftReveal: ins.draftReveal } : {}, ins.decided && Object.keys( ins.decided ).length ? { decided: ins.decided } : {} ), { anchor, before: ins.before } );
 		changes.push( `${ ins.block } placed in ${ ins.parent }${ anchor ? ` ${ ins.before ? 'before' : 'after' } ${ ins.anchor }` : '' } (${ ins.why }): ${ JSON.stringify( ins.attrs ) }` );
 	}
 	return { changes, notes, root: checkout };

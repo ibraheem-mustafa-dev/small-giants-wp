@@ -46,7 +46,7 @@ const column = ( inner ) => `<main><div class="grid"><div class="column">${ inne
 test( 'MUST FAIL: Mama\'s basket gets its gift switch: one sgs/gift-order in the Cart block\'s items column, right after WooCommerce\'s line items, with the draft\'s words and note length', () => {
 	const got = cartPlanFor( { repo: REPO, client: MM } );
 	assert.ok( got.draft, got.why );
-	assert.deepEqual( got.draft.gaps, [ 'the empty basket\'s button "Add a Taster Trio · £5" runs a script in the draft (no link), so it is placed without one: point it in the editor' ], 'the one gap is the empty state\'s script-driven button (tests/site-build-cart-empty-state.test.mjs)' );
+	assert.deepEqual( got.draft.gaps, [ 'the empty basket\'s button "Add a Taster Trio · £5" runs a script in the draft (no link), so it is placed without one: point it in the editor', 'the basket\'s offer adds the product "Taster Trio", and the site\'s products were not read in this run, so the offer is not placed' ], 'the gaps are the two buttons that add a product by script (tests/site-build-cart-empty-state.test.mjs, tests/site-build-basket-offer.test.mjs)' );
 	const r = applyCartPlan( DEFAULT, { ...got.plan, replaces: [] } );
 	const tree = treeOf( r.content );
 	const gifts = tree.filter( ( b ) => b.name === GIFT );

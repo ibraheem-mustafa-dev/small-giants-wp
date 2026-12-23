@@ -61,7 +61,7 @@
 	},
 	{
 		"file": "lib/woo-content-tree.mjs",
-		"find": "...( el && block.draftReveal ? { draftReveal: structuredClone( block.draftReveal ) } : {} ),",
+		"find": "...( key && forced ? { draftReveal: structuredClone( block.draftReveal ) } : {} ),",
 		"replace": "",
 		"why": "the nodes are read in the opening state, where the empty box is not drawn"
 	},

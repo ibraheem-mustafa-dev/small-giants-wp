@@ -85,8 +85,8 @@
 	},
 	{
 		"file": "lib/part-look-modes.mjs",
-		"find": "let evidence = rule.whenBelow ? belowEvidence : rule.whenStyle",
-		"replace": "let evidence = rule.whenStyle",
+		"find": "let evidence = rule.whenPence ? penceEvidence : rule.whenBelow ? belowEvidence : rule.whenStyle",
+		"replace": "let evidence = rule.whenPence ? penceEvidence : rule.whenStyle",
 		"why": "the placement write carries no evidence"
 	},
 	{

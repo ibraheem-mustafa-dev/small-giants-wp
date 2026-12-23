@@ -40,6 +40,7 @@ import { productAddress } from './catalogue-read.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 
+export const BASKET_OFFER = 'sgs/basket-offer';
 export const CART = {
 	cart: 'woocommerce/cart',
 	items: 'woocommerce/cart-items-block',
@@ -217,6 +218,62 @@ export function emptyBasket( { all, link = () => null, gaps = [], L = null, prod
 	};
 }
 
+// A picture an element draws: an `img`, or a box whose own style paints an image and holds no words.
+const isPicture = ( el ) => 'img' === el.tag || ( /background(-image)?\s*:[^;]*url\(/i.test( el.attrs?.style ?? '' ) && ! wordsOf( el ) );
+const AMOUNT = /[£$€]\s?\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s?[£$€]/g;
+
+// The one-product offer the basket draft draws beside its lines: { key, box, value, picture, title, body, add, texts, label, added }
+// or null. It is an `<sc-if>` outside the lines loop and the empty box, holding one card with a picture, words and one button or
+// link whose script adds a product. Two such boxes name none (a gap).
+export function offerBox( { all, L = null, empty = null, gaps = [] } ) {
+	const found = all.filter( ( box ) => 'sc-if' === box.tag && `Root/${ box.tpl }` !== empty?.key && ! holdsLoop( box )
+		&& ! ancestors( box ).some( ( a ) => 'sc-for' === a.tag || `Root/${ a.tpl }` === empty?.key ) )
+		.map( ( box ) => {
+			const elements = ( box.children || [] ).filter( ( c ) => c.tag );
+			const card = 1 === elements.length ? elements[ 0 ] : null;
+			const inside = card ? [ ...below( card ) ] : [];
+			const controls = inside.filter( ( c ) => ( 'a' === c.tag || 'button' === c.tag ) && ! ancestors( c ).some( ( a ) => a !== c && ( 'a' === a.tag || 'button' === a.tag ) ) );
+			const control = 1 === controls.length ? controls[ 0 ] : null;
+			const picture = inside.find( ( c ) => isPicture( c ) && ! ancestors( c ).includes( control ) );
+			const lines = inside.filter( ( c ) => c !== control && ! ancestors( c ).includes( control ) && ownWords( c ) && ! /\{\{/.test( ownWords( c ) ) );
+			const label = control ? wordsOf( control ) : '';
+			const added = label && picture && lines.length ? productAdded( L, control, label ) : null;
+			return added && ! inside.some( ( c ) => [ 'input', 'textarea', 'select' ].includes( c.tag ) ) ? { box, card, picture, lines, control, label, added } : null;
+		} ).filter( Boolean );
+	found.length > 1 && gaps.push( `${ found.length } boxes of the basket draft offer a product, so none is placed as the offer` );
+	if ( 1 !== found.length ) {
+		return null;
+	}
+	const { box, card, picture, lines, control, label, added } = found[ 0 ];
+	const shownBy = bare( box.attrs.value );
+	const title = lines.length > 1 ? lines[ 0 ] : null;
+	const body = lines.slice( title ? 1 : 0 );
+	const priced = ( t ) => t.replace( AMOUNT, '{price}' );
+	return {
+		key: keyOf( card ),
+		value: PLAIN_NAME.test( shownBy ) ? shownBy : '',
+		side: sideOfLines( box ) || 'after',
+		slots: { '.sgs-basket-offer__image': { tpl: keyOf( picture ) }, ...( title ? { '.sgs-basket-offer__title': { tpl: keyOf( title ) } } : {} ), '.sgs-basket-offer__body': { tpl: keyOf( body[ 0 ] ) }, '.sgs-basket-offer__add': { tpl: keyOf( control ) } },
+		added,
+		attrs: { ...( title ? { upsellTitle: ownWords( title ) } : {} ), upsellText: priced( body.map( ownWords ).join( ' ' ) ), upsellButtonLabel: priced( label ), upsellShowImage: true },
+	};
+}
+
+// The offer with the site's product id, or null with a gap: a product the site does not hold, or a site that was not read.
+function offerDraft( { offer, products, component, gaps } ) {
+	if ( ! offer ) {
+		return null;
+	}
+	const list = 'function' === typeof products ? products() : products;
+	const found = Array.isArray( list ) ? productFor( list, offer.added ) : null;
+	if ( ! found?.id ) {
+		gaps.push( `the basket's offer adds the product "${ offer.added }", and ${ found ? found.why : 'the site\'s products were not read in this run' }, so the offer is not placed` );
+		return null;
+	}
+	const { added, value, attrs, ...rest } = offer;
+	return { ...rest, attrs: { upsellProductId: found.id, ...attrs }, reveal: component && value ? { component, keys: { [ value ]: true }, render: true } : null };
+}
+
 // What the basket draft draws that WooCommerce's Cart blocks do not: { gift: { key, attrs, side } | null, empty: emptyBasket() | null, gaps }. `inventory` is the
 // cart surface's skeleton inventory (which elements are shown), `source` the draft file, `settings` giftSettings().
 export function cartDraft( { inventory, source = null, settings = giftSettings(), link = () => null, products = null, wordings = null, file = '' } ) {
@@ -224,12 +281,18 @@ export function cartDraft( { inventory, source = null, settings = giftSettings()
 	const summary = inventory ? cartSummaryDraft( { inventory, link, wordings, file } ) : null;
 	summary && gaps.push( ...summary.gaps );
 	if ( ! inventory || ! source ) {
-		return { gift: null, empty: null, summary, gaps };
+		return { gift: null, offer: null, empty: null, summary, gaps };
 	}
 	const template = parseTemplate( source );
 	const all = [ ...below( template ) ];
 	const known = new Set( [ ...( inventory.elements || [] ), ...( inventory.revealed || [] ) ].map( ( e ) => e.key ) );
-	const empty = emptyBasket( { all, link, gaps, L: logicOf( source ), products, known, component: file ? path.basename( file, '.dc.html' ) : '' } );
+	const component = file ? path.basename( file, '.dc.html' ) : '';
+	const L = logicOf( source );
+	let read;
+	// The site's products are read once, and only where a button of the draft adds one.
+	const listed = 'function' === typeof products ? () => ( read ??= products() ) : products;
+	const empty = emptyBasket( { all, link, gaps, L, products: listed, known, component } );
+	const offer = offerDraft( { offer: offerBox( { all, L, empty, gaps } ), products: listed, component, gaps } );
 	const byTpl = new Map( all.filter( ( el ) => null !== el.tpl ).map( ( el ) => [ el.tpl, el ] ) );
 	const ticks = ( inventory.elements || [] )
 		.filter( ( e ) => 'Root' === e.template && 'input' === e.tag && shownAnywhere( e ) )
@@ -253,14 +316,14 @@ export function cartDraft( { inventory, source = null, settings = giftSettings()
 		gaps.push( `${ switches.length } tick boxes each show a note box (${ switches.map( ( s ) => s.tick.key ).join( ', ' ) }), so none is placed as the gift switch` );
 	}
 	if ( 1 !== switches.length ) {
-		return { gift: null, empty, summary, gaps };
+		return { gift: null, offer, empty, summary, gaps };
 	}
 	const { tick, area, box } = switches[ 0 ];
 	const words = switchWords( { tick: tick.el, area, L: logicOf( source ), settings } );
 	words.notes.forEach( ( n ) => gaps.push( `the gift switch ${ tick.key }: ${ n }` ) );
 	const side = sideOfLines( box );
 	side || gaps.push( `the gift switch ${ tick.key } sits beside no loop of order lines, so it goes after WooCommerce's line items` );
-	return { gift: { key: tick.key, box: `Root/${ box.tpl }#0`, attrs: words.attributes, side: side || 'after' }, empty, summary, gaps };
+	return { gift: { key: tick.key, box: `Root/${ box.tpl }#0`, attrs: words.attributes, side: side || 'after' }, offer, empty, summary, gaps };
 }
 
 // The empty state as a block tree. Its words are the blocks' attributes. Read from the draft (`read`), each block carries its own
@@ -291,6 +354,10 @@ export function planCartContent( draft, { noteRows = null, snapshot = null } = {
 	checkoutLabel && sets.push( { block: CART.proceed, attrs: { buttonLabel: checkoutLabel }, why: 'the basket draft\'s checkout button' } );
 	freeDelivery && inserts.push( { block: FREE_DELIVERY, attrs: { freeDeliveryMessage: freeDelivery.message, ...( freeDelivery.met ? { freeDeliverySuccessMessage: freeDelivery.met } : {} ) }, anchor: CART.lines, parent: CART.items, before: 'before' === freeDelivery.side, once: true, draftKey: freeDelivery.key, draftSlots: freeDelivery.slots, why: `the free-delivery card ${ freeDelivery.key }` } );
 	draft.gift && inserts.push( { block: GIFT, attrs: draft.gift.attrs, parent: CART.items, anchor: CART.lines, before: 'before' === draft.gift.side, draftKey: draft.gift.box, why: `the gift switch ${ draft.gift.key }` } );
+	// The offer follows the gift switch where the draft draws it after one on the same side of the lines.
+	const { offer } = draft;
+	const afterGift = offer && draft.gift && offer.side === draft.gift.side && Number( /\d+/.exec( offer.key )?.[ 0 ] ) > Number( /\d+/.exec( draft.gift.box )?.[ 0 ] );
+	offer && inserts.push( { block: BASKET_OFFER, attrs: offer.attrs, parent: CART.items, anchor: afterGift ? GIFT : CART.lines, before: ! afterGift && 'before' === offer.side, once: true, draftKey: offer.key, draftSlots: offer.slots, draftReveal: offer.reveal, why: `the offer ${ offer.key }` } );
 	// A note's words and link are its attributes; its look is Fill's (the node carries the draft line it was read from), and the link's colour
 	// and height travel as `decided` values, as the checkout's notes do.
 	for ( const n of notes ) {

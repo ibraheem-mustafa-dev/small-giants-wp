@@ -39,8 +39,11 @@ function toNode( block, m, notes, db ) {
 		el || notes.push( `${ block.name } was read from ${ key }, which the inventory does not hold, so Fill reads no look for it` );
 		return el;
 	};
-	const el = block.draftKey ? held( block.draftKey ) : null;
-	const slots = Object.entries( block.draftSlots || {} ).filter( ( [ , finder ] ) => el && held( finder.tpl ) );
+	// A part only a forced state draws (`draftReveal`) may be in no inventory: Fill finds it in that state by its key.
+	const forced = !! block.draftReveal;
+	const el = block.draftKey && ! forced ? held( block.draftKey ) : m?.byKey?.[ block.draftKey ] ?? null;
+	const key = el?.key ?? ( forced ? block.draftKey : null );
+	const slots = Object.entries( block.draftSlots || {} ).filter( ( [ , finder ] ) => key && ( forced || held( finder.tpl ) ) );
 	// A setting that paints a property (`paintsCss`: a mode or switch with an `input:` property paints nothing) is never a node's attribute in a skeleton (lint rule R-47-10): the default composition's own
 	// (the "You may be interested in" heading's colour and margin) travels in `decided`, which Fill writes as it stands.
 	const attributes = {};
@@ -51,9 +54,10 @@ function toNode( block, m, notes, db ) {
 	return {
 		name: block.name,
 		attributes,
-		...( el ? { draftRef: { tpl: el.key }, draftFingerprint: fingerprintOf( el, m.byKey ) } : {} ),
+		...( key ? { draftRef: { tpl: key } } : {} ),
+		...( el ? { draftFingerprint: fingerprintOf( el, m.byKey ) } : {} ),
 		...( slots.length ? { draftSlots: Object.fromEntries( slots ) } : {} ),
-		...( el && block.draftReveal ? { draftReveal: structuredClone( block.draftReveal ) } : {} ),
+		...( key && forced ? { draftReveal: structuredClone( block.draftReveal ) } : {} ),
 		...( Object.keys( decided ).length ? { decided } : {} ),
 		innerBlocks: block.inner.filter( ( x ) => 'string' !== typeof x ).map( ( c ) => toNode( c, m, notes, db ) ),
 	};
