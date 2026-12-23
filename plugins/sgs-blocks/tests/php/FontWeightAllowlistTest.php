@@ -114,7 +114,7 @@ ob_end_clean();
 " // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export -- builds the child script.
 		);
 		try {
-			$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+			$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		} finally {
 			@unlink( $script ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		}

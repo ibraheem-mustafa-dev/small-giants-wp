@@ -824,7 +824,6 @@
     "id": "check-media-breakpoints",
     "cmd": "node scripts/check-media-breakpoints.js",
     "tier": "fast",
-
     "added_commit": null,
     "budget_ms": 46,
     "order": 88
@@ -833,7 +832,6 @@
     "id": "check-media-atom-purity",
     "cmd": "node scripts/check-media-atom-purity.js",
     "tier": "fast",
-
     "added_commit": null,
     "budget_ms": 57,
     "order": 91
@@ -898,7 +896,6 @@
     "id": "nav-qa-logical-props",
     "cmd": "python scripts/nav-qa/logical-props-lint.py --check",
     "tier": "fast",
-
     "added_commit": null,
     "budget_ms": 65,
     "order": 101
@@ -1884,22 +1881,22 @@
     "budget_ms": 300,
     "order": 234
   },
-    {
-      "id": "check-authored-text-rich-self-test",
-      "cmd": "python scripts/check-authored-text-rich.py --self-test",
-      "tier": "fast",
-      "added_commit": null,
-      "budget_ms": null,
-      "order": 232
-    },
-    {
-      "id": "check-authored-text-rich",
-      "cmd": "python scripts/check-authored-text-rich.py --check",
-      "tier": "fast",
-      "added_commit": null,
-      "budget_ms": null,
-      "order": 233
-    },
+  {
+    "id": "check-authored-text-rich-self-test",
+    "cmd": "python scripts/check-authored-text-rich.py --self-test",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": null,
+    "order": 232
+  },
+  {
+    "id": "check-authored-text-rich",
+    "cmd": "python scripts/check-authored-text-rich.py --check",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": null,
+    "order": 233
+  },
   {
     "id": "check-unsanitised-length-emit",
     "cmd": "python scripts/check-unsanitised-length-emit.py --check",
@@ -2343,6 +2340,7 @@
   {
     "id": "setting-record-changed",
     "cmd": "python scripts/lib/setting_record_fast.py --changed --no-proof",
+    "slow_note": "blocks with no saved pass on this machine are each rendered in full (20 to 30 minutes for the whole library); check.py --changed --restamp once, committed, ends it",
     "tier": "fast",
     "added_commit": null,
     "budget_ms": 3000,
@@ -2611,57 +2609,111 @@
   },
   {
     "id": "php-suite-1",
-    "cmd": "python scripts/run-php-suite-shard.py --shard 1 --of 6",
+    "cmd": "python scripts/run-php-suite-shard.py --shard 1 --of 12",
     "tier": "full",
-    "tier_reason": "Pre-deploy: part 1 of 6 of the PHPUnit suite, so a red PHP test blocks the deploy (Bean, 2026-12-01). The whole suite takes about 14 minutes in one process, so scripts/run-php-suite-shard.py deals the test files into six parts of about equal recorded time (scripts/data/php-suite-times.json) that run side by side; each part is one phpunit call and every test file passes on its own (run-php-suite-shard.py --each-alone).",
+    "tier_reason": "Pre-deploy: part 1 of 12 of the PHPUnit suite, so a red PHP test blocks the deploy (Bean, 2026-12-01). scripts/run-php-suite-shard.py deals the test files into twelve parts of about equal recorded time (scripts/data/php-suite-times.json) that run side by side; each part is one phpunit call and every test file passes on its own (run-php-suite-shard.py --each-alone).",
     "added_commit": "c967f0843",
-    "budget_ms": 255520,
+    "budget_ms": 100000,
     "order": 298
   },
   {
     "id": "php-suite-2",
-    "cmd": "python scripts/run-php-suite-shard.py --shard 2 --of 6",
+    "cmd": "python scripts/run-php-suite-shard.py --shard 2 --of 12",
     "tier": "full",
-    "tier_reason": "Pre-deploy: part 2 of 6 of the PHPUnit suite, so a red PHP test blocks the deploy (Bean, 2026-12-01). The whole suite takes about 14 minutes in one process, so scripts/run-php-suite-shard.py deals the test files into six parts of about equal recorded time (scripts/data/php-suite-times.json) that run side by side; each part is one phpunit call and every test file passes on its own (run-php-suite-shard.py --each-alone).",
+    "tier_reason": "Pre-deploy: part 2 of 12 of the PHPUnit suite, so a red PHP test blocks the deploy (Bean, 2026-12-01). scripts/run-php-suite-shard.py deals the test files into twelve parts of about equal recorded time (scripts/data/php-suite-times.json) that run side by side; each part is one phpunit call and every test file passes on its own (run-php-suite-shard.py --each-alone).",
     "added_commit": "c967f0843",
-    "budget_ms": 274810,
-    "order": 299
+    "budget_ms": 100000,
+    "order": 298.5
   },
   {
     "id": "php-suite-3",
-    "cmd": "python scripts/run-php-suite-shard.py --shard 3 --of 6",
+    "cmd": "python scripts/run-php-suite-shard.py --shard 3 --of 12",
     "tier": "full",
-    "tier_reason": "Pre-deploy: part 3 of 6 of the PHPUnit suite, so a red PHP test blocks the deploy (Bean, 2026-12-01). The whole suite takes about 14 minutes in one process, so scripts/run-php-suite-shard.py deals the test files into six parts of about equal recorded time (scripts/data/php-suite-times.json) that run side by side; each part is one phpunit call and every test file passes on its own (run-php-suite-shard.py --each-alone).",
+    "tier_reason": "Pre-deploy: part 3 of 12 of the PHPUnit suite, so a red PHP test blocks the deploy (Bean, 2026-12-01). scripts/run-php-suite-shard.py deals the test files into twelve parts of about equal recorded time (scripts/data/php-suite-times.json) that run side by side; each part is one phpunit call and every test file passes on its own (run-php-suite-shard.py --each-alone).",
     "added_commit": "c967f0843",
-    "budget_ms": 297800,
-    "order": 300
+    "budget_ms": 100000,
+    "order": 299
   },
   {
     "id": "php-suite-4",
-    "cmd": "python scripts/run-php-suite-shard.py --shard 4 --of 6",
+    "cmd": "python scripts/run-php-suite-shard.py --shard 4 --of 12",
     "tier": "full",
-    "tier_reason": "Pre-deploy: part 4 of 6 of the PHPUnit suite, so a red PHP test blocks the deploy (Bean, 2026-12-01). The whole suite takes about 14 minutes in one process, so scripts/run-php-suite-shard.py deals the test files into six parts of about equal recorded time (scripts/data/php-suite-times.json) that run side by side; each part is one phpunit call and every test file passes on its own (run-php-suite-shard.py --each-alone).",
+    "tier_reason": "Pre-deploy: part 4 of 12 of the PHPUnit suite, so a red PHP test blocks the deploy (Bean, 2026-12-01). scripts/run-php-suite-shard.py deals the test files into twelve parts of about equal recorded time (scripts/data/php-suite-times.json) that run side by side; each part is one phpunit call and every test file passes on its own (run-php-suite-shard.py --each-alone).",
     "added_commit": "c967f0843",
-    "budget_ms": 285490,
-    "order": 301
+    "budget_ms": 100000,
+    "order": 299.5
   },
   {
     "id": "php-suite-5",
-    "cmd": "python scripts/run-php-suite-shard.py --shard 5 --of 6",
+    "cmd": "python scripts/run-php-suite-shard.py --shard 5 --of 12",
     "tier": "full",
-    "tier_reason": "Pre-deploy: part 5 of 6 of the PHPUnit suite, so a red PHP test blocks the deploy (Bean, 2026-12-01). The whole suite takes about 14 minutes in one process, so scripts/run-php-suite-shard.py deals the test files into six parts of about equal recorded time (scripts/data/php-suite-times.json) that run side by side; each part is one phpunit call and every test file passes on its own (run-php-suite-shard.py --each-alone).",
+    "tier_reason": "Pre-deploy: part 5 of 12 of the PHPUnit suite, so a red PHP test blocks the deploy (Bean, 2026-12-01). scripts/run-php-suite-shard.py deals the test files into twelve parts of about equal recorded time (scripts/data/php-suite-times.json) that run side by side; each part is one phpunit call and every test file passes on its own (run-php-suite-shard.py --each-alone).",
     "added_commit": "c967f0843",
-    "budget_ms": 291610,
-    "order": 302
+    "budget_ms": 100000,
+    "order": 300
   },
   {
     "id": "php-suite-6",
-    "cmd": "python scripts/run-php-suite-shard.py --shard 6 --of 6",
+    "cmd": "python scripts/run-php-suite-shard.py --shard 6 --of 12",
     "tier": "full",
-    "tier_reason": "Pre-deploy: part 6 of 6 of the PHPUnit suite, so a red PHP test blocks the deploy (Bean, 2026-12-01). The whole suite takes about 14 minutes in one process, so scripts/run-php-suite-shard.py deals the test files into six parts of about equal recorded time (scripts/data/php-suite-times.json) that run side by side; each part is one phpunit call and every test file passes on its own (run-php-suite-shard.py --each-alone).",
+    "tier_reason": "Pre-deploy: part 6 of 12 of the PHPUnit suite, so a red PHP test blocks the deploy (Bean, 2026-12-01). scripts/run-php-suite-shard.py deals the test files into twelve parts of about equal recorded time (scripts/data/php-suite-times.json) that run side by side; each part is one phpunit call and every test file passes on its own (run-php-suite-shard.py --each-alone).",
     "added_commit": "c967f0843",
-    "budget_ms": 284360,
+    "budget_ms": 100000,
+    "order": 300.5
+  },
+  {
+    "id": "php-suite-7",
+    "cmd": "python scripts/run-php-suite-shard.py --shard 7 --of 12",
+    "tier": "full",
+    "tier_reason": "Pre-deploy: part 7 of 12 of the PHPUnit suite, so a red PHP test blocks the deploy (Bean, 2026-12-01). scripts/run-php-suite-shard.py deals the test files into twelve parts of about equal recorded time (scripts/data/php-suite-times.json) that run side by side; each part is one phpunit call and every test file passes on its own (run-php-suite-shard.py --each-alone).",
+    "added_commit": "c967f0843",
+    "budget_ms": 100000,
+    "order": 301
+  },
+  {
+    "id": "php-suite-8",
+    "cmd": "python scripts/run-php-suite-shard.py --shard 8 --of 12",
+    "tier": "full",
+    "tier_reason": "Pre-deploy: part 8 of 12 of the PHPUnit suite, so a red PHP test blocks the deploy (Bean, 2026-12-01). scripts/run-php-suite-shard.py deals the test files into twelve parts of about equal recorded time (scripts/data/php-suite-times.json) that run side by side; each part is one phpunit call and every test file passes on its own (run-php-suite-shard.py --each-alone).",
+    "added_commit": "c967f0843",
+    "budget_ms": 100000,
+    "order": 301.5
+  },
+  {
+    "id": "php-suite-9",
+    "cmd": "python scripts/run-php-suite-shard.py --shard 9 --of 12",
+    "tier": "full",
+    "tier_reason": "Pre-deploy: part 9 of 12 of the PHPUnit suite, so a red PHP test blocks the deploy (Bean, 2026-12-01). scripts/run-php-suite-shard.py deals the test files into twelve parts of about equal recorded time (scripts/data/php-suite-times.json) that run side by side; each part is one phpunit call and every test file passes on its own (run-php-suite-shard.py --each-alone).",
+    "added_commit": "c967f0843",
+    "budget_ms": 100000,
+    "order": 302
+  },
+  {
+    "id": "php-suite-10",
+    "cmd": "python scripts/run-php-suite-shard.py --shard 10 --of 12",
+    "tier": "full",
+    "tier_reason": "Pre-deploy: part 10 of 12 of the PHPUnit suite, so a red PHP test blocks the deploy (Bean, 2026-12-01). scripts/run-php-suite-shard.py deals the test files into twelve parts of about equal recorded time (scripts/data/php-suite-times.json) that run side by side; each part is one phpunit call and every test file passes on its own (run-php-suite-shard.py --each-alone).",
+    "added_commit": "c967f0843",
+    "budget_ms": 100000,
+    "order": 302.5
+  },
+  {
+    "id": "php-suite-11",
+    "cmd": "python scripts/run-php-suite-shard.py --shard 11 --of 12",
+    "tier": "full",
+    "tier_reason": "Pre-deploy: part 11 of 12 of the PHPUnit suite, so a red PHP test blocks the deploy (Bean, 2026-12-01). scripts/run-php-suite-shard.py deals the test files into twelve parts of about equal recorded time (scripts/data/php-suite-times.json) that run side by side; each part is one phpunit call and every test file passes on its own (run-php-suite-shard.py --each-alone).",
+    "added_commit": "c967f0843",
+    "budget_ms": 100000,
     "order": 303
+  },
+  {
+    "id": "php-suite-12",
+    "cmd": "python scripts/run-php-suite-shard.py --shard 12 --of 12",
+    "tier": "full",
+    "tier_reason": "Pre-deploy: part 12 of 12 of the PHPUnit suite, so a red PHP test blocks the deploy (Bean, 2026-12-01). scripts/run-php-suite-shard.py deals the test files into twelve parts of about equal recorded time (scripts/data/php-suite-times.json) that run side by side; each part is one phpunit call and every test file passes on its own (run-php-suite-shard.py --each-alone).",
+    "added_commit": "c967f0843",
+    "budget_ms": 100000,
+    "order": 303.5
   },
   {
     "id": "check-block-font-family",
@@ -2884,7 +2936,7 @@
     "added_commit": null,
     "budget_ms": 3000,
     "order": 326
-    },
+  },
   {
     "id": "check-login-click-timeout",
     "cmd": "python ../../scripts/check-login-click-timeout.py --check",
@@ -2973,5 +3025,39 @@
     "added_commit": null,
     "budget_ms": 500,
     "order": 340
+  },
+  {
+    "id": "check-test-shell-exec",
+    "cmd": "python scripts/check-test-shell-exec.py --check",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 1500,
+    "order": 342
+  },
+  {
+    "id": "check-test-shell-exec-selftest",
+    "cmd": "python scripts/check-test-shell-exec.py --self-test",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 1500,
+    "order": 343
+  },
+  {
+    "id": "worker-pool-check",
+    "cmd": "python scripts/lib/worker_pool.py --check",
+    "tier": "fast",
+    "tier_reason": "A process pool whose workers outlive a killed parent hangs the gate runner for ever.",
+    "added_commit": null,
+    "budget_ms": 2000,
+    "order": 344
+  },
+  {
+    "id": "worker-pool-selftest",
+    "cmd": "python scripts/lib/worker_pool.py --self-test",
+    "tier": "fast",
+    "tier_reason": "Proves a killed pool owner leaves no worker holding its output, and that the check finds an unwatched pool.",
+    "added_commit": null,
+    "budget_ms": 10000,
+    "order": 345
   }
 ]

@@ -195,7 +195,9 @@ const CART_SOURCES = ( () => {
 	const plugin = ( ...p ) => fs.readFileSync( new URL( [ '../../../plugins/sgs-blocks', ...p ].join( '/' ), import.meta.url ), 'utf8' );
 	const blockDir = [ 'src', 'blocks', 'cart' ];
 	return [ 'render.php', 'render-scoped-css.php', 'panel-render.js', 'item-row-template.js', 'free-delivery.js', 'view.js' ].map( ( f ) => plugin( ...blockDir, f ) )
-		.concat( [ 'helpers-cart-panel.php', 'helpers-cart-panel-extras.php', 'helpers-scrim.php' ].map( ( f ) => plugin( 'includes', f ) ) ).join( '\n' );
+		.concat( [ 'helpers-cart-panel.php', 'helpers-cart-panel-extras.php', 'helpers-scrim.php' ].map( ( f ) => plugin( 'includes', f ) ) ).join( '\n' )
+		// The offer's classes are its default prefix plus the part's name (helpers-cart-panel-extras.php::sgs_cart_upsell_html).
+		.replace( /\$args\['part_prefix'\] \?\? '([\w-]+)' \);/, ( m, prefix ) => `${ m } ${ [ 'text', 'title', 'body', 'add', 'image' ].map( ( n ) => prefix + n ).join( ' ' ) }` );
 } )();
 const printed = ( cls ) => new RegExp( `(?<![\\w-])${ cls }(?![\\w-])` ).test( CART_SOURCES );
 

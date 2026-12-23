@@ -44,7 +44,7 @@ final class CommerceBorderPartsTest extends TestCase {
 		$file    = tempnam( sys_get_temp_dir(), 'sgscbp' );
 		file_put_contents( $file, json_encode( (object) $attrs, JSON_THROW_ON_ERROR ) );
 		try {
-			$out = (string) shell_exec(
+			$out = (string) sgs_shell_exec(
 				escapeshellarg( PHP_BINARY ) . ( '' !== $prepend ? ' -d auto_prepend_file=' . escapeshellarg( $prepend ) : '' ) . ' ' . escapeshellarg( $harness ) . ' --slug ' . escapeshellarg( $slug ) . ' --attrs-file ' . escapeshellarg( $file )
 				. ' --context-file ' . escapeshellarg( $file ) . ' --global-settings-file ' . escapeshellarg( $file ) . ' ' . $extra . ' 2>&1'
 			);

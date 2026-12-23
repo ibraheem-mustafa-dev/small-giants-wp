@@ -31,7 +31,7 @@ final class PaintedStrokeWidthHelperTest extends TestCase {
 			. var_export( $selector, true ) . ', ' . var_export( $raw, true ) . ' ) ) );';
 		file_put_contents( $script, $code );
 		try {
-			$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+			$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		} finally {
 			@unlink( $script ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		}

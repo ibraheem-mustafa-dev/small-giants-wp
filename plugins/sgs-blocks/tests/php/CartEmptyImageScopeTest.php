@@ -25,7 +25,7 @@ final class CartEmptyImageScopeTest extends TestCase {
 		$file    = tempnam( sys_get_temp_dir(), 'sgsce' );
 		file_put_contents( $file, json_encode( (object) $attrs, JSON_THROW_ON_ERROR ) );
 		try {
-			$out = (string) shell_exec(
+			$out = (string) sgs_shell_exec(
 				escapeshellarg( PHP_BINARY ) . ' -d auto_prepend_file=' . escapeshellarg( __DIR__ . '/stubs/wc-active-stub.php' ) . ' ' . escapeshellarg( $harness ) . ' --slug sgs/cart --attrs-file ' . escapeshellarg( $file )
 				. ' --context-file ' . escapeshellarg( $file ) . ' --global-settings-file ' . escapeshellarg( $file ) . ' --stub-woocommerce 2>&1'
 			);

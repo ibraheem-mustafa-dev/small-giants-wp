@@ -43,6 +43,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1] / "plugins" / "sgs-blocks" / "scripts" / "lib"))
 from machine_cores import default_workers  # noqa: E402
+from worker_pool import exit_with_parent  # noqa: E402
 import rc_compare as cmp  # noqa: E402
 import rc_report  # noqa: E402
 import rc_site as site  # noqa: E402
@@ -78,7 +79,7 @@ def compare_all(round_dir: Path, jobs: list[tuple[str, list[str]]]) -> list[tupl
     """dom_diffs for each (state@width, response diffs) in order, spread over the machine's cores."""
     if len(jobs) < 4:
         return [cmp.dom_diffs(round_dir, k, rd) for k, rd in jobs]
-    with ProcessPoolExecutor(min(8, os.cpu_count() or 2)) as ex:
+    with ProcessPoolExecutor(min(8, os.cpu_count() or 2), initializer=exit_with_parent) as ex:
         return list(ex.map(cmp.dom_diffs, [round_dir] * len(jobs), [k for k, _ in jobs], [rd for _, rd in jobs]))
 
 

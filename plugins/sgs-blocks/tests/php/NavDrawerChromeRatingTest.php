@@ -93,7 +93,7 @@ final class NavDrawerChromeRatingTest extends TestCase {
 				. ' ' . escapeshellarg( $harness )
 				. ' --slug sgs/nav-drawer --render-file ' . escapeshellarg( $render )
 				. ' --attrs-file ' . escapeshellarg( $attrs_file ) . ' 2>&1';
-			$out = (string) shell_exec( $cmd );
+			$out = (string) sgs_shell_exec( $cmd );
 		} finally {
 			putenv( 'SGS_GR_TEST_MODE' );
 			putenv( 'SGS_GR_TEST_SETTINGS_PLACE' );

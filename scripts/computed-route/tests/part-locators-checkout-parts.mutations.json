@@ -25,8 +25,8 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"fromPart\": \"line-item-stepper\"",
-		"replace": "\"from\": \"lines\"",
+		"find": "stepper, every line's.\",\n\t\t\t\t\t\"fromPart\": \"line-item-stepper\"",
+		"replace": "stepper, every line's.\",\n\t\t\t\t\t\"from\": \"lines\"",
 		"why": "the line's Remove button is read as a stepper button"
 	},
 	{

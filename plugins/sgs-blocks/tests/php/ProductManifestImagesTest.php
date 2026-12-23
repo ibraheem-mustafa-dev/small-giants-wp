@@ -55,7 +55,7 @@ PHP;
 			. ' echo "@@" . json_encode( $m->invoke( null, ' . $id . ' ) );'
 		);
 		try {
-			$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' ' . escapeshellarg( $data ) . ' 2>&1' );
+			$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' ' . escapeshellarg( $data ) . ' 2>&1' );
 		} finally {
 			@unlink( $script ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 			@unlink( $data ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.

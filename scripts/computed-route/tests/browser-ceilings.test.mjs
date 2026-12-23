@@ -54,3 +54,38 @@ test( 'the preload patches the Playwright a test process imports, and run-tests 
 	const bare = spawnSync( process.execPath, [ '--input-type=module', '-e', "const { chromium } = await import( 'playwright' ); console.log( String( !! chromium[ Symbol.for( 'sgs.browserCeilings' ) ] ) );" ], { cwd: ROUTE, encoding: 'utf8' } );
 	assert.equal( bare.stdout.trim(), 'false', 'negative control: without the preload nothing is patched' );
 } );
+
+test( 'MUST FAIL: the preload loads no Playwright by itself, and each way of loading either install afterwards is patched', () => {
+	const script = [
+		"const mark = Symbol.for( 'sgs.browserCeilings' );",
+		"const loaded = () => Object.keys( require.cache ).filter( ( f ) => /playwright/.test( f ) ).length;",
+		'const before = loaded();',
+		"const plugin = require( 'node:module' ).createRequire( require( 'node:path' ).resolve( '../../plugins/sgs-blocks/package.json' ) );",
+		"Promise.all( [ import( 'playwright' ), import( 'playwright-core' ) ] ).then( ( [ a, b ] ) => console.log( JSON.stringify( [ before, !! a.chromium[ mark ], !! b.chromium[ mark ], !! plugin( 'playwright' ).chromium[ mark ] ] ) ) );",
+	].join( '\n' );
+	const r = spawnSync( process.execPath, [ ...CEILINGS_ARGS, '-e', script ], { cwd: ROUTE, encoding: 'utf8' } );
+	assert.equal( r.stdout.trim(), '[0,true,true,true]', r.stderr );
+} );
+
+test( 'MUST FAIL: importing a route module that can open a browser loads no Playwright, and a browser it then opens takes the ceilings', () => {
+	const script = `
+		const loaded = () => Object.keys( require.cache ).some( ( f ) => /playwright-core/.test( f ) );
+		( async () => {
+			for ( const m of [ './lib/draft-add-press.mjs', './apply.mjs', './apply-options.mjs', './confirm-canvas.mjs', './toast-read.mjs' ] ) await import( m );
+			require( require( 'node:path' ).resolve( '../wp-build-page.js' ) );
+			const atImport = loaded();
+			const { applyCeilings } = await import( './tools/browser-ceilings.mjs' );
+			const { addPressStep } = await import( './lib/draft-add-press.mjs' );
+			applyCeilings( ( await import( 'playwright' ) ).chromium, { navigationMs: 700, actionMs: 900 } );
+			const press = async ( { browser } ) => {
+				const page = await browser.newPage();
+				const waited = await page.waitForSelector( '#never' ).then( () => 'found', ( e ) => /Timeout (\\d+)ms/.exec( e.message )?.[ 1 ] );
+				console.log( JSON.stringify( [ atImport, waited ] ) );
+				return { found: false, why: 'test', tried: [] };
+			};
+			await addPressStep( { buildDir: require( 'node:fs' ).mkdtempSync( require( 'node:path' ).join( require( 'node:os' ).tmpdir(), 'ceil-' ) ), pages: [], press } );
+		} )();
+	`;
+	const r = spawnSync( process.execPath, [ ...CEILINGS_ARGS, '-e', script ], { cwd: ROUTE, encoding: 'utf8', env: { ...process.env, SGS_NO_SITE: '1' } } );
+	assert.equal( r.stdout.trim(), '[false,"900"]', r.stderr );
+} );

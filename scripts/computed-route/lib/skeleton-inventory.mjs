@@ -4,6 +4,7 @@
 // the key, the parent, the source tag, the loop and condition membership. Every value is measured later by Fill.
 import fs from 'fs';
 import path from 'path';
+import { serveInternet } from './draft-internet.mjs';
 import { tplKeyOf } from '../../parity/lib/collect.mjs';
 import { tplLineOf } from './identity.mjs';
 import { loadChromium } from './fill-read.mjs';
@@ -15,6 +16,7 @@ import { recId } from './reveal-merge.mjs';
 import { clockDriven } from './harness-evaluate.mjs';
 import { ALL_TEXT_CAP } from './skeleton-model.mjs';
 import { uaKeyOf } from './skeleton-paint-conservation.mjs';
+import { loadDraft } from './draft-boot.mjs';
 import { gotoRetrying } from './goto-retry.mjs';
 
 export const INVENTORY_WIDTHS = [ 1440, 375, 768 ];
@@ -301,6 +303,13 @@ function collect( [ rootSelector, keySrc, attrNames, lineSrc, strips, holdsSrc, 
 		for ( const [ n, initial ] of Object.entries( paintInitial ) ) {
 			const v = cs.getPropertyValue( n );
 			v !== initial && ( resolved[ n ] = v );
+		}
+		// A link paints its own colour (the browser's or the theme's, never only its parent's), so every link records it; a minimum
+		// height and a margin side are recorded only where one is set.
+		'a' === e.localName && ( resolved.color = cs.color );
+		[ '0px', 'auto' ].includes( cs.minHeight ) || ( resolved[ 'min-height' ] = cs.minHeight );
+		for ( const n of [ 'margin-top', 'margin-right', 'margin-bottom', 'margin-left' ] ) {
+			'0px' === cs.getPropertyValue( n ) || ( resolved[ n ] = cs.getPropertyValue( n ) );
 		}
 		for ( const n of currentColour ) {
 			const v = cs.getPropertyValue( n );
@@ -648,8 +657,10 @@ export async function readInventory( { url, root, shotsDir, log = () => {}, page
 	try {
 		for ( const w of INVENTORY_WIDTHS ) {
 			const ctx = await browser.newContext( { viewport: { width: w, height: 900 } } );
+			await serveInternet( ctx );
 			const page = await ctx.newPage();
-			await gotoRetrying( page, url, { waitUntil: 'networkidle', timeout: 90000 }, { onRetry: ( e, n ) => log( `inventory ${ w }px: the load failed (${ e.message.split( '\n' )[ 0 ] }); loading once more` ) } );
+			// A page whose runtime did not start would be read as a draft that draws nothing at this width.
+			await loadDraft( page, () => gotoRetrying( page, url, { waitUntil: 'networkidle', timeout: 90000 }, { onRetry: ( e, n ) => log( `inventory ${ w }px: the load failed (${ e.message.split( '\n' )[ 0 ] }); loading once more` ) } ), { what: `inventory ${ w }px`, log } );
 			await applyStateRoute( page );
 			await settle( page, root );
 			const args = [ root, tplKeyOf.toString(), ATTRS, tplLineOf.toString(), strips, holdsOtherRoot.toString(), ALL_TEXT_CAP, codeItemsOf.toString(), RESOLVED, PAINT_INITIAL, NOT_DRAFT_DATA.source, PAINT_CURRENT_COLOUR, svgMarkupOf.toString() ];

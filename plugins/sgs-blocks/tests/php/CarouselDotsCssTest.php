@@ -50,7 +50,7 @@ final class CarouselDotsCssTest extends TestCase {
 			. 'echo sgs_carousel_dots_css( ' . var_export( $attrs, true ) . ", 'dot', " . var_export( $selectors ?? $this->selectors(), true ) . ' );'
 		);
 		try {
-			return (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+			return (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		} finally {
 			unlink( $script );
 		}

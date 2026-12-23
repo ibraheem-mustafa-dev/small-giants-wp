@@ -29,7 +29,7 @@ final class ShopSettingsAdminTest extends TestCase {
 		$runner = __DIR__ . '/stubs/shop-settings-admin-runner.php';
 		putenv( 'SGS_T_STATE=' . json_encode( array( 'scenario' => $scenario ) + $state, JSON_THROW_ON_ERROR ) );
 		try {
-			$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $runner ) . ' 2>&1' );
+			$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $runner ) . ' 2>&1' );
 		} finally {
 			putenv( 'SGS_T_STATE' );
 		}

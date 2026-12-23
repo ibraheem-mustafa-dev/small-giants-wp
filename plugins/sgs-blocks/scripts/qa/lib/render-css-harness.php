@@ -804,6 +804,8 @@ const SGS_QA_RENDER_BLOCK_FILTER_FIRST = array(
 	'fx-magnet.php',
 );
 
+require_once __DIR__ . '/render-block-registrars.php';
+
 /**
  * The files under includes/ and src/ that register a render_block, render_block_data or render_block_<name> filter,
  * less SGS_QA_RENDER_BLOCK_FILTER_SKIPPED. The SGS_QA_RENDER_BLOCK_FILTER_FIRST files lead, in that order; the rest
@@ -814,37 +816,21 @@ const SGS_QA_RENDER_BLOCK_FILTER_FIRST = array(
  */
 function sgs_qa_render_block_filter_files( string $blocks_dir, bool $host = false ): array {
 	$relative = array();
-	foreach ( array( 'includes', 'src' ) as $root ) {
-		if ( ! is_dir( $blocks_dir . '/' . $root ) ) {
-			continue;
-		}
-		$walk = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $blocks_dir . '/' . $root, FilesystemIterator::SKIP_DOTS ) );
-		foreach ( $walk as $file ) {
-			if ( 'php' !== $file->getExtension() ) {
-				continue;
-			}
-			$rel = str_replace( '\\', '/', substr( $file->getPathname(), strlen( $blocks_dir ) + 1 ) );
-			if ( false !== strpos( $rel, '/tests/' ) || false !== strpos( $rel, '/vendor/' ) ) {
-				continue;
-			}
-			if ( ! preg_match( '/\badd_filter\(\s*[\'"]render_block(?:_data|_[A-Za-z0-9_\/-]+)?[\'"]/', (string) file_get_contents( $file->getPathname() ) ) ) {
-				continue;
-			}
-			$key = 0 === strpos( $rel, 'includes/' ) ? substr( $rel, 9 ) : $rel;
-			foreach ( SGS_QA_RENDER_BLOCK_FILTER_SKIPPED as $skip ) {
-				if ( $host ) {
-					foreach ( SGS_QA_RENDER_BLOCK_FILTER_HOST as $painter ) {
-						if ( $key === $painter || ( '/' === substr( $painter, -1 ) && 0 === strpos( $key, $painter ) ) ) {
-							continue 2;
-						}
+	foreach ( sgs_qa_render_block_registrars( $blocks_dir ) as $rel ) {
+		$key = 0 === strpos( $rel, 'includes/' ) ? substr( $rel, 9 ) : $rel;
+		foreach ( SGS_QA_RENDER_BLOCK_FILTER_SKIPPED as $skip ) {
+			if ( $host ) {
+				foreach ( SGS_QA_RENDER_BLOCK_FILTER_HOST as $painter ) {
+					if ( $key === $painter || ( '/' === substr( $painter, -1 ) && 0 === strpos( $key, $painter ) ) ) {
+						continue 2;
 					}
 				}
-				if ( $key === $skip || ( '/' === substr( $skip, -1 ) && 0 === strpos( $key, $skip ) ) ) {
-					continue 2;
-				}
 			}
-			$relative[ $key ] = $rel;
+			if ( $key === $skip || ( '/' === substr( $skip, -1 ) && 0 === strpos( $key, $skip ) ) ) {
+				continue 2;
+			}
 		}
+		$relative[ $key ] = $rel;
 	}
 	ksort( $relative, SORT_STRING );
 	$ordered = array();

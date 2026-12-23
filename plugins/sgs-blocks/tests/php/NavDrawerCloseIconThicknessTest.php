@@ -27,7 +27,7 @@ final class NavDrawerCloseIconThicknessTest extends TestCase {
 		$file    = tempnam( sys_get_temp_dir(), 'sgsnd' );
 		file_put_contents( $file, json_encode( (object) $attrs, JSON_THROW_ON_ERROR ) );
 		try {
-			$out = (string) shell_exec(
+			$out = (string) sgs_shell_exec(
 				escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $harness ) . ' --slug sgs/nav-drawer --attrs-file ' . escapeshellarg( $file )
 				. ' --context-file ' . escapeshellarg( $file ) . ' --global-settings-file ' . escapeshellarg( $file ) . ' 2>&1'
 			);

@@ -421,8 +421,12 @@ function dynamicPartsOf( corpus ) {
 		let m;
 		while ( ( m = re.exec( corpus ) ) ) prefixes.add( m[ 1 ] );
 	}
-	return { suffixes, prefixes };
+	return { suffixes, prefixes, words: wordsOf( corpus ) };
 }
+
+// Every whole word of a corpus: for a name made of word characters, `\bname\b` matches exactly when the name is one of them.
+const wordsOf = ( corpus ) => new Set( corpus.match( /\w+/g ) );
+const PLAIN_WORD = /^\w+$/;
 
 /**
  * Does `attr` resolve against this corpus — either by its literal name, or by a
@@ -433,7 +437,7 @@ function dynamicPartsOf( corpus ) {
  * ship declared-and-inert past CHECK 1 — see check-dead-controls.js:421-433).
  */
 function resolves( attr, corpus, parts ) {
-	if ( new RegExp( `\\b${ attr }\\b` ).test( corpus ) ) return true;
+	if ( PLAIN_WORD.test( attr ) ? parts.words.has( attr ) : new RegExp( `\\b${ attr }\\b` ).test( corpus ) ) return true;
 
 	for ( const suffix of parts.suffixes ) {
 		// prefix '' case: sgs_typography_attr( '', 'LineHeightTablet' ) -> lineHeightTablet
@@ -495,9 +499,40 @@ function resolvedByVariationSwitcher( ctx, block, attr ) {
 	return isActive.some( ( block_ ) => new RegExp( `\\b${ attr }\\b` ).test( block_ ) );
 }
 
+// One answer per file for the run: the scan never writes, so what exists cannot change under it.
 function readIfExists( ctx, file ) {
-	return fs.existsSync( file ) ? ctx.stripped( file ) || '' : '';
+	const seen = ctx.__existing || ( ctx.__existing = new Map() );
+	let there = seen.get( file );
+	if ( there === undefined ) seen.set( file, ( there = fs.existsSync( file ) ) );
+	return there ? ctx.stripped( file ) || '' : '';
 }
+
+/** `fn( ...args )` once per distinct argument list; the arguments are strings, the result is shared and never changed. */
+function memoStrings( fn ) {
+	const root = new Map();
+	return ( ...args ) => {
+		let node = root;
+		for ( let i = 0; i < args.length - 1; i++ ) {
+			let next = node.get( args[ i ] );
+			if ( next === undefined ) node.set( args[ i ], ( next = new Map() ) );
+			node = next;
+		}
+		const last = args[ args.length - 1 ];
+		let out = node.get( last );
+		if ( out === undefined ) node.set( last, ( out = fn( ...args ) ) );
+		return out;
+	};
+}
+
+/** The names a source opens a JSX tag with: `<Name\b` matches exactly when the name is one of them. */
+const tagsOf = memoStrings( ( source ) => new Set( Array.from( source.matchAll( /<(\w+)/g ), ( m ) => m[ 1 ] ) ) );
+
+/** The classes a shared include declares and, for a file with none, its top-level functions, in declaration order. */
+const declaredIn = memoStrings( ( src ) => {
+	const classes = Array.from( src.matchAll( /\bclass\s+([A-Za-z_]\w*)/g ), ( m ) => m[ 1 ] );
+	const functions = classes.length ? [] : Array.from( src.matchAll( /^\s*function\s+([a-z_]\w*)\s*\(/gm ), ( m ) => m[ 1 ] );
+	return { classes, functions };
+} );
 
 /**
  * The IMPORT-BOUND sibling of `localRefsIn()` above — same dispatcher-table
@@ -547,7 +582,7 @@ function readIfExists( ctx, file ) {
  *                         import specifier resolves to a real file.
  * @return {string[]} Absolute file paths of the imported modules referenced.
  */
-function importedRefsIn( source, scoped, dir ) {
+const importedRefsIn = memoStrings( ( source, scoped, dir ) => {
 	const IMPORT_RE = /import\s*\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]/g;
 	const word = ( n ) => new RegExp( /\b/.source + n + /\b/.source );
 	const out = [];
@@ -587,7 +622,7 @@ function importedRefsIn( source, scoped, dir ) {
 		}
 	}
 	return out;
-}
+} );
 
 /**
  * Every control-component file in the tree, keyed by component name.
@@ -679,7 +714,7 @@ function allControlComponentFiles() {
  * defeat it, which is precisely why the failure mode is "return null" and not
  * "return a best guess".
  */
-function exportBody( source, name ) {
+const exportBody = memoStrings( ( source, name ) => {
 	const decl = new RegExp(
 		`(?:export\\s+(?:default\\s+)?)?(?:function|const|let|class)\\s+${ name }\\b`
 	);
@@ -752,7 +787,7 @@ function exportBody( source, name ) {
 		}
 	}
 	return null;
-}
+} );
 
 /**
  * The same-file top-level declarations an isolated export body REFERENCES.
@@ -784,7 +819,7 @@ function exportBody( source, name ) {
  * Guarded by fixture `control-via-dispatcher-table`, written and watched FAILING
  * before this function existed.
  */
-function localRefsIn( source, scoped, selfName ) {
+const localRefsIn = memoStrings( ( source, scoped, selfName ) => {
 	const DECL = /^(?:export\s+(?:default\s+)?)?(?:function|const|let|class)\s+([A-Za-z_$][\w$]*)/gm;
 	const word = ( n ) => new RegExp( /\b/.source + n + /\b/.source );
 	const out = [];
@@ -795,7 +830,7 @@ function localRefsIn( source, scoped, selfName ) {
 		out.push( name );
 	}
 	return out;
-}
+} );
 
 function controlCorpus( ctx, block ) {
 	const editFile = path.join( ctx.blocksDir, block.tail, 'edit.js' );
@@ -897,7 +932,7 @@ function controlCorpus( ctx, block ) {
 			for ( const [ name, file ] of components ) {
 				const id = `${ file }#${ name }`;
 				if ( seenExports.has( id ) ) continue;
-				if ( ! new RegExp( `<${ name }\\b` ).test( source ) ) continue;
+				if ( PLAIN_WORD.test( name ) ? ! tagsOf( source ).has( name ) : ! new RegExp( `<${ name }\\b` ).test( source ) ) continue;
 				seenExports.add( id );
 
 				const body = readIfExists( ctx, file );
@@ -1010,27 +1045,11 @@ function renderCorpus( ctx, block ) {
 			// So a CLASS file must be invoked as a class (`Name::` or
 			// `new Name`), and only a genuinely top-level function may be
 			// admitted by a bare call.
-			let called = false;
-
-			const classRe = /\bclass\s+([A-Za-z_]\w*)/g;
-			let m;
-			while ( ( m = classRe.exec( src ) ) ) {
-				const cls = m[ 1 ];
-				if ( new RegExp( `\\b${ cls }\\s*::|new\\s+${ cls }\\b` ).test( own ) ) {
-					called = true;
-					break;
-				}
-			}
-
-			if ( ! called && ! /\bclass\s+[A-Za-z_]\w*/.test( src ) ) {
-				const fnRe = /^\s*function\s+([a-z_]\w*)\s*\(/gm;
-				while ( ( m = fnRe.exec( src ) ) ) {
-					if ( new RegExp( `\\b${ m[ 1 ] }\\s*\\(` ).test( own ) ) {
-						called = true;
-						break;
-					}
-				}
-			}
+			// The `includes` test first: a name that is not in the text cannot be called, and costs no regex.
+			const { classes, functions } = declaredIn( src );
+			const called =
+				classes.some( ( cls ) => own.includes( cls ) && new RegExp( `\\b${ cls }\\s*::|new\\s+${ cls }\\b` ).test( own ) ) ||
+				functions.some( ( fn ) => own.includes( fn ) && new RegExp( `\\b${ fn }\\s*\\(` ).test( own ) );
 
 			if ( called ) shared += '\n' + src;
 		}

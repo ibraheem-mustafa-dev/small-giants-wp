@@ -1,4 +1,5 @@
-// One build at a time on a site, across processes (lib/build-turn.mjs): two holders never overlap, another site is not held up, a failed build and
+// Turns at writing a site, across processes (lib/build-turn.mjs): two holders of the site's turn never overlap, posts are saved side by
+// side but one post never twice at once, the site's turn is held alone, another site is not held up, a failed build and
 // a dead process free the turn, and the wait is logged and summed. Nothing runs a site: the turn is a folder in a temporary directory.
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { turnWaitIn, withBuildTurn } from '../lib/build-turn.mjs';
+import { postKey, turnWaitIn, withBuildTurn } from '../lib/build-turn.mjs';
 
 const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'build-turn-' ) );
 after( () => fs.rmSync( dir, { recursive: true, force: true } ) );
@@ -62,4 +63,60 @@ test( 'a turn held by a process that is gone is taken; one that is never freed i
 	await assert.rejects( withBuildTurn( { site: 'busy', label: 'y', dir, maxWaitMs: 1000, now: () => t, wait: async ( ms ) => ( t += ms ) }, async () => 1 ), /no build turn on busy/ );
 	free();
 	await held;
+} );
+
+// Holds a turn until `free()`; `entered` resolves once the task runs.
+function hold( opts ) {
+	let free;
+	let enter;
+	const entered = new Promise( ( r ) => ( enter = r ) );
+	const done = withBuildTurn( { dir, pollMs: 2, label: 'h', ...opts }, () => new Promise( ( r ) => ( free = r, enter( true ) ) ) );
+	return { entered, done, free: () => free() };
+}
+const soon = ( p ) => Promise.race( [ p, pause( 60 ).then( () => false ) ] );
+
+test( 'MUST FAIL: two posts are saved side by side, one post never twice at once, and no more than the places given', async () => {
+	const a = hold( { site: 'p', post: '1', atOnce: 2 } );
+	await a.entered;
+	const b = hold( { site: 'p', post: '2', atOnce: 2 } );
+	assert.equal( await soon( b.entered ), true, 'another post is not held up' );
+	const third = hold( { site: 'p', post: '3', atOnce: 2 } );
+	assert.equal( await soon( third.entered ), false, 'both places are taken' );
+	const again = hold( { site: 'p', post: '1', atOnce: 4 } );
+	assert.equal( await soon( again.entered ), false, 'the post is being saved' );
+	a.free();
+	await a.done;
+	await Promise.all( [ third.entered, again.entered ] );
+	[ b, third, again ].forEach( ( t ) => t.free() );
+	await Promise.all( [ b.done, third.done, again.done ] );
+	assert.deepEqual( fs.readdirSync( dir ).filter( ( f ) => f.startsWith( '.build-turn-p.' ) ), [] );
+} );
+
+test( 'MUST FAIL: the site\'s turn waits out the post turns held, and no post turn is given while it is asked for or held', async () => {
+	const a = hold( { site: 'x', post: '1' } );
+	await a.entered;
+	const whole = hold( { site: 'x' } );
+	assert.equal( await soon( whole.entered ), false, 'a post is being saved' );
+	const b = hold( { site: 'x', post: '2' } );
+	assert.equal( await soon( b.entered ), false, 'the site\'s turn is asked for' );
+	a.free();
+	await whole.entered;
+	assert.equal( await soon( b.entered ), false, 'the site\'s turn is held' );
+	whole.free();
+	await b.entered;
+	b.free();
+	await Promise.all( [ a.done, whole.done, b.done ] );
+} );
+
+test( 'a post turn left by a process that is gone holds nobody up', async () => {
+	for ( const name of [ '.build-turn-g.post.1', '.build-turn-g.slot.0' ] ) {
+		fs.mkdirSync( path.join( dir, name ) );
+		fs.writeFileSync( path.join( dir, name, 'owner.json' ), JSON.stringify( { label: 'x', pid: 2 ** 30 } ) );
+	}
+	assert.equal( await withBuildTurn( { site: 'g', label: 'y', dir, maxWaitMs: 1000 }, async () => 1 ), 1 );
+	assert.equal( await withBuildTurn( { site: 'g', post: '1', label: 'y', dir, atOnce: 1, maxWaitMs: 1000 }, async () => 2 ), 2 );
+} );
+
+test( 'a post is named by its id, else by its template or part', () => {
+	assert.deepEqual( [ postKey( { postId: 90 } ), postKey( { template: 'home' } ), postKey( { templatePart: 'header' } ) ], [ '90', 'template-home', 'part-header' ] );
 } );

@@ -25,7 +25,7 @@ final class AccordionPanelMotionTest extends TestCase {
 		$attrs_f = tempnam( sys_get_temp_dir(), 'sgsac' );
 		file_put_contents( $attrs_f, json_encode( (object) $attrs, JSON_THROW_ON_ERROR ) );
 		try {
-			$out = (string) shell_exec(
+			$out = (string) sgs_shell_exec(
 				escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $harness )
 				. ' --slug ' . escapeshellarg( 'sgs/accordion' )
 				. ' --attrs-file ' . escapeshellarg( $attrs_f ) . ' 2>&1'

@@ -1,0 +1,4 @@
+[
+	{ "file": "lib/site-run-build-check.mjs", "find": "parts.length && await", "replace": "await", "why": "every surface opens the editor twice" },
+	{ "file": "lib/site-run-build-check.mjs", "find": "parts.length && await", "replace": "false && await", "why": "a refused page tree leaves its parts saved" }
+]

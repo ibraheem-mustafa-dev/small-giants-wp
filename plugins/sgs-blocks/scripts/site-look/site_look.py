@@ -57,6 +57,7 @@ sys.path.insert(0, str(SETREC))
 sys.path.insert(0, str(PLUGIN / 'scripts' / 'lib'))
 
 from machine_cores import default_workers  # noqa: E402
+from worker_pool import exit_with_parent  # noqa: E402
 import computed as CP  # noqa: E402
 import host_block as H  # noqa: E402
 import instances as I  # noqa: E402
@@ -1346,7 +1347,7 @@ SCRIPTS = PLUGIN / 'scripts'
 # lib on sys.path); a module of another folder is not reachable
 PY_DIRS = tuple(SCRIPTS / d for d in ('site-look', 'setting-record', 'block-source-scan', 'behavioural-analyser', 'lib'))
 # data files those modules read beside themselves (fixtures.json is hashed per block, as the block's entry)
-PY_DATA = (SETREC / 'included-files.php', SETREC / 'shipped-css.js', SETREC / 'record.schema.json',
+PY_DATA = (SETREC / 'included-files.php', SETREC / 'service-harness.php', SETREC / 'shipped-css.js', SETREC / 'record.schema.json',
            SCRIPTS / 'block-source-scan' / 'reference-faults.json')
 # the build rewrites a shipped block stylesheet with these (setting-record/diff.py::shipped_css)
 SHIPPED_DIRS = tuple(SCRIPTS / d for d in ('shadow-lift', 'hover-guard', 'shadow-fallback'))
@@ -1772,7 +1773,7 @@ def main(argv=None) -> int:
     failed = 0
     if a.jobs > 1 and len(jobs) > 1:
         # one block's failure is reported and the rest still build, as in the one-at-a-time path below
-        with ProcessPoolExecutor(a.jobs) as ex:
+        with ProcessPoolExecutor(a.jobs, initializer=exit_with_parent) as ex:
             futures = [(j, ex.submit(write_block, j)) for j in jobs]
             for j, fut in futures:
                 try:

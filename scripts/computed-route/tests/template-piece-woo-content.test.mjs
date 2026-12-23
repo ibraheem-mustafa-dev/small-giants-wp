@@ -63,13 +63,23 @@ test( 'MUST FAIL: Mama\'s basket: the Cart block holds the gift block and the dr
 	const empty = inner.find( ( n ) => 'woocommerce/empty-cart-block' === n.name );
 	const heading = nodes( empty.innerBlocks ).find( ( n ) => 'sgs/heading' === n.name );
 	assert.equal( heading.attributes.content, 'Nothing in here yet' );
-	assert.deepEqual( heading.decided, { textAlign: { desktop: 'center' } } );
+	assert.match( heading.draftRef?.tpl, /^Root\/\d+#0$/ );
+	assert.equal( heading.decided, undefined, 'its alignment is read from the draft\'s empty box in the forced empty state' );
 	assert.equal( inner.filter( ( n ) => /^core\/(heading|paragraph)$/.test( n.name ) ).length, 0, 'WooCommerce\'s own empty-cart words are replaced' );
 	// The default composition's own painting settings (the cross-sells heading's colour and margin) are `decided`, never attributes.
 	const sells = inner.find( ( n ) => 'sgs/heading' === n.name && /interested/.test( n.attributes.content || '' ) );
 	assert.deepEqual( Object.keys( sells.attributes ).sort(), [ 'content', 'level' ] );
 	assert.equal( sells.decided.textColour, 'text' );
 	assert.deepEqual( sells.decided.margin, { desktop: { bottom: 'var:preset|spacing|30' } } );
+} );
+
+test( 'MUST FAIL: every block the content step places outside the empty basket carries the draft element it was read from', () => {
+	for ( const [ surface, host, wanted ] of [ [ 'template-cart', 'woocommerce/cart', 4 ], [ 'template-checkout', 'woocommerce/checkout', 3 ] ] ) {
+		const { got } = passOf( surface );
+		const placed = nodes( [ nodes( got.tree ).find( ( n ) => host === n.name ) ] ).filter( ( n ) => /^sgs\/(gift-order|free-delivery-bar|commerce-note|checkout-pay-later)$/.test( n.name ) );
+		assert.ok( placed.length >= wanted, `${ surface }: ${ placed.map( ( n ) => n.name ) }` );
+		assert.deepEqual( placed.filter( ( n ) => ! n.draftRef ).map( ( n ) => n.name ), [], surface );
+	}
 } );
 
 test( 'MUST FAIL: Mama\'s empty basket: the "Add a Taster Trio" button, which the draft answers with a script, links to the Taster Trio product\'s page from the client\'s catalogue (no site read)', () => {

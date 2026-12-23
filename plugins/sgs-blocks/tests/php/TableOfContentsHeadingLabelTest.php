@@ -39,7 +39,7 @@ final class TableOfContentsHeadingLabelTest extends TestCase {
 				. ' --slug ' . escapeshellarg( 'sgs/table-of-contents' )
 				. ' --attrs-file ' . escapeshellarg( $attrs_f )
 				. ' --post-content-file ' . escapeshellarg( $content_f ) . ' 2>&1';
-			$out = (string) shell_exec( $cmd );
+			$out = (string) sgs_shell_exec( $cmd );
 		} finally {
 			@unlink( $attrs_f ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 			@unlink( $content_f ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.

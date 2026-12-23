@@ -49,7 +49,7 @@ final class ProductCardBoundUnchangedTest extends TestCase {
 		if ( ! is_dir( $dir . '/plugins/sgs-blocks/src' ) ) {
 			@mkdir( $dir, 0777, true );
 			$cmd = 'git -C ' . escapeshellarg( $repo ) . ' archive ' . escapeshellarg( $ref ) . ' plugins/sgs-blocks/src plugins/sgs-blocks/includes plugins/sgs-blocks/scripts/qa theme 2>NUL | tar -x -C ' . escapeshellarg( $dir ) . ' 2>&1';
-			shell_exec( $cmd );
+			sgs_shell_exec( $cmd );
 		}
 		self::$base_dir = is_dir( $dir . '/plugins/sgs-blocks/src/blocks/product-card' ) ? $dir . '/plugins/sgs-blocks' : '';
 	}
@@ -81,7 +81,7 @@ final class ProductCardBoundUnchangedTest extends TestCase {
 			$tmp[] = $f;
 			$cmd  .= ' --' . $flag . ' ' . escapeshellarg( $f );
 		}
-		$out = (string) shell_exec( $cmd . ' 2>&1' );
+		$out = (string) sgs_shell_exec( $cmd . ' 2>&1' );
 		foreach ( $tmp as $f ) {
 			@unlink( $f );
 		}

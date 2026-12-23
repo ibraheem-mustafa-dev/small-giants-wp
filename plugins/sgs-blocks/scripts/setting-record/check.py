@@ -730,12 +730,14 @@ def check_many(args) -> int:
     helper index once (block-source-scan/common.py::contracts is cached per process) and checks many blocks; the biggest
     blocks start first; each block prints its line when it finishes."""
     from concurrent.futures import ProcessPoolExecutor, as_completed
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'lib'))
+    from worker_pool import exit_with_parent
     cores = os.cpu_count() or 8
     jobs = max(1, min(len(args.blocks), args.jobs or max(2, cores // 4)))
     os.environ.setdefault('SGS_SETTING_RECORD_WORKERS', str(max(2, cores // jobs)))
     blocks = sorted(args.blocks, key=lambda b: -_size(args.plugin, b))
     worst = 0
-    with ProcessPoolExecutor(max_workers=jobs) as pool:
+    with ProcessPoolExecutor(max_workers=jobs, initializer=exit_with_parent) as pool:
         futures = {pool.submit(_check_in_worker, args, b): b for b in blocks}
         for f in as_completed(futures):
             worst = max(worst, f.result())

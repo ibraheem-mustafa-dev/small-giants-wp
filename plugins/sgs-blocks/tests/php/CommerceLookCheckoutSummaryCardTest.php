@@ -39,7 +39,7 @@ final class CommerceLookCheckoutSummaryCardTest extends TestCase {
 			. var_export( $block, true ) . ", 'sgs-x' );\n"
 		);
 		try {
-			return (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+			return (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		} finally {
 			unlink( $script );
 		}

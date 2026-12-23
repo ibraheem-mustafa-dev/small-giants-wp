@@ -20,6 +20,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -48,6 +49,29 @@ PLACEHOLDERS = {'{{image}}': 9001, '{{image.url}}': 'https://example.test/wp-con
 # says, printing nothing, so the runner and its output are unchanged (stamp.py reads the list).
 INCLUDED_HOOK = HERE / 'included-files.php'
 RUNNER_FIDELITY_FLAGS = ['--render-block-filters', '--print-footer', '--wp-fidelity', '--interactivity-state']
+# The warm PHP process (qa/lib/php_render_service.py) answers a render in milliseconds where a new `php` takes 0.1 to 0.6 s.
+# Each thread that calls it owns a server, so the calls go through this many lasting threads per process, never through
+# render_many's short-lived ones.
+SERVICE_HOOK = HERE / 'service-harness.php'
+PHP_SERVERS = int(os.environ.get('SGS_SETTING_RECORD_PHP_SERVERS') or 4)
+sys.path.append(str(HERE.parent / 'qa' / 'lib'))
+try:
+    from php_render_service import render as service_render  # noqa: E402
+except ImportError:
+    service_render = None
+_service_threads = ThreadPoolExecutor(PHP_SERVERS, thread_name_prefix='php-service')
+
+
+def warm_render(harness: str, args: list, cwd: Path, env: dict) -> tuple | None:
+    """(stdout, stderr) of the runner from the warm process; None when it cannot answer, or answered nothing, and the
+    caller runs `php` itself."""
+    if service_render is None:
+        return None
+    env = {**env, 'SGS_SETTING_RECORD_HARNESS': harness}
+    reply = _service_threads.submit(service_render, SERVICE_HOOK, args, cwd, env, TIMEOUT).result()
+    return reply if reply and any(reply) else None
+
+
 # SGS_RENDER_MUTATE=<mechanism> switches one mechanism off, so its must-fail test can be seen failing (tests/test_render.py)
 MUTATE = set(filter(None, (os.environ.get('SGS_RENDER_MUTATE') or '').split(',')))
 CODE_ROOTS = ('src', 'includes', 'assets', 'schemas', 'templates', 'scripts/qa/lib', 'sgs-blocks.php')
@@ -452,24 +476,26 @@ class Renderer:
             cmd += ['--inner-blocks-file', str(ifile)]
         t0 = time.time()
         env = {**(self.env or os.environ), 'SGS_SETTING_RECORD_INCLUDED': str(inc), 'SGS_SETTING_RECORD_READS': str(reads)}
-        # PHP writes its output to this writer's own files, not pipes: capturing two pipes makes subprocess start a reader
-        # thread for each, and on Windows a Thread.start that never returned froze a whole worker pool (twice on
-        # 5 December, every worker idle); with files there is no thread to start and the timeout still stops PHP.
-        out_f, err_f = Path(f'{side}stdout.txt'), Path(f'{side}stderr.txt')
-        for attempt in (1, 2):  # a render the busy machine starved is tried once more before it counts as failed
-            try:
-                with open(out_f, 'wb') as out_h, open(err_f, 'wb') as err_h:
-                    subprocess.run(cmd, stdout=out_h, stderr=err_h, cwd=str(self.plugin), timeout=TIMEOUT, env=env)
-                # PHP always prints its result or its fault: nothing on either stream is a process stopped from outside
-                if out_f.stat().st_size or err_f.stat().st_size or 'silent-php' in MUTATE:
-                    break
-                if attempt == 2:
-                    raise RenderStopped(f'PHP printed nothing for it: the render of {slug} was stopped twice before it finished')
-            except subprocess.TimeoutExpired:
-                if attempt == 2:
-                    return {'ok': False, 'error': f'the render did not finish in {TIMEOUT} s (tried twice)', 'secs': round(time.time() - t0, 3), 'notices': []}
-        stdout = out_f.read_bytes().decode('utf-8', errors='replace').replace('\r\n', '\n')
-        stderr = err_f.read_bytes().decode('utf-8', errors='replace').replace('\r\n', '\n')
+        warm = warm_render(cmd[3], cmd[4:], self.plugin, env)
+        if warm is None:
+            # PHP writes its output to this writer's own files, not pipes: capturing two pipes makes subprocess start a reader
+            # thread for each, and on Windows a Thread.start that never returned froze a whole worker pool (twice on
+            # 5 December, every worker idle); with files there is no thread to start and the timeout still stops PHP.
+            out_f, err_f = Path(f'{side}stdout.txt'), Path(f'{side}stderr.txt')
+            for attempt in (1, 2):  # a render the busy machine starved is tried once more before it counts as failed
+                try:
+                    with open(out_f, 'wb') as out_h, open(err_f, 'wb') as err_h:
+                        subprocess.run(cmd, stdout=out_h, stderr=err_h, cwd=str(self.plugin), timeout=TIMEOUT, env=env)
+                    # PHP always prints its result or its fault: nothing on either stream is a process stopped from outside
+                    if out_f.stat().st_size or err_f.stat().st_size or 'silent-php' in MUTATE:
+                        break
+                    if attempt == 2:
+                        raise RenderStopped(f'PHP printed nothing for it: the render of {slug} was stopped twice before it finished')
+                except subprocess.TimeoutExpired:
+                    if attempt == 2:
+                        return {'ok': False, 'error': f'the render did not finish in {TIMEOUT} s (tried twice)', 'secs': round(time.time() - t0, 3), 'notices': []}
+            warm = out_f.read_bytes(), err_f.read_bytes()
+        stdout, stderr = (b.decode('utf-8', errors='replace').replace('\r\n', '\n') for b in warm)
         res = last_json(stdout)
         if res is None:
             res = {'ok': False, 'error': 'no JSON result: ' + (stderr[-500:] or stdout[-500:])}

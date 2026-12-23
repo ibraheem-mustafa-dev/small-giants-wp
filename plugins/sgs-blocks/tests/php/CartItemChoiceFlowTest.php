@@ -37,7 +37,7 @@ final class CartItemChoiceFlowTest extends TestCase {
 			. ' echo sgs_cart_item_has_choice_flow( ' . var_export( $cart_item, true ) . ' ) ? "yes" : "no"; }';
 		file_put_contents( $script, $code );
 		try {
-			return trim( (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' ) );
+			return trim( (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' ) );
 		} finally {
 			@unlink( $script ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		}
@@ -80,7 +80,7 @@ final class CartItemChoiceFlowTest extends TestCase {
 			. ' echo "[" . sgs_cart_item_configure_url( array( "key" => "' . md5( 'line' ) . '", "product_id" => 42, "data" => $p ) ) . "]"; }';
 		file_put_contents( $script, $code );
 		try {
-			return trim( (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' ) );
+			return trim( (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' ) );
 		} finally {
 			@unlink( $script ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		}

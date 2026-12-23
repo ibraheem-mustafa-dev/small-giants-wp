@@ -31,10 +31,19 @@ export const wooRoles = () => ( { cart: { block: CART.cart, part: 'sgs-cart-cont
 export const defaultContent = ( role, repo = REPO ) => fs.readFileSync( path.join( repo, 'theme', 'sgs-theme', 'parts', wooRoles()[ role ].part ), 'utf8' );
 
 // A parsed block as a skeleton node: its settings as `attributes`, its inner blocks as `innerBlocks`, and, for a block the plan placed from a
-// draft element, that element as `draftRef` (so Fill reads its look) and the settings the builder decided as `decided`.
+// draft element, that element as `draftRef` (so Fill reads its look), the elements its parts were read from as `draftSlots`, the
+// draft state that shows them as `draftReveal` and the settings the builder decided as `decided`.
 function toNode( block, m, notes, db ) {
-	const el = block.draftKey ? m?.byKey?.[ block.draftKey ] : null;
-	block.draftKey && ! el && notes.push( `${ block.name } was read from ${ block.draftKey }, which the inventory does not hold, so Fill reads no look for it` );
+	const held = ( key ) => {
+		const el = m?.byKey?.[ key ];
+		el || notes.push( `${ block.name } was read from ${ key }, which the inventory does not hold, so Fill reads no look for it` );
+		return el;
+	};
+	// A part only a forced state draws (`draftReveal`) may be in no inventory: Fill finds it in that state by its key.
+	const forced = !! block.draftReveal;
+	const el = block.draftKey && ! forced ? held( block.draftKey ) : m?.byKey?.[ block.draftKey ] ?? null;
+	const key = el?.key ?? ( forced ? block.draftKey : null );
+	const slots = Object.entries( block.draftSlots || {} ).filter( ( [ , finder ] ) => key && ( forced || held( finder.tpl ) ) );
 	// A setting that paints a property (`paintsCss`: a mode or switch with an `input:` property paints nothing) is never a node's attribute in a skeleton (lint rule R-47-10): the default composition's own
 	// (the "You may be interested in" heading's colour and margin) travels in `decided`, which Fill writes as it stands.
 	const attributes = {};
@@ -45,7 +54,10 @@ function toNode( block, m, notes, db ) {
 	return {
 		name: block.name,
 		attributes,
-		...( el ? { draftRef: { tpl: el.key }, draftFingerprint: fingerprintOf( el, m.byKey ) } : {} ),
+		...( key ? { draftRef: { tpl: key } } : {} ),
+		...( el ? { draftFingerprint: fingerprintOf( el, m.byKey ) } : {} ),
+		...( slots.length ? { draftSlots: Object.fromEntries( slots ) } : {} ),
+		...( key && forced ? { draftReveal: structuredClone( block.draftReveal ) } : {} ),
 		...( Object.keys( decided ).length ? { decided } : {} ),
 		innerBlocks: block.inner.filter( ( x ) => 'string' !== typeof x ).map( ( c ) => toNode( c, m, notes, db ) ),
 	};
@@ -55,21 +67,25 @@ function toNode( block, m, notes, db ) {
 // has no block or the content holds none. `inventory`, `source` and `link( href )` are what the planning functions read (the surface's
 // skeleton inventory, its draft file and the draft link resolver); `snapshot` and `noteRows` are the palette and the note block's rows for
 // the notes' link look (null: the link look is left out); `products` the site's products for the empty basket's buttons (null: a button
-// that adds a product by script is placed without a link and named in the notes); `content` the default composition (the theme's part).
-export function wooContentNode( { repo = REPO, role, inventory, source = null, link = () => null, snapshot = null, noteRows = null, products = null, content = null, db = null } ) {
+// that adds a product by script is placed without a link and named in the notes); `content` the default composition (the theme's part);
+// `wordings` every wording choice of the client's drafts (lib/draft-wordings.mjs::wordingConditions) and `file` the surface's draft file.
+export function wooContentNode( { repo = REPO, role, inventory, source = null, link = () => null, snapshot = null, noteRows = null, products = null, content = null, db = null, wordings = null, file = '' } ) {
 	const spec = wooRoles()[ role ];
 	if ( ! spec ) {
 		return { why: `no block holds the ${ role } content` };
 	}
 	const tree = parseContent( content ?? defaultContent( role, repo ) );
 	const checkout = 'checkout' === role;
-	const draft = checkout ? checkoutDraft( { inventory, source, link } ) : cartDraft( { inventory, source, link, products } );
+	const draft = checkout ? checkoutDraft( { inventory, source, link } ) : cartDraft( { inventory, source, link, products, wordings, file } );
 	const plan = checkout ? planCheckoutContent( draft, { noteRows, snapshot } ) : planCartContent( draft, { noteRows, snapshot } );
 	const applied = checkout ? applyPlanTree( tree, plan, { root: spec.block } ) : applyCartPlanTree( tree, plan, { replaceAny: true } );
 	if ( applied.missing ) {
 		return { why: applied.notes.join( '; ' ) };
 	}
 	const notes = [ ...draft.gaps, ...applied.notes ];
-	const node = toNode( applied.root, inventory ? inventoryModel( inventory ) : null, notes, db || openDb() );
+	// The elements a draft state shows (inventory.revealed) are read in that state, so they are found beside the opening state's.
+	const model = inventory ? inventoryModel( inventory ) : null;
+	const byKey = model && { ...Object.fromEntries( ( inventory.revealed || [] ).map( ( e ) => [ e.key, e ] ) ), ...model.byKey };
+	const node = toNode( applied.root, model && { byKey }, notes, db || openDb() );
 	return { node, changes: applied.changes, notes, options: plan.options || [] };
 }

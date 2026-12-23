@@ -183,6 +183,34 @@ def tracked_files(root: Path) -> List[str]:
     return [p for p in out.split("\0") if p]
 
 
+def literals(rules: Optional[List[str]] = None) -> Optional[List[str]]:
+    """The words one of which every match of a NAMES rule starts with: the leading letters of each alternative. None when an
+    alternative has no such word of three letters or more, and then every file is read."""
+    out = set()
+    for rx in NAMES.values() if rules is None else rules:
+        for alt in rx.split("|"):
+            m = re.match(r"(?:\\b)?([a-z0-9]+)([?*{]?)", alt, re.IGNORECASE)
+            word = m and (m.group(1)[:-1] if m.group(2) else m.group(1))
+            if not word or len(word) < 3:
+                return None
+            out.add(word.lower())
+    return sorted(out)
+
+
+def holding(root: Path, words: Optional[List[str]]) -> Optional[set]:
+    """The tracked and untracked files whose bytes hold one of the words (git searches them on every processor), or None for
+    every file. Only these are opened: no other file can hold a name."""
+    if words is None:
+        return None
+    r = subprocess.run(
+        ["git", "grep", "-l", "-z", "-a", "-i", "-F", "--untracked", *(a for w in words for a in ("-e", w))],
+        cwd=root, capture_output=True,
+    )
+    if r.returncode not in (0, 1):  # 1: nothing holds any word
+        raise RuntimeError(f"git grep failed: {r.stderr.decode('utf-8', 'replace').strip()}")
+    return set(r.stdout.decode("utf-8", "replace").split("\0")) - {""}
+
+
 def is_exempt(rel: str) -> bool:
     name = rel.rsplit("/", 1)[-1]
     if name.endswith(".md"):
@@ -211,11 +239,14 @@ def names_in(text: str) -> List[str]:
 
 def scan(root: Path) -> Iterator[Tuple[str, str, str, int]]:
     """Yield (kind, path, name_key, count) for every hit: kind is 'content' or 'filename'."""
+    worth_reading = holding(root, literals())
     for rel in tracked_files(root):
         if is_exempt(rel):
             continue
         for key in names_in(rel):
             yield ("filename", rel, key, 1)
+        if worth_reading is not None and rel not in worth_reading:
+            continue
         path = root / rel
         if path.suffix.lower() in BINARY_SUFFIXES or not path.is_file():
             continue
@@ -362,6 +393,27 @@ def self_test() -> int:
         live, _ = collect(root)
         if {rel for _, rel, _, _ in live} != {"scripts/computed-route/data/skeleton-decisions.json"}:
             print(f"[self-test] FAIL: a name in a reason field must fail, got {live}")
+            return 1
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+        for name, text in (("tracked.php", "clean"), ("untracked.php", "// SNOOZA"), ("plain.php", "nothing here")):
+            (root / name).write_text(text, encoding="utf-8")
+        subprocess.run(["git", "add", "tracked.php", "plain.php"], cwd=root, check=True)
+        (root / "tracked.php").write_text("// Lama Lama", encoding="utf-8")  # changed since it was staged
+        opened, read_bytes = [], Path.read_bytes
+        Path.read_bytes = lambda self: opened.append(self.name) or read_bytes(self)
+        try:
+            live, _ = collect(root)
+        finally:
+            Path.read_bytes = read_bytes
+        got = sorted(rel for _, rel, _, _ in live)
+        if got != ["tracked.php", "untracked.php"] or "plain.php" in opened:
+            print(f"[self-test] FAIL: a changed tracked file and an untracked one must be caught and a file with no name left unopened, got {got}, opened {opened}")
+            return 1
+        missed = [key for key, rx in NAMES.items() if literals([rx]) is None]
+        if missed or literals(["ab|colou?r"]) is not None or literals(["colou?r"]) != ["colo"]:
+            print(f"[self-test] FAIL: the words searched for must cover every rule, rules without one: {missed}")
             return 1
     print("[self-test] PASS: the planted names are caught, a clean file and the exempt folder are ignored, and the decisions file may name a client only in taughtBy and clients.")
     return 0

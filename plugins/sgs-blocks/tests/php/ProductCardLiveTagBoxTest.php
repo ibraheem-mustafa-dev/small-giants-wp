@@ -60,7 +60,7 @@ final class ProductCardLiveTagBoxTest extends TestCase {
 				. ' --slug sgs/product-card --attrs-file ' . escapeshellarg( $attrs_f )
 				. ' --product-file ' . escapeshellarg( $prod_f )
 				. ' --wp-fidelity --motion-targets 2>&1';
-			$out = (string) shell_exec( $cmd );
+			$out = (string) sgs_shell_exec( $cmd );
 		} finally {
 			@unlink( $attrs_f );
 			@unlink( $prod_f );

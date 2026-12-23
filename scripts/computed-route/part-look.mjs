@@ -431,7 +431,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 		} );
 		// Content and mode settings (what a card draws, what its button says): rules over the located parts.
 		readsOf[ surface ] = reads;
-		const modes = evaluateModes( { block: loc.block, rules: modesData.blocks?.[ loc.block ]?.rules, rows: blockRowsOf, reads, others: readsOf, stacks: stackBelow, written: new Set( build.writes.map( ( w ) => w.attr ) ), terms: catalogueTerms, axes: catalogueAxes, opens: rows.find( ( r ) => loc.template && r.template === loc.template )?.opens ?? null, hovers: hoverScales(), shifts: hoverShifts(), wordings: wordingsOf( path.resolve( repo, entry.draftDir ) ), ...modeInputs( { repo, client, site: site ?? inputSite } ) } );
+		const modes = evaluateModes( { block: loc.block, rules: modesData.blocks?.[ loc.block ]?.rules, rows: blockRowsOf, reads, others: readsOf, stacks: stackBelow, written: new Set( build.writes.map( ( w ) => w.attr ) ), terms: catalogueTerms, axes: catalogueAxes, catalogueProducts: catalogueRead?.products ?? null, opens: rows.find( ( r ) => loc.template && r.template === loc.template )?.opens ?? null, hovers: hoverScales(), shifts: hoverShifts(), wordings: wordingsOf( path.resolve( repo, entry.draftDir ) ), ...modeInputs( { repo, client, site: site ?? inputSite } ) } );
 		// The account menu: which view each of the draft's tabs opens (lib/part-look-account-views.mjs).
 		const menuData = modesData.blocks?.[ loc.block ]?.menu;
 		if ( signedTabs && menuData ) {

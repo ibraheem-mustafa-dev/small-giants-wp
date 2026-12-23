@@ -52,7 +52,7 @@ final class GoogleReviewsButtonLiftTest extends TestCase {
 				. ' -d auto_prepend_file=' . escapeshellarg( $prepend )
 				. ' ' . escapeshellarg( $harness )
 				. ' --slug sgs/google-reviews --attrs-file ' . escapeshellarg( $file ) . ' 2>&1';
-			$out = (string) shell_exec( $cmd );
+			$out = (string) sgs_shell_exec( $cmd );
 		} finally {
 			putenv( 'SGS_GR_TEST_MODE' );
 			putenv( 'SGS_GR_TEST_SETTINGS_PLACE' );
@@ -105,7 +105,7 @@ final class GoogleReviewsButtonLiftTest extends TestCase {
 		foreach ( array( 'see-all', 'write-review' ) as $button ) {
 			$this->assertSame(
 				1,
-				preg_match( '/:where\(\s*\.sgs-google-reviews__' . $button . ':hover\s*,\s*\.sgs-google-reviews__' . $button . ':focus-visible:where\(:not\([^)]*\)\)\s*\)\s*\{\s*transform:([^;]+);/', $sheet, $m ),
+				preg_match( '/:where\(\s*\.sgs-google-reviews__' . $button . ':hover\s*,\s*\.sgs-google-reviews__' . $button . ':focus-visible:where\(:not\([^)]*\)\)\s*\)(?::where\(:not\([^)]*\)\))?\s*\{\s*transform:([^;]+);/', $sheet, $m ),
 				"the default hover rule of {$button} sits at zero specificity, so a rule the block prints wins"
 			);
 			foreach ( array( 'lift', 'scale', 'rotate' ) as $part ) {

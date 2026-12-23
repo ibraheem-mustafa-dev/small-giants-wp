@@ -30,7 +30,7 @@ final class FixR105Test extends TestCase {
 			. ' echo json_encode( ' . $fn . '( ' . var_export( $attributes, true ) . $tail . ' ) );';
 		file_put_contents( $script, $code );
 		try {
-			$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+			$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 			$dec = json_decode( $out, true );
 			return is_string( $dec ) ? $dec : ( is_array( $dec ) ? implode( ';', $dec['normal'] ) . '|' . implode( ';', $dec['hover'] ) : $out );
 		} finally {

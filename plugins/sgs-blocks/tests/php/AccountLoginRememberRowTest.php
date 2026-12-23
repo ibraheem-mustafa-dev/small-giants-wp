@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 final class AccountLoginRememberRowTest extends TestCase {
 
 	private function css( string $placement ): string {
-		return (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/run-account-login-look-standalone.php' ) . ' ' . escapeshellarg( $placement ) . ' 2>&1' );
+		return (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/run-account-login-look-standalone.php' ) . ' ' . escapeshellarg( $placement ) . ' 2>&1' );
 	}
 
 	public function test_remember_row_wraps_when_there_is_no_room(): void {

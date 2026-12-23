@@ -89,6 +89,8 @@ def derive_hover_emitters(index: "dict[str, PhpFunction]", constants: frozenset[
             if fn.owner_class or name in emitters:
                 continue
             for callee, arg_i in list(emitters.items()):
+                if callee not in fn.body:
+                    continue
                 for cm in re.finditer(r"\b" + re.escape(callee) + r"\s*\(", fn.body):
                     close = matching_close(fn.body, cm.end() - 1, "(", ")")
                     args = split_top_level_args(fn.body[cm.end() : close]) if close > 0 else []

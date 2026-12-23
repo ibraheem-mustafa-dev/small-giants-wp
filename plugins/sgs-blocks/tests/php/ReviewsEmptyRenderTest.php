@@ -31,7 +31,7 @@ final class ReviewsEmptyRenderTest extends TestCase {
 				. ' -d auto_prepend_file=' . escapeshellarg( __DIR__ . '/stubs/google-reviews-render-prepend.php' )
 				. ' ' . escapeshellarg( dirname( __DIR__, 2 ) . '/scripts/qa/lib/render-css-harness.php' )
 				. ' --slug sgs/google-reviews --attrs-file ' . escapeshellarg( $file ) . ' 2>&1';
-			$out = (string) shell_exec( $cmd );
+			$out = (string) sgs_shell_exec( $cmd );
 		} finally {
 			putenv( 'SGS_GR_TEST_MODE' );
 			putenv( 'SGS_GR_TEST_SETTINGS_PLACE' );

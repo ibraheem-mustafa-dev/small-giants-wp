@@ -50,7 +50,7 @@ export function cartPlanFor( { repo, client, products = null } ) {
 		const r = resolveDraftLink( href, ctx, { file: a.file } );
 		return 'address' === r.kind || 'external' === r.kind ? r.value : null;
 	};
-	const draft = cartDraft( { inventory: a.inventory, source: a.source, link, products } );
+	const draft = cartDraft( { inventory: a.inventory, source: a.source, file: a.file, link, products } );
 	return { draft, plan: planCartContent( draft ) };
 }
 

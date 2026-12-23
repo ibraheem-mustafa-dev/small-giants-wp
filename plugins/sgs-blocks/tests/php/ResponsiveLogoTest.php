@@ -294,7 +294,7 @@ class ResponsiveLogoTest extends TestCase {
 	public function test_render_php_passes_lint(): void {
 		$path = SGS_BLOCKS_PLUGIN_DIR . '/src/blocks/responsive-logo/render.php';
 		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_shell_exec -- test-only, escapeshellarg used.
-		$output = shell_exec( 'php -l ' . escapeshellarg( $path ) . ' 2>&1' ) ?? '';
+		$output = sgs_shell_exec( 'php -l ' . escapeshellarg( $path ) . ' 2>&1' ) ?? '';
 
 		$this->assertStringContainsString(
 			'No syntax errors',

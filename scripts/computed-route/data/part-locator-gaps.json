@@ -290,11 +290,9 @@
 			"wrapper": "the block's own margin and device-visibility settings: the draft's search box margin is the filter panel's layout, not the search block's, and no draft element stands for a hidden-at-a-width search (R118)"
 		},
 		"wc woocommerce/cart": {
-			"item-qty-input": "the number between a stepper's buttons is drawn as plain text in the drafts and as a number field on the live page; the stepper (line-item-stepper) and its buttons (item-qty-button) are located, the number has no locator yet",
 			"wrapper": "the block's own device-visibility settings (hide on desktop, tablet and mobile) sit on its root: a visitor-facing show-or-hide switch is no look, and no draft element stands for a block hidden at a width"
 		},
 		"wc woocommerce/checkout": {
-			"item-qty-input": "the number between a stepper's buttons is drawn as plain text in the drafts and as a number field on the live page; the stepper (line-item-stepper) and its buttons (item-qty-button) are located, the number has no locator yet",
 			"wrapper": "the block's own device-visibility settings (hide on desktop, tablet and mobile) sit on its root: a visitor-facing show-or-hide switch is no look, and no draft element stands for a block hidden at a width"
 		},
 		"shopfilter woocommerce/product-filters": {

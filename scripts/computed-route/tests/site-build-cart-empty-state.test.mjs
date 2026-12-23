@@ -16,6 +16,10 @@ import { CART, EMPTY_PARTS, cartDraft, planCartContent } from '../lib/site-build
 import { blocksOf, parseContent } from '../lib/checkout-content-markup.mjs';
 import { parseTemplate } from '../lib/shop-parts-read.mjs';
 import { applyCartPlan, cartPlanFor } from './woo-content-text-helper.mjs';
+import { readWooArtefacts } from '../lib/site-build-checkout-content.mjs';
+import { wooContentNode } from '../lib/woo-content-tree.mjs';
+import { setDraftState } from '../lib/intake-state.mjs';
+import { forceRenderVals } from '../lib/skeleton-data-branches.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '..', '..', '..' );
@@ -62,10 +66,10 @@ test( 'MUST FAIL: the built basket page\'s empty-cart block holds the draft\'s h
 test( 'the heading is a heading block, the line a text block and each button a button block, with the first button\'s link', () => {
 	const got = cartPlanFor( { repo: REPO, client: 'mamas-munches-redesign' } );
 	const blocks = emptyBlocks( applyCartPlan( DEFAULT, got.plan ).content );
-	assert.deepEqual( blocks.map( ( b ) => b.name ), [ EMPTY_PARTS.container, EMPTY_PARTS.heading, EMPTY_PARTS.text, EMPTY_PARTS.button, EMPTY_PARTS.button ] );
-	assert.equal( blocks[ 1 ].attrs.level, 'h2' );
-	assert.equal( blocks[ 3 ].attrs.url, '/#build', 'the link to the draft\'s build anchor is a site address' );
-	assert.equal( blocks[ 4 ].attrs.url, undefined, 'the button the draft answers with a script has no address' );
+	assert.deepEqual( blocks.map( ( b ) => b.name ), [ EMPTY_PARTS.container, EMPTY_PARTS.picture, EMPTY_PARTS.heading, EMPTY_PARTS.text, EMPTY_PARTS.container, EMPTY_PARTS.button, EMPTY_PARTS.button ] );
+	assert.equal( blocks[ 2 ].attrs.level, 'h2' );
+	assert.equal( blocks[ 5 ].attrs.url, '/#build', 'the link to the draft\'s build anchor is a site address' );
+	assert.equal( blocks[ 6 ].attrs.url, undefined, 'the button the draft answers with a script has no address' );
 	assert.ok( got.draft.gaps.some( ( g ) => /Add a Taster Trio/.test( g ) && /script/.test( g ) ), got.draft.gaps.join( '; ' ) );
 } );
 
@@ -119,4 +123,44 @@ test( 'control: a draft with no empty state plans no replacement, and a page wit
 	const bare = DEFAULT.replace( EMPTY, '' );
 	const r = applyCartPlan( bare, plan );
 	assert.ok( r.notes.some( ( n ) => /woocommerce\/empty-cart-block: the content holds no such block/.test( n ) ), r.notes.join( '; ' ) );
+} );
+
+const emptyNode = () => {
+	const a = readWooArtefacts( { repo: REPO, client: 'mamas-munches-redesign', template: 'cart' } );
+	const got = wooContentNode( { repo: REPO, role: 'cart', inventory: a.inventory, source: a.source, file: a.file } );
+	const find = ( n ) => ( CART.empty === n.name ? n : n.innerBlocks.map( find ).find( Boolean ) );
+	return find( got.node ).innerBlocks[ 0 ];
+};
+const shape = ( n ) => [ n.name, n.draftRef?.tpl ?? null, ...( n.innerBlocks.length ? [ n.innerBlocks.map( shape ) ] : [] ) ];
+const flat = ( n ) => [ n, ...n.innerBlocks.flatMap( flat ) ];
+
+test( 'MUST FAIL: every block of the empty state is read from its own draft element, in the draft\'s order, with its picture and its button row, in the forced empty state', () => {
+	const card = emptyNode();
+	assert.deepEqual( shape( card ), [ EMPTY_PARTS.container, 'Root/14#0', [
+		[ EMPTY_PARTS.picture, 'Root/15#0' ],
+		[ EMPTY_PARTS.heading, 'Root/16#0' ],
+		[ EMPTY_PARTS.text, 'Root/17#0' ],
+		[ EMPTY_PARTS.container, 'Root/18#0', [ [ EMPTY_PARTS.button, 'Root/19#0' ], [ EMPTY_PARTS.button, 'Root/20#0' ] ] ],
+	] ] );
+	for ( const n of flat( card ) ) {
+		assert.deepEqual( n.draftReveal, { component: 'Basket', keys: { empty: true, hasItems: false }, render: true }, n.name );
+		assert.equal( n.decided?.textAlign, undefined, 'the alignment is read from the draft, not decided' );
+	}
+	assert.equal( card.innerBlocks[ 3 ].attributes.layout, 'flex' );
+} );
+
+test( 'control: a state the draft\'s code cannot be forced into (a value that is no plain name) keys nothing; buttons straight in the box make no row', () => {
+	const dotted = planted( filled + '<sc-if value="{{ cart.empty }}"><div><p>Hi</p><a href="/shop/">Shop</a></div></sc-if>' ).empty;
+	assert.equal( dotted.read, undefined );
+	const straight = planted( filled + emptyBox( '<p>Hi</p><a href="/shop/">Shop</a><a href="/shop/">Browse</a>' ) );
+	const plan = planCartContent( straight );
+	assert.deepEqual( plan.replaces[ 0 ].blocks[ 0 ].children.map( ( c ) => c.name ), [ EMPTY_PARTS.text, EMPTY_PARTS.button, EMPTY_PARTS.button ] );
+} );
+
+test( 'MUST FAIL: a state marked `render` is shown by overriding the component\'s render values, and put back with no keys', async () => {
+	const calls = [];
+	const page = { evaluate: async ( fn, arg ) => ( calls.push( [ fn, arg ] ), 1 ) };
+	await setDraftState( page, { component: 'Basket', keys: { empty: true }, render: true } );
+	await setDraftState( page, { component: 'Basket', keys: null, render: true } );
+	assert.deepEqual( calls, [ [ forceRenderVals, { hosts: [ 'Basket', 'Root' ], patch: { empty: true } } ], [ forceRenderVals, { hosts: [ 'Basket', 'Root' ], patch: null } ] ] );
 } );

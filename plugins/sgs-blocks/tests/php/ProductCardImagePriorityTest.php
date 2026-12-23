@@ -74,7 +74,7 @@ final class ProductCardImagePriorityTest extends TestCase {
 				. ' --product-file ' . escapeshellarg( $prod_f )
 				. ' --attachment-meta-file ' . escapeshellarg( $meta_f )
 				. ( $first_section ? ' --first-section' : '' ) . ' 2>&1';
-			$out = (string) shell_exec( $cmd );
+			$out = (string) sgs_shell_exec( $cmd );
 		} finally {
 			@unlink( $attrs_f );
 			@unlink( $prod_f );

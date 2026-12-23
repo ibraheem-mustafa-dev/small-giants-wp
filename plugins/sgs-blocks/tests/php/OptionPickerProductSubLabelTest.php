@@ -58,7 +58,7 @@ final class OptionPickerProductSubLabelTest extends TestCase {
 				. ' --context-file ' . escapeshellarg( $write( 'context', (object) array( 'postId' => $post_id ) ) )
 				. ' --taxonomies-file ' . escapeshellarg( $write( 'tax', self::TAXONOMIES ) )
 				. ' --post-file ' . escapeshellarg( $write( 'post', array( 'ID' => 77, 'post_type' => 'product', 'meta' => $meta ) ) ) . ' 2>&1';
-			$out = (string) shell_exec( $cmd );
+			$out = (string) sgs_shell_exec( $cmd );
 		} finally {
 			foreach ( $files as $f ) {
 				@unlink( $f );

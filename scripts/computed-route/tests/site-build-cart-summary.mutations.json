@@ -64,5 +64,23 @@
 		"find": "} else if ( ! isControl( n ) && ! live( n.text ) ) {",
 		"replace": "} else if ( ! live( n.text ) ) {",
 		"why": "the wallet buttons count as notes"
+	},
+	{
+		"file": "lib/site-build-cart-summary.mjs",
+		"find": "slots: { [ BAR_TEXT ]: { tpl: line.key }, [ BAR_TRACK ]: { tpl: bar.key }, [ BAR_FILL ]: { tpl: bar.children[ 0 ].key } },",
+		"replace": "slots: {},",
+		"why": "the free-delivery card's line, track and fill are read from no draft element"
+	},
+	{
+		"file": "lib/site-build-cart-summary.mjs",
+		"find": "met: wordings ? metLine( wordings, words( line ), file, out.gaps ) : null,",
+		"replace": "met: null,",
+		"why": "the line said once the amount is met is never written"
+	},
+	{
+		"file": "lib/site-build-cart-summary.mjs",
+		"find": "const lines = own.length ? own : from( wordings );",
+		"replace": "const lines = from( wordings );",
+		"why": "another draft file's line competes with the surface's own"
 	}
 ]

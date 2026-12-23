@@ -29,6 +29,14 @@ export function routeAddresses( intakeFile, entry ) {
 // The address `open` is given for a target: its route's sandbox address, or the address itself (a product address, a file route).
 export const visitAddress = ( addresses, address ) => addresses.get( address ) ?? address;
 
+// Why the draft can never serve a page at `address`, or null: the draft server answers 404 for a file the folder does not hold
+// (lib/draft.mjs::serveDraft), so the page runtime never mounts there and a visit would only wait out the sandbox's timeout. A page map's
+// data rows (a blog post's `post-post-1`) name no file.
+export function missingDraftFile( folder, address ) {
+	const file = address.split( '?' )[ 0 ];
+	return file && ! fs.existsSync( path.join( folder, file ) ) ? `the draft has no file ${ file }, so there is no page to read` : null;
+}
+
 // The file's content from the page map's rows and the catalogue, with `open( address )` giving a page of the draft. Pure of the sandbox, so
 // a test passes its own pages.
 export async function navCurrentRecord( { rows, catalogue, open, manifestHash = null } ) {
@@ -62,7 +70,14 @@ export async function runNavCurrentRead( o, { log = ( l ) => process.stderr.writ
 	const addresses = routeAddresses( path.join( build, 'intake', 'intake.json' ), entry );
 	const sb = await sandbox( { folder, index: entry, harPath, mode: 'replay', widths: [ 1440 ] } );
 	try {
-		const record = await navCurrentRecord( { rows: JSON.parse( fs.readFileSync( mapFile, 'utf8' ) ), catalogue: loadCatalogue( o.repo, o.client ), open: ( address ) => sb.visit( visitAddress( addresses, address ) ), manifestHash: manifest.manifestHash } );
+		const record = await navCurrentRecord( { rows: JSON.parse( fs.readFileSync( mapFile, 'utf8' ) ), catalogue: loadCatalogue( o.repo, o.client ), open: ( address ) => {
+			const visit = visitAddress( addresses, address );
+			const missing = missingDraftFile( folder, visit );
+			if ( missing ) {
+				throw new Error( missing );
+			}
+			return sb.visit( visit );
+		}, manifestHash: manifest.manifestHash } );
 		const file = navCurrentFile( o.repo, o.client );
 		fs.writeFileSync( file, `${ JSON.stringify( record, null, '\t' ) }\n` );
 		say( `wrote ${ path.relative( o.repo, file ) }: ${ Object.keys( record.pages ).length } page(s) and ${ Object.keys( record.products ).length } product(s) mark a header item other than their own link, of ${ record.targets } read` );

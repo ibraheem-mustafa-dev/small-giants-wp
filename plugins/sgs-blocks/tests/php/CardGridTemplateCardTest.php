@@ -70,7 +70,7 @@ final class CardGridTemplateCardTest extends TestCase {
 				. ' --inner-blocks-file ' . escapeshellarg( $files['inner'] )
 				. ' --content ' . escapeshellarg( '<div class="' . self::TEMPLATE_MARK . '"></div>' )
 				. ' --render-children 2>&1';
-			$out = (string) shell_exec( $cmd );
+			$out = (string) sgs_shell_exec( $cmd );
 		} finally {
 			foreach ( $files as $file ) {
 				@unlink( $file );
@@ -206,7 +206,7 @@ final class CardGridTemplateCardTest extends TestCase {
 			file_put_contents( $files[ $key ], json_encode( $tree, JSON_THROW_ON_ERROR ) );
 		}
 		try {
-			$out = (string) shell_exec(
+			$out = (string) sgs_shell_exec(
 				escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $harness )
 				. ' --slug sgs/card-grid --attrs-file ' . escapeshellarg( $files['attrs'] )
 				. ' --post-file ' . escapeshellarg( $files['post'] )

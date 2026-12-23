@@ -38,7 +38,7 @@ class IconTest extends TestCase {
 	}
 
 	public function test_render_php_passes_lint(): void {
-		$out = shell_exec( PHP_BINARY . ' -l ' . escapeshellarg( $this->block_dir . '/render.php' ) . ' 2>&1' ) ?? '';
+		$out = sgs_shell_exec( PHP_BINARY . ' -l ' . escapeshellarg( $this->block_dir . '/render.php' ) . ' 2>&1' ) ?? '';
 		$this->assertStringContainsString( 'No syntax errors', $out );
 	}
 

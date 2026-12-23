@@ -51,7 +51,7 @@ final class DecorativeImageLayerTest extends TestCase {
 			if ( '' !== $content ) {
 				$cmd .= ' --content ' . escapeshellarg( $content );
 			}
-			$out = (string) shell_exec( $cmd . ' 2>&1' );
+			$out = (string) sgs_shell_exec( $cmd . ' 2>&1' );
 		} finally {
 			@unlink( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		}

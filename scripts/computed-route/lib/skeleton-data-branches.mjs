@@ -34,6 +34,7 @@
 import fs from 'fs';
 import path from 'path';
 import { loadDraft, resolveName } from './intake-ast.mjs';
+import { forceRenderVals } from './intake-state.mjs';
 import { stateKeysOf } from './read-logic-conditions.mjs';
 import { parseInstanceKey, templateKey } from './fact-key.mjs';
 import { loadFacts } from './fact-record.mjs';
@@ -43,6 +44,8 @@ import { orderStateOf, originsOf, referencesIn, statePathOf, topValues } from '.
 import { settleAnimations } from '../../parity/lib/devtools.mjs';
 import { tplKeyOf } from '../../parity/lib/collect.mjs';
 import { basketControlsInPage, BASKET_CONTROL, drawnByBasket, fillBasket } from './ledger-cart.mjs';
+
+export { forceRenderVals };
 
 const DEPTH = 8;
 const SKIP = new Set( [ 'loc', 'start', 'end', 'extra', 'leadingComments', 'trailingComments', 'innerComments', 'range' ] );
@@ -159,42 +162,6 @@ export function surfaceDataBranches( { repo, client, component, rootTpl = null }
 	}
 	const record = loadFacts( client, { repo } );
 	return dataBranches( { record, draft: loadDraft( folder, `${ component }.dc.html` ), component, within: null == rootTpl ? null : templateKey( { dc: component, tpl: String( rootTpl ) } ) } );
-}
-
-// In-page: wraps (patch) or restores (no patch) `logic.renderVals` of every mounted instance of the named hosts, and asks the
-// runtime to render again through the logic's own setState. Returns how many instances it reached.
-export function forceRenderVals( { hosts, patch } ) {
-	let count = 0;
-	for ( const host of document.querySelectorAll( '.sc-host' ) ) {
-		const name = host.dataset.scName;
-		if ( ! hosts.includes( name ) ) {
-			continue;
-		}
-		const k = Object.keys( host ).find( ( x ) => x.startsWith( '__reactFiber$' ) );
-		let f = k ? host[ k ] : null;
-		while ( f && ! ( f.stateNode && f.stateNode.logic && f.stateNode.__name === name ) ) {
-			f = f.return;
-		}
-		const logic = f?.stateNode?.logic;
-		if ( ! logic ) {
-			continue;
-		}
-		if ( patch ) {
-			logic.__sgsRenderVals ||= logic.renderVals;
-			const own = logic.__sgsRenderVals;
-			logic.renderVals = function () {
-				return { ...( own.call( this ) || {} ), ...patch };
-			};
-		} else if ( logic.__sgsRenderVals ) {
-			logic.renderVals = logic.__sgsRenderVals;
-			delete logic.__sgsRenderVals;
-		} else {
-			continue;
-		}
-		logic.setState( {} );
-		count++;
-	}
-	return count;
 }
 
 // The document order of two sibling records: by template number, then copy, when both are elements of the same host; null

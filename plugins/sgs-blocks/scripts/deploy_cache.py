@@ -46,6 +46,7 @@ ISOLATED_ENV = "SGS_DEPLOY_ISOLATED"
 ROOTS = ("plugins/sgs-blocks", "theme/sgs-theme")
 NEVER = ("plugins/sgs-blocks/build/", "plugins/sgs-blocks/node_modules", "plugins/sgs-blocks/vendor")
 LOCK_TIMEOUT_S = 900
+GATE_LOCK_TIMEOUT_S = 3600  # a cold build and gate:full on a busy machine.
 
 
 def cache_root() -> Path:
@@ -194,9 +195,19 @@ def prune(root: Path, keep: int = KEEP) -> None:
         shutil.rmtree(old, ignore_errors=True)
 
 
+def gate_lock(key: str | None, log: Callable[[str], None], timeout_s: float = GATE_LOCK_TIMEOUT_S):
+    """Holds one key's build and gate:full: a second run of the same commit and DB waits, then reads the first's pass
+    instead of running them again. No lock without a key: such a run records nothing to wait for."""
+    if not key:
+        return contextlib.nullcontext()
+    cache_root().mkdir(parents=True, exist_ok=True)
+    return package_lock(log, cache_root() / f".{key}.lock", timeout_s,
+                        "this commit's build and gate:full are already running in another session; waiting for its result")
+
+
 @contextlib.contextmanager
-def package_lock(log: Callable[[str], None], path: Path | None = None,
-                 timeout_s: float = LOCK_TIMEOUT_S) -> Iterator[None]:
+def package_lock(log: Callable[[str], None], path: Path | None = None, timeout_s: float = LOCK_TIMEOUT_S,
+                 waiting: str = "another deploy is packaging; waiting") -> Iterator[None]:
     """Holds the machine-wide packaging lock: one deploy packages at a time."""
     path = path or Path(scratch_dir()) / "sgs-deploy-package.lock"
     fh = path.open("a+b")
@@ -209,9 +220,9 @@ def package_lock(log: Callable[[str], None], path: Path | None = None,
                 break
             except OSError:
                 if time.time() - start > timeout_s:
-                    raise TimeoutError(f"packaging lock {path} held for over {timeout_s:.0f}s")
+                    raise TimeoutError(f"deploy lock {path} held for over {timeout_s:.0f}s")
                 if not told:
-                    log(f"[package-lock] another deploy is packaging; waiting ({path})")
+                    log(f"[deploy-lock] {waiting} ({path})")
                     told = True
                 time.sleep(1)
         yield
@@ -239,6 +250,65 @@ def _unlock(fh) -> None:
     else:
         import fcntl
         fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+
+
+def _two_runs_of_one_commit() -> list[str]:
+    """build-deploy.py::build_and_gate run twice at once for one key: one builds and gates, the other waits and reuses."""
+    import argparse
+    import importlib.util
+    import threading
+
+    spec = importlib.util.spec_from_file_location("build_deploy_under_test", Path(__file__).resolve().parent / "build-deploy.py")
+    deploy = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(deploy)
+    cache = deploy.deploy_cache
+    ran: list[str] = []
+
+    def passes(key, repo, build_dir, seconds) -> None:
+        (cache.cache_root() / key).mkdir(parents=True, exist_ok=True)
+        (cache.cache_root() / key / "gate-pass.json").write_text(json.dumps({"commit": "c" * 40, "passed_at": "now"}), encoding="utf-8")
+
+    def gate(dry_run) -> int:
+        ran.append("gate")
+        time.sleep(1.5)
+        return 0
+
+    real = (cache.run_key, cache.record_pass, cache.restore_build, deploy.step_build, deploy.step_gate_full, deploy.log)
+    cache.run_key, cache.record_pass, cache.restore_build = (lambda *a, **k: "one-commit"), passes, (lambda *a: True)
+    deploy.step_build, deploy.step_gate_full, deploy.log = (lambda dry_run: 0), gate, (lambda message: None)
+    args = argparse.Namespace(built_by_parent=False, no_cache=False, dry_run=False, skip_gate_full=False, skip_build=False)
+    codes: list[int] = []
+    try:
+        runs = [threading.Thread(target=lambda: codes.append(deploy.build_and_gate(args, True))) for _ in range(2)]
+        for run_ in runs:
+            run_.start()
+        for run_ in runs:
+            run_.join(30)
+    finally:
+        cache.run_key, cache.record_pass, cache.restore_build, deploy.step_build, deploy.step_gate_full, deploy.log = real
+    if codes != [0, 0] or ran != ["gate"]:
+        return [f"two runs of one commit at once: exit codes {codes}, gate:full ran {len(ran)} time(s), not once"]
+    return []
+
+
+def _one_worktree_folder(base: Path) -> list[str]:
+    """deploy_ship.py::isolation_worktree: the same folder run after run (webpack's cache is keyed on it), and a second
+    folder only while another run holds the first."""
+    import deploy_ship
+
+    real = deploy_ship.scratch_dir
+    deploy_ship.scratch_dir = lambda: str(base)
+    try:
+        with deploy_ship.isolation_worktree() as first:
+            with deploy_ship.isolation_worktree() as beside:
+                pass
+        with deploy_ship.isolation_worktree() as after:
+            pass
+    finally:
+        deploy_ship.scratch_dir = real
+    if first != after or beside == first:
+        return [f"deploy worktree folders: first {first.name}, beside it {beside.name}, after it {after.name}"]
+    return []
 
 
 def self_test() -> list[str]:
@@ -340,6 +410,8 @@ def self_test() -> list[str]:
                 pass
         with package_lock(held.append, lock_path, timeout_s=1.5):
             pass  # free again once released
+        failures += _two_runs_of_one_commit()
+        failures += _one_worktree_folder(base)
         os.environ.pop("SGS_DEPLOY_CACHE_DIR", None)
     return failures
 

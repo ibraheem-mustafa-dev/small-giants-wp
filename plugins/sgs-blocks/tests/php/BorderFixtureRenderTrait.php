@@ -189,9 +189,15 @@ trait BorderFixtureRenderTrait {
 	private static function run_pool( array $commands ): array {
 		$harness = self::plugin_dir() . '/scripts/qa/lib/render-css-harness.php';
 		$limit   = max( 2, min( 12, (int) ( getenv( 'NUMBER_OF_PROCESSORS' ) ?: 4 ) ) );
-		$out     = array();
-		$live    = array();
-		$queue   = array_keys( $commands );
+		$warm    = self::run_warm( $harness, $commands );
+		$check   = array();
+		if ( 'compare' === getenv( 'SGS_PHP_SERVICE' ) ) { // Run everything the old way too and report differences.
+			$check = $warm;
+			$warm  = array();
+		}
+		$out     = $warm;
+		$live  = array();
+		$queue = array_keys( array_diff_key( $commands, $warm ) ); // What the warm processes could not run.
 		while ( $queue || $live ) {
 			while ( $queue && count( $live ) < $limit ) {
 				$key = array_shift( $queue );
@@ -212,20 +218,71 @@ trait BorderFixtureRenderTrait {
 				@unlink( $o ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 				@unlink( $e ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 				unset( $live[ $key ] );
-				$start = strpos( $stdout, '{"ok"' );
-				$res   = false === $start ? null : json_decode( substr( $stdout, $start ), true );
-				preg_match_all( '/^.*Array to string conversion.*$/m', $stderr, $notices );
-				$out[ $key ] = array(
-					'ok'      => (bool) ( $res['ok'] ?? false ),
-					'error'   => is_array( $res ) ? (string) ( $res['error'] ?? '' ) : 'no result: ' . substr( $stderr . $stdout, -400 ),
-					'css'     => (string) ( $res['css'] ?? '' ),
-					'html'    => (string) ( $res['html'] ?? '' ),
-					'notices' => array_values( array_unique( array_map( 'trim', $notices[0] ) ) ),
-				);
+				$out[ $key ] = self::read_render( $stdout, $stderr );
 			}
 			usleep( 1500 );
 		}
-		return $out;
+		foreach ( $check as $key => $new ) {
+			$log = (string) getenv( 'SGS_PHP_SERVICE_LOG' );
+			if ( '' !== $log ) {
+				$same = $new === $out[ $key ];
+				file_put_contents( $log, $same ? "calls\n" : json_encode( array( 'command' => $commands[ $key ], 'old' => $out[ $key ], 'new' => $new ), JSON_INVALID_UTF8_SUBSTITUTE ) . "\n", FILE_APPEND | LOCK_EX );
+			}
+		}
+		// Keys in the order the commands were given, however they finished.
+		return array_replace( array_intersect_key( $commands, $out ), $out );
+	}
+
+	/**
+	 * The commands answered by warm render processes (scripts/qa/lib/php-service/), which give what `-d
+	 * display_errors=stderr -d error_reporting=-1` gives on the command line: each warning once as logged and once as shown.
+	 *
+	 * @param string                                                                             $harness  Runner path.
+	 * @param array<int|string, array{slug: string, args: string[], env?: array<string, string>}> $commands Commands by key.
+	 * @return array<int|string, array{ok: bool, error: string, css: string, html: string, notices: string[]}>
+	 */
+	private static function run_warm( string $harness, array $commands ): array {
+		if ( 'off' === getenv( 'SGS_PHP_SERVICE' ) ) {
+			return array();
+		}
+		$jobs = array();
+		foreach ( $commands as $key => $job ) {
+			$jobs[ $key ] = array(
+				'script' => $harness,
+				'args'   => array_merge( array( '--slug', $job['slug'] ), $job['args'] ),
+				'env'    => $job['env'] ?? array(),
+				'ini'    => array( 'error_reporting' => '-1' ),
+			);
+		}
+		$results = array();
+		sgs_php_render_many(
+			$jobs,
+			static function ( $key, array $reply ) use ( &$results ): void {
+				$shown           = (string) preg_replace( '/^PHP ([A-Za-z ]+):  (.*)$/m', "$0\n$1: $2", $reply['err'] );
+				$results[ $key ] = self::read_render( $reply['out'], $shown );
+			}
+		);
+		return $results;
+	}
+
+	/**
+	 * One render's result from what the runner printed.
+	 *
+	 * @param string $stdout Standard output.
+	 * @param string $stderr Standard error.
+	 * @return array{ok: bool, error: string, css: string, html: string, notices: string[]}
+	 */
+	private static function read_render( string $stdout, string $stderr ): array {
+		$start = strpos( $stdout, '{"ok"' );
+		$res   = false === $start ? null : json_decode( substr( $stdout, $start ), true );
+		preg_match_all( '/^.*Array to string conversion.*$/m', $stderr, $notices );
+		return array(
+			'ok'      => (bool) ( $res['ok'] ?? false ),
+			'error'   => is_array( $res ) ? (string) ( $res['error'] ?? '' ) : 'no result: ' . substr( $stderr . $stdout, -400 ),
+			'css'     => (string) ( $res['css'] ?? '' ),
+			'html'    => (string) ( $res['html'] ?? '' ),
+			'notices' => array_values( array_unique( array_map( 'trim', $notices[0] ) ) ),
+		);
 	}
 
 	/**

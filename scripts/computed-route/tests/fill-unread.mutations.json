@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "st.out.unread.push( { node: ref, block: rec.name, kind: 'node'",
+		"replace": "void ( { node: ref, block: rec.name, kind: 'node'",
+		"why": "a node with no draft element is skipped in silence again"
+	},
+	{
+		"file": "lib/fill-unread.mjs",
+		"find": "if ( ! drawn.length || drawn.some( ( e ) => shown.has( e.tpl ) ) ) {",
+		"replace": "if ( true ) {",
+		"why": "no unshown condition is ever listed"
+	}
+]

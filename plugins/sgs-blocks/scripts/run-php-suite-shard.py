@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-run-php-suite-shard.py: run one part of the PHPUnit suite, so the six parts run side by side as full-tier gates.
+run-php-suite-shard.py: run one part of the PHPUnit suite, so the full-tier gates run its parts side by side.
 
 The whole suite takes about 14 minutes in one process. Split into N parts of about equal recorded test time, each part
 is one PHPUnit call that the gate runner runs beside the others.
@@ -20,8 +20,8 @@ heaviest first to the lightest part, ties broken by file name and then by part n
 always give the same parts. A new test file joins a part on its first run with no other step.
 
 USAGE (from plugins/sgs-blocks; the caller's working folder does not matter)
-    python scripts/run-php-suite-shard.py --shard 1 --of 6      # run part 1 of 6; the exit code is PHPUnit's
-    python scripts/run-php-suite-shard.py --of 6 --plan         # print each part's files and weight
+    python scripts/run-php-suite-shard.py --shard 1 --of 12     # run part 1 of 12; the exit code is PHPUnit's
+    python scripts/run-php-suite-shard.py --of 12 --plan        # print each part's files and weight
     python scripts/run-php-suite-shard.py --times-from J.xml    # rewrite the times file from a whole-suite JUnit log
     python scripts/run-php-suite-shard.py --each-alone          # run every test file in its own process; list the failures
     python scripts/run-php-suite-shard.py --self-test           # prove the split and the JUnit reader
@@ -55,7 +55,7 @@ from machine_cores import default_workers  # noqa: E402
 _PLUGIN_DIR = Path(__file__).resolve().parent.parent
 _TIMES_JSON = _PLUGIN_DIR / "scripts" / "data" / "php-suite-times.json"
 _PHPUNIT = ["php", "vendor/bin/phpunit"]
-# Parts run side by side, so none writes PHPUnit's shared result cache (.phpunit.cache): a file with six writers.
+# Parts run side by side, so none writes PHPUnit's shared result cache (.phpunit.cache): a file with many writers.
 _RUN = [*_PHPUNIT, "--colors=never", "--do-not-cache-result"]
 
 

@@ -85,7 +85,7 @@ final class OptionPickerSelectedTextContrastTest extends TestCase {
 	public function test_the_stylesheet_reads_the_picked_colour_before_white(): void {
 		$css = (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/option-picker/style.css' );
 		$this->assertStringNotContainsString( 'var(--sgs-op-sel-text, #ffffff)', $css );
-		$this->assertSame( 7, substr_count( $css, 'var(--sgs-op-sel-text, var(--sgs-op-sel-auto-text, #ffffff))' ) );
+		$this->assertSame( 7, preg_match_all( '/var\(--sgs-op-sel-text, var\(--sgs-op-sel-auto-text, (?:#ffffff|var\(--wp--preset--color--primary-text, #ffffff\))\)\)/', $css ) );
 		$this->assertStringContainsString( 'solid--sel-text, var(--sgs-op-sel-auto-text, #ffffff))', $css );
 	}
 }

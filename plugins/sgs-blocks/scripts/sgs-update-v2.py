@@ -3870,6 +3870,24 @@ def _timed(timings: list, label: str, fn, *args, **kwargs):
 
 
 def stage_1_sgs_codebase_scan(conn: sqlite3.Connection, dry_run: bool = False) -> dict:
+    """Stage 1, run a second time when the first left the database unconverged.
+
+    The role tiers (assign-canonical.py) read css_property, which the classifier and the override step write later in the
+    same stage, so a new attribute (or a database behind the code) gets its role only from a second run. The sign is an sgs
+    row with a css_property and no role: the styling backstop leaves none on a converged database.
+    """
+    result = _stage_1_once(conn, dry_run)
+    if not dry_run and (waiting := _rows_awaiting_a_role(conn)):
+        print(f"Stage 1: {waiting} attribute rows gained a css_property after roles were assigned; running stage 1 again.")
+        result = _stage_1_once(conn, dry_run)
+    return result
+
+
+def _rows_awaiting_a_role(conn: sqlite3.Connection) -> int:
+    return conn.execute("SELECT COUNT(*) FROM block_attributes WHERE role IS NULL AND css_property IS NOT NULL").fetchone()[0]
+
+
+def _stage_1_once(conn: sqlite3.Connection, dry_run: bool = False) -> dict:
     """Walk src/blocks/*/block.json → INSERT-or-UPDATE blocks + block_attributes.
 
     New rows:     INSERT OR IGNORE fires when the slug/attr_name is absent.

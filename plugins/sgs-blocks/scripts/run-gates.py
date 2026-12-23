@@ -56,12 +56,15 @@ UK English throughout.
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
 import json
 import os
 import re
 import shlex
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -150,6 +153,9 @@ def select(gates: list[dict], tier: str, only: list[str] | None) -> list[dict]:
 # ---------------------------------------------------------------------------
 # Execution
 # ---------------------------------------------------------------------------
+_BEAT_S = 60.0  # seconds between the lines naming the gates still running.
+
+
 def run_one(gate: dict) -> tuple[int, str, float]:
     """Run one gate from the PLUGIN dir. Returns (exit_code, output, seconds)."""
     argv = shlex.split(gate["cmd"], posix=True)
@@ -224,13 +230,33 @@ def execute(gates: list[dict], label: str, verbose: bool, jobs: int = 1, runner=
     from concurrent.futures import ThreadPoolExecutor, as_completed
     started = time.perf_counter()
     by_index: dict[int, dict] = {}
+    running: dict[str, tuple[float, str]] = {}  # gate id -> (start, what a long run of it means)
+    finished = threading.Event()
+
+    def watched(gate: dict):
+        running[gate["id"]] = (time.perf_counter(), gate.get("slow_note", ""))
+        try:
+            return runner(gate)
+        finally:
+            del running[gate["id"]]
+
+    def beat() -> None:
+        """Name each gate still running after a beat, so a long one is never a silent wait."""
+        while not finished.wait(_BEAT_S):
+            now = time.perf_counter()
+            for gate_id, (began, note) in sorted(running.copy().items()):
+                if now - began >= _BEAT_S:
+                    print(f"  still running: {gate_id} ({now - began:.0f}s){': ' + note if note else ''}", flush=True)
+
+    threading.Thread(target=beat, daemon=True).start()
     with ThreadPoolExecutor(max_workers=jobs) as pool:
-        futures = {pool.submit(runner, gate): (n, gate) for n, gate in order(gates)}
+        futures = {pool.submit(watched, gate): (n, gate) for n, gate in order(gates)}
         for future in as_completed(futures):
             n, gate = futures[future]
             code, out, secs = future.result()
             by_index[n] = {"gate": gate, "code": code, "output": out, "secs": secs}
             show(n, gate, code, out, secs)
+    finished.set()
     results = [by_index[n] for n in sorted(by_index)]
     return results, time.perf_counter() - started
 
@@ -518,6 +544,22 @@ def do_self_test() -> int:
                             encoding="utf-8", errors="replace").stdout
     check("the default --jobs is one gate per logical CPU of this machine (machine_cores), not a number set for one PC",
           f"(default {default_workers()}: one per logical CPU" in " ".join(helped.split()), " ".join(helped.split())[-300:])
+
+    # 4d. A gate that runs long is named while it runs, with its note; a quick run says nothing.
+    def said(sleep: float) -> str:
+        global _BEAT_S
+        was, _BEAT_S = _BEAT_S, 0.05
+        caught = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(caught):
+                execute([{"id": "_slow", "cmd": "x", "slow_note": "why it is slow"}], "self-test", False, jobs=2,
+                        runner=lambda gate: (time.sleep(sleep), (0, "", sleep))[1])
+        finally:
+            _BEAT_S = was
+        return caught.getvalue()
+
+    check("a long gate is named while it runs, with its note", "still running: _slow (0s): why it is slow" in said(0.3))
+    check("a quick gate is not", "still running" not in said(0.0))
 
     # 5. An unrecognised interpreter is refused, not shelled out blindly.
     code, out, _ = run_one({"id": "_st_bad", "cmd": "rm -rf /"})

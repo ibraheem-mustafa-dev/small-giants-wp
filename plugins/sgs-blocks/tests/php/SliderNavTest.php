@@ -69,7 +69,7 @@ final class SliderNavTest extends TestCase {
 				. ' -d auto_prepend_file=' . escapeshellarg( $prepend )
 				. ' ' . escapeshellarg( $harness )
 				. ' --slug sgs/google-reviews --attrs-file ' . escapeshellarg( $file ) . ' 2>&1';
-			$out = (string) shell_exec( $cmd );
+			$out = (string) sgs_shell_exec( $cmd );
 		} finally {
 			putenv( 'SGS_GR_TEST_MODE' );
 			unlink( $file );
@@ -194,7 +194,7 @@ final class SliderNavTest extends TestCase {
 			. ' "labels" => array( "prev" => "P\"><script>x</script>", "next" => "N", "dots" => "D", "dot" => "Dot %d" ),'
 			. ' "prev_directives" => array( "data-wp-on--click" => "a\"b", "onclick" => "evil()", "data-wp-bad name" => "z" ) ) );'
 		);
-		$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+		$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		unlink( $script );
 		$this->assertStringContainsString( 'sgs-slider-nav--sides', $out );
 		$this->assertStringContainsString( 'data-wp-on--click="a&quot;b"', $out, 'the directive value is escaped' );

@@ -76,7 +76,7 @@ final class ButtonElementStyleCallersPinTest extends TestCase {
 			. "\$out = array();\nforeach ( \$calls as \$name => \$c ) { \$out[ \$name ] = sgs_button_element_style_css( ...\$c ); }\necho json_encode( \$out );\n"
 		);
 		try {
-			$raw = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+			$raw = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		} finally {
 			unlink( $script );
 		}

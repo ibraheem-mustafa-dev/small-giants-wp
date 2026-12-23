@@ -12,7 +12,7 @@
 //   piece( e, test )  whether `e`, or a worded element anywhere under it, passes `test`; a wordless element is a piece only when it is a mark (it leaves the line and paints a box or holds an svg), under the default `apart` test;
 // }
 import { handlerOf, ownHandler } from './draft-link.mjs';
-import { countRowDecided } from './template-piece-woo-layout.mjs';
+import { countRowDecided, pieceMargins } from './template-piece-woo-layout.mjs';
 import { paintsBox } from './skeleton-paint-conservation.mjs';
 import { pxOf } from './element-facts.mjs';
 import { declared as styleAttr } from './skeleton-rules.mjs';
@@ -91,6 +91,8 @@ export function wordChildren( { ctx, e, node, row, block, textOf, cite = null } 
 		delete node.draftRef;
 		delete node.draftFingerprint;
 	}
+	// Where the draft draws the pieces on the words' line, as their own margins (lib/template-piece-woo-layout.mjs::pieceMargins).
+	const margins = inRow ? pieceMargins( { hostEl: e, pieceEls: pieces, wordsKeepMargin: !! heading } ) : null;
 	if ( inRow ) {
 		let at = e;
 		while ( at && ! declared( at )[ 'text-align' ] ) {
@@ -131,6 +133,11 @@ export function wordChildren( { ctx, e, node, row, block, textOf, cite = null } 
 		run.formats.forEach( ( f ) => ctx.rowOf[ f.key ] && ( ctx.rowOf[ f.key ].conserve = [ { kind: 'format', node: e.key, format: f.format, looks: [ 'text-decoration' ] } ] ) );
 	}
 	flush();
+	const built = margins ? pieces.map( ( p ) => out.find( ( x ) => x.draftRef?.tpl === p.key ) ) : [];
+	if ( built.length && built.every( Boolean ) ) {
+		built.forEach( ( x, i ) => ( x.decided = { ...x.decided, margin: margins[ i ] } ) );
+		node.decided = { ...node.decided, alignItems: { desktop: 'flex-start' } };
+	}
 	const n = runs.filter( ( x ) => x.html ).length;
 	row.rowNote = [ row.rowNote, 1 === n ? `its own words are one ${ held } inside it` : `its own words are ${ n } ${ held } inside it, in the draft's order` ].filter( Boolean ).join( '; ' );
 	return out;

@@ -137,7 +137,7 @@ final class ShopLoadMoreButtonTest extends TestCase {
 		$file = tempnam( sys_get_temp_dir(), 'sgslm' );
 		file_put_contents( $file, json_encode( array( 'plugin' => $plugin, 'settings' => array( 'custom' => (object) $custom ) ), JSON_THROW_ON_ERROR ) );
 		try {
-			$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/run-shop-load-more-preset-standalone.php' ) . ' ' . escapeshellarg( $file ) . ' 2>&1' );
+			$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/run-shop-load-more-preset-standalone.php' ) . ' ' . escapeshellarg( $file ) . ' 2>&1' );
 		} finally {
 			unlink( $file );
 		}

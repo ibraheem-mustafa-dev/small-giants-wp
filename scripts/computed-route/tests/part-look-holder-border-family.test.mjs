@@ -25,9 +25,9 @@ const written = ( out ) => out.writes.map( ( w ) => w.attr );
 const SAME = { panelFooter: all( 'b:0>f:0' ), freeDeliveryBand: all( 'b:0>f:0' ) };
 const SEPARATE = { panelFooter: all( 'b:0>f:0' ), freeDeliveryBand: all( 'b:0>f:0>d:2' ) };
 
-test( 'the shipped locators give exactly five parts a holder, the free-delivery band inside the drawer footer, a gift tile\'s words inside the tile and the items box, the lines and the rows inside the summary card (the reach of the family guard)', () => {
+test( 'the shipped locators give exactly six parts a holder, the free-delivery band inside the drawer footer, a gift tile\'s words inside the tile, a basket line\'s cell inside the line, and the items box, the lines and the rows inside the summary card (the reach of the family guard)', () => {
 	const held = Object.entries( SPECS.groups ).flatMap( ( [ g, v ] ) => Object.entries( v.parts || {} ).filter( ( [ , p ] ) => p.insideOf ).map( ( [ n, p ] ) => `${ g }.${ n }->${ p.insideOf }` ) );
-	assert.deepEqual( held.sort(), [ 'drawer.freeDeliveryBand->panelFooter', 'giftstep.tileText->tile', 'wc.cart-items-wrap->summary', 'wc.summary-inner->summary', 'wc.summary-rows->summary' ] );
+	assert.deepEqual( held.sort(), [ 'drawer.freeDeliveryBand->panelFooter', 'giftstep.tileText->tile', 'wc.cart-items-wrap->summary', 'wc.line-item-cell->line-item', 'wc.summary-inner->summary', 'wc.summary-rows->summary' ] );
 } );
 
 test( 'MUST FAIL: a band the draft draws as the footer\'s own element writes none of the footer\'s border (width, style or colour); the footer writes the hairline\'s colour', () => {

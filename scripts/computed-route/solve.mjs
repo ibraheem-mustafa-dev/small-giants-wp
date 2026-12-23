@@ -43,7 +43,7 @@ import { echoedTarget } from './lib/solve-colour-echo.mjs';
 import { otherCarrierWidths, outerTextWidths } from './lib/solve-carrier.mjs';
 import { solveLoop } from './lib/solve-loop.mjs';
 import { nothingCompared, uncomparedWidths } from './lib/solve-compared.mjs';
-import { withBuildTurn } from './lib/build-turn.mjs';
+import { postKey, withBuildTurn } from './lib/build-turn.mjs';
 import { journalFile, readJournal, resumeFrom, writeJournal } from './lib/solve-journal.mjs';
 import { assertScratchRunPlace, assertUnprotected, readTargets, secretsPath, surfaceOnSite, targetOf } from './lib/site-targets.mjs';
 
@@ -181,14 +181,11 @@ function targetArgs( t ) {
 // (SGS_SECRETS_ROOT when set), because a worktree holds no secrets and the child runs from the repo root.
 export const buildArgs = ( s, treeFile, dry, repo = REPO ) => [ 'scripts/wp-build-page.js', '--env-file', secretsPath( s.envFile, repo ), '--env-key', s.envKey, '--tree', treeFile, ...targetArgs( s.target ), ...( dry ? [ '--dry-run' ] : [] ) ];
 
-function build( s, treeFile ) {
-	for ( const dry of [ true, false ] ) {
-		const r = spawnSync( 'node', buildArgs( s, treeFile, dry ), { cwd: REPO, encoding: 'utf8', timeout: 600000 } );
-		if ( 0 !== r.status ) {
-			return { ok: false, err: ( r.stderr || '' ) + ( r.stdout || '' ) };
-		}
-	}
-	return { ok: true };
+// One wp-build-page.js run per rebuild: it checks the whole tree in the editor before it touches the post, and exits there
+// when the tree is refused, so a --dry-run pass of its own would only open the editor a second time.
+export function build( s, treeFile, run = spawnSync ) {
+	const r = run( 'node', buildArgs( s, treeFile, false ), { cwd: REPO, encoding: 'utf8', timeout: 600000 } );
+	return 0 === r.status ? { ok: true } : { ok: false, err: ( r.stderr || '' ) + ( r.stdout || '' ) };
 }
 
 // walkStates: the walker states to run (passed as --states); null runs every state the config has. Every round walks
@@ -619,10 +616,10 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 		loopOut = await solveLoop( {
 			maxRounds,
 			blocked,
-			// One build at a time on the site: a site run Solves several surfaces at once (lib/build-turn.mjs).
+			// One build at a time on the post, a few on the site: a site run Solves several surfaces at once (lib/build-turn.mjs).
 			build: () => {
 				assertQuiet( site.sshArgs );
-				return withBuildTurn( { site: s.site, label: `solve-${ surface }`, log: console.log }, () => build( s, treeFile ) );
+				return withBuildTurn( { site: s.site, post: postKey( s.target ), label: `solve-${ surface }`, log: console.log }, () => build( s, treeFile ) );
 			},
 			walk: async ( round ) => {
 				const rep = await walk( walker, path.join( outDir, `round-${ round }` ), s.walkStates, site.liveOrigin );

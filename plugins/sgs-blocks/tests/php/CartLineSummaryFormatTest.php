@@ -90,7 +90,7 @@ final class CartLineSummaryFormatTest extends TestCase {
 			. ' echo json_encode( SGS\Blocks\sgs_cart_line_summary_wording_normalise( ' . var_export( $raw, true ) . ' ) );'
 		);
 		try {
-			$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+			$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		} finally {
 			@unlink( $script ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		}

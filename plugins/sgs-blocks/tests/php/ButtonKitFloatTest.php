@@ -31,7 +31,7 @@ final class ButtonKitFloatTest extends TestCase {
 			. 'echo sgs_button_kit_css( ' . var_export( $attrs, true ) . ", 'arrow', '.u.u .arrow', array() );"
 		);
 		try {
-			return (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+			return (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		} finally {
 			unlink( $script );
 		}

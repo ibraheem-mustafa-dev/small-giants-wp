@@ -940,7 +940,8 @@ def _object_values(row, d, schema, held, set_, with_unit, length_in):
         if TRANSFORM.search(prop) and leaves and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in leaves):
             ns = (1.1, 1.2, 1.3) if re.search('scale', name, re.I) or prop == 'scale' else (37, 23, 7) if re.search('rotat', name, re.I) or prop == 'rotate' else (7, 11, 13)
             return [{'label': 'tiers-transform', 'attrs': set_(dict(zip(TIERS, ns)))}]
-        if border_trio(props):
+        # A per-device object filed under one edge's style (a divider line above each row) is that edge's {width, style, colour}.
+        if border_trio(props) or (re.fullmatch(r'border-(top|right|bottom|left)-style', prop) and 'object' in types(d)):
             return [{'label': 'tiers-border', 'attrs': set_({t: {'width': f'{(3, 5, 7)[i]}px', 'style': 'dashed', 'colour': MARKER_HEX} for i, t in enumerate(TIERS)})}]
         if (leaves and all(v in ('on', 'off', 'inherit') for v in leaves)) or re.search(r'\bon\s*/\s*off\b', desc):
             first = 'off' if (held if isinstance(held, dict) else {}).get('desktop') == 'on' else 'on'

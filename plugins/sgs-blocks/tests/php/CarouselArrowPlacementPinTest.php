@@ -53,7 +53,7 @@ final class CarouselArrowPlacementPinTest extends TestCase {
 		putenv( 'SGS_GR_TEST_MODE=live' );
 		putenv( 'SGS_GR_TEST_SETTINGS_PLACE=' );
 		try {
-			$out = (string) shell_exec(
+			$out = (string) sgs_shell_exec(
 				escapeshellarg( PHP_BINARY ) . $prepend . ' ' . escapeshellarg( $harness )
 				. ' --slug ' . escapeshellarg( $slug )
 				. ' --attrs-file ' . escapeshellarg( $attrs_f )

@@ -32,7 +32,7 @@ final class BorderKitsMoveTest extends TestCase {
 		if ( null !== $cache ) {
 			return $cache;
 		}
-		$raw     = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/fixtures/border-kits-harness.php' ) . ' 2>&1' );
+		$raw     = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/fixtures/border-kits-harness.php' ) . ' 2>&1' );
 		$decoded = json_decode( $raw, true );
 		self::assertIsArray( $decoded, 'the harness did not print JSON: ' . $raw );
 		$cache = $decoded;

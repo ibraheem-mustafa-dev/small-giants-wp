@@ -39,7 +39,7 @@ final class CartLineNameTest extends TestCase {
 			. ' ' . $body . ' echo "#JSON#" . json_encode( $out ); }';
 		file_put_contents( $script, $code );
 		try {
-			$printed = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+			$printed = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		} finally {
 			@unlink( $script ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		}

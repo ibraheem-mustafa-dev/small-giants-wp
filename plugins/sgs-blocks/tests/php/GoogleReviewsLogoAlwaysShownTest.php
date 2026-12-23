@@ -54,7 +54,7 @@ final class GoogleReviewsLogoAlwaysShownTest extends TestCase {
 				. ' -d log_errors=1 -d error_log=' . escapeshellarg( $logfile )
 				. ' ' . escapeshellarg( $harness )
 				. ' --slug sgs/google-reviews --attrs-file ' . escapeshellarg( $file ) . ' 2>&1';
-			$out = (string) shell_exec( $cmd );
+			$out = (string) sgs_shell_exec( $cmd );
 		} finally {
 			putenv( 'SGS_GR_TEST_MODE' );
 			putenv( 'SGS_GR_TEST_SETTINGS_PLACE' );

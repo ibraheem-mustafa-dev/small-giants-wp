@@ -23,7 +23,7 @@
 //   ABSENT      the row element is not in the DOM on this page (needs its walker state, or another surface).
 //
 // Nothing is written: no tree, no setting, no page, no stylesheet.
-import { chromium } from 'playwright';
+const chromium = { launch: async ( ...a ) => { const { chromium: real } = await import( 'playwright' ); return real.launch( ...a ); } }; // loaded when a browser is first opened
 import fs from 'fs';
 import { waitOutHostCheck } from '../parity/lib/helpers.mjs';
 import path from 'path';

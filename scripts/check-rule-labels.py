@@ -62,11 +62,16 @@ def exempt(rel: str) -> bool:
     return rel.startswith(EXEMPT_PREFIXES) or any(part in "/" + rel for part in EXEMPT_PARTS)
 
 
-def files() -> list[str]:
-    out = subprocess.run(
-        ["git", "ls-files", "-co", "--exclude-standard"], cwd=REPO, capture_output=True, text=True, check=True
-    ).stdout
-    return [f for f in out.splitlines() if f and not exempt(f)]
+def files(root: Path = REPO) -> list[str]:
+    """The tracked and untracked files that can hold a label: git searches their bytes on every processor for the text every
+    label starts with, and only these are opened."""
+    r = subprocess.run(
+        ["git", "grep", "-l", "-z", "-a", "-F", "--untracked", "-e", "R-31-", "-e", "R-22-"],
+        cwd=root, capture_output=True,
+    )
+    if r.returncode not in (0, 1):  # 1: nothing holds the text
+        raise RuntimeError(f"git grep failed: {r.stderr.decode('utf-8', 'replace').strip()}")
+    return [f for f in r.stdout.decode("utf-8", "replace").split("\0") if f and not exempt(f)]
 
 
 def read(path: Path) -> str | None:
@@ -123,6 +128,17 @@ def self_test() -> int:
         hits = [rel for rel, _ in scan(["live.md"], Path(td))]
         if hits != ["live.md"]:
             print("FAIL scan missed a planted label:", hits)
+            failed += 1
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+        for name, text in (("tracked.md", "clean"), ("untracked.md", old("22", 5)), ("plain.md", "nothing")):
+            (root / name).write_text(text, encoding="utf-8")
+        subprocess.run(["git", "add", "tracked.md", "plain.md"], cwd=root, check=True)
+        (root / "tracked.md").write_text(old("31", 4), encoding="utf-8")  # changed since it was staged
+        got = sorted(files(root))
+        if got != ["tracked.md", "untracked.md"]:
+            print("FAIL files to read: a changed tracked file and an untracked one, never a file without the text:", got)
             failed += 1
     print("self-test OK" if not failed else f"self-test FAILED ({failed})")
     return 1 if failed else 0

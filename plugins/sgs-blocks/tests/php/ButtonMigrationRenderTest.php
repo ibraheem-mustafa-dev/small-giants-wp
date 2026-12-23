@@ -31,7 +31,7 @@ final class ButtonMigrationRenderTest extends TestCase {
 			$cmd .= ' --' . $key . '-file ' . escapeshellarg( $tmp[ $key ] );
 		}
 		try {
-			$out = (string) shell_exec( $cmd . ' 2>&1' );
+			$out = (string) sgs_shell_exec( $cmd . ' 2>&1' );
 		} finally {
 			array_map( 'unlink', $tmp );
 		}
@@ -64,7 +64,7 @@ final class ButtonMigrationRenderTest extends TestCase {
 		$file = tempnam( sys_get_temp_dir(), 'sgsma' );
 		file_put_contents( $file, json_encode( (object) $attrs ) );
 		try {
-			$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/../playwright/support/button-migration-account-css.php' ) . ' ' . escapeshellarg( dirname( __DIR__, 2 ) ) . ' ' . escapeshellarg( '@' . $file ) . ' ' . escapeshellarg( '{}' ) . ' 2>&1' );
+			$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/../playwright/support/button-migration-account-css.php' ) . ' ' . escapeshellarg( dirname( __DIR__, 2 ) ) . ' ' . escapeshellarg( '@' . $file ) . ' ' . escapeshellarg( '{}' ) . ' 2>&1' );
 		} finally {
 			unlink( $file );
 		}

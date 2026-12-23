@@ -23,8 +23,12 @@ into the plain `'prop:' . $attributes['attrName']` concatenation shape that
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 
 from php_source_index import matching_close, split_top_level_args
+
+
+_QUOTE_RE = re.compile(r"""["']""")
 
 
 def _escape_single(text: str) -> str:
@@ -76,12 +80,19 @@ def _interpolation_parts(content: str) -> "list[tuple[str, str]] | None":
     return parts if found else None
 
 
+@lru_cache(maxsize=None)  # pure; the same helper sources are expanded for every block
 def expand_double_quoted(src: str) -> str:
     """Rewrite every interpolating double-quoted string as a concatenation."""
     out: list[str] = []
     i = 0
     n = len(src)
     while i < n:
+        quoted = _QUOTE_RE.search(src, i)
+        if quoted is None:
+            out.append(src[i:])
+            break
+        out.append(src[i : quoted.start()])
+        i = quoted.start()
         ch = src[i]
         if ch == "'":
             j = i + 1

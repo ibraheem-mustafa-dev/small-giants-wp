@@ -45,7 +45,7 @@ final class CartPanelSurfaceTest extends TestCase {
 			. ' foreach ( $scoped_css as $rule ) { if ( 0 === strpos( (string) $rule, ".sgs-cart-x.sgs-cart__panel::after" ) ) { echo $rule; } }';
 		file_put_contents( $script, $code );
 		try {
-			return (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+			return (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		} finally {
 			@unlink( $script ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		}

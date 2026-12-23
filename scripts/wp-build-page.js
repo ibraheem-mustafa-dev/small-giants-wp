@@ -58,10 +58,12 @@ const crypto = require( 'crypto' );
 const { execFileSync } = require( 'child_process' );
 
 const surfaceShape = require( './lib/surface-tree-shape' );
+const { asRestReads } = require( './lib/rest-shape' );
 const objectAttrCheck = require( './lib/object-attr-check' );
 const noSite = require( './lib/no-site' );
 const pluginRequire = createRequire( path.join( __dirname, '..', 'plugins', 'sgs-blocks', 'package.json' ) );
-const { chromium } = pluginRequire( 'playwright' );
+const playwright = () => pluginRequire( 'playwright' ).chromium; // loaded when a browser is first opened or joined
+const chromium = { launch: ( ...a ) => playwright().launch( ...a ), connectOverCDP: ( ...a ) => playwright().connectOverCDP( ...a ) };
 
 function parseArgs( argv ) {
 	const args = { status: 'publish', dryRun: false, editorTimeout: 60000 };
@@ -519,7 +521,7 @@ async function main() {
 		if ( problems.length ) fail( 4, `tree rejected:\n  ${ problems.join( '\n  ' ) }` );
 
 		if ( templateSlug ) {
-			const result = await buildTemplate( page, tree, args.templatePart ? 'template-parts' : 'templates', templateSlug, args.dryRun );
+			const result = await buildTemplate( page, asRestReads( tree ), args.templatePart ? 'template-parts' : 'templates', templateSlug, args.dryRun );
 			console.log( JSON.stringify( result ) );
 			if ( ! result.ok ) process.exitCode = result.code || 6;
 			return;
@@ -536,7 +538,7 @@ async function main() {
 			if ( slug ) edits.slug = slug;
 			window.wp.data.dispatch( 'core/editor' ).editPost( edits );
 			return { serialised };
-		}, { t: tree, title: args.title, slug: args.slug, status: args.status, dryRun: args.dryRun } );
+		}, { t: asRestReads( tree ), title: args.title, slug: args.slug, status: args.status, dryRun: args.dryRun } );
 		if ( args.dryRun ) {
 			console.log( JSON.stringify( { ok: true, dryRun: true, bytes: built.serialised.length } ) );
 			return;

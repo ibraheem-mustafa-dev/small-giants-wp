@@ -3,6 +3,7 @@
 // (scripts/parity/lib/entrances.mjs::sampleEntrances, in its probe mode: every frame's pose of each job's element, the pose at the
 // first sampled frame, the scroll sweep, loops); this module opens the browser and the draft's state for it, and shapes what it
 // returns into the entrance the motion writer writes (shapeEntrance).
+import { loadDraft } from './draft-boot.mjs';
 import { sampleEntrances as sampleOnePage, SWEEP } from '../../parity/lib/entrances.mjs';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { makeHelpers } from '../../parity/lib/helpers.mjs';
@@ -36,7 +37,7 @@ export async function sampleEntrances( { url, jobs, open = null, opener = null, 
 		// The one sampler installs its probe before the page's own scripts run, so an entrance that plays at load is seen from its
 		// first frame; the page, the draft's open step and the surface's state come up inside it.
 		const load = async () => {
-			await h.goto( url );
+			await loadDraft( page, () => h.goto( url ), { what: `motion sample ${ width }px` } );
 			if ( open ) {
 				await h.clickText( open, { wait: 50 } );
 			}

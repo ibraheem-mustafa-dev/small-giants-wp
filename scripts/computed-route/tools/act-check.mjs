@@ -23,6 +23,7 @@ import { PX_TOL } from '../lib/css-equivalence/tolerance.mjs';
 import { beginSweep } from '../lib/sweep-files.mjs';
 import { acceptedSeen, motionLine } from '../lib/sweep-verdict.mjs';
 import * as act from '../lib/act-checks.mjs';
+import { loadDraft } from '../lib/draft-boot.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../../..' );
 const argv = process.argv.slice( 2 );
@@ -97,9 +98,13 @@ async function on( side, width, use, { height = 900, using = browser, before = n
 		page.setDefaultTimeout( 45000 );
 		await before?.( page );
 		const held = await guard( page, state );
-		await page.goto( url, { waitUntil: 'domcontentloaded', timeout: 60000 } );
-		// A script a draft loads from elsewhere may never answer: the page is read as it stands after half a minute.
-		await page.waitForLoadState( 'load', { timeout: 30000 } ).catch( () => {} );
+		const load = async () => {
+			await page.goto( url, { waitUntil: 'domcontentloaded', timeout: 60000 } );
+			// A script a draft loads from elsewhere may never answer: the page is read as it stands after half a minute.
+			await page.waitForLoadState( 'load', { timeout: 30000 } ).catch( () => {} );
+		};
+		// A draft whose runtime did not start would answer every check with nothing there.
+		await ( 'draft' === side ? loadDraft( page, load, { what: `act-check draft ${ width }px`, log: console.log } ) : load() );
 		'draft' === side && await page.waitForFunction( () => ( document.body.innerText || '' ).trim().length > 200 && document.querySelector( 'header' ), null, { timeout: 45000 } ).catch( () => {} );
 		// A draft whose router is its own logic is put on the page the address names (lib/state-route.mjs); any other page is untouched.
 		'draft' === side && await applyStateRoute( page );

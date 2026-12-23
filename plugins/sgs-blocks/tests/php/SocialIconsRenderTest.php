@@ -49,7 +49,7 @@ final class SocialIconsRenderTest extends TestCase {
 		$file = tempnam( sys_get_temp_dir(), 'sgssi' );
 		file_put_contents( $file, json_encode( $spec, JSON_THROW_ON_ERROR ) );
 		try {
-			$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/fixtures/social-icons-render-child.php' ) . ' ' . escapeshellarg( $file ) . ' 2>&1' );
+			$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/fixtures/social-icons-render-child.php' ) . ' ' . escapeshellarg( $file ) . ' 2>&1' );
 		} finally {
 			@unlink( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		}
@@ -315,7 +315,7 @@ final class SocialIconsRenderTest extends TestCase {
 				JSON_THROW_ON_ERROR
 			)
 		);
-		$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/fixtures/icon-render-child.php' ) . ' ' . escapeshellarg( $file ) . ' 2>&1' );
+		$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/fixtures/icon-render-child.php' ) . ' ' . escapeshellarg( $file ) . ' 2>&1' );
 		@unlink( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		$html = (string) ( json_decode( $out, true )['html'] ?? '' );
 		$this->assertStringContainsString( 'role="img"', $html );

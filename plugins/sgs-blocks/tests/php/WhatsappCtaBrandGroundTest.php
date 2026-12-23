@@ -32,7 +32,7 @@ final class WhatsappCtaBrandGroundTest extends TestCase {
 				file_put_contents( $paths[ $key ], json_encode( $data, JSON_THROW_ON_ERROR ) );
 				$cmd .= ' --' . $key . '-file ' . escapeshellarg( $paths[ $key ] );
 			}
-			$out = (string) shell_exec( $cmd . ' 2>&1' );
+			$out = (string) sgs_shell_exec( $cmd . ' 2>&1' );
 		} finally {
 			foreach ( $paths as $path ) {
 				@unlink( $path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.

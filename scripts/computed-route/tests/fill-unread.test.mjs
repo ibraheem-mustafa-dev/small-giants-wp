@@ -7,7 +7,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fillTree } from '../lib/fill-resolve.mjs';
-import { unreadOf } from '../lib/fill-unread.mjs';
+import { unreadOf, unshownConditions } from '../lib/fill-unread.mjs';
+import { parseTemplate } from '../lib/shop-parts-read.mjs';
+import { below } from '../lib/template-piece-gift.mjs';
 import { skeletonNodes, cleanTree } from '../lib/fill-skeleton.mjs';
 import { addRefs } from '../lib/tree.mjs';
 import { openDb } from '../lib/db.mjs';
@@ -69,4 +71,34 @@ test( 'unreadOf: the content settings come from the database roles, never a list
 	assert.ok( rows.presence.some( ( r ) => 'addressLink' === r.attr_name ) );
 	const out = unreadOf( { db, block: 'sgs/business-info', cal: { ...CAL, presence: { ...CAL.presence, addressLink: { shows: [], hides: [] } } }, attributes: {}, slots: [ '' ], written: new Set() } );
 	assert.ok( ! out.some( ( u ) => u.settings.includes( 'addressLink' ) && /no presence reading/.test( u.reason ) ) );
+} );
+
+test( 'MUST FAIL: a node that names no draft element is listed as a leftover, never skipped in silence', () => {
+	const out = run( { name: 'sgs/container', attributes: { layout: 'stack' }, innerBlocks: [ { name: 'sgs/business-info', draftRef: 'footer address', attributes: {} } ] } );
+	const bare = out.unread.filter( ( u ) => 'node' === u.kind );
+	assert.deepEqual( bare.map( ( u ) => [ u.block, u.node, u.settings ] ), [ [ 'sgs/container', 'cr-ref-fx-0', [] ] ] );
+	assert.match( bare[ 0 ].reason, /names no draft element/ );
+} );
+
+const DRAFT = `<html><body><x-dc>
+<sc-if value="{{ narrow }}"><p>Swipe</p></sc-if>
+<sc-if value="{{ showOffer }}"><div><span>One more?</span><sc-if value="{{ never }}"><b>x</b></sc-if></div></sc-if>
+<sc-if value="{{ shown }}"><h2>Basket</h2></sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Basket extends DCLogic { renderVals() { const items = []; return { narrow: true, shown: true, never: false, showOffer: ! items.some( ( x ) => 'trial' === x.id ) }; } }
+</script></body></html>`;
+const tplOf = ( tag ) => [ ...below( parseTemplate( DRAFT ) ) ].find( ( e ) => tag === e.tag ).tpl;
+const element = ( tag, visible, template = 'Root' ) => ( { key: `${ template }/${ tplOf( tag ) }#0`, template, tpl: tplOf( tag ), visible } );
+
+test( 'MUST FAIL: a draft condition no read ever showed is listed once, with the data that forces it', () => {
+	const inventory = { elements: [ element( 'p', { 375: true, 1440: false } ), element( 'h2', { 1440: true } ) ] };
+	const rows = unshownConditions( { source: DRAFT, inventory, component: 'Basket' } );
+	assert.deepEqual( rows.map( ( r ) => [ r.kind, r.slot ] ), [ [ 'condition', '{{ showOffer }}' ] ], 'a width\'s condition is shown at that width; the box inside the unshown one is not listed again' );
+	assert.match( rows[ 0 ].reason, /showOffer = ! items\.some/ );
+} );
+
+test( 'control: a condition a draft state showed (inventory.revealed) is not listed, the one still unshown inside it is, and elements under the component\'s own name are matched', () => {
+	const inventory = { elements: [ element( 'p', { 375: true }, 'Basket' ), element( 'h2', { 1440: true }, 'Basket' ) ], revealed: [ element( 'span', { 1440: true }, 'Basket' ) ] };
+	assert.deepEqual( unshownConditions( { source: DRAFT, inventory, component: 'Basket' } ).map( ( r ) => r.slot ), [ '{{ never }}' ] );
 } );

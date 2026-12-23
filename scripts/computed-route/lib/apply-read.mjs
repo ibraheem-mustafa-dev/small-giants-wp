@@ -201,6 +201,12 @@ export function factsOf( { items, props, resolveSrc } ) {
 	return { facts: out, headerHeight: header ? header.getBoundingClientRect().height : 0, animate };
 }
 
+// { [ width ]: read( width ) }, the widths read side by side: each read opens pages of its own, and a surface's reads are most of an
+// applier's time, the re-read in the site's turn included.
+export async function byWidth( widths, read ) {
+	return Object.fromEntries( await Promise.all( widths.map( async ( width ) => [ width, await read( width ) ] ) ) );
+}
+
 // One side of a surface at one width. A draft that has not rendered is opened again: its runtime loads from the network.
 // `extras` ({ hover: [ keys ], probes: [ keys ] }, lib/apply-hover.mjs::extrasOf) adds a real-pointer hover read and a form probe at 1440.
 export async function readSurface( { browser, surface, side, width, props, extras = null, clock = null } ) {

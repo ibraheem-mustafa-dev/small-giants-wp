@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'; import fs from 'node:fs'; import path 
 import { serveDraft } from './lib/draft.mjs';
 import { eventKey, matchFor } from './lib/trace-match.mjs';
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const { chromium } = await import( 'playwright' );
+const chromium = { launch: async ( ...a ) => { const { chromium: real } = await import( 'playwright' ); return real.launch( ...a ); } }; // loaded when a browser is first opened
 
 const args = process.argv.slice(2);
 const folder = args.find((a) => !a.startsWith('--'));

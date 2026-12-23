@@ -668,7 +668,26 @@ if ( ! scriptConfig ) {
 		};
 	};
 
-	module.exports = Array.isArray( defaultConfig )
+	// A production build keeps no webpack cache of its own, so every build compiled and minified all of it again. The disk
+// cache holds both, keyed on each file's content (a fresh checkout's new timestamps fall back to the hash) and on this
+// file and what it requires. Module paths are absolute, so it pays in a folder that is built again: the checkout, a
+// worktree, the deploy's reused worktree. SGS_WEBPACK_CACHE=off builds without it.
+if ( process.env.NODE_ENV === 'production' && process.env.SGS_WEBPACK_CACHE !== 'off' ) {
+	for ( const config of configs ) {
+		config.cache = {
+			type: 'filesystem',
+			name: config.output?.module === true ? 'sgs-module' : 'sgs-script',
+			buildDependencies: { config: [ __filename ] },
+		};
+		config.snapshot = {
+			...config.snapshot,
+			module: { timestamp: true, hash: true },
+			resolve: { timestamp: true, hash: true },
+		};
+	}
+}
+
+module.exports = Array.isArray( defaultConfig )
 		? defaultConfig
 		: scriptConfig;
 }

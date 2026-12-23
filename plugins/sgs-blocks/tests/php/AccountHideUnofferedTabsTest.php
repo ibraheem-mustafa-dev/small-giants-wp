@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
 final class AccountHideUnofferedTabsTest extends TestCase {
 
 	public function test_every_menu_case_passes(): void {
-		$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/run-account-hide-unoffered-tabs-standalone.php' ) . ' 2>&1' );
+		$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/run-account-hide-unoffered-tabs-standalone.php' ) . ' 2>&1' );
 		$this->assertStringNotContainsString( 'FAIL', $out, $out );
 		$this->assertStringContainsString( 'ALL PASSED', $out, $out );
 	}

@@ -41,9 +41,11 @@ export const knownRows = ( { rows, inTree, surface } ) => rows.filter( ( r ) => 
 
 // The known NULL-css_property items (data/instrument-debt-known.json) the DB confirms today, unless calibration discovered the
 // setting (isDiscovered( { block_slug, attr_name } )): an enum setting calibration discovered is routed through discovery.
-export function unroutedKnown( { db, isDiscovered = () => false } ) {
+// inTree (a Set of block names): only those blocks' items are confirmed, so isDiscovered, which reads the block's look (and
+// builds it when it is missing), is never asked about a block whose row knownRows would drop.
+export function unroutedKnown( { db, isDiscovered = () => false, inTree = null } ) {
 	const out = [];
-	for ( const k of KNOWN.unrouted ) {
+	for ( const k of KNOWN.unrouted.filter( ( x ) => ! inTree || inTree.has( x.block ) ) ) {
 		const row = db.prepare( 'SELECT block_slug, attr_name, css_property, role FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( k.block, k.attribute );
 		if ( row && null === row.css_property && ! isDiscovered( row ) ) {
 			out.push( { key: `${ k.block }:${ k.attribute }`, class: 'I-unrouted', gate: 'G3', block: k.block, attribute: k.attribute, property: null,

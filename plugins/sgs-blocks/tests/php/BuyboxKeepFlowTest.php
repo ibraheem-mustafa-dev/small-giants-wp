@@ -28,7 +28,7 @@ final class BuyboxKeepFlowTest extends TestCase {
 	private const DIR = __DIR__ . '/../fixtures/buybox';
 
 	public function test_the_helper_checks_all_pass(): void {
-		$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/run-buybox-keep-flow-standalone.php' ) . ' 2>&1' );
+		$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/run-buybox-keep-flow-standalone.php' ) . ' 2>&1' );
 		$this->assertStringContainsString( ' 0 failed', $out, $out );
 		$this->assertStringNotContainsString( 'FAIL', $out );
 	}
@@ -49,7 +49,7 @@ final class BuyboxKeepFlowTest extends TestCase {
 			$cmd .= ' --' . $key . '-file ' . escapeshellarg( $files[ $key ] );
 		}
 		try {
-			$out = (string) shell_exec( $cmd . ' 2>&1' );
+			$out = (string) sgs_shell_exec( $cmd . ' 2>&1' );
 		} finally {
 			array_map( 'unlink', $files );
 		}

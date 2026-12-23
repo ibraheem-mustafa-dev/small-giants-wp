@@ -27,7 +27,7 @@
 //   - check-no-client-names.py reports a hit inside the route folder (--no-names skips it: tests on temp copies).
 import fs from 'fs';
 import path from 'path';
-import { execFileSync } from 'child_process';
+import { execFile } from 'child_process';
 import { fileURLToPath } from 'url';
 import { openDb, attrRow, paintsCss } from './lib/db.mjs';
 import { readTree, walk } from './lib/tree.mjs';
@@ -234,6 +234,15 @@ export function exportsOf( src ) {
 	return names;
 }
 
+// What a README lists, read from it once: has(name) is true where it holds `name`, and calls(name) where it holds `name(...`
+// (the same answers as searching its whole text for those two, without doing so for every file and export).
+export function listedIn( readme ) {
+	const after = readme.split( '`' ).slice( 1 );
+	const exact = new Set( after.slice( 0, -1 ) );
+	const opened = new Set( after.filter( ( s ) => s.includes( '(' ) ).map( ( s ) => s.slice( 0, s.indexOf( '(' ) ) ) );
+	return { has: ( name ) => exact.has( name ), calls: ( name ) => opened.has( name ) };
+}
+
 // R-47-1: README lists every file and every export; no converter imports. FR-48-75: no reach into the plugin's node_modules.
 export function lintFolder( root ) {
 	const problems = [];
@@ -242,8 +251,9 @@ export function lintFolder( root ) {
 	if ( ! readme ) {
 		return [ 'README.md is missing' ];
 	}
+	const listed = listedIn( readme );
 	for ( const f of routeFiles( root ).filter( ( x ) => 'README.md' !== x ) ) {
-		if ( ! readme.includes( `\`${ f }\`` ) ) {
+		if ( ! listed.has( f ) ) {
 			problems.push( `${ f } is not listed in README.md` );
 		}
 		if ( ! /\.m?js$/.test( f ) ) {
@@ -261,7 +271,7 @@ export function lintFolder( root ) {
 		}
 		for ( const name of exportsOf( src ) ) {
 			// Listed as `name` or `name(...)`.
-			if ( ! readme.includes( `\`${ name }\`` ) && ! readme.includes( `\`${ name }(` ) ) {
+			if ( ! listed.has( name ) && ! listed.calls( name ) ) {
 				problems.push( `${ f } exports ${ name }, which README.md does not list` );
 			}
 		}
@@ -394,27 +404,24 @@ export function lintSurfaceLedger( surfacesFile, registerFile = null, repo = REP
 	return lintLedger( entries, registerIds( fs.readFileSync( register, 'utf8' ) ), file );
 }
 
+// The route's lines of check-no-client-names.py's refusal. It reads the whole repository, so it runs while the folder is linted.
 function clientNameHits() {
-	try {
-		execFileSync( 'python', [ path.join( REPO, 'scripts', 'check-no-client-names.py' ), '--check' ], { cwd: REPO, encoding: 'utf8', stdio: 'pipe' } );
-		return [];
-	} catch ( e ) {
-		return String( e.stdout || '' ).split( /\r?\n/ ).filter( ( l ) => l.includes( 'scripts/computed-route' ) ).map( ( l ) => `client name: ${ l.trim() }` );
-	}
+	return new Promise( ( resolve ) => execFile( 'python', [ path.join( REPO, 'scripts', 'check-no-client-names.py' ), '--check' ], { cwd: REPO, encoding: 'utf8' }, ( error, stdout ) => resolve(
+		error ? String( stdout || '' ).split( /\r?\n/ ).filter( ( l ) => l.includes( 'scripts/computed-route' ) ).map( ( l ) => `client name: ${ l.trim() }` ) : []
+	) ) );
 }
 
 if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( import.meta.url ) ) {
 	const argv = process.argv.slice( 2 );
 	const all = ( name ) => argv.flatMap( ( a, i ) => ( a === name ? [ argv[ i + 1 ] ] : [] ) );
 	const root = path.resolve( all( '--root' )[ 0 ] || HERE );
+	const names = argv.includes( '--no-names' ) ? [] : clientNameHits();
 	const problems = lintFolder( root );
 	const db = openDb();
 	all( '--tree' ).forEach( ( f ) => problems.push( ...lintTree( readTree( f ), db, f ) ) );
 	all( '--skeleton' ).forEach( ( f ) => problems.push( ...lintSkeleton( readTree( f ), db, f ) ) );
 	all( '--surfaces' ).forEach( ( f ) => problems.push( ...lintSurfaces( JSON.parse( fs.readFileSync( f, 'utf8' ) ), path.dirname( path.resolve( f ) ) ), ...lintSurfaceLedger( f, all( '--register' )[ 0 ] ) ) );
-	if ( ! argv.includes( '--no-names' ) ) {
-		problems.push( ...clientNameHits() );
-	}
+	problems.push( ...await names );
 	console.log( problems.length ? `computed-route lint failed:\n- ${ problems.join( '\n- ' ) }` : 'computed-route lint passed.' );
 	process.exit( problems.length ? 1 : 0 );
 }

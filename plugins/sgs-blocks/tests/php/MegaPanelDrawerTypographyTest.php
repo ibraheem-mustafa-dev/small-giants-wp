@@ -34,7 +34,7 @@ final class MegaPanelDrawerTypographyTest extends TestCase {
 		file_put_contents( $attrs_f, json_encode( (object) $attrs, JSON_THROW_ON_ERROR ) );
 		file_put_contents( $ctx_f, '{}' );
 		try {
-			$out = (string) shell_exec(
+			$out = (string) sgs_shell_exec(
 				escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $harness ) . ' --slug sgs/mega-panel --attrs-file ' . escapeshellarg( $attrs_f )
 				. ' --context-file ' . escapeshellarg( $ctx_f ) . ' --render-file ' . escapeshellarg( $wrapper ) . ' 2>&1'
 			);

@@ -318,3 +318,15 @@ test( 'part-look\'s page read goes through the cache with its own folder and the
 	assert.deepEqual( asked.inputs.files, [ 'Basket.dc.html' ] );
 	assert.deepEqual( asked.inputs.names, [ 'panel' ] );
 } );
+
+test( 'MUST FAIL: a read saved before reads were proved to come from a loaded page is read again', async () => {
+	const w = world();
+	const read = reader();
+	await open( w ).cache.run( 'draft read', { inputs: INPUTS, read } );
+	const saved = JSON.parse( fs.readFileSync( w.file, 'utf8' ) );
+	fs.writeFileSync( w.file, JSON.stringify( { ...saved, schema: 1 } ) );
+	const next = open( w );
+	await next.cache.run( 'draft read', { inputs: INPUTS, read } );
+	assert.equal( read.calls, 2 );
+	assert.match( next.lines.join( '\n' ), /read fresh \(no saved read\)/ );
+} );

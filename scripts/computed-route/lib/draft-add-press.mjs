@@ -13,7 +13,7 @@
 // shop step reads it (`sgs_shop_separate_bag_lines`, lib/site-build-shop-options.mjs).
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium } from 'playwright';
+const chromium = { launch: async ( ...a ) => { const { chromium: real } = await import( 'playwright' ); return real.launch( ...a ); } }; // loaded when a browser is first opened
 import { applyStateRoute, isEntryRoute, stateRouteHash } from './state-route.mjs';
 import { hasShop } from './site-run-toast.mjs';
 import { gotoRetrying } from './goto-retry.mjs';

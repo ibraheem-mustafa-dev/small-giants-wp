@@ -381,6 +381,8 @@ export function fillTree( opts ) {
 		writeDecided( st, rec, ref );
 		carryUnmapped( st, rec, ref );
 		if ( ! rec.targets.length ) {
+			// Listed, so a node built with no draft element is never silent: nothing of it was compared with the draft.
+			st.out.unread.push( { node: ref, block: rec.name, kind: 'node', slot: '', settings: [], reason: 'the node names no draft element (no draftRef or draftSlots), so Fill\'s element read reached none of it' } );
 			continue;
 		}
 		const cal = st.calFor( rec.name, rec );

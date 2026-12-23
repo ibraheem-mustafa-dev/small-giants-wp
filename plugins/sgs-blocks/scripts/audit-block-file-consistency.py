@@ -102,7 +102,9 @@ the run continues over the rest of the roster.
 import json
 import re
 import shutil
+import functools
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 import sys
 from pathlib import Path
 
@@ -431,9 +433,69 @@ def strip_comments(src):
     return src
 
 
+# Each block is asked about hundreds of names against megabytes of shared source, so the shared tail of a block's corpus
+# ('\n' + shared PHP + '\n' + shared JS, set by main()) is read once and only the block's own part once per block.
+_SHARED_TAIL = ''
+_WORD_RE = re.compile(r'\w+')
+
+
+def _set_shared_tail(tail):
+    global _SHARED_TAIL
+    _SHARED_TAIL = tail
+    _LAST_SPLIT[:] = [None, ('', '')]
+    _words_of.cache_clear()
+    _positions.cache_clear()
+
+
+# A block asks about one corpus many times in a row, and comparing its megabytes with the tail costs more than the
+# answer: the last split is kept.
+_LAST_SPLIT = [None, ('', '')]
+
+
+def _split(corpus):
+    """(own part, shared tail) with `own + tail == corpus`; the tail is '' when the corpus does not end with it."""
+    if corpus is not _LAST_SPLIT[0]:
+        shared = bool(_SHARED_TAIL) and len(corpus) > len(_SHARED_TAIL) and corpus.endswith(_SHARED_TAIL)
+        _LAST_SPLIT[:] = [corpus, (corpus[:-len(_SHARED_TAIL)], _SHARED_TAIL) if shared else (corpus, '')]
+    return _LAST_SPLIT[1]
+
+
+@functools.lru_cache(maxsize=4)
+def _words_of(text):
+    return frozenset(_WORD_RE.findall(text))
+
+
+@functools.lru_cache(maxsize=256)
+def _positions(text, needle):
+    found, at = [], text.find(needle)
+    while at >= 0:
+        found.append(at)
+        at = text.find(needle, at + 1)
+    return tuple(found)
+
+
+def _find_iter(pattern, needle, corpus):
+    """`pattern.finditer(corpus)` for a pattern that starts with the literal `needle`, trying only where it occurs."""
+    own, tail = _split(corpus)
+    starts = list(_positions.__wrapped__(own, needle))
+    if tail:
+        starts += [len(own) + at for at in _positions(tail, needle)]
+    end = 0
+    for at in starts:
+        if at >= end:
+            match = pattern.match(corpus, at)
+            if match:
+                end = match.end()
+                yield match
+
+
 def word_present(name, corpus):
     if not name:
         return False
+    if _WORD_RE.fullmatch(name):
+        # For a name made of word characters, \bname\b matches exactly when the name is one of the corpus's words.
+        own, tail = _split(corpus)
+        return name in _words_of(own) or (bool(tail) and name in _words_of(tail))
     return re.search(r'\b' + re.escape(name) + r'\b', corpus) is not None
 
 
@@ -731,14 +793,14 @@ def _loop_prefixes(corpus, var_name):
         r"foreach\s*\(\s*\$([A-Za-z_][A-Za-z0-9_]*)\s+as\s+\$" + re.escape(var_name) + r"\s*=>"
     )
     keys_of_array = {}  # an array variable looped over by several loops is read once
-    for loop in loop_re.finditer(corpus):
+    for loop in _find_iter(loop_re, "foreach", corpus):
         array_var = loop.group(1)
         if array_var not in keys_of_array:
             array_re = re.compile(
                 r"\$" + re.escape(array_var) + r"\s*=\s*(?:array\s*\(|\[)(.*?)(?:\)|\])\s*;", re.DOTALL
             )
             keys = set()
-            for arr in array_re.finditer(corpus):
+            for arr in _find_iter(array_re, "$" + array_var, corpus):
                 keys.update(re.findall(r"['\"]([A-Za-z0-9_]+)['\"]\s*=>", arr.group(1)))
             keys_of_array[array_var] = keys
         prefixes.update(keys_of_array[array_var])
@@ -750,9 +812,9 @@ def collect_prefixed_helper_consumed(corpus):
     loop_prefixes_of = {}  # a loop variable passed to several helpers is read once
     for fn_name, suffixes in PREFIXED_HELPER_SUFFIXES.items():
         pattern = re.compile(re.escape(fn_name) + r"\s*\(\s*[^,]+,\s*['\"]([A-Za-z0-9_]*)['\"]")
-        prefixes = [m.group(1) for m in pattern.finditer(corpus)]
+        prefixes = [m.group(1) for m in _find_iter(pattern, fn_name, corpus)]
         var_pattern = re.compile(re.escape(fn_name) + r"\s*\(\s*[^,]+,\s*\$([A-Za-z_][A-Za-z0-9_]*)\s*[,)]")
-        for m in var_pattern.finditer(corpus):
+        for m in _find_iter(var_pattern, fn_name, corpus):
             if m.group(1) not in loop_prefixes_of:
                 loop_prefixes_of[m.group(1)] = _loop_prefixes(corpus, m.group(1))
             prefixes.extend(loop_prefixes_of[m.group(1)])
@@ -1398,6 +1460,12 @@ def main():
         else:
             slugs = []
 
+    # Both wait on a Node child, so they run beside the corpus reads below.
+    pool = ThreadPoolExecutor(max_workers=2)
+    media_owned_later = pool.submit(load_media_owned_attrs)
+    kit_owned_later = pool.submit(load_kit_owned_attrs)
+    pool.shutdown(wait=False)
+
     extension_attrs = load_extension_attrs()
     shared_php_corpus = strip_comments(load_dir_corpus(INCLUDES_DIR, '.php'))
     shared_js_corpus = strip_comments(
@@ -1413,9 +1481,10 @@ def main():
     for block_dir in BLOCKS_DIR.glob('*/components'):
         shared_js_corpus += '\n' + strip_comments(load_dir_corpus(block_dir, '.js'))
 
+    _set_shared_tail('\n' + shared_php_corpus + '\n' + shared_js_corpus)
     pattern_corpus_by_slug = load_pattern_attr_corpus_by_slug()
-    media_owned_by_slug = load_media_owned_attrs()
-    for slug_tail, attrs in load_kit_owned_attrs().items():
+    media_owned_by_slug = media_owned_later.result()
+    for slug_tail, attrs in kit_owned_later.result().items():
         media_owned_by_slug[slug_tail] = set(media_owned_by_slug.get(slug_tail, set())) | attrs
 
     per_block_findings = {}

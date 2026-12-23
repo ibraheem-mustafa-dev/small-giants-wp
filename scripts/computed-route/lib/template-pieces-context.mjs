@@ -104,7 +104,7 @@ export function productFieldsOf( folder ) {
 
 // What the builders read for one surface of a client (see the header). `pieces`: the template's pieces, which decide
 // whether the fact record is read; `facts`: a fact record already read, used in place of the client's file.
-export function pieceContext( { repo, client, entry, inventory, pieces = [], facts = null } ) {
+export function pieceContext( { repo, client, entry, inventory, pieces = [], facts = null, site = null } ) {
 	const buildDir = path.join( repo, 'sites', client, 'build' );
 	const folder = entry?.draftDir ? path.resolve( repo, entry.draftDir ) : path.join( repo, 'sites', client, 'handoff' );
 	const draftFile = entry?.draftIndex || null;
@@ -125,6 +125,8 @@ export function pieceContext( { repo, client, entry, inventory, pieces = [], fac
 		pageRows,
 		draftLinks: pieces.some( ( p ) => LINK_KINDS.includes( p.kind ) ) ? draftLinksFor( { repo, client } ) : null,
 		pageRowId: entry?.target?.postId ?? null,
+		// The site the run is aimed at, whose catalogue product ids a placed block names.
+		site,
 		catalogue: pieces.some( ( p ) => CATALOGUE_KINDS.includes( p.kind ) ) ? loadCatalogue( repo, client ) : null,
 	};
 }
@@ -162,7 +164,7 @@ export function placedLint( before, after, db ) {
 // pieces (the shop's filter rail, lib/skeleton-filter-rail.mjs::railRun), checked as a piece's run is, and the proposal's problems and rows, the skeleton facts
 // (lib/skeleton-facts.mjs::loadFacts, whose fact record gives the declared styles), the component the served inventory calls
 // `Root` and the calibrated settings by block; the result then carries `paint` (piecesPaint's), null when the tree is unchanged.
-export function piecesPass( { repo, client, entry, tree, inventory, data = loadPieces(), builders = BUILDERS, facts = null, db = null, paint = null } ) {
+export function piecesPass( { repo, client, entry, tree, inventory, data = loadPieces(), builders = BUILDERS, facts = null, db = null, paint = null, site = null } ) {
 	const template = entry?.target?.template || null;
 	const built = ( k ) => !! k && piecesFor( k, data ).some( ( p ) => ! CHECKED_ONLY.includes( p.kind ) );
 	const role = built( template ) || ! entry?.target ? null : commerceOf( entry, readRows( path.join( repo, 'sites', client, 'build', 'page-map.json' ) ) )?.role;
@@ -170,7 +172,7 @@ export function piecesPass( { repo, client, entry, tree, inventory, data = loadP
 	if ( ! key ) {
 		return { tree, placed: [], problems: [], notes: [], template, paint: null };
 	}
-	const got = placePieces( { key, tree, data, ctx: pieceContext( { repo, client, entry, inventory, pieces: piecesFor( key, data ), facts } ), builders } );
+	const got = placePieces( { key, tree, data, ctx: pieceContext( { repo, client, entry, inventory, pieces: piecesFor( key, data ), facts, site } ), builders } );
 	const lint = placedLint( tree, got.tree, db || openDb() ).map( ( m ) => `${ key }: a placed piece breaks the skeleton lint: ${ m }` );
 	const record = paint ? recordFor( paint.facts ) : null;
 	const view = paint ? recordView( record, { openers: record ? openersFor( paint.facts ) : {}, rootComponent: paint.rootComponent ?? null } ) : null;

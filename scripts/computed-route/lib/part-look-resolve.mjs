@@ -84,12 +84,27 @@ export function partResolver( { block, cal, db, snapshot, log = [], record = [] 
 		holds: ( row ) => !! placementOf( cal, row.attr_name ),
 		placement: ( row ) => placementOf( cal, row.attr_name ),
 		// Whether the block's measured default paints something of the row's property where the record places the setting, read by the same reader
-		// as the draft (`read`, lib/fill-part-look.mjs::primitive): a draft that paints nothing there is then a look to write. A line height is left
-		// out: every element inherits one, and what a draft's `normal` is as a number is read only for a listed part (lib/part-own-paint.mjs). So is a
-		// property the draft's element cannot show: how a picture fills its box (`object-fit`) on an element that is no picture.
+		// as the draft (`read`, lib/fill-part-look.mjs::primitive): a draft that paints nothing there is then a look to write. An inherited property
+		// the block's stylesheet sets on the element is read where the site look records it (`_own:<property>`), and counts where the draft's element
+		// reads otherwise (never an alignment: `OWN_UNREAD`). A line height is left out: every element inherits one, and what a draft's `normal` is as a number is read only for a
+		// listed part (lib/part-own-paint.mjs). So is a property the draft's element cannot show: how a picture fills its box (`object-fit`) on an
+		// element that is no picture.
 		paintsOwn: ( row, read, drawn = {} ) => 'line-height' !== row.css_property && ( 'object-fit' !== row.css_property || Object.values( drawn ).flat().some( ( i ) => /^(img|video|canvas)$/.test( i.tag ) ) ) && ( placementOf( cal, row.attr_name )?.slots || [] ).some( ( slot ) => {
 			const paint = cal.elements?.[ keyOfSlot( cal.elements, slot ) ];
-			return WIDTHS.some( ( w ) => paint?.[ String( w ) ] && ! [ undefined, null ].includes( read( row.css_property, paint[ String( w ) ], row ) ) );
+			const stated = ( v ) => ! [ undefined, null ].includes( v );
+			return WIDTHS.some( ( w ) => {
+				const at = paint?.[ String( w ) ];
+				if ( ! at ) {
+					return false;
+				}
+				if ( stated( read( row.css_property, at, row ) ) ) {
+					return true;
+				}
+				const set = OWN_UNREAD.has( row.css_property ) ? undefined : at[ `_own:${ row.css_property }` ];
+				const own = undefined === set ? null : read( row.css_property, { ...at, [ row.css_property ]: set }, row );
+				const theirs = stated( own ) ? read( row.css_property, drawn[ w ]?.[ 0 ]?.styles ?? {}, row, true ) : undefined;
+				return stated( theirs ) && String( theirs ) !== String( own );
+			} );
 		} ),
 		// The parts whose settings, once saved, switch off what the block draws by default for a row's property on the row's own element (the
 		// `record`'s `switched-on` rows, the block's setting record: a close cross's size drops its button's tap floor), so a value equal to that default is still to write.
@@ -200,13 +215,19 @@ function drawnBaseline( cal, slot, w, prop ) {
 	return defaultPaint( cal, slot, w, prop );
 }
 
-// A setting the record places under a class of its own element (the checkout sidebar's width, painted while WooCommerce marks the
-// sidebar `.is-large`) is no state the draft must show: where the element carries that class in the block's default look, the setting
-// paints it at rest, and the resting look is what it is asked about.
+// A setting the record places under a class (a sidebar's width, painted while WooCommerce marks the sidebar, or the layout holding
+// it, `.is-large`) is no state the draft must show: where the block's default look carries that class on the painted element or on
+// an element holding it, the setting paints it at rest, and the resting look is what it is asked about.
 function atRest( cal, entry ) {
 	const name = /^\.([\w-]+)$/.exec( entry?.state ?? '' )?.[ 1 ];
-	return name && ( cal.pathClasses?.[ keyOfSlot( cal.pathClasses, entry.slot ) ] || [] ).includes( name ) ? { ...entry, state: null } : entry;
+	const steps = String( entry?.slot ?? '' ).split( ' > ' );
+	const carried = !! name && steps.some( ( _, i ) => ( cal.pathClasses?.[ keyOfSlot( cal.pathClasses, steps.slice( 0, i + 1 ).join( ' > ' ) ) ] || [] ).includes( name ) );
+	return carried ? { ...entry, state: null } : entry;
 }
+
+// Inherited properties whose computed value on the draft's element proves nothing: a box as narrow as its words inherits a
+// `text-align` that places nothing, and written onto a wider live box it would move them.
+const OWN_UNREAD = new Set( [ 'text-align' ] );
 
 const varies = ( stylesAt, property ) => WIDTHS.some( ( w ) => clean( stylesAt[ w ]?.[ 'keep:varies' ] ).split( ' ' ).includes( property ) );
 

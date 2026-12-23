@@ -6,6 +6,7 @@
 //   - triggers: a template event attribute (onClick, onMouseEnter, onChange, onSubmit…) is dispatched on the rendered
 //     element as the DOM event React listens for, with the default action prevented so a link never navigates.
 // Every function takes a Playwright page and returns once the call is made; the caller settles the page after it.
+import { SERVED_ROOT } from './key-space.mjs';
 
 // In-page: the logic state of every mounted instance of `comp` (every component when null), through its own setState.
 // op `set` applies `patch`; `reach` first runs each store call ({ ident, store: true, path, args }) of `patch.calls` once, then each { ident, args } as `<ident>.setState(<args>)` with the
@@ -278,8 +279,48 @@ function fireRecorded( types ) {
 // types, once per target and type. Returns how many fired.
 export const fireListeners = ( page, types = LISTENER_TRIGGERS ) => page.evaluate( fireRecorded, types );
 
-// Sets `keys` ({ stateKey: value }) on every mounted instance of `component`; returns how many (0: not mounted).
-export const setDraftState = ( page, { component, keys } ) => page.evaluate( logicState, { comp: component, op: 'set', patch: keys } );
+// In-page: wraps (patch) or restores (no patch) `logic.renderVals` of every mounted instance of the named hosts, and asks the
+// runtime to render again through the logic's own setState. Returns how many instances it reached.
+export function forceRenderVals( { hosts, patch } ) {
+	let count = 0;
+	for ( const host of document.querySelectorAll( '.sc-host' ) ) {
+		const name = host.dataset.scName;
+		if ( ! hosts.includes( name ) ) {
+			continue;
+		}
+		const k = Object.keys( host ).find( ( x ) => x.startsWith( '__reactFiber$' ) );
+		let f = k ? host[ k ] : null;
+		while ( f && ! ( f.stateNode && f.stateNode.logic && f.stateNode.__name === name ) ) {
+			f = f.return;
+		}
+		const logic = f?.stateNode?.logic;
+		if ( ! logic ) {
+			continue;
+		}
+		if ( patch ) {
+			logic.__sgsRenderVals ||= logic.renderVals;
+			const own = logic.__sgsRenderVals;
+			logic.renderVals = function () {
+				return { ...( own.call( this ) || {} ), ...patch };
+			};
+		} else if ( logic.__sgsRenderVals ) {
+			logic.renderVals = logic.__sgsRenderVals;
+			delete logic.__sgsRenderVals;
+		} else {
+			continue;
+		}
+		logic.setState( {} );
+		count++;
+	}
+	return count;
+}
+
+// Sets `keys` ({ stateKey: value }) on every mounted instance of `component`; returns how many (0: not mounted). `render`: the keys are
+// values the component's renderVals returns (a condition worked out from the data, such as an empty basket), not state, so they are
+// overridden there (forceRenderVals) on the component and the served root; no keys puts them back.
+export const setDraftState = ( page, { component, keys, render = false } ) => ( render
+	? page.evaluate( forceRenderVals, { hosts: [ component, SERVED_ROOT ], patch: keys } )
+	: page.evaluate( logicState, { comp: component, op: 'set', patch: keys } ) );
 
 // Runs `calls` ([{ ident, args }], a surfaces.json how_to_reach's setState calls) on every mounted instance of
 // `component` through its own logic.setState, then puts back each key `keep` names to its value before the calls;

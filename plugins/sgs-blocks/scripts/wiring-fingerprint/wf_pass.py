@@ -13,9 +13,12 @@ from __future__ import annotations
 
 import os
 from concurrent.futures import Future, ProcessPoolExecutor
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'lib'))
+from worker_pool import exit_with_parent  # noqa: E402
 from wf_bugs import scope_hash_bug
 from wf_channel import ChannelAnalyser
 from wf_frontend import FrontEnd, prefix_helpers
@@ -76,6 +79,7 @@ _WORKER: FrontPass | None = None
 
 def _init(roots: Roots) -> None:
     global _WORKER
+    exit_with_parent()
     _WORKER = FrontPass(roots)
 
 

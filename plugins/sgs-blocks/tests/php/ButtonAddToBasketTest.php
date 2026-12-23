@@ -32,7 +32,7 @@ final class ButtonAddToBasketTest extends TestCase {
 			. ' ' . $body;
 		file_put_contents( $script, $code );
 		try {
-			$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+			$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
 		} finally {
 			@unlink( $script ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		}
@@ -204,7 +204,7 @@ final class ButtonAddToBasketTest extends TestCase {
 		$path    = (string) tempnam( sys_get_temp_dir(), 'sgsatb' );
 		try {
 			file_put_contents( $path, json_encode( (object) $attrs, JSON_THROW_ON_ERROR ) );
-			$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $harness ) . ' --slug sgs/button --attrs-file ' . escapeshellarg( $path ) . ' 2>&1' );
+			$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $harness ) . ' --slug sgs/button --attrs-file ' . escapeshellarg( $path ) . ' 2>&1' );
 		} finally {
 			@unlink( $path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 		}

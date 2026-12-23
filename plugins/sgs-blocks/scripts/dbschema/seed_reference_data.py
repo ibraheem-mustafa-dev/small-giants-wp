@@ -480,6 +480,14 @@ class SettingRecordError(Exception):
 _RECORD_KINDS = ("value", "switched-on")
 _RECORD_BUILT_BY = ("php", "script")
 _RECORD_TABLES = ("setting_placements", "block_part_order", "setting_record_blocks")
+# Each table's columns in the order a parsed record's row tuples carry them.
+_RECORD_COLUMNS = {
+    "setting_record_blocks": ("block_slug", "schema_version", "stamp", "tested_no_paint", "replaces_block", "unvalued",
+                              "part_not_named", "record_json"),
+    "block_part_order": ("block_slug", "position", "part", "tag", "parent_part", "built_by"),
+    "setting_placements": ("block_slug", "setting", "part", "props", "state", "tiers", "kind", "unproved", "accepted",
+                           "selector", "setting_values", "symbolic"),
+}
 _RECORD_SHRINK_WARN = 0.10
 
 
@@ -500,6 +508,18 @@ def _accounted_text(where: str, value: object, label: str) -> str | None:
     if isinstance(value, (list, dict)):
         return json.dumps(value, ensure_ascii=False)
     raise SettingRecordError(f"{where}: accounted.{label} must be a string, list, object or null")
+
+
+# One parse per data file version in a process: a reseed applies the reference tables twice.
+_PARSED_RECORDS: dict = {}
+
+
+def _parsed_setting_record(path: Path) -> dict:
+    stat = path.stat()
+    key = (str(path), stat.st_mtime_ns, stat.st_size)
+    if key not in _PARSED_RECORDS:
+        _PARSED_RECORDS[key] = _parse_setting_record(path)
+    return _PARSED_RECORDS[key]
 
 
 def _parse_setting_record(path: Path) -> dict:
@@ -626,26 +646,29 @@ def _seed_setting_records(conn: sqlite3.Connection, records_dir: Path | str | No
     if not files:
         _warn(f"setting records: no data files in {folder}; the setting record tables are left as they are")
         return
-    records = [_parse_setting_record(f) for f in files]
+    records = [_parsed_setting_record(f) for f in files]
+
+    new_rows = {
+        "setting_record_blocks": [r["block_row"] for r in records],
+        "block_part_order": [row for r in records for row in r["parts"]],
+        "setting_placements": [row for r in records for row in r["entries"]],
+    }
+    # Rewriting tens of thousands of unchanged rows costs seconds of disk writes: tables already holding exactly the
+    # files' rows, in their order, are left alone.
+    if all(
+        conn.execute(f"SELECT {', '.join(columns)} FROM {table} ORDER BY rowid").fetchall()  # noqa: S608 - fixed names
+        == [tuple(row) for row in new_rows[table]]
+        for table, columns in _RECORD_COLUMNS.items()
+    ):
+        return
 
     before = {t: conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in _RECORD_TABLES}  # noqa: S608 - fixed names
     try:
         for table in _RECORD_TABLES:
             conn.execute(f"DELETE FROM {table}")  # noqa: S608 - fixed names; every block with a file is re-inserted below
-        conn.executemany(
-            "INSERT INTO setting_record_blocks (block_slug, schema_version, stamp, tested_no_paint, replaces_block, "
-            "unvalued, part_not_named, record_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            [r["block_row"] for r in records],
-        )
-        conn.executemany(
-            "INSERT INTO block_part_order (block_slug, position, part, tag, parent_part, built_by) VALUES (?, ?, ?, ?, ?, ?)",
-            [row for r in records for row in r["parts"]],
-        )
-        conn.executemany(
-            "INSERT INTO setting_placements (block_slug, setting, part, props, state, tiers, kind, unproved, accepted, "
-            "selector, setting_values, symbolic) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            [row for r in records for row in r["entries"]],
-        )
+        for table, columns in _RECORD_COLUMNS.items():
+            marks = ", ".join("?" * len(columns))
+            conn.executemany(f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({marks})", new_rows[table])  # noqa: S608
         expected = {
             "setting_placements": sum(len(r["entries"]) for r in records),
             "block_part_order": sum(len(r["parts"]) for r in records),

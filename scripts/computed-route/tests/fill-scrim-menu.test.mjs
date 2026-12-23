@@ -12,7 +12,7 @@ import { backdropPart } from '../lib/fill-scrim.mjs';
 import { menuScrimBlocks, menuOpeners, menuShowsBackdrop } from '../lib/fill-scrim-menu.mjs';
 
 // dims: the states the backdrop covers the page in; a panel and a backdrop inside one mounted component.
-const page = ( dims ) => `<!doctype html><html><body style="margin:0"><div id="dc-root"><div class="sc-host" data-sc-name="Root"><nav data-dc-tpl="1"></nav><div data-dc-tpl="9" style="position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0"></div></div></div><script>
+const page = ( dims ) => `<!doctype html><html><body style="margin:0"><div id="dc-root"><div class="sc-host" data-sc-name="Root"><nav data-dc-tpl="1">Menu</nav><div data-dc-tpl="9" style="position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0"></div></div></div><script>
 const dims = ${ JSON.stringify( dims ) };
 const host = document.querySelector( '.sc-host' );
 const logic = { state: { menu: 'closed' }, setState( p ) { Object.assign( this.state, 'function' === typeof p ? p( this.state ) : p ); document.querySelector( '[data-dc-tpl="9"]' ).style.opacity = dims.includes( this.state.menu ) ? 1 : 0; } };

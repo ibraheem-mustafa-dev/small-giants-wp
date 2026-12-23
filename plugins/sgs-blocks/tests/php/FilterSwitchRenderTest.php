@@ -62,7 +62,7 @@ final class FilterSwitchRenderTest extends TestCase {
 				$attrs_f = tempnam( sys_get_temp_dir(), 'sgsfs' );
 				file_put_contents( $attrs_f, json_encode( (object) $attrs, JSON_THROW_ON_ERROR ) );
 				try {
-					$out = (string) shell_exec(
+					$out = (string) sgs_shell_exec(
 						escapeshellarg( PHP_BINARY ) . ' -d auto_prepend_file=' . escapeshellarg( __DIR__ . '/stubs/filter-switch-stubs.php' )
 						. ' ' . escapeshellarg( $harness ) . ' --slug sgs/filter-switch --attrs-file ' . escapeshellarg( $attrs_f ) . ' 2>&1'
 					);

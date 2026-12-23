@@ -1,6 +1,8 @@
 // The effects of the part-look command (part-look.mjs): the framework database rows, the browser read of a served draft, the
 // read of a site's saved block settings and the write of settings to a scratch copy. Each effect is a small function so the
 // pure pairing (lib/fill-part-look.mjs) and the comparison (lib/part-look-compare.mjs) stay testable on planted inputs.
+import { serveInternet } from './draft-internet.mjs';
+import { draftUp } from './draft-boot.mjs';
 import { tplKeyOf } from '../../parity/lib/collect.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -81,19 +83,22 @@ export const fontsMissing = ( page, wait, hosts = FONT_HOSTS ) => page.evaluate(
 export async function openPage( browser, { tries = 3, ...o } ) {
 	for ( let i = 1; ; i++ ) {
 		const opened = await openOnce( browser, o );
-		const missing = ( await fontsMissing( opened.page, o.loadMs ?? 30000 ) ) ?? [];
-		if ( ! missing.length ) {
+		// A draft whose runtime did not start draws nothing, which would read as parts the draft does not have.
+		const up = await opened.page.evaluate( draftUp );
+		const missing = up ? ( await fontsMissing( opened.page, o.loadMs ?? 30000 ) ) ?? [] : [];
+		if ( up && ! missing.length ) {
 			return opened;
 		}
 		await opened.ctx.close();
 		if ( i >= tries ) {
-			throw new Error( `web fonts did not load after ${ tries } tries, so nothing is read in a stand-in font: ${ [ ...new Set( missing ) ].join( '; ' ) }` );
+			throw new Error( up ? `web fonts did not load after ${ tries } tries, so nothing is read in a stand-in font: ${ [ ...new Set( missing ) ].join( '; ' ) }` : `the draft did not load after ${ tries } tries (its runtime never drew the page), so nothing is read from it` );
 		}
 	}
 }
 
 async function openOnce( browser, { url, width, config, loadMs = 30000 } ) {
 	const ctx = await browser.newContext( { viewport: { width, height: 900 } } );
+	await serveInternet( ctx );
 	const page = await ctx.newPage();
 	await page.goto( url, { waitUntil: 'domcontentloaded', timeout: 60000 } );
 	await page.waitForLoadState( 'load', { timeout: loadMs } ).catch( () => {} );

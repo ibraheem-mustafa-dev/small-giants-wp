@@ -11,7 +11,7 @@ import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
-import { chromium } from 'playwright';
+const chromium = { launch: async ( ...a ) => { const { chromium: real } = await import( 'playwright' ); return real.launch( ...a ); } }; // loaded when a browser is first opened
 import { submitForm } from './lib/form-submit-page.mjs';
 import { assertSiteContact } from './lib/site-contact.mjs';
 import { formSettingsOf, formFieldsOf, successVerdict, originalRecipient, targetSite, sshEndpoint, formSlug, likeLiteral } from './lib/form-submit-run.mjs';

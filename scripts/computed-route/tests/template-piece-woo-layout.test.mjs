@@ -327,7 +327,7 @@ test( 'MUST FAIL: a piece counting the basket\'s lines beside the heading become
 	assert.equal( row.draftRef, undefined );
 	assert.equal( row.handover, undefined );
 	assert.equal( row.unmapped, undefined );
-	assert.deepEqual( row.decided, { gap: { desktop: '17px', tablet: '13.5px', mobile: '11px' }, alignItems: { desktop: 'center' } }, 'a word space per device: the heading is 68px, 54px and 44px' );
+	assert.deepEqual( row.decided, { gap: { desktop: '17px', tablet: '13.5px', mobile: '11px' }, alignItems: { desktop: 'flex-start' } }, 'a word space per device: the heading is 68px, 54px and 44px' );
 	const [ heading, chip ] = row.innerBlocks;
 	assert.equal( heading.attributes.content, 'Your basket' );
 	assert.equal( heading.draftFingerprint.tag, 'h1' );
@@ -373,7 +373,10 @@ test( 'MUST FAIL: the basket count row gap is one word space at the heading comp
 test( 'MUST FAIL: the basket count row gap follows the heading to the tablet and mobile sizes, and the centring reads the computed vertical-align first', () => {
 	const rowOf = ( edit ) => {
 		const input = BASKET();
-		edit( Object.fromEntries( input.inventory.elements.map( ( e ) => [ e.key, e ] ) ) );
+		const els = Object.fromEntries( input.inventory.elements.map( ( e ) => [ e.key, e ] ) );
+		// No drawn box, so the row's items alignment is what places the count.
+		delete els[ 'Root/11#0' ].box;
+		edit( els );
 		const got = placePieces( { key: 'cart', tree: input.tree, data: DATA, ctx: basketCtx( input ), builders: BUILDERS } );
 		return got.tree[ 0 ].innerBlocks[ 0 ].innerBlocks[ 1 ];
 	};
@@ -399,23 +402,23 @@ const countAlign = ( e, per ) => Object.entries( per ).forEach( ( [ w, v ] ) => 
 
 test( 'MUST FAIL: a count at baseline, top or bottom is aligned (baseline, flex-start, flex-end), never handed over as unreadable', () => {
 	for ( const [ draft, items ] of [ [ 'baseline', 'baseline' ], [ 'top', 'flex-start' ], [ 'bottom', 'flex-end' ], [ 'middle', 'center' ] ] ) {
-		const row = countRowOf( ( e ) => { e[ 'Root/12#0' ].attrs.style = ''; countAlign( e, { 375: draft, 768: draft, 1440: draft } ); } );
+		const row = countRowOf( ( e ) => { noBoxes( e ); e[ 'Root/12#0' ].attrs.style = ''; countAlign( e, { 375: draft, 768: draft, 1440: draft } ); } );
 		assert.deepEqual( row.decided.alignItems, { desktop: items }, `vertical-align: ${ draft }` );
 		assert.equal( row.unmapped, undefined, `vertical-align: ${ draft } is read, so nothing is listed unmapped` );
 	}
-	const inline = countRowOf( ( e ) => { e[ 'Root/12#0' ].attrs.style = 'vertical-align: Top'; } );
+	const inline = countRowOf( ( e ) => { noBoxes( e ); e[ 'Root/12#0' ].attrs.style = 'vertical-align: Top'; } );
 	assert.deepEqual( inline.decided.alignItems, { desktop: 'flex-start' }, 'the inline style is mapped too, whatever its case' );
 } );
 
 test( 'MUST FAIL: the count alignment is read per device, and a device equal to the one it inherits is not written again', () => {
-	const row = countRowOf( ( e ) => { countAlign( e, { 1440: 'middle', 768: 'top', 375: 'top' } ); } );
+	const row = countRowOf( ( e ) => { noBoxes( e ); countAlign( e, { 1440: 'middle', 768: 'top', 375: 'top' } ); } );
 	assert.deepEqual( row.decided.alignItems, { desktop: 'center', tablet: 'flex-start' }, 'the phone sits as the tablet does' );
-	const back = countRowOf( ( e ) => { countAlign( e, { 1440: 'middle', 768: 'top', 375: 'middle' } ); } );
+	const back = countRowOf( ( e ) => { noBoxes( e ); countAlign( e, { 1440: 'middle', 768: 'top', 375: 'middle' } ); } );
 	assert.deepEqual( back.decided.alignItems, { desktop: 'center', tablet: 'flex-start', mobile: 'center' } );
 } );
 
 test( 'MUST FAIL: a count alignment no items alignment draws, or none read at all, is listed unmapped by name with its device, and the rest is still written', () => {
-	const odd = countRowOf( ( e ) => { countAlign( e, { 1440: 'middle', 768: 'text-top', 375: 'middle' } ); } );
+	const odd = countRowOf( ( e ) => { noBoxes( e ); countAlign( e, { 1440: 'middle', 768: 'text-top', 375: 'middle' } ); } );
 	assert.deepEqual( odd.decided.alignItems, { desktop: 'center' } );
 	assert.equal( odd.unmapped.length, 1 );
 	assert.equal( odd.unmapped[ 0 ].property, 'align-items' );
@@ -482,7 +485,8 @@ test( 'MUST FAIL: Fill writes the basket count row gap onto the filled tree, tho
 	const row = nodes( tree ).find( ( n ) => 'sgs/container' === n.name && ! n.draftRef && n.innerBlocks?.some( ( k ) => 'sgs/text' === k.name && /sgs-basket-count/.test( k.attributes?.text ?? '' ) ) );
 	assert.ok( row, 'the row is in the filled tree' );
 	assert.deepEqual( row.attributes.gap, { desktop: '17px', tablet: '13.5px', mobile: '11px' } );
-	assert.deepEqual( row.attributes.alignItems, { desktop: 'center' } );
+	assert.deepEqual( row.attributes.alignItems, { desktop: 'flex-start' } );
+	assert.deepEqual( row.innerBlocks.find( ( k ) => 'sgs/text' === k.name ).attributes.margin, { desktop: { top: '21.4px' }, tablet: { top: '16.7px' }, mobile: { top: '13.2px' } } );
 	assert.ok( out.writes.some( ( w ) => 'decided' === w.how && 'gap' === w.attr ) );
 } );
 
@@ -513,4 +517,40 @@ test( 'basketCounts: only a text hole counting a list the region loops over, hel
 	// Without the draft's source the tree is left as it is.
 	const plain = placePieces( { key: 'cart', tree: input.tree, data: DATA, ctx: basketCtx( input, { draftSource: null } ), builders: BUILDERS } );
 	assert.equal( plain.tree[ 0 ].innerBlocks[ 0 ].innerBlocks[ 1 ].name, 'sgs/heading' );
+} );
+
+// A pill beside one line of words sits where the draft draws it: the row aligns to the top and the pill's top margin is its drawn
+// offset from the words' top plus the words' own top margin (the fixture: heading top margin 4px; offsets 17.4, 12.7, 9.2).
+const pillOf = ( row ) => row.innerBlocks.find( ( k ) => 'sgs/text' === k.name );
+const noBoxes = ( e ) => { delete e[ 'Root/11#0' ].box; };
+
+test( 'MUST FAIL: a count beside one line of words takes its drawn offset as its own top margin, per device, in a row aligned to the top', () => {
+	const row = countRowOf( () => {} );
+	assert.deepEqual( row.decided.alignItems, { desktop: 'flex-start' } );
+	assert.deepEqual( pillOf( row ).decided.margin, { desktop: { top: '21.4px' }, tablet: { top: '16.7px' }, mobile: { top: '13.2px' } } );
+	assert.equal( row.unmapped, undefined );
+} );
+
+test( 'a count the draft draws 30px down lands at 30px, whatever its vertical-align says, and keeps its own side margins', () => {
+	const row = countRowOf( ( e ) => {
+		countAlign( e, { 1440: 'text-top', 768: 'text-top', 375: 'text-top' } );
+		e[ 'Root/12#0' ].attrs.style = 'margin: 0 0 0 6px';
+		for ( const w of [ 1440, 768, 375 ] ) {
+			e[ 'Root/11#0' ].box[ w ] = { x: 0, y: 100, w: 600, h: 68 };
+			e[ 'Root/12#0' ].box[ w ] = { x: 300, y: 130, w: 40, h: 30 };
+			e[ 'Root/11#0' ].resolved[ w ][ 'line-height' ] = '68px';
+		}
+	} );
+	assert.deepEqual( row.decided.alignItems, { desktop: 'flex-start' } );
+	assert.deepEqual( pillOf( row ).decided.margin, { desktop: { top: '34px', left: '6px' } } );
+	assert.equal( row.unmapped, undefined );
+} );
+
+test( 'a count aligned on the baseline, beside words over two lines, or with no drawn box keeps the row\'s items alignment', () => {
+	const baseline = countRowOf( ( e ) => { countAlign( e, { 1440: 'baseline', 768: 'baseline', 375: 'baseline' } ); e[ 'Root/12#0' ].attrs.style = ''; } );
+	assert.deepEqual( [ baseline.decided.alignItems, pillOf( baseline ).decided ], [ { desktop: 'baseline' }, undefined ] );
+	const two = countRowOf( ( e ) => { e[ 'Root/11#0' ].box[ 375 ].h = 88; } );
+	assert.deepEqual( [ two.decided.alignItems, pillOf( two ).decided ], [ { desktop: 'center' }, undefined ] );
+	const unboxed = countRowOf( noBoxes );
+	assert.deepEqual( [ unboxed.decided.alignItems, pillOf( unboxed ).decided ], [ { desktop: 'center' }, undefined ] );
 } );

@@ -28,7 +28,8 @@ import { backdropPart } from './fill-scrim.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const ROUTE = path.dirname( HERE );
-export const SCHEMA = 1;
+// 2: a read is taken only from a page proved to have loaded (lib/draft-boot.mjs), so an earlier save is read again.
+export const SCHEMA = 2;
 export const TOKEN = '@@draft-origin@@';
 
 // What each part of a key is called when a miss names it.

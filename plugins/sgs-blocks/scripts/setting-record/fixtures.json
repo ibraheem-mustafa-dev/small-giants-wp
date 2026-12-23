@@ -110,6 +110,22 @@
 			"iconBackground and iconBackgroundHover: includes/helpers-button-icon-circle.php::sgs_button_icon_circle_css writes `.sgs-button__icon[data-sgs-mc~=\"translate\"]` rules, and the attribute is written onto the icon by includes/motion/class-sgs-motion-emitter.php (data-sgs-mc) through Sgs_Motion_Renderer's render_block filter, only when the block carries a motion document on its `icon` element that writes the translate channel. The preconditions above hold that document (an ambient float; renders data-sgs-mc=\"translate scale\" on the icon with the runner's --render-block-filters). `sgsMotion` is not in block.json's attributes, so instances.py::preconditions (it keeps an attribute only when `a in schema`) must accept it before these two entries take effect."
 		]
 	},
+	"sgs/basket-offer": {
+		"attributes": {
+			"upsellProductId": "{{product}}",
+			"upsellTitle": "Goes well with this",
+			"upsellText": "Add one for {price}",
+			"upsellButtonLabel": "Add"
+		},
+		"harness": {
+			"stubWoocommerce": true,
+			"renderFile": "fixtures/basket-offer-wc.php",
+			"productFile": "fixtures/product.json"
+		},
+		"notes": [
+			"src/blocks/basket-offer/render.php prints nothing without a published product: upsellProductId names the one in fixtures/product.json, and the three wordings draw the title, the line and the button."
+		]
+	},
 	"sgs/cart": {
 		"attributes": {
 			"pillLabel": "Bag",

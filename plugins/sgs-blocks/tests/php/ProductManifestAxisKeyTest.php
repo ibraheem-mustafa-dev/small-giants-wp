@@ -39,7 +39,7 @@ final class ProductManifestAxisKeyTest extends TestCase {
 			. ' $out = array(); foreach ( json_decode( file_get_contents( $argv[1] ), true ) as $n ) { $out[ $n ] = \SGS\Blocks\Product_Manifest::axis_key( $n ); } echo json_encode( $out );'
 		);
 		try {
-			$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' ' . escapeshellarg( $names_file ) . ' 2>&1' );
+			$out = (string) sgs_shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' ' . escapeshellarg( $names_file ) . ' 2>&1' );
 		} finally {
 			@unlink( $script ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 			@unlink( $names_file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
