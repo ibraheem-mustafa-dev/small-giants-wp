@@ -54,3 +54,25 @@ def test_unchanged_setting_records_are_not_rewritten(tmp_path):
     seed._seed_setting_records(conn, records)
     assert conn.total_changes > written
     assert conn.execute("SELECT props FROM setting_placements").fetchall() == [('["background-color"]',)]
+
+
+def test_one_reseed_converges_a_database_behind_the_code(monkeypatch):
+    import sqlite3
+
+    seed = load("sgs-update-v2.py", "sgs_update_converge")
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE block_attributes (role TEXT, css_property TEXT)")
+    conn.execute("INSERT INTO block_attributes VALUES (NULL, 'color')")
+    runs = []
+
+    def once(db, dry_run=False):
+        runs.append(dry_run)
+        if len(runs) == 2:
+            db.execute("UPDATE block_attributes SET role = 'styling'")
+        return {}
+
+    monkeypatch.setattr(seed, "_stage_1_once", once)
+    seed.stage_1_sgs_codebase_scan(conn)
+    assert len(runs) == 2
+    seed.stage_1_sgs_codebase_scan(conn)
+    assert len(runs) == 3
