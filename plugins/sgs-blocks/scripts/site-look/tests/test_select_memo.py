@@ -127,3 +127,16 @@ def test_enum_reads_records_a_condition_reading(monkeypatch):
     assert reads['enumStateReads']['open']['none']['transform']['1440'] == 'none'
     assert ('b:v1', ('open',)) in calls
     assert 'hover' not in reads.get('enumStateReads', {}), 'no placement names hover: no hover reading'
+
+
+def test_memo_keeps_every_markup_a_block_reads():
+    """A block is read from hundreds of markups, each come back to in a later state: none of them is selected twice."""
+    SL.MemoCascade.memo = memo = SL.SelectMemo()
+    rs = rules('.sgs-x a{color:red}')
+    pages = [f'<div class="sgs-x"><a>{n}</a></div>' for n in range(200)]
+    for html in pages:
+        C.Cascade(soup(html), rs)
+    before = memo.selects
+    for html in pages:
+        C.Cascade(soup(html), rs)
+    assert memo.selects == before

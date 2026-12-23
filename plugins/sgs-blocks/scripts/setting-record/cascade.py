@@ -12,12 +12,14 @@ Two evaluation inputs beyond the width:
 """
 from __future__ import annotations
 
+import functools
 import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import soupsieve as sv
+from soupsieve import css_match as sm
 import tinycss2
 
 HERE = Path(__file__).resolve().parent
@@ -502,6 +504,95 @@ def required_classes(sel: str) -> frozenset:
     return got
 
 
+class PageIndex:
+    """A page's elements by class, id and tag name, so a selector is tried only on the elements it could select (as a
+    browser indexes its rules by their subject)."""
+
+    def __init__(self, soup):
+        self.soup, self.all = soup, soup.find_all(True)
+        self.at = {id(el): n for n, el in enumerate(self.all)}
+        self.classes, self.ids, self.tags = {}, {}, {}
+        for n, el in enumerate(self.all):
+            held = el.get('class') or []
+            for c in held.split() if isinstance(held, str) else held:
+                self.classes.setdefault(c, set()).add(n)
+            self.ids.setdefault(el.get('id', ''), set()).add(n)
+            self.tags.setdefault(el.name.lower(), set()).add(n)
+
+
+def _either(selectors, page):
+    """The elements any one of a selector list could select; None when one of them could select any."""
+    out = set()
+    for one in selectors:
+        got = _could(one, page)
+        if got is None:
+            return None
+        out |= got
+    return out
+
+
+def _related(left: set, combinator: str, page) -> set:
+    """The elements standing in this relation (' ', '>', '+', '~') to one of `left`."""
+    out = set()
+    for n in left:
+        el = page.all[n]
+        if combinator == ' ':
+            found = el.find_all(True)
+        elif combinator == '>':
+            found = el.find_all(True, recursive=False)
+        else:
+            found = el.find_next_siblings(True, limit=1 if combinator == '+' else None)
+        out.update(page.at[id(x)] for x in found)
+    return out
+
+
+def _could(one, page):
+    """The elements a compiled soupsieve selector could select, from what it cannot match without: its classes, id and tag,
+    one alternative of each :is() / :where(), and an element matching the selector left of its combinator. A superset of what
+    it does select (soupsieve still decides); None when nothing narrows it."""
+    if isinstance(one, sm.ct.SelectorNull):
+        return set()
+    needs = [page.classes.get(c, set()) for c in one.classes] + [page.ids.get(i, set()) for i in one.ids]
+    if one.tag is not None and one.tag.name not in (None, '*'):
+        needs.append(page.tags.get(one.tag.name.lower(), set()))
+    for group in one.selectors:
+        # :not() excludes, :has() looks forward (its relations begin ':'), html's own pseudo-classes are left to soupsieve
+        if group.is_not or group.is_html or any(r.rel_type and r.rel_type.startswith(':') for s in group for r in getattr(s, 'relation', ())):
+            continue
+        got = _either(group, page)
+        if got is not None:
+            needs.append(got)
+    left = [r for r in one.relation if r.rel_type in (' ', '>', '+', '~')]
+    if left and len(left) == len(one.relation):
+        got = _either(left, page)
+        if got is not None:
+            needs.append(_related(got, left[0].rel_type, page))
+    if not needs:
+        return None
+    needs.sort(key=len)
+    return needs[0].intersection(*needs[1:])
+
+
+@functools.lru_cache(maxsize=None)
+def compiled_selector(sel: str):
+    """`sv.compile(sel)`, kept for every selector: a build's sheets hold far more than soupsieve's own cache of 500, so
+    selecting them in turn parsed each one again nearly every time."""
+    return sv.compile(sel)
+
+
+def select(sel: str, page: PageIndex) -> list:
+    """soupsieve's `select(sel, page.soup)`: the same elements in the same order, and the same error for a selector it
+    cannot read, matching only the elements the selector could select."""
+    compiled = compiled_selector(sel)
+    got = _either(compiled.selectors, page)
+    if got is None:
+        return compiled.select(page.soup)
+    if not got:
+        return []
+    match = sm.CSSMatch(compiled.selectors, page.soup, compiled.namespaces, compiled.flags).match
+    return [page.all[n] for n in sorted(got) if match(page.all[n])]
+
+
 class Cascade:
     def __init__(self, soup, rules: list, held=()):
         self.soup = soup
@@ -509,13 +600,14 @@ class Cascade:
         self.held = frozenset(held)
         self.errors = 0
         self.match = {}   # id(element) -> [rule]
-        present = {c for el in soup.find_all(True) for c in (el.get('class') or [])}
+        page = PageIndex(soup)
+        present = {c for el in page.all for c in (el.get('class') or [])}
         for r in rules:
             sel = resting(r.selector, self.held)
             if not required_classes(sel) <= present:
                 continue  # a class the selector needs is on no element: the rule cannot match
             try:
-                hits = sv.select(sel, soup)
+                hits = select(sel, page)
             except Exception:
                 self.errors += 1
                 continue

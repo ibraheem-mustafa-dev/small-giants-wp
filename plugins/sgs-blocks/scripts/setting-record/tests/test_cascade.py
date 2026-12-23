@@ -262,3 +262,49 @@ def test_prefilter_must_fail_rule_with_optional_class_still_matches():
     cas = C.Cascade(soup, rules)
     got = [v for _, p, v, _ in cas.declared(soup.select_one('.b'), None, 1440) if p == 'color']
     assert sorted(got) == ['blue', 'red']  # both rules apply; .q .b (no .q on the page) does not
+
+
+# ---------------------------------------------------------------- the page index: the same selections, fewer elements tried
+INDEXED_PAGE = ('<main id="m" class="wrap is-flow"><ul class="list"><li class="item first">a</li><li class="item">b</li>'
+                '<li class="item" hidden>c <a class="link" href="/x">x</a></li></ul><p class="note">n</p>'
+                '<div class="box"><p>q</p><span data-k="v">s</span></div></main>')
+INDEXED_SELECTORS = (
+    '.item', 'li', 'LI', '#m .link', 'ul > li', 'main li + li', '.first ~ .item', ':where(.is-flow) > *', ':root :where(.wrap) > p',
+    '[hidden]', '.item[hidden] a', 'li:first-child', 'li:nth-child(2)', 'li:not(.first)', ':is(.note, .box) p', ':is(p, .none)',
+    'main:has(> ul)', 'div:has(span) p', '.box:has(+ .none)', '*', 'a:link', 'span[data-k="v"]', '.missing .item', 'html .item',
+    '.list .item:is(.first, [hidden])', 'p, .item', ':not(li) > p', '.box > :where(p, span)',
+)
+
+
+@pytest.mark.parametrize('sel', INDEXED_SELECTORS)
+def test_indexed_select_gives_soupsieves_elements_in_its_order(sel):
+    s = soup_of(INDEXED_PAGE)
+    assert [id(e) for e in C.select(sel, C.PageIndex(s))] == [id(e) for e in C.sv.select(sel, s)]
+
+
+def test_indexed_select_tries_only_the_elements_the_selector_could_select(monkeypatch):
+    tried = []
+    real = C.sm.CSSMatch.match
+    monkeypatch.setattr(C.sm.CSSMatch, 'match', lambda self, el: (tried.append(el.name), real(self, el))[1])
+    s = soup_of(INDEXED_PAGE)
+    page = C.PageIndex(s)
+    assert C.select('.missing', page) == [] and C.select('.box > .none', page) == [] and tried == []
+    assert len(C.select(':where(.list) > *', page)) == 3
+    assert len(tried) < len(page.all)
+
+
+def test_indexed_select_raises_what_soupsieve_raises():
+    with pytest.raises(Exception) as ours:
+        C.select('p:unknown-thing(3)', C.PageIndex(soup_of(INDEXED_PAGE)))
+    with pytest.raises(type(ours.value)):
+        C.sv.select('p:unknown-thing(3)', soup_of(INDEXED_PAGE))
+
+
+def test_a_selector_is_compiled_once_however_many_pages_select_it(monkeypatch):
+    compiled = []
+    real = C.sv.compile
+    monkeypatch.setattr(C.sv, 'compile', lambda sel, *a, **k: (compiled.append(sel), real(sel, *a, **k))[1])
+    sel = '.wrap > .compiled-once-probe'
+    for _ in range(3):
+        C.select(sel, C.PageIndex(soup_of(INDEXED_PAGE)))
+    assert compiled == [sel]

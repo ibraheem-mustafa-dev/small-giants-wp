@@ -91,7 +91,7 @@ EXTRA_INHERITED = {'font-style': 'normal', 'text-shadow': 'none'}
 
 import cascade as C  # noqa: E402
 
-SELECT_KEEP = 24  # markups whose selections SelectMemo keeps at once (least recently used dropped first)
+SELECT_KEEP = 4096  # markups whose selections SelectMemo keeps at once (least recently used dropped first): a block's all
 
 
 class SelectMemo:
@@ -128,7 +128,8 @@ class MemoCascade(C.Cascade):
             super().__init__(soup, rules, held)
             return
         self.soup, self.rules, self.held, self.errors, self.match = soup, rules, frozenset(held), 0, {}
-        els = soup.find_all(True)
+        page = C.PageIndex(soup)
+        els = page.all
         present = {c for el in els for c in (el.get('class') or [])}
         picks, index = memo.picks(soup), None
         for r in rules:
@@ -139,7 +140,7 @@ class MemoCascade(C.Cascade):
             if got is _UNSEEN:
                 memo.selects += 1
                 try:
-                    hits = C.sv.select(sel, soup)
+                    hits = C.select(sel, page)
                 except Exception:  # noqa: BLE001 - as Cascade: an unreadable selector is an error and matches nothing
                     picks[sel] = None
                     self.errors += 1
@@ -588,7 +589,7 @@ def overlay_scroll(page) -> None:
     its position is static (the script's mount())."""
     import soupsieve as sv
     import cascade as C
-    js = (REPO / TH.THEME_REL / 'assets' / 'js' / 'sgs-overlay-scroll.js').read_text(encoding='utf-8')
+    js = RN.read_same(REPO / TH.THEME_REL / 'assets' / 'js' / 'sgs-overlay-scroll.js').decode('utf-8')
     m = re.search(r'OVERLAY_SELECTORS = \[(.*?)\]\.join', js, flags=re.S)
     if not m:
         raise RuntimeError('sgs-overlay-scroll.js no longer lists OVERLAY_SELECTORS as the builder reads it')
