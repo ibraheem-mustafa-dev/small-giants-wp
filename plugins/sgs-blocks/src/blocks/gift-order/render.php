@@ -50,14 +50,24 @@ $sgs_gift_config['messageLimit']   = ( (int) ( $attributes['messageLimit'] ?? 0 
 	? min( (int) $attributes['messageLimit'], $sgs_gift_caps['message'] )
 	: $sgs_gift_caps['message'];
 
-// On a single-product page nothing mounts the component, so the block prints its own markup (view.js drives it).
+// On a single-product page and inside a cart panel nothing mounts the component, so the block prints its own markup (view.js
+// drives it). A panel sits in the header of every page, cached pages included, so it prints no shopper's value: the drawer's
+// own basket reading fills it.
 require_once dirname( __DIR__, 3 ) . '/includes/gift-order/helpers-gift-order-product.php';
 $sgs_gift_look = sgs_gift_order_look_css( $attributes );
-if ( sgs_gift_order_is_product_page() ) {
+$sgs_gift_in_panel = sgs_gift_order_is_basket_panel( $block ?? null );
+if ( $sgs_gift_in_panel || sgs_gift_order_is_product_page() ) {
 	if ( '' !== $sgs_gift_look ) {
 		echo '<style>' . wp_strip_all_tags( $sgs_gift_look ) . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value is pre-sanitised by the shared helpers.
 	}
-	echo sgs_gift_order_product_html( $attributes, $sgs_gift_config, \SGS\Blocks\Gift_Order\Gift_Order_Session::get() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts in sgs_gift_order_product_html().
+	$sgs_gift_value = $sgs_gift_in_panel
+		? array(
+			'on'      => false,
+			'to'      => '',
+			'message' => '',
+		)
+		: \SGS\Blocks\Gift_Order\Gift_Order_Session::get();
+	echo sgs_gift_order_product_html( $attributes, $sgs_gift_config, $sgs_gift_value ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts in sgs_gift_order_product_html().
 	return;
 }
 
