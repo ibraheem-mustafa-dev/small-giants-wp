@@ -1431,6 +1431,11 @@
 					}
 				},
 				{
+					"setting": "sgsSummaryTitleDisplay",
+					"value": { "desktop": "block" },
+					"whenDrawnEverywhere": "summary-heading"
+				},
+				{
 					"setting": "sgsItemRemoveWord",
 					"from": {
 						"text": "line-item-remove"

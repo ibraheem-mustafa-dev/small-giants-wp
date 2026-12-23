@@ -247,6 +247,11 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			out.settings[ rule.setting ] = { code: 'notDrawn' };
 			continue;
 		}
+		// A part the draft shows at every width (a summary heading WooCommerce hides on a small basket).
+		if ( rule.whenDrawnEverywhere && ! WIDTHS.every( ( w ) => ( reads[ rule.whenDrawnEverywhere ]?.[ w ] || [] ).some( drawn ) ) ) {
+			out.settings[ rule.setting ] = { code: has( reads, rule.whenDrawnEverywhere ) ? 'notEveryWidth' : 'notDrawn' };
+			continue;
+		}
 		// A part the draft draws beneath another at one width (the order summary under the Place order button on a phone): the first
 		// drawn copy of each at that width, set against each other by their boxes. Either undrawn or any other place writes nothing.
 		let belowEvidence = '';
@@ -293,7 +298,7 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			continue;
 		}
 		let value = rule.value;
-		let evidence = rule.whenBelow ? belowEvidence : rule.whenStyle ? `every ${ rule.whenStyle.part } of the draft reads ${ rule.whenStyle.style } ${ rule.whenStyle.equals }` : rule.whenAbsent ? `the draft draws no ${ [].concat( rule.whenAbsent ).join( ' or ' ) } at any width` : ( rule.whenFound ? `the draft draws ${ rule.whenFound }` : ( rule.reason || '' ) );
+		let evidence = rule.whenBelow ? belowEvidence : rule.whenStyle ? `every ${ rule.whenStyle.part } of the draft reads ${ rule.whenStyle.style } ${ rule.whenStyle.equals }` : rule.whenAbsent ? `the draft draws no ${ [].concat( rule.whenAbsent ).join( ' or ' ) } at any width` : rule.whenDrawnEverywhere ? `the draft draws ${ rule.whenDrawnEverywhere } at every width` : ( rule.whenFound ? `the draft draws ${ rule.whenFound }` : ( rule.reason || '' ) );
 		if ( rule.from?.text ) {
 			const cut = ( t ) => {
 				const tail = rule.from.minus ? instances( reads, rule.from.minus ).map( ( i ) => String( i.text || '' ) ).find( ( x ) => x && String( t ).endsWith( x ) ) : null;
