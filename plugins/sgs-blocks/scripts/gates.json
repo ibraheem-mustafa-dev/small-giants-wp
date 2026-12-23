@@ -3320,5 +3320,23 @@
     "added_commit": null,
     "budget_ms": 500,
     "order": 338
+  },
+  {
+    "id": "check-line-centred",
+    "cmd": "python scripts/check-line-centred.py --check",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 339
+  },
+  {
+    "id": "check-line-centred-selftest",
+    "cmd": "python scripts/check-line-centred.py --self-test",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 500,
+    "order": 340
   }
 ]
