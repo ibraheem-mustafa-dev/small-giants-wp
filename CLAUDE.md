@@ -24,11 +24,11 @@ This is the one investigation method for this repo (Bean, 2026-12-23). It replac
 - **Symptom:** what is seen on the page. **Fault point:** the first step where the value goes wrong ("Fill wrote 1px"). Neither is a cause.
 - **Root cause:** the decision or assumption, in code, data or spec, that produced the fault point, and why it was made. Removing it makes the symptom impossible. If "why does it do that?" still has an answer in the code or its history, keep going.
 - **Fix:** what changes, in which function, table or rule, and how it then behaves. "The shadow is saved whole" is a goal, not a fix.
-- **Universal fix:** its rule is stated about the kind of input, never the example, and it is right on the reported case, a second real case, and a case that properly does the opposite. **Spot fix:** it names a page, item, client or amount, or only the reported case is shown cured.
+- **Universal fix:** its rule is stated about the kind of input, never the example, and it is right on the reported case, a second real case, a case that properly does the opposite, and one invented case. **Spot fix:** it names a page, item, client or amount, or only the reported case is shown cured.
 
 **Steps**
 
-1. List every point, value and question in Bean's words. Each one appears in the answer; a value Bean measured is checked, never summarised away.
+1. List every point, value and question in Bean's words. Each one appears in the answer; a value Bean measured is checked, never summarised away. Where Bean's number, the draft and the finished site disagree, the draft decides unless Bean has ruled; show all three.
 2. Measure draft and clone in every state and width that applies (rest, hover, inside an open menu, current page, after a click), and write the numbers. Measure the result, not one property: movement can be `transform`, `translate` or `scale`, centring can be flex or line height.
 3. Look for a reason they should differ: a ruling, WooCommerce, a slip in the draft.
 4. See how the finished site does it: does it match the draft there, and with which saved settings?
@@ -36,7 +36,7 @@ This is the one investigation method for this repo (Bean, 2026-12-23). It replac
 6. Trace the value through each stage's record to the fault point. Prove which function wrote it (the plan's or report's own `why` and record id, or the write gone with that function off); one that could have is only a suspect. Then read its history for why it was written and whether the reason still holds. Explain both sides: why the pipeline wrote the value, and why the block let it do harm.
 7. Find what already exists: this block's settings in every state, the same look on a sibling block, a rule that covers most cases and misses this one, a helper another stage uses. Extend that before adding anything.
 8. Search for the same cause elsewhere, and find the case that properly does the opposite.
-9. State the root cause and the fix by the definitions above, try the fix on all the cases in the universal-fix definition, and name the check that fails today. Say "not tried" where it was not.
+9. State the root cause and the fix by the definitions above, try the fix on all the cases in the universal-fix definition (before a build: injected CSS in a browser tab, or the function run on saved records), and name the check that fails today; write it with the fix. Say "not tried" where it was not.
 10. Before a list of causes or fixes reaches Bean, a `verifier` that did not write it gets Bean's exact words and tries to break each answer.
 
 **Where each fact lives**
@@ -44,10 +44,10 @@ This is the one investigation method for this repo (Bean, 2026-12-23). It replac
 | Question | Source |
 |---|---|
 | What the draft says | `sites/<client>/handoff/*.dc.html` (markup, `style-hover`, the script's values and handlers), `tokens/*.css`, `animations.json`, `surfaces.json`. Each file's reader: Spec 48A section 3 |
-| What the draft does | the draft served and driven in a browser (press, hover, open), never the code alone |
+| What the draft does | the draft served and driven in a browser (press, hover, open), never the code alone. A state that needs data, such as a filled basket, is reached by pressing the page's own buttons, or by filling the browser's own storage on a draft or local clone; never place an order |
 | What the pipeline read | `sites/<client>/build/intake/facts.json`, `intake.json` |
 | What each stage wrote | `sites/<client>/build/qa/fill/<surface>/<run>/` (`fill-report.json`, `filled.tree.json`), `qa/solve/<surface>/<run>/`, `qa/apply/<surface>.plan.json` (planned changes, each with its reason), in the checkout that ran the clone |
-| What the running clone holds now | `python scripts/local-wp/read-block-attrs.py --site <site> --out <file> <post id>`; the clone's site name is in `sites/<client>/build/page-map.site`, its post ids in the page map |
+| What the running clone holds now | `python scripts/local-wp/read-block-attrs.py --site local-<name> --out <file> <post id>`; the clone's site name is in `sites/<client>/build/page-map.site`, its page ids in `page-map.json`, a mega menu's or header part's in the `postId` of its apply plan |
 | What feeds a stage | Spec 48 FR-48-7, `scripts/computed-route/README.md` |
 | Which setting paints a look, in which state, and on which sibling blocks | `python plugins/sgs-blocks/scripts/what-paints.py <block> --prop <css property> [--part <part>] [--state hover]` |
 | What a finished site saved | the same command with `--site local-<client>` (`--site-all` for every saved setting) |
