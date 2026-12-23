@@ -200,12 +200,14 @@ function drawnBaseline( cal, slot, w, prop ) {
 	return defaultPaint( cal, slot, w, prop );
 }
 
-// A setting the record places under a class of its own element (the checkout sidebar's width, painted while WooCommerce marks the
-// sidebar `.is-large`) is no state the draft must show: where the element carries that class in the block's default look, the setting
-// paints it at rest, and the resting look is what it is asked about.
+// A setting the record places under a class (a sidebar's width, painted while WooCommerce marks the sidebar, or the layout holding
+// it, `.is-large`) is no state the draft must show: where the block's default look carries that class on the painted element or on
+// an element holding it, the setting paints it at rest, and the resting look is what it is asked about.
 function atRest( cal, entry ) {
 	const name = /^\.([\w-]+)$/.exec( entry?.state ?? '' )?.[ 1 ];
-	return name && ( cal.pathClasses?.[ keyOfSlot( cal.pathClasses, entry.slot ) ] || [] ).includes( name ) ? { ...entry, state: null } : entry;
+	const steps = String( entry?.slot ?? '' ).split( ' > ' );
+	const carried = !! name && steps.some( ( _, i ) => ( cal.pathClasses?.[ keyOfSlot( cal.pathClasses, steps.slice( 0, i + 1 ).join( ' > ' ) ) ] || [] ).includes( name ) );
+	return carried ? { ...entry, state: null } : entry;
 }
 
 const varies = ( stylesAt, property ) => WIDTHS.some( ( w ) => clean( stylesAt[ w ]?.[ 'keep:varies' ] ).split( ' ' ).includes( property ) );
