@@ -57,7 +57,7 @@ import { REF_PROPS, elementPath, traceRef, loadUnmatched, loadMispaired, appendU
 import { loadDivergences } from './lib/divergences.mjs';
 import { widthLanes } from './lib/width-lanes.mjs';
 import { laneCount, stateChains, stateBoard, inLanes } from './lib/state-lanes.mjs';
-import { openDevtools, settleAnimations, settleReveals, declaredValues, WALK_DECLARED } from './lib/devtools.mjs';
+import { openDevtools, settleAnimations, settleReveals, declaredValues, WALK_DECLARED, pageDwell } from './lib/devtools.mjs';
 import { readRest, toRest, untriggered, unmeasuredRun, appendStateLines } from './lib/state-rest.mjs';
 import { primeLive } from './lib/prime.mjs';
 import { LIMITS, boxFaultsInPage } from './lib/box-faults.mjs';
@@ -299,7 +299,7 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 					}
 					continue;
 				}
-				await page.waitForTimeout( 60 );
+				await pageDwell( page, 60 );
 				const running = {};
 				for ( const p of pairs ) {
 					// A filter that reloads the page can still be navigating here: wait for the new page and read again.
@@ -366,7 +366,7 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 					await revealSweep( page, y );
 				} else if ( scrollIns.length ) {
 					await page.evaluate( ( t ) => window.scrollTo( { top: t, behavior: 'instant' } ), y );
-					await page.waitForTimeout( 600 );
+					await pageDwell( page, 600 );
 				}
 				const shot = lean ? null : path.join( outDir, `${ side }-${ width }-${ state.name }.png` );
 				if ( shot ) {

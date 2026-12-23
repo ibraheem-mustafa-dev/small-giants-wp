@@ -39,10 +39,20 @@ export function endTransitions() {
 	return list.length ? new Promise( ( done ) => requestAnimationFrame( () => requestAnimationFrame( () => done( list.length ) ) ) ) : 0;
 }
 
-// In-page: resolves two frames from now. An animation that has finished sends its `animationend` at the page's next frame,
-// so a script's handler for it has run by then, however far apart a busy machine draws the frames.
-export function dueAnimationEvents() {
-	return new Promise( ( done ) => requestAnimationFrame( () => requestAnimationFrame( () => done() ) ) );
+// In-page: resolves once the page has drawn two frames and run the tasks they queued. An IntersectionObserver's callback and an
+// animation's events are delivered by a drawn frame, which a busy machine can draw long after a timer has run.
+export function framesDrawn() {
+	return new Promise( ( done ) => requestAnimationFrame( () => requestAnimationFrame( () => setTimeout( done, 0 ) ) ) );
+}
+
+// The most a wait for drawn frames takes: only a page whose frames do not run reaches it.
+const FRAMES_MS = 10000;
+
+export async function drawnFrames( page ) {
+	let timer;
+	const guard = new Promise( ( resolve ) => ( timer = setTimeout( resolve, FRAMES_MS ) ) );
+	await Promise.race( [ page.evaluate( framesDrawn ).catch( () => {} ), guard ] );
+	clearTimeout( timer );
 }
 
 // The ceiling for one Playwright action (click, check, hover, innerText) that waits for its element to be visible, stable and
@@ -51,17 +61,22 @@ export function dueAnimationEvents() {
 export const ACTION_MS = 20000;
 
 // Waits `ms` on the page's own timer queue, not the caller's clock: a timer the page set a moment before (a script adding its
-// hover class after 100 ms) is due before this one, however long a busy machine makes the page take to run either. A page whose
-// timers do not run (a virtual clock installed, a page that is closing) is waited on by the caller's clock instead, after
-// `2 * ms + 1500` ms, so this never waits for ever.
+// hover class after 100 ms) is due before this one, however long a busy machine makes the page take to run either. It then waits
+// for drawn frames (drawnFrames), so what a frame delivers has arrived too. A page whose timers do not run (a virtual clock
+// installed, a page that is closing) is waited on by the caller's clock instead, after `2 * ms + 1500` ms, so this never waits
+// for ever.
 export async function pageDwell( page, ms ) {
-	if ( ms <= 0 ) {
-		return;
+	let ran = true;
+	if ( ms > 0 ) {
+		let timer;
+		const guard = new Promise( ( resolve ) => ( timer = setTimeout( () => resolve( false ), ( 2 * ms ) + 1500 ) ) );
+		const own = page.evaluate( ( t ) => new Promise( ( done ) => setTimeout( done, t ) ), ms ).catch( () => page.waitForTimeout( ms ).catch( () => {} ) );
+		ran = await Promise.race( [ own.then( () => true ), guard ] );
+		clearTimeout( timer );
 	}
-	let timer;
-	const guard = new Promise( ( resolve ) => ( timer = setTimeout( resolve, ( 2 * ms ) + 1500 ) ) );
-	await Promise.race( [ page.evaluate( ( t ) => new Promise( ( done ) => setTimeout( done, t ) ), ms ).catch( () => page.waitForTimeout( ms ).catch( () => {} ) ), guard ] );
-	clearTimeout( timer );
+	if ( ran ) {
+		await drawnFrames( page );
+	}
 }
 
 // In-page: the finite document-timeline animations and transitions still running that end within `withinMs` from now. One that
@@ -138,6 +153,8 @@ export const QUIET_MS = 350;
 export async function quietAfter( page, ceiling, { quiet = QUIET_MS } = {} ) {
 	let timer;
 	const guard = new Promise( ( resolve ) => ( timer = setTimeout( resolve, ( 2 * ceiling ) + 1500 ) ) );
+	// What the action's scroll or state change delivers by a drawn frame is in before the page is watched for quiet.
+	await drawnFrames( page );
 	await Promise.race( [ page.evaluate( quietInPage, [ Math.min( quiet, ceiling ), ceiling ] ).catch( () => pageDwell( page, ceiling ) ), guard ] );
 	clearTimeout( timer );
 	return settleAfter( page, 0 );
@@ -251,7 +268,7 @@ export async function triggerArmed( page, { floor = 250, cap = 6000 } = {} ) {
 	}
 	await page.evaluate( ( t ) => window.scrollTo( { top: t, behavior: 'instant' } ), y );
 	// A deliberate dwell after the scroll: the entrances it set off start before the caller counts the armed ones left.
-	await page.waitForTimeout( 60 );
+	await pageDwell( page, 60 );
 	return { armed: armed.length, played: armed.length - unfired.length, unfired };
 }
 

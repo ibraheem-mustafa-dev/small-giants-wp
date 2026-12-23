@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { dueAnimationEvents } from '../lib/devtools.mjs';
+import { drawnFrames } from '../lib/devtools.mjs';
 import { readParts } from '../lib/parts.mjs';
 
 const { chromium } = createRequire( new URL( '../../computed-route/package.json', import.meta.url ) )( 'playwright' );
@@ -22,12 +22,13 @@ test( 'the press is armed and made only once the animation events already due ha
 	await readParts( page, { sel: '.x' }, [], '(f) => null', 0 );
 	const down = steps.indexOf( 'mouse.down' );
 	const arm = steps.lastIndexOf( 'effectArm', down );
-	const due = steps.lastIndexOf( 'dueAnimationEvents', down );
-	assert.ok( down > 0 && arm > 0 );
-	assert.ok( due >= 0 && due < arm, `steps before the press: ${ steps.slice( 0, down ).join( ' ' ) }` );
+	const read = steps.lastIndexOf( 'partLayers', down );
+	assert.ok( down > 0 && arm > read && read > 0 );
+	// Frames are drawn between the last read of the hovered part and the arming of the press.
+	assert.ok( steps.slice( read, arm ).includes( 'framesDrawn' ), `steps before the press: ${ steps.slice( 0, down ).join( ' ' ) }` );
 } );
 
-test( 'a finished animation’s animationend has reached the page’s script once dueAnimationEvents resolves', async () => {
+test( 'a finished animation’s animationend has reached the page’s script once drawnFrames resolves', async () => {
 	const browser = await chromium.launch();
 	try {
 		const page = await browser.newPage();
@@ -37,7 +38,7 @@ test( 'a finished animation’s animationend has reached the page’s script onc
 			document.querySelector( 'p' ).addEventListener( 'animationend', () => ( window.__ended = true ) );
 			document.getAnimations().forEach( ( a ) => a.finish() );
 		} );
-		await page.evaluate( dueAnimationEvents );
+		await drawnFrames( page );
 		assert.equal( await page.evaluate( () => window.__ended ), true );
 	} finally {
 		await browser.close();

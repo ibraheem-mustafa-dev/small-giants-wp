@@ -7,16 +7,21 @@ const SETTLE_MS = 1200;
 // A page this long is scrolled in at most this many steps (the step grows instead), so a very tall draft cannot hold a read up.
 const MAX_STEPS = 120;
 
-// In-page: scrolls from the top to the bottom and back to the top.
+// In-page: scrolls from the top to the bottom and back to the top. Each step lasts `pause` ms and two drawn frames at least: an
+// observer learns of a section entering the screen from a drawn frame, which a busy machine can draw after the pause.
 export async function scrollThrough( [ pause, maxSteps ] ) {
+	const stay = () => Promise.all( [
+		new Promise( ( r ) => setTimeout( r, pause ) ),
+		new Promise( ( r ) => requestAnimationFrame( () => requestAnimationFrame( () => setTimeout( r, 0 ) ) ) ),
+	] );
 	const total = () => document.documentElement.scrollHeight;
 	const step = Math.max( window.innerHeight * 0.8, total() / maxSteps );
 	for ( let y = 0; y < total() - window.innerHeight; y += step ) {
 		window.scrollTo( { top: y, behavior: 'instant' } );
-		await new Promise( ( r ) => setTimeout( r, pause ) );
+		await stay();
 	}
 	window.scrollTo( { top: total(), behavior: 'instant' } );
-	await new Promise( ( r ) => setTimeout( r, pause ) );
+	await stay();
 	window.scrollTo( { top: 0, behavior: 'instant' } );
 }
 

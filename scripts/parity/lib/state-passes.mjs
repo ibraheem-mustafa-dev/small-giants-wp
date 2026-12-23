@@ -4,7 +4,7 @@ import { DEFAULT_PROPS, HOVER_PROPS, ACTIVE_PROPS, FOCUS_PROPS, collectRunning, 
 import { TEXT_CARRIED } from './ref-trace.mjs';
 import { PAINT_SRC } from './paint.mjs';
 import { hoverChrome } from './chrome-walk.mjs';
-import { forcedHover, forcedPseudo, declaredValues, DECLARED_PROPS, settleAfter } from './devtools.mjs';
+import { forcedHover, forcedPseudo, declaredValues, DECLARED_PROPS, settleAfter, pageDwell } from './devtools.mjs';
 import { focusPass } from './focus.mjs';
 import { INTERACTIVE_CAP } from './auto-compare.mjs';
 
@@ -67,7 +67,7 @@ export async function revealSweep( page, y ) {
 	for ( let top = 0; top < total; top += Math.round( vh * 0.8 ) ) {
 		await page.evaluate( ( t ) => window.scrollTo( { top: t, behavior: 'instant' } ), top );
 		// A deliberate dwell between scroll steps, so the scroll entrances a step triggers start before the next step.
-		await page.waitForTimeout( 250 );
+		await pageDwell( page, 250 );
 	}
 	await page.evaluate( ( t ) => window.scrollTo( { top: t, behavior: 'instant' } ), y );
 	await settleAfter( page, 1200 );
