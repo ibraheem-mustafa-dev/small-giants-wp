@@ -38,6 +38,7 @@ function sgs_shop_settings_table( ?string $file = null ): array {
 
 /**
  * The saved shop template's content: the template this request renders when it holds a shop block, else `archive-product`.
+ * `archive-product` is fetched once a request (every shop setting reads it) and again after any template changes.
  *
  * @return string Block markup, or '' when no template can be read.
  */
@@ -48,12 +49,34 @@ function sgs_shop_template_content(): string {
 		return $current;
 	}
 	if ( function_exists( 'get_block_template' ) && function_exists( 'get_stylesheet' ) ) {
-		$template = get_block_template( get_stylesheet() . '//archive-product', 'wp_template' );
+		$id = get_stylesheet() . '//archive-product';
+		if ( isset( $GLOBALS['sgs_shop_saved_template'][ $id ] ) ) {
+			return $GLOBALS['sgs_shop_saved_template'][ $id ];
+		}
+		$template = get_block_template( $id, 'wp_template' );
 		if ( is_object( $template ) && is_string( $template->content ?? null ) ) {
+			$GLOBALS['sgs_shop_saved_template'][ $id ] = $template->content;
 			return $template->content;
 		}
 	}
 	return '';
+}
+
+/**
+ * Drops the kept shop template when a template is saved or removed in this request.
+ *
+ * @param int    $post_id Post ID.
+ * @param object $post    Post object.
+ * @return void
+ */
+function sgs_shop_forget_saved_template( $post_id, $post ): void {
+	if ( 'wp_template' === ( $post->post_type ?? '' ) ) {
+		unset( $GLOBALS['sgs_shop_saved_template'] );
+	}
+}
+
+if ( function_exists( 'add_action' ) ) {
+	add_action( 'clean_post_cache', __NAMESPACE__ . '\\sgs_shop_forget_saved_template', 10, 2 );
 }
 
 /**
