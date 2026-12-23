@@ -54,7 +54,7 @@ test( 'MUST FAIL: a 2px bar under the current item\'s text is written as a resti
 
 test( 'MUST FAIL: a label bar lifted off the item\'s edge lifts the line of every link, once; a bar on the edge or across the item writes no rule', () => {
 	const r = run( { indicator: bar( { bottom: 3 } ) } );
-	assert.equal( r.attrs.sgsCustomCss, '& .sgs-nav-bar-menu__link::after { bottom: 3px; }' );
+	assert.equal( r.attrs.sgsCustomCss, '& .sgs-nav-bar-menu__box::after { bottom: 3px; }' );
 	assert.ok( r.attrs.sgsCustomCssId );
 	assert.equal( run( { indicator: bar( { bottom: 0 } ) } ).attrs.sgsCustomCss, undefined );
 	assert.equal( run( { indicator: bar( { left: 0, right: 0, bottom: 3 } ) } ).attrs.sgsCustomCss, undefined, 'a border on the whole item is no pseudo-element' );

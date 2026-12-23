@@ -16,6 +16,7 @@ import { rowTarget } from './fill-regap.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { SAFE_SLOT, SAFE_VALUE } from './fill-width-ladder.mjs';
 import { autoTrackList } from './fill-auto-tracks.mjs';
+import { ruleSlot } from './menu-item-box.mjs';
 
 // The writes whose value a read width stands for: a per-device or single value written from the tier reads.
 const READ_HOW = [ 'tiers', 'single' ];
@@ -117,8 +118,10 @@ export function stepRungWrites( { nodes, flat, refOf, reads, writes, scope = '',
 		const stretches = ( auto && SAFE_VALUE.test( auto ) ? [ { range: [ 0, Infinity ], value: auto, auto: true } ] : stepStretches( g.prop, series, tierValue ) ).filter( ( s ) => SAFE_VALUE.test( s.value ) && ! /url\(|expression|javascript|@import/i.test( s.value ) )
 			.map( ( s ) => ( { ...s, snaps: s.range.map( ( edge ) => ( 0 === edge || Infinity === edge ? null : snapThreshold( edge ) ) ) } ) )
 			.map( ( s ) => ( { ...s, snapped: s.range.map( ( edge, i ) => ( s.snaps[ i ] ? s.snaps[ i ].tier : edge ) ) } ) );
-		const key = `${ g.node }|${ siblingSlot( g.slot ) }|${ g.prop }`;
-		sets.set( key, [ ...( sets.get( key ) || [] ), { g, hit, stretches } ] );
+		// The rule goes where the property paints (a menu item's box, not its link), so items measured through different wrappers are one set.
+		const slot = ruleSlot( g.slot, g.prop );
+		const key = `${ g.node }|${ siblingSlot( slot ) }|${ g.prop }`;
+		sets.set( key, [ ...( sets.get( key ) || [] ), { g: { ...g, slot }, hit, stretches } ] );
 	}
 	for ( const members of sets.values() ) {
 		for ( const m of placeRules( members ) ) {
@@ -134,7 +137,8 @@ export function stepRungWrites( { nodes, flat, refOf, reads, writes, scope = '',
 				}
 				const key = `${ m.g.node }|${ m.slot }|${ s.snapped.join( '-' ) }`;
 				const rule = rules.get( key ) || { node: m.g.node, rec: m.hit.rec, slot: m.slot, range: s.snapped, decls: [], props: [], attrs: [], covers: m.covers };
-				rule.decls.push( `${ m.g.prop }: ${ s.value };` );
+				const decl = `${ m.g.prop }: ${ s.value };`;
+				rule.decls.includes( decl ) || rule.decls.push( decl );
 				rule.auto = rule.auto || !! s.auto;
 				rule.props.includes( m.g.prop ) || rule.props.push( m.g.prop );
 				m.g.attrs.forEach( ( a ) => rule.attrs.includes( a ) || rule.attrs.push( a ) );

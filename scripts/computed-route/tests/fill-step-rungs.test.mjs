@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { stepRungWrites, stepStretches } from '../lib/fill-step-rungs.mjs';
 
 const LINK = '.sgs-nav-bar-menu__bar > .sgs-nav-bar-menu__item:nth-of-type(3) > .sgs-nav-bar-menu__link';
-const SET = '.sgs-nav-bar-menu__bar > .sgs-nav-bar-menu__item > .sgs-nav-bar-menu__link';
+// A padding rule goes on the item's box (lib/menu-item-box.mjs), so it reaches an item with an arrow too.
+const SET = '.sgs-nav-bar-menu__bar > .sgs-nav-bar-menu__item .sgs-nav-bar-menu__box';
 const itemLink = ( n ) => LINK.replace( 'nth-of-type(3)', `nth-of-type(${ n })` );
 const sweep = ( value ) => Array.from( { length: 101 }, ( _, i ) => 320 + i * 16 ).map( ( width ) => ( { width, value: value( width ) } ) );
 const navPad = sweep( ( w ) => ( w < 1024 ? undefined : ( w < 1200 ? '10px' : '15px' ) ) );
@@ -76,7 +77,7 @@ test( 'MUST FAIL: measured items that agree get one rule on every item of the se
 test( 'MUST FAIL: a measured item that does not show the step keeps the rule on its own siblings only', () => {
 	const flat15 = sweep( ( w ) => ( w < 1024 ? undefined : '15px' ) );
 	const r = runItems( [ [ 3, navPad ], [ 7, flat15 ] ] );
-	assert.equal( r.flat[ 0 ].attributes.sgsCustomCss, `@media (min-width: 1024px) and (max-width: 1199px) { & ${ itemLink( 3 ) } { padding-left: 10px; } }`, 'the set is not uniform, so only the measured item that steps is written' );
+	assert.equal( r.flat[ 0 ].attributes.sgsCustomCss, `@media (min-width: 1024px) and (max-width: 1199px) { & .sgs-nav-bar-menu__bar > .sgs-nav-bar-menu__item:nth-of-type(3) .sgs-nav-bar-menu__box { padding-left: 10px; } }`, 'the set is not uniform, so only the measured item that steps is written' );
 	const differ = runItems( [ [ 3, navPad ], [ 7, sweep( ( w ) => ( w < 1024 ? undefined : ( w < 1200 ? '12px' : '15px' ) ) ) ] ] );
 	assert.match( differ.flat[ 0 ].attributes.sgsCustomCss, /nth-of-type\(3\).*padding-left: 10px.*nth-of-type\(7\).*padding-left: 12px/, 'items that disagree each keep their own value' );
 } );

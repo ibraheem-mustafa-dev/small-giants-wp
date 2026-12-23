@@ -1,6 +1,6 @@
 // A setting that belongs to one variant of a block (Spec 48 FR-48-8, R-47-4; plan RF1): the nav menus' `featured*` settings
 // style the item the author marks featured, and their stored selector says so with an element modifier on an ancestor of the
-// part (`.sgs-nav-bar-menu__item--featured .sgs-nav-bar-menu__link`). The setting's own `css_element` names the variant
+// part (`.sgs-nav-bar-menu__item--featured .sgs-nav-bar-menu__box`). The setting's own `css_element` names the variant
 // (`featured`), so the setting is variant-only when every selector that paints it carries `--<css_element>` on a compound above
 // the part, on an element other than the part's own (`sgs-post-grid__card--card` is a block style variant of the card, not an
 // item the author singles out). `current` is a condition the route reads as a state (lib/fill-current-item.mjs,

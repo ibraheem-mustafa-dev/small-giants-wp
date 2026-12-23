@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/menu-item-box.mjs",
+		"find": "const BOX_PROPS = /^(padding|border|background|min-height|box-shadow|opacity)(-|$)/;",
+		"replace": "const BOX_PROPS = /^(padding|min-height)(-|$)/;",
+		"why": "a line or fill rule would stay on the link of an item with an arrow"
+	},
+	{
+		"file": "lib/menu-item-box.mjs",
+		"find": "(?:\\s*>\\s*\\.sgs-nav-\\2-menu__[\\w-]+)*\\s*>",
+		"replace": "\\s*>",
+		"why": "an item with an arrow (its link inside a wrapper) would keep a rule on the link"
+	},
+	{
+		"file": "lib/menu-item-box.mjs",
+		"find": "BOX_PROPS.test( prop ) ? menuBoxSlot( slot ) : slot",
+		"replace": "menuBoxSlot( slot )",
+		"why": "text properties would move off the link"
+	},
+	{
+		"file": "lib/fill-step-rungs.mjs",
+		"find": "const slot = ruleSlot( g.slot, g.prop );",
+		"replace": "const slot = g.slot;",
+		"why": "the step rule would select the link again"
+	}
+]
