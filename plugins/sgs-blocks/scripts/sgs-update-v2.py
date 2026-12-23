@@ -98,6 +98,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 from block_source_files import edit_source  # noqa: E402
+import reseed_inputs  # noqa: E402
 from framework_db import builds_default_db_by_hand, code_of, framework_db_path, shared_csv_dir, shared_framework_db_path  # noqa: E402
 import seed_stamp  # noqa: E402  (lib/: which code a database was seeded from)
 
@@ -6824,6 +6825,14 @@ def stage_12_regenerate_roster(dry_run: bool = False) -> dict:
 # Stage 13 — Export database tables to CSV (final stage)
 # ---------------------------------------------------------------------------
 
+def _csv_folder() -> Path:
+    """Where stage 13 writes: the skill's `db data` folder, or `<copy name> db data/` beside a database copy."""
+    if os.environ.get("SGS_FRAMEWORK_DB"):
+        copy = framework_db_path()
+        return copy.with_name(f"{copy.stem} db data")
+    return shared_csv_dir()
+
+
 def stage_13_export_db_to_csv(dry_run: bool = False, self_test: bool = False) -> dict:
     """Export every live table in the framework DB to CSV, one file per table.
 
@@ -6841,10 +6850,7 @@ def stage_13_export_db_to_csv(dry_run: bool = False, self_test: bool = False) ->
     """
     import csv
 
-    CSV_FOLDER = shared_csv_dir()
-    if os.environ.get("SGS_FRAMEWORK_DB"):
-        copy = framework_db_path()
-        CSV_FOLDER = copy.with_name(f"{copy.stem} db data")
+    CSV_FOLDER = _csv_folder()
 
     # Induced failure mode for --self-test: raise on an unwritable target
     if self_test and not (CSV_FOLDER.parent.parent.exists()):
@@ -7086,6 +7092,51 @@ def _build_stage_dispatch(conn: sqlite3.Connection, args: argparse.Namespace) ->
 FULL_RUN_ORDER = [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 14, 13]  # 7 retired 2026-11-10 (uimax mirror)
 
 
+def _inputs_snapshot(args: argparse.Namespace) -> dict:
+    return reseed_inputs.snapshot(REPO_ROOT, SGS_DB, _csv_folder(), {
+        "wp version": args.wp_version, "prune mode": args.prune_mode, "classifications": str(_CSS_PROPERTY_CLASSIFICATIONS_JSON_PATH),
+    })
+
+
+def _skip_unchanged_reseed(args: argparse.Namespace, record: Path, now: dict) -> bool:
+    """When everything the last good run read and wrote is as it left it, runs only the drift gate (stage 8, which asks the
+    live site) and returns True. Anything else returns False, saying why, and the whole reseed runs."""
+    began = time.perf_counter()
+    old = None if args.force or args.refresh_upstream else reseed_inputs.load(record)
+    if old is None:
+        why = "asked for (--force or --refresh-upstream)" if args.force or args.refresh_upstream else "no record of a good run on this database"
+        print(f"[reseed] full run: {why}")
+        return False
+    print(f"[reseed] compared with the last good run: {reseed_inputs.described(now)}")
+    if changed := reseed_inputs.differences(old, now):
+        print(f"[reseed] full run: {len(changed)} differ: " + "; ".join(changed[:8]) + (" ..." if len(changed) > 8 else ""))
+        return False
+    conn = open_db()
+    if _upstream_cache_hit(conn, args.wp_version) is None:
+        conn.close()
+        print("[reseed] full run: the upstream sources are due their daily refresh (stage 2)")
+        return False
+    drift = stage_8_drift_gate(conn, dry_run=False)
+    seed_stamp.record(conn, REPO_ROOT, complete=True)
+    conn.close()
+    reseed_inputs.settle(SGS_DB)
+    reseed_inputs.save(record, {**now, "database": reseed_inputs.database(SGS_DB)})
+    print(f"[reseed] nothing changed: every stage skipped but the drift gate ({drift.get('status') or drift.get('error', 'ok')}). "
+          f"--force runs everything. Drift gate {time.perf_counter() - began:.1f}s.")
+    return True
+
+
+def _record_reseed(record: Path, before: dict, args: argparse.Namespace) -> None:
+    """Keeps what this complete run read and wrote, unless a file it does not write moved while it was going."""
+    reseed_inputs.settle(SGS_DB)
+    after = _inputs_snapshot(args)
+    if moved := reseed_inputs.changed_during(before, after):
+        print(f"[reseed] not recorded, so the next run is full: changed while this run went: {', '.join(moved[:5])}")
+        return
+    # the environment as the run was started: stages set variables of their own for their children
+    reseed_inputs.save(record, {**after, "environment": before["environment"]})
+
+
 def _guard_children_for_db_override() -> None:
     """Under --db, a child script that would open the default DB is skipped.
 
@@ -7168,6 +7219,14 @@ def main() -> None:
         "--dry-run",
         action="store_true",
         help="Compute row counts without writing to DB or files",
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help=(
+            "Run every stage even when nothing the last good run read or wrote has changed (a full run is otherwise "
+            "skipped then, all but the drift gate)."
+        ),
     )
     parser.add_argument(
         "--refresh-upstream",
@@ -7255,6 +7314,16 @@ def main() -> None:
     if args.dry_run:
         print("[DRY RUN — no DB or file writes]")
     print()
+
+    whole = not (args.stage or args.dry_run or args.rebuild or args.self_test)
+    record = reseed_inputs.record_path(SGS_DB)
+    before: dict = {}
+    if whole:
+        before = _inputs_snapshot(args)
+        if _skip_unchanged_reseed(args, record, before):
+            return
+    if not args.dry_run:
+        record.unlink(missing_ok=True)  # a run that stops part-way leaves no record
 
     if args.rebuild:
         bootstrap_rebuild(SGS_DB)
@@ -7385,6 +7454,9 @@ def main() -> None:
                       f"{(proc.stderr or '').strip()[:200]}]", file=sys.stderr)
         except Exception as exc:  # noqa: BLE001 — never let the recorder break the run
             print(f"[seed history: could not run the recorder — {exc}]", file=sys.stderr)
+
+    if whole:
+        _record_reseed(record, before, args)
 
     print()
 
