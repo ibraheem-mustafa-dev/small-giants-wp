@@ -216,8 +216,8 @@ h2.wc-block-mini-cart__title {
 /* Proceed to checkout button — primary brand */
 .wp-block-woocommerce-proceed-to-checkout-block .wc-block-components-button,
 .wp-block-woocommerce-proceed-to-checkout-block .wp-element-button {
-	background-color: var(--wp--preset--color--primary);
-	color: var(--wp--preset--color--primary-text, #fff);
+	background-color: var(--wp--custom--button-presets--primary--background, var(--wp--preset--color--primary));
+	color: var(--wp--custom--button-presets--primary--text, var(--wp--preset--color--primary-text, #fff));
 	border-color: var(--wp--preset--color--primary);
 	border-radius: var(--wp--custom--button-presets--primary--border-radius, var(--wp--custom--border-radius--medium, 8px));
 	box-shadow: var(--wp--custom--button-presets--primary--shadow, none);
@@ -330,8 +330,8 @@ body .wc-block-components-form .wc-block-components-text-input input[type]:focus
 .wc-block-components-checkout-place-order-button.wc-block-components-button,
 .wc-block-components-totals-coupon__button.wc-block-components-button,
 .wp-block-woocommerce-checkout-actions-block .wp-element-button {
-	background-color: var(--wp--preset--color--primary);
-	color: var(--wp--preset--color--primary-text, #fff);
+	background-color: var(--wp--custom--button-presets--primary--background, var(--wp--preset--color--primary));
+	color: var(--wp--custom--button-presets--primary--text, var(--wp--preset--color--primary-text, #fff));
 	border-color: var(--wp--preset--color--primary);
 	border-radius: var(--wp--custom--button-presets--primary--border-radius, var(--wp--custom--border-radius--medium, 8px));
 	box-shadow: var(--wp--custom--button-presets--primary--shadow, none);

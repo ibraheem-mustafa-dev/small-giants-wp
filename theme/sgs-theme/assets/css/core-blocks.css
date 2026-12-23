@@ -706,8 +706,8 @@ footer .is-style-no-bullets a {
  * These rules ensure a button WITHOUT any inline attributes still looks right.
  */
 .wp-block-button__link:not([style*="background"]):not(.has-background) {
-	background-color: var(--wp--preset--color--primary, #0a7ea8);
-	color: var(--wp--preset--color--primary-text, var(--wp--preset--color--surface, #ffffff));
+	background-color: var(--wp--custom--button-presets--primary--background, var(--wp--preset--color--primary, #0a7ea8));
+	color: var(--wp--custom--button-presets--primary--text, var(--wp--preset--color--primary-text, var(--wp--preset--color--surface, #ffffff)));
 }
 
 /* ─── SECONDARY / OUTLINE BUTTON ─── */
