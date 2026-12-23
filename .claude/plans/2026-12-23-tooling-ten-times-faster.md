@@ -46,6 +46,12 @@ Indus stage clock times: Solve 51 min, walk 48, menu current-page read 29, apply
 | Framework database reseed (from `sp-seed`) | two runs, 330 s on a loaded machine, whenever a block gained a setting | one run, 155 s in the same quarter hour | a copy of an older database: two old runs and one new run give the same 39 tables and the same three generated files |
 | Dead-control, block-file and inspector scanners (from `sp-seed`) | 10, 21 and 32 s | 5, 22 and 23 s | output identical on the same files |
 | Every generator of a committed file (from `sp-seed`) | about a dozen commands by hand | `regenerate-generated-files.py` | not run on the joined code yet; first use is the reseed at the join |
+| PHP test suite (from `sp-gates`) | longest of four parts 255 to 298 s | twelve parts, 129 s for all six at a time on a busy machine | every part exits 0 on the joined code. The warm PHP process could answer from a file's old compiled copy for two seconds after a rewrite: found on review, fixed, and tested by a rewrite the old setting fails |
+| Block compile, `wp-scripts build` (from `sp-gates`) | 53 s cold | 8 s unchanged, 26 s after five edits on a busy machine | 1,133 files byte-identical to a build with the saved cache off, after edits to a script, a shared component, a stylesheet, a `render.php` and a `block.json`, and again after they were put back |
+| Colour hover partner survey (from `sp-gates`) | 74 s | 21 s | output identical |
+| Route modules load Playwright only when a browser opens (from `sp-tests`) | 1,184 of the suite's processes loaded it | 257 | 283 test files that touch them: 2,872 pass, 4 skipped, 1 known failure that waits for the reseed (`drawer-causes`) |
+
+Left out: replaying a gate's stored pass (tag `keep-input-cache`), because it showed no gain on a quiet machine. Being built: one check at the start of a clone run that refuses old versions of what it reads (Bean, 23 December; `sp-gates`, report `E:/sgs-tmp/sp/sp-gates-versions.md`); no reclone starts before it is joined.
 
 The whole route suite is not ten times faster: its longest files alone take 100 to 150 s. After the reseed recheck `fill-button-circle-diameter` (6), `in-198-discover-deeper-effects`, `intake-schemas`, `ledger-look-coverage`, `part-look-verify` and `fix-R067`, which fail on a database copy older than the code.
 
