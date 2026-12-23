@@ -522,7 +522,7 @@
 	 * as the --sgs-pc-badge-fg custom-property VALUE inline (allowed); the DEFAULT
 	 * (no auto-contrast resolved) is the original surface/#fff.
 	 */
-	color: var(--sgs-pc-badge-fg, var(--wp--preset--color--text-inverse, #fff));
+	color: var(--sgs-pc-badge-fg, var(--wp--preset--color--primary-text, var(--wp--preset--color--text-inverse, #fff)));
 	font-size: 12px;
 	font-weight: 600;
 	letter-spacing: 0.08em;

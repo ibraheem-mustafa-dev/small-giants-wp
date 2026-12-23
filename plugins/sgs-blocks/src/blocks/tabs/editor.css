@@ -47,7 +47,7 @@
 /* Pills active in editor */
 .sgs-tabs--style-pills .sgs-tabs__nav .sgs-tabs__tab.sgs-tabs__tab--active.components-button {
 	background-color: var( --sgs-tab-active-bg, var( --wp--preset--color--primary, #0F7E80 ) );
-	color: var( --sgs-tab-active-text, #fff );
+	color: var( --sgs-tab-active-text, var(--wp--preset--color--primary-text, #fff) );
 	border-radius: 999px;
 }
 

@@ -247,7 +247,7 @@
 	 * keeps readable text. White stays the last fallback. Per-block override:
 	 * pillSelectedTextColour (--sgs-op-sel-text) in the block inspector.
 	 */
-	color: var(--sgs-op-sel-text, var(--sgs-op-sel-auto-text, #ffffff));
+	color: var(--sgs-op-sel-text, var(--sgs-op-sel-auto-text, var(--wp--preset--color--primary-text, #ffffff)));
 	/*
 	 * The selected border is DECOUPLED from the fill — its own
 	 * var, falling back to --sgs-op-sel-bg so an unset --sgs-op-sel-border
@@ -314,7 +314,7 @@
 .sgs-option-picker--filled .sgs-option-picker__option input[type="radio"]:checked ~ .sgs-option-picker__pill {
 	background-color: var(--sgs-op-sel-bg, var(--wp--preset--color--primary, #1F7A7A));
 	/* WCAG A11Y: the contrast-picked --sgs-op-sel-auto-text (render.php) before white, as the outlined pill. */
-	color:         var(--sgs-op-sel-text, var(--sgs-op-sel-auto-text, #ffffff));
+	color:         var(--sgs-op-sel-text, var(--sgs-op-sel-auto-text, var(--wp--preset--color--primary-text, #ffffff)));
 	/* Decoupled selected border, falls back to transparent. */
 	border-color:  var(--sgs-op-sel-border, transparent);
 	border-radius: var(--sgs-op-sel-pill-radius, var(--sgs-op-pill-radius, var(--wp--custom--border-radius--medium, 6px)));

@@ -276,7 +276,7 @@
 .sgs-icon--has-bg .sgs-icon__link:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-rests *)) .sgs-icon__shape,
 [data-sgs-hover-group]:hover .sgs-icon--follows-group.sgs-icon--has-bg .sgs-icon__shape,
 [data-sgs-hover-group]:has(:focus-visible):where(:not(.sgs-focus-rests, .sgs-focus-rests *)) .sgs-icon--follows-group.sgs-icon--has-bg .sgs-icon__shape {
-	color: var(--sgs-icon-colour-hover, var(--sgs-si-colour-hover, var(--sgs-icon-brand-glyph-hover, var(--wp--preset--color--surface))));
+	color: var(--sgs-icon-colour-hover, var(--sgs-si-colour-hover, var(--sgs-icon-brand-glyph-hover, var(--wp--preset--color--primary-text, var(--wp--preset--color--surface)))));
 	background-color: var(--sgs-icon-bg-hover, var(--sgs-si-bg-hover, var(--sgs-icon-brand-ground-hover, var(--wp--preset--color--primary))));
 	background-image: var(--sgs-icon-bg-hover-image, var(--sgs-si-bg-hover-gradient, var(--sgs-icon-bg-image, var(--sgs-si-bg-gradient, var(--sgs-icon-brand-ground-image-hover, none)))));
 }

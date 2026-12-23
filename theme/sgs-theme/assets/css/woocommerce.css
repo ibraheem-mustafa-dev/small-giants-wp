@@ -844,7 +844,7 @@ dialog.sgs-shop-filters:not([open]) {
 	min-height: 44px;
 	padding: 0.75em 1.25em;
 	background: var(--wp--preset--color--primary);
-	color: #ffffff;
+	color: var(--wp--preset--color--primary-text, #ffffff);
 	border: 2px solid var(--wp--preset--color--primary);
 	border-radius: var(--wp--custom--border-radius--medium, 8px);
 	font-weight: 600;
@@ -893,7 +893,7 @@ dialog.sgs-shop-filters:not([open]) {
 	min-height: 48px;
 	padding: 0.65em 1.25em;
 	background: var(--wp--preset--color--primary, #E68A95);
-	color: var(--sgs-product-card-btn-text, #3A2E26);
+	color: var(--sgs-product-card-btn-text, var(--wp--preset--color--primary-text, #3A2E26));
 	border: none;
 	border-radius: var(--wp--custom--border-radius--medium, 8px);
 	box-shadow: 0 4px 16px color-mix(in srgb, var(--wp--custom--shadow-colour) 18%, transparent);
@@ -1980,7 +1980,7 @@ body:where(.post-type-archive-product) :where(.sgs-shop-layout) .product-card {
 	background: var(--wp--custom--button-presets--primary--background, var(--wp--preset--color--primary));
 	/* The chip's own fill: a preset's border belongs to buttons on a dark ground. */
 	border-color: var(--wp--custom--button-presets--primary--background, var(--wp--preset--color--primary));
-	color: var(--wp--custom--button-presets--primary--text, var(--wp--preset--color--text-inverse));
+	color: var(--wp--custom--button-presets--primary--text, var(--wp--preset--color--primary-text, var(--wp--preset--color--text-inverse)));
 }
 
 /* ── Checkbox lists (status + rating filters) ── */
@@ -2106,7 +2106,7 @@ body:where(.post-type-archive-product) :where(.sgs-shop-layout) .product-card {
 	min-height: 44px;
 	padding: 0.5em 1.25em;
 	background: var(--wp--preset--color--primary);
-	color: #ffffff;
+	color: var(--wp--preset--color--primary-text, #ffffff);
 	border: 2px solid var(--wp--preset--color--primary);
 	border-radius: var(--wp--custom--border-radius--medium, 8px);
 	font-size: 0.9375rem;
@@ -2258,7 +2258,7 @@ body:where(.post-type-archive-product) :where(.sgs-shop-layout) .product-card {
 
 .sgs-shop-filters__segment[aria-pressed="true"] {
 	background: var(--wp--custom--button-presets--primary--background, var(--wp--preset--color--primary));
-	color: var(--wp--custom--button-presets--primary--text, var(--wp--preset--color--text-inverse));
+	color: var(--wp--custom--button-presets--primary--text, var(--wp--preset--color--primary-text, var(--wp--preset--color--text-inverse)));
 }
 
 /* sgs-filter-swatches: each chip a round swatch of its term's colour
@@ -2464,7 +2464,7 @@ body.sgs-shop-filters-plain .sgs-shop-filters__sheet-footer .sgs-shop-filters__c
 
 body.sgs-shop-filters-plain .sgs-shop-filters__sheet-footer .sgs-shop-filters__apply {
 	background: var(--wp--custom--button-presets--primary--background, var(--wp--preset--color--primary));
-	color: var(--wp--custom--button-presets--primary--text, var(--wp--preset--color--text-inverse));
+	color: var(--wp--custom--button-presets--primary--text, var(--wp--preset--color--primary-text, var(--wp--preset--color--text-inverse)));
 	border: 0;
 }
 
@@ -3454,7 +3454,7 @@ body.sgs-shop-active-bar .sgs-shop-filters .wp-block-woocommerce-product-filter-
 	padding: 0 8px;
 	font-size: var(--sgs-filter-option-size, var(--wp--preset--font-size--small, 0.875rem));
 	background: var(--wp--custom--button-presets--primary--background, var(--wp--preset--color--primary));
-	color: var(--wp--custom--button-presets--primary--text, var(--wp--preset--color--text-inverse));
+	color: var(--wp--custom--button-presets--primary--text, var(--wp--preset--color--primary-text, var(--wp--preset--color--text-inverse)));
 }
 
 .sgs-shop-filters .wc-block-product-filters__overlay-content > .sgs-shop-filters__group-heading.sgs-filter-segmented + .wp-block-woocommerce-product-filter-attribute .wc-block-product-filter-chips__items:has( [aria-checked="true"] )::before {
@@ -3479,7 +3479,7 @@ body.sgs-shop-active-bar .sgs-shop-filters .wp-block-woocommerce-product-filter-
 
 .sgs-shop-filters .wc-block-product-filters__overlay-content > .sgs-shop-filters__group-heading.sgs-filter-segmented + .wp-block-woocommerce-product-filter-attribute button.wc-block-product-filter-chips__item[aria-checked="true"] {
 	background: var(--wp--custom--button-presets--primary--background, var(--wp--preset--color--primary));
-	color: var(--wp--custom--button-presets--primary--text, var(--wp--preset--color--text-inverse));
+	color: var(--wp--custom--button-presets--primary--text, var(--wp--preset--color--primary-text, var(--wp--preset--color--text-inverse)));
 }
 
 .sgs-shop-filters .wc-block-product-filters__overlay-content > .sgs-shop-filters__group-heading.sgs-filter-segmented + .wp-block-woocommerce-product-filter-attribute .wc-block-product-filter-chips__count {

@@ -149,7 +149,7 @@
 		var(--wp--custom--button-presets--primary--border, var(--wp--preset--color--primary, #1F7A7A));
 	border-radius: var(--wp--custom--button-presets--primary--border-radius, 8px);
 	background-color: var(--wp--custom--button-presets--primary--background, var(--wp--preset--color--primary, #1F7A7A));
-	color: var(--wp--custom--button-presets--primary--text, #fff);
+	color: var(--wp--custom--button-presets--primary--text, var(--wp--preset--color--primary-text, #fff));
 	font-family: inherit;
 	font-size: var(--wp--custom--button-presets--primary--font-size, 15px);
 	font-weight: var(--wp--custom--button-presets--primary--font-weight, 600);
@@ -167,7 +167,7 @@
 .sgs-choice-flow__continue:not(.is-muted):hover {
 	border-color: var(--wp--custom--button-presets--primary--hover-border, var(--wp--custom--button-presets--primary--border, var(--wp--preset--color--primary, #1F7A7A)));
 	background-color: var(--wp--custom--button-presets--primary--hover-background, var(--wp--custom--button-presets--primary--background, var(--wp--preset--color--primary, #1F7A7A)));
-	color: var(--wp--custom--button-presets--primary--hover-text, var(--wp--custom--button-presets--primary--text, #fff));
+	color: var(--wp--custom--button-presets--primary--hover-text, var(--wp--custom--button-presets--primary--text, var(--wp--preset--color--primary-text, #fff)));
 }
 
 /* D2 — muted (not disabled: aria-disabled only, still focusable/clickable so
@@ -218,7 +218,7 @@
 :where(.sgs-choice-flow__footer-actions:has(> .sgs-choice-flow__buy-now[hidden])) .sgs-choice-flow__add-to-basket {
 	border-color: var(--wp--custom--button-presets--primary--border, var(--wp--preset--color--primary, #1F7A7A));
 	background-color: var(--wp--custom--button-presets--primary--background, var(--wp--preset--color--primary, #1F7A7A));
-	color: var(--wp--custom--button-presets--primary--text, #fff);
+	color: var(--wp--custom--button-presets--primary--text, var(--wp--preset--color--primary-text, #fff));
 }
 
 /* The running total after a purchase label (`buttonShowsTotal`). */
@@ -230,7 +230,7 @@
 	border: var(--wp--custom--button-presets--primary--border-width, 2px) solid
 		var(--wp--custom--button-presets--primary--border, var(--wp--preset--color--primary, #1F7A7A));
 	background-color: var(--wp--custom--button-presets--primary--background, var(--wp--preset--color--primary, #1F7A7A));
-	color: var(--wp--custom--button-presets--primary--text, #fff);
+	color: var(--wp--custom--button-presets--primary--text, var(--wp--preset--color--primary-text, #fff));
 }
 
 /* Hover takes the client's own button-preset hover: the secondary preset's
@@ -239,14 +239,14 @@
 .sgs-choice-flow__add-to-basket:hover {
 	border-color: var(--wp--custom--button-presets--secondary--hover-border, var(--wp--custom--button-presets--secondary--border, var(--wp--preset--color--primary, #1F7A7A)));
 	background-color: var(--wp--custom--button-presets--secondary--hover-background, var(--wp--preset--color--primary, #1F7A7A));
-	color: var(--wp--custom--button-presets--secondary--hover-text, #fff);
+	color: var(--wp--custom--button-presets--secondary--hover-text, var(--wp--preset--color--primary-text, #fff));
 }
 
 .sgs-choice-flow__buy-now:hover,
 :where(.sgs-choice-flow__footer-actions:has(> .sgs-choice-flow__buy-now[hidden])) .sgs-choice-flow__add-to-basket:hover {
 	border-color: var(--wp--custom--button-presets--primary--hover-border, var(--wp--custom--button-presets--primary--border, var(--wp--preset--color--primary, #1F7A7A)));
 	background-color: var(--wp--custom--button-presets--primary--hover-background, var(--wp--custom--button-presets--primary--background, var(--wp--preset--color--primary, #1F7A7A)));
-	color: var(--wp--custom--button-presets--primary--hover-text, var(--wp--custom--button-presets--primary--text, #fff));
+	color: var(--wp--custom--button-presets--primary--hover-text, var(--wp--custom--button-presets--primary--text, var(--wp--preset--color--primary-text, #fff)));
 }
 
 .sgs-choice-flow__add-to-basket:disabled,

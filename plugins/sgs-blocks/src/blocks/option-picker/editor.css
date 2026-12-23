@@ -41,7 +41,7 @@
 
 .sgs-option-picker .sgs-option-picker__option--selected .sgs-option-picker__pill {
 	background-color: var(--sgs-op-sel-bg,  var(--wp--preset--color--primary, #0F7E80));
-	color:            var(--sgs-op-sel-text, var(--wp--preset--color--text-inverse,    #fff));
+	color:            var(--sgs-op-sel-text, var(--wp--preset--color--primary-text, var(--wp--preset--color--text-inverse,    #fff)));
 	border-color:     var(--sgs-op-sel-bg,   var(--wp--preset--color--primary, #0F7E80));
 }
 

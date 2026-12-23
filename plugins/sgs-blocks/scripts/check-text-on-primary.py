@@ -3,15 +3,15 @@
 check-text-on-primary.py — text on a primary-coloured ground must use the palette's
 text-on-primary colour.
 
-A rule that paints `background` or `background-color` with the `primary` preset and
-sets `color` from `text-inverse` pairs the wrong tokens: `text-inverse` is text on the
-dark text colour, while `primary-text` is the palette's slot for text on `primary`. On a
-light brand colour (the bakery client's pink, #e68a95) text-inverse cream measures 2.4:1.
-The accepted form keeps text-inverse only as a fallback:
+A rule whose ground is the `primary` preset (alone, or as the fallback of a setting's variable) must take its
+`color` from `primary-text`, the palette's slot for text on `primary`. `text-inverse` (text on the dark text colour),
+`surface` (the page ground) and a literal white are each right on some palettes and unreadable on others: a cream
+page ground on a light yellow brand colour measures 1.3:1. The accepted form keeps another colour only as the fallback:
     color: var(--wp--preset--color--primary-text, var(--wp--preset--color--text-inverse, #fff));
 
-Scans every block stylesheet (style.css / style.scss) and assets/css. Flat rules only
-(a SCSS nested rule is read as its own block, which is enough for these files).
+Not judged: a tint (`color-mix`), a gradient, text in the `primary` colour itself or that inherits, and a rule that
+sets no `color`. Scans every stylesheet of the blocks, the plugin's assets/css and the theme's assets/css. Flat rules
+only (a SCSS nested rule is read as its own block, which is enough for these files).
 
 Usage:
     python scripts/check-text-on-primary.py           # report
@@ -24,16 +24,33 @@ import re
 import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-PRIMARY_GROUND = re.compile(r'background(?:-color)?\s*:\s*var\(\s*--wp--preset--color--primary\s*[,)]')
-BARE_INVERSE = re.compile(r'(?<![\w-])color\s*:\s*var\(\s*--wp--preset--color--text-inverse\b')
+THEME_CSS = os.path.join(ROOT, '..', '..', 'theme', 'sgs-theme', 'assets', 'css')
+PRIMARY = r'--wp--preset--color--primary(?![\w-])'
+GROUND = re.compile(r'(?<![\w-])background(?:-color)?\s*:\s*([^;]*)')
+COLOUR = re.compile(r'(?<![\w-])color\s*:\s*([^;]*)')
+KEYWORD = re.compile(r'^(?:inherit|unset|initial|revert|currentcolor|transparent)\b', re.I)
+COMMENT = re.compile(r'/\*.*?\*/', re.S)
 RULE = re.compile(r'([^{}]+)\{([^{}]*)\}')
 
 
+def on_primary(value):
+    return bool(re.search(PRIMARY, value)) and 'color-mix' not in value and 'gradient' not in value
+
+
+def wrong_text(value):
+    """The first palette colour in the chain is the one that paints, so it has to be primary-text."""
+    first = re.search(r'--wp--preset--color--([\w-]+)', value)
+    if first:
+        return first.group(1) not in ('primary-text', 'primary')
+    return not KEYWORD.match(value.strip())
+
+
 def findings_in(text):
+    text = COMMENT.sub(lambda m: '\n' * m.group().count('\n'), text)
     out = []
     for m in RULE.finditer(text):
-        body = m.group(2)
-        if PRIMARY_GROUND.search(body) and BARE_INVERSE.search(body):
+        grounds, colours = GROUND.findall(m.group(2)), COLOUR.findall(m.group(2))
+        if grounds and colours and on_primary(grounds[-1]) and wrong_text(colours[-1]):
             selector = m.group(1).strip().splitlines()[-1].strip()
             line = text.count('\n', 0, m.start(2)) + 1
             out.append((line, selector))
@@ -42,9 +59,10 @@ def findings_in(text):
 
 def scan():
     files = sorted(
-        glob.glob(os.path.join(ROOT, 'src', 'blocks', '*', 'style.css'))
-        + glob.glob(os.path.join(ROOT, 'src', 'blocks', '*', 'style.scss'))
-        + glob.glob(os.path.join(ROOT, 'assets', 'css', '*.css'))
+        glob.glob(os.path.join(ROOT, 'src', '**', '*.css'), recursive=True)
+        + glob.glob(os.path.join(ROOT, 'src', '**', '*.scss'), recursive=True)
+        + glob.glob(os.path.join(ROOT, 'assets', 'css', '**', '*.css'), recursive=True)
+        + glob.glob(os.path.join(THEME_CSS, '**', '*.css'), recursive=True)
     )
     results = []
     for f in files:
@@ -55,12 +73,32 @@ def scan():
 
 
 def self_test():
-    bad = '.x{background:var(--wp--preset--color--primary);color:var(--wp--preset--color--text-inverse,#fff);}'
-    good = '.x{background:var(--wp--preset--color--primary);color:var(--wp--preset--color--primary-text,var(--wp--preset--color--text-inverse,#fff));}'
-    other = '.x{background:var(--wp--preset--color--surface);color:var(--wp--preset--color--text-inverse);}'
-    ok = len(findings_in(bad)) == 1 and not findings_in(good) and not findings_in(other)
-    print('self-test', 'PASS' if ok else 'FAIL')
-    return 0 if ok else 1
+    ground = 'background:var(--wp--preset--color--primary);'
+    text = 'var(--wp--preset--color--primary-text,var(--wp--preset--color--text-inverse,#fff))'
+    wrong = [
+        ground + 'color:var(--wp--preset--color--text-inverse,#fff);',
+        'background-color:var(--wp--preset--color--primary, #0a7ea8);color:var(--wp--preset--color--surface, #fff) !important;',
+        ground + 'color:#fff;',
+        ground + 'color:var(--wp--preset--color--text, var(--wp--preset--color--primary-text));',
+        'background:var(--sgs-x-bg, var(--wp--preset--color--primary));color:var(--sgs-x-fg, var(--wp--preset--color--text-inverse));',
+    ]
+    right = [
+        ground + 'color:' + text + ';',
+        ground + 'border-color:#fff;',
+        ground + 'color:inherit;',
+        'background:color-mix(in srgb, var(--wp--preset--color--primary) 8%, transparent);color:var(--wp--preset--color--text);',
+        'background:var(--wp--preset--color--surface);color:var(--wp--preset--color--text-inverse);',
+        'background:var(--wp--preset--color--primary-dark);color:#fff;',
+    ]
+    bad = [b for b in wrong if len(findings_in('.x{' + b + '}')) != 1] + [g for g in right if findings_in('.x{' + g + '}')]
+    for b in bad:
+        print('  misjudged:', b)
+    # A scan that no longer reaches the theme would pass on nothing.
+    if not glob.glob(os.path.join(THEME_CSS, '*.css')):
+        bad.append('theme')
+        print('  the theme stylesheets were not found')
+    print('self-test', 'FAIL' if bad else 'PASS')
+    return 1 if bad else 0
 
 
 def main():
