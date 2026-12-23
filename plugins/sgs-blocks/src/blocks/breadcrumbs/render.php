@@ -469,11 +469,15 @@ if ( is_singular() ) {
 		// Product category + brand (product pages only, opt-in via $product_page_crumbs; 'none' adds neither). Each is
 		// the product's term furthest down its tree, after the terms above it. A product with no term adds nothing.
 		if ( 'product' === $post->post_type && 'none' !== $product_page_crumbs ) {
-			foreach ( array( 'product_cat' => 'category', 'product_brand' => 'brand' ) as $taxonomy => $wanted ) {
-				if ( ! in_array( $product_page_crumbs, array( $wanted, 'both' ), true ) || ! taxonomy_exists( $taxonomy ) ) {
+			$crumb_taxonomies = array(
+				'product_cat'   => 'category',
+				'product_brand' => 'brand',
+			);
+			foreach ( $crumb_taxonomies as $crumb_taxonomy => $wanted ) {
+				if ( ! in_array( $product_page_crumbs, array( $wanted, 'both' ), true ) || ! taxonomy_exists( $crumb_taxonomy ) ) {
 					continue;
 				}
-				$product_terms = get_the_terms( $post->ID, $taxonomy );
+				$product_terms = get_the_terms( $post->ID, $crumb_taxonomy );
 				if ( $product_terms && ! is_wp_error( $product_terms ) ) {
 					$crumbs = array_merge( $crumbs, \SGS\Blocks\Page_Breadcrumbs::post_term_crumbs( $product_terms ) );
 				}
@@ -502,8 +506,8 @@ if ( is_singular() ) {
 } elseif ( ( is_category() || is_tag() || is_tax() ) && ! empty( get_queried_object()->taxonomy ) ) {
 	// A category, tag, brand or attribute page: the listing its content belongs to (the shop or the posts page), the
 	// terms above this one, then this term.
-	$term          = get_queried_object();
-	$term_taxonomy = get_taxonomy( $term->taxonomy );
+	$page_term     = get_queried_object();
+	$term_taxonomy = get_taxonomy( $page_term->taxonomy );
 	$term_types    = $term_taxonomy ? (array) $term_taxonomy->object_type : array();
 	$term_type     = (string) reset( $term_types );
 	foreach ( array( 'product', 'post' ) as $known_type ) {
@@ -519,7 +523,7 @@ if ( is_singular() ) {
 		}
 	}
 	if ( $show_term_crumb ) {
-		$crumbs = array_merge( $crumbs, \SGS\Blocks\Page_Breadcrumbs::parent_term_crumbs( $term ) );
+		$crumbs = array_merge( $crumbs, \SGS\Blocks\Page_Breadcrumbs::parent_term_crumbs( $page_term ) );
 	}
 	if ( ! empty( $attributes['hideListPageCrumb'] ) ) {
 		$last_is_current = false;
