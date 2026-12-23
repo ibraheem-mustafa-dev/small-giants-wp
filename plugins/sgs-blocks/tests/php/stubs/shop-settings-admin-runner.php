@@ -2,7 +2,8 @@
 /**
  * Test scaffolding: runs SGS > Shop settings, Shop wording and Add-on prices against recording WordPress doubles in a
  * fresh process and prints what they did as JSON. State: the SGS_T_STATE environment variable (JSON: `can` bool,
- * `option` value of sgs_shop_hide_zero_decimals, `scenario` name). Nothing here is shipped.
+ * `option` value of sgs_shop_hide_zero_decimals, `lines` value of sgs_shop_separate_bag_lines, `scenario` name). Nothing here
+ * is shipped.
  *
  * @package SGS\Blocks\Tests
  */
@@ -12,7 +13,7 @@
 define( 'ABSPATH', __DIR__ . '/' );
 
 $GLOBALS['sgs_t'] = json_decode( (string) getenv( 'SGS_T_STATE' ), true ) ?: array();
-$GLOBALS['sgs_t'] += array( 'can' => true, 'option' => false, 'scenario' => 'register' );
+$GLOBALS['sgs_t'] += array( 'can' => true, 'option' => false, 'lines' => false, 'scenario' => 'register' );
 $GLOBALS['sgs_t_log'] = array( 'actions' => array(), 'filters' => array(), 'submenus' => array(), 'settings' => array(), 'fields' => array(), 'died' => null );
 
 class Sgs_T_Die extends RuntimeException {}
@@ -29,7 +30,10 @@ function register_setting( $group, $option, $args = array() ) {
 function settings_fields( $group ) { $GLOBALS['sgs_t_log']['fields'][] = $group; echo '<input type="hidden" name="option_page" value="' . $group . '" /><!--nonce:' . $group . '-options-->'; }
 function submit_button() { echo '<p class="submit">submit</p>'; }
 function current_user_can( $cap ) { $GLOBALS['sgs_t_log']['cap_asked'][] = $cap; return (bool) $GLOBALS['sgs_t']['can']; }
-function get_option( $name, $default = false ) { return 'sgs_shop_hide_zero_decimals' === $name ? $GLOBALS['sgs_t']['option'] : $default; }
+function get_option( $name, $default = false ) { return array( 'sgs_shop_hide_zero_decimals' => $GLOBALS['sgs_t']['option'], 'sgs_shop_separate_bag_lines' => $GLOBALS['sgs_t']['lines'] )[ $name ] ?? $default; }
+function wp_generate_uuid4() { static $n = 0; return 'uuid-' . ( ++$n ); }
+// Product 7 is sold one per order; 0 is no product.
+function wc_get_product( $id ) { return $id ? new class( $id ) { public function __construct( private int $id ) {} public function is_sold_individually(): bool { return 7 === $this->id; } } : false; }
 function wp_die( $message = '', $title = '', $args = array() ) { $GLOBALS['sgs_t_log']['died'] = array( 'message' => (string) $message, 'response' => $args['response'] ?? null ); throw new Sgs_T_Die(); }
 function apply_filters( $tag, $value ) {
 	foreach ( $GLOBALS['sgs_t_log']['filters'] as $f ) {
@@ -101,6 +105,22 @@ switch ( $GLOBALS['sgs_t']['scenario'] ) {
 			'wcTrim'    => apply_filters( 'woocommerce_price_trim_zeros', false ),
 			'bodyClass' => apply_filters( 'body_class', array() ),
 			'saving'    => apply_filters( 'sgs_saving_trim_zeros', false ),
+		);
+		break;
+	case 'lines':
+		Shop_Settings_Admin::register();
+		$tags = array_column( $GLOBALS['sgs_t_log']['filters'], 1, 0 );
+		$add  = $tags['woocommerce_add_cart_item_data'];
+		$item = static fn( int $p, int $v ) => new class( $p, $v ) { public function __construct( private int $p, private int $v ) {} public function get_product_id(): int { return $this->p; } public function get_variation_id(): int { return $this->v; } };
+		$again = $tags['woocommerce_order_again_cart_item_data'];
+		$out  = array(
+			'first'   => $add( array( 'sgs_picks' => 'a' ), 5, 0 ),
+			'second'  => $add( array( 'sgs_picks' => 'a' ), 5, 0 ),
+			'single'  => $add( array(), 7, 0 ),
+			'singleV' => $add( array(), 5, 7 ),
+			'again1'  => $again( array(), $item( 5, 6 ) ),
+			'again2'  => $again( array(), $item( 5, 6 ) ),
+			'again7'  => $again( array(), $item( 7, 0 ) ),
 		);
 		break;
 	case 'filters':

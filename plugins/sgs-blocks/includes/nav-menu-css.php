@@ -726,6 +726,11 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 	 * not bubble). Always key keyboard on `ul.{bem}__submenu` — the ONE
 	 * class present in both forks. `.{bem}__submenu-wrap` exists bar-only.
 	 *
+	 * A mega item (`.{bem}__mega`) holds the parts that belong to the whole item,
+	 * its border and its background, the same way while the pointer or the
+	 * keyboard is in its panel. Its words stay on their own hover: a design whose
+	 * words hold while the panel is open sets `itemColourOpen`.
+	 *
 	 * ⚠ Declarations are the SAME as the existing item hover rules — reuse their
 	 * output, never hand-copy a duplicate that can drift.
 	 */
@@ -797,6 +802,17 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 			$css .= sgs_hover_guarded_rule( $bar_mouse_sel . '::before', $bg_decl_str );
 		}
 
+		// Mouse and keyboard halves, a mega item: border and background only.
+		$mega_mouse_sel    = $uid_sel . ' .' . $bem_root . '__mega:hover > .' . $bem_root . '__link';
+		$mega_keyboard_sel = $uid_sel . ' .' . $bem_root . '__mega:is( :has( [data-sgs-mega-panel] :focus-visible ), [data-sgs-nav-has-focus] ) > .' . $bem_root . '__link';
+		$mega_border_decl  = $item_hover_decls['border'] ?? '';
+		if ( '' !== $mega_border_decl ) {
+			$css .= sgs_hover_guarded_rule( $mega_mouse_sel, $mega_border_decl ) . $mega_keyboard_sel . '{' . $mega_border_decl . ';}';
+		}
+		if ( '' !== $bg_decl_str ) {
+			$css .= sgs_hover_guarded_rule( $mega_mouse_sel . '::before', $bg_decl_str ) . $mega_keyboard_sel . '::before{' . $bg_decl_str . ';}';
+		}
+
 		// Mouse half — drawer fork.
 		$drawer_mouse_sel = $uid_sel . ' .' . $bem_root . '__accordion-row:hover > .' . $bem_root . '__link';
 		if ( '' !== $link_decl_str ) {
@@ -844,8 +860,8 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 
 		foreach ( $item_border_hover as $tier => $decl ) {
 			$css .= SGS_Breakpoints::media( $tier ) . '{'
-				. sgs_hover_guarded_rule( $bar_mouse_sel . ',' . $bar_mouse_caret_sel . ',' . $drawer_mouse_sel, $decl )
-				. $bar_keyboard_sel . ',' . $bar_keyboard_caret_sel . ',' . $drawer_keyboard_sel . '{' . $decl . ';}}';
+				. sgs_hover_guarded_rule( $bar_mouse_sel . ',' . $bar_mouse_caret_sel . ',' . $drawer_mouse_sel . ',' . $mega_mouse_sel, $decl )
+				. $bar_keyboard_sel . ',' . $bar_keyboard_caret_sel . ',' . $drawer_keyboard_sel . ',' . $mega_keyboard_sel . '{' . $decl . ';}}';
 		}
 	}
 

@@ -2,12 +2,14 @@
 /**
  * SGS > Shop settings: the shop-wide choices that belong to no single block.
  *
- * One checkbox today:
+ * The checkboxes, each off by default:
  *
  * - `sgs_shop_hide_zero_decimals`: drop ".00" from whole-pound prices and savings on the shop's own pages
  *   ("£139", "Save £32"; £59.50 keeps its pennies, and emails, checkout and order views always show them). The
  *   option answers the plugin's `sgs_price_trim_zeros` and `sgs_saving_trim_zeros` filters
  *   (`includes/price-trim-zeros.php`, `includes/product-rrp.php`), so every price the shop draws follows it.
+ * - `sgs_shop_separate_bag_lines`: each add to the bag makes a line of its own, where WooCommerce raises the quantity
+ *   of a matching line. For a shop whose items are finished one by one (glasses that each take a prescription).
  *
  * The page sits in the SGS menu beside Shop wording (`includes/cart-line-summary/`) and Add-on prices
  * (`includes/addon-price-list/`), so every SGS shop admin page is in one place. WooCommerce shop managers
@@ -37,8 +39,14 @@ final class Shop_Settings_Admin {
 	/** The option behind the whole-pound prices checkbox. */
 	const OPTION_HIDE_ZERO = 'sgs_shop_hide_zero_decimals';
 
+	/** The option behind the separate bag lines checkbox. */
+	const OPTION_SEPARATE_LINES = 'sgs_shop_separate_bag_lines';
+
+	/** Cart item data key that keeps a line apart: WooCommerce matches lines on their data, so a unique value never matches. */
+	const LINE_KEY = 'sgs_separate_line';
+
 	/**
-	 * Wire the menu page, the setting and the two filters that read it. The filters run on the front end too, so
+	 * Wire the menu page, the settings and the filters that read them. The filters run on the front end too, so
 	 * this is called on every request.
 	 *
 	 * @return void
@@ -49,6 +57,8 @@ final class Shop_Settings_Admin {
 		\add_filter( 'option_page_capability_' . self::GROUP_KEY, array( __CLASS__, 'settings_capability' ) );
 		\add_filter( 'sgs_price_trim_zeros', array( __CLASS__, 'hide_zero_decimals' ) );
 		\add_filter( 'sgs_saving_trim_zeros', array( __CLASS__, 'hide_zero_decimals' ) );
+		\add_filter( 'woocommerce_add_cart_item_data', array( __CLASS__, 'separate_added_line' ), 20, 3 );
+		\add_filter( 'woocommerce_order_again_cart_item_data', array( __CLASS__, 'separate_reordered_line' ), 20, 2 );
 	}
 
 	/**
@@ -68,20 +78,22 @@ final class Shop_Settings_Admin {
 	}
 
 	/**
-	 * Register the option with its sanitiser.
+	 * Register each option with its sanitiser.
 	 *
 	 * @return void
 	 */
 	public static function register_settings(): void {
-		\register_setting(
-			self::GROUP_KEY,
-			self::OPTION_HIDE_ZERO,
-			array(
-				'type'              => 'string',
-				'default'           => '',
-				'sanitize_callback' => array( __CLASS__, 'sanitise_flag' ),
-			)
-		);
+		foreach ( array( self::OPTION_HIDE_ZERO, self::OPTION_SEPARATE_LINES ) as $option ) {
+			\register_setting(
+				self::GROUP_KEY,
+				$option,
+				array(
+					'type'              => 'string',
+					'default'           => '',
+					'sanitize_callback' => array( __CLASS__, 'sanitise_flag' ),
+				)
+			);
+		}
 	}
 
 	/**
@@ -114,6 +126,77 @@ final class Shop_Settings_Admin {
 	}
 
 	/**
+	 * Whether every add to the bag makes a line of its own.
+	 *
+	 * @return bool
+	 */
+	public static function separate_bag_lines(): bool {
+		return (bool) \get_option( self::OPTION_SEPARATE_LINES, false );
+	}
+
+	/**
+	 * Give an added item a line of its own.
+	 *
+	 * @param mixed $data         Cart item data.
+	 * @param int   $product_id   Product id.
+	 * @param int   $variation_id Variation id, 0 for none.
+	 * @return array<string,mixed>
+	 */
+	public static function separate_added_line( $data, $product_id, $variation_id = 0 ): array {
+		return self::with_line_key( (array) $data, (int) ( $variation_id ? $variation_id : $product_id ) );
+	}
+
+	/**
+	 * Give each line of a repeated order a line of its own: WooCommerce keys the new bag by the item's data, so two
+	 * matching lines would otherwise leave one.
+	 *
+	 * @param mixed  $data Cart item data.
+	 * @param object $item The order's product line.
+	 * @return array<string,mixed>
+	 */
+	public static function separate_reordered_line( $data, $item ): array {
+		$variation_id = (int) $item->get_variation_id();
+		return self::with_line_key( (array) $data, $variation_id ? $variation_id : (int) $item->get_product_id() );
+	}
+
+	/**
+	 * The data with a unique line key while the switch is on. A product sold one per order keeps WooCommerce's own
+	 * match, which is what refuses a second one.
+	 *
+	 * @param array<string,mixed> $data       Cart item data.
+	 * @param int                 $product_id The product or variation being added.
+	 * @return array<string,mixed>
+	 */
+	private static function with_line_key( array $data, int $product_id ): array {
+		if ( ! self::separate_bag_lines() ) {
+			return $data;
+		}
+		$product = \wc_get_product( $product_id );
+		if ( $product && ! $product->is_sold_individually() ) {
+			$data[ self::LINE_KEY ] = \wp_generate_uuid4();
+		}
+		return $data;
+	}
+
+	/**
+	 * Print one checkbox row.
+	 *
+	 * @param string $option  Option name.
+	 * @param string $heading Row heading.
+	 * @param string $label   Checkbox label.
+	 * @param string $help    Help text under it.
+	 * @param bool   $checked Whether it is on.
+	 * @return void
+	 */
+	private static function checkbox_row( string $option, string $heading, string $label, string $help, bool $checked ): void {
+		$id = \str_replace( '_', '-', $option );
+		echo '<tr><th scope="row">' . \esc_html( $heading ) . '</th><td>';
+		echo '<label for="' . \esc_attr( $id ) . '"><input type="checkbox" id="' . \esc_attr( $id ) . '" name="' . \esc_attr( $option ) . '" value="1" aria-describedby="' . \esc_attr( $id ) . '-help"' . ( $checked ? ' checked' : '' ) . ' /> ';
+		echo \esc_html( $label ) . '</label>';
+		echo '<p class="description" id="' . \esc_attr( $id ) . '-help">' . \esc_html( $help ) . '</p></td></tr>';
+	}
+
+	/**
 	 * Print the settings page.
 	 *
 	 * @return void
@@ -126,12 +209,22 @@ final class Shop_Settings_Admin {
 		echo '<div class="wrap"><h1>' . \esc_html__( 'Shop settings', 'sgs-blocks' ) . '</h1>';
 		echo '<form method="post" action="options.php">';
 		\settings_fields( self::GROUP_KEY );
-		echo '<table class="form-table" role="presentation"><tr>';
-		echo '<th scope="row">' . \esc_html__( 'Prices', 'sgs-blocks' ) . '</th><td>';
-		echo '<label for="sgs-shop-hide-zero-decimals"><input type="checkbox" id="sgs-shop-hide-zero-decimals" name="' . \esc_attr( self::OPTION_HIDE_ZERO ) . '" value="1" aria-describedby="sgs-shop-hide-zero-decimals-help"' . ( self::hide_zero_decimals() ? ' checked' : '' ) . ' /> ';
-		echo \esc_html__( 'Hide ".00" on whole-pound prices and savings across the shop', 'sgs-blocks' ) . '</label>';
-		echo '<p class="description" id="sgs-shop-hide-zero-decimals-help">' . \esc_html__( 'Shows "£139" and "Save £32" instead of "£139.00" and "Save £32.00". A price with pennies keeps them (£59.50), and emails, checkout and order views always show them.', 'sgs-blocks' ) . '</p>';
-		echo '</td></tr></table>';
+		echo '<table class="form-table" role="presentation">';
+		self::checkbox_row(
+			self::OPTION_HIDE_ZERO,
+			\__( 'Prices', 'sgs-blocks' ),
+			\__( 'Hide ".00" on whole-pound prices and savings across the shop', 'sgs-blocks' ),
+			\__( 'Shows "£139" and "Save £32" instead of "£139.00" and "Save £32.00". A price with pennies keeps them (£59.50), and emails, checkout and order views always show them.', 'sgs-blocks' ),
+			self::hide_zero_decimals()
+		);
+		self::checkbox_row(
+			self::OPTION_SEPARATE_LINES,
+			\__( 'Bag', 'sgs-blocks' ),
+			\__( 'Give every item added to the bag its own line', 'sgs-blocks' ),
+			\__( 'Adding the same item twice shows two lines instead of one line with a quantity of 2, so each one can have its own details, such as a prescription.', 'sgs-blocks' ),
+			self::separate_bag_lines()
+		);
+		echo '</table>';
 		\submit_button();
 		echo '</form></div>';
 	}

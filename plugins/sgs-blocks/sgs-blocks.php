@@ -348,7 +348,7 @@ Sitemap_View::register();
 require_once SGS_BLOCKS_PATH . 'includes/class-product-page-schema.php';
 Product_Page_Schema::register();
 
-// SGS > Shop settings: the shop-wide whole-pound prices checkbox, and the `sgs_price_trim_zeros` / `sgs_saving_trim_zeros` filters that read it.
+// SGS > Shop settings: the shop-wide whole-pound prices and separate bag lines checkboxes, and the price and cart filters that read them.
 require_once SGS_BLOCKS_PATH . 'includes/class-shop-settings-admin.php';
 Shop_Settings_Admin::register();
 

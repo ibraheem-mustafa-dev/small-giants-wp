@@ -1,7 +1,8 @@
 <?php
 /**
  * Tests: SGS > Shop settings registers under the SGS menu, saves and sanitises `sgs_shop_hide_zero_decimals`, refuses
- * without the capability, and the price filters read the option; Shop wording and Add-on prices sit in the SGS menu too.
+ * without the capability, and the price filters read the option; `sgs_shop_separate_bag_lines` gives each added or
+ * re-ordered item its own bag line; Shop wording and Add-on prices sit in the SGS menu too.
  *
  * Runs the real classes against recording WordPress doubles in a fresh process (tests/php/stubs/shop-settings-admin-runner.php),
  * so no other test's function stubs can change what is recorded. The save itself is WordPress's own `options.php`: it
@@ -66,10 +67,9 @@ final class ShopSettingsAdminTest extends TestCase {
 
 	public function test_the_option_is_registered_with_its_sanitiser_and_the_group_demands_manage_woocommerce(): void {
 		$r = $this->run_scenario( 'register' );
-		$this->assertCount( 1, $r['settings'] );
-		$this->assertSame( 'sgs_shop_settings', $r['settings'][0]['group'] );
-		$this->assertSame( 'sgs_shop_hide_zero_decimals', $r['settings'][0]['option'] );
-		$this->assertSame( 'sanitise_flag', $r['settings'][0]['sanitize'] );
+		$this->assertSame( array( 'sgs_shop_hide_zero_decimals', 'sgs_shop_separate_bag_lines' ), array_column( $r['settings'], 'option' ) );
+		$this->assertSame( array( 'sgs_shop_settings' ), array_unique( array_column( $r['settings'], 'group' ) ) );
+		$this->assertSame( array( 'sanitise_flag' ), array_unique( array_column( $r['settings'], 'sanitize' ) ) );
 		// options.php checks this capability before it saves the group (WordPress asks manage_options otherwise).
 		$this->assertContains( 'option_page_capability_sgs_shop_settings', $r['out']['hookTags'] );
 		$this->assertSame( 'manage_woocommerce', $r['out']['capFilter'] );
@@ -127,6 +127,26 @@ final class ShopSettingsAdminTest extends TestCase {
 		$this->assertFalse( $off['wcTrim'] );
 		$this->assertSame( array(), $off['bodyClass'] );
 		$this->assertFalse( $off['saving'] );
+	}
+
+	public function test_the_separate_lines_checkbox_shows_its_own_stored_value(): void {
+		$html = $this->run_scenario( 'page', array( 'can' => true, 'option' => '', 'lines' => '1' ) )['out']['html'];
+		$this->assertMatchesRegularExpression( '/name="sgs_shop_separate_bag_lines" value="1"[^>]* checked/', $html );
+		$this->assertDoesNotMatchRegularExpression( '/name="sgs_shop_hide_zero_decimals"[^>]* checked/', $html );
+	}
+
+	public function test_each_add_and_each_reordered_line_is_its_own_line_only_when_the_switch_is_on(): void {
+		$off = $this->run_scenario( 'lines' )['out'];
+		$this->assertSame( array( 'sgs_picks' => 'a' ), $off['first'], 'off by default: WooCommerce merges matching items' );
+		$this->assertSame( array(), $off['again1'] );
+
+		$on = $this->run_scenario( 'lines', array( 'lines' => '1' ) )['out'];
+		$this->assertSame( 'a', $on['first']['sgs_picks'], 'the item keeps its own data' );
+		$this->assertNotSame( $on['first'], $on['second'], 'the same item added twice never matches' );
+		$this->assertNotSame( $on['again1'], $on['again2'], 'two matching lines of a repeated order both survive' );
+		foreach ( array( 'single', 'singleV', 'again7' ) as $one ) {
+			$this->assertSame( array(), $on[ $one ], 'a product sold one per order keeps the match that refuses a second one' );
+		}
 	}
 
 	public function test_no_theme_mod_reader_or_customizer_registration_is_left_for_the_setting(): void {
