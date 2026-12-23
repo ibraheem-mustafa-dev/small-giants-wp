@@ -139,13 +139,13 @@
 	},
 	{
 		"file": "lib/site-build-checkout-content.mjs",
-		"find": "AMOUNT_IN.test( rendered( n ) ) || live( n.text ) ? ( payLater = true ) : summaryNotes.unshift( noteOf( n ) );",
+		"find": "AMOUNT_IN.test( rendered( n ) ) || live( n.text ) ? ( payLater = true, payLaterKey = n.key ) : summaryNotes.unshift( noteOf( n ) );",
 		"replace": "summaryNotes.unshift( noteOf( n ) );",
 		"why": "the instalment line becomes a plain note"
 	},
 	{
 		"file": "lib/site-build-checkout-content.mjs",
-		"find": "AMOUNT_IN.test( rendered( n ) ) || live( n.text ) ? ( payLater = true ) : summaryNotes.unshift( noteOf( n ) );",
+		"find": "AMOUNT_IN.test( rendered( n ) ) || live( n.text ) ? ( payLater = true, payLaterKey = n.key ) : summaryNotes.unshift( noteOf( n ) );",
 		"replace": "payLater = true;",
 		"why": "every closing line is read as an instalment line"
 	},

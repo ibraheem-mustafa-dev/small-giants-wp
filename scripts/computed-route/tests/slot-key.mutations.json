@@ -3,5 +3,5 @@
 	{"file": "lib/resolve.mjs", "find": "const key = Object.hasOwn( elements, slot ?? '' ) ? slot ?? '' : Object.keys( elements )", "replace": "const key = Object.keys( elements )", "why": "the all-width reader takes the first child of the shape"},
 	{"file": "lib/fill-prop.mjs", "find": "export function calibratedContext( cal, slot, width ) {\n\tconst key = keyOfSlot( cal?.elements, slot );", "replace": "export function calibratedContext( cal, slot, width ) {\n\tconst key = Object.keys( cal?.elements || {} ).find( ( k ) => LOOSE( k ) === LOOSE( slot ) );", "why": "one reader goes back to the loosened path"},
 	{"file": "lib/part-look-resolve.mjs", "find": "? { ...entry, state: null } : entry;", "replace": "? entry : entry;", "why": "the sidebar's width is a state the draft never shows"},
-	{"file": "lib/part-look-resolve.mjs", "find": "return name && (", "replace": "return name || (", "why": "any class is taken as resting"}
+	{"file": "lib/part-look-resolve.mjs", "find": "const carried = !! name && steps.some(", "replace": "const carried = !! name || steps.some(", "why": "any class is taken as resting"}
 ]

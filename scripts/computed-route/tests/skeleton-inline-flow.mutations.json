@@ -169,8 +169,8 @@
 	},
 	{
 		"file": "lib/skeleton-inline-flow.mjs",
-		"find": "\tflush();\n\tconst n",
-		"replace": "\tconst n",
+		"find": "\tflush();\n\tconst built",
+		"replace": "\tconst built",
 		"why": "the last blocks are dropped"
 	},
 	{
