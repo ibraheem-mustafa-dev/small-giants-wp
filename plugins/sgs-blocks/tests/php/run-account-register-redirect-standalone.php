@@ -307,6 +307,30 @@ foreach ( array( '/sign-in/', 'https://example.test/sign-in/', 'https://example.
 }
 ok( true === RD::same_path( '/sign-in/', 'https://example.test/sign-in/?sgs-login=1' ) && false === RD::same_path( '/sign-in-two/', '/sign-in/?a=1' ), '15 same_path compares paths only' );
 ok( 'https://example.test/sign-in/?sgs-login=1&redirect_to=' . rawurlencode( 'https://example.test/checkout/' ) === RD::decide_signed_out( array( 'redirect_to' => '/checkout/' ) + $sq ), '15 sign-in address with a query: another page is carried' );
+// 16: following the redirect must stop. The sign-in address is a page plus a query, on the account page itself or elsewhere.
+$chain = static function ( string $start, string $sign_in ): array {
+	$url  = $start;
+	$back = '';
+	$hops = array();
+	for ( $i = 0; $i < 5; $i++ ) {
+		$next = RD::decide_signed_out( array( 'logged_in' => false, 'method' => 'GET', 'request_url' => $url, 'sign_in_url' => $sign_in, 'redirect_to' => $back, 'has_endpoint' => false ) );
+		if ( null === $next ) {
+			break;
+		}
+		$hops[] = $next;
+		$url    = $next;
+		parse_str( (string) parse_url( $next, PHP_URL_QUERY ), $query );
+		$back = (string) ( $query['redirect_to'] ?? '' );
+	}
+	return $hops;
+};
+ok( 1 === count( $chain( '/my-account/', '/my-account/?sgs-login=1' ) ), '16 sign-in on the account page itself: one redirect, then it stays' );
+ok( 1 === count( $chain( '/members/', 'https://example.test/sign-in/?a=1' ) ), '16 sign-in on another page with a query: one redirect' );
+ok( 0 === count( $chain( '/my-account/?sgs-login=1&mode=register', '/my-account/?sgs-login=1' ) ), '16 a further parameter (the register tab) stays on the sign-in page' );
+ok( 0 === count( $chain( '/sign-in/?utm_source=mail&b=2&a=1', '/sign-in/?a=1&b=2' ) ), '16 the same parameters in another order, with tracking added' );
+ok( 1 === count( $chain( '/my-account/?sgs-login=0', '/my-account/?sgs-login=1' ) ), '16 a different value is not the sign-in page: one redirect' );
+ok( 1 === count( $chain( '/members/', '/sign-in/?redirect_to=%2Fshop%2F' ) ), '16 a sign-in address that already names a redirect_to: one redirect' );
+ok( false === RD::same_page( '/my-account/', '/my-account/?sgs-login=1' ) && false === RD::same_page( '/?page_id=7', '/?page_id=5' ), '16 a missing or different parameter is another page' );
 // The raw request value: only a plain, same-site string survives (esc_url_raw, then wp_validate_redirect).
 ok( '' === RD::incoming_redirect_to( null ), '15 incoming_redirect_to: missing' );
 ok( '' === RD::incoming_redirect_to( array( 'https://example.test/x' ) ), '15 incoming_redirect_to: an array in the query (redirect_to[]=) is ignored' );

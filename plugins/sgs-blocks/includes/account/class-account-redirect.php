@@ -58,19 +58,30 @@ final class Account_Redirect {
 	}
 
 	/**
-	 * Whether two addresses are the same page. A destination without a query matches the page with any query.
+	 * Whether a request is on a destination's page: the same path, carrying every query parameter the destination names
+	 * with the same value. Further parameters (tracking, a tab, the ones the redirect itself adds) are still that page, so
+	 * following a redirect to a destination always ends there. `redirect_to` and `password-reset` are never compared:
+	 * the signed-out redirect writes them.
 	 *
 	 * @param string $request     The address that was requested or came from.
 	 * @param string $destination The address it is compared with.
 	 * @return bool
 	 */
 	public static function same_page( string $request, string $destination ): bool {
-		$a = self::normalise( $request );
-		$b = self::normalise( $destination );
-		if ( false === strpos( $b, '?' ) ) {
-			$a = (string) strtok( $a, '?' );
+		if ( ! self::same_path( $request, $destination ) ) {
+			return false;
 		}
-		return $a === $b;
+		$wanted = array();
+		$got    = array();
+		parse_str( (string) \wp_parse_url( $destination, PHP_URL_QUERY ), $wanted );
+		parse_str( (string) \wp_parse_url( $request, PHP_URL_QUERY ), $got );
+		unset( $wanted['redirect_to'], $wanted['password-reset'] );
+		foreach ( $wanted as $name => $value ) {
+			if ( ! array_key_exists( $name, $got ) || $got[ $name ] !== $value ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**
