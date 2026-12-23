@@ -2986,5 +2986,23 @@
     "added_commit": null,
     "budget_ms": 1500,
     "order": 343
+  },
+  {
+    "id": "worker-pool-check",
+    "cmd": "python scripts/lib/worker_pool.py --check",
+    "tier": "fast",
+    "tier_reason": "A process pool whose workers outlive a killed parent hangs the gate runner for ever.",
+    "added_commit": null,
+    "budget_ms": 2000,
+    "order": 344
+  },
+  {
+    "id": "worker-pool-selftest",
+    "cmd": "python scripts/lib/worker_pool.py --self-test",
+    "tier": "fast",
+    "tier_reason": "Proves a killed pool owner leaves no worker holding its output, and that the check finds an unwatched pool.",
+    "added_commit": null,
+    "budget_ms": 10000,
+    "order": 345
   }
 ]
