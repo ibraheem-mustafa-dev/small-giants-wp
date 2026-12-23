@@ -135,7 +135,7 @@ export function withParentKeys( states, parent, own = new Set() ) {
 	}
 	const opens = openingKeys( parent, own );
 	const bound = ( k, v ) => widthBounds( { state_keys: { [ k ]: v } }, new Set( [ k ] ) ).length > 0;
-	const base = open.map( ( s ) => Object.fromEntries( Object.entries( s.state_keys || {} ).filter( ( [ k, v ] ) => opens.includes( k ) && ! isShut( v ) && ! bound( k, v ) ) ) ).find( ( b ) => Object.keys( b ).length ) ?? {};
+	const base = Object.fromEntries( Object.entries( open[ 0 ].state_keys ).filter( ( [ k, v ] ) => opens.includes( k ) && ! isShut( v ) && ! bound( k, v ) ) );
 	// A state whose own keys are all null is the row at rest whatever it is called ("collapsed"), never a way to open it.
 	const atRest = ( s ) => { const v = Object.values( s.state_keys || {} ); return v.length > 0 && v.every( ( x ) => null == x ); };
 	return ( states || [] ).filter( ( s ) => CLOSED.test( s.name || '' ) || ! atRest( s ) ).map( ( s ) => ( CLOSED.test( s.name || '' ) ? s : { ...s, state_keys: { ...base, ...( s.state_keys || {} ) } } ) );

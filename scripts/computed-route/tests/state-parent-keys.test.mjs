@@ -38,6 +38,11 @@ test( 'a width key the logic derives (a breakpoint name) is never inherited', ()
 	assert.deepEqual( open( drawer, header, keys ).keys, { nav: true } );
 } );
 
+test( 'only the parent\'s first open state is a precondition: a later state of the parent (the header once scrolled) is not laid under', () => {
+	const header = rec( 'S-03', 'header', { states: [ { name: 'top', state_keys: { scrolled: false } }, { name: 'scrolled', state_keys: { scrolled: true } } ] } );
+	assert.deepEqual( withParentKeys( [ { name: 'open', state_keys: { menuOpen: true } } ], header )[ 0 ].state_keys, { menuOpen: true } );
+} );
+
 test( 'the opposite case: a parent key that navigates to the page holding the child is still inherited', () => {
 	const account = rec( 'S-42', 'page', { states: [ { name: 'signed in', state_keys: { page: 'account', user: '{…}' } } ] } );
 	assert.deepEqual( withParentKeys( [ { name: 'orders', state_keys: { acc: 1 } } ], account )[ 0 ].state_keys, { page: 'account', user: '{…}', acc: 1 } );
