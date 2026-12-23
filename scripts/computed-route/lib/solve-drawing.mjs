@@ -12,7 +12,7 @@ import { settleReveals, settleAfter } from '../../parity/lib/devtools.mjs';
 import { judgeTrial, agreedVerdict, anchorTops, turnTrial } from './trial.mjs';
 import { isPhoneWidth, viewportOf } from './trial-run.mjs';
 import { measureInPage, scopeInPage, anchorInPage, restyleInPage, restyleUndoInPage, rulesPrintInPage } from './trial-page.mjs';
-import { drawingHeaders, carryDrawing, postOf, drawable, treeWrites, drawnLines, noiseOf, linesDiffer, stylePatch, failingTogether } from './drawing.mjs';
+import { drawingHeaders, carryDrawing, postOf, drawable, treeWrites, drawnLines, noiseOf, linesDiffer, stylePatch } from './drawing.mjs';
 import { guardRound } from './guard.mjs';
 import { regressedRows } from './solve-rows.mjs';
 import { refAncestors, nodeByRef, refOf } from './tree.mjs';
@@ -60,30 +60,35 @@ export async function drawnPage( url, writes ) {
 
 // The settings that each passed alone, judged together. judge( list ) is the verdict of the drawing of `list` loaded as a
 // page. When the set fails, each member not yet seen on a loaded page is first judged so alone (a CSS swap can pass what a
-// loaded page moves: a script sizes boxes at load); what still fails is halved to the members that fail only together, and
-// the one of them that moves boxes and gains least is dropped. Writes each drop into resultOf.
+// loaded page moves: a script sizes boxes at load) and dropped if it fails. A set that still fails drops nothing: each
+// member passed alone, a set is measured from another block's top than its members are, and the real save and the guard,
+// which read the whole page, decide. Writes each verdict into resultOf.
 export async function judgeTogether( cands, resultOf, judge, log ) {
 	const of = ( c ) => resultOf.get( settingName( c ) );
 	const kept = () => cands.filter( ( c ) => [ 'keep', 'no-box-change' ].includes( of( c ).verdict ) );
-	const fails = async ( list ) => 'reject' === ( await judge( list ) ).verdict;
-	let unseen = kept().filter( ( c ) => 'loaded' !== of( c ).seen );
-	while ( kept().length > 1 && await fails( kept() ) ) {
-		if ( unseen.length ) {
-			const verdicts = await atOnce( unseen, AT_ONCE, ( c ) => judge( [ c ] ) );
-			verdicts.forEach( ( v, i ) => {
-				Object.assign( of( unseen[ i ] ), v );
-				'reject' === v.verdict && log( `  drawing ${ unseen[ i ].ref } ${ unseen[ i ].attr }: reject (on its loaded page)` );
-			} );
-			unseen = [];
-			continue;
-		}
-		const set = await failingTogether( kept(), fails );
-		const movers = set.filter( ( c ) => ( of( c ).pairs || [] ).some( ( x ) => x.before !== x.after ) );
-		const worst = [ ...( movers.length ? movers : set ) ].sort( ( a, b ) => of( b ).delta - of( a ).delta )[ 0 ];
-		const others = set.filter( ( c ) => c !== worst ).map( ( c ) => `${ c.ref } ${ c.attr }` );
-		Object.assign( of( worst ), { verdict: 'reject', how: 'drawing, together', why: `passes alone, moves the page away together with ${ others.join( ', ' ) || 'the rest' }` } );
-		log( `  drawing ${ worst.ref } ${ worst.attr }: reject (${ of( worst ).why })` );
+	if ( kept().length < 2 ) {
+		return;
 	}
+	let set = await judge( kept() );
+	if ( 'reject' !== set.verdict ) {
+		return;
+	}
+	const unseen = kept().filter( ( c ) => 'loaded' !== of( c ).seen );
+	const alone = await atOnce( unseen, AT_ONCE, ( c ) => judge( [ c ] ) );
+	alone.forEach( ( v, i ) => {
+		Object.assign( of( unseen[ i ] ), v );
+		'reject' === v.verdict && log( `  drawing ${ unseen[ i ].ref } ${ unseen[ i ].attr }: reject (on its loaded page)` );
+	} );
+	if ( alone.some( ( v ) => 'reject' === v.verdict ) && kept().length > 1 ) {
+		set = await judge( kept() );
+	}
+	if ( 'reject' !== set.verdict || kept().length < 2 ) {
+		return;
+	}
+	const where = [ ...new Set( ( set.worse || [] ).map( ( x ) => `${ x.pair } at ${ x.width }px` ) ) ].slice( 0, 6 ).join( ', ' );
+	const why = `passes alone; the ${ kept().length } settings kept move the page away drawn together${ where ? ` (${ where })` : '' }: left to the real save and the guard`;
+	kept().forEach( ( c ) => Object.assign( of( c ), { why } ) );
+	log( `  drawing: the ${ kept().length } settings kept fail together${ where ? ` (${ where })` : '' }; none is dropped for it, the real save and the guard decide` );
 }
 
 // Opens the drawing for a surface, or says why it cannot be used: { off } | the drawing. walkerCfg is the walker config

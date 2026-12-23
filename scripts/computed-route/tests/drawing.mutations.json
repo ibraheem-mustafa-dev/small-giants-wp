@@ -4,8 +4,6 @@
 	{"file": "lib/drawing.mjs", "find": "writes.push( { post, ref, attr, value: attrs[ attr ] ?? null } );", "replace": "attrs[ attr ] !== undefined && writes.push( { post, ref, attr, value: attrs[ attr ] } );", "why": "an undone setting stays on the drawing"},
 	{"file": "lib/drawing.mjs", "find": "seen.set( uid, `sgs-${ name }-U${ count.set( name, ( count.get( name ) || 0 ) + 1 ).get( name ) }` ).get( uid )", "replace": "uid", "why": "two requests of one page never compare equal"},
 	{"file": "lib/drawing.mjs", "find": ".filter( ( l ) => ! noise.has( shape( l ) ) );", "replace": ";", "why": "a time on the page reads as a changed setting"},
-	{"file": "lib/drawing.mjs", "find": "if ( half.length > 1 && await fails( half ) ) {", "replace": "if ( half.length > 1 ) {", "why": "a half that passes is taken for the failing one"},
-	{"file": "lib/drawing.mjs", "find": "const y = await narrow( b, x );", "replace": "const y = b;", "why": "settings that do not fail are dropped with those that do"},
 	{"file": "lib/trial.mjs", "find": "[ 'reject', 'no-change' ].includes( r.verdict )", "replace": "'reject' === r.verdict", "why": "a setting that changes nothing is saved"},
 	{"file": "lib/drawing.mjs", "find": "const toBase = new Map( b.map( ( uid, i ) => [ uid, a[ i ] ] ) );", "replace": "const toBase = new Map();", "why": "the swapped CSS names uids no element of the open page carries"},
 	{"file": "lib/drawing.mjs", "find": "if ( linesDiffer( drawnLines( markupOf( base ) ), drawnLines( markupOf( next ) ), noise ).length ) {", "replace": "if ( false ) {", "why": "a change of markup is swapped as if it were CSS"},

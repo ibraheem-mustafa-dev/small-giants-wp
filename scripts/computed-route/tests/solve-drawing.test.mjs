@@ -130,11 +130,12 @@ test( 'MUST FAIL: a setting a swap passed and a loaded page moves is dropped alo
 	const t = trialOf( passed( 'gap', -3, true ), passed( 'lineHeight', -20, true ), passed( 'width', -5, true ) );
 	await judgeTogether( t.cands, t.resultOf, judgedBy( ( set ) => set.includes( 'lineHeight' ) ), () => {} );
 	assert.deepEqual( dropped( t ), [ 'cr-ref-a|lineHeight' ] );
+	assert.equal( t.resultOf.get( 'cr-ref-a|gap' ).why, undefined );
 } );
 
-test( 'MUST FAIL: of two settings that fail only together, the one that moves boxes is dropped', async () => {
-	const t = trialOf( passed( 'colour', 0, false ), passed( 'lineHeight', -20, true ), passed( 'gap', -3, true ) );
-	await judgeTogether( t.cands, t.resultOf, judgedBy( ( set ) => set.includes( 'colour' ) && set.includes( 'lineHeight' ) ), () => {} );
-	assert.deepEqual( dropped( t ), [ 'cr-ref-a|lineHeight' ] );
-	assert.match( t.resultOf.get( 'cr-ref-a|lineHeight' ).why, /together with cr-ref-a colour/ );
+test( 'MUST FAIL: settings that each pass and fail only together are all kept, and say so', async () => {
+	const t = trialOf( passed( 'colour', 0, false ), passed( 'configColGap', -48, true ), passed( 'gap', -3, true ) );
+	await judgeTogether( t.cands, t.resultOf, judgedBy( ( set ) => set.includes( 'colour' ) && set.includes( 'configColGap' ) ), () => {} );
+	assert.deepEqual( dropped( t ), [] );
+	assert.match( t.resultOf.get( 'cr-ref-a|configColGap' ).why, /together.*left to the real save and the guard/ );
 } );

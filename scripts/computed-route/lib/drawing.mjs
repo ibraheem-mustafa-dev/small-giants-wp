@@ -1,5 +1,5 @@
 // The unsaved drawing (Spec 48 route-accuracy R6), the pure parts: what a drawing request carries, how two drawn pages are
-// compared, which settings one tree holds that another does not, and which of a set of settings fail together. The page
+// compared, and which settings one tree holds that another does not. The page
 // parts are lib/solve-drawing.mjs; the request is answered by scripts/local-wp/mu-plugins/sgs-unsaved-drawing.php.
 import { gzipSync } from 'zlib';
 
@@ -113,36 +113,3 @@ export const noiseOf = ( a, b ) => new Set( [ ...onlyIn( a, b ), ...onlyIn( b, a
 
 // The lines one drawn page has and the other lacks, noise left out. Empty: the same page (the same lines, in any order).
 export const linesDiffer = ( a, b, noise = new Set() ) => [ ...onlyIn( a, b ), ...onlyIn( b, a ) ].filter( ( l ) => ! noise.has( shape( l ) ) );
-
-// The fewest members of a failing set that still fail, for settings that each pass alone: halve the set; a half that fails
-// holds the answer, else it takes members of both halves and each is narrowed with the other held. fails( list ) → boolean.
-export async function failingTogether( set, fails ) {
-	if ( set.length < 3 ) {
-		return set;
-	}
-	const mid = Math.ceil( set.length / 2 );
-	const [ a, b ] = [ set.slice( 0, mid ), set.slice( mid ) ];
-	for ( const half of [ a, b ] ) {
-		if ( half.length > 1 && await fails( half ) ) {
-			return failingTogether( half, fails );
-		}
-	}
-	const narrow = async ( part, held ) => {
-		let left = part;
-		while ( left.length > 1 ) {
-			const first = left.slice( 0, Math.ceil( left.length / 2 ) );
-			const rest = left.slice( first.length );
-			if ( await fails( [ ...first, ...held ] ) ) {
-				left = first;
-			} else if ( await fails( [ ...rest, ...held ] ) ) {
-				left = rest;
-			} else {
-				return left;
-			}
-		}
-		return left;
-	};
-	const x = await narrow( a, b );
-	const y = await narrow( b, x );
-	return [ ...x, ...y ];
-}

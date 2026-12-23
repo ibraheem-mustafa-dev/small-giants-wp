@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gunzipSync } from 'zlib';
-import { drawingHeaders, carryDrawing, postOf, drawable, treeWrites, drawnLines, noiseOf, linesDiffer, stylePatch, failingTogether } from '../lib/drawing.mjs';
+import { drawingHeaders, carryDrawing, postOf, drawable, treeWrites, drawnLines, noiseOf, linesDiffer, stylePatch } from '../lib/drawing.mjs';
 import { restyleInPage, restyleUndoInPage } from '../lib/trial-page.mjs';
 import { applyVerdicts, agreedVerdict } from '../lib/trial.mjs';
 import { refOf } from '../lib/tree.mjs';
@@ -63,16 +63,6 @@ test( 'a line that differs between two requests of one page is noise; another di
 	const noise = noiseOf( at( 1111, 'red' ), at( 2222, 'red' ) );
 	assert.deepEqual( linesDiffer( at( 1111, 'red' ), at( 3333, 'red' ), noise ), [] );
 	assert.ok( linesDiffer( at( 1111, 'red' ), at( 3333, 'blue' ), noise ).length > 0 );
-} );
-
-test( 'settings that each pass alone and fail together are found by halving', async () => {
-	const set = [ 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h' ];
-	for ( const pair of [ [ 'b', 'g' ], [ 'a', 'b' ], [ 'g', 'h' ], [ 'd', 'e' ] ] ) {
-		let asked = 0;
-		const found = await failingTogether( set, async ( l ) => ( asked++, pair.every( ( x ) => l.includes( x ) ) ) );
-		assert.deepEqual( [ ...found ].sort(), pair );
-		assert.ok( asked <= 14, `${ asked } draws` );
-	}
 } );
 
 test( 'a setting a drawing shows to change nothing is not saved', () => {

@@ -9,6 +9,6 @@
 	{"file": "lib/solve-drawing.mjs", "find": "if ( ! url || ! LOCAL_HOST.test( new URL( url ).hostname ) ) {", "replace": "if ( ! url ) {", "why": "a hosted site is asked to draw"},
 	{"file": "lib/solve-drawing.mjs", "find": "new RegExp( `(?<![\\\\w-])${ ref }(?![\\\\w-])` ).test( html )", "replace": "html.includes( ref )", "why": "ref 1 is found in ref 12"},
 	{"file": "lib/solve-loop.mjs", "find": "prev ? await guard( prev, report, lastWrites ) : []", "replace": "prev ? guard( prev, report, lastWrites ) : []", "why": "the loop goes on while the guard is still drawing"},
-	{"file": "lib/solve-drawing.mjs", "find": "if ( unseen.length ) {", "replace": "if ( false ) {", "why": "a setting a swap passed falsely takes an innocent partner with it"},
-	{"file": "lib/solve-drawing.mjs", "find": "( movers.length ? movers : set )", "replace": "set", "why": "a setting that moves nothing is dropped for one that does"}
+	{"file": "lib/solve-drawing.mjs", "find": "const unseen = kept().filter( ( c ) => 'loaded' !== of( c ).seen );", "replace": "const unseen = [];", "why": "a setting a swap passed falsely is never judged on its loaded page"},
+	{"file": "lib/solve-drawing.mjs", "find": "kept().forEach( ( c ) => Object.assign( of( c ), { why } ) );", "replace": "kept().forEach( ( c ) => Object.assign( of( c ), { verdict: 'reject', why } ) );", "why": "a set that fails together drops settings that are right"}
 ]
