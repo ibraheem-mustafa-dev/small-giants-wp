@@ -74,4 +74,10 @@ test( 'a record without positions is refused; a value outside a loop needs none'
 	assert.equal( summaryAt( { v: [ { t: 'string', v: 'x' } ], n: 1, loop: false }, 3 ).v, 'x' );
 } );
 
+test( 'MUST FAIL: an element the read state draws no copy of still reads a value every item shares, and no value of several', () => {
+	const undrawn = ( values ) => ( { v: values.map( ( v ) => ( { t: 'string', v } ) ), n: 3, loop: true, at: [ 0, values.length - 1, 0 ], off: [ 0, 1, 2 ] } );
+	assert.equal( summaryAt( undrawn( [ '#dce3e9' ] ), 0 ).v, '#dce3e9' );
+	assert.match( summaryAt( undrawn( [ 'x', 'y' ] ), 0 ).gap, /no value for copy 0/ );
+} );
+
 test( 'the record validates', () => assert.deepEqual( factsProblems( record ), [] ) );

@@ -259,7 +259,10 @@ export function summaryAt( answer, copy, chain = '' ) {
 		return a.n > 1 ? { gap: 'the record holds no positions for this loop, so no copy\'s value can be read from it: run intake --facts again' } : a.v?.[ copy ] ?? { gap: `the binding has no value for copy ${ copy }` };
 	}
 	const drawn = a.at.map( ( _, i ) => i ).filter( ( i ) => ! a.off?.includes( i ) );
-	return a.v[ a.at[ drawn[ copy ] ] ] ?? { gap: `the binding has no value for copy ${ copy }` };
+	// An element the read state draws no copy of (every item's condition false there, drawn in another state) has no positions;
+	// one value across the whole loop is still each copy's.
+	const only = ! drawn.length && 1 === a.v.length ? a.v[ 0 ] : null;
+	return a.v[ a.at[ drawn[ copy ] ] ] ?? only ?? { gap: `the binding has no value for copy ${ copy }` };
 }
 
 // The holes to ask each component for: { <component>: [ { k: '<n>|<hole id>', expr, loops (outermost first), when (the
