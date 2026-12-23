@@ -274,6 +274,10 @@ export function panelElementStyles( attributes, tier, palette ) {
 			...radiusStyle( attributes.upsellRadius ),
 			...tierBoxLonghands( attributes.upsellPadding, tier, 'padding' ),
 		},
+		// The extra blocks area (the cart block's inner blocks).
+		extras: {
+			...tierBoxLonghands( attributes.panelExtrasPadding, tier, 'padding' ),
+		},
 		upsellImage: {
 			width: tierLengthPreview( attributes.upsellImageSize, tier ),
 			height: tierLengthPreview( attributes.upsellImageSize, tier ),

@@ -233,9 +233,17 @@ const { state, actions } = store( 'sgs/toast', {
 				: state.baseMessage;
 		},
 
-		/** @return {boolean} True while a toast is on screen. */
+		/**
+		 * True while a toast is on screen. A shop that switched the "added" message off (server state `hideSuccess`, from
+		 * the cart block) keeps the success sentence in the live region but never shows it; errors always show.
+		 *
+		 * @return {boolean} Whether to show the toast.
+		 */
 		get isVisible() {
-			return '' !== state.variant;
+			return (
+				'' !== state.variant &&
+				! ( state.hideSuccess && 'success' === state.variant )
+			);
 		},
 
 		/** @return {boolean} True for the success variant. */

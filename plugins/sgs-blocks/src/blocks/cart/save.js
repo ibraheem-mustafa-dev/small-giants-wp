@@ -1,12 +1,13 @@
+import { InnerBlocks } from '@wordpress/block-editor';
+
 /**
  * SGS Cart — save function.
  *
- * Returns null because this is a fully dynamic block (server-rendered via
- * render.php). WordPress serialises only the block comment delimiters and
- * attributes into post_content — no inner HTML is stored.
+ * The block is server-rendered by render.php, so only its inner blocks (the panel's extras area) are stored. A cart with
+ * none serialises to the block comment alone.
  *
- * @return {null} Always null — nothing is serialised into post_content.
+ * @return {Element} The inner blocks' content.
  */
 export default function Save() {
-	return null;
+	return <InnerBlocks.Content />;
 }

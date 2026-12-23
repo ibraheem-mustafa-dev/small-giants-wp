@@ -533,6 +533,8 @@ def main() -> int:
             # sgs/buybox + sgs/notice-message added 2026-10-01: InnerBlocks-only, so content-KIND
             # by default; both hand-roll their root.
             "sgs/buybox", "sgs/notice-message",
+            # sgs/cart: its inner blocks are the panel's extras area (Spec 27 FR-30-17); InnerBlocks-only, hand-rolls its root.
+            "sgs/cart",
             # sgs/nav-drawer added 2026-07-20 (Spec 36 FR-36-6 / Phase-1 close): content-KIND,
             # and deliberately BLOCK-PRIVATE — it does NOT call SGS_Container_Wrapper. Its root
             # must BE the <dialog> for showModal()/top-layer/::backdrop/native-ESC to work, and

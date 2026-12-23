@@ -34,6 +34,20 @@
 				"states": [
 					"count-changed",
 					"count-loaded"
+				],
+				"opens": [
+					"panel",
+					"panelFrame",
+					"panelHead",
+					"panelTitle",
+					"panelCount",
+					"panelClose",
+					"panelBody",
+					"panelFooter",
+					"subtotal",
+					"subtotalValue",
+					"checkout",
+					"panelNote"
 				]
 			},
 			"separators": {
@@ -107,7 +121,8 @@
 				"giftBoxMargin": [ "giftBoxMargin" ],
 				"giftFieldPadding": [ "giftFieldPadding" ],
 				"upsellPadding": [ "upsellPadding" ],
-				"upsellButtonPadding": [ "upsellButtonPadding" ]
+				"upsellButtonPadding": [ "upsellButtonPadding" ],
+				"panelExtrasPadding": [ "panelExtrasPadding" ]
 			},
 			"elements": {
 				"item-actions": {
@@ -225,7 +240,8 @@
 					"selector": ".sgs-cart__badge",
 					"label": "Item-count badge",
 					"order": 3,
-					"clusters": [ "text", "fill" ],
+					"clusters": [ "text", "fill",
+						"position" ],
 					"prefix": "badge",
 					"attrMap": {
 						"css:font-family": "badgeFontFamily",
@@ -238,7 +254,9 @@
 						"css:letter-spacing": "badgeLetterSpacing",
 						"css:width": "badgeSize",
 						"css:position": "pillBadgePosition",
-						"css:height": "badgeSize"
+						"css:height": "badgeSize",
+						"css:top": "badgeTop",
+						"css:right": "badgeRight"
 					},
 					"states": {
 						"hover": {
@@ -1162,6 +1180,24 @@
 					],
 					"absentWhy": "Link mode opens the cart page and builds no flyout or drawer panel."
 				},
+				"panelExtras": {
+					"selector": ".sgs-cart__panel-extras",
+					"motion": false,
+					"label": "Extra blocks area",
+					"order": 48,
+					"clusters": [
+						"layout"
+					],
+					"prefix": "panelExtras",
+					"attrMap": {
+						"css:padding": "panelExtrasPadding"
+					},
+					"absentIn": [
+						"icon-link",
+						"pill-link"
+					],
+					"absentWhy": "Link mode opens the cart page and builds no flyout or drawer panel."
+				},
 				"upsellTitle": {
 					"selector": ".sgs-cart__panel-upsell-title",
 					"motion": false,
@@ -1270,6 +1306,9 @@
 	"selectors": {
 		"root": ".wp-block-sgs-cart"
 	},
+	"providesContext": {
+		"sgs/cartDisplayMode": "displayMode"
+	},
 	"attributes": {
 		"itemActionsFlexWrap": {
 			"type": "string",
@@ -1373,6 +1412,16 @@
 			"type": "object",
 			"default": {},
 			"description": "Text pill count bubble size in px per breakpoint. Unset keeps 20px."
+		},
+		"badgeTop": {
+			"type": "object",
+			"default": {},
+			"description": "Distance of the count badge from the top of the cart button per device {desktop,tablet,mobile}. Unset keeps 2px (-6px on a pill corner). A negative length overhangs the edge."
+		},
+		"badgeRight": {
+			"type": "object",
+			"default": {},
+			"description": "Distance of the count badge from the right edge of the cart button per device {desktop,tablet,mobile}. Unset keeps 2px (-6px on a pill corner). A negative length overhangs the edge."
 		},
 		"iconColour": {
 			"type": "string",
@@ -2333,6 +2382,9 @@
 		"freeDeliveryBandBorderStyle": {"type":["string","object"],"default":""},
 		"freeDeliveryBandPadding": {"type": "object", "default": {}, "description": "Padding of the free-delivery band: tier object of boxes."},
 		"autoOpenDrawerOnAdd": {"type": "boolean", "default": false, "description": "Drawer mode only: open the drawer when an item is added elsewhere on the page. Off by default because a drawer is a modal takeover; the Add to basket confirmation toast still offers View bag. Needs 'Auto-open when an item is added' on as well."},
+		"showAddedMessage": {"type": "boolean", "default": true, "description": "Show the on-screen \"added to basket\" message after an item is added. Off hides it on screen (screen readers still hear it); error messages always show. Read from any cart block on the page."},
+		"panelExtrasPlacement": {"type": "string", "default": "after-items", "enum": ["after-items", "above-totals", "below-totals"], "description": "Where the drawer's extra blocks (its inner blocks) sit: under the last basket line, scrolling with the lines; above the totals; or under the footer buttons. They show while the basket holds an item."},
+		"panelExtrasPadding": {"type": "object", "default": {}, "description": "Padding of the drawer's extra blocks area: tier object of boxes. Empty keeps the stylesheet default."},
 		"itemShowQty": {
 			"type": "boolean",
 			"default": true,

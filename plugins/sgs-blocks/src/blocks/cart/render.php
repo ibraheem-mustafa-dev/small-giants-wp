@@ -33,7 +33,7 @@
  * __panel (flyout|drawer surface) / __panel-close (drawer × only).
  *
  * @var array     $attributes Block attributes.
- * @var string    $content    Inner block content (unused — no InnerBlocks).
+ * @var string    $content    Rendered inner blocks: the panel's extras area.
  * @var \WP_Block $block      Block instance.
  *
  * @package SGS\Blocks
@@ -563,6 +563,11 @@ $trigger_html = sgs_cart_trigger_html( $trigger_mode, $trigger_inner_html, $trig
 $gift_box_html    = '';
 $empty_state_html = '';
 $upsell_html      = '';
+// The block's inner blocks (a gift note, an upsell, a line of text) become the panel's extras area.
+$extras_html      = trim( (string) $content );
+$extras_placement = in_array( $attributes['panelExtrasPlacement'] ?? '', array( 'above-totals', 'below-totals' ), true )
+	? (string) $attributes['panelExtrasPlacement']
+	: 'after-items';
 if ( $has_panel ) {
 	if ( ! empty( $attributes['panelGiftShow'] ) ) {
 		// The route and the session value belong to sgs/gift-order; the box only reads and writes them (view script: panel-gift.js).
@@ -688,6 +693,8 @@ $panel_args = array(
 	'add_options_label'  => sanitize_text_field( $attributes['itemAddOptionsLabel'] ?? '' ),
 	'gift_html'          => $gift_box_html,
 	'upsell_html'        => $upsell_html,
+	'extras_html'        => $extras_html,
+	'extras_placement'   => $extras_placement,
 	'empty_state_html'   => $empty_state_html,
 );
 
@@ -741,6 +748,12 @@ if ( $has_panel ) {
 			'panelActionsFlexWrap' => '.sgs-cart__panel-actions',
 		)
 	);
+}
+
+// The "added to basket" message is one page-wide toast (class-sgs-toast.php); this block is the shop's switch for showing
+// it. Merged into the toast store's server state, so it reaches the toast whichever block asked for it.
+if ( isset( $attributes['showAddedMessage'] ) && ! $attributes['showAddedMessage'] && function_exists( 'wp_interactivity_state' ) ) {
+	wp_interactivity_state( 'sgs/toast', array( 'hideSuccess' => true ) );
 }
 
 // ── Emit the scoped <style> then the trigger + (optional) panel. ────────────

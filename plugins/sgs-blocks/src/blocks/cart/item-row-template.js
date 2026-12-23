@@ -286,11 +286,14 @@ export function itemRowHtml( item, totals, opts = {} ) {
 	// product links a published flow, `hasLenses` once the line carries priced
 	// add-ons, so the link disappears for that line the moment the shopper has
 	// chosen them, and never shows on a product with no flow to open. The
-	// destination is the item's own product page, the one place the options
-	// pop-up can open. A link, not a button: it navigates.
+	// destination is the address the server sends for this line
+	// (`configureUrl`), else the item's own product page, the one place the
+	// options pop-up can open. A link, not a button: it navigates.
 	const hasChoiceFlow = true === item.extensions?.sgs?.hasChoiceFlow;
 	const alreadyConfigured = true === item.extensions?.sgs?.hasLenses;
-	const addOptionsHref = String( item.permalink ?? '' );
+	const addOptionsHref = String(
+		item.extensions?.sgs?.configureUrl || item.permalink || ''
+	);
 	const addOptionsHtml =
 		showAddOptions &&
 		addOptionsLabel &&

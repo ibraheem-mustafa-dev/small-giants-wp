@@ -1,5 +1,6 @@
 /**
- * Publishing a block's named motion states from its view script (Spec 38A FR-38A-53, plan unit M5.17).
+ * Publishing a block's motion states from its view script: named states (Spec 38A FR-38A-53, plan unit M5.17), and the
+ * `open` state of a disclosure that is not a `<dialog>` (FR-38A-51, `setOpenState`).
  *
  * A block that declares states in `supports.sgs.motion.states` (`sgs/form`: `invalid`, `step-changed`, `success`;
  * `sgs/choice-flow`: `step-changed`) calls these helpers on its state host, the block root. They hand the change to
@@ -9,14 +10,15 @@
  * lists it there. A static import would be collapsed by webpack into a top-level import that breaks the whole view script if
  * the specifier ever failed to resolve; this way a failed load is caught and the block works without state motion.
  *
- * Nothing is loaded or published unless the host or a descendant carries a `state` entrance (`data-sgs-me~="state"`),
- * so a block with no state motion costs nothing. `data-sgs-dir` is written next to `step-changed`
+ * Nothing is loaded or published unless the host or a descendant carries the matching entrance (`data-sgs-me~="state"`,
+ * or `~="open"` for `setOpenState`), so a block with no such motion costs nothing. `data-sgs-dir` is written next to `step-changed`
  * (`assets/css/motion-triggers.css` mirrors a step's horizontal travel under `back`). No inline style is written.
  *
  * @package
  */
 
 const STATE_TARGETS = '[data-sgs-me~="state"]';
+const OPEN_TARGETS = '[data-sgs-me~="open"]';
 const DIR_ATTRIBUTE = 'data-sgs-dir';
 const DIRECTIONS = [ 'forward', 'back' ];
 
@@ -157,4 +159,35 @@ export function preloadMotionState( host ) {
 	if ( hasStateMotion( host ) ) {
 		loadMotionState();
 	}
+}
+
+/**
+ * Open or shut a disclosure's motion state host (a flyout panel): open plays every `open` entrance inside it, shut
+ * returns the host to empty at once, so the next open plays them again. Calls land in the order they are made. A call
+ * that shuts a host never opened only loads the helper ahead of the first open. Does nothing where the host holds no
+ * `open` entrance.
+ *
+ * @param {Element} host State host.
+ * @param {boolean} on   Whether the disclosure is open.
+ * @return {Promise<boolean>} True when published.
+ */
+export function setOpenState( host, on ) {
+	if (
+		! host ||
+		( ! host.matches( OPEN_TARGETS ) &&
+			null === host.querySelector( OPEN_TARGETS ) )
+	) {
+		return Promise.resolve( false );
+	}
+	return loadMotionState().then( ( mod ) => {
+		if ( ! mod ) {
+			return false;
+		}
+		if ( on ) {
+			mod.setMotionState( host, 'open', true );
+		} else {
+			mod.clearMotionState( host );
+		}
+		return true;
+	} );
 }

@@ -12,6 +12,7 @@
 import { __ } from '@wordpress/i18n';
 import { useState } from '@wordpress/element';
 import { Button } from '@wordpress/components';
+import { InnerBlocks } from '@wordpress/block-editor';
 import { tierLengthPreview } from '../../utils';
 import { useSeparatorsCanvas } from '../../shared/separators/useSeparatorsCanvas';
 import { logoUrlFor } from '../../utils/logo-source';
@@ -302,6 +303,20 @@ export default function PanelPreview( {
 		</div>
 	);
 	// The upsell row under the basket lines, shown in the canvas whenever a product is chosen.
+	// The block's inner blocks, edited in place where the panel prints them (render.php places the same markup).
+	const extrasPlace = attributes.panelExtrasPlacement || 'after-items';
+	const extrasAt = ( place ) =>
+		extrasPlace === place && (
+			<div
+				className={ `sgs-cart__panel-extras sgs-cart__panel-extras--${ place } sgs-cart__panel-extras--editor` }
+				style={ s.extras }
+			>
+				<InnerBlocks
+					templateLock={ false }
+					renderAppender={ InnerBlocks.ButtonBlockAppender }
+				/>
+			</div>
+		);
 	const upsellLabel =
 		( attributes.upsellButtonLabel || '' ).trim() ||
 		__( 'Add', 'sgs-blocks' );
@@ -555,9 +570,11 @@ export default function PanelPreview( {
 								<SampleItem attrs={ attributes } s={ s } />
 								<SampleItem attrs={ attributes } s={ s } />
 								{ giftAfterItems && giftBox }
+								{ extrasAt( 'after-items' ) }
 								{ upsell }
 							</div>
 							{ ! giftAfterItems && giftBox }
+							{ extrasAt( 'above-totals' ) }
 							<div
 								className="sgs-cart__panel-footer"
 								style={ s.footer }
@@ -618,6 +635,7 @@ export default function PanelPreview( {
 										value={ note.replace( '%s', '£4.00' ) }
 									/>
 								) }
+								{ extrasAt( 'below-totals' ) }
 							</div>
 						</>
 					) }

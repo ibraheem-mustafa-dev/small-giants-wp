@@ -30,6 +30,7 @@ import SgsLengthControl from './SgsLengthControl';
  * @param {Array}                 [props.units]       UnitControl unit list; SgsLengthControl's default when omitted.
  * @param {'spacing'|'font-size'} [props.scale]       SgsLengthControl's scale, chosen by the attribute's role.
  * @param {number}                [props.max]         Tighter slider ceiling in px (see SgsLengthControl).
+ * @param {boolean}               [props.negative]    The length may be negative (an edge offset). Default false.
  * @return {Element} The control.
  */
 export default function ResponsiveLengthControl( {
@@ -42,6 +43,7 @@ export default function ResponsiveLengthControl( {
 	units,
 	scale,
 	max,
+	negative = false,
 } ) {
 	const tiers = value && typeof value === 'object' ? value : {};
 	return (
@@ -62,6 +64,7 @@ export default function ResponsiveLengthControl( {
 					presets={ presets }
 					scale={ scale }
 					max={ max }
+					negative={ negative }
 				/>
 			) }
 		</ResponsiveOverride>

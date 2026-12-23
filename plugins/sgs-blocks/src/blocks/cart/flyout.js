@@ -26,6 +26,8 @@
  * @package
  */
 
+import { setOpenState } from '../../shared/motion-state-publish';
+
 /**
  * Wire one flyout instance.
  *
@@ -45,6 +47,8 @@ export function initFlyout( root ) {
 
 	let isOpen = false;
 	let onOpenCallback = null;
+	// Shut at wiring: loads the motion helper ahead of the first open where the panel holds an `open` entrance.
+	setOpenState( panel, false );
 
 	/**
 	 * Close the flyout if a click landed outside both the trigger and panel.
@@ -93,6 +97,7 @@ export function initFlyout( root ) {
 		}
 		isOpen = true;
 		panel.hidden = false;
+		setOpenState( panel, true );
 		trigger.setAttribute( 'aria-expanded', 'true' );
 		document.addEventListener( 'click', onDocumentClick, true );
 		document.addEventListener( 'keydown', onDocumentKeydown );
@@ -113,6 +118,7 @@ export function initFlyout( root ) {
 		}
 		isOpen = false;
 		panel.hidden = true;
+		setOpenState( panel, false );
 		trigger.setAttribute( 'aria-expanded', 'false' );
 		document.removeEventListener( 'click', onDocumentClick, true );
 		document.removeEventListener( 'keydown', onDocumentKeydown );

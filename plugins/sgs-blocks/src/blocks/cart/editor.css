@@ -47,6 +47,11 @@
 	pointer-events: none;
 }
 
+/* The extra blocks are real blocks in the sample panel, so they take clicks. */
+.sgs-cart__panel-extras--editor {
+	pointer-events: auto;
+}
+
 /* The same fill layer render.php draws, fed by --sgs-cart-editor-panel-fill. */
 .sgs-cart__panel--editor::after {
 	content: "";
@@ -86,8 +91,8 @@
 .sgs-cart--editor-preview.sgs-cart--pill-badge-absolute .sgs-cart__badge {
 	position: absolute;
 	z-index: 1;
-	top: -6px;
-	right: -6px;
+	top: var(--sgs-cart-badge-top, -6px);
+	right: var(--sgs-cart-badge-right, -6px);
 }
 
 /* closeIconSize sizes the preview glyph, as sgs_cart_panel_css() sizes the live one. */

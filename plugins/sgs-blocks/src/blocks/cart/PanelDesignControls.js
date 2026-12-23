@@ -126,6 +126,7 @@ const BOXES = [
 	[ 'panelHeadPadding', __( 'Head row padding', 'sgs-blocks' ) ],
 	[ 'panelBodyPadding', __( 'Item list padding', 'sgs-blocks' ) ],
 	[ 'panelFooterPadding', __( 'Footer padding', 'sgs-blocks' ) ],
+	[ 'panelExtrasPadding', __( 'Extra blocks padding', 'sgs-blocks' ) ],
 	[ 'panelEmptyPadding', __( 'Empty block padding', 'sgs-blocks' ) ],
 	[ 'emptyCtaPadding', __( 'Empty button padding', 'sgs-blocks' ) ],
 	[ 'freeDeliveryBarMargin', __( 'Free-delivery bar margin', 'sgs-blocks' ) ],

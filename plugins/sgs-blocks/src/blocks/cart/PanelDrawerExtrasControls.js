@@ -44,6 +44,44 @@ export default function PanelDrawerExtrasControls( {
 
 	return (
 		<>
+			<PanelBody
+				title={ __( 'Extra blocks in the panel', 'sgs-blocks' ) }
+				initialOpen={ false }
+			>
+				<SelectControl
+					label={ __( 'Where the extra blocks sit', 'sgs-blocks' ) }
+					help={ __(
+						'Add blocks inside this cart (a gift note, a line of text) and they appear in the panel while the basket has an item.',
+						'sgs-blocks'
+					) }
+					value={ attributes.panelExtrasPlacement || 'after-items' }
+					options={ [
+						{
+							label: __(
+								'Under the last basket line (scrolls with the lines)',
+								'sgs-blocks'
+							),
+							value: 'after-items',
+						},
+						{
+							label: __( 'Above the totals', 'sgs-blocks' ),
+							value: 'above-totals',
+						},
+						{
+							label: __(
+								'Under the footer buttons',
+								'sgs-blocks'
+							),
+							value: 'below-totals',
+						},
+					] }
+					onChange={ ( val ) =>
+						setAttributes( { panelExtrasPlacement: val } )
+					}
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+				/>
+			</PanelBody>
 			{ attributes.panelGiftShow && (
 				<PanelBody
 					title={ __( 'Gift box placement', 'sgs-blocks' ) }

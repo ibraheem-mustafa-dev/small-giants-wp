@@ -40,10 +40,32 @@ export default function PanelSettingsControls( {
 	freeDeliveryThresholdOverride,
 	freeDeliveryMessage,
 	freeDeliverySuccessMessage,
+	showAddedMessage,
 	setAttributes,
 } ) {
 	return (
 		<>
+			<PanelBody
+				title={ __( 'Added to basket message', 'sgs-blocks' ) }
+				initialOpen={ false }
+			>
+				<ToggleControl
+					label={ __(
+						'Show a message after adding to basket',
+						'sgs-blocks'
+					) }
+					help={ __(
+						'Off hides the on-screen message on every page with this cart (screen readers still hear it). Error messages always show.',
+						'sgs-blocks'
+					) }
+					checked={ false !== showAddedMessage }
+					onChange={ ( val ) =>
+						setAttributes( { showAddedMessage: val } )
+					}
+					__nextHasNoMarginBottom
+				/>
+			</PanelBody>
+
 			{ hasPanel && (
 				<PanelBody
 					title={ __( 'Mini-cart panel', 'sgs-blocks' ) }
