@@ -413,6 +413,63 @@ def fmt_time(v: str) -> str:
     return ', '.join(out)
 
 # ---------------------------------------------------------------- the computation
+# The line style each border and outline width reads: with no line to draw the width reads 0px.
+STYLE_OF = {**{f'border-{s}-width': f'border-{s}-style' for s in ('top', 'right', 'bottom', 'left')}, 'outline-width': 'outline-style'}
+
+
+@functools.lru_cache(maxsize=1 << 17)
+def _normalise(prop, v, fs, cur, width, style):
+    """One declared value as the browser reports it. Its answer comes from these arguments alone, so it is kept: the same
+    ones come back for element after element."""
+    if prop in COLOUR_PROPS:
+        if prop in ('fill', 'stroke') and v.strip() == 'none':
+            return 'none'
+        if v == 'auto':
+            return v
+        c = parse_colour(v, cur)
+        return fmt_colour(c) if c else v
+    if prop in TIME_PROPS:
+        return fmt_time(v)
+    if re.fullmatch(r'border-(top|right|bottom|left)-width', prop):
+        if style in ('none', 'hidden'):
+            return '0px'
+        v = {'thin': '1px', 'medium': '3px', 'thick': '5px'}.get(v, v)
+    if prop == 'outline-width':
+        if style == 'none':
+            return '0px'
+        v = {'thin': '1px', 'medium': '3px', 'thick': '5px'}.get(v, v)
+    if prop == 'line-height' and re.fullmatch(r'[\d.]+', v):
+        return fmt_px(float(v) * fs)
+    if prop in ('stroke-width', 'outline-offset', 'text-indent') and re.fullmatch(r'-?[\d.]+', v):
+        return fmt_px(float(v))  # an SVG attribute's bare number is a length in px
+    if prop in ('box-shadow',) and v != 'none':
+        items = []
+        for item in C.split_list(v):
+            toks = split_top(item)
+            col = next((t for t in toks if colourish(t)), 'currentcolor')
+            lens = [t for t in toks if t != col and t != 'inset']
+            vals = [px(t, fs, width) for t in lens]
+            if None in vals:
+                return v
+            vals += [0.0] * (4 - len(vals))
+            c = parse_colour(col, cur)
+            items.append(' '.join([fmt_colour(c) if c else col] + [fmt_px(x) for x in vals[:4]] + (['inset'] if 'inset' in toks else [])))
+        return ', '.join(items)
+    if prop == 'border-radius':
+        vals = [px(t, fs, width) for t in split_top(v)]
+        return ' '.join(fmt_px(x) for x in vals) if None not in vals else v
+    if prop == 'font-weight':
+        return {'normal': '400', 'bold': '700'}.get(v, v)
+    if prop in ('opacity',) and v.endswith('%'):
+        return f'{float(v[:-1]) / 100:g}'
+    if v.strip() == '0' and prop not in ('opacity', 'flex-grow', 'flex-shrink', 'order', 'z-index', 'column-count', '-webkit-line-clamp'):
+        return '0px'
+    n = px(v, fs, width) if re.match(r'^(-?[\d.]|calc\(|clamp\(|min\(|max\()', v) else None
+    if n is not None and not re.fullmatch(r'-?[\d.]+', v):
+        return fmt_px(n)
+    return v
+
+
 class Page:
     """A block's rendered HTML inside the page frame WordPress gives it, with the sheets that style it.
 
@@ -713,50 +770,5 @@ class Page:
         return out
 
     def normalise(self, prop, v, fs, cur, width, out):
-        if prop in COLOUR_PROPS:
-            if prop in ('fill', 'stroke') and v.strip() == 'none':
-                return 'none'
-            if v == 'auto':
-                return v
-            c = parse_colour(v, cur)
-            return fmt_colour(c) if c else v
-        if prop in TIME_PROPS:
-            return fmt_time(v)
-        if re.fullmatch(r'border-(top|right|bottom|left)-width', prop):
-            if out[prop.replace('width', 'style')] in ('none', 'hidden'):
-                return '0px'
-            v = {'thin': '1px', 'medium': '3px', 'thick': '5px'}.get(v, v)
-        if prop == 'outline-width':
-            if out['outline-style'] == 'none':
-                return '0px'
-            v = {'thin': '1px', 'medium': '3px', 'thick': '5px'}.get(v, v)
-        if prop == 'line-height' and re.fullmatch(r'[\d.]+', v):
-            return fmt_px(float(v) * fs)
-        if prop in ('stroke-width', 'outline-offset', 'text-indent') and re.fullmatch(r'-?[\d.]+', v):
-            return fmt_px(float(v))  # an SVG attribute's bare number is a length in px
-        if prop in ('box-shadow',) and v != 'none':
-            items = []
-            for item in C.split_list(v):
-                toks = split_top(item)
-                col = next((t for t in toks if colourish(t)), 'currentcolor')
-                lens = [t for t in toks if t != col and t != 'inset']
-                vals = [px(t, fs, width) for t in lens]
-                if None in vals:
-                    return v
-                vals += [0.0] * (4 - len(vals))
-                c = parse_colour(col, cur)
-                items.append(' '.join([fmt_colour(c) if c else col] + [fmt_px(x) for x in vals[:4]] + (['inset'] if 'inset' in toks else [])))
-            return ', '.join(items)
-        if prop == 'border-radius':
-            vals = [px(t, fs, width) for t in split_top(v)]
-            return ' '.join(fmt_px(x) for x in vals) if None not in vals else v
-        if prop == 'font-weight':
-            return {'normal': '400', 'bold': '700'}.get(v, v)
-        if prop in ('opacity',) and v.endswith('%'):
-            return f'{float(v[:-1]) / 100:g}'
-        if v.strip() == '0' and prop not in ('opacity', 'flex-grow', 'flex-shrink', 'order', 'z-index', 'column-count', '-webkit-line-clamp'):
-            return '0px'
-        n = px(v, fs, width) if re.match(r'^(-?[\d.]|calc\(|clamp\(|min\(|max\()', v) else None
-        if n is not None and not re.fullmatch(r'-?[\d.]+', v):
-            return fmt_px(n)
-        return v
+        style = STYLE_OF.get(prop)
+        return _normalise(prop, v, fs, cur, width, None if style is None else out[style])

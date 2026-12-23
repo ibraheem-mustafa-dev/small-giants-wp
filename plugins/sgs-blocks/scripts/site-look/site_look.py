@@ -262,7 +262,16 @@ def _value_raw(page, el, pseudo, prop, width, parent_vals):
 
 
 def read_element(page, el, width: int, props: list, own_props: list, with_own: bool, parent_vals) -> dict:
-    out = {p: v for p in props if (v := _value(page, el, None, p, width, parent_vals)) is not None}
+    out, computed = {}, page.computed(el, None, width)
+    for p in props:
+        if p in CP.INITIAL and p not in ('font-size', 'gap'):  # most of them, read straight from the computed values
+            v = computed.get(p)
+            if isinstance(v, str) and '(' in v:
+                v = _math(v, width)
+        else:
+            v = _value(page, el, None, p, width, parent_vals)
+        if v is not None:
+            out[p] = v
     out['_tag'] = el.name
     if with_own:
         comp = page.computed(el, None, width)
@@ -742,6 +751,16 @@ class Reader:
             self.style_memo[key] = transpose(els)
         return self.style_memo[key]
 
+    def part(self, job: str, held, paths: list, longhands: list) -> dict:
+        """style() cut to what a caller reads: those paths and longhands, or the full reading when one is already kept. A
+        ::placeholder path takes the full reading, the only one that holds it."""
+        full = self.style_memo.get((job, tuple(held), None))
+        if full is not None:
+            return full
+        if any(p.endswith('::placeholder') for p in paths) or 'full-reads' in MUTATE:
+            return self.style(job, held)
+        return self.style(job, held, (frozenset(paths), tuple(longhands)))
+
     def content(self, job: str, needles: tuple) -> dict:
         """{width: {path: {shown, t?, a?}}}, as lib/calibrate-content.mjs::readContentInPage returned a reading."""
         key = (job, needles)
@@ -1092,7 +1111,7 @@ def record_facts(short: str, bridge: dict, reader: Reader, elements: dict, class
         base, job = _baseline(i, plan), f'b:{i["key"]}'
         if not ps or not base or not (reader.ok(base) and reader.ok(job)):
             continue
-        if form_accepted(i['marker'], i['props'], ps, reader.style(base, held), reader.style(job, held)):
+        if form_accepted(i['marker'], i['props'], ps, reader.part(base, held, ps, i['props']), reader.part(job, held, ps, i['props'])):
             forms = out.setdefault(i['setting'], {}).setdefault('forms', [])
             if i['marker']['form'] not in forms:
                 forms.append(i['marker']['form'])
@@ -1102,7 +1121,8 @@ def record_facts(short: str, bridge: dict, reader: Reader, elements: dict, class
         job = f'b:{i["key"]}'
         if not held or not ps or not reader.ok(job) or 'look' in out.get(i['setting'], {}):
             continue
-        look = state_look(reader.style(job, held), ps, i['props'], bridge.get('stateLookProps') or [])
+        look_props = bridge.get('stateLookProps') or []
+        look = state_look(reader.part(job, held, ps, [q for q in look_props if q not in i['props']]), ps, i['props'], look_props)
         if look:
             out.setdefault(i['setting'], {})['look'] = look
     for setting, facts in enum_reads(bridge, reader, paths, plan).items():
