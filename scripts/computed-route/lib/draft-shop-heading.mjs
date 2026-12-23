@@ -5,6 +5,9 @@
 // a state key with a starting word. `names` are the other words the draft's handlers set that key to on a click
 // (lib/intake-routing.mjs::readRouting), which the built shop picks by address (includes/woocommerce/shop-settings/
 // heading.php). A draft with no such heading answers null.
+// `lines` are the elements beside it that follow the same chain with fixed words (a small line above the heading):
+//   p: {{ eyebrow }}  eyebrow: q.brands.length === 1 ? 'Brand' : (q.shapes.length === 1 ? 'Shape' : 'Shop')
+// the same tests in the same order as the heading's, each giving words of its own, falling to fixed words (`own`).
 import { resolveName } from './intake-ast.mjs';
 import { catalogueSources } from './catalogue-source.mjs';
 import { readRouting } from './intake-routing.mjs';
@@ -14,13 +17,13 @@ import { valuesOf } from './shop-parts-logic.mjs';
 const HEADINGS = new Set( [ 'h1', 'h2', 'h3', 'h4', 'h5', 'h6' ] );
 const HOLE = /^\s*\{\{\s*([\w$]+)\s*\}\}\s*$/;
 
-// The bindings the heading elements of a template print as their only words.
-function headingBindings( node, out = [] ) {
+// The bindings the elements of a template print as their only words, those of `tags` when given.
+function soleBindings( node, tags = null, out = [] ) {
 	const kids = node.children || [];
-	if ( HEADINGS.has( node.tag ) && 1 === kids.length && HOLE.test( kids[ 0 ].text || '' ) ) {
+	if ( ( ! tags || tags.has( node.tag ) ) && 1 === kids.length && HOLE.test( kids[ 0 ].text || '' ) ) {
 		out.push( HOLE.exec( kids[ 0 ].text )[ 1 ] );
 	}
-	kids.filter( ( c ) => c.tag ).forEach( ( c ) => headingBindings( c, out ) );
+	kids.filter( ( c ) => c.tag ).forEach( ( c ) => soleBindings( c, tags, out ) );
 	return out;
 }
 
@@ -37,21 +40,51 @@ function onlyOne( test ) {
 	return 'MemberExpression' === length?.type && 'length' === length.property?.name ? nameOf( length.object ) : null;
 }
 
-// { filters, key } of one heading value, or null when it is not the chain.
-function chainOf( L, value ) {
+// A value's conditionals as [ { key, then } ] and what they fall to, or null when a test is not "exactly one".
+function stepsOf( L, value ) {
 	let node = 'Identifier' === value?.type ? resolveName( L, value )?.init : value;
-	const filters = [];
+	const steps = [];
 	while ( 'ConditionalExpression' === node?.type ) {
 		const key = onlyOne( node.test );
-		const first = node.consequent;
-		if ( ! key || 'MemberExpression' !== first.type || ! first.computed || ! isNumber( first.property, 0 ) || nameOf( first.object ) !== key ) {
+		if ( ! key ) {
 			return null;
 		}
-		filters.push( key );
+		steps.push( { key, then: node.consequent } );
 		node = node.alternate;
 	}
-	const key = nameOf( 'LogicalExpression' === node?.type ? node.left : node );
-	return filters.length && key ? { filters, key } : null;
+	return steps.length ? { steps, last: node } : null;
+}
+
+// { filters, key } of one heading value, or null when it is not the chain.
+function chainOf( L, value ) {
+	const read = stepsOf( L, value );
+	const shows = ( { key, then } ) => 'MemberExpression' === then.type && then.computed && isNumber( then.property, 0 ) && nameOf( then.object ) === key;
+	if ( ! read?.steps.every( shows ) ) {
+		return null;
+	}
+	const key = nameOf( 'LogicalExpression' === read.last?.type ? read.last.left : read.last );
+	return key ? { filters: read.steps.map( ( s ) => s.key ), key } : null;
+}
+
+const fixedWords = ( n ) => ( 'StringLiteral' === n?.type && n.value.trim() ? n.value : null );
+
+// { words, own } of one line value: fixed words for each of the heading's `filters`, in its order, falling to fixed words.
+function lineChainOf( L, value, filters ) {
+	const read = stepsOf( L, value );
+	if ( ! read || read.steps.length !== filters.length || read.steps.some( ( s, i ) => s.key !== filters[ i ] ) ) {
+		return null;
+	}
+	const words = read.steps.map( ( s ) => fixedWords( s.then ) );
+	const own = fixedWords( read.last );
+	return own && words.every( Boolean ) ? { words, own } : null;
+}
+
+// The elements of the heading's template whose words follow its chain: [ { binding, words, own } ].
+function linesOf( idx, template, filters ) {
+	return [ ...new Set( soleBindings( template ) ) ].flatMap( ( binding ) => {
+		const chain = valuesOf( idx, binding ).map( ( value ) => lineChainOf( idx, value, filters ) ).find( Boolean );
+		return chain ? [ { binding, ...chain } ] : [];
+	} );
 }
 
 // Every literal word a click handler sets the key to, the starting word left out. A draft whose routing no adapter reads
@@ -67,16 +100,17 @@ function namesSet( folder, key, start ) {
 	return [ ...new Set( sets.filter( ( s ) => s.key === key && 'string' === typeof s.value && s.value && s.value !== start ).map( ( s ) => s.value ) ) ];
 }
 
-// { binding, key, start, filters, names } for a handoff folder, or null. `facts`: lib/draft-shop-query.mjs::logicFacts'
+// { binding, key, start, filters, names, lines } for a handoff folder, or null. `facts`: lib/draft-shop-query.mjs::logicFacts'
 // `defaults` (each state key's starting word) and `filtered` (the keys a list's filter reads).
 export function headingOf( { folder, facts } ) {
 	for ( const src of catalogueSources( folder ).sources.filter( ( s ) => 'logic' === s.kind ) ) {
-		for ( const binding of headingBindings( parseTemplate( src.text ) ) ) {
+		const template = parseTemplate( src.text );
+		for ( const binding of soleBindings( template, HEADINGS ) ) {
 			for ( const value of valuesOf( src.idx, binding ) ) {
 				const chain = chainOf( src.idx, value );
 				const start = chain ? facts.defaults?.[ chain.key ] : undefined;
 				if ( chain && 'string' === typeof start && ! facts.filtered.has( chain.key ) && chain.filters.every( ( k ) => facts.filtered.has( k ) ) ) {
-					return { binding, key: chain.key, start, filters: chain.filters, names: namesSet( folder, chain.key, start ) };
+					return { binding, key: chain.key, start, filters: chain.filters, names: namesSet( folder, chain.key, start ), lines: linesOf( src.idx, template, chain.filters ) };
 				}
 			}
 		}

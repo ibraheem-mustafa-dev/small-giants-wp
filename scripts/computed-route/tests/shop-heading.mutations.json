@@ -1,13 +1,13 @@
 [
 	{
 		"file": "lib/draft-shop-heading.mjs",
-		"find": "filters.push( key );\n",
+		"find": "steps.push( { key, then: node.consequent } );\n",
 		"replace": "",
 		"why": "the chain's filters are lost, so no heading is read"
 	},
 	{
 		"file": "lib/draft-shop-heading.mjs",
-		"find": "|| nameOf( first.object ) !== key ",
+		"find": " && nameOf( then.object ) === key",
 		"replace": "",
 		"why": "a heading showing another filter's choice is taken as the rule"
 	},
@@ -33,12 +33,36 @@
 		"file": "lib/site-build-shop-blocks.mjs",
 		"find": "if ( 1 !== held.length || ",
 		"replace": "if ( ! held.length || ",
-		"why": "two headings holding the same words take the rule on the first"
+		"why": "two headings or lines holding the same words take the rule on the first"
 	},
 	{
 		"file": "lib/site-build-shop-blocks.mjs",
 		"find": "( facet ? `pa_${ facet.slug }` : null )",
 		"replace": "null",
 		"why": "an attribute filter never names the heading"
+	},
+	{
+		"file": "lib/draft-shop-heading.mjs",
+		"find": "read.steps.length !== filters.length || read.steps.some( ( s, i ) => s.key !== filters[ i ] )",
+		"replace": "false",
+		"why": "a line following other filters, or another order, is taken as the heading's line"
+	},
+	{
+		"file": "lib/draft-shop-heading.mjs",
+		"find": "own && words.every( Boolean )",
+		"replace": "own",
+		"why": "a line with a part that is not fixed words is taken"
+	},
+	{
+		"file": "lib/site-build-shop-blocks.mjs",
+		"find": "words: line.words[ i ]",
+		"replace": "words: line.words[ 0 ]",
+		"why": "every filter gets the first filter's words"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "const r = placeShopLine( work, line, artefacts.heading.filters, squash( el.words ), artefacts.catalogue?.facets || [] );",
+		"replace": "const r = { placed: false, notes: [] };",
+		"why": "the built shop's line keeps one word whatever is picked"
 	}
 ]

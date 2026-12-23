@@ -15,7 +15,8 @@
 //     column's width; on the one carrying `sgs-shop-filters`, `pinGap` is the sticky gap.
 //   - An option with no owner row at all is not placed here: `slotOf` says null.
 //   - placeFilterSwitch and placeFilterToggle add the two blocks the theme used to draw itself (the one-switch filter, the Filter button).
-//   - placeShopHeading puts the draft's heading-follows-the-filters rule (lib/draft-shop-heading.mjs) on the shop heading block.
+//   - placeShopHeading puts the draft's heading-follows-the-filters rule (lib/draft-shop-heading.mjs) on the shop heading block, and
+//     placeShopLine the words of a line beside it on that line's sgs/label.
 // Pure: no file is written and the input tree is not changed.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -327,6 +328,26 @@ export function placeFilterToggle( tree, label = 'Filter', place = 'row' ) {
 
 const plainWords = ( v ) => String( v ?? '' ).replace( /<[^>]*>/g, ' ' ).replace( /\s+/g, ' ' ).trim().toLowerCase();
 
+// The draft's filter key as the taxonomy the built shop filters by, or null with a note: a filter group's own taxonomy, else
+// the catalogue attribute of that key.
+function filterTaxonomy( key, facets, notes, what ) {
+	const facet = facets.find( ( f ) => f.key === key );
+	const taxonomy = SHOP_GROUP_TAXONOMIES[ key ] || ( facet ? `pa_${ facet.slug }` : null );
+	taxonomy || notes.push( `the draft's ${ what } follows its "${ key }" filter, which is no taxonomy or catalogue attribute, so it is left out` );
+	return taxonomy;
+}
+
+// Writes settings on the one block of a type whose words are `words`; with none or several, nothing is written and it is named.
+function placeByWords( tree, block, textAttr, words, settings, what, notes ) {
+	const held = findBlocks( tree, block ).filter( ( n ) => plainWords( n.attributes?.[ textAttr ] ) === plainWords( words ) );
+	if ( 1 !== held.length || ! Object.keys( settings ).length ) {
+		notes.push( `the shop template tree has ${ held.length } ${ block } reading "${ words }", so ${ what } that follows the filters is not placed` );
+		return { placed: false, notes };
+	}
+	const f = fillAttrs( held[ 0 ], settings, block );
+	return { placed: f.written.length > 0, notes: [ ...notes, ...f.left ] };
+}
+
 // The shop heading's settings (includes/woocommerce/shop-settings/heading.php) on the one sgs/heading of the tree holding
 // the draft heading's words: `sgsShopHeadingFilters` (each filter key as its taxonomy: a brand, category or tag, else the
 // catalogue facet's attribute) and `sgsShopHeadingNames`. `heading`: lib/draft-shop-heading.mjs::headingOf's answer; `words`:
@@ -334,20 +355,21 @@ const plainWords = ( v ) => String( v ?? '' ).replace( /<[^>]*>/g, ' ' ).replace
 // Mutates `tree`. Returns { placed, notes }.
 export function placeShopHeading( tree, heading, words, facets = [] ) {
 	const notes = [];
-	const filters = heading.filters.flatMap( ( key ) => {
-		const facet = facets.find( ( f ) => f.key === key );
-		const taxonomy = SHOP_GROUP_TAXONOMIES[ key ] || ( facet ? `pa_${ facet.slug }` : null );
-		taxonomy || notes.push( `the draft's heading follows its "${ key }" filter, which is no taxonomy or catalogue attribute, so it is left out` );
-		return taxonomy ? [ taxonomy ] : [];
-	} );
+	const filters = heading.filters.map( ( key ) => filterTaxonomy( key, facets, notes, 'heading' ) ).filter( Boolean );
 	const names = heading.names.map( ( label ) => ( { value: termSlug( label ), label } ) );
-	const held = findBlocks( tree, 'sgs/heading' ).filter( ( n ) => plainWords( n.attributes?.content ) === plainWords( words ) );
-	if ( 1 !== held.length || ! ( filters.length || names.length ) ) {
-		notes.push( `the shop template tree has ${ held.length } sgs/heading reading "${ words }", so the heading that follows the filters is not placed` );
-		return { placed: false, notes };
-	}
-	const f = fillAttrs( held[ 0 ], { ...( filters.length ? { sgsShopHeadingFilters: filters } : {} ), ...( names.length ? { sgsShopHeadingNames: names } : {} ) }, 'sgs/heading' );
-	return { placed: f.written.length > 0, notes: [ ...notes, ...f.left ] };
+	return placeByWords( tree, 'sgs/heading', 'content', words, { ...( filters.length ? { sgsShopHeadingFilters: filters } : {} ), ...( names.length ? { sgsShopHeadingNames: names } : {} ) }, 'the heading', notes );
+}
+
+// A line beside the heading (one of lib/draft-shop-heading.mjs's `lines`): `sgsShopLineFilters` on the one sgs/label of the
+// tree holding `words`, the line's words as the draft shows them: each of the heading's `filters` with the line's words for
+// it. A held differing value is never overwritten. Mutates `tree`. Returns { placed, notes }.
+export function placeShopLine( tree, line, filters, words, facets = [] ) {
+	const notes = [];
+	const rows = filters.flatMap( ( key, i ) => {
+		const taxonomy = filterTaxonomy( key, facets, notes, 'line' );
+		return taxonomy ? [ { taxonomy, words: line.words[ i ] } ] : [];
+	} );
+	return placeByWords( tree, 'sgs/label', 'text', words, rows.length ? { sgsShopLineFilters: rows } : {}, 'the line', notes );
 }
 
 // Whether a template is one of the shop's (`copy.templates`, '*' ends a prefix) and its tree holds the filter column: the templates the shop

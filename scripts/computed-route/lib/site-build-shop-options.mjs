@@ -43,7 +43,7 @@ import { sortOptionsOf } from './template-piece-shop-sort.mjs';
 import { productFieldsOf } from './template-pieces-context.mjs';
 import { toggleFacet, toggleStatePhp } from './site-build-catalogue-toggle.mjs';
 import { loadCatalogue } from './catalogue-read.mjs';
-import { findBlock, holdsShopPanel, placeFilterSwitch, placeFilterToggle, placeShopHeading, placeShopSettings, SHOP_COPY } from './site-build-shop-blocks.mjs';
+import { findBlock, holdsShopPanel, placeFilterSwitch, placeFilterToggle, placeShopHeading, placeShopLine, placeShopSettings, SHOP_COPY } from './site-build-shop-blocks.mjs';
 import { shopFacts } from './draft-shop-query.mjs';
 import { placeShopLayout } from './site-build-shop-layout.mjs';
 import { loadAddPress } from './draft-add-press.mjs';
@@ -564,6 +564,15 @@ export function planShopBlocks( artefacts, tree, termSlug = '' ) {
 		const r = placeShopHeading( work, artefacts.heading, squash( h1.words ), artefacts.catalogue?.facets || [] );
 		r.placed && lines.push( `shop heading -> sgs/heading follows ${ artefacts.heading.filters.join( ', then ' ) }${ artefacts.heading.names.length ? `; saved headings: ${ artefacts.heading.names.join( ', ' ) }` : '' }` );
 		notes.push( ...r.notes.map( ( n ) => `shop options: ${ n }` ) );
+	}
+	// The lines beside that heading which follow the same filters take their words the same way.
+	for ( const line of artefacts.heading?.lines || [] ) {
+		const el = ev.index.elements.find( ( e ) => `{{ ${ line.binding } }}` === squash( e.srcOwnText ) );
+		if ( el ) {
+			const r = placeShopLine( work, line, artefacts.heading.filters, squash( el.words ), artefacts.catalogue?.facets || [] );
+			r.placed && lines.push( `shop line -> sgs/label shows ${ line.words.join( ', then ' ) } for ${ artefacts.heading.filters.join( ', then ' ) }` );
+			notes.push( ...r.notes.map( ( n ) => `shop options: ${ n }` ) );
+		}
 	}
 	const wanted = Object.fromEntries( Object.entries( decided.set ).filter( ( [ m ] ) => ! SITE_OPTIONS.includes( m ) && SWITCH_PLACE !== m ) );
 	const placed = placeShopSettings( work, wanted );
