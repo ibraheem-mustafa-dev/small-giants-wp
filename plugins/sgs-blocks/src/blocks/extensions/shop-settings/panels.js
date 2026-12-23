@@ -7,9 +7,11 @@
  *
  * @package
  */
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { Button, PanelBody, SelectControl } from '@wordpress/components';
-import { useState } from '@wordpress/element';
+import { useState, useEffect } from '@wordpress/element';
+import { useSelect } from '@wordpress/data';
+import apiFetch from '@wordpress/api-fetch';
 import {
 	CloseIconSizeControl,
 	CloseIconStrokeControl,
@@ -273,9 +275,22 @@ function ShopSettingRow( { row, attributes, setAttributes } ) {
 					] }
 				/>
 			);
+		case 'taxonomy-list':
+			return (
+				<TaxonomyListRow
+					label={ label }
+					help={ help }
+					rows={ Array.isArray( value ) ? value : [] }
+					onChange={ ( rows ) =>
+						set( rows.length ? rows : undefined )
+					}
+				/>
+			);
 		case 'options-list':
 			return (
 				<OptionsListRow
+					keyLabel={ strings.keyLabel }
+					wordsLabel={ strings.wordsLabel }
 					label={ label }
 					help={ help }
 					rows={ Array.isArray( value ) ? value : [] }
@@ -303,7 +318,8 @@ function ShopSettingRow( { row, attributes, setAttributes } ) {
  */
 function SelectWidthRow( { row, strings, value, set } ) {
 	const tiers = row.options.map( ( o ) => o.value );
-	const savedCustom = ! isBlank( value ) && ! tiers.includes( String( value ) );
+	const savedCustom =
+		! isBlank( value ) && ! tiers.includes( String( value ) );
 	const [ picked, setPicked ] = useState( false );
 	const custom = picked || savedCustom;
 	return (
@@ -349,16 +365,121 @@ function SelectWidthRow( { row, strings, value, set } ) {
 }
 
 /**
- * The sort menu: rows of an ordering key and the words shown for it.
+ * The product taxonomies a shop filter can offer: the public ones the editor lists (category, brand, tag) and WooCommerce's
+ * product attributes, which only its own endpoint lists.
+ *
+ * @return {Object[]} Options of taxonomy name and label.
+ */
+function useProductTaxonomies() {
+	const taxonomies = useSelect(
+		( select ) => select( 'core' ).getTaxonomies( { per_page: -1 } ),
+		[]
+	);
+	const [ attributes, setAttributeList ] = useState( [] );
+	useEffect( () => {
+		apiFetch( { path: '/wc/v3/products/attributes?per_page=100' } )
+			.then( setAttributeList )
+			.catch( () => setAttributeList( [] ) );
+	}, [] );
+	return [
+		...( taxonomies || [] )
+			.filter(
+				( t ) =>
+					t.types?.includes( 'product' ) &&
+					! t.slug.startsWith( 'pa_' )
+			)
+			.map( ( t ) => ( { value: t.slug, label: t.name } ) ),
+		...attributes.map( ( a ) => ( { value: a.slug, label: a.name } ) ),
+	];
+}
+
+/**
+ * An ordered list of product taxonomies, one select per row.
  *
  * @param {Object}   props          Props.
  * @param {string}   props.label    Label.
  * @param {string}   props.help     Help line.
- * @param {Object[]} props.rows     Stored rows.
- * @param {Function} props.onChange Receives the next rows.
+ * @param {string[]} props.rows     Stored taxonomy names, in order.
+ * @param {Function} props.onChange Receives the next list.
  * @return {JSX.Element} The rows.
  */
-function OptionsListRow( { label, help, rows, onChange } ) {
+function TaxonomyListRow( { label, help, rows, onChange } ) {
+	const options = useProductTaxonomies();
+	const unused = options.filter( ( o ) => ! rows.includes( o.value ) );
+	return (
+		<fieldset className="sgs-shop-options-list">
+			<legend>{ label }</legend>
+			{ help && (
+				<p className="components-base-control__help">{ help }</p>
+			) }
+			{ rows.map( ( taxonomy, index ) => (
+				<div key={ taxonomy } className="sgs-shop-options-list__row">
+					<SelectControl
+						label={ sprintf(
+							/* translators: %d: place in the list. */
+							__( 'Filter %d', 'sgs-blocks' ),
+							index + 1
+						) }
+						value={ taxonomy }
+						options={ [
+							// A saved taxonomy the site no longer lists keeps its own name.
+							...( options.some( ( o ) => o.value === taxonomy )
+								? []
+								: [ { value: taxonomy, label: taxonomy } ] ),
+							...options,
+						] }
+						onChange={ ( next ) =>
+							onChange(
+								rows.map( ( t, i ) =>
+									i === index ? next : t
+								)
+							)
+						}
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+					/>
+					<Button
+						variant="tertiary"
+						isDestructive
+						onClick={ () =>
+							onChange( rows.filter( ( t, i ) => i !== index ) )
+						}
+					>
+						{ __( 'Remove row', 'sgs-blocks' ) }
+					</Button>
+				</div>
+			) ) }
+			<Button
+				variant="secondary"
+				disabled={ ! unused.length }
+				onClick={ () => onChange( [ ...rows, unused[ 0 ].value ] ) }
+			>
+				{ __( 'Add a filter', 'sgs-blocks' ) }
+			</Button>
+		</fieldset>
+	);
+}
+
+/**
+ * The sort menu and the saved headings: rows of a key and the words shown for it.
+ *
+ * @param {Object}   props              Props.
+ * @param {string}   props.label        Label.
+ * @param {string}   props.help         Help line.
+ * @param {Object[]} props.rows         Stored rows.
+ * @param {Function} props.onChange     Receives the next rows.
+ * @param {string}   [props.keyLabel]   Label of the key column (default the sort menu's).
+ * @param {string}   [props.wordsLabel] Label of the words column.
+ * @return {JSX.Element} The rows.
+ */
+function OptionsListRow( {
+	label,
+	help,
+	rows,
+	onChange,
+	keyLabel = __( 'Ordering key', 'sgs-blocks' ),
+	wordsLabel = __( 'Words shown', 'sgs-blocks' ),
+} ) {
 	const update = ( index, key, next ) =>
 		onChange(
 			rows.map( ( row, i ) =>
@@ -374,12 +495,12 @@ function OptionsListRow( { label, help, rows, onChange } ) {
 			{ rows.map( ( row, index ) => (
 				<div key={ index } className="sgs-shop-options-list__row">
 					<SgsFreeTextField
-						label={ __( 'Ordering key', 'sgs-blocks' ) }
+						label={ keyLabel }
 						value={ row.value || '' }
 						onChange={ ( next ) => update( index, 'value', next ) }
 					/>
 					<SgsFreeTextField
-						label={ __( 'Words shown', 'sgs-blocks' ) }
+						label={ wordsLabel }
 						value={ row.label || '' }
 						onChange={ ( next ) => update( index, 'label', next ) }
 					/>
@@ -417,8 +538,26 @@ const classTokens = ( attributes ) =>
 		.filter( Boolean );
 
 /**
+ * Whether the Site Editor is editing one of the shop's templates (`copy.templates`, '*' ending a prefix).
+ *
+ * @return {boolean} True in a shop template.
+ */
+function useShopTemplate() {
+	return useSelect( ( select ) => {
+		const editor = select( 'core/editor' );
+		if ( 'wp_template' !== editor?.getCurrentPostType?.() ) {
+			return false;
+		}
+		const slug = String( editor.getCurrentPostId() ).split( '//' ).pop();
+		return table.copy.templates.some( ( t ) =>
+			t.endsWith( '*' ) ? slug.startsWith( t.slice( 0, -1 ) ) : slug === t
+		);
+	}, [] );
+}
+
+/**
  * The panels of one block: one per panel title, holding the rows that apply to it (a row that names a class applies to a block
- * carrying that class only).
+ * carrying that class only; a `shop_templates` row shows in a shop template, or once it holds a value).
  *
  * @param {Object}   props               Props.
  * @param {string}   props.name          Block name.
@@ -428,8 +567,13 @@ const classTokens = ( attributes ) =>
  */
 export function ShopSettingPanels( { name, attributes, setAttributes } ) {
 	const tokens = classTokens( attributes );
+	const inShopTemplate = useShopTemplate();
 	const rows = ( SHOP_SETTING_ROWS[ name ] || [] ).filter(
-		( row ) => ! row.match || tokens.includes( row.match )
+		( row ) =>
+			( ! row.match || tokens.includes( row.match ) ) &&
+			( ! row.shop_templates ||
+				inShopTemplate ||
+				! isBlank( attributes[ row.attr ] ) )
 	);
 	if ( ! rows.length ) {
 		return null;

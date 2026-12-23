@@ -53,4 +53,6 @@ export const SHOP_SETTINGS_ATTRIBUTES = {
 	sgsShopTogglePlace: { type: 'string' },
 	sgsShopHideStickyTrigger: { type: 'boolean' },
 	sgsShopHideToggleCount: { type: 'boolean' },
+	sgsShopHeadingFilters: { type: 'array' },
+	sgsShopHeadingNames: { type: 'array' },
 };

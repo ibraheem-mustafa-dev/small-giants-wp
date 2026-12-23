@@ -689,6 +689,8 @@ return array(
 	'sgsShopGridGap' => array( 'type' => 'object' ),
 	'sgsShopHeaderPaddingBlock' => array( 'type' => 'object' ),
 	'sgsShopHeaderPaddingInline' => array( 'type' => 'object' ),
+	'sgsShopHeadingFilters' => array( 'type' => 'array' ),
+	'sgsShopHeadingNames' => array( 'type' => 'array' ),
 	'sgsShopHeadingSize' => array( 'type' => 'object' ),
 	'sgsShopHideDesktopHeading' => array( 'type' => 'boolean' ),
 	'sgsShopHideStickyTrigger' => array( 'type' => 'boolean' ),

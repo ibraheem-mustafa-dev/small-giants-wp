@@ -374,11 +374,14 @@ namespace {
 				$theme_files[ $file ] = (string) file_get_contents( $file );
 				$theme_src           .= $theme_files[ $file ];
 			}
+			$heading = (string) file_get_contents( dirname( __DIR__, 2 ) . '/includes/woocommerce/shop-settings/heading.php' );
 			$this->assertNotEmpty( $table['settings'] );
 			foreach ( $table['settings'] as $row ) {
 				if ( 'S' === $row['read'] ) {
 					$this->assertArrayHasKey( $row['blocks'][0], \SGS\Blocks\SGS_SHOP_SET_PAINTERS, $row['attr'] . ': no builder paints this block' );
 					$this->assertStringContainsString( "'" . $row['attr'] . "'", $css, $row['attr'] . ' is read by no builder' );
+				} elseif ( 'B' === $row['read'] ) {
+					$this->assertStringContainsString( "'" . $row['attr'] . "'", $heading, $row['attr'] . ' is read by no block render' );
 				} elseif ( is_dir( $theme ) ) {
 					foreach ( array_keys( $row['ids'] ) as $id ) {
 						$this->assertStringContainsString( "'" . $id . "'", $theme_src, $row['attr'] . ': the theme never reads ' . $id );

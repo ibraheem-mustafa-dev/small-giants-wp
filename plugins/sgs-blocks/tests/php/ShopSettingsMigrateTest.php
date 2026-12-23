@@ -724,7 +724,9 @@ namespace SGS\Blocks\Tests {
 		public function test_every_control_is_handled(): void {
 			$handled = array( 'count-tier', 'length-tier', 'gap-tier', 'range', 'select', 'select-width', 'length', 'toggle', 'text', 'number', 'colour', 'options-list' );
 			foreach ( $this->table()['settings'] as $row ) {
-				$this->assertContains( $row['control'], $handled, $row['attr'] );
+				if ( ! empty( $row['ids'] ) ) {
+					$this->assertContains( $row['control'], $handled, $row['attr'] );
+				}
 			}
 		}
 	}

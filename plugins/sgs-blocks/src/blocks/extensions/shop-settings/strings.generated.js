@@ -17,6 +17,7 @@ export const SHOP_SETTING_PANELS = {
 	'Shop price slider': __( 'Shop price slider', 'sgs-blocks' ),
 	'Shop layout': __( 'Shop layout', 'sgs-blocks' ),
 	'Shop filter button': __( 'Shop filter button', 'sgs-blocks' ),
+	'Shop heading': __( 'Shop heading', 'sgs-blocks' ),
 };
 
 export const SHOP_SETTING_STRINGS = {
@@ -70,4 +71,6 @@ export const SHOP_SETTING_STRINGS = {
 	sgsShopTogglePlace: { label: __( 'Filter button place', 'sgs-blocks' ), help: __( 'Below the drawer breakpoint: in its own row, or in the toolbar before the sort menu.', 'sgs-blocks' ), options: [ __( 'Its own row (default)', 'sgs-blocks' ), __( 'In the toolbar', 'sgs-blocks' ) ] },
 	sgsShopHideStickyTrigger: { label: __( 'No floating Filter button on phones', 'sgs-blocks' ), help: __( 'Turns off the Filter button that floats at the bottom of the screen on phones.', 'sgs-blocks' ) },
 	sgsShopHideToggleCount: { label: __( 'Hide the chosen-filter count on the button', 'sgs-blocks' ), help: __( 'Turns off the (1) beside \'Filter\' when filters are chosen.', 'sgs-blocks' ) },
+	sgsShopHeadingFilters: { label: __( 'Name the heading after the chosen filter', 'sgs-blocks' ), help: __( 'On the shop, when exactly one choice of a listed filter is picked, the heading shows that choice\'s name. The list is tried from the top. Leave empty to keep the heading\'s own words.', 'sgs-blocks' ) },
+	sgsShopHeadingNames: { label: __( 'Headings a link can pick', 'sgs-blocks' ), help: __( 'A link to the shop ending in ?sgs_heading= and one of these keys shows its words as the heading. A single chosen filter listed above still wins.', 'sgs-blocks' ), keyLabel: __( 'Address key', 'sgs-blocks' ), wordsLabel: __( 'Words shown', 'sgs-blocks' ) },
 };
