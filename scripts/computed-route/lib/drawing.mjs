@@ -11,14 +11,19 @@ export function drawingHeaders( writes ) {
 	return Object.fromEntries( Array.from( { length: Math.ceil( packed.length / CHUNK ) }, ( _, i ) => [ `x-sgs-drawing-${ i + 1 }`, packed.slice( i * CHUNK, ( i + 1 ) * CHUNK ) ] ) );
 }
 
-// Gives the documents of `url`'s own site a drawing's headers, on a page or a whole context. No other request carries them:
-// a custom header breaks a third party's CORS check (a web font, a map) and would hand that host the trial settings.
-export function carryDrawing( target, url, headers ) {
+// Puts the headers on the page's document requests to the site's own origin, and on nothing else: a file from another
+// origin would make the browser ask that origin's leave first (and be refused), and would send it the settings. Set
+// through Chromium's request pause, which asks again at each redirect; route.continue() keeps its headers across one.
+export async function carryDrawing( page, url, headers ) {
 	const { origin } = new URL( url );
-	return target.route( ( u ) => u.origin === origin, ( route ) => {
-		const request = route.request();
-		return route.fallback( 'document' === request.resourceType() ? { headers: { ...request.headers(), ...headers } } : {} );
+	const session = await page.context().newCDPSession( page );
+	session.on( 'Fetch.requestPaused', ( { requestId, request } ) => {
+		const own = new URL( request.url ).origin === origin;
+		const carried = own ? { headers: Object.entries( { ...request.headers, ...headers } ).map( ( [ name, value ] ) => ( { name, value } ) ) } : {};
+		// A page closed meanwhile has no request left to answer.
+		session.send( 'Fetch.continueRequest', { requestId, ...carried } ).catch( () => {} );
 	} );
+	await session.send( 'Fetch.enable', { patterns: [ { resourceType: 'Document' } ] } );
 }
 
 // The post a surface builds into, as a drawing names it. target: surfaces.json's target.

@@ -1,10 +1,9 @@
-// Solve on the drawing (lib/solve-drawing.mjs): guard suspects undone alone on drawings, each save checked against its
-// drawing, and the way back to the saved-site trial and guard. Mutation list: tests/solve-drawing.mutations.json.
+// Solve on the drawing (lib/solve-drawing.mjs): the kept settings judged together, each save checked against its drawing,
+// the way back to the saved-site trial, and what the guard of a saved site (lib/guard.mjs) may call proven. Mutation list: tests/solve-drawing.mutations.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { guardOnDrawings, drawingSession, openDrawing, holds, judgeTogether } from '../lib/solve-drawing.mjs';
+import { drawingSession, openDrawing, holds, judgeTogether } from '../lib/solve-drawing.mjs';
 import { guardRound } from '../lib/guard.mjs';
-import { solveLoop } from '../lib/solve-loop.mjs';
 
 const node = ( ref, attributes = {}, innerBlocks = [] ) => ( { name: 'sgs/container', attributes: { className: ref, ...attributes }, innerBlocks } );
 const row = ( ref ) => ( { kind: 'style', key: 'justify-content', draft: 'center', live: 'normal', ref, path: '' } );
@@ -12,34 +11,12 @@ const run = ( ...refs ) => ( { runs: [ { state: 'opening', width: 1440, pairs: {
 const cal = () => ( { settings: {}, discovered: {} } );
 const write = ( ref, attr ) => ( { round: 1, group: `g-${ ref }-${ attr }`, ref, block: 'sgs/container', attr, prop: 'column-gap', before: null, after: 'x' } );
 
-// Two blocks, each with two writes; on each, one setting (the culprit) breaks its own row.
+// Two blocks, each with two writes; on each, one setting breaks its own row.
 const setup = () => {
-	const built = [ node( 'cr-ref-a', { gap: 'x', width: 'x' } ), node( 'cr-ref-b', { gap: 'x', width: 'x' } ) ];
-	const tree = structuredClone( built );
+	const tree = [ node( 'cr-ref-a', { gap: 'x', width: 'x' } ), node( 'cr-ref-b', { gap: 'x', width: 'x' } ) ];
 	const lastWrites = [ write( 'cr-ref-a', 'gap' ), write( 'cr-ref-a', 'width' ), write( 'cr-ref-b', 'gap' ), write( 'cr-ref-b', 'width' ) ];
-	const culprits = { 'cr-ref-a': 'width', 'cr-ref-b': 'gap' };
-	const drawnWith = [];
-	const walkDrawn = async ( writes ) => {
-		drawnWith.push( writes );
-		return run( ...Object.entries( culprits ).filter( ( [ ref, attr ] ) => ! writes.some( ( w ) => w.ref === ref && w.attr === attr && null === w.value ) ).map( ( [ ref ] ) => ref ) );
-	};
-	return { built, tree, lastWrites, walkDrawn, drawnWith, trials: new Map(), blocked: new Map() };
+	return { tree, lastWrites, blocked: new Map() };
 };
-
-test( 'MUST FAIL: every suspect is tried alone on its own drawing, and only the culprits are undone', async () => {
-	const g = setup();
-	const changed = await guardOnDrawings( { base: run(), report: run( 'cr-ref-a', 'cr-ref-b' ), tree: g.tree, built: g.built, lastWrites: g.lastWrites, blocked: g.blocked, calFor: cal, trials: g.trials, drawing: { post: 1 }, walkDrawn: g.walkDrawn, round: 2, log: () => {} } );
-	assert.ok( g.drawnWith.length >= 2 );
-	assert.ok( g.drawnWith.every( ( writes ) => 1 === writes.length ), 'one setting undone per drawing' );
-	assert.deepEqual( changed.map( ( w ) => `${ w.ref } ${ w.attr }` ).sort(), [ 'cr-ref-a width', 'cr-ref-b gap' ] );
-	assert.ok( changed.every( ( w ) => w.reverted && /proven on a drawing: undone alone/.test( w.revertReason ) ) );
-	assert.equal( g.tree[ 0 ].attributes.width, undefined );
-	assert.equal( g.tree[ 0 ].attributes.gap, 'x' );
-	assert.equal( g.tree[ 1 ].attributes.gap, undefined );
-	assert.equal( g.blocked.get( 'g-cr-ref-b-gap' ).gap, 'breaks-layout' );
-	assert.equal( g.blocked.has( 'g-cr-ref-a-gap' ), false );
-	assert.ok( [ ...g.trials.values() ].every( ( t ) => ! t.setting ), 'nothing left under trial' );
-} );
 
 test( 'MUST FAIL: a saved-site walk that undid two settings never calls either proven', () => {
 	const g = setup();
@@ -61,7 +38,7 @@ const session = async ( opts ) => {
 	const f = fake( opts );
 	const tree = [ { name: 'sgs/text', attributes: { className: 'cr-ref-a' } } ];
 	const blocked = new Map();
-	const s = drawingSession( { enabled: true, open: async () => f.drawing, tree, blocked, walkDrawn: null, log: () => {} } );
+	const s = drawingSession( { enabled: true, open: async () => f.drawing, tree, blocked, log: () => {} } );
 	await s.build( async () => ( { ok: true } ) );
 	await s.trial( [], {}, [] );
 	return { ...f, s, tree, blocked };
@@ -84,7 +61,6 @@ test( 'MUST FAIL: a saved page that differs from its drawing ends the drawing an
 	assert.equal( g.blocked.has( 'g-left' ), false );
 	assert.equal( g.blocked.has( 'g-guard' ), true );
 	assert.equal( await g.s.trial( [], {}, [] ), null );
-	assert.equal( await g.s.guard( {} ), null );
 	assert.match( g.s.note(), /differed from its drawing/ );
 	const gaps = { 'g-left': 1 };
 	g.s.settleGaps( gaps, [ { group: 'g-left' } ] );
@@ -92,27 +68,11 @@ test( 'MUST FAIL: a saved page that differs from its drawing ends the drawing an
 } );
 
 test( 'a drawing that is off is never asked: --no-drawing, and a site that is not on this computer', async () => {
-	const s = drawingSession( { enabled: false, open: async () => assert.fail( 'opened' ), tree: [], blocked: new Map(), walkDrawn: null, log: () => {} } );
+	const s = drawingSession( { enabled: false, open: async () => assert.fail( 'opened' ), tree: [], blocked: new Map(), log: () => {} } );
 	await s.build( async () => ( { ok: true } ) );
 	assert.equal( await s.trial( [], {}, [] ), null );
 	assert.match( s.note(), /--no-drawing/ );
 	assert.deepEqual( await openDrawing( { walkerCfg: { live: { url: 'https://example.com/' }, pairs: [] }, target: { postId: 1 } } ), { off: 'the site is not on this computer' } );
-} );
-
-test( 'the loop waits for a guard that draws before it goes on', async () => {
-	const seen = [];
-	let guards = 0;
-	await solveLoop( {
-		maxRounds: 1,
-		build: () => ( seen.push( 'build' ), { ok: true } ),
-		walk: async () => ( {} ),
-		guard: async () => ( 1 === ++guards ? [ { group: 'g', reverted: true } ] : [] ),
-		write: () => ( { writes: [ { group: 'g' } ], gaps: {} } ),
-		save: () => {},
-		log: () => {},
-	} );
-	assert.equal( guards, 2 );
-	assert.equal( seen.length, 3 );
 } );
 
 test( 'a ref is matched whole', () => {

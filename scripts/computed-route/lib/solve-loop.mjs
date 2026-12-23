@@ -1,7 +1,7 @@
 // The build, walk and write rounds (R-47-9): at most maxRounds write rounds. Guard rounds (revert a named culprit, try
 // one suspect, restore an innocent one) are not write rounds; the walk cap leaves room for a few per write round.
 // maxRounds 0 is measure-only: one build and one walk, never a write. Every step is passed in: build() → { ok, err },
-// or a promise of it, walk( round ) → report, guard( prev, report, lastWrites ) → changed writes (or a promise of them), write( report, round ) → { writes, gaps }
+// or a promise of it, walk( round ) → report, guard( prev, report, lastWrites ) → changed writes, write( report, round ) → { writes, gaps }
 // (or a promise of it: the trial runs inside the write step),
 // save() persists the tree. pending() says a guard trial is still open when the walk cap is reached; settle( prev, report,
 // lastWrites ) then judges it on one more walk, so no trial ends unconfirmed. A failed build ends the loop. A tree saved after the
@@ -56,7 +56,7 @@ export async function solveLoop( { maxRounds, build, walk, guard, write, save, s
 			report = await walk( round );
 			// A round that made rows worse runs the guard against the walk the writes were computed from (prev stays that
 			// walk until the guard is done); the next round measures what it changed.
-			const changed = prev ? await guard( prev, report, lastWrites ) : [];
+			const changed = prev ? guard( prev, report, lastWrites ) : [];
 			if ( changed.length ) {
 				changed.filter( ( w ) => w.reverted ).forEach( ( w ) => gaps[ w.group ] = blocked.get( w.group ) );
 				changed.filter( ( w ) => w.restored ).forEach( ( w ) => delete gaps[ w.group ] );

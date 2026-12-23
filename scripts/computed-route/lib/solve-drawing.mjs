@@ -1,9 +1,9 @@
 // Solve on the unsaved drawing (Spec 48 route-accuracy R6), the page side; the pure parts are lib/drawing.mjs. A local site
 // with the drawing add-on (scripts/local-wp/mu-plugins/sgs-unsaved-drawing.php) draws one request with trial settings and
 // saves nothing, so: each setting of a write round is tried alone against the draft with the trial's judge (lib/trial.mjs::
-// judgeTrial; a drawing that differs only in CSS is swapped onto the open page), those kept are judged together, and a guard suspect is undone alone on a drawing the walker reads. Solve
-// still ends each round with a real save and a real walk, and leaves the drawing for the trial and guard of a saved site
-// when the saved page is not the page drawn.
+// judgeTrial; a drawing that differs only in CSS is swapped onto the open page) and those kept are judged together. Solve
+// still ends each round with a real save, a real walk and the guard of a saved site (lib/guard.mjs), and leaves the
+// drawing for the trial of a saved site when the saved page is not the page drawn.
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -13,9 +13,7 @@ import { judgeTrial, agreedVerdict, anchorTops, turnTrial } from './trial.mjs';
 import { isPhoneWidth, viewportOf } from './trial-run.mjs';
 import { measureInPage, scopeInPage, anchorInPage, restyleInPage, restyleUndoInPage, rulesPrintInPage } from './trial-page.mjs';
 import { drawingHeaders, carryDrawing, postOf, drawable, treeWrites, drawnLines, noiseOf, linesDiffer, stylePatch } from './drawing.mjs';
-import { guardRound } from './guard.mjs';
-import { regressedRows } from './solve-rows.mjs';
-import { refAncestors, nodeByRef, refOf } from './tree.mjs';
+import { nodeByRef, refOf } from './tree.mjs';
 
 const BLOCKS_DIR = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../../../plugins/sgs-blocks/src/blocks' );
 const hasRender = ( slug ) => fs.existsSync( path.join( BLOCKS_DIR, slug, 'render.php' ) );
@@ -49,10 +47,10 @@ const pickOf = ( all, names ) => Object.fromEntries( names.filter( ( n ) => all[
 const slim = ( p ) => ( p?.box ? { x: Math.round( p.box.x * 10 ) / 10, w: Math.round( p.box.w * 10 ) / 10, h: Math.round( p.box.h * 10 ) / 10 } : null );
 
 // The page as the site serves it with the writes drawn (no writes: the saved page itself). Null when the site did not
-// draw it, which a site without the add-on never does.
+// draw it, which a site without the add-on never does, and on a redirect, which is never followed with the writes.
 export async function drawnPage( url, writes ) {
 	// One connection per page: a synchronous build blocks the timers that would drop a kept one the server has closed.
-	const res = await fetch( url.replace( '{cb}', `${ Date.now() }${ Math.random().toString( 36 ).slice( 2, 6 ) }` ), { headers: { ...drawingHeaders( writes ), connection: 'close' }, signal: AbortSignal.timeout( 90000 ) } );
+	const res = await fetch( url.replace( '{cb}', `${ Date.now() }${ Math.random().toString( 36 ).slice( 2, 6 ) }` ), { headers: { ...drawingHeaders( writes ), connection: 'close' }, redirect: 'manual', signal: AbortSignal.timeout( 90000 ) } );
 	const applied = res.headers.get( 'x-sgs-drawing' );
 	const html = await res.text();
 	return 200 === res.status && null !== applied ? { html, lines: drawnLines( html ), applied: Number( applied ), missed: ( res.headers.get( 'x-sgs-drawing-missed' ) || '' ).split( ' ' ).filter( Boolean ) } : null;
@@ -112,7 +110,7 @@ export async function openDrawing( { walkerCfg, target, log = console.log } ) {
 		const page = await ctxs[ kind ].newPage();
 		await carryDrawing( page, url, drawingHeaders( writes ) );
 		const res = await page.goto( url.replace( '{cb}', `${ Date.now() }` ), { waitUntil: 'networkidle', timeout: 90000 } );
-		if ( ! res?.headers()[ 'x-sgs-drawing' ] ) {
+		if ( ! res?.ok() || ! res.headers()[ 'x-sgs-drawing' ] ) {
 			await page.close();
 			throw new Error( 'the page was not drawn' );
 		}
@@ -280,71 +278,10 @@ export async function openDrawing( { walkerCfg, target, log = console.log } ) {
 	};
 }
 
-const rootsOf = ( bad, anc ) => {
-	const refs = new Set( bad.map( ( r ) => r.ref ) );
-	return [ ...refs ].filter( ( r ) => ! ( anc.get( r ) || [] ).some( ( a ) => refs.has( a ) ) );
-};
-
-const copyTrials = ( trials ) => new Map( [ ...trials ].map( ( [ k, v ] ) => [ k, { ...v, tried: new Set( v.tried ) } ] ) );
-
-// The regression guard (lib/guard.mjs::guardRound) with every suspect tried alone on a drawing: each regressed subtree is
-// judged on its own copy of the tree, holding one suspect undone at a time, and the walker reads that copy's drawing in
-// the states the regression shows in. walkDrawn( writes, states, name ) → report; built is the saved tree. Culprits are
-// undone in `tree` and nothing is left under trial. Returns the writes it reverted.
-export async function guardOnDrawings( { base, report, tree, built, lastWrites, blocked, calFor, trials, drawing, walkDrawn, round, log = console.log } ) {
-	const anc = refAncestors( tree );
-	const bad = regressedRows( base, report );
-	const under = ( ref, root ) => ref === root || ( anc.get( ref ) || [] ).includes( root );
-	const groups = rootsOf( bad, anc ).map( async ( root, i ) => {
-		const only = ( r ) => under( r.ref, root );
-		const copy = structuredClone( tree );
-		const writes = lastWrites.map( ( w ) => ( { ...w } ) );
-		const mine = copyTrials( trials );
-		const gaps = new Map( blocked );
-		// The first state holds most written rows, which the guard reads to tell a setting that already landed.
-		const states = [ ...new Set( [ report.runs[ 0 ].state, ...bad.filter( only ).map( ( r ) => r.state ) ] ) ];
-		let seen = report;
-		for ( let turn = 1; ; turn++ ) {
-			if ( ! guardRound( base, seen, copy, writes, gaps, calFor, mine, { only } ).length || ! [ ...mine.values() ].some( ( t ) => t.setting ) ) {
-				break;
-			}
-			seen = await walkDrawn( treeWrites( built, copy, drawing.post, refOf ), states, `r${ round }-${ i }-${ turn }` );
-		}
-		return { writes, mine };
-	} );
-	const done = await Promise.all( groups );
-	const changed = new Set();
-	for ( const { writes, mine } of done ) {
-		writes.forEach( ( w, i ) => {
-			const real = lastWrites[ i ];
-			if ( ! w.reverted || real.reverted ) {
-				return;
-			}
-			const how = String( w.revertReason ).includes( 'calibration names it' ) ? w.revertReason : `${ w.revertReason.replace( /\(proven:[^)]*\)$/, '' ) }(proven on a drawing: undone alone, the regression cleared)`;
-			Object.assign( real, { reverted: true, trial: false, revertReason: how } );
-			blocked.set( real.group, { gap: 'breaks-layout', detail: `${ real.block } ${ real.attr } holds the draft value but writing it breaks the layout: ${ how }` } );
-			changed.add( real );
-		} );
-		for ( const [ ref, t ] of mine ) {
-			const have = trials.get( ref ) || { tried: new Set() };
-			t.tried.forEach( ( x ) => have.tried.add( x ) );
-			trials.set( ref, { ...have, setting: null } );
-		}
-	}
-	// A reverted setting goes back to the value before its first write of the round.
-	for ( const name of new Set( [ ...changed ].map( settingName ) ) ) {
-		const first = lastWrites.find( ( w ) => settingName( w ) === name );
-		const node = nodeByRef( tree, first.ref );
-		null === first.before || undefined === first.before ? delete node.attributes[ first.attr ] : ( node.attributes[ first.attr ] = structuredClone( first.before ) );
-	}
-	changed.size && log( `guard on drawings: ${ new Set( [ ...changed ].map( settingName ) ).size } setting(s) proven wrong alone, undone without a save` );
-	return [ ...changed ];
-}
-
-// Solve's use of the drawing over one run: the trial and guard of each round, and the check of every save against the
-// drawing of the same tree. `open` returns openDrawing's answer; it is asked once, after the first build. trial() and
-// guard() return null where the drawing is off, and Solve then uses its trial and guard of a saved site.
-export function drawingSession( { enabled, open, tree, blocked, walkDrawn, log = console.log } ) {
+// Solve's use of the drawing over one run: the trial of each round, and the check of every save against the drawing of
+// the same tree. `open` returns openDrawing's answer; it is asked once, after the first build. trial() returns null
+// where the drawing is off, and Solve then uses its trial of a saved site.
+export function drawingSession( { enabled, open, tree, blocked, log = console.log } ) {
 	let drawing = null;
 	let off = enabled ? null : '--no-drawing';
 	let built = null;
@@ -354,7 +291,7 @@ export function drawingSession( { enabled, open, tree, blocked, walkDrawn, log =
 	const stop = async ( why ) => {
 		off = why;
 		log( `unsaved drawing off: ${ why }` );
-		// What the drawing kept from being saved is put to the saved-site trial and guard again.
+		// What the drawing kept from being saved is put to the saved-site trial again.
 		dropped.forEach( ( g ) => blocked.delete( g ) && freed.add( g ) );
 		dropped.clear();
 		await drawing?.close();
@@ -381,12 +318,6 @@ export function drawingSession( { enabled, open, tree, blocked, walkDrawn, log =
 		},
 		// The writes a trial left out, by group.
 		left: ( writes ) => drawing && writes.forEach( ( w ) => dropped.add( w.group ) ),
-		async guard( args ) {
-			if ( ! built || ! await ready() ) {
-				return null;
-			}
-			return guardOnDrawings( { ...args, tree, built, blocked, drawing, walkDrawn } );
-		},
 		// One real save, checked: the tree is drawn before it is saved, and the saved page must be that page.
 		async build( save ) {
 			const writes = drawing && built ? treeWrites( built, tree, drawing.post, refOf ) : [];
@@ -401,7 +332,7 @@ export function drawingSession( { enabled, open, tree, blocked, walkDrawn, log =
 				const differ = await drawing.savedDiffers( drawn ).catch( ( e ) => [ `not read: ${ e.message }` ] );
 				compared++;
 				if ( differ.length ) {
-					await stop( `the saved page differed from its drawing in ${ differ.length } line(s), e.g. "${ differ[ 0 ].slice( 0, 160 ) }"; this surface used the trial and guard of a saved site from there on` );
+					await stop( `the saved page differed from its drawing in ${ differ.length } line(s), e.g. "${ differ[ 0 ].slice( 0, 160 ) }"; this surface used the trial of a saved site from there on` );
 				}
 			}
 			return res;

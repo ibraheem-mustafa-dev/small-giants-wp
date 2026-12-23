@@ -3,10 +3,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gunzipSync } from 'zlib';
+import http from 'http';
 import { drawingHeaders, carryDrawing, postOf, drawable, treeWrites, drawnLines, noiseOf, linesDiffer, stylePatch } from '../lib/drawing.mjs';
 import { restyleInPage, restyleUndoInPage } from '../lib/trial-page.mjs';
+import { drawnPage } from '../lib/solve-drawing.mjs';
 import { applyVerdicts, agreedVerdict } from '../lib/trial.mjs';
 import { refOf } from '../lib/tree.mjs';
+import { loadChromium } from '../lib/fill-read.mjs';
 
 test( 'a drawing\'s headers carry the writes, in order, however long', () => {
 	const writes = Array.from( { length: 900 }, ( _, i ) => ( { post: 1, ref: `cr-ref-x-${ i }`, attr: 'gap', value: Math.random().toString( 36 ) } ) );
@@ -107,18 +110,52 @@ test( 'the swap puts every style text back, and swaps nothing when the page hold
 	}
 } );
 
-test( 'a drawing\'s headers go with the documents of the site it is drawn on and with nothing else', async () => {
-	let matches, handle;
-	await carryDrawing( { route: ( m, h ) => ( [ matches, handle ] = [ m, h ] ) }, 'http://localhost:1/?cb={cb}', { 'x-sgs-drawing-1': 'abc' } );
-	assert.equal( matches( new URL( 'http://localhost:1/shop/' ) ), true );
-	assert.equal( matches( new URL( 'https://fonts.googleapis.com/css2' ) ), false );
-	const sent = ( type ) => {
-		let given;
-		handle( { request: () => ( { resourceType: () => type, headers: () => ( { accept: '*/*' } ) } ), fallback: ( o ) => ( given = o ) } );
-		return given.headers;
-	};
-	assert.deepEqual( sent( 'document' ), { accept: '*/*', 'x-sgs-drawing-1': 'abc' } );
-	assert.equal( sent( 'font' ), undefined );
+// Two servers on this computer: `own` is the site drawn on, `other` is any other origin and records what reaches it.
+const serve = ( answer ) => new Promise( ( done ) => {
+	const server = http.createServer( answer );
+	server.listen( 0, '127.0.0.1', () => done( server ) );
+} );
+
+test( 'MUST FAIL: a request to any other origin carries no drawing header and no trial value, a redirect included', async () => {
+	const away = [];
+	const home = [];
+	const other = await serve( ( q, r ) => {
+		away.push( { url: q.url, headers: q.headers } );
+		r.writeHead( 200, { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } );
+		r.end();
+	} );
+	const there = `http://localhost:${ other.address().port }`;
+	const site = await serve( ( q, r ) => {
+		home.push( { url: q.url, headers: q.headers } );
+		if ( '/moved' === q.url ) {
+			r.writeHead( 302, { location: `${ there }/landed` } );
+			return r.end();
+		}
+		r.writeHead( 200, { 'content-type': 'text/html' } );
+		r.end( '/' === q.url ? `<link rel="stylesheet" href="${ there }/sheet.css"><script src="${ there }/code.js"></script><img src="${ there }/picture.png"><iframe src="${ there }/frame.html"></iframe><img src="/own.png"><script>fetch( '${ there }/data.json' ).catch( () => {} )</script>` : '' );
+	} );
+	const own = `http://127.0.0.1:${ site.address().port }`;
+	const headers = drawingHeaders( [ { post: 1, ref: 'cr-ref-a', attr: 'gap', value: 'a-trial-value' } ] );
+	const { chromium } = await loadChromium();
+	const browser = await chromium.launch();
+	try {
+		const page = await browser.newPage();
+		await carryDrawing( page, `${ own }/?cb={cb}`, headers );
+		await page.goto( `${ own }/`, { waitUntil: 'networkidle' } );
+		await page.goto( `${ own }/moved`, { waitUntil: 'networkidle' } );
+		assert.equal( await drawnPage( `${ own }/moved`, [ { post: 1, ref: 'cr-ref-a', attr: 'gap', value: 'a-trial-value' } ] ), null );
+	} finally {
+		await browser.close();
+		site.close();
+		other.close();
+	}
+	const carried = ( r ) => Object.keys( r.headers ).some( ( n ) => n.startsWith( 'x-sgs-drawing' ) ) || JSON.stringify( r ).includes( headers[ 'x-sgs-drawing-1' ] );
+	const reached = new Set( away.map( ( r ) => r.url ) );
+	[ '/sheet.css', '/code.js', '/picture.png', '/frame.html', '/data.json', '/landed' ].forEach( ( u ) => assert.ok( reached.has( u ), `${ u } reached the other origin` ) );
+	assert.deepEqual( away.filter( carried ).map( ( r ) => r.url ), [] );
+	assert.equal( carried( home.find( ( r ) => '/' === r.url ) ), true, 'the drawn page carries the drawing' );
+	assert.equal( home.find( ( r ) => '/' === r.url ).headers[ 'sec-fetch-dest' ], 'document' );
+	assert.equal( carried( home.find( ( r ) => '/own.png' === r.url ) ), false, 'a file of the site does not' );
 } );
 
 test( 'MUST FAIL: a reject counts only when a second load shows the same pair further out, or the sum worse twice', () => {

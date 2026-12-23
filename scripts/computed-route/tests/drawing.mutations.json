@@ -9,10 +9,11 @@
 	{"file": "lib/drawing.mjs", "find": "if ( linesDiffer( drawnLines( markupOf( base ) ), drawnLines( markupOf( next ) ), noise ).length ) {", "replace": "if ( false ) {", "why": "a change of markup is swapped as if it were CSS"},
 	{"file": "lib/drawing.mjs", "find": "return patch.every( ( c ) => ( c.to.match( UID ) || [] ).every( ( uid ) => known.has( uid ) ) ) ? patch : null;", "replace": "return patch;", "why": "a rule for a class the open page lacks is swapped in and paints nothing"},
 	{"file": "lib/trial-page.mjs", "find": "window.__sgsRestyle = found.map( ( e ) => ( { e, text: e.textContent } ) );", "replace": "window.__sgsRestyle = [];", "why": "a swapped page is not given back"},
-	{"file": "lib/drawing.mjs", "find": "( u ) => u.origin === origin,", "replace": "() => true,", "why": "a third party is sent the trial settings"},
-	{"file": "lib/drawing.mjs", "find": "'document' === request.resourceType() ? {", "replace": "request.resourceType() ? {", "why": "every file of the page carries the drawing"},
+	{"file": "lib/drawing.mjs", "find": "const own = new URL( request.url ).origin === origin;", "replace": "const own = true;", "why": "a third party, or the far end of a redirect, is sent the trial settings"},
+	{"file": "lib/drawing.mjs", "find": "patterns: [ { resourceType: 'Document' } ]", "replace": "patterns: [ {} ]", "why": "every file of the page carries the drawing"},
 	{"file": "lib/trial.mjs", "find": "if ( worse.length || ( first.delta", "replace": "if ( second.worse.length || ( first.delta", "why": "a pair that moved once is counted"},
 	{"file": "lib/trial.mjs", "find": "first.delta > first.sumTol && second.delta > second.sumTol", "replace": "second.delta > second.sumTol", "why": "one look's sum is enough"},
 	{"file": "lib/drawing.mjs", "find": ".replace( UUID, ( id ) => ids.get( id ) || ids.set( id, `uuid-U${ ids.size + 1 }` ).get( id ) )", "replace": "", "why": "a new item id at each save reads as a wrong drawing"},
-	{"file": "lib/drawing.mjs", "find": "ids.set( id, `uuid-U${ ids.size + 1 }` ).get( id )", "replace": "'uuid'", "why": "a rule naming another item's id reads as the same page"}
+	{"file": "lib/drawing.mjs", "find": "ids.set( id, `uuid-U${ ids.size + 1 }` ).get( id )", "replace": "'uuid'", "why": "a rule naming another item's id reads as the same page"},
+	{"file": "lib/solve-drawing.mjs", "find": "redirect: 'manual', signal:", "replace": "signal:", "why": "a redirect is followed with the drawing to another origin"}
 ]

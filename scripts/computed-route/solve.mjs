@@ -3,8 +3,8 @@
 // write through the resolver, rebuild, and repeat (at most three write rounds), then classify what survives.
 //   node scripts/computed-route/solve.mjs --client eye-care-ward-end --surface footer [--out <dir>] [--rounds 3] [--site <calibration target>] [--no-trial] [--no-drawing] [--no-states] [--fill-report <fill-report.json>]
 // Each write round's settings are tried in the open live page before the rebuild (lib/trial-run.mjs); a rejected one
-// is undone and blocked (lib/trial.mjs::applyVerdicts); on a local site the trial and the guard use unsaved drawings of the
-// page (lib/solve-drawing.mjs; --no-drawing keeps the saved-site trial and guard). --no-trial skips both. The state check (lib/state-live.mjs)
+// is undone and blocked (lib/trial.mjs::applyVerdicts); on a local site the trial uses unsaved drawings of the page
+// (lib/solve-drawing.mjs; --no-drawing keeps the saved-site trial). --no-trial skips it. The state check (lib/state-live.mjs)
 // reads every paired element's state looks on both pages after the last walk; --no-states skips it.
 // Reads only sites/<client>/build/surfaces.json for the surface. Writes the updated tree back to the surface's tree
 // file, and solve-report.md / solve-report.json (plus every round's walker report) to --out.
@@ -29,7 +29,6 @@ import { confirmLiveLine } from './lib/solve-summary.mjs';
 import { readMediaMap } from './lib/fill-media.mjs';
 import { guardRound, closeTrials } from './lib/guard.mjs';
 import { openDrawing, drawingSession } from './lib/solve-drawing.mjs';
-import { drawingHeaders } from './lib/drawing.mjs';
 import { readWinningRules } from './lib/winning-rule.mjs';
 import { detectReferences, referenceOf, BLOCKS_SRC } from './lib/references.mjs';
 import { entranceStart, groupRects } from './lib/entrance.mjs';
@@ -206,11 +205,11 @@ export function mergeReports( parts ) {
 	return { ...parts[ 0 ], runs: parts.flatMap( ( r ) => r.runs || [] ), errors: Object.assign( {}, ...parts.map( ( r ) => r.errors || {} ) ) };
 }
 
-async function walk( walker, outDir, walkStates = null, liveOrigin = null, { env = {}, cacheDir = path.dirname( outDir ) } = {} ) {
+async function walk( walker, outDir, walkStates = null, liveOrigin = null ) {
 	const dirOf = ( ws ) => path.join( outDir, `w${ ws.join( '-' ) }` );
 	const one = ( ws ) => new Promise( ( done ) => {
-		const args = [ 'scripts/parity/draft-live-walk.mjs', walker, ...WALK_FLAGS, '--widths', ws.join( ',' ), '--out', dirOf( ws ), '--draft-cache', path.join( cacheDir, `draft-cache-${ ws.join( '-' ) }.json` ), ...( walkStates?.length ? [ '--states', walkStates.join( ',' ) ] : [] ) ];
-		spawn( 'node', args, { cwd: REPO, stdio: 'inherit', timeout: 1800000, env: { ...process.env, ...( liveOrigin ? { SGS_LIVE_ORIGIN: liveOrigin } : {} ), ...env } } ).on( 'close', done );
+		const args = [ 'scripts/parity/draft-live-walk.mjs', walker, ...WALK_FLAGS, '--widths', ws.join( ',' ), '--out', dirOf( ws ), '--draft-cache', path.join( path.dirname( outDir ), `draft-cache-${ ws.join( '-' ) }.json` ), ...( walkStates?.length ? [ '--states', walkStates.join( ',' ) ] : [] ) ];
+		spawn( 'node', args, { cwd: REPO, stdio: 'inherit', timeout: 1800000, env: { ...process.env, ...( liveOrigin ? { SGS_LIVE_ORIGIN: liveOrigin } : {} ) } } ).on( 'close', done );
 	} );
 	await Promise.all( WIDTH_GROUPS.map( one ) );
 	const parts = WIDTH_GROUPS.map( ( ws ) => {
@@ -604,17 +603,13 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 	const trialVerdicts = [];
 	const trialRejected = [];
 	let trialRun = null;
-	// The unsaved drawing (lib/solve-drawing.mjs): on a local site with the add-on, settings are tried and guard suspects
-	// undone on pages drawn without saving. --no-drawing keeps the trial and guard of a saved site.
+	// The unsaved drawing (lib/solve-drawing.mjs): on a local site with the add-on, settings are tried on pages drawn
+	// without saving. --no-drawing keeps the trial of a saved site.
 	const drawn = drawingSession( {
 		enabled: trialOn && ! argv.includes( '--no-drawing' ),
 		open: () => openDrawing( { walkerCfg, target: s.target } ),
 		tree,
 		blocked,
-		walkDrawn: ( writes, states, name ) => {
-			const dir = path.join( outDir, 'drawn', name );
-			return walk( walker, dir, states, site.liveOrigin, { env: { SGS_LIVE_HEADERS: JSON.stringify( drawingHeaders( writes ) ) }, cacheDir: dir } );
-		},
 	} );
 	const writeStep = async ( rep, round ) => {
 		const start = structuredClone( tree );
@@ -658,7 +653,7 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 				reads.push( { round, report: rep, trialOpen: [ ...trials.values() ].some( ( t ) => t.setting ) } );
 				return rep;
 			},
-			guard: async ( prev, rep, lastWrites ) => await drawn.guard( { base: prev, report: rep, lastWrites, calFor, trials, round: reads.length } ) ?? guardRound( prev, rep, tree, lastWrites, blocked, calFor, trials ),
+			guard: ( prev, rep, lastWrites ) => guardRound( prev, rep, tree, lastWrites, blocked, calFor, trials ),
 			// The settling walk only judges open trials: with no last writes the guard opens no new one.
 			settle: ( prev, rep ) => guardRound( prev, rep, tree, [], blocked, calFor, trials ),
 			pending: () => [ ...trials.values() ].some( ( t ) => t.setting ),

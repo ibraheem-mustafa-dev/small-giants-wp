@@ -1,14 +1,10 @@
 [
 	{"file": "lib/guard.mjs", "find": "undone > 1 ? `not proven", "replace": "undone > 9 ? `not proven", "why": "a setting undone with others is called proven"},
-	{"file": "lib/guard.mjs", "find": "regressedRows( base, report ).filter( only )", "replace": "regressedRows( base, report )", "why": "one drawing undoes suspects of two subtrees"},
-	{"file": "lib/solve-drawing.mjs", "find": "if ( ! w.reverted || real.reverted ) {", "replace": "if ( real.reverted ) {", "why": "every suspect tried is reported as undone"},
-	{"file": "lib/solve-drawing.mjs", "find": "null === first.before || undefined === first.before ? delete node.attributes[ first.attr ]", "replace": "true ? null", "why": "a proven culprit stays in the tree"},
 	{"file": "lib/solve-drawing.mjs", "find": "const drawn = writes.length && rewritable ? await drawing.page( writes ).catch( () => null ) : null;", "replace": "const drawn = null;", "why": "a save is never checked against its drawing"},
 	{"file": "lib/solve-drawing.mjs", "find": "if ( differ.length ) {", "replace": "if ( false ) {", "why": "a saved page that differs from its drawing goes unnoticed"},
 	{"file": "lib/solve-drawing.mjs", "find": "dropped.forEach( ( g ) => blocked.delete( g ) && freed.add( g ) );", "replace": "", "why": "what a wrong drawing left out is never tried again"},
 	{"file": "lib/solve-drawing.mjs", "find": "if ( ! url || ! LOCAL_HOST.test( new URL( url ).hostname ) ) {", "replace": "if ( ! url ) {", "why": "a hosted site is asked to draw"},
 	{"file": "lib/solve-drawing.mjs", "find": "new RegExp( `(?<![\\\\w-])${ ref }(?![\\\\w-])` ).test( html )", "replace": "html.includes( ref )", "why": "ref 1 is found in ref 12"},
-	{"file": "lib/solve-loop.mjs", "find": "prev ? await guard( prev, report, lastWrites ) : []", "replace": "prev ? guard( prev, report, lastWrites ) : []", "why": "the loop goes on while the guard is still drawing"},
 	{"file": "lib/solve-drawing.mjs", "find": "const unseen = kept().filter( ( c ) => 'loaded' !== of( c ).seen );", "replace": "const unseen = [];", "why": "a setting a swap passed falsely is never judged on its loaded page"},
 	{"file": "lib/solve-drawing.mjs", "find": "kept().forEach( ( c ) => Object.assign( of( c ), { why } ) );", "replace": "kept().forEach( ( c ) => Object.assign( of( c ), { verdict: 'reject', why } ) );", "why": "a set that fails together drops settings that are right"}
 ]
