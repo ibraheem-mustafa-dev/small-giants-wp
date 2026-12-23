@@ -21,6 +21,9 @@
 //   - each attribute's `variesBy` is written as `_sgs_variesby_value` on its terms that have none (an existing value is
 //     never replaced), so SGS's product preflight publishes the product; a product with no variesBy axis (heldDraft) is
 //     made and kept a draft, and the plan notes it;
+//   - every brand the draft lists is a `product_brand` term, with or without a product (lib/site-build-catalogue-brands.mjs),
+//     and `sites.<site>.brands` records each one's WordPress link; the retired calibration's test product, brands and
+//     attributes are taken off the site (lib/site-build-catalogue-leftovers.mjs);
 //   - an address image is found by `_sgs_draft_image_source`, or for a stock photo by the media upload's file name, else
 //     fetched once whatever its address looks like (the file named from its stock name or address, its extension from
 //     the image's own type);
@@ -52,6 +55,8 @@ import { attributeFacets, decodeName, facetLack, facetSay, planCategories, planF
 import { axisActs, axisChanges, axisLacks, axisNotes, routeMade } from './site-build-catalogue-axes.mjs';
 import { packTileLacks, pickLacks, pickNotes } from './site-build-catalogue-picks.mjs';
 import { runToggle } from './site-build-catalogue-toggle.mjs';
+import { brandsOf, planBrands } from './site-build-catalogue-brands.mjs';
+import { planLeftovers } from './site-build-catalogue-leftovers.mjs';
 
 export { PHOTO_TO_COME };
 
@@ -76,6 +81,13 @@ export function catalogueImages( repo, catalogue ) {
 			} else if ( ! out[ img.asset ] && fs.existsSync( path.join( repo, img.asset ) ) ) {
 				out[ img.asset ] = { name: path.basename( img.asset ), sha: sha256( path.join( repo, img.asset ) ) };
 			}
+		}
+	}
+	for ( const { logo } of brandsOf( catalogue ) ) {
+		if ( logo?.url ) {
+			out[ logo.url ] = { url: logo.url };
+		} else if ( logo?.asset && ! out[ logo.asset ] && fs.existsSync( path.join( repo, logo.asset ) ) ) {
+			out[ logo.asset ] = { name: path.basename( logo.asset ), sha: sha256( path.join( repo, logo.asset ) ) };
 		}
 	}
 	return out;
@@ -165,13 +177,13 @@ function missing( p, s, state, catalogue ) {
 }
 
 // The plan: { actions: [{ draftId, action, say, product, image, gallery }], facets: [{ slug, action, say }], categories:
-// [{ name, action, say }] (each category's place in the shop's order, lib/site-build-catalogue-facets.mjs::planCategories),
+// [{ name, action, say }], brands: [{ name, action, say }], leftovers: [ say ] (each category's place in the shop's order, lib/site-build-catalogue-facets.mjs::planCategories),
 // notes, problems, productBase: { from, to } | null }.
 export function planCatalogue( catalogue, state ) {
 	const notes = [];
 	const problems = [];
 	if ( ! state.woocommerce ) {
-		return { actions: [], facets: [], categories: [], notes, problems: [ 'the site has no active WooCommerce' ], productBase: null };
+		return { actions: [], facets: [], categories: [], brands: [], leftovers: [], notes, problems: [ 'the site has no active WooCommerce' ], productBase: null };
 	}
 	const want = catalogue.productBase || 'product';
 	const productBase = ( state.productBase || 'product' ) !== want ? { from: state.productBase || 'product', to: want } : null;
@@ -244,7 +256,9 @@ export function planCatalogue( catalogue, state ) {
 	}
 	const categories = planCategories( catalogue, state );
 	notes.push( ...categories.notes );
-	return { actions, facets: facets.actions, categories: categories.actions, notes, problems, productBase };
+	const brands = planBrands( catalogue, state );
+	notes.push( ...brands.notes );
+	return { actions, facets: facets.actions, categories: categories.actions, brands: brands.actions, leftovers: planLeftovers( state ), notes, problems, productBase };
 }
 
 export const tallyCatalogue = ( plan ) => Object.fromEntries( [ 'create', 'complete', 'exists', 'left' ].map( ( k ) => [ k, plan.actions.filter( ( a ) => a.action === k ).length ] ) );
@@ -271,7 +285,8 @@ export function recordSite( repo, client, site, state, catalogue ) {
 	const record = JSON.parse( fs.readFileSync( file, 'utf8' ) );
 	const made = Object.fromEntries( state.products.filter( ( s ) => s.id && ! s.fixture ).map( ( s ) => [ s.draftId, { id: s.id, permalink: s.permalink, variations: s.variations.length, ...( s.photoToCome ? { photoToCome: true } : {} ) } ] ) );
 	const attributes = Object.fromEntries( attributeFacets( catalogue ).filter( ( f ) => state.facets?.[ f.slug ]?.id ).map( ( f ) => [ f.slug, state.facets[ f.slug ].id ] ) );
-	const next = { ...record, sites: { ...( record.sites || {} ), [ site ]: { builtAt: new Date().toISOString(), products: made, ...( Object.keys( attributes ).length ? { attributes } : {} ) } } };
+	const brands = Object.fromEntries( Object.entries( state.brands || {} ).filter( ( [ , b ] ) => b.id && b.link ).map( ( [ name, b ] ) => [ name, { id: b.id, link: b.link } ] ) );
+	const next = { ...record, sites: { ...( record.sites || {} ), [ site ]: { builtAt: new Date().toISOString(), products: made, ...( Object.keys( brands ).length ? { brands } : {} ), ...( Object.keys( attributes ).length ? { attributes } : {} ) } } };
 	const problems = catalogueProblems( next );
 	if ( problems.length ) {
 		throw new Error( `catalogue.json with the ${ site } ids does not validate: ${ problems.join( '; ' ) }` );
@@ -325,16 +340,19 @@ export function runCatalogue( { repo, client, site, runPhp, apply, log = console
 	plan.productBase && log( `  product base /${ plan.productBase.from } -> /${ plan.productBase.to }` );
 	plan.facets.forEach( ( a ) => log( `  ${ a.say }` ) );
 	plan.categories.filter( ( a ) => 'exists' !== a.action ).forEach( ( a ) => log( `  ${ a.say }` ) );
+	plan.leftovers.forEach( ( say ) => log( `  ${ say }` ) );
+	plan.brands.filter( ( a ) => 'exists' !== a.action ).forEach( ( a ) => log( `  ${ a.say }` ) );
 	plan.actions.forEach( ( a ) => log( `  ${ a.say }` ) );
 	const t = tallyCatalogue( plan );
 	const ft = tallyFacets( plan.facets );
 	if ( ! apply ) {
 		runToggle( { catalogue, runPhp, log } );
+		plan.brands.length && log( `brands: ${ plan.brands.filter( ( a ) => 'create' === a.action ).length } to create, ${ plan.brands.filter( ( a ) => 'complete' === a.action ).length } to complete, ${ plan.brands.filter( ( a ) => 'exists' === a.action ).length } existing` );
 		log( `${ t.create } to create, ${ t.complete } to complete, ${ t.exists } existing, ${ t.left } left; filter attributes ${ ft.create } to create, ${ ft.complete } to complete, ${ ft.exists } existing (dry run: re-run with --apply)` );
 		return 0;
 	}
 	const steps = plan.actions.filter( ( a ) => 'create' === a.action || 'complete' === a.action );
-	const done = parseJson( runPhp( catalogueApplyPhp( steps, images, uploadsFor( repo, images, state ), plan.productBase ? plan.productBase.to : null, catalogue, plan.categories, state.products.some( ( p ) => p.id && ! p.fixture && p.photoToCome ) ) ), 'the catalogue write' );
+	const done = parseJson( runPhp( catalogueApplyPhp( steps, images, uploadsFor( repo, images, state ), plan.productBase ? plan.productBase.to : null, catalogue, plan.categories, state.products.some( ( p ) => p.id && ! p.fixture && p.photoToCome ), plan.brands ) ), 'the catalogue write' );
 	done.done.forEach( ( d ) => log( `  done: ${ d }` ) );
 	if ( plan.productBase ) {
 		const why = verifyProductBase( runPhp, plan.productBase.to, catalogueProducts( catalogue ).map( ( p ) => p.draftId ) );
@@ -343,7 +361,8 @@ export function runCatalogue( { repo, client, site, runPhp, apply, log = console
 	done.issues.forEach( ( d ) => error( `  issue: ${ d }` ) );
 	const after = readCatalogueState( runPhp, catalogue, images );
 	const again = planCatalogue( catalogue, after );
-	const left = [ ...again.facets, ...again.categories, ...again.actions ].filter( ( a ) => 'create' === a.action || 'complete' === a.action );
+	const left = [ ...again.facets, ...again.categories, ...again.brands, ...again.actions ].filter( ( a ) => 'create' === a.action || 'complete' === a.action );
+	left.push( ...again.leftovers.map( ( say ) => ( { say } ) ) );
 	const recorded = recordSite( repo, client, site, after, catalogue );
 	runToggle( { catalogue, runPhp, log } );
 	log( `catalogue.json: ${ recorded } product id(s) recorded for ${ site }` );

@@ -139,7 +139,18 @@ function get_post_meta( $id, $key, $single = true ) {
 }
 function update_post_meta( $id, $key, $v ) { global $W; $W['posts'][ $id ]['meta'][ $key ] = $v; }
 function delete_post_meta( $id, $key ) { global $W; unset( $W['posts'][ $id ]['meta'][ $key ] ); }
-function get_posts( $a ) { global $W; $out = array(); foreach ( $W['posts'] as $id => $p ) { if ( $p && 'product' === ( $a['post_type'] ?? '' ) && isset( $a['meta_key'] ) && ( $p['meta'][ $a['meta_key'] ] ?? null ) === $a['meta_value'] ) { $out[] = (int) $id; } } return $out; }
+// As WordPress: a meta_key with no meta_value matches any post holding the key; a list of post_status excludes the bin.
+function get_posts( $a ) {
+	global $W;
+	$out = array();
+	foreach ( $W['posts'] as $id => $p ) {
+		if ( ! $p || 'product' !== ( $a['post_type'] ?? '' ) || ! isset( $a['meta_key'] ) || ! isset( $p['meta'][ $a['meta_key'] ] ) ) { continue; }
+		if ( isset( $a['meta_value'] ) && $p['meta'][ $a['meta_key'] ] !== $a['meta_value'] ) { continue; }
+		if ( is_array( $a['post_status'] ?? null ) && ! in_array( $p['status'], $a['post_status'], true ) ) { continue; }
+		$out[] = (int) $id;
+	}
+	return $out;
+}
 function get_page_by_path( $slug ) { global $W; foreach ( $W['posts'] as $id => $p ) { if ( $p && $p['slug'] === $slug ) { return (object) array( 'ID' => $id ); } } return null; }
 function get_post_status( $id ) { global $W; return $W['posts'][ $id ]['status'] ?? false; }
 function get_post_type( $id ) { return 'product'; }
@@ -197,17 +208,33 @@ function wp_json_encode( $v ) { return json_encode( $v ); }
 function is_wp_error( $v ) { return false; }
 function sanitize_hex_color( $c ) { return $c; }
 function wc_attribute_taxonomy_name( $slug ) { return 'pa_' . $slug; }
-function wc_attribute_taxonomy_id_by_name( $tax ) { global $W; return (int) ( $W['attrs'][ $tax ]['id'] ?? 0 ); }
+function wc_attribute_taxonomy_id_by_name( $name ) { global $W; return (int) ( $W['attrs'][ 'pa_' . preg_replace( '/^pa_/', '', $name ) ]['id'] ?? 0 ); }
 function wc_create_attribute( $a ) { global $W; $id = sgs_next(); $W['attrs'][ 'pa_' . $a['slug'] ] = array( 'id' => $id, 'name' => $a['name'] ); return $id; }
 function wc_get_attribute( $id ) { global $W; foreach ( $W['attrs'] as $a ) { if ( $a['id'] === $id ) { return (object) array( 'name' => $a['name'] ); } } return null; }
 function wc_check_if_attribute_name_is_reserved( $s ) { return false; }
-function taxonomy_exists( $tax ) { global $W; return isset( $W['attrs'][ $tax ] ); }
+function taxonomy_exists( $tax ) { global $W; return 'product_brand' === $tax ? ! empty( $W['brandTaxonomy'] ) : isset( $W['attrs'][ $tax ] ); }
+function wp_make_link_relative( $url ) { return preg_replace( '#^https?://[^/]+#', '', $url ); }
+function get_term_link( $t ) { return 'https://shop.test/brand/' . $t->slug . '/'; }
+function wp_slash( $v ) { return is_string( $v ) ? addslashes( $v ) : $v; }
+function sanitize_textarea_field( $v ) { return trim( strip_tags( (string) $v ) ); }
+function wp_update_term( $id, $tax, $a ) { global $W; if ( isset( $a['description'] ) ) { $W['terms'][ $id ]['description'] = stripslashes( $a['description'] ); } return array( 'term_id' => $id ); }
+function get_objects_in_term( $term_ids, $tax ) {
+	global $W;
+	$out = array();
+	foreach ( $W['objterms'] as $id => $by ) {
+		if ( array_intersect( array_map( 'intval', (array) $term_ids ), array_map( 'intval', $by[ $tax ] ?? array() ) ) ) { $out[] = (string) $id; }
+	}
+	return $out;
+}
+function wp_trash_post( $id ) { global $W; if ( empty( $W['posts'][ $id ] ) ) { return false; } $W['posts'][ $id ]['status'] = 'trash'; return true; }
+function wp_delete_term( $id, $tax ) { global $W; if ( empty( $W['terms'][ $id ] ) ) { return false; } unset( $W['terms'][ $id ] ); return true; }
+function wc_delete_attribute( $id ) { global $W; foreach ( $W['attrs'] as $tax => $a ) { if ( $a['id'] === (int) $id ) { unset( $W['attrs'][ $tax ] ); return true; } } return false; }
 function register_taxonomy( $t, $o, $a ) {}
-function sgs_term_obj( $id ) { global $W; $t = $W['terms'][ $id ]; return (object) array( 'term_id' => $id, 'name' => $t['name'], 'slug' => $t['slug'], 'taxonomy' => $t['tax'] ); }
+function sgs_term_obj( $id ) { global $W; $t = $W['terms'][ $id ]; return (object) array( 'term_id' => $id, 'name' => $t['name'], 'slug' => $t['slug'], 'taxonomy' => $t['tax'], 'description' => $t['description'] ?? '' ); }
 function get_term_by( $field, $v, $tax ) { global $W; foreach ( $W['terms'] as $id => $t ) { if ( $t['tax'] === $tax && ( 'name' === $field ? $t['name'] : $t['slug'] ) === $v ) { return sgs_term_obj( $id ); } } return false; }
-function wp_insert_term( $name, $tax ) { global $W; $id = sgs_next(); $W['terms'][ $id ] = array( 'tax' => $tax, 'name' => $name, 'slug' => sgs_slug( $name ), 'meta' => array() ); return array( 'term_id' => $id ); }
+function wp_insert_term( $name, $tax ) { global $W; $id = sgs_next(); $name = stripslashes( $name ); $W['terms'][ $id ] = array( 'tax' => $tax, 'name' => $name, 'slug' => sgs_slug( $name ), 'meta' => array() ); return array( 'term_id' => $id ); }
 function get_term( $id, $tax ) { return sgs_term_obj( $id ); }
-function get_terms( $a ) { global $W; $out = array(); foreach ( $W['terms'] as $id => $t ) { if ( $t['tax'] === $a['taxonomy'] ) { $out[] = sgs_term_obj( $id ); } } return $out; }
+function get_terms( $a ) { global $W; $out = array(); foreach ( $W['terms'] as $id => $t ) { if ( $t['tax'] === $a['taxonomy'] ) { $out[] = 'ids' === ( $a['fields'] ?? '' ) ? (int) $id : sgs_term_obj( $id ); } } return $out; }
 function get_term_meta( $id, $k, $s = true ) { global $W; return $W['terms'][ $id ]['meta'][ $k ] ?? ''; }
 function update_term_meta( $id, $k, $v ) { global $W; $W['terms'][ $id ]['meta'][ $k ] = $v; }
 function wp_get_object_terms( $id, $tax, $a = array() ) {

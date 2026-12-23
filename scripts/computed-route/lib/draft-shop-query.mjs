@@ -11,6 +11,8 @@
 //     heading, an open menu).
 // A setting the filter reads that the site has no parameter for is named (`why`) and no query is made: an address that shows
 // more than the draft does is the wrong destination.
+// A query that filters by one brand and nothing else (a saved heading's words narrow nothing) also names it (`brand`), the
+// link writer's cue to use the brand's own page (lib/draft-link.mjs).
 import { catalogueSources } from './catalogue-source.mjs';
 import { testOf } from './catalogue-facets.mjs';
 import { headingOf } from './draft-shop-heading.mjs';
@@ -95,7 +97,7 @@ function valuesBy( set, item ) {
 	return { by };
 }
 
-// { query: [ [ name, value ] ] } for one handler's settings (`set`: [ { key, value } | { key, field } ], `field` the item's own
+// { query: [ [ name, value ] ], brand? } for one handler's settings (`set`: [ { key, value } | { key, field } ], `field` the item's own
 // value), or { why }. `facts` null or empty: only brands, categories and tags are known.
 export function shopQuery( set, item, facts = null ) {
 	const { by, why } = valuesBy( set, item );
@@ -103,6 +105,7 @@ export function shopQuery( set, item, facts = null ) {
 		return { why };
 	}
 	const query = [];
+	let brand = null;
 	const slugs = ( values ) => values.map( termSlug ).join( ',' );
 	for ( const [ key, all ] of by ) {
 		const values = all.filter( ( v ) => '' !== v && v !== facts?.defaults?.[ key ] && false !== v );
@@ -116,6 +119,7 @@ export function shopQuery( set, item, facts = null ) {
 		const facet = facts?.facets?.find( ( f ) => f.key === key );
 		const order = facet || SHOP_FILTER_GROUPS.includes( key ) || facts?.bounds?.[ key ] ? undefined : facts?.order?.( key, values[ 0 ] );
 		if ( SHOP_FILTER_GROUPS.includes( key ) ) {
+			brand = 'brands' === key && 1 === values.length ? values[ 0 ] : brand;
 			query.push( [ key, slugs( values ) ] );
 		} else if ( facet && 'boolean' === facet.kind ) {
 			query.push( [ `filter_${ facet.slug }`, termSlug( facet.terms[ 0 ]?.name ?? facet.slug ) ] );
@@ -129,7 +133,8 @@ export function shopQuery( set, item, facts = null ) {
 			return { why: `narrowed by the draft's "${ key }", which the site holds no address parameter for` };
 		}
 	}
-	return { query };
+	const narrows = query.filter( ( [ name ] ) => 'sgs_heading' !== name );
+	return { query, ...( null !== brand && 1 === narrows.length ? { brand } : {} ) };
 }
 
 // The settings of the handler one item runs, from a loop's cases ([ { of?, set } ], `of` the item's own literal words): the one

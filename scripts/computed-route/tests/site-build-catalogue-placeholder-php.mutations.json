@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/site-build-catalogue.mjs",
-		"find": "state.products.some( ( p ) => p.id && ! p.fixture && p.photoToCome ) ) ), 'the catalogue write' );",
-		"replace": "false ) ), 'the catalogue write' );",
+		"find": "state.products.some( ( p ) => p.id && ! p.fixture && p.photoToCome ), plan.brands ) ), 'the catalogue write' );",
+		"replace": "false, plan.brands ) ), 'the catalogue write' );",
 		"why": "a run over products that already carry the image never sets the option"
 	},
 	{

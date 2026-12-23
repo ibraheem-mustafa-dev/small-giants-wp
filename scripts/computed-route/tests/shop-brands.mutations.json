@@ -1,0 +1,16 @@
+[
+	{ "file": "lib/catalogue-read.mjs", "find": "if ( brandField ) {", "replace": "if ( false ) {", "why": "the draft's brand list is never read (the state before the rule)" },
+	{ "file": "lib/catalogue-brands.mjs", "find": "for ( const name of [ ...lists.flatMap( ( l ) => l.map( ( e ) => e.name ) ), ...carried ] ) {", "replace": "for ( const name of carried ) {", "why": "only the brands a product carries are listed" },
+	{ "file": "lib/catalogue-brands.mjs", "find": "if ( held.length < 2 ) {", "replace": "if ( true ) {", "why": "the logo and words of a brand list are lost" },
+	{ "file": "lib/draft-shop-query.mjs", "find": "1 === narrows.length ? { brand } : {}", "replace": "false ? { brand } : {}", "why": "no link is ever a brand's page" },
+	{ "file": "lib/draft-shop-query.mjs", "find": "1 === narrows.length ? { brand } : {}", "replace": "true ? { brand } : {}", "why": "a brand with another filter leaves the shop" },
+	{ "file": "lib/draft-shop-query.mjs", "find": "'brands' === key && 1 === values.length ? values[ 0 ] : brand", "replace": "'brands' === key ? values[ 0 ] : brand", "why": "two brands go to the first one's page" },
+	{ "file": "lib/draft-link.mjs", "find": "if ( page ) {", "replace": "if ( false ) {", "why": "the recorded brand page is never used" },
+	{ "file": "lib/draft-link.mjs", "find": "return 1 === links.size ? [ ...links ][ 0 ] : null;", "replace": "return [ ...links ][ 0 ] ?? null;", "why": "two sites that disagree give one of their links" },
+	{ "file": "lib/draft-shop-empty.mjs", "find": "return 'Identifier' === list?.type && looped.has( list.name ) && brandFiltered( src.idx, list );", "replace": "return false;", "why": "the draft's empty state is never found" },
+	{ "file": "lib/draft-shop-empty.mjs", "find": "if ( ( n.innerBlocks || [] ).some( ( c ) => NO_RESULTS === c.name ) ) {", "replace": "if ( false ) {", "why": "a second empty state is added beside the first" },
+	{ "file": "lib/site-build-shop-options.mjs", "find": "if ( artefacts.empty && placeShopEmpty( work, artefacts.empty.words, artefacts.empty.address ) ) {", "replace": "if ( false ) {", "why": "the shop template says nothing when its list is empty" },
+	{ "file": "lib/site-build-shop-options.mjs", "find": "return catalogue?.brands?.length && fs.existsSync( folder )", "replace": "return fs.existsSync( folder )", "why": "a shop with no brands gains an empty state too" },
+	{ "file": "lib/draft-shop-empty.mjs", "find": "attributes: { content: title, level: 'h2', textAlign: centre, ...look.title }", "replace": "attributes: { content: title, level: 'h2', textAlign: centre }", "why": "the title keeps the theme's size, not the draft's" },
+	{ "file": "lib/draft-shop-empty.mjs", "find": "const colour = s.color || inherited;", "replace": "const colour = s.color;", "why": "the sentence loses the box's colour" }
+]

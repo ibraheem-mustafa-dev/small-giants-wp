@@ -240,7 +240,8 @@ export function loopContainer( o ) {
 // a draft element links to, or null (lib/draft-link.mjs::siteLinkResolver over its own href and click handler): a copy that
 // is itself a link to one page and prints no address field of its own (a tile whose click handler goes to the shop, `{{ b.go }}`)
 // takes that address as its `href` field; `linkOf( element, item )` also gets the item built so far, so a handler that applies a shop
-// filter to the item's own field links to the shop with that filter (`/shop/?brands=<slug>`).
+// filter to the item's own field links to the shop with that filter (`/shop/?categories=<slug>`), one brand alone to
+// the brand's own page.
 export function loopItems( o ) {
 	const l = loopOf( o );
 	if ( ! l ) {

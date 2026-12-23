@@ -229,7 +229,7 @@ export function chipLabel( ctx, key ) {
 }
 
 // The filter callbacks over a record list, each conjunct's test: [{ src, test }].
-function listTests( ctx, list ) {
+export function listTests( ctx, list ) {
 	const out = [];
 	for ( const src of ctx.sources ) {
 		for ( const n of src.idx.all ) {

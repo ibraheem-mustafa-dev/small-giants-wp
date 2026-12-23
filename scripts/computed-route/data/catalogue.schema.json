@@ -29,6 +29,20 @@
     },
     "facets": { "type": "array", "items": { "$ref": "#/$defs/facet" }, "description": "The filters the draft's shop offers on product fields other than the price, brand and categories, each a global WooCommerce attribute (pa_<slug>) the site build creates with its terms and assigns to each product as a filter-only attribute (lib/catalogue-facets.mjs)." },
     "categories": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 }, "description": "The shop's product categories (each product's `categories` names), in the draft's own order: the order of the label list the shop's category chips are drawn from, else the order the records first name them. The site build gives each category term without a WooCommerce `order` meta its place in this list, and the shop's category filter sorts by it (menu_order-asc)." },
+    "brands": {
+      "type": "array",
+      "description": "Every brand the draft lists, with or without a product (lib/catalogue-brands.mjs): the site build makes each a product_brand term. `logo` and `words` only when the draft's list holds them.",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "logo": { "$ref": "#/$defs/image" },
+          "words": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
     "products": { "type": "array", "items": { "$ref": "#/$defs/product" } },
     "gaps": { "type": "array", "items": { "$ref": "#/$defs/gap" } },
     "dropped": { "type": "array", "items": { "type": "string" }, "description": "Draft ids Bean dropped in the intake review (a catalogue row marked drop): the site build makes nothing for them and links to them keep the product-data handover." },
@@ -55,6 +69,19 @@
         "additionalProperties": false,
         "properties": {
           "builtAt": { "type": "string" },
+          "brands": {
+            "type": "object",
+            "description": "Each draft brand's term on this site, by the draft's name: its id and WordPress's own term link (root-relative), which a draft link filtering by that brand alone is written as (lib/draft-link.mjs).",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["id", "link"],
+              "additionalProperties": false,
+              "properties": {
+                "id": { "type": "integer", "minimum": 1 },
+                "link": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
           "attributes": { "type": "object", "description": "Each facet's global WooCommerce attribute id on this site, by facet slug: the attributeId a woocommerce/product-filter-attribute block of the shop's filter rail names.", "additionalProperties": { "type": "integer", "minimum": 1 } },
           "products": {
             "type": "object",

@@ -20,6 +20,7 @@
 //   - an attribute is named by what the draft shows for the choice (lib/catalogue-labels.mjs: the code's label, else the heading
 //     above its options), its slug staying the short one its list's binding or state key gives; a pack size is "Pack size", and a choice the
 //     draft names nowhere is named from its key with a note;
+//   - `brands` is every brand the draft lists, with or without a product (lib/catalogue-brands.mjs), when the records carry one;
 //   - every other filter field is a facet (lib/catalogue-facets.mjs): a global attribute with its terms, and each
 //     product's terms in its `facets`;
 //   - `menuOrder` is the product's place in the draft's lists (the shop's own order), and `card` the per-product words its
@@ -34,6 +35,7 @@ import { omittedChoices } from './catalogue-omitted.mjs';
 import { cardFacts } from './catalogue-card-facts.mjs';
 import { choiceLabel, inPickerOrder, loopPlace } from './catalogue-labels.mjs';
 import { readFacets, settleFacets } from './catalogue-facets.mjs';
+import { readBrands } from './catalogue-brands.mjs';
 import { pickGroupOf } from './catalogue-picks.mjs';
 
 export const MAX_VARIATIONS = 100;
@@ -304,6 +306,10 @@ export function readCatalogue( { repo, client, rows } ) {
 		}
 		const loose = facets.filter( ( f ) => f.field !== catField && f.field !== brandField );
 		const facetRead = readFacets( ctx, list, loose.map( ( f ) => f.field ), { slugify, human } );
+		if ( brandField ) {
+			const read = readBrands( ctx, list, { carried: list.records.map( ( r ) => r[ brandField ] ), repo, folder, slugify } );
+			out.brands = [ ...( out.brands || [] ), ...read.filter( ( b ) => ! ( out.brands || [] ).some( ( x ) => slugify( x.name ) === slugify( b.name ) ) ) ];
+		}
 		out.facets.push( ...facetRead.facets );
 		out.gaps.push( ...facetRead.gaps );
 		const lines = basketLines( ctx, list, file );

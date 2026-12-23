@@ -1,0 +1,10 @@
+[
+	{ "file": "lib/site-build-catalogue-php.mjs", "find": "${ brandApplyPhp( brands ) }", "replace": "", "why": "no brand term is made" },
+	{ "file": "lib/site-build-catalogue.mjs", "find": "plan.brands ) ), 'the catalogue write' );", "replace": "[] ) ), 'the catalogue write' );", "why": "the planned brands never reach the write" },
+	{ "file": "lib/site-build-catalogue-brands.mjs", "find": "const words = b.words && ! have?.words ? b.words : null;", "replace": "const words = b.words ?? null;", "why": "a term's own words are planned over" },
+	{ "file": "lib/site-build-catalogue-brands.mjs", "find": "if ( $att ) { update_term_meta( $tid, 'thumbnail_id', $att ); $done[] = 'brand ' . $b['name'] . ': logo'; }", "replace": "", "why": "the draft's logo is never set" },
+	{ "file": "lib/site-build-catalogue.mjs", "find": "...( Object.keys( brands ).length ? { brands } : {} ), ", "replace": "", "why": "no brand link is recorded" },
+	{ "file": "lib/site-build-catalogue-php.mjs", "find": "${ leftoverApplyPhp() }", "replace": "", "why": "the retired calibration's records stay on the site" },
+	{ "file": "lib/site-build-catalogue-leftovers.mjs", "find": "if ( ! in_array( $id, $products, true ) && ! get_post_meta( $id, '_sgs_cr_fixture', true ) ) { return false; }", "replace": "", "why": "a brand a real product uses is deleted" },
+	{ "file": "lib/site-build-catalogue-leftovers.mjs", "find": "'meta_key' => '_sgs_cr_fixture'", "replace": "'meta_key' => '_sgs_fixture'", "why": "another tool's fixtures are binned instead" }
+]

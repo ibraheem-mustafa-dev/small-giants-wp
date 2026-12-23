@@ -17,7 +17,10 @@
 //   - a handler that applies a shop filter (a button's fixed one, or a loop item's own: `{ brands: [b.name] }`, R147) is the
 //     shop's address with that filter's parameters (lib/draft-shop-query.mjs::shopQuery), applied here for every writer of a
 //     link; a filter the address cannot express (an item with no value, a setting the site holds no parameter for) is no
-//     address (`value: null`, `unfiltered` says why), never the bare shop.
+//     address (`value: null`, `unfiltered` says why), never the bare shop;
+//   - a filter of one brand and nothing else is that brand's own page (`brand` names it): WordPress's term link, as the
+//     catalogue step recorded it in catalogue.json's `sites.<site>.brands` (brandPage). Before that step has run, and for
+//     two recorded sites that disagree, it stays the shop's filter address.
 // `draftLinksFor` reads the client's context once: the confirmed page map, the routing intake recorded, and the page map's
 // own route-to-row matching (lib/intake-pagemap.mjs::proposePageMap `routeSlug`), which holds the routes two draft pages
 // share one row through (a signed-out and a signed-in view of the account page).
@@ -29,7 +32,7 @@ import { PERMALINKS } from './site-build-plan.mjs';
 import { proposePageMap } from './intake-pagemap.mjs';
 import { readRouting } from './intake-routing.mjs';
 import { loadCatalogue, productAddress, slugify } from './catalogue-read.mjs';
-import { caseFor, shopFacts, shopQuery } from './draft-shop-query.mjs';
+import { caseFor, shopFacts, shopQuery, termSlug } from './draft-shop-query.mjs';
 import { SERVED_ROOT } from './key-space.mjs';
 
 const EXTERNAL = /^([a-z][a-z0-9+.-]*:|\/\/)/i;
@@ -171,11 +174,19 @@ function toRow( route, ctx, { query = new URLSearchParams(), fragment = '' } = {
 	return { kind: 'address', value: `${ at.address }${ fragment ? `#${ fragment }` : '' }`, route, ...( dropped ? { dropped } : {} ) };
 }
 
+// WordPress's link to a brand's own page as the catalogue step recorded it (catalogue.json `sites.<site>.brands`), matched
+// by the name's slug: the link every site that records the brand agrees on, else null.
+export function brandPage( catalogue, name ) {
+	const want = termSlug( name );
+	const links = new Set( Object.values( catalogue?.sites || {} ).flatMap( ( site ) => Object.entries( site.brands || {} ).filter( ( [ n ] ) => termSlug( n ) === want ).map( ( [ , b ] ) => b.link ) ) );
+	return 1 === links.size ? [ ...links ][ 0 ] : null;
+}
+
 // The shop's address with the filter a handler applies (`cases`, lib/intake-routing.mjs::filterCases) for one item (`item`
 // { field: its words }, null outside a loop); `value` null and `unfiltered` the reason where no address expresses it.
 function filtered( hit, cases, item, ctx ) {
 	const set = caseFor( cases, item );
-	const { query, why } = set ? shopQuery( set, item, ctx.shopOf() ) : { why: 'filtered by the item it is clicked on, and no one handler is that item\'s' };
+	const { query, why, brand } = set ? shopQuery( set, item, ctx.shopOf() ) : { why: 'filtered by the item it is clicked on, and no one handler is that item\'s' };
 	if ( why ) {
 		return { ...hit, value: null, unfiltered: `${ hit.value } ${ why }` };
 	}
@@ -183,6 +194,10 @@ function filtered( hit, cases, item, ctx ) {
 		return hit;
 	}
 	const [ at, ...fragment ] = hit.value.split( '#' );
+	const page = brand ? brandPage( ctx.catalogue, brand ) : null;
+	if ( page ) {
+		return { ...hit, value: `${ page }${ fragment.length ? `#${ fragment.join( '#' ) }` : '' }`, brand };
+	}
 	const text = query.map( ( [ k, v ] ) => `${ k }=${ v }` ).join( '&' );
 	return { ...hit, value: `${ at }${ at.includes( '?' ) ? '&' : '?' }${ text }${ fragment.length ? `#${ fragment.join( '#' ) }` : '' }` };
 }

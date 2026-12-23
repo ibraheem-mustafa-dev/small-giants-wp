@@ -43,6 +43,8 @@ import { sortOptionsOf } from './template-piece-shop-sort.mjs';
 import { productFieldsOf } from './template-pieces-context.mjs';
 import { toggleFacet, toggleStatePhp } from './site-build-catalogue-toggle.mjs';
 import { loadCatalogue } from './catalogue-read.mjs';
+import { emptyStateOf, placeShopEmpty } from './draft-shop-empty.mjs';
+import { permalinkOf } from './fill-route.mjs';
 import { findBlock, holdsShopPanel, placeFilterSwitch, placeFilterToggle, placeShopHeading, placeShopLine, placeShopSettings, SHOP_COPY } from './site-build-shop-blocks.mjs';
 import { shopFacts } from './draft-shop-query.mjs';
 import { placeShopLayout } from './site-build-shop-layout.mjs';
@@ -60,7 +62,16 @@ const styleOf = ( e, prop ) => new RegExp( `(?:^|;)\\s*${ prop }\\s*:\\s*([^;]+)
 const px = ( v ) => ( /^-?\d+(?:\.\d+)?px$/.test( String( v ?? '' ).trim() ) ? parseFloat( v ) : null );
 const AMOUNT = /[£$€]\s?(\d[\d,]*)(\.\d{1,2})?/g;
 
-// The shop surface's artefacts for a client: { entry, key, inventory, proposal, tree, source, catalogue, heading } (each null when
+// The shop's root-relative address from the client's page map (`/shop/` when it has no shop row).
+function shopAddress( build ) {
+	const file = path.join( build, 'page-map.json' );
+	const map = fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : [];
+	const rows = Array.isArray( map ) ? map : map.rows || [];
+	const row = rows.find( ( r ) => 'shop' === r.postType );
+	return ( row && permalinkOf( row, rows ) ) || '/shop/';
+}
+
+// The shop surface's artefacts for a client: { entry, key, inventory, proposal, tree, source, catalogue, heading, empty } (each null when
 // its file or draft rule is absent), or null when no surfaces.json entry builds the shop template.
 export function readShopArtefacts( { repo, client } ) {
 	const build = path.join( repo, 'sites', client, 'build' );
@@ -84,7 +95,14 @@ export function readShopArtefacts( { repo, client } ) {
 		catalogue,
 		heading: fs.existsSync( folder ) ? shopFacts( { folder, catalogue } ).heading : null,
 		addPress: loadAddPress( build ),
+		empty: shopEmptyState( { catalogue, folder, build } ),
 	};
+}
+
+// What the shop says when its list is empty, or null when the catalogue lists no brands: a catalogue with brands gives the
+// site brand pages, any of which may have no product (lib/draft-shop-empty.mjs). { words (the draft's, else null), address }.
+export function shopEmptyState( { catalogue, folder, build } ) {
+	return catalogue?.brands?.length && fs.existsSync( folder ) ? { words: emptyStateOf( { folder } ), address: shopAddress( build ) } : null;
 }
 
 // The shop setting ids every node marked ownAlternativeBelow (scope theme-mod) gives: { set: { mod: { value, evidence } }, unread: [ { option, why } ] }.
@@ -573,6 +591,10 @@ export function planShopBlocks( artefacts, tree, termSlug = '' ) {
 			r.placed && lines.push( `shop line -> sgs/label shows ${ line.words.join( ', then ' ) } for ${ artefacts.heading.filters.join( ', then ' ) }` );
 			notes.push( ...r.notes.map( ( n ) => `shop options: ${ n }` ) );
 		}
+	}
+	// What the shop shows when its list is empty, a brand's page with no product included.
+	if ( artefacts.empty && placeShopEmpty( work, artefacts.empty.words, artefacts.empty.address ) ) {
+		lines.push( `empty shop -> woocommerce/product-collection-no-results with ${ artefacts.empty.words ? 'the draft\'s words' : 'the theme\'s sentence' } and a button to ${ artefacts.empty.address }` );
 	}
 	const wanted = Object.fromEntries( Object.entries( decided.set ).filter( ( [ m ] ) => ! SITE_OPTIONS.includes( m ) && SWITCH_PLACE !== m ) );
 	const placed = placeShopSettings( work, wanted );

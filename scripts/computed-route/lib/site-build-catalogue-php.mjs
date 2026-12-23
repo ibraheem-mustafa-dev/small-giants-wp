@@ -9,6 +9,8 @@
 // image (the catalogue image keyed PHOTO_TO_COME) and `_sgs_photo_to_come`, which goes once it shows another image.
 import { SKU_PREFIX } from './catalogue-read.mjs';
 import { categoryApplyPhp, categoryStatePhp, facetApplyPhp, facetStatePhp } from './site-build-catalogue-facets.mjs';
+import { brandApplyPhp, brandStatePhp } from './site-build-catalogue-brands.mjs';
+import { leftoverApplyPhp, leftoverStatePhp } from './site-build-catalogue-leftovers.mjs';
 
 // Each attribute's `variesBy` goes on its terms as `_sgs_variesby_value` when they have none; a held product (no
 // variesBy axis, the step's `hold`) is never published.
@@ -96,7 +98,9 @@ $sgs_variesby = function ( $value ) {
 // variationRows (each variation: id, sku, status, options per attribute taxonomy as a term slug, price: its regular price, ordered: an order holds it) }, every image's attachment id, whether the product card shows the
 // photo-to-come attachment as a photo (includes/product-card-no-photo.php::sgs_product_card_has_real_image; null when the
 // site lacks it or the attachment), every facet's attribute (lib/site-build-catalogue-facets.mjs) and the site's
-// WooCommerce facts (active, product base, the brand taxonomy, active plugins). `catalogue` gives the facets.
+// WooCommerce facts (active, product base, the brand taxonomy, active plugins), the draft's brand terms the site holds
+// (lib/site-build-catalogue-brands.mjs) and the retired calibration's records (lib/site-build-catalogue-leftovers.mjs).
+// `catalogue` gives the facets and brands.
 export function catalogueStatePhp( products, images, catalogue = {} ) {
 	return `$in = json_decode( base64_decode( '${ b64( products ) }' ), true );
 $imgs = json_decode( base64_decode( '${ b64( images ) }' ), true );
@@ -104,6 +108,8 @@ if ( ! class_exists( 'WooCommerce' ) ) { echo wp_json_encode( array( 'woocommerc
 ${ HELPERS }
 ${ facetStatePhp( catalogue ) }
 ${ categoryStatePhp( catalogue ) }
+${ brandStatePhp( catalogue ) }
+${ leftoverStatePhp() }
 $out = array();
 foreach ( $in as $p ) {
 	list( $id, $how ) = $sgs_find( $p );
@@ -171,7 +177,7 @@ foreach ( $imgs as $key => $img ) {
 $ptc = (int) ( $found['${ PHOTO_TO_COME }'] ?? 0 );
 $shows = $ptc && function_exists( 'sgs_product_card_has_real_image' ) ? sgs_product_card_has_real_image( (string) wp_get_attachment_url( $ptc ) ) : null;
 $permalinks = (array) get_option( 'woocommerce_permalinks', array() );
-echo wp_json_encode( array( 'woocommerce' => true, 'products' => $out, 'images' => $found, 'imagesNoFile' => (object) $nofile, 'facets' => (object) $facets, 'categories' => (object) $categories, 'productBase' => trim( (string) ( $permalinks['product_base'] ?? '' ), '/' ), 'brandTaxonomy' => taxonomy_exists( 'product_brand' ), 'photoToComeShows' => $shows, 'plugins' => array_values( (array) get_option( 'active_plugins', array() ) ) ) );`;
+echo wp_json_encode( array( 'woocommerce' => true, 'products' => $out, 'images' => $found, 'imagesNoFile' => (object) $nofile, 'facets' => (object) $facets, 'categories' => (object) $categories, 'brands' => (object) $brands, 'leftovers' => $leftovers, 'productBase' => trim( (string) ( $permalinks['product_base'] ?? '' ), '/' ), 'brandTaxonomy' => taxonomy_exists( 'product_brand' ), 'photoToComeShows' => $shows, 'plugins' => array_values( (array) get_option( 'active_plugins', array() ) ) ) );`;
 }
 
 // The write: `steps` is the plan's actions with each product's catalogue record; `categories` the plan's category actions
@@ -179,7 +185,7 @@ echo wp_json_encode( array( 'woocommerce' => true, 'products' => $out, 'images' 
 // { name, sha, data (base64) } for a draft asset to upload, or { url } to fetch; `catalogue` gives the facets, made
 // before the products and given to each; `carriesPlaceholder` says a product of the site already carries the photo-to-come
 // image (the site's WooCommerce placeholder image is set to it then, whether or not a step ran). Prints { done: [ … ], issues: [ … ] }.
-export function catalogueApplyPhp( steps, images, uploads, productBase, catalogue = {}, categories = [], carriesPlaceholder = false ) {
+export function catalogueApplyPhp( steps, images, uploads, productBase, catalogue = {}, categories = [], carriesPlaceholder = false, brands = [] ) {
 	return `$steps = json_decode( base64_decode( '${ b64( steps ) }' ), true );
 $imgs = json_decode( base64_decode( '${ b64( images ) }' ), true );
 $uploads = json_decode( base64_decode( '${ b64( uploads ) }' ), true );
@@ -251,6 +257,8 @@ $term = function ( $name, $tax ) {
 	return is_wp_error( $r ) ? null : get_term( $r['term_id'], $tax );
 };
 ${ facetApplyPhp( catalogue ) }
+${ leftoverApplyPhp() }
+${ brandApplyPhp( brands ) }
 $sgs_carries = ${ carriesPlaceholder ? 'true' : 'false' };
 foreach ( $steps as $s ) {
 	$p = $s['product'];
