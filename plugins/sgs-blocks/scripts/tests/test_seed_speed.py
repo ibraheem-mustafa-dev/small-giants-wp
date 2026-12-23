@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import re
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -29,3 +31,26 @@ def test_block_file_consistency_word_lookup_matches_the_regex():
     for text in (corpus, "sgs_x( sgs_x( $a, 'one' ) sgs_x($b, 'two')" + shared, "no call"):
         assert [m.span() for m in audit._find_iter(pattern, "sgs_x", text)] == [m.span() for m in pattern.finditer(text)]
     audit._set_shared_tail("")
+
+
+def test_unchanged_setting_records_are_not_rewritten(tmp_path):
+    seed = load("dbschema/seed_reference_data.py", "seed_reference_data_speed")
+    schema = (SCRIPTS / "dbschema" / "schema.sql").read_text(encoding="utf-8")
+    conn = sqlite3.connect(tmp_path / "fw.db")
+    for table in seed._RECORD_TABLES:
+        conn.execute(re.search(r"CREATE TABLE (?:IF NOT EXISTS )?%s \(.*?\);" % table, schema, re.S).group(0))
+    records = tmp_path / "records"
+    records.mkdir()
+    record = {"block": "sgs/x", "schemaVersion": 2, "parts": ["root"], "entries": [
+        {"setting": "a", "part": "root", "props": ["color"], "state": "", "tiers": ["base"], "kind": "value"}]}
+    (records / "x.json").write_text(json.dumps(record), encoding="utf-8")
+    seed._seed_setting_records(conn, records)
+    written = conn.total_changes
+    assert written > 0
+    seed._seed_setting_records(conn, records)
+    assert conn.total_changes == written
+    record["entries"][0]["props"] = ["background-color"]
+    (records / "x.json").write_text(json.dumps(record), encoding="utf-8")
+    seed._seed_setting_records(conn, records)
+    assert conn.total_changes > written
+    assert conn.execute("SELECT props FROM setting_placements").fetchall() == [('["background-color"]',)]
