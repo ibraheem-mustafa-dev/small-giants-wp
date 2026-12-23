@@ -4,7 +4,7 @@
  *
  * The Checkout block's text is built in React with `@wordpress/i18n`, never through PHP gettext, so a PHP `gettext`
  * filter cannot reach it. The `sgsCheckoutStrings` attribute of `woocommerce/checkout` (and of `woocommerce/cart`, for the
- * summary heading, the total line and the coupon title) maps a supported key to the
+ * summary heading, the total line, the coupon title and the delivery row) maps a supported key to the
  * client's text; when any is set the block's render hands a short script to the page that adds an
  * `i18n.gettext_woocommerce` filter (the client-side translation filter `@wordpress/i18n` provides) before the block
  * mounts. Only the block's own page carries it, and an unset block prints nothing.
@@ -107,8 +107,8 @@ function sgs_checkout_field_gettext( $translation, $text, $domain ) {
 /**
  * Supported keys of a block: key => WooCommerce's original text (the msgid the block passes to `__()`).
  *
- * The Checkout block takes the checkout wording; the Cart block takes the three strings its order summary builds in
- * JavaScript (the summary heading, the total line and the coupon panel's title). `couponTitle` is on both blocks.
+ * The Checkout block takes the checkout wording; the Cart block takes the strings its order summary builds in
+ * JavaScript (the summary heading, the total line, the coupon panel's title and the delivery row's label). `couponTitle` is on both blocks.
  *
  * @param string $block_name `woocommerce/checkout` (default) or `woocommerce/cart`.
  * @return array<string, string>
@@ -119,6 +119,7 @@ function sgs_checkout_strings_supported( string $block_name = 'woocommerce/check
 			'cartTotalsTitle' => 'Cart totals',
 			'totalLabel'      => 'Estimated total',
 			'couponTitle'     => 'Add coupons',
+			'shippingLabel'   => 'Shipping',
 		);
 	}
 	return array(

@@ -102,6 +102,11 @@ const CART_WORDING = [
 		'Estimated total',
 	],
 	[
+		'shippingLabel',
+		__( 'Delivery row label (WooCommerce: Shipping)', 'sgs-blocks' ),
+		'Shipping',
+	],
+	[
 		'couponTitle',
 		__(
 			'Discount code panel title (WooCommerce: Add coupons)',
@@ -112,7 +117,7 @@ const CART_WORDING = [
 ];
 
 /**
- * Cart-only inspector panel: the words of the summary heading, the total line and the discount code panel.
+ * Cart-only inspector panel: the words of the summary heading, the total line, the delivery row and the discount code panel.
  *
  * @param {Object}   props               Block attributes and setter.
  * @param {Object}   props.attributes    Block attributes.

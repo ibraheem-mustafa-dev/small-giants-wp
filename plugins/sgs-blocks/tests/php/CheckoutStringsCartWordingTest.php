@@ -103,6 +103,15 @@ final class CheckoutStringsCartWordingTest extends TestCase {
 		$this->assertStringNotContainsString( '<b>', $script, 'markup is stripped from a value' );
 	}
 
+	public function test_the_cart_block_can_rename_the_delivery_row_of_the_summary(): void {
+		foreach ( array( 'Delivery', 'Postage' ) as $word ) {
+			$got = self::answers( self::script_for( 'woocommerce/cart', array( 'shippingLabel' => $word ) ), '.wp-block-woocommerce-cart', array( 'Shipping', 'Estimated total' ) );
+			$this->assertSame( array( $word, 'Estimated total' ), $got, "the summary's shipping row reads $word and nothing else changes" );
+		}
+		$this->assertSame( '', self::script_for( 'woocommerce/cart', array( 'shippingLabel' => '' ) ), 'an empty word keeps WooCommerce\'s own' );
+		$this->assertSame( '', self::script_for( 'woocommerce/checkout', array( 'shippingLabel' => 'Delivery' ) ), 'a cart key on the checkout block prints nothing' );
+	}
+
 	public function test_the_block_json_lists_the_cart_among_the_blocks_that_hold_the_wording_setting(): void {
 		$scope = (string) file_get_contents( dirname( __DIR__, 2 ) . '/includes/extension-attributes-scope.generated.php' );
 		$this->assertMatchesRegularExpression( "/'blocks'\\s*=>\\s*array\\( 'woocommerce\\/cart', 'woocommerce\\/checkout' \\),\\s*'attributes'\\s*=>\\s*array\\([^)]*'sgsCheckoutStrings'/", $scope, 'the cart block holds the sgsCheckoutStrings setting' );
