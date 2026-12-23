@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { lintFolder, lintTree, lintSkeleton, exportsOf } from '../lint.mjs';
+import { lintFolder, lintTree, lintSkeleton, exportsOf, listedIn } from '../lint.mjs';
 import { openDb } from '../lib/db.mjs';
 
 const db = openDb();
@@ -14,6 +14,15 @@ const tmp = () => fs.mkdtempSync( path.join( os.tmpdir(), 'cr-lint-' ) );
 
 test( 'exportsOf reads declarations and export lists', () => {
 	assert.deepEqual( exportsOf( 'export function a() {}\nexport const b = 1;\nexport { c, d as e };' ), [ 'a', 'b', 'c', 'e' ] );
+} );
+
+test( 'MUST FAIL: the README is read once and answers as a search of its whole text does, pairs of backticks or not', () => {
+	const readme = '`a.mjs` `run(x, y)` then a stray ` here, `b.mjs``beta` and `gamma(`';
+	const listed = listedIn( readme );
+	for ( const name of [ 'a.mjs', 'run', 'b.mjs', 'beta', 'gamma', ' then a stray ', 'alpha', 'x, y' ] ) {
+		assert.equal( listed.has( name ), readme.includes( `\`${ name }\`` ), `\`${ name }\`` );
+		assert.equal( listed.calls( name ), readme.includes( `\`${ name }(` ), `\`${ name }(` );
+	}
 } );
 
 test( 'a folder whose README lists every file and export passes', () => {
