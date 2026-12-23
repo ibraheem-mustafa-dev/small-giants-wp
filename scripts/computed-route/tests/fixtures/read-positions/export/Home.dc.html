@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<main>
+  <sc-for list="{{ cards }}" as="card">
+    <a href="#" style-hover="color:{{ card.textColor }}">{{ card.name }}</a>
+  </sc-for>
+  <sc-for list="{{ groups }}" as="group">
+    <sc-for list="{{ group.letters }}" as="letter"><b>{{ letter }}</b></sc-for>
+  </sc-for>
+  <sc-for list="{{ rows }}" as="row">
+    <sc-if value="{{ row.shown }}"><i>{{ row.letter }}</i></sc-if>
+  </sc-for>
+  <sc-for list="{{ many }}" as="one"><u>{{ one }}</u></sc-for>
+  <sc-for list="{{ tiles }}" as="tile"><dc-import name="Tile" word="{{ tile }}"></dc-import></sc-for>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      cards: [ { name: 'Alpha', textColor: '#111111' }, { name: 'Bravo', textColor: '#ffffff' }, { name: 'Charlie', textColor: '#111111' }, { name: 'Delta', textColor: '#00aa00' } ],
+      groups: [ { letters: [ 'A', 'B' ] }, { letters: [ 'A' ] }, { letters: [ 'B', 'B' ] } ],
+      rows: [ { shown: true, letter: 'A' }, { shown: false, letter: 'B' }, { shown: true, letter: 'C' } ],
+      many: [ 'n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7', 'n8', 'n9', 'n10', 'n11' ],
+      tiles: [ 'first', 'second', 'third' ],
+    };
+  }
+}
+</script>
+</body>
+</html>

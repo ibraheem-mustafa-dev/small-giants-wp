@@ -6,6 +6,7 @@
 // lookups, literals, `!`, and the comparisons `===`, `!==`, `==`, `!=` with parentheses) over `{ ...props, ...renderVals() }`
 // and, inside an `sc-for`, each item of its list. The elements a width does not render are answered too: `renderVals()`
 // holds the values for all of them. A hole that cannot resolve, and every hole of a component with no live instance, is a gap row.
+import { tplKeyOf } from '../../parity/lib/collect.mjs';
 import { widthConditions } from './read-logic-conditions.mjs';
 import { readStatics, readStateValues, stateJobsOf, holesByState, valueGaps } from './read-logic-statics.mjs';
 
@@ -14,18 +15,33 @@ const MAX_LOOP = 60;
 const MAX_SCOPES = 200;
 const MAX_VALUES = 8;
 
-// In-page. in: { comps: { <component>: [ { k, expr, loops: [ { list, as } ] } ] } }. Returns { <component>: { mounted,
-// error?, holes: { <k>: { v: [ summary ], n (scopes read), loop, err? } } } }. A summary is { t, v? } with t one of
-// string, number, boolean, null, undefined, function, element, array (n), object (keys).
-function resolveInPage( { comps } ) {
-	const logicOf = ( name ) => {
-		const host = document.querySelector( `.sc-host[data-sc-name="${ CSS.escape( name ) }"]` );
-		const key = host && Object.keys( host ).find( ( k ) => k.startsWith( '__reactFiber$' ) );
-		let f = key ? host[ key ] : null;
-		while ( f && ! ( f.stateNode && f.stateNode.logic && f.stateNode.__name === name ) ) {
-			f = f.return;
+// In-page. in: { comps: { <component>: [ { k, expr, loops: [ { list, as } ], when: [ expr ] } ] }, keyOf (tplKeyOf's source) }.
+// Returns { <component>: { mounted, error?, holes: { <k>: answer } } }. An answer is { v: [ summary ] (the distinct values),
+// n (scopes read), loop, at?, off?, byHost?, err? }. A loop's answer also holds `at` (for each scope in order, the place of its
+// value in `v`) and `off` (the scopes a condition on a loop item leaves undrawn, listed only when there are any), so a reader
+// takes a copy's own value (summaryAt). A component drawn more than once whose answers differ also holds `byHost`
+// ({ <host chain under the root>: { v, n, loop, at, off } }); `v`, `n` and `at` outside it are the first instance's. A summary
+// is { t, v? } with t one of string, number, boolean, null, undefined, function, element, array (n), object (keys).
+function resolveInPage( { comps, keyOf } ) {
+	const parentHost = ( x ) => ( x.parentElement ? x.parentElement.closest( '.sc-host' ) : null );
+	const tpl = keyOf ? new Function( `return (${ keyOf });` )() : null;
+	// The host's place under the root host (`ProductCard@52#3`), from any element the template stamped in it; '' for the root.
+	const chainOf = ( host ) => {
+		const child = tpl && [ ...host.querySelectorAll( '[data-dc-tpl]' ) ].find( ( e ) => parentHost( e ) === host );
+		return child ? tpl( child ).replace( /\/\d+#\d+$/, '' ).split( '>' ).slice( 1 ).join( '>' ) : '';
+	};
+	const instancesOf = ( name ) => {
+		const out = [];
+		for ( const host of document.querySelectorAll( `.sc-host[data-sc-name="${ CSS.escape( name ) }"]` ) ) {
+			const key = Object.keys( host ).find( ( k ) => k.startsWith( '__reactFiber$' ) );
+			let f = key ? host[ key ] : null;
+			while ( f && ! ( f.stateNode && f.stateNode.logic && f.stateNode.__name === name ) ) {
+				f = f.return;
+			}
+			const logic = f ? f.stateNode.logic : null;
+			logic && ! out.some( ( i ) => i.logic === logic ) && out.push( { logic, chain: chainOf( host ) } );
 		}
-		return f ? f.stateNode.logic : null;
+		return out;
 	};
 	const matching = ( s, at ) => {
 		let depth = 0;
@@ -156,38 +172,64 @@ function resolveInPage( { comps } ) {
 		}
 		return { t: 'object', keys: Object.keys( v ).slice( 0, 12 ) };
 	};
+	const answer = ( h, vals ) => {
+		let scopes = [ {} ];
+		for ( const loop of h.loops ) {
+			const next = [];
+			for ( const sc of scopes ) {
+				const list = evalExpr( loop.list.replace( /^\s*\{\{|\}\}\s*$/g, '' ), sc, vals );
+				( Array.isArray( list ) ? list.slice( 0, h.maxLoop ) : [] ).forEach( ( item, i ) => next.push( { ...sc, [ loop.as ]: item, $index: i } ) );
+			}
+			scopes = next.slice( 0, h.cap );
+		}
+		const loop = h.loops.length > 0;
+		const seen = new Map();
+		const at = [];
+		const off = [];
+		scopes.forEach( ( sc, i ) => {
+			const s = summary( evalExpr( h.expr, sc, vals ) );
+			const id = JSON.stringify( s );
+			seen.has( id ) || seen.set( id, { place: seen.size, s } );
+			at.push( seen.get( id ).place );
+			const drawn = ( h.when || [] ).every( ( w ) => {
+				try {
+					return !! evalExpr( w, sc, vals );
+				} catch {
+					return true;
+				}
+			} );
+			drawn || off.push( i );
+		} );
+		const all = [ ...seen.values() ].map( ( x ) => x.s );
+		// A loop keeps every distinct value: `at` points into the list.
+		return { v: loop ? all : all.slice( 0, h.max ), n: scopes.length, loop, ...( loop ? { at, ...( off.length ? { off } : {} ) } : {} ), ...( ! loop && all.length > h.max ? { more: all.length - h.max } : {} ) };
+	};
 	const out = {};
 	for ( const [ comp, holes ] of Object.entries( comps ) ) {
-		const logic = logicOf( comp );
-		if ( ! logic ) {
+		const instances = instancesOf( comp );
+		if ( ! instances.length ) {
 			out[ comp ] = { mounted: false, holes: {} };
 			continue;
 		}
-		let vals;
-		try {
-			vals = { ...logic.props, ...logic.renderVals() };
-		} catch ( e ) {
-			out[ comp ] = { mounted: true, error: `renderVals() threw: ${ String( e && e.message || e ).split( '\n' )[ 0 ] }`, holes: {} };
+		const read = [];
+		let threw = null;
+		for ( const { logic, chain } of instances ) {
+			try {
+				read.push( { chain, vals: { ...logic.props, ...logic.renderVals() } } );
+			} catch ( e ) {
+				threw = threw || `renderVals() threw: ${ String( e && e.message || e ).split( '\n' )[ 0 ] }`;
+			}
+		}
+		if ( ! read.length ) {
+			out[ comp ] = { mounted: true, error: threw, holes: {} };
 			continue;
 		}
 		const res = {};
 		for ( const h of holes ) {
 			try {
-				let scopes = [ {} ];
-				for ( const loop of h.loops ) {
-					const next = [];
-					for ( const sc of scopes ) {
-						const list = evalExpr( loop.list.replace( /^\s*\{\{|\}\}\s*$/g, '' ), sc, vals );
-						( Array.isArray( list ) ? list.slice( 0, h.maxLoop ) : [] ).forEach( ( item, i ) => next.push( { ...sc, [ loop.as ]: item, $index: i } ) );
-					}
-					scopes = next.slice( 0, h.cap );
-				}
-				const seen = new Map();
-				for ( const sc of scopes ) {
-					const s = summary( evalExpr( h.expr, sc, vals ) );
-					seen.has( JSON.stringify( s ) ) || seen.set( JSON.stringify( s ), s );
-				}
-				res[ h.k ] = { v: [ ...seen.values() ].slice( 0, h.max ), n: scopes.length, loop: h.loops.length > 0, ...( seen.size > h.max ? { more: seen.size - h.max } : {} ) };
+				const per = read.map( ( r ) => ( { chain: r.chain, a: answer( h, r.vals ) } ) );
+				const first = JSON.stringify( per[ 0 ].a );
+				res[ h.k ] = per.some( ( p ) => JSON.stringify( p.a ) !== first ) ? { ...per[ 0 ].a, byHost: Object.fromEntries( per.map( ( p ) => [ p.chain, p.a ] ) ) } : per[ 0 ].a;
 			} catch ( e ) {
 				res[ h.k ] = { v: [], n: 0, loop: h.loops.length > 0, err: String( e && e.message || e ).split( '\n' )[ 0 ] };
 			}
@@ -197,8 +239,32 @@ function resolveInPage( { comps } ) {
 	return out;
 }
 
-// The holes to ask each component for: { <component>: [ { k: '<n>|<hole id>', expr, loops (outermost first), cap, maxLoop, max } ] }
-// from lib/read-template.mjs's elements.
+// The summary of one drawn copy of an element from a hole's answer, or { gap: why }. `copy` is the copy's place among the
+// element's drawn copies in its component; `chain` the instance's host chain (a finder's `<chain>` part), needed where the
+// component is drawn more than once with different answers. A loop's answer that records no positions is refused: it holds
+// its distinct values only, so no copy's value can be read from it.
+export function summaryAt( answer, copy, chain = '' ) {
+	if ( ! answer || answer.err ) {
+		return { gap: `the binding did not resolve (${ answer?.err || 'no answer' })` };
+	}
+	const under = String( chain ).split( '>' ).slice( 1 ).join( '>' );
+	const a = answer.byHost ? answer.byHost[ under ] : answer;
+	if ( ! a ) {
+		return { gap: `the record holds no answer for the instance ${ under || 'drawn at the root' }` };
+	}
+	if ( ! a.loop ) {
+		return a.v?.[ 0 ] ?? { gap: 'the binding has no value' };
+	}
+	if ( ! a.at ) {
+		return a.n > 1 ? { gap: 'the record holds no positions for this loop, so no copy\'s value can be read from it: run intake --facts again' } : a.v?.[ copy ] ?? { gap: `the binding has no value for copy ${ copy }` };
+	}
+	const drawn = a.at.map( ( _, i ) => i ).filter( ( i ) => ! a.off?.includes( i ) );
+	return a.v[ a.at[ drawn[ copy ] ] ] ?? { gap: `the binding has no value for copy ${ copy }` };
+}
+
+// The holes to ask each component for: { <component>: [ { k: '<n>|<hole id>', expr, loops (outermost first), when (the
+// element's conditions that name a loop item, which decide which items are drawn), cap, maxLoop, max } ] } from
+// lib/read-template.mjs's elements.
 export function planHoles( template ) {
 	const comps = {};
 	for ( const key of template.order ) {
@@ -207,7 +273,9 @@ export function planHoles( template ) {
 			continue;
 		}
 		const loops = [ ...rec.membership.scFor ].reverse().map( ( l ) => ( { list: l.list ?? '', as: l.as } ) );
-		( comps[ rec.component ] ||= [] ).push( ...rec.holes.map( ( h ) => ( { k: `${ rec.n }|${ h.id }`, expr: h.expr, loops, cap: MAX_SCOPES, maxLoop: MAX_LOOP, max: MAX_VALUES } ) ) );
+		const items = new Set( loops.map( ( l ) => l.as ) );
+		const when = ( rec.membership.scIf || [] ).map( ( c ) => String( c.value ?? '' ).replace( /^\s*\{\{|\}\}\s*$/g, '' ).trim() ).filter( ( c ) => items.has( /^[!(\s]*([A-Za-z_$][\w$]*)/.exec( c )?.[ 1 ] ) );
+		( comps[ rec.component ] ||= [] ).push( ...rec.holes.map( ( h ) => ( { k: `${ rec.n }|${ h.id }`, expr: h.expr, loops, when, cap: MAX_SCOPES, maxLoop: MAX_LOOP, max: MAX_VALUES } ) ) );
 	}
 	return comps;
 }
@@ -223,11 +291,11 @@ export async function resizeTo( page, width ) {
 }
 
 // Answers a plan (planHoles' shape) in the page's current state.
-export const askHoles = ( page, comps ) => page.evaluate( resolveInPage, { comps } );
+export const askHoles = ( page, comps ) => page.evaluate( resolveInPage, { comps, keyOf: tplKeyOf.toString() } );
 
 // The logic facts of a template read. `sandbox`: an open intake sandbox (lib/intake-sandbox.mjs::openSandbox); `sources`:
 // the census sources (each `component`, `file`, `via`, `logic`, `stamped`); `template`: lib/read-template.mjs's result.
-// Returns { holes: { <template key>: { <hole id>: { <width>: { v: [ summary ], n, loop, err? } } } }, conditions: { <sc-if key>:
+// Returns { holes: { <template key>: { <hole id>: { <width>: answer (resolveInPage) } } }, conditions: { <sc-if key>:
 // { value, width } }, mounted: { <component>: { <width>: boolean } }, state: { <component>: { keys, widthKeys } }, statics: { <component>:
 // { entries, functions } } (lib/read-logic-statics.mjs), holesByState: { <template key>: { <surface id>:<state name>: { <hole id>:
 // { <width>: { v, n, loop } } } } } (only where a state's value differs from resting, on an element inside the state's surface),
@@ -254,7 +322,7 @@ export async function readLogic( { sandbox, entry, sources, template, widths = R
 	try {
 		for ( const w of widths ) {
 			await resizeTo( page, w );
-			const got = await page.evaluate( resolveInPage, { comps: plan } );
+			const got = await askHoles( page, plan );
 			for ( const [ comp, res ] of Object.entries( got ) ) {
 				keep( comp, w, res );
 			}
@@ -286,7 +354,7 @@ export async function readLogic( { sandbox, entry, sources, template, widths = R
 			const root = await alone.evaluate( () => window.__dcRootName() );
 			for ( const w of need ) {
 				await resizeTo( alone, w );
-				const got = root === comp ? await alone.evaluate( resolveInPage, { comps: { [ comp ]: plan[ comp ] } } ) : {};
+				const got = root === comp ? await askHoles( alone, { [ comp ]: plan[ comp ] } ) : {};
 				keep( comp, w, got[ comp ] || { mounted: false, holes: {} } );
 			}
 			if ( root === comp ) {

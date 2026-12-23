@@ -1,0 +1,8 @@
+[
+	{ "file": "lib/read-logic.mjs", "find": "at.push( seen.get( id ).place );", "replace": "at.push( 0 );", "why": "every copy takes the first value" },
+	{ "file": "lib/read-logic.mjs", "find": "drawn || off.push( i );", "replace": "drawn || off.length;", "why": "an undrawn item takes a copy number" },
+	{ "file": "lib/read-logic.mjs", "find": "return { v: loop ? all : all.slice( 0, h.max ),", "replace": "return { v: all.slice( 0, h.max ),", "why": "a loop list is cut to the cap again" },
+	{ "file": "lib/read-logic.mjs", "find": "const under = String( chain ).split( '>' ).slice( 1 ).join( '>' );", "replace": "const under = '';", "why": "every instance is asked for as the root" },
+	{ "file": "lib/read-logic.mjs", "find": "for ( const host of document.querySelectorAll( `.sc-host[data-sc-name=\"${ CSS.escape( name ) }\"]` ) ) {", "replace": "for ( const host of [ document.querySelector( `.sc-host[data-sc-name=\"${ CSS.escape( name ) }\"]` ) ].filter( Boolean ) ) {", "why": "only the first instance of a repeated component is read" },
+	{ "file": "lib/read-logic.mjs", "find": "return a.n > 1 ? {", "replace": "return false ? {", "why": "a record without positions is read by list place again" }
+]

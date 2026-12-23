@@ -271,8 +271,9 @@ function scopeOf( got, surfaces, elements ) {
 	return new Set( elements.filter( ( e ) => tops.has( e.key ) || ( e.parentChain || [] ).some( ( k ) => tops.has( k ) ) ).map( ( e ) => e.key ) );
 }
 
-// Whether two answers of one hole differ: the summaries (`v`), the scopes read (`n`) and whether the hole sits in a loop.
-const same = ( a, b ) => JSON.stringify( [ a?.v, a?.n, a?.loop ] ) === JSON.stringify( [ b?.v, b?.n, b?.loop ] );
+// Whether two answers of one hole differ: the summaries (`v`), the scopes read (`n`), whether the hole sits in a loop, which
+// scope holds which value (`at`, `off`) and each instance's own answer (`byHost`).
+const same = ( a, b ) => JSON.stringify( [ a?.v, a?.n, a?.loop, a?.at, a?.off, a?.byHost ] ) === JSON.stringify( [ b?.v, b?.n, b?.loop, b?.at, b?.off, b?.byHost ] );
 
 // { holesByState: { <template key>: { <job id>: { <hole id>: { <width>: answer } } } }, stateSideEffects: { <job id>: [ template
 // key ] } } from the resting answers and the state reads: only the holes and widths whose answer differs from resting, of the

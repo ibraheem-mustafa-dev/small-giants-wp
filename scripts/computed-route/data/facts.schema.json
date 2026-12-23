@@ -92,6 +92,9 @@
         "n": { "type": "integer", "minimum": 0 },
         "loop": { "type": "boolean" },
         "more": { "type": "integer" },
+        "at": { "type": "array", "description": "a loop's answer: for each scope in order, the place of its value in v", "items": { "type": "integer", "minimum": 0 } },
+        "off": { "type": "array", "description": "the scopes a condition on a loop item leaves undrawn", "items": { "type": "integer", "minimum": 0 } },
+        "byHost": { "type": "object", "description": "a component drawn more than once with different answers: each instance's answer, keyed by its host chain under the root", "additionalProperties": { "$ref": "#/$defs/answer" } },
         "err": { "type": "string" }
       }
     },

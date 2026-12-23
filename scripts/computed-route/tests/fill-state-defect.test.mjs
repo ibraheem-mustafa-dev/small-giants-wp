@@ -15,7 +15,7 @@ const DEFECTS = [ { rowId: 'g', draftId: 'Page:87', rows: [
 	{ draftId: 'Page:87', test: 'unresolved-binding', kind: 'style-hover', verdict: 'dropped', evidence: { pseudo: 'hover', declared: 'transform:translateY(-6px);color:{{ card.textColor }}', decls: [ { prop: 'color', declared: '{{ card.textColor }}', compiled: '', state: 'dropped' }, { prop: 'transform', declared: 'translateY(-6px)', compiled: 'translateY(-6px)', state: 'compiled' } ] } },
 	{ draftId: 'Page:90', test: 'unreached', kind: 'style-hover', verdict: 'dropped', evidence: { pseudo: 'hover', decls: [ { prop: 'color', declared: '{{ x }}', compiled: '', state: 'dropped' } ] } },
 ] } ];
-const answer = ( ...strings ) => ( { v: strings.map( ( v ) => ( { t: 'string', v } ) ), n: strings.length, loop: true } );
+const answer = ( ...strings ) => ( { v: strings.map( ( v ) => ( { t: 'string', v } ) ), n: strings.length, loop: true, at: strings.map( ( _, i ) => i ) } );
 const factsWith = ( holes ) => ( { elements: { 'Page/87': { template: { holes: [ { id: 'style-hover:color#3', where: 'style-hover:color', expr: 'card.textColor' }, { id: 'style-hover:transform#2', where: 'style-hover:transform' } ] }, logic: { holes } } } } );
 const HOLES = { 'style-hover:color#3': { 375: answer( '#ffffff', '#00cc00' ), 768: answer( '#ffffff', '#00cc00' ), 1440: answer( '#ffffff', '#00cc00' ) } };
 const readsOf = () => ( { states: Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { looks: {} } ] ) ) } );
@@ -34,7 +34,7 @@ test( 'only a dropped declaration of an unresolved-binding row is a state declar
 test( 'a hole resolves to one string for the copy Fill reads; undefined, an error or a missing copy is a gap', () => {
 	assert.deepEqual( holeValue( answer( 'a', 'b' ), 1 ), { value: 'b' } );
 	assert.deepEqual( holeValue( { v: [ { t: 'string', v: 'x' } ], n: 1, loop: false }, 3 ), { value: 'x' }, 'outside a loop there is one value' );
-	assert.match( holeValue( { v: [ { t: 'undefined' } ], loop: true }, 0 ).gap, /undefined/ );
+	assert.match( holeValue( { v: [ { t: 'undefined' } ], loop: true, n: 1, at: [ 0 ] }, 0 ).gap, /undefined/ );
 	assert.match( holeValue( { err: 'boom', v: [] }, 0 ).gap, /boom/ );
 	assert.match( holeValue( answer( 'a' ), 4 ).gap, /no value for copy 4/ );
 } );

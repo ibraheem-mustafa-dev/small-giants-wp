@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "generated": "2026-12-23",
+  "project": "Read positions fixture",
+  "entry_drafts": [
+    "Home.dc.html"
+  ],
+  "runtime_sha256": "c60c49083997f51a592df118c0068475337afd20b8cfd8e1cd9d5eb0c7e254f6",
+  "files": [
+    {
+      "path": "Home.dc.html",
+      "bytes": 1347,
+      "sha256": "968012d9680fbf71422875ff096249cd8592603f0a79a6dab90688df765a3eb7"
+    },
+    {
+      "path": "Tile.dc.html",
+      "bytes": 318,
+      "sha256": "2e3c52ed6300ae7a598e6e41d8ddf244c5d7a0ea798f05dd7fbb43b0cf776a18"
+    },
+    {
+      "path": "support.js",
+      "bytes": 66404,
+      "sha256": "c60c49083997f51a592df118c0068475337afd20b8cfd8e1cd9d5eb0c7e254f6"
+    },
+    {
+      "path": "surfaces.json",
+      "bytes": 18,
+      "sha256": "517fa068b1e37a49c921e14788f827b4465a651d85e2d388233890c050a155f4"
+    }
+  ]
+}

@@ -9,6 +9,7 @@
 
 import { draftIdOf } from './fill-confirm.mjs';
 import { templateKey } from './fact-key.mjs';
+import { summaryAt } from './read-logic.mjs';
 
 // The defect rows of intake's `draftDefects` (groups hold `rows`) that name a dropped state declaration:
 // [{ draftId, pseudo, prop, declared }].
@@ -19,14 +20,14 @@ export function droppedStateDecls( draftDefects = [] ) {
 }
 
 // The single string a hole resolved to at one width for one copy of its element, or { gap }. `answer` is the fact record's
-// `{ v: [ summary ], n, loop }`; a loop's list holds one summary per copy, in order.
-export function holeValue( answer, copy ) {
-	if ( ! answer || answer.err ) {
-		return { gap: `the binding did not resolve (${ answer?.err || 'no answer' })` };
+// answer (lib/read-logic.mjs::summaryAt takes the copy's own value by position), `chain` the element's host chain.
+export function holeValue( answer, copy, chain = '' ) {
+	const summary = summaryAt( answer, copy, chain );
+	if ( summary.gap ) {
+		return summary;
 	}
-	const summary = answer.v?.[ answer.loop ? copy : 0 ];
-	if ( 'string' !== summary?.t || '' === summary.v ) {
-		return { gap: summary ? `the binding resolves to ${ summary.t }, not a value` : `the binding has no value for copy ${ copy }` };
+	if ( 'string' !== summary.t || '' === summary.v ) {
+		return { gap: `the binding resolves to ${ summary.t }, not a value` };
 	}
 	return { value: summary.v };
 }
@@ -43,7 +44,8 @@ export function addDefectLooks( { reads, jobs, facts, draftDefects, rootComponen
 	}
 	for ( const job of jobs ) {
 		const draftId = draftIdOf( job.finder, rootComponent );
-		const copy = Number( /#(\d+)$/.exec( job.finder?.tpl || '' )?.[ 1 ] ?? 0 );
+		const [ , chain = '', at = 0 ] = /^(.*)\/\d+#(\d+)$/.exec( job.finder?.tpl || '' ) || [];
+		const copy = Number( at );
 		for ( const d of decls.filter( ( x ) => x.draftId === draftId ) ) {
 			const [ component, n ] = [ draftId.slice( 0, draftId.lastIndexOf( ':' ) ), draftId.slice( draftId.lastIndexOf( ':' ) + 1 ) ];
 			const el = facts.elements?.[ templateKey( { dc: component, tpl: n } ) ];
@@ -54,7 +56,7 @@ export function addDefectLooks( { reads, jobs, facts, draftDefects, rootComponen
 			}
 			const perWidth = {};
 			for ( const w of Object.keys( reads.states || {} ) ) {
-				const v = holeValue( el.logic?.holes?.[ hole.id ]?.[ w ], copy );
+				const v = holeValue( el.logic?.holes?.[ hole.id ]?.[ w ], copy, chain );
 				if ( v.gap ) {
 					out.gaps.push( { draftId, state: d.pseudo, prop: d.prop, width: Number( w ), reason: v.gap } );
 					continue;
