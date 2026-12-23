@@ -10,6 +10,7 @@ import { openDb } from '../lib/db.mjs';
 import { fixtureDb } from './fixtures/framework-db.mjs';
 
 const db = openDb( fixtureDb( { blocks: [ { slug: 'sgs/ticker', title: 'Ticker', category: 'sgs', type: 'dynamic' } ], block_attributes: [] } ) );
+test.after( () => db.close() ); // no test queries it, so tools/temp-cleanup.mjs cannot see it to close it before removing its folder
 const FORM = '.x__item:nth-of-type(3) > .x__row > .x__sum > .x__num';
 const LINK = '.x__item:nth-of-type(1) > .x__link > .x__num';
 const view = ( over = {} ) => ( { elements: { [ FORM ]: {} }, settings: {}, paintState: 'toggle', paintStates: { toggle: { replaces: true } }, ...over } );

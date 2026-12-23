@@ -7,6 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import './temp-cleanup.mjs'; // a test process removes the temporary folders it makes
 
 export const NAVIGATION_MS = 180000;
 export const ACTION_MS = 120000;

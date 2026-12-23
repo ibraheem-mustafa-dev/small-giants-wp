@@ -33,7 +33,7 @@ export function seededDb() {
 	process.once( 'exit', () => {
 		try {
 			handle.isOpen && handle.close();
-			fs.rmSync( file, { force: true } );
+			[ '', '-wal', '-shm' ].forEach( ( end ) => fs.rmSync( file + end, { force: true } ) );
 		} catch {
 			// Another open handle keeps it: the next run is not affected.
 		}

@@ -18,6 +18,7 @@ const checkout = ( installed = [] ) => {
 	fs.mkdirSync( tools, { recursive: true } );
 	fs.copyFileSync( TOOL, path.join( tools, 'run-tests.mjs' ) );
 	fs.copyFileSync( path.join( path.dirname( TOOL ), 'browser-ceilings.mjs' ), path.join( tools, 'browser-ceilings.mjs' ) );
+	fs.copyFileSync( path.join( path.dirname( TOOL ), 'temp-cleanup.mjs' ), path.join( tools, 'temp-cleanup.mjs' ) );
 	fs.mkdirSync( path.join( repo, 'scripts', 'computed-route', 'lib' ), { recursive: true } );
 	fs.copyFileSync( path.join( path.dirname( TOOL ), '..', 'lib', 'temp-guard.mjs' ), path.join( repo, 'scripts', 'computed-route', 'lib', 'temp-guard.mjs' ) );
 	for ( const folder of installed ) {
