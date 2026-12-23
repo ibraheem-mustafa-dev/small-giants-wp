@@ -167,9 +167,9 @@ function sgs_lift_block_css( string $block_content, array $block ): string {
  *
  * File-mode invalidation is automatic: changed CSS → new content hash → new
  * filename → the freshly-rendered HTML links it. A global CSS epoch (prefixed on
- * the filename) is bumped on ANY save_post (pages + wp_template + wp_template_part
- * + wp_global_styles + product are all CPTs → covers content/template/global-
- * styles edits) and on plugin deploy (version+mtime signature) — each bump purges
+ * the filename) is bumped on a save of public content (pages, wp_template,
+ * wp_template_part, wp_global_styles and product are all CPTs → covers content,
+ * template and global-styles edits: sgs_css_on_save) and on plugin deploy (version+mtime signature) — each bump purges
  * the LiteSpeed full-page cache (so cached HTML re-renders) and GCs orphaned
  * files. Uploads not writable → self-contained inline fallback.
  * ─────────────────────────────────────────────────────────────────────────────
@@ -311,19 +311,26 @@ function sgs_css_bump_epoch(): void {
 }
 
 /**
- * Save action: any content / template / template-part / global-styles / product
- * save bumps the epoch (all are CPTs, so a single save_post covers them all).
+ * A content / template / template-part / global-styles / product save bumps the epoch when the public can see the post
+ * now or could before the save: a publish, an edit of published content, an unpublish or a binning. A draft, auto-draft,
+ * private post or order changes no public page, so the page cache stays.
  *
- * @param int $post_id Saved post ID.
+ * Hooked on the status transition, which `wp_insert_post()` fires with the old status on every save.
+ *
+ * @param string   $new_status Status after the save.
+ * @param string   $old_status Status before it.
+ * @param \WP_Post $post       The saved post.
  * @return void
  */
-function sgs_css_on_save( $post_id ): void {
-	if ( \wp_is_post_autosave( $post_id ) || \wp_is_post_revision( $post_id ) ) {
+function sgs_css_on_save( $new_status, $old_status, $post ): void {
+	if ( 'revision' === $post->post_type ) {
 		return;
 	}
-	sgs_css_bump_epoch();
+	if ( \is_post_status_viewable( $new_status ) || \is_post_status_viewable( $old_status ) ) {
+		sgs_css_bump_epoch();
+	}
 }
-\add_action( 'save_post', __NAMESPACE__ . '\\sgs_css_on_save' );
+\add_action( 'transition_post_status', __NAMESPACE__ . '\\sgs_css_on_save', 10, 3 );
 
 /**
  * Init: bump the epoch once after a plugin deploy (version + main-file mtime
