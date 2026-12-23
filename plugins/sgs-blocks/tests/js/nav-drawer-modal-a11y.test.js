@@ -132,4 +132,38 @@ describe( 'nav drawer modal behaviour', () => {
 		expect( drawer.open ).toBe( false );
 		expect( document.activeElement ).toBe( burger );
 	} );
+
+	describe( 'a link in the drawer that opens a pop-up', () => {
+		const popUps = `
+			<div class="sgs-modal" id="size-guide"><dialog class="sgs-modal__dialog">Sizes</dialog></div>
+			<section id="section"><div class="sgs-modal"><dialog class="sgs-modal__dialog">Deeper</dialog></div></section>`;
+
+		const follow = ( attrs ) => {
+			document.body.insertAdjacentHTML( 'beforeend', popUps );
+			drawer.insertAdjacentHTML( 'beforeend', `<a id="go" ${ attrs }>Go</a>` );
+			jest.useFakeTimers();
+			open();
+			const event = new MouseEvent( 'click', { bubbles: true, cancelable: true, button: 0 } );
+			document.getElementById( 'go' ).dispatchEvent( event );
+			jest.advanceTimersByTime( 500 );
+			jest.useRealTimers();
+			return event;
+		};
+
+		test.each( [
+			[ 'href="#size-guide"' ],
+			[ 'href="/sizes/" data-sgs-modal-open="size-guide"' ],
+		] )( 'keeps the drawer open under it: %s', ( attrs ) => {
+			const event = follow( attrs );
+			expect( drawer.open ).toBe( true );
+			// The pop-up's own opener (blocks/modal/open-anywhere.js) decides about the link's default action.
+			expect( event.defaultPrevented ).toBe( false );
+			document.getElementById( 'close' ).click();
+		} );
+
+		test( 'a jump to a section that merely holds a pop-up still closes the drawer', () => {
+			follow( 'href="#section"' );
+			expect( drawer.open ).toBe( false );
+		} );
+	} );
 } );

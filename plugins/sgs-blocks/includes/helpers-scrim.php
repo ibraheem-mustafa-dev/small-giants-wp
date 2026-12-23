@@ -26,7 +26,14 @@
  *     makes the browser re-check the whole page on every style pass;
  *   - the HTML is printed at `wp_footer` as a direct child of `<body>`, so no
  *     transformed or filtered ancestor (a blurred header, an animated
- *     container) can capture its `position:fixed`.
+ *     container) can capture its `position:fixed`;
+ *   - a `<dialog>` owner opened over another modal dialog (a pop-up over the
+ *     menu drawer) takes the dim on its own `::backdrop` instead: both dialogs
+ *     are in the browser's top layer, above every ordinary element, so this
+ *     layer would sit behind the dialog underneath and leave it undimmed.
+ *     `assets/js/scrim-state.js` marks such a dialog with
+ *     `data-sgs-scrim-backdrop` and leaves the layer off, so the dim is never
+ *     doubled.
  *
  * @package SGS\Blocks
  */
@@ -158,16 +165,33 @@ if ( ! function_exists( 'sgs_scrim_render' ) ) {
 			? trim( (string) $args['easing'] )
 			: 'ease';
 
-		$sel      = '.' . $uid . '-scrim';
-		$has_blur = false;
+		$sel = '.' . $uid . '-scrim';
+		// The same dim on the owner's own `::backdrop`, for a dialog opened over another modal. A disclosure owner
+		// (`aria-expanded`) is never a dialog, so it gets none.
+		$back      = false === strpos( $open, 'aria-expanded' ) ? 'dialog[data-sgs-scrim-backdrop="' . $uid . '"]' : '';
+		$back_open = $back . ':modal:not(.is-closing)::backdrop';
+		$painted   = '' !== $back ? $sel . ',' . $back . '::backdrop' : $sel;
+		$has_blur  = false;
 		foreach ( $blur as $b ) {
 			$has_blur = $has_blur || null !== $b;
 		}
 
 		$css  = $sel . '{position:fixed;inset:0;z-index:' . $z_index . ';opacity:0;pointer-events:none;transition:opacity ' . $exit_ms . 'ms ' . $easing . ';--sgs-scrim-fill:' . $fill . '}';
 		$css .= $sel . '::before{content:"";position:absolute;inset:0;background:var(--sgs-scrim-fill);opacity:var(--sgs-scrim-opacity,0)}';
+		if ( '' !== $back ) {
+			// The element's opacity is the open/close fade and the tint strength is the colour's own alpha, so a blur is
+			// never faded by a light tint. A gradient cannot be colour-mixed, so its strength is the open opacity.
+			$is_gradient = '' !== $gradient;
+			$paint       = $is_gradient
+				? 'var(--sgs-scrim-fill)'
+				: 'color-mix(in srgb,var(--sgs-scrim-fill) calc(var(--sgs-scrim-opacity,0) * 100%),transparent)';
+			$css        .= $back . '::backdrop{--sgs-scrim-fill:' . $fill . ';background:' . $paint . ';opacity:0;transition:opacity ' . $exit_ms . 'ms ' . $easing . '}';
+			// A keyframe entry: the dialog's styles are computed by its own focus step before the mark is set.
+			$css .= $back_open . '{opacity:' . ( $is_gradient ? 'var(--sgs-scrim-opacity,0)' : '1' ) . ';transition-duration:' . $enter_ms . 'ms;animation:sgs-scrim-in ' . $enter_ms . 'ms ' . $easing . '}';
+			$css .= '@keyframes sgs-scrim-in{from{opacity:0}}';
+		}
 		$css .= sgs_emit_responsive_css(
-			$sel,
+			$painted,
 			array(
 				array(
 					'css'       => '--sgs-scrim-opacity',
@@ -177,9 +201,9 @@ if ( ! function_exists( 'sgs_scrim_render' ) ) {
 			)
 		);
 		if ( $has_blur ) {
-			$css .= $sel . '{-webkit-backdrop-filter:blur(var(--sgs-scrim-blur,0px));backdrop-filter:blur(var(--sgs-scrim-blur,0px))}';
+			$css .= $painted . '{-webkit-backdrop-filter:blur(var(--sgs-scrim-blur,0px));backdrop-filter:blur(var(--sgs-scrim-blur,0px))}';
 			$css .= sgs_emit_responsive_css(
-				$sel,
+				$painted,
 				array(
 					array(
 						'css'       => '--sgs-scrim-blur',
@@ -191,8 +215,16 @@ if ( ! function_exists( 'sgs_scrim_render' ) ) {
 		}
 		// Open state: assets/js/scrim-state.js sets data-sgs-scrim-on while `$open` matches (see sgs_scrim_print_footer).
 		$css .= $sel . '[data-sgs-scrim-on]{opacity:1;pointer-events:auto;transition-duration:' . $enter_ms . 'ms}';
-		$css .= '@media (prefers-reduced-motion:reduce){' . $sel . '{transition-duration:.01ms}}';
+		// The open selectors are listed too: their own durations out-specify the closed ones.
+		$still = $sel . ',' . $sel . '[data-sgs-scrim-on]{transition-duration:.01ms}';
+		if ( '' !== $back ) {
+			$still .= $back . '::backdrop,' . $back_open . '{transition-duration:.01ms;animation-duration:.01ms}';
+		}
+		$css .= '@media (prefers-reduced-motion:reduce){' . $still . '}';
 		$css .= '@media (forced-colors:active){' . $sel . '{display:none}}';
+		if ( '' !== $back ) {
+			$css .= '@media (forced-colors:active){' . $back . '::backdrop{background:transparent' . ( $has_blur ? ';-webkit-backdrop-filter:none;backdrop-filter:none' : '' ) . '}}';
+		}
 
 		$data = '';
 		foreach ( (array) ( $args['data'] ?? array() ) as $name => $value ) {
@@ -203,7 +235,7 @@ if ( ! function_exists( 'sgs_scrim_render' ) ) {
 		}
 		sgs_scrim_queue(
 			$uid,
-			sprintf( '<div class="sgs-scrim %s" aria-hidden="true" data-sgs-scrim-open="%s"%s></div>', esc_attr( $uid . '-scrim' ), esc_attr( $open ), $data )
+			sprintf( '<div class="sgs-scrim %s" aria-hidden="true" data-sgs-scrim-open="%s" data-sgs-scrim-id="%s"%s></div>', esc_attr( $uid . '-scrim' ), esc_attr( $open ), esc_attr( $uid ), $data )
 		);
 
 		return $css;

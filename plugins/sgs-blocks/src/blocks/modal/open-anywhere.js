@@ -15,6 +15,7 @@
  */
 
 import { openModal, resolveModalDialog } from './modal-core';
+import { popUpOpenedBy } from './pop-up-target';
 
 /**
  * A single delegated document-level click listener that lets ANY element on
@@ -41,17 +42,7 @@ export function initGenericOpeners() {
 			return;
 		}
 
-		const explicitId = opener.dataset.sgsModalOpen;
-		const hashId =
-			opener.tagName === 'A' && opener.getAttribute( 'href' )
-				? opener.getAttribute( 'href' ).slice( 1 )
-				: '';
-		const id = explicitId || hashId;
-		if ( ! id ) {
-			return;
-		}
-
-		const dialog = resolveModalDialog( id );
+		const dialog = popUpOpenedBy( opener );
 		if ( ! dialog ) {
 			// Unknown id / not a modal — leave default behaviour (normal
 			// anchor jump, or nothing for a non-link opener) alone.

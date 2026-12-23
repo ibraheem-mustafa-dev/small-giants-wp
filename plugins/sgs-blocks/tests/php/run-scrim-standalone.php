@@ -70,7 +70,7 @@ $drawer = sgs_scrim_render(
 );
 ok( $has( $drawer, '.u1-scrim{position:fixed;inset:0;z-index:9990;opacity:0;pointer-events:none;transition:opacity 200ms ease;--sgs-scrim-fill:#000000}' ), 'base rule: fixed, hidden, fill = the colour, fading out over the default 200ms' );
 ok( $has( $drawer, '.u1-scrim::before{content:"";position:absolute;inset:0;background:var(--sgs-scrim-fill);opacity:var(--sgs-scrim-opacity,0)}' ), 'the tint sits on ::before with its own opacity' );
-ok( $has( $drawer, '.u1-scrim{--sgs-scrim-opacity:0.55;}' ), 'desktop strength 0.55' );
+ok( $has( $drawer, '.u1-scrim,dialog[data-sgs-scrim-backdrop="u1"]::backdrop{--sgs-scrim-opacity:0.55;}' ), 'desktop strength 0.55' );
 ok( $has( $drawer, '.u1-scrim[data-sgs-scrim-on]{opacity:1;pointer-events:auto;transition-duration:200ms}' ), 'open state keys on the mark scrim-state.js sets, fading in over the default 200ms' );
 ok( ! $has( $drawer, ':has(' ), 'no :has() rule: a document-wide :has() re-checks the whole page on every style pass' );
 $timed = sgs_scrim_render( array( 'scrimOpacity' => array( 'desktop' => 0.5 ) ), 'u9', array( 'open' => '.u9[open]', 'enter_ms' => 450, 'exit_ms' => 250, 'easing' => 'cubic-bezier(0.16, 0.84, 0.32, 1)' ) );
@@ -80,9 +80,15 @@ $hostile = sgs_scrim_render( array( 'scrimOpacity' => array( 'desktop' => 0.5 ) 
 ok( ! $has( $hostile, 'body{x' ) && $has( $hostile, 'transition:opacity 200ms ease;' ), 'U-5: an easing that could break out of the declaration is refused' );
 ok( ! $has( $drawer, 'backdrop-filter' ), 'no blur set: no backdrop-filter emitted' );
 ok( $has( $drawer, '@media (forced-colors:active){.u1-scrim{display:none}}' ), 'hidden in forced colours' );
-ok( $has( $drawer, '@media (prefers-reduced-motion:reduce){.u1-scrim{transition-duration:.01ms}}' ), 'reduced motion shortens the fade' );
+ok( $has( $drawer, '@media (prefers-reduced-motion:reduce){.u1-scrim,.u1-scrim[data-sgs-scrim-on]{transition-duration:.01ms}' ), 'reduced motion shortens the fade, in and out' );
+// A dialog opened over another modal carries the dim on its own ::backdrop (assets/js/scrim-state.js marks it).
+$back = 'dialog[data-sgs-scrim-backdrop="u1"]';
+ok( $has( $drawer, $back . '::backdrop{--sgs-scrim-fill:#000000;background:color-mix(in srgb,var(--sgs-scrim-fill) calc(var(--sgs-scrim-opacity,0) * 100%),transparent);opacity:0;transition:opacity 200ms ease}' ), 'the backdrop takes the colour at the set strength and fades out' );
+ok( $has( $drawer, $back . ':modal:not(.is-closing)::backdrop{opacity:1;transition-duration:200ms;animation:sgs-scrim-in 200ms ease}@keyframes sgs-scrim-in{from{opacity:0}}' ), 'and fades in while its dialog is open and not closing' );
+ok( $has( $drawer, '.u1-scrim,' . $back . '::backdrop{--sgs-scrim-opacity:0.55;}' ), 'the backdrop reads the same per-device strength' );
+ok( $has( $drawer, $back . '::backdrop,' . $back . ':modal:not(.is-closing)::backdrop{transition-duration:.01ms;animation-duration:.01ms}' ), 'reduced motion shortens the backdrop fade' );
 $queue = sgs_scrim_queue();
-ok( isset( $queue['u1'] ) && '<div class="sgs-scrim u1-scrim" aria-hidden="true" data-sgs-scrim-open=".u1[open]"></div>' === $queue['u1'], 'the HTML is queued for wp_footer, aria-hidden, carrying the owner open selector' );
+ok( isset( $queue['u1'] ) && '<div class="sgs-scrim u1-scrim" aria-hidden="true" data-sgs-scrim-open=".u1[open]" data-sgs-scrim-id="u1"></div>' === $queue['u1'], 'the HTML is queued for wp_footer, aria-hidden, carrying the owner open selector' );
 
 // Per-tier strength and blur (away: 0.5 tablet, 0 mobile; halcyon-style blur).
 $tiers = sgs_scrim_render(
@@ -117,6 +123,8 @@ $grad = sgs_scrim_render(
 	array( 'open' => '.u3:modal' )
 );
 ok( $has( $grad, '--sgs-scrim-fill:linear-gradient(270deg, rgba(11,11,18,.5) 0%, rgba(11,11,18,0) 50%)' ), 'a gradient wins over the colour' );
+ok( $has( $grad, 'dialog[data-sgs-scrim-backdrop="u3"]::backdrop{--sgs-scrim-fill:linear-gradient(270deg, rgba(11,11,18,.5) 0%, rgba(11,11,18,0) 50%);background:var(--sgs-scrim-fill);' ) && $has( $grad, '::backdrop{opacity:var(--sgs-scrim-opacity,0);' ), 'a gradient backdrop takes its strength as opacity (a gradient cannot be colour-mixed)' );
+ok( ! $has( $tiers, 'data-sgs-scrim-backdrop' ), 'a disclosure owner is never a dialog: no backdrop rules' );
 $token = sgs_scrim_render(
 	array(
 		'scrimColour'  => 'primary',

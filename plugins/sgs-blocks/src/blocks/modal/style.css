@@ -189,7 +189,8 @@
  * dimmed layer + hover-free fade behind the dialog is the shared scrim div
  * now (`includes/helpers-scrim.php`, driven by scrimColour/scrimColourGradient/
  * scrimOpacity/scrimBlur), not this pseudo-element — no colour, no image, no
- * animation of a colour here. Kept as its own rule (rather than removed
+ * animation of a colour here. The one exception is the helper's own rule for a
+ * dialog opened over another modal, which paints that dim on this backdrop. Kept as its own rule (rather than removed
  * outright) so a browser's UA default `::backdrop` paint is explicitly
  * overridden, not merely unset.
  */

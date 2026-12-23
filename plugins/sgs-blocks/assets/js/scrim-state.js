@@ -17,6 +17,12 @@
  * dimmed under a drawer that is already gone. A second observer re-checks when `is-closing` is added to or removed from
  * an element (it ignores every other class change).
  *
+ * A `<dialog>` owner opened over another modal dialog (a pop-up over the menu drawer) is above this layer's reach: both
+ * are in the browser's top layer. Such a dialog is marked `data-sgs-scrim-backdrop` with its scrim's id, so it takes the
+ * dim on its own `::backdrop` (includes/helpers-scrim.php), and the layer stays off. The mark is decided when the dialog
+ * opens and stays until it next opens over a plain page, so its backdrop fades out with it and keeps dimming if the
+ * dialog underneath closes first.
+ *
  * The scrim does not use CSS `:root:has(<open selector>)`: a `:has()` on the document root makes the browser
  * re-check the whole document on every style pass a script causes.
  *
@@ -28,24 +34,61 @@
 	var CLOSING_CLASS = 'is-closing';
 	var CLOSING_RE = /(^|\s)is-closing(\s|$)/;
 
-	/** Whether any element matching the owner's open selector is open and not on its way out. */
-	function ownerOpen( selector ) {
-		var owners = document.querySelectorAll( selector );
-		for ( var i = 0; i < owners.length; i++ ) {
-			if ( ! owners[ i ].classList.contains( CLOSING_CLASS ) ) {
-				return true;
+	var BACKDROP_ATTR = 'data-sgs-scrim-backdrop';
+	var modals = []; // the modal dialogs open now, in the order they opened.
+	var layered = new WeakSet(); // those that opened over another one.
+
+	function isModal( el ) {
+		try {
+			return el.isConnected && el.matches( ':modal' );
+		} catch ( e ) {
+			return false; // no :modal support: every dialog keeps the shared layer.
+		}
+	}
+
+	function trackModals() {
+		modals = modals.filter( isModal );
+		var open = document.querySelectorAll( 'dialog[open]' );
+		for ( var i = 0; i < open.length; i++ ) {
+			if ( -1 === modals.indexOf( open[ i ] ) && isModal( open[ i ] ) ) {
+				layered[ modals.length ? 'add' : 'delete' ]( open[ i ] );
+				modals.push( open[ i ] );
 			}
 		}
-		return false;
+	}
+
+	/**
+	 * Whether the shared layer should show for the owner's open selector: an owner is open, not on its way out, and not
+	 * a dialog that carries the dim itself. Marks and unmarks those dialogs.
+	 */
+	function layerWanted( selector, id ) {
+		var owners = document.querySelectorAll( selector );
+		var wanted = false;
+		for ( var i = 0; i < owners.length; i++ ) {
+			var owner = owners[ i ];
+			if ( owner.classList.contains( CLOSING_CLASS ) ) {
+				continue;
+			}
+			if ( id && layered.has( owner ) && -1 !== modals.indexOf( owner ) ) {
+				owner.setAttribute( BACKDROP_ATTR, id );
+				continue;
+			}
+			if ( id && owner.getAttribute( BACKDROP_ATTR ) === id ) {
+				owner.removeAttribute( BACKDROP_ATTR );
+			}
+			wanted = true;
+		}
+		return wanted;
 	}
 
 	function sync() {
+		trackModals();
 		var scrims = document.querySelectorAll( '.sgs-scrim[data-sgs-scrim-open]' );
 		for ( var i = 0; i < scrims.length; i++ ) {
 			var scrim = scrims[ i ];
 			var on = false;
 			try {
-				on = ownerOpen( scrim.getAttribute( 'data-sgs-scrim-open' ) );
+				on = layerWanted( scrim.getAttribute( 'data-sgs-scrim-open' ), scrim.getAttribute( 'data-sgs-scrim-id' ) );
 			} catch ( e ) {
 				on = false; // a selector this browser cannot read (e.g. :modal in an old engine) leaves the scrim hidden.
 			}

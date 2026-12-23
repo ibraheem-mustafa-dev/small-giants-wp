@@ -62,6 +62,19 @@ describe( 'keyBelongsToInnerDialog', () => {
 		);
 	} );
 
+	it( 'gives a key from a pop-up layered over the surface to the pop-up', () => {
+		const { $, key } = build();
+		// jsdom has no :modal; the browser's answer is stood in for.
+		$( 'elsewhere' ).matches = ( selector ) => ':modal' === selector;
+		expect( keyBelongsToInnerDialog( key( 'away' ), $( 'panel' ) ) ).toBe(
+			true
+		);
+		$( 'drawer' ).matches = ( selector ) => ':modal' === selector;
+		expect( keyBelongsToInnerDialog( key( 'item' ), $( 'panel' ) ) ).toBe(
+			false
+		);
+	} );
+
 	it( 'is false with no owner or no target', () => {
 		const { $, key } = build();
 		expect( keyBelongsToInnerDialog( key( 'close' ), null ) ).toBe( false );

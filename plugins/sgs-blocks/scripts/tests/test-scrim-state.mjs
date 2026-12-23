@@ -42,7 +42,7 @@ const HTML = `<!doctype html><html><head><style>${ [ ...Object.keys( OWNERS ), .
 <dialog class="m1"><p>modal</p></dialog>
 <dialog class="d1"><p>drawer</p></dialog>
 <nav class="b1"><button data-sgs-mega-trigger aria-expanded="false">Shop</button></nav>
-${ Object.entries( OWNERS ).map( ( [ uid, open ] ) => `<div class="sgs-scrim ${ uid }-scrim" aria-hidden="true" data-sgs-scrim-open="${ esc( open ) }"></div>` ).join( '' ) }
+${ Object.entries( OWNERS ).map( ( [ uid, open ] ) => `<div class="sgs-scrim ${ uid }-scrim" aria-hidden="true" data-sgs-scrim-open="${ esc( open ) }" data-sgs-scrim-id="${ uid }"></div>` ).join( '' ) }
 ${ UNPLANT ? '' : `<script>${ SCRIPT }</script>` }
 </body></html>`;
 
@@ -73,7 +73,51 @@ const STEPS = [
 	}, { m1: false, b1: false, a1: true } ],
 ];
 
+// A dialog opened over another modal dialog sits under nothing but the top layer, so the shared layer (an ordinary page
+// layer) cannot dim what is below it: the dialog takes the dim on its own ::backdrop (marked data-sgs-scrim-backdrop) and
+// the shared layer stays off. A dialog opened over a plain page is unmarked and uses the shared layer.
+const STACK_STEPS = [
+	[ 'pop-up over a plain page', () => document.querySelector( '.m1' ).showModal(), { layer: true, mark: null } ],
+	[ 'pop-up closed', () => document.querySelector( '.m1' ).close(), { layer: false, mark: null } ],
+	[ 'drawer, then the pop-up over it', () => { document.querySelector( '.d1' ).showModal(); }, { layer: false, mark: null } ],
+	[ 'pop-up over the drawer', () => document.querySelector( '.m1' ).showModal(), { layer: false, mark: 'm1', drawer: true } ],
+	[ 'drawer closed under the pop-up: the pop-up keeps its own dim', () => document.querySelector( '.d1' ).close(), { layer: false, mark: 'm1' } ],
+	[ 'that pop-up closed: the mark stays for the fade-out', () => document.querySelector( '.m1' ).close(), { layer: false, mark: 'm1' } ],
+	[ 'the same pop-up over a plain page again', () => document.querySelector( '.m1' ).showModal(), { layer: true, mark: null } ],
+	[ 'a gallery-style dialog over that pop-up', () => {
+		const dlg = document.createElement( 'dialog' );
+		dlg.className = 'a1';
+		const scrim = document.createElement( 'div' );
+		scrim.className = 'sgs-scrim a1-scrim';
+		scrim.setAttribute( 'data-sgs-scrim-open', '.a1:modal' );
+		scrim.setAttribute( 'data-sgs-scrim-id', 'a1' );
+		document.querySelector( '.m1' ).append( dlg );
+		document.body.append( scrim );
+		dlg.showModal();
+	}, { layer: true, mark: null, inner: 'a1' } ],
+];
+
 let fails = 0;
+for ( const engine of ENGINES ) {
+	const browser = await pw[ engine ].launch();
+	const page = await browser.newPage();
+	await page.setContent( HTML );
+	for ( const [ label, act, want ] of STACK_STEPS ) {
+		await page.evaluate( act );
+		await page.evaluate( () => new Promise( ( r ) => requestAnimationFrame( () => r() ) ) );
+		const got = await page.evaluate( () => {
+			const on = ( u ) => !! document.querySelector( `.${ u }-scrim[data-sgs-scrim-on]` );
+			const mark = ( u ) => document.querySelector( `dialog.${ u }` )?.getAttribute( 'data-sgs-scrim-backdrop' ) ?? null;
+			return { layer: on( 'm1' ), mark: mark( 'm1' ), drawer: on( 'd1' ), inner: mark( 'a1' ) };
+		} );
+		const bad = Object.keys( want ).filter( ( k ) => want[ k ] !== got[ k ] );
+		if ( bad.length ) {
+			fails++;
+			console.log( `FAIL ${ engine }: ${ label }: ${ bad.map( ( k ) => `${ k }=${ got[ k ] }, expected ${ want[ k ] }` ).join( '; ' ) }` );
+		}
+	}
+	await browser.close();
+}
 for ( const engine of ENGINES ) {
 	const browser = await pw[ engine ].launch();
 	const page = await browser.newPage();
@@ -120,5 +164,5 @@ for ( const engine of ENGINES ) {
 	}
 	await browser.close();
 }
-console.log( `test-scrim-state: ${ fails ? 'FAIL' : 'PASS' } (${ STEPS.length } steps + exit timing x ${ ENGINES.join( ', ' ) })` );
+console.log( `test-scrim-state: ${ fails ? 'FAIL' : 'PASS' } (${ STEPS.length } steps + ${ STACK_STEPS.length } stacked steps + exit timing x ${ ENGINES.join( ', ' ) })` );
 process.exit( fails ? 1 : 0 );

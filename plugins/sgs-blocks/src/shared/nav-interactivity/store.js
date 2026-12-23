@@ -86,6 +86,7 @@ import { initDetachChips } from './detach-chip';
 import { announceDrawer, whenAnimationsSettle } from './drawer-lifecycle';
 import { carryCustomCssScope } from './custom-css-scope';
 import { keyBelongsToInnerDialog } from './inner-dialog';
+import { popUpOpenedBy } from '../../blocks/modal/pop-up-target';
 
 /**
  * Canonical focusable-element selector. `a[href]` plus `:not([disabled])` on
@@ -930,7 +931,7 @@ function openDrawerFor( ctx, trigger ) {
 
 	/*
 	 * A link inside the drawer closes it with its exit animation before the page changes, as the
-	 * close button does. A plain left click on a link to another page waits for the dialog's `close`
+	 * close button does (a link that opens a pop-up leaves it open). A plain left click on a link to another page waits for the dialog's `close`
 	 * event (the exit has run), then navigates; a cap navigates anyway if the exit never settles.
 	 * A same-page `#` link closes the drawer and keeps its own default jump. New-tab, modifier,
 	 * download, and non-web links (tel:, mailto:) are left to the browser.
@@ -948,10 +949,13 @@ function openDrawerFor( ctx, trigger ) {
 		}
 		const link =
 			e.target && e.target.closest ? e.target.closest( 'a[href]' ) : null;
+		// A link that opens a pop-up goes nowhere: the pop-up opens over the drawer, which is still there when it
+		// closes.
 		if (
 			! link ||
 			! drawer.contains( link ) ||
-			link.hasAttribute( 'download' )
+			link.hasAttribute( 'download' ) ||
+			popUpOpenedBy( link )
 		) {
 			return;
 		}
