@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright';
-import { controlsInPage, couldOpen, openingOf, widthsNotOffered } from '../lib/opener-offered.mjs';
+import { controlsInPage, couldOpen, notOfferedBeyondFill, openingOf, widthsNotOffered } from '../lib/opener-offered.mjs';
 import { baseConfigText } from '../lib/fill-config.mjs';
 import { groupWidths } from '../lib/state-live.mjs';
 import { walkedStates } from '../lib/draft-branches.mjs';
@@ -112,4 +112,18 @@ test( 'MUST FAIL: the state check reads no state at a width not applicable, and 
 	assert.deepEqual( groupWidths( { state: { widths: [ 375, 1440 ] } }, [ 375, 768, 1440 ], { 375: 'why' } ), [ 1440 ] );
 	assert.match( fs.readFileSync( new URL( '../lib/state-live.mjs', import.meta.url ), 'utf8' ), /=> groupWidths\( group, widths, cfg\.notApplicable \)/ );
 	assert.deepEqual( [ ...walkedStates( { runs: [ { state: 'help', notApplicable: 'why' } ] } ) ], [] );
+} );
+
+test( 'MUST FAIL: a width Fill did not read is asked of the draft page the same way; a width Fill read keeps Fill\'s answer', async () => {
+	// The bar gives way below 1060px: the flip widths under it offer nothing, 1060 does.
+	const url = `data:text/html,${ encodeURIComponent( '<style>@media (max-width: 1059px){a{display:none}}</style><div class="sc-host" data-sc-name="Root"><a data-dc-tpl="1">a</a></div><script>window.__dcAnnotatedTemplate = () => \'<a data-dc-tpl="1" onclick="{{ openHelp }}">a</a>\';</script>' ) }`;
+	const asked = { ...opener( { mega: 'help' } ), component: 'Root', widths: { 375: {}, 1440: {} } };
+	const browser = await chromium.launch();
+	try {
+		const no = await notOfferedBeyondFill( browser, { url, opener: asked, root: null, folder: draft(), widths: [ 320, 375, 1059, 1060, 1440 ] } );
+		assert.deepEqual( Object.keys( no ), [ '320', '1059' ] );
+		assert.deepEqual( await notOfferedBeyondFill( browser, { url, opener: asked, root: null, folder: draft(), widths: [ 375, 1440 ] } ), {} );
+	} finally {
+		await browser.close();
+	}
 } );

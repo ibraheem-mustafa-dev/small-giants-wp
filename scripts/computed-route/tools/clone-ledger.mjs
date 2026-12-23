@@ -57,6 +57,7 @@ import { stageOf, fillIndex, unpairedStage } from '../lib/ledger-stage.mjs';
 import { mergeWidths, innermostText, summarise, ledgerMarkdown } from '../lib/ledger-report.mjs';
 import { markFollows } from '../lib/ledger-follow.mjs';
 import { PROPS as FILL_PROPS, loadChromium } from '../lib/fill-read.mjs';
+import { notOfferedBeyondFill } from '../lib/opener-offered.mjs';
 import { serveDraft } from '../lib/draft.mjs';
 import { loadCalibration } from '../lib/cache.mjs';
 import { paintSlots, paintedRead, unreadRecords } from '../lib/ledger-paint.mjs';
@@ -264,6 +265,16 @@ const hoverItems = [ ...hovers ].map( ( [ n, h ] ) => ( { n, ...h } ) );
 
 const { chromium } = await loadChromium();
 const browser = await chromium.launch();
+// A state-opened surface at a width Fill did not read is not applicable where the draft offers no control for it (lib/opener-offered.mjs):
+// the state can still be set there, though no visitor can reach it and the clone has nothing to open it by.
+const opener = maybe( path.join( fillDir, 'opener.json' ) );
+if ( cfg && opener ) {
+	// A root component's own file is the draft's entry page.
+	const dc = opener.dc ?? ( 'Root' === opener.component ? entry.draftIndex.replace( /\.dc\.html$/, '' ) : opener.component );
+	const root = /data-dc-tpl="(\d+)"/.exec( cfg.auto?.root?.draft ?? '' )?.[ 1 ] ?? null;
+	const beyond = await notOfferedBeyondFill( browser, { url: draftUrl, opener: { ...opener, dc }, root, folder: path.join( recordsRepo, entry.draftDir ), widths } );
+	cfg.notApplicable = { ...beyond, ...cfg.notApplicable };
+}
 // The hover reads, at every width: the settings' hovers, and every other paired element a :hover rule reaches (below the pointer widths its
 // difference counts only where the draft states one, lib/ledger-hover.mjs::hoverDiffs).
 const defaultHovers = withHover ? defaultHoverPlan( targets, hovers ) : new Map();

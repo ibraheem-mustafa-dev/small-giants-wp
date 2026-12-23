@@ -13,6 +13,8 @@
 import fs from 'node:fs';
 import { parseExpression } from '@babel/parser';
 import { classMethod, loadDraft } from './intake-ast.mjs';
+import { controlsMadeLinks } from './opener-made-links.mjs';
+import { quietAfter } from '../../parity/lib/devtools.mjs';
 import { UNKNOWN, dcLogicName, fnWrites, handlerEnv, handlerFns, literalWrites, ownWrites } from './intake-pagemap-flow-openers.mjs';
 
 const LIFECYCLE = [ 'constructor', 'componentDidMount', 'componentDidUpdate' ];
@@ -31,6 +33,32 @@ export function controlsInPage( { component, root } ) {
 		const bindings = [ ...e.attributes ].map( ( a ) => a.value.trim() ).filter( ( v ) => /^\{\{[^{}]+\}\}$/.test( v ) );
 		return bindings.length ? [ { tpl: e.dataset.dcTpl, bindings, shown: drawn.has( e.dataset.dcTpl ) } ] : [];
 	} );
+}
+
+// The same answer for widths Fill did not read (a sweep's flip widths), asked of the draft page at rest: { [width]: reason }, only for the
+// widths `opener.widths` (Fill's own reads) does not name. url: the served draft at the surface's route; root: the surface's template id.
+export async function notOfferedBeyondFill( browser, { url, opener, root, folder, widths } ) {
+	const asked = Object.keys( opener?.widths || {} ).map( Number );
+	const unasked = widths.filter( ( w ) => ! asked.includes( w ) );
+	if ( ! opener?.state || ! unasked.length ) {
+		return {};
+	}
+	const all = [ ...new Set( [ ...asked, ...widths ] ) ].sort( ( a, b ) => a - b );
+	const page = await browser.newPage( { viewport: { width: all.at( -1 ), height: 900 } } );
+	try {
+		await page.goto( url );
+		await quietAfter( page, 5000, { quiet: 500 } );
+		const controls = {};
+		for ( const width of all ) {
+			await page.setViewportSize( { width, height: 900 } );
+			await quietAfter( page, 1500, { quiet: 150 } );
+			controls[ width ] = await page.evaluate( controlsInPage, { component: opener.component, root } );
+		}
+		const no = widthsNotOffered( { folder, opener, controls, links: controlsMadeLinks( { folder, dc: opener.dc } ) } );
+		return Object.fromEntries( Object.entries( no ).filter( ( [ w ] ) => unasked.includes( Number( w ) ) ) );
+	} finally {
+		await page.close();
+	}
 }
 
 // The writes that open the surface, over every way of its opener: ['mega="lenses"'].

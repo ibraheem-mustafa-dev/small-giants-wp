@@ -130,5 +130,11 @@
   "find": " && ! r.notApplicable",
   "replace": "",
   "why": "a run that walked nothing counts as a walked state"
+ },
+ {
+  "file": "lib/opener-offered.mjs",
+  "find": "( [ w ] ) => unasked.includes( Number( w ) )",
+  "replace": "() => true",
+  "why": "a width Fill read is answered again"
  }
 ]
