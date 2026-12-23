@@ -1,6 +1,7 @@
 // Reading the draft for Fill (FR-47-4 step 1): the draft rendered in a real browser, every target's computed styles
 // read through the walker's own collectors (scripts/parity/lib/collect.mjs::collectPair, ::resolveFinder), so Fill sees
 // exactly what a later walk of the built page will compare against.
+import { loadDraft } from './draft-boot.mjs';
 import fs from 'fs';
 import path from 'path';
 import { DEFAULT_PROPS, PSEUDO_PROPS, resolveFinder, collectPair } from '../../parity/lib/collect.mjs';
@@ -259,13 +260,15 @@ export function applyFlexItems( widths, jobs, items ) {
 // Opens one page on the draft at a width (a phone at 375, as the walker reads it), runs the draft's open step (a click
 // on the text of a navigation link in a single-page draft), applies the surface's state opener when it has one
 // (lib/fill-open.mjs::openState: `opened` is its verdict, null without one) and waits for its animations to finish.
-async function openPage( browser, devices, { url, open, opener = null, width, origin, external, mirror, aborted, branches = [] } ) {
+async function openPage( browser, devices, { url, open, opener = null, width, origin, external, mirror, aborted, branches = [], trouble = [], log = () => {} } ) {
 	const phone = width < 500 ? devices[ 'iPhone 13' ] : {};
 	const ctx = await browser.newContext( { ...phone, viewport: viewportAt( width ) } );
 	await routeDraft( ctx, { origin, external, mirror, aborted } );
 	const page = await ctx.newPage();
 	const h = makeHelpers( page, 'draft', { cb: ( u ) => u, RESOLVE, onAction: null } );
-	await h.goto( url );
+	// A page whose runtime did not start would read every target missing, as if the surface were hidden at this width.
+	const { pictures } = await loadDraft( page, () => h.goto( url ), { what: `Fill read ${ width }px`, refused: aborted, log } );
+	pictures.length && trouble.push( `read ${ width }px: ${ pictures.length } picture(s) did not arrive: ${ pictures.slice( 0, 3 ).join( ', ' ) }` );
 	if ( open ) {
 		await h.clickText( open, { wait: 900 } );
 	}
@@ -341,7 +344,7 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 			const full = READ_WIDTHS.includes( width );
 			// A state with no usable key is refused before any page opens (lib/fill-open.mjs::stateOpener's `refused`).
 			const refusedAll = opener && ! opener.state;
-			const { ctx, page, opened, controls } = refusedAll ? { ctx: null, page: null, opened: { reached: 0, rendered: 0, expected: 0, ok: false, reason: 'no usable state key' } } : await openPage( browser, devices, { url, open, opener, width, origin, external, mirror, aborted, branches } );
+			const { ctx, page, opened, controls } = refusedAll ? { ctx: null, page: null, opened: { reached: 0, rendered: 0, expected: 0, ok: false, reason: 'no usable state key' } } : await openPage( browser, devices, { url, open, opener, width, origin, external, mirror, aborted, branches, trouble, log } );
 			if ( opener ) {
 				result.opener.widths[ width ] = opened;
 				controls && ( result.opener.controls[ width ] = controls );
@@ -451,7 +454,7 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 						const attr = await readCurrentAttr( {
 							jobs: attrJobs, pages: currentAttr.pages.map( ( r ) => new URL( r, url ).href ).filter( ( u ) => u !== url ), resolveSrc: RESOLVE, log,
 							openSibling: async ( u ) => {
-								const s = await openPage( browser, devices, { url: u, open: null, opener, width, origin, external, mirror, aborted, branches } );
+								const s = await openPage( browser, devices, { url: u, open: null, opener, width, origin, external, mirror, aborted, branches, trouble, log } );
 								return { page: s.page, cdp: await openDevtools( s.page ), close: () => s.ctx.close() };
 							},
 						} );
@@ -472,7 +475,7 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 		// (a default, or another declaration) is known and one width's value is never carried to the rest.
 		const missing = missingExtras( result, PROPS, READ_WIDTHS );
 		if ( Object.keys( missing ).length && ! ( opener && ! opener.state ) ) {
-			const { ctx, page } = await openPage( browser, devices, { url, open, opener, width: 1440, origin, external, mirror, branches } );
+			const { ctx, page } = await openPage( browser, devices, { url, open, opener, width: 1440, origin, external, mirror, aborted, branches, trouble, log } );
 			for ( const width of READ_WIDTHS ) {
 				await page.setViewportSize( { width, height: 900 } );
 				await settleAfter( page, 80 );
@@ -501,7 +504,7 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 		glyphMarkerColour( result, jobs );
 		if ( sweep && ! ( opener && ! opener.state ) ) {
 			const sweepFrom = Date.now();
-			const { ctx, page } = await openPage( browser, devices, { url, open, opener, width: 1440, origin, external, mirror, branches } );
+			const { ctx, page } = await openPage( browser, devices, { url, open, opener, width: 1440, origin, external, mirror, aborted, branches, trouble, log } );
 			for ( const width of SWEEP_WIDTHS ) {
 				await page.setViewportSize( { width, height: 900 } );
 				await settleAfter( page, 80 );

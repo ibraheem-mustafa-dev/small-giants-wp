@@ -15,6 +15,7 @@ import { recId } from './reveal-merge.mjs';
 import { clockDriven } from './harness-evaluate.mjs';
 import { ALL_TEXT_CAP } from './skeleton-model.mjs';
 import { uaKeyOf } from './skeleton-paint-conservation.mjs';
+import { loadDraft } from './draft-boot.mjs';
 import { gotoRetrying } from './goto-retry.mjs';
 
 export const INVENTORY_WIDTHS = [ 1440, 375, 768 ];
@@ -656,7 +657,8 @@ export async function readInventory( { url, root, shotsDir, log = () => {}, page
 		for ( const w of INVENTORY_WIDTHS ) {
 			const ctx = await browser.newContext( { viewport: { width: w, height: 900 } } );
 			const page = await ctx.newPage();
-			await gotoRetrying( page, url, { waitUntil: 'networkidle', timeout: 90000 }, { onRetry: ( e, n ) => log( `inventory ${ w }px: the load failed (${ e.message.split( '\n' )[ 0 ] }); loading once more` ) } );
+			// A page whose runtime did not start would be read as a draft that draws nothing at this width.
+			await loadDraft( page, () => gotoRetrying( page, url, { waitUntil: 'networkidle', timeout: 90000 }, { onRetry: ( e, n ) => log( `inventory ${ w }px: the load failed (${ e.message.split( '\n' )[ 0 ] }); loading once more` ) } ), { what: `inventory ${ w }px`, log } );
 			await applyStateRoute( page );
 			await settle( page, root );
 			const args = [ root, tplKeyOf.toString(), ATTRS, tplLineOf.toString(), strips, holdsOtherRoot.toString(), ALL_TEXT_CAP, codeItemsOf.toString(), RESOLVED, PAINT_INITIAL, NOT_DRAFT_DATA.source, PAINT_CURRENT_COLOUR, svgMarkupOf.toString() ];
