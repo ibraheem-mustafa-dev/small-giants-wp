@@ -324,8 +324,8 @@
         { "of": "sgs/buybox.showStockStatus", "say": "show stock" },
         { "of": "sgs/buybox.notifyEnabled", "say": "offer a tell-me-when-it-is-back form on a sold-out product" }
       ] },
-    { "group": "Shop", "name": "Basket", "blocks": ["sgs/cart", "sgs/free-delivery-bar", "sgs/gift-order", "sgs/commerce-note", "sgs/pay-later-message"],
-      "is": "The header's basket control with its live count, opening a small panel or a drawer of the basket's lines. With it: a free-delivery progress bar, a gift switch with a recipient and note, a line of small print with a link, and a pay-later message.",
+    { "group": "Shop", "name": "Basket", "blocks": ["sgs/cart", "sgs/free-delivery-bar", "sgs/gift-order", "sgs/commerce-note", "sgs/pay-later-message", "sgs/basket-offer"],
+      "is": "The header's basket control with its live count, opening a small panel or a drawer of the basket's lines. With it: a free-delivery progress bar, a gift switch with a recipient and note, a line of small print with a link, a pay-later message, and one product offered beside the basket and added in one tap.",
       "versions": [
         { "of": "sgs/cart.displayMode", "label": "Opens", "say": { "link": "the basket page", "flyout": "a small panel under the control", "drawer": "a drawer" } },
         { "of": "sgs/cart.triggerStyle", "label": "Control", "say": { "icon": "an icon", "pill": "a pill with words" } },
@@ -342,7 +342,9 @@
     { "group": "Shop", "name": "Product questions", "blocks": ["sgs/product-faq", "sgs/product-faq-item"],
       "is": "Questions and answers for a product page, as rows that open." },
     { "group": "Shop", "name": "Filter search", "blocks": ["sgs/filter-search"],
-      "is": "A type-to-find box that narrows a long list of filter choices, such as brands." }
+      "is": "A type-to-find box that narrows a long list of filter choices, such as brands." },
+    { "group": "Shop", "name": "Filter switch", "blocks": ["sgs/filter-switch"],
+      "is": "One on and off switch among a shop's filters that narrows the products to one thing, such as polarised only." }
   ],
   "not_listed": {}
 }

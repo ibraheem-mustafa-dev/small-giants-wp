@@ -216,7 +216,7 @@ Any text can carry bold, italic, strikethrough, links and line breaks, a highlig
 - Option choices: outlined pills, filled pills, bare until chosen, tiles.
 - It can also: keep an add-to-basket bar in view as the page scrolls; show stock; offer a tell-me-when-it-is-back form on a sold-out product.
 
-**Basket.** The header's basket control with its live count, opening a small panel or a drawer of the basket's lines. With it: a free-delivery progress bar, a gift switch with a recipient and note, a line of small print with a link, and a pay-later message.
+**Basket.** The header's basket control with its live count, opening a small panel or a drawer of the basket's lines. With it: a free-delivery progress bar, a gift switch with a recipient and note, a line of small print with a link, a pay-later message, and one product offered beside the basket and added in one tap.
 - Opens: the basket page, a small panel under the control, a drawer.
 - Control: an icon, a pill with words.
 - Quantity: a number box, a minus and plus stepper.
@@ -230,3 +230,5 @@ Any text can carry bold, italic, strikethrough, links and line breaks, a highlig
 **Product questions.** Questions and answers for a product page, as rows that open.
 
 **Filter search.** A type-to-find box that narrows a long list of filter choices, such as brands.
+
+**Filter switch.** One on and off switch among a shop's filters that narrows the products to one thing, such as polarised only.
