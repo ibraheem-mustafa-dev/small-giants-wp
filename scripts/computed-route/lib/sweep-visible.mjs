@@ -7,7 +7,7 @@ import fs from 'fs';
 // from the screen. collectInPage and dimFitInPage run in the page; everything else is pure.
 import { sameValue } from '../../parity/lib/compare.mjs';
 import { divergenceFor } from '../../parity/lib/divergences.mjs';
-import { BOX_TOL } from './css-equivalence/tolerance.mjs';
+import { BOX_TOL, READ_EPSILON } from './css-equivalence/tolerance.mjs';
 
 // The states whose whole point is to show something: showing nothing new on either side means nothing was compared.
 export const OPENING_STATE = /^(?:open|cart-|expand-|hover-)/;
@@ -487,7 +487,7 @@ export function facetsOf( read ) {
 				return;
 			}
 			const box = [ { x, y, w, h: e.w }, { x: x + w - e.w, y, w: e.w, h }, { x, y: y + h - e.w, w, h: e.w }, { x, y, w: e.w, h } ][ side ];
-			out.push( { ...base, type: 'line', side: side % 2 ? 'down' : 'across', box, colour: e.c, thickness: e.w } );
+			out.push( { ...base, type: 'line', side: side % 2 ? 'down' : 'across', box, colour: e.c, thickness: e.w, style: e.style } );
 		} );
 	} );
 	const at = new Map();
@@ -680,7 +680,7 @@ export async function drawingInPage( [ shot, at ] ) {
 }
 
 // The differences of one paired facet: [ { prop, draft, live } ].
-export function facetDiffs( d, l ) {
+export function facetDiffs( d, l, { strictLines = false } = {} ) {
 	const rows = [];
 	const add = ( prop, a, b ) => rows.push( { prop, draft: a, live: b } );
 	const [ place, size ] = OFF[ d.type ];
@@ -740,8 +740,12 @@ export function facetDiffs( d, l ) {
 	if ( [ 'fill', 'outline' ].includes( d.type ) && Math.abs( d.radius - l.radius ) > 1 ) {
 		add( 'corner radius', d.radius, l.radius );
 	}
-	if ( [ 'line', 'outline' ].includes( d.type ) && Math.abs( d.thickness - l.thickness ) > BOX_TOL ) {
+	// `strictLines`: a sharp screen's read (tools/act-check.mjs), where 1.5px and 1px are two declared widths and dashed is not dotted.
+	if ( [ 'line', 'outline' ].includes( d.type ) && Math.abs( d.thickness - l.thickness ) > ( strictLines ? READ_EPSILON : BOX_TOL ) ) {
 		add( 'thickness', d.thickness, l.thickness );
+	}
+	if ( strictLines && [ 'line', 'outline' ].includes( d.type ) && d.style && l.style && d.style !== l.style ) {
+		add( 'line style', d.style, l.style );
 	}
 	if ( 'control' === d.type && d.looks && l.looks ) {
 		rows.push( ...lookDiffs( d.looks, l.looks ) );
@@ -837,7 +841,7 @@ const COUNTED_RULES = new Set( [ RULE_PLACEHOLDER, RULE_CREDIT, RULE_SPLIT_TOGGL
 
 // The differences of one state at one width. `draft` and `live` are collectInPage results ({ things, viewport }), `dim` { draft, live } dimFitInPage's,
 // `mock` true in a state whose clone basket is mocked. Rows: { type, what: 'missing' | 'extra' | 'differs', label, prop?, draft, live, box, technical? }.
-export function compareVisible( draft, live, { dim = null, mock = false } = {} ) {
+export function compareVisible( draft, live, { dim = null, mock = false, strictLines = false } = {} ) {
 	// `looked`: where the clone's controls stand whose looks were read on both sides, for the property rows of their parts.
 	const compared = ( more ) => echoes( { draft: df.length, live: lf.length, compared: pairs.length, looked: pairs.filter( ( [ d, l ] ) => 'control' === d.type && d.looks && l.looks ).map( ( [ , l ] ) => l.box ), ...more, rows: [ ...rows, ...( more.rows || [] ) ] } );
 	const [ df, lf ] = [ facetsOf( draft ), facetsOf( live ) ];
@@ -868,7 +872,7 @@ export function compareVisible( draft, live, { dim = null, mock = false } = {} )
 		}
 	}
 	for ( const [ d, l ] of pairs ) {
-		for ( const r of facetDiffs( d, l ) ) {
+		for ( const r of facetDiffs( d, l, { strictLines } ) ) {
 			// The focus ring may be drawn as a spread shadow round the control where the draft draws none.
 			const ringShadow = 'focus box-shadow' === r.prop && 'no change' === r.draft && /^rgba?\([^)]*\) 0px 0px 0px \d+px$/.test( r.live );
 			const technical = /^focus outline/.test( r.prop ) || ringShadow ? RULE_FOCUS_RING : underPhoto( d, df ) && underPhoto( l, lf ) ? RULE_UNDER_PHOTO : 'control' === d.type && ! /^(?:hover|focus|active) /.test( r.prop ) ? RULE_TAP_AREA : mock && 'words' === d.type && /^item \d+$|^£[\d.]+$/i.test( l.text ) ? RULE_MOCK_BASKET : null;
@@ -1132,7 +1136,7 @@ const ledgerLine = ( r ) => `- ${ r.ref ?? r.draftKey } ${ r.block ?? '' }${ r.s
 const ELSEWHERE_LISTED = 40;
 
 // The matrix's three reading sections: `noticed` (visibleRows without a rule, and ledger hover-state rows), `technical`, `accepted`.
-export function noticedMarkdown( { noticed = [], hover = [], technical = [], accepted = [], rest = {} } ) {
+export function noticedMarkdown( { noticed = [], hover = [], technical = [], accepted = [], motion = [], rest = {} } ) {
 	const out = [ '## What a visitor would notice', '' ];
 	// One difference seen in several states or surfaces is one row, under the first, naming the others and every width.
 	const found = new Map();
@@ -1148,10 +1152,12 @@ export function noticedMarkdown( { noticed = [], hover = [], technical = [], acc
 	for ( const { r, say, places: [ first, ...others ] } of found.values() ) {
 		( groups.get( first ) ?? groups.set( first, [] ).get( first ) ).push( `${ say( r ) }${ others.length ? ` (also in ${ others.join( '; ' ) })` : '' }` );
 	}
-	groups.size || out.push( 'Nothing: every shown element is paired and looks the same.', '' );
+	const moving = motion.map( ( r ) => `- ${ r.label }: draft ${ short( r.draft ) }, clone ${ short( r.live ) } [${ r.widths.join( '/' ) }] (${ r.surface })` );
+	groups.size || moving.length || out.push( 'Nothing: every shown element is paired and looks the same.', '' );
 	for ( const [ name, lines ] of groups ) {
 		out.push( `### ${ name } (${ lines.length })`, '', ...lines, '' );
 	}
+	moving.length && out.push( `### Movement, presses, scrolling, paint and lines (${ moving.length })`, '', ...moving, '' );
 	const elsewhere = [ ...new Map( noticed.filter( ( r ) => r.outside ).map( ( r ) => [ `${ r.state }|${ rowKey( r ) }`, r ] ) ).values() ];
 	elsewhere.length && out.push( `## Elsewhere on the page, outside the surface read (${ elsewhere.length })`, '', ...elsewhere.slice( 0, ELSEWHERE_LISTED ).map( ( r ) => `${ noticedLine( r ) } (${ r.surface }, ${ r.state })` ), elsewhere.length > ELSEWHERE_LISTED ? `- and ${ elsewhere.length - ELSEWHERE_LISTED } more in matrix.json (\`reading.noticed\`, \`outside\`); the surface that draws them lists them as its own.` : '', '' );
 	out.push( '## Technical differences', '' );
@@ -1163,6 +1169,6 @@ export function noticedMarkdown( { noticed = [], hover = [], technical = [], acc
 	for ( const [ surface, n ] of Object.entries( rest ) ) {
 		n && out.push( `- ${ surface }: ${ n } further property rows of paired elements are in ledger/${ surface }/LEDGER.md.` );
 	}
-	out.push( '', `## Accepted by a ruling (${ accepted.length })`, '', ...accepted.map( ( r ) => `${ ledgerLine( r ) } (${ r.surface }) ${ r.ruling }` ), '' );
+	out.push( '', `## Accepted by a ruling (${ accepted.length })`, '', ...accepted.map( ( r ) => `${ r.label ? `- ${ r.label } ${ r.prop ?? r.what }: ${ short( r.draft ) } -> ${ short( r.live ) } [${ r.widths.join( '/' ) }]` : ledgerLine( r ) } (${ r.surface }) ${ r.ruling }` ), '' );
 	return out.join( '\n' );
 }

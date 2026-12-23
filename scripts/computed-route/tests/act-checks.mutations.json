@@ -1,0 +1,14 @@
+[
+	{"file": "lib/act-checks.mjs", "find": "const r = Math.max( 0, Math.min( radius, w / 2, h / 2 ) );", "replace": "const r = 0;", "why": "a round button's page corners are read as its ink"},
+	{"file": "lib/act-checks.mjs", "find": "if ( atFoot && after && Math.abs( after.top - before.top ) <= STILL_PX ) {", "replace": "if ( atFoot ) {", "why": "a bar that starts at the foot and scrolls away passes"},
+	{"file": "lib/act-checks.mjs", "find": "return after && Math.abs( after.top - w.top ) <= STILL_PX;", "replace": "return true;", "why": "words the draft lets scroll away are held to the foot"},
+	{"file": "lib/act-checks.mjs", "find": "next?.click();", "replace": "", "why": "no section is opened before the scroll"},
+	{"file": "lib/act-checks.mjs", "find": "if ( open && open.live > OPEN_BUDGET_MS && open.draft <= OPEN_BUDGET_MS ) {", "replace": "if ( open && open.live > OPEN_BUDGET_MS ) {", "why": "a clone as slow as its own draft is a row"},
+	{"file": "lib/act-checks.mjs", "find": "if ( press && press.draft.split( ' (' )[ 0 ] !== press.live.split( ' (' )[ 0 ] ) {", "replace": "if ( press && press.draft !== press.live ) {", "why": "two messages in other words are a row"},
+	{"file": "lib/act-checks.mjs", "find": "if ( hit && ( el.contains( hit ) || hit.contains( el ) ) ) {", "replace": "if ( true ) {", "why": "a control off the screen is pressed"},
+	{"file": "lib/act-checks.mjs", "find": "export const ADD_TO_BASKET = '^\\\\s*add\\\\b.*\\\\b(?:basket|bag|cart)\\\\b';", "replace": "export const ADD_TO_BASKET = '^\\\\s*add\\\\b';", "why": "\"Add your prescription\" is pressed as an add to the basket"},
+	{"file": "lib/act-checks.mjs", "find": "[ 'thickness', 'line style' ].includes( r.prop )", "replace": "[ 'thickness' ].includes( r.prop )", "why": "dashed against dotted is dropped"},
+	{"file": "lib/act-checks.mjs", "find": "layer: big,", "replace": "layer: false,", "why": "a panel that opens is read as a message"},
+	{"file": "lib/act-checks.mjs", "find": "! had.widths.includes( r.width ) && had.widths.push( r.width );", "replace": "had.widths.length || had.widths.push( r.width );", "why": "only the first width a row shows at is kept"},
+	{"file": "lib/sweep-visible.mjs", "find": "( strictLines ? READ_EPSILON : BOX_TOL ) ) {", "replace": "BOX_TOL ) {", "why": "half a pixel of line is allowed on a sharp screen"}
+]
