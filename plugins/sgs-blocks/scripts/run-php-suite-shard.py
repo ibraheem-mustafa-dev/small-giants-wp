@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-run-php-suite-shard.py: run one part of the PHPUnit suite, so the six parts run side by side as full-tier gates.
+run-php-suite-shard.py: run one part of the PHPUnit suite, so the full-tier gates run its parts side by side.
 
 The whole suite takes about 14 minutes in one process. Split into N parts of about equal recorded test time, each part
 is one PHPUnit call that the gate runner runs beside the others.
@@ -55,7 +55,7 @@ from machine_cores import default_workers  # noqa: E402
 _PLUGIN_DIR = Path(__file__).resolve().parent.parent
 _TIMES_JSON = _PLUGIN_DIR / "scripts" / "data" / "php-suite-times.json"
 _PHPUNIT = ["php", "vendor/bin/phpunit"]
-# Parts run side by side, so none writes PHPUnit's shared result cache (.phpunit.cache): a file with six writers.
+# Parts run side by side, so none writes PHPUnit's shared result cache (.phpunit.cache): a file with many writers.
 _RUN = [*_PHPUNIT, "--colors=never", "--do-not-cache-result"]
 
 
