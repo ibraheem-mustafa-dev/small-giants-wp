@@ -1,4 +1,4 @@
-// What a draft page has still to do after an action: its own timers and intervals, its animation frames and its finite
+// What a draft page has still to do after an action: its own timers and intervals, its fetches, its animation frames and its finite
 // keyframe or script animations. A reader that fired an event or a click waits for that work instead of a fixed time, and
 // never longer than the fixed time it replaces. CSS transitions are not counted: every reader ends them itself
 // (parity/lib/devtools.mjs::settleAnimations). A page under lib/intake-harness.mjs's paused clock is never watched: its
@@ -73,13 +73,27 @@ export function watchWork() {
 		frames.delete( id );
 		unframe( id );
 	};
+	// A draft fetches a child component the first time a panel shows it. The answer is still to be read and rendered when the
+	// fetch resolves, so its end counts as a message just posted.
+	let fetching = 0;
+	const get = window.fetch?.bind( window );
+	const fetched = () => {
+		fetching--;
+		posted = performance.now();
+	};
+	get && ( window.fetch = ( ...args ) => {
+		fetching++;
+		const answer = get( ...args );
+		answer.then( fetched, fetched );
+		return answer;
+	} );
 	const playing = ( a ) => ( 'running' === a.playState || a.pending ) && ! ( window.CSSTransition && a instanceof window.CSSTransition ) && a.timeline === document.timeline && Number.isFinite( a.effect?.getComputedTiming?.().endTime );
 	window.__sgsWork = ( ms, deadline = null ) => new Promise( ( done ) => {
 		const until = deadline ?? performance.now() + ms;
 		const open = () => null === deadline || performance.now() < deadline;
 		const turn = ( next ) => frame( () => later( next, 0 ) );
 		const loading = () => 'loading' === document.fonts?.status || [ ...document.images ].some( ( i ) => ! i.complete && 'lazy' !== i.loading );
-		turn( () => turn( () => done( performance.now() - posted < QUIET || [ ...timers.values() ].some( ( due ) => due <= until ) || ( open() && ( frames.size > 0 || document.getAnimations().some( playing ) || loading() ) ) ) ) );
+		turn( () => turn( () => done( performance.now() - posted < QUIET || [ ...timers.values() ].some( ( due ) => due <= until ) || ( open() && ( fetching > 0 || frames.size > 0 || document.getAnimations().some( playing ) || loading() ) ) ) ) );
 	} );
 	window.__sgsRest = async ( ms ) => {
 		const end = performance.now() + ms;

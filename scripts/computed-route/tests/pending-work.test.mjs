@@ -96,3 +96,37 @@ test( 'MUST FAIL: a render sliced across message-port tasks, as React schedules 
 	await settleWork( page, 3000 );
 	assert.equal( await page.evaluate( () => document.body.dataset.rendered ), 'y' );
 } );
+
+test( 'MUST FAIL: a component the draft fetches when a panel first shows it is waited for', async () => {
+	const { createServer } = await import( 'node:http' );
+	const server = createServer( ( req, res ) => {
+		if ( '/part' === req.url ) {
+			setTimeout( () => res.end( 'part' ), 250 );
+			return;
+		}
+		res.setHeader( 'content-type', 'text/html' );
+		res.end( '<p>x</p>' );
+	} );
+	await new Promise( ( r ) => server.listen( 0, '127.0.0.1', r ) );
+	const own = await browser.newPage();
+	try {
+		await own.goto( `http://127.0.0.1:${ server.address().port }/` );
+		await own.evaluate( watchWork );
+		await own.evaluate( () => {
+			fetch( '/part' ).then( ( r ) => r.text() ).then( ( t ) => ( document.body.dataset.part = t ) );
+		} );
+		await settleWork( own, 3000 );
+		assert.equal( await own.evaluate( () => document.body.dataset.part ), 'part' );
+		// A fetch that failed is not waited for any longer.
+		await own.evaluate( () => {
+			fetch( 'http://127.0.0.1:1/' ).catch( () => {} );
+		} );
+		const from = Date.now();
+		await settleWork( own, 8000 );
+		assert.ok( Date.now() - from < 6000 );
+	} finally {
+		await own.close();
+		server.closeAllConnections();
+		server.close();
+	}
+} );
