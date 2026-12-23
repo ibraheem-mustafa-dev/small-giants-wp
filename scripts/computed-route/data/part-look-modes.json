@@ -1429,6 +1429,13 @@
 						"style": "label:above",
 						"equals": "true"
 					}
+				},
+				{
+					"setting": "sgsItemRemoveWord",
+					"from": {
+						"text": "line-item-remove"
+					},
+					"whenFound": "line-item-remove"
 				}
 			]
 		}
