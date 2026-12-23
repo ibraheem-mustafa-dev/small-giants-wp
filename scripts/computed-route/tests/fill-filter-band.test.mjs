@@ -72,6 +72,12 @@ test( 'MUST FAIL: the two sections give up the room and the line the band now dr
 	assert.deepEqual( help( { entries: ledger } ).ledger, [], 'a second run adds nothing' );
 } );
 
+test( 'MUST FAIL: a border the section saves per device loses its bottom line at each of them', () => {
+	const side = { top: '0px', right: '0px', bottom: '2px', left: '0px' };
+	const { at } = help( { flat: ( flat ) => ( flat[ 1 ].attributes.borderWidth = { desktop: side, mobile: { ...side, bottom: '1px' } } ) } );
+	assert.deepEqual( at( 1 ).borderWidth, { desktop: { ...side, bottom: '0px' }, mobile: { ...side, bottom: '0px' } } );
+} );
+
 test( 'negative control: a filter drawn in the accordion\'s own section, a section with no fill, or a filter not read writes nothing', () => {
 	const below = help( { located: ( l ) => W.forEach( ( w ) => {
 		l.searchwrap[ w ][ 0 ].box.y += 400;

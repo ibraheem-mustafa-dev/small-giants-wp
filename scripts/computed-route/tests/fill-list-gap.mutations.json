@@ -13,5 +13,5 @@
 	{"file": "lib/fill-list-gap.mjs", "find": "node, path: '', state", "replace": "node, state", "why": "an element inside the list takes the list's gap too"},
 	{"file": "lib/fill-list-gap.mjs", "find": "1440: [ 1440, 1920 ]", "replace": "1440: [ 1440 ]", "why": "the widest walk is not held"},
 	{"file": "lib/fill-list-gap.mjs", "find": "values.length > 1 ?", "replace": "false ?", "why": "a phone's gap covers every width"},
-	{"file": "fill.mjs", "find": "\t\taddEntries( ledgerFile, listGaps.ledger );\n", "replace": "", "why": "Fill never saves the entries"}
+	{"file": "fill.mjs", "find": "\t\tdivergenceLedger.add( listGaps.ledger );\n", "replace": "", "why": "Fill never saves the entries"}
 ]

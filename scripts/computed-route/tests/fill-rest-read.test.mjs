@@ -114,7 +114,7 @@ test( 'MUST FAIL: the year\'s own colour (the one a state hold takes as its rest
 
 test( 'Fill runs the pass on the draft reads before the width ladder judges them', () => {
 	const fill = fs.readFileSync( new URL( '../fill.mjs', import.meta.url ), 'utf8' );
-	assert.match( fill, /restReads\( \{ reads, nodes, flat, refOf, records: intakeParts\.records, template: templateOf\( facts \), rootComponent: intakeParts\.rootComponent, scope: o\.surface, entries: loadLedger\( ledgerFile \) \} \)/ );
-	assert.match( fill, /addEntries\( ledgerFile, restRead\.ledger \)/ );
+	assert.match( fill, /restReads\( \{ reads, nodes, flat, refOf, records: intakeParts\.records, template: templateOf\( facts \), rootComponent: intakeParts\.rootComponent, scope: o\.surface, entries: divergenceLedger\.entries\(\) \} \)/ );
+	assert.match( fill, /divergenceLedger\.add\( restRead\.ledger \)/ );
 	assert.ok( fill.indexOf( 'restReads( {' ) < fill.indexOf( 'const ladder = widthLadderWrites(' ), 'before the ladder' );
 } );

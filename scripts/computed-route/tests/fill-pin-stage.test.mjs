@@ -82,7 +82,7 @@ test( 'a skeleton node may name its stage (draftStage), only as one finder on a 
 	const bad = skeletonProblems( [ node( { draftStage: 7 } ) ] );
 	assert.ok( bad.some( ( p ) => /draftStage must be one finder/.test( p ) ), String( bad ) );
 	const fill = fs.readFileSync( new URL( '../fill.mjs', import.meta.url ), 'utf8' );
-	assert.match( fill, /foldPinStage\( \{ reads, nodes, flat, refOf, scope: o\.surface, entries: loadLedger\( ledgerFile \) \} \)/ );
+	assert.match( fill, /foldPinStage\( \{ reads, nodes, flat, refOf, scope: o\.surface, entries: divergenceLedger\.entries\(\) \} \)/ );
 	assert.ok( fill.indexOf( 'foldPinStage( {' ) < fill.indexOf( 'const ladder = widthLadderWrites(' ), 'before the ladder' );
 	assert.match( fill, /result\.writes\.push\( \.\.\.pinStageWrites\( \{ nodes, flat, refOf \} \) \)/ );
 	assert.ok( fill.indexOf( 'pinStageWrites( {' ) > fill.indexOf( 'const ladder = widthLadderWrites(' ), 'after the generic passes have written the margin' );

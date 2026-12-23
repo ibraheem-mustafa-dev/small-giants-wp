@@ -21,7 +21,7 @@ import { openDb, statesVocabulary } from './lib/db.mjs';
 import { loadSnapshot } from './lib/normalise.mjs';
 import { readTree, addRefs, refOf, walk } from './lib/tree.mjs';
 import { lintSkeleton } from './lint.mjs';
-import { load as loadLedger, addEntries } from './lib/ledger.mjs';
+import { fillLedger } from './lib/ledger.mjs';
 import { assertDraftPage, draftPageProblem, serveDraft } from './lib/draft.mjs';
 import { skeletonNodes, skeletonProblems, cleanTree, expandSiteInfoRows, originMap } from './lib/fill-skeleton.mjs';
 import { keptByRef, withKept } from './lib/fill-kept.mjs';
@@ -362,17 +362,18 @@ export async function fillSurface( o ) {
 		dropSharedReads( reads, nodes ).forEach( ( line ) => log( `one box: ${ line }` ) );
 		const defectLooks = addDefectLooks( { reads, jobs: nodes.flatMap( ( n ) => n.targets.map( ( t ) => ( { id: t.id, finder: t.finder } ) ) ), facts, draftDefects: intakeParts.draftDefects, rootComponent: intakeParts.rootComponent, surfaces: [ handoffRecord?.id, handoffRecord?.parent ] } );
 		const ledgerFile = path.join( buildDir, 'qa', 'divergences.json' );
+		const divergenceLedger = fillLedger( ledgerFile, o.surface );
 		// The space a draft puts on the box after a header row the block draws is the row's own bottom margin (lib/fill-row-spacing.mjs).
-		const rowSpacing = foldRowSpacing( { reads, nodes, flat, refOf, db, calFor: ( block ) => calFor( block ), scope: o.surface, entries: loadLedger( ledgerFile ) } );
-		addEntries( ledgerFile, rowSpacing.ledger );
+		const rowSpacing = foldRowSpacing( { reads, nodes, flat, refOf, db, calFor: ( block ) => calFor( block ), scope: o.surface, entries: divergenceLedger.entries() } );
+		divergenceLedger.add( rowSpacing.ledger );
 		rowSpacing.lines.forEach( ( line ) => log( `row spacing: ${ line }` ) );
 		// The stage a pinned timeline unwrapped is as wide as the screen; its side margins are the timeline root's (lib/fill-pin-stage.mjs).
-		const pinStage = foldPinStage( { reads, nodes, flat, refOf, scope: o.surface, entries: loadLedger( ledgerFile ) } );
-		addEntries( ledgerFile, pinStage.ledger );
+		const pinStage = foldPinStage( { reads, nodes, flat, refOf, scope: o.surface, entries: divergenceLedger.entries() } );
+		divergenceLedger.add( pinStage.ledger );
 		pinStage.lines.forEach( ( line ) => log( `pin stage: ${ line }` ) );
 		// The year a pinned track's writer colours is read at its resting colour; the active colour is the motion pass's setting (lib/fill-rest-read.mjs).
-		const restRead = restReads( { reads, nodes, flat, refOf, records: intakeParts.records, template: templateOf( facts ), rootComponent: intakeParts.rootComponent, scope: o.surface, entries: loadLedger( ledgerFile ) } );
-		addEntries( ledgerFile, restRead.ledger );
+		const restRead = restReads( { reads, nodes, flat, refOf, records: intakeParts.records, template: templateOf( facts ), rootComponent: intakeParts.rootComponent, scope: o.surface, entries: divergenceLedger.entries() } );
+		divergenceLedger.add( restRead.ledger );
 		restRead.lines.forEach( ( line ) => log( `rest read: ${ line }` ) );
 		// The fixtures the site look drew each block from (the plain block, lib/setting-record.mjs::recordFixtures).
 		const fixtures = recordFixtures();
@@ -398,7 +399,7 @@ export async function fillSurface( o ) {
 			// The draft's token files, for the token references (lib/fill-token-ref.mjs).
 			draftFolder: path.join( repo, 'sites', o.client, 'handoff' ),
 			fixtures,
-			ledger: loadLedger( ledgerFile ),
+			ledger: divergenceLedger.entries(),
 			ledgerStates: Object.entries( entry.states || {} ).filter( ( [ , v ] ) => null === v ).map( ( [ k ] ) => k ),
 		} );
 		// The parts of the surface's draft file that only a data state shows and no surface's inventory holds, each with what forces it.
@@ -462,10 +463,10 @@ export async function fillSurface( o ) {
 		result.settled.push( ...passSettled( result.unmapped, holds.unmapped, 'host-holds', holds.answered ) );
 		result.unmapped = holds.unmapped;
 		result.notes.push( ...holds.notes );
-		const ladder = widthLadderWrites( { nodes, flat, refOf, reads, db, unmapped: result.unmapped, calFor: nodeCal, snapshot, scope: o.surface, entries: loadLedger( ledgerFile ), facts, rootComponent: intakeParts.rootComponent } );
-		addEntries( ledgerFile, ladder.ledger );
-		const dims = dimensionWrites( { nodes, flat, refOf, reads, db, unmapped: ladder.unmapped, calFor: nodeCal, snapshot, scope: o.surface, entries: loadLedger( ledgerFile ) } );
-		addEntries( ledgerFile, dims.ledger );
+		const ladder = widthLadderWrites( { nodes, flat, refOf, reads, db, unmapped: result.unmapped, calFor: nodeCal, snapshot, scope: o.surface, entries: divergenceLedger.entries(), facts, rootComponent: intakeParts.rootComponent } );
+		divergenceLedger.add( ladder.ledger );
+		const dims = dimensionWrites( { nodes, flat, refOf, reads, db, unmapped: ladder.unmapped, calFor: nodeCal, snapshot, scope: o.surface, entries: divergenceLedger.entries() } );
+		divergenceLedger.add( dims.ledger );
 		// A margin the draft states on a part only at some widths, where the part is the block's only visible element there, is the block's own margin (lib/fill-part-margin.mjs).
 		const partMargins = partMarginWrites( { nodes, flat, refOf, reads, db, unmapped: dims.unmapped, calFor: nodeCal, snapshot } );
 		result.writes.push( ...ladder.writes, ...dims.writes, ...partMargins.writes );
@@ -479,13 +480,13 @@ export async function fillSurface( o ) {
 		result.unmapped = [ ...partMargins.unmapped, ...lateFocus.unmapped ];
 		result.notes.push( ...ladder.notes, ...dims.notes, ...partMargins.notes, ...floors.notes );
 		// A list of links with no element of its own round them takes the row gap of the column they sit in (lib/fill-list-gap.mjs).
-		const listGaps = listGapWrites( { nodes, flat, refOf, reads, db, calFor: nodeCal, snapshot, scope: o.surface, entries: loadLedger( ledgerFile ) } );
-		addEntries( ledgerFile, listGaps.ledger );
+		const listGaps = listGapWrites( { nodes, flat, refOf, reads, db, calFor: nodeCal, snapshot, scope: o.surface, entries: divergenceLedger.entries() } );
+		divergenceLedger.add( listGaps.ledger );
 		result.writes.push( ...listGaps.writes );
 		result.notes.push( ...listGaps.notes );
 		// A pinned timeline's swipe cards take the stacked layout and the paddings the draft's cards show, below the pin's switch width (lib/fill-strip-card.mjs).
-		const stripCards = stripCardWrites( { nodes, flat, refOf, reads, rule: stripRule(), scope: o.surface, entries: loadLedger( ledgerFile ) } );
-		addEntries( ledgerFile, stripCards.ledger );
+		const stripCards = stripCardWrites( { nodes, flat, refOf, reads, rule: stripRule(), scope: o.surface, entries: divergenceLedger.entries() } );
+		divergenceLedger.add( stripCards.ledger );
 		result.writes.push( ...stripCards.writes );
 		result.notes.push( ...stripCards.notes );
 		// The root's side margins, where the draft states them as one formula of the column and the screen, are written as that formula (lib/fill-pin-stage.mjs).
@@ -493,8 +494,8 @@ export async function fillSurface( o ) {
 		// A px band cap the generic path wrote from a draft wrapper counts the band's side padding too, which is written by now (lib/fill-band.mjs::fillBorderBoxBand).
 		nodes.forEach( ( rec ) => fillBorderBoxBand( { db, flat, reads, out: result }, rec, refOf( flat[ rec.index ] ), nodeCal( rec.name, rec ) ) );
 		// A step between the read widths that a written per-device setting cannot hold, as a scoped @media rule at the draft's threshold (lib/fill-step-rungs.mjs).
-		const stepRungs = stepRungWrites( { nodes, flat, refOf, reads, writes: result.writes, scope: o.surface, entries: loadLedger( ledgerFile ) } );
-		addEntries( ledgerFile, stepRungs.ledger );
+		const stepRungs = stepRungWrites( { nodes, flat, refOf, reads, writes: result.writes, scope: o.surface, entries: divergenceLedger.entries() } );
+		divergenceLedger.add( stepRungs.ledger );
 		result.writes.push( ...stepRungs.writes );
 		result.notes.push( ...stepRungs.notes );
 		// FR-48-86: each custom-CSS rule's gaps row (the native control it could become), carried in fill-report.json.
@@ -505,14 +506,14 @@ export async function fillSurface( o ) {
 		const pageRows = fs.existsSync( path.join( buildDir, 'page-map.json' ) ) ? JSON.parse( fs.readFileSync( path.join( buildDir, 'page-map.json' ), 'utf8' ) ) : [];
 		const gateFacts = menuPanelFacts( facts, { opener, row: ( Array.isArray( pageRows ) ? pageRows : [] ).find( ( r ) => { try { return surfaceKey( r ) === o.surface; } catch { return false; } } ) } );
 		gateFacts !== facts && log( `width gate: ${ o.surface } is a menu item's panel, drawn by the bar and the drawer; its opening state's width part is not a hiding setting` );
-		const gates = widthGateWrites( { nodes, flat, refOf, facts: gateFacts, db, scope: o.surface, reads, entries: loadLedger( ledgerFile ), rootComponent: intakeParts.rootComponent, writes: result.writes, thresholds: draftThresholds( buildDir ) } );
-		addEntries( ledgerFile, gates.ledger );
+		const gates = widthGateWrites( { nodes, flat, refOf, facts: gateFacts, db, scope: o.surface, reads, entries: divergenceLedger.entries(), rootComponent: intakeParts.rootComponent, writes: result.writes, thresholds: draftThresholds( buildDir ) } );
+		divergenceLedger.add( gates.ledger );
 		result.writes.push( ...gates.writes );
 		result.unmapped.push( ...gates.unmapped );
 		result.notes.push( ...gates.notes );
 		// A strip's item the draft draws at some widths only is hidden at the others by a scoped rule on its own position (lib/fill-item-gate.mjs).
-		const itemGates = itemGateWrites( { nodes, flat, refOf, facts: gateFacts, scope: o.surface, entries: [ ...loadLedger( ledgerFile ), ...gates.ledger ], rootComponent: intakeParts.rootComponent } );
-		addEntries( ledgerFile, itemGates.ledger );
+		const itemGates = itemGateWrites( { nodes, flat, refOf, facts: gateFacts, scope: o.surface, entries: [ ...divergenceLedger.entries(), ...gates.ledger ], rootComponent: intakeParts.rootComponent } );
+		divergenceLedger.add( itemGates.ledger );
 		result.writes.push( ...itemGates.writes );
 		result.unmapped.push( ...itemGates.unmapped );
 		result.notes.push( ...itemGates.notes );
@@ -596,8 +597,8 @@ export async function fillSurface( o ) {
 		result.notes.push( ...partModes.notes );
 		// FR-48-8: an accordion's search box and chips the draft draws inside the section above it, painted as the accordion's filter band
 		// (lib/fill-filter-band.mjs).
-		const band = filterBandWrites( { nodes, flat, refOf, reads, filter: partModes.placed[ 'accordion-filter' ] ?? null, scope: o.surface, entries: loadLedger( ledgerFile ) } );
-		addEntries( ledgerFile, band.ledger );
+		const band = filterBandWrites( { nodes, flat, refOf, reads, filter: partModes.placed[ 'accordion-filter' ] ?? null, scope: o.surface, entries: divergenceLedger.entries() } );
+		divergenceLedger.add( band.ledger );
 		result.writes.push( ...band.writes );
 		result.notes.push( ...band.notes );
 		// FR-48-8: the draft's backdrop beside its drawers, written to the scrim settings of the drawers and the basket panel (lib/fill-scrim.mjs),
@@ -747,8 +748,10 @@ export async function fillSurface( o ) {
 		// rule, and each distinct block, part and property is a gap row for the framework (lib/fill-residual-css.mjs).
 		// A root row refused for a setting on another part, whose draft element a part of the block shares and no setting of that part paints, is the part's (lib/fill-twin-reaim.mjs).
 		result.unmapped = twinReaim( { unmapped: result.unmapped, nodes, flat, refOf, calFor: nodeCal } ).unmapped;
-		const residual = residualCssWrites( { nodes, flat, refOf, reads, db, unmapped: result.unmapped, writes: result.writes, calFor: nodeCal, snapshot, scope: o.surface, entries: loadLedger( ledgerFile ), facts, rootComponent: intakeParts.rootComponent, opened: !! opener?.state } );
-		addEntries( ledgerFile, residual.ledger );
+		const residual = residualCssWrites( { nodes, flat, refOf, reads, db, unmapped: result.unmapped, writes: result.writes, calFor: nodeCal, snapshot, scope: o.surface, entries: divergenceLedger.entries(), facts, rootComponent: intakeParts.rootComponent, opened: !! opener?.state } );
+		divergenceLedger.add( residual.ledger );
+		const dropped = divergenceLedger.finish();
+		dropped && log( `divergence ledger: ${ dropped } earlier entry(ies) of this surface no longer hold and are removed` );
 		result.writes.push( ...residual.writes );
 		result.settled.push( ...passSettled( result.unmapped, residual.unmapped, PASS_RESIDUAL, residual.answered ) );
 		result.unmapped = residual.unmapped;

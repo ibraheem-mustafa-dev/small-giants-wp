@@ -138,7 +138,7 @@ test( 'tiersOf reads a bare box as the desktop box and keeps a tier object as it
 	assert.deepEqual( tiersOf( undefined ), {} );
 	assert.deepEqual( Object.keys( RULE.strip ).filter( ( k ) => 'parts' !== k && 'scope' !== k ).sort(), [ 'cardLayout', 'contentPadding', 'dateMargin', 'datePadding', 'gutter' ] );
 	const fill = fs.readFileSync( path.join( HERE, '../fill.mjs' ), 'utf8' );
-	assert.match( fill, /stripCardWrites\( \{ nodes, flat, refOf, reads, rule: stripRule\(\), scope: o\.surface, entries: loadLedger\( ledgerFile \) \} \)/ );
+	assert.match( fill, /stripCardWrites\( \{ nodes, flat, refOf, reads, rule: stripRule\(\), scope: o\.surface, entries: divergenceLedger\.entries\(\) \} \)/ );
 	assert.ok( fill.indexOf( 'stripCardWrites( {' ) > fill.indexOf( 'listGapWrites( {' ), 'after the generic passes' );
 	assert.match( fill, /PASS_SIGNED_IN, PASS_STRIP_CARD, PASS_PIN_STAGE \]\.includes\( w\.how \)/, 'the card\'s writes are no read-confirmed values' );
 } );

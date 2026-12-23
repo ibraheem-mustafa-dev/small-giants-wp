@@ -68,5 +68,5 @@ test( 'MUST FAIL: Solve and the walker leave the gap alone, where they read the 
 	assert.equal( judge( two, 375, '10px' ), null );
 	assert.deepEqual( run( { place: '0.11' } ).ledger, [], 'no gap written, nothing to hold' );
 	const fill = fs.readFileSync( new URL( '../fill.mjs', import.meta.url ), 'utf8' );
-	assert.match( fill, /addEntries\( ledgerFile, listGaps\.ledger \)/ );
+	assert.match( fill, /divergenceLedger\.add\( listGaps\.ledger \)/ );
 } );

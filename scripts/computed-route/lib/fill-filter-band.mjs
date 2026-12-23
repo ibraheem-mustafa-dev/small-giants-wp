@@ -127,7 +127,11 @@ export function filterBandWrites( { nodes, flat, refOf, reads, filter, scope, en
 		put( rec, 'padding', tiers( ( _, name ) => ( { ...boxAt( had, name ), [ side ]: '0px' } ) ), `padding-${ side }` );
 	};
 	clear( above, 'bottom' );
-	m.desktop.line > 0 && put( above, 'borderWidth', { ...( look.borderWidth || {} ), bottom: '0px' }, 'border-bottom-width' );
+	// The line goes at every device the section's own border is held for: a box saved per device keeps its devices.
+	const ownBorder = look.borderWidth || {};
+	m.desktop.line > 0 && put( above, 'borderWidth', TIERS.some( ( [ t ] ) => t in ownBorder )
+		? Object.fromEntries( Object.entries( ownBorder ).map( ( [ t, b ] ) => [ t, { ...b, bottom: '0px' } ] ) )
+		: { ...ownBorder, bottom: '0px' }, 'border-bottom-width' );
 	const held = [ [ above, 'padding-bottom', '0px' ], ...( m.desktop.line > 0 ? [ [ above, 'border-bottom-width', '0px' ] ] : [] ) ];
 	// The count line takes the room the accordion's section made above it; without one that section keeps its padding.
 	if ( own !== acc && TIERS.every( ( [ t ] ) => null !== m[ t ].rest ) ) {

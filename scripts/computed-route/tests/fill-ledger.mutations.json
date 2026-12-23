@@ -1,0 +1,7 @@
+[
+	{ "file": "lib/ledger.mjs", "find": "entries: () => load( file ).filter( ( e ) => ! waiting.has( e.id ) ),", "replace": "entries: () => load( file ),", "why": "an earlier run's own entries decide this one" },
+	{ "file": "lib/ledger.mjs", "find": "( e ) => e.scope === scope && fillWrote( e )", "replace": "( e ) => e.scope === scope", "why": "a person's entry is set aside" },
+	{ "file": "lib/ledger.mjs", "find": "( e ) => e.scope === scope && fillWrote( e )", "replace": "( e ) => fillWrote( e )", "why": "another surface's entries are set aside" },
+	{ "file": "lib/ledger.mjs", "find": "expected?.rule, expected?.value, reason", "replace": "expected?.rule, reason", "why": "a changed value is taken for the same entry" },
+	{ "file": "lib/ledger.mjs", "find": "'fill' === e.by || ", "replace": "", "why": "the mark is ignored" }
+]

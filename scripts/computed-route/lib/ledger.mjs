@@ -220,8 +220,36 @@ export function judgeIndependent( entries, diff, { state } ) {
 	return null;
 }
 
+// Whether two entries say the same thing of the same row: everything but their number, their date and who wrote them.
+const said = ( { scope, node, state, property, expected, reason, path: at, pseudo, widths } ) => JSON.stringify( [ scope, node, state, property, expected?.rule, expected?.value, reason, at ?? null, pseudo ?? null, widths ?? null ] );
+export const sameEntry = ( a, b ) => said( a ) === said( b );
+
+// Whether Fill wrote an entry itself (`by: 'fill'`; an entry saved without the mark names the FR or the target-size rule Fill writes under).
+// A person's entry names the person or the decision instead.
+export const fillWrote = ( e ) => 'fill' === e.by || /^\S+ (?:FR-48-\d+|Bean ruling \(24px target size\))$/.test( e.decided ?? '' );
+
+// The ledger as one Fill run uses it. What Fill itself wrote for this surface (`scope`) in an earlier run is worked out again from the draft,
+// so it is left out of `entries()` until this run writes it again: an earlier answer never decides a later one, and a repeated Fill gives the
+// same tree. `add` keeps the number of an entry the file already holds; `finish` drops the earlier entries this run did not reach.
+export function fillLedger( file, scope ) {
+	const earlier = load( file ).filter( ( e ) => e.scope === scope && fillWrote( e ) );
+	const waiting = new Set( earlier.map( ( e ) => e.id ) );
+	return {
+		entries: () => load( file ).filter( ( e ) => ! waiting.has( e.id ) ),
+		add( entries ) {
+			const again = ( e ) => earlier.find( ( x ) => sameEntry( x, e ) );
+			entries.map( again ).filter( Boolean ).forEach( ( x ) => waiting.delete( x.id ) );
+			return addEntries( file, entries.filter( ( e ) => ! again( e ) ).map( ( e ) => ( { ...e, by: 'fill' } ) ) );
+		},
+		finish() {
+			waiting.size && withFileLock( `${ file }.lock`, () => save( file, load( file ).filter( ( e ) => ! waiting.has( e.id ) ) ) );
+			return waiting.size;
+		},
+	};
+}
+
 // Adds new entries (the width gate's `breakpoint-snap` entries) to the ledger file, leaving out any the ledger already holds
-// (the same node, property, rule and reason), so a re-run adds nothing. Several surfaces Fill at once into the one client file,
+// (`sameEntry`), so a re-run adds nothing. Several surfaces Fill at once into the one client file,
 // so it is read and written under a lock, and an entry whose number another surface took meanwhile gets the next free one.
 // Returns the entries it added.
 export function addEntries( file, entries ) {
@@ -230,11 +258,10 @@ export function addEntries( file, entries ) {
 	}
 	return withFileLock( `${ file }.lock`, () => {
 		const held = load( file );
-		const same = ( a, b ) => a.node === b.node && a.property === b.property && a.expected?.rule === b.expected?.rule && a.reason === b.reason;
 		const fresh = [];
 		for ( const e of entries ) {
 			const all = [ ...held, ...fresh ];
-			if ( ! all.some( ( x ) => same( x, e ) ) ) {
+			if ( ! all.some( ( x ) => sameEntry( x, e ) ) ) {
 				fresh.push( all.some( ( x ) => x.id === e.id ) ? { ...e, id: nextId( all ) } : e );
 			}
 		}

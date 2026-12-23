@@ -207,7 +207,7 @@ test( 'MUST FAIL: the drawer-opener rule names its teacher and its clients like 
 
 test( 'MUST FAIL: Fill adds the snaps to the ledger it reads, hands the motion handover on and gives the motion writer the framework DB', () => {
 	const src = fs.readFileSync( new URL( '../fill.mjs', import.meta.url ), 'utf8' );
-	assert.match( src, /const gates = widthGateWrites\([^\n]*\n\s*addEntries\( ledgerFile, gates\.ledger \);/ );
+	assert.match( src, /const gates = widthGateWrites\([^\n]*\n\s*divergenceLedger\.add\( gates\.ledger \);/ );
 	assert.match( src, /result\.handover\.push\( \.\.\.motion\.handover \)/ );
 	assert.match( src, /motionWrites\( \{[^\n]*mdb: motionDb\( db \), db,/ );
 	assert.doesNotMatch( src, /breakpoint-snaps\.json/ );

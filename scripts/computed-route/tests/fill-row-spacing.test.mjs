@@ -101,6 +101,6 @@ test( 'MUST FAIL: the ledger names the row\'s 36px and the root\'s 0, or Solve a
 test( 'Fill runs the pass on the draft reads before anything resolves, and adds its entries to the ledger', () => {
 	const fill = fs.readFileSync( new URL( '../fill.mjs', import.meta.url ), 'utf8' );
 	assert.match( fill, /const rowSpacing = foldRowSpacing\( \{ reads, nodes, flat, refOf, db,/ );
-	assert.match( fill, /addEntries\( ledgerFile, rowSpacing\.ledger \)/ );
+	assert.match( fill, /divergenceLedger\.add\( rowSpacing\.ledger \)/ );
 	assert.ok( fill.indexOf( 'foldRowSpacing( {' ) < fill.indexOf( 'const nodeCal = nodeCalFor(' ), 'before the resolver judges a row' );
 } );
