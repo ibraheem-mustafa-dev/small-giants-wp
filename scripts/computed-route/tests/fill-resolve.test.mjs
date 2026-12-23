@@ -95,7 +95,7 @@ test( 'a child compares with its parent\'s measured value even when that value w
 test( 'MUST FAIL: equal rendered gaps give the parent the gap and take the between-sibling margins from the children', () => {
 	const kid = ( y, mb ) => snap( { 'margin-bottom': `${ mb }px` }, { rect: box( y ), words: 'x' } );
 	const r = run( SKEL(), { '0:': snap( {}, { rect: { x: 0, y: 0, w: 300, h: 200 } } ), '1:': kid( 0, 16 ), '2:': kid( 56, 16 ), '3:': kid( 112, 16 ) } );
-	assert.equal( JSON.stringify( find( r.tree, 0 ).attributes.gap ), JSON.stringify( { desktop: '16px' } ), 'the parent holds the 16px gap' );
+	assert.equal( JSON.stringify( find( r.tree, 0 ).attributes.gap ), JSON.stringify( { desktop: '16px 0px' } ), 'the parent holds the 16px row gap; its layout was not read, so its column gap keeps the draft\'s 0px' );
 	assert.equal( find( r.tree, 0, 0 ).attributes.margin, undefined, 'the first child gave its trailing margin up' );
 	assert.equal( find( r.tree, 0, 1 ).attributes.margin, undefined );
 	assert.ok( find( r.tree, 0, 2 ).attributes.margin, 'the last child\'s trailing margin is not between siblings, so it stays' );
@@ -139,7 +139,7 @@ test( 'spacing is decided per tier: equal gaps at desktop, unequal on a phone', 
 	const r = run( SKEL(), spec );
 	const owners = Object.fromEntries( r.spacing.map( ( s ) => [ s.width, s.owner ] ) );
 	assert.deepEqual( [ owners[ 1440 ], owners[ 768 ], owners[ 375 ] ], [ 'parent', 'children', 'children' ] );
-	assert.deepEqual( find( r.tree, 0 ).attributes.gap, { desktop: '16px', tablet: '0px' }, 'the parent owns the gap at desktop and zeroes it at tablet, which mobile then shows' );
+	assert.deepEqual( find( r.tree, 0 ).attributes.gap, { desktop: '16px 0px', tablet: '0px' }, 'the parent owns the gap at desktop and zeroes it at tablet, which mobile then shows' );
 } );
 
 test( 'zero children and a single child decide no ownership and write no gap', () => {

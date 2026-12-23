@@ -53,6 +53,7 @@ test( 'MUST FAIL: an svg asset that never answers is cut after a few seconds: th
 	const { default: net } = await import( 'node:net' );
 	const { loadChromium } = await import( '../lib/fill-read.mjs' );
 	const { collectMany } = await import( '../lib/fill-read-collect.mjs' );
+	const { PAINT_SRC } = await import( '../../parity/lib/paint.mjs' );
 	const { chromium } = await loadChromium();
 	// A server that accepts the request and never writes a byte back: an external asset that hangs.
 	const sockets = new Set();
@@ -67,7 +68,7 @@ test( 'MUST FAIL: an svg asset that never answers is cut after a few seconds: th
 		const resolve = String( ( f ) => document.querySelector( f ) );
 		const started = Date.now();
 		const read = await Promise.race( [
-			page.evaluate( collectMany, [ [ { id: 'a', finder: '.slow', mark: null } ], collect, resolve, null, [], null, 'data-x' ] ),
+			page.evaluate( collectMany, [ [ { id: 'a', finder: '.slow', mark: null } ], collect, resolve, PAINT_SRC, [], null, 'data-x' ] ),
 			new Promise( ( done ) => setTimeout( () => done( 'HUNG' ), 20000 ) ),
 		] );
 		assert.notEqual( read, 'HUNG', 'the collect waited on an asset that never answers' );

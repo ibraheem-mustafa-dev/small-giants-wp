@@ -81,6 +81,7 @@ test( 'MUST FAIL: planSpacing judges the children\'s layout boxes where the read
 test( 'MUST FAIL: after the layout read the page paints its transforms again at once (no transition runs back from none)', async () => {
 	const { loadChromium } = await import( '../lib/fill-read.mjs' );
 	const { collectMany } = await import( '../lib/fill-read-collect.mjs' );
+	const { PAINT_SRC } = await import( '../../parity/lib/paint.mjs' );
 	const { chromium } = await loadChromium();
 	const browser = await chromium.launch( { headless: true } );
 	try {
@@ -88,7 +89,7 @@ test( 'MUST FAIL: after the layout read the page paints its transforms again at 
 		await page.goto( served.url );
 		const collect = String( () => ( { styles: {} } ) );
 		const resolve = String( ( f ) => document.querySelector( f ) );
-		await page.evaluate( collectMany, [ [ { id: 'a', finder: '.a', mark: null } ], collect, resolve, null, [], null, 'data-x' ] );
+		await page.evaluate( collectMany, [ [ { id: 'a', finder: '.a', mark: null } ], collect, resolve, PAINT_SRC, [], null, 'data-x' ] );
 		const after = await page.evaluate( () => getComputedStyle( document.querySelector( '.a' ) ).transform );
 		assert.notEqual( after, 'none', 'the rotation is back, and not mid-transition from none' );
 		assert.match( after, /^matrix\(0\.99/, `the full rotation paints at once: ${ after }` );
