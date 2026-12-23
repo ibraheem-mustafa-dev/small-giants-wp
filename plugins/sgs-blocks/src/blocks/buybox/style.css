@@ -1039,12 +1039,12 @@
 }
 
 /* ── Optional extras slot (FR-Wave-B) ────────────────────────────────────
-   A second CTA, sgs/whatsapp-cta, an sgs/icon-list assurance list… dropped
-   below the add-to-cart form. Spacing comes from the parent's own flex
-   `gap` above — nothing extra needed for a single child; this rule only
-   keeps multiple children (e.g. two buttons) tidy without imposing a
-   layout choice on whatever block the operator inserts. */
-.sgs-buybox__extras {
+   A second CTA, sgs/whatsapp-cta, an sgs/icon-list assurance list, below the
+   add-to-cart form. The space above it is the column's own flex `gap`; the
+   space between its blocks follows the same setting (`configColGap`,
+   spacing.php), 12px while that is empty. */
+.sgs-buybox__extras,
+.sgs-buybox__extras-editor {
 	display: flex;
 	flex-direction: column;
 	gap: var(--sgs-buybox-gap, 12px);

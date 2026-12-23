@@ -4313,7 +4313,7 @@
 		"configColGap": {
 			"type": "string",
 			"default": "",
-			"description": "Space between the lines of the buy box column (price row, stock line, pickers, buttons), as a CSS length; 0 lets each line's own margin set its space. Empty keeps 12px."
+			"description": "Space between the lines of the buy box column (price row, stock line, pickers, buttons, and the blocks added under the buttons), as a CSS length; 0 lets each line's own margin set its space. Empty keeps 12px."
 		},
 		"cartActionsGap": {
 			"type": "string",

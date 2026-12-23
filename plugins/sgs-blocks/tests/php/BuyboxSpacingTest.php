@@ -66,7 +66,10 @@ final class BuyboxSpacingTest extends TestCase {
 	}
 
 	public function test_the_column_gap_is_the_gap_between_the_lines_of_the_buy_box_column(): void {
-		$this->assertStringContainsString( '.BB.wp-block-sgs-buybox .sgs-buybox__config-col{gap:0px;}', self::css( array( 'configColGap' => '0' ) ) );
+		$css = self::css( array( 'configColGap' => '22px' ) );
+		$this->assertStringContainsString( '.BB.wp-block-sgs-buybox .sgs-buybox__config-col,', $css );
+		$this->assertStringContainsString( ',.BB.wp-block-sgs-buybox .sgs-buybox__extras:not(.sgs-buybox__extras--before,.sgs-buybox__extras--before-cart){gap:22px;}', $css, 'the blocks under the buttons are lines of the column too' );
+		$this->assertStringNotContainsString( 'config-col', self::css( array() ), 'empty leaves the stylesheet to it' );
 	}
 
 	public function test_a_value_that_is_not_a_css_length_prints_nothing(): void {

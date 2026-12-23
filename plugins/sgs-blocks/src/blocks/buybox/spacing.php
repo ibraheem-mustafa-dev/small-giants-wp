@@ -45,7 +45,8 @@ if ( ! function_exists( 'sgs_buybox_spacing_css' ) ) {
 			'pickerLabelGap' => array( $root_sel . ' .sgs-buybox__picker-label-row,' . $root_sel . ' .sgs-option-picker .sgs-option-picker__label', 'margin-bottom' ),
 			'pickerPillGap'  => array( $root_sel . ' .sgs-option-picker .sgs-option-picker__options', 'gap' ),
 			'cartActionsGap' => array( $root_sel . ' .sgs-buybox__cart-actions', 'gap' ),
-			'configColGap'   => array( $root_sel . ' .sgs-buybox__config-col', 'gap' ),
+			// The blocks added under the buttons stand in their own box inside the column: its lines are lines of the column too.
+			'configColGap'   => array( $root_sel . ' .sgs-buybox__config-col,' . $root_sel . ' .sgs-buybox__extras:not(.sgs-buybox__extras--before,.sgs-buybox__extras--before-cart)', 'gap' ),
 		);
 		foreach ( $by_length as $attr => $target ) {
 			$length = sgs_css_length_value( (string) ( $attributes[ $attr ] ?? '' ) );
