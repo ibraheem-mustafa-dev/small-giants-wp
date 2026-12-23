@@ -1,0 +1,4 @@
+[
+	{ "file": "../parity/draft-live-walk.mjs", "find": "if ( from < 0 || ! (", "replace": "if ( true || ! (", "why": "a page that could not load loses the whole walk" },
+	{ "file": "../parity/draft-live-walk.mjs", "find": "await walkPage( chain.slice( from ), index, tab, carry );", "replace": "", "why": "the states of a failed page are never read" }
+]

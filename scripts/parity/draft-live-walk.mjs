@@ -193,6 +193,10 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 			}
 			return Math.max( t.spent, ln.spent, reg ? cfg.regionWindow ?? 1200 : 0 );
 		} : null;
+		// SGS_WALK_LOAD_MS: the longest a load may take (Playwright's own 30 s when unset).
+		if ( process.env.SGS_WALK_LOAD_MS ) {
+			page.setDefaultNavigationTimeout( Number( process.env.SGS_WALK_LOAD_MS ) );
+		}
 		tab.h = makeHelpers( page, side, { cb, RESOLVE, onAction } );
 		if ( isDraft ) {
 			// Every load of a draft page is proved to have come up (lib/draft-guard.mjs): state reloads and a config's own `open` too.
@@ -244,201 +248,227 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 	// at once from an empty cache, a payment or map widget's files take many times as long and a load can run out of time.
 	let firstLoaded;
 	const firstLoad = new Promise( ( resolve ) => ( firstLoaded = resolve ) );
-	const walkChain = async ( chain, index ) => {
-		const tab = 0 === index ? firstTab : await openPage();
+	// One page's go at a chain's states. `carry.rest` is the rest signature they are judged against, kept for a second go.
+	const walkPage = async ( chain, index, tab, carry ) => {
 		const { page, h, cdp, pressCdp } = tab;
-		let rest = null;
+		let rest = carry.rest;
 		let previous = null;
-		try {
-			if ( 0 === index ) {
-				await h.goto( cfg[ side ].url );
-				// Load entrances (GAP-CHECKLIST.md section 15): the page reloaded and sampled as it paints in.
-				if ( header && ! lean && false !== cfg.entrances && ( ! onlyStates || onlyStates.includes( firstState ) ) ) {
-					const sample = () => sampleEntrances( page, side, cfg, { route: h.routed ? h.route : null } );
-					entrances = tab.draft ? await tab.draft.load( sample ) : await sample();
-				}
-				if ( cfg[ side ].open ) {
-					await cfg[ side ].open( h );
-				}
-				firstLoaded();
+		if ( 0 === index && ( null === rest || ! states[ firstState ] ) ) {
+			await h.goto( cfg[ side ].url );
+			// Load entrances (GAP-CHECKLIST.md section 15): the page reloaded and sampled as it paints in.
+			if ( header && ! lean && false !== cfg.entrances && ( ! onlyStates || onlyStates.includes( firstState ) ) ) {
+				const sample = () => sampleEntrances( page, side, cfg, { route: h.routed ? h.route : null } );
+				entrances = tab.draft ? await tab.draft.load( sample ) : await sample();
 			}
-			for ( const state of chain ) {
-				if ( state.widths && ! state.widths.includes( width ) ) {
-					previous = { name: state.name, refused: `not run at ${ width }px` };
-					continue;
-				}
-				h.log = [];
-				const chainBroken = null !== rest && 'previous' === state.from && previous?.refused ? { how: 'previous', refused: `its previous state ${ previous.name } was refused (${ previous.refused }), so the page it runs on was never reached` } : null;
-				let start = chainBroken;
-				if ( ! start && index && null === rest ) {
-					// The first state of a later group: its page is loaded now, and judged once the group before has settled its rest.
-					await firstLoad;
-					await load( h );
-					let loaded = await readRest( page );
-					const before = await restAfter[ index - 1 ].promise;
-					if ( before ) {
-						rest = before;
-						let reloads = 0;
-						start = await toRest( page, { ...state, from: 'rest' }, rest, async () => reloads++ && await load( h ), async () => {
-							const read = loaded ?? await readRest( page );
-							loaded = null;
-							return read;
-						} );
-					} else {
-						rest = loaded;
-						start = { how: 'first' };
-					}
-				}
-				start ||= null === rest ? { how: 'first' } : await toRest( page, state, rest, () => load( h ) );
-				previous = { name: state.name, refused: start.refused || null };
-				// The first rest is read as every later one is (the same floor, two equal reads); a fresh load that reached rest
-				// again refreshes it.
-				if ( null === rest ) {
-					rest = await readRest( page );
-				}
-				if ( start.rest ) {
-					rest = start.rest;
-				}
-				// The first group's rest is known once read; a later group's once its own load has been judged.
-				restAfter[ index ].publish( rest );
-				if ( start.refused ) {
-					if ( ! onlyStates || onlyStates.includes( state.name ) ) {
-						states[ state.name ] = { snap: {}, shot: null, log: [], refused: start.refused, start: start.how, ...( start.moved ? { restMoved: start.moved } : {} ) };
-						board?.set( state.name, states[ state.name ] );
-					}
-					continue;
-				}
-				h.log = [];
-				h.timeline = null;
-				h.lines = null;
-				h.region = null;
-				tab.regionRoot = state.region?.[ side ] || null;
-				tab.tracked = pairsFor( state );
-				if ( state[ side ] ) {
-					await state[ side ]( h );
-				}
-				const log = h.log;
-				const pairs = pairsFor( state );
-				// A state whose action found nothing to trigger; the live side skips its reads when the draft found nothing either.
-				const missed = untriggered( log );
-				// The draft side's read of this state (the live side only).
-				const drafted = draftBoard ? await draftBoard.get( state.name ) : null;
-				if ( missed && drafted?.untriggered ) {
-					if ( ! onlyStates || onlyStates.includes( state.name ) ) {
-						states[ state.name ] = { snap: {}, shot: null, log, untriggered: missed, unread: true, start: start.how, ...( start.moved ? { restMoved: start.moved } : {} ) };
-						board?.set( state.name, states[ state.name ] );
-					}
-					continue;
-				}
-				await pageDwell( page, 60 );
-				const running = {};
-				for ( const p of pairs ) {
-					// A filter that reloads the page can still be navigating here: wait for the new page and read again.
-					running[ p.name ] = await page.evaluate( collectRunning, [ p[ side ], RESOLVE ] ).catch( async () => {
-						await page.waitForLoadState( 'networkidle' ).catch( () => {} );
-						return page.evaluate( collectRunning, [ p[ side ], RESOLVE ] );
+			if ( cfg[ side ].open ) {
+				await cfg[ side ].open( h );
+			}
+			firstLoaded();
+		} else if ( carry.retried && null !== rest ) {
+			await load( h );
+		}
+		for ( const state of chain ) {
+			if ( state.widths && ! state.widths.includes( width ) ) {
+				previous = { name: state.name, refused: `not run at ${ width }px` };
+				continue;
+			}
+			h.log = [];
+			const chainBroken = null !== rest && 'previous' === state.from && previous?.refused ? { how: 'previous', refused: `its previous state ${ previous.name } was refused (${ previous.refused }), so the page it runs on was never reached` } : null;
+			let start = chainBroken;
+			if ( ! start && index && null === rest ) {
+				// The first state of a later group: its page is loaded now, and judged once the group before has settled its rest.
+				await firstLoad;
+				await load( h );
+				let loaded = await readRest( page );
+				const before = await restAfter[ index - 1 ].promise;
+				if ( before ) {
+					rest = before;
+					let reloads = 0;
+					start = await toRest( page, { ...state, from: 'rest' }, rest, async () => reloads++ && await load( h ), async () => {
+						const read = loaded ?? await readRest( page );
+						loaded = null;
+						return read;
 					} );
+				} else {
+					rest = loaded;
+					start = { how: 'first' };
 				}
-				// Read once the state's animations finish. The floor (a state's `settle`, else 900ms) covers what starts late
-				// without a running animation to wait on: a reveal class added on load or after a fetch, a late font or image.
-				const settled = await settleAnimations( page, { floor: state.settle ?? 900 } );
-				if ( onlyStates && ! onlyStates.includes( state.name ) ) {
-					continue;
+			}
+			start ||= null === rest ? { how: 'first' } : await toRest( page, state, rest, () => load( h ) );
+			previous = { name: state.name, refused: start.refused || null };
+			// The first rest is read as every later one is (the same floor, two equal reads); a fresh load that reached rest
+			// again refreshes it.
+			if ( null === rest ) {
+				rest = await readRest( page );
+			}
+			if ( start.rest ) {
+				rest = start.rest;
+			}
+			// The first group's rest is known once read; a later group's once its own load has been judged.
+			carry.rest = rest;
+			restAfter[ index ].publish( rest );
+			if ( start.refused ) {
+				if ( ! onlyStates || onlyStates.includes( state.name ) ) {
+					states[ state.name ] = { snap: {}, shot: null, log: [], refused: start.refused, start: start.how, ...( start.moved ? { restMoved: start.moved } : {} ) };
+					board?.set( state.name, states[ state.name ] );
 				}
-				// An armed entrance (paused at its start pose) and a reveal a script holds until its element scrolls into view are
-				// invisible to that settle: both play before any resting read. An armed one that never plays is a `reveal-unfired` finding.
-				const armed = await settleReveals( page );
-				const findings = armed.unfired.map( ( d ) => ( { kind: 'reveal-unfired', tag: d.tag, id: d.id, cls: d.cls, animation: d.animation, top: d.top } ) );
-				const snap = {};
-				for ( const p of pairs ) {
-					snap[ p.name ] = await page.evaluate( collectPair, [ p[ side ], propsFor( p ), RESOLVE, 'live' === side ? refPrefix : null, TRACE, PATH, PAINT_SRC, refPrefix ? PSEUDO_PROPS : null, readOpts( pairs, p, side, propsFor ) ] );
-					snap[ p.name ].running = running[ p.name ];
-					if ( cdp && ! snap[ p.name ].missing && ! p[ side ].textRun && ! p[ side ].group ) {
-						snap[ p.name ].declared = await declaredValues( cdp, p[ side ], RESOLVE, WALK_DECLARED );
-						snap[ p.name ].declaredPath = declaredAt( snap[ p.name ] );
-					}
+				continue;
+			}
+			h.log = [];
+			h.timeline = null;
+			h.lines = null;
+			h.region = null;
+			tab.regionRoot = state.region?.[ side ] || null;
+			tab.tracked = pairsFor( state );
+			if ( state[ side ] ) {
+				await state[ side ]( h );
+			}
+			const log = h.log;
+			const pairs = pairsFor( state );
+			// A state whose action found nothing to trigger; the live side skips its reads when the draft found nothing either.
+			const missed = untriggered( log );
+			// The draft side's read of this state (the live side only).
+			const drafted = draftBoard ? await draftBoard.get( state.name ) : null;
+			if ( missed && drafted?.untriggered ) {
+				if ( ! onlyStates || onlyStates.includes( state.name ) ) {
+					states[ state.name ] = { snap: {}, shot: null, log, untriggered: missed, unread: true, start: start.how, ...( start.moved ? { restMoved: start.moved } : {} ) };
+					board?.set( state.name, states[ state.name ] );
 				}
-				// Layout rows proven inert on the live page in this state (GAP-CHECKLIST 8), before any scroll moves it.
-				const inert = 'live' === side && drafted ? await neutralisePass( page, pairs, drafted.snap, snap, RESOLVE, PAINT_SRC, refPrefix ) : null;
-				// The page's own zero point for positions (the outermost <main>), so a pair's place on the page is compared
-				// without the header above it (ref-traced walks only: compare-state.mjs::flowOffsets). Read at the same scroll
-				// as the pair boxes above: a sticky header that shrinks on scroll moves <main> after any scroll pass.
-				const mainY = refPrefix ? await page.evaluate( () => {
-					const m = document.querySelector( 'main' );
-					return m ? Math.round( m.getBoundingClientRect().top + window.scrollY ) : null;
-				} ) : null;
-				if ( header ) {
-					await collectChrome( page, side, pairs, snap, RESOLVE, h.timeline );
+				continue;
+			}
+			await pageDwell( page, 60 );
+			const running = {};
+			for ( const p of pairs ) {
+				// A filter that reloads the page can still be navigating here: wait for the new page and read again.
+				running[ p.name ] = await page.evaluate( collectRunning, [ p[ side ], RESOLVE ] ).catch( async () => {
+					await page.waitForLoadState( 'networkidle' ).catch( () => {} );
+					return page.evaluate( collectRunning, [ p[ side ], RESOLVE ] );
+				} );
+			}
+			// Read once the state's animations finish. The floor (a state's `settle`, else 900ms) covers what starts late
+			// without a running animation to wait on: a reveal class added on load or after a fetch, a late font or image.
+			const settled = await settleAnimations( page, { floor: state.settle ?? 900 } );
+			if ( onlyStates && ! onlyStates.includes( state.name ) ) {
+				continue;
+			}
+			// An armed entrance (paused at its start pose) and a reveal a script holds until its element scrolls into view are
+			// invisible to that settle: both play before any resting read. An armed one that never plays is a `reveal-unfired` finding.
+			const armed = await settleReveals( page );
+			const findings = armed.unfired.map( ( d ) => ( { kind: 'reveal-unfired', tag: d.tag, id: d.id, cls: d.cls, animation: d.animation, top: d.top } ) );
+			const snap = {};
+			for ( const p of pairs ) {
+				snap[ p.name ] = await page.evaluate( collectPair, [ p[ side ], propsFor( p ), RESOLVE, 'live' === side ? refPrefix : null, TRACE, PATH, PAINT_SRC, refPrefix ? PSEUDO_PROPS : null, readOpts( pairs, p, side, propsFor ) ] );
+				snap[ p.name ].running = running[ p.name ];
+				if ( cdp && ! snap[ p.name ].missing && ! p[ side ].textRun && ! p[ side ].group ) {
+					snap[ p.name ].declared = await declaredValues( cdp, p[ side ], RESOLVE, WALK_DECLARED );
+					snap[ p.name ].declaredPath = declaredAt( snap[ p.name ] );
 				}
-				const finders = Object.fromEntries( pairs.filter( ( p ) => p.structure !== false ).map( ( p ) => [ p.name, p[ side ] ] ) );
-				const structure = await page.evaluate( collectStructure, [ finders, RESOLVE ] );
-				// Scroll-in pairs are read before anything scrolls (a full-page shot reveals them too).
-				const scrollIns = pairs.filter( ( q ) => q.scrollIn && ! snap[ q.name ].missing );
-				for ( const p of scrollIns ) {
-					snap[ p.name ].scroll = { pre: await page.evaluate( hoverStyles, [ p[ side ], SCROLL_PROPS, RESOLVE, PAINT_SRC ] ) };
+			}
+			// Layout rows proven inert on the live page in this state (GAP-CHECKLIST 8), before any scroll moves it.
+			const inert = 'live' === side && drafted ? await neutralisePass( page, pairs, drafted.snap, snap, RESOLVE, PAINT_SRC, refPrefix ) : null;
+			// The page's own zero point for positions (the outermost <main>), so a pair's place on the page is compared
+			// without the header above it (ref-traced walks only: compare-state.mjs::flowOffsets). Read at the same scroll
+			// as the pair boxes above: a sticky header that shrinks on scroll moves <main> after any scroll pass.
+			const mainY = refPrefix ? await page.evaluate( () => {
+				const m = document.querySelector( 'main' );
+				return m ? Math.round( m.getBoundingClientRect().top + window.scrollY ) : null;
+			} ) : null;
+			if ( header ) {
+				await collectChrome( page, side, pairs, snap, RESOLVE, h.timeline );
+			}
+			const finders = Object.fromEntries( pairs.filter( ( p ) => p.structure !== false ).map( ( p ) => [ p.name, p[ side ] ] ) );
+			const structure = await page.evaluate( collectStructure, [ finders, RESOLVE ] );
+			// Scroll-in pairs are read before anything scrolls (a full-page shot reveals them too).
+			const scrollIns = pairs.filter( ( q ) => q.scrollIn && ! snap[ q.name ].missing );
+			for ( const p of scrollIns ) {
+				snap[ p.name ].scroll = { pre: await page.evaluate( hoverStyles, [ p[ side ], SCROLL_PROPS, RESOLVE, PAINT_SRC ] ) };
+			}
+			// A ref-traced surface inside the header or footer landmark is compared there (auto-walk.mjs::liftedExclusions).
+			const lifted = await liftedExclusions( page, side, cfg, pairs, RESOLVE );
+			const auto = autoOn ? await collectAutoOn( page, side, cfg, lifted ) : null;
+			// Focus and press feedback of the first 60 interactive elements, read now while the page is as collected.
+			await readInteractives( page, pressCdp, auto, RESOLVE, { phone: !! phone.isMobile } );
+			if ( header && ! lean ) {
+				await settledLines( page, pairs, side, RESOLVE, snap, h.lines );
+			}
+			// Links (section 14): the live side's same-origin targets are fetched once per run.
+			const links = false === cfg.links || lean ? null : await collectLinks( page, side, cfg, lifted );
+			if ( links && 'live' === side ) {
+				await probeLinks( ctx, page, links );
+			}
+			// Scroll-ins first, then (full-page states) the reveal sweep, so the shot shows every revealed section.
+			const y = await page.evaluate( () => window.scrollY );
+			await scrollInPass( page, scrollIns, side, snap, RESOLVE );
+			if ( state.fullPage && ! lean && false !== cfg.revealSweep ) {
+				await revealSweep( page, y );
+			} else if ( scrollIns.length ) {
+				await page.evaluate( ( t ) => window.scrollTo( { top: t, behavior: 'instant' } ), y );
+				await pageDwell( page, 600 );
+			}
+			const shot = lean ? null : path.join( outDir, `${ side }-${ width }-${ state.name }.png` );
+			if ( shot ) {
+				await page.screenshot( { path: shot, fullPage: !! state.fullPage } );
+			}
+			if ( auto ) {
+				await markClipped( ctx, shot, auto, !! state.fullPage );
+				// --dump-auto: the words and controls the automatic check compared, for diagnosing a pairing.
+				if ( argv.includes( '--dump-auto' ) ) {
+					fs.writeFileSync( path.join( outDir, `auto-${ side }-${ width }-${ state.name }.json` ), JSON.stringify( auto ) );
 				}
-				// A ref-traced surface inside the header or footer landmark is compared there (auto-walk.mjs::liftedExclusions).
-				const lifted = await liftedExclusions( page, side, cfg, pairs, RESOLVE );
-				const auto = autoOn ? await collectAutoOn( page, side, cfg, lifted ) : null;
-				// Focus and press feedback of the first 60 interactive elements, read now while the page is as collected.
-				await readInteractives( page, pressCdp, auto, RESOLVE, { phone: !! phone.isMobile } );
-				if ( header && ! lean ) {
-					await settledLines( page, pairs, side, RESOLVE, snap, h.lines );
+			}
+			await hoverPass( page, pairs, side, snap, { state, h, RESOLVE, full: header, phone: !! phone.isMobile, cdp, propsFor } );
+			// A ref-traced walk reads every pair's inner interactive parts and effect layers too (lib/parts.mjs).
+			if ( cdp && header && ! lean ) {
+				await partsPass( page, pairs, side, snap, RESOLVE, !! phone.isMobile, 'live' === side ? drafted?.snap : null );
+			}
+			if ( header && ! lean ) {
+				await focusPasses( page, pairs, side, snap, RESOLVE, !! phone.isMobile );
+				await activePass( page, pairs, side, snap, RESOLVE, pressCdp, { all: !! cdp, propsFor } );
+			}
+			// The buttons, pills, counts and fields whose contents do not sit right in them, on both sides (lib/box-faults.mjs): read before the glyphs' own hovers.
+			const boxes = header && ! lean ? await page.evaluate( boxFaultsInPage, { limits: LIMITS } ) : null;
+			// Every icon glyph the live page shows, at rest and with the pointer on its link, for the contrast check, and the colours the draft
+			// draws its own icons in (lib/glyph-contrast.mjs).
+			const glyphs = header && ! lean && false !== cfg.glyphContrast ? await ( 'live' === side ? collectGlyphs : collectDraftGlyphs )( page ) : null;
+			states[ state.name ] = { start: start.how, ...( start.moved ? { restMoved: start.moved } : {} ), ...( missed ? { untriggered: missed } : {} ), snap, shot, log, structure, auto, links, mainY, region: h.region, entrances: state.name === firstState ? entrances : null, ...( settled.settled ? {} : { unsettled: settled } ), ...( findings.length ? { findings } : {} ), ...( inert ? { inert } : {} ), ...( boxes ? { boxes } : {} ), ...( glyphs ? { glyphs } : {} ) };
+			board?.set( state.name, states[ state.name ] );
+			if ( state.autoScrolled ) {
+				await page.evaluate( ( attr ) => {
+					document.querySelectorAll( `[${ attr }]` ).forEach( ( el ) => el.remove() );
+					window.scrollTo( { top: 0, behavior: 'instant' } );
+				}, SPACER_ATTR );
+			}
+			}
+		brokenPictures.push( ...( tab.draft?.done() ?? [] ) );
+	};
+	// A page that could not load twice (loadOnce, loadDraft) gets one fresh page, which walks the states not yet read, from the
+	// last one that does not run on the page before it. Only a second failure fails the walk.
+	const walkChain = async ( chain, index ) => {
+		let tab = 0 === index ? firstTab : await openPage();
+		const carry = { rest: null, retried: false };
+		try {
+			try {
+				await walkPage( chain, index, tab, carry );
+			} catch ( error ) {
+				let from = chain.findIndex( ( state ) => ! states[ state.name ] && ( ! state.widths || state.widths.includes( width ) ) && ( ! onlyStates || onlyStates.includes( state.name ) ) );
+				if ( from < 0 || ! ( 'DraftLoadError' === error.name || /^page\.(goto|reload):/.test( error.message ) ) ) {
+					throw error;
 				}
-				// Links (section 14): the live side's same-origin targets are fetched once per run.
-				const links = false === cfg.links || lean ? null : await collectLinks( page, side, cfg, lifted );
-				if ( links && 'live' === side ) {
-					await probeLinks( ctx, page, links );
+				while ( from > 0 && 'previous' === chain[ from ].from ) {
+					from--;
 				}
-				// Scroll-ins first, then (full-page states) the reveal sweep, so the shot shows every revealed section.
-				const y = await page.evaluate( () => window.scrollY );
-				await scrollInPass( page, scrollIns, side, snap, RESOLVE );
-				if ( state.fullPage && ! lean && false !== cfg.revealSweep ) {
-					await revealSweep( page, y );
-				} else if ( scrollIns.length ) {
-					await page.evaluate( ( t ) => window.scrollTo( { top: t, behavior: 'instant' } ), y );
-					await pageDwell( page, 600 );
-				}
-				const shot = lean ? null : path.join( outDir, `${ side }-${ width }-${ state.name }.png` );
-				if ( shot ) {
-					await page.screenshot( { path: shot, fullPage: !! state.fullPage } );
-				}
-				if ( auto ) {
-					await markClipped( ctx, shot, auto, !! state.fullPage );
-					// --dump-auto: the words and controls the automatic check compared, for diagnosing a pairing.
-					if ( argv.includes( '--dump-auto' ) ) {
-						fs.writeFileSync( path.join( outDir, `auto-${ side }-${ width }-${ state.name }.json` ), JSON.stringify( auto ) );
-					}
-				}
-				await hoverPass( page, pairs, side, snap, { state, h, RESOLVE, full: header, phone: !! phone.isMobile, cdp, propsFor } );
-				// A ref-traced walk reads every pair's inner interactive parts and effect layers too (lib/parts.mjs).
-				if ( cdp && header && ! lean ) {
-					await partsPass( page, pairs, side, snap, RESOLVE, !! phone.isMobile, 'live' === side ? drafted?.snap : null );
-				}
-				if ( header && ! lean ) {
-					await focusPasses( page, pairs, side, snap, RESOLVE, !! phone.isMobile );
-					await activePass( page, pairs, side, snap, RESOLVE, pressCdp, { all: !! cdp, propsFor } );
-				}
-				// The buttons, pills, counts and fields whose contents do not sit right in them, on both sides (lib/box-faults.mjs): read before the glyphs' own hovers.
-				const boxes = header && ! lean ? await page.evaluate( boxFaultsInPage, { limits: LIMITS } ) : null;
-				// Every icon glyph the live page shows, at rest and with the pointer on its link, for the contrast check, and the colours the draft
-				// draws its own icons in (lib/glyph-contrast.mjs).
-				const glyphs = header && ! lean && false !== cfg.glyphContrast ? await ( 'live' === side ? collectGlyphs : collectDraftGlyphs )( page ) : null;
-				states[ state.name ] = { start: start.how, ...( start.moved ? { restMoved: start.moved } : {} ), ...( missed ? { untriggered: missed } : {} ), snap, shot, log, structure, auto, links, mainY, region: h.region, entrances: state.name === firstState ? entrances : null, ...( settled.settled ? {} : { unsettled: settled } ), ...( findings.length ? { findings } : {} ), ...( inert ? { inert } : {} ), ...( boxes ? { boxes } : {} ), ...( glyphs ? { glyphs } : {} ) };
-				board?.set( state.name, states[ state.name ] );
-				if ( state.autoScrolled ) {
-					await page.evaluate( ( attr ) => {
-						document.querySelectorAll( `[${ attr }]` ).forEach( ( el ) => el.remove() );
-						window.scrollTo( { top: 0, behavior: 'instant' } );
-					}, SPACER_ATTR );
-				}
-				}
-			brokenPictures.push( ...( tab.draft?.done() ?? [] ) );
+				console.warn( `${ cfg.name } ${ width }px ${ side }: ${ error.message.split( '\n' )[ 0 ] }; walking from state ${ chain[ from ].name } on a fresh page` );
+				brokenPictures.push( ...( tab.draft?.done() ?? [] ) );
+				await tab.page.close();
+				tab = await openPage();
+				carry.retried = true;
+				await walkPage( chain.slice( from ), index, tab, carry );
+			}
 		} finally {
 			// A first page that failed to load holds nobody back.
 			index || firstLoaded();
 			// A group that ran no state here settled no rest of its own: the group before it stands.
-			restAfter[ index ].publish( rest ?? ( index ? await restAfter[ index - 1 ].promise : null ) );
+			restAfter[ index ].publish( carry.rest ?? ( index ? await restAfter[ index - 1 ].promise : null ) );
 			chain.forEach( ( state ) => board?.set( state.name, states[ state.name ] ) );
 			index && await tab.page.close();
 		}
