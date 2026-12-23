@@ -5,8 +5,6 @@
  * pending, the flow's add-to-bag request names it (`replaces`), so the server swaps the line instead of adding a second one.
  * The line is forgotten, and taken out of the address, once it has been replaced or the pop-up is closed, so the page's own
  * button adds a new line afterwards.
- *
- * @package SGS\Blocks
  */
 
 const LINE_PARAM = 'sgs_line';
