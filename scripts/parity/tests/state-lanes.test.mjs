@@ -79,7 +79,7 @@ const loads = [];
 const pageOf = ( colour ) => `<!doctype html><meta name="viewport" content="width=device-width"><style>
 body{margin:0;font-family:Arial}h1{color:${ colour };font-size:32px}button{padding:8px 16px;transition:background-color .2s}
 button:hover{background-color:#ccc}#panel,#more{display:none}#panel.on,#more.on{display:block}</style>
-<main><h1>Title</h1><button id="open">Open</button><div id="panel">Panel words <a href="/other" id="more-link">More words</a></div>
+<script src="/slow.js"></script><main><h1>Title</h1><button id="open">Open</button><div id="panel">Panel words <a href="/other" id="more-link">More words</a></div>
 <button id="next">Next</button><div id="more">Second panel</div></main><script>
 for(const [b,p] of [['open','panel'],['next','more']])document.getElementById(b).addEventListener('click',()=>setTimeout(()=>document.getElementById(p).classList.add('on'),150));</script>`;
 
@@ -88,6 +88,15 @@ before( async () => {
 		const side = req.url.startsWith( '/draft' ) ? 'draft' : 'live';
 		if ( /^\/(draft|live)/.test( req.url ) ) {
 			loads.push( side );
+		}
+		if ( req.url.startsWith( '/slow.js' ) ) {
+			// A file every page asks for, slow to arrive: noted once the live page's copy is sent.
+			const live = /\/live/.test( req.headers.referer || '' );
+			setTimeout( () => {
+				live && loads.push( 'live-file' );
+				res.writeHead( 200, { 'content-type': 'text/javascript', 'cache-control': 'max-age=60' } ).end( '' );
+			}, 500 );
+			return;
 		}
 		res.writeHead( 200, { 'content-type': 'text/html' } ).end( pageOf( 'draft' === side ? '#111' : '#222' ) );
 	} );
@@ -143,4 +152,7 @@ test( 'side by side and a page per state, the walker writes the report a walk in
 	// side has loaded all of its pages.
 	assert.ok( turn.order.indexOf( 'live' ) > turn.order.lastIndexOf( 'draft' ), turn.order.join( ' ' ) );
 	assert.ok( together.order.indexOf( 'live' ) < together.order.lastIndexOf( 'draft' ), `live pages wait for the draft: ${ together.order.join( ' ' ) }` );
+	// The other live pages are asked for once the first one has its files, never beside it on an empty cache.
+	const second = together.order.indexOf( 'live', together.order.indexOf( 'live' ) + 1 );
+	assert.ok( together.order.indexOf( 'live-file' ) < second, together.order.join( ' ' ) );
 } );

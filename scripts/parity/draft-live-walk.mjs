@@ -239,6 +239,10 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 		const promise = new Promise( ( resolve ) => ( publish = resolve ) );
 		return { promise, publish };
 	} );
+	// The first page's load fills the context's cache before the other pages ask for the same files: asked for by several pages
+	// at once from an empty cache, a payment or map widget's files take many times as long and a load can run out of time.
+	let firstLoaded;
+	const firstLoad = new Promise( ( resolve ) => ( firstLoaded = resolve ) );
 	const walkChain = async ( chain, index ) => {
 		const tab = 0 === index ? firstTab : await openPage();
 		const { page, h, cdp, pressCdp } = tab;
@@ -255,6 +259,7 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 				if ( cfg[ side ].open ) {
 					await cfg[ side ].open( h );
 				}
+				firstLoaded();
 			}
 			for ( const state of chain ) {
 				if ( state.widths && ! state.widths.includes( width ) ) {
@@ -266,6 +271,7 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 				let start = chainBroken;
 				if ( ! start && index && null === rest ) {
 					// The first state of a later group: its page is loaded now, and judged once the group before has settled its rest.
+					await firstLoad;
 					await load( h );
 					let loaded = await readRest( page );
 					const before = await restAfter[ index - 1 ].promise;
@@ -428,6 +434,8 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 				}
 			brokenPictures.push( ...( tab.draft?.done() ?? [] ) );
 		} finally {
+			// A first page that failed to load holds nobody back.
+			index || firstLoaded();
 			// A group that ran no state here settled no rest of its own: the group before it stands.
 			restAfter[ index ].publish( rest ?? ( index ? await restAfter[ index - 1 ].promise : null ) );
 			chain.forEach( ( state ) => board?.set( state.name, states[ state.name ] ) );
