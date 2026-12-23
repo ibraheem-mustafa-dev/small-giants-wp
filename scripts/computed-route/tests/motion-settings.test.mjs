@@ -113,7 +113,7 @@ test( 'MUST FAIL: an endless ring growing from a status dot is the open-status d
 
 test( 'MUST FAIL: a script that scrolls the container to the accordion row it opened is the scroll-to-opened settings, the gap taken from the code', () => {
 	const SCROLL = rec( 'S-3', { mechanism: 'js-scroll', trigger: { type: 'state', detail: '560ms after state.acc opens', state_keys: [ 'acc' ] }, source: { function: 'animateAcc', code: 'sc.scrollTo({ top, behavior: this.rm ? \'auto\' : \'smooth\' })' }, delay_ms: 560, properties: [ { property: 'scrollTop', from: null, to: 'row.offsetTop - 6' } ] } );
-	assert.deepEqual( run( [ [ 'sgs/nav-drawer-menu', '10' ] ], [ SCROLL ] ).attrs(), { accordionScrollIntoView: true } );
+	assert.deepEqual( run( [ [ 'sgs/nav-drawer-menu', '10' ] ], [ SCROLL ] ).attrs(), { accordionScrollIntoView: true, accordionScrollGap: '6px' } );
 	assert.deepEqual( run( [ [ 'sgs/accordion', '10' ] ], [ SCROLL ] ).attrs(), { scrollToOpened: true, scrollToOpenedGap: '6px' } );
 } );
 
@@ -122,11 +122,11 @@ test( 'MUST FAIL: a scroll box that declares none of the scroll settings passes 
 	// The drawer's scroll box holding the menu and a heading.
 	const menu = run( [ [ 'sgs/container', '10', [ 1, 2 ] ], [ 'sgs/nav-drawer-menu' ], [ 'sgs/heading' ] ], [ SCROLL ] );
 	assert.deepEqual( reasons( menu.out ), [] );
-	assert.deepEqual( [ menu.attrs( 0 ), menu.attrs( 1 ), menu.attrs( 2 ) ], [ {}, { accordionScrollIntoView: true }, {} ] );
-	assert.deepEqual( menu.out.writes.map( ( w ) => [ w.node, w.block, w.attr ] ), [ [ 'r1', 'sgs/nav-drawer-menu', 'accordionScrollIntoView' ] ], 'the write names the block that holds the setting' );
+	assert.deepEqual( [ menu.attrs( 0 ), menu.attrs( 1 ), menu.attrs( 2 ) ], [ {}, { accordionScrollIntoView: true, accordionScrollGap: '6px' }, {} ] );
+	assert.deepEqual( menu.out.writes.map( ( w ) => [ w.node, w.block, w.attr ] ), [ [ 'r1', 'sgs/nav-drawer-menu', 'accordionScrollIntoView' ], [ 'r1', 'sgs/nav-drawer-menu', 'accordionScrollGap' ] ], 'the write names the block that holds the setting' );
 	// A second case two levels down, and both kinds of accordion in one box.
 	const deep = run( [ [ 'sgs/container', '10', [ 1, 3 ] ], [ 'sgs/container', null, [ 2 ] ], [ 'sgs/accordion' ], [ 'sgs/nav-drawer-menu' ] ], [ SCROLL ] );
-	assert.deepEqual( [ deep.attrs( 2 ), deep.attrs( 3 ) ], [ { scrollToOpened: true, scrollToOpenedGap: '6px' }, { accordionScrollIntoView: true } ] );
+	assert.deepEqual( [ deep.attrs( 2 ), deep.attrs( 3 ) ], [ { scrollToOpened: true, scrollToOpenedGap: '6px' }, { accordionScrollIntoView: true, accordionScrollGap: '6px' } ] );
 	// The opposite: the script's own element holds the setting itself, so nothing inside it takes one.
 	const own = run( [ [ 'sgs/accordion', '10', [ 1 ] ], [ 'sgs/accordion' ] ], [ SCROLL ] );
 	assert.deepEqual( [ own.attrs( 0 ), own.attrs( 1 ) ], [ { scrollToOpened: true, scrollToOpenedGap: '6px' }, {} ] );

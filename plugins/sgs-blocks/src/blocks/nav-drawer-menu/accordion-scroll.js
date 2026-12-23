@@ -6,8 +6,9 @@
  * (every running animation and transition inside the row), then, if the row's
  * top is above the visible area or below its top 40%, scrolls the nearest
  * scrolling ancestor (the drawer, or its body when the top row is pinned) so
- * the row sits at the top, less the row's own `scroll-margin-top`. Smooth
- * scrolling, instant under prefers-reduced-motion. Closing a row does nothing.
+ * the row sits at the top, less the row's own `scroll-margin-top`
+ * (`accordionScrollGap`). Smooth scrolling, instant under
+ * prefers-reduced-motion. Closing a row does nothing.
  *
  * @package SGS\Blocks
  */
@@ -70,19 +71,18 @@ function bringIntoView( row ) {
 	}
 	const margin =
 		parseFloat( window.getComputedStyle( row ).scrollMarginTop ) || 0;
-	const top = Math.max(
-		0,
+	const rowTop =
 		row.getBoundingClientRect().top -
-			scroller.getBoundingClientRect().top +
-			scroller.scrollTop -
-			margin
-	);
+		scroller.getBoundingClientRect().top +
+		scroller.scrollTop;
+	// Judged by the row itself: the margin shortens the scroll, never decides whether there is one.
 	if (
-		top >= scroller.scrollTop &&
-		top <= scroller.scrollTop + scroller.clientHeight * VISIBLE_FRACTION
+		rowTop >= scroller.scrollTop &&
+		rowTop <= scroller.scrollTop + scroller.clientHeight * VISIBLE_FRACTION
 	) {
 		return;
 	}
+	const top = Math.max( 0, rowTop - margin );
 	const reduce = window.matchMedia(
 		'(prefers-reduced-motion: reduce)'
 	).matches;

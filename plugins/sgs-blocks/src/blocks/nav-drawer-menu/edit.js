@@ -608,6 +608,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 					accordionScrollIntoView={
 						attributes.accordionScrollIntoView
 					}
+					accordionScrollGap={ attributes.accordionScrollGap }
 					parentRowAction={ attributes.parentRowAction }
 					megaDrawerMode={ megaDrawerMode }
 					markPageOwnItem={ attributes.markPageOwnItem }

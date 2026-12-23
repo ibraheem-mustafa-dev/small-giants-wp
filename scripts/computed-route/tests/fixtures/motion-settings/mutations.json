@@ -31,7 +31,7 @@
 	},
 	{
 		"file": "lib/motion-behaviour-settings.mjs",
-		"find": "...( null === gap ? [] : [ { attr: 'scrollToOpenedGap', value: px( gap ) } ] )",
+		"find": "...gapAt( 'scrollToOpenedGap' )",
 		"replace": "...[]",
 		"why": "the scroll gap is dropped"
 	},

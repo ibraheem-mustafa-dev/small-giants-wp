@@ -5,6 +5,7 @@ import {
 	ToggleGroupControl,
 	ToggleGroupControlOption,
 } from '../../components/primitives';
+import { SgsLengthControl } from '../../components';
 
 /**
  * SGS Nav Drawer Menu (sgs/nav-drawer-menu) — Settings tab: the "Menu" panel
@@ -25,6 +26,7 @@ import {
  * @param {Array}    root0.menuOptions             From useNavMenuSource().
  * @param {boolean}  root0.isResolving             From useNavMenuSource().
  * @param {boolean}  root0.accordionScrollIntoView Scroll an opened row near the top.
+ * @param {string}   root0.accordionScrollGap      Space left above a row scrolled to the top.
  * @param {string}   root0.parentRowAction         The block's `parentRowAction` attribute.
  * @param {string}   root0.megaDrawerMode          The block's `megaDrawerMode` attribute.
  * @param {Function} root0.setAttributes           The block's attribute setter.
@@ -34,6 +36,7 @@ export default function MenuSettingsPanel( {
 	menuOptions,
 	isResolving,
 	accordionScrollIntoView,
+	accordionScrollGap,
 	parentRowAction,
 	megaDrawerMode,
 	markPageOwnItem,
@@ -97,6 +100,16 @@ export default function MenuSettingsPanel( {
 				}
 				__nextHasNoMarginBottom
 			/>
+			{ accordionScrollIntoView && (
+				<SgsLengthControl
+					presets
+					label={ __( 'Gap above the opened row', 'sgs-blocks' ) }
+					value={ accordionScrollGap ?? '' }
+					onChange={ ( val ) =>
+						setAttributes( { accordionScrollGap: val } )
+					}
+				/>
+			) }
 			<ToggleGroupControl
 				label={ __( 'Mega items in the drawer', 'sgs-blocks' ) }
 				help={ __(

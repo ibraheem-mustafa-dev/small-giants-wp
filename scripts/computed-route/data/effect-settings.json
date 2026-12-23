@@ -11,6 +11,7 @@
 	{ "block": "sgs/business-info", "attr": "openStatusDotPulse", "effect": "behaviour:dot-pulse" },
 	{ "block": "sgs/business-info", "attr": "openStatusDotPulseDuration", "effect": "behaviour:dot-pulse" },
 	{ "block": "sgs/nav-drawer-menu", "attr": "accordionScrollIntoView", "effect": "behaviour:scroll-to-opened" },
+	{ "block": "sgs/nav-drawer-menu", "attr": "accordionScrollGap", "effect": "behaviour:scroll-to-opened" },
 	{ "block": "sgs/accordion", "attr": "scrollToOpened", "effect": "behaviour:scroll-to-opened" },
 	{ "block": "sgs/accordion", "attr": "scrollToOpenedGap", "effect": "behaviour:scroll-to-opened" },
 	{ "block": "sgs/testimonial-slider", "attr": "autoplay", "effect": "behaviour:autoplay" },

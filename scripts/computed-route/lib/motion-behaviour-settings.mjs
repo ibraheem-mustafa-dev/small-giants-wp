@@ -420,10 +420,11 @@ export function accordionScrollOf( r ) {
 		return null;
 	}
 	const gap = offsetGap( p );
+	const gapAt = ( attr ) => ( null === gap ? [] : [ { attr, value: px( gap ) } ] );
 	return {
 		blocks: {
-			'sgs/nav-drawer-menu': [ { attr: 'accordionScrollIntoView', value: true } ],
-			'sgs/accordion': [ { attr: 'scrollToOpened', value: true }, ...( null === gap ? [] : [ { attr: 'scrollToOpenedGap', value: px( gap ) } ] ) ],
+			'sgs/nav-drawer-menu': [ { attr: 'accordionScrollIntoView', value: true }, ...gapAt( 'accordionScrollGap' ) ],
+			'sgs/accordion': [ { attr: 'scrollToOpened', value: true }, ...gapAt( 'scrollToOpenedGap' ) ],
 		},
 		notes: [ 'opening a row scrolls it into view' ],
 	};

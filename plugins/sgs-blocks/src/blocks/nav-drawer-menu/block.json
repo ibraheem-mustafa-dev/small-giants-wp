@@ -1065,6 +1065,21 @@
 				}
 			}
 		},
+		"accordionScrollGap": {
+			"type": "string",
+			"description": "The space left above a row that accordionScrollIntoView scrolls to the top (a CSS length or spacing preset), printed as the rows' scroll-margin-top, which accordion-scroll.js takes off the scroll. Unset leaves no space.",
+			"sgs": {
+				"meaning": {
+					"what": "Sets the space left above an opened accordion row once the drawer has scrolled it to the top.",
+					"trigger": "an accordion row opening, when scroll into view is on",
+					"parameters": {
+						"value": {
+							"unit": "CSS length"
+						}
+					}
+				}
+			}
+		},
 		"parentRowAction": {
 			"type": "string",
 			"enum": [

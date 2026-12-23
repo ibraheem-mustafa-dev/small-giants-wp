@@ -655,6 +655,11 @@ $sgs_nm_treatments = sgs_nav_shared_resolved_treatments( $attributes, 'sgs/nav-d
 // ── 4. Scoped CSS assembly (no-inline, Spec 32). ────────────────────────────
 $css  = '';
 $css .= sgs_nav_shared_item_state_css( $attributes, $uid_sel, 'sgs-nav-drawer-menu', $sgs_nm_treatments, 'primary' );
+// accordionScrollGap: accordion-scroll.js takes a row's scroll-margin-top off the scroll that brings it into view.
+$sgs_nm_scroll_gap = sgs_css_length_value( $attributes['accordionScrollGap'] ?? '' );
+if ( ! empty( $attributes['accordionScrollIntoView'] ) && '' !== $sgs_nm_scroll_gap ) {
+	$css .= $uid_sel . ' .sgs-nav-drawer-menu__item{scroll-margin-top:' . $sgs_nm_scroll_gap . ';}';
+}
 $css .= sgs_nav_shared_submenu_css(
 	$attributes,
 	$uid_sel,
