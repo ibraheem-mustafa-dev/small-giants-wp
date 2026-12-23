@@ -256,7 +256,7 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 	if ( client ) {
 		const db = openDb();
 		const inTree = ctx.treeBlocks();
-		const known = knownRows( { rows: [ ...unroutedKnown( { db, isDiscovered: ( r ) => !! calibrationForClient( client )( r.block_slug )?.discovered?.[ r.attr_name ] } ) ], inTree, surface: report.surface } );
+		const known = knownRows( { rows: [ ...unroutedKnown( { db, inTree, isDiscovered: ( r ) => !! calibrationForClient( client )( r.block_slug )?.discovered?.[ r.attr_name ] } ) ], inTree, surface: report.surface } );
 		const written = writeDebt( { file: path.resolve( flag( '--debt-out' ) || debtPath( client, REPO ) ), rows: [ ...debtRows( out, { surface: report.surface } ), ...known ], surface: report.surface, publishedOn: new Date().toISOString().slice( 0, 10 ) } );
 		console.log( `instrument debt: ${ written.rows.length } rows by owner ${ JSON.stringify( written.byOwner ) }; ${ debtRows( out, { surface: report.surface } ).length } from the chain, ${ known.length } known items. Written ${ written.file }` );
 	}

@@ -55,6 +55,17 @@ test( 'MUST FAIL: the known NULL css_property item appears from the DB; a routed
 	assert.equal( unroutedKnown( { db: db( null ), isDiscovered: ( r ) => 'skipAddsToBag' === r.attr_name } ).length, 0 );
 } );
 
+test( 'MUST FAIL: a known item of a block the surface does not hold is never asked about, so its look is not built', () => {
+	const asked = [];
+	const isDiscovered = ( r ) => ( asked.push( r.block_slug ), false );
+	assert.deepEqual( unroutedKnown( { db: db( null ), inTree: new Set( [ 'sgs/site-footer' ] ), isDiscovered } ), [] );
+	assert.deepEqual( asked, [] );
+	assert.deepEqual( unroutedKnown( { db: db( null ), inTree: new Set( [ 'sgs/choice-flow' ] ), isDiscovered } ), unroutedKnown( { db: db( null ) } ) );
+	assert.deepEqual( asked, [ 'sgs/choice-flow' ] );
+	// the command confirms only its own tree's items
+	assert.match( fs.readFileSync( new URL( '../gate-chain.mjs', import.meta.url ), 'utf8' ), /unroutedKnown\( \{ db, inTree, isDiscovered:/ );
+} );
+
 const rowsDb = () => {
 	const d = new DatabaseSync( ':memory:' );
 	d.exec( `CREATE TABLE block_attributes ( block_slug TEXT, attr_name TEXT, css_property TEXT, css_state TEXT, role TEXT, source TEXT );
