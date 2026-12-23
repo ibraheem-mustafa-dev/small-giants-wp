@@ -332,10 +332,10 @@ def run_isolated(args: "argparse.Namespace") -> int:
 
 
 @contextlib.contextmanager
-def isolation_worktree():
+def isolation_worktree(name: str = ISOLATION_WORKTREE_PREFIX):
     """This run's worktree folder: the same one every time while no other run holds it, because webpack's disk cache is
     keyed on absolute paths; a run beside another takes a folder of its own."""
-    fixed = Path(scratch_dir()) / ISOLATION_WORKTREE_PREFIX
+    fixed = Path(scratch_dir()) / name
     own = fixed.with_name(f"{fixed.name}-{os.getpid()}-{int(time.time())}")
     with contextlib.ExitStack() as held:
         try:
@@ -347,6 +347,39 @@ def isolation_worktree():
                 subprocess.run(["git", "worktree", "remove", "--force", str(fixed)], cwd=str(REPO_ROOT),
                                capture_output=True, text=True, check=False)
         yield own if fixed.exists() else fixed
+
+
+def link_dependencies(src_root: Path, wt_dir: Path) -> str | None:
+    """Gives a fresh worktree the installed packages of the checkout at `src_root`; the failure as text, else None."""
+    # node_modules is gitignored and was never part of the worktree checkout,
+    # so it is linked from the main checkout rather than reinstalled (a build
+    # writes only build/). vendor/ is a real folder instead (vendor_shell()):
+    # composer_dump_autoload() writes vendor/autoload.php and vendor/composer/,
+    # and through a link to the shared vendor/ those writes landed in the
+    # shared checkout with a base path into this temp worktree, which also
+    # shipped (proven 2026-11-11 on sandybrown's autoload_psr4.php).
+    # scripts/computed-route/node_modules is linked too: the prebuild's
+    # run-motion-fx-generators.js runs validate-motion-presets.mjs, which
+    # imports scripts/computed-route/lib/motion-schema.mjs and its ajv 8
+    # (plugins/sgs-blocks/node_modules holds only ajv 6, without dist/2020).
+    for rel in (
+        Path("plugins/sgs-blocks/node_modules"),
+        Path("plugins/sgs-blocks/vendor"),
+        Path("scripts/computed-route/node_modules"),
+    ):
+        src = src_root / rel
+        dst = wt_dir / rel
+        if not src.exists() or dst.exists():
+            continue
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            if rel.name == "vendor":
+                vendor_shell(src, dst)
+            else:
+                os.symlink(src, dst, target_is_directory=True)
+        except OSError as exc:
+            return f"symlink failed for {rel}: {exc}"
+    return None
 
 
 def _run_in_worktree(args: "argparse.Namespace", wt_dir: Path) -> int:
@@ -362,38 +395,12 @@ def _run_in_worktree(args: "argparse.Namespace", wt_dir: Path) -> int:
         return 1
 
     try:
-        # node_modules is gitignored and was never part of the worktree checkout,
-        # so it is linked from the main checkout rather than reinstalled (a build
-        # writes only build/). vendor/ is a real folder instead (vendor_shell()):
-        # composer_dump_autoload() writes vendor/autoload.php and vendor/composer/,
-        # and through a link to the shared vendor/ those writes landed in the
-        # shared checkout with a base path into this temp worktree, which also
-        # shipped (proven 2026-11-11 on sandybrown's autoload_psr4.php).
-        # scripts/computed-route/node_modules is linked too: the prebuild's
-        # run-motion-fx-generators.js runs validate-motion-presets.mjs, which
-        # imports scripts/computed-route/lib/motion-schema.mjs and its ajv 8
-        # (plugins/sgs-blocks/node_modules holds only ajv 6, without dist/2020).
-        for rel in (
-            Path("plugins/sgs-blocks/node_modules"),
-            Path("plugins/sgs-blocks/vendor"),
-            Path("scripts/computed-route/node_modules"),
-        ):
-            src = REPO_ROOT / rel
-            dst = wt_dir / rel
-            if not src.exists() or dst.exists():
-                continue
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            try:
-                if rel.name == "vendor":
-                    vendor_shell(src, dst)
-                else:
-                    os.symlink(src, dst, target_is_directory=True)
-            except OSError as exc:
-                err(f"[isolate] symlink failed for {rel}: {exc} — on Windows this "
-                    "needs Developer Mode enabled or an elevated shell for "
-                    "os.symlink(); re-run with --no-isolate to opt out.")
-                print("[ABORTED] reason: worktree-symlink-failed", flush=True)
-                return 1
+        failed = link_dependencies(REPO_ROOT, wt_dir)
+        if failed:
+            err(f"[isolate] {failed} — on Windows this needs Developer Mode enabled or an elevated shell for "
+                "os.symlink(); re-run with --no-isolate to opt out.")
+            print("[ABORTED] reason: worktree-symlink-failed", flush=True)
+            return 1
 
         wt_script = wt_dir / "plugins" / "sgs-blocks" / "scripts" / "build-deploy.py"
         if not wt_script.exists():

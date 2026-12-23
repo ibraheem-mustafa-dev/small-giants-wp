@@ -47,6 +47,7 @@ import time
 from pathlib import Path
 
 import deploy_cache  # a commit's build and gate:full, done once (sibling module)
+import background_check  # the same check, started after a commit reaches main (sibling module)
 import deploy_editor_check  # opt-in: open a local mirror's content in the block editor (sibling module)
 import deploy_multi  # several sites from one build (sibling module)
 
@@ -134,6 +135,9 @@ def build_and_gate(args: argparse.Namespace, deploy_blocks: bool) -> int:
     if args.built_by_parent:
         log("[1/5] build + gate:full: done once by the multi-site parent for every site")
         return 0
+    background_check.say_last_failure(log)
+    if args.dry_run and not args.no_cache:
+        background_check.say_state(REPO_ROOT, log)
     key = deploy_cache.run_key(
         REPO_ROOT, no_cache=args.no_cache or args.dry_run,
         isolated=os.environ.get(deploy_cache.ISOLATED_ENV) == "1",
@@ -146,7 +150,7 @@ def _build_and_gate(args: argparse.Namespace, deploy_blocks: bool, key: str | No
     """build_and_gate's work, run while this key's lock is held."""
     passed = None if args.skip_gate_full else deploy_cache.gate_pass(key)
     if passed:
-        log(f"[gate:full] PASSED for this commit ({passed['commit'][:9]}) and framework DB "
+        log(f"[gate:full] already checked: PASSED for this commit ({passed['commit'][:9]}) and framework DB "
             f"at {passed['passed_at']}; not re-run (--no-cache re-runs it)")
 
     if args.skip_build:
@@ -194,7 +198,10 @@ def _build_and_gate(args: argparse.Namespace, deploy_blocks: bool, key: str | No
             print(f"[ABORTED] reason: gate-full-failed (exit {rc}). Nothing was "
                   "uploaded.", flush=True)
             return 1
-        deploy_cache.record_pass(key, REPO_ROOT, BUILD_DIR, time.time() - began)
+        if key and key != deploy_cache.run_key(REPO_ROOT, no_cache=False, isolated=True):
+            log("[gate:full] the framework DB changed during the run: this pass is not recorded")
+        else:
+            deploy_cache.record_pass(key, REPO_ROOT, BUILD_DIR, time.time() - began)
     else:
         record_stage("gate-full (cached)", 0.0)
     return 0

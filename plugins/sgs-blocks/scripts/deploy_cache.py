@@ -68,8 +68,14 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def run_key(repo: Path, *, isolated: bool, no_cache: bool, db: Path | None = None) -> str | None:
-    """The cache key for this run, or None when the cache must not be used."""
+def _db_hash(db: Path) -> str:
+    """The database's content: its file, plus what its write-ahead log holds and has not yet written into the file."""
+    wal = db.with_name(db.name + "-wal")
+    return _sha256(db) + (_sha256(wal) if wal.exists() and wal.stat().st_size else "")
+
+
+def run_key(repo: Path, *, isolated: bool, no_cache: bool, db: Path | None = None, commit: str = "HEAD") -> str | None:
+    """The cache key for this run of `commit`, or None when the cache must not be used."""
     if no_cache or not isolated:
         return None
     # The database the gates read is the one framework_db_path() names ($SGS_FRAMEWORK_DB, else the shared one), so
@@ -77,8 +83,8 @@ def run_key(repo: Path, *, isolated: bool, no_cache: bool, db: Path | None = Non
     db = db or framework_db_path()
     if not db.is_file():
         return None
-    tree = _git(repo, "rev-parse", "HEAD^{tree}")
-    return hashlib.sha256(f"{tree}\n{_sha256(db)}".encode()).hexdigest()[:32]
+    tree = _git(repo, "rev-parse", f"{commit}^{{tree}}")
+    return hashlib.sha256(f"{tree}\n{_db_hash(db)}".encode()).hexdigest()[:32]
 
 
 def gate_pass(key: str | None) -> dict | None:
@@ -201,8 +207,30 @@ def gate_lock(key: str | None, log: Callable[[str], None], timeout_s: float = GA
     if not key:
         return contextlib.nullcontext()
     cache_root().mkdir(parents=True, exist_ok=True)
-    return package_lock(log, cache_root() / f".{key}.lock", timeout_s,
+
+    def said(message: str) -> None:
+        if message.startswith("[deploy-lock]"):
+            awaited_marker(key).touch()  # tells background_check.py not to stop the run being waited for.
+        log(message)
+
+    return package_lock(said, cache_root() / f".{key}.lock", timeout_s,
                         "this commit's build and gate:full are already running in another session; waiting for its result")
+
+
+def awaited_marker(key: str) -> Path:
+    """Touched when a run waits for this key's build and gate:full."""
+    return cache_root() / f".{key}.awaited"
+
+
+def being_run(key: str) -> bool:
+    """Whether some process holds this key's build and gate:full now."""
+    try:
+        with package_lock(lambda message: None, cache_root() / f".{key}.lock", -1):
+            return False
+    except TimeoutError:
+        return True
+    except OSError:
+        return False
 
 
 @contextlib.contextmanager
@@ -284,11 +312,35 @@ def _two_runs_of_one_commit() -> list[str]:
             run_.start()
         for run_ in runs:
             run_.join(30)
+        if not cache.awaited_marker("one-commit").exists():
+            return ["a run waiting for another's build and gate:full left no marker"]
     finally:
         cache.run_key, cache.record_pass, cache.restore_build, deploy.step_build, deploy.step_gate_full, deploy.log = real
     if codes != [0, 0] or ran != ["gate"]:
         return [f"two runs of one commit at once: exit codes {codes}, gate:full ran {len(ran)} time(s), not once"]
     return []
+
+
+def _db_changed_mid_run() -> list[str]:
+    """build-deploy.py::_build_and_gate records no pass when the key's database changed while the gates ran."""
+    import argparse
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("build_deploy_reseeded", Path(__file__).resolve().parent / "build-deploy.py")
+    deploy = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(deploy)
+    cache = deploy.deploy_cache
+    recorded: list[str] = []
+    real = (cache.run_key, cache.record_pass, deploy.step_build, deploy.step_gate_full, deploy.log)
+    cache.run_key = lambda *a, **k: "after-reseed"
+    cache.record_pass = lambda key, *a: recorded.append(key)
+    deploy.step_build, deploy.step_gate_full, deploy.log = (lambda dry_run: 0), (lambda dry_run: 0), (lambda message: None)
+    args = argparse.Namespace(built_by_parent=False, no_cache=False, dry_run=False, skip_gate_full=False, skip_build=False)
+    try:
+        deploy._build_and_gate(args, True, "before-reseed")
+    finally:
+        cache.run_key, cache.record_pass, deploy.step_build, deploy.step_gate_full, deploy.log = real
+    return [f"a pass was recorded for {recorded[0]} although the database changed during the run"] if recorded else []
 
 
 def _one_worktree_folder(base: Path) -> list[str]:
@@ -343,12 +395,28 @@ def self_test() -> list[str]:
         if run_key(repo, isolated=True, no_cache=False, db=db) == k1:
             failures.append("the key did not change when the framework DB changed")
         db.write_bytes(b"db-v1")
+        log_ahead = db.with_name("fw.db-wal")
+        log_ahead.write_bytes(b"")
+        if run_key(repo, isolated=True, no_cache=False, db=db) != k1:
+            failures.append("an empty write-ahead log changed the key")
+        log_ahead.write_bytes(b"a reseed not yet written into the file")
+        if run_key(repo, isolated=True, no_cache=False, db=db) == k1:
+            failures.append("the key did not change when only the framework DB's write-ahead log did")
+        log_ahead.unlink()
         (repo / "theme" / "sgs-theme" / "t.css").write_text("x", encoding="utf-8")
         git("add", "-A")
         git("commit", "-qm", "two")
         k2 = run_key(repo, isolated=True, no_cache=False, db=db)
         if k2 == k1:
             failures.append("the key did not change when a THEME file changed (gates read the theme)")
+
+        if run_key(repo, isolated=True, no_cache=False, db=db, commit="HEAD~1") != k1:
+            failures.append("the key of a named commit is not that commit's key")
+        with gate_lock(k2, lambda message: None):
+            if not being_run(k2):
+                failures.append("a key whose build and gate:full are running reads as idle")
+        if being_run(k2):
+            failures.append("an idle key reads as being run")
 
         if gate_pass(k2) is not None:
             failures.append("a key that never passed reads as passed")
@@ -411,6 +479,7 @@ def self_test() -> list[str]:
         with package_lock(held.append, lock_path, timeout_s=1.5):
             pass  # free again once released
         failures += _two_runs_of_one_commit()
+        failures += _db_changed_mid_run()
         failures += _one_worktree_folder(base)
         os.environ.pop("SGS_DEPLOY_CACHE_DIR", None)
     return failures

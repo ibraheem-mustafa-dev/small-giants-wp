@@ -655,7 +655,10 @@ def _git(*args: str) -> str:
 
 def _last_run_path() -> Path | None:
     """The failure record lives in git's common dir, shared by every worktree of the repo, so a
-    record written by a deploy's temporary worktree survives that worktree's removal."""
+    record written by a deploy's temporary worktree survives that worktree's removal. $SGS_GATES_LAST_RUN names a file of
+    the caller's own, so a background check does not replace the record a session's --only-failed reads."""
+    if os.environ.get("SGS_GATES_LAST_RUN"):
+        return Path(os.environ["SGS_GATES_LAST_RUN"])
     common = _git("rev-parse", "--path-format=absolute", "--git-common-dir")
     return Path(common) / "sgs-run-gates-last.json" if common else None
 

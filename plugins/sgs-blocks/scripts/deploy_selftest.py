@@ -16,6 +16,7 @@ import tempfile
 from deploy_scratch import scratch_dir
 from pathlib import Path
 import deploy_cache  # also puts lib/ on the path
+import background_check
 import seed_stamp
 import deploy_cart_trigger_guard
 import deploy_common
@@ -1383,6 +1384,7 @@ def self_test() -> int:
 
     failures.extend(self_test_theme_json())
     failures.extend(deploy_cache.self_test())
+    failures.extend(background_check.self_test())
     failures.extend(deploy_multi.self_test())
     failures.extend(self_test_timing())
     failures.extend(self_test_motion_qa_args())
@@ -1429,7 +1431,8 @@ def self_test() -> int:
     print(" 15. post-deploy verify: a live theme.json that is not the payload FAILS")
     print(" 16. every real TARGETS entry names a client whose snapshot prepares")
     print(" 17. deploy_cache: the key follows the tree and the DB, non-isolated runs get none, "
-          "a pass restores build/ and its generated files, the packaging lock has one holder")
+          "a pass restores build/ and its generated files, the packaging lock has one holder, a pass is not recorded when "
+          "the DB changes mid-run")
     print(" 18. deploy_multi: `all` and comma lists resolve canary-first, unknown names are "
           "refused, each child gets only its own --target")
     print(" 19. deploy_timing: the summary is slowest first and sums to about 100%, a raising stage still records its time "
@@ -1478,4 +1481,6 @@ def self_test() -> int:
           "noted, a dry run runs nothing")
     print(" 32. framework database stamp (lib/seed_stamp.py): a database seeded before or after a change a reseed reads, by a single "
           "stage from other code, or from a commit the checkout lacks is named; an unrecorded one and an unrelated change raise nothing")
+    print(" 33. background_check: only a commit on main or a push to main is queued, the newest replaces a waiting one, the "
+          "check runs on a clean copy of that commit and never in the checkout, a failure is named until a later pass")
     return 0

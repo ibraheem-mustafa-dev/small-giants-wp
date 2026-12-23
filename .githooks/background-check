@@ -1,0 +1,9 @@
+#!/bin/sh
+#
+# Queues the background check of a new tip of main (plugins/sgs-blocks/scripts/background_check.py).
+# Invoked by the per-machine wrappers .git/hooks/post-commit and .git/hooks/pre-push. Always exits 0: it never stops a
+# commit or a push.
+if command -v python >/dev/null 2>&1 && [ -f plugins/sgs-blocks/scripts/background_check.py ]; then
+	python plugins/sgs-blocks/scripts/background_check.py hook "$1"
+fi
+exit 0
