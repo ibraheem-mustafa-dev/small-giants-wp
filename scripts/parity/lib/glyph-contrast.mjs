@@ -19,13 +19,22 @@ const MARK = 'data-glyph-contrast';
 // In the page: every visible icon glyph, marked with MARK = its index, with { i, path, colours, ground, host } where host is
 // the index of its link or button (marked `${MARK}-host`) or null. `iconMax` bounds a glyph's box. `only`: that marked glyph read again, alone, as
 // { colours, ground }, or null when it is gone. `drawn`: icons drawn as a picture file or a character (a star) are read too, for the draft's looks.
-export function readGlyphs( [ mark, iconMax, only = null, drawn = false ] ) {
+// `words`: instead, the words inside the element marked `${mark}="words"` (collectWords).
+export function readGlyphs( [ mark, iconMax, only = null, drawn = false, words = false ] ) {
 	const visible = ( el ) => {
 		const r = el.getBoundingClientRect();
 		const c = getComputedStyle( el );
 		return r.width > 0 && r.height > 0 && 'hidden' !== c.visibility && el.checkVisibility?.( { opacityProperty: true, visibilityProperty: true } ) !== false;
 	};
 	const parse = ( v ) => {
+		// A colour computed in another space (color-mix results) is painted on a canvas and read back.
+		if ( /^(color|oklab|oklch|lab|lch)\(/.test( String( v ) ) ) {
+			const ctx = Object.assign( document.createElement( 'canvas' ), { width: 1, height: 1 } ).getContext( '2d' );
+			ctx.fillStyle = v;
+			ctx.fillRect( 0, 0, 1, 1 );
+			const d = ctx.getImageData( 0, 0, 1, 1 ).data;
+			return { r: d[ 0 ], g: d[ 1 ], b: d[ 2 ], a: d[ 3 ] / 255 };
+		}
 		const m = /rgba?\(([^)]+)\)/.exec( String( v ) );
 		if ( ! m ) {
 			return null;
@@ -83,6 +92,38 @@ export function readGlyphs( [ mark, iconMax, only = null, drawn = false ] ) {
 		}
 		return rgb( layers.reverse().reduce( ( under, top ) => over( top, under ), { r: 255, g: 255, b: 255, a: 1 } ) );
 	};
+	// Each element holding words inside the marked one: its text colour laid over the ground behind it. A null colour or
+	// ground is not judged; a 1px box is screen-reader text.
+	if ( words ) {
+		const el = document.querySelector( `[${ mark }="words"]` );
+		if ( ! el ) {
+			return [];
+		}
+		const holders = new Set();
+		const texts = document.createTreeWalker( el, NodeFilter.SHOW_TEXT );
+		for ( let n = texts.nextNode(); n; n = texts.nextNode() ) {
+			const box = n.parentElement.getBoundingClientRect();
+			if ( n.textContent.trim() && box.width > 1 && box.height > 1 && visible( n.parentElement ) ) {
+				holders.add( n.parentElement );
+			}
+		}
+		if ( ! holders.size && el.value ) {
+			holders.add( el );
+		}
+		return [ ...holders ].map( ( holder ) => {
+			const c = getComputedStyle( holder );
+			const behind = ground( holder );
+			const paint = parse( c.color );
+			const size = parseFloat( c.fontSize );
+			return {
+				// The element's own text: a child may be a stylesheet or a part painted another colour.
+				words: ( holder === el && el.value ? el.value : [ ...holder.childNodes ].filter( ( n ) => 3 === n.nodeType ).map( ( n ) => n.textContent ).join( ' ' ) ).trim().slice( 0, 40 ),
+				colour: behind && paint?.a ? rgb( over( paint, parse( behind ) ) ) : null,
+				ground: behind,
+				large: size >= 24 || ( size >= 18.66 && Number( c.fontWeight ) >= 700 ),
+			};
+		} );
+	}
 	// The colours an svg's drawing elements paint, or null for a gradient.
 	const coloursOf = ( svg ) => {
 		const colours = new Set();
@@ -192,6 +233,15 @@ export async function collectGlyphs( page ) {
 	await page.mouse.move( 0, 0 ).catch( () => {} );
 	await style?.evaluate( ( n ) => n.remove() ).catch( () => {} );
 	return { glyphs: rest.map( ( g ) => ( { path: g.path, rest: { colours: g.colours, ground: g.ground }, hover: hover.get( g.i ) ?? null } ) ), capped: Math.max( 0, hostIds.length - HOVER_CAP ) };
+}
+
+export const WORDS_SELECTOR = `[${ MARK }="words"]`;
+
+// The words inside one element (a button) as it is painted now: [ { words, colour, ground, large } ].
+export async function collectWords( page, element ) {
+	await page.evaluate( ( [ sel, mark ] ) => document.querySelectorAll( sel ).forEach( ( e ) => e.removeAttribute( mark ) ), [ WORDS_SELECTOR, MARK ] );
+	await element.evaluate( ( e, mark ) => e.setAttribute( mark, 'words' ), MARK );
+	return page.evaluate( readGlyphs, [ MARK, ICON_MAX, null, false, true ] );
 }
 
 // What the draft draws its icons in, at rest, however each is drawn: [ { colours, ground } ].

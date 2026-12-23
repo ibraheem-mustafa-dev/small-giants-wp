@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Can a shopper still buy? A real browser at phone size adds a real product with the page's own button, opens the
 // basket (the line is there and its price is a price) and the checkout (fields drawn, one place-order button, no page
-// error; a script error on an earlier page is a WARNING line). It NEVER places an order: nothing is submitted, and any request that would place one is aborted. Analytics
+// error; a script error on an earlier page is a WARNING line). On the way it reads the add-to-basket, proceed-to-checkout
+// and place-order buttons at rest and hovered: words under 4.5:1 against what is painted behind them (3:1 for large
+// text) are BROKEN; a gradient or picture behind them is not judged, and the line says so. It NEVER places an order: nothing is submitted, and any request that would place one is aborted. Analytics
 // hosts are blocked. The product, basket and checkout addresses are read from the site, never typed.
 //   node scripts/check-shop.mjs --url https://site [--out <dir for failure pictures>] [--block <regex>]
 //   node scripts/check-shop.mjs --selftest
@@ -11,6 +13,8 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { openDevtools } from './parity/lib/devtools.mjs';
+import { bestContrast, collectWords, WORDS_SELECTOR } from './parity/lib/glyph-contrast.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d = null) => { const i = args.indexOf('--' + n); return i < 0 ? d : args[i + 1] ?? d; };
@@ -24,7 +28,10 @@ const BASKET_LINE = '.wc-block-cart-items__row, .woocommerce-cart-form__cart-ite
 const PRICE = '.wc-block-components-product-price__value, .wc-block-components-formatted-money-amount, .woocommerce-Price-amount';
 const PLACE_ORDER = '.wc-block-components-checkout-place-order-button, #place_order';
 const ADD_BUTTON = '.buybox__add-to-cart, .single_add_to_cart_button, button[name="add-to-cart"], .wc-block-components-product-add-to-cart-button';
+const PROCEED_BUTTON = '.wc-block-cart__submit-button, .checkout-button';
 const BUYABLE_TYPES = ['simple', 'variable'];
+const TEXT_MIN = 4.5;
+const LARGE_TEXT_MIN = 3;
 
 /** A request to another company's measurement service. */
 export const isAnalytics = (url) => { try { return ANALYTICS.test(new URL(url).hostname); } catch { return false; } };
@@ -65,7 +72,94 @@ export function pageKind(html) {
   return null;
 }
 
-function selftest() {
+/** One button's words in one state (collectWords): the faults, and what could not be judged. */
+export function judgeWords(name, state, words) {
+  const faults = [];
+  const unjudged = words.length ? [] : [`${name} ${state} (no words to read)`];
+  const told = new Set(); // one fault for each pair of colours, whatever number of parts wear it
+  for (const w of words) {
+    const best = w.colour && w.ground ? bestContrast({ colours: [w.colour], ground: w.ground }) : null;
+    const min = w.large ? LARGE_TEXT_MIN : TEXT_MIN;
+    if (!best) unjudged.push(`${name} ${state} (gradient or picture behind or in the words)`);
+    else if (best.ratio < min && !told.has(w.colour + w.ground) && told.add(w.colour + w.ground)) faults.push(`the ${name} button ${state === 'hover' ? 'with the pointer on it' : 'at rest'} reads ${w.colour} on ${w.ground}, ${best.ratio}:1, under ${min}:1 ("${w.words}")`);
+  }
+  return { faults, unjudged: [...new Set(unjudged)] };
+}
+
+/** A button's words at rest and with :hover forced on it (never clicked). `picture` shows the first fault found. */
+export async function readButton(page, name, button) {
+  const out = { faults: [], unjudged: [], picture: null };
+  const until = Date.now() + 4000; // a checkout disables its button while it totals
+  while ((await button.isDisabled().catch(() => false)) && Date.now() < until) await page.waitForTimeout(200);
+  if (await button.isDisabled().catch(() => false)) { out.unjudged.push(`${name} (disabled)`); return out; }
+  const still = await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
+  const read = async (state) => {
+    const seen = judgeWords(name, state, await collectWords(page, button));
+    out.faults.push(...seen.faults);
+    out.unjudged.push(...seen.unjudged);
+    if (seen.faults.length && !out.picture) {
+      await button.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => {});
+      out.picture = await page.screenshot({ timeout: 10000 }).catch(() => null);
+    }
+  };
+  let cdp = null;
+  try {
+    await page.mouse.move(0, 0);
+    await read('rest');
+    cdp = await openDevtools(page);
+    // SGS hover rules stand down while the last pointer was a finger.
+    await page.evaluate(() => document.documentElement.classList.remove('sgs-touch-input'));
+    const { root } = await cdp.send('DOM.getDocument', { depth: 0 });
+    const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: WORDS_SELECTOR });
+    await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['hover'] });
+    await read('hover');
+    await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] });
+  } finally {
+    await cdp?.detach().catch(() => {});
+    await still.evaluate((n) => n.remove()).catch(() => {});
+  }
+  return out;
+}
+
+/** The button reading itself, in a real browser, on drawn buttons. */
+async function contrastCases(eq) {
+  const { chromium } = await import('./computed-route/node_modules/playwright/index.mjs');
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    const sweep = 'position:relative;isolation:isolate';
+    const fill = 'content:"";position:absolute;inset:0;background:#222;z-index:-1;transform-origin:left';
+    await page.setContent(`<style>button{border:0;padding:12px 24px;font-size:16px;background:#f5c518}
+      #cream{color:#fdf6e3} #dark{color:#1e1e1e}
+      #sweep,#unswept{${sweep};color:#fff} #sweep::before{${fill};transform:scaleX(1)} #unswept::before{${fill};transform:scaleX(0)}
+      #hover{background:#333;color:#fff} #hover:hover{background:#fdf6e3}
+      #gradient{background:linear-gradient(#000,#fff);color:#fff}
+      #large{background:#888;color:#fff;font-size:24px} #small{background:#888;color:#fff}
+      #mixed{background:color-mix(in oklab, #f5c518 90%, #fff);color:#fdf6e3}</style>
+      <button id="cream">Pay</button><button id="dark">Pay</button><button id="sweep">Pay</button><button id="unswept">Pay</button>
+      <button id="hover"><span>Checkout securely</span></button><button id="gradient">Pay</button>
+      <button id="large">Pay</button><button id="small">Pay</button><button id="mixed">Pay</button>`);
+    const seen = async (id) => {
+      const r = await readButton(page, 'place-order', page.locator('#' + id));
+      return { faults: r.faults.map((f) => (/at rest/.test(f) ? 'rest' : 'hover')), judged: !r.unjudged.length };
+    };
+    const fine = { faults: [], judged: true };
+    const both = { faults: ['rest', 'hover'], judged: true };
+    eq('cream on yellow fails', await seen('cream'), both);
+    eq('dark on yellow passes', await seen('dark'), fine);
+    eq('white over a dark sweep passes', await seen('sweep'), fine);
+    eq('white over a sweep not yet drawn fails', await seen('unswept'), both);
+    eq('white on cream on hover fails', await seen('hover'), { faults: ['hover'], judged: true });
+    eq('a gradient is not judged', await seen('gradient'), { faults: [], judged: false });
+    eq('large text needs only 3:1', await seen('large'), fine);
+    eq('small text in the same colours fails', await seen('small'), both);
+    eq('a mixed ground colour is read', await seen('mixed'), both);
+  } finally {
+    await browser.close();
+  }
+}
+
+async function selftest() {
   const cases = [];
   const eq = (name, got, want) => cases.push([name, JSON.stringify(got) === JSON.stringify(want), got, want]);
   eq('pound price', isPrice('£12.50'), true);
@@ -94,6 +188,7 @@ function selftest() {
   eq('cart page', pageKind('<div class="wp-block-woocommerce-cart alignwide">'), 'cart');
   eq('checkout page', pageKind('<div class="wp-block-woocommerce-checkout">'), 'checkout');
   eq('mini-cart is not the cart page', pageKind('<div class="wp-block-woocommerce-cart-link">'), null);
+  await contrastCases(eq);
   let bad = 0;
   for (const [n, ok, got, want] of cases) { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${ok ? '' : `  got ${JSON.stringify(got)} want ${JSON.stringify(want)}`}`); }
   console.log(`${cases.length - bad}/${cases.length} self-test cases pass`);
@@ -137,7 +232,7 @@ async function followOwnLink(page, kind, go) {
 }
 
 /** Click the product page's own add button, choosing a first option where the page preselects none. */
-async function addFromPage(page) {
+async function addFromPage(page, beforeClick) {
   const button = page.locator(ADD_BUTTON).filter({ visible: true }).first();
   const byName = page.getByRole('button', { name: /add to (basket|cart|bag)/i }).filter({ visible: true }).first();
   const add = (await button.waitFor({ timeout: 8000 }).then(() => true, () => false)) ? button : byName;
@@ -148,6 +243,7 @@ async function addFromPage(page) {
       await group.locator('label, [role="radio"]').first().click({ timeout: 2000 }).catch(() => {});
     }
   }
+  await beforeClick(add);
   await add.click({ timeout: 8000 }).catch((e) => { throw new Outcome(BROKEN, `the add-to-basket button cannot be clicked (${e.message.split('\n')[0]})`); });
 }
 
@@ -157,9 +253,21 @@ const basketCount = (page, site) => page.evaluate(async (url) => {
   return res.ok ? (await res.json()).items_count : 0;
 }, `${site}/wp-json/wc/store/v1/cart`).catch(() => 0); // the page may be mid-navigation after the click
 
-async function walk(context, site, product, pages, step) {
+async function walk(context, site, product, pages, step, state) {
   const page = await context.newPage();
   const errors = [];
+  const faults = [];
+  const unjudged = [];
+  let picture = null;
+  // Gathered and reported together at the end, so one unreadable button does not hide the next.
+  const readable = async (name, button) => {
+    const seen = await readButton(page, name, button)
+      .catch((e) => ({ faults: [], unjudged: [`${name} (could not be read: ${e.message.split('\n')[0]})`], picture: null }));
+    faults.push(...seen.faults);
+    unjudged.push(...seen.unjudged);
+    picture ||= seen.picture;
+    if (faults.length) state.broken = Object.assign(new Outcome(BROKEN, `${product.permalink} | button contrast: ${faults.join('; ')}`), { shot: picture });
+  };
   const origin = new URL(site).origin;
   page.on('pageerror', (e) => {
     const stack = String(e.stack || '');
@@ -178,7 +286,7 @@ async function walk(context, site, product, pages, step) {
     step.name = 'product page';
     await go(product.permalink);
     step.name = 'add to basket';
-    await addFromPage(page);
+    await addFromPage(page, (button) => readable('add-to-basket', button));
     const until = Date.now() + 12000;
     let count = 0;
     while (!count && Date.now() < until) { count = await basketCount(page, site); if (!count) await page.waitForTimeout(400); }
@@ -193,6 +301,9 @@ async function walk(context, site, product, pages, step) {
     const price = line.locator(PRICE).filter({ visible: true }).first();
     const priceText = await price.innerText({ timeout: 8000 }).catch(() => '');
     if (!isPrice(priceText)) throw new Outcome(BROKEN, `the basket line's price is not a price: "${priceText}"`);
+    const proceed = page.locator(PROCEED_BUTTON).filter({ visible: true }).first();
+    if (await proceed.waitFor({ timeout: 5000 }).then(() => true, () => false)) await readable('proceed-to-checkout', proceed);
+    else unjudged.push('proceed-to-checkout (no such button found)');
 
     step.name = 'checkout';
     if (pages.checkout) await go(pages.checkout);
@@ -206,10 +317,18 @@ async function walk(context, site, product, pages, step) {
     if (fields < 3) throw new Outcome(BROKEN, `the checkout draws ${fields} fields`);
     const atCheckout = errors.filter((x) => x.step === 'checkout');
     if (atCheckout.length) throw new Outcome(BROKEN, `page error: ${said(atCheckout)}`);
-    return { price: priceText.trim(), fields, warnings: errors.length ? said(errors) : '' };
+    await readable('place-order', buttons.first());
+    if (faults.length) {
+      step.name = 'button contrast';
+      throw new Outcome(BROKEN, faults.join('; '));
+    }
+    return { price: priceText.trim(), fields, warnings: errors.length ? said(errors) : '', unjudged };
   } catch (e) {
     const failure = e instanceof Outcome ? e : new Outcome(BROKEN, `${e.message.split('\n')[0]}`);
     failure.message = `${step.name}: ${failure.message}${errors.length && !failure.message.includes('page error') ? ` | page error: ${said(errors.slice(0, 1))}` : ''}`;
+    if (faults.length && step.name !== 'button contrast') failure.message += ` | button contrast: ${faults.join('; ')}`;
+    if (unjudged.length) failure.message += ` | contrast not judged: ${unjudged.join(', ')}`;
+    failure.shot = step.name === 'button contrast' ? picture : null;
     failure.page = page;
     failure.step = step.name;
     throw failure;
@@ -241,9 +360,9 @@ async function check(site, outDir, block, state) {
         return route.fallback();
       });
       try {
-        const seen = await walk(context, site, product, pages, { name: 'start' });
+        const seen = await walk(context, site, product, pages, { name: 'start' }, state);
         if (seen.warnings) console.log(`[shop-check] WARNING: page error before the checkout: ${seen.warnings}`);
-        console.log(`[shop-check] PASS: ${product.permalink} added, basket line priced ${seen.price}, checkout draws ${seen.fields} fields and one place-order button (nothing submitted)`);
+        console.log(`[shop-check] PASS: ${product.permalink} added, basket line priced ${seen.price}, checkout draws ${seen.fields} fields and one place-order button (nothing submitted)${seen.unjudged.length ? `; contrast not judged: ${seen.unjudged.join(', ')}` : ''}`);
         return 0;
       } catch (e) {
         failure = e;
@@ -251,7 +370,8 @@ async function check(site, outDir, block, state) {
         if (e.page) {
           fs.mkdirSync(outDir, { recursive: true });
           failure.picture = path.join(outDir, `shop-check-${new URL(site).host.replace(/[^\w.-]/g, '_')}-${Date.now()}.png`);
-          await e.page.screenshot({ path: failure.picture, fullPage: false, timeout: 10000 }).catch(() => { failure.picture = null; });
+          if (e.shot) fs.writeFileSync(failure.picture, e.shot);
+          else await e.page.screenshot({ path: failure.picture, fullPage: false, timeout: 10000 }).catch(() => { failure.picture = null; });
         }
         if (e.code !== BROKEN) throw failure;
         state.broken = failure;
@@ -283,6 +403,11 @@ async function main() {
     // Running out of time after a product has already failed leaves that failure standing.
     const e = thrown.code === NOT_CHECKED && state.broken ? state.broken : thrown;
     const code = e.code === NOT_CHECKED ? NOT_CHECKED : BROKEN;
+    if (e.shot && !e.picture) {
+      fs.mkdirSync(outDir, { recursive: true });
+      e.picture = path.join(outDir, `shop-check-${new URL(site).host.replace(/[^\w.-]/g, '_')}-${Date.now()}.png`);
+      fs.writeFileSync(e.picture, e.shot);
+    }
     console.log(`[shop-check] ${code === BROKEN ? 'FAIL' : 'NOT CHECKED'}: ${e.message}${e.picture ? `\n[shop-check] picture: ${e.picture}` : ''}`);
     return code;
   } finally {
