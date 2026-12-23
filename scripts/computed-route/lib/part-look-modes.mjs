@@ -115,6 +115,8 @@ import { HOLE, siblingWordings } from './draft-wordings.mjs';
 const AMOUNT = /\s*[·•|–-]?\s*[£$€]\s?\d[\d.,]*|\s*\d[\d.,]*\s?[£$€]/;
 const has = ( reads, part ) => WIDTHS.some( ( w ) => ( reads[ part ]?.[ w ] || [] ).length );
 const AMOUNT_IN = /[£$€]\s?\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s?[£$€]/;
+// Every amount of a text, its pence (two digits after a point or comma) captured whichever side the sign is on.
+const AMOUNTS = /[£$€]\s?\d+(?:[,.]\d{3})*([.,]\d{2})?(?!\d)|\d+(?:[,.]\d{3})*([.,]\d{2})?\s?[£$€]/g;
 const amountOf = ( text ) => {
 	const m = AMOUNT_IN.exec( String( text || '' ) );
 	return m ? parseFloat( m[ 0 ].replace( /[^\d.]/g, '' ) ) : null;
@@ -252,6 +254,17 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			out.settings[ rule.setting ] = { code: has( reads, rule.whenDrawnEverywhere ) ? 'notEveryWidth' : 'notDrawn' };
 			continue;
 		}
+		let penceEvidence = '';
+		// Sums that print a whole amount with its pence ("£5.00", never "£5"): the pennies a shop may drop from product prices.
+		if ( rule.whenPence ) {
+			const whole = [].concat( rule.whenPence ).flatMap( ( part ) => instances( reads, part ) ).flatMap( ( i ) => [ ...String( i.text || '' ).matchAll( AMOUNTS ) ] )
+				.map( ( m ) => ( { words: m[ 0 ], pence: m[ 1 ] ?? m[ 2 ] ?? '' } ) ).filter( ( a ) => '' === a.pence || /^[.,]00$/.test( a.pence ) );
+			if ( ! whole.length || whole.some( ( a ) => ! a.pence ) ) {
+				out.settings[ rule.setting ] = { code: whole.length ? 'noPence' : 'noWholeAmount' };
+				continue;
+			}
+			penceEvidence = `the draft's sums print a whole amount with its pence ${ JSON.stringify( whole[ 0 ].words ) }`;
+		}
 		// A part the draft draws beneath another at one width (the order summary under the Place order button on a phone): the first
 		// drawn copy of each at that width, set against each other by their boxes. Either undrawn or any other place writes nothing.
 		let belowEvidence = '';
@@ -298,7 +311,7 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			continue;
 		}
 		let value = rule.value;
-		let evidence = rule.whenBelow ? belowEvidence : rule.whenStyle ? `every ${ rule.whenStyle.part } of the draft reads ${ rule.whenStyle.style } ${ rule.whenStyle.equals }` : rule.whenAbsent ? `the draft draws no ${ [].concat( rule.whenAbsent ).join( ' or ' ) } at any width` : rule.whenDrawnEverywhere ? `the draft draws ${ rule.whenDrawnEverywhere } at every width` : ( rule.whenFound ? `the draft draws ${ rule.whenFound }` : ( rule.reason || '' ) );
+		let evidence = rule.whenPence ? penceEvidence : rule.whenBelow ? belowEvidence : rule.whenStyle ? `every ${ rule.whenStyle.part } of the draft reads ${ rule.whenStyle.style } ${ rule.whenStyle.equals }` : rule.whenAbsent ? `the draft draws no ${ [].concat( rule.whenAbsent ).join( ' or ' ) } at any width` : rule.whenDrawnEverywhere ? `the draft draws ${ rule.whenDrawnEverywhere } at every width` : ( rule.whenFound ? `the draft draws ${ rule.whenFound }` : ( rule.reason || '' ) );
 		if ( rule.from?.text ) {
 			const cut = ( t ) => {
 				const tail = rule.from.minus ? instances( reads, rule.from.minus ).map( ( i ) => String( i.text || '' ) ).find( ( x ) => x && String( t ).endsWith( x ) ) : null;
