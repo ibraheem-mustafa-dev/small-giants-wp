@@ -241,7 +241,7 @@ test( 'in Chromium: a default hover reaches an element only by a :hover rule of 
 	const browser = await chromium.launch( { headless: true } );
 	try {
 		const page = await browser.newPage( { viewport: { width: 800, height: 600 } } );
-		await page.setContent( '<style>.card:hover{color:red}.card:hover .t{color:blue}.gone{display:none}.gone:hover{color:red}#own:hover{background:#000}</style><div class="card"><span id="inner">in</span><b class="t" id="t">t</b></div><div id="own">own</div><div class="gone" id="gone">x</div>' );
+		await page.setContent( '<style>.card:hover{outline:1px solid red}.card:hover .t{color:blue}.gone{display:none}.gone:hover{color:red}#own:hover{background:#000}</style><div class="card"><span id="inner">in</span><b class="t" id="t">t</b></div><div id="own">own</div><div class="gone" id="gone">x</div>' );
 		await page.evaluate( () => {
 			[ 'inner', 't', 'own', 'gone' ].forEach( ( id, n ) => document.getElementById( id ).setAttribute( 'data-ledger-n', String( n ) ) );
 		} );

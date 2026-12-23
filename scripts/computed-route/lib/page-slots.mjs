@@ -11,6 +11,10 @@ export const PAGE_BYTES = 1.5 * ( 1024 ** 3 );
 export const MAX_PAGES = 8;
 export const SLOT_DIR_VAR = 'SGS_PAGE_SLOT_DIR';
 const POLL_MS = 100;
+// What a slot another process holds, or is just letting go, answers: Windows refuses the open of a file being removed rather than finding it.
+const HELD = [ 'EEXIST', 'EPERM', 'EACCES', 'EBUSY' ];
+// A removal Windows refuses while another process reads the slot is tried again.
+const REMOVE = { force: true, recursive: true, maxRetries: 10 };
 
 export const pageCeiling = ( { cores = os.availableParallelism(), freeMem = os.freemem() } = {} ) => Math.max( 2, Math.min( MAX_PAGES, cores, Math.floor( freeMem / PAGE_BYTES ) ) );
 
@@ -30,12 +34,12 @@ function take( slot ) {
 		fs.writeFileSync( slot, String( process.pid ), { flag: 'wx' } );
 		return true;
 	} catch ( e ) {
-		if ( 'EEXIST' !== e.code ) {
+		if ( ! HELD.includes( e.code ) ) {
 			throw e;
 		}
 		try {
 			const owner = Number( fs.readFileSync( slot, 'utf8' ) );
-			owner && ! alive( owner ) && fs.rmSync( slot, { force: true } );
+			owner && ! alive( owner ) && fs.rmSync( slot, REMOVE );
 		} catch {}
 		return false;
 	}
@@ -61,7 +65,7 @@ export function pageSlots( { max, dir = null } = {} ) {
 			for ( let i = 0; i < size; i++ ) {
 				const slot = path.join( dir, `slot-${ i }` );
 				if ( take( slot ) ) {
-					return () => fs.rmSync( slot, { force: true } );
+					return () => fs.rmSync( slot, REMOVE );
 				}
 			}
 			await new Promise( ( r ) => setTimeout( r, POLL_MS ) );

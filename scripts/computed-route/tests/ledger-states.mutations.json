@@ -109,7 +109,7 @@
 	},
 	{
 		"file": "lib/ledger-hover.mjs",
-		"find": "( ! it.self && !! el.closest( s ) )",
+		"find": "( ( ! it.self || inherits ) && !! el.closest( s ) )",
 		"replace": "!! el.closest( s )",
 		"why": "a default hover reaches an element by its own rule only"
 	},

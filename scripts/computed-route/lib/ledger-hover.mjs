@@ -76,7 +76,8 @@ export const HOVER_BOX_PROPS = [ 'translate', 'scale', 'rotate', 'padding-top', 
 export const HOVER_PROPS = [ 'color', 'background-color', 'border-top-color', 'box-shadow', 'opacity', 'transform', 'text-decoration-line', ...HOVER_BOX_PROPS ];
 
 // Map target position n -> { props, pseudo: {}, self: true } for each target with a draft element that `plan` (hoverPlan) leaves out;
-// `self` hovers it only where a :hover rule's own selector reaches the element (a rule on an ancestor is that ancestor's target's).
+// `self` hovers it only where a :hover rule's own selector reaches the element (a rule on an ancestor is that ancestor's target's), or an
+// ancestor's rule sets what the element inherits, so the draft's words under a control are read as its hover leaves them.
 export function defaultHoverPlan( targets, plan ) {
 	const out = new Map();
 	targets.forEach( ( t, n ) => {
@@ -113,6 +114,8 @@ function longhandsOnly( list ) {
 // ruled, shown } }.
 export function hoverLookInPage( [ items, withRules, stateSelectors = [ ':hover' ], focusable = null ] ) {
 	const hoverSels = [];
+	// What a child takes from its parent: a rule on an ancestor that sets one changes the child's look too.
+	const INHERITS = /^(?:--|color$|font|letter-spacing|line-height|text-transform|visibility|fill|stroke|-webkit-text-fill-color)/;
 	if ( withRules ) {
 		const walk = ( rules ) => {
 			for ( const r of rules ) {
@@ -122,7 +125,7 @@ export function hoverLookInPage( [ items, withRules, stateSelectors = [ ':hover'
 					} catch {}
 				}
 				if ( r.selectorText && stateSelectors.some( ( q ) => r.selectorText.includes( q ) ) ) {
-					r.selectorText.split( ',' ).filter( ( s ) => stateSelectors.some( ( q ) => s.includes( q ) ) ).forEach( ( s ) => hoverSels.push( [ stateSelectors.reduce( ( t, q ) => t.split( q ).join( '' ), s ).replace( /::?(before|after)\b/g, '' ).trim() || '*', s.trim() ] ) );
+					r.selectorText.split( ',' ).filter( ( s ) => stateSelectors.some( ( q ) => s.includes( q ) ) ).forEach( ( s ) => hoverSels.push( [ stateSelectors.reduce( ( t, q ) => t.split( q ).join( '' ), s ).replace( /::?(before|after)\b/g, '' ).trim() || '*', s.trim(), [ ...( r.style ?? [] ) ].some( ( p ) => INHERITS.test( p ) ) ] ) );
 				}
 			}
 		};
@@ -162,9 +165,9 @@ export function hoverLookInPage( [ items, withRules, stateSelectors = [ ':hover'
 			const pcs = getComputedStyle( el, ps );
 			list.forEach( ( p ) => ( look[ `${ ps } ${ p }` ] = pcs.getPropertyValue( p ).trim() ) );
 		}
-		const reaching = withRules ? hoverSels.filter( ( [ s ] ) => {
+		const reaching = withRules ? hoverSels.filter( ( [ s, , inherits ] ) => {
 			try {
-				return el.matches( s ) || ( ! it.self && !! el.closest( s ) );
+				return el.matches( s ) || ( ( ! it.self || inherits ) && !! el.closest( s ) );
 			} catch {
 				return false;
 			}

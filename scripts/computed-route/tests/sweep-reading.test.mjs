@@ -203,6 +203,18 @@ test( 'MUST FAIL: an element of an empty box or a hidden one is given up without
 	await page.close();
 } );
 
+test( 'MUST FAIL: words that take their colour from a hovered control are read under the pointer; a ground of the control is its own', async () => {
+	const items = [ { n: 0, props: [ 'color' ], pseudo: {}, self: true } ];
+	const read = async ( rule ) => {
+		const page = await opened( `<style>button{color:#000;background:#fff;border:0;padding:20px}button:hover{${ rule }}</style><button><span data-ledger-n="0">a</span></button>` );
+		const out = await readHover( page, items );
+		await page.close();
+		return out[ 0 ];
+	};
+	assert.equal( ( await read( 'color:#f00' ) ).hover.color, 'rgb(255, 0, 0)' );
+	assert.equal( ( await read( 'background:#000' ) ).hover, undefined );
+} );
+
 test( 'MUST FAIL: a current-page state names the draft address it is read at', () => {
 	assert.equal( declaredStates( [ { name: 'current-page', live: '/about/', draftUrl: 'http://x/d#about' } ] )[ 0 ].draftUrl, 'http://x/d#about' );
 } );
@@ -234,6 +246,20 @@ test( 'MUST FAIL: the pages open at once never pass the cap, and two holders of 
 		throw new Error( 'no' );
 	} ), /no/ );
 	assert.deepEqual( fs.readdirSync( dir ), [] );
+	fs.rmSync( dir, { recursive: true, force: true } );
+} );
+
+test( 'MUST FAIL: a slot Windows refuses while another process lets it go is waited for, not a failed read', async ( t ) => {
+	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'slots-' ) );
+	const write = fs.writeFileSync;
+	let refused = 0;
+	t.mock.method( fs, 'writeFileSync', ( ...args ) => {
+		if ( ! refused++ ) {
+			throw Object.assign( new Error( 'operation not permitted' ), { code: 'EPERM' } );
+		}
+		return write( ...args );
+	} );
+	assert.equal( await pageSlots( { max: 1, dir } )( async () => 'read' ), 'read' );
 	fs.rmSync( dir, { recursive: true, force: true } );
 } );
 

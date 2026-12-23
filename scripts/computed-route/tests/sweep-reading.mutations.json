@@ -17,5 +17,7 @@
 	{"file": "lib/ledger-hover.mjs", "find": "await quietAfter( page, HOVER_LEFT_MS, { quiet: HOVER_LEFT_QUIET_MS } );", "replace": "", "why": "a panel that closes a moment later is left closed for the next read"},
 	{"file": "lib/ledger-hover.mjs", "find": "if ( reopen && ! again.has( it ) && ! under?.shown ) {", "replace": "if ( false ) {", "why": "an element taken away before the look is recorded as unreadable"},
 	{"file": "lib/ledger-hover.mjs", "find": "'active' === mode && await page.evaluate( swallowPresses );", "replace": "", "why": "a held button clicks the page and closes the panel"},
-	{"file": "lib/ledger-hover.mjs", "find": "if ( r.blank ) {", "replace": "if ( false ) {", "why": "an element nothing can point at is waited for"}
+	{"file": "lib/ledger-hover.mjs", "find": "if ( r.blank ) {", "replace": "if ( false ) {", "why": "an element nothing can point at is waited for"},
+	{"file": "lib/ledger-hover.mjs", "find": "( ( ! it.self || inherits ) && !! el.closest( s ) )", "replace": "( ! it.self && !! el.closest( s ) )", "why": "words under a hovered control are read at rest"},
+	{"file": "lib/page-slots.mjs", "find": "if ( ! HELD.includes( e.code ) ) {", "replace": "if ( 'EEXIST' !== e.code ) {", "why": "a slot being let go fails the read on Windows"}
 ]
