@@ -46,7 +46,8 @@
  * Animations API so a loop never competes with the entrance rules in the CSS cascade (a CSS `animation-name` list
  * from one rule replaces the whole list from another). `read()` returns the values the emitter wrote as custom
  * properties; the animation is rebuilt when a breakpoint the emitter uses changes, cancelled under reduced motion,
- * and paused and played from the same state `registerLoop` keeps.
+ * and paused and played from the same state `registerLoop` keeps. Its `seek( time )` moves the animation to a time in
+ * milliseconds, running or paused.
  *
  * @package
  */
@@ -337,7 +338,7 @@ export function registerLoop( el, options = {} ) {
  * @param {boolean}     [config.pauseOnTouch] As `registerLoop`.
  * @param {string}      [config.touchPause]   As `registerLoop`.
  * @param {HTMLElement} [config.observe]      As `registerLoop`.
- * @return {{pause: Function, play: Function, isPaused: Function, destroy: Function}} Controller.
+ * @return {{pause: Function, play: Function, isPaused: Function, seek: Function, destroy: Function}} Controller.
  */
 export function animateLoop( el, config ) {
 	const { read, keyframes } = config;
@@ -413,6 +414,11 @@ export function animateLoop( el, config ) {
 	return {
 		...loop,
 		rebuild: build,
+		seek( time ) {
+			if ( animation ) {
+				animation.currentTime = time;
+			}
+		},
 		destroy() {
 			stopReduced();
 			queries.forEach( ( query ) => {

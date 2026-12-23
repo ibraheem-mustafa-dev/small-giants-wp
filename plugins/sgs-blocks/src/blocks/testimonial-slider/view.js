@@ -422,6 +422,31 @@ sliders.forEach( ( slider ) => {
 		} );
 	} );
 
+	/* Keyboard focus on a link in a slide outside the track brings that slide on show: the track clips it, ring and
+	 * all, and nothing scrolls a translated list. A click leaves the track where the visitor pointed. */
+	list.addEventListener( 'focusin', ( e ) => {
+		const index = originalSlides.findIndex( ( slide ) =>
+			slide.contains( e.target )
+		);
+		if ( index < 0 || ! e.target.matches( ':focus-visible' ) ) {
+			return;
+		}
+		const shown = slideStep
+			? Math.max( 1, Math.round( layoutBox( track ).width / slideStep ) )
+			: 1;
+		const position = cloneCount + index;
+		if ( position >= visualIndex && position < visualIndex + shown ) {
+			return;
+		}
+		currentIndex = index;
+		visualIndex = position;
+		if ( fadeUp ) {
+			renderFadeUp();
+			return;
+		}
+		render( true );
+	} );
+
 	/* Touch/pointer swipe — native scroll does not provide this. */
 	let isDragging = false;
 	let dragStartX = 0;

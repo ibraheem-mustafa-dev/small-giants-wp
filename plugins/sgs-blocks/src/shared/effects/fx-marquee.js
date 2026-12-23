@@ -28,6 +28,7 @@
  *                  Until it has measured, the head gate holds it in a one-row layout that is its authored look while the
  *                  set fits (`data-sgs-marquee-hold`); a set that fits then keeps that look and one that does not runs.
  *   pauseControl   the pause button; off by default. Hover and keyboard-focus pause do not depend on it.
+ *                  Keyboard focus that lands on an item outside the window moves the paused loop to show it.
  *   reducedMotionMode  what the strip shows under reduced motion: `wrap` (every item, wrapped; the default) or `swap`
  *                  (one line of whole items replaced by the next group every `swapInterval` seconds, no movement;
  *                  `marquee-swap.js`).
@@ -58,6 +59,8 @@ const PREFIX = 'data-sgs-fx-marquee-';
 const HOLD_ATTR = 'data-sgs-marquee-hold';
 const CAP_ATTR = 'data-sgs-marquee-capped';
 const IMAGE_WAIT_MS = 1500;
+// Clear room in px an item with keyboard focus keeps from the window's ends, for its focus ring.
+const FOCUS_CLEARANCE = 8;
 const DEFAULT_SPEED = 40;
 const DEFAULT_FADE = 5;
 const TOUCH_MODES = [ 'off', 'tap', 'hold' ];
@@ -373,6 +376,56 @@ export function createMarquee( root ) {
 		);
 	}
 
+	// Keyboard focus pauses the loop wherever it stands, which can leave the focused item outside the root's clipped
+	// window, its ring and focus shadow unseen. The loop is moved so the item sits in the middle of the window.
+	function revealFocused() {
+		const target = original.ownerDocument.activeElement;
+		if ( ! loops.length || ! original.contains( target ) ) {
+			return;
+		}
+		// A click or tap focuses a link too, and leaves the strip where the visitor pointed.
+		if ( ! target.matches( ':focus-visible' ) ) {
+			return;
+		}
+		const item = Array.from( original.children ).find( ( child ) =>
+			child.contains( target )
+		);
+		const vertical = 'y' === state.axis;
+		const view = root.getBoundingClientRect();
+		const box = item.getBoundingClientRect();
+		const scale = layoutScale( original )[ state.axis ];
+		const room = ( vertical ? view.height : view.width ) / scale;
+		const size = ( vertical ? box.height : box.width ) / scale;
+		const from =
+			( vertical ? box.top - view.top : box.left - view.left ) / scale;
+		const edge = Math.max(
+			FOCUS_CLEARANCE,
+			settings.edgeFade ? ( room * settings.edgeFadeWidth ) / 100 : 0
+		);
+		if ( from >= edge && from + size <= room - edge ) {
+			return;
+		}
+		const moved = window
+			.getComputedStyle( original )
+			.translate?.split( ' ' )[ vertical ? 1 : 0 ];
+		const wanted =
+			( parseFloat( moved ) || 0 ) + ( room - size ) / 2 - from;
+		// Short of either end: a full pitch is the start of the next turn.
+		const progress = Math.min(
+			0.9999,
+			Math.max( 0.0001, -wanted / state.distance )
+		);
+		const time =
+			( REVERSED.includes( settings.direction )
+				? 1 - progress
+				: progress ) * state.period;
+		loops.forEach( ( loop ) => loop.seek( time ) );
+		// A vertical strip moves the item up or down the page too.
+		if ( vertical ) {
+			target.scrollIntoView?.( { block: 'nearest', inline: 'nearest' } );
+		}
+	}
+
 	function layout( force = true ) {
 		if ( destroyed ) {
 			return;
@@ -496,6 +549,8 @@ export function createMarquee( root ) {
 		} else {
 			loops.forEach( ( loop ) => loop.rebuild() );
 		}
+		// A rebuilt loop starts from the beginning, under a focus that may sit further along.
+		revealFocused();
 	}
 
 	function boot() {
@@ -528,11 +583,13 @@ export function createMarquee( root ) {
 			queries.push( query );
 		}
 	} );
+	original.addEventListener( 'focusin', revealFocused );
 	boot();
 
 	return {
 		destroy() {
 			destroyed = true;
+			original.removeEventListener( 'focusin', revealFocused );
 			stopReduced();
 			queries.forEach( ( query ) =>
 				query.removeEventListener( 'change', layout )

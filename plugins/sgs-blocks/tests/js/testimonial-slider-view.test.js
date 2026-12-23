@@ -279,3 +279,25 @@ describe( 'testimonial-slider loop clones: hover-capable but hidden from keyboar
 		expect( slider.querySelector( '#s1 span' ).getAttribute( 'tabindex' ) ).toBe( '0' );
 	} );
 } );
+
+describe( 'testimonial-slider: keyboard focus on a slide outside the track', () => {
+	const focusLink = ( slider, n, byKeyboard = true ) => {
+		const link = slider.querySelectorAll( '.sgs-testimonial-slider__slide:not([data-clone]) a' )[ n ];
+		link.matches = () => byKeyboard;
+		link.dispatchEvent( focusEvent( 'focusin' ) );
+	};
+
+	it( 'brings that slide on show', () => {
+		const { slider } = buildSlider();
+		loadView();
+		focusLink( slider, 2 );
+		expect( activeDot( slider ) ).toBe( 2 );
+	} );
+
+	it( 'a click leaves the track where it is', () => {
+		const { slider } = buildSlider();
+		loadView();
+		focusLink( slider, 2, false );
+		expect( activeDot( slider ) ).toBe( 0 );
+	} );
+} );

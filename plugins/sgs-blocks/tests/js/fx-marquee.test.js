@@ -179,6 +179,7 @@ beforeEach( () => {
 		paddingTop: element?.style?.paddingTop || '0px',
 		paddingBottom: element?.style?.paddingBottom || '0px',
 		getPropertyValue: ( name ) => props[ name ] || '',
+		translate: element?.dataset?.translate || 'none',
 		columnGap: `${ layout.gap + restGapFor( element ) }px`,
 		rowGap: `${ layout.gap + restGapFor( element ) }px`,
 	} ) );
@@ -949,6 +950,54 @@ describe( 'marquee copies', () => {
 			new FocusEvent( 'focusin', { bubbles: true } )
 		);
 		live().forEach( ( a ) => expect( a.playState ).toBe( 'paused' ) );
+	} );
+} );
+
+describe( 'keyboard focus on an item outside the window', () => {
+	// A 600px window over a 400px set at 100px/s: one turn is 4000ms.
+	const focusAt = ( root, left, byKeyboard = true ) => {
+		const link = root.querySelector( '[data-sgs-marquee-set] a' );
+		link.getBoundingClientRect = () => ( { left, width: 100, top: 0, height: 100 } );
+		link.matches = () => byKeyboard;
+		link.setAttribute( 'href', '#one' );
+		link.focus();
+		link.dispatchEvent( new FocusEvent( 'focusin', { bubbles: true } ) );
+	};
+
+	test.each( [
+		[ 'left', 3100 ],
+		[ 'right', 900 ],
+	] )( 'every copy of a %s strip moves so the item is in the middle', async ( direction, time ) => {
+		const { root } = mount( {
+			attrs: `data-sgs-fx-marquee-speed="100" data-sgs-fx-marquee-direction="${ direction }"`,
+		} );
+		await boot();
+		focusAt( root, 560 );
+		// The middle of the window is 250px along: 310px back from 560.
+		live().forEach( ( a ) => expect( a.currentTime ).toBeCloseTo( time ) );
+	} );
+
+	test( 'the move counts from where the loop already stands', async () => {
+		const { root, set } = mount( { attrs: 'data-sgs-fx-marquee-speed="100"' } );
+		await boot();
+		set.dataset.translate = '-200px';
+		focusAt( root, -150 );
+		// -200px now, plus 400px back into the middle, is past the start: the start of the turn.
+		expect( live()[ 0 ].currentTime ).toBeCloseTo( 0.4 );
+	} );
+
+	test( 'an item already in view does not move the strip', async () => {
+		const { root } = mount();
+		await boot();
+		focusAt( root, 200 );
+		expect( live()[ 0 ].currentTime ).toBeUndefined();
+	} );
+
+	test( 'a click does not move the strip', async () => {
+		const { root } = mount();
+		await boot();
+		focusAt( root, 560, false );
+		expect( live()[ 0 ].currentTime ).toBeUndefined();
 	} );
 } );
 
