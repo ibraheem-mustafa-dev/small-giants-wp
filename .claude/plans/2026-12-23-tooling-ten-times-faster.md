@@ -55,6 +55,8 @@ Indus stage clock times: Solve 51 min, walk 48, menu current-page read 29, apply
 | Filling in settings, Mama's home (from `sp-fill`) | 1,787 s | 246 s | all widths read at once, waits end when the page has nothing left to do. The helper's old against new: header trees identical on Eye Care and Indus, one 2 ms animation time on Mama's home. On the joined code 376 test files: 3,172 pass, 3 known failures waiting for the reseed |
 | Filling in settings, the headers and Mama's contact (from `sp-fill`) | 282, 162 and 164 s | 134 to 184, 125 and 79 s | as above |
 | Gate chain, Indus footer (from `sp-fill`) | 8.9 min | 1 s | output identical (helper) |
+| Site looks, matching style rules to elements (from `sp-seed`) | 402 s for ten looks; one warm basket look 180 s | 269 s; 105 s | the helper's 15 look files byte-identical. On review the new matching gave no answer at all for a rule list with a hover or focus part in it (69 of 4,190 rules on three real pages) and callers took that as "matches nothing"; fixed with a test the old code fails (`1630ab28a`), now 0 of 4,190 differ from the original matcher |
+| Reseed never contacts a server with `SGS_NO_SITE` set; each block file read once (from `sp-seed`) | 64 to 66 s | about the same | 0 of 39 tables differ (helper) |
 
 Fixed with it: a draft whose React file failed to download still reported "loaded" with nothing drawn, and the reading was saved as good. Fill, the motion sample, the inventory, the part looks and the act check now refuse such a page (`lib/draft-boot.mjs`), and every reading saved before the fix is read again. Added on review: the new wait counts a component the draft is still fetching (`b72467ceb`). The kept copy of the draft's internet files holds pinned versions only. Still open: the page comparison (`sp-walk`) and the other draft readers (`sp-fill`, round 2).
 
@@ -70,7 +72,9 @@ For Bean's one combined plan, beside the items already listed: sampling motion b
 
 Waiting for Bean: yes or no to the split hero fix before the reclone (asked 23 December, recommended yes).
 
-Left out: replaying a gate's stored pass (tag `keep-input-cache`), because it showed no gain on a quiet machine. Being built: one check at the start of a clone run that refuses old versions of what it reads (Bean, 23 December; `sp-gates`, report `E:/sgs-tmp/sp/sp-gates-versions.md`); no reclone starts before it is joined.
+Left out: replaying a gate's stored pass (tag `keep-input-cache`), because it showed no gain on a quiet machine.
+
+**Old files can no longer reach a clone run unseen** (Bean, 23 December: "previous runs being pointless because they somehow used some old versions of files"; `scripts/computed-route/lib/run-versions.mjs`, Spec 48 FR-48-132). A run stops before its first stage when the draft folder, its readings, the theme snapshot, page map, code, framework database, setting records, plugin build or the site's copy of the plugin is an old version, and names each one with its cure. Run read-only against the Eye Care clone it refused in 6 s: the database lacks 100 settings, all 117 setting records are out of date, the build carries no version stamp and the site's plugin differs. So before the next reclone: reseed, restamp the records, build, sync each site. Still open with `sp-gates`: a reading made by older reader code is printed but not refused, and records left by a run that failed part-way.
 
 The whole route suite is not ten times faster: its longest files alone take 100 to 150 s. After the reseed recheck `fill-button-circle-diameter` (6), `in-198-discover-deeper-effects`, `intake-schemas`, `ledger-look-coverage`, `part-look-verify` and `fix-R067`, which fail on a database copy older than the code.
 
