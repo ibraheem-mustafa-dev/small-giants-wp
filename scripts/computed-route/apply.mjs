@@ -36,6 +36,7 @@ import { changesPost, matches, patchesFor } from './lib/apply-ops.mjs';
 import { pendingProblem, recordChecks, undoneOf } from './lib/apply-run-files.mjs';
 import { writeAndCheck } from './lib/apply-write.mjs';
 import { secondWriter } from './lib/line-writers.mjs';
+import { fillRecords, lateWrites, paintsInState } from './lib/apply-late-write.mjs';
 import { withBuildTurn } from './lib/build-turn.mjs';
 import { workerCeiling } from './lib/worker-pool.mjs';
 import { applyOptions } from './apply-options.mjs';
@@ -125,7 +126,7 @@ function patch( site, postId, ops, tmp, dry ) {
 }
 
 // The shape of one kept read: a read kept before a fact was added to lib/apply-read.mjs::factsOf (the flow of an element in its flex column) is read again.
-const DRAFT_READ_SHAPE = 'flow-1';
+const DRAFT_READ_SHAPE = 'flow-2';
 // Draft reads are kept: a draft does not change between runs on the same handoff, and a page read takes seconds.
 async function draftReads( { browser, surface, widths, props, extras, cache, fresh } ) {
 	const out = {};
@@ -399,6 +400,11 @@ async function main() {
 	missing && console.log( `${ client }: ${ missing }` );
 	const skeleton = loadSkeleton( REPO, client );
 	const tools = motionTools( db, rawSnapshot );
+	const record = fillRecords( path.join( REPO, 'sites', client, 'build' ) );
+	const lateRule = ( op ) => {
+		const here = blocks[ op.postId ]?.blocks?.[ op.ref ];
+		return lateWrites( { op, saved: here?.attrs, record, paints: ( attr ) => paintsInState( { db, block: here.block, attributes: here.attrs, attr, calFor, rawSnapshot } ) } );
+	};
 	for ( const surface of surfaces ) {
 		const recordsIndex = indexOf( surface );
 		const saved = blocks[ surface.postId ]?.blocks ?? {};
@@ -462,8 +468,20 @@ async function main() {
 			// A read that cannot see a saved value (a grid on an inner element) proposes what is already saved: that is no change.
 			// A write the re-read rolled back stays out until --retry and keeps its no-effect row, so a run settles on zero ops.
 			const ops = decided.filter( ( op ) => {
-				let changes = changesPost( op, blocks );
 				const row = rows.find( ( r ) => r.ref === ( op.ref ?? r.ref ) && r.family === op.family && r.prop === op.prop && 'written' === r.status );
+				// A write over a saved value reads why it was saved, and takes nothing away unread (lib/apply-late-write.mjs).
+				const late = lateRule( op );
+				if ( late.refused.length ) {
+					op.writes = late.writes;
+					if ( row ) {
+						row.why = `refused: ${ late.refused.map( ( r ) => r.why ).join( '; ' ) }${ late.writes.length ? ` (the op's other writes stand: ${ row.why })` : '' }`;
+						row.status = late.writes.length ? row.status : 'differs';
+					}
+					if ( ! late.writes.length ) {
+						return false;
+					}
+				}
+				let changes = changesPost( op, blocks );
 				if ( ! changes && row ) {
 					row.status = 'equal';
 					row.why = 'already saved';

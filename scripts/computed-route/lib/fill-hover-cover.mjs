@@ -45,13 +45,25 @@ export function hoverChanges( reads, id ) {
 	return new Set( [ ...stateDrafts( reads, id ).values() ].filter( ( d ) => 'hover' === d.state && ! d.pseudo ).flatMap( ( d ) => [ d.prop, ...longhands( d.prop ) ] ) );
 }
 
+// The button preset a block paints: the site's variant named by the block's preset setting, else by that setting's default; null
+// where the block holds no preset or the site has no such variant.
+function presetOf( { db, block, attributes, rawSnapshot, schemaOf } ) {
+	const presets = rawSnapshot?.settings?.custom?.buttonPresets;
+	const choice = presets ? presetVariants( db, presets, schemaOf )[ block ] : null;
+	return ( choice && presets[ attributes?.[ choice.attr ] ?? presetDefault( db, block, choice.attr ) ] ) || null;
+}
+
+// Every property a block's button preset paints on hover by its own declaration, whatever the draft shows.
+export function presetHoverProps( args ) {
+	const preset = presetOf( args );
+	return new Set( PRESET_HOVER.filter( ( [ key ] ) => undefined !== preset?.[ key ] ).flatMap( ( [ , props ] ) => props ) );
+}
+
 // What a preset block's default hover paints that differs from the draft's resting look: { '': Set of longhands } for
 // lib/fill-state.mjs::defaultStateLook's shape, or {} when the block holds no preset, the variant it paints is not in the site's
 // presets, or no hover value differs. rest: the target's resting values ({ prop: { width: value } }).
 export function presetHoverLook( { db, block, node, target, rawSnapshot, snapshot, reads, rest, schemaOf } ) {
-	const presets = rawSnapshot?.settings?.custom?.buttonPresets;
-	const choice = presets && '' === target.slot && hoverRead( reads, target.id ) ? presetVariants( db, presets, schemaOf )[ block ] : null;
-	const preset = choice && presets[ node.attributes?.[ choice.attr ] ?? presetDefault( db, block, choice.attr ) ];
+	const preset = '' === target.slot && hoverRead( reads, target.id ) ? presetOf( { db, block, attributes: node.attributes, rawSnapshot, schemaOf } ) : null;
 	if ( ! preset ) {
 		return {};
 	}
