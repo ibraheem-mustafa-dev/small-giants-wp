@@ -113,7 +113,7 @@ test( 'the commit is git\'s short one, or null where git cannot say', () => {
 test( 'MUST FAIL: site-run.mjs records its run, and its builds hand the lock their stage\'s wait', () => {
 	const source = fs.readFileSync( new URL( '../site-run.mjs', import.meta.url ), 'utf8' );
 	assert.match( source, /export const main = \( argv \) => recordedRun\( \( openRecord \) => siteRun\( argv, openRecord \) \);/ );
-	assert.match( source, /openRecord\( \{ dir, client, site, jobs, stages, widths, surfaces: keys\.length, commit: commitOf\( REPO \) \} \);/ );
+	assert.match( source, /openRecord\( \{ dir, client, site, jobs, stages, widths, surfaces: keys\.length, commit: commitOf\( REPO \), versions: versions\.record \} \);/ );
 	assert.ok( source.includes( "step( 'build', ( waits ) => exclusive( () => " ) );
 	assert.equal( source.match( /\n\t\t\} \), waits \) \)/g ).length, 1 );
 	assert.match( source, /stageRecord\( \{ ok, ms, detail, skipped, na, failureClass, started, waited \} \)/ );

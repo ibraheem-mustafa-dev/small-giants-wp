@@ -27,6 +27,7 @@ const chromium = { launch: async ( ...a ) => { const { chromium: real } = await 
 import { assertSiteContact } from './lib/site-contact.mjs';
 import { assertScratchRunPlace, assertUnprotected, readTargets, siteUrl, surfaceOnSite, targetOf } from './lib/site-targets.mjs';
 import { retargetLive } from '../parity/lib/helpers.mjs';
+import { applyReadDir, keepable } from './lib/apply-read-cache.mjs';
 import { FAMILIES, familyProps } from './lib/apply-families.mjs';
 import { ledgerIndex, ledgerMatch, surfaceNames } from './lib/apply-ledger.mjs';
 import { gateRows, gateSettingsOf } from './lib/apply-gate.mjs';
@@ -127,7 +128,7 @@ function patch( site, postId, ops, tmp, dry ) {
 
 // The shape of one kept read: a read kept before a fact was added to lib/apply-read.mjs::factsOf (the flow of an element in its flex column) is read again.
 const DRAFT_READ_SHAPE = 'flow-2';
-// Draft reads are kept: a draft does not change between runs on the same handoff, and a page read takes seconds.
+// Draft reads are kept, a page read taking seconds: in a folder of the draft's files and the reading code (lib/apply-read-cache.mjs).
 async function draftReads( { browser, surface, widths, props, extras, cache, fresh } ) {
 	return byWidth( widths, async ( width ) => {
 		const key = crypto.createHash( 'sha1' ).update( JSON.stringify( [ surface.cfg.draft.url, surface.pairs, props, width, extras, DRAFT_READ_SHAPE ] ) ).digest( 'hex' ).slice( 0, 12 );
@@ -136,7 +137,7 @@ async function draftReads( { browser, surface, widths, props, extras, cache, fre
 			return JSON.parse( fs.readFileSync( file, 'utf8' ) );
 		}
 		const read = await readSurface( { browser, surface, side: 'draft', width, props, extras } );
-		fs.writeFileSync( file, JSON.stringify( read ) );
+		keepable( read ) && fs.writeFileSync( file, JSON.stringify( read ) );
 		return read;
 	} );
 }
@@ -335,7 +336,7 @@ async function main() {
 	const families = FAMILIES.filter( ( f ) => ! wanted || wanted.includes( f.name ) );
 	const draftOrigin = flag( '--draft', 'http://127.0.0.1:5181' );
 	const outDir = flag( '--out', path.join( REPO, 'sites', client, 'build', 'qa', 'apply' ) );
-	const tmp = path.join( os.tmpdir(), 'sgs-apply', client );
+	const tmp = applyReadDir( { base: path.join( os.tmpdir(), 'sgs-apply', client ), handoff: path.join( REPO, 'sites', client, 'handoff' ) } );
 
 	const loaded = await loadSurfaces( { repo: REPO, client, only, draftOrigin } );
 	const { skipped } = loaded;

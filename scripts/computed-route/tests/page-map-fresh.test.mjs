@@ -50,14 +50,17 @@ test( 'a client with no draft export or no page map has nothing to compare', () 
 
 test( 'site-run stops on a stale page map before any stage', () => {
 	const source = fs.readFileSync( path.join( REPO, 'scripts', 'computed-route', 'site-run.mjs' ), 'utf8' );
-	assert.match( source, /const staleMap = stages\.some\( \( s \) => PAGE_MAP_STAGES\.includes\( s \) \) \? pageMapStaleProblem\( \{ repo: REPO, client \} \) : '';\r?\n\s*if \( staleMap \) \{\r?\n\s*throw new Error\( staleMap \);/ );
-	assert.ok( source.indexOf( 'pageMapStaleProblem( {' ) < source.indexOf( 'const missingInputs = intakeInputsMissing(' ), 'it runs ahead of the other input checks' );
+	const check = fs.readFileSync( path.join( REPO, 'scripts', 'computed-route', 'lib', 'run-versions.mjs' ), 'utf8' );
+	assert.match( check, /const why = pageMapStaleProblem\( \{ repo, client \} \);/ );
+	assert.match( source, /if \( versions\.problems\.length \) \{\r?\n\s*throw new Error\( refusal\( versions\.problems \) \);/ );
+	assert.ok( source.indexOf( 'await checkRunVersions(' ) > 0 && source.indexOf( 'await checkRunVersions(' ) < source.indexOf( 'const missingInputs = intakeInputsMissing(' ), 'it runs ahead of the other input checks' );
 } );
 
 test( 'only the stages that read the page map check it', () => {
 	assert.deepEqual( PAGE_MAP_STAGES, [ 'inventory', 'propose', 'fill', 'build' ] );
-	const source = fs.readFileSync( path.join( REPO, 'scripts', 'computed-route', 'site-run.mjs' ), 'utf8' );
-	assert.match( source, /stages\.some\( \( s \) => PAGE_MAP_STAGES\.includes\( s \) \) \? pageMapStaleProblem/ );
+	const check = fs.readFileSync( path.join( REPO, 'scripts', 'computed-route', 'lib', 'run-versions.mjs' ), 'utf8' );
+	assert.match( check, /pageMap: after\( \.\.\.PAGE_MAP_STAGES \)/ );
+	assert.match( check, /READS\.pageMap\( stages \) \? \[ guard\( 'page map'/ );
 } );
 
 test( 'a draft the reader cannot read gives its own sentence, not the stale-map sentence', () => {

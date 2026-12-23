@@ -21,7 +21,9 @@
 // A layout surface's post is the site's own, never the id surfaces.json recorded on another copy (lib/layout-posts.mjs, FR-48-55): prepareSite resolves it.
 //   node scripts/computed-route/site-run.mjs <client> --site <target> [--only a,b]
 //        [--stages inventory,propose,fill,build,toast,solve,apply,walk[,verify]] [--jobs N] [--widths 1440,768,375] [--live-base <url>] [--with-content]
-//        [--fresh-draft] [--rerun-reads] [--no-copies] [--strict]
+//        [--fresh-draft] [--rerun-reads] [--no-copies] [--strict] [--allow-old-code]
+// Before any stage, lib/run-versions.mjs proves every saved file the chosen stages read (draft, records, database, build, the
+// site's code, this checkout against origin/main) and refuses the run, listing each old one with its cure.
 // --site is the only site the run reads or writes (prepareSite): every surfaces.json entry moves onto it, its address is the live
 // address (--live-base overrides it), and a protected site, a site with other post ids than the surfaces' and a scratch copy
 // (`local-mediatest*`) in a main checkout are refused before any stage. The run stops before any stage, naming the file and how to
@@ -140,7 +142,7 @@ import { ledgerTargets } from './lib/ledger-pairs.mjs';
 import { blockSchema } from './lib/resolve.mjs';
 import { summaryRows } from './lib/apply-summary.mjs';
 import { writeWordingReport } from './lib/draft-wordings.mjs';
-import { pageMapStaleProblem, PAGE_MAP_STAGES } from './lib/page-map-fresh.mjs';
+import { checkRunVersions, refusal } from './lib/run-versions.mjs';
 import { runToastStage, TOAST, toastPlan } from './lib/site-run-toast.mjs';
 import { applyRunSettings, settingsDetail } from './lib/site-run-settings.mjs';
 import { readToast } from './toast-read.mjs';
@@ -552,7 +554,7 @@ async function siteRun( argv, openRecord ) {
 	const flag = ( n, d = null ) => ( argv.includes( n ) ? argv[ argv.indexOf( n ) + 1 ] : d );
 	const site = flag( '--site' );
 	if ( ! client || ! site ) {
-		throw new Error( 'usage: site-run.mjs <client> --site <target> [--only a,b] [--stages inventory,propose,fill,build,toast,solve,apply,walk[,verify]] [--jobs N] [--widths 1440,768,375] [--live-base <url>] [--with-content] [--fresh-draft] [--rerun-reads] [--no-copies] [--strict] [--allow-missing-paint sgs/a,sgs/b]' );
+		throw new Error( 'usage: site-run.mjs <client> --site <target> [--only a,b] [--stages inventory,propose,fill,build,toast,solve,apply,walk[,verify]] [--jobs N] [--widths 1440,768,375] [--live-base <url>] [--with-content] [--fresh-draft] [--rerun-reads] [--no-copies] [--strict] [--allow-old-code] [--allow-missing-paint sgs/a,sgs/b]' );
 	}
 	const stages = ( flag( '--stages' ) || ALL_STAGES.join( ',' ) ).split( ',' );
 	if ( unknownStages( stages ).length ) {
@@ -578,6 +580,14 @@ async function siteRun( argv, openRecord ) {
 	const rerunReads = argv.includes( '--rerun-reads' );
 	const build = path.join( REPO, 'sites', client, 'build' );
 	const { surfaces, base, target } = prepareSite( { site, surfaces: readJson( path.join( build, 'surfaces.json' ) ), targets: readTargets(), repo: REPO, liveOverride, only, client, layout: stages.some( ( st ) => POST_STAGES.includes( st ) ) ? null : false } );
+	// Every saved file the chosen stages read is this checkout's and this draft's, or the run stops here, before any write (lib/run-versions.mjs).
+	const asKeys = runKeys( surfaces, only, { copies: ! argv.includes( '--no-copies' ) } );
+	const saved = readJson( path.join( build, 'intake', 'intake.json' ) ).skeletons;
+	const versions = await checkRunVersions( { repo: REPO, client, site, target, stages, keys: asKeys, savedSlugs: draftReadKeys( { surfaces, keys: asKeys, withContent } ).filter( ( k ) => readsSavedInventory( saved?.[ surfaces[ k ].intakeSurface ] ) ).map( ( k ) => surfaces[ k ].intakeSurface ), allowOldCode: argv.includes( '--allow-old-code' ) } );
+	versions.lines.forEach( ( line ) => console.log( line ) );
+	if ( versions.problems.length ) {
+		throw new Error( refusal( versions.problems ) );
+	}
 	// The address the site gives each page, before any stage writes a link (lib/site-addresses.mjs).
 	try {
 		recordAddresses( { mapFile: path.join( build, 'page-map.json' ), site, targets: readTargets(), runPhp: wpEvalRunner( target, site, REPO, { readOnly: true } ) } );
@@ -593,11 +603,6 @@ async function siteRun( argv, openRecord ) {
 	const allowMissingPaint = allowMissingPaintArg( argv );
 	allowMissingPaint.length && console.log( `site-run: --allow-missing-paint ${ allowMissingPaint.join( ',' ) }: a stage whose tree uses one of these without default paint prints it in its log, and Fill's report lists it` );
 	const { keys, gone } = keysInMap( runKeys( surfaces, only, { copies: withCopies } ), rows, surfaces );
-	// A page map older than the reader that builds it runs the stages that read it on missing openers and flows: stop, naming the regenerating command.
-	const staleMap = stages.some( ( s ) => PAGE_MAP_STAGES.includes( s ) ) ? pageMapStaleProblem( { repo: REPO, client } ) : '';
-	if ( staleMap ) {
-		throw new Error( staleMap );
-	}
 	// A run that would carry on with worse proposals for want of a gitignored intake file stops here, before any stage.
 	const missingInputs = intakeInputsMissing( { client, build, stages, surfaces, keys, intake, withContent } );
 	if ( missingInputs.length ) {
@@ -607,7 +612,7 @@ async function siteRun( argv, openRecord ) {
 	// The parts each proposal could not pair, for the run's summary (lib/skeleton-part-census.mjs).
 	const pairing = pairingWatch( client );
 	fs.mkdirSync( dir, { recursive: true } );
-	openRecord( { dir, client, site, jobs, stages, widths, surfaces: keys.length, commit: commitOf( REPO ) } );
+	openRecord( { dir, client, site, jobs, stages, widths, surfaces: keys.length, commit: commitOf( REPO ), versions: versions.record } );
 	const status = {};
 	// The tree each surface's post holds after its build or its Solve this run (gateChainArgs).
 	const builtTrees = new Map();

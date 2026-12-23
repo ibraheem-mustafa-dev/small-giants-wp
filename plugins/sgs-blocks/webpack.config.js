@@ -9,6 +9,7 @@
 const defaultConfig = require( '@wordpress/scripts/config/webpack.config' );
 const path = require( 'path' );
 const fs = require( 'fs' );
+const { SourceStampPlugin } = require( './scripts/lib/source-stamp' );
 
 // The default config may be an array [scriptConfig, moduleConfig]
 // or a single object. Handle both cases.
@@ -18,6 +19,11 @@ const configs = Array.isArray( defaultConfig )
 
 // SGS_BUILD_WORKERS (a whole number) sets the minifier's worker count. Unset keeps the default of one worker per CPU, which is
 // what a build wants on any machine with the memory for it; set it only to hold a build back (a machine sharing its memory).
+// Every build records the sources it was made from (scripts/lib/source-stamp.js).
+for ( const config of configs ) {
+	config.plugins?.push( new SourceStampPlugin( __dirname ) );
+}
+
 const buildWorkers = Number.parseInt( process.env.SGS_BUILD_WORKERS || '', 10 );
 if ( buildWorkers > 0 ) {
 	for ( const config of configs ) {

@@ -60,7 +60,7 @@ def files_of(checkout: pathlib.Path) -> dict:
             if not path.is_file() or SKIP_DIRS & set(path.relative_to(checkout).parts):
                 continue
             rel = path.relative_to(checkout).as_posix()
-            if rel.endswith("build/.postbuild-done"):
+            if rel.endswith("build/.postbuild-done") or "build/.source-stamp" in rel:
                 continue
             out[rel] = hashlib.sha256(path.read_bytes()).hexdigest()
     for path in (checkout / PLUGIN).glob("*.php"):

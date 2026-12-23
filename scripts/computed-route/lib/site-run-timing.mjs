@@ -32,10 +32,10 @@ export function commitOf( repo, run = execFileSync ) {
 }
 
 // Writes <dir>/run.json with `facts` ({ client, site, jobs, stages, widths, surfaces: their count, commit }), startedAt and endedAt null, and
-// returns { end }, which writes it again with endedAt. A run whose process was killed keeps endedAt null.
-export function openRunRecord( { dir, client, site, jobs, stages, widths, surfaces, commit, now = Date.now } ) {
+// `versions` (lib/run-versions.mjs: the version of each input the run read), and returns { end }, which writes it again with endedAt. A run whose process was killed keeps endedAt null.
+export function openRunRecord( { dir, client, site, jobs, stages, widths, surfaces, commit, versions, now = Date.now } ) {
 	const iso = () => new Date( now() ).toISOString();
-	const record = { client, site, startedAt: iso(), endedAt: null, jobs, stages, widths, surfaces, commit };
+	const record = { client, site, startedAt: iso(), endedAt: null, jobs, stages, widths, surfaces, commit, ...( versions ? { versions } : {} ) };
 	const save = () => fs.writeFileSync( path.join( dir, 'run.json' ), `${ JSON.stringify( record, null, 2 ) }\n` );
 	save();
 	return { end: () => {

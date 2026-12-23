@@ -1,0 +1,140 @@
+[
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "return wrong.length\n\t\t? old( 'draft'",
+		"replace": "return false\n\t\t? old( 'draft'",
+		"why": "a draft edited past its MANIFEST would pass"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "if ( drift?.length ) {",
+		"replace": "if ( false ) {",
+		"why": "intake records from another export would pass"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "const bad = held.filter( ( [ , f ] ) => draftDrift( f, root, current )?.length ).map( ( [ k ] ) => k );",
+		"replace": "const bad = [];",
+		"why": "saved inventories and skeleton files from another export would pass"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "const bad = held.filter( ( [ , f ] ) => hash && ! originVerdict( readJson( f ), hash ).ok ).map( ( [ k ] ) => k );",
+		"replace": "const bad = [];",
+		"why": "a reused Fill from another export would pass"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "behind = upstream.filter( ( f ) => here.get( f ) !== ( blobs.get( f ) ?? 'gone' ) );",
+		"replace": "behind = [];",
+		"why": "a checkout behind origin/main would pass"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "return behind.length && ! allowOldCode",
+		"replace": "return behind.length",
+		"why": "--allow-old-code would not pass"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "r.missing.length && `it lacks",
+		"replace": "false && `it lacks",
+		"why": "a database lacking a setting would pass"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "r.extra.length && `it holds",
+		"replace": "false && `it holds",
+		"why": "a database holding a setting the checkout does not declare would pass"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "r.records.length && `its setting records",
+		"replace": "false && `its setting records",
+		"why": "a database holding older records would pass"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "return stale.length\n\t\t? old( 'setting records'",
+		"replace": "return false\n\t\t? old( 'setting records'",
+		"why": "records made from older files would pass"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "const changed = [ ...moved, ...added ];",
+		"replace": "const changed = [];",
+		"why": "a build from other sources would pass"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "if ( ! stamps.length ) {",
+		"replace": "if ( ! stamps.length ) {\n\t\treturn ok( 'build', 'unproven' );\n\t}\n\tif ( false ) {",
+		"why": "a build with no stamp would be taken as current"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "if ( ! fs.existsSync( path.join( build, '.postbuild-done' ) ) ) {",
+		"replace": "if ( false ) {",
+		"why": "an unfinished build would pass"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "const wrong = [ ...differ, ...gone ];",
+		"replace": "const wrong = [ ...gone ];",
+		"why": "a site file that differs or is missing would pass"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "const wrong = [ ...differ, ...gone ];",
+		"replace": "const wrong = [ ...differ ];",
+		"why": "a file removed from the checkout would stay on the site unnoticed"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "return read( a ) === read( b );",
+		"replace": "return false;",
+		"why": "line endings and module numbers would refuse a current site"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "return [ files, same ? ok( 'site theme.json'",
+		"replace": "return [ files, true ? ok( 'site theme.json'",
+		"why": "an old theme.json on the site would pass"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "return why ? old( 'page map'",
+		"replace": "return false ? old( 'page map'",
+		"why": "a stale page map would pass"
+	},
+	{
+		"file": "lib/apply-read-cache.mjs",
+		"find": "return path.join( base, `${ draft }-${ code }` );",
+		"replace": "return path.join( base, `${ code }` );",
+		"why": "apply would reuse a read of another export"
+	},
+	{
+		"file": "lib/apply-read-cache.mjs",
+		"find": "return path.join( base, `${ draft }-${ code }` );",
+		"replace": "return path.join( base, `${ draft }` );",
+		"why": "apply would reuse a read taken by other code"
+	},
+	{
+		"file": "lib/apply-read-cache.mjs",
+		"find": "Object.values( read?.facts ?? {} ).some( Boolean )",
+		"replace": "true",
+		"why": "a failed page load would be kept"
+	},
+	{
+		"file": "lib/site-run-timing.mjs",
+		"find": "...( versions ? { versions } : {} ) };",
+		"replace": "};",
+		"why": "run.json would not record the versions"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "\t\tassertSnapshotFresh( file );\n",
+		"replace": "\n",
+		"why": "a theme snapshot extracted from another export would pass"
+	}
+]
