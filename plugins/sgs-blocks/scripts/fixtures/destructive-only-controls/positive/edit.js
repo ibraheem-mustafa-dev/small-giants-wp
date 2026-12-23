@@ -1,7 +1,7 @@
 /**
  * WATCHED-FAILING FIXTURE — must-flag.
  *
- * Minimal reproduction of D787: the `image` attribute's image-set branch
+ * Minimal reproduction of an earlier change: the `image` attribute's image-set branch
  * offers only a destructive "Remove image" action. The picker
  * (MediaPlaceholder onSelect) exists only in the empty-state (false) branch,
  * so once `image` is set, a client with a broken image URL has no way back to

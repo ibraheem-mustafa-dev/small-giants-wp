@@ -91,7 +91,7 @@ $gr_responsive_css .= sgs_fixed_thumb_fit_css( $attributes, 'sgs/google-reviews'
 // classes in style.css so this replaces (not duplicates) the hardcoded
 // hover rules removed there.
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-button-style.php';
-// bg_layer=true (D942/D956 recipe, same as sgs/modal's close button): moves
+// bg_layer=true (recipe, same as sgs/modal's close button): moves
 // each element's background paint onto a `::after` layer, freeing
 // writeReviewColourText/arrowColourText for a gradient sibling.
 // `.sgs-google-reviews__write-review` and `__see-all` have no `position` of their own in
@@ -210,7 +210,7 @@ if ( $gr_star_decls_hover ) {
 	$gr_responsive_css .= sgs_emit_state_colour_css( $gr_root_sel . ' .sgs-google-reviews__star--full', array(), $gr_star_decls_hover );
 }
 
-// Star fill gradient (D636/D644 rollout) — reuses the shared SVG
+// Star fill gradient (rollout) — reuses the shared SVG
 // stroke-gradient primitive, targeting `fill` instead of `stroke` since the
 // star SVGs are fill-based, not stroke-based like icon glyphs. Mirrors
 // icon-list's "one gradient, injected once, painted via a scoped CSS rule

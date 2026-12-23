@@ -28,7 +28,7 @@
  *
  *              NOTE this is deliberately NOT `computed-parity.js`. That script is
  *              the CLONER's instrument (Stage 11.6, Spec 20, council-gated at
- *              D315) and its HEADER/FOOTER/NAV exclusion is correct for its job —
+ *) and its HEADER/FOOTER/NAV exclusion is correct for its job —
  *              it measures page BODIES. It is left untouched.
  *   --why      provenance: which CSS RULE (selector/stylesheet) sets a property
  *              on an element — via a raw CDP session (CSS.getMatchedStylesForNode),

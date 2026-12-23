@@ -15,7 +15,7 @@
  * belongs in a real component in `src/components/`, not here — the moment this
  * file has behaviour, it stops being a boundary and becomes a dependency.
  *
- * WHY IT EXISTS (Spec 35 Phase 0 item 0d, D565)
+ * WHY IT EXISTS (Spec 35 Phase 0 item 0d)
  * ---------------------------------------------
  * Measured 2026-08-11: EVERY component primitive this tree imports from
  * WordPress is `__experimental*` — 115 import sites across **50** files, 10
@@ -25,7 +25,7 @@
  *
  * ⛔ This comment said "47 files" when first committed — the number a
  * line-start-anchored grep produced, which the detector had ALREADY corrected to
- * 50 in the same commit's own message. Caught by a QC council (D566). The three
+ * 50 in the same commit's own message. Caught by a QC council. The three
  * it missed put the specifier mid-line in a single-line import.
  *
  * ⚠ TWO SOURCE PACKAGES — this is the trap, and it is why a naive

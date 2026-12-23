@@ -12,8 +12,7 @@ declared attribute with a real editor control, so the defect was fully client-re
 
 Nothing in the ~55-gate prebuild chain could see it. An IDE static analyser caught it in
 seconds the moment the file was opened, which proves the class is statically detectable
-and that the gap was tooling, not attention. Evidence:
-`reports/visual-diff/hero-overlay-gradient-2026-08-21.md`.
+and that the gap was tooling, not attention.
 
 WHAT THIS WRAPS
 ---------------

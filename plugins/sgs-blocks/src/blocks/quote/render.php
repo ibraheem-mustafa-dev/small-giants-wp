@@ -233,7 +233,7 @@ $border = $inherit_style
 
 $attrib_scope = $root_sel . ' .wp-block-sgs-quote__attribution';
 
-// Flat-or-gradient (D636 "text" builder) — sgs_resolve_text_colour_or_gradient()
+// Flat-or-gradient ("text" builder) — sgs_resolve_text_colour_or_gradient()
 // picks the gradient sibling attribute when it's set and valid, otherwise the
 // flat attributionColour value untouched; sgs_text_colour_decl() emits a plain
 // `color:` declaration for a flat value or the background-clip:text gradient
@@ -307,7 +307,7 @@ $scoped_css = array();
 // --- Background paint (rest + hover), routed onto a `::after` layer rather
 // than the root selector. The root's own `color`/`textColourHover` needs to
 // stay free of a same-selector background so a future gradient sibling can
-// use `background-clip:text` without this fill swallowing it (D936).
+// use `background-clip:text` without this fill swallowing it.
 $box_bg_decl       = ! $inherit_style ? sgs_background_paint_decl( $bg_colour, $bg_colour_gradient ) : '';
 $box_bg_hover_decl = sgs_background_paint_decl( $hover_bg, $hover_bg_gradient );
 if ( $box_bg_decl || $box_bg_hover_decl ) {
@@ -316,10 +316,10 @@ if ( $box_bg_decl || $box_bg_hover_decl ) {
 
 // --- Hover states ---
 $hover_rules = array();
-// D636 — sibling gradient attribute wins when set+valid (text-colour gradient
+// sibling gradient attribute wins when set+valid (text-colour gradient
 // rollout, mirrors sgs/heading's hover_colour_effective pattern). Safe on this
 // selector because the root's background paint was already moved onto a
-// `::after` layer above (D936) — the root's own `color`/hover `color` stays
+// `::after` layer above — the root's own `color`/hover `color` stays
 // free of a same-selector background.
 $hover_colour_effective = sgs_resolve_text_colour_or_gradient( $hover_colour, $hover_colour_gradient );
 if ( '' !== $hover_colour_effective ) {

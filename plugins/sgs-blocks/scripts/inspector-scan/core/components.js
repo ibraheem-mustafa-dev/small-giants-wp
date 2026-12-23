@@ -1,6 +1,5 @@
 'use strict';
 
-// GROUND-TRUTH: spec=.claude/reports/2026-08-03-spec35-scanner/02-scanner-architecture.md §4.5
 // source=file evidence=live-read plugins/sgs-blocks/src/components/index.js on
 // 2026-08-03 — confirms the `export { default as Name } from './Name'` /
 // `export { Name } from './Name'` shapes this minimal parser targets.

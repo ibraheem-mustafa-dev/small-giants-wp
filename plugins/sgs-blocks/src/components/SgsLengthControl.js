@@ -182,7 +182,7 @@ function FontSizeScale( {
  * @param {'spacing'|'font-size'} [props.scale='spacing']     Which core control to match (see the file header).
  * @param {Array}                 [props.units]               Unit list for the value box (the font-size scale takes plain strings).
  * @param {boolean}               [props.presets=false]       Offer the theme spacing scale. OPT-IN: pass true only when the attribute
- *                                                            is typed to hold a slug string alongside a length (D338).
+ *                                                            is typed to hold a slug string alongside a length.
  * @param {Array}                 [props.tokenPresets]        `[ { label, value } ]` options stored verbatim (for example the motion
  *                                                            `distance` tokens), listed after the spacing scale. Only when the
  *                                                            attribute stores a string.

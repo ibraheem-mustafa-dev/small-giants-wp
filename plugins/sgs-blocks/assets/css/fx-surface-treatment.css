@@ -1,5 +1,5 @@
 /**
- * SGS motion — surface treatment (Spec 38 Tier W, D479).
+ * SGS motion — surface treatment (Spec 38 Tier W).
  *
  * The POSITIONING half of the effect. `src/shared/effects/webgl/renderer.js`
  * appends a `<canvas class="sgs-webgl-surface">` as a sibling of the treated

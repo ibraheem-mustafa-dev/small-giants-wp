@@ -4,8 +4,7 @@ check-box-flat.py
 
 DISCOVERY GATE — flags box-object-capable controls still stored as FLAT
 scalars (per-side / per-corner attributes that should be a single box-object
-attr driven by WP's native BoxControl, per the box-object interface contract
-— `.claude/plans/2026-07-09-box-object-interface-contract.md`).
+attr driven by WP's native BoxControl, per the box-object interface contract).
 
 This is a BASELINE-DIFF gate, mirroring `check-box-family-guard.py` /
 `box-family-guard-baseline.json`'s pattern (STOP-14: baseline the CURRENT
@@ -32,13 +31,13 @@ Before this revision the non-Track-2 baselined set printed under one
 undifferentiated "UPGRADE WORKLIST" heading. That heading caused a real
 mistake: it reads as a to-do list, but 10 of the 11 items on it are a
 DOCUMENTED, Bean-approved, qc-council-validated DECISION to keep them as
-scalars (Spec 32 §6.1c, decisions.md D383, memory/session-2026-07-26-2.md)
+scalars (Spec 32 §6.1c)
 — intentionally-uniform pill/tag/badge/icon-circle radii, `sgs/label`
 radius, and brand-strip tile padding/border-width are NOT box-object
 candidates. The 11th (`icon::backgroundPadding`) was the single "spot-check"
 item from that same triage, resolved to KEEP and recorded directly in its
 own `block.json` description. The GENUINE-UPGRADE set from that triage (grid-
-item paddings/radii + product-card CTA border) was already closed at D383.
+item paddings/radii + product-card CTA border) was already closed.
 
 So every baselined key now carries a `status` + `ref` in the baseline JSON
 itself (data, not a hardcoded Python dict — see "Why the baseline file, not
@@ -51,7 +50,7 @@ a dict" below), and the report groups by status instead of printing one flat
   - `genuine-upgrade`   — an accepted-but-not-yet-converted candidate. THIS
                           is the only status that reads as a to-do. Currently
                           empty (the 2026-07-25 genuine-upgrade set closed at
-                          D383; card-grid landed the same week).
+                          card-grid landed the same week).
   - `track2`            — belongs to a paused in-flight track (mega-*/site-*/
                           nav-drawer/nav-menu/adaptive-nav). Informational
                           only, matches the pre-existing Track-2 exclusion.
@@ -408,8 +407,8 @@ def main() -> int:
             ref = baseline[key]["ref"]
             print(f"  {key}" + (f"   [{ref}]" if ref else ""))
     else:
-        print("  (none — the 2026-07-25 genuine-upgrade set closed at D383;")
-        print("   see decisions.md D383 + memory/session-2026-07-26-2.md)")
+        print("  (none — the 2026-07-25 genuine-upgrade set closed;")
+        print("   )")
 
     keep = sorted([k for k in by_status["deliberate-keep"] if not _is_track2_block(k.split("::", 1)[0])])
     print(f"\nDELIBERATE-KEEP ({len(keep)}) — a recorded decision NOT to convert.")

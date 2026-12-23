@@ -140,7 +140,7 @@
 				"object"
 			],
 			"default": "",
-			"description": "CSS gradient string painting the search input's border instead of a flat colour. Non-empty wins over inputBorderColour at render time (D636)."
+			"description": "CSS gradient string painting the search input's border instead of a flat colour. Non-empty wins over inputBorderColour at render time."
 		},
 		"inputBorderColourHover": {
 			"type": [

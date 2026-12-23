@@ -48,7 +48,7 @@
 					"label": "Block root",
 					"order": 1,
 					"layer": "OUTER",
-					"_layer_note": "Root IS the block-private `.wp-block-sgs-brand-strip` element (render.php $root_sel, no SGS_Container_Wrapper -- this block is block-private per D294, not a section/layout composite). Mirrors sgs/testimonial-slider's 'slider' root.",
+					"_layer_note": "Root IS the block-private `.wp-block-sgs-brand-strip` element (render.php $root_sel, no SGS_Container_Wrapper -- this block is block-private, not a section/layout composite). Mirrors sgs/testimonial-slider's 'slider' root.",
 					"clusters": [
 						"fill",
 						"text"
@@ -71,7 +71,7 @@
 							}
 						}
 					},
-					"_note": "New ROOT colour panel (2026-08-20) -- background+text colour/gradient with hover, mirroring sgs/testimonial-slider's root attrMap shape (css:background-color/css:background-image/css:color) extended with the D636 css:color-gradient text-clip mechanism (sgs/heading precedent). Paints the block's own root <div>, distinct from tileBackgroundColour (the 'tile' element below) and the item*Hover attrs (the 'item' element, the nested hover surface)."
+					"_note": "New ROOT colour panel (2026-08-20) -- background+text colour/gradient with hover, mirroring sgs/testimonial-slider's root attrMap shape (css:background-color/css:background-image/css:color) extended with the css:color-gradient text-clip mechanism (sgs/heading precedent). Paints the block's own root <div>, distinct from tileBackgroundColour (the 'tile' element below) and the item*Hover attrs (the 'item' element, the nested hover surface)."
 				},
 				"tile": {
 					"label": "Each tile, logo and name (when names are shown)",
@@ -299,7 +299,7 @@
 				"desktop": {}
 			}
 		},
-		"_comment_logos_media": "Migrated 2026-05-05 — each logo entry uses the unified media-slot shape { url, type: 'image', id, alt, mime } via shared MediaPicker (image-only). Legacy { image: {...} } shape is NOT migrated — all deprecations were deleted plugin-wide at D271; there is no deprecated.js. New instances write the unified shape. allowedTypes={ [ 'image' ] } enforces no video on logos. alt/linkUrl/linkTarget/name are per-item JS runtime keys, declared here for schema clarity (array-item sub-properties are not subject to the D338 top-level attr-discard rule).",
+		"_comment_logos_media": "Migrated 2026-05-05 — each logo entry uses the unified media-slot shape { url, type: 'image', id, alt, mime } via shared MediaPicker (image-only). Legacy { image: {...} } shape is NOT migrated — all deprecations were deleted plugin-wide; there is no deprecated.js. New instances write the unified shape. allowedTypes={ [ 'image' ] } enforces no video on logos. alt/linkUrl/linkTarget/name are per-item JS runtime keys, declared here for schema clarity (array-item sub-properties are not subject to the top-level attr-discard rule).",
 		"logos": {
 			"type": "array",
 			"default": [],
@@ -324,7 +324,7 @@
 							}
 						],
 						"role": "image-object",
-						"_note": "D1031 (2026-09-11) — TWO real shapes are accepted and both render (a THIRD, null, is the empty state): the object form { url, type, id, alt, mime, width, height } written by MediaPicker, and a bare URL STRING (for back-compat with starter patterns, though brand-strip doesn't currently use any such patterns). null is the empty state from addLogo()/Remove in edit.js -- it renders nothing, but must still validate so it doesn't wipe the rest of the array. Before this fix `media` was declared bare {\"type\":\"object\"} — WordPress's own WP_Block_Type::prepare_attributes_for_render() validates the WHOLE `logos` array against this schema on every server render (rest_validate_array_value_from_schema loops each item and returns the FIRST WP_Error it finds, wiping the array back to its `[]` default), so ANY item whose media was the actual object shape (every item added through the editor picker) silently blanked the ENTIRE logos array, not just that item, on the frontend. This is a sibling fix to D1027 (sgs/card-grid, same mechanism). Do not narrow this back to a single `type` -- object/null/string must all keep validating, or the array-wipe regresses. The object branch declares real `properties` (not a bare `{\"type\":\"object\"}`) so this stays scoped to the SGS media shape rather than accepting arbitrary object junk."
+						"_note": "an earlier change (2026-09-11) — TWO real shapes are accepted and both render (a THIRD, null, is the empty state): the object form { url, type, id, alt, mime, width, height } written by MediaPicker, and a bare URL STRING (for back-compat with starter patterns, though brand-strip doesn't currently use any such patterns). null is the empty state from addLogo()/Remove in edit.js -- it renders nothing, but must still validate so it doesn't wipe the rest of the array. Before this fix `media` was declared bare {\"type\":\"object\"} — WordPress's own WP_Block_Type::prepare_attributes_for_render() validates the WHOLE `logos` array against this schema on every server render (rest_validate_array_value_from_schema loops each item and returns the FIRST WP_Error it finds, wiping the array back to its `[]` default), so ANY item whose media was the actual object shape (every item added through the editor picker) silently blanked the ENTIRE logos array, not just that item, on the frontend. This is a sibling fix to an earlier change (sgs/card-grid, same mechanism). Do not narrow this back to a single `type` -- object/null/string must all keep validating, or the array-wipe regresses. The object branch declares real `properties` (not a bare `{\"type\":\"object\"}`) so this stays scoped to the SGS media shape rather than accepting arbitrary object junk."
 					},
 					"alt": {
 						"type": "string",
@@ -462,7 +462,7 @@
 		"brandTextColourGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painted through the brand-text fallback via background-clip:text. Non-empty wins over brandTextColour at render time (D636)."
+			"description": "CSS gradient string painted through the brand-text fallback via background-clip:text. Non-empty wins over brandTextColour at render time."
 		},
 		"brandTextColourHover": {
 			"type": "string",
@@ -539,7 +539,7 @@
 		"nameColourGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painted through the caption text via background-clip:text. Non-empty wins over nameColour at render time (D636)."
+			"description": "CSS gradient string painted through the caption text via background-clip:text. Non-empty wins over nameColour at render time."
 		},
 		"logoGap": {
 			"type": "string",
@@ -614,7 +614,7 @@
 		"tileBorderColourGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painting the tile border instead of a flat colour. Non-empty wins over tileBorderColour at render time (D636)."
+			"description": "CSS gradient string painting the tile border instead of a flat colour. Non-empty wins over tileBorderColour at render time."
 		},
 		"tileShadow": {
 			"type": "string",
@@ -652,7 +652,7 @@
 		"backgroundColourGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painting the block ROOT background instead of a flat colour. Non-empty wins over backgroundColour at render time (D636)."
+			"description": "CSS gradient string painting the block ROOT background instead of a flat colour. Non-empty wins over backgroundColour at render time."
 		},
 		"backgroundColourHover": {
 			"type": "string",
@@ -670,7 +670,7 @@
 		"textColourGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painted through the block ROOT text via background-clip:text. Non-empty wins over textColour at render time (D636)."
+			"description": "CSS gradient string painted through the block ROOT text via background-clip:text. Non-empty wins over textColour at render time."
 		},
 		"textColourHover": {
 			"type": "string",
@@ -707,7 +707,7 @@
 		"borderColourGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (border-gradient rollout). Non-empty wins over borderColour."
 		},
 		"borderRadius": {
 			"type": "object",

@@ -1,5 +1,5 @@
 /**
- * SGS Tier W — capability probe (Spec 38 §1.2b, D479).
+ * SGS Tier W — capability probe (Spec 38 §1.2b).
  *
  * WHAT THIS IS. Tier W's whole premise is "raw WebGL2, no fallback path to
  * keep in sync" (see this directory's README). That premise only holds if the

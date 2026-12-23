@@ -91,18 +91,18 @@ $is_subheading = ( 'subheading' === $heading_role );
 $rendered_tag  = $is_subheading ? $sub_tag : $level;
 
 // Typography attrs.
-// D971/D972 full-replacement track: fontFamily/fontWeight/fontStyle/
+// full-replacement track: fontFamily/fontWeight/fontStyle/
 // lineHeight/letterSpacing/textTransform/textDecoration/fontSize are now
 // emitted via the shared sgs_typography_css_rule() helper (step 3 below) —
 // no local variables needed for them any more. textColour stays hand-rolled
 // (gradient-capable, outside the shared helper's scope).
-// '' = inherit (D343). NEVER default this to a colour: the scoped rule it emits
+// '' = inherit. NEVER default this to a colour: the scoped rule it emits
 // is (0,2,0) and beats the theme's own `h1..h6 { color: … }` (0,0,1), so a
 // default here silently disables the client's heading colour on every heading.
 // Enforced by scripts/check-hardcoded-render-defaults.js F3b (block.json
 // default-value divergence scan) — --check.
 $text_colour = $attributes['textColour'] ?? '';
-// D636 — sibling-attribute shape, mirrors sgs/container's shipped
+// sibling-attribute shape, mirrors sgs/container's shipped
 // backgroundOverlayColour/overlayGradient: TWO attributes, gradient wins
 // when set+valid, textColour is untouched.
 $text_colour_gradient = $attributes['textColourGradient'] ?? '';
@@ -127,7 +127,7 @@ $box_shadow_decls = sgs_shadow_decls(
 );
 
 $hover_colour = $attributes['textColourHover'] ?? '';
-// D636 — sibling-attribute shape, see $text_colour_gradient above.
+// sibling-attribute shape, see $text_colour_gradient above.
 $hover_colour_gradient     = $attributes['textColourHoverGradient'] ?? '';
 $hover_background          = $attributes['backgroundColourHover'] ?? '';
 $hover_background_gradient = $attributes['backgroundColourHoverGradient'] ?? '';
@@ -183,7 +183,7 @@ $preset_text_slug     = isset( $attributes['textColor'] ) ? sanitize_html_class(
 // `color.background` support is declared FALSE in block.json, so WP never
 // registers/writes a `backgroundColor` attr through the editor — but PHP
 // does not drop an undeclared attr written by hand-authored pattern/theme
-// content (D338). Fold a hand-authored preset slug into the SAME background-
+// content. Fold a hand-authored preset slug into the SAME background-
 // paint path as the custom backgroundColour attr (below) rather than adding
 // WP's native `has-{slug}-background-color` class: that class paints
 // `!important` directly on the root element, which is exactly the conflict
@@ -203,7 +203,7 @@ if ( '' === $background_colour && '' === $background_colour_gradient && '' !== $
 // id-scoped text selector, never inline (contract §A).
 $text_decls = array();
 
-// D636 — sibling gradient attribute wins when set+valid; the gradient path
+// sibling gradient attribute wins when set+valid; the gradient path
 // paints through the glyphs via background-clip:text.
 $text_colour_effective = sgs_resolve_text_colour_or_gradient( $text_colour, $text_colour_gradient );
 if ( '' !== $text_colour_effective ) {
@@ -212,7 +212,7 @@ if ( '' !== $text_colour_effective ) {
 		$text_decls[] = $text_colour_decl;
 	}
 }
-// text-wrap (D305): the theme applies `text-wrap: balance` to all headings
+// text-wrap: the theme applies `text-wrap: balance` to all headings
 // (core-blocks-critical.css `h1..h6`, a deliberate enhancement for AUTHORED
 // content). A CLONED heading must instead render the DRAFT's effective wrap —
 // drafts declare no `text-wrap`, so the effective value is the CSS-initial
@@ -296,7 +296,7 @@ $scoped_css = array();
 
 // --- Hover states ---
 $hover_rules = array();
-// D636 — sibling gradient attribute wins when set+valid.
+// sibling gradient attribute wins when set+valid.
 $hover_colour_effective = sgs_resolve_text_colour_or_gradient( $hover_colour, $hover_colour_gradient );
 if ( '' !== $hover_colour_effective ) {
 	$hover_colour_decl = sgs_text_colour_decl( $hover_colour_effective );
@@ -328,7 +328,7 @@ if ( $hover_rules ) {
 if ( $text_decls ) {
 	$scoped_css[] = "{$root_sel}{" . implode( ';', $text_decls ) . ';}';
 }
-// D636 — old-browser fallback for a gradient textColour; a no-op (returns
+// old-browser fallback for a gradient textColour; a no-op (returns
 // '') when the flat colour (no gradient sibling set) applies.
 $text_colour_fallback_rule = sgs_text_colour_gradient_fallback_rule( $root_sel, $text_colour_effective );
 if ( '' !== $text_colour_fallback_rule ) {
@@ -336,10 +336,10 @@ if ( '' !== $text_colour_fallback_rule ) {
 }
 
 // Typography — root prefix '', shared TypographyControls/sgs_typography_css_rule()
-// mechanism (D971/D972 full-replacement track). Covers fontSize (numeric
+// mechanism (full-replacement track). Covers fontSize (numeric
 // tiered OR a theme preset-slug string in the desktop tier — the helper's
 // font-size transform resolves a slug via sgs_font_size_value() exactly as
-// the old hand-rolled preset-slug branch here did, closing the D574 bug
+// the old hand-rolled preset-slug branch here did, closing the bug
 // class the same way) plus fontWeight/fontStyle/lineHeight/letterSpacing/
 // textTransform/textDecoration/fontFamily.
 $scoped_css[] = sgs_typography_css_rule( $attributes, '', $root_sel, '', false, false, sgs_object_attr_keys( $block ) );

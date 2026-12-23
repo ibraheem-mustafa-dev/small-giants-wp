@@ -56,7 +56,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	} = attributes;
 	const isTermsMode = 'taxonomy-terms' === searchMode;
 
-	// D636/CHECK A: inputBorderColour/inputBorderColourGradient/textColour paint
+	// An earlier change/CHECK A: inputBorderColour/inputBorderColourGradient/textColour paint
 	// `.sgs-filter-search__input` directly on the frontend (style.css:9-20 —
 	// border-color and color, both with var() fallbacks) — there is no wrapper
 	// custom-property indirection to mirror, so the same resolved values are

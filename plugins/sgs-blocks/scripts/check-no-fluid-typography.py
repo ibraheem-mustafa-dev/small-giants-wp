@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """check-no-fluid-typography.py — "WordPress's fluid type engine stays off".
 
-THE RULE (D1007, Spec 01 "Binding decision: draft type is copied as written", Bean 2026-11-03):
+THE RULE (Spec 01 "Binding decision: draft type is copied as written", Bean 2026-11-03):
 font sizes change per device through the SGS tier system (helpers-responsive.php)
 and theme/sgs-theme/assets/css/type-scale.css, never through WordPress's fluid
 engine. While `settings.typography.fluid` is on, WordPress rewrites every literal

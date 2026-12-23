@@ -6,7 +6,6 @@
  * validated by the easing field type (`Sgs_Motion_Field_Types::is_valid_cubic_bezier()`); the editor mirror is
  * `src/components/motion/field-types.js`, so a value the editor accepts is never refused server-side.
  *
- * Design: `.claude/reports/2026-09-24-u5-motion-design.md` section 3.3.
  *
  * @package SGS\Blocks
  */

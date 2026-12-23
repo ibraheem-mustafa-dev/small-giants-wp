@@ -5,7 +5,7 @@
  * reload (`transport: 'postMessage'`). Loaded only inside the Customiser preview
  * (`customize_preview_init`), never on the public frontend.
  *
- * SPEC 32 (FR-32-1 / FR-32-4 as amended 2026-07-18, D345)
+ * SPEC 32 (FR-32-1 / FR-32-4 as amended 2026-07-18)
  * -------------------------------------------------------
  * This script MUST NOT touch any `.sgs-button` element's `style` attribute — not even
  * to set a `--var`. It writes ONE `<style>` element containing ONE `:root{...}` rule.

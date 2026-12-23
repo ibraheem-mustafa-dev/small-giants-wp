@@ -27,7 +27,7 @@ export const OVERLAY_BLEND_MODE_OPTIONS = [
 	{ label: __( 'Exclusion', 'sgs-blocks' ), value: 'exclusion' },
 ];
 
-// D649 — no JSON `enum` reliance in the UI list order matters less than the
+// no JSON `enum` reliance in the UI list order matters less than the
 // allow-list itself matching render.php's exactly (mirrors sgs/icon-list).
 export const HEADING_LEVEL_OPTIONS = [
 	{ label: __( 'Heading 2', 'sgs-blocks' ), value: 'h2' },
@@ -84,7 +84,7 @@ export const CARD_STYLE_PRESETS = {
 			left: '1px',
 		},
 		cardRadius: '8px',
-		// Zero-size shape (D621/D622 colour split) — explicitly resets any
+		// Zero-size shape (colour split) — explicitly resets any
 		// inherited shadow to none; colour is moot at zero offset/blur/spread.
 		cardShadow: '0px 0px 0px 0px',
 		cardShadowColour: '',

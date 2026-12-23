@@ -23,13 +23,13 @@ The trap it creates is subtle and has now caught SEVEN features independently:
   happens to load second. `fx-surface-treatment.css` spent months hand-scoping its
   own selector defensively to survive exactly that tie.
 
-D784 fixed `container/style.css` by wrapping its six rules in `:where()` — zero
+An earlier change fixed `container/style.css` by wrapping its six rules in `:where()` — zero
 specificity — and deleting 47 exclusions. At (0,0,0) ANY element declaring its own
 `position` out-ranks the lift automatically, with no registration anywhere. A new
 decorative layer needs to do nothing except style itself.
 
 This gate makes that property hold for the WHOLE TREE, not one file. It supersedes
-`check-container-child-lift.py` (D784), which asserted the same property over
+`check-container-child-lift.py`, which asserted the same property over
 `container/style.css` alone — every guarantee that gate made is made here, over
 136 files instead of one.
 
@@ -185,7 +185,7 @@ def check(sources: dict[str, str]) -> int:
         print("    FIX: wrap the selector in `:where(...)` and DELETE any `:not()`")
         print("         chain. A layer that must not be lifted needs its OWN")
         print("         `position` declaration - fix it at the layer, never by")
-        print("         re-growing a list here. See D784 + container/style.css.")
+        print("         re-growing a list here. container/style.css.")
         return 1
 
     print(
@@ -254,7 +254,7 @@ def self_test() -> int:
         )
         ok &= caught and mutated
 
-        # [3] R2 — plant an exclusion chain, the D784 shape.
+        # [3] R2 — plant an exclusion chain, the shape.
         chained = re.sub(
             r"(>\s*\*)(\s*\{)",
             r"\1:not( .sgs-planted-defect )\2",
@@ -345,7 +345,7 @@ def self_test() -> int:
     ok &= good
 
     # [9] SUPERSESSION PROOF — `container/style.css` (the sole corpus of the gate
-    # this one replaces, check-container-child-lift.py / D784) is genuinely in
+    # this one replaces, check-container-child-lift.py) is genuinely in
     # scope here, and its rules are among those verified. Without this, "strictly
     # wider" would be an assertion rather than a demonstrated fact.
     container_key = next(

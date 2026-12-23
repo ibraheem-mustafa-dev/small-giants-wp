@@ -247,7 +247,7 @@ export function rafThrottle( fn ) {
  * the offset.
  *
  * Re-measuring the header in this file would recreate the duplicate
- * `--sgs-header-height` publisher the project deliberately deleted (D330,
+ * `--sgs-header-height` publisher the project deliberately deleted (
  * 2026-07-14) and would have to re-derive that sticky-vs-transparent rule —
  * a known trap. Consuming the published value inherits the reasoning instead.
  *

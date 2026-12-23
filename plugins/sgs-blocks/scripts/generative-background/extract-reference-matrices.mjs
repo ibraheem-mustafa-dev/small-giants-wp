@@ -1,7 +1,7 @@
 /**
  * Extract GROUND-TRUTH transform matrices from the reference rig.
  *
- * WHAT THIS IS FOR. D882 established that the reliable way to port the fold
+ * WHAT THIS IS FOR. An earlier change established that the reliable way to port the fold
  * mechanism is to pull the real `modelViewMatrix`/`projectionMatrix` out of
  * the working rig and check a from-scratch reimplementation reproduces them,
  * rather than eyeballing screenshots. Screenshot comparison had already passed
@@ -44,7 +44,7 @@ const DARK = process.argv.includes( '--dark' );
 if ( ! existsSync( join( RIG_DIR, 'index.html' ) ) ) {
 	console.error(
 		`FAIL: reference rig not found at ${ RIG_DIR }\n` +
-			'Gate E is held precisely so this stays available — see D790/D882.\n' +
+			'Gate E is held precisely so this stays available.\n' +
 			'Without it the transform port cannot be numerically verified.'
 	);
 	process.exit( 1 );
@@ -55,7 +55,7 @@ if ( ! existsSync( join( RIG_DIR, 'index.html' ) ) ) {
  * files, which the file:// origin forbids, so a real HTTP origin is required.
  * Delegates to harness-lib.mjs's shared `serve()` (index-fallback ON,
  * matching this file's pre-extraction behaviour exactly — see that module's
- * header, D888).
+ * header).
  *
  * @return {Promise<{origin: string, close: Function}>} Server handle.
  */

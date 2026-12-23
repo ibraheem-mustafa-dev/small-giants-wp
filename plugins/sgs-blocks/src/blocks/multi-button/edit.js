@@ -159,7 +159,7 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 		} );
 	};
 
-	// D717/background-preview: BackgroundPanel (mounted below) writes image/
+	// An earlier change/background-preview: BackgroundPanel (mounted below) writes image/
 	// video/overlay/ken-burns/parallax attrs this block never previewed on
 	// canvas — the shared mirror (src/utils/background-preview.js, 2026-08-26)
 	// fixes that the same way sgs/container already did.
@@ -268,7 +268,7 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 			textColourGradient,
 			( val ) => resolveColourToken( val, colourPalette )
 		),
-		// CHECK A finding — child-button GROUP DEFAULTS (A2, D638 §4/§5). These
+		// CHECK A finding — child-button GROUP DEFAULTS (A2, an earlier change §4/§5). These
 		// are written by the "Button group defaults" panel and consumed by
 		// render.php as `--sgs-mb-btn-<prop>-default` CUSTOM PROPERTIES on this
 		// same wrapper element (see the comment above `$mb_child_defaults` in
@@ -496,7 +496,7 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 					</Button>
 				</PanelBody>
 
-				{ /* ── Button group defaults (A2, D638 §4/§5) — LEFT EXEMPT, UNCHANGED
+				{ /* ── Button group defaults (A2, an earlier change §4/§5) — LEFT EXEMPT, UNCHANGED
 				    (2026-09-03 scoping decision). These childBtn* live-default attrs
 				    map to no CSS property on `group`/multi-button itself — they seed
 				    CHILD sgs/button instances, not this block's own render — so
@@ -505,13 +505,13 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 				    panel target) would misrepresent what they do. Left in the
 				    default Settings routing exactly as before.
 				    Live CSS custom-property fallback, NOT the Block Context
-				    API and NOT editor-time copy-on-insert (both rejected —
-				    see decisions.md D638 §4). A child sgs/button with no
+				    API and NOT editor-time copy-on-insert (both rejected).
+				    A child sgs/button with no
 				    explicit value of its own picks up whatever is set here,
 				    LIVE — change a default and every unset child follows it
 				    immediately; a child with its own explicit value keeps it.
 				    Inherit is IMPLICIT (empty = inherit), no visual indicator
-				    — Bean's explicit, knowingly-accepted call (D638 §5); do
+				    — Bean's explicit, knowingly-accepted call; do
 				    not add an indicator here.
 				    Scope is deliberately the ~6 core properties Bean ruled,
 				    not sgs/button's full ~35 style attrs — see the parking
@@ -531,11 +531,11 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 					</p>
 					{ /* 2026-08-30 owner decision: childBtnBorderWidth/childBtnBorderStyle
 					    added to block.json so this group-default row can mount the
-					    standard SgsBorderControl composite (D338 -- an undeclared
+					    standard SgsBorderControl composite (an undeclared
 					    sibling attr crashes onWidthChange/onStyleChange or silently
 					    discards the edit). Single-state colour form (no hover, no
 					    gradient) -- this is a GROUP DEFAULT, not a per-instance
-					    border; colourLinked stays true (D881) so a picked colour
+					    border; colourLinked stays true so a picked colour
 					    stores the palette token, not a baked hex.
 					    Width/style are consumed by a zero-specificity
 					    :where(.sgs-multi-button) .sgs-button rule in
@@ -719,7 +719,7 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 						  ⛔ Do NOT revert to `ResponsiveControl` + an attrMap of
 						  `gap`/`gapTablet`/`gapMobile`: the latter two are no
 						  longer declared in block.json and WordPress silently
-						  discards an undeclared attribute (D338), while the
+						  discards an undeclared attribute, while the
 						  desktop branch wrote a STRING into an object-typed
 						  attr, which coerces to the default and loses the lot.
 					*/ }

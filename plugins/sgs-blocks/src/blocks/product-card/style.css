@@ -240,9 +240,9 @@
 .product-card .sgs-button {
 	/* display + min-height MIRROR the shared .sgs-button base (inline-flex / 48px)
 	 * — the former `display:inline-block` + `min-height:44px` were a per-block
-	 * LAYOUT divergence (composite wrapper, Spec 02 "Composite wrapper rule" / D314): they overrode the
+	 * LAYOUT divergence (composite wrapper, Spec 02 "Composite wrapper rule"): they overrode the
 	 * framework button's own defaults so a cloned CTA rendered smaller than the
-	 * draft's standard `.sgs-button`. Extends the D310 colour composite wrapper fix
+	 * draft's standard `.sgs-button`. Extends the colour composite wrapper fix
 	 * (lines below) to layout. Base .sgs-button = display:inline-flex; min-height:48px.
 	 * A per-instance ctaPadding / minHeight still wins via sgs_button_element_style_css(). */
 	/*
@@ -286,7 +286,7 @@
 	border-radius: 10px;
 	/* padding MIRRORS the shared .sgs-button base (14px 24px) — the former
 	 * `12px 20px` was a per-block LAYOUT divergence (composite wrapper Spec 02 "Composite wrapper rule" /
-	 * D314); removed so a cloned CTA matches the draft's standard `.sgs-button`
+	 *); removed so a cloned CTA matches the draft's standard `.sgs-button`
 	 * padding. A per-instance ctaPadding still wins via the helper (0,2,0). */
 	font-size: 15px;
 	/* ctaFontWeight (default 600) and ctaLineHeight (default 1.4) paint the primary
@@ -297,7 +297,7 @@
 }
 
 /*
- * Composite wrapper (FP-9 / Spec 02 "Composite wrapper rule", D310+): the CTA's colour (rest AND
+ * Composite wrapper (FP-9 / Spec 02 "Composite wrapper rule", an earlier change+): the CTA's colour (rest AND
  * hover, background/text/border) is governed ENTIRELY by the shared sgs/button
  * class channel — `.sgs-button` base + `.sgs-button--{primary,secondary,outline}`
  * setting the six `--sgs-btn-*` vars from the per-client
@@ -1158,7 +1158,7 @@
 }
 
 /* .sgs-product-card__tag--trial's background/colour class default REMOVED
-   2026-09-03 (D942 recipe item 3, mirrors D938's pricing-table badge fix):
+   2026-09-03 (recipe item 3, mirrors an earlier change's pricing-table badge fix):
    `tagBackgroundColour`/`tagTextColour` now default to `accent`/`text` in
    block.json (matching this rule's old literal values) instead of `""`, so
    render.php's scoped `.{uid}.sgs-product-card__tag--trial` rule ALWAYS

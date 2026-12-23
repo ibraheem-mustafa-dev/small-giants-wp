@@ -7,7 +7,7 @@
    "The script every 'REACH' figure in golden-controls.json's other 13 rows cites (survey-control-reach.py) does not exist in this repository — verified via git log --all (zero history) and confirmed by two sibling scripts' own docblocks describing it as real. Root cause (per Bean): it was a genuine duplicate of the C1 track's own reach mechanism and was deliberately deleted after C1 merged to main. This session's rows therefore do NOT cite that script; adoption evidence here comes from survey-control-mounts.py (real, committed) plus direct source reads plus live-editor screenshots.",
    "The 'state' type in the pre-existing golden-controls.json temp row covered ONLY the colour-hover mechanism (SgsColourPanel -> DesignTokenPicker). A second, entirely separate universal mechanism exists (hover-effects.js: scale/shadow/zoom/grayscale/focus-ring/click-ripple) and is encoded here as a second named mechanism under the same type.",
    "Motion is one control type with one mechanism: the sgsMotion attribute edited in the Hover, Entrance and Effects panels (Spec 38A section 5). The panels are injected by the motion extension's BlockEdit filter, not mounted from any block's edit.js, so the survey's one-hop reach scan cannot see them and no component identifier is declared.",
-   "Per Bean's LinkPopoverField-wrapper ruling (see principle_native_controls above): built `FocalPositionField` (src/components/FocalPositionField.js) and routed both existing raw FocalPointPicker mounts (the universal image-controls.js extension and hero's split-media object-position control) through it. The two mounts had two DIFFERENT storage shapes for the same concept (raw {x,y} floats vs a CSS object-position string) — the wrapper owns both via a `format` prop rather than forcing a storage-shape migration on either consumer's PHP side. Shipped 2026-08-19; trust-bar's unrelated 'Pending' control was also removed this session per an explicit ad hoc Bean request (see decisions.md)."
+   "Per Bean's LinkPopoverField-wrapper ruling (see principle_native_controls above): built `FocalPositionField` (src/components/FocalPositionField.js) and routed both existing raw FocalPointPicker mounts (the universal image-controls.js extension and hero's split-media object-position control) through it. The two mounts had two DIFFERENT storage shapes for the same concept (raw {x,y} floats vs a CSS object-position string) — the wrapper owns both via a `format` prop rather than forcing a storage-shape migration on either consumer's PHP side. Shipped 2026-08-19; trust-bar's unrelated 'Pending' control was also removed this session per an explicit ad hoc Bean request."
   ]
  },
  "controls": {
@@ -36,7 +36,7 @@
      },
      {
       "shape": "per-tier duplicate media pickers instead of one ResponsiveControl-wrapped picker",
-      "why": "sgs/responsive-logo renders THREE always-visible logo slots — the D521 art-direction-tier rollout's one named exception",
+      "why": "sgs/responsive-logo renders THREE always-visible logo slots — the art-direction-tier rollout's one named exception",
       "liveInstances": 1
      }
     ],
@@ -72,7 +72,7 @@
     "hoverEffects": {
      "shape": "the universal hover-effects.js extension (scale, shadow preset, image zoom, grayscale, stagger delay, easing, duration, focus ring, block link, click-ripple)",
      "path": "src/blocks/extensions/hover-effects/",
-     "gating": "opt-in via supports.sgs.enabledExtensions:[\"hover\"] (D551)",
+     "gating": "opt-in via supports.sgs.enabledExtensions:[\"hover\"]",
      "verifiedLive": true,
      "note": "Confirmed live 2026-08-19: reached via the 'Click Effects' panel plus a shadow-preset SelectControl already named in golden-controls.json's own shadow row as reaching '67 blocks... invisible to any per-block scan'. Same underlying extension.",
      "noComponentIdentifier2026_08_20": "hover-effects.js applies via a `withHoverControls` createHigherOrderComponent filter on core's BlockEdit — it injects raw PanelBody/SelectControl JSX globally from ONE file, never as a named component any block imports or mounts in its own edit.js (grepped: zero blocks reference hover-effects.js or a named hover-panel component directly). No bare identifier exists to declare; canonicalComponentNames() would find nothing here regardless, so `component` is deliberately omitted rather than naming the file or the HOC function (neither is a JSX-mountable identifier the one-hop reach scan could ever match)."
@@ -132,7 +132,7 @@
      "storageShape": "one object-typed attr {desktop,tablet,mobile}",
      "adoption": "71 mounts / 23 blocks direct (survey-control-mounts.py, 2026-08-19)"
     },
-    "bindingRule": "THE PAIRING IS BINDING (Spec 35 §12.3): scalar-base-with-siblings -> ResponsiveControl ONLY; object-base-no-siblings -> ResponsiveOverride ONLY. A mismatch is destructive and SILENT (D563).",
+    "bindingRule": "THE PAIRING IS BINDING (Spec 35 §12.3): scalar-base-with-siblings -> ResponsiveControl ONLY; object-base-no-siblings -> ResponsiveOverride ONLY. A mismatch is destructive and SILENT.",
     "gate": "lint-responsive-controls.py — wired prebuild gate naming exactly these two primitives"
    },
    "bannedLookalikes": {
@@ -151,7 +151,7 @@
      },
      {
       "shape": "blending ResponsiveControl with ResponsiveOverride on ONE attr family",
-      "why": "the D563 defect class",
+      "why": "the defect class",
       "liveInstances": "0 remaining per spec text, not independently re-verified"
      }
     ],

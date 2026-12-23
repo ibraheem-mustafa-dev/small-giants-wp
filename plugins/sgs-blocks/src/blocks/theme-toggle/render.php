@@ -2,7 +2,6 @@
 /**
  * Server-side render for sgs/theme-toggle.
  *
- * Design: .claude/reports/2026-09-26-u12-furniture-design.md §D.5.
  *
  * Renders NOTHING on the frontend (only an editor-facing HTML comment) when the site
  * has no derived dark palette (`settings.custom.dark` empty — see

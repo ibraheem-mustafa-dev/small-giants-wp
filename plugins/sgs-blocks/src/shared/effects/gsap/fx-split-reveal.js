@@ -208,8 +208,8 @@ export function initSplitReveal( el ) {
 		const trigger = resolveTrigger( el );
 
 		/*
-		 * D453 EXTENDED TO fx-split-reveal.js's SCROLL ARM (2026-08-01) —
-		 * WCAG 2.4.11 / 2.4.7. See `.claude/archive/decisions.md` D453 for the full
+		 * EXTENDED TO fx-split-reveal.js's SCROLL ARM (2026-08-01) —
+		 * WCAG 2.4.11 / 2.4.7.
 		 * mechanism; this file's investigation and the reasoning for why the
 		 * fix here is SIMPLER than pin-scrub's/fx-scrub.js's are below.
 		 *
@@ -360,7 +360,7 @@ export function initSplitReveal( el ) {
 					},
 				} );
 
-				// D453 re-apply on re-split: autoSplit's webfont/resize path
+				// re-apply on re-split: autoSplit's webfont/resize path
 				// replaces the fragment nodes and creates a fresh tween, which
 				// would otherwise silently drop a hold that was already
 				// engaged when the re-split happened.
@@ -389,7 +389,7 @@ export function initSplitReveal( el ) {
 				: undefined;
 
 		/*
-		 * D453 — keyboard reveal, SCROLL ARM ONLY. See the docblock above
+		 * keyboard reveal, SCROLL ARM ONLY. See the docblock above
 		 * `let keyboardHeld = false;` for why a one-shot suffices here (no
 		 * `scrub` config, default `toggleActions: 'play none none none'`).
 		 * Bound on `el`, not on the fragment spans, for the same reason hover

@@ -21,7 +21,7 @@
 // here would be a NEW gate that never existed under the OLD system (the
 // opposite failure to the one this task is guarding against: instead of
 // silently losing enforcement, it would silently ADD an unreviewed one).
-// The architecture doc (02-scanner-architecture.md §5, item 7 row) proposes
+// The scanner architecture proposes
 // this stays advisory going forward too ("fuzzy today: label regex") until
 // a real ShadowControl-resolution detector replaces the label-text heuristic
 // — that is a later wave, not this port.

@@ -206,7 +206,7 @@ export default function Edit( { attributes, setAttributes } ) {
 
 	return (
 		<>
-			{ /* Colour panel FIRST (D618/D619, sgs/button pattern). "Link
+			{ /* Colour panel FIRST (sgs/button pattern). "Link
 			   colour" pairs linkColour (normal) with activeLinkColour — the
 			   scroll-spy CURRENT-item colour, a CURRENT state per FR-35-5,
 			   not a hover — labelled "Active" per block.json's own
@@ -454,7 +454,7 @@ export default function Edit( { attributes, setAttributes } ) {
 
 			{ /* ── Styles tab ────────────────────────────────────────────
 			 * Typography — the shared TypographyControls component +
-			 * sgs_typography_css_rule() render.php helper (D971/D972
+			 * sgs_typography_css_rule() render.php helper (an earlier change
 			 * full-replacement track). One panel, two targets: "All text" is
 			 * the <nav> wrapper (root prefix "") and "Title" is the
 			 * <summary>/<p> title element (prefix "title"). */ }

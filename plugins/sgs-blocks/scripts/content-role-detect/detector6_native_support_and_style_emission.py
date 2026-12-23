@@ -75,7 +75,7 @@ sources with no role yet: `brand`, `custom`) and its four sibling value attrs
 (`iconName`/`wpIconName`/`dashiconName`/`emojiChar`) each carry the ROUTING
 role that matches the kind they feed. Icon-source lookups build
 `{role: attr_name}` for every role starting `icon-` and dispatch on
-it (D503) -- getting this wrong breaks icon routing, not just misfiles a row.
+it -- getting this wrong breaks icon routing, not just misfiles a row.
 
 The mechanism is DERIVED, never a per-block dict (FP-1): (1) find the
 attribute in the block's `block.json` whose OWN `enum` declaration is

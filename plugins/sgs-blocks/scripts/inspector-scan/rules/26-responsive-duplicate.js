@@ -53,7 +53,7 @@
 //     Padding (:1264) and Margin (:1289). The detector found what the
 //     label-grep structurally could not.
 //   * 2 extra sibling-triples (backgroundImage :688, bgVideo :812) are the
-//     D521 art-direction media pickers — real, but Spec 35 Part D5 work, not
+//     art-direction media pickers — real, but Spec 35 Part D5 work, not
 //     Phase 1.4.
 //
 // A run returning 0 for either detection — or any number that does not

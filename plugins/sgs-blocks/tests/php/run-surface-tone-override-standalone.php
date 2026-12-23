@@ -1,8 +1,7 @@
 <?php
 /**
  * Standalone test for the `surfaceTone` override in
- * includes/class-sgs-container-wrapper.php (U-13 §4.3/§4.4,
- * .claude/reports/2026-09-26-u13-header-ink-design.md): 'light'/'dark' must
+ * includes/class-sgs-container-wrapper.php (U-13 §4.3/§4.4): 'light'/'dark' must
  * stamp the `sgs-on-*` class directly and skip sgs_surface_tone_class()'s
  * layer walk entirely; 'auto' (and any invalid stored value) must keep the
  * automatic judgement.

@@ -1,7 +1,6 @@
 <?php
 /**
- * Standalone runner for Wave 3C U-6 + U-7 — new item markup (design
- * `.claude/reports/2026-09-25-u6-u7-design.md`): the mega panel inside the
+ * Standalone runner for Wave 3C U-6 + U-7 — new item markup: the mega panel inside the
  * drawer accordion, sibling dim, the two-copy label roll, the drawer row
  * ornament and expander, and per-item media.
  *

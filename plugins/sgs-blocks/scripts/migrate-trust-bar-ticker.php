@@ -1,8 +1,7 @@
 <?php
 /**
  * Saved-content sweep that gives every saved trust bar with no marquee of its own the overflow-only ticker, so it
- * scrolls when its badges do not fit one line (Bean: "the trust bar scrolls as a ticker when its items do not fit",
- * `.claude/plans/2026-11-24-clone-root-fixes.md` "Settled by Bean"). A fix, so it applies to every site. Real client bars
+ * scrolls when its badges do not fit one line (Bean: "the trust bar scrolls as a ticker when its items do not fit"). A fix, so it applies to every site. Real client bars
  * already store their marquee layer (2026-11-26: eye-care-test's header part 199, Mama's live 154, 176 and 178), so on a
  * deployed site the sweep changes only bars with no layer: each renders differently only where its badges do not fit one
  * line (there it scrolls instead of wrapping) and keeps its layout where they fit. The dry run lists every bar it would

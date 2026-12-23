@@ -32,7 +32,7 @@ sub_specs:
 
 Every SGS block builds its inspector ad hoc. Clients are non-technical and live in the block editor (root CLAUDE.md non-negotiable: "Every customisable property has a block-editor inspector control"). Symptoms this fixes: cluttered/duplicated sidebars, **half-built controls** (colour picker with no transparency; "shadow" = only Small/Medium; logos added one-at-a-time), missing table-stakes features every WP power-user expects (hover states, responsive-everywhere, alpha+gradient, real shadow/border builders, link controls), and **re-inventing things WordPress core already ships** (duotone, aspect-ratio, lightbox, sticky, dynamic content, client-safe editing).
 
-This is the standard + fail-list + upgrade roadmap. It becomes an enforceable per-block definition-of-done (Part L → fold into `.claude/plans/archive/block-migration-DONE-checklist.md` + a structural gate).
+This is the standard + fail-list + upgrade roadmap. It becomes an enforceable per-block definition-of-done (Spec 35A Part L + a structural gate).
 
 ---
 
@@ -103,7 +103,7 @@ A resting `transform` scale control is not built: scale rests at 1, so such a co
   - **HIDE, never REMOVE.** The cascade hides via CSS and never forks the block tree per tier. `includes/device-visibility.php` already generates `display:none` media queries and states *"Content remains in the DOM for SEO (display:none only hides visually)"*. A structural remove would break crawlability (memory `degrade-to-more-content-never-less`) and would need per-device cache fragments the page-cache model has no key for.
   - **`inherit` resolves at render, never copies down at save.** Copying a parent's value into a child tier at save time makes an inherited value indistinguishable from an explicit override, so a later desktop edit can no longer cascade.
   - **⚠ SCOPE: general block VISIBILITY is EXCLUDED from this cascade.** `sgsHideOnMobile`/`Tablet`/`Desktop` (`src/blocks/extensions/responsive-visibility.js`) KEEP their three independent per-device toggles — no reshape, no inheritance. The rule's reasoning: per-device hiding's dominant use is a device-SPECIFIC block — hidden on desktop precisely because it exists for mobile/tablet; inheritance would make a desktop-hide cascade everywhere and the block could never render. **D4's down-cascade model applies ONLY to header/footer CONTENT curation (Spec 37 §3.8's item-level trimming)**, and the cascade mechanism itself applies to BEHAVIOURS and RESPONSIVE VALUES (FR-37-14 / FR-37-16 families).
-  - **Reuse the one cascade (for behaviours/values/§3.8 content).** Resolve via the same `resolveTier()` shape P1 DP1 defines — do not introduce a second inheritance mechanism. Approved contract: `plans/archive/2026-07-28-resolveTier-cascade-design-gate.md`.
+  - **Reuse the one cascade (for behaviours/values/§3.8 content).** Resolve via the same `resolveTier()` shape P1 DP1 defines — do not introduce a second inheritance mechanism. The contract is "The one cascade" below.
   - **Consumer:** Spec 37 §3.8 depends on this; that spec owns the requirement, this spec owns the build.
   - **The one cascade.** `resolveTier()` (`plugins/sgs-blocks/src/utils/responsive.js`, `plugins/sgs-blocks/includes/helpers-responsive.php::sgs_resolve_tier`) is the only tier-inheritance mechanism; `'inherit'`, `null`, a missing key and an empty string `''` all inherit the next wider device (`''` since `6a5cd9f09`, matching `sgs_emit_responsive_css`; shared cases in `plugins/sgs-blocks/tests/fixtures/resolve-tier-fixtures.json`). General block VISIBILITY is excluded: `responsive-visibility.js` is three INDEPENDENT flat booleans (`sgsHideOnMobile`/`Tablet`/`Desktop`, `default:false`) with no inheritance, deliberately. `sgsCollapseVisibility` (hide or show a header block while the header's menu shows its burger) keys on one width, that menu's `collapsePoint`, and is no tier cascade either (Spec 37 FR-37-24).
 
@@ -185,8 +185,6 @@ Two resolver rules ship with tier 2, both derived from declarations, neither a m
 A discriminator of "behaviour → Settings; appearance → Styles" sorts by what a control DOES and says nothing about what it BELONGS TO, so every element's appearance control gets pulled out of that element's panel and piled into Styles. The rule sorts by the element instead.
 
 **Prior art this is modelled on** (primary sources): Kadence, Spectra and Stackable each group a composite block's controls by PART, one named panel per visible element; Otter (`review`) and Essential Blocks (`team-member`) converge on the same shape independently in hand-written source. Hover as a per-control state switch beside the base value is unanimous — Kadence, Stackable (4 states), Otter, and core's own `state-control.js`. **Nobody centralises panel order**; in every codebase checked it is authoring order, which is why CO-28 stays open (Spec 35A).
-
-**Design of record:** `.claude/plans/archive/2026-08-08-element-driven-inspector-design.md` §2.1, §2.2, §10.1–10.2.
 
 ---
 
@@ -388,7 +386,7 @@ Every link field also offers the shared link source (built 2026-10-13): a typed 
    ⭐ **Media choices (Spec 49):** aspect ratio, fit and shape are visual chip grids (`Chips`) whatever their option count, because each option is a picture of the result (Spec 49 §9.2).
 
    **Where each bound comes from — none of it is taste:**
-   - The **6-option ceiling** is not a preference: `ToggleGroupControl` **does not wrap**, which is precisely why core itself falls back to `Button isPressed` past 6 options. Already recorded in `decisions.md`; this table only applies it.
+   - The **6-option ceiling** is not a preference: `ToggleGroupControl` **does not wrap**, which is precisely why core itself falls back to `Button isPressed` past 6 options. Already recorded; this table only applies it.
    - The **>10 Combobox** bound is §125's existing guidance, unchanged.
    - ⭐ **The 12-character figure is EMPIRICAL.** It is the longest label among the `ToggleGroupControl` mounts that already ship and demonstrably work — `nav-drawer.closeStyle`, whose longest option is `burger-morph` at exactly 12. The number was not picked and then justified; it was read off what fits.
 

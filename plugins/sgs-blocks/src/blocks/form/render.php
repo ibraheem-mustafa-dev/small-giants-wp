@@ -131,7 +131,7 @@ $success_redirect  = $success_redirect ? wp_validate_redirect( $success_redirect
 $honeypot          = $attributes['honeypot'] ?? true;
 $store_submissions = $attributes['storeSubmissions'] ?? true;
 $submit_colour     = $attributes['submitColour'] ?? '';
-// D636 text-colour gradient sibling (778879732 rollout finish, 2026-09-04) —
+// text-colour gradient sibling (778879732 rollout finish, 2026-09-04) —
 // non-empty wins over submitColour at render time.
 $submit_colour_gradient = $attributes['submitColourGradient'] ?? '';
 // submitBackground/submitBackgroundGradient/submitBackgroundHover/
@@ -315,7 +315,7 @@ if ( ! empty( $sgs_form_style_engine_input ) ) {
 }
 
 // Typography — migrated off WP-native supports.typography onto the shared
-// TypographyControls/sgs_typography_css_rule() mechanism (D971/D972 full-
+// TypographyControls/sgs_typography_css_rule() mechanism (full-
 // replacement track), root prefix '' (fontSize/fontWeight/fontStyle/
 // lineHeight). Registers the uid class unconditionally the same way the
 // legacy block did (it can't know in advance whether the helper will emit
@@ -353,7 +353,7 @@ if ( '' !== $sgs_form_submit_preset ) {
 // scoped rule on `.uid .sgs-form__button--submit`. Uses the SAME uid as the
 // color/border/typography supports above (generated eagerly here when none
 // of those already needed one) so everything lands in ONE scoped <style>.
-// D636 text-colour gradient sibling — resolved once, used for both the decl
+// text-colour gradient sibling — resolved once, used for both the decl
 // below and the mandatory @supports fallback further down. A gradient wins
 // over the flat submitColour when set+valid.
 $submit_colour_effective = sgs_resolve_text_colour_or_gradient( $submit_colour, $submit_colour_gradient );
@@ -363,7 +363,7 @@ $submit_colour_effective = sgs_resolve_text_colour_or_gradient( $submit_colour, 
 // above, so per the colour EMISSION helper decision table this is
 // sgs_fill_decls() (declarations, not finished CSS) composed into one rule —
 // never sgs_fill_states_css(), which would own its own separate rule and
-// risk a cascade-order fight with the D942 transparent-cancellation decl
+// risk a cascade-order fight with the transparent-cancellation decl
 // below. sgs_fill_decls() reads the raw attribute names directly off
 // $attributes, so no standalone $submit_background* vars are needed here.
 $submit_fill_decls = sgs_fill_decls(
@@ -393,7 +393,7 @@ if ( '' !== $submit_colour_effective || $submit_fill_decls['normal'] || $submit_
 			$sgs_form_submit_decls[] = $submit_colour_decl;
 		}
 		if ( ! $submit_fill_decls['normal'] ) {
-			// D942 recipe item 2: the style-variant class default
+			// recipe item 2: the style-variant class default
 			// (`:where(.sgs-form__button--primary)`, form/style.css) paints a
 			// `background-color` on this same selector. This scoped rule
 			// already out-specifies that class default today, so cancel it
@@ -1112,7 +1112,7 @@ if ( '' !== $submit_colour_effective_hover ) {
 	$scoped_css[] = sgs_text_colour_gradient_fallback_rule( '.' . $sgs_form_uid . ' .sgs-form__button--submit:hover', $submit_colour_effective_hover );
 }
 
-// Progress-bar colour custom-property VALUE (FR-32-4, D345) — scoped rule on
+// Progress-bar colour custom-property VALUE (FR-32-4) — scoped rule on
 // `.uid .sgs-form__progress`, NOT an inline `style="--x:y"` attribute. Uses the
 // SAME uid as the color/border/typography/submit-button supports above
 // (minted eagerly here when none of those already needed one) so everything

@@ -165,7 +165,7 @@ function sgs_shape_divider_transform( bool $flip, bool $invert, string $position
 /**
  * Get a single shape divider SVG.
  *
- * MARKUP ONLY — no `style` attribute (FR-32-1 / FR-32-4, D345). This used to
+ * MARKUP ONLY — no `style` attribute (FR-32-1 / FR-32-4). This used to
  * emit `style="height:…px;color:…"`, which are real CSS PROPERTY declarations
  * and the most serious form of the no-inline breach. The caller now owns those
  * two values and emits them as a scoped `.{uid} .sgs-shape-divider--{position}`
@@ -173,7 +173,7 @@ function sgs_shape_divider_transform( bool $flip, bool $invert, string $position
  * than left as dead parameters. `sgs_render_shape_divider_decls()` builds the
  * matching declarations so the two cannot drift apart.
  *
- * GRADIENT (D636/D643 gradient rollout, Builder 5): a shape divider's
+ * GRADIENT (gradient rollout, Builder 5): a shape divider's
  * path paints via `fill="currentColor"`, resolving a CSS `color:` declaration
  * — and `currentColor` can only ever resolve to ONE flat colour, never a
  * gradient. There is no CSS-side trick that gets a gradient onto this path.
@@ -303,13 +303,13 @@ function sgs_render_shape_divider( string $shape, bool $flip, bool $invert, stri
  * Build the scoped-CSS declarations for one shape divider.
  *
  * Companion to sgs_render_shape_divider(), which emits markup only (FR-32-1 /
- * FR-32-4, D345). The caller wraps these declarations in a per-instance
+ * FR-32-4). The caller wraps these declarations in a per-instance
  * selector — `.{uid} .sgs-shape-divider--{position}` — so the values land in a
  * scoped stylesheet rule instead of an inline `style` attribute. `color` is set
  * (not `fill`) because the SVG path paints with `fill="currentColor"`.
  *
  * HEIGHT is now derived from the Y axis of the `{x,y}` scale attribute rather
- * than stored as px (Spec 35A §F.2.3, D637): 100% IS the shape's natural
+ * than stored as px (Spec 35A §F.2.3): 100% IS the shape's natural
  * undistorted height, which is the authored viewBox height. Y anchors to the
  * edge the divider is attached to and grows from there, which is what the
  * existing `top:-1px` / `bottom:-1px` positioning in the block stylesheet
@@ -535,7 +535,7 @@ function sgs_parse_gradient_stops( string $gradient ): array {
  * supplied (or the CSS default). This is a visible, honest approximation,
  * not a silent flat-colour drop: every stop's colour still renders, just
  * swept linearly instead of angularly. Recorded as an accepted limitation
- * (mirrors D643's own precedent of admitting a capability gap rather than
+ * (mirrors an earlier change's own precedent of admitting a capability gap rather than
  * inventing an unproven algorithm for a mechanism SVG cannot express).
  *
  * @param string $gradient    A validated gradient string (sgs_css_gradient_value() output).

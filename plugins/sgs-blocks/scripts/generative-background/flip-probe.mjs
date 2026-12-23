@@ -70,7 +70,7 @@ const PALETTE_URL = '/.claude/scratch/stripe-hero-poc/assets/palette-a.png';
 /**
  * Delegates to harness-lib.mjs's shared `serve()` — no extensionless
  * resolution (this probe never served a bundler-style import, matching its
- * pre-extraction behaviour exactly, D888).
+ * pre-extraction behaviour exactly).
  *
  * @return {Promise<{origin: string, close: Function}>} Server handle.
  */

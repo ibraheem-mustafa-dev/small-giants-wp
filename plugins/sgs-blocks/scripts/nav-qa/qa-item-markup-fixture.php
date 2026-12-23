@@ -6,7 +6,6 @@
  * _sgs_qa_item_markup_backup. Case "restore" puts both bodies back.
  *
  * Run `qa-geometry-fixture.php restore` first, so this fixture starts from the untouched bodies.
- * Design: .claude/reports/2026-09-25-u6-u7-design.md section 8.
  *
  * Cases:
  *   exit-cells  drawer menu: halcyon's row separator (1px #16140a at 0.1), wearecollins' sibling dim
@@ -15,14 +14,14 @@
  *               Bar: collapse at 1600 so the drawer opens at 1440; the trigger word "Menu" rolls to
  *               "Close" while open.
  *   two-bar     exit-cells plus wearecollins' burger: two bars that cross into an X in 450ms on
- *               cubic-bezier(0.645,0.045,0.355,1). Design: .claude/reports/2026-09-25-two-bar-burger-design.md.
- *   header-row  U-10 + U-14 (design .claude/reports/2026-09-25-u10-u14-design.md): exit-cells plus, on the
+ *               cubic-bezier(0.645,0.045,0.355,1).
+ *   header-row  U-10 + U-14: exit-cells plus, on the
  *               header, "Float over the page" at desktop (M-52), the top row's phone set to hide while the
  *               menu is a burger and its email to show only then (M-19), and "Whole row opens the menu" at
  *               desktop with the burger magnet on (M-39).
  *   detach-chip exit-cells plus buck's detaching chip at desktop (M-08): the header does not stick, the chip
  *               waits for 330px of scroll, 68.6px, 48px from the side and 32px from the top.
- *   section-ink U-13 (design .claude/reports/2026-09-26-u13-header-ink-design.md): exit-cells plus a sticky,
+ *   section-ink U-13: exit-cells plus a sticky,
  *               see-through header with section ink on at every tier on wearecollins' pair (#140700 on
  *               light, #f8f8f7 on dark, the fill following the
  *               section once scrolled, 400ms), over page /qa-section-ink/ (created once, kept): a light

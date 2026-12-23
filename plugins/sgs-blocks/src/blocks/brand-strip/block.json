@@ -57,7 +57,7 @@
 					"label": "Block root",
 					"order": 1,
 					"layer": "OUTER",
-					"_layer_note": "Root IS the block-private `.wp-block-sgs-brand-strip` element (render.php $root_sel, no SGS_Container_Wrapper -- this block is block-private per D294, not a section/layout composite). Mirrors sgs/testimonial-slider's 'slider' root.",
+					"_layer_note": "Root IS the block-private `.wp-block-sgs-brand-strip` element (render.php $root_sel, no SGS_Container_Wrapper -- this block is block-private, not a section/layout composite). Mirrors sgs/testimonial-slider's 'slider' root.",
 					"clusters": [
 						"fill",
 						"text"
@@ -80,7 +80,7 @@
 							}
 						}
 					},
-					"_note": "New ROOT colour panel (2026-08-20) -- background+text colour/gradient with hover, mirroring sgs/testimonial-slider's root attrMap shape (css:background-color/css:background-image/css:color) extended with the D636 css:color-gradient text-clip mechanism (sgs/heading precedent). Paints the block's own root <div>, distinct from tileBackgroundColour (the 'tile' element below) and the item*Hover attrs (the 'item' element, the nested hover surface)."
+					"_note": "New ROOT colour panel (2026-08-20) -- background+text colour/gradient with hover, mirroring sgs/testimonial-slider's root attrMap shape (css:background-color/css:background-image/css:color) extended with the css:color-gradient text-clip mechanism (sgs/heading precedent). Paints the block's own root <div>, distinct from tileBackgroundColour (the 'tile' element below) and the item*Hover attrs (the 'item' element, the nested hover surface)."
 				},
 				"tile": {
 					"label": "Each tile, logo and name (when names are shown)",
@@ -323,7 +323,7 @@
 				"desktop": {}
 			}
 		},
-		"_comment_logos_media": "Each logo entry holds its picture as a per-device media Source (source), with alt, decorative, fit, focal, name and the link keys beside it (Spec 49 section 8.3); the logo prints through the shared item renderer and the item picker accepts images only. Array-item sub-properties are declared here for schema clarity (they are not subject to the D338 top-level attribute discard rule).",
+		"_comment_logos_media": "Each logo entry holds its picture as a per-device media Source (source), with alt, decorative, fit, focal, name and the link keys beside it (Spec 49 section 8.3); the logo prints through the shared item renderer and the item picker accepts images only. Array-item sub-properties are declared here for schema clarity (they are not subject to the top-level attribute discard rule).",
 		"logos": {
 			"type": "array",
 			"default": [],
@@ -472,7 +472,7 @@
 		"brandTextColourGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painted through the brand-text fallback via background-clip:text. Non-empty wins over brandTextColour at render time (D636)."
+			"description": "CSS gradient string painted through the brand-text fallback via background-clip:text. Non-empty wins over brandTextColour at render time."
 		},
 		"brandTextColourHover": {
 			"type": "string",
@@ -557,7 +557,7 @@
 		"nameColourGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painted through the caption text via background-clip:text. Non-empty wins over nameColour at render time (D636)."
+			"description": "CSS gradient string painted through the caption text via background-clip:text. Non-empty wins over nameColour at render time."
 		},
 		"logoGap": {
 			"type": "string",
@@ -644,7 +644,7 @@
 				"object"
 			],
 			"default": "",
-			"description": "CSS gradient string painting the tile border instead of a flat colour. Non-empty wins over tileBorderColour at render time (D636)."
+			"description": "CSS gradient string painting the tile border instead of a flat colour. Non-empty wins over tileBorderColour at render time."
 		},
 		"tileBorderColourHoverGradient": {
 			"type": [
@@ -695,7 +695,7 @@
 		"backgroundColourGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painting the block ROOT background instead of a flat colour. Non-empty wins over backgroundColour at render time (D636)."
+			"description": "CSS gradient string painting the block ROOT background instead of a flat colour. Non-empty wins over backgroundColour at render time."
 		},
 		"backgroundColourHover": {
 			"type": "string",
@@ -713,7 +713,7 @@
 		"textColourGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painted through the block ROOT text via background-clip:text. Non-empty wins over textColour at render time (D636)."
+			"description": "CSS gradient string painted through the block ROOT text via background-clip:text. Non-empty wins over textColour at render time."
 		},
 		"textColourHover": {
 			"type": "string",
@@ -755,7 +755,7 @@
 				"object"
 			],
 			"default": "",
-			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (border-gradient rollout). Non-empty wins over borderColour."
 		},
 		"borderColourHoverGradient": {
 			"type": [

@@ -5,9 +5,9 @@
  * whole-block "background overlay" used by container / hero
  * (both render through the same `BackgroundPanel` in
  * `blocks/container/components/ContainerWrapperControls.js`), and reused as
- * of Phase 4 Item 5 (D561 inspector-standardisation plan) for hero's
+ * of Phase 4 Item 5 (inspector-standardisation plan) for hero's
  * per-element `mediaBackground`/`contentBackground` colour+gradient controls.
- * Also mounted (D636/D643 gradient rollout, Builder 5) for the two shape-
+ * Also mounted (gradient rollout, Builder 5) for the two shape-
  * divider colour rows inside `ShapeDividersPanel` — the confirmed live
  * precedent this file's own two-sibling-attribute shape provided for that
  * rollout: `shapeDivider{Top,Bottom}Colour` (flat, unchanged) +
@@ -57,7 +57,7 @@ import DesignTokenPicker from './DesignTokenPicker';
 
 // Default attribute-name map — today's whole-block "overlay" shape. Passing a
 // different map lets other elements (e.g. hero's mediaBackground/
-// contentBackground, Item 5 of the D561 inspector-standardisation plan) reuse
+// contentBackground, Item 5 of the inspector-standardisation plan) reuse
 // this exact control without duplicating it, while every EXISTING call site
 // (container / hero's own overlay usage) keeps working
 // unchanged because it relies on this default.
@@ -98,7 +98,7 @@ const DEFAULT_ATTR_NAMES = {
  *
  * ⛔ Deriving `solid` from a single rule would have named a non-existent
  * attribute on one of the three mounts, and WordPress SILENTLY DISCARDS writes
- * to undeclared attributes (D338) — an editor control that moves and does
+ * to undeclared attributes — an editor control that moves and does
  * nothing. The shadow pair learned this the expensive way; this one did not.
  *
  * @param {string} base Base attribute name, e.g. 'mediaOverlay'.
@@ -149,7 +149,7 @@ export default function GradientOverlayControl( {
 	return (
 		<DesignTokenPicker
 			label={ solidLabel }
-			// D717 (2026-08-21) — carried forward verbatim. Without `linked`
+			// (2026-08-21) — carried forward verbatim. Without `linked`
 			// the picker stores whatever CSS colour the swatch happens to
 			// hold rather than the palette SLUG, so picking the client's own
 			// brand swatch freezes a raw hex and silently unlinks the
@@ -157,7 +157,7 @@ export default function GradientOverlayControl( {
 			// mechanism-A equivalent of the flag this control used to pass
 			// directly to `DesignTokenPicker` in single-value mode.
 			//
-			// enableAlpha is OFF on the SOLID swatch (D717) — transparency
+			// enableAlpha is OFF on the SOLID swatch — transparency
 			// belongs to `backgroundOverlayOpacity`, a separate CSS
 			// property that leaves the stored colour/slug intact. Two
 			// transparency mechanisms is what let the token-corrupting one

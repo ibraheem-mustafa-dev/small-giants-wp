@@ -36,7 +36,7 @@
  * emitted into the scoped `<style>` tag as a class-level rule
  * (`.{uid}.sgs-collapsible-text .sgs-collapsible-text__body{--...}`), NOT as
  * an inline `style="--var:…"` on the body element — per FR-32-4 as amended
- * 2026-07-18 (D345): inline `--var` declarations are FORBIDDEN too.
+ * 2026-07-18: inline `--var` declarations are FORBIDDEN too.
  *
  * @var array     $attributes Block attributes.
  * @var string    $content    InnerBlocks HTML (unused — text is a scalar attr).
@@ -125,7 +125,7 @@ $padding_mobile_obj = is_array( $sgs_tor_padding_tiers['mobile'] ?? null ) ? $sg
 $margin_tablet_obj  = is_array( $sgs_tor_margin_tiers['tablet'] ?? null ) ? $sgs_tor_margin_tiers['tablet'] : array();
 $margin_mobile_obj  = is_array( $sgs_tor_margin_tiers['mobile'] ?? null ) ? $sgs_tor_margin_tiers['mobile'] : array();
 
-// SGS flat colour attrs (D635 pattern — native color.text/color.background
+// SGS flat colour attrs (pattern — native color.text/color.background
 // supports are off; the SgsColourPanel writes here instead).
 $style_color_text = isset( $attributes['textColour'] ) ? (string) $attributes['textColour'] : '';
 $preset_text_slug = isset( $attributes['textColor'] ) ? sanitize_html_class( $attributes['textColor'] ) : '';
@@ -191,7 +191,7 @@ if ( $mobile_decls ) {
 // the style engine; preset SLUGS get the standard has-* classes re-added
 // manually below. ---
 
-// D636 — sibling gradient attribute wins when set+valid.
+// sibling gradient attribute wins when set+valid.
 $text_colour_gradient  = isset( $attributes['textColourGradient'] ) ? (string) $attributes['textColourGradient'] : '';
 $text_colour_effective = sgs_resolve_text_colour_or_gradient( $style_color_text, $text_colour_gradient );
 if ( '' !== $text_colour_effective ) {
@@ -259,7 +259,7 @@ if ( '' !== $typography_css ) {
 }
 
 // --sgs-collapsible-text-collapsed-lines VALUE — scoped rule (contract §A
-// amended D345: inline `--var` is FORBIDDEN too), not an inline `style=`.
+// amended inline `--var` is FORBIDDEN too), not an inline `style=`.
 // Class-level selector per Spec 32 section 6.1 (never #uid). Pushed here (before the
 // <style> tag is assembled below) regardless of $collapsible so the custom
 // property is always available to the body element.

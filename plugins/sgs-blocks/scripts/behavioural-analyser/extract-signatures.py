@@ -687,8 +687,7 @@ def extract_all_signatures() -> None:
 # directly (never via a --sgs-* custom property at all).
 #
 # CRITICAL: `block_attributes.css_property` / `css_layer` are DOCUMENTED DERIVED COLUMNS
-# in this codebase (.claude/plans/archive/2026-07-05-css-property-column-design.md:82 —
-# "never a bare SQLite UPDATE... a no-op that vanishes on the next reseed"). The
+# in this codebase ("never a bare SQLite UPDATE... a no-op that vanishes on the next reseed"). The
 # established channel for a permanent correction is `ATTR_CLASSIFICATION_OVERRIDES` in
 # sgs-update-v2.py. This script writes directly to the columns (as instructed) but that
 # write WILL be wiped by the next `/sgs-update` run unless a human promotes the finding
@@ -1328,7 +1327,7 @@ def _derive_tier(
     # --…-desktop, --…-tablet and --…-mobile) resolved to a DIFFERENT tier depending on
     # which var the set happened to yield first. Two runs on an unchanged tree flipped
     # sgs/card-grid, sgs/gallery and sgs/post-grid, in opposite directions, three
-    # separate sessions running (D742 + the colour-golden track + 2026-08-22), each
+    # separate sessions running (the colour-golden track + 2026-08-22), each
     # reverting the diff by hand without the cause ever being found.
     #
     # Fixed by collecting ALL tier hits over a SORTED iteration and picking by explicit
@@ -1734,7 +1733,7 @@ def _attrs_from_state_colour_helper_calls(
 # Shapes A/B/C (`_attr_to_raw_props_php`) and Shape D (`_attrs_from_helper_calls`)
 # both only see literal property tokens actually written in render.php, so neither
 # can see this one — a real consumption-pattern gap, not a naming-pattern gap
-# (D636, 2026-08-16 rollout; found live 2026-08-17 via sgs/counter.numberColour
+# (2026-08-16 rollout; found live 2026-08-17 via sgs/counter.numberColour
 # missing `css_property` and vanishing on every reseed — db-consistency Check #8
 # "rogue seed").
 #
@@ -3579,7 +3578,7 @@ def extract_css_property_and_layer() -> dict:
         classification_entries.append({"slug": slug, "attr": attr, "fields": fields})
 
     # ---- slot-level precedence eviction (2026-09-05, db-consistency residual
-    # close-out; see reports/2026-09-05-db-consistency-residual-ambiguities.md).
+    # close-out).
     #
     # THE GAP: the per-attribute manifest-wins principle above (2026-07-23, Bean —
     # "an explicit manifest attrMap `css:<property>` key ... WINS over the
@@ -3952,8 +3951,7 @@ def _attrs_from_onchange(text: str, valid_attrs: "set[str]") -> "set[str]":
     return found
 
 
-# DUAL_BOUND overrides — 2026-07-21, per the independent 2-audit review
-# (.claude/reports/inspector-control-type-audit-2026-07-21.md, Finding 3). These 5
+# DUAL_BOUND overrides — 2026-07-21, per the independent 2-audit review. These 5
 # attrs are edited by TWO different components in edit.js (a modern/fallback ternary,
 # or two genuinely separate editing surfaces), so the main loop's "last tag wins"
 # derivation is not reliable for them — it would self-conflict WITHIN one run
@@ -3998,7 +3996,7 @@ def extract_inspector_control_types() -> dict:
 
     POLICY (flipped 2026-07-21, was report-only "never overwrite silently"): now
     OVERWRITES on disagreement. Justified by the independent 2-audit review
-    (.claude/reports/inspector-control-type-audit-2026-07-21.md) — of 93 unique
+    : of 93 unique
     disagreement rows between the stored value and a fresh derivation, 88 were
     DERIVED_CORRECT (the stored value was a genuine data error — e.g. a colour attr
     stored as `SelectControl` when every colour control in this framework is

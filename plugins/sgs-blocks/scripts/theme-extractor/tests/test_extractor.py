@@ -48,7 +48,7 @@ def _snapshot():
     return extract.build_snapshot("bakery-client", _css(), _facts(), html, baseline, [], REPO)
 
 
-# ── FR-33-3 — the D303 drift-killer ─────────────────────────────────────────────────────────────
+# ── FR-33-3 — the drift-killer ─────────────────────────────────────────────────────────────
 def _base_preset(snap):
     """The non-fluid preset the base body size is routed through (FR-33-4)."""
     presets = snap["settings"]["typography"]["fontSizes"]
@@ -125,7 +125,7 @@ def test_chrome_heading_excluded():
     """
     snap = _snapshot()
     h5 = snap["styles"]["elements"]["h5"]["typography"]
-    # `medium` was retired from the ladder at D1007 and h5 rehomed to `regular` (16px).
+    # `medium` was retired from the ladder and h5 rehomed to `regular` (16px).
     # The assertion tracks the framework baseline, whatever it currently is — the REQUIREMENT
     # being guarded is that the 11px footer/chrome measurement never becomes the global h5.
     assert h5["fontSize"] == "var:preset|font-size|regular"  # framework baseline, untouched
@@ -150,7 +150,7 @@ def test_primary_is_the_coral_button_background():
 
 
 def test_client_colour_keeps_raw_token_slug_not_custom():
-    # Regression guard (D318 pink): a client colour with no baseline-slug match keeps its OWN draft
+    # Regression guard (pink): a client colour with no baseline-slug match keeps its OWN draft
     # token name as the slug (surface-pink), NEVER `custom-surface-pink` and NEVER dropped — else
     # every already-cloned block referencing var(--wp--preset--color--surface-pink) breaks.
     snap = _snapshot()

@@ -7,7 +7,7 @@
  * emitter is marked, the stylesheet and module are enqueued, the per-instance
  * custom properties land in the lifted CSS. NONE of that proves the effect
  * works — morph shipped with every artefact correct and had never once
- * animated (D452).
+ * animated.
  *
  * So this probe asserts the thing a person would actually look at, phrased the
  * way Bean's eye phrased it last wave: not "did something move?" but "did it

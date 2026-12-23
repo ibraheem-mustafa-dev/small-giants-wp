@@ -34,7 +34,7 @@ THREE DETECTIONS (priority order — see class docstrings below for each):
 
 ⛔ THIS IS A CENSUS, NOT A GATE. No `--check` mode; do NOT add it to
 `prebuild`. A non-gating script in a gate chain is enforcement theatre
-(D545). Model + heritage: `survey-responsive-shape.py`.
+. Model + heritage: `survey-responsive-shape.py`.
 
 COMMENTS ARE THE TRAP FOR DETECTIONS 1 + 2. The very comments explaining these
 two historical bugs contain the literal string `style="` in prose ("NEVER a

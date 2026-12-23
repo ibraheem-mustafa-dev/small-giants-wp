@@ -4,7 +4,7 @@
 Reads a draft mockup, MEASURES computed values on the rendered page (measure.js), parses the
 DECLARED CSS for names/roles (token_map/roles), reconciles them (COMPUTED VALUE WINS — the iron
 law), and emits a complete, valid ``theme-snapshot.json`` (theme.json v3) + a provenance
-``theme-extract-trace.json``. Proves on the bakery client; kills the D303 base-inheritance drift.
+``theme-extract-trace.json``. Proves on the bakery client; kills the base-inheritance drift.
 
 Usage:
   python extract.py --client <client-slug> --draft <index.html> [--facts <computed-facts.json>]
@@ -477,7 +477,7 @@ def build_snapshot(client: str, css: str, facts: dict, html: str, baseline: dict
     # at the top of this function) already carries properties this extractor does not measure
     # (heading.color.text, heading.typography.fontWeight); replacing the dict instead of merging into
     # it silently drops them from every heading on the live site — the same destructive-overwrite
-    # class as the D319 palette lesson, just one level down the tree.
+    # class as the palette lesson, just one level down the tree.
     hbase = typo_mod.heading_base(facts, trace)
     elements = styles.setdefault("elements", {})
     heading_typ = elements.setdefault("heading", {}).setdefault("typography", {})
@@ -557,7 +557,7 @@ def build_snapshot(client: str, css: str, facts: dict, html: str, baseline: dict
     #
     # A derived key always WINS over the baseline key (it is the measured client value, the FR-33-1
     # iron law). This is ordinary theme.json layering (baseline → client override), and it is the
-    # same destructive-replace class as the D319 palette lesson + the elements.heading fix above.
+    # same destructive-replace class as the palette lesson + the elements.heading fix above.
     bp = presets_mod.build_button_presets(facts, trace, settings.get("color", {}).get("palette"))
     if bp:
         presets = settings.setdefault("custom", {}).setdefault("buttonPresets", {})

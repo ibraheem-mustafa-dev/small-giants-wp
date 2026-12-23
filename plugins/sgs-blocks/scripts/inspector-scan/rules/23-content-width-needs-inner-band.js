@@ -1,8 +1,8 @@
 'use strict';
 
-// GROUND-TRUTH: spec=.claude/archive/decisions.md D540 (read verbatim 2026-08-10) +
+// GROUND-TRUTH: (read verbatim 2026-08-10) +
 // .claude/specs/35A-BLOCK-INSPECTOR-UX-ENFORCEMENT-AND-BUILD-REFERENCE.md, the bullet beginning
-// "`contentWidth` is now a NAMED contract (D540)".
+// "`contentWidth` is now a NAMED contract".
 // ^ CITED BY HEADING TEXT, NOT LINE NUMBER (repaired 2026-08-09). It previously
 // read ":503-509"; a 22-line insertion into that spec's PART H moved the bullet
 // to ~:538 and left the range pointing at an unrelated paragraph — a reflow can
@@ -13,14 +13,14 @@
 // (physics-canvas/render.php:97, product-card/render.php:313,
 // hero/render.php:1065-1066) on 2026-08-10, not inferred from the decision text.
 //
-// WHY THIS RULE EXISTS. D540 ruled that `contentWidth` names the width of the
+// WHY THIS RULE EXISTS. An earlier change ruled that `contentWidth` names the width of the
 // element WRAPPING a block's content — a genuine band beneath the outer box. A
 // block with one width layer uses `maxWidth`; one that wants a fixed width says
 // `width`. The name had already lost that meaning on five blocks, each emitting
 // `width:` from `contentWidth` onto the SAME root selector its `maxWidth`
 // emitted `max-width:` to. They were deleted. Nothing then stopped a sixth.
 //
-// D540's own closing line records the gap: "A gate asserting the rule
+// An earlier change's own closing line records the gap: "A gate asserting the rule
 // (`contentWidth` present => block renders an inner band) is NOT built. Same
 // shape as rule 22, and owed: this meaning drifted silently on 5 blocks before
 // anyone noticed." This is that gate.
@@ -52,20 +52,20 @@
 //     render.php reads `contentWidth` NOWHERE in code — the only occurrence is a
 //     docblock line at :21. The wrapper duly writes the band CSS to a selector
 //     (`.uid>.sgs-container__inner`) that is never emitted. The control appears
-//     in the client's inspector and does nothing. THIS is the D540 shape, and
-//     D540's own census missed it: that census grouped the 33 blocks on one
+//     in the client's inspector and does nothing. THIS is the shape, and
+//     An earlier change's own census missed it: that census grouped the 33 blocks on one
 //     property ("routes through the wrapper") without reading each render path.
 //
 // It missed TWO MORE for a second reason, and this one is worth keeping because
 // it is the same trap named just below, committed while writing the check for
 // it. sgs/info-box and sgs/option-picker were both counted as wrapper-routed by
 // a grep for the string `SGS_Container_Wrapper` — which MATCHED COMMENTS. Both
-// blocks DROPPED the wrapper under D294 and mention it only in prose explaining
+// blocks DROPPED the wrapper under and mention it only in prose explaining
 // that they dropped it. They render block-private and each emits `width:` from
 // contentWidth and `max-width:` from maxWidth onto the SAME root selector
 // (info-box/render.php:299-304, option-picker/render.php:347-352) — verbatim the
-// shape D540 deleted from five blocks. Both were RENAMED contentWidth -> width
-// on 2026-08-10 rather than deleted: D540's own text reserves `width` for a
+// shape an earlier change deleted from five blocks. Both were RENAMED contentWidth -> width
+// on 2026-08-10 rather than deleted: own text reserves `width` for a
 // block that genuinely wants a fixed width, and info-box was live on two
 // published canary pages at 900px and 480px, so deleting would have changed real
 // pages. A grep for a class NAME answers "is this identifier present", never
@@ -93,7 +93,7 @@ const { makeFinding } = require( '../core/finding' );
 // `Tablet`/`Mobile` tiers. Anchored: a name that merely CONTAINS the word
 // (a hypothetical `innerContentWidthMode`) is a different attribute and is not
 // this contract's business. Anchoring is the same word-vs-substring lesson
-// D539's `columns`/`listColumns` miss taught.
+// An earlier change's `columns`/`listColumns` miss taught.
 const CONTENT_WIDTH_ATTR_RE = /^contentWidth([A-Z].*)?$/;
 
 // The wrapper call, in both the static-method and helper-function spellings.
@@ -121,10 +121,10 @@ const CONTENT_WIDTH_READ_RE = /\$attributes\s*\[\s*['"]contentWidth[A-Za-z]*['"]
 //
 // ⛔ A width declaration on the block's OWN root selector is NOT a band — it is
 // a second outer width wearing the name of an inner one, which is precisely
-// what D540 deleted from five blocks ("maxWidth emits max-width: on the root
+// what an earlier change deleted from five blocks ("maxWidth emits max-width: on the root
 // selector and contentWidth emits width: on that SAME root selector"). An
 // earlier draft of this rule accepted any `max-width:|padding-inline:|width:`
-// anywhere in the file and therefore scored the D540 shape itself as CLEAN —
+// anywhere in the file and therefore scored the shape itself as CLEAN —
 // caught by the content-width-no-band fixture, which is in the mustFlag set for
 // exactly this reason. Do not loosen this back to a bare width match.
 const BAND_BY_INSET_RE = /padding-inline\s*:/;
@@ -168,7 +168,7 @@ function contentWidthAttrs( blockJsonEnvelope ) {
 module.exports = {
 	id: '23-content-width-needs-inner-band',
 	checklistItem: null,
-	title: '`contentWidth` exists only on a block that actually produces a content band (D540)',
+	title: '`contentWidth` exists only on a block that actually produces a content band',
 	scope: 'per-block',
 	needs: [ 'json:block.json', 'text:render.php' ],
 	run( ctx, block ) {
@@ -183,9 +183,9 @@ module.exports = {
 		const attrList = declared.join( ', ' );
 		const fixText =
 			`Either give the block a real content band, or rename the attribute to what it actually does. ` +
-			`D540 (.claude/archive/decisions.md): \`contentWidth\` names the width of the element WRAPPING the content. ` +
+			`\`contentWidth\` names the width of the element WRAPPING the content. ` +
 			`A block with ONE width layer uses \`maxWidth\`; one that genuinely wants a fixed width says \`width\`. ` +
-			`If the control is inert, delete it (that is what D540 did to quote/testimonial/notice-banner/team-member/product-faq) ` +
+			`If the control is inert, delete it (that is what an earlier change did to quote/testimonial/notice-banner/team-member/product-faq) ` +
 			`and remove its inspector control in the same change.`;
 
 		// A block declaring the attribute with no render.php cannot band
@@ -228,7 +228,7 @@ module.exports = {
 			? `passes \`wrap_inner => false\`, so the wrapper's \`.sgs-container__inner\` band is never emitted, and render.php reads ${ declared[ 0 ] } nowhere in code — the band CSS is written to a selector that does not exist`
 			: callsWrapper
 				? `routes through SGS_Container_Wrapper but suppresses its band, and builds none of its own`
-				: `renders block-private with no content band at all — the same shape D540 deleted from quote/testimonial/notice-banner/team-member/product-faq`;
+				: `renders block-private with no content band at all — the same shape an earlier change deleted from quote/testimonial/notice-banner/team-member/product-faq`;
 
 		return [
 			makeFinding( {

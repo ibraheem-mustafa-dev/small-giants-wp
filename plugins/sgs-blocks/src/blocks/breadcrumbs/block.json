@@ -93,7 +93,7 @@
 							}
 						}
 					},
-					"_note": "Typography migrated off native WP support onto the shared TypographyControls/sgs_typography_css_rule() mechanism (D971/D972), root prefix '' (fontSize/fontWeight/fontStyle/lineHeight) — serialises as an inherited default across link/separator/current rather than a per-crumb control, same inheritance behaviour as before the migration."
+					"_note": "Typography migrated off native WP support onto the shared TypographyControls/sgs_typography_css_rule() mechanism, root prefix '' (fontSize/fontWeight/fontStyle/lineHeight) — serialises as an inherited default across link/separator/current rather than a per-crumb control, same inheritance behaviour as before the migration."
 				},
 				"item": {
 					"label": "Crumb link",

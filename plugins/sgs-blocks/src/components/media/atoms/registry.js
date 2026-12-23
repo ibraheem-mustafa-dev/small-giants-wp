@@ -11,7 +11,7 @@
  * a time and never standardised against each other, so a name missing from a
  * surface is an accidental gap. Never read this registry as "what each surface
  * has" — read it as what every surface adopting the atom GETS. The measured
- * gaps live in `reports/migrations/media-element-census.json` under `gaps`.
+ * gaps live under `gaps`.
  *
  * ⛔ THIS FILE DECLARES DATA ONLY. An atom's control UI, CSS emitter, validator
  * and disclosure rule live in its own module beside this one and are added per

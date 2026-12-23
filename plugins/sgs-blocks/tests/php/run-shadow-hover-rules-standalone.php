@@ -1,7 +1,6 @@
 <?php
 /**
- * Standalone tests for the automatic lift-on-hover MECHANISM (design H4/H5,
- * `.claude/reports/2026-09-23-shadow-hover-lift-design.md`, task lift-2):
+ * Standalone tests for the automatic lift-on-hover MECHANISM (design H4/H5):
  *   - `sgs_shadow_hover_rules()` and its gate `sgs_shadow_lift_enabled()`
  *     (includes/helpers-shadow-hover.php)
  *   - `sgs_shadow_decls()`'s automatic-lift branch (includes/helpers-colour-variants.php)
@@ -252,7 +251,7 @@ function run_wrapper_branch( string $code, string $shadow, string $shadow_colour
 
 // --- explicit hover colour set: takes the FIRST branch (explicit wins) -----------------
 // A raw layered shape (not a preset slug) is used here so the colour is actually visible in
-// the composed output — a preset slug is self-contained (D621/D622: sgs_shadow_value_composed()
+// the composed output — a preset slug is self-contained (sgs_shadow_value_composed()
 // delegates straight to the preset variable for a slug, ignoring the colour argument entirely).
 $wrapper_explicit = run_wrapper_branch( $branch_code, '0 4px 8px 0', '#000000', '#ff0000', array(), null );
 ok( '' !== $wrapper_explicit, 'wrapper: explicit hover colour branch emits a rule' );

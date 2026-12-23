@@ -225,7 +225,7 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 	// block.json — this composite already restricts children to its own
 	// structural child block (`sgs/tab`) below; a generic preset would only
 	// conflict with that fixed relationship.
-	// panelBorderColourGradient (D636) real mechanism: render.php scopes a
+	// panelBorderColourGradient real mechanism: render.php scopes a
 	// masked `::before` ring (`sgs_border_gradient_css()`) to `.sgs-tabs__panel`
 	// — the same technique `borderPaintPreview()` already approximates via
 	// `border-image` for `sgs/container` (documented deliberate approximation:
@@ -254,7 +254,7 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 
 	return (
 		<>
-			{ /* D618/D619/D621 — ONE grouped, SGS-OWNED colour panel (own
+			{ /* ONE grouped, SGS-OWNED colour panel (own
 			   PanelBody, group="styles"), rendered FIRST so it sits at the top
 			   of the Styles tab. Replaces the scattered "Colours" ToolsPanel
 			   that used to sit in the Settings tab below. This is a BLOCK-LEVEL

@@ -13,7 +13,7 @@
  *   (b) redefine the preset's generated custom property inside a media query — one
  *       block of CSS, automatic for EVERY use of that preset, nothing to keep in sync.
  *
- * (b) is what this file does. Bean chose it 2026-09-08. See D1007.
+ * (b) is what this file does. Bean chose it 2026-09-08. See an earlier change.
  *
  * WHY `:root:root`
  * ----------------
@@ -44,7 +44,7 @@
  * client with a materially different ladder currently inherits this curve.
  *
  * ⛔ Do not add `clamp()` here or reintroduce `fluid` in theme.json. The framework ladder
- * steps down per tier instead (D1007: GOV.UK never adopted fluid type, and Designsystemet
+ * steps down per tier instead (GOV.UK never adopted fluid type, and Designsystemet
  * Norway shipped it and then reversed it in production). A client preset whose size is
  * already a `clamp()` is left alone: the step-downs below do not apply to it.
  */

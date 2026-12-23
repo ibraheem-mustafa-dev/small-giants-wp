@@ -1,9 +1,7 @@
 /**
  * ResponsiveTriStateControl — the DP1 tri-state on/off control (Spec 35 T1.2).
  *
- * Built against the APPROVED cascade contract (D400,
- * `.claude/plans/2026-07-28-resolveTier-cascade-design-gate.md`) and the UI spec
- * (`.claude/plans/2026-07-18-P2-builder-ux-design-gate.md` §4.1).
+ * Built against the APPROVED cascade contract and the UI spec.
  *
  * Stored shape: `{ desktop:'on'|'off', tablet:'inherit'|'on'|'off',
  * mobile:'inherit'|'on'|'off' }`. Desktop never legitimately stores 'inherit' —

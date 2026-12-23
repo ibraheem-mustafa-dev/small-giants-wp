@@ -74,7 +74,7 @@ SELF = {
     'plugins/sgs-blocks/scripts/check-length-unit-partners.py',
 }
 
-# Every unit attribute moved off a pair, by block (the census of 2026-10-26, reports/migrations/
+# Every unit attribute moved off a pair, by block (the census of 2026-10-26
 # length-unit-partners-census.json, plus sgs/decorative-image's widthUnit moved the same day): a mention of one is a
 # reader left behind, so its absence is asserted after its pair is gone.
 MIGRATED = {

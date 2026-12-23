@@ -3,7 +3,7 @@
  * folded-ribbon layer actually cost?
  *
  * PROMOTED 2026-08-28 from `.claude/scratch/stripe-hero-poc/perf/` (per the
- * D874 technique spec's "Notes for a Tier W implementation" / Target file
+ * technique spec's "Notes for a Tier W implementation" / Target file
  * section — the measurement tooling is due to survive Gate E firing) and
  * repointed at `generative-background-perf.html` — this harness now measures
  * THIS engine's own shipped module, not the Stripe/FR-38-31 study rigs. The
@@ -360,7 +360,7 @@ for ( const id of Object.keys( results ) ) {
 	}
 }
 
-// This engine has no post-pass (§7 is out of scope, D874) and no Stripe rig
+// This engine has no post-pass (§7 is out of scope) and no Stripe rig
 // to compare against, so the postPassCost/stripeVsFr3831 derivations from the
 // original harness are gone — they would only ever report null here.
 if ( g( 'genbg-dpr1' ) !== null ) {

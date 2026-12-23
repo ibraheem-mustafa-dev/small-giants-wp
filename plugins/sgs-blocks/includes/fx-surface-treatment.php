@@ -1,6 +1,6 @@
 <?php
 /**
- * Surface-treatment (Tier W / WebGL) render layer — Spec 38 Tier W, D479.
+ * Surface-treatment (Tier W / WebGL) render layer — Spec 38 Tier W.
  *
  * WHAT THIS CLOSES
  * The Tier W boot module (`src/shared/effects/fx-surface-treatment.js`) reads

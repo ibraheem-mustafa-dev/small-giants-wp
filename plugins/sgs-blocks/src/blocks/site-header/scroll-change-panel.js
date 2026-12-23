@@ -1,6 +1,6 @@
 /**
  * "Scroll change" — sgs/site-header's scroll-trigger panel (Wave 3C U-13 M-03,
- * §4.4/§4.6, `.claude/reports/2026-09-26-u13-header-ink-design.md`).
+ * §4.4/§4.6).
  *
  * Independent of "Colour over sections" (section-ink-panel.js) and the
  * "Header behaviour" ToolsPanel — `scrolledTrigger`/`scrolledOffset` decide

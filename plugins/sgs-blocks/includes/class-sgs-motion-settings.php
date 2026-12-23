@@ -1,6 +1,6 @@
 <?php
 /**
- * SGS → Motion settings page (Spec 38 §7 / FR-38-18, D422).
+ * SGS → Motion settings page (Spec 38 §7 / FR-38-18).
  *
  * Site-LEVEL motion capabilities live here rather than in a block inspector,
  * because they describe the whole site and there is no block to attach them to.

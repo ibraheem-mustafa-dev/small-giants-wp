@@ -145,7 +145,7 @@ def block_sha(block: str) -> str | None:
 def node_prop(node: dict, prop_name: str | None) -> str:
     """One node's measured value for `prop_name`.
 
-    BATCH MODE (D572): a capture now stores `propValues` — every property that
+    BATCH MODE: a capture now stores `propValues` — every property that
     block carries, keyed by ATTRIBUTE name — alongside the legacy scalar `prop`
     (the first property's value). Reading `propValues[prop_name]` is what lets
     one report cover a block like sgs/button, which carries 8 migrated
@@ -312,7 +312,7 @@ def measurement_tuples(a_meas: dict, b_meas: dict, viewport_meta: dict,
     block's `a_meas`/`b_meas` — never two hand-synced copies that can drift,
     and never a value that could have been copied from another block's call.
 
-    `prop_name` selects WHICH migrated property to read (batch mode, D572).
+    `prop_name` selects WHICH migrated property to read (batch mode).
     None reads the legacy scalar `prop`, so pre-batch captures are unaffected.
     """
     out = []
@@ -368,7 +368,7 @@ def generate_reports(before: dict, after: dict, change: str, expected: dict,
     Returns {'passed': [...filenames...], 'failed': [(block, [problems])...],
     'summary_path': Path|None}.
     """
-    # BATCH MODE (D572): a capture may carry MANY properties. `properties` is
+    # BATCH MODE: a capture may carry MANY properties. `properties` is
     # the list form; `property` is the single-property form kept for captures
     # that predate batch mode. Each BLOCK measures only its own subset — a
     # 41-property pass does not mean every block has 41 (sgs/button has 8,
@@ -940,7 +940,7 @@ def _same_all_vps(node: dict) -> dict:
 
 
 def _multi_node(prop_values: dict, display: str, properties: list[str]) -> dict:
-    """A node carrying SEVERAL migrated properties (batch mode, D572) — the
+    """A node carrying SEVERAL migrated properties (batch mode) — the
     sgs/button shape, which has 8. `prop_values` maps attribute name → measured
     value, exactly as capture-tier-fixture.py records in `propValues`."""
     return {
@@ -1103,7 +1103,7 @@ def self_test() -> int:
         check('4: stub states the auto-derived reason (mentions `flex` and `grid-only`/`grid layout`)',
               'auto-derived' in stub4 and 'flex' in stub4)
 
-    # ---- 5. BATCH MODE (D572) -------------------------------------------
+    # ---- 5. BATCH MODE -------------------------------------------
     # A block carrying SEVERAL migrated properties in ONE instance — the
     # sgs/button shape (8 properties). The failure this guards is specific and
     # nastier than the single-property case: with 8 properties on one block, a

@@ -5,7 +5,7 @@
  * the project's 250-line JS budget. No behaviour change — every export here
  * is verbatim from edit.js.
  *
- * ⚠ `BURGER_SCOPE_PX` / `burgerScopeOf()` are BAR-only (D1059 split,
+ * ⚠ `BURGER_SCOPE_PX` / `burgerScopeOf()` are BAR-only (An earlier change split,
  * 2026-09-14 reconciliation) — `collapsePoint` is not declared on
  * `sgs/nav-drawer-menu`'s block.json, so only `nav-bar-menu`'s own
  * `MenuSettingsPanel.js` imports these two exports. Left in this shared

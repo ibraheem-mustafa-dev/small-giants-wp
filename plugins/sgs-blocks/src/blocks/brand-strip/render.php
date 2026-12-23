@@ -113,7 +113,7 @@ $tile_bg_colour = $attributes['tileBackgroundColour'] ?? '';
 // sm/md/lg/glow) falls through sgs_shadow_value() to an unresolvable
 // `var(--wp--preset--shadow--small)`, which the browser simply ignores
 // (initial box-shadow: none) — graceful degrade, no crash, no deprecation
-// needed (D270 no-deprecations policy).
+// needed (no-deprecations policy).
 // Shape+colour composed for BOTH states via sgs_shadow_decls() (Wave A1
 // ShadowControl redesign) — reads tileShadow/tileShadowColour/tileShadowHover/
 // tileShadowColourHover directly from $attributes; tileShadowHover added
@@ -133,7 +133,7 @@ $hover_bg_colour     = $attributes['itemBackgroundColourHover'] ?? '';
 // Root-element colour + gradient + hover -- paints the block's OWN
 // root `<div>` (see $root_sel below), distinct from tileBackgroundColour (the
 // 'tile' element) and the item*Hover attrs above (the 'item' element, the
-// nested hover surface). D636 sibling-attribute shape: gradient wins over the
+// nested hover surface). Sibling-attribute shape: gradient wins over the
 // flat colour when set+valid (sgs_background_paint_decl() / sgs_resolve_text_colour_or_gradient()).
 $root_bg_colour            = $attributes['backgroundColour'] ?? '';
 $root_bg_colour_gradient   = $attributes['backgroundColourGradient'] ?? '';
@@ -326,7 +326,7 @@ $scoped_css = array();
 // Per-instance CSS custom-property VALUES → a scoped `.uid{…}` rule in the
 // block's own <style> (consolidated to the stylesheet by the SGS CSS registry),
 // NOT an inline `style="--var:…"` attribute on the root. Matches the
-// fully-migrated blocks (quote, D294 — "everything lives in the scoped <style>")
+// fully-migrated blocks (quote, "everything lives in the scoped <style>")
 // and Spec 32's intent that nothing renders inline except the sgsCustomCss
 // residual. Declared first so the values are present for the base style.css
 // rules that consume them via var(). Values are already sanitised at source
@@ -523,7 +523,7 @@ if ( $show_names && function_exists( 'sgs_typography_css_rule' ) ) {
 	if ( '' !== $name_typography_css ) {
 		$scoped_css[] = $name_typography_css;
 	}
-	// D636 text-colour gradient sibling — the gradient wins over the flat
+	// text-colour gradient sibling — the gradient wins over the flat
 	// colour when set+valid (sgs_resolve_text_colour_or_gradient()), painted
 	// via sgs_text_colour_decl() (color:X for flat, background-clip:text for
 	// a gradient) with the mandatory @supports fallback rule for browsers

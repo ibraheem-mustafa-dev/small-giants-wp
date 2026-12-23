@@ -26,7 +26,7 @@ label entirely. That extraction happens BEFORE the JSON-attrs accounting loop.
 
 is-style-outline is a CORE BLOCK STYLE (serialised as `className:"is-style-
 outline"`), not a passthrough class -- mapped to inheritStyle:"outline" per
-the CLAUDE.md-documented D338 class of mistake. Any other `is-style-*` value
+the CLAUDE.md-documented class of mistake. Any other `is-style-*` value
 has no sgs/button equivalent and is refused.
 """
 
@@ -123,7 +123,7 @@ def _map_button_typography(typo, out, detail):
     letterSpacingUnit) -- verified against block.json. A raw CSS length
     string like "1.125rem" must be numerically split, never passed through
     as a string (that would fail rest_validate_value_from_schema and WP
-    would silently fall back to the default -- the D291 coercion class).
+    would silently fall back to the default -- the coercion class).
 
     Returns a list of unmapped keys; caller MUST refuse (never silent drop).
     """
@@ -241,7 +241,7 @@ def transform(node, text):
             raise GapError('top-level fontSize (preset slug string, e.g. "medium") has no safe '
                             'sgs/button mapping -- fontSize is a strict `number` attr (block.json), '
                             'not a string/enum; a preset slug would fail schema validation and WP '
-                            'would silently coerce to the default (D291 class)')
+                            'would silently coerce to the default (class)')
         elif key == 'className':
             tokens = value.split()
             style_tokens = [t for t in tokens if t.startswith('is-style-')]

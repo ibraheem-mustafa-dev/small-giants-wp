@@ -83,7 +83,7 @@ export default function GalleryContentPanel( {
 						__nextHasNoMarginBottom
 					/>
 				) }
-				{ /* Moved in from the shared SgsColourPanel (D622 — an
+				{ /* Moved in from the shared SgsColourPanel (an
 					     element-scoped colour belongs in its own element's
 					     TIER 1 panel; "caption" is a declared element whose
 					     attrMap claims captionColour/captionBgColour). */ }

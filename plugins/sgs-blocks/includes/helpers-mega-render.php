@@ -6,7 +6,7 @@
  * WHY A SEPARATE HELPER (not a top-level function in nav-menu/render.php):
  * WordPress runs a dynamic block's render.php via `include` once PER INSTANCE,
  * so a function declared at the top level of render.php fatals ("Cannot
- * redeclare") the moment a page holds two nav-menus (D374 /
+ * redeclare") the moment a page holds two nav-menus (
  * STOP-NO-TOP-LEVEL-FUNCTION-IN-PER-RENDER-PHP). This file is `require_once`d,
  * and every function is `function_exists`-guarded, so it loads exactly once.
  *

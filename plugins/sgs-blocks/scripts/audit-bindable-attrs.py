@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """C15-5/C15-12 detector: which SGS block attributes are SAFE Block Bindings targets?
 
-WHY THIS EXISTS (C15-5, `.claude/reports/2026-08-28-c15-block-bindings-scope-proposal.md`):
+WHY THIS EXISTS (C15-5):
 only 3 of 83 SGS blocks (`sgs/text`, `sgs/heading`, `sgs/button`) are bindable via
 `class-sgs-block-bindings-support.php`'s `SUPPORTED_ATTRIBUTES` const. Widening that
 const touches many block.json files at once, which is exactly the shape
@@ -177,7 +177,7 @@ def _render_reads_attr(block_json_path: pathlib.Path, attr_name: str):
     every `sgs/form-field-*` block reads `label`/`placeholder`/`helpText`
     through `includes/forms/field-render-helpers.php`'s `field_label()` etc
     (surface 2) — checking render.php alone reported all three as dead, the
-    D575 "includes/*.php is IN SCOPE" trap. `sgs/responsive-logo` reads
+    An earlier change "includes/*.php is IN SCOPE" trap. `sgs/responsive-logo` reads
     `logoUrl` via `$sgs_logo_url_attr( 'logoUrl' )`, a local closure taking the
     attr NAME as its argument (surface 3) — no bracket read exists anywhere in
     that file for it at all.

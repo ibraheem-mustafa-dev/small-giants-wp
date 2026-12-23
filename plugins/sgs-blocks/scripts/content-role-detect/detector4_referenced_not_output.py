@@ -160,7 +160,7 @@ def find_reference(block_slug: str, attr: str) -> tuple[str, int] | None:
     no block-local control file, so the iterator reached the wrapper first. One attribute,
     one shared consumer, two different buckets -- decided by directory layout. The 2 odd
     ones out were then filed "needs human review" while their 6 identical siblings were
-    correctly filed wrapper-painted (D499).
+    correctly filed wrapper-painted.
 
     So: collect both, prefer the render-side read, fall back to the editor-side read only
     when nothing renders the value. Behaviour is UNCHANGED for any attribute that has no

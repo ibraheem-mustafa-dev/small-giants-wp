@@ -43,7 +43,7 @@ in `--survey`/`--check` output would look like trust-bar was never a
 candidate at all).
 
 WORDPRESS SILENTLY DISCARDS AN ATTRIBUTE A block.json DOES NOT DECLARE (in
-the editor — D338/D704). A target block missing one of these two keys means
+the editor). A target block missing one of these two keys means
 an operator's blur/saturate setting from the shared panel vanishes on reload
 with no error and no failing test — that is the failure `--check` gates.
 
@@ -74,9 +74,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 PLUGIN_ROOT = Path(__file__).resolve().parent.parent
 BLOCKS_DIR = PLUGIN_ROOT / 'src' / 'blocks'
 
-# Measured by hand against the U-1 commit-4e design doc
-# (`.claude/reports/2026-09-21-u1-c4-surface-ground-design.md`, "Bean's ruling
-# on the shared background panel") and verified against the real tree:
+# Measured by hand against the U-1 commit-4e design and verified against the real tree:
 # `<BackgroundPanel` mounted in edit.js AND `SGS_Container_Wrapper::render(`
 # a real (non-comment) call in render.php. Fixed list, not re-derived at run
 # time — reviewable and reproducible, matching the overlay-sibling precedent.

@@ -26,7 +26,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[3]
 DEFAULT_PLAN = HERE / "poc-content-plan.json"
-DEFAULT_LABELS = REPO_ROOT / ".claude" / "reports" / "2026-07-28-drawer-code-extraction"
+DEFAULT_LABELS = Path(__file__).resolve().parent / "data" / "drawer-labels"
 NON_COPY_KEYS = {"url", "link", "linkUrl", "platform", "iconSource", "iconName", "brandName", "block"}
 
 

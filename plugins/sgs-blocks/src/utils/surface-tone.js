@@ -2,7 +2,7 @@
  * Surface tone — JS editor-canvas mirror of the server-side resolver that
  * judges what a painted surface looks like from its layers, top-down, and
  * returns the `sgs-on-dark` / `sgs-on-light` marker class the shadow-dark
- * stylesheet keys off (D6, `.claude/reports/2026-09-23-shadow-tone-design.md`).
+ * stylesheet keys off (D6).
  *
  * Mirrors, in this ONE file:
  *  - `includes/helpers-colour-parse.php::sgs_colour_resolve_hex_alpha()` /

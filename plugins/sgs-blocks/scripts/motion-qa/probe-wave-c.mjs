@@ -2,7 +2,7 @@
  * Spec 38 Wave C — live browser probe for every shipped Wave C effect.
  *
  * WHAT THIS EXISTS TO SETTLE
- * The Wave C deploy report (`.claude/reports/2026-07-31-motion-waveC-deploy-verification.md`)
+ * The Wave C deploy report
  * banked server-render, compiled-asset and network evidence, and said plainly
  * that it proved NOTHING about whether any effect actually MOVES. This probe is
  * the missing half: for each effect it asserts on the ONE observable signal that
@@ -87,7 +87,7 @@
  *    `INCONCLUSIVE`. Verified two ways before writing this: (1)
  *    the effects picker list (`in_picker` in the fx_effects table) explicitly
  *    excludes it with a comment — "the module landed, but its asset half is
- *    deliberately deferred (D427)" — so no client can select it from any
+ *    deliberately deferred" — so no client can select it from any
  *    inspector; (2) every plausible canary slug
  *    (`motion-canary-morph`/`motion-canary-morphsvg`) 404s live. A selector
  *    that structurally cannot match anything is a documented non-build, not
@@ -107,7 +107,7 @@ import { chromium } from 'playwright';
 import zlib from 'node:zlib';
 
 /**
- * Per-page Tier G/V motion bundle budget, gzip bytes (Step 19 / D448).
+ * Per-page Tier G/V motion bundle budget, gzip bytes (Step 19).
  *
  * ⚠ THIS IS A SHARED CONSTANT NAME, NOT A LOCAL CHOICE. Spec 02 sets the
  * framework's page JS budget at <50KB; `SGS_Motion_Diagnostics::BUDGET_BYTES_GZIP`
@@ -118,7 +118,7 @@ import zlib from 'node:zlib';
  * fail another for no real reason. If this number ever changes, change it in
  * both PHP and this file together.
  *
- * WHY THIS IS REPORTED, NEVER PUSHED ONTO `fails` (Bean's ruling, D448):
+ * WHY THIS IS REPORTED, NEVER PUSHED ONTO `fails` (Bean's ruling):
  * capping authoring or keeping the exemption silent were both explicitly
  * rejected. The gate that already exists (`check-motion-bundle-budget.py`)
  * polices PER-MODULE regression against a baseline; this number is a
@@ -999,7 +999,7 @@ async function runArm( browser, reducedMotion ) {
 		}
 	} );
 
-	// Step 19 / D448 — installed BEFORE goto so it catches every motion
+	// Step 19 — installed BEFORE goto so it catches every motion
 	// module request from first paint, not just ones issued after this line.
 	const finishMotionCost = trackMotionBundleCost( page );
 
@@ -1767,7 +1767,7 @@ if ( a.morphCount > 0 || r.morphCount > 0 ) {
 	effectVerdicts.morph =
 		'NOT-BUILT — excluded from the effects picker (in_picker=0) ' +
 		'(the module exists but its curated shape-pair asset library is deliberately ' +
-		'deferred, D427); no inspector can select it and no canary slug ' +
+		'deferred); no inspector can select it and no canary slug ' +
 		'(motion-canary-morph, motion-canary-morphsvg) resolves — both 404 live, ' +
 		'2026-07-31. There is no selector for this probe to reach, so it is reported ' +
 		'as a documented non-build rather than an unmeasured effect.';
@@ -1829,13 +1829,13 @@ console.log(
 console.log( '\n=== STEP 14 — PER-EFFECT VERDICTS ===' );
 console.log( JSON.stringify( effectVerdicts, null, 1 ) );
 
-// ── Step 19 (D448) — per-page motion bundle cost, REPORTED not GATED ──────
+// ── Step 19 — per-page motion bundle cost, REPORTED not GATED ──────
 // Bean's ruling: do not fail the build on this. Make the cost visible and
 // let the operator decide. See the constant docblock above for why the
 // number 51200 must stay identical across this file, the admin panel
 // (`SGS_Motion_Diagnostics::BUDGET_BYTES_GZIP`), and any future editor-side
 // warning.
-console.log( '\n=== STEP 19 — PER-PAGE MOTION BUNDLE COST (D448, reported not gated) ===' );
+console.log( '\n=== STEP 19 — PER-PAGE MOTION BUNDLE COST (reported not gated) ===' );
 [ 'noPreference', 'reduce' ].forEach( ( armName ) => {
 	const cost = arms[ armName ].motionPageCost;
 	if ( ! cost ) {

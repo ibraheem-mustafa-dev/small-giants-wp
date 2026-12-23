@@ -720,7 +720,7 @@ $css .= implode( '', $border['rules'] );
 // ⛔ THIS LIST AND block.json::attributes.closeStyle.enum MUST AGREE, ALWAYS.
 // A value one side accepts and the other rejects coerces the stored value away
 // with NO error on either side, so the operator's choice vanishes silently.
-// Wave 3C U-9/U-11 (.claude/reports/2026-09-24-u9-u11-design.md §4.1): closeStyle
+// Wave 3C U-9/U-11: closeStyle
 // is now a TIER OBJECT (desktop concrete, tablet inherits desktop, mobile
 // inherits tablet, fallback separate-x) carrying a FIFTH value, `trigger`
 // ("the menu button closes it" — §4.2's revised FR-36-6 predicate). A stored

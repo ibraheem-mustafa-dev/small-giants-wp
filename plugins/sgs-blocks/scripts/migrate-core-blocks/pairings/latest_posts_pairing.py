@@ -37,7 +37,7 @@ flat list, never a grid) must be reproduced explicitly, because sgs/post-
 grid's OWN defaults for those same attrs (showExcerpt:true, showCategory:
 true, showReadMore:true, layout:"grid") would silently ADD content and
 restructure the layout that the source never rendered. This is the same
-class of bug as the D328/D291 coercion traps, just in the opposite
+class of bug as the coercion traps, just in the opposite
 direction (a differing DEFAULT, not a bad TYPE) — so every one of these is
 still logged in `accounting` even though it isn't a literal source key,
 tagged 'mapped' with the reasoning spelled out, so the register shows WHY.

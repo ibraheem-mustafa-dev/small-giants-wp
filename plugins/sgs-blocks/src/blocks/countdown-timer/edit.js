@@ -281,7 +281,7 @@ export default function Edit( { attributes, setAttributes } ) {
 
 	return (
 		<>
-			{ /* D618/D609 — ONE grouped, SGS-OWNED colour panel (own PanelBody,
+			{ /* ONE grouped, SGS-OWNED colour panel (own PanelBody,
 			   default InspectorControls group), rendered FIRST so it sits at
 			   the top of the inspector. Replaces the two DesignTokenPicker
 			   rows that used to sit inline inside "Styling" below;
@@ -510,7 +510,7 @@ export default function Edit( { attributes, setAttributes } ) {
 			{ /* ── Styles tab ─────────────────────────────────────────────── */ }
 			<InspectorControls group="styles">
 				{ /* Typography — the shared TypographyControls component +
-				    sgs_typography_css_rule() render.php helper (D971/D972
+				    sgs_typography_css_rule() render.php helper (an earlier change
 				    full-replacement track). A 4-target switcher: "All text" is the
 				    wrapper (root prefix "", inherited by anything the three element
 				    surfaces do not style), then the number, label and expired-message

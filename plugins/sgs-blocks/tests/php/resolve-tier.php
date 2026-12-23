@@ -9,7 +9,7 @@
  *   - Scalar/null-marker values
  *   - Desktop coercion to default (§6b guard)
  *   - Tablet/mobile inherit upward
- *   - Non-array junk input defence (D328)
+ *   - Non-array junk input defence
  *
  * @package SGS\Blocks\Tests
  */

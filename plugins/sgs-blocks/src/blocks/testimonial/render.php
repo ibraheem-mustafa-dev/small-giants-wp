@@ -5,7 +5,7 @@
  * The block is a TYPED dynamic block — every field is a scalar/object attribute
  * and render.php drives 100% of the output (save.js returns null). The block
  * renders its OWN text elements, so per-element typography controls are
- * legitimate (D192 carve-in). Every field is OPTIONAL and GATED — an empty
+ * legitimate (carve-in). Every field is OPTIONAL and GATED — an empty
  * value emits NO node (no empty boxes, no initials placeholder).
  *
  * 8 variants (supports.sgs.variants): classic-card, pull-quote-editorial,
@@ -27,7 +27,7 @@
  * Hover COLOUR shifts render as a scoped
  * `.{uid}.wp-block-sgs-testimonial:hover{…}` rule with real background-color/
  * color/border-color declarations — NOT a `[style*="--sgs-hover-*"]:hover`
- * presence-selector reading an inline var (D345 GOTCHA F; matches
+ * presence-selector reading an inline var (GOTCHA F; matches
  * sgs/info-box).
  *
  * BOX-GROUP (contract §B): base padding/margin route to WP-native
@@ -125,7 +125,7 @@ $schema_enabled = ! empty( $attributes['schemaEnabled'] );
 // ── Per-element typography (empty → CSS token default via the block's own
 // scoped CSS; NOTHING is emitted inline any more — contract §A). ────────────
 $quote_font_size = sgs_font_size_value( $attributes['quoteFontSize'] ?? '' );
-// D636 sibling-attribute shape — kept RAW (not pre-resolved via
+// sibling-attribute shape — kept RAW (not pre-resolved via
 // sgs_colour_value()) because a gradient needs the multi-declaration
 // background-clip:text shape, not a single 'color' => value pair — see the
 // quote rule below, which builds it separately from $sgs_el_rule()'s
@@ -193,7 +193,7 @@ $scoped_css = array();
 // the WP style-engine colour path: supports.color's sub-flags are all false
 // (the `link` one was rule 31's native-colour-ui finding), so core renders no
 // competing panel and writes no colour storage. Capability MOVED here rather
-// than being removed — D744.
+// than being removed.
 //
 // ⛔ BACKGROUND IS PAINTED ON AN ::after LAYER, NOT THE ROOT. Text and
 // background share this one element, and a text gradient paints via
@@ -304,7 +304,7 @@ $sgs_el_rule = function ( $selector_suffix, array $decls ) use ( $root_sel ) {
 };
 
 // Rating (shared class across both the stars + scale rating nodes). Colour
-// is built via the shared text/gradient recipe (D636 shape, same as $quote_
+// is built via the shared text/gradient recipe (shape, same as $quote_
 // colour below) rather than $sgs_el_rule()'s one-prop-per-key map: a gradient
 // needs four declarations plus a separate @supports fallback rule that map
 // cannot carry.
@@ -353,7 +353,7 @@ $quote_rule = $sgs_el_rule(
 if ( '' !== $quote_rule ) {
 	$scoped_css[] = $quote_rule;
 }
-// D636 — sibling gradient attribute wins when set+valid, built
+// sibling gradient attribute wins when set+valid, built
 // separately from $sgs_el_rule()'s prop=>value map (see $quote_colour_raw).
 $quote_colour_sel       = $root_sel . ' .sgs-testimonial__quote';
 $quote_colour_effective = sgs_resolve_text_colour_or_gradient( $quote_colour_raw, $quote_colour_gradient );
@@ -410,7 +410,7 @@ if ( '' !== $quote_link_underline_css ) {
 // unchanged attribute/default/control) now route through the shared
 // TypographyControls companion helper, sgs_typography_css_rule(), so both
 // live in ONE emitted rule instead of two separate declarations of
-// font-weight on the same selector (D192/FP-13: one shared mechanism,
+// font-weight on the same selector (an earlier change/FP-13: one shared mechanism,
 // never a bespoke duplicate).
 $name_colour_sel       = $root_sel . ' .sgs-testimonial__name';
 $name_colour_effective = sgs_resolve_text_colour_or_gradient( $name_colour_raw, $name_colour_gradient );
@@ -625,7 +625,7 @@ if ( $hover_shadow ) {
 // like a live feature (the sgs/quote precedent, 2eebbe55).
 
 // ── Wrapper hover colours + transition/scale/shadow — SCOPED, never
-// inline (Spec 32 FR-32-4 as amended 2026-07-18 / D345; matches sgs/info-box).
+// inline (Spec 32 FR-32-4 as amended 2026-07-18; matches sgs/info-box).
 // Hover COLOURS emit as a scoped `.{uid}.wp-block-sgs-testimonial:hover{…}`
 // rule with real declarations (specificity 0,3,0 beats every variant base
 // rule 0,2,0, so applies unconditionally when the operator set a hover
@@ -655,7 +655,7 @@ if ( $hover_scale ) {
 }
 if ( $hover_shadow ) {
 	// FR-35-3 ShadowControl swap — shadowHover stores either a
-	// raw box-shadow SHAPE string (the builder, no colour since D621/D622) or
+	// raw box-shadow SHAPE string (the builder, no colour since) or
 	// a bare theme shadow slug (the preset buttons), the same shape as
 	// sgs/team-member's cardShadow. sgs_shadow_value_composed() composes the
 	// shape with the separate shadowColourHover attr (ignored for a preset
@@ -1031,7 +1031,7 @@ if ( '' === trim( $inner_html ) ) {
 $inner_html = $sgs_tm_mark_html . $inner_html;
 
 // ---------------------------------------------------------------------------
-// 3. Build the root element's attributes. D345: the rendered root carries NO
+// 3. Build the root element's attributes. The rendered root carries NO
 // 'style' key at all — hover colours + transition/scale/shadow/stagger vars
 // are emitted into the scoped <style> block above (§1/§2).
 // ---------------------------------------------------------------------------

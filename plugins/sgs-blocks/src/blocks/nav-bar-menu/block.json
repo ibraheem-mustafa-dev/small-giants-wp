@@ -1634,11 +1634,11 @@
 				"up",
 				"up-scale"
 			],
-			"description": "Wave 3C U-6, M-25 (.claude/reports/2026-09-25-u6-u7-design.md 3d). Two-copy label roll on hover or keyboard focus: '' off (no extra markup), `up` (the label rolls up to a copy of itself), `up-scale` (the outgoing copy also shrinks to 0.8). Honours reduced motion."
+			"description": "Wave 3C U-6, M-25. Two-copy label roll on hover or keyboard focus: '' off (no extra markup), `up` (the label rolls up to a copy of itself), `up-scale` (the outgoing copy also shrinks to 0.8). Honours reduced motion."
 		},
 		"itemMotionDuration": {
 			"type": "number",
-			"description": "Wave 3C U-6 (.claude/reports/2026-09-25-u6-u7-design.md 3c). ONE item-motion time in ms (0 to 3000) shared by this block's item effects (sibling dim, label roll, the ornament crossfade). Unset resolves to 300."
+			"description": "Wave 3C U-6. ONE item-motion time in ms (0 to 3000) shared by this block's item effects (sibling dim, label roll, the ornament crossfade). Unset resolves to 300."
 		},
 		"itemMotionEasing": {
 			"type": "string",
@@ -1667,7 +1667,7 @@
 		"triggerHoverLabel": {
 			"type": "string",
 			"default": "",
-			"description": "Wave 3C U-6, M-25 (.claude/reports/2026-09-25-u6-u7-design.md 3d). The word the text trigger rolls to on hover ('' none). Needs labelRoll."
+			"description": "Wave 3C U-6, M-25. The word the text trigger rolls to on hover ('' none). Needs labelRoll."
 		},
 		"triggerOpenLabel": {
 			"type": "string",

@@ -296,11 +296,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 	return (
 		<>
-			{ /* D609/D618 — ONE grouped, SGS-OWNED colour panel, rendered FIRST.
+			{ /* ONE grouped, SGS-OWNED colour panel, rendered FIRST.
 			   Replaces the inline DesignTokenPicker rows that used to live in
 			   the "Colour" panel below. textColour gained a hover pair
 			   2026-09-07 (Task 1, colour-conformance); background still has
-			   none. Links to the theme palette (D619). */ }
+			   none. Links to the theme palette. */ }
 			<SgsColourPanel
 				rows={ [
 					textRow( {

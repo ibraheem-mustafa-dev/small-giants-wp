@@ -1,5 +1,5 @@
 /**
- * Motion-path route box — Spec 38 FR-38-17 / §11.2 (D427).
+ * Motion-path route box — Spec 38 FR-38-17 / §11.2.
  *
  * The hidden <svg> that `includes/fx-path-routes.php` appends after a
  * travelling block. It carries the geometry MotionPathPlugin reads and paints
@@ -20,7 +20,7 @@
  * layout nothing, which is what allows the render layer to append it as a
  * sibling rather than wrapping the block.
  *
- * ⚠ AMENDED 2026-08-01 (D442) — THIS DOCBLOCK PREVIOUSLY DESCRIBED REMOVED
+ * ⚠ AMENDED 2026-08-01 — THIS DOCBLOCK PREVIOUSLY DESCRIBED REMOVED
  * BEHAVIOUR. It stated the route is "stretched (`preserveAspectRatio="none"`)"
  * to fill the ancestor on BOTH axes. That attribute was removed from
  * `includes/fx-path-routes.php` because a non-uniform stretch is what skewed
@@ -29,12 +29,12 @@
  * (b=-0.9956, c=0.9956). The SVG now uses the default `xMidYMid meet`:
  * uniform scale, no skew.
  *
- * ⚠ FIXED 2026-08-12 (D442 follow-up) — the ancestor-sizing model this
+ * ⚠ FIXED 2026-08-12 (follow-up) — the ancestor-sizing model this
  * paragraph originally described (`position:absolute; inset:0` against the
  * SVG's DOM PARENT) is GONE. On the Wave C canary the traveller was NOT
  * inside an `.sgs-container`, so the route resolved against `.entry-content`
  * and measured 1200 x 7471.66px — a route box the height of the whole page.
- * Removing the stretch (this docblock's D442 entry above) did NOT fix that,
+ * Removing the stretch (this docblock's entry above) did NOT fix that,
  * and was never expected to — the two defects shared a file, not a cause.
  * THIS defect is now closed via CSS Anchor Positioning — see the rule below
  * for the mechanism and the `@supports` fallback. Left in place as the
@@ -89,7 +89,7 @@
  * the oversized route box (`.entry-content`, ~1200×7934px) is still exactly
  * as broken as measured above, and fixing THAT remains outside this file's
  * ownership (`includes/fx-path-routes.php`, not touched here). What changed
- * 2026-08-01 (D442 follow-up, owner-approved design) is that the VISIBLE
+ * 2026-08-01 (follow-up, owner-approved design) is that the VISIBLE
  * SYMPTOM — the traveller finishing hidden behind the header — no longer
  * depends on that geometry being fixed. See the "Resting position" section
  * below for the mechanism.
@@ -104,7 +104,7 @@
  * Enqueued conditionally by SGS_Motion_Registry on the same terms as the
  * motion-path script module — a page with no travelling block gets neither.
  *
- * ── RESTING POSITION (Spec 38 §11.2, D442, 2026-08-01) ──────────────────────
+ * ── RESTING POSITION (Spec 38 §11.2, 2026-08-01) ──────────────────────
  *
  * THE FEATURE: a client-facing "Resting position" control (four presets —
  * below-header / middle / lower-third / custom — plus a 5vh-stepped fine-tune
@@ -309,13 +309,13 @@
 }
 
 /*
- * ── ROUTE-BOX SIZING (D442 follow-up, 2026-08-12) ───────────────────────────
+ * ── ROUTE-BOX SIZING (follow-up, 2026-08-12) ───────────────────────────
  *
  * REPLACES the `position:absolute; inset:0; width:100%; height:100%` sizing
  * this rule carried until now. That sized the SVG against its DOM PARENT —
  * whatever the travelling block happens to sit inside (`.entry-content`, a
  * container's shared child area) — never against the block's OWN box. This
- * is the "known-open" defect the docblock above has carried since D442,
+ * is the "known-open" defect the docblock above has carried,
  * measured live at 1200x7934px against a traveller's real ~1200x42px box.
  *
  * FIXED via CSS Anchor Positioning: `includes/fx-path-routes.php` mints an
@@ -357,7 +357,7 @@
  * Fallback for browsers without CSS Anchor Positioning support (~16-19% of
  * traffic at time of writing, caniuse "css-anchor-positioning" — verify live
  * before relying on this figure). A missing decorative traveller is strictly
- * better than the oversized/skewed box this file shipped before D442, or the
+ * better than the oversized/skewed box this file shipped before an earlier change, or the
  * broken sizing an unsupported `anchor()` would otherwise resolve to. Only
  * the decorative SVG disappears — the block's own real content (heading,
  * image, whatever it decorates) is untouched by this rule and keeps

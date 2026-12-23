@@ -102,7 +102,7 @@
 /* ===== Custom Hover States (editor-configurable) =====
  * The hover colours are emitted per-instance by render.php as a scoped
  * `.{uid}.sgs-info-box:hover { background-color / color / border-color }` rule
- * (Spec 32 FR-32-4 as amended 2026-07-18 / D345) — NOT via inline `--sgs-hover-*`
+ * (Spec 32 FR-32-4 as amended 2026-07-18) — NOT via inline `--sgs-hover-*`
  * VALUES gated by an `[style*="--sgs-hover-…"]` presence-selector. That gate
  * silently STOPPED matching the instant the var moved off the inline `style`
  * attribute into the scoped rule (footprint GOTCHA F), killing the hover colour

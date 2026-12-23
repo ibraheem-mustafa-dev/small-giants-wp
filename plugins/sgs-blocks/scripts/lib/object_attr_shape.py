@@ -4,7 +4,7 @@
 WHY THIS EXISTS
 ================
 `block_attributes.attr_type='object'` conflates THREE genuinely different
-shapes (`.claude/plans/cloning-pipeline-tier-migration-requirements.md` G5):
+shapes:
 
   1. flat_sibling — the attribute has a declared `{attr}Tablet`/`{attr}Mobile`
      sibling (e.g. `sgs/hero.backgroundImage` + `backgroundImageTablet`/
@@ -36,7 +36,7 @@ so it is never duplicated or allowed to drift:
 THE FULL 5-SHAPE DOCTRINE (`classify_object_attr_shape`)
 ==========================================================
 Ported verbatim from `sgs-update-v2.py`'s `_compute_is_responsive()`
-(D968) — ONLY the return values changed (shape strings instead of 0/1).
+ — ONLY the return values changed (shape strings instead of 0/1).
 For an object-typed attribute, in order:
 
   a. Has a declared `{attr}Tablet`/`{attr}Mobile` sibling (or IS one)?
@@ -144,7 +144,7 @@ def has_declared_tier_sibling(
     Default `suffixes=("Tablet","Mobile")` deliberately preserves
     `sgs-update-v2.py`'s `_compute_is_responsive()` CURRENT hardcoded
     behaviour byte-for-byte (mechanism 1a/1b) — this refactor must not ride
-    an unrelated behaviour change (D734 doctrine: "a real behaviour change
+    an unrelated behaviour change (doctrine: "a real behaviour change
     stacked onto a refactor makes both unfalsifiable"). A caller needing the
     DB-derived breakpoint vocabulary (which also includes 'Desktop') passes
     `suffixes=breakpoint_suffixes()` explicitly.
@@ -161,7 +161,7 @@ def has_declared_tier_sibling(
 
 
 # ---------------------------------------------------------------------------
-# PHP-consumer evidence (2026-08-12 fix — see the D554 gate's own history)
+# PHP-consumer evidence (2026-08-12 fix — see the gate's own history)
 # ---------------------------------------------------------------------------
 
 @functools.lru_cache(maxsize=None)
@@ -812,7 +812,7 @@ def classify_object_attr_shape(
 
     See the module docstring's "THE FULL 5-SHAPE DOCTRINE" section for the
     decision order and rationale — ported verbatim from `sgs-update-v2.py`'s
-    `_compute_is_responsive()` (D968), only the return values differ.
+    `_compute_is_responsive()`, only the return values differ.
     """
     # A type union that admits an object ("string or a per-device object", e.g. sgs/buybox galleryColumnGap) is
     # classified as an object: the DB column holds one canonical scalar type, which would hide the object branch.

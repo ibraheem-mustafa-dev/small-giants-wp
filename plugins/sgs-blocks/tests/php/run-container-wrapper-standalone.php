@@ -107,7 +107,7 @@ if ( ! function_exists( 'get_block_wrapper_attributes' ) ) {
 if ( ! function_exists( 'wp_style_engine_get_styles' ) ) {
 	/**
 	 * Deterministic wp_style_engine_get_styles() stub for the base-spacing
-	 * (padding/margin) scoped-rule path (Spec 32, D293 no-inline contract).
+	 * (padding/margin) scoped-rule path (Spec 32, no-inline contract).
 	 * Only supports the 'spacing' => ['padding'=>[...], 'margin'=>[...]] shape
 	 * that SGS_Container_Wrapper actually passes — enough to make the base
 	 * spacing golden rule deterministic without pulling in real WP.

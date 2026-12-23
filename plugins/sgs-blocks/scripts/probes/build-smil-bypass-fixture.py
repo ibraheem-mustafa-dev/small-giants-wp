@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 """Create the canary page carrying the REAL-PATH SMIL bypass payload for
-owed-debt item 2 (.claude/prompts/2026-09-01-media-owed-debts.md).
+owed-debt item 2.
 
-D905's shared SVG sanitiser (includes/helpers-svg-kses.php) allows <animate>
+An earlier change's shared SVG sanitiser (includes/helpers-svg-kses.php) allows <animate>
 but strips href/xlink:href/target from <a> entirely — reasoned to close the
 `<a><animate attributeName="href" to="javascript:...">` bypass (SMIL rewriting
 href after sanitisation), but never fired against a real browser. This script

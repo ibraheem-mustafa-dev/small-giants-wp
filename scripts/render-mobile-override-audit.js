@@ -6,7 +6,7 @@
  * that should be overridden by an @media (max-width) rule in the block's
  * style.css, but the mobile rule lacks !important, so the inline style wins.
  *
- * This is defect F4 / M1-mobile from hero-poc-qc-2026-05-04.md:
+ * This is defect F4 / M1-mobile:
  *   render.php emits style="padding: 56px 48px" (desktop value) as inline style.
  *   style.css has @media (max-width: 767px) { .sgs-hero__content { padding: 28px 20px 40px } }
  *   The @media rule CANNOT beat an inline style unless it has !important.

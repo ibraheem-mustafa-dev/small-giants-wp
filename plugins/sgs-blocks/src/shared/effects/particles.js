@@ -134,7 +134,7 @@ export function createParticles( el, opts = {} ) {
 	let liveCount = 0;
 	// Frames this emitter has actually drawn. Read-only, exported via stats()
 	// so the self-terminating-loop claim can be MEASURED rather than asserted
-	// (D807). Deliberately per-emitter: a global rAF counter catches every
+	//. Deliberately per-emitter: a global rAF counter catches every
 	// other effect on the page and proves nothing about this one.
 	let tickCount = 0;
 
@@ -167,7 +167,7 @@ export function createParticles( el, opts = {} ) {
 		// r <= sqrt( 0.10 * A / ( pi * CAP ) ) — see the docblock derivation.
 		maxRadius = Math.sqrt( ( 0.1 * area ) / ( Math.PI * MAX_PARTICLES ) );
 
-		// Read from the CANVAS, not the emitter (D846). The canvas declares
+		// Read from the CANVAS, not the emitter. The canvas declares
 		// `color: var( --sgs-fx-particle-colour, inherit )` in fx-particles.css,
 		// so this single read covers both cases and always returns a resolved
 		// `rgb()`: the client's override when one is set, and the emitter's

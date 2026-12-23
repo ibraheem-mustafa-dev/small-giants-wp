@@ -63,7 +63,7 @@ if ( 'slider' === $variant && $sgs_gr_loop_carousel ) {
 $place_id = sgs_reviews_place_id( $attributes, (string) ( Google_Reviews_Settings::get_settings()['place_id'] ?? '' ) );
 // `columns` is a TIER OBJECT (Spec 35 pass 4, 2026-08-11) — read each tier via
 // the normaliser, never the raw attribute (a cast on an unresolved array
-// throws "Array to int/string conversion", the D569/D570 bug class this
+// throws "Array to int/string conversion", the bug class this
 // normaliser exists to prevent).
 $columns_obj        = sgs_responsive_normalise_object( $attributes['columns'] ?? null );
 $columns            = $columns_obj['desktop'] ?? 3;

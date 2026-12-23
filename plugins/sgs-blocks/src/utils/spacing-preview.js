@@ -2,9 +2,7 @@
  * Shared editor-canvas mirror of the padding/margin box-object preview. Every
  * block carrying `padding`/`margin` attributes uses it, so the canvas shows
  * the same spacing the published page paints instead of a flat, non-moving
- * canvas for a setting that is live on the front end (contract:
- * `.claude/plans/2026-07-09-box-object-interface-contract.md` §5, "editor
- * preview must match the frontend scoped output").
+ * canvas for a setting that is live on the front end.
  *
  * `padding` and `margin` are each ONE tier-of-boxes object attribute,
  * `{ desktop: {top,right,bottom,left}, tablet: {...}, mobile: {...} }`; this

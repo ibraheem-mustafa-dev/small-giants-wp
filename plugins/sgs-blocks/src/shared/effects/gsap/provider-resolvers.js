@@ -75,7 +75,7 @@ export function resolveEase( value ) {
  * Owner-observed on the canary: the logo only finished drawing once it was
  * mostly hidden behind the header, and the scrubbed image sequence did not
  * begin until the block was nearly off the top of the screen. Corroborated by
- * measurement — `reports/visual-diff/image-sequence-2026-07-31.md` recorded
+ * measurement — recorded
  * canvas luminance FLAT at 86.14 for scroll fractions 0.00, 0.25 and 0.50, i.e.
  * 60% of the scroll pass produced no visible change at all.
  *

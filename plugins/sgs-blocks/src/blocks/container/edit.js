@@ -120,7 +120,7 @@ function gapCssValue( gap, tier = 'desktop' ) {
 	return raw;
 }
 
-// Semantic HTML tag (D344) — ARIA landmarks + sectioning for screen-reader
+// Semantic HTML tag — ARIA landmarks + sectioning for screen-reader
 // landmark navigation (WCAG 2.2) and SEO/document structure. Must match the
 // block.json `tagName` enum and the wrapper's allowlist.
 const TAG_NAME_OPTIONS = [
@@ -177,7 +177,7 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 		borderStyle,
 	} = attributes;
 
-	// D288/D636: colours are stored as theme-token SLUGS or a custom hex, and
+	// colours are stored as theme-token SLUGS or a custom hex, and
 	// gradients as EITHER a raw CSS gradient string OR a theme gradient-preset
 	// SLUG (e.g. "primary-to-accent") — resolved the same way the button
 	// block's editor preview does (resolveColourToken against the live
@@ -293,7 +293,7 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 		...textPaintPreview( textColour, textColourGradient, colourPalette ),
 	};
 
-	// Responsive padding/margin (Spec 35 / D555) — a flat trio of OWNED box
+	// Responsive padding/margin (Spec 35) — a flat trio of OWNED box
 	// attrs, not a single tier-object attribute (unlike gap/minHeight/maxWidth
 	// above), so it resolves via resolveBoxTierPreview() rather than
 	// resolveResponsiveTier(). Previously never applied to the canvas at all —
@@ -629,7 +629,7 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 		<>
 			{ /* Background (image/video/svg tabs + ken-burns/parallax) — the STYLES
           tab, not Settings. A background image/video/overlay is appearance, so
-          it belongs beside colour, which D621/D622 already placed in Styles.
+          it belongs beside colour, which already placed in Styles.
           Standardised 2026-08-16 (Bean-ruled): this panel previously rendered
           in Settings on container/site-header/site-footer/physics-canvas and in
           Styles on hero — the same panel in two different tabs
@@ -661,7 +661,7 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
             .sgs-container__overlay span) and content. Deliberately a
             SEPARATE attribute + control from the overlay pair below — the
             overlay tints/covers media, this paints when there is none.
-            Mirrors sgs/site-header's SgsColourPanel pattern (D294/D684):
+            Mirrors sgs/site-header's SgsColourPanel pattern:
             its own panel, not nested inside BackgroundPanel's PanelBody. */ }
 				<SgsColourPanel
 					initialOpen
@@ -777,7 +777,7 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
             (fontSize/lineHeight/textAlign/letterSpacing/textTransform/
             fontWeight/fontStyle only) with the shared TypographyControls
             component + sgs_typography_css_rule() render.php helper
-            (D971/D972 full-replacement track, mirrors sgs/accordion). Root
+            (full-replacement track, mirrors sgs/accordion). Root
             prefix "" since this control targets the wrapper element. */ }
 				<PanelBody
 					title={ __( 'Typography', 'sgs-blocks' ) }

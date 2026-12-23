@@ -51,4 +51,3 @@ Config schema and v1 scope: `.claude/plans/2026-08-03-snooza-configurator-build-
 - **Reference images:** `sites/snooza-chair/assets/` (Wix hash-named files; open the directory and choose)
 - **Client:** Ophir Solutions (ophirsolutions.co.uk)
 
-3D model-generation tool trial log: `.claude/reports/2026-03-20-snooza-chair-3d-tool-trials.md`.

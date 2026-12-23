@@ -14,7 +14,7 @@ import {
 	Button,
 } from '@wordpress/components';
 
-// D649 — no JSON `enum` reliance in the UI list order; mirrors sgs/icon-list's
+// no JSON `enum` reliance in the UI list order; mirrors sgs/icon-list's
 // allow-list exactly (render.php validates the same set independently).
 const HEADING_LEVEL_OPTIONS = [
 	{ label: __( 'Heading 2', 'sgs-blocks' ), value: 'h2' },
@@ -564,7 +564,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 		previewTier
 	);
 
-	// D649 — heading level is an identity control (document-outline
+	// heading level is an identity control (document-outline
 	// placement), not a style control; mirrors render.php's own fallback.
 	const HeadingTag = headingLevel || 'h3';
 
@@ -607,7 +607,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 
 	return (
 		<>
-			{ /* D609/D618/D619 — ONE grouped, SGS-owned colour panel, mounted FIRST.
+			{ /* ONE grouped, SGS-owned colour panel, mounted FIRST.
 			   Replaces the scattered "Text Styling" + "Hover States" colour
 			   DesignTokenPickers below. GROUND-TRUTH (render.php + block.json
 			   attrMap, this session): number/title/description are single-state
@@ -621,8 +621,8 @@ export default function Edit( { attributes, setAttributes, name } ) {
 			   descStyle to every step in the steps.map() below, not per-item
 			   fields on the `step` object (StepEditor's own fields are number/
 			   title/description/icon only — no colour field). Every state sets
-			   linked: true per D619. */ }
-			{ /* Spec 35 THE PLACEMENT RULE (D537) — colour splits FOUR ways across
+			   linked: true. */ }
+			{ /* Spec 35 THE PLACEMENT RULE — colour splits FOUR ways across
 			   the declared elements rather than one mixed "Colour" panel:
 			   number colour+background+hover -> "Step number badge"; title
 			   colour -> "Step title" (paired with its headingLevel content
@@ -652,7 +652,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 					className="sgs-colour-panel"
 				>
 					{ /* Moved in from the Settings-tab "Appearance" panel
-					     (D622 — an element-scoped control belongs in its own
+					     (an element-scoped control belongs in its own
 					     element's TIER 1 panel; "step number badge" is a
 					     declared element whose attrMap claims numberStyle). */ }
 					<SelectControl
@@ -782,7 +782,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 					className="sgs-colour-panel"
 				>
 					{ /* Moved in from the Settings-tab "Step title" panel
-					     (D622 — an element-scoped control belongs in its own
+					     (an element-scoped control belongs in its own
 					     element's TIER 1 panel). */ }
 					<SelectControl
 						label={ __( 'Heading level', 'sgs-blocks' ) }

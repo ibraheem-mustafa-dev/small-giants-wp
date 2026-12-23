@@ -5,11 +5,11 @@
  *
  * WHY THIS EXISTS
  * ---------------
- * Spec 32 §6.1(b) (D303) requires every per-instance scoped CSS rule to be
+ * Spec 32 §6.1(b) requires every per-instance scoped CSS rule to be
  * emitted at CLASS level (`.{$uid}.block-name`) and NEVER at ID level
  * (`#{$uid}`). ID scoping computes at specificity (1,0,0) and becomes
  * un-overridable by equal-specificity client `sgsCustomCss` residual, which is
- * the precise defect D303 fixed.
+ * the precise defect an earlier change fixed.
  *
  * A live instance was found in `plugins/sgs-blocks/src/blocks/button/render.php`:
  *   '@media(prefers-reduced-motion:reduce){#' . $uid . ' .sgs-button{...}}'

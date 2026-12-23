@@ -1,5 +1,5 @@
 /**
- * Tier G effect: the keyboard reveal of a pinned section (Spec 38 FR-38-6, D453).
+ * Tier G effect: the keyboard reveal of a pinned section (Spec 38 FR-38-6).
  *
  * Holds a pin-scrub timeline at its end state while keyboard focus is inside the pinned section, so a control reached
  * by Tab is never focusable but invisible. Exports a function only; nothing runs on import.
@@ -17,7 +17,7 @@
  */
 export function revealOnKeyboardFocus( gsap, el, timeline ) {
 	/*
-	 * D453 — KEYBOARD REVEAL. WCAG 2.4.11 / 2.4.7.
+	 * KEYBOARD REVEAL. WCAG 2.4.11 / 2.4.7.
 	 *
 	 * `fromTo` defaults to `immediateRender: true`, so every preset's FROM
 	 * state (`opacity: 0` in all five presets) lands the moment this
@@ -47,7 +47,7 @@ export function revealOnKeyboardFocus( gsap, el, timeline ) {
 	 * ─────────────────────────────────────────────────────────────────
 	 * WHY THIS IS A HELD STATE AND NOT A ONE-SHOT `progress(1)` CALL
 	 *
-	 * The original D453 fix WAS a one-shot, and it loses a race. `scrub`
+	 * The original fix WAS a one-shot, and it loses a race. `scrub`
 	 * is not a one-time jump to the scroll-derived progress: when the
 	 * resolved scrub value is a NUMBER — which `readSmoothing()` returns by
 	 * DEFAULT (1) whenever a block sets no `data-sgs-fx-scrub`, so this is
@@ -69,7 +69,7 @@ export function revealOnKeyboardFocus( gsap, el, timeline ) {
 	 *     `timeline.progress(1)` ..................... rose to 0.32, then
 	 *     was dragged back to 0 and stayed there.
 	 *
-	 * (Note for anyone re-reading D453: its claim that the scrub tween is
+	 * (Note for anyone re-reading its claim that the scrub tween is
 	 * a closure-local variable which "cannot be killed or paused from
 	 * outside" is FALSE. `ScrollTrigger.getTween()` returns it and is
 	 * documented public API — `node_modules/gsap/types/scroll-trigger.d.ts`
@@ -100,7 +100,7 @@ export function revealOnKeyboardFocus( gsap, el, timeline ) {
 	 * across a further 2s), which is the specific case a one-shot cannot
 	 * survive.
 	 *
-	 * Deliberately NOT done: `scrollTrigger.disable()` (D451 — a trigger
+	 * Deliberately NOT done: `scrollTrigger.disable()` (a trigger
 	 * cannot re-enable itself through a callback that only fires while
 	 * enabled), and killing the scrub tween (it would leave `scrubTween`
 	 * pointing at a dead tween that the next `resetTo` cannot revive,
@@ -141,7 +141,7 @@ export function revealOnKeyboardFocus( gsap, el, timeline ) {
 	el.addEventListener( 'focusout', releaseForKeyboard );
 
 	return () => {
-		// D453 — paired with the `focusin`/`focusout` listeners added above
+		// paired with the `focusin`/`focusout` listeners added above
 		// the hold block. Removed here rather than relying on the element
 		// being discarded: a mid-session switch to reduced motion reverts
 		// the timeline while the element STAYS in the document, so a

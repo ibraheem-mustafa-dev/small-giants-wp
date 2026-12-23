@@ -1,10 +1,10 @@
 /**
- * D452 close-out (2026-08-21) — does `fx-morph` actually morph on the live canary?
+ * close-out (2026-08-21) — does `fx-morph` actually morph on the live canary?
  *
- * WHAT D452 LEFT OPEN. `fx-shape-routes.php` used to put `data-sgs-fx="morph"` on the
+ * WHAT an earlier change LEFT OPEN. `fx-shape-routes.php` used to put `data-sgs-fx="morph"` on the
  * injected `<svg class="sgs-fx-shape-visual">` WRAPPER while the geometry lives on the
  * inner `<path>`. MorphSVGPlugin refuses an `<svg>` outright, so morph had NEVER animated
- * on any block. The source fix moved the attributes onto the `<path>` — and D452 closed
+ * on any block. The source fix moved the attributes onto the `<path>` — and an earlier change closed
  * with `⚠ OUTSTANDING: fix unverified live … Re-run geometry sampling on page 2113
  * post-deploy.` The gap register has carried it as UNVERIFIED since.
  *
@@ -14,7 +14,7 @@
  * AN OBSERVATION OF RENDERED GEOMETRY CHANGING. That is what this samples.
  *
  * METHOD
- *   Sample the `d` attribute across animation frames and count DISTINCT values. D452's
+ *   Sample the `d` attribute across animation frames and count DISTINCT values. An earlier change's
  *   pre-fix measurement was 148 frames over 1.6s with `d` unchanged throughout — one
  *   distinct value. A working morph must produce many.
  *
@@ -131,7 +131,7 @@ try {
 
 	if ( visual.distinct <= 1 ) {
 		line(
-			'FAIL — geometry never changed. This is exactly D452\'s pre-fix measurement ' +
+			'FAIL — geometry never changed. This is exactly an earlier change\'s pre-fix measurement ' +
 				'(148 frames, one value). Morph is still not animating.'
 		);
 		exitCode = 1;

@@ -64,7 +64,7 @@ $card_style = sanitize_key( $attributes['cardStyle'] ?? 'card' );
 
 // `columns` is a TIER OBJECT (Spec 35 pass 4, 2026-08-11) — read each tier via
 // the normaliser, never the raw attribute (absint() on an unresolved array
-// throws "Array to int conversion", the D569/D570 bug class this normaliser
+// throws "Array to int conversion", the bug class this normaliser
 // exists to prevent).
 // A tier that is not a positive whole number (0, or a track list such as repeat(3, 1fr))
 // is one column: style.css divides by --sgs-columns, and 0 lays a card out at the
@@ -137,7 +137,7 @@ $carousel_speed       = absint( $attributes['carouselSpeed'] ?? 5000 );
 $carousel_show_dots   = (bool) ( $attributes['carouselShowDots'] ?? true );
 $carousel_show_arrows = (bool) ( $attributes['carouselShowArrows'] ?? true );
 
-// Card bg colour + gradient custom properties (D956 phase 3 rollout).
+// Card bg colour + gradient custom properties (phase 3 rollout).
 // sgs_custom_property_gradient_decls() returns an array of declarations
 // to merge into $extra_styles; unset gradient wins via background-image
 // layering over background-color in style.css (one new line there).

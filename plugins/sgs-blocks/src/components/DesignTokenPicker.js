@@ -117,7 +117,7 @@ function makeChangeHandler( { linked, colours, onChange } ) {
 }
 
 /**
- * THE D609 ROW SHAPE — reshaped to match WordPress core's native colour row
+ * THE ROW SHAPE — reshaped to match WordPress core's native colour row
  * (2026-08-13 rebuild), one swatch-and-label row inside an `ItemGroup`, one
  * popover, an in-popover tab toggle when there is more than one pickable
  * state.
@@ -156,7 +156,7 @@ function makeChangeHandler( { linked, colours, onChange } ) {
  *    public, already used at
  *    `blocks/container/components/ContainerWrapperControls.js:800`) still
  *    delivers the in-popover Normal/Hover tab toggle — that half was already
- *    correct (D609 9b) and is unchanged here.
+ *    correct (9b) and is unchanged here.
  *  - Deliberately never a `ToolsPanel`/`ToolsPanelItem` — 9c bans the "+"
  *    disclosure for a colour outright, and this shape is a plain `Dropdown`
  *    inside an `ItemGroup`, so there is no disclosure to fall behind.
@@ -171,7 +171,7 @@ function makeChangeHandler( { linked, colours, onChange } ) {
  *                                              Solid/Gradient toggle and `gradientValue`'s sibling
  *                                              attribute is written via `onGradientChange` instead of
  *                                              `onChange`. Storage mirrors `GradientOverlayControl`
- *                                              (D636): a non-empty gradient string on the sibling attr
+ *: a non-empty gradient string on the sibling attr
  *                                              wins over the flat `value` at render time — see
  *                                              `sgs_background_paint_value()` in `helpers-tokens.php`.
  * @param {boolean} props.clearable             Forwarded to `ColorPalette`.
@@ -195,7 +195,7 @@ function SgsColourStateControl( {
 	// Independent alpha policy for the gradient bar's stop editor, falling
 	// back to `enableAlpha` when omitted (byte-identical behaviour for every
 	// existing caller). Added for the D4 GradientOverlayControl adapter
-	// (2026-08-22): that control's solid swatch has alpha OFF by D717 (an
+	// (2026-08-22): that control's solid swatch has alpha OFF (an
 	// alpha edit there breaks the palette-slug match and silently unlinks
 	// the client's brand token — see GradientOverlayControl.js), but its
 	// gradient stops never carried that risk (a gradient stop is stored as
@@ -220,7 +220,7 @@ function SgsColourStateControl( {
 			.filter( Boolean )
 			.join( ' ' ) || undefined;
 
-	// D636 border-gradient rollout — ADDITIVE opt-in. A state entry may carry
+	// border-gradient rollout — ADDITIVE opt-in. A state entry may carry
 	// `gradientValue`/`onGradientChange` (the sibling `{attr}Gradient` string
 	// attribute a block's render.php resolves via a gradient-wins-over-flat
 	// helper, e.g. `sgs_border_gradient_css()`). Presence of the ONCHANGE

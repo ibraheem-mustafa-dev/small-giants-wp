@@ -312,7 +312,7 @@ if ( ! gl ) {
 	// itself (not just this diagnostic page) was missing the reference's
 	// internal `u_time * u_speed` scaling (shaders/68467.glsl:230,
 	// u_speed=4e-5), which is also why the live production effect ran
-	// ~25,000x faster in EFFECTIVE phase than intended. D930 (2026-09-03,
+	// ~25,000x faster in EFFECTIVE phase than intended. An earlier change (2026-09-03,
 	// Bean: "ours is super fast") fixed that at the source — draw() now
 	// applies its own `TIME_SCALE = 0.04` (the reference's ms-to-real-
 	// second-equivalent factor) before every upload. This diagnostic page
@@ -421,7 +421,7 @@ if ( ! gl ) {
 				return null;
 			}
 
-			// D930: draw()'s own internal TIME_SCALE (0.04, reference-matched —
+			// draw()'s own internal TIME_SCALE (0.04, reference-matched —
 			// see its declaration comment in generative-background.js) now
 			// applies BEFORE upload, so the live uniform is uTime*TIME_SCALE*
 			// speed, not uTime raw. speed is pinned to 1 above.

@@ -10,7 +10,7 @@
  * (object vs scalar) — but the consuming block's OWN block.json either never
  * declares `key` at all, or declares it with the WRONG `type`. WordPress
  * SILENTLY DISCARDS a write to an undeclared attribute, and coerces a
- * mismatched-type write back to the attribute's default (D338/D563) — so the
+ * mismatched-type write back to the attribute's default — so the
  * control renders, the client changes it, nothing happens, no error anywhere.
  *
  * Three real, separately-shipped bugs this session were all this ONE root
@@ -32,7 +32,7 @@
  *     function (WidthPanel, LayoutPanel, BackgroundPanel,
  *     ShapeDividersPanel, GridItemDefaultsPanel — ContentBandPanel was DELETED
  *     2026-08-12, every control in it was dead; GridAreaPanel was DELETED
- *     2026-08-16 (D639) — unreachable, and it wrote a storage shape D580 had
+ *     2026-08-16 — unreachable, and it wrote a storage shape had
  *     retired. It used to be excluded here because its attr names were
  *     template-literal-derived from a runtime `areaName` prop rather than
  *     static keys — which is also WHY this guard never caught that it had gone
@@ -98,7 +98,7 @@ const SHARED_CONTROLS_JS = path.join(
 // ---------------------------------------------------------------------------
 
 // The panel functions this guard understands. GridAreaPanel was deleted
-// 2026-08-16 (D639) and is no longer excluded — there is nothing to exclude.
+// 2026-08-16 and is no longer excluded — there is nothing to exclude.
 // ⚠ Its exclusion is why this guard could not see that the panel had gone
 // stale: an excluded panel is an UNGUARDED panel. Excluding a new one because
 // its keys are dynamic buys a blind spot, so prefer teaching the extractor.
@@ -125,7 +125,7 @@ const PANEL_NAMES = [
 //
 // Without this the guard reports the exact bug it exists to prevent, backwards:
 // sgs/product-card cannot render a content band (`wrap_inner => false` on every
-// branch), so `contentWidth` was deleted from its block.json at D540 AND the
+// branch), so `contentWidth` was deleted from its block.json at an earlier change AND the
 // control suppressed with showContentBand={false} — yet the guard still
 // demanded the attribute be declared, which would have reinstated the dead
 // control. A guard that can only be satisfied by re-adding a dead attribute is
@@ -182,7 +182,7 @@ const OBJECT_FAMILY_TAGS = new Set( [
 	'BoxControl',
 	'ResponsiveBorderRadiusControl',
 	// ScaleAxisControl writes an object-shaped `{ x, y }` axis pair (Spec 35A
-	// §F.2.3, D637), so a block declaring its attribute must declare
+	// §F.2.3), so a block declaring its attribute must declare
 	// "type":"object" exactly as it must for the three above. Added when
 	// shapeDivider{Top,Bottom}Height (scalar px) was replaced by
 	// shapeDivider{Top,Bottom}Scale (object %) — without this entry the guard
@@ -1177,11 +1177,11 @@ export function ShapeDividersPanel( { attributes, setAttributes } ) {
 		);
 
 		// Real-row end-to-end: sgs/product-card passes showContentBand={false}
-		// and deliberately does NOT declare contentWidth (deleted at D540 — the
+		// and deliberately does NOT declare contentWidth (deleted at the
 		// block sets wrap_inner=>false on every branch, so a band never renders).
 		assert(
 			! realFindings.some( ( f ) => f.block === 'sgs/product-card' && f.attr === 'contentWidth' ),
-			'sgs/product-card: suppressed contentWidth is NOT demanded back (the D540 deletion stays valid)',
+			'sgs/product-card: suppressed contentWidth is NOT demanded back (the deletion stays valid)',
 			failures
 		);
 	} finally {

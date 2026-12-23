@@ -449,7 +449,7 @@ def step_verify_payload(use_alias: bool, wp_content: str, blocks: bool) -> int:
     err("[payload-verify] MOST LIKELY CAUSE: another session deployed over this one "
         "(the canary is shared, and a worktree deploy ships ITS build/, not yours). "
         "Re-run this deploy, then re-check. Do NOT assume your code is live because "
-        "the page returned 200 - that is exactly the D576 failure.")
+        "the page returned 200 - that is exactly the failure.")
     return 1
 
 

@@ -386,7 +386,7 @@ select.sgs-form-field__input {
 
 /*
  * :not(:focus) — a focus indicator must never be outranked by a validation
- * state (2026-08-01, found during the D454/D457 focus-ring verification).
+ * state (2026-08-01, found during the focus-ring verification).
  *
  * Without this exclusion, :user-valid:not(:placeholder-shown) carries
  * specificity (0,3,0) — higher than :focus-visible's (0,2,0) — so once a
@@ -398,7 +398,7 @@ select.sgs-form-field__input {
  * forcing the focus rules to fight back with a higher-specificity selector
  * or !important (which this project's cheat-gate rejects on a render
  * surface). The valid-green state still renders correctly once focus moves
- * away — see the fixture proof in reports/visual-diff/user-valid-ring-2026-08-01.md.
+ * away — see the fixture proof.
  */
 .sgs-form-field__input:user-valid:not(:placeholder-shown):not(:focus) {
 	border-color: var(--sgs-success-text, #2e7d4f);

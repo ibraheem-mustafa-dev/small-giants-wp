@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 fanout-shadow-lift-attr.py — adds the `shadowLiftOnHover` block-level switch (boolean,
-default true) to every block that DRAWS a shadow, per design H5
-(`.claude/reports/2026-09-23-shadow-hover-lift-design.md`, task lift-2 §3).
+default true) to every block that DRAWS a shadow, per design H5.
 
 WHY A SCRIPT, NOT A HAND EDIT: more than 3 blocks (project rule, CLAUDE.md "MORE THAN 3
 BLOCKS? BUILD THE DETECTOR FIRST"). Precedent: `scripts/fanout-surface-ground-attrs.py`

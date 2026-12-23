@@ -47,7 +47,7 @@ import {
 } from '../../components/primitives';
 import MotionPausePreview from '../../components/MotionPausePreview';
 
-// U-15 (`.claude/reports/2026-09-26-u15-notice-message-design.md` §3.2).
+// U-15.
 const MESSAGE_MODE_OPTIONS = [
 	{ label: __( 'Static', 'sgs-blocks' ), value: 'static' },
 	{ label: __( 'Rotate', 'sgs-blocks' ), value: 'rotate' },
@@ -328,7 +328,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 	return (
 		<>
-			{ /* D618/D609 — grouped, SGS-owned colour panel, rendered FIRST so it
+			{ /* grouped, SGS-owned colour panel, rendered FIRST so it
 			   sits at the top of the inspector (Styles tab). Replaces the
 			   inline "Icon colour" DesignTokenPicker that used to sit inside
 			   the "Icon" ToolsPanelItem below. "Text colour" + "Background
@@ -689,7 +689,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									__nextHasNoMarginBottom
 								/>
 							) }
-							{ /* Icon colour moved to the top-level SgsColourPanel (D618/D621). */ }
+							{ /* Icon colour moved to the top-level SgsColourPanel. */ }
 							<RangeControl
 								label={ __( 'Icon size (px)', 'sgs-blocks' ) }
 								value={ iconSize }
@@ -975,7 +975,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				{ /* Typography — replaces the old WP-native supports.typography
 				   (fontSize/lineHeight/fontStyle/textAlign) with the shared
 				   TypographyControls component + sgs_typography_css_rule()
-				   render.php helper (D971/D972 full-replacement track). Root
+				   render.php helper (full-replacement track). Root
 				   prefix "" — this block's text is a child sgs/text
 				   InnerBlock (FR-22-6), so this paints an INHERITABLE default
 				   on the wrapper (HC2's explicit native-typography carve-out),
@@ -985,7 +985,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				   (rule 45) flags ANY declared supports.typography sub-key,
 				   so textAlign moved off the native mechanism too, driving
 				   the same has-text-align-* class render.php already emits.
-				   D812 (2026-08-26): a 5-option enum with longest rendered
+				   (2026-08-26): a 5-option enum with longest rendered
 				   label <=12 chars ("— inherit —", 11 chars) renders as
 				   ToggleGroupControl, not SelectControl. */ }
 				<PanelBody

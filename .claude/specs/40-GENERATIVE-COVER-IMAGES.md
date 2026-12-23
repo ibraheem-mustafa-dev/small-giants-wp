@@ -19,10 +19,10 @@ last_verified: 2026-10-09
 | **What** | A **static image file**, generated ahead of time and cached | A **live animated background** rendered in the browser |
 | **Where** | An offline script; output is a `.webp`/`.png` on disk | `webgl/`, Tier W, running per page view |
 | **Called** | Generative cover images | "Generative background engine" — the POC rebuild |
-| **Owner** | This spec | Spec 38 (Tier W) and the report `.claude/reports/2026-08-25-generative-background-engine-technique-spec.md` |
+| **Owner** | This spec | Spec 38 (Tier W) |
 | **Motion?** | **None.** No tier, no runtime, no reduced-motion contract | Spec 38, Tier W, all of the above |
 
-They share an adjective and nothing else. `.claude/reports/2026-08-25-generative-background-engine-technique-spec.md` belongs to the OTHER one. **If you arrived here looking for the animated background, you are in the wrong document.**
+They share an adjective and nothing else: the generative background engine technique belongs to the OTHER one. **If you arrived here looking for the animated background, you are in the wrong document.**
 
 **What this actually is, plainly:** most small clients have no photography. A blog post with no image looks broken; a shared link with no image gets ignored. This generates attractive, on-brand artwork automatically so that never happens — and because it is generated from the client's own colour palette, every cover looks like it belongs to that client's site.
 
@@ -48,13 +48,13 @@ Spec 38 governs **motion** — four tiers, each with a runtime cost, a reduced-m
 
 ## 4. The look — scoped from form, ground and hue adjacency
 
-⛔ **D781, load-bearing.** An artist-authored palette texture is NOT required: the POC measured that four interpolated stops are sufficient, so a palette-texture pipeline is an expensive answer to a question that is not the question. Scope the look from **form, ground and hue adjacency**.
+⛔ ** load-bearing.** An artist-authored palette texture is NOT required: the POC measured that four interpolated stops are sufficient, so a palette-texture pipeline is an expensive answer to a question that is not the question. Scope the look from **form, ground and hue adjacency**.
 
-The one durable finding worth carrying from D781: Stripe's palette samples are almost all above `0xf0` — **adjacent warm hues at very high lightness**, not widely-spaced saturated hues over a dark ground. Hue ADJACENCY is what reads as designed; hue DISTANCE is what read as cheap.
+The one durable finding worth carrying: Stripe's palette samples are almost all above `0xf0` — **adjacent warm hues at very high lightness**, not widely-spaced saturated hues over a dark ground. Hue ADJACENCY is what reads as designed; hue DISTANCE is what read as cheap.
 
 ## 5. ⛔ Build gate — nothing is buildable from this document
 
-**No implementation may begin until the owner supplies a reference image he has actually seen and approved.** This is not process ceremony; it is D781's specific lesson:
+**No implementation may begin until the owner supplies a reference image he has actually seen and approved.** This is not process ceremony; it is an earlier change's specific lesson:
 
 > *"Three Aurora attempts and one full Tier W build were made against a reference nobody had looked at… One screenshot at the start would have saved the whole build."*
 

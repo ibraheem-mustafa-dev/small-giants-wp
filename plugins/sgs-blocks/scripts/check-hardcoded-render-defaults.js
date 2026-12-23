@@ -847,7 +847,7 @@ function getScopedStyleProps( renderPhpSrc ) {
 	// double-quoted string regions that include #$ (good enough for this pattern).
 
 	// Find all occurrences of #$<word> OR .$<word> and then look for CSS props in
-	// the surrounding string context (up to 500 chars in each direction). D303
+	// the surrounding string context (up to 500 chars in each direction). An earlier change
 	// (2026-07-10): per-instance scoped selectors moved from ID (`#$uid`) to CLASS
 	// (`.$uid.block`, specificity 0,2,0 — never an ID) so the sgsCustomCss residual
 	// can override them by source order. This detection MUST match both forms, else
@@ -1116,7 +1116,7 @@ function getDivergentProps( enumValues, elementPropertyValues ) {
  * Superset of getDivergentProps: a property theme.json sets to the SAME value
  * on every element is governed but NOT divergent.
  *
- * WHY THIS EXISTS (D343): E12 only fires on a DIVERGENT property (theme.json's
+ * WHY THIS EXISTS: E12 only fires on a DIVERGENT property (theme.json's
  * per-h-tag font-size scale), because its question is "does this default
  * FLATTEN a scale?". That misses the other half of the same bug class: a block
  * default that OVERRIDES a theme value which happens to be UNIFORM across the
@@ -1124,7 +1124,7 @@ function getDivergentProps( enumValues, elementPropertyValues ) {
  * a (0,2,0) scoped rule that beat theme.json's
  * `styles.elements.heading.color.text` (0,0,1), so every client's heading
  * colour was silently disabled. `color` is identical on h1-h6, so it was never
- * "divergent" and E12 stayed silent through the whole D338 sweep.
+ * "divergent" and E12 stayed silent through the whole sweep.
  *
  * @param {string[]}            enumValues           Element keys the block renders.
  * @param {Map<string,Map>}     elementPropertyValues cssProperty -> elementKey -> value.
@@ -1262,7 +1262,7 @@ const HEADING_ENUM_ESCAPE_HATCH_TAGS = new Set( [ 'p', 'div', 'span' ] );
  * Resolution order:
  *   1. SINGLE-ELEMENT BLOCK — a block declaring exactly one `elements` key
  *      (e.g. sgs/heading's "heading", sgs/product-faq's "box") has every
- *      attribute trivially on that one element (mirrors the D293
+ *      attribute trivially on that one element (mirrors the earlier change
  *      "single-semantic-element block IS the wrapper" convention — Spec 32).
  *      This is why sgs/heading, already the one block E12 evaluates today,
  *      keeps working unchanged: enum attr and candidate attr both resolve to
@@ -1367,7 +1367,7 @@ function checkBlockJsonDefaults( meta, blockJsonRaw, hasSelectorsTypography ) {
 		// candidate attribute that lands on the SAME `supports.sgs.elements` entry
 		// as the enum attribute (PART B).
 		//
-		// HISTORY (D649, kept for the record — do not re-attempt either superseded
+		// HISTORY (kept for the record — do not re-attempt either superseded
 		// shape below without re-reading this): the original guard required EVERY
 		// enum value to be a real theme.json element key. A heading-level enum
 		// legitimately offers a non-heading escape (`p`) so a decorative title can
@@ -1421,7 +1421,7 @@ function checkBlockJsonDefaults( meta, blockJsonRaw, hasSelectorsTypography ) {
 
 		// E13 — THEME-ELEMENT OVERRIDE GATE. Properties theme.json governs for
 		// every rendered element but which are UNIFORM across them, so E12's
-		// divergence test can never see them (D343 — see getThemeGovernedProps).
+		// divergence test can never see them (see getThemeGovernedProps).
 		const uniformGovernedProps = new Set(
 			[ ...getThemeGovernedProps( enumValues, elementPropertyValues ) ]
 				.filter( ( p ) => ! divergentProps.has( p ) )
@@ -1490,7 +1490,7 @@ function checkBlockJsonDefaults( meta, blockJsonRaw, hasSelectorsTypography ) {
 				} );
 			}
 
-			// E13 — same bug class, uniform-value half (D343).
+			// E13 — same bug class, uniform-value half.
 			for ( const property of matchedGoverned ) {
 				if ( ! isFlaggableLiteral( literalStr, property ) ) {
 					continue;

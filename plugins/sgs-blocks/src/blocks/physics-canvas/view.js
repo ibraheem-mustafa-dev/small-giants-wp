@@ -1,5 +1,5 @@
 /**
- * Tier G effect — the sgs/physics-canvas runtime. Spec 38 FR-38-27 / D447.
+ * Tier G effect — the sgs/physics-canvas runtime. Spec 38 FR-38-27.
  *
  * Upgrades a decorative arena's direct children into throwable, physics-
  * driven bodies: pick one up (Draggable), release it, and it keeps moving

@@ -3,7 +3,7 @@
 .sgs-hero {
 	position: relative;
 	display: flex;
-	/* No hardcoded align-items default (F3 drain, D293) — driven dynamically
+	/* No hardcoded align-items default (F3 drain) — driven dynamically
 	   by verticalAlignment via the block's own scoped .uid{align-items:…} rule
 	   (render.php), which always emits a value (default 'center' maps to
 	   'center', so an untouched instance stays visually identical). */
@@ -27,7 +27,7 @@
  * Negating a padding value nothing around the hero ever applied shifted the whole
  * section 24px off-screen on every device — proven live (`document.documentElement.
  * scrollWidth > clientWidth`) and matches this framework's own documented width
- * model (D725): top-level sections are bare, unpadded children of `<main>`,
+ * model: top-level sections are bare, unpadded children of `<main>`,
  * painting edge-to-edge by NOT being capped, not by escaping a padding that was
  * never there. The draft's own `.sgs-hero` CSS confirms this — it declares no
  * margin at all. `width:auto`/`max-width:none` stay: harmless, and they prevent
@@ -40,7 +40,7 @@ section.sgs-hero {
 /* Standard variant — text over background */
 .sgs-hero--standard {
 	flex-direction: column;
-	/* No hardcoded justify-content default (F3 drain, D293 — the same drain
+	/* No hardcoded justify-content default (F3 drain, the same drain
 	   align-items had on .sgs-hero above). In a flex column justify-content IS
 	   the vertical axis, so a literal `center` here held the section's vertical
 	   position and verticalAlignment could never move it. render.php always
@@ -82,7 +82,7 @@ section.sgs-hero {
  * provide a sensible default for blocks without those attributes set. */
 .sgs-hero--split {
 	display: grid;
-	/* NO hardcoded gap default (D228, 2026-07-06 de-dupe). The split column gap
+	/* NO hardcoded gap default (2026-07-06 de-dupe). The split column gap
 	   comes from the shared `gap`/`gapTablet`/`gapMobile` attrs (ContainerWrapper
 	   "Gap" control), rendered by render.php. Empty = 0 = columns flush, which is
 	   what the draft wants (it declares no gap on .sgs-hero). The old
@@ -119,7 +119,7 @@ section.sgs-hero {
  * hero interior, use the universal `contentWidth` wrapper attribute (rendered
  * by SGS_Container_Wrapper as the .sgs-container__inner cap; the legacy
  * per-hero contentMaxWidth* family was removed 2026-06-09). Removing the global
- * content-size default fixes F5 from hero-poc-qc-2026-05-04.md (~780px leak
+ * content-size default fixes F5 (~780px leak
  * from base SGS theme.json). */
 
 /* Eyebrow label (above headline). Style variations may override. */
@@ -167,7 +167,7 @@ section.sgs-hero {
 
 .sgs-hero--align-left .sgs-hero__content {
 	text-align: left;
-	/* D288 point D: `stretch` (not flex-start) so block children — headings, text,
+	/* point D: `stretch` (not flex-start) so block children — headings, text,
 	   and the CTA multi-button — fill the full content-column width. Left text
 	   alignment is handled by `text-align:left` above, so text is visually
 	   unchanged; only block children stop being shrink-wrapped to content-width.
@@ -194,8 +194,7 @@ section.sgs-hero {
  */
 
 /* Headline — line-height intentionally NOT set here so the active style
- * variation's elements.h1.typography.lineHeight wins (V3 fix from
- * hero-poc-qc-2026-05-04.md — hardcoded 1.1 was beating a 1.15 line-height by
+ * variation's elements.h1.typography.lineHeight wins (V3 fix — hardcoded 1.1 was beating a 1.15 line-height by
  * specificity). Per framework rule: typography defaults flow from theme.json,
  * not from block CSS. */
 .sgs-hero__headline {
@@ -263,7 +262,7 @@ section.sgs-hero {
 		font-size: clamp(1.75rem, 4vw, 2.5rem);
 	}
 
-	/* NO hardcoded split gap (D228, 2026-07-11). The draft's .sgs-hero declares
+	/* NO hardcoded split gap (2026-07-11). The draft's .sgs-hero declares
 	   no grid gap, so the split columns are flush (400/400 at 800px). The old
 	   `.sgs-hero--split { gap: var(--wp--preset--spacing--40) }` (16px) overrode
 	   that faithfully-absent value — it narrowed the content column by ~5px so

@@ -65,7 +65,7 @@ export function withInlineFillStroke( svgString ) {
  * @param {string}  [props.gradient]       Optional `iconColourGradient`-style CSS
  *                                         gradient function (`linear-gradient(...)`/`radial-gradient(...)`). SVG
  *                                         icons are STROKE-based, so a gradient can't ride `color`/`currentColor`
- *                                         the way a flat colour does (D636/D644) — when set, this mirrors the
+ *                                         the way a flat colour does — when set, this mirrors the
  *                                         frontend's `sgs_svg_stroke_gradient()` (`helpers-svg-gradient.php`) by
  *                                         injecting a real SVG `<linearGradient>`/`<radialGradient>` def and
  *                                         painting the icon's `stroke` with it, via `withSvgStrokeGradient()`

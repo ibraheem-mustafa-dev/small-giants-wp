@@ -108,7 +108,7 @@ if ( scriptConfig && Array.isArray( scriptConfig.plugins ) ) {
 }
 
 /* ==========================================================================
- * Tier G (GSAP) module wiring — Spec 38 §4.4 / D409.
+ * Tier G (GSAP) module wiring — Spec 38 §4.4.
  *
  * This block touches the MODULE config, which everything above deliberately
  * does not: `scriptConfig` above is selected as `output.module !== true`, so
@@ -164,7 +164,7 @@ if ( moduleConfig ) {
 		'gsap/MorphSVGPlugin': '@sgs/gsap-morphsvg',
 		'gsap/MotionPathPlugin': '@sgs/gsap-motionpath',
 		'gsap/ScrambleTextPlugin': '@sgs/gsap-scramble',
-		// Physics sandbox (FR-38-27 / D447) — the one named exception to
+		// Physics sandbox (FR-38-27) — the one named exception to
 		// FR-38-14's "physics are an easing flavour" rule.
 		'gsap/Physics2DPlugin': '@sgs/gsap-physics2d',
 		// Flip (FR-38-12, redirected 2026-08-20 to WooCommerce Product
@@ -192,7 +192,7 @@ if ( moduleConfig ) {
 		// instance and one reduced-motion listener for every block bundle.
 		// PHP registers it as the script module `@sgs/motion-state`.
 		'@sgs/motion-state': '@sgs/motion-state',
-		// Tier H Lottie player (D1151). The vendor shim bundles lottie-web's
+		// Tier H Lottie player. The vendor shim bundles lottie-web's
 		// light build; fx-lottie.js imports it by this id so no other module
 		// carries a second copy.
 		'@sgs/lottie-web': '@sgs/lottie-web',
@@ -253,12 +253,12 @@ if ( moduleConfig ) {
 					'gsap-morphsvg',
 					'gsap-motionpath',
 					'gsap-scrambletext',
-					// Physics sandbox (FR-38-27 / D447).
+					// Physics sandbox (FR-38-27).
 					'gsap-physics2d',
 					// Flip (FR-38-12, redirected 2026-08-20). Also shipped inside
 					// the installed gsap 3.15.0, free since the Webflow acquisition.
 					'gsap-flip',
-					// Tier H Lottie player (D1151): lottie-web's minified light build,
+					// Tier H Lottie player: lottie-web's minified light build,
 					// loaded by @sgs/fx-lottie with a dynamic import after its trigger.
 					'lottie-light',
 				].map( ( name ) => [
@@ -347,7 +347,7 @@ if ( moduleConfig ) {
 				'provider.js'
 			),
 			/*
-			 * Site-level smoothed scrolling (FR-38-18, D422). Lenis is
+			 * Site-level smoothed scrolling (FR-38-18). Lenis is
 			 * BUNDLED into this module rather than externalised like GSAP,
 			 * because the reason for the vendor-shim/externals dance does
 			 * not apply: GSAP is shared by many effect modules that must

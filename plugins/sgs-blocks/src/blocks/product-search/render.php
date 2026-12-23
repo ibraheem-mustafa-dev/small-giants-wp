@@ -611,8 +611,7 @@ if ( $sgs_ps_is_dialog_mode ) {
 
 // -------------------------------------------------------------------------
 // Scrim (Wave 3C U-2, family M-14) — the see-through layer dimming the page
-// behind the open dialog. Design: includes/helpers-scrim.php,
-// .claude/reports/2026-09-24-u2-scrim-design.md (Addendum A). The open
+// behind the open dialog. Design: includes/helpers-scrim.php. The open
 // selector MUST be `:modal`, never `[open]` — this render.php always emits
 // a literal `open` attribute for the no-JS fallback (above), which `[open]`
 // would match even while the dialog is a non-modal inline fallback with no

@@ -384,7 +384,7 @@ function sgs_svg_kses_allowed_tags(): array {
 		 * blind probe. Result: the sanitised <a> never gains a live href
 		 * (SMIL cannot write one onto an attribute the element was never
 		 * given), and clicking it does not run the payload. Bypass BLOCKED,
-		 * control FIRED. Full run: reports/visual-diff/smil-bypass-2026-09-01.md.
+		 * control FIRED.
 		 *
 		 * RESIDUAL, recorded rather than implied: <use>, <image>, <textPath>
 		 * and the gradient elements still carry href/xlink:href, so the same

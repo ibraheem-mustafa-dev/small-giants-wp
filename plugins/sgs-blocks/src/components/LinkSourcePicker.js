@@ -136,7 +136,7 @@ export default function LinkSourcePicker( {
 		offered.includes( o.value )
 	);
 
-	// Up to 14 choices, so a searchable combobox (D812: more than 10 options). The typed URL is
+	// Up to 14 choices, so a searchable combobox (more than 10 options). The typed URL is
 	// listed as 'url' because the combobox treats an empty value as "nothing chosen".
 	const options = [
 		{ value: 'url', label: __( 'Typed URL', 'sgs-blocks' ) },

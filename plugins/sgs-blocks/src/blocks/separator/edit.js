@@ -162,7 +162,7 @@ export default function Edit( { attributes, setAttributes } ) {
 		lineDecls.borderBottomStyle = lineStyle;
 		lineDecls.borderBottomWidth = previewThickness;
 		if ( lineGradient ) {
-			// One complete CSS gradient string since D643 — the stops already
+			// One complete CSS gradient string since the stops already
 			// carry their own var(--wp--preset--color--x) form, so there is no
 			// per-stop token resolution left to do in the preview.
 			lineDecls.borderImage = `${ lineGradient } 1`;
@@ -232,7 +232,7 @@ export default function Edit( { attributes, setAttributes } ) {
 
 	return (
 		<>
-			{ /* D618/D609 — grouped, SGS-owned colour panel, rendered FIRST so it
+			{ /* grouped, SGS-owned colour panel, rendered FIRST so it
 			   sits at the top of the inspector (Styles tab). Replaces the
 			   "Colour" DesignTokenPicker in the "Line" ToolsPanel and the
 			   "Icon colour"/"Text colour" DesignTokenPicker in the "Content"
@@ -364,7 +364,7 @@ export default function Edit( { attributes, setAttributes } ) {
 								__next40pxDefaultSize
 							/>
 							{ /* Icon colour moved to the top-level SgsColourPanel
-							   (D618/D621) — "Content colour" row. */ }
+ — "Content colour" row. */ }
 						</>
 					) }
 
@@ -380,7 +380,7 @@ export default function Edit( { attributes, setAttributes } ) {
 								placeholder={ __( 'OR', 'sgs-blocks' ) }
 							/>
 							{ /* Text colour moved to the top-level SgsColourPanel
-							   (D618/D621) — "Content colour" row. */ }
+ — "Content colour" row. */ }
 							<TypographyControls
 								fontSizePresets
 								showFontFamily
@@ -494,7 +494,7 @@ export default function Edit( { attributes, setAttributes } ) {
 					</ToolsPanelItem>
 
 					{ /* Line colour moved to the top-level SgsColourPanel
-					   (D618/D621) — "Line colour" row. */ }
+ — "Line colour" row. */ }
 
 					<ToolsPanelItem
 						label={ __( 'Opacity (%)', 'sgs-blocks' ) }

@@ -1,14 +1,14 @@
 /**
- * THE grouped colour panel — D609's "missing half" (amended 2026-08-13,
+ * THE grouped colour panel "missing half" (amended 2026-08-13,
  * corrected 2026-08-14 per Bean's direct challenge — see below).
  *
- * D609's first ruling only captured the ROW SHAPE (§1 field 9a-c: swatch-left
+ * An earlier change's first ruling only captured the ROW SHAPE (§1 field 9a-c: swatch-left
  * row, states in a popover, never optional). Built to that ruling alone, the
  * result was individual `DesignTokenPicker` rows scattered inline inside each
  * element's OWN `PanelBody` (Icon, Background, …) — Bean rejected it on sight:
  * "those icon colour controls in the icon panel are ugly. Defo doesn't look
  * like the native setup. And, the colour setup is supposed to replace the
- * native setup at the top of the styles panel." (`decisions.md` D609 amendment.)
+ * native setup at the top of the styles panel."
  *
  * ⚠ CORRECTED 2026-08-14 — the FIRST fix mounted into WordPress's own
  * `group="color"` InspectorControls slot (the same slot native's own "Color"
@@ -18,7 +18,7 @@
  * settings" — i.e. reuse the ROW PATTERN (`DesignTokenPicker` + `states`),
  * do NOT mount into native's own slot. Sharing that slot meant WP's own
  * native Text/Background swatches rendered alongside this panel's rows in
- * the SAME native "Color" ToolsPanel — exactly the confusion D609's
+ * the SAME native "Color" ToolsPanel — exactly the confusion an earlier change's
  * amendment was written to remove, just relocated rather than fixed.
  *
  * This component is a fully SGS-OWNED panel, wrapped in its own `PanelBody`
@@ -27,16 +27,16 @@
  * `<InspectorControls>` block in their `edit()` return, since WordPress
  * concatenates same-group Fills in mount order.
  *
- * ⚠ SUPERSEDED 2026-09-07 — D622 is STALE and no longer the ruling. D622
+ * ⚠ SUPERSEDED 2026-09-07 — an earlier change is STALE and no longer the ruling. An earlier change
  * (Spec 35 PART O §1 field 4b, 2026-08-15) said colour placement follows the
- * SAME D533/D537 resolver as every other property family — an element-scoped
+ * SAME resolver as every other property family — an element-scoped
  * colour belongs in ITS OWN element's TIER 1 panel, only a colour NO element
  * claims falling to a shared property-family panel. That ruling predates the
  * current gradient-colour helper set (`fillRow`/`textRow`, the
  * `gradientCapable` row shape, `sgs_resolve_text_colour_or_gradient()` and
  * friends) built afterwards specifically to let every fill/text/link colour
  * live in ONE shared panel without losing gradient/hover capability per row —
- * D622's per-element split stopped matching the tooling built to serve it.
+ * An earlier change's per-element split stopped matching the tooling built to serve it.
  *
  * **THE CURRENT RULE (Bean-confirmed 2026-09-07): every fill/text/link
  * colour on a block lives in THIS shared panel.** The only exemptions are
@@ -50,12 +50,12 @@
  * here. Do not re-add "element-scoped colour belongs in its own TIER 1
  * panel" placement language without a fresh decision superseding this one.
  *
- * ⚠ TAB: `group="styles"` (D621, 2026-08-15) — Bean corrected D618's
+ * ⚠ TAB: `group="styles"` (2026-08-15) — Bean corrected an earlier change's
  * original placement (default/Settings group): "the background panel which
  * has media uploads belongs in styles" — Styles holds root CSS and visuals,
  * and this framework never uses native colour supports (only their look),
- * so D618's "reserve Styles for genuine native supports" premise was wrong.
- * D621 governs WHICH TAB only; D622 (above) governs WHICH PANEL — the two
+ * so an earlier change's "reserve Styles for genuine native supports" premise was wrong.
+ * governs WHICH TAB only; an earlier change (above) governs WHICH PANEL — the two
  * are separate rulings, not one settled together.
  *
  * `supports.color` STAYS declared (the `scripts/audit-block-uniformity.py`
@@ -68,7 +68,7 @@
  * flag change; this component makes no assumption about it.
  *
  * One row per pickable colour setting on the block — each row is exactly the
- * D609 shape (`DesignTokenPicker` with a `states` array), so 9a-c hold
+ * shape (`DesignTokenPicker` with a `states` array), so 9a-c hold
  * automatically for every consumer. A row is never hidden behind a "+" menu
  * (9c) — an entry that doesn't apply (e.g. a background colour when no
  * background shape is selected) is omitted from the `rows` array by the
@@ -80,7 +80,7 @@
  *                            `states` prop shape. Falsy entries are dropped,
  *                            so a caller can inline a condition
  *                            (`shape !== 'none' && { … }`) directly in the
- *                            array literal. `gradientCapable: true` (D636
+ *                            array literal. `gradientCapable: true` (an earlier change
  *                            Task 1b "text" builder) renders the row with
  *                            `GradientCapableColourControl` instead of
  *                            `DesignTokenPicker` — same swatch/popover/tabs

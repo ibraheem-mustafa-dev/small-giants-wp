@@ -1,7 +1,7 @@
 /**
  * Tier G vendor module — GSAP Draggable plugin.
  *
- * Spec 38 §4.4 (D409) / FR-38-13. Built as a standalone ES module and
+ * Spec 38 §4.4 / FR-38-13. Built as a standalone ES module and
  * registered in PHP as `@sgs/gsap-draggable`, so it loads ONLY on pages
  * carrying a block that opted into the drag roster.
  *

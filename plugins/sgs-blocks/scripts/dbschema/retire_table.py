@@ -4,12 +4,12 @@
 WHY THIS EXISTS
 ---------------
 Retiring a table is now a RECURRING operation, not a one-off — `variations`
-(D469) was the first, `_meta_schema_version` and `block_styles` (D472) the next
+ was the first, `_meta_schema_version` and `block_styles` the next
 two — and each one so far was executed by hand. Hand-executed destructive DB
 work is precisely where an irreplaceable, gitignored artefact gets lost: the
 knowledge base has no second copy, so an unarchived `DROP TABLE` is permanent.
 
-This turns the D469 procedure into a repeatable one with the same archive shape,
+This turns the procedure into a repeatable one with the same archive shape,
 so every retirement is reversible in the same way and a future reader finds one
 format rather than three ad-hoc ones.
 

@@ -33,7 +33,7 @@ const EXCLUDED_JSX_CONTAINERS = new Set( [ 'InspectorControls', 'BlockControls' 
  *
  * It does not. 65 of the 84 blocks mount this component, and a measured
  * differential put the resulting blind spot at ~130-160 genuinely missed
- * findings. Evidence: `reports/2026-08-26-check-a-E3-blindspot.md` (root cause
+ * findings (root cause
  * 1) and `-minor-signals.md` (the same mechanism defeating the E5 signal).
  *
  * ⛔ THE PREDICATE IS DELIBERATELY STRICT, AND MUST STAY STRICT.

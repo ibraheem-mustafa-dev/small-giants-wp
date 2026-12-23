@@ -148,7 +148,7 @@ if ( '' !== $tab_indicator_thickness ) {
 	$css_vars[] = '--sgs-tab-indicator-thickness:' . $tab_indicator_thickness;
 }
 
-// D636 border-colour gradient rollout — resting/active tab indicator + panel
+// border-colour gradient rollout — resting/active tab indicator + panel
 // border. tabIndicatorColour/tabActiveIndicatorColour resolve to css:border-
 // color in the DB (the box-shadow underline is this block's visual technique
 // for border-colour), so they take the same masked ::before ring mechanism
@@ -159,7 +159,7 @@ if ( '' !== $tab_indicator_thickness ) {
 // resolves to css:color in the DB (a genuine text row, not border), so it takes
 // the text-colour/gradient primitive rather than the masked-ring border
 // mechanism above. Resting state only (`:not([aria-selected='true'])`) — mirrors
-// the D636 indicator scoping so this override never clobbers the ALREADY-
+// the indicator scoping so this override never clobbers the ALREADY-
 // selected tab, which stays governed by tabActiveTextColour (untouched here).
 $tab_text_effective = sgs_resolve_text_colour_or_gradient( $attributes['tabTextColour'] ?? '', $attributes['tabTextColourGradient'] ?? '' );
 $tab_text_decl      = sgs_text_colour_decl( $tab_text_effective );
@@ -238,7 +238,7 @@ if ( ! empty( $tabs_style_engine_args ) ) {
 	}
 }
 
-// D636 border-colour gradient rollout — masked ::before ring per state.
+// border-colour gradient rollout — masked ::before ring per state.
 // Resting/active are distinct static selectors (aria-selected), never a CSS
 // `:hover`, so hover_paint stays null on every call here. The ring thickness
 // follows tabIndicatorThickness so a client who

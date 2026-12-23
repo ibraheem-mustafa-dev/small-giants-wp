@@ -136,7 +136,7 @@ const PRIVATE_ATTRS = {
 		default: '',
 		description:
 			'CSS gradient string painting the border with a masked ring instead of a flat colour ' +
-			'(D636 border-gradient rollout). Non-empty wins over borderColour.',
+			'(border-gradient rollout). Non-empty wins over borderColour.',
 	},
 };
 
@@ -160,7 +160,7 @@ const RADIUS_ATTRS = {
 
 // ─── Small IO helpers. Line endings are preserved deliberately: reading with a
 // normalising reader and writing back LF turns a rename into a whole-file diff
-// and silently loses bytes (proven on post 2849, D881 defect 4). ─────────────
+// and silently loses bytes (proven on post 2849, defect 4). ─────────────
 function readFile( p ) {
 	return fs.readFileSync( p, 'utf8' );
 }
@@ -281,7 +281,7 @@ function splitAuthoredBorder( border ) {
  * SGS resolver understands. Measured with the real helper (php
  * sgs_colour_value): storing the token verbatim yields
  * `var(--wp--preset--color--varpresetcolorborder)` -- the slug sanitiser eats
- * the punctuation and the browser drops the rule (D881 defect 3). Storing the
+ * the punctuation and the browser drops the rule (defect 3). Storing the
  * BARE SLUG yields `var(--wp--preset--color--border)`, which is byte-identical
  * to what WP's own style engine emits for the token. So: strip the prefix.
  *
@@ -295,7 +295,7 @@ function patternColourToAttr( value ) {
 }
 
 /**
- * D683 blind spot: check-dead-pattern-attrs.py asks whether the support KEY is
+ * blind spot: check-dead-pattern-attrs.py asks whether the support KEY is
  * declared, not whether its SUB-FLAGS are on. So it cannot tell you that a theme
  * pattern authors a border WIDTH on a block whose width flag you are about to
  * remove. Scan the authored markup for a border on this block.
@@ -510,7 +510,7 @@ function planPatternBorderMigration( split ) {
 				`colour token "${ distinctColours[ 0 ] }" stored as bare slug "${ stored }" — ` +
 					'sgs_colour_value() sanitises punctuation out of a slug, so storing the raw ' +
 					'`var:preset|color|…` token would emit ' +
-					'var(--wp--preset--color--varpresetcolorborder) and paint nothing (D881 defect 3)'
+					'var(--wp--preset--color--varpresetcolorborder) and paint nothing (defect 3)'
 			);
 		}
 	}
@@ -850,8 +850,8 @@ function findAnchors( php ) {
 // string, default '', non-empty wins over the flat colour, bound to the wrapper
 // element's `css:border-color-gradient` and painted with sgs_border_gradient_css()
 // on the same root selector.
-//   · hero/block.json:447-451  + hero/render.php:189, 906-917   (D701)
-//   · info-box/block.json:203-207 + info-box/render.php:86, 414-417 (D636)
+//   · hero/block.json:447-451  + hero/render.php:189, 906-917
+//   · info-box/block.json:203-207 + info-box/render.php:86, 414-417
 //
 // Blindly overwriting would clobber a richer declaration; blindly refusing
 // declines a migration that is already three-quarters done. The correct move is
@@ -1145,7 +1145,7 @@ function classify( slug ) {
 	// Authored native border in pattern/template markup. Everything that
 	// reaches here is migrated ALONGSIDE the block, in the same atomic write:
 	// writing the private attrs into markup BEFORE block.json declares them
-	// would have WordPress silently discard every one of them (D338).
+	// would have WordPress silently discard every one of them.
 	//
 	// ⚠ KNOWN GAP (documented in the file header): radius is now ALSO part of
 	// Shape B, but `splitAuthoredBorder`'s SHAPE_B_LEGS is unchanged -- an
@@ -1383,7 +1383,7 @@ if ( 'none' !== $border_style ) {
 		${ append( `sgs_border_gradient_css( $${ rootVar }, $border_colour_gradient, null, '' !== $border_width_top ? $border_width_top : '1px' )` ) }
 	} elseif ( '' !== $border_colour ) {
 		// sgs_colour_value() resolves a palette SLUG; a bare slug is invalid CSS
-		// the browser drops (D881 defect 3).
+		// the browser drops (defect 3).
 		${ append( `$${ rootVar } . '{border-color:' . sgs_colour_value( $border_colour ) . ';}'` ) }
 	}
 }
@@ -1393,7 +1393,7 @@ if ( 'none' !== $border_style ) {
 // proven live; base now goes through the identical call instead of WP's
 // native serialisation. Tiers come from the SHARED sgs_border_radius_tiers()
 // helper (2026-09-07) -- never from $attributes['borderRadiusTablet'|'Mobile'],
-// which no block declares any more, so WP discards them (D338) and the emitted
+// which no block declares any more, so WP discards them and the emitted
 // stanza was dead on arrival. The style-engine result is an intermediate PHP value ($out
 // array), never appended raw -- only its ['css'] string goes through the
 // detected sink (\`.=\` for a string accumulator, \`[] =\` for an array one). ──
@@ -1450,7 +1450,7 @@ function stripNativeBorderReads( php ) {
 	let dropping = false;
 	for ( const line of lines ) {
 		// A COMMENT that merely NAMES the native border path is prose, not a read.
-		// Measured on sgs/hero: its D701 comment block spells out
+		// Measured on sgs/hero: its comment block spells out
 		// `$attributes['style']['border']['color']` to explain what the gradient
 		// overrides. Without this guard the stripper fired on that comment and,
 		// because no comment line ends in `;`, kept dropping until it reached the
@@ -2479,7 +2479,7 @@ function fix( apply, only ) {
 			fs.writeFileSync( phpPath, newPhp );
 			fs.writeFileSync( editPath, newEdit );
 			// Same atomic batch as block.json ON PURPOSE. WordPress SILENTLY
-			// DISCARDS an attribute the block.json does not declare (D338), so a
+			// DISCARDS an attribute the block.json does not declare, so a
 			// pattern rewritten before its block declares borderWidth/Style/Colour
 			// loses the value outright — the exact failure this refusal exists to
 			// prevent.
@@ -2798,7 +2798,7 @@ function runSelfTest() {
 	ok( /\$my_css \.=/.test( em ), 'emission must append to the detected accumulator' );
 	ok( /\$root_sel/.test( em ), 'emission must scope to the detected root selector' );
 	ok( /sgs_colour_value\(/.test( em ),
-		'emission must resolve a palette SLUG (a bare slug is invalid CSS — D881 defect 3)' );
+		'emission must resolve a palette SLUG (a bare slug is invalid CSS — defect 3)' );
 	ok( /border-color:/.test( em ),
 		'emission must set border-color DIRECTLY for a flat colour' );
 	// NEGATIVE CONTROL — the defect this codemod exists to avoid cloning.
@@ -2825,7 +2825,7 @@ function runSelfTest() {
 	// $attributes['borderRadius'] plus the borderRadiusTablet/Mobile siblings —
 	// and so REQUIRED the codemod to emit a stanza that was dead on arrival: no
 	// block declares those siblings any more, and WP discards undeclared
-	// attributes (D338). Asserting the helper instead.
+	// attributes. Asserting the helper instead.
 	ok( /\$radius_tiers\s*=\s*sgs_border_radius_tiers\( \$attributes \)/.test( em ),
 		'emission must resolve radius through the shared sgs_border_radius_tiers() helper' );
 	ok( /\$radius_tiers\['base'\]/.test( em ),
@@ -2837,7 +2837,7 @@ function runSelfTest() {
 	// never fire (96 gate findings of pure noise before 2026-09-07).
 	ok( ! /\$attributes\['borderRadiusTablet'\]/.test( emCode ) && ! /\$attributes\['borderRadiusMobile'\]/.test( emCode ),
 		'emission NEGATIVE CONTROL: must NOT read the undeclared borderRadiusTablet/Mobile ' +
-			'siblings — WP discards them (D338), so the stanza would be dead on arrival' );
+			'siblings — WP discards them, so the stanza would be dead on arrival' );
 	ok( /wp_style_engine_get_styles\(/.test( em ),
 		'emission must route radius through wp_style_engine_get_styles() (the proven live mechanism)' );
 	ok( /@media\(max-width:1023px\)/.test( em ) && /@media\(max-width:767px\)/.test( em ),
@@ -2928,7 +2928,7 @@ function runSelfTest() {
 	// semantic (wrapper-bound, painted on the root selector).
 	const compatBj = {
 		attributes: {
-			borderColourGradient: { type: 'string', default: '', description: 'D701 resting ring.' },
+			borderColourGradient: { type: 'string', default: '', description: 'resting ring.' },
 		},
 		supports: {
 			sgs: {
@@ -2943,7 +2943,7 @@ function runSelfTest() {
 	};
 	const compatPhp = [
 		"$root_sel = '.x';",
-		"// D701 — resting border gradient.",
+		"// resting border gradient.",
 		"$border_colour_gradient = sgs_css_gradient_value( $attributes['borderColourGradient'] ?? '' );",
 		"// paints the ring",
 		"if ( '' !== $border_colour_gradient ) {",
@@ -3020,12 +3020,12 @@ function runSelfTest() {
 			} } } },
 		},
 		attributes: {
-			borderColourGradient: { type: 'string', default: '', description: 'KEEP ME (D701).' },
+			borderColourGradient: { type: 'string', default: '', description: 'KEEP ME.' },
 		},
 	}, null, '\t' );
 	const adoptOutRaw = transformBlockJson( adoptSrcBj, [ 'borderColourGradient' ] );
 	const adoptOut = JSON.parse( adoptOutRaw );
-	ok( adoptOut.attributes.borderColourGradient.description === 'KEEP ME (D701).',
+	ok( adoptOut.attributes.borderColourGradient.description === 'KEEP ME.',
 		'adopt: an adopted attribute must keep its ORIGINAL declaration verbatim, not be overwritten ' +
 			'with the generic PRIVATE_ATTRS text' );
 	ok( ( adoptOutRaw.match( /"borderColourGradient"\s*:/g ) || [] ).length === 1,
@@ -3037,7 +3037,7 @@ function runSelfTest() {
 	// NEGATIVE CONTROL — with NO adopt list the attribute IS overwritten. This
 	// proves the adopt branch is load-bearing rather than vacuously always-on.
 	const noAdoptOut = JSON.parse( transformBlockJson( adoptSrcBj, [] ) );
-	ok( noAdoptOut.attributes.borderColourGradient.description !== 'KEEP ME (D701).',
+	ok( noAdoptOut.attributes.borderColourGradient.description !== 'KEEP ME.',
 		'adopt NEGATIVE CONTROL: without an adopt list the attr IS replaced — the branch is real' );
 
 	// 9. transformRenderPhp must excise the superseded emission (exactly ONE painter).
@@ -3116,7 +3116,7 @@ function runSelfTest() {
 	const trapOut = stripNativeBorderReads( commentTrap );
 	ok( /\$border_colour_gradient = sgs_css_gradient_value/.test( trapOut.text ),
 		'strip NEGATIVE CONTROL: a COMMENT naming the native border path must NOT start a drop — ' +
-			'it ate sgs/hero\'s live D701 assignment four lines later' );
+			'it ate sgs/hero\'s live assignment four lines later' );
 	// ...and prove the comment guard has not disabled the stripper entirely.
 	ok( stripNativeBorderReads(
 		"$border_args['color'] = $attributes['style']['border']['color'];" ).removed === 1,

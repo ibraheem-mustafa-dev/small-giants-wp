@@ -1,6 +1,6 @@
 """Migration: correct sgs/product-card.backgroundColourGradient's css_property
 from the synthetic, unreachable 'background-color-gradient' to the real CSS
-longhand 'background-image' (Task 1b, D873 follow-up).
+longhand 'background-image' (Task 1b, follow-up).
 
 Root cause (verified live against sgs-framework.db, not inferred): the ONLY
 `property_suffixes` row for the Gradient-suffix family is

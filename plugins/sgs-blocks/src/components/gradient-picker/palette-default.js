@@ -10,7 +10,7 @@
  * Stops are emitted as `var(--wp--preset--color--<slug>)`, matching the shape
  * `getGradientAstWithControlPoints()` already writes for palette-linked stops
  * (`utils.js`) — so a later brand-colour change re-colours the gradient, the
- * same way every other SGS colour row behaves (D618/D619).
+ * same way every other SGS colour row behaves.
  *
  * This is a SEED, not a stored value: `hasGradient` stays false until the
  * operator actually touches the bar, exactly as in core. Nothing is written to

@@ -281,7 +281,7 @@ class LeanSeedSizeTest extends TestCase {
 	}
 
 	/**
-	 * Test: baseline 22408 bytes (from commit D161 measurement).
+	 * Test: baseline 22408 bytes (from commit measurement).
 	 *
 	 * This test documents the known baseline (22408 bytes) so we can track
 	 * growth over time. It passes as long as the lean-seed doesn't exceed
@@ -298,7 +298,7 @@ class LeanSeedSizeTest extends TestCase {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- size measurement only; wp_json_encode adds no size difference.
 		$json_encoded   = json_encode( $seed_context );
 		$size_bytes     = strlen( $json_encoded );
-		$baseline_bytes = 22408; // Documented baseline from D161.
+		$baseline_bytes = 22408; // Documented baseline.
 		$cap_bytes      = 24576;
 		$growth_bytes   = $size_bytes - $baseline_bytes;
 		$headroom_bytes = $cap_bytes - $size_bytes;

@@ -6,7 +6,7 @@
  * Contract + mechanism: Spec 32. Enforced by scripts/audit-inline-styling.js
  * --check. Star fill/size/gap are SVG/markup attributes (width/height/fill
  * on <svg>), not CSS `style=` declarations, so they are left untouched —
- * content-KIND composite, block-private (D294).
+ * content-KIND composite, block-private.
  *
  * @var array    $attributes Block attributes.
  * @var string   $content    Inner block content.
@@ -77,7 +77,7 @@ if ( $is_tp_flat && 'accent' === $star_colour_slug ) {
 	// Trustpilot brand green is the flat preset's DEFAULT, not an override. Before
 	// this guard the assignment was unconditional and silently discarded the client's
 	// choice: the control existed, they picked a colour, and nothing happened — the
-	// dead-control defect (D751). A hardcoded value that overrides a faithfully-set
+	// dead-control defect. A hardcoded value that overrides a faithfully-set
 	// attribute is a cheat to gate, not a constant to preserve (CLAUDE.md 2026-06-16).
 	//
 	// Gated on the DECLARED DEFAULT, not on isset(): WP_Block_Type::
@@ -171,7 +171,7 @@ if ( $border['mobile'] ) {
 	$scoped_css[] = sgs_emit_tier_decls( $root_sel, array( 'mobile' => $border['mobile'] ) );
 }
 
-// --- Star/empty-star fill gradient (D636/D644 rollout) — reuses the shared
+// --- Star/empty-star fill gradient (rollout) — reuses the shared
 // SVG stroke-gradient primitive, targeting `fill` since these are fill-based
 // SVG shapes, not stroke-based icon glyphs. Each full/empty star is its own
 // separate <svg> (no shared class from the browser's point of view until we

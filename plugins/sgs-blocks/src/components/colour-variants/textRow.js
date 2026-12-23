@@ -133,7 +133,7 @@ export default function textRow( {
 	}
 
 	// Literal entries, never generated — rule 31 resolves the state count STATICALLY
-	// (D738). describeRow() in core/golden.js mirrors this exact shape; if the states
+	//. describeRow() in core/golden.js mirrors this exact shape; if the states
 	// logic here changes, that must change in the same commit or the census misreports.
 	const normal = {
 		key: 'normal',

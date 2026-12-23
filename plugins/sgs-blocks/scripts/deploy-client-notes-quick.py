@@ -15,8 +15,7 @@ of design work — and that file is shared, live infrastructure two other
 sessions were mid-deploy through when this was written (2026-09-27). Bean's
 decision: ship this plugin today with a minimal script that reuses
 build-deploy.py's tar/scp/ssh helpers by import, and treat the properly
-engineered build-deploy.py integration as its own follow-up (tracked in
-`.claude/plans/2026-09-26-unified-email-plan.md` row 5b).
+engineered build-deploy.py integration as its own follow-up.
 
 WHAT THIS DOES NOT DO, compared to build-deploy.py:
   - No dirty-working-tree gate (refuses nothing; check `git status` yourself

@@ -17,7 +17,7 @@
 // contributed to the OLD `--check` exit code. This port registers as
 // `mode: "advisory"` in rules.json, not `"gate"` — matching current
 // enforcement exactly, and NOT newly gating 15 blocks that were never gated
-// before. The architecture doc (02-scanner-architecture.md §5, item 3 row)
+// before. The scanner architecture
 // names `check-simple-surface-cap.js`'s ToolsPanel row-counter as a
 // STRICTLY BETTER implementation of this same checklist item ("advisory
 // until re-baselined on the better counter, then gate") — that detector is

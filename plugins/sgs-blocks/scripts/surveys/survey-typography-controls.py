@@ -92,7 +92,7 @@ scanned separately (informational only, no DB denominator) per the same
 EXTENSION SURFACE axis documented in survey-colour-controls.py and the
 governing spec's council finding S1.
 
-KNOWN LIMITATION (repeater items): the D523 repeater-item guard (a control
+KNOWN LIMITATION (repeater items): the repeater-item guard (a control
 inside a `.map()` over the attribute's OWN value is a per-item control, not
 the array attribute's) is not implemented here. Typography attrs surveyed
 are scalar per-element attrs, not array attrs, so exposure is believed low

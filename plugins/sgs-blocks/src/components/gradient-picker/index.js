@@ -11,12 +11,12 @@
  * place of `@wordpress/components`' `GradientPicker` — no other call site
  * needs to change shape.
  *
- * The ONE divergence from core (Task 3, D636, 2026-08-16): each colour
+ * The ONE divergence from core (Task 3, 2026-08-16): each colour
  * stop's popover offers the SGS theme palette (forked `ColorPalette`)
  * above the raw colour picker — see `gradient-bar/control-points.js`.
  * Picking a swatch stores that stop as `var(--wp--preset--color--<slug>)`,
  * so a brand-palette change re-colours the gradient, matching every other
- * SGS colour row (D618/D619). Everything else — the bar itself, drag/
+ * SGS colour row. Everything else — the bar itself, drag/
  * keyboard positioning, linear/radial type switch, angle picker — is
  * behaviour-identical to core.
  */

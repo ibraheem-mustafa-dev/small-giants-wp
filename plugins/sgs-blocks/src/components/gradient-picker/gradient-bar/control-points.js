@@ -2,13 +2,13 @@
  * SGS fork of WordPress core's `gradient-bar/control-points.tsx`, forked
  * at commit 28c0dedc4eaf001a24237a1fbba4b0887698b000 (WP 7.0.4).
  *
- * ONE deliberate divergence from core (Task 3, 2026-08-16, D636): each
+ * ONE deliberate divergence from core (Task 3, 2026-08-16): each
  * stop's popover mounts the SGS forked `ColorPalette`
  * (`../../colour-picker`) ABOVE the raw colour picker, instead of a bare
  * `ColorPicker` alone. Picking a theme swatch stores the stop as
  * `var(--wp--preset--color--<slug>)` (via `token` on the control point —
  * see `utils.js`'s `updateControlPointColor`); a brand-palette change then
- * re-colours the stop, same as every other SGS colour row (D618/D619).
+ * re-colours the stop, same as every other SGS colour row.
  * Everything else in this file is behaviour-identical to core — the
  * drag/keyboard positioning, the insert-point flow, the remove-point flow.
  */

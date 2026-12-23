@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Capture the Phase-1 Group-5 seed tables from a LIVE database into data files.
 
-Phase 1 (parent plan `.claude/plans/2026-08-01-db-derivation-and-converter-cleanup.md`).
+Phase 1.
 
 WHY THIS EXISTS
 ---------------

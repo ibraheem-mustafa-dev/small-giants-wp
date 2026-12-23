@@ -175,7 +175,7 @@ function readBlock( slug, rosterEntry ) {
 			? sgsSupports.hideExtensions
 			: [],
 		// hide-extensions.js: `supports?.sgs?.enabledExtensions` array of slugs
-		// (ALLOWLIST — D551, Phase 2.1: blockLink only, attached ONLY
+		// (ALLOWLIST, Phase 2.1: blockLink only, attached ONLY
 		// when listed).
 		enabledExtensions: Array.isArray( sgsSupports.enabledExtensions )
 			? sgsSupports.enabledExtensions
@@ -226,7 +226,7 @@ const EXTENSIONS = [
 		panel: 'Block Link',
 		attrs: [ 'sgsBlockLink', 'sgsBlockLinkTarget' ],
 		hideSlug: 'blockLink',
-		// D551 (Phase 2.1): OPT-IN, not opt-out — opt-in.
+		// (Phase 2.1): OPT-IN, not opt-out — opt-in.
 		appliesTo: ( b ) => b.supportsClassName && b.enabledExtensions.includes( 'blockLink' ),
 		optIn: true,
 	},
@@ -773,7 +773,7 @@ const SELF_TEST_EXTENSION = EXTENSIONS.find( ( e ) => e.id === 'blockLink' );
 function runSelfTest() {
 	const cases = [
 		{
-			name: 'block does NOT opt in (default, D551) -> not-applicable (pass — this is the new default reality)',
+			name: 'block does NOT opt in (default) -> not-applicable (pass — this is the new default reality)',
 			block: makeFakeBlock( { ownCorpus: '' } ),
 			expectStatus: 'not-applicable',
 		},

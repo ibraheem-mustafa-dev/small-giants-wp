@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 No-inline detector — the worklist generator for the framework-wide inline-zero
-rollout (Spec 32 FR-32-4 as amended 2026-07-18 / D345; plan
-`.claude/plans/2026-07-17-phase-inline-zero-rollout.md`).
+rollout (Spec 32 FR-32-4 as amended 2026-07-18).
 
 Classifies every `sgs/*` block by HOW it emits per-instance CSS, so the rollout
 can split the roster into mechanical (CASE 1/2) vs judgment (CASE 3 / bespoke).
@@ -51,7 +50,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 BLOCKS_DIR = SCRIPT_DIR.parent.parent / "src" / "blocks"
 OUT_FILE = SCRIPT_DIR / "no-inline-worklist.json"
 
-# Blocks proven zero-inline — the reference implementations (D345 controls).
+# Blocks proven zero-inline — the reference implementations (controls).
 POSITIVE_CONTROLS = {"brand-strip", "quote"}
 
 # Default canary URLs (the live, authoritative signal).

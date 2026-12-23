@@ -509,7 +509,7 @@ def step_deploy_ownership(use_alias: bool, target_key: str, takeover: bool,
     err(f"[ownership] ABORT: the live target carries commit {sha[:8]} on {branch} "
         f"(deployed by {who} at {when}), which is NOT an ancestor of your HEAD.")
     err("[ownership] Deploying would DESTROY work that is live and not in this checkout. "
-        "This is the D576 failure, made visible instead of silent.")
+        "This is the failure, made visible instead of silent.")
     err("[ownership] Choose: `git pull --rebase` (or merge that work) and re-run, or "
         "re-run with --takeover if you genuinely intend to replace it.")
     return 1

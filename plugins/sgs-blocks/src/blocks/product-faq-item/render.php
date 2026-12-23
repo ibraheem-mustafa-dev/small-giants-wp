@@ -130,7 +130,7 @@ if ( $sgs_pfi_hover_is_gradient ) {
 	}
 }
 
-// D636 gap-closure — textColour gains a gradient-capable paint path
+// gap-closure — textColour gains a gradient-capable paint path
 // (sibling attribute, matches sgs/counter's labelColour/labelColourGradient).
 // Emitted as its own scoped rule rather than via wp_style_engine_get_styles'
 // color.text (which would write an invalid `color:` declaration for a

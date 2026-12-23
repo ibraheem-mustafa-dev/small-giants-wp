@@ -1,7 +1,7 @@
 <?php
 /**
  * The `nav-bar` migration mapper (Spec 38A §13.1, §13.2, FR-38A-51; build unit M4.6): the U-5 dropdown and mega panel
- * motion attributes on `sgs/nav-bar-menu` (`.claude/reports/2026-09-24-u5-motion-design.md`) to Entrance layers with
+ * motion attributes on `sgs/nav-bar-menu` to Entrance layers with
  * the `open` trigger.
  *
  * One bar setting drove every dropdown and mega panel it shows, and the mega panels are other posts, so the whole

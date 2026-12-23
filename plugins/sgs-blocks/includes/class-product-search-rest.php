@@ -7,9 +7,9 @@
  * leakage is the primary security invariant: this codebase shipped a
  * draft-product leak before (merchant feed); a repeat is unacceptable.
  *
- * D638 §6 (2026-08-16): price_html/on_sale/in_stock were deliberately added
+ * (2026-08-16): price_html/on_sale/in_stock were deliberately added
  * to the previously price-free response shape, sequenced BEFORE the
- * universal gradient rollout — see .claude/archive/decisions.md D638 for the design
+ * universal gradient rollout
  * council that ruled this in. Every other security invariant on this file
  * (visibility fail-closed, rate limiting, RESULT_CAP) is UNCHANGED.
  *
@@ -34,7 +34,6 @@
  *
  * @package SGS\Blocks
  * @since   1.15.0
- * @see     reports/FR-30-5-search-design.md — build contract
  */
 
 namespace SGS\Blocks;
@@ -427,7 +426,7 @@ final class Product_Search_REST {
 
 		// ── Step 8: Build fixed response ──────────────────────────────────────
 		// Response shape is FIXED: {id, title, permalink, thumbnail, price_html,
-		// on_sale, in_stock}. No other meta / variation data — ever (D638 §6
+		// on_sale, in_stock}. No other meta / variation data — ever (§6
 		// widened this shape from the prior price-free contract; every other
 		// field + the visibility/rate-limit chain above is unchanged).
 		// title is decoded + stripped so the client can render via textContent

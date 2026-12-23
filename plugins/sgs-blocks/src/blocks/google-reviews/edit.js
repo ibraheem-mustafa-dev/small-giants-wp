@@ -104,7 +104,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 			   the per-element panels below are the ones that were here before. */ }
 			<ColourPanel attributes={ attributes } setAttributes={ setAttributes } />
 
-			{ /* Spec 35 THE PLACEMENT RULE (D537) — the single mixed "Colour"
+			{ /* Spec 35 THE PLACEMENT RULE — the single mixed "Colour"
 			   panel is split per declared element: star fill -> "Star icon";
 			   arrow -> the shared button kit panel (CarouselControls); write-review
 			   text/fill+hover -> "Write-review button". Built directly with
@@ -284,9 +284,9 @@ export default function Edit( { attributes, setAttributes, name } ) {
 							  tablet:'columnsTablet', mobile:'columnsMobile'}`.
 							  Those siblings are no longer declared by
 							  block.json — WordPress silently discards them
-							  (D338), and a raw number written to `columns`
+, and a raw number written to `columns`
 							  itself coerces the object-typed attr to its
-							  default, dropping the whole setting (D563 bug
+							  default, dropping the whole setting (bug
 							  class).
 						*/ }
 						<ResponsiveOverride

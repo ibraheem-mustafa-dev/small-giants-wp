@@ -1,5 +1,5 @@
 /**
- * SGS motion — generative background boot module (Spec 38, D874 technique
+ * SGS motion — generative background boot module (Spec 38, technique
  * spec). Tier W, THIRD entry — v1.1 GEOMETRY BUILD.
  *
  * The `@sgs/fx-generative-background` script module the PHP motion registry
@@ -25,7 +25,7 @@
  *
  * ── WHY AN ALPHA-COMPOSITED ORGANIC FIELD, NOT A GRADIENT ──────────────────
  *
- * Measured directly against the reference's own palette texture (D941/D942):
+ * Measured directly against the reference's own palette texture:
  * it is not a 1D gradient stretched into a square — colour varies in BOTH
  * directions, its per-pixel "how much ink is here" coverage has real
  * variance (some areas read as genuine white page showing through, some as
@@ -220,7 +220,7 @@ function seedFromColours( stops ) {
  * A small bilinear-interpolated value-noise field, sampled lazily per pixel.
  * Used to warp blob edges so they read as organic/torn rather than smooth
  * circles — matching the reference texture's actual character (measured,
- * D941/D942), not a stylistic flourish.
+ *), not a stylistic flourish.
  *
  * @param {number}   width  Field width, px.
  * @param {number}   height Field height, px.
@@ -261,7 +261,7 @@ function makeValueNoise( width, height, cell, rng ) {
  * sRGB. Reproduces the reference palette texture's measured CATEGORY of
  * result — real coverage variance (white gaps, near-pure patches, blended
  * overlaps), never a 1D gradient — from our own maths, with no dependency
- * on any third-party asset (D941/D942).
+ * on any third-party asset.
  *
  * @param {number[][]} stops                   sRGB 0-1 colours, exactly 4.
  * @param {number}     width                   Image width, px.
@@ -270,7 +270,7 @@ function makeValueNoise( width, height, cell, rng ) {
  *                                             and parameterised (rather than left as inline literals) solely so
  *                                             `scripts/generative-background/verify-field-texture.mjs`'s negative
  *                                             control can re-run this SAME real generator against the exact
- *                                             overcorrected D946 config it was reverted from (`N_BLOBS = 26`,
+ *                                             overcorrected config it was reverted from (`N_BLOBS = 26`,
  *                                             `radius = (0.1 + rng()*0.12) * width`), rather than hand-rolling a
  *                                             second copy of the compositing maths. Every real caller (this file's
  *                                             own `attachStaticCanvas()` included) omits it and gets the shipped
@@ -354,7 +354,7 @@ export function buildFieldImageData(
 			// much ink is here" value, written to the canvas's own alpha
 			// channel below instead of a hardcoded opaque 255. Without this,
 			// every "white gap" pixel is baked as literal opaque white RGB,
-			// which renders wrong on a dark ground preset (D946/1a).
+			// which renders wrong on a dark ground preset.
 			let r = 1;
 			let g = 1;
 			let b = 1;

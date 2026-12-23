@@ -148,7 +148,7 @@ def _classify_esc_attr_core(
     # are wrong there:
     #   * alt         — a client AUTHORS alt text and edits it; it must
     #                    transfer from a draft.
-    #   * placeholder — D482 ruled explicitly "a placeholder is content" and
+    #   * placeholder — an earlier change ruled explicitly "a placeholder is content" and
     #                    reclassified 13 rows from 'behaviour' to content on
     #                    exactly that basis.
     # aria-label/title ARE functional accessible names, often DERIVED in
@@ -272,7 +272,7 @@ def classify_esc_attr(row: dict) -> str:
     # exactly `...role="img" aria-label="`, which the a11y-metadata rule matches
     # on sight. One row, two windows, opposite verdicts, resolved by ORDER
     # rather than by a stated rule — the same position-vs-rule trap as the
-    # `content_cats[0]` document-order tie-break (D490).
+    # `content_cats[0]` document-order tie-break.
     #
     # The tie-break is now STATED: structural placeholder resolution beats
     # textual proximity. The statement window remains the fallback for every

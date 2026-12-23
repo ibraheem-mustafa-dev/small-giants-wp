@@ -1,7 +1,7 @@
 /**
  * Tier G vendor module — GSAP ScrambleTextPlugin.
  *
- * Spec 38 §4.4 (D409) / FR-38-11. Registered in PHP as `@sgs/gsap-scramble`.
+ * Spec 38 §4.4 / FR-38-11. Registered in PHP as `@sgs/gsap-scramble`.
  *
  * Default OFF and shipped for a niche (tech/creative clients). Spec 38 §2 is
  * explicit that this is the one Tier G effect vanilla could *plausibly* reach —

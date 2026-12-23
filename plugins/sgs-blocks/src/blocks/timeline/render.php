@@ -9,8 +9,7 @@
  * NO-INLINE: this block emits zero inline style property declarations. Contract + mechanism: Spec 32. Enforced by scripts/audit-inline-styling.js --check. Block-private LEAF pattern (mirrors sgs/label/sgs/quote).
  * The `--sgs-connector-colour` / `--sgs-date-colour`
  * custom-property VALUES route to the scoped `.{uid}` rule like everything
- * else — inline `--var` is FORBIDDEN by the FR-32-4 amendment (2026-07-18,
- * D345).
+ * else — inline `--var` is FORBIDDEN by the FR-32-4 amendment (2026-07-18).
  *
  * BOX-GROUP (contract §B): `padding`/`margin` are WP-native
  * style.spacing.* objects (base) + SGS object tiers (paddingTablet/Mobile,
@@ -248,7 +247,7 @@ $style_shadow = isset( $attributes['style']['shadow'] ) ? (string) $attributes['
 
 // Entry-title typography (fontSize/lineHeight/fontWeight/fontStyle) is no
 // longer a WP-native `style.typography` skip-serialised object — migrated to
-// the shared `sgs_typography_css_rule()` helper (D971/D972 full-replacement
+// the shared `sgs_typography_css_rule()` helper (full-replacement
 // track), called against $title_sel below alongside the other scoped-CSS
 // assembly. letterSpacing/textTransform/textAlign had no shared-component
 // equivalent and are dropped as honest gaps (mirrors sgs/accordion).
@@ -501,7 +500,7 @@ if ( ! empty( $base_style_engine_args ) ) {
 
 // --- Typography — shared helper, routed to `.sgs-timeline__title` (matches
 // the pre-migration `selectors.typography` in block.json), not the root.
-// D971/D972 full-replacement track: fontSize/lineHeight/fontWeight/fontStyle
+// full-replacement track: fontSize/lineHeight/fontWeight/fontStyle
 // only — letterSpacing/textTransform/textAlign have no shared-component
 // equivalent and are dropped as honest gaps (mirrors sgs/accordion). ---
 $scoped_css[] = sgs_typography_css_rule( $attributes, 'title', $title_sel, '', false, false, sgs_object_attr_keys( $block ) );
@@ -714,7 +713,7 @@ if ( $row_stripes ) {
 		$wrapper_style_parts[] = '--sgs-timeline-stripe-b-hover-gradient:' . $resolved_stripe_b_hover_gradient;
 	}
 }
-// NO-INLINE (Spec 32 FR-32-4 as amended 2026-07-18 / D345): these are
+// NO-INLINE (Spec 32 FR-32-4 as amended 2026-07-18): these are
 // custom-property VALUES, and an inline `style="--sgs-…"` is FORBIDDEN on the
 // frontend just as much as an inline property declaration — FR-32-1's done-when
 // is "no `style` attribute at all", explicitly including a custom-property
@@ -1072,7 +1071,7 @@ $sgs_tl_loop_i     = 0;
 						// now renders in `.sgs-timeline__media-slot` above — opposite the
 						// content, on the date's side. Same `image` attribute, same stored
 						// data; only the position and the surrounding markup changed, so
-						// no migration and no deprecation (D270).
+						// no migration and no deprecation.
 						?>
 					</div>
 				</li>

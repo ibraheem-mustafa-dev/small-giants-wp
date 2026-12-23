@@ -1,8 +1,7 @@
 <?php
 /**
  * `sgs/nav-drawer-menu` — per-row markup pieces for
- * `sgs_nav_drawer_menu_render_items()` (Wave 3C U-6 + U-7, design note
- * `.claude/reports/2026-09-25-u6-u7-design.md`): the resolved row options,
+ * `sgs_nav_drawer_menu_render_items()` (Wave 3C U-6 + U-7): the resolved row options,
  * the leading ornament, the label with its optional roll copy, the per-item
  * media, and the accordion row shared by dropdown items and mega items.
  *

@@ -1,7 +1,6 @@
 <?php
 /**
- * Standalone runner for Wave 3C U-9 + U-11 "how a menu closes"
- * (.claude/reports/2026-09-24-u9-u11-design.md), the nav-drawer/render.php side:
+ * Standalone runner for Wave 3C U-9 + U-11 "how a menu closes", the nav-drawer/render.php side:
  * closeStyle tier object + the revised FR-36-6 predicate (§4.2), closePlacement/
  * closeOffset (§4.3), per-tier sizing (§4.1), closeRadius (§4.10) and the
  * accessible-name resolution.

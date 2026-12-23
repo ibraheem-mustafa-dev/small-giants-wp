@@ -45,7 +45,7 @@ $label = $attributes['label'] ?? __( 'Step', 'sgs-blocks' );
 $sgs_fs_supports_css     = '';
 $sgs_fs_supports_classes = array( 'sgs-form-step' );
 
-// SGS flat colour attrs (D635 pattern — native color.text/color.background
+// SGS flat colour attrs (pattern — native color.text/color.background
 // supports are off; the SgsColourPanel writes here instead). Background
 // (colour + gradient, resting + hover) is owned by the shared fill emitter
 // below, NOT by the style engine and NOT by supports.color.gradients.
@@ -67,7 +67,7 @@ $sgs_fs_uid                = 'sgs-fs-' . substr( md5( wp_json_encode( $attribute
 $sgs_fs_sel                = '.' . $sgs_fs_uid . '.sgs-form-step';
 $sgs_fs_supports_classes[] = $sgs_fs_uid;
 
-// Text colour — gradient-capable paint path (D636 gap-closure, sibling
+// Text colour — gradient-capable paint path (gap-closure, sibling
 // attribute shape, matches sgs/counter's labelColour/labelColourGradient).
 // Emitted as its own scoped rule rather than via wp_style_engine_get_styles'
 // color.text (which would write an invalid `color:` declaration for a

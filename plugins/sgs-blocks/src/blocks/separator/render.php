@@ -85,7 +85,7 @@ $alignment          = in_array( $alignment_raw, $allowed_alignments, true ) ? $a
 
 // A non-empty validated gradient wins over the flat `colour`; no boolean
 // discriminator (an empty string is the "off" state). Storage matches the
-// D636 gradient contract (one complete CSS gradient string).
+// gradient contract (one complete CSS gradient string).
 $line_gradient = sgs_css_gradient_value( $attributes['lineGradient'] ?? '' );
 $has_gradient  = '' !== $line_gradient;
 
@@ -123,7 +123,7 @@ $margin_mobile_obj  = is_array( $sgs_tor_margin_tiers['mobile'] ?? null ) ? $sgs
 // ---------------------------------------------------------------------------
 // 4. Build the uid + selectors. Uid is a CLASS (contract §B3) — this block
 // declares no anchor support, but every scoped selector in the framework is
-// class-based by convention (never `#{$uid}` — D303).
+// class-based by convention (never `#{$uid}`).
 // ---------------------------------------------------------------------------
 
 $with_content = 'none' !== $content_mode;
@@ -318,7 +318,7 @@ if ( 'icon' === $content_mode ) {
 			$scoped_css[] = $content_typography_css;
 		}
 	}
-	// D636 — sibling gradient attribute wins when set+valid. Only wired for
+	// sibling gradient attribute wins when set+valid. Only wired for
 	// 'text' mode (a real text-clip target); 'icon' mode below stays flat-only
 	// — background-clip:text clips to real glyph outlines and would blank a
 	// lucide/wp-icon inline-SVG glyph.

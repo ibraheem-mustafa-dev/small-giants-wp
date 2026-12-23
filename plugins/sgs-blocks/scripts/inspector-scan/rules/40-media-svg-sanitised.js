@@ -135,7 +135,7 @@
 //     under-flagged. No such case exists in the live tree today (verified
 //     by hand above).
 //   - `ctx.stripped()` only strips `/* */` block comments for PHP, via a
-//     single documented-limited regex (STOP-GATE-COMMENT-STRIPPER, D339d —
+//     single documented-limited regex (STOP-GATE-COMMENT-STRIPPER,
 //     a `/*` inside a PHP string literal swallows the rest of the file); it
 //     does NOT strip `//` line comments at all. PROVEN live during this
 //     rule's own build: an early draft of the unsanitised-echo-mustflag

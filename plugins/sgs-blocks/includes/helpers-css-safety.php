@@ -574,7 +574,7 @@ if ( PHP_SAPI === 'cli' && isset( $argv ) && in_array( '--self-test', $argv, tru
 			array(
 				'repeat(auto-fit, minmax(min(100%, max(16rem, calc((100% - (2 * 48px)) / 3))), 1fr))',
 				'repeat(auto-fit, minmax(min(100%, max(16rem, calc((100% - (2 * 48px)) / 3))), 1fr))',
-			), // the live D456 footer intrinsic-columns value.
+			), // the live footer intrinsic-columns value.
 
 			// --- Plain-value corpus named explicitly in this task's brief ---
 			array( '1200px', '1200px' ),

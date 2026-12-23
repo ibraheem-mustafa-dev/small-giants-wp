@@ -48,7 +48,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 # $SGS_FRAMEWORK_DB points a run at a copy of the framework DB.
 DB_PATH = framework_db_path()
 OUTPUT_FILE = Path(__file__).resolve().parent.parent / "includes" / "generated-fx-effects.php"
-# Editor-side mirror of the per-effect facts the inspector needs (D416).
+# Editor-side mirror of the per-effect facts the inspector needs.
 JSON_OUTPUT_FILE = (
     Path(__file__).resolve().parent.parent
     / "src" / "blocks" / "extensions" / "generated-fx-effect-meta.json"
@@ -139,7 +139,7 @@ def _render(rows: list[tuple], levels: dict[str, list[str]]) -> tuple[str, str]:
     # rewrite the file each time, leaving it near-permanently dirty in git while
     # its actual PHP was unchanged. That matters because build-deploy.py gates
     # on dirty DEPLOYED files: a file that is always dirty makes --allow-dirty
-    # reflexive, and a reflexive override is how that gate died before (D336 —
+    # reflexive, and a reflexive override is how that gate died before (
     # two client sites down ~2.5h with all three safety mechanisms inert).
     #
     # The alternative was adding this file to build-deploy's
@@ -217,7 +217,7 @@ def _render(rows: list[tuple], levels: dict[str, list[str]]) -> tuple[str, str]:
     php_source = "\n".join(lines)
 
     # ------------------------------------------------------------------
-    # Editor-side mirror (D416).
+    # Editor-side mirror.
     #
     # The inspector needs two per-effect facts to build its controls:
     #   · pins     — chooses the end control's WORDING ("how long it stays

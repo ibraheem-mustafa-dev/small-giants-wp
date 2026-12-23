@@ -2,7 +2,7 @@
  * Block Bindings — editor-side registration for the `sgs/site-info` source.
  *
  * PROBLEM this closes (C15-2 / C15-3 — see the scope proposal this file
- * implements: .claude/reports/2026-08-28-c15-block-bindings-scope-proposal.md):
+ * implements):
  * `sgs/site-info` has only ever been registered in PHP
  * (includes/class-sgs-site-info-binding.php). A PHP-only source renders
  * correctly on the frontend but is MUTE in the editor — WordPress core's own

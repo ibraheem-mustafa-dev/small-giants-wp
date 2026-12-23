@@ -8,7 +8,7 @@ A per-device setting is stored one of two ways:
   FLAT    base scalar + `<base>Tablet` / `<base>Mobile` siblings   (e.g. gap/gapTablet/gapMobile)
   OBJECT  one attr holding every tier inside its value             (e.g. gap: {desktop, tablet, mobile})
 
-The Spec 35 migration (D549/D554) moves 160 families across 41 blocks from the first
+The Spec 35 migration moves 160 families across 41 blocks from the first
 to the second, ONE PROPERTY AT A TIME. During that migration both shapes are legitimate
 — flat is *conforming* for an un-migrated block, object for a migrated one. What is
 never legitimate is a family stopping halfway: a base retyped to `object` while its
@@ -39,8 +39,8 @@ so gate and codemod read one truth.
 
 ⛔ Do NOT flag "object base WITH siblings" on its own. That over-broad rule was drafted
 first and measured: it flags 32 families, 29 of them CORRECT. A per-tier ASSET family
-(`backgroundImage`/`backgroundImageTablet`/`backgroundImageMobile`, D521) and a per-tier
-BOX family (`padding`/`paddingTablet`/`paddingMobile`, D496) are object at EVERY tier —
+(`backgroundImage`/`backgroundImageTablet`/`backgroundImageMobile`) and a per-tier
+BOX family (`padding`/`paddingTablet`/`paddingMobile`) are object at EVERY tier —
 consistent, deliberate, and not a migration target. Requiring the sibling's type to
 DIFFER from the base separates the 3 real findings from the 29 false ones structurally,
 with no allowlist and no per-block carve-out.
@@ -52,7 +52,7 @@ simply absent from the schema for ~96% of them.
 `--check` exits 1 on any finding (for prebuild once the backlog is clear).
 `--self-test` proves the gate can fail, with a positive AND negative control.
 
-PROMOTION: wired into `prebuild` (package.json line 7) since pass 1 (`gap`, D563)
+PROMOTION: wired into `prebuild` (package.json line 7) since pass 1 (`gap`)
 landed and cleared two baseline entries. Final entry remains (sgs/site-footer-row
 gridTemplateColumns → pass 3 trigger): once ZERO, the baseline will be fully empty.
 """
@@ -70,7 +70,7 @@ TIER_SUFFIXES = ('Tablet', 'Mobile')
 # The known half-migrated families as of 2026-08-10. Present so the gate reports a
 # DELTA rather than a raw count while the migration is in flight. Emptied by pass 1.
 # ⛔ Shrinks only. An entry leaves this set the moment the gate reports it CLEAR;
-# it is never re-added to make a run pass. Pass 1 (`gap`, D563, 2026-08-11)
+# it is never re-added to make a run pass. Pass 1 (`gap`, 2026-08-11)
 # cleared both `gap` entries — the two row blocks' flat siblings are gone, so the
 # families are no longer blended.
 #
@@ -158,8 +158,8 @@ def self_test() -> int:
         'backgroundImageTablet': 'object',
         'backgroundImageMobile': 'object',
     }):
-        print('NEGATIVE control FAILED: a consistent per-tier object family (D521 '
-              'asset / D496 box) was reported as blended.', file=sys.stderr)
+        print('NEGATIVE control FAILED: a consistent per-tier object family ('
+              'asset box) was reported as blended.', file=sys.stderr)
         return 1
 
     # Crash guard — documentation strings living inside `attributes`.

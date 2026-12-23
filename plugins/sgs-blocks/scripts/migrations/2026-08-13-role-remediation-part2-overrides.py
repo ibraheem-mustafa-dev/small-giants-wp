@@ -10,7 +10,7 @@ boundary.
 NOTE (2026-09-21): the six ``bgKenBurns`` css-gate/animation rows were REMOVED from ENTRIES; see the
 comment where they were. They are now boolean-visibility with no css_property in the overrides file.
 
-Writes to BOTH layers, matching D604's mechanism:
+Writes to BOTH layers, matching an earlier change's mechanism:
   1. attr-classification-overrides.json (reseed-durable)
   2. the live DB directly (immediate effect, no full reseed)
 """
@@ -82,7 +82,7 @@ ENTRIES = [
     ("sgs/site-header", "shapeDividerBottomInvert", "styling", None),
 
     # --- Batch C: JSON-LD/schema toggles -> technical (matches faqSchema precedent,
-    # D604/D607; confirmed by direct render.php read, gates ONLY a wp_json_encode()
+    # confirmed by direct render.php read, gates ONLY a wp_json_encode()
     # <script type="application/ld+json"> sink) ---
     ("sgs/star-rating", "schemaEnabled", "technical", None),
     ("sgs/star-rating", "schemaReviewCount", "technical", None),

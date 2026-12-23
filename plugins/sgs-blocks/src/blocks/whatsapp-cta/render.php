@@ -16,7 +16,7 @@
  * border-radius was the last of the three to go private).
  *
  * Contract §B3 (single-semantic-element blocks): the <a> IS the block root —
- * NO wrapper <div> (mirrors sgs/button, D288). It carries the BEM block class,
+ * NO wrapper <div> (mirrors sgs/button). It carries the BEM block class,
  * the BEM element class (__btn), the variant/visibility classes, the scoped
  * uid CLASS, and the anchor `id`.
  *
@@ -253,8 +253,8 @@ if ( 'card' === $variant && '' !== $wa_brand_colour ) {
 	$scoped_css[] = $root_sel . ' .sgs-whatsapp-cta__icon-badge{background-color:' . $wa_brand_colour . ';}';
 }
 
-// --- Label (text) colour — separate rule, D636 gradient-capable. Scoped to
-// the label SPAN itself, not the root <a> (D948 fix, 2026-09-04): `color`
+// --- Label (text) colour — separate rule, gradient-capable. Scoped to
+// the label SPAN itself, not the root <a> (fix, 2026-09-04): `color`
 // inherits from the root to the child span, but `background-image`/
 // `background-clip` do not, so a gradient set on $root_sel left the visible
 // label text with inherited color:transparent and no gradient behind it —

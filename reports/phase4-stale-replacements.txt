@@ -1,7 +1,0 @@
-# Stale Block Replacement Mappings — 2026-12-04 09:07:22 UTC
-
-Checked: 24 | Valid: 23 | Stale: 1
-
-## Stale mappings (manual review required)
-
-- sgs/container replaces 'core/group,core/row,core/stack,core/columns,core/column' — targets not found: 'core/row', 'core/stack'

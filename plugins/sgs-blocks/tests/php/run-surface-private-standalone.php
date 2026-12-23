@@ -2,8 +2,7 @@
 /**
  * Standalone runner for the two D3 block-private surfaces: sgs/nav-drawer's
  * drawerBg fill and sgs/mega-panel's panelBg fill, each marked with the
- * sgs-on-dark / sgs-on-light tone class through sgs_surface_tone_class()
- * (`.claude/reports/2026-09-23-shadow-tone-design.md`).
+ * sgs-on-dark / sgs-on-light tone class through sgs_surface_tone_class().
  *
  * Neither render.php can be included whole outside WordPress (block context,
  * dozens of helpers), so this runner extracts the EXACT tone-computation

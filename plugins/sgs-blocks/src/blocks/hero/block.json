@@ -183,7 +183,7 @@
 							}
 						}
 					},
-					"_note_animation": "The animation cluster (anim:*) has no member on this block: its motion is the sgsMotion model (Spec 38A), not attributes. D701 (2026-08-20): `borderColourGradient` (resting) added as the base-level sibling to `borderColourHoverGradient` — the wrapper's resting border colour comes from WP-native `__experimentalBorder.color` (already mapped above at `css:border-color`), and this new gradient wins over that native solid colour at render time when set (mirrors `borderColourHover`/`borderColourHoverGradient` and `sgs/quote`'s `borderColour`/`borderColourGradient` pair). See render.php for the emission order that makes the override work without `!important`. D702 (2026-08-20): `css:background-color`/`css:color` retargeted from the dead `native:color.background` reference (WordPress never registered that attribute — `supports.color` was absent) to the plain `backgroundColour`/`textColour` string attrs, mirroring `sgs/testimonial-slider`'s `slider` element. The hover pair (`backgroundColourHover`/`textColourHover`) was already declared on this block but bound to nothing until now."
+					"_note_animation": "The animation cluster (anim:*) has no member on this block: its motion is the sgsMotion model (Spec 38A), not attributes. An earlier change (2026-08-20): `borderColourGradient` (resting) added as the base-level sibling to `borderColourHoverGradient` — the wrapper's resting border colour comes from WP-native `__experimentalBorder.color` (already mapped above at `css:border-color`), and this new gradient wins over that native solid colour at render time when set (mirrors `borderColourHover`/`borderColourHoverGradient` and `sgs/quote`'s `borderColour`/`borderColourGradient` pair). See render.php for the emission order that makes the override work without `!important`. An earlier change (2026-08-20): `css:background-color`/`css:color` retargeted from the dead `native:color.background` reference (WordPress never registered that attribute — `supports.color` was absent) to the plain `backgroundColour`/`textColour` string attrs, mirroring `sgs/testimonial-slider`'s `slider` element. The hover pair (`backgroundColourHover`/`textColourHover`) was already declared on this block but bound to nothing until now."
 				},
 				"inner": {
 					"absentIn": [
@@ -209,7 +209,7 @@
 						"css:flex-direction": "flexDirection",
 						"css:flex-wrap": "flexWrap"
 					},
-					"_note": "The content/media split grid (named regions content + media; the `supports.sgs.gridAreas` flag that used to name them was deleted D639 — the regions are defined by the contentPadding/mediaPadding attrs themselves). Declares no `prefix` so arrangement members map explicitly. No `display`, `align-items`, `order` or `overflow` attribute exists on this block — honest GAPs, not omissions."
+					"_note": "The content/media split grid (named regions content + media; the `supports.sgs.gridAreas` flag that used to name them was deleted the regions are defined by the contentPadding/mediaPadding attrs themselves). Declares no `prefix` so arrangement members map explicitly. No `display`, `align-items`, `order` or `overflow` attribute exists on this block — honest GAPs, not omissions."
 				},
 				"content-band": {
 					"absentIn": [
@@ -240,7 +240,7 @@
 						"layout"
 					],
 					"prefix": "content",
-					"_note": "The `content` grid-area (headline/sub-headline/CTA column in the split variant). background-color and padding both resolve via the default convention (contentBackground, contentPadding). css:background-image is explicitly attrMapped to contentBackgroundGradient because the default {prefix}{suffix} convention has no 'BackgroundGradient' candidate (only 'BackgroundImage'/'Overlay*' suffixes exist for this member) — found live 2026-08-15 during element-manifest-drift triage. REPOINTED 2026-08-16 (D643): this mapped `contentBackgroundGradientFrom`, an attribute deleted by the D636 storage collapse (837f7c97) — the manifest had been claiming a non-existent attr. The accepted-orphan note about a `...To` sibling is gone with it: one string attr now holds the whole gradient, so there is no second colour stop to strand.",
+					"_note": "The `content` grid-area (headline/sub-headline/CTA column in the split variant). background-color and padding both resolve via the default convention (contentBackground, contentPadding). css:background-image is explicitly attrMapped to contentBackgroundGradient because the default {prefix}{suffix} convention has no 'BackgroundGradient' candidate (only 'BackgroundImage'/'Overlay*' suffixes exist for this member) — found live 2026-08-15 during element-manifest-drift triage. REPOINTED 2026-08-16: this mapped `contentBackgroundGradientFrom`, an attribute deleted by the storage collapse (837f7c97) — the manifest had been claiming a non-existent attr. The accepted-orphan note about a `...To` sibling is gone with it: one string attr now holds the whole gradient, so there is no second colour stop to strand.",
 					"attrMap": {
 						"css:background-image": "contentBackgroundGradient",
 						"css:gap": "contentGap"
@@ -270,7 +270,7 @@
 					"attrMap": {
 						"css:color": "native:color.text"
 					},
-					"_note": "Typography REPOINTED to the `wrapper` element 2026-09-05 (D971/D972 full-replacement track — migrated off WP-native `supports.typography` onto the shared TypographyControls/sgs_typography_css_rule() mechanism, prefix ''). `_selectorsNote` above already corrected `selectors.typography` from `.sgs-hero__headline` to the block root `.wp-block-sgs-hero` on 2026-09-02 because this class is never emitted by hero's own rendered markup — so these controls were always the WRAPPER's, never this element's, and the migration completes that correction rather than reversing it. `native:color.text` stays mapped here for now even though native `supports.color.text` is disabled (`false`) on this block — a pre-existing dead mapping, out of scope for this migration. `headlineMarginBottom` (the standalone parent-side spacing override) was RETIRED 2026-08-12 (Spec 35 Phase 2.3, Bean-confirmed dead — its live values were scratch-page defaults, not deliberate client settings) — no layout member remains on this element."
+					"_note": "Typography REPOINTED to the `wrapper` element 2026-09-05 (full-replacement track — migrated off WP-native `supports.typography` onto the shared TypographyControls/sgs_typography_css_rule() mechanism, prefix ''). `_selectorsNote` above already corrected `selectors.typography` from `.sgs-hero__headline` to the block root `.wp-block-sgs-hero` on 2026-09-02 because this class is never emitted by hero's own rendered markup — so these controls were always the WRAPPER's, never this element's, and the migration completes that correction rather than reversing it. `native:color.text` stays mapped here for now even though native `supports.color.text` is disabled (`false`) on this block — a pre-existing dead mapping, out of scope for this migration. `headlineMarginBottom` (the standalone parent-side spacing override) was RETIRED 2026-08-12 (Spec 35 Phase 2.3, Bean-confirmed dead — its live values were scratch-page defaults, not deliberate client settings) — no layout member remains on this element."
 				},
 				"sub-headline": {
 					"motion": false,
@@ -456,7 +456,7 @@
 			"default": "",
 			"role": "content"
 		},
-		"_comment_typography": "D971/D972 full-replacement track (2026-09-05) — root prefix '' (wrapper element), replacing the deleted WP-native `supports.typography`. Mirrors sgs/accordion's already-migrated shape exactly. letterSpacing/letterSpacingUnit/textTransform are ADDITIONAL to the base fontSize/fontSizeUnit/fontWeight/fontStyle/lineHeight/lineHeightUnit set because the native support being replaced actually declared AND render.php actually consumed both (the old selector was broken — see block.json's `_selectorsNote` — but the attributes were live, not dead, so dropping them here would be a real scope reduction, not a cleanup).",
+		"_comment_typography": "full-replacement track (2026-09-05) — root prefix '' (wrapper element), replacing the deleted WP-native `supports.typography`. Mirrors sgs/accordion's already-migrated shape exactly. letterSpacing/letterSpacingUnit/textTransform are ADDITIONAL to the base fontSize/fontSizeUnit/fontWeight/fontStyle/lineHeight/lineHeightUnit set because the native support being replaced actually declared AND render.php actually consumed both (the old selector was broken — see block.json's `_selectorsNote` — but the attributes were live, not dead, so dropping them here would be a real scope reduction, not a cleanup).",
 		"fontSize": {
 			"type": "object",
 			"default": {}
@@ -502,7 +502,7 @@
 		"backgroundColour": {
 			"type": "string",
 			"default": "",
-			"description": "Resting (non-hover) root background colour, bound to the wrapper element's css:background-color (D702). Distinct from the decorative backgroundOverlayColour/overlayGradient dimming layer."
+			"description": "Resting (non-hover) root background colour, bound to the wrapper element's css:background-color. Distinct from the decorative backgroundOverlayColour/overlayGradient dimming layer."
 		},
 		"backgroundColourGradient": {
 			"type": "string",
@@ -521,7 +521,7 @@
 		"textColour": {
 			"type": "string",
 			"default": "",
-			"description": "Resting (non-hover) root text colour, bound to the wrapper element's css:color (D702)."
+			"description": "Resting (non-hover) root text colour, bound to the wrapper element's css:color."
 		},
 		"textColourGradient": {
 			"type": "string",
@@ -550,7 +550,7 @@
 				"object"
 			],
 			"default": "",
-			"description": "CSS gradient string painting the hover border instead of a flat colour. Non-empty wins over borderColourHover at render time (D636)."
+			"description": "CSS gradient string painting the hover border instead of a flat colour. Non-empty wins over borderColourHover at render time."
 		},
 		"borderColourGradient": {
 			"type": [
@@ -558,7 +558,7 @@
 				"object"
 			],
 			"default": "",
-			"description": "CSS gradient string painting the resting (non-hover) border instead of a flat colour. Non-empty wins over the WP-native __experimentalBorder.color at render time (D701)."
+			"description": "CSS gradient string painting the resting (non-hover) border instead of a flat colour. Non-empty wins over the WP-native __experimentalBorder.color at render time."
 		},
 		"transitionDuration": {
 			"type": "string",
@@ -578,7 +578,7 @@
 				"object"
 			],
 			"default": "",
-			"description": "CSS gradient string painting the split media border instead of a flat colour. Non-empty wins over splitBorderColour at render time (D636)."
+			"description": "CSS gradient string painting the split media border instead of a flat colour. Non-empty wins over splitBorderColour at render time."
 		},
 		"contentPadding": {
 			"type": "object",
@@ -798,7 +798,7 @@
 			"default": {
 				"desktop": {}
 			},
-			"description": "Base (desktop) padding, owned outright — hero declares NO supports.spacing, so before 2026-08-21 this control wrote to style.spacing and WordPress DISCARDED it on save (D338/D587 class). Matches the D555/D707 container shape."
+			"description": "Base (desktop) padding, owned outright — hero declares NO supports.spacing, so before 2026-08-21 this control wrote to style.spacing and WordPress DISCARDED it on save (class). Matches the container shape."
 		},
 		"margin": {
 			"type": "object",

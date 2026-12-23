@@ -8,7 +8,7 @@
  * - Attribution = ONE typed string attr (RichText, not a child block) with
  *   its own typography controls.
  *
- * Body typography/colour lives on the CHILD sgs/text blocks (HC2, D192:
+ * Body typography/colour lives on the CHILD sgs/text blocks (HC2,
  * "parent owns LAYOUT, child owns TYPOGRAPHY" for InnerBlocks composites) —
  * this parent has no body-slot styling controls any more.
  *
@@ -327,7 +327,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	return (
 		<>
 			{ linkPreviewCss && <style>{ linkPreviewCss }</style> }
-			{ /* D618/D609 — grouped, SGS-owned colour panel, rendered FIRST so it
+			{ /* grouped, SGS-owned colour panel, rendered FIRST so it
 			   sits at the top of the inspector (Styles tab). Replaces 5
 			   scattered DesignTokenPicker rows below (Attribution's "Text
 			   colour", Wrapper's "Background colour", Border's "Border
@@ -619,7 +619,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								/>
 							</ToolsPanelItem>
 							{ /* Attribution text colour moved to the top-level SgsColourPanel
-							   (D618/D621) — "Attribution colour" row. */ }
+ — "Attribution colour" row. */ }
 
 							{ /* Attribution typography (font size/weight/style/family/
 							   decoration/transform/line-height) — rebuilt onto the shared
@@ -768,7 +768,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							}
 						>
 							{ /* Background colour moved to the top-level SgsColourPanel
-							   (D618/D621) — "Background colour" row (paired with its
+ — "Background colour" row (paired with its
 							   hover state). */ }
 
 							<ToolsPanelItem

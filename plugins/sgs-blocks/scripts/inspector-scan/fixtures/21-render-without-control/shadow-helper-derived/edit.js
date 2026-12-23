@@ -3,7 +3,7 @@
  * (helperDerivedAttrs() in the rule file). None of `panelShadowColour`,
  * `panelShadowHover` or `panelShadowColourHover` appears literally anywhere
  * in this file — they exist ONLY as the values `shadowAttrKeys()` computes at
- * call time from the literal base `'panelShadow'`, exactly the D810 shape
+ * call time from the literal base `'panelShadow'`, exactly the shape
  * that blinded the rule on sgs/hero (`mediaOverlayGradient` /
  * `mediaBackgroundGradient`).
  */

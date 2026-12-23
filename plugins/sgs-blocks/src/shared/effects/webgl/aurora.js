@@ -119,7 +119,7 @@ void main() {
 	// GROUND-ADAPTIVE COMPOSITING.
 	// Emissive light only reads on a dark ground: adding to a near-white base
 	// just pushes it to white, which is exactly how the sibling effect died at
-	// D828. Rather than forbid light palettes - the client picks every colour
+	// Rather than forbid light palettes - the client picks every colour
 	// from theme tokens, so we must not trap them - the curtains ADD on a dark
 	// ground and DARKEN on a light one. Smoothstep, not a branch, so a mid
 	// ground crossfades instead of snapping.

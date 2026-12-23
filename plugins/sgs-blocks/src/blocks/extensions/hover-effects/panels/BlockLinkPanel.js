@@ -100,7 +100,7 @@ export default function BlockLinkPanel( {
 			   ⚠ CORRECTED 2026-08-19 — "67-block reach via this ONE
 			   extension" described the PRE-D551 legacy state, when
 			   `blockLink` was still denylist/universal (attached to
-			   every block unless opted out). D551 (2026-08-10) flipped
+			   every block unless opted out). An earlier change (2026-08-10) flipped
 			   it to opt-in via `supports.sgs.enabledExtensions`;
 			   MEASURED current reach is **6 blocks** (scan of every
 			   block.json's `enabledExtensions`, 2026-10-06) — this fix

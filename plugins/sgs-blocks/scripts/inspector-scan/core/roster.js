@@ -1,13 +1,12 @@
 'use strict';
 
-// GROUND-TRUTH: spec=.claude/reports/2026-08-03-spec35-scanner/02-scanner-architecture.md
 // source=file evidence=live-read scripts/consistency/roster.json: a `blocks`
 // array of "sgs/x" strings plus `_meta.count`; src/blocks/ holds one directory per
 // block, each with block.json. `src/blocks/extensions/` holds no block.json and is
 // not a block, so `ls -d src/blocks/*/` returns one more than the block count. The
 // scanner reconciles roster against disk on every run rather than trusting that
 // they agree (H3). Nothing here is behavioural: loadRosterRaw reads the file,
-// never this comment (D543).
+// never this comment.
 
 const fs = require( 'fs' );
 const path = require( 'path' );
@@ -23,7 +22,7 @@ const BLOCKS_DIR = path.resolve( PLUGIN_ROOT, 'src', 'blocks' );
 // (e.g. `npm run inspector-scan`) reads it. `prebuild` already regenerates roster.json fresh
 // every build via `python scripts/consistency/build-roster.py`, but a standalone invocation
 // of this scanner bypasses that chain entirely and can silently read a stale file left over
-// from an earlier build or a DB write made mid-session (e.g. via /sgs-update). D523 (a
+// from an earlier build or a DB write made mid-session (e.g. via /sgs-update). An earlier change (a
 // flipped `surfaces.link` value) and the 2026-07-30 18-block false-positive WARN incident
 // both went unnoticed via exactly this path.
 //

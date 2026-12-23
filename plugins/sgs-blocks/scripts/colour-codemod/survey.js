@@ -1,12 +1,12 @@
 'use strict';
 
 /**
- * survey.js — the CENSUS half of the colour-conformance triad (D542).
+ * survey.js — the CENSUS half of the colour-conformance triad.
  *
  * WHY THIS EXISTS. rule 31 already answers "which rows are wrong?" (388
  * findings across 61 blocks). It does NOT answer "which of those can a codemod
  * fix without guessing?", and that is the only question deciding whether this
- * is one script or fifteen agent dispatches. D542 is explicit: if an item
+ * is one script or fifteen agent dispatches. An earlier change is explicit: if an item
  * touches more than ~3 blocks the first deliverable is the detector, not the
  * edit — and the survey runs BEFORE the design, not after it.
  *

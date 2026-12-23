@@ -754,8 +754,7 @@ if ( $uses_dashicon ) {
 
 $render_marker_icon = in_array( $marker_type, array( 'icon', 'emoji' ), true );
 
-// Wave 3C U-6 + U-7 (design .claude/reports/2026-09-25-u6-u7-design.md 3c, 3d,
-// 3g): sibling dim, the label roll and the numbered list's number style. The
+// Wave 3C U-6 + U-7: sibling dim, the label roll and the numbered list's number style. The
 // list is the root element or sits inside a wrapper, so it is matched both ways.
 $sgs_ilist_roll     = sgs_label_roll_value( $attributes['labelRoll'] ?? '' );
 $sgs_ilist_list_sel = ':is(' . $root_sel . '.sgs-icon-list, ' . $root_sel . ' .sgs-icon-list)';

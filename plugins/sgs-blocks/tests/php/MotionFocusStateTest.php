@@ -6,8 +6,7 @@
  * `stubs/motion-render-stubs.php` and reads the collected CSS: the field controls' one transition list, the
  * `:focus-visible` look (border and background colour), the timing per device, the reduced-motion flip, no `outline`
  * and no `box-shadow` (the focus system stays the accessible indicator), a saved form rendered through a linking
- * `sgs/form` block, and the `focus-not-form` refusal off the form root. The values are the Indus enquiry form's
- * (`.claude/reports/2026-10-13-motion-council/forms.md`): border #0A7EA8, background #FFFFFF, 200ms ease.
+ * `sgs/form` block, and the `focus-not-form` refusal off the form root. The values are the Indus enquiry form's: border #0A7EA8, background #FFFFFF, 200ms ease.
  *
  * Run with:
  *   vendor/bin/phpunit --filter MotionFocusStateTest

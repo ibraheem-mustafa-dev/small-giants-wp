@@ -1234,7 +1234,7 @@ def self_test() -> int:
         if rel_unrelated not in uncovered:
             failures.append(
                 f"NEGATIVE CONTROL FAILED: an undeclared dirty file was NOT blocked "
-                f"-- this would weaken D336's protection: uncovered={uncovered}"
+                f"-- this would weaken an earlier change's protection: uncovered={uncovered}"
             )
 
         # 4. NO PAYLOAD: no --payload at all -> everything blocks.
@@ -1311,7 +1311,7 @@ def self_test() -> int:
     print("  0. negative control confirmed landed via git diff --stat before trusting the gate")
     print("  1. deployed_dirty_files() detects dirty files in an isolated repo")
     print("  2. POSITIVE CONTROL: declared --payload file is covered (deadlock-breaker works)")
-    print("  3. NEGATIVE CONTROL (known failure probe): undeclared dirty file stays blocked (D336 intact)")
+    print("  3. NEGATIVE CONTROL (known failure probe): undeclared dirty file stays blocked (intact)")
     print("  4. BACKWARD COMPAT: no --payload => identical to pre-existing all-blocking behaviour")
     print("  5. SCOPE: a dirty THEME file does not block --blocks-only (it cannot ship it)")
     print("  6. SCOPE NEGATIVE CONTROL: an in-scope dirty file STILL blocks --blocks-only")

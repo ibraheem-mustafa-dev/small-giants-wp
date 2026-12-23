@@ -137,11 +137,11 @@ export default function LayoutSettingsPanel( {
 						  `columnsTablet`/`columnsMobile` are no longer
 						  declared by block.json, and WordPress SILENTLY
 						  DISCARDS an attribute a block does not declare
-						  (D338) — so both tiers would save nothing. The
+ — so both tiers would save nothing. The
 						  desktop branch would be worse: it would write a
 						  NUMBER into an attr declared `"type":"object"`,
 						  which coerces to the default and drops the whole
-						  setting (D563's gap regression, same bug class).
+						  setting (gap regression, same bug class).
 					*/ }
 				<ResponsiveOverride
 					label={ __( 'Columns', 'sgs-blocks' ) }

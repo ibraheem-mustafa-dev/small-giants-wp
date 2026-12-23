@@ -4,7 +4,6 @@ const fs = require( 'fs' );
 const path = require( 'path' );
 const crypto = require( 'crypto' );
 
-// GROUND-TRUTH: spec=.claude/reports/2026-08-03-spec35-scanner/02-scanner-architecture.md
 // source=file evidence=`@babel/*` confirmed NOT a declared devDependency of
 // plugins/sgs-blocks/package.json (checked live 2026-08-03); it resolves only
 // transitively via @wordpress/scripts today. Per the task's constraint we do
@@ -149,7 +148,7 @@ class SourceCache {
 				out = raw; // parse-error already surfaced as its own finding
 			}
 		} else {
-			// KNOWN-LIMITED (STOP-GATE-COMMENT-STRIPPER, D339d): a `/*` inside a
+			// KNOWN-LIMITED (STOP-GATE-COMMENT-STRIPPER): a `/*` inside a
 			// PHP/CSS string literal swallows the rest of the file. Do not treat
 			// this as a general-purpose PHP parser.
 			//

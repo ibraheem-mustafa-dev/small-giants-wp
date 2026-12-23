@@ -1,7 +1,6 @@
 <?php
 /**
- * Standalone tests for U-17, the Lottie player
- * (`.claude/reports/2026-09-26-u17-lottie-design.md`).
+ * Standalone tests for U-17, the Lottie player.
  *
  * Exercises the REAL shipped code — `includes/lottie-upload.php`'s
  * validator (`sgs_lottie_validate_document()` / `sgs_lottie_read_and_validate()`)

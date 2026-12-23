@@ -14,8 +14,7 @@
  * COUNT quoted as a call-site count; 5 of those lines are JSDoc prose. The real
  * figures are 68 / 31.
  *
- * Design + the probe evidence behind every decision below:
- *   .claude/plans/archive/2026-08-10-global-device-toggle-design.md
+ * Design + the probe evidence behind every decision below
  *
  * Three things here look like over-engineering and are not. Each was measured on
  * the canary (WP 7.0.2, both editors, 2026-08-10):
@@ -86,7 +85,7 @@ import {
  * "renders once by construction" holds only while this file is imported from
  * exactly one place. That invariant has been broken in this repo before — a
  * direct block-level import of an extension once produced two copies of its
- * panel on every block (D148). Matches the identical pattern in
+ * panel on every block. Matches the identical pattern in
  * responsive-visibility.js and conditional-visibility.js:64.
  */
 if ( ! window.__sgsResponsiveDeviceToggleRegistered ) {

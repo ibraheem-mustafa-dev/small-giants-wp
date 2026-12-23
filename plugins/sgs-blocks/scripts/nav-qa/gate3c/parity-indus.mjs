@@ -3,7 +3,7 @@
 // one trapped command that restores 3777 and qa-item-markup-fixture.php two-bar (nav-qa/README.md §13).
 // Run: node scripts/parity/draft-live-walk.mjs plugins/sgs-blocks/scripts/nav-qa/gate3c/parity-indus.mjs
 // The draft opens a panel on pointer-enter and switches to its drawer below 960px; the copy's bar is a burger below 1024.
-// The hand-read diff this must reach: reports/visual-diff/u18-hand-read-diff-2026-09-27.md.
+// The hand-read diff this must reach.
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 

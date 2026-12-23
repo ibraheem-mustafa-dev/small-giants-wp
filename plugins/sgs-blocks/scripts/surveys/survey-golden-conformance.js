@@ -64,7 +64,7 @@ const BLOCKS_DIR = path.join( PLUGIN_ROOT, 'src', 'blocks' );
 // GOLDEN_PATH kept for reference/back-compat (some helper may still cite it in
 // a message string) — the schema itself is loaded via loadMergedSchema() below,
 // which unions golden-controls.json with any of goldens/{styling,input,behaviour}.json
-// that have landed (D688, 2026-08-19). Never JSON.parse GOLDEN_PATH directly again.
+// that have landed (2026-08-19). Never JSON.parse GOLDEN_PATH directly again.
 const GOLDEN_PATH = path.join( PLUGIN_ROOT, 'scripts', 'consistency', 'golden-controls.json' );
 const ROSTER_PATH = path.join( PLUGIN_ROOT, 'scripts', 'consistency', 'roster.json' );
 
@@ -75,7 +75,7 @@ const PARSER_OPTIONS = {
 
 // Verdict vocabulary. UNCLEAR is load-bearing and must never be collapsed into
 // CONFORMANT: a census that cannot tell "done" from "could not tell" is not a
-// census (the lesson D571 paid for on migrate-tier-object.py).
+// census (the lesson paid for on migrate-tier-object.py).
 const OK = 'CONFORMANT';
 const BAD = 'VIOLATION';
 const UNCLEAR = 'UNCLEAR';
@@ -338,7 +338,7 @@ function axisHoverMechanism( slug ) {
 	// A hover-colour custom property read back by a static stylesheet is the
 	// pre-2026-08-19 scheme the shared helper replaced.
 	if ( /--sgs-hover-(bg|text|border)/.test( render ) ) return { verdict: BAD, detail: 'VAR (pre-helper scheme)' };
-	if ( slug === 'button' ) return { verdict: NA, detail: 'EXEMPT (D677b — preset cascade)' };
+	if ( slug === 'button' ) return { verdict: NA, detail: 'EXEMPT (preset cascade)' };
 	if ( /:hover/.test( render ) ) return { verdict: UNCLEAR, detail: 'emits :hover by some other route — read it' };
 	return { verdict: NA, detail: 'emits no hover' };
 }
@@ -558,7 +558,7 @@ function ownPaintRegex( when ) {
  * 2026-08-19: every sgs/form-field-* declares 4 elements (label/input/help/
  * error) and paints ZERO of them, while sgs/form paints all 52. Those blocks
  * qualify COLLECTIVELY and the control's home is the ancestor, with children
- * inheriting (the group-default pattern sgs/multi-button proves at D640). A
+ * inheriting (the group-default pattern sgs/multi-button proves at). A
  * predicate reading only the block's own stylesheet would wrongly report 13
  * form blocks NOT-APPLICABLE.
  *

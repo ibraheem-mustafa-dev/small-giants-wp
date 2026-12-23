@@ -10,7 +10,7 @@ to a string (`(string) $attributes['gap']`) does not throw, it silently emits PH
 "Array to string conversion" notice and produces the literal string `"Array"`, which then
 prints as literal `gap:Array` in generated CSS — invalid, and the browser drops the whole
 declaration with zero visible error anywhere in the pipeline. This is the recurrent
-D569/D570/D574 bug class: `multi-button` and `card-grid` both carry inline comments
+bug class: `multi-button` and `card-grid` both carry inline comments
 recording it (`multi-button/render.php:36-38`, `card-grid/render.php:55-56`) — this gate
 is what makes those comments enforceable rather than just remembered.
 
@@ -196,7 +196,7 @@ def _scan_render_php(block_slug: str, render_path: Path, object_attrs: list[str]
                     violations.append(
                         f"{render_path}:{j + 1} — {block_slug}: '${var_name}' holds the "
                         f"whole object attribute '{attr}' (assigned at line "
-                        f"{assign_idx + 1}) and is cast to string here (two-hop D569 class)"
+                        f"{assign_idx + 1}) and is cast to string here (two-hop class)"
                     )
 
     return violations

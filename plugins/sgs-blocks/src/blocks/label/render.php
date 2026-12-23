@@ -56,14 +56,14 @@ $text = $attributes['text'] ?? '';
 // converter never emits one.
 $tag_name    = 'span';
 $text_colour = $attributes['textColour'] ?? '';
-// D636 shape — sibling gradient attribute, wins over $text_colour when set+
+// shape — sibling gradient attribute, wins over $text_colour when set+
 // valid (mirrors sgs/heading/sgs/text; added here 2026-08-22 alongside the
 // text/background pseudo-element split).
 $text_colour_gradient = $attributes['textColourGradient'] ?? '';
 $background_colour    = $attributes['backgroundColour'] ?? '';
 // fontSize/fontWeight/fontStyle/lineHeight/letterSpacing/textTransform/
 // textDecoration/fontFamily/textAlign are all emitted via the shared
-// sgs_typography_css_rule() helper below (step 4, D971/D972 full-replacement
+// sgs_typography_css_rule() helper below (step 4, full-replacement
 // track) — no local variables needed for them any more.
 
 // End shapes: each end of the label may be cut into a shape from the shape-divider
@@ -92,7 +92,7 @@ $full_width        = ! empty( $attributes['fullWidth'] );
 // 2026-08-11 — the paddingTablet/paddingMobile sibling attrs no longer exist
 // in this block's schema). sgs_responsive_normalise_object() is the canonical
 // reader (helpers-responsive.php:273), box=true so an unset/legacy value never
-// mis-resolves as a flat side (D328 defence). Ungated 2026-07-12
+// mis-resolves as a flat side (defence). Ungated 2026-07-12
 // (value-presence): padding paints whenever a value is set, emitted via the
 // shared sgs_label_box_css_rule() helper below.
 $padding_tiers      = sgs_responsive_normalise_object( $attributes['padding'] ?? null, true );
@@ -127,7 +127,7 @@ $preset_text_slug = isset( $attributes['textColor'] ) ? sanitize_html_class( $at
 // `color.background` support is declared FALSE in block.json, so WP never
 // registers/writes a `backgroundColor` attr through the editor — but PHP
 // does not drop an undeclared attr written by hand-authored pattern/theme
-// content (D338). Fold a hand-authored preset slug into the SAME
+// content. Fold a hand-authored preset slug into the SAME
 // background-paint path as the custom backgroundColour attr (used by the
 // `::after` background layer below) rather than adding WP's native
 // `has-{slug}-background-color` class: that class paints `!important`
@@ -144,7 +144,7 @@ if ( '' === $background_colour && '' !== $preset_bg_slug ) {
 
 $root_decls = array();
 
-// D636 shape — sibling gradient attribute wins when set+valid; the gradient
+// shape — sibling gradient attribute wins when set+valid; the gradient
 // path paints through the glyphs via background-clip:text (sgs_text_colour_
 // decl()), which is why the block's own background paint (below) is moved
 // off this same root element onto a `::after` layer instead.
@@ -163,7 +163,7 @@ if ( '' !== $text_colour_effective ) {
 // text-gradient clip above cannot reach it.
 // fontWeight/lineHeight/letterSpacing/textTransform/textDecoration/
 // fontFamily/fontStyle/textAlign now emitted via sgs_typography_css_rule()
-// below (step 4, D971/D972 full-replacement track) — not here.
+// below (step 4, full-replacement track) — not here.
 
 // ---------------------------------------------------------------------------
 // 4. Scoped CSS assembly. uid is a CLASS (this block has no anchor support,
@@ -179,7 +179,7 @@ $scoped_css = array();
 if ( $root_decls ) {
 	$scoped_css[] = "{$root_sel}{" . implode( ';', $root_decls ) . ';}';
 }
-// D636 — old-browser fallback for a gradient textColour; a no-op (returns
+// old-browser fallback for a gradient textColour; a no-op (returns
 // '') when $text_colour was a flat colour.
 $text_colour_fallback_rule = sgs_text_colour_gradient_fallback_rule( $root_sel, $text_colour_effective );
 if ( '' !== $text_colour_fallback_rule ) {
@@ -198,14 +198,14 @@ if ( '' !== $text_colour_effective_hover ) {
 }
 
 // Typography — root prefix '', shared TypographyControls/sgs_typography_css_rule()
-// mechanism (D971/D972 full-replacement track). Covers fontSize (base +
+// mechanism (full-replacement track). Covers fontSize (base +
 // tablet + mobile tiers, same cascade-order Pattern A as before) plus
 // fontWeight/fontStyle/lineHeight/letterSpacing/textTransform/textDecoration/
 // fontFamily/textAlign (moved here from step 3's $root_decls above).
 // ⚠ Previously cast fontSize to 'int' — the shared helper's tiered path
 // defaults to 'float' (the objectively correct CSS behaviour: a client's
 // decimal UnitControl input is no longer silently rounded). This is a
-// deliberate, reasoned change, not a byte-identical swap — see D971/D972
+// deliberate, reasoned change, not a byte-identical swap —
 // helper-widening follow-up for the analysis.
 $font_size_css = sgs_typography_css_rule( $attributes, '', $root_sel, '', false, false, sgs_object_attr_keys( $block ) );
 if ( '' !== $font_size_css ) {

@@ -1,5 +1,5 @@
 """Acceptance measurements for the wiring-fingerprint gate (Task 2 of
-.claude/plans/archive/2026-10-04-wiring-fingerprint-gate.md), measured against the QC
+), measured against the QC
 council's labelled evidence. The oracle is in `tests/fixtures/`;
 each measurement reports `None`
 when its oracle is absent. Never imported by the gate itself.

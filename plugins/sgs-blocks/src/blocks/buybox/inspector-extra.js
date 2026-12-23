@@ -474,7 +474,7 @@ export function BuyboxExtraPanels( { attributes, setAttributes } ) {
 /**
  * Extra SgsColourPanel rows for the RRP pill + stock-status colours. Returned
  * separately (not rendered here) so edit.js can concatenate them onto its own
- * `colourRows` array and keep every colour control in the ONE panel (D609/D622).
+ * `colourRows` array and keep every colour control in the ONE panel.
  *
  * @param {Object}   o
  * @param {Object}   o.attributes    The block's attributes.

@@ -218,7 +218,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 	// columns is a TIER OBJECT (Spec 35 pass 4) — resolve each tier explicitly,
 	// or the preview would emit "--sgs-columns-desktop: [object Object]" and
-	// the CSS custom properties would silently fail (D567 class).
+	// the CSS custom properties would silently fail (class).
 	const columnsDesktop = Math.max(
 		1,
 		Math.floor(
@@ -367,7 +367,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 	return (
 		<>
-			{ /* D619/D621 — ONE grouped, SGS-OWNED colour panel, mounted FIRST so
+			{ /* ONE grouped, SGS-OWNED colour panel, mounted FIRST so
 			   it sits at the top of the Styles tab. Replaces the old scattered
 			   "Colours" ToolsPanel (Panel 6) + the colour rows that used to live
 			   in the former Hover Effects panel.
@@ -735,7 +735,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				{ /* Typography — replaces the old WP-native supports.typography
 				    (fontSize/lineHeight only, targeted at .sgs-post-grid__title via
 				    block.json selectors.typography) with the shared TypographyControls
-				    component + sgs_typography_css_rule() render.php helper (D971/D972
+				    component + sgs_typography_css_rule() render.php helper (an earlier change
 				    full-replacement track). Prefix "title" since the native support's
 				    actual target was the post title, not the block root — defaults
 				    also now expose weight/style, which native typography never offered

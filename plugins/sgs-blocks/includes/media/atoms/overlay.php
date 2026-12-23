@@ -10,7 +10,7 @@
  * every media atom is contracted to emit ONLY `--custom-property:value`
  * (`_base.css`'s L4 contract). See the JS twin's docblock for the full
  * "three implementations, one bypassing the shared emitter" background and
- * the inconsistent-naming note (D338, no renames either side).
+ * the inconsistent-naming note (no renames either side).
  *
  * ── `OverlayOpacity` is TIERED (2026-09-03) — see the JS twin's docblock for
  * the full rationale. `OverlayOpacity` has been in `MEDIA_TIERED_BASES` for

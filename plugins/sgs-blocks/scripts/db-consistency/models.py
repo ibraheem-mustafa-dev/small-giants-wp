@@ -1,6 +1,5 @@
 """models.py — shared data types for the F6 DB-consistency suite.
 
-Spec ref: .claude/plans/2026-06-20-f6-db-consistency-design.md §5
 """
 from __future__ import annotations
 

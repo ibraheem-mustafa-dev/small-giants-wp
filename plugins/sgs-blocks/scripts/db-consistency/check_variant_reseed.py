@@ -1,6 +1,6 @@
 """check_variant_reseed.py — Check #5: variant_slots ↔ block.json determinism.
 
-Spec ref: F6 deferred follow-up (D237) — the most valuable new check.
+Spec ref: F6 deferred follow-up — the most valuable new check.
 
 variant_slots is reseeded from each block's block.json supports.sgs.variants by
 set-difference: a variant's discriminating slots = its slots MINUS the union of

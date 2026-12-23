@@ -9,10 +9,10 @@
  * from the live reference rig. Testing a hand-rolled replica of the maths
  * would prove only that two of my own implementations agree; importing the
  * real thing is what makes the check ground-truth rather than self-consistent.
- * D882 named "not yet wired into `generative-background.js`" as the specific
+ * An earlier change named "not yet wired into `generative-background.js`" as the specific
  * outstanding gap — this module is what closes it.
  *
- * ── THE THREE LAYERS (D882) ────────────────────────────────────────────────
+ * ── THE THREE LAYERS ────────────────────────────────────────────────
  *
  * The folded look is THREE transforms composed, not one. An earlier session
  * read `68467.glsl` in isolation, found only layer 3 there, and concluded the
@@ -38,7 +38,7 @@
  * ── PROVENANCE ─────────────────────────────────────────────────────────────
  *
  * The fold algorithm and the preset values below are ported from Stripe's hero
- * reference rig per Bean's explicit, twice-confirmed authorisation at D880,
+ * reference rig per Bean's explicit, twice-confirmed authorisation,
  * which reverses this project's "describe and reimplement, never copy" rule
  * for this mechanism specifically. What is reproduced here is the ALGORITHM
  * and its MEASURED CONSTANTS, written in our own code — no reference source

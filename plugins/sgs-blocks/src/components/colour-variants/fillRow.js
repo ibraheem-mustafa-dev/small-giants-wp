@@ -66,7 +66,7 @@ import { __ } from '@wordpress/i18n';
  *   helper's contract and computes a row's state count from the `attrs` keys it can
  *   see statically. Its own header says so: if this helper gains a third state, that
  *   function MUST change in the SAME commit or the census silently misreports (a row
- *   that renders three states while the gate counts two — D738 in the other
+ *   that renders three states while the gate counts two — in the other
  *   direction). It was changed in the same commit that added this paragraph.
  *   ⚠ A `current` state is appended only when `hover` is also supplied. A
  *   Current-without-Hover row has no caller in this tree and no meaning in the
@@ -150,7 +150,7 @@ export default function fillRow( {
 			value: get(),
 			onChange: ( val ) => set( val ?? '' ),
 			// linked:true stores the PALETTE SLUG rather than a resolved hex, so a
-			// client's brand token survives a theme change (D717/D740). This is NOT
+			// client's brand token survives a theme change. This is NOT
 			// conditional on the binding shape — it is a property of DesignTokenPicker
 			// itself, so it applies identically on the get/set path.
 			linked: true,
@@ -187,7 +187,7 @@ export default function fillRow( {
 	// ⛔ BUILT AS LITERAL ARRAY ENTRIES, DELIBERATELY — never .map()/.filter() over a
 	// spec list. Rule 31 resolves the state COUNT STATICALLY and cannot evaluate a
 	// runtime predicate: a computed states array renders both states correctly while
-	// the detector reports "carries 1 state". That is D738 — the code improved and the
+	// the detector reports "carries 1 state". That is the code improved and the
 	// gate went blind, which is worse than the honest finding it replaced. The `hover`
 	// entry below is appended conditionally at ARRAY level, which stays statically
 	// resolvable; the entries themselves are never generated.
@@ -197,7 +197,7 @@ export default function fillRow( {
 		value: attributes[ base ],
 		onChange: ( val ) => setAttributes( { [ base ]: val ?? '' } ),
 		// linked:true stores the PALETTE SLUG rather than a resolved hex, so a client's
-		// brand token survives a theme change (D717 for the overlay, D740 for shadow —
+		// brand token survives a theme change (for the overlay, for shadow —
 		// both shipped as bugs where a picker silently unlinked the token on every pick).
 		linked: true,
 		...( gradient
@@ -226,7 +226,7 @@ export default function fillRow( {
 
 	// Spec 36 §14 FR-41-3: the THIRD state. Built as its own literal entry and appended
 	// at ARRAY level below, exactly like `hoverState` — never generated, never
-	// `.map()`-ed, for the same D738 reason recorded above.
+	// `.map()`-ed, for the same reason recorded above.
 	const currentState = {
 		key: 'current',
 		label: __( 'Current', 'sgs-blocks' ),

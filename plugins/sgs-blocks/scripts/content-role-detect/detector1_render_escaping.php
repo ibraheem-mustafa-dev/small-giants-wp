@@ -488,7 +488,7 @@ function classify_esc_attr_window(string $before): string {
     // a11y-text role, classification styling-behaviour -- EXCLUDED from the content walk.
     // Both are wrong there:
     //   * alt         -- a client AUTHORS alt text and edits it; it must transfer.
-    //   * placeholder -- D482 ruled explicitly "a placeholder is content"; 13 rows were
+    //   * placeholder -- ruled explicitly "a placeholder is content"; 13 rows were
     //                    reclassified from 'behaviour' to content on exactly that basis.
     // aria-label/title ARE functional accessible names, often DERIVED in render.php rather
     // than authored (responsive-logo builds a fallback from the site name), so they stay

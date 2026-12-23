@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * fix.js — the WRITING half of the colour-conformance triad (D542, Task 1).
+ * fix.js — the WRITING half of the colour-conformance triad (Task 1).
  *
  * Scope: TIER A ONLY — rows survey.js verdicts as
  * `AUTOFIXABLE:helper-at-existing-selector`, AND (this file's own further
@@ -942,7 +942,7 @@ function hoverAttrName( baseAttr ) {
 // bound to `itemTextColourHover` — a semantically-hover attribute in a
 // structurally-normal slot. The key-only check passed, and the tool planned a
 // render.php read of `$attributes['itemTextColourHoverHover']`. WordPress
-// silently DISCARDS an attribute a block.json doesn't declare (D338), so that
+// silently DISCARDS an attribute a block.json doesn't declare, so that
 // would have shipped permanently-dead render code behind a control that could
 // never be set, through a green gate — the exact silent-failure class this
 // codemod's refuse-rather-than-guess discipline exists to prevent.
@@ -1238,7 +1238,7 @@ function removePropsFromClone( text, editSrc, normalState, propsToRemove ) {
 // RESPONSIVE_AND_STATE_SUFFIXES treats Hover as a state of the base attr
 // (no separate attrMap entry needed), but Gradient gets no such treatment,
 // which is exactly the gap `fix.js --apply` shipped twice without closing
-// (nav-menu.burgerBgGradient/indicatorColourGradient, D948 session 10 —
+// (nav-menu.burgerBgGradient/indicatorColourGradient, session 10 —
 // fixed by hand both times, never taught to the tool until now).
 //
 // Refuse rather than guess, matching this file's whole discipline: an
@@ -1246,7 +1246,7 @@ function removePropsFromClone( text, editSrc, normalState, propsToRemove ) {
 // forward-resolution pass AT ALL, so writing the key there would be
 // silently inert — indistinguishable from working until someone runs
 // check-element-manifest-conformance.js and finds an orphan. Caught live
-// exactly this way on nav-menu.indicatorColour (D948) before this function
+// exactly this way on nav-menu.indicatorColour before this function
 // existed; the first version of that hand-fix used `clusters: []` and had
 // to be corrected. Only 'fill' and 'border' mechanisms ever reach this
 // function — planRow refuses 'text' mechanism gradients outright before
@@ -2253,7 +2253,7 @@ function assert( cond, msg ) {
 
 function countLiteralStatesElements( editSrc ) {
 	// Re-parse the OUTPUT and count the states ArrayExpression's elements
-	// STATICALLY — exactly what rule 31 does. This is the D738 guard: it must
+	// STATICALLY — exactly what rule 31 does. This is the guard: it must
 	// be a literal ArrayExpression, never a runtime-computed count.
 	const ast = babelParser.parse( editSrc, BABEL_PARSE_OPTS );
 	let statesNode = null;
@@ -2442,7 +2442,7 @@ if ( '' !== $title_colour ) {
 		assert( before.blockJson === after.blockJson, 'DRY RUN mutated block.json' );
 	} );
 
-	check( 'APPLY writes a literal hover state (D738 guard: static element count)', () => {
+	check( 'APPLY writes a literal hover state (guard: static element count)', () => {
 		const plan = Object.assign( {}, fixt1Plan, {
 			dir: 'fixture-a',
 			slug: 'sgs/fixture',
@@ -2838,7 +2838,7 @@ if ( '' !== $panel_bg ) {
 		assert( !! bj.attributes.panelBgGradient, 'block.json missing panelBgGradient declaration' );
 		assert(
 			bj.supports.sgs.elements[ 0 ].attrMap[ 'css:background-image' ] === 'panelBgGradient',
-			'block.json missing the manifest attrMap entry for panelBgGradient — the D948 gap this fix closes'
+			'block.json missing the manifest attrMap entry for panelBgGradient — the gap this fix closes'
 		);
 
 		let phpAfter = fs.readFileSync( path.join( fixt6, 'render.php' ), 'utf8' );
@@ -2876,13 +2876,13 @@ if ( '' !== $panel_bg ) {
 	} );
 
 	// -------------------------------------------------------------------
-	// resolveManifestGradientSite() — the D948 attrMap-gap fix, session 12.
+	// resolveManifestGradientSite() — the attrMap-gap fix, session 12.
 	// Three controls: refuses on a missing/empty clusters[] (the exact live
 	// incident this function exists to prevent, nav-menu.indicatorColour),
 	// refuses when no element's attrMap resolves the base attribute at all,
 	// and is idempotent when the gradient key is already present.
 	// -------------------------------------------------------------------
-	check( 'manifest attrMap fix REFUSES when the element declares clusters:[] (D948 live incident shape), file byte-identical', () => {
+	check( 'manifest attrMap fix REFUSES when the element declares clusters:[] (live incident shape), file byte-identical', () => {
 		const fixt6b = makeFixture( tmpRoot, 'fixture-f-no-cluster', {
 			editJs: FIXTURE_EDIT_JS_FILL.replace( /panelBg/g, 'panelBg2' ),
 			renderPhp: FIXTURE_RENDER_PHP_FILL.replace( /panel_bg/g, 'panel_bg2' ).replace( /panelBg/g, 'panelBg2' ),
@@ -3719,7 +3719,7 @@ if ( '' !== $strap_colour ) {
 	// to an attribute whose NAME already carries a state suffix. The
 	// state-key-only check let it through and the tool planned a render read of
 	// `$attributes['itemTextColourHoverHover']` — an attribute no block.json
-	// declares, which WP silently discards (D338): permanently-dead render code
+	// declares, which WP silently discards: permanently-dead render code
 	// behind an unreachable control, through a green gate.
 	// -----------------------------------------------------------------------
 	check( 'double-state-suffix: an already-state-scoped base attr is REFUSED by name, never stacked into <attr>HoverHover', () => {

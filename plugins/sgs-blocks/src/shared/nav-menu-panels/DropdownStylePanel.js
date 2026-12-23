@@ -19,7 +19,7 @@ import {
  * Styles tab: "Submenu — Container" (Spec 36 §14.9.9).
  *
  * Merged from nav-menu/DropdownStylePanel.js (the bar's full version) and the
- * drawer's own heavily-trimmed copy (D1059 split + D1060 ruling 6,
+ * drawer's own heavily-trimmed copy (An earlier change split + ruling 6,
  * 2026-09-14 reconciliation) — the two versions genuinely diverge, per the
  * split plan's own Step 3: the bar's floating dropdown needs sizing/shadow
  * controls the drawer's inline accordion row has no use for.
@@ -27,7 +27,7 @@ import {
  * `showSizingControls` (bar `true`, drawer `false`) gates every control the
  * drawer's own block.json does NOT declare an attribute for. Rendering these
  * unconditionally would write to attributes the drawer's manifest doesn't
- * declare — a dead control (D338), which `check-dead-controls.js` bans:
+ * declare — a dead control, which `check-dead-controls.js` bans:
  *   - "Distance below the bar" (`submenuTopOffset`) — BAR-only; meaningless
  *     for a row that flows inline rather than floating.
  *   - "Minimum width" (`submenuMinWidth`) — not on the drawer. The drawer's
@@ -261,7 +261,7 @@ export default function DropdownStylePanel( {
 			   `sgs_shadow_attr_map( 'submenuShadow' )` takes the same no-options call,
 			   and BOTH sides must carry the same opt-in or JS binds a key the block
 			   never declares and the editor silently discards every write to it
-			   (D338). ⛔ Shadow is gradient-exempt by mechanism: `box-shadow` takes a
+. ⛔ Shadow is gradient-exempt by mechanism: `box-shadow` takes a
 			   colour, and a gradient there is invalid CSS the browser drops. */ }
 			{ showBox && (
 				<ToolsPanelItem

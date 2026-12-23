@@ -1,8 +1,7 @@
 <?php
 /**
  * Section-adaptive header scroll trigger — the single writer for
- * sgs/site-header's `scrolledTrigger` / `scrolledOffset` (Wave 3C U-13 M-03,
- * `.claude/reports/2026-09-26-u13-header-ink-design.md` §4.6).
+ * sgs/site-header's `scrolledTrigger` / `scrolledOffset` (Wave 3C U-13 M-03).
  *
  * `scrolledTrigger` chooses what makes view.js add `is-header-scrolled` /
  * `is-header-shrunk`:

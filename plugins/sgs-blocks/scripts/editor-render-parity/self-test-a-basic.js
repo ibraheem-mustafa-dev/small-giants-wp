@@ -320,8 +320,8 @@ function runCheckABasic( ctx ) {
 	// exemption is an EXACT-NAME set, not a pattern, so a genuine static
 	// property the canvas SHOULD show is never swept in. `backgroundRepeat`
 	// is this file's own brief-cited worked example of a property the canvas
-	// should render (see reports/2026-08-26-check-a-triage-group-b.md, line
-	// 88's "canvas should show" case). Identical fixture shape to the
+	// should render (the
+	// "canvas should show" case). Identical fixture shape to the
 	// ariaLabel exemption fixture above, differing only in the attribute
 	// name, so the ONLY thing under test is whether that name is in the
 	// exempt Set.

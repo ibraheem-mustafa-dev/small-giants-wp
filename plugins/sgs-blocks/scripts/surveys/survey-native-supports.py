@@ -3,7 +3,7 @@ r"""Phase 2.2 census — native WordPress `supports` capability routing.
 
 WHY THIS EXISTS
 ----------------
-`spec-35-capability-routing-doctrine.md` Part 3 (council-verified, 2026-08-11)
+(council-verified, 2026-08-11)
 established that WordPress's Block Selectors API CANNOT reroute an individual
 block instance's support styles to an inner element — every native support
 (`color`, `__experimentalBorder`, `typography`, `spacing`, `dimensions`,

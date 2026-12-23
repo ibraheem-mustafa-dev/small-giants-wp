@@ -791,7 +791,7 @@ const PREFIXED_HELPER_SUFFIXES = {
 		'ColourTextHover',
 		'ColourBorderHover',
 		'ColourBorderHoverGradient',
-		// Added 2026-09-04 (D942/D956 gate) — the helper's text-gradient
+		// Added 2026-09-04 (gate) — the helper's text-gradient
 		// branch reads these two the same $prefix.'Suffix' way; only paints
 		// per-state when that state's own ColourBackground(Hover) is unset.
 		'ColourTextGradient',
@@ -1275,7 +1275,7 @@ function checkBlock( block, wrapperControlled, sharedCorpus, contextConsumed ) {
 		// the test globally true and clear genuinely-dead variants (adversarial-
 		// council Spec-Lawyer M3 / Guard-Skeptic S2, 2026-06-08).
 		//
-		// NARROWED AGAIN 2026-08-07 (D516) — now BREAKPOINT_DYNAMIC_RE, matching
+		// NARROWED AGAIN 2026-08-07 — now BREAKPOINT_DYNAMIC_RE, matching
 		// CHECK 4. Scoping to ownCorpus (above) removed the shared-corpus noise but
 		// left the block's OWN `@media` as sufficient evidence, which is still not a
 		// statement about THIS attr: hero.splitImageTablet was cleared purely because

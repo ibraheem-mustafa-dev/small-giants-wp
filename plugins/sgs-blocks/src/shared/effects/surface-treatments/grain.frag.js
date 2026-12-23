@@ -1,5 +1,5 @@
 /**
- * SGS Tier W — film-grain fragment shader (Spec 38 §1.2b, D479).
+ * SGS Tier W — film-grain fragment shader (Spec 38 §1.2b).
  *
  * A single-pass, per-pixel treatment: no second texture, no previous frame,
  * no loop (this directory's contract — see `../webgl/README.md` "SINGLE PASS

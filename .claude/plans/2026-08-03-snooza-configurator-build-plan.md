@@ -119,7 +119,7 @@ The proposal prices this as a plugin licence, meaning Bean is committing to sell
 
 ## 10. Byte budget
 
-Per the WebGL research already on file (`.claude/reports/2026-08-02-webgl-adoption-research.md`), `three.js` alone is 182KB gzipped — 3.6× the framework's whole 50KB/page JS budget — and `@google/model-viewer` bundles three.js internally, so it is unavoidably over budget by the letter of the existing rule.
+Per the WebGL research already on file, `three.js` alone is 182KB gzipped — 3.6× the framework's whole 50KB/page JS budget — and `@google/model-viewer` bundles three.js internally, so it is unavoidably over budget by the letter of the existing rule.
 
 - **Recommendation:** add an explicit **configurator-page byte budget exception** (documented, not silent) — product/PDP pages carrying the 3D viewer get a separate budget line (a realistic ceiling to research/confirm in the build session — `model-viewer`'s own gzipped size plus the existing buybox/product-card JS, likely 150-220KB total for that page class), while every other page on the site keeps the standard 50KB/page rule untouched. This mirrors how the framework already treats GSAP/Lenis as Tier G/H bounded exceptions rather than blanket budget changes.
 - **Gate it with `detect-gpu` (MIT, small, purpose-built)** — checked before `model-viewer`'s script even loads. Devices that fail the capability check get the static image gallery (already built, zero extra bytes) instead of ever downloading the 3D bundle. This keeps the byte cost opt-in per capable device, not a tax on every visitor.

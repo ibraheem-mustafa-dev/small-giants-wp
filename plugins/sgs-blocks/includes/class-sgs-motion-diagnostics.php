@@ -1,7 +1,7 @@
 <?php
 /**
  * SGS Motion Diagnostics — an admin support surface for motion complaints
- * (Step 18, Spec 38, D448).
+ * (Step 18, Spec 38).
  *
  * PROBLEM THIS EXISTS TO SOLVE
  * `SGS_Motion_Registry` already reports WHY an effect was skipped
@@ -36,7 +36,7 @@
  *     mirrors the registry's own documented "two independent signals" design
  *     (see that file's `sniff_block()` docblock) without needing to touch it.
  *
- * PER-PAGE BUDGET (Step 19 / D448)
+ * PER-PAGE BUDGET (Step 19)
  * Bean's ruling: a per-page motion cost over Spec 02's <50KB JS budget is not
  * something this framework should silently exempt, nor something it should
  * enforce by capping what an operator can author. The fix is VISIBILITY: this
@@ -675,7 +675,7 @@ final class Sgs_Motion_Diagnostics {
 	}
 
 	/**
-	 * Render the per-page budget summary (Step 19 / D448) — reported, and
+	 * Render the per-page budget summary (Step 19) — reported, and
 	 * ALWAYS reported, whether over or under budget. This is deliberately not
 	 * a pass/fail badge that only appears on failure: an operator should be
 	 * able to see "comfortably under budget" just as easily as "over".

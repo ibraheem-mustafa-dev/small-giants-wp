@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Migrate hand-authored `style.spacing` to the block-OWNED padding/margin attrs.
 
-WHY THIS EXISTS (2026-08-21). D707/D555 moved `padding`/`margin` on four blocks off WP's
+WHY THIS EXISTS (2026-08-21). An earlier change moved `padding`/`margin` on four blocks off WP's
 native `supports.spacing` and onto block-owned object attrs, because **a WP-native support
 cannot carry a framework default** — which is why `sgs/container` had no horizontal gutter
 and rendered flush to the viewport edge. The block.json half shipped. The ~57 hand-authored

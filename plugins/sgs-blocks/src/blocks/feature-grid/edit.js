@@ -165,7 +165,7 @@ export default function Edit( { attributes, setAttributes } ) {
 			? attributes.backgroundColour
 			: '';
 
-	// D288/D636 pattern (mirrors sgs/container): render.php applies textColour/
+	// pattern (mirrors sgs/container): render.php applies textColour/
 	// textColourGradient to $root_sel — the block's own root `grid` element
 	// (block.json's `wrapper`-flagged `grid` element attrMap css:color/
 	// css:background-image) — so the preview belongs on blockProps.style,

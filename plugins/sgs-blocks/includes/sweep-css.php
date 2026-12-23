@@ -2,8 +2,7 @@
 /**
  * Directional sweep effect — shared angle-driven hover-wipe primitive.
  *
- * FR-41-37 follow-up (2026-09-13, design doc:
- * `.claude/reports/2026-09-13-directional-sweep-effect-design.md`, Approach A).
+ * FR-41-37 follow-up (2026-09-13, Approach A).
  * Generalises the hard-edge 2-colour "sweep" wipe (previously hard-coded to a
  * horizontal, bottom-glued band in `nav-menu-css.php`) to ANY angle, driven by
  * one server-computed CSS custom function — `linear-gradient(<angle>deg, …)`

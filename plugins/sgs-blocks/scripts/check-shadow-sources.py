@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 """
 check-shadow-sources.py — the shadow-source detector (D4/D5 follow-on, survey stage).
-
-Design: `.claude/reports/2026-09-23-shadow-tone-design.md` (D4, D5 and the Council
-section). Precedent for the survey/fix/check/self-test shape: `dedupe-shadow-colour-rows.py`
+ Precedent for the survey/fix/check/self-test shape: `dedupe-shadow-colour-rows.py`
 and `fanout-overlay-sibling-attrs.py`.
 
 WHAT THIS SCRIPT DOES:
@@ -1010,7 +1008,7 @@ def evaluate_baseline(vs: list[dict], baseline: list[dict]) -> tuple[list[dict],
 # Survey assembly + violation predicate
 # ---------------------------------------------------------------------------
 # ---------------------------------------------------------------------------
-# Hover coverage (task lift-2, design H6 — .claude/reports/2026-09-23-shadow-hover-lift-design.md)
+# Hover coverage (task lift-2, design H6)
 # ---------------------------------------------------------------------------
 # The markers a file carries when its shadow emitter has been wired to the automatic-lift
 # mechanism (design H4): a direct call to the shared helper, or a call to a function that
@@ -1150,7 +1148,6 @@ def build_survey() -> dict:
 
     return {
         "generated_by": "check-shadow-sources.py",
-        "design_doc": ".claude/reports/2026-09-23-shadow-tone-design.md",
         "css_sources": css_sources,
         "php_sources": php_sources,
         "variation_sources": variation_sources,

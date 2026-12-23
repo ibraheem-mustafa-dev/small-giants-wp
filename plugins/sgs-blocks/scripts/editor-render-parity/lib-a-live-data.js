@@ -12,11 +12,11 @@
  *   side passes the whole attribute array to the helper, which is why Signal 1's
  *   per-variable dataflow cannot see the consumption.
  *
- * SIGNAL 4 — LIVE-EXTERNAL-DATA PLACEHOLDER EXEMPTION (2026-08-13, D613).
+ * SIGNAL 4 — LIVE-EXTERNAL-DATA PLACEHOLDER EXEMPTION (2026-08-13).
  *   Real shape: sgs/buybox and sgs/google-reviews render a static
  *   "configure this" placeholder in the editor canvas because their real
  *   content comes from a live source (a WooCommerce product, a Google
- *   Places API response) the editor cannot replay. 21 of 23 D605 OTHER-SHAPE
+ *   Places API response) the editor cannot replay. 21 of 23 an earlier change OTHER-SHAPE
  *   findings were exactly this. Two conditions must BOTH hold, deliberately
  *   conservative:
  *   (a) render.php reaches a canonical WordPress/WooCommerce live-data
@@ -78,7 +78,7 @@ function declaresScrimSupport( blockDir ) {
 	}
 }
 
-// SIGNAL 4 — live-external-data placeholder exemption (D605/D613)
+// SIGNAL 4 — live-external-data placeholder exemption
 // ---------------------------------------------------------------------------
 //
 // A block whose render.php feeds a live external source (a WooCommerce
@@ -86,7 +86,7 @@ function declaresScrimSupport( blockDir ) {
 // cannot preview that data in the editor canvas — there is no live product,
 // no live query context, no live API response to show. Such a block
 // deliberately renders a static "configure this / here's a placeholder"
-// canvas instead of a misleading preview. Measured live (D605): 21 of 23
+// canvas instead of a misleading preview. Measured live: 21 of 23
 // OTHER-SHAPE findings are exactly this shape, across sgs/buybox (calls
 // wc_get_product() directly) and sgs/google-reviews (delegates to
 // Google_Reviews_Settings::fetch_reviews(), which calls wp_remote_post() one

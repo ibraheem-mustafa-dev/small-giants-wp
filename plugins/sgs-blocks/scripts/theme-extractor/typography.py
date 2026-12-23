@@ -1,6 +1,6 @@
 """typography.py — base + heading typography from COMPUTED nodes (Spec 33 FR-33-3, the drift-killer).
 
-D303 was caused by trusting a DECLARED value (and, worse, a hero-section override lifted into the
+An earlier change was caused by trusting a DECLARED value (and, worse, a hero-section override lifted into the
 GLOBAL h1). This module reads only COMPUTED facts and picks the REPRESENTATIVE base:
 
   * body base = the computed style of the longest non-chrome main-content ``<p>`` (the canonical body

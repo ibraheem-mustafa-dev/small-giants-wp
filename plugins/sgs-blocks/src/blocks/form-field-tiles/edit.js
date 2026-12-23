@@ -147,7 +147,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	// the desktop tier (there is no per-tier UI here); resolve it for both the
 	// RangeControl value and the inline grid-template-columns preview, or a
 	// raw setAttributes({ columns: val }) would coerce the whole object-typed
-	// attr to its block.json default (D563 bug class).
+	// attr to its block.json default (bug class).
 	const previewTier = usePreviewTier();
 	const columnsDesktop =
 		resolveResponsiveTier( columns, 'desktop' )?.value || 3;

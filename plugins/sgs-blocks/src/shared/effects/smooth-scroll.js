@@ -1,5 +1,5 @@
 /**
- * Site-level smoothed scrolling — Spec 38 FR-38-18 (D422).
+ * Site-level smoothed scrolling — Spec 38 FR-38-18.
  *
  * WHAT THIS IS
  * A weighted, slightly-lagged feel to ordinary scrolling: the presentation
@@ -7,7 +7,7 @@
  * module is only ever enqueued when that setting is ON, so a site not using it
  * ships zero bytes of it.
  *
- * WHY LENIS AND NOT GSAP ScrollSmoother (D422 — supersedes the D407 resolution)
+ * WHY LENIS AND NOT GSAP ScrollSmoother (supersedes the resolution)
  * ScrollSmoother works by putting page content inside `#smooth-wrapper >
  * #smooth-content` and TRANSFORMING that content. A transformed ancestor
  * silently stops `position: sticky` from pinning — which is exactly what our
@@ -250,7 +250,7 @@ export function initSmoothScroll() {
 			/*
 			 * Lenis's anchor handling stays OFF. The theme already publishes
 			 * `--sgs-header-height` and consumes it via `scroll-padding-top`
-			 * (Spec 37 D391 / WCAG 2.4.11), and anchors were measured landing
+			 * (Spec 37 an earlier change / WCAG 2.4.11), and anchors were measured landing
 			 * correctly clear of the sticky header with Lenis running and that
 			 * mechanism untouched. Turning Lenis's own anchor handling on would
 			 * put a second driver on the same click for no measured gain.

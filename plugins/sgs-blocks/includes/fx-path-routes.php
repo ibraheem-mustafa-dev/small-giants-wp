@@ -1,13 +1,13 @@
 <?php
 /**
- * Motion-path route expansion — Spec 38 §11.2, the D427 amendment.
+ * Motion-path route expansion — Spec 38 §11.2, the amendment.
  *
  * WHAT THIS CLOSES
  * `fx-motion-path.js` resolves a CSS SELECTOR (`data-sgs-fx-motion-path-target`)
  * to an element and reads its geometry. That is a perfectly good RUNTIME
  * contract and a completely unusable AUTHORING one — a tech-illiterate client
  * cannot type a CSS selector, and there was no element for it to point at even
- * if they could. D427's signed shape puts a PRESET layer above that contract
+ * if they could. Signed shape puts a PRESET layer above that contract
  * instead of replacing it:
  *
  *   client picks a route thumbnail  ->  `data-sgs-fx-path="arc"`
@@ -319,9 +319,9 @@ function sgs_expand_fx_path_route( string $block_content ): string {
 	$processor->set_attribute( 'data-sgs-fx-motion-path-target', '#' . $id );
 
 	/*
-	 * ANCHOR POSITIONING (D442 follow-up, 2026-08-12) — closes the
+	 * ANCHOR POSITIONING (follow-up, 2026-08-12) — closes the
 	 * oversized-route-box defect this file's docblock has carried as
-	 * "known-open" since D442. The route SVG was sized via
+	 * "known-open". The route SVG was sized via
 	 * `position:absolute; inset:0` against its DOM PARENT (whatever the
 	 * block happens to sit inside — `.entry-content`, a container's shared
 	 * child area…), never against the travelling block's OWN box. CSS
@@ -348,7 +348,7 @@ function sgs_expand_fx_path_route( string $block_content ): string {
 	}
 
 	$svg = \sprintf(
-		// preserveAspectRatio="none" REMOVED 2026-08-01 (D442). It stretched the route's
+		// preserveAspectRatio="none" REMOVED 2026-08-01. It stretched the route's
 		// authored viewBox independently on each axis, so the traveller inherited a skewed,
 		// non-uniform scale — measured live as transform matrix coefficients a=0.0937 / d=0.0937
 		// against b=-0.9956 / c=0.9956 on the canary. Omitting the attribute restores the SVG

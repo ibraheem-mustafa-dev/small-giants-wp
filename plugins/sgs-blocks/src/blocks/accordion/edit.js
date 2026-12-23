@@ -158,7 +158,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 	return (
 		<>
-			{ /* D609/D618 uniformity rollout — ONE grouped, SGS-owned colour panel
+			{ /* uniformity rollout — ONE grouped, SGS-owned colour panel
           (own PanelBody, default InspectorControls group), rendered FIRST so
           it sits at the top of the inspector. Replaces the old scattered
           "Colours" PanelBody below. No hover siblings exist for these three
@@ -551,7 +551,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			<InspectorControls group="styles">
 				{ /* Typography — replaces the old WP-native supports.typography
             (fontSize/lineHeight only) with the shared TypographyControls
-            component + sgs_typography_css_rule() render.php helper (D971/D972
+            component + sgs_typography_css_rule() render.php helper (an earlier change
             full-replacement track). Root prefix "" since this is a
             single-target block; defaults also expose weight/style, which
             native typography never offered here. */ }

@@ -1206,7 +1206,7 @@
 // the media fill its column; it does not touch grid-column/grid-row
 // placement, which the media-under block above already owns.
 //
-// ⛔ WRITTEN FIRST, INSIDE `@media (min-width: 768px)` ON PURPOSE — D894 was
+// ⛔ WRITTEN FIRST, INSIDE `@media (min-width: 768px)` ON PURPOSE — an earlier change was
 // caused by exactly the opposite: a placement rule at (0,6,0) with NO media
 // query out-ranking a mobile collapse rule at (0,5,0). Every rule here is
 // scoped so it cannot reach mobile at all; phones always render compact.

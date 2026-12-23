@@ -1,6 +1,6 @@
 /**
  * Wave 3C U-9 + U-11 "how a menu closes" — pure-logic gate for the close
- * control (.claude/reports/2026-09-24-u9-u11-design.md).
+ * control.
  *
  * Subject: `src/shared/nav-interactivity/close-control.js` — the opener
  * liveness test (§4.2, the revised FR-36-6 predicate) and the close-on-scroll

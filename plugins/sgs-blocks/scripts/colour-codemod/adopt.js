@@ -17,7 +17,7 @@
  * named reasons — never a bare "couldn't do it" — and every named reason is
  * asserted by a self-test fixture that reproduces it for real.
  *
- * ⛔ D738 GUARD, INHERITED FROM `core/golden.js`'s `describeRow()`. Rule 31
+ * ⛔ GUARD, INHERITED FROM `core/golden.js`'s `describeRow()`. Rule 31
  * resolves a row's state COUNT and gradient presence STATICALLY. Adopting a
  * helper changes the SOURCE SHAPE (a literal `states` array becomes a helper
  * call with no literal array at all) — `describeRow()` already special-cases
@@ -850,7 +850,7 @@ function runSelfTest() {
 		assert( afterDescribe, 'describeRow returned null on the rewritten helper call' );
 		assert(
 			afterDescribe.statesCount === beforeDescribeText.statesCount,
-			`statesCount drifted: before ${ beforeDescribeText.statesCount }, after ${ afterDescribe.statesCount } — adoption BLINDED the census (D738 class)`
+			`statesCount drifted: before ${ beforeDescribeText.statesCount }, after ${ afterDescribe.statesCount } — adoption BLINDED the census (class)`
 		);
 		assert(
 			afterDescribe.hasGradient === beforeDescribeText.hasGradient,

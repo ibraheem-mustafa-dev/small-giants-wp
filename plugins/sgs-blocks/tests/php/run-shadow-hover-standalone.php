@@ -1,8 +1,7 @@
 <?php
 /**
  * Standalone tests for the automatic hover shadow: includes/helpers-shadow-hover.php.
- *
- * Design: `.claude/reports/2026-09-23-shadow-hover-lift-design.md` (H1/H2). Covers the map
+ * Covers the map
  * lookup (preset -> preset, preset -> literal, no entry), the procedural lift for a custom
  * layered shape, the literal-validation gate (a hostile snapshot value must yield ''), and the
  * real theme.json's own map (nothing else binds this test to what the theme actually ships).

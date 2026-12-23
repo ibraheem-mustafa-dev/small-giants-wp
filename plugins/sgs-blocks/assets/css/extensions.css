@@ -265,7 +265,7 @@
  * FRONTEND. Until this pass only sgs/container built a JS+CSS mirror so the
  * EDITOR CANVAS showed the same thing — CHECK A finding group
  * "BackgroundPanel canvas-preview gap"
- * (reports/2026-08-26-check-a-triage-group-b.md, root-cause group 1).
+ * (root-cause group 1).
  *
  * `src/utils/background-preview.js`'s `backgroundPreview()` is the ONE JS
  * mirror every adopting block now calls; it writes the `--sgs-ed-bg-*` /

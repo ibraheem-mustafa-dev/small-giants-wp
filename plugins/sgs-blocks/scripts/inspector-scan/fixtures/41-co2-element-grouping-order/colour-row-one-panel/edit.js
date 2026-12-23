@@ -2,7 +2,7 @@ import { InspectorControls } from '@wordpress/block-editor';
 import { PanelBody } from '@wordpress/components';
 import SgsColourPanel from '../../../../src/components/SgsColourPanel';
 
-// POSITIVE CONTROL for the D533/D537/D618/D609/D622 colour-row exemption:
+// POSITIVE CONTROL for the colour-row exemption:
 // the icon's colour lives as ONE row inside the shared SgsColourPanel, and
 // its non-colour control (size) lives in the icon's own panel. This is the
 // framework's documented two-mechanism model (nav-menu/edit.js,

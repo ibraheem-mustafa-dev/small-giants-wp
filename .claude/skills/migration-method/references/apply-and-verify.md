@@ -50,10 +50,10 @@ git status --porcelain                       # nothing of yours outstanding
 python plugins/sgs-blocks/scripts/build-deploy.py --target sandybrown
 ```
 
-⚠ **No rendered surface (developer tooling): this step is N/A; say so and substitute provably-identical behaviour**: diff the tool's own output against a baseline recovered with `git show <recorded-sha>:`. (D775.) ⚠ **A findings backlog has no `classify()` categories:** sample by the MECHANISM that fixes the finding, one live check per mechanism touched (D778), derived from the finding `key`'s tail, not its `kind` field (non-null on only one rule, `31-golden-colour-control`).
+⚠ **No rendered surface (developer tooling): this step is N/A; say so and substitute provably-identical behaviour**: diff the tool's own output against a baseline recovered with `git show <recorded-sha>:`. ⚠ **A findings backlog has no `classify()` categories:** sample by the MECHANISM that fixes the finding, one live check per mechanism touched, derived from the finding `key`'s tail, not its `kind` field (non-null on only one rule, `31-golden-colour-control`).
 
 Then open a real page rendering an affected block and check the changed property's computed value, **at least one instance per `classify()` category**, not one page.
 
 ⛔ **A green `--check` proves no instance was MISSED. It proves nothing about whether the transform was RIGHT.** Closing on a green gate violates `CLAUDE.md` Rule 5. This method does not replace Rule 5 or FP-13.
 
-⛔ **If the deploy aborts with `deployed-files-dirty`, do NOT reach for `--allow-dirty`**: that flag was D336's trigger, a ~2.5-hour two-client-site outage, and the abort message offers it without that context. Commit your paths, or declare `--payload <path>`. **If the uncovered list names files you did not write, stop and hand back.**
+⛔ **If the deploy aborts with `deployed-files-dirty`, do NOT reach for `--allow-dirty`**: that flag was an earlier change's trigger, a ~2.5-hour two-client-site outage, and the abort message offers it without that context. Commit your paths, or declare `--payload <path>`. **If the uncovered list names files you did not write, stop and hand back.**

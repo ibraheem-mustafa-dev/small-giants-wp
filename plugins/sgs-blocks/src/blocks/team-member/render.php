@@ -9,7 +9,7 @@
  * Converter CSS routing keys on block_attributes by block_slug (block.json-
  * derived), NOT on wraps_block/container_kind (walker-invisible), so dropping
  * the wrapper does not affect cloning. Same proven block-private pattern as
- * sgs/quote + sgs/button + sgs/heading + sgs/text (D294).
+ * sgs/quote + sgs/button + sgs/heading + sgs/text.
  *
  * The root <div> IS the block root, built via get_block_wrapper_attributes().
  *
@@ -206,7 +206,7 @@ if ( $hover_scale && in_array( $hover_scale, $allowed_scales, true ) ) {
 	$sgs_classes[]        = 'sgs-has-hover-scale';
 }
 
-// sgs_shadow_value_composed() composes the SHAPE-only attr (D621/D622
+// sgs_shadow_value_composed() composes the SHAPE-only attr (an earlier change
 // colour-panel split) with the separate colour attr — accepts a preset slug
 // (self-contained) OR a raw ShadowControl shape.
 $safe_hover_shadow = sgs_shadow_value_composed( $hover_shadow, $hover_shadow_colour );

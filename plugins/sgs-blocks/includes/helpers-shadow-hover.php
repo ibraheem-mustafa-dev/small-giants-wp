@@ -1,8 +1,7 @@
 <?php
 /**
  * The automatic hover shadow: `theme.json::settings.custom.shadowHover` resolved to CSS.
- *
- * Design: `.claude/reports/2026-09-23-shadow-hover-lift-design.md` (H1/H2). Every preset that
+ * Every preset that
  * draws a shadow gets a matching hover — either another preset (a "lifts to" reference) or a
  * literal written in the composer's own strict grammar. A custom layered shadow (the Layers /
  * Raw tabs, not a preset slug) instead lifts procedurally: each OUTER layer's y offset and

@@ -1,6 +1,6 @@
 <?php
 /**
- * MorphSVG shape-pair expansion — Spec 38 §11.2, the D427 amendment.
+ * MorphSVG shape-pair expansion — Spec 38 §11.2, the amendment.
  *
  * WHAT THIS CLOSES
  * `fx-morph.js` resolves a CSS SELECTOR (`data-sgs-fx-morph-target`) to a TO
@@ -9,7 +9,7 @@
  * itself) — see that file's own docblock, item 1. That is a perfectly good
  * RUNTIME contract and a completely unusable AUTHORING one: a tech-illiterate
  * client cannot draw two matched-topology SVG paths, and most SGS blocks
- * (a container, a button, a card…) are not shape elements at all. D427's
+ * (a container, a button, a card…) are not shape elements at all. An earlier change's
  * signed shape puts a PRESET layer above that contract instead of replacing
  * it:
  *
@@ -343,7 +343,7 @@ function sgs_expand_fx_shape_pair( string $block_content ): string {
 	$target_id = \wp_unique_id( 'sgs-fx-shape-' );
 
 	/*
-	 * ANCHOR POSITIONING (D442 follow-up, 2026-08-12) — the same fix as
+	 * ANCHOR POSITIONING (follow-up, 2026-08-12) — the same fix as
 	 * `fx-path-routes.php`'s route SVG, applied here. Both the visible FROM
 	 * shape and the hidden TO shape were sized via `position:absolute;
 	 * inset:0` against their DOM PARENT, never against the decorated
@@ -375,7 +375,7 @@ function sgs_expand_fx_shape_pair( string $block_content ): string {
 	}
 
 	/*
-	 * D452 — the fx attributes go on the inner <path>, NOT the <svg> wrapper.
+	 * the fx attributes go on the inner <path>, NOT the <svg> wrapper.
 	 *
 	 * `fx-morph.js`'s contract (see its docblock, "The element carrying
 	 * `data-sgs-fx="morph"` IS THE FROM SHAPE") requires a real shape node.

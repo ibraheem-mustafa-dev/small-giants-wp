@@ -294,13 +294,13 @@ if ( ! function_exists( 'sgs_border_radius_tiers' ) ) {
 	 * for a not-yet-migrated block. Census that date: all 50 caller blocks are
 	 * migrated (tier-object default), so `$has_tier_key` was always true and the
 	 * params were never read; and no caller block declares those sibling attrs any
-	 * more, so WordPress discarded them anyway (D338) and the callers were passing
+	 * more, so WordPress discarded them anyway and the callers were passing
 	 * a literal null. Dead twice over — and 96 gate findings of pure noise. Removing
 	 * them makes the dead path unreachable rather than merely unused.
 	 *
 	 * Extracted from the identical ~19-line block duplicated across every
 	 * block's render.php (the same duplication class `helpers-box.php`'s
-	 * other helpers were built to close, D722) — this is that same fix for
+	 * other helpers were built to close) — this is that same fix for
 	 * the border-radius family, one function instead of 46+ inline copies.
 	 *
 	 * @param array $attributes The block's render attributes.

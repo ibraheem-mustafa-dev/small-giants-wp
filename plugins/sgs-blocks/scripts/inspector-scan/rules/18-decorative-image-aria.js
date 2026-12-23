@@ -1,6 +1,5 @@
 'use strict';
 
-// GROUND-TRUTH: spec=.claude/reports/2026-08-03-spec35-scanner/01-enforcer-truth-matrix.md row 18
 // source=file evidence=row 18 verdict "ABSENT (claim CORRECT)" — no script in
 // the tree checks a decorative-image toggle or an ARIA-label control. Genuinely
 // NEW detector.
@@ -21,7 +20,7 @@ const IMG_TAG_RE = /<img\b/;
 const DECORATIVE_ATTR_RE = /decorative|arialabel|alttext/i;
 
 // S1 fix (2026-09-02): an attribute literally named `ariaLabel` (exact
-// case-sensitive name) is the D647 LANDMARK-LABEL convention — confirmed by
+// case-sensitive name) is the LANDMARK-LABEL convention — confirmed by
 // reading render.php in hero/trust-bar/container/site-header/
 // site-footer: it is applied ONLY to the section root, gated on
 // `tag === 'nav' || 'aside'`, never to any <img>. It coincidentally matched
@@ -88,7 +87,7 @@ module.exports = {
 		// A repeater block (an array-typed attribute whose items are objects,
 		// e.g. `logos`/`items`/`images`) stores its image PER-ITEM, so the
 		// decorative flag legitimately lives at `items.properties.decorative`
-		// rather than as a top-level attribute — the correct shape (D918/S8's
+		// rather than as a top-level attribute — the correct shape (S8's
 		// {element}Decorative convention scoped to the item, not the block),
 		// confirmed live across sgs/brand-strip, sgs/card-grid, sgs/gallery and
 		// sgs/trust-bar (2026-09-03 batch) all independently reporting this

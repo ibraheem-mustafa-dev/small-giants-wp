@@ -1,7 +1,7 @@
 /**
  * Tier G vendor module — GSAP InertiaPlugin (momentum on drag release).
  *
- * Spec 38 §4.4 (D409) / FR-38-13. Registered in PHP as `@sgs/gsap-inertia`.
+ * Spec 38 §4.4 / FR-38-13. Registered in PHP as `@sgs/gsap-inertia`.
  *
  * Split from `@sgs/gsap-draggable` deliberately. Draggable works perfectly
  * without it — `inertia: true` is simply ignored when the plugin is absent —

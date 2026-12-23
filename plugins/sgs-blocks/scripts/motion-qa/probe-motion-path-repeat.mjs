@@ -1,11 +1,11 @@
 /**
- * D451 close-out (2026-08-21) — does motion-path re-animate on a SECOND downward pass?
+ * close-out (2026-08-21) — does motion-path re-animate on a SECOND downward pass?
  *
- * WHAT D451 LEFT OPEN. `onLeave` cleared the transform, added the resting class and called
+ * WHAT an earlier change LEFT OPEN. `onLeave` cleared the transform, added the resting class and called
  * `self.disable( false )` — but `onEnterBack` on the SAME trigger is the only code path
  * that ever calls `enable()` again. A switch wired through itself: motion-path animated
  * exactly once per page load, and scrolling back up and down produced nothing until
- * reload. The fix deletes the `disable`/`enable` pair outright. D451 closed with
+ * reload. The fix deletes the `disable`/`enable` pair outright. An earlier change closed with
  * `⚠ OUTSTANDING: not verified on live canary — harness proves the ScrollTrigger mechanism
  * in isolation, not real-page header height/route sizing. Needs a live down→up→down pass
  * on page 2083 at 375px post-deploy.`
@@ -134,20 +134,20 @@ try {
 	if ( pass1.size <= 1 ) {
 		line(
 			'FAIL — pass 1 never moved. Motion-path is not animating at all, which is a ' +
-				'different (worse) defect than the D451 repeat-trigger bug.'
+				'different (worse) defect than the repeat-trigger bug.'
 		);
 		exitCode = 1;
 	} else if ( pass2.size <= 1 ) {
 		line(
 			`FAIL — pass 1 moved (${ pass1.size }) but pass 2 did not (${ pass2.size }). ` +
-				'This is exactly the D451 signature: animates once per page load, dead ' +
+				'This is exactly the signature: animates once per page load, dead ' +
 				'thereafter until reload. The defect is still present.'
 		);
 		exitCode = 1;
 	} else {
 		line(
 			`PASS — pass 1 (${ pass1.size }) and pass 2 (${ pass2.size }) both animate. The ` +
-				'trigger re-arms after scrolling back up; the D451 defect is gone on the ' +
+				'trigger re-arms after scrolling back up; the defect is gone on the ' +
 				'live canary at 375px.'
 		);
 	}

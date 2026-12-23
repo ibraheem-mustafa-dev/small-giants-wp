@@ -388,7 +388,7 @@ html:has(:is(input, textarea, select):focus) {
 
 /*
  * Base header layering. Sticky / transparent / shrink BEHAVIOURS are owned by
- * the sgs-blocks plugin (Spec 37 FR-37-13, D330) — driven by the sgs/site-header
+ * the sgs-blocks plugin (Spec 37 FR-37-13) — driven by the sgs/site-header
  * block inspector. Since FR-37-15 these emit scoped per-tier `\3c style>` rules,
  * not body classes. As of 2026-08-19 that covers ALL FIVE behaviours —
  * `contrastSafe` was the last body-class holdout and moved to scoped per-tier

@@ -5,7 +5,7 @@
 # assignments, for its whole history. PHP evaluates an undefined variable to null and
 # emits a notice; notices are not surfaced, so the client's configured gradient was
 # silently replaced by the flat overlay colour and NOTHING in the ~55-gate prebuild
-# chain could see it. Evidence: reports/visual-diff/hero-overlay-gradient-2026-08-21.md.
+# chain could see it.
 #
 # ⚠ LEVEL 1, NOT LEVEL 0. Verified empirically on 2026-08-21 before this file was
 # written: level 0 across all 83 blocks emitted 1294 errors and ZERO of them were

@@ -1,8 +1,7 @@
 <?php
 /**
  * Media top tone: measures whether the TOP 20% of an uploaded image reads as
- * dark or light — where a see-through header sits (U-13 §4.3,
- * .claude/reports/2026-09-26-u13-header-ink-design.md). Stores the answer as
+ * dark or light — where a see-through header sits (U-13 §4.3). Stores the answer as
  * `_sgs_top_tone` attachment meta so `sgs_surface_tone()`'s image layer
  * (helpers-surface-tone.php) no longer has to return '' for every photo
  * background — an image section without a decisive overlay now gets an

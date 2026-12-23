@@ -5,7 +5,7 @@ Step 8 (blend mode) fan-out for the overlay paint attrs
 (`backgroundOverlayColour` / `overlayGradient`) across the seven blocks that
 mount `<BackgroundPanel>`.
 
-WHY A SCRIPT, NOT A HAND EDIT (D542): this touches 7 block.json files with one
+WHY A SCRIPT, NOT A HAND EDIT: this touches 7 block.json files with one
 fixed key list — the project rule is that anything over ~3 blocks gets a
 detector first, not an edit. The triad:
 
@@ -19,7 +19,7 @@ detector first, not an edit. The triad:
                            green again. Prints both outputs.
 
 WORDPRESS SILENTLY DISCARDS AN ATTRIBUTE A block.json DOES NOT DECLARE (in the
-editor — see D338/D704). So this is not cosmetic: a block missing a sibling
+editor). So this is not cosmetic: a block missing a sibling
 here means an operator's hover/tier/blend setting vanishes on reload with no
 error and no failing test.
 
@@ -64,16 +64,16 @@ TARGET_BLOCKS = [
 # Hover + responsive-tier siblings for BOTH overlay paint attrs (D6). Ordered
 # so a diff reads "colour hover/tablet/mobile, then gradient hover/tablet/
 # mobile" — grouped by base attr, not alphabetically.
-# RETARGETED 2026-08-25 (D776) - the tier axis moved OFF colour and ONTO opacity at D739.
+# RETARGETED 2026-08-25 - the tier axis moved OFF colour and ONTO opacity.
 # This list previously demanded backgroundOverlayColour{Tablet,Mobile} and
-# overlayGradient{Tablet,Mobile}. D739 DELETED all four, deliberately: a heavier scrim on a
+# overlayGradient{Tablet,Mobile}. DELETED all four, deliberately: a heavier scrim on a
 # small screen is an OPACITY change, not a different hue, and crossing tier x state gave one
 # property three axes living in two different places on screen. Measured 2026-08-25 across
 # all 8 target blocks: colour/gradient tiers 0/8, opacity tiers 8/8, hover 8/8, blend 8/8.
 #
 # RETARGETED AGAIN 2026-09-06 (tier-object migration) - backgroundOverlayOpacity itself
 # folded into a single TIER OBJECT {desktop,tablet,mobile}; backgroundOverlayOpacityTablet/
-# Mobile are no longer declared by any block.json. Same STOP as D776: --check was about to go
+# Mobile are no longer declared by any block.json. Same STOP as an earlier change: --check was about to go
 # RED against an OBSOLETE contract, and --fix --apply would have REINTRODUCED the exact two
 # scalar sibling attrs this session just folded away. Only the hover siblings (untouched by
 # this migration) remain required here.

@@ -23,7 +23,7 @@ require_once __DIR__ . '/helpers-link-source.php';
  *
  * WordPress silently coerces an out-of-shape stored value for an
  * `object`-typed block attribute to the block.json `default` at render
- * (`object-typed-attr-coerces-flat-to-default`, D328) — so this helper is
+ * (`object-typed-attr-coerces-flat-to-default`) — so this helper is
  * defensive about a missing/malformed `$link` array rather than assuming the
  * JS side always sent the full shape.
  *

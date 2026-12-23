@@ -3,7 +3,7 @@
 // one trapped command that restores 3777 and qa-item-markup-fixture.php two-bar (nav-qa/README.md §13).
 // Run: node scripts/parity/draft-live-walk.mjs plugins/sgs-blocks/scripts/nav-qa/gate3c/parity-lamalama.mjs
 // The corner "GET IN TOUCH" card is accepted as absent (DEC-18) and has no pair.
-// The hand-read diff this must reach: reports/visual-diff/u18-hand-read-diff-2026-09-27.md.
+// The hand-read diff this must reach.
 const REF = 'https://lamalama.com/';
 const LIVE = 'https://sandybrown-nightingale-600381.hostingersite.com/qa-copy-lamalama/?cb={cb}';
 const RPILL = 'header.ll-header > div.fixed';

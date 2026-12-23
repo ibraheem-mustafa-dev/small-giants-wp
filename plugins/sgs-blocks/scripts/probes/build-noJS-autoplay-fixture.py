@@ -1,8 +1,6 @@
 #!/usr/bin/env python
-"""Create (or verify) the canary page for owed-debt item 3
-(.claude/prompts/2026-09-01-media-owed-debts.md): the no-JS autoplay/muted
-coupling on `sgs/media`, closed at the PHP level in
-`reports/visual-diff/media-2026-08-30.md` but never checked in a real browser
+"""Create (or verify) the canary page for owed-debt item 3: the no-JS autoplay/muted
+coupling on `sgs/media`, closed at the PHP level but never checked in a real browser
 with JavaScript disabled.
 
 Two instances, same page, same real canary video (resolved live via REST):

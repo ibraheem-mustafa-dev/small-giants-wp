@@ -319,7 +319,7 @@
           "attrMap": {
             "css:padding": "cardPadding"
           },
-          "_note": "The `.sgs-card-grid__body` wrapper (style.css: `padding: var(--wp--preset--spacing--30)`) holding title/subtitle/badge below the image — previously a hardcoded, non-responsive default with no attribute or editor control at all. `cardPadding` (2026-09-15, tier-object {desktop,tablet,mobile} — mirrors sgs/hero's mediaPadding/contentPadding, sgs/product-card's flat cardPadding) exposes it. Closes the gap the classless sc-var responsive correlator surfaced (D1061 follow-up): a real draft-authored responsive card-padding value had nowhere to land."
+          "_note": "The `.sgs-card-grid__body` wrapper (style.css: `padding: var(--wp--preset--spacing--30)`) holding title/subtitle/badge below the image — previously a hardcoded, non-responsive default with no attribute or editor control at all. `cardPadding` (2026-09-15, tier-object {desktop,tablet,mobile} — mirrors sgs/hero's mediaPadding/contentPadding, sgs/product-card's flat cardPadding) exposes it. Closes the gap the classless sc-var responsive correlator surfaced (follow-up): a real draft-authored responsive card-padding value had nowhere to land."
         },
         "glyph": {
           "absentIn": [ "products" ],
@@ -450,7 +450,7 @@
               }
             ],
             "role": "image-object",
-            "_note": "D1027 (2026-09-11) — TWO real shapes are accepted and both render (a THIRD, null, is the empty state), so this needed a genuine `anyOf`, not a single `type`. edit.js's MediaPicker writes the OBJECT form { url, type, id, alt, mime, width, height } (see MediaPicker.js's normaliseMedia()) consumed by sgs_render_media(); a BARE URL STRING (what the mega starter patterns use) is normalised to that object in render.php; `addItem()`/the picker's Remove action write `null` for an unset slot. Before this fix `media` was declared bare `{\"type\":\"string\"}` -- WordPress's own WP_Block_Type::prepare_attributes_for_render() validates the WHOLE `items` array against this schema on every server render (rest_validate_array_value_from_schema loops each item and returns the FIRST WP_Error it finds, wiping the array back to its `[]` default -- see rest-api.php's rest_validate_array_value_from_schema), so ANY item whose media was the real object shape (i.e. every item added through the actual editor picker, not a hand-authored pattern) silently blanked the ENTIRE grid, not just that item, on the real frontend. Do not narrow this back to a single `type` -- string/null/object must all keep validating, or the array-wipe regresses for whichever shape is dropped. The object branch declares real `properties` (not a bare `{\"type\":\"object\"}`) so this stays scoped to the SGS media shape rather than accepting arbitrary object junk."
+            "_note": "an earlier change (2026-09-11) — TWO real shapes are accepted and both render (a THIRD, null, is the empty state), so this needed a genuine `anyOf`, not a single `type`. edit.js's MediaPicker writes the OBJECT form { url, type, id, alt, mime, width, height } (see MediaPicker.js's normaliseMedia()) consumed by sgs_render_media(); a BARE URL STRING (what the mega starter patterns use) is normalised to that object in render.php; `addItem()`/the picker's Remove action write `null` for an unset slot. Before this fix `media` was declared bare `{\"type\":\"string\"}` -- WordPress's own WP_Block_Type::prepare_attributes_for_render() validates the WHOLE `items` array against this schema on every server render (rest_validate_array_value_from_schema loops each item and returns the FIRST WP_Error it finds, wiping the array back to its `[]` default -- see rest-api.php's rest_validate_array_value_from_schema), so ANY item whose media was the real object shape (i.e. every item added through the actual editor picker, not a hand-authored pattern) silently blanked the ENTIRE grid, not just that item, on the real frontend. Do not narrow this back to a single `type` -- string/null/object must all keep validating, or the array-wipe regresses for whichever shape is dropped. The object branch declares real `properties` (not a bare `{\"type\":\"object\"}`) so this stays scoped to the SGS media shape rather than accepting arbitrary object junk."
           },
           "badge": {
             "type": "string",
@@ -616,7 +616,7 @@
     "cardBorderColourGradient": {
       "type": "string",
       "default": "",
-      "description": "CSS gradient string painting the card border instead of a flat colour. Non-empty wins over cardBorderColour at render time (D636)."
+      "description": "CSS gradient string painting the card border instead of a flat colour. Non-empty wins over cardBorderColour at render time."
     },
     "cardBorderWidth": {
       "type": "object",
@@ -685,7 +685,7 @@
       ],
       "description": "Where cards come from. 'wc-product' requires WooCommerce; 'cpt-collection' is the WooCommerce-INDEPENDENT path — it queries a custom post type (sgs_product by default) with the seven meta-driven selection rules and renders each result through sgs/product-card in sgs-cpt mode."
     },
-    "_comment_cpt_collection": "── Attributes below drive the 'cpt-collection' source. They are declared here because WordPress silently DISCARDS any attribute a block.json does not declare (D338) — an undeclared port would look correct in render.php and do nothing. Engine: includes/class-cpt-collection-query.php.",
+    "_comment_cpt_collection": "── Attributes below drive the 'cpt-collection' source. They are declared here because WordPress silently DISCARDS any attribute a block.json does not declare — an undeclared port would look correct in render.php and do nothing. Engine: includes/class-cpt-collection-query.php.",
     "contentType": {
       "type": "string",
       "default": "sgs_product",
@@ -901,7 +901,7 @@
     "borderColourGradient": {
       "type": "string",
       "default": "",
-      "description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+      "description": "CSS gradient string painting the border with a masked ring instead of a flat colour (border-gradient rollout). Non-empty wins over borderColour."
     },
     "borderRadius": {
       "type": "object",

@@ -344,7 +344,7 @@ python scripts/nav-qa/build-poc-fixtures.py --delete-all   # remove every fixtur
 
 ## 7b. `check-fixture-fidelity.py` — plan versus harvest
 
-Offline check (stdlib only, no WordPress, no network) that `poc-content-plan.json` carries the same content as the harvest the fixtures claim to clone. For each variant it resolves the reference site from the plan's `reference`, matches it to the `site` field of `labels-*.json` under `.claude/reports/2026-07-28-drawer-code-extraction/`, and asserts:
+Offline check (stdlib only, no WordPress, no network) that `poc-content-plan.json` carries the same content as the harvest the fixtures claim to clone. For each variant it resolves the reference site from the plan's `reference`, matches it to the `site` field of `labels-*.json` under `nav-qa/data/drawer-labels/`, and asserts:
 
 - the primary link count equals both `counts.primary` and `len(primary_links)`;
 - each primary label equals the harvest `text` exactly (case-sensitive; the harvest holds the authored text, so `css_uppercase` is informational);

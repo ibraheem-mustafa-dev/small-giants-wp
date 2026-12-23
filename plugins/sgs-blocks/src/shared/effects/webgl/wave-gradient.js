@@ -40,8 +40,8 @@
  *     their soft alpha masks cross, because each is mixed in over whatever
  *     the earlier layers already contributed there.
  *   - Still ONE draw call, ONE pass, no framebuffer, no texture. The
- *     already-rejected technique spec (D794 NO-GO) and the barred blur/grain
- *     post-pass (D791, 70% of frame cost) are UNCHANGED prohibitions — this
+ *     already-rejected technique spec (NO-GO) and the barred blur/grain
+ *     post-pass (70% of frame cost) are UNCHANGED prohibitions — this
  *     experiment does not touch either.
  *
  * `opts.amplitude` is KEPT as the public option name but its MEANING changed:
@@ -55,13 +55,11 @@
  * "translucent, overlapping, drifting" should look like, not a port of
  * anything. Read it on its own terms.
  *
- * ⛔ THIS EFFECT IS NOT AN AURORA, AND IS NOT TRYING TO BE (D838).
+ * ⛔ THIS EFFECT IS NOT AN AURORA, AND IS NOT TRYING TO BE.
  * FR-38-31 is a self-contained "flowing gradient" — that is its inspector
  * label and its honest description. It was modelled on stripe.com's hero, and
- * D781 found even THAT reference was the wrong thing. Bean's aurora ask
- * belongs to the separate, unbuilt GENERATIVE BACKGROUND ENGINE:
- *   plan  .claude/plans/archive/2026-08-27-generative-background-engine.md
- *   spec  .claude/reports/2026-08-25-generative-background-engine-technique-spec.md
+ * An earlier change found even THAT reference was the wrong thing. Bean's aurora ask
+ * belongs to the separate, unbuilt GENERATIVE BACKGROUND ENGINE.
  * An aurora also needs a NEAR-BLACK ground, which is the opposite of this
  * effect's deliberately light one. Do not do engine work in this file.
  *
@@ -457,7 +455,7 @@ export function createWaveGradient( canvas, opts = {} ) {
 	//
 	// Reading 0.035 as "3.5% per second" was wrong by ~4x and understated how
 	// slow this was — at the old values the default took ~115 SECONDS to cross
-	// one screen, which Bean reported as "like watching clouds move" (D838).
+	// one screen, which Bean reported as "like watching clouds move".
 	// Raised 3.5x on 2026-08-27: default now ~33s per screen (3.0%/s), and the
 	// control's maximum (speed 150 -> rate 3) reaches ~11s (9.1%/s).
 	const LAYER_DRIFT = [

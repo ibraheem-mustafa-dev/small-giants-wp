@@ -54,7 +54,7 @@ function sgs_register_card_grid_variations( array $variations, \WP_Block_Type $b
 		'cardRadius'        => '8px',
 		// Bare preset slug — self-contained (colour baked in by theme.json), so
 		// cardShadowColour stays empty; sgs_shadow_value_composed() ignores it
-		// for a preset slug (D621/D622 colour-panel split).
+		// for a preset slug (colour-panel split).
 		'cardShadow'        => 'soft',
 		'cardShadowColour'  => '',
 	);
@@ -67,7 +67,7 @@ function sgs_register_card_grid_variations( array $variations, \WP_Block_Type $b
 	// `--wp--preset--shadow--soft` default in style.css:40) — a zero-length
 	// raw SHAPE value is the real equivalent of "no shadow" and is what
 	// ShadowControl's own builder would produce for x=y=blur=spread=0. No
-	// colour token embedded any more (D621/D622) — colour is moot at zero
+	// colour token embedded any more — colour is moot at zero
 	// offset/blur/spread regardless.
 	$boxed_card_style = array(
 		'cardBackground'    => 'surface',

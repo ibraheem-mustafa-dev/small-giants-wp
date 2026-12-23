@@ -178,8 +178,8 @@ export function initScrub( el ) {
 			} );
 
 			/*
-			 * D453 EXTENDED TO fx-scrub.js (2026-08-01) — WCAG 2.4.11 / 2.4.7.
-			 * `.claude/archive/decisions.md` D453 fixes the identical defect on
+			 * EXTENDED TO fx-scrub.js (2026-08-01) — WCAG 2.4.11 / 2.4.7.
+			 * fixes the identical defect on
 			 * `fx-pin-scrub.js`; this is the scrub-only adaptation, not a fresh
 			 * design. Read that entry for the full mechanism proof (scrubTween /
 			 * resetTo / ticker-ordering) — it is not re-derived here.
@@ -201,18 +201,18 @@ export function initScrub( el ) {
 			 * on every `self.update`, and each further scroll event calls
 			 * `resetTo` on it. A one-time `tween.progress(1)` would be
 			 * overwritten on the very next scroll frame with no self-recovery —
-			 * the exact race D453 measured `timeline.progress(1)` losing on
+			 * the exact race measured `timeline.progress(1)` losing on
 			 * pin-scrub, and this tween sits behind the identical `scrub:
 			 * readSmoothing(el)` config.
 			 *
 			 * `gsap.ticker.add(holdComplete)` is appended (not `prioritize:true`),
-			 * so per D453's M2 (verified against the installed gsap.js source) it
+			 * so's M2 (verified against the installed gsap.js source) it
 			 * always runs AFTER gsap's own root update in the same tick — it is
 			 * the last write of the frame and cannot be undone by the scrub's own
 			 * render in that same tick.
 			 *
-			 * Not done, for the same reasons D453 rejected them: no
-			 * `scrollTrigger.disable()` (D451 — a trigger cannot re-enable itself
+			 * Not done, for the same reasons rejected them: no
+			 * `scrollTrigger.disable()` (a trigger cannot re-enable itself
 			 * through a callback that only fires while enabled), and the scrub
 			 * tween is never killed (killing it would leave `scrubTween` pointing
 			 * at a dead tween the next `resetTo` cannot revive, breaking the
@@ -279,7 +279,7 @@ export function initScrub( el ) {
 			 * tween.kill() call below it, so the tween is killed exactly once.
 			 */
 			return () => {
-				// D453 — paired with the `focusin`/`focusout` listeners added
+				// paired with the `focusin`/`focusout` listeners added
 				// above. Removed unconditionally: a mid-session reduced-motion
 				// switch reverts the tween while `el` stays in the document, and
 				// if focus happened to be held at that moment `releaseForKeyboard`

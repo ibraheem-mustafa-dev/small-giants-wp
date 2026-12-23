@@ -4,7 +4,7 @@
  *
  * FR-22-6: the content column (label, headline, sub-headline, CTAs) is
  * rendered via InnerBlocks ($content). CTAs are child sgs/multi-button >
- * sgs/button blocks (D270/D293).
+ * sgs/button blocks.
  * FP-14: NO legacy scalar fallback.
  *
  * The background (`backgroundSource` and its settings) prints through SGS_Container_Wrapper and SGS_Background_Media
@@ -13,7 +13,7 @@
  *
  * Scalar STYLING/LAYOUT attributes consumed here (wrapper/shell level):
  *   variant, alignment, minHeight*, background/text/border colour
- *   (resting + Hover, each with a {attr}Gradient sibling — D702),
+ *   (resting + Hover, each with a {attr}Gradient sibling),
  *   transitionDuration, transitionEasing, gridTemplateColumns, gap, splitContentOrder, verticalAlignment,
  *   contentPadding, contentBackground, contentGap, textAlign.
  *   Headline / sub-headline / label FONT-SIZE (all breakpoints) is
@@ -74,7 +74,7 @@ $overlay_gradient_value = sgs_css_gradient_value( $attributes['backgroundOverlay
 // minHeight is a TIER OBJECT {desktop,tablet,mobile} (Spec 35 pass 3b,
 // 2026-08-11) — the minHeightTablet/minHeightMobile siblings no longer exist
 // in block.json (WP silently discards any attr the block.json doesn't
-// declare, D338). sgs_responsive_normalise_object() is the canonical reader.
+// declare). sgs_responsive_normalise_object() is the canonical reader.
 $min_height_obj    = sgs_responsive_normalise_object( $attributes['minHeight'] ?? null );
 $min_height        = sgs_css_length_value( $min_height_obj['desktop'] ?? '' );
 $min_height_tablet = sgs_css_length_value( $min_height_obj['tablet'] ?? '' );
@@ -85,8 +85,8 @@ $min_height_mobile = sgs_css_length_value( $min_height_obj['mobile'] ?? '360px' 
 // scoped font-size <style> is emitted here. headline/subHeadline margin-bottom
 // and subHeadlineMaxWidth controls were retired (Spec 35 Phase 2.3) once the
 // content moved to child InnerBlocks at FR-22-6.
-// D702 — root background/text colour, resting + hover, each with a sibling
-// `{attr}Gradient` (D636 storage shape: two attributes, gradient wins when
+// root background/text colour, resting + hover, each with a sibling
+// `{attr}Gradient` (storage shape: two attributes, gradient wins when
 // set+valid, mirrors borderColour/borderColourHover above). Distinct from the
 // decorative `.sgs-hero__overlay` dimming layer (backgroundOverlayColour/
 // overlayGradient) — this paints the SECTION's own background-color, which
@@ -107,7 +107,7 @@ $hover_text_colour_gradient         = $attributes['textColourHoverGradient'] ?? 
 // — the contentPaddingTablet/contentPaddingMobile sibling attrs no longer
 // exist in this block's schema; sgs_responsive_normalise_object() is the
 // canonical reader (helpers-responsive.php:273), box=true so an unset/legacy
-// value never mis-resolves as a flat side (D328 defence).
+// value never mis-resolves as a flat side (defence).
 $content_padding_tiers      = sgs_responsive_normalise_object( $attributes['contentPadding'] ?? null, true );
 $content_padding_obj        = is_array( $content_padding_tiers['desktop'] ) ? $content_padding_tiers['desktop'] : array();
 $content_padding_tablet_obj = is_array( $content_padding_tiers['tablet'] ) ? $content_padding_tiers['tablet'] : array();
@@ -125,7 +125,7 @@ $allowed_text_align = array( 'left', 'center', 'right', 'start', 'end', 'justify
 
 // Layout grid (split variant). splitColumnRatio* was retired (Step 6 / D-next,
 // 2026-06-11) — render.php now reads gridTemplateColumns* exclusively.
-// The former deprecated.js v7 migrate() mapped splitColumnRatio→gridTemplateColumns; deprecations were deleted at D271, so un-migrated posts keep the legacy attr.
+// The former deprecated.js v7 migrate() mapped splitColumnRatio→gridTemplateColumns; deprecations were deleted, so un-migrated posts keep the legacy attr.
 // FP-14: no legacy read-time fallback for splitColumnRatio.
 // block.json defaults gridTemplateColumns to '' (unlike the retired
 // splitColumnRatio whose default was '1fr 1fr') — ?? alone would let the
@@ -186,7 +186,7 @@ $align_content_tiers   = sgs_keyword_tiers( $attributes['alignContent'] ?? null,
 $justify_items         = $justify_items_tiers['desktop'];
 $align_content         = $align_content_tiers['desktop'];
 // gridAutoRows is a plain scalar (block.json: type string, default '') —
-// is_array guard mirrors the wrapper's own D549 defence (a future tier-object
+// is_array guard mirrors the wrapper's own defence (a future tier-object
 // migration of this attr would otherwise PHP-coerce to the literal "Array").
 $grid_auto_rows = $attributes['gridAutoRows'] ?? '';
 $grid_auto_rows = is_array( $grid_auto_rows ) ? '' : $grid_auto_rows;
@@ -221,11 +221,11 @@ if ( ! in_array( $flex_wrap, $allowed_flex_wrap, true ) ) {
 }
 
 // Split layout renders the media column on the explicit 'split' variant.
-// FR-22-20 (2026-06-01): the cloning converter now DETECTS the variant from the
+// 2026-06-01: the cloning converter now DETECTS the variant from the
 // draft's extracted fingerprint and sets variant='split' (universal variant
-// detection — see Spec 22 §FR-22-20), so this original gate is correct. The
+// detection), so this original gate is correct. The
 // 2026-06-01 data-presence band-aid (`|| ! empty( $split_image['url'] )`) is
-// reverted per D133 — it mis-fired on stale data; variant detection replaces it.
+// reverted: it mis-fired on stale data; variant detection replaces it.
 $is_split = ( 'split' === $variant );
 
 // Build wrapper styles.
@@ -250,11 +250,11 @@ $root_sel = '.' . $uid . '.wp-block-sgs-hero';
 // all on the SAME selector — cascade order does the overriding, no !important.
 $responsive_css = '';
 
-// D702 — root background/text colour declarations, resting + hover, each
+// root background/text colour declarations, resting + hover, each
 // emitted as a scoped `.uid{…}` / `.uid:hover,.uid:focus-visible{…}` rule via
 // the shared helper (single call below). Gradient siblings win over the flat
 // colour via sgs_background_paint_decl()/sgs_resolve_text_colour_or_gradient()
-// (D636 storage shape) — mirrors heading/render.php's own text-colour builder.
+// (storage shape) — mirrors heading/render.php's own text-colour builder.
 $resting_decls           = array();
 $resting_background_decl = sgs_background_paint_decl( $resting_background_colour, $resting_background_colour_gradient );
 if ( '' !== $resting_background_decl ) {
@@ -412,7 +412,7 @@ if ( $is_split ) {
 	}
 }
 
-// F3 drain (§E2, D228 pattern): the outer section's vertical position is driven
+// F3 drain (§E2, pattern): the outer section's vertical position is driven
 // from verticalAlignment rather than a hardcoded centre in style.css.
 //
 // WHICH PROPERTY carries the vertical axis depends on the variant, because the
@@ -572,7 +572,7 @@ if ( null !== $content_pad_mob ) {
 // structural declarations (previously duplicated in style.css AND inline);
 // justify-content is driven by verticalAlignment (top/center/bottom).
 $content_background = isset( $attributes['contentBackground'] ) ? (string) $attributes['contentBackground'] : '';
-// Gradient support (D561) mirrors the whole-block overlay's
+// Gradient support mirrors the whole-block overlay's
 // linear-gradient(%ddeg,%s,%s) shape 1:1 (includes/class-sgs-container-wrapper.php ~1159-1176).
 // contentBackgroundGradient is ONE attribute holding the complete CSS gradient
 // value, validated through sgs_css_gradient_value().
@@ -668,7 +668,7 @@ if ( ! empty( $hero_style_engine_args ) ) {
 }
 
 // Typography — root prefix '', shared TypographyControls/sgs_typography_css_rule()
-// mechanism (D971/D972 full-replacement track). Replaces the old WP-native
+// mechanism (full-replacement track). Replaces the old WP-native
 // supports.typography (fontSize/lineHeight/letterSpacing/textTransform/
 // fontWeight/fontStyle), which had been scoped to `.sgs-hero__headline` — a
 // class hero's own rendered markup never emits (see block.json's

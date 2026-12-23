@@ -1,6 +1,6 @@
 /**
  * "Colour over sections" — sgs/site-header's section-adaptive ink panel
- * (Wave 3C U-13 §4.4, `.claude/reports/2026-09-26-u13-header-ink-design.md`).
+ * (Wave 3C U-13 §4.4).
  *
  * Independent of the "Header behaviour" ToolsPanel (headerSticky/Transparent/
  * Shrink/HideOnScroll/PassThrough/contrastSafe) — sectionInk is its own

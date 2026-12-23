@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 'use strict';
 
-// GROUND-TRUTH: spec=.claude/reports/2026-08-03-spec35-scanner/02-scanner-architecture.md
 // source=spec evidence=this is the entry point described in §4.1/§4.6/§4.9 —
 // CLI contract `default report | --check | --json`, mode table read from
 // rules.json (never prose/code), and a generic --self-test harness that a
@@ -392,7 +391,7 @@ async function main() {
 
 	// Roster-freshness gate — this is the standalone entry point that bypasses `prebuild`'s
 	// own fresh `build-roster.py` regeneration (see core/roster.js `checkRosterFreshness`
-	// for the incident history: D523 + the 2026-07-30 18-block false-positive). A stale
+	// for the incident history: an earlier change + the 2026-07-30 18-block false-positive). A stale
 	// roster.json here is not a scanner finding to report gracefully alongside everything
 	// else — it invalidates the denominator every rule below depends on, so fail loud and
 	// fail first, before spending time computing findings against data that may be wrong.

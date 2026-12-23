@@ -88,7 +88,7 @@ $justify_content        = esc_attr( $justify_content_obj['desktop'] ?? 'flex-sta
 $justify_content_tablet = esc_attr( $justify_content_obj['tablet'] ?? $justify_content );
 $justify_content_mobile = esc_attr( $justify_content_obj['mobile'] ?? $justify_content_tablet );
 
-// Default `nowrap` = the CSS initial value (D228: a hardcoded non-initial default
+// Default `nowrap` = the CSS initial value (a hardcoded non-initial default
 // that overrides the draft's faithfully-ABSENT flex-wrap is a cheat to remove). A
 // draft button group with no `flex-wrap` (e.g. `.sgs-hero__ctas`) is `nowrap` — the
 // buttons stay in a ROW (shrinking to fit) until the device-tier `flex-direction`
@@ -100,7 +100,7 @@ $wrap_mobile = esc_attr( $wrap_obj['mobile'] ?? $wrap_tablet );
 
 $align_items_obj = sgs_responsive_normalise_object( $attributes['alignItems'] ?? null );
 $align_items     = esc_attr( $align_items_obj['desktop'] ?? 'center' );
-// Cross-axis alignment is responsive (D288). Mobile defaults to `stretch` — mobile
+// Cross-axis alignment is responsive. Mobile defaults to `stretch` — mobile
 // is a flex COLUMN (directionMobile default 'column'), and `stretch` is the CSS
 // column default, so the cloned/authored buttons stack FULL-WIDTH on mobile like a
 // draft's default column flex. Tablet (a row by default) inherits the base value.
@@ -270,9 +270,9 @@ if ( '' !== $mb_preset_gradient_slug ) {
 	$mb_preset_classes[] = 'has-' . $mb_preset_gradient_slug . '-gradient-background';
 }
 
-// A2 (D638 §4/§5) — child-button GROUP DEFAULTS, a CSS custom-property
+// A2 (§4/§5) — child-button GROUP DEFAULTS, a CSS custom-property
 // fallback chain, NOT the Block Context API and NOT editor-time copy-on-
-// insert (both rejected, see decisions.md D638 §4). Emitted here as
+// insert (both rejected). Emitted here as
 // `--sgs-mb-btn-<prop>-default` custom properties on THIS block's own
 // wrapper element; button/style.css consumes each one as the SECOND
 // fallback tier of its own `--sgs-btn-*` var (colour props) or as the FIRST

@@ -49,7 +49,7 @@ const OUT_FILE =
  * Serve the plugin root so the harness's relative `../../src/...` import
  * resolves as a real module URL. Delegates to harness-lib.mjs's shared
  * `serve()` (extensionless-`.js` resolution ON, matching this file's
- * pre-extraction behaviour exactly — see that module's header, D888).
+ * pre-extraction behaviour exactly — see that module's header).
  *
  * @return {Promise<{origin: string, close: Function}>} Server handle.
  */

@@ -137,7 +137,7 @@ if ( $show_breakdown && ! empty( $all_reviews ) ) :
 				<?php
 				$gr_pct = $gr_total > 0 ? round( ( $gr_count / $gr_total ) * 100 ) : 0;
 				++$gr_star_position;
-				// gr_pct VARIES per star row (FR-32-4, D345), so it cannot be a
+				// gr_pct VARIES per star row (FR-32-4), so it cannot be a
 				// single scoped rule on the block root; emitted into a
 				// `:nth-child(N)` scoped rule instead (same mechanism as
 				// sgs/pricing-table's per-item values) — every

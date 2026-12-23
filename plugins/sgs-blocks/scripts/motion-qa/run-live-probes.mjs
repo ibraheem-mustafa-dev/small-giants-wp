@@ -1,11 +1,11 @@
 /**
  * Live motion-QA runner — the standing post-deploy motion check.
  *
- * WHY THIS EXISTS (2026-08-21, D730). `scripts/motion-qa/` had accumulated 13 probes and
+ * WHY THIS EXISTS (2026-08-21). `scripts/motion-qa/` had accumulated 13 probes and
  * **not one of them was referenced anywhere in `package.json`** — no gate, no alias, no
  * pipeline. They were written for one investigation each and then became unreachable by
  * convention: a future session had no way to discover them short of listing the directory.
- * That is this repo's documented failure mode (D338/D493: a gate sat unwired for three
+ * That is this repo's documented failure mode (a gate sat unwired for three
  * weeks while the docs claimed it ran), and the motion directory was a whole folder of it.
  *
  * ⛔ WHY THIS IS NOT IN `prebuild`. Every probe here needs a LIVE canary. A network-
@@ -17,7 +17,7 @@
  * just been confirmed to be this run's payload.
  *
  * Wired into `build-deploy.py` as `step_motion_qa()`, after `step_verify_payload()`.
- * Opt out with `--skip-motion-qa`, and know that doing so is the D338 mistake.
+ * Opt out with `--skip-motion-qa`, and know that doing so is the mistake.
  *
  * SCOPE, STATED HONESTLY. This runner registers only the probes that are standing
  * regression checks with negative controls and stable canary fixtures. The other probes in
@@ -74,12 +74,12 @@ const REAL_PROBES = [
 	{
 		file: 'probe-morph-geometry.mjs',
 		tiers: [ 'smoke', 'full' ],
-		what: 'fx-morph actually changes SVG geometry (D452 close-out, page 2113)',
+		what: 'fx-morph actually changes SVG geometry (close-out, page 2113)',
 	},
 	{
 		file: 'probe-motion-path-repeat.mjs',
 		tiers: [ 'smoke', 'full' ],
-		what: 'motion-path re-animates on a second pass (D451 close-out, page 2109)',
+		what: 'motion-path re-animates on a second pass (close-out, page 2109)',
 	},
 	{
 		file: 'probe-good-by-default.mjs',
@@ -283,7 +283,7 @@ if ( failed.length ) {
 			'\n\n  A probe fails for one of two reasons and they need different responses:\n' +
 			'  1. A real motion regression — the effect stopped working on the live site.\n' +
 			'  2. A rotted FIXTURE — the canary page it targets was edited, trashed or\n' +
-			'     renumbered. This has already happened once: D451 named page 2083, which\n' +
+			'     renumbered. This has already happened once: named page 2083, which\n' +
 			'     is now a 404. Each probe reports UNANSWERED separately from a failure, so\n' +
 			'     read its output rather than assuming which one you have.\n' +
 			'  Neither is fixed by re-running the deploy.'

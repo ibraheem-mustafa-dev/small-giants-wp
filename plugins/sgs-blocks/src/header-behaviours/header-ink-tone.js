@@ -1,6 +1,6 @@
 /**
  * Section-adaptive header ink — the pure tone-decision logic (Wave 3C U-13
- * §4.2, `.claude/reports/2026-09-26-u13-header-ink-design.md`).
+ * §4.2).
  *
  * Kept as its own ES module (imported by `header-behaviours/view.js`, which
  * is a real webpack entry — bundled, not copied — so an import here reaches

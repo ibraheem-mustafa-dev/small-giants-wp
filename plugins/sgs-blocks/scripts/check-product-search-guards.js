@@ -136,7 +136,7 @@ if ( allPass ) {
 	process.exit( 0 );
 } else {
 	console.error( '[check-product-search-guards] One or more guards MISSING.' );
-	console.error( '  The security contract in reports/FR-30-5-search-design.md' );
+	console.error( '  The security contract is FR-30-5 (Spec 30).' );
 	console.error( '  requires all guards to be present. Fix before building.' );
 	process.exit( 1 );
 }

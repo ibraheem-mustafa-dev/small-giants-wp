@@ -3,7 +3,7 @@
  *
  * Draws a numbered frame sequence to a `<canvas>`, picking the visible frame
  * from the element's own scroll progress. Two modes, both driven from this
- * one module (D435, 2026-08-01):
+ * one module (2026-08-01):
  *
  *   - Default (`data-sgs-fx-pin` absent): the block scrubs while it scrolls
  *     normally, ONLY for as long as its own box is FULLY inside the
@@ -16,7 +16,7 @@
  *     the entire scrub plays with the block stationary. This REPLACES the
  *     old guidance of composing the block inside a `sgs/container` with
  *     `pin-scrub` wrapped around it — the owner rejected that composition as
- *     "janky", "useless without pinning" and "patchwork" (D435). No extra
+ *     "janky", "useless without pinning" and "patchwork". No extra
  *     wrapper markup is emitted for pin mode: the block's own root
  *     (`.sgs-image-sequence`) is the pin target.
  *
@@ -402,7 +402,7 @@ export function initImageSequence( el ) {
 		observer.observe( wrapper || el );
 
 		/*
-		 * D435 Part 1, 2026-08-01 — REPLACES the `top 80%` / `+=150%`
+		 * Part 1, 2026-08-01 — REPLACES the `top 80%` / `+=150%`
 		 * fixed-pixel-window shipped 2026-07-31. That version scrubbed the
 		 * moment 20% of the block's top had entered, and kept scrubbing for
 		 * a further 150% of the viewport height regardless of where the
@@ -436,7 +436,7 @@ export function initImageSequence( el ) {
 		 * percentage approximation of it. See its own docblock for the
 		 * derivation and the taller-than-viewport fallback.
 		 *
-		 * D435 Part 2 — pinning is a first-class motion setting
+		 * Part 2 — pinning is a first-class motion setting
 		 * (`data-sgs-fx-pin`) instead of a composition workaround.
 		 * Pinning the trigger holds it exactly where it first became fully
 		 * visible (the resolved `start`) for the resolved scroll distance,

@@ -525,7 +525,7 @@ def refresh_stale_suffix_roles(
     the same reason (`canonical_slot` already set):
       1. HEAL — `role` is populated but stale against the CURRENT
          `property_suffixes` table (the original 2026-08-01 case).
-      2. REVIVE — `role` is NULL (2026-08-05, D497 follow-up). Proven root
+      2. REVIVE — `role` is NULL (2026-08-05, follow-up). Proven root
          cause: a row whose `canonical_slot` survived a role-clearing
          operation (e.g. clearing hand overrides for reseed) was invisible to
          BOTH this healer's old `role IS NOT NULL` scope AND the main loop's
@@ -1241,13 +1241,13 @@ _ATTR_NAME_RULES = [
     # (and `sgs/icon.iconName`'s override deleted so this rule would claim it) on the belief
     # — taken from `roles.json`'s own description — that `icon-lucide`/`icon-dashicon`/
     # `icon-wp-icon` have "NO consumer". THAT DESCRIPTION IS WRONG. The
-    # icon-source lookup dispatches on `role.startswith("icon-")` (D263).
+    # icon-source lookup dispatches on `role.startswith("icon-")`.
     # Routing these attrs to `identity` removes them from that dispatch,
     # so the three `icon-*` roles must stay on them.
     (re.compile(r"^(icon|iconName|iconSource|glyph|productName|productSlug)$"),
      "identity", "high"),
     # link-href — URL-like attrs
-    # `ctaUrl`/`cta2Url` added 2026-08-05 (D497 root-cause). The `Url` property suffix
+    # `ctaUrl`/`cta2Url` added 2026-08-05 (root-cause). The `Url` property suffix
     # resolves to the GENERIC `content` role because it cannot distinguish a hyperlink URL
     # from a media-asset URL (`imageUrl`, `videoUrl`). `ctaUrl` carried a hand override to
     # force `link-href`; its identical sibling `cta2Url` did NOT, and sat on the wrong
@@ -1269,7 +1269,7 @@ _ATTR_NAME_RULES = [
         # plain lowercase content stems
         r"content|text|body|description|headline|title|subtitle|caption|"
         r"label|name|heading|"
-        # 2026-08-05 (D497 root-cause): three real copy attrs that each needed a hand
+        # 2026-08-05 (root-cause): three real copy attrs that each needed a hand
         # override purely because they were absent here. `role` is sgs/team-member's
         # JOB TITLE text (the collision with the DB's own `role` COLUMN is a human
         # legibility trap, not a mechanism one — nothing branches on the literal attr
@@ -1605,7 +1605,7 @@ def _structural_role_map() -> tuple[dict, str | None, set, set, dict, dict]:
         # NULL — the only pass in this file that does, and deliberately narrow for it.
         {(u["block_slug"], u["attr_name"]): u["role"]
          for u in result.get("styling_upgrades", [])},
-        # ICON-SOURCE-FAMILY CORRECTIONS (2026-08-06, D503). Rows holding a WRONG role
+        # ICON-SOURCE-FAMILY CORRECTIONS (2026-08-06). Rows holding a WRONG role
         # within a resolved icon-source family (e.g. sgs/separator's contentIconWpIcon/
         # contentIconDashicon/contentIconEmoji), keyed to the CORRECT icon-<kind> role.
         # A second overwrite pass, deliberately separate from styling_upgrades above --
@@ -1618,7 +1618,7 @@ def _structural_role_map() -> tuple[dict, str | None, set, set, dict, dict]:
 
 
 def _companion_role_pairs() -> tuple[list[dict], str | None]:
-    """Load Detector 5's (block_slug, image_attr, alt_attr) pairs (D497, 2026-08-05).
+    """Load Detector 5's (block_slug, image_attr, alt_attr) pairs (2026-08-05).
 
     Mirrors `_structural_role_map()`'s load-by-path shape deliberately: Detector 5
     (`content-role-detect/detector5_image_alt_companion.py`) is the SAME evidence
@@ -1628,7 +1628,7 @@ def _companion_role_pairs() -> tuple[list[dict], str | None]:
     detector module's own docstring for the full method; this function only loads it
     and calls its ``run_all()`` (every block, not a single one) -- never
     ``KNOWN_PAIRS``, which is the detector's own self-grading scoreboard against the
-    six pairs D497 named, not an input to derive from.
+    six pairs an earlier change named, not an input to derive from.
 
     Returns ``([], error)`` on any failure -- import error, parse error, whatever --
     so the caller can degrade exactly like the structural tier: report loudly and
@@ -1657,7 +1657,7 @@ def _companion_role_pairs() -> tuple[list[dict], str | None]:
 
 
 def _apply_companion_pairs(conn: sqlite3.Connection, pairs: list[dict]) -> dict:
-    """Write Detector 5's derived pairs to `block_attributes` (D497, 2026-08-05).
+    """Write Detector 5's derived pairs to `block_attributes` (2026-08-05).
 
     Factored out from `apply_companion_role_tier()` so the self-test can drive this
     write logic directly against planted rows without invoking Detector 5 or touching
@@ -1754,7 +1754,7 @@ def _apply_companion_pairs(conn: sqlite3.Connection, pairs: list[dict]) -> dict:
 
 
 def apply_companion_role_tier(conn: sqlite3.Connection) -> dict:
-    """TIER 0A -- IMAGE<->ALT COMPANION, from Detector 5 (D497, 2026-08-05).
+    """TIER 0A -- IMAGE<->ALT COMPANION, from Detector 5 (2026-08-05).
 
     Sits WITH the structural tier, ABOVE the name regex, and runs literally FIRST in
     `apply_role_detection_inline()` -- before that function's `rows` snapshot is
@@ -1783,7 +1783,7 @@ def apply_companion_role_tier(conn: sqlite3.Connection) -> dict:
             "derived this reseed.\n"
             f"   reason: {error}\n"
             "   The known pairs stay on their hand-declared entries in\n"
-            "   attr-classification-overrides.json (D497) until this tier runs clean\n"
+            "   attr-classification-overrides.json until this tier runs clean\n"
             "   again. Reported rather than raised so the reseed still completes, but\n"
             "   this is a DEGRADED run -- do not read a clean exit as a clean result.\n",
             file=sys.stderr,
@@ -1823,7 +1823,7 @@ def apply_role_detection_inline(conn: sqlite3.Connection) -> dict:
     TIER 0A (companion) runs FIRST, before the `rows` snapshot below is even taken --
     see `apply_companion_role_tier()`'s docstring for why that ordering is load-bearing.
     """
-    # TIER 0A -- IMAGE<->ALT COMPANION (D497, 2026-08-05). Must run before the `rows`
+    # TIER 0A -- IMAGE<->ALT COMPANION (2026-08-05). Must run before the `rows`
     # snapshot immediately below, or a row it fills would still show role=NULL in that
     # snapshot and the name-regex loop would go on to guess (or clobber) it.
     _companion = apply_companion_role_tier(conn)
@@ -2027,7 +2027,7 @@ def apply_role_detection_inline(conn: sqlite3.Connection) -> dict:
             )
             styling_upgraded += cur.rowcount
 
-    # TIER 3.16 -- ICON-SOURCE-FAMILY CORRECTION (2026-08-06, D503). Runs immediately
+    # TIER 3.16 -- ICON-SOURCE-FAMILY CORRECTION (2026-08-06). Runs immediately
     # after TIER 3.15 -- both are overwrite passes, so keeping them adjacent means the
     # only two places in this file that touch an already-assigned role sit together.
     #
@@ -2093,7 +2093,7 @@ def apply_role_detection_inline(conn: sqlite3.Connection) -> dict:
             )
             icon_family_corrected += cur.rowcount
 
-    # TIER 3.17 -- FX-NAMESPACE STYLING CORRECTION (2026-08-13, D607). Runs immediately
+    # TIER 3.17 -- FX-NAMESPACE STYLING CORRECTION (2026-08-13). Runs immediately
     # after TIER 3.16 -- a third overwrite pass, adjacent to the other two for the same
     # reason TIER 3.16 gives for sitting next to TIER 3.15 ("both are overwrite passes,
     # so keeping them adjacent means the only places in this file that touch an
@@ -2112,7 +2112,7 @@ def apply_role_detection_inline(conn: sqlite3.Connection) -> dict:
     # painted CSS. TIER 3 has no way to tell that apart from a genuine CSS property name,
     # so every `fx:*` row lands on the generic `styling` backstop, wrong.
     #
-    # FOUND BY: 2026-08-13, Bean challenged D604's hand-patch of dragMomentum/
+    # FOUND BY: 2026-08-13, Bean challenged an earlier change's hand-patch of dragMomentum/
     # loopCarousel (5 blocks, by attribute NAME) as possibly a systemic classifier gap
     # rather than a genuine judgement call. A `/qc-council` structural re-check --
     # grouping by the `fx:*` marker instead of by name -- found 3 MORE rows with the
@@ -2130,12 +2130,12 @@ def apply_role_detection_inline(conn: sqlite3.Connection) -> dict:
     # for pure JS-interaction / configuration attrs with zero visual output -- the exact
     # precedent the 2026-08-02 Rating/Speed suffix-role fix set (reclassifying
     # maxRating/minRating/showRating to 'behaviour' for the identical reason:
-    # configuration, not content, not paint). D604/D607 already applied 'behaviour' by
+    # configuration, not content, not paint). An earlier change already applied 'behaviour' by
     # hand to every `fx:*` row found in that session; this tier makes that verdict
     # self-applying on every future reseed rather than requiring a fresh
     # attr-classification-overrides.json entry per attribute.
     #
-    # EXPECTED POPULATION at the time this tier was written: 0 -- D604/D607 already hand-
+    # EXPECTED POPULATION at the time this tier was written: 0 -- already hand-
     # corrected every `fx:*` row that existed in the DB (verified:
     # `SELECT COUNT(*) FROM block_attributes WHERE css_property LIKE 'fx:%' AND
     # role='styling'` returned 0 before this tier was added). A non-zero count on a later
@@ -2559,7 +2559,7 @@ def apply_role_detection_inline(conn: sqlite3.Connection) -> dict:
     # which one was load-bearing -- so this is deliberately the only one.
     #
     # It runs LAST so it can never pre-empt a legitimate tier, and it RECLASSIFIES rather
-    # than NULLing: NULL means "no mechanism reached this row" (D497), and these rows WERE
+    # than NULLing: NULL means "no mechanism reached this row", and these rows WERE
     # reached -- by a mechanism that was wrong about them. `boolean-visibility` is
     # classification='styling-behaviour', so the row leaves the content walk immediately.
     #
@@ -2631,7 +2631,7 @@ def apply_role_detection_inline(conn: sqlite3.Connection) -> dict:
         "icon_family_corrected": icon_family_corrected,
         # TIER 3.17 -- rows corrected off the generic 'styling' backstop onto 'behaviour'
         # because their css_property carries the fx:* pseudo-namespace marker. Expected
-        # steady-state count is 0 (D604/D607 hand-corrected every existing instance);
+        # steady-state count is 0 (hand-corrected every existing instance);
         # non-zero on a later reseed means a NEW fx:* attribute landed and needs a look.
         "fx_styling_corrected": fx_styling_corrected,
         # TIER 3.18 -- fresh seed for `source='native_wp'` rows onto the new 'core' role.
@@ -2668,7 +2668,7 @@ def apply_role_detection_inline(conn: sqlite3.Connection) -> dict:
         "type_sweep_to_css_gate": type_swept["to_css_gate"],
         "type_sweep_to_boolean_visibility": type_swept["to_boolean_visibility"],
         "type_sweep_unhandled": type_swept["unhandled"],
-        # TIER 0A -- image<->alt companion (D497). image_filled/alt_filled are role
+        # TIER 0A -- image<->alt companion. image_filled/alt_filled are role
         # fills; companion_filled is the alt_companion_attr column fill; conflicts is
         # a DIFFERING pre-existing alt_companion_attr value (reported, never clobbered).
         "companion_image_filled": _companion["image_filled"],
@@ -4004,7 +4004,7 @@ def link_template_is_seedable(sig_json: "str | None") -> bool:
     the seeder applies the identical test and the two agree by construction.
 
     Module-level and shared with the tier itself so the self-test drives the REAL
-    gate rather than a paraphrase of it (this file's own standard, D499).
+    gate rather than a paraphrase of it (this file's own standard).
     """
     if not sig_json:
         return False
@@ -4322,7 +4322,7 @@ def _self_test_boolean_sweep() -> int:
          wipe every genuine content role in the database.
       4. boolean + NULL role             -> MUST stay NULL. The sweep RECLASSIFIES a wrong
          role; it never claims an unreached row (NULL means "no mechanism reached this",
-         D497) .
+         An earlier change) .
     Returns 0 on pass, 1 on fail.
     """
     import sqlite3 as _sq
@@ -4596,7 +4596,7 @@ def _self_test_type_sweep() -> int:
 
 
 def _self_test_suffix_role_revive() -> int:
-    """Prove the `refresh_stale_suffix_roles` REVIVE path (D497 follow-up, 2026-08-05)
+    """Prove the `refresh_stale_suffix_roles` REVIVE path (follow-up, 2026-08-05)
     can FAIL, on a throwaway in-memory DB. Drives the PRODUCTION function directly --
     not a re-implementation of its query -- following the pattern
     `_sweep_boolean_content_roles`/`_self_test_boolean_sweep` established, because the

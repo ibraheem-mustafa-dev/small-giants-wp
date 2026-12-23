@@ -2989,7 +2989,7 @@ body.sgs-shop-sort-joined select.orderby option:focus-visible {
  *
  * ⚠ Card width is driven by --sgs-rail-card-width so it is ONE value to change.
  * A client-facing control for it needs a block-level home and is NOT built yet —
- * see D765. Do not hardcode 140px into the rules below.
+ *. Do not hardcode 140px into the rules below.
  *
  * KEYBOARD: the rail is not given tabindex. Every card contains a real anchor,
  * so Tab moves through them and the browser scrolls each into view — the
@@ -2999,7 +2999,7 @@ body.sgs-shop-sort-joined select.orderby option:focus-visible {
  * SPECIFICITY: WooCommerce sets the track at
  * `.wc-block-product-template__responsive.columns-4` (0,2,0). The rules below
  * are (0,3,0) — they win outright rather than on source order. That distinction
- * is what D760 and D764 were both about; do not reduce these selectors.
+ * is what were both about; do not reduce these selectors.
  */
 .sgs-product-rail .wc-block-product-template.wc-block-product-template__responsive {
 	--sgs-rail-card-width: 140px;

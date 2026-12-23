@@ -33,7 +33,7 @@ import {
 	sectionPreview,
 } from '../../utils';
 // Reused directly rather than duplicated (Spec 35 Part B / composite wrapper rule,
-// D152): physics-canvas KEEPS SGS_Container_Wrapper (containerKind: 'section'), so
+//): physics-canvas KEEPS SGS_Container_Wrapper (containerKind: 'section'), so
 // its box + width controls must be the SAME shape sgs/container itself exposes —
 // WidthPanel already handles maxWidth/contentWidth + their Tablet/Mobile tiers,
 // MIN_HEIGHT_OPTIONS is the shared preset list for the min-height SelectControl
@@ -58,7 +58,7 @@ const TAG_NAME_OPTIONS = [
 ];
 
 /**
- * DECORATIVE-ONLY roster (Spec 38 FR-38-27 / D447). Every entry here renders
+ * DECORATIVE-ONLY roster (Spec 38 FR-38-27). Every entry here renders
  * with no operable control and no must-read body copy, which is what
  * dissolves WCAG 2.5.7 for this block: nothing a user must reach is ever
  * throwable, so no discrete single-pointer alternative is owed. Do NOT add a
@@ -77,9 +77,9 @@ const ALLOWED_BLOCKS = [
  * ⛔ `templateMode` (free/grid-section/card-grid, the container-family
  * allowed-children preset) was declared in block.json but never wired here —
  * REMOVED from block.json rather than wired. This block's children are
- * already fixed to the 4-item decorative-only roster above (D447), and both
+ * already fixed to the 4-item decorative-only roster above, and both
  * templateMode presets would ADD heading/text/button/info-box/card-grid —
- * exactly the operable/must-read content D447 exists to exclude (a thrown
+ * exactly the operable/must-read content exists to exclude (a thrown
  * body has no discrete single-pointer alternative under WCAG 2.5.7). There
  * is no room for a variable content-type restriction alongside a fixed
  * accessibility restriction; do not re-add templateMode here.
@@ -94,7 +94,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 		backgroundColourGradient,
 	} = attributes;
 
-	// D717/background-preview: BackgroundPanel (mounted below) writes image/
+	// An earlier change/background-preview: BackgroundPanel (mounted below) writes image/
 	// video/overlay/ken-burns/parallax attrs this block never previewed on
 	// canvas — the shared mirror (src/utils/background-preview.js, 2026-08-26)
 	// fixes that the same way sgs/container already did.
@@ -253,7 +253,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 			     wrapper block — it used to land in Settings here and in Styles on
 			     hero, so the client found it in a different place
 			     depending on which block they had selected. Appearance sits with
-			     colour, which D621/D622 already placed in Styles. */ }
+			     colour, which already placed in Styles. */ }
 			<InspectorControls group="styles">
 				<BackgroundPanel
 					attributes={ attributes }
@@ -372,7 +372,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 
 				{ /* ── Section (outer): width + min-height ────────────────────
 				     Same shape as sgs/container / sgs/trust-bar's own "Section
-				     (outer)" panel (composite wrapper rule, D152) — this is the
+				     (outer)" panel (composite wrapper rule) — this is the
 				     resizable arena box: minHeight ships defaults (480px desktop /
 				     320px mobile) with no control until now, so a client could
 				     never resize the throw arena at all. */ }
@@ -443,7 +443,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 				     (ContainerWrapperControls.js's BackgroundPanel). Gated on
 				     `name` via `supports.sgs.enabledExtensions: ['background']`
 				     (block.json) — new capability for this block, added 2026-08-16
-				     (wrapper decomposition step 6, D626/D633): physics-canvas
+				     (wrapper decomposition step 6): physics-canvas
 				     previously mounted WidthPanel only. Sits BEHIND the throwable
 				     children in paint order (SGS_Container_Wrapper renders the
 				     background layer on the outer wrapper, the arena/__inner band

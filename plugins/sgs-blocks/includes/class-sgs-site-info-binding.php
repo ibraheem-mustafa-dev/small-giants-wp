@@ -182,7 +182,7 @@ final class Sgs_Site_Info_Binding {
 		// core reject the ENTIRE registration (returns false), which is why this
 		// source silently never registered and every sgs/site-info binding rendered
 		// its raw placeholder text. Editability is governed by the block itself, not
-		// the binding source. Proven live on sandybrown WP 7.0 (D325).
+		// the binding source. Proven live on sandybrown WP 7.0.
 		\register_block_bindings_source(
 			'sgs/site-info',
 			array(

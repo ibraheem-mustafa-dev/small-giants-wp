@@ -27,7 +27,7 @@
  * browser's native focus-time scroll-into-view moves `host.scrollLeft` when Tab lands on a not-yet-travelled panel, with
  * no code here. No focusin handler is added: a second mechanism would compete with the browser's own. A block that
  * needs room outside the host (a card shadow) pads inside it and pulls back with a negative margin rather than
- * relaxing `overflow`. See `assets/css/fx-horizontal-panel.css` (D456) before touching its overflow rules.
+ * relaxing `overflow`. See `assets/css/fx-horizontal-panel.css` before touching its overflow rules.
  *
  * @package
  */

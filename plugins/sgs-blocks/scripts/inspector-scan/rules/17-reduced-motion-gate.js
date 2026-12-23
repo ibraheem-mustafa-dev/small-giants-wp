@@ -1,9 +1,7 @@
 'use strict';
 
 // GROUND-TRUTH: spec=.claude/plans/spec-35-inspector-DONE-checklist.md item 17
-// source=file evidence=PORTED WHOLE (not re-derived — the migration order in
-// .claude/reports/2026-08-03-spec35-scanner/02-scanner-architecture.md §6
-// says explicitly "the reduced-motion theme detector (:110-216) ports whole
+// source=file evidence=PORTED WHOLE (not re-derived — the migration order says explicitly "the reduced-motion theme detector (:110-216) ports whole
 // — do not re-derive it") from
 // plugins/sgs-blocks/scripts/audit-inspector-conformance.js:110-216,
 // 464-478 — extractBalancedBraceBlock, findUnconditionallyEnqueuedThemeCssPaths,
@@ -47,7 +45,7 @@
 // absolute path — which means it could only ever be tested against the
 // REAL theme, and could never be made to prove "flags when the gate is
 // genuinely absent" (a rule that cannot be made to fail is exactly hazard
-// H6, ".claude/reports/2026-08-03-spec35-scanner/02-scanner-architecture.md"
+// H6
 // §3). This port reads the theme dir via `ctx.themeDir` instead: the real
 // run (run.js) points it at the real theme/sgs-theme (byte-identical
 // result to the OLD hardcoded path); self-test points it inside the

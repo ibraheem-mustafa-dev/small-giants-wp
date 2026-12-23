@@ -1,6 +1,5 @@
 'use strict';
 
-// GROUND-TRUTH: spec=.claude/reports/2026-08-03-spec35-scanner/02-scanner-architecture.md §4.7
 // source=spec evidence=hybrid baseline shape (keyed identity + mandatory human
 // reason) is the design's explicit synthesis of the two shapes found in the
 // existing enforcers (check-dead-controls.js keyed-list vs

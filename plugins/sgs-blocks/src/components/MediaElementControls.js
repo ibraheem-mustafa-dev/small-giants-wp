@@ -16,9 +16,8 @@
  *
  * ⛔ ZERO ATTRIBUTE RENAMES. WordPress silently discards an attribute a block no
  * longer declares, so a rename is a stored-`post_content` migration and the
- * client's image vanishes with every gate green (D338 / STOP-SILENT-ATTR-DISCARD).
- * The naming convention below was DERIVED from the census
- * (reports/migrations/media-element-census.json), not invented: across 124 real
+ * client's image vanishes with every gate green (STOP-SILENT-ATTR-DISCARD).
+ * The naming convention below was DERIVED from the census, not invented: across 124 real
  * media attributes on six surfaces there are only FOUR names the convention
  * does not reproduce, across TWO blocks (see STORED_AS).
  */
@@ -176,7 +175,7 @@ export const MEDIA_BASES = {
 	//
 	// Harvested from `sgs/media`'s own hand-rolled controls — every base name
 	// below is EXACTLY the attribute name that block already stores (zero
-	// renames, D338). `padding` is the one genuinely new attribute; the other
+	// renames). `padding` is the one genuinely new attribute; the other
 	// four already existed as unprefixed, unpromoted block-private attrs.
 	opacity: [ 'Opacity' ],
 	shadow: [ 'BoxShadow', 'BoxShadowColour', 'BoxShadowColourHover' ],
@@ -303,7 +302,7 @@ export const MEDIA_ATTR_TYPES = {
 	//   Width   object here. `sgs/decorative-image` agrees.
 	//
 	// Declaring a union would accept both and lose the shape validation that
-	// makes a mismatched value fail loudly instead of silently (D549).
+	// makes a mismatched value fail loudly instead of silently.
 	ObjectFit: 'string',
 	Size: 'string',
 	ObjectPosition: 'string',

@@ -62,7 +62,7 @@ if ( ! function_exists( 'sgs_media_atom_box_shape_resolve_sizing_mode' ) ) {
 		if ( is_string( $raw_sizing ) && in_array( $raw_sizing, $vocabulary, true ) ) {
 			return $raw_sizing;
 		}
-		// DERIVED MODE (D1001). An absent `MediaSizing` used to fall straight to
+		// DERIVED MODE. An absent `MediaSizing` used to fall straight to
 		// 'auto' -- which is the one mode that HIDES the Height control AND
 		// suppresses its CSS. The result was a stored value that rendered
 		// nothing while the control that would reveal it was invisible: a clone

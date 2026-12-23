@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""check-enum-control-shape.py — the D812 enum control-shape GATE.
+"""check-enum-control-shape.py — the enum control-shape GATE.
 
 WHY THIS EXISTS
 ----------------
 ``surveys/survey-enum-control-shape.py`` is explicitly a CENSUS, not a gate (its
 own module docblock says so): it resolves 129 of 282 declared enum attributes
 (45%) and, for the resolved ones, measures the enum SLUG as a proxy for the
-rendered label width. D812 (2026-08-26, ``decisions.md``) wrote the threshold
+rendered label width. An earlier change (2026-08-26) wrote the threshold
 table the census exists to feed, and closed with:
 
     "The enforcing gate MUST measure the rendered label. A census may use the
@@ -15,11 +15,11 @@ table the census exists to feed, and closed with:
 
 THIS script is that gate. It is a SEPARATE instrument from the census (not an
 import of it, not a thin wrapper around it) — the two scripts answer different
-questions with different correctness bars, and D812's own words are the reason
+questions with different correctness bars, and an earlier change's own words are the reason
 they must not share a resolver: a proxy that is fine for a census is exactly
 what a gate is forbidden to use.
 
-THE D812 THRESHOLD TABLE (Spec 35 SS3.1, ``decisions.md`` D812)
+THE THRESHOLD TABLE (Spec 35 SS3.1)
 -----------------------------------------------------------
     2-4 options, longest RENDERED LABEL <= 12 chars  -> ToggleGroupControl
     2-4 options, longest RENDERED LABEL >  12 chars  -> SelectControl
@@ -66,7 +66,7 @@ BASELINE / RATCHET
 The known-debt baseline (``check-enum-control-shape-baseline.json``, sibling
 file) lists the pre-existing violations at the time this gate was built --
 2-5-option enums with short labels currently rendering as SelectControl
-instead of ToggleGroupControl (D812's own count: 85; this gate re-derives its
+instead of ToggleGroupControl (own count: 85; this gate re-derives its
 own count from the same corpus rather than trusting that figure -- see
 ``--survey`` output). ``--check`` fails ONLY on a violation NOT in the
 baseline. Shrinking the baseline (fixing an entry) is always allowed; growing
@@ -369,7 +369,7 @@ def extract_select_labels(src: str, tag_start: int) -> list[str] | None:
 
 
 def recommend(count: int, longest: int | None) -> str:
-    """The D812 table (band amended 2026-09-07). longest is only consulted for
+    """The table (band amended 2026-09-07). longest is only consulted for
     the 2-4 band; it must be non-None there or the caller has a bug (2-4 rows
     always attempt label extraction before calling this).
 
@@ -491,7 +491,7 @@ def cmd_survey(json_out: bool) -> int:
     import collections
 
     by_status = collections.Counter(r["status"] for r in results)
-    print(f"\n  D812 ENUM CONTROL-SHAPE GATE -- {len(results)} declared enums\n")
+    print(f"\n  ENUM CONTROL-SHAPE GATE -- {len(results)} declared enums\n")
     for k, v in by_status.most_common():
         print(f"    {k:<12}{v:>5}")
 
@@ -532,7 +532,7 @@ def cmd_check() -> int:
         print("\n  NEW violations (not in baseline):")
         for r in new_v:
             print(f"    {r['block']}.{r['attr']}: renders {r['control']}, "
-                  f"D812 table says {r['recommended']} "
+                  f"table says {r['recommended']} "
                   f"(count={r['count']}, longestLabel={r.get('longestLabel')})")
         return 1
 
@@ -588,7 +588,7 @@ def self_test() -> int:
     if labels3 != ["Columns", "Cards"]:
         failures.append(f"[4] identifier-referenced options not resolved: {labels3!r}")
 
-    # [5] D812 table.
+    # [5] table.
     for count, longest, want in ((3, 6, "ToggleGroupControl"), (3, 13, "SelectControl"),
                                   (7, None, "SelectControl"), (12, None, "ComboboxControl")):
         got = recommend(count, longest)
@@ -596,9 +596,9 @@ def self_test() -> int:
             failures.append(f"[5] recommend({count},{longest}) = {got!r}, expected {want!r}")
 
     # [6] NEGATIVE CONTROL, watched failing per this session's own repeated
-    # lesson (D810 case [8], add-control.js case [11]): a gate reverted to
+    # lesson (case [8], add-control.js case [11]): a gate reverted to
     # SLUG-based measurement (the retired census proxy) must MISCLASSIFY the
-    # one case the whole D812 table was built to catch -- a short slug with a
+    # one case the whole table was built to catch -- a short slug with a
     # long rendered label. Prove the negative first, then prove the real path
     # gets it right.
     def _slug_based_longest(control_labels_by_slug: dict[str, str], slug_lengths: list[int]) -> int:
@@ -645,7 +645,7 @@ def self_test() -> int:
         failures.append(f"[8] unextractable labels not skipped correctly: {results8[0]!r}")
 
     # [10] END-TO-END real-corpus-shaped case: a ToggleGroupControl rendering
-    # a genuinely long label must be a VIOLATION (the D812 table wants
+    # a genuinely long label must be a VIOLATION (the table wants
     # SelectControl there). This is the exact defect class the census's own
     # slug-proxy would MISS -- a short slug can carry a long i18n label, and
     # only reading the actual JSX text catches it.

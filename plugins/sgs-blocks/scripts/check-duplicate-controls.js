@@ -108,8 +108,7 @@ const { resolveComponentFiles } = require( './inspector-scan/core/components' );
 // R3-a (2026-08-20): the shared name -> file resolver, used to widen
 // loadBlockOwnSrc() below past a block's own components/ dir to also cover
 // FRAMEWORK-WIDE shared components (src/components/) it mounts via JSX —
-// see the R-3 register (`.claude/plans/phase-shop-container-remediation.md`
-// R3-a). Computed once; resolveComponentFiles() walks the filesystem.
+// see R3-a below. Computed once; resolveComponentFiles() walks the filesystem.
 const COMPONENT_FILE_MAP = resolveComponentFiles();
 const JSX_TAG_RE = /<([A-Z]\w*)\b/g;
 
@@ -509,7 +508,7 @@ function collectIndirectFromOneFile( src, declaredAttrs, out, label ) {
 	// BYTE-IDENTICAL `<ShadowControl attrNames={{ base: 'shadowHover', … }} />`
 	// mounts. info-box has 2 unrelated computed writes and passed BY ACCIDENT;
 	// card-grid has 0 and its four dispatcher mounts were invisible, so a fully
-	// controlled `shadowHover` was reported as a DEAD attribute. Per D785 a
+	// controlled `shadowHover` was reported as a DEAD attribute. a
 	// false DEAD makes an agent add a duplicate control the client then sees
 	// twice — so this defect actively manufactures the bug the gate exists to
 	// find.
@@ -1836,7 +1835,7 @@ export default function Edit( { attributes, setAttributes } ) {
 			// `SelectControl` is not a dispatcher (it is a @wordpress/components
 			// import, absent from COMPONENT_FILE_MAP), so an attrNames-SHAPED map
 			// on it must still be ignored. Without this, the fix above would trade
-			// a false-DEAD for a false-CONTROLLED, which D785 records as the more
+			// a false-DEAD for a false-CONTROLLED, which an earlier change records as the more
 			// damaging direction (it hides a genuinely dead setting forever).
 			name: 'an attrNames-shaped map on a NON-dispatcher tag is still ignored',
 			src: `

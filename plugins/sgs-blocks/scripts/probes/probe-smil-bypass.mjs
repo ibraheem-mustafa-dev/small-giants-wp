@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 /**
- * probe-smil-bypass.mjs — closes owed-debt item 2
- * (.claude/prompts/2026-09-01-media-owed-debts.md): the SMIL bypass
+ * probe-smil-bypass.mjs — closes owed-debt item 2: the SMIL bypass
  * (`<a><animate attributeName="href" to="javascript:...">`) was reasoned
- * about during D905's SVG-sanitiser unification and written down as a
+ * about during an earlier change's SVG-sanitiser unification and written down as a
  * residual risk, never fired against a real browser.
  *
  * THE POSITIVE CONTROL IS THE HARD PART, not an afterthought — "no alert
@@ -24,7 +23,7 @@
  *     build-smil-bypass-fixture.py, whose <svg><a><animate
  *     attributeName="href" to="javascript:...">...</a></svg> went through
  *     the REAL sanitisation path (sgs/media's svgContent, wp_kses() +
- *     sgs_allowed_svg_tags(), includes/helpers-svg-kses.php). D905 already
+ *     sgs_allowed_svg_tags(), includes/helpers-svg-kses.php). An earlier change already
  *     strips href/xlink:href/target from <a> entirely, so the rendered <a>
  *     has no href attribute for SMIL to rewrite — but rather than trust that
  *     reasoning, this waits for the <animate> to fire (dur=0.1s, fill=freeze)

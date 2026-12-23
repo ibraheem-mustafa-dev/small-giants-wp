@@ -13,7 +13,6 @@ last_verified: 2026-10-09
 
 **Linked references:**
 - Recurring lessons: Claude Code auto memory (not a repo path)
-- Audit table for per-block colour + animation defaults: [`../plans/archive/block-colour-animation-defaults.md`](../plans/archive/block-colour-animation-defaults.md)
 
 ---
 
@@ -56,7 +55,7 @@ last_verified: 2026-10-09
 
 | # | Error | Why it happens | Optimal fix |
 |---|---|---|---|
-| E1 | Theme CSS change didn't reach the site | Scoping the deploy to the plugin only. **⛔ Never hand-roll a `tar`/`scp` deploy (D336 — that recipe took two client sites down ~2.5h).** | `python plugins/sgs-blocks/scripts/build-deploy.py --target <site> --theme-only` (omit the flag to ship theme + plugin). It ships `theme/`, verifies fail-closed, and rotates a `.bak`. Ceremony/gates: `/wp-sgs-deploy`. Never hand-roll a deploy. |
+| E1 | Theme CSS change didn't reach the site | Scoping the deploy to the plugin only. **⛔ Never hand-roll a `tar`/`scp` deploy (that recipe took two client sites down ~2.5h).** | `python plugins/sgs-blocks/scripts/build-deploy.py --target <site> --theme-only` (omit the flag to ship theme + plugin). It ships `theme/`, verifies fail-closed, and rotates a `.bak`. Ceremony/gates: `/wp-sgs-deploy`. Never hand-roll a deploy. |
 | E2 | `wp opcache reset` doesn't clear the opcode cache web requests use | PHP-FPM and PHP-CLI use separate opcache pools. `wp` runs through CLI; the website runs through FPM. CLI reset is a no-op for the web pool. | HTTP-trigger reset (`<host>` = the target's host, e.g. `sandybrown-nightingale-600381.hostingersite.com`): `ssh hd "echo '<?php opcache_reset(); echo \"ok\";' > ~/domains/<host>/public_html/op-reset-tmp.php" && curl -s https://<host>/op-reset-tmp.php && ssh hd "rm ~/domains/<host>/public_html/op-reset-tmp.php"`. |
 | E3 | Palette change in theme.json doesn't reflect in rendered CSS even after page reload | LiteSpeed's CSS optimiser caches the generated palette inline `<style>` block. Even after `wp litespeed-purge all` (page cache), the optimiser cache survives in `wp-content/litespeed/css/`. | Run BOTH purges: `wp litespeed-purge all` AND `rm -rf ~/domains/<host>/public_html/wp-content/litespeed/css/*.css` (via `ssh hd`). Two separate caches, two separate clears. |
 | E4 | Tar excludes too much: `--exclude='src'` strips `vendor/*/src` causing fatal PHP errors | `--exclude='src'` matches any directory named `src` anywhere in the path, including Composer vendor packages with `src/` subdirectories. | Historical — `build-deploy.py` already carries the correctly-scoped excludes. Do not hand-roll a tar to "fix" this. |
@@ -133,7 +132,7 @@ last_verified: 2026-10-09
 | M1 | Element invisible during the first ~1s of every page load even though `getComputedStyle()` reports `opacity: 1`. Image loaded, dimensions correct, position correct — but not painted to screen. | CSS entrance animation with `animation-fill-mode: both` + non-zero `animation-delay` locks the element at the `from { opacity: 0 }` keyframe state during the delay window. Computed style reports the post-animation value because the cascade IS resolved; the paint timing is what's broken. | (a) Default fix — remove `animation-fill-mode: both` and start animations at `opacity: 1` → `keyframes shouldAnimateUp { from { transform: translateY(20px) } to { transform: translateY(0) } }` so visibility never depends on animation completing. (b) If a fade-in is needed, use `animation-delay: 0` and a short duration (≤300ms) so the dark-window is one frame, not a second. (c) Architecturally — every entrance animation should be a per-instance block attribute (`enableEntranceAnimation: boolean default false`), opt-in. Hardcoded animations in `style.css` violate the no-hardcoding rule and create paint risk by default. |
 | M2 | Single-frame screenshot QC misses time-bound defects | Default Playwright `page.goto` waits for `load` event then a screenshot is taken once. Animations ≤1s have completed by then. Screenshot-based QC sees the post-animation end-state and reports "looks correct". Real users see the in-animation state on every page load. | **Multi-frame capture pattern.** Take screenshots at 0ms, 200ms, 500ms, 1000ms, 3000ms after navigation. Compare frames against each other — any element whose visibility or position differs across frames is in an animation/transition. Flag all such elements; they are first-paint defect risks. Implement in `tools/multi-frame-qa/capture.js` (planned for next session). |
 | M3 | DOM measurement says "visible", screenshot says "invisible" — both QC layers reported the same answer | Computed-style measurements answer "what does the parsed cascade resolve to right now". Screenshots answer "what got painted to screen at this instant". They can disagree — animation/transition/will-change/composite-layer issues all produce DOM-says-visible-but-screen-says-invisible states. When both are sampled at the same late moment, both pass and the bug ships. | Run measurement + screenshot at the SAME EARLY moment after navigation (≤300ms). Compare — if `getComputedStyle().opacity === 1` but the element's pixel region in the screenshot is the parent's background colour, that's a paint-state defect. The contradiction itself is the diagnostic. Add to QC harness as a "DOM-vs-paint cross-check" rule. |
-| M4 | `sgs-wp-engine` Phase 3 STOP GATE bypassed — Task 3 marked complete without running design-reviewer + first-paint capture + axe-core | The STOP GATE is documented but enforcement relies on the agent honouring it. Time pressure / momentum bias produces the same failure mode every time: "structurally complete" gets conflated with "QC passed". This shipped 3 commits with a hero whose image is invisible on every page load. | Make the STOP GATE non-bypassable: a hook that fires on every `git commit` touching `plugins/sgs-blocks/src/blocks/<name>/` and refuses the commit unless `reports/visual-diff/<block>-<date>.md` exists with `verdict: PASS` AND `first_paint_capture_passed: true`. Hook spec and implementation: planned next session. |
+| M4 | `sgs-wp-engine` Phase 3 STOP GATE bypassed — Task 3 marked complete without running design-reviewer + first-paint capture + axe-core | The STOP GATE is documented but enforcement relies on the agent honouring it. Time pressure / momentum bias produces the same failure mode every time: "structurally complete" gets conflated with "QC passed". This shipped 3 commits with a hero whose image is invisible on every page load. | Make the STOP GATE non-bypassable: a hook that fires on every `git commit` touching `plugins/sgs-blocks/src/blocks/<name>/` and refuses the commit unless a dated visual report exists with `verdict: PASS` AND `first_paint_capture_passed: true`. Hook spec and implementation: planned next session. |
 
 ## N. Visual-qa pipeline blind spots
 | # | Error | Why it happens | Optimal fix |
@@ -233,8 +232,6 @@ Also: always use `background-image:` not `background:` shorthand for gradient/im
 
 
 ## X. `role: content` requirement under WP 7.0
-> Per `.claude/plans/archive/2026-05-21-architecture-staging.md` §6.8 — Decision 23a.
-
 **Symptom:** Block attributes that hold editable content (headlines, subheadings, body text, CTA labels) are not editable by operators using the `contentOnly` pattern editing mode (e.g. locking a pattern so operators can edit content but not structure). WP silently prevents attribute editing via the inspector.
 
 **Root cause:** WP 7.0 requires content-bearing attributes to declare `"role": "content"` in their `block.json` definition for them to appear in the `contentOnly` editing surface. Without it, the attribute is treated as a structural/configuration attribute and hidden when a pattern is locked.
@@ -267,13 +264,9 @@ Also: always use `background-image:` not `background:` shorthand for gradient/im
 
 **Fix:** Phase 6 audit (Decision 23a) — walk all 73 SGS block.json files and add `"role": "content"` to every content-bearing string attribute. This is a block.json-only change; no PHP or JS required.
 
-**Cross-reference:** Decision 23a of the backfill audits phase (decisions.md D23a).
-
 ---
 
 ## Y. Pseudo-element selectors in theme.json (WP 7.0)
-
-> Per `.claude/plans/archive/2026-05-21-architecture-staging.md` §6.8 — Decision 22.
 
 **Symptom:** Button hover/focus states look identical to base state even though hover styles are set in theme.json. Or: button colour changes in Site Editor preview but hover styling is ignored.
 

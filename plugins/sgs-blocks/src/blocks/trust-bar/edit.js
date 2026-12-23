@@ -520,7 +520,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 	const circleBgGradientValue = iconCircleBackgroundGradient || undefined;
 	const iconColourValue = colourVar( iconColour ) || 'currentColor';
 	const textColourValue = colourVar( textColour ) || undefined;
-	// D636 — sibling gradient attribute preview (mirrors sgs/counter's
+	// sibling gradient attribute preview (mirrors sgs/counter's
 	// numberStyle/labelStyle wiring).
 	const titleStyle = resolveTextColourPreviewStyle(
 		titleColour,
@@ -541,7 +541,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 		! attributes.labelColourHover &&
 		! attributes.labelColourHoverGradient;
 
-	// D717/background-preview: BackgroundPanel (mounted below) writes image/
+	// An earlier change/background-preview: BackgroundPanel (mounted below) writes image/
 	// video/overlay/ken-burns/parallax attrs this block never previewed on
 	// canvas — the shared mirror (src/utils/background-preview.js, 2026-08-26)
 	// fixes that the same way sgs/container already did.
@@ -1086,7 +1086,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 
 	return (
 		<>
-			{ /* D621/D622 — shadow colour rows, mounted first so they render at
+			{ /* shadow colour rows, mounted first so they render at
 				the top of the Styles tab. Every colour control on this block
 				now lives here — the icon-circle appearance colours
 				(iconCircleBackground, iconColour+gradient) and the text-only/

@@ -7,7 +7,7 @@
  * and the shipped file could still be wrong. This imports
  * `webgl/generative-background-transform.js` — the exact module the browser
  * runs — so a passing run is evidence about production, not about a replica.
- * D882 named "the verification so far is in a scratch Node script, not yet
+ * An earlier change named "the verification so far is in a scratch Node script, not yet
  * wired into `generative-background.js`" as the outstanding gap; this closes it.
  *
  * ⛔ THE NEGATIVE CONTROLS ARE NOT OPTIONAL. A comparator with a too-loose
@@ -254,7 +254,7 @@ const built = buildTransform( preset, width, height );
 // every PASS above is meaningless.
 console.log( '\nNegative controls' );
 {
-	// Euler order Rz·Ry·Rx instead of Rx·Ry·Rz — D882's documented wrong guess.
+	// Euler order Rz·Ry·Rx instead of Rx·Ry·Rz's documented wrong guess.
 	const [ rx, ry, rz ] = preset.rotation;
 	const reversed = composeModelMatrix( preset.position, [ rz, ry, rx ], preset.scale );
 	const correct = composeModelMatrix(

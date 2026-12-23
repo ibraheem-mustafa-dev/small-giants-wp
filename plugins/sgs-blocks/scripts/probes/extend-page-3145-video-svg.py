@@ -1,12 +1,11 @@
 #!/usr/bin/env python
 """Extend canary page 3145 (`[GATE - DO NOT DELETE] media atom object-fit
-probe`) with a video instance and an SVG instance, closing owed-debt item 4
-(`.claude/prompts/2026-09-01-media-owed-debts.md`): video/SVG object-fit was
+probe`) with a video instance and an SVG instance, closing owed-debt item 4: video/SVG object-fit was
 reasoned from the census and the deleted style.css selector but never
 measured on a rendered <video> or confirmed absent on an SVG.
 
 Appends to the EXISTING three image instances rather than replacing them —
-those are the object-fit-on-images proof from `media-2026-08-31.md` and stay
+those are the object-fit-on-images proof and stay
 live as a reference. Video uses the real canary media-library video (id 2181,
 resolved live via REST, never hardcoded) with mediaType='video' and no
 explicit objectFit, so the rendered <video> shows the block's post-D905-gut

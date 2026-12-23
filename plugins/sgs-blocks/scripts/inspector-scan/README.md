@@ -29,7 +29,7 @@ It runs in **both** gate chains: `prebuild`, and `.githooks/sgs-gates.sh` on any
 | `core/` | Shared machinery used by every rule (below). |
 | `baselines/` | Per-rule grandfathered findings. |
 | `fixtures/` | Self-test fixtures, including the must-flag cases. |
-| `placement-rule-surfaces.json` | Data for the D537 placement rule. |
+| `placement-rule-surfaces.json` | Data for the placement rule. |
 
 ### `core/`
 

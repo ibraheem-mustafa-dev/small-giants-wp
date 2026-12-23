@@ -1,7 +1,7 @@
 /**
  * Tier G vendor module — GSAP MotionPathPlugin.
  *
- * Spec 38 §4.4 (D409) / FR-38-17. Registered in PHP as `@sgs/gsap-motionpath`.
+ * Spec 38 §4.4 / FR-38-17. Registered in PHP as `@sgs/gsap-motionpath`.
  *
  * Tier G owns ONLY the scroll-scrubbed case. Autonomous looping travel along a
  * path is Tier V (CSS `offset-path`/`offset-distance`, well supported) and must

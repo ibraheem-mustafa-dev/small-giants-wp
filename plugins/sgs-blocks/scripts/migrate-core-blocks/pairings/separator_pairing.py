@@ -33,7 +33,7 @@ THE STYLE-VARIATION TRAP: core expresses "dotted line" and "wide thick line"
 as `className: is-style-dots` / `is-style-wide`, NOT as a typed attribute —
 sgs/separator has no equivalent style-slug concept, so the className must be
 PARSED and translated into the typed lineStyle/width attrs, then the
-recognised token stripped from the passthrough className (mirrors the D338
+recognised token stripped from the passthrough className (mirrors the earlier change
 class of bug: leaving `is-style-dots` in a passthrough className would do
 nothing on sgs/separator, silently losing the dotted look).
 

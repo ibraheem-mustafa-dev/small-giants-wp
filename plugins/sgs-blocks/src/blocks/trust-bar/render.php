@@ -54,7 +54,7 @@ $icon_circle_bg_gradient = $attributes['iconCircleBackgroundGradient'] ?? '';
 $icon_circle_bg_hover          = $attributes['iconCircleBackgroundHover'] ?? '';
 $icon_circle_bg_gradient_hover = $attributes['iconCircleBackgroundHoverGradient'] ?? '';
 $icon_colour                   = $attributes['iconColour'] ?? 'primary-dark';
-// D636/D644 icon/SVG gradient sibling — non-empty wins over iconColour above,
+// icon/SVG gradient sibling — non-empty wins over iconColour above,
 // but only paints the outline (default) badge's `stroke` — a 'filled' badge's
 // `fill` paint is out of this mechanism's scope (css:fill territory, Builder 5).
 // The actual CSS/defs resolution happens further down (after $uid_scope is
@@ -165,7 +165,7 @@ if ( 'icon-circle' === $badge_style ) {
 		$styles[] = '--sgs-trust-badge-text-colour: ' . $text_colour_value;
 	}
 	// Shadow: only emit when non-empty (empty string = resets to CSS default).
-	// sgs_shadow_value_composed() composes the SHAPE-only attr (D621/D622
+	// sgs_shadow_value_composed() composes the SHAPE-only attr (an earlier change
 	// colour-panel split) with the separate colour attr — a preset slug
 	// (sm/md/lg/glow) is self-contained and the colour is ignored; a raw
 	// shape string gets the colour appended.
@@ -245,7 +245,7 @@ $tb_style_engine_args = array();
 // supports.color is ALL-FALSE (native colour UI retired in favour of the
 // SgsColourPanel rows below); this block paints background/text itself via
 // scoped CSS, mirroring sgs/site-header-row's colour block + sgs/text's
-// gradient-capable text-colour mechanism (D636 — the sibling `{attr}Gradient`
+// gradient-capable text-colour mechanism (the sibling `{attr}Gradient`
 // wins over the flat value).
 $tb_root_colour_decls = array();
 
@@ -424,7 +424,7 @@ $tb_extra_scoped_css .= sgs_text_states_css(
 	)
 );
 
-// D636/D644 icon/SVG gradient — one rule paints every outline (default,
+// icon/SVG gradient — one rule paints every outline (default,
 // non-'filled') badge's icon stroke; a 'filled' badge's `fill` paint is
 // deliberately out of scope (css:fill territory). Both states resolved
 // together via sgs_icon_gradient_states_css() (2026-09-06 close-out) —
@@ -547,7 +547,7 @@ if ( 'image-badge' === $badge_style ) {
 	}
 
 	// The shadow sits on the picture itself, so it follows the Radius and Shape the slot gives it.
-	// sgs_shadow_value_composed() composes the SHAPE-only attr (D621/D622
+	// sgs_shadow_value_composed() composes the SHAPE-only attr (an earlier change
 	// colour-panel split) with the separate colour attr; an empty/invalid
 	// stored shape resolves to '' so no declaration is emitted.
 	// The resting declaration carries the forced-colours outline fallback.
@@ -680,7 +680,7 @@ foreach ( $items as $tb_item_index => $item ) {
 			$svg = sgs_get_lucide_icon( 'check' );
 		}
 
-		// D636/D644 icon/SVG gradient — the defs only need to exist ONCE in the
+		// icon/SVG gradient — the defs only need to exist ONCE in the
 		// DOM (`url(#id)` resolves document-wide); injected into the first
 		// rendered badge's SVG only, to avoid a duplicate #id across the loop.
 		// Both base + hover defs share the one injection point/flag — a badge
@@ -700,7 +700,7 @@ foreach ( $items as $tb_item_index => $item ) {
 		if ( $is_filled && ! empty( $item['fillColour'] ) ) {
 			// sgs_colour_value() resolves a token slug → CSS var (or passes a raw
 			// colour) and already escapes the value. fillColour VARIES per item, so
-			// (FR-32-4, D345) it cannot be a single scoped rule on the block root —
+			// (FR-32-4) it cannot be a single scoped rule on the block root —
 			// emitted into a `:nth-child(N)` scoped rule instead (same mechanism as
 			// sgs/pricing-table's per-plan ribbon colour). Every item renders its
 			// `.sgs-trust-bar__badge` wrapper unconditionally, so the badge's own

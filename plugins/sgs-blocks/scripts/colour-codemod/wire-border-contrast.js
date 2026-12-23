@@ -7,7 +7,7 @@
  * `edit.js` that mounts `<SgsBorderControl>` but doesn't yet pass it.
  *
  * WHY THIS EXISTS. This repo's own detector-first gate
- * (`.claude/skills/migration-method/SKILL.md`, D542, Bean-locked) blocked a hand-
+ * (`.claude/skills/migration-method/SKILL.md`, Bean-locked) blocked a hand-
  * written commit touching 27 files with the same shape. This is the
  * detector: the census half (`--survey`), the fixer half (`--fix`/--apply`)
  * and the regression guard half (`--check`) are the SAME script, so the

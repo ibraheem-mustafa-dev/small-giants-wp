@@ -5,7 +5,7 @@
 	"version": "0.1.0",
 	"title": "Before / After",
 	"category": "sgs-interactive",
-	"description": "Two-media comparison slider with a draggable divider. Each side (before/after) independently chooses image / video / SVG via `beforeMediaType`/`afterMediaType` — mirroring sgs/media's mediaType fork applied per comparison slot. Works with zero JavaScript for the image/SVG case — both slots are always present in the markup and a CSS-only clip-path renders the configured default position; JS progressively enhances the divider into a live drag (native range input for keyboard + touch, GSAP Draggable for free-drag directly on the media) and, when either slot is video, drives synchronised play/pause + drift-corrected currentTime across both `<video>` elements. Video slots support WP-library uploads and direct MP4/WebM URLs ONLY — YouTube/Vimeo embeds are deliberately unsupported here because a cross-origin iframe cannot be kept in sync without loading each platform's external player SDK (Spec 38 three-tier motion doctrine: no CDN-loaded third-party script). `orientation` (horizontal/vertical) crossed with `reverseDirection` gives all four reveal directions — after-on-left (default), after-on-right, after-on-top, after-on-bottom — with the label order and clip-path both keyed off the same two attributes so a label never sits over the wrong media. Content-KIND, block-private (no SGS_Container_Wrapper) — box + width only, matches the sgs/quote / sgs/button pattern (D294).",
+	"description": "Two-media comparison slider with a draggable divider. Each side (before/after) independently chooses image / video / SVG via `beforeMediaType`/`afterMediaType` — mirroring sgs/media's mediaType fork applied per comparison slot. Works with zero JavaScript for the image/SVG case — both slots are always present in the markup and a CSS-only clip-path renders the configured default position; JS progressively enhances the divider into a live drag (native range input for keyboard + touch, GSAP Draggable for free-drag directly on the media) and, when either slot is video, drives synchronised play/pause + drift-corrected currentTime across both `<video>` elements. Video slots support WP-library uploads and direct MP4/WebM URLs ONLY — YouTube/Vimeo embeds are deliberately unsupported here because a cross-origin iframe cannot be kept in sync without loading each platform's external player SDK (Spec 38 three-tier motion doctrine: no CDN-loaded third-party script). `orientation` (horizontal/vertical) crossed with `reverseDirection` gives all four reveal directions — after-on-left (default), after-on-right, after-on-top, after-on-bottom — with the label order and clip-path both keyed off the same two attributes so a label never sits over the wrong media. Content-KIND, block-private (no SGS_Container_Wrapper) — box + width only, matches the sgs/quote / sgs/button pattern.",
 	"keywords": [
 		"before after",
 		"comparison",
@@ -190,7 +190,7 @@
 			"type": "boolean",
 			"default": true
 		},
-		"_comment_ssr_nullable": "Every numeric attribute below whose default is null is declared as [ <numeric>, \"string\" ] — the house convention (sgs/heading, sgs/text). REASON: this block previews through <ServerSideRender>, which serialises an unset attribute as an EMPTY STRING into the block-renderer REST query. A schema of plain \"integer\"/\"number\" rejects \"\", the REST call returns HTTP 400, and the editor shows 'Preview failed to load' for every instance — while the frontend renders perfectly, so no frontend check can catch it. Found live 2026-07-31 by the Wave C editor probe (D388). render.php already coerces with (int) / a null check, so accepting \"\" changes no rendered output.",
+		"_comment_ssr_nullable": "Every numeric attribute below whose default is null is declared as [ <numeric>, \"string\" ] — the house convention (sgs/heading, sgs/text). REASON: this block previews through <ServerSideRender>, which serialises an unset attribute as an EMPTY STRING into the block-renderer REST query. A schema of plain \"integer\"/\"number\" rejects \"\", the REST call returns HTTP 400, and the editor shows 'Preview failed to load' for every instance — while the frontend renders perfectly, so no frontend check can catch it. Found live 2026-07-31 by the Wave C editor probe. render.php already coerces with (int) / a null check, so accepting \"\" changes no rendered output.",
 		"beforeMediaType": {
 			"type": "string",
 			"default": "image",
@@ -230,7 +230,7 @@
 		"beforeImageDecorative": {
 			"type": "boolean",
 			"default": false,
-			"description": "When true, this slot's image renders with an empty alt and aria-hidden so screen readers skip it, per D918/S8 naming convention ({element}Decorative)."
+			"description": "When true, this slot's image renders with an empty alt and aria-hidden so screen readers skip it, per S8 naming convention ({element}Decorative)."
 		},
 		"afterImageId": {
 			"type": [
@@ -252,7 +252,7 @@
 		"afterImageDecorative": {
 			"type": "boolean",
 			"default": false,
-			"description": "When true, this slot's image renders with an empty alt and aria-hidden so screen readers skip it, per D918/S8 naming convention ({element}Decorative)."
+			"description": "When true, this slot's image renders with an empty alt and aria-hidden so screen readers skip it, per S8 naming convention ({element}Decorative)."
 		},
 		"_comment_artDirection": "Art-direction tiers (2026-08-07) — the IMAGE pair, completing the half this block was missing: its VIDEO playback tiers landed at d8cdcf8b. Same {base}/{base}Tablet/{base}Mobile shape and ID-wins-URL-falls-back pairing as sgs/media and sgs/hero. Alt text is deliberately NOT tiered — a different crop of the same subject describes the same thing, and a per-device alt would be a second place for the description to drift out of sync. Tier siblings render inside their own comparison slot so the divider still clips them.",
 		"beforeImageIdTablet": {
@@ -505,7 +505,7 @@
 		"handleIconColourGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painting the handle icon's SVG stroke via a real <linearGradient>/<radialGradient> def (sgs_svg_stroke_gradient(), same mechanism as sgs/icon's iconColourGradient) rather than the background-image custom-property pattern used elsewhere on this block (D636 gradient rollout, extended 2026-09-05 — the ONLY svg-paint-gradient row in the framework at the time this was added). Non-empty wins over handleIconColour at paint time."
+			"description": "CSS gradient string painting the handle icon's SVG stroke via a real <linearGradient>/<radialGradient> def (sgs_svg_stroke_gradient(), same mechanism as sgs/icon's iconColourGradient) rather than the background-image custom-property pattern used elsewhere on this block (gradient rollout, extended 2026-09-05 — the ONLY svg-paint-gradient row in the framework at the time this was added). Non-empty wins over handleIconColour at paint time."
 		},
 		"handleIconColourHover": {
 			"type": "string",
@@ -578,7 +578,7 @@
 		"borderColourGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (border-gradient rollout). Non-empty wins over borderColour."
 		},
 		"borderRadius": {
 			"type": "object",

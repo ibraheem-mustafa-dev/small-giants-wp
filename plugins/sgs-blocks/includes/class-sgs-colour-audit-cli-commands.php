@@ -20,7 +20,6 @@
  * currently registered. Neither colour-picker component can WRITE an unregistered
  * slug, but nothing re-validates a STORED slug after a palette entry is later
  * renamed or deleted, so a previously-valid attribute value goes silently invisible.
- * Full mechanism: .claude/reports/2026-09-12-nav-menu-wave2-cluster5-architecture-solutions.md
  * ("Orphaned palette slug renders silently blank").
  *
  * @package SGS\Blocks

@@ -1,5 +1,5 @@
 /**
- * The per-page Tier G motion cost hook (Spec 38 §7 build task 19, D446, D448).
+ * The per-page Tier G motion cost hook (Spec 38 §7 build task 19).
  *
  * @package
  */
@@ -10,12 +10,12 @@ import { useState, useEffect } from '@wordpress/element';
 
 /**
  * The per-page Tier G motion cost, surfaced from a MEASURING SCRIPT owned by
- * a different track (Spec 38 §7 build task 19 / D446 / Bean's D448 ruling —
+ * a different track (Spec 38 §7 build task 19 / Bean's ruling —
  * GSAP keeps its budget exemption, but per-page cost becomes VISIBLE).
  *
  * ⚠ THE INTERFACE THIS HOOK ASSUMES — written here because the measuring
  * script + admin panel had not landed at the time this was built, and this
- * file owns ONLY the editor-side surfacing (per the D446 task split):
+ * file owns ONLY the editor-side surfacing (per the task split):
  *
  *   GET /wp-json/sgs/v1/motion-budget?post_id=<id>
  *   → 200 { totalKb: number, budgetKb: number, overBudget: boolean,

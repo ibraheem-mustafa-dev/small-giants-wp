@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-sync-business-info.py — Tier-1 business-data extractor + pusher (D325, Spec 33 FR-33-14).
+sync-business-info.py — Tier-1 business-data extractor + pusher (Spec 33 FR-33-14).
 
 Extracts ONLY high-confidence, machine-signal business-data fields from a draft
 mockup and (optionally) writes them to the live site's Business Details store via

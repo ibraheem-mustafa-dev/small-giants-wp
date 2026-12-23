@@ -4,7 +4,7 @@
  * STRUCTURAL GUARD (post-D382 hardening) — stops the "block.json names a
  * source filename that never gets compiled" class of bug from regressing.
  *
- * D382 (2026-07-27): `src/blocks/table-of-contents/block.json` declared
+ * (2026-07-27): `src/blocks/table-of-contents/block.json` declared
  * `"style": "file:./style-index.css"`, but `index.js` never imported
  * `./style.css` — and @wordpress/scripts only compiles a block's `style.css`
  * into `style-index.css` when the block's own entry imports it. So no
@@ -50,7 +50,7 @@
  * Unlike check-dead-controls.js / check-hardcoded-render-defaults.js, this
  * gate carries no baseline file. There is no legitimate reason for a
  * block.json to reference a compiled asset that was never produced — every
- * finding is a real bug, and the existing debt (the one D382 instance) is
+ * finding is a real bug, and the existing debt (the one instance) is
  * fixed as PART of shipping this gate, not baselined around it. Zero
  * tolerance from day one.
  *

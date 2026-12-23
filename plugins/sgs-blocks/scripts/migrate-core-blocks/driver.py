@@ -8,7 +8,7 @@ must not be trusted to remember:
   * DB-first pairing map (`blocks.replaces`) — never a hardcoded list (FP-1).
   * SAFE-zone scoping — Track A hands-off files are never touched.
   * The ANTI-SILENT-DISCARD GATE: WordPress drops any attr a block.json does
-    not declare, silently (D338). Every attr the module emits is validated
+    not declare, silently. Every attr the module emits is validated
     against the target block.json; every SOURCE attr must be accounted for
     (mapped / dropped-with-reason / gap) — an unaccounted attr is a loud
     failure, never a quiet loss.
@@ -79,7 +79,7 @@ def load_replaces_map(db_path):
     """Load the core->SGS pairing map from its SINGLE SOURCE OF TRUTH.
 
     `scripts/data/block-replacements.json` is the canonical, version-controlled
-    record (D270) — its own header says so, and `blocks.replaces` in
+    record — its own header says so, and `blocks.replaces` in
     sgs-framework.db is a DERIVED COPY populated from it by /sgs-update.
 
     We read the JSON and CROSS-CHECK the DB copy, warning loudly on drift
@@ -170,7 +170,7 @@ def gate_result(node, result, declared, rel):
         if not legit:
             problems.append(
                 f'emitted attr "{key}" is NOT declared by {result.target} — WP would '
-                f'silently discard it (D338 class)')
+                f'silently discard it (class)')
     source_keys = set((node.attrs or {}).keys())
     accounted = set(result.accounting.keys())
     for missing in sorted(source_keys - accounted):

@@ -24,7 +24,7 @@
  * tunes the feel WITHIN that ceiling; it can never raise it.
  *
  * ── COLOUR IS READ FROM THE CANVAS, NOT FROM A CUSTOM PROPERTY ────────────
- * D846: the particle trail shipped taking colour from an inherited value and
+ * the particle trail shipped taking colour from an inherited value and
  * painted ~7,400 canvas pixels at 1.44:1 contrast — firing perfectly and
  * invisible. A lit-pixel count cannot tell "painting correctly" from "painting
  * invisibly". This reads the CANVAS's own computed `color`, which the
@@ -535,7 +535,7 @@ export function createGridDots( el, opts = {} ) {
 			pointerLive = false;
 			kick();
 		},
-		/** @return {Object} Read-only counters for a live probe (D807). */
+		/** @return {Object} Read-only counters for a live probe. */
 		stats() {
 			return {
 				dots: dots.length,

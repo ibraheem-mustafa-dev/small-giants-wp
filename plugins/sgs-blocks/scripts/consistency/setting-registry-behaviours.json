@@ -4,7 +4,6 @@
     "title": "Spec 35 optimal-control registry - behaviour-family slice (11 rows)",
     "created": "2026-07-19",
     "spec": ".claude/specs/35-BLOCK-INSPECTOR-UX-STANDARD.md (Parts A/C/E) + .claude/specs/35A-BLOCK-INSPECTOR-UX-ENFORCEMENT-AND-BUILD-REFERENCE.md (Parts H/I)",
-    "contract": ".claude/plans/spec-35-setting-registry-design.md",
     "source": "plugins/sgs-blocks/scripts/consistency/setting-reclassification.json (behaviour_families, full_classification)",
     "note": "Unlike css-property/input-type rows, each row here defines a control SET (control_set array) for a recurring UI behaviour, not a single control. optimal_control.component names the shared component that should own the whole set."
   },
@@ -514,7 +513,7 @@
       "current_state": "5 attrs across 2 blocks: sgs/site-header (contrastSafe enum, headerShrink/headerSticky/headerTransparent bool — verified live: site-header/block.json declares NO `supports.position.sticky`, so headerSticky is a fully bespoke boolean today, not routed through the native support), sgs/notice-banner (stickyPosition enum top/bottom).",
       "divergence": "Superseded: the sticky/transparent/shrink/contrast-safe behaviour on site-header/notice-banner is being rebuilt by Track 2 (header/footer/nav) as a 3-state (inherit/on/off) value tiered per surface + breakpoint — a fuller model than a standalone StickyToggle+NavCollapseTier split. The Spec 35 rollout must NOT touch these blocks' sticky behaviour.",
       "divergence_severity": "none",
-      "notes": "RESOLVED via Track 2 (Bean, 2026-07-19). Owner = the header/footer/nav FULL REBUILD — Spec 17 (§S9) + the P1 architecture decision `.claude/plans/2026-07-18-P1-architecture-decision-header-footer-nav.md` (locked: every responsive on/off capability — sticky/transparent/shrink/contrast-safe — becomes a 3-state inherit/on/off value, tiered per surface + breakpoint). The current flat booleans (headerSticky/headerTransparent/headerShrink + contrastSafe, no tiered siblings) are what that rebuild replaces. Spec 35's job here is ZERO: do not independently restyle or split these — defer to Track 2 to avoid a collision on the shared branch. This row is retained for completeness, marked deferred/none so the Wave rollout skips it."
+      "notes": "RESOLVED via Track 2 (Bean, 2026-07-19). Owner = the header/footer/nav FULL REBUILD — Spec 17 (§S9) + the P1 architecture decision (locked: every responsive on/off capability — sticky/transparent/shrink/contrast-safe — becomes a 3-state inherit/on/off value, tiered per surface + breakpoint). The current flat booleans (headerSticky/headerTransparent/headerShrink + contrastSafe, no tiered siblings) are what that rebuild replaces. Spec 35's job here is ZERO: do not independently restyle or split these — defer to Track 2 to avoid a collision on the shared branch. This row is retained for completeness, marked deferred/none so the Wave rollout skips it."
     },
     {
       "setting_key": "behaviour:hover-effect",

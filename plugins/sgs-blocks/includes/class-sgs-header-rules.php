@@ -238,7 +238,7 @@ final class Sgs_Header_Rules {
 		// returned $pre so core rendered a second, framework-default header). Now that
 		// sgs/site-header is a semantic <header> (FR-37-13), that second one would be a
 		// nested/duplicate banner — a WCAG landmark-unique failure — emitted silently
-		// (the D338 class). One site header is the correct invariant regardless of the
+		// (the class). One site header is the correct invariant regardless of the
 		// tag; enforcing it structurally here closes the risk by construction. No
 		// current template resolves the header slot twice, so live pages are unaffected.
 		if ( Sgs_Active_Layout::has_served( Sgs_Active_Layout::AREA_HEADER ) ) {

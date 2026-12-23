@@ -18,7 +18,7 @@ uncommitted files, so it neither reads nor writes the cache.
 
 package_lock() serialises packaging across every deploy on this machine: packaging swaps
 the shared vendor/ autoloader to its no-dev form and back, and two deploys doing that at
-once can ship the dev autoloader, which fatals the live site (D849).
+once can ship the dev autoloader, which fatals the live site.
 
 Self-test:  python plugins/sgs-blocks/scripts/deploy_cache.py --self-test
 """

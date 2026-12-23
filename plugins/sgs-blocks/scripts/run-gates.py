@@ -14,7 +14,7 @@ one consolidated report. One build -> all defects -> one fix pass.
 
 It also replaces a string that could not be diffed, blamed per gate, or
 reordered. The roster now lives in `scripts/gates.json`, one record per gate:
-`{id, cmd, tier, added_D, added_commit, budget_ms, order}`.
+`{id, cmd, tier, added_commit, budget_ms, order}`.
 
 TIERS
 -----
@@ -594,7 +594,7 @@ def do_list() -> int:
         # runner itself ran it fine. Caught by an adversarial review, 2026-08-24.
         order = g.get("order")
         print(f"{'-' if order is None else order:>3}  {g['tier'] or '-':<5} "
-              f"{g['id']:<42} {g.get('added_D') or '-':<7} {ms:>8}")
+              f"{g['id']:<42} {ms:>8}")
     for tier in ("fast", "full"):
         sub = [g for g in gates if g["tier"] == tier]
         budget = sum(g.get("budget_ms") or 0 for g in sub)

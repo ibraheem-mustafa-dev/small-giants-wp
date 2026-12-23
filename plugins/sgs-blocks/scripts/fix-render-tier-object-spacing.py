@@ -15,8 +15,7 @@ per block (a foreach loop filtering strings, a ternary passthrough, a direct
 assignment into a style-engine args array, differing local variable names/
 prefixes) -- at least 4 distinct shapes across 29 files, discovered by
 reading a sample of each. Rather than pattern-match every shape (proven
-fragile elsewhere in this migration -- see the codemod-completeness lesson
-in .claude/prompts/2026-09-06-tier-object-phase-3-remaining-work.md), this
+fragile elsewhere in this migration -- see the codemod-completeness lesson), this
 fix normalises ONCE, immediately after the ABSPATH guard, then does a plain
 literal substitution of the four dead flat-attribute expressions everywhere
 they appear in the file, pointing them at the normalised tier instead --

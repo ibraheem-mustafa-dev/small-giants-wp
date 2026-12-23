@@ -74,7 +74,7 @@
 							}
 						}
 					},
-					"_note": "Root <div> (render.php get_block_wrapper_attributes, style.css .sgs-star-rating — display:flex hardcoded, no attribute, so no `layer`/arrangement members). No width/height/max-width/border/box-shadow/gap attribute exists on this block — honest gaps. Content-KIND, block-private (D294)."
+					"_note": "Root <div> (render.php get_block_wrapper_attributes, style.css .sgs-star-rating — display:flex hardcoded, no attribute, so no `layer`/arrangement members). No width/height/max-width/border/box-shadow/gap attribute exists on this block — honest gaps. Content-KIND, block-private."
 				},
 				"star": {
 					"svg": true,
@@ -107,7 +107,7 @@
 						"css:fill": "emptyColour",
 						"css:fill-gradient": "emptyColourGradient"
 					},
-					"_note": "The UNFILLED star glyph — a separate <svg><path fill=\"…\"> written by the same loop (render.php:222 `$fill = $empty_colour;`, and the second <stop> of the half-star linearGradient at render.php:217). Its own element rather than a member of `star` because one element cannot carry two `css:fill` mappings and emptyColour paints a genuinely different node from starColour. NEITHER node carries a CSS class — `fill` is written as a per-instance SVG PRESENTATION ATTRIBUTE, not a CSS rule — so this entry declares ownership of the VALUE exactly as `star` does; it is not a CSS-selector claim. prefix \"empty\" matches the attribute's real name. The attribute is deliberately NOT renamed to starEmptyColour: attribute names are the caller's, and WP silently discards an undeclared attr (D338), so a rename that missed one authoring would be invisible until a client's colour vanished."
+					"_note": "The UNFILLED star glyph — a separate <svg><path fill=\"…\"> written by the same loop (render.php:222 `$fill = $empty_colour;`, and the second <stop> of the half-star linearGradient at render.php:217). Its own element rather than a member of `star` because one element cannot carry two `css:fill` mappings and emptyColour paints a genuinely different node from starColour. NEITHER node carries a CSS class — `fill` is written as a per-instance SVG PRESENTATION ATTRIBUTE, not a CSS rule — so this entry declares ownership of the VALUE exactly as `star` does; it is not a CSS-selector claim. prefix \"empty\" matches the attribute's real name. The attribute is deliberately NOT renamed to starEmptyColour: attribute names are the caller's, and WP silently discards an undeclared attr, so a rename that missed one authoring would be invisible until a client's colour vanished."
 				}
 			}
 		}

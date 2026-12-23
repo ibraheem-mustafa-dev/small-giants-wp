@@ -65,7 +65,7 @@ final class Sgs_Block_Bindings_Support {
 	 * label/url/linkTarget/rel → $label/$url/$link_target/$rel) — the
 	 * binding-computed value is not silently ignored at render time.
 	 *
-	 * WIDENED 2026-09-04 (C15-5, `.claude/reports/2026-08-28-c15-block-bindings-scope-proposal.md`)
+	 * WIDENED 2026-09-04 (C15-5)
 	 * from 3 blocks / 6 attrs to the 37 blocks / 78 attrs below. Every pair here
 	 * is a SAFE binding target per the detector `scripts/audit-bindable-attrs.py`
 	 * (`--check` gates this const against it): a SCALAR attribute (never

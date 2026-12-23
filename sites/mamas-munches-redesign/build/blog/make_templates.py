@@ -1,8 +1,7 @@
 """Make Mama's blog templates, the sample post and the footer's Blog link from the route's Filled page trees.
 
 The route (Spec 48) Filled the four blog drafts as plain pages on a scratch copy of the shop; this script turns those
-trees into WordPress templates by hand-written, repeatable steps (plan .claude/plans/2026-12-14-mamas-blog-addition.md,
-Task 5):
+trees into WordPress templates by hand-written, repeatable steps (Task 5):
 
 - fixed text becomes live post data: SGS blocks bound to the `sgs/post` source (title, excerpt, dates, author, category,
   reading time, links) or the `sgs/archive` source (author name and bio, search words, result count);

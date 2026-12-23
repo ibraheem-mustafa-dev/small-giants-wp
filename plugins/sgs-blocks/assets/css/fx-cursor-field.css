@@ -24,7 +24,7 @@
  * here, plus the slug in `SGS_FX_CURSOR_FIELD_TYPES`
  * (`includes/fx-cursor-field.php`) and in the cursor-field type enum of the effect schema. No new selector.
  *
- * ⚠ "NO NEW JS" IS TRUE ONLY FOR AN UNMASKED TYPE (corrected 2026-08-24, D767).
+ * ⚠ "NO NEW JS" IS TRUE ONLY FOR AN UNMASKED TYPE (corrected 2026-08-24).
  * A type that MASKS needs the element-relative coordinate pair the emitter now
  * publishes — that was JS, and it already exists, so no FURTHER JS is needed
  * for another masked type. But the unqualified claim was wrong, and it was
@@ -65,7 +65,7 @@
  * emitter, every participant paints the same field in the same screen place
  * with zero per-element geometry maths. This is the whole mechanism.
  *
- * ⚠ AND IT COVERS THE LAYER ONLY — NOT THE MASK (D767, 2026-08-24). A
+ * ⚠ AND IT COVERS THE LAYER ONLY — NOT THE MASK (2026-08-24). A
  * `mask-image` has no attachment concept (`mask-attachment` is in CSS Masking
  * L1 and no engine implements it), so a mask gradient's `at X Y` resolves
  * against each element's OWN box. Every participant would therefore cut its
@@ -171,7 +171,7 @@
 	--sgs-cursor-field-pattern-size: 22px 22px;
 
 	/* This layer carries no cursor coordinates — the pointer lives in the MASK,
-	   which reads the ELEMENT-relative pair (D767). So the layer has no reason
+	   which reads the ELEMENT-relative pair. So the layer has no reason
 	   to resolve against the viewport, and doing so made the dot screen drift
 	   vertically on scroll. `fixed` remains the default for every type whose
 	   layer IS cursor-positioned (glow), which is why this is a property and
@@ -302,7 +302,7 @@
 			transparent 64%
 		);
 
-	/* ⛔ NO MASK, and this reverses D767's note that "the mask is load-bearing".
+	/* ⛔ NO MASK, and this reverses an earlier change's note that "the mask is load-bearing".
 	   That note was right about what it measured — an unmasked FULL-STRENGTH
 	   rainbow does destroy the ground — but wrong to conclude the mask was the
 	   fix. The references are all unmasked; what makes them readable is blur,
@@ -442,7 +442,7 @@
 
    ⛔ DO NOT re-specify this rule, and DO NOT add a `:not()` chain to it. At
    (0,1,0) it used to out-rank, by source order alone, any decorative layer that
-   declared its own `position` at the same specificity — the D784 trap, and this
+   declared its own `position` at the same specificity — the trap, and this
    rule is the one `fx-surface-treatment.css` had to defensively parent-scope
    itself against (its own comment recorded the cascade fight). At (0,0,0) any
    layer declaring its own `position` wins automatically, with no registration

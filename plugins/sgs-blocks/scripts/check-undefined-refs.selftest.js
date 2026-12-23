@@ -4,7 +4,7 @@
  * Self-test for check-undefined-refs.js.
  *
  * Fixtures are written to a TEMP tree via fs.mkdtempSync and removed after.
- * ⛔ A repo file is NEVER mutated as a fixture — D659 records an agent doing
+ * ⛔ A repo file is NEVER mutated as a fixture — an earlier change records an agent doing
  * exactly that and the defect shipping.
  *
  * The three assertions that carry the weight:

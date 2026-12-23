@@ -3,11 +3,11 @@
 
     <prop> / <prop>Tablet / <prop>Mobile   ->   <prop>: {"desktop":…, "tablet":…, "mobile":…}
 
-Spec 35 / D549 / D554. Bean's ruling A is PROPERTY-BY-PROPERTY: one property is migrated
+Spec 35. Bean's ruling A is PROPERTY-BY-PROPERTY: one property is migrated
 across every block that carries it, then the next. This script takes `--property` and does
 exactly that, so each pass is the same edit repeated rather than 41 bespoke edits.
 
-THE TRIAD (D542, and the reason this file exists at all): the thing that finds every
+THE TRIAD (and the reason this file exists at all): the thing that finds every
 instance, the thing that fixes them and the thing that keeps them fixed are the SAME
 detector. `--survey` (census) -> `--fix` (propose a diff) -> `--check` (gate).
 ⛔ `--fix` NEVER writes without `--apply`. Modelled on scripts/migrate-core-blocks/
@@ -25,11 +25,11 @@ WHAT IT DOES NOT DO, deliberately
   with the CSS default until re-cloned. That is the accepted trade, not an oversight.
 * **No render.php REWRITING (S3).** What matters for a render.php read isn't the read
   itself, it's what the surrounding code DOES with the value afterwards — trim()? cast?
-  is_array() check? — a judgement call, not a schema edit. This is exactly where D569's
-  and D570's real regressions lived (a `trim((string)$attr)` coercing an object to the
+  is_array() check? — a judgement call, not a schema edit. This is exactly where an earlier change's
+  and an earlier change's real regressions lived (a `trim((string)$attr)` coercing an object to the
   literal string "Array"), so this script only DETECTS a RAW read (`render_state`) and
   never rewrites it.
-  ⛔ **CORRECTED 2026-08-11 (D574) — the claim that used to sit here was FALSE and caused
+  ⛔ **CORRECTED 2026-08-11 — the claim that used to sit here was FALSE and caused
   a live incident.** This paragraph used to assert *"blocks that delegate entirely to
   SGS_Container_Wrapper need no render.php change at all: the wrapper already reads an
   object value (class-sgs-container-wrapper.php:1948)"*. That is true ONLY for the reads
@@ -48,10 +48,10 @@ WHAT IT DOES NOT DO, deliberately
   to be a genuinely repeatable structural pattern (proven against two real historical
   examples, not assumed), unlike render.php's judgement-call problem above.
 
-WHAT IT DOES DO (added Spec 35 pass 3b, 2026-08-11 — D571): CLASSIFY render.php and edit.js
+WHAT IT DOES DO (added Spec 35 pass 3b, 2026-08-11): CLASSIFY render.php and edit.js
 state, not just count references. Session 6/7 evidence for why this exists: pass 3b's first
 two dispatch attempts burned real agent time (one ~13 min, one duplicated in parallel for
-another ~14 min — see D570) hand-re-reading every block's edit.js/render.php to answer "is
+another ~14 min) hand-re-reading every block's edit.js/render.php to answer "is
 this ALREADY migrated, or does it still need the edit?", because the OLD `render_reads`/
 `edit_refs` fields were raw regex hit-counts that stayed non-zero even on an already-correct
 file (e.g. `value={ attributes.prop }` inside a working `<ResponsiveOverride>` still matches
@@ -82,11 +82,11 @@ classifier is pattern-matching, not a parser — it will not catch every future 
 reshaping of these two controls, so if the shared components change shape again, update the
 regexes here in the SAME commit (see `_EDIT_JS_OVERRIDE_RE`/`_RENDER_NORMALISED_RE` below).
 
-WHAT IT DOES DO — PART 2 (added D574, 2026-08-11): SCAN SHARED INCLUDES, and detect two
+WHAT IT DOES DO — PART 2 (added an earlier change, 2026-08-11): SCAN SHARED INCLUDES, and detect two
 specific HAZARD shapes wherever they appear (`includes/*.php` AND `src/blocks/*/render.php`),
 not just count that a prop "appears". This closes the two-part gap that let `minHeight`,
 `fontSize` (helpers-typography.php) and `fontSize` (heading/render.php) ship broken while
-`--survey` reported 0 RAW findings across all 41 properties (D574 incident): (1) the OLD
+`--survey` reported 0 RAW findings across all 41 properties (incident): (1) the OLD
 survey only ever globbed `src/blocks/*/render.php` — the shared wrapper/helper files under
 `includes/` were never in scope at all, and that is exactly where the highest-blast-radius
 consumer lives (`class-sgs-container-wrapper.php` — reached by every delegating block); (2)
@@ -115,7 +115,7 @@ kinds, both HIGH-CONFIDENCE (not "prop appears", an actual dangerous SHAPE):
                             $attributes[ $k ]` — with no `is_array()` /
                             `sgs_responsive_normalise_object()` guard on that same key/alias
                             anywhere in the file. PHP array-to-string-coerces to the literal
-                            "Array", which is D569/D570's and D574's exact bug class.
+                            "Array", the exact bug class of two earlier changes.
 
 A file/prop pair with either hazard is folded into `render_state`'s existing `RAW` bucket
 (same vocabulary, not a new state) — but the SPECIFIC finding (line, kind, detail) is always
@@ -134,7 +134,7 @@ Extend the regexes in the SAME commit if a new hazard shape like these is found.
 auto-applied by this script — the survey tells you exactly which blocks need them and in
 which file, so route those to a human or a small parallel per-block dispatch, not a script
 that guesses at JSX. See `.claude/rules/migration-scripts.md` "The triad (Bean-locked)" for how
-this fits the wider census -> fix -> gate triad (D542).
+this fits the wider census -> fix -> gate triad.
 
 THE THREE FAMILY SHAPES, and why only one of them is a target
 -------------------------------------------------------------
@@ -143,7 +143,7 @@ THE THREE FAMILY SHAPES, and why only one of them is a target
     OBJECT    base object, no siblings                      -> already done, skip
 
 ⛔ A base object WITH OBJECT siblings is NOT blended and is NOT a target: a per-tier ASSET
-family (D521) and a per-tier BOX family (D496) are object at every tier by design. The
+family and a per-tier BOX family are object at every tier by design. The
 sibling's TYPE must differ from the base for the family to be half-migrated — same
 discriminator as check-tier-storage-shape.py, deliberately, so gate and codemod agree.
 """
@@ -386,7 +386,7 @@ def edit_refs(block_dir: Path, prop: str, base_key: str = None) -> int:
         r"\b(?:" + base + r"|" + prop_re + r"Tablet|" + prop_re + r"Mobile)\b", src))
 
 
-# Added D574 (2026-08-11) — see the module docstring's "WHAT IT DOES DO — PART 2" section.
+# Added an earlier change (2026-08-11) — see the module docstring's "WHAT IT DOES DO — PART 2" section.
 # Root cause of the incident this closes: the survey's file scope stopped at
 # `src/blocks/*/render.php` and never looked at `includes/*.php`, which is exactly where
 # the highest-blast-radius consumer (SGS_Container_Wrapper) lives.
@@ -472,7 +472,7 @@ def declared_siblings(prop: str) -> set:
     `classify()` still reads block.json directly. A DB-only answer here could therefore
     disagree with `classify()` silently — and `--fix --apply` WRITES block.json, so the DB
     goes stale the moment the fixer runs and stays stale until the next reseed. That is the
-    exact D575 shape: the wrapper kept reading `minHeightTablet`/`minHeightMobile` after every
+    exact shape: the wrapper kept reading `minHeightTablet`/`minHeightMobile` after every
     block had migrated, got `''` back, and shipped `min-height:Array` to 73 live declarations.
 
     A shared include has no single "owning" block, so a literal read of `<prop>Tablet` in e.g.
@@ -490,7 +490,7 @@ def declared_siblings(prop: str) -> set:
                 'The framework DB is a derived copy — this almost always means '
                 '/sgs-update has not been run since a block.json changed. Reseed, then '
                 're-run. Refusing to guess which side is right: a wrong answer here marks '
-                'a LIVE dead-sibling read as legitimate (D575).',
+                'a LIVE dead-sibling read as legitimate.',
             ]))
     return db
 
@@ -569,7 +569,7 @@ def check_db_parity(quiet: bool = False) -> int:
         print(f'      in DB, NOT on disk : {slug:32} {attr}   (stale row — reseed?)')
     for slug, attr in only_disk:
         print(f'      on disk, NOT in DB : {slug:32} {attr}   (unseeded — run /sgs-update)')
-    print('      A stale row here marks a LIVE dead-sibling read as legitimate (D575).')
+    print('      A stale row here marks a LIVE dead-sibling read as legitimate.')
     return 1
 
 
@@ -767,7 +767,7 @@ def _object_typed_blocks(prop: str) -> set:
     'sgs/icon-list declares `gap` as plain `"type":"string"` with NO Tablet/Mobile
     siblings ever — its `"gap":"8px"` is correct AS-IS'.
 
-    D574 (2026-08-11, coordinator review, second correction same day): the S3/shared-
+    (2026-08-11, coordinator review, second correction same day): the S3/shared-
     include hazard scanner built earlier this session had the IDENTICAL blind spot —
     `RAW_CAST` fired on a `(string) $attributes['gap']` cast even
     though `sgs/icon-list`'s own block.json declares `gap` as a plain string, never
@@ -821,7 +821,7 @@ def file_hazard_state(path: Path, prop: str, declared_siblings: set, object_type
     efficiency pattern as `declared_siblings`); when omitted it's computed here, which
     keeps every existing/self-test call site working unchanged.
 
-    ⛔ **Scope gate added D574 (coordinator review, second correction same day):** hazard
+    ⛔ **Scope gate added an earlier change (coordinator review, second correction same day):** hazard
     detection is SKIPPED entirely — the file is treated as out of scope for this prop's
     migration — unless the property can actually hold an array at the relevant scope. For
     a file that IS a block's own render.php (`_block_slug_for_path` resolves), the scope
@@ -888,7 +888,7 @@ def file_hazard_state(path: Path, prop: str, declared_siblings: set, object_type
 
 
 def survey_shared_includes(prop: str):
-    """The shared-includes half of the census (D574) — mirrors survey()'s per-block loop
+    """The shared-includes half of the census — mirrors survey()'s per-block loop
     but walks `includes/*.php` instead of `src/blocks/*/render.php`. Also re-scans every
     block's OWN render.php for the two hazard shapes (universal, no carve-outs — FP-9):
     a block's render.php can carry the same RAW_CAST/DELETED_SIBLING_READ hazards the
@@ -922,7 +922,7 @@ def survey_shared_includes(prop: str):
     return out
 
 
-# Added D571 (Spec 35 pass 3b, 2026-08-11) — see the module docstring's
+# Added an earlier change (Spec 35 pass 3b, 2026-08-11) — see the module docstring's
 # "WHAT IT DOES DO" section for why these exist and what they refuse to guess at.
 
 _SHARED_CONTROL_IMPORT_RE = re.compile(r'\b(?:LayoutPanel|ContainerWrapperControls)\b')
@@ -937,11 +937,11 @@ def _strip_php_comments(src: str) -> str:
     would still be mis-stripped, but render.php files in this codebase don't do that
     next to attribute reads.
 
-    ⛔ **A real bug found + fixed D574, while verifying THIS pass's own detector against
+    ⛔ **A real bug found + fixed an earlier change, while verifying THIS pass's own detector against
     class-sgs-container-wrapper.php.** The two `re.sub` calls used to run as SEPARATE
     passes (strip every block comment first, THEN strip every line comment). That is
     wrong whenever a `//` line comment's own TEXT contains the two-character substring
-    `/*` immediately followed later by `*/` — e.g. this exact file's own D574 fix
+    `/*` immediately followed later by `*/` — e.g. this exact file's own fix
     comment: "// `src/blocks/*/render.php`, never shared includes…". The glob
     `blocks/*/render.php` contains a literal `/*` (from `s/*`). Because the block-comment
     pass ran FIRST and is non-greedy, it treated that `/*` as an OPENING block comment and
@@ -961,7 +961,7 @@ def _strip_php_comments(src: str) -> str:
     unit — the embedded `/*`/`*/` substrings inside that match are never re-examined.
 
     ⛔ **A second real bug, found immediately after the first while sanity-checking
-    reported line numbers against a real file (D574).** A
+    reported line numbers against a real file.** A
     multi-line `/* … */` block comment being deleted OUTRIGHT removes its own internal
     newlines along with it, so every line AFTER that comment shifts upward in the
     stripped text relative to the real file. `_scan_file_for_hazards()` computes its
@@ -982,7 +982,7 @@ def render_state(block_dir: Path, prop: str, base_key: str = None) -> str:
     """Classify how render.php currently reads `prop`. See module docstring.
 
     `base_key` (see `reads_attr_directly`'s note) lets the three `<prop>Desktop`-based
-    families (D777) be recognised by their ACTUAL declared key — without it, a block
+    families be recognised by their ACTUAL declared key — without it, a block
     reading only `$attributes['columnsDesktop']` (never bare `$attributes['columns']`)
     read as DELEGATED/UNCLEAR because every pattern below anchored on the bare name."""
     rp = block_dir / 'render.php'
@@ -1009,7 +1009,7 @@ def render_state(block_dir: Path, prop: str, base_key: str = None) -> str:
     # RAW: the OLD flat-scalar bracket read — `$attributes['prop']` (or its Desktop-
     # suffixed base form) or `['propTablet']`/`['propMobile']` — the exact pattern that
     # PHP array-to-string-coerces to "Array" when the attr is actually object-typed
-    # (D569/D570's root cause).
+    # (an earlier change's root cause).
     if re.search(r"\[['\"](?:" + base + r"|" + prop_re + r"Tablet|" + prop_re + r"Mobile)['\"]\]", src):
         return 'RAW'
     return 'UNCLEAR'
@@ -1252,14 +1252,14 @@ def apply_block_json(entry, prop: str, apply: bool):
     return True, f'default -> {json.dumps(new_default)}', None
 
 
-# Added D571 (Spec 35 pass 3b, 2026-08-11). See the module docstring: S2 (edit.js) is
+# Added an earlier change (Spec 35 pass 3b, 2026-08-11). See the module docstring: S2 (edit.js) is
 # safe to auto-apply because the LEGACY shape — <ResponsiveControl> + a breakpoint-keyed
 # attrMap + one self-closing child control — has now been seen TWICE in this codebase
 # (ContainerWrapperControls.js pre-fix, site-footer-row/edit.js pre-fix) and both were
 # byte-for-byte identical in structure, differing only in label/help text and which
 # control component (TextControl etc) they wrap. S3 (render.php) is deliberately NOT
 # given a --fix: what matters there is what the surrounding code DOES with the value
-# after the read (trim()? cast? is_array() check?) — exactly where D569/D570's real
+# after the read (trim()? cast? is_array() check?) — exactly where an earlier change's real
 # regressions lived — so it stays detect-and-flag, never auto-rewritten.
 
 _LEGACY_BLOCK_RE = re.compile(
@@ -1449,14 +1449,14 @@ def self_test() -> int:
               'positive before comment-stripping was added)',
               render_state(d3, 'gap') == 'DELEGATED')
 
-        # === D574 hazard-detector fixtures ===================================
+        # === hazard-detector fixtures ===================================
         # Sourced from the REAL pre-fix/post-fix shapes of the three files that shipped
         # broken while the old survey reported 0 RAW findings for all 41 properties:
         # class-sgs-container-wrapper.php:323 (minHeight), helpers-typography.php:166
         # (fontSize, computed-key alias), heading/render.php:453 (fontSize, literal key).
         # Every assertion below checks a REAL RETURNED VALUE (a state string, a specific
         # finding's 'kind'/'line'/'detail', a list length) — never just that a result
-        # "looks like" a finding, per D573's own recorded failure (a weak assertion that
+        # "looks like" a finding's own recorded failure (a weak assertion that
         # checked shape, not value, and passed while measuring nothing).
 
         # --- positive control 1: DELETED_SIBLING_READ (the wrapper's minHeight bug) ---
@@ -1587,7 +1587,7 @@ def self_test() -> int:
         # --- regression control: _strip_php_comments() must not over-strip when a `//`
         # comment's OWN TEXT contains a `/*` substring (a glob like `blocks/*/render.php`).
         # This is a REAL bug found + fixed during THIS pass while verifying the detector
-        # against class-sgs-container-wrapper.php's actual D574 fix comment — the old
+        # against class-sgs-container-wrapper.php's actual fix comment — the old
         # two-pass strip (block comments, then line comments) misread that `/*` as an
         # OPENING block comment and ate ~87,500 real characters looking for its `*/`,
         # which is why the very first live run of file_hazard_state() against the FIXED
@@ -1919,7 +1919,7 @@ def self_test() -> int:
         globals()['_db_declared_siblings'] = _orig_db_fn
     check('divergence: when the DB and the tree disagree, declared_siblings RAISES '
           'TierSiblingParityError rather than returning either side — a silent pick would '
-          'mark a LIVE dead-sibling read as legitimate (D575)',
+          'mark a LIVE dead-sibling read as legitimate',
           _raised)
     check('divergence fixture restored the real DB function (the stub did not leak into the '
           'rest of the suite)',
@@ -2216,7 +2216,7 @@ def main() -> int:
         else:
             print(f'\nrender.php + edit.js are clean for every block carrying "{prop}" '
                   '(DELEGATED/NORMALISED, SHARED/OVERRIDDEN).')
-        # D574 — shared includes (+ the hazard rescan of every block's own render.php)
+        # shared includes (+ the hazard rescan of every block's own render.php)
         # were NEVER in scope before this pass; this is the section that would have
         # caught the wrapper's minHeight bug.
         if shared_findings:
@@ -2240,7 +2240,7 @@ def main() -> int:
 
     if args.check:
         bad = [r for r in rows if r['kind'] in ('FLAT', 'BLENDED')]
-        # D574 — a shared-include/render.php hazard finding gates --check ONLY when it is a
+        # a shared-include/render.php hazard finding gates --check ONLY when it is a
         # LIVE hazard (`_LIVE_HAZARD_KINDS` — DELETED_SIBLING_READ or RAW_CAST), a
         # HIGH-CONFIDENCE live-bug signal, not a judgement call like the general
         # render_state RAW bucket. This is "the gate matches the census": the class of bug

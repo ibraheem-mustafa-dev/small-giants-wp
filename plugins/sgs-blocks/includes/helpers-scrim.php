@@ -2,8 +2,6 @@
 /**
  * Shared viewport scrim: the see-through layer that dims the page behind an
  * open drawer, dialog or panel (Wave 3C U-2, family M-14).
- *
- * Design: `.claude/reports/2026-09-24-u2-scrim-design.md` (and its Addendum A).
  * Every block that dims the viewport declares `supports.sgs.scrim` plus four
  * attributes and calls sgs_scrim_render(); `scripts/scrim/check-scrim.py`
  * fails the build on a block that paints a dimmer any other way.

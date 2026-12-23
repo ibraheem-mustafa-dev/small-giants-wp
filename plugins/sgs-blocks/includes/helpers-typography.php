@@ -475,11 +475,11 @@ if ( ! function_exists( 'sgs_typography_css_rule' ) ) {
 		// `font-size:var(--wp--preset--font-size--array)`: an UNDEFINED custom
 		// property, which makes the declaration invalid at computed-value time
 		// and silently drops the element to its inherited size.
-		// Measured on the canary (D574): every instance carrying an object
+		// Measured on the canary: every instance carrying an object
 		// FontSize emitted it. Where an explicit per-tier value exists the
 		// later tier rule overrides it, which is exactly why it looked fine —
 		// but an UNSET tier (the common case on real content) emitted the
-		// broken rule ALONE. Same bug class as D569/D570's unguarded
+		// broken rule ALONE. Same bug class as an earlier change's unguarded
 		// `trim( (string) $attr )`.
 		if ( isset( $attributes[ $k_size ] ) && ! $size_is_tiered
 			&& '' !== $attributes[ $k_size ] && ! is_numeric( $attributes[ $k_size ] ) ) {

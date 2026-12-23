@@ -172,7 +172,7 @@ if ( ! function_exists( 'sgs_notice_banner_icon_badge_css' ) ) {
 		$shadow_raw = isset( $attributes['iconCircleShadow'] ) ? (string) $attributes['iconCircleShadow'] : 'none';
 		if ( 'none' !== $shadow_raw ) {
 			$shadow_colour_raw = isset( $attributes['iconCircleShadowColour'] ) ? (string) $attributes['iconCircleShadowColour'] : '';
-			// sgs_shadow_box_decls() composes the SHAPE-only attr (D621/D622
+			// sgs_shadow_box_decls() composes the SHAPE-only attr (an earlier change
 			// colour-panel split) with the separate colour attr AND appends the
 			// forced-colours (Windows high-contrast) fallback declaration —
 			// mirrors sgs/trust-bar's own badge-image shadow (render.php:563).

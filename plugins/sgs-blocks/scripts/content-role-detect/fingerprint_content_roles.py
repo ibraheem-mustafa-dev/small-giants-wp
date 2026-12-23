@@ -171,7 +171,7 @@ CATEGORY_TO_ROLE = {
     # via alt_companion_attr, and walk.py:295 only captures alt when that companion is
     # attr_type='string'.
     #
-    # ⚠ THE BLOCK THAT FORCED THIS CATEGORY NO LONGER NEEDS IT (2026-08-05, D496).
+    # ⚠ THE BLOCK THAT FORCED THIS CATEGORY NO LONGER NEEDS IT (2026-08-05).
     # sgs/responsive-logo stored three bare attachment IDs (type=number) with one
     # unprefixed `alt`, so there was no string image attr to name as the companion --
     # that absence is the whole reason this category exists. It has since been given
@@ -788,7 +788,7 @@ def _icon_family_corrections(rows: list[tuple[str, str, str | None]]) -> list[di
     """Run D6's icon-source-family mechanism over EVERY `sgs/%` row and report the ones
     whose STORED role disagrees with the resolved verdict.
 
-    THE BUG THIS REPAIRS (measured 2026-08-06, D503): the four `icon-<kind>` roles are a
+    THE BUG THIS REPAIRS (measured 2026-08-06): the four `icon-<kind>` roles are a
     ROUTING KEY, not decoration -- the icon-source lookup
     builds `{role: attr_name}` for every role
     starting `icon-` and looks up `icon-<resolved-kind>`. A family member filed under any
@@ -1076,7 +1076,7 @@ def self_test() -> int:
         if "image-alt" in a11y_roles.values():
             failures.append("a11y-metadata was assigned image-alt — corrupts the image arm")
 
-        # 7. authored-alt-text (split from a11y-metadata 2026-08-05, D483/D484) must
+        # 7. authored-alt-text (split from a11y-metadata 2026-08-05) must
         #    map to text-content, and must NOT collapse back into a11y-text — that
         #    collapse is exactly the defect being fixed (alt/placeholder silently
         #    excluded from content lifting via the a11y-text role).

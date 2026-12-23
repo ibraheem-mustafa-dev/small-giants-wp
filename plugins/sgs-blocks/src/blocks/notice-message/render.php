@@ -2,7 +2,7 @@
 /**
  * Server-side render for sgs/notice-message.
  *
- * U-15 design (`.claude/reports/2026-09-26-u15-notice-message-design.md` §3.1).
+ * U-15 design.
  * A single rotating/random message inside sgs/notice-banner. Renders a plain
  * scoped div; the PARENT banner decides whether it is shown static/stacked
  * (no JS, or fewer than two messages) or as one of a rotating/random set.

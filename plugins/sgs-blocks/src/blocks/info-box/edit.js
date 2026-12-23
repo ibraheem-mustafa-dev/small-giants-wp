@@ -59,7 +59,7 @@ import { CSS_EASING_OPTIONS_IN_OUT_FIRST as EASING_OPTIONS } from '../../compone
  *     the RENDERED/SAVED output, not editor-UI availability). Border's
  *     RESTING solid colour stays native; only its gradient sibling + the
  *     hover state are custom.
- *   - Colour (background / text / link) is D744 block-private — moved off
+ *   - Colour (background / text / link) is block-private — moved off
  *     the competing native Styles-tab panel (supports.color.* all false)
  *     onto SgsColourPanel rows below (fillRow/textRow + a helper-built link
  *     row), so the client sees ONE colour control per property.
@@ -78,7 +78,7 @@ import { CSS_EASING_OPTIONS_IN_OUT_FIRST as EASING_OPTIONS } from '../../compone
  * Child blocks (sgs/icon, sgs/heading, sgs/text, sgs/multi-button) own their
  * own colour, font size and link, so the parent controls set attributes
  * render.php never reads. Removed attrs survive only in block.json as
- * historical schema; no deprecated.js exists (D271).
+ * historical schema; no deprecated.js exists.
  */
 
 const LENGTH_UNITS = [
@@ -115,7 +115,7 @@ function buildPreviewStyle( attributes, tier ) {
 	const preview = {};
 
 	// Background/text colour moved OFF native style.color.* to block-private
-	// attrs mounted in SgsColourPanel (D744) — supports.color.background/
+	// attrs mounted in SgsColourPanel — supports.color.background/
 	// text/gradients are now false, so WP no longer writes style.color here.
 	// Resolve the same way sgs/quote's editor preview does: a `#`/`rgb`/`hsl`
 	// value passes through raw, anything else is a design-token slug wrapped
@@ -213,7 +213,7 @@ const MEDIA_TYPE_OPTIONS = [
  */
 const MEDIA_TYPE_DEFAULTS = {
 	// Attr names and shapes MUST match sgs/icon block.json (iconSize is per device,
-	// shape + showBackground draw the disc) — WP silently discards undeclared attrs (D338).
+	// shape + showBackground draw the disc) — WP silently discards undeclared attrs.
 	icon: {
 		blockName: 'sgs/icon',
 		attrs: {
@@ -267,7 +267,7 @@ function deriveMediaType( firstBlock ) {
  */
 const INFO_BOX_TEMPLATE = [
 	// Attr names and shapes MUST match sgs/icon block.json (iconSize is per device,
-	// shape + showBackground draw the disc) — WP silently discards undeclared attrs (D338).
+	// shape + showBackground draw the disc) — WP silently discards undeclared attrs.
 	[
 		'sgs/icon',
 		{
@@ -469,9 +469,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 	return (
 		<>
-			{ /* D609/D618/D744 — ONE grouped, SGS-OWNED colour panel, rendered
+			{ /* ONE grouped, SGS-OWNED colour panel, rendered
 			   FIRST. Background/text/link colour used to be WP-native
-			   (`style.color.*`/Elements API); D744 moved them off the native
+			   (`style.color.*`/Elements API); an earlier change moved them off the native
 			   Styles-tab panel (supports.color.* all false) onto block-private
 			   attrs so the client sees ONE colour control per property, not two
 			   competing ones. Background/text now render as full rows (both
@@ -479,7 +479,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			   Border colour, hover and gradient live in the Border panel's
 			   SgsBorderControl. Link colour has no shared row helper, so it is hand-built
 			   below matching sgs/table-of-contents' linkColour/hover pairing.
-			   Every state links to the theme palette (D619). */ }
+			   Every state links to the theme palette. */ }
 			<SgsColourPanel
 				rows={ [
 					fillRow( {
@@ -524,7 +524,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				{ /* Typography — replaces the old WP-native supports.typography
 				   (fontSize/lineHeight only) with the shared TypographyControls
 				   component + sgs_typography_css_rule() render.php helper
-				   (D971/D972 full-replacement track). Root prefix "" — this
+				   (full-replacement track). Root prefix "" — this
 				   block's typography support targeted the block root
 				   (.wp-block-sgs-info-box), same as sgs/accordion. */ }
 				<PanelBody
@@ -697,7 +697,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					>
 						{ /* shadowHover — declared + read by render.php (preset-slug ONLY,
 							no colour, no editor control at all) until this fix (Stage 0
-							orphan attr, D621/D622). Landed straight on the target shape
+							orphan attr). Landed straight on the target shape
 							(shape + colour), not the old fixed subtle/raised/floating/glow
 							allowlist. */ }
 						<ShadowControl

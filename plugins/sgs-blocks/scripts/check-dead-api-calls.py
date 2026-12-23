@@ -83,7 +83,7 @@ HARD GATE, wired into both `prestart` (package.json — direct `&&` chain, no
 advisory fallback) and `prebuild`'s `fast` tier (`scripts/gates.json`,
 promoted from `full` 2026-09-02 per P-DEAD-API-PROMOTE-TO-HARD-GATE): the
 baseline is genuinely 0 findings (all real WP/WC calls curated into the
-allowlist) and `--self-test` still catches the exact D641 incident call, so
+allowlist) and `--self-test` still catches the exact incident call, so
 nothing justifies leaving it advisory any longer. It also still runs at
 `gate:full` pre-deploy as a second, deploy-time confirmation.
 

@@ -62,7 +62,7 @@ $heading_level          = in_array( $attributes['headingLevel'] ?? '', $allowed_
 // `columns` is a TIER OBJECT (Spec 35 pass 4) — read each tier via
 // the normaliser, never the raw attribute (absint() on an unresolved array
 // throws "Array to int conversion" and would emit e.g. `columns:0`, exactly
-// the D569/D570 bug class this normaliser exists to prevent).
+// the bug class this normaliser exists to prevent).
 $columns_obj    = sgs_responsive_normalise_object( $attributes['columns'] ?? null );
 $columns        = $columns_obj['desktop'] ?? 3;
 $columns_tablet = $columns_obj['tablet'] ?? 2;

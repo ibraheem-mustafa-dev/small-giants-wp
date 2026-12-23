@@ -66,7 +66,7 @@ $icon_stroke_width        = is_numeric( $icon_stroke_raw ) && (float) $icon_stro
 $icon_rotation            = max( 0.0, min( 360.0, (float) ( $block->context['sgs/accordionIconRotation'] ?? 0 ) ) );
 // Spec 38A FR-38A-53: a turning-icon layer on `expanded` turns the single icon and `iconRotation` is ignored; no layer, no change.
 $sgs_ai_turn_model = sgs_accordion_icon_turn_on_model( $block->context['sgs/accordionMotion'] ?? null );
-// D636/D644 icon/SVG gradient sibling — non-empty wins over icon_col above.
+// icon/SVG gradient sibling — non-empty wins over icon_col above.
 $icon_col_gradient       = $block->context['sgs/accordionIconColourGradient'] ?? '';
 $icon_col_hover          = $block->context['sgs/accordionIconColourHover'] ?? '';
 $icon_col_hover_gradient = $block->context['sgs/accordionIconColourHoverGradient'] ?? '';
@@ -94,7 +94,7 @@ $root_sel = '.' . $uid . '.wp-block-sgs-accordion-item';
 
 $responsive_css = '';
 
-// Header background — moved to ::after layer (D292) so text-colour gradient
+// Header background — moved to ::after layer so text-colour gradient
 // can use background-clip:text on the same element. Emitted BEFORE the text
 // colour decl so the background-layer rule establishes the ::after backdrop.
 // A flat header colour paints the header element itself. The ::after layer is
@@ -292,7 +292,7 @@ if ( $icon_col ) {
 	}
 }
 
-// D636/D644 icon/SVG gradient — non-empty wins over icon_col's flat
+// icon/SVG gradient — non-empty wins over icon_col's flat
 // currentColor paint above (helpers-svg-gradient.php).
 $sgs_ai_stroke_grad = sgs_icon_gradient_css( 'lucide', $icon_col_gradient, $uid . '-ig', '' );
 if ( '' !== $sgs_ai_stroke_grad['css'] ) {
@@ -320,7 +320,7 @@ if ( '' !== $sgs_ai_icon_hover_grad['css'] ) {
 // NO-INLINE: this block emits zero inline style property declarations.
 // Contract + mechanism: Spec 32. Enforced by scripts/audit-inline-styling.js --check.
 
-// D636 — sibling gradient attribute wins when set+valid, both states.
+// sibling gradient attribute wins when set+valid, both states.
 //
 // Precondition (bg-layer subset, colour-conformance, 2026-09-07): textColour
 // and backgroundColour paint the SAME $root_sel (block.json wrapper attrMap:
@@ -397,7 +397,7 @@ if ( ! $close_icon_svg ) {
 	$close_icon_svg = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 15l-6-6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
 
-// D636/D644 — the gradient <defs> only needs to exist ONCE in the DOM
+// the gradient <defs> only needs to exist ONCE in the DOM
 // (`url(#id)` resolves document-wide); both icon spans render simultaneously
 // (CSS toggles which is visible), so injecting into the open-icon SVG alone
 // is sufficient.

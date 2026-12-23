@@ -206,7 +206,7 @@ def dev_vendor_namespaces(excludes: list[str] | None = None) -> list[str]:
 def dev_autoload_leaks(payload: dict[str, Entry], namespaces: list[str] | None = None) -> list[str]:
     """Shipped Composer autoload files (vendor/composer/autoload_*.php) that still name a dev-only package.
 
-    Those packages are excluded, so a dev-included autoload_files.php that requires them fatals every page (D849).
+    Those packages are excluded, so a dev-included autoload_files.php that requires them fatals every page.
     The no-dev regeneration in deploy_ship.step_collect exists to prevent it; this proves it happened. Only the
     autoload_*.php files count: installed.php lists every installed package, dev ones included, whatever the mode,
     and is read only by Composer's InstalledVersions class, never required on a request."""

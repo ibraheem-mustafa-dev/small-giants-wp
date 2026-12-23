@@ -662,7 +662,7 @@ function sgs_shadow_attr_map( string $base, bool $with_hover_shape = false, bool
  * attribute and 'hover_colour' its colour. A caller supplying only 'hover_colour'
  * still gets a hover rule, composed against the RESTING shape.
  *
- * ⭐ AUTOMATIC LIFT (design `.claude/reports/2026-09-23-shadow-hover-lift-design.md`, H4).
+ * ⭐ AUTOMATIC LIFT.
  * When the block sets NEITHER a hover shape NOR a hover colour, the resting shape's automatic
  * lift (`sgs_shadow_hover_value()`) fills `$out['hover']` instead — so every one of this
  * function's existing callers gets a hover shadow through the exact same path they already

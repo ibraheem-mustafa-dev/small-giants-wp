@@ -65,7 +65,7 @@ KNOWN_EQUIV = {
 def load_replaces_map(db_path):
     """Same source-of-truth contract as driver.load_replaces_map — see there.
 
-    `scripts/data/block-replacements.json` is canonical (D270); blocks.replaces
+    `scripts/data/block-replacements.json` is canonical; blocks.replaces
     is a derived cache populated from it by /sgs-update. Read the JSON, warn on
     cache drift. (A concurrent /sgs-update emptied the cache mid-session on
     2026-07-15; a register built off it would have silently reported zero work.)

@@ -11,7 +11,7 @@
  * colour through `var(--wp--preset--color--primary)`. `sgs_colour_value()`
  * turns the slug into that var() form and passes a literal hex through
  * untouched — feeding a raw slug to the style engine emits
- * `background-color:primary`, which the browser silently drops (D684).
+ * `background-color:primary`, which the browser silently drops.
  * Emitting the var() form means the STYLESHEET resolves it and the boot module
  * reads the COMPUTED value, so re-theming a site re-colours both the CSS
  * fallback and the shader with no PHP or JS change.
@@ -89,7 +89,7 @@ function sgs_apply_fx_wave_gradient( string $block_content ): string {
 	 * Emitted `hidden`; the boot module unhides it. That ordering is the whole
 	 * point — if the script never runs, nothing is animating, and a pause
 	 * button that pauses nothing is a dead control, the exact defect class
-	 * D767 found. `aria-pressed` carries the state so a screen-reader user is
+	 * An earlier change found. `aria-pressed` carries the state so a screen-reader user is
 	 * told whether they are about to pause or resume.
 	 */
 	$html   = $processor->get_updated_html();

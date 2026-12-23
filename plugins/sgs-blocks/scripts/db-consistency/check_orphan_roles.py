@@ -1,6 +1,6 @@
 """check_orphan_roles.py — Check #6: role referential integrity.
 
-Spec ref: F6 deferred follow-up (D237)
+Spec ref: F6 deferred follow-up
 
 Every block_attributes.role value (non-NULL, non-empty) MUST exist as a
 roles.role_name row.  An orphan role means an attr is classified against a role

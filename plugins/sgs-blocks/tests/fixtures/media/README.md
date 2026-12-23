@@ -14,4 +14,4 @@ Shared fixtures for the Spec 49 media system. Proofs and package tests read them
 | `hero/` | `install.mjs` builds a hero page with a media fixture on a mirror; `check.mjs` asserts focal position, overlay and parallax at 375, 768 and 1440 | run by hand against a mirror |
 | `gradient-border/` | `install.sh` installs a page of gradient-border media; `check.mjs` asserts the resting and hover border at 375, 768 and 1440 | run by hand against a mirror |
 
-`sizing-cases.json` marks each case `measured` (from the proof reports in `.claude/reports/2026-11-09-media-controls/`) or `to-prove` (the parity test settles it). Find the open ones with `grep -n '"source": "to-prove"' plugins/sgs-blocks/tests/fixtures/media/sizing-cases.json`.
+`sizing-cases.json` marks each case `measured` (from the proof reports) or `to-prove` (the parity test settles it). Find the open ones with `grep -n '"source": "to-prove"' plugins/sgs-blocks/tests/fixtures/media/sizing-cases.json`.

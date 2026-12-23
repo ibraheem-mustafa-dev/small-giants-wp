@@ -300,7 +300,7 @@
 		"tabIndicatorColourGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painting the resting tab indicator instead of a flat colour. Non-empty wins over tabIndicatorColour at render time (D636 border-colour rollout)."
+			"description": "CSS gradient string painting the resting tab indicator instead of a flat colour. Non-empty wins over tabIndicatorColour at render time (border-colour rollout)."
 		},
 		"tabActiveIndicatorColour": {
 			"type": "string",
@@ -351,7 +351,7 @@
 				"object"
 			],
 			"default": "",
-			"description": "CSS gradient string painting the panel border instead of a flat colour. Non-empty wins over panelBorderColour at render time (D636 border-colour rollout)."
+			"description": "CSS gradient string painting the panel border instead of a flat colour. Non-empty wins over panelBorderColour at render time (border-colour rollout)."
 		},
 		"panelBorderColourHoverGradient": {
 			"type": [
@@ -549,7 +549,7 @@
 				"object"
 			],
 			"default": "",
-			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (border-gradient rollout). Non-empty wins over borderColour."
 		},
 		"borderColourHoverGradient": {
 			"type": [

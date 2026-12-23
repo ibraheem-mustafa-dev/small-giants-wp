@@ -1,6 +1,6 @@
 {
  "_meta": {
-  "purpose": "Session A (goldens-styling) — styling-primitive control-type contracts: gradient, typography, length-unit, box-4value, border, shadow, alignment. Merged into golden-controls.json's schema by core/golden.js loadMergedSchema() (D688, 2026-08-19) — never read this file directly, always through the composer.",
+  "purpose": "Session A (goldens-styling) — styling-primitive control-type contracts: gradient, typography, length-unit, box-4value, border, shadow, alignment. Merged into golden-controls.json's schema by core/golden.js loadMergedSchema() (2026-08-19) — never read this file directly, always through the composer.",
   "regenerate": "HAND-MAINTAINED",
   "encoded": [
    "typography",
@@ -45,7 +45,7 @@
     "_note": "Bean-directed compact-layout redesign, same session, verified live before/after against the real component and via 2 clean local `npx wp-scripts build` passes (isolated worktree, no shared build/ touched, no deploy to the canary). This IS the current shape of canonical.panel — not a proposal.",
     "changes": [
      "Preset size + Font size paired into one Flex/FlexItem(isBlock) row (both half-width) instead of two full-width rows — same pattern already established in ScaleAxisControl.js.",
-     "New Font Family control added (showFontFamily prop, {prefix}FontFamily attr, OPT-IN only — undeclared-attr silent-discard trap, D338, same guard fontSizePresets already carries). Sourced from useSettings('typography.fontFamilies'), same theme.json-preset pattern as fontSizePresets. This is a genuinely NEW capability — the panel had no font-family control before.",
+     "New Font Family control added (showFontFamily prop, {prefix}FontFamily attr, OPT-IN only — undeclared-attr silent-discard trap, same guard fontSizePresets already carries). Sourced from useSettings('typography.fontFamilies'), same theme.json-preset pattern as fontSizePresets. This is a genuinely NEW capability — the panel had no font-family control before.",
      "Weight / Style / Line height / Letter spacing default COLLAPSED behind a 'More typography options' toggle (local useState, UI-only — never affects whether the attribute exists or whether a block resolves the field once expanded). Mirrors WP core's own opt-in-via-⋮-menu disclosure pattern, confirmed live against the core Paragraph block's native Typography panel.",
      "CONFIRMED no per-control device switcher was ever added or exists — ResponsiveControl.js's own docblock states it renders nothing; inspector-scan rule 25 exists specifically to catch a re-added one. An earlier draft of the comparison artifact mistakenly drew one; corrected before Bean approved."
     ],
@@ -103,7 +103,7 @@
     "_note": "No native-UI competitor axis for this type. WP core's typography support panel is never used RAW in any SGS block edit.js (0 hits across the divergence survey and the earlier control-mounts survey) — every typography-shaped attribute in this tree resolves to either TypographyControls or one of the bannedLookalikes above, never to WP's own font-size/appearance/line-height sub-controls. Unlike colour, there is no supports.typography sub-flag axis to gate here (typography support in this framework is entirely custom-attribute-driven, not native-supports-driven) — stated explicitly per the row-shape mandate that absence must be said, not omitted."
    },
    "qualifiesWhen": {
-    "_note": "Per Spec 35A O.16 — roster.json has NO dedicated typography surface field (only colour/media/link do), so scope cannot key off surfaces.* (that would be the self-fulfilling-scope bug, D687). Uses independent evidence: own paint, ancestor paint, feature parity — reusing the SAME vocabulary/mechanisms survey-golden-conformance.js already implements for colour (qualifiesFor(), ancestorPainter()), not reinventing a fourth predicate.",
+    "_note": "Per Spec 35A O.16 — roster.json has NO dedicated typography surface field (only colour/media/link do), so scope cannot key off surfaces.* (that would be the self-fulfilling-scope bug). Uses independent evidence: own paint, ancestor paint, feature parity — reusing the SAME vocabulary/mechanisms survey-golden-conformance.js already implements for colour (qualifiesFor(), ancestorPainter()), not reinventing a fourth predicate.",
     "paintsOwnSurface": {
      "evidence": "Block's own style.css declares font-size, font-weight, or line-height.",
      "command": "grep -lE \"font-size|font-weight|line-height\" src/blocks/*/style.css",
@@ -348,7 +348,7 @@
     "panel": {
      "component": "ShadowControl",
      "path": "src/components/ShadowControl.js",
-     "api": "props: { label, value, onChange, colour, onColourChange }. Preset button row (theme.json settings.shadow.presets) + a full builder (Offset X/Y, Blur, Spread, Inset toggle) that reveals once any value is set. Colour is EXTERNALLY managed (D621/D622) — the caller owns the sibling {name}Colour attribute via SgsColourPanel, passed in as colour/onColourChange."
+     "api": "props: { label, value, onChange, colour, onColourChange }. Preset button row (theme.json settings.shadow.presets) + a full builder (Offset X/Y, Blur, Spread, Inset toggle) that reveals once any value is set. Colour is EXTERNALLY managed — the caller owns the sibling {name}Colour attribute via SgsColourPanel, passed in as colour/onColourChange."
     }
    },
    "completenessCheck2026_08_19": {

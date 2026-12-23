@@ -2,7 +2,7 @@ import { InspectorControls } from '@wordpress/block-editor';
 import SgsColourPanel from '../../../../src/components/SgsColourPanel';
 
 // NEGATIVE CONTROL for the colour-row exemption: "a colour control that
-// itself lives in more than one place" (D609 requires exactly ONE
+// itself lives in more than one place" (An earlier change requires exactly ONE
 // SgsColourPanel mount per block). This fixture is a genuine bug — the
 // title's colour is split across TWO SEPARATE SgsColourPanel mounts, which
 // is exactly 2 distinct panel locations but ZERO non-colour panels, so it

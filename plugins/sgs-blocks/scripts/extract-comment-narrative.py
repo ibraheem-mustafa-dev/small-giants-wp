@@ -3,7 +3,7 @@
 
 WHY THIS EXISTS
     Comments here should explain what the code DOES. This project never
-    deprecates, and git + .claude/archive/decisions.md already hold the history, so
+    deprecates, and git already holds the history, so
     prior-state narrative in a source file earns nothing and costs reading.
 
     A pilot proved the cut cannot be scripted: of 148 lines removed by hand,
@@ -101,7 +101,7 @@ FIXTURE = """<?php
 // Plain behaviour description, no history. Must NOT be flagged.
 $a = 1;
 
-// D649: the title carries `sgs-product-card__title` so styling keys on IDENTITY,
+// the title carries `sgs-product-card__title` so styling keys on IDENTITY,
 // not tag name. Bound markup previously emitted a bare tag, which forced
 // style.css to enumerate `> h2, > h4`.
 $b = 2;

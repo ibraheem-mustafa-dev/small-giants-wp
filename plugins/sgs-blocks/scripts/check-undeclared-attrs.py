@@ -5,14 +5,14 @@ WHY THIS EXISTS
 ---------------
 WordPress drops any block attribute the block.json does not declare. No error, no
 warning, no test failure, no build failure — the value simply never reaches render.
-That exact failure mode produced 45 live bugs before it was caught (recorded as D338).
+That exact failure mode produced 45 live bugs before it was caught (recorded as).
 
 The silent-discard failure has multiple paths:
   * Pattern markup (check-dead-pattern-attrs.py) — handled separately
   * JS edit.js destructuring (THIS SCRIPT) — attributes destructured from a
     block's edit.js that the block.json never declares
 
-Found live in D338 session: attributes destructured in edit.js but not declared
+Found live in session: attributes destructured in edit.js but not declared
 in block.json, with WordPress silently discarding the destructured value at render.
 No console error, no failing test, no build failure — the client's inspector input
 simply evaporates.
@@ -83,8 +83,7 @@ EXTENSIONS_DIR = BLOCKS_DIR / 'extensions'
 
 # R3-a (2026-08-20): the shared name -> file resolver
 # (`inspector-scan/core/components.js`) is the JS-side fix for the whole
-# "blind to a control living in a shared component file" class of bug (see
-# `.claude/plans/phase-shop-container-remediation.md` R-3 register). This
+# "blind to a control living in a shared component file" class of bug. This
 # script is Python, so it cannot `require()` that module directly — it
 # spawns `node components.js --dump-json` once and reuses the result, rather
 # than reimplementing the resolver's declaration-precedence logic here as a

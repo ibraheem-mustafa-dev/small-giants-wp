@@ -31,7 +31,7 @@ const FX_ATTR_MAP = array(
 	'fxMask'                 => 'data-sgs-fx-mask',
 
 	/*
-	 * Motion-path route (Spec 38 §11.2, D427). These two are the AUTHORING
+	 * Motion-path route (Spec 38 §11.2). These two are the AUTHORING
 	 * surface; `includes/fx-path-routes.php` reads them back off the rendered
 	 * markup at p22 and expands them into the hidden route <svg> plus the
 	 * `data-sgs-fx-motion-path-target` selector the runtime resolves. That
@@ -51,7 +51,7 @@ const FX_ATTR_MAP = array(
 	'fxPathRotate'           => 'data-sgs-fx-motion-path-rotate',
 
 	/*
-	 * Resting position (Spec 38 §11.2, D441, 2026-08-01). Where the traveller
+	 * Resting position (Spec 38 §11.2, 2026-08-01). Where the traveller
 	 * settles once its scrub completes — a client-facing preset picker plus a
 	 * 5vh-stepped fine-tune slider for `custom`. Both map to plain data
 	 * attributes (not inline custom-property values) so `assets/css/
@@ -64,7 +64,7 @@ const FX_ATTR_MAP = array(
 	'fxPathRestVh'           => 'data-sgs-fx-motion-path-rest-vh',
 
 	/*
-	 * MorphSVG shape pair (Spec 38 §11.2, D427). These are the AUTHORING
+	 * MorphSVG shape pair (Spec 38 §11.2). These are the AUTHORING
 	 * surface; `includes/fx-shape-routes.php` reads them back off the
 	 * rendered markup at p22 and expands them into the visible FROM `<svg>` +
 	 * hidden TO `<svg>` + `data-sgs-fx-morph-target` selector the runtime
@@ -104,7 +104,7 @@ const FX_ATTR_MAP = array(
 	'fxShapeAssetTo'         => 'data-sgs-fx-shape-asset-to',
 
 	/*
-	 * Surface treatment (Tier W, Spec 38 §1.2b, D479). Same reasoning as the
+	 * Surface treatment (Tier W, Spec 38 §1.2b). Same reasoning as the
 	 * cursor-field rows above: most qualifying hosts are DYNAMIC blocks, so
 	 * these MUST be injected here, not just baked in by the retired editor extension's save
 	 * filter for static blocks — without this row a dynamic block's chosen
@@ -153,7 +153,7 @@ const FX_ATTR_MAP = array(
 	'fxGridEase'             => 'data-sgs-fx-grid-ease',
 
 	/*
-	 * Generative background (Spec 38, D874 technique spec — v1 static build
+	 * Generative background (Spec 38, technique spec — v1 static build
 	 * only). Same reasoning as wave-gradient/surface-treatment above: most
 	 * qualifying hosts (`sgs/container`, `sgs/hero`,
 	 * `sgs/trust-bar`) are DYNAMIC blocks, so these MUST be injected here,
@@ -385,7 +385,7 @@ function sgs_fx_presets(): array {
 /**
  * Fill in a preset's governed params that were never actually written.
  *
- * Spec 38 §7 build task (D446 Task 10). The editor's own `applyPreset()`
+ * Spec 38 §7 build task (Task 10). The editor's own `applyPreset()`
  * handler in the retired editor extension stamps a level's WHOLE governed set into real
  * attributes the instant a client picks it, so ordinarily `fxPreset` is
  * only ever a truthful label for values already present in the stored
@@ -502,7 +502,7 @@ function sgs_fx_effect_param_scope(): array {
 		'wave-gradient'         => array( 'fxWaveVariant', 'fxWaveBase', 'fxWave1', 'fxWave2', 'fxWave3', 'fxWaveSpeed', 'fxWaveAmplitude' ),
 
 		/*
-		 * Surface treatment (Tier W, Spec 38 §1.2b, D479). THIS ROW IS
+		 * Surface treatment (Tier W, Spec 38 §1.2b). THIS ROW IS
 		 * LOAD-BEARING, NOT BOOKKEEPING — the exact `cursor-field` trap
 		 * documented immediately above, repeated for a different effect:
 		 * `sgs_fx_clear_stale_params()` below does `$allowed = $scope[
@@ -539,7 +539,7 @@ function sgs_fx_effect_param_scope(): array {
 		'particles'             => array( 'fxParticlePreset', 'fxParticleDensity', 'fxParticleSize', 'fxParticleColour' ),
 
 		/*
-		 * Generative background (Spec 38, D874 technique spec — v1 static
+		 * Generative background (Spec 38, technique spec — v1 static
 		 * build only). LOAD-BEARING, not bookkeeping — the same
 		 * cursor-field/surface-treatment/particles trap documented above,
 		 * repeated for this effect: `sgs_fx_clear_stale_params()` below nulls
@@ -592,7 +592,7 @@ function sgs_fx_effect_param_scope(): array {
 /**
  * Drop fx param values left behind from a PREVIOUS effect.
  *
- * Spec 38 §7 build task (D446 Task 10). The retired editor extension's own `changeEffect()`
+ * Spec 38 §7 build task (Task 10). The retired editor extension's own `changeEffect()`
  * clears these in the editor the moment a client switches effects; this is
  * the render-time equivalent for attributes that reached the page any other
  * way. Measured live: `fxSplit: "chars"` (a split-reveal-only param)
@@ -632,7 +632,7 @@ function sgs_fx_clear_stale_params( array $attrs, string $effect ): array {
 
 /**
  * Normalise fx attributes at the point of use — Spec 38 §7 build task
- * (D446 Task 10, the dependency for Tasks 15/19).
+ * (Task 10, the dependency for Tasks 15/19).
  *
  * Runs BOTH normalisations ($this file's `sgs_fx_apply_preset()` then
  * `sgs_fx_clear_stale_params()`) against whatever `$block['attrs']` the
@@ -695,7 +695,7 @@ function sgs_fx_data_attr_string( array $attrs ): string {
 		$out .= ' ' . $data_attr . '="' . \esc_attr( (string) $value ) . '"';
 	}
 
-	// D446 Task 15 — per-breakpoint disable (§ own docblock on FX_ATTR_MAP's
+	// Task 15 — per-breakpoint disable (§ own docblock on FX_ATTR_MAP's
 	// sibling function below has the full rationale). Booleans, not part of
 	// FX_ATTR_MAP's generic value-or-absent loop above because `false` is not
 	// `''`/`null` and would otherwise emit an empty-but-present attribute.

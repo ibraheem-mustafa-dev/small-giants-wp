@@ -9,7 +9,7 @@
  * Web Vitals, no console-error capture, no network-failure detection, on any deploy.
  * This script closes that gap.
  *
- * `.claude/plans/strategy/chrome-devtools-stage-8-integration.md` designed this as
+ * An earlier plan designed this as
  * THREE scripts each "calling" an `mcp__…chrome-devtools__*` tool. Both are wrong
  * for a shippable script: (1) MCP tools are invoked by an AI agent inside a Claude
  * session — a standalone Node script cannot call one, so it needs a real runnable

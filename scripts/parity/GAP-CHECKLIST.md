@@ -103,7 +103,7 @@ Fixed in the walker; keep them in mind when a number looks wrong:
 
 ## 11. Full checks (every page; `mode: 'basic'` turns them off)
 
-On by default for every page since 2026-09-28. Built by proving the walker against a hand-read diff of two header copies (`reports/visual-diff/u18-hand-read-diff-2026-09-27.md`; configs `plugins/sgs-blocks/scripts/nav-qa/gate3c/parity-*.mjs`). Each check below missed rows the eye caught; each has a negative control (run a reference against itself with `--self draft` and it reads 0; plant the difference with `--inject-live-css` and it turns red).
+On by default for every page since 2026-09-28. Built by proving the walker against a hand-read diff of two header copies (configs `plugins/sgs-blocks/scripts/nav-qa/gate3c/parity-*.mjs`). Each check below missed rows the eye caught; each has a negative control (run a reference against itself with `--self draft` and it reads 0; plant the difference with `--inject-live-css` and it turns red).
 
 - **Transient states:** an earlier hover closes the panel a later pair lives in. The hover pass re-runs the state's action when a pair has gone, and reports `hover reached: unreached` rather than skipping it.
 - **Motion timeline:** every `h.click`/`h.tap`/`h.hover` samples the `timeline`/`inventory` roots at 30, 120, 250 and 450ms: growth of the box, root and children away from their settled pose, opacity, and staggered animation delays (`timeline@<t>ms:<aspect>`, `stagger`). The old `running-after-action` read came after the state's own wait, so every entrance had finished.
@@ -260,7 +260,7 @@ The sections from 20 on are Session C lane L2 (Spec 48 FR-47-6). Every one has a
 - **Proof:** `walker-l2.test.mjs`: items staggered in 80ms steps by script on one side against all fading together on the other give an `entrance "charlie"` row carrying `ref: cr-ref-x-3` and `path: ''` and none for the first item; both together gives none; a CSS keyframe on one side against none gives a row.
 - **Falsified by:** a drawer item that enters later on one side with no `entrance` row, or an `entrance` row of a ref-traced walk with no `ref`.
 
-## 27. A drawn line's weight and dash, and where a positioned element sits (Spec 48 FR-47-6, measured-diagram plan (`.claude/plans/archive/2026-10-07-measured-diagram-block.md`) §C)
+## 27. A drawn line's weight and dash, and where a positioned element sits (Spec 48 FR-47-6, measured-diagram plan §C)
 
 - **Gap:** a measured diagram's dimension line (an svg stroke) was read for its colour only (`icon-stroke`), so a thicker or dashed line on one side produced no row; and `left`/`top` were never read, so a label placed at a different spot on a drawing (or a decorative image placed elsewhere) produced no row Solve could write.
 - **Detected by:** `collect.mjs::collectPair` reads `icon-stroke-width` and `icon-stroke-dasharray` from the same painted shape as `icon-stroke`, and reads `left`/`top` only on an absolutely or fixed positioned element (an in-flow element's offset is covered by the flow-position rows of section 17). `devtools.mjs::DECLARED_PROPS` carries `left`/`top`, and `computed-route/solve.mjs::USED_VALUES` lists them, so Solve writes an offset only from the draft's declared value (a declared `30%` stays `30%`; a computed `180px` would freeze it). Calibration reads `stroke-width`, `stroke-dasharray`, `left` and `top` (`calibrate-props.mjs::CAL_EXTRA_PROPS` plus the walker list).

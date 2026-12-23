@@ -10,7 +10,7 @@ WHAT IT MEASURES, AND WHY COMPUTED VALUES RATHER THAN PIXELS
 The claim under test is "this block's `<property>` renders the value it is set
 to, at the tier that applies". That is a COMPUTED value, so it is measured
 explicitly; a screenshot corroborates but cannot settle it. (Same reasoning as
-the hero capture that produced reports/visual-diff/hero-2026-08-10.md.)
+the 2026-08-10 hero capture.)
 
 Per block, per viewport:
   * the computed property on the block's own scoped element
@@ -93,7 +93,7 @@ _CSS_PROPERTY_OVERRIDES = {
     # (multi-column layout) shorthand — measuring `columns` would read an
     # unrelated property that happens to exist. Lands in pass 4.
     'columns': 'grid-template-columns',
-    # ⛔ ADDED D573 (2026-08-11) after a REAL batch run proved kebab-casing is
+    # ⛔ ADDED an earlier change (2026-08-11) after a REAL batch run proved kebab-casing is
     # wrong for most attributes. Each is read from the block's own render.php,
     # cited, never guessed:
     # decorative-image/render.php:~99 sets `left`/`top` from positionX/Y (%).
@@ -165,7 +165,7 @@ def css_property_for(attr: str) -> str:
     """Map a block ATTRIBUTE name to the CSS property a browser will answer for.
 
     ⛔ THIS USED TO BE A BLIND camelCase→kebab-case CONVERSION, AND THAT IS
-    WRONG FOR MOST ATTRIBUTES. Measured on the first real batch run (D573,
+    WRONG FOR MOST ATTRIBUTES. Measured on the first real batch run (
     2026-08-11): 29 of 41 properties kebab-cased to a CSS property that DOES
     NOT EXIST — `labelFontSize` → `label-font-size`, `priceFontSize` →
     `price-font-size`, `thickness` → `thickness`. `getPropertyValue()` returns
@@ -281,11 +281,11 @@ def self_test() -> int:
         failures.append('  NEGATIVE CONTROL: contentWidth override missing — it '
                         'would kebab to `content-width`, which no browser answers')
 
-    # BATCH MODE (D572): every property in a batch pass must map to a REAL CSS
+    # BATCH MODE: every property in a batch pass must map to a REAL CSS
     # property. A batch is where a bad mapping hides best — 40 good mappings and
     # one silently-blank reading looks like a clean run, which is precisely the
     # pass-2 failure at larger scale. These are the batch this pass shipped.
-    # ⛔ D573: these assert the REAL CSS property each attribute drives, read
+    # ⛔ these assert the REAL CSS property each attribute drives, read
     # from the block's own render.php / the property_suffixes DB — NOT a
     # kebab-cased guess. The earlier version of this block asserted only that
     # the result "looked like" a CSS property (lowercase, hyphenated), which
@@ -412,7 +412,7 @@ PROBE = """(args) => {
     return { found: false, selector };
   }
   // ⛔ WHICH ELEMENT a property is read FROM is as load-bearing as which CSS
-  // property it maps to. D573 fixed the NAME (`labelFontSize` -> `font-size`,
+  // property it maps to. An earlier change fixed the NAME (`labelFontSize` -> `font-size`,
   // not `label-font-size`); this fixes the TARGET. Measured on the real page:
   // 22 of the 41 migrated properties are emitted onto a DESCENDANT of the block
   // root — `sgs_typography_css_rule( $attributes, 'label', '.{uid}
@@ -630,7 +630,7 @@ def main() -> int:
     # the two names are the same. See css_property_for() for why that assumption
     # silently blanked every measurement in pass 2.
     #
-    # BATCH MODE (D572): `properties` is the list form; `property` is the
+    # BATCH MODE: `properties` is the list form; `property` is the
     # single-property form kept for manifests that predate batch mode. Each
     # BLOCK also carries its own `properties` subset, because a 41-property
     # pass does not mean every block has 41 — sgs/button has 8, sgs/heading 1.
@@ -642,7 +642,7 @@ def main() -> int:
     css_for = {p: (css_override if (css_override and len(all_props) == 1)
                    else css_property_for(p)) for p in all_props}
 
-    # ⛔ REFUSE before measuring anything (D573). A property that does not
+    # ⛔ REFUSE before measuring anything. A property that does not
     # resolve to a real CSS property reads back as '' — indistinguishable from
     # "no value set" — so a run would look clean while measuring nothing. This
     # gate exists because a real batch run proved 29 of 41 properties were in

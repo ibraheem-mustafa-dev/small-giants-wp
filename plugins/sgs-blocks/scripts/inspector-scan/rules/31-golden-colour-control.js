@@ -62,7 +62,7 @@
 //     json'` -> 0 hits), so none of this predicted population is expected to be exempted away.
 //
 // (5) roster-surface-unknown — EXPECTED 0. Method: `core/roster.js`'s own header states
-//     roster.json and `src/blocks/` are reconciled 83/83/83 as of the last regen (D543)
+//     roster.json and `src/blocks/` are reconciled 83/83/83 as of the last regen
 //     — every on-disk block has a roster entry, so `surfaces === null` should not occur live.
 //     Declared UNTESTABLE via this rule's own self-test (see BLIND SPOTS) — the harness always
 //     supplies `surfaces: {}` to a fixture block, never `null` (documented trap, core/
@@ -103,7 +103,7 @@
 //     with potentially different exemptions. A shared row missing a gradient always flags.
 //   - A `rows` array built as `rows={ colourRows }` where `colourRows` is populated via
 //     `const colourRows = []; colourRows.push({...})` calls IS resolved (product-card, nav-menu,
-//     social-icons all use exactly this shape per their own D618/D619 header comments — a
+//     social-icons all use exactly this shape per their own header comments — a
 //     tree-wide `CallExpression` pre-pass collects every `<ident>.push(<arg>)` call before the
 //     main JSX walk, so `rows={ colourRows }` resolves identically to an inline array literal).
 //     What remains genuinely invisible: a `.push(...spread)` call, `.push()` with a computed/
@@ -152,7 +152,7 @@ const { hasRealReason } = require( '../core/baseline' );
  * element whose attrMap maps both a `css:color*` and a `css:background*` member
  * IS the shared element — so no block list is hardcoded and no per-block
  * `colourExemptions` entry has to be written and then kept honest. sgs/button is
- * the canonical case: D288 makes the <a> itself the block root, so its `button`
+ * the canonical case: an earlier change makes the <a> itself the block root, so its `button`
  * element maps css:color alongside css:background-color/background-image, while
  * its separate `icon` element maps css:color alone and stays gradient-capable.
  *
@@ -337,8 +337,7 @@ const {
  */
 
 /**
- * Resolve + record ONE per-block row's paint mechanism (Step 2,
- * phase-colour-conformance.md) via `block_attributes.css_property`. Purely
+ * Resolve + record ONE per-block row's paint mechanism (Step 2) via `block_attributes.css_property`. Purely
  * additive: it stores the result on `ctx.__rule31RowMechanisms` for a future
  * step to assert against, and never itself pushes a finding or otherwise
  * changes what this rule reports — QA Gate A's requirement is that Step 2
@@ -450,7 +449,7 @@ function gradientPathMatchesMechanism( mechanisms, gradientCapable, statesHasGra
 /**
  * Resolve a SHARED row's paint mechanism by checking every mounting block's
  * OWN attribute binding — not the owner file, which carries no attribute
- * names of its own (Step 3, phase-colour-conformance.md, extended past its
+ * names of its own (Step 3, extended past its
  * original per-block-only scope once ShadowControl.js proved to be where
  * every real shadow row in the tree actually lives). For each mounting
  * block, finds the JSXOpeningElement whose tag name equals the owner
@@ -683,7 +682,7 @@ function scanSharedOwnerRows( ctx, ruleId, file, mountedByList ) {
 				// be 2 state"). Both states exist, one level up, so flagging this would be
 				// a FALSE POSITIVE across all 30 mounting blocks — and a gate that cries
 				// wolf is one people learn to skim. A literal JSX marker, statically
-				// resolvable, never a runtime predicate (D738).
+				// resolvable, never a runtime predicate.
 				//
 				// ⚠ THIS SCAN NEEDS ITS OWN CHECK. The per-block scan has an identical
 				// branch, and marking only that one left this finding live — the two walks
@@ -1007,7 +1006,7 @@ module.exports = {
 			// for the proof it still fails.
 			//
 			// ── (4) row-missing-gradient / mechanism-mismatch ────────────────
-			// Step 3 (phase-colour-conformance.md): mechanism-aware, BOTH
+			// Step 3: mechanism-aware, BOTH
 			// directions. A shadow-mechanism row is EXEMPT (box-shadow has no
 			// gradient form) — this SUPERSEDES any per-block block.json
 			// colourExemptions entry for the row, per S-3 (the mechanism is
@@ -1110,7 +1109,7 @@ module.exports = {
 
 		// ── PRE-PASS: resolve a `rows` prop that is not a bare inline array
 		// literal — three live shapes confirmed in this tree (all named in
-		// their own blocks' D618/D619 header comments):
+		// their own blocks' header comments):
 		//   (a) `const colourRows = []; colourRows.push({...})` (product-card)
 		//       — collected below via a `CallExpression` visitor.
 		//   (b) `const colourRows = [ {...}, {...} ];` then `rows={ colourRows }`
@@ -1341,7 +1340,7 @@ module.exports = {
 					// up, so flagging the picker as below-minimum would be a FALSE
 					// POSITIVE — and a gate that cries wolf is one people learn to skim.
 					// A literal JSX marker, statically resolvable, never a runtime
-					// predicate (D738). It asserts WHERE the states live, not that the
+					// predicate. It asserts WHERE the states live, not that the
 					// requirement is waived.
 					// The marker waives the STATE-COUNT check only: gradient and
 					// mechanism checks still run on the row.

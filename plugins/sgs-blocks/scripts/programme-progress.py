@@ -5,7 +5,7 @@ WHY THIS EXISTS (colour-golden and tooling work, 2026-08-24, council
 finding #2): this repo runs 61 build gates and every one of them detects
 REGRESSION. Not one of them measures PROGRESS towards finishing the flat-scalar
 -> tier-object migration (`<prop>` / `<prop>Tablet` / `<prop>Mobile` -> one
-`<prop>: {desktop,tablet,mobile}` object; Spec 35 / D549 / D554 / D571; the fix
+`<prop>: {desktop,tablet,mobile}` object; Spec 35; the fix
 tool is `plugins/sgs-blocks/scripts/migrate-tier-object.py`). A programme with
 regression detection and no completion metric cannot terminate. This script is
 that missing metric: run it, watch the "non-conforming pairs" count fall, stop
@@ -39,7 +39,7 @@ the denominator would be scoring the wrong axis entirely.
 
 STEP 2 — the next-most-obvious approach (`attr_type = 'object'` = "done") is
 ALSO documented as wrong, independently, by this repo's own architecture work.
-`.claude/plans/cloning-pipeline-tier-migration-requirements.md` "G5" (read in full this session,
+"G5" (read in full this session,
 lines 262-291) states the exact constraint this script has to respect:
 
     "THREE shapes hide under `attr_type='object'`, and NOTHING in the schema
@@ -49,7 +49,7 @@ lines 262-291) states the exact constraint this script has to respect:
     target state — base is one object, siblings deleted); (3) a base-only
     box/asset object that legitimately has NO tier dimension at all, or has a
     per-tier box/asset family that is object at EVERY tier by original design
-    (D496/D521) and was never a flat scalar to begin with. Testing
+ and was never a flat scalar to begin with. Testing
     `attr_type=='object'` conflates all three. Testing whether `{base}Tablet`
     exists separates (1) from {2,3} but NOT 2 from 3."
 
@@ -61,7 +61,7 @@ desktop-tier row exists under either name (`{base}` or `{base}Desktop`) — not
 a valid trio, out of scope by the migration's own definition (a "trio" needs
 three tiers; two examples: `sgs/accordion.padding`/`.margin`, both siblings
 already `object`, i.e. shape 3 above) → 28 where the base AND every surviving
-sibling are ALL `object`-typed (the D496/D521 "per-tier box/asset family,
+sibling are ALL `object`-typed (the "per-tier box/asset family,
 object at every tier by design, correct as-is" shape — e.g.
 `sgs/container.padding`/`paddingTablet`/`paddingMobile`, each an independent
 4-side box object, one per device tier by intentional design, not a flat
@@ -84,7 +84,7 @@ indistinguishable from shape 3 once done"), independently reproduced here:
 scanning the whole DB for families with an object base and NO surviving
 sibling returns FAMILIES THAT WERE NEVER FLAT TO BEGIN WITH (asset/box shape)
 just as often as families that WERE flat and are now finished — and the
-schema has no column that tells them apart (`decisions.md` records this same
+schema has no column that tells them apart (the same
 constraint as unresolved architecture work, not something a reporting script
 can decide on its own authority). Building a heuristic to guess the difference
 (e.g. "does this same property name also appear as a bare object row
@@ -99,11 +99,10 @@ CONSEQUENCE FOR THE NUMBERS BELOW: "conformance" as printed here is a FLOOR,
 not a whole-programme completion rate. It answers "of the population that is
 STILL STRUCTURALLY VISIBLE AS FLAT today, how much of it has been fixed?" —
 which is necessarily 0 by construction (a fixed family stops being visible).
-True whole-programme completion is >= the number below; decisions.md already
-records several properties fixed that are invisible to this query by design
+True whole-programme completion is >= the number below; several properties are fixed that are invisible to this query by design
 (`gap`, `columns` on at least one block, `fontSize`,
-`sgs/media.order`, `decorative-image.positionX/Y` — cloning-pipeline-tier-migration-requirements.md
-line 271). The two numbers that ARE fully reliable, and are the actual
+`sgs/media.order`, `decorative-image.positionX/Y`).
+ The two numbers that ARE fully reliable, and are the actual
 burn-down signal to watch run over run, are "properties remaining" and
 "non-conforming pairs": both are counts of things PROVEN to still exist by a
 direct query, and both can only go DOWN as `migrate-tier-object.py --property
@@ -139,7 +138,7 @@ For every `sgs/%` (block_slug, base_property) family derived from a surviving
 `{base}Tablet`/`{base}Mobile` row:
   - EXCLUDE (out of scope, not printed as a number that trends anywhere) if
     no desktop-tier representation exists under either name, or if base +
-    every surviving sibling are already uniformly `object`-typed (D496/D521
+    every surviving sibling are already uniformly `object`-typed (an earlier change
     per-tier box/asset family, correct as-is).
   - Otherwise it is a live FLAT or BLENDED family — the burn-down population.
 
@@ -232,7 +231,7 @@ def census(conn: sqlite3.Connection) -> dict:
 
         all_present_types = [base_type] + list(tiers.values())
         if all(t == "object" for t in all_present_types):
-            # D496/D521 per-tier box/asset family — object at every tier by
+            # per-tier box/asset family — object at every tier by
             # design, never a flat scalar, correct as-is (classify()'s ASSET).
             excluded_asset.append({"block_slug": slug, "property": base})
             continue
@@ -295,8 +294,7 @@ def build_report(data: dict) -> dict:
                 "sibling rows deleted as part of the fix, which makes a "
                 "finished family structurally indistinguishable from an "
                 "attribute that never needed migration -- documented as gap "
-                "G5 in .claude/plans/cloning-pipeline-tier-migration-requirements.md (lines "
-                "262-291): 'three shapes hide under attr_type=object, "
+                "G5: \'three shapes hide under attr_type=object, "
                 "nothing in the schema separates them'. True whole-programme "
                 "completion is >= this figure. See the module docstring for "
                 "the full derivation."
@@ -365,7 +363,7 @@ def print_human(report: dict) -> None:
         f"{excluded['no_desktop_tier_representation']}"
     )
     print(
-        f"   - Object at every tier by design (D496/D521 box/asset family): "
+        f"   - Object at every tier by design (box/asset family): "
         f"{excluded['asset_or_box_object_at_every_tier']}"
     )
     print("=" * 78)

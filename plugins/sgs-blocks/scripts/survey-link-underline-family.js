@@ -44,7 +44,7 @@ const REGISTRY_FILES = {
 	settings: path.join( __dirname, 'consistency', 'setting-registry.json' ),
 };
 
-// The population the family is declared to have (plan 2026-10-19-control-gaps-build.md, Design G11; `button` joined in the footer framework batch, FW-B, where the button itself is the link).
+// The population the family is declared to have (Design G11; `button` joined in the footer framework batch, FW-B, where the button itself is the link).
 const EXPECTED_BLOCKS = [ 'breadcrumbs', 'business-info', 'button', 'collapsible-text', 'commerce-note', 'heading', 'icon-list', 'label', 'product-card', 'quote', 'testimonial', 'text', 'timeline' ];
 const EXPECTED_PREFIX_COUNT = 14;
 

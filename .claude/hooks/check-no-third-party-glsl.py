@@ -4,7 +4,7 @@ WHY THIS EXISTS
 ---------------
 On 2026-08-25 a report was written whose own PROVENANCE table promised "described here, never
 reproduced" — while the same file contained two verbatim GLSL excerpts and two inline shader
-expressions. It lived in `.claude/reports/`, which project policy makes PERMANENT, and it was
+expressions. It lived in a folder that project policy then kept for good, and it was
 committed to twice that day under a stated definition-of-done that said "no third-party material
 in any tracked file".
 

@@ -1,5 +1,5 @@
 /**
- * SGS Tier W — the ONE swappable rendering file (Spec 38 §1.2b, D479).
+ * SGS Tier W — the ONE swappable rendering file (Spec 38 §1.2b).
  *
  * WHAT THIS IS. Raw WebGL2, zero dependencies, single-pass only (see this
  * directory's README — "SINGLE PASS ONLY" is a hard contract, not a current

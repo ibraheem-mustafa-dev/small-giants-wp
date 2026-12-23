@@ -188,7 +188,7 @@ if ( $border['mobile'] ) {
 // tablet + mobile, on `.sgs-card-grid__body` (2026-09-15, closes the gap the
 // classless sc-var responsive correlator surfaced — see block.json's `body`
 // element note). Mirrors sgs/hero's mediaPadding read (render.php:299-306):
-// sgs_responsive_normalise_object( …, true ) [box=true, D328 defence against
+// sgs_responsive_normalise_object( …, true ) [box=true, defence against
 // an unset/legacy value mis-resolving as a flat side] + sgs_box_object_
 // shorthand() per tier. An entirely-empty tier -> shorthand() returns null ->
 // NO rule emitted for that tier, so style.css's own `.sgs-card-grid__body{

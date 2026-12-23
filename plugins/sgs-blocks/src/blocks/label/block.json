@@ -198,7 +198,7 @@
 		"textColourGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painting the label text with a masked-glyph gradient instead of a flat colour (D636 shape). Non-empty wins over textColour at render time."
+			"description": "CSS gradient string painting the label text with a masked-glyph gradient instead of a flat colour (shape). Non-empty wins over textColour at render time."
 		},
 		"textColourHover": {
 			"type": "string",

@@ -2,7 +2,6 @@
 	"_meta": {
 		"purpose": "Spec 35 Phase 2 — optimal-control registry (golden master). One row per genuine setting.",
 		"spec": ".claude/specs/35-BLOCK-INSPECTOR-UX-STANDARD.md (Part B) + .claude/specs/35A-BLOCK-INSPECTOR-UX-ENFORCEMENT-AND-BUILD-REFERENCE.md (Parts H/I)",
-		"design_spine": ".claude/plans/spec-35-setting-registry-design.md",
 		"total_rows": 107,
 		"by_category": {
 			"behaviour-family": 14,
@@ -30,7 +29,7 @@
 			"media-playback: FALSE 'no poster' claim corrected — videoPoster + working control exist; only preload missing (caught a would-be redundant build)",
 			"11 box-model rows: fabricated 'Part D4' citation -> design-spine dimension 4 (Part D only has D1-D3)",
 			"font-family: route via NATIVE supports.typography.fontFamily (reads theme.json curated list), not a bespoke control (Part G) + HC2 quote-scope note + severity->high",
-			"D302 hex8 note carried to all 5 alpha colour rows (was on 1 of 6)",
+			"hex8 note carried to all 5 alpha colour rows (was on 1 of 6)",
 			"Spec 32 output-routing note added: native supports.* adoption must pair with __experimentalSkipSerialization + scoped-style (aspect-ratio, sticky-header)",
 			"minor: text-align/align-items citation hygiene; sgs/media imageControls carve-out on object-fit/position; repeater InnerBlocks scope qualifier"
 		],
@@ -747,7 +746,7 @@
 			"current_state": "5 attrs across 2 blocks: sgs/site-header (contrastSafe enum, headerShrink/headerSticky/headerTransparent bool — verified live: site-header/block.json declares NO `supports.position.sticky`, so headerSticky is a fully bespoke boolean today, not routed through the native support), sgs/notice-banner (stickyPosition enum top/bottom).",
 			"divergence": "Superseded: the sticky/transparent/shrink/contrast-safe behaviour on site-header/notice-banner is being rebuilt by Track 2 (header/footer/nav) as a 3-state (inherit/on/off) value tiered per surface + breakpoint — a fuller model than a standalone StickyToggle+NavCollapseTier split. The Spec 35 rollout must NOT touch these blocks' sticky behaviour.",
 			"divergence_severity": "none",
-			"notes": "RESOLVED via Track 2 (Bean, 2026-07-19). Owner = the header/footer/nav FULL REBUILD — Spec 17 (§S9) + the P1 architecture decision `.claude/plans/2026-07-18-P1-architecture-decision-header-footer-nav.md` (locked: every responsive on/off capability — sticky/transparent/shrink/contrast-safe — becomes a 3-state inherit/on/off value, tiered per surface + breakpoint). The current flat booleans (headerSticky/headerTransparent/headerShrink + contrastSafe, no tiered siblings) are what that rebuild replaces. Spec 35's job here is ZERO: do not independently restyle or split these — defer to Track 2 to avoid a collision on the shared branch. This row is retained for completeness, marked deferred/none so the Wave rollout skips it."
+			"notes": "RESOLVED via Track 2 (Bean, 2026-07-19). Owner = the header/footer/nav FULL REBUILD — Spec 17 (§S9) + the P1 architecture decision (locked: every responsive on/off capability — sticky/transparent/shrink/contrast-safe — becomes a 3-state inherit/on/off value, tiered per surface + breakpoint). The current flat booleans (headerSticky/headerTransparent/headerShrink + contrastSafe, no tiered siblings) are what that rebuild replaces. Spec 35's job here is ZERO: do not independently restyle or split these — defer to Track 2 to avoid a collision on the shared branch. This row is retained for completeness, marked deferred/none so the Wave rollout skips it."
 		},
 		{
 			"setting_key": "behaviour:visibility-responsive",
@@ -881,7 +880,7 @@
 			"current_state": "1 distinct attr names / 4 instances across 4 blocks; observed_control_types: SelectControl, TextControl; observed_roles: layout; conformance: divergent (dedup_confidence: high)",
 			"divergence": "the 1 observed instance uses SelectControl/TextControl rather than WP's native aspectRatio support, which already ships this exact UI for free",
 			"divergence_severity": "high",
-			"notes": "Part G HIGH-priority native-adoption item — SGS should declare `supports.dimensions.aspectRatio: true` rather than hand-rolling. Native support isn't per-breakpoint though, so a block needing a genuinely different ratio on mobile (e.g. square avatar image widening to 16:9 hero) still needs the bespoke ResponsiveControl-wrapped version; note both paths. | Spec 32 routing: adopting this native supports.* flag MUST pair with __experimentalSkipSerialization + wp_style_engine_get_styles scoped-<style> emission (the D292 pattern) — never a bare supports declaration (it auto-inlines)."
+			"notes": "Part G HIGH-priority native-adoption item — SGS should declare `supports.dimensions.aspectRatio: true` rather than hand-rolling. Native support isn't per-breakpoint though, so a block needing a genuinely different ratio on mobile (e.g. square avatar image widening to 16:9 hero) still needs the bespoke ResponsiveControl-wrapped version; note both paths. | Spec 32 routing: adopting this native supports.* flag MUST pair with __experimentalSkipSerialization + wp_style_engine_get_styles scoped-<style> emission (the pattern) — never a bare supports declaration (it auto-inlines)."
 		},
 		{
 			"setting_key": "css:background-attachment",
@@ -936,7 +935,7 @@
 			"current_state": "37 distinct attr names / 49 instances across 25 blocks; observed_control_types: DesignTokenPicker, RangeControl, SelectControl, ToggleControl; observed_roles: color; conformance: divergent (dedup_confidence: high)",
 			"divergence": "v2 split: background is the one place a gradient is valid, so the optimal control is ColorGradientControl (solid + gradient), NOT a plain solid-only DesignTokenPicker. Several blocks today offer only a preset swatch list or an on/off tinted-background toggle - both incomplete per Part F, and none expose the valid gradient path.",
 			"divergence_severity": "high",
-			"notes": "37 attr names, 49 instances; SelectControl/ToggleControl/RangeControl usages likely mean some blocks only offer a preset SWATCH list or an on/off 'tinted background' toggle rather than a full picker — both are incomplete per Part F ('incomplete option sets'). | D302: emit hex8 (alpha) — WP safecss_filter_attr strips inline functional rgba/hsl; the scoped-<style> channel is safe, but normalise to hex8 in the shared colour helper before any inline path. | v2 (2026-07-19): SPLIT OUT from the flat colour picker - background-colour uses WP ColorGradientControl (Solid | Gradient in one), the single control that legitimately does both. Text/border colours stay solid-only. D302 hex8 emission still applies to the solid channel."
+			"notes": "37 attr names, 49 instances; SelectControl/ToggleControl/RangeControl usages likely mean some blocks only offer a preset SWATCH list or an on/off 'tinted background' toggle rather than a full picker — both are incomplete per Part F ('incomplete option sets'). | Emit hex8 (alpha) — WP safecss_filter_attr strips inline functional rgba/hsl; the scoped-<style> channel is safe, but normalise to hex8 in the shared colour helper before any inline path. | v2 (2026-07-19): SPLIT OUT from the flat colour picker - background-colour uses WP ColorGradientControl (Solid | Gradient in one), the single control that legitimately does both. Text/border colours stay solid-only. Hex8 emission still applies to the solid channel."
 		},
 		{
 			"setting_key": "css:background-image",
@@ -965,7 +964,7 @@
 			"current_state": "1 distinct attr names / 4 instances across 4 blocks; observed_control_types: none captured; observed_roles: colour-gradient; conformance: unknown (dedup_confidence: review)",
 			"divergence": "The attr is overlayGradient (role colour-gradient) — a background OVERLAY, not a background photo. Needs a real GradientPicker (+ solid-colour fallback + alpha), not a preset-only or absent control.",
 			"divergence_severity": "high",
-			"notes": "Bean-verified 2026-07-19 on sgs/hero: this row is the OVERLAY layer only. The real background image is a separate per-device Image/Video/Animation picker (the media-source setting), and the split-image overlay colour is a separate colour setting. RESOLVED: GradientPicker + solid colour + alpha; relabelled to avoid confusion with the media background. | D302: emit hex8 (alpha) — WP safecss_filter_attr strips inline functional rgba/hsl; the scoped-<style> channel is safe, but normalise to hex8 in the shared colour helper before any inline path. | v2 (2026-07-19): + angle (AnglePickerControl) + Linear/Radial switch + keyboard-operable per-stop colour/alpha. Overlay layer only (the real background image is the media-source picker)."
+			"notes": "Bean-verified 2026-07-19 on sgs/hero: this row is the OVERLAY layer only. The real background image is a separate per-device Image/Video/Animation picker (the media-source setting), and the split-image overlay colour is a separate colour setting. RESOLVED: GradientPicker + solid colour + alpha; relabelled to avoid confusion with the media background. | Emit hex8 (alpha) — WP safecss_filter_attr strips inline functional rgba/hsl; the scoped-<style> channel is safe, but normalise to hex8 in the shared colour helper before any inline path. | v2 (2026-07-19): + angle (AnglePickerControl) + Linear/Radial switch + keyboard-operable per-stop colour/alpha. Overlay layer only (the real background image is the media-source picker)."
 		},
 		{
 			"setting_key": "css:background-position",
@@ -1087,7 +1086,7 @@
 			"current_state": "9 distinct attr names / 15 instances across 12 blocks; observed_control_types: DesignTokenPicker, SelectControl; observed_roles: color; conformance: divergent (dedup_confidence: high)",
 			"divergence": null,
 			"divergence_severity": "medium",
-			"notes": "9 attr names; mix of DesignTokenPicker + SelectControl. Should be one slot inside a unified border builder alongside border-width/border-style/border-radius, not a standalone picker per block. | D302: emit hex8 (alpha) — WP safecss_filter_attr strips inline functional rgba/hsl; the scoped-<style> channel is safe, but normalise to hex8 in the shared colour helper before any inline path. | v2 (2026-07-19): member of the compound Border builder (native BorderBoxControl) - the colour slot sits alongside width + style + radius in one panel, not a standalone per-block picker. Solid only."
+			"notes": "9 attr names; mix of DesignTokenPicker + SelectControl. Should be one slot inside a unified border builder alongside border-width/border-style/border-radius, not a standalone picker per block. | Emit hex8 (alpha) — WP safecss_filter_attr strips inline functional rgba/hsl; the scoped-<style> channel is safe, but normalise to hex8 in the shared colour helper before any inline path. | v2 (2026-07-19): member of the compound Border builder (native BorderBoxControl) - the colour slot sits alongside width + style + radius in one panel, not a standalone per-block picker. Solid only."
 		},
 		{
 			"setting_key": "css:border-color-gradient",
@@ -1109,8 +1108,8 @@
 			},
 			"shared_component": "DesignTokenPicker",
 			"spec_ref": "Spec 35 Part B (Colour completeness) + Spec 35A Part H",
-			"current_state": "sgs/social-icons + sgs/mega-panel, D636 border-gradient builder, 2026-08-16",
-			"divergence": "border-color cannot legally hold a CSS gradient value; the real mechanism is a masked ::before pseudo-element (background:<gradient> clipped to a ring via mask), never border-image (cannot respect border-radius, D636's own ban)",
+			"current_state": "sgs/social-icons + sgs/mega-panel, border-gradient builder, 2026-08-16",
+			"divergence": "border-color cannot legally hold a CSS gradient value; the real mechanism is a masked ::before pseudo-element (background:<gradient> clipped to a ring via mask), never border-image (cannot respect border-radius, own ban)",
 			"divergence_severity": "medium",
 			"notes": "Added 2026-08-16 (gradient-rollout merge). Sibling to css:border-color the same way css:background-image is sibling to css:background-color."
 		},
@@ -1259,7 +1258,7 @@
 			"current_state": "6 distinct attr names / 19 instances across 10 blocks; observed_control_types: RangeControl, SelectControl, TextControl; observed_roles: behaviour, color; conformance: divergent (dedup_confidence: review)",
 			"divergence": "6 attrs on RangeControl/SelectControl/TextControl — textbook Part B FAIL smell: a None/Small/Medium-style select with no real X/Y/blur/spread/colour builder",
 			"divergence_severity": "high",
-			"notes": "This is Wave-1 Part J item 3 — ShadowControl is listed as 'built this phase' in the blessed-components table, so the fix is rollout (swap every block's ad hoc shadow select for ShadowControl), not a new build. | D302: emit hex8 (alpha) — WP safecss_filter_attr strips inline functional rgba/hsl; the scoped-<style> channel is safe, but normalise to hex8 in the shared colour helper before any inline path. | v2 (2026-07-19): 6 NAMED presets (None/Subtle/Soft/Lifted/Top-left/Hard) + Normal/Hover state (StateToggleControl, Focus mirrors Hover) + Inset toggle. Replaces the None/Small/Medium select."
+			"notes": "This is Wave-1 Part J item 3 — ShadowControl is listed as 'built this phase' in the blessed-components table, so the fix is rollout (swap every block's ad hoc shadow select for ShadowControl), not a new build. | Emit hex8 (alpha) — WP safecss_filter_attr strips inline functional rgba/hsl; the scoped-<style> channel is safe, but normalise to hex8 in the shared colour helper before any inline path. | v2 (2026-07-19): 6 NAMED presets (None/Subtle/Soft/Lifted/Top-left/Hard) + Normal/Hover state (StateToggleControl, Focus mirrors Hover) + Inset toggle. Replaces the None/Small/Medium select."
 		},
 		{
 			"setting_key": "css:color",
@@ -1287,7 +1286,7 @@
 			"current_state": "70 distinct attr names / 125 instances across 43 blocks; observed_control_types: DesignTokenPicker, RangeControl, SelectControl, TextControl, ToggleControl; observed_roles: color; conformance: divergent (dedup_confidence: high)",
 			"divergence": "70 attr names span colour AND a handful of behaviour/select uses (dedup groups every *Colour suffix together); several blocks use RangeControl/SelectControl/TextControl/ToggleControl instead of DesignTokenPicker, and DesignTokenPicker itself is not yet alpha-audited everywhere",
 			"divergence_severity": "high",
-			"notes": "Highest-instance-count setting (125) — the single biggest lever in the registry. Some observed_control_types (RangeControl/ToggleControl) are almost certainly OTHER settings that share the dedup key by accident (e.g. a boolean 'use custom colour' toggle) — worth a spot-check, flagged in the parent report. | D302: emit hex8 (alpha) — WP safecss_filter_attr strips inline functional rgba/hsl; the scoped-<style> channel is safe, but normalise to hex8 in the shared colour helper before any inline path. | v2 (2026-07-19): text colour is SOLID ONLY - no gradient on text; named swatches for a11y; custom full picker behind the rainbow swatch. See compound_sets/structural_patterns in _meta for the colour-split rationale."
+			"notes": "Highest-instance-count setting (125) — the single biggest lever in the registry. Some observed_control_types (RangeControl/ToggleControl) are almost certainly OTHER settings that share the dedup key by accident (e.g. a boolean 'use custom colour' toggle) — worth a spot-check, flagged in the parent report. | Emit hex8 (alpha) — WP safecss_filter_attr strips inline functional rgba/hsl; the scoped-<style> channel is safe, but normalise to hex8 in the shared colour helper before any inline path. | v2 (2026-07-19): text colour is SOLID ONLY - no gradient on text; named swatches for a11y; custom full picker behind the rainbow swatch. See compound_sets/structural_patterns in _meta for the colour-split rationale."
 		},
 		{
 			"setting_key": "css:color-gradient",
@@ -1309,7 +1308,7 @@
 			},
 			"shared_component": "DesignTokenPicker",
 			"spec_ref": "Spec 35 Part B (Colour completeness) + Spec 35A Part H",
-			"current_state": "sgs/heading + sgs/text, D636 Task 1b text-gradient builder, 2026-08-16",
+			"current_state": "sgs/heading + sgs/text, the Task 1b text-gradient builder, 2026-08-16",
 			"divergence": "the literal CSS PROPERTY the value paints through is background-image (via background-clip:text), identical to css:background-image's mechanism — but the two are semantically distinct (one fills the text glyphs, one fills the box behind them) and can legitimately both be set on the same element at once, so they cannot share one manifest key without one silently overwriting the other's attrMap entry (found live: a merge of two independently-built gradient mechanisms on sgs/heading and sgs/text silently dropped one side's attrMap entry because both used css:background-image)",
 			"divergence_severity": "medium",
 			"notes": "Added 2026-08-16 (coordinator, gradient-rollout merge). Sibling to css:color the same way css:background-image is sibling to css:background-color — one member per flat/gradient pair, per distinct visual role, not per literal CSS property name."
@@ -2910,11 +2909,11 @@
 				"colour_channel": "solid only (the gradient channel is background-color's ColorGradientControl only)"
 			},
 			"shared_component": "DesignTokenPicker",
-			"spec_ref": "Part B 'Colour' row (enableAlpha ≈always + clearable, alpha-0 ≠ unset; disableCustomColors false) + Part I 'Colour — DesignTokenPicker EXISTS — NO enableAlpha/clearable audit → ADD enableAlpha + clearable (framework-wide transparent fix)' + Part J Wave 1 #1 (highest-priority item in the whole roadmap) + D302 (emit hex8 so WP safecss doesn't strip functional rgba)",
+			"spec_ref": "Part B 'Colour' row (enableAlpha ≈always + clearable, alpha-0 ≠ unset; disableCustomColors false) + Part I 'Colour — DesignTokenPicker EXISTS — NO enableAlpha/clearable audit → ADD enableAlpha + clearable (framework-wide transparent fix)' + Part J Wave 1 #1 (highest-priority item in the whole roadmap) (emit hex8 so WP safecss doesn't strip functional rgba)",
 			"current_state": "20 attrs across 20 blocks (all Hover-state or override colour variants — e.g. colourTextHover, ctaColourBorderHover, overlayGradientFrom/To, gradientColourStart/End). full_classification confirms every single member is already 'DesignTokenPicker colour-token picker (Hover-state or override variant of a standard colour input)' — the CORRECT component is already in use everywhere.",
 			"divergence": "Component choice is already correct (DesignTokenPicker, matching the optimal control exactly) — the gap is entirely the enableAlpha/clearable AUDIT named in Part I as a still-open framework-wide fix, not a component swap. This is the one input-type row where 'current_state' and 'optimal_control' agree on the component and diverge only on props.",
 			"divergence_severity": "high",
-			"notes": "Despite the component already matching, severity is HIGH because Part J ranks the enableAlpha+clearable fix as Wave-1 item #1 (highest framework-wide priority, 'fixes transparent everywhere') and D302 requires hex8 emission so WP's safecss_filter_attr doesn't silently strip functional rgba() on the frontend — a correctness bug, not just a UX gap. These are Hover-state/override colours specifically (not base colours), so StateToggleControl (Part I, EXISTS) should also wrap the Normal/Hover pairing rather than exposing 20 always-visible separate Hover fields. | v2 (2026-07-19): these hover/override colours are SOLID only; they wrap Normal/Hover via StateToggleControl. Gradient is background-color's ColorGradientControl exclusively."
+			"notes": "Despite the component already matching, severity is HIGH because Part J ranks the enableAlpha+clearable fix as Wave-1 item #1 (highest framework-wide priority, 'fixes transparent everywhere') and the alpha rule requires hex8 emission so WP's safecss_filter_attr doesn't silently strip functional rgba() on the frontend — a correctness bug, not just a UX gap. These are Hover-state/override colours specifically (not base colours), so StateToggleControl (Part I, EXISTS) should also wrap the Normal/Hover pairing rather than exposing 20 always-visible separate Hover fields. | v2 (2026-07-19): these hover/override colours are SOLID only; they wrap Normal/Hover via StateToggleControl. Gradient is background-color's ColorGradientControl exclusively."
 		},
 		{
 			"setting_key": "input:date",
@@ -3168,7 +3167,7 @@
 			"current_state": "15 attrs across 12 blocks — matches the design spine's own worked example exactly (blockLink, businessUnitUrl, cta2Url, ctaPrimaryUrl, ctaSecondaryUrl, ctaUrl, indexVariationUrl, linkEmail, linkPhone, linkTarget, linkUrl, phoneNumber, reviewRequestUrl, sgsBlockLink, url). full_classification labels every member 'URL/href/link-target field' uniformly — consistent with raw TextControl/string attrs rather than SgsLinkControl's object shape.",
 			"divergence": "Raw URL fields lack internal search + new-tab + rel; the flat url/blockLink/ctaUrl string attrs need to become object shape {url, opensInNewTab, rel} to carry LinkControl's settings. linkEmail/linkPhone/phoneNumber are semantically constrained (mailto:/tel:) and should validate/prefix accordingly rather than accept an arbitrary URL — a sub-case LinkControl doesn't cover natively and needs a thin wrapper rule.",
 			"divergence_severity": "high",
-			"notes": "This row is copied near-verbatim from the design spine's own worked example (spec-35-setting-registry-design.md) — the source counts (15 attrs / 12 blocks) match exactly, confirming the worked example already reflects this exact group. Converter-population note: any cloned block that fills these attrs must emit the {url,opensInNewTab,rel} object shape, not a flat string, per the object-typed-attr-coerces-flat-to-default gotcha in MEMORY.md (D328) — a flat string emit would be silently coerced to the block.json default at render."
+			"notes": "This row is copied near-verbatim from the design spine's own worked example — the source counts (15 attrs / 12 blocks) match exactly, confirming the worked example already reflects this exact group. Converter-population note: any cloned block that fills these attrs must emit the {url,opensInNewTab,rel} object shape, not a flat string, per the object-typed-attr-coerces-flat-to-default gotcha in MEMORY.md — a flat string emit would be silently coerced to the block.json default at render."
 		},
 		{
 			"setting_key": "anim:sgs-motion",
@@ -3248,7 +3247,7 @@
 			"current_state": "1 instance (sgs/hero bgSvgTextShadow, boolean) — a legibility toggle over an SVG background layer Also sgs/text, sgs/heading, sgs/label textShadow through TypographyControls (2026-10-25).",
 			"divergence": "boolean-only; no arbitrary shadow path",
 			"divergence_severity": "low",
-			"notes": "Added 2026-08-09 (D537 §4 vocabulary gate). A genuine CSS property that the 58-row registry lacked; it is the property behind hero's bgSvgTextShadow. NOT a synonym for css:box-shadow — that paints the BOX, this paints the GLYPHS."
+			"notes": "Added 2026-08-09 (vocabulary gate). A genuine CSS property that the 58-row registry lacked; it is the property behind hero's bgSvgTextShadow. NOT a synonym for css:box-shadow — that paints the BOX, this paints the GLYPHS."
 		},
 		{
 			"setting_key": "css:fill",
@@ -3273,7 +3272,7 @@
 			"current_state": "2 instances (sgs/hero shapeDividerTopColour + shapeDividerBottomColour)",
 			"divergence": "painted on an SVG shape, so css:color / css:background-color do not apply",
 			"divergence_severity": "low",
-			"notes": "Added 2026-08-09 (D537 §4 vocabulary gate). A genuine CSS property the registry lacked. Distinct from css:color (glyphs) and css:background-color (the box): `fill` paints SVG geometry, which is what a shape divider IS."
+			"notes": "Added 2026-08-09 (vocabulary gate). A genuine CSS property the registry lacked. Distinct from css:color (glyphs) and css:background-color (the box): `fill` paints SVG geometry, which is what a shape divider IS."
 		},
 		{
 			"setting_key": "css:stroke",
@@ -3295,10 +3294,10 @@
 			},
 			"shared_component": "DesignTokenPicker",
 			"spec_ref": "Spec 35 Part B (Colour completeness) + Spec 35A Part H",
-			"current_state": "0 instances at declaration time — added ahead of the D643 gradient rollout's icon/SVG builder",
+			"current_state": "0 instances at declaration time — added ahead of the gradient rollout's icon/SVG builder",
 			"divergence": "painted on SVG line geometry (icon glyphs), so css:color / css:fill do not apply — an icon glyph paints via stroke, not fill",
 			"divergence_severity": "low",
-			"notes": "Added 2026-08-16 (D644, gradient rollout Task 1b decision). Mirrors css:fill's shape exactly — the same 'a CSS property the registry lacked' gap, one property earlier. Distinct from css:fill: fill paints closed SVG geometry (a shape divider's path), stroke paints line geometry (an icon's outline). SGS icons (Lucide) are stroke-based, so a gradient-capable icon control needs this member to exist before it can declare \"css:stroke\": \"<attr>\" in an element's attrMap."
+			"notes": "Added 2026-08-16 (gradient rollout Task 1b decision). Mirrors css:fill's shape exactly — the same 'a CSS property the registry lacked' gap, one property earlier. Distinct from css:fill: fill paints closed SVG geometry (a shape divider's path), stroke paints line geometry (an icon's outline). SGS icons (Lucide) are stroke-based, so a gradient-capable icon control needs this member to exist before it can declare \"css:stroke\": \"<attr>\" in an element's attrMap."
 		},
 		{
 			"setting_key": "css:fill-gradient",
@@ -3323,7 +3322,7 @@
 			"current_state": "3 instances at declaration time (sgs/google-reviews starColourGradient, sgs/star-rating starColourGradient + emptyColourGradient)",
 			"divergence": "painted on fill-based SVG glyph geometry (star ratings) via a real SVG gradient def + fill:url(#id) CSS override, so css:color / css:background-image do not apply",
 			"divergence_severity": "low",
-			"notes": "Added 2026-09-05, extending the D636/D644 gradient rollout from stroke-based icon glyphs (css:stroke above) to fill-based SVG shapes. Same mechanism, one target swapped: sgs_svg_stroke_gradient() (helpers-svg-gradient.php) gained a third $target param ('stroke'|'fill') so it can emit fill:url(#id) instead of stroke:url(#id) for glyphs whose presentation attribute is fill=\"...\" (star ratings) rather than stroke=\"currentColor\" (icon glyphs). Distinct from css:fill: that member is the FLAT fill value; this is its gradient sibling, same {flatAttr}Gradient naming convention as css:stroke's icon-colour siblings."
+			"notes": "Added 2026-09-05, extending the gradient rollout from stroke-based icon glyphs (css:stroke above) to fill-based SVG shapes. Same mechanism, one target swapped: sgs_svg_stroke_gradient() (helpers-svg-gradient.php) gained a third $target param ('stroke'|'fill') so it can emit fill:url(#id) instead of stroke:url(#id) for glyphs whose presentation attribute is fill=\"...\" (star ratings) rather than stroke=\"currentColor\" (icon glyphs). Distinct from css:fill: that member is the FLAT fill value; this is its gradient sibling, same {flatAttr}Gradient naming convention as css:stroke's icon-colour siblings."
 		},
 		{
 			"setting_key": "css:stroke-width",
@@ -3376,7 +3375,7 @@
 			"current_state": "4 instances (sgs/hero shapeDivider{Top,Bottom}{Flip,Invert}, all boolean)",
 			"divergence": "booleans that compile to scaleX/scaleY; no arbitrary-transform path exists",
 			"divergence_severity": "low",
-			"notes": "Added 2026-08-09 (D537 §4 vocabulary gate). Flip and invert are two AXES of one property (scaleX vs scaleY), which is why both live on this single row rather than splitting into a row whose partner would be unclustered. ⛔ Do NOT fold hover scale/tilt in here without a decision: those are extension-injected and are members of no cluster today, deliberately (see hover-effects.js)."
+			"notes": "Added 2026-08-09 (vocabulary gate). Flip and invert are two AXES of one property (scaleX vs scaleY), which is why both live on this single row rather than splitting into a row whose partner would be unclustered. ⛔ Do NOT fold hover scale/tilt in here without a decision: those are extension-injected and are members of no cluster today, deliberately (see hover-effects.js)."
 		},
 		{
 			"setting_key": "css:box-shadow-color",
@@ -3625,7 +3624,7 @@
 			"current_state": "3 instances (sgs/text, sgs/heading, sgs/label fontVariantNumeric)",
 			"divergence": "none",
 			"divergence_severity": "none",
-			"notes": "Added 2026-10-25, Phase 3 loop 1 (plan .claude/plans/2026-10-25-phase3-loop1.md U7a)."
+			"notes": "Added 2026-10-25, Phase 3 loop 1 (U7a)."
 		},
 		{
 			"setting_key": "css:text-shadow-color",
@@ -3647,7 +3646,7 @@
 			"current_state": "3 instances (sgs/text, sgs/heading, sgs/label textShadowColour)",
 			"divergence": "none",
 			"divergence_severity": "none",
-			"notes": "Added 2026-10-25, Phase 3 loop 1 (plan .claude/plans/2026-10-25-phase3-loop1.md U7a)."
+			"notes": "Added 2026-10-25, Phase 3 loop 1 (U7a)."
 		},
 		{
 			"setting_key": "css:rotate",

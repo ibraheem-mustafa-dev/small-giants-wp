@@ -56,9 +56,9 @@ _IDENTITY_ROLE_SLUG = {
     # identity-role claim overrides a client's own named draft token (see PASS 1 vs PASS 2 order) —
     # that is correct for high-certainty roles like primary/success/error, but "background on a
     # content-selector" is a much weaker, easily-false-positived signal (any section/card counts), and
-    # doing so broke the D318 regression guard (`test_client_colour_keeps_raw_token_slug_not_custom`):
+    # doing so broke the regression guard (`test_client_colour_keeps_raw_token_slug_not_custom`):
     # a client's own named large-surface colour (`--surface-pink`) got silently renamed to the generic
-    # `surface-alt` slug, exactly the kind of silent rename D318 exists to prevent. Distinct-surface-alt
+    # `surface-alt` slug, exactly the kind of silent rename an earlier fix exists to prevent. Distinct-surface-alt
     # guarantee is instead handled by the `_synthesise_surface_alt` fallback below, which only fires
     # when NOTHING (identity or name-tiebreak) already claimed the slug — it never overwrites a real
     # client token.
@@ -132,7 +132,7 @@ def build_palette(root_tokens: dict, base_rules: list, facts: dict, trace: list)
 
     # Classify each SOLID token. EVERY declared :root colour is emitted (a named brand token is the
     # client's intentional palette — dropping it renames/breaks any block/pattern that references it
-    # by slug, the D318 pink-regression). Only TRANSLUCENT one-offs → trace. A token with no resting
+    # by slug, the pink-regression). Only TRANSLUCENT one-offs → trace. A token with no resting
     # colour-usage still emits (role 'custom' → raw-name slug); "usage" only informs the ROLE, never
     # whether to emit.
     solid = []          # (name, Colour, first_offset)
@@ -184,7 +184,7 @@ def build_palette(root_tokens: dict, base_rules: list, facts: dict, trace: list)
                 break
         if slug is None:
             # Keep the client colour's OWN draft-token name as the slug (NEVER a custom- prefix or a
-            # dropped entry) so blocks that reference it by name resolve — the D318 pink regression
+            # dropped entry) so blocks that reference it by name resolve — the pink regression
             # was `surface-pink` → `custom-surface-pink` breaking every block using --…--surface-pink.
             slug = wp_kebab(a["primary_name"])  # a token named --blue500 keeps WordPress's own form, blue-500
             a["slug_reason"] = f"raw draft-token slug (usage role {a['role']} conf {a['conf']:.2f}, no baseline match)"

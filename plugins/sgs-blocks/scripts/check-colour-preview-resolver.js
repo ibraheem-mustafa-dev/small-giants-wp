@@ -3,7 +3,7 @@
  * check-colour-preview-resolver — the editor canvas must resolve a colour the
  * same way the server does.
  *
- * WHY THIS GATE EXISTS (D792, 2026-08-28)
+ * WHY THIS GATE EXISTS (2026-08-28)
  * ---------------------------------------
  * `colourVar()` in `src/utils/tokens.js` used to wrap its argument in
  * `var(--wp--preset--color--{slug})` UNCONDITIONALLY. Correct for a theme preset
@@ -72,7 +72,7 @@ function installCssSupportsShim() {
 const CASES = [
 	{ in: 'primary',            expect: 'var(--wp--preset--color--primary, currentColor)',      why: 'a palette colour must resolve to its preset custom property, with a currentColor fallback for an orphaned slug (2026-09-12)' },
 	{ in: 'text-inverse',       expect: 'var(--wp--preset--color--text-inverse, currentColor)', why: 'a hyphenated palette slug must still be slug-wrapped, with the same orphaned-slug fallback' },
-	{ in: '#00FF00',            expect: '#00FF00',                                why: 'a custom hex must pass through — wrapping it emits invalid CSS and the colour silently disappears (D792)' },
+	{ in: '#00FF00',            expect: '#00FF00',                                why: 'a custom hex must pass through — wrapping it emits invalid CSS and the colour silently disappears' },
 	{ in: '#0A5',               expect: '#0A5',                                   why: 'a 3-digit hex must pass through for the same reason' },
 	{ in: 'rgb(1, 2, 3)',       expect: 'rgb(1, 2, 3)',                           why: 'a functional colour must pass through' },
 	{ in: 'oklch(0.7 0.1 200)', expect: 'oklch(0.7 0.1 200)',                     why: 'a modern colour space must pass through' },
@@ -89,7 +89,7 @@ const CASES = [
 // WHY A SECOND CHECK EXISTS.
 // CHECK 1 above is a RUNTIME CONTRACT TEST on one function: it imports
 // `colourVar()` and asserts its outputs. That shape can only ever prove
-// `colourVar()` is correct — and `colourVar()` has been correct since D792.
+// `colourVar()` is correct — and `colourVar()` has been correct.
 //
 // It is structurally blind to the bug that actually recurred. On 2026-08-26
 // `resolveShadowPreviewComposed()` was found composing
@@ -99,7 +99,7 @@ const CASES = [
 // canvas while the frontend rendered it correctly (PHP's
 // `sgs_shadow_value_composed()` calls `sgs_colour_value()`). The function never
 // called `colourVar()` AT ALL, so a gate that only tests `colourVar()` could
-// not see it. Same bug class as D792, different function, four call sites.
+// not see it. Same bug class as an earlier change, different function, four call sites.
 //
 // The lesson generalises past this one function: the defect is not "the
 // resolver is wrong", it is "a value was composed WITHOUT the resolver". That

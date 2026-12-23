@@ -1,7 +1,6 @@
 <?php
 /**
  * Standalone runner for the two-bar burger (`burgerBarCount`, M-27 residue).
- * See `.claude/reports/2026-09-25-two-bar-burger-design.md`.
  *
  * Calls the REAL `sgs_nav_bar_menu_burger_toggle_markup()` and compares it
  * with the pre-change function read from git (commit 35e94bde1, the parent of

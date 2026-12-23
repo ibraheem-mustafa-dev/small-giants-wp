@@ -19,13 +19,13 @@ support correctly (reusing the same detector `survey-background-colour-support.p
 built and self-tested for the same audit) — otherwise turning the flag on would
 show a working-looking gradient control that silently does nothing, which is
 exactly the "declared but never verified" defect class this project keeps
-finding (spec-35-capability-routing-doctrine.md Part 6). A block that fails that
+finding. A block that fails that
 proof falls through to case 1's stricter equality check and the gate still
 applies normally.
 
 CASE 3 (added 2026-08-22, FR-38-12 shop-archive follow-on) — ``supports.interactivity``
 (or ``supports.interactivity.clientNavigation``) turned ON, and NOTHING else
-changed. Predicted by D702's own closing note when it fixed the identical shape
+changed. Predicted's own closing note when it fixed the identical shape
 for sgs/text: "the 73-block follow-on pass will hit this gate every time, so
 adding CASE 3 is the structural fix." The declaration is a claim to WordPress
 Core / WooCommerce's ProductCollection controller that this block's markup
@@ -162,7 +162,7 @@ def _interactivity_turned_on(head: dict, staged: dict) -> bool:
 def _render_is_honestly_static(block: str) -> bool:
     """True only when this block's OWN render.php and any *.js under its
     folder carry zero `data-wp-*` Interactivity API directives and never call
-    `wp_interactivity_*()` for their own instance — the honesty bar D702 set
+    `wp_interactivity_*()` for their own instance — the honesty bar set
     for sgs/text (composites may still pass interactivity attrs THROUGH on a
     caller's behalf via extra_attr_html; that's the caller's declaration, not
     this block's, so it does not disqualify this block)."""

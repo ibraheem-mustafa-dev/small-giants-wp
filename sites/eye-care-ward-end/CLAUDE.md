@@ -84,8 +84,6 @@ The draft is deliberately non-standardised (no SGS-BEM convention, technical con
 - **A recogniser decline is a result, not a bug.** Record what matched and what was declined, with reasons; the declines are the output.
 - **Anything designed that the theme cannot do is a roadmap item**, not a design error.
 
-Context: `.claude/plans/archive/2026-09-10-bem-recognition-and-template-detection-brainstorm.md` (Q1 section, re-read before running the pass).
-
 ## eye-care-test: finishing changes of 2026-11-23
 
 - The account pages' seven border widths that never showed are converted (three 1px borders now show).

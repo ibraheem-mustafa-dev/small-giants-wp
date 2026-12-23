@@ -91,7 +91,7 @@
    in-flow `height: 100%` child feeds its own height back into the parent that
    sizes it. One selector, three symptoms.
 
-   That exclusion list was the same self-defeating shape D784 removed from
+   That exclusion list was the same self-defeating shape an earlier change removed from
    `container/style.css`: each `:not(.x)` ADDS specificity, so every name added
    made the NEXT unlisted layer more certain to lose. At (0,0,0) it cannot
    recur — the canvas (`:55`, `position:absolute; z-index:0`) and the toggle

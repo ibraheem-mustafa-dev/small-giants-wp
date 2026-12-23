@@ -1,5 +1,5 @@
 /**
- * Live probe — Tier W surface-treatment effect (Spec 38 §1.2b, D479).
+ * Live probe — Tier W surface-treatment effect (Spec 38 §1.2b).
  *
  * WHY THIS EXISTS, AND WHAT IT REFUSES TO ACCEPT AS A PASS
  *

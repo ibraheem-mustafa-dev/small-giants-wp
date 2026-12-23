@@ -597,7 +597,7 @@ function sgs_colour_value( ?string $slug_or_value ): string {
 
 	// Raw CSS colour OR an already-formed CSS custom-property reference passes
 	// through untouched. The `var(` passthrough mirrors the sibling
-	// sgs_shadow_value() (D281): a cloned button carries the draft's faithful
+	// sgs_shadow_value(): a cloned button carries the draft's faithful
 	// `var(--border)` / `var(--primary)` in colourBorder etc.; without this the
 	// slug-sanitiser strips it to `var--border` and emits the malformed
 	// `var(--wp--preset--color--var--border)`, which resolves to currentColor
@@ -635,8 +635,7 @@ function sgs_colour_value( ?string $slug_or_value ): string {
 	// function is called for color/background-color/border-color/gradient-stops/fill
 	// alike, so the fallback must resolve correctly for all of them: currentColor
 	// always bottoms out at the element's own resolved `color`, which is itself
-	// guaranteed a real value via inheritance. See
-	// .claude/reports/2026-09-12-nav-menu-wave2-cluster5-architecture-solutions.md
+	// guaranteed a real value via inheritance.
 	// ("Orphaned palette slug renders silently blank").
 	return 'var(--wp--preset--color--' . $slug . ', currentColor)';
 }
@@ -702,7 +701,7 @@ function sgs_shadow_value( ?string $slug_or_value ): string {
 /**
  * Compose a shadow SHAPE (offset-x/offset-y/blur/spread + optional `inset`,
  * no embedded colour — `ShadowControl`'s stored value under the shadow
- * colour-architecture redesign, D621/D622) with a separate colour attribute
+ * colour-architecture redesign) with a separate colour attribute
  * into the final CSS `box-shadow` value.
  *
  * `$shape` may also be a bare theme shadow preset SLUG (self-contained —
@@ -760,7 +759,7 @@ function sgs_css_gradient_value( ?string $value ): string {
 	// The set holds `,` and `(`/`)`, so a comma-separated stack of gradients
 	// (several background layers in one value) matches as well: that is intended.
 	//
-	// `/` and `_` added 2026-08-16 (D643). Without `/`, CSS Color 4 slash syntax
+	// `/` and `_` added 2026-08-16. Without `/`, CSS Color 4 slash syntax
 	// (`rgb(0 0 0 / 50%)`, `hsl(210 50% 40% / .8)`) failed the match and the whole
 	// gradient was silently dropped to '' — no error, no log, the solid colour just
 	// painted instead. `_` admits custom-property names that carry an underscore.
@@ -783,12 +782,12 @@ function sgs_css_gradient_value( ?string $value ): string {
 
 /**
  * Resolve a colour attribute + its sibling gradient attribute to the correct
- * `background-*` CSS declaration — Builder 1 of the D636 universal gradient
+ * `background-*` CSS declaration — Builder 1 of the universal gradient
  * rollout (background-image mechanism).
  *
  * A non-empty, valid gradient ALWAYS wins over the flat colour — the same
  * resolution rule `GradientOverlayControl.js` already uses for the whole-block
- * overlay (D636), so the two mechanisms agree. `$gradient` is validated
+ * overlay, so the two mechanisms agree. `$gradient` is validated
  * through `sgs_css_gradient_value()`; `$colour` through `sgs_colour_value()`.
  *
  * Universal — any block emitting `background-color:<value>` from a flat
@@ -1007,7 +1006,7 @@ function sgs_custom_property_gradient_decls( string $var_name, string $flat, str
  *   `solid`    = `<base>` twice, `<base>Colour` once — NOT uniform, so it is
  *                defaulted and overridden, never derived from a second rule.
  * Deriving it would have named a non-existent attribute on one of the three,
- * and WP silently discards writes to undeclared attributes (D338).
+ * and WP silently discards writes to undeclared attributes.
  *
  * @param string $base Base attribute name, e.g. 'mediaOverlay'.
  * @param string $part One of 'gradient' | 'solid'.
@@ -1047,10 +1046,10 @@ function sgs_gradient_overlay_attr_map( string $base, ?string $solid = null ): a
 
 /**
  * Resolve an overlay LAYER's complete CSS declaration set — colour/gradient
- * paint plus its own opacity (D717, 2026-08-21) plus its own blend mode
+ * paint plus its own opacity (2026-08-21) plus its own blend mode
  * (D6/Step 8, 2026-08-22).
  *
- * BLEND MODE IS OWNED HERE FOR THE SAME REASON OPACITY IS (D718's lesson,
+ * BLEND MODE IS OWNED HERE FOR THE SAME REASON OPACITY IS (lesson,
  * applied on purpose rather than repeated): extracting a shared helper for
  * the VALUE while leaving a second overlay capability hand-rolled at each
  * call site is exactly how sgs/hero's overlay drifted from the wrapper's
@@ -1077,9 +1076,9 @@ function sgs_gradient_overlay_attr_map( string $base, ?string $solid = null ): a
  * capability — the hover/tier siblings, blend mode — is now a single edit
  * here rather than two edits that can disagree.
  *
- * SUPERSEDES D581's D5 (2026-08-11), which deleted `backgroundOverlayOpacity`
+ * SUPERSEDES an earlier change's D5 (2026-08-11), which deleted `backgroundOverlayOpacity`
  * on the reasoning that the colour picker's own alpha channel should be the
- * single transparency mechanism. D581 was RIGHT that one mechanism beats two
+ * single transparency mechanism. An earlier change was RIGHT that one mechanism beats two
  * — do not read this as a reversal of that principle. It was wrong about
  * WHICH mechanism, because alpha's side effect was not known when the call
  * was made: `DesignTokenPicker` stores a palette SLUG only on exact string
@@ -1148,7 +1147,7 @@ function sgs_overlay_decls( ?string $colour, ?string $gradient, $opacity = null,
 }
 
 /**
- * Resolve a text-colour attribute (flat colour OR gradient string, D636
+ * Resolve a text-colour attribute (flat colour OR gradient string
  * single-attribute storage) into a bare CSS declaration fragment — no
  * selector, no trailing `;`, matching the shape every block already pushes
  * onto its own `$decls[]`/`$text_decls[]` array (e.g.
@@ -1156,9 +1155,9 @@ function sgs_overlay_decls( ?string $colour, ?string $gradient, $opacity = null,
  * `heading/render.php`), so adopting gradient support is a one-line swap at
  * each call site rather than a restructure.
  *
- * D636 Task 1b "text" builder — the CSS mechanism for a gradient painted
+ * Task 1b "text" builder — the CSS mechanism for a gradient painted
  * through text glyphs is `background-clip: text` + `color: transparent`,
- * proven live first on `sgs/business-info`'s link-hover sweep (D643). A flat
+ * proven live first on `sgs/business-info`'s link-hover sweep. A flat
  * colour (the common case — most instances of a text-colour attribute are
  * never set to a gradient) emits a plain `color:` declaration, byte-identical
  * to every attribute's previous behaviour.
@@ -1315,7 +1314,7 @@ function sgs_text_colour_child_rules( string $root_sel, array $child_suffixes, s
  * Resolve which of a text-colour attribute's two SIBLING values should be
  * used — the flat colour attribute, or its `{attr}Gradient` sibling.
  *
- * D636 storage correction (coordinator, 2026-08-16): the rollout does NOT
+ * storage correction (coordinator, 2026-08-16): the rollout does NOT
  * share one attribute slot between a flat colour and a gradient. It mirrors
  * `sgs/container`'s existing, shipped `backgroundOverlayColour` /
  * `overlayGradient` precedent (`class-sgs-container-wrapper.php` ~397-403) —
@@ -1388,14 +1387,14 @@ function sgs_border_ring_geometry( $width ): array {
 }
 
 /**
- * Universal masked-`::before` gradient-border emitter (D636 border builder,
+ * Universal masked-`::before` gradient-border emitter (border builder,
  * 2026-08-16). `border-color` cannot legally hold a CSS gradient — the only
  * way to paint a gradient into a border-shaped ring that still respects
  * `border-radius` is a `background`, clipped to a ring via `mask` on a
- * `::before` pseudo-element. `border-image` is NEVER used for this (D636's
+ * `::before` pseudo-element. `border-image` is NEVER used for this (an earlier change's
  * own ban): it cannot respect `border-radius`, which this framework's blocks
  * rely on pervasively (the one documented exception is `sgs/separator`,
- * D643 — a 1D rule with no radius, kept on `border-image` deliberately).
+ * a 1D rule with no radius, kept on `border-image` deliberately).
  *
  * Deliberately a NO-OP (returns '') when `$normal_paint` is empty — a block
  * with no gradient set renders byte-identical CSS to before this helper

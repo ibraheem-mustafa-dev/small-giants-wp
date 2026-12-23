@@ -73,7 +73,7 @@ export const OVERLAY_BLEND_MODES = [
  * stores a complete, already-valid CSS gradient function (validated
  * server-side by `sgs_css_gradient_value()` on save/render), so the editor
  * preview can use it verbatim — only the FLAT colour can be a design-token
- * slug that needs `resolveColourToken()` against the live palette (D288).
+ * slug that needs `resolveColourToken()` against the live palette.
  *
  * @param {string} colour   Flat colour attribute value (slug or CSS colour).
  * @param {string} gradient Sibling gradient attribute value.
@@ -154,7 +154,7 @@ export function borderPaintPreview( colour, gradient, palette ) {
  * Resolve an OVERLAY layer (colour/gradient/opacity/blend-mode) to a
  * paintable canvas preview — mirrors `sgs_overlay_decls()` (helpers-tokens.php)
  * exactly, the single shared owner `class-sgs-container-wrapper.php` and
- * `sgs/hero`'s `.sgs-hero__overlay` both call server-side (D717/D718: "the
+ * `sgs/hero`'s `.sgs-hero__overlay` both call server-side ("the
  * EXISTENCE test IS the shared helper's return value" — colour/gradient/
  * opacity/blend-mode are ONE decision, not layered ad hoc). Resting state
  * only (P2-4b scope) — hover and responsive opacity tiers are deferred.

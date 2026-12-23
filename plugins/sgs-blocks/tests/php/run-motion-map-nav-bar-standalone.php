@@ -10,7 +10,7 @@
  *
  * What it proves:
  * - the U-5 measured mega panel (`fade-lift`, 340ms, no exit, the `drafts` curve, a 26ms step capped at 320ms, 460ms
- *   items; `.claude/reports/2026-09-24-u5-motion-design.md`) becomes a panel `open` entrance (opacity 0, -8px, scale
+ *   items) becomes a panel `open` entrance (opacity 0, -8px, scale
  *   0.99) with a 0ms close, item entrances on `subitem` and `mega-item` and stagger settings whose server-written delays
  *   are 0, 26 ... 312, 320, 320 in each panel, the old ladder's min(i x step, max);
  * - `rows` moves the mega item entrance to `mega-row`; a bar storing only a step still gets the default 180ms fade with

@@ -207,7 +207,7 @@
  * an unset attribute means this still fires and today's look is unchanged.
  * Duration: fast (150ms) per Group J spec.
  */
-/* Background lives on `::after` (D940 batch), not the element itself — frees
+/* Background lives on `::after` (batch), not the element itself — frees
    `color` for a future closeColourTextGradient sibling without a same-selector
    background clipping it away. `isolation: isolate` contains the `::after`
    layer's `z-index: -1` to this element alone. */

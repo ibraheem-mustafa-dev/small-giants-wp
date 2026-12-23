@@ -29,8 +29,7 @@ a longhand cannot go, and is refused.
 EDITOR. A block migrated to the box helper must not preview padding/margin through a 0-filling editor
 helper; a block migrated to the corner helper must not preview its border radius through one (the
 corner arm of editor_mismatches()).
-
-Plan: .claude/plans/2026-10-07-cr6-box-longhand-migration.md (U2). Method: .claude/skills/migration-method/SKILL.md.
+ (U2). Method: .claude/skills/migration-method/SKILL.md.
 
 Usage (from plugins/sgs-blocks):
     python scripts/migrate-box-longhands.py --survey            census to stdout

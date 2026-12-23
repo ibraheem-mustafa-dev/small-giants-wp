@@ -33,7 +33,7 @@
  * silently stops comparing like with like.
  *
  * `{"ref":0}` = resolve the menu by LOCATION at render time. Never bake a menu id
- * (D338 silent-coercion class).
+ * (silent-coercion class).
  */
 ?>
 <!-- wp:sgs/nav-drawer -->

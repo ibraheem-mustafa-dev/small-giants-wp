@@ -65,7 +65,7 @@ if ( ! in_array( $inherit_style, array( 'link', 'custom' ), true ) ) {
 }
 $label         = isset( $attributes['label'] ) ? $attributes['label'] : 'Click Here';
 
-// LINK contract (Spec 35 §2 / D609 row-opens-popover shape) — internal-link
+// LINK contract (Spec 35 §2 row-opens-popover shape) — internal-link
 // resolution. `linkId`/`linkKind` are written by the LinkControl popover
 // (`link-popover.js`) when an operator picks an internal page/post/term from
 // search results; `url` is the plain string a raw pasted URL uses, and is
@@ -220,8 +220,7 @@ $width_type_mob = null !== $width_type_obj['mobile'] ? sanitize_text_field( $wid
 // minHeight is a TIER OBJECT (Spec 35) holding one length string per device.
 $min_height_obj = sgs_responsive_normalise_object( $attributes['minHeight'] ?? null );
 
-// Box-object interface contract (.claude/plans/2026-07-09-box-object-interface-contract.md
-// §1): a CSS-length sanitiser for object-attr side/corner values — strips
+// Box-object interface contract: a CSS-length sanitiser for object-attr side/corner values — strips
 // everything except digits, dot, %, and unit letters so a value can never
 // break out of its declaration. Mirrors sgs/container's wrapper sanitiser.
 // CSS keyword sanitiser — for free-text attrs concatenated into raw CSS
@@ -264,7 +263,7 @@ $base_border_radius       = $radius_tiers['base'];
 $border_radius_tablet_obj = $radius_tiers['tablet'];
 $border_radius_mobile_obj = $radius_tiers['mobile'];
 
-// Typography (custom mode only) — D971/D972 full-replacement track: emitted
+// Typography (custom mode only) — full-replacement track: emitted
 // via the shared sgs_typography_css_rule() helper (root prefix '') rather
 // than hand-rolled here. See step 4 below for the actual call.
 
@@ -331,7 +330,7 @@ $colour_border_hover      = $colour_border_hover_by['desktop'];
 // The hover paint a gradient ring falls back to: the one colour, or the first side's.
 $colour_border_hover_desktop = sgs_border_value_tiers( $attributes['borderColourHover'] ?? null )['desktop'];
 $colour_border_hover_first   = is_array( $colour_border_hover_desktop ) ? sgs_colour_value( (string) reset( $colour_border_hover_desktop ) ) : $colour_border_hover;
-// D636 border-colour gradient siblings — resolved here, emitted as a masked
+// border-colour gradient siblings — resolved here, emitted as a masked
 // ::before border (sgs_border_gradient_css) further down; border-color cannot
 // legally hold a gradient itself, so these do NOT feed the --sgs-btn-border*
 // custom properties above.
@@ -394,7 +393,7 @@ $border_width_tab_val = sgs_box_object_shorthand( $border_width_tablet_obj );
 $border_width_mob_val = sgs_box_object_shorthand( $border_width_mobile_obj );
 $has_border_width_any = $has_border_width || null !== $border_width_tab_val || null !== $border_width_mob_val;
 
-// Box shadow — SHAPE-only string attrs (D621/D622 colour-architecture
+// Box shadow — SHAPE-only string attrs (colour-architecture
 // redesign); colour lives in the sibling boxShadowColour/boxShadowColourHover
 // attrs. sgs_shadow_decls() (Wave A1 ShadowControl redesign, 2026-09-07)
 // composes shape+colour for BOTH states into declaration arrays this file
@@ -586,7 +585,7 @@ if ( $icon_col_hov ) {
 $press_shared = sgs_button_press_shared( $inherit_style );
 
 // Typography — base + tablet + mobile on the SAME selector (Pattern A),
-// via the shared sgs_typography_css_rule() helper (D971/D972 full-replacement
+// via the shared sgs_typography_css_rule() helper (full-replacement
 // track; root prefix '' since this is a single-target block). Always
 // emitted — every button is attribute-driven, there is no separate
 // preset-locked mode any more.
@@ -862,7 +861,7 @@ if ( '' !== $sgs_focus_host_border ) {
 // 6. Build icon output.
 // ---------------------------------------------------------------------------
 
-// D636/D644 icon/SVG gradient siblings — non-empty wins over the flat
+// icon/SVG gradient siblings — non-empty wins over the flat
 // iconColour/iconColourHover above at paint time (helpers-svg-gradient.php).
 // Both states resolved together via sgs_icon_gradient_states_css()
 // (2026-09-06 close-out) — lucide-only icon, so source is hardcoded. Hover
@@ -1003,7 +1002,7 @@ $btn_class_str = implode( ' ', $btn_classes );
 // Whitelist to prevent arbitrary attribute-value injection.
 $safe_inherit_style = 'custom' === $inherit_style ? 'primary' : $inherit_style;
 
-// The <a>/<button> IS the block root (no intermediate wrapper div — D288): the
+// The <a>/<button> IS the block root (no intermediate wrapper div): the
 // button's own identity class + inline styles merge into the block-wrapper attrs
 // so the element is the DIRECT flex child of sgs/multi-button. This lets a column
 // flex `align-items:stretch` stretch the button itself (full-width mobile stack)
@@ -1015,7 +1014,7 @@ $merged_class  = trim( $btn_class_str . $full_modifier );
 // rules (step 4), never inline (Box-object interface contract (b)).
 $merged_style = trim( $btn_style_str );
 
-// D345 (Spec 32 FR-32-4 as amended 2026-07-18): the per-instance custom-property
+// (Spec 32 FR-32-4 as amended 2026-07-18): the per-instance custom-property
 // VALUES ($inline_styles — --sgs-btn-color/bg/border + hover variants + icon-gap)
 // emit as a scoped `.{uid}.sgs-button{…}` rule in the block's <style> (consolidated
 // by the CSS registry), NOT inline on the element. Inline `--var` is forbidden — it
@@ -1040,7 +1039,7 @@ foreach ( array( 'tablet', 'mobile' ) as $sgs_btn_border_tier ) {
 	}
 }
 
-// --- Border gradient (D636 border builder) — masked ::before, replaces the
+// --- Border gradient (border builder) — masked ::before, replaces the
 // flat --sgs-btn-border* custom-property scheme above when set (border-color
 // can never legally hold a gradient value). ---
 if ( $colour_border_gradient_by_device && ( '' !== $colour_border_gradient_tiers['tablet'] || '' !== $colour_border_gradient_tiers['mobile'] ) ) {
@@ -1076,7 +1075,7 @@ if ( $colour_border_gradient_by_device && ( '' !== $colour_border_gradient_tiers
 }
 
 // --- Text-colour gradient (colourTextGradient/colourTextHoverGradient) —
-// D636 sibling recipe: the gradient wins over the flat colourText/
+// sibling recipe: the gradient wins over the flat colourText/
 // colourTextHover when set+valid. UNLIKE every other gradient on this
 // block, text needs a precondition check first (CLAUDE.md "Real text
 // gradient" — plugins/sgs-blocks/CLAUDE.md): `.sgs-button`'s base rule +
@@ -1149,7 +1148,7 @@ if ( '' !== $text_gradient_value || '' !== $text_gradient_hover_value ) {
 			$scoped_css_parts[] = sgs_hover_state_rules( $btn_sel, $text_gradient_hover_decl . ';', ':focus-visible' );
 		}
 		// Hover-state fallback — same touch-safe wrapping as sgs/heading's own
-		// hover-gradient fallback (D636 precedent): the guarded :hover branch
+		// hover-gradient fallback (precedent): the guarded :hover branch
 		// goes through sgs_hover_media_wrap() + SGS_HOVER_NOT_TOUCH (the
 		// @supports rule can't be injected into by sgs_hover_guarded_rule()
 		// itself, since it isn't a plain selector/decl pair), and the
@@ -1180,7 +1179,7 @@ $wrapper_attr = get_block_wrapper_attributes(
 	array_merge(
 		array(
 			'id'          => $uid,
-			// D303: $uid is ALSO a class so the class-scoped per-instance rules
+			// $uid is ALSO a class so the class-scoped per-instance rules
 			// (`.{$uid}.sgs-button` = 0,2,0, never `#uid`) match this element and can be
 			// overridden by the appended sgsCustomCss residual by source order.
 			'class'       => trim( $merged_class . ' ' . $uid . ' ' . $sgs_btn_shared_class ),

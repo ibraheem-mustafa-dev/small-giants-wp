@@ -9,7 +9,7 @@ METHOD: copy the detector to a temp file, inject a break into its core matcher,
 run its --self-test, and require it to FAIL. If the broken copy still passes, the
 self-test is not testing the thing it claims to test.
 
-⛔ Operates on a COPY. Never mutates a repo file as a fixture — D659 records an
+⛔ Operates on a COPY. Never mutates a repo file as a fixture — an earlier change records an
 agent doing exactly that and the defect shipping.
 
 Usage: python scripts/prove-selftest-can-fail.py <script.py|script.js> <find> <replace>

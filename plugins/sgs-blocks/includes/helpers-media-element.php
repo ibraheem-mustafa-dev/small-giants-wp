@@ -13,7 +13,7 @@
  * register as the fourth name-keyed family.
  *
  * ⛔ ZERO RENAMES. WordPress silently discards an attribute a block no longer
- * declares (D338), so a rename is a stored-`post_content` migration in which the
+ * declares, so a rename is a stored-`post_content` migration in which the
  * client's image vanishes with every gate green. These helpers DERIVE the names
  * a surface already stores; they never propose new ones.
  *

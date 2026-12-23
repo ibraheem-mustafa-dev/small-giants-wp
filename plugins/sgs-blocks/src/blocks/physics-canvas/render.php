@@ -2,13 +2,13 @@
 /**
  * Server-side render for the SGS Physics Canvas block.
  *
- * Spec 38 FR-38-27 / D447. DECORATIVE-ONLY: nothing operable or must-read may
+ * Spec 38 FR-38-27. DECORATIVE-ONLY: nothing operable or must-read may
  * ever be placed inside (enforced editor-side via edit.js's restricted
  * `allowedBlocks`) — a thrown object has no discrete single-pointer
  * alternative, so WCAG 2.5.7 is dissolved by construction rather than
  * answered. The whole arena is `aria-hidden`, matching that constraint.
  *
- * Composite wrapper rule (D152): delegates wrapper assembly to
+ * Composite wrapper rule: delegates wrapper assembly to
  * SGS_Container_Wrapper::render() exactly as sgs/container does, so this
  * block never diverges from the shared padding/max-width/contentWidth/gap/
  * background capability set.
@@ -116,7 +116,7 @@ $sgs_ps_wrapper_opts = array(
 // false. A guard that cannot fail reads like a condition and is not one.
 $sgs_ps_wrapper_opts['extra_classes'] = $sgs_ps_supports_classes;
 
-// Migrated to SGS_Container_Wrapper::resolve_kind() 2026-08-16 (D626/D633
+// Migrated to SGS_Container_Wrapper::resolve_kind() 2026-08-16 (an earlier change
 // step 6, Phase B, second pass) after 2113eeb6 fixed the helper. An earlier
 // version of resolve_kind() narrowed this block's kind from 'section' to
 // 'content' (its enabledExtensions is ['background'] only — no

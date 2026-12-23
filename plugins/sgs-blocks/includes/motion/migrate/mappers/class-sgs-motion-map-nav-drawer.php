@@ -1,7 +1,7 @@
 <?php
 /**
  * The `nav-drawer` migration mapper (Spec 38A §13.1, §13.2, FR-38A-51; build unit M4.5): the U-5 drawer motion
- * attributes (`.claude/reports/2026-09-24-u5-motion-design.md`) to Entrance layers with the `open` trigger.
+ * attributes to Entrance layers with the `open` trigger.
  *
  * A group mapper, because the old item stagger belonged to the drawer's children: the drawer stored the step and the
  * browser worked out each child's delay from its position. `map_groups()` runs over a post's whole tree first and, for

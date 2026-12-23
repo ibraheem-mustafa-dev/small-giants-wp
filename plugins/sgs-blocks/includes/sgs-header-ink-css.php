@@ -1,7 +1,7 @@
 <?php
 /**
  * Section-adaptive header ink — the single writer for sgs/site-header's
- * `sectionInk` (Wave 3C U-13 §4.1/§4.2, `.claude/reports/2026-09-26-u13-header-ink-design.md`).
+ * `sectionInk` (Wave 3C U-13 §4.1/§4.2).
  *
  * `sectionInk` is a per-tier enum (`off` | `adapt` | `blend`):
  *   - `off`   paints nothing (today's behaviour).

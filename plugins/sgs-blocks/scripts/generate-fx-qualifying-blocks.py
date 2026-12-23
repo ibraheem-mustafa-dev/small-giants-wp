@@ -597,7 +597,7 @@ def _block_provisions(
     ):
         provisions.add("surface")
 
-    # 'image' — the surface-treatment effect's target (Tier W, D479/D555 build).
+    # 'image' — the surface-treatment effect's target (Tier W, build).
     # The signal for "this block has a real image to shade" is the structural
     # fact `_raster_image_blocks()` reads out of the block's own source, never
     # a hardcoded block-name roster (FP-1).

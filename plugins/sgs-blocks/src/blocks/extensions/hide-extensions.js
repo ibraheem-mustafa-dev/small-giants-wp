@@ -37,7 +37,7 @@ export function isExtensionHidden( nameOrSettings, slug ) {
 }
 
 /**
- * Opt-in test for allowlisted extensions (D551). A block must explicitly
+ * Opt-in test for allowlisted extensions. A block must explicitly
  * list the slug in `supports.sgs.enabledExtensions` to receive that
  * extension's attributes/controls — the inverse default of
  * `isExtensionHidden` above.

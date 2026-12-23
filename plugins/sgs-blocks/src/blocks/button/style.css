@@ -11,7 +11,7 @@
  * never express it). No client brand value or property declaration is inlined —
  * only `--sgs-btn-*` VALUES (Spec 32 FR-32-2/3/4).
  *
- * GROUP DEFAULTS (D638 §4, 2026-08-16) — `sgs/multi-button` may set a
+ * GROUP DEFAULTS (2026-08-16) — `sgs/multi-button` may set a
  * `--sgs-mb-btn-<prop>-default` custom property on its own wrapper element (a
  * `sgs/button` never sets these itself). CSS custom properties inherit
  * through the DOM, so an unset `--sgs-btn-*` on a child button falls through
@@ -60,7 +60,7 @@
 	   all — seen on the same "Find out more"
 	   button, whose draft has no border-radius yet which computed 10px. The
 	   group-default var tier is retained (it is a real operator mechanism,
-	   D638 §4); only the literal is gone, so absence now renders as absence.
+	   An earlier change §4); only the literal is gone, so absence now renders as absence.
 	   The framework's designed rounded look moves to the preset rules below,
 	   exactly as the border reservation did. */
 	border-top-left-radius: var(--sgs-mb-btn-radius-top-left, 0);
@@ -87,7 +87,7 @@
 
 	/* Colour — consumed from the --sgs-btn-* vars a preset class sets (or a
 	   per-instance inline override sets). Neutral fallbacks keep a preset-less
-	   ("custom") button legible. A group default (sgs/multi-button, D638 §4)
+	   ("custom") button legible. A group default (sgs/multi-button)
 	   sits BETWEEN the two — reached only when neither a preset nor a
 	   per-instance override has set --sgs-btn-*. */
 	color: var(--sgs-btn-color, var(--sgs-mb-btn-color-default, var(--wp--preset--color--text)));
@@ -289,7 +289,7 @@
 	--sgs-btn-rotate-hover: ;
 }
 
-/* Width modifiers (D288 — the button IS the block root now, no wrapper div).
+/* Width modifiers (the button IS the block root now, no wrapper div).
  * flex:0 0 auto (no grow, no shrink, basis from width) is required in addition
  * to width:100% because a flex ITEM is shrunk below its width by the browser
  * default flex-shrink:1 — this happens when the button is a child of a flex row

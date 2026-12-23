@@ -77,7 +77,7 @@ const HP_URL =
  */
 /*
  * ⛔ FIXTURE REBUILT 2026-08-27 — page 2114 is GONE, and restoring it was unsafe.
- * `decisions.md` D730 records both trashed fixtures (2023 and 2114) as carrying
+ * records both trashed fixtures (2023 and 2114) as carrying
  * PRE-migration authoring: `minHeight` became a TIER OBJECT on 2026-08-11, so a
  * flat string is silently coerced to `{}` and every spacer collapses. Restoring
  * one yields a silently-broken page that still LOOKS like a fixture — which is
@@ -213,7 +213,7 @@ async function findActivePinScrollY( page, hostSelector ) {
  * Scroll to `y` and poll until `window.scrollY` genuinely settles, rather
  * than trusting a fixed wait.
  *
- * ADDED 2026-08-01 (D451/D453 verification session) — the two call sites
+ * ADDED 2026-08-01 (verification session) — the two call sites
  * that jump-scroll to `activation.scrollY` before starting a Tab walk both
  * used `window.scrollTo(0, y)` followed by a FIXED `waitForTimeout(300)`.
  * This file's own header docblock already documents that this site's
@@ -225,7 +225,7 @@ async function findActivePinScrollY( page, hostSelector ) {
  * which caused a genuinely-working `focusin`→`progress(1)` fix to be
  * OVERRIDDEN moments later by ScrollTrigger's own scrub-smoothing render
  * (still reacting to the tail of the smooth-scroll as a real user scroll)
- * — a false FAIL on the D453 fix caused by this probe's own timing, not the
+ * — a false FAIL on the fix caused by this probe's own timing, not the
  * fix. Re-run with this settle in place showed the SAME fix holding at
  * opacity 1 indefinitely. This is a probe-reliability fix, not a change to
  * what is asserted.
@@ -255,7 +255,7 @@ async function settledScrollTo( page, y ) {
 /**
  * Read the LIVE pin-scrub timeline's progress off the deployed page.
  *
- * WHY THIS EXISTS (added 2026-08-01, D453 follow-up). Without it the probe
+ * WHY THIS EXISTS (added 2026-08-01, follow-up). Without it the probe
  * cannot tell two very different things apart when it finds a focused control
  * that is dim:
  *
@@ -317,7 +317,7 @@ async function reachPinTimeline( page ) {
  * The focused element's EFFECTIVE opacity: its own computed value multiplied
  * up the ancestor chain as far as the pinned root (inclusive).
  *
- * ⚠ This is the only honest measure, and the reason the original D453 defect
+ * ⚠ This is the only honest measure, and the reason the original defect
  * hid for so long. CSS `opacity` is a rendering effect applied to an
  * ancestor's whole box — it is NOT an inherited computed value — so a control
  * sitting inside an `opacity: 0` participant reports its OWN opacity as "1"
@@ -458,7 +458,7 @@ async function tabWalk( page, hostSelector, steps, opts = {} ) {
 			lastY = y;
 		}
 		/*
-		 * SETTLE THE FOCUS-TRIGGERED OPACITY RAMP TOO (D453 verification
+		 * SETTLE THE FOCUS-TRIGGERED OPACITY RAMP TOO (verification
 		 * session, 2026-08-01) — same "don't sample mid-flight" principle as
 		 * the scrollY loop above, extended to a SECOND transient this file
 		 * did not previously know about. `fx-pin-scrub.js`'s `focusin`
@@ -775,7 +775,7 @@ async function runPinScrubRealFocus( browser, reducedMotion ) {
  * STEP 22b — THE FAILING CASE: focus landing INSIDE the scrub window.
  *
  * WHY A SEPARATE RUN FROM `runPinScrubRealFocus()`. That function settles the
- * scroll before walking Tab, which is the case the D453 one-shot fix already
+ * scroll before walking Tab, which is the case the one-shot fix already
  * survived. The case it LOSES is the opposite one, and it is the framework's
  * default configuration rather than an exotic edge: `resolveScrub()` returns
  * the NUMBER 1 whenever a block sets no `data-sgs-fx-scrub`, and a numeric
@@ -1190,7 +1190,7 @@ const realFocusIssues = [];
 			 * ATTRIBUTE IT BEFORE FAILING THE PIN FOR IT. A dim focused
 			 * control has two possible causes and they need opposite
 			 * responses. If the pin's timeline has NOT finished, the pin is
-			 * the cause and this is the D453 defect. If the timeline reads
+			 * the cause and this is the defect. If the timeline reads
 			 * progress 1 AND no ancestor is hiding anything, nothing the pin
 			 * drives is holding this element down — it is dim from its own
 			 * authored CSS, which is a real a11y finding but not

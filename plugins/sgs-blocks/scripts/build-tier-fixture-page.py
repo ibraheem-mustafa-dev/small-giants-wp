@@ -15,7 +15,7 @@ So: one page, every migrated block on it, captured once. This script builds that
 page. `capture-tier-fixture.py` measures it; `make-visual-diff-reports.py` turns
 the measurements into per-block reports.
 
-MULTI-PROPERTY BATCH MODE (D572, 2026-08-11) — `--property` now accepts a
+MULTI-PROPERTY BATCH MODE (2026-08-11) — `--property` now accepts a
 comma-separated list (e.g. `--property fontSize,letterSpacing,lineHeight`). A
 block carrying SEVERAL of the listed properties (e.g. sgs/button, which has 6)
 still gets exactly ONE default instance and ONE probe instance — not one pair
@@ -27,7 +27,7 @@ property across 30 blocks with our setup?" — no, not once verification is
 batched too; this is the batching. The manifest's per-block entries now carry
 a `properties` LIST, not a single `property` string — `capture-tier-fixture.py`
 and `make-visual-diff-reports.py` were extended alongside this to measure and
-report on that whole list per block, in the SAME commit (D571's own rule: keep
+report on that whole list per block, in the SAME commit (own rule: keep
 the classifier/fixer/report generator in lockstep or they drift apart).
 
 ⛔ post_content is written via REST with an application password — the sanctioned
@@ -80,7 +80,7 @@ SECRETS = REPO / '.claude' / 'secrets' / 'sandybrown.env'
 # px (Bean-ruled 2026-08-10) and relying on that here would test the unit rule
 # rather than the tier rule.
 #
-# ⚠ This is the LENGTH-shaped probe only (D577, 2026-08-11). It is correct for
+# ⚠ This is the LENGTH-shaped probe only (2026-08-11). It is correct for
 # any property whose value IS a CSS length string ('64px') — the majority of
 # migrated properties (fontSize, gap, minHeight...). It is MEANINGLESS for a
 # keyword (alignItems: 'center'), an integer with no unit (order, splitContentOrder
@@ -190,7 +190,7 @@ def _keyword_pool_per_tier(edit_js: str, prop: str) -> dict[str, list[str]] | No
 
     Returns None when none of the three shapes can be found — the caller
     refuses to probe that property on that block rather than emit a keyword
-    of unknown legality (D573 doctrine).
+    of unknown legality (doctrine).
     """
     m = re.search(r'value=\{\s*' + re.escape(prop) + r'\s*\}', edit_js)
     if not m:
@@ -393,11 +393,11 @@ def _derive_probe_tiers_uncached(blk: dict, prop: str) -> tuple[dict | None, str
 
     Returns `(tiers, reason)`. `tiers` is None when refused — the caller must
     leave that property UNSET in the probe variant rather than emit a value of
-    unknown/wrong shape (D573: an invalid probe looks like evidence and proves
+    unknown/wrong shape (an invalid probe looks like evidence and proves
     nothing). `reason` is always a human sentence, used for both the console
     output and the manifest, per rule 4 (no skipping without a stated reason).
 
-    ⚠ MANIFEST/CONSUMER LIMITATION (D577, flagged not silently absorbed): the
+    ⚠ MANIFEST/CONSUMER LIMITATION (flagged not silently absorbed): the
     manifest's top-level `probe_tiers` field and `make-visual-diff-reports.py`'s
     `tier_binds()` both assume ONE flat {desktop,tablet,mobile} value set
     applies to EVERY property in a batch — `tier_binds()` never indexes by
@@ -516,7 +516,7 @@ def supports_anchor(meta: dict) -> bool:
 # ⛔ The minimum is NOT invented here. Every block already declares it, in its
 # own block.json, as `example.attributes` — the author's canonical "this is what
 # this block looks like" set, the one WordPress renders in the inserter preview.
-# It is read from there (D573's rule, Bean's correction: the mapping is in the
+# It is read from there (rule, Bean's correction: the mapping is in the
 # source files; do not design a scheme around what the code already declares).
 # A hand-written roster in this file would rot at the next block change; this
 # cannot.
@@ -541,13 +541,13 @@ EXTRA_MINIMUMS = {
         # floating, the block WOULD render and the selector WOULD match, and
         # the reading would be taken off an element the property does not
         # style: clean-looking evidence that measures nothing, which is the
-        # precise failure D573 exists to stop. `floating` is also
+        # precise failure exists to stop. `floating` is also
         # `position:fixed` (style.css:93-94), so it leaves the anchored
         # container's layout box and both variants stack on screen. `inline`
         # is one of the block's own three options (edit.js:22-26).
         'variant': 'inline',
     },
-    # D577 (Task 2) — each entry below cites the render.php line(s) its
+    # (Task 2) — each entry below cites the render.php line(s) its
     # supplement satisfies, per the file's own rule (line 151-152 above).
     # None of these attributes is under test by any current migration
     # property, so filter (b) never touches them.
@@ -640,7 +640,7 @@ def render_minimums(blk: dict, props: list[str]) -> dict:
     (a) NOT DECLARED — WordPress drops an undeclared attribute from the EDITOR
         schema (uneditable, invisible in the inspector), but PHP does NOT drop
         it before render.php runs — no error, no warning, no failing build
-        (D338, which found 45 live in shipped patterns; several were still
+        (which found 45 live in shipped patterns; several were still
         painting the frontend, so "not declared" is NOT proof of "dead at
         render"). Excluded from this fixture regardless, because it also
         trips the deploy's stored-content audit — the exclusion is about
@@ -694,7 +694,7 @@ def apply_image(blk: dict, attrs: dict, props: list[str], image: dict | None) ->
                      ('imageHeight', image.get('height'))):
         if val and key in blk['attrs'] and key not in props:
             attrs[key] = val
-    # Repeater-shaped image slots (D577 Task 2) — same "point at ONE real
+    # Repeater-shaped image slots (Task 2) — same "point at ONE real
     # canary image" contract as the flat IMAGE_SLOTS above, applied INSIDE an
     # array attribute's own entry rather than at the top level.
     for attr_name, idx, media_key in REPEATER_IMAGE_SLOTS.get(blk['name'], []):
@@ -809,8 +809,8 @@ def layout_value(attrs: dict) -> str | None:
 def _numeric_unit_companion(blk: dict, prop: str, tiers: dict, props: list[str]) -> str | None:
     """The sibling `{prop}Unit` attr to PIN to 'px' alongside a bare-number
     probe value — the sibling `{prop}Unit`'s own block.json-declared default
-    is the unit a bare number resolves against, and D578 (live measurement,
-    2026-08-11, reported after this file's D577 pass shipped) proved it is
+    is the unit a bare number resolves against, and an earlier change (live measurement,
+    2026-08-11, reported after this file's pass shipped) proved it is
     NOT always 'px': text/heading/button all declare `letterSpacingUnit`/
     `lineHeightUnit` default `'em'`. An untouched sibling silently turned a
     bare `64` into `64em`, which the browser resolves AGAINST FONT-SIZE —
@@ -877,7 +877,7 @@ def block_markup(blk: dict, props: list[str], variant: str, inner: str = '',
     # the explicit empty-list check keeps the host path legible.
     if variant == 'probe' and props:
         for prop in props:
-            # TYPE-CORRECT per property (D577) — see `derive_probe_tiers()`.
+            # TYPE-CORRECT per property — see `derive_probe_tiers()`.
             # A REFUSED property is left UNSET here (never written as a value
             # of unknown shape); `build_content()` reads the same memoised
             # decision afterwards to narrow that block's probe-row `properties`
@@ -885,14 +885,14 @@ def block_markup(blk: dict, props: list[str], variant: str, inner: str = '',
             tiers, _reason = derive_probe_tiers(blk, prop)
             if tiers is not None:
                 attrs[prop] = tiers
-                # D578 — see `_numeric_unit_companion()`. Written in the SAME
+                # see `_numeric_unit_companion()`. Written in the SAME
                 # ordering pass as the probe value it accompanies, never
                 # before it, so it cannot itself be the thing scaffolding
                 # later overwrites.
                 companion = _numeric_unit_companion(blk, prop, tiers, props)
                 if companion:
                     attrs[companion] = 'px'
-                # D578 — see `_numeric_unit_companion()`. Written in the SAME
+                # see `_numeric_unit_companion()`. Written in the SAME
                 # ordering pass as the probe value it accompanies, never
                 # before it, so it cannot itself be the thing scaffolding
                 # later overwrites.
@@ -938,7 +938,7 @@ def children_markup(child_name: str, count: int = 2) -> str:
         if child_name == GENERIC_CHILD:
             # ⚠ The attribute is `text`, NOT `content`. An earlier version wrote
             # `content` — which sgs/text does not declare, so WordPress would
-            # have discarded it (D338). The deploy's stored-content audit caught
+            # have discarded it. The deploy's stored-content audit caught
             # it as 56 HIGH findings before it reached anything. Check the
             # block's own attribute names; do not assume the obvious one.
             out.append(f'<!-- wp:{child_name} {{"text":"Fixture child {i + 1}"}} /-->')
@@ -981,7 +981,7 @@ def selector_for(blk: dict, parent: dict | None, variant: str) -> tuple[str, str
 def _probe_manifest_fields(blk: dict, props: list[str],
                            variant: str) -> tuple[list[str], dict, dict]:
     """For the PROBE row only: split `props` into what actually got a
-    type-correct probe value vs what was REFUSED (D577), reading the exact
+    type-correct probe value vs what was REFUSED, reading the exact
     same memoised `derive_probe_tiers()` decision `block_markup()` already
     wrote the payload from — never a second, possibly-drifted guess.
 
@@ -1161,7 +1161,7 @@ def resolve_canary_image(env: dict) -> dict:
     `via.placeholder.com` — a service that no longer exists. Such a block still
     EMITS, so the selector matches and a measurement is dutifully recorded; but
     every screenshot shows a broken image and the box collapses. That is the
-    same failure shape as the blank readings D573 was about: evidence that looks
+    same failure shape as the blank readings an earlier change was about: evidence that looks
     clean and describes nothing. Better to stop and say why.
     """
     items = rest(env, 'media?media_type=image&per_page=1&orderby=id&order=asc')
@@ -1180,7 +1180,7 @@ def resolve_canary_image(env: dict) -> dict:
 # named individually, and cited. ⚠ Asserting that a block "received some
 # attributes" would pass while writing the wrong ones: `sgs/text` given
 # `content` instead of `text` looks populated and renders nothing, which is the
-# exact mistake already recorded in `children_markup()` below. D573's lesson is
+# exact mistake already recorded in `children_markup()` below. Lesson is
 # that a weak assertion converts "untested" into "tested and green", so every
 # entry here names the real key.
 SELFTEST_REQUIRED = {
@@ -1238,7 +1238,7 @@ def self_test() -> int:
         for key in keys:
             ok(f'{name}: sets {key}', bool(got.get(key)))
 
-    # 9. sgs/text takes `text`, NOT `content` — the recorded D338 mistake.
+    # 9. sgs/text takes `text`, NOT `content` — the recorded mistake.
     text_attrs = attrs_for('sgs/text')
     ok('sgs/text: does NOT set `content`', 'content' not in text_attrs)
 
@@ -1344,7 +1344,7 @@ def self_test() -> int:
     hostless = {'name': 'sgs/hostless', 'attrs': {'a': {'type': 'string'}}}
     ok('a record with no example yields no minimums', render_minimums(hostless, []) == {})
 
-    # ── D577 (Task 1): probe values must be TYPE-CORRECT for their property ──
+    # ── (Task 1): probe values must be TYPE-CORRECT for their property ──
     # `real_blocks` reads the ACTUAL on-disk blocks so these assertions prove
     # the derivation against real block.json + edit.js, not an invented
     # fixture — the same standard `SELFTEST_REQUIRED` above holds for
@@ -1471,8 +1471,8 @@ def self_test() -> int:
                '(else the mobile CSS rule is suppressed as redundant)',
                fw_tiers['tablet'] != fw_tiers['mobile'])
 
-    # ── D577 (Task 2): the measured CHILD ELEMENT must exist ──────────────────
-    # Each asserts the SPECIFIC attribute render.php actually reads (D573's
+    # ── (Task 2): the measured CHILD ELEMENT must exist ──────────────────
+    # Each asserts the SPECIFIC attribute render.php actually reads (an earlier change's
     # rule — a weak "received something" assertion would pass while writing
     # the wrong key), not merely that render_minimums() "did something".
 
@@ -1532,7 +1532,7 @@ def self_test() -> int:
            'empty EXTRA_MINIMUMS placeholder',
            bool(logos) and (logos[0].get('media') or {}).get('url') == SELFTEST_IMAGE['url'])
 
-    # ── D578: a bare-number probe's UNIT SIBLING must be pinned to 'px' ────────
+    # ── a bare-number probe's UNIT SIBLING must be pinned to 'px' ────────
     # Proven live (coordinator report, 2026-08-11): text/heading/button declare
     # `letterSpacingUnit`/`lineHeightUnit` default 'em', so an untouched sibling
     # silently turned a bare `64` into `64em` — measured `32em x 32px font =
@@ -1546,7 +1546,7 @@ def self_test() -> int:
         ok('text: letterSpacing probe is a bare number (unit supplied separately)',
            all(_is_number(v) for v in text_probe.get('letterSpacing', {}).values()))
         ok("text: letterSpacingUnit is PINNED to 'px', not left at its own "
-           "block.json default ('em') — this is the D578 fix",
+           "block.json default ('em') — this is the fix",
            text_probe.get('letterSpacingUnit') == 'px')
         ok("text: lineHeightUnit is PINNED to 'px' likewise",
            text_probe.get('lineHeightUnit') == 'px')
@@ -1555,7 +1555,7 @@ def self_test() -> int:
     #        independently under test this run. No real block hits this
     #        branch today, so it is exercised on a synthetic fixture — otherwise this half
     #        of `_numeric_unit_companion()`'s guard is unreachable by any
-    #        assertion and untested by construction, the D573 trap.
+    #        assertion and untested by construction, the trap.
     fake_len = {'dir': 'fakelen', 'attrs': {'gap': {'type': 'object', 'default': {}},
                                             'gapUnit': {'type': 'string', 'default': 'em'}}}
     fake_tiers = {'desktop': 64, 'tablet': 32, 'mobile': 8}
@@ -1639,7 +1639,7 @@ def main() -> int:
         print(f'SKIPPED ({len(skipped)}) — reported, not dropped:')
         for m in skipped:
             print(f"  - {m['name']}: {m['skipped']}")
-    # D577 — a REFUSED probe (Task 1: type-correct probe values) is reported
+    # a REFUSED probe (Task 1: type-correct probe values) is reported
     # exactly like a SKIPPED block above: named, with a reason, never silently
     # dropped (rule 4). This only ever affects the PROBE variant's `properties`
     # list — the default variant still measures every migrated property.

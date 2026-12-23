@@ -2,7 +2,6 @@
 """
 derive-dark-palette.py — automatic dark palette derivation (U-12 §D).
 
-Design: .claude/reports/2026-09-26-u12-furniture-design.md §D.1-D.3.
 
 Runs inside `push-theme-snapshot.py::prepare_deploy_snapshot` so every deploy path
 (this script's own push AND `build-deploy.py`, which reuses `deploy_theme_json_bytes`)

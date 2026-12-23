@@ -224,11 +224,11 @@ function coreSupportedAttrs( supports ) {
 // (`base + 'Colour'`) rather than writing them out as literal strings this
 // static scanner can read.
 //
-// MEASURED (D810, 2026-08-26): adopting `gradientOverlayAttrKeys()` on
+// MEASURED (2026-08-26): adopting `gradientOverlayAttrKeys()` on
 // sgs/hero took this rule from 82 -> 84 flagged, the two new findings being
 // `splitMediaOverlayGradient` and `mediaBackgroundGradient` — exactly the derived
 // keys, both real client-reachable controls the rule could no longer see.
-// Bean-approved fix (D810's own close-out): teach the rule to expand these
+// Bean-approved fix (own close-out): teach the rule to expand these
 // three call sites rather than leave adoption of a name helper permanently
 // blind to it.
 //
@@ -245,7 +245,7 @@ function coreSupportedAttrs( supports ) {
 // positive there, never a false negative — this rule's own doctrine.
 //
 // `solid` is DELIBERATELY NOT derived for gradientOverlayAttrKeys() — see
-// GradientOverlayControl.js:100-103 and D810: `solid` is `<base>` twice in
+// GradientOverlayControl.js:100-103 and `solid` is `<base>` twice in
 // some overlay families and `<base>Colour` once in others, not a uniform
 // derivation, so every call site is required to write it out literally
 // (`attrNames.solid` or the `{ solid: '...' }` override) and this rule keeps
@@ -1130,7 +1130,7 @@ module.exports = {
 			// can never be changed. If this stops flagging, the exemption has
 			// widened to "any variations.js mentioning the attribute".
 			'variation-inserter-only-still-flags',
-			// OVERMATCH GUARDS for helperDerivedAttrs() (D810 fix). Each call
+			// OVERMATCH GUARDS for helperDerivedAttrs() (fix). Each call
 			// passes a VARIABLE, not a literal string, as the base/prefix
 			// argument, so the derivation formula is genuinely unknown to this
 			// static scanner and the declared attribute must still flag. If the
@@ -1167,12 +1167,12 @@ module.exports = {
 			// KIND_PANELS rather than rendering them as JSX tags, so a tag-only
 			// recursion dead-ends and reports a false defect. 139 of 211 live findings.
 			'control-via-dispatcher-table',
-			// NEGATIVE CONTROLS for helperDerivedAttrs() (D810 fix). Each
+			// NEGATIVE CONTROLS for helperDerivedAttrs() (fix). Each
 			// derived key never appears literally anywhere in its fixture --
 			// it exists only as the value shadowAttrKeys()/
 			// gradientOverlayAttrKeys()/typographyAttrKeys() compute at call
 			// time from the call site's own literal argument. This is the
-			// exact shape that blinded the rule on sgs/hero (D810:
+			// exact shape that blinded the rule on sgs/hero (
 			// splitMediaOverlayGradient / mediaBackgroundGradient, 82 -> 84).
 			'shadow-helper-derived',
 			'gradient-helper-derived',

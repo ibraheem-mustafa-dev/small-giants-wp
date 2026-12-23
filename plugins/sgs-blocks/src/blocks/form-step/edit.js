@@ -45,7 +45,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			? attributes.backgroundColour
 			: '';
 
-	// D288/D636 pattern (mirrors sgs/container): render.php applies textColour/
+	// pattern (mirrors sgs/container): render.php applies textColour/
 	// textColourGradient to $sgs_fs_sel — the block's own root `wrapper` element
 	// (block.json attrMap css:color/css:background-image) — so the preview
 	// belongs on blockProps.style.

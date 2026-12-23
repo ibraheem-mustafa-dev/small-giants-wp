@@ -665,7 +665,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 				{ /* The shared Spacing panel (Padding, Margin) plus the space between
 				   menu items, which is spacing too. No Max width: this block is
 				   ALWAYS a child (of a site-header-row or of sgs/nav-drawer) and
-				   the parent owns width (D540). */ }
+				   the parent owns width. */ }
 				<ResponsiveBoxControls
 					attributes={ attributes }
 					setAttributes={ setAttributes }

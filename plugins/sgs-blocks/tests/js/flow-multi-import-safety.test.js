@@ -1,6 +1,5 @@
 /**
- * The buy box "Pick a set" mode imports parseLimits, canAddAnswer and meetsLeast from flow-multi.js
- * (.claude/plans/2026-11-03-buybox-configurator.md section 8). Importing must be side-effect free and
+ * The buy box "Pick a set" mode imports parseLimits, canAddAnswer and meetsLeast from flow-multi.js. Importing must be side-effect free and
  * must leave the choice-flow lens flow unchanged: flow-multi.js pulls in only the selector constants,
  * runs no code at load, and the lens flow's own suite (choice-flow-multi.test.js) stays green.
  */

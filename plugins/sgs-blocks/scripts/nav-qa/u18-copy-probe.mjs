@@ -22,7 +22,7 @@
  * A check whose element is missing FAILS; it never silently skips.
  *
  * Writes <out>/<copy>-measure.json and <copy>-<width>-closed.png / -open.png. Exits 1 when an
- * expected value (EXPECT below, from .claude/reports/reference-requirements/<copy>.json) is missed
+ * expected value (EXPECT below) is missed
  * by more than 2px.
  */
 import { chromium, devices } from 'playwright';
@@ -85,7 +85,7 @@ const WIDTHS = [
 	{ width: 1440, ctx: { viewport: { width: 1440, height: 900 } } },
 ];
 
-// Headed by default (CAPTURE-PROTOCOL.md: real and headed, never headless); the canary's bot
+// Headed by default (real and headed, never headless); the canary's bot
 // challenge answers a headless browser with a 403 "Just a moment" page. `--headless` opts out.
 // --hide-scrollbars: a headed desktop window's classic scrollbar narrows the page by 15px and
 // shifts every centred panel 7.5px left of the reference, which was measured without one.

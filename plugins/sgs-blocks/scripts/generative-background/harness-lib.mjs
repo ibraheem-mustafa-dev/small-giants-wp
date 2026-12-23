@@ -8,7 +8,7 @@
  * measurably drifted (`capture-render.mjs`'s server roots at `PLUGIN_ROOT` and
  * 403s the palette PNG `poc-replica.html` needs, which is why
  * `fidelity-compare.mjs` had to widen its own copy to `REPO_ROOT` rather than
- * reuse it). D888 named this drift as a live alternative explanation for part
+ * reuse it). Named this drift as a live alternative explanation for part
  * of the measured fidelity gap — if the four instruments disagree on what
  * "the same page" even means, a number from one is not directly comparable to
  * a number from another. This module is the fix: one server implementation,

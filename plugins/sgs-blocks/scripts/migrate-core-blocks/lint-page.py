@@ -11,7 +11,7 @@ It REUSES the driver's proven engine wholesale:
     truth: `scripts/data/block-replacements.json`).
   * `load_target_schema` — the declared+supports-injected attr set per target.
   * `transform_text`     — the leaf-first, re-parse-per-swap loop with the
-    ANTI-SILENT-DISCARD gate (WP drops undeclared attrs silently, D338; this
+    ANTI-SILENT-DISCARD gate (WP drops undeclared attrs silently; this
     fails loud instead) and the terminating invariant (no swap silently lost).
 
 It runs EVERY needed pairing over one markup blob (leaves first, structural

@@ -2,8 +2,7 @@
 /**
  * Standalone runner for Wave 3C U-9/U-11 — burger morph pose (§4.4) and the shared easing resolver, the markup-side
  * interfaces with Builder A (`data-sgs-nav-collapse`, `accordionExclusive`), and
- * the item magnet strength (§4.8). See
- * `.claude/reports/2026-09-24-u9-u11-design.md`.
+ * the item magnet strength (§4.8).
  *
  * Pattern: `run-nav-drawer-surface-standalone.php` (extract the REAL section
  * from the shipped file, eval it, assert against fixtures — a change to the

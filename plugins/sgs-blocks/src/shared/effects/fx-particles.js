@@ -90,7 +90,7 @@ let onResize = null;
 let instances = [];
 
 /**
- * PROBE HANDLE — read-only, permanent, no side effects (D807).
+ * PROBE HANDLE — read-only, permanent, no side effects.
  *
  * `createParticles()` exposes per-emitter `stats()`, but a live browser probe
  * runs in page scope and cannot import a module, so the instance list needs a

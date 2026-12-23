@@ -2,7 +2,7 @@
 // into the block's Additional CSS box (`sgsCustomCss`), reduced-motion gated, with the animation `linear` over stops
 // sampled from the whole-cycle easing curve (the Web Animations API eases once across the iteration; CSS eases each
 // keyframe interval). The expected box content for Mama's A-02 (fixtures/motion-loop-css/A-02.expected.css) was proven
-// against the draft's own WAAPI call in a real browser by .claude/qa/control-gaps/sparkle/compare-twinkle.mjs.
+// against the draft's own WAAPI call in a real browser.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';

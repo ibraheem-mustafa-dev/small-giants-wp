@@ -237,7 +237,7 @@ def parse_args() -> argparse.Namespace:
                         "four sides instead of refusing (same as SGS_BOX_STRING_RULE=report).")
     p.add_argument("--skip-motion-qa", action="store_true",
                    help="skip the post-deploy live motion probes. Doing so is "
-                        "the D338 mistake: it makes the probes unreachable again.")
+                        "the mistake: it makes the probes unreachable again.")
     p.add_argument("--motion-qa-tier", choices=["none", "smoke", "full", "auto"], default="none",
                    help="live motion probes on the canary: none (default: motion is finished, so a deploy runs no probes), smoke, full, "
                         "or auto = full when a full-tier path changed or the last full pass is over 24h old. Run full before any "
@@ -260,12 +260,12 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--skip-purge", action="store_true",
                    help="Skip the post-deploy cache purge (OPcache + LiteSpeed). "
                         "NOT recommended: the deploy still lands, but warm caches "
-                        "keep serving the previous version — that is D709.")
+                        "keep serving the previous version — that is an earlier change.")
     p.add_argument("--takeover", action="store_true",
                    help="Deploy even when the live target carries a commit that is NOT "
                         "an ancestor of HEAD (i.e. deliberately overwrite another "
                         "session's newer deploy). Without this the deploy ABORTS - see "
-                        "D576, where a silent clobber cost two sessions of debugging.")
+                        "an earlier change, where a silent clobber cost two sessions of debugging.")
     p.add_argument("--payload", action="append", default=[],
                    help="Repo-relative path prefix (e.g. "
                         "plugins/sgs-blocks/src/blocks/quote/) that is THIS wave's "
@@ -273,7 +273,7 @@ def parse_args() -> argparse.Namespace:
                         "without --allow-dirty when every deploy-relevant dirty file "
                         "falls under a declared --payload prefix; any OTHER dirty "
                         "deploy-relevant file (another track's unfinished work) still "
-                        "blocks exactly as before (D336). Breaks the deploy<->commit "
+                        "blocks exactly as before. Breaks the deploy<->commit "
                         "deadlock: canary-deploy the payload uncommitted, capture the "
                         "visual-diff report the pre-commit gate demands, THEN commit.")
     p.add_argument("--self-test", action="store_true",
@@ -616,7 +616,7 @@ def main() -> int:
         if rc != 0:
             print("[DEPLOYED-BUT-STALE] the deploy completed and the site responds, "
                   "but the LIVE plugin does not match this run's payload. Your code "
-                  "is probably NOT what is running (D576).", flush=True)
+                  "is probably NOT what is running.", flush=True)
             return 1
 
     # Post-deploy LIVE motion gate, after the payload gate so a STALE payload is reported first; a dry run decides as a real run does.

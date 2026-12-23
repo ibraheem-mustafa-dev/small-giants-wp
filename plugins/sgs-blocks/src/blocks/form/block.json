@@ -1622,7 +1622,7 @@
 		"submitColourGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painting the submit button's text (background-clip:text) instead of a flat colour. Non-empty wins over submitColour at render time (D636/778879732 gradient rollout finish, 2026-09-04). Not mapped in submit-button's attrMap: css:background-image is already claimed by submitBackgroundGradient on this same element (JSON keys are unique) — render.php resolves the runtime collision via the D942 background-color:transparent cancellation, but if an operator sets BOTH this AND submitBackground/submitBackgroundGradient simultaneously, the background paint wins (documented trade-off, see render.php comment)."
+			"description": "CSS gradient string painting the submit button's text (background-clip:text) instead of a flat colour. Non-empty wins over submitColour at render time (an earlier change/778879732 gradient rollout finish, 2026-09-04). Not mapped in submit-button's attrMap: css:background-image is already claimed by submitBackgroundGradient on this same element (JSON keys are unique) — render.php resolves the runtime collision via the background-color:transparent cancellation, but if an operator sets BOTH this AND submitBackground/submitBackgroundGradient simultaneously, the background paint wins (documented trade-off, see render.php comment)."
 		},
 		"submitColourHover": {
 			"type": "string",
@@ -2662,7 +2662,7 @@
 				"object"
 			],
 			"default": "",
-			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (border-gradient rollout). Non-empty wins over borderColour."
 		},
 		"borderColourHoverGradient": {
 			"type": [

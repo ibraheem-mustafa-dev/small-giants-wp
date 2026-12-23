@@ -44,7 +44,7 @@ import {
 
 import SgsFreeTextField from '../../components/SgsFreeTextField';
 import SgsResetPanel from '../../components/SgsResetPanel';
-// D649 — no JSON `enum` reliance in the UI list order; mirrors sgs/icon-list's
+// no JSON `enum` reliance in the UI list order; mirrors sgs/icon-list's
 // allow-list exactly (render.php validates the same set independently).
 const HEADING_LEVEL_OPTIONS = [
 	{ label: __( 'Heading 2', 'sgs-blocks' ), value: 'h2' },
@@ -633,9 +633,9 @@ export default function Edit( { attributes, setAttributes } ) {
 						  attrMap of `{desktop:'columns',
 						  tablet:'columnsTablet', mobile:'columnsMobile'}`.
 						  Those siblings are no longer declared by block.json
-						  (D338 silent-discard), and a raw number written to
+						  (silent-discard), and a raw number written to
 						  `columns` itself coerces the object-typed attr to
-						  its default, dropping the whole setting (D563 bug
+						  its default, dropping the whole setting (bug
 						  class).
 					*/ }
 					<ResponsiveOverride

@@ -64,7 +64,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		cardBorderStyle,
 	} = attributes;
 
-	// Visibility — tier object attr (D777/S2 fix). Only desktop/mobile ever
+	// Visibility — tier object attr (an earlier change/S2 fix). Only desktop/mobile ever
 	// existed here (no tablet toggle in this UI, no tablet @media rule in
 	// style.css) — preserved exactly, not widened to a third tier.
 	const showOnMobile = showOn?.mobile ?? true;

@@ -3,7 +3,7 @@
  *
  * NO-INLINE + NO-WRAPPER migration (LOCKED per-block no-inline migration
  * contract §A/§B/§B3, 2026-07-09; matches sgs/quote's proven block-private
- * pattern, D294): the root <div> IS the block root — no SGS_Container_Wrapper
+ * pattern): the root <div> IS the block root — no SGS_Container_Wrapper
  * delegation, no `ContainerWrapperControls`. `padding` and `margin` are each ONE
  * tier-of-boxes object attr {desktop,tablet,mobile}, each tier a
  * {top,right,bottom,left} box.
@@ -84,7 +84,7 @@ const CARD_STYLES = [
 	{ label: __( 'Filled', 'sgs-blocks' ), value: 'filled' },
 ];
 
-// D649 — no JSON `enum` reliance in the UI list order; mirrors sgs/icon-list's
+// no JSON `enum` reliance in the UI list order; mirrors sgs/icon-list's
 // allow-list exactly (render.php validates the same set independently).
 const HEADING_LEVEL_OPTIONS = [
 	{ label: __( 'Heading 2', 'sgs-blocks' ), value: 'h2' },
@@ -260,7 +260,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 	const isCompact = 'compact' === displayMode;
 
-	// D649 — heading level is an identity control (document-outline
+	// heading level is an identity control (document-outline
 	// placement), not a style control; mirrors render.php's own fallback.
 	const HeadingTag = headingLevel || 'h3';
 
@@ -322,7 +322,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 	return (
 		<>
-			{ /* Colour panel FIRST (D618/D619, sgs/button pattern). Both
+			{ /* Colour panel FIRST (sgs/button pattern). Both
 			   nameColour and roleColour are plain single-state colours. */ }
 			<SgsColourPanel
 				rows={ [
@@ -352,7 +352,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					} ),
 					{
 						/* Name colour — was a ToolsPanelItem inside "Card Settings"
-						   (comment there cited D622, since superseded — every
+						   (comment there cited an earlier change, since superseded — every
 						   fill/text/link colour lives in this shared panel now,
 						   see SgsColourPanel.js's own docblock). Consolidated
 						   alongside its sibling roleColour row. */
@@ -692,14 +692,14 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				{ /* Typography — FULLY replaces the old WP-native supports.typography
 				   (fontSize + textAlign) with the shared TypographyControls
 				   component + sgs_typography_css_rule() render.php helper
-				   (D971/D972 full-replacement track, Bean-locked 2026-09-05: no
+				   (full-replacement track, Bean-locked 2026-09-05: no
 				   real native supports.typography sub-capability may remain on
 				   any block). Root prefix "" since the card root is the single
 				   typography target. textAlign is now a plain block-private
 				   attribute — TypographyControls has no alignment picker, so a
 				   dedicated control is mounted alongside it; render.php's
 				   existing has-text-align-* class mechanism is unchanged.
-				   D812 (2026-08-26): a 5-option enum with longest rendered
+				   (2026-08-26): a 5-option enum with longest rendered
 				   label <=12 chars ("Justify", 7 chars) renders as
 				   ToggleGroupControl, not SelectControl. */ }
 				<PanelBody

@@ -66,7 +66,7 @@ def transform(node, text):
             accounting[key] = ('mapped', 'textAlign (core paragraph `align` IS text alignment; per-breakpoint object, desktop tier)')
         elif key == 'textColor':
             out['textColour'] = value
-            accounting[key] = ('mapped', 'textColour (British spelling — the D338 naming class)')
+            accounting[key] = ('mapped', 'textColour (British spelling — the naming class)')
         elif key == 'backgroundColor':
             out['backgroundColour'] = value
             accounting[key] = ('mapped', 'backgroundColour')

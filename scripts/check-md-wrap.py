@@ -19,7 +19,7 @@ Usage:
 
 Out of scope (never rewritten): a client's Claude Design export (sites/*/handoff/, Spec 48A FR-48A-1) and older
 exports (sites/*/design_handoff*/), any folder under a MANIFEST.json, test fixtures, reference/, the frozen
-.claude/archive/ and .claude/claude-design-handoff/ (uploaded to Claude Design as is).
+and .claude/claude-design-handoff/ (uploaded to Claude Design as is).
 """
 import re
 import subprocess

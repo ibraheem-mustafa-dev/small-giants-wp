@@ -1,7 +1,7 @@
 /**
  * Tier G vendor module — GSAP MorphSVGPlugin.
  *
- * Spec 38 §4.4 (D409) / FR-38-16. Registered in PHP as `@sgs/gsap-morphsvg`.
+ * Spec 38 §4.4 / FR-38-16. Registered in PHP as `@sgs/gsap-morphsvg`.
  *
  * Revives parking P-10, whose deferral premise ("requires a paid Club GSAP
  * membership") died with the April 2025 Webflow acquisition. Verified against

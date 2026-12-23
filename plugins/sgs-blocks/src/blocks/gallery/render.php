@@ -43,7 +43,7 @@ $layout          = $sgs_gal_tiers['desktop'];
 // `columns` is a TIER OBJECT (Spec 35 pass 4, 2026-08-11) — read each tier via
 // the normaliser, never the raw attribute (absint() on an unresolved array
 // throws "Array to int conversion" and would emit e.g. `columns:0`, the
-// D569/D570 bug class this normaliser exists to prevent). A tier that is not a
+// bug class this normaliser exists to prevent). A tier that is not a
 // positive whole number (0, or a track list such as repeat(3, 1fr)) is one
 // column: style.css divides by --sgs-columns.
 $columns_obj     = sgs_responsive_normalise_object( $attributes['columns'] ?? null );
@@ -287,7 +287,7 @@ if ( '' !== $sgs_gallery_caption_hover_effective ) {
 //
 // Cascade: the wrapper emits the BASE `--sgs-gap` as a scoped
 // `.sgs-container-<uid>{--sgs-gap:…}` rule (specificity 0,1,0 — extra_styles
-// are scoped, never inlined, per Spec 32 FR-32-4 / D345 Facet B). $root_sel is
+// are scoped, never inlined, per Spec 32 FR-32-4 Facet B). $root_sel is
 // `.sgs-gallery-<uid>.wp-block-sgs-gallery` (specificity 0,2,0), so these tier
 // rules win on SPECIFICITY and are independent of stylesheet source order.
 // Breakpoints are the project device-tier standard 1024/768 — identical to
@@ -596,7 +596,7 @@ ob_start();
 
 		<?php
 		/* A NATIVE <dialog>, opened with showModal() — NOT a <div> with a big
-		   z-index (D806). Measured live on canary 2242: the lightbox is sealed
+		   z-index. Measured live on canary 2242: the lightbox is sealed
 		   inside `div.entry-content.wp-block-post-content`, which carries
 		   `position:relative; z-index:1` on EVERY page, so `z-index:100000`
 		   here lost to the sticky site header's `z-index:100` in the ROOT

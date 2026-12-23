@@ -4,43 +4,43 @@
   "entries": {
     "brand-strip::tileBorderWidth": {
       "status": "deliberate-keep",
-      "ref": "Spec 32 §6.1c 'brand-strip tile'; decisions.md D383 + memory/session-2026-07-26-2.md:41 ('The 10 DELIBERATE-KEEP scalars stay')"
+      "ref": "Spec 32 §6.1c 'brand-strip tile'; ('The 10 DELIBERATE-KEEP scalars stay')"
     },
     "brand-strip::tilePadding": {
       "status": "deliberate-keep",
-      "ref": "Spec 32 §6.1c 'brand-strip tile'; decisions.md D383 + memory/session-2026-07-26-2.md:41 ('The 10 DELIBERATE-KEEP scalars stay')"
+      "ref": "Spec 32 §6.1c 'brand-strip tile'; ('The 10 DELIBERATE-KEEP scalars stay')"
     },
     "label::borderRadius": {
       "status": "deliberate-keep",
-      "ref": "Spec 32 §6.1c 'sgs/label radius'; decisions.md D383 + memory/session-2026-07-26-2.md:41"
+      "ref": "Spec 32 §6.1c 'sgs/label radius'"
     },
     "option-picker::pillBorderRadius": {
       "status": "deliberate-keep",
-      "ref": "Spec 32 §6.1c 'pill radius'; decisions.md D383 + memory/session-2026-07-26-2.md:41"
+      "ref": "Spec 32 §6.1c 'pill radius'"
     },
     "option-picker::pillSelectedBorderRadius": {
       "status": "deliberate-keep",
-      "ref": "Spec 32 §6.1c 'pill radius'; decisions.md D383 + memory/session-2026-07-26-2.md:41"
+      "ref": "Spec 32 §6.1c 'pill radius'"
     },
     "product-card::pickerPillBorderRadius": {
       "status": "deliberate-keep",
-      "ref": "Spec 32 §6.1c 'pill radius' — forwarded to sgs/option-picker's own pillBorderRadius, same decision; decisions.md D383"
+      "ref": "Spec 32 §6.1c 'pill radius' — forwarded to sgs/option-picker's own pillBorderRadius, same decision"
     },
     "product-card::pickerPillSelectedBorderRadius": {
       "status": "deliberate-keep",
-      "ref": "Spec 32 §6.1c 'pill radius' — forwarded to sgs/option-picker's own pillSelectedBorderRadius, same decision; decisions.md D383"
+      "ref": "Spec 32 §6.1c 'pill radius' — forwarded to sgs/option-picker's own pillSelectedBorderRadius, same decision"
     },
     "product-card::tagBorderRadius": {
       "status": "deliberate-keep",
-      "ref": "Spec 32 §6.1c 'tag radius'; decisions.md D383 + memory/session-2026-07-26-2.md:41"
+      "ref": "Spec 32 §6.1c 'tag radius'"
     },
     "trust-bar::badgeImageBorderRadius": {
       "status": "deliberate-keep",
-      "ref": "Spec 32 §6.1c 'badge radius'; decisions.md D383 + memory/session-2026-07-26-2.md:41"
+      "ref": "Spec 32 §6.1c 'badge radius'"
     },
     "trust-bar::iconCircleBorderRadius": {
       "status": "deliberate-keep",
-      "ref": "Spec 32 §6.1c 'icon-circle radius'; decisions.md D383 + memory/session-2026-07-26-2.md:41"
+      "ref": "Spec 32 §6.1c 'icon-circle radius'"
     },
     "mega-panel::borderRadius": {
       "status": "track2",

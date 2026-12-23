@@ -153,7 +153,7 @@ function buildEditorStyle( attributes, tier ) {
 	const previewStyle = {};
 
 	// colourVar wraps slugs in var(--wp--preset--color--X); raw hex passes
-	// through as-is from ColorPalette. The sibling gradient attribute (D636)
+	// through as-is from ColorPalette. The sibling gradient attribute
 	// switches to the background-clip:text preview shape when set.
 	Object.assign(
 		previewStyle,
@@ -288,7 +288,7 @@ function buildDropCapStyle( attributes ) {
 	// The drop-cap ::first-letter pseudo-element cannot receive an inline React
 	// style, so this custom property is consumed by a `color:var(...)`
 	// declaration in a companion stylesheet — a gradient string is not a valid
-	// `color` value there. D636: the FRONTEND render (render.php +
+	// `color` value there. The FRONTEND render (render.php +
 	// sgs_text_colour_decl()) renders a gradient drop-cap correctly via
 	// background-clip:text when the sibling firstLetterColourGradient wins;
 	// the editor CANVAS simply shows no colour override when the gradient
@@ -433,7 +433,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	//
 	// `contrastAgainst` only accepts a FLAT colour/token — it is not itself
 	// gradient-aware. When `backgroundColourGradient` is set, the gradient (not
-	// the flat `backgroundColour`) is what actually paints (D636: gradient wins
+	// the flat `backgroundColour`) is what actually paints (gradient wins
 	// over flat), so comparing against the flat colour would compare against a
 	// surface that isn't rendered — skip the check entirely in that case rather
 	// than feed the raw gradient string in (it fails to parse as a colour and
@@ -456,12 +456,12 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	return (
 		<>
 			{ linkPreviewCss && <style>{ linkPreviewCss }</style> }
-			{ /* D609/D618/D970 — ONE grouped, SGS-OWNED colour panel, rendered
+			{ /* ONE grouped, SGS-OWNED colour panel, rendered
 			   FIRST, matching sgs/heading's pattern. Text colour used to live
 			   as a scattered ToolsPanelItem inside the Typography panel below
 			   (a bespoke per-element mount) — this is the one general
 			   mechanism, per `plugins/sgs-blocks/CLAUDE.md` "Colour controls"
-			   and D970's incident write-up. Background colour is left in its
+			   and an earlier change's incident write-up. Background colour is left in its
 			   own TIER-1 panel below (out of scope for this move — it is a
 			   separate declared element, unrelated to the four textColour*
 			   attributes this row owns). */ }
@@ -587,7 +587,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					},
 				] }
 			/>
-			{ /* ── Styles tab (Spec 35 THE PLACEMENT RULE, D537) ────────────────
+			{ /* ── Styles tab (Spec 35 THE PLACEMENT RULE) ────────────────
 			   `text` is this block's isWrapper:true element with clusters
 			   [text, fill, layout, motion] — its controls split into
 			   property-family panels rather than one merged element panel.
@@ -599,7 +599,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				   align (moved out of the old standalone "Layout" panel —
 				   align is a text-family property, not a box/layout one).
 				   Text colour is NOT here any more (moved to the shared
-				   SgsColourPanel above, D970) — do not re-add a colour row
+				   SgsColourPanel above) — do not re-add a colour row
 				   to this panel. */ }
 				<SgsResetPanel
 					title={ __( 'Typography', 'sgs-blocks' ) }
@@ -763,9 +763,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					   textColourGradient/textColourHover/
 					   textColourHoverGradient) is GONE, not moved — it now
 					   lives as the "text" row in the shared SgsColourPanel
-					   mounted at the top of this block's edit() (D970). Do
+					   mounted at the top of this block's edit(). Do
 					   not re-add a colour control here; that would be exactly
-					   the scattered per-element colour mount D970 reverted
+					   the scattered per-element colour mount reverted
 					   framework-wide. `textContrastAgainst` above still feeds
 					   the contrast check wired into that row via the
 					   colourVar/resolveTextColourPreviewStyle helpers used

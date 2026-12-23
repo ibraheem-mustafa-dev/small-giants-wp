@@ -1,6 +1,5 @@
 'use strict';
 
-// GROUND-TRUTH: spec=.claude/reports/2026-08-03-spec35-scanner/02-scanner-architecture.md §4.9
 // source=file evidence=live-read plugins/sgs-blocks/scripts/check-dead-controls.js
 // self-test (`:844-987`, `:912-924` "confirm the plant landed on disk") — the
 // generic harness below generalises that pattern rather than re-deriving it.

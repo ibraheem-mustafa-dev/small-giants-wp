@@ -146,7 +146,7 @@ function buildTextStyle( attributes ) {
 	// literal "[object Object]" and the canvas emits
 	// `line-height:[object Object]em` — invalid CSS the browser silently drops,
 	// so the preview would just stop reflecting the control with no error
-	// anywhere. Same bug class as D569/D570's `trim( (string) $attr )` → "Array"
+	// anywhere. Same bug class as an earlier change's `trim( (string) $attr )` → "Array"
 	// on the PHP side, and exactly why migrate-tier-object.py refuses to
 	// auto-fix a read: what breaks is what the surrounding code DOES with the
 	// value, not the read itself.
@@ -406,10 +406,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	return (
 		<>
 			{ linkPreviewCss && <style>{ linkPreviewCss }</style> }
-			{ /* D609/D618 — ONE grouped, SGS-OWNED colour panel, rendered FIRST.
+			{ /* ONE grouped, SGS-OWNED colour panel, rendered FIRST.
 			   Replaces the scattered inline DesignTokenPicker rows that used to
 			   live in the "Colour" and "Border" panels below. Every state links
-			   to the theme palette (D619) so a picked swatch stores the theme
+			   to the theme palette so a picked swatch stores the theme
 			   slug, not a raw hex. */ }
 			<SgsColourPanel
 				rows={ [

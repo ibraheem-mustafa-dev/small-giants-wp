@@ -68,7 +68,7 @@ Header/footer remain WordPress template parts (Spec 37) — a monolithic block t
 
 The block segment of `sgs-<block>` must match a registered block slug. The element segment should use a canonical slot alias from the framework DB (`python ~/.claude/skills/sgs-wp-engine/scripts/sgs-db.py sql "SELECT slot_name, aliases, standalone_block FROM slots"`), never a per-block invented class. The HTML tag is rendering shape only; the BEM element names the role (`<div class="sgs-X__quote">` and `<blockquote class="sgs-X__quote">` are the same `quote` role; `__body` is generic `text`). Section-root blocks are the blocks with `blocks.tier='class-section'` (query the DB, never a list cached here): `python ~/.claude/skills/sgs-wp-engine/scripts/sgs-db.py sql "SELECT slug FROM blocks WHERE tier='class-section'"`. The draft standard checker is `plugins/sgs-blocks/scripts/lints/bem-lint.py`; Spec 48 pairs drafts with built pages.
 
-**Counter-example: a shared root makes a whole family indistinguishable.** The `sgs/form-field-*` blocks all emit `.sgs-form-field__` as their BEM root, and `sgs/form-field` itself is not a registered block, so no `.sgs-form-field__*` element identifies which `form-field-*` block it belongs to. A registered block's BEM root must be unique to that block (D107). This is why `sgs/nav-bar-menu` and `sgs/nav-drawer-menu` each have their own root (`.sgs-nav-bar-menu__*` / `.sgs-nav-drawer-menu__*`).
+**Counter-example: a shared root makes a whole family indistinguishable.** The `sgs/form-field-*` blocks all emit `.sgs-form-field__` as their BEM root, and `sgs/form-field` itself is not a registered block, so no `.sgs-form-field__*` element identifies which `form-field-*` block it belongs to. A registered block's BEM root must be unique to that block. This is why `sgs/nav-bar-menu` and `sgs/nav-drawer-menu` each have their own root (`.sgs-nav-bar-menu__*` / `.sgs-nav-drawer-menu__*`).
 
 #### 3.1.1 Label / badge recognition → `sgs/label` (convention)
 
@@ -78,25 +78,25 @@ The recognised aliases are the `aliases` of the `slots` row `label` (`python ~/.
 
 ### 3.2 Section-root flag (`supports.sgs.is_section_root`)
 
-`supports.sgs.is_section_root: true` in a block's `block.json` marks a block whose `sgs-<block>` class identifies a whole page section rather than an element within one (D107). `/sgs-update` reads the flag and writes `blocks.tier='class-section'`. The current roster is the DB query in §3.1. Adding a section-root block: set the flag in the block's `block.json`, then run `/sgs-update`. D108 (`block_composition`) holds sibling-routing data; D118 and D152 define the wrapper/container model (`block_composition.container_kind` section | layout | content; a composite with a built-in wrapper offers the `sgs/container` panels it needs, opt-in per block; `supports.sgs.containerKind` is the operator override), specified in Spec 02 (Composite wrapper rule).
+`supports.sgs.is_section_root: true` in a block's `block.json` marks a block whose `sgs-<block>` class identifies a whole page section rather than an element within one. `/sgs-update` reads the flag and writes `blocks.tier='class-section'`. The current roster is the DB query in §3.1. Adding a section-root block: set the flag in the block's `block.json`, then run `/sgs-update`. An earlier change (`block_composition`) holds sibling-routing data; define the wrapper/container model (`block_composition.container_kind` section | layout | content; a composite with a built-in wrapper offers the `sgs/container` panels it needs, opt-in per block; `supports.sgs.containerKind` is the operator override), specified in Spec 02 (Composite wrapper rule).
 
-### 3.3 Content-width cap → `--content-width` on the inner wrapper (D194)
+### 3.3 Content-width cap → `--content-width` on the inner wrapper
 
-**Rule:** Bean-authored SGS-BEM drafts express the inner content cap as a `--content-width` custom property on the section's direct-descendant inner wrapper (`__inner` / `__card-inner`): `max-width: var(--content-width); --content-width: <value>; margin: 0 auto;` (for example `.sgs-hero__inner { max-width: var(--content-width); --content-width: 1040px; margin: 0 auto; }`). The block's `contentWidth` attribute carries that value (D194).
+**Rule:** Bean-authored SGS-BEM drafts express the inner content cap as a `--content-width` custom property on the section's direct-descendant inner wrapper (`__inner` / `__card-inner`): `max-width: var(--content-width); --content-width: <value>; margin: 0 auto;` (for example `.sgs-hero__inner { max-width: var(--content-width); --content-width: 1040px; margin: 0 auto; }`). The block's `contentWidth` attribute carries that value.
 
 **Why the custom property:** it separates the inner content cap from a section's own `max-width`. A section's own width (for example `.sgs-brand { max-width: 1000px; }`) is the outer layer (`customWidth` / `widthMode`); the inner cap is the content-width layer (`contentWidth`). Bare `max-width` is ambiguous between the two; the named property removes the ambiguity.
 
 **External drafts** that do not use `--content-width`: `max-width` plus `margin:auto` (or `margin-inline:auto`) on a direct-descendant wrapper is the fallback signal for the content-width layer. The class names `__inner` / `__card-inner` are never the signal (D85 removed those slot aliases).
 
-### 3.4 State styling → the `--active` selected-state modifier (D299)
+### 3.4 State styling → the `--active` selected-state modifier
 
-**Rule:** An element's **selected / active** state uses the BEM **`--active` modifier** (`.sgs-<block>__<el>--active`) plus `aria-pressed="true"` on the interactive control (D299). The resting (unselected) state carries the bare element class with no state modifier (and `aria-pressed="false"`). Transient states use the standard pseudo-classes (`:hover`, `:focus-visible`). Example (a pack-size pill): `.sgs-product-card__pill { … }` (resting) and `.sgs-product-card__pill--active { … }` (selected) with `<button aria-pressed="true">`.
+**Rule:** An element's **selected / active** state uses the BEM **`--active` modifier** (`.sgs-<block>__<el>--active`) plus `aria-pressed="true"` on the interactive control. The resting (unselected) state carries the bare element class with no state modifier (and `aria-pressed="false"`). Transient states use the standard pseudo-classes (`:hover`, `:focus-visible`). Example (a pack-size pill): `.sgs-product-card__pill { … }` (resting) and `.sgs-product-card__pill--active { … }` (selected) with `<button aria-pressed="true">`.
 
 **Why:** resting, `--active` and `:hover` rules map to a block's resting attrs, selected-state attrs (`pillSelectedBgColour`, `pillSelectedBorderColour`, …) and `hover*` companions, so a multi-state pill or toggle design is expressed in full, not just its resting appearance. The same grammar applies to every state-bearing block, not only pickers (FP-9).
 
-### 3.5 Hover-state block attributes → `{base}Hover` SUFFIX (D309)
+### 3.5 Hover-state block attributes → `{base}Hover` SUFFIX
 
-**Rule:** A block attribute representing a `:hover` companion to a base attr uses the **`{base}Hover` suffix** (for example `backgroundColourHover`, `boxShadowHover`, `borderColourHover`), appended to the base attr name. **Never a `hover` prefix** (`hoverBackgroundColour`, `hoverBoxShadow`, `hoverBorderColour` are the anti-pattern) (D309).
+**Rule:** A block attribute representing a `:hover` companion to a base attr uses the **`{base}Hover` suffix** (for example `backgroundColourHover`, `boxShadowHover`, `borderColourHover`), appended to the base attr name. **Never a `hover` prefix** (`hoverBackgroundColour`, `hoverBoxShadow`, `hoverBorderColour` are the anti-pattern).
 
 **Why:** a state is a modifier appended to the base attr (the same grammar family as `--active` in §3.4), so a hover companion is derived from the base name by string match with no per-block branching.
 

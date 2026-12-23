@@ -153,7 +153,7 @@
 							}
 						}
 					},
-					"_note": "Typography migrated off WP-native supports.typography onto the shared TypographyControls/sgs_typography_css_rule() mechanism (D971/D972), prefix 'title' (titleFontSize/titleFontWeight/titleFontStyle/titleLineHeight) — replaces the old native:typography.* attrMap entries and the block-level `selectors.typography` declaration (both removed). The rest of the shared family (font family, transform, decoration, letter spacing, align, text wrap, columns, writing mode) is declared under the same prefix and offered by the editor's title target; the framework DB routes those members by the prefix convention, not this attrMap. The title renders as a heading, so the theme's h1-h6 `text-wrap: balance` paints unless titleTextWrap is set. titleColour is a separate design-token colour attr (resolves via default convention `title`+`Colour`). `attrMap.tag` (D-pending, E12 scoping fix) — `headingLevel` sets the rendered tag on this element (render.php, `.sgs-process-steps__title`) but doesn't match the `title` prefix convention on its own."
+					"_note": "Typography migrated off WP-native supports.typography onto the shared TypographyControls/sgs_typography_css_rule() mechanism, prefix 'title' (titleFontSize/titleFontWeight/titleFontStyle/titleLineHeight) — replaces the old native:typography.* attrMap entries and the block-level `selectors.typography` declaration (both removed). The rest of the shared family (font family, transform, decoration, letter spacing, align, text wrap, columns, writing mode) is declared under the same prefix and offered by the editor's title target; the framework DB routes those members by the prefix convention, not this attrMap. The title renders as a heading, so the theme's h1-h6 `text-wrap: balance` paints unless titleTextWrap is set. titleColour is a separate design-token colour attr (resolves via default convention `title`+`Colour`). `attrMap.tag` (D-pending, E12 scoping fix) — `headingLevel` sets the rendered tag on this element (render.php, `.sgs-process-steps__title`) but doesn't match the `title` prefix convention on its own."
 				},
 				"number": {
 					"label": "Step number badge",
@@ -583,7 +583,7 @@
 				"object"
 			],
 			"default": "",
-			"description": "CSS gradient string painting the wrapper's hover-state border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColourHover on :hover."
+			"description": "CSS gradient string painting the wrapper's hover-state border with a masked ring instead of a flat colour (border-gradient rollout). Non-empty wins over borderColourHover on :hover."
 		},
 		"borderWidth": {
 			"type": "object",
@@ -615,7 +615,7 @@
 				"object"
 			],
 			"default": "",
-			"description": "CSS gradient string painting the wrapper's resting border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+			"description": "CSS gradient string painting the wrapper's resting border with a masked ring instead of a flat colour (border-gradient rollout). Non-empty wins over borderColour."
 		},
 		"transitionDuration": {
 			"type": "string",

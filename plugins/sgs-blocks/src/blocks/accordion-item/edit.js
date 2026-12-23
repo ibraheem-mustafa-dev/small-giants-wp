@@ -70,7 +70,7 @@ export default function Edit( {
 } ) {
 	const { title, isOpen } = attributes;
 
-	// D288/D636 pattern (mirrors sgs/container): resolve the wrapper's textColour/
+	// pattern (mirrors sgs/container): resolve the wrapper's textColour/
 	// textColourGradient pair to a live canvas preview — render.php applies this
 	// pair to $root_sel (the whole `.sgs-accordion-item` wrapper, per block.json's
 	// `wrapper` element attrMap css:color/css:background-image), so it belongs on

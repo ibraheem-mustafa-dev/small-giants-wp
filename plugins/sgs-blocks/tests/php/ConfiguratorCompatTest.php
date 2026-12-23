@@ -11,7 +11,7 @@
  * contract plus a frozen baseline snapshot.
  *
  * The actual "the converter still emits Typed pickers" behaviour was proven live
- * in D153 (the converter emits `wp:sgs/option-picker {optionItems,defaultSelected,
+ * (the converter emits `wp:sgs/option-picker {optionItems,defaultSelected,
  * typeKey}`); these tests guard that the block schema that markup resolves against
  * does not drift.
  *
@@ -83,10 +83,10 @@ class ConfiguratorCompatTest extends TestCase {
 	}
 
 	/**
-	 * The product-card is dynamic (D275): save() returns null and there is no InnerBlocks slot, so
+	 * The product-card is dynamic: save() returns null and there is no InnerBlocks slot, so
 	 * adding scalar configurator attrs (sourceMode, productId, future swatch attrs) cannot change
 	 * the stored output and is therefore deprecation-free. (This project uses no block
-	 * deprecations — see plugins/sgs-blocks/CLAUDE.md, D270.)
+	 * deprecations — see plugins/sgs-blocks/CLAUDE.md.)
 	 */
 	public function test_product_card_is_dynamic_with_null_save(): void {
 		$json = self::read_json( '/src/blocks/product-card/block.json' );

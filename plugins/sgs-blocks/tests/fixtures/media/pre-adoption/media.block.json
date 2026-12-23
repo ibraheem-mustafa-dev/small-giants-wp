@@ -5,7 +5,7 @@
 	"version": "1.7.0",
 	"title": "SGS Media",
 	"category": "sgs-content",
-	"description": "Content media block — image or video. Use mediaType to choose image (with imageUrl) or video (with videoUrl for external embeds or videoId for WP-library uploads). Media sizing/shape/border (aspect ratio, height/width, max-width/height, named shape, border width/style/colour/radius) and overlay/video-behaviour are driven by the shared media-atom layer (box-shape/overlay/video-behaviour, Wave 5b 2026-09-01) — supports.filter.duotone (T3.5, D402 ADOPT) is a separate native WP support, rendered as a generated class + <style> tag, needing no render.php involvement.",
+	"description": "Content media block — image or video. Use mediaType to choose image (with imageUrl) or video (with videoUrl for external embeds or videoId for WP-library uploads). Media sizing/shape/border (aspect ratio, height/width, max-width/height, named shape, border width/style/colour/radius) and overlay/video-behaviour are driven by the shared media-atom layer (box-shape/overlay/video-behaviour, Wave 5b 2026-09-01) — supports.filter.duotone (T3.5, an earlier change ADOPT) is a separate native WP support, rendered as a generated class + <style> tag, needing no render.php involvement.",
 	"keywords": [
 		"image",
 		"video",
@@ -136,7 +136,7 @@
 							}
 						}
 					},
-					"_note": "captionColourGradient is the text-colour gradient sibling to captionColour, same background-clip:text mechanism as sgs/counter's labelColour/labelColourGradient (D636 gap-closure). css:color was previously undeclared here even though render.php (step 8, `.sgs-media__caption`) already emits it — this attrMap entry documents the existing flat-colour path as well as adding the new gradient one. captionColourHover/captionColourHoverGradient added 2026-09-07 (colour-conformance bg-layer batch): this element has NO real background paint of its own at any state (style.css:75-79 sets only margin/font-size/color, no background-color/-image) — the classifier's bg-layer flag on this row is a FALSE POSITIVE (it reads this element's own `css:background-image` member, which is captionColourGradient's own text-gradient sibling, not a genuine separate background paint), so this is a plain text-gradient hover row with no precondition swap."
+					"_note": "captionColourGradient is the text-colour gradient sibling to captionColour, same background-clip:text mechanism as sgs/counter's labelColour/labelColourGradient (gap-closure). css:color was previously undeclared here even though render.php (step 8, `.sgs-media__caption`) already emits it — this attrMap entry documents the existing flat-colour path as well as adding the new gradient one. captionColourHover/captionColourHoverGradient added 2026-09-07 (colour-conformance bg-layer batch): this element has NO real background paint of its own at any state (style.css:75-79 sets only margin/font-size/color, no background-color/-image) — the classifier's bg-layer flag on this row is a FALSE POSITIVE (it reads this element's own `css:background-image` member, which is captionColourGradient's own text-gradient sibling, not a genuine separate background paint), so this is a plain text-gradient hover row with no precondition swap."
 				}
 			}
 		},

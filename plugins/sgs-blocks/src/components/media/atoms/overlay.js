@@ -26,7 +26,7 @@
  * (container/hero) paints today.
  *
  * NAMING IS INCONSISTENT INSIDE THE FAMILY, and this atom does NOT rename
- * either side (D338 — zero attribute renames): `backgroundOverlayColour`/
+ * either side (zero attribute renames): `backgroundOverlayColour`/
  * `backgroundOverlayOpacity`/`backgroundOverlayBlendMode` are prefixed;
  * `overlayGradient`/`overlayGradientHover` are not. This atom's own
  * canonical bases (`OverlayColour`/`OverlayGradient`/`OverlayOpacity`/

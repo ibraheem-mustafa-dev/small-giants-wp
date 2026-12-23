@@ -23,7 +23,7 @@
  *
  * GOLD-STANDARD RESEARCH
  * ----------------------------------
- * `.claude/reports/2026-08-26-column-shape-picker-gold-standard.md`. Findings
+ * Findings
  * that shaped this file:
  *
  * · Core's own column-layout picker is **insert-time only** — `columns/edit.js`

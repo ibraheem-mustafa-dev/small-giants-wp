@@ -626,7 +626,7 @@ function recommendEndShape( { blockDir, blockJson, attr, row, mechanism, current
 
 	// A base attr can map to css:color (mechanism 'text') while its OWN
 	// gradient sibling maps to a completely different mechanism, css:stroke —
-	// the icon/SVG gradient shape (D636/D644): the flat colour paints via
+	// the icon/SVG gradient shape: the flat colour paints via
 	// `color:`/currentColor on an inline SVG, but the GRADIENT is applied via
 	// sgs_svg_stroke_gradient()/sgs_svg_inject_defs(), never background-clip:
 	// text. Checking only the base attr's mechanism missed this — fixed

@@ -160,7 +160,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 	// columns is a TIER OBJECT (Spec 35 pass 4) — resolve each tier explicitly,
 	// or the preview would emit "--sgs-columns-desktop: [object Object]" and
-	// the CSS custom properties would silently fail (same D567 class as gap
+	// the CSS custom properties would silently fail (same class as gap
 	// above).
 	const columnsDesktop = Math.max(
 		1,
@@ -397,7 +397,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 	return (
 		<>
-			{ /* D619 — ONE grouped, SGS-OWNED colour panel, rendered FIRST so
+			{ /* ONE grouped, SGS-OWNED colour panel, rendered FIRST so
 			   it sits at the top of the inspector. Replaces the inline
 			   `DesignTokenPicker` rows that used to sit in the "Colours"
 			   panel below (now removed — it held only these 3 rows).
@@ -442,7 +442,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			{ /* ============================================================
 			     Inspector panels
 			     ============================================================ */ }
-			{ /* ── Styles tab (D537/Spec 35 THE PLACEMENT RULE) ──────────────────
+			{ /* ── Styles tab (an earlier change/Spec 35 THE PLACEMENT RULE) ──────────────────
 			   `grid` is the block's isWrapper:true element with clusters
 			   [fill, layout, animation] (cluster-member-sets.json). It has no
 			   colour attrs beyond native `color.background`/`color.text`

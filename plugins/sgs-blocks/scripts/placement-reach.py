@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """placement-reach.py — how far does THE PLACEMENT RULE actually reach?
 
-Spec 35 §"THE PLACEMENT RULE" is TWO TIERS (D537, 2026-08-09, Bean-locked). TIER 1: one
+Spec 35 §"THE PLACEMENT RULE" is TWO TIERS (2026-08-09, Bean-locked). TIER 1: one
 panel per element, holding that element's content, styling and hover together. TIER 2:
 everything that scopes to NO element resolves to a PROPERTY-FAMILY panel instead
 (text/fill/layout/position/motion/animation, per cluster-member-sets.json) — NOT a

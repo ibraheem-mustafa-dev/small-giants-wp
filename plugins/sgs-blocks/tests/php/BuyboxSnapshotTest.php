@@ -1,7 +1,7 @@
 <?php
 /**
  * Byte-identical render snapshots of sgs/buybox for every fixture in tests/fixtures/buybox/*.json. The buy box
- * "Pick a set" work (.claude/plans/2026-11-03-buybox-configurator.md) must leave every existing buy box unchanged:
+ * "Pick a set" work must leave every existing buy box unchanged:
  * a fixture that renders differently from its stored snapshot fails (the attribute-hash scope class is masked, see norm()).
  *
  * Fixture shape: attrs, product, manifest, context, optional queried. Snapshots live in tests/fixtures/buybox/snapshots.

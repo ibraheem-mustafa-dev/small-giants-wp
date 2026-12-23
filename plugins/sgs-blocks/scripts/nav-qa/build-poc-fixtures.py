@@ -28,7 +28,7 @@ For each variant in the content plan:
 Plus one extra page holding TWO drawer instances (multi-instance check).
 
 Content is NEVER invented here: it comes from the plan file, which is authored from
-the live harvest at `.claude/reports/2026-07-28-drawer-code-extraction/labels-*.json`.
+the live harvest at `nav-qa/data/drawer-labels/labels-*.json`.
 A variant whose harvest is UNCONFIRMED is skipped loudly, not filled with a guess.
 
 WHY REST AND NOT WP-CLI

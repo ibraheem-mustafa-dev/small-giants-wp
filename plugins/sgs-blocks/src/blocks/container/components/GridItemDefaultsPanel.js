@@ -89,7 +89,7 @@ export function GridItemDefaultsPanel( { attributes, setAttributes } ) {
 			     which reads and writes the object, NOT a plain BoxControl
 			     writing one flat attr. Do NOT revert to a flat BoxControl —
 			     WordPress SILENTLY DISCARDS an attribute a block does not
-			     declare (D338), and the block.json default is now
+			     declare, and the block.json default is now
 			     {desktop:{}}, not {}. Mirrors container/edit.js's
 			     `padding` control exactly. */ }
 			{ /* ⛔ NO `label` on the wrapper, and NO `hideLabelFromVision` on the
@@ -289,11 +289,11 @@ export function GridItemDefaultsPanel( { attributes, setAttributes } ) {
 // it. Measured, not assumed:
 //
 //  1. Band padding (12 controls) wrote FLAT per-side, per-tier keys
-//     (a `…Top`, `…TopTablet`, `…TopMobile` family). The D580 box-tier migration moved every
+//     (a `…Top`, `…TopTablet`, `…TopMobile` family). The box-tier migration moved every
 //     block to ONE object-typed padding attribute, so as of that commit
 //     ZERO block.json anywhere declares a single flat key this panel wrote —
 //     and WordPress SILENTLY DISCARDS a write to an undeclared attribute
-//     (D338). Known,
+//. Known,
 //     never fixed, invisible to every gate: `check-shared-panel-schema.js`
 //     cannot see these keys because they are COMPUTED (`side[breakpoint]`),
 //     not literals.
@@ -314,12 +314,12 @@ export function GridItemDefaultsPanel( { attributes, setAttributes } ) {
 // ⛔ Do not reintroduce a shared band panel writing flat per-side tier keys,
 // and do not add a second padding attribute for the band.
 //
-// Same defect class + same remedy as `sgs/gallery`'s mount (D586, `69d1a3d8`)
+// Same defect class + same remedy as `sgs/gallery`'s mount (`69d1a3d8`)
 // and ResponsiveSpacingPanel's tombstone above.
 // ---------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------
-// GridAreaPanel — DELETED 2026-08-16 (D639). Tombstone, do not resurrect.
+// GridAreaPanel — DELETED 2026-08-16. Tombstone, do not resurrect.
 //
 // Built 2026-06-11 (65a3536a) as the shared home for per-area padding/background
 // on a block declaring `supports.sgs.gridAreas`. It was NEVER mounted, and by
@@ -331,7 +331,7 @@ export function GridItemDefaultsPanel( { attributes, setAttributes } ) {
 //     unknown-kind fallback. It also needed a `gridAreas` prop no consumer passes.
 //  2. STALE STORAGE. It wrote the flat per-side schema (`contentPaddingTop`/
 //     `…Tablet`/`…Mobile`) — 13 of 14 attrs per area — which stopped existing when
-//     D580 migrated that storage to box OBJECTS on 2026-08-11. Mounting it would
+//     migrated that storage to box OBJECTS on 2026-08-11. Mounting it would
 //     have shipped a client control that silently DELETED the value on every use.
 //  3. SUPERSEDED. `sgs/hero` re-grew its own object-shaped controls for exactly
 //     these attributes — "Content padding" (hero/edit.js) and "Media padding".

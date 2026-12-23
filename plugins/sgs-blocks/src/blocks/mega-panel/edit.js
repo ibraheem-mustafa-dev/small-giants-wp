@@ -564,7 +564,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			: undefined,
 	};
 
-	// D3/D6 (`.claude/reports/2026-09-23-shadow-tone-design.md`) — the SAME
+	// D3/D6 — the SAME
 	// one-fill-layer tone the real render.php marks itself with
 	// (sgs_surface_tone_class(), fed the resolved panelBg at surfaceOpacity —
 	// unset means fully opaque), so a shadow on a descendant follows this

@@ -2,8 +2,7 @@
 /**
  * Server-side render for sgs/text.
  *
- * Single-element body-text block. Box-object interface contract
- * (.claude/plans/2026-07-09-box-object-interface-contract.md), mirroring
+ * Single-element body-text block. Box-object interface contract, mirroring
  * sgs/button: base padding/margin/border-radius route to WP-native
  * style.spacing.* / style.border.radius (skipSerialization — never
  * auto-inlined); border-width is an SGS custom object attr `borderWidth`
@@ -61,12 +60,12 @@ $text = isset( $attributes['text'] ) ? (string) $attributes['text'] : '';
 // chooser attr for this block.
 $tag_name    = 'p';
 $text_colour = $attributes['textColour'] ?? '';
-// D636 — sibling-attribute shape, mirrors sgs/container's shipped
+// sibling-attribute shape, mirrors sgs/container's shipped
 // backgroundOverlayColour/overlayGradient.
 $text_colour_gradient = $attributes['textColourGradient'] ?? '';
 // fontSize / lineHeight / letterSpacing / fontWeight / fontStyle /
 // textDecoration / textTransform / fontFamily / textAlign are all emitted via
-// the shared sgs_typography_css_rule() helper below (step 6, D971/D972
+// the shared sgs_typography_css_rule() helper below (step 6
 // full-replacement track) — no local variables needed for them any more.
 
 // Box-object interface contract §B (100% box-group): base padding/margin route
@@ -81,7 +80,7 @@ $margin_mobile_obj  = is_array( $sgs_tor_margin_tiers['mobile'] ?? null ) ? $sgs
 
 $drop_cap            = ! empty( $attributes['dropCap'] );
 $first_letter_colour = $attributes['firstLetterColour'] ?? '';
-// D636 — sibling-attribute shape, see $text_colour_gradient above.
+// sibling-attribute shape, see $text_colour_gradient above.
 $first_letter_colour_gradient = $attributes['firstLetterColourGradient'] ?? '';
 $first_letter_font_size       = isset( $attributes['firstLetterFontSize'] ) ? $attributes['firstLetterFontSize'] : null;
 $first_letter_font_size_unit  = $attributes['firstLetterFontSizeUnit'] ?? 'em';
@@ -119,7 +118,7 @@ $box_shadow_decls = sgs_shadow_decls(
 
 // Hover state.
 $hover_colour = $attributes['textColourHover'] ?? '';
-// D636 — sibling-attribute shape, see $text_colour_gradient above.
+// sibling-attribute shape, see $text_colour_gradient above.
 $hover_colour_gradient     = $attributes['textColourHoverGradient'] ?? '';
 $hover_background          = $attributes['backgroundColourHover'] ?? '';
 $hover_background_gradient = $attributes['backgroundColourHoverGradient'] ?? '';
@@ -177,7 +176,7 @@ if ( ! function_exists( 'sgs_text_nearest_ancestor_establishes_own_alignment' ) 
 	 * horizontal position via its own flex/grid/stack layout (the same
 	 * 'layout' attribute contract shared by sgs/container, sgs/hero,
 	 * sgs/multi-button, sgs/feature-grid, sgs/card-grid —
-	 * D152's composite wrapper rule) — i.e. pairing a maxWidth child with
+	 * An earlier change's composite wrapper rule) — i.e. pairing a maxWidth child with
 	 * margin-inline:auto there would FIGHT that machinery rather than
 	 * respect it. False (including "no ancestor found") means the ancestor
 	 * is plain block-flow, where the traditional auto-centring pairing is
@@ -231,7 +230,7 @@ if ( ! function_exists( 'sgs_text_nearest_ancestor_establishes_own_alignment' ) 
 // handled separately below (they have tablet/mobile tiers — Pattern A).
 $base_decls = array();
 
-// D636 — sibling gradient attribute wins when set+valid.
+// sibling gradient attribute wins when set+valid.
 $text_colour_effective = sgs_resolve_text_colour_or_gradient( $text_colour, $text_colour_gradient );
 if ( '' !== $text_colour_effective ) {
 	$text_colour_decl = sgs_text_colour_decl( $text_colour_effective );
@@ -249,7 +248,7 @@ if ( '' !== $text_colour_effective ) {
 
 // font-weight/font-style/text-decoration/text-transform/font-family/
 // text-align now emitted via sgs_typography_css_rule() below (step 6,
-// D971/D972 full-replacement track), not here.
+// full-replacement track), not here.
 
 // Max width prints per device through the shared responsive emitter in step 6;
 // the auto-centring pair follows any device holding a safe max width.
@@ -318,7 +317,7 @@ if ( ! $anchor ) {
 	// stable across fragment-cached renders. Same attrs → same id on every request.
 	$anchor = 'sgs-text-' . substr( md5( wp_json_encode( $attributes ) ), 0, 8 );
 }
-// D303: scope per-instance CSS at CLASS level (`.wp-block-sgs-text.{anchor}` = 0,2,0),
+// scope per-instance CSS at CLASS level (`.wp-block-sgs-text.{anchor}` = 0,2,0),
 // never an ID, so the sgsCustomCss residual (0,2,0, appended last) can override it by
 // source order. The anchor token is also added as a CLASS on the wrapper (below) so
 // this selector matches; the id="…" is kept for operator anchors / linking.
@@ -351,11 +350,11 @@ $base_decls = array_merge( $base_decls, $border['base'] );
 // ---------------------------------------------------------------------------
 
 // Typography — root prefix '', shared TypographyControls/sgs_typography_css_rule()
-// mechanism (D971/D972 full-replacement track). Covers fontSize (numeric
+// mechanism (full-replacement track). Covers fontSize (numeric
 // tiered OR a theme preset-slug string in the desktop tier — the helper's
 // font-size transform resolves a slug via sgs_font_size_value() exactly as
-// the old hand-rolled preset-slug branch here did, closing the D569/D570/
-// D574 bug class the same way) + lineHeight/letterSpacing (tiered) plus
+// the old hand-rolled preset-slug branch here did, closing the earlier change/
+// bug class the same way) + lineHeight/letterSpacing (tiered) plus
 // fontWeight/fontStyle/textDecoration/textTransform/fontFamily/textAlign
 // (base-only, moved here from step 4's $base_decls above).
 // The 4th argument is the ADJACENT-SIBLING selector that `textIndent` alone is
@@ -388,7 +387,7 @@ $css_base_and_tiers .= sgs_link_weight_css( $attributes, 'linkFontWeight', $scop
 // All other non-responsive declarations (colour, font, border, box-shadow,
 // width) — one scoped rule, never inline (Spec 32 FR-32-1 / step 4).
 $css_base_decls = $base_decls ? $scope . '{' . implode( ';', $base_decls ) . ';}' : '';
-// D636 — old-browser fallback for a gradient textColour; a no-op
+// old-browser fallback for a gradient textColour; a no-op
 // (returns '') when $text_colour was a flat colour.
 $css_base_decls .= sgs_text_colour_gradient_fallback_rule( $scope, $text_colour_effective );
 
@@ -511,7 +510,7 @@ if ( $drop_cap ) {
 	if ( $first_letter_font_weight ) {
 		$fl_decls[] = 'font-weight:' . $first_letter_font_weight;
 	}
-	// D636 — sibling gradient attribute wins when set+valid.
+	// sibling gradient attribute wins when set+valid.
 	$first_letter_colour_effective = sgs_resolve_text_colour_or_gradient( $first_letter_colour, $first_letter_colour_gradient );
 	if ( '' !== $first_letter_colour_effective ) {
 		$first_letter_colour_decl = sgs_text_colour_decl( $first_letter_colour_effective );
@@ -535,7 +534,7 @@ $text_hover_shared = array(
 	'class' => '',
 	'css'   => '',
 );
-// D636 — sibling gradient attribute wins when set+valid; the OR'd
+// sibling gradient attribute wins when set+valid; the OR'd
 // gradient siblings here keep $has_hover true when only a gradient is set.
 $hover_colour_effective    = sgs_resolve_text_colour_or_gradient( $hover_colour, $hover_colour_gradient );
 $first_letter_colour_hover = (string) ( $attributes['firstLetterColourHover'] ?? '' );
@@ -631,12 +630,12 @@ $responsive_css = trim( $css_base_decls . $css_widths . $css_base_spacing_radius
 // inline on the element.
 // ---------------------------------------------------------------------------
 
-// D303: the anchor token is added as a CLASS so the class-scoped per-instance CSS
+// the anchor token is added as a CLASS so the class-scoped per-instance CSS
 // selector (`.wp-block-sgs-text.{anchor}`, $scope above) matches; the id="…" is still
 // written below for operator anchors / linking.
 $wrapper_args = array( 'class' => 'wp-block-sgs-text ' . esc_attr( $anchor ) . ( '' !== ( $text_hover_shared['class'] ?? '' ) ? ' ' . $text_hover_shared['class'] : '' ) );
 // The anchor token doubles as the scoping token: it is added as a CLASS above so
-// $scope (`.wp-block-sgs-text.{anchor}`, D303) matches, and written as id="…" here
+// $scope (`.wp-block-sgs-text.{anchor}`) matches, and written as id="…" here
 // for operator anchors and in-page linking. The generated hash uid therefore
 // attaches too, not only an operator-set anchor.
 if ( $anchor ) {

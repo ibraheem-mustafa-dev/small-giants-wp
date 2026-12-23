@@ -12,7 +12,7 @@ It never edits block.json files. Container capabilities are opt-in per block at
 panel level: a block mounts the sgs/container editor panels it needs and declares the
 matching attributes.
 
-Criterion (D150 validated, 5 qc-council rounds — FP-1 DB-first, no hardcoded
+Criterion (validated, 5 qc-council rounds — FP-1 DB-first, no hardcoded
 block→kind dict):
   A block is container-bearing iff it WRAPS CHILDREN via ANY of:
   (a) a real InnerBlocks slot (save.js InnerBlocks.Content OR edit.js
@@ -20,7 +20,7 @@ block→kind dict):
   (b) a strong layout-orchestration attr (grid: columns*/gridTemplate*/
       gridItem*/justifyItems/alignContent; flex: direction/justifyContent/
       wrap/alignItems; or `layout`). `gap` ALONE does NOT qualify.
-  NOTE: D150 also defines criterion (c) — array-of-OBJECTS content attr
+  NOTE: an earlier change also defines criterion (c) — array-of-OBJECTS content attr
   (e.g. a block with a `type: "array"` attr whose items are objects
   representing child content units). This criterion is NOT currently
   implemented in detection. Every block in the roster qualifies via (a)
@@ -133,7 +133,7 @@ def apply_to_seed_file(container_bearing, seed_file: Path = BLOCK_COMPOSITION_FI
 
 
 # ---------------------------------------------------------------------------
-# Detection criterion patterns (D150 validated)
+# Detection criterion patterns (validated)
 # ---------------------------------------------------------------------------
 
 # (b) Strong layout-orchestration attrs — presence of ANY qualifies (gap alone does NOT).
@@ -461,10 +461,10 @@ def main() -> int:
 
     # Ground-truth validation
     EXPECTED = {
-        # sgs/site-header added 2026-07-13 (Spec 17 §S9 / FR-S9-2, D323 header system):
+        # sgs/site-header added 2026-07-13 (Spec 17 §S9 / FR-S9-2, header system):
         # section-KIND header shell (containerKind override) that stacks up to 3
         # sgs/site-header-row children; delegates its outer frame to SGS_Container_Wrapper.
-        # sgs/site-footer added 2026-07-13 (Spec 17 §S9 / FR-S9-3, D325 footer system):
+        # sgs/site-footer added 2026-07-13 (Spec 17 §S9 / FR-S9-3, footer system):
         # section-KIND footer shell delegating to SGS_Container_Wrapper.
         "section": {
             "sgs/hero", "sgs/modal", "sgs/trust-bar",
@@ -487,10 +487,10 @@ def main() -> int:
             # sgs/site-header-row added 2026-07-13 (Spec 17 §S9 / FR-S9-7): the never-overflow
             # cluster row inside sgs/site-header (containerKind override: layout).
             "sgs/site-header-row",
-            # sgs/site-footer-row added 2026-07-13 (Spec 17 §S9 / FR-S9-3, D325): the footer row
+            # sgs/site-footer-row added 2026-07-13 (Spec 17 §S9 / FR-S9-3): the footer row
             # inside sgs/site-footer — a column grid (up to 6 cols → 1 on mobile) or flex cluster.
             "sgs/site-footer-row",
-            # sgs/nav-bar-menu (Spec 36 FR-36-2): layout-KIND nav bar. It is BLOCK-PRIVATE (D539, no
+            # sgs/nav-bar-menu (Spec 36 FR-36-2): layout-KIND nav bar. It is BLOCK-PRIVATE (no
             # SGS_Container_Wrapper) but still genuinely container-bearing on this
             # script's own criterion (b) — Step 6 (2026-09-15) restored `justifyContent`,
             # a real layout-orchestration attr that arranges the rendered item list.
@@ -539,7 +539,7 @@ def main() -> int:
             # and deliberately BLOCK-PRIVATE — it does NOT call SGS_Container_Wrapper. Its root
             # must BE the <dialog> for showModal()/top-layer/::backdrop/native-ESC to work, and
             # putting `display` on a <dialog> base rule defeats the UA's
-            # dialog:not([open]){display:none} (STOP-DIALOG-DISPLAY-GATE). That is the D294 rule
+            # dialog:not([open]){display:none} (STOP-DIALOG-DISPLAY-GATE). That is the rule
             # as written, not an exception to it: a content-KIND composite using only box+width
             # may render block-private. It is listed here because it IS container-bearing by
             # detection (InnerBlocks + containerKind override) — listing it keeps the validator
@@ -555,13 +555,13 @@ def main() -> int:
             # badges through InnerBlocks, so detection reads it on `InnerBlocks` alone. The roster
             # had not been refreshed since it gained that slot; it does not assert wrapper delegation.
             "sgs/decorative-image",
-            # product-faq + product-faq-item added 2026-06-10 (new since D160 — F2/D197).
+            # product-faq + product-faq-item added 2026-06-10 (new since F2).
             "sgs/product-faq", "sgs/product-faq-item",
-            # product-card REMOVED 2026-06-10: the D204 built-in-element rebuild made it
+            # product-card REMOVED 2026-06-10: the built-in-element rebuild made it
             # a standalone block (no sgs/container InnerBlocks wrapper) — it is no longer
             # structurally container-bearing, so it is styled directly (own color+border
             # supports) rather than as a roster block.
-            # team-member REMOVED 2026-06-16 (D228): structurally identical to product-card
+            # team-member REMOVED 2026-06-16: structurally identical to product-card
             # post scalar-rebuild — it uses SGS_Container_Wrapper for its OUTER shell but has
             # built-in/scalar children (no sgs/container InnerBlocks) + its own color/border/
             # typography supports, so it styles directly rather than as a roster block. The
@@ -588,7 +588,7 @@ def main() -> int:
                 print(f"  EXTRA (detected but not expected): {sorted(extra_in_got)}")
 
     if all_match:
-        print("[VALIDATION PASS] Roster matches ground truth (D150+D160, reconciled 2026-06-10: +product-faq/-item, -product-card; correct KINDs)")
+        print("[VALIDATION PASS] Roster matches ground truth (reconciled 2026-06-10: +product-faq/-item, -product-card; correct KINDs)")
     else:
         print()
         print("[VALIDATION FAIL] Roster does NOT match ground truth — fix detection before --apply")

@@ -1,5 +1,5 @@
 /**
- * SGS Tier W — duotone fragment shader (Spec 38 §1.2b, D479).
+ * SGS Tier W — duotone fragment shader (Spec 38 §1.2b).
  *
  * Single-pass, per-pixel: Rec. 709 luminance drives a `mix()` between
  * `uShadow` and `uHighlight`, then the result is blended back toward the

@@ -30,7 +30,7 @@
         "current": {
           "cssRealisation": "[aria-selected=\"true\"], [aria-current], .is-active",
           "dbRows": 13,
-          "note": "Unifies the tabs case AND the nav case in one state. RENAMED from `selected` 2026-08-19 (D676 ruled it, D678 landed it) — code layer, classifier, 4 block.json manifests, the derived cache, and a /sgs-update reseed. Live DB verified: current 13, selected 0."
+          "note": "Unifies the tabs case AND the nav case in one state. RENAMED from `selected` 2026-08-19 (An earlier change ruled it, landed it) — code layer, classifier, 4 block.json manifests, the derived cache, and a /sgs-update reseed. Live DB verified: current 13, selected 0."
         },
         "scrolled": {
           "cssRealisation": ".is-header-scrolled",
@@ -56,7 +56,7 @@
     "colour": {
       "specRef": ".claude/specs/35-BLOCK-INSPECTOR-UX-STANDARD.md PART O §1 (canonical) + §1 field 9 (the state + shape rule)",
       "recipes": {
-        "_note": "Source: .claude/plans/2026-08-22-colour-control-bundles-BRIEF.md 'The five members of the colour-control family' table (Bean-ruled 2026-08-22). This is the SINGLE contract both the rule-31 detector and every migration agent read for 'what does a conformant row/control look like' — so two agents cannot interpret the recipe differently. Only 0-rule-31-findings-for-that-row is CHECKABLE (enforced by a rule); rowShape/livesAs here are migration GUIDANCE, not gates (see phase-colour-conformance.md P-6).",
+        "_note": "Source: 'The five members of the colour-control family' table (Bean-ruled 2026-08-22). This is the SINGLE contract both the rule-31 detector and every migration agent read for 'what does a conformant row/control look like' — so two agents cannot interpret the recipe differently. Only 0-rule-31-findings-for-that-row is CHECKABLE (enforced by a rule); rowShape/livesAs here are migration GUIDANCE, not gates (P-6).",
         "fill": {
           "livesAs": "SgsColourPanel row",
           "paintHelper": "sgs_background_paint_decl()",
@@ -117,7 +117,7 @@
           "independentlySufficient": false,
           "independentlySufficientWhy": "Single-state by construction, a whole-block overlay rather than the block's colour panel. sgs/site-footer reaches it via BackgroundPanel while still having NO SgsColourPanel — scoring that CONFORMANT hid a real violation (measured 2026-08-20).",
           "path": "src/components/GradientOverlayControl.js",
-          "constraint": "NO LONGER SINGLE-STATE (corrected 2026-08-22, D738). It now takes a normal + hover pair and renders them as TABS INSIDE ONE POPOVER via DesignTokenPicker's states array, so a row needing hover CAN use it. The previous text was accurate when written and was load-bearing: it predicted, in advance, the exact failure that then happened — a dispatch scoped to BackgroundPanel.js could not lift the constraint, so hover shipped as a SECOND ROW instead of a tab. Hover is emitted only when the caller's attrNames carries solidHover/gradientHover, so callers passing a custom map without them (the two shape-divider rows, hero media/content backgrounds) keep one state and no tabs. ⛔ Build its states as LITERAL array entries, never a .map() over a spec list: rule 31 resolves the state count STATICALLY and cannot evaluate a runtime predicate. A first fix used .filter().map(), rendered both states correctly, and made the rule report 'carries 1 state' — the code improved while the gate went blind, which is worse than the honest finding it replaced."
+          "constraint": "NO LONGER SINGLE-STATE (corrected 2026-08-22). It now takes a normal + hover pair and renders them as TABS INSIDE ONE POPOVER via DesignTokenPicker's states array, so a row needing hover CAN use it. The previous text was accurate when written and was load-bearing: it predicted, in advance, the exact failure that then happened — a dispatch scoped to BackgroundPanel.js could not lift the constraint, so hover shipped as a SECOND ROW instead of a tab. Hover is emitted only when the caller's attrNames carries solidHover/gradientHover, so callers passing a custom map without them (the two shape-divider rows, hero media/content backgrounds) keep one state and no tabs. ⛔ Build its states as LITERAL array entries, never a .map() over a spec list: rule 31 resolves the state count STATICALLY and cannot evaluate a runtime predicate. A first fix used .filter().map(), rendered both states correctly, and made the rule report 'carries 1 state' — the code improved while the gate went blind, which is worse than the honest finding it replaced."
         }
       },
       "bannedLookalikes": {
@@ -230,7 +230,7 @@
           "why": "A text gradient is background-image plus background-clip:text, and background-clip clips the element's WHOLE background painting area to the glyph shapes — background-COLOUR included. On an element carrying its own background, a gradient would clip that fill to the letters and destroy it.",
           "statedOnce": "Read from the element manifest by rule 31 (textSharesElementWithBackground): an element whose attrMap maps both a css:color* and a css:background* member IS the shared element. No block roster is hardcoded and no per-block entry has to be written and kept honest — the same shape as the shadow exemption (S-3).",
           "consequence": "sgs/button's per-block colourExemptions.text entry was REMOVED 2026-08-22: with the mechanism stating the fact, that entry was a second owner, and if the two ever disagreed the per-block one would silently win. Verified neutral — removing it left rule 31 at 355 with zero sgs/button findings.",
-          "notALimitOfCSS": "This is a DOM-shape constraint, not a CSS law. An element with an inner text node can carry both. sgs/button is exempt because D288 makes the <a> itself the block root, leaving no inner element; sgs/nav-drawer is NOT exempt because it paints text on .sgs-nav-drawer__body while the background sits on the dialog root."
+          "notALimitOfCSS": "This is a DOM-shape constraint, not a CSS law. An element with an inner text node can carry both. sgs/button is exempt because makes the <a> itself the block root, leaving no inner element; sgs/nav-drawer is NOT exempt because it paints text on .sgs-nav-drawer__body while the background sits on the dialog root."
         }
       },
       "qualifiesWhen": {
@@ -249,7 +249,7 @@
           "means": "there is a surface for a colour control to govern"
         },
         "paintedByAncestor": {
-          "_note": "⚠ MEASURED 2026-08-19, and it changes WHERE the control belongs, not whether it exists. Every sgs/form-field-* block declares 4 elements (label/input/help/error) and paints ZERO of them; sgs/form paints all 52. So the field blocks qualify for colour COLLECTIVELY, and the control belongs on the ANCESTOR with children inheriting — the group-default pattern sgs/multi-button already proves (--sgs-mb-btn-*-default, D640). A predicate that only looked at the block's own stylesheet would wrongly report 13 form blocks as NOT-APPLICABLE.",
+          "_note": "⚠ MEASURED 2026-08-19, and it changes WHERE the control belongs, not whether it exists. Every sgs/form-field-* block declares 4 elements (label/input/help/error) and paints ZERO of them; sgs/form paints all 52. So the field blocks qualify for colour COLLECTIVELY, and the control belongs on the ANCESTOR with children inheriting — the group-default pattern sgs/multi-button already proves (--sgs-mb-btn-*-default). A predicate that only looked at the block's own stylesheet would wrongly report 13 form blocks as NOT-APPLICABLE.",
           "source": "declared supports.sgs.elements with zero own paint declarations",
           "means": "qualifies, but the control's home is the ancestor that paints it"
         },
@@ -276,12 +276,12 @@
         "omissionNotDisabling": {
           "rule": "A row that does not apply to the block's current variant/config is OMITTED from the `rows` array passed to SgsColourPanel — never rendered disabled, never CSS-hidden.",
           "mechanism": "SgsColourPanel.js:109 — `(rows || []).filter(Boolean)`. A falsy array entry (e.g. `condition && {...}`) drops silently before render.",
-          "referenceImplementation": "sgs/icon-list, edit.js:328 — icon-colour row omitted unless the marker renders an icon/emoji glyph; border-colour row omitted unless a border style is selected. Cites D609 9c in its own inline comment.",
+          "referenceImplementation": "sgs/icon-list, edit.js:328 — icon-colour row omitted unless the marker renders an icon/emoji glyph; border-colour row omitted unless a border style is selected. Cites rule 9c in its own inline comment.",
           "relationToField9c": "Extends field 9c ('a colour is never an optional ToolsPanelItem, never hideable behind a +') from an APPLICABLE-colour disclosure ban to an INAPPLICABLE-colour existence ban — the row must not be in the array at all, not merely undisclosed."
         },
         "elementPanelException": {
           "component": "SgsBorderControl",
-          "why": "The one purpose-built composite that renders a colour inside an ELEMENT's own panel instead of the shared SgsColourPanel — it pairs border colour with width/style/radius on shared popover lines (Spec 35 §14, D881).",
+          "why": "The one purpose-built composite that renders a colour inside an ELEMENT's own panel instead of the shared SgsColourPanel — it pairs border colour with width/style/radius on shared popover lines (Spec 35 §14).",
           "howItDiffers": "SgsBorderControl owns its colour rendering internally. It does not call SgsColourPanel and does not use the rows={[...]} shape — so it neither competes with nor counts against the one-panel-per-block rule above.",
           "generalMechanismStatus": "NOT BUILT. SgsColourPanel hardcodes its own InspectorControls group=\"styles\" + PanelBody title=\"Colour\" (SgsColourPanel.js:116-121), and zero blocks render a colour control directly inside an element panel outside SgsBorderControl. A second element-panel colour composite requires a design gate before any block adopts it — do not extend this pattern ad hoc per block."
         }
@@ -350,7 +350,7 @@
           "command": "python plugins/sgs-blocks/scripts/surveys/survey-control-mounts.py . (BLOCK.JSON DERIVED section)"
         },
         "nativeControlContract": {
-          "command": "python plugins/sgs-blocks/scripts/surveys/extract-native-contracts.py .claude/scratch/goldens-agent/native-contracts",
+          "command": "python plugins/sgs-blocks/scripts/surveys/extract-native-contracts.py <contracts-dir>",
           "required": [
             "onChange"
           ],
@@ -374,7 +374,7 @@
         }
       },
       "bannedLookalikes": {
-        "_note": "Spec 35 §4.3, all three RESOLVED as of 2026-08-11 (D561) — 0 live violations. Kept as regression guards, exactly like colour's zero-instance set.",
+        "_note": "Spec 35 §4.3, all three RESOLVED as of 2026-08-11 — 0 live violations. Kept as regression guards, exactly like colour's zero-instance set.",
         "jsxComponents": [],
         "patterns": [
           {
@@ -384,7 +384,7 @@
           },
           {
             "shape": "TextControl standing in for UnitControl",
-            "why": "accepts invalid CSS, e.g. sgs/card-grid.cardRadius's old help text 'e.g. 8px' — FIXED 2026-08-11 (D561)",
+            "why": "accepts invalid CSS, e.g. sgs/card-grid.cardRadius's old help text 'e.g. 8px' — FIXED 2026-08-11",
             "liveInstances": 0
           }
         ],
@@ -432,7 +432,7 @@
           "command": "python one-liner over src/blocks/*/block.json reading supports.spacing (see nativeUi block above for the exact script)"
         },
         "nativeControlContract": {
-          "command": "python plugins/sgs-blocks/scripts/surveys/extract-native-contracts.py .claude/scratch/goldens-agent/native-contracts",
+          "command": "python plugins/sgs-blocks/scripts/surveys/extract-native-contracts.py <contracts-dir>",
           "required": [],
           "note": "UnitControl declares zero required props in its own README — was one of the 7 silently-broken components fixed in Job 1 of this session (the heading format was the combined `### `propName`: `Type`` shape, which the original parser's bare-heading-only regex could not match at all)",
           "source": "unit-control.md"
@@ -512,7 +512,7 @@
           "command": "python plugins/sgs-blocks/scripts/surveys/survey-control-reach.py . (run from plugins/sgs-blocks)"
         },
         "nativeControlContract": {
-          "note": "BoxControl (@wordpress/components, the RAW primitive ResponsiveBoxControl wraps) declares 0 required props per its own README — command: python plugins/sgs-blocks/scripts/surveys/extract-native-contracts.py .claude/scratch/goldens-agent/native-contracts, source box-control.md (this component's README already parsed correctly under the ORIGINAL Job 1 regex — it was never one of the 7 broken)."
+          "note": "BoxControl (@wordpress/components, the RAW primitive ResponsiveBoxControl wraps) declares 0 required props per its own README — command: python plugins/sgs-blocks/scripts/surveys/extract-native-contracts.py, source box-control.md (this component's README already parsed correctly under the ORIGINAL Job 1 regex — it was never one of the 7 broken)."
         }
       }
     },
@@ -614,7 +614,7 @@
         "patterns": [
           {
             "shape": "per-tier duplicate media pickers instead of one ResponsiveControl-wrapped picker",
-            "why": "sgs/responsive-logo/edit.js:281-305 renders THREE always-visible logo slots (Spec 35 §7.3) — the D521 art-direction-tier rollout's one named exception (per plugins/sgs-blocks/CLAUDE.md's Responsive Logo row, predates D521 by two days)",
+            "why": "sgs/responsive-logo/edit.js:281-305 renders THREE always-visible logo slots (Spec 35 §7.3) — the art-direction-tier rollout's one named exception (per plugins/sgs-blocks/CLAUDE.md's Responsive Logo row, predates by two days)",
             "liveInstances": 1
           }
         ],
@@ -663,7 +663,7 @@
         "nativeControlContract": {
           "note": "FocalPointPicker (a MEDIA sub-control) REQUIRES url, value, onChange per its own README — one of the components extract-native-contracts.py parsed correctly on the ORIGINAL regex (not one of the 7 broken ones).",
           "source": "focal-point-picker.md",
-          "command": "python plugins/sgs-blocks/scripts/surveys/extract-native-contracts.py .claude/scratch/goldens-agent/native-contracts"
+          "command": "python plugins/sgs-blocks/scripts/surveys/extract-native-contracts.py <contracts-dir>"
         }
       }
     },
@@ -828,7 +828,7 @@
           "command": "python plugins/sgs-blocks/scripts/surveys/survey-control-reach.py . (run from plugins/sgs-blocks)"
         },
         "nativeControlContract": {
-          "command": "python plugins/sgs-blocks/scripts/surveys/extract-native-contracts.py .claude/scratch/goldens-agent/native-contracts",
+          "command": "python plugins/sgs-blocks/scripts/surveys/extract-native-contracts.py <contracts-dir>",
           "textControlRequired": [
             "value",
             "onChange"
@@ -890,7 +890,7 @@
         "rule": "Not applicable."
       },
       "scope": {
-        "eligible": "roster.json has no dedicated icon surface — Spec 35 §10.5: block_capabilities capability icon-picker (13 blocks / 15 sites), declared via supports.sgs.iconPicker. Never scope by role LIKE 'icon-%' — that role family is the CONVERTER's icon-source discriminator (D525 separated the two deliberately).",
+        "eligible": "roster.json has no dedicated icon surface — Spec 35 §10.5: block_capabilities capability icon-picker (13 blocks / 15 sites), declared via supports.sgs.iconPicker. Never scope by role LIKE 'icon-%' — that role family is the CONVERTER's icon-source discriminator (separated the two deliberately).",
         "rosterPath": "scripts/consistency/roster.json (no matching surface key)",
         "warning": "the census must scan PAST edit.js — sgs/cart mounts the picker from TriggerSettingsControls.js; a per-block edit.js-only scan reports 12 and looks complete but misses this one (Spec 35 §10.5)."
       },
@@ -984,7 +984,7 @@
           "storageShape": "one object-typed attr {desktop,tablet,mobile}",
           "adoption": "REACH 44 of 83 (measured 2026-08-19) — direct 23, +21 hidden"
         },
-        "bindingRule": "THE PAIRING IS BINDING — Spec 35 §12.3 table: scalar-base-with-siblings -> ResponsiveControl ONLY; object-base-no-siblings -> ResponsiveOverride ONLY. A mismatch is destructive and SILENT in both directions (D563, 2026-08-11 — broke live on 19 blocks via ContainerWrapperControls.js when gap migrated shape and the shared control kept writing the old sibling attrs, which WordPress silently discarded, D338).",
+        "bindingRule": "THE PAIRING IS BINDING — Spec 35 §12.3 table: scalar-base-with-siblings -> ResponsiveControl ONLY; object-base-no-siblings -> ResponsiveOverride ONLY. A mismatch is destructive and SILENT in both directions (2026-08-11 — broke live on 19 blocks via ContainerWrapperControls.js when gap migrated shape and the shared control kept writing the old sibling attrs, which WordPress silently discarded).",
         "gate": "lint-responsive-controls.py — a WIRED prebuild gate naming exactly these two primitives (council S6). Any reshape proposal must change that gate in the same commit or the build fails."
       },
       "bannedLookalikes": {
@@ -1010,8 +1010,8 @@
           },
           {
             "shape": "blending ResponsiveControl with ResponsiveOverride on ONE attr family",
-            "why": "the exact D563 defect class — a mismatch is destructive and silent, not merely a style inconsistency",
-            "liveInstances": "0 remaining as of D563's fix, per the spec's own text — not independently re-verified this session"
+            "why": "the exact defect class — a mismatch is destructive and silent, not merely a style inconsistency",
+            "liveInstances": "0 remaining as of an earlier change's fix, per the spec's own text — not independently re-verified this session"
           }
         ],
         "matchRule": "DeviceTabs is banned as an exact JSX identifier (Set membership). The ban stands, but its previous justification was false: this entry claimed DeviceTabs is STILL exported from components/index.js. It is not - DeviceTabs.js does not exist and the barrel has no such export (verified 2026-09-03). The ban is now a pure regression guard against reintroduction, same discipline as colour's zero-instance guards."
@@ -1084,7 +1084,7 @@
           },
           {
             "shape": "a TextControl taking a raw CSS border shorthand",
-            "why": "0 remaining as of 2026-08-11 (D566) — the last one was gridItemBorder, now the composed builder",
+            "why": "0 remaining as of 2026-08-11 — the last one was gridItemBorder, now the composed builder",
             "liveInstances": 0
           },
           {
@@ -1105,7 +1105,7 @@
         "specRef": "PART O §14 fields 2, 8",
         "rule1": "per-side values, a real units array, alpha on the colour, a label",
         "rule2": "RADIUS is already responsive and built — 12 blocks declare ...borderRadius{Tablet,Mobile}, 17 mounts in production (Spec 35 §14.8, ANSWERED not open)",
-        "rule3": "WIDTH/STYLE/COLOUR are DELIBERATELY desktop-only in practice — 0 of 83 block.json files declare a Tablet/Mobile sibling for borderWidth or border{Style,Colour,Color}. This is a DEMAND ruling (Bean, D560), not a capability ruling — the wrapper is already tier-plumbed, so reversing costs only block-side attrs. Promotion trigger: the first block/stored-instance/draft-clone that actually carries a per-device border width."
+        "rule3": "WIDTH/STYLE/COLOUR are DELIBERATELY desktop-only in practice — 0 of 83 block.json files declare a Tablet/Mobile sibling for borderWidth or border{Style,Colour,Color}. This is a DEMAND ruling (Bean), not a capability ruling — the wrapper is already tier-plumbed, so reversing costs only block-side attrs. Promotion trigger: the first block/stored-instance/draft-clone that actually carries a per-device border width."
       },
       "exemption": {
         "declareAt": "N/A — Spec 35 §14 records no exemption mechanism.",
@@ -1221,7 +1221,7 @@
       },
       "knownStaleTrap_link_backlog": {
         "claim": "Spec 35 §2.6 (dated 2026-08-13) names 7 blocks still on SgsLinkControl's inline mount: brand-strip, card-grid, form, pricing-table, social-icons, team-member, trust-bar.",
-        "reMeasured2026_08_19": "survey-control-mounts.py's ZERO MOUNTS ANYWHERE line reports SgsLinkControl at 0 mounts tree-wide — a DIFFERENT figure from the spec's 7-block backlog. Recorded as an open discrepancy, NOT resolved here: either the 7-block migration completed since the spec text was last edited, or (more likely, per the D523 repeater-item blind spot this same spec documents elsewhere) the survey script's per-file scan cannot see repeater-item mounts the same way it cannot see pricing-table's item editor. Do not trust either figure over the other without opening the 7 named files directly — flagged, not guessed.",
+        "reMeasured2026_08_19": "survey-control-mounts.py's ZERO MOUNTS ANYWHERE line reports SgsLinkControl at 0 mounts tree-wide — a DIFFERENT figure from the spec's 7-block backlog. Recorded as an open discrepancy, NOT resolved here: either the 7-block migration completed since the spec text was last edited, or (more likely, per the repeater-item blind spot this same spec documents elsewhere) the survey script's per-file scan cannot see repeater-item mounts the same way it cannot see pricing-table's item editor. Do not trust either figure over the other without opening the 7 named files directly — flagged, not guessed.",
         "verifiedVia": "python plugins/sgs-blocks/scripts/surveys/survey-control-mounts.py . (run from plugins/sgs-blocks)"
       },
       "bannedLookalikes": {

@@ -1,6 +1,6 @@
 """Migration: correct every unreachable, synthetic `css_property` value on the
 Gradient-attribute family across the whole framework (Task 1b follow-up census,
-D873/D778/migration-method/SKILL.md "single-function/single-table" shape).
+An earlier change/migration-method/SKILL.md "single-function/single-table" shape).
 
 ROOT CAUSE (verified against sgs-framework.db + render.php, not inferred):
 `property_suffixes` carries exactly ONE row for the `Gradient` suffix —
@@ -386,7 +386,7 @@ _ROOT_DOMAIN_ELEMENTS = ("", "root", "self", "wrapper")
 # migration's css_element disambiguation — `census_content_layer_findings()`
 # below reports them (Rule 4, no silent skipping) without attempting to fix
 # them here. GRID_AREA is excluded entirely: its resolver was removed in full
-# at D642 (`converter/resolvers/__init__.py`, `converter/services/
+# (`converter/resolvers/__init__.py`, `converter/services/
 # layer_detect.py`) — no live caller ever queries css_layer='GRID_AREA'
 # through this mechanism, so a GRID_AREA-tagged collision (e.g.
 # sgs/container's gridItemBackgroundGradient/gridItemBorderGradient sharing a

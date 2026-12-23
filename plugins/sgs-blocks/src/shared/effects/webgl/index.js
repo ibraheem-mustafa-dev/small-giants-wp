@@ -1,5 +1,5 @@
 /**
- * SGS Tier W — the public surface (Spec 38 §1.2b, D479).
+ * SGS Tier W — the public surface (Spec 38 §1.2b).
  *
  * WHAT THIS IS. The single entry point into the WebGL rendering substrate.
  * Everything outside this directory reaches the GPU only through

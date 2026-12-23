@@ -1,8 +1,7 @@
 'use strict';
 
 /**
- * Shadow lift on hover for STATIC stylesheets (design H4, stylesheet part —
- * `.claude/reports/2026-09-23-shadow-hover-lift-design.md`).
+ * Shadow lift on hover for STATIC stylesheets (design H4, stylesheet part).
  *
  * For each RESTING rule that draws a `box-shadow` (not `none`/a global
  * keyword) and has no `:hover` rule for the same selector in the same file,

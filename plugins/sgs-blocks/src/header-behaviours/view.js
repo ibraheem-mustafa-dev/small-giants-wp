@@ -52,7 +52,7 @@
  *      instead of translating, so the header genuinely shrinks with no gap.
  *      When the header is not pinned the shipped translateY path is used
  *      unchanged — that byte-identical fallback is the regression test.
- *      Footer rows never collapse (footer rows get no sticky, D390).
+ *      Footer rows never collapse (footer rows get no sticky).
  *
  * State classes for #2/#3 are toggled on document.body; CSS descends from
  * body. State classes for #4 are toggled on the ROW element itself; CSS
@@ -646,7 +646,7 @@ function isPageScrollLocked() {
 				el: row,
 				// The row's OWN header, not the page's first one — a row
 				// belongs to whichever header contains it, and a footer row
-				// resolves null here (footer rows never collapse, D390).
+				// resolves null here (footer rows never collapse).
 				headerEl: row.closest( 'header.sgs-site-header' ),
 				transparentTiers: parseTierList(
 					row.dataset.sgsRowTransparent
@@ -677,7 +677,7 @@ function isPageScrollLocked() {
 		 *
 		 * True only while the row's OWN header is MEASURED as pinned. Footer
 		 * rows are never eligible (they resolve no header — footer rows get no
-		 * sticky, D390), and neither is a row whose header is not pinned, which
+		 * sticky), and neither is a row whose header is not pinned, which
 		 * is what keeps the shipped translate path byte-identical (the FR-37-40
 		 * regression test).
 		 *

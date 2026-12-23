@@ -49,7 +49,7 @@ extension's OWN colour-control usage as a separate, DB-independent, file-level
 section — informational only, no denominator, not merged into the by-property
 DB-backed table.
 
-KNOWN LIMITATION (repeater items): this survey does not implement the D523
+KNOWN LIMITATION (repeater items): this survey does not implement the earlier change
 repeater-item guard (a control inside a `.map()` iteration over the attribute's
 OWN value is a per-item control, not the array attribute's control). Colour
 attrs surveyed here are scalar top-level attrs, not the array/object attrs the

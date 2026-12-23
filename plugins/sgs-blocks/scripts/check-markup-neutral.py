@@ -82,9 +82,9 @@ _NEUTRAL_SUFFIXES = (".php", ".css", ".js")
 # (filename, changed lines, expected_neutral) — exercises the CSS/JS branch.
 _NON_PHP_SELF_TEST_CASES = [
     ("style.css comment-only is NEUTRAL", "style.css",
-     [" * (Spec 37 §3.6 / FR-37-12, D455).", "/* renamed ref */"], True),
+     [" * (Spec 37 §3.6 / FR-37-12).", "/* renamed ref */"], True),
     ("edit.js comment-only is NEUTRAL", "edit.js",
-     ["// D455 — mirrors the frontend lock."], True),
+     ["// mirrors the frontend lock."], True),
     ("NEGATIVE CONTROL — a real CSS declaration is NOT neutral", "style.css",
      ["\tgap: 16px;"], False),
     ("NEGATIVE CONTROL — a real JS statement is NOT neutral", "edit.js",

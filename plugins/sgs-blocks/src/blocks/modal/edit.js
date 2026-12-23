@@ -247,7 +247,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	return (
 		<>
 			{ /* Close button colour — was two DesignTokenPickers inside "Modal
-			   Settings" (comment there cited D622, since superseded — every
+			   Settings" (comment there cited an earlier change, since superseded — every
 			   fill/text/link colour lives in this shared panel now, see
 			   SgsColourPanel.js's own docblock). Rendered first per that
 			   component's own ordering requirement (before any other
@@ -357,7 +357,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			   overlayColour) moved into the row above via `scrimColourRow()`
 			   in the U-2 Addendum A modal migration (2026-09-24) — it now
 			   paints the shared viewport scrim, not this block's own
-			   `::backdrop`. `linked: true` per D619. None of the old
+			   `::backdrop`. `linked: true`. None of the old
 			   DesignTokenPickers below passed `linked`, so this migration
 			   also fixes a pre-existing gap (a converter-written slug would
 			   previously have shown as "unset"). */ }
@@ -442,7 +442,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					{ 'none' === triggerStyle && ! anchor && (
 						<ModalNoOpenerWarning anchor={ anchor } />
 					) }
-					{ /* Moved in from the shared SgsColourPanel (D622 — an
+					{ /* Moved in from the shared SgsColourPanel (an
 					     element-scoped colour belongs in its own element's
 					     TIER 1 panel; "trigger button" is a declared element
 					     whose attrMap claims triggerColour/triggerBackground). */ }
@@ -548,7 +548,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
 					/>
-					{ /* Moved in from the shared SgsColourPanel (D622); "dialog"
+					{ /* Moved in from the shared SgsColourPanel; "dialog"
 					     is a declared element whose attrMap claims
 					     modalBackground. */ }
 					<DesignTokenPicker

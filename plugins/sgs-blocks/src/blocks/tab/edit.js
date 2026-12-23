@@ -95,7 +95,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		[ clientId, tabIndex ]
 	);
 
-	// D288/D636 pattern (mirrors sgs/container): render.php applies textColour/
+	// pattern (mirrors sgs/container): render.php applies textColour/
 	// textColourGradient to $root_sel — the block's own root `wrapper` element
 	// (block.json attrMap css:color/css:background-image) — so the preview
 	// belongs on blockProps.style, merged with the existing active/hidden toggle.

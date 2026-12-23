@@ -1,5 +1,5 @@
 {
-  "__comment__": "Canonical bare-HTML-tag -> SGS-block bridge (D270, 2026-07-04). SINGLE SOURCE OF TRUTH for what SGS block an un-BEM-classed HTML tag becomes during cloning (the atomic-tag walker exception, Spec 31 §13.2 FR-31-3). Encodes universal HTML semantics (every <h2> -> sgs/heading), NOT per-block or per-case routing. Loaded into the html_tag_to_core_block DB table by dbschema/seed_reference_data.py; readers query the DB, never this file. Values are [target_sgs_block_slug, note]. Keys starting with __ are ignored. Edit HERE.",
+  "__comment__": "Canonical bare-HTML-tag -> SGS-block bridge (2026-07-04). SINGLE SOURCE OF TRUTH for what SGS block an un-BEM-classed HTML tag becomes during cloning (the atomic-tag walker exception, Spec 31 §13.2 FR-31-3). Encodes universal HTML semantics (every <h2> -> sgs/heading), NOT per-block or per-case routing. Loaded into the html_tag_to_core_block DB table by dbschema/seed_reference_data.py; readers query the DB, never this file. Values are [target_sgs_block_slug, note]. Keys starting with __ are ignored. Edit HERE.",
   "h1": ["sgs/heading", "Heading level 1 — atomic walker fallback"],
   "h2": ["sgs/heading", "Heading level 2"],
   "h3": ["sgs/heading", "Heading level 3"],
@@ -15,7 +15,7 @@
   "blockquote": ["sgs/quote", "Quote block"],
   "ul": ["sgs/icon-list", "Unordered list → SGS icon-list"],
   "ol": ["sgs/icon-list", "Ordered list → SGS icon-list (ordered flag set via _atomic_attrs_for items)"],
-  "audio": ["sgs/audio", "Audio element → dedicated sgs/audio block (D268)"],
+  "audio": ["sgs/audio", "Audio element → dedicated sgs/audio block"],
   "details": ["sgs/accordion-item", "Native disclosure (details and its summary) → sgs/accordion-item, which replaces core/details (Bean, 2026-10-13, Spec 48 FR-48-6)"],
   "hr": ["sgs/separator", "Thematic break → sgs/separator, which replaces core/separator"]
 }

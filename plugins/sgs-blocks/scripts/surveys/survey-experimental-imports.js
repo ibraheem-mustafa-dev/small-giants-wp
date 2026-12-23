@@ -2,7 +2,7 @@
 /**
  * survey-experimental-imports.js — the `__experimental*` compat-boundary triad.
  *
- * ONE DETECTOR, THREE MODES (D542, Bean-locked):
+ * ONE DETECTOR, THREE MODES (Bean-locked):
  *   --survey  census of every raw `__experimental*` component import
  *   --fix     codemod rewriting them to import from src/components/primitives
  *             (DRY RUN by default; --apply writes)
@@ -15,7 +15,7 @@
  * spelling exists), so such an import builds green and then crashes the editor with React error
  * #130. The alias list is derived from src/components/primitives/index.js, never hand-copied.
  *
- * WHY (Spec 35 Phase 0 item 0d, D565)
+ * WHY (Spec 35 Phase 0 item 0d)
  * -----------------------------------
  * Every component primitive this tree imports from WordPress is
  * `__experimental*` — core's explicit statement that it may be renamed or
@@ -23,7 +23,7 @@
  * across 50 files, 10 symbols. Routing them through one barrel turns a rename
  * from a 50-file emergency into a one-line edit.
  * (This header said 47 when first committed — the number a line-start-anchored
- * grep gave, which this detector itself corrected to 50. Fixed per D566.)
+ * grep gave, which this detector itself corrected to 50. Fixed.)
  *
  * THREE TRAPS THIS ENCODES, each measured rather than assumed:
  *
@@ -76,7 +76,7 @@ const SPECIFIER = /(__experimental[A-Za-z0-9_]+)\s+as\s+([A-Za-z0-9_$]+)/g;
 
 /**
  * NON-IMPORT access to the same unstable symbols — the blind spot this gate had
- * on the day it shipped, found by a QC council (D566).
+ * on the day it shipped, found by a QC council.
  *
  * `IMPORT_BLOCK` matches only `import { ... } from '@wordpress/...'` statement
  * syntax. Two live files reach `__experimentalNumberControl` through a
@@ -368,7 +368,7 @@ function modeSurvey() {
 	}
 	console.log( `    ${ [ ...quotes.entries() ].map( ( [ q, n ] ) => `${ q } x${ n } file(s)` ).join( ', ' ) }` );
 
-	// D566 — non-import access, the blind spot this gate shipped with.
+	// non-import access, the blind spot this gate shipped with.
 	const nonImport = collectNonImport();
 	console.log( '' );
 	console.log( '  NON-IMPORT access (destructuring wp.components / require()):' );
@@ -436,7 +436,7 @@ function modeFix( apply ) {
 
 function modeCheck() {
 	const results = collect();
-	// D566: non-import access is a real bypass of this gate. Unexempted hits FAIL.
+	// non-import access is a real bypass of this gate. Unexempted hits FAIL.
 	const nonImport = collectNonImport();
 	// A stale exemption is its own defect: it reads as "handled" while pointing at
 	// nothing. Surface it rather than let the list rot silently.
@@ -689,7 +689,7 @@ function selfTest() {
 	const alias = selfTestUnprefixed();
 	failures += alias.failures;
 
-	// ── D566: the non-import blind spot ──────────────────────────────────────
+	// ── the non-import blind spot ──────────────────────────────────────
 	const niCases = [
 		[ 'single-line wp.components destructure IS detected',
 		  "const { __experimentalNumberControl: NumberControl } = wp?.components ?? {};", 1 ],

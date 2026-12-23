@@ -109,7 +109,9 @@ test( 'the join: a slot path picks the slot element, positions are loose, and th
 } );
 
 test( 'the loader names what it could not join, and a surface it cannot join records why on its blank rows', () => {
-	const tmp = fs.mkdtempSync( path.join( HERE, '..', '..', '..', '.claude', 'scratch', 'draft-branches-' ) );
+	const scratch = path.join( HERE, '..', '..', '..', '.claude', 'scratch' );
+	fs.mkdirSync( scratch, { recursive: true } );
+	const tmp = fs.mkdtempSync( path.join( scratch, 'draft-branches-' ) );
 	try {
 		const surfaces = { s: { states: { rest: null }, draft: 'index.html' } };
 		assert.match( loadDraftBranches( { client: 'c', surface: 's', buildDir: tmp, surfaces } ).reason, /no s\.origin\.json/ );

@@ -1,8 +1,8 @@
-"""Audit: which `sgs/%` attributes LACK A MECHANISM that reaches them — the D497 gate.
+"""Audit: which `sgs/%` attributes LACK A MECHANISM that reaches them — the gate.
 
-RE-POINTED 2026-08-05 (Bean's ruling, `.claude/archive/decisions.md` D497). This script previously
+RE-POINTED 2026-08-05 (Bean's ruling). This script previously
 measured block.json's inline `"role"` key against `block_attributes.role` and its closing
-advice literally said "add `supports.sgs.attrRoles`" (Task E). D497 rules Task E OUT: it
+advice literally said "add `supports.sgs.attrRoles`" (Task E). Rules Task E OUT: it
 would relocate 73 auditable override lines into 84 block.json files, not reduce hand
 declaration. **Do not resurrect that advice.**
 
@@ -24,13 +24,13 @@ docstring too):
    (see the WP-CORE COLLISION section below, kept as a clearly separate, non-headline
    report).
 
-WHAT THIS AUDIT MEASURES NOW (D497's actual target)
+WHAT THIS AUDIT MEASURES NOW (actual target)
 -----------------------------------------------------
-D497 rule #1: **`role IS NULL` means exactly one thing -- no seeding mechanism reached
+rule #1: **`role IS NULL` means exactly one thing -- no seeding mechanism reached
 this row.** So the primary, mechanical measure is a straight query:
 `sgs/%` attrs with `role IS NULL` -- SECTION 1 below.
 
-D497 rule #2's measurable end condition for `attr-classification-overrides.json`: "the
+rule #2's measurable end condition for `attr-classification-overrides.json`: "the
 override file contains ONLY entries where the code does X but genuinely MEANS Y -- its
 stated purpose -- and ZERO entries that exist because no mechanism reaches the row. The
 two kinds must be distinguishable per entry so the second count is visible and can only
@@ -43,7 +43,7 @@ structural detectors (the same three the content-role fingerprint uses) against 
 hide it (its role is already hand-set by the override). If the detectors now independently
 derive a role for it, the entry's own stated reason ("no mechanism reaches this") is
 STALE -- a mechanism was built after the entry was written and nobody came back to retire
-the override. That is precisely the drift class D497 exists to keep visible and shrinking.
+the override. That is precisely the drift class exists to keep visible and shrinking.
 
 Concretely proven this session (do not just trust this count -- rerun `--check`):
 `sgs/cart.ariaLabel` and `sgs/tabs.blockLabel` are STALE by this test (the structural
@@ -126,14 +126,14 @@ def _load_overrides() -> list[dict]:
 
 
 def role_setting_entries(entries: list[dict]) -> list[dict]:
-    """Override entries that set a `role` field — the only ones D497's split concerns."""
+    """Override entries that set a `role` field — the only ones an earlier change's split concerns."""
     return [e for e in entries if isinstance(e.get("fields"), dict) and "role" in e["fields"]]
 
 
 def classify_override_entry(entry: dict) -> bool:
     """True if this entry's own prose admits it exists because no mechanism reaches the
     row (a candidate for staleness re-verification), False if it reads as a genuine
-    code-does-X-means-Y correction (out of scope for this split; D497 keeps those)."""
+    code-does-X-means-Y correction (out of scope for this split; an earlier change keeps those)."""
     text = " ".join(
         str(entry.get(k, "")) for k in ("_why", "_note")
     ) + " " + json.dumps(entry.get("fields", {}))
@@ -144,8 +144,8 @@ def classify_override_entry(entry: dict) -> bool:
 
 
 def null_role_rows(conn: sqlite3.Connection) -> list[tuple[str, str]]:
-    """SECTION 1 — the direct, mechanical D497 measure: `sgs/%` attrs with role IS NULL.
-    This IS "lacks a mechanism" per D497 rule #1 — no overloading, no inference."""
+    """SECTION 1 — the direct, mechanical measure: `sgs/%` attrs with role IS NULL.
+    This IS "lacks a mechanism" per rule #1 — no overloading, no inference."""
     rows = conn.execute(
         "SELECT block_slug, attr_name FROM block_attributes "
         "WHERE block_slug LIKE 'sgs/%' AND role IS NULL "
@@ -237,7 +237,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--check", action="store_true",
                      help="exit 1 if any override entry's 'no mechanism reaches this' "
-                          "claim is now STALE (D497 drift gate)")
+                          "claim is now STALE (drift gate)")
     ap.add_argument("--self-test", action="store_true",
                      help="prove the classifier can FAIL, on synthetic data")
     args = ap.parse_args()
@@ -251,9 +251,9 @@ def main() -> int:
 
     con = sqlite3.connect(f"file:{SGS_DB}?mode=ro", uri=True)
     try:
-        # --- SECTION 1: the headline D497 measure -------------------------------------
+        # --- SECTION 1: the headline measure -------------------------------------
         null_rows = null_role_rows(con)
-        print("SECTION 1 — role IS NULL on sgs/% attrs (D497: 'lacks a mechanism')")
+        print("SECTION 1 — role IS NULL on sgs/% attrs ('lacks a mechanism')")
         print(f"  count: {len(null_rows)}")
         print("  (open search space for future detector work — NOT a Task E gap; a role")
         print("   should be derived by a mechanism, or the row genuinely has none)")
@@ -273,7 +273,7 @@ def main() -> int:
             f"({len(role_entries)} total)"
         )
         print(f"  flagged 'no mechanism reaches this' (candidate for retirement): {len(flagged)}")
-        print(f"  genuine code-does-X-means-Y corrections (D497 keeps these):     {len(genuine)}")
+        print(f"  genuine code-does-X-means-Y corrections (keeps these):     {len(genuine)}")
 
         stale: list[tuple[str, str, str, str]] = []
         if flagged:
@@ -336,10 +336,10 @@ def main() -> int:
         )
 
         print(
-            "\nCLOSING ADVICE (D497, supersedes the old Task E pointer): a role gap is "
+            "\nCLOSING ADVICE (supersedes the old Task E pointer): a role gap is "
             "closed by extending a MECHANISM (a detector, a suffix rule, a tier in "
             "assign-canonical.py) so it reaches the row — never by declaring a parallel "
-            "per-block channel. See .claude/archive/decisions.md D497."
+            "per-block channel."
         )
 
         if args.check and stale:

@@ -45,7 +45,7 @@
     "expect": "#sgs-uid1{color:blue;}@media (max-width:767.98px){#sgs-uid1{color:red;}}"
   },
   {
-    "name": "Case 6: empty/junk value (string) — D328 defence, all tiers resolve to default",
+    "name": "Case 6: empty/junk value (string) — defence, all tiers resolve to default",
     "uidSelector": "#sgs-uid1",
     "value": "garbage-not-an-object",
     "cssOn": "color:red;",

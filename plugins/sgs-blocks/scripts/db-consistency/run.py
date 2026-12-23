@@ -1,7 +1,5 @@
 """run.py — F6 DB-as-code consistency suite shared runner.
 
-Spec ref: .claude/plans/2026-06-20-f6-db-consistency-design.md §3 + §4
-
 Usage
 -----
     python scripts/db-consistency/run.py              # --report (default)

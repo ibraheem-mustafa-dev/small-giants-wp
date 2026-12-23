@@ -19,7 +19,7 @@
 // DesignTokenPicker is EXEMPT by not being listed in RAW_COLOUR_PICKER_NAMES
 // — it defaults `enableAlpha` to `true` (src/components/DesignTokenPicker.js,
 // confirmed live by the OLD script's own comment at :15-16). The
-// architecture doc (02-scanner-architecture.md §4.5) proposes resolving this
+// architecture doc proposes resolving this
 // exemption from the component's own source (`defaultProps`) instead of a
 // hardcoded exclusion list, so a future default change can't silently
 // re-open the gap — that is a genuine enhancement, deliberately NOT made in

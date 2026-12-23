@@ -123,7 +123,7 @@ store( 'sgs/gallery', {
 			// property — style.css defines body.sgs-gallery-lightbox-open.
 			document.body.classList.add( 'sgs-gallery-lightbox-open' );
 
-			// Promote to the TOP LAYER (D806). A z-index cannot escape the
+			// Promote to the TOP LAYER. A z-index cannot escape the
 			// `z-index:1` stacking context that .entry-content puts on every
 			// page, so the site header painted over the open lightbox. Only
 			// showModal() escapes it. It also supplies the focus trap and
@@ -230,7 +230,7 @@ store( 'sgs/gallery', {
 			// Escape is deliberately NOT handled here: a native modal dialog
 			// closes on Escape itself and fires `close`, which render.php binds
 			// to actions.closeLightbox. Handling it here as well would make two
-			// writers for one transition (D806).
+			// writers for one transition.
 			if ( 'ArrowRight' === event.key ) {
 				event.preventDefault();
 				const { actions } = store( 'sgs/gallery' );

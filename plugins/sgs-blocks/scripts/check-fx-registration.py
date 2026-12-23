@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """check-fx-registration.py - every shipped fx module is registered everywhere it must be.
 
-THE DEFECT CLASS THIS EXISTS TO KILL (D784)
+THE DEFECT CLASS THIS EXISTS TO KILL
 ----------------------------------------------------------------------------------------
 An fx effect only reaches a visitor's screen if THREE independent registrations all
 exist, in three different files, none of which is gated by anything today:
@@ -60,7 +60,7 @@ effects. A parser keying on `Object.fromEntries` alone swallows the wrong 13. Ev
 here anchors on the `shared/effects/` entry-name prefix instead.
 
 A FOURTH REGISTRATION SURFACE, ADDED 2026-08-26 (R5) - found investigating a stale "editor
-console error" note in decisions.md D427 that turned out to already be fixed in source, but
+console error" note that turned out to already be fixed in source, but
 which the three rules above could never have caught either way, before or after the fix.
 ----------------------------------------------------------------------------------------
 R1-R4 cover the SHARED registry (`class-sgs-motion-registry.php` + `webpack.config.js`).

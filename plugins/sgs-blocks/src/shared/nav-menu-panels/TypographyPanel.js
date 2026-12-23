@@ -25,7 +25,7 @@ import { SGS_FONT_WEIGHT_OPTIONS } from '../../components';
  * renders. Measured 2026-09-11: with the mount inside this sibling module, seven
  * genuinely-controlled typography attributes (`itemFontWeight`, the item hover trio,
  * the submenu hover trio) reported as rendered-with-no-control — the control worked
- * and the gate went blind, which is the D738 shape. Keeping the mount in `edit.js`
+ * and the gate went blind, which is the shape. Keeping the mount in `edit.js`
  * puts `TypographyControls.js`'s own prefix machinery back in the corpus. This panel
  * still owns the layout, the two verbatim help strings, the ⓘ twin note and the
  * block-private Current-page weight field.

@@ -260,7 +260,7 @@ export default function Edit( { attributes, setAttributes } ) {
 
 	return (
 		<>
-			{ /* D609/D618 uniformity rollout — ONE grouped, SGS-owned colour
+			{ /* uniformity rollout — ONE grouped, SGS-owned colour
 			   panel, rendered FIRST. Replaces the scattered DesignTokenPicker
 			   rows previously inline inside the Styles-tab "Tile colours"
 			   StateToggleControl and the Caption panel below. Hover pairs:
@@ -509,7 +509,7 @@ export default function Edit( { attributes, setAttributes } ) {
 					title={ __( 'Layout', 'sgs-blocks' ) }
 					initialOpen={ false }
 				>
-					{ /* columns is a TIER OBJECT {desktop,tablet,mobile} (D777/S2 fix,
+					{ /* columns is a TIER OBJECT {desktop,tablet,mobile} (an earlier change/S2 fix,
 					   2026-09-04) — was 3 flat scalar attrs. Kept on the existing
 					   <ResponsiveControl> (global-tier switcher, not
 					   <ResponsiveOverride label={ __( 'Columns', 'sgs-blocks' ) }>'s inherit model) because each tier

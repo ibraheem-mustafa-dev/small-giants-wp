@@ -1,6 +1,6 @@
 # SGS Tier W — the WebGL rendering substrate
 
-**Spec 38 §1.2b · D479 · Phase W (2026-08-21)**
+**Spec 38 §1.2b · an earlier change · Phase W (2026-08-21)**
 
 This directory is the whole of Tier W. It is a **rendering substrate**, not a library wrapper and not an effect. Effects live elsewhere (`../surface-treatments/`) and reach the GPU only through `index.js`.
 
@@ -46,7 +46,7 @@ If an effect needs any of those, it is **not admissible through this interface**
 
 > This paragraph exists because the first draft of Phase W failed exactly here: it authored this single-pass contract and then dispatched a parallel agent to build a multi-pass advected-dye fluid simulation against it. Each agent would have passed its own tests; the mismatch would have surfaced only at integration. An adversarial council caught it on paper. Do not remove this warning — it is the cheapest guard in the directory.
 
-A future multi-pass effect is a **new phase with its own design gate**, and at that point the pass/FBO machinery is precisely what OGL sells — reopen D479 decision 2 then. The gap register's verdict on OGL is *"still the Tier W pick"*; this phase departs from it only because a single-pass shader genuinely does not need 34KB of scene graph.
+A future multi-pass effect is a **new phase with its own design gate**, and at that point the pass/FBO machinery is precisely what OGL sells — reopen decision 2 then. The gap register's verdict on OGL is *"still the Tier W pick"*; this phase departs from it only because a single-pass shader genuinely does not need 34KB of scene graph.
 
 ---
 

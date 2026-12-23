@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 /**
- * probe-media-object-fit-video-svg.mjs — closes owed-debt item 4
- * (.claude/prompts/2026-09-01-media-owed-debts.md): video and SVG object-fit
+ * probe-media-object-fit-video-svg.mjs — closes owed-debt item 4: video and SVG object-fit
  * were reasoned from the census and the deleted style.css selector, never
  * measured on a rendered element.
  *

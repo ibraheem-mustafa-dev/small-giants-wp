@@ -57,10 +57,10 @@ would produce a codemod that silently reverses a design decision.
   ⛔ AXIS B IS NEVER AUTO-FIXED, and that is a hard rule, not caution:
     1. Adopting the native composite changes stored shape from flat scalars to
        one object. WordPress SILENTLY DISCARDS a value whose type does not
-       match block.json (D338) — the exact failure that bit the border-radius
+       match block.json — the exact failure that bit the border-radius
        migration earlier the same day.
     2. Spec-35 contract §14.1 names BorderBoxControl canonical while zero
-       blocks mount it, and D549/G3 records the flat shape as a DELIBERATE
+       blocks mount it, and an earlier change/G3 records the flat shape as a DELIBERATE
        choice to avoid this migration. Those two positions contradict each
        other. Resolving that is a design gate for Bean, so this axis emits a
        ranked CANDIDATE LIST and nothing else.
@@ -485,7 +485,7 @@ def cmd_survey(exclude, as_json):
     print("AXIS B - hand-rolled clusters where a native grouped composite exists.")
     print("  ** CANDIDATES ONLY - never auto-fixed. Adopting the composite changes")
     print("     stored attr shape (flat scalars -> object); WP silently discards a")
-    print("     type mismatch (D338). This is a design gate for Bean, not a codemod.")
+    print("     type mismatch. This is a design gate for Bean, not a codemod.")
     if not b:
         print("\n  (none found)")
     else:

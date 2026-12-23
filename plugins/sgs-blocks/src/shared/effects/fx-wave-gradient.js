@@ -226,7 +226,7 @@ function attach( el ) {
 	 * they must NOT create a canvas, probe WebGL, or install a rAF loop — the
 	 * stylesheet has already painted them from the root's variant class. Only
 	 * "aurora" needs the shader, because filamentary curtains require
-	 * per-pixel noise and domain warping that CSS cannot express (D838).
+	 * per-pixel noise and domain warping that CSS cannot express.
 	 *
 	 * Returning null here is the correct "nothing to tear down" signal that
 	 * boot() already expects; it is NOT a failure path, and it deliberately

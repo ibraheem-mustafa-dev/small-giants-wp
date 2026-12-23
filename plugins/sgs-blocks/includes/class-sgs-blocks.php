@@ -250,7 +250,7 @@ final class SGS_Blocks {
 		// with zero data leakage. Security chain: global circuit breaker →
 		// per-IP rate-limit → input guards → visibility tax_query (fail-closed)
 		// → result-level re-gate → fixed {id,title,permalink,thumbnail} shape.
-		// FR-30-5 build contract: reports/FR-30-5-search-design.md.
+		// FR-30-5 build contract.
 		require_once SGS_BLOCKS_PATH . 'includes/class-product-search-rest.php';
 		Product_Search_REST::register();
 

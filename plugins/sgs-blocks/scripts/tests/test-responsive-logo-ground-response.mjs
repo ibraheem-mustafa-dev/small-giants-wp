@@ -6,8 +6,7 @@
  * classes and the colourTreatment allow-list — is covered separately by
  * tests/php/ResponsiveLogoGroundResponseTest.php). Compiles the real
  * style.scss with the `sass` package (already a project devDependency; no
- * build step is run) and asserts, for each precedence case named in
- * `.claude/reports/2026-09-26-u13-header-ink-design.md` §4.5, that the
+ * build step is run) and asserts, for each precedence case named, that the
  * expected selector actually exists in the compiled CSS:
  *
  *   1. dark ground (nearest static section tone `.sgs-on-dark`)

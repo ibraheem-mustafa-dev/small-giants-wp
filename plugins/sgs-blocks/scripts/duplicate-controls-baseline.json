@@ -36,7 +36,7 @@
         "sgs/hero edit.js: parent-level control for \"textAlign\"",
         "sgs/text (mounted via this block's InnerBlocks template, role \"text\"): its own native typography/colour controls"
       ],
-      "reason": "Added 2026-09-04, same shape as the sgs/info-box textAlign entry above and covered by the same 2026-08-21 Bean ruling: a parent-level alignment on a block that mounts sgs/text is the root-scoped INHERITABLE default, not a duplicate of the child's own control. Verified empirically, not asserted -- render.php:295-301/819-826 writes `.{uid} .sgs-hero__content{text-align:...}` on the InnerBlocks SLOT ROOT (`.sgs-hero__content`, confirmed as the exact className useInnerBlocksProps assigns at edit.js:651), and any nested sgs/text/sgs/heading child inherits that value through normal CSS cascade unless it sets its own alignment. Newly surfaced by the tier-object migration (D777) that renamed textAlignDesktop/Tablet/Mobile to one bare `textAlign` attr -- the heuristic could not pattern-match the old suffixed names, so this pairing existed unnoticed before the rename, not because of it.",
+      "reason": "Added 2026-09-04, same shape as the sgs/info-box textAlign entry above and covered by the same 2026-08-21 Bean ruling: a parent-level alignment on a block that mounts sgs/text is the root-scoped INHERITABLE default, not a duplicate of the child's own control. Verified empirically, not asserted -- render.php:295-301/819-826 writes `.{uid} .sgs-hero__content{text-align:...}` on the InnerBlocks SLOT ROOT (`.sgs-hero__content`, confirmed as the exact className useInnerBlocksProps assigns at edit.js:651), and any nested sgs/text/sgs/heading child inherits that value through normal CSS cascade unless it sets its own alignment. Newly surfaced by the tier-object migration that renamed textAlignDesktop/Tablet/Mobile to one bare `textAlign` attr -- the heuristic could not pattern-match the old suffixed names, so this pairing existed unnoticed before the rename, not because of it.",
       "disposition": "by-design"
     },
     {
@@ -205,7 +205,7 @@
         "sgs/notice-banner edit.js: parent-level control for \"textAlign\"",
         "sgs/text (mounted via this block's InnerBlocks template, role \"text\"): its own native typography/colour controls"
       ],
-      "reason": "Same shape as the sgs/hero and sgs/info-box textAlign entries above, added by the same PR40/41 typography-full-replacement migration (D971/D972/D973) that moved textAlign off the retired native supports.typography onto a block-private bare attribute. Verified empirically: render.php:177-179,356-357 writes a `has-text-align-{left|center|right}` class on the WRAPPER root, which any nested sgs/text child inherits through normal CSS cascade unless it sets its own alignment (text/render.php owns its own text-align write on the child element itself). This is the inheritable wrapper default HC2 permits, not the per-element parent override HC2 forbids.",
+      "reason": "Same shape as the sgs/hero and sgs/info-box textAlign entries above, added by the same PR40/41 typography-full-replacement migration that moved textAlign off the retired native supports.typography onto a block-private bare attribute. Verified empirically: render.php:177-179,356-357 writes a `has-text-align-{left|center|right}` class on the WRAPPER root, which any nested sgs/text child inherits through normal CSS cascade unless it sets its own alignment (text/render.php owns its own text-align write on the child element itself). This is the inheritable wrapper default HC2 permits, not the per-element parent override HC2 forbids.",
       "disposition": "by-design"
     },
     {
@@ -281,6 +281,6 @@
       "detector-limitation",
       "blocked"
     ],
-    "dispositionVocabularyNote": "Closed vocabulary: by-design (correct, will never need fixing) / accepted-debt (real gap, consciously deferred) / detector-limitation (the checker itself is wrong — flags a rule violation per migration-method/SKILL.md, Step 8 ratchet, not a normal outcome) / blocked (waiting on something external). See .claude/archive/parking.md P-BASELINE-DISPOSITION-VOCABULARY / .claude/LEDGER.md."
+    "dispositionVocabularyNote": "Closed vocabulary: by-design (correct, will never need fixing) / accepted-debt (real gap, consciously deferred) / detector-limitation (the checker itself is wrong — flags a rule violation per migration-method/SKILL.md, Step 8 ratchet, not a normal outcome) / blocked (waiting on something external). P-BASELINE-DISPOSITION-VOCABULARY / ."
   }
 }

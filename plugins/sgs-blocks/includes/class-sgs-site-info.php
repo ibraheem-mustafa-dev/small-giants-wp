@@ -146,7 +146,7 @@ final class Sgs_Site_Info {
 		$days    = array( 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun' );
 		// 'google' = the Google Business Profile / review link. Universal: a review
 		// link is a first-class channel for essentially every local business, and
-		// it belongs in the one store like every other social (D338).
+		// it belongs in the one store like every other social.
 		$socials = array( 'facebook', 'instagram', 'twitter', 'linkedin', 'youtube', 'tiktok', 'whatsapp', 'google' );
 
 		self::$sanitisers = \array_merge(

@@ -3,7 +3,6 @@
     "id": "consistency-run-consistency-gates",
     "cmd": "python scripts/consistency/run-consistency-gates.py",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "9468fd94",
     "budget_ms": 1002,
     "order": 0
@@ -12,7 +11,6 @@
     "id": "consistency-build-roster",
     "cmd": "python scripts/consistency/build-roster.py",
     "tier": "generator",
-    "added_D": null,
     "added_commit": "d54e41db",
     "budget_ms": null,
     "order": 1
@@ -21,7 +19,6 @@
     "id": "sync-block-composition-write",
     "cmd": "python scripts/sync-block-composition.py --write",
     "tier": "generator",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 1,
@@ -31,7 +28,6 @@
     "id": "focus-switch-home-write",
     "cmd": "node scripts/check-focus-switch-home.js --write",
     "tier": "generator",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 1,
@@ -41,7 +37,6 @@
     "id": "clean-build",
     "cmd": "npm run clean:build",
     "tier": "generator",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 2
@@ -50,7 +45,6 @@
     "id": "generate-icons",
     "cmd": "node scripts/generate-icons.js",
     "tier": "generator",
-    "added_D": null,
     "added_commit": "666e1ee4",
     "budget_ms": null,
     "order": 3
@@ -59,7 +53,6 @@
     "id": "generate-extension-attributes",
     "cmd": "node scripts/generate-extension-attributes.js",
     "tier": "generator",
-    "added_D": null,
     "added_commit": "8694aebc",
     "budget_ms": null,
     "order": 4
@@ -68,7 +61,6 @@
     "id": "run-motion-fx-generators",
     "cmd": "node scripts/run-motion-fx-generators.js",
     "tier": "generator",
-    "added_D": "D427",
     "added_commit": "6c8d78ca",
     "budget_ms": null,
     "order": 5
@@ -77,7 +69,6 @@
     "id": "check-dead-controls",
     "cmd": "node scripts/check-dead-controls.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "6922e541",
     "budget_ms": 3953,
     "order": 7
@@ -86,7 +77,6 @@
     "id": "check-dead-controls-selftest",
     "cmd": "node scripts/check-dead-controls.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 15000,
     "order": 7
@@ -95,7 +85,6 @@
     "id": "check-dead-pattern-attrs",
     "cmd": "python scripts/check-dead-pattern-attrs.py --check",
     "tier": "fast",
-    "added_D": "D338",
     "added_commit": "2d413758",
     "budget_ms": 171,
     "order": 8
@@ -104,7 +93,6 @@
     "id": "check-shared-panel-schema",
     "cmd": "node scripts/check-shared-panel-schema.js --check",
     "tier": "fast",
-    "added_D": "D587",
     "added_commit": "14df1ffb",
     "budget_ms": 269,
     "order": 9
@@ -113,7 +101,6 @@
     "id": "check-empty-inspector-containers",
     "cmd": "node scripts/check-empty-inspector-containers.js --check",
     "tier": "fast",
-    "added_D": "D639",
     "added_commit": "4cec3b6c",
     "budget_ms": 532,
     "order": 10
@@ -122,7 +109,6 @@
     "id": "check-wrapper-capability-preconditions",
     "cmd": "node scripts/check-wrapper-capability-preconditions.js --check",
     "tier": "fast",
-    "added_D": "D639",
     "added_commit": "8c3bfbae",
     "budget_ms": 87,
     "order": 11
@@ -131,7 +117,6 @@
     "id": "surveys-survey-background-colour-support",
     "cmd": "python scripts/surveys/survey-background-colour-support.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "517b2e9b",
     "budget_ms": 96,
     "order": 12
@@ -140,7 +125,6 @@
     "id": "surveys-survey-control-parity",
     "cmd": "python scripts/surveys/survey-control-parity.py --check",
     "tier": "fast",
-    "added_D": "D493",
     "added_commit": "21b40503",
     "budget_ms": 5287,
     "order": 14
@@ -149,7 +133,6 @@
     "id": "check-hardcoded-render-defaults",
     "cmd": "node scripts/check-hardcoded-render-defaults.js --check",
     "tier": "fast",
-    "added_D": "D193",
     "added_commit": "8bbe7143",
     "budget_ms": 33565,
     "order": 15
@@ -158,7 +141,6 @@
     "id": "check-dead-api-calls",
     "cmd": "python scripts/check-dead-api-calls.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "d1e36104",
     "budget_ms": 3000,
     "order": 16
@@ -167,7 +149,6 @@
     "id": "check-control-ux",
     "cmd": "node scripts/check-control-ux.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "61d95f41",
     "budget_ms": 538,
     "order": 17
@@ -176,7 +157,6 @@
     "id": "surveys-survey-experimental-imports",
     "cmd": "node scripts/surveys/survey-experimental-imports.js --check",
     "tier": "fast",
-    "added_D": "D562",
     "added_commit": "5d84324b",
     "budget_ms": 969,
     "order": 18
@@ -185,7 +165,6 @@
     "id": "check-product-search-guards",
     "cmd": "node scripts/check-product-search-guards.js",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "027f6c67",
     "budget_ms": 67,
     "order": 19
@@ -194,7 +173,6 @@
     "id": "dbschema-check_schema_drift",
     "cmd": "python scripts/dbschema/check_schema_drift.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "a8fb47d5",
     "budget_ms": 277,
     "order": 20
@@ -203,7 +181,6 @@
     "id": "dbschema-check_value_identity",
     "cmd": "python scripts/dbschema/check_value_identity.py --check",
     "tier": "fast",
-    "added_D": "D345",
     "added_commit": "85212a9d",
     "budget_ms": 86,
     "order": 21
@@ -212,7 +189,6 @@
     "id": "dbschema-capture_seed_data",
     "cmd": "python scripts/dbschema/capture_seed_data.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "a8fb47d5",
     "budget_ms": 99,
     "order": 22
@@ -221,7 +197,6 @@
     "id": "db-consistency-run",
     "cmd": "python scripts/db-consistency/run.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "1293c24f",
     "budget_ms": 937,
     "order": 23
@@ -230,7 +205,6 @@
     "id": "lint-responsive-controls",
     "cmd": "python scripts/lint-responsive-controls.py --check",
     "tier": "fast",
-    "added_D": "D478",
     "added_commit": "8a9adaf3",
     "budget_ms": 784,
     "order": 24
@@ -239,7 +213,6 @@
     "id": "check-tier-storage-shape",
     "cmd": "python scripts/check-tier-storage-shape.py --check",
     "tier": "fast",
-    "added_D": "D563",
     "added_commit": "7b272d81",
     "budget_ms": 83,
     "order": 25
@@ -248,7 +221,6 @@
     "id": "check-inert-controls",
     "cmd": "python scripts/check-inert-controls.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "fab7e97e",
     "budget_ms": 759,
     "order": 26
@@ -257,7 +229,6 @@
     "id": "check-undeclared-attrs",
     "cmd": "python scripts/check-undeclared-attrs.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "fab7e97e",
     "budget_ms": 1276,
     "order": 27
@@ -266,7 +237,6 @@
     "id": "check-undefined-refs",
     "cmd": "node scripts/check-undefined-refs.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "0ac0c830",
     "budget_ms": 8000,
     "order": 28
@@ -275,7 +245,6 @@
     "id": "check-render-undefined-vars",
     "cmd": "python scripts/check-render-undefined-vars.py --check",
     "tier": "full",
-    "added_D": null,
     "added_commit": "da170be8",
     "budget_ms": 38865,
     "order": 29,
@@ -285,7 +254,6 @@
     "id": "check-render-undefined-vars-selftest",
     "cmd": "python scripts/check-render-undefined-vars.py --self-test",
     "tier": "full",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 20058,
     "order": 162,
@@ -295,7 +263,6 @@
     "id": "check-raw-spacing-controls",
     "cmd": "python scripts/check-raw-spacing-controls.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 278,
     "order": 30
@@ -304,7 +271,6 @@
     "id": "audit-inline-styling",
     "cmd": "node scripts/audit-inline-styling.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "c5be4ab1",
     "budget_ms": 927,
     "order": 35
@@ -313,7 +279,6 @@
     "id": "check-id-scoped-emits",
     "cmd": "node scripts/check-id-scoped-emits.js --check",
     "tier": "fast",
-    "added_D": "D303",
     "added_commit": "f52c6b53",
     "budget_ms": 142,
     "order": 36
@@ -322,7 +287,6 @@
     "id": "check-text-gradient-companion",
     "cmd": "node scripts/check-text-gradient-companion.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "973870bc",
     "budget_ms": 363,
     "order": 37
@@ -331,7 +295,6 @@
     "id": "check-preset-token-naming",
     "cmd": "python scripts/check-preset-token-naming.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "0def190f",
     "budget_ms": 96,
     "order": 38
@@ -340,7 +303,6 @@
     "id": "check-palette-slug-refs",
     "cmd": "python scripts/check-palette-slug-refs.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "0def190f",
     "budget_ms": 240,
     "order": 39
@@ -349,7 +311,6 @@
     "id": "check-box-family-guard",
     "cmd": "python scripts/check-box-family-guard.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "c5be4ab1",
     "budget_ms": 264,
     "order": 40
@@ -358,7 +319,6 @@
     "id": "check-jsonld-flags",
     "cmd": "python scripts/check-jsonld-flags.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "a42cc0f8",
     "budget_ms": 4185,
     "order": 41
@@ -367,7 +327,6 @@
     "id": "remove-vacuous-style-engine-guard",
     "cmd": "python scripts/remove-vacuous-style-engine-guard.py --check",
     "tier": "fast",
-    "added_D": "D338",
     "added_commit": "b6e11174",
     "budget_ms": 463,
     "order": 42
@@ -376,7 +335,6 @@
     "id": "check-no-core-blocks",
     "cmd": "python scripts/check-no-core-blocks.py",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "bf71f5aa",
     "budget_ms": 89,
     "order": 43
@@ -385,7 +343,6 @@
     "id": "no-inline-check-no-inline",
     "cmd": "python scripts/no-inline/check-no-inline.py --live-default",
     "tier": "fast",
-    "added_D": "D345",
     "added_commit": "da9d6ddb",
     "budget_ms": 1395,
     "order": 44
@@ -394,7 +351,6 @@
     "id": "no-inline-check-stranded-guards",
     "cmd": "python scripts/no-inline/check-stranded-guards.py",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "c7a4ee5c",
     "budget_ms": 352,
     "order": 45
@@ -403,7 +359,6 @@
     "id": "check-shared-css-state-rules",
     "cmd": "node scripts/check-shared-css-state-rules.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "36461b85",
     "budget_ms": 69,
     "order": 47
@@ -412,7 +367,6 @@
     "id": "inspector-scan-run",
     "cmd": "node scripts/inspector-scan/run.js --check",
     "tier": "fast",
-    "added_D": "D99",
     "added_commit": "7af5f95f",
     "budget_ms": 12000,
     "order": 48
@@ -421,7 +375,6 @@
     "id": "inspector-scan-selftest",
     "cmd": "node scripts/inspector-scan/run.js --self-test --fixtures-only",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 10000,
     "order": 324
@@ -430,7 +383,6 @@
     "id": "check-element-manifest-conformance",
     "cmd": "node scripts/check-element-manifest-conformance.js --check",
     "tier": "fast",
-    "added_D": "D545",
     "added_commit": "c196ed33",
     "budget_ms": 342,
     "order": 49
@@ -439,7 +391,6 @@
     "id": "audit-feature-parity",
     "cmd": "python scripts/audit-feature-parity.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "98ff88df",
     "budget_ms": 70,
     "order": 50
@@ -448,7 +399,6 @@
     "id": "audit-declared-vs-seeded-roles",
     "cmd": "python scripts/audit-declared-vs-seeded-roles.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "ceada1d4",
     "budget_ms": 36003,
     "order": 51
@@ -457,7 +407,6 @@
     "id": "check-universal-fit",
     "cmd": "node scripts/check-universal-fit.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "071b7915",
     "budget_ms": 190,
     "order": 52
@@ -466,7 +415,6 @@
     "id": "check-duplicate-controls",
     "cmd": "node scripts/check-duplicate-controls.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "071b7915",
     "budget_ms": 2865,
     "order": 53
@@ -475,7 +423,6 @@
     "id": "check-simple-surface-cap",
     "cmd": "node scripts/check-simple-surface-cap.js",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "071b7915",
     "budget_ms": 334,
     "order": 54
@@ -484,7 +431,6 @@
     "id": "audit-block-file-consistency",
     "cmd": "python scripts/audit-block-file-consistency.py --check",
     "tier": "full",
-    "added_D": null,
     "added_commit": "071b7915",
     "budget_ms": 27916,
     "order": 55,
@@ -494,7 +440,6 @@
     "id": "audit-block-uniformity",
     "cmd": "python scripts/audit-block-uniformity.py",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "071b7915",
     "budget_ms": 90,
     "order": 56
@@ -503,7 +448,6 @@
     "id": "check-editor-render-parity",
     "cmd": "node scripts/check-editor-render-parity.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "b47bc24b",
     "budget_ms": 5922,
     "order": 57
@@ -512,7 +456,6 @@
     "id": "check-wiring-fingerprint",
     "cmd": "python scripts/check-wiring-fingerprint.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "7cd04abc1",
     "budget_ms": 11056,
     "order": 58
@@ -521,7 +464,6 @@
     "id": "check-ksort-before-hash",
     "cmd": "python scripts/check-ksort-before-hash.py --check",
     "tier": "fast",
-    "added_D": "D736",
     "added_commit": "914c2ad4",
     "budget_ms": 402,
     "order": 59
@@ -530,7 +472,6 @@
     "id": "check-tier-object-cast",
     "cmd": "python scripts/check-tier-object-cast.py --check",
     "tier": "fast",
-    "added_D": "D736",
     "added_commit": "914c2ad4",
     "budget_ms": 1483,
     "order": 60
@@ -539,7 +480,6 @@
     "id": "check-single-instance-invariants",
     "cmd": "python scripts/check-single-instance-invariants.py --check",
     "tier": "fast",
-    "added_D": "D736",
     "added_commit": "914c2ad4",
     "budget_ms": 68,
     "order": 61
@@ -548,7 +488,6 @@
     "id": "check-withdrawn-figures",
     "cmd": "python scripts/check-withdrawn-figures.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1418,
     "order": 62
@@ -557,7 +496,6 @@
     "id": "migrate-length-sanitiser",
     "cmd": "python scripts/migrate-length-sanitiser.py --check",
     "tier": "fast",
-    "added_D": "D734",
     "added_commit": "a2f6d5df9",
     "budget_ms": 330,
     "order": 63
@@ -566,7 +504,6 @@
     "id": "run-gates-selftest",
     "cmd": "python scripts/run-gates.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 2047,
     "order": 64
@@ -575,7 +512,6 @@
     "id": "check-doc-citations",
     "cmd": "python scripts/check-doc-citations.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 59,
     "order": 65
@@ -584,7 +520,6 @@
     "id": "migrate-tier-object-db-parity",
     "cmd": "python scripts/migrate-tier-object.py --check-db-parity",
     "tier": "fast",
-    "added_D": "D775",
     "added_commit": null,
     "budget_ms": 109,
     "order": 66
@@ -593,7 +528,6 @@
     "id": "lint-patterns-personal-data",
     "cmd": "python ../../scripts/lint-patterns-for-personal-data.py",
     "tier": "fast",
-    "added_D": "D776",
     "added_commit": null,
     "budget_ms": 87,
     "order": 67
@@ -602,7 +536,6 @@
     "id": "font-source-audit",
     "cmd": "node ../../scripts/font-source-audit.js",
     "tier": "fast",
-    "added_D": "D776",
     "added_commit": null,
     "budget_ms": 47,
     "order": 68
@@ -611,7 +544,6 @@
     "id": "migrate-render-closures",
     "cmd": "python scripts/migrate-render-closures.py --check",
     "tier": "fast",
-    "added_D": "D776",
     "added_commit": null,
     "budget_ms": 223,
     "order": 69
@@ -620,7 +552,6 @@
     "id": "migrate-theme-native-spacing",
     "cmd": "python scripts/migrate-theme-native-spacing.py --check",
     "tier": "fast",
-    "added_D": "D776",
     "added_commit": null,
     "budget_ms": 96,
     "order": 70
@@ -629,7 +560,6 @@
     "id": "migrate-shadow-mounts",
     "cmd": "node scripts/colour-codemod/migrate-shadow-mounts.js --check",
     "tier": "fast",
-    "added_D": "D776",
     "added_commit": null,
     "budget_ms": 197,
     "order": 71
@@ -638,7 +568,6 @@
     "id": "fanout-overlay-sibling-attrs",
     "cmd": "python scripts/fanout-overlay-sibling-attrs.py --check",
     "tier": "fast",
-    "added_D": "D776",
     "added_commit": null,
     "budget_ms": 64,
     "order": 72
@@ -647,7 +576,6 @@
     "id": "check-child-lift",
     "cmd": "python scripts/check-child-lift.py",
     "tier": "fast",
-    "added_D": "D793",
     "added_commit": null,
     "budget_ms": 1213,
     "order": 73
@@ -656,7 +584,6 @@
     "id": "check-fx-registration",
     "cmd": "python scripts/check-fx-registration.py",
     "tier": "fast",
-    "added_D": "D789",
     "added_commit": null,
     "budget_ms": 377,
     "order": 74
@@ -665,7 +592,6 @@
     "id": "check-colour-preview-resolver",
     "cmd": "node scripts/check-colour-preview-resolver.js --check",
     "tier": "fast",
-    "added_D": "D792",
     "added_commit": null,
     "budget_ms": 87,
     "order": 75
@@ -674,7 +600,6 @@
     "id": "check-border-style-without-width",
     "cmd": "python scripts/check-border-style-without-width.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 288,
     "order": 76
@@ -683,7 +608,6 @@
     "id": "check-control-helper-parity",
     "cmd": "python scripts/check-control-helper-parity.py --check",
     "tier": "fast",
-    "added_D": "D809",
     "added_commit": null,
     "budget_ms": 3567,
     "order": 77
@@ -692,7 +616,6 @@
     "id": "survey-border-control-migration",
     "cmd": "python scripts/survey-border-control-migration.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 158,
     "order": 78
@@ -701,7 +624,6 @@
     "id": "border-shape-b-selftest",
     "cmd": "node scripts/migrate-border-shape-b.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 59,
     "order": 79
@@ -710,7 +632,6 @@
     "id": "border-shape-b-check",
     "cmd": "node scripts/migrate-border-shape-b.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 99,
     "order": 80
@@ -719,7 +640,6 @@
     "id": "border-element-selftest",
     "cmd": "python scripts/migrate-border-element.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 71,
     "order": 80
@@ -728,7 +648,6 @@
     "id": "border-element-check",
     "cmd": "python scripts/migrate-border-element.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 812,
     "order": 80
@@ -737,7 +656,6 @@
     "id": "border-settings-selftest",
     "cmd": "python scripts/border-settings/survey.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 266,
     "order": 80
@@ -746,7 +664,6 @@
     "id": "border-settings-check",
     "cmd": "python scripts/border-settings/survey.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 14169,
     "order": 80
@@ -755,7 +672,6 @@
     "id": "colour-row-hover-selftest",
     "cmd": "python scripts/survey-colour-row-hover.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 100,
     "order": 80
@@ -764,7 +680,6 @@
     "id": "colour-row-hover-check",
     "cmd": "python scripts/survey-colour-row-hover.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 11000,
     "order": 80
@@ -773,7 +688,6 @@
     "id": "check-state-classification",
     "cmd": "python scripts/check-state-classification.py --check",
     "tier": "fast",
-    "added_D": "D885",
     "added_commit": "c50066bff",
     "budget_ms": 90,
     "order": 81
@@ -782,7 +696,6 @@
     "id": "check-state-exhaustiveness",
     "cmd": "python scripts/behavioural-analyser/check-state-exhaustiveness.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1600,
     "order": 208
@@ -791,7 +704,6 @@
     "id": "check-state-exhaustiveness-selftest",
     "cmd": "python scripts/behavioural-analyser/check-state-exhaustiveness.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 209
@@ -800,7 +712,6 @@
     "id": "check-state-classification-selftest",
     "cmd": "python scripts/check-state-classification.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 210
@@ -809,7 +720,6 @@
     "id": "check-text-stroke-routing",
     "cmd": "python scripts/check-text-stroke-routing.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "bbc670de1",
     "budget_ms": 250,
     "order": 207
@@ -818,7 +728,6 @@
     "id": "check-transform-parity",
     "cmd": "node scripts/generative-background/verify-transform.mjs",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 52,
     "order": 82
@@ -827,7 +736,6 @@
     "id": "generate-svg-allowlist",
     "cmd": "node scripts/generate-svg-allowlist.js",
     "tier": "generator",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 6
@@ -836,7 +744,6 @@
     "id": "check-svg-allowlist-parity",
     "cmd": "node scripts/generate-svg-allowlist.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 120,
     "order": 83
@@ -845,7 +752,6 @@
     "id": "test-sanitise-svg",
     "cmd": "node scripts/tests/test-sanitise-svg.mjs",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 498,
     "order": 84
@@ -854,7 +760,6 @@
     "id": "test-media-attr-parity",
     "cmd": "node scripts/tests/test-media-attr-parity.mjs",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 181,
     "order": 85
@@ -863,7 +768,6 @@
     "id": "generate-media-attributes",
     "cmd": "node scripts/generate-media-attributes.mjs",
     "tier": "generator",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 7
@@ -872,7 +776,6 @@
     "id": "check-media-attributes-parity",
     "cmd": "node scripts/generate-media-attributes.mjs --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 49,
     "order": 86
@@ -881,7 +784,6 @@
     "id": "generate-button-attributes",
     "cmd": "node scripts/generate-button-attributes.mjs",
     "tier": "generator",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 8
@@ -890,7 +792,6 @@
     "id": "generate-carousel-dots-attributes",
     "cmd": "node scripts/generate-carousel-dots-attributes.mjs",
     "tier": "generator",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 9
@@ -899,7 +800,6 @@
     "id": "check-button-attributes-parity",
     "cmd": "node scripts/generate-button-attributes.mjs --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 49,
     "order": 87
@@ -908,7 +808,6 @@
     "id": "check-carousel-dots-attributes-parity",
     "cmd": "node scripts/generate-carousel-dots-attributes.mjs --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 49,
     "order": 89
@@ -917,7 +816,6 @@
     "id": "check-media-slot-schema",
     "cmd": "node scripts/generate-media-slot-schema.mjs --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 255
@@ -926,7 +824,7 @@
     "id": "check-media-breakpoints",
     "cmd": "node scripts/check-media-breakpoints.js",
     "tier": "fast",
-    "added_D": 909,
+
     "added_commit": null,
     "budget_ms": 46,
     "order": 88
@@ -935,7 +833,7 @@
     "id": "check-media-atom-purity",
     "cmd": "node scripts/check-media-atom-purity.js",
     "tier": "fast",
-    "added_D": 909,
+
     "added_commit": null,
     "budget_ms": 57,
     "order": 91
@@ -944,7 +842,6 @@
     "id": "check-media-disclosure-coverage",
     "cmd": "node scripts/check-media-disclosure-coverage.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 85,
     "order": 92
@@ -953,7 +850,6 @@
     "id": "check-enum-control-shape",
     "cmd": "python scripts/check-enum-control-shape.py --check",
     "tier": "fast",
-    "added_D": "D812",
     "added_commit": null,
     "budget_ms": 3358,
     "order": 93
@@ -962,7 +858,6 @@
     "id": "test-hover-state-guard",
     "cmd": "node scripts/tests/test-hover-state-guard.mjs",
     "tier": "fast",
-    "added_D": "D922",
     "added_commit": null,
     "budget_ms": 113,
     "order": 94
@@ -971,7 +866,6 @@
     "id": "audit-bindable-attrs",
     "cmd": "python scripts/audit-bindable-attrs.py --check",
     "tier": "fast",
-    "added_D": "D962",
     "added_commit": null,
     "budget_ms": 397,
     "order": 97
@@ -980,7 +874,6 @@
     "id": "wire-border-contrast",
     "cmd": "node scripts/colour-codemod/wire-border-contrast.js --check",
     "tier": "fast",
-    "added_D": "D963",
     "added_commit": null,
     "budget_ms": 1041,
     "order": 98
@@ -989,7 +882,6 @@
     "id": "check-colour-attr-css-property",
     "cmd": "python scripts/check-colour-attr-css-property.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1545,
     "order": 99
@@ -998,7 +890,6 @@
     "id": "check-render-tier-object-spacing",
     "cmd": "python scripts/check-render-tier-object-spacing.py --check",
     "tier": "fast",
-    "added_D": "D976",
     "added_commit": null,
     "budget_ms": 391,
     "order": 100
@@ -1007,7 +898,7 @@
     "id": "nav-qa-logical-props",
     "cmd": "python scripts/nav-qa/logical-props-lint.py --check",
     "tier": "fast",
-    "added_D": 987,
+
     "added_commit": null,
     "budget_ms": 65,
     "order": 101
@@ -1016,7 +907,6 @@
     "id": "classify-end-shape",
     "cmd": "node scripts/colour-codemod/classify-end-shape.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 3123,
     "order": 102
@@ -1025,7 +915,6 @@
     "id": "check-style-blob-sanitisation",
     "cmd": "python scripts/check-style-blob-sanitisation.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 278,
     "order": 103
@@ -1034,7 +923,6 @@
     "id": "check-ungated-paint-rules",
     "cmd": "python scripts/check-ungated-paint-rules.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1818,
     "order": 104
@@ -1043,7 +931,6 @@
     "id": "audit-serverside-render-disabled",
     "cmd": "node scripts/consistency/audit-serverside-render-disabled.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 268,
     "order": 105
@@ -1052,7 +939,6 @@
     "id": "test-create-drawer-seed",
     "cmd": "node scripts/tests/test-create-drawer-seed.mjs",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 47,
     "order": 106
@@ -1061,7 +947,6 @@
     "id": "test-nonmodal-freeze-background",
     "cmd": "node scripts/tests/test-nonmodal-freeze-background.mjs",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 53,
     "order": 107
@@ -1070,7 +955,6 @@
     "id": "test-panel-bounds",
     "cmd": "node scripts/tests/test-panel-bounds.mjs",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 50,
     "order": 108
@@ -1079,7 +963,6 @@
     "id": "test-float-defaults",
     "cmd": "node scripts/tests/test-float-defaults.mjs",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 51,
     "order": 109
@@ -1088,7 +971,6 @@
     "id": "check-fixture-fidelity",
     "cmd": "python scripts/nav-qa/check-fixture-fidelity.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 64,
     "order": 110
@@ -1097,7 +979,6 @@
     "id": "check-fixture-fidelity-self-test",
     "cmd": "python scripts/nav-qa/check-fixture-fidelity.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 61,
     "order": 111
@@ -1106,7 +987,6 @@
     "id": "check-shadow-fallback-php",
     "cmd": "python scripts/check-shadow-fallback-php.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 466,
     "order": 112
@@ -1115,7 +995,6 @@
     "id": "check-shadow-fallback-php-self-test",
     "cmd": "python scripts/check-shadow-fallback-php.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 57,
     "order": 113
@@ -1124,7 +1003,6 @@
     "id": "test-shadow-fallback-css-self-test",
     "cmd": "node scripts/shadow-fallback/run.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 74,
     "order": 114
@@ -1133,7 +1011,6 @@
     "id": "test-shadow-layers-js",
     "cmd": "node scripts/tests/test-shadow-layers-js.mjs",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 68,
     "order": 115
@@ -1142,7 +1019,6 @@
     "id": "test-shadow-model",
     "cmd": "node scripts/tests/test-shadow-model.mjs",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 80,
     "order": 116
@@ -1151,7 +1027,6 @@
     "id": "check-shadow-presets",
     "cmd": "python scripts/migrate-shadow-presets.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 2126,
     "order": 117
@@ -1160,7 +1035,6 @@
     "id": "check-shadow-presets-self-test",
     "cmd": "python scripts/migrate-shadow-presets.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 57,
     "order": 118
@@ -1169,7 +1043,6 @@
     "id": "check-snapshot-shadow-presets",
     "cmd": "python scripts/sync-snapshot-shadow-presets.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 59,
     "order": 119
@@ -1178,7 +1051,6 @@
     "id": "check-snapshot-shadow-presets-self-test",
     "cmd": "python scripts/sync-snapshot-shadow-presets.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 55,
     "order": 120
@@ -1187,7 +1059,6 @@
     "id": "check-shadow-colour-rows",
     "cmd": "python scripts/dedupe-shadow-colour-rows.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 189,
     "order": 121
@@ -1196,7 +1067,6 @@
     "id": "check-shadow-colour-rows-self-test",
     "cmd": "python scripts/dedupe-shadow-colour-rows.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 53,
     "order": 122
@@ -1205,7 +1075,6 @@
     "id": "check-shadow-sources-self-test",
     "cmd": "python scripts/check-shadow-sources.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 89,
     "order": 123
@@ -1214,7 +1083,6 @@
     "id": "surface-ground-fanout-self-test",
     "cmd": "python scripts/fanout-surface-ground-attrs.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 99,
     "order": 124
@@ -1223,7 +1091,6 @@
     "id": "surface-ground-fanout-check",
     "cmd": "python scripts/fanout-surface-ground-attrs.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 99,
     "order": 125
@@ -1232,7 +1099,6 @@
     "id": "check-shadow-sources",
     "cmd": "python scripts/check-shadow-sources.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1438,
     "order": 126
@@ -1241,7 +1107,6 @@
     "id": "shadow-lift-self-test",
     "cmd": "node scripts/shadow-lift/run.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 96,
     "order": 127
@@ -1250,7 +1115,6 @@
     "id": "shadow-lift-check",
     "cmd": "node scripts/shadow-lift/run.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 376,
     "order": 128
@@ -1259,7 +1123,6 @@
     "id": "shadow-lift-attr-fanout-self-test",
     "cmd": "python scripts/fanout-shadow-lift-attr.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 62,
     "order": 129
@@ -1268,7 +1131,6 @@
     "id": "shadow-lift-attr-fanout-check",
     "cmd": "python scripts/fanout-shadow-lift-attr.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 68,
     "order": 130
@@ -1277,7 +1139,6 @@
     "id": "check-scrim-self-test",
     "cmd": "python scripts/scrim/check-scrim.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 116,
     "order": 131
@@ -1286,7 +1147,6 @@
     "id": "check-scrim",
     "cmd": "python scripts/scrim/check-scrim.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 655,
     "order": 132
@@ -1295,7 +1155,6 @@
     "id": "check-no-src-requires",
     "cmd": "python scripts/check-no-src-requires.py",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 274,
     "order": 133
@@ -1304,7 +1163,6 @@
     "id": "check-exit-guards",
     "cmd": "python scripts/check-exit-guards.py",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 3206,
     "order": 137
@@ -1313,7 +1171,6 @@
     "id": "check-nested-global-settings",
     "cmd": "python scripts/check-nested-global-settings.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 162,
     "order": 134
@@ -1322,7 +1179,6 @@
     "id": "check-text-on-primary",
     "cmd": "python scripts/check-text-on-primary.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1020,
     "order": 135
@@ -1331,7 +1187,6 @@
     "id": "check-raw-box-control",
     "cmd": "python scripts/check-raw-box-control.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 181,
     "order": 136
@@ -1340,7 +1195,6 @@
     "id": "check-custom-colour-survives",
     "cmd": "python scripts/check-custom-colour-survives.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 5042,
     "order": 138
@@ -1349,7 +1203,6 @@
     "id": "audit-ssr-http-method",
     "cmd": "node scripts/consistency/audit-ssr-http-method.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 168,
     "order": 139
@@ -1358,7 +1211,6 @@
     "id": "test-media-enum-vocabulary",
     "cmd": "node scripts/tests/test-media-enum-vocabulary.mjs",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 86,
     "order": 140
@@ -1367,7 +1219,6 @@
     "id": "check-border-width-without-style",
     "cmd": "python scripts/check-border-width-without-style.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 601,
     "order": 141
@@ -1376,7 +1227,6 @@
     "id": "check-border-width-without-style-selftest",
     "cmd": "python scripts/check-border-width-without-style.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 59,
     "order": 142
@@ -1385,7 +1235,6 @@
     "id": "check-separators-through-helper",
     "cmd": "python scripts/check-separators-through-helper.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 700,
     "order": 143
@@ -1394,7 +1243,6 @@
     "id": "check-separators-through-helper-selftest",
     "cmd": "python scripts/check-separators-through-helper.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 66,
     "order": 144
@@ -1403,7 +1251,6 @@
     "id": "check-no-client-names",
     "cmd": "python ../../scripts/check-no-client-names.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 6885,
     "order": 145
@@ -1412,7 +1259,6 @@
     "id": "check-no-client-names-selftest",
     "cmd": "python ../../scripts/check-no-client-names.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 126,
     "order": 146
@@ -1421,7 +1267,6 @@
     "id": "check-rule-labels",
     "cmd": "python ../../scripts/check-rule-labels.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 3000,
     "order": 195
@@ -1430,7 +1275,6 @@
     "id": "check-rule-labels-selftest",
     "cmd": "python ../../scripts/check-rule-labels.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 300,
     "order": 196
@@ -1439,7 +1283,6 @@
     "id": "check-extension-roster",
     "cmd": "node scripts/check-extension-roster.js",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 968,
     "order": 147
@@ -1448,7 +1291,6 @@
     "id": "wiring-fingerprint-tests",
     "cmd": "python -m pytest scripts/wiring-fingerprint/tests -q -p no:cacheprovider",
     "tier": "full",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 6588,
     "order": 148,
@@ -1458,7 +1300,6 @@
     "id": "wiring-fingerprint-mutation-proof",
     "cmd": "python scripts/wiring-fingerprint/tests/prove_rules_can_fail.py",
     "tier": "full",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 26502,
     "order": 149,
@@ -1468,7 +1309,6 @@
     "id": "check-border-preview-twin",
     "cmd": "node scripts/check-border-preview-twin.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 925,
     "order": 150
@@ -1477,7 +1317,6 @@
     "id": "check-border-width-defaults",
     "cmd": "python scripts/check-border-width-defaults.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 177,
     "order": 151
@@ -1486,7 +1325,6 @@
     "id": "check-border-width-defaults-selftest",
     "cmd": "python scripts/check-border-width-defaults.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 63,
     "order": 152
@@ -1495,7 +1333,6 @@
     "id": "check-focus-system",
     "cmd": "node scripts/check-focus-system.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 153
@@ -1504,7 +1341,6 @@
     "id": "migrate-box-longhands",
     "cmd": "python scripts/migrate-box-longhands.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1610,
     "order": 154
@@ -1513,7 +1349,6 @@
     "id": "check-import-shadowing",
     "cmd": "node scripts/check-import-shadowing.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 826,
     "order": 155
@@ -1522,7 +1357,6 @@
     "id": "check-import-shadowing-selftest",
     "cmd": "node scripts/check-import-shadowing.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 71,
     "order": 156
@@ -1531,7 +1365,6 @@
     "id": "diagram-geometry-twin-self-test",
     "cmd": "node --no-warnings tests/js/diagram-geometry.check.js",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 23,
     "order": 157
@@ -1540,7 +1373,6 @@
     "id": "diagram-geometry-twin",
     "cmd": "php tests/php/diagram-geometry.php",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 23,
     "order": 157
@@ -1549,7 +1381,6 @@
     "id": "migrate-box-alignment",
     "cmd": "python scripts/migrate-box-alignment.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 3765,
     "order": 158
@@ -1558,7 +1389,6 @@
     "id": "migrate-box-alignment-selftest",
     "cmd": "python scripts/migrate-box-alignment.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 161,
     "order": 159
@@ -1567,7 +1397,6 @@
     "id": "check-editor-css-imported",
     "cmd": "node scripts/check-editor-css-imported.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 118,
     "order": 160
@@ -1576,7 +1405,6 @@
     "id": "check-editor-css-imported-selftest",
     "cmd": "node scripts/check-editor-css-imported.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 56,
     "order": 161
@@ -1585,7 +1413,6 @@
     "id": "block-source-files-py-selftest",
     "cmd": "python scripts/lib/block_source_files.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 94,
     "order": 163
@@ -1594,7 +1421,6 @@
     "id": "block-source-files-js-selftest",
     "cmd": "node scripts/lib/block-source-files.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 73,
     "order": 164
@@ -1603,7 +1429,6 @@
     "id": "check-text-colour-defaults",
     "cmd": "python scripts/check-text-colour-defaults.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 318,
     "order": 165
@@ -1612,7 +1437,6 @@
     "id": "check-text-colour-defaults-selftest",
     "cmd": "python scripts/check-text-colour-defaults.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 73,
     "order": 166
@@ -1621,7 +1445,6 @@
     "id": "check-partial-use-imports",
     "cmd": "python scripts/check-partial-use-imports.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 383,
     "order": 167
@@ -1630,7 +1453,6 @@
     "id": "check-partial-use-imports-selftest",
     "cmd": "python scripts/check-partial-use-imports.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 69,
     "order": 168
@@ -1639,7 +1461,6 @@
     "id": "audit-typography-attr-declarations",
     "cmd": "node scripts/audit-typography-attr-declarations.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1016,
     "order": 169
@@ -1648,7 +1469,6 @@
     "id": "audit-typography-attr-declarations-selftest",
     "cmd": "node scripts/audit-typography-attr-declarations.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 221,
     "order": 170
@@ -1657,7 +1477,6 @@
     "id": "survey-spacing-defaults",
     "cmd": "python scripts/survey-spacing-defaults.py --check --strict",
     "tier": "full",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 4640,
     "order": 171
@@ -1666,7 +1485,6 @@
     "id": "survey-spacing-defaults-selftest",
     "cmd": "python scripts/survey-spacing-defaults.py --self-test",
     "tier": "full",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 3214,
     "order": 172
@@ -1675,7 +1493,6 @@
     "id": "emit-shape-selftest",
     "cmd": "python scripts/lib/emit_shape.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 130,
     "order": 173
@@ -1684,7 +1501,6 @@
     "id": "check-snapshot-palette-roster",
     "cmd": "python scripts/check-snapshot-palette-roster.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 68,
     "order": 174
@@ -1693,7 +1509,6 @@
     "id": "test-custom-css-scope",
     "cmd": "node scripts/tests/test-custom-css-scope-js.mjs",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 235,
     "order": 176
@@ -1702,7 +1517,6 @@
     "id": "check-section-gutter-tokens",
     "cmd": "python scripts/migrate-section-gutter-tokens.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 76,
     "order": 177
@@ -1711,7 +1525,6 @@
     "id": "run-motion-gates",
     "cmd": "python scripts/run-motion-gates.py",
     "tier": "full",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 108350,
     "order": 178,
@@ -1721,7 +1534,6 @@
     "id": "check-link-source-adoption",
     "cmd": "python scripts/check-link-source-adoption.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 240,
     "order": 179
@@ -1730,7 +1542,6 @@
     "id": "migrate-core-blocks-tests",
     "cmd": "python -m pytest scripts/tests/test_list_pairing.py scripts/tests/test_allowed_blocks_scrape.py -k \"ListPairing or list or TestScrapeAllowedBlocksParser\" -q -p no:cacheprovider",
     "tier": "full",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 739,
     "order": 180,
@@ -1740,7 +1551,6 @@
     "id": "check-motion-pause-control",
     "cmd": "python scripts/check-motion-pause-control.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1160,
     "order": 181
@@ -1749,7 +1559,6 @@
     "id": "check-motion-pause-control-selftest",
     "cmd": "python scripts/check-motion-pause-control.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 120,
     "order": 182
@@ -1758,7 +1567,6 @@
     "id": "check-motion-item-parts",
     "cmd": "python scripts/check-motion-item-parts.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 141,
     "order": 183
@@ -1767,7 +1575,6 @@
     "id": "generate-motion-stagger-columns",
     "cmd": "python scripts/generate-motion-stagger-columns.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 140,
     "order": 184
@@ -1776,7 +1583,6 @@
     "id": "check-retired-blocks",
     "cmd": "python scripts/check-retired-blocks.py --check --with-db",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 848,
     "order": 185
@@ -1785,7 +1591,6 @@
     "id": "check-motion-off-switch-coverage",
     "cmd": "python scripts/check-motion-off-switch-coverage.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 150,
     "order": 186
@@ -1794,7 +1599,6 @@
     "id": "check-fx-off-switch-css",
     "cmd": "node tests/playwright/fx-off-switch-css.check.mjs",
     "tier": "full",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 4962,
     "order": 187
@@ -1803,7 +1607,6 @@
     "id": "check-focus-system-self-test",
     "cmd": "node scripts/check-focus-system.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 188
@@ -1812,7 +1615,6 @@
     "id": "survey-rich-text-formats-self-test",
     "cmd": "node scripts/survey-rich-text-formats.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 199
@@ -1821,7 +1623,6 @@
     "id": "check-snapshot-inline-format-tokens-self-test",
     "cmd": "python scripts/check-snapshot-inline-format-tokens.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 200
@@ -1830,7 +1631,6 @@
     "id": "check-snapshot-inline-format-tokens",
     "cmd": "python scripts/check-snapshot-inline-format-tokens.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 201
@@ -1839,7 +1639,6 @@
     "id": "survey-rich-text-formats",
     "cmd": "node scripts/survey-rich-text-formats.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 202
@@ -1848,7 +1647,6 @@
     "id": "survey-link-underline-family",
     "cmd": "node scripts/survey-link-underline-family.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 203
@@ -1857,7 +1655,6 @@
     "id": "survey-link-underline-family-self-test",
     "cmd": "node scripts/survey-link-underline-family.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 204
@@ -1866,7 +1663,6 @@
     "id": "survey-typography-opt-in-props",
     "cmd": "node scripts/survey-typography-opt-in-props.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 205
@@ -1875,7 +1671,6 @@
     "id": "survey-typography-opt-in-props-self-test",
     "cmd": "node scripts/survey-typography-opt-in-props.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 206
@@ -1884,7 +1679,6 @@
     "id": "check-motion-literals",
     "cmd": "python scripts/check-motion-literals.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 2450,
     "order": 191
@@ -1893,7 +1687,6 @@
     "id": "check-motion-literals-selftest",
     "cmd": "python scripts/check-motion-literals.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 634,
     "order": 192
@@ -1902,7 +1695,6 @@
     "id": "sweep-easing-vocabulary",
     "cmd": "python scripts/migrate-motion/sweep-easing-vocabulary.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 193
@@ -1911,7 +1703,6 @@
     "id": "sweep-easing-vocabulary-selftest",
     "cmd": "python scripts/migrate-motion/sweep-easing-vocabulary.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 194
@@ -1920,7 +1711,6 @@
     "id": "survey-length-control-scale",
     "cmd": "python scripts/survey-length-control-scale.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 211
@@ -1929,7 +1719,6 @@
     "id": "survey-length-control-scale-selftest",
     "cmd": "python scripts/survey-length-control-scale.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 212
@@ -1938,7 +1727,6 @@
     "id": "check-container-band-layers",
     "cmd": "python scripts/check-container-band-layers.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 213
@@ -1947,7 +1735,6 @@
     "id": "check-container-band-layers-selftest",
     "cmd": "python scripts/check-container-band-layers.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 214
@@ -1956,7 +1743,6 @@
     "id": "check-setting-meanings",
     "cmd": "python scripts/check-setting-meanings.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 215
@@ -1965,7 +1751,6 @@
     "id": "check-setting-meanings-selftest",
     "cmd": "python scripts/check-setting-meanings.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 216
@@ -1974,7 +1759,6 @@
     "id": "check-tap-floors-selftest",
     "cmd": "python scripts/check-tap-floors.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 300,
     "order": 217
@@ -1983,7 +1767,6 @@
     "id": "check-tap-area-fits-shape",
     "cmd": "node tests/playwright/tap-area-fits-shape.check.mjs",
     "tier": "full",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 6000,
     "order": 218
@@ -1992,7 +1775,6 @@
     "id": "check-tap-floors",
     "cmd": "python scripts/check-tap-floors.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1500,
     "order": 219
@@ -2001,7 +1783,6 @@
     "id": "check-row-flex-wrap-selftest",
     "cmd": "python scripts/check-row-flex-wrap.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 500,
     "order": 220
@@ -2010,7 +1791,6 @@
     "id": "check-row-flex-wrap",
     "cmd": "python scripts/check-row-flex-wrap.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 500,
     "order": 221
@@ -2019,7 +1799,6 @@
     "id": "check-focus-rests-static-selftest",
     "cmd": "python scripts/check-focus-rests-static.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 500,
     "order": 222
@@ -2028,7 +1807,6 @@
     "id": "check-focus-rests-static",
     "cmd": "python scripts/check-focus-rests-static.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1500,
     "order": 223
@@ -2037,7 +1815,6 @@
     "id": "check-motion-base-transitions-selftest",
     "cmd": "python scripts/generate-motion-base-transitions.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 500,
     "order": 224
@@ -2046,7 +1823,6 @@
     "id": "check-motion-base-transitions",
     "cmd": "python scripts/generate-motion-base-transitions.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1500,
     "order": 225
@@ -2055,7 +1831,6 @@
     "id": "check-font-weight-allowlist",
     "cmd": "python scripts/check-font-weight-allowlist.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 300,
     "order": 226
@@ -2064,7 +1839,6 @@
     "id": "check-length-unit-partners",
     "cmd": "python scripts/check-length-unit-partners.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 2000,
     "order": 227
@@ -2073,7 +1847,6 @@
     "id": "check-item-field-roles",
     "cmd": "python scripts/check-item-field-roles.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "935f7cfcd",
     "budget_ms": 400,
     "order": 228
@@ -2082,7 +1855,6 @@
     "id": "check-item-field-roles-self-test",
     "cmd": "python scripts/check-item-field-roles.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": "935f7cfcd",
     "budget_ms": 400,
     "order": 229
@@ -2091,7 +1863,6 @@
     "id": "block-identity-facts-self-test",
     "cmd": "python scripts/lib/block_identity_facts.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 230
@@ -2101,7 +1872,6 @@
     "cmd": "python scripts/lib/block_identity_facts.py --check",
     "tier": "full",
     "tier_reason": "re-derives every block's identification facts from code (about 35 s) and compares them with the framework DB",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 40000,
     "order": 231
@@ -2110,7 +1880,6 @@
     "id": "check-button-empty-custom-props-self-test",
     "cmd": "node scripts/check-button-empty-custom-props.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 300,
     "order": 234
@@ -2119,7 +1888,6 @@
       "id": "check-authored-text-rich-self-test",
       "cmd": "python scripts/check-authored-text-rich.py --self-test",
       "tier": "fast",
-      "added_D": null,
       "added_commit": null,
       "budget_ms": null,
       "order": 232
@@ -2128,7 +1896,6 @@
       "id": "check-authored-text-rich",
       "cmd": "python scripts/check-authored-text-rich.py --check",
       "tier": "fast",
-      "added_D": null,
       "added_commit": null,
       "budget_ms": null,
       "order": 233
@@ -2137,7 +1904,6 @@
     "id": "check-unsanitised-length-emit",
     "cmd": "python scripts/check-unsanitised-length-emit.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 235
@@ -2146,7 +1912,6 @@
     "id": "check-no-fluid-typography",
     "cmd": "python scripts/check-no-fluid-typography.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 236
@@ -2155,7 +1920,6 @@
     "id": "check-border-tiers-printed",
     "cmd": "python scripts/check-border-tiers-printed.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 237
@@ -2164,7 +1928,6 @@
     "id": "check-border-tiers-printed-selftest",
     "cmd": "python scripts/check-border-tiers-printed.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 238
@@ -2173,7 +1936,6 @@
     "id": "check-breakpoint-literals",
     "cmd": "python scripts/check-breakpoint-literals.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 239
@@ -2182,7 +1944,6 @@
     "id": "check-breakpoint-literals-selftest",
     "cmd": "python scripts/check-breakpoint-literals.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": null,
     "order": 240
@@ -2191,7 +1952,6 @@
     "id": "check-framework-db-resolver",
     "cmd": "python scripts/check-framework-db-resolver.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 2000,
     "order": 241
@@ -2200,7 +1960,6 @@
     "id": "check-framework-db-resolver-selftest",
     "cmd": "python scripts/check-framework-db-resolver.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1200,
     "order": 242
@@ -2209,7 +1968,6 @@
     "id": "check-wp-package-exports",
     "cmd": "node scripts/check-wp-package-exports.mjs --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 3000,
     "order": 243
@@ -2218,7 +1976,6 @@
     "id": "check-wp-package-exports-selftest",
     "cmd": "node scripts/check-wp-package-exports.mjs --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 244
@@ -2227,7 +1984,6 @@
     "id": "detector6-icon-source-selftest",
     "cmd": "python scripts/content-role-detect/detector6_native_support_and_style_emission.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 2000,
     "order": 245
@@ -2236,7 +1992,6 @@
     "id": "check-json-duplicate-keys",
     "cmd": "python scripts/check-json-duplicate-keys.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 246
@@ -2245,7 +2000,6 @@
     "id": "check-json-duplicate-keys-selftest",
     "cmd": "python scripts/check-json-duplicate-keys.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 247
@@ -2254,7 +2008,6 @@
     "id": "check-nested-panel-title-rule",
     "cmd": "python scripts/check-nested-panel-title-rule.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 248
@@ -2263,7 +2016,6 @@
     "id": "check-nested-panel-title-rule-selftest",
     "cmd": "python scripts/check-nested-panel-title-rule.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 249
@@ -2272,7 +2024,6 @@
     "id": "check-inner-section-depth",
     "cmd": "node scripts/check-inner-section-depth.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 2000,
     "order": 249
@@ -2281,7 +2032,6 @@
     "id": "check-inner-section-depth-selftest",
     "cmd": "node scripts/check-inner-section-depth.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 249
@@ -2290,7 +2040,6 @@
     "id": "check-background-panel-mount",
     "cmd": "node scripts/check-background-panel-mount.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 2000,
     "order": 249
@@ -2299,7 +2048,6 @@
     "id": "check-background-panel-mount-selftest",
     "cmd": "node scripts/check-background-panel-mount.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 249
@@ -2308,7 +2056,6 @@
     "id": "check-shadow-clip-selftest",
     "cmd": "python scripts/check-shadow-clip.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 250
@@ -2317,7 +2064,6 @@
     "id": "check-shadow-clip",
     "cmd": "python scripts/check-shadow-clip.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 251
@@ -2326,7 +2072,6 @@
     "id": "check-gate-disposition-self-test",
     "cmd": "python scripts/check-gate-disposition.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 2500,
     "order": 252
@@ -2335,7 +2080,6 @@
     "id": "check-gate-disposition",
     "cmd": "python scripts/check-gate-disposition.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 2500,
     "order": 252
@@ -2344,7 +2088,6 @@
     "id": "check-media-contract-self-test",
     "cmd": "python scripts/check-media-contract.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 250,
     "order": 253
@@ -2353,7 +2096,6 @@
     "id": "check-media-contract",
     "cmd": "python scripts/check-media-contract.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 250,
     "order": 253
@@ -2362,7 +2104,6 @@
     "id": "test-media-emitter-parity",
     "cmd": "node scripts/tests/test-media-emitter-parity.mjs",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 2600,
     "order": 254
@@ -2371,7 +2112,6 @@
     "id": "migrate-media-system",
     "cmd": "python scripts/migrate-media-system/cli.py check --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 6000,
     "order": 256
@@ -2380,7 +2120,6 @@
     "id": "check-media-adoption",
     "cmd": "node scripts/adopt-media-blocks.mjs --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 5000,
     "order": 258
@@ -2389,7 +2128,6 @@
     "id": "test-media-adoption-selftest",
     "cmd": "node scripts/adopt-media-blocks.mjs --self-test",
     "tier": "full",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 90000,
     "order": 259
@@ -2398,7 +2136,6 @@
     "id": "assert-gate-wiring",
     "cmd": "python scripts/run-gates.py --assert-wired",
     "tier": "full",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 2000,
     "order": 260
@@ -2407,7 +2144,6 @@
     "id": "build-with-gates-selftest",
     "cmd": "node scripts/build-with-gates.mjs --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 4000,
     "order": 261
@@ -2416,7 +2152,6 @@
     "id": "run-motion-gates-selftest",
     "cmd": "python scripts/run-motion-gates.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 2000,
     "order": 262
@@ -2425,7 +2160,6 @@
     "id": "test-media-base-css",
     "cmd": "node scripts/tests/test-media-base-css.mjs --all",
     "tier": "full",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 60000,
     "order": 263
@@ -2434,7 +2168,6 @@
     "id": "check-breakpoint-bounds",
     "cmd": "python scripts/check-breakpoint-bounds.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1500,
     "order": 264
@@ -2443,7 +2176,6 @@
     "id": "check-breakpoint-bounds-selftest",
     "cmd": "python scripts/check-breakpoint-bounds.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 300,
     "order": 265
@@ -2452,7 +2184,6 @@
     "id": "meta-description-standalone",
     "cmd": "php ../../theme/sgs-theme/tests/run-meta-description-standalone.php",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 200,
     "order": 316
@@ -2461,7 +2192,6 @@
     "id": "font-fallback-standalone",
     "cmd": "php ../../theme/sgs-theme/tests/run-font-fallback-standalone.php",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 200,
     "order": 266
@@ -2470,7 +2200,6 @@
     "id": "check-script-strategy",
     "cmd": "python scripts/check-script-strategy.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 800,
     "order": 267
@@ -2479,7 +2208,6 @@
     "id": "check-script-strategy-selftest",
     "cmd": "python scripts/check-script-strategy.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 900,
     "order": 268
@@ -2488,7 +2216,6 @@
     "id": "stage-c-css-selftest",
     "cmd": "python scripts/stage-c/stage_c.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 500,
     "order": 269
@@ -2497,7 +2224,6 @@
     "id": "test-scrim-state",
     "cmd": "node scripts/tests/test-scrim-state.mjs --all",
     "tier": "full",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 15000,
     "order": 270
@@ -2506,7 +2232,6 @@
     "id": "check-button-preset-names",
     "cmd": "python scripts/check-button-preset-names.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 200,
     "order": 271
@@ -2515,7 +2240,6 @@
     "id": "check-button-preset-names-selftest",
     "cmd": "python scripts/check-button-preset-names.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 100,
     "order": 272
@@ -2524,7 +2248,6 @@
     "id": "check-styled-part-has-setting",
     "cmd": "python scripts/check-styled-part-has-setting.py --check --pass buttons",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 6500,
     "order": 273
@@ -2533,7 +2256,6 @@
     "id": "check-styled-part-has-setting-selftest",
     "cmd": "python scripts/check-styled-part-has-setting.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 4000,
     "order": 274
@@ -2542,7 +2264,6 @@
     "id": "check-styled-part-has-setting-parts",
     "cmd": "python scripts/check-styled-part-has-setting.py --check --pass parts",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 7000,
     "order": 275
@@ -2551,7 +2272,6 @@
     "id": "check-styled-part-has-setting-unmapped",
     "cmd": "python scripts/check-styled-part-has-setting.py --check --pass unmapped",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 3500,
     "order": 276
@@ -2560,7 +2280,6 @@
     "id": "check-scrollbar-mechanism",
     "cmd": "python scripts/check-scrollbar-mechanism.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 2000,
     "order": 277
@@ -2569,7 +2288,6 @@
     "id": "check-scrollbar-mechanism-self-test",
     "cmd": "python scripts/check-scrollbar-mechanism.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 3000,
     "order": 278
@@ -2578,7 +2296,6 @@
     "id": "check-child-sizing-coverage",
     "cmd": "python scripts/check-child-sizing-coverage.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 2000,
     "order": 279
@@ -2587,7 +2304,6 @@
     "id": "check-child-sizing-coverage-self-test",
     "cmd": "python scripts/check-child-sizing-coverage.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 3000,
     "order": 280
@@ -2596,7 +2312,6 @@
     "id": "check-overlay-element",
     "cmd": "python scripts/check-overlay-element.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 2000,
     "order": 281
@@ -2605,7 +2320,6 @@
     "id": "check-overlay-element-self-test",
     "cmd": "python scripts/check-overlay-element.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 3000,
     "order": 282
@@ -2614,7 +2328,6 @@
     "id": "migrate-scalar-tier",
     "cmd": "python scripts/migrate-scalar-tier.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1100,
     "order": 283
@@ -2623,7 +2336,6 @@
     "id": "find-scalar-tier-attrs",
     "cmd": "python scripts/find-scalar-tier-attrs.py --check --no-box",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 6500,
     "order": 284
@@ -2632,7 +2344,6 @@
     "id": "setting-record-changed",
     "cmd": "python scripts/lib/setting_record_fast.py --changed --no-proof",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 3000,
     "order": 285,
@@ -2642,7 +2353,6 @@
     "id": "setting-record-fixture-split",
     "cmd": "python scripts/setting-record/split_fixtures.py --check",
     "tier": "full",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 3000,
     "order": 287,
@@ -2652,7 +2362,6 @@
     "id": "setting-record-dead-paint",
     "cmd": "python scripts/setting-record/check_dead_paint.py --check",
     "tier": "full",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 3000,
     "order": 287,
@@ -2662,7 +2371,6 @@
     "id": "setting-record-dead-paint-selftest",
     "cmd": "python scripts/setting-record/check_dead_paint.py --self-test",
     "tier": "full",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 3000,
     "order": 287,
@@ -2672,7 +2380,6 @@
     "id": "retire-calibration",
     "cmd": "node ../../scripts/computed-route/tools/retire-calibration.mjs --check",
     "tier": "full",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 15000,
     "order": 288,
@@ -2682,7 +2389,6 @@
     "id": "check-named-extension-scope-self-test",
     "cmd": "python scripts/check-named-extension-scope.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 3000,
     "order": 289
@@ -2691,7 +2397,6 @@
     "id": "check-secrets-lookup",
     "cmd": "python ../../scripts/check-secrets-lookup.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 3000,
     "order": 290
@@ -2700,7 +2405,6 @@
     "id": "check-secrets-lookup-selftest",
     "cmd": "python ../../scripts/check-secrets-lookup.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 291
@@ -2709,7 +2413,6 @@
     "id": "test-site-secrets-lookup",
     "cmd": "node scripts/tests/test-site-secrets-lookup.mjs",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 292
@@ -2718,7 +2421,6 @@
     "id": "test-site-secrets-lookup-py",
     "cmd": "python -m pytest scripts/tests/test_site_secrets.py ../../scripts/tests/test_remote_url_lookup.py -q -p no:cacheprovider",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 4000,
     "order": 293
@@ -2727,7 +2429,6 @@
     "id": "check-carousel-package-selftest",
     "cmd": "python scripts/check-carousel-package.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 500,
     "order": 294
@@ -2736,7 +2437,6 @@
     "id": "check-carousel-package",
     "cmd": "python scripts/check-carousel-package.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 500,
     "order": 295
@@ -2745,7 +2445,6 @@
     "id": "check-trim",
     "cmd": "node scripts/check-trim.js",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 600,
     "order": 296
@@ -2754,7 +2453,6 @@
     "id": "check-trim-selftest",
     "cmd": "node scripts/check-trim.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 600,
     "order": 297
@@ -2763,7 +2461,6 @@
     "id": "check-panel-initial-open",
     "cmd": "node scripts/check-panel-initial-open.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 2000,
     "order": 250
@@ -2772,7 +2469,6 @@
     "id": "check-panel-initial-open-selftest",
     "cmd": "node scripts/check-panel-initial-open.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 250
@@ -2781,7 +2477,6 @@
     "id": "migrate-panel-initial-open-selftest",
     "cmd": "node scripts/migrate-panel-initial-open.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 250
@@ -2790,7 +2485,6 @@
     "id": "check-reset-only-menus",
     "cmd": "node scripts/check-reset-only-menus.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 2000,
     "order": 250
@@ -2799,7 +2493,6 @@
     "id": "check-reset-only-menus-selftest",
     "cmd": "node scripts/check-reset-only-menus.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 250
@@ -2808,7 +2501,6 @@
     "id": "check-spacing-panel",
     "cmd": "node scripts/check-spacing-panel.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 2000,
     "order": 250
@@ -2817,7 +2509,6 @@
     "id": "check-spacing-panel-selftest",
     "cmd": "node scripts/check-spacing-panel.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 250
@@ -2826,7 +2517,6 @@
     "id": "check-nav-panels",
     "cmd": "python scripts/check-nav-panels.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 250
@@ -2835,7 +2525,6 @@
     "id": "check-nav-panels-selftest",
     "cmd": "python scripts/check-nav-panels.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 250
@@ -2844,7 +2533,6 @@
     "id": "migrate-spacing-panel-selftest",
     "cmd": "node scripts/migrate-spacing-panel.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 250
@@ -2853,7 +2541,6 @@
     "id": "check-colour-count-kits",
     "cmd": "python scripts/check-colour-count.py --check --stage kits",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 2000,
     "order": 250
@@ -2862,7 +2549,6 @@
     "id": "check-colour-count-selftest",
     "cmd": "python scripts/check-colour-count.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1500,
     "order": 250
@@ -2871,7 +2557,6 @@
     "id": "colour-panel-rows-selftest",
     "cmd": "node scripts/lib/colour-panel-rows.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 250
@@ -2880,7 +2565,6 @@
     "id": "check-focus-switch-home",
     "cmd": "node scripts/check-focus-switch-home.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 2000,
     "order": 250
@@ -2889,7 +2573,6 @@
     "id": "check-focus-switch-home-selftest",
     "cmd": "node scripts/check-focus-switch-home.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 250
@@ -2898,7 +2581,6 @@
     "id": "check-responsive-override-labels",
     "cmd": "python scripts/report-label-less-responsive-overrides.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1500,
     "order": 250
@@ -2907,7 +2589,6 @@
     "id": "check-responsive-override-labels-selftest",
     "cmd": "python scripts/report-label-less-responsive-overrides.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1500,
     "order": 250
@@ -2916,7 +2597,6 @@
     "id": "jsx-scan-selftest",
     "cmd": "node scripts/lib/jsx-scan.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 250
@@ -2925,7 +2605,6 @@
     "id": "check-editor-census-selftest",
     "cmd": "python scripts/check-editor-census.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 250
@@ -2935,7 +2614,6 @@
     "cmd": "python scripts/run-php-suite-shard.py --shard 1 --of 6",
     "tier": "full",
     "tier_reason": "Pre-deploy: part 1 of 6 of the PHPUnit suite, so a red PHP test blocks the deploy (Bean, 2026-12-01). The whole suite takes about 14 minutes in one process, so scripts/run-php-suite-shard.py deals the test files into six parts of about equal recorded time (scripts/data/php-suite-times.json) that run side by side; each part is one phpunit call and every test file passes on its own (run-php-suite-shard.py --each-alone).",
-    "added_D": null,
     "added_commit": "c967f0843",
     "budget_ms": 255520,
     "order": 298
@@ -2945,7 +2623,6 @@
     "cmd": "python scripts/run-php-suite-shard.py --shard 2 --of 6",
     "tier": "full",
     "tier_reason": "Pre-deploy: part 2 of 6 of the PHPUnit suite, so a red PHP test blocks the deploy (Bean, 2026-12-01). The whole suite takes about 14 minutes in one process, so scripts/run-php-suite-shard.py deals the test files into six parts of about equal recorded time (scripts/data/php-suite-times.json) that run side by side; each part is one phpunit call and every test file passes on its own (run-php-suite-shard.py --each-alone).",
-    "added_D": null,
     "added_commit": "c967f0843",
     "budget_ms": 274810,
     "order": 299
@@ -2955,7 +2632,6 @@
     "cmd": "python scripts/run-php-suite-shard.py --shard 3 --of 6",
     "tier": "full",
     "tier_reason": "Pre-deploy: part 3 of 6 of the PHPUnit suite, so a red PHP test blocks the deploy (Bean, 2026-12-01). The whole suite takes about 14 minutes in one process, so scripts/run-php-suite-shard.py deals the test files into six parts of about equal recorded time (scripts/data/php-suite-times.json) that run side by side; each part is one phpunit call and every test file passes on its own (run-php-suite-shard.py --each-alone).",
-    "added_D": null,
     "added_commit": "c967f0843",
     "budget_ms": 297800,
     "order": 300
@@ -2965,7 +2641,6 @@
     "cmd": "python scripts/run-php-suite-shard.py --shard 4 --of 6",
     "tier": "full",
     "tier_reason": "Pre-deploy: part 4 of 6 of the PHPUnit suite, so a red PHP test blocks the deploy (Bean, 2026-12-01). The whole suite takes about 14 minutes in one process, so scripts/run-php-suite-shard.py deals the test files into six parts of about equal recorded time (scripts/data/php-suite-times.json) that run side by side; each part is one phpunit call and every test file passes on its own (run-php-suite-shard.py --each-alone).",
-    "added_D": null,
     "added_commit": "c967f0843",
     "budget_ms": 285490,
     "order": 301
@@ -2975,7 +2650,6 @@
     "cmd": "python scripts/run-php-suite-shard.py --shard 5 --of 6",
     "tier": "full",
     "tier_reason": "Pre-deploy: part 5 of 6 of the PHPUnit suite, so a red PHP test blocks the deploy (Bean, 2026-12-01). The whole suite takes about 14 minutes in one process, so scripts/run-php-suite-shard.py deals the test files into six parts of about equal recorded time (scripts/data/php-suite-times.json) that run side by side; each part is one phpunit call and every test file passes on its own (run-php-suite-shard.py --each-alone).",
-    "added_D": null,
     "added_commit": "c967f0843",
     "budget_ms": 291610,
     "order": 302
@@ -2985,7 +2659,6 @@
     "cmd": "python scripts/run-php-suite-shard.py --shard 6 --of 6",
     "tier": "full",
     "tier_reason": "Pre-deploy: part 6 of 6 of the PHPUnit suite, so a red PHP test blocks the deploy (Bean, 2026-12-01). The whole suite takes about 14 minutes in one process, so scripts/run-php-suite-shard.py deals the test files into six parts of about equal recorded time (scripts/data/php-suite-times.json) that run side by side; each part is one phpunit call and every test file passes on its own (run-php-suite-shard.py --each-alone).",
-    "added_D": null,
     "added_commit": "c967f0843",
     "budget_ms": 284360,
     "order": 303
@@ -2994,7 +2667,6 @@
     "id": "check-block-font-family",
     "cmd": "node scripts/check-block-font-family.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 400,
     "order": 304
@@ -3003,7 +2675,6 @@
     "id": "shop-settings-attributes-selftest",
     "cmd": "node scripts/generate-shop-settings-attributes.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 305
@@ -3012,7 +2683,6 @@
     "id": "shop-settings-attributes-check",
     "cmd": "node scripts/generate-shop-settings-attributes.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 306
@@ -3021,7 +2691,6 @@
     "id": "shop-settings-readers-selftest",
     "cmd": "python scripts/shop-settings-readers.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 307
@@ -3030,7 +2699,6 @@
     "id": "shop-settings-readers-check",
     "cmd": "python scripts/shop-settings-readers.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 308
@@ -3039,7 +2707,6 @@
     "id": "shop-settings-survey-selftest",
     "cmd": "python ../../scripts/shop-settings/survey.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 15000,
     "order": 309
@@ -3048,7 +2715,6 @@
     "id": "shop-settings-survey-check",
     "cmd": "python ../../scripts/shop-settings/survey.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 15000,
     "order": 310
@@ -3057,7 +2723,6 @@
     "id": "check-element-map-attributes",
     "cmd": "python scripts/check-element-map-attributes.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 15000,
     "order": 311
@@ -3066,7 +2731,6 @@
     "id": "check-element-map-attributes-self-test",
     "cmd": "python scripts/check-element-map-attributes.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 15000,
     "order": 312
@@ -3075,7 +2739,6 @@
     "id": "check-reserved-attribute-names",
     "cmd": "python scripts/check-reserved-attribute-names.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 15000,
     "order": 334
@@ -3084,7 +2747,6 @@
     "id": "check-reserved-attribute-names-self-test",
     "cmd": "python scripts/check-reserved-attribute-names.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 15000,
     "order": 335
@@ -3093,7 +2755,6 @@
     "id": "check-reserved-name-audit",
     "cmd": "python -m pytest scripts/tests/test_reserved_name_audit.py -q -p no:cacheprovider",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 15000,
     "order": 336
@@ -3102,7 +2763,6 @@
     "id": "check-box-shape-labels",
     "cmd": "python scripts/check-box-shape-labels.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 5000,
     "order": 312,
@@ -3112,7 +2772,6 @@
     "id": "check-box-shape-labels-self-test",
     "cmd": "python scripts/check-box-shape-labels.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 5000,
     "order": 312,
@@ -3122,7 +2781,6 @@
     "id": "post-binding-standalone",
     "cmd": "php tests/php/run-post-binding-standalone.php",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 200,
     "order": 313
@@ -3131,7 +2789,6 @@
     "id": "archive-binding-standalone",
     "cmd": "php tests/php/run-archive-binding-standalone.php",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 200,
     "order": 314
@@ -3140,7 +2797,6 @@
     "id": "media-from-post-standalone",
     "cmd": "php tests/php/run-media-from-post-standalone.php",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 200,
     "order": 315
@@ -3149,7 +2805,6 @@
     "id": "check-typography-helper-owns-font-selftest",
     "cmd": "python scripts/check-typography-helper-owns-font.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 500,
     "order": 317
@@ -3158,7 +2813,6 @@
     "id": "check-typography-helper-owns-font",
     "cmd": "python scripts/check-typography-helper-owns-font.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1500,
     "order": 318
@@ -3167,7 +2821,6 @@
     "id": "sync-block-composition",
     "cmd": "python scripts/sync-block-composition.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 200,
     "order": 320,
@@ -3177,7 +2830,6 @@
     "id": "sync-block-composition-selftest",
     "cmd": "python scripts/sync-block-composition.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 300,
     "order": 321
@@ -3186,7 +2838,6 @@
     "id": "check-motion-part-render-paths-changed",
     "cmd": "python scripts/check-motion-part-render-paths.py --check --changed",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 4000,
     "order": 322,
@@ -3196,7 +2847,6 @@
     "id": "setting-record-fast-selftest",
     "cmd": "python scripts/lib/setting_record_fast.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 3000,
     "order": 323
@@ -3205,7 +2855,6 @@
     "id": "setting-record-stamps-current",
     "cmd": "python scripts/lib/setting_record_fast.py --stamps-current",
     "tier": "full",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 60000,
     "order": 324,
@@ -3215,7 +2864,6 @@
     "id": "db-ahead-self-test",
     "cmd": "python scripts/lib/db_ahead.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 3000,
     "order": 319
@@ -3224,7 +2872,6 @@
     "id": "check-typography-family-has-part",
     "cmd": "python scripts/check-typography-family-has-part.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 8000,
     "order": 325,
@@ -3234,7 +2881,6 @@
     "id": "check-typography-family-has-part-self-test",
     "cmd": "python scripts/check-typography-family-has-part.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 3000,
     "order": 326
@@ -3243,7 +2889,6 @@
     "id": "check-login-click-timeout",
     "cmd": "python ../../scripts/check-login-click-timeout.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 3000,
     "order": 327
@@ -3252,7 +2897,6 @@
     "id": "check-login-click-timeout-selftest",
     "cmd": "python ../../scripts/check-login-click-timeout.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 1000,
     "order": 328
@@ -3261,7 +2905,6 @@
     "id": "check-bare-imports-kept",
     "cmd": "node scripts/check-bare-imports-kept.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 5000,
     "order": 329
@@ -3270,7 +2913,6 @@
     "id": "check-bare-imports-kept-self-test",
     "cmd": "node scripts/check-bare-imports-kept.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 5000,
     "order": 330
@@ -3279,7 +2921,6 @@
     "id": "check-hover-transform-step-aside",
     "cmd": "node scripts/check-hover-transform-step-aside.js --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 500,
     "order": 331
@@ -3288,7 +2929,6 @@
     "id": "check-hover-transform-step-aside-self-test",
     "cmd": "node scripts/check-hover-transform-step-aside.js --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 300,
     "order": 332
@@ -3297,7 +2937,6 @@
     "id": "colour-part-hover-check",
     "cmd": "python scripts/survey-colour-row-hover.py --check-parts",
     "tier": "full",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 90000,
     "order": 333,
@@ -3307,7 +2946,6 @@
     "id": "check-text-boxes",
     "cmd": "python scripts/check-text-boxes.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 3000,
     "order": 337
@@ -3316,7 +2954,6 @@
     "id": "check-text-boxes-selftest",
     "cmd": "python scripts/check-text-boxes.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 500,
     "order": 338
@@ -3325,7 +2962,6 @@
     "id": "check-line-centred",
     "cmd": "python scripts/check-line-centred.py --check",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 3000,
     "order": 339
@@ -3334,7 +2970,6 @@
     "id": "check-line-centred-selftest",
     "cmd": "python scripts/check-line-centred.py --self-test",
     "tier": "fast",
-    "added_D": null,
     "added_commit": null,
     "budget_ms": 500,
     "order": 340

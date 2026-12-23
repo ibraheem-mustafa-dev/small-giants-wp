@@ -28,7 +28,7 @@ require_once dirname( __DIR__, 3 ) . '/includes/helpers-shared-rules.php';
 // Reading $attributes below for the color/border/typography supports is READ-ONLY —
 // the array handed to SGS_Container_Wrapper::render() further down is untouched.
 
-// Semantic HTML tag (D344, 2026-07-16) — restored with a concrete purpose:
+// Semantic HTML tag (2026-07-16) — restored with a concrete purpose:
 // ARIA landmarks (<main>/<nav>/<aside>/<header>/<footer>) + sectioning
 // (<article>/<section>) for screen-reader landmark navigation (WCAG 2.2 1.3.1)
 // and machine/SEO document structure. The wrapper already validated + rendered
@@ -40,7 +40,7 @@ $html_tag = isset( $attributes['tagName'] ) ? sanitize_key( $attributes['tagName
 // ---------------------------------------------------------------------------
 // No-inline residual (Spec 32) — WP-native color/__experimentalBorder/typography
 // supports. block.json declares __experimentalSkipSerialization on all three
-// (mirrors the existing spacing pattern, D292) so WordPress never auto-inlines
+// (mirrors the existing spacing pattern) so WordPress never auto-inlines
 // them via get_block_wrapper_attributes() — which is called INSIDE the shared
 // SGS_Container_Wrapper (a shared file this block must not modify). Extract the
 // values here, emit them as a scoped rule via the stable core style engine
@@ -63,7 +63,7 @@ if ( ! empty( $sgs_container_style_group['color'] ) && is_array( $sgs_container_
 	$sgs_container_style_engine_input['color'] = $sgs_container_style_group['color'];
 }
 
-// SGS-OWNED base background colour (D294 pattern, mirrors sgs/site-header /
+// SGS-OWNED base background colour (pattern, mirrors sgs/site-header /
 // sgs/site-header-row) — the OUTER-most paint layer, BELOW the media ::before
 // (z-index:-1), the overlay span (z-index:0, backgroundOverlayColour/
 // overlayGradient — a DIFFERENT, deliberately untouched attribute) and content
@@ -71,7 +71,7 @@ if ( ! empty( $sgs_container_style_group['color'] ) && is_array( $sgs_container_
 // ⚠ EVERY value goes through sgs_colour_value() before the style engine:
 // DesignTokenPicker stores a token SLUG ('surface') when linked:true, and the
 // style engine does not resolve a bare slug — it would emit the invalid
-// `background-color:surface` (proven live defect, D684, site-header-row).
+// `background-color:surface` (proven live defect, site-header-row).
 // RESTING flat colour goes through the style engine as before. The GRADIENT
 // sibling and the HOVER state cannot: the style engine has no state axis and
 // would emit a gradient as a flat colour. Both are emitted below as a scoped
@@ -136,7 +136,7 @@ if ( '' !== $sgs_container_hover_bg ) {
 	$sgs_container_hover_decls[] = $sgs_container_hover_bg;
 }
 
-// Root TEXT colour (D702 shape, same emitter as sgs/hero render.php:390-412 —
+// Root TEXT colour (shape, same emitter as sgs/hero render.php:390-412 —
 // sgs_resolve_text_colour_or_gradient() picks the gradient over the flat value,
 // sgs_text_colour_decl() turns it into the right declaration, including the
 // background-clip:text form a gradient needs). One emitter, not a second

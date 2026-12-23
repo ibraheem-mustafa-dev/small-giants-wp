@@ -9,18 +9,18 @@ that a block's own block.json currently declares as object-typed.
 WHY THIS IS A SEPARATE SCRIPT, NOT A MODE ON migrate-theme-tier-scalars.py
 ----------------------------------------------------------------------------
 Same fold, different target. `migrate-theme-tier-scalars.py` (S4 of the migration triad,
-Spec 35 / D571) folds hand-authored `wp:sgs/*` block comments in
+Spec 35) folds hand-authored `wp:sgs/*` block comments in
 `theme/sgs-theme/{patterns,templates,parts}` — files on disk in THIS repo. Stored
 post_content lives in a REMOTE WordPress database, reachable only via `wp post get
 --field=post_content` or a REST export, never as a repo file. This script's input is
 therefore an exported TEXT DUMP (a file, or a directory of dumps), not a repo glob — the one
 structural difference from its sibling. Parsing, classification and fold logic are otherwise
-identical on purpose (D571's "same shape philosophy" rule), and reused near-verbatim.
+identical on purpose ("same shape philosophy" rule), and reused near-verbatim.
 
 Measured live (2026-08-25) on canary page 2742 (the bakery client's homepage clone): ~106
 attributes across 77 blocks are FLAT where their block.json now declares an object. WordPress
 does not error on this — `WP_Block_Type::prepare_attributes_for_render()` silently substitutes
-the attribute's DEFAULT when a stored value fails schema validation (D338 class of loss,
+the attribute's DEFAULT when a stored value fails schema validation (class of loss,
 corrected 2026-08-20: this is a PHP-side substitution on read, not a JS-side drop — the value
 never even reaches render.php). Confirmed effects: `minHeight:"48px"` on sgs/button renders
 `min-height:0px`; `layout:"grid"` on sgs/testimonial-slider (enum:["full","split"]) coerces
@@ -106,7 +106,7 @@ def load_block_schemas() -> dict:
 def _is_object_type(attr_def: dict) -> bool:
     """True only for a plain `"type":"object"` declaration. A union type
     (`"type":["string","number"]`) is legal and NOT a migration target — see
-    migrate-theme-tier-scalars.py's identical gate + the D571 nav-menu incident this
+    migrate-theme-tier-scalars.py's identical gate + the nav-menu incident this
     guards against. `attr_def['type']` may be a list (union) or a bare string; only the
     bare-string `'object'` counts."""
     t = attr_def.get('type')
@@ -127,7 +127,7 @@ BOX_KEYS = frozenset({'top', 'right', 'bottom', 'left'})
 #     These are INDEPENDENT axes. A property can have one, both, or neither.
 #
 # Corroborated by `plugins/sgs-blocks/scripts/check-tier-storage-shape.py`'s docstring:
-# a per-tier BOX family is `padding` + `paddingTablet` + `paddingMobile` (D496), each
+# a per-tier BOX family is `padding` + `paddingTablet` + `paddingMobile`, each
 # one an object holding {top,right,bottom,left} -- the tiering is via SIBLING attrs, the
 # base attr's own value shape is a BOX. Matched case-insensitively so prefixed variants
 # (cardPadding, contentPadding, gridItemBorderRadius, ctaBorderWidth, asideBorderWidth)
@@ -523,7 +523,7 @@ def self_test() -> int:
     out, n, ne, ef, nf = apply_text(text, schemas)
     check('valid enum value: no ENUM_VIOLATION, no fold', n == 0 and ne == 0 and out == text)
 
-    # 6. Union type is NOT a migration target (D571 nav-menu-class regression guard,
+    # 6. Union type is NOT a migration target (nav-menu-class regression guard,
     #    same failure mode this whole toolchain exists to catch, applied to the object case).
     rows = scan_text('t', '<!-- wp:sgs/container {"gap":"16px"} -->\n', schemas)
     check('union-typed "gap" on sgs/container produces ZERO findings (not object, not enum)',

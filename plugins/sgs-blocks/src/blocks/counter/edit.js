@@ -90,7 +90,7 @@ export default function Edit( { attributes, setAttributes } ) {
 
 	return (
 		<>
-			{ /* D619 — ONE grouped, SGS-OWNED colour panel, rendered FIRST so it
+			{ /* ONE grouped, SGS-OWNED colour panel, rendered FIRST so it
          sits at the top of the inspector. Replaces the inline
          `DesignTokenPicker` rows that used to sit in the "Text Styling"
          panel below. `supports.color` sub-flags are now false so

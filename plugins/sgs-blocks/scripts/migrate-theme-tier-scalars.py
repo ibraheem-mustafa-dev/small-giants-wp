@@ -5,7 +5,7 @@ inside theme pattern/template/part block-comment attributes.
     <!-- wp:sgs/x {"prop":"V","propTablet":"T","propMobile":"M", ...} -->
         -> <!-- wp:sgs/x {"prop":{"desktop":"V","tablet":"T","mobile":"M"}, ...} -->
 
-Spec 35 / D571. This is the S4 leg of the migration triad — the SAME property-by-property
+Spec 35. This is the S4 leg of the migration triad — the SAME property-by-property
 sweep `migrate-tier-object.py` runs for block.json (S1) and edit.js (S2), applied to the
 THIRD place a flat scalar can hide: hand-authored `wp:sgs/*` block comments in
 theme/sgs-theme/{patterns,templates,parts}. `--survey` (census) -> `--fix` (propose,
@@ -19,7 +19,7 @@ the parsing/writing primitives don't overlap — but the SHAPE classification (F
 BLENDED / OBJECT / ASSET) and the "fold siblings into the base, preserve the authored
 default, refuse on anything unexpected" philosophy are identical, and match on purpose.
 
-PROVEN AGAINST REAL GROUND TRUTH, NOT A SYNTHETIC GUESS (D571, 2026-08-11): this exact
+PROVEN AGAINST REAL GROUND TRUTH, NOT A SYNTHETIC GUESS (2026-08-11): this exact
 fold happened by hand for `gridTemplateColumns` in pass 3a (commit 7b272d81, 15 theme
 values across 13 `patterns/*.php` files + `templates/single.html`) using an unpromoted,
 uncommitted scratch script. `--self-test` replays THAT commit's real before/after diff —
@@ -67,7 +67,7 @@ def _object_typed_blocks(prop: str) -> set:
     declares `gap` as plain `"type":"string"` with NO Tablet/Mobile siblings ever — its
     theme-authored `"gap":"8px"` is correct AS-IS, and folding it to `{"desktop":"8px"}`
     would make WordPress silently discard the whole value on load (shape mismatch against
-    the block's own declared type, same class of loss as D338)."""
+    the block's own declared type, same class of loss as)."""
     out = set()
     for bj in BLOCKS_DIR.glob('*/block.json'):
         try:

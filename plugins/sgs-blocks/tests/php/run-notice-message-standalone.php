@@ -1,7 +1,6 @@
 <?php
 /**
- * Standalone runner for U-15 self-changing messages on sgs/notice-banner
- * (`.claude/reports/2026-09-26-u15-notice-message-design.md`).
+ * Standalone runner for U-15 self-changing messages on sgs/notice-banner.
  *
  * render.php cannot be executed whole outside WordPress here (it pulls in
  * render-helpers.php's ~30-file loader for colour/typography/style-engine

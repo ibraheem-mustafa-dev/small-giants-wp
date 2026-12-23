@@ -46,7 +46,7 @@
 import { prefersReducedMotion, isTouchInput } from './motion-utils';
 import { layoutBox, layoutOffset } from '../layout-box';
 
-// D1059 split (2026-09-14): this module is SHARED between sgs/nav-bar-menu
+// An earlier change split (2026-09-14): this module is SHARED between sgs/nav-bar-menu
 // and sgs/nav-drawer-menu -- each has its OWN BEM root, so the link
 // selector + indicator class are derived from the caller's `bemRoot`
 // argument rather than a single hardcoded literal.

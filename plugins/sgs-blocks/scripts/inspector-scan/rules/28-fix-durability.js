@@ -36,7 +36,7 @@
 // a commented-out JSX attribute is a DELETED fix that a naive text search
 // would score as present. The CSS side strips /* */ here for the same reason.
 // Sibling precedent: core/sources.js's own STOP-GATE-COMMENT-STRIPPER, and
-// the 2026-08-18 check-dead-controls incident (D661) where a comment-stripper
+// the 2026-08-18 check-dead-controls incident where a comment-stripper
 // bug swallowed 715 lines of hero/render.php and produced 24 false advisories.
 //
 // EXPECTED POPULATION, declared before the first live run per
@@ -45,7 +45,7 @@
 // option-picker, quote, testimonial). A zero from this rule on the live tree
 // is a CLAIM requiring investigation, not a pass — the two known-failing
 // sites exist in the tree right now and need no fixture mutation to prove the
-// rule can fail (D659: never mutate a repo file as a test fixture).
+// rule can fail (never mutate a repo file as a test fixture).
 
 const path = require( 'path' );
 const fs = require( 'fs' );

@@ -26,7 +26,7 @@ if ( ! function_exists( 'sgs_render_stars_svg' ) ) {
 	 *
 	 * @param float  $star_rating        Rating value (0-5).
 	 * @param string $fill_gradient_defs Optional `<defs>…</defs>` markup for a
-	 *                                    star-fill gradient (D636/D644 rollout,
+	 *                                    star-fill gradient (rollout,
 	 *                                    from sgs_svg_stroke_gradient(...,'fill')).
 	 *                                    Injected into the FIRST rendered star
 	 *                                    SVG only (per call, and only once per

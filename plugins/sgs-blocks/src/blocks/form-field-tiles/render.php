@@ -63,12 +63,12 @@ require_once dirname( __DIR__, 3 ) . '/includes/helpers-border-style.php';
 $sgs_ft_supports_css     = '';
 $sgs_ft_supports_classes = array();
 
-// SGS flat colour attrs (D635 pattern — native color.text/color.background
+// SGS flat colour attrs (pattern — native color.text/color.background
 // supports are off; the SgsColourPanel writes here instead). Background
 // (colour + gradient, resting + hover) is owned by the shared fill emitter
 // below, NOT by the style engine and NOT by supports.color.gradients.
 //
-// D636 — sibling gradient attribute wins when set+valid. Text colour goes
+// sibling gradient attribute wins when set+valid. Text colour goes
 // through sgs_text_colour_decl() because a gradient needs the
 // background-clip:text mechanism, not a plain `color` declaration.
 $sgs_ft_text_colour           = isset( $attributes['textColour'] ) ? (string) $attributes['textColour'] : '';
@@ -90,7 +90,7 @@ $sgs_ft_uid                = 'sgs-ft-' . substr( md5( wp_json_encode( $attribute
 $sgs_ft_sel                = '.' . $sgs_ft_uid . '.sgs-form-field--tiles';
 $sgs_ft_supports_classes[] = $sgs_ft_uid;
 
-// D636 — sibling gradient attribute wins when set+valid.
+// sibling gradient attribute wins when set+valid.
 if ( '' !== $sgs_ft_text_colour_effective ) {
 	$sgs_ft_text_colour_decl = sgs_text_colour_decl( $sgs_ft_text_colour_effective );
 	if ( '' !== $sgs_ft_text_colour_decl ) {

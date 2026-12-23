@@ -31,8 +31,6 @@ Specs are versioned, status-tracked artifacts that document architectural commit
 | 05 | [05-SGS-CLIENT-NOTES.md](05-SGS-CLIENT-NOTES.md) | Visual annotation system | active (live on sandybrown) |
 | 07 | [07-SGS-POPUPS.md](07-SGS-POPUPS.md) | Conversion pop-ups plugin | deferred |
 | 08 | [08-SGS-CHATBOT.md](08-SGS-CHATBOT.md) | Live chat + AI chatbot | deferred |
-| 09 | [09-GOLD-STANDARD-AUDIT.md](../../reports/reference/09-GOLD-STANDARD-AUDIT.md) | Per-block competitor gap analysis (dated research report) | active |
-| 10 | [10-COMPETITOR-RESEARCH.md](../../reports/10-COMPETITOR-RESEARCH.md) | Spectra / Kadence / GenerateBlocks research (dated research report) | shipped |
 | 11 | [11-SGS-BUTTON-ARCHITECTURE.md](11-SGS-BUTTON-ARCHITECTURE.md) | `sgs/button` + `sgs/multi-button` architecture | shipped |
 | 18 | [18-SGS-FLOATING-UI.md](18-SGS-FLOATING-UI.md) | Back to Top + Reading Progress | shipped |
 | 27 | [27-SGS-VARIABLE-PRODUCT-CONFIGURATOR.md](27-SGS-VARIABLE-PRODUCT-CONFIGURATOR.md) | MASTER: the SGS product + WooCommerce layer. Part 1 cards, collection, cart, option-picker and configurator; Part 2 smart bulk pricing (FR-28-n); Part 3 WooCommerce page types, search, filter, account area and saved-item alerts (FR-30-n) | active |
@@ -42,7 +40,7 @@ Specs are versioned, status-tracked artifacts that document architectural commit
 | 36 | [36-SGS-NAVIGATION-SYSTEM.md](36-SGS-NAVIGATION-SYSTEM.md) | **THE SGS Navigation System:** nav bar (`sgs/nav-bar-menu`), mega CPT, off-canvas drawer and utility pieces; Part 14 is the nav menu colour, state and control system (FR-41-n) | active |
 | 37 | [37-HEADER-FOOTER-BUILDER.md](37-HEADER-FOOTER-BUILDER.md) | SGS Header/Footer Builder: CPT editing home (header, footer, drawer, mega), container blocks, behaviours, binding | active |
 | 38 | [38-SGS-MOTION-SYSTEM.md](38-SGS-MOTION-SYSTEM.md) | SGS Motion System: the four-tier motion doctrine (V vanilla default / G GSAP / H helper / W rendering substrate), the Tier G effect roster, the `data-sgs-fx-*` grammar and the surface-treatment effects | active |
-| 38A | [38A-SGS-MOTION-MODEL.md](38A-SGS-MOTION-MODEL.md) | Sub-spec of Spec 38: the motion model. Three panels per element (Hover, Entrance and reveal, Effects) on every compatible block, one `supports.sgs.motion` object with per-element, per-device values, presets that stamp token-backed copies, explicit stored delays with a container stagger helper, the CSS-first runtime, composition rules and the migration of every old motion attribute. Read with Spec 38 | approved design (v1.7), build plan `plans/archive/2026-10-12-spec38a-motion-build.md`, M1 and the M2 renderer and stylesheet built |
+| 38A | [38A-SGS-MOTION-MODEL.md](38A-SGS-MOTION-MODEL.md) | Sub-spec of Spec 38: the motion model. Three panels per element (Hover, Entrance and reveal, Effects) on every compatible block, one `supports.sgs.motion` object with per-element, per-device values, presets that stamp token-backed copies, explicit stored delays with a container stagger helper, the CSS-first runtime, composition rules and the migration of every old motion attribute. Read with Spec 38 | approved design (v1.7), M1 and the M2 renderer and stylesheet built |
 | 40 | [40-GENERATIVE-COVER-IMAGES.md](40-GENERATIVE-COVER-IMAGES.md) | Generative cover images: deterministic, brand-coloured artwork generated offline and cached as real files. Scope only; a build gate blocks implementation until an approved reference exists | draft |
 | 42 | [42-SGS-FORM-CPT-AND-PRICING.md](42-SGS-FORM-CPT-AND-PRICING.md) | `sgs_form` CPT (slug-keyed identity), the `requireLogin` fix, and the reference-lifecycle contract shared with Spec 43 | active |
 | 43 | [43-SGS-CHOICE-FLOW.md](43-SGS-CHOICE-FLOW.md) | `sgs/choice-flow`: the step-wizard block family for qualification quizzes, priced configurators and WooCommerce option-picking, and the `sgs_choice_flow` CPT | active |
@@ -72,7 +70,7 @@ Old numbers still appear in code comments, reports and history. Read them as fol
 | 34 | 36 |
 | 41 | 36 Part 14: `Spec 41 §N.M` is `Spec 36 §14.N.M`; FR-41-n unchanged |
 | 44, 45 | 48 |
-| 47 | 48 (FR-47-n, R-47-n and section numbers §2 to §7 unchanged); the old text is `archive/47-COMPUTED-ROUTE-DRAFT-TO-TREE.md` |
+| 47 | 48 (FR-47-n, R-47-n and section numbers §2 to §7 unchanged) |
 
 ## Working specs / research artefacts (not numbered)
 

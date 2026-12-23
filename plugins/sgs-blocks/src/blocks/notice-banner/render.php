@@ -8,7 +8,7 @@
  *
  * NO-WRAPPER (LOCKED per-block no-inline migration contract §A/§B/§B3, 2026-07-10): notice-banner is CONTENT-kind (box + width only) — it never used
  * SGS_Container_Wrapper's grid/section/background/overlay machinery (WS-4: CONTENT kind only ever added maxWidth/contentWidth/padding on top of the
- * block's OWN BEM-driven background/border/icon styling), so per D294 the wrapper is dropped and the block goes fully block-private — the same proven
+ * block's OWN BEM-driven background/border/icon styling), so the wrapper is dropped and the block goes fully block-private — the same proven
  * pattern as sgs/quote.
  *
  * NO-INLINE: this block emits zero inline style property declarations. Contract + mechanism: Spec 32. Enforced by scripts/audit-inline-styling.js --check.
@@ -23,7 +23,7 @@
  * dismiss flag is stored in sessionStorage (session) or localStorage (permanent)
  * keyed by anchor/content-hash.
  *
- * ANTI-FLASH (no-inline, D298 mobile-nav `.is-swiping` precedent): a pre-paint
+ * ANTI-FLASH (no-inline, mobile-nav `.is-swiping` precedent): a pre-paint
  * <script> ADDS the `is-dismissed` CLASS (never writes `.style.display`) before
  * the first paint when the dismiss flag is already stored — style.css's
  * `.sgs-notice-banner--announcement.is-dismissed{display:none}` rule (unchanged)
@@ -72,12 +72,12 @@ require_once __DIR__ . '/helpers.php';
 
 // FR-22-6: $text is no longer rendered here — the text content slot is now
 // an InnerBlocks child (sgs/text), emitted via $content below.
-// Retained in block.json as historical schema only (no deprecated.js, D271). FP-14: no fallback.
+// Retained in block.json as historical schema only (no deprecated.js). FP-14: no fallback.
 $variant           = $attributes['variant'] ?? 'info';
 $icon_source       = $attributes['iconSource'] ?? '';
 $icon_name         = $attributes['iconName'] ?? '';
 $icon_colour       = $attributes['iconColour'] ?? '';
-// D636/D644 icon/SVG gradient sibling — non-empty wins over iconColour above.
+// icon/SVG gradient sibling — non-empty wins over iconColour above.
 $icon_colour_gradient = $attributes['iconColourGradient'] ?? '';
 $icon_colour_hover_gradient = $attributes['iconColourHoverGradient'] ?? '';
 $display_mode      = $attributes['displayMode'] ?? 'inline';
@@ -211,7 +211,7 @@ $padding_mobile_obj = is_array( $sgs_tor_padding_tiers['mobile'] ?? null ) ? $sg
 $margin_tablet_obj  = is_array( $sgs_tor_margin_tiers['tablet'] ?? null ) ? $sgs_tor_margin_tiers['tablet'] : array();
 $margin_mobile_obj  = is_array( $sgs_tor_margin_tiers['mobile'] ?? null ) ? $sgs_tor_margin_tiers['mobile'] : array();
 
-// Colour support values — BLOCK-PRIVATE (D744): native `supports.color` is
+// Colour support values — BLOCK-PRIVATE: native `supports.color` is
 // fully false, so core no longer writes `style.color.*`/`textColor`/
 // `backgroundColor`. Text + background are now `textColour*`/
 // `backgroundColour*` attributes, resolved below via the shared five-variant
@@ -233,7 +233,7 @@ $scoped_css = array();
 if ( $icon_colour ) {
 	$scoped_css[] = $root_sel . ' .sgs-notice-banner__icon{color:' . sgs_colour_value( $icon_colour ) . ';}';
 }
-// D636/D644 icon/SVG gradient — non-empty wins over iconColour's flat
+// icon/SVG gradient — non-empty wins over iconColour's flat
 // currentColor paint above (helpers-svg-gradient.php). $resolved_source can
 // be dashicon/emoji here (unlike the lucide-only blocks), so the gradient
 // SELECTOR must branch on it too — a dashicon/emoji glyph paints on the
@@ -267,7 +267,7 @@ if ( $sgs_notice_banner_grad['css'] ) {
 // see includes/notice-banner-icon-badge.php's own docblock. ---
 $scoped_css = array_merge( $scoped_css, sgs_notice_banner_icon_badge_css( $attributes, $root_sel ) );
 
-// --- Text colour (flat-or-gradient, base + hover) — D744: replaces core's
+// --- Text colour (flat-or-gradient, base + hover) — replaces core's
 // `style.color.text` storage. Painted on the ROOT selector so it inherits
 // into the InnerBlocks child (sgs/text) and matches the prior style-engine
 // 'color' behaviour. ---
@@ -366,7 +366,7 @@ if ( ! empty( $base_style_engine_args ) ) {
 }
 
 // Typography — root prefix '', shared TypographyControls/sgs_typography_css_rule()
-// mechanism (D971/D972 full-replacement track). Replaces the old WP-native
+// mechanism (full-replacement track). Replaces the old WP-native
 // supports.typography fontSize/lineHeight/fontStyle (removed from block.json),
 // which also now offers fontWeight. Painted on the ROOT selector so it
 // inherits into the InnerBlocks sgs/text child (HC2's native-typography
@@ -408,8 +408,7 @@ if ( $mobile_box_decls ) {
 }
 
 // -------------------------------------------------------------------------
-// U-15 self-changing messages (`.claude/reports/2026-09-26-u15-notice-message-design.md`
-// §3.2/§3.3). Two or more sgs/notice-message children AND messageMode
+// U-15 self-changing messages. Two or more sgs/notice-message children AND messageMode
 // rotate/random switches the banner into "enhanced" mode; static mode or
 // fewer than two message children renders BYTE-IDENTICAL to the pre-U-15
 // output below (the `$sgs_nb_enhanced` branch is skipped entirely).
@@ -532,7 +531,7 @@ if ( $is_announcement && $dismissible ) {
 
 	// Pre-paint inline script — checks sessionStorage / localStorage before
 	// the first paint so the element never flickers visible. Adds a CLASS
-	// (never `.style.display`) — matches the D298 mobile-nav `.is-swiping`
+	// (never `.style.display`) — matches the mobile-nav `.is-swiping`
 	// no-inline pattern.
 	// phpcs:disable WordPress.WP.EnqueuedResources.NonEnqueuedScript
 	if ( 'session' === $dismiss_behaviour ) {
@@ -607,7 +606,7 @@ if ( $sgs_nb_enhanced ) {
 // -------------------------------------------------------------------------
 // NO-WRAPPER: notice-banner builds its own root <div> via
 // get_block_wrapper_attributes() in BOTH modes now (contract §B3 — content-
-// KIND composite, box+width only, dropped SGS_Container_Wrapper per D294).
+// KIND composite, box+width only, dropped SGS_Container_Wrapper).
 // NO 'style' key is passed — the root carries ZERO inline property
 // declarations; everything is in the scoped <style> above.
 // -------------------------------------------------------------------------

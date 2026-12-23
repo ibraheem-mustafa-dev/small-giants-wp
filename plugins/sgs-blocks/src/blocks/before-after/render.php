@@ -6,7 +6,7 @@
  * slider with a draggable divider.
  *
  * CONTENT-KIND, BLOCK-PRIVATE, NO-INLINE (mirrors sgs/quote / sgs/button —
- * D294): box + width only, never used the shared wrapper's grid/section
+ *): box + width only, never used the shared wrapper's grid/section
  * machinery, so it owns its own scoped `<style>` output rather than calling
  * SGS_Container_Wrapper. The root `<div>` IS the block root (single
  * composite element — a comparison slider has no simpler single-tag form).

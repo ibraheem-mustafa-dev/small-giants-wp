@@ -102,7 +102,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		},
 	} );
 
-	// D288/D636 pattern (mirrors sgs/container): render.php scopes textColour/
+	// pattern (mirrors sgs/container): render.php scopes textColour/
 	// textColourGradient to `.sgs-collapsible-text__body` (block.json's `body`
 	// element attrMap css:color/css:background-image), not the root wrapper —
 	// so the preview belongs on the RichText element below, not on blockProps.

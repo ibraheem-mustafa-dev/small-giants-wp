@@ -77,7 +77,7 @@ export function makeBoxSides( sides = {} ) {
  * Supported value shapes:
  *   - Tri-state enum: { desktop: 'on'|'off', tablet: 'inherit'|'on'|'off', mobile: 'inherit'|'on'|'off' }
  *   - Scalar/null:    { desktop: <value>, tablet: <value|null>, mobile: <value|null> }
- *   - Non-object:     coerces to defaultValue (D328 defence)
+ *   - Non-object:     coerces to defaultValue (defence)
  *
  * @param {Object} value        Responsive object or non-object.
  * @param {string} tier         'desktop' | 'tablet' | 'mobile'.
@@ -85,7 +85,7 @@ export function makeBoxSides( sides = {} ) {
  * @return {{value: *, inherited: boolean}} Effective value + inheritance flag.
  */
 export function resolveTier( value, tier = 'desktop', defaultValue ) {
-	// Defend against non-object/junk input (D328).
+	// Defend against non-object/junk input.
 	if ( typeof value !== 'object' || value === null ) {
 		return { value: defaultValue, inherited: true };
 	}
@@ -133,7 +133,7 @@ export function resolveTier( value, tier = 'desktop', defaultValue ) {
  * (`includes/helpers-responsive.php`) — resolves a `{desktop,tablet,mobile}`
  * responsive object into the list of tiers where the effective value equals
  * `onMarker`, via the same canonical `resolveTier()` cascade. One vocabulary,
- * one cascade, client and server (Spec 35 T1.4 fold-in, D400+): editor-side
+ * one cascade, client and server (Spec 35 T1.4 fold-in, an earlier change+): editor-side
  * "is this behaviour on anywhere?" checks must use this instead of a raw
  * `Object.values(obj).some(Boolean)` truthiness scan, which silently breaks
  * once a tier can hold the string `'off'` (a non-empty string is truthy).
@@ -240,7 +240,7 @@ export function tierValueOf( value, tier = 'desktop', read ) {
  * Breakpoints come from SGS_BREAKPOINTS (768/1024 device-tier standard,
  * emitted as max-width 1023.98px/767.98px) — never hardcoded here.
  *
- * ⚠ D386: this helper emits whatever CSS text the caller passes in
+ * ⚠ this helper emits whatever CSS text the caller passes in
  * cssOn/cssOff verbatim. Callers MUST NOT pass declarations containing
  * absolute/per-instance sizes destined for a SHARED, state-only stylesheet —
  * a value that varies per block instance must be scoped to that instance's
@@ -248,7 +248,7 @@ export function tierValueOf( value, tier = 'desktop', read ) {
  * text reused across instances.
  *
  * @param {string} uidSelector  Fully-formed, already-safe CSS selector (caller-owned uid scope).
- * @param {*}      value        Tri-state responsive object `{desktop,tablet,mobile}` (or non-object/junk — D328 defence via resolveTier()).
+ * @param {*}      value        Tri-state responsive object `{desktop,tablet,mobile}` (or non-object/junk — defence via resolveTier()).
  * @param {string} cssOn        CSS declarations (no selector/braces) to emit when the resolved state is 'on'.
  * @param {string} cssOff       CSS declarations to emit when the resolved state is 'off'. Default '' (nothing emitted for 'off').
  * @param {string} defaultValue State used when desktop inherits/is missing (§6b guard). Default 'off' (DEFAULT_OFF).

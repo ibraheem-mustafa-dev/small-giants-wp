@@ -282,7 +282,7 @@ if ( $mobile_decls ) {
 	$scoped_css[] = sgs_emit_tier_decls( $root_sel, array( 'mobile' => $mobile_decls ) );
 }
 
-// --- Brand accent/spectrum custom properties (FR-32-4 as amended D345:
+// --- Brand accent/spectrum custom properties (FR-32-4 as amended
 // inline `--var` is FORBIDDEN, not just real property declarations) — moved
 // from the wrapper's `style` attribute into the SAME scoped <style> rule as
 // the padding/margin above. view.js/CSS read these via getComputedStyle(),

@@ -2,7 +2,7 @@
 """Census: how does each block's render.php route its COLOUR PAINT?
 
 WHY THIS EXISTS: the figure this produces gates the scope of the mechanism-aware
-detector work (`.claude/plans/phase-colour-conformance.md` Step 2). It was first
+detector work. It was first
 derived with an uncommitted shell loop, and an independent QC agent could not
 reproduce it — getting materially different buckets because it used a different
 helper set and a different tie-break. A gating number with no committed method is

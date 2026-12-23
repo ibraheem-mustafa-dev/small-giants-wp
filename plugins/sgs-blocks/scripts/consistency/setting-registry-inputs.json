@@ -3,7 +3,6 @@
     "doc_type": "reference",
     "title": "Spec 35 optimal-control registry — input-type slice (11 rows)",
     "spec": ".claude/specs/35-BLOCK-INSPECTOR-UX-STANDARD.md (Parts B/C) + .claude/specs/35A-BLOCK-INSPECTOR-UX-ENFORCEMENT-AND-BUILD-REFERENCE.md (Parts H/I)",
-    "design_spine": ".claude/plans/spec-35-setting-registry-design.md",
     "source": "plugins/sgs-blocks/scripts/consistency/setting-reclassification.json (input_type_groups + full_classification)",
     "category": "input-type",
     "row_count": 11,
@@ -222,11 +221,11 @@
         "reset_disclosure": "clearable resets to unset (inherits base/no override), distinct from alpha-0 (Part B Colour row: alpha-0 ≠ unset)"
       },
       "shared_component": "DesignTokenPicker",
-      "spec_ref": "Part B 'Colour' row (enableAlpha ≈always + clearable, alpha-0 ≠ unset; disableCustomColors false) + Part I 'Colour — DesignTokenPicker EXISTS — NO enableAlpha/clearable audit → ADD enableAlpha + clearable (framework-wide transparent fix)' + Part J Wave 1 #1 (highest-priority item in the whole roadmap) + D302 (emit hex8 so WP safecss doesn't strip functional rgba)",
+      "spec_ref": "Part B 'Colour' row (enableAlpha ≈always + clearable, alpha-0 ≠ unset; disableCustomColors false) + Part I 'Colour — DesignTokenPicker EXISTS — NO enableAlpha/clearable audit → ADD enableAlpha + clearable (framework-wide transparent fix)' + Part J Wave 1 #1 (highest-priority item in the whole roadmap) (emit hex8 so WP safecss doesn't strip functional rgba)",
       "current_state": "20 attrs across 20 blocks (all Hover-state or override colour variants — e.g. colourTextHover, ctaColourBorderHover, overlayGradientFrom/To, gradientColourStart/End). full_classification confirms every single member is already 'DesignTokenPicker colour-token picker (Hover-state or override variant of a standard colour input)' — the CORRECT component is already in use everywhere.",
       "divergence": "Component choice is already correct (DesignTokenPicker, matching the optimal control exactly) — the gap is entirely the enableAlpha/clearable AUDIT named in Part I as a still-open framework-wide fix, not a component swap. This is the one input-type row where 'current_state' and 'optimal_control' agree on the component and diverge only on props.",
       "divergence_severity": "high",
-      "notes": "Despite the component already matching, severity is HIGH because Part J ranks the enableAlpha+clearable fix as Wave-1 item #1 (highest framework-wide priority, 'fixes transparent everywhere') and D302 requires hex8 emission so WP's safecss_filter_attr doesn't silently strip functional rgba() on the frontend — a correctness bug, not just a UX gap. These are Hover-state/override colours specifically (not base colours), so StateToggleControl (Part I, EXISTS) should also wrap the Normal/Hover pairing rather than exposing 20 always-visible separate Hover fields."
+      "notes": "Despite the component already matching, severity is HIGH because Part J ranks the enableAlpha+clearable fix as Wave-1 item #1 (highest framework-wide priority, 'fixes transparent everywhere') and the alpha rule requires hex8 emission so WP's safecss_filter_attr doesn't silently strip functional rgba() on the frontend — a correctness bug, not just a UX gap. These are Hover-state/override colours specifically (not base colours), so StateToggleControl (Part I, EXISTS) should also wrap the Normal/Hover pairing rather than exposing 20 always-visible separate Hover fields."
     },
     {
       "setting_key": "input:icon",
@@ -285,7 +284,7 @@
       "current_state": "15 attrs across 12 blocks — matches the design spine's own worked example exactly (blockLink, businessUnitUrl, cta2Url, ctaPrimaryUrl, ctaSecondaryUrl, ctaUrl, indexVariationUrl, linkEmail, linkPhone, linkTarget, linkUrl, phoneNumber, reviewRequestUrl, sgsBlockLink, url). full_classification labels every member 'URL/href/link-target field' uniformly — consistent with raw TextControl/string attrs rather than SgsLinkControl's object shape.",
       "divergence": "Raw URL fields lack internal search + new-tab + rel; the flat url/blockLink/ctaUrl string attrs need to become object shape {url, opensInNewTab, rel} to carry LinkControl's settings. linkEmail/linkPhone/phoneNumber are semantically constrained (mailto:/tel:) and should validate/prefix accordingly rather than accept an arbitrary URL — a sub-case LinkControl doesn't cover natively and needs a thin wrapper rule.",
       "divergence_severity": "high",
-      "notes": "This row is copied near-verbatim from the design spine's own worked example (spec-35-setting-registry-design.md) — the source counts (15 attrs / 12 blocks) match exactly, confirming the worked example already reflects this exact group. Converter-population note: any cloned block that fills these attrs must emit the {url,opensInNewTab,rel} object shape, not a flat string, per the object-typed-attr-coerces-flat-to-default gotcha in MEMORY.md (D328) — a flat string emit would be silently coerced to the block.json default at render."
+      "notes": "This row is copied near-verbatim from the design spine's own worked example — the source counts (15 attrs / 12 blocks) match exactly, confirming the worked example already reflects this exact group. Converter-population note: any cloned block that fills these attrs must emit the {url,opensInNewTab,rel} object shape, not a flat string, per the object-typed-attr-coerces-flat-to-default gotcha in MEMORY.md — a flat string emit would be silently coerced to the block.json default at render."
     },
     {
       "setting_key": "input:date",

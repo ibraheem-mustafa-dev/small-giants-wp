@@ -34,21 +34,21 @@ export {
 	SgsBlockWideRowsFill,
 } from './SgsBlockWideRows';
 export { default as MediaGalleryPicker } from './MediaGalleryPicker';
-// `parseLinearGradient` / `buildGradientCss` were deleted by 837f7c97 (D636 storage
+// `parseLinearGradient` / `buildGradientCss` were deleted by 837f7c97 (storage
 // collapse) but stayed listed here, so the barrel advertised two bindings that resolve
 // to `undefined` at runtime — a webpack WARNING, not an error, which is why a green
-// build never caught it. Removed 2026-08-16 (D643).
+// build never caught it. Removed 2026-08-16.
 export {
 	default as GradientOverlayControl,
 	gradientOverlayAttrName,
 	gradientOverlayAttrKeys,
 } from './GradientOverlayControl';
-// Exported 2026-08-16 (D643). Previously reachable only via a deep import from
+// Exported 2026-08-16. Previously reachable only via a deep import from
 // GradientOverlayControl; the universal gradient rollout needs it as a first-class
 // control (Spec 35 control-type contract field 8 — SgsGradientPicker REPLACES the
 // native GradientPicker, it is not an internal detail of the overlay control).
 export { default as SgsGradientPicker } from './gradient-picker';
-// D636 Task 1b "text" builder — gradient-capable sibling to DesignTokenPicker
+// Task 1b "text" builder — gradient-capable sibling to DesignTokenPicker
 // for colour rows whose CSS mechanism is text-colour (background-clip:text).
 // See the file's own docblock for why this is a new component, not an edit
 // to DesignTokenPicker (which needs no changes per the rollout's own notes).

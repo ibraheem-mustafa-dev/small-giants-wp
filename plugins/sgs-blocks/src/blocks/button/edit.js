@@ -200,7 +200,7 @@ export default function Edit( {
 	const hidesUrlField = FIXED_DESTINATION_LINK_SOURCES.includes( linkSource );
 
 	const hasIcon = !! icon || !! attributes.iconSvg;
-	// LINK contract popover (Spec 35 §2 / D609 row-opens-popover shape) — ONE
+	// LINK contract popover (Spec 35 §2 row-opens-popover shape) — ONE
 	// popover (`LinkPopoverContent`, `../../components/LinkPopoverControl.js`),
 	// its anchor swapped between the toolbar link button and the sidebar's
 	// compact link row so both triggers open the SAME surface. Button needs
@@ -225,7 +225,7 @@ export default function Edit( {
 	// Build editor preview inline styles. Every button is attribute-driven now
 	// (no locked preset mode) — all colour/typography/border attrs preview
 	// unconditionally, matching render.php.
-	// D288: colours are stored as theme token SLUGS (e.g. 'primary') OR a custom
+	// colours are stored as theme token SLUGS (e.g. 'primary') OR a custom
 	// hex. A slug is invalid CSS, so the preview MUST resolve it to a real colour
 	// (via resolveColourToken against the live palette) — otherwise the preview
 	// shows nothing and applying a preset looks like a no-op (the "Apply does
@@ -238,7 +238,7 @@ export default function Edit( {
 		previewTier
 	);
 
-	// Editor-frontend parity (D288): the button element IS the block root (no
+	// Editor-frontend parity: the button element IS the block root (no
 	// wrapper div), matching render.php. Full-width is the `sgs-button--full`
 	// modifier on the button itself, so a full-width button inside a flex row
 	// (e.g. sgs/multi-button) previews with the identical flex/width CSS.
@@ -315,7 +315,7 @@ export default function Edit( {
 
 	// Icon placeholder SVG for editor preview. When a gradient is set on
 	// iconColourGradient, inject SVG gradient defs and paint via url() reference;
-	// otherwise fall back to flat colour via currentColor (D938).
+	// otherwise fall back to flat colour via currentColor.
 	const iconGradient = iconColourGradient
 		? parseSvgGradient( iconColourGradient )
 		: null;
@@ -377,7 +377,7 @@ export default function Edit( {
 
 	return (
 		<>
-			{ /* D618/D609 — ONE grouped, SGS-OWNED colour panel (own PanelBody,
+			{ /* ONE grouped, SGS-OWNED colour panel (own PanelBody,
 			   default InspectorControls group), rendered FIRST so it sits at
 			   the top of the inspector. Replaces the icon-colour StateToggle
 			   row that used to sit in the "Icon" panel below, and the whole
@@ -550,7 +550,7 @@ export default function Edit( {
 						setAttributes={ setAttributes }
 					/>
 					{ /* Text is now edited on-canvas via RichText below, matching
-					   core/button — no sidebar duplicate. Link is the D609
+					   core/button — no sidebar duplicate. Link is the earlier change
 					   row-opens-popover shape: this compact row and the toolbar
 					   link button (BlockControls below) open the SAME popover
 					   (`../../components/LinkPopoverControl.js`), never an
@@ -1433,7 +1433,7 @@ export default function Edit( {
 					</ResponsiveOverride>
 				</PanelBody>
 
-				{ /* Hover effects — D609/D618: colours moved to the top-level
+				{ /* Hover effects — colours moved to the top-level
 				   SgsColourPanel (Normal/Hover tabs per swatch). This
 				   ToolsPanel now holds only the one hover behaviour with no
 				   colour of its own. */ }
@@ -1609,7 +1609,7 @@ export default function Edit( {
 			</InspectorControls>
 
 			{ /* Toolbar link button — the other trigger for the SAME popover as the
-			   sidebar's link row (D609 row-opens-popover shape). Matches
+			   sidebar's link row (row-opens-popover shape). Matches
 			   core/button's toolbar placement (Spec 35 A1: on-canvas → Block
 			   Toolbar → Inspector). */ }
 			<BlockControls>
@@ -1628,7 +1628,7 @@ export default function Edit( {
 				</ToolbarGroup>
 			</BlockControls>
 
-			{ /* Editor preview — the button element IS the block root (D288, no wrapper div).
+			{ /* Editor preview — the button element IS the block root (no wrapper div).
 			   The label is now RichText on-canvas (matching core/button) instead of a
 			   sidebar TextControl. */ }
 			<span { ...blockProps }>

@@ -1,7 +1,7 @@
 {
   "_meta": {
     "purpose": "Spec 35 Phase 2 optimal-control registry — 60 CSS-property rows (category: css-property).",
-    "produced_by": "setting-registry-css drafting task, per .claude/plans/spec-35-setting-registry-design.md",
+    "produced_by": "setting-registry-css drafting task, ",
     "source": "plugins/sgs-blocks/scripts/consistency/setting-types.json (settings[] filtered to basis=='css-property')",
     "row_count": 60,
     "spec": ".claude/specs/35-BLOCK-INSPECTOR-UX-STANDARD.md (Parts B / C / D) + .claude/specs/35A-BLOCK-INSPECTOR-UX-ENFORCEMENT-AND-BUILD-REFERENCE.md (Parts G / H / I) are the optimal-control authority",
@@ -37,7 +37,7 @@
       "current_state": "70 distinct attr names / 125 instances across 43 blocks; observed_control_types: DesignTokenPicker, RangeControl, SelectControl, TextControl, ToggleControl; observed_roles: color; conformance: divergent (dedup_confidence: high)",
       "divergence": "70 attr names span colour AND a handful of behaviour/select uses (dedup groups every *Colour suffix together); several blocks use RangeControl/SelectControl/TextControl/ToggleControl instead of DesignTokenPicker, and DesignTokenPicker itself is not yet alpha-audited everywhere",
       "divergence_severity": "high",
-      "notes": "Highest-instance-count setting (125) — the single biggest lever in the registry. Some observed_control_types (RangeControl/ToggleControl) are almost certainly OTHER settings that share the dedup key by accident (e.g. a boolean 'use custom colour' toggle) — worth a spot-check, flagged in the parent report. | D302: emit hex8 (alpha) — WP safecss_filter_attr strips inline functional rgba/hsl; the scoped-<style> channel is safe, but normalise to hex8 in the shared colour helper before any inline path."
+      "notes": "Highest-instance-count setting (125) — the single biggest lever in the registry. Some observed_control_types (RangeControl/ToggleControl) are almost certainly OTHER settings that share the dedup key by accident (e.g. a boolean 'use custom colour' toggle) — worth a spot-check, flagged in the parent report. | Emit hex8 (alpha) — WP safecss_filter_attr strips inline functional rgba/hsl; the scoped-<style> channel is safe, but normalise to hex8 in the shared colour helper before any inline path."
     },
     {
       "setting_key": "css:grid-template-columns",
@@ -300,7 +300,7 @@
       "current_state": "37 distinct attr names / 49 instances across 25 blocks; observed_control_types: DesignTokenPicker, RangeControl, SelectControl, ToggleControl; observed_roles: color; conformance: divergent (dedup_confidence: high)",
       "divergence": null,
       "divergence_severity": "high",
-      "notes": "37 attr names, 49 instances; SelectControl/ToggleControl/RangeControl usages likely mean some blocks only offer a preset SWATCH list or an on/off 'tinted background' toggle rather than a full picker — both are incomplete per Part F ('incomplete option sets'). | D302: emit hex8 (alpha) — WP safecss_filter_attr strips inline functional rgba/hsl; the scoped-<style> channel is safe, but normalise to hex8 in the shared colour helper before any inline path."
+      "notes": "37 attr names, 49 instances; SelectControl/ToggleControl/RangeControl usages likely mean some blocks only offer a preset SWATCH list or an on/off 'tinted background' toggle rather than a full picker — both are incomplete per Part F ('incomplete option sets'). | Emit hex8 (alpha) — WP safecss_filter_attr strips inline functional rgba/hsl; the scoped-<style> channel is safe, but normalise to hex8 in the shared colour helper before any inline path."
     },
     {
       "setting_key": "css:border-radius",
@@ -589,7 +589,7 @@
       "current_state": "6 distinct attr names / 19 instances across 10 blocks; observed_control_types: RangeControl, SelectControl, TextControl; observed_roles: behaviour, color; conformance: divergent (dedup_confidence: review)",
       "divergence": "6 attrs on RangeControl/SelectControl/TextControl — textbook Part B FAIL smell: a None/Small/Medium-style select with no real X/Y/blur/spread/colour builder",
       "divergence_severity": "high",
-      "notes": "This is Wave-1 Part J item 3 — ShadowControl is listed as 'built this phase' in the blessed-components table, so the fix is rollout (swap every block's ad hoc shadow select for ShadowControl), not a new build. | D302: emit hex8 (alpha) — WP safecss_filter_attr strips inline functional rgba/hsl; the scoped-<style> channel is safe, but normalise to hex8 in the shared colour helper before any inline path."
+      "notes": "This is Wave-1 Part J item 3 — ShadowControl is listed as 'built this phase' in the blessed-components table, so the fix is rollout (swap every block's ad hoc shadow select for ShadowControl), not a new build. | Emit hex8 (alpha) — WP safecss_filter_attr strips inline functional rgba/hsl; the scoped-<style> channel is safe, but normalise to hex8 in the shared colour helper before any inline path."
     },
     {
       "setting_key": "css:height",
@@ -845,7 +845,7 @@
       "current_state": "9 distinct attr names / 15 instances across 12 blocks; observed_control_types: DesignTokenPicker, SelectControl; observed_roles: color; conformance: divergent (dedup_confidence: high)",
       "divergence": null,
       "divergence_severity": "medium",
-      "notes": "9 attr names; mix of DesignTokenPicker + SelectControl. Should be one slot inside a unified border builder alongside border-width/border-style/border-radius, not a standalone picker per block. | D302: emit hex8 (alpha) — WP safecss_filter_attr strips inline functional rgba/hsl; the scoped-<style> channel is safe, but normalise to hex8 in the shared colour helper before any inline path."
+      "notes": "9 attr names; mix of DesignTokenPicker + SelectControl. Should be one slot inside a unified border builder alongside border-width/border-style/border-radius, not a standalone picker per block. | Emit hex8 (alpha) — WP safecss_filter_attr strips inline functional rgba/hsl; the scoped-<style> channel is safe, but normalise to hex8 in the shared colour helper before any inline path."
     },
     {
       "setting_key": "css:border-width",
@@ -1160,7 +1160,7 @@
       "current_state": "1 distinct attr names / 4 instances across 4 blocks; observed_control_types: SelectControl, TextControl; observed_roles: layout; conformance: divergent (dedup_confidence: high)",
       "divergence": "the 1 observed instance uses SelectControl/TextControl rather than WP's native aspectRatio support, which already ships this exact UI for free",
       "divergence_severity": "high",
-      "notes": "Part G HIGH-priority native-adoption item — SGS should declare `supports.dimensions.aspectRatio: true` rather than hand-rolling. Native support isn't per-breakpoint though, so a block needing a genuinely different ratio on mobile (e.g. square avatar image widening to 16:9 hero) still needs the bespoke ResponsiveControl-wrapped version; note both paths. | Spec 32 routing: adopting this native supports.* flag MUST pair with __experimentalSkipSerialization + wp_style_engine_get_styles scoped-<style> emission (the D292 pattern) — never a bare supports declaration (it auto-inlines)."
+      "notes": "Part G HIGH-priority native-adoption item — SGS should declare `supports.dimensions.aspectRatio: true` rather than hand-rolling. Native support isn't per-breakpoint though, so a block needing a genuinely different ratio on mobile (e.g. square avatar image widening to 16:9 hero) still needs the bespoke ResponsiveControl-wrapped version; note both paths. | Spec 32 routing: adopting this native supports.* flag MUST pair with __experimentalSkipSerialization + wp_style_engine_get_styles scoped-<style> emission (the pattern) — never a bare supports declaration (it auto-inlines)."
     },
     {
       "setting_key": "css:background-attachment",
@@ -1354,7 +1354,7 @@
       "current_state": "1 distinct attr names / 4 instances across 4 blocks; observed_control_types: none captured; observed_roles: colour-gradient; conformance: unknown (dedup_confidence: review)",
       "divergence": "The attr is overlayGradient (role colour-gradient) — a background OVERLAY, not a background photo. Needs a real GradientPicker (+ solid-colour fallback + alpha), not a preset-only or absent control.",
       "divergence_severity": "high",
-      "notes": "Bean-verified 2026-07-19 on sgs/hero: this row is the OVERLAY layer only. The real background image is a separate per-device Image/Video/Animation picker (the media-source setting), and the split-image overlay colour is a separate colour setting. RESOLVED: GradientPicker + solid colour + alpha; relabelled to avoid confusion with the media background. | D302: emit hex8 (alpha) — WP safecss_filter_attr strips inline functional rgba/hsl; the scoped-<style> channel is safe, but normalise to hex8 in the shared colour helper before any inline path."
+      "notes": "Bean-verified 2026-07-19 on sgs/hero: this row is the OVERLAY layer only. The real background image is a separate per-device Image/Video/Animation picker (the media-source setting), and the split-image overlay colour is a separate colour setting. RESOLVED: GradientPicker + solid colour + alpha; relabelled to avoid confusion with the media background. | Emit hex8 (alpha) — WP safecss_filter_attr strips inline functional rgba/hsl; the scoped-<style> channel is safe, but normalise to hex8 in the shared colour helper before any inline path."
     },
     {
       "setting_key": "css:padding-bottom",

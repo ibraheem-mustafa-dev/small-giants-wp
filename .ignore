@@ -1,18 +1,6 @@
-# Read by ripgrep-based searches only (git ignores this file's rules). Dated records are past beliefs, not evidence:
-# open one by its path when a live doc links to it. A report with open work in it is listed below with `!`; take the line out when its work is done. Root CLAUDE.md, "Finding a cause".
+# Read by ripgrep-based searches only (git ignores this file's rules): run output and scratch are never evidence. Root CLAUDE.md, "Finding a cause".
 .claude/reports/*
-!.claude/reports/2026-12-01-clone-faults/
-.claude/reports/2026-12-01-clone-faults/diag-*
-!.claude/reports/2026-12-08-lost-fixes.md
-!.claude/reports/2026-12-11-bean-review/
-!.claude/reports/2026-12-17-register/
-.claude/reports/2026-12-17-register/groups-by-cause.md
-.claude/reports/2026-12-17-register/appendix-items-by-group.md
-.claude/reports/2026-12-17-register/report.md
-!.claude/reports/2026-12-22-header-root-causes.md
+!.claude/reports/open-register.json
 .claude/scratch/
-.claude/archive/
-.claude/plans/archive/
-.claude/specs/archive/
 .claude/backups/
 /reports/

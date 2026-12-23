@@ -32,8 +32,7 @@ import {
 } from './row-extras-tier-controls';
 
 /**
- * sgs/nav-drawer-menu — Settings: "Row extras" PanelBody (Wave 3C U-7; design
- * `.claude/reports/2026-09-25-u6-u7-design.md` 3e, 3f). The leading ornament
+ * sgs/nav-drawer-menu — Settings: "Row extras" PanelBody (Wave 3C U-7). The leading ornament
  * (a number or an icon, per device), the accordion expander glyph, its
  * open rotation and its caret styling, and per-item media (each linked page's featured image).
  * Ornament and media colours live in the Colour panel.

@@ -400,7 +400,7 @@ export function typographyAttrKeys( prefix ) {
 		textShadow: typographyAttrName( prefix, 'TextShadow' ),
 		textShadowColour: typographyAttrName( prefix, 'TextShadowColour' ),
 		textShadowColourHover: typographyAttrName( prefix, 'TextShadowColourHover' ),
-		// Hover companions (D309). Consumed only when showHover is enabled AND the
+		// Hover companions. Consumed only when showHover is enabled AND the
 		// block declares + renders them (else the dead-control gate flags it).
 		fontWeightHover: typographyAttrName( prefix, 'FontWeightHover' ),
 		textDecorationHover: typographyAttrName( prefix, 'TextDecorationHover' ),
@@ -481,7 +481,7 @@ function parseUnitValue( raw, currentUnit ) {
  * @param {boolean}  [props.fontSizePresets=false] Offer the theme.json preset
  *   scale as a dropdown. OPT-IN: only pass true when the block's
  *   {prefix}FontSize attr is typed ["number","string"] — on a number-only
- *   attr WP discards the stored slug at render (silent-discard class, D338).
+ *   attr WP discards the stored slug at render (silent-discard class).
  * @param {boolean}  [props.showTextAlign=false] Offer a text-align dropdown.
  *   OPT-IN: only pass true when the block declares {prefix}TextAlign. Emitted
  *   server-side by sgs_typography_css_rule() (allowlist
@@ -506,7 +506,7 @@ function parseUnitValue( raw, currentUnit ) {
  *   sourced from the theme.json `typography.fontFamilies` preset list (same
  *   opt-in shape as fontSizePresets). OPT-IN: only pass true when the block
  *   declares {prefix}FontFamily as a string attr — an undeclared attr is
- *   silently discarded by WP at render (D338), same trap fontSizePresets
+ *   silently discarded by WP at render, same trap fontSizePresets
  *   already guards against.
  * @return {JSX.Element} Controls fragment.
  */
@@ -1374,7 +1374,7 @@ function TypographyControlsFields( {
 			     native shape to mirror, so this stays a plain SelectControl.
 
 			     OPT-IN (showTextWrap): the block must DECLARE `{prefix}TextWrap`
-			     first, or WordPress silently discards what this writes (D338,
+			     first, or WordPress silently discards what this writes (
 			     the silent-discard class). */ }
 			{ showTextWrap && (
 				<SelectControl
@@ -1393,7 +1393,7 @@ function TypographyControlsFields( {
 			     separate "hollow" toggle exists. The width is a tier object
 			     (ResponsiveOverride), the colour a solid-only picker with Normal
 			     and Hover states. OPT-IN (showTextStroke): the block must DECLARE
-			     the three `{prefix}TextStroke*` attributes first (D338). */ }
+			     the three `{prefix}TextStroke*` attributes first. */ }
 			{ showTextStroke && (
 				<>
 					<div>
@@ -1451,7 +1451,7 @@ function TypographyControlsFields( {
 
 			{ /* ── Number style and text shadow ── SGS-ONLY (core has neither).
 			     OPT-IN (showNumberStyle / showTextShadow): the block must DECLARE
-			     the attributes first (D338); see TypographyNumberShadowRows.js. */ }
+			     the attributes first; see TypographyNumberShadowRows.js. */ }
 			{ showNumberStyle && (
 				<NumberStyleRow attributes={ attributes } setAttributes={ setAttributes } keys={ k } />
 			) }
@@ -1481,7 +1481,7 @@ function TypographyControlsFields( {
 				</>
 			) }
 
-			{ /* Hover typography (D309). Opt-in: only render for a block that
+			{ /* Hover typography. Opt-in: only render for a block that
 			     DECLARES + renders the {prop}Hover companions, else the
 			     dead-control gate flags it. Paired into one compact row, same
 			     as the base fields above — two selects side by side and Weight

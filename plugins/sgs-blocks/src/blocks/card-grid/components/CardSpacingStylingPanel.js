@@ -68,7 +68,7 @@ export default function CardSpacingStylingPanel( {
 					__next40pxDefaultSize
 				/>
 				{ /* Border width + corner radius moved to the "Card" (item
-					     element) colour panel above, Styles tab — D622. */ }
+					     element) colour panel above, Styles tab. */ }
 				{ /* cardShadow/cardShadowHover moved to the "Card" (item element)
 					   colour panel above, Styles tab — Spec 35 THE PLACEMENT RULE
 					   groups the shadow builder (shape + colour) with the rest of

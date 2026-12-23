@@ -2,7 +2,7 @@
 /**
  * Tier G motion registry — conditional loading for GSAP-backed effects.
  *
- * Spec 38 §4.4 (D409) / FR-38-3.
+ * Spec 38 §4.4 / FR-38-3.
  *
  * THE POINT OF THIS FILE: a page that uses no Tier G effect must ship ZERO
  * GSAP bytes. Every existing client site keeps exactly the performance posture
@@ -87,7 +87,7 @@ class SGS_Motion_Registry {
 		),
 
 		/*
-		 * Physics canvas (FR-38-27 / D447) — the ONE named exception to
+		 * Physics canvas (FR-38-27) — the ONE named exception to
 		 * FR-38-14's "physics are an easing flavour, never a standalone
 		 * toggle" rule. Sole consumer: sgs/physics-canvas's OWN
 		 * `viewScriptModule` (src/blocks/physics-canvas/view.js), which
@@ -103,8 +103,7 @@ class SGS_Motion_Registry {
 
 		/*
 		 * Flip (FR-38-12, redirected 2026-08-20 to WooCommerce Product
-		 * Collection — see `src/shared/effects/gsap/fx-flip.js`'s docblock and
-		 * `.claude/plans/2026-08-20-flip-woocommerce-product-collection-design-gate.md`).
+		 * Collection — see `src/shared/effects/gsap/fx-flip.js`'s docblock).
 		 */
 		'@sgs/gsap-flip'           => array(
 			'path' => 'build/vendor-modules/gsap-flip.js',
@@ -212,7 +211,7 @@ class SGS_Motion_Registry {
 		 * an omission would be silent rather than fatal.
 		 */
 		/*
-		 * Tier H Lottie player (Spec 38 §1.2a, D1151). The player is a DYNAMIC
+		 * Tier H Lottie player (Spec 38 §1.2a). The player is a DYNAMIC
 		 * dependency: it enters the import map but is fetched only when
 		 * fx-lottie.js imports it after the trigger fires, and never under
 		 * reduced motion.
@@ -285,7 +284,7 @@ class SGS_Motion_Registry {
 		),
 
 		/*
-		 * Site-level smoothed scrolling (FR-38-18, D422). NO deps: Lenis is
+		 * Site-level smoothed scrolling (FR-38-18). NO deps: Lenis is
 		 * bundled into this module, and it is deliberately NOT a GSAP effect —
 		 * see the class docblock and Spec 38 §3.5 for why the smoother moved
 		 * off ScrollSmoother. It is enqueued from the site SETTING rather than
@@ -354,7 +353,7 @@ class SGS_Motion_Registry {
 		 * `@sgs/fx-particles` keep.
 		 *
 		 * ⛔ This map is one of the THREE registration points with no gate at
-		 * all (D784) — `check-fx-list-drift.py` does not read this file. Miss
+		 * all — `check-fx-list-drift.py` does not read this file. Miss
 		 * this entry and the effect registers, the panel appears, the client
 		 * selects it, and nothing happens.
 		 */
@@ -382,7 +381,7 @@ class SGS_Motion_Registry {
 		),
 
 		/*
-		 * Surface treatment (Tier W / WebGL, Spec 38 §1.2b, D479). NO deps —
+		 * Surface treatment (Tier W / WebGL, Spec 38 §1.2b). NO deps —
 		 * Tier W is a rendering substrate, not a GSAP plugin, and carries no
 		 * GSAP import at all: a page using this and no Tier G effect ships
 		 * zero GSAP bytes, the same guarantee `@sgs/fx-cursor-field` and
@@ -396,7 +395,7 @@ class SGS_Motion_Registry {
 		),
 
 		/*
-		 * Generative background (Tier W, Spec 38, D874 technique spec — v1
+		 * Generative background (Tier W, Spec 38, technique spec — v1
 		 * static build only). NO deps — v1 is Canvas 2D colour maths, no
 		 * shader, no WebGL context, no GSAP import at all: a page using this
 		 * and no Tier G effect still ships zero GSAP bytes, the same
@@ -1318,7 +1317,7 @@ class SGS_Motion_Registry {
 
 	/*
 	 * ⚠ `data-sgs-fx-disable-tablet` / `-mobile` (Spec 38 §7 build task,
-	 * D446 Task 15) and `data-sgs-fx-off-tablet` / `-mobile` (Spec 38A) are
+	 * Task 15) and `data-sgs-fx-off-tablet` / `-mobile` (Spec 38A) are
 	 * DELIBERATELY NOT read anywhere in this class.
 	 *
 	 * The element-wide disable flags (every effect on the element) are read when present in the markup; the off lists (the named

@@ -5,7 +5,7 @@ inside theme pattern/template/part block-comment attributes.
     <!-- wp:sgs/x {"backgroundColor":"V", ...} -->
         -> <!-- wp:sgs/x {"backgroundColour":"V", ...} -->
 
-Spec 32 / the sgs/container base-background-colour build (2026-08-20). Same D542 triad,
+Spec 32 / the sgs/container base-background-colour build (2026-08-20). Same triad,
 same parsing primitive (`json.JSONDecoder().raw_decode()` on the JSON inside a
 `<!-- wp:sgs/* {...} -->` HTML comment) and the same refuse-rather-than-guess discipline
 as `migrate-theme-tier-scalars.py` (read in full before this script was written) — but the

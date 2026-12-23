@@ -67,7 +67,7 @@ let onPointerMove = null;
 let stopGated = () => {};
 
 /**
- * PROBE HANDLE — read-only, permanent, no side effects (D807 precedent).
+ * PROBE HANDLE — read-only, permanent, no side effects (precedent).
  *
  * A live browser probe runs in page scope and cannot import a module, so the
  * instance list needs a window handle to be reachable at all. This returns the

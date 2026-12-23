@@ -372,7 +372,7 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 		borderColour,
 		borderWidth,
 		borderStyle,
-		// D702 — root background/text colour, resting + hover pairs. Mirrors
+		// root background/text colour, resting + hover pairs. Mirrors
 		// sgs/testimonial-slider's `slider` element (backgroundColour/textColour
 		// + Hover siblings) — TWO states per row (normal + hover),
 		// gradient-capable on both rows.
@@ -398,7 +398,7 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 		// Phase 1 — vertical alignment.
 		verticalAlignment,
 		// HC2 — per-breakpoint text alignment on .sgs-hero__content. TIER OBJECT
-		// (D777/S2 fix, 2026-09-04) — {desktop,tablet,mobile}, mirrors
+		// (an earlier change/S2 fix, 2026-09-04) — {desktop,tablet,mobile}, mirrors
 		// gridTemplateColumns/splitContentOrder just above.
 		textAlign,
 		// Alignment & grid (gap 1, 2026-09-02) — the shared wrapper's `inner`
@@ -695,7 +695,7 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 
 	return (
 		<>
-			{ /* D702 — ONE grouped, SGS-OWNED colour panel for the root element,
+			{ /* ONE grouped, SGS-OWNED colour panel for the root element,
 			   rendered FIRST (SgsColourPanel's own contract: it must mount
 			   before any other same-group `<InspectorControls group="styles">`
 			   Fill in this file, since WordPress concatenates same-group Fills
@@ -835,7 +835,7 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 				{ /* Typography — replaces the old WP-native supports.typography
 				    (fontSize/lineHeight/letterSpacing/textTransform/fontWeight/
 				    fontStyle) with the shared TypographyControls component +
-				    sgs_typography_css_rule() render.php helper (D971/D972
+				    sgs_typography_css_rule() render.php helper (an earlier change
 				    full-replacement track). Root prefix "" — the wrapper element,
 				    matching block.json's corrected `selectors.typography` (the
 				    root `.wp-block-sgs-hero`, not the never-emitted
@@ -982,7 +982,7 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 				{ /* ── 2. Container / Entire Block ── */ }
 				{ /* Converted to ToolsPanel/ToolsPanelItem (Spec 35 T4.1 tail, audit-inspector-conformance
 				     dense-panel-candidate — 14 control-like elements). hasValue/onDeselect check against
-				     the DECLARED block.json defaults (D328): alignment='left', verticalAlignment='center',
+				     the DECLARED block.json defaults: alignment='left', verticalAlignment='center',
 				     textAlign{Desktop,Tablet,Mobile}='', minHeight='' / minHeightTablet='' / minHeightMobile='360px',
 				     contentBackground='', contentPadding{,Tablet,Mobile}={}, gridTemplateColumns{,Tablet,Mobile}='',
 				     splitContentOrderMobile='media-first'. Text/vertical alignment are
@@ -1068,7 +1068,7 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 
 						{ /* HC2: per-breakpoint text-align on the content column.
 						    Empty = inherit the variant's own alignment. textAlign is a
-						    TIER OBJECT {desktop,tablet,mobile} (D777/S2 fix,
+						    TIER OBJECT {desktop,tablet,mobile} (an earlier change/S2 fix,
 						    2026-09-04) — ONE attr, bound directly via
 						    <ResponsiveOverride label={ __( 'Content text align', 'sgs-blocks' ) }> (mirrors minHeight/gridTemplateColumns
 						    above), replacing the old three-flat-attr attrMap. */ }
@@ -1230,9 +1230,9 @@ export default function Edit( { attributes, setAttributes, name, clientId } ) {
 							onDeselect={ () =>
 								setAttributes( {
 									contentBackground: '',
-									// String since the D636 collapse — resetting it to
+									// String since the collapse — resetting it to
 									// boolean `false` wrote a non-string into a string
-									// attr on every "reset all" (D643).
+									// attr on every "reset all".
 									contentBackgroundGradient: '',
 									contentPadding: { desktop: {} },
 								} )

@@ -705,7 +705,7 @@ $panel_html = $has_panel
 // ── Scrim (Wave 3C U-2, family M-14) — the see-through layer dimming the
 // page behind the open drawer. Only the drawer display mode has a backdrop;
 // flyout is a plain popover with no page-dimming. Shared helper + design:
-// includes/helpers-scrim.php, .claude/reports/2026-09-24-u2-scrim-design.md
+// includes/helpers-scrim.php
 // (Addendum A). The open selector is the NON-MODAL `[open]` form (this
 // dialog is opened via store('sgs/nav') `showModal()` in modal mode, but
 // resolveDrawerMode() in store.js also supports a non-modal `.show()` path

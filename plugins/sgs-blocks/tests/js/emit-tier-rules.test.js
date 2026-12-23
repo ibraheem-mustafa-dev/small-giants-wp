@@ -8,7 +8,7 @@
  *   - A tier whose resolved CSS text is empty emits no rule at all
  *   - Rules are scoped to the caller-supplied selector, never a body class
  *   - Breakpoints match SGS_BREAKPOINTS (1023px tablet / 767px mobile)
- *   - Non-object/junk value input defends via resolveTier() (D328)
+ *   - Non-object/junk value input defends via resolveTier()
  */
 
 const fs = require( 'fs' );

@@ -199,7 +199,6 @@
 }
 
 /* ===== U-15: self-changing messages =====
- * `.claude/reports/2026-09-26-u15-notice-message-design.md` §3.3.
  * The `.is-enhanced` class is only ever set by view.js AFTER hydration
  * (design §3.3) — a page with no JS shows every message stacked in normal
  * flow, never one collapsed into a grid cell. */

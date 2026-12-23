@@ -13,7 +13,7 @@ every checkable claim is checked against ground truth (filesystem + the framewor
 
 Checks (each cites the finding that motivated it):
   1. BLOCK-DIR   — a spec citing `src/blocks/<x>/` must have that directory.
-                   (Council: FR-S9-1/4/5/8 cite `src/blocks/mobile-nav/`, deleted D336.)
+                   (Council: FR-S9-1/4/5/8 cite `src/blocks/mobile-nav/`, deleted an earlier change.)
   2. PHP-CLASS   — a spec naming `Sgs_<Class>` as shipped must have it in the tree.
                    (Council: Spec 17's opening para claims 4 Customiser/Renderer
                     classes "shipped at 60220b13" — zero exist anywhere.)

@@ -1,5 +1,5 @@
 /**
- * Site-level smooth scrolling — required companion CSS (Spec 38 FR-38-18, D422).
+ * Site-level smooth scrolling — required companion CSS (Spec 38 FR-38-18).
  *
  * Enqueued on the SAME conditional terms as `@sgs/smooth-scroll`: a site with
  * smoothing OFF gets none of this.

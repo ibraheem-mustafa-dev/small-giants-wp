@@ -43,7 +43,7 @@ $heading_level          = in_array( $attributes['headingLevel'] ?? '', $allowed_
 	: 'h3';
 $title_colour           = $attributes['titleColour'] ?? '';
 $price_colour           = $attributes['priceColour'] ?? '';
-// D636 sibling-attribute shape — mirrors sgs/container's shipped
+// sibling-attribute shape — mirrors sgs/container's shipped
 // backgroundOverlayColour/overlayGradient.
 $price_colour_gradient = $attributes['priceColourGradient'] ?? '';
 // Task 2 (cluster A) — same sibling-attribute shape for titleColour/featureColour.
@@ -208,7 +208,7 @@ foreach ( $plans as $plan_index => $plan ) {
 
 	// ── Per-plan ribbon ───────────────────────────────────────────────────────
 	// ribbonColour VARIES per plan (plan-array data), so it cannot be a single
-	// scoped rule on the block root. FR-32-4 (D345) forbids inline
+	// scoped rule on the block root. FR-32-4 forbids inline
 	// `style="--x:y"`; instead the resolved colour is emitted into a
 	// `:nth-child(N)` scoped rule (same mechanism as
 	// sgs/trust-bar's per-item badge colour) —
@@ -412,7 +412,7 @@ if ( ! empty( $pt_style_engine_args ) ) {
 }
 
 // Typography — shared TypographyControls/sgs_typography_css_rule() mechanism
-// (D971/D972 full-replacement track). Multiple targets: title, price, cta, feature.
+// (full-replacement track). Multiple targets: title, price, cta, feature.
 // Each target emits its own scoped rule with its own prefix (titleFontSize,
 // priceFontSize, ctaFontSize, featureFontSize, etc.), targeting the appropriate
 // rendered element selector.
@@ -473,7 +473,7 @@ if ( '' !== $pt_preset_bg_slug ) {
 // per-plan inline — only ribbonColour genuinely varies per plan (handled via
 // the --sgs-pt-ribbon-bg CSS var written inline above).
 $pt_badge_sel = $root_sel . ' .sgs-pricing-table__badge';
-// D936/D937 recipe -- sibling gradient wins when set+valid. Safe
+// recipe -- sibling gradient wins when set+valid. Safe
 // unconditionally: badge_bg (below) paints on its own `::after` layer,
 // never this same selector.
 $badge_colour_gradient  = (string) ( $attributes['popularBadgeColourGradient'] ?? '' );
@@ -505,7 +505,7 @@ if ( $badge_bg || $badge_bg_gradient || ( '' !== ( $attributes['popularBadgeBack
 	// qualifies as a positioned ancestor for an absolutely-positioned `::after`;
 	// style.css carries the matching `isolation:isolate` to contain the
 	// `z-index:-1` layer. Leaves `color` free of a same-selector background for
-	// the `popularBadgeColourGradient` sibling above (D936/D937 recipe).
+	// the `popularBadgeColourGradient` sibling above (recipe).
 	// popularBadgeBackgroundGradient sibling wins over popularBadgeBackground
 	// when set+valid, via sgs_background_paint_decl() (D956-shape rollout).
 	$responsive_css .= $pt_badge_sel . '::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;' . sgs_background_paint_decl( $badge_bg, $badge_bg_gradient ) . ';}';
@@ -519,7 +519,7 @@ if ( $badge_bg || $badge_bg_gradient || ( '' !== ( $attributes['popularBadgeBack
 		$responsive_css .= sgs_hover_state_rules( $pt_badge_sel, $badge_bg_hover_decl . ';', ':focus-within', '::after' );
 	}
 }
-// D636 Task 1b — sibling gradient attribute wins when set+valid, routed
+// Task 1b — sibling gradient attribute wins when set+valid, routed
 // through sgs_text_colour_decl() (it also resolves a plain slug).
 $price_colour_effective = sgs_resolve_text_colour_or_gradient( $price_colour, $price_colour_gradient );
 if ( '' !== $price_colour_effective ) {
@@ -555,7 +555,7 @@ if ( '' !== $feature_colour_effective ) {
 	}
 	$responsive_css .= sgs_text_colour_gradient_fallback_rule( $feature_sel, $feature_colour_effective );
 }
-// bg_layer equivalent (D940 batch): background moves onto a `::after` layer
+// bg_layer equivalent (batch): background moves onto a `::after` layer
 // so `ctaColour` is free of a same-selector background for the
 // ctaColourGradient sibling below. `.sgs-pricing-table__cta` is not
 // positioned in style.css, so the full helper (position:relative +
@@ -570,7 +570,7 @@ if ( $cta_background || $cta_background_gradient || '' !== $cta_background_hover
 		sgs_background_paint_decl( $cta_background_hover, '' )
 	);
 }
-// D956 -- sibling gradient wins when set+valid. Safe unconditionally now
+// sibling gradient wins when set+valid. Safe unconditionally now
 // that ctaBackground (above) paints on its own `::after` layer.
 $cta_colour_gradient  = (string) ( $attributes['ctaColourGradient'] ?? '' );
 $cta_colour_effective = sgs_resolve_text_colour_or_gradient( $cta_colour, $cta_colour_gradient );

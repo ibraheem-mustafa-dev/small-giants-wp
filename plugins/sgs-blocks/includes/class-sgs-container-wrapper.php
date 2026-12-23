@@ -89,7 +89,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 		/**
 		 * Resolve the `$kind` argument for render() from a block's DECLARED
 		 * `supports.sgs.enabledExtensions`, instead of a hardcoded literal
-		 * (D626 "hard sequencing dependency" / D633 calibration; built as
+		 * ("hard sequencing dependency" / calibration; built as
 		 * part of the wrapper-decomposition step 6 background pilot).
 		 *
 		 * WIRED into all 6 direct-panel blocks' render.php as of Phase B/D
@@ -98,7 +98,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 		 * `site-header`/`site-footer`/`physics-canvas` each now call
 		 * `SGS_Container_Wrapper::resolve_kind( $block, 'section' )` in the
 		 * same commit that added `enabledExtensions` to that block's
-		 * block.json (D626's "same-commit rule" — never split the editor
+		 * block.json ("same-commit rule" — never split the editor
 		 * half and the PHP half of one block's migration). No block still
 		 * passes the literal `'section'` string directly to render(); the
 		 * narrowing bug found mid-build (see below) was fixed at the
@@ -124,7 +124,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 		 * custom-property emission (`$is_section || $is_layout`-gated,
 		 * ~L1732). Both are OUT OF SCOPE to migrate in Phase A per this
 		 * initiative's own step ordering (`shapeDividers`/`gridItems` are
-		 * separate extensions, step 7 — D626), so this method's mapping is
+		 * separate extensions, step 7), so this method's mapping is
 		 * deliberately conservative: it only NARROWS kind away from
 		 * `$fallback` once a block has explicitly opted into fewer
 		 * capabilities via `enabledExtensions`; a block with no declaration
@@ -174,7 +174,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			// never 'layout'/'content'), and `$is_section` in render() below
 			// ALSO gates capabilities that have nothing to do with
 			// shapeDividers/gridItems — minHeight and content-band padding
-			// (D624) among them. Narrowing site-header (width+background
+			// among them. Narrowing site-header (width+background
 			// only, no shapeDividers/gridItems) to 'content' silently killed
 			// its live minHeight + band-padding controls — caught by two
 			// independent build agents before it shipped, not by any gate.
@@ -186,8 +186,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			// NOT yet derive $kind from capability membership. Splitting
 			// $is_section's bundled unrelated capabilities into individual
 			// gates (so a real per-capability narrowing becomes possible) is
-			// step 7 scope, not step 6 — see the plan doc §1.4 step 7 and
-			// decisions.md D626.
+			// step 7 scope, not step 6 — see the plan doc §1.4 step 7.
 			return $fallback;
 		}
 
@@ -412,7 +411,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			// `$hover_spill_scale && $uid`.
 			$hover_spill_scale = self::has_extension( $block, 'hoverSpillScale' );
 
-			// Spec 37 FR-37-16, RENAMED D555 (2026-08-10). This flag used to be
+			// Spec 37 FR-37-16, RENAMED an earlier change (2026-08-10). This flag used to be
 			// `responsive_model => 'object'` and gated TWO things: object-shaped value
 			// emission AND container-query DOM behaviour. Value emission is now
 			// UNIVERSAL — any block carrying an object-shaped attr gets it emitted by
@@ -433,7 +432,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			// (STOP-NO-KSORT).
 			//
 			// ⚠ HOW THE LEGACY SCALAR PATH IS ACTUALLY NEUTRALISED — corrected
-			// 2026-08-10 (D552; updated for the D555 rename). This comment previously
+			// 2026-08-10 (updated for the rename). This comment previously
 			// claimed neutralisation came from "the is_array guards below + a
 			// `! $container_queries` gate further down". MEASURED: there is NO
 			// `! $container_queries` gate anywhere in this file — grep returned only
@@ -467,7 +466,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			$container_queries = ( ( $opts['container_queries'] ?? '' ) === true );
 			// Grid gate: only suppress the legacy columns/grid emission when an OBJECT
 			// gridTemplateColumns is actually present. A block that opted in but whose
-			// stored instance still carries flat grid attrs (migration pending, D270
+			// stored instance still carries flat grid attrs (migration pending
 			// re-clone) keeps rendering its grid via the legacy path until re-saved —
 			// so flipping the flag never breaks an un-migrated instance's columns.
 			// ⛔ MUST test for a REAL TIER VALUE, not bare is_array() (Spec 35 pass 3a,
@@ -500,7 +499,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 				}
 			}
 
-			// D456 — content-aware column collapse, declared per block type via
+			// content-aware column collapse, declared per block type via
 			// supports.sgs.intrinsicColumns. Resolved ONCE here, unconditionally,
 			// because it is read from two places that sit in different conditional
 			// branches (the base track list and the per-tier count fallback); a
@@ -575,7 +574,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			// every render, not just a warning. Same shape as the $grid_auto_rows
 			// guard at :448.
 			$shadow = is_array( $shadow ) ? '' : $shadow;
-			// Shadow COLOUR is a separate attribute (D621/D622 colour-panel split);
+			// Shadow COLOUR is a separate attribute (colour-panel split);
 			// ShadowControl stores SHAPE only. Composed back together at emission
 			// via sgs_shadow_value_composed(). Same is_array guard rationale as the
 			// shape above — a tiered object would TypeError-fatal the ?string hint.
@@ -631,7 +630,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			// deleted sibling attrs. Post-migration that meant the ARRAY itself
 			// reached the emitter and PHP-coerced to the literal string "Array",
 			// shipping `min-height:Array` — measured LIVE on the canary: 73
-			// declarations (D574). Both tier siblings read '' because the attrs no
+			// declarations. Both tier siblings read '' because the attrs no
 			// longer exist, so `$has_responsive_min_height` was always false and the
 			// tablet/mobile tiers never rendered at all. An operator setting a
 			// section min-height got nothing: the probe set a value and measured 0px.
@@ -680,7 +679,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			// stored instances (all `tc-*` visual-diff fixture pages) and the 2
 			// theme patterns were migrated in the same change.
 			//
-			// Default flipped `start`→'' (D306, 2026-07-11):
+			// Default flipped `start`→'' (2026-07-11):
 			// a blank align falls to the CSS-initial `stretch` (see the guards below),
 			// so a cloned grid/flex with NO draft `align-items` renders equal-height
 			// columns like the draft (absent means CSS initial). The injected `start`
@@ -761,7 +760,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			// rather than the inline base (which would beat any .uid{} @media rule).
 			$has_responsive_min_height = $has_min_height_capability && ( '' !== $min_height_tablet || '' !== $min_height_mobile );
 
-			// Responsive padding/margin — all kinds. FIXED 2026-09-06 (D976 follow-up,
+			// Responsive padding/margin — all kinds. FIXED 2026-09-06 (follow-up,
 			// live-verified via render_block() on sandybrown): this used to read the
 			// PRE-migration flat paddingTablet/paddingMobile/marginTablet/marginMobile
 			// sibling attrs directly, and separately (~:1931 below) misread a
@@ -879,7 +878,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			// HTML tag. No block declares a user-facing 'htmlTag' attr any more
 			// (removed 2026-07-05) — callers pass 'tag' in $opts explicitly.
 			$html_tag = $opt_tag ? $opt_tag : 'section';
-			// Landmark + sectioning + grouping range (D344, 2026-07-16; 'main' removed
+			// Landmark + sectioning + grouping range (2026-07-16; 'main' removed
 			// — see below). The ARIA-landmark tags (nav/aside/header/footer) +
 			// sectioning (article/section) + grouping (div/figure), plus the
 			// pre-existing details/fieldset. This is what a generic container needs to
@@ -972,7 +971,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			$grid_template_rows_mobile = $attributes['gridTemplateRowsMobile'] ?? '';
 			$grid_auto_rows            = $attributes['gridAutoRows'] ?? '';
 			// is_array guard — same shape as $columns/$gap/$grid_template at :157-167.
-			// D549 made gridAutoRows tier-capable, so a block MAY now store it as a
+			// An earlier change made gridAutoRows tier-capable, so a block MAY now store it as a
 			// {desktop,tablet,mobile} object. Without this line the legacy scalar path
 			// below hands that array to sgs_sanitize_grid_template( (string) $x ) and
 			// PHP raises "Array to string conversion" on EVERY render, emitting a
@@ -1013,7 +1012,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 
 			// <main> stacks by default (2026-08-23, Bean-directed). A <main> is the
 			// page's one content landmark and its children are page SECTIONS, so a row
-			// axis is never the right answer for it. D742 changed the generic container's
+			// axis is never the right answer for it. An earlier change changed the generic container's
 			// `layout` default to "flex" with flexDirection left blank — correct for a
 			// generic container, since blank resolves to CSS's own `row` and that keeps
 			// the draft->clone mapping honest (R-1) — but it is retroactive
@@ -1078,7 +1077,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			// ----------------------------------------------------------------
 			$styles = array_merge( array(), $opt_extra_styles );
 
-			// Grid-on-inner (Spec 22 FR-22-4.1; Bean correction 2026-06-15): when a
+			// Grid-on-inner (Bean correction 2026-06-15): when a
 			// block has a grid/flex layout AND a content band (contentWidth), the grid
 			// (display/columns/gap) AND the band (max-width/margin) BOTH live on the
 			// __inner content-band element — NOT the full-bleed outer — so the outer's
@@ -1130,7 +1129,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			}
 			$inner_grid_decls = array();
 			// Base grid/flex REAL properties (display, template, align, wrap, justify,
-			// grid-template-rows, grid-auto-rows) — no-inline deferral (Spec 32, D293).
+			// grid-template-rows, grid-auto-rows) — no-inline deferral (Spec 32).
 			// These are NEVER inlined any more; they always route to the scoped .$uid
 			// stylesheet (see $has_base_grid / $grid_sel below). --sgs-gi-* custom
 			// properties ($gi, built later) stay in $inner_grid_decls/$styles and
@@ -1261,7 +1260,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			}
 
 			// Grid / flex display — section + layout kinds. No-inline contract
-			// (Spec 32, D293): these REAL properties (display/template/align/wrap/
+			// (Spec 32): these REAL properties (display/template/align/wrap/
 			// justify) never land in $styles/$inner_grid_decls any more — they
 			// accumulate into $base_grid_real_decls and are emitted as a scoped
 			// .$uid rule (routed to the __inner content band when $grid_on_inner,
@@ -1272,7 +1271,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 					$gd[] = 'display:grid';
 					// Base column template — deferred to the uid stylesheet when
 					// responsive template tiers exist (inline beats @media otherwise).
-					// D456 — a block may opt in (supports.sgs.intrinsicColumns) to
+					// a block may opt in (supports.sgs.intrinsicColumns) to
 					// having its column count act as a CEILING that degrades with
 					// available width, instead of a fixed count that only changes at
 					// a viewport breakpoint. Opt-in, never universal: flipping every
@@ -1294,7 +1293,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 					if ( ! ( $grid_template_tablet || $grid_template_mobile ) && ! $object_grid ) {
 						$gd[] = 'grid-template-columns:' . $gtc_base;
 					}
-					// D288: only impose align-items when a value is set — a blank
+					// only impose align-items when a value is set — a blank
 					// alignItems falls back to the browser default (stretch), so
 					// grid columns fill the row height and match an untouched draft
 					// (fixes the cloned hero content pinned to the top).
@@ -1328,7 +1327,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 					 *      option was indistinguishable from an explicit choice.
 					 *   3. It was a third ownership model for one property, alongside the
 					 *      declared scalar defaults on site-header-row/site-footer-row
-					 *      (D455) and the responsive-object default on multi-button.
+					 * and the responsive-object default on multi-button.
 					 *
 					 * All 17 blocks that relied on the fallback now declare
 					 * `"flexWrap": { "default": "wrap" }` in their own block.json, and ''
@@ -1360,7 +1359,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 					if ( '' !== $flex_wrap ) {
 						$gd[] = 'flex-wrap:' . esc_attr( $flex_wrap );
 					}
-					// D288: blank alignItems → browser default (see grid branch above).
+					// blank alignItems → browser default (see grid branch above).
 					if ( '' !== $vertical_align ) {
 						$gd[] = 'align-items:' . esc_attr( $vertical_align );
 					}
@@ -1394,7 +1393,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 					if ( '' !== $flex_wrap ) {
 						$gd[] = 'flex-wrap:' . esc_attr( $flex_wrap );
 					}
-					// D288: blank alignItems → browser default (see grid branch above).
+					// blank alignItems → browser default (see grid branch above).
 					if ( '' !== $vertical_align ) {
 						$gd[] = 'align-items:' . esc_attr( $vertical_align );
 					}
@@ -1402,7 +1401,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 						$gd[] = 'justify-content:' . esc_attr( $justify_content );
 					}
 				}
-				// No-inline contract (Spec 32, D293): these are REAL properties
+				// No-inline contract (Spec 32): these are REAL properties
 				// (display/template/align/wrap/justify), never routed inline any
 				// more — always accumulated for the scoped .$uid rule below,
 				// regardless of $grid_on_inner (which only decides the SELECTOR
@@ -1443,7 +1442,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			if ( ( $is_section || $is_layout ) && 'grid' === $layout ) {
 				// Base row template deferred to the uid stylesheet when responsive
 				// row tiers exist (inline beats @media otherwise).
-				// No-inline contract (Spec 32, D293): moved from $styles (inline) to
+				// No-inline contract (Spec 32): moved from $styles (inline) to
 				// $base_grid_real_decls (scoped rule below, on the same $grid_sel
 				// selector as $gd). Unlike the pre-existing code (which always
 				// targeted the outer regardless of $grid_on_inner, leaving these
@@ -1477,8 +1476,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			 *   takes `sgs-band-gutter` instead: layout-tokens.css applies core's nesting reset below it, so
 			 *   a banded container inside it pays no second gutter.
 			 *
-			 * The gate reads band state, not "needs a side margin"; why it stays is decision D726
-			 * (.claude/archive/decisions.md).
+			 * The gate reads band state, not "needs a side margin"; why it stays is decision an earlier change.
 			 */
 			if ( $has_band_props && false !== $opt_wrap_inner && ! $band_padding_has_horizontal ) {
 				$classes[] = 'has-global-padding';
@@ -1638,7 +1636,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			// Outer max-width — literal only (v0.4 model per spec §0d).
 			// maxWidth non-empty → exact draft value, sanitised via $sgs_css_length.
 			// maxWidth empty → full-width outer; emit nothing (no max-width constraint).
-			// No-inline contract (Spec 32, D293): the BASE (non-responsive) value is
+			// No-inline contract (Spec 32): the BASE (non-responsive) value is
 			// NEVER pushed to $styles (inline) — it is deferred to a scoped .uid rule
 			// below ($has_base_max_width), same as the already-responsive-tiered case.
 			// $has_base_max_width / $base_max_width_css_value / $base_max_width_margin_auto
@@ -1712,7 +1710,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			// would crush a faithful base template at that tier. Therefore, when the base
 			// template is explicit, suppress the tier count shorthands too: the base rule
 			// (or an explicit tier template via QB-2 below) governs the tier. This extends
-			// the desktop guard to all tiers — same principle as D228 ("hardcoded/default
+			// the desktop guard to all tiers — same principle as an earlier change ("hardcoded/default
 			// shorthands that override a faithfully-transferred template are cheats").
 			// ⛔ The `sgs-cols-*` shorthand CLASSES were REMOVED 2026-07-23 — they were
 			// structurally unable to work under the object model, and silently so.
@@ -1736,14 +1734,14 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			// The tier COUNTS now emit as scoped rules at $grid_sel alongside the
 			// explicit tier TEMPLATES (see QB-2 below) — one mechanism, grid-aware by
 			// construction, no `!important`, and it follows the grid wherever it lives.
-			// This also completes D228: a hardcoded shorthand that can override a
+			// This also completes a hardcoded shorthand that can override a
 			// faithfully-transferred template is a cheat, and this was the last one.
 
 			// ----------------------------------------------------------------
 			// First call to get_block_wrapper_attributes() — before shapes/uid.
 			// This mirrors the original render.php ~line 398 first-pass call.
 			// ----------------------------------------------------------------
-			// D345 Facet B: NO inline `style` on the root — the per-instance `--var`
+			// Facet B: NO inline `style` on the root — the per-instance `--var`
 			// VALUES ($styles) emit as a scoped `.$uid{…}` rule in the block's <style>
 			// (the Facet-B block after $uid). Only the class + caller's extra attrs go on
 			// the element; an empty $styles no longer produces a stray `style=""`.
@@ -1763,7 +1761,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			// ----------------------------------------------------------------
 			$shape_top_html    = '';
 			$shape_bottom_html = '';
-			// FR-32-1 / D345: the dividers' height + colour used to ride inline on
+			// FR-32-1: the dividers' height + colour used to ride inline on
 			// the divider div as REAL property declarations. They are captured here
 			// as declarations and emitted as scoped `.$uid .sgs-shape-divider--*`
 			// rules once $uid exists (see the shape-divider block after $uid is
@@ -1775,13 +1773,13 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 				$shape_bottom = $attributes['shapeDividerBottom'] ?? '';
 
 				if ( $shape_top ) {
-					// Scale is a {x,y} PERCENTAGE object (Spec 35A §F.2.3, D637) —
+					// Scale is a {x,y} PERCENTAGE object (Spec 35A §F.2.3) —
 					// it replaced the old scalar px `shapeDividerTopHeight`. X drives
 					// the SVG's internal tiling, Y the wrapper's height; both default
 					// to 100 = the shape's natural, undistorted size.
 					$shape_top_scale = $attributes['shapeDividerTopScale'] ?? null;
 
-					// GRADIENT (D636/D643, Builder 5 — corrected to the two-sibling-
+					// GRADIENT (Builder 5 — corrected to the two-sibling-
 					// attribute storage shape after the coordinator's D643-note
 					// mis-transcription was caught against the live overlay
 					// precedent, `backgroundOverlayColour`/`overlayGradient`):
@@ -1877,14 +1875,14 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			$base_spacing_margin  = $owned_spacing_margin;
 			$has_base_spacing = ! empty( $base_spacing_padding ) || ! empty( $base_spacing_margin );
 
-			// Base content-band (Layer 2: __inner) — no-inline deferral (Spec 32, D293).
+			// Base content-band (Layer 2: __inner) — no-inline deferral (Spec 32).
 			// True whenever ANY band-level CSS exists ($has_band_props, defined ~L450)
 			// AND no responsive band tiers exist (when tiers DO exist, $has_band_responsive
 			// already routes the base rule into the scoped stylesheet via the
 			// pre-existing band-responsive branch below — untouched).
 			$has_base_band = $has_band_props && ! $has_band_responsive;
 
-			// Base grid/flex real-property scoped rule predicate (Spec 32, D293
+			// Base grid/flex real-property scoped rule predicate (Spec 32
 			// no-inline contract) — true whenever any base grid/flex real decl
 			// exists (display/template/align/wrap/justify from $gd, or base
 			// grid-template-rows/grid-auto-rows). A base-only grid with NO
@@ -1926,7 +1924,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			// carries a real value — maxWidth / contentWidth / gap / gridTemplateColumns /
 			// gridTemplateRows / columns / padding, the properties the
 			// object-model emission block below (`if ( $uid ) { … }`) actually reads.
-			// ⛔ BUG FIX (2026-08-12, D587): none of the flags above cover this case on
+			// ⛔ BUG FIX (2026-08-12): none of the flags above cover this case on
 			// their own. $has_base_max_width/$has_responsive_attr's gap/max-width legs
 			// still read the OLD FLAT sibling variables ($max_width_tablet, $gap_tablet,
 			// …), which no longer exist on any migrated block.json — so a block whose
@@ -1963,7 +1961,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 				|| $sgs_needs_uid_object_tier( $attributes['order'] ?? null )
 				|| $sgs_needs_uid_object_tier( $attributes['columns'] ?? null )
 				// Phase 2 fix (2026-09-06): on a block whose `padding`/`margin`
-				// has migrated to the tier-of-boxes shape (D555 + the Phase 2
+				// has migrated to the tier-of-boxes shape (the Phase 2
 				// box-object migration — e.g. sgs/container, sgs/hero), these
 				// were never added here, so a block whose ONLY customisation
 				// was padding/margin never minted a uid and the correct
@@ -1971,7 +1969,6 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 				// `if ($uid)`) silently never fired. `$owned_spacing_padding`/
 				// `$owned_spacing_margin` above does NOT cover this case either
 				// for such a block — it holds only the desktop tier's sides.
-				// See decisions.md for the D-number.
 				|| $sgs_needs_uid_object_tier( $attributes['padding'] ?? null )
 				|| $sgs_needs_uid_object_tier( $attributes['margin'] ?? null )
 				|| array() !== $sgs_box_height_props;
@@ -1982,7 +1979,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			// (contentWidth/band-padding/band-background) needs a scoped home
 			// ($has_base_band), or a base grid/flex real-property rule needs a scoped
 			// home ($has_base_grid) — all added under the no-inline contract (Spec 32,
-			// D293) so these OUTER/BAND/GRID box properties never emit inline for a
+			//) so these OUTER/BAND/GRID box properties never emit inline for a
 			// block with no responsive tiers.
 			$needs_uid = $has_responsive_attr
 				|| $sgs_scroll_row_on
@@ -1997,7 +1994,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 				|| '' !== $overlay_decls
 				|| ( $has_bg_video && ( ! empty( $bg_video_tablet['url'] ) || ! empty( $bg_video_mobile['url'] ) ) ) // D6: universal.
 				// An SVG background emits `--sgs-svg-opacity` as a scoped rule on the
-				// `.sgs-container__svg-bg` layer (FR-32-4 / D345 — it used to ride inline
+				// `.sgs-container__svg-bg` layer (FR-32-4 — it used to ride inline
 				// on that div). Without a uid there is nowhere to scope it, so the SVG
 				// background alone must be enough to mint one. Same for a shape
 				// divider's height/colour (FR-32-1 — those were inline PROPERTY
@@ -2023,7 +2020,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 				// the client configured on the Video tab.
 				|| ! empty( $sgs_bg_video_style_decls )
 				|| ! empty( $shape_divider_decls )
-				// D345 Facet B: any remaining custom-property VALUES ($styles — the
+				// Facet B: any remaining custom-property VALUES ($styles — the
 				// composite's extra_styles + ken-burns/svg/grid-item vars) also need a
 				// scoped .$uid home, because they are no longer emitted inline (Spec 32
 				// FR-32-4 as amended). Without a uid there is nowhere to scope them.
@@ -2048,7 +2045,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 				$classes[] = $uid;
 			}
 
-			// D345 Facet B: the remaining per-instance custom-property VALUES ($styles —
+			// Facet B: the remaining per-instance custom-property VALUES ($styles —
 			// extra_styles passed by the composite + ken-burns/svg/grid-item vars) emit as
 			// a scoped `.$uid{…}` rule in the block's <style>, NEVER inline. Inline `--var`
 			// is forbidden (Spec 32 FR-32-4 as amended) AND breaks any `[style*="--var"]`
@@ -2105,7 +2102,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 				$responsive_css .= '@media (prefers-reduced-motion: no-preference){.' . $uid . ' .sgs-media-box:hover .sgs-media-el,.' . $uid . ' .sgs-media-box:has(:focus-visible) .sgs-media-el{transform:scale(var(--sgs-hover-scale, 1.05));}}';
 			}
 
-			// FR-32-1 / D345 — shape-divider height + colour, captured as declarations
+			// FR-32-1 — shape-divider height + colour, captured as declarations
 			// further up (before $uid existed) and scoped here. They were previously
 			// inline property declarations on the divider div itself.
 			if ( $shape_divider_decls && $uid ) {
@@ -2162,7 +2159,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 				}
 			}
 
-			// Base outer max-width scoped rule (Spec 32, D293 no-inline contract) —
+			// Base outer max-width scoped rule (Spec 32, no-inline contract) —
 			// emitted whenever a base (non-responsive-tiered) max-width exists, so it
 			// never lands inline. Placed BEFORE the responsive max-width @media tiers
 			// further below so a narrower-viewport tier still wins on source order —
@@ -2217,7 +2214,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			// They come before the @media tier overrides below so a narrower viewport still wins.
 			$responsive_css .= $bgc::scoped_css( (string) $uid, $sgs_media, $overlay_decls, $bg, $attributes );
 
-			// Base content-band scoped rule (Spec 32, D293 no-inline contract) —
+			// Base content-band scoped rule (Spec 32, no-inline contract) —
 			// emitted whenever base band-level CSS exists (contentWidth / band padding /
 			// band background) with NO responsive band tiers. Mirrors exactly the
 			// existing $has_band_responsive base-band rule below (same selector, same
@@ -2247,7 +2244,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 				$responsive_css .= sgs_emit_responsive_css( '.' . $uid, $sgs_box_height_props, array( 'container' => false ) );
 			}
 
-			// Base grid/flex real-property scoped rule (Spec 32, D293 no-inline
+			// Base grid/flex real-property scoped rule (Spec 32, no-inline
 			// contract) — emitted whenever base grid/flex decls exist (display,
 			// base grid-template-columns/rows when no responsive tiers override
 			// them, align-items, justify-items, align-content, flex-wrap,
@@ -2535,7 +2532,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 					// classes could not do, and which is the whole FR-37-11 bug.
 					//
 					// Guards carried forward VERBATIM from the class logic so behaviour is
-					// otherwise unchanged (D228): a tier count is emitted ONLY when that
+					// otherwise unchanged: a tier count is emitted ONLY when that
 					// tier has no explicit template, the BASE has no explicit template
 					// (a set base governs every wider tier), and the object grid is not
 					// driving columns via sgs_emit_responsive_css(). No `!important` — a
@@ -2545,7 +2542,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 					// tablet (max-width:1023.98px) is emitted BEFORE mobile (max-width:767.98px),
 					// so at =<767px both match and the later mobile rule wins on source order.
 					if ( 'grid' === $layout && ! $object_grid && '' === trim( (string) $grid_template ) ) {
-						// D456 — under intrinsicColumns each tier's count becomes that
+						// under intrinsicColumns each tier's count becomes that
 						// tier's CEILING rather than a fixed number, so the collapse
 						// between tiers is continuous and content-aware instead of a
 						// single-pixel cliff. Measured on the live canary before this
@@ -2619,7 +2616,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			// Mirrors container/render.php conditional rebuild at ~line 581.
 			// ----------------------------------------------------------------
 			if ( $shape_top || $shape_bottom || $uid ) {
-				// D345 Facet B: NO inline `style` — the per-instance `--var` VALUES ($styles)
+				// Facet B: NO inline `style` — the per-instance `--var` VALUES ($styles)
 				// emit as a scoped `.$uid{…}` rule in the block's <style> (Facet-B block after
 				// $uid). This is the OPERATIVE root call for any composite with a $uid/shape.
 				$wrapper_attributes = get_block_wrapper_attributes(
@@ -3161,7 +3158,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 				// :1633) — the object path emitted only the max-width, so an
 				// object-shaped band rendered flush-left.
 				//
-				// MEASURED 2026-08-10 on the canary, both directions (D552).
+				// MEASURED 2026-08-10 on the canary, both directions.
 				// OBJECT contentWidth, page 1591: 1200px band, 47.46px of dead space on
 				// the right, 0.00px on the left.
 				// FLAT contentWidth, homepage: all 5 bands centred, margin-inline

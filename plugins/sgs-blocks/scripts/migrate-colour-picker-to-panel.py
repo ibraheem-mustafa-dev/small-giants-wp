@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """migrate-colour-picker-to-panel.py -- migrate raw <DesignTokenPicker> colour mounts in a
 block's edit.js into row descriptors inside that block's ONE <SgsColourPanel>, per the
-standard ruled this session (D890 / Spec 35 Part O 9e-9f / golden-controls.json
+standard ruled this session (Spec 35 Part O 9e-9f / golden-controls.json
 controls.colour.placement): colour lives in ONE SgsColourPanel per block
 (65 of 83 blocks mount it, each exactly once), and a variant-specific row is OMITTED
 (rows.filter(Boolean)) rather than disabled when it doesn't apply.
@@ -36,7 +36,7 @@ Every raw mount sorts into exactly one bucket:
     MIGRATABLE-BORDER-NATIVE-PURGE  -- binds to WP-native-SHAPED attributes.style.border.color
                                         (the "Border colour"/"Border gradient" rows on
                                         sgs/hero:1543 + sgs/info-box:517). Owner-overruled
-                                        2026-08-30 (D751 precedent -- native colour UI is
+                                        2026-08-30 (precedent -- native colour UI is
                                         purged, not accommodated, no back-compat path): this is
                                         NOT a refusal reason, it is precisely the shape to
                                         remove. **Verified live (this session) that neither
@@ -87,7 +87,7 @@ Every raw mount sorts into exactly one bucket:
 
 ⛔ A WRONG MIGRATION IS WORSE THAN A REFUSAL. It silently moves a client-facing control and
 can drop `linked` (which decides whether a picked colour stores the palette TOKEN SLUG or a
-baked hex -- D881: without it a client's colour freezes against a re-skin). fillRow()/
+baked hex -- without it a client's colour freezes against a re-skin). fillRow()/
 textRow() set `linked: true` themselves unconditionally (colour-variants/fillRow.js:73,
 textRow.js:51) -- verified by reading the source, not assumed.
 
@@ -380,7 +380,7 @@ def classify_binding(value_expr, onchange_expr, label, block=None):
             'MIGRATABLE-BORDER-NATIVE-PURGE',
             None,
             'binds to WP-native-SHAPED attributes.style.border(.color) -- owner-overruled '
-            '2026-08-30 (D751 precedent, native colour UI is purged not accommodated): '
+            '2026-08-30 (precedent, native colour UI is purged not accommodated): '
             'neither hero nor info-box declares supports.__experimentalBorder/border at all, '
             'so no WP-registered native panel exists here -- verify per-block before assuming '
             'one does. The fix is DELETION of this bespoke mount: its gradient half writes '
@@ -994,7 +994,7 @@ def apply_border_purge_to_file(path, purge_mounts, write):
 # bound to an attribute block.json doesn't declare -- when the surface has no
 # `{prefix}BorderWidth` + `{prefix}BorderStyle` attrs: SgsBorderControl unconditionally
 # renders its width editor, so mounting it without a real attribute behind that editor
-# would either crash (no onWidthChange) or silently discard every edit (D338 -- WP drops
+# would either crash (no onWidthChange) or silently discard every edit (WP drops
 # an attribute block.json doesn't declare), which is worse than leaving the raw picker.
 
 def block_json_attrs(block):
@@ -1021,7 +1021,7 @@ def plan_new_border_mount(block, base_attr_name):
             f'block.json declares no {" or ".join(missing)} for the "{prefix}" surface -- '
             'SgsBorderControl unconditionally renders a width editor, so mounting it without '
             'a real width attribute behind it would crash (no onWidthChange) or silently '
-            'discard edits (D338). This is a block.json gap; out of this script\'s file scope '
+            'discard edits. This is a block.json gap; out of this script\'s file scope '
             '(edit.js only). Needs a decision -- add the attrs, or leave this mount raw -- '
             'before a full SgsBorderControl mount can land here.'
         )
@@ -1069,7 +1069,7 @@ def build_border_control_call(mount, plan, item_indent):
         lines.append(
             f"{item_indent}\tonColourGradientChange={{ ( val ) => setAttributes( {{ {plan['gradient_attr']}: val ?? '' }} ) }}"
         )
-    # colourLinked -- LOAD-BEARING (D881): without it the picker stores a baked hex instead
+    # colourLinked -- LOAD-BEARING: without it the picker stores a baked hex instead
     # of the palette token, freezing the colour against a re-skin. Unconditional, mirroring
     # every existing SgsBorderControl call site.
     lines.append(f"{item_indent}\tcolourLinked={{ true }}")
@@ -1810,7 +1810,7 @@ def self_test():
             + FIXTURE_PANEL_SIMPLE
             + "\t\t\t<PanelBody title={ __( 'Section (outer)', 'sgs-blocks' ) } initialOpen={ false }>\n"
             + "\t\t\t\t<WidthPanel attributes={ attributes } setAttributes={ setAttributes } />\n"
-            + "\t\t\t\t{ /* D701 explanation comment for the border picker only */ }\n"
+            + "\t\t\t\t{ /* explanation comment for the border picker only */ }\n"
             + FIXTURE_POSITIVE_NATIVE_STYLE_BORDER.replace('\t\t\t<', '\t\t\t\t<')
             + '\t\t\t</PanelBody>\n'
             + FIXTURE_FOOTER,
@@ -1825,7 +1825,7 @@ def self_test():
         check('purge (shared panel): raw <DesignTokenPicker> mount removed', '<DesignTokenPicker' not in after9b)
         check(
             'purge (shared panel): its OWN comment removed, unrelated WidthPanel survives',
-            'D701 explanation' not in after9b and '<WidthPanel' in after9b,
+            'explanation' not in after9b and '<WidthPanel' in after9b,
         )
         check(
             'purge (shared panel): the enclosing <PanelBody title="Section (outer)"> survives (not empty)',
@@ -1836,7 +1836,7 @@ def self_test():
         # 10. MIGRATABLE-BORDER apply mechanic (Task 2b) -- a fixture with the full
         #     width/style/radius/colour+gradient attribute family (mirrors hero's
         #     splitMediaBorderColour) must produce one consolidated <SgsBorderControl>,
-        #     dropping colourLinked/onColourGradientChange NEVER (D881).
+        #     dropping colourLinked/onColourGradientChange NEVER.
         # plan_new_border_mount is exercised directly against hero's REAL block.json (a
         # fixture attribute like 'fooBorder' has no block.json to plan against; this is
         # what --fix --apply actually consults on the live tree).
@@ -1870,7 +1870,7 @@ def self_test():
         #      stays valid whether or not this session has already applied the real fix to
         #      the live tree (idempotent regression coverage, not a one-shot check). The new
         #      SgsBorderControl mount must land, colourLinked/onColourGradientChange must
-        #      survive (D881), the superseded bespoke controls it replaces must be gone --
+        #      survive, the superseded bespoke controls it replaces must be gone --
         #      but WidthPanel (a genuinely unrelated control in a DIFFERENT PanelBody, never
         #      touched by this mechanic) must survive untouched.
         hero_scratch = Path(tmp) / 'hero_edit_scratch.js'
@@ -1910,7 +1910,7 @@ def self_test():
         after10c = hero_scratch.read_text(encoding='utf-8')
         check('hero scratch: applied with zero refusals', changed10c and not refusals10c)
         check('hero scratch: one new <SgsBorderControl> mount for splitMediaBorderWidth landed', 'widthValues={ attributes.splitMediaBorderWidth' in after10c)
-        check('hero scratch: colourLinked={ true } present (D881)', 'colourLinked={ true }' in after10c)
+        check('hero scratch: colourLinked={ true } present', 'colourLinked={ true }' in after10c)
         check('hero scratch: gradient pair present', 'onColourGradientChange' in after10c and 'splitMediaBorderColourGradient' in after10c)
         check(
             'hero scratch: superseded bespoke controls for THIS surface are gone '

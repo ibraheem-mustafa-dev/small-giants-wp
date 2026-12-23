@@ -5,8 +5,7 @@
 // PROVEN disjoint per wave. This gate is that proof, run immediately before each wave is dispatched and
 // immediately after it returns, before anything is committed. It replaces a promise to be careful.
 //
-// The owned-file map below is the one in `.claude/plans/archive/2026-10-06-spec47-route-cleanup.md`. The plan's
-// table is the source of truth; if a lane's scope changes there, change it here and re-run.
+// The owned-file map below is the source of truth for each lane's scope.
 //
 //   node scripts/computed-route/tests/check-lane-collisions.mjs --wave 1 --snapshot
 //   node scripts/computed-route/tests/check-lane-collisions.mjs --wave 1

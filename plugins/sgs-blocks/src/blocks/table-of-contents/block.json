@@ -73,7 +73,7 @@
 						"css:-webkit-text-stroke-width": "textStrokeWidth",
 						"css:-webkit-text-stroke-color": "textStrokeColour"
 					},
-					"_note": "Single-element block (the <nav> root) — no `layer` declared, so the 12 ARRANGEMENT members are never asked (this block has no grid/flex attrs at all — correct). Typography migrated off the old WP-native supports.typography (fontSize+lineHeight only) onto the shared TypographyControls/sgs_typography_css_rule() mechanism (D971/D972 full-replacement track), root prefix '' (fontSize/fontWeight/fontStyle/lineHeight) — the helper also now offers fontWeight/fontStyle, which native typography never exposed here. No letterSpacing/textTransform/textAlign/fontFamily control is offered, and no width/height/box-shadow/aspect-ratio/max-width attrs exist — honest gaps.",
+					"_note": "Single-element block (the <nav> root) — no `layer` declared, so the 12 ARRANGEMENT members are never asked (this block has no grid/flex attrs at all — correct). Typography migrated off the old WP-native supports.typography (fontSize+lineHeight only) onto the shared TypographyControls/sgs_typography_css_rule() mechanism (full-replacement track), root prefix '' (fontSize/fontWeight/fontStyle/lineHeight) — the helper also now offers fontWeight/fontStyle, which native typography never exposed here. No letterSpacing/textTransform/textAlign/fontFamily control is offered, and no width/height/box-shadow/aspect-ratio/max-width attrs exist — honest gaps.",
 					"states": {
 						"hover": {
 							"attrMap": {
@@ -277,7 +277,7 @@
 				"object"
 			],
 			"default": "",
-			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (border-gradient rollout). Non-empty wins over borderColour."
 		},
 		"borderColourHoverGradient": {
 			"type": [

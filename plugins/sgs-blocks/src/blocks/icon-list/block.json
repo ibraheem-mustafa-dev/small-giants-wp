@@ -653,7 +653,7 @@
 		"siblingDimColour": {
 			"type": "string",
 			"default": "",
-			"description": "Wave 3C U-6, M-24 (.claude/reports/2026-09-25-u6-u7-design.md 3c). Text colour of the OTHER items in the same list while one is hovered or keyboard-focused. '' off."
+			"description": "Wave 3C U-6, M-24. Text colour of the OTHER items in the same list while one is hovered or keyboard-focused. '' off."
 		},
 		"siblingDimColourGradient": {
 			"type": "string",
@@ -672,11 +672,11 @@
 				"up",
 				"up-scale"
 			],
-			"description": "Wave 3C U-6, M-25 (.claude/reports/2026-09-25-u6-u7-design.md 3d). Two-copy label roll on hover or keyboard focus: '' off (no extra markup), `up` (the label rolls up to a copy of itself), `up-scale` (the outgoing copy also shrinks to 0.8). Honours reduced motion."
+			"description": "Wave 3C U-6, M-25. Two-copy label roll on hover or keyboard focus: '' off (no extra markup), `up` (the label rolls up to a copy of itself), `up-scale` (the outgoing copy also shrinks to 0.8). Honours reduced motion."
 		},
 		"itemMotionDuration": {
 			"type": "number",
-			"description": "Wave 3C U-6 (.claude/reports/2026-09-25-u6-u7-design.md 3c). ONE item-motion time in ms (0 to 3000) shared by this block's item effects (sibling dim, label roll, the ornament crossfade). Unset resolves to 300."
+			"description": "Wave 3C U-6. ONE item-motion time in ms (0 to 3000) shared by this block's item effects (sibling dim, label roll, the ornament crossfade). Unset resolves to 300."
 		},
 		"itemMotionEasing": {
 			"type": "string",
@@ -709,7 +709,7 @@
 				"decimal",
 				"decimal-leading-zero"
 			],
-			"description": "Wave 3C U-7, M-22 (.claude/reports/2026-09-25-u6-u7-design.md 3g). Number style of a `numbered` list: 1, 2 … or 01, 02 …"
+			"description": "Wave 3C U-7, M-22. Number style of a `numbered` list: 1, 2 … or 01, 02 …"
 		},
 		"numberColour": {
 			"type": "string",

@@ -24,7 +24,7 @@ The rule below is locked. If you hit an instruction that cannot be followed, fix
 >
 > **And if the change is client-visible, the first deliverable before THAT is the settled target shape** (Step 3).
 
-Bean-locked at **D542** (`.claude/archive/decisions.md`), the detector-first gate.
+Bean-locked at an earlier change, the detector-first gate.
 
 You have finished the detector when it can answer, without you reading any file:
 
@@ -68,7 +68,7 @@ Grep the SUBJECT, never the verb (`census-*`, `survey-*`, `audit-*`, `check-*`, 
 
 ## Step 2 — Ask the database, but only for what it holds
 
-⛔ **The DB-first rule scopes to ATTRIBUTE migrations ONLY.** `block_attributes` answers "which blocks declare attribute X"; for a call-site, closure, helper or import migration it has nothing to offer: **walk the disk.** ⛔ **`includes/*.php` and the other shared trees are IN SCOPE whichever you use** (D575). ⛔ Filter `source='sgs'`: the DB can be WIDER than the tree (D775). ⛔ `block_attributes` cannot see WP-NATIVE `supports` controls. Reconcile both sides yourself, per file; ⚠ a DB/disk count mismatch is a FINDING, not noise. ⛔ Coming from `migrate-tier-object.py`: `UNCLEAR` states are read BY HAND, `--fix --apply` never writes `render.php`, and `--check` does not gate on `render_state: RAW`. Read `references/survey-and-triage.md` (Step 2).
+⛔ **The DB-first rule scopes to ATTRIBUTE migrations ONLY.** `block_attributes` answers "which blocks declare attribute X"; for a call-site, closure, helper or import migration it has nothing to offer: **walk the disk.** ⛔ **`includes/*.php` and the other shared trees are IN SCOPE whichever you use**. ⛔ Filter `source='sgs'`: the DB can be WIDER than the tree. ⛔ `block_attributes` cannot see WP-NATIVE `supports` controls. Reconcile both sides yourself, per file; ⚠ a DB/disk count mismatch is a FINDING, not noise. ⛔ Coming from `migrate-tier-object.py`: `UNCLEAR` states are read BY HAND, `--fix --apply` never writes `render.php`, and `--check` does not gate on `render_state: RAW`. Read `references/survey-and-triage.md` (Step 2).
 
 ## Step 3 — Settle the SHAPE first, on ONE instance, with Bean
 
@@ -78,13 +78,13 @@ Build **one** instance. Deploy it. Get Bean's eye on it (FP-13). Write the settl
 
 ⛔ **If the target shape is ALREADY settled and recorded, Step 3 is satisfied: say so and move on.** A repo standard Bean has locked (e.g. `plugins/sgs-blocks/CLAUDE.md`'s `TypographyControls` + `sgs_typography_css_rule` rule, FP-13) IS a settled shape. **Cite the rule and the blocks already conforming to it, then continue.** ⚠ If the blocks disagree about the standard in RENDER (as `text` and `heading` do for `letterSpacing`), the shape is NOT settled: take that disagreement to Bean.
 
-⚠ **Deploying ONE uncommitted instance trips the dirty gate** (`deployed-files-dirty`). **Commit your one block first, or declare `--payload <path>`.** Never `--allow-dirty`, the flag that caused D336.
+⚠ **Deploying ONE uncommitted instance trips the dirty gate** (`deployed-files-dirty`). **Commit your one block first, or declare `--payload <path>`.** Never `--allow-dirty`, the flag that caused an earlier change.
 
 A shape decided against a rendered page costs one block. The same decision discovered on block 9 costs nine. **This is also the Rule 7 design gate**: for a shared wrapper, the walker or `scripts/computed-route/`, Bean's approval here is mandatory, not advisory.
 
 ## Step 4 — Choose the recogniser, then copy the skeleton
 
-⛔ If a detector for this subject ALREADY EXISTS, carries `--check`/`--self-test` and is registered (e.g. `inspector-scan`), **Steps 4 and 5 are N/A: say so and go to Step 7b** (D778). Otherwise pick the tool: a single-token, single-line target uses the line classifier in `migrate-length-sanitiser.py`; a multi-line shape uses **an AST, not a regex** (`colour-codemod/adopt.js`); a single-function body swap or other large-blast-radius change takes only `crosscheck()` and goes to Step 6 (D775).
+⛔ If a detector for this subject ALREADY EXISTS, carries `--check`/`--self-test` and is registered (e.g. `inspector-scan`), **Steps 4 and 5 are N/A: say so and go to Step 7b**. Otherwise pick the tool: a single-token, single-line target uses the line classifier in `migrate-length-sanitiser.py`; a multi-line shape uses **an AST, not a regex** (`colour-codemod/adopt.js`); a single-function body swap or other large-blast-radius change takes only `crosscheck()` and goes to Step 6.
 
 ⛔ **A line classifier applied to a multi-line shape is the commonest way a codemod corrupts 5% of its targets silently.**
 
@@ -100,7 +100,7 @@ Six minimum: positive, definition (for a pure rename it must CHANGE), edge, nega
 
 ## Step 7 — Survey, and read the whole census
 
-Run `--survey` and `--survey --json > reports/migrations/<name>-census.json`. Read every category, not just the total. **Commit the JSON census in the landing commit**: a count printed to a terminal you closed is not evidence. ⚠ Split refusals from `unrecognised`: report deliberate refusals as `refused`, with the rule that fired. Read `references/survey-and-triage.md` (Step 7).
+Run `--survey` and `--survey --json > reports/migrations/<name>-census.json`. Read every category, not just the total. **Keep the JSON census for the run; commit it only when a gate reads it as its baseline** (`reports/` is gitignored).
 
 ## Step 7b — TRIAGE the findings before you gate them
 
@@ -110,9 +110,9 @@ Only when the detector already existed and reports a large backlog. Get findings
 
 ## Step 8 — Wire the gate BEFORE you write
 
-⛔ **Register the gate and commit it BEFORE `--apply`.** A red gate is the only signal that tells the *next* session a migration is half-applied. ⛔ **RUN your `--check` and see what it returns TODAY before you register it**: one already red for other reasons reds every build for all five tracks. A GUARD-shaped change is green from registration (D775).
+⛔ **Register the gate and commit it BEFORE `--apply`.** A red gate is the only signal that tells the *next* session a migration is half-applied. ⛔ **RUN your `--check` and see what it returns TODAY before you register it**: one already red for other reasons reds every build for all five tracks. A GUARD-shaped change is green from registration.
 
-⛔ **There are three gate shapes** (binary, guard, ratcheted ceiling; D778). ⛔ **An advisory rule DOES red the build**: it IS the ratcheted-ceiling shape, not an off switch. The promotion criterion is Bean-locked in `inspector-scan/rules.json` `_meta.note`; query it, do not copy a count here.
+⛔ **There are three gate shapes** (binary, guard, ratcheted ceiling). ⛔ **An advisory rule DOES red the build**: it IS the ratcheted-ceiling shape, not an off switch. The promotion criterion is Bean-locked in `inspector-scan/rules.json` `_meta.note`; query it, do not copy a count here.
 
 The ratchet:
 
@@ -138,13 +138,13 @@ Run `--self-test` (exit 0) and `--check` (exit 0). Then break one instance on pu
 
 ## Step 11 — Deploy and LOOK. The gate is not the proof.
 
-Run `git status --porcelain` (nothing of yours outstanding), then `python plugins/sgs-blocks/scripts/build-deploy.py --target sandybrown`. Open a real page and check the changed property's computed value, **at least one instance per `classify()` category**. No rendered surface: N/A, substitute a diff against a baseline from `git show <recorded-sha>:` (D775). A findings backlog: one live check per fixing mechanism (D778). ⛔ **A green `--check` proves no instance was MISSED. It proves nothing about whether the transform was RIGHT**; this method does not replace Rule 5 or FP-13. ⛔ **If the deploy aborts with `deployed-files-dirty`, do NOT reach for `--allow-dirty`** (D336, a ~2.5-hour two-client-site outage); commit your paths or declare `--payload <path>`; **if the uncovered list names files you did not write, stop and hand back.** Read `references/apply-and-verify.md`.
+Run `git status --porcelain` (nothing of yours outstanding), then `python plugins/sgs-blocks/scripts/build-deploy.py --target sandybrown`. Open a real page and check the changed property's computed value, **at least one instance per `classify()` category**. No rendered surface: N/A, substitute a diff against a baseline from `git show <recorded-sha>:`. A findings backlog: one live check per fixing mechanism. ⛔ **A green `--check` proves no instance was MISSED. It proves nothing about whether the transform was RIGHT**; this method does not replace Rule 5 or FP-13. ⛔ **If the deploy aborts with `deployed-files-dirty`, do NOT reach for `--allow-dirty`** (a ~2.5-hour two-client-site outage); commit your paths or declare `--payload <path>`; **if the uncovered list names files you did not write, stop and hand back.** Read `references/apply-and-verify.md`.
 
 ---
 
 # Known hazards
 
-Read `references/hazards.md` before writing any codemod that writes files. The ones that bite first: **never `open(path,'w')`, write atomically** (a truncated file passes `--check` GREEN); scope the glob off `__file__`, never the repo root; read AND write with `newline=''`; never run `phpcbf`; a function call can precede the require that DEFINES it (D976); strip comments before any regex detector; **derive every figure by enumeration and re-run the command; never copy a number from this document.**
+Read `references/hazards.md` before writing any codemod that writes files. The ones that bite first: **never `open(path,'w')`, write atomically** (a truncated file passes `--check` GREEN); scope the glob off `__file__`, never the repo root; read AND write with `newline=''`; never run `phpcbf`; a function call can precede the require that DEFINES it; strip comments before any regex detector; **derive every figure by enumeration and re-run the command; never copy a number from this document.**
 
 ---
 
@@ -152,4 +152,3 @@ Read `references/hazards.md` before writing any codemod that writes files. The o
 
 **A census relocates the corrections from the TREE into the DETECTOR**: one commit fixes hundreds of sites instead of one commit per block. But a census answers *how many, where, and which are exempt*; it cannot answer *what shape is right*. That is Step 3.
 
-Full derivation and the day-2 census evidence: [`reports/2026-08-24-migration-method-evidence.md`](reports/2026-08-24-migration-method-evidence.md).

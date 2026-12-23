@@ -8,7 +8,7 @@
  *
  * ToolsPanel / ToolsPanelItem come from the primitives boundary ONLY: the bare names are
  * `undefined` on WP 7.1 and importing them from '@wordpress/components' crashed the editor
- * (React error #130, D1141).
+ * (React error #130).
  *
  * @package SGS\Blocks
  */

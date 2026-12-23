@@ -4,7 +4,7 @@
 /**
  * Shadow lift on hover for static stylesheets: census, fix and gate in one
  * script, mirroring scripts/shadow-fallback/run.js's shape (design H4,
- * stylesheet part — .claude/reports/2026-09-23-shadow-hover-lift-design.md).
+ * stylesheet part).
  *
  *   node scripts/shadow-lift/run.js --survey        list every liftable resting shadow without its lift
  *   node scripts/shadow-lift/run.js --build         postbuild: add the lift to build/blocks/**​/*.css in place

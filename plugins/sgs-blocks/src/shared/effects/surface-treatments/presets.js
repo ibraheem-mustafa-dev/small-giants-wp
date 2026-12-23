@@ -1,5 +1,5 @@
 /**
- * SGS Tier W — surface-treatment preset manifest (Spec 38 §1.2b, D479).
+ * SGS Tier W — surface-treatment preset manifest (Spec 38 §1.2b).
  *
  * A typed DATA manifest, not logic. Each preset names its GLSL fragment
  * (imported from its sibling `*.frag.js`) plus a `uniforms` map giving every

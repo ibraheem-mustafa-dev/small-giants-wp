@@ -216,13 +216,13 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 		isWcProductMode || isCptCollectionMode ? {} : { className }
 	);
 
-	// D649 — heading level is an identity control (document-outline placement),
+	// heading level is an identity control (document-outline placement),
 	// not a style control; the tag mirrors render.php's own allowlist fallback.
 	const HeadingTag = headingLevel || 'h3';
 
 	// columns is a TIER OBJECT (Spec 35 pass 4) — resolve each tier explicitly,
 	// or the editor preview would emit "--sgs-card-grid-columns: [object
-	// Object]" and CSS custom properties silently fail to apply (same D567
+	// Object]" and CSS custom properties silently fail to apply (same an earlier change
 	// class as the container/gridTemplateColumns fix).
 	const columnsDesktop =
 		resolveResponsiveTier( columns, 'desktop' )?.value || 3;

@@ -278,7 +278,7 @@ def _line_is_comment(lines, idx):
 def _nearest_preceding_jsx_tag(lines, occurrence_idx, window=60):
     """Nearest OPEN JSX element the occurrence is actually INSIDE.
 
-    ⛔ INSTRUMENT DEFECT FIXED 2026-08-11 (D566/P-SPEC35-BORDER-RESIDUALS item 4).
+    ⛔ INSTRUMENT DEFECT FIXED 2026-08-11 (an earlier change35-BORDER-RESIDUALS item 4).
     This used to walk back up to `window` lines and return the first capitalised
     tag it saw, with NO element boundary — so an occurrence AFTER an element had
     already closed was attributed to that element anyway.
@@ -317,7 +317,7 @@ def _nearest_preceding_jsx_tag(lines, occurrence_idx, window=60):
 
 
 # ---------------------------------------------------------------------------
-# Shared-component fallback (D566 instrument fix #4).
+# Shared-component fallback (instrument fix #4).
 # ---------------------------------------------------------------------------
 
 def _shared_control_files():
@@ -400,7 +400,7 @@ def scan_edit_file_for_attribute(edit_js_path, attr_name):
         if re.fullmatch(attr_name + r'\s*,?', stripped):
             continue  # pure destructure line, not a control usage
 
-        # ⛔ A MATCH INSIDE A COMMENT IS NOT A USAGE (D566 instrument fix).
+        # ⛔ A MATCH INSIDE A COMMENT IS NOT A USAGE (instrument fix).
         # `sgs/counter:216` is the JSX comment
         # `{/* … the borderRadiusTablet/borderRadiusMobile object attrs. */}`,
         # and counting it as a control occurrence is half of how 5 false
@@ -750,7 +750,7 @@ def render_human(report):
     lines.append('=' * 78)
     lines.append('LEG 3 — BORDER CENSUS (§14 — scalar attrs OUTSIDE box_family scope)')
     lines.append('=' * 78)
-    # ⛔ INSTRUMENT DEFECT FIXED 2026-08-11 (D566/P-SPEC35 item 4). These two legs
+    # ⛔ INSTRUMENT DEFECT FIXED 2026-08-11 (an earlier change35 item 4). These two legs
     # passed an EMPTY canonical set, so every mount printed `[non-canonical/raw]`
     # — including the 11 correct `UnitControl` radius mounts. A leg that can only
     # ever report non-conformance is not a measurement; it reads as 100% broken
@@ -884,7 +884,7 @@ function Edit( { attributes, setAttributes } ) {
                     'is intentional, proving the self-test is not hard-wired to pass.'
                 )
 
-        # === D566 instrument fixes: mis-attribution (both halves) ============
+        # === instrument fixes: mis-attribution (both halves) ============
         # REGRESSION GUARDS for the defect that put 5 phantom "wrong-shape"
         # findings into contract §14 field 6. Fixture is the real shape from
         # sgs/counter/edit.js:196-223 — a Margin ResponsiveBoxControl that CLOSES,
@@ -915,7 +915,7 @@ export default function Edit() {
             passed += 1
         else:
             failed.append(
-                'D566 MIS-ATTRIBUTION GUARD FAILED: the Margin '
+                'an earlier change MIS-ATTRIBUTION GUARD FAILED: the Margin '
                 f'{CANONICAL_BOX_COMPONENT} was attributed borderRadiusTablet again '
                 f'(got {d566}). That is the exact bug that produced 5 false '
                 '"wrong-shape" findings in contract §14 field 6.'
@@ -926,7 +926,7 @@ export default function Edit() {
             passed += 1
         else:
             failed.append(
-                'D566 SIGNAL-PRESERVATION GUARD FAILED: expected '
+                'an earlier change SIGNAL-PRESERVATION GUARD FAILED: expected '
                 f'{CANONICAL_RADIUS_COMPONENT} to still resolve, got {d566}. '
                 'Clearing a false positive by going blind is a worse defect.'
             )

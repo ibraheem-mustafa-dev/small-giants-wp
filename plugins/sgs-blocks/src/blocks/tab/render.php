@@ -104,7 +104,7 @@ $tab_responsive_css = '';
 
 
 // Text colour (flat or gradient), both states — gradient sibling attribute
-// wins when set+valid (D636 sibling-attribute shape). sgs_text_states_css()
+// wins when set+valid (sibling-attribute shape). sgs_text_states_css()
 // resolves both states + emits both mandatory gradient fallback rules in one
 // call (mirrors sgs/counter's labelColour).
 //

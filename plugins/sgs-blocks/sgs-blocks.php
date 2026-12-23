@@ -260,7 +260,7 @@ Account_Lost_Password::register();
 Account_Field_Errors::register();
 Account_Redirect::register();
 Account_Pages::register();
-// Lottie media type (Spec 38 §1.2a Tier H, D1151): the upload validator for
+// Lottie media type (Spec 38 §1.2a Tier H): the upload validator for
 // .json animation files and the shared render helper.
 require_once SGS_BLOCKS_PATH . 'includes/lottie-upload.php';
 // SVG uploads to the media library, sanitised on the way in (client logos and

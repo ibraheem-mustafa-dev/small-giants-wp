@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Anti-regression GATE for the framework-wide inline-zero win (Spec 32 FR-32-1 /
-FR-32-4 as amended D345; rollout completed D346, 2026-07-18).
+FR-32-4 as amended an earlier change; rollout completed an earlier change, 2026-07-18).
 
 WHAT IT GUARDS
 --------------
 Every `sgs/*` block must render with NO inline `style` attribute — neither a
 custom-property VALUE (`style="--sgs-…:…"`) nor an empty `style=""`. The rollout
-that achieved this (D346) can silently erode if a future block edit re-inlines a
+that achieved this can silently erode if a future block edit re-inlines a
 value, so this gate fails the build the moment an inline style reappears on a
 canary page.
 
@@ -78,7 +78,7 @@ try:
 except Exception:
     pass
 
-# The canary pages verified zero-inline at D346 (both client homepages) PLUS the two
+# The canary pages verified zero-inline (both client homepages) PLUS the two
 # seeded gate-canary pages added 2026-07-30.
 #
 # WHY THE SEEDED PAGES ARE LOAD-BEARING (P-NO-INLINE-GATE-COVERAGE-GAPS item 1):
@@ -166,7 +166,7 @@ def scan_html_deep(html: str) -> dict[str, dict]:
             super().__init__(convert_charrefs=True)
             self.stack: list[tuple[str, str | None]] = []
 
-        def handle_starttag(self, tag, attrs):  # noqa: D102
+        def handle_starttag(self, tag, attrs):  # noqa: an earlier change
             attr = dict(attrs)
             cls = attr.get("class") or ""
             sgs_hit = sgs_block.search(cls)
@@ -199,10 +199,10 @@ def scan_html_deep(html: str) -> dict[str, dict]:
             if tag not in void:
                 self.stack.append((tag, owner))
 
-        def handle_startendtag(self, tag, attrs):  # noqa: D102
+        def handle_startendtag(self, tag, attrs):  # noqa: an earlier change
             self.handle_starttag(tag, attrs)
 
-        def handle_endtag(self, tag):  # noqa: D102
+        def handle_endtag(self, tag):  # noqa: an earlier change
             for i in range(len(self.stack) - 1, -1, -1):
                 if self.stack[i][0] == tag:
                     del self.stack[i:]
@@ -254,7 +254,7 @@ def run_live(urls: list[str], deep: bool = False) -> int:
             print(f"  X  {v}")
         print(
             "\nEvery sgs/* block must render ZERO inline style attributes "
-            "(Spec 32 FR-32-1/FR-32-4, D345/D346). Route the per-instance value\n"
+            "(Spec 32 FR-32-1/FR-32-4). Route the per-instance value\n"
             "to a scoped `.{uid}.{block}{ --var:… }` rule via the SGS CSS "
             "collector (FR-32-11) — never an inline style= attribute.\n"
             "Diagnose with: python scripts/no-inline/detect.py --live-default"

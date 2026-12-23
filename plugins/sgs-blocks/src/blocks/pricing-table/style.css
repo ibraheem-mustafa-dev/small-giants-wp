@@ -81,7 +81,7 @@
 /* Popular badge. Colour/background are PHP-emitted (popularBadgeColour/
    Background, render.php) — no static default here, or it would repaint the
    same selector PHP already owns and reintroduce the text/background
-   collision the D937 recipe exists to remove. `isolation: isolate` contains
+   collision the recipe exists to remove. `isolation: isolate` contains
    the background `::after` layer's `z-index: -1` to this element alone. */
 .sgs-pricing-table__badge {
 	position: absolute;

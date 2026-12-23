@@ -14,7 +14,7 @@
  * class-sgs-container-wrapper.php), so the wrapper was dead weight for this
  * block. Converter CSS routing keys on block_attributes by block_slug
  * (block.json-derived), not on wraps_block/container_kind, so dropping the
- * wrapper does not affect cloning (same reasoning as sgs/quote, D294).
+ * wrapper does not affect cloning (same reasoning as sgs/quote).
  *
  * The `<section>` IS the block root, built via get_block_wrapper_attributes().
  *
@@ -244,7 +244,7 @@ if ( ! empty( $base_style_engine_args ) ) {
 	}
 }
 
-// D636 gap-closure — textColour gains a gradient-capable paint path
+// gap-closure — textColour gains a gradient-capable paint path
 // (sibling attribute, matches sgs/counter's labelColour/labelColourGradient).
 // Emitted as its own scoped rule rather than via wp_style_engine_get_styles'
 // color.text (which would write an invalid `color:` declaration for a
@@ -292,7 +292,7 @@ if ( '' !== $text_colour_hover_effective ) {
 }
 
 // Typography — root prefix '', shared TypographyControls/sgs_typography_css_rule()
-// mechanism (D971/D972 full-replacement track). Replaces the old WP-native
+// mechanism (full-replacement track). Replaces the old WP-native
 // supports.typography (fontSize + lineHeight only) with the framework's own
 // helper, which also now offers fontWeight/fontStyle.
 // Text indent follows core's convention: every paragraph that follows another

@@ -285,7 +285,7 @@
         "wave": "over-report"
       },
       "images": {
-        "reason": "Renamed, not lost. core/gallery's `images` array is `mediaItems` on sgs/gallery (the 2026-05-05 media-slot migration). The legacy `images` attr was a read-only render.php fallback with no editor control and was removed 2026-08-03 once Bean confirmed there is no live content to preserve (D270 pre-production). The capability is fully present; this audit compares core attribute NAMES and cannot see a rename.",
+        "reason": "Renamed, not lost. core/gallery's `images` array is `mediaItems` on sgs/gallery (the 2026-05-05 media-slot migration). The legacy `images` attr was a read-only render.php fallback with no editor control and was removed 2026-08-03 once Bean confirmed there is no live content to preserve (pre-production). The capability is fully present; this audit compares core attribute NAMES and cannot see a rename.",
         "wave": "over-report"
       }
     }
@@ -313,11 +313,11 @@
         "wave": "over-report"
       },
       "customOverlayColor": {
-        "reason": "Equivalent to `backgroundOverlayColour`. Reworded 2026-08-13 — this entry previously named the LEGACY `overlayColour` attribute, deleted outright at D596 (no deprecation, per D270) in favour of the canonical `backgroundOverlayColour`, which the shared BackgroundPanel's DesignTokenPicker writes.",
+        "reason": "Equivalent to `backgroundOverlayColour`. Reworded 2026-08-13 — this entry previously named the LEGACY `overlayColour` attribute, deleted outright (no deprecation) in favour of the canonical `backgroundOverlayColour`, which the shared BackgroundPanel's DesignTokenPicker writes.",
         "wave": "over-report"
       },
       "overlayColor": {
-        "reason": "core/cover's `overlayColor` (theme-preset colour SLUG) and `customOverlayColor` (raw hex) are BOTH satisfied by the single `backgroundOverlayColour` control — its DesignTokenPicker (`disableCustomColors={false}`, src/components/DesignTokenPicker.js:92) offers theme-palette presets AND a custom hex picker in one UI, matching core's preset+custom pairing without needing two separate attrs. Never had its own exception entry (only `customOverlayColor` did) until surfaced by npm run build's feature-parity gate on 2026-08-13, unrelated to that session's hero effect-toggle work — pre-existing since D596's overlayColour->backgroundOverlayColour rename, first caught here.",
+        "reason": "core/cover's `overlayColor` (theme-preset colour SLUG) and `customOverlayColor` (raw hex) are BOTH satisfied by the single `backgroundOverlayColour` control — its DesignTokenPicker (`disableCustomColors={false}`, src/components/DesignTokenPicker.js:92) offers theme-palette presets AND a custom hex picker in one UI, matching core's preset+custom pairing without needing two separate attrs. Never had its own exception entry (only `customOverlayColor` did) until surfaced by npm run build's feature-parity gate on 2026-08-13, unrelated to that session's hero effect-toggle work — pre-existing's overlayColour->backgroundOverlayColour rename, first caught here.",
         "wave": "over-report"
       },
       "dimRatio": {

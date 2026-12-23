@@ -138,7 +138,7 @@ CEILING = {
     # border control is mounted by a shared media panel (now the adopted Border and
     # shape panel, credited by _adopted_media_slot_owns_border), which a flat
     # `edit.js` text search cannot see. Lowered because the
-    # population was already 0, not because a block was migrated -- see D881
+    # population was already 0, not because a block was migrated --
     # section "Border controls" in CLAUDE.md for the corrected classification.
     # ⚑ RAISED 0 -> 2, 2026-09-15, WITH REASON (not silently): the same
     # has_private_width/has_private_style generalisation that fixed the
@@ -505,7 +505,7 @@ def self_test():
     # since commit e8e7a3bc7 -- container gained its SgsBorderControl mount in the
     # Shape-A rollout, so it became PRIVATE_DONE and the fixture failed BECAUSE THE
     # MIGRATION SUCCEEDED. Same defect class as the FIXABLE_FLOOR=6 guard recorded
-    # in D881, in the same script family, caught here rather than by anything the
+    #, in the same script family, caught here rather than by anything the
     # rollout ran. A fixture that encodes a transient in-progress state expires the
     # moment the work lands; the durable assertion is the STRUCTURE (radius-only
     # native + private legs), which is what is checked below and is what actually

@@ -1,6 +1,6 @@
 <?php
 /**
- * Lottie JSON upload security (U-17, `.claude/reports/2026-09-26-u17-lottie-design.md` §3.4).
+ * Lottie JSON upload security (U-17).
  *
  * Adds `.json` as an uploadable MIME type ONLY for users with `upload_files`,
  * then validates every uploaded/sideloaded `.json` file against a strict

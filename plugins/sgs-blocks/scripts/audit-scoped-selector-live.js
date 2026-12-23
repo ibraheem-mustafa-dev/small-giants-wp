@@ -1,7 +1,7 @@
 /**
  * audit-scoped-selector-live.js — the AUTHORITATIVE live audit + gate for the
  * "scoped selector whose class the element never carries" bug class (the
- * multi-button regression, D303 / P-SCOPED-SELECTOR-MATCH-AUDIT-AND-GATE).
+ * multi-button regression, an earlier change).
  *
  * WHY LIVE (not static)
  * ---------------------

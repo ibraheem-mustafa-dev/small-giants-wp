@@ -1,7 +1,6 @@
 /**
  * ResponsiveBoxControl / ResponsiveBorderRadiusControl — shared responsive
- * box-family editor controls (Box-object interface contract, Spec doc
- * `.claude/plans/2026-07-09-box-object-interface-contract.md` §1 + §5).
+ * box-family editor controls (Box-object interface contract).
  *
  * Edits a box family (padding / margin / border-width — 4 SIDES, or
  * border-radius — 4 CORNERS) across base/tablet/mobile tiers using WP's

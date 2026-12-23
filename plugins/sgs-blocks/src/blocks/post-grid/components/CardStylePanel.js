@@ -55,7 +55,7 @@ export default function CardStylePanel( { attributes, setAttributes, set } ) {
 				options={ CARD_STYLE_OPTIONS }
 				onChange={ set( 'cardStyle' ) }
 			/>
-			{ /* Card background colour moved to the shared SgsColourPanel above (D622 is superseded: fill, text and link colour live
+			{ /* Card background colour moved to the shared SgsColourPanel above (An earlier change is superseded: fill, text and link colour live
 			   in the global panel). The card's hover border colour is the Hover tab of the Border panel's colour. */ }
 			{ /* The card's corners, per corner and per device, through the shared radius row (no width or colour: the card's
 			     border lives in the Border panel). Written to cardRadius, which render-scoped-css.php prints as the

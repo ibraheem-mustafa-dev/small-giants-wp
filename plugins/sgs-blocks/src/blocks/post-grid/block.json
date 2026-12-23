@@ -227,7 +227,7 @@
               "_noBaseByDesignNote": "css:transform (scaleHover) legitimately has NO resting counterpart: a card's resting scale is 1 by definition, so a 'resting scale' control would be clutter rather than capability. Bean-ruled 2026-08-20. NOT a suppression hatch — css:box-shadow was ALSO hover-only on this element and was fixed by BUILDING the resting control (shadow/shadowColour), not by adding it here. Use only where the resting value is genuinely implicit. css:border-color (borderColourHover) added 2026-09-03: same shape — no cardBorderColour base attribute exists on this element at all, hover-only by the same original design as scaleHover."
             }
           },
-          "_note": "cardStyle (card/flat/overlay/minimal) is a preset, not a Layout-cluster control; no static border/padding/radius attrs exist for the card — background/shadow are client-overridable (cardBgColour/shadow+shadowColour), the rest hover-only (backgroundColourHover/borderColourHover/shadowHover), same shape as sgs/card-grid's card-tile gap. scaleHover is declared here (css:transform on the card element's :hover) so the generator seeds it css_property='transform' / css_element='card' / css_state='hover' — fixing the derived-classifier smell (was 'background-color,transform' / css_state NULL) at SOURCE (FP-1 declarative channel) and giving the per-element state-lift a clean row to route the draft's `.sgs-post-grid__card:hover{transform:scale(N)}` onto. shadowHover added to this attrMap 2026-08-16 (shadow-architecture migration off the preset-only picker, matching sgs/card-grid's card-tile 'css:box-shadow':'shadowHover' hover mapping) — shadowColourHover (the sibling colour attr) is classified via scripts/attr-classification-overrides.json, same pattern as the other shadow-colour companion attrs (D621/D622). shadow/shadowColour added 2026-08-20 to close a STATE_WITHOUT_BASE conformance gap (client could style shadowHover but had no resting shadow attribute) — mirrors the hover pair exactly, on the BASE attrMap rather than a state. An unset shadow is an honest gap: style.css's `--sgs-card-shadow` custom property keeps its existing hardcoded default (the cardStyle preset's look), and render.php only emits an inline override of that same property when shadow is non-empty, so the preset is unchanged until the client sets a value. shadowColour is the companion colour attr, same pattern as shadowColourHover."
+          "_note": "cardStyle (card/flat/overlay/minimal) is a preset, not a Layout-cluster control; no static border/padding/radius attrs exist for the card — background/shadow are client-overridable (cardBgColour/shadow+shadowColour), the rest hover-only (backgroundColourHover/borderColourHover/shadowHover), same shape as sgs/card-grid's card-tile gap. scaleHover is declared here (css:transform on the card element's :hover) so the generator seeds it css_property='transform' / css_element='card' / css_state='hover' — fixing the derived-classifier smell (was 'background-color,transform' / css_state NULL) at SOURCE (FP-1 declarative channel) and giving the per-element state-lift a clean row to route the draft's `.sgs-post-grid__card:hover{transform:scale(N)}` onto. shadowHover added to this attrMap 2026-08-16 (shadow-architecture migration off the preset-only picker, matching sgs/card-grid's card-tile 'css:box-shadow':'shadowHover' hover mapping) — shadowColourHover (the sibling colour attr) is classified via scripts/attr-classification-overrides.json, same pattern as the other shadow-colour companion attrs. shadow/shadowColour added 2026-08-20 to close a STATE_WITHOUT_BASE conformance gap (client could style shadowHover but had no resting shadow attribute) — mirrors the hover pair exactly, on the BASE attrMap rather than a state. An unset shadow is an honest gap: style.css's `--sgs-card-shadow` custom property keeps its existing hardcoded default (the cardStyle preset's look), and render.php only emits an inline override of that same property when shadow is non-empty, so the preset is unchanged until the client sets a value. shadowColour is the companion colour attr, same pattern as shadowColourHover."
         },
         "image": {
           "label": "Post image",
@@ -250,7 +250,7 @@
             "layout"
           ],
           "prefix": "title",
-          "_note": "css:color resolves via the default convention (titleColour). states.hover.attrMap added 2026-09-04 (D956) -- see the shared note on 'read-more' below for the one-attr/four-elements ancestor-hover shape this closes. titleColourGradient (778879732 rollout, Phase 3) is the text-colour gradient sibling, emitted as a direct decl in render.php rather than via the block's --sgs-pg-* custom-property chain (which cannot carry a gradient). Typography (font-size/weight/style/line-height) migrated off WP-native `supports.typography` onto the shared TypographyControls/sgs_typography_css_rule() mechanism 2026-09-05 (D971/D972) -- this element was the native support's actual target (block.json `selectors.typography` pointed at `.sgs-post-grid__title`, not the block root), so prefix 'title' carries the new attrs cleanly via the default {prefix}{Suffix} convention.",
+          "_note": "css:color resolves via the default convention (titleColour). states.hover.attrMap added 2026-09-04 -- see the shared note on 'read-more' below for the one-attr/four-elements ancestor-hover shape this closes. titleColourGradient (778879732 rollout, Phase 3) is the text-colour gradient sibling, emitted as a direct decl in render.php rather than via the block's --sgs-pg-* custom-property chain (which cannot carry a gradient). Typography (font-size/weight/style/line-height) migrated off WP-native `supports.typography` onto the shared TypographyControls/sgs_typography_css_rule() mechanism 2026-09-05 -- this element was the native support's actual target (block.json `selectors.typography` pointed at `.sgs-post-grid__title`, not the block root), so prefix 'title' carries the new attrs cleanly via the default {prefix}{Suffix} convention.",
           "attrMap": {
             "css:color": "titleColour",
             "css:color-gradient": "titleColourGradient",
@@ -280,7 +280,7 @@
             "layout"
           ],
           "prefix": "excerpt",
-          "_note": "css:color resolves via the default convention (excerptColour). excerptLength is a content-length control, not a style member. states.hover.attrMap added 2026-09-04 (D956) -- see the shared note on 'read-more' below. excerptColourGradient (778879732 rollout, Phase 3) is the text-colour gradient sibling, emitted as a direct decl in render.php.",
+          "_note": "css:color resolves via the default convention (excerptColour). excerptLength is a content-length control, not a style member. states.hover.attrMap added 2026-09-04 -- see the shared note on 'read-more' below. excerptColourGradient (778879732 rollout, Phase 3) is the text-colour gradient sibling, emitted as a direct decl in render.php.",
           "attrMap": {
             "css:color": "excerptColour",
             "css:color-gradient": "excerptColourGradient",
@@ -305,7 +305,7 @@
             "layout"
           ],
           "prefix": "meta",
-          "_note": "css:color resolves via the default convention (metaColour). states.hover.attrMap added 2026-09-04 (D956) -- see the shared note on 'read-more' below. metaColourGradient (778879732 rollout, Phase 3) is the text-colour gradient sibling, emitted as a direct decl in render.php.",
+          "_note": "css:color resolves via the default convention (metaColour). states.hover.attrMap added 2026-09-04 -- see the shared note on 'read-more' below. metaColourGradient (778879732 rollout, Phase 3) is the text-colour gradient sibling, emitted as a direct decl in render.php.",
           "attrMap": {
             "css:color": "metaColour",
             "css:color-gradient": "metaColourGradient",
@@ -362,7 +362,7 @@
             "layout"
           ],
           "prefix": "readMore",
-          "_note": "css:color resolves via the default convention (readMoreColour). readMoreText is content, not style. states.hover.attrMap added 2026-09-04 (D956): textColourHover is ONE attribute that paints FOUR descendant elements (title link/excerpt/meta/read-more) simultaneously on the CARD's hover -- render.php's own comment calls this an 'ancestor-hover shape' (the card receives :hover/:focus-within; each descendant already carries its own resting colour, so the rule targets them individually via sgs_hover_state_rules()'s $suffix param). It previously resolved css_element=NULL/derived_selector=NULL (an undeclared sub-element paint, F6 Check #8) because the manifest's attrMap model has no established one-attr-many-elements shape -- declared here on all 4 real target elements' states.hover, since that is what genuinely happens, not a workaround. No other block in this codebase currently needs this shape (checked); if a second one appears, consider whether the manifest schema itself should grow a first-class 'targets multiple elements' declaration rather than repeating this pattern by hand a third time. readMoreColourGradient (778879732 rollout, Phase 3) is the text-colour gradient sibling, emitted as a direct decl in render.php.",
+          "_note": "css:color resolves via the default convention (readMoreColour). readMoreText is content, not style. states.hover.attrMap added 2026-09-04: textColourHover is ONE attribute that paints FOUR descendant elements (title link/excerpt/meta/read-more) simultaneously on the CARD's hover -- render.php's own comment calls this an 'ancestor-hover shape' (the card receives :hover/:focus-within; each descendant already carries its own resting colour, so the rule targets them individually via sgs_hover_state_rules()'s $suffix param). It previously resolved css_element=NULL/derived_selector=NULL (an undeclared sub-element paint, F6 Check #8) because the manifest's attrMap model has no established one-attr-many-elements shape -- declared here on all 4 real target elements' states.hover, since that is what genuinely happens, not a workaround. No other block in this codebase currently needs this shape (checked); if a second one appears, consider whether the manifest schema itself should grow a first-class 'targets multiple elements' declaration rather than repeating this pattern by hand a third time. readMoreColourGradient (778879732 rollout, Phase 3) is the text-colour gradient sibling, emitted as a direct decl in render.php.",
           "attrMap": {
             "css:color": "readMoreColour",
             "css:color-gradient": "readMoreColourGradient",
@@ -791,7 +791,7 @@
     "categoryBadgeBgColourGradient": {
       "type": "string",
       "default": "",
-      "description": "CSS gradient string painting the category badge background with a masked gradient instead of a flat colour (D636 gradient rollout). Non-empty wins over categoryBadgeBgColour."
+      "description": "CSS gradient string painting the category badge background with a masked gradient instead of a flat colour (gradient rollout). Non-empty wins over categoryBadgeBgColour."
     },
     "categoryBadgeBgColourHover": {
       "type": "string",
@@ -826,7 +826,7 @@
     "textColourHoverGradient": {
       "type": "string",
       "default": "",
-      "description": "CSS gradient string painting the card's descendant text (title link/excerpt/meta/read-more) on hover with a masked text-clip gradient instead of a flat colour (D636 text-gradient rollout). Non-empty wins over textColourHover."
+      "description": "CSS gradient string painting the card's descendant text (title link/excerpt/meta/read-more) on hover with a masked text-clip gradient instead of a flat colour (text-gradient rollout). Non-empty wins over textColourHover."
     },
     "borderColourHover": {
     	"type": [
@@ -979,7 +979,7 @@
     		"object"
     	],
     	"default": "",
-    	"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+    	"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (border-gradient rollout). Non-empty wins over borderColour."
     },
     "borderColourHoverGradient": {
     	"type": [

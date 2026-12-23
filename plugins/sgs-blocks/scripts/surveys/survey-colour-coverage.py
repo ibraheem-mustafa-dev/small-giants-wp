@@ -31,7 +31,7 @@ sgs/pricing-table's :checked gap, and sgs/form being the ONE block that
 exposes a focus ring as a setting) are asserted directly in --self-test.
 
 ⛔ ADVISORY-ONLY --check (this is a deliberate, disclosed, temporary state).
-This project's doctrine (D542, the survey/fix/check triad) forbids gating a
+This project's doctrine (the survey/fix/check triad) forbids gating a
 build on a rule the moment it is introduced — a brand-new detector has not
 yet had its false positives triaged against the real tree. `--check` runs
 the full census and PRINTS every finding but always exits 0. PROMOTION

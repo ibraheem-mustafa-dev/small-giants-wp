@@ -1,5 +1,5 @@
 /**
- * The hue helpers behind the narrow-palette warning (D946/1f). Read by the Effects panel.
+ * The hue helpers behind the narrow-palette warning. Read by the Effects panel.
  *
  * @package
  */
@@ -8,7 +8,7 @@
 import { resolveColourToken } from '../../../../components';
 
 /*
- * ── Narrow-hue-palette warning (D946/1f) ────────────────────────────────────
+ * ── Narrow-hue-palette warning ────────────────────────────────────
  * Bean's approved direction: WARN, don't block. Reuses the exact pattern
  * already shipped for this shape of problem — `sgs/site-header`'s
  * `contrastSafe` mechanism (a computed check against the operator's own

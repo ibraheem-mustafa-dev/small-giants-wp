@@ -453,7 +453,7 @@
 				"object"
 			],
 			"default": "",
-			"description": "CSS gradient string painting the border with a masked ::before ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour at render time."
+			"description": "CSS gradient string painting the border with a masked ::before ring instead of a flat colour (border-gradient rollout). Non-empty wins over borderColour at render time."
 		},
 		"borderColourHoverGradient": {
 			"type": [

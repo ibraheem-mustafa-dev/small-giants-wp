@@ -1,6 +1,6 @@
 """check_css_property_reseed.py — Check #8: css_property/css_layer reseed-survival.
 
-Spec ref: Spec 31 FR-31-5.2/5.3 (D281) — the declarative CSS-property column.
+Spec ref: Spec 31 FR-31-5.2/5.3 — the declarative CSS-property column.
 
 The `block_attributes.css_property` / `css_layer` / `css_element` / `css_state` /
 `css_tier` columns are DERIVED — /sgs-update rebuilds block_attributes every run, then
@@ -98,7 +98,7 @@ if not hasattr(_seeder_mod, "_load_css_property_classifications"):
     )
 _load_css_property_classifications = _seeder_mod._load_css_property_classifications
 
-# Third reseed-durable channel — the fx:* namespace (D432 integration,
+# Third reseed-durable channel — the fx:* namespace (integration,
 # 2026-08-01). `_collect_fx_attr_namespace_overrides` is layer 2.5 of
 # `_apply_attr_classification_overrides` in sgs-update-v2.py: it derives
 # {(slug, attr): {"css_property": "fx:..."}} for every EXISTING
@@ -241,7 +241,7 @@ def run(conn: sqlite3.Connection) -> list[Violation]:
                 key=css_property_reseed_key(slug, attr, "mismatch"),
             ))
 
-    # A2. fx:* namespace VALUE-correctness (D432 integration, 2026-08-01). Check A
+    # A2. fx:* namespace VALUE-correctness (integration, 2026-08-01). Check A
     # above only verifies entries hand-declared in ATTR_CLASSIFICATION_OVERRIDES; the
     # fx:* namespace is DB-driven (computed from which block_attributes rows already
     # declare an fx:* attr_name), so it needs its own pass — otherwise a bare-UPDATE

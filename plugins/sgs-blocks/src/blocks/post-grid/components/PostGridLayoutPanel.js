@@ -38,9 +38,9 @@ export default function PostGridLayoutPanel( {
 						  attrMap of `{desktop:'columns',
 						  tablet:'columnsTablet', mobile:'columnsMobile'}`.
 						  Those siblings are no longer declared by block.json
-						  (D338 silent-discard), and a raw number written to
+						  (silent-discard), and a raw number written to
 						  `columns` itself coerces the object-typed attr to
-						  its default, dropping the whole setting (D563 bug
+						  its default, dropping the whole setting (bug
 						  class).
 					*/ }
 			<ResponsiveOverride

@@ -1,10 +1,9 @@
 /**
  * Tier G effect — GSAP Flip layout transition for WooCommerce Product
  * Collection re-filtering. Spec 38 FR-38-12, redirected 2026-08-20 from the
- * dead `sgs/filter-search` ↔ `sgs/card-grid` pairing (D426) to WooCommerce's
+ * dead `sgs/filter-search` ↔ `sgs/card-grid` pairing to WooCommerce's
  * native Product Collection block.
  *
- * Design gate: `.claude/plans/2026-08-20-flip-woocommerce-product-collection-design-gate.md`.
  *
  * WHY A MUTATIONOBSERVER, NOT WOOCOMMERCE'S INTERACTIVITY API ROUTER
  * Product Collection re-filters via the WordPress Interactivity API's

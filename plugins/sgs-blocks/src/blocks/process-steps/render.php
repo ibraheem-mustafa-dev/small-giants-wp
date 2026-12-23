@@ -264,7 +264,7 @@ if ( $hover_decls ) {
 }
 
 // --- Wrapper TEXT colour (flat-or-gradient, base + hover) — block-private
-// replacement for the retired native supports.color.text/gradients (D744
+// replacement for the retired native supports.color.text/gradients (an earlier change
 // pattern, mirrors sgs/info-box's `box` element). Both states land on the
 // SAME root selector as the background paint below, which is why that
 // background is moved onto a `::after` layer rather than painting the root
@@ -409,7 +409,7 @@ $title_scope = $root_sel . ' .sgs-process-steps__title';
 $desc_scope  = $root_sel . ' .sgs-process-steps__description';
 
 // Per-element typography — shared TypographyControls/sgs_typography_css_rule()
-// mechanism (D971/D972 full-replacement track), one call per prefix
+// mechanism (full-replacement track), one call per prefix
 // (icon, number, title, description), each matching that element's own
 // attrMap prefix. Only set properties are emitted; unset, style.css's own
 // `:where()` defaults paint. Every selector is a descendant of the uid-scoped
@@ -708,7 +708,7 @@ if ( '' !== $number_background_hover && 'list' !== $layout ) {
 
 // Hover number colour — same ancestor-hover shape as numberBackgroundHover
 // above (hovering the STEP repaints the badge's descendant number colour).
-// Flat-or-gradient (D636 "text" builder, known-precedent registry row 2) —
+// Flat-or-gradient ("text" builder, known-precedent registry row 2) —
 // sgs_resolve_text_colour_or_gradient() picks numberColourHoverGradient when
 // set + valid, leaving the flat numberColourHover value untouched.
 // sgs_text_colour_decl() emits a plain `color:` declaration for a flat
@@ -740,7 +740,7 @@ if ( '' !== $number_colour_hover_decl ) {
 	);
 }
 
-// D636 — sibling gradient attribute wins when set+valid (text-colour gradient
+// sibling gradient attribute wins when set+valid (text-colour gradient
 // rollout, mirrors sgs/counter's numberColour/labelColour pattern).
 $title_colour_effective = sgs_resolve_text_colour_or_gradient( $title_colour, $title_colour_gradient );
 if ( '' !== $title_colour_effective ) {

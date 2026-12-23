@@ -1,5 +1,5 @@
 /**
- * The `--local` fixture's regression block for defects the first live run proved (reports/2026-10-17-focus-system/after).
+ * The `--local` fixture's regression block for defects the first live run proved.
  * Each block builds its markup from the REAL stylesheet rules (read from the repository, never copied), so a regression in
  * the block's own CSS fails here:
  *

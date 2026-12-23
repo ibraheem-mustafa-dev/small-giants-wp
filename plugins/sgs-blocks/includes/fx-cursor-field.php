@@ -57,7 +57,7 @@ require_once __DIR__ . '/helpers-hover-state.php';
  * rather than passed through (Spec 38 §11.3 / Rule 4) — passing it through
  * would put an attribute in the markup that no CSS rule matches, producing an
  * effect that is configured, enqueued, and invisible. That is exactly the
- * class of silent failure that let morph ship broken for months (D452).
+ * class of silent failure that let morph ship broken for months.
  *
  * Keep in step with the field-type rules in `assets/css/fx-cursor-field.css`.
  *
@@ -388,7 +388,7 @@ function sgs_apply_fx_cursor_field( string $block_content ): string {
 	// 0-100 and dropped when absent, so JS falls back to its own default.
 	// ⚠ Renamed from "trail" 2026-08-24: this is a lerp follower and produces
 	// NO fading tail. It was named for an effect it does not have, which is the
-	// same defect class as D767's dead "Field size" control. A real trail is
+	// same defect class as an earlier change's dead "Field size" control. A real trail is
 	// the particle engine's job.
 	$trail = $processor->get_attribute( 'data-sgs-fx-field-trail' );
 	if ( null !== $trail && '' !== $trail ) {

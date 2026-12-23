@@ -455,7 +455,7 @@ export function reachesElement( cite, issue, ctx ) {
 		// FAILS OPEN, deliberately and visibly, for a citation neither measured nor readable from the source: it is
 		// accepted so the row is not called a framework gap on an unassessed claim. `reachabilityVerified` records
 		// that it was not tested. A source string search cannot name an emission written by a class method or a
-		// render.php, which is why measured verdicts come first (CANVAS-SETTABLE-CONFIRMATION.md).
+		// render.php, which is why measured verdicts come first.
 		return true;
 	}
 	const own = ctx.nodeFor( r.ref )?.name || '';

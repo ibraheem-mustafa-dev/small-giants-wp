@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """check-shader-sources.py — structural gate for Tier W `*.frag.js` shader sources.
 
-Spec ref: .claude/specs/38-SGS-MOTION-SYSTEM.md §1.2b (D479 "rendering substrate" tier)
-+ D555 (Tier W surface-treatment build).
+Spec ref: .claude/specs/38-SGS-MOTION-SYSTEM.md §1.2b ("rendering substrate" tier)
+ (Tier W surface-treatment build).
 
 THE DEFECT THIS EXISTS TO CATCH (a real one, this session)
 ----------------------------------------------------------------------------------------
@@ -75,7 +75,7 @@ _SHADER_GLOB_ROOT = _PLUGIN_ROOT / "src" / "shared" / "effects"
 _SHADER_GLOB_PATTERN = "**/*.frag.js"
 
 # Anti-vacuity floor for the file-discovery glob itself — see the "Anti-vacuity" finding
-# type below. There are 3 shaders as of D555 (grain/halftone/duotone); a floor of 1 is
+# type below. There are 3 shaders now (grain/halftone/duotone); a floor of 1 is
 # enough to prove the glob is not silently matching nothing while staying honest about
 # the roster being DB/directory-derived, never hardcoded here.
 _MIN_SHADER_FILES = 1

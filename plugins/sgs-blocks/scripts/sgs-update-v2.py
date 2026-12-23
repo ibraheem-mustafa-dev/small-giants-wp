@@ -130,7 +130,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 # BUMP THIS ON EVERY WP UPGRADE. Stage 2 writes schema_metadata.wp_version_indexed
 # from --wp-version, which DEFAULTS to this constant, so a stale value here is
 # silently RE-ASSERTED as correct on every full /sgs-update run - it does not
-# merely go stale once. Measured 2026-08-24 (D765): this said "7.0" while the
+# merely go stale once. Measured 2026-08-24: this said "7.0" while the
 # canary had been on 7.1 since 2026-08-20 (`wp core version` = 7.1, verified
 # over SSH, not read from a doc). stage_8_drift_gate DOES detect the mismatch
 # and only print()s it; its own TODO to wire that into a deploy hook is still
@@ -140,7 +140,7 @@ WP_VERSION_DEFAULT = "7.1"
 # Files excluded from indexed_files scan
 EXCLUDED_DIRS = {"node_modules", "build", "vendor", ".git", "__pycache__"}
 
-# --- Declarative block capabilities (D525, 2026-08-08) -----------------------
+# --- Declarative block capabilities (2026-08-08) -----------------------
 # `supports.sgs.<key>: true` in a block's own block.json → a block_capabilities
 # row (slug, <capability>). Absent or false → the row is DELETED. Idempotent, and
 # NOT a slug list: adding a capability costs one entry here plus a block.json key,
@@ -166,7 +166,7 @@ _DECLARATIVE_CAPABILITIES = {
 }
 
 # The FUNCTIONAL capability namespace — the 3 lift flags plus the 2
-# declarative facts above. A discovery keyword must never enter this set (D528): a
+# declarative facts above. A discovery keyword must never enter this set: a
 # block would gain a functional capability by using the word as a search term.
 _FUNCTIONAL_CAPABILITY_NAMES = frozenset(
     {"scalar-content-lift", "scalar-styling-lift", "array-content-lift"}
@@ -175,7 +175,7 @@ _FUNCTIONAL_CAPABILITY_NAMES = frozenset(
 
 # Capability names with NO in-repo writer and NO live reader, seeded historically by
 # the former populate-db.py's CAPABILITY_RULES. Their only consumer — the capability-aware
-# tiebreaker — was RETIRED at D278, and every live `capabilities_for()` call site
+# tiebreaker — was RETIRED, and every live `capabilities_for()` call site
 # reads only the three lift flags (measured 2026-08-08). Pruned on every Stage 1 so
 # the table means exactly one thing: capabilities a block DECLARES about itself.
 # ⚠ Removing a name from this set does NOT resurrect it — there is no writer.
@@ -236,7 +236,7 @@ def _table_count(db_path: Path) -> int:
 def bootstrap_rebuild(db_path: Path = None) -> None:
     """Create the schema and replay migrations before the seeding stages run.
 
-    Phase 0 (D464). The knowledge base could not be rebuilt: its foundational
+    Phase 0. The knowledge base could not be rebuilt: its foundational
     tables have no ``CREATE TABLE`` anywhere in production code, so a seeder
     pointed at an empty file died on `no such table: blocks`. This applies the
     committed DDL, then replays the tracked migrations, then hands over to the
@@ -575,7 +575,7 @@ def _canonical_attr_type(raw) -> str:
     return raw
 
 
-# --- is_responsive ground truth (D968) ---
+# --- is_responsive ground truth ---
 #
 # `block_attributes.is_responsive` answers "can this attribute's value differ
 # per device?" Five shapes, in detection order:
@@ -622,16 +622,16 @@ def _canonical_attr_type(raw) -> str:
 # that declares it gets the wrapper's evidence. That gate is NARROWER than
 # actual wrapper routing (~40 blocks reference `SGS_Container_Wrapper`, only
 # 20 declare `containerKind`) — currently outcome-neutral (verified against
-# the corpus, not assumed; see D968).
+# the corpus, not assumed).
 #
-# Full round-by-round evidence + review history: D968 in decisions.md.
+# Full round-by-round evidence + review history: an earlier change.
 _CONTAINER_WRAPPER_PHP_PATH = (
     Path(__file__).resolve().parent.parent / "includes" / "class-sgs-container-wrapper.php"
 )
 
 # Box/record/asset primitives moved to the shared object_attr_shape module
 # (2026-09-10) — used by BOTH this seeder (is_responsive + tier_shape) and
-# check_flat_tier_regression.py's D554 gate. See that module's docstring for
+# check_flat_tier_regression.py's gate. See that module's docstring for
 # the full 5-shape doctrine. Imported below as the same private names this
 # file already used, so every call site is unchanged.
 
@@ -640,7 +640,7 @@ _CONTAINER_WRAPPER_PHP_PATH = (
 _WRAPPER_TIER_OBJECT_ATTRS = _tier_object_attrs_from_php(_CONTAINER_WRAPPER_PHP_PATH)
 
 # Per-block includes/*.php evidence (2026-09-28) — ADDITIVE to the wrapper
-# mechanism above, same doctrine (D968: evidence only ever turns a
+# mechanism above, same doctrine (evidence only ever turns a
 # name-doctrine-0 into a correct 1, never suppresses). `_render_tier_attrs`
 # below has always scanned ONLY a block's own render.php for Shape 2/3
 # tier-object evidence, but the project's own 300-line PHP rule
@@ -909,7 +909,7 @@ def _compute_is_responsive(
         return 1
     # Mechanism 2 — delegates to the shared 5-shape classifier
     # (object_attr_shape.classify_object_attr_shape, moved out 2026-09-10 —
-    # same decision tree, D968, now shared with block_attributes.tier_shape).
+    # same decision tree, now shared with block_attributes.tier_shape).
     # Gated on attr_type == 'object' inside the classifier itself, so a
     # 'number'/'string' attr of the same name on an unrelated block (e.g.
     # core/gallery's scalar `columns`) never reaches evidence/box/record/
@@ -1134,7 +1134,7 @@ def _index_sgs_block_files(
     new_selectors = 0
     _live_slugs: set[str] = set()
 
-    # --- Canonical core→SGS replacement record (D270, 2026-07-04) ---
+    # --- Canonical core→SGS replacement record (2026-07-04) ---
     # `replaces` no longer lives in individual block.json; the single
     # version-controlled source is scripts/data/block-replacements.json
     # (keyed sgs_slug → [core_slugs]). The DB copy (blocks.replaces) is derived
@@ -1147,7 +1147,7 @@ def _index_sgs_block_files(
     except (OSError, ValueError):
         replacements_record = {}
 
-    # --- Ensure variant-detection schema (FR-31-20 D133) ---
+    # --- Ensure variant-detection schema (FR-31-20) ---
     # Idempotent, so an update run can populate blocks.variant_attr +
     # variant_slots on its own. Guarded ALTER +
     # CREATE IF NOT EXISTS — safe on every run.
@@ -1182,7 +1182,7 @@ def _index_sgs_block_files(
     # 0 rows, no callers. Live mechanism is the sibling `array_item_schema`.
     # Archived reversibly to scripts/data/retired/array_item_fields.json.gz.
 
-    # Idempotent column-add for block_capabilities.kind (D528; mirrors the
+    # Idempotent column-add for block_capabilities.kind (mirrors the
     # block_attributes column-add pattern). Existing rows default to 'functional',
     # so the change is backwards-compatible: the out-of-repo discovery readers
     # (`mcp/server.py`) do a bare `SELECT capability` and keep working unchanged,
@@ -1270,7 +1270,7 @@ def _index_sgs_block_files(
         )
         # `replaces` is sourced from the canonical record (block-replacements.json,
         # loaded above), NOT block.json — the mapping lives in ONE version-controlled
-        # place (D270, 2026-07-04). A record entry is a list of core slugs (many-core
+        # place (2026-07-04). A record entry is a list of core slugs (many-core
         # →one-sgs, e.g. sgs/media replaces image+video). Normalise to the comma-
         # separated string Stage 5 + _blocks_replaces_reverse split on. Absent → None.
         _raw_replaces = replacements_record.get(slug)
@@ -1439,7 +1439,7 @@ def _index_sgs_block_files(
                 (computed_tier, slug),
             )
 
-        # --- Variant-detection population (FR-31-20 D133) ---
+        # --- Variant-detection population (FR-31-20) ---
         # blocks.variant_attr ← supports.sgs.variantAttr; variant_slots ← each
         # variant's DISCRIMINATING slots (set-difference vs sibling variants)
         # from supports.sgs.variants. So a block's variant is detected
@@ -1597,14 +1597,14 @@ def _index_sgs_block_files(
                 (slug,),
             )
 
-        # --- DISCOVERY keywords (D528, 2026-08-08) ---
+        # --- DISCOVERY keywords (2026-08-08) ---
         # A block's OWN `keywords` array in block.json, written as
         # kind='discovery' rows so the block-discovery tooling can score against
-        # them. This REPLACES the 36 semantic capability tags D525 pruned.
+        # them. This REPLACES the 36 semantic capability tags pruned.
         #
-        # WHY THE EXISTING FIELD, not a new one. D525 removed 36 hand-seeded tags
+        # WHY THE EXISTING FIELD, not a new one. An earlier change removed 36 hand-seeded tags
         # on the finding that nothing in the pipeline read them — but a QC council
-        # (D527) proved two live readers DO exist outside the pipeline:
+        # proved two live readers DO exist outside the pipeline:
         # `mcp/server.py`'s `search_blocks()` and `match()` score blocks by keyword
         # overlap over the whole table, and CLAUDE.md tells sessions to use them.
         # The pruning degraded them. Measured before choosing a fix: every one of
@@ -1613,7 +1613,7 @@ def _index_sgs_block_files(
         # blocks carrying NONE. The existing field is ~9x richer, 100% covered,
         # and — being what powers the block inserter's search — is CLIENT-FACING,
         # so it cannot silently rot the way a hand-seeded dict did. No new
-        # authoring burden, and a live in-repo writer: the failure D525 fixed
+        # authoring burden, and a live in-repo writer: the failure an earlier change fixed
         # cannot recur here.
         #
         # ⛔ kind='discovery' is NOT optional. a block can declare
@@ -1640,7 +1640,7 @@ def _index_sgs_block_files(
                 (slug, _k),
             )
 
-        # --- DECLARATIVE capabilities (D525, 2026-08-08) ---
+        # --- DECLARATIVE capabilities (2026-08-08) ---
         # Same presence/absence contract as the three lift flags above, but
         # table-driven so a new one costs a row here plus a block.json key —
         # never a hardcoded slug list.
@@ -1650,7 +1650,7 @@ def _index_sgs_block_files(
         # lift code. The other ~36 semantic tags ('carousel', 'grid-layout',
         # 'logo-strip', 'icon-text' …) have NO writer in this repo (they were seeded by
         # the former populate-db.py's hardcoded CAPABILITY_RULES dict) AND no live reader, since the capability-aware tiebreaker that consumed them
-        # was retired at D278. Measured 2026-08-08: every live `capabilities_for()`
+        # was retired. Measured 2026-08-08: every live `capabilities_for()`
         # call site reads only the three lift flags. They were fossils, and building
         # `isCollectionKind()` on 'carousel'/'grid-layout'/'logo-strip' (as first
         # proposed) would have built a new rule on three dead values.
@@ -1677,7 +1677,7 @@ def _index_sgs_block_files(
         # The DB-recognition array field-lift reads a block's item field NAMES from
         # here — the block's own data model (attributes.<attr>.items.properties) —
         # and derives each field's slot/role from the DB (Spec 31 §3.B4 / FR-31-2.5). This REPLACES the retired
-        # hand-declared arrayItemSchema → array_item_fields mechanism (D248): prune
+        # hand-declared arrayItemSchema → array_item_fields mechanism: prune
         # its stale rows so they can't mis-drive a lift, then seed the field names.
         c.execute(
             """CREATE TABLE IF NOT EXISTS array_item_schema (
@@ -1888,14 +1888,14 @@ def _index_sgs_block_files(
         )
     pruned_selectors = len(_stale_selector_slugs)
 
-    # --- Prune fossil capabilities (D525, 2026-08-08) ---
+    # --- Prune fossil capabilities (2026-08-08) ---
     # See _FOSSIL_CAPABILITIES: writer-less, reader-less rows left behind by
     # the former populate-db.py's hardcoded CAPABILITY_RULES. Pruning here on every
     # run keeps the table's meaning STABLE: any fossil name that reappears is
     # removed by the next /sgs-update instead of a future rule scoping against it.
     pruned_fossil_caps = 0
     if not dry_run:
-        # ⛔ kind='functional' is LOAD-BEARING here too (D528). Eleven fossil NAMES
+        # ⛔ kind='functional' is LOAD-BEARING here too. Eleven fossil NAMES
         # are also legitimate block.json keywords — `carousel` (4 blocks),
         # `navigation` (7), `cta` (5), `faq` (3), `rating`, `pricing`, `steps`,
         # `alert`, `countdown`, `decorative`, `expandable`. Unscoped, this prune
@@ -2187,7 +2187,7 @@ def _collect_component_scan() -> list[str]:
 
 
 def _run_component_adoption_seed(conn) -> None:
-    """Run seed-component-adoption.py as a Stage 1 tail step (2026-08-24, D763).
+    """Run seed-component-adoption.py as a Stage 1 tail step (2026-08-24).
 
     Rebuilds `components` as the unification ADOPTION LEDGER — every shared
     editor component, util, PHP render helper, render_block injector and the
@@ -2218,14 +2218,14 @@ def _run_component_adoption_seed(conn) -> None:
 
 
 def _run_motion_fx_registry_seed(conn: sqlite3.Connection) -> None:
-    """Run seed-motion-fx-registry.py as a Stage 1 tail step (D432, 2026-08-01).
+    """Run seed-motion-fx-registry.py as a Stage 1 tail step (2026-08-01).
 
     Bean's instruction: "the motion seeding needs to be worked into the
     sgs-update pipeline and not be some independent competing script that
     gets forgotten about or we end up losing our motion/FX data." Before this
     change the ONLY place seed-motion-fx-registry.py ran was npm's
     prebuild/prestart (`run-motion-fx-generators.js`) — a build-time hook, not
-    part of `/sgs-update` at all. That gap is exactly how D432 happened: a
+    part of `/sgs-update` at all. That gap is exactly how happened: a
     /sgs-update run (for an unrelated nav-menu box_family fix) created new
     block_attributes rows, and nothing about /sgs-update itself knew the
     motion-fx data needed reconciling — it only arrived later, at the next
@@ -3219,8 +3219,7 @@ def _apply_attr_classification_overrides(
     # owned exclusively by these two reseed-durable channels), so a row whose element/
     # tier legitimately stops being claimed this run keeps its STALE prior value
     # forever under the additive-per-field UPDATE below. Proven via a live read-only
-    # diagnostic against the current DB (no reseed executed — see
-    # `.claude/reports/...` / this session's diagnostic script): 5 css_element rows
+    # diagnostic against the current DB (no reseed executed): 5 css_element rows
     # (sgs/card-grid.transitionDuration/transitionEasing, sgs/google-reviews.
     # starColour, sgs/post-grid.shadowHover/imageZoomHover) and 1 css_tier row
     # are non-NULL in the DB today but absent from `combined` this
@@ -4010,7 +4009,7 @@ def stage_1_sgs_codebase_scan(conn: sqlite3.Connection, dry_run: bool = False) -
         _timed(timings, "motion fields seed", _run_motion_fields_seed, conn)
 
         # --- Stage 1 tail: rebuild the `components` unification adoption ledger
-        #     (D763, 2026-08-24). Runs last because it shells out to the Node
+        #     (2026-08-24). Runs last because it shells out to the Node
         #     scanner, which reads block.json/edit.js/render.php off DISK rather
         #     than through this connection — nothing above it needs its output. ---
         _timed(timings, "component adoption", _run_component_adoption_seed, conn)
@@ -4100,7 +4099,7 @@ def stage_1_sgs_codebase_scan(conn: sqlite3.Connection, dry_run: bool = False) -
 # Stage 2 — Core/Gutenberg cache refresh
 # Decision 30 — 10 canonical upstream sources.
 #
-# Architecture-staging Phase 1 close-out (decisions.md D56) retired the Mode A
+# Architecture-staging Phase 1 close-out retired the Mode A
 # (cached-source-DB read) path along with the standalone source DB files. Stage
 # 2 scrapes the 10 canonical sources live, and skips the scrape when the last
 # full refresh is under 24 hours old for the same WordPress version;
@@ -5108,7 +5107,7 @@ def stage_2_core_gutenberg_cache_refresh(
 ) -> dict:
     """Stage 2 — live-scrape 10 canonical upstream sources (Decision 30).
 
-    Architecture-staging Phase 1 close-out (decisions.md D56) retired the
+    Architecture-staging Phase 1 close-out retired the
     Mode A / Mode B distinction along with the standalone source DB caches.
     Every `/sgs-update` invocation now hits the canonical sources directly:
 
@@ -6651,7 +6650,7 @@ def stage_10_container_roster_report(dry_run: bool = False) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Stage 11 — Motion-fx artefact regeneration (D432 follow-up, 2026-08-01)
+# Stage 11 — Motion-fx artefact regeneration (follow-up, 2026-08-01)
 # PORTED FROM: plugins/sgs-blocks/scripts/generate-fx-effects-php.py +
 #              plugins/sgs-blocks/scripts/generate-fx-qualifying-blocks.py
 # Strategy: delegates to both existing scripts via subprocess.run() — same
@@ -6664,10 +6663,10 @@ def stage_11_motion_fx_artefact_regen(dry_run: bool = False) -> dict:
     """Regenerate the Spec 38 motion-fx shipped artefacts from fx_effects (DB)
     plus block.json/edit.js/style.css (files).
 
-    Bean's instruction (2026-08-01, the follow-up to D432): "the sgs-update
+    Bean's instruction (2026-08-01, the follow-up to): "the sgs-update
     motion layer should also update the data into the artefacts for use in the
     actual websites... centralising data in the DB is pointless if the files
-    the live websites actually load can silently fall behind it." D432 itself
+    the live websites actually load can silently fall behind it." itself
     (commit 075baa9b) deferred this half: the DB-authoring-source -> shipped-PHP/JSON regeneration step
     (`generated-fx-effects.php`, `generated-fx-effect-meta.json`,
     `generated-fx-qualifying-blocks.php`, `generated-fx-qualifying-blocks.json`
@@ -6685,7 +6684,7 @@ def stage_11_motion_fx_artefact_regen(dry_run: bool = False) -> dict:
     `run-motion-fx-generators.js` — unchanged by this task — so there remains
     exactly ONE writer per artefact (this stage) and exactly one verifier
     (the build gate), never two writers racing the same file (the same class
-    of bug D432 fixed for the DB column, now closed for the files it feeds).
+    of bug an earlier change fixed for the DB column, now closed for the files it feeds).
 
     ORDERING (why Stage 11, last): `generate-fx-qualifying-blocks.py` reads
     block.json/edit.js/style.css directly, never the DB, for block-provision
@@ -6812,8 +6811,7 @@ def stage_12_run_audit_scanners(dry_run: bool = False, self_test: bool = False) 
       3. Collect findings and print summary
       4. Continue pipeline (never fail, even on findings)
 
-    Scanners included (26 total, 2026-08-03 evidence-based wiring — see
-    `.claude/reports/2026-08-03-stage13-scanner-classification.md` for the
+    Scanners included (26 total, 2026-08-03 evidence-based wiring; see the history of this function for the
     per-scanner classification table with evidence. Every scanner below was
     RUN, not just read, to confirm it produces real output on source/DB
     state alone, with no `build/` or live-site dependency):
@@ -7705,14 +7703,14 @@ def _build_stage_dispatch(conn: sqlite3.Connection, args: argparse.Namespace) ->
     """Build {stage_num: lambda} mapping; each lambda runs the right stage function.
 
     Renumbered 2026-08-10: the retired handbook-refresh stage (formerly Stage 3,
-    merged into Stage 2 at decisions.md D56) was removed from the pipeline
+    merged into Stage 2) was removed from the pipeline
     entirely rather than kept as a skipped slot. Stages 3-13 below are what
     used to be numbered 4-14 — muscle memory for the old numbers should treat
     every stage from 3 onward as "one less than it used to be".
 
     Stage 9 is the prune-orphans stage (controlled by --prune-mode).
     Stage 10 is the container-bearing roster report (report-only).
-    Stage 11 is the motion-fx artefact regeneration (D432 follow-up, 2026-08-01).
+    Stage 11 is the motion-fx artefact regeneration (follow-up, 2026-08-01).
     Stage 12 is the audit scanners (DB/roster-keyed, report-only).
     Stage 13 is the database-to-CSV export (final stage, idempotent).
     Stage 14 is the block identification facts (runs before 13 in a full run: FULL_RUN_ORDER).
@@ -7870,7 +7868,7 @@ def main() -> None:
             "Bootstrap an EMPTY/absent database before seeding: apply "
             "dbschema/schema.sql, replay tracked migrations, then run the "
             "normal stages. Refuses a populated DB (delete it first). "
-            "Phase 0 / D464."
+            "Phase 0."
         ),
     )
     parser.add_argument(

@@ -4,7 +4,6 @@ check-box-family-guard.py
 
 STRUCTURAL GUARD — box-object interface contract (2026-07-09 plan §6).
 
-Spec: `.claude/plans/2026-07-09-box-object-interface-contract.md` §3/§6.
 
 Binding rule (§3): "an attr is a merge/migration TARGET only if it (or the
 flat attr it replaces) carries a `box_family` [DB column]. ... The migration

@@ -1,5 +1,5 @@
 /**
- * SGS Tier W — halftone (dot-screen) fragment shader (Spec 38 §1.2b, D479).
+ * SGS Tier W — halftone (dot-screen) fragment shader (Spec 38 §1.2b).
  *
  * Single-pass, per-pixel: `v_uv` is rotated by `uAngle` and tiled by
  * `uScale` to lay out a dot-screen grid, then each pixel's distance from its

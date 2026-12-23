@@ -24,7 +24,7 @@
  * because both spellings look identical at the call site. Verifying the name against the
  * block's declared attributes is what makes "mechanical" a fact rather than a hope.
  *
- * ⭐ WRITTEN AS A RE-RUNNABLE TOOL, NOT A ONE-OFF SWEEP (D542): if an item touches more
+ * ⭐ WRITTEN AS A RE-RUNNABLE TOOL, NOT A ONE-OFF SWEEP: if an item touches more
  * than ~3 blocks the deliverable is the detector. It also has to survive the NEXT mount
  * someone adds — a one-off script leaves the 23rd call site to be hand-wired again,
  * which is the exact treadmill this migration exists to end.

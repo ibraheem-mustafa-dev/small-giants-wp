@@ -21,7 +21,7 @@
  * container wrapper (prepended tag) + custom-css residual (appended tag) are both
  * caught without touching either file.
  *
- * D303 residual precedence (Spec 32 FR-32-13): custom-css.php APPENDS its
+ * residual precedence (Spec 32 FR-32-13): custom-css.php APPENDS its
  * `sgsCustomCss` residual `<style>` after the block's own output (priority 10).
  * This filter runs LATER (priority 99), so for each block the tags appear in
  * document order [block-own … residual] and are buffered in that order —
@@ -80,7 +80,7 @@ function sgs_is_frontend_render(): bool {
 
 /**
  * Register a finished scoped-CSS string into the per-request buffer. Deduped by
- * content hash; insertion order preserved for D303 residual precedence.
+ * content hash; insertion order preserved for an earlier change residual precedence.
  *
  * @param string $css Already-sanitised CSS text (no `<style>` wrapper).
  * @return void
@@ -246,7 +246,7 @@ function sgs_css_place( string $html ): string {
 	if ( empty( $GLOBALS['sgs_collected_css'] ) ) {
 		return $html;
 	}
-	// Insertion order = document order (D303 residual-last per block). Do NOT sort. Every hover rule leaves under the
+	// Insertion order = document order (residual-last per block). Do NOT sort. Every hover rule leaves under the
 	// hover-on-touch contract (helpers-hover-state.php::sgs_touch_hover_css), whichever emitter printed it.
 	$css = \sgs_touch_hover_css( \wp_strip_all_tags( \implode( '', $GLOBALS['sgs_collected_css'] ) ) );
 	if ( '' === \trim( $css ) ) {

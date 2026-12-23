@@ -1,13 +1,13 @@
 /**
- * SGS motion — generative background WebGL renderer (Spec 38; D874 technique
- * spec; D880 licence reversal; D882 three-layer mechanism). Tier W, THIRD
+ * SGS motion — generative background WebGL renderer (Spec 38; technique
+ * spec; licence reversal; three-layer mechanism). Tier W, THIRD
  * entry — v1.4, LAYERS 1 + 2 RESTORED AND NUMERICALLY VERIFIED (2026-08-29).
  *
  * ── PROVENANCE — read this before the geometry, and read it accurately ─────
  *
  * The fold mechanism here derives from Stripe's hero reference implementation
  * (studied via `.claude/scratch/stripe-hero-poc/`), under Bean's explicit,
- * twice-confirmed authorisation at D880, which reverses this project's
+ * twice-confirmed authorisation, which reverses this project's
  * "describe the mechanism and reimplement, never copy" rule for this
  * mechanism specifically.
  *
@@ -44,7 +44,7 @@
  * own theme tokens through the OKLCH pipeline), and no reference file ships
  * in the product.
  *
- * ── THE MECHANISM HAS THREE LAYERS (D882) ─────────────────────────────────
+ * ── THE MECHANISM HAS THREE LAYERS ─────────────────────────────────
  *
  * ⛔ This is the single thing most likely to be got wrong again, because it
  * already was: a session reading only `68467.glsl` in isolation found layer 3
@@ -85,7 +85,7 @@
  * real `modelViewMatrix`/`projectionMatrix` out of the running reference rig;
  * `verify-transform.mjs` imports THIS ENGINE'S OWN transform module and
  * checks it reproduces them, with negative controls proving the check can
- * still fail. Run both before trusting any change to layers 1 or 2. D882
+ * still fail. Run both before trusting any change to layers 1 or 2. An earlier change
  * named "the verification is in a scratch Node script, not yet wired into
  * `generative-background.js`" as the outstanding gap; the transform module
  * exists as a separate importable file precisely to close it.
@@ -144,7 +144,7 @@
  * ── OUT OF SCOPE ────────────────────────────────────────────────────────────
  *
  * §7 (the angular-blur post pass) is explicitly excluded — it needs its own
- * design gate (D479 reopening), not an increment here.
+ * design gate (reopening), not an increment here.
  *
  * @package
  */
@@ -328,7 +328,7 @@ function applyOffsetOverride( preset, opts, canvasWidth, canvasHeight ) {
 /*
  * ── Grading + glow-gate + fine-noise defaults — MEASURED FROM THE REFERENCE,
  *    not tuned by eye (corrected 2026-09-03, systematic-debugging root-cause
- *    fix, D926/D927). ─────────────────────────────────────────────────────
+ *    fix). ─────────────────────────────────────────────────────
  *
  * Every constant below was WRONG — this file previously asserted these were
  * "tuned against the live canary rather than transferred from the reference
@@ -336,7 +336,7 @@ function applyOffsetOverride( preset, opts, canvasWidth, canvasHeight ) {
  * (a frustum-scoped constant, genuinely not portable) but was never true of
  * these: they are read directly off `.claude/scratch/stripe-hero-poc/`, the
  * reference rig, and are exactly as portable as the layer-1/2 transform
- * constants D882/D886 already ported the same way.
+ * constants already ported the same way.
  *
  * GRADE_CONTRAST/SATURATION/HUE_SHIFT — the light-theme preset `P` in
  * index.html:221-232 (`colorContrast: 1, colorSaturation: 1,
@@ -518,7 +518,7 @@ float sgsShapingCurve( float x, float n ) {
 void main() {
 	v_uv = a_uv;
 
-	// The reference's literal axis vectors — ported directly, D880.
+	// The reference's literal axis vectors — ported directly.
 	vec3 axisA = vec3( 0.5, 0.0, 0.5 );
 	vec3 axisB = vec3( 0.0, 0.5, 0.5 );
 
@@ -552,7 +552,7 @@ void main() {
 	// axes/angles and so was silently rotating the OPPOSITE way on every
 	// one of the three chained rotations — a real structural bug, not a
 	// style difference, found by comparing directly against the reference
-	// file's own multiplication order (D880 literal-port pass, 2026-08-28).
+	// file's own multiplication order (literal-port pass, 2026-08-28).
 	vec3 folded = displaced * sgsAxisAngle( axisA, angle1 );
 	folded = folded * sgsAxisAngle( axisB, angle2 );
 	folded = folded * sgsAxisAngle( axisA, angle3 );
@@ -568,7 +568,7 @@ void main() {
  * FRAGMENT_SHADER — notes kept here in a stripped JS comment rather than as
  * GLSL comments inside the string below, which ships to the browser
  * byte-for-byte (this file breached its bundle-size budget once these got
- * verbose inline during the D926/D927 investigation).
+ * verbose inline during the investigation).
  *
  * u_silhouetteDebug — DEBUG-ONLY, DEFAULT OFF, never touched by shipped code
  * paths (fx-generative-background.js never sets it, so every real page
@@ -578,7 +578,7 @@ void main() {
  * not wire to any client-facing control.
  *
  * The old §3(b) "legacy periodic-line striation" term, deleted from main()
- * below (D926/D927): hardcoded 425.0 as its line frequency — the
+ * below: hardcoded 425.0 as its line frequency — the
  * reference's DARK-theme preset's lineAmount (index.html:244), not the
  * light theme's (lineAmount: 1, index.html:231) — and the light theme's
  * own real fragment shader (shaders/39798.glsl, read in full) never
@@ -696,7 +696,7 @@ void main() {
 		return;
 	}
 
-	// D946/1a — sample the FULL texel (colour + real coverage alpha, see
+	// sample the FULL texel (colour + real coverage alpha, see
 	// buildFieldImageData()'s Porter-Duff coverage accumulation) and mix
 	// its colour against the client's own ground colour using that alpha,
 	// BEFORE any of the grading/striation pipeline runs. Without this, a
@@ -716,7 +716,7 @@ void main() {
 
 	// §3(a) fine-line striation / glow-gate — matches surfaceColor() in
 	// shaders/39798.glsl (constants: see DEFAULT_STRIATION_* declarations).
-	// D946/1b — LIGHT-GROUND ONLY: the real dark-theme reference
+	// LIGHT-GROUND ONLY: the real dark-theme reference
 	// (shaders/98230.glsl) declares u_glowAmount/u_glowPower/u_glowRamp but
 	// never reads them in main() at all — this whole mechanism (glow-gate,
 	// fine-noise striation, and the camera-facing lift below) has no dark
@@ -725,14 +725,14 @@ void main() {
 	// at a neutral 1.0 so nothing downstream that might read it degrades.
 	// The real dark-theme technique (periodic lines, u_lineAmount around
 	// 425) is deliberately DEFERRED, not forgotten — porting it is new
-	// scope needing its own design gate (see D926/D927: a technique ported
+	// scope needing its own design gate (a technique ported
 	// from the wrong preset once caused a large, wrong regression).
 	float glowGate = 1.0;
 	if ( ! isDarkGround ) {
 		glowGate = sgsGlowGate( v_uv );
 		float striationNoise = sgsStriationNoise( v_uv );
 		float atten = 1.0 - colour.b * u_colourAttenuation;
-		// D946/1c — floored, not a bare 0-to-1 falloff: sgsParabola reaches
+		// floored, not a bare 0-to-1 falloff: sgsParabola reaches
 		// exactly 1.0 at v_uv.x=0.5, so 1.0 minus sgsParabola(...) used to
 		// hit a true zero at the mesh's horizontal midline — a total
 		// striation blackout measured as a ~31% luma dip landing in the
@@ -750,7 +750,7 @@ void main() {
 
 	// Camera-facing lift — matches shaders/39798.glsl's
 	// "color += (1.0 - pdy) * 0.25" exactly. (The old §3(b) legacy
-	// periodic-line term that used to sit here is deleted — D926/D927.)
+	// periodic-line term that used to sit here is deleted.)
 	// Light-ground only, same reasoning as the striation block above:
 	// glowGate is neutral (1.0) for dark ground, so this term is already a
 	// no-op there, but the if keeps the intent explicit rather than
@@ -759,7 +759,7 @@ void main() {
 		colour += ( 1.0 - glowGate ) * 0.25;
 	}
 
-	// Depth fade, dark-ground only — D926/D927; see FRAGMENT_SHADER's JS
+	// Depth fade, dark-ground only; see FRAGMENT_SHADER's JS
 	// doc comment above for why.
 	if ( isDarkGround ) {
 		float depthFade = clamp( v_depth * u_depthFadeScale, 0.0, 1.0 );
@@ -1037,7 +1037,7 @@ export async function createGenerativeBackground( canvas, opts = {} ) {
 	gl.uniform1f( u( 'u_dispFreqZ' ), dispFreqZ );
 	gl.uniform1fv( u( 'u_foldFreq[0]' ), foldFreq );
 	gl.uniform1fv( u( 'u_foldPower[0]' ), foldPower );
-	// D946/1b — ground colour resolved ONCE, here, ahead of the grading
+	// ground colour resolved ONCE, here, ahead of the grading
 	// uniforms below (`ground` itself is declared further down for the
 	// depth-fade/§3(a) uniforms; both reads use the exact same
 	// `opts.groundColour`/`DEFAULT_GROUND` fallback + luminance formula the
@@ -1130,7 +1130,7 @@ export async function createGenerativeBackground( canvas, opts = {} ) {
 	 * that composition, the object-level transform (layer 2), was missing
 	 * entirely. With layer 2 present the crop is not merely unnecessary, it
 	 * fights the transform: two independent framings competing for the same
-	 * picture. D882 records the same diagnosis from the other direction —
+	 * picture. An earlier change records the same diagnosis from the other direction —
 	 * every earlier build "wondered why the result looked centred, small and
 	 * gentle regardless of camera/frustum tuning."
 	 *

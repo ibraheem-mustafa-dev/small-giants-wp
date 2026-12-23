@@ -10,7 +10,7 @@ const { resolveComponentFiles } = require( '../inspector-scan/core/components' )
 // R3-a (2026-08-20): the shared name -> file resolver, used to widen CHECK
 // A's corpus past `edit.js` alone to also cover any shared component file it
 // mounts via JSX (e.g. `<WidthPanel .../>`) — see the R-3 register
-// (`.claude/plans/phase-shop-container-remediation.md` R3-a). Computed once;
+// Computed once;
 // resolveComponentFiles() walks the filesystem.
 const COMPONENT_FILE_MAP = resolveComponentFiles();
 const JSX_TAG_RE = /<([A-Z]\w*)\b/g;

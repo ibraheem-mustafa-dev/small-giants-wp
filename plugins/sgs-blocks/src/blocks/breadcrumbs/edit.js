@@ -176,7 +176,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	return (
 		<>
 			{ linkUnderlineCss ? <style>{ linkUnderlineCss }</style> : null }
-			{ /* D618/D609 — ONE grouped, SGS-OWNED colour panel (own PanelBody,
+			{ /* ONE grouped, SGS-OWNED colour panel (own PanelBody,
 			   default InspectorControls group), rendered FIRST so it sits at
 			   the top of the inspector. Replaces the old inline "Colour"
 			   PanelBody below; `supports.color` sub-flags are now false so
@@ -474,7 +474,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			<InspectorControls group="styles">
 				{ /* Typography — replaces the old WP-native supports.typography
 				   (fontSize only) with the shared TypographyControls component +
-				   sgs_typography_css_rule() render.php helper (D971/D972
+				   sgs_typography_css_rule() render.php helper (an earlier change
 				   full-replacement track). Root prefix "" since this is a
 				   single-target block; defaults also expose weight/style/line-
 				   height, which native typography never offered here. */ }

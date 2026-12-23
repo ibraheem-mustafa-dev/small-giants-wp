@@ -36,7 +36,6 @@ const PAGE_PREFIX = 'poc-drawer-';
 // until one is visible and clickable — these are third-party sites with bespoke
 // markup, several using an icon button with no "Menu" text at all, so a single
 // guessed selector fails silently. Recipes follow the measured extraction runs
-// (.claude/reports/2026-07-28-drawer-code-extraction/DIFF-ANALYSIS.md notes).
 const REFERENCE_TRIGGERS = {
 	'lamalama.com': { url: 'https://lamalama.com/', click: [
 		'button:has-text("Menu")', '[aria-label*="menu" i]', 'header button', 'nav button' ] },

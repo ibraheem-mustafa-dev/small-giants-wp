@@ -166,12 +166,12 @@ export default function Edit( { attributes, setAttributes } ) {
 
 	return (
 		<>
-			{ /* D609/D618 uniformity rollout — ONE grouped, SGS-owned colour
+			{ /* uniformity rollout — ONE grouped, SGS-owned colour
 			   panel, rendered FIRST. Replaces the scattered DesignTokenPicker
 			   rows previously inline inside the Divider/Labels panels below.
 			   labelColour gained a hover pair 2026-09-07 (Task 1,
 			   colour-conformance); labelBackground below still has none.
-			   boxShadow's colour row (D621/D622) lives here too — the shape
+			   boxShadow's colour row lives here too — the shape
 			   stays with ShadowControl in the Frame styling panel below,
 			   colour is externally managed per the shared colour-architecture. */ }
 			<SgsColourPanel
@@ -521,8 +521,8 @@ export default function Edit( { attributes, setAttributes } ) {
 					  reads and writes the object; ResponsiveControl writes one flat
 					  attr per tier and `maxWidthTablet`/`maxWidthMobile` are no
 					  longer declared, so WordPress would silently discard them
-					  (D338) while the desktop branch wrote a string into an
-					  object-typed attr and destroyed the setting (D563).
+ while the desktop branch wrote a string into an
+					  object-typed attr and destroyed the setting.
 					*/ }
 					<ResponsiveOverride
 						label={ __( 'Max width', 'sgs-blocks' ) }
@@ -604,7 +604,7 @@ export default function Edit( { attributes, setAttributes } ) {
 			  Border radius previously had TWO controls writing different storage:
 			  this panel wrote WP-native style.border.radius (undeclared in
 			  block.json, silently discarded by WordPress — check-undeclared-attrs
-			  finding), while the "Border" panel's SgsBorderControl above (D876/D881
+			  finding), while the "Border" panel's SgsBorderControl above (an earlier change
 			  standard) already writes the real private borderRadius/Tablet/Mobile
 			  attrs render.php actually reads. Removed the duplicate rather than
 			  redirecting it to the same attrs a second control already owns.

@@ -12,9 +12,8 @@
 // finding is the baseline file below; this is for a genuinely universal name.
 //
 // Populated 2026-08-27 (11 attrs, 32 findings) from the triage register:
-// `reports/2026-08-26-check-a-triage-group-a.md` ("ARTEFACT — motion attrs
-// on a static canvas") + `reports/2026-08-26-check-a-triage-group-b.md`
-// ("Artefacts (10 findings)"). Every name here is EXACT-MATCH — deliberately
+// ("ARTEFACT — motion attrs
+// on a static canvas") + ("Artefacts (10 findings)"). Every name here is EXACT-MATCH — deliberately
 // NOT a pattern/prefix test, so a real static property (e.g.
 // `backgroundRepeat`, this file's own worked example of a property the
 // canvas SHOULD show) can never be swept in by a loose match:
@@ -143,7 +142,7 @@ const EDITOR_INVISIBLE_BY_DESIGN = new Set( [
 	// sgs/button, 2026-09-07. Same hover-VALUE class as `shadowHoverColour` directly
 	// above; it is a SEPARATE entry, not a rename of it, because two blocks still
 	// declare the older `shadowHoverColour` spelling. Created by the ShadowControl
-	// naming convergence on <base>ColourHover (D1000) -- a static editor canvas has
+	// naming convergence on <base>ColourHover -- a static editor canvas has
 	// no pointer hover, so a :hover-only shadow colour cannot be shown without
 	// faking the state. Button's RESTING shadow colour is previewed as normal.
 	'boxShadowColourHover',

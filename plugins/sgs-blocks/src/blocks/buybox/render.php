@@ -16,7 +16,7 @@
  *
  * Engine:    mounts data-wp-interactive="sgs/product-card" — INTENTIONAL.
  *            That store IS the shipped configurator (proxy wire, 409 re-sync,
- *            availability). No duplication — see STEP5-BRIDGE-DESIGN.md.
+ *            availability). No duplication.
  *
  * Module loading: we resolve the product-card view-script-module IDs from the
  * block type registry and enqueue them so the engine loads on PDPs that have no

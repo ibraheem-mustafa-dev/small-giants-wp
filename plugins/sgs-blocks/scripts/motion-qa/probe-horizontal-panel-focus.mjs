@@ -1,10 +1,10 @@
 /**
  * Horizontal-panel keyboard-focus probe — Spec 38 FR-38-8 follow-up
- * (D453 register: "fx-horizontal-panel.js raises a distinct horizontal-clip
+ * (register: "fx-horizontal-panel.js raises a distinct horizontal-clip
  * reachability question — follow-up, not a blocker").
  *
  * WHAT THIS SETTLES
- * D453 fixed `fx-pin-scrub.js` and `fx-split-reveal.js` for "focusable but
+ * An earlier change fixed `fx-pin-scrub.js` and `fx-split-reveal.js` for "focusable but
  * invisible via opacity". `fx-horizontal-panel.js` never got that treatment
  * because its risk shape is different: it does not fade panels in, it moves a
  * wide flex row horizontally through a clipped viewport, so a control in
@@ -516,7 +516,7 @@ if ( ! lm || lm.error ) {
 
 console.log( '\n=== VERDICT ===' );
 console.log(
-	'⚠ This probe went in looking for a defect matching D453\'s shape (focusable-but-invisible, needs a JS focusin fix) and found a DIFFERENT, PRE-EXISTING mechanism instead: an accidental CSS mixed-overflow-value bug that happens to make the host natively scrollable, which every tested browser\'s own focus-scroll behaviour already exploits to rescue an off-screen panel control, with no lasting desync. No JS fix was added to fx-horizontal-panel.js — see its updated docblock. Open follow-up (not fixed here, outside this probe\'s file ownership): assets/css/fx-horizontal-panel.css should make the `hidden` behaviour deliberate and documented rather than an accident of an untouched overflow-y value, so a future "make it really clip" pass does not silently delete this mitigation.'
+	'⚠ This probe went in looking for a defect matching an earlier change\'s shape (focusable-but-invisible, needs a JS focusin fix) and found a DIFFERENT, PRE-EXISTING mechanism instead: an accidental CSS mixed-overflow-value bug that happens to make the host natively scrollable, which every tested browser\'s own focus-scroll behaviour already exploits to rescue an off-screen panel control, with no lasting desync. No JS fix was added to fx-horizontal-panel.js — see its updated docblock. Open follow-up (not fixed here, outside this probe\'s file ownership): assets/css/fx-horizontal-panel.css should make the `hidden` behaviour deliberate and documented rather than an accident of an untouched overflow-y value, so a future "make it really clip" pass does not silently delete this mitigation.'
 );
 if ( warnings.length ) {
 	console.log( 'WARNINGS (non-blocking):\n - ' + warnings.join( '\n - ' ) );

@@ -63,7 +63,7 @@ $show_author            = isset( $attributes['showAuthor'] ) ? (bool) $attribute
 $show_schema            = isset( $attributes['showSchema'] ) ? (bool) $attributes['showSchema'] : true;
 // `columns` is a TIER OBJECT (Spec 35 pass 4, 2026-08-11) — read each tier via
 // the normaliser, never the raw attribute (intval() on an unresolved array
-// throws "Array to int conversion", the D569/D570 bug class this normaliser
+// throws "Array to int conversion", the bug class this normaliser
 // exists to prevent).
 $columns_obj    = sgs_responsive_normalise_object( $attributes['columns'] ?? null );
 $columns        = intval( $columns_obj['desktop'] ?? 3 );
@@ -291,7 +291,7 @@ $tp_responsive_css = '';
 
 
 // ⚠ EVERY value goes through sgs_colour_value() before the style engine
-// (D684). DesignTokenPicker stores a token SLUG ('primary') when a palette
+//. DesignTokenPicker stores a token SLUG ('primary') when a palette
 // swatch is picked with linked:true. wp_style_engine_get_styles() neither
 // resolves nor rejects a bare slug — it emits the literal `color:primary;`,
 // invalid CSS the browser drops, so the client's chosen text colour silently

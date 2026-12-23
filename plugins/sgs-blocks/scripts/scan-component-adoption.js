@@ -41,7 +41,7 @@
  *
  * ⚠ INJECTORS ARE A DIFFERENT RISK CLASS AND `family` MUST MAKE THAT LEGIBLE.
  * A `render_block` filter mutates EVERY block's output whether the block opted
- * in or not; a helper is called deliberately. D405 records four injectors whose
+ * in or not; a helper is called deliberately. An earlier change records four injectors whose
  * inline writes were being SILENTLY STRIPPED — the gate passed while the
  * features were dead. Their `adopters` is therefore recorded as the number of
  * blocks AFFECTED, and `adopter_list` is the literal '*' rather than a roster,
@@ -401,7 +401,7 @@ for ( const name of blockDirs() ) {
 
 // The render_block INJECTORS in includes/ are real consumers of a shared PHP
 // helper. helpers-scoped-instance-vars.php read 0 adopters while being used by
-// exactly D405's four injectors, because only block render.php was scanned.
+// exactly an earlier change's four injectors, because only block render.php was scanned.
 if ( fs.existsSync( INCLUDES ) ) {
 	for ( const f of fs.readdirSync( INCLUDES ).filter( ( x ) => x.endsWith( '.php' ) ) ) {
 		renderSources.set(

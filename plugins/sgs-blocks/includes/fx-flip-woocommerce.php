@@ -3,9 +3,8 @@
  * Flip on WooCommerce Product Collection re-filtering.
  *
  * Spec 38 FR-38-12, redirected 2026-08-20 from the dead `sgs/filter-search` ↔
- * `sgs/card-grid` pairing (D426) to WooCommerce's native Product Collection
- * block. Design gate:
- * `.claude/plans/2026-08-20-flip-woocommerce-product-collection-design-gate.md`.
+ * `sgs/card-grid` pairing to WooCommerce's native Product Collection
+ * block.
  *
  * SGS does not own `woocommerce/product-collection`'s block.json, so this
  * cannot be a per-block inspector control like the other fx effects — the

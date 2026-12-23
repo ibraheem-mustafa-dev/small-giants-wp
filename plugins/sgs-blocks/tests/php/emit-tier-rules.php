@@ -11,7 +11,7 @@
  *   - A tier whose resolved CSS text is empty emits no rule at all
  *   - Rules are scoped to the caller-supplied selector, never a body class
  *   - Breakpoints match SGS_Breakpoints (1023px tablet / 767px mobile)
- *   - Non-object/junk value input defends via sgs_resolve_tier() (D328)
+ *   - Non-object/junk value input defends via sgs_resolve_tier()
  *
  * @package SGS\Blocks\Tests
  */

@@ -6,12 +6,12 @@ WHY THIS EXISTS
 Two silent content-loss classes, both proven live on the wholesale-food client's homepage (page 13,
 on the campaign-site client's staging site, 2026-07-14/15):
 
-  1. STRANDED CONTENT (the D270/D271 hole): a block migrated from scalar content
+  1. STRANDED CONTENT (the hole): a block migrated from scalar content
      attrs to InnerBlocks renders ONLY its children ($content). A post still stored
      in the old self-closing shape renders an empty shell — every word intact in
      wp_posts.post_content, unreadable to the renderer. No error, no failing test.
 
-  2. UNDECLARED ATTRS (the D338 class): a block attribute the block.json does
+  2. UNDECLARED ATTRS (the class): a block attribute the block.json does
      not declare is silently DROPPED FROM THE EDITOR (the schema JS builds
      `attributes` from never includes it — the client can't see or edit it),
      but PHP does NOT drop it before render.php runs, so it may render fine
@@ -25,7 +25,7 @@ This scanner is READ-ONLY: it takes post_content text (exported via the guard-
 sanctioned `wp post get <id> --field=post_content`) and reports findings against
 the LOCAL block.json schemas — i.e. the code about to be deployed. Wire it into
 the deploy path (build-deploy.py step_oldshape_audit) so a renderer that abandons
-a stored shape can never ship silently again (the gate D182 used and D271 skipped).
+a stored shape can never ship silently again (the gate used and an earlier change skipped).
 
 DETECTION (all schema/source-derived — no hardcoded block lists, FP-1)
 ------------------------------------------------------------------------

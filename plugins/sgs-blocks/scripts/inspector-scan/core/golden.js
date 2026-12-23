@@ -61,7 +61,7 @@ function loadSchema() {
 }
 
 // ---------------------------------------------------------------------------
-// Multi-file composer (goldens split, D688 2026-08-19) — additive only.
+// Multi-file composer (goldens split, 2026-08-19) — additive only.
 // loadSchema() above is UNTOUCHED and still returns golden-controls.json
 // alone; rule 31 (and anything else already calling loadSchema()) keeps
 // reading exactly what it read before this landed. loadMergedSchema() is a
@@ -577,7 +577,7 @@ function normalStateGradientAttrName( statesArray ) {
 // fillRow in sgs/process-steps made its `numberBackground` row VANISH from the census
 // (7 visible rows -> 6, tree total 255 -> 254). The row rendered perfectly and became
 // invisible to every static check, and the finding count DROPPED — which reads exactly
-// like progress. Same class as D738, at architectural scale: across 64 blocks the
+// like progress. Same class as an earlier change, at architectural scale: across 64 blocks the
 // census would have reported near-zero findings while measuring nothing.
 const ROW_HELPER_NAMES = new Set( [ 'fillRow', 'textRow' ] );
 
@@ -931,7 +931,7 @@ function slugify( s ) {
 		.replace( /^-+|-+$/g, '' );
 }
 
-// ── Mechanism resolution (Step 2, phase-colour-conformance.md, 2026-08-22) ──
+// ── Mechanism resolution (Step 2, 2026-08-22) ──
 // Rule 31 asks "which PAINT MECHANISM does this colour row use?" by reading
 // `block_attributes.css_property` — the declarative routing column Spec 31
 // FP-1 (DB-first, no hardcoded dicts) already requires blocks to populate —

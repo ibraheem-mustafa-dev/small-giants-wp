@@ -170,8 +170,8 @@ const KIND_PANELS = {
 			</PanelBody>
 		),
 		// 5. Grid items — uniform defaults only. The per-area `gridAreas` map that
-		//    used to sit here went with GridAreaPanel (D639, see its tombstone
-		//    above): the panel was never reachable, wrote a storage shape D580
+		//    used to sit here went with GridAreaPanel (see its tombstone
+		//    above): the panel was never reachable, wrote a storage shape an earlier change
 		//    retired, and the capability is already delivered elsewhere.
 		( props ) => <GridItemDefaultsPanel { ...props } />,
 		// 6. Background: the panel renders in place inside a Styles slot, so the entry brings its own (a registry
@@ -258,7 +258,7 @@ const KIND_PANELS = {
  * @param {Object}   props.attributes        Block attributes object.
  * @param {Function} props.setAttributes     Block setAttributes function.
  * @param {string}   [props.kind]            'section' | 'layout' | 'content'. Default 'section'.
- *                                           ⛔ `props.gridAreas` was REMOVED 2026-08-16 (D639) along with GridAreaPanel — see that
+ *                                           ⛔ `props.gridAreas` was REMOVED 2026-08-16 along with GridAreaPanel — see that
  *                                           tombstone above. No consumer ever passed it, and the capability it gated is delivered by
  *                                           the block's own per-area controls.
  * @param {boolean}  [props.showLayout]      Forwarded to LayoutPanel. Pass false when the block owns its OWN

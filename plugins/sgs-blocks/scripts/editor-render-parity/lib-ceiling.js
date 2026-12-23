@@ -53,11 +53,8 @@ const CHECK_B_BLOCKS_BUILD = true;
 //
 // Measured, not inferred: `node scripts/check-editor-render-parity.js --json`
 // on 2026-08-26 reported 208 net-new + 27 baselined.
-// Triaged the same day (REAL 186 · ARTEFACT 22 · DETECTOR BUG 0):
-//   reports/2026-08-26-check-a-triage-group-a.md
-//   reports/2026-08-26-check-a-triage-group-b.md
-//
-// 208 -> 238, SAME DAY. This is the ONE sanctioned raise the note above
+// Triaged the same day (REAL 186 · ARTEFACT 22 · DETECTOR BUG 0)
+//   208 -> 238, SAME DAY. This is the ONE sanctioned raise the note above
 // reserves, and it is the NET of two opposing movements — recorded
 // separately so neither is hidden inside the other:
 //
@@ -168,7 +165,7 @@ const CHECK_B_BLOCKS_BUILD = true;
 // collectExcludedRanges() to earn this). Blocking an UNRELATED
 // generative-background WebGL fidelity fix from deploying — every one
 // of the 204 findings is in the other concurrent track's gradient-
-// control rollout (D923/D928/D929: *ColourGradient/bgSvg* across ~20
+// control rollout (*ColourGradient/bgSvg* across ~20
 // blocks), none touched by the change this raise unblocked. Bean's
 // explicit direction, with this conflict named to him first. LOWER
 // this back to the true count once that track's own findings are
@@ -188,7 +185,7 @@ const CHECK_B_BLOCKS_BUILD = true;
 // floor — the fix is building canvas-preview for the shared gradient
 // controls once, not another raise per commit.
 // ⛔ RAISED AGAIN 209→211, 2026-09-04, third occurrence of the identical
-// pattern. Blocking deployment of the D946/D947 generative-background
+// pattern. Blocking deployment of the generative-background
 // fixes (a separate track this same session), which touched only
 // fx-generative-background.js/webgl/generative-background.js and
 // added zero new CHECK A findings itself (confirmed: `git log -- <the
@@ -207,7 +204,7 @@ const CHECK_B_BLOCKS_BUILD = true;
 // the new floor. The actual fix, unchanged from the last two times this
 // was written here, is building canvas-preview for the shared gradient
 // controls once, not a fourth raise on the next unrelated commit.
-// RAISED 211 -> 213 (2026-09-04, D942/D956 shared-helper text-gradient
+// RAISED 211 -> 213 (2026-09-04, shared-helper text-gradient
 // gate): sgs/modal.closeColourTextGradient + closeColourTextHoverGradient.
 // Same structural cause as the ALREADY-baselined closeColourText/
 // closeColourTextHover/closeColourBackground(Hover)(Gradient) siblings on

@@ -309,7 +309,7 @@ if ( ! empty( $base_style_engine_args ) ) {
 }
 
 // --- Typography — root prefix '', shared TypographyControls/
-// sgs_typography_css_rule() mechanism (D971/D972 full-replacement track).
+// sgs_typography_css_rule() mechanism (full-replacement track).
 // Replaces the old WP-native supports.typography (fontSize only) with the
 // framework's own helper, which also now offers fontWeight/fontStyle/
 // lineHeight. Inherited across link/separator/current, same as before. ---

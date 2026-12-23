@@ -93,7 +93,7 @@ function buildWrapperStyle( attributes, tier, palette ) {
 		),
 	};
 
-	// D636 gap-closure — textColourGradient sibling wins when set+valid,
+	// gap-closure — textColourGradient sibling wins when set+valid,
 	// switching the preview to the background-clip:text shape (matches
 	// render.php's sgs_resolve_text_colour_or_gradient()/sgs_text_colour_decl()).
 	Object.assign(
@@ -253,7 +253,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				{ /* Typography — replaces the old WP-native supports.typography
 				    (fontSize/lineHeight only) with the shared TypographyControls
 				    component + sgs_typography_css_rule() render.php helper
-				    (D971/D972 full-replacement track). Two targets: Content (root
+				    (full-replacement track). Two targets: Content (root
 				    prefix "", the section) and Question (prefix "question", every
 				    question summary in this FAQ, painted by render.php through a
 				    descendant selector). */ }

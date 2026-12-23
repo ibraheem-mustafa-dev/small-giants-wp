@@ -1,11 +1,11 @@
 /**
- * Tier G effect — DrawSVG stroke-draw. Spec 38 FR-38-15 / D408.
+ * Tier G effect — DrawSVG stroke-draw. Spec 38 FR-38-15.
  *
  * Animates the stroke of SVG shape elements (`path`/`line`/`polyline`/
  * `polygon`/`rect`/`ellipse`/`circle`) from undrawn to fully drawn, either on
  * load, on scroll (scrubbed to the scrollbar), or on hover/focus.
  *
- * THIS MODULE RETIRES VIVUS (D408). `sgs/responsive-logo` is the only current
+ * THIS MODULE RETIRES VIVUS. `sgs/responsive-logo` is the only current
  * consumer — a `draw` layer on its wrapper part (trigger `load`, `scroll` or
  * `hover`) runs this module. The effect is
  * written generically per Spec 38 §3.4/§4.1 (element scope) so any future

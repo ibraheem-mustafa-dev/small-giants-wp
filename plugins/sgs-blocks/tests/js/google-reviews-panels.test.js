@@ -1210,7 +1210,7 @@ describe( 'the preview request stays valid', () => {
 } );
 
 describe( 'edit.js wiring (source level)', () => {
-	test( 'ToolsPanel still comes only from the primitives boundary (D1141)', () => {
+	test( 'ToolsPanel still comes only from the primitives boundary', () => {
 		expect( EDIT_JS ).toContain(
 			"import { ToolsPanel, ToolsPanelItem } from '../../components/primitives';"
 		);

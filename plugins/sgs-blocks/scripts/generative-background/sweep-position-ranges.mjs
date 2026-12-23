@@ -4,7 +4,7 @@
  * offsetX/Y) added to `createGenerativeBackground()`.
  *
  * ORIGIN: the position/size axis brief for the generative-background engine
- * (Spec 38 / D874 technique spec) — these 8 params are not colour-picker-safe
+ * (Spec 38 technique spec) — these 8 params are not colour-picker-safe
  * (any value looks fine); enough rotation and the folded shape can turn
  * edge-on and visually vanish, enough scale change and it can shrink to
  * nothing or blow out past the visible frame. This script measures, rather

@@ -1,5 +1,5 @@
 /**
- * SGS Tier W — surface-treatment boot module (Spec 38 §1.2b, D479).
+ * SGS Tier W — surface-treatment boot module (Spec 38 §1.2b).
  *
  * The `@sgs/fx-surface-treatment` script module the PHP motion registry
  * enqueues when a page renders a block carrying

@@ -10,7 +10,7 @@
  * default. Measured live on the canary: accent `#F59E0B` on the client's cream
  * section background `#FBF3DC` is **1.35:1**, at 34% rest opacity. Bean's
  * report: "very hard to even see them". That is WORSE than the 1.44:1 particle
- * trail of D846 — the incident the effect's own stylesheet comment cited as its
+ * trail of an earlier change — the incident the effect's own stylesheet comment cited as its
  * reason for stating a default at all.
  *
  * Two things were wrong and both are fixed:
@@ -37,7 +37,7 @@
  * the opacity that paints.
  *
  * ── MIRRORS `fx-particles.php`, DELIBERATELY ──────────────────────────────
- * Same structure, same resolver, same uid-scoping. That file is the D846 fix
+ * Same structure, same resolver, same uid-scoping. That file is the fix
  * for the identical problem on a different effect; solving it a second way
  * would mean two behaviours to keep in step.
  *

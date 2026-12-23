@@ -11,7 +11,7 @@
  *
  * The `--sgs-countdown-number-colour` / `--sgs-countdown-label-colour` custom-
  * property VALUES are emitted into the same scoped `.{uid}` <style> tag above
- * (FR-32-4, D345 — inline `style="--x:y"` on the frontend is forbidden). No
+ * (FR-32-4, inline `style="--x:y"` on the frontend is forbidden). No
  * `style` key is ever passed to get_block_wrapper_attributes().
  *
  * BOX-GROUP (contract §B): padding, margin and the border (the block's own
@@ -82,7 +82,7 @@ $show_hours      = $attributes['showHours'] ?? true;
 $show_minutes    = $attributes['showMinutes'] ?? true;
 $show_seconds    = $attributes['showSeconds'] ?? true;
 $number_colour   = $attributes['numberColour'] ?? '';
-// D636 Task 1b, sibling-attribute shape (coordinator correction 2026-08-16) —
+// Task 1b, sibling-attribute shape (coordinator correction 2026-08-16) —
 // mirrors sgs/container's shipped backgroundOverlayColour/overlayGradient.
 $number_colour_gradient = $attributes['numberColourGradient'] ?? '';
 $label_colour           = $attributes['labelColour'] ?? 'text-muted';
@@ -250,7 +250,7 @@ if ( '' !== $wrapper_bg_paint_decl ) {
 }
 
 // --- Typography — root prefix '', shared TypographyControls/
-// sgs_typography_css_rule() mechanism (D971/D972 full-replacement track).
+// sgs_typography_css_rule() mechanism (full-replacement track).
 // Replaces the old WP-native supports.typography (fontSize only) with the
 // framework's own helper, which also now offers fontWeight/fontStyle/lineHeight.
 // The number, label and expired-message elements each own a typography surface
@@ -264,11 +264,11 @@ $scoped_css[] = sgs_typography_css_rule( $attributes, 'number', '.' . $uid . '.w
 $scoped_css[] = sgs_typography_css_rule( $attributes, 'label', '.' . $uid . '.wp-block-sgs-countdown-timer .sgs-countdown__label', '', false, false, sgs_object_attr_keys( $block ) );
 $scoped_css[] = sgs_typography_css_rule( $attributes, 'expired', '.' . $uid . '.wp-block-sgs-countdown-timer .sgs-countdown__expired', '', false, false, sgs_object_attr_keys( $block ) );
 
-// --- Number/label colour custom-property VALUES (FR-32-4, D345) — scoped, NOT
+// --- Number/label colour custom-property VALUES (FR-32-4) — scoped, NOT
 // inline. Values are sanitised via sgs_colour_value() and routed into the
 // same scoped <style> tag rather than get_block_wrapper_attributes().
 //
-// D636 Task 1b, sibling-attribute shape (coordinator correction 2026-08-16) —
+// Task 1b, sibling-attribute shape (coordinator correction 2026-08-16) —
 // a gradient value cannot ride a `color: var(--x)` custom property (the
 // consuming declaration in style.css is a plain `color:`), so when the
 // sibling gradient wins, the custom-property write is skipped

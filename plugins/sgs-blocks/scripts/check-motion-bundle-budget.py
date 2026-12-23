@@ -39,7 +39,7 @@ landing throughout Wave A/B/C and the gate must pick them up with zero edits:
   - build/vendor-modules/*.js        (GSAP core + plugin bundles, webpack externals output)
   - build/shared/effects/gsap/*.js   (house Tier G effect modules, e.g. fx-scrub.js)
   - build/shared/effects/*.js        (site-level motion modules that are NOT GSAP-backed,
-                                      e.g. smooth-scroll.js — Lenis, D422. Added 2026-07-30
+                                      e.g. smooth-scroll.js — Lenis. Added 2026-07-30
                                       because the two globs above were blind to it: the
                                       module built, shipped and was enqueued while the gate
                                       reported PASS having never measured it. A budget gate
@@ -64,10 +64,10 @@ real check on a first-time bloated module, and (b) the moment --update-baseline 
 applying to it from then on. This mirrors the house box-family-guard.py baseline pattern,
 which also treats "no baseline entry yet" as reportable-not-failing.
 
---PAGE-BUDGET: A DIFFERENT QUESTION FROM EVERYTHING ABOVE (added 2026-08-21, D479/D555)
+--PAGE-BUDGET: A DIFFERENT QUESTION FROM EVERYTHING ABOVE (added 2026-08-21)
 ----------------------------------------------------------------------------------------
 Everything above answers "did any ONE module regress against its own history". It has no
-concept of a PAGE total, so D479's named 120KB Tier W page allowance was documented
+concept of a PAGE total, so an earlier change's named 120KB Tier W page allowance was documented
 nowhere and enforced nowhere — a page using surface-treatment could ship any size at all
 and this gate would stay silent, because no single module breached its own 20% band.
 
@@ -217,7 +217,7 @@ class MotionRegistryParseError(Exception):
     Same "must not pass vacuously" discipline as check-fx-registration.py: a parser that
     silently matched nothing would make --page-budget compare an empty module set
     against the budget and read PASS forever, exactly the failure mode this feature
-    exists to close for D479's page allowance.
+    exists to close for an earlier change's page allowance.
     """
 
 
@@ -226,7 +226,7 @@ def _parse_motion_registry_modules(registry_php_path: Path, floor: int = 10) -> 
     `{module_id: {'path': str, 'deps': [module_id, ...]}}` — never a hand-copied
     duplicate of that dependency graph (this file's docstring's --PAGE-BUDGET section).
 
-    `floor` defaults to 10 for the real registry (26 entries as of D555) but is
+    `floor` defaults to 10 for the real registry (26 entries as of) but is
     lowered by `--self-test`'s synthetic 2-module fixture, which is deliberately
     minimal and would otherwise trip the vacuity floor meant for a reshaped REAL file.
     """
@@ -514,7 +514,7 @@ def main() -> int:
                             "using TIER would pull (walking class-sgs-motion-registry."
                             "php's MODULES dependency graph) and exit 1 if the total "
                             "exceeds motion-bundle-baseline.json's page_budgets[TIER] "
-                            "(D479's named Tier W page allowance).")
+                            "(named Tier W page allowance).")
     args = parser.parse_args()
 
     if args.self_test:
@@ -646,7 +646,7 @@ def _self_test() -> int:
         # Synthesises an isolated registry.php + build tree (never the real ones) with a
         # tiny two-module chain (an entry depending on one other module) and a budget the
         # combined actual size is made to exceed — proving the gate can fail before
-        # trusting that it enforces D479's real 120KB allowance.
+        # trusting that it enforces an earlier change's real 120KB allowance.
         page_root = tmp_root / "page-budget"
         page_includes = page_root / "includes"
         page_build = page_root / "build" / "vendor-modules"
@@ -705,7 +705,7 @@ def _self_test() -> int:
             )
 
         # 5b — budget BELOW the combined actual must read BREACH. This is the case that
-        # actually proves the gate can fail: D479's allowance is meaningless if this
+        # actually proves the gate can fail: allowance is meaningless if this
         # gate can only ever report PASS.
         tight_budgets = {"selftest-tier": combined_actual - 1}
         total, per_module, missing, unknown_tier, budget = evaluate_page_budget(

@@ -1,11 +1,10 @@
 /**
- * verify-field-texture.mjs — D946/1e colour-field regression safety net.
+ * verify-field-texture.mjs — colour-field regression safety net.
  *
  * Bean's live report ("so many white splotches") after the D939-era blob-
  * density change shipped without checking its own white-coverage stat
- * against the reference was the trigger for this script (see D946 in
- * decisions.md). The measurement function this needs already existed
- * (D944's near-white/near-pure "how much ink is here" proxy) — what was
+ * against the reference was the trigger for this script. The measurement function this needs already existed
+ * (near-white/near-pure "how much ink is here" proxy) — what was
  * missing was running it as a standing, committed CHECK before a blob-shape
  * change ships, rather than a one-off ad hoc measurement after the fact.
  *
@@ -17,7 +16,7 @@
  * this session used throughout: `ink = 1 - min(R,G,B)/255`, near-white =
  * `ink < 0.10`, near-pure = `ink > 0.90`.
  *
- * ── Fixtures (D946/1e §2) — LOCKED, do not invent new ones ─────────────────
+ * ── Fixtures — LOCKED, do not invent new ones ─────────────────
  *   (i)   shipped demo palette   — LIGHT-class band
  *   (ii)  near-monochrome        — LIGHT-class band (reused from this
  *         session's generalisation investigation)
@@ -33,7 +32,7 @@
  *         no measured basis to hang it on; dropping the assertion for this
  *         class, documented here, is the honest choice.
  *
- * ── Negative control (D946/1e §3) ──────────────────────────────────────────
+ * ── Negative control ──────────────────────────────────────────
  * A degenerate single-colour palette was tried during the investigation and
  * did NOT discriminate cleanly (blob geometry alone still produces real
  * coverage variance). Instead this hardcodes the exact OLD/WRONG blob
@@ -97,7 +96,7 @@ function hexToSrgb01( hex ) {
 	];
 }
 
-// ── D946/1e §2 — the three locked fixtures. Do not add or swap palettes
+// ── the three locked fixtures. Do not add or swap palettes
 // without updating the brief's own §2 first; these are named, committed
 // test palettes, not placeholders. ────────────────────────────────────────
 const FIXTURES = [
@@ -121,11 +120,11 @@ const FIXTURES = [
 	},
 ];
 
-// LIGHT-class band: near-white 0.7-7%, std-dev 0.10-0.22 (D946/1e §2(i)/(ii)).
+// LIGHT-class band: near-white 0.7-7%, std-dev 0.10-0.22 (§2(i)/(ii)).
 // Floor set to 0.7, not the sweep's own 1%: the shipped demo palette's real
 // deterministic seed (from its exact hex values, not one of the sweep's 6
 // arbitrary seeds) measures 0.98% — under a 1% floor, but closer to the
-// reference's own true baseline (0.8%, D944) than the swept average (3.3%)
+// reference's own true baseline (0.8%) than the swept average (3.3%)
 // is. A hard 1% floor rejected an on-target result; 0.7 keeps real headroom
 // below the reference baseline while staying nowhere near the negative
 // control's 24-35% band.
@@ -137,7 +136,7 @@ const THRESHOLDS = {
 	dark: { nearWhiteMin: 0.7, nearWhiteMax: 7 },
 };
 
-// D946/1e §3 — the exact reverted overcorrected config, hardcoded as this
+// the exact reverted overcorrected config, hardcoded as this
 // session's own real history rather than an invented negative case.
 const NEGATIVE_CONTROL_BLOB_SHAPE = { nBlobs: 26, radiusMin: 0.1, radiusRange: 0.12 };
 const NEGATIVE_CONTROL_EXPECTED_MIN_PCT = 24;
@@ -299,7 +298,7 @@ async function main() {
 		}
 
 		console.log( '' );
-		console.log( 'Negative control (D946 reverted overcorrected config, N_BLOBS=26, radius=(0.1+rng()*0.12)*width):' );
+		console.log( 'Negative control (reverted overcorrected config, N_BLOBS=26, radius=(0.1+rng()*0.12)*width):' );
 		const shippedPalette = FIXTURES[ 0 ];
 		const negStats = await measure( page, shippedPalette.hexes, NEGATIVE_CONTROL_BLOB_SHAPE );
 		const negFailsAsExpected =

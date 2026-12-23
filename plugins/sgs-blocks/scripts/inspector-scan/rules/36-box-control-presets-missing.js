@@ -1,6 +1,6 @@
 'use strict';
 
-// GROUND-TRUTH: spec=.claude/scratch/2026-08-27-c16-spacing-presets-design.md (the C16
+// GROUND-TRUTH: (the C16
 // spacing-presets design) + src/components/SgsBoxControl.js's own file header ("Default
 // OFF (`presets = false`) ... Pilot: `sgs/container` only ... per Bean's design-gate
 // sign-off") source=file evidence=live-read src/blocks/container/edit.js:613,635,714

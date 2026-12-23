@@ -1,7 +1,7 @@
 <?php
 /**
  * `wp sgs media measure-tone` — backfills `_sgs_top_tone` attachment meta
- * (U-13 §4.3, .claude/reports/2026-09-26-u13-header-ink-design.md) on every
+ * (U-13 §4.3) on every
  * existing image attachment. New uploads are measured automatically by the
  * `wp_generate_attachment_metadata` filter in media-top-tone.php; this
  * command covers every image that existed BEFORE that filter shipped.

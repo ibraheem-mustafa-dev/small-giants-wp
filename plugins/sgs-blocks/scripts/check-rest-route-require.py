@@ -5,7 +5,7 @@ check-rest-route-require.py
 STRUCTURAL GUARD — catches a REST route registered against a callback class
 (or function) whose DEFINING FILE is never `require`'d/`include`'d anywhere
 reachable from the plugin bootstrap, and is not covered by Composer's PSR-4
-autoloader either. This is the exact bug class of D1079 (`.claude/archive/decisions.md`):
+autoloader either. This is the exact bug class of an earlier change:
 `includes/forms/class-form-rest-submission.php::Form_REST_Submission` was
 referenced by `class-form-rest-api.php`'s `/sgs-forms/v1/submit` route via
 `[ Form_REST_Submission::class, 'handle_submit' ]`, and route REGISTRATION
@@ -52,7 +52,7 @@ MECHANISM
    `self`/`static`/`__CLASS__` (the enclosing class), and fully-qualified
    references.
 5. For each resolved callback symbol: PASS if its defining file is in the
-   require-graph OR under an autoloaded directory; FAIL (this is the D1079
+   require-graph OR under an autoloaded directory; FAIL (this is the earlier change
    shape) if the symbol is defined somewhere in the codebase but its file is
    reachable by NEITHER; UNRESOLVED if the symbol cannot be found anywhere
    in the codebase at all (a genuine typo, or a WP-core name outside the
@@ -64,7 +64,7 @@ COVERAGE LIMITATIONS (read before trusting a clean run)
 --------------------------------------------------------
   - This is STATIC analysis, not a live WordPress bootstrap. It proves "this
     class's file is never require'd/autoloaded from the entry point" — the
-    exact D1079 root cause — but it cannot catch a class that loads fine yet
+    exact root cause — but it cannot catch a class that loads fine yet
     throws a fatal on CONSTRUCTION, a conditional `require` gated behind a
     runtime value this script can't evaluate (e.g. `if ( is_admin() )
     require ...`, which WOULD make the route dispatch-time-only reachable —
@@ -77,7 +77,7 @@ COVERAGE LIMITATIONS (read before trusting a clean run)
     this script would wrongly report it unreachable. None of this plugin's
     real bootstrap requires are dynamic today (confirmed by census); if one
     is added, this becomes a false-FAIL, not a false-PASS, so it fails safe.
-  - `permission_callback` is NOT checked — only `callback`, the D1079
+  - `permission_callback` is NOT checked — only `callback`, the earlier change
     dispatch-time failure mode. A permission_callback load-path bug is the
     same class of issue and could be added as a second pass later.
   - This does not boot WordPress and cannot verify runtime behaviour beyond
@@ -91,7 +91,7 @@ COVERAGE LIMITATIONS (read before trusting a clean run)
     ever fail-closed-on-unreachable or warn-and-pass, and warn-and-pass is
     the exact vacuity this repo's `check-no-inline.py --live-default`
     already carries. This script's static, network-free, prebuild-safe
-    check closes the D1079 root cause directly (the missing `require`)
+    check closes the root cause directly (the missing `require`)
     without that tradeoff.
 
 Usage
@@ -738,7 +738,7 @@ def _print_check_failures(unreachable: list[RouteCallback]) -> None:
             "map. Route REGISTRATION succeeds (the class name is just a "
             "string at that point) but every real DISPATCH will 500 with "
             "rest_invalid_handler — silently, with nothing written to any "
-            "PHP error log. This is the exact D1079 incident shape."
+            "PHP error log. This is the exact incident shape."
         )
         print(
             "  Fix:      add `require_once SGS_BLOCKS_PATH . '<path>';` to "
@@ -765,7 +765,7 @@ def _print_json(findings: list[RouteCallback]) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Self-test — proves the detector catches the EXACT D1079 shape, and does
+# Self-test — proves the detector catches the EXACT shape, and does
 # NOT false-positive on the exact three legitimate shapes this codebase uses
 # (require'd includes/ class, autoloaded src/ class, plain function).
 # ---------------------------------------------------------------------------
@@ -780,7 +780,7 @@ def _write_fixture(tmp_root: Path) -> None:
 
     # The bootstrap: requires the form-processor class (present), the
     # form-rest-api registrar (present) — but DELIBERATELY OMITS requiring
-    # class-form-rest-submission.php. This is the exact D1079 shape: the
+    # class-form-rest-submission.php. This is the exact shape: the
     # class exists in the tree, is referenced as a REST callback, but its
     # file is never require'd from anywhere and is not under src/.
     (plugin_root / "sgs-blocks.php").write_text(
@@ -882,13 +882,13 @@ def run_self_test() -> bool:
 
         by_symbol = {f.symbol: f for f in findings}
 
-        # Assertion 1 (NEGATIVE CONTROL / the exact D1079 incident shape) —
+        # Assertion 1 (NEGATIVE CONTROL / the exact incident shape) —
         # Form_REST_Submission's file is never require'd. MUST be flagged
         # UNREACHABLE (reachable is False), never silently passed.
         submission = by_symbol.get("SGS\\Blocks\\Forms\\Form_REST_Submission::handle_submit")
         if submission is not None and submission.reachable is False:
             print(
-                "[rest-route-require] self-test PASS: caught the exact D1079 "
+                "[rest-route-require] self-test PASS: caught the exact an earlier change "
                 "shape — Form_REST_Submission's defining file is never "
                 "require'd, correctly flagged UNREACHABLE."
             )
@@ -960,7 +960,7 @@ def main() -> int:
         description=(
             "REST-route-callback load-reachability guard — flags a "
             "register_rest_route() callback whose class/function is defined "
-            "in this codebase but never require'd/autoloaded (the D1079 "
+            "in this codebase but never require'd/autoloaded (the "
             "shape: registration succeeds, dispatch 500s silently)."
         )
     )

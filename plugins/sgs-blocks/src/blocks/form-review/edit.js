@@ -35,7 +35,7 @@ import {
 
 import AuthoredText from '../../components/AuthoredText';
 import SgsFreeTextField from '../../components/SgsFreeTextField';
-// D649 — no JSON `enum` reliance in the UI list order; mirrors sgs/icon-list's
+// no JSON `enum` reliance in the UI list order; mirrors sgs/icon-list's
 // allow-list exactly (render.php validates the same set independently).
 const HEADING_LEVEL_OPTIONS = [
 	{ label: __( 'Heading 2', 'sgs-blocks' ), value: 'h2' },
@@ -138,7 +138,7 @@ export default function Edit( { attributes, setAttributes } ) {
 
 	const blockProps = useBlockProps( { className: 'sgs-form-review' } );
 
-	// D649 — heading level is an identity control (document-outline
+	// heading level is an identity control (document-outline
 	// placement), not a style control; mirrors render.php's own fallback.
 	const HeadingTag = headingLevel || 'h3';
 

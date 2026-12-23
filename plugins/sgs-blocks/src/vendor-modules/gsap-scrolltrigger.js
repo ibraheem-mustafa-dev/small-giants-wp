@@ -1,7 +1,7 @@
 /**
  * Tier G vendor module — GSAP ScrollTrigger plugin.
  *
- * Spec 38 §4.4 (D409). Built as a standalone ES module and registered in PHP as
+ * Spec 38 §4.4. Built as a standalone ES module and registered in PHP as
  * `@sgs/gsap-scrolltrigger`, so it loads ONLY on pages carrying a scroll-driven
  * Tier G effect (pin+scrub, element scrub, horizontal panel).
  *

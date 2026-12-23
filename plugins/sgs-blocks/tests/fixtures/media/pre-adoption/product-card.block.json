@@ -193,7 +193,7 @@
 							"_noBaseByDesignNote": "css:box-shadow (cardShadowHover) is the card's hover shadow; the resting shadow is the stylesheet default (the Show shadow switch), so a resting-shadow attribute would duplicate it."
 						}
 					},
-					"_note": "R2c (B-3/B-8, 2026-08-22): root box colour/border moved OFF WordPress's native style path onto block-private attrs (backgroundColour/textColour/borderColour + Gradient/Hover siblings, borderWidth, borderStyle) so the box has a SINGLE owner instead of the native Styles-tab gradient panel and the SGS panel both writing into the same style.color object. Native __experimentalBorder is reduced to radius only (a corner-shape control, not a colour/paint decision — stays on the native path). Content-KIND composite (D294, box+width only) — wraps sgs/container via SGS_Container_Wrapper. spacing.padding is FALSE in block.json supports (padding is custom-var driven, not native), so css:max-width resolves via attrMap not native fallback. `css:padding` was RE-KEYED off this element 2026-07-24 (Spec 32 section 6.1 consistency fix) — the image (`.sgs-product-card__media-wrap`) is full-bleed OUTSIDE the body, so card padding never belonged on the root; it now lives on the `body` element below, matching where render.php actually paints it."
+					"_note": "R2c (B-3/B-8, 2026-08-22): root box colour/border moved OFF WordPress's native style path onto block-private attrs (backgroundColour/textColour/borderColour + Gradient/Hover siblings, borderWidth, borderStyle) so the box has a SINGLE owner instead of the native Styles-tab gradient panel and the SGS panel both writing into the same style.color object. Native __experimentalBorder is reduced to radius only (a corner-shape control, not a colour/paint decision — stays on the native path). Content-KIND composite (box+width only) — wraps sgs/container via SGS_Container_Wrapper. spacing.padding is FALSE in block.json supports (padding is custom-var driven, not native), so css:max-width resolves via attrMap not native fallback. `css:padding` was RE-KEYED off this element 2026-07-24 (Spec 32 section 6.1 consistency fix) — the image (`.sgs-product-card__media-wrap`) is full-bleed OUTSIDE the body, so card padding never belonged on the root; it now lives on the `body` element below, matching where render.php actually paints it."
 				},
 				"body": {
 					"label": "Card body",
@@ -810,7 +810,7 @@
 							}
 						}
 					},
-					"_note": "css:padding maps to the single ctaPadding box-object attr {top,right,bottom,left} — migrated from the ctaPaddingX/ctaPaddingY axis-pair scalars to the universal box-object standard (mirrors sgs/button's padding box family + the tagPadding attr already on this block). Resolves the prior converter AmbiguousLayerAttrError collision and the elementless-ctaPaddingX misroute onto the card root. ctaColourTextGradient/ctaColourTextHoverGradient added 2026-09-04 (helpers-button-style.php D942/D956 gate) — keyed css:color-gradient since ctaColourBackground already claims css:background-color; sgs_button_element_style_css() only paints the text gradient per-state when that state's own background attr is unset. ctaColourBackgroundGradient/ctaColourBackgroundHoverGradient added 2026-09-06 (colour-conformance FILL surface, Case E) — sgs_button_element_style_css() already read these keys via its generic ColourBackground(Hover)Gradient closure (mirrors sgs/button's own colourBackgroundGradient), they were simply never declared as attributes here; keyed css:background-image to match sgs/button's own DB row (sgs_background_paint_decl() emits background-image for a gradient, never background-color)."
+					"_note": "css:padding maps to the single ctaPadding box-object attr {top,right,bottom,left} — migrated from the ctaPaddingX/ctaPaddingY axis-pair scalars to the universal box-object standard (mirrors sgs/button's padding box family + the tagPadding attr already on this block). Resolves the prior converter AmbiguousLayerAttrError collision and the elementless-ctaPaddingX misroute onto the card root. ctaColourTextGradient/ctaColourTextHoverGradient added 2026-09-04 (helpers-button-style.php gate) — keyed css:color-gradient since ctaColourBackground already claims css:background-color; sgs_button_element_style_css() only paints the text gradient per-state when that state's own background attr is unset. ctaColourBackgroundGradient/ctaColourBackgroundHoverGradient added 2026-09-06 (colour-conformance FILL surface, Case E) — sgs_button_element_style_css() already read these keys via its generic ColourBackground(Hover)Gradient closure (mirrors sgs/button's own colourBackgroundGradient), they were simply never declared as attributes here; keyed css:background-image to match sgs/button's own DB row (sgs_background_paint_decl() emits background-image for a gradient, never background-color)."
 				}
 			},
 			"spacingDefaults": {
@@ -1046,7 +1046,7 @@
 		"ctaColourTextGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painting the CTA's resting text with a background-clip:text mechanism instead of a flat colour (D636 text-colour gradient rollout). Non-empty wins over ctaColourText, and only paints when ctaColourBackground/ctaColourBackgroundGradient are unset (helpers-button-style.php D942/D956 gate — a gradient here would otherwise clip an operator-set CTA background)."
+			"description": "CSS gradient string painting the CTA's resting text with a background-clip:text mechanism instead of a flat colour (text-colour gradient rollout). Non-empty wins over ctaColourText, and only paints when ctaColourBackground/ctaColourBackgroundGradient are unset (helpers-button-style.php gate — a gradient here would otherwise clip an operator-set CTA background)."
 		},
 		"ctaColourBorder": {
 			"type": "string",
@@ -1056,7 +1056,7 @@
 		"ctaColourBorderGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painting the CTA's resting border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over ctaColourBorder."
+			"description": "CSS gradient string painting the CTA's resting border with a masked ring instead of a flat colour (border-gradient rollout). Non-empty wins over ctaColourBorder."
 		},
 		"ctaColourBackgroundHover": {
 			"type": "string",
@@ -1076,7 +1076,7 @@
 		"ctaColourTextHoverGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painting the CTA's hover text with a background-clip:text mechanism instead of a flat colour (D636 text-colour gradient rollout). Non-empty wins over ctaColourTextHover, and only paints when ctaColourBackgroundHover is unset (same D942/D956 gate as the resting state)."
+			"description": "CSS gradient string painting the CTA's hover text with a background-clip:text mechanism instead of a flat colour (text-colour gradient rollout). Non-empty wins over ctaColourTextHover, and only paints when ctaColourBackgroundHover is unset (same gate as the resting state)."
 		},
 		"ctaColourBorderHover": {
 			"type": "string",
@@ -1086,7 +1086,7 @@
 		"ctaColourBorderHoverGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painting the CTA's hover-state border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over ctaColourBorderHover on :hover/:focus-visible."
+			"description": "CSS gradient string painting the CTA's hover-state border with a masked ring instead of a flat colour (border-gradient rollout). Non-empty wins over ctaColourBorderHover on :hover/:focus-visible."
 		},
 		"ctaBorderStyle": {
 			"type": "string",
@@ -1652,7 +1652,7 @@
 		"titleColourGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painting the product title heading's text with a background-clip:text mechanism instead of a flat colour (mirrors the tagTextColour/tagTextColourGradient D636 rollout). Non-empty wins over titleColour."
+			"description": "CSS gradient string painting the product title heading's text with a background-clip:text mechanism instead of a flat colour (mirrors the tagTextColour/tagTextColourGradient rollout). Non-empty wins over titleColour."
 		},
 		"priceFontSize": {
 			"type": "object",
@@ -1674,7 +1674,7 @@
 		"priceColourGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painting the price element's text with a background-clip:text mechanism instead of a flat colour (mirrors the tagTextColour/tagTextColourGradient D636 rollout). Non-empty wins over priceColour."
+			"description": "CSS gradient string painting the price element's text with a background-clip:text mechanism instead of a flat colour (mirrors the tagTextColour/tagTextColourGradient rollout). Non-empty wins over priceColour."
 		},
 		"priceFontFamily": {
 			"type": "string",
@@ -1763,7 +1763,7 @@
 		"descColourGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painting the product description text with a background-clip:text mechanism instead of a flat colour (mirrors the tagTextColour/tagTextColourGradient D636 rollout). Non-empty wins over descColour."
+			"description": "CSS gradient string painting the product description text with a background-clip:text mechanism instead of a flat colour (mirrors the tagTextColour/tagTextColourGradient rollout). Non-empty wins over descColour."
 		},
 		"descLinkColour": {
 			"type": "string",
@@ -1821,7 +1821,7 @@
 		"priceNoteColourGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painting the price-note text with a background-clip:text mechanism instead of a flat colour (mirrors the tagTextColour/tagTextColourGradient D636 rollout). Non-empty wins over priceNoteColour."
+			"description": "CSS gradient string painting the price-note text with a background-clip:text mechanism instead of a flat colour (mirrors the tagTextColour/tagTextColourGradient rollout). Non-empty wins over priceNoteColour."
 		},
 		"priceNoteFontFamily": {
 			"type": "string",
@@ -2605,7 +2605,7 @@
 		"tagTextColourGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painting the in-body trial tag's text with a background-clip:text mechanism instead of a flat colour (D636 text-colour gradient rollout). Non-empty wins over tagTextColour."
+			"description": "CSS gradient string painting the in-body trial tag's text with a background-clip:text mechanism instead of a flat colour (text-colour gradient rollout). Non-empty wins over tagTextColour."
 		},
 		"tagBorderRadius": {
 			"type": [

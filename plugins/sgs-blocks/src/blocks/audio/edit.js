@@ -126,7 +126,7 @@ export default function Edit( { attributes, setAttributes } ) {
 
 	return (
 		<>
-			{ /* D609/D618 uniformity rollout — ONE grouped, SGS-owned colour
+			{ /* uniformity rollout — ONE grouped, SGS-owned colour
 			   panel, rendered FIRST. Replaces the old scattered "Colours"
 			   PanelBody below. accent now carries a hover pair (2026-09-06,
 			   FILL closeout, scoped to the play button's own :hover rule);

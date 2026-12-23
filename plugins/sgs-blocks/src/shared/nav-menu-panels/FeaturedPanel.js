@@ -13,10 +13,9 @@ import { SgsLengthControl } from '../../components';
  * Split out of edit.js (Spec 36 §14 step 7, pure refactor) to keep the file under
  * the project's 250-line JS budget. No behaviour change — verbatim JSX.
  * Text/background colour (Normal + Hover) lives in the top-level
- * SgsColourPanel (D618/D609), unchanged by this split.
+ * SgsColourPanel, unchanged by this split.
  *
- * ⚠ REUSE LEVER IDENTIFIED, NOT APPLIED (owner ruling 7 / .claude/verify/
- * spec-41-reuse-ledger.md) — `featuredFontWeight`/`featuredFontWeightHover`
+ * ⚠ REUSE LEVER IDENTIFIED, NOT APPLIED (owner ruling 7) — `featuredFontWeight`/`featuredFontWeightHover`
  * below use a hand-rolled 4-option array where the shared
  * `SGS_FONT_WEIGHT_OPTIONS` (`src/components/TypographyControls.js`) exists.
  * NOT swapped in this step: this step is a PURE REFACTOR (zero control/
@@ -96,7 +95,7 @@ export default function FeaturedPanel( {
 			) ) }
 
 			{ /* Text/background colour (Normal + Hover) moved to the
-			   top-level SgsColourPanel (D618/D609). Radius and font
+			   top-level SgsColourPanel. Radius and font
 			   weight are not colours, so they stay here as plain
 			   Normal/Hover pairs. */ }
 			<SgsLengthControl

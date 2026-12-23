@@ -8,7 +8,7 @@
  * This file covers only the four elements the fork added that core has no
  * equivalent for.
  *
- * WHY THIS FILE EXISTS: the D636 fork copied core's JSX and renamed every
+ * WHY THIS FILE EXISTS: the fork copied core's JSX and renamed every
  * class to `sgs-gradient-picker__*`, but core's stylesheet was never ported
  * (and could not be — `@wordpress/components` is a webpack external, so there
  * is no local copy to port FROM). The result was a gradient bar with no height
@@ -41,7 +41,7 @@
 }
 
 /*
- * The SGS divergence (D636 Task 3): each stop's popover offers the theme
+ * The SGS divergence (Task 3): each stop's popover offers the theme
  * palette above the raw colour picker. Give it the same width as the picker
  * below it so the swatch grid does not dictate a different popover width.
  */

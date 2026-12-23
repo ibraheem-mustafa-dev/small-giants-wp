@@ -19,8 +19,8 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 2780 | repo-wide tooling (naming lint, site utilities) |
-| `plugins/sgs-blocks/scripts/` | 1091 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
+| `scripts/` | 2794 | repo-wide tooling (naming lint, site utilities) |
+| `plugins/sgs-blocks/scripts/` | 1093 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
 
@@ -121,7 +121,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 
 ⚠ The naming is not consistent — the same idea appears as `census-*`, `survey-*`, `audit-*`, `check-*`, `scan-*`, `probe-*` and `report-*`. Grep for the SUBJECT (colour, gradient, token, element, inline, parity), never for the verb you happen to have in mind.
 
-#### `plugins/sgs-blocks/scripts/` — 954 scripts
+#### `plugins/sgs-blocks/scripts/` — 956 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -130,12 +130,12 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `audit-bindable-attrs.py` | manifest+npm | C15-5/C15-12 detector: which SGS block attributes are SAFE Block Bindings targets? |
 | `audit-block-file-consistency.py` | manifest+script-call | WHOLE-BLOCK CROSS-FILE CONSISTENCY CHECKER. |
 | `audit-block-uniformity.py` | manifest+script-call | SGS Block Uniformity Audit |
-| `audit-declared-vs-seeded-roles.py` | manifest+script-call | Audit: which `sgs/%` attributes LACK A MECHANISM that reaches them — the D497 gate. |
+| `audit-declared-vs-seeded-roles.py` | manifest+script-call | Audit: which `sgs/%` attributes LACK A MECHANISM that reaches them — the gate. |
 | `audit-feature-parity.py` | manifest+script-call | Spec 35 UNIT A — feature-parity audit. ⚠ **header disputes this — it IS wired** |
 | `audit-inline-styling.js` | manifest+npm+script-call+skill | WIRED INTO `prebuild` AS A REAL GATE — `node scripts/audit-inline-styling.js --check` runs on every `npm run build` and sets `process.exitCode = 1`… ⚠ **header disputes this — it IS wired** |
 | `audit-live-script-closure.py` | — | which scripts are TRANSITIVELY reachable from a live root. |
 | `audit-post-content-blocks.py` | manifest+npm+script-call+test-import | Audit stored post_content for SGS blocks that can no longer render their content. |
-| `audit-scoped-selector-live.js` | npm+script-call | "scoped selector whose class the element never carries" bug class (the multi-button regression, D303 / P-SCOPED-SELECTOR-MATCH-AUDIT-AND-GATE). |
+| `audit-scoped-selector-live.js` | npm+script-call | "scoped selector whose class the element never carries" bug class (the multi-button regression, an earlier change). |
 | `audit-script-reachability.py` | script-call | which scripts in this library actually RUN, and how. |
 | `audit-shrink-to-fit.js` | script-call | WHY LIVE (not static) |
 | `audit-typography-attr-declarations.js` | manifest+script-call | bug introduced while rolling out the full TypographyControls control set |
@@ -226,12 +226,12 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `check-element-manifest-conformance.js` | manifest+npm+script-call | Spec 35 Task 2 — the CLUSTER-COHERENCE rule, made computable. |
 | `check-element-map-attributes.py` | manifest | Gate: every block.json element map names a real attribute, and the settings that paint a part have one. |
 | `check-empty-inspector-containers.js` | manifest+npm+script-call | STRUCTURAL GUARD — an inspector container rendered with NO children. |
-| `check-enum-control-shape.py` | manifest | the D812 enum control-shape GATE. |
+| `check-enum-control-shape.py` | manifest | the enum control-shape GATE. |
 | `check-exit-guards.py` | manifest | Fail when a PHP file's direct-access guard names a constant WordPress never defines. |
 | `check-extension-roster.js` | manifest+script-call+skill | Fails when src/blocks/extensions/extension-roster.json drifts from the code it describes. The roster feeds… |
 | `check-focus-rests-static.py` | manifest | a static stylesheet hover look keeps the resting look on keyboard focus when asked. |
 | `check-focus-switch-home.js` | manifest+npm+script-call | The "Keyboard focus" switch (`sgsFocusRests`) is one block-wide row, not a panel of its own (Bean, 2026-11-25). Where it lands depends on the block… |
-| `check-focus-system.js` | manifest+npm+script-call | .claude/plans/archive/2026-10-17-unified-focus-system.md §3). One focus system file |
+| `check-focus-system.js` | manifest+npm+script-call | (theme/sgs-theme/assets/css/focus.css) draws every keyboard focus indicator; no block, theme stylesheet, emitter or token draws its own. |
 | `check-font-weight-allowlist.py` | manifest+npm | Gate: every font-weight a PHP file prints is allowlisted, never stripped or only escaped. |
 | `check-framework-db-resolver.py` | manifest+script-call | every script a reseed runs asks lib/framework_db for its database. |
 | `check-fx-registration.py` | manifest+script-call | every shipped fx module is registered everywhere it must be. |
@@ -249,6 +249,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `check-jsonld-flags.py` | manifest+npm | guard the ONE json_encode flag combination that is unsafe. |
 | `check-ksort-before-hash.py` | manifest+npm+script-call | STOP-NO-KSORT gate — never reorder $attributes before it is hashed into a uid. |
 | `check-length-unit-partners.py` | manifest+npm | Gate: no single length setting stores a bare number beside a `<name>Unit` attribute. |
+| `check-line-centred.py` | manifest | a box whose text is centred by a line height equal to its height must also centre with flex or grid. |
 | `check-link-source-adoption.py` | manifest | every shared link field offers the link source choice. |
 | `check-markup-neutral.py` | script-call | visual-diff-gate helper. |
 | `check-media-atom-purity.js` | manifest+npm+script-call | Gate: a media atom's LOGIC module must be importable by plain Node. |
@@ -318,6 +319,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `check-style-blob-sanitisation.py` | manifest+npm+script-call | Gate: every render.php `<style>` blob echo must pass through wp_strip_all_tags(). |
 | `check-styled-part-has-setting.py` | manifest+npm+script-call | Detector: a part an SGS block draws itself, whose look has no setting. |
 | `check-tap-floors.py` | manifest | "a tap area fits its own shape; 44px is only the default". |
+| `check-text-boxes.py` | manifest | a multi-line text box grows downwards only. |
 | `check-text-colour-defaults.py` | manifest | : no SGS text defaults to the brand colour. |
 | `check-text-gradient-companion.js` | manifest+npm | THE TRAP THIS GATE CATCHES. `sgs_text_decls()` (`includes/helpers-colour- variants.php`) returns `color:` DECLARATIONS ONLY. When a text GRADIENT is… |
 | `check-text-on-primary.py` | manifest | text on a primary-coloured ground must use the palette's |
@@ -325,7 +327,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `check-tier-object-cast.py` | manifest+npm+script-call | Tier-object-cast gate — never coerce a whole object-typed attribute to a string. |
 | `check-tier-storage-shape.py` | manifest+script-call | Find per-device attribute families that are HALF-MIGRATED between storage shapes. |
 | `check-trim.js` | manifest | Fails when a block's trim list names a control that does not exist. |
-| `check-typography-family-has-part.py` | manifest | Gate: every typography family and paint-table setting a block paints has a part (`css_element`). |
+| `check-typography-family-has-part.py` | manifest | Gate: every typography family and paint-table setting a block paints has a part (`css_element`), and one only. |
 | `check-typography-helper-owns-font.py` | manifest+script-call | Gate: every font setting a block offers is painted by the shared typography helper, so a weight is never settable where a family is not. |
 | `check-undeclared-attrs.py` | manifest+npm+script-call | Find block attributes destructured in edit.js that WordPress silently DISCARDS. |
 | `check-undefined-refs.js` | manifest+npm+script-call | THE GAP THIS CLOSES. On 2026-08-22 three blocks shipped broken editors: sgs/text, sgs/quote and sgs/testimonial referenced `borderColourHover` /… |
@@ -336,7 +338,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `check-wiring-fingerprint.py` | manifest+script-call | : every attribute that paints must be wired end to |
 | `check-withdrawn-figures.py` | manifest | a figure withdrawn in one file stays withdrawn everywhere. |
 | `check-wp-package-exports.mjs` | manifest+script-call | The build maps @wordpress/* imports to WordPress's own script globals (wp.dom, wp.blockEditor, ...), and webpack does not check that the name exists… |
-| `check-wrapper-capability-preconditions.js` | manifest+npm | STRUCTURAL GUARD for the shared-wrapper capability declarations in each block's `supports.sgs` — Spec 35A §F.2.1 + §F.2.2 (D637, step 7 of the… |
+| `check-wrapper-capability-preconditions.js` | manifest+npm | STRUCTURAL GUARD for the shared-wrapper capability declarations in each block's `supports.sgs` — Spec 35A §F.2.1 + §F.2.2 (step 7 of the… |
 | `codemods/add-box-families.js` | test-import | Declares the per-device box settings that were missing from `supports.sgs.boxFamilies`. Each one stores a `{desktop, tablet, mobile}` object whose… |
 | `colour-codemod/adopt.js` | manifest+script-call | `<SgsColourPanel rows={[...]}>`) into a call to the shared row helper it is semantically identical to: fillRow / textRow |
 | `colour-codemod/classify-end-shape.js` | manifest+npm+script-call | WHY THIS EXISTS (2026-09-06, colour-conformance). Adversarial-council pre-mortem (6/6 personas graded D) found survey.js's AUTOFIXABLE verdict is… |
@@ -493,7 +495,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `generative-background/flip-probe.mjs` | script-call | decision baked into poc-replica.html. |
 | `generative-background/harness-lib.mjs` | script-call | scripts. |
 | `generative-background/sweep-position-ranges.mjs` | — | static orientation/scale/framing overrides (rotationX/Y/Z, scaleX/Y/Z, offsetX/Y) added to `createGenerativeBackground()`. |
-| `generative-background/verify-field-texture.mjs` | npm | Bean's live report ("so many white splotches") after the D939-era blob- density change shipped without checking its own white-coverage stat against… |
+| `generative-background/verify-field-texture.mjs` | npm | Bean's live report ("so many white splotches") after the D939-era blob- density change shipped without checking its own white-coverage stat against… ⚠ **header disputes this — it IS wired** |
 | `generative-background/verify-transform.mjs` | manifest+npm+script-call | Verify the PRODUCTION transform maths against ground truth from the rig. |
 | `hover-guard/check.js` | manifest+npm+script-call+skill | Hover on touch screens: the detector (Spec 38A FR-38A-17). Four jobs: |
 | `hover-guard/php-hover-scan.php` | manifest+script-call | Static PHP-side hover-guard coverage scan. |
@@ -501,18 +503,18 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `hover-guard/sources.js` | manifest+script-call+skill+test-import | The stylesheets the hover-on-touch contract covers (Spec 38A FR-38A-17), in one place for run-transform.js and check.js: |
 | `hover-guard/transform.js` | manifest+script-call+skill+test-import | Hover and press looks on touch screens, for stylesheets (Spec 38A FR-38A-17). The PHP twin for generated CSS is… |
 | `image-sequence-prep.py` | — | turns a video into frames the sgs/image-sequence block can use. |
-| `inspector-scan/core/baseline.js` | manifest+script-call+skill+test-import | GROUND-TRUTH: spec=.claude/reports/2026-08-03-spec35-scanner/02-scanner-architecture.md §4.7 source=spec evidence=hybrid baseline shape (keyed… |
+| `inspector-scan/core/baseline.js` | manifest+script-call+skill+test-import | source=spec evidence=hybrid baseline shape (keyed identity + mandatory human reason) is the design's explicit synthesis of the two shapes found in… |
 | `inspector-scan/core/block-files.js` | script-call | The per-block source context every rule shares. A block's behaviour is not only in edit.js and render.php: edit.js imports components from inside the… |
-| `inspector-scan/core/components.js` | manifest+script-call+skill+test-import | GROUND-TRUTH: spec=.claude/reports/2026-08-03-spec35-scanner/02-scanner-architecture.md §4.5 source=file evidence=live-read… |
+| `inspector-scan/core/components.js` | manifest+script-call+skill+test-import | source=file evidence=live-read plugins/sgs-blocks/src/components/index.js on 2026-08-03 — confirms the `export { default as Name } from './Name'` /… |
 | `inspector-scan/core/extensions.js` | manifest+script-call+test-import | GROUND-TRUTH: spec=task brief 2026-08-08 (extensionsDir plumbing) source=file evidence=live-read plugins/sgs-blocks/src/blocks/extensions/ on… |
 | `inspector-scan/core/finding.js` | manifest+script-call | GROUND-TRUTH: spec=none source=file evidence=live-read plugins/sgs-blocks/scripts/inspector-scan/core/roster.js (`BLOCKS_DIR =… |
 | `inspector-scan/core/golden.js` | manifest+script-call | core/golden.js — the shared GOLDEN-CONTROL engine (C4 step 1, 2026-08-19). |
 | `inspector-scan/core/kit-facts.js` | script-call | The built-in button kit's and the carousel dots kit's attribute wiring, for the rules that ask "does a control reach this attribute?" and "does the… |
 | `inspector-scan/core/media-facts.js` | script-call | The media system's attribute ownership, for the rules that ask "does a control reach this attribute?" and "does the render side read it?". |
 | `inspector-scan/core/report.js` | hook+manifest+script-call+skill+test-import | Report is generated by iterating the rule REGISTRY (rules.json order), never a second hand-written order list — this is the direct mitigation for H7… |
-| `inspector-scan/core/roster.js` | manifest+script-call+skill+test-import | GROUND-TRUTH: spec=.claude/reports/2026-08-03-spec35-scanner/02-scanner-architecture.md source=file evidence=live-read… |
-| `inspector-scan/core/selftest.js` | script-call+skill | GROUND-TRUTH: spec=.claude/reports/2026-08-03-spec35-scanner/02-scanner-architecture.md §4.9 source=file evidence=live-read… |
-| `inspector-scan/core/sources.js` | manifest+script-call+skill+test-import | GROUND-TRUTH: spec=.claude/reports/2026-08-03-spec35-scanner/02-scanner-architecture.md source=file evidence=`@babel/*` confirmed NOT a declared… |
+| `inspector-scan/core/roster.js` | manifest+script-call+skill+test-import | source=file evidence=live-read scripts/consistency/roster.json: a `blocks` array of "sgs/x" strings plus `_meta.count`; src/blocks/ holds one… |
+| `inspector-scan/core/selftest.js` | script-call+skill | source=file evidence=live-read plugins/sgs-blocks/scripts/check-dead-controls.js self-test (`:844-987`, `:912-924` "confirm the plant landed on… |
+| `inspector-scan/core/sources.js` | manifest+script-call+skill+test-import | source=file evidence=`@babel/*` confirmed NOT a declared devDependency of plugins/sgs-blocks/package.json (checked live 2026-08-03); it resolves only… |
 | `inspector-scan/export-colour-css-property.py` | script-call+skill | DB-first mechanism source for rule 31. |
 | `inspector-scan/rules/01-tab-group.js` | manifest+script-call | GROUND-TRUTH: spec=.claude/plans/spec-35-inspector-DONE-checklist.md item 1 source=file evidence=live-read… |
 | `inspector-scan/rules/03-dense-panel-candidate.js` | manifest | GROUND-TRUTH: spec=.claude/plans/spec-35-inspector-DONE-checklist.md item 3 source=file evidence=PORTED VERBATIM from… |
@@ -521,11 +523,11 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `inspector-scan/rules/08-raw-url-link.js` | manifest+script-call | GROUND-TRUTH: spec=.claude/plans/spec-35-inspector-DONE-checklist.md item 8 source=file evidence=PORTED VERBATIM from… |
 | `inspector-scan/rules/14-media-upload-check.js` | manifest | GROUND-TRUTH: spec=.claude/plans/spec-35-inspector-DONE-checklist.md item 14 source=file evidence=PORTED VERBATIM from… |
 | `inspector-scan/rules/17-reduced-motion-gate.js` | manifest+script-call | GROUND-TRUTH: spec=.claude/plans/spec-35-inspector-DONE-checklist.md item 17 source=file evidence=PORTED WHOLE (not re-derived — the migration order… |
-| `inspector-scan/rules/18-decorative-image-aria.js` | manifest | GROUND-TRUTH: spec=.claude/reports/2026-08-03-spec35-scanner/01-enforcer-truth-matrix.md row 18 source=file evidence=row 18 verdict "ABSENT (claim… |
-| `inspector-scan/rules/20-pattern-template-lock.js` | manifest | GROUND-TRUTH: spec=.claude/reports/2026-08-03-spec35-scanner/01-enforcer-truth-matrix.md row 20 source=file evidence=row 20 verdict "ABSENT (claim… |
+| `inspector-scan/rules/18-decorative-image-aria.js` | manifest | source=file evidence=row 18 verdict "ABSENT (claim CORRECT)" — no script in the tree checks a decorative-image toggle or an ARIA-label control.… |
+| `inspector-scan/rules/20-pattern-template-lock.js` | manifest | source=file evidence=row 20 verdict "ABSENT (claim FALSE)" — a repo-wide grep for `templateLock` across scripts/ + theme/ hit exactly one unrelated… |
 | `inspector-scan/rules/21-render-without-control.js` | manifest+script-call | GROUND-TRUTH: spec=.claude/specs/35-BLOCK-INSPECTOR-UX-STANDARD.md PART O §"The defect register" ("The fourth quadrant: declared + rendered + NO… |
-| `inspector-scan/rules/22-placement-rule-surfaces.js` | manifest | GROUND-TRUTH: spec=.claude/archive/decisions.md D537 (read verbatim 2026-08-09) + .claude/specs/35-BLOCK-INSPECTOR-UX-STANDARD.md PART O §"THE… |
-| `inspector-scan/rules/23-content-width-needs-inner-band.js` | manifest | GROUND-TRUTH: spec=.claude/archive/decisions.md D540 (read verbatim 2026-08-10) +… |
+| `inspector-scan/rules/22-placement-rule-surfaces.js` | manifest | GROUND-TRUTH: (read verbatim 2026-08-09) + .claude/specs/35-BLOCK-INSPECTOR-UX-STANDARD.md PART O §"THE PLACEMENT RULE". |
+| `inspector-scan/rules/23-content-width-needs-inner-band.js` | manifest | GROUND-TRUTH: (read verbatim 2026-08-10) + .claude/specs/35A-BLOCK-INSPECTOR-UX-ENFORCEMENT-AND-BUILD-REFERENCE.md, the bullet beginning… |
 | `inspector-scan/rules/24-raw-canonical-component.js` | manifest+script-call | GROUND-TRUTH: spec=.claude/specs/35-BLOCK-INSPECTOR-UX-STANDARD.md PART O §1 COLOUR / §2 LINK. Canonical colour control = `DesignTokenPicker` (the… |
 | `inspector-scan/rules/25-no-own-device-switcher.js` | manifest | GROUND-TRUTH: spec=task brief 2026-08-10 (global device toggle regression guard) + live read of src/components/ResponsiveControl.js… |
 | `inspector-scan/rules/26-responsive-duplicate.js` | manifest | GROUND-TRUTH: spec=.claude/specs/35-BLOCK-INSPECTOR-UX-STANDARD.md PART O §12 (THE RESPONSIVE WRAPPER FAMILY) source=file evidence=live-read… |
@@ -537,15 +539,15 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `inspector-scan/rules/33-ineffective-typography-selector.js` | manifest+script-call | GROUND-TRUTH: spec=.claude/specs/35A-BLOCK-INSPECTOR-UX-ENFORCEMENT-AND-BUILD-REFERENCE.md Part F.1 source=file evidence=live-read 2026-08-18. |
 | `inspector-scan/rules/34-declared-attr-unrendered.js` | manifest+script-call | GROUND-TRUTH: spec=.superpowers/sdd/task-2-brief.md ("make rule 34 consume the gate's verdicts, split by SURFACE") source=file evidence=live-read… |
 | `inspector-scan/rules/35-pinned-panel-position.js` | manifest+script-call | GROUND-TRUTH: spec=.claude/specs/35A-BLOCK-INSPECTOR-UX-ENFORCEMENT-AND-BUILD-REFERENCE.md PART O §"THE PLACEMENT ORDER CONVENTION" (added alongside… |
-| `inspector-scan/rules/36-box-control-presets-missing.js` | manifest+script-call | GROUND-TRUTH: spec=.claude/scratch/2026-08-27-c16-spacing-presets-design.md (the C16 spacing-presets design) + src/components/SgsBoxControl.js's own… |
+| `inspector-scan/rules/36-box-control-presets-missing.js` | manifest+script-call | GROUND-TRUTH: (the C16 spacing-presets design) + src/components/SgsBoxControl.js's own file header ("Default OFF (`presets = false`) ... Pilot… |
 | `inspector-scan/rules/40-media-svg-sanitised.js` | manifest | GROUND-TRUTH: spec=coordinator brief 2026-09-01 ("Write ONE new inspector-scan rule module: media-svg-sanitised") source=file evidence=live-read… |
-| `inspector-scan/rules/41-co2-element-grouping-order.js` | manifest+script-call | GROUND-TRUTH: spec=.claude/specs/35-BLOCK-INSPECTOR-UX-STANDARD.md PART O §"THE PLACEMENT RULE" (D537, 2026-08-09) + Spec 35A CO-2 ("element-first… |
+| `inspector-scan/rules/41-co2-element-grouping-order.js` | manifest+script-call | GROUND-TRUTH: spec=.claude/specs/35-BLOCK-INSPECTOR-UX-STANDARD.md PART O §"THE PLACEMENT RULE" (2026-08-09) + Spec 35A CO-2 ("element-first… |
 | `inspector-scan/rules/42-no-op-reset-controls.js` | manifest | GROUND-TRUTH: spec=.claude/specs/35A-BLOCK-INSPECTOR-UX-ENFORCEMENT-AND-BUILD-REFERENCE.md PART F |
 | `inspector-scan/rules/43-colour-only-state-indicator.js` | manifest | GROUND-TRUTH: spec=.claude/specs/35A-BLOCK-INSPECTOR-UX-ENFORCEMENT-AND-BUILD-REFERENCE.md PART F |
 | `inspector-scan/rules/44-help-text-not-described.js` | manifest | GROUND-TRUTH: spec=.claude/specs/35A-BLOCK-INSPECTOR-UX-ENFORCEMENT-AND-BUILD-REFERENCE.md PART F |
 | `inspector-scan/rules/45-typography-full-replacement.js` | manifest | GROUND-TRUTH: spec=plugins/sgs-blocks/CLAUDE.md "Block Customisation Standard" item 2 (Bean FP-13, 2026-06-11) +… |
 | `inspector-scan/rules/46-inspector-fill-crosses-tab.js` | manifest | An inspector fill nested inside a fill that belongs to a DIFFERENT inspector tab never renders. |
-| `inspector-scan/run.js` | manifest+npm+script-call+skill+test-import | GROUND-TRUTH: spec=.claude/reports/2026-08-03-spec35-scanner/02-scanner-architecture.md source=spec evidence=this is the entry point described in… ⚠ **header disputes this — it IS wired** |
+| `inspector-scan/run.js` | manifest+npm+script-call+skill+test-import | source=spec evidence=this is the entry point described in §4.1/§4.6/§4.9 — CLI contract `default report \| --check \| --json`, mode table read from… ⚠ **header disputes this — it IS wired** |
 | `lib/block-json-edit.mjs` | script-call | Minimal text-level editing of a `block.json`, so an edit changes only the lines it names. |
 | `lib/block-source-files.js` | manifest+script-call | Block source-file resolver shared by the gate scripts. |
 | `lib/block_identity_facts.py` | manifest+script-call+test-import | block_identity_facts -- each SGS block's identification facts, read from code, as `block_identity_facts` rows (Spec 48 |
@@ -568,7 +570,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `lib/identity_editor.py` | script-call | identity_editor -- the editor-side and stylesheet reads behind two `block_identity_facts` facts. |
 | `lib/identity_facts_selftest.py` | script-call | identity_facts_selftest -- planted fixtures for `block_identity_facts.py --self-test`. |
 | `lib/identity_markup.py` | script-call+test-import | identity_markup -- the tags, ARIA roles and ARIA attributes each SGS block can print, followed through every source |
-| `lib/identity_pinned.py` | manifest+script-call | identity_pinned -- the markup that code outside the repo prints, read from pinned source (plan |
+| `lib/identity_pinned.py` | manifest+script-call | identity_pinned -- the markup that code outside the repo prints, read from pinned source. |
 | `lib/identity_scan.py` | script-call | identity_scan -- read the markup a piece of PHP or JS source can print, from its text alone. |
 | `lib/identity_sources.py` | script-call | identity_sources -- which code can print into a block's output, followed from the block's own files. |
 | `lib/identity_values.py` | script-call | identity_values -- the values a block's code settles (the resolving half of `identity_markup.py`). |
@@ -720,12 +722,12 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `migrations/2026-09-11-add-co-animates-opacity-column.py` | — | add |
 | `migrations/2026-10-13-motion-fields-tables.py` | manifest+script-call | - Spec 38A FR-38A-3 (DB clause), decision 3 option B. |
 | `migrations/2026-10-13-motion-presets-and-fx-columns.py` | manifest+script-call | - Spec 38A FR-38A-6 (DB clauses). |
-| `migrations/2026-10-20-drop-css-state-selector.py` | manifest | - Spec 48 FR-48-81, the states wave (plan .claude/plans/archive/2026-10-20-states-wave.md). |
+| `migrations/2026-10-20-drop-css-state-selector.py` | manifest | - Spec 48 FR-48-81, the states wave. |
 | `migrations/2026-10-20-property-equivalents-table.py` | manifest+script-call | - Spec 48 FR-48-8 step 5 (Bean, 2026-10-19). |
-| `migrations/2026-10-20-states-table.py` | manifest | - Spec 48 FR-48-81, the states wave (plan .claude/plans/archive/2026-10-20-states-wave.md). |
+| `migrations/2026-10-20-states-table.py` | manifest | - Spec 48 FR-48-81, the states wave. |
 | `migrations/2026-10-21-property-equivalents-intrinsic-ratio.py` | manifest | - Spec 48 FR-48-8 step 5, the `intrinsic-ratio` condition. |
-| `migrations/2026-10-30-block-identity-facts-table.py` | manifest+script-call | - Spec 48 F1 step A0/A1 (plan .claude/plans/archive/2026-10-30-clone-recognition-fixes.md, |
-| `migrations/2026-11-22-setting-record-tables.py` | manifest+test-import | - the setting record's three tables (plan .claude/plans/archive/2026-11-21-setting-record.md, Task 3). |
+| `migrations/2026-10-30-block-identity-facts-table.py` | manifest+script-call | - Spec 48 F1 step A0/A1 ("F1: identify blocks by elimination"). |
+| `migrations/2026-11-22-setting-record-tables.py` | manifest+test-import | - the setting record's three tables. |
 | `migrations/2026-12-11-property-equivalents-sole-child.py` | manifest | - Spec 48 FR-48-8 step 5, the `sole-child` condition. |
 | `minify-css.mjs` | script-call | Minify hand-written CSS for the deploy payload (deploy_minify.py calls it). |
 | `minify-js.mjs` | script-call | Minify hand-written JavaScript for the deploy payload (deploy_minify.py calls it). |
@@ -746,7 +748,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `motion-qa/probe-entrance-input-scope.mjs` | — | Probe: a nested motion element never takes its ancestor's entrance or hover inputs (Spec 38A §10, FR-38A-18). |
 | `motion-qa/probe-first-paint.mjs` | — | gate's `first_paint_capture_passed` field is supposed to attest. |
 | `motion-qa/probe-follow-pointer.mjs` | — | Spec 38A unit M5.6: live acceptance of Follow pointer and glare (FR-38A-41, FR-38A-47, FR-38A-50). |
-| `motion-qa/probe-good-by-default.mjs` | npm+script-call | Gap-register claim 7 — is "good by default" true for pin-scrub / scrub / scramble / split-reveal? (2026-08-21, D729) |
+| `motion-qa/probe-good-by-default.mjs` | npm+script-call | Gap-register claim 7 — is "good by default" true for pin-scrub / scrub / scramble / split-reveal? (2026-08-21) |
 | `motion-qa/probe-horizontal-panel-focus.mjs` | — | Horizontal-panel keyboard-focus probe — Spec 38 FR-38-8 follow-up |
 | `motion-qa/probe-horizontal-panel-params.mjs` | script-call | Spec 38A unit M5.5: live acceptance of the horizontal-panel parameters and proximity focus |
 | `motion-qa/probe-horizontal-panel.js` | script-call | Horizontal-panel travel probe — Spec 38 FR-38-8. |
@@ -755,7 +757,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `motion-qa/probe-looping-media.mjs` | manifest+script-call | Spec 38A FR-38A-52: live acceptance of the looping media effects on a deployed site. |
 | `motion-qa/probe-magnet.mjs` | — | Spec 38A unit M5.4: live acceptance of the magnet effect (FR-38A-40) on a deployed site, in Chromium and Firefox. |
 | `motion-qa/probe-marquee.mjs` | manifest+script-call | Spec 38A FR-38A-44: live acceptance of the shared marquee on a deployed site. |
-| `motion-qa/probe-morph-geometry.mjs` | npm+script-call | D452 close-out (2026-08-21) — does `fx-morph` actually morph on the live canary? |
+| `motion-qa/probe-morph-geometry.mjs` | npm+script-call | close-out (2026-08-21) — does `fx-morph` actually morph on the live canary? |
 | `motion-qa/probe-motion-a11y-checks.mjs` | script-call | Checks (a), (b) and (d) of probe-motion-a11y.mjs (FR-38A-30): hover-revealed content under `hover: none`, keyboard parity with the pointer hover, and… |
 | `motion-qa/probe-motion-a11y-lib.mjs` | script-call | Shared helpers for probe-motion-a11y.mjs (Spec 38A unit M3.10, FR-38A-30): the expectations read from the fixture tree and the pure judges. The live… |
 | `motion-qa/probe-motion-a11y-loop.mjs` | script-call | Check (c) of probe-motion-a11y.mjs (FR-38A-30): a looping effect over five seconds has a working pause control. |
@@ -771,7 +773,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `motion-qa/probe-motion-nav-bar-judges.mjs` | script-call | Spec 38A unit M4.6 (Gate 5b): the pure half of `probe-motion-nav-bar.mjs`, its expectations read from the fixture trees, its judges and the offline… |
 | `motion-qa/probe-motion-nav-bar.mjs` | script-call | Spec 38A unit M4.6 (Gate 5b): live acceptance of the nav bar's mega panel on the Entrance model (FR-38A-51 clause a, the bar and mega half; clause d… |
 | `motion-qa/probe-motion-nav-drawer.mjs` | script-call | Spec 38A unit M4.5: live acceptance of the nav drawer on the Entrance model (FR-38A-51, clause d; the stored-delay measurement that clauses a and b… |
-| `motion-qa/probe-motion-path-repeat.mjs` | npm+script-call | D451 close-out (2026-08-21) — does motion-path re-animate on a SECOND downward pass? |
+| `motion-qa/probe-motion-path-repeat.mjs` | npm+script-call | close-out (2026-08-21) — does motion-path re-animate on a SECOND downward pass? |
 | `motion-qa/probe-motion-per-device-editor.mjs` | script-call | The inspector round trip for probe-motion-per-device.mjs (Spec 38A FR-38A-12): in the block editor, the Hover panel's Easing field takes a custom… |
 | `motion-qa/probe-motion-per-device-lib.mjs` | script-call | Shared helpers for probe-motion-per-device.mjs (Spec 38A unit M3.9): the expectations read from the fixture tree, and the pure judges. The live… |
 | `motion-qa/probe-motion-per-device-page.mjs` | script-call | Page-context helpers shared by the probe-motion-per-device checks: one computed-style reading, scrolling an element into steady view (Lenis stops)… |
@@ -788,7 +790,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `motion-qa/probe-scroll-progress.mjs` | script-call | Spec 38A unit M5.8b: live acceptance of the scroll-progress effect (FR-38A-36) on a deployed site. |
 | `motion-qa/probe-sheen.mjs` | — | Spec 38A unit M5.10: acceptance of the sheen sweep (FR-38A-35, FR-38A-49) in real engines. |
 | `motion-qa/probe-step13-pin-focus.mjs` | script-call | Step 13 (Motion Wave D register) — pin + horizontal-panel keyboard story. |
-| `motion-qa/probe-tier-w-surface.mjs` | — | Live probe — Tier W surface-treatment effect (Spec 38 §1.2b, D479). |
+| `motion-qa/probe-tier-w-surface.mjs` | — | Live probe — Tier W surface-treatment effect (Spec 38 §1.2b). |
 | `motion-qa/probe-vanilla-off-per-tier.mjs` | script-call | Spec 38A FR-38A-23: live proof that a layer's per-device `off` reaches the Tier V runtimes and the effect stylesheets, not only the Tier G boot gate… |
 | `motion-qa/probe-wave-c.mjs` | — | Spec 38 Wave C — live browser probe for every shipped Wave C effect. |
 | `motion-qa/run-live-probes.mjs` | manifest+npm+script-call | Live motion-QA runner — the standing post-deploy motion check. |
@@ -845,12 +847,12 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `perf/measure-frame-cost.mjs` | — | Q6 (generative-background engine) — what does a frame of the WebGL folded-ribbon layer actually cost? |
 | `placement-reach.py` | manifest+npm+script-call | how far does THE PLACEMENT RULE actually reach? |
 | `playwright-fetch.js` | script-call+skill | Usage: node playwright-fetch.js <url> Writes the fully-rendered HTML to stdout. Used by sgs-update-v2.py Stage 2 Source 4 as a fallback when urllib… |
-| `probes/build-noJS-autoplay-fixture.py` | script-call | Create (or verify) the canary page for owed-debt item 3 |
+| `probes/build-noJS-autoplay-fixture.py` | script-call | Create (or verify) the canary page for owed-debt item 3: the no-JS autoplay/muted |
 | `probes/build-smil-bypass-fixture.py` | script-call | Create the canary page carrying the REAL-PATH SMIL bypass payload for |
 | `probes/extend-page-3145-video-svg.py` | script-call | Extend canary page 3145 (`[GATE - DO NOT DELETE] media atom object-fit |
-| `probes/probe-media-object-fit-video-svg.mjs` | — | (.claude/prompts/2026-09-01-media-owed-debts.md): video and SVG object-fit were reasoned from the census and the deleted style.css selector, never… |
-| `probes/probe-noJS-autoplay.mjs` | — | (.claude/prompts/2026-09-01-media-owed-debts.md): the video-behaviour atom coupling (VideoAutoplay -> [VideoMuted, VideoPlaysInline]) was verified at… |
-| `probes/probe-smil-bypass.mjs` | script-call | (.claude/prompts/2026-09-01-media-owed-debts.md): the SMIL bypass |
+| `probes/probe-media-object-fit-video-svg.mjs` | — | were reasoned from the census and the deleted style.css selector, never measured on a rendered element. |
+| `probes/probe-noJS-autoplay.mjs` | — | coupling (VideoAutoplay -> [VideoMuted, VideoPlaysInline]) was verified at the PHP level but never checked in a real browser with JavaScript disabled… |
+| `probes/probe-smil-bypass.mjs` | script-call | (`<a><animate attributeName="href" to="javascript:...">`) was reasoned about during an earlier change's SVG-sanitiser unification and written down as… |
 | `product-search-leak-check.php` | script-call | SGS Product Search — Behavioural Leak Test (FR-30-5 Named Enforcement Runner). |
 | `programme-progress.py` | npm+script-call | burn-down reporter for the tier-object migration programme. |
 | `prove-selftest-can-fail.py` | script-call | Prove a detector's --self-test is LOAD-BEARING, not decorative. |
@@ -864,7 +866,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `qa/lib/collect-css-stub.php` | script-call | The per-request CSS buffer for the render harness, loaded only by `--render-block-filters`: a front-end render hands its finished CSS to… |
 | `qa/lib/first-section-stub.php` | manifest+script-call | The page's first-section state for the render harness, loaded only by `--first-section`: the block being rendered sits inside the page's first… |
 | `qa/lib/focus-before-after.mjs` | script-call | Before/after slider focus fixture. The real block renders the divider (with the visible handle, class `sgs-focus-proxy`) BEFORE the hidden range… |
-| `qa/lib/focus-local-defects.mjs` | script-call | The `--local` fixture's regression block for defects the first live run proved (reports/2026-10-17-focus-system/after). |
+| `qa/lib/focus-local-defects.mjs` | script-call | The `--local` fixture's regression block for defects the first live run proved. |
 | `qa/lib/focus-local.mjs` | script-call | `--local` mode of probe-focus-system.mjs: a generated HTML fixture plus the focus CSS file, tabbed through in each engine. Three grounds (light… |
 | `qa/lib/focus-measure.mjs` | script-call | The browser side of probe-focus-system.mjs: press Tab, read what the focused element paints, take an unfocused and a focused screenshot of its box… |
 | `qa/lib/focus-probe-lib.mjs` | script-call | Pure helpers for probe-focus-system.mjs (unified keyboard focus system, plan 2026-10-17 Task 2): colour maths, the box-shadow layer reader, the… |
@@ -885,8 +887,8 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `qa/lib-length-control-live.mjs` | script-call | Shared steps for the SgsLengthControl live probes: log in, open a page in the post editor, pick a block, open the inspector control by its label, and… |
 | `qa/mutate-php.py` | — | : prove a PHPUnit test can fail. Apply each listed mutation, run the test, require it to go red, restore. |
 | `qa/probe-css-only-value.mjs` | — | Live probe: a stored CSS value that is not one length (the canary homepage's trust-bar gap "16px 12px") shows as "Set as CSS: ..." in the length… |
-| `qa/probe-focus-editor.mjs` | — | Probe: the unified keyboard focus system inside the block editor's canvas (plan .claude/plans/archive/2026-10-17-unified-focus-system.md, Task 14).… |
-| `qa/probe-focus-system.mjs` | script-call | Probe: the unified keyboard focus system, measured (plan .claude/plans/archive/2026-10-17-unified-focus-system.md, Task 2). |
+| `qa/probe-focus-editor.mjs` | — | Probe: the unified keyboard focus system inside the block editor's canvas (Task 14). focus.css loads in the canvas iframe too (theme… |
+| `qa/probe-focus-system.mjs` | script-call | Probe: the unified keyboard focus system, measured. |
 | `qa/probe-gap-control.mjs` | — | Live probe: SgsGapControl on sgs/container Gap. In the real inspector it unlinks the gap, types a row gap and a column gap, and checks (1) the stored… |
 | `qa/probe-length-control.mjs` | — | Live probe: SgsLengthControl in the inspector, the editor canvas and the published page, on both scales. |
 | `qa/probe-shop-filters.mjs` | — | Live probe for the shop filter panel (theme/sgs-theme/assets/js/sgs-shop-filters.js and woocommerce.css section 8). Checks what a shopper sees, on… |
@@ -944,7 +946,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `shadow-fallback/transform.js` | manifest+script-call+skill+test-import | Forced-colours shadow fallback for STATIC stylesheets (Wave 3C U-1 commit 4f-1). |
 | `shadow-lift/fixtures.js` | manifest+script-call+test-import | Self-test fixtures for scripts/shadow-lift — one CSS input + an assertion function per case. run.js's `--self-test` drives these; kept in their own… |
 | `shadow-lift/run.js` | manifest+npm+script-call+skill+test-import | Shadow lift on hover for static stylesheets: census, fix and gate in one script, mirroring scripts/shadow-fallback/run.js's shape (design H4… |
-| `shadow-lift/transform.js` | manifest+script-call+skill+test-import | Shadow lift on hover for STATIC stylesheets (design H4, stylesheet part — `.claude/reports/2026-09-23-shadow-hover-lift-design.md`). |
+| `shadow-lift/transform.js` | manifest+script-call+skill+test-import | Shadow lift on hover for STATIC stylesheets (design H4, stylesheet part). |
 | `shared_utils.py` | script-call+skill | Shared, zero-dependency utilities for the SGS clone scripts. |
 | `ship.py` | manifest+script-call+test-import | one command from a committed tree to a deployed, published, pushed release. |
 | `shop-settings-readers.py` | manifest | Detector and fixer: every theme reader of a shop setting the owner block carries reads the block's value first. |
@@ -986,9 +988,9 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `surveys/survey-control-parity.py` | manifest+npm+script-call | do SGS inspector controls look like NATIVE WordPress? |
 | `surveys/survey-dead-css.py` | manifest+npm | the DEAD-CSS census: a selector whose precondition the |
 | `surveys/survey-enum-control-shape.py` | script-call | Every declared block.json enum, its option count, and the control shape rendering it. |
-| `surveys/survey-experimental-imports.js` | manifest+npm+script-call | ONE DETECTOR, THREE MODES (D542, Bean-locked): |
+| `surveys/survey-experimental-imports.js` | manifest+npm+script-call | ONE DETECTOR, THREE MODES (Bean-locked): |
 | `surveys/survey-golden-conformance.js` | manifest+npm+script-call | WHAT THIS IS FOR. `golden-controls.json` states what shape a control must have. Rule 31 enforces the colour contract and reports 409 findings.… |
-| `surveys/survey-inspector-surface.js` | manifest+npm | inspector surface across all 83 sgs/ blocks, per D543/D544. |
+| `surveys/survey-inspector-surface.js` | manifest+npm | inspector surface across all 83 sgs/ blocks. |
 | `surveys/survey-length-controls.py` | npm+script-call | Phase 0.0 "--survey" census of the LENGTH property |
 | `surveys/survey-native-supports.py` | npm+script-call | Phase 2.2 census — native WordPress `supports` capability routing. |
 | `surveys/survey-responsive-shape.py` | npm+script-call | the responsive STORAGE-SHAPE census. |
@@ -997,7 +999,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `sweep-cart-trigger-attrs.php` | script-call | WP-CLI sweep: the basket trigger's shared settings (one radius, size and padding for the icon button and the text pill). |
 | `sweep-spacing-attrs.php` | script-call | WP-CLI sweep: the spacing migration's move of saved flat padding and margin into the owned attributes. |
 | `sync-block-composition.py` | manifest+npm+script-call | every sgs/* block has a row in scripts/data/block-composition.json. |
-| `sync-business-info.py` | script-call+skill+test-import | Tier-1 business-data extractor + pusher (D325, Spec 33 FR-33-14). |
+| `sync-business-info.py` | script-call+skill+test-import | Tier-1 business-data extractor + pusher (Spec 33 FR-33-14). |
 | `sync-container-wrapping-blocks.py` | script-call+test-import | Detects every SGS block that is container-bearing (wraps children via InnerBlocks, |
 | `sync-snapshot-shadow-presets.py` | manifest | Every client theme snapshot carries the framework's shadow presets, shadow colour and hover map. |
 | `test-hover-state-guard.php` | manifest+test-import | Gate: the touch-safe hover emitter emits the shape it claims to. |
@@ -1080,16 +1082,16 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1168 scripts
+#### `scripts/` — 1175 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
-| `check-first-paint.mjs` | manifest+script-call | First-paint gate against a LIVE site (plans/archive/2026-11-04-clean-first-paint.md, F-lite). |
+| `check-first-paint.mjs` | manifest+script-call | First-paint gate against a LIVE site (F-lite). |
 | `check-image-sizes.mjs` | manifest+script-call | Image-sizes gate: does every photo the framework draws ask the browser for a file the right width? node scripts/check-image-sizes.mjs --site <name>… |
 | `check-login-click-timeout.py` | manifest | Every click on WordPress's Log In button names its own timeout: refuses a `click( '#wp-submit' )` that leaves Playwright's 30 s default. |
 | `check-md-wrap.py` | commit-gate+script-call+skill | No hard-wrapped Markdown: every paragraph, list item and blockquote paragraph is one unbroken line. |
 | `check-no-client-names.py` | manifest+script-call+skill | : keep client names and reference-site names out of the framework. |
-| `check-page-weight.mjs` | manifest+script-call | Page-weight gate against a LIVE site (.claude/plans/archive/2026-11-03-page-weight-budget.md, "Gate"). |
+| `check-page-weight.mjs` | manifest+script-call | Page-weight gate against a LIVE site. |
 | `check-route-test-deletions.py` | commit-gate | Refuse a commit that deletes cloning-route tests without a stated reason. |
 | `check-rule-labels.py` | manifest | : the framework principles are cited as FP-<n>, never by an archived spec's number. |
 | `check-secrets-lookup.py` | manifest+script-call | A site's secrets file and key come from its calibration-targets entry, never from its name: refuses a secrets path or key built from a site name. |
@@ -1124,6 +1126,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/head-check.mjs` | manifest+script-call+skill | The draft head check (Spec 48 FR-48-84): reads every entry draft's head through the census and checks it against the client's theme snapshot (fonts… |
 | `computed-route/intake.mjs` | hook+manifest+script-call+skill | Stage 1 of a client build (Spec 48 FR-48-17): intake, closed by the review (Bean's marks are optional: --go-through). |
 | `computed-route/ledger.mjs` | manifest+script-call | Divergence ledger command (FR-47-5). |
+| `computed-route/lib/act-checks.mjs` | manifest+script-call | What a comparison of styles at rest cannot see, read draft against clone by doing it (tools/act-check.mjs, run beside the group sweep): stays  : a… |
 | `computed-route/lib/answer-sheet.mjs` | script-call+skill | The answer sheet (Spec 48 route-accuracy R1): a frozen set of hand-labelled rows every route change is scored on. |
 | `computed-route/lib/apply-card-group.mjs` | script-call | Applier: card hover groups. A card the draft hovers as one changes its children with it (heading and text turn gold, an icon grows and tilts, a row's… |
 | `computed-route/lib/apply-chrome-aside.mjs` | manifest+script-call | Chrome rule: the drawer's feature card (the mega panel's aside) is one link with a hover shadow in the draft. The card's address is read from the… |
@@ -1174,7 +1177,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/apply-lanes.mjs` | manifest+script-call | The order a site run's appliers work in. Reading the draft and the live page and deciding what to write is most of an apply and changes nothing, so… |
 | `computed-route/lib/apply-late-write.mjs` | manifest+script-call | The rule for a step that runs after Fill and writes over a value already saved: it may add and correct, but it may not take something away unread.… |
 | `computed-route/lib/apply-layer-targets.mjs` | script-call | The applier's layer targets (lib/apply-family-layers.mjs): one target per bare decorative layer the skeleton found in the draft that something other… |
-| `computed-route/lib/apply-ledger.mjs` | script-call | The client's accepted differences (qa/divergences.json) as the applier reads them. A row naming a cr-ref matches on the ref, its state and its… |
+| `computed-route/lib/apply-ledger.mjs` | manifest+script-call | The client's accepted differences (qa/divergences.json) as the applier reads them. A row naming a cr-ref matches on the ref, its state and its… |
 | `computed-route/lib/apply-lengths.mjs` | manifest+script-call | Lengths the applier measures at one width. A width, inset or offset read as one pixel value at 1440 is wrong at 768 and 375, so it is written per… |
 | `computed-route/lib/apply-motion-behaviours.mjs` | manifest+script-call | The applier's behaviour decisions: a draft record the writer recognises as a script behaviour (lib/motion-behaviours.mjs:: recogniseBehaviour… |
 | `computed-route/lib/apply-motion-calls.mjs` | manifest+script-call | The applier's motion reads: a draft Element.animate call (lib/apply-read.mjs::factsOf) as the animation record the motion writer already turns into… |
@@ -1214,6 +1217,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/approved-identity.mjs` | script-call | Which proposed row a Bean approval (sites/<client>/build/intake/approved-decisions.json) still names. An approval's `rowId` is… |
 | `computed-route/lib/backlog-recheck.mjs` | manifest+script-call+skill | Re-check of the cross-client framework backlog (Spec 48 FR-48-68): re-runs G3 to G6 (lib/gate-chain.mjs's own gate functions) for every width of… |
 | `computed-route/lib/block-choice.mjs` | manifest+script-call | Which block the route chose for each draft section, against the block a person chose when building the same page by hand (tools/block-choice.mjs).… |
+| `computed-route/lib/block-wordings.mjs` | manifest+script-call | The words a block says of its own accord, read from its source (Spec 48 FR-48-7, for lib/draft-wordings.mjs's report): a block.json default the saved… |
 | `computed-route/lib/brand-registry.mjs` | manifest+script-call | The brand and contact registry (plugins/sgs-blocks/includes/data/brand-registry.json, FP-1): read from the one file, never copied into a table here.… |
 | `computed-route/lib/browser-close.mjs` | script-call | Closing a Chromium browser without waiting on a page that cannot answer. A graceful close waits on every page's main thread (Playwright's own bound… |
 | `computed-route/lib/build-compare.mjs` | manifest+script-call+skill | The sgs-blocks build on a local mirror against the build on a test site, before a mirror's database is pushed |
@@ -1271,6 +1275,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/deploy-hash.mjs` | manifest+script-call | The block-build hashes: md5 of a block's front-end build files, locally and on the site, so a build comparison and the foundation chain can tell… |
 | `computed-route/lib/discovered-layout.mjs` | manifest+script-call | Which discovered values may answer a row (lib/resolve.mjs::resolveDiscovered, lib/css-equivalence/effect.mjs::discoveredWrite). A discovered… |
 | `computed-route/lib/discovered-reads.mjs` | manifest+script-call | The one reader of a discovered setting's recorded reads (the site look's `discovered`, lib/calibrate.mjs::discoverEffects… |
+| `computed-route/lib/draft-add-press.mjs` | manifest+script-call | What the draft does when its own add-to-bag button is pressed (Spec 48 FR-48-87, FR-48-61), found by pressing the button and watching the page, never… |
 | `computed-route/lib/draft-branches-io.mjs` | script-call | The files lib/draft-branches.mjs::branchIndex joins for one surface: `<surface>.origin.json` (written by fill.mjs), the fact record… |
 | `computed-route/lib/draft-branches.mjs` | manifest+script-call | FR-48-12 item 2: a row whose draft side is blank is classed by the draft's `sc-if` branches (Spec 48 §3.7). The row's live element is joined to its… |
 | `computed-route/lib/draft-defects-file.mjs` | manifest+script-call | Reads, merges and writes a client's `sites/<client>/build/qa/draft-defects.json` (Spec 48 FR-48-69) and renders the text that goes to Claude Design… |
@@ -1323,7 +1328,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-declared.mjs` | manifest+script-call | Declared values for Fill (Spec 48 FR-48-8, code first): what the draft's code sets on each target, beyond Fill's own property list. readDraft reads… |
 | `computed-route/lib/fill-default-ticker.mjs` | manifest+script-call | The overflow ticker a code-built bar starts with (Spec 48 FR-48-78; Spec 38A FR-38A-44; Bean, 4 December, Design 12). |
 | `computed-route/lib/fill-device-mode.mjs` | manifest+script-call | A block that draws itself one way on one device and another way on another (Spec 48 FR-48-8): a setting choosing how the block draws (a fixture… |
-| `computed-route/lib/fill-diagram.mjs` | — | Measure a rendered draft's dimension diagram into sgs/diagram-dimension settings (plan archive/2026-10-07-measured-diagram-block.md §C). R-47-4… |
+| `computed-route/lib/fill-diagram.mjs` | — | Measure a rendered draft's dimension diagram into sgs/diagram-dimension settings. R-47-4: every number comes from the rendered page in a real… |
 | `computed-route/lib/fill-dimensions.mjs` | manifest+script-call | A draft's size against a block's built-in size (Spec 48 FR-48-8) for Fill. The generic resolver writes a plain size property to the setting that… |
 | `computed-route/lib/fill-drawer-geometry.mjs` | manifest+script-call | A panel the draft pins to one screen edge (Spec 48 FR-48-8): a drawer whose own CSS is `position: fixed` with `top: 0`, a pinned side (`left: 0` or… |
 | `computed-route/lib/fill-edge-border.mjs` | manifest+script-call | The padding an edge strip was drawn over, shortened by the border that stands for it (lib/skeleton-edge-border.mjs). |
@@ -1464,7 +1469,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-state-apply.mjs` | script-call | In-page helpers of the state reader (Spec 48 FR-48-81, lib/fill-state-read.mjs::readStates): entering and leaving one state token on its host, and… |
 | `computed-route/lib/fill-state-code.mjs` | script-call | The code read of a state look (Spec 48 FR-48-81, R-47-4): a state the browser cannot be put into for a test (:visited, which scripts and DevTools… |
 | `computed-route/lib/fill-state-combos.mjs` | script-call | The state combinations a draft's stylesheets hold (Spec 48 FR-48-81, split from lib/fill-state-read.mjs): which vocabulary tokens a selector carries… |
-| `computed-route/lib/fill-state-defect.mjs` | script-call | A state rule the draft declares and never paints, built from the code (Spec 48 FR-48-69, FR-48-34 test 1, FR-48-73): intake lists a `style-hover`… |
+| `computed-route/lib/fill-state-defect.mjs` | manifest+script-call | A state rule the draft declares and never paints, built from the code (Spec 48 FR-48-69, FR-48-34 test 1, FR-48-73): intake lists a `style-hover`… |
 | `computed-route/lib/fill-state-focus.mjs` | manifest+script-call | Keyboard focus beside a written hover look (Spec 48 FR-48-81, plan decisions 1 and 6 of 2026-10-24). Every SGS hover setting also paints… |
 | `computed-route/lib/fill-state-host.mjs` | manifest+script-call | A drawn state look the element's own settings cannot hold, held by the setting that can (Spec 48 FR-48-81). Two places hold it: |
 | `computed-route/lib/fill-state-inherited.mjs` | manifest+script-call | A movement an ancestor's hover gives a child through an inherited custom property: the child declares `transform: var(--x, none)` and only the… |
@@ -1485,7 +1490,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-switch-held.mjs` | manifest+script-call | A block setting that draws one part's look onto another part (data/part-switches.json: the nav drawer menu's `caretBoxOnTrailingIcon` draws the… |
 | `computed-route/lib/fill-text-home.mjs` | manifest+script-call | A block whose words are printed by its parts takes a text property on the part, not on its root or on a part that only holds them. A draft states… |
 | `computed-route/lib/fill-tilt-perspective.mjs` | manifest+script-call | The draft's perspective on an ancestor of a card it tilts with the pointer (Spec 48 FR-48-78, Spec 38A section 10): the tilt carries its own… |
-| `computed-route/lib/fill-timing.mjs` | manifest+script-call | State transition timing for Fill (Spec 48 FR-48-81; .claude/plans/archive/2026-10-20-states-wave.md "Motion timings and states"): what the draft's… |
+| `computed-route/lib/fill-timing.mjs` | manifest+script-call | State transition timing for Fill (Spec 48 FR-48-81): what the draft's code declares as `transition-duration` and `transition-timing-function`… |
 | `computed-route/lib/fill-token-ref.mjs` | script-call | Token references for Fill's writes (Spec 32 FR-32-29, Spec 48 FR-48-41): a value the draft element states through one of the draft's own tokens is… |
 | `computed-route/lib/fill-twin-reaim.mjs` | manifest+script-call | A property the root reads that belongs to the part sharing its draft element (lib/fill-shared-element.mjs::rootTwinProps): the part's own target… |
 | `computed-route/lib/fill-underline-sweep.mjs` | manifest+script-call | The animated underline (Spec 48 FR-48-81; the "sweep" look of the three underline looks): a link drawn with no line of its own whose underline grows… |
@@ -1524,6 +1529,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/harness-evaluate.mjs` | manifest+script-call | Evaluating in-page functions that wait on the page's own timers or frames, on a page under lib/intake-harness.mjs's paused clock. |
 | `computed-route/lib/head-check.mjs` | manifest+script-call+skill | The checks for the draft's head (Spec 48 FR-48-84), on what lib/intake-head.mjs::readHead read: |
 | `computed-route/lib/header-opens.mjs` | manifest+script-call | A menu or panel the site header opens (a mega menu): its handoff record's kind is `menu` or `panel` and its parent record is the header. Intake roots… |
+| `computed-route/lib/hover-driver.mjs` | manifest+script-call | What sets off a hover effect (Spec 38A §6.2, Source; Spec 48 FR-48-78): the one reading of what the draft states about it, and the one decision of… |
 | `computed-route/lib/identity.mjs` | manifest+script-call | Exact draft identity for pairing (Spec 48 route-accuracy R4). A block's draft element is named by the Claude Design runtime's own stamp (a `tpl`… |
 | `computed-route/lib/inline-text.mjs` | manifest+script-call | What inline markup each SGS text setting holds (Spec 48 FR-48-97), from the framework's own record and never a list here: |
 | `computed-route/lib/instrument-debt.mjs` | manifest+script-call | The instrument-debt list (Spec 48 FR-48-67): sites/<client>/build/qa/instrument-debt.json holds every I-class row the gate chain produced, grouped by… |
@@ -1658,7 +1664,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/link-shape.mjs` | manifest+script-call | What a link setting holds of the address its block prints, from the setting's name and default: the one classification calibration probes a link… |
 | `computed-route/lib/list-delay.mjs` | manifest+script-call | The delay a draft computes from a list item's index (`Math.min( i * 26, 320 )`, `140 + i * 55`, `80 + Math.min( k * 45, 360 )`, or the inventory's… |
 | `computed-route/lib/live-boxes.mjs` | script-call | The live page's block boxes at 1440 and at 375 (the width a block hidden on desktop, such as a drawer's, shows at), for the pairing rule that gives a… |
-| `computed-route/lib/loop-body.mjs` | script-call | Parent writes over one loop body (Spec 48 FR-48-14): the ancestor hop (lib/resolve.mjs::resolveViaAncestor) writes a parent setting whose paint… |
+| `computed-route/lib/loop-body.mjs` | manifest+script-call | Parent writes over one loop body (Spec 48 FR-48-14): the ancestor hop (lib/resolve.mjs::resolveViaAncestor) writes a parent setting whose paint… |
 | `computed-route/lib/machine-load.mjs` | manifest+script-call | The machine's load right now, and whether it has room for one more worker. A heavy job never waits for a slot: it starts at once, and inside it… |
 | `computed-route/lib/manifest-build.mjs` | manifest+script-call+skill | The surfaces manifest builder (Spec 48 section 2): one sites/<client>/build/surfaces.json entry per confirmed page-map row that has a post id, one… |
 | `computed-route/lib/media/absorb.mjs` | script-call | Spec 49 §11 "Absorption" and the placement rows: which draft wrapper merges into the media, and where a media element goes. |
@@ -1719,9 +1725,9 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/pair-scope.mjs` | script-call | Twin containment: whether a hand pair's two elements hold the same words (scripts/computed-route/pairs.mjs). |
 | `computed-route/lib/pair-text.mjs` | script-call | The text a saved block shows, normalised the way the pairing rules compare it (lib/refresh-pairs.mjs, lib/pair-wrappers.mjs). |
 | `computed-route/lib/pair-wrappers.mjs` | script-call | The second pairing pass (lib/refresh-pairs.mjs): a block the type-and-text rule cannot judge (a container, an icon, a button group, a form step: it… |
-| `computed-route/lib/pairs-page.mjs` | manifest+script-call | In-page collectors for scripts/computed-route/pairs.mjs (block pairing, plan .claude/plans/archive/2026-10-04-spec47-full-coverage.md). |
+| `computed-route/lib/pairs-page.mjs` | manifest+script-call | In-page collectors for scripts/computed-route/pairs.mjs (block pairing). |
 | `computed-route/lib/pairs-recheck.mjs` | script-call | The width re-check of a pairing run (pairs.mjs): each kept draft finder is read again at the re-check widths, and a block whose finder fails at one… |
-| `computed-route/lib/pairs.mjs` | manifest+script-call+skill | Block pairing for full coverage (plan .claude/plans/archive/2026-10-04-spec47-full-coverage.md): every block of a surface is paired with its draft… |
+| `computed-route/lib/pairs.mjs` | manifest+script-call+skill | Block pairing for full coverage: every block of a surface is paired with its draft element through the walker's word matcher, never through a guessed… |
 | `computed-route/lib/part-derive-finders.mjs` | manifest+script-call | The in-page finders of derived slots (Spec 48 FR-48-6), each a `js` finder run with the node's draft element as `root` |
 | `computed-route/lib/part-derive-live.mjs` | manifest+script-call | Derived part locators (Spec 48 FR-48-87; a finder of the one deriver, lib/part-derive.mjs): the shop look finds a part no hand locator names from the… |
 | `computed-route/lib/part-derive-shop.mjs` | manifest+script-call | The draft elements of the shop parts (Spec 48 FR-48-60 to FR-48-62), found by their locators and given to Fill to read (a pass of the one deriver… |
@@ -1991,8 +1997,10 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/svg-parts-from-records.mjs` | manifest+script-call | The SVG part animation (the `svgParts` document of src/shared/svg-parts/svg-parts.js, stored as a hero's `backgroundSvgParts` and a logo's… |
 | `computed-route/lib/svg-screen.mjs` | script-call+skill | The SVG safety screen for handoff assets (Spec 48A FR-48A-10). Parses the SVG as namespace-aware XML (saxes, from the route's own pinned install) and… |
 | `computed-route/lib/sweep-breakpoints.mjs` | manifest+script-call | The breakpoint half of the group sweep (tools/sweep-matrix.mjs, Spec 48 FR-48-45): every width at which the draft's layout changes, whether it lines… |
+| `computed-route/lib/sweep-files.mjs` | manifest+script-call | The files of a sweep folder, so a sweep that stops partway can never pass for a finished one (tools/sweep-matrix.mjs, tools/act-check.mjs). An… |
 | `computed-route/lib/sweep-matrix.mjs` | manifest+script-call | The group sweep's coverage matrix (tools/sweep-matrix.mjs, Bean's rule of 2026-12-21: at the start of a group of surfaces one sweep covers every… |
 | `computed-route/lib/sweep-pointer.mjs` | manifest+script-call | The hover, focus and pressed looks of every shown control on a page, paired with the draft's or not (tools/clone-ledger.mjs --visible… |
+| `computed-route/lib/sweep-verdict.mjs` | manifest+script-call | What `sweep-matrix.mjs --check` fails on besides an unread cell: a difference a visitor would notice that the client's accepted list |
 | `computed-route/lib/sweep-visible.mjs` | manifest+script-call | What a visitor sees of a surface, compared draft against clone (tools/clone-ledger.mjs --visible, run by tools/sweep-matrix.mjs). The ledger's… |
 | `computed-route/lib/sweep.mjs` | manifest+script-call+skill | The whole-site sweep (FR-47-3): every surface's latest Solve report as one row per distinct open issue. An issue is solve-report.mjs::wholePage's: a… |
 | `computed-route/lib/temp-guard.mjs` | manifest+script-call | Heavy route tools refuse to run with the system temp folder on C: (plan 2026-11-25-land-fixes-and-editor-cleanup, Task 1): tests, sweeps and browsers… |
@@ -2049,12 +2057,12 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/manifest.mjs` | manifest+script-call+skill | The surfaces manifest generator (Spec 48 section 2): sites/<client>/build/surfaces.json from the confirmed page map. |
 | `computed-route/media-upload.mjs` | manifest+script-call+skill | Media upload to an ID map (Spec 48 FR-48-58): lib/media-upload.mjs over one client and one site. |
 | `computed-route/origin.mjs` | manifest+script-call+skill | Origin command (Spec 48 route-accuracy R4): the exact draft identity of a committed tree's blocks. |
-| `computed-route/pairs.mjs` | manifest+script-call+skill | Block pairing command (plan .claude/plans/archive/2026-10-04-spec47-full-coverage.md). |
+| `computed-route/pairs.mjs` | manifest+script-call+skill | Block pairing command. |
 | `computed-route/part-look.mjs` | manifest+script-call | Reads a client's shop look from its draft and says which settings of the Cart, Checkout, `sgs/account` and `sgs/cart` blocks it holds… |
 | `computed-route/refresh-pairs.mjs` | manifest+script-call | Refreshes a surface's block-to-draft pairs from the saved post and the draft's inventory, with no clone route and no write to the site… |
 | `computed-route/register-sweep.mjs` | script-call | Register <-> sweep command (A4). |
 | `computed-route/shop-fixtures.mjs` | manifest+script-call+skill | Spec 48 section 16, "Minimum fixture products": creates a simple and a variable WooCommerce product (price, stock, image) on a test site for the shop… |
-| `computed-route/shop-load-more-check.mjs` | manifest+script-call | Live proof for the shop "Load more" mode (FR-30-3b, plan .claude/plans/archive/2026-11-02-shop-load-more.md Batch 2). |
+| `computed-route/shop-load-more-check.mjs` | manifest+script-call | Live proof for the shop "Load more" mode (FR-30-3b, Batch 2). |
 | `computed-route/shop-parts.mjs` | manifest+script-call+skill | Spec 48 FR-48-60, FR-48-61, FR-48-62: maps a client's draft shop surfaces (buy box, filter, basket drawer) to their framework homes and prints the… |
 | `computed-route/site-build.mjs` | manifest+script-call+skill | The site build (Spec 48 FR-48-55): every row of the confirmed sites/<client>/build/page-map.json made on one site once, with its menus, front and… |
 | `computed-route/site-check.mjs` | manifest+script-call+skill | The functional check of one client's clone (Spec 48 §3.7): does it WORK, where the walker only compares styles. |
@@ -2064,6 +2072,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/state-map.mjs` | manifest+script-call | The generated state map for one surface (Spec 48 FR-48-13). |
 | `computed-route/sweep.mjs` | manifest+script-call+skill | Sweep command: reads every surface's latest Solve report (`<buildDir>/qa/solve/<surface>/<timestamp>/solve-report.json`) and writes… |
 | `computed-route/toast-read.mjs` | manifest+script-call | The draft's add-to-bag message into the site's toast tokens and words (Spec 48 FR-48-87, lib/draft-toast.mjs): opens the served draft at each width… |
+| `computed-route/tools/act-check.mjs` | script-call | What a press and a scroll do, what a control paints and how wide a line is declared, draft against clone (lib/act-checks.mjs). Run beside the group… |
 | `computed-route/tools/block-choice.mjs` | manifest+script-call | Offline: the block the route chose for each draft section against the block a person chose when building the same page by hand, surface by surface… |
 | `computed-route/tools/browser-ceilings.mjs` | script-call | Generous browser ceilings for the route's test processes. `tools/run-tests.mjs` starts every test file with `--import` of this file, which gives each… |
 | `computed-route/tools/cause-table.mjs` | — | The cause table: turns the cross-client census JSON (census-all.mjs --json --out <file>.json) into two CSVs for the dashboard. |

@@ -14,7 +14,7 @@ THREE hand-kept copies of the same attribute names:
   3. `render.php`   — the same keys again, hand-read and composed
 
 Nothing binds the three. They drift, and this repo has already paid for that:
-D805 (2026-08-26) was a PHP roster and a JS roster of the same eleven block
+(2026-08-26) was a PHP roster and a JS roster of the same eleven block
 names disagreeing, with eight blocks getting hover motion no client could
 switch off. Four gates exist to CATCH control-wiring mistakes
 (`check-control-ux`, `check-dead-controls`, `check-duplicate-controls`,

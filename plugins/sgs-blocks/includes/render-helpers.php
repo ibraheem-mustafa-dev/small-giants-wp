@@ -115,7 +115,7 @@
  *                                     is implemented on top of it.)
  *
  *   helpers-svg-gradient.php        — sgs_svg_stroke_gradient,
- *                                     sgs_svg_inject_defs (D636/D644 icon/SVG
+ *                                     sgs_svg_inject_defs (icon/SVG
  *                                     gradient mechanism — converts a
  *                                     validated CSS gradient string into an
  *                                     SVG <linearGradient>/<radialGradient>

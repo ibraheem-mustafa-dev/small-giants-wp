@@ -2,7 +2,7 @@
 /**
  * FR-38-32 particle trail — per-instance colour override.
  *
- * WHY THIS FILE EXISTS (D846, 2026-08-27).
+ * WHY THIS FILE EXISTS (2026-08-27).
  *
  * `particles.js` reads the trail colour from the emitter's resolved `color`,
  * i.e. the inherited TEXT colour. That was a deliberate choice — a client

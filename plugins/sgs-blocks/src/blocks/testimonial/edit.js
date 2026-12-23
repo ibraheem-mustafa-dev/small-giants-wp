@@ -3,7 +3,7 @@
  *
  * Visual thumbnail picker selects one of 7 layout variants. Each field is a
  * typed attribute rendered by the block itself (NOT child blocks), so per-element
- * RichText + typography controls are legitimate (D192 carve-in). All fields are
+ * RichText + typography controls are legitimate (carve-in). All fields are
  * optional + gated — an empty field renders no node on the frontend.
  */
 import { __ } from '@wordpress/i18n';
@@ -87,7 +87,7 @@ const STYLESHEET_BORDER_VARIANTS = [
 	'rating-led',
 ];
 
-// No-inline migration contract §B3 (D294): testimonial is a content-KIND
+// No-inline migration contract §B3: testimonial is a content-KIND
 // composite using only box+width, so it migrates BLOCK-PRIVATE — dropped
 // SGS_Container_Wrapper (render.php) and, correspondingly, the shared
 // ContainerWrapperControls import here. `padding` and `margin` are each ONE
@@ -587,7 +587,7 @@ export default function Edit( {
 	} );
 
 	// Per-element inline style — raw colour value (hex or token), best-effort font size.
-	// D636 Task 1b — the sibling quoteColourGradient attribute wins when set.
+	// Task 1b — the sibling quoteColourGradient attribute wins when set.
 	const quoteInlineStyle = {
 		...resolveTextColourPreviewStyle( quoteColour, quoteColourGradient ),
 		...typographyPreviewStyle( attributes, 'quote', previewTier ),
@@ -701,7 +701,7 @@ export default function Edit( {
 			{ ( rootLinkPreviewCss || linkPreviewCss ) && (
 				<style>{ rootLinkPreviewCss + linkPreviewCss }</style>
 			) }
-			{ /* D618/D619 — ONE grouped, SGS-OWNED colour panel, mounted FIRST
+			{ /* ONE grouped, SGS-OWNED colour panel, mounted FIRST
 			   so it sits at the top of the inspector Styles tab. Replaces the
 			   scattered DesignTokenPicker rows that used to sit in "Rating
 			   appearance" (ratingColour), "Typography" (quoteColour/
@@ -811,7 +811,7 @@ export default function Edit( {
 					{
 						/* Name colour — was a bare DesignTokenPicker inside the
 						   "Typography" panel's nested ToolsPanel (comment there
-						   cited D622, since superseded — every fill/text/link
+						   cited an earlier change, since superseded — every fill/text/link
 						   colour lives in this shared panel now, see
 						   SgsColourPanel.js's own docblock). Consolidated
 						   alongside its sibling role row. */
@@ -1352,7 +1352,7 @@ export default function Edit( {
 							</ToolsPanelItem>
 						) }
 						{ /* Rating colour moved to the shared SgsColourPanel above
-						     (D622 is superseded). */ }
+						     (An earlier change is superseded). */ }
 					</ToolsPanel>
 				) }
 
@@ -1642,7 +1642,7 @@ export default function Edit( {
 								}
 							/>
 						</ToolsPanelItem>
-						{ /* Moved in from the shared SgsColourPanel (D622 — an
+						{ /* Moved in from the shared SgsColourPanel (an
 						     element-scoped colour belongs in its own element's
 						     TIER 1 panel; "quote text" is a declared element
 						     whose attrMap claims quoteColour). Same row shape,
@@ -1770,7 +1770,7 @@ export default function Edit( {
 										__next40pxDefaultSize
 									/>
 								</ToolsPanelItem>
-								{ /* Moved in from the shared SgsColourPanel (D622). */ }
+								{ /* Moved in from the shared SgsColourPanel. */ }
 								<DesignTokenPicker
 									label={ __(
 										'Summary colour',

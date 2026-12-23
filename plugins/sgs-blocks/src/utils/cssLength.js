@@ -8,7 +8,7 @@
  * control to a `UnitControl` changes the stored value to a STRING, so each of
  * those attributes migrates to `type: string` — and WordPress SILENTLY coerces
  * or discards a value whose type does not match the block.json declaration
- * (D338), so getting this wrong loses the setting with no error.
+ *, so getting this wrong loses the setting with no error.
  *
  * The two rules below are the whole contract, and both sides of the render
  * boundary must agree on them:

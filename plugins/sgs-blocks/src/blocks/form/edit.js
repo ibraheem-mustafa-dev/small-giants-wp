@@ -231,7 +231,7 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 	// the correct resolver. Mirrors render.php's scoped `.sgs-form__button
 	// --submit`/`.sgs-form__progress` rules (render.php:211-241).
 	const [ palette ] = useSettings( 'color.palette' );
-	// submitColourGradient (D636 gradient rollout finish, 2026-09-04) — the
+	// submitColourGradient (gradient rollout finish, 2026-09-04) — the
 	// gradient sibling wins over the flat submitColour when set+valid, same
 	// precedence as render.php's sgs_resolve_text_colour_or_gradient().
 	const submitTextPreviewStyle = resolveTextColourPreviewStyle(
@@ -1101,7 +1101,7 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 	return (
 		<>
 			<AddFieldControl rootClientId={ fieldRoot } />
-			{ /* D619 — ONE grouped, SGS-OWNED colour panel, rendered FIRST so it
+			{ /* ONE grouped, SGS-OWNED colour panel, rendered FIRST so it
 			   sits at the top of the inspector. Replaces the inline
 			   `DesignTokenPicker` rows that used to sit in the "Submit
 			   Button" / "Progress Bar" / "Focus State" panels below.

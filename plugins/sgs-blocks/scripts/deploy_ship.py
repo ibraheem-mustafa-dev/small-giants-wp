@@ -47,7 +47,7 @@ def step_collect(dry_run: bool, theme: bool, blocks: bool,
     A blocks deploy regenerates a dev-free Composer autoloader first and ALWAYS restores the dev-included one
     afterwards, even on failure. The payload must carry an autoloader with zero references to PHPStan/PHPUnit (their
     folders are excluded, and a dev-included vendor/composer/autoload_files.php requiring them fatal'd the live site,
-    D849), while the working tree needs the dev-included one for check-render-undefined-vars.py and PHPStan. The bytes
+    An earlier change), while the working tree needs the dev-included one for check-render-undefined-vars.py and PHPStan. The bytes
     are read inside that window and held in memory, so a fallback full upload later ships exactly the same files.
     The target's client theme.json is placed in the payload here (the PROVEN CAUSE note in deploy_common.py).
     """
@@ -60,7 +60,7 @@ def step_collect(dry_run: bool, theme: bool, blocks: bool,
         rc = composer_dump_autoload(False, no_dev=True)
         if rc != 0:
             err(f"composer dump-autoload --no-dev failed (exit {rc}): refusing to ship a dev-included autoloader "
-                "(the bug that fatal'd the live site, D849). Nothing was collected.")
+                "(the bug that fatal'd the live site). Nothing was collected.")
             return rc, None
     try:
         try:
@@ -78,7 +78,7 @@ def step_collect(dry_run: bool, theme: bool, blocks: bool,
         leaks = deploy_delta.dev_autoload_leaks(payload)
         if leaks:
             err("the payload's Composer autoloader still names dev-only packages (PHPStan/PHPUnit), which are not "
-                f"shipped, so every page would fatal (D849): {', '.join(leaks)}. The --no-dev regeneration did not take.")
+                f"shipped, so every page would fatal: {', '.join(leaks)}. The --no-dev regeneration did not take.")
             return 2, None
         # SIZE GUARD. Any untracked tree dropped inside the plugin or theme folder ships silently; the only symptom
         # is a suddenly large payload, so fail closed and name the biggest folders.

@@ -6,7 +6,7 @@ Motion Wave A build. Matches the existing db-consistency check interface
 
 WHY THIS GUARD EXISTS
 ----------------------------------------------------------------------------------------
-UPDATED 2026-08-01 (D432 integration): `/sgs-update` now DOES touch `fx_effects` —
+UPDATED 2026-08-01 (integration): `/sgs-update` now DOES touch `fx_effects` —
 `sgs-update-v2.py`'s Stage 1 runs seed-motion-fx-registry.py as a tail step
 (`_run_motion_fx_registry_seed`), so a full `/sgs-update` reseeds this table too. That
 write is idempotent and always matches FX_EFFECTS (the seeder is the sole writer either
@@ -188,7 +188,7 @@ def run(conn: sqlite3.Connection) -> list[Violation]:
             mismatches.append(f"scope: db={db_scope!r} expected={expected['scope']!r}")
         if db_requires != expected["requires"]:
             mismatches.append(f"requires: db={db_requires!r} expected={expected['requires']!r}")
-        # D416 — pins drives the end control's wording, triggers drives which
+        # pins drives the end control's wording, triggers drives which
         # "When it starts" options a client is offered. Both are read by the
         # editor via the generated map, so drift here silently changes the
         # inspector rather than erroring anywhere.
@@ -318,7 +318,7 @@ def _self_test() -> int:
         # Inject: corrupt EACH guarded column in turn, one at a time.
         #
         # Injecting only ONE column would prove only that column is compared.
-        # When pins/triggers were added (D416) the single-column self-test kept
+        # When pins/triggers were added the single-column self-test kept
         # passing while saying nothing about them — a guard is only proven for
         # the fields its self-test actually perturbs, and "I added the
         # comparison" is not evidence the comparison runs. Every column the
@@ -332,7 +332,7 @@ def _self_test() -> int:
         # creates_panel were guarded-but-unproven and a regression in any of
         # their comparison branches would have read green forever. That is the
         # exact failure the comment above describes happening once already with
-        # pins/triggers at D416; it had simply happened again, five columns
+        # pins/triggers; it had simply happened again, five columns
         # wider, without anyone counting SELECT-width against tuple-length.
         #
         # ⛔ IF YOU ADD A COLUMN TO run()'s COMPARISON, ADD IT HERE IN THE SAME

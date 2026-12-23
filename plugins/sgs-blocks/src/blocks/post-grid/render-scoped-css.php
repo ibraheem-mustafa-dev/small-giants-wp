@@ -67,7 +67,7 @@ if ( ! empty( $post_grid_style_engine_args ) ) {
 }
 
 // Typography — migrated off WP-native supports.typography onto the shared
-// sgs_typography_css_rule() helper (D971/D972 full-replacement track). The
+// sgs_typography_css_rule() helper (full-replacement track). The
 // native support's actual target was .sgs-post-grid__title (block.json used
 // to declare selectors.typography for it, not the block root), so this reads
 // the 'title'-prefixed attrs and scopes the rule at the same selector the
@@ -103,7 +103,7 @@ if ( '' !== $post_grid_preset_bg_slug ) {
 	$post_grid_classes[] = 'has-' . $post_grid_preset_bg_slug . '-background-color';
 }
 
-// FR-32-4 as amended (D345): the per-instance card custom-property VALUES used
+// FR-32-4 as amended: the per-instance card custom-property VALUES used
 // to ride inline on EVERY card root (class-post-grid-rest.php). They are
 // per-block-instance, not per-card, so they emit once here as a scoped
 // descendant rule. Being a descendant selector on the block root, it also
@@ -320,7 +320,7 @@ if ( is_array( $post_grid_pin_value ) && array() !== $post_grid_pin_value ) {
 	}
 }
 
-// categoryBadgeBgColour background layer — moved to ::after (D292) so the
+// categoryBadgeBgColour background layer — moved to ::after so the
 // categoryBadgeColour text-colour gradient can use background-clip:text on the
 // same element. This MUST run before the text-colour trio loop below.
 $badge_bg_paint_decl = sgs_background_paint_decl( $card_params['categoryBadgeBgColour'], $attributes['categoryBadgeBgColourGradient'] ?? '' );
@@ -328,7 +328,7 @@ if ( '' !== $badge_bg_paint_decl ) {
 	$responsive_css .= sgs_block_background_layer_css( $root_sel . ' .sgs-post-grid__badge,' . $root_sel . ' .sgs-post-grid__category', $badge_bg_paint_decl );
 }
 
-// D956 (778879732 rollout, Phase 3) — titleColour/excerptColour/metaColour/
+// (778879732 rollout, Phase 3) — titleColour/excerptColour/metaColour/
 // readMoreColour gradient siblings. Emitted as DIRECT declarations at the real
 // card element selectors (not the --sgs-pg-* custom-property chain above,
 // which cannot carry a gradient), scoped under $root_sel so the same
@@ -434,7 +434,7 @@ foreach ( $hover_border as $hover_border_tier => $hover_border_value ) {
 // (sgs_hover_state_rules() maps `:focus-within` to it), since the element that
 // receives focus (the read-more link) is a descendant, not the card itself.
 //
-// Flat-or-gradient (D636 "text" builder) — sgs_resolve_text_colour_or_gradient()
+// Flat-or-gradient ("text" builder) — sgs_resolve_text_colour_or_gradient()
 // picks textColourHoverGradient when set + valid, leaving the flat
 // textColourHover value untouched. sgs_text_colour_decl() emits a plain
 // `color:` declaration for a flat colour, or the background-clip:text trio of

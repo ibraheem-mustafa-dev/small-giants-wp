@@ -127,7 +127,7 @@ const PALETTE = 'palette-a';
 // than assumed.)
 const GROUND_COLOUR = Object.freeze( [ 250 / 255, 249 / 255, 246 / 255 ] );
 
-// ⛔ C1 FIX (2026-08-29) + TIME_SCALE FIX (2026-09-03, D930). The rig SCALES
+// ⛔ C1 FIX (2026-08-29) + TIME_SCALE FIX (2026-09-03). The rig SCALES
 // u_time INSIDE its shader — shaders/68467.glsl:230,
 // `displace(..., u_time * u_speed, ...)` — with u_speed = 4e-5
 // (index.html:222, the live light-theme preset `P`). Ours originally used
@@ -298,7 +298,7 @@ class HarnessError extends Error {}
  * narrow for poc-replica.html's palette fetch. Delegates to harness-lib.mjs's
  * shared `serve()` (extensionless-`.js` resolution ON, matching this file's
  * pre-extraction behaviour exactly) — see that module's header for why this
- * used to be a hand-rolled copy and no longer is (D888).
+ * used to be a hand-rolled copy and no longer is.
  *
  * @return {Promise<{origin: string, close: Function}>} Server handle.
  */
@@ -460,7 +460,7 @@ elif cmd == 'maskedmean':
 
 elif cmd == 'silhouette_iou':
     # silhouette_iou <ref> <cand> <x> <y> <w> <h>  -- SHAPE-ONLY comparison,
-    # isolating geometry/twist from colour/shading (D886/D888's leading
+    # isolating geometry/twist from colour/shading (an earlier change's leading
     # UNTESTED hypothesis). Each side's PAINTED mask (pixels differing from
     # THAT side's own background, exactly painted_mask()'s logic in
     # 'maskedmean' above) is a pure silhouette -- it says nothing about HUE,
@@ -1431,7 +1431,7 @@ async function main() {
 					`(background/clip fraction: ${ ( masked.background_fraction * 100 ).toFixed( 1 ) }%)`
 			);
 
-			// SILHOUETTE-ONLY (shape, not colour) — the D886/D888 leading
+			// SILHOUETTE-ONLY (shape, not colour) — the leading
 			// UNTESTED hypothesis, tested directly rather than inferred from
 			// bias_over_abs. Reuses the two PNGs already captured for this
 			// rung; no new render mode, no shader change (a shader edit is a

@@ -20,9 +20,9 @@
  * wrapper capabilities (align, maxWidth, etc.). The block is
  * a CONTENT-KIND composite — only width layers are emitted (no bg/grid/shapes).
  *
- * `contentWidth` is deliberately absent (D540) — $base_opts below passes
+ * `contentWidth` is deliberately absent — $base_opts below passes
  * `wrap_inner => false` on EVERY branch, so `.sgs-container__inner` never
- * renders and a width control targeting it would do nothing. D540 reserves
+ * renders and a width control targeting it would do nothing. Reserves
  * the name for a block that genuinely renders an inner band; this one cannot.
  *
  * Shell classes:
@@ -464,7 +464,7 @@ $sgs_attribute_tag_box_css       .= sgs_product_card_border_css( $sgs_attribute_
 $sgs_card_typo_css         .= $sgs_attribute_tag_box_css;
 
 // ── Text-colour gradient siblings: title / desc / price / priceNote ──────
-// Mirrors the tagTextColour/tagTextColourGradient triad below (D636 rollout)
+// Mirrors the tagTextColour/tagTextColourGradient triad below (rollout)
 // — sgs_resolve_text_colour_or_gradient() + sgs_text_colour_decl() +
 // sgs_text_colour_gradient_fallback_rule(). Each of these 4 attrs previously
 // painted ONLY via a colour-valued CSS custom property (--sgs-card-title-
@@ -753,7 +753,7 @@ if ( 'typed' === $source_mode ) {
 	// — NOT the bound `.product-card__view` / `.product-card__add-to-cart`
 	// selectors, which never render in typed markup. Folded into
 	// $sgs_card_typo_css so ONE <style> tag carries every typed-mode override.
-	// bg_layer=true (D940 batch): moves ctaColourBackground onto a `::after`
+	// bg_layer=true (batch): moves ctaColourBackground onto a `::after`
 	// layer, freeing ctaColourText for a future text-gradient sibling. Not
 	// positioned (confirmed — no `position` on this selector in style.css),
 	// so the helper's own `position:relative` is safe here.
@@ -819,8 +819,8 @@ if ( 'typed' === $source_mode ) {
 // class (sgs-button--{style}) and those selectors don't exist there, so a typed
 // card must NOT ship this dead <style>. One rule governs the CTA across every
 // bound branch (FP-9 / CG-9). $sgs_card_typo_tag is REBUILT to fold it in.
-// bg_layer=true (D940 batch): moves ctaColourBackground onto a `::after`
-// layer per branch (D940's comma-split fix), freeing ctaColourText for a
+// bg_layer=true (batch): moves ctaColourBackground onto a `::after`
+// layer per branch (comma-split fix), freeing ctaColourText for a
 // future text-gradient sibling. Neither branch is positioned in style.css.
 $sgs_card_typo_css .= sgs_button_kit_css(
 	$attributes,
@@ -1280,7 +1280,7 @@ if ( 'wc-product' === $source_mode && ! empty( $data['is_variable'] ) ) {
 		// gets black text, a saturated/dark primary gets white). Value is IDENTICAL
 		// for every occurrence (the discount label + every "best value" ladder row),
 		// so it is emitted ONCE as a scoped rule on this card's uid (no-inline
-		// contract §A / FR-32-4, D345) rather than inline `style="--sgs-pc-badge-fg:…"`
+		// contract §A / FR-32-4) rather than inline `style="--sgs-pc-badge-fg:…"`
 		// per element. $sgs_card_typo_tag is REBUILT so the addition is picked up by
 		// every `$inner = $sgs_card_typo_tag . ob_get_clean()` assembly point below
 		// (mirrors the typed-mode CTA/tag rebuild pattern above).
@@ -1599,7 +1599,7 @@ if ( 'wc-product' === $source_mode && ! empty( $data['is_variable'] ) ) {
 				<?php endif; ?>
 				<?php
 				// FP-H: heading tag from headingLevel (allowlisted string — injection-safe); title via override helper.
-				// D649: the title carries `sgs-product-card__title` so styling keys on IDENTITY,
+				// the title carries `sgs-product-card__title` so styling keys on IDENTITY,
 				// not tag name.
 				?>
 				<div class="sgs-product-card__title-row">
@@ -1999,7 +1999,7 @@ echo sgs_product_card_wishlist_markup( $attributes );
 	<?php if ( '' !== $sgs_badge_inbody ) : ?>
 		<span class="sgs-product-card__tag sgs-product-card__tag--<?php echo esc_attr( $variant_style ); ?>"><?php echo sgs_rich_text_kses( $sgs_badge_inbody, false ); ?></span>
 	<?php endif; ?>
-	<?php // FP-H: heading tag from headingLevel (allowlisted string — injection-safe); title via override helper. D649: class carries the styling — see the sibling site above. ?>
+	<?php // FP-H: heading tag from headingLevel (allowlisted string — injection-safe); title via override helper. Class carries the styling — see the sibling site above. ?>
 	<div class="sgs-product-card__title-row">
 		<<?php echo $sgs_bound_htag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- allowlisted 'h2'|'h3'|'h4'|'p'. ?> class="sgs-product-card__title">
 		<?php if ( '' !== $card_permalink && $sgs_pc_title_link ) : ?>

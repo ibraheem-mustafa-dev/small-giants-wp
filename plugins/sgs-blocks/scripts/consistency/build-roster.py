@@ -6,7 +6,7 @@ This is the audit DENOMINATOR: every later "0 findings across the roster" claim 
 roster.json's block set. DB-first (FP-1) — never hardcode the count. Re-run after /sgs-update.
 
 Modes: (no args) write roster.json | --check freshness gate (DB vs on-disk, full payload
-compare — the roster-freshness gate closing the gap behind D523 + the 2026-07-30 18-block
+compare — the roster-freshness gate closing the gap behind an earlier change + the 2026-07-30 18-block
 false-positive incident) | --self-test proves --check genuinely fails on stale input and
 clears on regen (temp copy only — never touches the real roster.json or the DB).
 
@@ -171,7 +171,7 @@ def build_payload() -> dict:
     """Query the live DB and build the roster payload exactly as `main()` would write it.
 
     Factored out of `main()` (2026-08-12, closing the roster-freshness gap behind
-    D523 + the 2026-07-30 18-block false-positive incident) so `--check`, the normal
+    the 2026-07-30 18-block false-positive incident) so `--check`, the normal
     write path, and `--self-test` all share ONE query, never three copies that could
     silently drift apart from each other.
     """

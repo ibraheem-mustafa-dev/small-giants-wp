@@ -63,7 +63,7 @@ function buildWrapperStyle( attributes ) {
 	// backgroundColour/textColour attrs (SgsColourPanel) instead of
 	// style.color.background/.text (supports.color.background/.text are now
 	// false). Mirrors sgs/quote's buildWrapperStyle.
-	// D636 gap-closure — textColourGradient sibling wins when set+valid,
+	// gap-closure — textColourGradient sibling wins when set+valid,
 	// switching the preview to the background-clip:text shape (matches
 	// render.php's sgs_resolve_text_colour_or_gradient()/sgs_text_colour_decl()).
 	Object.assign(
@@ -83,7 +83,7 @@ function buildWrapperStyle( attributes ) {
 		wrapperStyle.backgroundImage = backgroundColourGradient;
 	}
 
-	// border* are block-private attrs (SgsBorderControl, D876/D881 standard) —
+	// border* are block-private attrs (SgsBorderControl, standard) —
 	// not WP-native style.border.* (undeclared in block.json, silently
 	// discarded by WordPress — check-undeclared-attrs finding).
 	Object.assign(

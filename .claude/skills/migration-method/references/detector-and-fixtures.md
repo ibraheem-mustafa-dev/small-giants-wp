@@ -4,13 +4,13 @@ Loaded from SKILL.md. Contents: Step 4 (recogniser choice, anchoring, skeleton t
 
 ## Step 4 — Choose the recogniser, then copy the skeleton
 
-⛔ **FIRST: does a detector for this subject ALREADY EXIST and report findings?** If Step 1 found one that already carries `--check`/`--self-test` and is registered (e.g. `inspector-scan`, every rule across every block), then **Steps 4 and 5 are N/A: say so and go to Step 7b.** You are not building a recogniser; you are burning down the backlog of one that works. Forcing Steps 4-5 here produces a second detector competing with the first. (D778.)
+⛔ **FIRST: does a detector for this subject ALREADY EXIST and report findings?** If Step 1 found one that already carries `--check`/`--self-test` and is registered (e.g. `inspector-scan`, every rule across every block), then **Steps 4 and 5 are N/A: say so and go to Step 7b.** You are not building a recogniser; you are burning down the backlog of one that works. Forcing Steps 4-5 here produces a second detector competing with the first.
 
 **Pick the tool before you copy anything:**
 
 - **Single-token, single-line target** (a function rename, a constant swap) → the line classifier in `migrate-length-sanitiser.py`. Right tool; its refusal rules are the point.
 - **Multi-line shape** (a JSX mount, an object literal, a closure body, anything with `{...}`) → **an AST, not a regex.** The working in-repo model is `plugins/sgs-blocks/scripts/colour-codemod/adopt.js`: `@babel/parser` (already installed) and the same CLI contract. It is itself **unwired** (absent from `gates.json`): copy its shape, not its wiring.
-- **Neither: a single-function body swap, or any change small in FILES but large in BLAST RADIUS.** Steps 4-7 do not fit and you should not force them. **`crosscheck()` is the part that transfers** (a whole-corpus precondition `transform()` cannot see); `classify()`, `EXCLUDE`, `PAT`, `targets()`, `rel()` and `unrecognised` are all N/A. Record that, and go to Step 6: the fixtures still apply in full. (D775.)
+- **Neither: a single-function body swap, or any change small in FILES but large in BLAST RADIUS.** Steps 4-7 do not fit and you should not force them. **`crosscheck()` is the part that transfers** (a whole-corpus precondition `transform()` cannot see); `classify()`, `EXCLUDE`, `PAT`, `targets()`, `rel()` and `unrecognised` are all N/A. Record that, and go to Step 6: the fixtures still apply in full.
 
 ⛔ **A line classifier applied to a multi-line shape is the commonest way a codemod corrupts 5% of its targets silently.**
 
@@ -70,7 +70,7 @@ Loaded from SKILL.md. Contents: Step 4 (recogniser choice, anchoring, skeleton t
 
 ## Step 5 — The transform is SHAPE-TO-SHAPE, not find-and-replace
 
-⛔ **N/A when the detector already exists** (Step 4's box). More than that, this step MISLEADS at scale: *"count your cases before concluding a change needs human judgement"* is right for a codemod and wrong for a findings backlog. `21-render-without-control`'s findings each need an inspector control DESIGNED for that block: design decisions, not one case with many hole-values. No `transform()` can write them. Go to Step 7b. (D778.)
+⛔ **N/A when the detector already exists** (Step 4's box). More than that, this step MISLEADS at scale: *"count your cases before concluding a change needs human judgement"* is right for a codemod and wrong for a findings backlog. `21-render-without-control`'s findings each need an inspector control DESIGNED for that block: design decisions, not one case with many hole-values. No `transform()` can write them. Go to Step 7b.
 
 `transform()` is three things:
 
@@ -82,7 +82,7 @@ A migration feels judgement-heavy exactly when step 1 is done by grep. A grep se
 
 > **The test: if two instances differ only in their hole values, they are ONE case, not two.**
 
-⛔ **Apply the test across FILES, not just the one `transform()` sees.** `transform(text, relpath)` cannot see a precondition living in another file. Adding a control to 17 `edit.js` files looks like ONE case, but only some of their `render.php` call the shared helper, and the two that render the property do it in incompatible shapes (object-typed vs scalar): three cases. **Put the check in `crosscheck()`** (Step 4). The test cuts both ways: D632 found **six different shadow-control shapes**, which is six cases, not one.
+⛔ **Apply the test across FILES, not just the one `transform()` sees.** `transform(text, relpath)` cannot see a precondition living in another file. Adding a control to 17 `edit.js` files looks like ONE case, but only some of their `render.php` call the shared helper, and the two that render the property do it in incompatible shapes (object-typed vs scalar): three cases. **Put the check in `crosscheck()`** (Step 4). The test cuts both ways: an earlier change found **six different shadow-control shapes**, which is six cases, not one.
 
 ## Step 6 — Write the fixtures before the transform
 

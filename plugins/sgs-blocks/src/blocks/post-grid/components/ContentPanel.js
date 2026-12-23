@@ -149,7 +149,7 @@ export default function ContentPanel( { attributes, setAttributes, set } ) {
 								__next40pxDefaultSize
 							/>
 							{ /* Excerpt colour moved to the shared SgsColourPanel
-									     above (D622, which used to route it here, is
+									     above (which used to route it here, is
 									     superseded — see that component's own docblock). */ }
 						</>
 					) }
@@ -424,7 +424,7 @@ export default function ContentPanel( { attributes, setAttributes, set } ) {
 								) }
 							</ResponsiveOverride>
 							{ /* Read more colour moved to the shared SgsColourPanel
-									     above (D622 is superseded). */ }
+									     above (An earlier change is superseded). */ }
 						</>
 					) }
 				</SgsBooleanField>

@@ -10,7 +10,7 @@
  * (mobile ← tablet ← desktop); desktop always resolves concrete.
  *
  * Reshaped from an earlier boolean-object shape to this string enum (Spec 35
- * T1.4 fold-in, D400+, 2026-07-28) so header-level and row-level behaviours
+ * T1.4 fold-in, an earlier change+, 2026-07-28) so header-level and row-level behaviours
  * share ONE cascade + ONE vocabulary — `sgs_resolve_on_tiers()` /
  * `resolveOnTiers()` now take the SAME `onMarker='on'`/`defaultValue='off'`
  * pair everywhere instead of a boolean pair for rows and a string pair for

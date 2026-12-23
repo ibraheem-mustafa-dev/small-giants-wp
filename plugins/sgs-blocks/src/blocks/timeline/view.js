@@ -123,7 +123,7 @@ import { narrowQueryOf } from './switch-query';
 	 * bottom edge. This is what puts the fill head (and, by construction, the
 	 * milestone dot painted at the same `top: calc(fill * 100%)` expression) ON
 	 * the reading line rather than 78-92% down a still-readable block — the
-	 * defect measured in `reports/visual-diff/timeline-2026-08-30.md` Addendum 18.
+	 * defect measured.
 	 * `chromeOffsetPx()` and `window.innerHeight` are both read live on every
 	 * call rather than cached, because the sticky header's measured height and
 	 * the viewport size can both change without a full reload.

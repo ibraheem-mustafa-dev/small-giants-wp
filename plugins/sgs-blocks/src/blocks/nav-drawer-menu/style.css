@@ -194,7 +194,7 @@
 }
 
 /*
- * Wave 3C U-6 + U-7 row options (design .claude/reports/2026-09-25-u6-u7-design.md).
+ * Wave 3C U-6 + U-7 row options.
  * Structure only; render.php emits the per-instance, per-tier custom
  * properties (includes/nav-drawer-menu-extras-css.php) and the hover rules.
  *

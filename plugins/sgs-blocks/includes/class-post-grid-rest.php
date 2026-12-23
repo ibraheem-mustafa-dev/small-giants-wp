@@ -347,7 +347,7 @@ class Post_Grid_REST {
 	/**
 	 * Build the per-instance card custom-property declarations.
 	 *
-	 * FR-32-4 as amended (D345): these VALUES used to ride inline on every card
+	 * FR-32-4 as amended: these VALUES used to ride inline on every card
 	 * root. They are per-BLOCK-INSTANCE (every card in one grid gets identical
 	 * values, all derived from block attributes), so they belong in a single
 	 * scoped rule emitted by render.php, not repeated inline on each card.
@@ -361,7 +361,7 @@ class Post_Grid_REST {
 	 * @return string Declarations without braces, or '' if none apply.
 	 */
 	public static function card_vars_decls( array $params ): string {
-		// D956 (778879732 rollout, Phase 3): titleColour/excerptColour/metaColour/
+		// (778879732 rollout, Phase 3): titleColour/excerptColour/metaColour/
 		// readMoreColour moved OFF this custom-property map to a direct
 		// sgs_text_colour_decl()/sgs_resolve_text_colour_or_gradient() emission
 		// in render.php (survey.js's `paints-via-colour-valued-custom-property`
@@ -428,7 +428,7 @@ class Post_Grid_REST {
 		// injected later match the class rules already printed with the grid.
 		$sgs_pg_uid = isset( $params['uid'] ) && is_string( $params['uid'] ) ? sanitize_html_class( $params['uid'] ) : '';
 
-		// FR-32-4 as amended (D345): the per-instance colour custom
+		// FR-32-4 as amended: the per-instance colour custom
 		// property VALUES are NO LONGER emitted inline on the card root. They are
 		// emitted once, by render.php, as a scoped
 		// `.{uid}.wp-block-sgs-post-grid .sgs-post-grid__card{…}` rule — see

@@ -36,7 +36,7 @@ function presetVar( prefix, slug ) {
  * browser already understands as a colour — hex, `rgb()`, `oklch()`, a named
  * keyword, or an existing `var(...)` reference — is returned untouched.
  *
- * ⛔ WHY THE LITERAL PASSTHROUGH EXISTS (D792, 2026-08-28). This function used
+ * ⛔ WHY THE LITERAL PASSTHROUGH EXISTS (2026-08-28). This function used
  * to wrap its argument UNCONDITIONALLY. That is correct for a slug and invalid
  * for a custom colour: `#00FF00` became `var(--wp--preset--color--#00FF00)`,
  * which is not a valid CSS value, so the browser discarded the whole
@@ -56,8 +56,7 @@ function presetVar( prefix, slug ) {
  * palette resolves to an unresolved `var()` with no fallback, which is invalid
  * CSS and drops the whole declaration silently. `currentColor` degrades to the
  * element's own resolved text colour instead, regardless of which CSS property
- * consumes the value. See
- * .claude/reports/2026-09-12-nav-menu-wave2-cluster5-architecture-solutions.md.
+ * consumes the value.
  *
  * SLUG-vs-LITERAL is decided by `CSS.supports()` rather than by porting the
  * server's 148-entry named-colour list. The browser IS the CSS colour spec, so
@@ -183,7 +182,7 @@ export function textGradientBoxStyle( align = '' ) {
 }
 
 /**
- * Editor-canvas preview style for a text-colour attribute (D636 Task 1b —
+ * Editor-canvas preview style for a text-colour attribute (Task 1b —
  * the "text" gradient builder). Mirrors the PHP-side
  * `sgs_resolve_text_colour_or_gradient()` + `sgs_text_colour_decl()`
  * (`includes/helpers-tokens.php`): TWO SIBLING attributes (corrected

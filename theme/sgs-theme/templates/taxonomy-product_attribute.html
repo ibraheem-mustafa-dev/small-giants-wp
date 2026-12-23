@@ -12,7 +12,7 @@
 
      Converted to SGS conventions vs the plugin original:
        - core/group -> sgs/container (core/group is banned; block-replacements.json)
-       - dropped layout:{"inherit":true,"type":"constrained"} on <main> per D725 —
+       - dropped layout:{"inherit":true,"type":"constrained"} on <main> —
          one cap per page and it is ours; <main> is contentWidth "full" and passes width
          through, sections cap their own content.
        - term-description kept: this template is a taxonomy archive and the term copy is
@@ -21,7 +21,7 @@
      BLOCK-VALIDATION RULE: every comment in this file stays OUTSIDE all block delimiters.
      A raw HTML comment is not a null placeholder, so inside a block's saved content it
      lands in the innerContent chunks and fails validation against save(). This cost a day
-     on 404.html and single.html (D755 session). Do not move these comments inline. -->
+     on 404.html and single.html (session). Do not move these comments inline. -->
 
 <!-- wp:template-part {"slug":"header","tagName":"header"} /-->
 

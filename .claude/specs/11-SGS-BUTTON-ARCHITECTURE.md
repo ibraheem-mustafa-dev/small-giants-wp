@@ -38,10 +38,10 @@ One canonical button block and one flexible container replace every CTA implemen
 A single button. Dynamic block: `plugins/sgs-blocks/src/blocks/button/render.php` drives the output and `save` returns `null`. Rulings the schema cannot state:
 
 - **`inheritStyle`** (`primary` | `secondary` | `outline` | `link` | `custom`, plus every preset name a site's snapshot carries on a site that sets `settings.custom.namedButtonPresets`, Spec 32 FR-32-33, so `block.json` holds no enum for it) selects the BEM variant class `.sgs-button--{preset}`, which sets the six `--sgs-btn-*` custom properties from that client's `--wp--custom--button-presets--{preset}--*` tokens (`plugins/sgs-blocks/src/blocks/button/style.css`). A `custom` or unknown value emits no modifier. The editor emits the same class, so WordPress's native "Transform to variation" control (the primary, secondary and outline block variations declared in `block.json`) visibly applies in the canvas.
-- **Presets seed, they do not lock.** Every button paints colour, border, hover, typography and shadow entirely from its own attributes; `inheritStyle` gates no styling. `plugins/sgs-blocks/src/blocks/button/presets.js` holds the seed values used by the built-in CTA "Apply preset" control of `sgs/product-card`, and `sgs/multi-button` offers a "Style preset" select that applies a preset to every child button at once (D283).
+- **Presets seed, they do not lock.** Every button paints colour, border, hover, typography and shadow entirely from its own attributes; `inheritStyle` gates no styling. `plugins/sgs-blocks/src/blocks/button/presets.js` holds the seed values used by the built-in CTA "Apply preset" control of `sgs/product-card`, and `sgs/multi-button` offers a "Style preset" select that applies a preset to every child button at once.
 - **Built-in buttons** (a button a block renders itself because it is tied to shop or flow behaviour) are not `sgs/button` blocks; they take the built-in button kit below.
 - **Content and hover.** `contentAlign`, `iconGap`, `note` and `textDecorationHover` are button-owned; their behaviour is described in `02-SGS-BLOCKS.md` (Button architecture). The hover lift, scale and opacity are the button's `sgsMotion` Hover panel (Spec 38A). `note` is rendered by `plugins/sgs-blocks/includes/helpers-button-note.php::sgs_button_note_html`. `iconBackground` and `iconShapeSize` draw a filled circle behind the icon; with `labelFromSiteInfo` the label is the Site Info value when the link source is phone, email or WhatsApp (an email obscured by `antispambot()`, `includes/helpers-button-site-info-label.php`).
-- **Per-device width** (`widthType`, `customWidth` and its unit are tier objects) renders in a uid-scoped `<style>` at the 768/1024 device tiers, so a button can be full width on mobile only (D280).
+- **Per-device width** (`widthType`, `customWidth` and its unit are tier objects) renders in a uid-scoped `<style>` at the 768/1024 device tiers, so a button can be full width on mobile only.
 - **Full width** is `plugins/sgs-blocks/src/blocks/button/style.css::.sgs-button--full`: `width:100%; flex:0 0 auto; align-self:stretch`. It fills the line as a flex-row item and keeps its content height in a flex column; a percentage flex-basis is never used because in a column it resolves against the parent's height.
 - **Label hardening (XS-9.2).** The label renders through `wp_kses` with an allowlist of `<br>`, `<strong>`, `<b>`, `<em>`, `<i>`, `<span class>` and `<code>`, which deliberately EXCLUDES `<a>`: the wrapper anchor is the block's own, and a nested anchor is invalid HTML and a phishing vector. The URL goes through `esc_url`, which blocks `javascript:`, `data:` and `vbscript:` schemes.
 
@@ -84,9 +84,9 @@ Each preset (primary, secondary, outline) carries the full per-state set: backgr
 
 - **Decision 22:** button presets are native theme.json `settings.custom.buttonPresets` (plus the Customiser panel). There is no Settings page and no `wp_options` bridge (`sgs_button_presets` names only a Customiser panel). Bean-approved.
 - **Decision 24:** WordPress natively generates every consumed `--wp--custom--button-presets--*` property from `theme.json` `settings.custom.buttonPresets`, so no PHP bridge exists.
-- **D283:** the locked inline-preset system is removed; presets seed attributes and every value stays editable. Bean-approved.
-- **D280:** per-device button width and the hover underline (`textDecorationHover`) are part of the surface.
-- **D270, D271, D293:** no `deprecated.js` and no version bumps pre-production; an attribute change ships without a deprecation path (`.claude/rules/block-authoring.md`).
+- ** ** the locked inline-preset system is removed; presets seed attributes and every value stays editable. Bean-approved.
+- ** ** per-device button width and the hover underline (`textDecorationHover`) are part of the surface.
+- ** ** no `deprecated.js` and no version bumps pre-production; an attribute change ships without a deprecation path (`.claude/rules/block-authoring.md`).
 
 ## 6. Gaps deliberately skipped
 

@@ -105,7 +105,7 @@ export function tierG( ...plugins ) {
  * working unchanged for every consumer that has no breakpoint of its own
  * (`fx-scrub.js`, `fx-pin-scrub.js`, `fx-split-reveal.js`).
  *
- * ⚠ DO NOT register a consumer's OWN breakpoint on this context (D416,
+ * ⚠ DO NOT register a consumer's OWN breakpoint on this context (
  * 2026-07-30). An earlier note here instructed exactly that, on the grounds
  * that nesting "reverts the same trigger twice and is documented as redundant".
  * Both halves were wrong, and acting on it would have shipped an accessibility

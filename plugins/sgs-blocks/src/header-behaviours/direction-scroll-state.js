@@ -1,6 +1,5 @@
 /**
- * Header scroll-trigger state machine (Wave 3C U-13 M-03, §4.6,
- * `.claude/reports/2026-09-26-u13-header-ink-design.md`).
+ * Header scroll-trigger state machine (Wave 3C U-13 M-03, §4.6).
  *
  * Kept as its own ES module (imported by `header-behaviours/view.js`, which is
  * a real webpack entry — bundled, not copied — so an import here reaches the

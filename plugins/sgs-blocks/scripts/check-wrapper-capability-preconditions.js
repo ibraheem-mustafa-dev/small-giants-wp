@@ -2,7 +2,7 @@
  * check-wrapper-capability-preconditions.js
  *
  * STRUCTURAL GUARD for the shared-wrapper capability declarations in each
- * block's `supports.sgs` — Spec 35A §F.2.1 + §F.2.2 (D637, step 7 of the
+ * block's `supports.sgs` — Spec 35A §F.2.1 + §F.2.2 (step 7 of the
  * shared-wrapper decomposition).
  *
  * TWO RULES, one script:
@@ -16,7 +16,7 @@
  *     already declared; it is not a guarantee the combination can't be
  *     declared in the first place. This rule is that guarantee, at build time.
  *
- *   RULE 2 — gridAreas RETIREMENT GUARD (§F.2.2, as closed by D639).
+ *   RULE 2 — gridAreas RETIREMENT GUARD (§F.2.2).
  *     `supports.sgs.gridAreas` is RETIRED. Declaring it on any block fails the
  *     build. It started as an orphan guard ("must have a live reader") — and
  *     building that reader is what proved the flag never needed one. Full
@@ -192,15 +192,15 @@ function checkPreconditions( manifests ) {
 /**
  * RULE 2 — `supports.sgs.gridAreas` is RETIRED. Declaring it fails the build.
  *
- * This rule started life (D637) as an orphan guard: "a non-empty `gridAreas`
+ * This rule started life as an orphan guard: "a non-empty `gridAreas`
  * must have at least one live reader". Building that reader is what proved the
- * flag never needed one, so the rule became a retirement guard instead (D639).
+ * flag never needed one, so the rule became a retirement guard instead.
  *
  * WHY THE FLAG WENT (do not reinstate it without reading this):
  *  - EDITOR — its only consumer, `GridAreaPanel`, was doubly unreachable (an
  *    AST census of all 17 `<ContainerWrapperControls>` mounts: 12 `layout`,
  *    5 `content`, ZERO `section`, and no consumer passed a `gridAreas` prop),
- *    AND it wrote the flat per-side storage D580 retired on 2026-08-11. The
+ *    AND it wrote the flat per-side storage an earlier change retired on 2026-08-11. The
  *    capability is delivered by each block's own object-shaped controls.
  *  - CONVERTER — the LIVE route is `assembly.py` step 3d: it walks the section
  *    root's children and derives each area name from the DRAFT's own BEM ELEMENT
@@ -235,7 +235,7 @@ function checkRetiredGridAreas( manifests ) {
 			dir,
 			areas,
 			message:
-				`${ slug } declares supports.sgs.gridAreas, which was RETIRED 2026-08-16 (D639). ` +
+				`${ slug } declares supports.sgs.gridAreas, which was RETIRED 2026-08-16. ` +
 				`It has no consumer and needs none: the editor capability comes from the block's ` +
 				`own per-area attrs, and area names come from the draft's CSS. ` +
 				`Remove the declaration — the per-area attrs ` +
@@ -256,7 +256,7 @@ function printSurvey( findings, manifests ) {
 	const out = [];
 	out.push( '[check-wrapper-capability-preconditions --survey]\n' );
 	out.push( `Blocks scanned: ${ manifests.length }` );
-	out.push( 'Rule 2: supports.sgs.gridAreas is RETIRED (D639) — any declaration is BLOCKING.\n' );
+	out.push( 'Rule 2: supports.sgs.gridAreas is RETIRED — any declaration is BLOCKING.\n' );
 
 	out.push( '-- Declared wrapper capabilities --' );
 	for ( const { slug, dir, manifest } of manifests ) {

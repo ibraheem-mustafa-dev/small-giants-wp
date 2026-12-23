@@ -1,5 +1,5 @@
 /**
- * The effect picker thumbnails (Spec 38 §11.2, D427, D479): the surface-treatment glyphs, the morph shape-pair and
+ * The effect picker thumbnails (Spec 38 §11.2): the surface-treatment glyphs, the morph shape-pair and
  * the motion-path route previews, each a small inline SVG drawn from the same data the render layer uses.
  *
  * @package
@@ -157,7 +157,7 @@ export function shapeThumbnail( d ) {
 /**
  * A route thumbnail — the actual curve, drawn small.
  *
- * The signed D427 shape is "the client picks a THUMBNAIL", and a thumbnail of
+ * The signed shape is "the client picks a THUMBNAIL", and a thumbnail of
  * a route is simply that route at 24px. Drawing it from the same `d` the render
  * layer will use means the preview cannot drift from the result.
  *

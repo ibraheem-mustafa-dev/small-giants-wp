@@ -423,7 +423,7 @@ def target_25_inspector_control_type(
     `behavioural-analyser/extract-signatures.py::extract_inspector_control_types`,
     now wired into `sgs-update-v2.py` Stage 1 as a tail step
     (`_run_inspector_control_type_seed`) with an overwrite-on-disagreement policy,
-    justified by `.claude/reports/inspector-control-type-audit-2026-07-21.md` (88/93
+    justified by the 2026-07-21 review (88/93
     DERIVED_CORRECT, 0 STORED_CORRECT). This function now ONLY ensures the column
     exists (idempotent, harmless to keep here since other enrich-db.py targets may
     run before sgs-update-v2.py on a fresh DB) — it writes NO row data.

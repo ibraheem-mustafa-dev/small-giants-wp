@@ -178,7 +178,7 @@ def main() -> int:
         return 0
 
     # Full replace: the ledger is DERIVED, so a stale row is a wrong row. The
-    # container_kind column (D762) drifted for exactly the opposite reason — its
+    # container_kind column drifted for exactly the opposite reason — its
     # writer only ever SET and never cleared, so a surface that stopped
     # qualifying kept its old value permanently. Replace-not-merge here by design.
     conn.execute("DELETE FROM components")

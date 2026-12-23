@@ -462,7 +462,7 @@
    - Caption: hidden in tile state, fades in inside lightbox, fast
    ========================================================================== */
 
-/* A native <dialog> opened with showModal() (D806), so it lives in the TOP
+/* A native <dialog> opened with showModal(), so it lives in the TOP
    LAYER and no ancestor stacking context can trap it. The old `z-index:100000`
    is GONE, not lowered: it was inert — `.entry-content` seals every page's
    content in a `z-index:1` context, so the sticky header's `z-index:100` won

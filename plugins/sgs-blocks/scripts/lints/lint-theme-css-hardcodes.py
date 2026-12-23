@@ -10,7 +10,7 @@ making clones drift from their reference sites (reference sites render
 headings at `normal`). See the removal note left in `core-blocks-critical.css`
 directly above the `/* ─── HEADINGS ─── */` block.
 
-Bean's locked DEFAULT-vs-HARDCODE test (`CLAUDE.md`, D338): a value is a
+Bean's locked DEFAULT-vs-HARDCODE test (`CLAUDE.md`): a value is a
 HARDCODE when it is an arbitrary literal that overrides a legitimate
 alternative source (a design token, `theme.json`, or "no value at all" i.e.
 inherit) with no purposeful basis. A component's OWN scoped constant that

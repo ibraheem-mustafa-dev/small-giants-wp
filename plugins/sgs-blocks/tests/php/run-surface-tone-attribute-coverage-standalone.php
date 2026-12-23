@@ -2,8 +2,7 @@
 /**
  * Detector: every block that (a) declares a `backgroundImage` attribute in its
  * own block.json AND (b) routes through `SGS_Container_Wrapper::render()` in
- * its render.php must also declare `surfaceTone` (U-13 §4.3/§4.4,
- * .claude/reports/2026-09-26-u13-header-ink-design.md) — the "Surface tone:
+ * its render.php must also declare `surfaceTone` (U-13 §4.3/§4.4) — the "Surface tone:
  * Automatic / Light / Dark" override that lets an operator override the
  * automatic image-tone judgement in helpers-surface-tone.php.
  *

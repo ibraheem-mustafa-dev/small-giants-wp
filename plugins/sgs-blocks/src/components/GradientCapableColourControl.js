@@ -1,8 +1,8 @@
 /**
  * GradientCapableColourControl — the text-colour gradient rollout's shared
- * control (D636 Task 1b, "text" builder).
+ * control (Task 1b, "text" builder).
  *
- * Same row/popover/tabs shape as `DesignTokenPicker`'s D609 state-row
+ * Same row/popover/tabs shape as `DesignTokenPicker`'s state-row
  * (`SgsColourStateControl`) — swatch + label toggle, in-popover Normal/Hover
  * tabs when there is more than one state — so a block adding gradient
  * capability to one colour row does not visually diverge from every other

@@ -25,7 +25,7 @@ The legacy shape is FLAT TIER SIBLINGS: a scalar base plus `fooTablet` /
 
 ⛔ THIS IS A CENSUS, NOT A GATE. It has no `--check` mode and must NOT be added
 to `prebuild`. Putting a non-gating script in a gate chain is enforcement
-theatre (D545). Its output is a WORK-LIST for the per-block migration, which is
+theatre. Its output is a WORK-LIST for the per-block migration, which is
 deterministic, repetitive work suited to `/delegate`.
 
 ⚠ A FLAT FAMILY IS A CANDIDATE, NOT A DEFECT. Triage is per-family and this
@@ -37,7 +37,7 @@ script deliberately does not pretend otherwise:
   * A PER-TIER ASSET (videoUrl/videoId/thumbnail on sgs/media,
     beforeImageId/Url on sgs/before-after) is a different RESOURCE per device,
     not a cascading value. `sgs/media`'s tiers are a deliberate runtime SWAP
-    (D521) precisely because three <video> elements would each begin fetching.
+ precisely because three <video> elements would each begin fetching.
     Migrating those to a tier object may be wrong. The survey flags them with
     an `asset_like` hint so triage starts from evidence.
   * INDEPENDENT PER-DEVICE FLAGS (sgsHideOn*) are conjunctive — the

@@ -189,11 +189,11 @@ if ( $use_auto_flex ) {
 // Spacing (padding/margin) is a SEPARATE mechanism the shared wrapper
 // already handles scoped internally — not duplicated here.
 $root_sel = '.' . $uid . '.sgs-feature-grid';
-// D303: $uid is ALSO a class (the wrapper applies it as an id via extra_attrs) so the
+// $uid is ALSO a class (the wrapper applies it as an id via extra_attrs) so the
 // class-scoped `.{$uid}.sgs-feature-grid` colour/border rules match this element.
 $classes = array( 'sgs-feature-grid', $mode_class, $uid );
 
-// D636 — sibling gradient attribute wins when set+valid.
+// sibling gradient attribute wins when set+valid.
 $fg_text_colour           = isset( $attributes['textColour'] ) ? (string) $attributes['textColour'] : '';
 $fg_text_colour_gradient  = isset( $attributes['textColourGradient'] ) ? (string) $attributes['textColourGradient'] : '';
 $fg_text_colour_effective = sgs_resolve_text_colour_or_gradient( $fg_text_colour, $fg_text_colour_gradient );

@@ -14,7 +14,7 @@
  * exists but nothing renders it), which is the opposite direction — a container
  * whose children were deleted still has perfectly valid attribute wiring.
  *
- * Earned 2026-08-16 (D639). Moving `<BackgroundPanel>` out of `sgs/site-header`
+ * Earned 2026-08-16. Moving `<BackgroundPanel>` out of `sgs/site-header`
  * into a Styles-tab sibling deleted the mount but left its surrounding
  * `<ToolsPanelItem label="Background" …>` wrapper standing and empty. The full
  * `npm run build` passed all ~50 gates with that defect in the tree.

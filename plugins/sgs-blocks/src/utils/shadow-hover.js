@@ -1,7 +1,6 @@
 /**
  * The automatic hover shadow — the JS twin of `includes/helpers-shadow-hover.php`.
- *
- * Design: `.claude/reports/2026-09-23-shadow-hover-lift-design.md` (H1/H2). A preset slug looks
+ * A preset slug looks
  * up `settings.custom.shadowHover` (passed in as `map`, since this module has no WordPress
  * settings access of its own): another preset slug becomes a preset variable reference; a
  * literal is validated through `composeShadow()` before being trusted, then referenced by the

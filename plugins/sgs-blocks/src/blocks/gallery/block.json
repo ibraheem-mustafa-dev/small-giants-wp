@@ -5,7 +5,7 @@
 	"version": "0.2.0",
 	"title": "SGS Image Gallery",
 	"category": "sgs-content",
-	"description": "Image gallery with grid, masonry, and carousel layouts plus lightbox viewing. supports.filter.duotone (T3.5, D402 ADOPT) targets each gallery picture via the selectors.filter.duotone map — WP core renders duotone as a generated class + <style> tag, not an inline style attribute, so no render.php changes are needed.",
+	"description": "Image gallery with grid, masonry, and carousel layouts plus lightbox viewing. supports.filter.duotone (T3.5, an earlier change ADOPT) targets each gallery picture via the selectors.filter.duotone map — WP core renders duotone as a generated class + <style> tag, not an inline style attribute, so no render.php changes are needed.",
 	"keywords": [
 		"gallery",
 		"images",
@@ -618,7 +618,7 @@
 				"object"
 			],
 			"default": "",
-			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (border-gradient rollout). Non-empty wins over borderColour."
 		},
 		"borderColourHoverGradient": {
 			"type": [

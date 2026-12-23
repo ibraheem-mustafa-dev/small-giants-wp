@@ -7,8 +7,7 @@
  *
  *  1. Dismissal for announcement bars (displayMode='announcement',
  *     dismissible=true) — unchanged from before U-15.
- *  2. U-15 self-changing messages
- *     (`.claude/reports/2026-09-26-u15-notice-message-design.md` §3.3):
+ *  2. U-15 self-changing messages:
  *     rotate/random cycling between two or more sgs/notice-message children.
  *
  * Storage strategy (dismissal only):

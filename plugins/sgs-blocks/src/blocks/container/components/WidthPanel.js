@@ -77,7 +77,7 @@ function contentWidthPreset( v ) {
  *   Tiers: the single object attr `maxWidth` = {desktop,tablet,mobile}.
  *
  * CONTENT BAND: ToggleGroupControl with tokens normal / wide / full / custom.
- *   DEFAULT IS 'normal' (~1200px band), changed from 'full' on 2026-08-21 by D706's
+ *   DEFAULT IS 'normal' (~1200px band), changed from 'full' on 2026-08-21
  *   fix commit 2d291992. Every container that does not say 'full' therefore RENDERS a
  *   .sgs-container__inner band AND takes core's .has-global-padding gutter. This
  *   docblock said 'full' for the whole of that day; do not trust it over block.json.
@@ -102,10 +102,10 @@ function contentWidthPreset( v ) {
  *
  * The measured case is sgs/product-card: it passes `wrap_inner => false` on
  * EVERY render branch, so `.sgs-container__inner` never exists there, and
- * `contentWidth` was DELETED from its block.json at D540 precisely because the
+ * `contentWidth` was DELETED from its block.json at precisely because the
  * attribute was dead. That deletion fixed the storage but left this control
  * still rendering and still writing — WordPress then discarded the write
- * (D338), so the bug simply moved rather than closing. Re-declaring the
+ *, so the bug simply moved rather than closing. Re-declaring the
  * attribute would have moved it back.
  *
  * ⛔ Do NOT drive this off `kind === 'content'` instead. That was checked and
@@ -142,11 +142,11 @@ export function WidthPanel( {
 	// object, NOT ResponsiveControl, which writes one flat attr per tier. Do
 	// NOT revert to an attrMap of
 	// `{desktop:'maxWidth', tablet:'maxWidthTablet', mobile:'maxWidthMobile'}`:
-	// WordPress SILENTLY DISCARDS an attribute a block does not declare (D338),
+	// WordPress SILENTLY DISCARDS an attribute a block does not declare,
 	// so both tiers would save nothing, and the desktop branch would write a
 	// STRING into an object-typed attr — which coerces to the default and
 	// destroys the whole setting. That exact mismatch shipped live on 19 blocks
-	// after pass 1 migrated `gap` without its control (D563).
+	// after pass 1 migrated `gap` without its control.
 	//
 	// ResponsiveOverride owns the inherit semantics itself (a blank non-desktop
 	// tier inherits the tier above, desktop always concrete), so the local

@@ -1,13 +1,13 @@
 <?php
 /**
- * Icon/SVG stroke-gradient mechanism (D636 gradient rollout, Builder 4).
+ * Icon/SVG stroke-gradient mechanism (gradient rollout, Builder 4).
  *
  * SGS icons (Lucide + the bundled @wordpress/icons subset) are STROKE-based
  * inline SVG: every glyph is emitted with `stroke="currentColor"` as a
  * presentation attribute (`includes/lucide-icons.php`, `includes/
  * wp-icons.php`), and the block that hosts the icon paints it by setting
  * `color:` on an ancestor element — a flat colour only, since CSS `color`
- * cannot hold a gradient (D643/D644).
+ * cannot hold a gradient.
  *
  * A gradient CANNOT ride the same `color`/`currentColor` chain, so this is a
  * genuinely different technique from the background/text/border gradient

@@ -2,7 +2,7 @@
 /**
  * The JS surface-tone resolver against the SAME cases as the PHP standalone
  * (tests/php/run-surface-tone-standalone.php) — case for case, so the two
- * cannot silently drift (D6, `.claude/reports/2026-09-23-shadow-tone-design.md`).
+ * cannot silently drift (D6).
  *
  *   node scripts/tests/test-surface-tone.mjs
  */

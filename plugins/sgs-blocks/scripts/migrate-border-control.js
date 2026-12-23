@@ -64,7 +64,7 @@
  *              copied that drop until 2026-08-29. It is a defect, not the target
  *              shape: `linked` decides whether the picker stores the palette
  *              token SLUG or a baked hex, so losing it freezes a client's colour
- *              against every future re-skin (D684). 5 of the 6 real Shape-A
+ *              against every future re-skin. 5 of the 6 real Shape-A
  *              blocks carry it, and the single-value form could not express it
  *              at all until `colourLinked` was added to SgsBorderControl.
  *
@@ -561,7 +561,7 @@ function buildSgsBorderControlJsx( src, style, baseIndent, ctx ) {
 	// decide whether a picked colour is stored as the palette token SLUG or as a
 	// baked hex (:126), and whether a stored slug resolves for display (:88/:201).
 	// Dropping it would silently freeze a client's colour against every future
-	// re-skin -- the D684 failure. Both output forms carry it: the multi-state
+	// re-skin -- the failure. Both output forms carry it: the multi-state
 	// form passes `linked` through on each state object, and the single-state
 	// form uses SgsBorderControl's `colourLinked` prop (added 2026-08-29 for
 	// exactly this -- before that the single-value shape could not express it).
@@ -1207,7 +1207,7 @@ function runSelfTest() {
 	// `linked: true` survives the transform. It decides whether the picker stores
 	// a palette token SLUG or a baked hex (GradientCapableColourControl.js:126),
 	// so dropping it silently freezes a client's colour against future re-skins
-	// -- the D684 failure. 5 of the 6 real Shape-A blocks carry it. The
+	// -- the failure. 5 of the 6 real Shape-A blocks carry it. The
 	// positive-selectcontrol fixture already contained `linked: true` while
 	// NOTHING asserted on it, so the transform dropped it through 14 green
 	// assertions; these two close that hole.

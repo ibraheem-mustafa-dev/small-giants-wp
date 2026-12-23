@@ -19,7 +19,7 @@ theme/sgs-theme/patterns/hero-video-background.php):
     ctaPrimary*/ctaSecondary* are STILL declared as scalar attrs but render.php
     says (its own header comment, FR-22-6/FP-14) they are "NO LONGER read
     here" / "deliberately NOT read" / "no fallback" — kept only for
-    deprecated.js back-compat (which this framework has since deleted, D271
+    deprecated.js back-compat (which this framework has since deleted
     no-deprecations policy). The REAL content mechanism is InnerBlocks:
     save.js is `<InnerBlocks.Content />`, and render.php builds
     `'<div class="sgs-hero__content">' . $content . '</div>'` with ZERO
@@ -54,7 +54,7 @@ MAPPING (cover attr -> hero attr, verb, evidence):
                          splitImage/splitMedia {url,id,alt,...} convention,
                          render.php lines ~122-138). GAP if url is set without
                          an id (external/non-library url — no reliable id to
-                         populate; guessing the shape risks the D328/D291
+                         populate; guessing the shape risks the earlier change
                          object-attr-coercion class already logged in project
                          memory). DROPPED (no loss) when url is empty, as in
                          the one real instance — sgs/hero also renders with no
@@ -66,7 +66,7 @@ MAPPING (cover attr -> hero attr, verb, evidence):
                          are accepted — render.php line 857 resolves it through
                          the shared sgs_colour_value() helper, verified used
                          for both preset and raw colour forms elsewhere in the
-                         framework, D302). customOverlayColor wins when present
+                         framework). customOverlayColor wins when present
                          (core's own "user picked a custom colour" precedence).
   isUserOverlayColor  -> dropped — editor-UI selector flag only (which of the
                          two colour attrs is "active"); resolved above at
@@ -122,7 +122,7 @@ MAPPING (cover attr -> hero attr, verb, evidence):
   poster / anything
   else unlisted        -> falls through to the generic catch-all GAP.
 
-CONTENT COLUMN (structural, not attr-level — exempt from the D338 gate's
+CONTENT COLUMN (structural, not attr-level — exempt from the gate's
 per-attr accounting, which is keyed to `core/cover`'s OWN top-level attrs,
 never a nested child block's attrs):
   The cover's inner HTML is re-parsed as WP blocks. A single wrapping

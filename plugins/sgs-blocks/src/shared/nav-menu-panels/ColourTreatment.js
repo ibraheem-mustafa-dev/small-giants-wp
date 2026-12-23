@@ -14,7 +14,7 @@
  * `scripts/inspector-scan/rules/31-golden-colour-control.js` resolves a row's
  * state count only from a literal (or a `fillRow`/`textRow` call) it can see in
  * THIS block's own `edit.js` or in `src/components/` — a states array moved to a
- * block-folder sibling resolves to nothing (D738). Nothing in this file is a row
+ * block-folder sibling resolves to nothing. Nothing in this file is a row
  * or a state: it is the presentational node each row hands to `SgsColourPanel`'s
  * `after` slot. `colourRows`, every `states` array and every `fillRow`/`textRow`
  * call stay in `edit.js`, untouched by this split.
@@ -94,14 +94,14 @@ export function sweepEligible( eligibility, treatment, attributes ) {
 /**
  * The hover-treatment selector rendered directly beneath a row's Hover swatch.
  *
- * ⛔ OMIT, NEVER DISABLE (D609 field 9c). An unavailable third option is dropped
+ * ⛔ OMIT, NEVER DISABLE (field 9c). An unavailable third option is dropped
  * from `options` by the caller rather than rendered greyed-out — a control a
  * client can find and click to no effect is the failure the rule prevents.
  *
  * A `ToggleGroupControl` choosing a visual treatment with a
  * conditional sub-control beneath it.
  *
- * ⚠ Control-shape authority is Spec 35 Part O's D810 table (2–4 options with a
+ * ⚠ Control-shape authority is Spec 35 Part O's table (2–4 options with a
  * longest label ≤ 12 characters → `ToggleGroupControl`), gate-backed by
  * `scripts/check-enum-control-shape.py` — NOT
  * `TypographyControls.js::SGS_TYPOGRAPHY_SWITCHER_MAX_SEGMENTED`, which governs

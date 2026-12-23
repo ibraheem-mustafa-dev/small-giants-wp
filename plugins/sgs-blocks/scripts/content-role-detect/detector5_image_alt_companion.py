@@ -2,13 +2,13 @@
 """
 Detector 5 -- derive the image<->alt COMPANION relationship from render.php.
 
-WHAT THIS CLOSES (D497)
+WHAT THIS CLOSES
 ------------------------
 ``block_attributes.alt_companion_attr`` links an alt-text attribute to the image
 attribute it describes. Today all pairs are HAND-DECLARED in
 ``attr-classification-overrides.json`` because there is no consistent NAME rule
 (``sgs/product-card.image`` -> ``imageAlt`` vs ``sgs/media.imageUrl`` -> ``imageAlt``).
-D497 rules that hand-declaration is debt: there IS a structural signal that has never
+An earlier change rules that hand-declaration is debt: there IS a structural signal that has never
 been used -- the url/id value and the alt value are passed to the SAME `<img>`
 EMISSION (the same ``sprintf``/``printf`` format call, the same array literal, or the
 same inline ``src=``/``alt=`` pair), sourced from the SAME block attributes.
@@ -110,7 +110,7 @@ PLUGIN_ROOT = SCRIPT_DIR.parent.parent          # plugins/sgs-blocks
 BLOCKS_DIR = PLUGIN_ROOT / "src" / "blocks"
 INCLUDES_DIR = PLUGIN_ROOT / "includes"
 
-# The seven pairs this detector re-derives from source alone (six from D497 +
+# The seven pairs this detector re-derives from source alone (six from an earlier change +
 # posterMedia/posterAlt added by the OBJECT-COMPANION extension below, which
 # closes the gap where a block's ONLY <img> emission for its image attribute
 # lives in a cross-file helper -- includes/helpers-media.php's

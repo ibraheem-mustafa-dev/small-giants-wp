@@ -1,6 +1,6 @@
 """check_tier_composition.py — Check #7: tier ↔ composition_role/container_kind.
 
-Spec ref: F6 deferred follow-up (D237)
+Spec ref: F6 deferred follow-up
 
 Every blocks.tier='class-section' block (a composite with a built-in wrapper)
 MUST have:

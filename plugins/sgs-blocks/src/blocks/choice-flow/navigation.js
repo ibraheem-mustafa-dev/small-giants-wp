@@ -4,7 +4,7 @@
  * Split out of `view.js` (which was growing past this codebase's 250-line JS
  * guideline) — this file owns step visibility, the progress bar/stepper/
  * badge, Back, session persistence, and the D1/D2/D3 Continue model (Bean's
- * review, 2026-09-26, plan `2026-09-26-choice-flow-ux-and-guided-buybox.md`).
+ * review, 2026-09-26).
  * `view.js` keeps only the module bootstrap (click delegation, store()
  * registration) and calls into this file's exports.
  *

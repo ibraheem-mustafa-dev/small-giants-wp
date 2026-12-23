@@ -5,9 +5,7 @@
  *
  * Reads each block's `block.json` `supports.sgs.elements` manifest (schema of
  * record: .claude/specs/35-BLOCK-INSPECTOR-UX-STANDARD.md PART O §"THE ELEMENT
- * MANIFEST" — rehomed there 2026-08-08 from
- * .claude/plans/archive/spec-35-compound-control-sets-design.md, which is
- * archived and must not be cited as live) and, for every element × declared
+ * MANIFEST") and, for every element × declared
  * cluster, checks
  * the block exposes EVERY member of that cluster's member set (from
  * scripts/consistency/cluster-member-sets.json — itself derived from the

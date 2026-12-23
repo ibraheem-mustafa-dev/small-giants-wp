@@ -4,7 +4,7 @@
 WHAT AND WHY
 ------------
 `block_attributes.attr_type='object'` conflates three genuinely different
-shapes (`.claude/plans/cloning-pipeline-tier-migration-requirements.md`
+shapes (
 G5): flat_sibling (has a declared Tablet/Mobile sibling), tier_object (one
 attribute unpacked into `{desktop,tablet,mobile}`), box_only (represents
 `{top,right,bottom,left}` box sides). `attr_type` and `box_family` are

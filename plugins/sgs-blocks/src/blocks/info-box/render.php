@@ -7,7 +7,7 @@
  * echoes $content (InnerBlocks) for all card content — icon/media, heading,
  * subtitle, text body, and button.
  *
- * BLOCK-PRIVATE, NO-SGS-CONTAINER-WRAPPER (matches the D294 content-KIND
+ * BLOCK-PRIVATE, NO-SGS-CONTAINER-WRAPPER (matches the content-KIND
  * composite pattern proven on sgs/quote): sgs/info-box is CONTENT-kind (box +
  * width only) — it never used the shared wrapper's grid/section/background/
  * overlay/SVG/shape machinery (its own card background/border/shadow ride on
@@ -34,7 +34,7 @@
  * here (rendered by InnerBlocks children). The legacy media attrs mediaType/
  * image/icon/boxMedia/mediaEmoji predate the FR-22-6 InnerBlocks migration —
  * real media now lives in sgs/icon and sgs/media children — and were REMOVED
- * from block.json (no deprecated.js exists, D271; boxMedia/mediaEmoji were
+ * from block.json (no deprecated.js exists; boxMedia/mediaEmoji were
  * already gone). FP-14: NO legacy fallback hack.
  *
  * Scalar STYLING/LAYOUT attributes consumed here (wrapper-level only):
@@ -44,14 +44,14 @@
  *   borderColourHover, scaleHover, shadowHover,
  *   transitionDuration, transitionEasing.
  *
- * D744 — background/text/link colour were migrated OFF native supports.color
+ * background/text/link colour were migrated OFF native supports.color
  * (background/text/link/gradients, all false in block.json now) onto these
  * block-private attrs, emitted via the shared colour-variant helpers
  * (includes/helpers-colour-variants.php) so the client sees ONE colour
  * control per property instead of a competing native + custom pair.
  *
  * @since 2026-05-05  FR-22-6 migration — InnerBlocks content model.
- * @since 2026-07-10  100% no-inline + box-group migration (D297).
+ * @since 2026-07-10  100% no-inline + box-group migration.
  *
  * @var array    $attributes Block attributes.
  * @var string   $content    InnerBlocks HTML (all card content).
@@ -101,7 +101,7 @@ $sgs_hover_scale         = isset( $attributes['scaleHover'] ) ? $attributes['sca
 $sgs_hover_shadow        = isset( $attributes['shadowHover'] ) ? $attributes['shadowHover'] : '';
 $sgs_hover_shadow_colour = isset( $attributes['shadowColourHover'] ) ? $attributes['shadowColourHover'] : '';
 
-// D744 — background/text/link colour, block-private replacements for the
+// background/text/link colour, block-private replacements for the
 // retired native supports.color.background/text/link/gradients. Read raw
 // here; resolution (slug -> var(), gradient validation, flat-vs-gradient
 // win) happens where each is emitted below via the shared colour-variant
@@ -110,8 +110,8 @@ $sgs_text_colour = isset( $attributes['textColour'] ) ? (string) $attributes['te
 
 // Width — SGS custom scalars (kept-scalar single-value families, contract §C).
 // Base only — this block never declared maxWidthTablet/widthTablet.
-// D540: this block renders NO inner band — it emits a plain `width:` on its
-// own root selector, alongside `max-width:` from maxWidth. D540 reserves
+// this block renders NO inner band — it emits a plain `width:` on its
+// own root selector, alongside `max-width:` from maxWidth. Reserves
 // `contentWidth` for a block that genuinely wraps its content in a second
 // layer; one that wants a fixed width says `width`.
 $sgs_content_width = isset( $attributes['width'] ) ? $attributes['width'] : '';
@@ -149,13 +149,13 @@ $margin_mobile_obj  = is_array( $sgs_tor_margin_tiers['mobile'] ?? null ) ? $sgs
 // (skip-serialised in block.json → NOT auto-inlined). Passed WHOLESALE to the
 // style engine below — the engine safely ignores any sub-key it doesn't
 // recognise + resolves preset "var:preset|…" references itself. Mirrors
-// sgs/container's no-inline residual (proven D292) + sgs/process-steps.
+// sgs/container's no-inline residual (proven) + sgs/process-steps.
 // ---------------------------------------------------------------------------
 
 $style_group  = is_array( $attributes['style'] ?? null ) ? $attributes['style'] : array();
 $style_shadow = isset( $style_group['shadow'] ) ? (string) $style_group['shadow'] : '';
 
-// D744: native color support (background/text/link/gradients) is retired —
+// native color support (background/text/link/gradients) is retired —
 // $style_group['color'] and $style_group['elements']['link'] are no longer
 // read. WP does not add textColor/backgroundColor/gradient to this block's
 // attribute schema once supports.color.background/text/gradients are false
@@ -164,7 +164,7 @@ $style_shadow = isset( $style_group['shadow'] ) ? (string) $style_group['shadow'
 // native colour surface this section used to bridge is gone by construction,
 // not by a runtime check.
 //
-// D971/D972 — typography (fontSize/lineHeight, previously a native
+// typography (fontSize/lineHeight, previously a native
 // supports.typography with __experimentalSkipSerialization) is retired the
 // same way: fontSize is now a block-private tier-object attribute consumed
 // below via sgs_typography_css_rule(), so there is no preset fontSize SLUG
@@ -181,11 +181,11 @@ $sgs_wrapper_styles = array_merge( $sgs_wrapper_styles, sgs_transition_vars( $at
 // (assembled in §9 below), NOT as an inline `--sgs-hover-*` VALUE. An inline
 // `--var` (a) leaves a `style` attribute on the root and (b) breaks the
 // former `[style*="--sgs-hover-*"]` presence-selector gate the moment the
-// value moves scoped (Spec 32 FR-32-4 as amended 2026-07-18 / D345;
+// value moves scoped (Spec 32 FR-32-4 as amended 2026-07-18;
 // footprint GOTCHA F). A per-instance `:hover` rule (specificity 0,3,0)
 // beats the variant base (0,2,0) and applies ONLY when the operator set a
 // hover colour — variant-safe, so no resting-value fallback is needed.
-// D744: background/text hover colours moved OUT of this array — they are
+// background/text hover colours moved OUT of this array — they are
 // now emitted by sgs_block_background_layer_css()/sgs_emit_state_colour_css()
 // above (background on its own `::after` layer; text alongside its base
 // state), so building them here too would duplicate the same declarations
@@ -224,7 +224,7 @@ if ( '' !== $sgs_safe_hover_shadow ) {
 	$sgs_classes[]        = 'sgs-has-hover';
 }
 
-// D744/D971: has-text-color / has-background / has-*-gradient-background /
+// has-text-color / has-background / has-*-gradient-background /
 // has-*-font-size are all retired with their native supports — WP no longer
 // registers textColor/backgroundColor/gradient/fontSize preset slugs on this
 // block's schema, so there is no preset slug left to re-add a class for.
@@ -252,7 +252,7 @@ if ( ! empty( $base_spacing ) ) {
 	$base_style_engine_args['spacing'] = $base_spacing;
 }
 
-// D744: no 'color' key here — background/text colour are block-private
+// no 'color' key here — background/text colour are block-private
 // (emitted separately below via the shared colour-variant helpers), not
 // passed wholesale to the style engine any more.
 if ( '' !== $style_shadow ) {
@@ -289,7 +289,7 @@ if ( ! empty( $base_style_engine_args ) ) {
 }
 
 // Typography — root prefix '', shared TypographyControls/sgs_typography_css_rule()
-// mechanism (D971/D972 full-replacement track). Replaces the old WP-native
+// mechanism (full-replacement track). Replaces the old WP-native
 // supports.typography (fontSize + lineHeight only) with the framework's own
 // helper, which also now offers fontWeight/fontStyle. Emitted onto the SAME
 // root selector InnerBlocks children inherit from (HC2 — parent owns LAYOUT,
@@ -299,7 +299,7 @@ if ( ! empty( $base_style_engine_args ) ) {
 // paragraph inside the element.
 $scoped_css[] = sgs_typography_css_rule( $attributes, '', $root_sel, $root_sel . ' :is(p, .wp-block-sgs-text) + :is(p, .wp-block-sgs-text)', false, false, sgs_object_attr_keys( $block ) );
 
-// --- D744: Text colour (flat-or-gradient, base + hover) — block-private
+// --- Text colour (flat-or-gradient, base + hover) — block-private
 // replacement for the retired native supports.color.text/gradients. Both
 // states land on the SAME root selector as the background paint below.
 // FIXED 2026-09-04 — was sgs_text_decls()/sgs_emit_state_colour_css(), which
@@ -338,7 +338,7 @@ if ( '' !== $sgs_info_text_hover_resolved && $sgs_info_text_hover_resolved !== $
 	) . sgs_text_colour_gradient_fallback_rule( $root_sel . ':focus-visible', $sgs_info_text_hover_resolved );
 }
 
-// --- D744: Background colour (flat-or-gradient, base + hover) — painted on
+// --- Background colour (flat-or-gradient, base + hover) — painted on
 // a `::after` layer, never the root itself, so the text colour/gradient
 // above (background-clip:text on the SAME $root_sel) cannot clip or
 // overwrite it (both use background-image). Mirrors sgs/product-card. ---
@@ -357,7 +357,7 @@ $scoped_css[]      = sgs_block_background_layer_css(
 	$sgs_info_bg_decls['hover'][0] ?? ''
 );
 
-// D744: Link colour — block-private replacement for the retired native
+// Link colour — block-private replacement for the retired native
 // Elements API (supports.color.link). Same descendant-link selector the
 // native mechanism used (excludes `.wp-element-button` so a CTA rendered as
 // a link-styled button keeps its own button colours), same base+hover shape
@@ -406,7 +406,7 @@ if ( '' !== $sgs_info_link_hover_resolved && $sgs_info_link_hover_resolved !== $
 	}
 }
 
-// --- Border gradient, RESTING state (D636 border builder, base counterpart to
+// --- Border gradient, RESTING state (border builder, base counterpart to
 // the hover emission below) — masked ::before ring, emitted AFTER the base
 // style-engine rule above so it wins the cascade over that rule's flat
 // `border-color`, same later-wins-in-source trick sgs/quote uses for its own
@@ -464,7 +464,7 @@ if ( $mobile_box_decls ) {
 // Per-instance custom-property VALUES (transition timing, hover scale/shadow)
 // → a scoped `.{uid}.sgs-info-box{…}` rule in the block's <style> (consolidated
 // by the SGS CSS registry), NOT an inline `style="--var:…"` attribute. Spec 32
-// FR-32-4 (as amended D345): nothing renders inline. Values pre-sanitised at
+// FR-32-4 (as amended): nothing renders inline. Values pre-sanitised at
 // source (sgs_colour_value / esc_attr / allowlists); the scoped channel is
 // wp_strip_all_tags-guarded, not safecss-filtered.
 if ( $sgs_wrapper_styles ) {

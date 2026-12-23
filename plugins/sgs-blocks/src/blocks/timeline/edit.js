@@ -94,7 +94,7 @@ const ENTRY_PART_BOXES = [
 
 // ── Select options ──────────────────────────────────────────────────────────
 
-// D649 — no JSON `enum` reliance in the UI list order; mirrors sgs/icon-list's
+// no JSON `enum` reliance in the UI list order; mirrors sgs/icon-list's
 // allow-list exactly (render.php validates the same set independently).
 const DATE_TEXT_TRANSFORM_OPTIONS = [
 	{ label: __( 'Standard (uppercase)', 'sgs-blocks' ), value: '' },
@@ -855,7 +855,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		},
 	} );
 
-	// D649 — heading level is an identity control (document-outline
+	// heading level is an identity control (document-outline
 	// placement), not a style control; mirrors render.php's own fallback.
 	const HeadingTag = headingLevel || 'h3';
 
@@ -977,7 +977,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					   `linked: true` is load-bearing on every row: without it a
 					   picked colour is stored as a baked hex rather than the
 					   palette token slug, and freezes against a future re-skin
-					   (D881, where both a hand migration and a codemod dropped
+					   (where both a hand migration and a codemod dropped
 					   it and 14 green assertions missed it). */
 					...( rowStripes
 						? [
@@ -1074,9 +1074,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					/* connector/connectorFill/date/description-link colour rows —
 					   these used to live in their own element panels below
 					   ("Connector", "Entry date", "Entry description"), each
-					   citing D622 (SgsColourPanel's own docblock: "an
+					   citing an earlier change (SgsColourPanel's own docblock: "an
 					   element-scoped colour belongs in ITS OWN element's
-					   TIER 1 panel"). D622 is superseded (2026-09-07): every
+					   TIER 1 panel"). An earlier change is superseded (2026-09-07): every
 					   fill/text/link colour lives in this shared panel now,
 					   only border/media-overlay/shadow colour stay
 					   element-scoped. Moved back in here, alongside the
@@ -1608,7 +1608,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 				{ /* ── Entry date (TIER 1 — matches the `date` element's own
 				     "Entry date" label in supports.sgs.elements, block.json).
-				     Colour moved to the shared SgsColourPanel above (D622,
+				     Colour moved to the shared SgsColourPanel above (
 				     which used to route it here, is superseded — see that
 				     component's own docblock); this panel now holds only the
 				     non-colour date-position control. Positioned here (before
@@ -1757,7 +1757,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				{ /* Typography — replaces the old WP-native supports.typography
 				    (fontSize/lineHeight/fontWeight/fontStyle only) with the shared
 				    TypographyControls component + sgs_typography_css_rule()
-				    render.php helper (D971/D972 full-replacement track). Prefix
+				    render.php helper (full-replacement track). Prefix
 				    "title" matches the `title` element's own `attrMap` (block.json)
 				    and the selector this paints — `.sgs-timeline__title` — mirroring
 				    the pre-migration `selectors.typography` declaration exactly. */ }

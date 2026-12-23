@@ -6,7 +6,7 @@
  *   - Scalar/null-marker values
  *   - Desktop coercion to default (§6b guard)
  *   - Tablet/mobile inherit upward
- *   - Non-object junk input defence (D328)
+ *   - Non-object junk input defence
  */
 
 const assert = require( 'assert' );

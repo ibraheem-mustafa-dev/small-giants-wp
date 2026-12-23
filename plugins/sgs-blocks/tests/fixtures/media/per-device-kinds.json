@@ -1,5 +1,5 @@
 {
-	"_doc": "Spec 49 C0 fixture for FR-49-8, FR-49-9 and AC-4 (§7.1 per-device kinds). Each case gives a slot's Source per device and the files that may be requested at each width, in Chrome, Firefox and WebKit, with no other request for that slot. 'reducedMotion' runs the 1440 load with prefers-reduced-motion: reduce. 'noScript' loads 1440 with JavaScript off. 'resize' loads at the first width, resizes to the second and lists the files requested after the resize. The proven browser behaviour each case rests on is in .claude/reports/2026-11-09-media-controls/R-per-device-kind.md, QC-per-device-design.md and video-media-rm-test.mjs (PS-11 re-runs them against WP-2a's real markup).",
+	"_doc": "Spec 49 C0 fixture for FR-49-8, FR-49-9 and AC-4 (§7.1 per-device kinds). Each case gives a slot's Source per device and the files that may be requested at each width, in Chrome, Firefox and WebKit, with no other request for that slot. 'reducedMotion' runs the 1440 load with prefers-reduced-motion: reduce. 'noScript' loads 1440 with JavaScript off. 'resize' loads at the first width, resizes to the second and lists the files requested after the resize. The proven browser behaviour each case rests on is, and video-media-rm-test.mjs (PS-11 re-runs them against WP-2a's real markup).",
 	"widths": { "desktop": 1440, "tablet": 768, "mobile": 375 },
 	"cases": [
 		{

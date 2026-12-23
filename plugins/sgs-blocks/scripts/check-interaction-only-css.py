@@ -9,7 +9,7 @@ user moves a pointer or presses a key.
 
 WHY THIS EXISTS
 ---------------
-On 2026-08-02 the D467 focus-ring residual sweep repointed ten ``:focus-visible``
+On 2026-08-02 the focus-ring residual sweep repointed ten ``:focus-visible``
 outline colours onto the shared ``--sgs-focus-color`` token across nine blocks —
 one changed value per rule, no selector touched, no markup, no JS. The
 visual-diff gate demanded a report per block carrying

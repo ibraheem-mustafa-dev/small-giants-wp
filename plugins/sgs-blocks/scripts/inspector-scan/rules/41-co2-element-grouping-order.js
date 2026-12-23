@@ -1,8 +1,8 @@
 'use strict';
 
 // GROUND-TRUTH: spec=.claude/specs/35-BLOCK-INSPECTOR-UX-STANDARD.md PART O
-// §"THE PLACEMENT RULE" (D537, 2026-08-09) + Spec 35A CO-2 ("element-first grouping")
-// + .claude/plans/archive/2026-08-25-road-to-uniform-then-spec-39.md C14 ("Bean
+// §"THE PLACEMENT RULE" (2026-08-09) + Spec 35A CO-2 ("element-first grouping")
+// ("Bean
 // answered ... 2026-08-27") + C4 ("CO-2 element grouping has no enforcing
 // gate ... needs an AST walk of every edit.js, its own build"). source=file
 // evidence=live-read plugins/sgs-blocks/scripts/placement-reach.py (the
@@ -20,7 +20,7 @@
 // WHAT THIS RULE CHECKS (four axes, all reusing placement-reach.py's
 // resolution rather than re-deriving it — `getPlacementReach()` below shells
 // out to `placement-reach.py --json`, the SAME `resolve_block_detailed()`
-// THE PLACEMENT RULE / D537 is built from, exactly the way
+// THE PLACEMENT RULE is built from, exactly the way
 // core/components.js's `getStructuralAttrMap()` already shells out to a
 // Python helper for DB data. Two callers reading one resolution, never a
 // second drifting computation):
@@ -84,15 +84,15 @@
 //     place regardless of authoring order (PART O "Where the tabs go"),
 //     so axis D only ever compares two of THIS block's own JSX mounts.
 //
-// COLOUR-ROW EXEMPTION (D533/D537/D618/D609/D622, added 2026-09-05; EXTENDED
+// COLOUR-ROW EXEMPTION (added 2026-09-05; EXTENDED
 // TO AXIS C 2026-09-07): a read-only audit found axis A false-flagging every
 // block that follows the framework's OWN documented colour architecture
-// (plugins/sgs-blocks/CLAUDE.md "Colour controls" — D609/D618/D622) —
+// (plugins/sgs-blocks/CLAUDE.md "Colour controls") —
 // "colour lives as one row inside the single shared `<SgsColourPanel>`,
 // everything else about that element lives in the element's own panel" is a
 // deliberate TWO-MECHANISM design, not scattering. `nav-menu/edit.js` and
 // `trust-bar/edit.js` are the canonical examples, both explicitly protected
-// by D618/D609 against exactly this split being collapsed back into one
+// by against exactly this split being collapsed back into one
 // panel (that collapse previously reintroduced a duplicate-control bug
 // those decisions fixed).
 //
@@ -129,7 +129,7 @@
 //   and the documented colour-row + one-other-panel split above
 //   (isDocumentedColourRowModel), since in both shapes the colour panel is
 //   the earliest-mounted location. Colour-panel mounting order is a
-//   separate, deliberate mechanism (D609/D618/D622) and was never meant to
+//   separate, deliberate mechanism and was never meant to
 //   represent an element's true DOM position — see `colour-row-dom-order-
 //   not-flagged` fixture for the proof (negative control), alongside the
 //   pre-existing `dom-order-mismatch` fixture (positive control — a genuine,
@@ -140,7 +140,7 @@
 // by the isWrapper gate below): `colour-row-one-panel` (2-location legit
 // split, must NOT flag) and `colour-scattered-three-way` (genuine 3-way
 // scatter) + `colour-attr-duplicated` (colour split across TWO separate
-// SgsColourPanel mounts — D609's "a colour control living in more than one
+// SgsColourPanel mounts "a colour control living in more than one
 // place", zero non-colour panels involved) — both negative controls must
 // STILL flag.
 //
@@ -536,7 +536,7 @@ module.exports = {
 			// the panel count.
 			const distinctPanels = new Set( [ ...attrPanelIndices.values() ].map( ( hits ) => hits[ 0 ] ) );
 
-			// ── Colour-row exemption (D533/D537/D618/D609/D622) — see header. ──
+			// ── Colour-row exemption — see header. ──
 			// "Colour lives as one row inside the shared SgsColourPanel, everything
 			// else about this element lives in its own panel" is the framework's
 			// documented two-mechanism model, not scattering. Narrow on purpose:
@@ -554,7 +554,7 @@ module.exports = {
 			// `resetAll={ () => setAttributes({ tileBorderColourGradient: '', ... }) }`
 			// blocks (brand-strip/notice-banner/quote) legitimately re-mention a
 			// colour attr's name in the element's OWN panel purely to reset it
-			// alongside that panel's other controls, and D609 9c's "omit the row
+			// alongside that panel's other controls, and rule 9c's "omit the row
 			// when it doesn't apply" gating (`iconCircleShadow && { key: ... }`,
 			// trust-bar) legitimately re-mentions a non-colour sibling attr INSIDE
 			// the colour panel as a visibility condition, not a second control.
@@ -591,7 +591,7 @@ module.exports = {
 			// axis A's exemption already resolves (`panelTagName`), rather than
 			// re-deriving a second check. Exclude the element from axis C's
 			// comparison set entirely — colour-panel mounting order is a
-			// separate, deliberate mechanism (D609/D618/D622), never a stand-in
+			// separate, deliberate mechanism, never a stand-in
 			// for the element's true position.
 			const isColourAnchoredPosition = panelTagName( firstPanelIndex ) === 'SgsColourPanel';
 			if ( typeof elMeta.order === 'number' && ! isColourAnchoredPosition ) {
@@ -599,7 +599,7 @@ module.exports = {
 			}
 
 			if ( distinctPanels.size <= 1 ) continue; // correctly grouped
-			if ( isDocumentedColourRowModel ) continue; // D609/D618/D622 model — not scattering
+			if ( isDocumentedColourRowModel ) continue; // model — not scattering
 
 			const panelNames = [ ...distinctPanels ]
 				.sort( ( a, b ) => a - b )

@@ -3,7 +3,7 @@
 
 The rules are derived, not listed (FP-1): every block.json attribute of type object that belongs to a family in
 scripts/data/scalar-tier-families.json (or is listed there as migrated by an earlier batch) is a rule;
-a saved scalar value of it is a defect (footer framework batch, .claude/plans/2026-11-02-footer-framework-batch.md
+a saved scalar value of it is a defect (footer framework batch
 rule 2; shared code in scripts/lib/scalar_tier_rules.py). The same files that migrate-scalar-tier.py moves to type
 object are what this keeps fixed, so they are the same detector (migration-scripts.md triad).
 

@@ -99,7 +99,7 @@
 						"css:-webkit-text-stroke-width": "textStrokeWidth",
 						"css:-webkit-text-stroke-color": "textStrokeColour"
 					},
-					"_note": "NO-WRAPPER, content-KIND (D294, render.php:9-21) — dropped SGS_Container_Wrapper, block-private; every declaration scoped to the block's own `.{uid}` style (render.php:200-278). Layer CONTENT names the structural role (this block has no GRID layer).",
+					"_note": "NO-WRAPPER, content-KIND (render.php:9-21) — dropped SGS_Container_Wrapper, block-private; every declaration scoped to the block's own `.{uid}` style (render.php:200-278). Layer CONTENT names the structural role (this block has no GRID layer).",
 					"states": {
 						"hover": {
 							"attrMap": {
@@ -149,7 +149,7 @@
 							}
 						}
 					},
-					"_note": "iconColour/iconColourHover explicitly mapped (base + states.hover) since 2026-09-04 (D956) -- both used to resolve via the default {prefix}{suffix} convention, which routed them to the SAME (css:color, element=icon, state=NULL) slot with no way to tell them apart, a real routing-determinism ambiguity (F6 Check #1/#8). Emitted as scoped rules (`.{uid} .sgs-notice-banner__icon{color:...}` base, a touch-guarded :hover + unguarded :focus-visible pair for the Hover attr via sgs_hover_state_rules()), not inline -- gated on iconColour being set. `css:stroke` (D636/D644 icon/SVG gradient mechanism) explicit-mapped to iconColourGradient, added 2026-08-16 (Builder 4) — non-empty wins over iconColour's flat currentColor paint at render time (helpers-svg-gradient.php). The badge (iconCircle*) mappings added 2026-09-26 mirror sgs/trust-bar's own icon-badge element (trust-bar/block.json::supports.sgs.elements.icon-badge) onto this SAME element rather than a second one -- notice-banner has one icon element throughout, the badge is a variant of it (`iconStyle:'circle'`), not a distinct node. Emitted via includes/notice-banner-icon-badge.php through the block's own `$scoped_css` array (Spec 32 no-inline contract) -- never trust-bar's inline custom-property `style` attribute."
+					"_note": "iconColour/iconColourHover explicitly mapped (base + states.hover) since 2026-09-04 -- both used to resolve via the default {prefix}{suffix} convention, which routed them to the SAME (css:color, element=icon, state=NULL) slot with no way to tell them apart, a real routing-determinism ambiguity (F6 Check #1/#8). Emitted as scoped rules (`.{uid} .sgs-notice-banner__icon{color:...}` base, a touch-guarded :hover + unguarded :focus-visible pair for the Hover attr via sgs_hover_state_rules()), not inline -- gated on iconColour being set. `css:stroke` (icon/SVG gradient mechanism) explicit-mapped to iconColourGradient, added 2026-08-16 (Builder 4) — non-empty wins over iconColour's flat currentColor paint at render time (helpers-svg-gradient.php). The badge (iconCircle*) mappings added 2026-09-26 mirror sgs/trust-bar's own icon-badge element (trust-bar/block.json::supports.sgs.elements.icon-badge) onto this SAME element rather than a second one -- notice-banner has one icon element throughout, the badge is a variant of it (`iconStyle:'circle'`), not a distinct node. Emitted via includes/notice-banner-icon-badge.php through the block's own `$scoped_css` array (Spec 32 no-inline contract) -- never trust-bar's inline custom-property `style` attribute."
 				},
 				"arrows": {
 					"label": "Rotation arrows",
@@ -247,7 +247,7 @@
 		"iconColourGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painting the icon's stroke instead of a flat colour. Non-empty wins over iconColour at render time (D636/D644)."
+			"description": "CSS gradient string painting the icon's stroke instead of a flat colour. Non-empty wins over iconColour at render time."
 		},
 		"iconColourHoverGradient": {
 			"type": "string",
@@ -346,7 +346,7 @@
 				"object"
 			],
 			"default": "",
-			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (border-gradient rollout). Non-empty wins over borderColour."
 		},
 		"borderColourHoverGradient": {
 			"type": [
@@ -391,7 +391,7 @@
 		"iconCircleBackgroundGradient": {
 			"type": "string",
 			"default": "",
-			"description": "CSS gradient string painting the badge background instead of a flat colour. Non-empty wins over iconCircleBackground at render time (D636/D644)."
+			"description": "CSS gradient string painting the badge background instead of a flat colour. Non-empty wins over iconCircleBackground at render time."
 		},
 		"iconCircleBackgroundHover": {
 			"type": "string",

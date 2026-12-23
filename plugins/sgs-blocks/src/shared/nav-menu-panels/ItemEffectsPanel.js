@@ -14,8 +14,7 @@ const LABEL_ROLL_OPTIONS = [
 
 /**
  * "Item effects" PanelBody, shared by sgs/nav-drawer-menu, sgs/nav-bar-menu
- * and sgs/icon-list (Wave 3C U-6; design
- * `.claude/reports/2026-09-25-u6-u7-design.md` 3c, 3d).
+ * and sgs/icon-list (Wave 3C U-6).
  *
  * - Sibling dim (M-24): the OTHER items in a list fade while one is hovered
  *   or keyboard-focused. The dim colour is a row in the block's Colour panel;

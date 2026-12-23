@@ -1,7 +1,7 @@
 /**
  * Tier G vendor module — GSAP SplitText plugin.
  *
- * Spec 38 §4.4 (D409) + FR-38-10. Built as a standalone ES module and
+ * Spec 38 §4.4 + FR-38-10. Built as a standalone ES module and
  * registered in PHP as `@sgs/gsap-splittext`, so it loads ONLY on pages
  * carrying a SplitText reveal.
  *

@@ -115,7 +115,7 @@
 						"css:column-count": "numberTextColumns",
 						"css:writing-mode": "numberWritingMode"
 					},
-					"_note": "numberColourGradient (D636 Task 1b) is the text-colour gradient sibling to numberColour — background-clip:text mechanism; the 'fill' cluster was added solely to place this member (every other fill member is an honest GAP, this element has no background/border surface). The number* typography family is painted on .sgs-countdown__number by sgs_typography_css_rule( $attributes, 'number', … ).",
+					"_note": "numberColourGradient (Task 1b) is the text-colour gradient sibling to numberColour — background-clip:text mechanism; the 'fill' cluster was added solely to place this member (every other fill member is an honest GAP, this element has no background/border surface). The number* typography family is painted on .sgs-countdown__number by sgs_typography_css_rule( $attributes, 'number', … ).",
 					"states": {
 						"hover": {
 							"attrMap": {
@@ -332,7 +332,7 @@
 				"object"
 			],
 			"default": "",
-			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (D636 border-gradient rollout). Non-empty wins over borderColour."
+			"description": "CSS gradient string painting the border with a masked ring instead of a flat colour (border-gradient rollout). Non-empty wins over borderColour."
 		},
 		"borderColourHoverGradient": {
 			"type": [

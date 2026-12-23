@@ -15,7 +15,7 @@ Ground truth (heading/block.json + render.php read 2026-07-15):
 THE LEVEL TRAP: core serialises `"level":3` (int); sgs/heading declares a
 STRING enum. Emitting the int would fail rest_validate_value_from_schema and
 WP would silently fall back to the default 'h2' — every h3 would render as an
-h2 (the D328/D291 coercion class). Converted explicitly here.
+h2 (the coercion class). Converted explicitly here.
 """
 
 import sys
@@ -61,7 +61,7 @@ def transform(node, text):
             accounting[key] = ('mapped', 'textAlign (per-breakpoint object, desktop tier)')
         elif key == 'textColor':
             out['textColour'] = value
-            accounting[key] = ('mapped', 'textColour (British spelling — the D338 naming class)')
+            accounting[key] = ('mapped', 'textColour (British spelling — the naming class)')
         elif key == 'backgroundColor':
             out['backgroundColour'] = value
             accounting[key] = ('mapped', 'backgroundColour')

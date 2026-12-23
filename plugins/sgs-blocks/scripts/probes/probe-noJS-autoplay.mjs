@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 /**
- * probe-noJS-autoplay.mjs — closes owed-debt item 3
- * (.claude/prompts/2026-09-01-media-owed-debts.md): the video-behaviour atom
+ * probe-noJS-autoplay.mjs — closes owed-debt item 3: the video-behaviour atom
  * coupling (VideoAutoplay -> [VideoMuted, VideoPlaysInline]) was verified at
- * the PHP level (media-2026-08-30.md) but never checked in a real browser
+ * the PHP level but never checked in a real browser
  * with JavaScript disabled — and JS-enabled would pass regardless, because
  * view.js's applyTierPlayback() (view.js:148-152) forcibly sets
  * `video.muted = true` whenever autoplay resolves true, silently repairing

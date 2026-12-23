@@ -48,7 +48,7 @@ WHAT THIS SEEDS (§6 numbered list — each item below maps 1:1)
 
 CHANGELOG (post-Wave-A additions, newest first)
 ---------------------------------------------------------------------------------------
-- 2026-08-21 (Tier W / D479 / D555): seeded `fx_effects.surface-treatment` (tier='W',
+- 2026-08-21 (Tier W): seeded `fx_effects.surface-treatment` (tier='W',
   the FIRST Tier W row in this table) + its attr rows. Also corrected the
   `requires` closed-vocabulary comment above, which had drifted behind the earlier
   'surface' (cursor-field) addition — see that comment for detail. Per-row citation
@@ -118,7 +118,7 @@ def _ensure_fx_effects_table(cur: sqlite3.Cursor) -> None:
     if "requires" not in existing_cols:
         cur.execute("ALTER TABLE fx_effects ADD COLUMN requires TEXT NOT NULL DEFAULT 'none'")
         print("  [set]  fx_effects: added column 'requires' (migration)")
-    # D416: pins + triggers. Same gated-on-absence migration shape as above.
+    # pins + triggers. Same gated-on-absence migration shape as above.
     #  - pins     drives the end control's WORDING ("how long it stays stuck"
     #             for a pinning effect vs "where it finishes" for a scrubbed one).
     #             owns_scroll_transform is NOT a usable proxy: 5 effects set it,
@@ -275,7 +275,7 @@ def _seed_fx_attr_namespace(cur: sqlite3.Cursor) -> int:
     """§6.2 / §11.3 — VERIFY (never write) that every block_attributes row
     declaring an fx:* attr name carries the correct css_property marker.
 
-    OWNERSHIP MOVED 2026-08-01 (D432): the actual write now happens inside
+    OWNERSHIP MOVED 2026-08-01: the actual write now happens inside
     sgs-update-v2.py's `_apply_attr_classification_overrides` (layer 2.5),
     which runs earlier in the SAME `/sgs-update` pipeline invocation that
     also seeds this table — see this module's own docstring item 2 for the
@@ -338,8 +338,8 @@ def main() -> int:
     _ensure_fx_effects_table(cur)
     changed += _seed_fx_effects(cur)
 
-    print("== 2. block_attributes fx:* namespace (§6.2 / §11.3) — VERIFY ONLY, see D432 ==")
-    # Never writes (ownership moved to sgs-update-v2.py layer 2.5, D432). A
+    print("== 2. block_attributes fx:* namespace (§6.2 / §11.3) — VERIFY ONLY ==")
+    # Never writes (ownership moved to sgs-update-v2.py layer 2.5). A
     # non-zero mismatch count here means /sgs-update needs a run, NOT that
     # this seeder needs to fix it — deliberately excluded from `changed` so
     # this script's own "done: N row(s) changed" line stays true to what IT

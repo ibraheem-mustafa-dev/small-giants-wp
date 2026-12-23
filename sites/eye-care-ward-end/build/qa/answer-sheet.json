@@ -2378,7 +2378,7 @@
    }
   ],
   "source": "sites/eye-care-ward-end/build/qa/solve/home/2026-10-09T09-03-14/solve-report.json writes[]",
-  "note": "Contradiction recorded in fixtures-summary.md; do not use as a clean control until re-read."
+  "note": "Contradiction recorded; do not use as a clean control until re-read."
  },
  {
   "id": "WW-HM-05",

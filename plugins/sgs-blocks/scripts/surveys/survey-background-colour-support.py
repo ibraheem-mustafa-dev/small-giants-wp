@@ -3,7 +3,7 @@
 
 WHY THIS EXISTS
 ----------------
-`spec-35-capability-routing-doctrine.md` Parts 1/6 + the Track-A/Track-B
+the Track-A/Track-B
 background-panel design (`go-track-1b-playful-hamster.md` Phase 4, "Background
 part 2", 2026-08-11) found that most SGS blocks already carry native WP
 `supports.color.background` (mechanism (a)), self-applied into their own
@@ -326,7 +326,7 @@ def self_test():
 
 def run_check():
     """Enforcement gate — same detector as --survey, third mode of the triad
-    (D542). Fails the build on a REAL violation only:
+. Fails the build on a REAL violation only:
       - gradients ABSENT (not explicit false — that's a recorded design choice)
       - a dead declaration (declares color.background:true, PHP neither
         delegates to the shared wrapper nor calls the style engine with a

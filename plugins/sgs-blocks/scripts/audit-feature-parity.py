@@ -52,7 +52,7 @@ SOURCE_MISSING_CAP = "(none)"  # sentinel capability key used when a replaced co
                                 # zero native_wp rows in the DB — see load_exceptions() shape.
 
 
-# Case-only / spelling normalisation so textColour==textColor (D338) and Colour==Color
+# Case-only / spelling normalisation so textColour==textColor and Colour==Color
 # don't false-positive. NOT a capability-alias dict — genuinely-different-name equivalents
 # are recorded (with a reason) in the exceptions file, human-reviewed, not hardcoded here.
 def norm(name: str) -> str:

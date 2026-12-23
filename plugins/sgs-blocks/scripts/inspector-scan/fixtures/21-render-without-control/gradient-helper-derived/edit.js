@@ -2,7 +2,7 @@
  * NEGATIVE CONTROL for the gradientOverlayAttrKeys() call-site derivation.
  * `panelOverlayGradient` never appears literally anywhere in this file — it
  * exists ONLY as the value gradientOverlayAttrKeys() computes at call time
- * from the literal base `'panelOverlay'`. This is the exact D810 shape
+ * from the literal base `'panelOverlay'`. This is the exact shape
  * (`mediaOverlayGradient` on sgs/hero).
  */
 export default function Edit( { attributes, setAttributes } ) {

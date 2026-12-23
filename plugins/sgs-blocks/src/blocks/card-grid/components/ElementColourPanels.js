@@ -35,7 +35,7 @@ export default function ElementColourPanels( {
 
 	return (
 		<>
-			{ /* Spec 35 THE PLACEMENT RULE (D537) — TIER 1: one panel per declared
+			{ /* Spec 35 THE PLACEMENT RULE — TIER 1: one panel per declared
 			   element (supports.sgs.elements), holding that element's content,
 			   style and hover TOGETHER. Replaces the old single grouped
 			   "Colour" panel that mixed title/subtitle/card colours across 3
@@ -49,7 +49,7 @@ export default function ElementColourPanels( {
 
 			{ /* Title colour — was its own "Title" PanelBody, styled className="sgs-colour-panel"
 			   to LOOK like the shared panel without actually being it (comment there cited
-			   D622, since superseded — every fill/text/link colour lives in the real shared
+			   since superseded — every fill/text/link colour lives in the real shared
 			   SgsColourPanel now, see that component's own docblock). Moved into a genuine
 			   SgsColourPanel mount, rendered first per that component's own ordering
 			   requirement (before any other same-group InspectorControls Fill). Subtitle/Card

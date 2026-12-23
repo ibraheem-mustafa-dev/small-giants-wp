@@ -78,7 +78,7 @@ $label         = isset( $attributes['label'] ) ? (string) $attributes['label'] :
 $duration      = isset( $attributes['duration'] ) ? absint( $attributes['duration'] ) : 2000;
 $separator     = ! empty( $attributes['separator'] );
 $number_colour = $attributes['numberColour'] ?? '';
-// D636 — sibling-attribute shape, mirrors sgs/container's shipped
+// sibling-attribute shape, mirrors sgs/container's shipped
 // backgroundOverlayColour/overlayGradient.
 $number_colour_gradient = $attributes['numberColourGradient'] ?? '';
 $label_colour           = $attributes['labelColour'] ?? '';
@@ -128,7 +128,7 @@ $scoped_css = array();
 // ---------------------------------------------------------------------------
 // Number / label custom colour (SGS scalar attrs) — scoped, NOT inline.
 // ---------------------------------------------------------------------------
-// D636 — sibling gradient attribute wins when set+valid.
+// sibling gradient attribute wins when set+valid.
 $number_colour_effective = sgs_resolve_text_colour_or_gradient( $number_colour, $number_colour_gradient );
 if ( '' !== $number_colour_effective ) {
 	$number_colour_decl = sgs_text_colour_decl( $number_colour_effective );

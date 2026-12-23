@@ -29,9 +29,9 @@ python ~/.claude/skills/sgs-wp-engine/scripts/sgs-db.py sql \
 
 ⛔ **The DB-first rule scopes to ATTRIBUTE migrations ONLY.** `block_attributes` has columns for `block_slug` and `attr_name` and **no column for a file or a call site**. For a call-site, closure, helper or import migration it has nothing to offer: **walk the disk.**
 
-⛔ **`includes/*.php` and the other shared trees are IN SCOPE whichever you use.** `block_attributes` is foreign-keyed to `blocks(slug)`, so a DB-derived list is block-scoped and silently omits every shared include. **That omission is D575**: the `minHeight` survey returned zero findings while the shared wrapper shipped `min-height:Array` to 73 live declarations.
+⛔ **`includes/*.php` and the other shared trees are IN SCOPE whichever you use.** `block_attributes` is foreign-keyed to `blocks(slug)`, so a DB-derived list is block-scoped and silently omits every shared include. **That omission is an earlier change**: the `minHeight` survey returned zero findings while the shared wrapper shipped `min-height:Array` to 73 live declarations.
 
-⛔ **The DB can also be WIDER than the tree.** `block_attributes` holds rows for CORE blocks (`source='native_wp'`) which have **no directory under `src/blocks/` at all**, so an unfiltered tier-sibling query returns more pairs than disk has. **Filter `source='sgs'`.** A falsely-WIDE answer marks a DEAD read as live: the D575 shape. (D775.)
+⛔ **The DB can also be WIDER than the tree.** `block_attributes` holds rows for CORE blocks (`source='native_wp'`) which have **no directory under `src/blocks/` at all**, so an unfiltered tier-sibling query returns more pairs than disk has. **Filter `source='sgs'`.** A falsely-WIDE answer marks a DEAD read as live: the shape.
 
 ⛔ **`block_attributes` also cannot see WP-NATIVE `supports` controls**, and the client sees those identically to a declared attr. So a DB-derived list for a client-visible change silently omits every block that declares the capability through `supports`.
 
@@ -39,7 +39,7 @@ python ~/.claude/skills/sgs-wp-engine/scripts/sgs-db.py sql \
 
 ⚠ **A DB/disk count mismatch is a FINDING, not noise.** Reconcile it before applying: it is usually a stale row or an unseeded block, and it means one of your two sources is lying.
 
-⛔ **If you came here from `migrate-tier-object.py`, three things `--survey` will not tell you:** `UNCLEAR` render/edit states must be read BY HAND; `--fix --apply` writes `block.json` and `edit.js` **only, never `render.php`**; and `--check` does **not** gate on `render_state: RAW`, so a green gate does not mean the render side is done (see its module docstring, grep `are NOT auto-applied by this script`; the includes-scope hazard is **D575**).
+⛔ **If you came here from `migrate-tier-object.py`, three things `--survey` will not tell you:** `UNCLEAR` render/edit states must be read BY HAND; `--fix --apply` writes `block.json` and `edit.js` **only, never `render.php`**; and `--check` does **not** gate on `render_state: RAW`, so a green gate does not mean the render side is done (see its module docstring, grep `are NOT auto-applied by this script`; the includes-scope hazard is an earlier change).
 
 ## Step 7 — Survey, and read the whole census
 
@@ -80,4 +80,4 @@ node plugins/sgs-blocks/scripts/inspector-scan/run.js --json > scan.json
 
 ⚠ **Diff findings on a CONTENT key, never a line-keyed one, but read one finding first.** Where a raw key embeds a line number, an unrelated edit above a row reports it as net-new; normalise only if the key really embeds one. `kind` is null on almost every rule, and on `21-render-without-control` the raw key is already `rule|block|file|attr`, so normalising it would collapse every finding on a block into one.
 
-⭐ **The worked example is `plugins/sgs-blocks/scripts/inspector-scan/rules.json`**: its `advisoryReason` fields record every ceiling movement with its composition enumerated, not inferred. Read rule 31's before running your own backlog. (D778.)
+⭐ **The worked example is `plugins/sgs-blocks/scripts/inspector-scan/rules.json`**: its `advisoryReason` fields record every ceiling movement with its composition enumerated, not inferred. Read rule 31's before running your own backlog.

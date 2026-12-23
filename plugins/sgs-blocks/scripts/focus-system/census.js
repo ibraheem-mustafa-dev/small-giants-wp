@@ -107,7 +107,7 @@ function buildCensus( { root, files, allow } ) {
 		}
 	}
 
-	// Report C's scope (.claude/reports/2026-10-17-focus-indicator/C-sgs-inventory.md §1): CSS and
+	// Report C's scope: CSS and
 	// SCSS rules outside editor.css / editor.scss; its "indicator" kind is an outline or focus
 	// box-shadow that draws the ring, which here is bespoke, allow or shared-outline.
 	const REPORT_C_INDICATOR = new Set( [ 'bespoke', 'allow', 'shared-outline' ] );

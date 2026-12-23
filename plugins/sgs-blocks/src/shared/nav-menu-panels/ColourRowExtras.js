@@ -5,7 +5,7 @@
  * `SubmenuTextTreatment`, `SubmenuLinkBgTreatment`.
  *
  * Consolidated from nav-menu/ColourRowExtras.js + nav-menu/SubmenuBurgerTreatments.js
- * (D1059 split, 2026-09-14 reconciliation) — the BAR-only pair
+ * (An earlier change split, 2026-09-14 reconciliation) — the BAR-only pair
  * (`BurgerIconTreatment`/`BurgerBgTreatment`) is
  * NOT here; it lives in `src/blocks/nav-bar-menu/BarColourRowExtras.js`,
  * which imports `sweepableOptions` / `TREATMENT_NONE` / `TREATMENT_SWAP` from

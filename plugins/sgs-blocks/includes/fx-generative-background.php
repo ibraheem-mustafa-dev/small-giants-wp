@@ -1,6 +1,6 @@
 <?php
 /**
- * SGS motion — generative background render layer (Spec 38, D874 technique
+ * SGS motion — generative background render layer (Spec 38, technique
  * spec). Tier W, THIRD entry — v1.1 GEOMETRY BUILD.
  *
  * Turns the fx panel's four colour slots + ground preset into the custom

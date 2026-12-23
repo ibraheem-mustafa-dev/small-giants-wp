@@ -67,7 +67,7 @@ A brief for an investigation quotes Bean's words in full and goes to an agent th
 | Why code is as it is | `git log -S '<text>' -- <file>`, then the commit message |
 | Bean's rulings | the spec's text, the area's plan, auto memory |
 
-Searches skip dated reports with no open work in them, archived plans and the archive (`.ignore`): they record past beliefs and are never evidence for a cause. Open one only when a live doc links to it.
+Searches skip generated reports, backups and scratch output (`.ignore`): they are never evidence for a cause. A record that is finished is deleted; git history keeps it.
 
 ## Non-negotiables
 

@@ -56,7 +56,7 @@ export function buildRootStyle(
 		boxShadowColour,
 	} = previewAttrs;
 
-	// D636 — sibling gradient attribute preview (mirrors sgs/counter's
+	// sibling gradient attribute preview (mirrors sgs/counter's
 	// numberStyle/labelStyle wiring). Resting fill-gradient preview
 	// (2026-09-06, FILL closeout) — mirrors render.php's background-image
 	// sibling. Hover has no canvas preview: the frontend rule is

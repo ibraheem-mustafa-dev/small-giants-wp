@@ -39,7 +39,7 @@ require_once __DIR__ . '/inc/colour-roles.php';
 require_once __DIR__ . '/inc/font-fallback.php';
 
 // Header behaviour system (sticky, transparent, smart-reveal, shrink).
-// Header behaviour is owned by the sgs-blocks plugin (Spec 37 FR-37-13, D330):
+// Header behaviour is owned by the sgs-blocks plugin (Spec 37 FR-37-13):
 // the sgs/site-header block inspector drives scoped per-tier CSS (FR-37-15).
 // As of 2026-08-19 that covers ALL FIVE behaviours — contrastSafe was the last
 // body-class holdout and moved to scoped CSS too (FR-37-44). The old
@@ -145,7 +145,7 @@ function setup(): void {
 	add_editor_style( 'assets/css/focus.css' );
 	// Branded scrollbars, so the canvas and the editor's own scrollers show the same bar colours.
 	add_editor_style( 'assets/css/scrollbars.css' );
-	// The responsive half of the type scale (D1007). Loaded into the editor canvas as
+	// The responsive half of the type scale. Loaded into the editor canvas as
 	// well as the front end, or an operator resizing the canvas would see desktop
 	// heading sizes at every width while the published page shrank them.
 	add_editor_style( 'assets/css/type-scale.css' );
@@ -401,7 +401,7 @@ function enqueue_styles(): void {
 		asset_version( 'assets/css/utilities.css', $theme_version )
 	);
 
-	// Responsive type scale (D1007). Redefines the three display presets' generated
+	// Responsive type scale. Redefines the three display presets' generated
 	// custom properties per breakpoint — the alternative to hand-authoring a tier
 	// object on all 147 pattern declarations. Wins on specificity (`:root:root`), not
 	// on enqueue order, so it does not matter where global styles land relative to it.
@@ -494,7 +494,7 @@ function enqueue_styles(): void {
 
 	// Header behaviour (sticky / transparent-on-scroll / shrink) is owned by the
 	// sgs-blocks plugin's scoped per-tier CSS layer, driven by the sgs/site-header
-	// block inspector (Spec 37 FR-37-13/FR-37-15, D330). The theme-side
+	// block inspector (Spec 37 FR-37-13/FR-37-15). The theme-side
 	// header-modes.css + header-behaviour.js were retired 2026-07-14; no theme
 	// enqueue here.
 

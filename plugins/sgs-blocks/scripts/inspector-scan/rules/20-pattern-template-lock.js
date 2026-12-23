@@ -1,6 +1,5 @@
 'use strict';
 
-// GROUND-TRUTH: spec=.claude/reports/2026-08-03-spec35-scanner/01-enforcer-truth-matrix.md row 20
 // source=file evidence=row 20 verdict "ABSENT (claim FALSE)" — a repo-wide
 // grep for `templateLock` across scripts/ + theme/ hit exactly one unrelated
 // file (scripts/migrate-core-blocks/pairings/cover_pairing.py); confirmed

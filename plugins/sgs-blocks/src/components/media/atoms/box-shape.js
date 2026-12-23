@@ -146,7 +146,7 @@ export function resolveSizingMode(
 	if ( vocabulary.includes( rawSizing ) ) {
 		return rawSizing;
 	}
-	// DERIVED MODE (D1001) — byte-identical twin of
+	// DERIVED MODE — byte-identical twin of
 	// `sgs_media_atom_box_shape_resolve_sizing_mode()`; read that function's
 	// comment for the full rationale. Summary: an absent `MediaSizing` fell to
 	// 'auto', the one mode that HIDES the Height control and suppresses its

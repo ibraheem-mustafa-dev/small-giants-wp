@@ -130,14 +130,13 @@ if ( ! function_exists( 'sgs_button_element_style_css' ) ) {
 	 *                         true, the background paint moves onto a `::after` layer
 	 *                         via `sgs_block_background_layer_css()` instead of sharing
 	 *                         the base rule with `color:` — frees `{$prefix}ColourText`
-	 *                         for a future text-gradient sibling (D937/D938/D940 recipe).
+	 *                         for a future text-gradient sibling (recipe).
 	 * @param bool   $bg_layer_positioned When $bg_layer is true AND the caller's own
 	 *                         selector already carries a non-static `position` in its
 	 *                         stylesheet, pass true to skip re-declaring
 	 *                         `position:relative` (would silently override the existing
 	 *                         positioning) — the caller's stylesheet must then carry
-	 *                         `isolation:isolate` itself (pricing-table badge precedent,
-	 *                         D938).
+	 *                         `isolation:isolate` itself (pricing-table badge precedent).
 	 * @param string $state_guard Optional (default ''): a pseudo-class chained onto each selector before `:hover` and `:focus-visible` in the
 	 *                         colour state rules, so a button that must not change while it is `[disabled]` passes `:not([disabled])` (the
 	 *                         built-in button kit's `state_guard` option). The resting rules are unaffected.
@@ -161,13 +160,13 @@ if ( ! function_exists( 'sgs_button_element_style_css' ) ) {
 		$colour_bg_gradient       = (string) $read( 'ColourBackgroundGradient' );
 		$colour_bg_hover_gradient = (string) $read( 'ColourBackgroundHoverGradient' );
 
-		// D942/D956 recipe — text gradient is added ONLY per-state, and ONLY
+		// recipe — text gradient is added ONLY per-state, and ONLY
 		// when that state paints no competing background on this same
 		// selector (background-clip:text would otherwise clip a real
 		// background fill to the glyph shapes). When the operator sets an
 		// explicit ColourBackground(Hover), the text stays flat for that
 		// state — same accepted shape as sgs/modal's triggerColour and
-		// sgs/form's submitColour (D942/D956), not a silent regression.
+		// sgs/form's submitColour, not a silent regression.
 		$colour_text_gradient       = (string) $read( 'ColourTextGradient' );
 		$colour_text_hover_gradient = (string) $read( 'ColourTextHoverGradient' );
 
@@ -261,7 +260,7 @@ if ( ! function_exists( 'sgs_button_element_style_css' ) ) {
 		if ( ! $bg_layer && '' !== $bg_decl ) {
 			$base_decls[] = $bg_decl . ';';
 		}
-		// D942/D956: a text gradient is safe on this selector only when no
+		// a text gradient is safe on this selector only when no
 		// competing background paints here too ($bg_layer already moved it
 		// off, or nothing was set).
 		$text_gradient_safe    = $bg_layer || '' === $bg_decl;
@@ -318,7 +317,7 @@ if ( ! function_exists( 'sgs_button_element_style_css' ) ) {
 		if ( ! $bg_layer && '' !== $bg_hover_decl ) {
 			$hover_decls[] = $bg_hover_decl . ';';
 		}
-		// Same D942/D956 gate as the base rule above, evaluated against the
+		// Same gate as the base rule above, evaluated against the
 		// HOVER background — a state can be gradient-safe even when the
 		// resting state is not, and vice versa.
 		$text_gradient_hover_safe    = $bg_layer || '' === $bg_hover_decl;
@@ -372,14 +371,14 @@ if ( ! function_exists( 'sgs_button_element_style_css' ) ) {
 
 		// ── Background `::after` layer (opt-in via $bg_layer) ──────────────
 		// Frees `color:` on the base rule for a future text-gradient sibling —
-		// D937/D938/D940 recipe, applied here for every caller that opts in
+		// recipe, applied here for every caller that opts in
 		// rather than duplicated per block.
 		if ( $bg_layer && ( '' !== $bg_decl || '' !== $bg_hover_decl ) ) {
 			if ( $bg_layer_positioned ) {
 				// Caller's own selector already carries a non-static `position`
 				// in its stylesheet — skip sgs_block_background_layer_css()'s
 				// `position:relative` (would override it) and hand-compose the
-				// `::after` layer directly, comma-safe (mirrors D940's fix).
+				// `::after` layer directly, comma-safe (mirrors an earlier change's fix).
 				$after_selector = implode(
 					',',
 					array_map(

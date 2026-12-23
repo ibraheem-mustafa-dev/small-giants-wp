@@ -55,8 +55,7 @@
  * `flattenPresetSetting()`, the same `"${name||slug} (${size})"` option
  * label, the same `Custom…` / `— none —` semantics, the same fallback to the
  * plain control when the theme declares no scale) — extended per-SIDE rather
- * than to a single value, because a box is four independent lengths. See
- * `.claude/scratch/2026-08-27-c16-spacing-presets-design.md` for the full
+ * than to a single value, because a box is four independent lengths.
  * design (unit-switch table §3, storage-format rationale §2, slider-range
  * defect §3a). Default OFF (`presets = false`) — every existing mount of
  * `ResponsiveBoxControl`/`SgsBoxControl` is unaffected until a caller opts

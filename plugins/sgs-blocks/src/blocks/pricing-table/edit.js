@@ -77,7 +77,7 @@ const BILLING_TOGGLE_OPTIONS = [
 	{ label: __( 'No toggle', 'sgs-blocks' ), value: 'none' },
 ];
 
-// D649 — no JSON `enum` reliance in the UI list order; mirrors sgs/icon-list's
+// no JSON `enum` reliance in the UI list order; mirrors sgs/icon-list's
 // allow-list exactly (render.php validates the same set independently).
 const HEADING_LEVEL_OPTIONS = [
 	{ label: __( 'Heading 2', 'sgs-blocks' ), value: 'h2' },
@@ -176,7 +176,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	// resolve it rather than reading the raw object, or the className/preview
 	// would render "sgs-pricing-table--columns-[object Object]" and a raw
 	// setAttributes({ columns: val }) would coerce the whole object-typed
-	// attr to its default (D563 bug class).
+	// attr to its default (bug class).
 	const columnsDesktop = resolveResponsiveTier( columns, 'desktop' )?.value || 3;
 	const setColumnsDesktop = ( val ) =>
 		setAttributes( { columns: { ...( columns && typeof columns === 'object' ? columns : {} ), desktop: val } } );
@@ -220,7 +220,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		},
 	} ).css;
 
-	// D649 — heading level is an identity control (document-outline
+	// heading level is an identity control (document-outline
 	// placement), not a style control; mirrors render.php's own fallback.
 	const HeadingTag = headingLevel || 'h3';
 
@@ -295,7 +295,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 	return (
 		<>
-			{ /* D619 — ONE grouped, SGS-OWNED colour panel (own PanelBody, default
+			{ /* ONE grouped, SGS-OWNED colour panel (own PanelBody, default
 			   InspectorControls group), rendered FIRST. All 7 original colour attrs
 			   on this block are BLOCK-LEVEL (uniform across every plan/tier,
 			   confirmed via render.php's "BLOCK-LEVEL — emitted once as a scoped
@@ -312,7 +312,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				rows={ [
 					{
 						/* Title colour — was a ToolsPanelItem inside "Pricing Table
-						   Settings" (comment there cited D622, since superseded —
+						   Settings" (comment there cited an earlier change, since superseded —
 						   every fill/text/link colour lives in this shared panel
 						   now, see SgsColourPanel.js's own docblock). Consolidated
 						   alongside its sibling price/feature rows. */
@@ -479,7 +479,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
 					/>
-					{ /* Moved in from the shared SgsColourPanel (D622 — an
+					{ /* Moved in from the shared SgsColourPanel (an
 					     element-scoped colour belongs in its own element's
 					     TIER 1 panel; "cta button" is a declared element whose
 					     attrMap claims ctaColour/ctaBackground). */ }
@@ -546,7 +546,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							setAttributes( { popularBadgeText: val } )
 						}
 					/>
-					{ /* Moved in from the shared SgsColourPanel (D622); "popular
+					{ /* Moved in from the shared SgsColourPanel; "popular
 					     badge" is a declared element whose attrMap claims
 					     popularBadgeColour/popularBadgeBackground. */ }
 					<DesignTokenPicker
@@ -622,7 +622,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				{ /* Typography — replaces the old WP-native supports.typography (fontSize/
 				   lineHeight only, mis-scoped onto the block root) with the shared
 				   TypographyControls component + sgs_typography_css_rule() render.php helper
-				   (D971/D972 full-replacement track). Prefix "title" — the native support this
+				   (full-replacement track). Prefix "title" — the native support this
 				   panel replaces always rendered onto `.sgs-pricing-table__name`
 				   (block.json `selectors.typography`), the "title" element, not the wrapper. */ }
 				<PanelBody title={ __( 'Typography', 'sgs-blocks' ) } initialOpen={ false }>
@@ -1113,7 +1113,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								     ctaColour previews via resolveColourToken() (palette
 								     lookup, not slug-only colourVar()) since its picker
 								     can store a raw CSS value.
-								     ctaColourGradient (D956) previews via the shared
+								     ctaColourGradient previews via the shared
 								     resolveTextColourPreviewStyle() -- byte-identical to
 								     the old flat-only style for an unset gradient.
 								     ctaBackground/ctaBackgroundGradient preview via the

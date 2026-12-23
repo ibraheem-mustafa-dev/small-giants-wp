@@ -51,7 +51,7 @@ def merge_onto(snap: dict, existing: dict, trace: list, baseline: dict | None = 
     The generated globals/base/palette WIN (they carry the drift fix); but every EXISTING slug the
     generated palette does NOT cover is PRESERVED (warm-axis / aliases / colours the draft can't
     provide), as is the client's hand-authored component CSS + pattern refs. This is what makes a
-    deploy to an already-cloned site non-breaking (the D318 pink regression = a destructive replace).
+    deploy to an already-cloned site non-breaking (the pink regression = a destructive replace).
 
     A key the extractor owns (``EXTRACTOR_OWNED_CUSTOM``) wins only when this run derived it: a generated value
     that is the framework ``baseline``'s own copy (or absent) means the draft gave nothing for it, so the client's

@@ -711,7 +711,7 @@
 				"panel",
 				"link"
 			],
-			"description": "Wave 3C U-7 (.claude/reports/2026-09-25-u6-u7-design.md 3a; Spec 36 FR-36-6). How a mega-menu item shows in the drawer: `panel` renders its mega panel post inside its own accordion (no floating shell; text follows the drawer), `link` is a plain link. An item listed in megaDrawerFallbackIds with real nested children keeps its children accordion either way."
+			"description": "Wave 3C U-7 (Spec 36 FR-36-6). How a mega-menu item shows in the drawer: `panel` renders its mega panel post inside its own accordion (no floating shell; text follows the drawer), `link` is a plain link. An item listed in megaDrawerFallbackIds with real nested children keeps its children accordion either way."
 		},
 		"labelRoll": {
 			"type": "string",
@@ -721,12 +721,12 @@
 				"up",
 				"up-scale"
 			],
-			"description": "Wave 3C U-6, M-25 (.claude/reports/2026-09-25-u6-u7-design.md 3d). Two-copy label roll on hover or keyboard focus: '' off (no extra markup), `up` (the label rolls up to a copy of itself), `up-scale` (the outgoing copy also shrinks to 0.8). Honours reduced motion."
+			"description": "Wave 3C U-6, M-25. Two-copy label roll on hover or keyboard focus: '' off (no extra markup), `up` (the label rolls up to a copy of itself), `up-scale` (the outgoing copy also shrinks to 0.8). Honours reduced motion."
 		},
 		"siblingDimColour": {
 			"type": "string",
 			"default": "",
-			"description": "Wave 3C U-6, M-24 (.claude/reports/2026-09-25-u6-u7-design.md 3c). Text colour of the OTHER items in the same list while one is hovered or keyboard-focused. '' off."
+			"description": "Wave 3C U-6, M-24. Text colour of the OTHER items in the same list while one is hovered or keyboard-focused. '' off."
 		},
 		"siblingDimColourGradient": {
 			"type": "string",
@@ -739,7 +739,7 @@
 		},
 		"itemMotionDuration": {
 			"type": "number",
-			"description": "Wave 3C U-6 (.claude/reports/2026-09-25-u6-u7-design.md 3c). ONE item-motion time in ms (0 to 3000) shared by this block's item effects (sibling dim, label roll, the ornament crossfade). Unset resolves to 300.",
+			"description": "Wave 3C U-6. ONE item-motion time in ms (0 to 3000) shared by this block's item effects (sibling dim, label roll, the ornament crossfade). Unset resolves to 300.",
 			"sgs": {
 				"meaning": {
 					"what": "Sets the duration of the menu item effects (sibling dimming, label roll, ornament crossfade).",
@@ -815,7 +815,7 @@
 		"itemOrnament": {
 			"type": "object",
 			"default": {},
-			"description": "Wave 3C U-7, M-22 (.claude/reports/2026-09-25-u6-u7-design.md 3e). Per tier ({desktop,tablet,mobile}), what leads each primary row: `none`, `index` (a decorative two-digit counter, 01, 02 …) or `icon` (itemOrnamentIcon)."
+			"description": "Wave 3C U-7, M-22. Per tier ({desktop,tablet,mobile}), what leads each primary row: `none`, `index` (a decorative two-digit counter, 01, 02 …) or `icon` (itemOrnamentIcon)."
 		},
 		"itemOrnamentIcon": {
 			"type": "object",
@@ -884,7 +884,7 @@
 				"source": "lucide",
 				"name": "chevron-down"
 			},
-			"description": "Wave 3C U-7, M-22 (.claude/reports/2026-09-25-u6-u7-design.md 3e). The accordion expander glyph (IconPicker {source,name})."
+			"description": "Wave 3C U-7, M-22. The accordion expander glyph (IconPicker {source,name})."
 		},
 		"itemExpanderRotate": {
 			"type": "number",
@@ -1214,7 +1214,7 @@
 				"",
 				"featured-image"
 			],
-			"description": "Wave 3C U-7, M-15/M-22 (.claude/reports/2026-09-25-u6-u7-design.md 3f). Per-item media: '' none, `featured-image` shows the linked page's own featured image beside its label (a GIF or WebP is served full size so it keeps animating). Custom links show none."
+			"description": "Wave 3C U-7, M-15/M-22. Per-item media: '' none, `featured-image` shows the linked page's own featured image beside its label (a GIF or WebP is served full size so it keeps animating). Custom links show none."
 		},
 		"itemMediaReveal": {
 			"type": "object",

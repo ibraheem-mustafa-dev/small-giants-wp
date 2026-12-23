@@ -1,7 +1,5 @@
 """check_composition.py — Check #2: block.json hasInnerBlocks override sanity.
 
-Spec ref: .claude/plans/2026-06-20-f6-db-consistency-design.md §1 (check #2)
-
 Ports check-composition-sync.py exactly (AND-rule, regexes, block.json override),
 then adds:
   G-A: a sgs/* block in src/blocks/ absent from block_composition → Violation

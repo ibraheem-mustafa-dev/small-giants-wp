@@ -1,11 +1,11 @@
 /**
  * survey-inspector-surface.js — Spec 35 replacement census of the WHOLE
- * inspector surface across all 83 sgs/ blocks, per D543/D544.
+ * inspector surface across all 83 sgs/ blocks.
  *
- * WHY THIS EXISTS (read .claude/archive/decisions.md D543 + D544 in full before
+ * WHY THIS EXISTS (read in full before
  * touching this file). `check-simple-surface-cap.js` was repurposed from its
  * correct 2-block FR-37-27 job into an 83-block library census and REJECTED
- * (D543) for four proven defects:
+ * for four proven defects:
  *
  *   1. Any custom composite scored ONE row and was never descended into
  *      (ContainerWrapperControls kind="layout" ~21 real rows -> 1; 29 blocks
@@ -17,13 +17,13 @@
  *   4. Mutually-exclusive conditional branches were SUMMED as if
  *      simultaneously visible.
  *
- * D544's live-editor calibration then showed the rejected metric doesn't
+ * An earlier change's live-editor calibration then showed the rejected metric doesn't
  * just undercount, it MIS-RANKS: sgs/label scored 8 (near-simplest in the
  * library) against a live ~50 controls, while sgs/button scored 28 against
  * hero's 45 yet shows MORE live controls than hero.
  *
  * THIS DETECTOR reports TWO numbers per block, never one total (Bean's
- * ruling, D543):
+ * ruling):
  *   - OWN         — controls/panels the block's own edit.js declares.
  *   - EXTENSION   — controls/panels injected by the universal extensions in
  *                   src/blocks/extensions/*.js.
@@ -31,7 +31,7 @@
  *                   PLUS the two SGS extensions (custom-css.js,
  *                   block-defaults.js) that inject into that SAME native
  *                   InspectorAdvancedControls region — visually
- *                   indistinguishable from a live count, and D544's own
+ *                   indistinguishable from a live count, and an earlier change's own
  *                   label breakdown (CORE: Advanced 3) only reconciles if
  *                   those two are folded in here rather than counted as a
  *                   4th EXTENSION panel. Documented, not silent.
@@ -44,7 +44,7 @@
  * `.components-base-control` per responsive tier — base/tablet/mobile). A
  * SEPARATE "DOM-estimate" total applies a disclosed x3 multiplier to the
  * small, named set of components known to do this (RESPONSIVE_DOM_MULTIPLIER
- * below) — this is what is compared against D544's live `.components-base-
+ * below) — this is what is compared against an earlier change's live `.components-base-
  * control` counts. The row-level total is the reliable, reproducible,
  * non-estimated number and is reported alongside it.
  *
@@ -142,13 +142,13 @@ const EXTENSION_FILES_WITH_PANELS = [
 ];
 
 // Extension files that inject into InspectorAdvancedControls — folded into
-// the CORE bucket, not a 4th EXTENSION panel (see module header + D544).
+// the CORE bucket, not a 4th EXTENSION panel (see module header).
 const CORE_ADVANCED_EXTENSION_FILES = [ 'custom-css.js', 'block-defaults.js' ];
 
 // KNOWN, DISCLOSED EXCLUSION (capability limitation, not a silent gap):
 // responsive-visibility.js renders no PanelBody/ToolsPanel of its own — it
 // augments EXISTING per-control device toggles (the ~192-switcher system,
-// D544's Phase 1 concern), so it has no discrete panel/row unit this census
+// An earlier change's Phase 1 concern), so it has no discrete panel/row unit this census
 // counts. Named here so a reader can see it was considered, not missed.
 const KNOWN_EXCLUDED_EXTENSION_FILES = [ 'responsive-visibility.js', 'hide-extensions.js', 'index.js' ];
 
@@ -158,7 +158,7 @@ const KNOWN_EXCLUDED_EXTENSION_FILES = [ 'responsive-visibility.js', 'hide-exten
 // block-private pattern) does not ALSO get a redundant native "Color" panel
 // in the live editor (verified empirically: sgs/label declares
 // color.text/background=true in block.json AND has its own "Colour"
-// PanelBody in edit.js; D544's live count shows exactly ONE Colour bucket,
+// PanelBody in edit.js's live count shows exactly ONE Colour bucket,
 // not two) — the exact WP mechanism for this is not modelled here, only the
 // observed behaviour, and this is disclosed as a heuristic, not fact.
 const NATIVE_SUPPORT_FAMILIES = [
@@ -697,7 +697,7 @@ function nativeSupportsEstimate( supports, ownPanelTitles ) {
 }
 
 // ---------------------------------------------------------------------------
-// CORE / Advanced bucket (D544's reconciliation — see module header)
+// CORE / Advanced bucket (reconciliation — see module header)
 // ---------------------------------------------------------------------------
 
 function coreAdvancedBucket( supports ) {
@@ -902,7 +902,7 @@ function buildSharedContext() {
 function renderHuman( results, dbCheck ) {
 	const lines = [];
 	lines.push( '='.repeat( 88 ) );
-	lines.push( 'INSPECTOR SURFACE survey (READ-ONLY, Spec 35 D543/D544 replacement) — --survey mode only' );
+	lines.push( 'INSPECTOR SURFACE survey (READ-ONLY, Spec 35 replacement) — --survey mode only' );
 	lines.push( '='.repeat( 88 ) );
 	lines.push( '' );
 	lines.push( 'INDEPENDENT-METHOD POPULATION CHECK (sgs-framework.db, zeroIsAClaim doctrine):' );
@@ -954,7 +954,7 @@ function renderCalibration( results ) {
 	const lines = [];
 	lines.push( '' );
 	lines.push( '='.repeat( 88 ) );
-	lines.push( 'CALIBRATION — D544 live-canary-editor measurement vs this detector' );
+	lines.push( 'CALIBRATION — live-canary-editor measurement vs this detector' );
 	lines.push( '='.repeat( 88 ) );
 	lines.push( 'slug'.padEnd( 22 ) + 'live panels/controls'.padEnd( 24 ) + 'detector panels/rows/dom' );
 	const rows = [];
@@ -988,7 +988,7 @@ function renderLabelBreakdown( results ) {
 	const lines = [];
 	lines.push( '' );
 	lines.push( '='.repeat( 88 ) );
-	lines.push( 'sgs/label OWN / EXTENSION / CORE breakdown vs D544 measured' );
+	lines.push( 'sgs/label OWN / EXTENSION / CORE breakdown vs measured' );
 	lines.push( '='.repeat( 88 ) );
 	if ( ! r || r.missing ) {
 		lines.push( 'sgs/label not found.' );

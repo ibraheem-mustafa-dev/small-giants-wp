@@ -6,16 +6,16 @@ Loaded from SKILL.md. Contents: when to register, the three gate shapes, the rat
 
 ⛔ **Register the gate and commit it BEFORE `--apply`.** It will fail red until the migration lands, and **that is the point**: a red gate is the only signal that tells the *next* session a migration is half-applied. Wired afterwards, an interrupted apply is undetectable, and with a non-coder owner who cannot read the diff, that state is permanent.
 
-⛔ **RUN your `--check` and see what it returns TODAY before you register it.** A `--check` already red for reasons beyond your migration (`migrate-tier-object.py --check` exits 1 while ANY property remains flat) would fail every build on `main` for all five tracks: register a NARROWER mode that gates only your change. A GUARD-shaped change is green from registration onward (D775): "red until the migration lands" is a codemod property, not a universal one. ⚠ When the gate IS the change, it cannot be committed before the code that implements it: register it before the COMMIT and prove it fails before the commit.
+⛔ **RUN your `--check` and see what it returns TODAY before you register it.** A `--check` already red for reasons beyond your migration (`migrate-tier-object.py --check` exits 1 while ANY property remains flat) would fail every build on `main` for all five tracks: register a NARROWER mode that gates only your change. A GUARD-shaped change is green from registration onward: "red until the migration lands" is a codemod property, not a universal one. ⚠ When the gate IS the change, it cannot be committed before the code that implements it: register it before the COMMIT and prove it fails before the commit.
 
 ### ⛔ THERE ARE THREE GATE SHAPES
 
-Demanding a binary `--check` on a backlog that cannot reach 0 leaves "make the rule advisory" as the only compliant move. (D778.)
+Demanding a binary `--check` on a backlog that cannot reach 0 leaves "make the rule advisory" as the only compliant move.
 
 | Shape | `--check` behaviour | Use when | In `inspector-scan` |
 |---|---|---|---|
 | **Binary** | 1 while any site remains, 0 when clean | a codemod you will finish in one pass | `mode: "gate"`; `run.js::computeExit` fails on ANY `FLAGGED` finding |
-| **Guard** | 0 from registration; 1 only on divergence | it compares a derived copy to its source (D775) | n/a |
+| **Guard** | 0 from registration; 1 only on divergence | it compares a derived copy to its source | n/a |
 | **Ratcheted ceiling** | 1 when findings EXCEED the recorded ceiling | a real backlog too large to clear at once | `mode: "advisory"` plus a numeric `openBacklog`; `run.js::computeExit` fails when `flagged > openBacklog`, refuses advisory with no `openBacklog`, and `run.js::loadRulesTable` refuses a rule with no `advisoryReason` |
 
 ⛔ **An advisory rule DOES red the build**: it IS the ratcheted-ceiling shape, not an off switch. Promoting a backlogged rule to `mode:"gate"` because you believed advisory was toothless reds the pre-deploy gate for every track. The promotion criterion is Bean-locked in `inspector-scan/rules.json` `_meta.note`; which rules are advisory, and their ceilings, live there: query it, do not copy a count here.

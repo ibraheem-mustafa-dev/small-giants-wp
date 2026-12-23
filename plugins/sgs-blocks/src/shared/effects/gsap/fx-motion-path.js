@@ -63,7 +63,7 @@
  * Reduced motion (§10): **SUPPRESS** — no tween is created, exactly as
  * before (`withMotionAllowed` gates the whole setup below on
  * `(prefers-reduced-motion: no-preference)`; when that fails to match, this
- * module runs no code at all). What changed 2026-08-01 (D441): "resting
+ * module runs no code at all). What changed 2026-08-01: "resting
  * position" no longer means "wherever the server happened to render it" —
  * it means the CLIENT-CHOSEN resting position (the motion layer's resting-position setting),
  * because `assets/css/fx-motion-path.css` applies that unconditionally under
@@ -73,7 +73,7 @@
  * NOT need a second reduced-motion code path that could fall out of sync
  * with it, and must not grow one.
  *
- * ── RESTING POSITION HANDOFF (Spec 38 §11.2, D441; one-shot bug fixed D451,
+ * ── RESTING POSITION HANDOFF (Spec 38 §11.2; one-shot bug fixed an earlier change,
  * 2026-08-01) ─────────────────────────────────────────────────────────────
  * The `align: path` tween below is UNCHANGED and still rides whatever curve
  * the route resolves to — including whatever the route-box sizing defect
@@ -88,7 +88,7 @@
  * back up past the same boundary) reverses the handoff so the return
  * journey rides the curve again.
  *
- * ⚠ D451 FIX — DO NOT REINTRODUCE `scrollTrigger.disable()`/`enable()` HERE.
+ * ⚠ an earlier change FIX — DO NOT REINTRODUCE `scrollTrigger.disable()`/`enable()` HERE.
  * The original version of this handoff called `self.disable( false )` from
  * `onLeave`, reasoning (in the comment that used to sit above it) that a
  * left-enabled scrubbed trigger "keeps re-rendering the tween at clamped
@@ -400,12 +400,12 @@ export function initMotionPath( el ) {
 				// must map to `true`, not to a falsy scrub).
 				scrub: resolveScrub( el ),
 				/*
-				 * The resting-position handoff (Spec 38 §11.2, D441; D451
+				 * The resting-position handoff (Spec 38 §11.2
 				 * fix, 2026-08-01) — see this file's docblock and
 				 * `fx-motion-path.css`'s "RESTING POSITION" section for the
 				 * full reasoning. Both callbacks fire ONCE per boundary
 				 * crossing, never per scroll frame, and the trigger is NEVER
-				 * disabled — see the docblock's "D451 FIX" note for why a
+				 * disabled — see the docblock's "an earlier change FIX" note for why a
 				 * disable/enable pair here made `onEnterBack` unreachable (a
 				 * switch wired through itself, since `onEnterBack` was the
 				 * only thing that ever called `enable()` again) and why a

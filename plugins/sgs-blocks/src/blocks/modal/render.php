@@ -17,8 +17,8 @@ require_once dirname( __DIR__, 3 ) . '/includes/render-helpers.php';
 $trigger_text   = $attributes['triggerText'] ?? __( 'Open Modal', 'sgs-blocks' );
 $trigger_style  = $attributes['triggerStyle'] ?? 'primary';
 $trigger_colour = $attributes['triggerColour'] ?? '';
-// D956 — triggerColourGradient is the gradient sibling (778879732 rollout,
-// Phase 3); the D942 comment below already anticipated + freed this slot.
+// triggerColourGradient is the gradient sibling (778879732 rollout,
+// Phase 3); the comment below already anticipated + freed this slot.
 $trigger_colour_gradient     = $attributes['triggerColourGradient'] ?? '';
 $trigger_background          = $attributes['triggerBackground'] ?? '';
 $trigger_background_gradient = sgs_css_gradient_value( $attributes['triggerBackgroundGradient'] ?? '' );
@@ -95,7 +95,7 @@ $root_sel = '.' . $uid;
 // Trigger button colour/background — token-driven, sanitised then routed to
 // the block's own scoped <style> instead of an inline style="…" attribute.
 $trigger_rules = array();
-// D956 — sibling gradient wins when set+valid, same resolve/decl/fallback
+// sibling gradient wins when set+valid, same resolve/decl/fallback
 // shape as sgs/counter's numberColour/labelColour.
 $trigger_colour_effective = sgs_resolve_text_colour_or_gradient( $trigger_colour, $trigger_colour_gradient );
 if ( '' !== $trigger_colour_effective ) {
@@ -104,7 +104,7 @@ if ( '' !== $trigger_colour_effective ) {
 		$trigger_rules[] = $trigger_colour_decl;
 	}
 	if ( ! $trigger_background && ! $trigger_background_gradient ) {
-		// D942 recipe item 2: the style-variant class default
+		// recipe item 2: the style-variant class default
 		// (`.sgs-modal__trigger--primary`, modal/style.css) paints a
 		// `background-color` on this same selector. This scoped rule
 		// already out-specifies that class default today (via
@@ -127,7 +127,7 @@ if ( '' !== $trigger_colour_effective ) {
 // static `.sgs-modal__trigger--{style}:hover` class default (style.css) never
 // adapted to a custom triggerBackground, and the trigger is a genuinely
 // interactive element — the scoped rule below out-specifies that class default
-// via the same selector-compounding already proven for the normal state (D942
+// via the same selector-compounding already proven for the normal state (an earlier change
 // comment above). Unset hover attrs resolve to '' -> sgs_fill_states_css()
 // emits no hover rule, byte-for-byte the prior no-hover behaviour.
 $trigger_bg_css = sgs_fill_states_css(
@@ -310,7 +310,7 @@ if ( '' !== $dialog_shadow_raw ) {
 // button-element style emitter with every other built-in CTA (helpers-button-style.php)
 // rather than a hand-rolled rule set. Superseded the hardcoded
 // .sgs-modal__close:hover rule that used to live in style.css.
-// bg_layer=true (D940 batch): moves closeColourBackground onto a `::after`
+// bg_layer=true (batch): moves closeColourBackground onto a `::after`
 // layer, freeing closeColourText for a future text-gradient sibling.
 // bg_layer_positioned=true because `.sgs-modal__close` is already
 // `position:absolute` in style.css (top/right corner placement) — skips the

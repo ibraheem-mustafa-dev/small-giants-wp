@@ -270,11 +270,11 @@ export function LayoutPanel( {
 				  `{desktop:'columns', tablet:'columnsTablet', mobile:'columnsMobile'}`.
 				  `columnsTablet`/`columnsMobile` are no longer declared by ANY
 				  block.json, and WordPress SILENTLY DISCARDS an attribute a
-				  block does not declare (D338) — so both tiers would save
+				  block does not declare — so both tiers would save
 				  nothing. The desktop branch is worse: it would write a NUMBER
 				  into an attr declared `"type":"object"`, and a flat value on
 				  an object-typed attr is coerced to the default, dropping the
-				  whole setting (D563's gap regression, same bug class).
+				  whole setting (gap regression, same bug class).
 				  Mirrors the Gap control above.
 			*/ }
 			{ showLayout && layout === 'grid' && (
@@ -310,7 +310,7 @@ export function LayoutPanel( {
 				  `{desktop:'gap', tablet:'gapTablet', mobile:'gapMobile'}`.
 				  `gapTablet`/`gapMobile` are no longer declared by ANY
 				  block.json, and WordPress SILENTLY DISCARDS an attribute a
-				  block does not declare (D338) — so both tiers saved nothing.
+				  block does not declare — so both tiers saved nothing.
 				  The desktop branch was worse: it wrote a STRING into an attr
 				  declared `"type":"object"`, and a flat value on an
 				  object-typed attr is coerced to the default, dropping the
@@ -473,8 +473,8 @@ export function LayoutPanel( {
 						  ResponsiveOverride. The `gridTemplateColumnsTablet` /
 						  `…Mobile` siblings are no longer declared by any block.json;
 						  writing them through ResponsiveControl would save nothing
-						  (D338) while the desktop branch wrote a string into an
-						  object-typed attr and destroyed the setting (D563).
+ while the desktop branch wrote a string into an
+						  object-typed attr and destroyed the setting.
 
 						  `enableColumnShapePicker` gates which control writes this
 						  SAME attr — the raw TextControl (default, every other
@@ -564,9 +564,9 @@ export function LayoutPanel( {
 						  ResponsiveOverride. The `gridTemplateRowsTablet` /
 						  `…Mobile` siblings are no longer declared by any block.json
 						  once a block is migrated — writing them through
-						  ResponsiveControl would save nothing (D338) while the
+						  ResponsiveControl would save nothing while the
 						  desktop branch wrote a string into an object-typed attr
-						  and destroyed the setting (same class as D563).
+						  and destroyed the setting (same class as).
 						*/ }
 					{ showGridTemplateRows && (
 						<ResponsiveOverride
@@ -719,8 +719,8 @@ export function LayoutPanel( {
  */
 /**
  * BackgroundPanel — gated via the existing allowlist opt-in mechanism
- * (D579 / `hide-extensions.js`), added 2026-08-16 (wrapper decomposition
- * step 6, D626/D633).
+ * (`hide-extensions.js`), added 2026-08-16 (wrapper decomposition
+ * step 6).
  *
  * `name` is an OPTIONAL prop: the block name (or a settings object), passed
  * through to `isExtensionEnabled()` exactly as the HOC-injected universal
@@ -730,7 +730,7 @@ export function LayoutPanel( {
  * `src/blocks/*\/edit.js`, plus the `kind='section'` aggregator branch further
  * down this file) mounts `<BackgroundPanel attributes={…} setAttributes={…} />`
  * with no `name` — none of those 6 blocks declare `supports.sgs.enabledExtensions`
- * today (D633 calibration). When `name` is absent the panel renders
+ * today (calibration). When `name` is absent the panel renders
  * unconditionally, IDENTICAL to its pre-2026-08-16 behaviour — this is what
  * keeps the 6 shipped blocks byte-identical after this change. A block only
  * gets gated once a LATER commit (Phase B of the wrapper-decomposition plan,

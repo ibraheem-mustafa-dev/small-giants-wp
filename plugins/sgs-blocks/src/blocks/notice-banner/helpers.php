@@ -1,7 +1,6 @@
 <?php
 /**
- * Render helpers for sgs/notice-banner's U-15 self-changing messages
- * (`.claude/reports/2026-09-26-u15-notice-message-design.md`).
+ * Render helpers for sgs/notice-banner's U-15 self-changing messages.
  *
  * Kept out of render.php per the no-top-level-function-in-render.php rule
  * (a top-level function declaration fatals the page on the block's second

@@ -1,6 +1,6 @@
 /**
  * Gap-register claim 7 — is "good by default" true for pin-scrub / scrub / scramble /
- * split-reveal? (2026-08-21, D729)
+ * split-reveal? (2026-08-21)
  *
  * WHAT THE CLAIM SAYS. `"Good by default" never proven for pin/scrub/scramble/split-reveal
  * — no drop-on-page screenshot test exists. This is the single biggest differentiator vs
@@ -48,7 +48,7 @@ const line = ( s ) => console.log( `[good-by-default] ${ s }` );
 
 /**
  * Effective visibility. CSS opacity does NOT inherit as a computed value, so checking the
- * element alone is the blind spot that hid D453's original defect — multiply up the
+ * element alone is the blind spot that hid an earlier change's original defect — multiply up the
  * ancestor chain, and confirm the box occupies space.
  */
 const VISIBILITY = ( sel ) => {

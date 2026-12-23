@@ -93,7 +93,7 @@
 @media ( min-width: 768px ) and ( prefers-reduced-motion: no-preference ) {
 	.sgs-js [data-sgs-fx~="horizontal-panel"]:not( [data-sgs-fx-horizontal-panel-breakpoint="desktop"] ) {
 		/*
-		 * ⛔ D456 — THIS COMPUTES TO `hidden`, NOT `clip`, AND THAT IS LOAD-BEARING.
+		 * ⛔ THIS COMPUTES TO `hidden`, NOT `clip`, AND THAT IS LOAD-BEARING.
 		 * DO NOT "fix" it to clip on both axes.
 		 *
 		 * The base rule above sets `overflow-y: hidden`. Per the CSS Overflow
@@ -115,7 +115,7 @@
 		 * mitigation and reintroduce a WCAG 2.4.11 failure (focus landing
 		 * outside the visible region) with nothing to catch it. The sibling
 		 * effects needed explicit JS reveals for their version of this problem
-		 * (D453); this one gets it from the browser, by accident, and the
+		 *; this one gets it from the browser, by accident, and the
 		 * accident is now deliberate.
 		 *
 		 * Regression cover: `scripts/motion-qa/probe-horizontal-panel-focus.mjs`,
@@ -131,7 +131,7 @@
  * The pin breakpoint (`data-sgs-fx-horizontal-panel-breakpoint`, read by the module as the same three widths): the
  * tablet default and `mobile` hand over from 768px (the rule above; `mobile` also below it), `desktop` from 1024px.
  * Each rule applies only where the module runs, so the native scroller is never switched off with nothing replacing
- * it. The overflow-x note (D456) above applies to all three.
+ * it. The overflow-x note above applies to all three.
  */
 @media ( min-width: 1024px ) and ( prefers-reduced-motion: no-preference ) {
 	.sgs-js [data-sgs-fx~="horizontal-panel"][data-sgs-fx-horizontal-panel-breakpoint="desktop"] {

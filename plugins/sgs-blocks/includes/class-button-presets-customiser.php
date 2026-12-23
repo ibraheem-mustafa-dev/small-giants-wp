@@ -42,7 +42,7 @@
  *     first, so the operator makes a go/no-go decision instead of losing the edit
  *     silently. Same-layer, same warning, same recovery as a Site Editor edit.
  *
- * SPEC 32 COMPLIANCE (FR-32-1 / FR-32-4 as amended 2026-07-18, D345)
+ * SPEC 32 COMPLIANCE (FR-32-1 / FR-32-4 as amended 2026-07-18)
  * -----------------------------------------------------------------
  * Nothing here emits an inline `style` attribute — not even a `--var` one.
  *   - Saved output: WordPress itself renders `settings.custom.*` as a `:root{...}`

@@ -1,8 +1,7 @@
 /**
  * Tier G vendor module — GSAP Flip plugin.
  *
- * Spec 38 §4.4 (D409) / FR-38-12 (redirected to WooCommerce Product Collection,
- * `.claude/plans/2026-08-20-flip-woocommerce-product-collection-design-gate.md`).
+ * Spec 38 §4.4 / FR-38-12 (redirected to WooCommerce Product Collection).
  * Built as a standalone ES module and registered in PHP as `@sgs/gsap-flip`, so
  * it loads ONLY on pages carrying an element with `data-sgs-fx="flip"`.
  *

@@ -80,7 +80,7 @@ from __future__ import annotations
 #                          this list line itself drifted behind that add and
 #                          is corrected here, not just for the new row.
 #                          'image' added for surface-treatment, Tier W,
-#                          D479/D555 — see that row's own comment below.)
+#                          see that row's own comment below.)
 #
 #                          'svg' vs 'svg-subtree' split 2026-07-31 (Motion
 #                          Wave D register Step 4). Before this split both
@@ -142,7 +142,7 @@ FX_EFFECTS: list[dict] = [
         # in_picker=1 — offered in the generic effects picker. This key is
         # the DB's single statement of that fact.
         "in_picker": 1,
-        # pins/triggers (D416). VERIFIED: fx-pin-scrub.js sets pin:true. Pin spans a scroll RANGE, so scroll is the only coherent trigger.
+        # pins/triggers. VERIFIED: fx-pin-scrub.js sets pin:true. Pin spans a scroll RANGE, so scroll is the only coherent trigger.
         "pins": 1,
         "triggers": "scroll",
         "tier": "G",
@@ -161,7 +161,7 @@ FX_EFFECTS: list[dict] = [
         # FR-38-7, §2 row "Scroll-scrubbed element timeline", §9 row 1, §10 row 2.
         "effect": "scrub",
         "in_picker": 1,
-        # pins/triggers (D416). VERIFIED not pinning. An entrance-style reveal: playing it on load or on hover are both coherent alternatives to scrubbing.
+        # pins/triggers. VERIFIED not pinning. An entrance-style reveal: playing it on load or on hover are both coherent alternatives to scrubbing.
         "pins": 0,
         "triggers": "scroll,load,hover",
         "tier": "G",
@@ -180,7 +180,7 @@ FX_EFFECTS: list[dict] = [
         # FR-38-8, §2 row "Horizontal scroll panel", §9 row 1, §10 row 3.
         "effect": "horizontal-panel",
         "in_picker": 1,
-        # pins/triggers (D416). VERIFIED: fx-horizontal-panel.js sets pin:true. Scroll maps to horizontal travel, so scroll is intrinsic.
+        # pins/triggers. VERIFIED: fx-horizontal-panel.js sets pin:true. Scroll maps to horizontal travel, so scroll is intrinsic.
         "pins": 1,
         "triggers": "scroll",
         "tier": "G",
@@ -200,7 +200,7 @@ FX_EFFECTS: list[dict] = [
         # entrance" in its Conditions column), §9 row 3, §10 row 5.
         "effect": "split-reveal",
         "in_picker": 1,
-        # pins/triggers (D416). VERIFIED not pinning. Text reveal works equally as an on-load or on-hover play.
+        # pins/triggers. VERIFIED not pinning. Text reveal works equally as an on-load or on-hover play.
         "pins": 0,
         "triggers": "scroll,load,hover",
         "tier": "G",
@@ -230,7 +230,7 @@ FX_EFFECTS: list[dict] = [
         # ScrambleText as a non-excluding effect), §9 row 3, §10 row 6.
         "effect": "scramble",
         "in_picker": 1,
-        # pins/triggers (D416). UNSHIPPED (Wave B/C) - placeholder. Text scramble is a natural hover/load effect.
+        # pins/triggers. UNSHIPPED (Wave B/C) - placeholder. Text scramble is a natural hover/load effect.
         "pins": 0,
         "triggers": "scroll,load,hover",
         "tier": "G",
@@ -262,7 +262,7 @@ FX_EFFECTS: list[dict] = [
         # FR-38-12, §2 row "Flip on filtered grids" (filter-event-triggered, not
         # scroll-driven), §9 row 4 ("Labelled no-preview"), §10 row 7.
         "effect": "flip",
-        # pins/triggers (D416). UNSHIPPED - placeholder. FLIP animates a layout change; scroll is the only trigger Wave A can reason about.
+        # pins/triggers. UNSHIPPED - placeholder. FLIP animates a layout change; scroll is the only trigger Wave A can reason about.
         "pins": 0,
         "triggers": "scroll",
         "tier": "G",
@@ -288,7 +288,7 @@ FX_EFFECTS: list[dict] = [
         # FR-38-13, §2 row "Draggable + Inertia", §9 row 5 ("Static; Notice"),
         # §10 row 8.
         "effect": "draggable",
-        # pins/triggers (D416). UNSHIPPED - placeholder. Draggable is user-initiated: it is ARMED on load, never scroll-triggered.
+        # pins/triggers. UNSHIPPED - placeholder. Draggable is user-initiated: it is ARMED on load, never scroll-triggered.
         "pins": 0,
         "triggers": "load",
         "tier": "G",
@@ -321,7 +321,7 @@ FX_EFFECTS: list[dict] = [
         # as non-excluding), §9 row 6, §10 row 10.
         "effect": "draw",
         "in_picker": 1,
-        # pins/triggers (D416). UNSHIPPED - placeholder. SVG line-draw is a common hover/load effect as well as scroll.
+        # pins/triggers. UNSHIPPED - placeholder. SVG line-draw is a common hover/load effect as well as scroll.
         "pins": 0,
         "triggers": "scroll,load,hover",
         "tier": "G",
@@ -362,7 +362,7 @@ FX_EFFECTS: list[dict] = [
         # transform/opacity scroll-scrub) -> owns_scroll_transform=0.
         "effect": "morph",
         "in_picker": 1,
-        # pins/triggers (D416). UNSHIPPED - placeholder. Same target family as draw.
+        # pins/triggers. UNSHIPPED - placeholder. Same target family as draw.
         "pins": 0,
         "triggers": "scroll,load,hover",
         "tier": "G",
@@ -370,7 +370,7 @@ FX_EFFECTS: list[dict] = [
         "owns_scroll_transform": 0,
         "reduced_motion": "suppress",
         "editor_story": "end-state",
-        # requires CORRECTED 'svg' -> 'none', 2026-08-01 (D427 shape-pair
+        # requires CORRECTED 'svg' -> 'none', 2026-08-01 (shape-pair
         # control build). SAME correction shape as motion-path's 'svg' ->
         # 'none' fix below, and it obsoletes this row's own PREVIOUS
         # reasoning (kept below, struck through in spirit, for the record):
@@ -404,7 +404,7 @@ FX_EFFECTS: list[dict] = [
         # NOT YET LIVE: this is a SOURCE change only. The shared
         # sgs-framework.db still holds the old 'svg' value until the next
         # centrally-run reseed — see this script's own module docstring /
-        # the D427 build report for the reseed request. Do not read the live
+        # the build report for the reseed request. Do not read the live
         # DB as agreeing with this comment until that reseed has run.
         "scope": "element",
         "requires": "none",
@@ -420,7 +420,7 @@ FX_EFFECTS: list[dict] = [
         # ScrambleText. Flagged in the final report; not guessed silently.
         "effect": "motion-path",
         "in_picker": 1,
-        # pins/triggers (D416). UNSHIPPED - placeholder. Scroll-scrubbed path progress per its owns_scroll_transform=1 reasoning.
+        # pins/triggers. UNSHIPPED - placeholder. Scroll-scrubbed path progress per its owns_scroll_transform=1 reasoning.
         "pins": 0,
         "triggers": "scroll",
         "tier": "G",
@@ -428,13 +428,13 @@ FX_EFFECTS: list[dict] = [
         "owns_scroll_transform": 1,
         "reduced_motion": "suppress",
         "editor_story": "end-state",
-        # requires CORRECTED 'svg' -> 'none', 2026-07-31 (owner-directed, D427
+        # requires CORRECTED 'svg' -> 'none', 2026-07-31 (owner-directed
         # build). The old value was inherited from the DrawSVG/MorphSVG rows
         # and was simply WRONG for this effect, which the code proves rather
         # than the spec asserting: fx-motion-path.js:191 calls
         # `gsap.to( el, { motionPath: { path, ... } } )` — `el` is the
         # TRAVELLER and can be any element at all; only `path` needs shape
-        # geometry, and under D427 that path is a hidden <svg> the RENDER LAYER
+        # geometry, and under that path is a hidden <svg> the RENDER LAYER
         # generates from a curated preset (includes/fx-path-routes.php). So the
         # traveller has no SVG requirement to gate on, and 'svg' was restricting
         # the control to four blocks for a constraint that belongs to the route,
@@ -465,7 +465,7 @@ FX_EFFECTS: list[dict] = [
         #    pin-scrub does. Flagged as a judgement call, not a guess presented as
         #    fact.
         "effect": "image-sequence",
-        # pins/triggers (D416). UNSHIPPED - placeholder. pins is UNVERIFIABLE until the module exists; 0 is the safe default and is inert (see note above FX_EFFECTS).
+        # pins/triggers. UNSHIPPED - placeholder. pins is UNVERIFIABLE until the module exists; 0 is the safe default and is inert (see note above FX_EFFECTS).
         "pins": 0,
         "triggers": "scroll",
         "tier": "G",
@@ -499,10 +499,10 @@ FX_EFFECTS: list[dict] = [
         # ScrollSmoother (disabled in editor + wp-admin; disabled under
         # reduced-motion).
         "effect": "scroll-smoother",
-        # pins/triggers (D416). UNSHIPPED - placeholder. scope=site, so it never reaches a block panel at all.
+        # pins/triggers. UNSHIPPED - placeholder. scope=site, so it never reaches a block panel at all.
         "pins": 0,
         "triggers": "scroll",
-        # tier='H', plugin_set=[] since D422 (2026-07-30): site-level smoothing
+        # tier='H', plugin_set=[] (2026-07-30): site-level smoothing
         # moved from GSAP ScrollSmoother to Lenis, and Lenis was admitted as
         # Tier H (helper/utility) rather than Tier G. This row carried tier='G'
         # and plugin_set=['ScrollSmoother'] until 2026-08-21 — naming a GSAP
@@ -526,8 +526,8 @@ FX_EFFECTS: list[dict] = [
         "requires": "none",
     },
     {
-        # U-17 (`.claude/reports/2026-09-26-u17-lottie-design.md` §3.3, Spec 38
-        # §1.2a, D1151). The Lottie player — `lottie-web` 5.13.0 light build,
+        # U-17 (Spec 38
+        # §1.2a). The Lottie player — `lottie-web` 5.13.0 light build,
         # SVG renderer, playing a designer-supplied animation file
         # (`data-sgs-fx="lottie"`, rendered by the removed Lottie span printer).
         "effect": "lottie",
@@ -535,7 +535,7 @@ FX_EFFECTS: list[dict] = [
         # Lottie instance is chosen via the media-type atom (mediaType:
         # 'lottie'), never the fx ToolsPanel.
         "in_picker": 0,
-        # pins/triggers (D416). Not a scroll-pin effect. `scroll` IS one of its
+        # pins/triggers. Not a scroll-pin effect. `scroll` IS one of its
         # four triggers (design §3.3's vanilla scroll-progress mapping), but
         # alongside load/visible/hover — never pinning a section.
         "pins": 0,
@@ -577,7 +577,7 @@ FX_EFFECTS: list[dict] = [
         # construction (13 rows, 1 of them 'V') — flagged here rather than
         # silently left wrong in the docstring above.
         "effect": "page-transitions",
-        # pins/triggers (D416). UNSHIPPED - placeholder. scope=site; a page transition fires on navigation, not scroll.
+        # pins/triggers. UNSHIPPED - placeholder. scope=site; a page transition fires on navigation, not scroll.
         "pins": 0,
         "triggers": "load",
         "tier": "V",
@@ -589,7 +589,7 @@ FX_EFFECTS: list[dict] = [
         "requires": "none",
     },
     {
-        # FR-38-25 (Spec 38 §3.3), Bean-signed D444, WIDENED 2026-08-01 from a
+        # FR-38-25 (Spec 38 §3.3), Bean-signed an earlier change, WIDENED 2026-08-01 from a
         # single radial glow to a pluggable field-type system on Bean's ruling
         # that the effect "isn't limited to a glow/colour, it could be a
         # pattern, move floating objects etc".
@@ -680,7 +680,7 @@ FX_EFFECTS: list[dict] = [
         # Not 'image': this generates its own pixels rather than treating one.
         "requires": "surface",
         # Offered where a panel exists; never creates one. Same containment
-        # measurement D459 forced for cursor-field.
+        # measurement forced for cursor-field.
         "creates_panel": 0,
     },
     {
@@ -722,7 +722,7 @@ FX_EFFECTS: list[dict] = [
         "requires": "none",
         # Offered where a panel exists; never creates one. A magnet control on
         # a form field or a star rating is precisely the "13 panels where none
-        # makes sense" containment failure D459 exists to prevent.
+        # makes sense" containment failure exists to prevent.
         "creates_panel": 0,
     },
     {
@@ -741,7 +741,7 @@ FX_EFFECTS: list[dict] = [
         "triggers": "hover",
         # Tier V. A 150-particle pool integrated with plain arithmetic on a
         # <canvas> 2D context is nowhere near what needs a GPU pass — see
-        # Tier W's own five-part admission test (D479), which this effect
+        # Tier W's own five-part admission test, which this effect
         # does not come close to needing.
         "tier": "V",
         "plugin_set": [],
@@ -765,7 +765,7 @@ FX_EFFECTS: list[dict] = [
         # the panel roster.
         "requires": "none",
         # Offered where a panel exists; never creates one. Same containment
-        # discipline D459 established for cursor-field/magnet.
+        # discipline an earlier change established for cursor-field/magnet.
         "creates_panel": 0,
     },
     {
@@ -868,12 +868,12 @@ FX_EFFECTS: list[dict] = [
         "creates_panel": 0,
     },
     {
-        # Tier W (D479, "rendering substrate" tier — WebGL) / D555. A shader
+        # Tier W ("rendering substrate" tier — WebGL). A shader
         # pass (grain, halftone, duotone — TREATMENT_PRESETS in
         # src/shared/effects/surface-treatments/presets.js) drawn ONCE over a
         # block's own image, via the four treatment attrs named in the
         # build brief. This is the first fx_effects row of tier 'W' — every
-        # prior row is 'V' or 'G'; D479's own five-part test is what admits a
+        # prior row is 'V' or 'G''s own five-part test is what admits a
         # rendering substrate as a tier at all, not re-litigated here.
         "effect": "surface-treatment",
         "in_picker": 1,
@@ -905,7 +905,7 @@ FX_EFFECTS: list[dict] = [
         "reduced_motion": "simplify",
         # 'no-preview': WebGL requires a real GPU-backed <canvas> context: the
         # block editor's iframe can construct one, but doing so for every
-        # image on every block in the canvas is exactly the cost D479's own
+        # image on every block in the canvas is exactly the cost an earlier change's own
         # budget doctrine gates against (a NAMED 120KB allowance is for
         # PAGES that opt in, not for the editor always paying it). The
         # editor therefore shows the plain untreated image — a real, honest
@@ -922,7 +922,7 @@ FX_EFFECTS: list[dict] = [
         # — never a hardcoded block-name list).
         "requires": "image",
         # creates_panel=0, DELIBERATE. Same containment reasoning as
-        # `cursor-field`'s own row (D459/FR-38-25's "13 panels where none
+        # `cursor-field`'s own row (an earlier change/FR-38-25's "13 panels where none
         # makes sense" containment failure): many blocks that print an image
         # are decorative/logo-shaped blocks where a shader-treatment
         # panel is not a sensible default surface. Offering the effect
@@ -934,7 +934,7 @@ FX_EFFECTS: list[dict] = [
         "media_kinds": "image",
     },
     {
-        # Generative background (Spec 38, D874 technique spec — the
+        # Generative background (Spec 38, technique spec — the
         # generative-background-engine build). Tier W's THIRD entry.
         #
         # ⛔ v1 IS STATIC — this row describes the SHIPPED v1 build, not the
@@ -975,7 +975,7 @@ FX_EFFECTS: list[dict] = [
         # own pixels rather than treating one.
         "requires": "surface",
         # Offered where a panel exists; never creates one. Same containment
-        # measurement D459 forced for cursor-field/wave-gradient.
+        # measurement forced for cursor-field/wave-gradient.
         "creates_panel": 0,
     },
     {

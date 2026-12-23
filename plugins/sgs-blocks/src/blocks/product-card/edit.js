@@ -1426,7 +1426,7 @@ export default function Edit( {
 		? headingLevel
 		: 'h3';
 
-	// D618/D619 — ONE grouped, SGS-owned colour panel, rendered FIRST (mirrors
+	// ONE grouped, SGS-owned colour panel, rendered FIRST (mirrors
 	// button/edit.js + option-picker/edit.js). Rows group by CSS property, not
 	// by attribute name — every state carries linked: true.
 	// Title/description/price/price-note text colours only apply
@@ -2384,7 +2384,7 @@ export default function Edit( {
 				{ /* showContentBand={false}: this block passes `wrap_inner => false`
 				     on every render branch, so `.sgs-container__inner` never
 				     exists and a band width could never paint. `contentWidth` was
-				     deleted from block.json at D540 for exactly that reason; this
+				     deleted from block.json at for exactly that reason; this
 				     suppresses the control that was still writing to it. */ }
 				<ContainerWrapperControls
 					attributes={ attributes }
@@ -3855,7 +3855,7 @@ export default function Edit( {
 								styles={ typedParts }
 								uid={ `sgs-pc-${ clientId.slice( 0, 8 ) }` }
 							/>
-							{ /* D787 — a broken/mismatched image (exactly how a freshly
+							{ /* a broken/mismatched image (exactly how a freshly
 							     cloned card lands) previously left only a destructive
 							     "Remove image" button here; a client had to DELETE the
 							     value before the MediaPlaceholder picker (in the else

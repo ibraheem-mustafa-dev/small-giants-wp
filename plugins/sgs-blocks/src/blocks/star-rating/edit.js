@@ -64,7 +64,7 @@ const DISPLAY_MODE_OPTIONS = [
 	},
 ];
 
-// starColourGradient/emptyColourGradient (D636/D644, mirrored from
+// starColourGradient/emptyColourGradient (mirrored from
 // render.php's `sgs_svg_stroke_gradient( ..., 'fill' )` call) paint a
 // *fill*-based SVG shape, NOT a CSS background/text gradient — `fill` cannot
 // hold a CSS gradient string, so the frontend builds a real SVG
@@ -190,7 +190,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	// `is-style-trustpilot-official` render.php emits Trustpilot's own <img> badge
 	// and NO inline <svg> stars at all (render.php:195-200), so both colour rows
 	// paint nothing. Showing a control that cannot affect the output is the
-	// dead-control defect (D751) — the client picks a colour and nothing happens.
+	// dead-control defect — the client picks a colour and nothing happens.
 	const sgsStyleClasses = String( attributes.className || '' )
 		.split( /\s+/ )
 		.filter( Boolean );
@@ -255,7 +255,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 	return (
 		<>
-			{ /* Colour panel FIRST — sgs/button pattern (D618/D619). Both rows
+			{ /* Colour panel FIRST — sgs/button pattern. Both rows
 			   are single-state: starColour/emptyColour paint the SVG star
 			   <path fill="..."> in render.php (not a CSS colour/background-
 			   color property), but they're still plain token-or-hex colour
