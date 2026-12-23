@@ -4,6 +4,7 @@
 // the key, the parent, the source tag, the loop and condition membership. Every value is measured later by Fill.
 import fs from 'fs';
 import path from 'path';
+import { serveInternet } from './draft-internet.mjs';
 import { tplKeyOf } from '../../parity/lib/collect.mjs';
 import { tplLineOf } from './identity.mjs';
 import { loadChromium } from './fill-read.mjs';
@@ -656,6 +657,7 @@ export async function readInventory( { url, root, shotsDir, log = () => {}, page
 	try {
 		for ( const w of INVENTORY_WIDTHS ) {
 			const ctx = await browser.newContext( { viewport: { width: w, height: 900 } } );
+			await serveInternet( ctx );
 			const page = await ctx.newPage();
 			// A page whose runtime did not start would be read as a draft that draws nothing at this width.
 			await loadDraft( page, () => gotoRetrying( page, url, { waitUntil: 'networkidle', timeout: 90000 }, { onRetry: ( e, n ) => log( `inventory ${ w }px: the load failed (${ e.message.split( '\n' )[ 0 ] }); loading once more` ) } ), { what: `inventory ${ w }px`, log } );

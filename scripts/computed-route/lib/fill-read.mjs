@@ -2,6 +2,7 @@
 // read through the walker's own collectors (scripts/parity/lib/collect.mjs::collectPair, ::resolveFinder), so Fill sees
 // exactly what a later walk of the built page will compare against.
 import { loadDraft } from './draft-boot.mjs';
+import { INTERNET_HOSTS, answerFromCopy } from './draft-internet.mjs';
 import fs from 'fs';
 import path from 'path';
 import { DEFAULT_PROPS, PSEUDO_PROPS, resolveFinder, collectPair } from '../../parity/lib/collect.mjs';
@@ -88,7 +89,8 @@ export async function routeDraft( ctx, { origin, external = false, mirror = {}, 
 			return route.fulfill( { status: 200, body: fs.readFileSync( file ), contentType: contentType( file ) } );
 		}
 		if ( requestAllowed( u, origin, external ) ) {
-			return route.continue();
+			// The draft's internet files come from this computer's copy (lib/draft-internet.mjs).
+			return INTERNET_HOSTS.test( u ) ? answerFromCopy( route ).catch( () => {} ) : route.continue();
 		}
 		aborted?.add( u );
 		return route.abort();
