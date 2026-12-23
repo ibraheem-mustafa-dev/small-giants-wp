@@ -96,6 +96,7 @@
 // button or input), has, hasAll, hasMany ({ match, atLeast }), lacks, inside, notInside, inAnchor, notInAnchor,
 // parentOfAnchor, holdsAnchor (an anchor's elements: the match is inside, outside, the parent of, or holds one; holdsAnchor may name
 // several anchors, and the match holds one element of each),
+// spansAnchor (inside an anchor's element and as wide as its inside: a bar across a panel, never a row its padding insets),
 // followsAnchor (the match comes after an anchor's element in the same row or parent), lacksAnchor (holds none of an anchor's elements),
 // labelFor (an anchor name: the element's `for` names one of that anchor's elements by id: a label beside its field),
 // ariaExpanded (has an aria-expanded attribute: a disclosure's button), ariaOn (aria-pressed, aria-checked or aria-selected is true),
@@ -554,6 +555,9 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 			return false;
 		}
 		if ( m.holdsAnchor && ! [].concat( m.holdsAnchor ).every( ( name ) => anchorEls( name ).some( ( a ) => el !== a && el.contains( a ) ) ) ) {
+			return false;
+		}
+		if ( m.spansAnchor && ! anchorEls( m.spansAnchor ).some( ( a ) => el !== a && a.contains( el ) && el.getBoundingClientRect().width >= a.clientWidth - 1 ) ) {
 			return false;
 		}
 		if ( m.labelFor && ! ( el.getAttribute( 'for' ) && anchorEls( m.labelFor ).some( ( a ) => a.id === el.getAttribute( 'for' ) ) ) ) {

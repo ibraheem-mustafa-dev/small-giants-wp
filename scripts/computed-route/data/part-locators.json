@@ -6443,7 +6443,7 @@
 			}
 		},
 		"shopfilter": {
-			"_comment": "The shop's filter panel (a drawer: a fixed panel or dialog holding disclosure buttons, option buttons or a price range, and no links): its heading is the first words in it, and its close is the control after the heading that holds no words, drawn as an svg (the part is the svg) or as a text glyph (the part is the button, its glyph measured: the live glyph is the x of a 24-unit drawing, 12 units across).",
+			"_comment": "The shop's filter panel (a drawer: a fixed panel or dialog holding disclosure buttons, option buttons or a price range, and no links): its heading is the first words in it, and its close is the control after the heading that holds no words, drawn as an svg (the part is the svg) or as a text glyph (the part is the button, its glyph measured: the live glyph is the x of a 24-unit drawing, 12 units across). The frame is the outermost filled or bordered box holding the heading and the disclosure buttons (the panel itself where none inside it does), and the header is the bar across that box holding the heading and the close.",
 			"anchors": {
 				"filterPanel": {
 					"any": [
@@ -6510,9 +6510,21 @@
 						"control": false
 					},
 					"pick": "first"
+				},
+				"filterSheet": {
+					"any": [
+						{ "from": "filterPanel", "match": { "holdsAnchor": "filterHeading", "boxed": true, "hasMany": { "match": { "tag": [ "button" ], "ariaExpanded": true }, "atLeast": 2 } }, "largest": true },
+						{ "from": "filterPanel", "self": true, "match": {} }
+					]
 				}
 			},
 			"parts": {
+				"filter-drawer": { "sameAs": "filterSheet", "keepInitial": [ "border-top-width", "border-right-width", "border-bottom-width", "border-left-width" ] },
+				"filter-header": {
+					"from": "filterPanel",
+					"match": { "holdsAnchor": "filterHeading", "has": { "control": true, "ariaExpanded": false }, "lacks": { "ariaExpanded": true }, "spansAnchor": "filterSheet" },
+					"largest": true
+				},
 				"filter-close": {
 					"glyphInk": 0.583333,
 					"glyphStroke": 24,
