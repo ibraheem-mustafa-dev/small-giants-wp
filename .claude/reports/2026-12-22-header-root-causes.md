@@ -1,12 +1,12 @@
 # Header set: checked root causes and proposals (22 December 2026)
 
-Working record for Front H, surface 2 (the header group on Indus, Eye Care and Mama's). **Nothing here is built and nothing is approved.** Bean decides; then only what Bean approves is built. Each cause was traced by an investigator against the draft, the finished site and the clone, then re-checked by a separate checker. Evidence, scripts and screenshots: `E:/sgs-tmp/r6inv/so/` (investigators `A` to `E`, their checkers `VA` to `VE`, my own tests `me`); Bean's notes verbatim: `E:/sgs-tmp/r6inv/so/notes.md`.
+Working record for Front H, surface 2 (the header group on Indus, Eye Care and Mama's). **What is built is stated above the first table.** Each cause was traced by an investigator against the draft, the finished site and the clone, then re-checked by a separate checker. Evidence, scripts and screenshots: `E:/sgs-tmp/r6inv/so/` (investigators `A` to `E`, their checkers `VA` to `VE`, my own tests `me`); Bean's notes verbatim: `E:/sgs-tmp/r6inv/so/notes.md`.
 
 Terms: **Fill** reads the draft and writes settings; **Solve** compares and corrects; **Apply** writes movement, hover states and shared looks. The clone must be opened at `http://localhost:8179` (Indus), not `127.0.0.1`, or inner pages lose fonts and scripts.
 
 ## Causes and fixes that bind (23 December)
 
-Evidence: `E:/sgs-tmp/r7/q*/report.md`, my checks in `E:/sgs-tmp/r7/CHECKED.md`. Nothing here is built.
+Evidence: `E:/sgs-tmp/r7/q*/report.md`, my checks in `E:/sgs-tmp/r7/CHECKED.md`. Built and not deployed (`5c032afeb`), not yet seen on a clone: item 14 (the `swap` line treatment only) and item 17's "own line for every item" switch. Nothing else here is built.
 
 | Item | Corrected cause | Corrected fix | Tried |
 |---|---|---|---|
