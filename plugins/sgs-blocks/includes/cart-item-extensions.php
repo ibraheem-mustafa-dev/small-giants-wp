@@ -9,6 +9,7 @@
  *   - `items[].extensions.sgs.lineSummary` the line's summary lines (0, 1 or 2)
  *   - `items[].extensions.sgs.hasLenses`   whether the line carries priced add-ons
  *   - `items[].extensions.sgs.hasChoiceFlow` whether the line's product links a published choice flow
+ *   - `items[].extensions.sgs.nameValue` / `nameAttribute` the attribute the item's name carries (shop wording), or ''
  *
  * ⚠️ A brand LOGO can only be drawn where this framework owns the renderer —
  * the bag drawer (src/blocks/cart/item-row-template.js). WooCommerce's own
@@ -116,7 +117,7 @@ function sgs_cart_item_configure_url( $cart_item ) {
  * All of this framework's extension data for one cart line.
  *
  * @param array $cart_item A WooCommerce cart item.
- * @return array{brand:string,brandLogo:array,lineSummary:array<int,string>,hasLenses:bool,hasChoiceFlow:bool,configureUrl:string}
+ * @return array{nameValue:string,nameAttribute:string,brand:string,brandLogo:array,lineSummary:array<int,string>,hasLenses:bool,hasChoiceFlow:bool,configureUrl:string}
  */
 function sgs_cart_item_extension_data( $cart_item ) {
 	$cart_item = is_array( $cart_item ) ? $cart_item : array();
@@ -128,7 +129,11 @@ function sgs_cart_item_extension_data( $cart_item ) {
 	// to no summary — the bag then falls back to WooCommerce's own rows.
 	$has_builder = function_exists( '\SGS\Blocks\sgs_cart_line_summary_for_cart_item' );
 
+	$named = $has_builder ? \SGS\Blocks\sgs_cart_line_summary_name_part( $cart_item ) : null;
+
 	return array(
+		'nameValue'     => null === $named ? '' : $named['value'],
+		'nameAttribute' => null === $named ? '' : $named['key'],
 		'brand'         => $brand['name'],
 		'brandLogo'     => array(
 			'url'    => $brand['url'],
@@ -156,6 +161,16 @@ function sgs_register_cart_item_extensions() {
 			'data_callback'   => 'sgs_cart_item_extension_data',
 			'schema_callback' => static function () {
 				return array(
+					'nameValue'     => array(
+						'description' => __( 'The attribute value the item name carries, or empty. Cleared once the name has it.', 'sgs-blocks' ),
+						'type'        => 'string',
+						'readonly'    => true,
+					),
+					'nameAttribute' => array(
+						'description' => __( 'The attribute the item name carries, as the line\'s variation key, or empty.', 'sgs-blocks' ),
+						'type'        => 'string',
+						'readonly'    => true,
+					),
 					'brand'         => array(
 						'description' => __( 'The product brand name.', 'sgs-blocks' ),
 						'type'        => 'string',

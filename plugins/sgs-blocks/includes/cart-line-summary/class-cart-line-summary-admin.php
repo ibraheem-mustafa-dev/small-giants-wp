@@ -71,6 +71,14 @@ final class Cart_Line_Summary_Admin {
 				\__( 'Answer separator', 'sgs-blocks' ),
 				\__( 'Printed between a question and the shopper\'s answer. ": " gives "Delivery: Tomorrow". Leave empty to use the label separator above. Up to 5 characters.', 'sgs-blocks' ),
 			),
+			'nameAttribute'     => array(
+				\__( 'Attribute shown in the item name', 'sgs-blocks' ),
+				\__( 'An attribute moved from the line under the name into the name itself, for example pa_pack-size. Leave empty to keep names as they are.', 'sgs-blocks' ),
+			),
+			'nameFormat'        => array(
+				\__( 'Item name wording', 'sgs-blocks' ),
+				\__( 'How the name reads with that attribute: {name} is the product, {value} the choice. "{name} · {value} pack" gives "Oat bites · 20 pack".', 'sgs-blocks' ),
+			),
 			'addedToBag'        => array(
 				\__( 'Added-to-bag message', 'sgs-blocks' ),
 				\__( 'The sentence the pop-up shows after an item is added.', 'sgs-blocks' ),

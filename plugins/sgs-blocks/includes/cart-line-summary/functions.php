@@ -222,6 +222,65 @@ if ( ! function_exists( __NAMESPACE__ . '\\sgs_cart_line_summary_attributes' ) )
 	}
 }
 
+if ( ! function_exists( __NAMESPACE__ . '\\sgs_cart_line_summary_name_part' ) ) {
+	/**
+	 * The chosen attribute of one cart line that the shop moves into the item's name (wording `nameAttribute`).
+	 *
+	 * The setting names a taxonomy (`pa_pack-size`, or bare `pack-size`) or a custom attribute. The value is the one the
+	 * details line would show, size bands included.
+	 *
+	 * @param array $cart_item A WooCommerce cart item.
+	 * @return array{key:string,label:string,value:string}|null Null when the setting is empty or the line has no such choice.
+	 */
+	function sgs_cart_line_summary_name_part( array $cart_item ): ?array {
+		$wanted    = (string) ( sgs_cart_line_summary_wording()['nameAttribute'] ?? '' );
+		$variation = isset( $cart_item['variation'] ) && \is_array( $cart_item['variation'] ) ? $cart_item['variation'] : array();
+		if ( '' === $wanted ) {
+			return null;
+		}
+		foreach ( $variation as $key => $value ) {
+			$name = \sanitize_title( \str_replace( 'attribute_', '', \urldecode( (string) $key ) ) );
+			if ( $name !== $wanted && 'pa_' . $wanted !== $name ) {
+				continue;
+			}
+			$shown = sgs_cart_line_summary_attributes( \array_merge( $cart_item, array( 'variation' => array( $key => $value ) ) ) );
+			return empty( $shown ) ? null : array(
+				'key'   => (string) $key,
+				'label' => (string) $shown[0]['label'],
+				'value' => (string) $shown[0]['value'],
+			);
+		}
+		return null;
+	}
+}
+
+if ( ! function_exists( __NAMESPACE__ . '\\sgs_cart_line_summary_item_name' ) ) {
+	/**
+	 * The item's name with its moved attribute, in the shop's wording (`nameFormat`, `{name}` and `{value}`).
+	 *
+	 * Both arguments arrive escaped for where the result prints. Wording without `{name}` follows the name.
+	 *
+	 * @param string $name  The product's name.
+	 * @param string $value The moved attribute's value.
+	 * @return string
+	 */
+	function sgs_cart_line_summary_item_name( string $name, string $value ): string {
+		$format = (string) ( sgs_cart_line_summary_wording()['nameFormat'] ?? '' );
+		if ( '' === $format ) {
+			$format = '{name}' . SGS_CART_LINE_SUMMARY_SEPARATOR . '{value}';
+		} elseif ( false === \strpos( $format, '{name}' ) ) {
+			$format = '{name}' . SGS_CART_LINE_SUMMARY_SEPARATOR . $format;
+		}
+		return \strtr(
+			$format,
+			array(
+				'{name}'  => $name,
+				'{value}' => $value,
+			)
+		);
+	}
+}
+
 if ( ! function_exists( __NAMESPACE__ . '\\sgs_cart_line_summary_answers' ) ) {
 	/**
 	 * The label/value pairs for one cart line's unpriced choice-flow answers.
@@ -357,6 +416,14 @@ if ( ! function_exists( __NAMESPACE__ . '\\sgs_cart_line_summary_for_cart_item' 
 		$has_addons  = sgs_cart_line_summary_has_addons( $cart_item );
 		$addon_lines = $has_addons ? (array) $cart_item[ Addon_Price_List_Cart::LINES_KEY ] : array();
 		$attributes  = sgs_cart_line_summary_attributes( $cart_item );
+		$chosen      = ! empty( $attributes );
+		// An attribute the item's name carries is not repeated under it.
+		$named = sgs_cart_line_summary_name_part( $cart_item );
+		if ( null !== $named ) {
+			$attributes = sgs_cart_line_summary_attributes(
+				\array_merge( $cart_item, array( 'variation' => \array_diff_key( (array) $cart_item['variation'], array( $named['key'] => true ) ) ) )
+			);
+		}
 		$answers     = \array_map(
 			static fn( array $answer ): array => $answer + array( 'separator' => $wording['answerSeparator'] ?? '' ),
 			sgs_cart_line_summary_answers( $cart_item )
@@ -383,7 +450,7 @@ if ( ! function_exists( __NAMESPACE__ . '\\sgs_cart_line_summary_for_cart_item' 
 		$lead = '';
 		if ( $has_addons ) {
 			$lead = $wording['leadWithAddons'];
-		} elseif ( ! empty( $attributes ) ) {
+		} elseif ( $chosen ) {
 			$lead = $wording['leadWithoutAddons'];
 		}
 

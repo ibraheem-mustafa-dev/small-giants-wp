@@ -19,6 +19,8 @@
  *     "addedToBag":        "Added to your basket.", // add-to-bag toast sentence
  *     "addedWithAddons":   "",         // toast sentence when the item carries add-ons; empty = addedToBag
  *     "attributeLabels":   { "pa_x": "Shorter name" },
+ *     "nameAttribute":     "",         // an attribute moved from the line's details into its name (e.g. "pa_pack-size"); empty = off
+ *     "nameFormat":        "",         // how the name then reads, "{name} · {value} pack"; empty = "{name} · {value}"
  *     "sizeBand":          { "axis": "pa_x", "scale": "S:52,M:57,L" }
  *   }
  *
@@ -46,7 +48,7 @@ if ( ! function_exists( __NAMESPACE__ . '\\sgs_cart_line_summary_wording' ) ) {
 	/**
 	 * Read the client's summary wording, normalised, with empty defaults.
 	 *
-	 * @return array{leadWithAddons:string,leadWithoutAddons:string,labelSeparator:string,answerSeparator:string,labelFormat:string,addedToBag:string,addedWithAddons:string,attributeLabels:array<string,string>,sizeBand:array{axis:string,scale:string}}
+	 * @return array{leadWithAddons:string,leadWithoutAddons:string,labelSeparator:string,answerSeparator:string,labelFormat:string,addedToBag:string,addedWithAddons:string,attributeLabels:array<string,string>,nameAttribute:string,nameFormat:string,sizeBand:array{axis:string,scale:string}}
 	 */
 	function sgs_cart_line_summary_wording(): array {
 		$raw = \get_option( SGS_CART_LINE_SUMMARY_OPTION, array() );
@@ -62,7 +64,7 @@ if ( ! function_exists( __NAMESPACE__ . '\\sgs_cart_line_summary_wording_normali
 	 * line, an order email or a PayPal line description.
 	 *
 	 * @param array<string,mixed> $raw Raw wording.
-	 * @return array{leadWithAddons:string,leadWithoutAddons:string,labelSeparator:string,answerSeparator:string,labelFormat:string,addedToBag:string,addedWithAddons:string,attributeLabels:array<string,string>,sizeBand:array{axis:string,scale:string}}
+	 * @return array{leadWithAddons:string,leadWithoutAddons:string,labelSeparator:string,answerSeparator:string,labelFormat:string,addedToBag:string,addedWithAddons:string,attributeLabels:array<string,string>,nameAttribute:string,nameFormat:string,sizeBand:array{axis:string,scale:string}}
 	 */
 	function sgs_cart_line_summary_wording_normalise( array $raw ): array {
 		$labels     = array();
@@ -113,6 +115,12 @@ if ( ! function_exists( __NAMESPACE__ . '\\sgs_cart_line_summary_wording_normali
 				? \sanitize_text_field( (string) $raw['addedWithAddons'] )
 				: '',
 			'attributeLabels'   => $labels,
+			'nameAttribute'     => isset( $raw['nameAttribute'] ) && \is_scalar( $raw['nameAttribute'] )
+				? \sanitize_title( (string) $raw['nameAttribute'] )
+				: '',
+			'nameFormat'        => isset( $raw['nameFormat'] ) && \is_scalar( $raw['nameFormat'] )
+				? \sanitize_text_field( (string) $raw['nameFormat'] )
+				: '',
 			'sizeBand'          => array(
 				'axis'  => isset( $raw_band['axis'] ) && \is_scalar( $raw_band['axis'] )
 					? \sanitize_key( (string) $raw_band['axis'] )

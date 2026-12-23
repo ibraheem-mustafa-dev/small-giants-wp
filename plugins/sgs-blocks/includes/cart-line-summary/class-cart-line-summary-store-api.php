@@ -111,7 +111,8 @@ final class Cart_Line_Summary_Store_API {
 	}
 
 	/**
-	 * The items with `variation` emptied on every line that carries a summary.
+	 * The items reshaped: an attribute the shop moves into the name (`extensions.sgs.nameValue`) is added to `name` and
+	 * its row dropped, and `variation` is emptied on every line that carries a summary.
 	 *
 	 * @param mixed $items The response `items` value.
 	 * @return array|null The reshaped items, or null when nothing changed.
@@ -122,17 +123,55 @@ final class Cart_Line_Summary_Store_API {
 		}
 		$changed = false;
 		foreach ( $items as $index => $item ) {
-			if ( ! \is_array( $item ) || empty( $item['variation'] ) || ! \is_array( $item['variation'] ) ) {
+			if ( ! \is_array( $item ) ) {
 				continue;
 			}
-			if ( empty( self::line_summary_of( $item ) ) ) {
-				continue;
+			$named = self::named_item( $item );
+			if ( null !== $named ) {
+				$item    = $named;
+				$changed = true;
 			}
-			$items[ $index ]['variation'] = array();
-			$changed                      = true;
+			if ( ! empty( $item['variation'] ) && \is_array( $item['variation'] ) && ! empty( self::line_summary_of( $item ) ) ) {
+				$item['variation'] = array();
+				$changed           = true;
+			}
+			$items[ $index ] = $item;
 		}
 
 		return $changed ? $items : null;
+	}
+
+	/**
+	 * One line with its moved attribute in its name, or null when it moves none. The value is cleared from the response,
+	 * so a payload filtered twice is named once.
+	 *
+	 * @param array $item One cart item from the response payload.
+	 * @return array|null
+	 */
+	private static function named_item( array $item ): ?array {
+		$extensions = (array) ( $item['extensions'] ?? array() );
+		$sgs        = (array) ( $extensions['sgs'] ?? array() );
+		$value      = (string) ( $sgs['nameValue'] ?? '' );
+		if ( '' === $value || ! isset( $item['name'] ) ) {
+			return null;
+		}
+		$item['name'] = sgs_cart_line_summary_item_name( (string) $item['name'], \esc_html( \wp_strip_all_tags( $value ) ) );
+
+		$key = (string) ( $sgs['nameAttribute'] ?? '' );
+		if ( ! empty( $item['variation'] ) && \is_array( $item['variation'] ) ) {
+			$item['variation'] = \array_values(
+				\array_filter(
+					$item['variation'],
+					static fn( $row ): bool => ( ( (array) $row )['raw_attribute'] ?? '' ) !== $key
+				)
+			);
+		}
+
+		// `extensions` and its namespace keep the shape they arrived in (WooCommerce casts them to objects).
+		$sgs['nameValue']  = '';
+		$extensions['sgs'] = \is_object( ( (array) $item['extensions'] )['sgs'] ) ? (object) $sgs : $sgs;
+		$item['extensions'] = \is_object( $item['extensions'] ) ? (object) $extensions : $extensions;
+		return $item;
 	}
 
 	/**

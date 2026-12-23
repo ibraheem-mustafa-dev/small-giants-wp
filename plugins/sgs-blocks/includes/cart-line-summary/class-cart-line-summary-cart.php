@@ -41,6 +41,7 @@ final class Cart_Line_Summary_Cart {
 	/** Wire WooCommerce hooks. */
 	public static function register(): void {
 		\add_filter( 'woocommerce_get_item_data', array( __CLASS__, 'get_item_data' ), 30, 2 );
+		\add_filter( 'woocommerce_cart_item_name', array( __CLASS__, 'cart_item_name' ), 10, 2 );
 		\add_action( 'woocommerce_checkout_create_order_line_item', array( __CLASS__, 'copy_to_order_line_item' ), 30, 4 );
 		\add_filter( 'woocommerce_display_item_meta', array( __CLASS__, 'display_item_meta' ), 10, 3 );
 		\add_filter( 'woocommerce_attribute_label', array( __CLASS__, 'attribute_label' ), 10, 2 );
@@ -67,7 +68,14 @@ final class Cart_Line_Summary_Cart {
 	public static function get_item_data( array $item_data, array $cart_item ): array {
 		$lines = sgs_cart_line_summary_for_cart_item( $cart_item );
 		if ( empty( $lines ) ) {
-			return $item_data;
+			// The name may carry the line's only choice: WooCommerce's own row for it goes.
+			$named = sgs_cart_line_summary_name_part( $cart_item );
+			return null === $named ? $item_data : \array_values(
+				\array_filter(
+					$item_data,
+					static fn( $row ): bool => ! \is_array( $row ) || \trim( (string) ( $row['key'] ?? $row['name'] ?? '' ) ) !== $named['label']
+				)
+			);
 		}
 
 		$kept = array();
@@ -163,6 +171,27 @@ final class Cart_Line_Summary_Cart {
 	}
 
 	/**
+	 * The item's name with its moved attribute on the classic cart, mini-cart and checkout templates (the blocks and the
+	 * basket drawer read it from the Store API response).
+	 *
+	 * @param mixed $name      The name markup: plain, or the product's link.
+	 * @param mixed $cart_item The cart item.
+	 * @return mixed
+	 */
+	public static function cart_item_name( $name, $cart_item ) {
+		$product = \is_array( $cart_item ) ? ( $cart_item['data'] ?? null ) : null;
+		$named   = \is_object( $product ) ? sgs_cart_line_summary_name_part( $cart_item ) : null;
+		if ( null === $named || ! \is_string( $name ) ) {
+			return $name;
+		}
+		return \str_replace(
+			(string) $product->get_name(),
+			sgs_cart_line_summary_item_name( \esc_html( (string) $product->get_title() ), \esc_html( \wp_strip_all_tags( $named['value'] ) ) ),
+			$name
+		);
+	}
+
+	/**
 	 * Freeze the summary onto the purchased line as hidden meta.
 	 *
 	 * Hidden (a leading underscore), because the customer-facing renderer
@@ -177,8 +206,12 @@ final class Cart_Line_Summary_Cart {
 	public static function copy_to_order_line_item( \WC_Order_Item_Product $item, string $cart_item_key, array $values, \WC_Order $order ): void {
 		unset( $cart_item_key, $order );
 
-		$lines = sgs_cart_line_summary_for_cart_item( $values );
-		if ( empty( $lines ) ) {
+		$lines   = sgs_cart_line_summary_for_cart_item( $values );
+		$named   = sgs_cart_line_summary_name_part( $values );
+		$product = $values['data'] ?? null;
+		if ( null !== $named && \is_object( $product ) ) {
+			$item->set_name( sgs_cart_line_summary_item_name( (string) $product->get_title(), \wp_strip_all_tags( $named['value'] ) ) );
+		} elseif ( empty( $lines ) ) {
 			return;
 		}
 
@@ -266,7 +299,9 @@ final class Cart_Line_Summary_Cart {
 	 */
 	public static function display_item_meta( $html, $item, $args ) {
 		$lines = sgs_cart_line_summary_for_order_item( $item );
-		if ( empty( $lines ) ) {
+		// No summary lines but frozen keys: the name carries the line's only choice, so its own row goes.
+		$moved = \is_object( $item ) && \method_exists( $item, 'get_meta' ) && ! empty( $item->get_meta( SGS_CART_LINE_SUMMARY_KEYS_META, true ) );
+		if ( empty( $lines ) && ! $moved ) {
 			return $html;
 		}
 
@@ -298,7 +333,7 @@ final class Cart_Line_Summary_Cart {
 			$rows[] = $label_before . \wp_kses_post( $row['key'] ) . $label_after . $value;
 		}
 
-		return $before . \implode( $separator, $rows ) . $after;
+		return empty( $rows ) ? '' : $before . \implode( $separator, $rows ) . $after;
 	}
 
 	/**
