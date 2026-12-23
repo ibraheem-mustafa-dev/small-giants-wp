@@ -1,7 +1,8 @@
 // Chrome rules: hover on the parts a block draws itself, read from the draft's records on the elements inside the block's own span
 // (its template id up to the next paired element). Two rules, both generic over blocks:
 //   - itemCardHover: a block that declares its printed items (`supports.sgs.motionItems`, or an `item` motion part) and has a hover shadow setting on an item card part (post-grid `card`, brand-strip `tile`) takes the
-//     item's lift or scale as that part's sgsMotion hover and the item's shadow as the part's hover shadow settings. The block's
+//     item's lift or scale as that part's sgsMotion hover and the item's shadow as the part's hover shadow settings (lib/shadow-setting.mjs:
+//     a shadow already saved whole stays). The block's
 //     built-in lift switches (`builtInHoverLift`, `shadowLiftOnHover`, whichever it declares) are turned off, so the draft's lift is not added to them. A strip whose own element has no hover but whose
 //     saved root hover moves it loses that root hover: the draft's strip does not move.
 //   - arrowHover: a block with an `icon` motion part takes the draft arrow's parent-driven slide as the icon part's hover. Its source
@@ -15,8 +16,8 @@ import { validateMotionWrite, verdictProblems } from './motion-validate.mjs';
 import { hoverTo, settle } from './apply-chrome-records.mjs';
 import { recordsFor, stateLook, siblingTpl } from './apply-records.mjs';
 import { itemsPartOf } from './apply-motion-items.mjs';
+import { hoverShadowWrites } from './shadow-setting.mjs';
 
-const GLOW = /^(.*?)\s+((?:rgba?|hsla?)\([^)]*\)|#[0-9a-f]{3,8})$/i;
 // One shadow with one colour; a list of shadows, or a shadow with an inset or a second colour, has no single hover shadow setting.
 export const singleShadow = ( v ) => ! /,(?![^(]*\))/.test( String( v ) ) && ! /inset/i.test( String( v ) ) && ( String( v ).match( /rgba?\(|hsla?\(|#[0-9a-f]{3,8}/gi ) || [] ).length <= 1;
 const idOf = ( tpl ) => Number( /^Root\/(\d+)#\d+$/.exec( String( tpl ?? '' ) )?.[ 1 ] ?? NaN );
@@ -80,16 +81,17 @@ export function itemCardHover( ctx ) {
 		return [];
 	}
 	const items = [];
-	const colourAttr = shadow.attr_name.replace( /Hover$/, 'ColourHover' );
-	const hasColour = attrRows( db, block, 'SELECT attr_name FROM block_attributes WHERE block_slug = ? AND attr_name = ?', colourAttr ).length > 0;
+	const names = new Set( attrRows( db, block, 'SELECT attr_name FROM block_attributes WHERE block_slug = ?' ).map( ( r ) => r.attr_name ) );
 	const glow = hoverTo( records, 'box-shadow' );
-	const parts = glow && singleShadow( glow.value ) && GLOW.exec( glow.value );
-	const shadowWrites = parts ? [ { attr: shadow.attr_name, value: parts[ 1 ] }, ...( hasColour ? [ { attr: colourAttr, value: parts[ 2 ] } ] : [] ) ] : [];
+	const single = glow && singleShadow( glow.value );
+	const held = single ? hoverShadowWrites( { saved, attr: shadow.attr_name, names, value: glow.value } ) : { writes: [] };
+	const shadowWrites = held.writes;
 	const lifts = attrRows( db, block, "SELECT attr_name FROM block_attributes WHERE block_slug = ? AND attr_name IN ( 'builtInHoverLift', 'shadowLiftOnHover' ) ORDER BY attr_name = 'builtInHoverLift' DESC" ).map( ( r ) => r.attr_name );
 	const m = elementMotion( records, { mdb, ctx: motionTools( db, ctx.rawSnapshot ).ctx, sampled: null, target: part, offers: OFFERS } );
 	const extra = [ ...shadowWrites, ...( m.element.hover ? lifts.filter( ( a ) => false !== saved[ a ] ).map( ( a ) => ( { attr: a, value: false } ) ) : [] ) ];
 	const record = records[ 0 ].id;
-	glow && ! parts && items.push( { status: 'no-setting', prop: `${ part } hover shadow`, state: 'hover', why: `${ record } casts "${ glow.value }": a list of shadows, an inset or a second colour has no single hover shadow setting` } );
+	const unheld = glow && ( single ? held.noColour : 'a list of shadows, an inset or a second colour has no single hover shadow setting' );
+	unheld && items.push( { status: 'no-setting', prop: `${ part } hover shadow`, state: 'hover', why: `${ record } casts "${ glow.value }": ${ unheld }` } );
 	const own = recordsFor( ctx.recordsIndex, target.tpl ).filter( ( r ) => 'hover' === r.trigger?.type && holdsMotion( r ) );
 	const rootState = saved.sgsMotion?.elements?.root?.hover?.state;
 	// The draft's own element has no hover, so a saved root hover that moves the whole block goes in the same write.

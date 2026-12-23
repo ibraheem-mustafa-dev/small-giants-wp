@@ -14,6 +14,7 @@ import { initialOf } from './css-families.mjs';
 import { parseColour, round, snapColour } from './normalise.mjs';
 import { deepMerge } from './deep-merge.mjs';
 import { keyOfSlot } from './slot-key.mjs';
+import { shadowColourAttr } from './shadow-setting.mjs';
 
 export const WIDTHS = [ 1440, 768, 375 ];
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
@@ -66,8 +67,7 @@ export function placementOf( cal, attr ) {
 	return slots.length ? { slots } : null;
 }
 
-// A hover setting's colour companion names its state last (`cardShadowHover`: `cardShadowColourHover`).
-export const shadowColourAttr = ( attr, names ) => [ `${ attr }Colour`, `${ attr }Color`, attr.replace( /(Hover)$/, 'Colour$1' ), attr.replace( /(Hover)$/, 'Color$1' ) ].find( ( n ) => n !== attr && names.has( n ) );
+export { shadowColourAttr };
 
 // A setting that holds one look in several parts of its own (a shadow with a colour setting beside it, a border object of width, style and
 // colour) is converted by part-look's own writer (lib/fill-part-look.mjs::toSetting): the resolver places one property at a time.

@@ -10,6 +10,7 @@ import { singleShadow } from './apply-chrome-cards.mjs';
 import { asideCard, ownPanel } from './apply-chrome-aside.mjs';
 import { separateDrawerCopy } from './mega-drawer-version.mjs';
 import { parseColour, toHex } from './normalise.mjs';
+import { hoverShadowWrites } from './shadow-setting.mjs';
 
 const GLOW = /^(.*?)\s+((?:rgba?|hsla?)\([^)]*\)|#[0-9a-f]{3,8})$/i;
 
@@ -155,9 +156,11 @@ function gallery( ctx ) {
 	}
 	const scale = scaleOf( hoverTo( [ tile ], 'transform' ).value );
 	const tileShadow = hoverTo( [ tile ], 'box-shadow' )?.value ?? '';
-	const glow = singleShadow( tileShadow ) ? GLOW.exec( tileShadow ) : null;
-	const writes = [ { attr: 'scaleHover', value: String( scale ) }, ...( glow ? [ { attr: 'shadowHover', value: glow[ 1 ] }, { attr: 'shadowHoverColour', value: glow[ 2 ] } ] : [] ) ];
-	return [ settle( { prop: 'scaleHover', why: `${ ctx.target.tpl } tile scales ${ scale } with a shadow on hover (${ tile.id })`, saved: ctx.saved, writes, record: tile.id, state: 'hover' } ) ];
+	const names = new Set( ctx.db.prepare( 'SELECT attr_name FROM block_attributes WHERE block_slug = ?' ).all( ctx.block ).map( ( r ) => r.attr_name ) );
+	const shadow = singleShadow( tileShadow ) ? hoverShadowWrites( { saved: ctx.saved, attr: 'shadowHover', names, value: tileShadow } ) : { writes: [] };
+	const writes = [ { attr: 'scaleHover', value: String( scale ) }, ...shadow.writes ];
+	const item = settle( { prop: 'scaleHover', why: `${ ctx.target.tpl } tile scales ${ scale }${ shadow.writes.length ? ' with a shadow' : '' } on hover (${ tile.id })`, saved: ctx.saved, writes, record: tile.id, state: 'hover' } );
+	return shadow.noColour ? [ item, { status: 'no-setting', prop: 'tile hover shadow', state: 'hover', why: `${ tile.id } casts "${ tileShadow }": ${ shadow.noColour }` } ] : [ item ];
 }
 
 // The parts of a list whose sgsMotion hover layer moves the row's text (the link's text sits inside every one of them).
