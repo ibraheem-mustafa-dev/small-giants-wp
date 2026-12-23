@@ -468,7 +468,9 @@ if ( ! function_exists( 'sgs_touch_hover_parse' ) ) {
 			}
 			$body = substr( $css, $stop + 1, max( 0, $j - $stop - 2 ) );
 			if ( '@' === ( $text[0] ?? '' ) || false !== strpos( $body, '{' ) ) {
-				if ( '@' !== ( $text[0] ?? '' ) && ( sgs_touch_hover_has_hover( $text . ' ' . $body ) || sgs_touch_hover_has_active( $text . ' ' . $body ) ) ) {
+				// A nested at-rule's condition (`(forced-colors:active)`, `(hover:hover)`) is not a state: drop it before the test.
+				$states = (string) preg_replace( '/@[^{};]*(?=\{)/', '', $text . '{' . $body );
+				if ( '@' !== ( $text[0] ?? '' ) && ( sgs_touch_hover_has_hover( $states ) || sgs_touch_hover_has_active( $states ) ) ) {
 					sgs_touch_hover_log( 'nested CSS under a rule that carries :hover or :active was copied as it came: ' . substr( $text, 0, 80 ) );
 				}
 				$nodes[] = array(

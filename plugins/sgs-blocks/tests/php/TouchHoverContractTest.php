@@ -117,6 +117,32 @@ final class TouchHoverContractTest extends TestCase {
 	}
 
 	/**
+	 * Nested at-rules whose conditions read like a state (`forced-colors:active`, `hover:hover`) are not a state.
+	 *
+	 * @return array<string,array{string,bool}> CSS, and whether a warning is due.
+	 */
+	public static function nested(): array {
+		return array(
+			'the shadow\'s forced-colours outline'  => array( '.a{box-shadow:none;@media (forced-colors:active){&:not(:focus-visible){outline:1px solid CanvasText}}}', false ),
+			'a nested hover media query'            => array( '.a{color:red;@media (hover:hover){& b{color:blue}}}', false ),
+			'a supports query inside a media query' => array( '.a{@supports (selector:active){& b{color:blue}}}', false ),
+			'a real nested press look'              => array( '.a{color:red;&:active{color:blue}}', true ),
+			'a hover look nested in a media query'  => array( '.a{@media (min-width:600px){&:hover{color:blue}}}', true ),
+			'a state on the outer rule'             => array( '.a:hover{@media (forced-colors:active){& b{color:blue}}}', true ),
+		);
+	}
+
+	/**
+	 * @dataProvider nested
+	 * @param string $in   Input CSS.
+	 * @param bool   $warn Whether the copied nested CSS carries a state worth warning about.
+	 */
+	public function test_only_a_real_state_in_nested_css_is_logged( string $in, bool $warn ): void {
+		$log = $this->run_with_debug( $in, true );
+		$this->assertSame( $warn, false !== strpos( $log, 'nested CSS under a rule' ), $log );
+	}
+
+	/**
 	 * Run the transform on CSS in a fresh PHP process and return what it wrote to the error log.
 	 *
 	 * @param string $css   Input CSS.
