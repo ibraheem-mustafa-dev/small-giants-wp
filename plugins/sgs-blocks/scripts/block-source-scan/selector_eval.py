@@ -526,7 +526,7 @@ def _walk(value, states, out, depth):
             states = {_feed(s, it) for s in states}
         elif isinstance(it, Sym):
             new = set()
-            for s in states:
+            for s in sorted(states):  # a set's own order changes from process to process, and `out` keeps this one
                 mode, sel, buf, media = s
                 if mode == 'body' and it.attrs and it.kind in ('val', 'decls'):
                     pm = re.search(r'(-{0,2}[a-zA-Z][\w-]*)\s*:\s*[^;:{}]*$', buf)
