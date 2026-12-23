@@ -18,6 +18,7 @@ import { blockSchema } from './resolve.mjs';
 import { apply } from './fill-resolve-element.mjs';
 import { calSameBox } from './fill-same-box.mjs';
 import { setAttr } from './tree.mjs';
+import { parseColour } from './normalise.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { LEFT_TO_LAYOUT } from './fill-stretched-width.mjs';
 
@@ -106,7 +107,7 @@ function placeRootBox( st, rec, ref, cal ) {
 function paintsTile( snap ) {
 	const st = snap?.styles ?? {};
 	const colour = String( st[ 'background-color' ] ?? '' ).trim();
-	const clear = ! colour || 'transparent' === colour || /^rgba?\(.*(?:,|\/)\s*0(?:\.0+)?\s*\)$/.test( colour );
+	const clear = ! colour || 'transparent' === colour || 0 === parseColour( colour )?.a;
 	const image = String( st[ 'background-image' ] ?? 'none' ).trim();
 	const edge = [ 'top', 'right', 'bottom', 'left' ].some( ( side ) => parseFloat( st[ `border-${ side }-width` ] ) > 0 && ! /^(none|hidden)$/.test( String( st[ `border-${ side }-style` ] ?? 'solid' ).trim() ) );
 	return ! clear || ( 'none' !== image && '' !== image ) || edge;

@@ -581,7 +581,7 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 		if ( snap.glyphInk ) {
 			const gcs = getComputedStyle( el );
 			const alpha = ( /^rgba?\(([^)]*)\)$/.exec( gcs.backgroundColor ) || [] )[ 1 ]?.split( /[\s,/]+/ ).filter( Boolean )[ 3 ];
-			const grounded = ( gcs.backgroundColor && 'transparent' !== gcs.backgroundColor && ! /^rgba?\(.*(?:,|\/)\s*0(?:\.0+)?\s*\)$/.test( gcs.backgroundColor ) && '0' !== alpha ) || 'none' !== gcs.backgroundImage;
+			const grounded = ( gcs.backgroundColor && 'transparent' !== gcs.backgroundColor && 0 !== parseFloat( alpha ) ) || 'none' !== gcs.backgroundImage;
 			const edged = [ 'Top', 'Right', 'Bottom', 'Left' ].some( ( side ) => parseFloat( gcs[ `border${ side }Width` ] ) > 0 && 'none' !== gcs[ `border${ side }Style` ] && 'hidden' !== gcs[ `border${ side }Style` ] );
 			snap.glyphInk.boxed = Boolean( grounded || edged );
 		}

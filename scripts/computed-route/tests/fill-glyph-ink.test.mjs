@@ -507,3 +507,10 @@ test( 'MUST FAIL: the circle is a part of its own only where a twin target reads
 	assert.equal( tileIsOwnPart( { targets: [ glyph, { slot: '', finder } ], target: glyph, cal: cal( 'width' ) } ), false, 'the block root is no tile part' );
 	assert.equal( tileIsOwnPart( { targets: [ { slot: '.a > .icon' }, { slot: '.a > .icons' } ], target: { slot: '.a > .icon' }, cal: cal( 'width' ) } ), false, 'no element named' );
 } );
+test( 'MUST FAIL: a tile in a solid colour with no blue in it (black, pure red) keeps its size like any other', () => {
+	const size = ( ground ) => runTile( { tile: 44, separate: true, ground } ).icon.shapeSize?.desktop;
+	for ( const ground of [ 'rgb(0, 0, 0)', 'rgb(204, 0, 0)' ] ) {
+		assert.deepEqual( size( ground ), size( 'rgb(37, 211, 102)' ), ground );
+	}
+	assert.equal( size( 'rgba(0, 0, 0, 0)' ), undefined );
+} );

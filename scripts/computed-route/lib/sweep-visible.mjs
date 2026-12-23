@@ -179,7 +179,7 @@ export function collectInPage( { mode, root = null, pxTol } ) {
 		// A gradient sized to nothing (an underline waiting to grow) paints nothing.
 		const unsized = s.backgroundSize.split( ',' ).every( ( x ) => x.trim().split( ' ' ).some( ( v ) => 0 === parseFloat( v ) ) );
 		// Nor does one whose every colour is clear.
-		const clear = /gradient\(/.test( s.backgroundImage ) && ! /url\(/.test( s.backgroundImage ) && ( s.backgroundImage.match( /(?:rgba?|color|oklab|oklch|lab|lch|hsla?)\([^()]*\)/g ) ?? [ 'x' ] ).every( ( c ) => /(?:,|\/)\s*0\)$/.test( c ) );
+		const clear = /gradient\(/.test( s.backgroundImage ) && ! /url\(/.test( s.backgroundImage ) && ( s.backgroundImage.match( /(?:rgba?|color|oklab|oklch|lab|lch|hsla?)\([^()]*\)/g ) ?? [ 'x' ] ).every( ( c ) => /^(?:rgba|hsla)\([^()]*,\s*0\)$|\/\s*0\)$/.test( c ) );
 		const image = 'none' === s.backgroundImage || unsized || clear ? '' : s.backgroundImage.replace( /url\("[^"]*\/([^"/]+)"\)/g, 'url($1)' ).slice( 0, 160 );
 		const shadow = 'none' === s.boxShadow ? '' : s.boxShadow;
 		const borders = [ 'Top', 'Right', 'Bottom', 'Left' ].map( ( side ) => {

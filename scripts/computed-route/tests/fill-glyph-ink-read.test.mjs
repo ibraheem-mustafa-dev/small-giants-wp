@@ -25,10 +25,11 @@ test( 'the draft read carries the svg asset\'s source, an inline svg\'s markup a
 <svg class="tile-bg" width="30" height="30" viewBox="0 0 24 24" style="background:#25d366"><path d="M2 12h20" stroke="#000" stroke-width="2"/></svg>
 <svg class="tile-border" width="30" height="30" viewBox="0 0 24 24" style="border:2px solid #000"><path d="M2 12h20" stroke="#000" stroke-width="2"/></svg>
 <svg class="tile-clear" width="30" height="30" viewBox="0 0 24 24" style="background:rgba(0,0,0,0);border:0 solid #000"><path d="M2 12h20" stroke="#000" stroke-width="2"/></svg>
+<svg class="tile-black" width="30" height="30" viewBox="0 0 24 24" style="background:#000"><path d="M2 12h20" stroke="#fff" stroke-width="2"/></svg>
 </body></html>` );
 	const served = await serveDraft( dir );
 	try {
-		const tree = [ '.asset', '.inline', '.typed', '.words', '.raster', '.tile-bg', '.tile-border', '.tile-clear' ].map( ( draftRef ) => ( { name: 'sgs/responsive-logo', draftRef, attributes: {} } ) );
+		const tree = [ '.asset', '.inline', '.typed', '.words', '.raster', '.tile-bg', '.tile-border', '.tile-clear', '.tile-black' ].map( ( draftRef ) => ( { name: 'sgs/responsive-logo', draftRef, attributes: {} } ) );
 		const read = await readDraft( { url: served.url, nodes: skeletonNodes( tree ), headless: true, sweep: false } );
 		const at = ( i ) => read.widths[ 1440 ][ `${ i }:` ].glyphInk;
 		assert.ok( /<svg\b/.test( at( 0 )?.markup ?? '' ), 'the img of an svg file carries the file\'s source' );
@@ -42,6 +43,7 @@ test( 'the draft read carries the svg asset\'s source, an inline svg\'s markup a
 		assert.equal( at( 5 ).boxed, true, 'an svg with a background colour is boxed' );
 		assert.equal( at( 6 ).boxed, true, 'an svg with a border is boxed' );
 		assert.equal( at( 7 ).boxed, false, 'a transparent background and a zero border paint nothing' );
+		assert.equal( at( 8 ).boxed, true, 'a solid colour with no blue in it is a ground' );
 	} finally {
 		await served.close();
 	}

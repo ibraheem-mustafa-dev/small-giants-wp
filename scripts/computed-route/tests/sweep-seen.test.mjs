@@ -356,6 +356,8 @@ test( 'MUST FAIL: a gradient of clear colours paints nothing, and one with a col
 	const bare = '<div style="margin:20px;width:100px;height:40px">Panel</div>';
 	none( await state( bare, veil( 'rgba(0,0,0,0)' ) ) );
 	assert.ok( props( await state( bare, veil( 'rgba(0,0,0,.5)' ) ) ).includes( 'extra fill' ) );
+	// Every colour solid, none with any blue in it.
+	assert.ok( props( await state( bare, veil( '#000' ).replace( 'rgba(0,0,0,0)', '#c00' ) ) ).includes( 'extra fill' ) );
 } );
 test( 'MUST FAIL: a state with no clone opener that drew nothing is not applicable', () => {
 	const ledgerOf = ( v ) => ( { reads: [ { state: 'expand-1', widths: [ 375 ], perWidth: { 375: {} } } ], visible: { 'expand-1': { 375: v } } } );
