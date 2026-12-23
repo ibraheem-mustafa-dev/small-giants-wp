@@ -39,11 +39,11 @@ async function draw( keep, instalments = false ) {
 	return document.querySelector( '[data-sgs-cart-panel]' ).textContent.replace( /\s+/g, ' ' );
 }
 
-describe( 'formatMoney keepPennies', () => {
+describe( 'formatMoney trimZeros', () => {
 	beforeEach( () => ( document.body.className = 'sgs-trim-zeros' ) );
 	test( 'keeps the pennies of a whole amount only when asked', () => {
 		expect( formatMoney( 500, totals ) ).toBe( '£5' );
-		expect( formatMoney( 500, totals, true ) ).toBe( '£5.00' );
+		expect( formatMoney( 500, totals, false ) ).toBe( '£5.00' );
 		expect( formatMoney( 5950, totals, false ) ).toBe( '£59.50' );
 	} );
 } );

@@ -148,6 +148,7 @@
  * @package SGS\Blocks
  */
 import { useCallback } from '@wordpress/element';
+import { formatMoney } from '../shared/cart-live/money';
 
 const INTERACTIVE_SELECTOR =
 	'a[href], button, input[type="submit"], input[type="button"], input[type="reset"]';
@@ -212,7 +213,7 @@ const PRODUCT_CARD_OPTIONS_SELECTOR =
  * axis except the one just clicked). Parsed once per card, lazily, on its
  * first pill change.
  *
- * @type {WeakMap<Element, {combos: Object, selectedAxes: Object, decimals: number, currencySymbol: string, taxDisplayMode: string, priceSuffix: string, vatLabel: string, perUnitTemplate: string, saleLabel: string}>}
+ * @type {WeakMap<Element, {combos: Object, selectedAxes: Object, decimals: number, currencySymbol: string, currency: Object, taxDisplayMode: string, priceSuffix: string, vatLabel: string, perUnitTemplate: string, saleLabel: string}>}
  */
 const productCardStateByRoot = new WeakMap();
 
@@ -233,19 +234,20 @@ const BRAND_STRIP_SCROLLING_SELECTOR = '.sgs-brand-strip--scrolling';
  * Mirrors `product-card/view.js`'s `formatPrice()` exactly (SSR==swap parity).
  *
  * @param {number} minor Amount in minor currency units (pence).
- * @param {Object} meta  `{decimals, currencySymbol}` read from the card's context.
+ * @param {Object} meta  `{decimals, currencySymbol, currency}` read from the card's context.
  * @return {string}
  */
 function formatCardPrice( minor, meta ) {
-	const decimals = typeof meta.decimals === 'number' ? meta.decimals : 2;
-	const amount = ( minor / Math.pow( 10, decimals ) ).toLocaleString(
-		undefined,
+	return formatMoney(
+		minor,
 		{
-			minimumFractionDigits: decimals,
-			maximumFractionDigits: decimals,
-		}
+			currency_minor_unit:
+				typeof meta.decimals === 'number' ? meta.decimals : 2,
+			currency_prefix: meta.currencySymbol || '',
+			...meta.currency,
+		},
+		false
 	);
-	return ( meta.currencySymbol || '' ) + amount;
 }
 
 /**
@@ -415,6 +417,7 @@ function applyProductCardVariantSelection( input ) {
 			selectedAxes: { ...( seeded.selectedAxes || {} ) },
 			decimals: seeded.decimals,
 			currencySymbol: seeded.currencySymbol,
+			currency: seeded.currency,
 			taxDisplayMode: seeded.taxDisplayMode,
 			priceSuffix: seeded.priceSuffix,
 			vatLabel: seeded.vatLabel,

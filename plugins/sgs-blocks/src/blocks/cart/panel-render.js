@@ -248,7 +248,7 @@ export function initPanel( panelRoot, { freeDelivery, heldCart } = {} ) {
 			subtotalEl.textContent = formatMoney(
 				cart.totals?.total_items ?? 0,
 				cart.totals,
-				keepPennies
+				keepPennies ? false : undefined
 			);
 		}
 		if ( footerEl ) {

@@ -166,7 +166,7 @@ export function updateFreeDeliveryProgress( el, cart, freeDelivery, options ) {
 	const formattedRemaining = formatMoney(
 		remainingMinor,
 		totals,
-		freeDelivery.keepPennies
+		freeDelivery.keepPennies ? false : undefined
 	);
 	const template =
 		freeDelivery.message || "You're %s away from free delivery";

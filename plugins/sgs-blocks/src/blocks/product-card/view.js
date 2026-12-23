@@ -65,6 +65,7 @@ import { applyPhoto } from './photo-source';
 import { pulseState } from '../../shared/motion-state-publish';
 import { fetchWithNonce } from '../../shared/rest-nonce';
 import { instalmentMinor } from '../../shared/cart-live/instalments';
+import { formatMoney } from '../../shared/cart-live/money';
 
 /**
  * Replay the main photo's entrance after its image changes, when the photo has a State entrance to replay.
@@ -383,32 +384,26 @@ function recordDemandAttempt( ctx, comboKey, reason ) {
 }
 
 /**
- * Format a minor-unit integer (e.g. 999 → "£9.99") using the card's
- * currency settings from context.
- *
- * Thousands-grouping follows the browser locale — for prices >= the thousands
- * boundary this may differ slightly from WC's server format. Acceptable for
- * Phase 1: prices are assumed < £100. The cart price is always
- * server-authoritative.
+ * Format a minor-unit integer (e.g. 999 → "£9.99") in the shop's currency format, seeded in the card's context
+ * (`context.currency`, `sgs_currency_format()`). A page cached without it falls back to the symbol before the amount.
  *
  * @param {number} minor Amount in minor currency units (pence).
  * @param {Object} ctx   The card's Interactivity API context object.
  * @return {string}      Formatted price string, e.g. "£9.99".
  */
 function formatPrice( minor, ctx ) {
-	const decimals = typeof ctx.decimals === 'number' ? ctx.decimals : 2;
-	// Whole amounts drop ".00" when the card is set to (context.trimZeros,
-	// includes/price-trim-zeros.php), as wc_trim_zeros() does server-side.
-	const shown =
-		ctx.trimZeros && minor % Math.pow( 10, decimals ) === 0 ? 0 : decimals;
-	const amount = ( minor / Math.pow( 10, decimals ) ).toLocaleString(
-		undefined,
+	return formatMoney(
+		minor,
 		{
-			minimumFractionDigits: shown,
-			maximumFractionDigits: shown,
-		}
+			currency_minor_unit:
+				typeof ctx.decimals === 'number' ? ctx.decimals : 2,
+			currency_prefix: ctx.currencySymbol || '',
+			...ctx.currency,
+		},
+		// Whole amounts drop ".00" when the card is set to (context.trimZeros,
+		// includes/price-trim-zeros.php), as wc_trim_zeros() does server-side.
+		!! ctx.trimZeros
 	);
-	return ( ctx.currencySymbol || '' ) + amount;
 }
 
 /**
@@ -488,10 +483,6 @@ function instalmentsDisplay( combo, ctx ) {
  * sgs_configurator_per_unit_display() so the swap value == the SSR literal.
  * Returns '' when the combo has no divisor (>0) or no unit label.
  *
- * Locale note: the amount is formatted via formatPrice() (toLocaleString) — the
- * same accepted Phase-1 trade-off as the headline price (see line 232); a non-UK
- * browser locale could differ from PHP's wc_price() separator. Per-unit amounts
- * are well below the thousands boundary so only the decimal separator is at risk.
  * The template uses split('%s').join() — NOT replace — to match PHP sprintf()'s
  * replace-all behaviour (the template must use non-positional %s).
  *

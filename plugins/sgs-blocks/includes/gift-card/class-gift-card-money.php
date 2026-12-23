@@ -77,7 +77,7 @@ final class Gift_Card_Money {
 	 */
 	public static function format_whole( int $pence, ?string $symbol = null, ?string $position = null ): string {
 		$abs    = \abs( $pence );
-		$number = 0 === $abs % 100 ? (string) \intdiv( $abs, 100 ) : \intdiv( $abs, 100 ) . '.' . \str_pad( (string) ( $abs % 100 ), 2, '0', STR_PAD_LEFT );
+		$number = self::shop_number( $abs, 0 !== $abs % 100 );
 		return ( $pence < 0 ? '-' : '' ) . self::place_symbol( $number, $symbol, $position );
 	}
 
@@ -90,13 +90,13 @@ final class Gift_Card_Money {
 	 * @return string
 	 */
 	public static function format_price( int $pence, ?string $symbol = null, ?string $position = null ): string {
-		return ( $pence < 0 ? '-' : '' ) . self::place_symbol( self::decimal( \abs( $pence ) ), $symbol, $position );
+		return ( $pence < 0 ? '-' : '' ) . self::place_symbol( self::shop_number( \abs( $pence ), true ), $symbol, $position );
 	}
 
 	/**
-	 * The shop's currency symbol (plain text) and its position setting.
+	 * The shop's currency symbol (plain text), its position setting and its decimal and thousand marks.
 	 *
-	 * @return array{symbol:string,position:string}
+	 * @return array{symbol:string,position:string,decimal:string,thousand:string}
 	 */
 	public static function shop_currency(): array {
 		$symbol = \function_exists( 'get_woocommerce_currency_symbol' ) ? (string) \get_woocommerce_currency_symbol() : '£';
@@ -104,7 +104,22 @@ final class Gift_Card_Money {
 		return array(
 			'symbol'   => \html_entity_decode( $symbol, ENT_QUOTES, 'UTF-8' ),
 			'position' => \in_array( $pos, array( 'left', 'right', 'left_space', 'right_space' ), true ) ? $pos : 'left',
+			'decimal'  => \function_exists( 'wc_get_price_decimal_separator' ) ? \wc_get_price_decimal_separator() : '.',
+			'thousand' => \function_exists( 'wc_get_price_thousand_separator' ) ? \wc_get_price_thousand_separator() : ',',
 		);
+	}
+
+	/**
+	 * A non-negative amount with the shop's thousand and decimal marks, as wc_price() writes it.
+	 *
+	 * @param int  $pence     Amount in pence.
+	 * @param bool $with_pence Whether to write the pence.
+	 * @return string
+	 */
+	private static function shop_number( int $pence, bool $with_pence ): string {
+		$shop  = self::shop_currency();
+		$whole = \number_format( \intdiv( $pence, 100 ), 0, '', $shop['thousand'] );
+		return $with_pence ? $whole . $shop['decimal'] . \str_pad( (string) ( $pence % 100 ), 2, '0', STR_PAD_LEFT ) : $whole;
 	}
 
 	/**

@@ -221,6 +221,8 @@ $wrapper_args = array(
 	// WooCommerce's own "drop .00 on whole amounts" switch, so the panel's
 	// JS-formatted prices match wc_price() everywhere else on the site.
 	'data-flow-trim-zeros'  => apply_filters( 'woocommerce_price_trim_zeros', false ) ? '1' : '0',
+	// Symbol side and thousand and decimal marks for the same JS-formatted prices.
+	'data-flow-currency'    => wp_json_encode( sgs_currency_format() ),
 	// D1: read by navigation.js's advanceModeOf().
 	'data-advance-mode'     => $advance_mode,
 	// N38: read by flow-skip.js — the skip link adds the bare frame to the bag.

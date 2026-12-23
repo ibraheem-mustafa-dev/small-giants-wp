@@ -1375,6 +1375,8 @@ if ( 'wc-product' === $source_mode && ! empty( $data['is_variable'] ) ) {
 
 		// M-C9 builder data limit: sgs_configurator_context_cap_bytes() (24 KB unless a site raises it per product).
 		// Over it, the card falls back to the plain "From" card.
+		// The shop's symbol side and marks, when they are not the script's own defaults.
+		$context += sgs_currency_format_context();
 		if ( strlen( wp_json_encode( $context ) ) > sgs_configurator_context_cap_bytes( (int) $product_id ) ) {
 			// Cap exceeded — fall through to the existing non-interactive "From" card.
 			unset( $context, $manifest, $def );

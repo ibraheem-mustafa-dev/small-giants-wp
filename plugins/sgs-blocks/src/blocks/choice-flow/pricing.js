@@ -61,6 +61,20 @@ function currentBase( state ) {
 	return lastLiveBase || state.base;
 }
 
+/**
+ * The shop's currency format render.php seeds on the flow (`data-flow-currency`).
+ *
+ * @param {HTMLElement} flowRoot Flow wrapper element.
+ * @return {Object|undefined} Undefined on a page cached without it.
+ */
+function shopCurrency( flowRoot ) {
+	try {
+		return JSON.parse( flowRoot.getAttribute( 'data-flow-currency' ) );
+	} catch {
+		return undefined;
+	}
+}
+
 /** Guards the module-level `sgs-variation-change` listener to once. */
 let variationListenerBound = false;
 
@@ -74,8 +88,9 @@ function readSeededBase( flowRoot ) {
 	const productId =
 		parseInt( flowRoot.getAttribute( 'data-flow-product-id' ), 10 ) || 0;
 	const minorRaw = flowRoot.getAttribute( 'data-flow-price-minor' );
-	const decimals =
-		parseInt( flowRoot.getAttribute( 'data-flow-decimals' ), 10 ) || 2;
+	const seeded = parseInt( flowRoot.getAttribute( 'data-flow-decimals' ), 10 );
+	// 0 is a real value (yen, forint), so only a missing one falls back to 2.
+	const decimals = Number.isNaN( seeded ) ? 2 : seeded;
 	return {
 		productId,
 		variationId: 0,
@@ -99,6 +114,7 @@ function ensureState( flowRoot ) {
 			answers: new Map(),
 			base: readSeededBase( flowRoot ),
 			trimZeros: flowRoot.getAttribute( 'data-flow-trim-zeros' ) === '1',
+			currency: shopCurrency( flowRoot ),
 		} );
 	}
 	return flowPricingState.get( flowRoot );
@@ -114,6 +130,7 @@ function refreshSummary( flowRoot ) {
 	renderSummaryPanel( flowRoot, {
 		base: currentBase( state ),
 		trimZeros: state.trimZeros,
+		currency: state.currency,
 		addonRows: Array.from( state.answers.values() ),
 	} );
 }
@@ -310,7 +327,8 @@ export function getAddonSummary( flowRoot ) {
 					? formatMinor(
 							Math.round( priceValue * 10 ** base.decimals ),
 							base.decimals,
-							state.trimZeros
+							state.trimZeros,
+							state.currency
 					  )
 					: 'included',
 		} );

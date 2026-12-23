@@ -1,5 +1,5 @@
 /**
- * Money formatting for Store API cart totals, shared by the cart drawer and the free-delivery bar.
+ * Money formatting for every price written in the browser: cart totals, product and buy box prices, choice flow.
  *
  * @package
  */
@@ -20,25 +20,34 @@ function shouldTrimZeros() {
 }
 
 /**
- * Format a Store API minor-unit money string using the cart's own totals
- * currency metadata (prefix/suffix/minor-unit), so the amount always
- * matches the shop's configured currency display. A whole amount drops its
- * decimals when the site trims zeros; £59.50 keeps them.
+ * Format a minor-unit money string in the shop's own currency format: symbol side, thousand mark, decimal mark and
+ * decimal places, as wc_price() does server-side. A whole amount drops its decimals when the site trims zeros;
+ * £59.50 keeps them.
  *
  * @param {string|number} minorAmount The amount in minor currency units (e.g. pence).
- * @param {Object}        totals      The Store API `totals` object carrying currency_*.
- * @param {boolean}       [keepPennies] Keep the decimals of a whole amount on a site that trims them.
- * @return {string} A formatted money string, e.g. "£12.50".
+ * @param {Object}        currency    The currency_* fields of a Store API `totals` object, or of the same shape seeded
+ *                                    by `sgs_currency_format()`.
+ * @param {boolean}       [trimZeros] Drop the decimals on a whole amount; defaults to the page's own setting;
+ *                                    `false` keeps them.
+ * @return {string} A formatted money string, e.g. "£1,234.50".
  */
-export function formatMoney( minorAmount, totals, keepPennies = false ) {
-	const minorUnit = Number( totals?.currency_minor_unit ?? 2 );
-	const amount = Number( minorAmount ) / 10 ** minorUnit;
-	const prefix = totals?.currency_prefix ?? totals?.currency_symbol ?? '';
-	const suffix = totals?.currency_suffix ?? '';
+export function formatMoney(
+	minorAmount,
+	currency,
+	trimZeros = shouldTrimZeros()
+) {
+	const minorUnit = Number( currency?.currency_minor_unit ?? 2 );
+	const prefix = currency?.currency_prefix ?? currency?.currency_symbol ?? '';
+	const suffix = currency?.currency_suffix ?? '';
+	const thousand = currency?.currency_thousand_separator ?? ',';
 	const minor = Math.round( Number( minorAmount ) );
-	const places =
-		! keepPennies && shouldTrimZeros() && 0 === minor % 10 ** minorUnit
-			? 0
-			: minorUnit;
-	return `${ prefix }${ amount.toFixed( places ) }${ suffix }`;
+	const places = trimZeros && 0 === minor % 10 ** minorUnit ? 0 : minorUnit;
+	const [ whole, fraction ] = ( Number( minorAmount ) / 10 ** minorUnit )
+		.toFixed( places )
+		.split( '.' );
+	const grouped = whole.replace( /\B(?=(\d{3})+(?!\d))/g, () => thousand );
+	const decimals = fraction
+		? ( currency?.currency_decimal_separator || '.' ) + fraction
+		: '';
+	return `${ prefix }${ grouped }${ decimals }${ suffix }`;
 }

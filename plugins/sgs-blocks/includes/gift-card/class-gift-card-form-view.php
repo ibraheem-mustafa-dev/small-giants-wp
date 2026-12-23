@@ -63,7 +63,7 @@ final class Gift_Card_Form_View {
 
 		\ob_start();
 		?>
-		<form class="sgs-gift-card-form cart" method="post" enctype="multipart/form-data" action="<?php echo \esc_url( \get_permalink( $product->get_id() ) ); ?>" data-label-template="<?php echo \esc_attr( $template ); ?>" data-currency-symbol="<?php echo \esc_attr( $money['symbol'] ); ?>" data-currency-position="<?php echo \esc_attr( $money['position'] ); ?>" data-custom-min="<?php echo (int) $config['custom_min']; ?>" data-custom-max="<?php echo (int) $config['custom_max']; ?>">
+		<form class="sgs-gift-card-form cart" method="post" enctype="multipart/form-data" action="<?php echo \esc_url( \get_permalink( $product->get_id() ) ); ?>" data-label-template="<?php echo \esc_attr( $template ); ?>" data-currency-symbol="<?php echo \esc_attr( $money['symbol'] ); ?>" data-currency-position="<?php echo \esc_attr( $money['position'] ); ?>" data-currency-decimal="<?php echo \esc_attr( $money['decimal'] ); ?>" data-currency-thousand="<?php echo \esc_attr( $money['thousand'] ); ?>" data-custom-min="<?php echo (int) $config['custom_min']; ?>" data-custom-max="<?php echo (int) $config['custom_max']; ?>">
 			<?php \wp_nonce_field( Gift_Card_Purchase::NONCE_ACTION, Gift_Card_Purchase::NONCE_FIELD ); ?>
 
 			<fieldset class="sgs-gift-card-form__amounts">

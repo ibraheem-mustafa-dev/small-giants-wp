@@ -20,11 +20,16 @@
 	 * @param {number} pence    Amount in pence.
 	 * @param {string} symbol   Currency symbol.
 	 * @param {string} position left, right, left_space or right_space.
+	 * @param {string} decimal  The shop's decimal mark.
+	 * @param {string} thousand The shop's thousand mark, possibly empty.
 	 * @return {string} Text such as "£25.00".
 	 */
-	function formatPrice( pence, symbol, position ) {
+	function formatPrice( pence, symbol, position, decimal, thousand ) {
 		var cents = pence % 100;
-		var number = Math.floor( pence / 100 ) + '.' + ( cents < 10 ? '0' : '' ) + cents;
+		var whole = String( Math.floor( pence / 100 ) ).replace( /\B(?=(\d{3})+(?!\d))/g, function () {
+			return thousand;
+		} );
+		var number = whole + decimal + ( cents < 10 ? '0' : '' ) + cents;
 		switch ( position ) {
 			case 'right':
 				return number + symbol;
@@ -75,6 +80,9 @@
 		}
 		var symbol = form.getAttribute( 'data-currency-symbol' ) || '£';
 		var position = form.getAttribute( 'data-currency-position' ) || 'left';
+		var decimal = form.getAttribute( 'data-currency-decimal' ) || '.';
+		// An empty mark is a real shop setting; only a missing attribute (a cached page) falls back.
+		var thousand = null === form.getAttribute( 'data-currency-thousand' ) ? ',' : form.getAttribute( 'data-currency-thousand' );
 		var min = parseInt( form.getAttribute( 'data-custom-min' ) || '0', 10 );
 		var max = parseInt( form.getAttribute( 'data-custom-max' ) || '0', 10 );
 		var radios = form.querySelectorAll( 'input[type="radio"][name="sgs_gift_card_amount"]' );
@@ -96,7 +104,7 @@
 
 		function update() {
 			var pence = chosenPence();
-			var text = buildLabel( template, null === pence ? null : formatPrice( pence, symbol, position ) );
+			var text = buildLabel( template, null === pence ? null : formatPrice( pence, symbol, position, decimal, thousand ) );
 			if ( button.textContent !== text ) {
 				button.textContent = text;
 			}

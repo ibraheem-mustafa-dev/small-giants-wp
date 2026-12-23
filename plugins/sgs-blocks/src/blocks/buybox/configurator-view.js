@@ -287,7 +287,7 @@ function initRoot( root ) {
 		}
 		const combo = seed.combos && seed.combos[ Object.keys( selections ).sort().map( ( t ) => `${ t }:${ selections[ t ] }` ).join( '|' ) ];
 		// The each-price compares pack options, so a fixed box (one size, no choice) prints none.
-		const each = combo && ! packFixed && pack() > 0 ? perUnitText( parseInt( combo.priceMinor, 10 ), pack(), seed.currencySymbol || '£' ) : '';
+		const each = combo && ! packFixed && pack() > 0 ? perUnitText( parseInt( combo.priceMinor, 10 ), pack(), seed.currency || seed.currencySymbol || '£' ) : '';
 		if ( perUnitEl ) {
 			perUnitEl.hidden = '' === each;
 			perUnitEl.textContent = each;

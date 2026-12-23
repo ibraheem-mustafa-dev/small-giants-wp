@@ -17,12 +17,58 @@
  *
  * Prices formatted in the browser follow the same switch: the product card
  * through its Interactivity context (`trimZeros`), the bag and wishlist panel
- * through the `sgs-trim-zeros` body class.
+ * through the `sgs-trim-zeros` body class. Their symbol side and thousand and
+ * decimal marks come from `sgs_currency_format()` or the Store API totals.
  *
  * @package SGS\Blocks
  */
 
 defined( 'ABSPATH' ) || exit;
+
+if ( ! function_exists( 'sgs_currency_format' ) ) {
+	/**
+	 * The shop's currency format for prices written in the browser, in the
+	 * shape of the Store API's `currency_*` fields, which
+	 * `shared/cart-live/money.js::formatMoney` reads.
+	 *
+	 * @return array{currency_minor_unit:int,currency_decimal_separator:string,currency_thousand_separator:string,currency_prefix:string,currency_suffix:string}
+	 */
+	function sgs_currency_format(): array {
+		$symbol   = function_exists( 'get_woocommerce_currency_symbol' ) ? html_entity_decode( (string) get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ) : '£';
+		$position = (string) get_option( 'woocommerce_currency_pos', 'left' );
+		$prefixes = array(
+			'left'       => $symbol,
+			'left_space' => $symbol . ' ',
+		);
+		$suffixes = array(
+			'right'       => $symbol,
+			'right_space' => ' ' . $symbol,
+		);
+		return array(
+			'currency_minor_unit'         => function_exists( 'wc_get_price_decimals' ) ? (int) wc_get_price_decimals() : 2,
+			'currency_decimal_separator'  => function_exists( 'wc_get_price_decimal_separator' ) ? wc_get_price_decimal_separator() : '.',
+			'currency_thousand_separator' => function_exists( 'wc_get_price_thousand_separator' ) ? wc_get_price_thousand_separator() : ',',
+			'currency_prefix'             => $prefixes[ $position ] ?? ( isset( $suffixes[ $position ] ) ? '' : $symbol ),
+			'currency_suffix'             => $suffixes[ $position ] ?? '',
+		);
+	}
+}
+
+if ( ! function_exists( 'sgs_currency_format_context' ) ) {
+	/**
+	 * The `currency` entry for a card context that already carries `currencySymbol` and `decimals`: empty for a shop
+	 * with the symbol straight before the amount, "." for decimals and "," for thousands, which is what the scripts
+	 * assume without it.
+	 *
+	 * @return array{currency?:array}
+	 */
+	function sgs_currency_format_context(): array {
+		$format = sgs_currency_format();
+		$usual  = '' !== $format['currency_prefix'] && rtrim( $format['currency_prefix'] ) === $format['currency_prefix']
+			&& '.' === $format['currency_decimal_separator'] && ',' === $format['currency_thousand_separator'];
+		return $usual ? array() : array( 'currency' => $format );
+	}
+}
 
 if ( ! function_exists( 'sgs_price_trim_zeros_enabled' ) ) {
 	/**

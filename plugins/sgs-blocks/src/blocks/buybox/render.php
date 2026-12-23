@@ -535,6 +535,8 @@ $context = array(
 	'soldOutLabel'        => $sold_out_label,
 	'unavailableLabel'    => $unavailable_label,
 );
+// The shop's symbol side and marks, when they are not the script's own defaults.
+$context += sgs_currency_format_context();
 if ( '' !== $buybox_instalments_note ) {
 	$context['instalmentsCount']   = $buybox_instalments_count;
 	$context['instalmentsDisplay'] = $buybox_instalments_shown;

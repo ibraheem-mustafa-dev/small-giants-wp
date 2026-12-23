@@ -207,7 +207,7 @@ export function itemRowHtml( item, totals, opts = {} ) {
 	const linePrice = formatMoney(
 		item.totals?.line_total ?? 0,
 		totals,
-		opts.keepPennies
+		opts.keepPennies ? false : undefined
 	);
 	const key = escapeHtml( item.key );
 	const qty = Number( item.quantity ) || 0;

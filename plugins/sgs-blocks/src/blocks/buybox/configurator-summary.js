@@ -6,6 +6,8 @@
  * @package SGS\Blocks
  */
 
+import { formatMoney } from '../../shared/cart-live/money.js';
+
 /**
  * Split a pack equally: floor(N/k) each, the first N mod k picks get one extra (20 over 3 is 7, 7, 6).
  *
@@ -39,14 +41,21 @@ export function perUnitPence( pence, pack ) {
 /**
  * "£1.19 each", or '' when the pack is missing.
  *
- * @param {number} pence  Line price in pence.
- * @param {number} pack   Pack size.
- * @param {string} symbol Currency symbol.
+ * @param {number}        pence    Line price in pence.
+ * @param {number}        pack     Pack size.
+ * @param {Object|string} currency The seeded shop format (`context.currency`), or a symbol to put before the amount.
  * @return {string}
  */
-export function perUnitText( pence, pack, symbol ) {
+export function perUnitText( pence, pack, currency ) {
 	const each = perUnitPence( pence, pack );
-	return null === each ? '' : `${ symbol }${ ( each / 100 ).toFixed( 2 ) } each`;
+	if ( null === each ) {
+		return '';
+	}
+	const format =
+		'string' === typeof currency
+			? { currency_prefix: currency }
+			: currency;
+	return `${ formatMoney( each, format, false ) } each`;
 }
 
 /**

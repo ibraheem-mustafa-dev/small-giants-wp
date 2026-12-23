@@ -20,28 +20,30 @@
 
 import { getPlainAnswers } from './flow-fields.js';
 import { isStepReached } from './flow-reached.js';
+import { formatMoney } from '../../shared/cart-live/money.js';
 
 // A size code such as S, M, XL or 2XL: up to three capitals or digits.
 const SHORT_CODE = /^[A-Z0-9]{1,3}$/;
 
 /**
- * @param {number}  minor     Amount in minor currency units.
- * @param {number}  decimals  Currency decimal places.
- * @param {boolean} trimZeros Drop the decimals on a whole amount (WooCommerce's
- *                            `woocommerce_price_trim_zeros`, seeded by render.php).
+ * @param {number}  minor      Amount in minor currency units.
+ * @param {number}  decimals   Currency decimal places.
+ * @param {boolean} trimZeros  Drop the decimals on a whole amount (WooCommerce's
+ *                             `woocommerce_price_trim_zeros`, seeded by render.php).
+ * @param {Object}  [currency] The shop format seeded by render.php (`data-flow-currency`).
  * @return {string} A plain formatted amount, e.g. "£9.99". Display only — the
  *                   cart/order totals a shopper actually pays are always
  *                   WooCommerce's own, server-formatted output.
  */
-export function formatMinor( minor, decimals, trimZeros = false ) {
-	const amount = minor / 10 ** decimals;
-	const places = trimZeros && minor % 10 ** decimals === 0 ? 0 : decimals;
-	return (
-		'£' +
-		amount.toLocaleString( undefined, {
-			minimumFractionDigits: places,
-			maximumFractionDigits: places,
-		} )
+export function formatMinor( minor, decimals, trimZeros = false, currency ) {
+	return formatMoney(
+		minor,
+		{
+			currency_prefix: '£',
+			...currency,
+			currency_minor_unit: decimals,
+		},
+		trimZeros
 	);
 }
 
@@ -83,7 +85,7 @@ export function variationNames( axes, attributes, nameCodes = false ) {
  * @return {{meta: string, lines: Array<{label: string, value: string, muted: boolean}>, totalMinor: number|null, effect: string, effectLabel: string}}
  */
 export function buildSummary( flowRoot, panelEl, pricing ) {
-	const { base, trimZeros, addonRows } = pricing;
+	const { base, trimZeros, currency, addonRows } = pricing;
 	const reached = ( entry ) => isStepReached( flowRoot, entry.stepIndex );
 	const plain = getPlainAnswers( flowRoot ).filter( reached );
 	let axes = {};
@@ -104,7 +106,8 @@ export function buildSummary( flowRoot, panelEl, pricing ) {
 			.map( ( answer ) => answer.value ),
 	].join( ' · ' );
 
-	const format = ( minor ) => formatMinor( minor, base.decimals, trimZeros );
+	const format = ( minor ) =>
+		formatMinor( minor, base.decimals, trimZeros, currency );
 	const lines = [
 		{
 			label: panelEl.getAttribute( 'data-base-label' ) || 'Base price',

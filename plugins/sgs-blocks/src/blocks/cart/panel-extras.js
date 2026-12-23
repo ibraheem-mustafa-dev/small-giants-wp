@@ -43,7 +43,7 @@ export function updatePanelExtras( panelRoot, cart, keepPennies ) {
 	const amount = formatMoney(
 		instalmentMinor( total, noteEl.dataset.noteCount ),
 		cart.totals,
-		keepPennies
+		keepPennies ? false : undefined
 	);
 	// The note is typed rich text with a %s for the amount: the amount goes in as text, the note as DOM nodes.
 	const safeAmount = String( amount )
