@@ -17,6 +17,7 @@ UK English in all comments and output.
 """
 
 import sys
+import functools
 import re
 import json
 import sqlite3
@@ -724,6 +725,12 @@ def _strip_css_comments(src: str) -> str:
     return re.sub(r"/\*.*?\*/", " ", src, flags=re.S)
 
 
+# The characters `_strip_php_comments` acts on, in code and inside each kind of string.
+_PHP_CODE_RE = re.compile(r"""["'/#]""")
+_PHP_IN_STRING_RE = {"'": re.compile(r"[\\']"), '"': re.compile(r'[\\"]')}
+
+
+@functools.lru_cache(maxsize=None)  # pure; the same helper sources are stripped for every block
 def _strip_php_comments(src: str) -> str:
     """String-literal-aware comment stripper.
 
@@ -753,6 +760,14 @@ def _strip_php_comments(src: str) -> str:
         return min(ends) if ends else -1
 
     while i < n:
+        # A run holding nothing this scanner acts on is copied in one piece.
+        special = (_PHP_IN_STRING_RE[quote] if quote else _PHP_CODE_RE).search(src, i)
+        if special is None:
+            out.append(src[i:])
+            break
+        if special.start() > i:
+            out.append(src[i : special.start()])
+            i = special.start()
         ch = src[i]
         if quote:
             out.append(ch)
@@ -782,7 +797,7 @@ def _strip_php_comments(src: str) -> str:
             out.append(" ")
             i = j + 2
             continue
-        if ch == "#" and (not out or out[-1] == "\n" or src[max(0, i - 1)] in " \t"):
+        if ch == "#" and (not out or out[-1].endswith("\n") or src[max(0, i - 1)] in " \t"):
             j = line_comment_end(i)
             if j == -1:
                 break
@@ -1526,6 +1541,8 @@ def _attrs_from_helper_calls(
         else {}
     )
     for helper, contract in _helper_contracts()["prefix_helpers"].items():
+        if helper not in php_src:
+            continue
         for m in re.finditer(r"\b" + re.escape(helper) + r"\s*\(", php_src):
             call_args = _split_balanced_call_args(php_src, m.end())
             if not call_args or len(call_args) <= contract.prefix_index:

@@ -89,6 +89,7 @@ def _negated(sel: str, at: int) -> bool:
     return False
 
 
+@lru_cache(maxsize=None)
 def derive_state(selector: str) -> "tuple[str | None, str | None]":
     """(state, token text) for the first vocabulary token in the selector, in vocabulary order; (None, None) when none."""
     sel = selector.lower()
@@ -106,6 +107,7 @@ def _untagged_patterns() -> "tuple[re.Pattern, ...]":
     return tuple(re.compile(src) for src in (token_regex(r) for r in rows) if src)
 
 
+@lru_cache(maxsize=None)
 def untagged_state_token(selector: str) -> bool:
     """Whether the selector carries a state token from a family another wave owns (form-field, effect, player)."""
     sel = selector.lower()
