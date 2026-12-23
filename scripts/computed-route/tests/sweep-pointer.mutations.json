@@ -1,7 +1,7 @@
 [
 	{
 		"file": "lib/sweep-visible.mjs",
-		"find": "rows.push( ...lookDiffs( d.looks, l.looks ) );",
+		"find": "rows.push( ...lookDiffs( d.looks, l.looks, { narrow, ease } ) );",
 		"replace": "",
 		"why": "unpaired controls' looks are not compared"
 	},

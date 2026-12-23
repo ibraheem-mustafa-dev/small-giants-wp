@@ -100,6 +100,11 @@ const EASINGS = { ease: 'cubic-bezier(0.25, 0.1, 0.25, 1)', 'ease-in': 'cubic-be
 const list = ( v ) => String( v ).split( /,(?![^(]*\))/ ).map( ( x ) => x.trim() );
 const seconds = ( v ) => ( /ms$/.test( v ) ? parseFloat( v ) / 1000 : parseFloat( v ) );
 const curve = ( v ) => ( EASINGS[ v ] ?? v ).replace( /\s+/g, '' ).replace( /(^|[(,-])0\./g, '$1.' );
+// A token's `<duration> <curve>` (the site's `transition.fast`) written as a timed look reads it: '0.25s 0s cubic-bezier(.25,.1,.25,1)', or null.
+export function easeAsTimed( value ) {
+	const m = /^\s*(-?[\d.]+m?s)\s+(.+?)\s*$/.exec( String( value ?? '' ) );
+	return m ? `${ seconds( m[ 1 ] ) }s 0s ${ curve( m[ 2 ] ) }` : null;
+}
 const channel = ( p ) => ( MOVEMENT.includes( p ) ? 'transform' : p );
 const covers = ( listed, p ) => 'all' === listed || channel( listed ) === p || p.startsWith( `${ listed }-` ) || ( 'border-color' === listed && /^border-.*-color$/.test( p ) ) || ( 'border-width' === listed && /^border-.*-width$/.test( p ) ) || ( 'border-radius' === listed && p.includes( 'radius' ) );
 
@@ -161,7 +166,8 @@ const looks = ( { q, names, painted } ) => {
 			return { content, own, drawn, ...( ground ? { ground: of( el.getBoundingClientRect() ) } : {} ) };
 		};
 		const props = [ ...names, ...s.transitionProperty.split( ',' ).map( ( p ) => p.trim() ).filter( ( p ) => p.startsWith( '--' ) ) ];
-		return { key: `${ i }${ pseudo ?? '' }`, parent: els.indexOf( el.parentElement ), ...rects(), values: Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ).trim() ] ) ), lists: [ s.transitionProperty, s.transitionDuration, s.transitionDelay, s.transitionTimingFunction ] };
+		// A pseudo element inherits from the element that draws it, so that element is its parent.
+		return { key: `${ i }${ pseudo ?? '' }`, parent: pseudo ? i : els.indexOf( el.parentElement ), ...rects(), values: Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ).trim() ] ) ), lists: [ s.transitionProperty, s.transitionDuration, s.transitionDelay, s.transitionTimingFunction ] };
 	} ).filter( Boolean ) );
 };
 
@@ -199,17 +205,23 @@ const statesTransition = ( q ) => {
 // What the pointer and focus change on the element, and how each change is timed: [ { property, duration, delay, easing } ], one per
 // changed look (the movement properties are one look, `transform`). Forced through the DevTools protocol, so a hidden element is read too.
 // `detail` (the group sweep's pointer looks, lib/sweep-pointer.mjs): one entry per mode and change, each with its `mode`, the look's `from` and `to`
-// values and the movement properties' values; `extra` adds looks to compare.
-export async function stateTimings( page, q, { modes = [ 'hover', 'focus' ], detail = false, extra = [], at = q } = {} ) {
+// values and the movement properties' values; `extra` adds looks to compare. `dom` (openDom) is a session a caller reading many elements of one
+// page keeps between them.
+export async function openDom( page ) {
 	const cdp = await page.context().newCDPSession( page );
+	await cdp.send( 'DOM.enable' );
+	await cdp.send( 'CSS.enable' );
+	const { root } = await cdp.send( 'DOM.getDocument', { depth: -1 } );
+	const parents = new Map();
+	const walk = ( n ) => ( n.children || [] ).forEach( ( c ) => parents.set( c.nodeId, n ) && walk( c ) );
+	walk( root );
+	return { cdp, root, parents };
+}
+
+export async function stateTimings( page, q, { modes = [ 'hover', 'focus' ], detail = false, extra = [], at = q, dom = null } = {} ) {
+	const { cdp, root, parents } = dom ?? await openDom( page );
 	const out = new Map();
 	try {
-		await cdp.send( 'DOM.enable' );
-		await cdp.send( 'CSS.enable' );
-		const { root } = await cdp.send( 'DOM.getDocument', { depth: -1 } );
-		const parents = new Map();
-		const walk = ( n ) => ( n.children || [] ).forEach( ( c ) => parents.set( c.nodeId, n ) && walk( c ) );
-		walk( root );
 		const { nodeId } = await cdp.send( 'DOM.querySelector', { nodeId: root.nodeId, selector: q } );
 		const chain = [ nodeId ];
 		for ( let p = parents.get( nodeId ); p && 1 === p.nodeType; p = parents.get( p.nodeId ) ) {
@@ -239,6 +251,14 @@ export async function stateTimings( page, q, { modes = [ 'hover', 'focus' ], det
 			// A colour change shows where the element, or one inside it that takes the change from it, paints something in that colour (a child that
 			// states a colour of its own keeps it, so the parent's change paints nothing there). `own` is measured only with `detail`.
 			const inked = ( key, p ) => false !== rest.get( key )?.own || [ ...rest ].some( ( [ k, c ] ) => ( String( c.parent ) === key || k.startsWith( `${ key }::` ) ) && changed( k, p ) && inked( k, p ) );
+			// A paint that reads the words' own colour (currentColor) moves with that colour, so it is timed where the colour is changed.
+			const followsInk = ( key, p ) => detail && /^(?:background-color|fill|stroke|border-\w+-color|outline-color|text-decoration-color)$/.test( p ) && changed( key, 'color' ) && rest.get( key ).values[ p ] === rest.get( key ).values.color && after.get( key ).values[ p ] === after.get( key ).values.color;
+			const inkOwner = ( key ) => {
+				const { parent } = rest.get( key );
+				return parent >= 0 && changed( String( parent ), 'color' ) ? inkOwner( String( parent ) ) : key;
+			};
+			// A box whose own size, or whose parent's, changed: where it then sits and how wide it is follow from that, unless it states a timing for it.
+			const resized = ( key ) => [ key, String( rest.get( key ).parent ) ].some( ( k ) => changed( k, 'width' ) || changed( k, 'height' ) );
 			for ( const [ key, r ] of rest ) {
 				for ( const p of Object.keys( r.values ) ) {
 					// A change the box only inherits is its parent's, and a border colour with no line paints nothing.
@@ -246,22 +266,24 @@ export async function stateTimings( page, q, { modes = [ 'hover', 'focus' ], det
 					if ( p.startsWith( '--' ) || ! changed( key, p ) || ( /^(color|fill|stroke|letter-spacing|visibility)$/.test( p ) && r.parent >= 0 && changed( String( r.parent ), p ) ) || ( side && 0 === parseFloat( after.get( key ).values[ `border-${ side }-width` ] ) ) || ( /^(color|letter-spacing|text-decoration-color)$/.test( p ) && detail && ! inked( key, p ) ) || ( /^(fill|stroke)$/.test( p ) && false === r.drawn ) || unpainted( p, rest.get( key ).values, after.get( key ).values ) ) {
 						continue;
 					}
-					const [ names, durations, delays, curves ] = ( timed.get( key )?.lists ?? r.lists ).map( list );
-					let at = names.findLastIndex( ( n ) => covers( n, channel( p ) ) || covers( n, p ) );
+					const from = followsInk( key, p ) ? inkOwner( key ) : key;
+					const by = from === key ? p : 'color';
+					const [ names, durations, delays, curves ] = ( timed.get( from )?.lists ?? rest.get( from ).lists ).map( list );
+					let at = names.findLastIndex( ( n ) => covers( n, channel( by ) ) || covers( n, by ) );
 					// Movement a custom property drives is timed by that property's entry.
 					at = at < 0 ? names.findIndex( ( n ) => n.startsWith( '--' ) && changed( key, n ) ) : at;
 					const duration = at < 0 ? 0 : seconds( durations[ at % durations.length ] );
 					const timing = { property: channel( p ), listed: at >= 0, duration, delay: duration ? seconds( delays[ at % delays.length ] ) : 0, easing: duration ? curve( curves[ at % curves.length ] ) : '' };
 					if ( detail ) {
 						// Untimed: no transition stated on the box, or a list that does not name this look (`none` is a stated 0s).
-						! duration && ( ! stated.has( key ) || ( at < 0 && 'none' !== names[ 0 ] ) ) && ( timing.untimed = true );
+						! duration && ( ! stated.has( from ) || ( at < 0 && 'none' !== names[ 0 ] ) ) && ( timing.untimed = true );
 						const of = ( m ) => Object.fromEntries( MOVEMENT.map( ( x ) => [ x, m.get( key ).values[ x ] ] ) );
 						Object.assign( timing, { mode, name: p, from: r.values[ p ], to: after.get( key ).values[ p ], ...( MOVEMENT.includes( p ) ? { movedFrom: of( rest ), movedTo: of( after ) } : {} ) } );
 						// A pseudo element's box cannot be measured, so its movement is read from its properties.
 						if ( SHIFTS.includes( p ) && ! key.includes( '::' ) ) {
 							timing.inPaint = true;
-							// A size the words' own slide changes has no timing of its own to carry.
-							( timing.listed || ! /^(?:width|height)$/.test( p ) ) && carried.push( timing );
+							// A size the words' own slide changes has no timing of its own to carry, nor has a layer that only follows a box's new size.
+							( ( timing.listed && ! timing.untimed ) || ! ( /^(?:width|height)$/.test( p ) || resized( key ) ) ) && carried.push( timing );
 						}
 					}
 					const id = detail ? `${ mode } ${ key } ${ p }` : `${ key } ${ timing.property }`;
@@ -273,7 +295,7 @@ export async function stateTimings( page, q, { modes = [ 'hover', 'focus' ], det
 			}
 		}
 	} finally {
-		await cdp.detach();
+		dom || await cdp.detach();
 	}
 	return [ ...out.values() ];
 }

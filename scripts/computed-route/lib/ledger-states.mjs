@@ -340,7 +340,7 @@ export function declaredStates( list ) {
 			throw new Error( `a declared state needs a name of its own (not "${ REST }" or "${ OPEN }"): ${ JSON.stringify( d ) }` );
 		}
 		const both = d.steps || [];
-		return { name: d.name, declared: true, ...( d.mockCart ? { mockCart: d.mockCart } : {} ), ...( d.path ? { path: d.path } : {} ), ...( undefined === d.livePath ? {} : { livePath: d.livePath } ), ...( d.live ? { live: d.live } : {} ), state: { name: d.name, ...( d.widths ? { widths: d.widths } : {} ), draft: stepsAct( d.draftSteps || both ), live: stepsAct( d.liveSteps || both ) } };
+		return { name: d.name, declared: true, ...( d.draftUrl ? { draftUrl: d.draftUrl } : {} ), ...( d.mockCart ? { mockCart: d.mockCart } : {} ), ...( d.path ? { path: d.path } : {} ), ...( undefined === d.livePath ? {} : { livePath: d.livePath } ), ...( d.live ? { live: d.live } : {} ), state: { name: d.name, ...( d.widths ? { widths: d.widths } : {} ), draft: stepsAct( d.draftSteps || both ), live: stepsAct( d.liveSteps || both ) } };
 	} );
 }
 

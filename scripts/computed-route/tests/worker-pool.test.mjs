@@ -123,7 +123,7 @@ test( 'MUST FAIL: the site run and the sweep take their workers from here', () =
 
 test( 'MUST FAIL: the ledger run, the apply and the look builder default from the machine, not from a number', () => {
 	const read = ( file ) => fs.readFileSync( new URL( file, import.meta.url ), 'utf8' );
-	assert.match( read( '../tools/ledger-run-all.mjs' ), /flag\( '--parallel', siteCeiling\( site \) \)/ );
+	assert.match( read( '../tools/ledger-run-all.mjs' ), /Number\( flag\( '--pages' \) \) \|\| \( local \? pageCeiling\(\) : HOSTED_PAGES \)/ );
 	assert.equal( ( read( '../apply.mjs' ).match( /flag\( '--jobs', workerCeiling\(\) \)/g ) ?? [] ).length, 2 );
 	assert.match( read( '../lib/setting-record.mjs' ), /jobs = Math\.max\( 1, Math\.floor\( lookJobs\(\) \/ 2 \) \)/ );
 } );

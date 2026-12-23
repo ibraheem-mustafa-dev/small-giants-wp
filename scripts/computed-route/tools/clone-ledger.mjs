@@ -5,7 +5,7 @@
 //        [--records <build dir>] [--fill <fill run dir>] [--out <dir>] [--widths 375,768,1440]
 //        [--draft-url <url>] [--live-url <url>] [--route <draft route>] [--build-diff <wp-build-page diff file>]
 //        [--config <ledger-run.json>] [--states a,b] [--no-states] [--prime-site <scratch copy address> | --no-prime] [--no-hover]
-//        [--run <run.jsonl> | --no-run] [--focus-active] [--expand] [--scrolled] [--motion] [--cart] [--visible] [--bisect lo-hi,lo-hi]
+//        [--run <run.jsonl> | --no-run] [--focus-active] [--expand] [--scrolled] [--motion] [--cart] [--visible] [--bisect lo-hi,lo-hi] [--pages n]
 // --records: the client's build folder holding skeleton/, qa/fill/, qa/apply/ and surfaces.json (default
 // sites/<client>/build of this checkout); the draft is served from that checkout's handoff folder unless --draft-url names
 // it. --fill: the Fill run whose report and Filled tree were built (default the newest run holding fill-report.json).
@@ -51,7 +51,7 @@ import { bisectFlip } from '../lib/sweep-breakpoints.mjs';
 import { statusEvidence } from '../lib/sweep-matrix.mjs';
 import { ledgerTargets, unpairedDraft, builtAttributes, refsOfContent, applyIndex, pairingMismatches } from '../lib/ledger-pairs.mjs';
 import { readPage, drewNothing, withLimit, UnreadError, READ_LIMIT_MS } from '../lib/ledger-page.mjs';
-import { workerPool } from '../lib/worker-pool.mjs';
+import { pageSlots, pageCeiling, SLOT_DIR_VAR } from '../lib/page-slots.mjs';
 import { pairDiffs, paintsOf, TOLERANCE } from '../lib/ledger-diff.mjs';
 import { stageOf, fillIndex, unpairedStage } from '../lib/ledger-stage.mjs';
 import { mergeWidths, innermostText, summarise, ledgerMarkdown } from '../lib/ledger-report.mjs';
@@ -107,9 +107,11 @@ const withFocusActive = argv.includes( '--focus-active' );
 const withExpand = argv.includes( '--expand' ) && ! argv.includes( '--no-states' );
 const withMotion = argv.includes( '--motion' );
 const withVisible = argv.includes( '--visible' );
-// The longest one page read may take, in seconds (lib/ledger-page.mjs::READ_LIMIT_MS), and how many widths of a state are read at once.
+// The longest one page read may take, in seconds (lib/ledger-page.mjs::READ_LIMIT_MS).
 const limitMs = Number( flag( '--read-limit' ) || READ_LIMIT_MS / 1000 ) * 1000;
-const WIDTHS_AT_ONCE = 6;
+// The pages held open at once (--pages, default what the machine's free memory holds; lib/page-slots.mjs): every state at every width is a
+// read of its own and they run side by side up to this many. A sweep's processes share the slots through the folder it names.
+const slot = pageSlots( { max: Number( flag( '--pages' ) ) || pageCeiling(), dir: process.env[ SLOT_DIR_VAR ] || null } );
 // The reads that did not answer: each is a missing cell of the sweep's matrix, never a stalled run.
 const unread_ = [];
 const unanswered = ( state, width ) => ( e ) => {
@@ -195,6 +197,8 @@ const cfgLive = cfg?.live?.url && /^https?:/.test( cfg.live.url ) ? `${ liveBase
 // --live-url names a page of the site read; a primed surface is read at that page of the scratch copy.
 const liveFlag = flag( '--live-url' ) && prime ? `${ liveBase }${ new URL( flag( '--live-url' ) ).pathname }${ new URL( flag( '--live-url' ) ).search }` : flag( '--live-url' );
 const liveUrl = liveFlag || cfgLive || ( pageRow && 'home' !== pageRow.route ? `${ base }/${ pageRow.slug }/` : `${ base }/` );
+// The routing of a state-page draft (intake.json), which says how a route is written into its address.
+const routing = maybe( path.join( records, 'intake', 'intake.json' ) )?.routing ?? null;
 
 // The draft address.
 let served = null;
@@ -203,7 +207,7 @@ if ( ! draftUrl ) {
 	served = await serveDraft( path.join( recordsRepo, entry.draftDir ), { index: entry.draftIndex } );
 	// A state-page draft (intake.json routing) has no URL for a route: its state route is the hash readPage applies; any other draft is routed by its own hash.
 	const route = flag( '--route' ) || ( pageRow && 'home' !== pageRow.route ? pageRow.route : null );
-	draftUrl = withRoute( served.url, route, maybe( path.join( records, 'intake', 'intake.json' ) )?.routing ?? null );
+	draftUrl = withRoute( served.url, route, routing );
 	// A surface with no page route of its own (a checkout, an order confirmation) is read at the route the walker config names.
 	const cfgHash = String( cfg?.draft?.url ?? '' ).includes( '#' ) ? String( cfg.draft.url ).slice( String( cfg.draft.url ).indexOf( '#' ) ) : '';
 	if ( ! route && cfgHash ) {
@@ -260,9 +264,10 @@ const hoverItems = [ ...hovers ].map( ( [ n, h ] ) => ( { n, ...h } ) );
 
 const { chromium } = await loadChromium();
 const browser = await chromium.launch();
-// The hover reads at a width: the settings' hovers at every width, and (a desktop width, where a pointer hovers) every other paired element a :hover rule reaches.
+// The hover reads, at every width: the settings' hovers, and every other paired element a :hover rule reaches (below the pointer widths its
+// difference counts only where the draft states one, lib/ledger-hover.mjs::hoverDiffs).
 const defaultHovers = withHover ? defaultHoverPlan( targets, hovers ) : new Map();
-const hoverItemsAt = ( w ) => ( w >= 1024 ? [ ...hoverItems, ...[ ...defaultHovers ].map( ( [ n, h ] ) => ( { n, ...h } ) ) ] : hoverItems );
+const hoverItemsAll = [ ...hoverItems, ...[ ...defaultHovers ].map( ( [ n, h ] ) => ( { n, ...h } ) ) ];
 // The keyboard focus and the pressed reads: every paired element, touched only where a focus or active rule reaches it.
 const focusItems = withFocusActive ? [ ...statePlan( targets, 'focus' ) ].map( ( [ n, h ] ) => ( { n, ...h } ) ) : [];
 const activeItems = withFocusActive ? [ ...statePlan( targets, 'active' ) ].map( ( [ n, h ] ) => ( { n, ...h } ) ) : [];
@@ -277,23 +282,32 @@ const revealed = ( read ) => revealedBy( read )?.nested ?? 0;
 if ( withExpand ) {
 	const roots = expanderRoots;
 	const first = states[ 0 ];
-	for ( const w of widths.filter( ( x ) => stateAt( cfg, first, x ) ) ) {
-		const probe = ( side, url ) => readPage( browser, url, w, [], { limitMs, label: `${ surface }, expander probe`, act: stateAct( { cfg, st: first, side } ), evaluate: [ expanderRun, [ roots[ side ], null, 'probe' ] ], ...( 'live' === side && prime ? { prime } : {} ) } ).then( ( r ) => r.__eval, unanswered( 'expander probe', w ) );
+	await Promise.all( widths.filter( ( x ) => stateAt( cfg, first, x ) ).map( async ( w ) => {
+		const probe = ( side, url ) => readPage( browser, url, w, [], { slot, limitMs, label: `${ surface }, expander probe`, act: stateAct( { cfg, st: first, side } ), evaluate: [ expanderRun, [ roots[ side ], null, 'probe' ] ], ...( 'live' === side && prime ? { prime } : {} ) } ).then( ( r ) => r.__eval, unanswered( 'expander probe', w ) );
 		const [ d, l ] = await Promise.all( [ probe( 'draft', draftUrl ), probe( 'live', liveUrl ) ] );
 		expanderCounts[ w ] = { draft: d?.count ?? 0, live: l?.count ?? 0 };
 		expanderNames[ w ] = { draft: d?.names ?? [], live: l?.names ?? [] };
 		console.error( `expanders ${ w }: draft ${ expanderCounts[ w ].draft }, live ${ expanderCounts[ w ].live }` );
-	}
+	} ) );
 	states.push( ...declaredStates( expanderStates( expanderCounts, roots, expanderNames ) ).filter( ( x ) => ! onlyStates || onlyStates.includes( x.name ) ) );
 	const cloneOnly = cloneOnlyExpanders( expanderCounts, expanderNames );
 	cloneOnly.length && notes.push( `clone-only expanders (the draft offers fewer at that width, so no draft state is read for them): ${ cloneOnly.map( ( c ) => `${ c.width }px draft ${ c.draft }, clone ${ c.live } (${ c.names.join( ', ' ) || 'unnamed' })` ).join( '; ' ) }` );
 	notes.push( `expanders: ${ Object.entries( expanderCounts ).map( ( [ w, c ] ) => `${ w }px draft ${ c.draft }, live ${ c.live }` ).join( '; ' ) }; states read ${ states.map( ( x ) => x.name ).join( ', ' ) }` );
 }
+// The current-page state of a site header or drawer (no page of its own): both sides read on a page its own links name, so the current item is drawn.
+if ( withVisible && ! pageRow && /^trees\/sgs_(?:header|drawer)\//.test( String( entry.tree ) ) && ! argv.includes( '--no-states' ) && ( ! onlyStates || onlyStates.includes( 'current-page' ) ) && widths.some( ( w ) => stateAt( cfg, states[ 0 ], w ) ) ) {
+	const probe = await readPage( browser, liveUrl, widths.find( ( w ) => stateAt( cfg, states[ 0 ], w ) ), [], { slot, limitMs, label: `${ surface }, current page probe`, evaluate: [ () => [ ...document.querySelectorAll( 'header a[href], nav a[href]' ) ].map( ( a ) => new URL( a.href ).pathname ), null ] } ).catch( unanswered( 'current page probe', 0 ) );
+	const row = pageMap.find( ( r ) => 'page' === r.postType && 'home' !== r.route && ( probe?.__eval ?? [] ).includes( `/${ r.slug }/` ) );
+	if ( row ) {
+		states.push( { name: 'current-page', declared: true, state: null, live: `/${ row.slug }/`, draftUrl: withRoute( draftUrl, row.route, routing ) } );
+		notes.push( `current page: both sides are also read on /${ row.slug }/ (draft route ${ row.route })` );
+	}
+}
 // The panels a pointer alone opens, probed on the draft at its first desktop width: each a state `hover-<name>` (lib/ledger-states.mjs::hoverOpeners).
 if ( withVisible && ! isOverlay( cfg ) && ! argv.includes( '--no-states' ) && ! argv.includes( '--no-hover' ) ) {
 	const desktop = widths.filter( ( w ) => w >= HOVER_FROM && stateAt( cfg, states[ 0 ], w ) );
 	if ( desktop.length ) {
-		const probe = await readPage( browser, draftUrl, desktop[ 0 ], [], { limitMs, label: `${ surface }, hover openers probe`, act: async ( page ) => ( { names: await hoverOpeners( page, expanderRoots.draft ) } ) } ).catch( unanswered( 'hover openers probe', desktop[ 0 ] ) );
+		const probe = await readPage( browser, draftUrl, desktop[ 0 ], [], { slot, limitMs, label: `${ surface }, hover openers probe`, act: async ( page ) => ( { names: await hoverOpeners( page, expanderRoots.draft ) } ) } ).catch( unanswered( 'hover openers probe', desktop[ 0 ] ) );
 		const names = probe?.__act?.names ?? [];
 		names.length && notes.push( `controls that open a panel under the pointer: ${ names.join( ', ' ) }` );
 		states.push( ...declaredStates( hoverStates( names, desktop ) ).filter( ( x ) => ! onlyStates || onlyStates.includes( x.name ) ) );
@@ -309,51 +323,114 @@ const bisected = [];
 // The controls whose pointer looks the first state read, per side and width: later states read only what is new (lib/sweep-pointer.mjs::pointerLooks).
 const readControls = { draft: {}, live: {} };
 try {
-	for ( const st of states ) {
+	// What the first state's reads leave for the later ones, per side and width (lib/ledger-hover.mjs::readHover's cache).
+	const hoverCaches = new Map();
+	const hoverCache = ( side, w, record ) => ( { map: hoverCaches.get( `${ side } ${ w }` ) ?? hoverCaches.set( `${ side } ${ w }`, new Map() ).get( `${ side } ${ w }` ), record } );
+	// The first state's read at each width: every other state's read of that width waits for it, and then reads only what it did not.
+	const firstRead = {};
+	const readWidth = async ( st, w ) => {
+		const t0 = Date.now();
+		const first = st === states[ 0 ];
+		// The draft's filled basket says what the clone's mocked one holds.
+		let lines = null;
+		const opts = ( side ) => ( { slot, limitMs, label: `${ surface }, state ${ st.name }, ${ side }`, hover: hoverItemsAll, focus: focusItems, active: activeItems, hoverCache: hoverCache( side, w, first ), act: stateAct( { cfg, st, side } ), ...( withVisible ? { visible: { root: expanderRoots[ side ], known: first || st.draftUrl ? null : readControls[ side ][ w ], keepPointer: /^hover-/.test( st.name ), noLooks: ! withHover } } : {} ), ...( 'live' === side && prime ? { prime } : {} ), ...( 'draft' === side && st.mockCart ? { evaluate: [ basketLinesInPage, null ] } : {} ), ...( 'live' === side && ( st.mockCart || mockBasket ) ? { mockCart: lines?.length ? lines : st.mockCart || mockBasket } : {} ) } );
+		const atLive = st.live ? `${ base }${ st.live }` : liveUrl;
+		// A twin is looked for on the live page by what the draft shows of it at this width (its words, else its tag and size).
+		const liveList = ( draftRead ) => [ ...liveItems, ...twinItems( targets, draftRead ) ];
+		// The two sides are read side by side: the live read starts as soon as the draft's items are read, which name its twins.
+		// A state that fills a basket with the draft's lines reads the draft first, to the end.
+		let named;
+		const draftItemsRead = new Promise( ( r ) => ( named = r ) );
+		const draft = readPage( browser, st.draftUrl ?? draftUrl, w, draftItems, { ...opts( 'draft' ), onBatch: ( read ) => named( read ) } ).finally( () => named( null ) );
+		draft.catch( () => {} );
+		let early = null;
+		if ( ! st.mockCart ) {
+			early = draftItemsRead.then( ( read ) => {
+				if ( ! read ) {
+					return null;
+				}
+				const list = liveList( read );
+				return { list, read: readPage( browser, atLive, w, list, opts( 'live' ) ).then( ( r ) => ( { r } ), ( e ) => ( { e } ) ) };
+			} );
+		}
+		let draftRead = await draft;
+		// A draft that drew none of the surface's elements was not ready: read once more before the state counts as showing nothing.
+		const again = drewNothing( draftRead, draftItems );
+		again && ( draftRead = await readPage( browser, st.draftUrl ?? draftUrl, w, draftItems, opts( 'draft' ) ) );
+		lines = st.mockCart ? draftRead.__eval ?? null : null;
+		const started_ = await early;
+		let live;
+		if ( started_ && ! again ) {
+			const { r, e } = await started_.read;
+			if ( e ) {
+				throw e;
+			}
+			live = r;
+		} else {
+			started_ && await started_.read;
+			live = await readPage( browser, atLive, w, liveList( draftRead ), opts( 'live' ) );
+		}
+		console.error( `read ${ REST === st.name ? '' : `${ st.name } ` }${ w }: ${ Math.round( ( Date.now() - t0 ) / 1000 ) }s` );
+		return { draft: draftRead, lines: lines?.length ?? 0, live };
+	};
+	const readState = async ( st ) => {
 		const stWidths = widths.filter( ( w ) => stateAt( cfg, st, w ) );
 		const reads = {};
-		// The widths of one state are read side by side: each is its own page pair, and a state's reads at five widths one after another were the longest part of a header with thirty expanders.
 		let broke = null;
-		await workerPool( stWidths, async ( w ) => {
-			try {
-			const t0 = Date.now();
-			// The draft's filled basket says what the clone's mocked one holds.
-			let lines = null;
-			const opts = ( side ) => ( { limitMs, label: `${ surface }, state ${ st.name }, ${ side }`, hover: hoverItemsAt( w ), focus: focusItems, active: activeItems, act: stateAct( { cfg, st, side } ), ...( withVisible ? { visible: { root: expanderRoots[ side ], known: st === states[ 0 ] ? null : readControls[ side ][ w ], keepPointer: /^hover-/.test( st.name ), noLooks: ! withHover } } : {} ), ...( 'live' === side && prime ? { prime } : {} ), ...( 'draft' === side && st.mockCart ? { evaluate: [ basketLinesInPage, null ] } : {} ), ...( 'live' === side && ( st.mockCart || mockBasket ) ? { mockCart: lines?.length ? lines : st.mockCart || mockBasket } : {} ) } );
-			let draftRead = await readPage( browser, draftUrl, w, draftItems, opts( 'draft' ) );
-			// A draft that drew none of the surface's elements was not ready: read once more before the state counts as showing nothing.
-			drewNothing( draftRead, draftItems ) && ( draftRead = await readPage( browser, draftUrl, w, draftItems, opts( 'draft' ) ) );
-// A twin is looked for on the live page by what the draft shows of it at this width (its words, else its tag and size).
-lines = st.mockCart ? draftRead.__eval ?? null : null;
-reads[ w ] = { draft: draftRead, lines: lines?.length ?? 0, live: await readPage( browser, st.live ? `${ base }${ st.live }` : liveUrl, w, [ ...liveItems, ...twinItems( targets, draftRead ) ], opts( 'live' ) ) };
-			if ( st === states[ 0 ] ) {
-				for ( const side of [ 'draft', 'live' ] ) {
-					readControls[ side ][ w ] = new Set( ( reads[ w ][ side ].__visible?.things || [] ).filter( ( t ) => t.looks ).map( lookKey ) );
+		await Promise.all( stWidths.map( async ( w ) => {
+			const first = st === states[ 0 ];
+			const work = first || ! firstRead[ w ] ? readWidth( st, w ) : firstRead[ w ].then( () => readWidth( st, w ) );
+			const done = work.then( ( read ) => {
+				reads[ w ] = read;
+				if ( first ) {
+					for ( const side of [ 'draft', 'live' ] ) {
+						readControls[ side ][ w ] = new Set( ( read[ side ].__visible?.things || [] ).filter( ( t ) => t.looks ).map( lookKey ) );
+					}
 				}
-			}
-			console.error( `read ${ REST === st.name ? '' : `${ st.name } ` }${ w }: ${ Math.round( ( Date.now() - t0 ) / 1000 ) }s` );
-			} catch ( e ) {
-				delete reads[ w ];
-				unanswered( st.name, w )( e );
-			}
-		}, { jobs: WIDTHS_AT_ONCE, failed: ( _, e ) => ( broke ||= e ) } );
+			} ).catch( ( e ) => {
+				try {
+					unanswered( st.name, w )( e );
+				} catch ( other ) {
+					broke ||= other;
+				}
+			} );
+			first && ( firstRead[ w ] = done );
+			await done;
+		} ) );
 		if ( broke ) {
 			throw broke;
 		}
+		return { st, stWidths, reads };
+	};
+	// Every state is started as soon as it is known; the results are taken in the states' own order, so the ledger is the same whichever ends first.
+	const running = [];
+	const start = () => {
+		while ( running.length < states.length ) {
+			running.push( readState( states[ running.length ] ).then( ( done ) => ( { done } ), ( failed ) => ( { failed } ) ) );
+		}
+	};
+	start();
+	for ( let i = 0; i < running.length; i++ ) {
+		const { done, failed } = await running[ i ];
+		if ( failed ) {
+			throw failed;
+		}
+		const { st, stWidths, reads } = done;
 		stateReads.push( { st, widths: stWidths.filter( ( w ) => reads[ w ] ), reads } );
 		// Opening an expander can reveal more of them (a drawer's level inside a level): each is a state of its own, `<parent>.<j>`, read where either side revealed it, down to the depth guard.
 		if ( withExpand && st.path ) {
-			const nested = Object.fromEntries( stWidths.map( ( w ) => [ w, { draft: revealed( reads[ w ].draft ), live: revealed( reads[ w ].live ), draftNames: revealedBy( reads[ w ].draft )?.freshNames, liveNames: revealedBy( reads[ w ].live )?.freshNames } ] ) );
+			const nested = Object.fromEntries( stWidths.map( ( w ) => [ w, { draft: revealed( reads[ w ]?.draft ), live: revealed( reads[ w ]?.live ), draftNames: revealedBy( reads[ w ]?.draft )?.freshNames, liveNames: revealedBy( reads[ w ]?.live )?.freshNames } ] ) );
 			const room = EXPANDER_MAX_STATES - states.filter( ( x ) => x.path ).length;
 			const kids = declaredStates( nestedStates( st, nested, expanderRoots ) ).filter( ( x ) => ! onlyStates || onlyStates.includes( x.name ) );
 			states.push( ...kids.slice( 0, Math.max( 0, room ) ) );
 			kids.length > room && notes.push( `expanders: ${ kids.length - Math.max( 0, room ) } nested levels below ${ st.name } were not opened (${ EXPANDER_MAX_STATES } expander states is the most one surface reads)` );
+			start();
 		}
 	}
 	// The surface's entrances as it paints in, on the first state at each width it is read at (lib/ledger-motion.mjs).
 	if ( withMotion ) {
-		for ( const w of stateReads[ 0 ].widths ) {
-			const side = ( s, url, sampled = cfg, overlay = isOverlay( cfg ) ) => withLimit( readEntrances( browser, url, w, { side: s, cfg: sampled, act: stateAct( { cfg, st: stateReads[ 0 ].st, side: s } ), overlay, ...( 'live' === s && prime ? { prime } : {} ) } ), limitMs, `${ url } at ${ w }px, ${ surface }, entrances` ).catch( ( e ) => ( { error: String( e.message || e ).split( '\n' )[ 0 ] } ) );
+		await Promise.all( stateReads[ 0 ].widths.map( async ( w ) => {
+			const side = ( s, url, sampled = cfg, overlay = isOverlay( cfg ) ) => slot( () => withLimit( readEntrances( browser, url, w, { side: s, cfg: sampled, act: stateAct( { cfg, st: stateReads[ 0 ].st, side: s } ), overlay, ...( 'live' === s && prime ? { prime } : {} ) } ), limitMs, `${ url } at ${ w }px, ${ surface }, entrances` ) ).catch( ( e ) => ( { error: String( e.message || e ).split( '\n' )[ 0 ] } ) );
 			const [ d, l ] = await Promise.all( [ side( 'draft', draftUrl ), side( 'live', liveUrl ) ] );
 			const account = compareMotion( d?.error ? null : d, l?.error ? null : l );
 			// A block the draft moves and the surface's own root does not hold may stand elsewhere on the clone's page (a root drawn wider on the draft than
@@ -361,7 +438,7 @@ reads[ w ] = { draft: draftRead, lines: lines?.length ?? 0, live: await readPage
 			const wider = ! isOverlay( cfg ) && holdsNotHeld( account ) ? await side( 'live', liveUrl, unrooted( cfg ), false ) : null;
 			motionReads[ w ] = { ...( wider && ! wider.error ? compareMotion( d, l, wider ) : account ), ...( d?.error || l?.error ? { error: `draft: ${ d?.error ?? 'ok' }; live: ${ l?.error ?? 'ok' }` } : {} ) };
 			console.error( `motion ${ w }: draft ${ motionReads[ w ].moved.draft } of ${ motionReads[ w ].draftBlocks } blocks move, live ${ motionReads[ w ].moved.live } of ${ motionReads[ w ].liveBlocks }, ${ motionReads[ w ].rows.length } differ` );
-		}
+		} ) );
 	}
 	// The exact width of each value step the sweep only bracketed (--bisect lo-hi,lo-hi: the 16 px intervals of the Fill run's breakpoints.json): on each side the layout
 	// signature of the first state is read at the middle of the interval, again and again, until the two widths are one pixel apart. The flip is the first width after
@@ -370,7 +447,7 @@ reads[ w ] = { draft: draftRead, lines: lines?.length ?? 0, live: await readPage
 	const ranges = ( flag( '--bisect' ) || '' ).split( ',' ).filter( Boolean ).map( ( r ) => r.split( '-' ).map( Number ) ).filter( ( [ lo, hi ] ) => hi - lo > 1 );
 	const own = targets.map( ( t, n ) => ( { t, n } ) ).filter( ( { t } ) => t.draftFinder && ! t.twin );
 	const sigOfRead = ( read ) => own.map( ( { n } ) => sigOf( read[ n ] ) ).join( ',' );
-	const sigRead = async ( side, w ) => sigOfRead( await readPage( browser, 'draft' === side ? draftUrl : liveUrl, w, 'draft' === side ? draftItems : liveItems, { limitMs, label: `${ surface }, bisect ${ side }`, act: stateAct( { cfg, st: first.st, side } ), ...( 'live' === side && prime ? { prime } : {} ) } ) );
+	const sigRead = async ( side, w ) => sigOfRead( await readPage( browser, 'draft' === side ? draftUrl : liveUrl, w, 'draft' === side ? draftItems : liveItems, { slot, limitMs, label: `${ surface }, bisect ${ side }`, act: stateAct( { cfg, st: first.st, side } ), ...( 'live' === side && prime ? { prime } : {} ) } ) );
 	for ( const [ lo0, hi0 ] of ranges ) {
 		const entry = { range: [ lo0, hi0 ] };
 		for ( const side of [ 'draft', 'live' ] ) {
@@ -494,7 +571,7 @@ function diffState( reads, stWidths ) {
 				const hd = draft[ key ]?.[ n ];
 				const hl = live[ key ]?.[ n ];
 				// A press is read with the pointer still over the element, so a look the hover row already names is not named again by the pressed row.
-				const rowsOf = hoverDiffs( hd, hl, ( p, a, b ) => sameValue( p, String( a ), String( b ), TOLERANCE.px ), mode );
+				const rowsOf = hoverDiffs( hd, hl, ( p, a, b ) => sameValue( p, String( a ), String( b ), TOLERANCE.px ), mode, { draftStates: 'hover' === mode && w < HOVER_FROM && defaultHovers.has( n ) } );
 				diffs.push( ...( 'active' === mode ? withoutHoverRepeats( diffs, rowsOf ) : rowsOf ) );
 				if ( hd?.why || hl?.why ) {
 					hoverFailed.push( `${ mode } ${ t.ref }${ t.slot ? ` ${ t.slot }` : '' } at ${ w }: ${ hd?.why || hl?.why }` );

@@ -7,7 +7,7 @@ import { PAINT_SRC } from '../../parity/lib/paint.mjs';
 import { readHover } from './ledger-hover.mjs';
 import { applyStateRoute } from './state-route.mjs';
 import { primeLive } from '../../parity/lib/prime.mjs';
-import { settleAnimations, settleAfter } from '../../parity/lib/devtools.mjs';
+import { settleAnimations, quietAfter } from '../../parity/lib/devtools.mjs';
 import { mockCartOn } from './ledger-cart.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { collectInPage, dimFitInPage, drawingInPage, drawnBoxes, unscrollInPage, viewPictureInPage } from './sweep-visible.mjs';
@@ -188,7 +188,7 @@ export function holdEndlessAnimations() {
 }
 
 // Opens `url` at `width` in a fresh context, scrolls through the page once so every entrance has run, returns to the top,
-// waits `settleMs`, and reads `items`. Returns readBatchInPage's result; with `hover` (lib/ledger-hover.mjs::readHover's
+// waits until the page is quiet (`settleMs` at most, parity/lib/devtools.mjs::quietAfter), and reads `items`. Returns readBatchInPage's result; with `hover` (lib/ledger-hover.mjs::readHover's
 // items, each naming a read item's n), the hover reads too, as `__hover`; `focus` and `active` the same for the keyboard focus and the held press (`__focus`, `__active`).
 // `mockCart` answers the cart read with that many items. `prime` (the walker's `live.prime`, parity/lib/prime.mjs::primeLive) is sent before the page loads, so a page that needs a
 // basket shows it. `act` (async (page) => ...) runs after the scroll and before the read: it puts the page in a state
@@ -199,11 +199,15 @@ export function holdEndlessAnimations() {
 // after it; without, everything shown inside `root`.
 // `limitMs` ends a read that does not answer (an UnreadError naming the address, the width and `label`); a page whose web fonts did not arrive is
 // opened again, since words drawn in a stand-in font have other widths and line heights.
+// `slot` (lib/page-slots.mjs) is taken for as long as the page is open, and `limitMs` counts from when it is held. `onBatch(read)` is told what
+// the items read as, before the looks, hover, focus and pressed reads; `hoverCache` ({ map, record }) is lib/ledger-hover.mjs::readHover's.
 export async function readPage( browser, url, width, items, options = {} ) {
-	const { height = 900, limitMs = READ_LIMIT_MS, label = '' } = options;
+	const { height = 900, limitMs = READ_LIMIT_MS, label = '', slot = ( work ) => work() } = options;
 	for ( let attempt = 1; ; attempt++ ) {
-		const ctx = await browser.newContext( { viewport: { width, height } } );
-		const out = await withLimit( readOpened( ctx, url, width, items, options ), limitMs, `${ url } at ${ width }px${ label ? `, ${ label }` : '' }`, () => ctx.close() );
+		const out = await slot( async () => {
+			const ctx = await browser.newContext( { viewport: { width, height } } );
+			return withLimit( readOpened( ctx, url, width, items, options ), limitMs, `${ url } at ${ width }px${ label ? `, ${ label }` : '' }`, () => ctx.close() );
+		} );
 		if ( ! out.__fonts ) {
 			return out;
 		}
@@ -213,7 +217,7 @@ export async function readPage( browser, url, width, items, options = {} ) {
 	}
 }
 
-async function readOpened( ctx, url, width, items, { settleMs = 1500, height = 900, hover = null, focus = null, active = null, prime = null, mockCart = 0, act = null, actSettleMs = 900, evaluate = null, visible = null, gotoMs = 90000 } ) {
+async function readOpened( ctx, url, width, items, { settleMs = 1500, height = 900, hover = null, focus = null, active = null, prime = null, mockCart = 0, act = null, actSettleMs = 900, evaluate = null, visible = null, gotoMs = 90000, onBatch = null, hoverCache = null } ) {
 		const page = await ctx.newPage();
 		if ( prime?.length ) {
 			await primeLive( page, prime, url );
@@ -230,7 +234,7 @@ async function readOpened( ctx, url, width, items, { settleMs = 1500, height = 9
 		} );
 		// A state-page draft's route travels as a `#@state/page=<route>` fragment (lib/state-route.mjs); a url without one is untouched.
 		await applyStateRoute( page );
-		await settleAfter( page, 800 );
+		await quietAfter( page, 800 );
 		await page.evaluate( async () => {
 			const step = Math.max( 300, Math.floor( innerHeight * 0.8 ) );
 			for ( let y = 0; y < document.documentElement.scrollHeight; y += step ) {
@@ -240,7 +244,7 @@ async function readOpened( ctx, url, width, items, { settleMs = 1500, height = 9
 			}
 			window.scrollTo( { top: 0, behavior: 'instant' } );
 		} );
-		await settleAfter( page, settleMs );
+		await quietAfter( page, settleMs );
 		// What is on screen before the state, for what it newly shows. A failure here or below is recorded, so the state is named not compared.
 		let before = null;
 		let visibleFailed = null;
@@ -260,7 +264,8 @@ async function readOpened( ctx, url, width, items, { settleMs = 1500, height = 9
 		fill && fill();
 		const acted = act ? await act( page ) : null;
 		if ( act ) {
-			await settleAnimations( page, { floor: actSettleMs, cap: 3000 } );
+			await quietAfter( page, actSettleMs );
+			await settleAnimations( page, { floor: 0, cap: 3000 } );
 		}
 		// A length in `ch` or `em` is the width of the font drawn: a read before a web font arrives gives another number than one after it.
 		const unfonted = ( await fontsMissing( page, 30000 ).catch( () => [] ) ) ?? [];
@@ -269,6 +274,7 @@ async function readOpened( ctx, url, width, items, { settleMs = 1500, height = 9
 		}
 		await page.evaluate( holdEndlessAnimations );
 		const out = await page.evaluate( readBatchInPage, [ items, collectPair.toString(), resolveFinder.toString(), PAINT_SRC, LOOK_PROPS, PSEUDO_PROPS ] );
+		onBatch?.( out );
 		if ( visible ) {
 			try {
 				const seen = await page.evaluate( collectInPage, { mode: act ? 'fresh' : 'surface', root: visible.root ?? null, pxTol: PX_TOL } );
@@ -290,21 +296,27 @@ async function readOpened( ctx, url, width, items, { settleMs = 1500, height = 9
 					}
 					await page.evaluate( unscrollInPage );
 				}
-				await pointerLooks( page, seen.things, width, visible.known, visible.keepPointer, visible.noLooks );
+				seen.ease = await pointerLooks( page, seen.things, visible.known, visible.keepPointer, visible.noLooks );
 				out.__visible = visibleFailed ? { error: visibleFailed, things: seen.things } : { ...seen, dim };
 			} catch ( e ) {
 				out.__visible = { error: failed( e ) };
 			}
 		}
+		// A side that draws its panel anew on opening has new elements, so the items are stamped again.
+		const reopen = act && ( async () => {
+			await act( page );
+			await quietAfter( page, actSettleMs );
+			await page.evaluate( readBatchInPage, [ items, collectPair.toString(), resolveFinder.toString(), PAINT_SRC, LOOK_PROPS, PSEUDO_PROPS ] );
+		} );
 		if ( hover?.length ) {
-			out.__hover = await readHover( page, hover );
+			out.__hover = await readHover( page, hover, { reopen, cache: hoverCache?.map, record: hoverCache?.record } );
 		}
 		// The keyboard focus and the pressed reads (lib/ledger-hover.mjs::ELEMENT_STATES), after the hover reads, each from the page as it stands.
 		if ( focus?.length ) {
-			out.__focus = await readHover( page, focus, { mode: 'focus' } );
+			out.__focus = await readHover( page, focus, { mode: 'focus', reopen, cache: hoverCache?.map, record: hoverCache?.record } );
 		}
 		if ( active?.length ) {
-			out.__active = await readHover( page, active, { mode: 'active' } );
+			out.__active = await readHover( page, active, { mode: 'active', reopen, cache: hoverCache?.map, record: hoverCache?.record } );
 		}
 		if ( acted ) {
 			out.__act = acted;

@@ -2,7 +2,7 @@
 // Runs tools/clone-ledger.mjs over every surface of a client, several at a time, and prints the wall-clock time.
 //   node scripts/computed-route/tools/ledger-run-all.mjs <client> --site <scratch copy | url> --records <build dir> --out <run dir>
 //        [--parallel n] [--only a,b] [--config <ledger-run.json>] [--draft-url <url>] [--prime-site <scratch copy address>]
-//        [--widths 375,768,...] [--states a,b] [--focus-active] [--expand] [--scrolled] [--motion] [--cart] [--visible] [--bisect lo-hi,lo-hi] [--no-hover]
+//        [--pages n] [--widths 375,768,...] [--states a,b] [--focus-active] [--expand] [--scrolled] [--motion] [--cart] [--visible] [--bisect lo-hi,lo-hi] [--no-hover]
 // The last line's flags go to every surface's clone-ledger.mjs as they are (the widths and states it reads, the element states, the expanders opened,
 // the scrolled page, the entrances sampled); tools/sweep-matrix.mjs is the caller that sets them all.
 // Surfaces: one per folder of <records>/qa/fill. Writes <run dir>/<surface>/ledger.json (what ledger-compare.mjs and
@@ -16,18 +16,21 @@
 // deletes it after (lib/order-address.mjs); without it that surface fails, never read at an order that no longer exists.
 // --mock-basket <n>: the live side's basket read is answered in the browser with n items (lib/ledger-cart.mjs), so a surface that needs a basket is read with items and
 // nothing is written to the site (no priming).
-// --parallel n: surfaces at once (default: lib/worker-pool.mjs::siteCeiling, every logical processor the memory holds on a local scratch copy and three on a hosted
-// site, which refuses bursts of automated loads). Exit 0 when every surface ran, 1 when one failed (its log is named).
+// --parallel n: surfaces at once, each a browser of its own (default SURFACES_AT_ONCE, one on a hosted site, which refuses bursts of automated loads).
+// --pages n: pages open at once across all of them (lib/page-slots.mjs; default what the machine's free memory holds, on a hosted site HOSTED_PAGES). Exit 0 when every surface ran, 1 when one failed (its log is named).
 import fs from 'fs';
 import path from 'path';
 import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
-import { siteCeiling } from '../lib/worker-pool.mjs';
+import { pageCeiling, SLOT_DIR_VAR } from '../lib/page-slots.mjs';
 import { isOrderSurface } from '../lib/order-address.mjs';
 import { deleteTestOrdersPhp, testOrderPhp } from '../lib/site-build-apply.mjs';
 import { wpEvalRunner } from '../lib/calibration-refs.mjs';
 import { SCRATCH_NAME, readTargets, targetOf } from '../lib/site-targets.mjs';
 
+// Surfaces read at once: each holds a browser of its own, so few; the pages they read side by side are shared out between them.
+const SURFACES_AT_ONCE = 3;
+const HOSTED_PAGES = 3;
 // A surface's read that says nothing for this long is stopped (every page read has its own shorter limit, so this ends only a hang outside one).
 const SILENT_LIMIT_MS = Number( process.env.SGS_LEDGER_SILENT_S || 1500 ) * 1000;
 
@@ -51,6 +54,9 @@ fs.mkdirSync( out, { recursive: true } );
 
 // The clone-ledger flags passed on as given.
 const VALUE_FLAGS = [ '--widths', '--states', '--bisect', '--mock-basket' ];
+const local = /^local-|\/\/(?:localhost|127\.0\.0\.1)[:/]/.test( `${ site }/` );
+const pages = Number( flag( '--pages' ) ) || ( local ? pageCeiling() : HOSTED_PAGES );
+const slotDir = process.env[ SLOT_DIR_VAR ] || path.join( out, '.slots' );
 const PASS = [ ...VALUE_FLAGS, '--focus-active', '--expand', '--scrolled', '--motion', '--cart', '--visible', '--no-hover' ];
 const flagsFor = ( s ) => {
 	const c = config.surfaces?.[ s ] ?? {};
@@ -78,7 +84,7 @@ const orderUrl = order?.url ? new URL( `${ new URL( order.url ).pathname }${ new
 const run = ( s ) => orderSurfaces.includes( s ) && ! orderUrl ? Promise.resolve( noOrder( s ) ) : new Promise( ( resolve ) => {
 	const t0 = Date.now();
 	const log = fs.createWriteStream( path.join( out, `${ s }.log` ) );
-	const p = spawn( process.execPath, [ path.join( HERE, 'clone-ledger.mjs' ), client, '--surface', s, '--site', site, '--records', records, ...( orderSurfaces.includes( s ) ? [ '--live-url', orderUrl ] : [] ), ...flagsFor( s ), '--out', path.join( out, s ) ], { stdio: [ 'ignore', 'pipe', 'pipe' ] } );
+	const p = spawn( process.execPath, [ path.join( HERE, 'clone-ledger.mjs' ), client, '--surface', s, '--site', site, '--records', records, ...( orderSurfaces.includes( s ) ? [ '--live-url', orderUrl ] : [] ), ...flagsFor( s ), '--pages', String( pages ), '--out', path.join( out, s ) ], { stdio: [ 'ignore', 'pipe', 'pipe' ], env: { ...process.env, [ SLOT_DIR_VAR ]: slotDir } } );
 	p.stdout.pipe( log, { end: false } );
 	p.stderr.pipe( log, { end: false } );
 	let silent;
@@ -108,7 +114,7 @@ const started = Date.now();
 const queue = [ ...surfaces ];
 const done = [];
 try {
-	await Promise.all( Array.from( { length: Number( flag( '--parallel', siteCeiling( site ) ) ) }, async () => {
+	await Promise.all( Array.from( { length: Number( flag( '--parallel', local ? SURFACES_AT_ONCE : 1 ) ) }, async () => {
 		while ( queue.length ) {
 			done.push( await run( queue.shift() ) );
 		}

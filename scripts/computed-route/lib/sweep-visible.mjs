@@ -1,3 +1,4 @@
+import { HOVER_FROM } from './sweep-pointer.mjs';
 import fs from 'fs';
 // What a visitor sees of a surface, compared draft against clone (tools/clone-ledger.mjs --visible, run by tools/sweep-matrix.mjs). The ledger's
 // targets are the elements the route knows; this reads the page instead: every element that paints, holds words, a picture or a control and is shown.
@@ -680,7 +681,7 @@ export async function drawingInPage( [ shot, at ] ) {
 }
 
 // The differences of one paired facet: [ { prop, draft, live } ].
-export function facetDiffs( d, l, { strictLines = false } = {} ) {
+export function facetDiffs( d, l, { strictLines = false, narrow = false, ease = null } = {} ) {
 	const rows = [];
 	const add = ( prop, a, b ) => rows.push( { prop, draft: a, live: b } );
 	const [ place, size ] = OFF[ d.type ];
@@ -748,7 +749,7 @@ export function facetDiffs( d, l, { strictLines = false } = {} ) {
 		add( 'line style', d.style, l.style );
 	}
 	if ( 'control' === d.type && d.looks && l.looks ) {
-		rows.push( ...lookDiffs( d.looks, l.looks ) );
+		rows.push( ...lookDiffs( d.looks, l.looks, { narrow, ease } ) );
 	}
 	return rows;
 }
@@ -768,24 +769,27 @@ function samePose( look, v, w ) {
 	return sameValue( look.endsWith( 'color' ) ? 'color' : look, v, w, /px$/.test( String( v ) ) ? PX_TOL_LOOK : BOX_TOL );
 }
 
-// Whether the clone times a change otherwise than the draft. A hover or press change of paint, shadow or movement the draft
-// does not time ('untimed') takes the site's normal ease (Bean): any ease the clone gives it stands, and only a clone that
-// changes it at once differs. A stated 0s ('at once'), a focus look and a look no ease can carry are compared as written.
+// Whether the clone times a change otherwise than the draft. A hover or press change the draft does not time ('untimed') takes the
+// site's normal ease, `ease` (Bean: transition.fast): that ease on the clone is a match and any other timing is not. A clone that changes
+// such a look at once differs where an ease could carry it (paint, shadow, movement), and matches where none could. Where the clone's page
+// states no ease, any ease stands. A stated 0s ('at once') and a focus look are compared as written.
 const EASED = /^(?:color|background-color|border-.*color|box-shadow|fill|stroke|opacity|filter|transform|ground movement)$/;
-function timedOtherwise( draft, live, mode, look ) {
+function timedOtherwise( draft, live, mode, look, ease ) {
 	const atOnce = ( t ) => ( 'untimed' === t ? 'at once' : t );
 	const stated = draft.filter( ( t ) => 'untimed' !== t );
-	if ( ! stated.length && 'focus' !== mode && EASED.test( look ) ) {
-		return live.some( ( t ) => 'at once' === atOnce( t ) );
+	if ( ! stated.length && 'focus' !== mode ) {
+		const stands = ( t ) => ( 'at once' === atOnce( t ) ? ! EASED.test( look ) : ! ease || t === ease );
+		return ! live.every( stands );
 	}
 	return [ ...new Set( draft.map( atOnce ) ) ].sort().join() !== [ ...new Set( live.map( atOnce ) ) ].sort().join();
 }
 
 // The differences of two controls' hover, focus and pressed looks: [ { prop: '<mode> <look>', draft, live } ]. A look one side changes and the other does
-// not, a change to another value, or one timed otherwise.
-export function lookDiffs( d, l ) {
+// not, a change to another value, or one timed otherwise. `narrow` (below HOVER_FROM): a hover is compared only where the draft states one.
+export function lookDiffs( d, l, { narrow = false, ease = null } = {} ) {
 	const rows = [];
-	for ( const mode of [ 'hover', 'focus', 'active' ] ) {
+	const modes = narrow && ! Object.keys( d.hover ?? {} ).length ? [ 'focus', 'active' ] : [ 'hover', 'focus', 'active' ];
+	for ( const mode of modes ) {
 		for ( const look of new Set( [ ...Object.keys( d[ mode ] ?? {} ), ...Object.keys( l[ mode ] ?? {} ) ] ) ) {
 			const [ a, b ] = [ d[ mode ]?.[ look ], l[ mode ]?.[ look ] ];
 			const prop = `${ mode } ${ look }`;
@@ -795,8 +799,10 @@ export function lookDiffs( d, l ) {
 			const say = ( x, only ) => ( ! x ? 'no change' : only.length ? only.join( ' | ' ) : 'the same' );
 			if ( ! a || ! b || onlyDraft.length || onlyLive.length ) {
 				rows.push( { prop, draft: say( a, onlyDraft ), live: say( b, onlyLive ) } );
-			} else if ( timedOtherwise( a.timed, b.timed, mode, look ) ) {
-				rows.push( { prop: `${ prop } timing`, draft: a.timed.join( ' | ' ), live: b.timed.join( ' | ' ) } );
+			} else if ( timedOtherwise( a.timed, b.timed, mode, look, ease ) ) {
+				const unstated = 'focus' !== mode && a.timed.every( ( t ) => 'untimed' === t );
+				const said = ( timed ) => timed.map( ( t ) => ( 'untimed' === t ? 'at once' : t ) ).join( ' | ' );
+				rows.push( { prop: `${ prop } timing`, draft: unstated ? `not stated, so the site's ease${ ease ? ` (${ ease })` : '' }` : a.timed.join( ' | ' ), live: said( b.timed ) } );
 			}
 		}
 	}
@@ -841,7 +847,7 @@ const COUNTED_RULES = new Set( [ RULE_PLACEHOLDER, RULE_CREDIT, RULE_SPLIT_TOGGL
 
 // The differences of one state at one width. `draft` and `live` are collectInPage results ({ things, viewport }), `dim` { draft, live } dimFitInPage's,
 // `mock` true in a state whose clone basket is mocked. Rows: { type, what: 'missing' | 'extra' | 'differs', label, prop?, draft, live, box, technical? }.
-export function compareVisible( draft, live, { dim = null, mock = false, strictLines = false } = {} ) {
+export function compareVisible( draft, live, { dim = null, mock = false, strictLines = false, narrow = false, ease = null } = {} ) {
 	// `looked`: where the clone's controls stand whose looks were read on both sides, for the property rows of their parts.
 	const compared = ( more ) => echoes( { draft: df.length, live: lf.length, compared: pairs.length, looked: pairs.filter( ( [ d, l ] ) => 'control' === d.type && d.looks && l.looks ).map( ( [ , l ] ) => l.box ), ...more, rows: [ ...rows, ...( more.rows || [] ) ] } );
 	const [ df, lf ] = [ facetsOf( draft ), facetsOf( live ) ];
@@ -872,7 +878,7 @@ export function compareVisible( draft, live, { dim = null, mock = false, strictL
 		}
 	}
 	for ( const [ d, l ] of pairs ) {
-		for ( const r of facetDiffs( d, l, { strictLines } ) ) {
+		for ( const r of facetDiffs( d, l, { strictLines, narrow, ease } ) ) {
 			// The focus ring may be drawn as a spread shadow round the control where the draft draws none.
 			const ringShadow = 'focus box-shadow' === r.prop && 'no change' === r.draft && /^rgba?\([^)]*\) 0px 0px 0px \d+px$/.test( r.live );
 			const technical = /^focus outline/.test( r.prop ) || ringShadow ? RULE_FOCUS_RING : underPhoto( d, df ) && underPhoto( l, lf ) ? RULE_UNDER_PHOTO : 'control' === d.type && ! /^(?:hover|focus|active) /.test( r.prop ) ? RULE_TAP_AREA : mock && 'words' === d.type && /^item \d+$|^£[\d.]+$/i.test( l.text ) ? RULE_MOCK_BASKET : null;
@@ -996,7 +1002,7 @@ export function visibleState( reads, widths, { mock = false, lines = false } = {
 			return [ w, { error: 'the draft\'s basket lines could not be read, so the clone\'s basket does not hold them', uncompared: d.things.length } ];
 		}
 		const lookError = [ d, l ].flatMap( ( v ) => v.things ).find( ( t ) => t.lookError )?.lookError;
-			return [ w, { unhovered, ...( lookError ? { lookError } : {} ), ...compareVisible( d, l, { dim: { draft: d.dim, live: l.dim }, mock: mock && ! lines } ), things: { draft: d.things.length, live: l.things.length }, loose: { draft: loose( d ), live: loose( l ) }, outside: { draft: beyond( d ), live: beyond( l ) } } ];
+			return [ w, { unhovered, ...( lookError ? { lookError } : {} ), ...compareVisible( d, l, { dim: { draft: d.dim, live: l.dim }, mock: mock && ! lines, narrow: Number( w ) < HOVER_FROM, ease: l.ease } ), things: { draft: d.things.length, live: l.things.length }, loose: { draft: loose( d ), live: loose( l ) }, outside: { draft: beyond( d ), live: beyond( l ) } } ];
 	} ) );
 }
 

@@ -1,0 +1,18 @@
+[
+	{"file": "lib/leftovers-visible.mjs", "find": "parent: pseudo ? i : els.indexOf( el.parentElement )", "replace": "parent: els.indexOf( el.parentElement )", "why": "a pseudo element's inherited colour is read as a second change"},
+	{"file": "lib/leftovers-visible.mjs", "find": "const from = followsInk( key, p ) ? inkOwner( key ) : key;", "replace": "const from = key;", "why": "a currentColor paint is timed apart from its colour"},
+	{"file": "lib/leftovers-visible.mjs", "find": "|| resized( key ) ) ) && carried.push( timing );", "replace": ") ) && carried.push( timing );", "why": "a layer following a box's new size is a change at once"},
+	{"file": "lib/sweep-visible.mjs", "find": "return ! live.every( stands );", "replace": "return live.some( ( t ) => 'at once' === atOnce( t ) );", "why": "any ease stands for an untimed draft hover"},
+	{"file": "lib/sweep-visible.mjs", "find": "const modes = narrow && ! Object.keys( d.hover ?? {} ).length ?", "replace": "const modes = false ?", "why": "a phone hover the draft states none for is listed"},
+	{"file": "lib/ledger-hover.mjs", "find": "( ! draftStates && ! same( p, lR, lH ) )", "replace": "! same( p, lR, lH )", "why": "a phone hover the draft states none for is a ledger row"},
+	{"file": "lib/sweep-pointer.mjs", "find": "const modes = [ 'hover', 'focus', 'active' ];", "replace": "const modes = page.viewportSize().width >= HOVER_FROM ? [ 'hover', 'focus', 'active' ] : [ 'focus', 'active' ];", "why": "no hover is read below the pointer widths"},
+	{"file": "lib/ledger-hover.mjs", "find": "if ( earlier && earlier.sig === r.sig ) {", "replace": "if ( earlier ) {", "why": "a changed element takes the first read's answer"},
+	{"file": "lib/ledger-hover.mjs", "find": "if ( record && cache ) {", "replace": "if ( cache ) {", "why": "a later state overwrites the first read's answers"},
+	{"file": "lib/ledger-states.mjs", "find": "...( d.draftUrl ? { draftUrl: d.draftUrl } : {} ), ", "replace": "", "why": "the current-page state loses its draft address"},
+	{"file": "lib/page-slots.mjs", "find": "while ( held >= size ) {", "replace": "while ( false ) {", "why": "the cap is not held"},
+	{"file": "lib/page-slots.mjs", "find": "owner && ! alive( owner ) && fs.rmSync", "replace": "false && fs.rmSync", "why": "a dead process keeps its slot"},
+	{"file": "../parity/lib/devtools.mjs", "find": "if ( now - last >= quiet || now >= end ) {", "replace": "if ( now - last >= quiet ) {", "why": "a page that never stops changing is waited on past the ceiling"},
+	{"file": "lib/ledger-hover.mjs", "find": "await loc.waitFor( { state: 'visible', timeout: HOVER_GONE_MS } );", "replace": "", "why": "an element that left with a closed panel is waited for the whole hang guard"},
+	{"file": "lib/ledger-hover.mjs", "find": "await reopen();\n\t\t\t\treopened = true;", "replace": "reopened = true;", "why": "the items that left with a closed panel are not read"},
+	{"file": "lib/ledger-hover.mjs", "find": "await quietAfter( page, HOVER_LEFT_MS, { quiet: HOVER_LEFT_QUIET_MS } );", "replace": "", "why": "a panel that closes a moment later is left closed for the next read"}
+]

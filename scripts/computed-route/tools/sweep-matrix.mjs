@@ -4,7 +4,7 @@
 // matrix: surface x state x width cells with their difference counts, the breakpoint list with SGS alignment and how the route handled each, the motion
 // rows, the vocabulary states, and every cell that is neither read nor marked not applicable.
 //   node scripts/computed-route/tools/sweep-matrix.mjs <client> --site <scratch copy | url> --records <build dir> --out <dir>
-//        [--surfaces a,b,c | --group header] [--widths 375,768,1024,1440,1920] [--parallel n] [--reuse] [--check] [--no-run]
+//        [--surfaces a,b,c | --group header] [--widths 375,768,1024,1440,1920] [--parallel n] [--pages n] [--reuse] [--check] [--no-run]
 // A group is named by --surfaces, or by --group header (the surfaces whose saved tree is a site header, a nav drawer or a mega menu: surfaces.json `tree`).
 // The comparison engine is tools/clone-ledger.mjs, looped by tools/ledger-run-all.mjs, which this runs twice: once at the fixed widths (and 1 px either
 // side of every draft flip) in every state (rest or open, the walker's states, the surface's expanders opened, scrolled, hover, focus, active, the entrances
@@ -15,6 +15,7 @@
 // (lib/sweep-verdict.mjs), 2 usage.
 // Reads only: the site is viewed, never written (the ledger's own rule).
 import fs from 'fs';
+import { SLOT_DIR_VAR } from '../lib/page-slots.mjs';
 import path from 'path';
 import { spawn, execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
@@ -81,7 +82,7 @@ if ( ! surfaces.length ) {
 // The latest commit to the code that builds a page (the route's lib and data, less the reading tools of the ledger and the sweep, which change what is measured and never what is built).
 const codeStamp = () => {
 	try {
-		const [ commit, at ] = execFileSync( 'git', [ 'log', '-1', '--format=%H %ct', '--', '.', ':(exclude)lib/ledger-*', ':(exclude)lib/sweep-*', ':(exclude)tools', ':(exclude)tests', ':(exclude)README.md' ], { cwd: path.join( HERE, '..' ), encoding: 'utf8' } ).trim().split( ' ' );
+		const [ commit, at ] = execFileSync( 'git', [ 'log', '-1', '--format=%H %ct', '--', '.', ':(exclude)lib/ledger-*', ':(exclude)lib/sweep-*', ':(exclude)lib/act-*', ':(exclude)lib/page-slots.mjs', ':(exclude)tools', ':(exclude)tests', ':(exclude)README.md' ], { cwd: path.join( HERE, '..' ), encoding: 'utf8' } ).trim().split( ' ' );
 		return commit ? { commit, at: Number( at ) * 1000 } : null;
 	} catch {
 		return null;
@@ -141,7 +142,7 @@ const flipWidths = flipReadWidths( breakpoints ).filter( ( w ) => ! baseWidths.i
 // The ledger runs.
 const runOnce = ( dir, args, only ) => new Promise( ( resolve ) => {
 	fs.mkdirSync( dir, { recursive: true } );
-	const p = spawn( process.execPath, [ path.join( HERE, 'ledger-run-all.mjs' ), client, '--site', site, '--records', records, '--out', dir, '--only', only.join( ',' ), ...( flag( '--parallel' ) ? [ '--parallel', flag( '--parallel' ) ] : [ '--parallel', '4' ] ), ...args ], { stdio: [ 'ignore', 'pipe', 'pipe' ] } );
+	const p = spawn( process.execPath, [ path.join( HERE, 'ledger-run-all.mjs' ), client, '--site', site, '--records', records, '--out', dir, '--only', only.join( ',' ), ...( flag( '--parallel' ) ? [ '--parallel', flag( '--parallel' ) ] : [ '--parallel', '2' ] ), ...( flag( '--pages' ) ? [ '--pages', flag( '--pages' ) ] : [] ), ...args ], { stdio: [ 'ignore', 'pipe', 'pipe' ], env: { ...process.env, [ SLOT_DIR_VAR ]: slotDir } } );
 	let log = '';
 	p.stdout.on( 'data', ( d ) => ( log += d ) );
 	p.stderr.on( 'data', ( d ) => ( log += d ) );
@@ -162,6 +163,9 @@ const runAll = async ( dir, args, these ) => {
 // A surface that needs a basket is read with the basket answered in the browser (--mock-basket), never primed: the sweep writes nothing to a site.
 const basketArgs = [ '--mock-basket', flag( '--mock-basket' ) || '2' ];
 const mainDir = path.join( out, 'ledger' );
+// The pages the ledger runs hold open at once, shared between all their processes (lib/page-slots.mjs, --pages).
+const slotDir = path.join( out, '.slots' );
+fs.rmSync( slotDir, { recursive: true, force: true } );
 const flipDir = path.join( out, 'flips' );
 // A drawer copy of a panel (surfaces.json `versionOf`) draws nothing until the drawer's level is opened, which the drawer's own read opens and compares:
 // each opened state is read once for the group. One no drawer of the group holds is read on its own.

@@ -121,8 +121,8 @@
 	},
 	{
 		"file": "lib/ledger-hover.mjs",
-		"find": "shown: el.getClientRects().length > 0 };",
-		"replace": "shown: true };",
+		"find": "const shown = el.getClientRects().length > 0;",
+		"replace": "const shown = true;",
 		"why": "a hidden element reads as hidden"
 	},
 	{

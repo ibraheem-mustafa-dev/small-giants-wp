@@ -7,6 +7,6 @@
 	{"file": "lib/fill-state-motion.mjs", "find": "source = look.source ?? source;", "replace": "source = null;", "why": "the motion record loses the group source"},
 	{"file": "lib/fill-state-reach.mjs", "find": "if ( look.source ) {", "replace": "if ( false ) {", "why": "the element's own settings take an ancestor's hover"},
 	{"file": "lib/fill-state-motion.mjs", "find": "( r.properties || [] ).filter( valued ).map(", "replace": "( r.properties || [] ).map(", "why": "a transition with no hovered value hides the card hover's move"},
-	{"file": "lib/leftovers-visible.mjs", "find": "! duration && ( ! stated.has( key ) ||", "replace": "false && ( ! stated.has( key ) ||", "why": "the sweep reads an untimed change as a stated 0s"},
-	{"file": "lib/sweep-visible.mjs", "find": "return live.some( ( t ) => 'at once' === atOnce( t ) );", "replace": "return true;", "why": "a clone easing an untimed change is listed"}
+	{"file": "lib/leftovers-visible.mjs", "find": "! duration && ( ! stated.has( from ) ||", "replace": "false && ( ! stated.has( from ) ||", "why": "the sweep reads an untimed change as a stated 0s"},
+	{"file": "lib/sweep-visible.mjs", "find": "return ! live.every( stands );", "replace": "return true;", "why": "a clone easing an untimed change is listed"}
 ]

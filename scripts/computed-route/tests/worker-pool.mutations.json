@@ -97,8 +97,8 @@
 	},
 	{
 		"file": "tools/ledger-run-all.mjs",
-		"find": "flag( '--parallel', siteCeiling( site ) )",
-		"replace": "flag( '--parallel', 4 )",
+		"find": "( local ? pageCeiling() : HOSTED_PAGES )",
+		"replace": "4",
 		"why": "the ledger run is back on four"
 	}
 ]

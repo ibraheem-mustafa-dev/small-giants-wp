@@ -97,6 +97,46 @@ export async function settleAfter( page, floorMs, { cap = 5000 } = {} ) {
 	return { settled, waited: Date.now() - start };
 }
 
+// In-page: resolves true once the page has not changed for `quiet` ms (no element, attribute or text change, no new network resource, no
+// picture still loading), or false after `ceiling` ms. A page that never stops changing (a marquee a script moves) takes the whole ceiling.
+export function quietInPage( [ quiet, ceiling ] ) {
+	return new Promise( ( done ) => {
+		const end = performance.now() + ceiling;
+		let last = performance.now();
+		let loaded = performance.getEntriesByType( 'resource' ).length;
+		const watch = new MutationObserver( () => ( last = performance.now() ) );
+		watch.observe( document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true } );
+		const look = () => {
+			const now = performance.now();
+			const count = performance.getEntriesByType( 'resource' ).length;
+			if ( count !== loaded || [ ...document.images ].some( ( i ) => ! i.complete && 'lazy' !== i.loading ) ) {
+				loaded = count;
+				last = now;
+			}
+			if ( now - last >= quiet || now >= end ) {
+				watch.disconnect();
+				done( now < end );
+				return;
+			}
+			setTimeout( look, 50 );
+		};
+		setTimeout( look, 50 );
+	} );
+}
+
+// The quiet window a read waits for after an action.
+export const QUIET_MS = 350;
+
+// What to call instead of a fixed wait of `ceiling` ms: returns as soon as the page has been quiet for `quiet` ms and no finite animation
+// the action set off is still running, never waiting longer than the fixed wait it replaces plus that motion (settleAfter).
+export async function quietAfter( page, ceiling, { quiet = QUIET_MS } = {} ) {
+	let timer;
+	const guard = new Promise( ( resolve ) => ( timer = setTimeout( resolve, ( 2 * ceiling ) + 1500 ) ) );
+	await Promise.race( [ page.evaluate( quietInPage, [ Math.min( quiet, ceiling ), ceiling ] ).catch( () => pageDwell( page, ceiling ) ), guard ] );
+	clearTimeout( timer );
+	return settleAfter( page, 0 );
+}
+
 // Waits `floor` ms (scripts that start an animation late), then takes every CSS transition to its end (endTransitions),
 // those an ended one sets off included, and waits until no finite animation is left, up to `cap` ms: a read sees the page's
 // end state without a transition being played out. Returns { settled, waited, pending }.

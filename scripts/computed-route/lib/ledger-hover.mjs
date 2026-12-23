@@ -11,7 +11,7 @@
 // Page views only: the mouse moves, nothing is clicked, typed or written.
 import { covered } from './ledger-paint.mjs';
 import { paintedProps } from './css-families.mjs';
-import { settleAfter } from '../../parity/lib/devtools.mjs';
+import { quietAfter, settleAfter } from '../../parity/lib/devtools.mjs';
 import { FOCUS_PROPS, ACTIVE_PROPS } from '../../parity/lib/collect.mjs';
 
 // The element states the ledger puts an element in (the vocabulary's pointer-keyboard and press families, lib/state-vocab.mjs):
@@ -122,7 +122,7 @@ export function hoverLookInPage( [ items, withRules, stateSelectors = [ ':hover'
 					} catch {}
 				}
 				if ( r.selectorText && stateSelectors.some( ( q ) => r.selectorText.includes( q ) ) ) {
-					r.selectorText.split( ',' ).filter( ( s ) => stateSelectors.some( ( q ) => s.includes( q ) ) ).forEach( ( s ) => hoverSels.push( stateSelectors.reduce( ( t, q ) => t.split( q ).join( '' ), s ).replace( /::?(before|after)\b/g, '' ).trim() || '*' ) );
+					r.selectorText.split( ',' ).filter( ( s ) => stateSelectors.some( ( q ) => s.includes( q ) ) ).forEach( ( s ) => hoverSels.push( [ stateSelectors.reduce( ( t, q ) => t.split( q ).join( '' ), s ).replace( /::?(before|after)\b/g, '' ).trim() || '*', s.trim() ] ) );
 				}
 			}
 		};
@@ -133,6 +133,16 @@ export function hoverLookInPage( [ items, withRules, stateSelectors = [ ':hover'
 		}
 	}
 	const out = {};
+	// The layers that lie over most of the view (an open drawer or panel and its backdrop): under one, a control below the fold, whose own reach cannot be
+	// asked where it stands, may be out of reach.
+	const layers = ! withRules ? '' : [ ...document.querySelectorAll( 'body *' ) ].filter( ( e ) => {
+		const c = getComputedStyle( e );
+		if ( ( 'fixed' !== c.position && 'absolute' !== c.position ) || 'hidden' === c.visibility || 'none' === c.pointerEvents ) {
+			return false;
+		}
+		const b = e.getBoundingClientRect();
+		return Math.max( 0, Math.min( b.right, innerWidth ) - Math.max( b.left, 0 ) ) * Math.max( 0, Math.min( b.bottom, innerHeight ) - Math.max( b.top, 0 ) ) >= innerWidth * innerHeight / 2;
+	} ).map( ( e ) => `${ e.tagName }.${ e.getAttribute( 'class' ) ?? '' }` ).join( '|' );
 	for ( const it of items ) {
 		const own = document.querySelector( `[data-ledger-n~="${ it.n }"]` );
 		if ( ! own ) {
@@ -152,14 +162,24 @@ export function hoverLookInPage( [ items, withRules, stateSelectors = [ ':hover'
 			const pcs = getComputedStyle( el, ps );
 			list.forEach( ( p ) => ( look[ `${ ps } ${ p }` ] = pcs.getPropertyValue( p ).trim() ) );
 		}
-		const ruled = withRules ? hoverSels.some( ( s ) => {
+		const reaching = withRules ? hoverSels.filter( ( [ s ] ) => {
 			try {
 				return el.matches( s ) || ( ! it.self && !! el.closest( s ) );
 			} catch {
 				return false;
 			}
 		} ) : null;
-		out[ it.n ] = { found: true, look, ruled, shown: el.getClientRects().length > 0 };
+		const shown = el.getClientRects().length > 0;
+		let seen = null;
+		if ( withRules && shown ) {
+			// What lies on top at the element's middle where it stands in the view, and whether that is the element.
+			const b = el.getBoundingClientRect();
+			const top = document.elementFromPoint( b.left + ( b.width / 2 ), b.top + ( b.height / 2 ) );
+			seen = top ? el === top || el.contains( top ) : 'off';
+		}
+		// Two reads with one signature answer alike: the same rest look, the same state rules reaching the element, the same reach.
+		const sig = withRules ? JSON.stringify( [ look, shown, seen, 'off' === seen ? layers : '', reaching.map( ( r ) => r[ 1 ] ) ] ) : undefined;
+		out[ it.n ] = { found: true, look, ruled: withRules ? reaching.length > 0 : null, shown, ...( sig ? { sig } : {} ) };
 	}
 	return out;
 }
@@ -169,6 +189,12 @@ export const HOVER_RETRY_MS = 150;
 // How long the browser may take to scroll to an element and move the mouse onto it before the hover is given up as failed. A
 // hang guard: a browser starved by other builds took over the 1 to 1.5 s this used to allow, and the hover came back unread.
 export const HOVER_ACTION_MS = 8000;
+// How long an element no longer drawn is waited for. A panel the pointer held open closes when the pointer moves to the next item: what
+// it took with it cannot be hovered, and waiting longer does not bring it back.
+export const HOVER_GONE_MS = 750;
+// How long the page is left still, and at most how long it is waited for, before a panel the pointer left is judged still open.
+export const HOVER_LEFT_QUIET_MS = 500;
+export const HOVER_LEFT_MS = 1500;
 
 // Reads each item at rest and under the mouse on an open page whose elements lib/ledger-page.mjs::readBatchInPage stamped.
 // Returns { [n]: { rest, hover?, why? } } for every item found (`rest` and `hover` keyed by property, a pseudo layer's as
@@ -176,7 +202,12 @@ export const HOVER_ACTION_MS = 8000;
 // when the hover failed.
 // Transitions are switched off for the hover reads (after the rest look is read), so the look under the mouse is its end
 // state at once.
-export async function readHover( page, items, { mode = 'hover' } = {} ) {
+// `cache` (a Map the caller keeps per side and width) spares the reads an earlier state of the page already made: an item whose signature
+// (hoverLookInPage) is the one recorded takes the recorded answer. Only a read with `record` writes to it, so the answers do not depend on
+// which of the later states is read first.
+// `reopen` takes the state's own steps again and stamps the items again: a panel that closes when the pointer leaves it takes the items
+// still to be read with it. Once one has, the pointer goes from item to item inside it, and the read leaves the panel open for the next.
+export async function readHover( page, items, { mode = 'hover', cache = null, record = false, reopen = null } = {} ) {
 	const sels = ELEMENT_STATES[ mode ]?.selectors;
 	if ( ! sels ) {
 		throw new Error( `readHover: ${ mode } is not an element state (hover, focus or active)` );
@@ -185,7 +216,12 @@ export async function readHover( page, items, { mode = 'hover' } = {} ) {
 	const rest = await page.evaluate( hoverLookInPage, [ items, true, sels, focusable ] );
 	await page.addStyleTag( { content: '*, *::before, *::after { transition: none !important; }' } );
 	const out = {};
-	for ( const it of items ) {
+	let reopened = false;
+	let drawn = null;
+	// An item whose panel closed under its read joins the end of the queue, once.
+	const queue = [ ...items ];
+	const again = new Set();
+	for ( const it of queue ) {
 		const r = rest[ it.n ];
 		if ( ! r?.found ) {
 			continue;
@@ -195,9 +231,21 @@ export async function readHover( page, items, { mode = 'hover' } = {} ) {
 			out[ it.n ] = { rest: r.look };
 			continue;
 		}
+		const key = `${ mode } ${ it.n }`;
+		const earlier = cache?.get( key );
+		if ( earlier && earlier.sig === r.sig ) {
+			out[ it.n ] = structuredClone( earlier.result );
+			continue;
+		}
 		const loc = page.locator( `[data-ledger-n~="${ it.n }"]` ).first();
 		try {
+			if ( reopen && ! await loc.isVisible() ) {
+				await reopen();
+				reopened = true;
+			}
+			await loc.waitFor( { state: 'visible', timeout: HOVER_GONE_MS } );
 			await loc.scrollIntoViewIfNeeded( { timeout: HOVER_ACTION_MS } );
+			drawn ??= loc;
 			// A focus read is of a control the visitor's Tab walk can reach: one that stays under something else once scrolled to the middle of the view (a header
 			// behind an open drawer, whose focus trap keeps the walk inside the drawer) is not, so its read is given up with the cover named. A pointer read is of what
 			// the pointer meets at the element's middle, covered or not: that is what the visitor's pointer does there.
@@ -239,13 +287,16 @@ export async function readHover( page, items, { mode = 'hover' } = {} ) {
 				'active' === mode && await page.mouse.down();
 			}
 			await settleAfter( page, 40 );
+			if ( reopen && ! again.has( it ) && ! await loc.isVisible() ) {
+				throw new Error( 'the element left under the read' );
+			}
 			if ( 'focus' === mode ) {
 				// A focus a trap or a script handed back (a modal's focus return, a control that moves focus on its own) is not a focus the visitor's Tab walk puts there.
 				const held = await loc.evaluate( ( own, f ) => ( own.matches( f ) ? own : [ ...own.querySelectorAll( f ) ].find( ( c ) => c.getClientRects().length > 0 ) ) === document.activeElement, focusable );
 				if ( ! held ) {
 					await page.evaluate( () => document.activeElement?.blur?.() );
 					out[ it.n ] = { rest: before?.look || r.look, hover: null, why: 'focus did not stay on the control (a focus trap or a script moved it)' };
-					await page.mouse.move( 0, 0 );
+					reopened || await page.mouse.move( 0, 0 );
 					continue;
 				}
 			}
@@ -265,16 +316,37 @@ export async function readHover( page, items, { mode = 'hover' } = {} ) {
 			out[ it.n ] = { rest: before?.look || r.look, hover: under?.look || null };
 		} catch ( e ) {
 			out[ it.n ] = { rest: r.look, hover: null, why: String( e.message || e ).split( '\n' )[ 0 ].slice( 0, 160 ) };
+			// The button an abandoned pressed read holds down is let go away from the element.
+			'active' === mode && await page.mouse.move( 0, 0 ).then( () => page.mouse.up() );
+			if ( reopen && ! again.has( it ) && ! await loc.isVisible() ) {
+				again.add( it );
+				queue.push( it );
+			}
 		}
+		reopened || await page.mouse.move( 0, 0 );
+	}
+	if ( reopen && drawn ) {
 		await page.mouse.move( 0, 0 );
+		// A panel closes a moment after the pointer leaves it.
+		await quietAfter( page, HOVER_LEFT_MS, { quiet: HOVER_LEFT_QUIET_MS } );
+		if ( ! await drawn.isVisible() ) {
+			await reopen();
+		}
+	}
+	if ( record && cache ) {
+		for ( const it of items ) {
+			const result = out[ it.n ];
+			// A read that was given up is made again by the next state.
+			rest[ it.n ]?.found && rest[ it.n ].ruled && rest[ it.n ].shown && result?.hover && cache.set( `${ mode } ${ it.n }`, { sig: rest[ it.n ].sig, result: structuredClone( result ) } );
+		}
 	}
 	return out;
 }
 
 // Hover (or focus, or active: `state`) rows of one target at one width: [ { key, pseudo?, kind: 'style', state, draft, live } ]. d, l: readHover
 // records of the draft and live sides (no `hover` on a side no :hover rule reaches: its hover look is its rest look).
-// same: (prop, a, b) => boolean (the walker's sameValue).
-export function hoverDiffs( d, l, same, state = 'hover' ) {
+// same: (prop, a, b) => boolean (the walker's sameValue). `draftStates`: only a look the draft's side changes (a hover below the pointer widths).
+export function hoverDiffs( d, l, same, state = 'hover', { draftStates = false } = {} ) {
 	const rows = [];
 	if ( ! d?.rest || ! l?.rest ) {
 		return rows;
@@ -289,7 +361,7 @@ export function hoverDiffs( d, l, same, state = 'hover' ) {
 		if ( undefined === dR || undefined === lR || null === dH || null === lH ) {
 			continue;
 		}
-		const moves = ! same( p, dR, dH ) || ! same( p, lR, lH );
+		const moves = ! same( p, dR, dH ) || ( ! draftStates && ! same( p, lR, lH ) );
 		if ( moves && ! same( p, dH, lH ) ) {
 			rows.push( { kind: 'style', key: p, ...( ps ? { pseudo: ps } : {} ), state, draft: dH, live: lH } );
 		}
