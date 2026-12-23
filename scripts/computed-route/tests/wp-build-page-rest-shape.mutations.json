@@ -1,0 +1,7 @@
+[
+	{ "file": "../lib/rest-shape.js", "find": "return entries.length ? Object.fromEntries( entries.map( ( [ k, v ] ) => [ k, nested( v ) ] ) ) : [];", "replace": "return Object.fromEntries( entries.map( ( [ k, v ] ) => [ k, nested( v ) ] ) );", "why": "a nested empty object is sent as is and the editor saves twice" },
+	{ "file": "../lib/rest-shape.js", "find": "const setting = ( value ) => ( isPlain( value ) && ! Object.keys( value ).length ? value : nested( value ) );", "replace": "const setting = ( value ) => nested( value );", "why": "an empty setting is sent as a list and the editor drops it for its default" },
+	{ "file": "../lib/rest-shape.js", "find": "...( block.innerBlocks ? { innerBlocks: asRestReads( block.innerBlocks ) } : {} ),", "replace": "", "why": "inner blocks are lost or sent unshaped" },
+	{ "file": "../wp-build-page.js", "find": "buildTemplate( page, asRestReads( tree ), ", "replace": "buildTemplate( page, tree, ", "why": "a template build sends the unshaped tree" },
+	{ "file": "../wp-build-page.js", "find": "{ t: asRestReads( tree ), title: args.title", "replace": "{ t: tree, title: args.title", "why": "a post build sends the unshaped tree" }
+]
