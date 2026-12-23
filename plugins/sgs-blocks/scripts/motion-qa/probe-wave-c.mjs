@@ -72,8 +72,7 @@
  *    (`isMobile: true`) reads `pointer: fine === false` and the module
  *    never binds.
  *  · REDUCED-MOTION ARMS for `scrub`, `pin-scrub`, `split-reveal` and
- *    `motion-path` (Step 14). These four (plus `horizontal-panel`, already
- *    covered by the sibling `probe-reduced-motion.mjs` and ported in here so
+ *    `motion-path` (Step 14). These four (plus `horizontal-panel`, so
  *    every §10 row lives in ONE re-runnable harness) were "reasoned by
  *    construction" only — Spec 38 FR-38-20 itself says that must be flagged
  *    as the lesser standard. `scrub`, `pin-scrub` and `horizontal-panel` are
@@ -719,9 +718,8 @@ async function measureSplitReveal( context, url ) {
 /**
  * `horizontal-panel` (Step 14). Ported into this harness so every §10 row
  * lives in one re-runnable file (register's own instruction). The
- * reachability + `effectRan` logic mirrors the already-proven
- * `probe-reduced-motion.mjs` (same house, same signals — `.pin-spacer`
- * presence for engagement, last-panel-visible for reachability); this adds
+ * reachability + `effectRan` logic reads `.pin-spacer`
+ * presence for engagement and last-panel-visible for reachability, with
  * a translate-sweep on top so the no-preference arm proves genuine SLIDING,
  * not merely "pinned and static".
  *
