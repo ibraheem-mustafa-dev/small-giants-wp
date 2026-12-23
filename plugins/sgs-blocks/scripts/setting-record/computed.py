@@ -390,7 +390,7 @@ def px(v: str, fs: float, width: int, pct_base=None):
                 return None
             try:
                 return float(eval(expr, {'__builtins__': {}}))  # noqa: S307 - digits and operators only, checked above
-            except Exception:
+            except (SyntaxError, ArithmeticError, TypeError, ValueError):  # a sum that does not evaluate: no length
                 return None
         args = [px(a, fs, width, pct_base) for a in C.split_list(inner)]
         if None in args:
@@ -477,7 +477,7 @@ class Page:
             return
         try:
             els = self.soup.select(landing)
-        except Exception:  # noqa: BLE001 - an unreadable selector holds nothing
+        except C.UNREADABLE:  # an unreadable selector holds nothing
             return
         for el in els:
             if kind == 'class':
@@ -546,7 +546,7 @@ class Page:
                     if (prop == 'container-name' and (name is None or name in value.split())) or (prop == 'container' and (name is None or name in value.split('/')[0].split())):
                         try:
                             found = found or self.cascade_select(r.selector)
-                        except Exception:
+                        except C.UNREADABLE:
                             pass
             self._containers[name] = found
         el = self._containers[name]

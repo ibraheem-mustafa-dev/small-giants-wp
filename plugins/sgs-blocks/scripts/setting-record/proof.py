@@ -77,7 +77,7 @@ def load_theme(run: dict) -> tuple:
     try:
         import theme as TH  # imported when needed, so a checkout without theme.py still runs
         return TH.theme_css(root), TH.layout(root), None
-    except Exception as ex:  # noqa: BLE001 - reported in the proof's report, never silent
+    except (ImportError, OSError, ValueError) as ex:  # reported in the proof's report, never silent
         return '', None, f'{type(ex).__name__}: {str(ex)[:200]}'
 
 
@@ -238,7 +238,7 @@ class Pages:
                 pseudo = selector_pseudo(sel)
                 try:
                     hits = sv.select(widen(C.resting(_strip_pseudo(sel), held)), page.soup)
-                except Exception:  # noqa: BLE001 - a selector soupsieve cannot read selects nothing here
+                except C.UNREADABLE:  # a selector soupsieve cannot read selects nothing here
                     hits = []
                 self.subject_memo[k] = [(el, pseudo) for el in hits]
             for el, pseudo in self.subject_memo[k]:
@@ -564,7 +564,7 @@ def counterparts(page, elements) -> list:
         sel = el.name + ''.join('.' + c for c in keep)
         try:
             hits = page.soup.select(sel)
-        except Exception:  # noqa: BLE001 - a class soupsieve cannot read matches nothing
+        except C.UNREADABLE:  # a class soupsieve cannot read matches nothing
             hits = []
         for h in hits:
             if (id(h), pse) not in seen:
@@ -1393,7 +1393,7 @@ def scan_of(run: dict, short: str):
     scanner cannot read it."""
     try:
         return I.scan_json(Path(run['plugin']) / 'src' / 'blocks', short)
-    except Exception:
+    except (OSError, ValueError):
         return None
 
 

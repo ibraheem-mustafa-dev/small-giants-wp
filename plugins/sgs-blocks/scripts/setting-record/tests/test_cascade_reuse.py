@@ -1,4 +1,5 @@
-"""What the cascade reader keeps and reuses (cascade.py::SelectMemo, ::_resting). Fast: no render.
+"""What the cascade reader keeps and reuses (cascade.py::SelectMemo, ::_resting) and which errors it
+may swallow. Fast: no render.
 
     python -m pytest plugins/sgs-blocks/scripts/setting-record/tests/test_cascade_reuse.py
 """
@@ -33,3 +34,11 @@ def test_a_second_page_of_the_same_markup_selects_nothing_again():
     assert C.Cascade.memo.selects == run and C.Cascade.memo.reused == run
     assert [len(v) for v in first.match.values()] == [len(v) for v in second.match.values()]
     assert first.errors == second.errors == 1  # the unreadable selector is counted each time
+
+
+def test_an_unexpected_error_in_a_selection_is_not_read_as_no_match(monkeypatch):
+    def broken(sel, page):
+        raise AttributeError('a fault in the reader')
+    monkeypatch.setattr(C, 'select', broken)
+    with pytest.raises(AttributeError):
+        C.Cascade(soup(), RULES)

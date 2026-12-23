@@ -446,7 +446,7 @@ def parts_check(short: str, plugin: Path, html: str) -> dict:
             declared[re.sub(r'--[a-z0-9-]+$', '', c)] = name
         try:
             found = bool(sv.select(re.sub(r':(hover|focus-visible|focus|active)\b', '', sel), soup))
-        except Exception:
+        except C.UNREADABLE:
             found = False
         if found:
             continue

@@ -172,7 +172,7 @@ def supports_holds(prelude: str) -> bool:
 
     try:
         return bool(parse_or())
-    except Exception:  # noqa: BLE001 - an unreadable condition is left holding, as before
+    except IndexError:  # a condition that ends early is left holding
         return True
 
 
@@ -649,7 +649,7 @@ class Cascade:
             if got is _UNSEEN:
                 try:
                     got = tuple(page.at[id(el)] for el in select(sel, page))
-                except Exception:  # noqa: BLE001 - counted, matches nothing
+                except UNREADABLE:  # counted, matches nothing
                     got = None
                 picks[sel] = got
                 if memo is not None:

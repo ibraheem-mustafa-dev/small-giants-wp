@@ -230,7 +230,7 @@ def _math(v, width):
     if isinstance(v, str) and MATH.fullmatch(v):
         try:
             return CP.fmt_px(TH.to_px(v, width))
-        except Exception:  # noqa: BLE001 - not a length after all (a colour or a time): kept as the reader gave it
+        except ValueError:  # not a length after all (a colour or a time): kept as the reader gave it
             return v
     return v
 
@@ -1529,7 +1529,7 @@ def custom_css_reaches(snapshot: dict, classes) -> bool:
         return False
     try:
         rules = C.flatten(css, 1, 0)
-    except Exception:  # noqa: BLE001 - CSS the reader cannot parse could match anything
+    except (ValueError, IndexError):  # CSS the reader cannot parse could match anything
         return True
     seen = set(classes)
     return any({c for c in C.required_classes(r.selector) if not c.startswith('has-')} <= seen for r in rules)

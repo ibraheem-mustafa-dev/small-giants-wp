@@ -1126,7 +1126,7 @@ def switching_values(plugin: Path, short: str, attr: str, current: dict) -> list
 def _scan_of(plugin: Path, short: str) -> dict:
     try:
         return scan_json(Path(plugin) / 'src' / 'blocks', short)
-    except Exception:  # noqa: BLE001  (a block the scanner cannot read has no code facts; the generated values stand)
+    except (OSError, ValueError):  # a block the scanner cannot read has no code facts; the generated values stand
         return {}
 
 
