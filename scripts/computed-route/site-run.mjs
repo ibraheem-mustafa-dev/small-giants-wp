@@ -115,6 +115,7 @@ import { TOP_N, writeRanking } from './lib/site-run-rank.mjs';
 import { buildRank, hostsFirst, fillGate } from './lib/site-run-order.mjs';
 import { hostSurfaceKey } from './lib/fill-host-paint.mjs';
 import { factsFile, loadFacts } from './lib/fact-record.mjs';
+import { partialRead } from './lib/fill-partial-read.mjs';
 import { builtTreeHash } from './lib/site-run-tree-mark.mjs';
 import { runAddonPrices } from './lib/site-build-addon-prices.mjs';
 import { flowSurfaceRows, openerControlsOf, runOpenerLabels } from './lib/site-build-flow-opener-label.mjs';
@@ -171,6 +172,10 @@ export const COMPLETE_STAGE = 'complete';
 export const unknownStages = ( stages ) => stages.filter( ( s ) => ! ALL_STAGES.includes( s ) && ! ASKED_STAGES.includes( s ) );
 
 const readJson = ( f ) => JSON.parse( fs.readFileSync( f, 'utf8' ) );
+// Whether the run writes the site at all (a surface's post or template, or the site's own settings).
+const writesSite = ( stages ) => [ 'build', 'solve', 'apply' ].some( ( s ) => stages.includes( s ) );
+// Why the Fill in `dir` is held (lib/fill-partial-read.mjs), from its opener.json; null for a surface nothing opens.
+const partialReadOf = ( dir ) => partialRead( fs.existsSync( path.join( dir, 'opener.json' ) ) ? readJson( path.join( dir, 'opener.json' ) ) : null );
 const stamp = () => new Date().toISOString().replace( /\.\d+Z$/, '' ).replace( /:/g, '-' );
 
 // Runs a command, writes its output to `logFile` and resolves with { code, tail } (the last lines). `onChild( child )` takes the process, which then has
@@ -793,6 +798,11 @@ async function siteRun( argv, openRecord ) {
 		} ) ) {
 			return;
 		}
+		// A surface read at only some of the widths the draft puts it at is held: nothing is built or applied from it (lib/fill-partial-read.mjs).
+		const partial = writesSite( stages ) ? partialReadOf( out ) : null;
+		if ( partial ) {
+			return void note( key, 'build', false, 0, `held, so nothing was built or applied: ${ partial }` );
+		}
 		// FR-48-122: what Fill left over fails the run, named; the surface's later stages still run.
 		if ( stages.includes( 'fill' ) ) {
 			filledRuns.push( { key, out, states: entry.states, url: liveUrl } );
@@ -864,6 +874,10 @@ async function siteRun( argv, openRecord ) {
 		// (lib/mega-drawer-version.mjs::mergeDrawerTwin). A twin with no Fill stops the build, so no panel is built with half its versions.
 		if ( tree && ! slug && entry.drawerTwin ) {
 			const twinFill = fillOutDir( { fillRoot: path.join( build, 'qa', 'fill', entry.drawerTwin ), fills: false, fresh: null } );
+			const held = twinFill && partialReadOf( twinFill );
+			if ( held ) {
+				return note( key, 'build', false, 0, `held: its drawer copy ${ entry.drawerTwin } was not read at every width: ${ held }` );
+			}
 			const versioned = drawerVersionTree( { entry, bar: readJson( path.join( REPO, tree ) ), twinDir: twinFill, readTwin: ( dir ) => readJson( path.join( dir, 'filled.tree.json' ) ) } );
 			if ( versioned.stop ) {
 				return note( key, 'build', false, 0, versioned.stop );

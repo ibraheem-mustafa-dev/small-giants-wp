@@ -10,8 +10,10 @@
 //   - `reach`: the `<ident>.setState(<args>)` calls its how_to_reach gives, run on the component's own logic, with the
 //     keys its width bounds name (`{"w": ">= 768"}`) put back to the viewport's values after the calls.
 // A state whose keys all hold values tries `state` first; one holding a description or a width bound tries `reach` first.
-// Only the keys the draft writes from the width (the export's breakpoints, lib/state-reach.mjs::widthStateKeys) are width
-// bounds; a state with width bounds is offered only at the widths inside them.
+// Only the keys the draft writes from the width (the export's breakpoints and the fact record's width keys,
+// lib/state-reach.mjs::widthStateKeys) are width bounds; a state with width bounds is offered only at the widths inside them.
+// A child record opens inside its parent (lib/state-openers.mjs::withParentKeys: the keys that open the parent, never a
+// screen width the parent's states describe).
 // A component a route mounts has no live instance until the route loads, so the record's route is loaded first. A state
 // whose listed `sc_if_tpl_ids` did not render is refused (a gap row naming the state and the reason), never read as a
 // closed surface.
@@ -84,12 +86,13 @@ export function openedContent( { record, parent = null, mounted = false, own = n
 // without a state). entry: the `surfaces.json` entry; skeleton: intake.json `skeletons[<intakeSurface>]`; record: the
 // handoff `surfaces.json` record (`skeleton.id`); facts: the fact record or null; rootComponent: the served entry draft's
 // component, which the runtime hosts as `Root` (every other component keeps its own name); widthKeys: the state keys each
-// component writes from the width (lib/state-reach.mjs::widthStateKeys over intake.json `breakpoints`), the only keys a
+// component writes from the width (lib/state-reach.mjs::widthStateKeys over intake.json `breakpoints` and the fact record), the only keys a
 // state's comparison bounds. parent: the handoff record of the record's parent, or null (withParentKeys).
 // Returns { id, root (the root's template id), component (the runtime's host name), dc (the record's component, the facts key), route, ways, state,
 // keys, calls, dropped, expect, refused: [ { state, reason } ], opened (openedContent) }. `ways` lists every way to open the surface in the order
 // they are tried: [{ via ('state' | 'reach'), state, keys | calls, dropped, expect, bounds }] (candidate states named
-// open first, each state's two ways in lib/state-openers.mjs::plainState's order); `state`, `keys`, `calls`, `dropped`
+// open first, each state's two ways in lib/state-openers.mjs::plainState's order); `ownBounds` and `parentBounds` are the width
+// bounds of the draft's own states and of an open-able parent's (lib/fill-partial-read.mjs); `state`, `keys`, `calls`, `dropped`
 // and `expect` are the first way's. `state` is null when no candidate state has a way (each is refused with its reason).
 export function stateOpener( { entry, skeleton, record, facts, rootComponent = null, widthKeys = null, parent = null, animations = [], open = undefined } ) {
 	const named = new Set( Object.keys( entry?.states || {} ).map( lower ) );
@@ -101,12 +104,13 @@ export function stateOpener( { entry, skeleton, record, facts, rootComponent = n
 		return null;
 	}
 	const widthOwn = new Set( [ ...( widthKeys?.get( record?.dc ) ?? [] ), ...( facts?.state?.[ record?.dc ]?.widthKeys ?? [] ) ] );
-	const base = { opened: openedContent( { record, parent, mounted: !! skeleton.root.viaState, own: widthOwn, box: skeleton.root.tpl ?? null, animations, open } ), id: skeleton.id ?? null, root: skeleton.root.tpl ?? null, component: record && record.dc === rootComponent ? ROOT_HOST : record?.dc ?? null, dc: record?.dc ?? null, route: record?.route ?? null, state: null, keys: {}, dropped: [], expect: [], refused: [] };
+	const parentOwn = new Set( [ ...( widthKeys?.get( parent?.dc ) ?? [] ), ...( facts?.state?.[ parent?.dc ]?.widthKeys ?? [] ) ] );
+	const base = { opened: openedContent( { record, parent, mounted: !! skeleton.root.viaState, own: new Set( [ ...widthOwn, ...parentOwn ] ), box: skeleton.root.tpl ?? null, animations, open } ), id: skeleton.id ?? null, root: skeleton.root.tpl ?? null, component: record && record.dc === rootComponent ? ROOT_HOST : record?.dc ?? null, dc: record?.dc ?? null, route: record?.route ?? null, state: null, keys: {}, dropped: [], expect: [], refused: [] };
 	if ( ! record ) {
 		return { ...base, refused: [ { state: null, reason: `no handoff record ${ skeleton.id } in surfaces.json, so no state is known` } ] };
 	}
 	// A record that is a part of an open-able parent (a drawer's accordion row) opens inside the parent's open state: `parent` is the parent's record.
-	const pool = openStates( withParentKeys( record.states, parent ) );
+	const pool = openStates( withParentKeys( record.states, parent, parentOwn ) );
 	let candidates = pool.filter( names );
 	if ( ! candidates.length && skeleton.opened?.state ) {
 		candidates = pool.filter( ( s ) => lower( s.name ) === lower( skeleton.opened.state ) );
@@ -123,11 +127,16 @@ export function stateOpener( { entry, skeleton, record, facts, rootComponent = n
 	};
 	const bounded = candidates.filter( ( c ) => widthBounds( c, own ).length );
 	candidates.push( ...pool.filter( ( s ) => ! candidates.includes( s ) && widthBounds( s, own ).length && bounded.some( ( c ) => unbound( c ) === unbound( s ) ) ) );
+	// The widths the draft itself puts the surface at (lib/fill-partial-read.mjs): its own states' bounds, and an open-able
+	// parent's (a drawer's rows live inside it; a shell's layouts bound nothing).
+	const ownBounds = candidates.map( ( c ) => widthBounds( c, own ) );
+	const parentBounds = OPENABLE.includes( parent?.kind ) ? openStates( parent.states ).map( ( s ) => widthBounds( s, parentOwn ) ) : [];
 	const built = stateWays( candidates, { own, live: facts?.state?.[ record.dc ] ?? null, extra: ( s ) => ( { expect: ( s.sc_if_tpl_ids || [] ).map( String ) } ) } );
 	const ways = built.ways;
 	const refused = built.refused.map( ( r ) => ( { state: r.state, reason: noWayReason( r.dropped ) } ) );
 	const first = ways[ 0 ];
-	return first ? { ...base, ways, state: first.state, keys: first.keys ?? {}, calls: first.calls ?? [], dropped: first.dropped, expect: first.expect, refused } : { ...base, ways, refused };
+	const due = { ownBounds, parentBounds };
+	return first ? { ...base, ...due, ways, state: first.state, keys: first.keys ?? {}, calls: first.calls ?? [], dropped: first.dropped, expect: first.expect, refused } : { ...base, ...due, ways, refused };
 }
 
 // The ways of an opener offered at a width (every way when the width is unknown), in order; an opener built without

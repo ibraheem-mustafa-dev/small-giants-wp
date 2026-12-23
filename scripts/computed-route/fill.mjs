@@ -292,7 +292,7 @@ export async function fillSurface( o ) {
 		const handoffRecords = skeletonRecord && fs.existsSync( handoffFile ) ? JSON.parse( fs.readFileSync( handoffFile, 'utf8' ) ).records || [] : [];
 		const handoffRecord = handoffRecords.find( ( r ) => r.id === skeletonRecord.id ) ?? null;
 		// The state keys each component writes from the width: the only keys a state's comparison bounds, for the opener and the walker alike.
-		const widthKeys = widthStateKeys( intakeData?.breakpoints );
+		const widthKeys = widthStateKeys( intakeData?.breakpoints, facts?.state );
 		intakeData && ! intakeData.breakpoints?.length && log( 'note: intake.json holds no breakpoints, so no state key bounds a width (re-run intake if the draft has breakpoints)' );
 		// The export's animation records: the applier plays a mega panel's box from them on the header's menu (lib/fill-open.mjs::openedContent).
 		const animationsFile = path.join( repo, 'sites', o.client, 'handoff', 'animations.json' );
@@ -797,7 +797,7 @@ export async function fillSurface( o ) {
 ` );
 		}
 		put( 'unmapped.json', JSON.stringify( unmappedList( result.unmapped ), null, 1 ) );
-		opener && put( 'opener.json', `${ JSON.stringify( { surface: o.surface, id: opener.id, component: opener.component, route: opener.route, state: opener.state, keys: opener.keys, dropped: opener.dropped, expect: opener.expect, ways: opener.ways, opened: opener.opened, widths: reads.opener?.widths || {}, widthsOpen, notOffered, refused }, null, 1 ) }
+		opener && put( 'opener.json', `${ JSON.stringify( { surface: o.surface, id: opener.id, component: opener.component, route: opener.route, state: opener.state, keys: opener.keys, dropped: opener.dropped, expect: opener.expect, ways: opener.ways, ownBounds: opener.ownBounds, parentBounds: opener.parentBounds, opened: opener.opened, widths: reads.opener?.widths || {}, widthsOpen, notOffered, refused }, null, 1 ) }
 ` );
 		put( 'binding-groups.json', JSON.stringify( bound, null, 1 ) );
 		put( 'handover.json', JSON.stringify( result.handover, null, 1 ) );

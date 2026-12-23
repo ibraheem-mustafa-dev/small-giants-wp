@@ -124,7 +124,7 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 		const drafts = intake?.inventory?.animations?.drafts || [];
 		const rootComponent = ( drafts.find( ( d ) => index && d.file === path.basename( index ) ) || drafts[ 0 ] )?.dc ?? null;
 		const facts = fs.existsSync( factsFile( REPO, client ) ) ? loadFacts( client, { repo: REPO } ) : null;
-		const opener = stateOpener( { entry, skeleton: skel, record, facts, rootComponent, widthKeys: widthStateKeys( intake?.breakpoints ) } );
+		const opener = stateOpener( { entry, skeleton: skel, record, facts, rootComponent, widthKeys: widthStateKeys( intake?.breakpoints, facts?.state ) } );
 		let result;
 		try {
 			result = await checkRefs( { skeleton: readTree( flag( '--skeleton' ) || path.join( build, 'skeleton', `${ surface }.skeleton.json` ) ), draftUrl: readUrlOf( { url, opener, record: skel, routing: intake?.routing } ), opener } );

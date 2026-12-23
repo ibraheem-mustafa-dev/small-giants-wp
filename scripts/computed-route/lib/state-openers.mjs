@@ -122,13 +122,21 @@ export function describeWay( w ) {
 	return `${ how }${ w.bounds?.length ? ` at ${ boundsText( w.bounds ) }` : '' }`;
 }
 
-// A child record's states with its parent's open keys under them: an accordion row opens only inside its open drawer, so its
-// `expanded` state (`{ acc: 2 }`) alone leaves the drawer closed and the row unrendered. The parent's first open state's keys
-// (`{ mobileOpen: true, acc: null }`) are laid under the child's own, which win (`acc: 2`). Without a parent with an open state
-// the states are returned as they are.
-export function withParentKeys( states, parent ) {
-	const base = openStates( parent?.states )[ 0 ]?.state_keys;
+// A child record's states with the keys that open its parent under them: an accordion row opens only inside its open drawer, so
+// its `expanded` state (`{ acc: 2 }`) alone leaves the drawer closed and the row unrendered. The keys laid under the child's
+// own (which win, `acc: 2`) are those of the parent's first open state that open it (openingKeys: `{ mobileOpen: true }`).
+// A screen width the parent's states describe (`w: "< 768"`, a shell's three layouts; `bp: "m|t"`, a key in `own`) opens
+// nothing and is never inherited. own: the parent component's width keys. Without a parent with an open state the states are
+// returned as they are.
+export function withParentKeys( states, parent, own = new Set() ) {
+	const open = openStates( parent?.states );
+	if ( ! open[ 0 ]?.state_keys ) {
+		return states;
+	}
+	const opens = openingKeys( parent, own );
+	const bound = ( k, v ) => widthBounds( { state_keys: { [ k ]: v } }, new Set( [ k ] ) ).length > 0;
+	const base = open.map( ( s ) => Object.fromEntries( Object.entries( s.state_keys || {} ).filter( ( [ k, v ] ) => opens.includes( k ) && ! isShut( v ) && ! bound( k, v ) ) ) ).find( ( b ) => Object.keys( b ).length ) ?? {};
 	// A state whose own keys are all null is the row at rest whatever it is called ("collapsed"), never a way to open it.
 	const atRest = ( s ) => { const v = Object.values( s.state_keys || {} ); return v.length > 0 && v.every( ( x ) => null == x ); };
-	return base ? ( states || [] ).filter( ( s ) => CLOSED.test( s.name || '' ) || ! atRest( s ) ).map( ( s ) => ( CLOSED.test( s.name || '' ) ? s : { ...s, state_keys: { ...base, ...( s.state_keys || {} ) } } ) ) : states;
+	return ( states || [] ).filter( ( s ) => CLOSED.test( s.name || '' ) || ! atRest( s ) ).map( ( s ) => ( CLOSED.test( s.name || '' ) ? s : { ...s, state_keys: { ...base, ...( s.state_keys || {} ) } } ) );
 }

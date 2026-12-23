@@ -37,13 +37,19 @@ export const waysHeldAt = ( ways, width ) => ( ways || [] ).filter( ( w ) => fit
 // The state keys each component writes from the viewport width, from intake's breakpoints (lib/intake-breakpoints.mjs::
 // readBreakpoints: per draft file, each threshold's `variable` names the state key it compares, `state.w` or `effW (state.w)`):
 // Map of component (the draft file's name without `.dc.html`) to a Set of keys. A draft whose thresholds compare no state key
-// (`w (window.innerWidth)`) has an empty set.
-export function widthStateKeys( breakpoints ) {
+// (`w (window.innerWidth)`) has an empty set. state: the fact record's `state` (Map of component to { widthKeys }, the keys the
+// logic derives from the width, such as a breakpoint name `bp`), whose width keys join that component's set.
+export function widthStateKeys( breakpoints, state = null ) {
 	const out = new Map();
 	for ( const b of breakpoints || [] ) {
 		const component = String( b.draft || '' ).replace( /\.dc\.html$/, '' );
 		const keys = out.get( component ) ?? out.set( component, new Set() ).get( component );
 		( b.thresholds || [] ).forEach( ( t ) => [ ...String( t.variable || '' ).matchAll( /\bstate\.([A-Za-z_$][\w$]*)/g ) ].forEach( ( m ) => keys.add( m[ 1 ] ) ) );
+	}
+	for ( const [ component, info ] of Object.entries( state || {} ) ) {
+		if ( info?.widthKeys?.length ) {
+			out.set( component, new Set( [ ...( out.get( component ) ?? [] ), ...info.widthKeys ] ) );
+		}
 	}
 	return out;
 }
