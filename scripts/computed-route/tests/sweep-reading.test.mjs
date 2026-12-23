@@ -133,20 +133,73 @@ test( 'MUST FAIL: an element that left with the panel the pointer held is given 
 	await page.close();
 } );
 
-test( 'MUST FAIL: a panel that closes when the pointer leaves it is opened again, so every item is read and the panel is left open', async () => {
-	// The panel is drawn anew on each opening, with new elements, and closes a moment after the pointer leaves it.
+// A panel drawn anew on each opening, with new elements, that closes when the pointer leaves it, `after` milliseconds later.
+const leavingPanel = async ( links, after ) => {
 	const page = await opened( '<style>body{margin:0}#menu{margin:50px;width:100px}a{display:block;width:100px;height:40px;color:#000}a:hover{color:#f00}</style><div id="menu"></div>' );
-	const reopen = () => page.evaluate( () => {
+	const reopen = () => page.evaluate( ( [ n, ms ] ) => {
 		const menu = document.getElementById( 'menu' );
-		menu.innerHTML = '<a href="#" data-ledger-n="0">a</a><a href="#" data-ledger-n="1">b</a><a href="#" data-ledger-n="2">c</a>';
-		menu.onmouseleave = () => setTimeout( () => ( menu.innerHTML = '' ), 100 );
-	} );
+		menu.innerHTML = Array.from( { length: n }, ( _, i ) => `<a href="#" data-ledger-n="${ i }">x</a>` ).join( '' );
+		const close = () => ( menu.innerHTML = '' );
+		menu.onmouseleave = ms ? () => setTimeout( close, ms ) : close;
+	}, [ links, after ] );
 	await reopen();
-	const items = [ 0, 1, 2 ].map( ( n ) => ( { n, props: [ 'color' ], pseudo: {}, self: true } ) );
+	const items = Array.from( { length: links }, ( _, n ) => ( { n, props: [ 'color' ], pseudo: {}, self: true } ) );
+	return { page, reopen, items };
+};
+
+test( 'MUST FAIL: a panel that closes when the pointer leaves it is opened again, so every item is read', async () => {
+	const { page, reopen, items } = await leavingPanel( 3, 0 );
 	const out = await readHover( page, items, { reopen } );
 	assert.deepEqual( items.map( ( it ) => out[ it.n ].hover?.color ), [ 'rgb(255, 0, 0)', 'rgb(255, 0, 0)', 'rgb(255, 0, 0)' ] );
-	assert.equal( await page.locator( 'a' ).count(), 3 );
+	await page.close();
+} );
+
+test( 'MUST FAIL: a panel that closes a moment after the pointer leaves is left open for the next read', async () => {
+	const { page, reopen, items } = await leavingPanel( 1, 200 );
+	await readHover( page, items, { reopen } );
+	await page.waitForTimeout( 500 );
+	assert.equal( await page.locator( 'a' ).count(), 1 );
 	assert.equal( await page.locator( 'a:hover' ).count(), 0 );
+	await page.close();
+} );
+
+test( 'MUST FAIL: an element taken away between the hover and the look is read again, not recorded as unreadable', async () => {
+	// The hover rule changes nothing, so the reader looks twice; the panel goes between the two looks, once.
+	const page = await opened( '<style>a{display:block;width:100px;height:40px;color:#000}a:hover{color:#000}</style><div id="menu"></div>' );
+	const reopen = () => page.evaluate( () => {
+		const menu = document.getElementById( 'menu' );
+		menu.innerHTML = '<a href="#" data-ledger-n="0">a</a>';
+		menu.firstChild.onmouseenter = () => window.went || ( window.went = setTimeout( () => ( menu.innerHTML = '' ), 120 ) );
+	} );
+	await reopen();
+	const out = await readHover( page, [ { n: 0, props: [ 'color' ], pseudo: {}, self: true } ], { reopen } );
+	assert.equal( out[ 0 ].hover?.color, 'rgb(0, 0, 0)' );
+	await page.close();
+} );
+
+test( 'MUST FAIL: a held button lets no click through, so a panel a press outside would close stays open', async () => {
+	// Held on the button and let go outside it, the click lands on the panel that holds both places.
+	const page = await opened( '<style>body{margin:0}#panel{width:400px;height:400px}button{margin:100px;width:100px;height:40px;border:0;color:#000}button:active{color:#f00}</style><div id="panel"><button data-ledger-n="0">a</button></div>' );
+	await page.evaluate( () => {
+		window.pressed = 0;
+		document.addEventListener( 'click', () => window.pressed++ );
+	} );
+	const out = await readHover( page, [ { n: 0, props: [ 'color' ], pseudo: {}, self: true } ], { mode: 'active' } );
+	assert.equal( out[ 0 ].hover.color, 'rgb(255, 0, 0)' );
+	assert.equal( await page.evaluate( () => window.pressed ), 0 );
+	// A click once the button is up is the page's again.
+	await page.locator( 'button' ).click();
+	assert.equal( await page.evaluate( () => window.pressed ), 1 );
+	await page.close();
+} );
+
+test( 'MUST FAIL: an element of an empty box or a hidden one is given up without a wait', async () => {
+	const page = await opened( '<style>a{display:block;width:100px;height:40px}a:hover{color:#f00}#gone{width:0;height:0;overflow:hidden;display:block}#hid{visibility:hidden}</style><a id="gone" href="#" data-ledger-n="0"></a><a id="hid" href="#" data-ledger-n="1">b</a>' );
+	const started = Date.now();
+	const out = await readHover( page, [ 0, 1 ].map( ( n ) => ( { n, props: [ 'color' ], pseudo: {}, self: true } ) ) );
+	assert.deepEqual( [ out[ 0 ].hover, out[ 1 ].hover ], [ null, null ] );
+	assert.ok( out[ 0 ].why && out[ 1 ].why );
+	assert.ok( Date.now() - started < 700, `${ Date.now() - started }ms` );
 	await page.close();
 } );
 

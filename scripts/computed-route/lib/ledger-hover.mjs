@@ -170,6 +170,9 @@ export function hoverLookInPage( [ items, withRules, stateSelectors = [ ':hover'
 			}
 		} ) : null;
 		const shown = el.getClientRects().length > 0;
+		// Playwright reaches no element of an empty box or a hidden one, whatever rectangles it has.
+		const box = own.getBoundingClientRect();
+		const blank = ! box.width || ! box.height || 'hidden' === getComputedStyle( own ).visibility;
 		let seen = null;
 		if ( withRules && shown ) {
 			// What lies on top at the element's middle where it stands in the view, and whether that is the element.
@@ -179,7 +182,7 @@ export function hoverLookInPage( [ items, withRules, stateSelectors = [ ':hover'
 		}
 		// Two reads with one signature answer alike: the same rest look, the same state rules reaching the element, the same reach.
 		const sig = withRules ? JSON.stringify( [ look, shown, seen, 'off' === seen ? layers : '', reaching.map( ( r ) => r[ 1 ] ) ] ) : undefined;
-		out[ it.n ] = { found: true, look, ruled: withRules ? reaching.length > 0 : null, shown, ...( sig ? { sig } : {} ) };
+		out[ it.n ] = { found: true, look, ruled: withRules ? reaching.length > 0 : null, shown, blank, ...( sig ? { sig } : {} ) };
 	}
 	return out;
 }
@@ -195,6 +198,18 @@ export const HOVER_GONE_MS = 750;
 // How long the page is left still, and at most how long it is waited for, before a panel the pointer left is judged still open.
 export const HOVER_LEFT_QUIET_MS = 500;
 export const HOVER_LEFT_MS = 1500;
+
+// In-page: the click and the drag a held button would end in are stopped before any handler of the page hears of them.
+function swallowPresses() {
+	for ( const type of [ 'click', 'dragstart' ] ) {
+		window.addEventListener( type, ( e ) => {
+			if ( window.__sgsPressed ) {
+				e.preventDefault();
+				e.stopImmediatePropagation();
+			}
+		}, true );
+	}
+}
 
 // Reads each item at rest and under the mouse on an open page whose elements lib/ledger-page.mjs::readBatchInPage stamped.
 // Returns { [n]: { rest, hover?, why? } } for every item found (`rest` and `hover` keyed by property, a pseudo layer's as
@@ -215,6 +230,9 @@ export async function readHover( page, items, { mode = 'hover', cache = null, re
 	const focusable = 'focus' === mode ? FOCUSABLE : null;
 	const rest = await page.evaluate( hoverLookInPage, [ items, true, sels, focusable ] );
 	await page.addStyleTag( { content: '*, *::before, *::after { transition: none !important; }' } );
+	// A button held down and let go elsewhere clicks what holds both places (a drawer that closes on a press outside its panel), and a link
+	// dragged starts a drag: neither is let happen while the reader holds the button.
+	'active' === mode && await page.evaluate( swallowPresses );
 	const out = {};
 	let reopened = false;
 	let drawn = null;
@@ -229,6 +247,10 @@ export async function readHover( page, items, { mode = 'hover', cache = null, re
 		// An element that is not drawn (a closed panel's, a hidden width's) cannot be hovered: its rest look stands.
 		if ( ! r.ruled || ! r.shown ) {
 			out[ it.n ] = { rest: r.look };
+			continue;
+		}
+		if ( r.blank ) {
+			out[ it.n ] = { rest: r.look, hover: null, why: 'nothing of it is drawn for a pointer to reach' };
 			continue;
 		}
 		const key = `${ mode } ${ it.n }`;
@@ -284,7 +306,10 @@ export async function readHover( page, items, { mode = 'hover', cache = null, re
 				await loc.evaluate( ( own, f ) => ( own.matches( f ) ? own : [ ...own.querySelectorAll( f ) ].find( ( c ) => c.getClientRects().length > 0 ) )?.focus(), focusable );
 			} else {
 				await loc.hover( { force: true, timeout: HOVER_ACTION_MS } );
-				'active' === mode && await page.mouse.down();
+				if ( 'active' === mode ) {
+					await page.evaluate( () => ( window.__sgsPressed = true ) );
+					await page.mouse.down();
+				}
 			}
 			await settleAfter( page, 40 );
 			if ( reopen && ! again.has( it ) && ! await loc.isVisible() ) {
@@ -306,18 +331,23 @@ export async function readHover( page, items, { mode = 'hover', cache = null, re
 				await settleAfter( page, HOVER_RETRY_MS );
 				under = ( await page.evaluate( hoverLookInPage, [ [ it ], false, undefined, focusable ] ) )[ it.n ];
 			}
+			// A panel still closing from an earlier leave can take the element between the check above and the look.
+			if ( reopen && ! again.has( it ) && ! under?.shown ) {
+				throw new Error( 'the element left under the read' );
+			}
 			// The state is left: the focus put back on the page, the held button released away from the element (a release over it would click).
 			if ( 'focus' === mode ) {
 				await page.evaluate( () => document.activeElement?.blur?.() );
 			} else if ( 'active' === mode ) {
 				await page.mouse.move( 0, 0 );
 				await page.mouse.up();
+				await page.evaluate( () => ( window.__sgsPressed = false ) );
 			}
 			out[ it.n ] = { rest: before?.look || r.look, hover: under?.look || null };
 		} catch ( e ) {
 			out[ it.n ] = { rest: r.look, hover: null, why: String( e.message || e ).split( '\n' )[ 0 ].slice( 0, 160 ) };
 			// The button an abandoned pressed read holds down is let go away from the element.
-			'active' === mode && await page.mouse.move( 0, 0 ).then( () => page.mouse.up() );
+			'active' === mode && await page.mouse.move( 0, 0 ).then( () => page.mouse.up() ).then( () => page.evaluate( () => ( window.__sgsPressed = false ) ) );
 			if ( reopen && ! again.has( it ) && ! await loc.isVisible() ) {
 				again.add( it );
 				queue.push( it );

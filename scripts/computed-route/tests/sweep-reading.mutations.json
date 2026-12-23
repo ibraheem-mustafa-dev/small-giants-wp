@@ -14,5 +14,8 @@
 	{"file": "../parity/lib/devtools.mjs", "find": "if ( now - last >= quiet || now >= end ) {", "replace": "if ( now - last >= quiet ) {", "why": "a page that never stops changing is waited on past the ceiling"},
 	{"file": "lib/ledger-hover.mjs", "find": "await loc.waitFor( { state: 'visible', timeout: HOVER_GONE_MS } );", "replace": "", "why": "an element that left with a closed panel is waited for the whole hang guard"},
 	{"file": "lib/ledger-hover.mjs", "find": "await reopen();\n\t\t\t\treopened = true;", "replace": "reopened = true;", "why": "the items that left with a closed panel are not read"},
-	{"file": "lib/ledger-hover.mjs", "find": "await quietAfter( page, HOVER_LEFT_MS, { quiet: HOVER_LEFT_QUIET_MS } );", "replace": "", "why": "a panel that closes a moment later is left closed for the next read"}
+	{"file": "lib/ledger-hover.mjs", "find": "await quietAfter( page, HOVER_LEFT_MS, { quiet: HOVER_LEFT_QUIET_MS } );", "replace": "", "why": "a panel that closes a moment later is left closed for the next read"},
+	{"file": "lib/ledger-hover.mjs", "find": "if ( reopen && ! again.has( it ) && ! under?.shown ) {", "replace": "if ( false ) {", "why": "an element taken away before the look is recorded as unreadable"},
+	{"file": "lib/ledger-hover.mjs", "find": "'active' === mode && await page.evaluate( swallowPresses );", "replace": "", "why": "a held button clicks the page and closes the panel"},
+	{"file": "lib/ledger-hover.mjs", "find": "if ( r.blank ) {", "replace": "if ( false ) {", "why": "an element nothing can point at is waited for"}
 ]

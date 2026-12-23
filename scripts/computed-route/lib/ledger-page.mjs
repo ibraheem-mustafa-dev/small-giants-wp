@@ -302,20 +302,26 @@ async function readOpened( ctx, url, width, items, { settleMs = 1500, height = 9
 				out.__visible = { error: failed( e ) };
 			}
 		}
-		// A side that draws its panel anew on opening has new elements, so the items are stamped again.
+		// What never stops moving is never stable enough to be pointed at: held before each mode's read, and after the state is opened again,
+		// which starts its animations anew. A side that draws its panel anew on opening has new elements, so the items are stamped again.
+		const still = () => page.evaluate( holdEndlessAnimations );
 		const reopen = act && ( async () => {
 			await act( page );
 			await quietAfter( page, actSettleMs );
+			await still();
 			await page.evaluate( readBatchInPage, [ items, collectPair.toString(), resolveFinder.toString(), PAINT_SRC, LOOK_PROPS, PSEUDO_PROPS ] );
 		} );
 		if ( hover?.length ) {
+			await still();
 			out.__hover = await readHover( page, hover, { reopen, cache: hoverCache?.map, record: hoverCache?.record } );
 		}
 		// The keyboard focus and the pressed reads (lib/ledger-hover.mjs::ELEMENT_STATES), after the hover reads, each from the page as it stands.
 		if ( focus?.length ) {
+			await still();
 			out.__focus = await readHover( page, focus, { mode: 'focus', reopen, cache: hoverCache?.map, record: hoverCache?.record } );
 		}
 		if ( active?.length ) {
+			await still();
 			out.__active = await readHover( page, active, { mode: 'active', reopen, cache: hoverCache?.map, record: hoverCache?.record } );
 		}
 		if ( acted ) {

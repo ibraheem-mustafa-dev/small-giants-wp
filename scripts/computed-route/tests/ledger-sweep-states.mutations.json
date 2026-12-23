@@ -2,7 +2,7 @@
 	{ "file": "lib/ledger-hover.mjs", "find": "t.draftFinder && out.set( n,", "replace": "out.set( n,", "why": "a target with no draft element is planned" },
 	{ "file": "lib/ledger-hover.mjs", "find": "focus: { selectors: [ ':focus-visible', ':focus-within', ':focus' ], props: FOCUS_PROPS },", "replace": "focus: { selectors: [ ':hover' ], props: FOCUS_PROPS },", "why": "the focus read looks for hover rules" },
 	{ "file": "lib/ledger-hover.mjs", "find": "await page.keyboard.press( 'Shift' );", "replace": "", "why": "no keyboard modality before focus" },
-	{ "file": "lib/ledger-hover.mjs", "find": "'active' === mode && await page.mouse.down();", "replace": "", "why": "the pressed read never presses" },
+	{ "file": "lib/ledger-hover.mjs", "find": "await page.mouse.down();", "replace": "", "why": "the pressed read never presses" },
 	{ "file": "lib/ledger-hover.mjs", "find": "await page.mouse.move( 0, 0 );\n\t\t\t\tawait page.mouse.up();", "replace": "", "why": "the button stays held" },
 	{ "file": "lib/ledger-hover.mjs", "find": "rows.push( { kind: 'style', key: p, ...( ps ? { pseudo: ps } : {} ), state, draft: dH, live: lH } );", "replace": "rows.push( { kind: 'style', key: p, ...( ps ? { pseudo: ps } : {} ), state: 'hover', draft: dH, live: lH } );", "why": "every state row is labelled hover" },
 	{ "file": "lib/ledger-states.mjs", "find": "await h.page.evaluate( ( y ) => window.scrollTo( { top: y, behavior: 'instant' } ), step.scrollY );", "replace": "", "why": "the scroll step does not scroll" },
