@@ -35,9 +35,7 @@ function initOffer( root ) {
 	const offered = Number( root.dataset.sgsCartUpsell ) || 0;
 	const button = root.querySelector( 'button[data-sgs-cart-empty-add]' );
 	// The announcement sits outside the card, which hides as soon as the product is in.
-	const status = root.parentElement?.querySelector(
-		':scope > .sgs-basket-offer__status'
-	);
+	const status = root.nextElementSibling;
 	let added = false;
 
 	const say = ( message, seen ) => {
