@@ -24,6 +24,7 @@ or the twins in lib/framework-db.js, so a folder move is a one-file change).
 from __future__ import annotations
 
 import argparse
+import functools
 import re
 import sys
 from pathlib import Path
@@ -31,6 +32,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "lib"))
 from framework_db import RESOLVER_FILES, builds_default_db_by_hand, builds_skill_path_by_hand, code_of, hand_built_skill_lines, javascript_code, python_code  # noqa: E402
+
+code_of = functools.lru_cache(maxsize=None)(code_of)  # each script is read and stripped once, however often it is asked for
 
 ROOT_SCRIPT = "sgs-update-v2.py"
 MAX_DEPTH = 2
