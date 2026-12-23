@@ -11,7 +11,8 @@ A removed shape is read from each record's `proofKeys` (the keys before the proo
 proof re-filed under another key also counts as removed: the rule errs towards not accepting.
 
   python accept.py DIR        mark every record in DIR against the others (the library's first fill)
-check.py --write marks the record it writes against the records beside it.
+check.py --write marks the record it writes against the records beside it; a run writing several marks them again
+once all are written (settle).
 """
 from __future__ import annotations
 
@@ -85,16 +86,23 @@ def mark_against_folder(doc: dict, folder: Path) -> int:
     return mark(doc, *library(others))
 
 
-def main(argv) -> int:
-    folder = Path(argv[0])
-    docs = {f: d for f in sorted(folder.glob('*.json')) if is_record(d := json.loads(f.read_text(encoding='utf-8')))}
-    files = list(docs)
+def settle(folder: Path, only=None) -> tuple[int, int]:
+    """Marks the folder's records (`only`: just those files) against every record there, and writes them back. A run that
+    writes several records at once ends with this: marked as each was written, a record would see only the ones written
+    before it. Returns (entries accepted, records marked)."""
+    docs = {f: d for f in sorted(Path(folder).glob('*.json')) if is_record(d := json.loads(f.read_text(encoding='utf-8')))}
     proved, removed = library({d['block']: d for d in docs.values()})
+    marked = [f for f in docs if only is None or f in only]
     total = 0
-    for f, d in docs.items():
-        total += mark(d, proved, removed)
-        f.write_text(json.dumps(d, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
-    print(f'{total} unproven entries accepted as proved on another block, over {len(files)} records')
+    for f in marked:
+        total += mark(docs[f], proved, removed)
+        f.write_text(json.dumps(docs[f], indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
+    return total, len(marked)
+
+
+def main(argv) -> int:
+    total, records = settle(Path(argv[0]))
+    print(f'{total} unproven entries accepted as proved on another block, over {records} records')
     return 0
 
 

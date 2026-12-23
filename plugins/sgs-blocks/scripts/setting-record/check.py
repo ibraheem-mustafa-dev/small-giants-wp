@@ -738,10 +738,18 @@ def check_many(args) -> int:
     os.environ.setdefault('SGS_SETTING_RECORD_WORKERS', str(max(2, cores // jobs)))
     blocks = sorted(args.blocks, key=lambda b: -_size(args.plugin, b))
     worst = 0
+    write_dir = getattr(args, 'write_dir', None)
+    written = [write_dir / f'{H.short_of(b)}.json' for b in blocks] if write_dir else []
+    before = {f: f.stat().st_mtime_ns for f in written if f.is_file()}
     with ProcessPoolExecutor(max_workers=jobs, initializer=exit_with_parent) as pool:
         futures = {pool.submit(_check_in_worker, args, b): b for b in blocks}
         for f in as_completed(futures):
             worst = max(worst, f.result())
+    if written:
+        # each record was marked `accepted` against the ones written before it: all are marked again against the full set,
+        # so the order the pool wrote them in does not show (only the files this run wrote are touched)
+        import accept as AC
+        AC.settle(write_dir, {f for f in written if f.is_file() and f.stat().st_mtime_ns != before.get(f)})
     return worst
 
 
