@@ -1266,6 +1266,7 @@
 							"fallback": true
 						}
 					],
+					"insideOf": "line-item",
 					"neighbours": [
 						"line-item"
 					]
