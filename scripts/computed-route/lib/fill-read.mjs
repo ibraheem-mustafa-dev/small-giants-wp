@@ -11,7 +11,7 @@ import { makeHelpers } from '../../parity/lib/helpers.mjs';
 import { SCOPE_ATTR, scopeFinder, scopeSelector, finderKind } from './fill-skeleton.mjs';
 import { contentType } from './draft.mjs';
 import { FLUID_WIDTHS, SWEEP_WIDTHS, LENGTH_PROPS } from './fill-values.mjs';
-import { readExtras, missingExtras, unreadDeclared } from './fill-declared.mjs';
+import { readExtras, missingExtras, unreadDeclared, declaredLines } from './fill-declared.mjs';
 import { alternateJobs, mergeAlternates } from './fill-read-alternates.mjs';
 import { readStates } from './fill-state-read.mjs';
 import { readLogicStates } from './fill-logic-state.mjs';
@@ -482,6 +482,16 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 			}
 			await ctx.close();
 		}
+		// A fraction of a px in a line width (a 1.5px border) is the declared value, not the snapped computed one: at rest and
+		// in every state look (lib/fill-declared.mjs::declaredLine).
+		for ( const width of READ_WIDTHS ) {
+			for ( const [ id, snap ] of Object.entries( result.widths[ width ] || {} ) ) {
+				declaredLines( snap.styles, result.declared[ width ]?.[ id ] );
+			}
+			for ( const look of Object.values( result.states[ width ]?.looks || {} ).flat() ) {
+				look.rendered && declaredLines( look.rendered, look.declared );
+			}
+		}
 		// Last, so no later read of the element's own value replaces the flex item's.
 		for ( const width of READ_WIDTHS ) {
 			applyFlexItems( result.widths[ width ], jobs, flexItems[ width ] );
@@ -498,6 +508,9 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 				for ( const [ id, s ] of Object.entries( snaps ) ) {
 					const series = ( result.sweep[ id ] ??= {} );
 					( series[ PRESENT ] ??= [] ).push( { width, value: s.missing ? 'absent' : 'present' } );
+					// The sweep reads no declarations: the nearest read width's stand for it, and apply only where they snap to what it read.
+					const at = READ_WIDTHS.reduce( ( near, w ) => ( Math.abs( w - width ) < Math.abs( near - width ) ? w : near ) );
+					declaredLines( s.styles, result.declared[ at ]?.[ id ] );
 					for ( const prop of PROPS.filter( ( p ) => ! FLEX_ITEM_PROPS.includes( p ) ) ) {
 						( series[ prop ] ??= [] ).push( { width, value: s.styles?.[ prop ] } );
 					}

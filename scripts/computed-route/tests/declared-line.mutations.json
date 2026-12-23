@@ -1,0 +1,6 @@
+[
+	{"file": "lib/fill-declared.mjs", "find": "? `${ px }px` : computed;", "replace": "? computed : computed;", "why": "the declared fraction is ignored"},
+	{"file": "lib/fill-declared.mjs", "find": " && parseFloat( computed ) === Math.max( 1, Math.floor( px ) )", "replace": "", "why": "the snap is not checked, so a losing rule's width is taken"},
+	{"file": "lib/fill-declared.mjs", "find": "if ( ! /^(?:border-(?:top|right|bottom|left)|outline|column-rule)-width$/.test( prop ) ) {", "replace": "if ( ! prop ) {", "why": "any property is read as a line width"},
+	{"file": "lib/fill-declared.mjs", "find": "[ prop, 'border-width', names[ 1 ], 'border' ]", "replace": "[ prop ]", "why": "the in-page reader ignores a shorthand"}
+]

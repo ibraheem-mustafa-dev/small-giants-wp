@@ -129,7 +129,7 @@ export const TOAST_PROPS = [ 'background-color', 'color', 'font-size', 'font-wei
 // Runs in the page: performs the add-to-bag handler named by `patterns` on the draft's component instance, then reads the toast.
 // Returns { found, why } or { found: true, read }. The status element is the fixed, shown element with role="status" or aria-live that
 // holds words and is not on screen before the action.
-export async function readToastInPage( { patterns, props } ) {
+export async function readToastInPage( { patterns, props, lines = null } ) {
 	const doc = document;
 	const re = patterns.map( ( p ) => new RegExp( p ) );
 	const instance = () => {
@@ -181,7 +181,16 @@ export async function readToastInPage( { patterns, props } ) {
 	if ( ! el ) {
 		return { found: false, why: `calling ${ names.join( ', ' ) || 'no handler' } showed no fixed status element` };
 	}
-	const style = ( e ) => ( e ? Object.fromEntries( props.map( ( p ) => [ p, getComputedStyle( e ).getPropertyValue( p ) ] ) ) : null );
+	// A line width that is a fraction of a px is read as the draft states it (lib/fill-declared.mjs::lineStylesInPage).
+	// eslint-disable-next-line no-new-func
+	const lineStyles = lines ? new Function( `return ( ${ lines.styles } )` )() : null;
+	const style = ( e ) => {
+		if ( ! e ) {
+			return null;
+		}
+		const styles = Object.fromEntries( props.map( ( p ) => [ p, getComputedStyle( e ).getPropertyValue( p ) ] ) );
+		return lineStyles ? lineStyles( e, styles, lines.line ) : styles;
+	};
 	const leaves = [ ...el.querySelectorAll( '*' ) ].filter( ( e ) => e.children.length === 0 && e.textContent.trim() );
 	const action = el.querySelector( 'a, button' ) && [ ...el.querySelectorAll( 'a, button' ) ].find( ( e ) => e.textContent.trim().length > 1 );
 	const message = leaves.find( ( e ) => e !== action && ! action?.contains( e ) && e.textContent.trim().length > 3 );

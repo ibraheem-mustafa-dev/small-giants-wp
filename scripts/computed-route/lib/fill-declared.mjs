@@ -103,3 +103,76 @@ export function usedValueDrafts( draft, declaredAt ) {
 	}
 	return out;
 }
+
+// Chrome snaps a border or outline width to whole pixels at computed-value time (1.5px reads 1px, 0.5px reads 1px) at
+// every device scale, so the width a draft states is taken from its declared value. `declaredLine` returns the declared
+// width where it is a fraction of a px and the computed value is that width snapped, else the computed value as read.
+// Self-contained: the in-page readers run its source.
+export function declaredLine( prop, computed, declared ) {
+	if ( ! /^(?:border-(?:top|right|bottom|left)|outline|column-rule)-width$/.test( prop ) ) {
+		return computed;
+	}
+	const stated = /^\s*(?:calc\(\s*)?(\d*\.?\d+)px(?:\s*\))?\s*$/i.exec( String( declared ?? '' ) );
+	const px = stated ? Number( stated[ 1 ] ) : 0;
+	return px > 0 && ! Number.isInteger( px ) && parseFloat( computed ) === Math.max( 1, Math.floor( px ) ) ? `${ px }px` : computed;
+}
+
+// The computed styles of one element with each line width read as declared (declaredLine): `styles` is changed in place
+// and returned. declared: { prop: value } as parity/lib/devtools.mjs::declaredValues reads it.
+export function declaredLines( styles, declared ) {
+	for ( const p of Object.keys( styles || {} ) ) {
+		const value = declaredLine( p, styles[ p ], declared?.[ p ] );
+		value !== styles[ p ] && ( styles[ p ] = value );
+	}
+	return styles;
+}
+
+// In-page, for the readers that hold no devtools session: the same rule, the declared width taken from the element's
+// inline style, else the last stylesheet rule that matches it and states one (the longhand, else the px a shorthand
+// opens with: a shorthand written with var() has no longhands). lineSrc: declaredLine's source.
+export function lineStylesInPage( el, styles, lineSrc ) {
+	// eslint-disable-next-line no-new-func
+	const line = new Function( `return (${ lineSrc });` )();
+	const rules = [];
+	const walk = ( list ) => {
+		for ( const r of list ) {
+			if ( r.media && ! window.matchMedia( r.media.mediaText ).matches ) {
+				continue;
+			}
+			r.style && r.selectorText && el.matches( r.selectorText ) && rules.push( r.style );
+			r.cssRules && ! r.selectorText && walk( r.cssRules );
+		}
+	};
+	for ( const sheet of document.styleSheets ) {
+		try {
+			walk( sheet.cssRules );
+		} catch ( e ) {
+			// A stylesheet of another origin cannot be read; its rules state nothing here.
+		}
+	}
+	const sources = [ el.style, ...rules.reverse() ];
+	for ( const prop of Object.keys( styles ) ) {
+		const names = /^(border-(?:top|right|bottom|left))-width$/.exec( prop );
+		const shorthands = names ? [ prop, 'border-width', names[ 1 ], 'border' ] : [ prop, prop.replace( /-width$/, '' ) ];
+		let stated = null;
+		for ( const style of sources ) {
+			for ( const name of shorthands ) {
+				const text = style.getPropertyValue( name ).trim();
+				const first = 'border-width' === name ? ( /^\S+$/.test( text ) ? text : '' ) : /^(?:calc\([^)]*\)|\S+)/.exec( text )?.[ 0 ] ?? '';
+				if ( /px\)?$/i.test( first ) ) {
+					stated = first;
+					break;
+				}
+			}
+			if ( stated ) {
+				break;
+			}
+		}
+		const value = line( prop, styles[ prop ], stated );
+		value !== styles[ prop ] && ( styles[ prop ] = value );
+	}
+	return styles;
+}
+
+// The two sources an in-page reader runs lineStylesInPage with.
+export const LINE_SOURCES = Object.freeze( { styles: lineStylesInPage.toString(), line: declaredLine.toString() } );

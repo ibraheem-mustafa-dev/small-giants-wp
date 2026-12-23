@@ -22,6 +22,7 @@ import { describeWays, stateOpener } from './fill-open.mjs';
 import { openStates } from './state-openers.mjs';
 import { loadChromium } from './fill-read.mjs';
 import { READ_PROPS, findPartsInPage } from './fill-part-look.mjs';
+import { LINE_SOURCES } from './fill-declared.mjs';
 import { openPage } from './part-look-run.mjs';
 import { dcOf } from './template-piece-draft.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
@@ -129,7 +130,7 @@ export async function probeOpenings( { draftDir, file, spec, names, pages, route
 			const at = o.file ? o.route : route;
 			try {
 				opened = await openPage( browser, { url, width, config: at || o.opener || o.clicks ? { route: at ?? null, opener: o.opener ?? null, clicks: o.clicks } : null } );
-				const found = await opened.page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, pages, pxTol: PX_TOL } );
+				const found = await opened.page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, lines: LINE_SOURCES, pages, pxTol: PX_TOL } );
 				const stamps = Object.fromEntries( Object.entries( found ).filter( ( [ , l ] ) => l[ 0 ]?.tpl ).map( ( [ p, l ] ) => [ p, { tpl: l[ 0 ].tpl, host: l[ 0 ].host ?? null } ] ) );
 				out.push( { ...o, located: Object.entries( found ).filter( ( [ , l ] ) => l.length ).map( ( [ p ] ) => p ), stamps } );
 			} catch ( e ) {

@@ -1,12 +1,12 @@
 // What a draft's own code declares on each part the part-look reader located, read as Fill reads it (the browser's real cascade, a
 // token read as its value: scripts/parity/lib/devtools.mjs::declaredValues), in place of the page reader's first matching rule
-// (lib/fill-part-look-page.mjs::declared). A computed length the browser only rounded (a 1.5px border computes as 1px) takes the
-// declared one. Computed colours stay: they are what the palette tokens are matched against.
+// (lib/fill-part-look-page.mjs::declared). A line width the browser only rounded (a 1.5px border computes as 1px) takes the
+// declared one (lib/fill-declared.mjs::declaredLine). Computed colours stay: they are what the palette tokens are matched against.
 import { openDevtools, declaredValues } from '../../parity/lib/devtools.mjs';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { selectorOfKey } from './part-look-hover.mjs';
+import { declaredLine } from './fill-declared.mjs';
 
-const PX = /^-?(?:\d+|\d*\.\d+)px$/;
 const FIELD = /^(input|textarea|select)$/;
 
 // One located instance's styles with what its element declares (`declared`: { property: value }). `line-height` set from a line's
@@ -20,10 +20,7 @@ export function applyDeclared( item, declared, { linePitch = false } = {} ) {
 			! ( linePitch && 'line-height' === prop ) && ! fileSize && ( styles[ key ] = declared[ prop ] ?? '' );
 			continue;
 		}
-		const said = declared[ key ] ?? '';
-		if ( ! ( linePitch && 'line-height' === key ) && PX.test( said ) && PX.test( styles[ key ] ?? '' ) && Math.abs( parseFloat( said ) - parseFloat( styles[ key ] ) ) < 1 ) {
-			styles[ key ] = said;
-		}
+		styles[ key ] = declaredLine( key, styles[ key ], declared[ key ] );
 	}
 	return item;
 }
