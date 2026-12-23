@@ -58,6 +58,18 @@
 			"reason": "The editor-canvas twin of class-sgs-motion-focus-state.php: the same border-color and background-color on the same suffix, no outline or box-shadow."
 		},
 		{
+			"path": "plugins/sgs-blocks/src/shared/effects/fx-marquee.js",
+			"contains": "target.matches(",
+			"category": "not-css",
+			"reason": "A runtime query (Element.matches(':focus-visible')): only keyboard focus moves a paused strip to show the focused item; it paints nothing."
+		},
+		{
+			"path": "plugins/sgs-blocks/src/blocks/testimonial-slider/view.js",
+			"contains": "e.target.matches(",
+			"category": "not-css",
+			"reason": "A runtime query (Element.matches(':focus-visible')): only keyboard focus brings an off-track slide on show; it paints nothing."
+		},
+		{
 			"path": "plugins/sgs-blocks/src/shared/nav-interactivity/mega-disclosure.js",
 			"contains": "document.activeElement.matches(",
 			"category": "not-css",
