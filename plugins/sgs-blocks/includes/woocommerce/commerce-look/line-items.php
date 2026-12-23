@@ -87,6 +87,13 @@ function sgs_commerce_look_line_items_css( array $attrs, string $block, string $
 		$css .= sgs_emit_responsive_css( $stepper, array( array( 'value' => $attrs['sgsItemStepperWidth'] ?? null, 'css' => 'width', 'unit_default' => 'px' ) ) );
 	}
 
+	// WooCommerce holds the quantity field at a 40px minimum, which would floor a narrower width set for it
+	// (`sgsItemQtyInputWidth`, printed with the table settings).
+	$qty = sgs_commerce_look_selector( 'item_qty_input', $block, $root );
+	if ( '' !== $qty && sgs_commerce_look_has_any( $attrs, array( 'sgsItemQtyInputWidth' ) ) ) {
+		$css .= $qty . '{min-width:0;}';
+	}
+
 	// The Remove link shows a word in place of WooCommerce's bin icon (cart only: the checkout summary has no link). The link
 	// keeps its aria-label, which is its name for assistive technology; the word is painted text.
 	$remove = sgs_commerce_look_selector( 'item_remove', $block, $root );

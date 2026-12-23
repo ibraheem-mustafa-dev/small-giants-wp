@@ -64,6 +64,7 @@ final class CommerceLookBasketItemRowTest extends TestCase {
 		$css = $this->css( array( 'sgsItemQtyInputWidth' => array( 'desktop' => '22px', 'mobile' => '30px' ) ) );
 		$this->assertStringContainsString( '.sgs-x .wc-block-components-quantity-selector .wc-block-components-quantity-selector__input{width:22px;}', $css );
 		$this->assertStringContainsString( 'width:30px', $css, 'a phone width of its own' );
+		$this->assertStringContainsString( '.sgs-x .wc-block-components-quantity-selector .wc-block-components-quantity-selector__input{min-width:0;}', $css, 'WooCommerce\'s 40px floor is lifted, or a narrower width does nothing' );
 		$this->assertStringNotContainsString( 'quantity-selector__input', $this->css( array() ), 'unset keeps WooCommerce\'s own width' );
 		$this->assertStringNotContainsString( 'quantity-selector__input', $this->css( array( 'sgsItemQtyInputWidth' => array( 'desktop' => '22px' ) ), 'checkout' ), 'the checkout summary has no quantity field' );
 	}
