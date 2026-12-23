@@ -305,6 +305,26 @@ export async function withDraftPage( { url, open = null, width = 1440, external 
 	}
 }
 
+// How many pages share the width sweep.
+const SWEEP_PAGES = 4;
+
+// Runs `read( width, own )` for every width at once and, when all have ended, hands each width's `own` record to `merge`
+// in the order the widths were given, so what is logged and recorded does not depend on which page finished first. The
+// first width in that order that threw is thrown.
+export async function inWidthOrder( widths, read, merge ) {
+	const owns = widths.map( () => {
+		const lines = [];
+		return { lines, log: ( l ) => lines.push( l ), trouble: [], emptyWidths: [], failures: [] };
+	} );
+	const ended = await Promise.allSettled( widths.map( ( width, n ) => read( width, owns[ n ] ) ) );
+	for ( const [ n, end ] of ended.entries() ) {
+		merge( owns[ n ] );
+		if ( 'rejected' === end.status ) {
+			throw end.reason;
+		}
+	}
+}
+
 // What every read of the draft returns:
 //   widths[w][targetId]   the collectPair snapshot (plus rect, position, inFlow, words, href, and textLines and directText for an element
 //                         read for its own text look: directText is whether the words sit directly in it); { missing: true } when the finder
@@ -341,7 +361,9 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 	const emptyWidths = [];
 	const flexItems = {};
 	try {
-		for ( const width of [ ...new Set( [ ...READ_WIDTHS, ...FLUID_WIDTHS ] ) ] ) {
+		// Each width is read on a page of its own, all of them at once; `record` collects what one width logs and records as failed.
+		const readWidth = async ( width, record ) => {
+			const { log, trouble, emptyWidths } = record;
 			const widthFrom = Date.now();
 			const full = READ_WIDTHS.includes( width );
 			// A state with no usable key is refused before any page opens (lib/fill-open.mjs::stateOpener's `refused`).
@@ -356,7 +378,7 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 					full && states.length && ( result.states[ width ] = { looks: {}, unreached: [] } );
 					log( `read ${ width }px: state ${ opener.state ? `"${ opener.state }" ` : '' }not open (${ opened.reason }); not read` );
 					await ctx?.close();
-					continue;
+					return;
 				}
 			}
 			result.widths[ width ] = await page.evaluate( collectMany, [ stamped, COLLECT, RESOLVE, PAINT_SRC, full ? PROPS : LENGTH_PROPS, full ? PSEUDO_PROPS : null, SCOPE_ATTR ] );
@@ -396,7 +418,7 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 					if ( null === own ) {
 						reason ??= 'the devtools read found no element where the computed read found one';
 						log( `declared read failed for ${ j.id } at ${ width }px (its declared values are not judged there): ${ reason }` );
-						result.failures.push( { id: j.id, owner: j.owner, width, read: 'declared', reason } );
+						record.failures.push( { id: j.id, owner: j.owner, width, read: 'declared', reason } );
 						trouble.push( `declared read of ${ j.id } at ${ width }px failed` );
 					}
 					result.declared[ width ][ j.id ] = own;
@@ -469,7 +491,13 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 			}
 			log( `read ${ width }px: ${ Object.values( result.widths[ width ] ).filter( ( s ) => ! s.missing ).length } of ${ jobs.length } targets (${ ( ( Date.now() - widthFrom ) / 1000 ).toFixed( 1 ) } s)` );
 			await ctx.close();
-		}
+		};
+		await inWidthOrder( [ ...new Set( [ ...READ_WIDTHS, ...FLUID_WIDTHS ] ) ], readWidth, ( own ) => {
+			own.lines.forEach( ( l ) => log( l ) );
+			trouble.push( ...own.trouble );
+			emptyWidths.push( ...own.emptyWidths );
+			result.failures.push( ...own.failures );
+		} );
 		if ( jobs.length && emptyWidths.length === new Set( [ ...READ_WIDTHS, ...FLUID_WIDTHS ] ).size ) {
 			throw emptyReadError( emptyWidths.join( '/' ), jobs.length, aborted );
 		}
@@ -506,12 +534,20 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 		glyphMarkerColour( result, jobs );
 		if ( sweep && ! ( opener && ! opener.state ) ) {
 			const sweepFrom = Date.now();
-			const { ctx, page } = await openPage( browser, devices, { url, open, opener, width: 1440, origin, external, mirror, aborted, branches, trouble, log } );
+			// The widths are shared between pages that resize side by side; their series are built in width order below.
+			const swept = new Map();
+			const share = Math.ceil( SWEEP_WIDTHS.length / SWEEP_PAGES );
+			await Promise.all( Array.from( { length: SWEEP_PAGES }, async ( _, n ) => {
+				const { ctx, page } = await openPage( browser, devices, { url, open, opener, width: 1440, origin, external, mirror, aborted, branches, trouble, log } );
+				for ( const width of SWEEP_WIDTHS.slice( n * share, ( n + 1 ) * share ) ) {
+					await page.setViewportSize( { width, height: 900 } );
+					await settleAfter( page, 80 );
+					swept.set( width, await page.evaluate( collectMany, [ stamped, COLLECT, RESOLVE, PAINT_SRC, PROPS, null, SCOPE_ATTR ] ) );
+				}
+				await ctx.close();
+			} ) );
 			for ( const width of SWEEP_WIDTHS ) {
-				await page.setViewportSize( { width, height: 900 } );
-				await settleAfter( page, 80 );
-				const snaps = await page.evaluate( collectMany, [ stamped, COLLECT, RESOLVE, PAINT_SRC, PROPS, null, SCOPE_ATTR ] );
-				for ( const [ id, s ] of Object.entries( snaps ) ) {
+				for ( const [ id, s ] of Object.entries( swept.get( width ) ) ) {
 					const series = ( result.sweep[ id ] ??= {} );
 					( series[ PRESENT ] ??= [] ).push( { width, value: s.missing ? 'absent' : 'present' } );
 					// The sweep reads no declarations: the nearest read width's stand for it, and apply only where they snap to what it read.
@@ -523,7 +559,6 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 				}
 			}
 			log( `swept ${ SWEEP_WIDTHS.length } widths (${ ( ( Date.now() - sweepFrom ) / 1000 ).toFixed( 1 ) } s)` );
-			await ctx.close();
 		}
 	} finally {
 		await browser.close();
