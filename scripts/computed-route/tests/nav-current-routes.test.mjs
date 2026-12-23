@@ -86,3 +86,15 @@ test( 'MUST FAIL: no saved intake routing, an unreadable one, or one that is not
 	assert.equal( visitAddress( new Map(), 'about' ), 'about' );
 	assert.equal( visitAddress( new Map( [ [ 'about', 'E.dc.html?#/about' ] ] ), 'Product.dc.html?id=a' ), 'Product.dc.html?id=a', 'a product address is not a route' );
 } );
+
+test( 'MUST FAIL: a row whose address names no file of the draft is a gap at once, never a visit that waits out the timeout', async () => {
+	const c = client( FIX( 'intake-routing', 'hash' ), 'Site.dc.html' );
+	const map = path.join( c.build, 'page-map.json' );
+	fs.writeFileSync( map, JSON.stringify( [ ...JSON.parse( fs.readFileSync( map, 'utf8' ) ), { route: 'post-post-1', slug: 'a-post', postType: 'post' } ] ) );
+	const { code, seen } = await opened( c );
+	assert.equal( code, 0 );
+	assert.equal( seen.length, c.routing.routes.length, seen.join( ', ' ) );
+	assert.ok( ! seen.includes( 'post-post-1' ) );
+	const { gaps } = JSON.parse( fs.readFileSync( path.join( c.build, 'nav-current.json' ), 'utf8' ) );
+	assert.deepEqual( gaps.map( ( g ) => [ g.address, g.error ] ), [ [ 'post-post-1', 'the draft has no file post-post-1, so there is no page to read' ] ] );
+} );
