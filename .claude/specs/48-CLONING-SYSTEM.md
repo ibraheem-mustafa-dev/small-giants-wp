@@ -8,7 +8,7 @@ created: 2026-10-11
 last_verified: 2026-11-19
 status: active
 status_history:
-  - 2026-12-23: v0.6.52, a site run refuses before any stage when any file it reads is an old version (FR-48-132)
+  - 2026-12-23: v0.6.52, a site run refuses before any stage when any file it reads is an old version (FR-48-132), was read by other reading code, or was left by a failed or stopped stage
   - 2026-12-23: v0.6.51, each list item's text hover colour is read at rest and on hover and saved per item where it differs from what the list's hover colour would show (FR-48-82)
   - 2026-12-23: v0.6.50, what sets off a hover is one decision (FR-48-78): a hover the draft drives from a card stays driven from it, and a faint element keeps its resting opacity
   - 2026-12-22: v0.6.49, every look a draft states on a part of a block's own lands in a setting or Custom CSS: each block of the kind on a surface takes it, a filled-in value's element is read and not the runtime's span, a tick box's size, label gap and margin differ from the site token where the draft's do, a control is at least as tall as the draft states, the space between two parts is written from the draft, and a page whose web fonts did not arrive is never read (FR-48-109)
@@ -2255,7 +2255,7 @@ Every value read from the draft ends as a setting, a scoped Custom CSS rule, a s
 
 Status: partly built (2026-12-21). Not built: the states a draft shows through its own conditions (a field error, a created account) are not enumerated, so only the states `surfaces.json` names are checked.
 
-### FR-48-132 -- A run refuses before any stage when a file it reads is an old version
+### FR-48-132 -- A run refuses before any stage when a file it reads is an old version or a failed stage's
 
 `site-run.mjs` calls `lib/run-versions.mjs::checkRunVersions` once, before any stage and any write (only the run's private database copy exists by then). It lists every old input at once, each with the command that cures it, prints one line per input saying which version the run reads, and saves the same in `run.json::versions`. Only what the chosen stages read is checked; content is compared, never dates. There is no flag that skips the check; `--allow-old-code` passes the code row alone and is recorded.
 
@@ -2263,7 +2263,8 @@ Status: partly built (2026-12-21). Not built: the states a draft shows through i
 |---|---|---|
 | Draft export | a file differs from, is missing from or is not listed in `handoff/MANIFEST.json` | all |
 | Route, parity, plugin and theme code | `origin/main` (as last fetched) changed a file the working tree does not hold; `run.json` records the commit, the uncommitted file count and a hash of the code that ran | all |
-| `intake.json`, `facts.json` | their `sources` differ from the draft (the intake code that read them is printed, never refused) | propose, fill, solve, apply |
+| `intake.json`, `facts.json` | their `sources` differ from the draft, or `sources.reader` differs from or is missing against the hash of the reading code and its data files (`lib/record-reader.mjs`); `intake.json` records a failed stage or a timed-out draft visit. The site run reads an old `facts.json` again itself when nothing else refuses it | propose, fill, solve, apply |
+| A stage that failed or stopped (`lib/stage-mark.mjs`: marks under `build/qa/unfinished/`, and `unfinished` in a Fill folder) | a chosen stage reads what it left and the run does not make it again (`build` also remakes what Solve and Apply wrote); a mega panel's header Fill outside the run counts too | every stage that reads an earlier one |
 | Saved inventories, skeleton files | read from another draft | the stage that takes them |
 | A reused Fill | its `<surface>.origin.json` stamp names another export | build, solve, apply, walk without fill |
 | Theme snapshot | its recorded hashes differ from the export's (FR-33-12) | propose, fill, solve, apply |
@@ -2272,6 +2273,8 @@ Status: partly built (2026-12-21). Not built: the states a draft shows through i
 | Setting records | a plain file in a record's stamp has other content (cure: `check.py --changed --restamp`, then reseed) | propose, fill, solve, apply |
 | Plugin `build/` | it has no finished-build marker or source stamp (`plugins/sgs-blocks/scripts/lib/source-stamp.js`, written by every webpack build), or a stamped source changed, or `src/` gained a file | fill, build, solve, apply, walk, verify |
 | Local site's plugin, theme and `theme.json` | a file a page runs differs, is missing or was removed from the checkout (line endings and webpack module numbers aside) | fill, build, solve, apply, walk, verify |
+
+The walker keeps and compares no draft read from a page that never drew (`lib/draft-boot.mjs::loadDraft`). `regenerate-generated-files.py --current local-<name>` brings the setting records, database, plugin build and that site's copy current in one command.
 
 Saved browser reads need no row: Fill's (`lib/fill-read-cache.mjs`), the walk's draft side (`scripts/parity/lib/draft-cache.mjs`) and the applier's (`lib/apply-read-cache.mjs`) are each keyed by the draft's files and the reading code, and the applier keeps no read that found none of its elements. A hosted site's copy is not compared: the deploy verifies its own upload. A record's reach stylesheets and theme rules are the record check's to judge (`setting-record/stamp.py`).
 

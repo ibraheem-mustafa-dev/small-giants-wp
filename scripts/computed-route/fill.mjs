@@ -27,6 +27,7 @@ import { skeletonNodes, skeletonProblems, cleanTree, expandSiteInfoRows, originM
 import { keptByRef, withKept } from './lib/fill-kept.mjs';
 import { withEchoes } from './lib/fill-colour-echo.mjs';
 import { draftHashOf, stampOrigin } from './lib/origin-file.mjs';
+import { markFill, clearFill } from './lib/stage-mark.mjs';
 import { openReadCache, readCacheFile, isLocalOrigin, readDraftCached, sampleMotionCached, menuShowsBackdropCached } from './lib/fill-read-cache.mjs';
 import { fillLaps } from './lib/fill-laps.mjs';
 import { markedProps } from './lib/fill-odd-row.mjs';
@@ -242,6 +243,8 @@ export async function fillSurface( o ) {
 	const missingPaint = assertPaints( { blocks: treeBlocks( skeleton ), calFor, client: o.client, what: `fill ${ o.surface }`, allow: o.allowMissingPaint || [], log: o.log || console.log } );
 	const outDir = path.resolve( o.out || path.join( buildDir, 'qa', 'fill', o.surface, stamp() ) );
 	fs.mkdirSync( outDir, { recursive: true } );
+	// Taken off only when this Fill ends well (lib/stage-mark.mjs).
+	markFill( outDir );
 	const tree = cleanTree( skeleton );
 	addRefs( tree, o.surface );
 	const nodes = markItemChildren( { nodes: skeletonNodes( skeleton ), db, schemaOf: blockSchema } );
@@ -827,6 +830,7 @@ export async function fillSurface( o ) {
 		if ( lost.length ) {
 			throw new Error( lostMessage( o.surface, lost ) );
 		}
+		clearFill( outDir );
 		log( laps.lines() );
 		return { ...report.json, outDir, tree };
 	} finally {

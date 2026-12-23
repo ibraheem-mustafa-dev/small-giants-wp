@@ -136,5 +136,41 @@
 		"find": "\t\tassertSnapshotFresh( file );\n",
 		"replace": "\n",
 		"why": "a theme snapshot extracted from another export would pass"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "if ( held === now ) {",
+		"replace": "if ( true ) {",
+		"why": "a record read by other reading code, or naming none, would pass"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "if ( failed.length ) {\n",
+		"replace": "if ( false ) {\n",
+		"why": "an intake record from a run that failed a stage would pass"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "const held = keys.map( ( k ) => [ k, why( k, stage ) ] ).filter( ( [ , w ] ) => w );",
+		"replace": "const held = [];",
+		"why": "what a failed stage left would be read"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "const failedHosts = stages.includes( 'fill' ) ? hosts.filter( ( k ) => why( k, 'fill' ) ) : [];",
+		"replace": "const failedHosts = [];",
+		"why": "a panel would read a failed header Fill"
+	},
+	{
+		"file": "lib/stage-mark.mjs",
+		"find": "( fs.existsSync( path.join( fillRoot, last, 'filled.tree.json' ) ) ? null : 'it wrote no tree' )",
+		"replace": "null",
+		"why": "a Fill that wrote no tree would pass"
+	},
+	{
+		"file": "lib/record-reader.mjs",
+		"find": "JSON.stringify( [ code.hash, texts ] )",
+		"replace": "JSON.stringify( [ code.hash ] )",
+		"why": "a changed reader data file would not age the record"
 	}
 ]

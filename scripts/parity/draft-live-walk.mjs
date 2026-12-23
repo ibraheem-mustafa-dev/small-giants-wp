@@ -42,6 +42,7 @@ import { isAccepted } from './lib/compare.mjs';
 import { compareState } from './lib/compare-state.mjs';
 import { everyStateMap } from './lib/state-changes.mjs';
 import { atOrigin, draftCacheKey, currentEntries, storeEntry, cacheParts } from './lib/draft-cache.mjs';
+import { loadDraft } from '../computed-route/lib/draft-boot.mjs';
 import { writeReport, sideBySide } from './lib/report.mjs';
 import { clearCaptures, cachedShots, shotsExist } from './lib/captures.mjs';
 import { lintRun } from './lib/lint.mjs';
@@ -188,7 +189,8 @@ async function walkSide( browser, side, width, draftStates = null ) {
 	if ( 'live' === side ) {
 		await primeLive( page, cfg.live.prime, cfg.live.url );
 	}
-	await h.goto( cfg[ side ].url );
+	// A draft that never drew, or lacks a file it runs on, ends the walk: nothing is read from it or kept in the draft cache.
+	await ( 'draft' === side ? loadDraft( page, () => h.goto( cfg.draft.url ), { what: `walk at ${ width }px` } ) : h.goto( cfg[ side ].url ) );
 	// Load entrances (GAP-CHECKLIST.md section 15): the page reloaded and sampled as it paints in.
 	const firstState = cfg.states[ 0 ]?.name;
 	const entrances = header && ! lean && false !== cfg.entrances && ( ! onlyStates || onlyStates.includes( firstState ) ) ? await sampleEntrances( page, side, cfg, { route: h.routed ? h.route : null } ) : null;

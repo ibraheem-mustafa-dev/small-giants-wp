@@ -27,6 +27,7 @@ import { parseAllowMissingPaint } from './paint-gate.mjs';
 import { openDb } from './db.mjs';
 import { sourcesOf, assertCurrent, changedSources } from './freshness.mjs';
 import { rereadBasis, basisProblem } from './intake-reread-basis.mjs';
+import { recordReader, readerAfterRun } from './record-reader.mjs';
 import { saveable } from './intake-defects-store.mjs';
 import { writeCatalogue } from './intake-catalogue-run.mjs';
 
@@ -352,6 +353,7 @@ export async function runIntake( o, { log = ( l ) => process.stderr.write( `${ l
 	const m = readJson( path.join( at.folder, 'MANIFEST.json' ) );
 	// The inputs are hashed before the worker reads any of them, so a draft edited during the run leaves a stale record.
 	const hashed = sourcesOf( at.folder );
+	const reader = recordReader( 'intake.json' );
 	const work = fs.mkdtempSync( path.join( os.tmpdir(), 'sgs-intake-' ) );
 	let keep = { saved: {}, kept: {} };
 	if ( o.surfaces ) {
@@ -404,6 +406,10 @@ export async function runIntake( o, { log = ( l ) => process.stderr.write( `${ l
 	let { record } = built;
 	plan.skip.length && ( record = withSavedStages( record, plan ) );
 	record = { ...record, rereadBasis: plan.skip.length ? plan.saved.rereadBasis : plan.basis };
+	// The code that read the record (lib/record-reader.mjs); a partial re-read brings no kept surface up to date.
+	const kept = Object.keys( keep.kept ).length;
+	const read = readerAfterRun( { reader, kept, saved: kept ? readJson( at.intake ).sources?.reader : null } );
+	record = { ...record, sources: { ...hashed, ...( read ? { reader: read } : {} ) } };
 	// The skeleton rows of the surfaces this run did not read are proposed again below from their saved inventories, with the read ones.
 	const readAgain = Object.keys( record.skeletons );
 	o.surfaces && ( record = { ...record, skeletons: withKeptSkeletons( record.skeletons, keep ) } );

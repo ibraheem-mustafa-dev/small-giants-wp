@@ -3,7 +3,8 @@
 //   handoff     the draft folder against its MANIFEST.json
 //   code        the route, parity, plugin and theme files against origin/main (refused only when upstream changed them and
 //               the working tree does not hold the change; --allow-old-code passes it and is recorded)
-//   intake      intake.json and facts.json against the draft (the intake code that read them is printed, never refused)
+//   intake      intake.json and facts.json against the draft and against the code that reads them (lib/record-reader.mjs); the
+//               site run reads facts.json again itself when only that code changed
 //   inventories saved inventories and skeleton files a run reuses, against the draft
 //   fill        a Fill a run reuses, against the draft (its origin stamp)
 //   snapshot    theme-snapshot.json against the export
@@ -29,6 +30,9 @@ import { pageMapStaleProblem, pageMapCommand, PAGE_MAP_STAGES } from './page-map
 import { factsFile } from './fact-record.mjs';
 import { runtimeParts } from './foundation-ports.mjs';
 import { md5, lfText, TEXT_FILE, normaliseBundle } from './deploy-hash.mjs';
+import { recordReader } from './record-reader.mjs';
+import { stageMark, unfinishedFill } from './stage-mark.mjs';
+import { isTimeout } from './intake-defects-store.mjs';
 import { sharedFrameworkDbPath } from './framework-db.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -79,22 +83,39 @@ const draftDrift = ( file, root, current ) => {
 	return record?.sources ? changedSources( record.sources, root, current ) : null;
 };
 
-const INTAKE_READER = [ 'scripts/computed-route/intake.mjs', 'scripts/computed-route/lib/intake-*.mjs' ];
-
-async function intakeChecks( { repo, client, git } ) {
+// intake.json and facts.json: the draft they were read from, and the code that read them (`sources.reader`, lib/record-reader.mjs).
+// `heal`: the run can read the record again itself (facts.json, offline from the export's replay file).
+function intakeChecks( { repo, client, readerOf } ) {
 	const root = path.join( repo, 'sites', client, 'handoff' );
 	const files = [ [ 'intake.json', path.join( repo, 'sites', client, 'build', 'intake', 'intake.json' ), `node scripts/computed-route/intake.mjs ${ client }` ], [ 'facts.json', factsFile( repo, client ), `node scripts/computed-route/intake.mjs --facts ${ client }` ] ];
 	const current = fs.existsSync( root ) ? sourcesOf( root, { commit: null } ) : null;
-	return Promise.all( files.filter( ( [ , file ] ) => current && fs.existsSync( file ) ).map( async ( [ name, file, cure ] ) => {
+	return files.filter( ( [ , file ] ) => current && fs.existsSync( file ) ).map( ( [ name, file, cure ] ) => {
 		const drift = draftDrift( file, root, current );
 		if ( drift?.length ) {
 			return old( name, `read from another version of the draft (${ some( drift ) })`, cure );
 		}
-		const commit = readJson( file ).sources?.route?.commit;
-		const changed = commit ? await git( [ 'diff', '--name-only', commit, '--', ...INTAKE_READER ] ).then( ( out ) => out.split( '\n' ).filter( Boolean ).length, () => null ) : null;
-		const reader = commit ? `read by intake code at ${ commit.slice( 0, 9 ) }${ changed ? ` (${ changed } reader file(s) changed since)` : '' }` : 'reader not recorded';
-		return ok( name, `${ drift ? 'this draft' : 'records no draft hashes' }, ${ reader }` );
-	} ) );
+		const { sources, gaps = [] } = readJson( file );
+		const held = sources?.reader;
+		const now = readerOf( name );
+		if ( held === now ) {
+			// What the run that wrote it could not finish: a failed stage, or a forced visit of the draft that timed out.
+			const failed = gaps.filter( ( g ) => String( g.construct ).startsWith( 'stage:' ) || 'skeleton-refresh' === g.construct || isTimeout( g ) );
+			if ( failed.length ) {
+				return old( name, `the run that wrote it did not finish ${ some( [ ...new Set( failed.map( ( g ) => g.stage ?? g.construct ) ) ] ) } (${ String( failed[ 0 ].error ).split( '\n' )[ 0 ].slice( 0, 160 ) })`, cure, 'FAILED' );
+			}
+			return ok( name, `${ drift ? 'this draft' : 'records no draft hashes' }, read by today's reading code (${ now.slice( 0, 12 ) })` );
+		}
+		const why = held ? `read by other reading code (${ held.slice( 0, 12 ) }) than this checkout runs (${ now.slice( 0, 12 ) })` : 'records no hash of the code that read it, so nothing proves today\'s code would read the same';
+		return { ...old( name, why, cure ), ...( 'facts.json' === name ? { heal: 'facts' } : {} ) };
+	} );
+}
+
+// facts.json read again by `intake.mjs --facts`. Returns why it could not be, or null.
+async function readFactsAgain( { repo, client } ) {
+	const { runFacts } = await import( './intake-facts-run.mjs' );
+	const said = [];
+	const code = await runFacts( { repo, client }, { log: ( line ) => said.push( line ) } );
+	return code ? said.pop() ?? `intake --facts exited ${ code }` : null;
 }
 
 // Saved inventories the inventory stage will take, and the skeleton files a run reuses in place of the stage that writes them.
@@ -149,6 +170,38 @@ function snapshotCheck( { repo, client } ) {
 function pageMapCheck( { repo, client } ) {
 	const why = pageMapStaleProblem( { repo, client } );
 	return why ? old( 'page map', why, `${ pageMapCommand( client ) }, then commit sites/${ client }/build/page-map.json` ) : ok( 'page map', 'what today\'s reader proposes' );
+}
+
+// ---------------------------------------------------------------- records a failed or stopped stage left (lib/stage-mark.mjs)
+// stage: what reads what it left, and the stages that make it again.
+const HANDOVERS = {
+	inventory: { readers: [ 'propose', 'fill' ] },
+	propose: { readers: [ 'fill' ] },
+	fill: { readers: [ 'build', 'solve', 'apply', 'walk', 'verify' ] },
+	build: { readers: [ 'solve', 'apply', 'walk', 'verify' ] },
+	solve: { readers: [ 'apply', 'walk', 'verify' ], redoneBy: [ 'build' ] },
+	apply: { readers: [ 'walk', 'verify' ], redoneBy: [ 'build' ] },
+};
+
+// One problem per stage that did not end well, is read by a chosen stage and is not made again by one. `hosts`: the headers,
+// outside the run, whose Fill a chosen mega panel reads.
+function handoverChecks( { repo, client, site, stages, keys, hosts = [] } ) {
+	const build = path.join( repo, 'sites', client, 'build' );
+	const chosen = ( list ) => list.some( ( s ) => stages.includes( s ) );
+	const why = ( surface, stage ) => ( 'fill' === stage ? unfinishedFill( path.join( build, 'qa', 'fill', surface ) ) : stageMark( { build, site, surface, stage } ) );
+	const bad = Object.entries( HANDOVERS ).flatMap( ( [ stage, h ] ) => {
+		if ( chosen( [ stage, ...( h.redoneBy ?? [] ) ] ) || ! chosen( h.readers ) ) {
+			return [];
+		}
+		const held = keys.map( ( k ) => [ k, why( k, stage ) ] ).filter( ( [ , w ] ) => w );
+		return held.length ? [ { stage, held } ] : [];
+	} );
+	const problems = bad.map( ( { stage, held } ) => old( `${ stage } records`, `the last ${ stage } did not end well for ${ some( held.map( ( [ k, w ] ) => `${ k } (${ w.split( '\n' )[ 0 ].slice( 0, 160 ) })` ) ) }`, `add ${ stage } to --stages, or leave ${ 1 === held.length ? 'that surface' : 'those surfaces' } out with --only`, 'FAILED' ) );
+	const failedHosts = stages.includes( 'fill' ) ? hosts.filter( ( k ) => why( k, 'fill' ) ) : [];
+	if ( failedHosts.length ) {
+		problems.push( old( 'header Fill', `a mega panel of this run reads the Fill of ${ some( failedHosts ) }, which did not end well`, `add ${ failedHosts.join( ',' ) } to --only`, 'FAILED' ) );
+	}
+	return problems.length ? problems : ok( 'earlier stages', 'none this run reads past ended badly' );
 }
 
 // ---------------------------------------------------------------- the code
@@ -399,16 +452,17 @@ const gitIn = ( repo ) => ( args, input = null ) => new Promise( ( resolve, reje
 
 // { lines, problems, record }. `keys`: the run's surfaces; `savedSlugs`: the intake surfaces whose saved inventory the
 // inventory stage takes. `dbFile` and `themeJson` are for tests.
-export async function checkRunVersions( { repo, client, site, target, stages, keys, savedSlugs = [], allowOldCode = false, dbFile = process.env.SGS_FRAMEWORK_DB || sharedFrameworkDbPath(), themeJson } ) {
+export async function checkRunVersions( { repo, client, site, target, stages, keys, savedSlugs = [], hosts = [], allowOldCode = false, reread = false, dbFile = process.env.SGS_FRAMEWORK_DB || sharedFrameworkDbPath(), themeJson, readerOf = recordReader, readFacts = readFactsAgain } ) {
 	const started = Date.now();
 	const git = gitIn( repo );
-	const at = { repo, client, site, target, stages, keys, savedSlugs, git };
+	const at = { repo, client, site, target, stages, keys, savedSlugs, hosts, git, readerOf };
 	const guard = ( input, check ) => Promise.resolve().then( check ).catch( ( e ) => old( input, `it could not be checked: ${ e.message.split( '\n' )[ 0 ] }`, 'fix the named file, then run again' ) );
 	const inputs = ( await Promise.all( [
 		guard( 'code', () => codeCheck( { repo, git, allowOldCode } ) ),
 		guard( 'draft', () => handoffCheck( at ) ),
 		...( READS.intake( stages ) ? [ guard( 'intake records', () => intakeChecks( at ) ) ] : [] ),
 		guard( 'inventories', () => inventoryChecks( at ) ),
+		guard( 'earlier stages', () => handoverChecks( at ) ),
 		...( READS.reusedFill( stages ) ? [ guard( 'reused Fill', () => reusedFillCheck( at ) ) ] : [] ),
 		...( READS.intake( stages ) ? [ guard( 'theme snapshot', () => snapshotCheck( at ) ) ] : [] ),
 		...( READS.pageMap( stages ) ? [ guard( 'page map', () => pageMapCheck( at ) ) ] : [] ),
@@ -416,13 +470,31 @@ export async function checkRunVersions( { repo, client, site, target, stages, ke
 		...( READS.records( stages ) ? [ guard( 'setting records', () => recordsCheck( at ) ) ] : [] ),
 		...( READS.site( stages ) ? [ guard( 'build', () => buildCheck( at ) ), guard( 'site copy', () => siteChecks( { repo, site, target, ...( themeJson ? { themeJson } : {} ) } ) ) ] : [] ),
 	] ) ).flat();
+	// A record the run can read again itself is read again, when nothing else refuses the run.
+	if ( reread && inputs.every( ( i ) => ! i.problem || i.heal ) ) {
+		for ( const i of inputs.filter( ( x ) => x.heal ) ) {
+			const t = Date.now();
+			const failed = await readFacts( at );
+			const again = failed ? null : intakeChecks( at ).find( ( x ) => x.input === i.input );
+			if ( again && ! again.problem ) {
+				inputs[ inputs.indexOf( i ) ] = ok( i.input, `read again by this run in ${ Math.round( ( Date.now() - t ) / 1000 ) }s (it was old: ${ i.problem.why }); ${ again.version }` );
+			} else {
+				i.problem.why += `; reading it again failed: ${ failed ?? again?.problem.why ?? 'no record was written' }`;
+			}
+		}
+	}
 	const problems = inputs.filter( ( i ) => i.problem ).map( ( i ) => ( { input: i.input, ...i.problem } ) );
 	const code = inputs.find( ( i ) => 'code' === i.input )?.facts ?? null;
 	return {
-		lines: inputs.map( ( i ) => `site-run: version ${ i.problem ? 'OLD ' : 'ok  ' } ${ i.input }: ${ i.version }` ),
+		lines: inputs.map( ( i ) => `site-run: version ${ i.problem ? 'OLD ' : 'ok  ' } ${ i.input }: ${ i.problem && 'FAILED' === i.version ? i.problem.why : i.version }` ),
 		problems,
 		record: { checkedInMs: Date.now() - started, allowOldCode, code, inputs: Object.fromEntries( inputs.map( ( i ) => [ i.input, i.version ] ) ) },
 	};
 }
 
-export const refusal = ( problems ) => `refused before any stage: ${ problems.length } input(s) are an old version\n${ problems.map( ( p ) => `- ${ p.input }: ${ p.why }\n  cure: ${ p.cure }` ).join( '\n' ) }`;
+// The inputs one command brings current together (regenerate-generated-files.py --current).
+const TOGETHER = [ 'database', 'setting records', 'build', 'site copy', 'site theme.json' ];
+export const refusal = ( problems, site = '' ) => {
+	const at = site.startsWith( 'local-' ) && problems.some( ( p ) => TOGETHER.includes( p.input ) ) ? `\nThe setting records, database, build and site copy together: python plugins/sgs-blocks/scripts/regenerate-generated-files.py --current ${ site }` : '';
+	return `refused before any stage: ${ problems.length } input(s) are an old version or a failed stage's\n${ problems.map( ( p ) => `- ${ p.input }: ${ p.why }\n  cure: ${ p.cure }` ).join( '\n' ) }${ at }`;
+};

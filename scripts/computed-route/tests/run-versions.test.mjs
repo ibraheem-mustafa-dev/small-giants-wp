@@ -14,6 +14,8 @@ import { applyReadDir, keepable } from '../lib/apply-read-cache.mjs';
 import { openRunRecord } from '../lib/site-run-timing.mjs';
 import { sourcesOf } from '../lib/freshness.mjs';
 import { draftHashOf, stampOrigin } from '../lib/origin-file.mjs';
+import { recordReader, readerAfterRun } from '../lib/record-reader.mjs';
+import { stageMarks, stageMark, markFill, clearFill, unfinishedFill } from '../lib/stage-mark.mjs';
 import { walkFolder, sha256 } from '../lib/handoff.mjs';
 import { md5 } from '../lib/deploy-hash.mjs';
 
@@ -46,8 +48,10 @@ function fixture( t ) {
 	exportDraft( '<main>one</main>\n' );
 	const manifest = JSON.parse( fs.readFileSync( path.join( handoff, 'MANIFEST.json' ), 'utf8' ) );
 	const sources = sourcesOf( handoff, { commit: null } );
-	write( path.join( client, 'build', 'intake', 'intake.json' ), { sources, skeletons: {} } );
-	write( path.join( client, 'build', 'intake', 'facts.json' ), { sources } );
+	const readers = { 'intake.json': 'a'.repeat( 64 ), 'facts.json': 'f'.repeat( 64 ) };
+	const record = ( name, reader = readers[ name ] ) => write( path.join( client, 'build', 'intake', name ), { sources: { ...sourcesOf( handoff, { commit: null } ), ...( reader ? { reader } : {} ) }, ...( 'intake.json' === name ? { skeletons: {} } : {} ) } );
+	record( 'intake.json' );
+	record( 'facts.json' );
 	write( path.join( client, 'build', 'intake', 'inventories', 'story.json' ), { sources } );
 	write( path.join( client, 'build', 'skeleton', 'home.inventory.json' ), { sources } );
 	write( path.join( client, 'build', 'skeleton', 'home.proposal.json' ), { sources } );
@@ -61,8 +65,8 @@ function fixture( t ) {
 	write( path.join( plugin, 'sgs-blocks.php' ), '<?php\n' );
 	write( path.join( plugin, 'package-lock.json' ), {} );
 	write( at( 'theme', 'sgs-theme', 'style.css' ), 'body{}\n' );
-	const record = { block: 'sgs/card', entries: [ 'title' ], stamp: { inputs: { 'includes/helpers.php': md5( "<?php\nreturn 1;\n" ).slice( 0, 16 ), 'reach:assets/x.css': 'left to the record check' } } };
-	write( path.join( plugin, 'scripts', 'data', 'setting-records', 'card.json' ), record );
+	const settingRecord = { block: 'sgs/card', entries: [ 'title' ], stamp: { inputs: { 'includes/helpers.php': md5( "<?php\nreturn 1;\n" ).slice( 0, 16 ), 'reach:assets/x.css': 'left to the record check' } } };
+	write( path.join( plugin, 'scripts', 'data', 'setting-records', 'card.json' ), settingRecord );
 	write( at( '.gitignore' ), 'plugins/sgs-blocks/build/\n' );
 
 	const build = () => {
@@ -94,7 +98,7 @@ function fixture( t ) {
 	const attr = db.prepare( 'INSERT INTO block_attributes VALUES (?, ?, ?)' );
 	attr.run( 'sgs/card', 'title', 'sgs' );
 	attr.run( 'sgs/card', 'sgsHide', 'sgs-ext' );
-	db.prepare( 'INSERT INTO setting_record_blocks VALUES (?, ?)' ).run( 'sgs/card', JSON.stringify( record ) );
+	db.prepare( 'INSERT INTO setting_record_blocks VALUES (?, ?)' ).run( 'sgs/card', JSON.stringify( settingRecord ) );
 	db.close();
 	const sql = ( text ) => {
 		const open = new DatabaseSync( dbFile );
@@ -102,9 +106,9 @@ function fixture( t ) {
 		open.close();
 	};
 
-	const check = ( o = {} ) => checkRunVersions( { repo, client: 'acme', site: 'local-acme', target: { pluginDir: path.join( site, 'wp-content', 'plugins', 'sgs-blocks' ) }, stages: ALL, keys: [ 'home' ], savedSlugs: [ 'story' ], dbFile, themeJson: async () => ( { version: 3 } ), ...o } );
+	const check = ( o = {} ) => checkRunVersions( { repo, client: 'acme', site: 'local-acme', target: { pluginDir: path.join( site, 'wp-content', 'plugins', 'sgs-blocks' ) }, stages: ALL, keys: [ 'home' ], savedSlugs: [ 'story' ], dbFile, themeJson: async () => ( { version: 3 } ), readerOf: ( name ) => readers[ name ], ...o } );
 	const old = async ( o ) => ( await check( o ) ).problems.map( ( p ) => p.input ).sort();
-	return { repo, site, plugin, client, handoff, git, sql, check, old, exportDraft, build, sync };
+	return { repo, site, plugin, client, handoff, git, sql, check, old, exportDraft, build, sync, record, readers };
 }
 
 test( 'a current checkout, site and database pass, with a line for each input', async ( t ) => {
@@ -209,6 +213,135 @@ test( 'a site running other files is refused; line endings and webpack module nu
 	assert.deepEqual( await f.old( { themeJson: async () => ( { version: 3, settings: {} } ) } ), [ 'site theme.json' ] );
 } );
 
+test( 'a record read by other reading code, or naming none, is refused with its cure', async ( t ) => {
+	for ( const reader of [ 'b'.repeat( 64 ), null ] ) {
+		for ( const [ name, cure ] of [ [ 'intake.json', 'node scripts/computed-route/intake.mjs acme' ], [ 'facts.json', 'node scripts/computed-route/intake.mjs --facts acme' ] ] ) {
+			const f = fixture( t );
+			f.record( name, reader );
+			const { problems } = await f.check();
+			assert.deepEqual( problems.map( ( p ) => [ p.input, p.cure ] ), [ [ name, cure ] ], `${ name } ${ reader ? 'from other code' : 'with no reader hash' }` );
+		}
+	}
+} );
+
+test( 'the site run reads an old facts.json again itself, unless something else refuses it', async ( t ) => {
+	const f = fixture( t );
+	f.record( 'facts.json', null );
+	let reads = 0;
+	const readFacts = async () => {
+		reads++;
+		f.record( 'facts.json' );
+		return null;
+	};
+	const r = await f.check( { reread: true, readFacts } );
+	assert.deepEqual( r.problems, [] );
+	assert.equal( reads, 1 );
+	assert.match( r.record.inputs[ 'facts.json' ], /^read again by this run in \d+s \(it was old: records no hash/ );
+
+	f.record( 'facts.json', null );
+	assert.deepEqual( await f.old( { readFacts } ), [ 'facts.json' ], 'a check that may not write reads nothing' );
+	f.record( 'intake.json', null );
+	assert.deepEqual( await f.old( { reread: true, readFacts } ), [ 'facts.json', 'intake.json' ] );
+	assert.equal( reads, 1, 'a run that refuses anyway reads nothing' );
+
+	f.record( 'intake.json' );
+	const failed = await f.check( { reread: true, readFacts: async () => 'no replay file' } );
+	assert.match( failed.problems[ 0 ].why, /reading it again failed: no replay file/ );
+	assert.match( fs.readFileSync( path.join( ROUTE, 'site-run.mjs' ), 'utf8' ), /checkRunVersions\( \{[^\n]*reread: true \} \);/ );
+} );
+
+test( 'the reader hash follows the reading code and its data files, not the code beside them', ( t ) => {
+	const root = fs.mkdtempSync( path.join( os.tmpdir(), 'record-reader-' ) );
+	t.after( () => fs.rmSync( root, { recursive: true, force: true } ) );
+	const route = path.join( root, 'scripts', 'computed-route' );
+	const code = ( { read = 1, beside = 1, proposed = 1 } = {} ) => {
+		write( path.join( route, 'lib', 'reader.mjs' ), `import { propose } from './propose.mjs';\nconst words = 'data/words.json';\nexport function read() { return [ words, propose(), ${ read } ]; }\nexport function beside() { return ${ beside }; }\n` );
+		write( path.join( route, 'lib', 'propose.mjs' ), `export function propose() { return ${ proposed }; }\n` );
+	};
+	const words = ( w ) => write( path.join( route, 'data', 'words.json' ), { w } );
+	const readers = { x: { roots: [ [ 'lib/reader.mjs', [ 'read' ] ] ], stops: [ [ 'lib/propose.mjs', [ 'propose' ] ] ] } };
+	const hash = () => recordReader( 'x', { route, readers } );
+	code();
+	words( 1 );
+	const first = hash();
+	code( { beside: 2, proposed: 2 } );
+	assert.equal( hash(), first, 'code the read does not use, and the proposer it stops at' );
+	code( { read: 2 } );
+	assert.notEqual( hash(), first );
+	code();
+	words( 2 );
+	assert.notEqual( hash(), first );
+	assert.throws( () => recordReader( 'x', { route, readers: { x: { roots: [ [ 'lib/reader.mjs', [ 'renamed' ] ] ], stops: [] } } } ), /renamed, which is not there/ );
+} );
+
+test( 'every reading function is there, and each writer of a record stamps it', () => {
+	assert.match( recordReader( 'facts.json' ), /^[0-9a-f]{64}$/ );
+	assert.match( recordReader( 'intake.json' ), /^[0-9a-f]{64}$/ );
+	const facts = fs.readFileSync( path.join( ROUTE, 'lib', 'fact-record.mjs' ), 'utf8' );
+	assert.match( facts, /sources: \{ \.\.\.taken, reader: recordReader\( 'facts\.json' \) \}/ );
+	const intake = fs.readFileSync( path.join( ROUTE, 'lib', 'intake-run.mjs' ), 'utf8' );
+	assert.match( intake, /const reader = recordReader\( 'intake\.json' \);/ );
+	assert.match( intake, /sources: \{ \.\.\.hashed, \.\.\.\( read \? \{ reader: read \} : \{\} \) \}/ );
+	const schema = JSON.parse( fs.readFileSync( path.join( ROUTE, 'data', 'intake.schema.json' ), 'utf8' ) );
+	assert.ok( schema.properties.sources.properties.reader );
+	assert.equal( readerAfterRun( { reader: 'new', kept: 0, saved: null } ), 'new' );
+	assert.equal( readerAfterRun( { reader: 'new', kept: 3, saved: 'new' } ), 'new' );
+	assert.equal( readerAfterRun( { reader: 'new', kept: 3, saved: 'old' } ), 'old' );
+	assert.equal( readerAfterRun( { reader: 'new', kept: 3, saved: undefined } ), undefined );
+} );
+
+test( 'what a failed or stopped stage left is refused unless the run makes it again', async ( t ) => {
+	const f = fixture( t );
+	const build = path.join( f.client, 'build' );
+	const marks = stageMarks( build, 'local-acme' );
+	const without = ( ...skip ) => ALL.filter( ( s ) => ! skip.includes( s ) );
+
+	marks.start( 'home', 'build' );
+	assert.deepEqual( await f.old( { stages: [ 'solve', 'apply', 'walk' ] } ), [ 'build records' ], 'a build that never ended' );
+	assert.ok( ! ( await f.old( { stages: [ 'build', 'solve' ] } ) ).includes( 'build records' ), 'the run builds again' );
+	assert.ok( ! ( await f.old( { stages: [ 'inventory', 'propose' ] } ) ).includes( 'build records' ), 'no chosen stage reads it' );
+	assert.equal( stageMark( { build, site: 'local-other', surface: 'home', stage: 'build' } ), null, 'another copy is not marked' );
+	marks.end( 'home', 'build', true );
+
+	marks.end( 'home', 'solve', false, 'exit 1: the post was not written back' );
+	assert.match( refusal( ( await f.check( { stages: [ 'walk' ] } ) ).problems ), /solve records: the last solve did not end well for home \(exit 1/ );
+	assert.ok( ! ( await f.old( { stages: [ 'build', 'walk' ] } ) ).includes( 'solve records' ), 'a build writes the post again' );
+	marks.end( 'home', 'solve', true );
+
+	const fillRoot = path.join( build, 'qa', 'fill', 'home' );
+	const run = ( stamp, { tree = true, marked = false } = {} ) => {
+		const dir = path.join( fillRoot, stamp );
+		fs.mkdirSync( dir, { recursive: true } );
+		tree && write( path.join( dir, 'filled.tree.json' ), {} );
+		marked && markFill( dir );
+		return dir;
+	};
+	run( '2026-01-01T00-00-00' );
+	assert.equal( unfinishedFill( fillRoot ), null );
+	const stopped = run( '2026-01-02T00-00-00', { marked: true } );
+	assert.match( unfinishedFill( fillRoot ), /never ended/, 'a half-written tree, and the older Fill is no stand-in' );
+	assert.deepEqual( await f.old( { stages: [ 'build', 'walk' ] } ), [ 'fill records' ] );
+	assert.ok( ! ( await f.old( { stages: without( 'inventory' ) } ) ).includes( 'fill records' ), 'the run fills again' );
+	const panel = { keys: [], hosts: [ 'home' ], stages: [ 'propose', 'fill' ] };
+	assert.deepEqual( ( await f.old( panel ) ).filter( ( x ) => 'header Fill' === x ), [ 'header Fill' ] );
+	clearFill( stopped );
+	assert.equal( unfinishedFill( fillRoot ), null );
+	run( '2026-01-03T00-00-00', { tree: false } );
+	assert.match( unfinishedFill( fillRoot ), /wrote no tree/ );
+} );
+
+test( 'an intake record written by a run that did not finish is refused', async ( t ) => {
+	const f = fixture( t );
+	const file = path.join( f.client, 'build', 'intake', 'intake.json' );
+	const written = JSON.parse( fs.readFileSync( file, 'utf8' ) );
+	for ( const gap of [ { construct: 'stage:census', error: 'the page closed', stage: 'census' }, { construct: 'defect-visit', error: 'timed out after 60s', stage: 'draft defects' }, { construct: 'skeleton-refresh', error: 'no database', stage: 'skeletons' } ] ) {
+		write( file, { ...written, gaps: [ gap ] } );
+		assert.deepEqual( await f.old(), [ 'intake.json' ], gap.construct );
+	}
+	write( file, { ...written, gaps: [ { construct: 'css-rule', error: 'not modelled', stage: 'census' } ] } );
+	assert.deepEqual( await f.old(), [], 'an ordinary gap is what the draft holds, not a failed run' );
+} );
+
 test( 'a page map the reader cannot stand behind is refused', async ( t ) => {
 	const f = fixture( t );
 	write( path.join( f.client, 'build', 'page-map.json' ), { rows: [ { slug: 'gone', route: 'gone' } ] } );
@@ -237,6 +370,12 @@ test( 'the site run checks before any write and keeps the versions in run.json',
 	const run = fs.readFileSync( path.join( ROUTE, 'site-run.mjs' ), 'utf8' );
 	const at = ( text ) => run.indexOf( text );
 	assert.ok( at( 'await checkRunVersions(' ) > 0 && at( 'await checkRunVersions(' ) < at( 'recordAddresses( {' ) && at( 'recordAddresses( {' ) < at( 'openRecord( {' ) );
+	// Each stage is marked before it starts and Fill marks its own folder, taken off only after its last check.
+	assert.match( run, /surfaceStepper\( \{ stages, note, start: marks\.start \} \)/ );
+	const walker = fs.readFileSync( path.join( ROUTE, '..', 'parity', 'draft-live-walk.mjs' ), 'utf8' );
+	assert.match( walker, /'draft' === side \? loadDraft\( page, / );
+	const fill = fs.readFileSync( path.join( ROUTE, 'fill.mjs' ), 'utf8' );
+	assert.ok( fill.indexOf( 'markFill( outDir )' ) < fill.indexOf( "put( 'filled.tree.json'" ) && fill.indexOf( 'clearFill( outDir )' ) > fill.indexOf( 'throw new Error( lostMessage(' ) );
 	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'run-record-' ) );
 	t.after( () => fs.rmSync( dir, { recursive: true, force: true } ) );
 	openRunRecord( { dir, client: 'acme', versions: { allowOldCode: false, inputs: { draft: 'export x' } } } ).end();

@@ -199,14 +199,16 @@ function declaredAt( file, name, seen = new Set() ) {
 }
 
 // The declarations a kind of read runs: { hash, modules: { <path relative to the repo>: [ names ] }, packages: { name: version } }. `roots` is [ [ file, [ names ] ] ] (READ_ROOTS' shape).
-export function readerCode( roots, { route = ROUTE } = {} ) {
+// `stops`: [ [ file relative to the route folder, [ names ] ] ] not followed, for code that shapes no value of the read.
+export function readerCode( roots, { route = ROUTE, stops = [] } = {} ) {
 	const repo = path.resolve( route, '..', '..' );
 	const reached = new Map();
 	const wholes = new Set();
 	const queue = [];
+	const stopped = new Set( stops.flatMap( ( [ file, names ] ) => names.map( ( n ) => declaredAt( path.join( route, file ), n ) ).filter( Boolean ).map( ( h ) => `${ h.file } ${ h.name }` ) ) );
 	const add = ( file, name ) => {
 		const hit = declaredAt( file, name );
-		if ( hit ) {
+		if ( hit && ! stopped.has( `${ hit.file } ${ hit.name }` ) ) {
 			const names = reached.get( hit.file ) ?? reached.set( hit.file, new Set() ).get( hit.file );
 			if ( ! names.has( hit.name ) ) {
 				names.add( hit.name );

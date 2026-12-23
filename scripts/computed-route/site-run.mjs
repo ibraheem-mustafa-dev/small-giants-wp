@@ -143,6 +143,8 @@ import { blockSchema } from './lib/resolve.mjs';
 import { summaryRows } from './lib/apply-summary.mjs';
 import { writeWordingReport } from './lib/draft-wordings.mjs';
 import { checkRunVersions, refusal } from './lib/run-versions.mjs';
+import { stageMarks, markFill } from './lib/stage-mark.mjs';
+import { clearJournal, journalFile } from './lib/solve-journal.mjs';
 import { runToastStage, TOAST, toastPlan } from './lib/site-run-toast.mjs';
 import { applyRunSettings, settingsDetail } from './lib/site-run-settings.mjs';
 import { readToast } from './toast-read.mjs';
@@ -444,7 +446,7 @@ export async function completeRuns( { runs, built, note, open = builtReader, sta
 	await reader?.close();
 }
 
-export function surfaceStepper( { stages, note, now = Date.now } ) {
+export function surfaceStepper( { stages, note, start = () => {}, now = Date.now } ) {
 	return ( key, wooPage ) => async ( stage, fn ) => {
 		if ( ! stages.includes( stage ) ) {
 			note( key, stage, true, 0, null, 'not in --stages' );
@@ -454,6 +456,7 @@ export function surfaceStepper( { stages, note, now = Date.now } ) {
 			note( key, stage, true, 0, null, `WooCommerce's own ${ wooPage } page keeps WooCommerce's content (its layout is the template-<slug> surface)`, true );
 			return 'walk' !== stage;
 		}
+		start( key, stage );
 		const t = now();
 		const waits = { ms: 0 };
 		const timing = () => ( { started: t, waited: waits.ms } );
@@ -584,10 +587,12 @@ async function siteRun( argv, openRecord ) {
 	// Every saved file the chosen stages read is this checkout's and this draft's, or the run stops here, before any write (lib/run-versions.mjs).
 	const asKeys = runKeys( surfaces, only, { copies: ! argv.includes( '--no-copies' ) } );
 	const saved = readJson( path.join( build, 'intake', 'intake.json' ) ).skeletons;
-	const versions = await checkRunVersions( { repo: REPO, client, site, target, stages, keys: asKeys, savedSlugs: draftReadKeys( { surfaces, keys: asKeys, withContent } ).filter( ( k ) => readsSavedInventory( saved?.[ surfaces[ k ].intakeSurface ] ) ).map( ( k ) => surfaces[ k ].intakeSurface ), allowOldCode: argv.includes( '--allow-old-code' ) } );
+	// The headers outside the run whose Fill a mega panel of it reads (lib/fill-host-paint.mjs).
+	const hosts = fs.existsSync( factsFile( REPO, client ) ) ? [ ...new Set( asKeys.map( ( key ) => hostSurfaceKey( { surfaces, skeletons: saved, facts: readJson( factsFile( REPO, client ) ), key } ) ) ) ].filter( ( h ) => h && ! asKeys.includes( h ) ) : [];
+	const versions = await checkRunVersions( { repo: REPO, client, site, target, stages, hosts, keys: asKeys, savedSlugs: draftReadKeys( { surfaces, keys: asKeys, withContent } ).filter( ( k ) => readsSavedInventory( saved?.[ surfaces[ k ].intakeSurface ] ) ).map( ( k ) => surfaces[ k ].intakeSurface ), allowOldCode: argv.includes( '--allow-old-code' ), reread: true } );
 	versions.lines.forEach( ( line ) => console.log( line ) );
 	if ( versions.problems.length ) {
-		throw new Error( refusal( versions.problems ) );
+		throw new Error( refusal( versions.problems, site ) );
 	}
 	// The address the site gives each page, before any stage writes a link (lib/site-addresses.mjs).
 	try {
@@ -619,12 +624,15 @@ async function siteRun( argv, openRecord ) {
 	const builtTrees = new Map();
 	// The surfaces a failed Solve left with no finished post (solveStage).
 	const lostPosts = new Set();
+	const marks = stageMarks( build, site );
 	const save = () => fs.writeFileSync( path.join( dir, 'status.json' ), `${ JSON.stringify( status, null, 2 ) }\n` );
 	// `skipped`: why the stage did not run (it is recorded ok, with the reason, and printed `skip`); `na`: it has nothing to do by design.
 	// `timing`: when the stage started and how long it queued ({ started, waited }); without it the stage ended now and queued for nothing.
 	const note = ( key, stage, ok, ms, detail, skipped = null, na = false, failureClass = null, { started = Date.now() - ms, waited = 0 } = {} ) => {
 		const record = stageRecord( { ok, ms, detail, skipped, na, failureClass, started, waited } );
 		( status[ key ] ||= {} )[ stage ] = record;
+		// A stage that failed, or was held, stays marked until it ends well (lib/stage-mark.mjs).
+		( ! skipped || na ) && marks.end( key, stage, ok, detail );
 		save();
 		console.log( stageLine( key, stage, record ) );
 	};
@@ -673,7 +681,7 @@ async function siteRun( argv, openRecord ) {
 	const liveDraftUrl = async ( entry, url ) => rebaseDraftUrl( url, new URL( ( await serverFor( entry ) ).url ).origin );
 	const certs = process.env.NODE_EXTRA_CA_CERTS || 'C:\\Users\\Bean\\AppData\\Roaming\\Python\\Python313\\site-packages\\certifi\\cacert.pem';
 
-	const stepper = surfaceStepper( { stages, note } );
+	const stepper = surfaceStepper( { stages, note, start: marks.start } );
 	const filledRuns = [];
 	// The Fill folder of every surface this run may write the site from: its site-wide files are applied after the builds (settingsStage).
 	const siteRuns = new Map();
@@ -816,6 +824,8 @@ async function siteRun( argv, openRecord ) {
 			walkUrl = o?.route ? withRoute( fillUrl, o.route, intake.routing ?? null ) : fillUrl;
 			return o ? `${ tail } (state "${ o.state }" open at ${ o.widthsOpen.join( ', ' ) }px)` : tail;
 		} ) ) {
+			// The Fill folder is marked too: Fill itself can end well on a surface whose state never rendered.
+			fs.existsSync( out ) && markFill( out, status[ key ].fill.detail );
 			return;
 		}
 		// A surface read at only some of the widths the draft puts it at is held: nothing is built or applied from it (lib/fill-partial-read.mjs).
@@ -949,6 +959,8 @@ async function siteRun( argv, openRecord ) {
 		} ), waits ) ) ) {
 			return;
 		}
+		// The post holds this build's tree, so writes an earlier Solve left unjudged are gone with the post they were on.
+		tree && clearJournal( journalFile( build, key ) );
 		// The tree the gate chain reads for this surface: the copy a template built, else the Fill this build took (the whole Filled tree,
 		// its shell's nodes included).
 		builtTrees.set( key, slug ? tree : path.relative( REPO, path.join( ctx.out, 'filled.tree.json' ) ) );
@@ -991,6 +1003,8 @@ async function siteRun( argv, openRecord ) {
 				throw e;
 			}
 		} );
+		// A Solve that failed and built the post again left it as its build did: nothing is unfinished.
+		lostPosts.has( key ) || marks.end( key, SOLVE, true );
 		return lostPosts.has( key ) ? null : ctx;
 	}
 

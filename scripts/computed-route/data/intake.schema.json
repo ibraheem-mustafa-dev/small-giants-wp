@@ -66,6 +66,7 @@
       ],
       "additionalProperties": false,
       "properties": {
+        "reader": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
         "files": {
           "type": "object",
           "additionalProperties": {

@@ -13,6 +13,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { loadAjv, schemaProblems, readJson } from './handoff.mjs';
 import { sourcesOf, assertCurrent, changedSources } from './freshness.mjs';
+import { recordReader } from './record-reader.mjs';
 import { templateKey } from './fact-key.mjs';
 import { readTemplate } from './read-template.mjs';
 import { readLogic, READ_WIDTHS } from './read-logic.mjs';
@@ -158,7 +159,7 @@ export async function buildFactRecord( { folder, client, entry, harPath = null, 
 		animationFile.error && animations.gaps.push( { construct: 'animations', draftId: 'animations.json', error: `animations.json could not be read: ${ animationFile.error }` } );
 		const assets = readAssets( { folder, template, logicPaths: logicAssetPaths( logic ) } );
 		const instances = instancesOf( { inventoriesDir, folder, current: taken } );
-		const record = joinFacts( { client, sources: taken, widths, template, logic, surfaces, animations, assets, readme: readReadme( { folder } ), instances } );
+		const record = joinFacts( { client, sources: { ...taken, reader: recordReader( 'facts.json' ) }, widths, template, logic, surfaces, animations, assets, readme: readReadme( { folder } ), instances } );
 		return { record, blocked: sandbox ? [] : sb.blocked };
 	} finally {
 		if ( ! sandbox ) {
