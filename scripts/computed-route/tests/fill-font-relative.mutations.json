@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "const diffs = contextDiffs( prop, slot, fontPx ? { ...measured, fontPx } : measured,",
+		"replace": "const diffs = contextDiffs( prop, slot, measured,",
+		"why": "a default stated in the font size stands on a node whose text is another size"
+	},
+	{
+		"file": "lib/fill-font-relative.mjs",
+		"find": "|| Math.abs( Number( n ) * base - px ) <= PX_TOL ) );",
+		"replace": "|| true ) );",
+		"why": "a default another rule drew is read as stated in the font size"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "return parseFloat( written ?? own ?? st.shown?.get( `${ rec.index }|font-size` )?.[ w ] ?? ownFontPx( w ) ) || recorded;",
+		"replace": "return parseFloat( ownFontPx( w ) ) || recorded;",
+		"why": "the draft element's text size decides over what the clone's root shows"
+	},
+	{
+		"file": "lib/fill-step-rungs.mjs",
+		"find": "w.state || w.restores || ! w.prop",
+		"replace": "w.state || ! w.prop",
+		"why": "a write that only restores a default gets custom CSS between the tiers"
+	},
+	{
+		"file": "lib/equal-context.mjs",
+		"find": "! node.held?.length && measured.fontPx",
+		"replace": "measured.fontPx",
+		"why": "the font size is named beside a setting that paints instead of the default"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "...( res.restores ? { restores: true } : {} ) } );",
+		"replace": "} );",
+		"why": "the write does not say it restores a default"
+	}
+]

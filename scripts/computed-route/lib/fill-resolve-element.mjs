@@ -30,6 +30,7 @@ import { normalKeywords, inlineBoxLineHeight } from './fill-normal-keywords.mjs'
 import { gutterBaseline, sectionPadBaseline } from './fill-gutter.mjs';
 import { sweepResult } from './fill-underline-sweep.mjs';
 import { BOX_LOOK, parentDrawsBox, ancestorPartHolds, rootTwinProps, rootDefersTo } from './fill-shared-element.mjs';
+import { restoresDefault } from './fill-font-relative.mjs';
 import { notInForce } from './fill-device-mode.mjs';
 import { nodeItemPaint } from './fill-parent-item.mjs';
 import { autoMargins, placedBy, SELF_PROPS } from './fill-auto-centre.mjs';
@@ -78,7 +79,7 @@ export function apply( st, rec, ref, target, prop, res, slot ) {
 		}
 		const { before, after } = setAttr( node, w );
 		changed++;
-		st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot, ...from, prop, attr: w.attr, before, after, widths, how: res.how, ...( w.unit ? { unit: true } : {} ) } );
+		st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot, ...from, prop, attr: w.attr, before, after, widths, how: res.how, ...( w.unit ? { unit: true } : {} ), ...( res.restores ? { restores: true } : {} ) } );
 		// The switch the fixture turned on for this setting (childIconShowBackground for childIconBackground).
 		const gate = gateFor( st, rec.name, st.calFor( rec.name, rec ), blockSchema( rec.name ), w.attr, node.attributes );
 		if ( gate ) {
@@ -675,7 +676,9 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 				const bare = ! layer && ! /^text-decoration/.test( prop ) && statesInitialOnly( prop, draft );
 				// A draft value written with a token the site's snapshot carries is written as that token's reference (Spec 32 FR-32-29).
 				res.writes = tokenWrites( st, target, prop, draft, res.writes, fontPx ).filter( ( w ) => ownerKeeps( st, rec, ref, target, prop, w, res.slot, words.has( w.attr ), bare ) );
-				apply( st, rec, ref, target, prop, { ...res, readSlot: slot, answers: answeredWidths( prop, draft, res ) }, res.slot );
+				const restoredAt = baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ).restoredAt;
+				const restores = restoresDefault( draft, Object.keys( res.included || {} ), ( w ) => restoredAt( res.slot, Number( w ) ) );
+				apply( st, rec, ref, target, prop, { ...res, readSlot: slot, answers: answeredWidths( prop, draft, res ), restores }, res.slot );
 				res.writes.forEach( ( w ) => recordOwner( st, rec, target, prop, w.attr, target.slot === res.slot, words.has( w.attr ), bare ) );
 				// The parts below the ones this setting paints inherit what it wrote (lib/fill-part-inherit.mjs).
 				! layer && INHERITED.includes( prop ) && recordPartPaint( { st, rec, cal, prop, draft, widths: answeredWidths( prop, draft, res ), res } );

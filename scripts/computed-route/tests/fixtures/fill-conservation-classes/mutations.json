@@ -97,8 +97,8 @@
  },
  {
   "file": "lib/fill-resolve-element.mjs",
-  "find": ", answers: answeredWidths( prop, draft, res ) }, res.slot );",
-  "replace": " }, res.slot );",
+  "find": ", answers: answeredWidths( prop, draft, res ), restores }, res.slot );",
+  "replace": ", restores }, res.slot );",
   "why": "the write does not name the read widths it answers"
  },
  {

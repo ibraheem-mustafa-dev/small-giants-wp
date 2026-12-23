@@ -71,7 +71,7 @@ export function stepStretches( prop, series, tierValue ) {
 function written( writes ) {
 	const out = new Map();
 	for ( const w of writes ) {
-		if ( ! READ_HOW.includes( w.how ) || w.state || ! w.prop || ! w.node ) {
+		if ( ! READ_HOW.includes( w.how ) || w.state || w.restores || ! w.prop || ! w.node ) {
 			continue;
 		}
 		const key = `${ w.node }|${ w.slot ?? '' }|${ w.prop }`;

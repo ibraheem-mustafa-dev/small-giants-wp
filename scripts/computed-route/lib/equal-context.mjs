@@ -12,16 +12,18 @@ import { initialOf, paintedProps, longhandsOf } from './css-families.mjs';
 import { LOOSE } from './resolve.mjs';
 import { keyOfSlot } from './slot-key.mjs';
 import { readAt } from './discovered-reads.mjs';
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
-// The kinds of difference. A non-inherited property's computed value depends on the element's context in four ways only:
+// The kinds of difference. A non-inherited property's computed value depends on the element's context in these ways only:
 // a used value read off the layout (an inset of a positioned box), a display the parent's layout blockifies, a selector
 // matching the nesting (core's band rule zeroing a nested gutter) and the settings on the element itself (a layout or a
-// variant switching the block's rules). A property whose computed value is the same in any context (a justify-content of
+// variant switching the block's rules), and the element's font size where the default is stated in it
+// (lib/fill-font-relative.mjs). A property whose computed value is the same in any context (a justify-content of
 // `normal` on a block box and on a flex box) is compared with the default as it is.
 // A property whose initial value is currentColor (a border, outline, text decoration, text stroke or column rule colour) paints the
 // element's own text colour until something sets it, so a calibrated default of it is the colour the text had when calibration read the
 // element: `own-colour` is the node showing another text colour, which the default then no longer describes.
-export const CONTEXT_KINDS = [ 'position', 'parent-display', 'layout', 'band', 'held-setting', 'own-colour' ];
+export const CONTEXT_KINDS = [ 'position', 'parent-display', 'layout', 'band', 'held-setting', 'own-colour', 'font-size' ];
 
 // Whether a colour property's initial value is the text colour (the CSS data's initial value, lib/css-families.mjs::initialOf, FP-1):
 // `currentcolor`, or `auto` for the colours that paint the text colour while it is unset (outline-color, caret-color). A colour that
@@ -54,7 +56,8 @@ const isItemParent = ( d ) => ( undefined === keyword( d ) || 'none' === keyword
 
 // The differences between the context calibration measured a default in and the node's own that change `prop` at `slot`.
 // measured: { parentDisplay, position, display, band } (as measuredContext reads them); node: { parentDisplay, position,
-// display, band, colour, follows }; node: { parentDisplay, position, display, band, colour, held: [ { attr, value, read } ] }: the
+// display, band, colour, follows, fontPx (only where the default is stated in the font size) }; node: { parentDisplay, position,
+// display, band, fontPx, colour, held: [ { attr, value, read } ] }: the
 // node's context as the clone shows it (a display the clone cannot show is not the node's; `colour` is the text colour the clone
 // shows on the element, as measuredContext's is the one calibration read it with, `follows` the properties whose default read that
 // colour). A field missing on either side is not compared. Returns [ { kind, measured, node } ].
@@ -90,6 +93,11 @@ export function contextDiffs( prop, slot, measured, node ) {
 	// A currentColor-following property whose default read the text colour calibration saw is not what a node with another text colour shows.
 	if ( followsTextColour( prop ) && ( measured.follows || [] ).includes( prop ) && undefined !== measured.colour && undefined !== node.colour && ! sameColour( measured.colour, node.colour ) ) {
 		out.push( { kind: 'own-colour', measured: measured.colour, node: node.colour } );
+	}
+	// A default stated in the font size is another length on an element whose text is another size. A held setting paints
+	// instead of the default, so the font size says nothing about it.
+	if ( ! node.held?.length && measured.fontPx && node.fontPx && Math.abs( measured.fontPx - node.fontPx ) > PX_TOL ) {
+		out.push( { kind: 'font-size', measured: `${ measured.fontPx }px`, node: `${ node.fontPx }px` } );
 	}
 	for ( const h of node.held || [] ) {
 		out.push( { kind: 'held-setting', measured: 'the block default', node: `${ h.attr }: ${ JSON.stringify( h.value ) }`, ...( h.read ? { read: h.read } : {} ) } );

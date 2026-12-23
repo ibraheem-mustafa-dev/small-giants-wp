@@ -1,18 +1,18 @@
 [
 	{
-		"file": "lib/part-own-paint.mjs",
+		"file": "lib/block-sheet.mjs",
 		"find": "|| onRoot( c ) ||",
 		"replace": "||",
 		"why": "a menu drawn as tabs keeps the block's own ground on every tab"
 	},
 	{
-		"file": "lib/part-own-paint.mjs",
+		"file": "lib/block-sheet.mjs",
 		"find": "! /[:[]/.test( sel ) &&",
 		"replace": "true &&",
 		"why": "a hover rule reads as the part's resting look"
 	},
 	{
-		"file": "lib/part-own-paint.mjs",
+		"file": "lib/block-sheet.mjs",
 		"find": "const before = wordsOf( sel.slice( 0, sel.length - lastOf( sel ).length ) ).classes.filter( ( c ) => ! onRoot( c ) );",
 		"replace": "const before = [];",
 		"why": "a rule ending in a bare tag never reaches the part it names through its ancestors"

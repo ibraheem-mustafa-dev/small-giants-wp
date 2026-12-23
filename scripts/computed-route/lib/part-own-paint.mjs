@@ -6,7 +6,9 @@
 // stylesheet). A setting the setting record places is judged against the block's measured default instead (lib/fill-part-look.mjs::buildLook).
 import fs from 'node:fs';
 import path from 'node:path';
-import { sheetOf } from './fill-part-css.mjs';
+import { lastOf, reaches, sheetOf, wordsOf } from './block-sheet.mjs';
+
+export { reaches };
 
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 const NOTHING = /^(none|normal|transparent|initial|inherit|unset|revert|revert-layer|auto|currentcolor|start|left|0+(\.0+)?[a-z%]*)$/i;
@@ -57,32 +59,6 @@ export function paints( property, value ) {
 		return ! words.some( ( x ) => /^(none|hidden)$/.test( x ) ) && words.some( ( x ) => /^\.?\d/.test( x ) && ! NOTHING.test( x ) );
 	}
 	return v.split( /\s+/ ).some( ( x ) => ! NOTHING.test( x ) );
-}
-
-const LAST = /(?:^|[\s>+~])([^\s>+~]+)$/;
-const lastOf = ( sel ) => LAST.exec( sel )?.[ 1 ] ?? '';
-const wordsOf = ( compound ) => ( { tag: /^[a-z][\w-]*/i.exec( compound )?.[ 0 ] ?? null, classes: [ ...compound.matchAll( /\.([\w-]+)/g ) ].map( ( m ) => m[ 1 ] ) } );
-// The block's own root class, plain or with a modifier: a layout the block is drawn in (a menu as tabs), which every part of it shares.
-const onRoot = ( c ) => /^sgs-/.test( c ) && ! c.includes( '__' );
-// A rule for a state (a hover, an attribute, an element's modifier class that is not the part's own) is no resting look of the part.
-const resting = ( sel, part ) => ! /[:[]/.test( sel ) && [ ...sel.matchAll( /\.([\w-]+)/g ) ].every( ( [ , c ] ) => ! c.includes( '--' ) || onRoot( c ) || part.includes( `.${ c }` ) );
-
-// Whether a stylesheet rule's selector reaches the element `part` (the part's live selector) names, at rest.
-export function reaches( sel, part ) {
-	if ( ! resting( sel, part ) ) {
-		return false;
-	}
-	const rule = wordsOf( lastOf( sel ) );
-	const mine = wordsOf( lastOf( part ) );
-	if ( rule.tag && rule.tag !== mine.tag ) {
-		return false;
-	}
-	if ( rule.classes.length ) {
-		return rule.classes.every( ( c ) => mine.classes.includes( c ) );
-	}
-	// A rule ending in a bare tag (`.card img`) reaches a part only through the classes before it.
-	const before = wordsOf( sel.slice( 0, sel.length - lastOf( sel ).length ) ).classes.filter( ( c ) => ! onRoot( c ) );
-	return !! rule.tag && before.length > 0 && before.every( ( c ) => part.includes( `.${ c }` ) );
 }
 
 // The properties a block's stylesheet (sheetOf's rules) paints on a part's live selector, as a list of OWN_PAINT names.

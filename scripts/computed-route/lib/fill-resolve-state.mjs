@@ -20,6 +20,7 @@ import { ITEM_PROPS, nodeItemPaint } from './fill-parent-item.mjs';
 import { hostValue } from './fill-host-paint.mjs';
 import { parentPresetPaint, parentPartPaint } from './fill-parent-preset.mjs';
 import { partWritten } from './fill-part-inherit.mjs';
+import { fontBasis } from './fill-font-relative.mjs';
 
 export const GAP_PROPS = [ 'row-gap', 'column-gap' ];
 
@@ -324,6 +325,7 @@ export function baselineFn( st, rec, cal, prop, ownFontPx = () => undefined ) {
 	};
 	// The source of the answer at a slot and width (BASELINE_SOURCES), or null.
 	value.sourceAt = ( slot, w ) => at( slot, w ).source;
+	value.restoredAt = ( slot, w ) => at( slot, w ).restores;
 	return value;
 }
 
@@ -372,10 +374,12 @@ function nodeContext( st, rec, cal, prop, slot, w, calibrated ) {
 // clone shows on the element for a property that follows it (`own-colour`: a border the node leaves unset is its text colour,
 // so a draft border of that colour is equal and another is written); otherwise no baseline (`context-<kind>`), so the draft's
 // value is written rather than judged equal to a value the node does not show.
-function contextBaseline( st, rec, cal, prop, slot, w, found ) {
+function contextBaseline( st, rec, cal, prop, slot, w, found, ownFontPx ) {
 	const key = keyOfSlot( cal?.elements, slot );
 	const measured = measuredContext( undefined !== key ? cal.elements[ key ]?.[ String( 1920 === w ? 1440 : w ) ] : null );
-	const diffs = contextDiffs( prop, slot, measured, nodeContext( st, rec, cal, prop, slot, w, found.value ) );
+	const node = nodeContext( st, rec, cal, prop, slot, w, found.value );
+	const fontPx = measured && node ? fontBasis( { block: rec.name, cal, slot, prop, width: w, value: found.value } ) : undefined;
+	const diffs = contextDiffs( prop, slot, fontPx ? { ...measured, fontPx } : measured, fontPx ? { ...node, fontPx: cloneFontPx( st, rec, cal, slot, w, ownFontPx, fontPx ) } : node );
 	if ( ! diffs.length ) {
 		return found;
 	}
@@ -385,7 +389,19 @@ function contextBaseline( st, rec, cal, prop, slot, w, found ) {
 		return settingPaints( cal, slot, prop ) ? { value: undefined, source: 'context-own-colour' } : { value: diffs[ 0 ].node, source: 'own-colour' };
 	}
 	const read = diffs.find( ( d ) => 'held-setting' === d.kind && d.read )?.read?.[ String( 1920 === w ? 1440 : w ) ];
-	return undefined !== read && 1 === diffs.length ? { value: read, source: 'held-setting' } : { value: undefined, source: `context-${ diffs[ 0 ].kind }` };
+	if ( undefined !== read && 1 === diffs.length ) {
+		return { value: read, source: 'held-setting' };
+	}
+	// `restores`: the default a write brings back where the font size alone takes it from the node.
+	return { value: undefined, source: `context-${ diffs[ 0 ].kind }`, ...( 1 === diffs.length && 'font-size' === diffs[ 0 ].kind ? { restores: found.value } : {} ) };
+}
+
+// The font size the clone shows on a slot's element: what Fill wrote on a part above it, else the recorded size where the
+// block's own stylesheet sizes that part's text, else what the root shows, else the draft element's (which Fill writes).
+function cloneFontPx( st, rec, cal, slot, w, ownFontPx, recorded ) {
+	const written = partWritten( { st, index: rec.index, prop: 'font-size', slot, width: w, ownFontPx: ownFontPx( w ) } )?.value;
+	const own = '' === slot ? undefined : ownPaint( cal, slot, w, 'font-size' ) ?? partOwnPaint( cal, slot, w, 'font-size' );
+	return parseFloat( written ?? own ?? st.shown?.get( `${ rec.index }|font-size` )?.[ w ] ?? ownFontPx( w ) ) || recorded;
 }
 
 // A block's look alone, read once per run (a baseline asks for it at every node, property and width).
@@ -476,7 +492,7 @@ export function baselineSourceFn( st, rec, cal, prop, ownFontPx = () => undefine
 			[ 'fixture-unstyled', () => unstyledBaseline( st, rec.name, cal, blockSchema( rec.name ), slot, prop ) ],
 			[ 'calibrated-default', () => defaultPaint( cal, slot, w, prop ) ],
 		] );
-		return 'calibrated-default' === found.source ? contextBaseline( st, rec, cal, prop, slot, w, found ) : found;
+		return 'calibrated-default' === found.source ? contextBaseline( st, rec, cal, prop, slot, w, found, ownFontPx ) : found;
 	};
 }
 

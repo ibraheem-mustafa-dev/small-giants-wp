@@ -19,6 +19,7 @@ import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { setAttr } from './tree.mjs';
+import { sheetOf } from './block-sheet.mjs';
 import { mediaRule, scopedCssPuts, TIER_RANGES } from './fill-width-gate.mjs';
 import { COVERS, ICON_MARK } from './fill-part-look.mjs';
 import { GLYPH, glyphRules } from './part-look-beyond.mjs';
@@ -30,6 +31,8 @@ import { WIDTHS, answer } from './fill-regap.mjs';
 import { settingHolding } from './setting-holds.mjs';
 
 export const PASS = 'part-css';
+export { sheetOf };
+
 // The sizes a part beyond the settings may state (lib/part-look-beyond.mjs `sized`, `fills`).
 const SIZED = new Set( [ 'width', 'min-width', 'max-width', 'height', 'min-height', 'transform', 'display', 'justify-content', 'align-items' ] );
 // The looks a part's hover or press may state (lib/part-look-hover-css.mjs), and the resting transition that goes with them.
@@ -47,7 +50,6 @@ export const BOX_LOOK = /^(border(-|$)|background(-|$)|padding$|box-shadow$)/;
 const INHERITED = new Set( [ 'color', 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform' ] );
 export const WRITES = [ 'color', 'background-color', 'border-width', 'border-style', 'border-color', 'border-radius', 'box-shadow', 'padding', 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform', 'text-decoration' ];
 const REPO = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..', '..' );
-const BLOCKS_DIR = path.join( REPO, 'plugins', 'sgs-blocks', 'src', 'blocks' );
 
 const n2 = ( n ) => Math.round( n * 1000 ) / 1000;
 const len = ( v ) => ( 'number' === typeof v ? ( 0 === v ? '0' : `${ n2( v ) }px` ) : String( v ) );
@@ -70,15 +72,6 @@ export function cssValue( property, value ) {
 	return 'number' === typeof value && 'line-height' !== property ? len( value ) : String( 'number' === typeof value ? n2( value ) : value );
 }
 
-// The rules of a block's stylesheet whose last element is `cls`, as { property: the last value stated }, whatever query they sit in.
-const sheets = new Map();
-export function sheetOf( block, readFile = ( f ) => ( fs.existsSync( f ) ? fs.readFileSync( f, 'utf8' ) : '' ) ) {
-	if ( ! sheets.has( block ) ) {
-		const css = readFile( path.join( BLOCKS_DIR, block.split( '/' ).pop(), 'style.css' ) ).replace( /\/\*[\s\S]*?\*\//g, '' );
-		sheets.set( block, [ ...css.matchAll( /([^{}]+)\{([^{}]*)\}/g ) ].map( ( m ) => ( { selectors: m[ 1 ].split( ',' ).map( ( s ) => s.trim().replace( /^:where\(\s*|\s*\)$/g, '' ) ), body: m[ 2 ] } ) ) );
-	}
-	return sheets.get( block );
-}
 export function stated( rules, cls ) {
 	const ends = new RegExp( `\\.${ cls.replace( /[-/]/g, '\\$&' ) }$` );
 	const out = {};
