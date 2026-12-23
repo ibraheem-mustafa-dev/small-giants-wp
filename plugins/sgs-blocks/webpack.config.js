@@ -541,6 +541,13 @@ if ( ! scriptConfig ) {
 					'extensions',
 					'index.js'
 				),
+				// The drawer controller, a classic script includes/drawer-early.php prints inline in the head.
+				'shared/drawer-early': path.resolve(
+					process.cwd(),
+					'src',
+					'shared',
+					'drawer-early.js'
+				),
 				// Header behaviours (FR-S9-9): sticky/transparent/shrink + the
 				// --sgs-header-height ResizeObserver publisher.
 				//
@@ -612,6 +619,13 @@ if ( ! scriptConfig ) {
 				'blocks',
 				'extensions',
 				'index.js'
+			),
+			// The drawer controller, a classic script includes/drawer-early.php prints inline in the head.
+			'shared/drawer-early': path.resolve(
+				process.cwd(),
+				'src',
+				'shared',
+				'drawer-early.js'
 			),
 			// Header behaviours (FR-S9-9) — see the identical entry in the promise
 			// branch above for why this exists. BOTH branches must carry it: which

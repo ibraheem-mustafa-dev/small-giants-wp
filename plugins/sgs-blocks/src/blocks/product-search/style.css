@@ -451,7 +451,7 @@
 
    Entrance/exit use `animation` + the `.is-closing` class (NOT a CSS
    `transition`) because the shared store's `runClose()` (nav-interactivity/
-   store.js) waits for an `animationend` event on `.is-closing` before calling
+   drawer-control.js) waits for an `animationend` event on `.is-closing` before calling
    `dialog.close()` — extending that existing exit-animation contract rather
    than inventing a second one. Tier V
    (vanilla CSS) only — a small self-contained fade/scale needs no GSAP.

@@ -139,14 +139,13 @@ ok( has( $ndm_css, '::details-content' ) && has( $ndm_css, '.sgs-nav-drawer-menu
 $ndm_json = json_decode( read_file( 'src/blocks/nav-drawer-menu/block.json' ), true );
 ok( isset( $ndm_json['attributes']['submenuAnimation'] ) && ! isset( $ndm_json['attributes']['submenuItemStagger'] ), 'the drawer menu keeps the section animation attributes and loses the row stagger' );
 
-$store     = read_file( 'src/shared/nav-interactivity/store.js' );
+$store     = read_file( 'src/shared/nav-interactivity/drawer-control.js' );
 $lifecycle = read_file( 'src/shared/nav-interactivity/drawer-lifecycle.js' );
 $close_at  = strpos( $store, "drawer.classList.add( 'is-closing' );" );
 $tell_at   = strpos( $store, "announceDrawer( drawer, 'close' );" );
 $sample_at = strpos( $store, 'whenAnimationsSettle( drawer, () => drawer.close() );' );
-ok( false !== $close_at && false !== $tell_at && false !== $sample_at && $close_at < $tell_at && $tell_at < $sample_at, 'the store announces the close BEFORE it samples the animations to wait on' );
-$dms = read_file( 'src/blocks/nav-drawer/drawer-motion-state.js' );
-ok( has( $dms, "import( /* webpackIgnore: true */ '@sgs/motion-state' )" ) && has( $dms, '.catch( () => null )' ) && has( $dms, 'loaded.clearMotionState( drawer )' ) && has( read_file( 'src/blocks/nav-drawer/view.js' ), 'initDrawerMotionState();' ) && ! has( read_file( 'src/blocks/nav-drawer/view.js' ), 'GrowFromAnchor' ), 'the drawer publishes open and close through @sgs/motion-state and fails soft' );
+ok( false !== $close_at && false !== $tell_at && false !== $sample_at && $close_at < $tell_at && $tell_at < $sample_at, 'the controller announces the close BEFORE it samples the animations to wait on' );
+ok( has( $store, "setMotionState( drawer, 'open', opening );" ) && has( $store, 'clearMotionState( drawer );' ) && ! has( read_file( 'src/blocks/nav-drawer/view.js' ), 'GrowFromAnchor' ), 'the drawer publishes open and close through the shared motion-state helper' );
 
 // ══════════════════════════════════════════════════════════════════════════
 // 3. The bar's panels on the Entrance model.

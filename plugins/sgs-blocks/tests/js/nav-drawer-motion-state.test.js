@@ -1,52 +1,25 @@
 /**
- * The nav drawer's open and close motion state (Spec 38A FR-38A-51, build unit M4.5): the store announces each open and
- * close on the drawer (`drawer-lifecycle.js::announceDrawer`), and the drawer's view script publishes it through
- * `@sgs/motion-state` (the real module, wrapped so the calls can be counted): `open` on open, `close` on close, empty
- * once the dialog is shut. The close is published SYNCHRONOUSLY inside the announcement, so the store's animation
- * sample on the next line already sees the close animations. A drawer with no `open` entrance is never wired.
+ * The nav drawer's open and close motion state (Spec 38A FR-38A-51, build unit M4.5): the drawer controller
+ * (src/shared/nav-interactivity/drawer-control.js) writes it with the shared helper (motion-state.js): `open` on open,
+ * `close` on close, empty once the dialog is shut. The close is published SYNCHRONOUSLY, before the controller samples
+ * the animations it waits on. A drawer with no `open` entrance is never written.
  */
-
-const mockCalls = [];
-
-jest.mock(
-	'@sgs/motion-state',
-	() => {
-		const actual = jest.requireActual(
-			require( 'path' ).resolve(
-				__dirname,
-				'../../src/shared/effects/motion-state.js'
-			)
-		);
-		const wrap =
-			( name ) =>
-			( ...args ) => {
-				mockCalls.push( [ name, args[ 1 ], args[ 2 ] ] );
-				return actual[ name ]( ...args );
-			};
-		return {
-			...actual,
-			setMotionState: wrap( 'setMotionState' ),
-			clearMotionState: wrap( 'clearMotionState' ),
-		};
-	},
-	{ virtual: true }
-);
 
 const ATTR = 'data-sgs-motion-state';
 
-const settle = () => new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
-
 /**
- * A drawer as render.php prints it: the dialog root is the empty state host, and its children carry `open` entrances.
+ * A burger and a drawer as render.php prints them: the dialog root is the empty state host, and its children carry
+ * `open` entrances.
  *
  * @param {boolean} withEntrance Whether an item carries an `open` entrance.
  * @return {HTMLElement} The drawer.
  */
 function drawerMarkup( withEntrance = true ) {
 	document.body.innerHTML = `
-		<dialog id="sgs-nav-drawer" class="wp-block-sgs-nav-drawer" data-sgs-nav-drawer="" ${ ATTR }="">
+		<header><button type="button" data-sgs-drawer-toggle aria-expanded="false" aria-controls="sgs-nav-drawer">Menu</button></header>
+		<dialog id="sgs-nav-drawer" class="wp-block-sgs-nav-drawer" data-sgs-nav-drawer="" data-sgs-nav-modality="modal" ${ ATTR }="">
 			<div class="sgs-nav-drawer__body">
-				<a class="item" ${
+				<a class="item" href="/one/" ${
 					withEntrance ? 'data-sgs-me="open opacity translate"' : ''
 				}>One</a>
 			</div>
@@ -55,66 +28,63 @@ function drawerMarkup( withEntrance = true ) {
 }
 
 describe( 'nav drawer motion state', () => {
-	let announceDrawer;
-	let initDrawerMotionState;
-
-	beforeEach( () => {
-		jest.resetModules();
-		mockCalls.length = 0;
-		( {
-			announceDrawer,
-		} = require( '../../src/shared/nav-interactivity/drawer-lifecycle' ) );
-		initDrawerMotionState =
-			require( '../../src/blocks/nav-drawer/drawer-motion-state' ).default;
+	beforeAll( () => {
+		window.scrollTo = jest.fn();
+		window.matchMedia =
+			window.matchMedia ||
+			( () => ( {
+				matches: false,
+				addEventListener() {},
+				removeEventListener() {},
+			} ) );
+		HTMLDialogElement.prototype.showModal = function showModal() {
+			this.setAttribute( 'open', '' );
+		};
+		HTMLDialogElement.prototype.show =
+			HTMLDialogElement.prototype.showModal;
+		HTMLDialogElement.prototype.close = function close() {
+			this.removeAttribute( 'open' );
+			this.dispatchEvent( new Event( 'close' ) );
+		};
+		require( '../../src/shared/nav-interactivity/drawer-control' ).installDrawerControl();
 	} );
 
-	test( 'open, close and the native close publish open, close and empty', async () => {
+	test( 'open, close and the native close publish open, close and empty', () => {
+		jest.useFakeTimers();
 		const drawer = drawerMarkup();
-		initDrawerMotionState();
-		await settle();
 
-		announceDrawer( drawer, 'open' );
+		window.sgsDrawer.open(
+			document.querySelector( 'button' ),
+			'sgs-nav-drawer'
+		);
 		expect( drawer.getAttribute( ATTR ) ).toBe( 'open' );
 
-		announceDrawer( drawer, 'close' );
-		// Synchronous: the store samples the animations on the very next line.
+		window.sgsDrawer.close( 'sgs-nav-drawer' );
+		expect( drawer.open ).toBe( true );
 		expect( drawer.getAttribute( ATTR ) ).toBe( 'close' );
 
-		drawer.dispatchEvent( new Event( 'close' ) );
+		jest.runAllTimers();
+		jest.useRealTimers();
+		expect( drawer.open ).toBe( false );
 		expect( drawer.getAttribute( ATTR ) ).toBe( '' );
-		expect( mockCalls.map( ( c ) => c[ 0 ] ) ).toEqual( [
-			'setMotionState',
-			'setMotionState',
-			'clearMotionState',
-		] );
 	} );
 
-	test( 'an announcement before the module has loaded is published once it loads', async () => {
-		const drawer = drawerMarkup();
-		initDrawerMotionState();
-		announceDrawer( drawer, 'open' );
-		await settle();
-		expect( drawer.getAttribute( ATTR ) ).toBe( 'open' );
-	} );
-
-	test( 'a drawer with no open entrance is not wired (negative control)', async () => {
+	test( 'a drawer with no open entrance is never written (negative control)', () => {
+		jest.useFakeTimers();
 		const drawer = drawerMarkup( false );
-		initDrawerMotionState();
-		await settle();
-		announceDrawer( drawer, 'open' );
-		await settle();
-		expect( drawer.getAttribute( ATTR ) ).toBe( '' );
-		expect( mockCalls ).toEqual( [] );
-	} );
+		const written = jest.spyOn( drawer, 'setAttribute' );
 
-	test( 'an unknown phase changes nothing, and wiring twice publishes once', async () => {
-		const drawer = drawerMarkup();
-		initDrawerMotionState();
-		initDrawerMotionState();
-		await settle();
-		announceDrawer( drawer, 'sideways' );
+		window.sgsDrawer.open(
+			document.querySelector( 'button' ),
+			'sgs-nav-drawer'
+		);
+		window.sgsDrawer.close( 'sgs-nav-drawer' );
+		jest.runAllTimers();
+		jest.useRealTimers();
+
+		expect(
+			written.mock.calls.filter( ( [ name ] ) => ATTR === name )
+		).toEqual( [] );
 		expect( drawer.getAttribute( ATTR ) ).toBe( '' );
-		announceDrawer( drawer, 'open' );
-		expect( mockCalls.length ).toBe( 1 );
 	} );
 } );

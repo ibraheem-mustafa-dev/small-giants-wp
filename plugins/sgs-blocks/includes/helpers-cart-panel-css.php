@@ -77,7 +77,7 @@ function sgs_cart_panel_bg_paint( string $colour, string $gradient ): string {
  *
  * Every selector is `.{uid}.sgs-cart__panel …` — the panel element itself carries
  * the uid class (see sgs_cart_panel_wrapper_html()), so these rules keep matching
- * after the nav store re-parents the drawer dialog to <body>. Defaults live in
+ * after the drawer controller re-parents the drawer dialog to <body>. Defaults live in
  * style.css inside :where(), so an attribute here always wins.
  *
  * @param array  $attributes Block attributes.

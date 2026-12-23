@@ -1,10 +1,9 @@
 /**
- * The drawer's motion lifecycle, shared by the nav store (`store.js`) and the drawer's own view script.
+ * The drawer's motion lifecycle, shared by the drawer controller (`drawer-control.js`) and the block view scripts.
  *
  * - `announceDrawer( drawer, phase )` dispatches `sgs-nav-drawer-phase` on the drawer, synchronously, at the two points
- *   the store opens and starts closing it. `sgs/nav-drawer`'s view script listens and publishes the matching motion
- *   state (`@sgs/motion-state`, Spec 38A FR-38A-51), so the close animations it starts already exist when the store
- *   samples them a line later. Detail: `{ phase: 'open' | 'close' }`.
+ *   the controller opens and starts closing it (`sgs/nav-drawer-menu` starts its effects on it). Detail:
+ *   `{ phase: 'open' | 'close' }`.
  * - `whenAnimationsSettle( el, done )` calls `done` once every animation on `el` or inside it has finished: the panel
  *   entrance, each item's own close delay and duration, and any pseudo-element layer. A fail-safe timer set to the
  *   latest animation end (plus 50ms) guarantees `done` still runs if a finish never settles; a stuck drawer is far
@@ -16,7 +15,7 @@
 export const DRAWER_PHASE_EVENT = 'sgs-nav-drawer-phase';
 
 /**
- * Tell the drawer's own script that the store opened it or started closing it.
+ * Tell the page that the controller opened a drawer or started closing it.
  *
  * @param {HTMLElement}      drawer The drawer dialog element.
  * @param {'open' | 'close'} phase  The lifecycle point.

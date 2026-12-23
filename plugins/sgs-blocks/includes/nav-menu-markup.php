@@ -33,6 +33,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/nav-drawer-menu-items.php';
 require_once __DIR__ . '/nav-drawer-menu-disabled-item.php';
+require_once __DIR__ . '/drawer-early.php';
 
 if ( ! function_exists( 'sgs_nav_shared_badge_html' ) ) {
 	/**
@@ -642,7 +643,7 @@ if ( ! function_exists( 'sgs_nav_bar_menu_burger_toggle_markup' ) ) {
 	 *                                     `collapsePoint` (already sanitised by the caller the
 	 *                                     same way `nav-menu-submenu-css.php` does). Rides onto
 	 *                                     this button as `data-sgs-nav-collapse="{N}"` so
-	 *                                     `store.js` can watch the SAME width the CSS bar/burger
+	 *                                     `drawer-control.js` can watch the SAME width the CSS bar/burger
 	 *                                     switch uses, without a second source of truth.
 	 * @param string $burger_morph        Resolved `burgerMorph` — x (default) | x-rotate | line |
 	 *                                     none. Rides onto this button as `data-sgs-nav-burger-morph="…"`
@@ -736,8 +737,8 @@ if ( ! function_exists( 'sgs_nav_bar_menu_burger_toggle_markup' ) ) {
 		}
 
 		// Wave 3C U-9 (DEC-09, Builder-A interface #1) — always emitted, on the
-		// SAME button that carries `data-wp-on--click="actions.toggleDrawer"`,
-		// regardless of icon default/custom: store.js's resize watcher needs the
+		// SAME button that carries `data-sgs-drawer-toggle`,
+		// regardless of icon default/custom: drawer-control.js's resize watcher needs the
 		// collapse width whichever glyph is in use.
 		$collapse_attr = ' data-sgs-nav-collapse="' . absint( $collapse_point ) . '"';
 
@@ -750,9 +751,12 @@ if ( ! function_exists( 'sgs_nav_bar_menu_burger_toggle_markup' ) ) {
 			$morph_attr = ' data-sgs-nav-burger-morph="' . esc_attr( $burger_morph ) . '"';
 		}
 
+		// The controller that opens the drawer is printed inline, so this button works as soon as it is painted.
+		sgs_drawer_early_arm();
+
 		return sprintf(
 			'<div class="%10$s" data-wp-interactive="sgs/nav" %1$s data-wp-init="callbacks.pruneDanglingAriaControls">' .
-			'<button type="button" class="sgs-nav-bar-menu__burger%2$s" data-wp-on--click="actions.toggleDrawer" data-wp-bind--aria-expanded="state.isOpen" aria-controls="%3$s"%4$s%5$s%8$s%9$s>%6$s%7$s</button>' .
+			'<button type="button" class="sgs-nav-bar-menu__burger%2$s" data-sgs-drawer-toggle aria-expanded="false" data-wp-bind--aria-expanded="state.isOpen" aria-controls="%3$s"%4$s%5$s%8$s%9$s>%6$s%7$s</button>' .
 			'</div>',
 			$burger_context_attr, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() self-escapes.
 			esc_attr( $mode_class ),

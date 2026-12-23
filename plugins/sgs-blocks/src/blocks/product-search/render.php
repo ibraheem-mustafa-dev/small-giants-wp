@@ -550,6 +550,10 @@ if ( $sgs_ps_is_dialog_mode ) {
 	);
 
 	$overlay_context_attr = wp_interactivity_data_wp_context( $overlay_context );
+	// The store's actions open this dialog through the inline drawer controller.
+	if ( function_exists( 'sgs_drawer_early_arm' ) ) {
+		sgs_drawer_early_arm();
+	}
 
 	// command-palette's trigger carries the same aria-label as full-screen-
 	// overlay's, plus a spoken keyboard-shortcut hint (Ctrl/Cmd+K), since it

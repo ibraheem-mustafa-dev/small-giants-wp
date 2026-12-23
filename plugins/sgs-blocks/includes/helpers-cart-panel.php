@@ -30,6 +30,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/helpers-cart-panel-css.php';
 require_once __DIR__ . '/helpers-cart-panel-extras.php';
+require_once __DIR__ . '/drawer-early.php';
 
 /**
  * Build the cart trigger for the given display mode.
@@ -71,9 +72,11 @@ function sgs_cart_trigger_html( string $mode, string $inner_html, array $args ):
 			'drawerRef' => $args['drawer_id'],
 		);
 		$context_attr = wp_interactivity_data_wp_context( $context );
+		// The controller that opens the drawer is printed inline, so this button works as soon as it is painted.
+		sgs_drawer_early_arm();
 
 		return sprintf(
-			'<div class="sgs-cart__trigger-wrap" data-wp-interactive="sgs/nav" %1$s><button type="button" class="sgs-cart__trigger" data-wp-on--click="actions.toggleDrawer" data-wp-bind--aria-expanded="state.isOpen" aria-controls="%2$s" aria-label="%3$s" data-sgs-cart-trigger>%4$s</button></div>',
+			'<div class="sgs-cart__trigger-wrap" data-wp-interactive="sgs/nav" %1$s><button type="button" class="sgs-cart__trigger" data-sgs-drawer-toggle aria-expanded="false" data-wp-bind--aria-expanded="state.isOpen" aria-controls="%2$s" aria-label="%3$s" data-sgs-cart-trigger>%4$s</button></div>',
 			$context_attr,
 			esc_attr( $args['drawer_id'] ),
 			esc_attr( $args['trigger_label'] ),
@@ -289,7 +292,7 @@ function sgs_cart_close_button_html(): string {
  */
 function sgs_cart_panel_wrapper_html( string $mode, string $body_html, array $args ): string {
 	// The uid class scopes every per-instance panel rule to THIS panel
-	// (`.{uid}.sgs-cart__panel`): the shared nav store re-parents the drawer
+	// (`.{uid}.sgs-cart__panel`): the drawer controller re-parents the drawer
 	// dialog to <body> on open, so a rule scoped to the block wrapper would stop
 	// matching the moment the drawer opens. It also scopes the U-2 scrim's
 	// `open` selector (`.{uid}.sgs-cart__panel--drawer[open]`).

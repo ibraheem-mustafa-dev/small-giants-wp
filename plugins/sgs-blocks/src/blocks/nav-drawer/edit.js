@@ -485,7 +485,7 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 	// Mirrors render.php's `$sgs_nd_placement_decls_for()` (this file's own
 	// hand-authored preview span cannot reach that scoped <style>, same
 	// reasoning as the closeSize/closeRadius mirrors above). `same-slot`'s
-	// real position is measured at runtime by store.js on the frontend — the
+	// real position is measured at runtime by drawer-control.js on the frontend — the
 	// editor has no such measurement, so it shows the SAME fallback centre
 	// render.php's var() falls back to, derived from the resolved close size
 	// (matches SHOULD-2's render.php fix, not the old hardcoded 34px).

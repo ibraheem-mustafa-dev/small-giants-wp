@@ -465,7 +465,7 @@
 			"type": "object",
 			"default": {}
 		},
-		"_comment_closePlacement": "§4.3 -- top-row-end (default, today's position) | top-row-start | same-slot (× centred on the burger's own spot; store.js measures + writes --sgs-nav-close-x/-y). Tier object; PHP resolves `same-slot` to `top-row-end` when `modality` is `non-modal` (the header paints above a non-modal drawer, so a × under the burger would be unreachable by pointer).",
+		"_comment_closePlacement": "§4.3 -- top-row-end (default, today's position) | top-row-start | same-slot (× centred on the burger's own spot; drawer-control.js measures + writes --sgs-nav-close-x/-y). Tier object; PHP resolves `same-slot` to `top-row-end` when `modality` is `non-modal` (the header paints above a non-modal drawer, so a × under the burger would be unreachable by pointer).",
 		"closePlacement": {
 			"type": "object",
 			"default": {}

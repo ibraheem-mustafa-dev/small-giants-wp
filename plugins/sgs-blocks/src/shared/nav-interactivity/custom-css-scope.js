@@ -4,7 +4,7 @@
  * `includes/custom-css.php::render_custom_css` puts a per-instance scope
  * class (`sgs-c-<key>`) on the block's outer element and scopes every rule
  * under it (`.sgs-c-x.sgs-c-x .sgs-cart__item-thumb`). A drawer dialog
- * (`store.js::reparentToBody`) or a mega panel
+ * (`drawer-control.js::reparentToBody`) or a mega panel
  * (`mega-disclosure.js::reparentPanelIfNeeded`) moved to `<body>` leaves that
  * ancestor, so those rules stop matching while it is open. Copying the scope
  * classes of its ancestors onto the moved element keeps every rule aimed at

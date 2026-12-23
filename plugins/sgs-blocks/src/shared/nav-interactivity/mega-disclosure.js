@@ -9,13 +9,10 @@
  * live drawer, so this module registers its own `store('sgs/mega')` and shares
  * NONE of the drawer orchestration.
  *
- * This module is deliberately self-contained — it does NOT import from
- * `store.js`, which exports only `{ actions, FOCUSABLE_SELECTOR }`;
- * `getFocusable`/`prefersReducedMotion` are declared but
- * NOT exported. Importing even the one exported constant would pull store.js's
- * `store('sgs/nav')` registration into this block's bundle, re-coupling the two.
- * The three tiny pure helpers are therefore re-implemented locally, keeping the
- * drawer store untouched (CF-3).
+ * This module is deliberately self-contained — it imports nothing from the
+ * drawer controller (`drawer-control.js`), whose `getFocusable`,
+ * `prefersReducedMotion` and focusable selector are private to it. The three
+ * tiny pure helpers are therefore re-implemented locally (CF-3).
  *
  * Handles: hover-intent open (80ms by default, set per block by the intent delay control; non-touch) / tap (touch) / keyboard
  * throughout; a bar+panel hover BRIDGE with a 170ms close-grace + cancel-on-
@@ -696,7 +693,7 @@ function readMegaAlign( root ) {
  * keyed by megaId so
  * `watchOpenState` — which only ever sees the reactive `ctx`, never the DOM
  * — can find and reverse the move on close. Per-open/per-close, unlike the
- * drawer's PERMANENT `reparented` WeakSet in store.js: a disclosure
+ * drawer's PERMANENT `reparented` WeakSet in drawer-control.js: a disclosure
  * panel must return to its rendered position once closed, not live in
  * `<body>` forever, since it is a normal in-flow part of the page for the
  * vast majority of instances (the header placement never reparents at all).
@@ -834,7 +831,7 @@ function syncFixedScrollWatcher() {
 /**
  * Reparent an open panel to `<body>` and freeze it at its own already-
  * computed screen position — a DISCLOSURE-scoped reparent (FR-36-10), never
- * the DIALOG reparent `store.js::reparentToBody` does for the drawer: no
+ * the DIALOG reparent `drawer-control.js::reparentToBody` does for the drawer: no
  * scroll-lock, no focus trap, no backdrop, and it reverses itself on close
  * (see `revertReparent()`).
  *
@@ -847,7 +844,7 @@ function syncFixedScrollWatcher() {
  *
  * No-op for a header-placed disclosure (`needsStackingFix()` false) and a
  * no-op if this megaId is already reparented (idempotent, matching
- * `reparentToBody`'s own idempotency guard in store.js).
+ * `reparentToBody`'s own idempotency guard in drawer-control.js).
  *
  * @param {HTMLElement} root   The disclosure root.
  * @param {HTMLElement} panel  The panel element (`[data-sgs-mega-panel]`).
@@ -940,7 +937,7 @@ function revertReparent( megaId ) {
  * marker pair that function already sets — no new state needed.
  *
  * Bubble-phase `click`, matching the drawer's own `onBackdropClick` idiom in
- * `store.js`, NOT `pointerdown`: a trigger's own `data-wp-on--click` handler
+ * `drawer-control.js`, NOT `pointerdown`: a trigger's own `data-wp-on--click` handler
  * runs first (target-to-root, before this document-level listener reaches
  * the end of the SAME bubble), so by the time this runs on a tap that just
  * OPENED a panel, `ctx.isOpen`/`state.openMegaId` are already set and the

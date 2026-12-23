@@ -227,7 +227,7 @@ test( 'MUST FAIL: an excluded landmark holding the surface blocks is lifted; one
 // ---- Session C, lane L4 (2026-10-05) ----
 import { rootFor, mergeWidthFinders, assertReachable, chooseMediaPartner, pairingStates } from '../lib/pairs.mjs';
 
-// L4.2: the open live phone drawer is moved to <body> by store.js::reparentToBody, so the header root never holds its words.
+// L4.2: the open live phone drawer is moved to <body> by drawer-control.js::reparentToBody, so the header root never holds its words.
 test( 'MUST FAIL: a state with its own pairRoot walks that root; no state, or a state without one, keeps auto.root', () => {
 	const cfg = { auto: { root: { draft: 'header', live: 'header.sgs-site-header' } }, pairRoot: { 'drawer-open': { live: '.sgs-nav-drawer[open]', draft: { js: '(r) => 1' } } } };
 	const drawer = { name: 'drawer-open' };

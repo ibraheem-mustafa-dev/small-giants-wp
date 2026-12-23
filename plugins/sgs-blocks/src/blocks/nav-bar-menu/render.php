@@ -5,7 +5,7 @@
  * This is the site's VISIBLE menu BAR: a FLAT horizontal row of real <a href>
  * links on desktop; below `collapsePoint` it becomes a burger that opens
  * `sgs/nav-drawer` through the shared `store('sgs/nav')` Interactivity store
- * (src/shared/nav-interactivity/store.js). Submenus (one level deep,
+ * (src/shared/nav-interactivity/drawer-control.js). Submenus (one level deep,
  * MAX_SUBMENU_DEPTH = 1) and mega panels ARE rendered — dropdown roots,
  * sub-toggles and `sgs_mega_render_panel_content()` panels, all driven by the
  * shared `sgs/mega` interactivity store.
@@ -687,7 +687,7 @@ if ( ! empty( $attributes['triggerMagnetEnabled'] ) ) {
  * `collapsePoint`. ────────────────────────────────────────────────────────
  * Same sanitisation `nav-menu-submenu-css.php::sgs_nav_shared_submenu_css()`
  * applies to the SAME attribute (max(1, absint(...)), default 768) — one
- * width, read the same way in both places, so `store.js`'s resize watcher
+ * width, read the same way in both places, so `drawer-control.js`'s resize watcher
  * can never disagree with the CSS bar/burger switch it is watching for.
  */
 $sgs_nm_collapse_point = isset( $attributes['collapsePoint'] ) ? max( 1, absint( $attributes['collapsePoint'] ) ) : 768;

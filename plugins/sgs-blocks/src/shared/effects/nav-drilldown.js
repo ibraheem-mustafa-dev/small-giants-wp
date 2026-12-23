@@ -19,7 +19,7 @@
  *   - The top-level list is marked `inert` while a panel is open, so Tab
  *     cannot land on a link the user cannot currently see (native `inert`
  *     removes it from the accessibility tree AND the tab order in one step;
- *     see the `store.js` `getFocusable()` `[inert]` exclusion this depends
+ *     see the `drawer-control.js` `getFocusable()` `[inert]` exclusion this depends
  *     on).
  *   - Escape / the drawer's own × still close the WHOLE drawer — this module
  *     adds NO Escape handling of its own, so `store('sgs/nav')`'s existing

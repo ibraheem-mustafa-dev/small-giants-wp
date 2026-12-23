@@ -11,7 +11,7 @@
  * while open, or a scrim added after load), and its callback runs before the next frame, so the scrim starts its fade
  * in the same frame its owner opens or closes.
  *
- * An owner carrying `.is-closing` counts as closed. The shared nav store (src/shared/nav-interactivity/store.js::runClose)
+ * An owner carrying `.is-closing` counts as closed. The drawer controller (src/shared/nav-interactivity/drawer-control.js::runClose)
  * adds that class when a drawer starts to close and removes `[open]` only after every exit animation has finished, so
  * keying on `[open]` alone starts the scrim's fade after the exit instead of with it, and a long exit leaves the page
  * dimmed under a drawer that is already gone. A second observer re-checks when `is-closing` is added to or removed from

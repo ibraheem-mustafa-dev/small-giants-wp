@@ -289,7 +289,7 @@ export function liftExclusions( exclude, holdsSurface ) {
 }
 
 // The root the pairing collectors walk on one side. A panel that leaves the landmark it opens from (the live phone
-// drawer: store.js::reparentToBody appends the open dialog to <body>) names its own root in the hand config's
+// drawer: drawer-control.js::reparentToBody appends the open dialog to <body>) names its own root in the hand config's
 // `pairRoot: { <state>: { live, draft } }`; every other state, and an unset key, keeps `auto.root`. A root is a CSS
 // selector or a walker finder object.
 export function rootFor( cfg, side, state = null ) {

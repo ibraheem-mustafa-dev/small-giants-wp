@@ -1,11 +1,10 @@
 /**
  * SGS Navigation — the non-modal drawer's selective background freeze (pure).
  *
- * The traversal lives here, apart from `store.js`, because it is pure: it reads
+ * The traversal lives here, apart from `drawer-control.js`, because it is pure: it reads
  * nothing but the two node members it is handed (`children`, `contains`) and the
  * caller's two predicates, so it is unit-testable with a plain object tree and no
- * DOM. `store.js` itself imports `@wordpress/interactivity` and cannot be loaded
- * under plain node.
+ * DOM.
  *
  * FR-36-6 `non-modal`: background inertness is AUTHOR-MANAGED, with focus
  * containment "kept exactly as `modal` has them". The only content that may stay

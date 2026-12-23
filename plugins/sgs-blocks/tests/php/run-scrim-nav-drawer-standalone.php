@@ -77,17 +77,17 @@ ok( false === strpos( $style_css, 'sgs-nav-drawer__scrim' ), 'style.css no longe
 ok( false !== strpos( $style_css, '::backdrop {' ) && false !== strpos( $style_css, 'background-color: transparent;' ), '::backdrop is set to transparent' );
 ok( false === strpos( $style_css, 'rgba(0, 0, 0, 0.55)' ), 'no hardcoded rgba(0, 0, 0, 0.55) dimmer paint remains in style.css' );
 
-// ── store.js: the old .is-open class toggling on the scrim is gone; the click
+// ── drawer-control.js: the old .is-open class toggling on the scrim is gone; the click
 // listener + resolveScrim/reparentToBody/freezeBackground skipping remain. ───────
-$store_path = dirname( __DIR__, 2 ) . '/src/shared/nav-interactivity/store.js';
+$store_path = dirname( __DIR__, 2 ) . '/src/shared/nav-interactivity/drawer-control.js';
 $store      = (string) file_get_contents( $store_path );
-ok( false === strpos( $store, "scrim.classList.add( 'is-open' )" ), "store.js no longer adds 'is-open' to the scrim" );
-ok( false === strpos( $store, "scrim.classList.remove( 'is-open' )" ), "store.js no longer removes 'is-open' from the scrim" );
+ok( false === strpos( $store, "scrim.classList.add( 'is-open' )" ), "drawer-control.js no longer adds 'is-open' to the scrim" );
+ok( false === strpos( $store, "scrim.classList.remove( 'is-open' )" ), "drawer-control.js no longer removes 'is-open' from the scrim" );
 ok( false !== strpos( $store, 'function resolveScrim(' ), 'resolveScrim() is still present' );
 ok( false !== strpos( $store, 'function reparentToBody(' ), 'reparentToBody() is still present' );
 ok( false !== strpos( $store, 'function freezeBackground(' ), 'freezeBackground() (with scrim skipping) is still present' );
 ok( false !== strpos( $store, 'el === scrim' ), 'freezeBackground still skips the scrim element' );
-ok( false !== strpos( $store, 'onScrimClick' ), "the scrim's own click-to-close listener is still wired" );
+ok( false !== strpos( $store, "closest?.( '[data-sgs-nav-scrim]' )" ), "a click on the scrim still closes its drawer" );
 
 // ── NEGATIVE CONTROL: prove the assertion actually fails against a mutated copy —
 // re-introduce the removed old markup and confirm the "is gone" checks would FAIL. ──

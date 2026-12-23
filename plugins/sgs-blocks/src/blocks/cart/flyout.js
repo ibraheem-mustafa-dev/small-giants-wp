@@ -5,8 +5,8 @@
  * `<button aria-expanded>`, Tab through, NO trap, Escape closes + returns
  * focus, the rest of the page stays usable) and DIALOG (the drawer — a
  * native `<dialog showModal>`, reparented to <body>, scroll-locked,
- * background-inerted). The shared `store('sgs/nav')`
- * (`src/shared/nav-interactivity/store.js`) implements ONLY the dialog
+ * background-inerted). The drawer controller
+ * (`src/shared/nav-interactivity/drawer-control.js`) implements ONLY the dialog
  * pattern — its `openDrawerFor()` unconditionally reparents to <body>,
  * locks body scroll and freezes the rest of the page (`freezeBackground()`),
  * which is exactly the "dim/block the page" behaviour FR-36-10 says a

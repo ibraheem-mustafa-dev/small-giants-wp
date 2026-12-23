@@ -46,7 +46,7 @@
 		{ "state": "open", "family": "open", "kind": "class", "token": "--expanded", "reach": "toggle-class", "note": "BEM modifier for an expanded section" },
 		{ "state": "open", "family": "open", "kind": "data-attribute", "token": "[data-sgs-motion-state~=\"open\"]", "reach": "set-attribute", "note": "the motion model's open host (includes/motion/class-sgs-motion-trigger-open-state.php)" },
 		{ "state": "open", "family": "open", "kind": "data-attribute", "token": "[data-sgs-modal-open]", "reach": "set-attribute", "note": "a modal is open on the page" },
-		{ "state": "closing", "family": "open", "kind": "class", "token": "is-closing", "reach": "toggle-class", "note": "a dialog playing its exit before close() (src/shared/nav-interactivity/store.js::runClose)" },
+		{ "state": "closing", "family": "open", "kind": "class", "token": "is-closing", "reach": "toggle-class", "note": "a dialog playing its exit before close() (src/shared/nav-interactivity/drawer-control.js::runClose)" },
 		{ "state": "closing", "family": "open", "kind": "data-attribute", "token": "[data-sgs-motion-state~=\"close\"]", "reach": "set-attribute", "note": "the motion model's closing host" },
 		{ "state": "disabled", "family": "disabled", "kind": "pseudo-class", "token": ":disabled", "reach": "force-pseudo", "note": "a disabled control (pickers, menus, buybox)" },
 		{ "state": "disabled", "family": "disabled", "kind": "attribute", "token": "[disabled]", "reach": "set-attribute", "note": "a disabled control by attribute" },

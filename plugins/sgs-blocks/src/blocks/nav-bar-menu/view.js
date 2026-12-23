@@ -4,8 +4,8 @@
  * Serves the BAR only. Three responsibilities:
  *  1. Register the shared `store('sgs/nav')` (importing it is what registers
  *     it — see the module doc-block in shared/nav-interactivity/store.js).
- *     This is what makes the burger's `data-wp-on--click="actions.toggleDrawer"`
- *     work.
+ *     The burger's click is
+ *     the inline drawer controller's (drawer-control.js); the store keeps its bound state in step.
  *  2. Register the separate `store('sgs/mega')` (importing it is what
  *     registers it — see the module doc-block in
  *     shared/nav-interactivity/mega-disclosure.js). This is what makes a

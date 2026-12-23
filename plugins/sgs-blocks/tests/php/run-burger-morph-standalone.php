@@ -287,7 +287,7 @@ ok( array( 768, 'x' ) === run_morph_resolve( $morph_resolve_section, array( 'bur
 // ══════════════════════════════════════════════════════════════════════════
 $toggle_default = sgs_nav_bar_menu_burger_toggle_markup( '', 'sgs-nav-drawer', '<svg></svg>', 'icon', '', '', '', true );
 ok( false !== strpos( $toggle_default, 'data-sgs-nav-collapse="768"' ), 'collapse attr: default burger emits data-sgs-nav-collapse="768" (the default collapsePoint)' );
-ok( false !== strpos( $toggle_default, 'data-wp-on--click="actions.toggleDrawer"' ), 'collapse attr: it rides on the SAME element that carries the toggleDrawer click handler' );
+ok( false !== strpos( $toggle_default, 'data-sgs-drawer-toggle ' ), 'collapse attr: it rides on the SAME element that opens the drawer' );
 
 $toggle_custom = sgs_nav_bar_menu_burger_toggle_markup( '', 'sgs-nav-drawer', '<svg></svg>', 'icon', '', '', '', true, 1024, 'x' );
 ok( false !== strpos( $toggle_custom, 'data-sgs-nav-collapse="1024"' ), 'collapse attr: a custom collapsePoint (1024) is emitted verbatim' );

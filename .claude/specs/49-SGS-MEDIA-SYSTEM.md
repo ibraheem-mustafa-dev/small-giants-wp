@@ -625,7 +625,7 @@ Status from running each effect in real Chrome, with WebKit where stated (`T10-e
 | Scrub, pin, horizontal panels, scroll transforms | Built and good | Keep on their blocks; scroll transforms reach media through scrub (§10.1) |
 | Carousel loop, draggable, page transitions, counter, countdown, timeline progress, review and testimonial sliders, post grid loading, header behaviours, nav indicator, label magnet, anchor smooth scroll | Built and good (T12) | Keep on their blocks |
 | Flip | Built, needs rework: no slide in 4 of 5 runs, cause unproven (T12) | Motion track (Spec 38A) |
-| Curtain | Built, needs rework: does not play when it is the drawer's only motion (`plugins/sgs-blocks/src/blocks/nav-drawer/drawer-motion-state.js::hasOpenMotion`) | Motion track (Spec 38A) |
+| Curtain | Built, needs rework: does not play when it is the drawer's only motion (`plugins/sgs-blocks/src/shared/nav-interactivity/drawer-control.js::hasOpenMotion`) | Motion track (Spec 38A) |
 | Before-after divider | Built and good: the block sets no `direction` on the vertical range input (`git grep -n "direction: rtl" plugins/sgs-blocks/src/blocks/before-after` finds nothing) | Keep |
 | Audio visualisers | Built, needs rework: spectrum and oscilloscope are blank at rest | Not media (§10.4); motion track |
 | Marquee | Built; hover slowdown and a 375 title position fail | Motion track |

@@ -161,6 +161,13 @@ if ( ! function_exists( 'wp_json_encode' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wp_print_inline_script_tag' ) ) {
+	function wp_print_inline_script_tag( $data, $attributes = array() ) {
+		$id = isset( $attributes['id'] ) ? ' id="' . $attributes['id'] . '"' : '';
+		echo '<script' . $id . '>' . $data . '</script>' . "\n"; // phpcs:ignore -- CLI harness stub.
+	}
+}
+
 if ( ! function_exists( 'wp_list_pluck' ) ) {
 	function wp_list_pluck( array $list, $field ) {
 		return array_map(

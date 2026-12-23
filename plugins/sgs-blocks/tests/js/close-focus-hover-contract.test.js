@@ -13,7 +13,7 @@ const theme = ( relative ) => fs.readFileSync( path.resolve( plugin, '..', '..',
 
 describe( 'focus returned on close never scrolls the page', () => {
 	test.each( [
-		[ 'src/shared/nav-interactivity/store.js', /\b(?:trigger|headerFallback)\.focus\(\s*\)/ ],
+		[ 'src/shared/nav-interactivity/drawer-control.js', /\b(?:trigger|headerFallback)\.focus\(\s*\)/ ],
 		[ 'src/blocks/cart/flyout.js', /\btrigger\.focus\(\s*\)/ ],
 		[ 'src/blocks/language-switch/view.js', /\btrigger\.focus\(\s*\)/ ],
 		[ 'src/blocks/store-selector/view.js', /\btrigger\.focus\(\s*\)/ ],

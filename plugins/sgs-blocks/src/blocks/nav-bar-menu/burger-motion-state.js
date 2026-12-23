@@ -3,8 +3,8 @@
  *
  * `sgs/nav-bar-menu` declares the state `menu-open`. A burger that holds an Entrance layer (the renderer marks the
  * button `data-sgs-me~="state"`) is a state host: while the menu is open the button carries `menu-open` in
- * `data-sgs-motion-state`, and the layer's own from and to values play on it. The `sgs/nav` store owns opening and
- * closing and shows it on the button's `aria-expanded` (`data-wp-bind--aria-expanded="state.isOpen"`); this module
+ * `data-sgs-motion-state`, and the layer's own from and to values play on it. The drawer controller (drawer-control.js) owns
+ * opening and closing and keeps the button's `aria-expanded`; this module
  * turns each flip into the state. The pose change itself (the bars' lines) is a CSS transition on `aria-expanded`
  * whose speed and easing the layer sets (render.php writes `--sgs-nbm-burger-morph-duration` and `-easing`).
  *
@@ -14,7 +14,11 @@
  * @package
  */
 
-import { hasStateMotion, setState } from '../../shared/motion-state-publish';
+import {
+	hasStateMotion,
+	restState,
+	setState,
+} from '../../shared/motion-state-publish';
 
 export const BURGER = '.sgs-nav-bar-menu__burger';
 export const STATE = 'menu-open';
@@ -47,8 +51,9 @@ export function wireBurgerMotionState( burger ) {
 		attributes: true,
 		attributeFilter: [ 'aria-expanded' ],
 	} );
+	// Already open (tapped before this script arrived): show the held pose without replaying the entrance.
 	if ( 'true' === burger.getAttribute( 'aria-expanded' ) ) {
-		sync();
+		restState( burger, STATE );
 	}
 	return true;
 }

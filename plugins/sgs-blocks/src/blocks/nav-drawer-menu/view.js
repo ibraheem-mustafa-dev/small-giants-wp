@@ -162,7 +162,12 @@ function init() {
 		.forEach( ( root ) => {
 			markCurrentPage( root );
 		} );
-	whenFirstNeeded( startEffects );
+	// A drawer the visitor opened before this script arrived needs its menu now.
+	if ( document.querySelector( 'dialog[data-sgs-nav-drawer][open]' ) ) {
+		startEffects();
+	} else {
+		whenFirstNeeded( startEffects );
+	}
 }
 
 /**

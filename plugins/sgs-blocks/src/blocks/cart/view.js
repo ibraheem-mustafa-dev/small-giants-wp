@@ -52,7 +52,6 @@ import '@sgs/nav-store';
 import { onCartChange } from '../../shared/cart-live';
 import { initFlyout } from './flyout';
 import { maybeAnimateCountPop } from './count-pop';
-import { wireDrawerMotionState } from '../nav-drawer/drawer-motion-state';
 
 // The last basket the page read, or null when it holds none or knows that reading is out of date.
 let lastCart = null;
@@ -197,9 +196,16 @@ function initWidgetPanel( widget ) {
 		return null;
 	}
 
-	const panelRoot = widget.querySelector(
-		`[data-sgs-cart-panel][data-sgs-cart-mode="${ mode }"]`
-	);
+	// A drawer the visitor opened before this script arrived has already moved to <body>: find it by the id its
+	// trigger names.
+	const trigger = widget.querySelector( '[data-sgs-cart-trigger]' );
+	const panelRoot =
+		widget.querySelector(
+			`[data-sgs-cart-panel][data-sgs-cart-mode="${ mode }"]`
+		) ||
+		( 'drawer' === mode && trigger
+			? document.getElementById( trigger.getAttribute( 'aria-controls' ) )
+			: null );
 	if ( ! panelRoot ) {
 		return null;
 	}
@@ -240,21 +246,17 @@ function initWidgetPanel( widget ) {
 	const panel = lazyPanel( panelRoot, { freeDelivery, heldCart } );
 	warmOnIntent( widget, panel.warm );
 
-	// drawer — the shared store owns open/close (imported above for its side
-	// effect). Refresh the panel content on every trigger click; a fresh
-	// fetch on a close-click is a harmless no-op extra request, and this
-	// avoids depending on internal store state that isn't part of its public
-	// contract (state.isOpen/actions.* only).
-	const trigger = widget.querySelector( '[data-sgs-cart-trigger]' );
+	// drawer — the drawer controller owns open/close. Refresh the panel content on every trigger click; a fresh
+	// fetch on a close-click is a harmless no-op extra request.
 	if ( trigger ) {
 		trigger.addEventListener( 'click', panel.refresh );
 	}
 	// A drawer opens on add only when the block opted in (`data-auto-open-drawer`, render.php): the trigger's own
-	// click is the open path the shared store owns, and it refreshes the rows. Already open: just refresh.
+	// click is the open path the drawer controller owns, and it refreshes the rows. Already open: just refresh.
 	const dialog = panelRoot.matches( 'dialog' ) ? panelRoot : null;
-	// The same store opens and closes this dialog as the nav drawer's, so it publishes its motion states the same way.
-	if ( dialog ) {
-		wireDrawerMotionState( dialog );
+	// Opened before this script arrived: fill the rows now.
+	if ( dialog?.open ) {
+		panel.refresh();
 	}
 	const open = () => {
 		if ( dialog?.open ) {

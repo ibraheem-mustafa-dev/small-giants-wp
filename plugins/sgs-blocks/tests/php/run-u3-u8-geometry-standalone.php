@@ -4,7 +4,7 @@
  *
  * Drawer: the side and header-content anchors, anchorOffset, their motion and
  * default edge (nav-drawer/render.php::$sgs_nd_geometry_for_anchor and the
- * default-edge section, includes/helpers-nav-drawer-motion-model.php, store.js).
+ * default-edge section, includes/helpers-nav-drawer-motion-model.php, drawer-control.js).
  * Menu: the per-tier item gap, the shared panel placement vocabulary, the gap
  * below the header and the hover bridge (includes/nav-menu-*.php, block.json).
  *
@@ -143,10 +143,10 @@ ok( 'center' === sgs_nav_drawer_anchor_origin( 'side-start' ) && 'center' === sg
 ok( 'top center' === sgs_nav_drawer_anchor_origin( 'container' ) && 'top center' === sgs_nav_drawer_anchor_origin( 'header' ), 'a container or header panel expands down from the header edge' );
 ok( 'top right' === sgs_nav_drawer_anchor_origin( 'trigger' ) && 'center' === sgs_nav_drawer_anchor_origin( 'full-screen' ), 'a trigger panel scales from its corner; full-screen is centred' );
 
-// ── 4. store.js measurements ──────────────────────────────────────────────
-$store     = (string) file_get_contents( $plugin . '/src/shared/nav-interactivity/store.js' );
+// ── 4. drawer-control.js measurements ──────────────────────────────────────────────
+$store     = (string) file_get_contents( $plugin . '/src/shared/nav-interactivity/drawer-control.js' );
 $old_store = old_file( $rel . 'src/shared/nav-interactivity/store.js' );
-ok( 3 === substr_count( $store, 'publishContainerInsets( drawer, trigger )' ) && 1 === substr_count( $store, 'function publishContainerInsets( drawer, trigger )' ), 'store.js measures the header content box on open and on every viewport change' );
+ok( 3 === substr_count( $store, 'publishContainerInsets( drawer, trigger )' ) && 1 === substr_count( $store, 'function publishContainerInsets( drawer, trigger )' ), 'drawer-control.js measures the header content box on open and on every viewport change' );
 ok( false !== strpos( $store, ".querySelector( ':scope > .sgs-container__inner' ) || row" ) && false !== strpos( $store, 'document.documentElement.clientWidth -' ), 'the content box is the row band when present, else the row, measured against clientWidth' );
 ok( false !== strpos( $store, 'Math.round( tRect.bottom ) )' ) && false === strpos( $store, 'tRect.bottom + 8' ), 'the trigger top is the raw burger bottom (the gap is anchorOffset)' );
 ok( false !== strpos( $old_store, 'tRect.bottom + 8' ), 'NEGATIVE CONTROL: the pre-change store.js hardcoded +8' );

@@ -1,8 +1,7 @@
 /**
  * SGS Navigation — pure close-control logic (Wave 3C U-9/U-11).
  *
- * Kept apart from `store.js` — which imports `@wordpress/interactivity` and
- * cannot be loaded under plain node — so this is unit-testable with plain stub
+ * Kept apart from `drawer-control.js` so this is unit-testable with plain stub
  * objects, the same split `freeze-background.js` already uses for the same
  * reason.
  *

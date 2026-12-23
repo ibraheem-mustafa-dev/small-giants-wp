@@ -503,7 +503,7 @@ $trigger_label = $aria_label . ' (' . $count_label . ')';
 // ── The trigger itself: <a href> in `link` mode (unchanged — full no-JS
 // fallback), a real <button> in flyout/drawer mode (mirrors the proven
 // sgs/nav-bar-menu burger — a click handler on an <a> would race the anchor's
-// default navigation since neither store('sgs/nav')'s toggleDrawer action
+// default navigation since neither the drawer controller
 // nor the flyout's own JS calls preventDefault on it). ──────────────────────
 $icon_and_badge_html = sprintf(
 	'<span class="sgs-cart__icon" aria-hidden="true">%1$s</span><span class="sgs-cart__badge%2$s" role="status" aria-live="polite" aria-atomic="true" data-sgs-cart-count>%3$d</span>',
@@ -682,11 +682,11 @@ $panel_html = $has_panel
 // flyout is a plain popover with no page-dimming. Shared helper + design:
 // includes/helpers-scrim.php
 // (Addendum A). The open selector is the NON-MODAL `[open]` form (this
-// dialog is opened via store('sgs/nav') `showModal()` in modal mode, but
-// resolveDrawerMode() in store.js also supports a non-modal `.show()` path
+// dialog is opened by the drawer controller with `showModal()` in modal mode,
+// which also supports a non-modal `.show()` path
 // for a partial-width anchor — `[open]` matches both). `data-sgs-nav-scrim`
 // carries the SAME drawer-ref value as the trigger's `drawerRef` context and
-// the dialog's own id, so store.js's resolveScrim() can find this element.
+// the dialog's own id, so drawer-control.js's resolveScrim() can find this element.
 if ( $has_panel && 'drawer' === $effective_mode ) {
 	// The scrim fades with the drawer slide (panelSlideDuration / panelSlideEasing, resolved as
 	// includes/helpers-cart-panel-css.php resolves them for the panel); scrimFadeDuration sets its own
@@ -713,7 +713,7 @@ if ( $has_panel && 'drawer' === $effective_mode ) {
 	}
 }
 
-// Wrap settings of the panel's rows. The panel carries the uid class itself (the nav store re-parents the drawer).
+// Wrap settings of the panel's rows. The panel carries the uid class itself (the drawer controller re-parents the drawer).
 if ( $has_panel ) {
 	$scoped_css[] = sgs_flex_wrap_css(
 		$attributes,

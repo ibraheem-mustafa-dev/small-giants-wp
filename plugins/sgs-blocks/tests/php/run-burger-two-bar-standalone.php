@@ -119,7 +119,9 @@ $calls = array(
 	'text only'                         => array( '', 'sgs-nav-drawer', '<svg></svg>', 'text', 'Menu', '', '', true, 768, 'none', 'after', array() ),
 );
 foreach ( $calls as $label => $args ) {
-	$old     = sgs_old_nav_bar_menu_burger_toggle_markup( ...$args );
+	// The button is opened by the drawer controller: it carries its toggle attribute and a closed `aria-expanded`
+	// where the pre-change button carried a store click directive.
+	$old = str_replace( 'data-wp-on--click="actions.toggleDrawer"', 'data-sgs-drawer-toggle aria-expanded="false"', sgs_old_nav_bar_menu_burger_toggle_markup( ...$args ) );
 	// Each bar now also carries its own `__burger-bar-N` class (the motion model's Bar 1 to 3 parts); the rest of the
 	// markup is unchanged, so removing that class must give the pre-change bytes back.
 	$strip   = static fn( string $html ): string => preg_replace( '/ sgs-nav-bar-menu__burger-bar-[123]"/', '"', $html );

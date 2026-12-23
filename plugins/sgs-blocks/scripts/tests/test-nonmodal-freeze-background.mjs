@@ -2,7 +2,7 @@
  * The non-modal drawer's selective background freeze — pure-logic gate.
  *
  * Subject: `src/shared/nav-interactivity/freeze-background.js::collectFreezeTargets`,
- * the traversal `store.js::freezeBackground` drives on the FR-36-6 `non-modal`
+ * the traversal `drawer-control.js::freezeBackground` drives on the FR-36-6 `non-modal`
  * `.show()` path. No DOM: the trees below are plain objects carrying the three
  * members the traversal reads (`children`, `contains`, identity).
  *

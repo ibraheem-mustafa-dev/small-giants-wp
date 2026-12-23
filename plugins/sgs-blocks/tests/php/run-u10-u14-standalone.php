@@ -63,6 +63,9 @@ function absint( $n ) {
 function wp_get_global_settings() {
 	return array();
 }
+function wp_print_inline_script_tag( $data, $attributes = array() ) {
+	echo '<script>' . $data . '</script>';
+}
 function wp_interactivity_data_wp_context( $ctx ) {
 	return "data-wp-context='" . json_encode( $ctx ) . "'";
 }
@@ -208,7 +211,7 @@ $toggle = sgs_nav_bar_menu_burger_toggle_markup( wp_interactivity_data_wp_contex
 $wrap   = sgs_nav_detach_chip_wrap( 'sgs-nav-bar-menu-abc123', $toggle, $chip_attrs );
 ok( false !== strpos( $wrap, 'class="sgs-nav-bar-menu-abc123 sgs-nav-bar-menu__detach"' ), '5a chip wrapper carries the menu uid' );
 ok( false !== strpos( $wrap, 'class="sgs-nav-bar-menu__detach-wrap"' ) && false === strpos( $wrap, '__toggle-wrap' ), '5b detach wrapper class, never the toggle-wrap' );
-ok( false !== strpos( $wrap, 'data-sgs-nav-collapse="1100"' ) && false !== strpos( $wrap, 'aria-controls="d1"' ) && false !== strpos( $wrap, 'data-wp-on--click="actions.toggleDrawer"' ), '5c collapse width, aria-controls and the toggle directive' );
+ok( false !== strpos( $wrap, 'data-sgs-nav-collapse="1100"' ) && false !== strpos( $wrap, 'aria-controls="d1"' ) && false !== strpos( $wrap, 'data-sgs-drawer-toggle ' ), '5c collapse width, aria-controls and the drawer-toggle attribute' );
 ok( false === strpos( $wrap, 'aria-hidden="true"><button' ) && false === strpos( $wrap, 'sgs-nav-bar-menu__detach" aria-hidden' ), '5d the chip is not aria-hidden' );
 ok( false !== strpos( $wrap, 'data-sgs-nav-detach-after="{&quot;desktop&quot;:330' ) || false !== strpos( $wrap, 'data-sgs-nav-detach-after="{"desktop":330' ), '5e per-tier thresholds for the watcher' );
 sgs_nav_detach_chip_queue( 'sgs-nav-bar-menu-abc123', $wrap );

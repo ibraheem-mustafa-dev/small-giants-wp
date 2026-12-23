@@ -130,7 +130,7 @@ foreach ( array(
 // modifiers whenever it renders, so `::after` has a positioning context
 // without this code adding one.
 if ( $has_panel ) {
-	// The panel element carries the uid class itself: the nav store moves the
+	// The panel element carries the uid class itself: the drawer controller moves the
 	// drawer dialog to <body> when it opens, so a rule scoped through the block
 	// wrapper ($sel) would stop matching the moment the drawer is on screen.
 	$panel_sel         = '.' . $uid . '.sgs-cart__panel';

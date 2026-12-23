@@ -9,8 +9,8 @@
  * editable InnerBlocks zone, so an operator editing content can never delete it
  * (undeletable by construction — FR-36-6). All open / close / focus-trap /
  * scroll-lock / ESC / reparent / scrollbar-bounce behaviour is
- * OWNED BY THE SHARED STORE (src/shared/nav-interactivity/store.js); this file
- * emits only the markup the store resolves by id/attribute.
+ * OWNED BY THE DRAWER CONTROLLER (src/shared/nav-interactivity/drawer-control.js);
+ * this file emits only the markup it resolves by id/attribute.
  *
  * WRAPPER NOTE (documented deviation from the "section composite KEEPS the
  * SGS_Container_Wrapper" default): the drawer root MUST be a `<dialog>` for
@@ -95,7 +95,7 @@ $sgs_nd_allowed_anchors = array( 'full-screen', 'header', 'side-start', 'side-en
  * at one tier. `header` derives its top offset from the published
  * `--sgs-header-height` custom property (never a hardcoded px) and spans full
  * width beneath it; `trigger` anchors BELOW the actual burger, reading the
- * `--sgs-drawer-trigger-top` / `--sgs-drawer-trigger-right` values store.js
+ * `--sgs-drawer-trigger-top` / `--sgs-drawer-trigger-right` values drawer-control.js
  * measures from the live trigger rect at open time (same measure-and-write
  * pattern as the header offset), falling back to 16px/16px only when JS has
  * not run; `centred` is the modal-card geometry `sgs/modal` already uses
@@ -103,18 +103,18 @@ $sgs_nd_allowed_anchors = array( 'full-screen', 'header', 'side-start', 'side-en
  *
  * `side-start`/`side-end` are full-height edge panels, `panelSize` wide
  * (default 400px). `container` lines its left and right edges up with the
- * header's content box, which store.js measures from the burger's header row
+ * header's content box, which drawer-control.js measures from the burger's header row
  * at open (`--sgs-drawer-container-left/-right`, 16px without a row), and sits
  * `anchorOffset` below the header (modal) or the burger's row (non-modal).
  * `header-box` lays the panel over the opener header's own border box (the
  * floating pill growing into a card): same top, left and width, one z-index
  * below the header so its row paints over the panel's top strip, and the
  * panel's content starts below that row (`--sgs-nd-hb-row`, read by the body
- * rule in style.css). store.js measures the box at open and on resize
+ * rule in style.css). drawer-control.js measures the box at open and on resize
  * (`--sgs-drawer-hb-*`) and marks the header `data-sgs-drawer-grown`, which
  * drops the header's own fill, blur and shadow so the two read as one card.
  * Always non-modal (a modal dialog is top-layer and would cover the header);
- * `$modality` is forced below. `--sgs-nd-grows` tells store.js, per tier,
+ * `$modality` is forced below. `--sgs-nd-grows` tells drawer-control.js, per tier,
  * whether the resolved anchor is `header-box`.
  *
  * @param string $anchor_value   Resolved anchor keyword for this tier.
@@ -131,7 +131,7 @@ $sgs_nd_allowed_anchors = array( 'full-screen', 'header', 'side-start', 'side-en
 // paints ABOVE the whole header, so no header row can overlap it (Bean,
 // 2026-09-24: a two-row header's second row painted over the trigger panel).
 // The burger stays live under that rule because the trigger panel hangs below
-// it; if a panel ever does cover the burger, store.js's isOpenerLive() check
+// it; if a panel ever does cover the burger, drawer-control.js's isOpenerLive() check
 // fails and the × comes back automatically.
 $sgs_nd_z_under_header = 'z-index:min(90, max(2, calc(var(--sgs-header-z, 100) - 1)));';
 $sgs_nd_z_popover      = 'z-index:calc(var(--sgs-header-z, 100) + 1);';
@@ -158,14 +158,14 @@ $sgs_nd_geometry_for_anchor = function ( $anchor_value, $panel_size, $modality_v
 			// --sgs-header-height:80px UNCONDITIONALLY (a static token, not the
 			// header's live rendered height), so using it alone would sit the
 			// drawer at a constant 80px — or 0 when the header is unpinned/hidden —
-			// instead of tracking the header's actual bottom. store.js measures the
+			// instead of tracking the header's actual bottom. drawer-control.js measures the
 			// real getBoundingClientRect().bottom at open time and writes
 			// --sgs-drawer-header-offset onto the dialog; that measured value takes
 			// precedence, falling back to the static --sgs-header-height (then 0)
 			// when JS hasn't run (no-JS / first paint).
 			return 'position:fixed;top:var(--sgs-drawer-header-offset, var(--sgs-header-height, 0px));right:0;bottom:auto;left:0;margin:0;width:100%;height:auto;max-width:100vw;max-height:calc(100dvh - var(--sgs-drawer-header-offset, var(--sgs-header-height, 0px)));' . $sgs_nd_z_under_header;
 		case 'trigger':
-			// store.js publishes the burger's own bottom edge; the gap below it
+			// drawer-control.js publishes the burger's own bottom edge; the gap below it
 			// is the operator's anchorOffset (default 8px).
 			$cap = '' !== $panel_size ? $panel_size : '360px';
 			$gap = '' !== $offset ? $offset : '8px';
@@ -182,7 +182,7 @@ $sgs_nd_geometry_for_anchor = function ( $anchor_value, $panel_size, $modality_v
 		default:
 			// Non-modal (Bean, 2026-09-24): the drawer paints ABOVE the header
 			// and starts at the bottom of the burger's own header row
-			// (store.js measures --sgs-drawer-opener-row-bottom on open), so
+			// (drawer-control.js measures --sgs-drawer-opener-row-bottom on open), so
 			// the burger row stays visible and live as the close control and
 			// every lower header row is covered, the rule the trigger panel
 			// follows. A modal drawer is in the top layer and covers all.
@@ -283,7 +283,7 @@ $submenu_model = in_array( $attributes['submenuModel'] ?? 'accordion', array( 'a
 // section below) because the revised FR-36-6 close predicate (§4.2) needs it
 // before the close-button CSS/markup is built, not just for the wrapper's data
 // attribute. Read here (not sniffed from browser capability, which is always
-// true) and carried as a data attribute so store.js has it before it opens
+// true) and carried as a data attribute so drawer-control.js has it before it opens
 // the dialog.
 $modality_raw = (string) ( $attributes['modality'] ?? 'modal' );
 $modality     = in_array( $modality_raw, array( 'modal', 'non-modal' ), true ) ? $modality_raw : 'modal';
@@ -295,7 +295,7 @@ if ( is_array( $attributes['panelPosition'] ?? null ) && in_array( 'header-box',
 
 // ── closeOnScrollDistance (§4.6, DEC-02 carve-out) — a plain number, 0..200,
 // default 0 (off). Not a tier object (one reference, one value). Carried as a
-// data attribute so store.js knows the threshold without re-reading attrs.
+// data attribute so drawer-control.js knows the threshold without re-reading attrs.
 $sgs_nd_scroll_distance = isset( $attributes['closeOnScrollDistance'] ) && is_numeric( $attributes['closeOnScrollDistance'] )
 	? max( 0.0, min( 200.0, (float) $attributes['closeOnScrollDistance'] ) )
 	: 0.0;
@@ -705,13 +705,13 @@ $css .= implode( '', $border['rules'] );
 // It does NOT animate the header burger, and the reason is scope, not wiring:
 // the wiring for that already exists and needs nothing new. The header burger
 // stays LIVE in the header row while the drawer is open (see the module
-// docstring of src/shared/nav-interactivity/store.js — it is BOTH burger and
+// docstring of src/shared/nav-interactivity/drawer-control.js — it is BOTH burger and
 // ×), and `nav-bar-menu/render.php::$toggle_html` already emits
 // `data-wp-bind--aria-expanded="state.isOpen"` on `.sgs-nav-bar-menu__burger`,
 // so the open state is a live DOM attribute on that element throughout. A true
 // burger→× morph is therefore a pure CSS rule keyed on
 // `.sgs-nav-bar-menu__burger[aria-expanded="true"]` in sgs/nav-bar-menu's own
-// stylesheet (the burger is bar-exclusive by construction) — no Interactivity-store change, no cross-block message
+// stylesheet (the burger is bar-exclusive by construction) — no script change, no cross-block message
 // passing. Whether sgs/nav-bar-menu should ship that rule is a styling
 // decision on THAT block; nothing in this file depends on the answer.
 //
@@ -862,7 +862,7 @@ if ( '' !== $sgs_nd_close_size ) {
 
 // ── FR-36-6 revised predicate (§4.2, Wave 3C U-9/U-11): the × is HIDDEN, per
 // tier, only where modality is non-modal AND that tier's closeStyle is
-// `trigger` AND the opener is currently LIVE (store.js sets/removes
+// `trigger` AND the opener is currently LIVE (drawer-control.js sets/removes
 // data-sgs-nav-opener-live on the dialog). Eligibility (modality + closeStyle)
 // is decided here in PHP; liveness is decided at runtime in JS — see that
 // file's isOpenerLive().
@@ -907,7 +907,7 @@ $sgs_nd_placement_tablet   = $sgs_nd_resolve_placement( 'tablet' );
 $sgs_nd_placement_mobile   = $sgs_nd_resolve_placement( 'mobile' );
 // Spec 35 audit SHOULD 1 (2026-09-24) — whether ANY tier resolves to
 // `same-slot`, over-inclusive on purpose (a tablet/mobile-only same-slot
-// pick must still arm the flag) so store.js's own same-slot measurement runs
+// pick must still arm the flag) so drawer-control.js's own same-slot measurement runs
 // ONLY for a drawer that genuinely uses it, never on every drawer regardless
 // of placement.
 $sgs_nd_any_same_slot = in_array(
@@ -927,7 +927,7 @@ $sgs_nd_offset_mobile  = sgs_close_offset_resolve( $attributes['closeOffset'] ??
 // literal in two places. The fallback centre is derived from the RESOLVED
 // close size ($sgs_nd_close_size, §4.1 above) rather than a hardcoded 34px
 // (12 + half of the OLD hardcoded 44px default) — a client who resizes the
-// close button no longer gets a stale fallback centre the moment store.js's
+// close button no longer gets a stale fallback centre the moment drawer-control.js's
 // live measurement is unavailable (first paint, JS disabled).
 $sgs_nd_close_edge_inset = 12;
 $sgs_nd_close_size_px    = 44.0;
@@ -947,7 +947,7 @@ $sgs_nd_placement_decls_for = function ( $placement, $offset ) use ( $sgs_nd_sam
 	$x = $offset['x'];
 	$y = $offset['y'];
 	if ( 'same-slot' === $placement ) {
-		// store.js measures the opener's centre relative to the dialog's rest
+		// drawer-control.js measures the opener's centre relative to the dialog's rest
 		// box and writes --sgs-nav-close-x/-y; var() falls back to the
 		// top-row-end position when JS has not measured yet. The variables are a CENTRE
 		// (the translate(-50%) below), so the fallback centre is the edge inset plus
@@ -1021,7 +1021,7 @@ if ( '' !== $sgs_nd_tone_class ) {
 
 // ── Modality + closeOnScrollDistance were resolved earlier (Wave 3C U-9/U-11,
 // moved up for the FR-36-6 close predicate) — reused here as data attributes
-// so store.js has them before it opens the dialog.
+// so drawer-control.js has them before it opens the dialog.
 
 $wrapper_args = array(
 	'class'                 => implode( ' ', $classes ),
@@ -1043,13 +1043,13 @@ foreach ( $sgs_nd_motion['data'] as $sgs_nd_data_name => $sgs_nd_data_value ) {
 	$wrapper_args[ 'data-' . $sgs_nd_data_name ] = $sgs_nd_data_value;
 }
 if ( $sgs_nd_scroll_distance > 0 ) {
-	// §4.6 — store.js reads this to know the threshold and whether to skip
+	// §4.6 — drawer-control.js reads this to know the threshold and whether to skip
 	// lockScroll() at all (a locked page can never scroll, so the carve-out
 	// would never fire); absent/0 means "off", the existing lock behaviour.
 	$wrapper_args['data-sgs-nav-scroll-distance'] = (string) $sgs_nd_scroll_distance;
 }
 if ( $sgs_nd_any_same_slot ) {
-	// Spec 35 audit SHOULD 1 (2026-09-24) — store.js's `updateSameSlotVars()`
+	// Spec 35 audit SHOULD 1 (2026-09-24) — drawer-control.js's `updateSameSlotVars()`
 	// gates its opener-measurement + `--sgs-nav-close-x/-y` writes on this
 	// attribute, so a drawer that never uses `same-slot` on any tier never
 	// carries an inline `style` while open.
@@ -1057,7 +1057,7 @@ if ( $sgs_nd_any_same_slot ) {
 }
 // The dialog role is explicit and `aria-modal` follows the resolved modality: a non-modal drawer
 // (a `header-box` anchor, or the operator's choice) reports `aria-modal="false"`, and the open drawer still freezes
-// everything except the header region (`store.js::freezeBackground`), so only the header stays reachable behind it.
+// everything except the header region (`drawer-control.js::freezeBackground`), so only the header stays reachable behind it.
 $wrapper_args['role']       = 'dialog';
 $wrapper_args['aria-modal'] = 'modal' === $modality ? 'true' : 'false';
 $wrapper_attributes         = get_block_wrapper_attributes( $wrapper_args );

@@ -1,32 +1,15 @@
 /**
  * The nav drawer behaves as a modal dialog (WCAG 2.1.2, 2.4.3, 4.1.2): focus moves in on open, Tab and Shift+Tab
- * cycle inside it, Escape closes it through the store's own close path, focus returns to the burger, and the
+ * cycle inside it, Escape closes it through the controller's own close path, focus returns to the burger, and the
  * burger's `aria-controls` names the real dialog id while its `aria-expanded` follows the open state.
  *
- * Drives the real shared store (src/shared/nav-interactivity/store.js) with a stand-in for the Interactivity runtime
- * and a jsdom dialog (jsdom has no layout and no `showModal`, so those are supplied here).
+ * Drives the real drawer controller (src/shared/nav-interactivity/drawer-control.js) with a click on the burger and a
+ * jsdom dialog (jsdom has no layout and no `showModal`, so those are supplied here).
  */
-
-let mockDefinition;
-let mockContext;
-let mockElement;
-
-jest.mock(
-	'@wordpress/interactivity',
-	() => ( {
-		store: jest.fn( ( name, def ) => {
-			mockDefinition = def;
-			return def;
-		} ),
-		getContext: () => mockContext,
-		getElement: () => mockElement,
-	} ),
-	{ virtual: true }
-);
 
 const MARKUP = `
 	<header class="wp-block-template-part">
-		<button type="button" id="burger" aria-expanded="false" aria-controls="sgs-nav-drawer">Menu</button>
+		<button type="button" id="burger" data-sgs-drawer-toggle aria-expanded="false" aria-controls="sgs-nav-drawer">Menu</button>
 	</header>
 	<dialog id="sgs-nav-drawer" role="dialog" aria-modal="true" aria-label="Navigation menu"
 		data-sgs-nav-drawer data-sgs-nav-modality="modal">
@@ -36,7 +19,12 @@ const MARKUP = `
 	</dialog>`;
 
 const press = ( target, key, shiftKey = false ) => {
-	const event = new KeyboardEvent( 'keydown', { key, shiftKey, bubbles: true, cancelable: true } );
+	const event = new KeyboardEvent( 'keydown', {
+		key,
+		shiftKey,
+		bubbles: true,
+		cancelable: true,
+	} );
 	target.dispatchEvent( event );
 	return event;
 };
@@ -50,35 +38,43 @@ describe( 'nav drawer modal behaviour', () => {
 		HTMLElement.prototype.getClientRects = () => [ {} ];
 		// The scroll lock restores the page position on close; jsdom does not implement it.
 		window.scrollTo = jest.fn();
-		window.matchMedia = window.matchMedia || ( () => ( { matches: true, addEventListener() {}, removeEventListener() {} } ) );
+		window.matchMedia =
+			window.matchMedia ||
+			( () => ( {
+				matches: true,
+				addEventListener() {},
+				removeEventListener() {},
+			} ) );
 		HTMLDialogElement.prototype.showModal = function showModal() {
 			this.setAttribute( 'open', '' );
 		};
-		HTMLDialogElement.prototype.show = HTMLDialogElement.prototype.showModal;
+		HTMLDialogElement.prototype.show =
+			HTMLDialogElement.prototype.showModal;
 		HTMLDialogElement.prototype.close = function close() {
 			this.removeAttribute( 'open' );
 			this.dispatchEvent( new Event( 'close' ) );
 		};
-		jest.isolateModules( () => {
-			require( '../../src/shared/nav-interactivity/store' );
-		} );
+		delete window.sgsDrawer;
+		require( '../../src/shared/nav-interactivity/drawer-control' ).installDrawerControl();
 	} );
 
 	beforeEach( () => {
 		document.body.innerHTML = MARKUP;
 		burger = document.getElementById( 'burger' );
 		drawer = document.getElementById( 'sgs-nav-drawer' );
-		mockContext = { isOpen: false, drawerRef: 'sgs-nav-drawer' };
-		mockElement = { ref: burger };
 	} );
 
 	const open = () => {
 		burger.focus();
-		mockDefinition.actions.openDrawer();
+		if ( ! drawer.open ) {
+			burger.click();
+		}
 	};
 
 	test( 'the burger names the real dialog, which carries an accessible name', () => {
-		const target = document.getElementById( burger.getAttribute( 'aria-controls' ) );
+		const target = document.getElementById(
+			burger.getAttribute( 'aria-controls' )
+		);
 		expect( target ).toBe( drawer );
 		expect( drawer.getAttribute( 'aria-label' ) ).not.toBe( '' );
 	} );
@@ -86,6 +82,7 @@ describe( 'nav drawer modal behaviour', () => {
 	test( 'opening moves focus into the drawer', () => {
 		open();
 		expect( drawer.open ).toBe( true );
+		expect( burger.getAttribute( 'aria-expanded' ) ).toBe( 'true' );
 		expect( drawer.contains( document.activeElement ) ).toBe( true );
 	} );
 
@@ -119,6 +116,7 @@ describe( 'nav drawer modal behaviour', () => {
 
 		expect( cancel.defaultPrevented ).toBe( true );
 		expect( drawer.open ).toBe( false );
+		expect( burger.getAttribute( 'aria-expanded' ) ).toBe( 'false' );
 		expect( document.activeElement ).toBe( burger );
 	} );
 
