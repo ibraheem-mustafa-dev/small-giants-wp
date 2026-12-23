@@ -59,6 +59,8 @@ Indus stage clock times: Solve 51 min, walk 48, menu current-page read 29, apply
 | Reseed never contacts a server with `SGS_NO_SITE` set; each block file read once (from `sp-seed`) | 64 to 66 s | about the same | 0 of 39 tables differ (helper) |
 | Editor code tests at 8 workers, not 31 (from `sp-tests`) | 10.9 GB of memory, 39 s | 4.4 GB, 40 s | the same 4,445 tests with the same result each (helper); room for other work beside them, not speed |
 | Route tests clear up after themselves (from `sp-tests`) | 2,115 folders, 280 MB left by each full run | 24 entries, 83 MB, most of it kept for reuse | the same 11 failures of 12,754 before and after (helper); the new test passes here |
+| Each page compared as soon as the fixes it depends on have ended (from `sp-solve`) | every page waited for every fix | no wait for unrelated pages; the saving shows only in a full run, not timed yet | 1,590 related tests pass on the joined code |
+| Apply reads the draft and the clone side by side (from `sp-solve`) | Indus header, contact and footer: 336 and 418 s | 216 and 154 s, other helpers running | plans and reports byte-identical, twice each way (helper) |
 
 Fixed with it: a draft whose React file failed to download still reported "loaded" with nothing drawn, and the reading was saved as good. Fill, the motion sample, the inventory, the part looks and the act check now refuse such a page (`lib/draft-boot.mjs`), and every reading saved before the fix is read again. Added on review: the new wait counts a component the draft is still fetching (`b72467ceb`). The kept copy of the draft's internet files holds pinned versions only. Still open: the page comparison (`sp-walk`) and the other draft readers (`sp-fill`, round 2).
 
@@ -66,11 +68,13 @@ Fixed with it: a draft whose React file failed to download still reported "loade
 
 Held, not joined: the page reader reading several states at once (`c626a39e6`, `0e8ea8179` in `wt-f-chk`; Indus home 1,133 to 430 s, one walker at a time, rows identical). One run read an entrance animation before it had played, which could make a false difference. `sp-walk` is proving the cause and measuring many readers at once; it joins only when both are clean.
 
-Held, not joined: comparing each page as soon as its own fixes end (`2f8256cf3` in `wt-f-ind`). One of two trial runs lost three link differences; `sp-solve` is finding why.
+Fixed with it: a saved draft reading kept the full address of the draft's server, whose port changes every run, so the draft's own links were reported as links to another website. That made three false differences on the Indus header (`google`, `register for a trade account`, `indus foods home`); any link difference in a report from before 23 December may be the same fault, and the reclone's reports replace them.
 
 Found on the way, not built: the split hero on Indus inner pages keeps the desktop column gap (72px) on tablet and phone, so it stands 28px and 36px taller than the draft (measured on wholesale, retail, careers and our-story; the home page is right). Cause: Fill judges the inner grid's gap from blocks that are not that grid's own items, writes only the desktop value, and the comparison reads the section instead of the grid. Fix put to Bean on 23 December: read layout from the recorded grid (`draftHostWrappers.grid`) in Fill and in the comparison. The button icon size (57 needless Solve corrections) goes to `sp-fill`; treating a text margin as equal when the box is the same changes reports, so it joins Bean's combined plan.
 
-For Bean's one combined plan, beside the items already listed: sampling motion beside the draft reading (about 45 s a heavy surface), telling endless animation loops from unfinished work in the inventory (357 of the Eye Care shop's 690 s), treating a text margin as equal when the box is the same, and reusing the render check's "before" pictures.
+For Bean's one combined plan, beside the items already listed: sampling motion beside the draft reading (about 45 s a heavy surface), telling endless animation loops from unfinished work in the inventory (357 of the Eye Care shop's 690 s), treating a text margin as equal when the box is the same, and reusing the render check's "before" pictures. Also: two identical runs can differ on a page whose draft moves at random without end (Indus contact's drifting ring): give the walk's draft side the fixed random number the apply stage already uses.
+
+Found, not fixed: the walk's link check counts a link that gives no answer in 15 s as working (`scripts/parity/lib/links.mjs`), so a dead link on a slow server could pass.
 
 Waiting for Bean: yes or no to the split hero fix before the reclone (asked 23 December, recommended yes).
 
