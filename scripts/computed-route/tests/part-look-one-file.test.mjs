@@ -91,7 +91,8 @@ test( 'negative control: a handler that goes elsewhere, or no handler map, is no
 } );
 
 // A planted page for signInDraft: records what it is asked to do.
-const fakePage = ( calls ) => ( { evaluate: async ( fn ) => ( fn.name ? calls.push( `evaluate ${ fn.name }` ) && null : null ) } );
+// Waits for a drawn frame are left out: the order of loads, routes and the sign-in is what is judged.
+const fakePage = ( calls ) => ( { evaluate: async ( fn ) => ( fn.name && 'framesDrawn' !== fn.name ? calls.push( `evaluate ${ fn.name }` ) && null : null ) } );
 
 test( 'MUST FAIL: a one-file draft is signed in on its own sign-in route and read where its sign-in lands, with no second page load', async () => {
 	const calls = [];

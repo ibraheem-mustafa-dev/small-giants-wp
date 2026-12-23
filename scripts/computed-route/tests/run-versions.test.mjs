@@ -373,7 +373,8 @@ test( 'the site run checks before any write and keeps the versions in run.json',
 	// Each stage is marked before it starts and Fill marks its own folder, taken off only after its last check.
 	assert.match( run, /surfaceStepper\( \{ stages, note, start: marks\.start \} \)/ );
 	const walker = fs.readFileSync( path.join( ROUTE, '..', 'parity', 'draft-live-walk.mjs' ), 'utf8' );
-	assert.match( walker, /'draft' === side \? loadDraft\( page, / );
+	assert.match( walker, /tab\.draft = guardDraft\( page, / );
+	assert.match( walker, /return tab\.draft\.load\( \(\) => \{/ );
 	const fill = fs.readFileSync( path.join( ROUTE, 'fill.mjs' ), 'utf8' );
 	assert.ok( fill.indexOf( 'markFill( outDir )' ) < fill.indexOf( "put( 'filled.tree.json'" ) && fill.indexOf( 'clearFill( outDir )' ) > fill.indexOf( 'throw new Error( lostMessage(' ) );
 	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'run-record-' ) );
