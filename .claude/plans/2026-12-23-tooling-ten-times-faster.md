@@ -51,6 +51,8 @@ Indus stage clock times: Solve 51 min, walk 48, menu current-page read 29, apply
 | Colour hover partner survey (from `sp-gates`) | 74 s | 21 s | output identical |
 | Route modules load Playwright only when a browser opens (from `sp-tests`) | 1,184 of the suite's processes loaded it | 257 | 283 test files that touch them: 2,872 pass, 4 skipped, 1 known failure that waits for the reseed (`drawer-causes`) |
 
+Held, not joined: the page reader reading several states at once (`c626a39e6`, `0e8ea8179` in `wt-f-chk`; Indus home 1,133 to 430 s, one walker at a time, rows identical). One run read an entrance animation before it had played, which could make a false difference. `sp-walk` is proving the cause and measuring many readers at once; it joins only when both are clean.
+
 Left out: replaying a gate's stored pass (tag `keep-input-cache`), because it showed no gain on a quiet machine. Being built: one check at the start of a clone run that refuses old versions of what it reads (Bean, 23 December; `sp-gates`, report `E:/sgs-tmp/sp/sp-gates-versions.md`); no reclone starts before it is joined.
 
 The whole route suite is not ten times faster: its longest files alone take 100 to 150 s. After the reseed recheck `fill-button-circle-diameter` (6), `in-198-discover-deeper-effects`, `intake-schemas`, `ledger-look-coverage`, `part-look-verify` and `fix-R067`, which fail on a database copy older than the code.
