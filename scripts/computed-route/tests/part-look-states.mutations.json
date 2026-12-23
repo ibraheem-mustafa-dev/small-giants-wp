@@ -30,7 +30,7 @@
 		"why": "a hover shadow setting is not a hover look row"
 	},
 	{
-		"file": "lib/part-look-resolve.mjs",
+		"file": "lib/shadow-setting.mjs",
 		"find": "attr.replace( /(Hover)$/, 'Colour$1' ), attr.replace( /(Hover)$/, 'Color$1' ) ].find(",
 		"replace": "].find(",
 		"why": "a hover shadow's colour setting is not found, so its colour is written into the shadow text"

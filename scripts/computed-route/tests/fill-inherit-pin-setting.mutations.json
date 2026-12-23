@@ -25,7 +25,7 @@
  },
  {
   "file": "lib/fill-residual-css.mjs",
-  "find": "for ( const pin of settingPinned.get( rec.index ) || [] ) {",
+  "find": "for ( const pin of ( settingPinned.get( rec.index ) || [] ).filter( ( p ) => ! followed( p ) ) ) {",
   "replace": "for ( const pin of [] ) {",
   "why": "the residual pass would never take the pins of setting writes"
  },

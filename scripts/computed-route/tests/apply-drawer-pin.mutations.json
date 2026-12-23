@@ -97,8 +97,8 @@
 	},
 	{
 		"file": "lib/apply-family-drawer-pin.mjs",
-		"find": "props: [ 'position', 'bottom' ],",
-		"replace": "props: [ 'position' ],",
+		"find": "props: [ 'position', 'bottom', 'min-height', 'background-color' ],",
+		"replace": "props: [ 'position', 'min-height', 'background-color' ],",
 		"why": "the live bottom offset is never read"
 	},
 	{
