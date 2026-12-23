@@ -63,4 +63,23 @@ describe( 'product search before its script module', () => {
 				.sgsProductSearchReady
 		).toBe( '1' );
 	} );
+
+	it( 'leaves Escape to the dialog once there are no suggestions to close', () => {
+		const field = document.querySelector( '.sgs-product-search__input' );
+		const press = () => {
+			const event = new window.KeyboardEvent( 'keydown', {
+				key: 'Escape',
+				bubbles: true,
+				cancelable: true,
+			} );
+			field.dispatchEvent( event );
+			return event.defaultPrevented;
+		};
+		const list = document.querySelector( '.sgs-product-search__results' );
+
+		list.hidden = false;
+		expect( press() ).toBe( true );
+		expect( list.hidden ).toBe( true );
+		expect( press() ).toBe( false );
+	} );
 } );

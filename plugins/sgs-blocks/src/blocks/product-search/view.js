@@ -526,14 +526,17 @@ function initInstance( root ) {
 				break;
 
 			case 'Escape':
-				event.preventDefault();
+				// The key is taken only while there is something here to close; otherwise it reaches the dialog,
+				// which closes on Escape.
 				if ( ! ul.hidden ) {
 					// First Escape press: close the suggestions dropdown, keep focus in input.
+					event.preventDefault();
 					closeDropdown();
 					input.focus();
 				} else if ( isIcon && details && details.open ) {
 					// Second Escape press (dropdown already closed): close the icon panel
 					// and return focus to the summary toggle.
+					event.preventDefault();
 					closeDisclosure();
 				}
 				break;
