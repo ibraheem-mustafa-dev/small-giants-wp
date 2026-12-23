@@ -9,7 +9,7 @@ created: 2026-12-22
 ## Where it stands
 
 - **2026-12-23.** The 27 entries measured on 22 December are answered by Bean and their fixes are joined in `E:/sgs-tmp/wt-push-1219`, with Mama's basket settings, Eye Care causes A to E, its shop heading, and Indus points 1 to 4. None is pushed or seen on a page.
-- **Next step:** join the last builders (reports in `E:/sgs-tmp/r10/`), then one reseed, one plugin build, the full suites and a reclone of every page with the walk. Running: `broute` (`wt-f-rdr`), `menu` (`wt-ent`), `tools` (`wt-f-chk`), `indus` (`wt-f-ind`: bar line 3px low, drawer arrow gold on current rows), `headings` (`wt-f-lat`: the line above the shop heading). `effect-settings.test.mjs` and `ExtensionAttributeScopeTest` fail until the reseed; recheck `part-locator-gaps` then.
+- **Next step:** join the last builder, `broute` (`E:/sgs-tmp/wt-f-rdr`, Mama's basket page), then one reseed, one plugin build, the full suites and a reclone of every page with the walk. Joined: `menu` (early menu and bag taps, prefetch, jQuery defer) and `indus`. Until the reseed `effect-settings.test.mjs`, `ExtensionAttributeScopeTest`, one `drawer-causes` and one `fill-current-indicator` test fail; recheck `part-locator-gaps` then. On the recloned Indus drawer check `caretColour: surface-white` was written.
 - **Approved (23 December):** causes in `E:/sgs-tmp/r8/list/new-causes.md`; Mama's phone checkout button stays pinned as the draft has it. **Needed from Bean:** nothing.
 
 The page-group method, decisions, traps and run copies are in `2026-11-25-land-fixes-and-editor-cleanup.md`.
