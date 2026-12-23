@@ -43,9 +43,10 @@ test( 'MUST FAIL: equal gaps under a plain block parent stay the children\'s mar
 } );
 
 test( 'negative control: the same gaps under a flex column, a grid with several rows or an unread parent are the parent\'s', () => {
-	for ( const [ display, styles ] of [ [ 'flex', { 'flex-direction': 'column' } ], [ 'grid', { 'grid-template-rows': '40px 40px 40px', 'grid-template-columns': '300px' } ], [ undefined, {} ] ] ) {
+	for ( const [ display, styles ] of [ [ 'flex', { 'flex-direction': 'column', 'flex-wrap': 'nowrap' } ], [ 'grid', { 'grid-template-rows': '40px 40px 40px', 'grid-template-columns': '300px' } ], [ undefined, {} ] ] ) {
 		const r = run( display, styles );
-		assert.equal( r.gap?.desktop, '16px', String( display ) );
+		// Where the read does not say how the parent lays out, its column gap may paint, so the draft's 0px is kept beside the row gap.
+		assert.equal( r.gap?.desktop, display ? '16px' : '16px 0px', String( display ) );
 		assert.deepEqual( r.margins.slice( 0, 2 ), [ undefined, undefined ], String( display ) );
 	}
 } );
