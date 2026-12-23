@@ -91,6 +91,20 @@ STYLESHEET_READERS = ASSET_READERS
 HOST_SCRIPT_READERS = {'includes/woocommerce/commerce-look/line-items.php'}  # reads summary-extras.js into an enqueued script, never into the render
 
 
+_CONTENT = {}  # path -> ((mtime_ns, size), bytes)
+
+
+def read_same(f) -> bytes:
+    """The file's bytes, read again only when its time or size changed (the rule file_md5 keeps): a build hashes the same
+    thousand files again for every renderer and key it works out."""
+    st = os.stat(f)
+    sig = (st.st_mtime_ns, st.st_size)
+    got = _CONTENT.get(f)
+    if got is None or got[0] != sig:
+        got = _CONTENT[f] = (sig, Path(f).read_bytes())
+    return got[1]
+
+
 def _files(base: Path):
     if base.is_file():
         return [base]
@@ -118,26 +132,26 @@ def code_hash(plugin: Path, fixture_files=(), blocks=None) -> str:
                 files += [f for f in [d / 'block.json'] if f.is_file()]
     for f in files:
         h.update(f.relative_to(plugin).as_posix().encode())
-        h.update(f.read_bytes())
+        h.update(read_same(f))
     # the theme's theme.json: the runner's wp_get_global_styles reads its styles when a fixture gives no globalSettings
     # (scripts/qa/lib/wp-stubs.php; includes/class-heading-look.php reads them)
     theme = theme_json(plugin)
     if theme.is_file() and 'theme-json' not in MUTATE:
         h.update(b'theme.json')
-        h.update(theme.read_bytes())
+        h.update(read_same(theme))
     # every file the runner loads for its render_block filters, wherever it sits (a block folder the key leaves out included)
     for f in [] if 'filter-scan' in MUTATE else render_block_filter_files(plugin):
         h.update(f.relative_to(plugin).as_posix().encode())
-        h.update(f.read_bytes())
+        h.update(read_same(f))
     # the compiled stylesheet a block's PHP prints from (src/sheet-templates/<block>-*): it is a build output, so no source above holds it
     for f in [] if 'sheet-templates' in MUTATE else sheet_templates(plugin, blocks):
         h.update(f.relative_to(plugin).as_posix().encode())
-        h.update(f.read_bytes() if f.is_file() else b'not built')
+        h.update(read_same(f) if f.is_file() else b'not built')
     for f in sorted(str(x) for x in fixture_files):
         p = Path(f)
         if p.is_file():
             h.update(p.name.encode())
-            h.update(p.read_bytes())
+            h.update(read_same(p))
     return h.hexdigest()[:16]
 
 
@@ -159,6 +173,17 @@ def theme_json(plugin: Path) -> Path:
 RENDER_BLOCK_FILTER = re.compile(r"""\badd_filter\(\s*['"]render_block(?:_data|_[A-Za-z0-9_/-]+)?['"]""")
 
 
+_REGISTERS = {}  # path -> (the bytes scanned, whether they register a render_block filter)
+
+
+def _registers_filter(f: Path) -> bool:
+    data = read_same(f)
+    got = _REGISTERS.get(f)
+    if got is None or got[0] is not data:
+        got = _REGISTERS[f] = (data, bool(RENDER_BLOCK_FILTER.search(data.decode('utf-8', errors='ignore'))))
+    return got[1]
+
+
 def render_block_filter_files(plugin: Path) -> list:
     """The PHP files under includes/ and src/ that register a render_block filter, which the runner loads for every render
     (render-css-harness.php::sgs_qa_render_block_filter_files, the same scan; the runner's own skip list is not applied,
@@ -170,7 +195,7 @@ def render_block_filter_files(plugin: Path) -> list:
             rel = f.relative_to(plugin).as_posix()
             if '/tests/' in rel or '/vendor/' in rel:
                 continue
-            if RENDER_BLOCK_FILTER.search(f.read_text(encoding='utf-8', errors='ignore')):
+            if _registers_filter(f):
                 out.append(f)
     return out
 
@@ -200,7 +225,9 @@ def file_md5(f: Path) -> str:
 
 def block_json(plugin: Path, short: str) -> dict:
     """The block's block.json; a host block (WooCommerce's own, host_block.py) has the stand-in the extension roster describes."""
-    return HOST.block_json(plugin, short)
+    if HOST.is_host(short):
+        return HOST.block_json(plugin, short)
+    return json.loads(read_same(Path(plugin) / 'src' / 'blocks' / short / 'block.json').decode('utf-8'))
 
 
 def with_defaults(plugin: Path, short: str, attrs: dict) -> dict:
