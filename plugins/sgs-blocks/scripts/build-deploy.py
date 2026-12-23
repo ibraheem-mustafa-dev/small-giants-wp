@@ -138,6 +138,12 @@ def build_and_gate(args: argparse.Namespace, deploy_blocks: bool) -> int:
         REPO_ROOT, no_cache=args.no_cache or args.dry_run,
         isolated=os.environ.get(deploy_cache.ISOLATED_ENV) == "1",
     )
+    with deploy_cache.gate_lock(key, log):
+        return _build_and_gate(args, deploy_blocks, key)
+
+
+def _build_and_gate(args: argparse.Namespace, deploy_blocks: bool, key: str | None) -> int:
+    """build_and_gate's work, run while this key's lock is held."""
     passed = None if args.skip_gate_full else deploy_cache.gate_pass(key)
     if passed:
         log(f"[gate:full] PASSED for this commit ({passed['commit'][:9]}) and framework DB "
