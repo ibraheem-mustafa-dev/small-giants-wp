@@ -70,13 +70,17 @@ Held, not joined: the page reader reading several states at once (`c626a39e6`, `
 
 Fixed with it: a saved draft reading kept the full address of the draft's server, whose port changes every run, so the draft's own links were reported as links to another website. That made three false differences on the Indus header (`google`, `register for a trade account`, `indus foods home`); any link difference in a report from before 23 December may be the same fault, and the reclone's reports replace them.
 
-Found on the way, not built: the split hero on Indus inner pages keeps the desktop column gap (72px) on tablet and phone, so it stands 28px and 36px taller than the draft (measured on wholesale, retail, careers and our-story; the home page is right). Cause: Fill judges the inner grid's gap from blocks that are not that grid's own items, writes only the desktop value, and the comparison reads the section instead of the grid. Fix put to Bean on 23 December: read layout from the recorded grid (`draftHostWrappers.grid`) in Fill and in the comparison. The button icon size (57 needless Solve corrections) goes to `sp-fill`; treating a text margin as equal when the box is the same changes reports, so it joins Bean's combined plan.
+**Indus banner gap (split hero).** Bean, 23 December: "Yes, fix the Indus banner gap but before you fix it. Present its root cause to me and what the optimal universal solution would be to fix it and any other similar issues". So: present first, build only after Bean has seen it. Proved on the saved records of `wt-in3`:
+- The draft's banner section holds an inner grid (text column, picture; gap 72/44/36px on desktop, tablet, phone). `lib/fill-host-wrappers.mjs::foldGrid` copies that gap onto the hero correctly.
+- `lib/fill-resolve-state.mjs::planSpacing` then replaces it. It measures the space between the hero's child blocks, but those are the lines of text inside the grid's first item (18, 30, 26px), because the picture is a hero setting, not a child block. They do not match 44 or 36, so it rules "the children own the space" and sets the gap to 0.
+- 0 equals the block's default, so nothing is written for tablet and phone; the desktop column gap is written to the same setting, and the narrower widths inherit 72px. The "equal to the default" verdict is never re-checked against what the setting now shows.
+- The comparison (`scripts/parity`) pairs the hero with the section. On home the grid is the section's only child and it reads 36/44; on inner pages the grid sits one wrapper deeper, beside the breadcrumbs, and it reads 0. Solve therefore repaired home, wrote 0 on inner pages and undid it, and on Green Leaf, Lemon Tree and Shan put the 0 back (`guard.mjs`, `restored`), so those three have no gap at any width.
+- Fill made the same mistake on home in every run; Solve hid it there.
 
 For Bean's one combined plan, beside the items already listed: sampling motion beside the draft reading (about 45 s a heavy surface), telling endless animation loops from unfinished work in the inventory (357 of the Eye Care shop's 690 s), treating a text margin as equal when the box is the same, and reusing the render check's "before" pictures. Also: two identical runs can differ on a page whose draft moves at random without end (Indus contact's drifting ring): give the walk's draft side the fixed random number the apply stage already uses.
 
 Found, not fixed: the walk's link check counts a link that gives no answer in 15 s as working (`scripts/parity/lib/links.mjs`), so a dead link on a slow server could pass.
 
-Waiting for Bean: yes or no to the split hero fix before the reclone (asked 23 December, recommended yes).
 
 Left out: replaying a gate's stored pass (tag `keep-input-cache`), because it showed no gain on a quiet machine.
 
