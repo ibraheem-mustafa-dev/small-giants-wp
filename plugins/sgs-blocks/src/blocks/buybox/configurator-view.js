@@ -201,20 +201,26 @@ function initRoot( root ) {
 
 	/** Public hook: `is-changed` on the preview after each option change, removed when its animation ends (or after 1s). The block ships no animation for it; skipped under reduced motion. */
 	let bumpTimer = 0;
+	function clearBump() {
+		window.clearTimeout( bumpTimer );
+		preview.classList.remove( 'is-changed' );
+		preview.removeEventListener( 'animationend', bumpEnded );
+	}
+	// The preview's own animation: a photo or dot inside it reports its end here too.
+	function bumpEnded( event ) {
+		if ( event.target === preview ) {
+			clearBump();
+		}
+	}
 	function bump() {
 		if ( ! preview || ( window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) ) {
 			return;
 		}
-		const clear = () => {
-			window.clearTimeout( bumpTimer );
-			preview.classList.remove( 'is-changed' );
-			preview.removeEventListener( 'animationend', clear );
-		};
-		clear();
+		clearBump();
 		void preview.offsetWidth; // Restart a running animation.
 		preview.classList.add( 'is-changed' );
-		preview.addEventListener( 'animationend', clear );
-		bumpTimer = window.setTimeout( clear, 1000 );
+		preview.addEventListener( 'animationend', bumpEnded );
+		bumpTimer = window.setTimeout( clearBump, 1000 );
 	}
 
 	/** Re-render after an option change, then play the change hook. */
