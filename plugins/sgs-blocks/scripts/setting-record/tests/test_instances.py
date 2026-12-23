@@ -445,3 +445,17 @@ def test_a_width_setting_the_render_folds_into_a_track_list_is_valued_with_a_len
     for inst in got:
         for tier_value in (inst['attrs'].get('minColumnWidth') or {}).values():
             assert re.fullmatch(r'\d+(\.\d+)?([a-z%]+)?', str(tier_value)), f'a track list, not a length: {tier_value}'
+
+
+DIVIDER = block({'rowDivider': {'type': 'object'}},
+                {'elements': {'row': {'attrMap': {'css:border-top-style': 'rowDivider'}}}})
+
+
+def test_a_per_device_divider_line_gets_a_width_style_and_colour():
+    # Catches: a per-device {width, style, colour} object filed under its border style left unvalued ("unknown kind"), so the
+    # record never places it and the route writes the same line again as Custom CSS.
+    plan = I.plan_block(DIVIDER, plugin=PLUGIN)
+    values = [i['attrs']['rowDivider'] for i in setting_instances(plan, 'rowDivider')]
+    tiered = [v for v in values if isinstance(v, dict) and set(v) == {'desktop', 'tablet', 'mobile'}]
+    assert tiered, values
+    assert all(set(line) == {'width', 'style', 'colour'} for line in tiered[0].values())

@@ -370,3 +370,37 @@ test( 'a letter spacing saved in ems shows the same draft pixels', () => {
 	assert.ok( ! settingShows( { property: 'letter-spacing', saved: 0.12, css: '2.6px', fontPx: 13 } ) );
 	assert.ok( ! settingShows( { property: 'padding', saved: 0.12, css: '1.56px', fontPx: 13 } ) );
 } );
+
+// One drawn total row has two part names (`total-row` and `totals-footer-item`): the divider setting filed under the first holds the
+// line, so the second name writes no second one.
+const dividerDb = () => {
+	const db = new DatabaseSync( ':memory:' );
+	db.exec( 'CREATE TABLE block_attributes (block_slug TEXT, attr_name TEXT, css_element TEXT); CREATE TABLE setting_placements (block_slug TEXT, setting TEXT, part TEXT, props TEXT, state TEXT)' );
+	db.prepare( 'INSERT INTO block_attributes VALUES (?, ?, ?)' ).run( 'sgs/account', 'sgsCustomCss', null );
+	db.prepare( 'INSERT INTO block_attributes VALUES (?, ?, ?)' ).run( 'sgs/account', 'totalDivider', 'total-row' );
+	db.prepare( 'INSERT INTO setting_placements VALUES (?, ?, ?, ?, ?)' ).run( 'sgs/account', 'totalDivider', 'sgs-account__wrap', '["border-width","border-style","border-color"]', '' );
+	return db;
+};
+
+test( 'MUST FAIL: a divider line setting that holds the draft\'s line is read as showing it, width, style and colour', () => {
+	const saved = { desktop: { width: '2px', style: 'dashed', colour: '#3a2a22' } };
+	assert.ok( settingShows( { property: 'border-width', saved, css: '2px 0 0' } ) );
+	assert.ok( settingShows( { property: 'border-width', saved, css: '2px 0 0 0' } ) );
+	assert.ok( settingShows( { property: 'border-style', saved, css: 'dashed' } ) );
+	assert.ok( settingShows( { property: 'border-color', saved, css: '#3A2A22' } ) );
+	assert.ok( ! settingShows( { property: 'border-width', saved, css: '1px 0 0' } ) );
+	assert.ok( ! settingShows( { property: 'border-style', saved, css: 'solid' } ) );
+	assert.ok( ! settingShows( { property: 'border-color', saved, css: '#000000' } ) );
+} );
+
+test( 'the line the total row\'s divider setting holds is not written again under the row\'s other name', () => {
+	const item = { shares: [ 'total-row' ] };
+	const r = run( [ look( 'item', 'border-style', 'dashed', item ), look( 'item', 'border-width', { top: 2, right: 0, bottom: 0, left: 0 }, item ) ], { db: dividerDb() } );
+	assert.equal( r.css, '' );
+} );
+
+test( 'a border on every edge is not the one-edge line a divider setting holds', () => {
+	const saved = { desktop: { width: '2px', style: 'dashed', colour: '#3a2a22' } };
+	assert.ok( ! settingShows( { property: 'border-width', saved, css: '2px 2px 2px 2px' } ) );
+	assert.ok( ! settingShows( { property: 'border-width', saved, css: '2px 0 2px' } ) );
+} );

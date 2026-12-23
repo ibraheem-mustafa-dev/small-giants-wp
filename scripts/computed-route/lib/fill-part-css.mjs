@@ -163,13 +163,17 @@ const holders = ( db, block, cls, parts, props ) => {
 };
 
 // Whether a setting's saved value shows the draft's text `css` of `property` at the widest width: a colour by the palette, a font by its
-// family slug, a box by its desktop sides, a number with or without its unit.
+// family slug, a box by its desktop sides, a divider line by the field the property names, a number with or without its unit.
 export function settingShows( { property, saved, css, snapshot = null, fontPx = null } ) {
 	if ( undefined === saved || null === saved || '' === saved || undefined === css ) {
 		return false;
 	}
 	if ( 'object' === typeof saved ) {
 		const at = saved.desktop ?? saved;
+		const field = LINE_FIELD[ property ];
+		if ( field && 'object' === typeof at && LINE_KEYS.some( ( k ) => k in at ) ) {
+			return lineShows( { field, held: at[ field ], css, snapshot } );
+		}
 		return 'object' === typeof at ? box( at, 'border-radius' === property ? CORNERS : SIDES ) === css : sameLength( at, css );
 	}
 	if ( 'font-family' === property && snapshot && snapFontFamily( css, snapshot ) === saved ) {
@@ -184,6 +188,20 @@ export function settingShows( { property, saved, css, snapshot = null, fontPx = 
 		return true;
 	}
 	return sameLength( saved, css );
+}
+// A divider line's saved value ({ width, style, colour }) is one edge's line, so it shows a width or style stated on exactly one edge.
+const LINE_FIELD = { 'border-width': 'width', 'border-style': 'style', 'border-color': 'colour' };
+const LINE_KEYS = Object.values( LINE_FIELD );
+function lineShows( { field, held, css, snapshot } ) {
+	if ( undefined === held || '' === held ) {
+		return false;
+	}
+	if ( 'colour' === field ) {
+		const shade = ( snapshot ? slugColourOf( snapshot, held ) : null ) ?? held;
+		return sameText( 'object' === typeof shade ? toHex( shade ) : shade, css );
+	}
+	const drawn = String( css ).split( /\s+/ ).filter( ( v ) => ! /^(0(px)?|none)$/.test( v ) );
+	return 1 === drawn.length && sameLength( held, drawn[ 0 ] );
 }
 const sameLength = ( saved, css ) => sameText( String( saved ).replace( /px$/, '' ), String( css ).replace( /px$/, '' ) );
 
