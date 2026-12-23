@@ -120,20 +120,20 @@ final class Cart_Proxy {
 				// handler, not here.
 				'permission_callback' => '__return_true',
 				'args'                => array(
-					'id'        => array(
+					'id'            => array(
 						'required'          => true,
 						'type'              => 'integer',
 						'sanitize_callback' => 'absint',
 						'description'       => \__( 'WooCommerce product or variation ID.', 'sgs-blocks' ),
 					),
-					'quantity'  => array(
+					'quantity'      => array(
 						'required'          => false,
 						'type'              => 'integer',
 						'default'           => 1,
 						'sanitize_callback' => 'absint',
 						'description'       => \__( 'Quantity to add.', 'sgs-blocks' ),
 					),
-					'variation' => array(
+					'variation'     => array(
 						'required'    => false,
 						'type'        => 'array',
 						'default'     => array(),
@@ -159,7 +159,7 @@ final class Cart_Proxy {
 					// woocommerce_add_cart_item_data hook this call fires (see
 					// Addon_Price_List_Cart::add_cart_item_data()) — an unknown
 					// group/key or a duplicate group aborts the add.
-					'addons'    => array(
+					'addons'        => array(
 						'required'          => false,
 						'type'              => 'array',
 						'default'           => array(),
@@ -184,17 +184,17 @@ final class Cart_Proxy {
 					// Accepted or refused in SGS\Blocks\Flow_Fields_Cart::
 					// add_cart_item_data() (length limits, and a file only when
 					// this cart session uploaded it); a refusal aborts the add.
-					'fields'    => array(
-						'required'          => false,
-						'type'              => 'array',
-						'default'           => array(),
-						'description'       => \__( 'Array of {label, value} or {label, file_id} answers carried to the cart line.', 'sgs-blocks' ),
-						'items'             => array( 'type' => 'object' ),
+					'fields'        => array(
+						'required'    => false,
+						'type'        => 'array',
+						'default'     => array(),
+						'description' => \__( 'Array of {label, value} or {label, file_id} answers carried to the cart line.', 'sgs-blocks' ),
+						'items'       => array( 'type' => 'object' ),
 					),
 					// Buy box "Pick a set" mode — {attributeKey: [{slug, count}]}. Checked against the
 					// product's own groups in SGS\Blocks\Configurator_Picks::add_cart_item_data(); the
 					// server builds the cart row, so no label or value comes from the browser.
-					'picks'     => array(
+					'picks'         => array(
 						'required'          => false,
 						'type'              => 'object',
 						'default'           => array(),
@@ -202,7 +202,7 @@ final class Cart_Proxy {
 						'validate_callback' => array( __CLASS__, 'validate_picks_shape' ),
 					),
 					// Spec 43 FR-43-31 — the basket line these choices replace (the bag's "add options" link names it).
-					'replaces'    => array(
+					'replaces'      => array(
 						'required'          => false,
 						'type'              => 'string',
 						'default'           => '',
