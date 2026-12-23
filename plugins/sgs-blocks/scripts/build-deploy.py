@@ -63,7 +63,7 @@ from deploy_timing import finish as finish_timings, record as record_stage, stag
 from deploy_ship import SHIP_APPLY_FAILED, SHIP_STAGE_FAILED, SHIP_TREE_DIFFERS, SHIP_UPLOAD_FAILED, run_isolated, step_build, step_collect, step_local_cleanup, step_ship
 from deploy_qa_tier import motion_qa_action, shipped_uncommitted
 from deploy_litespeed_probe import step_litespeed_probe
-from deploy_verify import page_weight_wanted, step_first_paint, step_image_sizes, step_motion_qa, step_page_weight, step_purge_caches, step_scoped_selector_audit, step_verify, step_verify_payload, step_verify_theme_json
+from deploy_verify import page_weight_mode, step_first_paint, step_image_sizes, step_motion_qa, step_no_inline, step_page_weight, step_purge_caches, step_scoped_selector_audit, step_verify, step_verify_payload, step_verify_theme_json
 
 
 # The pre-build checks that read the target run side by side, at most this many SSH connections at once.
@@ -185,6 +185,24 @@ def done_line(elapsed: int) -> str:
     return f"[DONE] sgs-deploy completed in {elapsed}s" + (f", with {len(NOTES)} warning(s){notes}" if NOTES else "")
 
 
+def live_checks(args: argparse.Namespace, target_key: str) -> list[str]:
+    """After the upload: the inline-style check and the page weight of the deployed site. Returns the status line of each
+    that failed. What could not be checked is noted (deploy_common.note), so it shows on the last line."""
+    failed: list[str] = []
+    if args.skip_inline_check:
+        log("[no-inline] SKIPPED (--skip-inline-check)")
+    elif timed("no-inline", step_no_inline, args.dry_run, target_key) != 0:
+        failed.append("[DEPLOYED-BUT-INLINE-STYLES] the deploy completed, but an sgs block on the deployed site prints an "
+                      "inline style (Spec 32). Read the lines above.")
+    mode = page_weight_mode(args.page_weight, args.motion_qa_tier, args.skip_page_weight)
+    if mode == "skip":
+        log("[page-weight] SKIPPED (--skip-page-weight)")
+    elif timed("page-weight", step_page_weight, args.dry_run, target_key, mode) != 0:
+        failed.append("[DEPLOYED-BUT-PAGE-WEIGHT-FAILED] the deploy completed and the payload matches, but a page's "
+                      "transferred CSS or JS rose above its baseline (or above the budget it was under). Read the table above.")
+    return failed
+
+
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
@@ -254,11 +272,16 @@ def parse_args() -> argparse.Namespace:
                    help="after the upload, run the live first-paint gate (CLS, late CSS, stylesheet-name stability) against this target; "
                         "the target needs an entry in scripts/data/first-paint.json")
     p.add_argument("--page-weight", action="store_true",
-                   help="after the upload, run the live page-weight gate (transferred CSS < 100 KB and JS < 50 KB per page, "
-                        "with a baseline that only shrinks) against this target, then the live image-sizes gate (every "
-                        "photo asks for a file within 2x of its drawn width, scripts/check-image-sizes.mjs); always on with "
-                        "--motion-qa-tier full. The target needs an entry in scripts/data/page-weight.json (and, for the "
-                        "image check, a seeded baseline in scripts/data/image-sizes.json)")
+                   help="make the live page-weight gate fail the deploy (three loads a page; transferred CSS < 100 KB and JS "
+                        "< 50 KB, with a baseline that only shrinks), then run the live image-sizes gate (every photo asks "
+                        "for a file within 2x of its drawn width, scripts/check-image-sizes.mjs); always so with "
+                        "--motion-qa-tier full. Without it every deploy still reports page weight (one load a page, a "
+                        "warning only). The target needs an entry in scripts/data/page-weight.json (and, for the image "
+                        "check, a seeded baseline in scripts/data/image-sizes.json)")
+    p.add_argument("--skip-page-weight", action="store_true",
+                   help="leave out the after-upload page-weight report")
+    p.add_argument("--skip-inline-check", action="store_true",
+                   help="leave out the after-upload inline-style check of the deployed site's pages")
     p.add_argument("--full-upload", action="store_true",
                    help="Send the whole payload instead of only the files the site lacks (deploy_delta.py). The "
                         "deploy falls back to this by itself when the live tree cannot be listed or a delta fails "
@@ -622,6 +645,10 @@ def main() -> int:
                   "is probably NOT what is running.", flush=True)
             return 1
 
+    # The checks of the deployed site that run on every deploy. Each runs whatever the others found; their failures
+    # are reported together on the run's last lines.
+    broken = live_checks(args, target_key)
+
     # Post-deploy LIVE motion gate, after the payload gate so a STALE payload is reported first; a dry run decides as a real run does.
     qa_action = motion_qa_action(deploy_blocks, args.skip_motion_qa, target_key, args.motion_qa_tier)
     if qa_action == "skip-target":
@@ -648,14 +675,8 @@ def main() -> int:
                   flush=True)
             return 1
 
-    # Post-deploy LIVE page-weight gate: opt-in, and always on for a release run (--motion-qa-tier full). It runs for
-    # any scope, theme-only included, since theme CSS counts towards the budget too.
-    if page_weight_wanted(args.page_weight, args.motion_qa_tier):
-        rc = timed("page-weight", step_page_weight, args.dry_run, target_key)
-        if rc != 0:
-            print("[DEPLOYED-BUT-PAGE-WEIGHT-FAILED] the deploy completed and the payload matches, but a page's transferred CSS "
-                  "or JS rose above its baseline (or above the budget it was under). Read the table above.", flush=True)
-            return 1
+    # Image sizes: with an enforced page-weight run (--page-weight or a release run).
+    if page_weight_mode(args.page_weight, args.motion_qa_tier, args.skip_page_weight) == "enforce":
         rc = timed("image-sizes", step_image_sizes, args.dry_run, target_key)
         if rc != 0:
             print("[DEPLOYED-BUT-IMAGE-SIZES-FAILED] the deploy completed and the payload matches, but a photo now asks the "
@@ -673,6 +694,10 @@ def main() -> int:
 
     finish_timings(target=target_key, theme_only=args.theme_only, blocks_only=args.blocks_only,
                    total_s=time.time() - t0, dry_run=args.dry_run)
+    if broken:
+        for line in NOTES + broken:
+            print(line, flush=True)
+        return 1
     elapsed = int(time.time() - t0)
     print(done_line(elapsed), flush=True)
     return 0

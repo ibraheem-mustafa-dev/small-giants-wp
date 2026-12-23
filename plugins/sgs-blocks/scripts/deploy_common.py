@@ -58,6 +58,8 @@ TARGETS = {
         "client": "mamas-munches",
         "kind": "canary",
         "editor_mirror": "local-sandybrown",
+        # Page 2164, seeded with one instance of each var-driven block feature (deploy_verify.live_pages).
+        "check_pages": ["/spec32-guard-capture-canary/"],
     },
     # Indus Foods' site, approved by the client (Bean, 2026-12-01): kind "reference", so no mirror is copied over it and
     # no clone writes to it; it takes a code deploy only when named. Indus clones are built on a local copy.

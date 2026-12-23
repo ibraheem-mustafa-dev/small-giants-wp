@@ -395,8 +395,8 @@ def self_test_purge_legs() -> list[str]:
     """The four cache-purge legs run side by side, and each failure is still reported (no network: ssh and HTTPS are stubbed).
 
     The stub answers every ssh command after 1s with the marker its leg waits for (or none for the leg named in `broken`) and
-    appends its start and end times to a file, so the legs that each take one call (page cache, pattern cache, migrations)
-    must show overlapping intervals.
+    writes its start and end times to a file of its own (the calls run at once, and appends to one file interleave on
+    Windows), so the legs that each take one call (page cache, pattern cache, migrations) must show overlapping intervals.
     """
     import time as _time  # noqa: PLC0415
 
@@ -407,7 +407,7 @@ def self_test_purge_legs() -> list[str]:
         "t0=time.time()\n"
         "time.sleep(1)\n"
         "m=[('is-active','Purged OK'),('delete_pattern_cache','SGS-PATTERN-CACHE-CLEARED'),('migrations run','SGS-MIGRATIONS-OK'),('test -e','GONE')]\n"
-        "open(os.environ['STUB_LOG'],'a').write(repr(([k for k,_ in m if k in c],t0,time.time()))+chr(10))\n"
+        "open(os.path.join(os.environ['STUB_LOG'],'%d.txt' % os.getpid()),'w').write(repr(([k for k,_ in m if k in c],t0,time.time())))\n"
         "broken=__import__('os').environ.get('STUB_BROKEN','')\n"
         "for key,out in m:\n"
         "    if key in c and key!=broken:\n"
@@ -425,7 +425,6 @@ def self_test_purge_legs() -> list[str]:
             return b"SGS-OPCACHE-RESET-OK"
 
     log_dir = tempfile.mkdtemp(dir=scratch_dir(), prefix="sgs-purge-legs-")
-    stub_log = Path(log_dir) / "calls.txt"
 
     def run(broken: str) -> tuple[int, float, list[str]]:
         lines: list[str] = []
@@ -435,7 +434,7 @@ def self_test_purge_legs() -> list[str]:
         deploy_verify.log = lambda msg: lines.append(msg)
         deploy_verify.err = lambda msg: lines.append("ERR " + msg)
         os.environ["STUB_BROKEN"] = broken
-        os.environ["STUB_LOG"] = str(stub_log)
+        os.environ["STUB_LOG"] = log_dir
         began = _time.monotonic()
         try:
             rc = deploy_verify.step_purge_caches(False, True, "/srv/site/wp-content", "example.test")
@@ -451,7 +450,7 @@ def self_test_purge_legs() -> list[str]:
     rc, _elapsed, lines = run("")
     if rc != 0 or not any("all layers clear" in line for line in lines):
         failures.append(f"purge legs: all four answering did not end in 'all layers clear': {lines}")
-    calls = [eval(line) for line in stub_log.read_text(encoding="utf-8").splitlines()]  # noqa: S307 - our own stub's repr()
+    calls = [eval(path.read_text(encoding="utf-8")) for path in Path(log_dir).glob("*.txt")]  # noqa: S307 - our own stub's repr()
     spans = [(t0, t1) for text, t0, t1 in calls if set(text) & {"is-active", "delete_pattern_cache", "migrations run"}][:3]
     if len(spans) != 3 or max(a for a, _ in spans) >= min(b for _, b in spans):
         failures.append(f"purge legs: the page-cache, pattern-cache and migration calls did not overlap in time: {spans}")
@@ -694,8 +693,9 @@ def self_test_motion_qa_args() -> list[str]:
 
 
 def self_test_page_weight() -> list[str]:
-    """Self-test case 24: the live page-weight gate runs when asked or on a release run, builds its command, skips an
-    unknown target and only logs on a dry run (no deploy, no network). Each check is proven red on a planted fault."""
+    """Self-test case 24: the live page-weight gate enforces when asked or on a release run and reports on every other
+    deploy, builds its command, calls an unknown target or an unfinished measurement NOT CHECKED and only logs on a dry
+    run (no deploy, no network). Each check is proven red on a planted fault."""
     failures: list[str] = []
 
     def captured(step, *args) -> tuple[list[list[str]], str]:
@@ -714,8 +714,9 @@ def self_test_page_weight() -> list[str]:
     want = [[node, "check-page-weight.mjs", "--site", "sandybrown", "--check"]]
 
     def check_wanted(fn) -> list[str]:
-        got = [fn(False, "none"), fn(True, "none"), fn(False, "full"), fn(False, "smoke")]
-        return [] if got == [False, True, True, False] else [f"wanted() gave {got}, not [False, True, True, False]"]
+        got = [fn(False, "none", False), fn(True, "none", False), fn(False, "full", True), fn(False, "smoke", True)]
+        want_modes = ["report", "enforce", "enforce", "skip"]
+        return [] if got == want_modes else [f"mode() gave {got}, not {want_modes}"]
 
     def check_cmd(step) -> list[str]:
         got, _ = captured(step, False, "sandybrown")
@@ -723,11 +724,37 @@ def self_test_page_weight() -> list[str]:
 
     def check_unknown(step) -> list[str]:
         got, text = captured(step, False, "no-such-target")
-        return [] if not got and "SKIPPED" in text else [f"an unknown target ran {got} / logged {text!r}"]
+        noted = deploy_common.NOTES[:]
+        del deploy_common.NOTES[:]
+        with contextlib.redirect_stderr(io.StringIO()):
+            got, text = captured(step, False, "no-such-target")
+        said = " ".join(deploy_common.NOTES)
+        deploy_common.NOTES[:] = noted
+        return [] if not got and "NOT CHECKED" in said else [f"an unknown target ran {got} / noted {said!r}"]
 
     def check_dry(step) -> list[str]:
         got, text = captured(step, True, "sandybrown")
         return [] if not got and "check-page-weight.mjs --site sandybrown --check" in text else [f"dry run ran {got} / logged {text!r}"]
+
+    def check_verdicts(step) -> list[str]:
+        """(exit code of the gate, mode) -> (step's result, a note saying this)."""
+        rows = [(0, "report", 0, ""), (0, "enforce", 0, ""), (1, "report", 0, "WARNING"), (1, "enforce", 1, ""),
+                (2, "report", 0, "NOT CHECKED"), (2, "enforce", 0, "NOT CHECKED")]
+        problems = []
+        original, noted = deploy_verify.run, deploy_common.NOTES[:]
+        try:
+            for code, mode, want_rc, want_note in rows:
+                deploy_verify.run = lambda cmd, **kw: code
+                del deploy_common.NOTES[:]
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    rc = step(False, "sandybrown", mode)
+                said = " ".join(deploy_common.NOTES)
+                if rc != want_rc or (want_note not in said if want_note else said):
+                    problems.append(f"exit {code} in {mode} mode gave {rc} and noted {said!r}")
+        finally:
+            deploy_verify.run = original
+            deploy_common.NOTES[:] = noted
+        return problems
 
     def check_bad_data(step) -> list[str]:
         data_file = deploy_verify.REPO_ROOT / "scripts" / "data" / "page-weight.json"
@@ -743,12 +770,15 @@ def self_test_page_weight() -> list[str]:
             data_file.write_bytes(saved)
         return [] if rc not in (0, None) else [f"a malformed data file returned {rc}, not a failure"]
 
-    real_step, real_wanted = deploy_verify.step_page_weight, deploy_verify.page_weight_wanted
+    real_step, real_mode = deploy_verify.step_page_weight, deploy_verify.page_weight_mode
     cases = [
-        ("runs on --page-weight or --motion-qa-tier full only", check_wanted(real_wanted), check_wanted(lambda f, t: bool(f))),
+        ("reports by default, enforces on --page-weight or a release run", check_wanted(real_mode),
+         check_wanted(lambda f, t, s: "enforce" if f else "skip")),
+        ("an over-baseline page warns or fails by mode; an unfinished run is NOT CHECKED", check_verdicts(real_step),
+         check_verdicts(lambda d, t, m: deploy_verify.run(["node"], dry_run=False))),
         ("the command names the target and --check", check_cmd(real_step),
          check_cmd(lambda d, t: deploy_verify.run(["node", "check-page-weight.mjs", "--site", t], dry_run=False))),
-        ("a target with no data entry is skipped", check_unknown(real_step),
+        ("a target with no data entry is NOT CHECKED", check_unknown(real_step),
          check_unknown(lambda d, t: deploy_verify.run(["node", "check-page-weight.mjs", "--site", t, "--check"], dry_run=False))),
         ("a dry run logs the command and runs nothing", check_dry(real_step), check_dry(lambda d, t: deploy_verify.step_page_weight(False, t))),
         ("a malformed data file fails cleanly", check_bad_data(real_step),
@@ -1376,8 +1406,9 @@ def self_test() -> int:
     print(" 22. LiteSpeed probe: a warning for each of media-lazy and img_optm-webp that is on, none when both are off or missing")
     print(" 23. media guard: a pre-cutover build skips, a clean export passes, an export with one old attribute is refused "
           "(negative control), an unreadable export fails closed")
-    print(" 24. page-weight gate: runs on --page-weight or --motion-qa-tier full only, its command names the target and --check, "
-          "a target with no data entry is skipped, a dry run only logs, a malformed data file fails cleanly; each check is proven red on a planted fault")
+    print(" 24. page-weight gate: reports by default and enforces on --page-weight or --motion-qa-tier full, its command names the target and "
+          "--check, an over-baseline page warns or fails by mode, no data entry and an unfinished run are NOT CHECKED, a dry run only logs, a "
+          "malformed data file fails cleanly; each check is proven red on a planted fault")
     print(" 25. partial upload (deploy_delta.py): the collector applies TAR_EXCLUDES as tar does, follows a linked vendor/ "
           "(a loop or a link out of the checkout is refused), refuses a theme payload without the target's theme.json, and "
           "finds a dev-included Composer autoloader; an unchanged payload uploads nothing; one changed file of the same size sends "

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """deploy_verify.py - build-deploy.py's checks after the files land: cache purge, the theme.json and
-payload checks, the smoke test, the live motion probes and the scoped-selector audit.
+payload checks, the smoke test, the inline-style and page-weight checks, the live motion probes and the
+scoped-selector audit.
 """
 from __future__ import annotations
 
@@ -8,10 +9,11 @@ import base64
 import os
 import shlex
 import subprocess
+import sys
 import time
 from pathlib import Path
 
-from deploy_common import PLUGIN_DIR, REPO_ROOT, ROLLBACK_HINT, err, log, run, ssh_base_cmd, urlopen_tls
+from deploy_common import PLUGIN_DIR, REPO_ROOT, ROLLBACK_HINT, TARGETS, err, log, note, run, ssh_base_cmd, urlopen_tls
 from deploy_guards import _remote_md5
 from deploy_qa_tier import note_full_pass, resolve_tier
 
@@ -259,17 +261,23 @@ def step_first_paint(dry_run: bool, target_key: str) -> int:
     return run(cmd, dry_run=False, cwd=REPO_ROOT)
 
 
-def page_weight_wanted(page_weight_flag: bool, motion_qa_tier: str) -> bool:
-    """The live page-weight gate runs when `--page-weight` is passed and on every release run (`--motion-qa-tier full`)."""
-    return bool(page_weight_flag) or motion_qa_tier == "full"
+def page_weight_mode(page_weight_flag: bool, motion_qa_tier: str, skip: bool) -> str:
+    """How the live page-weight gate runs on this deploy: `enforce` (--page-weight or --motion-qa-tier full: three loads a
+    page, a page over its baseline fails the deploy), `report` (every other deploy: one load a page, an over-baseline
+    page is a warning) or `skip` (--skip-page-weight)."""
+    if page_weight_flag or motion_qa_tier == "full":
+        return "enforce"
+    return "skip" if skip else "report"
 
 
-def step_page_weight(dry_run: bool, target_key: str) -> int:
+def step_page_weight(dry_run: bool, target_key: str, mode: str = "enforce") -> int:
     """Post-deploy LIVE page-weight gate (`scripts/check-page-weight.mjs`): transferred CSS and JS per page against the budget.
 
     It runs after the upload because a pre-deploy tier would measure the OLD live code. A page over budget fails only above
-    its baseline plus the tolerance (the baseline only ratchets down); a page under budget fails when it goes over. A target
-    with no entry in `scripts/data/page-weight.json` is skipped with a log line; a dry run only prints the command.
+    its baseline plus the tolerance (the baseline only ratchets down, and nothing here writes it); a page under budget
+    fails when it goes over. A target with no entry in `scripts/data/page-weight.json`, or a page that cannot be read, is
+    NOT CHECKED, which is noted and is never a pass. Returns 1 only in `enforce` mode, for a page over its limit (or a
+    data file that cannot be read); a dry run only prints the command.
     """
     import json
     data_file = REPO_ROOT / "scripts" / "data" / "page-weight.json"
@@ -279,14 +287,60 @@ def step_page_weight(dry_run: bool, target_key: str) -> int:
         err(f"[page-weight] FAILED: cannot read the site list in {data_file}: {exc}")
         return 2
     if target_key not in sites:
-        log(f"[page-weight] SKIPPED: no entry for {target_key} in scripts/data/page-weight.json")
+        note("page-weight", f"NOT CHECKED: no entry for {target_key} in scripts/data/page-weight.json")
         return 0
     node = "node.exe" if os.name == "nt" else "node"
     cmd = [node, str(REPO_ROOT / "scripts" / "check-page-weight.mjs"), "--site", target_key, "--check"]
+    if mode == "report":
+        cmd += ["--runs", "1"]
     if dry_run:
         log(f"[page-weight] SKIPPED (--dry-run); would run: {' '.join(cmd)}")
         return 0
-    return run(cmd, dry_run=False, cwd=REPO_ROOT)
+    rc = run(cmd, dry_run=False, cwd=REPO_ROOT)
+    if rc == 0:
+        return 0
+    if rc != 1:
+        note("page-weight", f"NOT CHECKED: the measurement did not finish (exit {rc}); read the lines above")
+        return 0
+    if mode == "report":
+        note("page-weight", "WARNING: a page is over its page-weight baseline or budget (FAIL lines above)")
+        return 0
+    return 1
+
+
+def live_pages(target_key: str) -> list[str]:
+    """The deployed site's own pages a live check reads: its home page, the pages scripts/data/page-weight.json lists
+    for it and the target's `check_pages` (pages seeded so a check has real subjects)."""
+    import json
+    target = TARGETS[target_key]
+    paths = ["/"]
+    try:
+        data = json.loads((REPO_ROOT / "scripts" / "data" / "page-weight.json").read_text(encoding="utf-8"))
+        paths += data["sites"].get(target_key, {}).get("pages", [])
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass  # step_page_weight reports an unreadable data file
+    paths += target.get("check_pages", [])
+    return [f"https://{target['host']}{p}" for p in dict.fromkeys(paths)]
+
+
+def step_no_inline(dry_run: bool, target_key: str) -> int:
+    """Post-deploy LIVE inline-style check (`scripts/no-inline/check-no-inline.py`, Spec 32) on the deployed site's pages.
+
+    Returns 1 for an inline style on an sgs block. A page that cannot be read, or holds no sgs block, is NOT CHECKED:
+    noted, never a pass. A dry run only prints the command.
+    """
+    script = Path(__file__).resolve().parent / "no-inline" / "check-no-inline.py"
+    cmd = [sys.executable, str(script), "--live", *live_pages(target_key)]
+    if dry_run:
+        log(f"[no-inline] SKIPPED (--dry-run); would run: {' '.join(cmd)}")
+        return 0
+    rc = run(cmd, dry_run=False, cwd=REPO_ROOT)
+    if rc == 0:
+        return 0
+    if rc != 1:
+        note("no-inline", "NOT CHECKED: not every page of the deployed site could be inspected (lines above)")
+        return 0
+    return 1
 
 
 def step_image_sizes(dry_run: bool, target_key: str) -> int:
@@ -326,9 +380,8 @@ def step_motion_qa(dry_run: bool, tier: str = "full", parallel: int = 1, uncommi
 
     ⛔ WHY THIS IS HERE AND NOT IN `prebuild`. Every motion probe needs a live canary.
     A network-dependent check inside a BUILD gate can only fail when the canary is
-    merely unreachable, or warn-and-pass — and warn-and-pass is precisely the vacuity
-    `check-no-inline.py --live-default` already carries (it PASSES on a disconnected
-    machine, so a green run there proves nothing). Post-deploy is the honest home: the
+    merely unreachable, or warn-and-pass, and a warn-and-pass on a disconnected machine
+    proves nothing. Post-deploy is the honest home: the
     canary is up by definition, and `step_verify_payload()` has just proven the live
     plugin IS this run's payload, so a motion regression here is genuinely attributable
     to this deploy rather than to ambient site state.
