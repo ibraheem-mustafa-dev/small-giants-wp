@@ -10,8 +10,8 @@ created: 2026-12-23
 ## Where it stands
 
 - **2026-12-23, Bean:** "go into our full cloning pipeline and the tooling we use to seed our databases, calibrate our saved data, deploy, build, our gates, enforcement scripts etc. I want our cloning pipeline's tooling to take a 1/10th of the time". The goal is wall-clock time of the everyday commands, with the same results and no check dropped.
-- **Now:** measuring each area and designing its fix. Nothing in this plan is built yet, beyond the PHP test fixes listed under Baseline.
-- **Next step:** profile the five areas below side by side, prove each fix on one real case, then build.
+- **Now:** six helpers profile, design and build one area each (rules `E:/sgs-tmp/sp/rules.md`, reports `E:/sgs-tmp/sp/<name>.md`). They build only what gives identical output; anything that changes a record, a check or a file format comes back as a design first.
+- **Next step:** read each report and diff, repeat its old-against-new comparison, join in `E:/sgs-tmp/wt-push-1219`, then time a full clone and a gated deploy (dry run) against the table. The reclone of the three sites waits until the helpers have finished reading the current clones (ports 8141, 8179, 8189).
 
 ## Baseline and target
 
@@ -41,8 +41,11 @@ Indus stage clock times: Solve 51 min, walk 48, menu current-page read 29, apply
 
 ## Areas
 
-1. **Page reader (`scripts/parity/`, the walk):** the largest cost, and Solve is made of it.
-2. **Solve, apply, the menu current-page read, looks, build turns.**
-3. **Intake, inventory, propose, Fill, gate chain, header comparison.**
-4. **Database reseed, setting records, generators.**
-5. **Deploy, build, gates, PHP, browser-code and route tests.**
+| Area | Helper | Work folder |
+|---|---|---|
+| Page reader (`scripts/parity/`, the walk): the largest cost, and Solve is made of it | `walk` | `E:/sgs-tmp/wt-f-chk` |
+| Run schedule, Solve, apply, menu current-page read, build turns | `solve` | `E:/sgs-tmp/wt-f-ind` |
+| Intake, inventory, propose, Fill, gate chain, header comparison | `fill` | `E:/sgs-tmp/wt-f-mnu` |
+| Database reseed, setting records, look builder, generators | `seed` | `E:/sgs-tmp/wt-f-lat` |
+| Deploy, build, gates, PHP tests (and the shared PHP render service `seed` uses) | `gates` | `E:/sgs-tmp/wt-ent` |
+| Route tests, browser-code tests, commit and edit checks | `tests` | `E:/sgs-tmp/wt-f-bag` |
