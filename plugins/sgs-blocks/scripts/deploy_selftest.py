@@ -17,6 +17,8 @@ from deploy_scratch import scratch_dir
 from pathlib import Path
 import deploy_cache
 import deploy_cart_trigger_guard
+import deploy_common
+import deploy_ship
 import deploy_shop_migrate
 import deploy_delta
 from deploy_common import posix_bash
@@ -983,7 +985,7 @@ def self_test_ship() -> list[str]:
             return str(f)
 
         def ship(srv: Path, *, drop_first: bool, resumable: bool, tamper_first_apply: bool = False,
-                 first_apply_rc: int | None = None) -> tuple[int, dict]:
+                 first_apply_rc: int | None = None, after_swap: bool = False) -> tuple[int, dict]:
             state: dict = {"uploads": 0, "apply_rcs": []}
 
             def lister():
@@ -1031,6 +1033,8 @@ def self_test_ship() -> list[str]:
                             info.size = len(data)
                             t.addfile(info, io.BytesIO(data))
                 rc = subprocess.run([bash, "-c", cmd[-1]], cwd=srv, capture_output=True).returncode
+                if after_swap and rc == 0:
+                    rc = deploy_delta.APPLY_AFTER_SWAP_FAILED
                 state["apply_rcs"].append(rc)
                 return rc
 
@@ -1078,6 +1082,35 @@ def self_test_ship() -> list[str]:
             print(f"  [ship case] an apply ending {code} stops without a second apply: {'GREEN' if ok else 'RED'}")
             if not ok:
                 failures.append(f"ship: exit {code}: rc={rc} applies={st['apply_rcs']}")
+
+        # A failure after the swap leaves the new files live: the deploy carries on (tree check, purge, live checks).
+        srv = server_with(old)
+        noted = len(deploy_common.NOTES)
+        rc, st = ship(srv, drop_first=False, resumable=True, after_swap=True)
+        ok = rc == 0 and live_tree(srv) == want and len(st["apply_rcs"]) == 1 and len(deploy_common.NOTES) == noted + 1
+        del deploy_common.NOTES[noted:]
+        print(f"  [ship case] a failure after the swap carries on with a warning: {'GREEN' if ok else 'RED'}")
+        if not ok:
+            failures.append(f"ship: after swap: rc={rc} applies={st['apply_rcs']}")
+
+        # A locked package file is a warning, never a stop: the new code is already live.
+        class Locked(type(Path())):
+            def unlink(self, missing_ok: bool = False) -> None:
+                raise PermissionError(32, "being used by another process")
+
+        noted = len(deploy_common.NOTES)
+        real_root = deploy_ship.REPO_ROOT
+        deploy_ship.REPO_ROOT = Locked(real_root)
+        try:
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                rc = deploy_ship.step_local_cleanup(False)
+        finally:
+            deploy_ship.REPO_ROOT = real_root
+        ok = rc == 0 and len(deploy_common.NOTES) == noted + 2
+        del deploy_common.NOTES[noted:]
+        print(f"  [ship case] a locked package file warns and carries on: {'GREEN' if ok else 'RED'}")
+        if not ok:
+            failures.append(f"ship: locked package: rc={rc}")
 
         srv = server_with(old)
         rc, st = ship(srv, drop_first=False, resumable=True)
@@ -1354,7 +1387,8 @@ def self_test() -> int:
           "delta; a failed second swap puts both folders back; sent files carry the deploy time; each check red on a planted fault")
     print(" 26. step_ship end to end: a dropped connection mid-transfer resumes (red on a one-shot upload), a delta failing "
           "its check falls back to one full upload, an apply ending in a swap failure or a dropped connection stops with no "
-          "second apply, a changed and a deleted file land in one delta apply")
+          "second apply, a changed and a deleted file land in one delta apply, a failure after the swap and a locked package "
+          "file each warn and carry on")
     print(" 27. the isolated worktree's vendor/ is a real folder: composer's writes stay in the worktree (no temp-worktree "
           "base path in the shared or shipped autoloader), packages are read from the shared checkout; red on a whole-folder link")
     print(" 28. hand-written CSS and JS are minified in the payload (theme assets/ and plugin assets/ only; style.css, build/ and "

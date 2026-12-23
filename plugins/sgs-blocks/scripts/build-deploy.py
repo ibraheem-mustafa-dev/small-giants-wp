@@ -53,7 +53,7 @@ import deploy_multi  # several sites from one build (sibling module)
 # The deploy steps live in sibling modules; build-deploy.py is the command. Names other
 # scripts load from this file by path (TARGETS, the SSH and run helpers,
 # NON_BLOCK_POST_TYPES) are re-exported here.
-from deploy_common import BUILD_DIR, NON_BLOCK_POST_TYPES, PLUGIN_DIR, REPO_ROOT, SSH_ALIAS, TARGETS, err, fmt_cmd, log, resolve_exe, run, scp_base_cmd, ssh_base_cmd, ssh_has_alias  # noqa: F401 (re-exported)
+from deploy_common import BUILD_DIR, NON_BLOCK_POST_TYPES, NOTES, PLUGIN_DIR, REPO_ROOT, SSH_ALIAS, TARGETS, err, fmt_cmd, log, resolve_exe, run, scp_base_cmd, ssh_base_cmd, ssh_has_alias  # noqa: F401 (re-exported)
 from deploy_cart_trigger_guard import step_cart_trigger_guard  # TEMPORARY, see the call in main()
 from deploy_media_guard import SavedContentExport, build_is_post_cutover, step_media_guard
 from deploy_shop_migrate import COPY_STALE, needs_copy_message, step_shop_migrate_copy, step_shop_migrate_precheck  # TEMPORARY, see the calls in main()
@@ -177,6 +177,12 @@ def build_and_gate(args: argparse.Namespace, deploy_blocks: bool) -> int:
     else:
         record_stage("gate-full (cached)", 0.0)
     return 0
+
+
+def done_line(elapsed: int) -> str:
+    """The deploy's last line: it repeats every warning the run carried on past, so none reads as a clean pass."""
+    notes = "".join(f" | {n}" for n in NOTES)
+    return f"[DONE] sgs-deploy completed in {elapsed}s" + (f", with {len(NOTES)} warning(s){notes}" if NOTES else "")
 
 
 # ---------------------------------------------------------------------------
@@ -553,10 +559,7 @@ def main() -> int:
     # [5/5] Local cleanup
     timed("deploy-marker", write_deploy_marker, use_alias, target_key, args.dry_run)
 
-    rc = timed("local-cleanup", step_local_cleanup, args.dry_run)
-    if rc != 0:
-        print(f"[ABORTED] reason: local-cleanup-failed (exit {rc})", flush=True)
-        return 1
+    timed("local-cleanup", step_local_cleanup, args.dry_run)
 
     # The shop settings copy runs after the files land and before the purge, so the caches are purged after the templates change.
     shop_copy_rc = timed("shop-settings-copy", step_shop_migrate_copy, args.dry_run, use_alias, target_key, target["wp_content"], shop_copy_has_work)
@@ -664,14 +667,14 @@ def main() -> int:
     if args.audit_scoped_page:
         rc = timed("scoped-selector-audit", step_scoped_selector_audit, args.audit_scoped_page, args.dry_run)
         if rc != 0:
-            print("[ABORTED] reason: scoped-selector-audit-failed "
-                  "(dead per-instance selectors on the deployed page)", flush=True)
+            print("[DEPLOYED-BUT-SCOPED-SELECTOR-FAILED] the deploy completed, but the deployed page has dead "
+                  "per-instance selectors. Read the audit above.", flush=True)
             return 1
 
     finish_timings(target=target_key, theme_only=args.theme_only, blocks_only=args.blocks_only,
                    total_s=time.time() - t0, dry_run=args.dry_run)
     elapsed = int(time.time() - t0)
-    print(f"[DONE] sgs-deploy completed in {elapsed}s", flush=True)
+    print(done_line(elapsed), flush=True)
     return 0
 
 

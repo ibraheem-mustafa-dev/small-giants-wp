@@ -332,6 +332,16 @@ def err(msg: str) -> None:
     print(f"[ERROR] {msg}", file=sys.stderr, flush=True)
 
 
+# What went wrong or went unchecked without stopping the deploy; build-deploy.py names each again on its last line.
+NOTES: list[str] = []
+
+
+def note(tag: str, msg: str) -> None:
+    """A warning the deploy carries on past: printed now and repeated in the deploy's closing summary."""
+    err(f"[{tag}] {msg}")
+    NOTES.append(f"[{tag}] {msg}")
+
+
 def fmt_cmd(cmd: list[str]) -> str:
     return " ".join(shlex.quote(c) for c in cmd)
 

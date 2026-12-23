@@ -21,7 +21,7 @@ import deploy_delta
 import deploy_minify
 import deploy_timing
 
-from deploy_common import BUILD_DIR, FULL_PACKAGE_NAME, ISOLATION_WORKTREE_PREFIX, PLUGIN_DIR, REMOTE_STAGING_DIR, REPO_ROOT, SSH_ALIAS, SSH_USER_HOST, TARBALL_MAX_MB, TARBALL_NAME, composer_dump_autoload, err, fmt_cmd, log, resolve_exe, run, ssh_base_cmd
+from deploy_common import BUILD_DIR, FULL_PACKAGE_NAME, ISOLATION_WORKTREE_PREFIX, PLUGIN_DIR, REMOTE_STAGING_DIR, REPO_ROOT, SSH_ALIAS, SSH_USER_HOST, TARBALL_MAX_MB, TARBALL_NAME, composer_dump_autoload, err, fmt_cmd, log, note, resolve_exe, run, ssh_base_cmd
 
 
 # ---------------------------------------------------------------------------
@@ -216,13 +216,16 @@ def _send(plan: deploy_delta.Plan, payload: dict[str, deploy_delta.Entry], roots
     rc = deploy_timing.timed("remote-apply", runner, ssh_base_cmd(use_alias) + [remote], dry_run=False)
     if rc == 0:
         return 0
+    if rc == deploy_delta.APPLY_AFTER_SWAP_FAILED:
+        # The new files are live, so the tree check, the cache purge and every live check still have to run.
+        note("remote-apply", "WARNING: the new files are live, but touching sgs-blocks.php or clearing uploads/sgs-css "
+             "failed, so collected CSS may be stale: delete wp-content/uploads/sgs-css/sgs-*.css on the site")
+        return 0
     if rc == deploy_delta.APPLY_STAGE_FAILED:
         err("the staged tree failed its check; nothing was swapped")
         return SHIP_STAGE_FAILED
     if rc == deploy_delta.APPLY_SWAP_FAILED:
         err("a folder swap failed; every swapped folder was put back, so the site runs the previous files")
-    elif rc == deploy_delta.APPLY_AFTER_SWAP_FAILED:
-        err("the new files are live, but touching sgs-blocks.php or clearing uploads/sgs-css failed")
     else:
         err(f"the remote apply ended with exit {rc} (a dropped connection or a timeout); the host ignores hangups, so "
             "it may have finished. Re-run the deploy: its listing shows what the site now holds.")
@@ -284,15 +287,13 @@ def step_local_cleanup(dry_run: bool) -> int:
         log("[5/5] Local cleanup: OK")
         return 0
     for package in packages:
+        # A package another program still holds (a virus scanner, an indexer) is a leftover file on this machine, never
+        # a reason to stop: by now the new code is live and still needs its cache purge and live checks.
         try:
             package.unlink(missing_ok=True)
         except OSError as e:
-            err(f"failed to remove {package}: {e}")
-            return 1
-        if package.exists():
-            err(f"package still present after cleanup: {package}")
-            return 1
-    log("[5/5] Local cleanup: OK")
+            note("local-cleanup", f"WARNING: could not remove {package} ({e}); delete it by hand")
+    log("[5/5] Local cleanup: done")
     return 0
 
 
