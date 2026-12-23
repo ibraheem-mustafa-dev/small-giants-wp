@@ -69,7 +69,7 @@ test( 'a load that works is made once, and a page that cannot go to about:blank 
 
 test( 'MUST FAIL: the inventory read and the toast read open the draft through it', () => {
 	const read = ( f ) => fs.readFileSync( path.join( HERE, '..', f ), 'utf8' );
-	assert.match( read( 'lib/skeleton-inventory.mjs' ), /await gotoRetrying\( page, url, \{ waitUntil: 'networkidle', timeout: 90000 \}/ );
+	assert.match( read( 'lib/skeleton-inventory.mjs' ), /\(\) => gotoRetrying\( page, url, \{ waitUntil: 'networkidle', timeout: 90000 \}/ );
 	assert.match( read( 'toast-read.mjs' ), /await gotoRetrying\( page, draft, \{ waitUntil: 'load' \} \)/ );
 	assert.doesNotMatch( read( 'toast-read.mjs' ), /await page\.goto\( draft/ );
 } );

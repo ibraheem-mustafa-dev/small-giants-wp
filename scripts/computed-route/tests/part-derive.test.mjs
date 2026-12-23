@@ -91,10 +91,11 @@ function stubBrowser() {
 		viewportSize: () => ( { width: 1440, height: 900 } ),
 		evaluate: async ( fn, arg ) => {
 			calls.push( { name: fn?.name || '', arg } );
-			return 'logicState' === fn?.name ? 1 : undefined;
+			// The page came up (lib/draft-boot.mjs::draftUp).
+			return 'logicState' === fn?.name ? 1 : 'draftUp' === fn?.name || undefined;
 		},
 	};
-	const ctx = { newPage: async () => page, close: async () => {} };
+	const ctx = { newPage: async () => page, route: async () => {}, close: async () => {} };
 	return { calls, browser: { newContext: async () => ctx } };
 }
 

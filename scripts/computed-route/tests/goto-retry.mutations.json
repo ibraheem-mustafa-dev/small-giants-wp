@@ -7,5 +7,5 @@
 	{"file": "lib/goto-retry.mjs", "find": "CONNECTION_(?:FAILED|RESET|REFUSED|CLOSED|TIMED_OUT)|", "replace": "", "why": "a failed connection to the draft server is not retried"},
 	{"file": "lib/goto-retry.mjs", "find": "Timeout \\d+ms exceeded|", "replace": "", "why": "a timeout is not retried"},
 	{"file": "toast-read.mjs", "find": "await gotoRetrying( page, draft, { waitUntil: 'load' } );", "replace": "await page.goto( draft, { waitUntil: 'load' } );", "why": "the toast read opens the draft with one bare load"},
-	{"file": "lib/skeleton-inventory.mjs", "find": "await gotoRetrying( page, url, { waitUntil: 'networkidle', timeout: 90000 }", "replace": "await page.goto( url, { waitUntil: 'networkidle', timeout: 90000 }", "why": "the inventory read opens the draft with one bare load"}
+	{"file": "lib/skeleton-inventory.mjs", "find": "() => gotoRetrying( page, url, { waitUntil: 'networkidle', timeout: 90000 }", "replace": "() => page.goto( url, { waitUntil: 'networkidle', timeout: 90000 }", "why": "the inventory read opens the draft with one bare load"}
 ]

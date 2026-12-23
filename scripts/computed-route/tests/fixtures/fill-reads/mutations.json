@@ -1,7 +1,7 @@
 [
 	{ "file": "lib/fill-read.mjs", "find": "snap.styles.color = srgb( getComputedStyle( el ).color );", "replace": "void 0;", "why": "an element with no text reads no colour (R1)" },
 	{ "file": "lib/fill-read.mjs", "find": "snap.position = getComputedStyle( el ).position;", "replace": "snap.position = null;", "why": "the computed position is not read (R11.5)" },
-	{ "file": "lib/fill-read.mjs", "find": "result.failures.push( { id: j.id, owner: j.owner, width, read: 'declared', reason } );", "replace": "", "why": "a failed declared read is only logged (R7)" },
+	{ "file": "lib/fill-read.mjs", "find": "record.failures.push( { id: j.id, owner: j.owner, width, read: 'declared', reason } );", "replace": "", "why": "a failed declared read is only logged (R7)" },
 	{ "file": "lib/fill-read.mjs", "find": "if ( null === own ) {", "replace": "if ( null === own && reason ) {", "why": "a declared read that finds no element ends silently (R7)" },
 	{ "file": "lib/fill-report.mjs", "find": "slot: u.slot ?? '', state: u.state ?? null } ) );", "replace": "slot: u.slot ?? '' } ) );", "why": "the UNMAPPED list drops the row's state (R5)" },
 	{ "file": "lib/fill-report.mjs", "find": "property: READ_FAILED,", "replace": "property: 'declared',", "why": "a failed read's row names no failed read" },
