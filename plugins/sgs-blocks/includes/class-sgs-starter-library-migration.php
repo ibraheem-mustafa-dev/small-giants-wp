@@ -10,7 +10,9 @@
  * patterns (plugin version plus the pattern slugs registered for the library
  * areas) differs from the one stored by the last completed run. A look added
  * later, or a theme uploaded after the plugin, changes the signature and is
- * picked up on the next request.
+ * picked up on the next request. The signature reads the patterns' names and
+ * post types without rendering them, so an ordinary page view pays almost
+ * nothing for the check.
  *
  * It is not a file under includes/migrations/: {@see Sgs_Migrations} runs on
  * demand (CLI or admin button), never automatically, and running it here would
@@ -88,7 +90,7 @@ final class Sgs_Starter_Library_Migration {
 	}
 
 	/**
-	 * `init` callback: seed once per version bump.
+	 * `init` callback: seed once per plugin version and set of library patterns.
 	 */
 	public static function maybe_run(): void {
 		if ( ! \defined( 'SGS_BLOCKS_VERSION' ) || \wp_installing() ) {
@@ -127,9 +129,32 @@ final class Sgs_Starter_Library_Migration {
 
 		return self::signature(
 			(string) SGS_BLOCKS_VERSION,
-			\WP_Block_Patterns_Registry::get_instance()->get_all_registered(),
+			self::registered_pattern_headers( \WP_Block_Patterns_Registry::get_instance() ),
 			$post_types
 		);
+	}
+
+	/**
+	 * Every registered pattern's name and post types, without rendering a pattern.
+	 * `get_all_registered()` runs every pattern file to fill in its content, which
+	 * cost more than the rest of a request's `init`; core has no names-only
+	 * getter, so the registry's store is read, with that call as the fallback.
+	 *
+	 * @param object $registry Pattern registry.
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function registered_pattern_headers( object $registry ): array {
+		if ( \property_exists( $registry, 'registered_patterns' ) ) {
+			$read  = function () {
+				return $this->registered_patterns;
+			};
+			$store = \Closure::bind( $read, $registry, \get_class( $registry ) )();
+			if ( \is_array( $store ) ) {
+				return \array_values( $store );
+			}
+		}
+
+		return $registry->get_all_registered();
 	}
 
 	/**
