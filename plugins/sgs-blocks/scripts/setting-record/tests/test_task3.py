@@ -16,6 +16,12 @@ import seed_fixtures as SF  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from php_fake import php_result  # noqa: E402
 
+
+@pytest.fixture(autouse=True)
+def command_line(monkeypatch):
+    """The faked renders here stand in for the command line's php, which the warm render process would bypass."""
+    monkeypatch.setattr(RN, 'service_render', None)
+
 PLUGIN = RN.DEFAULT_PLUGIN
 
 
@@ -219,7 +225,7 @@ def test_several_blocks_run_in_a_bounded_pool_biggest_first(monkeypatch):
     seen = {}
 
     class Pool:
-        def __init__(self, max_workers):
+        def __init__(self, max_workers, **_):  # the pool also takes the workers' initialiser
             seen['workers'] = max_workers
             seen['order'] = []
 

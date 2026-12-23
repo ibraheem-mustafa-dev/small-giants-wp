@@ -4,10 +4,18 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import render as RN  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from php_fake import php_result  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def command_line(monkeypatch):
+    """The faked renders here stand in for the command line's php, which the warm render process would bypass."""
+    monkeypatch.setattr(RN, 'service_render', None)
 
 
 def make_plugin(root: Path) -> Path:
