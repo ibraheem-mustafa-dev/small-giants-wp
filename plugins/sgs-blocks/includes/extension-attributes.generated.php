@@ -401,6 +401,7 @@ return array(
 	'sgsItemQtyInputTextAlign' => array( 'type' => 'string' ),
 	'sgsItemQtyInputTextDecoration' => array( 'type' => 'string' ),
 	'sgsItemQtyInputTextTransform' => array( 'type' => 'string' ),
+	'sgsItemQtyInputWidth' => array( 'type' => 'object' ),
 	'sgsItemQuantityBackground' => array( 'type' => 'string' ),
 	'sgsItemQuantityFontFamily' => array( 'type' => 'string' ),
 	'sgsItemQuantityFontSize' => array( 'type' => 'number' ),

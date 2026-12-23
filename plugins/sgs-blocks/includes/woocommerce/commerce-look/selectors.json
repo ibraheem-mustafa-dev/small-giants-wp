@@ -701,7 +701,8 @@
 			},
 			"columns": [
 				"text",
-				"colour"
+				"colour",
+				"width"
 			],
 			"label": "Quantity number"
 		},

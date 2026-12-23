@@ -45,6 +45,7 @@ export const COMMERCE_LOOK_TABLE_ATTRIBUTES = {
 	sgsItemQtyInputTextDecoration: { type: 'string' },
 	sgsItemQtyInputTextAlign: { type: 'string' },
 	sgsItemQtyInputColour: { type: 'string' },
+	sgsItemQtyInputWidth: { type: 'object' },
 	sgsItemQtyButtonFontSize: { type: 'number' },
 	sgsItemQtyButtonFontSizeUnit: { type: 'string' },
 	sgsItemQtyButtonFontSizeTablet: { type: 'number' },

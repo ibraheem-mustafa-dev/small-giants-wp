@@ -60,6 +60,14 @@ final class CommerceLookBasketItemRowTest extends TestCase {
 		);
 	}
 
+	public function test_the_quantity_number_takes_a_width_so_the_pill_is_as_wide_as_the_draft(): void {
+		$css = $this->css( array( 'sgsItemQtyInputWidth' => array( 'desktop' => '22px', 'mobile' => '30px' ) ) );
+		$this->assertStringContainsString( '.sgs-x .wc-block-components-quantity-selector .wc-block-components-quantity-selector__input{width:22px;}', $css );
+		$this->assertStringContainsString( 'width:30px', $css, 'a phone width of its own' );
+		$this->assertStringNotContainsString( 'quantity-selector__input', $this->css( array() ), 'unset keeps WooCommerce\'s own width' );
+		$this->assertStringNotContainsString( 'quantity-selector__input', $this->css( array( 'sgsItemQtyInputWidth' => array( 'desktop' => '22px' ) ), 'checkout' ), 'the checkout summary has no quantity field' );
+	}
+
 	public function test_the_price_sits_at_the_top_of_its_cell(): void {
 		$d = $this->declarations( $this->css( $this->draft_look() ), '.wc-block-components-product-price' );
 		$this->assertStringContainsString( 'align-self:flex-start', $d, 'the price takes the draft\'s top alignment' );
