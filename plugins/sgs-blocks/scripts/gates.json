@@ -3075,5 +3075,32 @@
     "added_commit": null,
     "budget_ms": 1000,
     "order": 347
+  },
+  {
+    "id": "lint-spec-drift",
+    "cmd": "python scripts/lints/lint-spec-drift.py --check",
+    "tier": "fast",
+    "tier_reason": "The full spec-drift check the reseed used to print; a ratchet on lints/lint-spec-drift-baseline.json.",
+    "added_commit": null,
+    "budget_ms": 5000,
+    "order": 348
+  },
+  {
+    "id": "lint-spec-drift-selftest",
+    "cmd": "python scripts/lints/lint-spec-drift.py --self-test",
+    "tier": "fast",
+    "tier_reason": "Proves the check and its ratchet can fail.",
+    "added_commit": null,
+    "budget_ms": 5000,
+    "order": 349
+  },
+  {
+    "id": "lint-theme-css-hardcodes",
+    "cmd": "python scripts/lints/lint-theme-css-hardcodes.py --check",
+    "tier": "fast",
+    "tier_reason": "The theme CSS literal check the reseed used to print; a ratchet on its baseline.",
+    "added_commit": null,
+    "budget_ms": 1000,
+    "order": 350
   }
 ]

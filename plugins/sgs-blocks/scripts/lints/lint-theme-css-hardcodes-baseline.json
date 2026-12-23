@@ -23,14 +23,6 @@
     "selector": ".sgs-top-bar-mobile-cta .sgs-business-info-wrap",
     "value": "rgba(255, 255, 255, 0.15)"
   },
-  "theme/sgs-theme/assets/css/core-blocks.css:.sgs-top-bar-mobile-cta .wp-block-button__link:hover, .sgs-top-bar-mobile-cta .wp-block-button__link:focus, .sgs-top-bar-mobile-cta .sgs-business-info-wrap:hover:background-color:rgba(255, 255, 255, 0.25)": {
-    "file": "theme/sgs-theme/assets/css/core-blocks.css",
-    "line": 1030,
-    "property": "background-color",
-    "reason": "hover/focus variant of the frosted top-bar pill overlay above -- same translucent-white-on-variable-background rationale, slightly higher opacity for the interactive state",
-    "selector": ".sgs-top-bar-mobile-cta .wp-block-button__link:hover, .sgs-top-bar-mobile-cta .wp-block-button__link:focus, .sgs-top-bar-mobile-cta .sgs-business-info-wrap:hover",
-    "value": "rgba(255, 255, 255, 0.25)"
-  },
   "theme/sgs-theme/assets/css/utilities.css:.skip-link:not(.screen-reader-text):focus, .skip-link:not(.screen-reader-text):focus-visible:font-size:1rem": {
     "file": "theme/sgs-theme/assets/css/utilities.css",
     "line": 100,
@@ -62,54 +54,6 @@
     "reason": "uppercase WooCommerce label tracking (.onsale badge)",
     "selector": ".onsale",
     "value": "0.03em"
-  },
-  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-shop-filters .wc-block-components-product-filter-checkbox-list__item label, .sgs-shop-filters .wc-block-product-filter-checkbox-list__item label, .sgs-shop-filters .wc-block-components-checkbox__label, .sgs-shop-filters .wc-block-product-filter-checkbox-list__label:font-size:0.875rem": {
-    "file": "theme/sgs-theme/assets/css/woocommerce.css",
-    "line": 1205,
-    "property": "font-size",
-    "reason": "filter checkbox-list label text size -- component-scoped WC filter-widget chrome",
-    "selector": ".sgs-shop-filters .wc-block-components-product-filter-checkbox-list__item label, .sgs-shop-filters .wc-block-product-filter-checkbox-list__item label, .sgs-shop-filters .wc-block-components-checkbox__label, .sgs-shop-filters .wc-block-product-filter-checkbox-list__label",
-    "value": "0.875rem"
-  },
-  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-shop-filters .wc-block-components-product-filter-checkbox-list__item-count, .sgs-shop-filters .wc-block-product-filter-checkbox-list__count:font-size:0.75rem": {
-    "file": "theme/sgs-theme/assets/css/woocommerce.css",
-    "line": 1253,
-    "property": "font-size",
-    "reason": "filter checkbox item-count badge text size -- component-scoped WC filter-widget chrome",
-    "selector": ".sgs-shop-filters .wc-block-components-product-filter-checkbox-list__item-count, .sgs-shop-filters .wc-block-product-filter-checkbox-list__count",
-    "value": "0.75rem"
-  },
-  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-shop-filters .wc-block-components-product-filter-chips__item button, .sgs-shop-filters .wc-block-product-filter-chips__item button, .sgs-shop-filters .wc-block-components-product-filter-chips__button:font-size:0.8125rem": {
-    "file": "theme/sgs-theme/assets/css/woocommerce.css",
-    "line": 1147,
-    "property": "font-size",
-    "reason": "filter-chip button text size -- component-scoped WC filter-widget chrome",
-    "selector": ".sgs-shop-filters .wc-block-components-product-filter-chips__item button, .sgs-shop-filters .wc-block-product-filter-chips__item button, .sgs-shop-filters .wc-block-components-product-filter-chips__button",
-    "value": "0.8125rem"
-  },
-  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-shop-filters .wc-block-components-product-filter-chips__item button[aria-pressed=\"true\"], .sgs-shop-filters .wc-block-product-filter-chips__item button[aria-pressed=\"true\"], .sgs-shop-filters .wc-block-components-product-filter-chips__button[aria-pressed=\"true\"], .sgs-shop-filters .wc-block-components-product-filter-chips__item button.is-active, .sgs-shop-filters .wc-block-product-filter-chips__item button.is-active:color:#ffffff": {
-    "file": "theme/sgs-theme/assets/css/woocommerce.css",
-    "line": 1170,
-    "property": "color",
-    "reason": "fixed white text for the selected/active filter chip on a primary-teal fill -- file's own comment verifies 4.8:1 WCAG AA; a structural on-colour text value paired with a token background, not a brand colour token itself",
-    "selector": ".sgs-shop-filters .wc-block-components-product-filter-chips__item button[aria-pressed=\"true\"], .sgs-shop-filters .wc-block-product-filter-chips__item button[aria-pressed=\"true\"], .sgs-shop-filters .wc-block-components-product-filter-chips__button[aria-pressed=\"true\"], .sgs-shop-filters .wc-block-components-product-filter-chips__item button.is-active, .sgs-shop-filters .wc-block-product-filter-chips__item button.is-active",
-    "value": "#ffffff"
-  },
-  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-shop-filters .wc-block-product-filter-price-slider__amount, .sgs-shop-filters .wc-block-price-filter__amount:font-size:0.8125rem": {
-    "file": "theme/sgs-theme/assets/css/woocommerce.css",
-    "line": 1104,
-    "property": "font-size",
-    "reason": "price-filter min/max input text size -- component-scoped WC filter-widget chrome",
-    "selector": ".sgs-shop-filters .wc-block-product-filter-price-slider__amount, .sgs-shop-filters .wc-block-price-filter__amount",
-    "value": "0.8125rem"
-  },
-  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-shop-filters .wc-block-product-filters__apply-button, .sgs-shop-filters .wp-block-button__link[class*=\"apply\"], .sgs-shop-filters .wc-block-product-filter-clear-button:color:#ffffff": {
-    "file": "theme/sgs-theme/assets/css/woocommerce.css",
-    "line": 1267,
-    "property": "color",
-    "reason": "fixed white text on the apply/clear filter button's primary-teal fill -- structural on-colour text value paired with a token background, not a brand colour token itself",
-    "selector": ".sgs-shop-filters .wc-block-product-filters__apply-button, .sgs-shop-filters .wp-block-button__link[class*=\"apply\"], .sgs-shop-filters .wc-block-product-filter-clear-button",
-    "value": "#ffffff"
   },
   "theme/sgs-theme/assets/css/woocommerce.css:.sgs-shop-filters .wc-block-product-filters__apply-button, .sgs-shop-filters .wp-block-button__link[class*=\"apply\"], .sgs-shop-filters .wc-block-product-filter-clear-button:font-size:0.9375rem": {
     "file": "theme/sgs-theme/assets/css/woocommerce.css",
@@ -159,14 +103,6 @@
     "selector": "body.is-enhanced .sgs-shop-filters__toggle",
     "value": "0.9375rem"
   },
-  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-shop-filters__apply:color:#ffffff": {
-    "file": "theme/sgs-theme/assets/css/woocommerce.css",
-    "line": 889,
-    "property": "color",
-    "reason": "fixed white text for contrast against the primary background colour -- component-scoped WooCommerce filter button chrome, a structural on-colour text value paired with a token background",
-    "selector": ".sgs-shop-filters__apply",
-    "value": "#ffffff"
-  },
   "theme/sgs-theme/assets/css/woocommerce.css:.sgs-shop-filters__apply:font-size:0.9375rem": {
     "file": "theme/sgs-theme/assets/css/woocommerce.css",
     "line": 893,
@@ -183,30 +119,6 @@
     "selector": ".sgs-shop-filters__sticky-trigger",
     "value": "0.9375rem"
   },
-  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-shop-layout .product-card .sgs-product-card__title, .sgs-shop-layout .product-card .product-card__title-link:font-size:17px": {
-    "file": "theme/sgs-theme/assets/css/woocommerce.css",
-    "line": 1616,
-    "property": "font-size",
-    "reason": "product card title size in shop archive grid -- component-scoped WooCommerce product display chrome, not a content heading governed by theme.json's heading scale",
-    "selector": ".sgs-shop-layout .product-card .sgs-product-card__title, .sgs-shop-layout .product-card .product-card__title-link",
-    "value": "17px"
-  },
-  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-shop-filters h3.sgs-shop-filters__group-heading:font-size:1rem": {
-    "file": "theme/sgs-theme/assets/css/woocommerce.css",
-    "line": 1838,
-    "property": "font-size",
-    "reason": "individual filter-group heading inside the shop-filters sidebar widget -- although selector matches h3, this is a small in-widget sub-label (WooCommerce's own filter block heading), not a content h1-h6 governed by theme.json's per-tag heading scale",
-    "selector": ".sgs-shop-filters h3.sgs-shop-filters__group-heading",
-    "value": "1rem"
-  },
-  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-shop-toolbar select, select.orderby, .wc-block-product-sort-select select, .wp-block-woocommerce-product-sort-select select:font-size:0.9375rem": {
-    "file": "theme/sgs-theme/assets/css/woocommerce.css",
-    "line": 2415,
-    "property": "font-size",
-    "reason": "shop sort/filter dropdown button text size -- component-scoped WooCommerce filter UI chrome",
-    "selector": ".sgs-shop-toolbar select, select.orderby, .wc-block-product-sort-select select, .wp-block-woocommerce-product-sort-select select",
-    "value": "0.9375rem"
-  },
   "theme/sgs-theme/assets/css/woocommerce.css:.sgs-shop-filters .wc-block-product-filter-removable-chips__item:font-size:0.8125rem": {
     "file": "theme/sgs-theme/assets/css/woocommerce.css",
     "line": 2529,
@@ -215,22 +127,6 @@
     "selector": ".sgs-shop-filters .wc-block-product-filter-removable-chips__item",
     "value": "0.8125rem"
   },
-  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-product-rail .product-card .sgs-product-card__title, .sgs-product-rail .product-card .product-card__title-link:font-size:15px": {
-    "file": "theme/sgs-theme/assets/css/woocommerce.css",
-    "line": 2704,
-    "property": "font-size",
-    "reason": "product card title size in product rail/related products -- component-scoped WooCommerce product display chrome, not a content heading governed by theme.json's heading scale",
-    "selector": ".sgs-product-rail .product-card .sgs-product-card__title, .sgs-product-rail .product-card .product-card__title-link",
-    "value": "15px"
-  },
-  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-product-rail .product-card .price:font-size:17px": {
-    "file": "theme/sgs-theme/assets/css/woocommerce.css",
-    "line": 2709,
-    "property": "font-size",
-    "reason": "product card price size in product rail/related products -- component-scoped WooCommerce product display chrome",
-    "selector": ".sgs-product-rail .product-card .price",
-    "value": "17px"
-  },
   "theme/sgs-theme/assets/css/utilities.css:.sgs-u-meta-label:letter-spacing:0.06em": {
     "file": "theme/sgs-theme/assets/css/utilities.css",
     "line": 371,
@@ -238,5 +134,197 @@
     "reason": "uppercase metadata label tracking (date or eyebrow rendered as metadata; deliberate typographic constant, not arbitrary -- Cloudflare and Smashing Magazine benchmarks set uppercase metadata as tracked labels)",
     "selector": ".sgs-u-meta-label",
     "value": "0.06em"
+  },
+  "theme/sgs-theme/assets/css/core-blocks.css:.sgs-top-bar-mobile-cta .wp-block-button__link.sgs-pressed, :where(:root:not(.sgs-touch-input)) .sgs-top-bar-mobile-cta .wp-block-button__link:hover, .sgs-top-bar-mobile-cta .wp-block-button__link:focus, .sgs-top-bar-mobile-cta .sgs-business-info-wrap.sgs-pressed, :where(:root:not(.sgs-touch-input)) .sgs-top-bar-mobile-cta .sgs-business-info-wrap:hover:background-color:rgba(255, 255, 255, 0.25)": {
+    "file": "theme/sgs-theme/assets/css/core-blocks.css",
+    "line": 985,
+    "property": "background-color",
+    "reason": "On the books 2026-12-23 when this lint became a gate; not yet judged.",
+    "selector": ".sgs-top-bar-mobile-cta .wp-block-button__link.sgs-pressed, :where(:root:not(.sgs-touch-input)) .sgs-top-bar-mobile-cta .wp-block-button__link:hover, .sgs-top-bar-mobile-cta .wp-block-button__link:focus, .sgs-top-bar-mobile-cta .sgs-business-info-wrap.sgs-pressed, :where(:root:not(.sgs-touch-input)) .sgs-top-bar-mobile-cta .sgs-business-info-wrap:hover",
+    "value": "rgba(255, 255, 255, 0.25)"
+  },
+  "theme/sgs-theme/assets/css/shop-filters-drawer.css:body.is-enhanced.sgs-shop-toggle-outlined .sgs-shop-filters__toggle, body.is-enhanced.sgs-shop-toggle-outlined .sgs-shop-filters__toggle.sgs-pressed, :where(:root:not(.sgs-touch-input)) body.is-enhanced.sgs-shop-toggle-outlined .sgs-shop-filters__toggle:hover:font-size:12.5px": {
+    "file": "theme/sgs-theme/assets/css/shop-filters-drawer.css",
+    "line": 218,
+    "property": "font-size",
+    "reason": "On the books 2026-12-23 when this lint became a gate; not yet judged.",
+    "selector": "body.is-enhanced.sgs-shop-toggle-outlined .sgs-shop-filters__toggle, body.is-enhanced.sgs-shop-toggle-outlined .sgs-shop-filters__toggle.sgs-pressed, :where(:root:not(.sgs-touch-input)) body.is-enhanced.sgs-shop-toggle-outlined .sgs-shop-filters__toggle:hover",
+    "value": "12.5px"
+  },
+  "theme/sgs-theme/assets/css/shop-filters-drawer.css:body.is-enhanced.sgs-shop-toggle-outlined .sgs-shop-filters__toggle, body.is-enhanced.sgs-shop-toggle-outlined .sgs-shop-filters__toggle.sgs-pressed, :where(:root:not(.sgs-touch-input)) body.is-enhanced.sgs-shop-toggle-outlined .sgs-shop-filters__toggle:hover:letter-spacing:0.1em": {
+    "file": "theme/sgs-theme/assets/css/shop-filters-drawer.css",
+    "line": 220,
+    "property": "letter-spacing",
+    "reason": "On the books 2026-12-23 when this lint became a gate; not yet judged.",
+    "selector": "body.is-enhanced.sgs-shop-toggle-outlined .sgs-shop-filters__toggle, body.is-enhanced.sgs-shop-toggle-outlined .sgs-shop-filters__toggle.sgs-pressed, :where(:root:not(.sgs-touch-input)) body.is-enhanced.sgs-shop-toggle-outlined .sgs-shop-filters__toggle:hover",
+    "value": "0.1em"
+  },
+  "theme/sgs-theme/assets/css/shop-load-more.css:.sgs-shop-load-more__count:font-size:0.9375rem": {
+    "file": "theme/sgs-theme/assets/css/shop-load-more.css",
+    "line": 55,
+    "property": "font-size",
+    "reason": "On the books 2026-12-23 when this lint became a gate; not yet judged.",
+    "selector": ".sgs-shop-load-more__count",
+    "value": "0.9375rem"
+  },
+  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-checkout-signed-in:font-size:13.5px": {
+    "file": "theme/sgs-theme/assets/css/woocommerce.css",
+    "line": 407,
+    "property": "font-size",
+    "reason": "On the books 2026-12-23 when this lint became a gate; not yet judged.",
+    "selector": ".sgs-checkout-signed-in",
+    "value": "13.5px"
+  },
+  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-delivery-address:font-size:13.5px": {
+    "file": "theme/sgs-theme/assets/css/woocommerce.css",
+    "line": 3607,
+    "property": "font-size",
+    "reason": "On the books 2026-12-23 when this lint became a gate; not yet judged.",
+    "selector": ".sgs-delivery-address",
+    "value": "13.5px"
+  },
+  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-delivery-card__description:font-size:13.5px": {
+    "file": "theme/sgs-theme/assets/css/woocommerce.css",
+    "line": 3601,
+    "property": "font-size",
+    "reason": "On the books 2026-12-23 when this lint became a gate; not yet judged.",
+    "selector": ".sgs-delivery-card__description",
+    "value": "13.5px"
+  },
+  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-delivery-card__price:font-size:16px": {
+    "file": "theme/sgs-theme/assets/css/woocommerce.css",
+    "line": 3593,
+    "property": "font-size",
+    "reason": "On the books 2026-12-23 when this lint became a gate; not yet judged.",
+    "selector": ".sgs-delivery-card__price",
+    "value": "16px"
+  },
+  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-shop-active-pills .sgs-shop-filters .wc-block-product-filter-removable-chips__item, .sgs-shop-active-pills .sgs-shop-filters .wc-block-product-filter-removable-chips__item.sgs-pressed, :where(:root:not(.sgs-touch-input)) .sgs-shop-active-pills .sgs-shop-filters .wc-block-product-filter-removable-chips__item:hover:font-size:12.5px": {
+    "file": "theme/sgs-theme/assets/css/woocommerce.css",
+    "line": 3191,
+    "property": "font-size",
+    "reason": "On the books 2026-12-23 when this lint became a gate; not yet judged.",
+    "selector": ".sgs-shop-active-pills .sgs-shop-filters .wc-block-product-filter-removable-chips__item, .sgs-shop-active-pills .sgs-shop-filters .wc-block-product-filter-removable-chips__item.sgs-pressed, :where(:root:not(.sgs-touch-input)) .sgs-shop-active-pills .sgs-shop-filters .wc-block-product-filter-removable-chips__item:hover",
+    "value": "12.5px"
+  },
+  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-shop-active-pills .sgs-shop-filters .wp-block-woocommerce-product-filter-clear-button .sgs-button, .sgs-shop-active-pills .sgs-shop-filters .wp-block-woocommerce-product-filter-clear-button .sgs-button.sgs-pressed, :where(:root:not(.sgs-touch-input)) .sgs-shop-active-pills .sgs-shop-filters .wp-block-woocommerce-product-filter-clear-button .sgs-button:hover:font-size:12.5px": {
+    "file": "theme/sgs-theme/assets/css/woocommerce.css",
+    "line": 3250,
+    "property": "font-size",
+    "reason": "On the books 2026-12-23 when this lint became a gate; not yet judged.",
+    "selector": ".sgs-shop-active-pills .sgs-shop-filters .wp-block-woocommerce-product-filter-clear-button .sgs-button, .sgs-shop-active-pills .sgs-shop-filters .wp-block-woocommerce-product-filter-clear-button .sgs-button.sgs-pressed, :where(:root:not(.sgs-touch-input)) .sgs-shop-active-pills .sgs-shop-filters .wp-block-woocommerce-product-filter-clear-button .sgs-button:hover",
+    "value": "12.5px"
+  },
+  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-shop-active-pills .sgs-shop-filters .wp-block-woocommerce-product-filter-clear-button .sgs-button, .sgs-shop-active-pills .sgs-shop-filters .wp-block-woocommerce-product-filter-clear-button .sgs-button.sgs-pressed, :where(:root:not(.sgs-touch-input)) .sgs-shop-active-pills .sgs-shop-filters .wp-block-woocommerce-product-filter-clear-button .sgs-button:hover:letter-spacing:1px": {
+    "file": "theme/sgs-theme/assets/css/woocommerce.css",
+    "line": 3252,
+    "property": "letter-spacing",
+    "reason": "On the books 2026-12-23 when this lint became a gate; not yet judged.",
+    "selector": ".sgs-shop-active-pills .sgs-shop-filters .wp-block-woocommerce-product-filter-clear-button .sgs-button, .sgs-shop-active-pills .sgs-shop-filters .wp-block-woocommerce-product-filter-clear-button .sgs-button.sgs-pressed, :where(:root:not(.sgs-touch-input)) .sgs-shop-active-pills .sgs-shop-filters .wp-block-woocommerce-product-filter-clear-button .sgs-button:hover",
+    "value": "1px"
+  },
+  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-shop-chosen__clear:font-size:12.5px": {
+    "file": "theme/sgs-theme/assets/css/woocommerce.css",
+    "line": 3344,
+    "property": "font-size",
+    "reason": "On the books 2026-12-23 when this lint became a gate; not yet judged.",
+    "selector": ".sgs-shop-chosen__clear",
+    "value": "12.5px"
+  },
+  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-shop-chosen__clear:letter-spacing:1px": {
+    "file": "theme/sgs-theme/assets/css/woocommerce.css",
+    "line": 3345,
+    "property": "letter-spacing",
+    "reason": "On the books 2026-12-23 when this lint became a gate; not yet judged.",
+    "selector": ".sgs-shop-chosen__clear",
+    "value": "1px"
+  },
+  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-shop-chosen__pill:font-size:12.5px": {
+    "file": "theme/sgs-theme/assets/css/woocommerce.css",
+    "line": 3324,
+    "property": "font-size",
+    "reason": "On the books 2026-12-23 when this lint became a gate; not yet judged.",
+    "selector": ".sgs-shop-chosen__pill",
+    "value": "12.5px"
+  },
+  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-shop-filters .wc-block-product-filter-checkbox-list__text-wrapper:font-size:1em": {
+    "file": "theme/sgs-theme/assets/css/woocommerce.css",
+    "line": 3292,
+    "property": "font-size",
+    "reason": "On the books 2026-12-23 when this lint became a gate; not yet judged.",
+    "selector": ".sgs-shop-filters .wc-block-product-filter-checkbox-list__text-wrapper",
+    "value": "1em"
+  },
+  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-shop-filters-plain .sgs-shop-filters__bool-filter-text:font-size:0.75rem": {
+    "file": "theme/sgs-theme/assets/css/woocommerce.css",
+    "line": 2580,
+    "property": "font-size",
+    "reason": "On the books 2026-12-23 when this lint became a gate; not yet judged.",
+    "selector": ".sgs-shop-filters-plain .sgs-shop-filters__bool-filter-text",
+    "value": "0.75rem"
+  },
+  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-shop-filters-plain .sgs-shop-filters__bool-filter-text:letter-spacing:0.18em": {
+    "file": "theme/sgs-theme/assets/css/woocommerce.css",
+    "line": 2581,
+    "property": "letter-spacing",
+    "reason": "On the books 2026-12-23 when this lint became a gate; not yet judged.",
+    "selector": ".sgs-shop-filters-plain .sgs-shop-filters__bool-filter-text",
+    "value": "0.18em"
+  },
+  "theme/sgs-theme/assets/css/woocommerce.css:.sgs-shop-price-thin .sgs-shop-filters .wc-block-product-filter-price-slider__left, .sgs-shop-price-thin .sgs-shop-filters .wc-block-product-filter-price-slider__right:font-size:12px": {
+    "file": "theme/sgs-theme/assets/css/woocommerce.css",
+    "line": 3285,
+    "property": "font-size",
+    "reason": "On the books 2026-12-23 when this lint became a gate; not yet judged.",
+    "selector": ".sgs-shop-price-thin .sgs-shop-filters .wc-block-product-filter-price-slider__left, .sgs-shop-price-thin .sgs-shop-filters .wc-block-product-filter-price-slider__right",
+    "value": "12px"
+  },
+  "theme/sgs-theme/assets/css/woocommerce.css:.wc-block-checkout__shipping-method-option-title:font-size:16px": {
+    "file": "theme/sgs-theme/assets/css/woocommerce.css",
+    "line": 3588,
+    "property": "font-size",
+    "reason": "On the books 2026-12-23 when this lint became a gate; not yet judged.",
+    "selector": ".wc-block-checkout__shipping-method-option-title",
+    "value": "16px"
+  },
+  "theme/sgs-theme/assets/css/woocommerce.css::where(.sgs-shop-filters h3.sgs-shop-filters__group-heading):font-size:1rem": {
+    "file": "theme/sgs-theme/assets/css/woocommerce.css",
+    "line": 1860,
+    "property": "font-size",
+    "reason": "On the books 2026-12-23 when this lint became a gate; not yet judged.",
+    "selector": ":where(.sgs-shop-filters h3.sgs-shop-filters__group-heading)",
+    "value": "1rem"
+  },
+  "theme/sgs-theme/assets/css/woocommerce.css:body :where(.sgs-product-rail .product-card) .price:font-size:17px": {
+    "file": "theme/sgs-theme/assets/css/woocommerce.css",
+    "line": 3148,
+    "property": "font-size",
+    "reason": "On the books 2026-12-23 when this lint became a gate; not yet judged.",
+    "selector": "body :where(.sgs-product-rail .product-card) .price",
+    "value": "17px"
+  },
+  "theme/sgs-theme/assets/css/woocommerce.css:body :where(.sgs-product-rail .product-card) .sgs-product-card__title:font-size:15px": {
+    "file": "theme/sgs-theme/assets/css/woocommerce.css",
+    "line": 3143,
+    "property": "font-size",
+    "reason": "On the books 2026-12-23 when this lint became a gate; not yet judged.",
+    "selector": "body :where(.sgs-product-rail .product-card) .sgs-product-card__title",
+    "value": "15px"
+  },
+  "theme/sgs-theme/assets/css/woocommerce.css:body.sgs-shop-drawer-caps .sgs-shop-filters__sheet-footer .sgs-shop-filters__apply, body.sgs-shop-drawer-caps .sgs-shop-filters__sheet-footer .sgs-shop-filters__clear-all:letter-spacing:0.1em": {
+    "file": "theme/sgs-theme/assets/css/woocommerce.css",
+    "line": 2518,
+    "property": "letter-spacing",
+    "reason": "On the books 2026-12-23 when this lint became a gate; not yet judged.",
+    "selector": "body.sgs-shop-drawer-caps .sgs-shop-filters__sheet-footer .sgs-shop-filters__apply, body.sgs-shop-drawer-caps .sgs-shop-filters__sheet-footer .sgs-shop-filters__clear-all",
+    "value": "0.1em"
+  },
+  "theme/sgs-theme/assets/css/woocommerce.css:body:where(:not(.sgs-shop-narrow-grid, .sgs-shop-cards-upright)) :where(.sgs-shop-layout .product-card) .sgs-product-card__title:font-size:17px": {
+    "file": "theme/sgs-theme/assets/css/woocommerce.css",
+    "line": 1626,
+    "property": "font-size",
+    "reason": "On the books 2026-12-23 when this lint became a gate; not yet judged.",
+    "selector": "body:where(:not(.sgs-shop-narrow-grid, .sgs-shop-cards-upright)) :where(.sgs-shop-layout .product-card) .sgs-product-card__title",
+    "value": "17px"
   }
 }

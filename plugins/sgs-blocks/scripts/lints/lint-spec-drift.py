@@ -49,8 +49,10 @@ import sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), *([_os.pardir] * 1), "lib"))
 from framework_db import framework_db_path  # noqa: E402
 import argparse
+import collections
 import fnmatch
 import functools
+import json
 import re
 import sqlite3
 import sys
@@ -82,6 +84,44 @@ SGS_DB = framework_db_path()
 # re-wording the comments — a judgement call for Bean, not a lint autofix.
 # Promote to gating once the baseline is zero.
 ADVISORY_CHECKS = {"BLOCK-SLUG", "CITE-LINE", "FR-ORPHAN"}
+
+# The ratchet: the gating findings already on the books. --check fails only for one that is not listed here.
+BASELINE = Path(__file__).resolve().parent / "lint-spec-drift-baseline.json"
+
+
+def _finding_key(f) -> tuple:
+    return (f.check, f.spec, f.subject)  # no line number: an edit above a finding does not make it new
+
+
+def ratchet(gating: list, listed: list) -> tuple[list, int]:
+    """(the gating findings the baseline does not list, how many listed ones are gone). Each listed entry covers one
+    finding, so a second copy of a listed one is new."""
+    left = collections.Counter(tuple(entry) for entry in listed)
+    new = []
+    for f in gating:
+        if left[_finding_key(f)] > 0:
+            left[_finding_key(f)] -= 1
+        else:
+            new.append(f)
+    return new, sum(left.values())
+
+
+def load_baseline(path: Path) -> list:
+    return json.loads(path.read_text(encoding="utf-8"))["findings"] if path.is_file() else []
+
+
+def write_baseline(path: Path, gating: list) -> int:
+    """The first write lists every gating finding; a later one only drops entries that are gone, so the ceiling never
+    rises without a hand edit that shows in the diff."""
+    keys = sorted(list(_finding_key(f)) for f in gating)
+    if path.is_file():
+        held = collections.Counter(tuple(k) for k in keys) & collections.Counter(tuple(k) for k in load_baseline(path))
+        keys = sorted(list(k) for k in held.elements())
+    data = {"_comment": "Spec-drift ratchet (lint-spec-drift.py --check): gating findings on the books, one [check, "
+                        "spec, subject] each. --update-baseline only removes; add one by hand, with its reason in the commit.",
+            "findings": keys}
+    path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    return len(keys)
 
 _RE_BLOCK_DIR = re.compile(r"src/blocks/([a-z][a-z0-9-]*)/")
 _RE_PHP_CLASS = re.compile(r"`(Sgs_[A-Za-z0-9_]+)`")
@@ -459,13 +499,30 @@ def _self_test() -> int:
     else:
         print(f"  [FAIL] one walk a root serves every look-up (found {found}, walks {walks})")
 
+    # The ratchet: a listed finding passes, a second copy and a new one do not, a vanished one is counted, and a later
+    # baseline write never adds.
+    total += 1
+    a, b = Finding("CITE-SYMBOL", "s.md", 3, "a.php::x", "m"), Finding("CITE-SYMBOL", "s.md", 9, "a.php::y", "m")
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "base.json"
+        write_baseline(path, [a])
+        write_baseline(path, [a, b])
+        held = load_baseline(path)
+    if held == [["CITE-SYMBOL", "s.md", "a.php::x"]] and ratchet([a], held) == ([], 0) and ratchet([a, a, b], held) == ([a, b], 0) and ratchet([], held) == ([], 1):
+        ok += 1
+        print("  [PASS] the baseline is a ratchet: new and repeated findings fail, a later write only removes")
+    else:
+        print(f"  [FAIL] the baseline is a ratchet (held {held})")
+
     print(f"\n{ok}/{total} self-tests passed")
     return 0 if ok == total else 1
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--check", action="store_true", help="gate mode: exit 1 on findings")
+    ap.add_argument("--check", action="store_true", help="gate mode: exit 1 on a gating finding the baseline does not list")
+    ap.add_argument("--update-baseline", action="store_true", help="drop baseline entries that are gone (first run: list all)")
+    ap.add_argument("--baseline", type=Path, default=BASELINE, help=argparse.SUPPRESS)
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--spec", type=str, default=None, help="limit to one spec filename")
     ap.add_argument("--ghost-only", action="store_true",
@@ -520,11 +577,25 @@ def main() -> int:
           f"BLOCK-SLUG is false-positive-prone; CITE-LINE and FR-ORPHAN are true findings "
           f"held advisory so the gate is not red from day one (migrate on touch). "
           f"See the ADVISORY_CHECKS comment.")
-    if args.check and gating:
+    if args.spec and args.update_baseline:
+        ap.error("--update-baseline reads every spec: leave --spec out")
+    if args.update_baseline:
+        print(f"Baseline written: {write_baseline(args.baseline, gating)} finding(s).")
+        return 0
+    new, gone = ratchet(gating, load_baseline(args.baseline))
+    if args.spec:
+        gone = 0  # one spec read: the other specs' entries are not gone
+    print(f"  {len(gating) - len(new)} on the baseline, {len(new)} new")
+    if gone:
+        print(f"  {gone} baselined finding(s) are gone: run --update-baseline to lower the ceiling")
+    if args.check and new:
+        print("\nNEW gating finding(s):")
+        for f in new:
+            print(f"  {f.spec}:{f.line}  {f.message}")
         print("\nFAIL: specs describe things that do not exist. Fix the spec or the code.")
         return 1
     if args.check:
-        print("\nPASS: no gating drift.")
+        print("\nPASS: no new gating drift.")
     return 0
 
 
