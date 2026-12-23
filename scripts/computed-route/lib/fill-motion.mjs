@@ -13,8 +13,8 @@ import { effectPresetFor, tokenTypes, clientTokens, clientPalette } from './moti
 import { writeEffect, loadEffectOffers, PANEL_LISTS } from './motion-effects.mjs';
 import { applyBehaviours, applyControls, applyGlobals, applySettings, applyStrip, behaviourIndex, declaredAttr, hasAttrOf, place, sharedLayerRow } from './fill-behaviour.mjs';
 import { accountedIds, accountedAt, targetKey, silentRows, makeHomeOf, readingProgressHandover, motionWidths, styleSourceIds } from './fill-motion-account.mjs';
-import { elementMotion, elementEffects, snapLayer, paintLayer, paintOnlyLayer } from './fill-motion-element.mjs';
-import { templateValueLoop } from './motion-loops.mjs';
+import { elementMotion, elementEffects, snapLayer, paintLayer, paintOnlyLayer, widestSample } from './fill-motion-element.mjs';
+import { templateValueLoop, existsAt } from './motion-loops.mjs';
 import { paintHoverTimings, paintTimings, siteTiming, defaultTiming } from './fill-timing.mjs';
 import { openWords, animatesBox, INSTANT_CLOSE } from './motion-states.mjs';
 import { setRecord } from './motion-set.mjs';
@@ -37,7 +37,7 @@ import { homeTargets } from './fill-motion-home.mjs';
 import { boundTransition } from './fill-motion-bound.mjs';
 import { painterPart, splitTimingLayer } from './fill-motion-painters.mjs';
 
-export { elementMotion, elementEffects, renderRefutes } from './fill-motion-element.mjs';
+export { elementMotion, elementEffects, renderRefutes, widestSample } from './fill-motion-element.mjs';
 
 export const COVERAGE_WRITES = [
 	'construct:helmet-script',
@@ -426,7 +426,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 		for ( const t of n.targets ) {
 			flush();
 			at = { from: used.length, key: targetKey( { node: ref, slot: t.slot } ) };
-			const sets = ( loops[ t.id ]?.[ 1440 ]?.smil || [] ).map( ( a, i ) => ( 'set' === a.tag ? setRecord( a, i ) : null ) ).filter( Boolean );
+			const sets = ( loops[ t.id ]?.[ existsAt( loops[ t.id ] ) ]?.smil || [] ).map( ( a, i ) => ( 'set' === a.tag ? setRecord( a, i ) : null ) ).filter( Boolean );
 			const key = elementKey( t.finder, rootComponent );
 			// A product tile's card (read at the card it mounts) also plays what the draft puts on the tile's own cell (`loopCell`).
 			const cell = '' === t.slot ? elementKey( n.node?.loopCell, rootComponent ) : null;
@@ -495,7 +495,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 			const lists = staggers.filter( ( p ) => p.at?.t === t && ! p.refused );
 			out.unmapped.push( ...staggers.filter( ( p ) => p.at?.t === t && p.refused ).map( ( p ) => ( { ...where, property: 'motion', value: p.r.id, reason: p.refused } ) ) );
 			const paintTiming = reads ? paintHoverTimings( reads, t.id ) : {};
-			if ( ! own.length && ! sampled[ t.id ]?.[ 1440 ] && ! loops[ t.id ] && ! lists.length && ! Object.keys( paintTiming ).length ) {
+			if ( ! own.length && ! widestSample( sampled[ t.id ] ) && ! loops[ t.id ] && ! lists.length && ! Object.keys( paintTiming ).length ) {
 				continue;
 			}
 			let target = targetName( n, t, targets, home );

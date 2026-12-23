@@ -1,0 +1,6 @@
+[
+	{ "file": "lib/fill-motion-element.mjs", "find": "const reference = existsAt( loops );", "replace": "const reference = 1440;", "why": "every part is read at desktop again" },
+	{ "file": "lib/motion-loops.mjs", "find": "! ( byWidth[ w ].box && ! byWidth[ w ].box.width && ! byWidth[ w ].box.height ) ) ?? 1440;", "replace": "true ) ?? 1440;", "why": "an empty box counts as the element existing" },
+	{ "file": "lib/fill-motion-element.mjs", "find": "const limited = 1440 === anchor || built.unmapped ? built :", "replace": "const limited = true || built.unmapped ? built :", "why": "a loop running only below is written with no range" },
+	{ "file": "lib/fill-motion-element.mjs", "find": "const e = limited.unmapped && reference === anchor ? built : limited;", "replace": "const e = limited;", "why": "a narrow-only element whose effect has no range is refused" }
+]

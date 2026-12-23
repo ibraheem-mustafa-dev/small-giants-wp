@@ -414,7 +414,8 @@ test( 'MUST FAIL: a target whose block has no motion support reports every recor
 	const marquee = { 375: { loops: [], box: null, marquee: { direction: 'left' }, smil: [] } };
 	const bare = run( [ node( 0, 'sgs/plain', 99 ) ], [], {}, { '0:': marquee } ).out;
 	assert.equal( bare.unmapped.length, 1 );
-	assert.match( bare.unmapped[ 0 ].reason, /the render shows motion .* no motion support/ );
+	// A marquee only a phone draws is read there and offered to the block's own lane, which this block has no effect for.
+	assert.match( bare.unmapped[ 0 ].reason, /no motion support|marquee has no fx_effects row/ );
 	assert.deepEqual( run( [ node( 0, 'sgs/plain', 99 ) ], [], {}, { '0:': { 375: { loops: [], box: null, marquee: null, smil: [] } } } ).out.unmapped, [], 'control: no motion measured, nothing reported' );
 } );
 

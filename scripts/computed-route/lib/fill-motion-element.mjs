@@ -5,7 +5,7 @@
 import { hoverDevices } from './fill-state-motion.mjs';
 import { classify, entranceLayer, stateTransitionLayer, hoverLayer, matchByPose } from './motion-layers.mjs';
 import { snapToken, presetFor, intensityPresetFor, tokenises, easingOf } from './motion-tokens.mjs';
-import { loopEffect, loopCheck, chooseEffect, runtimeLoopsFor, smilLoop, marqueeTag, measuredLoopOf, limitedBelow } from './motion-loops.mjs';
+import { loopEffect, loopCheck, chooseEffect, runtimeLoopsFor, smilLoop, marqueeTag, measuredLoopOf, limitedBelow, existsAt } from './motion-loops.mjs';
 import { loopKeyframesCss, loopName, isLoopRecord } from './motion-loop-css.mjs';
 import { entranceCheck, timingDisagreements } from './motion-check.mjs';
 import { stateTrigger, mountTrigger, openedTrigger } from './motion-states.mjs';
@@ -49,6 +49,7 @@ export const renderRefutes = ( sampled ) => {
 // The widest sampled width a target was found at: its entrance (null when it played none), undefined when no width found it.
 // A surface only narrow screens open (a drawer) has no 1440 sample.
 export const widestSample = ( sampled ) => [ 1440, 768, 375 ].map( ( w ) => sampled?.[ w ] ).find( ( m ) => undefined !== m );
+
 
 // One entrance record as a finished `entrance.base`: render-checked, token-snapped, preset-named. { layer, notes } or
 // { unmapped }. `named` makes it a state or open entrance (lib/motion-states.mjs::stateTrigger); a state entrance and an
@@ -211,7 +212,7 @@ export function elementMotion( records, { mdb, ctx, sampled, runtime = [], offer
 		return { r, c };
 	} );
 	const unmapped = kinds.filter( ( x ) => 'skip' === x.c.kind ).map( ( x ) => ( { record: x.r.id, reason: x.c.reason } ) );
-	const pick = pickEntrance( kinds.filter( ( x ) => 'entrance' === x.c.kind ).map( ( x ) => x.r ), sampled?.[ 1440 ] || null, runtime, kinds.filter( ( x ) => 'skip' === x.c.kind ).map( ( x ) => x.r ) );
+	const pick = pickEntrance( kinds.filter( ( x ) => 'entrance' === x.c.kind ).map( ( x ) => x.r ), widestSample( sampled ) || null, runtime, kinds.filter( ( x ) => 'skip' === x.c.kind ).map( ( x ) => x.r ) );
 	const notes = [ ...pick.notes ];
 	const used = [];
 	unmapped.push( ...pick.unmapped );
@@ -246,11 +247,13 @@ export function elementMotion( records, { mdb, ctx, sampled, runtime = [], offer
 // no effect draws becomes `css` (the block's Additional CSS box, lib/motion-loop-css.mjs) when its values are literal.
 export function elementEffects( records, { mdb, loops = null, runtimeLoops = [], cls = {} } ) {
 	const out = { effects: [], css: [], unmapped: [], notes: [] };
-	const wide = loops?.[ 1440 ] || null;
+	// The element is read at the widest width it exists at.
+	const reference = existsAt( loops );
+	const wide = loops?.[ reference ] || null;
 	let own = records.filter( ( r ) => 'effect' === classify( r, cls ).kind );
 	// The run-time loop records are matched at the widest width the render shows an endless animation on this element at,
 	// so a strip the code moves only on narrower screens (a static row on desktop) is found and limited below.
-	// Without a 1440 sample the widths it does not run at are unknown, so nothing is matched.
+	// Without a sample at the width it is read at, the widths it does not run at are unknown, so nothing is matched.
 	const shownAt = [ 1440, 768, 375 ].find( ( w ) => loops?.[ w ]?.loops?.length );
 	if ( ! own.length && wide && shownAt ) {
 		const shown = loops[ shownAt ];
@@ -260,18 +263,21 @@ export function elementEffects( records, { mdb, loops = null, runtimeLoops = [],
 	const keep = ( record, e ) => ( e.unmapped ? out.unmapped.push( { record, reason: e.unmapped } ) : out.effects.push( { record, ...e } ) );
 	for ( const r of own ) {
 		const t = r.trigger?.type;
-		// The sampled widths the render shows the loop running at, widest first. A loop read at 1440 and not running there,
-		// but running narrower (a media query starting it on small screens), takes its values from the widest width it runs
-		// at and is limited to the widths below.
+		// The sampled widths the render shows the loop running at, widest first. A loop whose element exists at a width it does
+		// not run at, but runs narrower (a media query starting it on small screens), takes its values from the widest width
+		// it runs at and is limited to the widths below.
 		const runs = [ 1440, 768, 375 ].filter( ( w ) => measuredLoopOf( r, loops?.[ w ] ) );
 		if ( classify( r, cls ).confirm && ! runs.length ) {
 			keep( r.id, { unmapped: `the draft's code starts this loop on ${ t }, and the render showed it not running on an untouched page, so nothing is written` } );
 			continue;
 		}
-		const anchor = wide && runs.length && ! runs.includes( 1440 ) ? runs[ 0 ] : 1440;
+		const anchor = wide && runs.length && ! runs.includes( reference ) ? runs[ 0 ] : reference;
 		const built = loopEffect( r, loops, { mdb, anchor } );
-		const e = 1440 === anchor || built.unmapped ? built : limitedBelow( built, anchor, { mdb, box: loops?.[ anchor ]?.loops?.find( ( l ) => l.box )?.box ?? loops?.[ anchor ]?.box } );
-		const boxed = e.unmapped && 1440 === anchor && isLoopRecord( r ) ? loopKeyframesCss( r, loopName( r ) ) : null;
+		// Read below desktop, the effect is held to those widths through its own range field. An effect with no such field is
+		// written as it is only where the element exists at no wider width.
+		const limited = 1440 === anchor || built.unmapped ? built : limitedBelow( built, anchor, { mdb, box: loops?.[ anchor ]?.loops?.find( ( l ) => l.box )?.box ?? loops?.[ anchor ]?.box } );
+		const e = limited.unmapped && reference === anchor ? built : limited;
+		const boxed = e.unmapped && reference === anchor && isLoopRecord( r ) ? loopKeyframesCss( r, loopName( r ) ) : null;
 		if ( boxed?.css ) {
 			out.css.push( { record: r, css: boxed.css } );
 			out.notes.push( `${ r.id }: no motion effect draws this loop (${ e.unmapped }), so it is written to the Additional CSS box: ${ boxed.stops } stops sampled from the ${ r.easing } curve, linear between them` );
@@ -287,7 +293,7 @@ export function elementEffects( records, { mdb, loops = null, runtimeLoops = [],
 	( wide?.smil || [] ).forEach( ( a, i ) => {
 		const loop = smilLoop( a, wide.box );
 		if ( loop ) {
-			const at = ( w ) => ( loops?.[ w ]?.smil?.[ i ] ? smilLoop( loops[ w ].smil[ i ], loops[ w ].box ) : null );
+			const at = ( w ) => ( w < reference && loops?.[ w ]?.smil?.[ i ] ? smilLoop( loops[ w ].smil[ i ], loops[ w ].box ) : null );
 			keep( `<${ a.tag } ${ a.attributeName || a.type || '' }>`, chooseEffect( loop, { tablet: at( 768 ), mobile: at( 375 ) }, { mdb } ) );
 		}
 	} );

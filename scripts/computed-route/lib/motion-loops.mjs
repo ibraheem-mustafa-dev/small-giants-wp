@@ -52,16 +52,20 @@ export function measuredLoopOf( record, measured ) {
 	return loops.find( ( l ) => ! l.css && props.every( ( p ) => l.frames.some( ( f ) => p in f ) ) ) || null;
 }
 
+// The widest sampled width the element exists at: one with a sample of it whose box is not empty. A drawer's part has none at
+// desktop, where the draft draws no drawer; 1440 where no width holds a sample. `byWidth`: sampleMotion()'s loops for one target.
+export const existsAt = ( byWidth ) => [ 1440, 768, 375 ].find( ( w ) => byWidth?.[ w ] && ! ( byWidth[ w ].box && ! byWidth[ w ].box.width && ! byWidth[ w ].box.height ) ) ?? 1440;
+
 // A CSS animation record whose animation is a template value (`animation:{{ tickerAnim }}`: the record names the value,
 // not a keyframes rule, and holds no time) as the endless animation the render shows on its element: when the measured
 // widths show exactly one CSS animation name running there, the record is that loop, its name, keyframes, time and easing
 // read from the render (lib/motion-loops.mjs::resolvedLoop) and the widths it runs at deciding its range
 // (lib/fill-motion-element.mjs::elementEffects). Any other record, a value the render never shows running, or two
 // different animations measured on the element, or a loop another of the element's records (`others`) already names, is
-// returned unchanged, as is any record when 1440 was not sampled (the
+// returned unchanged, as is any record when the width its element is read at (existsAt) was not sampled (the
 // widths it does not run at are then unknown). byWidth: sampleMotion()'s { 375, 768, 1440 }.
 export function templateValueLoop( record, byWidth, others = [] ) {
-	if ( 'css-animation' !== record?.mechanism || 'infinite' === record.iterations || Infinity === record.iterations || ! byWidth?.[ 1440 ] ) {
+	if ( 'css-animation' !== record?.mechanism || 'infinite' === record.iterations || Infinity === record.iterations || ! byWidth?.[ existsAt( byWidth ) ] ) {
 		return record;
 	}
 	const named = ( record.properties || [] ).find( ( p ) => 'animation-name' === p.property )?.to;

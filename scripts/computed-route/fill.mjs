@@ -73,7 +73,7 @@ import { burgerTriggerWrites } from './lib/fill-burger-trigger.mjs';
 import { sliderArrowRowWrites } from './lib/fill-slider-arrow-row.mjs';
 import { caretStrokeWrites } from './lib/fill-caret-stroke.mjs';
 import { scrollbarPatch, mergePatch } from './lib/fill-scrollbar.mjs';
-import { motionWrites } from './lib/fill-motion.mjs';
+import { motionWrites, widestSample } from './lib/fill-motion.mjs';
 import { openWords } from './lib/motion-states.mjs';
 import { customCssEffectIds } from './lib/effect-css-equivalent.mjs';
 import { draftCssOf, templateOf } from './lib/fill-behaviour.mjs';
@@ -608,7 +608,7 @@ export async function fillSurface( o ) {
 		const motionRefused = opener ? openerRefusals( { opener, motionWidths: motionOpened } ) : [];
 		result.unmapped.push( ...refusalRows( { opener: { ...opener, refused: motionRefused }, nodes, flat, refOf } ) );
 		const refused = [ ...readRefused, ...motionRefused ];
-		const entrances = nodes.filter( ( x ) => x.targets.length ).map( ( n ) => ( { node: refOf( flat[ n.index ] ), block: n.name, measured: sampled[ n.targets[ 0 ].id ]?.[ 1440 ] ?? null } ) );
+		const entrances = nodes.filter( ( x ) => x.targets.length ).map( ( n ) => ( { node: refOf( flat[ n.index ] ), block: n.name, measured: widestSample( sampled[ n.targets[ 0 ].id ] ) ?? null } ) );
 		const motion = motionWrites( { facts, nodes, flat, refOf, records: intakeParts.records, rootComponent: intakeParts.rootComponent, sampled, loops, mdb: motionDb( db ), db, schema: loadMotionSchema(), rawSnapshot, template: templateOf( facts ), draftCss: draftCssOf( o.draftDir, o.draftIndex ), reads, calFor, fillWrites: result.writes, cssEffects: customCssEffectIds( intakeData ), opened: opener?.opened ?? null, revealImages: revealPictures.images, media: { map: readMediaMap( path.join( buildDir, 'media-map.json' ) ), site, origin: reads.origin }, inventory } );
 		result.writes.push( ...motion.writes );
 		result.unmapped.push( ...motion.unmapped );

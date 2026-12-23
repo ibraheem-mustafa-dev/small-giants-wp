@@ -198,7 +198,7 @@ test( 'MUST FAIL: a run-time loop the render shows only on narrower screens is m
 	const everywhere = elementEffects( [], { mdb, loops: { ...loops, 1440: timedLoop( 'mmMarquee', 24000, { width: 2400, height: 60 } ) }, runtimeLoops: [ CODE_STRIP ] } );
 	assert.equal( everywhere.effects[ 0 ].values.belowBreakpoint, undefined );
 	const { 1440: _w, ...narrowOnly } = loops;
-	assert.deepEqual( elementEffects( [], { mdb, loops: narrowOnly, runtimeLoops: [ CODE_STRIP ] } ).effects, [], 'with no 1440 sample the widths it does not run at are unknown' );
+	assert.equal( elementEffects( [], { mdb, loops: narrowOnly, runtimeLoops: [ CODE_STRIP ] } ).effects[ 0 ]?.values.belowBreakpoint, 'overflow', 'an element that exists only below desktop is read there and held to those widths' );
 	const nowhere = elementEffects( [], { mdb, loops: { 1440: still( { width: 1240, height: 60 } ), 768: still( { width: 768, height: 60 } ), 375: still( { width: 375, height: 60 } ) }, runtimeLoops: [ CODE_STRIP ] } );
 	assert.deepEqual( nowhere.effects, [] );
 } );
@@ -222,7 +222,8 @@ test( 'MUST FAIL: a CSS animation set through a template value is the loop the r
 	const keyed = { ...HOLE, properties: [ ...HOLE.properties, { property: 'opacity', from: '0', to: '1' } ] };
 	assert.equal( templateValueLoop( keyed, PHONE_ONLY ), keyed );
 	const { 1440: _wide, ...unsampled } = PHONE_ONLY;
-	assert.equal( templateValueLoop( HOLE, unsampled ), HOLE, 'with no 1440 sample the range is unknown' );
+	assert.equal( templateValueLoop( HOLE, unsampled ).iterations, 'infinite', 'an element that exists only below desktop is read at the widest width it exists at' );
+	assert.equal( templateValueLoop( HOLE, {} ), HOLE, 'with no sample at all the range is unknown' );
 	// An entrance set through a template value on an element that also runs its own stylesheet loop: the loop the render
 	// shows is that other record's, so the entrance is not rewritten as it.
 	const heroIn = { ...HOLE, id: 'K-09', source: { code: 'animation:{{ heroIn }}' }, properties: [ { property: 'animation-name', from: null, to: 'heroIn' } ] };
@@ -400,4 +401,30 @@ test( 'MUST FAIL: a loop measured on an element the code builds inside the targe
 	assert.deepEqual( loopEffect( css, { 1440: strip( { width: 6400, height: 40 } ) }, { mdb } ).values, { speed: 100, direction: 'left' }, 'half of the 6400px track over 32s' );
 	assert.deepEqual( loopEffect( css, { 1440: strip( null ) }, { mdb } ).values, { speed: 22.5, direction: 'left' }, 'control: a loop with no box of its own is measured against the target' );
 	assert.deepEqual( runtimeLoopsFor( [ css ], strip( { width: 6400, height: 40 } ) ), [ css ], 'the unplaced record matches the loop the strip owns' );
+} );
+
+// A part is read at the widest width it exists at: a drawer's decoration has no 1440 sample.
+const slowDrift = { loops: [ { css: false, duration: 4200, delay: 0, direction: 'alternate', easing: 'ease-in-out', frames: [ { offset: 0, transform: 'translateY(0px)' }, { offset: 1, transform: 'translateY(-12px)' } ] } ], box: { width: 80, height: 80 }, marquee: null, smil: [] };
+const DRIFTS = [ float( { id: 'A', element: { dc: 'Site', template_tpl_id: null } } ) ];
+
+test( 'MUST FAIL: an element that exists only below desktop is read at the widest width it exists at, with no range', () => {
+	const drawer = elementEffects( [], { mdb, loops: { 768: slowDrift, 375: slowDrift }, runtimeLoops: DRIFTS } );
+	assert.deepEqual( drawer.unmapped, [] );
+	assert.equal( drawer.effects[ 0 ]?.effect, 'ambient-float', JSON.stringify( drawer ) );
+	assert.equal( drawer.effects[ 0 ].values.belowBreakpoint, undefined, 'it is nowhere wider to limit' );
+	assert.match( drawer.notes.join( ' ' ), /matched at 768px/ );
+	// An empty box at 1440 is no element there either.
+	const hidden = elementEffects( [], { mdb, loops: { 1440: still( { width: 0, height: 0 } ), 768: slowDrift, 375: slowDrift }, runtimeLoops: DRIFTS } );
+	assert.deepEqual( hidden.unmapped, [] );
+	assert.equal( hidden.effects[ 0 ]?.effect, 'ambient-float' );
+	// A phone-only element, a marquee written as a tag: read at 375.
+	const phoneTag = elementEffects( [], { mdb, loops: { 375: { loops: [], box: { width: 300, height: 20 }, marquee: { direction: 'left', behavior: 'scroll', scrollamount: 6, scrolldelay: 85 }, smil: [] } } } );
+	assert.equal( phoneTag.effects[ 0 ]?.effect, 'marquee', JSON.stringify( phoneTag ) );
+	// A loop on a phone-only element is held to phones where the effect has a range.
+	assert.equal( elementEffects( [ TICKER ], { mdb, loops: { 375: cssLoop( 'ticker', { width: 360, height: 20 } ) } } ).effects[ 0 ]?.values.belowBreakpoint, 'mobile' );
+} );
+
+test( 'an element that exists at desktop and runs only below it keeps its width range', () => {
+	const limited = elementEffects( [ TICKER ], { mdb, loops: { 1440: still( { width: 1440, height: 20 } ), 768: still( { width: 768, height: 20 } ), 375: cssLoop( 'ticker', { width: 360, height: 20 } ) } } );
+	assert.equal( limited.effects[ 0 ].values.belowBreakpoint, 'mobile' );
 } );
