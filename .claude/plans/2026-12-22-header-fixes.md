@@ -9,8 +9,8 @@ created: 2026-12-22
 ## Where it stands
 
 - **2026-12-23.** The 27 entries measured on 22 December are answered by Bean; the fixes are joined or joining in `E:/sgs-tmp/wt-push-1219`. None is pushed or seen on a page. Mama's basket page is the one surface never measured.
-- **Next step:** join the builds, then the checks under "At the join" and "Proof owed".
-- **Needed from Bean:** nothing until the three clones are rebuilt for review.
+- **Next step:** every build is joined and the route suite passes (12,627 tests; only `part-locator-gaps` fails, recheck it after the reseed); build the approved causes, then the checks under "At the join" and "Proof owed".
+- **Needed from Bean:** a yes to the new causes on all three sites (`E:/sgs-tmp/r8/list/new-causes.md`, put to Bean on 23 December, none built). Two choices were named to Bean as made unless they object: Mama's phone checkout button stays pinned as on the live shop, and Eye Care's "Brands" heading in the phone menu stays.
 
 The page-group method, decisions, traps and run copies are in `2026-11-25-land-fixes-and-editor-cleanup.md`.
 
