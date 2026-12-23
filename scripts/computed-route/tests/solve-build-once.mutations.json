@@ -1,0 +1,14 @@
+[
+	{
+		"file": "solve.mjs",
+		"find": "buildArgs( s, treeFile, false ), { cwd: REPO",
+		"replace": "buildArgs( s, treeFile, true ), { cwd: REPO",
+		"why": "a rebuild that saves nothing, so Solve measures the old page"
+	},
+	{
+		"file": "solve.mjs",
+		"find": "return 0 === r.status ? { ok: true } : { ok: false, err: ( r.stderr || '' ) + ( r.stdout || '' ) };\n}",
+		"replace": "return { ok: true };\n}",
+		"why": "a refused tree counts as built"
+	}
+]

@@ -181,14 +181,11 @@ function targetArgs( t ) {
 // (SGS_SECRETS_ROOT when set), because a worktree holds no secrets and the child runs from the repo root.
 export const buildArgs = ( s, treeFile, dry, repo = REPO ) => [ 'scripts/wp-build-page.js', '--env-file', secretsPath( s.envFile, repo ), '--env-key', s.envKey, '--tree', treeFile, ...targetArgs( s.target ), ...( dry ? [ '--dry-run' ] : [] ) ];
 
-function build( s, treeFile ) {
-	for ( const dry of [ true, false ] ) {
-		const r = spawnSync( 'node', buildArgs( s, treeFile, dry ), { cwd: REPO, encoding: 'utf8', timeout: 600000 } );
-		if ( 0 !== r.status ) {
-			return { ok: false, err: ( r.stderr || '' ) + ( r.stdout || '' ) };
-		}
-	}
-	return { ok: true };
+// One wp-build-page.js run per rebuild: it checks the whole tree in the editor before it touches the post, and exits there
+// when the tree is refused, so a --dry-run pass of its own would only open the editor a second time.
+export function build( s, treeFile, run = spawnSync ) {
+	const r = run( 'node', buildArgs( s, treeFile, false ), { cwd: REPO, encoding: 'utf8', timeout: 600000 } );
+	return 0 === r.status ? { ok: true } : { ok: false, err: ( r.stderr || '' ) + ( r.stdout || '' ) };
 }
 
 // walkStates: the walker states to run (passed as --states); null runs every state the config has. Every round walks
