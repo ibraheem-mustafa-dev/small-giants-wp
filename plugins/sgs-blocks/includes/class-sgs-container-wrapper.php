@@ -383,6 +383,10 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			$opt_wrap_inner      = array_key_exists( 'wrap_inner', $opts ) ? $opts['wrap_inner'] : null;
 			// Markup the caller wants as direct children of the root, after the band (a hero's section-anchored layers: `inset:0` must measure the whole section, not the text-high band). Already escaped by the caller.
 			$opt_after_band_html = isset( $opts['after_band_html'] ) && is_string( $opts['after_band_html'] ) ? $opts['after_band_html'] : '';
+			// The page's breadcrumb trail, when this block is the page's first section (SGS\Blocks\Page_Breadcrumbs). It stands
+			// before the band, so the items' layout must sit on the band: the trail forces the two-layer structure as
+			// "Scroll sideways" does. A caller that turns the band off prints the trail itself.
+			$page_trail_html = false !== $opt_wrap_inner && class_exists( '\SGS\Blocks\Page_Breadcrumbs' ) ? \SGS\Blocks\Page_Breadcrumbs::trail_for( $block ) : '';
 			$opt_bg_img_class    = isset( $opts['bg_img_class'] ) && is_string( $opts['bg_img_class'] ) ? sanitize_html_class( $opts['bg_img_class'] ) : '';
 
 			// Allowed kinds — fall back to 'section' on invalid input.
@@ -1110,7 +1114,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			$sgs_horizontal_panel = class_exists( '\SGS\Blocks\Motion\Sgs_Motion_Targets' ) && \SGS\Blocks\Motion\Sgs_Motion_Targets::root_holds_effect( $attributes, 'horizontal-panel' );
 			$sgs_scroll_row_on    = ! $sgs_horizontal_panel
 				&& ! empty( sgs_resolve_on_tiers( $attributes['scrollSideways'] ?? array(), 'on', 'off' ) );
-			if ( $sgs_scroll_row_on ) {
+			if ( $sgs_scroll_row_on || '' !== $page_trail_html ) {
 				$grid_on_inner = true;
 			}
 			// A motion layer on the band parts (`content-band`, `inner`; Spec 38A §6.2) needs the band to exist, so it forces the two-layer structure the same way container queries do, here, at $band_will_render and at $do_wrap, unless the caller turned the band off (`wrap_inner` false).
@@ -1694,6 +1698,9 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			// container sized by its content.
 			if ( ! $grid_on_inner && ( ( $has_min_height_capability && ( '' !== $min_height || $has_responsive_min_height ) ) || '' !== ( $sgs_box_ratio ?? '' ) || $sgs_has_box_height ) ) {
 				$classes[] = 'sgs-container--sized';
+			}
+			if ( '' !== $page_trail_html ) {
+				$classes[] = 'sgs-has-page-trail';
 			}
 
 			$classes = array_merge( $classes, $bgc::modifier_classes( $bg, $bg_svg ) );
@@ -2816,7 +2823,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 				if ( $container_queries && ( 'grid' === $layout || 'flex' === $layout || 'stack' === $layout ) ) {
 					$band_will_render = true;
 				}
-				if ( $sgs_horizontal_panel || $sgs_scroll_row_on || $sgs_motion_band ) {
+				if ( $sgs_horizontal_panel || $sgs_scroll_row_on || $sgs_motion_band || '' !== $page_trail_html ) {
 					$band_will_render = true;
 				}
 				$band_obj_sel = $uid
@@ -3398,7 +3405,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			if ( $container_queries && ( 'grid' === $layout || 'flex' === $layout || 'stack' === $layout ) ) {
 				$do_wrap = true;
 			}
-			if ( $sgs_scroll_row_on ) {
+			if ( $sgs_scroll_row_on || '' !== $page_trail_html ) {
 				$do_wrap = true;
 			}
 
@@ -3484,10 +3491,14 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 				$inner_open  = '<div class="' . esc_attr( $inner_class ) . '"' . $fx_track_attr . '>';
 				$inner_close = '</div>';
 			}
+			// The trail's box carries the band's class too, so it takes the band's width and side padding; breadcrumbs/style.css drops the rest.
+			if ( '' !== $page_trail_html ) {
+				$page_trail_html = '<div class="sgs-container__inner sgs-page-trail">' . $page_trail_html . '</div>';
+			}
 
 			// ----------------------------------------------------------------
 			// Final assembly — order:
-			// shape_top / bg_img / video / overlay / svg_bg / [__inner] content [/__inner] / svg_fg / shape_bottom
+			// shape_top / bg_img / video / overlay / svg_bg / [page trail] / [__inner] content [/__inner] / svg_fg / shape_bottom
 			//
 			// $bg_img_html sits IMMEDIATELY BEFORE $video_html (Phase 2 LCP fast
 			// path, above) so today's z-order is preserved: a background video was
@@ -3510,7 +3521,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 				$video_html,
 				$overlay_html,
 				$svg_bg_html,
-				$inner_open . $inner_html . $inner_close . $sgs_scroll_nav_html . $opt_after_band_html,
+				$page_trail_html . $inner_open . $inner_html . $inner_close . $sgs_scroll_nav_html . $opt_after_band_html,
 				$svg_fg_html,
 				$shape_bottom_html
 			);

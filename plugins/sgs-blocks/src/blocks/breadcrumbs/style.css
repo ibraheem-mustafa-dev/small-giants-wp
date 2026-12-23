@@ -51,6 +51,46 @@
 	user-select: none;
 }
 
+/* The page's own trail (SGS > Breadcrumbs), drawn at the top of the first section, above the section's background layers.
+ * It shares the content band's class for its width and side padding; everything else the band is given (its layout, height,
+ * bottom padding) belongs to the content below it, and the space above belongs to the trail. */
+.sgs-page-trail {
+	position: relative;
+	z-index: 1;
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+}
+
+.sgs-has-page-trail.sgs-has-page-trail > .sgs-page-trail.sgs-page-trail {
+	display: block;
+	flex: none;
+	height: auto;
+	min-height: 0;
+	padding-block-end: 0;
+}
+
+.sgs-has-page-trail.sgs-has-page-trail > .sgs-page-trail + .sgs-container__inner {
+	padding-block-start: 0;
+}
+
+/* A section taller than its content: the trail stays at the top and the content keeps its place in the rest. */
+.sgs-has-page-trail:is(.sgs-container--has-min-height, .sgs-hero--standard) {
+	justify-content: flex-start;
+}
+
+.sgs-has-page-trail.sgs-container--has-min-height > .sgs-page-trail + .sgs-container__inner {
+	flex: none;
+	margin-block: auto;
+}
+
+/* Above a first block that is no section: the page's own width and side gutters. */
+.sgs-page-trail--above {
+	max-width: var(--wp--style--global--wide-size, none);
+	margin-inline: auto;
+	padding-inline: var(--wp--style--root--padding-left, 24px) var(--wp--style--root--padding-right, 24px);
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.sgs-breadcrumbs__item a {
 		transition: none;

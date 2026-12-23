@@ -58,6 +58,14 @@ defined( 'ABSPATH' ) || exit;
 // other block's render.php has had a chance to load it. Requiring the
 // defining file directly, here, removes the load-order dependency.
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-responsive.php';
+
+// The site's and the page's breadcrumb choices (SGS > Breadcrumbs, the page's Breadcrumbs panel): hidden, or layers and words changed.
+require_once dirname( __DIR__, 3 ) . '/includes/class-page-breadcrumbs.php';
+$attributes = \SGS\Blocks\Page_Breadcrumbs::settle( $attributes );
+if ( null === $attributes ) {
+	return;
+}
+
 $sgs_tor_padding_tiers  = sgs_responsive_normalise_object( $attributes['padding'] ?? null, true );
 $sgs_tor_margin_tiers   = sgs_responsive_normalise_object( $attributes['margin'] ?? null, true );
 $sgs_tor_padding_desktop = is_array( $sgs_tor_padding_tiers['desktop'] ) ? $sgs_tor_padding_tiers['desktop'] : array();
@@ -364,6 +372,9 @@ if ( $mobile_box_decls ) {
 // ---------------------------------------------------------------------------
 
 $root_classes = array( 'sgs-breadcrumbs', $uid );
+if ( ! empty( $attributes['pageClassName'] ) ) {
+	$root_classes[] = $attributes['pageClassName'];
+}
 
 // Preset colour slugs — the `color` support is skip-serialised, so re-add the
 // standard has-* classes manually (they set the colour from the theme palette).
@@ -429,7 +440,7 @@ if ( is_singular() ) {
 		}
 
 		// The site's posts page leads a single post's trail when no middle crumb stands in for it.
-		if ( 'post' === $post->post_type && '' === $middle_crumb_label ) {
+		if ( 'post' === $post->post_type && '' === $middle_crumb_label && empty( $attributes['hidePostsPageCrumb'] ) ) {
 			$posts_page_for_post = (int) get_option( 'page_for_posts' );
 			if ( $posts_page_for_post > 0 && 'publish' === get_post_status( $posts_page_for_post ) ) {
 				$crumbs[] = array(
@@ -452,7 +463,7 @@ if ( is_singular() ) {
 		}
 
 		// Page ancestors.
-		if ( $post->post_parent && '' === $middle_crumb_label ) {
+		if ( $post->post_parent && '' === $middle_crumb_label && empty( $attributes['hideParentCrumbs'] ) ) {
 			$ancestors = array_reverse( get_post_ancestors( $post->ID ) );
 			foreach ( $ancestors as $ancestor_id ) {
 				$crumbs[] = array(
@@ -518,6 +529,9 @@ if ( is_singular() ) {
 			'url'   => '',
 		);
 	}
+} elseif ( ! empty( $attributes['hideListPageCrumb'] ) && ( is_archive() || is_search() ) ) {
+	// The site leaves out the page being viewed: a list page's trail ends at the crumb before it.
+	$last_is_current = false;
 } elseif ( is_archive() ) {
 	add_filter( 'get_the_archive_title_prefix', '__return_empty_string' );
 	$archive_label = get_the_archive_title();

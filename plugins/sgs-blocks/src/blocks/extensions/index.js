@@ -38,6 +38,8 @@
  *   item" on) — see nav-current-item-panel.js.
  * - Post review panel: adds a Document sidebar "Expert review" panel (reviewer name, role, date) on
  *   posts, read by the blog's structured data — see post-review-panel.js.
+ * - Page breadcrumbs panel: adds a Document sidebar "Breadcrumbs" panel (hide the trail or its layers, section,
+ *   page name, colour) on every type with the `_sgs_breadcrumbs` meta — see page-breadcrumbs-panel.js.
  * - Product Collection "same term" extension: adds a `sgsSameTermAs`
  *   taxonomy-picker panel to WooCommerce's `woocommerce/product-collection`
  *   block only — see product-collection-same-term.js. The frontend query
@@ -67,6 +69,7 @@ import './cpt-default-panel';
 import './mega-section-page-panel';
 import './nav-current-item-panel';
 import './post-review-panel';
+import './page-breadcrumbs-panel';
 import './product-collection-same-term';
 import './product-filter-chips-gap';
 import './product-filter-look';

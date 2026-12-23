@@ -58,6 +58,7 @@
  *   --attachment-meta-file m.json attachment ID => {width, height} (the harness has no media library metadata)
  *   --render-children             render_block() renders sgs/* children through their real render.php
  *   --first-section               the block sits in the page's first top-level section (first-section-stub.php)
+ *   --page-trail                  the block is the page's first section and shows its breadcrumb trail (SGS\Blocks\Page_Breadcrumbs)
  *   --armed                       the page's motion renderer is armed and the block sits below the fold
  *   --queried-file q.json         the request's queried post ({"id": N, "post_type": "..."}): is_singular() and
  *                                 get_queried_object_id() answer as on that post's own page
@@ -720,6 +721,12 @@ if ( isset( $GLOBALS['sgs_qa_wp_fidelity'] ) ) {
 	// request a bound field's per-variation values. register() is not called, so no hook is added.
 	require_once $sgs_blocks_dir . '/includes/wishlist/class-wishlist-cards-rest.php';
 	require_once $sgs_blocks_dir . '/includes/class-product-field-variations.php';
+}
+
+// --page-trail: the mark Page_Breadcrumbs::find_section() puts on the page's first section.
+if ( isset( $args['page-trail'] ) ) {
+	require_once $sgs_blocks_dir . '/includes/class-page-breadcrumbs.php';
+	$block->parsed_block[ \SGS\Blocks\Page_Breadcrumbs::MARK ] = 'inside';
 }
 
 // --wp-fidelity: the block as WP_Block holds it (its saved attributes, children and content), and the block

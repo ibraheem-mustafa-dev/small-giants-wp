@@ -355,6 +355,12 @@ Product_Page_Schema::register();
 require_once SGS_BLOCKS_PATH . 'includes/class-shop-settings-admin.php';
 Shop_Settings_Admin::register();
 
+// SGS > Breadcrumbs: the site-wide breadcrumb trail, its settings screen and each page's own choices.
+require_once SGS_BLOCKS_PATH . 'includes/class-page-breadcrumbs.php';
+require_once SGS_BLOCKS_PATH . 'includes/class-page-breadcrumbs-admin.php';
+Page_Breadcrumbs::register();
+Page_Breadcrumbs_Admin::register();
+
 // Settings > SGS shop policies: the return policy, the WooCommerce shipping opt-in and the delivery time the product structured data publishes.
 require_once SGS_BLOCKS_PATH . 'includes/class-shop-policy-settings.php';
 Shop_Policy_Settings::register();

@@ -1245,6 +1245,27 @@ if ( ! function_exists( 'plugins_url' ) ) {
 	}
 }
 
+if ( ! function_exists( 'is_feed' ) ) {
+	function is_feed(): bool {
+		return false;
+	}
+}
+
+if ( ! function_exists( 'get_stylesheet' ) ) {
+	function get_stylesheet(): string {
+		return 'sgs-theme';
+	}
+}
+
+if ( ! function_exists( 'get_block_template' ) ) {
+	function get_block_template( string $id, string $type = 'wp_template' ) {
+		// No theme in the harness: SGS_QA_TEMPLATE_PARTS, a JSON object of part slug => markup, names the parts it has.
+		$parts = json_decode( (string) getenv( 'SGS_QA_TEMPLATE_PARTS' ), true );
+		$slug  = substr( (string) strrchr( $id, '/' ), 1 );
+		return 'wp_template_part' === $type && isset( $parts[ $slug ] ) ? (object) array( 'content' => (string) $parts[ $slug ] ) : null;
+	}
+}
+
 if ( ! function_exists( 'is_404' ) ) {
 	function is_404(): bool {
 		// Same "no current WP_Query" reasoning as is_singular()/is_archive()/is_search().

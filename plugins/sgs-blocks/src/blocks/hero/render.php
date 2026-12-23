@@ -325,8 +325,20 @@ if ( $hover_decls ) {
 // NO-INLINE: this block emits zero inline style property declarations.
 // Contract + mechanism: Spec 32. Enforced by scripts/audit-inline-styling.js --check.
 // display:grid is deferred to the scoped .uid rule (was previously pushed inline via $styles).
+require_once dirname( __DIR__, 3 ) . '/includes/class-page-breadcrumbs.php';
+$sgs_hero_trail    = '';
+$sgs_hero_grid_sel = '.' . $uid;
 if ( $is_split ) {
-	$responsive_css .= '.' . $uid . '{display:grid}';
+	// The page's breadcrumb trail, when this hero is the page's first section (SGS\Blocks\Page_Breadcrumbs): it stands above
+	// the columns, so the columns take a box of their own, which fills what the trail leaves of the hero's height. Without
+	// a trail the hero itself is the grid.
+	$sgs_hero_trail = \SGS\Blocks\Page_Breadcrumbs::trail_for( $block );
+	if ( '' !== $sgs_hero_trail ) {
+		$sgs_hero_grid_sel = '.' . $uid . '>.sgs-hero__columns';
+		$responsive_css   .= '.' . $uid . '{display:flex;flex-direction:column;align-items:stretch}';
+		$responsive_css   .= $sgs_hero_grid_sel . '{flex:1 0 auto;min-width:0}';
+	}
+	$responsive_css .= $sgs_hero_grid_sel . '{display:grid}';
 
 	// ── Grid-track alignment + row controls (justifyItems/alignContent/
 	// gridAutoRows/gridTemplateRows) — mirrors SGS_Container_Wrapper's own
@@ -334,24 +346,24 @@ if ( $is_split ) {
 	// the browser's own grid initial values, so an untouched split hero stays
 	// byte-identical). See the attribute-read block above for the rationale.
 	if ( 'stretch' !== $justify_items ) {
-		$responsive_css .= '.' . $uid . '{justify-items:' . esc_attr( $justify_items ) . '}';
+		$responsive_css .= $sgs_hero_grid_sel . '{justify-items:' . esc_attr( $justify_items ) . '}';
 	}
 	if ( 'stretch' !== $align_content ) {
-		$responsive_css .= '.' . $uid . '{align-content:' . esc_attr( $align_content ) . '}';
+		$responsive_css .= $sgs_hero_grid_sel . '{align-content:' . esc_attr( $align_content ) . '}';
 	}
-	$responsive_css .= sgs_emit_keyword_tier_overrides( '.' . $uid, 'justify-items', $justify_items_tiers );
-	$responsive_css .= sgs_emit_keyword_tier_overrides( '.' . $uid, 'align-content', $align_content_tiers );
+	$responsive_css .= sgs_emit_keyword_tier_overrides( $sgs_hero_grid_sel, 'justify-items', $justify_items_tiers );
+	$responsive_css .= sgs_emit_keyword_tier_overrides( $sgs_hero_grid_sel, 'align-content', $align_content_tiers );
 	if ( '' !== trim( (string) $grid_auto_rows ) ) {
-		$responsive_css .= '.' . $uid . '{grid-auto-rows:' . esc_attr( sgs_sanitize_grid_template( $grid_auto_rows ) ) . '}';
+		$responsive_css .= $sgs_hero_grid_sel . '{grid-auto-rows:' . esc_attr( sgs_sanitize_grid_template( $grid_auto_rows ) ) . '}';
 	}
 	if ( '' !== trim( (string) $grid_row_template ) ) {
-		$responsive_css .= '.' . $uid . '{grid-template-rows:' . esc_attr( sgs_sanitize_grid_template( $grid_row_template ) ) . '}';
+		$responsive_css .= $sgs_hero_grid_sel . '{grid-template-rows:' . esc_attr( sgs_sanitize_grid_template( $grid_row_template ) ) . '}';
 	}
 	if ( '' !== trim( (string) $grid_row_template_tablet ) ) {
-		$responsive_css .= SGS_Breakpoints::media( 'tablet' ) . '{.' . $uid . '{grid-template-rows:' . esc_attr( sgs_sanitize_grid_template( $grid_row_template_tablet ) ) . '}}';
+		$responsive_css .= SGS_Breakpoints::media( 'tablet' ) . '{' . $sgs_hero_grid_sel . '{grid-template-rows:' . esc_attr( sgs_sanitize_grid_template( $grid_row_template_tablet ) ) . '}}';
 	}
 	if ( '' !== trim( (string) $grid_row_template_mobile ) ) {
-		$responsive_css .= SGS_Breakpoints::media( 'mobile' ) . '{.' . $uid . '{grid-template-rows:' . esc_attr( sgs_sanitize_grid_template( $grid_row_template_mobile ) ) . '}}';
+		$responsive_css .= SGS_Breakpoints::media( 'mobile' ) . '{' . $sgs_hero_grid_sel . '{grid-template-rows:' . esc_attr( sgs_sanitize_grid_template( $grid_row_template_mobile ) ) . '}}';
 	}
 
 	// ── Content-band cap (grid-aware) ──
@@ -437,9 +449,18 @@ $vertical_align_map   = array(
 	'bottom' => 'flex-end',
 );
 $vertical_align_value = $vertical_align_map[ $vertical_alignment ] ?? 'center';
-$responsive_css      .= '.' . $uid . '{'
+$responsive_css      .= $sgs_hero_grid_sel . '{'
 	. ( $is_split ? 'align-items:' : 'justify-content:' )
 	. $vertical_align_value . '}';
+
+// With the page's breadcrumb trail at the top, a standard hero keeps its content where Vertical alignment puts it in the space below.
+if ( ! $is_split && \SGS\Blocks\Page_Breadcrumbs::shows_trail( $block ) ) {
+	$responsive_css .= '.' . $uid . '>.sgs-page-trail+.sgs-container__inner{margin-block:' . array(
+		'flex-start' => '0 auto',
+		'center'     => 'auto',
+		'flex-end'   => 'auto 0',
+	)[ $vertical_align_value ] . '}';
+}
 
 if ( ! empty( $min_height ) ) {
 	$responsive_css .= '.' . $uid . '{min-height:' . esc_attr( $min_height ) . '}';
@@ -459,7 +480,7 @@ if ( $is_split ) {
 	// and the commas that separate their arguments. Anything else is refused.
 	$sgs_hero_tracks = '/^[\d.\s%a-zA-Z()+\-*\/,]+$/';
 	$safe_ratio      = preg_match( $sgs_hero_tracks, $split_col_ratio ) ? $split_col_ratio : '1fr 1fr';
-	$responsive_css .= '.' . $uid . '{grid-template-columns:' . $safe_ratio . '}';
+	$responsive_css .= $sgs_hero_grid_sel . '{grid-template-columns:' . $safe_ratio . '}';
 
 	// Base gap — reads the SHARED `gap` attr (de-duped from splitGap, 2026-07-06).
 	// The split 2-col grid gap IS the container gap; the bespoke splitGap* attrs +
@@ -472,14 +493,14 @@ if ( $is_split ) {
 	$hero_gap_obj = sgs_responsive_normalise_object( $attributes['gap'] ?? null );
 	$hero_gap     = sgs_container_gap_value( $hero_gap_obj['desktop'] ?? '' );
 	if ( '' !== $hero_gap ) {
-		$responsive_css .= '.' . $uid . '{gap:' . $hero_gap . '}';
+		$responsive_css .= $sgs_hero_grid_sel . '{gap:' . $hero_gap . '}';
 	}
 
 	// Tablet grid-template-columns override.
 	if ( $split_col_ratio_tablet ) {
 		$safe_ratio_tab = preg_match( $sgs_hero_tracks, $split_col_ratio_tablet ) ? $split_col_ratio_tablet : '';
 		if ( $safe_ratio_tab ) {
-			$responsive_css .= SGS_Breakpoints::media( 'tablet' ) . '{.' . $uid . '{grid-template-columns:' . $safe_ratio_tab . '}}';
+			$responsive_css .= SGS_Breakpoints::media( 'tablet' ) . '{' . $sgs_hero_grid_sel . '{grid-template-columns:' . $safe_ratio_tab . '}}';
 		}
 	}
 	// Mobile grid-template-columns override. When splitColumnRatioMobile is
@@ -492,17 +513,17 @@ if ( $is_split ) {
 	}
 	$safe_ratio_mob = preg_match( $sgs_hero_tracks, $ratio_mob ) ? $ratio_mob : '';
 	if ( $safe_ratio_mob ) {
-		$responsive_css .= SGS_Breakpoints::media( 'mobile' ) . '{.' . $uid . '{grid-template-columns:' . $safe_ratio_mob . '}}';
+		$responsive_css .= SGS_Breakpoints::media( 'mobile' ) . '{' . $sgs_hero_grid_sel . '{grid-template-columns:' . $safe_ratio_mob . '}}';
 	}
 	// Tablet gap override — shared gapTablet.
 	$hero_gap_tablet = sgs_container_gap_value( $hero_gap_obj['tablet'] ?? '' );
 	if ( '' !== $hero_gap_tablet ) {
-		$responsive_css .= SGS_Breakpoints::media( 'tablet' ) . '{.' . $uid . '{gap:' . $hero_gap_tablet . '}}';
+		$responsive_css .= SGS_Breakpoints::media( 'tablet' ) . '{' . $sgs_hero_grid_sel . '{gap:' . $hero_gap_tablet . '}}';
 	}
 	// Mobile gap override — shared gapMobile.
 	$hero_gap_mobile = sgs_container_gap_value( $hero_gap_obj['mobile'] ?? '' );
 	if ( '' !== $hero_gap_mobile ) {
-		$responsive_css .= SGS_Breakpoints::media( 'mobile' ) . '{.' . $uid . '{gap:' . $hero_gap_mobile . '}}';
+		$responsive_css .= SGS_Breakpoints::media( 'mobile' ) . '{' . $sgs_hero_grid_sel . '{gap:' . $hero_gap_mobile . '}}';
 	}
 	// Desktop/base column order. Blank ('') = natural DOM order (content is
 	// first in markup, so it lands in the first/left grid track). 'media-first'
@@ -830,10 +851,18 @@ if ( $responsive_css ) {
 // wrapper does not print it twice. In split mode wrap_inner is false so a stray contentWidth can never inject an __inner
 // div that would sit between the section grid and its __content/__media grid items.
 $hero_inner_html = $content_html . $media_html;
+if ( '' !== $sgs_hero_trail ) {
+	$hero_inner_html = '<div class="sgs-page-trail">' . $sgs_hero_trail . '</div><div class="sgs-hero__columns">' . $hero_inner_html . '</div>';
+	$classes[]       = 'sgs-has-page-trail';
+}
 
 // minHeight is a tier object: nulling the one attribute nulls all three tiers.
 $hero_helper_attrs              = $attributes;
 $hero_helper_attrs['minHeight'] = null;
+// The columns' gap belongs to their own box: on the hero it would also part the trail from them.
+if ( '' !== $sgs_hero_trail ) {
+	$hero_helper_attrs['gap'] = null;
+}
 // A split hero's content band printed its side padding with the band above: the wrapper prints only the other sides.
 if ( ! empty( $sgs_hero_band_sides ) && is_array( $attributes['padding'] ?? null ) ) {
 	$hero_helper_attrs['padding'] = array_map(
