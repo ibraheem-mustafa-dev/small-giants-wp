@@ -179,10 +179,21 @@ def say_state(repo: Path, log) -> None:
         log(f"[background check] {head} is not checked: a deploy of it runs the build and gate:full")
 
 
+def _worker_alive() -> bool:
+    """Whether a worker holds the queue: running.json outlives a worker the machine ended."""
+    try:
+        with deploy_cache.package_lock(lambda message: None, state_dir() / "worker.lock", -1):
+            return False
+    except TimeoutError:
+        return True
+    except OSError:
+        return False
+
+
 def status() -> int:
     state = state_dir()
     for name in ("running", "wanted"):
-        data = _read(state / f"{name}.json")
+        data = _read(state / f"{name}.json") if name == "wanted" or _worker_alive() else None
         print(f"{name}: " + (json.dumps(data) if data else "nothing"))
     print(failure_text() or "no failure on record")
     print(f"logs: {state / 'logs'}")
