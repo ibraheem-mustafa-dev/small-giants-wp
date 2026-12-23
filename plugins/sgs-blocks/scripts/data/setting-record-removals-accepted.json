@@ -345,5 +345,2188 @@
       "state": null,
       "why": "22 December 2026: the subtitle or quote fades by its colour (color-mix with the text colour), not by opacity, so a colour set by the operator shows at full strength (8ef470730). `variant` still switches the same look on; opacity is no longer one of the properties it paints."
     }
+  ],
+  "sgs/brand-strip": [
+    {
+      "setting": "shadowLiftOnHover",
+      "part": "sgs-brand-strip__item",
+      "props": [
+        "box-shadow"
+      ],
+      "state": "focus",
+      "why": "Never painted: the theme focus ring (assets/css/focus.css, box-shadow on :focus-visible) outranks the lift shadow on keyboard focus. The hover shadow is still placed."
+    }
+  ],
+  "sgs/site-header": [
+    {
+      "setting": "sgsConditionDays",
+      "part": "ROOT",
+      "props": [
+        "animation-name"
+      ],
+      "state": null,
+      "why": "Date artefact: sgsConditionDays shows or hides the header by weekday; on a day it shows, the only difference is the per-instance hash inside the animation name."
+    }
+  ],
+  "sgs/cart": [
+    {
+      "setting": "pillCountStyle",
+      "part": "sgs-cart__badge",
+      "props": [
+        "align-items"
+      ],
+      "state": null,
+      "why": "b9e678128 centres every visible badge in the block stylesheet, so this setting no longer changes the alignment: the winning rule differs, the value `center` does not."
+    },
+    {
+      "setting": "pillCountStyle",
+      "part": "sgs-cart__badge",
+      "props": [
+        "justify-content"
+      ],
+      "state": null,
+      "why": "b9e678128 centres every visible badge in the block stylesheet, so this setting no longer changes the alignment: the winning rule differs, the value `center` does not."
+    },
+    {
+      "setting": "triggerStyle",
+      "part": "sgs-cart__badge",
+      "props": [
+        "align-items"
+      ],
+      "state": null,
+      "why": "b9e678128 centres every visible badge in the block stylesheet, so this setting no longer changes the alignment: the winning rule differs, the value `center` does not."
+    },
+    {
+      "setting": "triggerStyle",
+      "part": "sgs-cart__badge",
+      "props": [
+        "justify-content"
+      ],
+      "state": null,
+      "why": "b9e678128 centres every visible badge in the block stylesheet, so this setting no longer changes the alignment: the winning rule differs, the value `center` does not."
+    },
+    {
+      "setting": "triggerStyleMobile",
+      "part": "sgs-cart__badge",
+      "props": [
+        "align-items"
+      ],
+      "state": null,
+      "why": "b9e678128 centres every visible badge in the block stylesheet, so this setting no longer changes the alignment: the winning rule differs, the value `center` does not."
+    },
+    {
+      "setting": "triggerStyleMobile",
+      "part": "sgs-cart__badge",
+      "props": [
+        "justify-content"
+      ],
+      "state": null,
+      "why": "b9e678128 centres every visible badge in the block stylesheet, so this setting no longer changes the alignment: the winning rule differs, the value `center` does not."
+    },
+    {
+      "setting": "triggerStyleTablet",
+      "part": "sgs-cart__badge",
+      "props": [
+        "align-items"
+      ],
+      "state": null,
+      "why": "b9e678128 centres every visible badge in the block stylesheet, so this setting no longer changes the alignment: the winning rule differs, the value `center` does not."
+    },
+    {
+      "setting": "triggerStyleTablet",
+      "part": "sgs-cart__badge",
+      "props": [
+        "justify-content"
+      ],
+      "state": null,
+      "why": "b9e678128 centres every visible badge in the block stylesheet, so this setting no longer changes the alignment: the winning rule differs, the value `center` does not."
+    }
+  ],
+  "sgs/nav-drawer-menu": [
+    {
+      "setting": "featuredBg",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "background-color"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredBg",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredBg",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "color"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredBgGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "background-image"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredBgGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredBgHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "background-color"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredBgHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "background-color"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredBgHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "color"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredBgHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "color"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredBgHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredBgHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "background-image"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "background-image"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredColour",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "color"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredColourGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "background-clip"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredColourGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "background-image"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredColourGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "color"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredColourHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "color"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredColourHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "color"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredColourHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredColourHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredFontWeight",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "font-weight"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredFontWeightHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "font-weight"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredFontWeightHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "font-weight"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredItemIds",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "color"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredItemIds",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "font-weight"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredRadiusHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-radius"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredRadiusHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-radius"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredRadiusHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredRadiusHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBg",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBg",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "isolation"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBg",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "position"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBg",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "background-color"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBg",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBg",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "content"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBg",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "inset"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBg",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "pointer-events"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBg",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "position"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBg",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "z-index"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBg",
+      "part": "sgs-nav-drawer-menu__subtoggle",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBg",
+      "part": "sgs-nav-drawer-menu__subtoggle",
+      "props": [
+        "isolation"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBg",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "background-color"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBg",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBg",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "content"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBg",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "inset"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBg",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "pointer-events"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBg",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "position"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBg",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "z-index"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgCurrent",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgCurrent",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "isolation"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgCurrent",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "position"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgCurrent",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "background-color"
+      ],
+      "state": "current",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgCurrent",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgCurrent",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "content"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgCurrent",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "inset"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgCurrent",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "pointer-events"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgCurrent",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "position"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgCurrent",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "z-index"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgCurrent",
+      "part": "sgs-nav-drawer-menu__subtoggle",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgCurrent",
+      "part": "sgs-nav-drawer-menu__subtoggle",
+      "props": [
+        "isolation"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgCurrent",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "background-color"
+      ],
+      "state": "current",
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgCurrent",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgCurrent",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "content"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgCurrent",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "inset"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgCurrent",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "pointer-events"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgCurrent",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "position"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgCurrent",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "z-index"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgCurrentGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgCurrentGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "isolation"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgCurrentGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "position"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgCurrentGradient",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "background-image"
+      ],
+      "state": "current",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgCurrentGradient",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgCurrentGradient",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "content"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgCurrentGradient",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "inset"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgCurrentGradient",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "pointer-events"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgCurrentGradient",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "position"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgCurrentGradient",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "z-index"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgCurrentGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgCurrentGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle",
+      "props": [
+        "isolation"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgCurrentGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "background-image"
+      ],
+      "state": "current",
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgCurrentGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgCurrentGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "content"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgCurrentGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "inset"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgCurrentGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "pointer-events"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgCurrentGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "position"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgCurrentGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "z-index"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "isolation"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "position"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgGradient",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "background-image"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgGradient",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgGradient",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "content"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgGradient",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "inset"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgGradient",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "pointer-events"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgGradient",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "position"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgGradient",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "z-index"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle",
+      "props": [
+        "isolation"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "background-image"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "content"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "inset"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "pointer-events"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "position"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "z-index"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "isolation"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "position"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgHover",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "background-color"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgHover",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "background-color"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgHover",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "background-color"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgHover",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgHover",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "content"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgHover",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "inset"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgHover",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "pointer-events"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgHover",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "position"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgHover",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "z-index"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgHover",
+      "part": "sgs-nav-drawer-menu__subtoggle",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgHover",
+      "part": "sgs-nav-drawer-menu__subtoggle",
+      "props": [
+        "isolation"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgHover",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "background-color"
+      ],
+      "state": "hover",
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgHover",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "background-color"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgHover",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgHover",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "content"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgHover",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "inset"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgHover",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "pointer-events"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgHover",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "position"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgHover",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "z-index"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "isolation"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "position"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "background-image"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "background-image"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "background-image"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "content"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "inset"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "pointer-events"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "position"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__link::before",
+      "props": [
+        "z-index"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle",
+      "props": [
+        "isolation"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "background-image"
+      ],
+      "state": "hover",
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "background-image"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "border-radius"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "content"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "inset"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "pointer-events"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "position"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__subtoggle::after",
+      "props": [
+        "z-index"
+      ],
+      "state": null,
+      "why": "The drawer prints no `__subtoggle` element, so these selectors never matched anything; de678e9f4 stopped printing them."
+    },
+    {
+      "setting": "itemBgHoverTreatment",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "font-weight"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBgHoverTreatment",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "font-weight"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBorderColour",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-color"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBorderColourCurrent",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-color"
+      ],
+      "state": "current",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBorderColourHover",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "border-color"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBorderColourHover",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "border-color"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBorderColourHover",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "border-color"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBorderColourHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-color"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBorderColourHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-color"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBorderColourHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-color"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBorderHoverTreatment",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "border-color"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBorderHoverTreatment",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "border-color"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBorderHoverTreatment",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "border-color"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBorderHoverTreatment",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-color"
+      ],
+      "state": "current",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBorderHoverTreatment",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-color"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBorderHoverTreatment",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-color"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBorderHoverTreatment",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-color"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBorderStyle",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-style"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBorderStyle",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-width"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBorderWidth",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-style"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemBorderWidth",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-width"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColour",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "color"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColour",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "color"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourCurrent",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "color"
+      ],
+      "state": "current",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourGradient",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "background-clip"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourGradient",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "background-image"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourGradient",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "color"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "background-clip"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "background-image"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "color"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourHover",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "color"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourHover",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "color"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourHover",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "color"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "color"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "color"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "color"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourHoverGradient",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "background-clip"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourHoverGradient",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "background-clip"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourHoverGradient",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "background-image"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourHoverGradient",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "background-image"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourHoverGradient",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "color"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourHoverGradient",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "color"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourHoverGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "background-clip"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourHoverGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "background-clip"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourHoverGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "background-image"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourHoverGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "background-image"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourHoverGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "color"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourHoverGradient",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "color"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourHoverTreatment",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "color"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourHoverTreatment",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "color"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourHoverTreatment",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "color"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourHoverTreatment",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "color"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourHoverTreatment",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "color"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemColourHoverTreatment",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "color"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemFontWeight",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "font-weight"
+      ],
+      "state": "current",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemFontWeightCurrent",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "font-weight"
+      ],
+      "state": "current",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemFontWeightHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "font-weight"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemFontWeightHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "font-weight"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemHoverScope",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-color"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemHoverScope",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-color"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemHoverScope",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "color"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemHoverScope",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "color"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemOpacity",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "opacity"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemOpacity",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "opacity"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemOpacityHover",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "opacity"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemOpacityHover",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "opacity"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemOpacityHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "opacity"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemOpacityHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "opacity"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemPadding",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "padding"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemTextDecorationHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "text-decoration"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemTextDecorationHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "text-decoration"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemTextTransformHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "text-transform"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "itemTextTransformHover",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "text-transform"
+      ],
+      "state": "hover",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "sgsFocusRests",
+      "part": "sgs-nav-drawer-menu__caret svg",
+      "props": [
+        "color"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "sgsFocusRests",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "border-color"
+      ],
+      "state": "focus",
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "sweepAngle",
+      "part": "sgs-nav-drawer-menu__link::after",
+      "props": [
+        "background-image"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "sweepAngle",
+      "part": "sgs-nav-drawer-menu__link::after",
+      "props": [
+        "background-position"
+      ],
+      "state": null,
+      "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    }
   ]
 }
