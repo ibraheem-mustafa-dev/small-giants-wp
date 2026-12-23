@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/ledger-page.mjs",
+		"find": "'draft' === options.side && await serveInternet( ctx );",
+		"replace": "",
+		"why": "the ledger's draft reads fetch the runtime from the internet"
+	},
+	{
+		"file": "lib/ledger-motion.mjs",
+		"find": "'draft' === side && await serveInternet( ctx );",
+		"replace": "",
+		"why": "the ledger's entrance reads of a draft fetch the runtime from the internet"
+	}
+]

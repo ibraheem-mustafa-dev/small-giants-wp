@@ -11,6 +11,7 @@
 // Anything that could open it and is not seen at rest leaves every width applicable: a control inside a closed surface or on another page, the
 // component's own start or update, another component writing this one's state, a logic that does not parse.
 import fs from 'node:fs';
+import { serveInternet } from './draft-internet.mjs';
 import { parseExpression } from '@babel/parser';
 import { classMethod, loadDraft } from './intake-ast.mjs';
 import { loadDraft as loadDraftPage } from './draft-boot.mjs';
@@ -47,6 +48,7 @@ export async function notOfferedBeyondFill( browser, { url, opener, root, folder
 	const all = [ ...new Set( [ ...asked, ...widths ] ) ].sort( ( a, b ) => a - b );
 	const page = await browser.newPage( { viewport: { width: all.at( -1 ), height: 900 } } );
 	try {
+		await serveInternet( page.context() );
 		await loadDraftPage( page, () => page.goto( url ), { what: 'opener widths' } );
 		await quietAfter( page, 5000, { quiet: 500 } );
 		const controls = {};

@@ -9,6 +9,7 @@ import { applyStateRoute } from './state-route.mjs';
 import { primeLive } from '../../parity/lib/prime.mjs';
 import { loadDraft } from './draft-boot.mjs';
 import { settleAnimations, quietAfter } from '../../parity/lib/devtools.mjs';
+import { serveInternet } from './draft-internet.mjs';
 import { mockCartOn } from './ledger-cart.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { collectInPage, dimFitInPage, drawingInPage, drawnBoxes, unscrollInPage, viewPictureInPage } from './sweep-visible.mjs';
@@ -207,6 +208,8 @@ export async function readPage( browser, url, width, items, options = {} ) {
 	for ( let attempt = 1; ; attempt++ ) {
 		const out = await slot( async () => {
 			const ctx = await browser.newContext( { viewport: { width, height } } );
+			// The draft's internet files come from this computer's copy (lib/draft-internet.mjs).
+			'draft' === options.side && await serveInternet( ctx );
 			return withLimit( readOpened( ctx, url, width, items, options ), limitMs, `${ url } at ${ width }px${ label ? `, ${ label }` : '' }`, () => ctx.close() );
 		} );
 		if ( ! out.__fonts ) {

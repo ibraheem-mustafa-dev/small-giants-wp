@@ -24,6 +24,7 @@ import { beginSweep } from '../lib/sweep-files.mjs';
 import { acceptedSeen, motionLine } from '../lib/sweep-verdict.mjs';
 import * as act from '../lib/act-checks.mjs';
 import { loadDraft } from '../lib/draft-boot.mjs';
+import { serveInternet } from '../lib/draft-internet.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../../..' );
 const argv = process.argv.slice( 2 );
@@ -93,6 +94,7 @@ async function guard( page, state = { held: false, added: false } ) {
 // A fresh page of one side at one size, loaded and settled; `use` reads it.
 async function on( side, width, use, { height = 900, using = browser, before = null, state = undefined, url = urls[ side ] } = {} ) {
 	const ctx = await using.newContext( { viewport: { width, height } } );
+	'draft' === side && await serveInternet( ctx );
 	try {
 		const page = await ctx.newPage();
 		page.setDefaultTimeout( 45000 );

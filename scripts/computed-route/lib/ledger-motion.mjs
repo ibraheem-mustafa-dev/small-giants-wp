@@ -6,12 +6,14 @@ import { sampleEntrances, sampleRegion, compareEntrances, NOT_HELD } from '../..
 import { applyStateRoute } from './state-route.mjs';
 import { primeLive } from '../../parity/lib/prime.mjs';
 import { loadDraft } from './draft-boot.mjs';
+import { serveInternet } from './draft-internet.mjs';
 import { settleAfter } from '../../parity/lib/devtools.mjs';
 
 // One side's entrance read at one width: { loops, blocks, refs } (parity/lib/entrances.mjs), null when the page was lost mid-sample.
 // `overlay`: the surface exists only while its opener's state holds, so it is sampled from the moment the opener runs (`act`).
 export async function readEntrances( browser, url, width, { side, cfg, act = null, overlay = false, prime = null, height = 900 } ) {
 	const ctx = await browser.newContext( { viewport: { width, height } } );
+	'draft' === side && await serveInternet( ctx );
 	try {
 		const page = await ctx.newPage();
 		if ( prime?.length ) {
