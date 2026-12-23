@@ -24,6 +24,7 @@
 // alternative are nodes of the skeleton, each hidden on the other's widths. A condition whose width part is only part of the
 // condition (`partial`) hides only where its width part is false.
 
+import { onItemBoxes } from './menu-item-box.mjs';
 import { setAttr, refOf } from './tree.mjs';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -167,8 +168,10 @@ export function scopeKeyOf( node, fallback ) {
 
 // The three settings that hold a scoped rule on a node (Additional CSS, its scope key and its label): [ { attr, value, prop } ]
 // to write, appending to what the node holds; empty when the node already holds the rule text. Every writer of a scoped
-// rule (the width gate, the width ladder) goes through this one function.
-export function scopedCssPuts( node, { css, label, index, why } ) {
+// rule (the width gate, the width ladder) goes through this one function. A menu item's line, fill, border, padding and
+// height are written on its box (lib/menu-item-box.mjs::onItemBoxes), whichever pass composed the selector.
+export function scopedCssPuts( node, { css: composed, label, index, why } ) {
+	const css = onItemBoxes( composed );
 	const had = ( a ) => node.attributes?.[ a ] || '';
 	if ( had( 'sgsCustomCss' ).includes( css ) ) {
 		return [];

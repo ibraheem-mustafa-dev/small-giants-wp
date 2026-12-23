@@ -35,6 +35,7 @@ import {
  * @param {string}   root0.itemBorderStyle         `itemBorderStyle`  — solid | dashed | dotted | ''.
  * @param {Object}   root0.itemBorderRadius        `itemBorderRadius`.
  * @param {string}   [root0.itemBorderScope]       `itemBorderScope` — item | label. The control renders only when `showBorderScope` is true (the bar menu; the drawer menu has no such attribute).
+ * @param {string}   [root0.itemBorderOffset]      `itemBorderOffset`, offered with the label scope.
  * @param {boolean}  [root0.showBorderScope]       Whether to offer the underline-width control.
  * @param {number}   [root0.itemOpacity]           `itemOpacity` — resting opacity, 0 to 1, no default.
  * @param {number}   [root0.itemOpacityHover]      `itemOpacityHover` — hover/focus-visible opacity, 0 to 1, no default.
@@ -49,6 +50,7 @@ export default function ItemsPanel( {
 	itemBorderStyle,
 	itemBorderRadius,
 	itemBorderScope,
+	itemBorderOffset,
 	showBorderScope = false,
 	itemOpacity,
 	itemOpacityHover,
@@ -108,6 +110,19 @@ export default function ItemsPanel( {
 					) }
 					__nextHasNoMarginBottom
 					__next40pxDefaultSize
+				/>
+			) }
+			{ showBorderScope && 'label' === itemBorderScope && (
+				<SgsLengthControl
+					presets
+					label={ __(
+						'Underline height above the bottom',
+						'sgs-blocks'
+					) }
+					value={ itemBorderOffset ?? '' }
+					onChange={ ( val ) =>
+						setAttributes( { itemBorderOffset: val } )
+					}
 				/>
 			) }
 			<p className="components-base-control__help">

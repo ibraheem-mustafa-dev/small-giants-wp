@@ -4,14 +4,13 @@
 // border and a current-state border colour on its items paints the same mark: the item rests with a transparent bottom border of that
 // width, and the current item's border takes the bar's colour. This writes those settings (the resting width, style and colour, then the
 // current colour, and the hover colour held at the resting one) through lib/fill-prop.mjs::resolveProperty, and the scope setting (`label`) where the bar spans the item's text and not its
-// whole box. A label's line is the block's own ::after at the bottom edge of the item (a menu item's box), which no setting lifts: the
-// draft's gap below the bar is written as a scoped rule on it. Returns { writes, unmapped }; a block with no such setting leaves the mark unmapped.
+// whole box. A label's line is the block's own ::after at the bottom edge of the item (a menu item's box): the
+// draft's gap below the bar is the block's line gap setting (`*BorderOffset`). Returns { writes, unmapped }; a block with no
+// such setting leaves the mark, or its gap, unmapped.
 import { setAttr } from './tree.mjs';
 import { resolveProperty } from './fill-prop.mjs';
 import { READ_WIDTHS } from './fill-read.mjs';
 import { hoverChanges } from './fill-hover-cover.mjs';
-import { scopedCssPuts } from './fill-width-gate.mjs';
-import { menuBoxSlot } from './menu-item-box.mjs';
 
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
 const near = ( a, b ) => Math.abs( a - b ) <= 1;
@@ -33,6 +32,9 @@ export function borderScope( db, block ) {
 		.find( ( r ) => ( JSON.parse( r.enum_values || '[]' ) || [] ).includes( 'label' ) && ( JSON.parse( r.enum_values || '[]' ) || [] ).includes( 'item' ) );
 	return row?.attr_name ?? null;
 }
+
+// The block's setting that lifts its label line off the item's bottom edge (a length, named *BorderOffset).
+export const borderOffset = ( db, block ) => db.prepare( "SELECT attr_name FROM block_attributes WHERE block_slug = ? AND attr_name LIKE '%BorderOffset' AND attr_type = 'string'" ).get( block )?.attr_name ?? null;
 
 export function currentIndicatorWrites( { node, ref, rec, target, cal, db, snapshot, reads, taken = new Map() } ) {
 	const out = { writes: [], unmapped: [] };
@@ -92,13 +94,12 @@ export function currentIndicatorWrites( { node, ref, rec, target, cal, db, snaps
 		const { before, after } = setAttr( node, { attr: scope, value: 'label' } );
 		out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: target.slot, prop: 'border-bottom-color', state: undefined, attr: scope, before, after, widths: [], how: 'fill-current-indicator' } );
 	}
-	// Every item of the list, whichever one is current: the element that draws the line (a menu link's box), without its position.
-	const part = menuBoxSlot( target.slot.split( /\s*>\s*/ ).at( -1 ) ).replace( /:nth-of-type\(\d+\)/g, '' );
-	if ( label && planned.length && ind.bottom >= 1 ) {
-		for ( const x of scopedCssPuts( node, { css: `& ${ part }::after { bottom: ${ ind.bottom }px; }`, index: rec.index, why: 'current item line', label: 'Gap under the current item\'s line' } ) ) {
-			const { before, after } = setAttr( node, x );
-			out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: target.slot, prop: `(scoped css) ${ x.prop }`, attr: x.attr, before, after, widths: [], how: 'fill-current-indicator' } );
-		}
+	const offset = label && planned.length && ind.bottom >= 1 ? borderOffset( db, rec.name ) : null;
+	if ( offset && ! taken.has( offset ) ) {
+		const { before, after } = setAttr( node, { attr: offset, value: `${ ind.bottom }px` } );
+		out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: target.slot, prop: 'bottom', attr: offset, before, after, widths: [], how: 'fill-current-indicator' } );
+	} else if ( ! offset && label && planned.length && ind.bottom >= 1 ) {
+		gap( 'border-bottom-color', 'current', `the draft's bar sits ${ ind.bottom }px above the item's bottom edge, and ${ rec.name } has no setting that lifts its line` );
 	}
 	return out;
 }

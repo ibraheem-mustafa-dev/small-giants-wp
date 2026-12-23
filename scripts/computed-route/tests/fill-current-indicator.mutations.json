@@ -73,14 +73,14 @@
 	},
 	{
 		"file": "lib/fill-current-indicator.mjs",
-		"find": "if ( label && planned.length && ind.bottom >= 1 ) {",
-		"replace": "if ( false ) {",
+		"find": "const offset = label && planned.length && ind.bottom >= 1 ? borderOffset( db, rec.name ) : null;",
+		"replace": "const offset = null;",
 		"why": "the bar's gap above the edge is lost"
 	},
 	{
 		"file": "lib/fill-current-indicator.mjs",
-		"find": "if ( label && planned.length && ind.bottom >= 1 ) {",
-		"replace": "if ( ind.bottom >= 1 ) {",
-		"why": "a border across the item takes a rule for a line it does not draw"
+		"find": "const offset = label && planned.length && ind.bottom >= 1 ?",
+		"replace": "const offset = ind.bottom >= 1 ?",
+		"why": "a border across the item takes a gap for a line it does not draw"
 	}
 ]

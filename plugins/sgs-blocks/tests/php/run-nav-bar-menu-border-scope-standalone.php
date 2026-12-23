@@ -86,6 +86,15 @@ $check( $has( $sweep_label, $box . '::after{' . $band ) && $has( $sweep_label, '
 $drawer = sgs_nav_shared_item_state_css( $base, '.u', 'sgs-nav-drawer-menu' );
 $check( ! $has( $drawer, 'border-bottom-color:inherit' ) && $has( $drawer, '.u .sgs-nav-drawer-menu__box{border-width:' ), '6. drawer: the row border is the row box\'s own' );
 
+// The line gap (`itemBorderOffset`) lifts both label bands off the box's bottom edge; unset sits on it.
+$lifted_band = str_replace( 'bottom:0;', 'bottom:3px;', $band );
+$lift        = array( 'itemBorderScope' => 'label', 'itemBorderOffset' => '3px' );
+$lifted      = sgs_nav_shared_item_state_css( $base + $lift, '.u', 'sgs-nav-bar-menu' );
+$check( $has( $lifted, $box . '::after{' . $lifted_band ), '7. label with a gap: the band sits that far above the box bottom: ' . $lifted );
+$check( $has( sgs_nav_shared_item_state_css( $sweep_attrs + $lift, '.u', 'sgs-nav-bar-menu', $sweep_t ), $box . '::after{' . $lifted_band ), '7. label with a gap: the sweep band is lifted too' );
+$check( $item === sgs_nav_shared_item_state_css( $base + array( 'itemBorderScope' => 'item', 'itemBorderOffset' => '3px' ), '.u', 'sgs-nav-bar-menu' ), '7. a border across the item does not move' );
+$check( $label === sgs_nav_shared_item_state_css( $base + array( 'itemBorderScope' => 'label', 'itemBorderOffset' => '3px;}x{' ), '.u', 'sgs-nav-bar-menu' ), '7. a value that is no length is ignored' );
+
 if ( $failures ) {
 	echo "\n$failures of $checks checks FAILED.\n";
 	exit( 1 );

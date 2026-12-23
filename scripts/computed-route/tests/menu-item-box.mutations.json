@@ -22,5 +22,23 @@
 		"find": "const slot = ruleSlot( g.slot, g.prop );",
 		"replace": "const slot = g.slot;",
 		"why": "the step rule would select the link again"
+	},
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "const css = onItemBoxes( composed );",
+		"replace": "const css = composed;",
+		"why": "a scoped rule from a pass that composes the link selector would miss the box that draws the property"
+	},
+	{
+		"file": "lib/menu-item-box.mjs",
+		"find": "/background-clip\\s*:\\s*text/.test( body )",
+		"replace": "false",
+		"why": "a text gradient would move off the words"
+	},
+	{
+		"file": "lib/menu-item-box.mjs",
+		"find": "( SHARED.test( q ) ? q : `:is(${ q }, :has(> ${ q }))` )",
+		"replace": "q",
+		"why": "the current item's rule would not match a box whose link carries the current mark"
 	}
 ]

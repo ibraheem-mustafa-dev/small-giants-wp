@@ -4,7 +4,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { stepRungWrites } from '../lib/fill-step-rungs.mjs';
-import { menuBoxSlot, ruleSlot } from '../lib/menu-item-box.mjs';
+import { menuBoxSlot, onItemBoxes, ruleSlot } from '../lib/menu-item-box.mjs';
+import { scopedCssPuts } from '../lib/fill-width-gate.mjs';
 
 const bar = ( path ) => `.sgs-nav-bar-menu__bar > ${ path }`;
 const item = ( n, via = '' ) => bar( `.sgs-nav-bar-menu__item:nth-of-type(${ n }) > ${ via }.sgs-nav-bar-menu__link` );
@@ -48,4 +49,36 @@ test( 'MUST FAIL: a bare link part and a line or fill property on one item go to
 	assert.equal( menuBoxSlot( '.sgs-nav-bar-menu__link' ), '.sgs-nav-bar-menu__box' );
 	assert.equal( ruleSlot( item( 4 ), 'border-bottom-width' ), bar( '.sgs-nav-bar-menu__item:nth-of-type(4) .sgs-nav-bar-menu__box' ) );
 	assert.equal( ruleSlot( item( 4 ), 'background-color' ), bar( '.sgs-nav-bar-menu__item:nth-of-type(4) .sgs-nav-bar-menu__box' ) );
+} );
+
+const B = '.sgs-nav-bar-menu__';
+const D = '.sgs-nav-drawer-menu__';
+
+test( 'MUST FAIL: any scoped rule for what a box draws names the box, whichever pass composed it', () => {
+	// The line under an item, the padding at a between-widths band and the draft button's own positioning.
+	assert.equal( onItemBoxes( `& ${ B }link::after { bottom: 3px; }` ), `& ${ B }box::after { bottom: 3px; }` );
+	assert.equal( onItemBoxes( `@media (min-width: 1024px) { & ${ B }bar > ${ B }item > ${ B }link { padding-left: 10px; } }` ), `@media (min-width: 1024px) { & ${ B }bar > ${ B }item ${ B }box { padding-left: 10px; } }` );
+	assert.equal( onItemBoxes( `& ${ B }item > ${ B }mega > ${ B }box > ${ B }link { position: relative; color: red; }` ),
+		`& ${ B }item > ${ B }mega > ${ B }box { position: relative; } & ${ B }item > ${ B }mega > ${ B }box > ${ B }link { color: red; }` );
+	// A state the link carries is read on the box or the link inside it; a hover or a press is the box's own.
+	assert.equal( onItemBoxes( `& ${ B }link[aria-current]:hover, :where(:root) & ${ B }link.sgs-pressed { background-color: red; }` ),
+		`& ${ B }box:is([aria-current], :has(> [aria-current])):hover, :where(:root) & ${ B }box.sgs-pressed { background-color: red; }` );
+	// A drawer's plain row stays the plain row.
+	assert.equal( onItemBoxes( `& ${ D }bar > ${ D }item > ${ D }link { min-height: 48px; width: 100%; }` ), `& ${ D }bar > ${ D }item > ${ D }box { min-height: 48px; } & ${ D }bar > ${ D }item > ${ D }link { width: 100%; }` );
+	const node = { ref: 'n0', attributes: {} };
+	assert.equal( scopedCssPuts( node, { css: `& ${ B }link::after { bottom: 3px; }`, label: 'x', index: 0, why: 'x' } )[ 0 ].value, `& ${ B }box::after { bottom: 3px; }` );
+} );
+
+test( 'control: words, parts inside the link, sublinks and gradient text stay where they were written', () => {
+	for ( const css of [
+		`& ${ B }link { color: red; letter-spacing: 1px; }`,
+		`& ${ B }link > ${ B }link-text { padding-left: 4px; }`,
+		`& ${ B }link ${ B }badge::after { bottom: 1px; }`,
+		`& ${ B }sublink { padding-left: 4px; }`,
+		`& ${ B }link { background-image: linear-gradient(red, blue); background-clip: text; }`,
+		`& ${ B }link { position: absolute; }`,
+		`& { height: 100%; }`,
+	] ) {
+		assert.equal( onItemBoxes( css ), css );
+	}
 } );

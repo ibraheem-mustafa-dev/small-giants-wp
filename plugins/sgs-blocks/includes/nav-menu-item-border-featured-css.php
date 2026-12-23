@@ -88,13 +88,14 @@ if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 		 * bends the band.
 		 */
 		$label_scope = 'label' === (string) ( $attributes['itemBorderScope'] ?? 'item' );
+		$label_lift  = sgs_css_length_value( $attributes['itemBorderOffset'] ?? '' );
 		if ( $label_scope ) {
 			// A device with no bottom width of its own draws the band 0 wide: the band exists where any device draws it.
 			$label_edge = '' !== $item_bottom_edges['desktop'] ? $item_bottom_edges['desktop'] : ( array_filter( $item_bottom_edges ) ? '0' : '' );
 			if ( '' !== $label_edge && 'sweep' !== $t_border ) {
 				$css .= $box_sel . '{position:relative;}';
 				$label_style = array_map( static fn( $value ) => is_array( $value ) ? ( $value['bottom'] ?? null ) : $value, $item_border_style );
-				$css        .= $box_sel . '::after{' . sgs_nav_label_band_geometry() . 'border-bottom:' . $label_edge . ' ' . sgs_border_style_keyword( $label_style['desktop'] ) . ' currentColor;border-bottom-color:inherit;pointer-events:none;}';
+				$css        .= $box_sel . '::after{' . sgs_nav_label_band_geometry( $label_lift ) . 'border-bottom:' . $label_edge . ' ' . sgs_border_style_keyword( $label_style['desktop'] ) . ' currentColor;border-bottom-color:inherit;pointer-events:none;}';
 				foreach ( array( 'tablet', 'mobile' ) as $tier ) {
 					if ( '' !== $item_bottom_edges[ $tier ] ) {
 						$css .= sgs_emit_tier_decls( $box_sel . '::after', array( $tier => array( 'border-bottom-width:' . $item_bottom_edges[ $tier ] ) ) );
@@ -204,7 +205,7 @@ if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 				$sweep = sgs_directional_sweep_css( $sweep_angle, $sweep_normal, '' !== $sweep_hover ? $sweep_hover : $sweep_normal );
 
 				$sweep_geometry = $label_scope
-					? sgs_nav_label_band_geometry() . 'background-origin:content-box;background-clip:content-box;'
+					? sgs_nav_label_band_geometry( $label_lift ) . 'background-origin:content-box;background-clip:content-box;'
 					: 'content:"";position:absolute;inset-inline:0;bottom:calc(-1 * ' . $sweep_edge . ');';
 				$css           .= $box_sel . '::after{' . $sweep_geometry . 'height:' . $sweep_edge . ';'
 					. 'background-image:' . $sweep['gradient'] . ';'
@@ -346,10 +347,11 @@ if ( ! function_exists( 'sgs_nav_label_band_geometry' ) ) {
 	 * stylesheet or custom CSS. The mask layer is taller than any line, so a dashed or
 	 * dotted border keeps its style.
 	 *
+	 * @param string $lift How far above the box's bottom edge the band sits (a sanitised CSS length), or '' for on it.
 	 * @return string Declarations ending in a semicolon.
 	 */
-	function sgs_nav_label_band_geometry(): string {
-		return 'content:"";position:absolute;bottom:0;inset-inline:0;box-sizing:border-box;padding-inline:inherit;'
+	function sgs_nav_label_band_geometry( string $lift = '' ): string {
+		return 'content:"";position:absolute;bottom:' . ( '' !== $lift ? $lift : '0' ) . ';inset-inline:0;box-sizing:border-box;padding-inline:inherit;'
 			. '-webkit-mask:linear-gradient(#000 0 0) 0 0/100% 100px no-repeat content-box border-box;'
 			. 'mask:linear-gradient(#000 0 0) 0 0/100% 100px no-repeat content-box border-box;';
 	}

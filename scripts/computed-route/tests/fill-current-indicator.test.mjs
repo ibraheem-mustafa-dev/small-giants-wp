@@ -52,13 +52,13 @@ test( 'MUST FAIL: a 2px bar under the current item\'s text is written as a resti
 	assert.equal( r.attrs.itemBorderScope, 'label' );
 } );
 
-test( 'MUST FAIL: a label bar lifted off the item\'s edge lifts the line of every link, once; a bar on the edge or across the item writes no rule', () => {
+test( 'MUST FAIL: a label bar lifted off the item\'s edge is the block\'s line gap setting, never custom CSS; a bar on the edge or across the item writes none', () => {
 	const r = run( { indicator: bar( { bottom: 3 } ) } );
-	assert.equal( r.attrs.sgsCustomCss, '& .sgs-nav-bar-menu__box::after { bottom: 3px; }' );
-	assert.ok( r.attrs.sgsCustomCssId );
-	assert.equal( run( { indicator: bar( { bottom: 0 } ) } ).attrs.sgsCustomCss, undefined );
-	assert.equal( run( { indicator: bar( { left: 0, right: 0, bottom: 3 } ) } ).attrs.sgsCustomCss, undefined, 'a border on the whole item is no pseudo-element' );
-	assert.equal( run( { indicator: bar( { bottom: 3 } ), withWidth: false } ).attrs.sgsCustomCss, undefined, 'no line, no rule' );
+	assert.equal( r.attrs.itemBorderOffset, '3px' );
+	assert.equal( r.attrs.sgsCustomCss, undefined );
+	assert.equal( run( { indicator: bar( { bottom: 0 } ) } ).attrs.itemBorderOffset, undefined );
+	assert.equal( run( { indicator: bar( { left: 0, right: 0, bottom: 3 } ) } ).attrs.itemBorderOffset, undefined, 'a border on the whole item cannot be lifted' );
+	assert.equal( run( { indicator: bar( { bottom: 3 } ), withWidth: false } ).attrs.itemBorderOffset, undefined, 'no line, no gap' );
 } );
 
 test( 'negative control: a block with no resting border width setting leaves the bar unmapped and writes nothing of it', () => {

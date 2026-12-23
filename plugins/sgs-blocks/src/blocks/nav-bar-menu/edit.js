@@ -142,6 +142,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		itemBorderStyle,
 		itemBorderRadius,
 		itemBorderScope,
+		itemBorderOffset,
 		itemOpacity,
 		itemOpacityHover,
 		itemPaddingShiftHover,
@@ -871,6 +872,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					itemBorderStyle={ itemBorderStyle }
 					itemBorderRadius={ itemBorderRadius }
 					itemBorderScope={ itemBorderScope }
+					itemBorderOffset={ itemBorderOffset }
 					showBorderScope
 					itemOpacity={ itemOpacity }
 					itemOpacityHover={ itemOpacityHover }
