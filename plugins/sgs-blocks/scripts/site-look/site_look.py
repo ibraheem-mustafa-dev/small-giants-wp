@@ -91,7 +91,7 @@ EXTRA_INHERITED = {'font-style': 'normal', 'text-shadow': 'none'}
 
 import cascade as C  # noqa: E402
 
-SELECT_KEEP = 4096  # markups whose selections SelectMemo keeps at once (least recently used dropped first): a block's all
+SELECT_KEEP = 24  # markups whose selections SelectMemo keeps at once (least recently used dropped first)
 
 
 class SelectMemo:
