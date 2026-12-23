@@ -114,7 +114,7 @@ final class Gift_Card_Product_Type {
 				<p class="form-field">
 					<label for="sgs_gift_card_amounts"><?php \esc_html_e( 'Fixed amounts (pounds)', 'sgs-blocks' ); ?></label>
 					<input type="text" id="sgs_gift_card_amounts" name="sgs_gift_card_amounts" value="<?php echo \esc_attr( $list ); ?>" placeholder="15, 25, 40" />
-					<span class="description"><?php \esc_html_e( 'Separate amounts with commas. Each amount becomes its own choice on the product page and its own item in the Google feed.', 'sgs-blocks' ); ?></span>
+					<span class="description"><?php \esc_html_e( 'Separate amounts with commas, or with semicolons where you write pence after a comma. Each amount becomes its own choice on the product page and its own item in the Google feed.', 'sgs-blocks' ); ?></span>
 				</p>
 				<p class="form-field">
 					<label for="sgs_gift_card_default_amount"><?php \esc_html_e( 'Amount selected on page load (pounds)', 'sgs-blocks' ); ?></label>

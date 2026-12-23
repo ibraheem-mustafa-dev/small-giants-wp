@@ -4,7 +4,8 @@
  *
  * Every amount in the gift-card domain is an integer number of pence. Floats
  * never carry money: text input is parsed digit by digit into pence, so
- * 0.1 + 0.2 style drift cannot reach a balance.
+ * 0.1 + 0.2 style drift cannot reach a balance. Typed text is read with the
+ * shop's decimal and thousand marks (`sgs_typed_price_to_pence()`).
  *
  * @package SGS\Blocks\Gift_Card
  */
@@ -12,6 +13,8 @@
 namespace SGS\Blocks\Gift_Card;
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/../helpers-typed-price.php';
 
 /**
  * Pure pence arithmetic.
@@ -22,7 +25,8 @@ final class Gift_Card_Money {
 	const MAX_PENCE = 1000000;
 
 	/**
-	 * Parse a pounds string ("25", "25.5", "£25.50") into pence.
+	 * Parse a pounds string ("25", "25.5", "£25.50", "12,50") into pence, by the rules of
+	 * `sgs_typed_price_to_pence()` with the shop's marks.
 	 *
 	 * Returns null for anything that is not a positive amount with at most two
 	 * decimal places, or that exceeds {@see self::MAX_PENCE}.
@@ -42,13 +46,10 @@ final class Gift_Card_Money {
 		if ( ! \is_string( $value ) && ! \is_int( $value ) ) {
 			return null;
 		}
-		$text = \trim( \str_replace( array( '£', ',', ' ' ), '', (string) $value ) );
-		if ( 1 !== \preg_match( '/^(\d{1,7})(?:\.(\d{1,2}))?$/', $text, $m ) ) {
-			return null;
-		}
-		$pence = ( (int) $m[1] * 100 ) + (int) \str_pad( $m[2] ?? '', 2, '0' );
+		$shop  = self::shop_currency();
+		$pence = \sgs_typed_price_to_pence( (string) $value, $shop['decimal'], $shop['thousand'], $shop['symbol'] );
 
-		return ( $pence > 0 && $pence <= self::MAX_PENCE ) ? $pence : null;
+		return ( null !== $pence && $pence <= self::MAX_PENCE ) ? $pence : null;
 	}
 
 	/**

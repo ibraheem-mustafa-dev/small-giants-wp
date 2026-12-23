@@ -57,18 +57,48 @@
 	}
 
 	/**
-	 * Parse typed pounds into pence the way Gift_Card_Money::to_pence() does, or null when not a valid amount.
+	 * A mark as a regular expression reads it.
 	 *
-	 * @param {string} text Typed value.
+	 * @param {string} mark Decimal or thousand mark.
+	 * @return {string} The mark with its special meaning escaped.
+	 */
+	function literal( mark ) {
+		return mark.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' );
+	}
+
+	/**
+	 * Parse typed pounds into pence by the rules of `sgs_typed_price_to_pence()` (includes/helpers-typed-price.php),
+	 * or null when not one readable amount.
+	 *
+	 * @param {string} text     Typed value.
+	 * @param {string} decimal  The shop's decimal mark.
+	 * @param {string} thousand The shop's thousand mark, possibly empty.
+	 * @param {string} symbol   The shop's currency symbol.
 	 * @return {number|null} Pence.
 	 */
-	function parsePence( text ) {
-		var clean = String( text ).replace( /[£,\s]/g, '' );
-		var match = /^(\d{1,7})(?:\.(\d{1,2}))?$/.exec( clean );
-		if ( ! match ) {
+	function parsePence( text, decimal, thousand, symbol ) {
+		var clean = String( text ).split( symbol ).join( '' ).replace( /£/g, '' ).replace( /\s+/g, ' ' ).trim();
+		var used = '';
+		var fraction = '';
+		var tail = new RegExp( '^(.*\\d)(' + literal( decimal ) + '|\\.|,)(\\d{1,2})$' ).exec( clean );
+		if ( tail ) {
+			clean = tail[ 1 ];
+			used = tail[ 2 ];
+			fraction = tail[ 3 ];
+		}
+		if ( ! /^\d+$/.test( clean ) ) {
+			var groups = [ ' ', thousand ].concat( used ? [ '.', ',' ] : [] ).filter( function ( mark ) {
+				return mark && mark !== used;
+			} );
+			if ( ! new RegExp( '^\\d{1,3}(' + groups.map( literal ).join( '|' ) + ')\\d{3}(?:\\1\\d{3})*$' ).test( clean ) ) {
+				return null;
+			}
+			clean = clean.replace( /\D/g, '' );
+		}
+		if ( clean.length > 7 ) {
 			return null;
 		}
-		var pence = parseInt( match[ 1 ], 10 ) * 100 + parseInt( ( match[ 2 ] || '' ).padEnd( 2, '0' ), 10 );
+		var pence = parseInt( clean, 10 ) * 100 + parseInt( fraction.padEnd( 2, '0' ), 10 );
 		return pence > 0 ? pence : null;
 	}
 
@@ -95,7 +125,7 @@
 				return null;
 			}
 			if ( 'custom' === checked.value ) {
-				var typed = custom ? parsePence( custom.value ) : null;
+				var typed = custom ? parsePence( custom.value, decimal, thousand, symbol ) : null;
 				return null !== typed && typed >= min && typed <= max ? typed : null;
 			}
 			var fixed = parseInt( checked.value, 10 );

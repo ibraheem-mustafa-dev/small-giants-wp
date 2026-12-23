@@ -72,12 +72,24 @@ final class Gift_Card_Amounts {
 	/**
 	 * Parse an admin-typed list ("15, 25, 40" or "£15; £25") into sorted unique pence.
 	 *
+	 * Where the shop writes pence after a comma, a comma separates two amounts only when a space follows it or one run
+	 * holds several ("15,25,40"); "12,50" is one amount.
+	 *
 	 * @param string $input Comma, semicolon or newline separated pounds.
 	 * @return array<int,int>
 	 */
 	public static function parse_list( string $input ): array {
 		$out = array();
-		foreach ( (array) \preg_split( '/[,;\n]+/', $input ) as $part ) {
+		$comma = ',' === Gift_Card_Money::shop_currency()['decimal'];
+		$parts = (array) \preg_split( $comma ? '/[;\n]+|,(?=\s|$)/' : '/[,;\n]+/', $input );
+		if ( $comma ) {
+			$runs  = $parts;
+			$parts = array();
+			foreach ( $runs as $run ) {
+				$parts = \array_merge( $parts, \substr_count( (string) $run, ',' ) > 1 ? \explode( ',', (string) $run ) : array( $run ) );
+			}
+		}
+		foreach ( $parts as $part ) {
 			$pence = Gift_Card_Money::to_pence( (string) $part );
 			if ( null !== $pence ) {
 				$out[ $pence ] = $pence;

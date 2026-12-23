@@ -27,6 +27,7 @@ require_once __DIR__ . '/class-product-templates-envelope.php';
 require_once __DIR__ . '/class-product-templates-validators.php';
 require_once __DIR__ . '/class-product-templates-helpers.php';
 require_once __DIR__ . '/class-product-templates-apply.php';
+require_once __DIR__ . '/helpers-typed-price.php';
 
 /**
  * Handler implementations for the three mutable product-template REST routes.
@@ -196,6 +197,16 @@ final class Product_Templates_Handlers {
 		$starting_price     = \sanitize_text_field(
 			null === $starting_price_raw ? '' : (string) $starting_price_raw
 		);
+		// The price is typed with the shop's marks ("12,50"); WooCommerce stores it with a decimal point.
+		$pence = \sgs_typed_price_to_pence(
+			$starting_price,
+			\function_exists( 'wc_get_price_decimal_separator' ) ? \wc_get_price_decimal_separator() : '.',
+			\function_exists( 'wc_get_price_thousand_separator' ) ? \wc_get_price_thousand_separator() : ',',
+			\function_exists( 'get_woocommerce_currency_symbol' ) ? \html_entity_decode( \get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ) : ''
+		);
+		if ( null !== $pence ) {
+			$starting_price = \number_format( $pence / 100, 2, '.', '' );
+		}
 
 		// ── Dry-run (confirm=false): return summary, no writes ─────────────────
 		if ( ! $confirm ) {
