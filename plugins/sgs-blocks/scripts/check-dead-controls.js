@@ -520,7 +520,56 @@ function stripComments( src ) {
  *   calls either method, so cross-block prefix leakage cannot occur).
  * @return {Set<string>} Attribute names reachable through the helpers.
  */
-function mediaAtomComposedNames( corpus ) {
+// The tail every block corpus shares ('\n' + the shared includes), set by main(): a corpus is then remembered by its own
+// part alone, and the shared part's words are read once.
+let SHARED_TAIL = '';
+let sharedWords = null;
+
+const wordsOf = ( text ) => new Set( text.match( /\w+/g ) );
+
+// A check asks about one corpus many times in a row, and comparing its megabytes with the tail costs more than the answer:
+// the last split is kept.
+let lastCorpus = null;
+let lastPart = null;
+/** The corpus without the shared tail, or null when it does not end with it. */
+function ownPart( corpus ) {
+	if ( corpus !== lastCorpus ) {
+		lastCorpus = corpus;
+		lastPart = SHARED_TAIL !== '' && corpus.length > SHARED_TAIL.length && corpus.endsWith( SHARED_TAIL )
+			? corpus.slice( 0, -SHARED_TAIL.length )
+			: null;
+	}
+	return lastPart;
+}
+
+/** `fn( corpus )` once per distinct corpus; the result is shared and never changed. */
+function perCorpus( fn ) {
+	const seen = new Map();
+	return ( corpus ) => {
+		const own = ownPart( corpus );
+		const key = own === null ? corpus : '\0' + own;
+		let out = seen.get( key );
+		if ( out === undefined ) {
+			seen.set( key, ( out = fn( corpus ) ) );
+		}
+		return out;
+	};
+}
+
+/** Whether `\bname\b` matches the corpus, for a name made of word characters. */
+const ownWords = perCorpus( ( corpus ) => wordsOf( ownPart( corpus ) ?? corpus ) );
+function hasWord( corpus, name ) {
+	if ( ownWords( corpus ).has( name ) ) {
+		return true;
+	}
+	if ( ownPart( corpus ) === null ) {
+		return false;
+	}
+	sharedWords = sharedWords || wordsOf( SHARED_TAIL );
+	return sharedWords.has( name );
+}
+
+const mediaAtomComposedNames = perCorpus( ( corpus ) => {
 	const names = new Set();
 	const baseRe =
 		/(?:sgs_media_element_attr|sgs_media_element_stored_attr|mediaAttrName|mediaStoredAttrName)\s*\([^)]*?['"]([A-Z][A-Za-z0-9]*)['"]\s*\)/g;
@@ -554,13 +603,12 @@ function mediaAtomComposedNames( corpus ) {
 		}
 	}
 	return names;
-}
+} );
 
 function isConsumed( attr, corpus ) {
 	// Escape nothing needed — attr names are [A-Za-z0-9_$]. Word boundary on both
 	// sides; allow the JS/PHP token to be quoted, a property, or an array key.
-	const re = new RegExp( '\\b' + attr + '\\b' );
-	if ( re.test( corpus ) ) {
+	if ( /^\w+$/.test( attr ) ? hasWord( corpus, attr ) : new RegExp( '\\b' + attr + '\\b' ).test( corpus ) ) {
 		return true;
 	}
 	// Composed through a media-atom name helper — see above.
@@ -895,7 +943,7 @@ function secondArgLiteral( corpus, start ) {
  * @param {string} corpus PHP source (comments already stripped).
  * @return {Set<string>} Attribute names consumed via a prefixed helper call.
  */
-function collectPrefixedHelperConsumed( corpus ) {
+const collectPrefixedHelperConsumed = perCorpus( ( corpus ) => {
 	const consumed = new Set();
 	const addPrefix = ( prefix, suffixes ) => {
 		for ( const suffix of suffixes ) {
@@ -927,7 +975,7 @@ function collectPrefixedHelperConsumed( corpus ) {
 		}
 	}
 	return consumed;
-}
+} );
 
 /**
  * The literal keys of the array a helper call's prefix variable loops over: the nearest
@@ -2085,6 +2133,7 @@ function main() {
 
 	EXTENSION_ATTRS = loadExtensionAttrs();
 	const sharedCorpus = stripComments( loadSharedCorpus() );
+	SHARED_TAIL = '\n' + sharedCorpus;
 	// R3-a: resolve the facade's own locally-imported panel files (WidthPanel.js,
 	// LayoutPanel.js, etc.) via the shared resolver instead of reading only the
 	// facade file's text — the facade RE-EXPORTS those panels post-split
