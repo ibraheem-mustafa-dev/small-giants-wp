@@ -301,7 +301,7 @@ html:has(:is(input, textarea, select):focus) {
 
 /* ─── BUTTONS ─── */
 
-.wp-block-button__link {
+:where(.wp-block-button) .wp-block-button__link {
 	border-radius: var(--wp--custom--border-radius--medium);
 	font-weight: 700;
 	/* 200ms micro-interaction: cubic-bezier(0.16, 1, 0.3, 1) is an ease-out
@@ -310,25 +310,25 @@ html:has(:is(input, textarea, select):focus) {
 	            box-shadow var(--wp--custom--button-presets--primary--hover-transition, 200ms) var(--wp--custom--button-presets--primary--hover-easing, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
-.wp-block-button__link.sgs-pressed,
-:where(:root:not(.sgs-touch-input)) .wp-block-button__link:hover {
+:where(.wp-block-button) .wp-block-button__link.sgs-pressed,
+:where(:root:not(.sgs-touch-input)) :where(.wp-block-button) .wp-block-button__link:hover {
 	transform: var(--wp--custom--button-presets--primary--hover-lift, translateY(-2px));
 	box-shadow: var(--wp--preset--shadow--soft);
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.wp-block-button__link {
+	:where(.wp-block-button) .wp-block-button__link {
 		transition: none;
 	}
 
-	.wp-block-button__link.sgs-pressed,
-:where(:root:not(.sgs-touch-input)) .wp-block-button__link:hover {
+	:where(.wp-block-button) .wp-block-button__link.sgs-pressed,
+:where(:root:not(.sgs-touch-input)) :where(.wp-block-button) .wp-block-button__link:hover {
 		transform: none;
 	}
 }
 
-.wp-block-button__link:active,
-.wp-block-button__link.sgs-pressed {
+:where(.wp-block-button) .wp-block-button__link:active,
+:where(.wp-block-button) .wp-block-button__link.sgs-pressed {
 	transform: translateY(0) scale(0.97);
 }
 
@@ -466,7 +466,7 @@ header.wp-block-template-part {
 	}
 
 	/* Solid button backgrounds — no gradient overlays */
-	.wp-block-button__link,
+	:where(.wp-block-button) .wp-block-button__link,
 	.sgs-form__button,
 	.sgs-modal__trigger {
 		background-image: none !important;

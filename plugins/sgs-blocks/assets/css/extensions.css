@@ -110,7 +110,7 @@
 	}
 
 	/* Button fill animation (#122) */
-	.wp-block-button__link,
+	:where(.wp-block-button) .wp-block-button__link,
 	.sgs-cta-button {
 		position: relative;
 		overflow: hidden;
@@ -118,7 +118,7 @@
 		transition: color var(--wp--custom--duration--medium, 0.3s) var(--wp--custom--easing--ease, ease);
 	}
 
-	.wp-block-button__link::before,
+	:where(.wp-block-button) .wp-block-button__link::before,
 	.sgs-cta-button::before {
 		content: '';
 		position: absolute;
@@ -133,15 +133,15 @@
 		transition: transform var(--wp--custom--duration--medium, 0.3s) var(--wp--custom--easing--ease, ease);
 	}
 
-	.wp-block-button__link.sgs-pressed::before,
-:where(:root:not(.sgs-touch-input)) .wp-block-button__link:hover::before,
+	:where(.wp-block-button) .wp-block-button__link.sgs-pressed::before,
+:where(:root:not(.sgs-touch-input)) :where(.wp-block-button) .wp-block-button__link:hover::before,
 .sgs-cta-button.sgs-pressed::before,
 :where(:root:not(.sgs-touch-input)) .sgs-cta-button:hover::before {
 		transform: scaleX(1);
 	}
 
-	.wp-block-button__link.sgs-pressed,
-:where(:root:not(.sgs-touch-input)) .wp-block-button__link:hover,
+	:where(.wp-block-button) .wp-block-button__link.sgs-pressed,
+:where(:root:not(.sgs-touch-input)) :where(.wp-block-button) .wp-block-button__link:hover,
 .sgs-cta-button.sgs-pressed,
 :where(:root:not(.sgs-touch-input)) .sgs-cta-button:hover {
 		color: var(--wp--preset--color--background, #ffffff) !important;
@@ -149,25 +149,25 @@
 
 	/* Icon slide (#125) */
 	/* Targeting SVG icons inside buttons */
-	.wp-block-button__link svg,
+	:where(.wp-block-button) .wp-block-button__link svg,
 	.sgs-cta-button svg,
-	.wp-block-button__link i,
+	:where(.wp-block-button) .wp-block-button__link i,
 	.sgs-cta-button i,
-	.wp-block-button__link .sgs-icon,
+	:where(.wp-block-button) .wp-block-button__link .sgs-icon,
 	.sgs-cta-button .sgs-icon {
 		transition: transform var(--wp--custom--duration--medium, 0.3s) var(--wp--custom--easing--ease, ease);
 	}
 
-	.wp-block-button__link.sgs-pressed svg,
-:where(:root:not(.sgs-touch-input)) .wp-block-button__link:hover svg,
+	:where(.wp-block-button) .wp-block-button__link.sgs-pressed svg,
+:where(:root:not(.sgs-touch-input)) :where(.wp-block-button) .wp-block-button__link:hover svg,
 .sgs-cta-button.sgs-pressed svg,
 :where(:root:not(.sgs-touch-input)) .sgs-cta-button:hover svg,
-.wp-block-button__link.sgs-pressed i,
-:where(:root:not(.sgs-touch-input)) .wp-block-button__link:hover i,
+:where(.wp-block-button) .wp-block-button__link.sgs-pressed i,
+:where(:root:not(.sgs-touch-input)) :where(.wp-block-button) .wp-block-button__link:hover i,
 .sgs-cta-button.sgs-pressed i,
 :where(:root:not(.sgs-touch-input)) .sgs-cta-button:hover i,
-.wp-block-button__link.sgs-pressed .sgs-icon,
-:where(:root:not(.sgs-touch-input)) .wp-block-button__link:hover .sgs-icon,
+:where(.wp-block-button) .wp-block-button__link.sgs-pressed .sgs-icon,
+:where(:root:not(.sgs-touch-input)) :where(.wp-block-button) .wp-block-button__link:hover .sgs-icon,
 .sgs-cta-button.sgs-pressed .sgs-icon,
 :where(:root:not(.sgs-touch-input)) .sgs-cta-button:hover .sgs-icon {
 		transform: translateX(4px);

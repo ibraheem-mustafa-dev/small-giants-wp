@@ -9,6 +9,14 @@ A rule whose ground is the `primary` preset (alone, or as the fallback of a sett
 page ground on a light yellow brand colour measures 1.3:1. The accepted form keeps another colour only as the fallback:
     color: var(--wp--preset--color--primary-text, var(--wp--preset--color--text-inverse, #fff));
 
+Two more rules keep a button in the site's button preset (`settings.custom.buttonPresets`), whoever draws it:
+  - a rule for WordPress's button block names it, `:where(.wp-block-button) .wp-block-button__link`. WooCommerce puts
+    `wp-block-button__link` on its own basket and checkout buttons, so a rule for the bare class paints those too, over
+    the rules that give them the preset;
+  - a rule that gives a WordPress or WooCommerce button (`wp-block-button__link`, `wp-element-button`,
+    `wc-block-components-button`) the primary ground reads the preset first:
+    background-color: var(--wp--custom--button-presets--primary--background, var(--wp--preset--color--primary));
+
 Not judged: a tint (`color-mix`), a gradient, text in the `primary` colour itself or that inherits, and a rule that
 sets no `color`. Scans every stylesheet of the blocks, the plugin's assets/css and the theme's assets/css. Flat rules
 only (a SCSS nested rule is read as its own block, which is enough for these files).
@@ -45,15 +53,44 @@ def wrong_text(value):
     return not KEYWORD.match(value.strip())
 
 
+BUTTON_CLASS = r'\.(?:wp-block-button__link|wp-element-button|wc-block-components-button)(?![\w-])'
+BUTTON = re.compile(BUTTON_CLASS + r'[^\s>+~]*$')
+BARE_LINK = re.compile(r'(?::where\(\s*)?\.wp-block-button__link(?![\w-])')
+TOUCH_SCOPE = re.compile(r'^:where\(:root:not\(\.sgs-touch-input\)\)\s*')
+PRESET = re.compile(r'^\s*var\(\s*--(?:wp--custom--button-presets--|sgs-)')
+TEXT, BARE, NO_PRESET = (
+    'text on a primary ground takes primary-text first (another colour only as its fallback)',
+    "reaches WooCommerce's own buttons; write :where(.wp-block-button) .wp-block-button__link",
+    'a button on the primary ground reads --wp--custom--button-presets--primary--background first',
+)
+
+
+def selectors_of(prelude):
+    """The rule's selectors, split at the commas outside brackets."""
+    out, depth, start = [], 0, 0
+    for i, ch in enumerate(prelude):
+        depth += (ch in '([') - (ch in ')]')
+        if ch == ',' and depth == 0:
+            out.append(prelude[start:i])
+            start = i + 1
+    return [x.strip() for x in out + [prelude[start:]] if x.strip()]
+
+
 def findings_in(text):
     text = COMMENT.sub(lambda m: '\n' * m.group().count('\n'), text)
     out = []
     for m in RULE.finditer(text):
         grounds, colours = GROUND.findall(m.group(2)), COLOUR.findall(m.group(2))
+        selectors = selectors_of(m.group(1).split(';')[-1])
+        line = text.count('\n', 0, m.start(2)) + 1
         if grounds and colours and on_primary(grounds[-1]) and wrong_text(colours[-1]):
-            selector = m.group(1).strip().splitlines()[-1].strip()
-            line = text.count('\n', 0, m.start(2)) + 1
-            out.append((line, selector))
+            out.append((line, selectors[-1] if selectors else '', TEXT))
+        bare = [x for x in selectors if BARE_LINK.match(TOUCH_SCOPE.sub('', x))]
+        if bare:
+            out.append((line, bare[0], BARE))
+        button = [x for x in selectors if BUTTON.search(re.sub(r'\([^()]*\)', '', x))]
+        if button and grounds and on_primary(grounds[-1]) and not PRESET.match(grounds[-1]):
+            out.append((line, button[0], NO_PRESET))
     return out
 
 
@@ -67,8 +104,8 @@ def scan():
     results = []
     for f in files:
         with open(f, encoding='utf-8') as fh:
-            for line, sel in findings_in(fh.read()):
-                results.append((os.path.relpath(f, ROOT).replace('\\', '/'), line, sel))
+            for line, sel, why in findings_in(fh.read()):
+                results.append((os.path.relpath(f, ROOT).replace('\\', '/'), line, sel, why))
     return results
 
 
@@ -91,6 +128,24 @@ def self_test():
         'background:var(--wp--preset--color--primary-dark);color:#fff;',
     ]
     bad = [b for b in wrong if len(findings_in('.x{' + b + '}')) != 1] + [g for g in right if findings_in('.x{' + g + '}')]
+    preset = 'background-color:var(--wp--custom--button-presets--primary--background, var(--wp--preset--color--primary));color:' + text + ';'
+    link = '.wp-block-button__link'
+    touch = ':where(:root:not(.sgs-touch-input)) '
+    buttons = [
+        (link + ':not([style*="background"])', 'color:red;', [BARE]),
+        (touch + link + ':hover::before', 'transform:none;', [BARE]),
+        (':where(' + link + '.has-text-color)', 'color:unset;', [BARE]),
+        ('.x, ' + link + ' svg', 'color:red;', [BARE]),
+        (':where(.wp-block-button) ' + link, preset, []),
+        (touch + ':where(.wp-block-button) ' + link + ':hover', 'color:red;', []),
+        ('.x a:not(' + link + ')', 'color:red;', []),
+        ('.x .wc-block-components-button', ground + 'color:' + text + ';', [NO_PRESET]),
+        ('.x .wp-element-button:hover', ground + 'color:' + text + ';', [NO_PRESET]),
+        ('.x .wc-block-components-button', preset, []),
+        ('.x .wc-block-components-button__text', ground + 'color:' + text + ';', []),
+        ('.x a:not(.wp-element-button)', ground + 'color:' + text + ';', []),
+    ]
+    bad += [sel for sel, body, want in buttons if [f[2] for f in findings_in(sel + '{' + body + '}')] != want]
     for b in bad:
         print('  misjudged:', b)
     # A scan that no longer reaches the theme would pass on nothing.
@@ -104,9 +159,11 @@ def self_test():
 def main():
     if '--self-test' in sys.argv:
         return self_test()
+    if '--check' in sys.argv and self_test():
+        return 1
     results = scan()
-    for path, line, sel in results:
-        print(f'{path}:{line}  {sel}  text-inverse on a primary ground; use primary-text (text-inverse as its fallback)')
+    for path, line, sel, why in results:
+        print(f'{path}:{line}  {sel}  {why}')
     print(f'[text-on-primary] {len(results)} finding(s).')
     return 1 if results and '--check' in sys.argv else 0
 
