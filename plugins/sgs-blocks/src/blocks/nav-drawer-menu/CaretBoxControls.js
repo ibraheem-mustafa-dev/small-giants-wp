@@ -69,6 +69,13 @@ export default function CaretBoxControls( { attributes, setAttributes } ) {
 						setAttributes,
 					} ),
 					textRow( {
+						key: 'caretColour',
+						label: __( 'Expander glyph colour', 'sgs-blocks' ),
+						attrs: { base: 'caretColour' },
+						attributes,
+						setAttributes,
+					} ),
+					textRow( {
 						key: 'caretColourOpen',
 						label: __(
 							'Expander glyph colour (open)',

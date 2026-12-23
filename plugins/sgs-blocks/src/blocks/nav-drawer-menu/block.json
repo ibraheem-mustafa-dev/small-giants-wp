@@ -1019,6 +1019,11 @@
 			"default": "",
 			"description": "Gradient fill of the expander circle while its row is open; wins over caretBoxBgOpen."
 		},
+		"caretColour": {
+			"type": "string",
+			"default": "",
+			"description": "Colour of the expander glyph in every state but open: at rest and while its row is hovered, focused or the current page or a parent of it. '' takes the row's own colour in each state. Works with or without the circle."
+		},
 		"caretColourOpen": {
 			"type": "string",
 			"default": "",

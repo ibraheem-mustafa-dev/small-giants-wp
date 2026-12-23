@@ -18,7 +18,8 @@
  * while the row is hovered, tapped or keyboard-focused: a glow ring is a hover
  * shape with a 0 0 0 spread. Turn timing is motion (Spec 38A) and is not set here.
  * The open row's fill and ring colour paint with or without the resting box (the open circle is round on its own).
- * Nothing set: nothing emitted.
+ * `caretColour` gives the glyph one colour in every state but open (`caretColourOpen`), with or without the circle;
+ * unset, the glyph takes its row's colour. Nothing set: nothing emitted.
  *
  * @package SGS\Blocks
  */
@@ -73,6 +74,9 @@ if ( ! function_exists( 'sgs_nav_drawer_menu_caret_box_css' ) ) {
 		$glyph_open = sgs_colour_value( (string) ( $attributes['caretColourOpen'] ?? '' ) );
 		// The item-colour rule paints the caret's svg directly (nav-menu-css.php::$caret_svg_sel), so the open colour must reach the svg too.
 		$glyph_css  = '' !== $glyph_open ? $open . ',' . $open . ' svg{color:' . $glyph_open . ';}' : '';
+		// The glyph's own colour is set on the glyph, so the row's state colours, which the glyph otherwise inherits, never reach it.
+		$glyph_own = sgs_colour_value( (string) ( $attributes['caretColour'] ?? '' ) );
+		$glyph_css = ( '' !== $glyph_own ? $caret . ',' . $caret . ' svg{color:' . $glyph_own . ';}' : '' ) . $glyph_css;
 		$size      = is_array( $attributes['caretBoxSize'] ?? null ) ? $attributes['caretBoxSize'] : array();
 		$has_size  = '' !== (string) sgs_resolve_tier( $size, 'desktop', '' )['value']
 			|| '' !== (string) sgs_resolve_tier( $size, 'tablet', '' )['value']

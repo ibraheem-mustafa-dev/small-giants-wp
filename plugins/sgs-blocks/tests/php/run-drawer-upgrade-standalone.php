@@ -207,6 +207,16 @@ $css = sgs_nav_drawer_menu_caret_box_css(
 );
 ok( false !== strpos( $css, '__caret,' . $uid . ' .sgs-nav-drawer-menu__trailing-icon{' ), 'caret box: the switch draws the same circle round trailing icons' );
 
+// The expander glyph's own colour (`caretColour`): one colour in every state but open, on the glyph itself so the item's
+// hover, current and parent colours never reach it; unset emits nothing, so the glyph takes its row's colour.
+$own  = $uid . ' .sgs-nav-drawer-menu__caret,' . $uid . ' .sgs-nav-drawer-menu__caret svg{color:#FFFFFF;}';
+$css  = sgs_nav_drawer_menu_caret_box_css( array( 'caretColour' => '#FFFFFF' ), $uid );
+ok( $css === $own, 'caret colour: without the circle, one rule on the glyph holder' );
+$css  = sgs_nav_drawer_menu_caret_box_css( array( 'caretColour' => '#FFFFFF', 'caretColourOpen' => '#2C3E50', 'caretBoxBg' => '#000000' ), $uid );
+ok( false !== strpos( $css, $own ) && false !== strpos( $css, '[open] > .sgs-nav-drawer-menu__accordion-summary .sgs-nav-drawer-menu__caret svg{color:#2C3E50;}' ), 'caret colour: with the circle and an open colour, both print (the open selector outranks)' );
+ok( false === strpos( sgs_nav_drawer_menu_caret_box_css( array( 'caretColourOpen' => '#2C3E50' ), $uid ), $uid . ' .sgs-nav-drawer-menu__caret{color' ), 'caret colour: unset prints no resting colour' );
+ok( false === strpos( sgs_nav_drawer_menu_caret_box_css( array( 'caretColour' => 'red;}x{' ), $uid ), 'x{' ), 'caret colour: an unsafe value is dropped' );
+
 // ── Mega panel drawer copy ───────────────────────────────────────────────────
 $panel = '.sgs-mega-panel-x.wp-block-sgs-mega-panel';
 $row   = $panel . ' .sgs-mega-group > .wp-block-sgs-container';

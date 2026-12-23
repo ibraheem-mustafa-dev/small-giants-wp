@@ -93,6 +93,36 @@ test( 'negative control: an arrow in the row\'s colour follows it, and one whose
 	assert.deepEqual( hold( { declaresState: true } ), [] );
 } );
 
+// Only the marked row shows the current look, and a row with a submenu draws the same circled arrow element with another part:
+// its expander. The setting record holds no state for it, so what the marked row's arrow keeps, its twins keep.
+const CARET = '.sgs-nav-drawer-menu__item:nth-of-type(2) > .sgs-nav-drawer-menu__accordion-row > .sgs-nav-drawer-menu__accordion > .sgs-nav-drawer-menu__accordion-summary > .sgs-nav-drawer-menu__caret';
+const BADGE = '.sgs-nav-drawer-menu__item:nth-of-type(2) > .sgs-nav-drawer-menu__accordion-row > .sgs-nav-drawer-menu__accordion > .sgs-nav-drawer-menu__accordion-summary > .sgs-nav-drawer-menu__badge';
+const twinHold = ( { caret = 'rgb(255, 255, 255)', tpl = 'Root/128#1', declaresState = false, held = false } = {} ) => {
+	const cal = { elements: { [ LINK ]: {}, [ ARROW ]: {}, [ CARET ]: {}, [ BADGE ]: {} }, settings: { itemColourCurrent: set( LINK, { state: 'current' } ), itemTrailingIconColour: set( ARROW ), caretColour: set( CARET ), itemBadgeColour: set( BADGE ), caretColourOpen: set( CARET, { state: 'open' } ) } };
+	const rest = { [ LINK ]: 'rgb(255, 255, 255)', [ ARROW ]: 'rgb(255, 255, 255)', [ CARET ]: caret, [ BADGE ]: 'rgb(255, 255, 255)' };
+	const target = ( slot, t ) => ( { id: slot, slot, finder: { tpl: t } } );
+	return inheritedHolds( {
+		writes: [ { state: 'current', prop: 'color', attr: 'itemColourCurrent' } ],
+		targets: [ target( LINK, 'Root/126#0' ), target( ARROW, 'Root/128#0' ), target( CARET, tpl ), target( BADGE, 'Root/140#0' ) ],
+		restOf: ( t ) => ( { 375: rest[ t.slot ] } ),
+		stateOf: ( t ) => ( LINK === t.slot ? { 375: 'rgb(231, 215, 104)' } : undefined ),
+		draftsState: ( t ) => declaresState && CARET === t.slot,
+		args: { node: { name: MENU, attributes: held ? { itemTrailingIconColour: 'surface-white' } : {} }, block: MENU, siblings: {}, cal, db, snapshot, taken: new Map() },
+	} ).flatMap( ( h ) => h.writes.map( ( w ) => [ w.attr, h.state ] ) );
+};
+
+test( 'MUST FAIL: an expander drawn by the same draft element as the current row\'s kept arrow keeps its colour too', () => {
+	assert.deepEqual( twinHold(), [ [ 'itemTrailingIconColour', 'current' ], [ 'caretColour', 'current' ] ] );
+	assert.deepEqual( twinHold( { held: true } ), [ [ 'caretColour', 'current' ] ], 'the arrow already holds its colour; its twin still needs it' );
+} );
+
+test( 'negative control: an expander from another element, one in the state colour and one with its own state look are left alone', () => {
+	const arrowOnly = [ [ 'itemTrailingIconColour', 'current' ] ];
+	assert.deepEqual( twinHold( { tpl: 'Root/130#0' } ), arrowOnly );
+	assert.deepEqual( twinHold( { caret: 'rgb(231, 215, 104)' } ), arrowOnly );
+	assert.deepEqual( twinHold( { declaresState: true } ), arrowOnly );
+} );
+
 test( 'MUST FAIL: a box the drawer-only version carries is not padded again by the menu body', () => {
 	const box = ( key, parentKey, styles, extra = {} ) => ( { key, parentKey, resolved: { 375: styles }, membership: [], ...extra } );
 	const elements = [ box( 'Root/1#0', null, {}, { membership: [ { kind: 'sc-for' } ] } ), box( 'Root/2#0', 'Root/1#0', { 'padding-top': '2px', 'padding-bottom': '20px' } ), box( 'Root/3#0', 'Root/2#0', { 'background-color': 'rgb(1, 2, 3)' } ) ];

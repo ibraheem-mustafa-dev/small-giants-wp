@@ -53,22 +53,39 @@ export function restHoldWrites( { node, block, target, prop, state, perWidth, re
 // from the other rows, so both read white there. { writes (the node's state writes so far), targets (the node's targets), restOf( target )
 // → the resting draft colour per width, stateOf( target, state ) → the draft's colour of the part in that state per width, draftsState( target, state ) → whether the draft declares a colour for it in that state, args (the rest of
 // restHoldWrites' argument) }. Returns [ { target, state, perWidth, writes } ].
+// Only the marked item of a list shows its `current` look, so a part another draft element draws there and here (the circled
+// arrow that is a plain row's trailing icon and a submenu row's expander) is judged once: its twins, the parts drawn by the
+// same draft template, are held at their own resting colour as well.
+const drawnBy = ( t ) => t.finder?.tpl?.replace( /#\d+$/, '' );
+
 export function inheritedHolds( { writes, targets, restOf, stateOf, draftsState, args } ) {
 	const out = [];
 	const { cal } = args;
 	for ( const w of writes.filter( ( x ) => x.state && 'color' === x.prop && x.attr && cal?.settings?.[ x.attr ] ) ) {
 		const home = ( cal.settings[ w.attr ].slots || [ cal.settings[ w.attr ].slot ] ).filter( ( p ) => 'string' === typeof p && '' !== p ).map( LOOSE );
+		// The draft templates whose part keeps its own colour through this state, with the state colour it keeps it from.
+		const kept = new Map();
+		const judged = new Set();
+		const hold = ( target, mine, theirs ) => {
+			if ( ! theirs || ! Object.keys( mine ).some( ( x ) => undefined !== theirs[ x ] && mine[ x ] !== theirs[ x ] ) || ownStateSetting( cal, target.slot, 'color', w.state ) ) {
+				return;
+			}
+			judged.add( target );
+			drawnBy( target ) && kept.set( drawnBy( target ), theirs );
+			const holds = restHoldWrites( { ...args, target, prop: 'color', state: w.state, perWidth: mine, restValue: args.restValueOf?.( target ) } );
+			holds?.length && out.push( { target, state: w.state, perWidth: mine, writes: holds } );
+			holds?.forEach( ( h ) => args.taken.set( h.attr, h.value ) );
+		};
 		for ( const target of targets ) {
 			// The painted part above this one, on the same item: the nearest of the node's targets that the state setting paints.
 			const above = targets.filter( ( t ) => String( target.slot ).startsWith( `${ t.slot } > ` ) && home.includes( LOOSE( t.slot ) ) ).sort( ( a, b ) => b.slot.length - a.slot.length )[ 0 ];
 			const mine = above && ! draftsState( target, w.state ) ? restOf( target ) : null;
-			const theirs = mine ? stateOf( above, w.state ) : null;
-			if ( ! theirs || ! Object.keys( mine ).some( ( x ) => undefined !== theirs[ x ] && mine[ x ] !== theirs[ x ] ) || ownStateSetting( cal, target.slot, 'color', w.state ) ) {
-				continue;
-			}
-			const holds = restHoldWrites( { ...args, target, prop: 'color', state: w.state, perWidth: mine, restValue: args.restValueOf?.( target ) } );
-			holds?.length && out.push( { target, state: w.state, perWidth: mine, writes: holds } );
-			holds?.forEach( ( h ) => args.taken.set( h.attr, h.value ) );
+			mine && hold( target, mine, stateOf( above, w.state ) );
+		}
+		for ( const target of targets ) {
+			const theirs = 'current' === w.state && ! judged.has( target ) && ! draftsState( target, w.state ) ? kept.get( drawnBy( target ) ) : null;
+			const mine = theirs ? restOf( target ) : null;
+			mine && hold( target, mine, theirs );
 		}
 	}
 	return out;
