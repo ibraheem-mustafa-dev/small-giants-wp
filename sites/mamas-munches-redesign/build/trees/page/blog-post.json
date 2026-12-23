@@ -3502,9 +3502,9 @@
                       "headerColourHover": "mm-cocoa",
                       "headerBackgroundHover": "#00000000",
                       "iconColourHover": "mm-cocoa",
-                      "sgsCustomCss": "& .sgs-container > .sgs-accordion-item__header { justify-content: space-between; width: 100%; } & .sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__heading > .sgs-accordion-item__title { width: 100%; padding-right: 20px; padding-left: 20px; min-height: 64px; flex-grow: 0; flex-basis: auto; } & .sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__icons > .sgs-accordion-item__icon-open { border-top-style: solid; border-radius: 999px; border-right-style: solid; border-bottom-style: solid; border-left-style: solid; flex-shrink: 0; height: 16.5px; }",
+                      "sgsCustomCss": "& .sgs-container > .sgs-accordion-item__header { justify-content: space-between; width: 100%; } & .sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__heading > .sgs-accordion-item__title { width: 100%; padding-right: 20px; padding-left: 20px; min-height: 64px; flex-grow: 0; flex-basis: auto; } & .sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__icons > .sgs-accordion-item__icon-open { border-top-style: solid; border-radius: 999px; border-right-style: solid; border-bottom-style: solid; border-left-style: solid; flex-shrink: 0; }",
                       "sgsCustomCssId": "c89f3dfaf468",
-                      "sgsCustomCssNote": "Residual (no setting holds it): justify-content, width, border-top-style, border-radius, border-right-style, border-bottom-style, border-left-style, flex-shrink, height, padding-right, padding-left, min-height, flex-grow, flex-basis"
+                      "sgsCustomCssNote": "Residual (no setting holds it): justify-content, width, border-top-style, border-radius, border-right-style, border-bottom-style, border-left-style, flex-shrink, padding-right, padding-left, min-height, flex-grow, flex-basis"
                     },
                     "innerBlocks": [
                       {

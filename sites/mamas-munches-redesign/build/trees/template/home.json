@@ -743,9 +743,9 @@
                    {
                     "name": "sgs/media",
                     "attributes": {
-                     "sgsCustomCss": "@media (max-width: 767px) { & { aspect-ratio: 4 / 3; } } @media (min-width: 768px) { & { aspect-ratio: auto; } } & { height: 100%; } & .sgs-media-el { min-height: 240px; width: 100%; }",
+                     "sgsCustomCss": "@media (max-width: 767px) { & { aspect-ratio: 4 / 3; } } @media (min-width: 768px) { & { aspect-ratio: auto; } } & { height: 100%; } & .sgs-media-el { width: 100%; }",
                      "sgsCustomCssId": "cbd50545416f",
-                     "sgsCustomCssNote": "Width ladder aspect-ratio: 0-767px 4 / 3, 768px and up auto; Residual (no setting holds it): min-height, height, width",
+                     "sgsCustomCssNote": "Width ladder aspect-ratio: 0-767px 4 / 3, 768px and up auto; Residual (no setting holds it): height, width",
                      "source": {
                       "desktop": {
                        "kind": "image",

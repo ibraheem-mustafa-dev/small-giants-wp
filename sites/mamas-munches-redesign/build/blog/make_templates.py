@@ -742,7 +742,7 @@ def inline_toc():
         'var(--wp--preset--color--mm-paper); rotate: 0deg; transition: rotate 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); } '
         '& details[open] > summary.sgs-toc__title::after { rotate: 45deg; } '
         '& .sgs-toc__list { display: grid; gap: 10px; margin: 0; padding: 0 18px 16px 40px; } '
-        '& .sgs-toc__link { min-height: 0; padding: 0; color: var(--wp--preset--color--mm-cocoa); } '
+        '& .sgs-toc__link { min-height: 0; padding: 0; } '
         '& .sgs-toc__link.sgs-toc__link--active { font-weight: 700; text-decoration: none; color: var(--wp--preset--color--mm-cocoa); } '
         '@media (prefers-reduced-motion: reduce) { & details > summary.sgs-toc__title::after { transition: none; } }'
     ), 'Residual (no setting holds it): the toggle\'s ringed plus (the shop accordion\'s icon), the list\'s spacing (the draft\'s plain rows, not the 44px default) and the bold current item')
@@ -819,8 +819,8 @@ def make_single_and_post():
     # inline variant does not print.
     for k in ('sgsCustomCss', 'sgsCustomCssId', 'sgsCustomCssNote'):
         wa['attributes'].pop(k, None)
-    custom_css(wa, '& { min-height: 48px; border: 2px solid var(--wp--preset--color--mm-cocoa); gap: 8px; } '
-               '& .sgs-whatsapp-cta__icon { width: 20px; height: 20px; fill: #25D366; flex-shrink: 0; }',
+    custom_css(wa, '& { border: 2px solid var(--wp--preset--color--mm-cocoa); } '
+               '& .sgs-whatsapp-cta__icon { fill: #25D366; flex-shrink: 0; }',
                'Residual (no setting holds it): the inline button\'s border and icon colour')
     mail = find(tree, 'cr-ref-blog-post-146')
     mail['attributes'].pop('url', None)

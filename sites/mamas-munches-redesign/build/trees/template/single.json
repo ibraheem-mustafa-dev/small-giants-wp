@@ -851,7 +851,7 @@
              "bottom": "28px"
             }
            },
-           "sgsCustomCss": "& { background: var(--wp--preset--color--mm-paper); } & details > summary.sgs-toc__title { min-height: 56px; margin: 0; padding: 12px 18px; gap: 12px; } & details > summary.sgs-toc__title::after { content: \"\"; flex: none; box-sizing: border-box; width: 36px; height: 36px; margin: 0; border: 2px solid var(--wp--preset--color--mm-cocoa); border-radius: 50%; transform: none; background: linear-gradient(var(--wp--preset--color--mm-cocoa), var(--wp--preset--color--mm-cocoa)) center / 12px 1.5px no-repeat, linear-gradient(var(--wp--preset--color--mm-cocoa), var(--wp--preset--color--mm-cocoa)) center / 1.5px 12px no-repeat, var(--wp--preset--color--mm-paper); rotate: 0deg; transition: rotate 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); } & details[open] > summary.sgs-toc__title::after { rotate: 45deg; } & .sgs-toc__list { display: grid; gap: 10px; margin: 0; padding: 0 18px 16px 40px; } & .sgs-toc__link { min-height: 0; padding: 0; color: var(--wp--preset--color--mm-cocoa); } & .sgs-toc__link.sgs-toc__link--active { font-weight: 700; text-decoration: none; color: var(--wp--preset--color--mm-cocoa); } @media (prefers-reduced-motion: reduce) { & details > summary.sgs-toc__title::after { transition: none; } }",
+           "sgsCustomCss": "& { background: var(--wp--preset--color--mm-paper); } & details > summary.sgs-toc__title { min-height: 56px; margin: 0; padding: 12px 18px; gap: 12px; } & details > summary.sgs-toc__title::after { content: \"\"; flex: none; box-sizing: border-box; width: 36px; height: 36px; margin: 0; border: 2px solid var(--wp--preset--color--mm-cocoa); border-radius: 50%; transform: none; background: linear-gradient(var(--wp--preset--color--mm-cocoa), var(--wp--preset--color--mm-cocoa)) center / 12px 1.5px no-repeat, linear-gradient(var(--wp--preset--color--mm-cocoa), var(--wp--preset--color--mm-cocoa)) center / 1.5px 12px no-repeat, var(--wp--preset--color--mm-paper); rotate: 0deg; transition: rotate 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); } & details[open] > summary.sgs-toc__title::after { rotate: 45deg; } & .sgs-toc__list { display: grid; gap: 10px; margin: 0; padding: 0 18px 16px 40px; } & .sgs-toc__link { min-height: 0; padding: 0; } & .sgs-toc__link.sgs-toc__link--active { font-weight: 700; text-decoration: none; color: var(--wp--preset--color--mm-cocoa); } @media (prefers-reduced-motion: reduce) { & details > summary.sgs-toc__title::after { transition: none; } }",
            "sgsCustomCssId": "98d4d96376f8",
            "sgsCustomCssNote": "Residual (no setting holds it): the toggle's ringed plus (the shop accordion's icon), the list's spacing (the draft's plain rows, not the 44px default) and the bold current item"
           },
@@ -992,7 +992,7 @@
              },
              "className": "cr-ref-blog-post-145",
              "shareCurrentPost": true,
-             "sgsCustomCss": "& { min-height: 48px; border: 2px solid var(--wp--preset--color--mm-cocoa); gap: 8px; } & .sgs-whatsapp-cta__icon { width: 20px; height: 20px; fill: #25D366; flex-shrink: 0; }",
+             "sgsCustomCss": "& { border: 2px solid var(--wp--preset--color--mm-cocoa); } & .sgs-whatsapp-cta__icon { fill: #25D366; flex-shrink: 0; }",
              "sgsCustomCssId": "82f22e627538",
              "sgsCustomCssNote": "Residual (no setting holds it): the inline button's border and icon colour"
             },
