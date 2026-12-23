@@ -36,10 +36,11 @@ import { initCarousel } from './view-carousel.js';
 /**
  * Initialise category/tag filter buttons.
  *
- * @param {Element} gridEl    The .sgs-post-grid root element.
- * @param {Object}  queryData Block query parameters.
+ * @param {Element}  gridEl     The .sgs-post-grid root element.
+ * @param {Object}   queryData  Block query parameters.
+ * @param {Function} resetPages Puts the pagination back on page 1 of the given page count.
  */
-function initFilters( gridEl, queryData ) {
+function initFilters( gridEl, queryData, resetPages ) {
 	const filtersEl = gridEl.querySelector( '.sgs-post-grid__filters' );
 	if ( ! filtersEl ) {
 		return;
@@ -68,10 +69,13 @@ function initFilters( gridEl, queryData ) {
 		} );
 
 		const previousPosts = [ ...innerEl.childNodes ];
+		const previousFilter = queryData.filter;
+		queryData.filter = filterId;
 		showSkeletons( innerEl, queryData.postsPerPage );
 
 		try {
-			const data = await fetchPosts( queryData, 1, filterId );
+			const data = await fetchPosts( queryData, 1 );
+			resetPages( data.totalPages );
 			setTrustedServerHtml( innerEl, data.html );
 			scanMotion( innerEl );
 			announce(
@@ -80,6 +84,11 @@ function initFilters( gridEl, queryData ) {
 			);
 		} catch ( err ) {
 			showLoadFailure( gridEl, innerEl, previousPosts );
+			if ( gridEl.dataset.errorMessage ) {
+				resetPages( 0 );
+			} else {
+				queryData.filter = previousFilter;
+			}
 			// Posts put back: the filter that matches them is pressed again.
 			if ( ! gridEl.dataset.errorMessage && previousActive ) {
 				allBtns.forEach( ( b ) => {
@@ -119,20 +128,15 @@ document
 		const pagination = gridEl.dataset.pagination || 'none';
 		const layout = gridEl.dataset.layout || 'grid';
 
-		if ( 'standard' === pagination ) {
-			initStandardPagination( gridEl, queryData );
-		}
+		const initPages = {
+			standard: initStandardPagination,
+			'load-more': initLoadMore,
+			infinite: initInfiniteScroll,
+		}[ pagination ];
+		const resetPages = initPages?.( gridEl, queryData );
 
-		if ( 'load-more' === pagination ) {
-			initLoadMore( gridEl, queryData );
-		}
-
-		if ( 'infinite' === pagination ) {
-			initInfiniteScroll( gridEl, queryData );
-		}
-
-		// Filters are independent of pagination mode.
-		initFilters( gridEl, queryData );
+		// Filters work with or without pagination.
+		initFilters( gridEl, queryData, resetPages || ( () => {} ) );
 
 		// Carousel is a layout variant, not a pagination mode.
 		if ( 'carousel' === layout ) {

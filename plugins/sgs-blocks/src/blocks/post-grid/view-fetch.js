@@ -118,12 +118,12 @@ export function showLoadFailure( gridEl, container, previous ) {
 /**
  * Fetch posts from the REST endpoint.
  *
- * @param {Object} queryData        Block data-sgs-query parameters.
- * @param {number} page             Page number to request.
- * @param {string} [filterCategory] Single category ID from filter button.
+ * @param {Object} queryData Block data-sgs-query parameters, plus `filter`: the pressed filter button's term ID, which
+ *                           view.js sets and every later page keeps.
+ * @param {number} page      Page number to request.
  * @return {Promise<{html: string, totalPages: number, currentPage: number, totalPosts: number}>}
  */
-export async function fetchPosts( queryData, page, filterCategory ) {
+export async function fetchPosts( queryData, page ) {
 	const nonce =
 		typeof wpApiSettings !== 'undefined' ? wpApiSettings.nonce || '' : '';
 
@@ -174,15 +174,13 @@ export async function fetchPosts( queryData, page, filterCategory ) {
 			: undefined,
 	};
 
-	// Filter button overrides the block's base category setting.
-	if ( filterCategory !== undefined ) {
-		params.categories = filterCategory;
-	} else if ( queryData.categories ) {
-		params.categories = queryData.categories;
-	}
-
-	if ( queryData.tags ) {
-		params.tags = queryData.tags;
+	params.categories = queryData.categories;
+	params.tags = queryData.tags;
+	// A pressed filter button replaces the block's own terms of its taxonomy; "All" (no id) leaves them.
+	if ( queryData.filter ) {
+		params[
+			'post_tag' === queryData.filterTaxonomy ? 'tags' : 'categories'
+		] = queryData.filter;
 	}
 
 	const url = REST_BASE + '?' + buildQuery( params );

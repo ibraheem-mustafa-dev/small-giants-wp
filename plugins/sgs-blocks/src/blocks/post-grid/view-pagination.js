@@ -19,12 +19,34 @@ import {
  *
  * @param {Element} gridEl    The .sgs-post-grid root element.
  * @param {Object}  queryData Block query parameters.
+ * @return {Function|undefined} Puts the buttons back on page 1 of a new page count (after a filter).
  */
 export function initStandardPagination( gridEl, queryData ) {
 	const nav = gridEl.querySelector( '.sgs-post-grid__pagination' );
 	if ( ! nav ) {
 		return;
 	}
+
+	const markPage = ( btn, isActive ) => {
+		btn.classList.toggle( 'sgs-post-grid__page-btn--current', isActive );
+		if ( isActive ) {
+			btn.setAttribute( 'aria-current', 'page' );
+		} else {
+			btn.removeAttribute( 'aria-current' );
+		}
+		btn.disabled = false;
+	};
+
+	// ?pg= makes a page shareable. A reload is unfiltered, so a filtered page leaves it out.
+	const rememberPage = ( page ) => {
+		const url = new URL( window.location.href );
+		if ( page > 1 && ! queryData.filter ) {
+			url.searchParams.set( 'pg', page );
+		} else {
+			url.searchParams.delete( 'pg' );
+		}
+		history.replaceState( null, '', url.pathname + url.search + url.hash );
+	};
 
 	nav.addEventListener( 'click', async ( evt ) => {
 		const btn = evt.target.closest( '.sgs-post-grid__page-btn' );
@@ -41,34 +63,25 @@ export function initStandardPagination( gridEl, queryData ) {
 		} );
 
 		const previousPosts = [ ...innerEl.childNodes ];
+		const asked = queryData.filter;
 		showSkeletons( innerEl, queryData.postsPerPage );
 
 		try {
 			const data = await fetchPosts( queryData, page );
+			// A filter pressed meanwhile owns the grid.
+			if ( asked !== queryData.filter ) {
+				return;
+			}
 			setTrustedServerHtml( innerEl, data.html );
 			scanMotion( innerEl );
 
-			allBtns.forEach( ( b ) => {
-				const isActive =
-					parseInt( b.dataset.page, 10 ) === data.currentPage;
-				b.classList.toggle(
-					'sgs-post-grid__page-btn--current',
-					isActive
-				);
-				if ( isActive ) {
-					b.setAttribute( 'aria-current', 'page' );
-				} else {
-					b.removeAttribute( 'aria-current' );
-				}
-				b.disabled = false;
-			} );
-
-			// Update URL for shareable / bookmarkable paginated pages.
-			if ( page > 1 ) {
-				history.replaceState( null, '', '?pg=' + page );
-			} else {
-				history.replaceState( null, '', window.location.pathname );
-			}
+			allBtns.forEach( ( b ) =>
+				markPage(
+					b,
+					parseInt( b.dataset.page, 10 ) === data.currentPage
+				)
+			);
+			rememberPage( page );
 
 			announce(
 				gridEl,
@@ -96,6 +109,27 @@ export function initStandardPagination( gridEl, queryData ) {
 			);
 		}
 	} );
+
+	return ( totalPages ) => {
+		const model = nav.querySelector( '.sgs-post-grid__page-btn' );
+		if ( ! model ) {
+			return;
+		}
+		nav.replaceChildren(
+			...Array.from(
+				{ length: Math.max( totalPages, 1 ) },
+				( unused, i ) => {
+					const btn = model.cloneNode( false );
+					btn.textContent = i + 1;
+					btn.dataset.page = i + 1;
+					markPage( btn, 0 === i );
+					return btn;
+				}
+			)
+		);
+		nav.hidden = totalPages <= 1;
+		rememberPage( 1 );
+	};
 }
 
 // ==========================================================================
@@ -107,6 +141,7 @@ export function initStandardPagination( gridEl, queryData ) {
  *
  * @param {Element} gridEl    The .sgs-post-grid root element.
  * @param {Object}  queryData Block query parameters.
+ * @return {Function|undefined} Starts again from page 1 of a new page count (after a filter).
  */
 export function initLoadMore( gridEl, queryData ) {
 	const btn = gridEl.querySelector( '.sgs-post-grid__load-more' );
@@ -114,19 +149,26 @@ export function initLoadMore( gridEl, queryData ) {
 		return;
 	}
 
+	// Hidden, never removed: a later filter with more pages brings it back.
+	const wrap = btn.closest( '.sgs-post-grid__load-more-wrap' ) || btn;
+	const label = btn.textContent;
 	let currentPage = 1;
 
 	btn.addEventListener( 'click', async () => {
 		const nextPage = currentPage + 1;
 		const totalPages = parseInt( btn.dataset.totalPages, 10 );
 		const innerEl = gridEl.querySelector( '.sgs-post-grid__inner' );
-		const originalText = btn.textContent;
+		const asked = queryData.filter;
 
 		btn.disabled = true;
 		btn.textContent = 'Loading\u2026';
 
 		try {
 			const data = await fetchPosts( queryData, nextPage );
+			// A filter pressed meanwhile has already reset the button.
+			if ( asked !== queryData.filter ) {
+				return;
+			}
 
 			// Append new cards — trusted server HTML.
 			const tempDiv = document.createElement( 'div' );
@@ -139,12 +181,9 @@ export function initLoadMore( gridEl, queryData ) {
 			currentPage = nextPage;
 			btn.dataset.currentPage = currentPage;
 
-			if ( currentPage >= data.totalPages ) {
-				btn.closest( '.sgs-post-grid__load-more-wrap' )?.remove();
-			} else {
-				btn.disabled = false;
-				btn.textContent = originalText;
-			}
+			wrap.hidden = currentPage >= data.totalPages;
+			btn.disabled = false;
+			btn.textContent = label;
 
 			announce(
 				gridEl,
@@ -152,9 +191,18 @@ export function initLoadMore( gridEl, queryData ) {
 			);
 		} catch ( err ) {
 			btn.disabled = false;
-			btn.textContent = originalText;
+			btn.textContent = label;
 		}
 	} );
+
+	return ( totalPages ) => {
+		currentPage = 1;
+		btn.dataset.currentPage = 1;
+		btn.dataset.totalPages = totalPages;
+		btn.disabled = false;
+		btn.textContent = label;
+		wrap.hidden = totalPages <= 1;
+	};
 }
 
 // ==========================================================================
@@ -166,6 +214,7 @@ export function initLoadMore( gridEl, queryData ) {
  *
  * @param {Element} gridEl    The .sgs-post-grid root element.
  * @param {Object}  queryData Block query parameters.
+ * @return {Function|undefined} Starts again from page 1 of a new page count (after a filter).
  */
 export function initInfiniteScroll( gridEl, queryData ) {
 	const sentinel = gridEl.querySelector( '.sgs-post-grid__sentinel' );
@@ -184,17 +233,21 @@ export function initInfiniteScroll( gridEl, queryData ) {
 
 			const totalPages = parseInt( sentinel.dataset.totalPages, 10 );
 			if ( currentPage >= totalPages ) {
-				observer.disconnect();
-				sentinel.remove();
+				sentinel.hidden = true;
 				return;
 			}
 
 			isLoading = true;
 			const nextPage = currentPage + 1;
 			const innerEl = gridEl.querySelector( '.sgs-post-grid__inner' );
+			const asked = queryData.filter;
 
 			try {
 				const data = await fetchPosts( queryData, nextPage );
+				// A filter pressed meanwhile: drop these cards.
+				if ( asked !== queryData.filter ) {
+					return;
+				}
 
 				// Append cards safely.
 				const tempDiv = document.createElement( 'div' );
@@ -209,18 +262,31 @@ export function initInfiniteScroll( gridEl, queryData ) {
 
 				announce( gridEl, 'More posts loaded.' );
 
-				if ( currentPage >= data.totalPages ) {
-					observer.disconnect();
-					sentinel.remove();
-				}
+				sentinel.hidden = currentPage >= data.totalPages;
 			} catch ( err ) {
 				// Silent failure — sentinel remains so user can trigger again on next scroll.
 			} finally {
 				isLoading = false;
+				if ( asked !== queryData.filter ) {
+					watch();
+				}
 			}
 		},
 		{ rootMargin: '200px' }
 	);
 
+	// Observing again reports where the sentinel is now, so a sentinel already in view loads at once.
+	const watch = () => {
+		observer.unobserve( sentinel );
+		observer.observe( sentinel );
+	};
 	observer.observe( sentinel );
+
+	return ( totalPages ) => {
+		currentPage = 1;
+		sentinel.dataset.currentPage = 1;
+		sentinel.dataset.totalPages = totalPages;
+		sentinel.hidden = totalPages <= 1;
+		watch();
+	};
 }

@@ -188,6 +188,8 @@ echo \SGS\Blocks\Grid_Pagination::render(
 		'mode'           => \SGS\Blocks\Grid_Pagination::MODE_AJAX,
 		'nav_label'      => __( 'Posts pagination', 'sgs-blocks' ),
 		'load_more_text' => __( 'Load more', 'sgs-blocks' ),
+		// A filter button can load a set with more pages than the first one.
+		'keep_empty'     => $show_filters,
 	)
 );
 // phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped

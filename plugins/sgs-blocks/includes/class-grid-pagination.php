@@ -75,6 +75,8 @@ final class Grid_Pagination {
 	 *     @type string $page_var      MODE_LINK only. Query arg carrying the page number.
 	 *     @type string $nav_label     Optional. aria-label for the <nav>.
 	 *     @type string $load_more_text Optional. Label for the load-more button.
+	 *     @type bool   $keep_empty     MODE_AJAX only. Print the control hidden when there is one page or none, for a grid
+	 *                                 whose filter buttons can load a set with more.
 	 * }
 	 * @return string HTML, or '' when nothing should render.
 	 */
@@ -89,16 +91,22 @@ final class Grid_Pagination {
 			return '';
 		}
 
+		$hidden = '';
 		if ( $total_pages <= 1 ) {
-			return '';
+			if ( empty( $args['keep_empty'] ) || self::MODE_AJAX !== $mode ) {
+				return '';
+			}
+			$hidden      = ' hidden';
+			$total_pages = 1;
 		}
 
 		if ( 'standard' === $type ) {
-			return self::render_standard( $base_class, $total_pages, $current_page, $mode, $args );
+			$html = self::render_standard( $base_class, $total_pages, $current_page, $mode, $args );
+			return self::hide( $html, $hidden );
 		}
 
 		if ( 'load-more' === $type ) {
-			return self::render_load_more( $base_class, $total_pages, $args );
+			return self::hide( self::render_load_more( $base_class, $total_pages, $args ), $hidden );
 		}
 
 		if ( 'infinite' === $type ) {
@@ -108,10 +116,21 @@ final class Grid_Pagination {
 				return self::render_standard( $base_class, $total_pages, $current_page, self::MODE_LINK, $args );
 			}
 
-			return self::render_sentinel( $base_class, $total_pages );
+			return self::hide( self::render_sentinel( $base_class, $total_pages ), $hidden );
 		}
 
 		return '';
+	}
+
+	/**
+	 * Put the `hidden` attribute on a control's outer element.
+	 *
+	 * @param string $html   Markup starting with the element's opening tag.
+	 * @param string $hidden ' hidden', or '' to leave it as it is.
+	 * @return string HTML.
+	 */
+	private static function hide( string $html, string $hidden ): string {
+		return '' === $hidden ? $html : (string) \preg_replace( '/>/', $hidden . '>', $html, 1 );
 	}
 
 	/**

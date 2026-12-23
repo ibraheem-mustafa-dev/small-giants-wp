@@ -691,6 +691,13 @@
 	justify-content: center;
 }
 
+/* A filtered set of one page hides its pagination (view-pagination.js); a later filter shows it again. */
+.sgs-post-grid__pagination[hidden],
+.sgs-post-grid__load-more-wrap[hidden],
+.sgs-post-grid__sentinel[hidden] {
+	display: none;
+}
+
 :where(.sgs-post-grid__load-more-wrap) {
 	margin-top: 40px;
 }
