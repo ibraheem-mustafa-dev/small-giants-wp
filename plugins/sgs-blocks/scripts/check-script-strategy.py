@@ -75,8 +75,6 @@ EXCEPTIONS: dict[tuple[str, str], str] = {
         "WooCommerce Blocks checkout helper: registers a checkout plugin against wc-blocks-checkout, which WooCommerce prints without a strategy; only on basket and checkout pages of a shop that sells gift cards (css-delivery plan Open 3).",
     ("plugins/sgs-blocks/includes/motion/motion-defs-script.php", "'sgs-motion-defs'"):
         "Editor-only handle: registered on init and loaded only as a dependency of block editor scripts (src/components/motion/motion-defs.js); never enqueued on the front end.",
-    ("plugins/sgs-blocks/includes/stripe-settings.php", "'stripe-js'"):
-        "Stripe.js on sgs/form payment pages: Stripe's own script, which must load as Stripe documents it before the card field mounts; only on pages holding a payment form (css-delivery plan Open 3).",
 }
 
 

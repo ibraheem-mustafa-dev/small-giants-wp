@@ -429,10 +429,8 @@ Trustpilot\Trustpilot_Settings::register();
 require_once SGS_BLOCKS_PATH . 'includes/class-image-sequence-verify.php';
 Image_Sequence_Verify::register();
 
-// Stripe payment settings and PaymentIntent AJAX handler.
-require_once SGS_BLOCKS_PATH . 'includes/stripe-settings.php';
+// The order confirmation page's own messages.
 require_once SGS_BLOCKS_PATH . 'includes/sgs-order-confirmation-messages.php';
-Stripe_Settings::init();
 
 // Google Fonts catalogue — registers ~1,900 fonts in the editor's Manage fonts modal.
 // Zero frontend cost: fonts are only enqueued when an operator explicitly installs them.
