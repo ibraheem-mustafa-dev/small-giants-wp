@@ -9,7 +9,7 @@ created: 2026-12-23
 
 ## Where it stands
 
-- **Bean, 23 December:** "go into our full cloning pipeline and the tooling we use to seed our databases, calibrate our saved data, deploy, build, our gates, enforcement scripts etc. I want our cloning pipeline's tooling to take a 1/10th of the time". The goal is wall-clock time of the everyday commands, with the same results and no check dropped.
+- **2026-12-23, Bean:** "go into our full cloning pipeline and the tooling we use to seed our databases, calibrate our saved data, deploy, build, our gates, enforcement scripts etc. I want our cloning pipeline's tooling to take a 1/10th of the time". The goal is wall-clock time of the everyday commands, with the same results and no check dropped.
 - **Now:** measuring each area and designing its fix. Nothing in this plan is built yet, beyond the PHP test fixes listed under Baseline.
 - **Next step:** profile the five areas below side by side, prove each fix on one real case, then build.
 
