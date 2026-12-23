@@ -6994,34 +6994,39 @@ def stage_13_export_db_to_csv(dry_run: bool = False, self_test: bool = False) ->
 _IDENTITY_DERIVATION: dict = {}
 
 
-def _start_identity_derivation(conn: sqlite3.Connection) -> None:
-    """Stage 14's code read only reads source files, and its database inputs (roles, enums, effects, allowed blocks) are
-    final once Stage 11 is done and Stage 12 only reports. So the inputs are loaded here, on this connection, and the read
-    runs in a worker thread during Stage 12; Stage 14 collects it and does the write. Any failure is held and raised by
-    Stage 14, where the same read would have raised."""
-    from concurrent.futures import ThreadPoolExecutor  # noqa: PLC0415
-
+def _start_identity_derivation(conn: sqlite3.Connection, files_before: dict) -> None:
+    """Stage 14's code read takes about 12 s and needs only source files and a few database inputs (roles, enums, effects,
+    allowed blocks), which one run rarely changes. So it starts before Stage 1 in a process of its own
+    (lib/identity_early.py); Stage 14 uses it only when those inputs and the files it read are still what it was given.
+    `files_before` is the run's opening file snapshot (lib/reseed_inputs.py::files)."""
     if not conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='block_identity_facts'").fetchone():
         return
     lib = Path(__file__).resolve().parent / "lib"
     if str(lib) not in sys.path:
         sys.path.insert(0, str(lib))
-    from block_identity_facts import derive_from  # noqa: PLC0415
+    from identity_early import EarlyRead  # noqa: PLC0415
     from identity_markup import load_db_inputs  # noqa: PLC0415
 
-    pool = ThreadPoolExecutor(max_workers=1)
-    _IDENTITY_DERIVATION.update(pool=pool, future=pool.submit(derive_from, load_db_inputs(conn)))
+    read = EarlyRead(load_db_inputs(conn), REPO_ROOT)
+    atexit.register(read.stop)  # a run that stops part-way ends the process with it
+    _IDENTITY_DERIVATION.update(read=read, files=files_before)
 
 
-def _collect_identity_derivation() -> tuple | None:
-    """The finished early code read, or None when none was started. Raises what the read raised."""
-    pool, future = _IDENTITY_DERIVATION.pop("pool", None), _IDENTITY_DERIVATION.pop("future", None)
-    if future is None:
+def _collect_identity_derivation(conn: sqlite3.Connection) -> tuple | None:
+    """The early code read's result, or None (none was started, or it cannot stand for a read made now, and why is
+    printed): Stage 14 then reads the code itself."""
+    read, before = _IDENTITY_DERIVATION.pop("read", None), _IDENTITY_DERIVATION.pop("files", None)
+    if read is None:
         return None
-    try:
-        return future.result()
-    finally:
-        pool.shutdown(wait=True)
+    from identity_markup import load_db_inputs  # noqa: PLC0415
+
+    def moved(opened: list[str]) -> list[str]:
+        return reseed_inputs.moved_for_reader(before, reseed_inputs.files(REPO_ROOT, _csv_folder()), opened)
+
+    result, why = read.take(load_db_inputs(conn), moved)
+    if result is None:
+        print(f"Stage 14: the early code read is not used ({why}); reading the code now")
+    return result
 
 
 def stage_14_block_identity_facts(conn: sqlite3.Connection, dry_run: bool = False) -> dict:
@@ -7035,7 +7040,7 @@ def stage_14_block_identity_facts(conn: sqlite3.Connection, dry_run: bool = Fals
     if str(lib) not in sys.path:
         sys.path.insert(0, str(lib))
     from block_identity_facts import seed  # noqa: PLC0415
-    result = seed(conn, dry_run=dry_run, derived=_collect_identity_derivation())
+    result = seed(conn, dry_run=dry_run, derived=_collect_identity_derivation(conn))
     print(f"Stage 14: {result['rows']} rows over {result['blocks']} blocks{' (dry run: nothing written)' if dry_run else ''}")
     for key, n in result["by_fact_state"].items():
         print(f"  {key:28} {n}")
@@ -7350,14 +7355,16 @@ def main() -> None:
     ).fetchone():
         conn.commit()
         reseed_reference_tables(SGS_DB)
+    if whole:
+        _start_identity_derivation(conn, before["files"])
     for stage_num in stages_to_run:
         print(f"\n{'=' * 50}\n=== Stage {stage_num} ===\n{'=' * 50}")
         if stage_num not in dispatch:
             print(f"Unknown stage: {stage_num}. Valid: 1-14.")
             continue
         stage_began = time.perf_counter()
-        if stage_num == 12 and 14 in stages_to_run and not args.dry_run:
-            _start_identity_derivation(conn)
+        if stage_num == 11 and "read" in _IDENTITY_DERIVATION:
+            _IDENTITY_DERIVATION["read"].wait()  # stage 11 rewrites files the early read opens
         results[stage_num] = dispatch[stage_num]()
         stage_seconds[stage_num] = time.perf_counter() - stage_began
         failure = _stage_failure(stage_num, results[stage_num])

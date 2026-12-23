@@ -129,11 +129,24 @@ def differences(old: dict, new: dict) -> list[str]:
     return out
 
 
+def moved_for_reader(old: dict, new: dict, opened: list[str]) -> list[str]:
+    """What stops a read that opened `opened` from standing for a read made now (`old` and `new`: `files` snapshots taken
+    before it began and now): a changed, new or removed file that a run does not write, a changed file it does write that
+    the read opened, or an opened file the snapshots do not cover (installed Node modules aside: the package lock covers
+    them)."""
+    read = set(opened)
+    changed = [name for name in sorted(set(old) | set(new))
+               if old.get(name) != new.get(name) and (name in read or not _written_by_a_run(name))]
+    return changed + sorted(name for name in read if name not in new and "node_modules/" not in name)
+
+
+def _written_by_a_run(name: str) -> bool:
+    return any(fnmatch.fnmatch(name, pattern) for pattern in OUTPUTS)
+
+
 def changed_during(before: dict, after: dict) -> list[str]:
     """Files that moved while the run was going and are not among what a run writes."""
-    old, new = before["files"], after["files"]
-    return [name for name in sorted(set(old) | set(new))
-            if old.get(name) != new.get(name) and not any(fnmatch.fnmatch(name, pattern) for pattern in OUTPUTS)]
+    return moved_for_reader(before["files"], after["files"], [])
 
 
 def described(snap: dict) -> str:

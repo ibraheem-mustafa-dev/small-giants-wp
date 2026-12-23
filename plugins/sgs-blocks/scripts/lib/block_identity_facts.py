@@ -375,7 +375,7 @@ def _brand_names(b: dict) -> set:
 
 def derive_from(db, paths: Paths | None = None) -> tuple[list[tuple], Extractor]:
     """The code read, from database inputs already loaded (`load_db_inputs`). It touches no connection, only source files,
-    so the seeder runs it in a worker thread beside Stage 12's scanners."""
+    so the seeder runs it in a process of its own beside the earlier stages (identity_early.py)."""
     x = Extractor(paths, db)
     return Rows(x, db).build(), x
 
