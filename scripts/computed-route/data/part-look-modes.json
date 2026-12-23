@@ -1218,6 +1218,16 @@
 					"unsure": "panelTaxNoteLoose"
 				},
 				{
+					"setting": "lineNameAttribute",
+					"from": { "nameCarries": { "part": "item-name", "give": "taxonomy" } },
+					"siteOption": { "option": "sgs_cart_line_summary", "key": "nameAttribute" }
+				},
+				{
+					"setting": "lineNameFormat",
+					"from": { "nameCarries": { "part": "item-name", "give": "format" } },
+					"siteOption": { "option": "sgs_cart_line_summary", "key": "nameFormat" }
+				},
+				{
 					"setting": "panelKeepPennies",
 					"value": true,
 					"whenPence": [ "item-price", "subtotalValue", "panelInstalments" ]
@@ -1434,6 +1444,16 @@
 						"style": "label:above",
 						"equals": "true"
 					}
+				},
+				{
+					"setting": "lineNameAttribute",
+					"from": { "nameCarries": { "part": "line-item-name", "give": "taxonomy" } },
+					"siteOption": { "option": "sgs_cart_line_summary", "key": "nameAttribute" }
+				},
+				{
+					"setting": "lineNameFormat",
+					"from": { "nameCarries": { "part": "line-item-name", "give": "format" } },
+					"siteOption": { "option": "sgs_cart_line_summary", "key": "nameFormat" }
 				},
 				{
 					"setting": "sgsSummaryTitleDisplay",

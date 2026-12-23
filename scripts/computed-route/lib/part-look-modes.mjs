@@ -192,6 +192,31 @@ export const attributeTerms = ( catalogue ) => ( catalogue?.facets || [] ).flatM
 // `wc_attribute_taxonomy_name` of the attribute's slug, `pa_` + slug): [ { taxonomy, label } ], one per slug. evaluateModes' `axes`.
 export const attributeAxes = ( catalogue ) => [ ...new Map( ( catalogue?.products || [] ).flatMap( ( p ) => p.attributes || [] ).filter( ( a ) => a?.slug && a?.label ).map( ( a ) => [ a.slug, { taxonomy: `pa_${ a.slug }`, label: String( a.label ) } ] ) ).values() ];
 
+// The attribute a basket line's name carries after its product's name ("Zookies · 20 pack" carries the pack size 20):
+// { taxonomy, format } with `format` the name's wording (`{name} · {value} pack`), or null where the name carries none, or
+// carries two.
+const escapeRegExp = ( s ) => String( s ).replace( /[.*+?^${}()|[\]\\]/g, '\\$&' );
+export function attributeInName( products, name ) {
+	const found = new Map();
+	for ( const p of products || [] ) {
+		const rest = p?.name && name.startsWith( p.name ) ? name.slice( p.name.length ) : '';
+		const sep = /^(\s*[·•|–—-]\s*|,\s*|\s*\(\s*|\s+)/u.exec( rest )?.[ 0 ];
+		if ( ! sep ) {
+			continue;
+		}
+		for ( const a of p.attributes || [] ) {
+			for ( const o of a.options || [] ) {
+				const m = new RegExp( `^(.*?)(?<![\\p{L}\\p{N}])${ escapeRegExp( o.term ) }(?![\\p{L}\\p{N}])(.*)$`, 'iu' ).exec( rest.slice( sep.length ) );
+				if ( m && a.slug ) {
+					const hit = { taxonomy: `pa_${ a.slug }`, format: `{name}${ sep }${ m[ 1 ] }{value}${ m[ 2 ] }` };
+					found.set( `${ hit.taxonomy }|${ hit.format }`, hit );
+				}
+			}
+		}
+	}
+	return 1 === found.size ? [ ...found.values() ][ 0 ] : null;
+}
+
 // The grow a draft element has on hover: its css-transition records that move `transform` to `scale(n)` on hover, as a map
 // `<component>|<template number>` -> n (a record naming several template elements counts for each). evaluateModes' `hovers`.
 export function hoverScalesOf( records ) {
@@ -209,7 +234,7 @@ export function hoverScalesOf( records ) {
 	return out;
 }
 
-export function evaluateModes( { block, rules, rows, reads, others = null, written = null, stacks = null, terms = null, hovers = null, axes = null, opens = null, products = null, pictures = null, shifts = null, wordings = [] } ) {
+export function evaluateModes( { block, rules, rows, reads, others = null, written = null, stacks = null, terms = null, hovers = null, axes = null, opens = null, products = null, pictures = null, shifts = null, wordings = [], catalogueProducts = null } ) {
 	const out = { writes: [], gaps: [], settings: {} };
 	const known = new Set( rows.map( ( r ) => r.attr_name ) );
 	for ( const rule of rules || [] ) {
@@ -344,6 +369,22 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 				gap( 'the draft part has no words to write', evidence );
 				continue;
 			}
+		} else if ( rule.from?.nameCarries ) {
+			const { part, give } = rule.from.nameCarries;
+			const carried = instances( reads, part ).map( ( i ) => String( i.text || '' ).replace( /\s+/g, ' ' ).trim() )
+				.map( ( text ) => ( { text, hit: attributeInName( catalogueProducts, text ) } ) ).filter( ( c ) => c.hit );
+			// The attribute and its wording are written together or not at all.
+			const values = [ ...new Set( carried.map( ( c ) => `${ c.hit.taxonomy }|${ c.hit.format }` ) ) ];
+			if ( ! values.length ) {
+				out.settings[ rule.setting ] = { code: 'noAttribute' };
+				continue;
+			}
+			if ( 1 !== values.length ) {
+				gap( 'the draft\'s line names carry attributes in different ways and the shop holds one for all of them', `${ part }: ${ JSON.stringify( carried.map( ( c ) => c.text ) ) }` );
+				continue;
+			}
+			value = carried[ 0 ].hit[ give ];
+			evidence = `the draft's line name ${ JSON.stringify( carried[ 0 ].text ) } carries a chosen attribute of its product`;
 		} else if ( rule.from?.catalogueTerm ) {
 			// A part's words that name one term of the catalogue's attributes: the setting takes that term's taxonomy or its slug.
 			const { part, pick } = rule.from.catalogueTerm;
