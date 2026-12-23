@@ -14,6 +14,7 @@ export const BOX_PROPS = [ 'width', 'height' ];
 export const READ_ANOTHER_WAY = {
 	'places or sizes boxes (the box and place rows, the layout signature)': [ 'align-content', 'align-self', 'flex-basis', 'flex-direction', 'flex-wrap', 'flex', 'grid-auto-columns', 'grid-auto-rows', 'grid-column', 'grid-template-areas', 'grid-template-columns:count', 'grid-template-columns:min', 'grid-template-rows', 'justify-items', 'max-height', 'min-width', 'order', 'columns', 'writing-mode', 'translate-y' ],
 	'motion (the transition and animation rows, the entrance sampler)': [ 'animation', 'transition' ],
+	'scrolling behaviour (the accordion scroll reading, lib/motion-behaviour-settings.mjs)': [ 'scroll-margin-top' ],
 	'a custom property or a framework setting with no CSS property': [ '--sgs-card-grid-columns', 'rule', 'tag' ],
 	'the pseudo-element layers (PSEUDO_PROPS)': [ 'content' ],
 	'the icon reads (icon-fill, icon-stroke, icon-stroke-width, icon-stroke-dasharray)': [ 'fill', 'stroke', 'stroke-dasharray', 'stroke-width' ],

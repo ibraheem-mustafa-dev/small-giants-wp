@@ -277,6 +277,9 @@
 		]
 	},
 	"added": {
+		"drawer sgs/cart": {
+			"panelExtras": "the area that holds blocks an editor adds inside the basket drawer: the route places none there (a draft's own drawer rows, such as the gift box, are the block's named parts), so no draft element stands for its padding"
+		},
 		"account sgs/account": {
 			"auth-panel": "the sign-in panel's one setting (authTabSwitchDuration) times the change between the two forms, which no computed style of the draft's form holds; empty keeps the theme's medium speed",
 			"headerLostSentIcon": "the picture above the link-sent heading is located among the group's viewParts (headerLostSentIcon, read on the link-sent view), which this list does not count"
