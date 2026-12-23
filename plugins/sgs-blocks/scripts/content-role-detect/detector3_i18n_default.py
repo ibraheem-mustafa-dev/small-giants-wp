@@ -37,7 +37,7 @@ import re
 import sys
 from pathlib import Path
 
-REPO_ROOT = Path("c:/Users/Bean/Projects/small-giants-wp")
+REPO_ROOT = Path(__file__).resolve().parents[4]  # the checkout this file sits in
 
 I18N_FUNCS = r"(?:__|_x|esc_html__|esc_html_x)"
 

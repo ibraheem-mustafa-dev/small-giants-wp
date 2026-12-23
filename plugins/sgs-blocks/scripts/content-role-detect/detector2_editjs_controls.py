@@ -49,7 +49,7 @@ STYLING_CONTROLS = {
 }
 ALL_CONTROLS = CONTENT_CONTROLS | STYLING_CONTROLS
 
-REPO_ROOT = Path("c:/Users/Bean/Projects/small-giants-wp")
+REPO_ROOT = Path(__file__).resolve().parents[4]  # the checkout this file sits in
 
 
 def find_tag_spans(src: str, tag_names: set) -> list:
