@@ -59,6 +59,14 @@ if ( ! function_exists( '__' ) ) {
 		return $text;
 	}
 }
+if ( ! function_exists( 'wp_kses' ) ) {
+	function wp_kses_allowed_html( $context = '' ): array {
+		return array( 'br' => array(), 'em' => array(), 'strong' => array(), 'span' => array( 'class' => true ) );
+	}
+	function wp_kses( $html, $allowed ): string {
+		return strip_tags( (string) $html, array_keys( $allowed ) );
+	}
+}
 if ( ! function_exists( 'absint' ) ) {
 	function absint( $val ): int {
 		return abs( (int) $val );
@@ -84,6 +92,7 @@ function ok( bool $cond, string $label ): void {
 	}
 }
 
+require_once dirname( __DIR__, 2 ) . '/includes/helpers-inline-formats.php';
 require_once dirname( __DIR__, 2 ) . '/includes/helpers-item-effects.php';
 if ( ! function_exists( 'add_filter' ) ) {
 	/** The markup file registers its burger transition filter at load; this runner reads the function directly. */

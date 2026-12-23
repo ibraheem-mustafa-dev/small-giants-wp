@@ -200,11 +200,14 @@ describe( 'sgs/nav-bar-menu burger menu-open', () => {
 		] );
 	} );
 
-	it( 'publishes at once for a menu already open', async () => {
+	it( 'holds the open pose, without replaying it, for a menu opened before the script arrived; closing empties it', async () => {
 		const el = burger( { expanded: 'true' } );
 		load().default();
 		await settle();
-		expect( el.getAttribute( ATTR ) ).toBe( 'menu-open' );
+		expect( el.getAttribute( ATTR ) ).toBe( 'menu-open menu-open-rest' );
+		el.setAttribute( 'aria-expanded', 'false' );
+		await settle();
+		expect( el.getAttribute( ATTR ) ).toBe( '' );
 	} );
 
 	it( 'wires and loads nothing for a burger with no state entrance', async () => {
