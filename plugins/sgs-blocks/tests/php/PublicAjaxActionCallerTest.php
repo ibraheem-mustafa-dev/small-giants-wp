@@ -41,13 +41,13 @@ final class PublicAjaxActionCallerTest extends TestCase {
 		}
 		$this->assertContains( 'sgs_rest_nonce', $actions, 'the scan reads a constant-named action' );
 
-		$scripts = '';
+		// One file at a time: every script joined together does not fit in PHP's default memory.
+		$uncalled = array_unique( $actions );
 		foreach ( array( 'src', 'assets' ) as $folder ) {
 			foreach ( self::files( $folder, 'js' ) as $source ) {
-				$scripts .= $source;
+				$uncalled = array_filter( $uncalled, static fn( string $action ): bool => false === strpos( $source, $action ) );
 			}
 		}
-		$uncalled = array_values( array_filter( $actions, static fn( string $action ): bool => false === strpos( $scripts, $action ) ) );
-		$this->assertSame( array(), $uncalled );
+		$this->assertSame( array(), array_values( $uncalled ) );
 	}
 }
