@@ -31,8 +31,8 @@ export const wooRoles = () => ( { cart: { block: CART.cart, part: 'sgs-cart-cont
 export const defaultContent = ( role, repo = REPO ) => fs.readFileSync( path.join( repo, 'theme', 'sgs-theme', 'parts', wooRoles()[ role ].part ), 'utf8' );
 
 // A parsed block as a skeleton node: its settings as `attributes`, its inner blocks as `innerBlocks`, and, for a block the plan placed from a
-// draft element, that element as `draftRef` (so Fill reads its look), the elements its parts were read from as `draftSlots` and the
-// settings the builder decided as `decided`.
+// draft element, that element as `draftRef` (so Fill reads its look), the elements its parts were read from as `draftSlots`, the
+// draft state that shows them as `draftReveal` and the settings the builder decided as `decided`.
 function toNode( block, m, notes, db ) {
 	const held = ( key ) => {
 		const el = m?.byKey?.[ key ];
@@ -53,6 +53,7 @@ function toNode( block, m, notes, db ) {
 		attributes,
 		...( el ? { draftRef: { tpl: el.key }, draftFingerprint: fingerprintOf( el, m.byKey ) } : {} ),
 		...( slots.length ? { draftSlots: Object.fromEntries( slots ) } : {} ),
+		...( el && block.draftReveal ? { draftReveal: structuredClone( block.draftReveal ) } : {} ),
 		...( Object.keys( decided ).length ? { decided } : {} ),
 		innerBlocks: block.inner.filter( ( x ) => 'string' !== typeof x ).map( ( c ) => toNode( c, m, notes, db ) ),
 	};
@@ -78,6 +79,9 @@ export function wooContentNode( { repo = REPO, role, inventory, source = null, l
 		return { why: applied.notes.join( '; ' ) };
 	}
 	const notes = [ ...draft.gaps, ...applied.notes ];
-	const node = toNode( applied.root, inventory ? inventoryModel( inventory ) : null, notes, db || openDb() );
+	// The elements a draft state shows (inventory.revealed) are read in that state, so they are found beside the opening state's.
+	const model = inventory ? inventoryModel( inventory ) : null;
+	const byKey = model && { ...Object.fromEntries( ( inventory.revealed || [] ).map( ( e ) => [ e.key, e ] ) ), ...model.byKey };
+	const node = toNode( applied.root, model && { byKey }, notes, db || openDb() );
 	return { node, changes: applied.changes, notes, options: plan.options || [] };
 }

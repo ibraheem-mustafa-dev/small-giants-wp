@@ -16,7 +16,9 @@
 //     shows the draft's heading, line and buttons. The heading is the box's `h1`-`h6`, else its one line of words in a larger
 //     font than the rest; the other lines are text, each link or button a button (a link is written only to a site address; a
 //     button the draft answers with a script has no address unless `products` names the site's product it adds, so it is placed
-//     without one and noted). The box's picture and look are not carried here.
+//     without one and noted). Where the box's `<sc-if>` value is a plain name, every part is read from its own draft element (the
+//     box's card, its picture, heading, lines, the buttons' row and each button) in the state that forces that value on and the
+//     order lines' value off (`draftReveal`, `render`), so Fill writes their look; else the parts are centred and not read.
 //   - the summary's words and the parts below the totals, and the free-delivery card above the lines (lib/site-build-cart-summary.mjs):
 //     the summary heading, the total line, the checkout button's words, the lines and links under that button as `sgs/commerce-note`s
 //     in the totals block, and one `sgs/free-delivery-bar` in the items column.
@@ -47,7 +49,7 @@ export const CART = {
 	proceed: 'woocommerce/proceed-to-checkout-block',
 };
 export const FREE_DELIVERY = 'sgs/free-delivery-bar';
-export const EMPTY_PARTS = { container: 'sgs/container', heading: 'sgs/heading', text: 'sgs/text', button: 'sgs/button' };
+export const EMPTY_PARTS = { container: 'sgs/container', picture: 'sgs/media', heading: 'sgs/heading', text: 'sgs/text', button: 'sgs/button' };
 
 const bare = ( v ) => String( v ?? '' ).replace( /^\{\{\s*|\s*\}\}$/g, '' ).trim();
 const shownAnywhere = ( e ) => Object.values( e?.visible || {} ).some( Boolean );
@@ -130,12 +132,42 @@ export function productFor( products, name ) {
 	return { id: p.id, link: 'simple' === p.type && p.purchasable ? `?add-to-cart=${ p.id }` : p.path || null, why: `the product ${ p.id } has no page address` };
 }
 
+const PLAIN_NAME = /^[A-Za-z_$][\w$]*$/;
+const keyOf = ( el ) => ( el && null !== el.tpl ? `Root/${ el.tpl }#0` : null );
+
+// Where each part of the empty box `box` is read from: { reveal, card, picture, heading, lines, row, buttons } (element keys, null
+// where the box draws no such part), or null where its parts cannot be read: no draft file names the component, the box's value is
+// no plain name (a render value is set by name), or the inventory holds no element of its one card. `reveal` forces the box's value
+// on and the value of each sibling box that holds the order lines off (lib/intake-state.mjs::setDraftState `render`).
+function emptyReads( { box, controls, title, lines, known, component } ) {
+	const value = bare( box.attrs.value );
+	const elements = ( box.children || [] ).filter( ( c ) => c.tag );
+	const card = 1 === elements.length ? elements[ 0 ] : null;
+	if ( ! component || ! PLAIN_NAME.test( value ) || ! card || ! known?.has( keyOf( card ) ) ) {
+		return null;
+	}
+	const off = ( box.parent.children || [] ).filter( ( s ) => s !== box && 'sc-if' === s.tag && holdsLoop( s ) ).map( ( s ) => bare( s.attrs.value ) ).filter( ( v ) => PLAIN_NAME.test( v ) );
+	const picture = [ ...below( box ) ].find( ( c ) => 'img' === c.tag && ! ancestors( c ).some( ( a ) => controls.includes( a ) ) );
+	const parents = [ ...new Set( controls.map( ( c ) => c.parent ) ) ];
+	const row = controls.length > 1 && 1 === parents.length && parents[ 0 ] !== card && parents[ 0 ] !== box ? parents[ 0 ] : null;
+	return {
+		reveal: { component, keys: Object.fromEntries( [ [ value, true ], ...off.map( ( v ) => [ v, false ] ) ] ), render: true },
+		card: keyOf( card ),
+		picture: keyOf( picture ),
+		heading: keyOf( title ),
+		lines: lines.map( keyOf ),
+		row: keyOf( row ),
+		buttons: controls.map( keyOf ),
+	};
+}
+
 // The box the basket draft shows when the basket is empty: { key, heading: { text, level } | null, lines: [ text ], buttons: [ { label,
-// url | null } ] } or null. It is an `<sc-if>` beside another `<sc-if>` that holds the order lines loop, holding no loop and no
+// url | null } ], read?: emptyReads() } or null. It is an `<sc-if>` beside another `<sc-if>` that holds the order lines loop, holding no loop and no
 // field itself, with words and at least one link or button. Two such boxes name none (a gap). `link( href )` resolves a draft link to
 // a site address (null when it goes to none). `products`: the site's products (productFor), or a function that reads them, called once
 // and only when a button adds a product; null when the site was not read, which leaves such a button unlinked with the script gap.
-export function emptyBasket( { all, link = () => null, gaps = [], L = null, products = null } ) {
+// `known`: the keys the inventory holds; `component`: the draft component whose logic draws the box (emptyReads).
+export function emptyBasket( { all, link = () => null, gaps = [], L = null, products = null, known = null, component = '' } ) {
 	const found = all.filter( ( box ) => 'sc-if' === box.tag && ! holdsLoop( box ) && box.parent
 		&& ( box.parent.children || [] ).some( ( sib ) => sib !== box && 'sc-if' === sib.tag && holdsLoop( sib ) )
 		&& ! [ ...below( box ) ].some( ( c ) => [ 'input', 'textarea', 'select' ].includes( c.tag ) )
@@ -157,12 +189,13 @@ export function emptyBasket( { all, link = () => null, gaps = [], L = null, prod
 	const tagged = shown.find( ( l ) => HEADING_TAG.test( l.tag ) );
 	const biggest = [ ...shown ].sort( ( a, b ) => sizeOf( b ) - sizeOf( a ) );
 	const title = tagged ?? ( shown.length > 1 && sizeOf( biggest[ 0 ] ) > sizeOf( biggest[ 1 ] ) ? biggest[ 0 ] : null );
-	let known;
-	const buttons = controls.filter( ( c ) => wordsOf( c ) && ! live( wordsOf( c ) ) ).map( ( c ) => {
+	let readList;
+	const worded = controls.filter( ( c ) => wordsOf( c ) && ! live( wordsOf( c ) ) );
+	const buttons = worded.map( ( c ) => {
 		const href = 'a' === c.tag ? c.attrs?.href ?? '' : '';
 		const label = wordsOf( c );
 		const added = href ? null : productAdded( L, c, label );
-		const list = added ? ( 'function' === typeof products ? ( known ??= products() ) : products ) : null;
+		const list = added ? ( 'function' === typeof products ? ( readList ??= products() ) : products ) : null;
 		if ( added && Array.isArray( list ) ) {
 			const found = productFor( list, added );
 			found.link || gaps.push( `the empty basket's button "${ label }" adds the product "${ added }" through the draft's script, and ${ found.why }, so it is placed without a link: point it in the editor` );
@@ -173,11 +206,14 @@ export function emptyBasket( { all, link = () => null, gaps = [], L = null, prod
 		null === url && gaps.push( href ? `the empty basket's button "${ label }" links to "${ href }", which goes to no page of the site, so it is placed without a link` : `the empty basket's button "${ label }" runs a script in the draft (no link), so it is placed without one: point it in the editor` );
 		return { label, url };
 	} );
+	const lines = shown.filter( ( l ) => l !== title );
+	const read = emptyReads( { box, controls: worded, title, lines, known, component } );
 	return {
 		key: `Root/${ box.tpl }`,
 		heading: title ? { text: ownWords( title ), level: HEADING_TAG.test( title.tag ) ? title.tag : 'h2' } : null,
-		lines: shown.filter( ( l ) => l !== title ).map( ownWords ),
+		lines: lines.map( ownWords ),
 		buttons,
+		...( read ? { read } : {} ),
 	};
 }
 
@@ -192,7 +228,8 @@ export function cartDraft( { inventory, source = null, settings = giftSettings()
 	}
 	const template = parseTemplate( source );
 	const all = [ ...below( template ) ];
-	const empty = emptyBasket( { all, link, gaps, L: logicOf( source ), products } );
+	const known = new Set( [ ...( inventory.elements || [] ), ...( inventory.revealed || [] ) ].map( ( e ) => e.key ) );
+	const empty = emptyBasket( { all, link, gaps, L: logicOf( source ), products, known, component: file ? path.basename( file, '.dc.html' ) : '' } );
 	const byTpl = new Map( all.filter( ( el ) => null !== el.tpl ).map( ( el ) => [ el.tpl, el ] ) );
 	const ticks = ( inventory.elements || [] )
 		.filter( ( e ) => 'Root' === e.template && 'input' === e.tag && shownAnywhere( e ) )
@@ -226,6 +263,25 @@ export function cartDraft( { inventory, source = null, settings = giftSettings()
 	return { gift: { key: tick.key, box: `Root/${ box.tpl }#0`, attrs: words.attributes, side: side || 'after' }, empty, summary, gaps };
 }
 
+// The empty state as a block tree. Its words are the blocks' attributes. Read from the draft (`read`), each block carries its own
+// element and the state that shows it, and stands in the draft's order; with no read, the centring is the builder's own decision (no
+// node reads the box), so it travels as `decided`, which Fill writes as it is.
+function emptyTree( { heading, lines, buttons, read = null } ) {
+	const from = ( key, block ) => ( read && key ? { ...block, draftKey: key, draftReveal: read.reveal } : block );
+	const words = read ? {} : { decided: { textAlign: { desktop: 'center' } } };
+	const at = ( key ) => Number( /\/(\d+)#/.exec( key ?? '' )?.[ 1 ] ?? 0 );
+	const drawn = read ? read.buttons : [];
+	const made = buttons.map( ( b, i ) => from( drawn[ i ], { name: EMPTY_PARTS.button, attrs: { label: b.label, ...( b.url ? { url: b.url } : {} ) } } ) );
+	const parts = [
+		...( read?.picture ? [ [ read.picture, from( read.picture, { name: EMPTY_PARTS.picture, attrs: {} } ) ] ] : [] ),
+		...( heading ? [ [ read?.heading, from( read?.heading, { name: EMPTY_PARTS.heading, attrs: { content: heading.text, level: heading.level }, ...words } ) ] ] : [] ),
+		...lines.map( ( text, i ) => [ read?.lines[ i ], from( read?.lines[ i ], { name: EMPTY_PARTS.text, attrs: { text }, ...words } ) ] ),
+		...( read?.row ? [ [ read.row, from( read.row, { name: EMPTY_PARTS.container, attrs: { tagName: 'div', layout: 'flex' }, children: made } ) ] ] : made.map( ( b, i ) => [ drawn[ i ], b ] ) ),
+	];
+	read && parts.sort( ( a, b ) => at( a[ 0 ] ) - at( b[ 0 ] ) );
+	return from( read?.card, { name: EMPTY_PARTS.container, attrs: { layout: 'stack' }, children: parts.map( ( [ , block ] ) => block ) } );
+}
+
 // The plan from what the basket draft draws, in the checkout step's shape (lib/site-build-checkout-content.mjs::applyCheckoutPlan).
 export function planCartContent( draft, { noteRows = null, snapshot = null } = {} ) {
 	const inserts = [];
@@ -243,24 +299,15 @@ export function planCartContent( draft, { noteRows = null, snapshot = null } = {
 	}
 	const replaces = [];
 	if ( draft.empty ) {
-		const { heading, lines, buttons } = draft.empty;
-		// The empty state's words are the blocks' attributes; the centring is the builder's own decision (the draft's empty box is drawn
-		// in another state and read by no node), so it travels as `decided`, which Fill writes as it is.
-		const centred = { textAlign: { desktop: 'center' } };
-		const parts = [
-			...( heading ? [ { name: EMPTY_PARTS.heading, attrs: { content: heading.text, level: heading.level }, decided: centred } ] : [] ),
-			...lines.map( ( text ) => ( { name: EMPTY_PARTS.text, attrs: { text }, decided: centred } ) ),
-			...buttons.map( ( b ) => ( { name: EMPTY_PARTS.button, attrs: { label: b.label, ...( b.url ? { url: b.url } : {} ) } } ) ),
-		];
-		replaces.push( { block: CART.empty, blocks: [ { name: EMPTY_PARTS.container, attrs: { layout: 'stack' }, children: parts } ], why: `the empty state ${ draft.empty.key }` } );
+		replaces.push( { block: CART.empty, blocks: [ emptyTree( draft.empty ) ], why: `the empty state ${ draft.empty.key }` } );
 	}
 	return { sets, removes: [], moves: [], inserts, options: [], replaces };
 }
 
 // What WooCommerce's default empty-cart block holds: its message and New in store patterns, its spacer and its New in store product row.
 const STOCK_EMPTY = ( b ) => ( 'core/pattern' === b.name && /^woocommerce\/cart-(?:empty-message|new-in-store-message)$/.test( b.attrs?.slug ?? '' ) ) || 'core/spacer' === b.name || 'woocommerce/product-new' === b.name;
-const blockTree = ( { name, attrs, decided = null, children = [] } ) => {
-	const b = Object.assign( newBlock( name, attrs ), decided ? { decided } : {} );
+const blockTree = ( { name, attrs, decided = null, draftKey = null, draftReveal = null, children = [] } ) => {
+	const b = Object.assign( newBlock( name, attrs ), decided ? { decided } : {}, draftKey ? { draftKey, draftReveal } : {} );
 	children.forEach( ( c, i ) => b.inner.push( ...( i ? [ '\n\n' ] : [] ), blockTree( c ) ) );
 	return b;
 };

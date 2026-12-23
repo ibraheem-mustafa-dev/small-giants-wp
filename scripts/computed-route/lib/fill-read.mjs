@@ -148,7 +148,7 @@ export async function readRevealed( { page, cdp = null, jobs, props, pseudo = nu
 	const out = { widths: {}, declared: {}, unreached: [] };
 	const groups = new Map();
 	for ( const j of jobs.filter( ( x ) => x.reveal ) ) {
-		const id = JSON.stringify( [ j.reveal.component, j.reveal.keys ?? null, j.reveal.calls ?? null ] );
+		const id = JSON.stringify( [ j.reveal.component, j.reveal.keys ?? null, j.reveal.calls ?? null, j.reveal.render ?? null ] );
 		( groups.get( id ) ?? groups.set( id, { reveal: j.reveal, jobs: [] } ).get( id ) ).jobs.push( j );
 	}
 	for ( const g of groups.values() ) {
@@ -173,6 +173,7 @@ export async function readRevealed( { page, cdp = null, jobs, props, pseudo = nu
 				out.widths[ id ].styles = { ...out.widths[ id ].styles, ...styles };
 			}
 		} finally {
+			g.reveal.render && await setDraftState( page, { ...g.reveal, keys: null } ).catch( () => 0 );
 			await restoreDraftState( page, REVEAL_SLOT );
 			await settleAnimations( page, { floor: 60, cap: 3000 } );
 			await draftStateChanged( page, REVEAL_SLOT ) && log( `revealed state ${ JSON.stringify( g.reveal.keys ) } of ${ g.reveal.component } was not fully restored` );

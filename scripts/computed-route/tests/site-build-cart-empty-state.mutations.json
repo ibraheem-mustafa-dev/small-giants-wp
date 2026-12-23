@@ -46,5 +46,29 @@
 		"find": "if ( kids.some( ( b ) => EMPTY_PARTS.container === b.name ) ) {\n\t\t\tcontinue;\n\t\t}",
 		"replace": "",
 		"why": "a block already replaced is not a note on a second run"
+	},
+	{
+		"file": "lib/site-build-cart-content.mjs",
+		"find": "if ( ! component || ! PLAIN_NAME.test( value ) || ! card || ! known?.has( keyOf( card ) ) ) {",
+		"replace": "if ( true ) {",
+		"why": "no part of the empty state is read from the draft"
+	},
+	{
+		"file": "lib/site-build-cart-content.mjs",
+		"find": "const value = bare( box.attrs.value );",
+		"replace": "const value = String( box.attrs.value );",
+		"why": "the box's value is not read out of its braces, so no state can be forced"
+	},
+	{
+		"file": "lib/woo-content-tree.mjs",
+		"find": "...( el && block.draftReveal ? { draftReveal: structuredClone( block.draftReveal ) } : {} ),",
+		"replace": "",
+		"why": "the nodes are read in the opening state, where the empty box is not drawn"
+	},
+	{
+		"file": "lib/intake-state.mjs",
+		"find": "export const setDraftState = ( page, { component, keys, render = false } ) => ( render",
+		"replace": "export const setDraftState = ( page, { component, keys, render = false } ) => ( false",
+		"why": "a render value is set as state, which shows nothing"
 	}
 ]
