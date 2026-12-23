@@ -51,6 +51,8 @@ She stocks the same 44 brands as JP Opticians (list, with JP's stock depth: `ref
 
 ## What the client said
 
+Page content is ours to write, not something to wait on the client for; Fatima reviews it when the site is ready and is not asked to draft anything during the build (Bean, 2026-10-06).
+
 Verbatim: *"Want simple black and white. Classy and easy to navigate."*
 
 She is not a designer and is describing a feeling. Read it as an instinct for restraint, not a specification. Restraint and ambition are not in conflict here, but "simple" must never come out as underdeveloped, because designer eyewear buyers arrive with luxury-retail expectations.

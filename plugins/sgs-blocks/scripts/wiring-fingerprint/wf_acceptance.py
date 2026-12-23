@@ -1,7 +1,7 @@
 """Acceptance measurements for the wiring-fingerprint gate (Task 2 of
 .claude/plans/archive/2026-10-04-wiring-fingerprint-gate.md), measured against the QC
-council's labelled evidence. The oracle lives outside the shipped tree
-(`.claude/reports/2026-10-04-route-data-audit/council/`); each measurement reports `None`
+council's labelled evidence. The oracle is in `tests/fixtures/`;
+each measurement reports `None`
 when its oracle is absent. Never imported by the gate itself.
 
     python scripts/wiring-fingerprint/wf_acceptance.py [--report report.json]
@@ -24,7 +24,7 @@ from wf_paths import REPO, real_roots  # noqa: E402
 BRIEF_SUFFIX = PaintClassifier([])
 BRIEF_EXTRA = {s for s, _css in EXTRA_SUFFIXES}
 
-COUNCIL = REPO / ".claude" / "reports" / "2026-10-04-route-data-audit" / "council"
+COUNCIL = Path(__file__).resolve().parent / "tests" / "fixtures"
 LINK_ALIASES = {"L3": ("L3", "L3-tier", "L3-state", "L3-runtime"), "L2": ("L2",), "L4": ("L4",), "L5": ("L5",), "L6": ("L6",), "L7": ("L7",), "C1": ("C1",)}
 KNOWN_BUGS = (
     ("sgs/accordion-item", None, "B1"),

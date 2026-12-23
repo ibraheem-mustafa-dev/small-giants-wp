@@ -72,6 +72,8 @@ This is the standard + fail-list + upgrade roadmap. It becomes an enforceable pe
 
 **Universal completeness features:** reset path · `enableAlpha`+clearable · per-side/per-corner · real units · ToolsPanel disclosure · device-tier responsive · real builders (not presets alone) · array attrs for multi-item · correct `group` · `MediaUploadCheck` · Combobox for long lists.
 
+A resting `transform` scale control is not built: scale rests at 1, so such a control is clutter, not capability (Bean).
+
 ## PART C — Feature parity checklist (T=table-stakes · P=premium · N=native WP mechanism exists)
 
 **Links/CTAs:** internal-content search (N: LinkControl) T · new-tab + auto-rel-noopener (N) T · rel nofollow/sponsored (N: LinkControl `settings`) T · **whole-card/block clickable link** (no native — hand-rolled overlay `<a>`) T — *high-impact gap for card-grid/team/product/testimonial* · download attr P.

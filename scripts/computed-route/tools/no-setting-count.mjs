@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// Counts the `no-setting` rows of a client's Fill runs by the cause signatures of
-// .claude/reports/2026-10-25-no-setting-diagnosis.md, so every route unit can record a baseline and a drop.
+// Counts the `no-setting` rows of a client's Fill runs by the cause signatures in SIGNATURES, so every route unit can record a baseline and a drop.
 //   node scripts/computed-route/tools/no-setting-count.mjs <client> [--surfaces a,b] [--runs <stamp>] [--root <repo>] [--json]
 // Per surface the run is the newest folder under sites/<client>/build/qa/fill/<surface>/ that holds an unmapped.json,
 // or the folder named by --runs (a stamp such as 2026-10-25T08-36-16; surfaces without it are skipped).

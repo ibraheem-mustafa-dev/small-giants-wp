@@ -7,6 +7,8 @@
 - **Test site:** deploy target `indus-test` (opt-in), logins in `.claude/secrets/indus-test.env`. URL and the snapshot push command: `.claude/dev-setup.md` (deploy targets table and "Per-client theme snapshot deploy").
 - **Awaiting the client:** real testimonials; BRC, Halal, SALSA, Unitas and FWD certification logos; the Falak Rice logo; professional photography.
 
+**Clone ruling (Bean, 2026-12-18):** an Indus clone keeps `sgs/timeline` for the timeline, not the hand-built site's `sgs/process-steps`.
+
 ## Open items (2026-11-23)
 
 - **A dead Custom CSS rule on post 432:** it names `.sgs-article-meta`, a class the framework no longer prints, so it does nothing on indus-test; find what it was for and move it to a setting or delete it.

@@ -1,5 +1,5 @@
 {
-  "_purpose": "Every requirement ID, rule ID, walker item and cited section the Spec 32 and Spec 47 section ledgers (.claude/reports/2026-10-11-spec-ledgers/) say must survive the Spec 47 to Spec 48 retirement and the Spec 32 slim rewrite, with the live spec that must define it. Read by scripts/check-spec-id-landing.py.",
+  "_purpose": "Every requirement ID, rule ID, walker item and cited section the Spec 32 and Spec 47 section ledgers say must survive the Spec 47 to Spec 48 retirement and the Spec 32 slim rewrite, with the live spec that must define it. Read by scripts/check-spec-id-landing.py.",
   "specs": {
     "48": "48-CLONING-SYSTEM.md",
     "32": "32-COMPONENT-STYLING-TOKEN-CONTRACT.md",

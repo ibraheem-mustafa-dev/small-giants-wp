@@ -1,4 +1,4 @@
-// Spec 48 FR-48-86 done-when: every property of .claude/reports/2026-10-19-css-equivalence-audit.json with a setting or
+// Spec 48 FR-48-86 done-when: every property of fixtures/css-equivalence/audit.json with a setting or
 // block-default verdict resolves through the equivalence engine. A setting row is planted as the setting the audit names
 // with a measured (discovered) value; a block-default row as the block's measured default paint. Each is asked under the
 // audit's own property name and, for a shorthand, under its first longhand (the value projected), so the spelling layer
@@ -12,7 +12,7 @@ import { projectLonghand } from '../lib/css-equivalence/values.mjs';
 import { consult } from '../lib/css-equivalence/index.mjs';
 
 const db = openDb();
-const audit = Object.values( JSON.parse( readFileSync( new URL( '../../../.claude/reports/2026-10-19-css-equivalence-audit.json', import.meta.url ), 'utf8' ) ) );
+const audit = Object.values( JSON.parse( readFileSync( new URL( './fixtures/css-equivalence/audit.json', import.meta.url ), 'utf8' ) ) );
 const { values } = JSON.parse( readFileSync( new URL( './fixtures/css-equivalence/audit-values.json', import.meta.url ), 'utf8' ) );
 const rows = audit.filter( ( r ) => [ 'setting', 'block-default' ].includes( r.verdict ) );
 const every = ( v ) => ( { 375: v, 768: v, 1440: v } );

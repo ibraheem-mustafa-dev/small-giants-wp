@@ -3,7 +3,7 @@ test_seeder_routing.py
 ======================
 The css_property seeder (`behavioural-analyser/extract-signatures.py`) must route
 every setting that paints. One test per routing gap the 2026-10-04 route-data audit
-measured (.claude/reports/2026-10-04-route-data-audit/README.md §2), each on a
+measured, each on a
 minimal PHP fixture run through the seeder's own functions:
 
   A   helper suffixes are derived from the helper source, not a hand list

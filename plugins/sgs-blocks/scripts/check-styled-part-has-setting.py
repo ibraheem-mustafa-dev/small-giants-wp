@@ -2,8 +2,7 @@
 """Detector: a part an SGS block draws itself, whose look has no setting.
 
 WHY THIS EXISTS
-    The 2026-11-20 fixed-looks audit (.claude/reports/2026-11-18-template-rework/
-    fixed-looks-audit.md) found blocks that draw a button whose look is fixed in
+    The 2026-11-20 fixed-looks audit found blocks that draw a button whose look is fixed in
     code: the buy box flow opener wore the secondary preset with no setting, so a
     draft that drew it differently could only be matched with hand-written CSS.
     Plan Task 6 (.claude/plans/archive/2026-11-18-template-rework.md, "A setting for every

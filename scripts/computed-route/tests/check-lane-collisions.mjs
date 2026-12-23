@@ -119,12 +119,11 @@ const NEVER_STAGE = [
 	/^plugins\/sgs-blocks\/scripts\/dbschema\/seed-history\.json$/,
 	/^plugins\/sgs-blocks\/\.phpunit\.cache\//,
 	/^reports\/phase4-.*\.txt$/,
-	/^\.claude\/reports\/2026-10-04-route-data-audit\/fingerprint\/.*\.json$/,
 	/Bean Points/,
 	// The gate's own snapshot. It is written AFTER the dirty set is captured, so without this it appears as an
 	// unowned edit on every post-wave run — a false red, which is worse than no gate because it trains the
 	// reader to wave the gate through.
-	/^\.claude\/reports\/2026-10-06-session-c2\/lane-snapshot\.json$/,
+	/^\.claude\/scratch\/lane-snapshot\.json$/,
 	// Everything under .claude/ is plan, spec, brief or report prose. No lane owns a path there - lanes own code
 	// and tests - and the main thread edits these docs continuously as waves land, so judging them as unowned
 	// code edits only teaches the reader to wave the gate through.
@@ -138,7 +137,7 @@ const NEVER_STAGE = [
 // Where the pre-wave dirty set is recorded. A tree that was already dirty before a wave started is not
 // that wave's doing, so the gate judges only what changed since the snapshot.
 const SNAPSHOT = path.join(
-	'.claude', 'reports', '2026-10-06-session-c2', 'lane-snapshot.json'
+	'.claude', 'scratch', 'lane-snapshot.json'
 );
 
 // --------------------------------------------------------------------------------------------------
@@ -267,8 +266,8 @@ function selfTest() {
 	);
 	// 6. The gate must not report its own snapshot, a lane report or a plan edit as an unowned code edit.
 	for ( const doc of [
-		'.claude/reports/2026-10-06-session-c2/lane-snapshot.json',
-		'.claude/reports/2026-10-06-session-c2/lane-reports/W1-A.md',
+		'.claude/scratch/lane-snapshot.json',
+		'.claude/reports/open-register.json',
 		'.claude/plans/archive/2026-10-06-spec47-route-cleanup.md',
 	] ) {
 		expect( `${ doc } is ignored as prose, not judged as code`, ignored( doc ) ? 0 : 1, 0 );

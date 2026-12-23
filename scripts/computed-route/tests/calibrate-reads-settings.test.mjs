@@ -1,5 +1,5 @@
-// Calibration reaches every routed SGS setting whose css_property is a CSS property (Phase 3 loop 1,
-// .claude/reports/2026-10-25-no-setting-diagnosis.md): sgs/container.overflow, sgs/text.fontVariantNumeric,
+// Calibration reaches every routed SGS setting whose css_property is a CSS property (Phase 3 loop 1):
+// sgs/container.overflow, sgs/text.fontVariantNumeric,
 // sgs/text.textShadow and sgs/decorative-image.shape were absent from the cache because `longhands()` dropped a
 // css_property that READ_PROPS does not list (font-variant-numeric, clip-path), never reached a shorthand through its
 // read longhands (overflow), and planned no marker for a free-text text-shadow.

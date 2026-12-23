@@ -90,7 +90,7 @@ Axes: **Tier** (V/G + why the lower tier can't) · **Level** (site / template / 
   | **Firefox** | not yet | ❌ not shipped in stable |
 
   Global support **85.43%**. MDN: *"This feature is not Baseline because it does not work in some of the most widely-used browsers."* **The blocker is FIREFOX, not Safari.** The V/G boundary itself is unmoved — cross-browser-critical multi-keyframe scrubs are still G — but the reason is Firefox, and a JS driver written for this gap is the PRIMARY path for Firefox users, not a fallback for a rare browser. (`@property`, by contrast, is safe at **94.21%** — Chrome/Edge 85+, Firefox 128+, Safari 16.4+.)
-- **FR-38-8 Horizontal scroll panel.** A `sgs/container` **block variation** ("Horizontal scroll section"): vertical scroll maps to horizontal travel of a pinned row. Mobile (<768) falls back to native horizontal scroll-snap (the Tier V carousel pattern); keyboard users get normal sequential focus (no scroll-jacking of focus order).
+- **FR-38-8 Horizontal scroll panel.** A `sgs/container` **block variation** ("Horizontal scroll section"): vertical scroll maps to horizontal travel of a pinned row. Mobile (<768) falls back to native horizontal scroll-snap (the Tier V carousel pattern); keyboard users get normal sequential focus (no scroll-jacking of focus order). The pin ends with about 100px of empty band to the right of the last panel, accepted so that the last panel reaches the first panel's start position (Bean, 2026-07-30).
 
 > **Keyboard focus contract (FR-38-6, FR-38-8) — LIVE-VERIFIED.** §2's "keyboard users get normal sequential focus" is measured, and it holds.
 >

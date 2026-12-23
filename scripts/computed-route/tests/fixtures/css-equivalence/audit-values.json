@@ -1,5 +1,5 @@
 {
-	"why": "One plain CSS value per property of .claude/reports/2026-10-19-css-equivalence-audit.json with a setting or block-default verdict, taken from that property's first draft occurrence (a template expression replaced by the value it evaluates to, prose dropped). tests/css-equivalence-audit.test.mjs reads it.",
+	"why": "One plain CSS value per property of audit.json (this folder) with a setting or block-default verdict, taken from that property's first draft occurrence (a template expression replaced by the value it evaluates to, prose dropped). tests/css-equivalence-audit.test.mjs reads it.",
 	"values": {
 		"align-self": "flex-start",
 		"justify-self": "center",

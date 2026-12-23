@@ -1,6 +1,6 @@
 // What calibration reads (Spec 48 FR-48-8 step 5): every CSS property a block's own stylesheet, the theme or a setting
 // under another name paints on a draft's elements is read, so its default paint is recorded and a draft value equal to
-// it is judged equal instead of becoming a no-setting row (.claude/reports/2026-10-19-css-equivalence-audit.md).
+// it is judged equal instead of becoming a no-setting row (19 October CSS equivalence audit).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { READ_PROPS, INHERITED, longhands } from '../lib/calibrate-props.mjs';
@@ -26,7 +26,7 @@ test( 'MUST FAIL: calibration reads every property a block default, the theme or
 	assert.deepEqual( missing, [], 'unread properties have no recorded default paint, so a draft value equal to the block default reads as a no-setting row' );
 } );
 
-// Phase 3 loop 1 (.claude/reports/2026-10-25-no-setting-diagnosis.md): position and z-index painted by block stylesheets
+// Phase 3 loop 1: position and z-index painted by block stylesheets
 // (`.sgs-container`, `.sgs-hero`, `:where(.sgs-container) > *`) were never read, so ~741 Indus rows had an unmeasured default;
 // the resting transition list and behaviour, and background-origin, could not settle against the default paint.
 test( 'MUST FAIL: position, z-index, the transition list and behaviour, and background-origin are read', () => {

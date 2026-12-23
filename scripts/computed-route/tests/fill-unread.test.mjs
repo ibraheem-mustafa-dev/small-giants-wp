@@ -1,5 +1,5 @@
 // FR-47-4 step 5: nothing Fill leaves unjudged on a measured node is dropped silently. The 2026-10-09 footer Fill
-// (.claude/reports/2026-10-09-skeleton-writer-test/evidence/fill-report.md) dropped five sgs/business-info settings with
+// dropped five sgs/business-info settings with
 // no row: addressLink and showIcon (presence; addressLink never calibrated, showIcon's icon element never read),
 // hoursLayout (a layout enum calibration reads no presence for), hoursRowJustify and labelColour (their elements never
 // named by a draftSlots finder). Calibration is shaped as the real cache/business-info.json (gitignored, copied here);
