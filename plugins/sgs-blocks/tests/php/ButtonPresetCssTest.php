@@ -129,7 +129,7 @@ final class ButtonPresetCssTest extends TestCase {
 		$dir = dirname( __DIR__, 4 ) . '/theme/sgs-theme/assets/css/';
 		foreach ( array( 'core-blocks-critical.css', 'core-blocks.css' ) as $file ) {
 			$css = (string) file_get_contents( $dir . $file );
-			$this->assertMatchesRegularExpression( '/@media \(prefers-reduced-motion: reduce\)\s*\{[^@]*\.(wp-block-button__link|sgs-header-cta \.wp-block-button__link):hover\s*\{[^}]*transform:\s*none/s', $css, $file );
+			$this->assertMatchesRegularExpression( '/@media \(prefers-reduced-motion: reduce\)\s*\{[^@]*\.(wp-block-button__link|sgs-header-cta \.wp-block-button__link)(?::where\(:not\(\.wc-block-components-button\)\))?:hover\s*\{[^}]*transform:\s*none/s', $css, $file );
 		}
 	}
 }

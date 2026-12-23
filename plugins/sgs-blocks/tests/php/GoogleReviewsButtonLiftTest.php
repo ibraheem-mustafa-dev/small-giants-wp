@@ -105,7 +105,7 @@ final class GoogleReviewsButtonLiftTest extends TestCase {
 		foreach ( array( 'see-all', 'write-review' ) as $button ) {
 			$this->assertSame(
 				1,
-				preg_match( '/:where\(\s*\.sgs-google-reviews__' . $button . ':hover\s*,\s*\.sgs-google-reviews__' . $button . ':focus-visible:where\(:not\([^)]*\)\)\s*\)\s*\{\s*transform:([^;]+);/', $sheet, $m ),
+				preg_match( '/:where\(\s*\.sgs-google-reviews__' . $button . ':hover\s*,\s*\.sgs-google-reviews__' . $button . ':focus-visible:where\(:not\([^)]*\)\)\s*\)(?::where\(:not\([^)]*\)\))?\s*\{\s*transform:([^;]+);/', $sheet, $m ),
 				"the default hover rule of {$button} sits at zero specificity, so a rule the block prints wins"
 			);
 			foreach ( array( 'lift', 'scale', 'rotate' ) as $part ) {
