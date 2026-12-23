@@ -37,6 +37,11 @@ Indus stage clock times: Solve 51 min, walk 48, menu current-page read 29, apply
 
 Bean, 23 December: hardware is a bonus, "the main focus is the goal speed without lowering the quality of the results"; helpers do their own research and test replacing stages, merging two into one, or more streamlined logic. Brief `A:/sgs-bench/r/brief.md`, reports `A:/sgs-bench/r/<name>/report.md`: `read` (one shared reading of a page for every stage), `solve` (settings found without saving the page each round), `flow` (the shape of the whole clone, redoing only what changed), `checks` (gates, tests, build, deploy, seeding), `wp` (local WordPress and what the hardware can give). Prototypes only, in that folder; when both groups have reported, one combined design goes to Bean with only the choices that change records or checks.
 
+**Reported, claims not yet checked by me:**
+
+- `read`: reading a page at rest is about 2% of a walk; hovering parts one by one is 42% and forced states 29%. Reading the style rules first and running hovers on several pages at once would bring the walk from 48 to about 23 minutes with the same records; floor 5 to 8. Passed to `sp-walk`.
+- `solve`: an unsaved drawing of a page matches a saved one and takes 1.7 s instead of 42 to 44; trying each setting alone that way takes the largest page from 34 to about 10 minutes and is more accurate, because the present undo can blame the wrong setting (Indus wholesale icon size). It changes Solve's trial and undo records, so it goes to Bean in the combined design. Two causes to look into whatever the design: the hero gap write that is wrong on about 20 Indus pages, and `sgs/timeline` refusing per-device `descriptionMargin` and `contentPadding`.
+
 ## Hardware
 
 - The work drive E: (work folders, and the Linux disk holding every local site) is an old SATA drive: 99% busy with the processor at 30 to 50% (seven helpers running). The NVMe is A: and sat idle. Copying one source tree and deleting it took 7.7 s on E: and 1.3 s on A:; 300 safe database-style writes 3.5 s and 0.26 s. A step that is held up by the processor gains nothing from the move, so long jobs are to be timed on both drives when the machine is quiet.
