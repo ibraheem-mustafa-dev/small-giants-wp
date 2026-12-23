@@ -172,5 +172,29 @@
 		"find": "JSON.stringify( [ code.hash, texts ] )",
 		"replace": "JSON.stringify( [ code.hash ] )",
 		"why": "a changed reader data file would not age the record"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "...( READS.links( stages ) ? [ guard( 'brand pages', () => brandLinkCheck( at ) ) ] : [] ),",
+		"replace": "",
+		"why": "a site run without the catalogue step writes shop filter links and says nothing"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "if ( branded && ! catalogue.brands ) {",
+		"replace": "if ( false ) {",
+		"why": "a catalogue read before the brands passes"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "const missing = brands.filter( ( b ) => ! brandPage( catalogue, b.name ) ).map( ( b ) => b.name );",
+		"replace": "const missing = [];",
+		"why": "a brand with no recorded page passes"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "links: after( 'propose', 'fill', 'apply' ),",
+		"replace": "links: () => true,",
+		"why": "a walk alone is stopped"
 	}
 ]

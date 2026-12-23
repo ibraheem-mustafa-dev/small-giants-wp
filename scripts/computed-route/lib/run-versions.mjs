@@ -9,6 +9,7 @@
 //   fill        a Fill a run reuses, against the draft (its origin stamp)
 //   snapshot    theme-snapshot.json against the export
 //   page map    against today's reader (lib/page-map-fresh.mjs)
+//   brand pages catalogue.json records the page of every brand it lists (the catalogue step), for the stages that write links
 //   database    each block's settings and setting record against the framework database the run reads
 //   records     each setting record against the files its renders read
 //   build       the plugin's build/ against the sources it was built from (the stamp webpack.config.js writes)
@@ -34,6 +35,7 @@ import { recordReader } from './record-reader.mjs';
 import { stageMark, unfinishedFill } from './stage-mark.mjs';
 import { isTimeout } from './intake-defects-store.mjs';
 import { sharedFrameworkDbPath } from './framework-db.mjs';
+import { brandPage } from './draft-link.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const exec = promisify( execFile );
@@ -47,6 +49,7 @@ const READS = {
 	records: after( 'propose', 'fill', 'solve', 'apply' ),
 	site: after( 'fill', 'build', 'solve', 'apply', 'walk', 'verify' ),
 	reusedFill: ( stages ) => ! stages.includes( 'fill' ) && after( 'build', 'solve', 'apply', 'walk', 'verify' )( stages ),
+	links: after( 'propose', 'fill', 'apply' ),
 };
 // What a run executes or renders from: the files a checkout behind origin/main can be old in.
 const CODE_PATHS = [ 'scripts/computed-route', 'scripts/parity', 'scripts/local-wp', 'scripts/wp-build-page.js', 'plugins', 'theme' ];
@@ -170,6 +173,23 @@ function snapshotCheck( { repo, client } ) {
 function pageMapCheck( { repo, client } ) {
 	const why = pageMapStaleProblem( { repo, client } );
 	return why ? old( 'page map', why, `${ pageMapCommand( client ) }, then commit sites/${ client }/build/page-map.json` ) : ok( 'page map', 'what today\'s reader proposes' );
+}
+
+// ---------------------------------------------------------------- the brands' own pages
+// A draft link that filters by one brand goes to that brand's page only when catalogue.json records the page's link, which
+// the catalogue step writes (lib/draft-link.mjs::brandPage); without it the link is silently a shop filter address.
+function brandLinkCheck( { repo, client, site } ) {
+	const file = path.join( repo, 'sites', client, 'build', 'catalogue.json' );
+	const catalogue = fs.existsSync( file ) ? readJson( file ) : null;
+	const branded = ( catalogue?.products || [] ).some( ( p ) => p.brand );
+	if ( branded && ! catalogue.brands ) {
+		return old( 'brand pages', 'catalogue.json was read before the brands were listed, so every brand link would be written as a shop filter', `node scripts/computed-route/intake.mjs --catalogue ${ client }, then node scripts/computed-route/site-build.mjs ${ client } --site ${ site } --catalogue --apply` );
+	}
+	const brands = catalogue?.brands || [];
+	const missing = brands.filter( ( b ) => ! brandPage( catalogue, b.name ) ).map( ( b ) => b.name );
+	return missing.length
+		? old( 'brand pages', `catalogue.json records no one brand page for ${ some( missing ) }, so a link to ${ 1 === missing.length ? 'it' : 'them' } would be written as a shop filter`, `node scripts/computed-route/site-build.mjs ${ client } --site ${ site } --catalogue --apply` )
+		: ok( 'brand pages', brands.length ? `${ brands.length } brand(s), each with its own page recorded` : 'the catalogue lists no brands' );
 }
 
 // ---------------------------------------------------------------- records a failed or stopped stage left (lib/stage-mark.mjs)
@@ -466,6 +486,7 @@ export async function checkRunVersions( { repo, client, site, target, stages, ke
 		...( READS.reusedFill( stages ) ? [ guard( 'reused Fill', () => reusedFillCheck( at ) ) ] : [] ),
 		...( READS.intake( stages ) ? [ guard( 'theme snapshot', () => snapshotCheck( at ) ) ] : [] ),
 		...( READS.pageMap( stages ) ? [ guard( 'page map', () => pageMapCheck( at ) ) ] : [] ),
+		...( READS.links( stages ) ? [ guard( 'brand pages', () => brandLinkCheck( at ) ) ] : [] ),
 		...( READS.database( stages ) ? [ guard( 'database', () => databaseCheck( { repo, dbFile } ) ) ] : [] ),
 		...( READS.records( stages ) ? [ guard( 'setting records', () => recordsCheck( at ) ) ] : [] ),
 		...( READS.site( stages ) ? [ guard( 'build', () => buildCheck( at ) ), guard( 'site copy', () => siteChecks( { repo, site, target, ...( themeJson ? { themeJson } : {} ) } ) ) ] : [] ),

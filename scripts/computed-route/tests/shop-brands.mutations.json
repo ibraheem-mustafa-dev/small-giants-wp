@@ -7,10 +7,14 @@
 	{ "file": "lib/draft-shop-query.mjs", "find": "'brands' === key && 1 === values.length ? values[ 0 ] : brand", "replace": "'brands' === key ? values[ 0 ] : brand", "why": "two brands go to the first one's page" },
 	{ "file": "lib/draft-link.mjs", "find": "if ( page ) {", "replace": "if ( false ) {", "why": "the recorded brand page is never used" },
 	{ "file": "lib/draft-link.mjs", "find": "return 1 === links.size ? [ ...links ][ 0 ] : null;", "replace": "return [ ...links ][ 0 ] ?? null;", "why": "two sites that disagree give one of their links" },
-	{ "file": "lib/draft-shop-empty.mjs", "find": "return 'Identifier' === list?.type && looped.has( list.name ) && brandFiltered( src.idx, list );", "replace": "return false;", "why": "the draft's empty state is never found" },
-	{ "file": "lib/draft-shop-empty.mjs", "find": "if ( ( n.innerBlocks || [] ).some( ( c ) => NO_RESULTS === c.name ) ) {", "replace": "if ( false ) {", "why": "a second empty state is added beside the first" },
-	{ "file": "lib/site-build-shop-options.mjs", "find": "if ( artefacts.empty && placeShopEmpty( work, artefacts.empty.words, artefacts.empty.address ) ) {", "replace": "if ( false ) {", "why": "the shop template says nothing when its list is empty" },
-	{ "file": "lib/site-build-shop-options.mjs", "find": "return catalogue?.brands?.length && fs.existsSync( folder )", "replace": "return fs.existsSync( folder )", "why": "a shop with no brands gains an empty state too" },
+	{ "file": "lib/draft-shop-empty.mjs", "find": "return Boolean( tested ) && made.has( resolveName( L, tested )?.decl );", "replace": "return false;", "why": "the draft's empty state is never found" },
+	{ "file": "lib/draft-shop-empty.mjs", "find": "return Boolean( tested ) && made.has( resolveName( L, tested )?.decl );", "replace": "return Boolean( tested );", "why": "another list's empty state is taken for the shop's" },
+	{ "file": "lib/draft-list.mjs", "find": "\t\t\t\twalk( r.init );\n", "replace": "", "why": "an empty test on the list the shown page is cut from is missed" },
+	{ "file": "lib/draft-shop-empty.mjs", "find": ": 'BinaryExpression' === n.type && /^===?$/.test( n.operator ) && zero( n.right ) ? lengthOf( n.left ) : null );", "replace": ": null );", "why": "an empty test written as length === 0 is missed" },
+	{ "file": "lib/draft-shop-empty.mjs", "find": "if ( 'woocommerce/product-collection' !== n.name || ! n.attributes?.query?.inherit ) {", "replace": "if ( 'woocommerce/product-collection' !== n.name ) {", "why": "a related products list takes the shop's words" },
+	{ "file": "lib/draft-shop-empty.mjs", "find": "if ( JSON.stringify( none.innerBlocks ) !== JSON.stringify( next ) ) {", "replace": "if ( true ) {", "why": "writing the same words again reads as a change" },
 	{ "file": "lib/draft-shop-empty.mjs", "find": "attributes: { content: title, level: 'h2', textAlign: centre, ...look.title }", "replace": "attributes: { content: title, level: 'h2', textAlign: centre }", "why": "the title keeps the theme's size, not the draft's" },
-	{ "file": "lib/draft-shop-empty.mjs", "find": "const colour = s.color || inherited;", "replace": "const colour = s.color;", "why": "the sentence loses the box's colour" }
+	{ "file": "lib/draft-shop-empty.mjs", "find": "const colour = s.color || inherited;", "replace": "const colour = s.color;", "why": "the sentence loses the box's colour" },
+	{ "file": "lib/site-build-shop-options.mjs", "find": "if ( fillShopEmpty( work, state, address ) ) {", "replace": "if ( false ) {", "why": "the shop template keeps the theme's sentence with no way back" },
+	{ "file": "lib/site-build-shop-options.mjs", "find": "const state = emptyStateOf( { source: artefacts.source, list: ev.listed } );", "replace": "const state = null;", "why": "the draft's words never reach the shop" }
 ]

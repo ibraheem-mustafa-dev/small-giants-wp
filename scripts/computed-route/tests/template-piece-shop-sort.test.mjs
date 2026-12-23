@@ -165,3 +165,13 @@ test( 'MUST FAIL: a card read at the root of the card its loop cell mounts still
 	tree2[ 0 ].innerBlocks[ 1 ].innerBlocks[ 1 ].innerBlocks[ 0 ].innerBlocks[ 0 ].draftRef = { tpl: 'Root/90#0' };
 	assert.equal( place( ctx( { tree: tree2, inventory: loose } ), COUNT ).tree, undefined );
 } );
+
+test( 'MUST FAIL: a product list read at the loop\'s container, outside the loop, still finds the listing through its card', () => {
+	const tree = TREE();
+	collection( tree ).innerBlocks[ 0 ].draftRef = { tpl: 'Root/26#0' };
+	const sorted = place( ctx( { tree } ), SORT );
+	assert.equal( sorted.placed.length, 1, JSON.stringify( sorted ) );
+	const counted = place( ctx( { tree: sorted.tree } ), COUNT );
+	assert.equal( counted.placed.length, 1, JSON.stringify( counted ) );
+	assert.deepEqual( counted.tree[ 0 ].innerBlocks[ 1 ].innerBlocks.map( ( x ) => x.name ), [ 'woocommerce/product-results-count', 'woocommerce/product-collection' ] );
+} );

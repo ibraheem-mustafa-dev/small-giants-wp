@@ -139,8 +139,14 @@
 	},
 	{
 		"file": "lib/template-piece-shop-sort.mjs",
-		"find": "index.chain( refKey( card.node ) ).map( ( k ) => loopListOf( index.byKey.get( k ) ) ).find( Boolean ) ?? null",
-		"replace": "loopListOf( index.byKey.get( refKey( card.node ) ) )",
+		"find": "index.chain( refKey( node ) ).map( ( k ) => loopListOf( index.byKey.get( k ) ) ).find( Boolean ) ?? null",
+		"replace": "loopListOf( index.byKey.get( refKey( node ) ) )",
 		"why": "a card read at its mounted component's root names no listing"
+	},
+	{
+		"file": "lib/template-piece-shop-sort.mjs",
+		"find": "treeNodes( all[ 0 ].node.innerBlocks ).reverse().map( ( r ) => loopOf( r.node ) )",
+		"replace": "[ treeNodes( all[ 0 ].node.innerBlocks ).find( ( r ) => refKey( r.node ) ) ].map( ( r ) => loopOf( r?.node ) )",
+		"why": "the product list block's own element, outside the loop, is taken for the card"
 	}
 ]

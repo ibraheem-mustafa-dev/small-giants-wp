@@ -155,7 +155,12 @@
 	"rules": {
 		"doc": "Framework-wide verdicts that settle an element before any scoring (lib/skeleton-rules.mjs holds the mechanisms; each verdict names its rule id on the row, and the review groups rows by it). Precedence: a client decision, then these rules, then a finaliser pick or a standing element decision, then the database scoring. Every block named here is checked against the framework database on load.",
 		"decided": "Bean, review of 2026-10-13 (Spec 48 FR-48-6)",
-		"coreExceptions": [],
+		"coreExceptions": [
+			{ "block": "core/query-pagination", "reason": "the page links under the shop's product list, as the theme's shop template holds them: no SGS block pages a WooCommerce product collection (2026-12-23)" },
+			{ "block": "core/query-pagination-previous", "reason": "the previous-page link inside core/query-pagination" },
+			{ "block": "core/query-pagination-numbers", "reason": "the page numbers inside core/query-pagination" },
+			{ "block": "core/query-pagination-next", "reason": "the next-page link inside core/query-pagination" }
+		],
 		"filterRail": {
 			"reason": "the draft's filter rail on the shop template is the framework's working filter: WooCommerce's product filters inside the theme's #sgs-shop-filters aside, one heading and filter per group, as archive-product.html composes it and the theme's filter drawer builds its groups from (Spec 48 FR-48-61); found by structure from the catalogue's facets (lib/skeleton-filter-rail.mjs), never by words",
 			"block": "sgs/container",
@@ -203,8 +208,12 @@
 				"shop": {
 					"block": "woocommerce/product-collection",
 					"attributes": { "queryId": 0, "query": { "inherit": true, "perPage": 24, "isProductCollectionBlock": true }, "tagName": "div", "displayLayout": { "type": "flex", "columns": 3, "shrinkColumns": true }, "queryContextIncludes": [ "collection" ] },
-					"inner": [ { "name": "woocommerce/product-template", "readsRegion": true, "innerBlocks": [ { "name": "sgs/product-card", "attributes": { "sourceMode": "wc-product" } } ] } ],
-					"reason": "WooCommerce's product collection draws the shop's products, each in the site's own sgs/product-card, as the hand-built reference shop's archive-product copy has them; its column count is the draft's cards per row at 1440, and its product list (`readsRegion`) is read at the listing element for the draft's columns, gap and card minimum width (R251)"
+					"inner": [
+						{ "name": "woocommerce/product-template", "readsRegion": true, "innerBlocks": [ { "name": "sgs/product-card", "readsItem": true, "attributes": { "sourceMode": "wc-product" } } ] },
+						{ "name": "core/query-pagination", "attributes": { "layout": { "type": "flex", "justifyContent": "center" } }, "innerBlocks": [ { "name": "core/query-pagination-previous" }, { "name": "core/query-pagination-numbers" }, { "name": "core/query-pagination-next" } ] },
+						{ "name": "woocommerce/product-collection-no-results", "innerBlocks": [ { "name": "sgs/text", "attributes": { "text": "No products match your filters. Try adjusting or clearing them." }, "decided": { "textAlign": { "desktop": "center" } } } ] }
+					],
+					"reason": "WooCommerce's product collection draws the shop's products, each in the site's own sgs/product-card, as the hand-built reference shop's archive-product copy has them; its column count is the draft's cards per row at 1440, and its product list (`readsRegion`) is read at the listing element for the draft's columns, gap and card minimum width (R251). Beside the list it holds what the theme's shop template holds: the page links, so every product is reachable when the catalogue holds more than one page, and the message shown when nothing matches"
 				}
 			}
 		},

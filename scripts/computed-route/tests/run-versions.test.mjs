@@ -136,6 +136,21 @@ test( 'records read from an earlier export are all refused at once, each with it
 	assert.match( refusal( problems ), /4 input\(s\)[\s\S]*intake\.mjs acme --surfaces story/ );
 } );
 
+test( 'MUST FAIL: a run that writes links refuses a listed brand with no recorded page, and a catalogue read before the brands', async ( t ) => {
+	const f = fixture( t );
+	const catalogue = ( more ) => write( path.join( f.client, 'build', 'catalogue.json' ), { products: [ { brand: 'Ash & Co' } ], ...more } );
+	const problem = async ( o ) => ( await f.check( o ) ).problems.find( ( p ) => 'brand pages' === p.input );
+	catalogue( {} );
+	assert.match( ( await problem() ).why, /read before the brands/ );
+	catalogue( { brands: [ { name: 'Ash & Co' }, { name: 'Bramble' } ], sites: { 'local-acme': { brands: { 'Ash & Co': { id: 1, link: '/brand/ash-co/' } } } } } );
+	const missing = await problem();
+	assert.match( missing.why, /no one brand page for Bramble/ );
+	assert.match( missing.cure, /site-build\.mjs acme --site local-acme --catalogue --apply/ );
+	assert.equal( await problem( { stages: [ 'walk' ] } ), undefined, 'a run that writes no link is not stopped' );
+	catalogue( { brands: [ { name: 'Ash & Co' } ], sites: { 'local-acme': { brands: { 'Ash & Co': { id: 1, link: '/brand/ash-co/' } } } } } );
+	assert.equal( await problem(), undefined );
+} );
+
 test( 'skeleton files and a Fill reused from an earlier export are refused', async ( t ) => {
 	const f = fixture( t );
 	f.exportDraft( '<main>two</main>\n' );

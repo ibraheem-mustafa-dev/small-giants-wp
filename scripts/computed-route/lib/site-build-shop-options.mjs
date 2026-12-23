@@ -43,9 +43,10 @@ import { sortOptionsOf } from './template-piece-shop-sort.mjs';
 import { productFieldsOf } from './template-pieces-context.mjs';
 import { toggleFacet, toggleStatePhp } from './site-build-catalogue-toggle.mjs';
 import { loadCatalogue } from './catalogue-read.mjs';
-import { emptyStateOf, placeShopEmpty } from './draft-shop-empty.mjs';
+import { isCut } from './draft-list.mjs';
+import { emptyStateOf, fillShopEmpty } from './draft-shop-empty.mjs';
 import { permalinkOf } from './fill-route.mjs';
-import { findBlock, holdsShopPanel, placeFilterSwitch, placeFilterToggle, placeShopHeading, placeShopLine, placeShopSettings, SHOP_COPY } from './site-build-shop-blocks.mjs';
+import { findBlock, holdsShopPanel, placeFilterSwitch, placeFilterToggle, placeShopHeading, placeShopLine, placeShopSettings, SHOP_COPY, SHOP_SETTINGS } from './site-build-shop-blocks.mjs';
 import { shopFacts } from './draft-shop-query.mjs';
 import { placeShopLayout } from './site-build-shop-layout.mjs';
 import { loadAddPress } from './draft-add-press.mjs';
@@ -71,7 +72,7 @@ function shopAddress( build ) {
 	return ( row && permalinkOf( row, rows ) ) || '/shop/';
 }
 
-// The shop surface's artefacts for a client: { entry, key, inventory, proposal, tree, source, catalogue, heading, empty } (each null when
+// The shop surface's artefacts for a client: { entry, key, inventory, proposal, tree, source, catalogue, heading, address } (each null when
 // its file or draft rule is absent), or null when no surfaces.json entry builds the shop template.
 export function readShopArtefacts( { repo, client } ) {
 	const build = path.join( repo, 'sites', client, 'build' );
@@ -95,14 +96,8 @@ export function readShopArtefacts( { repo, client } ) {
 		catalogue,
 		heading: fs.existsSync( folder ) ? shopFacts( { folder, catalogue } ).heading : null,
 		addPress: loadAddPress( build ),
-		empty: shopEmptyState( { catalogue, folder, build } ),
+		address: shopAddress( build ),
 	};
-}
-
-// What the shop says when its list is empty, or null when the catalogue lists no brands: a catalogue with brands gives the
-// site brand pages, any of which may have no product (lib/draft-shop-empty.mjs). { words (the draft's, else null), address }.
-export function shopEmptyState( { catalogue, folder, build } ) {
-	return catalogue?.brands?.length && fs.existsSync( folder ) ? { words: emptyStateOf( { folder } ), address: shopAddress( build ) } : null;
 }
 
 // The shop setting ids every node marked ownAlternativeBelow (scope theme-mod) gives: { set: { mod: { value, evidence } }, unread: [ { option, why } ] }.
@@ -139,7 +134,10 @@ export function shopEvidence( a ) {
 	const placed = proposal.templatePieces?.placed || [];
 	const countKey = placed.find( ( p ) => 'woocommerce/product-results-count' === p.block )?.run?.[ 0 ] || null;
 	const count = countKey ? index.byKey.get( countKey ) : null;
-	const ev = { ...a, index, proposal, L, template, listing, inListing, rail, count };
+	// The listing's own loop: the first loop inside the listing element beyond the ones around it (a card's own loops come after).
+	const loops = ( e ) => ( e?.membership || [] ).filter( ( m ) => 'sc-for' === m.kind );
+	const listed = listing ? index.elements.filter( inListing ).map( ( e ) => loops( e )[ loops( listing ).length ] ).find( Boolean )?.list ?? null : null;
+	const ev = { ...a, index, proposal, L, template, listing, listed, inListing, rail, count };
 	return { ...ev, toggle: proposal.filterRail?.toggle ? index.byKey.get( proposal.filterRail.toggle ) : toggleOf( ev ) };
 }
 
@@ -275,8 +273,22 @@ GRID_READERS.narrowLayout = ( ev ) => {
 	return r.count >= 2 ? yes( 'grid', `${ firstRow( r, width ) } on the phone, so its cards are upright, not the one-a-row strip` ) : no( `the draft shows one card a row at ${ width }, so the narrow layout is left as it is` );
 };
 
+// A draft that shows its whole list (no pager, no load-more button: the list is never cut) asks for as many products at once as
+// the setting takes; a list past that keeps the button and, past what the theme serves, its numbered pages.
+const wholeList = ( option ) => ( ev ) => {
+	if ( ! ev.L || ! ev.listed ) {
+		return no( 'the draft\'s listing loop was not read, so whether it shows the whole list is not known' );
+	}
+	if ( isCut( ev.L, ev.listed ) ) {
+		return no( `the draft cuts its list ${ ev.listed } to a part (it pages it or loads more), so the theme's own batches are kept` );
+	}
+	return yes( SHOP_SETTINGS.find( ( r ) => r.ids?.[ option ] ).max, `the draft draws every product of ${ ev.listed } at once, with no pager or load-more button` );
+};
+
 export const READERS = {
 	...GRID_READERS,
+	wholeListBatch: wholeList( 'sgs_shop_batch_size' ),
+	wholeListFirstLoad: wholeList( 'sgs_shop_desktop_first_load' ),
 	separateLines: ( ev ) => {
 		const r = ev.addPress;
 		if ( ! r?.found || ! r.lines ) {
@@ -592,9 +604,12 @@ export function planShopBlocks( artefacts, tree, termSlug = '' ) {
 			notes.push( ...r.notes.map( ( n ) => `shop options: ${ n }` ) );
 		}
 	}
-	// What the shop shows when its list is empty, a brand's page with no product included.
-	if ( artefacts.empty && placeShopEmpty( work, artefacts.empty.words, artefacts.empty.address ) ) {
-		lines.push( `empty shop -> woocommerce/product-collection-no-results with ${ artefacts.empty.words ? 'the draft\'s words' : 'the theme\'s sentence' } and a button to ${ artefacts.empty.address }` );
+	// What a list that comes up empty shows (a brand with no product, a filter or a search that matches nothing): the draft's
+	// words for its listing, in every template's product collection that lists the page's own query.
+	const state = emptyStateOf( { source: artefacts.source, list: ev.listed } );
+	const address = artefacts.address || '/shop/';
+	if ( fillShopEmpty( work, state, address ) ) {
+		lines.push( `empty shop -> woocommerce/product-collection-no-results with ${ state ? 'the draft\'s words' : 'the theme\'s sentence' } and a button to ${ address }` );
 	}
 	const wanted = Object.fromEntries( Object.entries( decided.set ).filter( ( [ m ] ) => ! SITE_OPTIONS.includes( m ) && SWITCH_PLACE !== m ) );
 	const placed = placeShopSettings( work, wanted );

@@ -273,6 +273,19 @@ test( 'MUST FAIL: the shop\'s product grid is WooCommerce\'s product collection 
 	assert.ok( find( skeleton, 'sgs/heading' ) );
 } );
 
+test( 'MUST FAIL: the shop\'s product list holds the page links and the message for nothing matching, as the theme\'s shop template does', () => {
+	const { skeleton, problems } = run( SHOP, { role: 'shop', checkout: null } );
+	assert.deepEqual( problems, [] );
+	const pc = find( skeleton, 'woocommerce/product-collection' );
+	assert.deepEqual( pc.innerBlocks.map( ( x ) => x.name ), [ 'woocommerce/product-template', 'core/query-pagination', 'woocommerce/product-collection-no-results' ] );
+	assert.deepEqual( pc.innerBlocks[ 1 ].innerBlocks.map( ( x ) => x.name ), [ 'core/query-pagination-previous', 'core/query-pagination-numbers', 'core/query-pagination-next' ], 'every product stays reachable past one page' );
+	const message = pc.innerBlocks[ 2 ].innerBlocks[ 0 ];
+	assert.equal( message.name, 'sgs/text' );
+	assert.match( message.attributes.text, /\S/ );
+	assert.deepEqual( message.decided, { textAlign: { desktop: 'center' } }, 'a painting setting travels in decided, which Fill writes' );
+	assert.equal( message.draftRef, undefined, 'the message is not the card: it reads no product card\'s look' );
+} );
+
 test( 'no region without the structure: a page surface, a cart with only the drawer\'s lines, words alone, or two candidates', () => {
 	const m = ( els ) => inventoryModel( inv( els ) );
 	assert.equal( commerceRegion( { m: m( CART ), commerce: null, rule: RULE() } ), null, 'an ordinary page has no commerce role' );

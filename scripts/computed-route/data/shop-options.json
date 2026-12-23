@@ -52,9 +52,9 @@
 		{ "option": "sgs_shop_filter_box_size", "read": null, "why": "the checkbox list's looks are read from the rail's revealed rows, which the step does not read yet" },
 		{ "option": "sgs_shop_filter_box_border", "read": null, "why": "a native checkbox's border is the browser's own" },
 		{ "option": "sgs_shop_filter_heading_size", "read": null, "why": "the drawer's own title shows only with the drawer open, which the inventory does not read" },
-		{ "option": "sgs_shop_pagination_mode", "read": null, "why": "neither a pager nor a load-more button is drawn by the draft; the default shows every product of one batch" },
-		{ "option": "sgs_shop_batch_size", "read": null, "why": "neither a pager nor a load-more button is drawn by the draft" },
-		{ "option": "sgs_shop_desktop_first_load", "read": null, "why": "neither a pager nor a load-more button is drawn by the draft" },
+		{ "option": "sgs_shop_pagination_mode", "read": null, "why": "neither a pager nor a load-more button is drawn by the draft; the default keeps every product reachable with a button once a list passes one batch" },
+		{ "option": "sgs_shop_batch_size", "read": "wholeListBatch", "evidence": "a listing whose list the logic never cuts (no slice): every product is drawn at once, so each batch is the largest the setting takes" },
+		{ "option": "sgs_shop_desktop_first_load", "read": "wholeListFirstLoad", "evidence": "a listing whose list the logic never cuts: a wide screen loads the most the setting takes first" },
 		{ "option": "sgs_shop_load_more_label", "read": null, "why": "neither a pager nor a load-more button is drawn by the draft" },
 		{ "option": "sgs_shop_load_more_count_label", "read": null, "why": "neither a pager nor a load-more button is drawn by the draft" },
 		{ "option": "sgs_shop_load_more_loading_label", "read": null, "why": "neither a pager nor a load-more button is drawn by the draft" }

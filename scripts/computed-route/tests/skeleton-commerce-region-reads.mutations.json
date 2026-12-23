@@ -22,5 +22,29 @@
 		"find": "\"name\": \"woocommerce/product-template\", \"readsRegion\": true,",
 		"replace": "\"name\": \"woocommerce/product-template\",",
 		"why": "the rule would no longer mark the list"
+	},
+	{
+		"file": "data/skeleton-decisions.json",
+		"find": "{ \"name\": \"core/query-pagination\", \"attributes\": { \"layout\": { \"type\": \"flex\", \"justifyContent\": \"center\" } }, \"innerBlocks\": [ { \"name\": \"core/query-pagination-previous\" }, { \"name\": \"core/query-pagination-numbers\" }, { \"name\": \"core/query-pagination-next\" } ] },",
+		"replace": "",
+		"why": "the shop has no page links, so products past one page cannot be reached without the script"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": ": readsItem && item ?",
+		"replace": ": 'sgs/' === n.name.slice( 0, 4 ) && item ?",
+		"why": "the empty message is given the card's look"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "...( n.decided ? { decided: { ...n.decided } } : {} ), ",
+		"replace": "",
+		"why": "the message's alignment is lost"
+	},
+	{
+		"file": "data/skeleton-decisions.json",
+		"find": ",\n\t\t\t\t\t\t{ \"name\": \"woocommerce/product-collection-no-results\", \"innerBlocks\": [ { \"name\": \"sgs/text\", \"attributes\": { \"text\": \"No products match your filters. Try adjusting or clearing them.\" }, \"decided\": { \"textAlign\": { \"desktop\": \"center\" } } } ] }",
+		"replace": "",
+		"why": "a list that comes up empty says nothing"
 	}
 ]

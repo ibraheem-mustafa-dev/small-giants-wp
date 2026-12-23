@@ -1,0 +1,8 @@
+[
+	{ "file": "lib/draft-list.mjs", "find": "const cuts = ( n ) => [ 'slice', 'splice' ].includes( n.callee.property?.name ) && n.arguments.length > 0;", "replace": "const cuts = ( n ) => [ 'slice', 'splice' ].includes( n.callee.property?.name );", "why": "a copy of the list reads as a cut" },
+	{ "file": "lib/draft-list.mjs", "find": "cut ||= cuts( n );", "replace": "", "why": "a paged list reads as whole" },
+	{ "file": "lib/draft-list.mjs", "find": "L.all.filter( ( a ) => 'AssignmentExpression' === a.type && 'Identifier' === a.left.type && resolveName( L, a.left )?.decl === r.decl ).forEach( ( a ) => walk( a.right ) );", "replace": "", "why": "a list cut by a later assignment reads as whole" },
+	{ "file": "lib/draft-list.mjs", "find": "'concat' === n.callee.property?.name && n.arguments.forEach( walk );", "replace": "n.arguments.forEach( ( x ) => 'Identifier' === x.type ? walk( resolveName( L, x )?.init?.body ) : walk( x?.body ) );", "why": "a mapper's own cuts count as the list's" },
+	{ "file": "lib/site-build-shop-options.mjs", "find": "if ( isCut( ev.L, ev.listed ) ) {", "replace": "if ( false ) {", "why": "a paged draft takes the largest batch" },
+	{ "file": "lib/site-build-shop-options.mjs", "find": "return yes( SHOP_SETTINGS.find( ( r ) => r.ids?.[ option ] ).max,", "replace": "return yes( 24,", "why": "a whole list keeps the small batch" }
+]

@@ -35,14 +35,15 @@ const bare = ( expr ) => String( expr ?? '' ).replace( /^\{\{\s*|\s*\}\}$/g, '' 
 
 // The one product collection of the tree and the list its listing loop walks (the loop of the draft element its
 // product card was read at, or of its nearest ancestor: a card read at the root of the component its loop cell mounts carries
-// the loop on the cell): { collection, list } or { why }.
+// the loop on the cell): { collection, list } or { why }. The deepest node inside the collection that was read in a loop
+// answers: the product list block is read at the loop's container, outside the loop.
 function listingOf( tree, index ) {
 	const all = treeNodes( tree ).filter( ( r ) => COLLECTION === r.node.name );
 	if ( 1 !== all.length ) {
 		return { why: `the tree holds ${ all.length } ${ COLLECTION }` };
 	}
-	const card = treeNodes( all[ 0 ].node.innerBlocks ).find( ( r ) => refKey( r.node ) && index.byKey.has( refKey( r.node ) ) );
-	const list = card ? index.chain( refKey( card.node ) ).map( ( k ) => loopListOf( index.byKey.get( k ) ) ).find( Boolean ) ?? null : null;
+	const loopOf = ( node ) => index.chain( refKey( node ) ).map( ( k ) => loopListOf( index.byKey.get( k ) ) ).find( Boolean ) ?? null;
+	const list = treeNodes( all[ 0 ].node.innerBlocks ).reverse().map( ( r ) => loopOf( r.node ) ).find( Boolean ) ?? null;
 	return list ? { collection: all[ 0 ].node, list } : { why: `no block inside the ${ COLLECTION } was read at a draft element inside a loop` };
 }
 

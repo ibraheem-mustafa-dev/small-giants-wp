@@ -13,8 +13,8 @@ import path from 'node:path';
 import { readCatalogue } from '../lib/catalogue-read.mjs';
 import { brandPage, draftLinksFor, resolveDraftLink } from '../lib/draft-link.mjs';
 import { shopQuery } from '../lib/draft-shop-query.mjs';
-import { emptyStateOf, placeShopEmpty } from '../lib/draft-shop-empty.mjs';
-import { planShopBlocks, readShopArtefacts, shopEmptyState } from '../lib/site-build-shop-options.mjs';
+import { emptyStateOf, fillShopEmpty } from '../lib/draft-shop-empty.mjs';
+import { planShopBlocks, readShopArtefacts } from '../lib/site-build-shop-options.mjs';
 import { findBlocks } from '../lib/site-build-shop-blocks.mjs';
 import { REPO } from './fixtures/skeleton-widgets/build.mjs';
 
@@ -123,51 +123,63 @@ test( 'an unrecorded brand, or two sites that disagree, stay the shop\'s filter 
 	assert.equal( brandPage( null, 'Barbour' ), null );
 } );
 
-test( 'MUST FAIL: the draft\'s empty shop words are read by structure; a draft with none gives nothing', () => {
-	const words = ( folder ) => {
-		const { look, ...rest } = emptyStateOf( { folder } ) || {};
+// The shop draft's source and the list its listing loops over.
+const storeSource = () => ( { source: fs.readFileSync( path.join( invented().dir, 'Store.dc.html' ), 'utf8' ), list: '{{ shown }}' } );
+const shopDraft = ( client ) => {
+	const build = path.join( REPO, 'sites', client, 'build' );
+	const entry = JSON.parse( fs.readFileSync( path.join( build, 'surfaces.json' ), 'utf8' ) ).shop;
+	return fs.readFileSync( path.join( entry.draftDir ? path.resolve( REPO, entry.draftDir ) : folderOf( client ), entry.draftIndex ), 'utf8' );
+};
+const EYE_CARE = () => ( { source: shopDraft( 'eye-care-ward-end' ), list: '{{ results }}' } );
+
+test( 'MUST FAIL: the draft\'s empty shop words are read by structure from its listing\'s own list; a draft with none gives nothing', () => {
+	const words = ( args ) => {
+		const { look, ...rest } = emptyStateOf( args ) || {};
 		return look ? rest : null;
 	};
-	assert.deepEqual( words( folderOf( 'eye-care-ward-end' ) ), { title: 'Nothing matches all of that.', text: 'Loosen a filter, or message me and I\'ll see what I can find.', action: 'Clear filters' } );
-	assert.deepEqual( words( invented().dir ), { title: 'Bare shelves.', text: 'Nothing from this maker yet.', action: 'See everything' } );
-	assert.equal( words( folderOf( 'mamas-munches-redesign' ) ), null );
+	assert.deepEqual( words( EYE_CARE() ), { title: 'Nothing matches all of that.', text: 'Loosen a filter, or message me and I\'ll see what I can find.', action: 'Clear filters' } );
+	assert.deepEqual( words( storeSource() ), { title: 'Bare shelves.', text: 'Nothing from this maker yet.', action: 'See everything' } );
+	assert.equal( words( { ...storeSource(), list: '{{ makers }}' } ), null, 'another list\'s emptiness is not the shop\'s' );
+	assert.equal( words( { source: shopDraft( 'mamas-munches-redesign' ), list: '{{ results }}' } ), null );
+	// A list made from the listing's own, tested in a condition.
+	const gated = `<x-dc><sc-if value="{{ none }}"><div><p>Nothing in that range.</p><button>Show all</button></div></sc-if><sc-for list="{{ page }}" as="p">{{ p.name }}</sc-for></x-dc>
+<script type="text/x-dc" data-dc-script>class Component extends DCLogic { renderVals() { const all = M.products.filter( ( p ) => p.price < 9 ); const page = all.slice( 0, 8 ); return { page, none: M ? all.length === 0 : false }; } }</script>`;
+	assert.deepEqual( words( { source: gated, list: '{{ page }}' } ), { title: null, text: 'Nothing in that range.', action: 'Show all' } );
 } );
 
 test( 'MUST FAIL: the empty shop takes the look the draft states inline, and none it does not state', () => {
-	const { look } = emptyStateOf( { folder: folderOf( 'eye-care-ward-end' ) } );
+	const { look } = emptyStateOf( EYE_CARE() );
 	assert.deepEqual( look.box, { padding: { desktop: { top: '60px', right: '20px', bottom: '60px', left: '20px' } } } );
 	assert.deepEqual( look.title, { fontSize: { desktop: 28 }, fontWeight: '500', textColour: '#141414', margin: { desktop: { bottom: '8px' } } } );
 	assert.deepEqual( look.text, { textColour: '#6B655E', margin: { desktop: { top: '0px', right: '0px', bottom: '20px', left: '0px' } } } );
-	assert.deepEqual( emptyStateOf( { folder: invented().dir } ).look, { box: {}, title: {}, text: {} } );
+	assert.deepEqual( emptyStateOf( storeSource() ).look, { box: {}, title: {}, text: {} } );
 } );
 
-test( 'MUST FAIL: the built shop template says the draft\'s words where its list is empty, with a button to the shop', () => {
+const listing = ( inherit = true, inner = [ { name: 'woocommerce/product-template' }, { name: 'woocommerce/product-collection-no-results', innerBlocks: [ { name: 'sgs/text', attributes: { text: 'theme' } } ] } ] ) => [ { name: 'woocommerce/product-collection', attributes: { query: { inherit } }, innerBlocks: inner } ];
+
+test( 'MUST FAIL: the built shop template says the draft\'s words where its list is empty, with a button to the shop, brands or none', () => {
 	const artefacts = readShopArtefacts( { repo: REPO, client: 'eye-care-ward-end' } );
-	const catalogue = { ...artefacts.catalogue, brands: [ { name: 'Barbour' } ] };
-	const empty = shopEmptyState( { catalogue, folder: folderOf( 'eye-care-ward-end' ), build: path.join( REPO, 'sites', 'eye-care-ward-end', 'build' ) } );
-	// The template the site run builds is Fill's tree, whose product collection holds no empty state.
-	const work = structuredClone( artefacts.tree );
-	for ( const c of findBlocks( work, 'woocommerce/product-collection' ) ) {
-		c.innerBlocks = c.innerBlocks.filter( ( n ) => 'woocommerce/product-collection-no-results' !== n.name );
+	for ( const brands of [ [ { name: 'Barbour' } ], undefined ] ) {
+		const work = structuredClone( artefacts.tree );
+		for ( const c of findBlocks( work, 'woocommerce/product-collection' ) ) {
+			c.innerBlocks = [ ...c.innerBlocks.filter( ( n ) => 'woocommerce/product-collection-no-results' !== n.name ), ...listing()[ 0 ].innerBlocks.slice( 1 ) ];
+		}
+		const { tree } = planShopBlocks( { ...artefacts, catalogue: { ...artefacts.catalogue, brands } }, structuredClone( work ) );
+		const none = findBlocks( tree, 'woocommerce/product-collection-no-results' );
+		assert.equal( none.length, 1 );
+		const [ button ] = findBlocks( none, 'sgs/button' );
+		assert.deepEqual( [ button.attributes.label, button.attributes.url ], [ 'Clear filters', '/shop/' ] );
+		assert.equal( findBlocks( none, 'sgs/heading' )[ 0 ].attributes.content, 'Nothing matches all of that.' );
+		assert.deepEqual( findBlocks( none, 'sgs/heading' )[ 0 ].attributes.fontSize, { desktop: 28 } );
 	}
-	const { tree } = planShopBlocks( { ...artefacts, catalogue, empty }, work );
-	const none = findBlocks( tree, 'woocommerce/product-collection-no-results' );
-	assert.equal( none.length, 1 );
-	const [ button ] = findBlocks( none, 'sgs/button' );
-	assert.deepEqual( [ button.attributes.label, button.attributes.url ], [ 'Clear filters', '/shop/' ] );
-	assert.equal( findBlocks( none, 'sgs/heading' )[ 0 ].attributes.content, 'Nothing matches all of that.' );
-	assert.deepEqual( findBlocks( none, 'sgs/heading' )[ 0 ].attributes.fontSize, { desktop: 28 } );
 } );
 
-test( 'a catalogue with no brands places no empty state', () => {
-	const build = path.join( REPO, 'sites', 'eye-care-ward-end', 'build' );
-	assert.equal( shopEmptyState( { catalogue: { products: [] }, folder: folderOf( 'eye-care-ward-end' ), build } ), null );
-} );
-
-test( 'a collection that already has an empty state keeps it; a draft with no words gets the theme\'s sentence', () => {
-	const tree = [ { name: 'woocommerce/product-collection', innerBlocks: [ { name: 'woocommerce/product-template' } ] } ];
-	assert.equal( placeShopEmpty( tree, null, '/shop/' ), 1 );
-	assert.equal( placeShopEmpty( tree, null, '/shop/' ), 0 );
+test( 'MUST FAIL: a draft with no words gets the theme\'s sentence and a way back; a list of its own query is left alone', () => {
+	const tree = listing();
+	assert.equal( fillShopEmpty( tree, null, '/shop/' ), 1 );
+	assert.equal( fillShopEmpty( tree, null, '/shop/' ), 0, 'writing it again changes nothing' );
 	assert.equal( findBlocks( tree, 'sgs/text' )[ 0 ].attributes.text, 'No products match your filters. Try adjusting or clearing them.' );
+	assert.equal( findBlocks( tree, 'sgs/button' )[ 0 ].attributes.url, '/shop/' );
 	assert.equal( findBlocks( tree, 'sgs/heading' ).length, 0 );
+	assert.equal( fillShopEmpty( listing( false ), null, '/shop/' ), 0, 'a list of its own query (related products) keeps its own' );
 } );
