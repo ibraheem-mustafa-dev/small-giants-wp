@@ -11,7 +11,8 @@ import { paintedProps } from './css-families.mjs';
 import { calSameBox } from './fill-same-box.mjs';
 import { contentPartHomes, filledPartHomes } from './fill-part-pairing.mjs';
 import { pageBaseline } from './fill-page.mjs';
-import { spacingOwnership, carriedGaps } from './fill-spacing.mjs';
+import { spacingOwnership } from './fill-spacing.mjs';
+import { carriedSpaces, gapItems, innerGap } from './fill-gap-items.mjs';
 import { unstyledBaseline } from './fill-fixture.mjs';
 import { match as ledgerMatch } from './ledger.mjs';
 import { contextDiffs, heldPainters, measuredContext, settingPaints } from './equal-context.mjs';
@@ -590,7 +591,8 @@ export function planSpacing( st, rec ) {
 		} );
 		const held = holder && st.reads.widths[ w ]?.[ holder.id ];
 		const gapPaints = ( prop ) => ( held && ! held.missing ? gapPaintsNothing( prop, held.styles || {}, held ) : null );
-		const { shared, boxes } = gapItems( measured, rects, held );
+		const items = gapItems( measured, rects, held );
+		const { shared, boxes } = items;
 		const ownership = spacingOwnership( boxes, { unmeasured, gapPaints, declared: ( holder && st.reads.declared?.[ w ]?.[ holder.id ] ) || null } );
 		// Spaces inside one item are the children's own; the holder keeps the gap the draft states on it (lib/fill-gap-items.mjs).
 		if ( shared ) {
@@ -602,7 +604,7 @@ export function planSpacing( st, rec ) {
 		}
 		const rendered = measured.filter( ( c, i ) => rects[ i ] && false !== rects[ i ].inFlow && ( rects[ i ].w > 0 || rects[ i ].h > 0 ) );
 		// A stack the children own: the space a draft wrapper the skeleton dissolved leaves between two children (its margin,
-		// collapsed through) is in no child's own margin, so the child above carries it (lib/fill-spacing.mjs::carriedGaps).
+		// collapsed through) is in no child's own margin, so the child above carries it (lib/fill-gap-items.mjs::carriedSpaces).
 		if ( ownership.decisions.some( ( d ) => 'row-gap' === d.prop && 'children' === d.owner ) ) {
 			const px = ( v ) => ( /^-?[\d.]+px$/.test( String( v ?? '' ).trim() ) ? parseFloat( v ) : null );
 			const own = measured.map( ( c ) => {
@@ -610,7 +612,7 @@ export function planSpacing( st, rec ) {
 				const bottom = styles ? px( styles[ 'margin-bottom' ] ) : null;
 				return styles ? { top: px( styles[ 'margin-top' ] ), bottom: null === bottom ? null : bottom + ( shared ? innerGap( { st, rec, child: c, held, holderId: holder?.id, width: w } ) : 0 ) } : null;
 			} );
-			carriedGaps( rects, own, ! /flex$|grid$/.test( String( held?.layoutDisplay ?? 'block' ) ) && ! cloneAddsMargins( st.calFor( rec.name, rec ), holder?.slot ?? '', w ) ).forEach( ( { at, bottom } ) => {
+			carriedSpaces( { ...items, rects, own }, ! /flex$|grid$/.test( String( held?.layoutDisplay ?? 'block' ) ) && ! cloneAddsMargins( st.calFor( rec.name, rec ), holder?.slot ?? '', w ) ).forEach( ( { at, bottom } ) => {
 				const per = st.carried.get( measured[ at ] ) || {};
 				per[ w ] = bottom;
 				st.carried.set( measured[ at ], per );
@@ -626,6 +628,11 @@ export function planSpacing( st, rec ) {
 			// Margins between siblings move into the parent's gap; a first child's leading margin and a last child's
 			// trailing margin are not between siblings, so they stay.
 			rendered.forEach( ( c, i ) => {
+				// A margin inside its item is no part of the space between items: the child keeps it.
+				const stood = items.stands[ measured.indexOf( c ) ];
+				if ( stood && ! stood.self ) {
+					return;
+				}
 				const per = st.margins.get( c ) || {};
 				per[ w ] = [ ...( per[ w ] || [] ), ...d.margins.filter( ( side, k ) => ( 0 === k ? i > 0 : i < rendered.length - 1 ) ) ];
 				st.margins.set( c, per );

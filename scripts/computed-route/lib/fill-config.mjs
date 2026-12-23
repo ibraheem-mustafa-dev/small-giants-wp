@@ -49,7 +49,10 @@ export function liveReads( pairs, { nodes, tree, writes, calFor, settled = [], l
 		const cal = n ? calFor( n.name, n ) : null;
 		const moves = cal ? paintSlots( { slot: '' }, writes.filter( ( w ) => w.node === p.ref ), cal, { paint: cal, targetSlots: new Set( [ '', ...n.targets.map( ( t ) => t.slot ) ] ) } ) : new Map();
 		const held = p.slot ? [] : settled.filter( ( r ) => r.node === p.ref && '' === ( r.slot ?? '' ) && 'parent-held' === r.reason && ! r.state );
-		const out = moves.size ? { ...p, liveAt: Object.fromEntries( [ ...moves ].map( ( [ prop, m ] ) => [ prop, m.slot ] ) ) } : p;
+		const moved = moves.size ? { ...p, liveAt: Object.fromEntries( [ ...moves ].map( ( [ prop, m ] ) => [ prop, m.slot ] ) ) } : p;
+		// A split hero lays out the grid its draft wrapper held (lib/fill-host-wrappers.mjs): the walker reads the draft's layout on it.
+		const grid = n?.node?.draftHostWrappers?.grid;
+		const out = grid ? { ...moved, draftLayoutAt: grid } : moved;
 		const pitch = p.slot ? null : linePitches[ p.ref ];
 		const why = Object.fromEntries( held.map( ( r ) => [ r.property, String( r.detail || r.reason ).slice( 0, 160 ) ] ) );
 		pitch && [ 'gap', 'row-gap' ].forEach( ( prop ) => ( why[ prop ] = "the gap keeps the draft line's width between the rows" ) );

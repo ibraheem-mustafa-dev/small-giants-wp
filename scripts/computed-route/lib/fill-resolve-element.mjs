@@ -31,6 +31,7 @@ import { gutterBaseline, sectionPadBaseline } from './fill-gutter.mjs';
 import { sweepResult } from './fill-underline-sweep.mjs';
 import { BOX_LOOK, parentDrawsBox, ancestorPartHolds, rootTwinProps, rootDefersTo } from './fill-shared-element.mjs';
 import { restoresDefault } from './fill-font-relative.mjs';
+import { joinAxes } from './fill-gap-axes.mjs';
 import { notInForce } from './fill-device-mode.mjs';
 import { nodeItemPaint } from './fill-parent-item.mjs';
 import { autoMargins, placedBy, SELF_PROPS } from './fill-auto-centre.mjs';
@@ -272,6 +273,8 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 		return false;
 	} ) ) ] ) );
 	const gapProp = {};
+	// The gap axes settled as equal to the default, for the other axis's write of a setting both share (lib/fill-gap-axes.mjs).
+	const gapEqual = {};
 	// The side margins the draft's box leaves room for (lib/fill-auto-centre.mjs): written as `auto` on the root, never settled as the used size.
 	const autoM = layer || 'inherited' === pass ? null : autoMargins( { st, rec, target, snaps, cal } );
 	autoM && '' === target.slot && ( ( st.autoMargins ??= new Map() ).set( target.id, autoM ), ( st.autoHeld ??= new Map() ).set( target.id, { 'margin-left': new Set(), 'margin-right': new Set(), 'margin-top': new Set(), 'margin-bottom': new Set() } ) );
@@ -593,6 +596,12 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 			const calibrated = 'calibrated-default' === baseline ? widths[ 0 ] : 'object' === typeof baseline && null !== baseline ? widths.find( ( w ) => 'calibrated-default' === baseline[ w ] ) : undefined;
 			const measured = undefined !== calibrated ? calibratedContext( cal, at, calibrated ) : null;
 			settled( st, rec, ref, { slot, property: prop, value: valueText( Object.fromEntries( widths.map( ( w ) => [ w, draft[ w ] ] ) ) ), widths, reason: 'equal', baseline, ...( measured ? { measured } : {} ), detail: 'the element already shows this value at every width (its parent, the theme or its calibrated default paint)' } );
+			if ( ! layer && 'equal' === res.status && GAP_PROPS.includes( prop ) ) {
+				const mine = { prop, draft: Object.fromEntries( widths.map( ( w ) => [ w, draft[ w ] ] ) ), input };
+				const [ other, held ] = Object.entries( gapProp )[ 0 ] ?? [];
+				const joined = held ? joinAxes( { written: { prop: other, draft: held.draft, input: held.input }, equal: mine, attrs: held.attrs, gapBaseline: baselineFn( st, rec, cal, 'gap', ( w ) => fontPx[ w ] ) } ) : null;
+				joined ? apply( st, rec, ref, target, prop, { ...joined.res, readSlot: slot, answers: answeredWidths( prop, joined.draft, joined.res ) }, joined.res.slot ) : ( gapEqual[ prop ] = mine );
+			}
 		}
 		if ( 'gap' === res.status && ( ! eq || 'gap' === eq.status ) ) {
 			const ran = 'no-setting' === res.gap ? checksRan( { layer, alternates, res, eq } ) : {};
@@ -663,6 +672,9 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 			const pair = 'conflict' === agree?.verdict ? pairedGap( prior[ 0 ], prior[ 1 ].draft, prop, draft ) : null;
 			const paired = pair ? resolveProperty( { ...input, prop: 'gap', draft: pair, declared: {}, declaredFluid: null, fluid: null, baseline: baselineFn( st, rec, cal, 'gap', ( w ) => fontPx[ w ] ) } ) : null;
 			'written' === paired?.status && json( paired.writes.map( ( w ) => w.attr ) ) === json( attrs ) && ( res = paired, draft = pair, agree.verdict = 'paired' );
+			const kept = ! layer && ! prior && GAP_PROPS.includes( prop ) ? Object.values( gapEqual )[ 0 ] : null;
+			const joined = kept ? joinAxes( { written: { prop, draft, input }, equal: kept, attrs, gapBaseline: baselineFn( st, rec, cal, 'gap', ( w ) => fontPx[ w ] ) } ) : null;
+			joined && ( { res, draft } = joined );
 			if ( 'conflict' === agree?.verdict ) {
 				unmapped( st, rec, ref, { slot, property: prop, value: rowText( draft ), reason: `conflict: ${ attrs.join( ', ' ) } already holds ${ prior[ 0 ] } ${ valueText( prior[ 1 ].draft ) } (one setting, two gaps)` } );
 			} else if ( 'held' === agree?.verdict ) {
@@ -670,7 +682,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 				settled( st, rec, ref, { slot: res.slot ?? slot, readSlot: slot, property: prop, value: valueText( draft ), widths: Object.keys( draft ).map( Number ), reason: 'already-set', attr: attrs.join( ', ' ), detail: `${ attrs.join( ', ' ) } already holds ${ prior[ 0 ] }'s value at every width ${ prop } paints (one setting, two gaps)` } );
 			} else {
 				if ( GAP_PROPS.includes( prop ) ) {
-					gapProp[ prop ] = { attrs, draft };
+					gapProp[ prop ] = { attrs, draft, input };
 				}
 				// A read that states only the property's initial value (text-decoration-line: none, which an underlined ancestor still shows) is no evidence beside another element's stated value of the setting.
 				const bare = ! layer && ! /^text-decoration/.test( prop ) && statesInitialOnly( prop, draft );

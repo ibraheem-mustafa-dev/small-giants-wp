@@ -126,7 +126,8 @@ export function resolveFinder( finder ) {
 // never reads an inner pair's label, paint.mjs::textCarrier; every other pair where absent); `paintPart`, read the paint properties from the
 // element that paints them (paint.mjs::paintElement); `liveAt` ({ property: slot }, the live side of a generated pair), the
 // part of the block each property's setting paints on (paint.mjs::partElement): a container's padding is read on its inner
-// band. The text, layout and paint properties keep their own element, and a part the block does not print keeps the root's read.
+// band. The text, layout and paint properties keep their own element, and a part the block does not print keeps the root's read. `layoutAt` (a finder,
+// the draft side of a generated pair): the draft wrapper whose layout the block draws itself, where the layout properties are read.
 export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, pathSrc, paintSrc, pseudoProps = null, opts = null ] ) {
 	// eslint-disable-next-line no-new-func
 	const resolve = new Function( `return (${ resolveSrc });` )();
@@ -170,7 +171,10 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 	} catch ( e ) {
 		textKeys.length = 0;
 	}
-	let layoutEl = layoutElement( el );
+	// A split hero's draft lays its columns out in a wrapper the block dissolves: its layout is read there (`layoutAt`), where Fill
+	// reads it, while the wrapper is drawn (computed-route lib/fill-host-wrappers.mjs::foldGrid).
+	const wrapper = opts?.layoutAt ? resolve( opts.layoutAt ) : null;
+	let layoutEl = layoutElement( wrapper?.getClientRects().length ? wrapper : el );
 	// A width alternative stands for its node's root (Fill, lib/fill-read-alternates.mjs): the layout it reads is its own element's,
 	// never a part of the node's (the menu's button) the single-child chain below it leads to (a part carries `data-fill-part`). The
 	// layout is the nearest element above the outermost part on that chain that is no part itself: a plain wrapper between the

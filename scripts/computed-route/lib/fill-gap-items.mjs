@@ -8,16 +8,31 @@
 //            children keep those spaces themselves.
 // A read with no item for a child (an older read, a child drawn elsewhere in the draft) decides as `own`.
 import { resolveProperty } from './fill-prop.mjs';
+import { carriedGaps } from './fill-spacing.mjs';
 
 // children: node indices in tree order; rects: their boxes at the width, null for one not drawn; held: the gap holder's read.
-// Returns { shared, boxes }: the boxes to judge the gap from, each with the child's own margin only where the child is the item.
+// Returns { shared, boxes, stands }: the boxes to judge the gap from, each with the child's own margin only where the child is the
+// item, and the item each child stands in (null where none was read).
 export function gapItems( children, rects, held ) {
 	const stands = children.map( ( c, i ) => ( rects[ i ] && false !== rects[ i ].inFlow && ( rects[ i ].w > 0 || rects[ i ].h > 0 ) ? held?.layoutItemOf?.[ c ] ?? null : null ) );
 	const named = stands.filter( Boolean );
 	if ( new Set( named.map( ( s ) => s.item ) ).size < named.length ) {
-		return { shared: true, boxes: rects };
+		return { shared: true, boxes: rects, stands };
 	}
-	return { shared: false, boxes: rects.map( ( r, i ) => ( stands[ i ] && ! stands[ i ].self ? { ...stands[ i ].box, inFlow: r.inFlow } : r ) ) };
+	return { shared: false, stands, boxes: rects.map( ( r, i ) => ( stands[ i ] && ! stands[ i ].self ? { ...stands[ i ].box, inFlow: r.inFlow } : r ) ) };
+}
+
+// The space each child must carry as its bottom margin (lib/fill-spacing.mjs::carriedGaps), judged where that space is: between the
+// children of one item, item by item, when items are shared (the space to the next item is the gap's); between the items' boxes
+// when each child stands alone inside its own, whose margins sit inside the item, so the child keeps its own on top.
+// own: each child's { top, bottom } margins in px. Returns [ { at, bottom } ].
+export function carriedSpaces( { rects, own, shared, boxes, stands }, collapses ) {
+	if ( shared ) {
+		return [ ...new Set( stands.filter( Boolean ).map( ( s ) => s.item ) ) ].flatMap( ( item ) => carriedGaps( rects.map( ( r, i ) => ( stands[ i ]?.item === item ? r : null ) ), own, collapses ) );
+	}
+	const inside = ( i ) => stands[ i ] && ! stands[ i ].self;
+	return carriedGaps( boxes, own.map( ( o, i ) => ( o && inside( i ) ? { top: 0, bottom: 0 } : o ) ), collapses )
+		.map( ( { at, bottom } ) => ( { at, bottom: bottom + ( inside( at ) ? Math.max( 0, own[ at ].bottom ?? 0 ) : 0 ) } ) );
 }
 
 // The gap (px) the clone already shows under a child that shares its item with others: the row gap of the draft element laying the
@@ -31,6 +46,6 @@ export function innerGap( { st, rec, child, held, holderId, width } ) {
 		return 0;
 	}
 	const cal = st.calFor( rec.name, rec );
-	const res = resolveProperty( { node: st.flat[ rec.index ], block: rec.name, prop: 'row-gap', draft: { [ width ]: gap }, baseline: () => null, slots: [ at.slot ], calibration: cal, db: st.db, snapshot: st.snapshot, log: st.snaps, fontPx: {}, siblings: {} } );
+	const res = resolveProperty( { node: st.flat[ rec.index ], block: rec.name, prop: 'row-gap', draft: { [ width ]: gap }, baseline: () => null, slots: [ at.slot ], calibration: cal, db: st.db, snapshot: st.snapshot, log: [], fontPx: {}, siblings: {} } );
 	return 'written' === res.status ? parseFloat( gap ) : 0;
 }
