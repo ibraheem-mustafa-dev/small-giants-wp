@@ -29,11 +29,11 @@ This is the one investigation method for this repo (Bean, 2026-12-23). It replac
 **Steps**
 
 1. List every point, value and question in Bean's words. Each one appears in the answer; a value Bean measured is checked, never summarised away.
-2. Measure draft and clone in every state and width that applies (rest, hover, inside an open menu, current page, after a click), and write the numbers.
+2. Measure draft and clone in every state and width that applies (rest, hover, inside an open menu, current page, after a click), and write the numbers. Measure the result, not one property: movement can be `transform`, `translate` or `scale`, centring can be flex or line height.
 3. Look for a reason they should differ: a ruling, WooCommerce, a slip in the draft.
 4. See how the finished site does it: does it match the draft there, and with which saved settings?
 5. Read the spec's design for it, then class the fault: the code departs from a sound spec, the code follows the spec but fails, or the spec does not fit.
-6. Trace the value through each stage's record to the fault point, then read that code's history for why it was written and whether the reason still holds.
+6. Trace the value through each stage's record to the fault point. Prove which function wrote it (the plan's or report's own `why` and record id, or the write gone with that function off); one that could have is only a suspect. Then read its history for why it was written and whether the reason still holds. Explain both sides: why the pipeline wrote the value, and why the block let it do harm.
 7. Find what already exists: this block's settings in every state, the same look on a sibling block, a rule that covers most cases and misses this one, a helper another stage uses. Extend that before adding anything.
 8. Search for the same cause elsewhere, and find the case that properly does the opposite.
 9. State the root cause and the fix by the definitions above, try the fix on all the cases in the universal-fix definition, and name the check that fails today. Say "not tried" where it was not.
@@ -46,7 +46,8 @@ This is the one investigation method for this repo (Bean, 2026-12-23). It replac
 | What the draft says | `sites/<client>/handoff/*.dc.html` (markup, `style-hover`, the script's values and handlers), `tokens/*.css`, `animations.json`, `surfaces.json`. Each file's reader: Spec 48A section 3 |
 | What the draft does | the draft served and driven in a browser (press, hover, open), never the code alone |
 | What the pipeline read | `sites/<client>/build/intake/facts.json`, `intake.json` |
-| What each stage wrote | `sites/<client>/build/qa/fill/<surface>/<run>/` (`fill-report.json`, `filled.tree.json`), `qa/solve/<surface>/<run>/`, `qa/apply/<surface>.plan.json`, in the checkout that ran the clone |
+| What each stage wrote | `sites/<client>/build/qa/fill/<surface>/<run>/` (`fill-report.json`, `filled.tree.json`), `qa/solve/<surface>/<run>/`, `qa/apply/<surface>.plan.json` (planned changes, each with its reason), in the checkout that ran the clone |
+| What the running clone holds now | `python scripts/local-wp/read-block-attrs.py --site <site> --out <file> <post id>`; the clone's site name is in `sites/<client>/build/page-map.site`, its post ids in the page map |
 | What feeds a stage | Spec 48 FR-48-7, `scripts/computed-route/README.md` |
 | Which setting paints a look, in which state, and on which sibling blocks | `python plugins/sgs-blocks/scripts/what-paints.py <block> --prop <css property> [--part <part>] [--state hover]` |
 | What a finished site saved | the same command with `--site local-<client>` (`--site-all` for every saved setting) |
