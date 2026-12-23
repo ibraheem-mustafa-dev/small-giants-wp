@@ -411,11 +411,13 @@ export function applyCartPlanTree( tree, plan, { replaceAny = false } = {} ) {
 }
 
 // The client's catalogue (the draft's own product records, `sites/<client>/build/catalogue.json`) as the product list `productFor` reads, for a run
-// with no site to read: { id: null, title, type, purchasable: false, path } where `path` is the address the clone gives the product's page. With
-// no id the button cannot name the product to add, so it links to the product's page. null with no catalogue or no product.
-export function catalogueProducts( catalogue ) {
+// with no site to read: { id, title, type, purchasable: false, path } where `path` is the address the clone gives the product's page and
+// `id` the one the catalogue records for the first of `sites` holding the product (null where none does, so a button that adds it links to
+// the product's page). null with no catalogue or no product.
+export function catalogueProducts( catalogue, sites = [] ) {
 	const list = ( catalogue?.products || [] ).filter( ( p ) => p?.name && p.slug );
-	return list.length ? list.map( ( p ) => ( { id: null, title: p.name, type: p.type || 'simple', purchasable: false, path: productAddress( catalogue, p ) } ) ) : null;
+	const idOf = ( p ) => sites.map( ( x ) => catalogue.sites?.[ x ]?.products?.[ p.draftId ]?.id ).find( Number.isInteger ) ?? null;
+	return list.length ? list.map( ( p ) => ( { id: idOf( p ), title: p.name, type: p.type || 'simple', purchasable: false, path: productAddress( catalogue, p ) } ) ) : null;
 }
 
 // The site's published products as { id, title, type, purchasable, path }: `title` decoded plain text, `path` the product page's

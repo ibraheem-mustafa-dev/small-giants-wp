@@ -79,7 +79,7 @@
 	},
 	{
 		"file": "lib/template-pieces-context.mjs",
-		"find": "pieces: piecesFor( key, data ), facts } )",
+		"find": "pieces: piecesFor( key, data ), facts, site } )",
 		"replace": "pieces: piecesFor( key, data ) } )",
 		"why": "a fact record already read is not used"
 	},

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { BASKET_OFFER, CART } from '../lib/site-build-cart-content.mjs';
+import { BASKET_OFFER, CART, catalogueProducts } from '../lib/site-build-cart-content.mjs';
 import { readWooArtefacts } from '../lib/site-build-checkout-content.mjs';
 import { wooContentNode } from '../lib/woo-content-tree.mjs';
 
@@ -42,4 +42,13 @@ test( 'an offer whose product the site does not hold is not placed, and says so'
 		assert.equal( offer, undefined );
 		assert.ok( got.notes.some( ( n ) => /offer/.test( n ) ), JSON.stringify( got.notes ) );
 	}
+} );
+
+test( 'MUST FAIL: with no site to read, the offer\'s product id is the one the catalogue records for the site the build is aimed at', () => {
+	const catalogue = { products: [ { draftId: 'trial', name: 'Taster Trio', slug: 'taster-trio', type: 'simple' } ], sites: { 'local-x': { products: { trial: { id: 282 } } } } };
+	assert.equal( catalogueProducts( catalogue, [ 'local-x' ] )[ 0 ].id, 282 );
+	assert.equal( catalogueProducts( catalogue, [ 'local-y' ] )[ 0 ].id, null );
+	assert.equal( catalogueProducts( catalogue )[ 0 ].id, null );
+	assert.equal( build( { products: catalogueProducts( catalogue, [ 'local-x' ] ) } ).offer.attributes.upsellProductId, 282 );
+	assert.equal( build( { products: catalogueProducts( catalogue ) } ).offer, undefined );
 } );

@@ -19,7 +19,7 @@
 	},
 	{
 		"file": "lib/template-piece-woo-content.mjs",
-		"find": "products: ctx.products ?? catalogueProducts( ctx.catalogue ),",
+		"find": "products: ctx.products ?? catalogueProducts( ctx.catalogue, ctx.site ? recordSites( ctx.site, readTargets() ) : [] ),",
 		"replace": "products: ctx.products ?? null,",
 		"why": "the piece reads no products, so the script-added button has no link"
 	},
