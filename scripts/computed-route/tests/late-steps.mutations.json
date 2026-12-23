@@ -23,6 +23,6 @@
 	{"file": "lib/apply-drawer-pin.mjs", "find": "const attrs = [ ...holding( '' ), ...holding( 'hover' ) ];", "replace": "const attrs = [ ...holding( '' ) ];", "why": "the hover hold would stay see-through"},
 	{"file": "lib/part-look-declared.mjs", "find": "! ( linePitch && 'line-height' === prop ) && ! fileSize && ( styles[ key ] = declared[ prop ] ?? '' );", "replace": "", "why": "the first matching rule would stay"},
 	{"file": "lib/part-look-declared.mjs", "find": "! fileSize && ", "replace": "", "why": "an image's file size would read as a stated width"},
-	{"file": "lib/part-look-declared.mjs", "find": "&& Math.abs( parseFloat( said ) - parseFloat( styles[ key ] ) ) < 1", "replace": "", "why": "a declared length far from the computed one would replace it"},
-	{"file": "lib/part-look-declared.mjs", "find": "styles[ key ] = said;", "replace": "", "why": "the rounded border width would be saved"}
+	{"file": "lib/fill-declared.mjs", "find": " && parseFloat( computed ) === Math.max( 1, Math.floor( px ) )", "replace": "", "why": "a declared length far from the computed one would replace it"},
+	{"file": "lib/part-look-declared.mjs", "find": "styles[ key ] = declaredLine( key, styles[ key ], declared[ key ] );", "replace": "", "why": "the rounded border width would be saved"}
 ]

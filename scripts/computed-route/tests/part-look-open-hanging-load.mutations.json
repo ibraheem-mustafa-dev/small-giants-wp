@@ -7,8 +7,8 @@
 	},
 	{
 		"file": "lib/part-look-run.mjs",
-		"find": "Promise.race( [ document.fonts?.ready, new Promise( ( r ) => setTimeout( r, ms ) ) ] )",
-		"replace": "document.fonts?.ready",
+		"find": "( ms ) => Promise.race( [ document.fonts?.ready, new Promise( ( r ) => setTimeout( r, ms ) ) ] )",
+		"replace": "( ms ) => document.fonts?.ready",
 		"why": "the font wait is unbounded: it holds the read while the document still loads"
 	},
 	{

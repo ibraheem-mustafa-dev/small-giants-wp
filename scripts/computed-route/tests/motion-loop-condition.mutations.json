@@ -43,7 +43,7 @@
 	},
 	{
 		"file": "lib/motion-loops.mjs",
-		"find": " || ! byWidth?.[ 1440 ] ) {",
+		"find": " || ! byWidth?.[ existsAt( byWidth ) ] ) {",
 		"replace": " ) {",
 		"why": "a template value sampled only at narrow widths would be read as running at every width"
 	},

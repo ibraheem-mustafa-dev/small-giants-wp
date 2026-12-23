@@ -224,6 +224,8 @@ test( 'MUST FAIL: a CSS animation set through a template value is the loop the r
 	const { 1440: _wide, ...unsampled } = PHONE_ONLY;
 	assert.equal( templateValueLoop( HOLE, unsampled ).iterations, 'infinite', 'an element that exists only below desktop is read at the widest width it exists at' );
 	assert.equal( templateValueLoop( HOLE, {} ), HOLE, 'with no sample at all the range is unknown' );
+	const boxless = { 375: timedLoop( 'marquee', 30000, { width: 0, height: 0 } ) };
+	assert.equal( templateValueLoop( HOLE, boxless ), HOLE, 'sampled only at a narrow width where the element has no box: the range is unknown' );
 	// An entrance set through a template value on an element that also runs its own stylesheet loop: the loop the render
 	// shows is that other record's, so the entrance is not rewritten as it.
 	const heroIn = { ...HOLE, id: 'K-09', source: { code: 'animation:{{ heroIn }}' }, properties: [ { property: 'animation-name', from: null, to: 'heroIn' } ] };

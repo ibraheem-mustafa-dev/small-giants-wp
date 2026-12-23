@@ -1,14 +1,14 @@
 [
 	{
 		"file": "lib/fill-motion-element.mjs",
-		"find": "const anchor = wide && runs.length && ! runs.includes( 1440 ) ? runs[ 0 ] : 1440;",
-		"replace": "const anchor = 1440;",
+		"find": "const anchor = wide && runs.length && ! runs.includes( reference ) ? runs[ 0 ] : reference;",
+		"replace": "const anchor = reference;",
 		"why": "a loop running only on narrow screens would be read at 1440, where it does not run"
 	},
 	{
 		"file": "lib/fill-motion-element.mjs",
-		"find": "const anchor = wide && runs.length && ! runs.includes( 1440 ) ? runs[ 0 ] : 1440;",
-		"replace": "const anchor = wide && runs.length && ! runs.includes( 1440 ) ? runs[ runs.length - 1 ] : 1440;",
+		"find": "const anchor = wide && runs.length && ! runs.includes( reference ) ? runs[ 0 ] : reference;",
+		"replace": "const anchor = wide && runs.length && ! runs.includes( reference ) ? runs[ runs.length - 1 ] : reference;",
 		"why": "the narrowest width would anchor the values instead of the widest it runs at"
 	},
 	{
@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/fill-motion-element.mjs",
-		"find": "const e = 1440 === anchor || built.unmapped ? built : limitedBelow( built, anchor, { mdb, box: loops?.[ anchor ]?.loops?.find( ( l ) => l.box )?.box ?? loops?.[ anchor ]?.box } );",
-		"replace": "const e = built;",
+		"find": "const limited = 1440 === anchor || built.unmapped ? built : limitedBelow( built, anchor, { mdb, box: loops?.[ anchor ]?.loops?.find( ( l ) => l.box )?.box ?? loops?.[ anchor ]?.box } );",
+		"replace": "const limited = built;",
 		"why": "a narrow-only loop would be written for every width"
 	},
 	{

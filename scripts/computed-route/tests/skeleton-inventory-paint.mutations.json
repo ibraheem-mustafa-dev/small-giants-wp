@@ -73,8 +73,8 @@
 	},
 	{
 		"file": "lib/skeleton-inventory.mjs",
-		"find": "\t\tawait measureUaPadding( page, res.records, uaPadding );\n\t}\n\treturn summarise( { runs, shots, skipped, url: url ?? page.url(), root, uaPadding } );",
-		"replace": "\t}\n\treturn summarise( { runs, shots, skipped, url: url ?? page.url(), root, uaPadding } );",
+		"find": "\t\tawait measureUaPadding( page, res.records, uaPadding );\n\t}\n\tawait readFilledOnPage(",
+		"replace": "\t}\n\tawait readFilledOnPage(",
 		"why": "the reader on a prepared page measures nothing"
 	},
 	{

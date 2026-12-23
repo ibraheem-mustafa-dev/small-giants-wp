@@ -333,7 +333,10 @@ test( 'MUST FAIL: a curly apostrophe and a straight one are one word, and anothe
 
 const rule = ( size, hover ) => `<style>a{display:inline-block;margin:20px;color:#000;padding:8px;background:linear-gradient(#c00,#c00) 0 100%/${ size } no-repeat;transition:background-size .2s}a:hover{background-size:${ hover }}</style><a href="#">Pilot</a>`;
 test( 'MUST FAIL: a gradient with no height paints nothing, at rest or under the pointer', async () => {
-	none( await state( '<a href="#" style="display:inline-block;margin:20px;color:#000;padding:8px">Pilot</a>', rule( '0% 0px', '100% 0px' ) ) );
+	const bare = '<a href="#" style="display:inline-block;margin:20px;color:#000;padding:8px">Pilot</a>';
+	none( await state( bare, rule( '0% 0px', '100% 0px' ) ) );
+	// A colour with a blue channel, so only the size of the gradient can say it paints nothing.
+	none( await state( bare, rule( '0% 0px', '100% 0px' ).replace( '#c00,#c00', '#c33,#c33' ) ) );
 } );
 test( 'an underline that grows is still a row', async () => {
 	assert.ok( props( await state( '<a href="#" style="display:inline-block;margin:20px;color:#000;padding:8px">Pilot</a>', rule( '0% 2px', '100% 2px' ) ) ).some( ( p ) => /^hover/.test( p ) ) );

@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/fill-read.mjs",
-		"find": "...FLEX_ITEM_PROPS, ...FLEX_SIZE_PROPS, ...TIE_PROPS ] ) ]",
-		"replace": "...FLEX_ITEM_PROPS, ...TIE_PROPS ] ) ]",
+		"find": "...FLEX_SIZE_PROPS, ...TIE_PROPS, ",
+		"replace": "...TIE_PROPS, ",
 		"why": "a draft's flex basis is never read, so a lone flex-grow write keeps the block's 0 basis"
 	},
 	{

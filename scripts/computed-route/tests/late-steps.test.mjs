@@ -236,4 +236,7 @@ test( 'MUST FAIL: a border the browser rounds keeps its declared width, and the 
 test( 'declared values over cases of their own: a line pitch stays, a length further than rounding stays computed', () => {
 	const item = applyDeclared( { tag: 'p', styles: { 'line-height': '22px', 'decl:line-height': '', 'margin-top': '10px' } }, { 'line-height': '21.5px', 'margin-top': '30px' }, { linePitch: true } );
 	assert.deepEqual( item.styles, { 'line-height': '22px', 'decl:line-height': '', 'margin-top': '10px' } );
+	// A line width is taken from its declared value only where the computed one is that value snapped to whole pixels.
+	const lined = applyDeclared( { tag: 'p', styles: { 'border-top-width': '1px' } }, { 'border-top-width': '4.5px' } );
+	assert.deepEqual( lined.styles, { 'border-top-width': '1px' } );
 } );

@@ -193,7 +193,7 @@
 	},
 	{
 		"file": "lib/ledger-page.mjs",
-		"find": "\t\ta.currentTime = 0;\n",
+		"find": "\t\ta.currentTime = Number( a.effect.getTiming?.().delay ) || 0;\n",
 		"replace": "",
 		"why": "an endless animation is held at its first frame"
 	},
@@ -211,8 +211,8 @@
 	},
 	{
 		"file": "lib/ledger-page.mjs",
-		"find": "fonts.size ) ).catch( () => 0 );\n\t\tawait page.evaluate( holdEndlessAnimations );\n",
-		"replace": "fonts.size ) ).catch( () => 0 );\n",
+		"find": "\t\tawait page.evaluate( holdEndlessAnimations );\n\t\tconst out = await page.evaluate( readBatchInPage,",
+		"replace": "\t\tconst out = await page.evaluate( readBatchInPage,",
 		"why": "readPage holds endless animations before the read"
 	},
 	{
@@ -223,8 +223,8 @@
 	},
 	{
 		"file": "lib/ledger-page.mjs",
-		"find": "\t\tawait page.evaluate( () => document.fonts.ready.then( () => document.fonts.size ) ).catch( () => 0 );\n",
-		"replace": "",
+		"find": "const unfonted = ( await fontsMissing( page, 30000 ).catch( () => [] ) ) ?? [];",
+		"replace": "const unfonted = [];",
 		"why": "readPage waits for the fonts before the read"
 	},
 	{

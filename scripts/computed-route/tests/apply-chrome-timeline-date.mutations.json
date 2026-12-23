@@ -7,8 +7,8 @@
 	},
 	{
 		"file": "lib/apply-chrome-state.mjs",
-		"find": "records.some( ( r ) => /parent-driven/.test( r.trigger?.detail ?? '' ) )",
-		"replace": "false",
+		"find": "! own.length || records.some( isAncestorDriven )",
+		"replace": "! own.length",
 		"why": "a parent-driven hover would be taken for the circle's own"
 	},
 	{

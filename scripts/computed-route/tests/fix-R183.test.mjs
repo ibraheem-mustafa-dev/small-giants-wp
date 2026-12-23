@@ -30,6 +30,11 @@ test( 'negative control: the row or card the draft drives the arrow from is a li
 	const all = { blocks: { card: { block: 'sgs/container', attrs: { sgsBlockLink: '/x' } }, btn: { parent: 'card' }, next: {} } };
 	assert.equal( sourceOf( ctxOf( { all } ) ), 'group' );
 	assert.equal( sourceOf( ctxOf( { all: { blocks: { card: { block: 'sgs/container', attrs: { sgsBlockLinkAuto: true } }, btn: { parent: 'card' } } } } ) ), 'group' );
+	// A linked block is a hover group as it stands: no `hoverAsCard` op is added for it.
+	for ( const attrs of [ { sgsBlockLink: '/x' }, { sgsBlockLinkAuto: true } ] ) {
+		const linked = { blocks: { card: { block: 'sgs/container', attrs }, btn: { parent: 'card' } } };
+		assert.deepEqual( arrowHover( ctxOf( { all: linked } ) ).map( ( i ) => i.prop ), [ 'icon hover' ], JSON.stringify( attrs ) );
+	}
 } );
 
 test( 'a card that is no hover group and cannot be one: the layer plays on the icon\'s own hover', () => {
@@ -46,4 +51,8 @@ test( 'only the block the arrow is driven from decides: a linked block elsewhere
 	const surface = { pairs: [ pair( 'other', 300 ), pair( 'card', 410 ), pair( 'btn', 418 ) ] };
 	const all = { blocks: { other: { block: 'sgs/container', attrs: { sgsBlockLink: '/y' } }, card: { block: 'sgs/text', attrs: {} }, btn: { parent: 'card' } } };
 	assert.equal( sourceOf( ctxOf( { surface, all } ) ), undefined );
+	// Nor does a linked block round the button that does not draw the element the draft names as the driver.
+	const wrapped = { pairs: [ pair( 'wrap', 300 ), pair( 'card', 410 ), pair( 'btn', 418 ) ] };
+	const inWrap = { blocks: { wrap: { block: 'sgs/container', attrs: { sgsBlockLink: '/y' } }, card: { block: 'sgs/text', attrs: {} }, btn: { parent: 'wrap' } } };
+	assert.equal( sourceOf( ctxOf( { surface: wrapped, all: inWrap } ) ), undefined );
 } );

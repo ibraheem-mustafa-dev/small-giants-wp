@@ -55,8 +55,8 @@
 	},
 	{
 		"file": "lib/fill-state.mjs",
-		"find": "const res = lineClash ? { status: 'gap', gap: lineClash } : resolved;",
-		"replace": "const res = resolved;",
+		"find": "let res = lineClash ? { status: 'gap', gap: lineClash } : resolved;",
+		"replace": "let res = resolved;",
 		"why": "a second state's value silently overwrites the first"
 	},
 	{
