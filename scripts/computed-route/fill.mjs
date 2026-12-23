@@ -39,6 +39,7 @@ import { widthsNotOffered } from './lib/opener-offered.mjs';
 import { controlsMadeLinks } from './lib/opener-made-links.mjs';
 import { inputHashes, readSetFile } from './lib/census-reads.mjs';
 import { fillTree, nodeCalFor } from './lib/fill-resolve.mjs';
+import { inventoriesOfDraft, unshownConditions } from './lib/fill-unread.mjs';
 import { openRunLedger } from './lib/run-ledger.mjs';
 import { fillRunRows } from './lib/run-ledger-fill.mjs';
 import { fillStates, targetSnap } from './lib/fill-state.mjs';
@@ -397,6 +398,13 @@ export async function fillSurface( o ) {
 			ledger: loadLedger( ledgerFile ),
 			ledgerStates: Object.entries( entry.states || {} ).filter( ( [ , v ] ) => null === v ).map( ( [ k ] ) => k ),
 		} );
+		// The parts of the surface's draft file that only a data state shows and no surface's inventory holds, each with what forces it.
+		const draftIndex = o.draftIndex || entry.draftIndex;
+		const conditionsFile = draftIndex ? path.join( formDraftFolder( { draftDir: o.draftDir, repo, entryDraftDir: entry.draftDir, client: o.client } ), draftIndex ) : null;
+		if ( conditionsFile && fs.existsSync( conditionsFile ) ) {
+			const shown = inventoriesOfDraft( { buildDir, surfaces, draftIndex } );
+			result.unread.push( ...( shown.elements.length ? unshownConditions( { source: fs.readFileSync( conditionsFile, 'utf8' ), inventory: shown, component: path.basename( draftIndex, '.dc.html' ) } ) : [] ).map( ( u ) => ( { node: '', block: '', ...u } ) ) );
+		}
 		// FR-48-81: each target's state looks, through the settings that hold their states.
 		// The main pass's unmapped rows are passed on: a held state value is not written beside a resting value the main pass left open (lib/fill-state.mjs::holdDefaults).
 		const states = fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnapshot, open: result.unmapped } );

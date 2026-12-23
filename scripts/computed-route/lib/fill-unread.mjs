@@ -8,9 +8,17 @@
 //             cannot choose its value.
 // A setting the skeleton sets itself, or that Fill wrote, is never listed. Content settings come from the database's
 // roles (lib/calibrate-content.mjs::contentRowsFor), never a list of names.
+// Two more kinds are not about a setting: `node`, a skeleton node that names no draft element (lib/fill-resolve.mjs), and
+// `condition`, a part of the draft only a data state shows that no surface's inventory holds (unshownConditions).
+import fs from 'node:fs';
+import path from 'node:path';
 import { contentRowsFor, STRUCTURE_ROLES, STRUCTURE_WHERE, isStructureRow, structureValues } from './calibrate-content.mjs';
 import { LOOSE } from './resolve.mjs';
 import { calSameBox } from './fill-same-box.mjs';
+import { parseTemplate } from './shop-parts-read.mjs';
+import { logicOf, valuesOf } from './shop-parts-logic.mjs';
+import { snippet } from './intake-ast.mjs';
+import { SERVED_ROOT } from './key-space.mjs';
 
 export { STRUCTURE_ROLES };
 
@@ -95,5 +103,49 @@ export function unreadOf( { db, block, cal, attributes = {}, slots = [], written
 		}
 		out.push( { kind: 'structure', slot: '', settings: [ attr ], reason: `calibration has no presence reading for its values (${ structureValues( row ).join( ', ' ) }), so the draft cannot choose one` } );
 	}
+	return out;
+}
+
+// What every surface read from one draft file showed: the elements and revealed elements of their inventories
+// (`<buildDir>/skeleton/<surface>.inventory.json`), for the surfaces of `surfaces` whose `draftIndex` is `draftIndex`.
+export function inventoriesOfDraft( { buildDir, surfaces, draftIndex } ) {
+	const out = { elements: [], revealed: [] };
+	for ( const [ key, entry ] of Object.entries( surfaces || {} ) ) {
+		const file = path.join( buildDir, 'skeleton', `${ key }.inventory.json` );
+		if ( entry?.draftIndex === draftIndex && fs.existsSync( file ) ) {
+			const inventory = JSON.parse( fs.readFileSync( file, 'utf8' ) );
+			out.elements.push( ...( inventory.elements || [] ) );
+			out.revealed.push( ...( inventory.revealed || [] ) );
+		}
+	}
+	return out;
+}
+
+// The parts of a draft file that only a condition shows and no read showed: [ { kind: 'condition', slot: the `<sc-if>` value,
+// settings: [], reason } ]. A condition counts as shown when the inventory holds any element inside it, visible at some width,
+// in the opening state or a revealed one (`elements`, `revealed`); only the outermost unshown one is listed. The reason names
+// what forces it: the value itself and, for a plain name, what the draft's logic works it out from. source: the draft file's
+// text; component: the name its elements carry where they are not the served root's.
+export function unshownConditions( { source, inventory, component = '' } ) {
+	const hosts = [ component, SERVED_ROOT ];
+	const shown = new Set( [ ...( inventory?.elements || [] ), ...( inventory?.revealed || [] ) ].filter( ( e ) => hosts.includes( e.template ) && Object.values( e.visible || {} ).some( Boolean ) ).map( ( e ) => Number( e.tpl ) ) );
+	const L = logicOf( source );
+	const out = [];
+	const inside = ( n ) => ( n.children || [] ).flatMap( ( c ) => ( c.tag ? [ c, ...inside( c ) ] : [] ) );
+	const walk = ( n ) => ( n.children || [] ).forEach( ( c ) => {
+		if ( ! c.tag ) {
+			return;
+		}
+		const drawn = 'sc-if' === c.tag ? inside( c ).filter( ( e ) => null !== e.tpl && ! /^sc-/.test( e.tag ) ) : [];
+		if ( ! drawn.length || drawn.some( ( e ) => shown.has( e.tpl ) ) ) {
+			walk( c );
+			return;
+		}
+		const value = String( c.attrs.value ?? '' ).replace( /\s+/g, ' ' ).trim();
+		const name = value.replace( /^\{\{\s*|\s*\}\}$/g, '' );
+		const from = /^[A-Za-z_$][\w$]*$/.test( name ) ? valuesOf( L, name )[ 0 ] : null;
+		out.push( { kind: 'condition', slot: value, settings: [], reason: `the draft draws this only when "${ value }" holds, which no read of the surface showed, so nothing in it was read${ from ? `; the draft's logic gives ${ name } = ${ snippet( L, from, 100 ) }` : '' }` } );
+	} );
+	walk( parseTemplate( source ) );
 	return out;
 }
