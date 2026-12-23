@@ -4,7 +4,8 @@ import { DEFAULT_PROPS, HOVER_PROPS, ACTIVE_PROPS, FOCUS_PROPS, collectRunning, 
 import { TEXT_CARRIED } from './ref-trace.mjs';
 import { PAINT_SRC } from './paint.mjs';
 import { hoverChrome } from './chrome-walk.mjs';
-import { forcedHover, forcedPseudo, declaredValues, DECLARED_PROPS, settleAfter, pageDwell } from './devtools.mjs';
+import { forcedPseudo, declaredValues, DECLARED_PROPS, settleAfter, pageDwell } from './devtools.mjs';
+import { readStates } from './state-reach.mjs';
 import { focusPass } from './focus.mjs';
 import { INTERACTIVE_CAP } from './auto-compare.mjs';
 
@@ -22,6 +23,28 @@ export async function declaredIn( cdp, snapOf, finder, state, RESOLVE, keepDocum
 	snapOf.declaredIn = { ...( snapOf.declaredIn || {} ), [ state ]: await declaredValues( cdp, finder, RESOLVE, DECLARED_PROPS, { keepDocument } ) };
 	snapOf.declaredPath ??= declaredAt( snapOf );
 }
+
+// declaredIn for a state no rule reaches: the declarations at rest, taken from snap.declared where the walk already read it.
+export async function declaredAtRest( cdp, snapOf, finder, state, RESOLVE ) {
+	if ( ! snapOf.declared ) {
+		return declaredIn( cdp, snapOf, finder, state, RESOLVE, false );
+	}
+	const at = Object.fromEntries( DECLARED_PROPS.filter( ( p ) => p in snapOf.declared ).map( ( p ) => [ p, snapOf.declared[ p ] ] ) );
+	snapOf.declaredIn = { ...( snapOf.declaredIn || {} ), [ state ]: at };
+	snapOf.declaredPath ??= declaredAt( snapOf );
+}
+
+// readStates' requests for `pairs`: each pair's state read, stored with its declarations.
+const stateRequests = ( page, pairs, side, snap, state, { cdp, RESOLVE, props, propsFor, all = pairs, aim = false } ) => pairs.map( ( p ) => {
+	const opts = readOpts( all, p, side, propsFor );
+	return {
+		name: p.name,
+		finder: p[ side ],
+		aim: aim ? { paintSrc: PAINT_SRC, others: opts.others, textOthers: opts.textOthers } : null,
+		read: () => page.evaluate( hoverStyles, [ p[ side ], props( p ), RESOLVE, PAINT_SRC, { ...opts, icon: true } ] ),
+		declare: ( how ) => ( 'rest' === how ? declaredAtRest( cdp, snap[ p.name ], p[ side ], state, RESOLVE ) : declaredIn( cdp, snap[ p.name ], p[ side ], state, RESOLVE, true ) ),
+	};
+} );
 
 // The element the declarations (snap.declared, snap.declaredIn) are read on is the pair's element; its path in the rows'
 // path space (ref-trace.mjs: the live trace's `path`) is snap.declaredPath, so G2 (computed-route
@@ -75,8 +98,9 @@ export async function revealSweep( page, y ) {
 }
 
 // Hover end states of the `hover: true` pairs, under a real pointer aimed at the visible part of the element (collect.mjs::hoverPointOf). With a DevTools session (ref-traced walks) every
-// other pair's hover end state is read too, with :hover forced on it and its ancestors (devtools.mjs::forcedHover), from the
-// element the read is of when that sits inside an element the page's own CSS gives a hover look (devtools.mjs::pointerTarget).
+// other pair's hover end state is read too, with :hover forced on the elements a style rule reacts on (state-reach.mjs),
+// from the element the read is of when that sits inside an element the page's own CSS gives a hover look
+// (devtools.mjs::pointerTarget).
 // A phone has no hover (Bean 2026-09-28), so phones skip it.
 export async function hoverPass( page, pairs, side, snap, { state, h, RESOLVE, full, phone, cdp = null, propsFor } ) {
 	// A phone marks every pair it measured as having no hover, so compare.mjs::timingIrrelevant can tell "no hover to read"
@@ -84,14 +108,9 @@ export async function hoverPass( page, pairs, side, snap, { state, h, RESOLVE, f
 	if ( phone ) {
 		pairs.filter( ( q ) => ! snap[ q.name ].missing ).forEach( ( q ) => ( snap[ q.name ].noHover = true ) );
 	}
-	for ( const p of cdp && ! phone ? pairs.filter( ( q ) => ! q.hover && ! snap[ q.name ].missing ) : [] ) {
-		const opts = readOpts( pairs, p, side, propsFor );
-		snap[ p.name ].hover = await forcedHover( cdp, page, p[ side ], RESOLVE, async () => {
-			const styles = await page.evaluate( hoverStyles, [ p[ side ], p.hoverProps || HOVER_PROPS, RESOLVE, PAINT_SRC, { ...opts, icon: true } ] );
-			await declaredIn( cdp, snap[ p.name ], p[ side ], 'hover', RESOLVE, true );
-			return styles;
-		}, { paintSrc: PAINT_SRC, others: opts.others, textOthers: opts.textOthers } );
-	}
+	const forced = cdp && ! phone ? pairs.filter( ( q ) => ! q.hover && ! snap[ q.name ].missing ) : [];
+	const hovered = await readStates( cdp, page, RESOLVE, 'hover', stateRequests( page, forced, side, snap, 'hover', { cdp, RESOLVE, props: ( p ) => p.hoverProps || HOVER_PROPS, propsFor, all: pairs, aim: true } ) );
+	forced.forEach( ( p, i ) => ( snap[ p.name ].hover = hovered[ i ] ) );
 	for ( const p of pairs.filter( ( q ) => q.hover && ! phone ) ) {
 		if ( snap[ p.name ].missing ) {
 			continue;
@@ -134,7 +153,7 @@ export async function focusPasses( page, pairs, side, snap, RESOLVE, phone ) {
 	}
 }
 
-// Pressed (:active) end states, read with :active forced on the element and its ancestors (devtools.mjs::forcedPseudo), after
+// Pressed (:active) end states, read with :active forced on the elements a style rule reacts on (state-reach.mjs), after
 // the transitions finish (GAP-CHECKLIST.md section 23). `all` (a ref-traced walk, which already holds a DevTools session)
 // reads every pair that does not opt out with `active: false`; otherwise only pairs flagged `active: true`. A text run or a
 // group measures no one element, so it has no pressed state. Unlike hover and focus, a phone is read: a touch presses.
@@ -142,25 +161,21 @@ export async function activePass( page, pairs, side, snap, RESOLVE, cdp, { all =
 	if ( ! cdp ) {
 		return;
 	}
-	for ( const p of pairs.filter( ( q ) => ( all ? false !== q.active : true === q.active ) && ! snap[ q.name ].missing && ! q[ side ]?.textRun && ! q[ side ]?.group ) ) {
-		const props = p.activeProps || ACTIVE_PROPS;
-		snap[ p.name ].active = await forcedPseudo( cdp, page, p[ side ], RESOLVE, [ 'active' ], async () => {
-			const styles = await page.evaluate( hoverStyles, [ p[ side ], props, RESOLVE, PAINT_SRC, { ...readOpts( pairs, p, side, propsFor ), icon: true } ] );
-			await declaredIn( cdp, snap[ p.name ], p[ side ], 'active', RESOLVE, true );
-			return styles;
-		} );
-	}
+	const read = pairs.filter( ( p ) => ( all ? false !== p.active : true === p.active ) && ! snap[ p.name ].missing && ! p[ side ]?.textRun && ! p[ side ]?.group );
+	const pressed = await readStates( cdp, page, RESOLVE, 'active', stateRequests( page, read, side, snap, 'active', { cdp, RESOLVE, props: ( p ) => p.activeProps || ACTIVE_PROPS, propsFor, all: pairs } ) );
+	read.forEach( ( p, i ) => ( snap[ p.name ].active = pressed[ i ] ) );
 }
 
 // Focus and press feedback of the automatic check's interactive elements (auto-collect.mjs's `interactives`, window.__crInter),
-// the first INTERACTIVE_CAP (60) of a state: each is read at rest, with focus and focus-visible forced (not on a phone, which
-// has no Tab key) and with :active forced, onto auto.interactives[i].rest / .focus / .active. Compared by
-// auto-compare.mjs::compareInteractive.
+// the first INTERACTIVE_CAP (60) of a state: each is read at rest and with focus and focus-visible forced (not on a phone,
+// which has no Tab key), then all with :active forced (state-reach.mjs), onto auto.interactives[i].rest / .focus / .active.
+// Compared by auto-compare.mjs::compareInteractive.
 export async function readInteractives( page, cdp, auto, RESOLVE, { phone = false } = {} ) {
 	if ( ! cdp || ! auto?.interactives?.length ) {
 		return;
 	}
 	const rest = [ ...new Set( [ ...FOCUS_PROPS, ...ACTIVE_PROPS ] ) ];
+	const pressed = [];
 	for ( const [ i, c ] of auto.interactives.slice( 0, INTERACTIVE_CAP ).entries() ) {
 		const finder = { js: `() => window.__crInter[${ i }]` };
 		const read = ( props ) => () => page.evaluate( hoverStyles, [ finder, props, RESOLVE, PAINT_SRC ] ).catch( () => null );
@@ -171,8 +186,10 @@ export async function readInteractives( page, cdp, auto, RESOLVE, { phone = fals
 		if ( ! phone ) {
 			c.focus = await forcedPseudo( cdp, page, finder, RESOLVE, [ 'focus', 'focus-visible' ], read( FOCUS_PROPS ) ).catch( () => null );
 		}
-		c.active = await forcedPseudo( cdp, page, finder, RESOLVE, [ 'active' ], read( ACTIVE_PROPS ) ).catch( () => null );
+		pressed.push( { c, request: { name: c.label || `control ${ i }`, finder, aim: null, read: read( ACTIVE_PROPS ), declare: async () => {}, lenient: true } } );
 	}
+	const active = await readStates( cdp, page, RESOLVE, 'active', pressed.map( ( x ) => x.request ) );
+	pressed.forEach( ( { c }, i ) => ( c.active = active[ i ] ) );
 }
 
 // Line counts (GAP-CHECKLIST.md section 25) of the pairs flagged `lines: true` and any flagged `timeline: true`: the number of

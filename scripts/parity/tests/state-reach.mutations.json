@@ -1,0 +1,6 @@
+[
+	{ "why": "a skipped state is never forced to check it", "file": "../parity/lib/state-reach.mjs", "find": "0 === skipped++ % sample && await check( r, out[ i ], r.read );", "replace": "skipped++;" },
+	{ "why": "the browser's own pressed looks are not counted", "file": "../parity/lib/state-reach.mjs", "find": "builtIn( c ) || live.some", "replace": "live.some" },
+	{ "why": "bare declarations nested under a media rule are not read", "file": "../parity/lib/state-reach.mjs", "find": "( parent && r.style && 'CSSNestedDeclarations' === r.constructor.name ? '&' : null )", "replace": "null" },
+	{ "why": "a state inside :is() leaves nothing to match its element by", "file": "../parity/lib/state-reach.mjs", "find": "return open < 0 ? '*' : compoundAt( sel, open );", "replace": "return 'nothing';" }
+]
