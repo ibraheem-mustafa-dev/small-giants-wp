@@ -193,6 +193,8 @@ final class SGS_Blocks {
 		require_once SGS_BLOCKS_PATH . 'includes/woocommerce/checkout-payment-loading.php';
 		// Late start for the payment plugin's wallet-button scripts on a product page (buy box `expressLoad`).
 		require_once SGS_BLOCKS_PATH . 'includes/woocommerce/express-defer.php';
+		// A product page defers jQuery when nothing on it can tell the difference.
+		require_once SGS_BLOCKS_PATH . 'includes/woocommerce/jquery-defer.php';
 		// Stripe.js on the basket waits for the shopper's first interaction (site switch, off by default).
 		require_once SGS_BLOCKS_PATH . 'includes/woocommerce/basket-stripe-hold.php';
 		require_once SGS_BLOCKS_PATH . 'includes/woocommerce/checkout-delivery-cards.php';
