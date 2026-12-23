@@ -291,6 +291,26 @@ def _two_runs_of_one_commit() -> list[str]:
     return []
 
 
+def _one_worktree_folder(base: Path) -> list[str]:
+    """deploy_ship.py::isolation_worktree: the same folder run after run (webpack's cache is keyed on it), and a second
+    folder only while another run holds the first."""
+    import deploy_ship
+
+    real = deploy_ship.scratch_dir
+    deploy_ship.scratch_dir = lambda: str(base)
+    try:
+        with deploy_ship.isolation_worktree() as first:
+            with deploy_ship.isolation_worktree() as beside:
+                pass
+        with deploy_ship.isolation_worktree() as after:
+            pass
+    finally:
+        deploy_ship.scratch_dir = real
+    if first != after or beside == first:
+        return [f"deploy worktree folders: first {first.name}, beside it {beside.name}, after it {after.name}"]
+    return []
+
+
 def self_test() -> list[str]:
     """Each case proves a guard rejects its unsafe case. Returns the failures."""
     failures: list[str] = []
@@ -391,6 +411,7 @@ def self_test() -> list[str]:
         with package_lock(held.append, lock_path, timeout_s=1.5):
             pass  # free again once released
         failures += _two_runs_of_one_commit()
+        failures += _one_worktree_folder(base)
         os.environ.pop("SGS_DEPLOY_CACHE_DIR", None)
     return failures
 

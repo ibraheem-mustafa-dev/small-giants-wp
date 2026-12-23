@@ -6,6 +6,7 @@ cleanup and the isolated-worktree run.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import os
 import shlex
 import shutil
@@ -326,7 +327,30 @@ def run_isolated(args: "argparse.Namespace") -> int:
     with the same argv plus --no-isolate, and clean the worktree up after —
     success, failure, or exception. Returns the child process's exit code.
     """
-    wt_dir = Path(scratch_dir()) / f"{ISOLATION_WORKTREE_PREFIX}-{os.getpid()}-{int(time.time())}"
+    with isolation_worktree() as wt_dir:
+        return _run_in_worktree(args, wt_dir)
+
+
+@contextlib.contextmanager
+def isolation_worktree():
+    """This run's worktree folder: the same one every time while no other run holds it, because webpack's disk cache is
+    keyed on absolute paths; a run beside another takes a folder of its own."""
+    fixed = Path(scratch_dir()) / ISOLATION_WORKTREE_PREFIX
+    own = fixed.with_name(f"{fixed.name}-{os.getpid()}-{int(time.time())}")
+    with contextlib.ExitStack() as held:
+        try:
+            held.enter_context(deploy_cache.package_lock(log, fixed.with_name(f"{fixed.name}.lock"), timeout_s=-1))
+        except TimeoutError:
+            fixed = own
+        else:
+            if fixed.exists():  # left by a killed deploy.
+                subprocess.run(["git", "worktree", "remove", "--force", str(fixed)], cwd=str(REPO_ROOT),
+                               capture_output=True, text=True, check=False)
+        yield own if fixed.exists() else fixed
+
+
+def _run_in_worktree(args: "argparse.Namespace", wt_dir: Path) -> int:
+    """run_isolated's work, in the folder it was given."""
     log(f"[isolate] creating worktree at {wt_dir}")
     created = subprocess.run(
         ["git", "worktree", "add", str(wt_dir), "HEAD"],
