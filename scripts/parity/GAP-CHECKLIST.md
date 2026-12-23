@@ -423,3 +423,10 @@ The sections from 20 on are Session C lane L2 (Spec 48 FR-47-6). Every one has a
 - **Not covered:** a view the walk does not open. The account page is walked signed out, so its signed-in views (where the country box sits) are read only by hand until the polish step opens them (plan `.claude/plans/2026-11-25-land-fixes-and-editor-cleanup.md`, "The polish step").
 - **Proof:** `tests/box-faults.test.mjs` (real browser, planted boxes) and `tests/box-faults.mutations.json`; `scripts/computed-route/tests/sweep.test.mjs` (counted and ranked, never taken for a value to write).
 - **Falsified by:** a walk report of a page showing a button, pill, count or field with its contents visibly off the middle, centred in the draft, and no `(box contents)` row.
+
+## 49. A draft that did not come up was compared, and kept for later runs, as the draft (2026-12-23)
+
+- **Gap:** a Claude Design draft loads its runtime from the internet. When that fails the page still fires its load event with nothing drawn, so every target read missing and `--draft-cache` kept that walk for later runs.
+- **Detected by:** `lib/draft-guard.mjs::guardDraft` puts every load of a draft page through `computed-route/lib/draft-boot.mjs::loadDraft` (the runtime drew, and nothing the page runs on failed; one retry, then the walk stops by name), checks what failed between loads once the page's states are read, and serves the draft's internet files from the kept copy (`draft-internet.mjs`). A walk with a picture missing is compared and not cached.
+- **Proof:** `tests/draft-boot-walk.test.mjs` (MUST FAIL: no refusal and a cached walk on the old code) and `tests/draft-boot-walk.mutations.json`, 3 of 3 killed.
+- **Falsified by:** a draft cache entry, or a report, whose draft side holds no words.
