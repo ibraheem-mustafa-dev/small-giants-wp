@@ -9,7 +9,7 @@
 
 import { draftIdOf } from './fill-confirm.mjs';
 import { templateKey } from './fact-key.mjs';
-import { summaryAt } from './read-logic.mjs';
+import { summaryAt, copyValue } from './read-logic.mjs';
 
 // The defect rows of intake's `draftDefects` (groups hold `rows`) that name a dropped state declaration:
 // [{ draftId, pseudo, prop, declared }].
@@ -21,8 +21,9 @@ export function droppedStateDecls( draftDefects = [] ) {
 
 // The single string a hole resolved to at one width for one copy of its element, or { gap }. `answer` is the fact record's
 // answer (lib/read-logic.mjs::summaryAt takes the copy's own value by position), `chain` the element's host chain.
-export function holeValue( answer, copy, chain = '' ) {
-	const summary = summaryAt( answer, copy, chain );
+export const holeValue = ( answer, copy, chain = '' ) => stringOf( summaryAt( answer, copy, chain ) );
+
+const stringOf = ( summary ) => {
 	if ( summary.gap ) {
 		return summary;
 	}
@@ -30,13 +31,14 @@ export function holeValue( answer, copy, chain = '' ) {
 		return { gap: `the binding resolves to ${ summary.t }, not a value` };
 	}
 	return { value: summary.v };
-}
+};
 
 // Adds the code looks of every dropped declaration to `reads.states[width].looks[jobId]` (in place) and returns
 // { listed, gaps }. reads: lib/fill-read.mjs::readDraft's result; jobs: [{ id, finder }]; facts: the fact record; draftDefects:
-// intake.json's; rootComponent: the entry draft's component (lib/fill-confirm.mjs::draftIdOf). A look already read for the
-// same state and property at a width (the page did paint it) is kept as read.
-export function addDefectLooks( { reads, jobs, facts, draftDefects, rootComponent } ) {
+// intake.json's; rootComponent: the entry draft's component (lib/fill-confirm.mjs::draftIdOf); surfaces: the ids of the
+// surface being filled and its parent, whose state reads answer a list that is empty at rest (lib/read-logic.mjs::copyValue).
+// A look already read for the same state and property at a width (the page did paint it) is kept as read.
+export function addDefectLooks( { reads, jobs, facts, draftDefects, rootComponent, surfaces = [] } ) {
 	const out = { listed: [], gaps: [] };
 	const decls = droppedStateDecls( draftDefects );
 	if ( ! decls.length || ! facts ) {
@@ -56,7 +58,7 @@ export function addDefectLooks( { reads, jobs, facts, draftDefects, rootComponen
 			}
 			const perWidth = {};
 			for ( const w of Object.keys( reads.states || {} ) ) {
-				const v = holeValue( el.logic?.holes?.[ hole.id ]?.[ w ], copy, chain );
+				const v = stringOf( copyValue( el.logic, hole.id, w, copy, { chain, surfaces } ) );
 				if ( v.gap ) {
 					out.gaps.push( { draftId, state: d.pseudo, prop: d.prop, width: Number( w ), reason: v.gap } );
 					continue;

@@ -352,7 +352,7 @@ export async function fillSurface( o ) {
 		revealPictures.lines.forEach( ( line ) => log( `reveal picture: ${ line }` ) );
 		// A child host read at the node's own element leaves the root's properties to the root's read.
 		dropSharedReads( reads, nodes ).forEach( ( line ) => log( `one box: ${ line }` ) );
-		const defectLooks = addDefectLooks( { reads, jobs: nodes.flatMap( ( n ) => n.targets.map( ( t ) => ( { id: t.id, finder: t.finder } ) ) ), facts, draftDefects: intakeParts.draftDefects, rootComponent: intakeParts.rootComponent } );
+		const defectLooks = addDefectLooks( { reads, jobs: nodes.flatMap( ( n ) => n.targets.map( ( t ) => ( { id: t.id, finder: t.finder } ) ) ), facts, draftDefects: intakeParts.draftDefects, rootComponent: intakeParts.rootComponent, surfaces: [ handoffRecord?.id, handoffRecord?.parent ] } );
 		const ledgerFile = path.join( buildDir, 'qa', 'divergences.json' );
 		// The space a draft puts on the box after a header row the block draws is the row's own bottom margin (lib/fill-row-spacing.mjs).
 		const rowSpacing = foldRowSpacing( { reads, nodes, flat, refOf, db, calFor: ( block ) => calFor( block ), scope: o.surface, entries: loadLedger( ledgerFile ) } );

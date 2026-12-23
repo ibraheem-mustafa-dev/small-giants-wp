@@ -12,6 +12,7 @@ import { declaredValues } from '../../parity/lib/devtools.mjs';
 import { renderedOf } from './fill-state-apply.mjs';
 import { declaredDiff } from './fill-state-read.mjs';
 import { templateKeyOf, templateKeyOfSelector, parseTemplateKey } from './fact-key.mjs';
+import { holeAnswers } from './read-logic.mjs';
 
 // The loop variable's property names a draft uses for "this item is the current route".
 export const CURRENT_PATH = /(?:^|\.)(?:current|isCurrent|active|isActive|selected|isSelected)$/;
@@ -22,7 +23,7 @@ const splitKey = ( key ) => {
 };
 
 const isBool = ( x, v ) => 'boolean' === x.t && v === x.v;
-const hasBoth = ( holes ) => Object.values( holes || {} ).flatMap( ( byWidth ) => Object.values( byWidth || {} ) ).some( ( a ) => ( a?.v || [] ).some( ( x ) => isBool( x, true ) ) && ( a?.v || [] ).some( ( x ) => isBool( x, false ) ) );
+const hasBoth = ( answers ) => answers.some( ( a ) => ( a?.v || [] ).some( ( x ) => isBool( x, true ) ) && ( a?.v || [] ).some( ( x ) => isBool( x, false ) ) );
 
 // The current-item groups of a fact record: [{ ifKey, itemKey, markKey, component, itemN, markN, path }]. Only an sc-if inside
 // an sc-for, whose single hole is a current-like path, answered both true and false across the loop, with an element child.
@@ -32,7 +33,7 @@ export function currentItemGroups( facts, rootComponent = null ) {
 	for ( const [ key, e ] of Object.entries( els ) ) {
 		const t = e.template;
 		const hole = ( t?.holes || [] ).find( ( h ) => 'attr:value' === h.where && h.whole );
-		if ( 'sc-if' !== t?.tag || ! hole || ! CURRENT_PATH.test( hole.path ) || ! t.membership?.scFor?.length || ! hasBoth( e.logic?.holes ) ) {
+		if ( 'sc-if' !== t?.tag || ! hole || ! CURRENT_PATH.test( hole.path ) || ! t.membership?.scFor?.length || ! hasBoth( holeAnswers( e.logic, hole.id ) ) ) {
 			continue;
 		}
 		const itemKey = t.realParent || t.parent;

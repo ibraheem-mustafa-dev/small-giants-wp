@@ -6,6 +6,7 @@
 import fs from 'fs';
 import path from 'path';
 import { loadDraft, keyName } from './intake-ast.mjs';
+import { answersAt } from './read-logic.mjs';
 
 const WIDTHS = [ '1440', '768', '375' ];
 const stringValues = ( hole ) => {
@@ -96,7 +97,7 @@ export function readLinkTextReport( { repo, client, front = 'home' } ) {
 			continue;
 		}
 		const hole = e.template.holes?.find( ( h ) => 'text' === h.where && /\.label$/.test( h.path ) );
-		const labels = hole ? stringValues( e.logic?.holes?.[ hole.id ] ) : [];
+		const labels = hole ? stringValues( Object.fromEntries( WIDTHS.map( ( w ) => [ w, answersAt( e.logic, hole.id, w )[ 0 ] ] ) ) ) : [];
 		for ( const kind of new Set( ( e.surfaces || [] ).map( ( s ) => s.kind ) ) ) {
 			for ( const label of labels ) {
 				const route = routes.get( label );

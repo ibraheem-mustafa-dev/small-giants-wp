@@ -5,6 +5,7 @@
 // `ctx.loopBody` callback the hop calls: { ancestor, paths, prop, state } -> { key } | null.
 
 import { templateKeyOf } from './fact-key.mjs';
+import { holeAnswers } from './read-logic.mjs';
 
 // The innermost `sc-for` a template element sits in, or null.
 export function loopKeyOf( facts, tplKey ) {
@@ -24,7 +25,7 @@ export function staticIn( facts, tplKey, prop, state = null ) {
 		if ( p !== prop && ! prop.startsWith( `${ p }-` ) ) {
 			return true;
 		}
-		const distinct = new Set( Object.values( el.logic?.holes?.[ h.id ] || {} ).flatMap( ( a ) => ( a.v || [] ).map( ( x ) => JSON.stringify( x ) ) ) );
+		const distinct = new Set( holeAnswers( el.logic, h.id ).flatMap( ( a ) => ( a.v || [] ).map( ( x ) => JSON.stringify( x ) ) ) );
 		return distinct.size <= 1;
 	} );
 }
@@ -41,7 +42,7 @@ export function staticAtEachWidth( facts, tplKey, prop, state = null ) {
 	const kind = state ? `style-${ state }` : 'style';
 	return ( el.template?.holes || [] ).filter( ( h ) => h.where?.startsWith( `${ kind }:` ) ).every( ( h ) => {
 		const p = h.where.slice( kind.length + 1 );
-		return ( p !== prop && ! prop.startsWith( `${ p }-` ) ) || Object.values( el.logic?.holes?.[ h.id ] || {} ).every( ( a ) => new Set( ( a.v || [] ).map( ( x ) => JSON.stringify( x ) ) ).size <= 1 );
+		return ( p !== prop && ! prop.startsWith( `${ p }-` ) ) || holeAnswers( el.logic, h.id ).every( ( a ) => new Set( ( a.v || [] ).map( ( x ) => JSON.stringify( x ) ) ).size <= 1 );
 	} );
 }
 
