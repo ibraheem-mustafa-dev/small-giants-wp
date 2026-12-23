@@ -101,3 +101,24 @@ def test_one_php_source_is_stripped_and_expanded_once():
         first = function(source)
         assert function(source) is first
         assert function.cache_info().hits == 1
+
+
+def test_no_site_means_the_drift_gate_contacts_nothing(monkeypatch):
+    seed = load("sgs-update-v2.py", "sgs_update_no_site")
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE schema_metadata (key TEXT, value TEXT)")
+    conn.execute("INSERT INTO schema_metadata VALUES ('wp_version_indexed', '7.1')")
+    calls = []
+
+    def ssh(cmd, **kwargs):
+        calls.append(cmd[0])
+        return type("Done", (), {"returncode": 0, "stdout": "9.9\n", "stderr": ""})()
+
+    monkeypatch.setattr(seed.subprocess, "run", ssh)
+    monkeypatch.setenv("SGS_NO_SITE", "1")
+    assert seed.stage_8_drift_gate(conn)["status"] == "skipped"
+    assert calls == []
+    monkeypatch.delenv("SGS_NO_SITE")  # the negative control: unset, the same call does reach ssh
+    assert seed.stage_8_drift_gate(conn)["status"] == "drift_detected"
+    assert calls == ["ssh"]
+    assert conn.execute("SELECT value FROM schema_metadata").fetchall() == [("7.1",)]

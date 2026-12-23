@@ -6096,7 +6096,7 @@ def stage_8_drift_gate(
 
     1. Reads schema_metadata.wp_version_indexed (set by Stage 2).
        Returns skipped status if the row is absent — run Stage 2 first.
-    2. Dry-run: skips the SSH call and returns immediately.
+    2. Dry-run, or SGS_NO_SITE set: skips the SSH call and returns immediately.
     3. Fetches live WP version via:
          ssh -p 65002 u945238940@141.136.39.73
              "cd domains/sandybrown-nightingale-600381.hostingersite.com/public_html
@@ -6134,6 +6134,11 @@ def stage_8_drift_gate(
     if dry_run:
         msg = "dry-run mode"
         print(f"Stage 8 [dry-run]: skipping SSH version check ({msg})")
+        return {"status": "skipped", "reason": msg, "db_indexed": db_indexed_raw}
+
+    if os.environ.get("SGS_NO_SITE"):
+        msg = "SGS_NO_SITE is set, so the live site was not asked for its WordPress version"
+        print(f"Stage 8 [skipped]: {msg}; wp_version_indexed stays {db_indexed_raw}")
         return {"status": "skipped", "reason": msg, "db_indexed": db_indexed_raw}
 
     # Step 3 — Fetch live WP version via SSH (sandybrown dev site)
