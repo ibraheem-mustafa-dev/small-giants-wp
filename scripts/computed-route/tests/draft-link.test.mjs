@@ -282,7 +282,7 @@ test( 'a link reads the click handler on its own start tag, never one of an elem
 test( 'MUST FAIL: draftLinksFor reads the routing from the draft with the reader of today, not the older record in intake.json, so a loop item goes where its own list goes', () => {
 	const repo = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), 'fixtures', 'draft-link-routing' );
 	const ctx = draftLinksFor( { repo, client: 'c' } );
-	const at = ( handler, loop ) => resolveDraftLink( '#', ctx, { file: 'One.dc.html', handler, loop } );
+	const at = ( handler, loop ) => resolveDraftLink( '#', ctx, { file: 'One.dc.html', handler, loop, item: { name: 'Ray-Ban' } } );
 	assert.deepEqual( [ at( '{{ b.go }}', '{{ brands }}' ).value, at( '{{ b.go }}', '{{ types }}' ).value ], [ '/shop/', '/prescription-lenses/' ] );
 	assert.equal( at( '{{ goHome }}', null ).value, '/', 'a plain handler keeps its page (negative control)' );
 	assert.equal( at( '{{ b.go }}', null ).kind, 'none', 'with no list named the pooled handler still reaches two pages (negative control)' );

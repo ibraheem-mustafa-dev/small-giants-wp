@@ -91,14 +91,14 @@
 	},
 	{
 		"file": "lib/template-piece-shop-sort.mjs",
-		"find": "} else if ( by( 'brand' ) && how.text && 'asc' === how.dir ) {",
-		"replace": "} else if ( how && 'none' !== how && how.text && 'asc' === how.dir ) {",
+		"find": "if ( by( 'brand' ) && how.text && 'asc' === how.dir ) {",
+		"replace": "if ( how && 'none' !== how && how.text && 'asc' === how.dir ) {",
 		"why": "any text order upwards is taken for the brand order"
 	},
 	{
 		"file": "lib/template-piece-shop-sort.mjs",
-		"find": "} else if ( how && 'none' !== how && ! how.text && 'desc' === how.dir && isSavingField( L, how.field, fields ) ) {",
-		"replace": "} else if ( how && 'none' !== how && ! how.text && 'desc' === how.dir ) {",
+		"find": "return how && ! how.text && 'desc' === how.dir && isSavingField( L, how.field, fields ) ? 'sgs_biggest_saving' : null;",
+		"replace": "return how && ! how.text && 'desc' === how.dir ? 'sgs_biggest_saving' : null;",
 		"why": "any number order downwards is taken for the saving order"
 	},
 	{

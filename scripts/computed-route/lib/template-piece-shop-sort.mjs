@@ -101,28 +101,39 @@ function isSavingField( L, field, fields ) {
 	return valuesOf( L, field ).some( ( v ) => saving( v ) || ( 'Identifier' === v.type && saving( resolveName( L, v )?.init ) ) );
 }
 
-// The draft's sort options, in order, each with the order the shop can offer for it: [ { words, value, how, order } ], `order`
-// one of menu_order (no guarded sort: the listing's own order), price / price-desc (the price field upwards / downwards),
-// sgs_biggest_saving (the saving downwards, isSavingField), sgs_brand_az (the brand field as text upwards), or null (any other
-// order). `select`: the inventory's select element; `fields`: productFieldsOf's roles (lib/template-pieces-context.mjs).
+// The order the shop can offer for one option of the draft's sort: menu_order (no guarded sort: the listing's own order),
+// price / price-desc (the price field upwards / downwards), sgs_biggest_saving (the saving downwards, isSavingField),
+// sgs_brand_az (the brand field as text upwards), or null (any other order). `how`: orderOf's reading.
+function orderNamed( L, how, fields ) {
+	const by = ( role ) => how && 'none' !== how && ( fields[ role ] || [] ).includes( how.field );
+	if ( 'none' === how ) {
+		return 'menu_order';
+	}
+	if ( by( 'price' ) && ! how.text ) {
+		return 'asc' === how.dir ? 'price' : 'price-desc';
+	}
+	if ( by( 'brand' ) && how.text && 'asc' === how.dir ) {
+		return 'sgs_brand_az';
+	}
+	return how && ! how.text && 'desc' === how.dir && isSavingField( L, how.field, fields ) ? 'sgs_biggest_saving' : null;
+}
+
+// The order the logic sorts by when state key `key` is `value` (orderNamed's names, null one the shop cannot offer), or
+// undefined when the logic sorts nothing for it.
+export function orderFor( L, key, value, fields = {} ) {
+	const how = orderOf( L, key, value );
+	return 'none' === how ? undefined : orderNamed( L, how, fields );
+}
+
+// The draft's sort options, in order, each with the order the shop can offer for it: [ { words, value, how, order } ]
+// (orderNamed). `select`: the inventory's select element; `fields`: productFieldsOf's roles (lib/template-pieces-context.mjs).
 export function sortOptionsOf( { index, select, L, fields = {} } ) {
 	const stateKey = bare( /\svalue="([^"]*)"/.exec( openTag( select?.snippet ) )?.[ 1 ] ).split( '.' ).pop();
 	const options = select ? index.children( select.key ).map( ( k ) => index.byKey.get( k ) ).filter( ( e ) => 'option' === e.tag ) : [];
 	return options.map( ( o ) => {
 		const value = /\svalue="([^"]*)"/.exec( o.snippet || '' )?.[ 1 ] ?? o.words;
 		const how = L && stateKey ? orderOf( L, stateKey, value ) : null;
-		const by = ( role ) => how && 'none' !== how && ( fields[ role ] || [] ).includes( how.field );
-		let order = null;
-		if ( 'none' === how ) {
-			order = 'menu_order';
-		} else if ( by( 'price' ) && ! how.text ) {
-			order = 'asc' === how.dir ? 'price' : 'price-desc';
-		} else if ( by( 'brand' ) && how.text && 'asc' === how.dir ) {
-			order = 'sgs_brand_az';
-		} else if ( how && 'none' !== how && ! how.text && 'desc' === how.dir && isSavingField( L, how.field, fields ) ) {
-			order = 'sgs_biggest_saving';
-		}
-		return { words: String( o.words ?? '' ).trim(), value, how, order };
+		return { words: String( o.words ?? '' ).trim(), value, how, order: orderNamed( L, how, fields ) };
 	} );
 }
 

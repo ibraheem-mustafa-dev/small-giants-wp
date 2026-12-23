@@ -1,26 +1,32 @@
 [
 	{
 		"file": "lib/draft-link.mjs",
-		"find": "const filter = loop ? ctx.loopFilters?.get( `${ k }\\u0000${ loop }` ) : null;",
-		"replace": "const filter = null;",
+		"find": "const cases = loop ? ctx.loopFilters.get( `${ k }\\u0000${ loop }` ) : ctx.goFilters.get( k );",
+		"replace": "const cases = null;",
 		"why": "a brand tile's shop link carries no brand filter again (the defect)"
 	},
 	{
-		"file": "lib/draft-link.mjs",
+		"file": "lib/draft-shop-query.mjs",
 		"find": "String( name ).normalize( 'NFKD' ).replace( /[\\u0300-\\u036f]/g, '' )",
 		"replace": "String( name )",
 		"why": "an accented brand links to a slug the catalogue builder never made"
 	},
 	{
-		"file": "lib/draft-link.mjs",
-		"find": "if ( ! word || ! termSlug( word ) ) {",
+		"file": "lib/draft-shop-query.mjs",
+		"find": "if ( p.field && ! termSlug( value ) ) {",
 		"replace": "if ( false ) {",
-		"why": "an item with no value links to an empty filter"
+		"why": "an item with no value links to the bare shop"
 	},
 	{
 		"file": "lib/intake-routing.mjs",
-		"find": "const r = picked.map( ( n ) => routesReached( d.idx, n.value || n, names ) );",
-		"replace": "const r = picked.map( ( n ) => ( { ...routesReached( d.idx, n.value || n, names ), filters: [] } ) );",
+		"find": "const filter = filterCases( d.idx, picked, r, route, list );",
+		"replace": "const filter = null;",
 		"why": "the handler's filter is dropped between the routing read and the links"
+	},
+	{
+		"file": "lib/draft-shop-query.mjs",
+		"find": "return held.length && held.every( ( k ) => termSlug( item[ k ] ) === termSlug( c.of[ k ] ) );",
+		"replace": "return true;",
+		"why": "a shortcut takes another shortcut's handler"
 	}
 ]

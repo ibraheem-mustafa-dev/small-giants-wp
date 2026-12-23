@@ -28,7 +28,7 @@ import { numberedSteps } from './skeleton-numbered-steps.mjs';
 import { messagingLink } from './skeleton-messaging-link.mjs';
 import { handlerScrollsTop } from './skeleton-scroll-top.mjs';
 import { filterRail } from './skeleton-filter-rail.mjs';
-import { itemLinkWrite, linkWrite, nowhereRow, siteLinkResolver } from './draft-link.mjs';
+import { linkWrite, nowhereRow, siteLinkResolver } from './draft-link.mjs';
 import { choiceFlowModel } from './skeleton-choice-flow.mjs';
 import { blockEffects } from './choice-flow-options.mjs';
 import { blockPartSurfaces } from './skeleton-surface-role.mjs';
@@ -2015,10 +2015,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 				const linked = names.map( ( n, i ) => {
 					const k = kidsB[ i ];
 					const r = linkOf( k ); 
-					const text = ( view.entry( k )?.template?.holes ?? [] ).filter( ( h ) => 'text' === h.where );
-					const as = handlerOf( k ).split( '.' )[ 0 ];
-					const field = 1 === text.length && as && String( text[ 0 ].path ?? '' ).startsWith( `${ as }.` ) ? String( text[ 0 ].path ).slice( as.length + 1 ) : null;
-					const out = 'none' === r.kind && r.navigates ? { value: null, handover: nowhereRow( r, 'draft link navigates by script ' + handlerOf( k ) ) } : itemLinkWrite( r, realHref( k ) ?? handlerOf( k ), field ? { [ field ]: n } : {} );
+					const out = 'none' === r.kind && r.navigates ? { value: null, handover: nowhereRow( r, 'draft link navigates by script ' + handlerOf( k ) ) } : linkWrite( r, realHref( k ) ?? handlerOf( k ) );
 					out.handover && gaps.set( out.handover.detail, out.handover );
 					return null !== out.value ? { [ T.items.text ]: n, [ T.items.link ]: out.value } : { [ T.items.text ]: n };
 				} );

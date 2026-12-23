@@ -31,13 +31,13 @@
 	},
 	{
 		"file": "lib/draft-link.mjs",
-		"find": "return 'address' === r.kind ? withShopFilter( r, item ) : null;",
-		"replace": "return withShopFilter( r, item );",
+		"find": "return 'address' === r.kind ? r.value : null;\n\t};",
+		"replace": "return r.value;\n\t};",
 		"why": "an in-page anchor or external answer would count as a page address"
 	},
 	{
 		"file": "lib/draft-link.mjs",
-		"find": "const r = resolve( e?.attrs?.href ?? '', e );",
+		"find": "const r = resolve( e?.attrs?.href ?? '', e, item );",
 		"replace": "const r = resolve( '', null );",
 		"why": "the element's own handler is not read"
 	}

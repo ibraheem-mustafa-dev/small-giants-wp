@@ -161,6 +161,33 @@ function loopOf( { inventory, facts, rootKey, rootComponent = null } ) {
 	return { loop, copies, within, holes, styleHoles, placeholderHoles, byKey };
 }
 
+// The words one loop item prints, by field: { [field]: value } over the copy of loop variable `as` that holds `element`, from
+// the template holes (`holesOf( element )` -> its template's `{ where, path }` rows) of every element in that copy. An element
+// printing one field gives its words; a field bound to an attribute gives the attribute's value.
+export function itemWords( { elements, element, as, holesOf } ) {
+	const byKey = new Map( elements.map( ( e ) => [ e.key, e ] ) );
+	const inLoop = ( e ) => loopsOf( e ).some( ( m ) => m.as === as );
+	let copy = element;
+	while ( inLoop( byKey.get( copy.parentKey ) ) ) {
+		copy = byKey.get( copy.parentKey );
+	}
+	const item = {};
+	for ( const e of elements ) {
+		let x = e;
+		while ( x && x.key !== copy.key ) {
+			x = byKey.get( x.parentKey );
+		}
+		const own = x ? ( holesOf( e ) || [] ).map( ( h ) => [ h, holeField( h, e.tag, ! String( e.words ?? '' ).trim() ) ] ).filter( ( [ , f ] ) => f && f.head === as ) : [];
+		const texts = own.filter( ( [ , f ] ) => f.text && ! f.image );
+		for ( const [ , f ] of own ) {
+			if ( ! f.image ) {
+				item[ f.name ] = f.text ? ( 1 === texts.length ? String( e.words ?? '' ).replace( /\s+/g, ' ' ).trim() : null ) : e.attrs?.[ f.attr ] ?? null;
+			}
+		}
+	}
+	return item;
+}
+
 // The draft element of the loop's first copy that prints each item field by itself: { [field]: inventory element }, a field
 // printed by one element only (an element printing two fields shows them run together, so neither is its own element). Empty
 // when the element holds no loop. A block's draftSlots at an item part (a timeline's year ring) are read from these elements.

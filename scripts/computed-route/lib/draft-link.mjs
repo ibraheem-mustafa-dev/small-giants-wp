@@ -14,9 +14,10 @@
 //   - `unresolved`: a draft route no row holds, a product the catalogue does not hold, or a row that makes no page (the
 //     order confirmation): never written; `owner` and `why` make the handover row;
 //   - `other`: a relative link that is no draft route (an asset path), as it is.
-//   - a loop item's handler that applies a shop filter to the item's own field (`filter` { group, field }, R147) is the shop's address
-//     plus `?<group>=<term slug of the item's value>`: `withShopFilter` for a list item, `itemLinkWrite` for a writer (a brand strip's
-//     brand); an item with no such value writes no link and names the gap.
+//   - a handler that applies a shop filter (a button's fixed one, or a loop item's own: `{ brands: [b.name] }`, R147) is the
+//     shop's address with that filter's parameters (lib/draft-shop-query.mjs::shopQuery), applied here for every writer of a
+//     link; a filter the address cannot express (an item with no value, a setting the site holds no parameter for) is no
+//     address (`value: null`, `unfiltered` says why), never the bare shop.
 // `draftLinksFor` reads the client's context once: the confirmed page map, the routing intake recorded, and the page map's
 // own route-to-row matching (lib/intake-pagemap.mjs::proposePageMap `routeSlug`), which holds the routes two draft pages
 // share one row through (a signed-out and a signed-in view of the account page).
@@ -28,6 +29,7 @@ import { PERMALINKS } from './site-build-plan.mjs';
 import { proposePageMap } from './intake-pagemap.mjs';
 import { readRouting } from './intake-routing.mjs';
 import { loadCatalogue, productAddress, slugify } from './catalogue-read.mjs';
+import { caseFor, shopFacts, shopQuery } from './draft-shop-query.mjs';
 import { SERVED_ROOT } from './key-space.mjs';
 
 const EXTERNAL = /^([a-z][a-z0-9+.-]*:|\/\/)/i;
@@ -59,10 +61,11 @@ export const elementFile = ( e, rootComponent = null ) => {
 // { route: slug } the page map's matching and `proposed` the proposed rows it names slugs from. A route the confirmed map
 // holds is its row; a route the proposal folded into another row (routeSlug names that row's slug) is the confirmed row of
 // the same route, else of the same slug. `goRoutes` maps `<file>\0<handler>` to the routes the handler reaches, `loopRoutes`
-// `<file>\0<handler>\0<list>` to those a loop's handler reaches for that list's items, `loopFilters` the same key to the shop
-// filter { group, field } the handler applies to the item's own field (a brand tile's `go('shop', { f: { brands: [b.name] } })`,
-// lib/intake-routing.mjs::SHOP_FILTER_GROUPS; absent where the handlers of one key apply different filters), and `moves` holds
-// the `goRoutes` keys of the handlers that move the page (not the routing's in-page controls).
+// `<file>\0<handler>\0<list>` to those a loop's handler reaches for that list's items, `goFilters` and `loopFilters` the
+// same keys to the shop filter the handler applies (lib/intake-routing.mjs::filterCases; absent where the elements sharing
+// one key apply different filters), and `moves` holds the `goRoutes` keys of the handlers that move the page (not the
+// routing's in-page controls). `shop` is what a filter's parameters are made from (lib/draft-shop-query.mjs::shopFacts, or a
+// function giving it; null: brands, categories and tags only).
 // `catalogue` is the client's draft catalogue (null: none), whose products a product link resolves to. `menuItems` are the
 // menus the draft code holds (lib/intake-pagemap.mjs::proposePageMap's `menuItems`: the draft's own link text and hrefs behind
 // each menu entry a row carries).
@@ -75,7 +78,7 @@ export function mappedMenus( menuItems, rows ) {
 	return ( menuItems || [] ).filter( ( m ) => 'drawer' !== m.region || named.has( m.menu ) || ! named.size || ! ( m.items || [] ).every( ( it ) => header.has( it.label ) ) );
 }
 
-export function linkContext( { rows = [], routing = null, routeSlug = {}, proposed = [], catalogue = null, menuItems = [] } ) {
+export function linkContext( { rows = [], routing = null, routeSlug = {}, proposed = [], catalogue = null, menuItems = [], shop = null } ) {
 	const routeRow = new Map( rows.filter( ( r ) => r.route ).map( ( r ) => [ r.route, r ] ) );
 	for ( const [ route, slug ] of Object.entries( routeSlug || {} ) ) {
 		if ( routeRow.has( route ) ) {
@@ -88,23 +91,28 @@ export function linkContext( { rows = [], routing = null, routeSlug = {}, propos
 	const goRoutes = new Map();
 	const loopRoutes = new Map();
 	const loopFilters = new Map();
+	const goFilters = new Map();
 	const moves = new Set();
+	const keep = ( map, key, seen, filter ) => ( ( ! seen || JSON.stringify( map.get( key ) ?? null ) === JSON.stringify( filter ) ) && filter ? map.set( key, filter ) : map.delete( key ) );
 	for ( const l of routing?.links || [] ) {
 		const file = FILE.exec( l.from || '' )?.[ 1 ];
 		const h = handlerOf( /onClick="([^"]*)"/.exec( l.call || '' )?.[ 1 ] );
 		if ( file && h ) {
 			const k = `${ file }\u0000${ h }`;
-			goRoutes.set( k, new Set( [ ...( goRoutes.get( k ) || [] ), l.route ?? null ] ) );
-			const inLoop = `${ k }\u0000${ l.loop }`;
 			if ( l.loop ) {
-				const same = ! loopRoutes.has( inLoop ) || JSON.stringify( loopFilters.get( inLoop ) ?? null ) === JSON.stringify( l.filter ?? null );
+				const inLoop = `${ k }\u0000${ l.loop }`;
+				keep( loopFilters, inLoop, loopRoutes.has( inLoop ), l.filter ?? null );
 				loopRoutes.set( inLoop, new Set( [ ...( loopRoutes.get( inLoop ) || [] ), l.route ?? null ] ) );
-				same && l.filter ? loopFilters.set( inLoop, l.filter ) : loopFilters.delete( inLoop );
+			} else {
+				keep( goFilters, k, goRoutes.has( k ), l.filter ?? null );
 			}
+			goRoutes.set( k, new Set( [ ...( goRoutes.get( k ) || [] ), l.route ?? null ] ) );
 			! l.control && moves.add( k );
 		}
 	}
-	return { adapter: routing?.adapter ?? null, rows, routeRow, goRoutes, loopRoutes, loopFilters, moves, catalogue, menuItems: mappedMenus( menuItems, rows ) };
+	let facts;
+	const shopOf = () => ( undefined === facts ? ( facts = 'function' === typeof shop ? shop() : shop ) : facts );
+	return { adapter: routing?.adapter ?? null, rows, routeRow, goRoutes, loopRoutes, loopFilters, goFilters, moves, catalogue, shopOf, menuItems: mappedMenus( menuItems, rows ) };
 }
 
 // A catalogue product link: { address, query (the query left to drop) } or null when the catalogue has no such product.
@@ -163,9 +171,26 @@ function toRow( route, ctx, { query = new URLSearchParams(), fragment = '' } = {
 	return { kind: 'address', value: `${ at.address }${ fragment ? `#${ fragment }` : '' }`, route, ...( dropped ? { dropped } : {} ) };
 }
 
+// The shop's address with the filter a handler applies (`cases`, lib/intake-routing.mjs::filterCases) for one item (`item`
+// { field: its words }, null outside a loop); `value` null and `unfiltered` the reason where no address expresses it.
+function filtered( hit, cases, item, ctx ) {
+	const set = caseFor( cases, item );
+	const { query, why } = set ? shopQuery( set, item, ctx.shopOf() ) : { why: 'filtered by the item it is clicked on, and no one handler is that item\'s' };
+	if ( why ) {
+		return { ...hit, value: null, unfiltered: `${ hit.value } ${ why }` };
+	}
+	if ( ! query.length ) {
+		return hit;
+	}
+	const [ at, ...fragment ] = hit.value.split( '#' );
+	const text = query.map( ( [ k, v ] ) => `${ k }=${ v }` ).join( '&' );
+	return { ...hit, value: `${ at }${ at.includes( '?' ) ? '&' : '?' }${ text }${ fragment.length ? `#${ fragment.join( '#' ) }` : '' }` };
+}
+
 // One draft href (and, for `#` or an empty href, the element's click handler) resolved. o: { file (the draft file the link
-// sits in), handler (its `{{ x }}` click handler), loop (the list that handler's loop runs over, handlerLoop) }. `ctx` null resolves with no page map: every draft route is unresolved.
-export function resolveDraftLink( href, ctx, { file = '', handler = null, loop = null } = {} ) {
+// sits in), handler (its `{{ x }}` click handler), loop (the list that handler's loop runs over, handlerLoop), item (the words
+// of the loop item clicked, by field) }. `ctx` null resolves with no page map: every draft route is unresolved.
+export function resolveDraftLink( href, ctx, { file = '', handler = null, loop = null, item = null } = {} ) {
 	const h = String( href ?? '' ).trim();
 	if ( ! h || '#' === h ) {
 		const k = `${ file }\u0000${ handlerOf( handler ) }`;
@@ -175,9 +200,9 @@ export function resolveDraftLink( href, ctx, { file = '', handler = null, loop =
 		const reached = new Set( routes.map( ( x ) => ctx.routeRow.get( x ) ?? null ) );
 		if ( named.length && ( 1 === routes.length || ( 1 === reached.size && ! reached.has( null ) ) ) ) {
 			const hit = toRow( named[ 0 ], ctx );
-			// A loop item's handler that applies a shop filter: the address is the shop's, and `filter` names the item field the filter reads.
-			const filter = loop ? ctx.loopFilters?.get( `${ k }\u0000${ loop }` ) : null;
-			return filter && 'address' === hit.kind && 'shop' === ctx.routeRow.get( named[ 0 ] )?.postType ? { ...hit, filter } : hit;
+			// A handler that applies a shop filter: the address is the shop's with that filter.
+			const cases = loop ? ctx.loopFilters.get( `${ k }\u0000${ loop }` ) : ctx.goFilters.get( k );
+			return cases && 'address' === hit.kind && 'shop' === ctx.routeRow.get( named[ 0 ] )?.postType ? filtered( hit, cases, item, ctx ) : hit;
 		}
 		return { kind: 'none', ...( named.length ? { routes: named } : {} ), ...( ctx?.moves?.has( k ) ? { navigates: true } : {} ) };
 	}
@@ -236,45 +261,33 @@ export function draftLinksFor( { repo, client, routing = null, proposedRows = nu
 	const folder = path.join( repo, 'sites', client, 'handoff' );
 	const drafted = Array.isArray( map ) && fs.existsSync( folder ) ? routing || readRouting( { folder } ) : routing;
 	const proposal = Array.isArray( map ) && fs.existsSync( folder ) ? proposePageMap( { folder, routing: drafted } ) : { rows: [], routeSlug: {}, menuItems: [] };
-	const ctx = Array.isArray( map ) ? linkContext( { rows: map, routing: drafted || null, routeSlug: proposal.routeSlug, proposed: proposal.rows, catalogue: loadCatalogue( repo, client ), menuItems: proposal.menuItems } ) : null;
+	const catalogue = Array.isArray( map ) ? loadCatalogue( repo, client ) : null;
+	const shop = fs.existsSync( folder ) ? () => shopFacts( { folder, catalogue } ) : null;
+	const ctx = Array.isArray( map ) ? linkContext( { rows: map, routing: drafted || null, routeSlug: proposal.routeSlug, proposed: proposal.rows, catalogue, menuItems: proposal.menuItems, shop } ) : null;
 	! given && memo.set( key, ctx );
 	return ctx;
 }
 
-// The resolver a skeleton writer calls for one element's link: ( href, e ) -> resolveDraftLink's answer, reading the file the
-// element's template lives in (`rootComponent`: the entry draft's component, whose host a served inventory names `Root`) and
-// its own click handler. `ctx` null resolves with no page map.
-export const siteLinkResolver = ( ctx, rootComponent = null ) => ( href, e ) => {
+// The resolver a skeleton writer calls for one element's link: ( href, e, item ) -> resolveDraftLink's answer, reading the file
+// the element's template lives in (`rootComponent`: the entry draft's component, whose host a served inventory names `Root`)
+// and its own click handler. `item` is the clicked loop item's words by field, else `itemOf( e, as )` reads them off the
+// element's loop copy. `ctx` null resolves with no page map.
+export const siteLinkResolver = ( ctx, rootComponent = null, itemOf = null ) => ( href, e, item = null ) => {
 	const handler = ownHandler( e );
-	return resolveDraftLink( href, ctx, { file: elementFile( e, rootComponent ), handler, loop: handlerLoop( e, handler ) } );
+	const loop = handlerLoop( e, handler );
+	return resolveDraftLink( href, ctx, { file: elementFile( e, rootComponent ), handler, loop, item: item ?? ( loop ? itemOf?.( e, handlerOf( handler ).split( '.' )[ 0 ] ) ?? null : null ) } );
 };
 
 // The site address one draft element links to by itself, or null: its own href, else (a `#` or empty href) its own click
-// handler, read as siteLinkResolver reads it. Only a page address (`kind: 'address'`) counts: a list item Fill writes from a
-// loop copy that is a link (lib/fill-list-items.mjs::loopItems) takes it.
+// handler, read as siteLinkResolver reads it, for the loop item it is (`item`). Only a page address (`kind: 'address'`) counts:
+// a list item Fill writes from a loop copy that is a link (lib/fill-list-items.mjs::loopItems) takes it.
 export const elementAddress = ( ctx, rootComponent = null ) => {
 	const resolve = siteLinkResolver( ctx, rootComponent );
 	return ( e, item = null ) => {
-		const r = resolve( e?.attrs?.href ?? '', e );
-		return 'address' === r.kind ? withShopFilter( r, item ) : null;
+		const r = resolve( e?.attrs?.href ?? '', e, item );
+		return 'address' === r.kind ? r.value : null;
 	};
 };
-
-// WordPress's slug for a term name (sanitize_title: accents folded, entities and every character outside a-z 0-9 space _ - dropped,
-// runs of spaces and dashes one dash), the slug the catalogue builder's wp_set_object_terms gives a brand named so.
-export const termSlug = ( name ) => String( name ).normalize( 'NFKD' ).replace( /[\u0300-\u036f]/g, '' ).toLowerCase().replace( /&.+?;/g, '' )
-	.replace( /[^a-z0-9 _-]/g, '' ).replace( /\s+/g, '-' ).replace( /-+/g, '-' ).replace( /^-+|-+$/g, '' );
-
-// A resolved page address with the shop filter its handler applies to one loop item: `/shop/` plus `?brands=<term slug>` for the
-// item's own value (kept before a `#fragment`). The bare address where the resolution carries no filter or the item holds no value.
-export function withShopFilter( r, item ) {
-	const word = r.filter && item ? String( item[ r.filter.field ] ?? '' ).trim() : '';
-	if ( ! word || ! termSlug( word ) ) {
-		return r.value;
-	}
-	const [ at, ...fragment ] = r.value.split( '#' );
-	return `${ at }${ at.includes( '?' ) ? '&' : '?' }${ r.filter.group }=${ termSlug( word ) }${ fragment.length ? `#${ fragment.join( '#' ) }` : '' }`;
-}
 
 // The handover row of a link the draft makes by script that reaches no single page (`kind: 'none'`): `said` is what the draft
 // element is, `r.routes` the pages its handler reaches.
@@ -289,20 +302,8 @@ export function linkWrite( r, href ) {
 	if ( 'none' === r.kind ) {
 		return { value: null, handover: null };
 	}
-	return { value: r.value, handover: r.dropped ? { owner: 'behaviour', kind: 'link', detail: `draft link "${ href }" opens ${ r.value }; its draft query ${ r.dropped } has no site address and is dropped` } : null };
-}
-
-// What a writer puts in a link setting for a link inside a loop item (a brand strip's brand): linkWrite's answer, except that a
-// link whose handler applies a shop filter to the item's own field (`r.filter`, resolveDraftLink) is the shop's address with that
-// filter for the value the item holds (`/shop/?brands=ray-ban`). An item with no value for the filtered field writes no link and
-// names the gap, never the bare shop address (a brand tile that opens every product is the wrong destination).
-export function itemLinkWrite( r, href, item ) {
-	const out = linkWrite( r, href );
-	if ( 'address' !== r.kind || ! r.filter ) {
-		return out;
+	if ( r.unfiltered ) {
+		return { value: null, handover: { owner: 'behaviour', kind: 'link', detail: `draft link "${ href }" opens ${ r.unfiltered }: url left empty` } };
 	}
-	const value = withShopFilter( r, item );
-	return value === r.value
-		? { value: null, handover: { owner: 'behaviour', kind: 'link', detail: `draft link "${ href }" opens ${ r.value } filtered by its item's ${ r.filter.field } (${ r.filter.group }), and the item names no such value: url left empty` } }
-		: { ...out, value };
+	return { value: r.value, handover: r.dropped ? { owner: 'behaviour', kind: 'link', detail: `draft link "${ href }" opens ${ r.value }; its draft query ${ r.dropped } has no site address and is dropped` } : null };
 }

@@ -85,7 +85,7 @@
 	},
 	{
 		"file": "lib/fill-open.mjs",
-		"find": "openStates( withParentKeys( record.states, parent ) )",
+		"find": "openStates( withParentKeys( record.states, parent, parentOwn ) )",
 		"replace": "openStates( record.states )",
 		"why": "Fill opens the row alone, leaving the drawer shut"
 	},

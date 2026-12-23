@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/skeleton-propose.mjs",
-		"find": "const siteLink = siteLinkResolver( draftLinks, rootComponent );",
-		"replace": "const siteLink = siteLinkResolver( null, rootComponent );",
+		"find": "siteLinkResolver( draftLinks, rootComponent, (",
+		"replace": "siteLinkResolver( null, rootComponent, (",
 		"why": "the writer ignores the client's draft-link context"
 	},
 	{
@@ -127,8 +127,8 @@
 	},
 	{
 		"file": "lib/skeleton-propose.mjs",
-		"find": "siteLinkResolver( draftLinks, rootComponent );",
-		"replace": "siteLinkResolver( draftLinks );",
+		"find": "siteLinkResolver( draftLinks, rootComponent, ( element",
+		"replace": "siteLinkResolver( draftLinks, null, ( element",
 		"why": "the writer does not say which file the served host Root is"
 	},
 	{

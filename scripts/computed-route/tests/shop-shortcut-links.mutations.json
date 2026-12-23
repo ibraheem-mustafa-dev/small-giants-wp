@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/draft-shop-query.mjs",
+		"find": "boundsIn( src, fn.body, fn.params[ 0 ].name, priceFields, bounds );",
+		"replace": "",
+		"why": "a price shortcut filters nothing"
+	},
+	{
+		"file": "lib/draft-shop-query.mjs",
+		"find": "query.push( [ `filter_${ facet.slug }`, slugs( values ) ], ...( values.length > 1",
+		"replace": "query.push( ...( values.length > 1",
+		"why": "a facet shortcut opens the whole shop"
+	},
+	{
+		"file": "lib/draft-shop-query.mjs",
+		"find": "return { why: `narrowed by the draft's \"${ key }\", which the site holds no address parameter for` };",
+		"replace": "continue;",
+		"why": "a filter the address cannot express links to the plain shop"
+	},
+	{
+		"file": "lib/draft-shop-query.mjs",
+		"find": "'menu_order' !== order && query.push( [ 'orderby', order ] );",
+		"replace": "",
+		"why": "a sorted shortcut keeps the default order"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "( element, as ) => itemWords( {",
+		"replace": "( element, as ) => null && itemWords( {",
+		"why": "the skeleton writers never read the item's words"
+	}
+]

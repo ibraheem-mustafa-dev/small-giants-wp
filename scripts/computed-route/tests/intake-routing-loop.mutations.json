@@ -7,8 +7,8 @@
 	},
 	{
 		"file": "lib/intake-routing.mjs",
-		"find": "...( list ? { loop: list } : {} ), ...( hit ? { filter: hit } : {} ) } );",
-		"replace": "...( hit ? { filter: hit } : {} ) } );",
+		"find": "...( list ? { loop: list } : {} ), ...( filter ? { filter } : {} ) } );",
+		"replace": "...( filter ? { filter } : {} ) } );",
 		"why": "the link does not name its list"
 	},
 	{

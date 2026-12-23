@@ -46,6 +46,7 @@ import { makeUnits } from './skeleton-write-units.mjs';
 import { makeContent, skeletonSettings } from './skeleton-write-content.mjs';
 import { makeSlotRows } from './skeleton-write-slots.mjs';
 import { siteLinkResolver } from './draft-link.mjs';
+import { itemWords } from './fill-list-items.mjs';
 import { noRegionProblem } from './skeleton-commerce-refusal.mjs';
 import { doubleClaims } from './skeleton-double-claims.mjs';
 import { readingOrderProblems } from './skeleton-reading-order.mjs';
@@ -170,7 +171,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	} );
 	const formLinkOf = linkedFormOf( { view, scope, links: formLinks, refs, els: m.els, rule: facts.decisions.rules?.formLink, m } );
 	// A draft link's destination as a site address (lib/draft-link.mjs), for every writer of a link setting.
-	const siteLink = siteLinkResolver( draftLinks, rootComponent );
+	const siteLink = siteLinkResolver( draftLinks, rootComponent, ( element, as ) => itemWords( { elements: m.els, element, as, holesOf: ( x ) => view.entry( x )?.template.holes } ) );
 	// The page map's role for the surface: a choice flow, a part another row's block draws, or a part another row holds
 	// (lib/skeleton-surface-role.mjs).
 	const role = surfaceRole( { pageMap, id: surfaceId ?? scope?.id ?? null, kind: surfaceKind, name: surfaceName, route: surfaceRoute, m, view, postType: facts.decisions.rules?.choiceFlow?.postType } );

@@ -1,7 +1,7 @@
 // A strip of name links that is the brand strip (sgs/brand-strip showing names) gives each brand its link from the draft
 // (EC-066, D-09): Eye Care's brand marquee items are `<a href="#" onClick="{{ b.go }}">` whose handler opens the shop filtered by
 // that brand (`this.go('shop', {f: {brands: [b]}})`), so each item's `linkUrl` is the shop's address with the brand's term slug
-// (`/shop/?brands=ray-ban`, lib/draft-link.mjs::itemLinkWrite over resolveDraftLink's `filter`). A handler the draft's routing
+// (`/shop/?brands=ray-ban`, lib/draft-link.mjs::resolveDraftLink with the item's words). A handler the draft's routing
 // cannot resolve to one page writes no link and names the gap (never `#`, never a bare shop address for a filtered item).
 // Real inputs: the tracked Eye Care handoff draft (routing read by lib/intake-routing.mjs::readRouting) and its confirmed page map.
 // Mutation list: tests/skeleton-brand-strip-links.mutations.json.
@@ -12,7 +12,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { readRouting } from '../lib/intake-routing.mjs';
-import { linkContext, itemLinkWrite, resolveDraftLink } from '../lib/draft-link.mjs';
+import { linkContext, linkWrite, resolveDraftLink } from '../lib/draft-link.mjs';
 import { N, run, find, REPO } from './fixtures/skeleton-widgets/build.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -57,15 +57,14 @@ test( 'control: a handler the routing does not resolve writes no link and names 
 	assert.match( noShop.handover[ 0 ].detail, /draft route "shop"/ );
 } );
 
-test( 'MUST FAIL: itemLinkWrite gives the shop filter for the value the item holds, and no link for a filtered item with no value', () => {
-	const r = resolveDraftLink( '#', REAL, { file: 'Root.dc.html', handler: '{{ b.go }}', loop: '{{ marquee }}' } );
-	assert.deepEqual( r.filter, { group: 'brands', field: 'name' } );
-	assert.equal( itemLinkWrite( r, '#', { name: 'Ray-Ban' } ).value, '/shop/?brands=ray-ban' );
-	assert.equal( itemLinkWrite( r, '#', {} ).value, null );
-	assert.match( itemLinkWrite( r, '#', {} ).handover.detail, /url left empty/ );
-	// An unfiltered address resolution is linkWrite's own answer.
+test( 'MUST FAIL: the resolver gives the shop filter for the value the item holds, and no link for a filtered item with no value', () => {
+	const at = ( item ) => resolveDraftLink( '#', REAL, { file: 'Root.dc.html', handler: '{{ b.go }}', loop: '{{ marquee }}', item } );
+	assert.equal( linkWrite( at( { name: 'Ray-Ban' } ), '#' ).value, '/shop/?brands=ray-ban' );
+	assert.equal( linkWrite( at( {} ), '#' ).value, null );
+	assert.match( linkWrite( at( {} ), '#' ).handover.detail, /url left empty/ );
+	// An unfiltered address resolution is written as it is.
 	const page = resolveDraftLink( '#/about', REAL );
-	assert.deepEqual( itemLinkWrite( page, '#/about', { name: 'x' } ), { value: page.value, handover: null } );
+	assert.deepEqual( linkWrite( page, '#/about' ), { value: page.value, handover: null } );
 } );
 
 test( 'the rule\'s link key is a property of the brand strip\'s logo items', () => {
