@@ -338,13 +338,17 @@ def part_findings(placements: list[tuple], roles: dict[str, str], attrs: set[str
 
 
 def part_survey(db_path: str | None = None) -> dict:
-    """{ findings, stale } for every SGS block with a placed resting colour."""
-    sys.path.insert(0, str(HERE / "block-source-scan"))
-    from scan import Scan  # noqa: E402
+    """{ findings, stale } for every SGS block with a placed resting colour. The blocks that need a source scan are
+    scanned in parallel; findings keep block order."""
+    sys.path.insert(0, str(HERE / "lib"))
+    from concurrent.futures import ProcessPoolExecutor  # noqa: PLC0415
+    from machine_cores import default_workers  # noqa: PLC0415
+    from scan_parts import parts_of  # noqa: PLC0415
+    from worker_pool import exit_with_parent  # noqa: PLC0415
 
     con = sqlite3.connect(f"file:{db_path or framework_db.framework_db_path()}?mode=ro", uri=True)
     accepted = json.loads(ACCEPTED_PARTS.read_text(encoding="utf-8"))["accepted"] if ACCEPTED_PARTS.exists() else []
-    found = []
+    found, to_scan = [], []
     for block_json in sorted(BLOCKS.glob("*/block.json")):
         folder = block_json.parent.name
         bj = json.loads(block_json.read_text(encoding="utf-8"))
@@ -359,9 +363,12 @@ def part_survey(db_path: str | None = None) -> dict:
         everything = {p: CONTROL_TAGS for _, p, _, _ in placements}
         if not part_findings(placements, roles, attrs, everything, css):
             continue
-        parts = Scan(folder).run().to_json()["parts"]
-        tags = {name: set(v.get("tags") or []) for name, v in parts.items()}
-        found += [{"block": slug, **f} for f in part_findings(placements, roles, attrs, tags, css)]
+        to_scan.append((folder, slug, placements, roles, attrs, css))
+    with ProcessPoolExecutor(max(1, min(8, default_workers(), len(to_scan))), initializer=exit_with_parent) as pool:
+        scanned = pool.map(parts_of, [entry[0] for entry in to_scan])
+        for (_, slug, placements, roles, attrs, css), parts in zip(to_scan, scanned):
+            tags = {name: set(v.get("tags") or []) for name, v in parts.items()}
+            found += [{"block": slug, **f} for f in part_findings(placements, roles, attrs, tags, css)]
     keys = {(e["block"], e["part"]) for e in accepted}
     seen = {(f["block"], f["part"]) for f in found}
     return {
