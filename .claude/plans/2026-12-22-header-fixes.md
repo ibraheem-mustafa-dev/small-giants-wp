@@ -8,10 +8,9 @@ created: 2026-12-22
 
 ## Where it stands
 
-- **2026-12-23.** The 27 entries measured on 22 December are answered by Bean; the fixes are joined or joining in `E:/sgs-tmp/wt-push-1219`. None is pushed or seen on a page. Mama's basket page is the one surface never measured.
-- **Next step:** join the last builders (reports in `E:/sgs-tmp/r10/`), then one reseed, one plugin build, the full suites and a reclone of every page with the walk. Joined on 23 December: Eye Care links, basket settings, bugs, Indus U1 to U4, Eye Care's shop heading. Running: `broute` (`wt-f-rdr`, Mama's basket route), `menu` (`wt-ent`), `tools` (`wt-f-chk`), `indus` (`wt-f-ind`: the bar's current line 3px low on arrow items, the drawer arrow gold on current rows), `headings` (`wt-f-lat`: the small line above the shop heading). Until the reseed `effect-settings.test.mjs` and `ExtensionAttributeScopeTest` fail as expected; recheck `part-locator-gaps` then.
-- **Approved (23 December), causes in `E:/sgs-tmp/r8/list/new-causes.md`:** Eye Care causes A to E are built, reviewed and joined here, each still to be proved by the reclone. Being built from `E:/sgs-tmp/r10/rules.md`: Mama's basket page in `wt-f-bag` (block settings) and `wt-f-rdr` (route side, which then needs the new setting names from `wt-f-bag`), and Indus points 1 to 4 in `wt-f-ind`; reports `E:/sgs-tmp/r10/<name>.md`.
-- **Indus causes 1 to 4 approved** (23 December: "Fix 1-4"; the phone and email icons use the icon block's custom SVG), building in `wt-f-ind`. Mama's pinned checkout button accepted. **Needed from Bean:** Eye Care's shop heading following the draft ("All brands", or the shape or brand when filtered), benefits explained on 23 December, not built.
+- **2026-12-23.** The 27 entries measured on 22 December are answered by Bean and their fixes are joined in `E:/sgs-tmp/wt-push-1219`, with Mama's basket settings, Eye Care causes A to E, its shop heading, and Indus points 1 to 4. None is pushed or seen on a page.
+- **Next step:** join the last builders (reports in `E:/sgs-tmp/r10/`), then one reseed, one plugin build, the full suites and a reclone of every page with the walk. Running: `broute` (`wt-f-rdr`), `menu` (`wt-ent`), `tools` (`wt-f-chk`), `indus` (`wt-f-ind`: bar line 3px low, drawer arrow gold on current rows), `headings` (`wt-f-lat`: the line above the shop heading). `effect-settings.test.mjs` and `ExtensionAttributeScopeTest` fail until the reseed; recheck `part-locator-gaps` then.
+- **Approved (23 December):** causes in `E:/sgs-tmp/r8/list/new-causes.md`; Mama's phone checkout button stays pinned as the draft has it. **Needed from Bean:** nothing.
 
 The page-group method, decisions, traps and run copies are in `2026-11-25-land-fixes-and-editor-cleanup.md`.
 
