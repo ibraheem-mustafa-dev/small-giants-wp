@@ -277,9 +277,11 @@ def main(argv=None) -> int:
     data = load()
     only = set(a.blocks.split(',')) if a.blocks else None
     if a.check:
+        import render as RN
         old = at_rev(a.against) if a.against else None
         sel = {k: v for k, v in data.items() if not only or k in only or not k.startswith('sgs/')}
-        found = faults(sel, old=old)
+        with RN.frozen_sources():
+            found = faults(sel, old=old)
         for f in found:
             print(f)
         print(f'{len(found)} fault(s) in {len(blocks_of(sel))} entries' + (f' (against {a.against})' if old else ''))

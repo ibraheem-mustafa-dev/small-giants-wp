@@ -15,6 +15,7 @@ else .cache/ beside this file (gitignored).
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -93,10 +94,38 @@ HOST_SCRIPT_READERS = {'includes/woocommerce/commerce-look/line-items.php'}  # r
 
 _CONTENT = {}  # path -> ((mtime_ns, size), bytes)
 
+# frozen_sources()'s memory: listings, bytes and code hashes of a run during which no source changes; None outside one.
+_FROZEN: dict | None = None
+
+
+@contextlib.contextmanager
+def frozen_sources():
+    """For a one-shot check that builds many renderers over sources nothing edits while it runs: inside, each folder is
+    listed, each file read and each code hash worked out once."""
+    global _FROZEN
+    before, _FROZEN = _FROZEN, {}
+    try:
+        yield
+    finally:
+        _FROZEN = before
+
+
+def _once(key: tuple, make):
+    """make(), or inside frozen_sources() what it returned the first time for `key`."""
+    if _FROZEN is None:
+        return make()
+    if key not in _FROZEN:
+        _FROZEN[key] = make()
+    return _FROZEN[key]
+
 
 def read_same(f) -> bytes:
     """The file's bytes, read again only when its time or size changed (the rule file_md5 keeps): a build hashes the same
     thousand files again for every renderer and key it works out."""
+    return _once(('bytes', f), lambda: _read_changed(f))
+
+
+def _read_changed(f) -> bytes:
     st = os.stat(f)
     sig = (st.st_mtime_ns, st.st_size)
     got = _CONTENT.get(f)
@@ -106,6 +135,10 @@ def read_same(f) -> bytes:
 
 
 def _files(base: Path):
+    return _once(('files', base), lambda: _list_files(base))
+
+
+def _list_files(base: Path):
     if base.is_file():
         return [base]
     return sorted(p for p in base.rglob('*') if p.is_file() and '__pycache__' not in p.parts
@@ -113,6 +146,12 @@ def _files(base: Path):
 
 
 def code_hash(plugin: Path, fixture_files=(), blocks=None) -> str:
+    fixture_files = tuple(fixture_files)
+    key = ('code', plugin, fixture_files, None if blocks is None else frozenset(blocks))
+    return _once(key, lambda: _code_hash(plugin, fixture_files, blocks))
+
+
+def _code_hash(plugin: Path, fixture_files, blocks) -> str:
     """A hash of every file a render of these blocks can read, plus the fixture files the renders use. blocks=None
     covers every block folder whole."""
     h = hashlib.md5()
@@ -185,6 +224,10 @@ def _registers_filter(f: Path) -> bool:
 
 
 def render_block_filter_files(plugin: Path) -> list:
+    return _once(('filters', plugin), lambda: _filter_files(plugin))
+
+
+def _filter_files(plugin: Path) -> list:
     """The PHP files under includes/ and src/ that register a render_block filter, which the runner loads for every render
     (render-css-harness.php::sgs_qa_render_block_filter_files, the same scan; the runner's own skip list is not applied,
     so the key may cover a file the runner leaves out, never the reverse)."""
