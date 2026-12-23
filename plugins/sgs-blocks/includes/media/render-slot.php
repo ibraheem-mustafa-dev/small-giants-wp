@@ -19,11 +19,17 @@ require_once __DIR__ . '/tier-embed.php';
 require_once dirname( __DIR__ ) . '/helpers-link-source.php';
 
 /**
- * Every defined C3 emitter id (`sgs_media_atom_<id>_emit`), sorted.
+ * Every defined C3 emitter id (`sgs_media_atom_<id>_emit`), sorted. Read once a request, because the scan walks every
+ * function PHP holds and every media slot asks; `render-helpers.php` loads every emitter before any block renders.
  *
+ * @param bool $rescan Read the list again (tests that define an emitter after a render).
  * @return string[]
  */
-function sgs_media_atom_emitter_ids(): array {
+function sgs_media_atom_emitter_ids( bool $rescan = false ): array {
+	static $kept = null;
+	if ( null !== $kept && ! $rescan ) {
+		return $kept;
+	}
 	$ids = array();
 	foreach ( get_defined_functions()['user'] as $name ) {
 		if ( preg_match( '/^sgs_media_atom_(.+)_emit$/', $name, $m ) ) {
@@ -31,7 +37,8 @@ function sgs_media_atom_emitter_ids(): array {
 		}
 	}
 	sort( $ids );
-	return $ids;
+	$kept = $ids;
+	return $kept;
 }
 
 /**

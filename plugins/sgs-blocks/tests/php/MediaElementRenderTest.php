@@ -515,6 +515,7 @@ class MediaElementRenderTest extends TestCase {
 			),
 			'caption' => 'Cap',
 		);
+		sgs_media_atom_emitter_ids( true ); // The list is kept for the request; the probe above arrived after earlier renders.
 		$out   = SGS_Media_Element::render( array( 'prefix' => '', 'kinds' => array( 'image' ) ), $attrs, array( 'uid' => 'u1' ) );
 		$this->assertStringContainsString( '.u1{--probe:bare-wrapped}', $out['css'] );
 	}
