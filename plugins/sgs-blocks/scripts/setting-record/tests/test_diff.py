@@ -27,3 +27,12 @@ def test_must_fail_data_attribute_change_places_only_tests_that_move():
     assert D.attr_test_moves('[data-sgs-fx~="magnet"] .x', 'data-sgs-fx', {('', 'magnet')})
     assert D.attr_test_moves('.a[data-open]', 'data-open', {(None, '')})
     assert D.attr_test_moves('.a:not([data-x="1"])', 'data-x', {('1', '2')})
+
+
+def test_must_fail_two_renders_agree_on_a_rule_that_names_the_instance_by_attribute():
+    # Breaks if the instance id stays in an attribute selector: every setting of a dialog would then read as painting
+    # its backdrop, because each render has an id of its own.
+    def render(uid):
+        return D.read({'html': f'<dialog class="sgs-modal__dialog" data-sgs-scrim-backdrop="{uid}"></dialog>',
+                       'css': f'dialog[data-sgs-scrim-backdrop="{uid}"]::backdrop{{opacity:1}}'}, 'modal')
+    assert render('sgs-modal-1a2b3c4d') == render('sgs-modal-9f8e7d6c')

@@ -256,5 +256,6 @@
 	{"file": "lib/skeleton-frame-look.mjs", "find": "'fixed' !== css.position || ", "replace": "", "why": "an overlay that is not fixed is taken for the screen"},
 	{"file": "lib/skeleton-frame-look.mjs", "find": "[ gaps.top, gaps.bottom ].filter(", "replace": "[ gaps.top ].filter(", "why": "only the top padding is taken off"},
 	{"file": "lib/skeleton-frame-look.mjs", "find": "OUT_OF_FLOW.test( dialog.position ?? '' ) ? [] : ", "replace": "", "why": "a positioned panel loses the overlay padding"},
+	{"file": "lib/skeleton-frame-look.mjs", "find": "copyValue( overlay.logic, hole, width, 0 )", "replace": "copyValue( { holes: overlay.logic?.holes }, hole, width, 0 )", "why": "a padding only the open state gives is missed"},
 	{"file": "lib/skeleton-openers.mjs", "find": "has( node.name, 'minHeight' )", "replace": "true", "why": "a row block with no minimum height setting is given one"}
 ]

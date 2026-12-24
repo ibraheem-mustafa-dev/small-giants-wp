@@ -16,6 +16,7 @@ import { colourHex } from './tokens.mjs';
 import { scrimWrites } from './fill-scrim.mjs';
 import { shadowParts } from './motion-shadow.mjs';
 import { tiered } from './layer-box.mjs';
+import { copyValue } from './read-logic.mjs';
 import { TIER_WIDTHS } from './fill-prop.mjs';
 
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
@@ -45,12 +46,12 @@ function overlayGaps( overlay, width ) {
 	}
 	const holes = ( style.holes || [] ).filter( ( h ) => /^style:padding/.test( h ) );
 	for ( const hole of holes ) {
-		const answers = overlay.logic?.holes?.[ hole ]?.[ width ]?.v || [];
+		const answer = copyValue( overlay.logic, hole, width, 0 );
 		const prop = hole.slice( 'style:'.length ).split( '#' )[ 0 ];
-		if ( 1 !== answers.length || 'string' !== answers[ 0 ].t ) {
+		if ( 'string' !== typeof answer?.v ) {
 			return null;
 		}
-		css[ prop ] = answers[ 0 ].v;
+		css[ prop ] = answer.v;
 	}
 	return paddingBox( css );
 }

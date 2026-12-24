@@ -205,6 +205,7 @@ def read(res: dict, short: str):
                 um[c] = own[0] if own else f'sgs-{short}'
     for tok, cls in sorted(um.items(), key=lambda x: -len(x[0])):
         css = re.sub(r'([.#])' + re.escape(tok) + r'(?![\w-])', '.' + cls, css)
+        css = css.replace(f'="{tok}"]', '="UID"]')  # an attribute selector naming the instance (a dialog's backdrop scrim)
     css = re.sub(r'(sgs-[a-z0-9-]+?)-[0-9a-f]{8}(?=-[a-z])', r'\1', css)  # a uid-scoped part the markup does not carry (drawn outside the block)
     rules = {}
     for sel, body, media in read_css(css):

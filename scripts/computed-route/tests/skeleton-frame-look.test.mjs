@@ -129,6 +129,8 @@ const tall = ( edits, has ) => frames( edits, has, LISTED ).modal.dialogMaxHeigh
 test( 'MUST FAIL: a dialog\'s percentage height limit is worked out against the padded overlay, per width', () => {
 	const share = { [ PANEL ]: { 'max-height': '88%' } };
 	assert.deepEqual( tall( { ...share, [ ROOT ]: bound( { 375: '16px', 768: '32px', 1440: '32px' } ) } ), { desktop: 'calc((100dvh - 64px) * 0.88)', mobile: 'calc((100dvh - 32px) * 0.88)' } );
+	const opened = bound( { 1440: '32px' } );
+	assert.deepEqual( tall( { ...share, [ ROOT ]: { ...opened, logic: { holes: {}, holesByState: { 'S-01:open': opened.logic.holes } } } } ), { desktop: 'calc((100dvh - 64px) * 0.88)' }, 'a padding the code gives only while the dialog is open' );
 	assert.deepEqual( tall( { ...share, [ ROOT ]: { padding: '20px 10px 4px' } } ), { desktop: 'calc((100dvh - 24px) * 0.88)' } );
 	assert.deepEqual( tall( { ...share, [ ROOT ]: { padding: '2rem' } } ), { desktop: 'calc((100dvh - 2rem - 2rem) * 0.88)' } );
 	assert.deepEqual( tall( share ), { desktop: '88dvh' }, 'an unpadded overlay' );

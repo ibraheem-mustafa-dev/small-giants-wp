@@ -26073,6 +26073,14 @@
     },
     {
       "slug": "sgs/modal",
+      "attr": "dialogMaxHeight",
+      "fields": {
+        "css_property": "max-height",
+        "css_element": "dialog"
+      }
+    },
+    {
+      "slug": "sgs/modal",
       "attr": "dialogPadding",
       "fields": {
         "css_property": "padding",

@@ -96,7 +96,6 @@
 	background-color: var(--wp--preset--color--surface-alt, #ffffff);
 	border-radius: var(--wp--custom--border-radius--medium, 8px);
 	box-shadow: 0 8px 32px color-mix(in srgb, var(--wp--custom--shadow-colour) 20%, transparent);
-	max-height: 90vh;
 	overflow-y: auto;
 	opacity: 0;
 	transform: scale(0.95);
@@ -105,6 +104,11 @@
 		transform var(--sgs-modal-transition),
 		overlay   var(--sgs-modal-transition) allow-discrete,
 		display   var(--sgs-modal-transition) allow-discrete;
+}
+
+/* The default height limit, at zero specificity: the `dialogMaxHeight` setting outranks it. */
+:where(.sgs-modal__dialog) {
+	max-height: 90vh;
 }
 
 /* Dialog opening animation */

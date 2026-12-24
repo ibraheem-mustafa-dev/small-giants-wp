@@ -209,7 +209,7 @@ final class LogoSlotsMediaTest extends TestCase {
 
 	public function test_the_chrome_logo_width_still_sizes_the_image(): void {
 		$css = $this->render( 'sgs/nav-drawer', array( 'chromeLogoSource' => array( 'desktop' => self::file( 'desk' ) ), 'chromeLogoWidth' => array( 'desktop' => '176px' ) ) )['css'];
-		$this->assertStringContainsString( '.sgs-nav-drawer__chrome-logo :is(img, svg){width:176px;height:auto;}', $css );
+		$this->assertStringContainsString( '.sgs-nav-drawer__chrome-logo :is(img, svg){width:176px;height:auto;max-height:none;}', $css );
 	}
 
 	// ── sgs/choice-flow headerLogo ───────────────────────────────────────────

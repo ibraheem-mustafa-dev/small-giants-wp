@@ -15958,7 +15958,7 @@
  },
  "stamp": {
   "version": 2,
-  "check": "a548e3cfc488674a",
+  "check": "930e25164b62ad2d",
   "inputs": {
    "includes/accordion-default-open.php": "c8d797e6d2253cc1",
    "includes/accordion-filter.php": "225bc302c0e69e52",
