@@ -74,6 +74,20 @@ if ( ! function_exists( 'sgs_nav_drawer_chrome_auto_height' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_nav_drawer_chrome_no_max_height' ) ) {
+	/**
+	 * The logo image's height cap wherever a width is set (the emitter's
+	 * transform): `none`, so the stylesheet's default cap does not hold the
+	 * set width back.
+	 *
+	 * @param mixed $raw Raw tier width.
+	 * @return string|null
+	 */
+	function sgs_nav_drawer_chrome_no_max_height( $raw ) {
+		return null === sgs_nav_drawer_chrome_auto_height( $raw ) ? null : 'none';
+	}
+}
+
 if ( ! function_exists( 'sgs_nav_drawer_chrome_show_tiers' ) ) {
 	/**
 	 * The resolved show flag per tier: the operator's per-device switch AND,
@@ -220,6 +234,11 @@ if ( ! function_exists( 'sgs_nav_drawer_chrome_css' ) ) {
 						'value'     => $attributes['chromeLogoWidth'] ?? array(),
 						'css'       => 'height',
 						'transform' => 'sgs_nav_drawer_chrome_auto_height',
+					),
+					array(
+						'value'     => $attributes['chromeLogoWidth'] ?? array(),
+						'css'       => 'max-height',
+						'transform' => 'sgs_nav_drawer_chrome_no_max_height',
 					),
 				)
 			);

@@ -184,10 +184,12 @@
 	padding: 0 12px;
 }
 
+/* The logo gives way in a narrow row, so what sits beside it keeps its own width. */
 .sgs-nav-drawer__chrome-logo {
 	display: flex;
-	flex: none;
+	flex: 0 1 auto;
 	align-items: center;
+	min-width: 0;
 	min-height: 44px;
 	color: inherit;
 	text-decoration: none;
@@ -197,8 +199,8 @@
 	display: block;
 }
 
-/* Zero-specificity default size; chromeLogoWidth (scoped) sets the width and
-   hands the height back to the image's own ratio. */
+/* Zero-specificity default size; chromeLogoWidth (scoped) sets the width, hands the height back to the image's own
+   ratio and lifts the inline SVG's height cap. */
 /* The renderer's image is the logo's `.sgs-media-el`, whether it prints bare or inside a responsive picture's group. */
 .sgs-nav-drawer__chrome-logo .sgs-media-el {
 	display: block;
@@ -215,6 +217,13 @@
 	max-width: 100%;
 }
 
+/* A file that states its own size is at most 32px high and keeps its shape as the row narrows. One with a viewBox
+   alone takes no width from `height: auto`, so it keeps the height above and its art scales inside. */
+:where(.sgs-nav-drawer__chrome-logo > svg[width][height]:not([width*="%"])) {
+	height: auto;
+	max-height: 32px;
+}
+
 /* A chrome logo whose parts animate or scale draws outside its viewBox, so its inline SVG stays unclipped. */
 :where(.sgs-nav-drawer__chrome-logo[data-sgs-svg-parts] > svg, [data-sgs-svg-parts] .sgs-nav-drawer__chrome-logo-picture > svg) {
 	overflow: visible;
@@ -223,6 +232,11 @@
 :where(.sgs-nav-drawer__chrome-slot) {
 	margin: 0;
 	min-width: 0;
+}
+
+/* The icons never slide under the close button. */
+.sgs-nav-drawer__chrome-slot--icons {
+	min-width: min-content;
 }
 
 .sgs-nav-drawer__chrome-slot--at-end {

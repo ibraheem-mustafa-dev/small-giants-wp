@@ -3119,5 +3119,13 @@
     "added_commit": null,
     "budget_ms": 15000,
     "order": 352
+  },
+  {
+    "id": "test-drawer-chrome-row",
+    "cmd": "node scripts/tests/test-drawer-chrome-row.mjs",
+    "tier": "full",
+    "added_commit": null,
+    "budget_ms": 15000,
+    "order": 353
   }
 ]
