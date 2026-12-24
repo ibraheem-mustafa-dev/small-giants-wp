@@ -71,6 +71,12 @@
 				"panelEmptyPadding": {
 					"top": "var(--wp--preset--spacing--40)",
 					"bottom": "var(--wp--preset--spacing--40)"
+				},
+				"panelExtrasPadding": {
+					"top": "12px",
+					"right": "20px",
+					"bottom": "12px",
+					"left": "20px"
 				}
 			},
 			"mediaElements": [

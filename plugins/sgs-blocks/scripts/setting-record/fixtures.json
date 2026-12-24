@@ -4536,6 +4536,18 @@
 			},
 			"linkToHome": true
 		},
+		"preconditions": {
+			"shrinkDuration": {
+				"shrinkWidth": {
+					"desktop": "90px"
+				}
+			},
+			"shrinkEasing": {
+				"shrinkWidth": {
+					"desktop": "90px"
+				}
+			}
+		},
 		"harness": {
 			"attachmentsFile": "fixtures/attachments.json"
 		},

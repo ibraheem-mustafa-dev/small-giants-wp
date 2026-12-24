@@ -32,6 +32,7 @@ import {
 	borderRadiusWriter,
 	borderWidthBox,
 } from '../../utils/border-control-props';
+import { spacingDefaultsFor } from '../../utils/spacing-defaults';
 
 const TYPE = {
 	showWeight: true,
@@ -53,7 +54,7 @@ const TEXT_TARGETS = [
  * @param {Function} props.setAttributes Attribute setter.
  * @return {JSX.Element} Editor markup.
  */
-export default function Edit( { attributes, setAttributes } ) {
+export default function Edit( { attributes, setAttributes, name } ) {
 	const blockProps = useBlockProps( {
 		className: 'sgs-basket-offer-editor',
 	} );
@@ -355,6 +356,10 @@ export default function Edit( { attributes, setAttributes } ) {
 							<SgsBoxControl
 								label={ __( 'Button padding', 'sgs-blocks' ) }
 								hideLabelFromVision
+								defaults={ spacingDefaultsFor(
+									name,
+									'upsellButtonPadding'
+								) }
 								values={
 									ownValue && 'object' === typeof ownValue
 										? ownValue

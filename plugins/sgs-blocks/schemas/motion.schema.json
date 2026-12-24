@@ -1309,6 +1309,9 @@
 							"syntax": "<number>",
 							"initial": "1"
 						}
+					],
+					"reads": [
+						"--sgs-op-rest"
 					]
 				},
 				{

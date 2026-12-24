@@ -775,6 +775,25 @@ def collect_php_attr_refs(src):
     return set(PHP_ATTR_RE.findall(src)) if src else set()
 
 
+ATTRS_HANDED_RE = re.compile(r"\$attributes\s*=\s*\\?(?:\w+\\)*(\w+)::(\w+)\(\s*\$attributes\b")
+ATTR_SET_RE = re.compile(r"\$attributes\[\s*'(\w+)'\s*\]\s*=(?![=>])")
+
+
+def collect_php_runtime_attrs(src, shared_php):
+    """Names a render.php gets from the plugin's own code, not from the saved block: it writes
+    `$attributes = Some_Class::method( $attributes )` and that method sets `$attributes['name'] = ...`.
+    Only the body of the method it names counts."""
+    names = set()
+    for cls, method in ATTRS_HANDED_RE.findall(src or ''):
+        at = re.search(r"\bclass\s+" + re.escape(cls) + r"\b", shared_php)
+        fn = at and re.compile(r"\bfunction\s+" + re.escape(method) + r"\s*\(").search(shared_php, at.end())
+        if not fn:
+            continue
+        end = re.compile(r"\bfunction\s+\w+\s*\(").search(shared_php, fn.end())
+        names.update(ATTR_SET_RE.findall(shared_php[fn.end():end.start() if end else None]))
+    return names
+
+
 def collect_js_attr_refs(src):
     """Attribute names referenced as `attributes.X` / `attributes['X']` / a
     `{ ...X... } = attributes` destructure in a JS source (save.js / view.js)."""
@@ -1173,7 +1192,7 @@ def check_orphan_attrs(block, shared_php_corpus, shared_js_corpus, extension_att
     return findings
 
 
-def check_undeclared_render_refs(block, extension_attrs):
+def check_undeclared_render_refs(block, extension_attrs, shared_php=''):
     findings = []
     sources = [
         ('render.php', block.render_php),
@@ -1184,7 +1203,7 @@ def check_undeclared_render_refs(block, extension_attrs):
         if not src:
             continue
         if filename == 'render.php':
-            refs = collect_php_attr_refs(src)
+            refs = collect_php_attr_refs(src) - collect_php_runtime_attrs(src, shared_php)
         else:
             refs = collect_js_attr_refs(src)
         for attr in sorted(refs):
@@ -1408,11 +1427,27 @@ def self_test():
         print(f"         expected orphan_attr={sorted(expected_attrs) or '(none)'} "
               f"got={sorted(got_attrs) or '(none)'}")
 
+    # A name the plugin's own method adds at run time is no saved setting; one another method adds still is flagged.
+    shared = (
+        "final class Trail { function settle( $attributes ) { $attributes['added'] = 1; return $attributes; } "
+        "function other( $attributes ) { $attributes['elsewhere'] = 1; } }"
+    )
+    got = collect_php_runtime_attrs('$attributes = \\SGS\\Blocks\\Trail::settle( $attributes );', shared)
+    unhanded = collect_php_runtime_attrs('$x = \\SGS\\Blocks\\Trail::settle( $attributes );', shared)
+    run_time = (
+        ('a name set by the method the attributes are handed to -> run-time value', got, {'added'}),
+        ('the same method, its result not kept as the attributes -> none', unhanded, set()),
+    )
+    for label, seen, expected in run_time:
+        failures += 0 if seen == expected else 1
+        print(f"  [{'PASS' if seen == expected else 'FAIL'}] {label}: {sorted(seen) or '(none)'}")
+    total = len(cases) + len(run_time)
+
     print()
     if failures:
-        print(f'SELF-TEST FAILED: {failures} of {len(cases)} case(s).', file=sys.stderr)
+        print(f'SELF-TEST FAILED: {failures} of {total} case(s).', file=sys.stderr)
         return 1
-    print(f'SELF-TEST: {len(cases)} of {len(cases)} case(s) PASS')
+    print(f'SELF-TEST: {total} of {total} case(s) PASS')
     return 0
 
 
@@ -1515,7 +1550,7 @@ def main():
                 block, shared_php_corpus, shared_js_corpus, extension_attrs, pattern_corpus_by_slug,
                 media_owned_by_slug.get(slug.split('/', 1)[-1], frozenset()),
             )
-            findings += check_undeclared_render_refs(block, extension_attrs)
+            findings += check_undeclared_render_refs(block, extension_attrs, shared_php_corpus)
             findings += check_undeclared_controls(block, extension_attrs)
             findings += check_static_dynamic_mismatch(block)
         except Exception as e:  # per-check isolation — one bad regex can't kill the run

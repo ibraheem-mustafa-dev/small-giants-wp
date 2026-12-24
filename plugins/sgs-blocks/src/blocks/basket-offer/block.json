@@ -29,6 +29,18 @@
 			],
 			"motion": true,
 			"specRef": "27",
+			"spacingDefaults": {
+				"padding": {
+					"top": "12px",
+					"right": "12px",
+					"bottom": "12px",
+					"left": "12px"
+				},
+				"upsellButtonPadding": {
+					"right": "var(--wp--preset--spacing--30)",
+					"left": "var(--wp--preset--spacing--30)"
+				}
+			},
 			"boxFamilies": {
 				"padding": [
 					"padding"

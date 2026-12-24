@@ -3203,6 +3203,40 @@
    ]
   },
   {
+   "setting": "shrinkDuration",
+   "part": "ROOT",
+   "props": [
+    "transition-delay",
+    "transition-duration",
+    "transition-property",
+    "transition-timing-function"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-responsive-logo.wp-block-sgs-responsive-logo",
+   "kind": "value",
+   "values": [
+    437
+   ]
+  },
+  {
+   "setting": "shrinkEasing",
+   "part": "ROOT",
+   "props": [
+    "transition-delay",
+    "transition-duration",
+    "transition-property",
+    "transition-timing-function"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-responsive-logo.wp-block-sgs-responsive-logo",
+   "kind": "value",
+   "values": [
+    "linear"
+   ]
+  },
+  {
    "setting": "shrinkWidth",
    "part": "ROOT",
    "props": [
@@ -4807,6 +4841,30 @@
    ]
   ],
   [
+   "shrinkDuration",
+   "ROOT",
+   [
+    "transition-delay",
+    "transition-duration",
+    "transition-property",
+    "transition-timing-function"
+   ],
+   null,
+   []
+  ],
+  [
+   "shrinkEasing",
+   "ROOT",
+   [
+    "transition-delay",
+    "transition-duration",
+    "transition-property",
+    "transition-timing-function"
+   ],
+   null,
+   []
+  ],
+  [
    "shrinkWidth",
    "ROOT",
    [
@@ -5253,19 +5311,19 @@
    "kind": "switched-on"
   },
   {
-   "fp": "21155f423981f72a",
+   "fp": "9e3dc8d302a80494",
    "v": "blind",
    "kind": "value",
    "cause": "rule-needs-absent-markup"
   },
   {
-   "fp": "c0eb941139b8cf22",
+   "fp": "f65f43ca2ec2c9e3",
    "v": "blind",
    "kind": "value",
    "cause": "rule-needs-absent-markup"
   },
   {
-   "fp": "8a1878bf5d5a037a",
+   "fp": "ef6c8a3d4f690e98",
    "v": "blind",
    "kind": "value",
    "cause": "rule-needs-absent-markup"
@@ -5663,6 +5721,16 @@
    "kind": "switched-on"
   },
   {
+   "fp": "13361a560d7588c6",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "08ef1c7dc0c49d24",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
    "fp": "1f1059aa7893da0a",
    "v": "proved",
    "kind": "switched-on"
@@ -5726,8 +5794,7 @@
    "sgsConditionUserRole",
    "sgsCustomCssId",
    "sgsCustomCssNote",
-   "shrinkDuration",
-   "shrinkEasing",
+   "sgsShowIn",
    "shrinkEasingCustom",
    "svgPartsHoverCooldown",
    "svgPartsTrigger"
@@ -6026,10 +6093,10 @@
    "reach:src/shared/carousel/arrows-row.css": "6d8156940869aad9",
    "reach:src/shared/info-toggle.css": "f9e21125c1bcfc32",
    "fixture:attachments.json": "73e1fa2c8477afd6",
-   "fixture-entry": "1c8a273ad8bc9dbd",
+   "fixture-entry": "67298e1c639593a0",
    "fixture-shared": "61d9f70d4bb7e36a"
   },
-  "outputs": "b068683bf88b5ad8",
+  "outputs": "fcb299ab782d1799",
   "theme": "3f69206b32ecde54",
   "classes": [
    "aligncenter",
@@ -6083,6 +6150,8 @@
    "sgs-rl-26e36f77-l",
    "sgs-rl-2997e1cf",
    "sgs-rl-2997e1cf-l",
+   "sgs-rl-2ed9d9f9",
+   "sgs-rl-2ed9d9f9-l",
    "sgs-rl-32a02f56",
    "sgs-rl-32a02f56-l",
    "sgs-rl-3457d20d",
@@ -6107,6 +6176,8 @@
    "sgs-rl-5567e143-l",
    "sgs-rl-5617913f",
    "sgs-rl-5617913f-l",
+   "sgs-rl-56bc3904",
+   "sgs-rl-56bc3904-l",
    "sgs-rl-59793428",
    "sgs-rl-59793428-l",
    "sgs-rl-5b529a98",
@@ -6119,8 +6190,6 @@
    "sgs-rl-65fd9aaa-l",
    "sgs-rl-67fa4c74",
    "sgs-rl-67fa4c74-l",
-   "sgs-rl-6998a883",
-   "sgs-rl-6998a883-l",
    "sgs-rl-6a0f068b",
    "sgs-rl-6a0f068b-l",
    "sgs-rl-6e22aac4",
@@ -6200,10 +6269,10 @@
    "sgs-rl-b91e46cf-l",
    "sgs-rl-b92f82a7",
    "sgs-rl-b92f82a7-l",
-   "sgs-rl-bdbbaa9f",
-   "sgs-rl-bdbbaa9f-l",
    "sgs-rl-bded6c39",
    "sgs-rl-bded6c39-l",
+   "sgs-rl-be9a9112",
+   "sgs-rl-be9a9112-l",
    "sgs-rl-ccff28c2",
    "sgs-rl-ccff28c2-l",
    "sgs-rl-d00587a0",

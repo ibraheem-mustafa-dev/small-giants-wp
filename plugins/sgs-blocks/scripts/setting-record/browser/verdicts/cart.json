@@ -1,7 +1,7 @@
 {
  "block": "sgs/cart",
- "scriptHash": "d261108d487bd265",
- "measured": "2026-12-24, on the local scratch site local-mediatest-verdicts running the plugin build of 19a7eff56, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "b219f190b37f4aa7",
+ "measured": "2026-12-24, on the local scratch site local-mediatest-verdicts running the plugin build of 9b2a24193, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "freeDeliveryBandBg",
@@ -8843,6 +8843,220 @@
      },
      "changed": {
       "position": "relative"
+     }
+    }
+   },
+   "tested": [
+    "separators-leaves-v0"
+   ]
+  },
+  {
+   "setting": "separators",
+   "part": "sgs-cart__item::before",
+   "props": [
+    "border-color",
+    "border-style",
+    "border-width"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)",
+      "border-style": "none",
+      "border-width": "0px"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155) rgb(58, 42, 34) rgb(58, 42, 34)",
+      "border-style": "dashed none none",
+      "border-width": "37px 0px 0px"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)",
+      "border-style": "none",
+      "border-width": "0px"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155) rgb(58, 42, 34) rgb(58, 42, 34)",
+      "border-style": "dashed none none",
+      "border-width": "23px 0px 0px"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)",
+      "border-style": "none",
+      "border-width": "0px"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155) rgb(58, 42, 34) rgb(58, 42, 34)",
+      "border-style": "dashed none none",
+      "border-width": "7px 0px 0px"
+     }
+    }
+   },
+   "tested": [
+    "separators-leaves-v0"
+   ]
+  },
+  {
+   "setting": "separators",
+   "part": "sgs-cart__item::before",
+   "props": [
+    "content"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "switched-on",
+   "values": {
+    "1440": {
+     "plain": {
+      "content": "none"
+     },
+     "changed": {
+      "content": "\"\""
+     }
+    },
+    "768": {
+     "plain": {
+      "content": "none"
+     },
+     "changed": {
+      "content": "\"\""
+     }
+    },
+    "375": {
+     "plain": {
+      "content": "none"
+     },
+     "changed": {
+      "content": "\"\""
+     }
+    }
+   },
+   "tested": [
+    "separators-leaves-v0"
+   ]
+  },
+  {
+   "setting": "separators",
+   "part": "sgs-cart__item::before",
+   "props": [
+    "inset"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "switched-on",
+   "values": {
+    "1440": {
+     "plain": {
+      "inset": "auto"
+     },
+     "changed": {
+      "inset": "-26.5px 0px 143.734px"
+     }
+    },
+    "768": {
+     "plain": {
+      "inset": "auto"
+     },
+     "changed": {
+      "inset": "-19.5px 0px 150.734px"
+     }
+    },
+    "375": {
+     "plain": {
+      "inset": "auto"
+     },
+     "changed": {
+      "inset": "-11.5px 0px 158.734px"
+     }
+    }
+   },
+   "tested": [
+    "separators-leaves-v0"
+   ]
+  },
+  {
+   "setting": "separators",
+   "part": "sgs-cart__item::before",
+   "props": [
+    "pointer-events"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "switched-on",
+   "values": {
+    "1440": {
+     "plain": {
+      "pointer-events": "auto"
+     },
+     "changed": {
+      "pointer-events": "none"
+     }
+    },
+    "768": {
+     "plain": {
+      "pointer-events": "auto"
+     },
+     "changed": {
+      "pointer-events": "none"
+     }
+    },
+    "375": {
+     "plain": {
+      "pointer-events": "auto"
+     },
+     "changed": {
+      "pointer-events": "none"
+     }
+    }
+   },
+   "tested": [
+    "separators-leaves-v0"
+   ]
+  },
+  {
+   "setting": "separators",
+   "part": "sgs-cart__item::before",
+   "props": [
+    "position"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "switched-on",
+   "values": {
+    "1440": {
+     "plain": {
+      "position": "static"
+     },
+     "changed": {
+      "position": "absolute"
+     }
+    },
+    "768": {
+     "plain": {
+      "position": "static"
+     },
+     "changed": {
+      "position": "absolute"
+     }
+    },
+    "375": {
+     "plain": {
+      "position": "static"
+     },
+     "changed": {
+      "position": "absolute"
      }
     }
    },

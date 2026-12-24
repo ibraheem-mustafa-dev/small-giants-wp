@@ -2943,7 +2943,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-basket-offer.wp-block-sgs-basket-offer .sgs-basket-offer__add",
-   "kind": "value",
+   "kind": "switched-on",
    "values": [
     "dashed",
     "none",
@@ -4005,7 +4005,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-basket-offer.wp-block-sgs-basket-offer .sgs-basket-offer__image",
-   "kind": "value",
+   "kind": "switched-on",
    "values": [
     "dashed",
     "none",
@@ -7456,7 +7456,7 @@
    "kind": "switched-on"
   },
   {
-   "fp": "deff552c21166215",
+   "fp": "fc3abd797533e01b",
    "v": "proved",
    "kind": "switched-on"
   },
@@ -7696,17 +7696,17 @@
    "kind": "value"
   },
   {
-   "fp": "4b827880596ebaad",
+   "fp": "dccebbd6aec80455",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "b9101f3f5e1cdd9e",
+   "fp": "2cf91112ba8a0547",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "962003b99af56622",
+   "fp": "54942a634fdc41de",
    "v": "proved",
    "kind": "value"
   },
@@ -8187,17 +8187,17 @@
    "kind": "value"
   },
   {
-   "fp": "0a7a05196fe3f050",
+   "fp": "714db926dda7f5da",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "4260d8d2e0d99e5a",
+   "fp": "0336a1cfd684a3d3",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "e1728ba0c6ed1e32",
+   "fp": "364a472406bf9d62",
    "v": "proved",
    "kind": "value"
   },
@@ -8791,11 +8791,11 @@
    "includes/time-text.php": "ccfd867fe8d95a9a",
    "includes/trustpilot-helpers.php": "4166b2887e3c2cfc",
    "includes/wishlist/class-wishlist-cards-rest.php": "798a1e92e1c2dc2a",
-   "src/blocks/basket-offer/block.json": "75f0236115db789e",
+   "src/blocks/basket-offer/block.json": "0c3b7d1cbe6b78f6",
    "src/blocks/basket-offer/editor.css": "50f4ecf39919fe7a",
    "src/blocks/basket-offer/render.php": "fcd8d07a428b5973",
-   "src/blocks/basket-offer/style.css": "cd1bc69107de99d1",
-   "shipped:src/blocks/basket-offer/style.css": "cd1bc69107de99d1",
+   "src/blocks/basket-offer/style.css": "352a857154a4293a",
+   "shipped:src/blocks/basket-offer/style.css": "352a857154a4293a",
    "reach:assets/css/accordion-filter.css": "52c605fdd80af7d4",
    "reach:assets/css/device-toggle.css": "6146ae8aa29fbb09",
    "reach:assets/css/extensions.css": "a8229a03de82061b",
