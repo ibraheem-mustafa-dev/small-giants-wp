@@ -5,7 +5,8 @@
 // tests/fill-part-look-unread.test.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { answersOf, lostMessage, modeWrites, pairedByFill, unansweredByFill } from '../lib/fill-part-look-modes.mjs';
+import { answersOf, lostMessage, modeWrites, nodeWidths, pairedByFill, unansweredByFill } from '../lib/fill-part-look-modes.mjs';
+import { saidElsewhere, widthsSaid } from '../lib/part-look-instances.mjs';
 import { fillReport } from '../lib/fill-report.mjs';
 
 const look = ( attr, value, part, property, extra = {} ) => ( { attr, value, part, property, draft: { 1440: value }, defaultNotRead: true, ...extra } );
@@ -92,6 +93,37 @@ test( 'MUST FAIL: a value equal on its element and written to the part that pain
 	assert.equal( un( { prop: 'color' } ), 1, 'another property' );
 	assert.equal( un( { node: 'n2' } ), 1, 'another node' );
 	assert.equal( un( { slot: '.frame' } ), 1, 'a write on the read element by another setting was not passed on' );
+} );
+
+// Mama's header: a desktop basket (node 0) and a phone and tablet one (node 1); only the second draws its count badge pinned to a corner.
+const BADGE = { settings: { badgeTop: { slot: '.badge', property: 'top' }, badgeSize: { slot: '.badge', property: 'width' } } };
+const twoBaskets = ( { writes, drawn = [ [ 1440 ], [ 375, 768 ] ], fillWrites = [] } ) => {
+	const { out } = run( { writes, recs: drawn.map( ( _, i ) => i ), drawnAt: ( rec ) => drawn[ rec.index ], pairedByFill: ( b, w ) => pairedByFill( b, BADGE, w, [ '.badge' ] ) } );
+	return { kept: keptOf( out ).map( ( k ) => k.replace( / holds .*/, '' ) ), lost: [ ...out.lost.map( ( l ) => l.setting ), ...unansweredByFill( { kept: out.kept, writes: fillWrites, rows: [], calOf: () => BADGE } ).map( ( k ) => `${ k.node } ${ k.setting }` ) ] };
+};
+const wrote = ( node, attr ) => ( { node, attr, slot: '.badge', prop: 'x' } );
+
+test( 'MUST FAIL: a value that speaks only where one node is not drawn is the other node\'s, and is still answered for there', () => {
+	const top = [ look( 'badgeTop', { tablet: '4px' }, 'badge', 'top' ) ];
+	const ok = twoBaskets( { writes: top, fillWrites: [ wrote( 'cr-ref-1', 'badgeTop' ) ] } );
+	assert.deepEqual( ok, { kept: [ 'cr-ref-0 badgeTop other-instance', 'cr-ref-1 badgeTop main-reader' ], lost: [] } );
+	assert.deepEqual( twoBaskets( { writes: top } ).lost, [ 'cr-ref-1 badgeTop' ], 'the drawn node kept nothing of it: lost' );
+} );
+
+test( 'MUST FAIL: a value that speaks where the node is drawn, or where no node is, stays its own to answer', () => {
+	const size = [ look( 'badgeSize', { desktop: '22px', tablet: '20px' }, 'badge', 'width' ) ];
+	assert.deepEqual( twoBaskets( { writes: size, fillWrites: [ wrote( 'cr-ref-1', 'badgeSize' ) ] } ).lost, [ 'cr-ref-0 badgeSize' ], 'a desktop size, on the desktop basket' );
+	const top = [ look( 'badgeTop', { tablet: '4px' }, 'badge', 'top' ) ];
+	assert.deepEqual( twoBaskets( { writes: top, drawn: [ [ 1440 ] ] } ).lost, [ 'cr-ref-0 badgeTop' ], 'one basket: nobody else can hold it' );
+	assert.deepEqual( twoBaskets( { writes: top, drawn: [ [ 1440 ], [ 1440 ] ] } ).lost, [ 'cr-ref-0 badgeTop', 'cr-ref-1 badgeTop' ], 'neither drawn there' );
+	assert.deepEqual( twoBaskets( { writes: top, drawn: [ null, [ 375, 768 ] ], fillWrites: [ wrote( 'cr-ref-1', 'badgeTop' ) ] } ).lost, [ 'cr-ref-0 badgeTop' ], 'widths not read: not assumed' );
+} );
+
+test( 'MUST FAIL: a per-device value speaks at its widest device and narrower, a plain one everywhere, and a node is drawn where one of its elements rendered', () => {
+	assert.deepEqual( [ { tablet: 1 }, { mobile: 1 }, { desktop: 1 }, 'red', { top: 1, tablet: 2 } ].map( ( v ) => widthsSaid( v ).sort( ( a, b ) => a - b ) ), [ [ 375, 768 ], [ 375 ], [ 375, 768, 1440 ], [ 375, 768, 1440 ], [ 375, 768, 1440 ] ] );
+	assert.equal( saidElsewhere( { value: { tablet: 1 }, drawn: [ [ 1440 ], [ 768 ] ], i: 0, takes: () => false } ), false, 'the drawn node does not take the setting' );
+	const reads = { widths: { 375: { a: { missing: true }, b: { missing: true } }, 768: { a: { missing: true }, b: { styles: {} } }, 1440: { a: { styles: {} } } } };
+	assert.deepEqual( nodeWidths( { targets: [ { id: 'a' }, { id: 'b' } ] }, reads ), [ 768, 1440 ] );
 } );
 
 test( 'MUST FAIL: the report lists the kept and lost values', () => {

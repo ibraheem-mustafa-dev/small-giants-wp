@@ -27,11 +27,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setAttr } from './tree.mjs';
-import { blockDraws, instancePlan, ownersOfPart } from './part-look-instances.mjs';
+import { blockDraws, instancePlan, ownersOfPart, saidElsewhere } from './part-look-instances.mjs';
 import { pathReader, settingPaths } from './fill-unread.mjs';
 import { longhandsOf, paintedProps } from './css-families.mjs';
 import { LOOSE } from './resolve.mjs';
-import { PROPS } from './fill-read.mjs';
+import { PROPS, READ_WIDTHS } from './fill-read.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const json = ( v ) => JSON.stringify( v ?? null );
@@ -124,14 +124,19 @@ export function gapRows( { surface, block, build, ref } ) {
 	];
 }
 
+// The read widths the draft draws a node at: those where one of its elements rendered. reads: Fill's draft read (lib/fill-read.mjs).
+export const nodeWidths = ( rec, reads ) => READ_WIDTHS.filter( ( w ) => ( rec.targets || [] ).some( ( t ) => reads?.widths?.[ w ]?.[ t.id ] && ! reads.widths[ w ][ t.id ].missing ) );
+
 // The mode writes of part-look's surfaces onto the tree. results: runPartLook's report surfaces ({ [surface]: { block, build } });
 // wanted: partLookSurfacesFor's list; pairedByFill( block, write, rec ): whether Fill's own pairing read the write's setting on the
 // node `rec` (default: every setting, so only the mode rules are written); instanceOf( surface, block ): { spec, owners, rows } of the surface's locator group,
 // so a setting read from a part only some of several nodes of the block draw goes to those nodes (lib/part-look-instances.mjs::instancePlan).
+// drawnAt( rec ): the read widths the draft draws a node at (nodeWidths), or null; of several nodes of the block, a value that speaks only
+// where one is not drawn is the drawn one's (lib/part-look-instances.mjs::saidElsewhere).
 // Writes into the tree; returns { writes, unmapped, notes, siteOptions, kept, lost }. Every value part-look read ends in a write, a
 // site option, an unmapped row or a `kept` row ({ surface, node, block, setting, of (the setting a companion belongs to, else its own),
 // part, property, value, holds, reason: one of KEPT_REASONS }); one that ends in none is `lost`.
-export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, attrType = () => null, attrShape = () => null, pairedByFill = () => true, instanceOf = () => null, modes = readData( 'part-look-modes.json' ) } ) {
+export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, attrType = () => null, attrShape = () => null, pairedByFill = () => true, instanceOf = () => null, drawnAt = () => null, modes = readData( 'part-look-modes.json' ) } ) {
 	const out = { writes: [], unmapped: [], notes: [], siteOptions: [], kept: [], lost: [] };
 	for ( const { surface, block, cross, node: only, unread } of wanted ) {
 		const r = results?.[ surface ];
@@ -163,6 +168,7 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 		const ruled = new Set( decided.filter( ( w ) => w.mode ).map( ( w ) => w.attr ) );
 		const group = recs.length > 1 ? instanceOf( surface, block ) : null;
 		const plan = group ? instancePlan( { blocks: recs.map( ( rec ) => flat[ rec.index ].attributes || {} ), spec: group.spec, owners: group.owners, writes: decided, rows: group.rows } ) : null;
+		const drawn = recs.map( ( rec ) => drawnAt( rec ) );
 		! cross && recs.length && out.unmapped.push( ...gapRows( { surface, block, build: r.build, ref: refOf( flat[ recs[ 0 ].index ] ) } ) );
 		for ( const [ i, rec ] of recs.entries() ) {
 			const node = flat[ rec.index ];
@@ -175,7 +181,7 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 				const dot = w.attr.indexOf( '.' );
 				const top = dot < 0 ? w.attr : w.attr.slice( 0, dot );
 				const key = dot < 0 ? null : w.attr.slice( dot + 1 );
-				if ( plan && ! plan.takes( top, i ) ) {
+				if ( ( plan && ! plan.takes( top, i ) ) || ( null === key && saidElsewhere( { value: w.value, drawn, i, takes: ( j ) => ! plan || plan.takes( top, j ) } ) ) ) {
 					keep( w, rec, 'other-instance' );
 					continue;
 				}
@@ -229,7 +235,8 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 }
 
 // Why a value part-look read is written by nobody here (modeWrites `kept`): Fill's own pairing read the part on that node, the node
-// already holds the same value, another node of the block draws the part, or a mode rule writes the setting.
+// already holds the same value, another node of the block draws the part or is the one drawn at the value's widths, or a mode rule writes
+// the setting.
 export const KEPT_REASONS = [ 'main-reader', 'equal', 'other-instance', 'rule' ];
 
 // The kept `main-reader` rows Fill's own pairing left no record of: no write of the setting on the node, and no row on an element the
@@ -341,7 +348,7 @@ const parsed = ( s ) => {
 
 // Runs part-look's draft read for the surfaces this Fill surface reads and writes their mode rules (modeWrites). o: { client, repo,
 // entry (the surface's surfaces.json entry), nodes, flat, refOf, db (settings are checked in it; attrExists overrides), out (part-look's report folder), log, run
-// (runPartLook; a stand-in in tests), locators, pairedByFill (modeWrites), site (the site the run is aimed at: its products and uploaded
+// (runPartLook; a stand-in in tests), locators, pairedByFill and drawnAt (modeWrites), site (the site the run is aimed at: its products and uploaded
 // pictures are what a rule naming one reads; no live page of it is read) }. A read that throws, a refusal and a verify failure are notes, and nothing of that
 // surface is written.
 export async function partLookModeWrites( o ) {
@@ -362,7 +369,7 @@ export async function partLookModeWrites( o ) {
 	const refused = [ ...( report.refusals || [] ), ...( report.failures || [] ) ];
 	// A refused surface's read is not evidence: its rules are not written.
 	const ok = wanted.filter( ( w ) => ! refused.some( ( f ) => f.startsWith( `${ w.surface }:` ) ) );
-	const got = modeWrites( { results: report.surfaces, wanted: ok, nodes: o.nodes, flat: o.flat, refOf: o.refOf, attrExists: o.attrExists ?? settingDeclared( o.db ), attrType: o.attrType ?? ( o.db ? settingType( o.db ) : undefined ), attrShape: o.attrShape ?? ( o.db ? settingShape( o.db ) : undefined ), pairedByFill: o.pairedByFill, instanceOf: o.instanceOf ?? instanceOfLocators( { locators, db: o.db } ) } );
+	const got = modeWrites( { results: report.surfaces, wanted: ok, nodes: o.nodes, flat: o.flat, refOf: o.refOf, attrExists: o.attrExists ?? settingDeclared( o.db ), attrType: o.attrType ?? ( o.db ? settingType( o.db ) : undefined ), attrShape: o.attrShape ?? ( o.db ? settingShape( o.db ) : undefined ), pairedByFill: o.pairedByFill, drawnAt: o.drawnAt, instanceOf: o.instanceOf ?? instanceOfLocators( { locators, db: o.db } ) } );
 	// The draft boxes of a surface any page can draw (`nodeParts`: an accordion's own filter) and the text sizes its parts have no setting
 	// for, with the node they were read for: lib/fill-filter-band.mjs places the filter from them.
 	const placed = Object.fromEntries( ok.filter( ( w ) => undefined !== w.node && report.surfaces?.[ w.surface ]?.located ).map( ( w ) => {

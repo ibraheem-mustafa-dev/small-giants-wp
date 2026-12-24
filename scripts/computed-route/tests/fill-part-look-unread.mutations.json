@@ -124,5 +124,41 @@
 		"find": "withLonghands( w.prop ).some( ( q ) => props.has( q ) ) && json",
 		"replace": "json",
 		"why": "another property answers"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "( null === key && saidElsewhere( { value: w.value, drawn, i, takes: ( j ) => ! plan || plan.takes( top, j ) } ) )",
+		"replace": "false",
+		"why": "a value of the basket drawn on another device is asked of this one"
+	},
+	{
+		"file": "lib/part-look-instances.mjs",
+		"find": "&& ! at( i ) &&",
+		"replace": "&&",
+		"why": "a value that speaks where the node is drawn is given away"
+	},
+	{
+		"file": "lib/part-look-instances.mjs",
+		"find": "drawn.some( ( _, j ) => j !== i && takes( j ) && at( j ) )",
+		"replace": "true",
+		"why": "a value no drawn node can hold ends in silence"
+	},
+	{
+		"file": "lib/part-look-instances.mjs",
+		"find": "!! drawn[ i ]?.length &&",
+		"replace": "",
+		"why": "a node whose widths were not read gives its values away"
+	},
+	{
+		"file": "lib/part-look-instances.mjs",
+		"find": "widthOf[ t ] >= w",
+		"replace": "widthOf[ t ] === w",
+		"why": "a narrower device no longer inherits the wider one's value"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "&& ! reads.widths[ w ][ t.id ].missing",
+		"replace": "",
+		"why": "a node counts as drawn where the draft hides it"
 	}
 ]

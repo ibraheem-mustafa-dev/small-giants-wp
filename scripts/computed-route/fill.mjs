@@ -122,7 +122,7 @@ import { stripCardWrites, stripRule, HOW as PASS_STRIP_CARD } from './lib/fill-s
 import { filterBandWrites, HOW as PASS_FILTER_BAND } from './lib/fill-filter-band.mjs';
 import { partEntranceWrites } from './lib/part-look-entrance.mjs';
 import { partHoverMotionWrites, partPaintWrites } from './lib/part-hover-motion.mjs';
-import { answersOf, drawsLook, lostMessage, pairedByFill, partLookModeWrites, partLookRefusals, siteOptionsOf, unansweredByFill } from './lib/fill-part-look-modes.mjs';
+import { answersOf, drawsLook, lostMessage, nodeWidths, pairedByFill, partLookModeWrites, partLookRefusals, siteOptionsOf, unansweredByFill } from './lib/fill-part-look-modes.mjs';
 import { blockSchema, defaultPaint, LOOSE } from './lib/resolve.mjs';
 import { motionDb } from './lib/motion-db.mjs';
 import { loadMotionSchema } from './lib/motion-schema.mjs';
@@ -590,7 +590,7 @@ export async function fillSurface( o ) {
 		// looks of a block with no calibration file (the shop's filter chips and sort select), from part-look's own offline read of the
 		// draft, opened from the draft's own facts (lib/fill-part-look-modes.mjs).
 		const fillAnswers = answersOf( { writes: result.writes, rows: [ ...result.settled, ...result.unmapped, ...( result.alreadyHeld || [] ), ...( result.held || [] ) ], calOf: calFor } );
-		const partModes = await laps.lap( 'part-look pages', () => partLookModeWrites( { readCache, client: o.client, repo, site, entry, surfaceKey: o.surface, nodes, flat, refOf, db, pairedByFill: ( block, w, rec ) => pairedByFill( block, calFor( block ), w, result.readSlots[ rec.index ], () => fillAnswers( { node: refOf( flat[ rec.index ] ), block, setting: w.attr, of: w.companionOf ?? w.attr } ) ), out: path.join( outDir, 'part-look' ), log } ) );
+		const partModes = await laps.lap( 'part-look pages', () => partLookModeWrites( { readCache, client: o.client, repo, site, entry, surfaceKey: o.surface, nodes, flat, refOf, db, drawnAt: ( rec ) => nodeWidths( rec, reads ), pairedByFill: ( block, w, rec ) => pairedByFill( block, calFor( block ), w, result.readSlots[ rec.index ], () => fillAnswers( { node: refOf( flat[ rec.index ] ), block, setting: w.attr, of: w.companionOf ?? w.attr } ) ), out: path.join( outDir, 'part-look' ), log } ) );
 		partModes.surfaces.length && log( `part-look modes: ${ partModes.surfaces.join( ', ' ) }: ${ partModes.writes.length } written, ${ partModes.unmapped.length } rows, ${ partModes.kept.length } kept` );
 		result.writes.push( ...partModes.writes );
 		result.unmapped.push( ...partModes.unmapped );

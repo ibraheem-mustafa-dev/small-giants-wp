@@ -4,6 +4,8 @@
 // (the pill button's padding) goes to the blocks that draw it: the locator group's `owners` names, per draft anchor, the setting
 // value a block holds when it draws that anchor (`trigger`: triggerStyle pill). Pure: part-look.mjs reads and writes the post.
 
+import { TIER_OF } from './fill-held.mjs';
+
 // The anchors a part is read from at its root (an anchor read straight from the page), through sameAs, any and from. A part read
 // from the page itself (the scrim) has none.
 export function rootAnchorsOf( spec, part ) {
@@ -105,4 +107,23 @@ export function instancePlan( { blocks, spec, owners = {}, writes = [], rows = [
 		takes: ( attr, i ) => on( attr ).includes( i ),
 		unplaced: ( attrs ) => attrs.filter( ( a ) => ! on( a ).length ),
 	};
+}
+
+// The read widths a setting's value says something at. A value per device speaks at the width of its widest device and every narrower one
+// (a device it does not name inherits the wider one); any other value speaks at every width.
+export function widthsSaid( value ) {
+	const widthOf = Object.fromEntries( Object.entries( TIER_OF ).map( ( [ w, tier ] ) => [ tier, Number( w ) ] ) );
+	const all = Object.values( widthOf );
+	const named = value && 'object' === typeof value && ! Array.isArray( value ) ? Object.keys( value ) : [];
+	return named.length && named.every( ( t ) => t in widthOf ) ? all.filter( ( w ) => named.some( ( t ) => widthOf[ t ] >= w ) ) : all;
+}
+
+// Whether a value belongs to another block than block i: it speaks only at widths where the draft does not draw block i (a header's
+// desktop basket and the basket position the draft gives its phone and tablet one), and another block that takes the setting is drawn at
+// one of them. `drawn[ i ]`: the read widths the draft draws block i at, or null when they were not read. A value no block is drawn for
+// stays block i's, so it is still answered for.
+export function saidElsewhere( { value, drawn, i, takes = () => true } ) {
+	const said = widthsSaid( value );
+	const at = ( j ) => !! drawn[ j ] && said.some( ( w ) => drawn[ j ].includes( w ) );
+	return !! drawn[ i ]?.length && ! at( i ) && drawn.some( ( _, j ) => j !== i && takes( j ) && at( j ) );
 }

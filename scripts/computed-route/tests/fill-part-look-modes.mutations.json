@@ -109,7 +109,7 @@
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": ", pairedByFill: o.pairedByFill, instanceOf:",
+		"find": ", pairedByFill: o.pairedByFill, drawnAt: o.drawnAt, instanceOf:",
 		"replace": ", instanceOf:",
 		"why": "Fill's pairing test is not handed to the writer"
 	},
