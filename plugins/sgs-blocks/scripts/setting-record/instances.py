@@ -935,6 +935,9 @@ def _object_values(row, d, schema, held, set_, with_unit, length_in):
             return [{'label': 'tiers-opacity', 'attrs': set_({'desktop': 37, 'tablet': 23, 'mobile': 7} if pct else {'desktop': 0.37, 'tablet': 0.23, 'mobile': 0.07})}]
         if prop == 'order':
             return [{'label': 'tiers-order', 'attrs': set_({'desktop': 3, 'tablet': 2, 'mobile': 1})}]
+        if prop == 'z-index':
+            # a stacking number per device: whole numbers, none of them a default a stylesheet uses (1, 100)
+            return [{'label': 'tiers-layer', 'attrs': set_({'desktop': 37, 'tablet': 23, 'mobile': 7})}]
         if prop == 'backdrop-filter':
             return [{'label': 'tiers-blur', 'attrs': set_({t: f'{n}px' for t, n in TIER_PX.items()})}]
         if TRANSFORM.search(prop) and leaves and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in leaves):

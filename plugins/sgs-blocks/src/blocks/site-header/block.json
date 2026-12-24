@@ -93,6 +93,7 @@
 						"css:border-radius": "borderRadius",
 						"css:max-width": "maxWidth",
 						"css:min-height": "minHeight",
+						"css:z-index": "zIndex",
 						"css:box-shadow": "shadow",
 						"css:box-shadow-color": "shadowColour",
 						"css:border-color-gradient": "borderColourGradient"

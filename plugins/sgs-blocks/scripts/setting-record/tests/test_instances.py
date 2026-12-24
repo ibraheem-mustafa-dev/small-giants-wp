@@ -112,6 +112,14 @@ def test_tier_object_gets_three_different_values():
     assert len(set(json.dumps(v) for v in value.values())) == 3
 
 
+def test_a_stacking_number_per_device_gets_three_whole_numbers():
+    # Catches: a per-device z-index left unvalued, so the setting has no placement and a draft's layer number cannot be saved in it.
+    bj = block({'zIndex': {'type': 'object', 'default': {}, 'description': 'Stacking order per tier: a whole number.'}}, {'elements': {'wrapper': {'attrMap': {'css:z-index': 'zIndex'}}}})
+    insts = setting_instances(I.plan_block(bj, plugin=PLUGIN, shapes={'zIndex': 'tier_object'}), 'zIndex')
+    [inst] = [i for i in insts if not i['key'].endswith('-desktop-only-v0')]
+    assert inst['attrs']['zIndex'] == {'desktop': 37, 'tablet': 23, 'mobile': 7}
+
+
 def test_tier_object_must_fail_when_classified_flat(monkeypatch):
     # Catches: the tier-shape classifier not consulted, so a per-device setting gets one flat value and a dead tier hides.
     monkeypatch.setattr(I, 'tier_shapes', lambda attrs, *a, **k: {n: None for n in attrs})
