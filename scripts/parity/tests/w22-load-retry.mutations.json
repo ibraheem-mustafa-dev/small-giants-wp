@@ -1,0 +1,5 @@
+[
+	{ "file": "../parity/lib/helpers.mjs", "find": "tries: LOAD_TRIES, ", "replace": "", "why": "a load is given up on after two tries" },
+	{ "file": "../parity/lib/helpers.mjs", "find": "await gotoRetrying( page, target, { waitUntil: 'load' }, { tries: LOAD_TRIES, onRetry: again, sleep } );", "replace": "await page.goto( target, { waitUntil: 'load' } );", "why": "a load that stalls is not made again" },
+	{ "file": "../parity/lib/helpers.mjs", "find": "\t\tonRetry( stuck );\n", "replace": "", "why": "the stalled request is not named" }
+]

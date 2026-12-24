@@ -37,8 +37,8 @@
 	},
 	{
 		"file": "lib/worker-pool.mjs",
-		"find": "Math.min( running, ceiling - running, pending.length",
-		"replace": "Math.min( running, pending.length",
+		"find": "Math.min( running, spare, ceiling - running, pending.length",
+		"replace": "Math.min( running, spare, pending.length",
 		"why": "the ceiling is ignored"
 	},
 	{
@@ -49,8 +49,8 @@
 	},
 	{
 		"file": "lib/worker-pool.mjs",
-		"find": "Math.min( running, ceiling",
-		"replace": "Math.min( 1, ceiling",
+		"find": "Math.min( running, spare, ceiling",
+		"replace": "Math.min( 1, spare, ceiling",
 		"why": "workers are added one at a time, not doubled"
 	},
 	{
@@ -100,5 +100,29 @@
 		"find": "( local ? pageCeiling() : HOSTED_PAGES )",
 		"replace": "4",
 		"why": "the ledger run is back on four"
+	},
+	{
+		"file": "lib/worker-pool.mjs",
+		"find": "surplus = Math.max( 0, Math.min( Math.ceil( running / 4 ), running - least ) );",
+		"replace": "",
+		"why": "a processor that stays full keeps every worker"
+	},
+	{
+		"file": "lib/worker-pool.mjs",
+		"find": "Math.min( Math.ceil( running / 4 ), running - least )",
+		"replace": "Math.ceil( running / 4 )",
+		"why": "a full processor is left with fewer workers than it has cores"
+	},
+	{
+		"file": "lib/worker-pool.mjs",
+		"find": "now.cpuBusy >= ROOM.cpuBusy ? full + 1 : 0",
+		"replace": "now.cpuBusy >= ROOM.cpuBusy ? full + 1 : full",
+		"why": "full samples far apart end workers"
+	},
+	{
+		"file": "lib/worker-pool.mjs",
+		"find": "Math.min( running, spare, ceiling",
+		"replace": "Math.min( running, ceiling",
+		"why": "the processor left over does not hold back a growth step"
 	}
 ]

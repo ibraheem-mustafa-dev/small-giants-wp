@@ -3,12 +3,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
-import { workerCeiling, siteCeiling, jobsFlag, workerPool, MIN_WORKERS, WORKER_BYTES } from '../lib/worker-pool.mjs';
+import { workerCeiling, siteCeiling, fullFloor, jobsFlag, workerPool, MIN_WORKERS, WORKER_BYTES } from '../lib/worker-pool.mjs';
 import { parseArgs } from '../tools/route-sweep.mjs';
 
 const GB = 1024 ** 3;
 const ROOMY = { cpuBusy: 0.3, freeMem: 40 * GB, freeC: 50 * GB };
-const tick = () => new Promise( ( r ) => setTimeout( r, 1 ) );
+const tick = () => new Promise( ( r ) => setImmediate( r ) );
 
 // Runs `items` jobs that each take `ticks` load samples; resolves the most that ran at once, the results and the workers added.
 async function peakOf( { items = 60, ticks = 4, loads = () => ROOMY, ...options } ) {
@@ -90,6 +90,24 @@ test( 'MUST FAIL: when free memory runs short, workers beyond three end after th
 	assert.ok( peak > MIN_WORKERS, 'it had grown first' );
 	assert.ok( seen.slice( -30 ).every( ( s ) => s.now <= MIN_WORKERS ), 'the last items ran three at a time' );
 	assert.equal( results.length, 200 );
+} );
+
+test( 'MUST FAIL: a processor that stays full ends a quarter of the workers at a time, down to the floor, and one busy sample ends none', async () => {
+	const filled = ( from ) => ( n ) => ( n < 10 || n >= from ? ROOMY : { ...ROOMY, cpuBusy: 0.99 } );
+	const late = ( r ) => Math.max( ...r.seen.slice( -30 ).map( ( s ) => s.now ) );
+	const held = await peakOf( { items: 400, ticks: 6, ceiling: 16, least: 8, loads: filled( Infinity ) } );
+	assert.equal( held.peak, 16 );
+	assert.equal( late( held ), 8, 'the last items ran at the floor' );
+	assert.equal( held.results.length, 400, 'every item ran' );
+	const once = await peakOf( { items: 300, ticks: 6, ceiling: 16, least: 8, loads: ( n ) => ( 0 === n % 4 ? { ...ROOMY, cpuBusy: 0.99 } : ROOMY ) } );
+	assert.equal( Math.min( ...once.seen.slice( 100, 250 ).map( ( s ) => s.now ) ), 16, 'a full sample now and then ends none' );
+	assert.deepEqual( [ fullFloor( 32 ), fullFloor( 4 ) ], [ 16, MIN_WORKERS ] );
+} );
+
+test( 'MUST FAIL: a growth step takes no more workers than the processor has left at the load of those running', async () => {
+	// Three workers at 76% leave a quarter of their load, so one is added; at 30% the number doubles.
+	const { added } = await peakOf( { items: 200, ticks: 12, ceiling: 32, loads: () => ( { ...ROOMY, cpuBusy: 0.76 } ) } );
+	assert.deepEqual( added.slice( 0, 3 ), [ 4, 5, 6 ] );
 } );
 
 test( 'MUST FAIL: --jobs is exact: no load is read and no worker is added', async () => {

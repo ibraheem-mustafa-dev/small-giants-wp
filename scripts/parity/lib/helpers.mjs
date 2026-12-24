@@ -1,7 +1,10 @@
 // The helpers handed to a config's open() and state actions, and the anchor-offset check,
 // for draft-live-walk.mjs.
+import { setTimeout as delay } from 'node:timers/promises';
+import { gotoRetrying } from '../../computed-route/lib/goto-retry.mjs';
 import { centreOf } from './collect.mjs';
 import { settleAfter } from './devtools.mjs';
+import { untilRoom } from './page-pool.mjs';
 
 // Every goto, click, tap and hover is logged per state (h.log) for the drive check: pass
 // { nav: true } on a click that only navigates (a single-page draft's menu link), so it counts
@@ -37,29 +40,27 @@ export function sameDocument( from, to ) {
 	return String( to ).includes( '#' ) && withoutFragment( from ) === withoutFragment( to );
 }
 
-// Loads `target` and waits for its load event; a load that times out is made once more. On 2026-11-28 a draft read at 375 and
-// 768 then timed out at 1440 on the same page with the machine idle, and two of a run's fills failed that way, so a stalled
-// request is transient. The requests still open when the first load timed out are handed to `onRetry` (the walk's log), so the
-// next stall names its cause; a second timeout is thrown.
-export async function loadOnce( page, target, onRetry = () => {} ) {
+export const LOAD_TRIES = 3;
+
+// Loads `target` and waits for its load event; a load that timed out or whose connection failed is made again
+// (computed-route/lib/goto-retry.mjs), LOAD_TRIES times in all, each once the machine has room for a page. A stalled request is
+// transient: a draft's font sheet comes from another server, which now and then answers late. The requests still open when a load
+// failed are handed to `onRetry` (the walk's log), so a stall names its cause; the last failure is thrown.
+export async function loadOnce( page, target, onRetry = () => {}, { sleep = ( ms ) => delay( ms ).then( () => untilRoom() ) } = {} ) {
 	const open = new Set();
 	const started = ( r ) => open.add( r );
 	const ended = ( r ) => open.delete( r );
 	page.on( 'request', started );
 	page.on( 'requestfinished', ended );
 	page.on( 'requestfailed', ended );
-	try {
-		await page.goto( target, { waitUntil: 'load' } );
-	} catch ( e ) {
-		if ( ! /Timeout .* exceeded/.test( String( e?.message ) ) ) {
-			throw e;
-		}
+	const again = ( e ) => {
 		const stuck = [ ...open ].map( ( r ) => r.url() );
 		onRetry( stuck );
-		console.warn( `goto ${ target }: no load event before the timeout; ${ stuck.length } request(s) still open${ stuck.length ? `: ${ stuck.slice( 0, 6 ).join( ', ' ) }` : '' }; loading once more` );
+		console.warn( `goto ${ target }: ${ /net::ERR_\w+/.exec( e.message )?.[ 0 ] ?? 'no load event before the timeout' }; ${ stuck.length } request(s) still open${ stuck.length ? `: ${ stuck.slice( 0, 6 ).join( ', ' ) }` : '' }; loading once more` );
 		open.clear();
-		await page.goto( 'about:blank' );
-		await page.goto( target, { waitUntil: 'load' } );
+	};
+	try {
+		await gotoRetrying( page, target, { waitUntil: 'load' }, { tries: LOAD_TRIES, onRetry: again, sleep } );
 	} finally {
 		page.off( 'request', started );
 		page.off( 'requestfinished', ended );

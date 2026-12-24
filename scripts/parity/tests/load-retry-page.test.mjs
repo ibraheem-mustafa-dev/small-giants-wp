@@ -1,4 +1,4 @@
-// A page whose load fails twice gets one fresh page (draft-live-walk.mjs walkChain): the states not yet read are walked
+// A page whose load fails every time (lib/helpers.mjs::LOAD_TRIES) gets one fresh page (draft-live-walk.mjs walkChain): the states not yet read are walked
 // there and the report is the one a walk with no failure writes; a page that still cannot load fails the walk.
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,6 +8,7 @@ import path from 'node:path';
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { LOAD_TRIES } from '../lib/helpers.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const page = ( colour, extra = '' ) => `<!doctype html><style>h1{color:${ colour }}</style><main><h1>Title</h1><p>Words</p></main>${ extra }`;
@@ -59,19 +60,19 @@ const walk = async ( name, holds ) => {
 	return { code, log: log.join( '' ), runs: report?.runs.map( ( r ) => ( { state: r.state, refused: r.refused, pairs: Object.fromEntries( Object.entries( r.pairs ).map( ( [ k, v ] ) => [ k, v.diffs ] ) ) } ) ) };
 };
 
-test( 'a page that could not load twice is walked on a fresh page, and reports what a walk with no failure does', async () => {
+test( 'a page whose load failed every time is walked on a fresh page, and reports what a walk with no failure does', async () => {
 	const clean = await walk( 'clean', {} );
 	assert.equal( clean.runs.length, 2, clean.log );
 	// The first load of the first state, then the load a later state's action makes.
 	for ( const [ name, address ] of [ [ 'first', '/live' ], [ 'later', '/live-other' ] ] ) {
-		const run = await walk( name, { [ address ]: 2 } );
+		const run = await walk( name, { [ address ]: LOAD_TRIES } );
 		assert.match( run.log, /walking from state (default|other) on a fresh page/ );
 		assert.deepEqual( run.runs, clean.runs, run.log );
 	}
 } );
 
 test( 'a page that cannot load on the fresh page either fails the walk', async () => {
-	const run = await walk( 'never', { '/live': 9 } );
+	const run = await walk( 'never', { '/live': 3 * LOAD_TRIES } );
 	assert.notEqual( run.code, 0 );
 	assert.match( run.log, /page\.goto: Timeout/ );
 	assert.equal( run.runs, undefined );

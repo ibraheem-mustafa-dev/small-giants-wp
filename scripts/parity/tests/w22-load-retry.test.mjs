@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { loadOnce, makeHelpers } from '../lib/helpers.mjs';
+import { loadOnce, LOAD_TRIES, makeHelpers } from '../lib/helpers.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const { chromium } = await import( pathToFileURL( path.join( HERE, '../../../plugins/sgs-blocks/node_modules/playwright/index.mjs' ) ).href );
@@ -59,8 +59,8 @@ test( 'MUST FAIL: a load whose script stalls once is loaded again and finishes, 
 	await page.close();
 } );
 
-test( 'a load that stalls twice still fails, and a load that never stalls is made once', async () => {
-	stalls = 2;
+test( 'a load that stalls on every try still fails, and a load that never stalls is made once', async () => {
+	stalls = LOAD_TRIES;
 	const page = await fresh();
 	await assert.rejects( loadOnce( page, origin ), /Timeout .* exceeded/ );
 	stalls = 0;
@@ -68,4 +68,25 @@ test( 'a load that stalls twice still fails, and a load that never stalls is mad
 	await loadOnce( page, origin, ( s ) => seen.push( s ) );
 	assert.deepEqual( seen, [], 'negative control: no retry without a stall' );
 	await page.close();
+} );
+
+test( 'MUST FAIL: a load whose connection failed waits and is made again; a failure of the page itself is thrown at once', async () => {
+	const pageThat = ( ...failures ) => {
+		const page = { asked: [], on: () => {}, off: () => {}, goto: async ( url ) => {
+			page.asked.push( url );
+			const failure = 'about:blank' === url ? null : failures.shift();
+			if ( failure ) {
+				throw new Error( `page.goto: ${ failure } at ${ url }` );
+			}
+		} };
+		return page;
+	};
+	let waited = 0;
+	const sleep = async () => waited++;
+	const short = pageThat( 'net::ERR_CONNECTION_FAILED', 'net::ERR_CONNECTION_RESET' );
+	await loadOnce( short, 'u', () => {}, { sleep } );
+	assert.deepEqual( [ short.asked, waited ], [ [ 'u', 'about:blank', 'u', 'about:blank', 'u' ], 2 ] );
+	const gone = pageThat( 'net::ERR_ABORTED' );
+	await assert.rejects( loadOnce( gone, 'u', () => {}, { sleep } ), /ABORTED/ );
+	assert.deepEqual( [ gone.asked, waited ], [ [ 'u' ], 2 ] );
 } );

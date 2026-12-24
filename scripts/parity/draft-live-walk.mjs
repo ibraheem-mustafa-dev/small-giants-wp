@@ -466,7 +466,7 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 			}
 		brokenPictures.push( ...( tab.draft?.done() ?? [] ) );
 	};
-	// A page that could not load twice (loadOnce, loadDraft) gets one fresh page, which walks the states not yet read, from the
+	// A page whose load failed every time (loadOnce, loadDraft) gets one fresh page, which walks the states not yet read, from the
 	// last one that does not run on the page before it. Only a second failure fails the walk.
 	const walkChain = async ( chain, index ) => {
 		let tab = 0 === index ? firstTab : await openPage();
