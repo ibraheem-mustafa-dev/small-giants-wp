@@ -124,7 +124,7 @@ if ( ! function_exists( 'sgs_nav_menu_caret_css' ) ) {
 		}
 		// One rule for the caret's transitions: two rules would each replace the other's list.
 		if ( $transitions ) {
-			$css .= $caret_sel . '{' . $follow_decl . 'transition:' . sgs_nav_item_transition_list( $transitions ) . ';}';
+			$css .= $caret_sel . '{' . $follow_decl . 'transition:' . sgs_nav_item_transition_list( $transitions, 'sgs-nav-bar-menu' === $bem_root ) . ';}';
 			$css .= '@media (prefers-reduced-motion: reduce){' . $caret_sel . '{transition:none;}}';
 		}
 

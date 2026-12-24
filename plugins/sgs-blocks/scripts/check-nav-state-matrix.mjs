@@ -304,9 +304,9 @@ async function checkSpeed( page, block, check ) {
 	const running = await page.evaluate( () => new Promise( ( done ) => requestAnimationFrame( () => requestAnimationFrame( () => done( document.getAnimations().length ) ) ) ) );
 	check( running === 0, `speed | ${ block }`, `${ running } transitions running on page load` );
 
-	const layers = [ [ 'box' ], [ 'box', '::before' ], [ 'box', '::after' ], [ 'caret' ], [ 'sublink' ] ];
+	const layers = [ [ 'box' ], [ 'box', '::before' ], [ 'box', '::after' ], [ 'sublink' ] ];
 	if ( ! bar ) {
-		layers.push( [ 'accordion-summary' ], [ 'sublink-marker' ] );
+		layers.push( [ 'caret' ], [ 'accordion-summary' ], [ 'sublink-marker' ] );
 	}
 	for ( const [ part, pseudo = '' ] of layers ) {
 		const found = await page.evaluate( ( [ selector, p ] ) => {
@@ -324,13 +324,15 @@ async function checkSpeed( page, block, check ) {
 		}
 	}
 
-	// A link inside the box takes the box's colour: a fade of its own would trail the box's.
+	// A link inside the box and the bar's arrow take the box's colour: a fade of their own would trail the box's.
 	const inner = await page.evaluate( ( name ) => {
 		const el = document.querySelector( `.${ name }__link:not(.${ name }__box)` );
 		return el ? getComputedStyle( el ).transitionProperty.split( ', ' ).includes( 'color' ) : null;
 	}, bem );
 	check( inner !== true, `speed | ${ block } | link inside the box`, 'has a colour fade of its own' );
 	check( ! bar || inner !== null, `speed | ${ block }`, 'no link inside a box was found' );
+	const arrow = bar && await page.evaluate( ( name ) => getComputedStyle( document.querySelector( `.${ name }__caret` ) ).transitionProperty.split( ', ' ).includes( 'color' ), bem );
+	check( ! arrow, `speed | ${ block } | arrow`, 'has a colour fade of its own' );
 
 	// The item with an arrow, half way through its hover: every layer of its words shows the item's colour, within
 	// the frame or two a child's transition starts behind its parent's.

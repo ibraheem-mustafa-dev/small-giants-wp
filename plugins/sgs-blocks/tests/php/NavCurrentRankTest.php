@@ -277,7 +277,7 @@ final class NavCurrentRankTest extends TestCase {
 	public function test_every_layer_of_an_item_has_the_items_speed(): void {
 		foreach ( self::MENUS as $menu ) {
 			$css    = $this->css( $menu, self::ATTRS );
-			$layers = array( 'box', 'box::before', 'box::after', 'link', 'sublink', 'caret' );
+			$layers = array( 'box', 'box::before', 'box::after', 'link', 'sublink' );
 			if ( 'sgs-nav-drawer-menu' === $menu ) {
 				$layers = array( 'box', 'box::before', 'box::after', 'link', 'sublink', 'caret', 'accordion-summary', 'sublink-marker' );
 			}
@@ -286,6 +286,10 @@ final class NavCurrentRankTest extends TestCase {
 				$this->assertMatchesRegularExpression( $pattern, $css, $menu . ' ' . $layer );
 			}
 			$this->assertMatchesRegularExpression( '/\.' . $menu . '__link(?![\w-])[^{}]*\{transition:[^{};]*background-color var\(--sgs-nav-item-motion/', $css, $menu . ' link' );
+			// The bar's arrow has no colour of its own: it takes the box's as the box fades.
+			if ( 'sgs-nav-bar-menu' === $menu ) {
+				$this->assertDoesNotMatchRegularExpression( '/__caret(?![\w-])[^{}]*\{[^{}]*transition:[^{};]*(?<![\w-])color /', $css, $menu . ' caret' );
+			}
 			$this->assertDoesNotMatchRegularExpression( '/transition:\s*all/', $css, $menu );
 			$this->assertMatchesRegularExpression( '/@media \(prefers-reduced-motion: reduce\)\{[^{}]*__box[^{}]*\{transition:none;\}/', $css, $menu );
 		}

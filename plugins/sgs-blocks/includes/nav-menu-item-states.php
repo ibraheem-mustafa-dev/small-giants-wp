@@ -203,7 +203,7 @@ if ( ! function_exists( 'sgs_nav_item_transition_list' ) ) {
 	 * The `transition` value of a layer of a menu item or submenu row: each property a state changes, at the item's one
 	 * speed (`--sgs-nav-item-motion`, published from `itemMotionDuration`, else the site's fast fade).
 	 *
-	 * A layer that takes its colour from the item's box (a link inside the box) passes `$inherits`: it moves with the box
+	 * A layer that takes its colour from the item's box (a link inside the box, the bar's arrow) passes `$inherits`: it moves with the box
 	 * and has no colour entry. With one, Chromium restarts the fade on each frame of the box's and a link trails far behind.
 	 *
 	 * @param string[] $own      Entries the layer times itself, each starting with its property; one replaces the item's
@@ -249,7 +249,8 @@ if ( ! function_exists( 'sgs_nav_item_speed_css' ) ) {
 		$words = $drawer ? '' : $b . 'link:where(:not(.' . $bem_root . '__box))';
 		return $plain . '{transition:' . sgs_nav_item_transition_list() . ';}'
 			. ( '' !== $words ? $words . '{transition:' . sgs_nav_item_transition_list( array(), true ) . ';}' : '' )
-			. $caret . '{transition:' . sgs_nav_item_transition_list( $turn ) . ';}'
+			// The bar's arrow has no colour setting: it always takes the box's. The drawer's can hold its own (`caretColour`).
+			. $caret . '{transition:' . sgs_nav_item_transition_list( $turn, ! $drawer ) . ';}'
 			. '@media (prefers-reduced-motion: reduce){' . $plain . ( '' !== $words ? ',' . $words : '' ) . ',' . $caret . '{transition:none;}}';
 	}
 }
