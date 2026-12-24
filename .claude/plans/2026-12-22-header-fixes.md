@@ -8,10 +8,9 @@ created: 2026-12-22
 
 ## Where it stands
 
-- **2026-12-24, 20:49.** The headers, menus and drawers are rebuilt with every fix on the three practice copies (`A:/sgs-tmp/run-mm` port 8141, `run-ec` 8189, `run-in` 8179; label `d2`, Eye Care's footer `d2f`), and all of Bean's 13 points are proved on the page, draft beside clone. Nothing is deployed.
-- **The 27 entries checked again** (`A:/sgs-tmp/hdr/r27.mjs`, `left.mjs`, `ind.mjs`): all cured except the three in "Found on the check of the 27 entries", being built in `A:/sgs-tmp/wt-push-1219` (uncommitted).
-- **Eye Care's basket and comparison are read:** cured. **Mama's basket page is compared** (two items, 1440, 768, 375): seven gaps, all fixed in code, in "Mama's basket page (24 December)".
-- **Next step:** join the three and the seven (full tests, `seed17.sh`, browser pass for `cart` and `gift-order`), rebuild the plugin, the setting records, the three headers and Mama's basket page, then "Proof owed on the rebuilt clones".
+- **2026-12-24, 22:20.** All of Bean's 13 points are proved on the page (rebuild `d2`; Eye Care's footer `d2f`). Of the 27 entries, 24 are cured; the other three and the seven gaps on Mama's basket page are fixed and on main (`ba627d3c2` to `1bca6b367`), every test green, not yet seen on a page. Nothing is deployed.
+- **Running:** rebuild `d3` of the three headers and Mama's basket page (`A:/sgs-tmp/run-mm` port 8141, `run-ec` 8189, `run-in` 8179; logs `A:/sgs-tmp/full-runs/hdr-<copy>-d3.log`).
+- **Next step:** prove on those pages: the ticked gift box in the drawer, plus and minus at weight 400, Indus's About arrow white on `/about/`, and on the basket page the 16px and 12px gaps, the price at the top, the full delivery bar, the plus sign at full strength and no flash on the gift tick (probes `two2.mjs`, `mmcart3.mjs`, `bp9.mjs`, `r27.mjs` in `A:/sgs-tmp/hdr`); then "Proof owed on the rebuilt clones".
 - **Approved (23 December):** causes in `A:/sgs-tmp/r8/list/new-causes.md`; Mama's phone checkout button stays pinned as the draft has it. **Needed from Bean:** nothing.
 
 The page-group method, decisions, traps and run copies are in `2026-11-25-land-fixes-and-editor-cleanup.md`.
