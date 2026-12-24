@@ -4,6 +4,8 @@
 // (WordPress options). This step, run once after the builds and before any Solve, puts every such file of the run into effect:
 //   - the patches are replayed in surface order into one (lib/fill-state-tokens.mjs::createPatch: a declared value beats one
 //     the browser computed), merged into `sites/<client>/theme-snapshot.json` and laid over the site's user global styles;
+//   - a run on some of the client's surfaces settles each value it read as the full run does: the surfaces outside the run have a say
+//     through their newest Fill (`settlingFolders`), but only on the values this run's own surfaces read;
 //   - a value the browser computed never replaces one the snapshot already holds from the draft (its section says
 //     `source: "draft"`), and a colour or shadow equal to the held one keeps the held form (a palette reference stays a reference);
 //   - the option files are promoted into `sites/<client>/build/site-options.json` and each option that differs is written.
@@ -28,22 +30,40 @@ const at = ( tree, keys ) => keys.reduce( ( node, k ) => ( isObject( node ) ? no
 // Every leaf of a patch as [ keys, value ]; a list is one value.
 const leaves = ( node, keys = [] ) => ( isObject( node ) && Object.keys( node ).length ? Object.entries( node ).flatMap( ( [ k, v ] ) => leaves( v, [ ...keys, k ] ) ) : [ [ keys, node ] ] );
 
-// The run's patch files as one: `folders` [ { dir, from } ] in replay order. The paths Fill read from computed style (its
+// The folders `runSettings` replays, in surfaces.json order (`keys`, every surface of the client): the run's own Fill folders (`running`: Map
+// key -> folder), and for a surface outside the run its newest Fill (`fillDirOf( key )`, null for none), marked `settles`, when `sameDraft( key )`
+// says it was filled from today's draft. Two surfaces can read one site token differently (a 3px and a 2px button press) and the first
+// surface keeps it, so a run of the second alone would otherwise change the token for the whole site.
+export const settlingFolders = ( { keys, running, fillDirOf, sameDraft } ) => keys.flatMap( ( from ) => {
+	if ( running.has( from ) ) {
+		return [ { dir: running.get( from ), from } ];
+	}
+	const dir = fillDirOf( from );
+	return dir && sameDraft( from ) ? [ { dir, from, settles: true } ] : [];
+} );
+
+// The run's patch files as one: `folders` [ { dir, from, settles? } ] in replay order. A `settles` folder speaks only on the paths another folder
+// sets, and its option files stay out. The paths Fill read from computed style (its
 // report's `snapshotPatch` entries marked `browser`) are marked here too. { entries: [ { path, value, browser? } ], conflicts, options: [ file ] }.
 export function runSettings( folders ) {
 	const patch = createPatch();
 	const options = [];
-	for ( const { dir, from } of folders ) {
-		const file = path.join( dir, SNAPSHOT_PATCH );
-		if ( fs.existsSync( file ) ) {
+	const read = folders.map( ( f ) => {
+		const file = path.join( f.dir, SNAPSHOT_PATCH );
+		return { ...f, tokens: fs.existsSync( file ) ? leaves( readJson( file ) ) : [] };
+	} );
+	const own = new Set( read.filter( ( f ) => ! f.settles ).flatMap( ( f ) => f.tokens.map( ( [ keys ] ) => keys.join( '.' ) ) ) );
+	for ( const { dir, from, settles, tokens } of read ) {
+		const said = settles ? tokens.filter( ( [ keys ] ) => own.has( keys.join( '.' ) ) ) : tokens;
+		if ( said.length ) {
 			const report = path.join( dir, 'fill-report.json' );
 			const computed = new Set( ( fs.existsSync( report ) ? readJson( report ).snapshotPatch?.entries || [] : [] ).filter( ( e ) => e.browser ).map( ( e ) => e.path ) );
-			for ( const [ keys, value ] of leaves( readJson( file ) ) ) {
+			for ( const [ keys, value ] of said ) {
 				patch.set( keys, value, { from, ...( computed.has( keys.join( '.' ) ) ? { browser: true } : {} ) } );
 			}
 		}
 		const option = path.join( dir, OPTION_FILE );
-		fs.existsSync( option ) && options.push( option );
+		! settles && fs.existsSync( option ) && options.push( option );
 	}
 	return { entries: patch.entries, conflicts: patch.conflicts, options };
 }

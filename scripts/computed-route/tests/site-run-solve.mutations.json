@@ -154,5 +154,29 @@
 		"find": "\t\t\trecordTemplate( slug, treeHash( tree ) );\n",
 		"replace": "",
 		"why": "a Solved template keeps the record of the tree before Solve"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "if ( ! on.size ) {",
+		"replace": "if ( true ) {",
+		"why": "a page is Solved while its header still changes"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "\t\t\tgoing--;\n\t\t\twaiting.forEach( ( on ) => on.delete( item ) );",
+		"replace": "\t\t\tgoing--;\n\t\t\thanded.has( item ) && waiting.forEach( ( on ) => on.delete( item ) );",
+		"why": "a failed Solve holds back every surface that shows the part"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "if ( waiting.size ) {",
+		"replace": "if ( false ) {",
+		"why": "surfaces that wait for each other are left out in silence"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "return items.map( ( item ) => handed.get( item ) ).filter( Boolean );",
+		"replace": "return [ ...handed.values() ].filter( Boolean );",
+		"why": "what follows the Solves runs in the order they ended"
 	}
 ]

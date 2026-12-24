@@ -36,13 +36,14 @@
 // newest Fill (fillOutDir), so a timed-out build is retried with --stages build,solve,apply.
 // The solve stage (lib/site-run-solve.mjs, solveStage) runs solve.mjs on each surface once EVERY surface of the run is built, so it measures
 // finished pages, and before any apply, because Solve rebuilds the post from the tree file surfaces.json names and the applier
-// patches the saved post: a --stages list with solve and without apply is refused. Solves run <jobs> at a time, each writing
+// patches the saved post: a --stages list with solve and without apply is refused. A surface's Solve starts once the Solves of the parts its page
+// shows have ended (lib/site-run-walk-order.mjs::solveNeeds), <jobs> at a time, each writing
 // only its own post, tree and qa/solve/<surface> folder; their builds take turns (lib/build-turn.mjs). After it the content marker, the built-tree hash, a
 // template's copy and record and the gate chain's tree are written again from the Solved tree (recordSolved). A surface with nothing to
 // compare is recorded not applicable. A failed Solve is a failed stage naming its log; the post is built again from the tree it had before
 // Solve, and the surface goes on to its apply and walk; only a surface whose rebuild failed too stops there.
 // The apply stage (apply.mjs for that surface with --write) sets the existing block settings the Fill and build cannot see, from the draft's
-// runtime. It goes in Solve's waves (shared parts, then pages). The surfaces of a wave read and decide side by side, then write and are checked one
+// runtime. It goes in waves (shared parts, then templates, then pages). The surfaces of a wave read and decide side by side, then write and are checked one
 // at a time, each in the site's turn (lib/apply-lanes.mjs, lib/apply-write.mjs), so no page is read while a post is half changed. It runs on a local
 // mirror (a page, a post, or a template copy that builds its own tree: its blocks are read and patched in the saved template, so it takes the
 // same rules a page does, lib/apply-template-surface.mjs; a shell copy and a Hostinger target are skipped with a note, lib/site-run-apply-skip.mjs;
@@ -144,16 +145,16 @@ import { ledgerTargets } from './lib/ledger-pairs.mjs';
 import { blockSchema } from './lib/resolve.mjs';
 import { summaryRows } from './lib/apply-summary.mjs';
 import { writeWordingReport } from './lib/draft-wordings.mjs';
-import { checkRunVersions, refusal } from './lib/run-versions.mjs';
+import { checkRunVersions, filledFromDraft, refusal } from './lib/run-versions.mjs';
 import { stageMarks, markFill } from './lib/stage-mark.mjs';
 import { clearJournal, journalFile } from './lib/solve-journal.mjs';
 import { runToastStage, TOAST, toastPlan } from './lib/site-run-toast.mjs';
-import { applyRunSettings, settingsDetail } from './lib/site-run-settings.mjs';
+import { applyRunSettings, settingsDetail, settlingFolders } from './lib/site-run-settings.mjs';
 import { readToast } from './toast-read.mjs';
 import { ADD_PRESS, addPressDue, addPressStep, pageAddress, pressPages } from './lib/draft-add-press.mjs';
 import { loadSnapshot } from './lib/normalise.mjs';
 import { SOLVE, runPasses, solveNone, solveStagesProblem, solveSurface, solveWaves, wholeTree } from './lib/site-run-solve.mjs';
-import { walkNeeds } from './lib/site-run-walk-order.mjs';
+import { solveNeeds, walkNeeds } from './lib/site-run-walk-order.mjs';
 import { checkBeforeParts } from './lib/site-run-build-check.mjs';
 import { launchSolve } from './lib/site-run-launch.mjs';
 import { rebaseDraftUrl, serveSurfaceDraft } from './lib/solve-draft.mjs';
@@ -1144,13 +1145,18 @@ async function siteRun( argv, openRecord ) {
 		note( 'run', TOAST, true, Date.now() - t, `read from ${ r.key }: ${ Object.keys( r.result.tokens ).length } tokens${ r.result.words ? `, words "${ r.result.words }"` : '' }, ${ r.files.join( ', ' ) } in ${ path.relative( REPO, out ) }${ r.result.unmapped.length ? `; ${ r.result.unmapped.length } unmapped` : '' }` );
 	}
 
-	// Every site-wide file the run's Fills and toast read wrote, put into effect on the site (lib/site-run-settings.mjs).
+	// Every site-wide file the run's Fills and toast read wrote, put into effect on the site (lib/site-run-settings.mjs); a surface outside the
+	// run settles, through its newest Fill, only the values this run read too.
 	function settingsStage() {
 		if ( ! writesSite( stages ) ) {
 			return;
 		}
 		const t = Date.now();
-		const folders = [ ...keys.filter( ( k ) => siteRuns.has( k ) ).map( ( k ) => ( { dir: siteRuns.get( k ), from: k } ) ), { dir: path.join( dir, TOAST ), from: TOAST } ];
+		const fills = settlingFolders( {
+			keys: Object.keys( surfaces ), running: siteRuns, sameDraft: ( key ) => filledFromDraft( { repo: REPO, client, key } ),
+			fillDirOf: ( key ) => fillOutDir( { fillRoot: path.join( build, 'qa', 'fill', key ), fills: false, fresh: null } ),
+		} );
+		const folders = [ ...fills, { dir: path.join( dir, TOAST ), from: TOAST } ];
 		const r = applyRunSettings( { repo: REPO, client, site, targets: readTargets(), folders, runPhp, wp } );
 		r.none || note( 'run', SETTINGS, true, Date.now() - t, settingsDetail( r ).slice( 0, 600 ) );
 	}
@@ -1337,6 +1343,8 @@ async function siteRun( argv, openRecord ) {
 			ready: ready.sort( ( a, b ) => rank( a ) - rank( b ) ), pool, waves: ( list ) => solveWaves( list, rank ),
 			build: buildStage, solve: solveStage, apply: applyPass, verify: verifyPass, closeSession: async () => session && await session.close(),
 			walkNeeds: ( item, items ) => walkNeeds( { item, items, rank, config: configText, cssInline } ),
+			// In file mode a save deletes the stylesheets the last one wrote, so the Solves keep their waves.
+			solveNeeds: cssInline ? ( item, items ) => solveNeeds( { item, items, rank, config: configText } ) : null,
 			navCurrent: async () => {
 				if ( ! navCurrentSteps( stages ).write ) {
 					return;

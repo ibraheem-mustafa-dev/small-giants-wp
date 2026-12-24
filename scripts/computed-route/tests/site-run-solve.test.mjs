@@ -12,6 +12,7 @@ import { writeSolveTree } from '../lib/site-run-solve-tree.mjs';
 import { solveLoop } from '../lib/solve-loop.mjs';
 import { journalFile, readJournal, writeJournal } from '../lib/solve-journal.mjs';
 import { contentUnder } from '../lib/template-copies.mjs';
+import { workerPool } from '../lib/worker-pool.mjs';
 
 const source = fs.readFileSync( new URL( '../site-run.mjs', import.meta.url ), 'utf8' );
 const made = [];
@@ -222,6 +223,54 @@ test( 'MUST FAIL: the shared parts are Solved first, then the template copies, t
 	assert.deepEqual( solveWaves( [ list[ 1 ] ], ( c ) => c.r ).length, 1, 'an empty list is no wave' );
 } );
 
+// The items of a run, with a Solve each test ends by hand. `needs`: { key: [ keys it waits for ] }.
+const pause = () => new Promise( ( r ) => setTimeout( r, 10 ) );
+function held( t, needs, { fail = [] } = {} ) {
+	const items = Object.keys( needs ).map( ( key ) => ( { key } ) );
+	const gates = Object.fromEntries( items.map( ( i ) => [ i.key, Promise.withResolvers() ] ) );
+	const started = [];
+	const out = { solved: null };
+	const run = runPasses( {
+		ready: items, pool: ( list, fn ) => workerPool( list, fn, { jobs: 9 } ), waves: ( list ) => [ list ], build: async ( c ) => c, walk: async () => {},
+		solve: async ( c ) => {
+			started.push( c.key );
+			await gates[ c.key ].promise;
+			if ( fail.includes( c.key ) ) {
+				throw new Error( 'Solve failed' );
+			}
+			return c;
+		},
+		afterSolves: async ( solved ) => ( out.solved = solved.map( ( c ) => c.key ) ), apply: async ( c, readsDone ) => ( await readsDone(), c ),
+		solveNeeds: ( item, all ) => all.filter( ( o ) => needs[ item.key ].includes( o.key ) ),
+	} );
+	// A failed assertion leaves no Solve open and no rejection unheard.
+	run.catch( () => {} );
+	t.after( () => Object.values( gates ).forEach( ( g ) => g.resolve() ) );
+	const end = async ( key ) => ( gates[ key ].resolve(), await pause(), started.splice( 0 ) );
+	return { run, end, started, out };
+}
+
+test( 'MUST FAIL: a surface is Solved as soon as the parts its page shows are, and never before', { timeout: 5000 }, async ( t ) => {
+	const h = held( t, { home: [ 'header' ], product: [ 'header' ], header: [], offer: [ 'header', 'product' ] } );
+	await pause();
+	assert.deepEqual( h.started.splice( 0 ), [ 'header' ] );
+	assert.deepEqual( ( await h.end( 'header' ) ).sort(), [ 'home', 'product' ], 'the home page does not wait for the product page' );
+	assert.deepEqual( await h.end( 'home' ), [] );
+	assert.deepEqual( await h.end( 'product' ), [ 'offer' ] );
+	await h.end( 'offer' );
+	await h.run;
+	assert.deepEqual( h.out.solved, [ 'home', 'product', 'header', 'offer' ], 'handed on in the run\'s order, not in the order they ended' );
+} );
+
+test( 'MUST FAIL: a failed Solve holds nobody back, and surfaces that wait for each other stop the run by name', { timeout: 5000 }, async ( t ) => {
+	const h = held( t, { header: [], home: [ 'header' ] }, { fail: [ 'header' ] } );
+	assert.deepEqual( await h.end( 'header' ), [ 'header', 'home' ] );
+	await h.end( 'home' );
+	await h.run;
+	assert.deepEqual( h.out.solved, [ 'home' ] );
+	await assert.rejects( held( t, { a: [ 'b' ], b: [ 'a' ] } ).run, /wait for each other's Solve, so none can start: a, b/ );
+} );
+
 test( 'MUST FAIL: Solve without the stages that patch the post after it is refused, naming them', () => {
 	assert.match( solveStagesProblem( [ 'build', 'solve', 'walk' ] ), /solve without apply.*add apply/ );
 	assert.equal( solveStagesProblem( [ 'solve', 'apply' ] ), '' );
@@ -246,6 +295,7 @@ test( 'MUST FAIL: site-run.mjs wires the stage: its place, the passes, the recor
 	assert.equal( body.match( /builtTrees\.set\( key,/g ).length, 2, 'the gate chain\'s tree, for a template and for a post' );
 	assert.match( source, /return lostPosts\.has\( key \) \? null : ctx;/, 'a Solve whose rebuild failed too stops the surface' );
 	assert.match( source, /note\( key, SOLVE, true, 0, null, none, true \);/, 'nothing to compare is not applicable' );
+	assert.match( source, /solveNeeds: cssInline \? \( item, items \) => solveNeeds\( \{ item, items, rank, config: configText \} \) : null,/ );
 	assert.match( source, /launchSolve\( \{ repo: REPO, client, site, key, allowMissingPaint,/ );
 	assert.equal( SOLVE, 'solve' );
 } );

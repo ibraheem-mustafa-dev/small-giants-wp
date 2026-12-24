@@ -2,7 +2,7 @@
 // the applies its page reads have ended, and not before.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { configPaths, walkNeeds } from '../lib/site-run-walk-order.mjs';
+import { configPaths, solveNeeds, walkNeeds } from '../lib/site-run-walk-order.mjs';
 import { runPasses } from '../lib/site-run-solve.mjs';
 import { liveList, workerPool } from '../lib/worker-pool.mjs';
 
@@ -34,6 +34,25 @@ test( 'a template, a page whose blocks are in a template, an unread config and f
 	assert.equal( keys( about, { config: () => '' } ).length, items.length );
 	assert.equal( keys( about, { cssInline: false } ).length, items.length );
 	assert.equal( configPaths( 'draft: { url: "http://127.0.0.1:5/" }' ), null );
+} );
+
+test( 'MUST FAIL: a Solve waits for the shared parts, and a page only for the templates it shows or opens', () => {
+	const shop = at( 'shop', '/shop/', { target: { template: 'archive-product' }, copy: { from: 'whole' } } );
+	const single = at( 'template-single', '/a-post/', { target: { template: 'single' }, copy: { from: 'fill' } } );
+	const shell = at( 'template-page', '/', { target: { template: 'page' }, copy: { from: 'pages', surfaces: [ 'gifts' ] } } );
+	const page = ( key, template ) => ( { ...at( key, `/${ key }/` ), row: template ? { template } : null } );
+	const [ gifts, post, lost ] = [ page( 'gifts', 'custom' ), page( 'post', 'single' ), page( 'lost', null ) ];
+	const basket = page( 'basket', 'page' );
+	const all = [ header, shop, single, shell, gifts, post, lost, basket ];
+	const text2 = { basket: '{ url: "/basket/", prime: [ { url: "/shop/" } ] }', lost: '{ url: "/lost/" }' };
+	const needs = ( item, o = {} ) => solveNeeds( { item, items: all, rank, config: ( c ) => text2[ c.key ] ?? `{ url: "/${ c.key }/" }`, ...o } ).map( ( c ) => c.key );
+	assert.deepEqual( needs( header ), [], 'a shared part waits for nobody' );
+	assert.deepEqual( needs( shop ), [ 'header' ] );
+	assert.deepEqual( needs( gifts ), [ 'header', 'template-page' ], 'the copy made from it' );
+	assert.deepEqual( needs( post ), [ 'header', 'template-single' ], 'the template its row names' );
+	assert.deepEqual( needs( basket ), [ 'header', 'shop', 'template-page' ], 'the shop page its config opens' );
+	assert.deepEqual( needs( lost ), [ 'header', 'shop', 'template-single', 'template-page' ], 'no row: every template' );
+	assert.deepEqual( needs( gifts, { config: () => '' } ), [ 'header', 'shop', 'template-single', 'template-page' ], 'an unread config: every template' );
 } );
 
 // Negative control: the header's apply is still running, so no page that shows it may be walked.

@@ -8,7 +8,9 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { applyRunSettings, mergeSettings, paintedAs, runSettings } from '../lib/site-run-settings.mjs';
+import { applyRunSettings, mergeSettings, paintedAs, runSettings, settlingFolders } from '../lib/site-run-settings.mjs';
+import { filledFromDraft } from '../lib/run-versions.mjs';
+import { draftHashOf } from '../lib/origin-file.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '../../..' );
@@ -115,10 +117,41 @@ test( 'two surfaces that declare different values keep the first and say so', ()
 	assert.deepEqual( [ r.entries[ 0 ].value, r.conflicts.length ], [ '2px', 1 ] );
 } );
 
+test( 'MUST FAIL: a run on one surface settles a value two surfaces read differently as the full run does, and writes no other', () => {
+	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'sgs-settings-' ) );
+	const at = ( x ) => path.join( dir, x );
+	json( path.join( at( 'home' ), 'theme-snapshot.patch.json' ), { settings: { custom: { press: { y: '3px', scale: '0.98' } } } } );
+	json( path.join( at( 'home' ), 'site-options.json' ), { option: 'sgs_x', records: [ 'home' ], value: {} } );
+	json( path.join( at( 'drawer' ), 'theme-snapshot.patch.json' ), { settings: { custom: { press: { y: '2px' }, focus: { width: '1px' } } } } );
+	const folders = ( running, sameDraft = () => true ) => settlingFolders( { keys: [ 'home', 'drawer', 'blog' ], running: new Map( running.map( ( k ) => [ k, at( k ) ] ) ), fillDirOf: ( k ) => ( 'blog' === k ? null : at( k ) ), sameDraft } );
+	const read = ( list ) => runSettings( list );
+	const values = ( r ) => Object.fromEntries( r.entries.map( ( e ) => [ e.path.split( '.' ).slice( 2 ).join( '.' ), e.value ] ) );
+	const full = read( folders( [ 'home', 'drawer' ] ) );
+	assert.deepEqual( values( full ), { 'press.y': '3px', 'press.scale': '0.98', 'focus.width': '1px' } );
+	const alone = read( folders( [ 'drawer' ] ) );
+	assert.deepEqual( values( alone ), { 'press.y': '3px', 'focus.width': '1px' }, 'home settles the press it read too; its own scale is not this run\'s to write' );
+	assert.deepEqual( [ alone.conflicts.length, alone.options, full.options.length ], [ 1, [], 1 ], 'the disagreement is reported, and a surface outside the run writes no option' );
+	assert.deepEqual( values( read( folders( [ 'drawer' ], () => false ) ) ), { 'press.y': '2px', 'focus.width': '1px' }, 'a Fill of another draft has no say' );
+	fs.rmSync( dir, { recursive: true, force: true } );
+} );
+
+test( 'MUST FAIL: a Fill counts as this draft\'s only when its origin carries the draft\'s hash', () => {
+	const repo = fs.mkdtempSync( path.join( os.tmpdir(), 'sgs-settings-' ) );
+	const manifest = { files: [ { path: 'Home.dc.html', sha256: 'aa' } ] };
+	json( path.join( repo, 'sites', 'c', 'handoff', 'MANIFEST.json' ), manifest );
+	const origin = ( key, draft ) => json( path.join( repo, 'sites', 'c', 'build', `${ key }.origin.json` ), { n1: draft ? { draft } : {} } );
+	origin( 'now', draftHashOf( manifest ) );
+	origin( 'old', 'feedfeedfeedfeed' );
+	origin( 'unmarked', null );
+	assert.deepEqual( [ 'now', 'old', 'unmarked', 'never' ].filter( ( key ) => filledFromDraft( { repo, client: 'c', key } ) ), [ 'now' ] );
+	fs.rmSync( repo, { recursive: true, force: true } );
+} );
+
 test( 'MUST FAIL: the site run applies them after the toast read and before any Solve, from every surface it may build', () => {
 	const source = fs.readFileSync( path.join( HERE, '..', 'site-run.mjs' ), 'utf8' );
 	assert.match( source, /toast: \(\) => toastStage\(\)[\s\S]{0,200}?\.then\( \(\) => settingsStage\(\) \)/ );
 	assert.match( source, /siteRuns\.set\( key, out \);/ );
+	assert.match( source, /settlingFolders\( \{\s+keys: Object\.keys\( surfaces \), running: siteRuns, sameDraft: \( key \) => filledFromDraft\(/ );
 } );
 
 // The guard reads calibration-targets.json's `protected`; the deploy targets name which sites are live or reference.

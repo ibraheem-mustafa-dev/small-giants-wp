@@ -1,9 +1,68 @@
 [
-	{ "file": "lib/site-run-walk-order.mjs", "find": "o === item || shared( o ) ||", "replace": "o === item ||", "why": "a page is walked while its header is being applied" },
-	{ "file": "lib/site-run-walk-order.mjs", "find": "|| ( o.address && paths.has( pathOf( o.address ) ) )", "replace": "", "why": "a page its walk opens is still being applied" },
-	{ "file": "lib/site-run-walk-order.mjs", "find": "const paths = cssInline &&", "replace": "const paths =", "why": "file-mode CSS is deleted under a walk" },
-	{ "file": "lib/site-run-walk-order.mjs", "find": "! paths || ( own && 2 === rank( item ) )", "replace": "! paths", "why": "a page in a template starts early" },
-	{ "file": "lib/site-run-solve.mjs", "find": "needs.get( h ).every( ( n ) => ended.has( n ) )", "replace": "true", "why": "walks do not wait" },
-	{ "file": "lib/site-run-solve.mjs", "find": "ended.get( h ) && walks.push( ended.get( h ) );", "replace": "walks.push( h );", "why": "a failed apply is walked" },
-	{ "file": "lib/worker-pool.mjs", "find": "await pending.wait();\n\t\t\t\tcontinue;", "replace": "break;", "why": "walk workers give up before the first surface is ready" }
+	{
+		"file": "lib/site-run-walk-order.mjs",
+		"find": "o === item || shared( o ) ||",
+		"replace": "o === item ||",
+		"why": "a page is walked while its header is being applied"
+	},
+	{
+		"file": "lib/site-run-walk-order.mjs",
+		"find": "shared( o ) || ( o.address && paths.has( pathOf( o.address ) ) )",
+		"replace": "shared( o )",
+		"why": "a page its walk opens is still being applied"
+	},
+	{
+		"file": "lib/site-run-walk-order.mjs",
+		"find": "const paths = cssInline &&",
+		"replace": "const paths =",
+		"why": "file-mode CSS is deleted under a walk"
+	},
+	{
+		"file": "lib/site-run-walk-order.mjs",
+		"find": "! paths || ( own && 2 === rank( item ) )",
+		"replace": "! paths",
+		"why": "a page in a template starts early"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "needs.get( h ).every( ( n ) => ended.has( n ) )",
+		"replace": "true",
+		"why": "walks do not wait"
+	},
+	{
+		"file": "lib/site-run-solve.mjs",
+		"find": "ended.get( h ) && walks.push( ended.get( h ) );",
+		"replace": "walks.push( h );",
+		"why": "a failed apply is walked"
+	},
+	{
+		"file": "lib/worker-pool.mjs",
+		"find": "await pending.wait();\n\t\t\t\tcontinue;",
+		"replace": "break;",
+		"why": "walk workers give up before the first surface is ready"
+	},
+	{
+		"file": "lib/site-run-walk-order.mjs",
+		"find": "0 === rank( o ) && shows( o )",
+		"replace": "0 === rank( o )",
+		"why": "the home page waits for the product page's Solve"
+	},
+	{
+		"file": "lib/site-run-walk-order.mjs",
+		"find": "! paths || ! item.row?.template ||",
+		"replace": "",
+		"why": "a page whose template is not known is Solved while it may change"
+	},
+	{
+		"file": "lib/site-run-walk-order.mjs",
+		"find": "o.entry.copy?.surfaces?.includes( item.key ) || ( o.address && paths.has( pathOf( o.address ) ) );",
+		"replace": "false;",
+		"why": "a page is Solved while its template, or the shop page it opens, changes"
+	},
+	{
+		"file": "lib/site-run-walk-order.mjs",
+		"find": "( 1 === rank( o ) || ( 2 === mine",
+		"replace": "( ( 1 === rank( o ) && 2 === mine ) || ( 2 === mine",
+		"why": "a template is Solved while the header changes"
+	}
 ]

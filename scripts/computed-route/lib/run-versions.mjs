@@ -147,9 +147,21 @@ function inventoryChecks( { repo, client, stages, keys, savedSlugs } ) {
 	} );
 }
 
-function reusedFillCheck( { repo, client, keys } ) {
+// The hash of the client's draft in this checkout, null when its MANIFEST.json lists no template.
+function draftHash( { repo, client } ) {
 	const manifestFile = path.join( repo, 'sites', client, 'handoff', 'MANIFEST.json' );
-	const hash = fs.existsSync( manifestFile ) ? draftHashOf( readJson( manifestFile ) ) : null;
+	return fs.existsSync( manifestFile ) ? draftHashOf( readJson( manifestFile ) ) : null;
+}
+
+// Whether surface `key`'s last Fill is proved to be of this checkout's draft (its origin file carries the draft's hash).
+export function filledFromDraft( { repo, client, key } ) {
+	const file = path.join( repo, 'sites', client, 'build', `${ key }.origin.json` );
+	const verdict = fs.existsSync( file ) ? originVerdict( readJson( file ), draftHash( { repo, client } ) ) : null;
+	return Boolean( verdict?.ok && verdict.stamped );
+}
+
+function reusedFillCheck( { repo, client, keys } ) {
+	const hash = draftHash( { repo, client } );
 	const held = keys.map( ( k ) => [ k, path.join( repo, 'sites', client, 'build', `${ k }.origin.json` ) ] ).filter( ( [ , f ] ) => fs.existsSync( f ) );
 	const bad = held.filter( ( [ , f ] ) => hash && ! originVerdict( readJson( f ), hash ).ok ).map( ( [ k ] ) => k );
 	return bad.length

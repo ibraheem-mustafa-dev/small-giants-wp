@@ -22,18 +22,23 @@ const REFUSED = 2;
 // The run after Fill. `pool( list, fn )` runs fn over the list, --jobs at a time, and resolves the results; `build`, `solve`, `apply` and `verify`
 // take a surface and resolve it, or nothing when the surface stopped. No Solve starts before every surface is built (a page is measured with its
 // header, footer, forms and template in place) and no apply before every Solve ended; without Solve in the run, `solve` hands each surface
-// on. Solves and applies go wave by wave (`waves`), an apply wave reading side by side and writing in order (lib/apply-lanes.mjs). The verify
+// on. Applies go wave by wave (`waves`), a wave reading side by side and writing in order (lib/apply-lanes.mjs); Solves do too, or, with
+// `solveNeeds( item, items )` (lib/site-run-walk-order.mjs), each starts once the Solves its page shows have ended. The verify
 // stage reads the pages once nothing is left to apply, and the walks then measure the result. With `walkNeeds( item, items )`
 // (lib/site-run-walk-order.mjs) a surface is verified and walked as soon as the applies its page reads have ended instead.
-export async function runPasses( { ready, pool, build, toast = async () => {}, navCurrent = async () => {}, solve, afterSolves = async () => {}, apply, verify = async ( ctx ) => ctx, waves, closeSession = async () => {}, walk, walkNeeds = null } ) {
+export async function runPasses( { ready, pool, build, toast = async () => {}, navCurrent = async () => {}, solve, afterSolves = async () => {}, apply, verify = async ( ctx ) => ctx, waves, closeSession = async () => {}, walk, walkNeeds = null, solveNeeds = null } ) {
 	const kept = async ( list, fn ) => ( await pool( list, fn ) ).filter( Boolean );
 	const built = await kept( ready, build );
 	await toast();
 	// The pages and products are built: each one's own menu item is written before Solve measures the header (lib/site-run-nav-current.mjs).
 	await navCurrent();
 	const solved = [];
-	for ( const wave of waves( built ) ) {
-		solved.push( ...await kept( wave, solve ) );
+	if ( solveNeeds ) {
+		solved.push( ...await solveInOrder( { items: waves( built ).flat(), pool, solve, needs: solveNeeds } ) );
+	} else {
+		for ( const wave of waves( built ) ) {
+			solved.push( ...await kept( wave, solve ) );
+		}
 	}
 	// What the Solves asked of a part every page shares is written once, before any page is walked (lib/site-trail-site.mjs::takeAsks).
 	await afterSolves( solved );
@@ -53,6 +58,38 @@ export async function runPasses( { ready, pool, build, toast = async () => {}, n
 	const finished = await kept( applied, verify );
 	await closeSession();
 	await pool( finished, walk );
+}
+
+// Every item Solved, each once the items it needs have ended (passed or not); resolves what the Solves handed on, in the order of `items`.
+async function solveInOrder( { items, pool, solve, needs } ) {
+	const waiting = new Map( items.map( ( item ) => [ item, new Set( needs( item, items ) ) ] ) );
+	const handed = new Map();
+	const due = liveList();
+	let going = 0;
+	const release = () => {
+		for ( const [ item, on ] of waiting ) {
+			if ( ! on.size ) {
+				waiting.delete( item );
+				going++;
+				due.push( item );
+			}
+		}
+		going || due.close();
+	};
+	release();
+	await pool( due, async ( item ) => {
+		try {
+			handed.set( item, await solve( item ) );
+		} finally {
+			going--;
+			waiting.forEach( ( on ) => on.delete( item ) );
+			release();
+		}
+	} );
+	if ( waiting.size ) {
+		throw new Error( `these surfaces wait for each other's Solve, so none can start: ${ [ ...waiting.keys() ].map( ( i ) => i.key ).join( ', ' ) }` );
+	}
+	return items.map( ( item ) => handed.get( item ) ).filter( Boolean );
 }
 
 // The walks of runPasses, each started when the applies it needs have ended (passed or not) and its own has passed. `watch( apply )`
@@ -106,7 +143,7 @@ export function solveNone( { entry, address } ) {
 	return walkNone( { entry, address } ) ?? ( unnamed ? `surfaces.json names no ${ unnamed } for it, so there is nothing to compare` : null );
 }
 
-// The surfaces in the order they are Solved, and then applied, as lists that each finish before the next starts: the header, footer, menus, forms, modals and flows,
+// The surfaces in the order they are applied (and Solved, where a run gives no `solveNeeds`), as lists that each finish before the next starts: the header, footer, menus, forms, modals and flows,
 // then the template copies that show them, then the pages. `rank` is lib/site-run-order.mjs::buildRank. A surface is then never
 // measured while a part of its page is being changed, and the guard never blames its writes for another surface's.
 export const solveWaves = ( list, rank ) => [ 1, 0, 2 ].map( ( r ) => list.filter( ( c ) => r === rank( c ) ) ).filter( ( wave ) => wave.length );

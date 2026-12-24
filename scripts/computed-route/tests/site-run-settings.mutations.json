@@ -19,7 +19,7 @@
 	},
 	{
 		"file": "lib/site-run-settings.mjs",
-		"find": "const option = path.join( dir, OPTION_FILE );\n\t\tfs.existsSync( option ) && options.push( option );",
+		"find": "const option = path.join( dir, OPTION_FILE );\n\t\t! settles && fs.existsSync( option ) && options.push( option );",
 		"replace": "",
 		"why": "the option files are read and never applied"
 	},
@@ -58,5 +58,35 @@
 		"find": "shadows.every( ( p ) => p && hex( p.colour ) )",
 		"replace": "shadows.some( ( p ) => p && hex( p.colour ) )",
 		"why": "a list with an unread shadow is compared by the ones read"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "keys: Object.keys( surfaces ), running: siteRuns, sameDraft",
+		"replace": "keys: [ ...siteRuns.keys() ], running: siteRuns, sameDraft",
+		"why": "a run on some surfaces settles a shared value on its own"
+	},
+	{
+		"file": "lib/site-run-settings.mjs",
+		"find": "settles ? tokens.filter( ( [ keys ] ) => own.has( keys.join( '.' ) ) ) : tokens",
+		"replace": "tokens",
+		"why": "a surface outside the run writes values this run never read"
+	},
+	{
+		"file": "lib/site-run-settings.mjs",
+		"find": "! settles && fs.existsSync( option )",
+		"replace": "fs.existsSync( option )",
+		"why": "a surface outside the run writes its options again"
+	},
+	{
+		"file": "lib/site-run-settings.mjs",
+		"find": "dir && sameDraft( from ) ?",
+		"replace": "dir ?",
+		"why": "a Fill of another draft settles a value"
+	},
+	{
+		"file": "lib/run-versions.mjs",
+		"find": "return Boolean( verdict?.ok && verdict.stamped );",
+		"replace": "return Boolean( verdict?.ok );",
+		"why": "a Fill with no proof of its draft settles a value"
 	}
 ]
