@@ -1108,7 +1108,7 @@ Status: built (`tests/lint.test.mjs`).
 
 ### 5.2 Next: the 48A exports
 
-The second-draft proof is the clones of the Spec 48A exports, run through the client stages of §8: **Indus first** (pages, forms and form steps, drawer and mega menus), **then Mama's Munches** (first shop proof), on `indus-test` and `mamas-test`. The first acceptance evidence comes from an export Spec 48A's B5 mirror has not touched (Indus or Mama's), so the route is never judged only on a draft edited to match its own output.
+The second-draft proof is the clones of the Spec 48A exports, run through the client stages of §8: **Indus first** (pages, forms and form steps, drawer and mega menus), **then Mama's Munches** (first shop proof), each on a local copy (§12). The first acceptance evidence comes from an export Spec 48A's B5 mirror has not touched (Indus or Mama's), so the route is never judged only on a draft edited to match its own output.
 
 ### 5.3 Bean rulings that govern this section
 
@@ -2309,12 +2309,11 @@ Status: not wired into `extract.py`; the checks exist as one-line commands in Sp
 
 R-48-2 (The pointer exception, §1) governs this section.
 
-**The client test sites.** A client's test site exists only to receive its clone (plus recorded accepted differences), so the clone owns every site-wide setting it builds there, the active header, footer and drawer included (Bean, 2026-10-27). One site per client (`plugins/sgs-blocks/scripts/deploy_common.py::TARGETS`), each built on its local mirror:
-- `indus-test` (mirror `local-indus`): Indus Foods' clone target.
-- `eye-care-clone-test` (mirror `local-eye-care`): Eye Care's clone target.
-- `mamas-test` (mirror `local-mamas`): Mama's Munches' clone target.
+**The client test sites.** A client's test site exists only to receive its clone (plus recorded accepted differences), so the clone owns every site-wide setting it builds there, the active header, footer and drawer included (Bean, 2026-10-27). Each is built on its local mirror:
+- `eye-care-clone-test` (mirror `local-eye-care`): Eye Care's clone target, the only client clone that goes onto a server.
+- Indus Foods and Mama's Munches: a local copy only (`scripts/local-wp/scratch-mirror.sh`), because their servers hold finished sites.
 
-`eye-care-test` (darkcyan, https://darkcyan-grouse-898606.hostingersite.com) is Eye Care's hand-built site, the one Bean presents, finished by hand: no route step or push ever writes to it.
+`eye-care-test` (darkcyan, https://darkcyan-grouse-898606.hostingersite.com) is Eye Care's hand-built site, the one Bean presents, finished by hand; `indus-test` is Indus's client-approved site (Bean, 2026-12-01); `mamas-test` is Mama's live shop. No route step or push ever writes to any of the three (`protected` in `scripts/computed-route/calibration-targets.json`).
 
 ### FR-48-55 — The site-build script
 `scripts/computed-route/site-build.mjs` builds the site's skeleton from the confirmed `page-map.json` (FR-48-30). The whole clone is built on the local mirror, so these steps run against the mirror; `scripts/local-wp/push-to-remote.sh` then copies the mirror's database and uploads onto the test site, which keeps every post, menu and media id.
@@ -3543,8 +3542,8 @@ Ordered and executable: each step names what it produces, and starts only when t
 
 **The framework refresh loop.** Named in the steps that need it. After any framework edit (theme, blocks or DB-seeded facts):
 1. reseed: `python plugins/sgs-blocks/scripts/sgs-update-v2.py` from a clean `HEAD`, serialised with any other session's deploy or reseed, then `python plugins/sgs-blocks/scripts/dbschema/seed_reference_data.py`, then regenerate `attr-role-map.json`. The reseed comes first because the deploy's wiring-fingerprint gate fails an attribute the DB does not yet hold (`.claude/dev-setup.md`, "Adding a block attribute?");
-2. deploy: `python plugins/sgs-blocks/scripts/build-deploy.py --target indus-test` (builds, gates, deploys, verifies and purges caches);
-3. mirror refresh: `bash scripts/local-wp/refresh-from-remote.sh local-indus indus-test`, then `scripts/local-wp/sync-build.sh local-indus`;
+2. build: `cd plugins/sgs-blocks && npm run build` (its fast gates run first);
+3. sync the build to the client's local copy: `scripts/local-wp/sync-build.sh <local copy>`;
 4. refresh the record and looks: the build gate (`check.py --changed`) keeps an edited block's setting record current, and `python plugins/sgs-blocks/scripts/site-look/site_look.py --snapshot sites/<client>/theme-snapshot.json --site <client> --out scripts/computed-route/site-look --blocks <blocks>` rebuilds its look (`build-foundation.mjs` runs `--all` in its `looks` step).
 
 One pass is about 10 minutes of agent time and 20 minutes of machine time.

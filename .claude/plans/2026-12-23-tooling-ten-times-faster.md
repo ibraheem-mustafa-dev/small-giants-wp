@@ -10,8 +10,8 @@ created: 2026-12-23
 ## Where it stands
 
 - **Goal (Bean, 23 December):** the cloning pipeline's tooling, database seeding, calibration, deploy, build and gates in a tenth of the time, same results, no check dropped. One tenth is unlikely from this round, and Bean has been told.
-- **Now (2026-12-24, 04:20):** everything built is on `main`; the C: project folder is level with it; scratch (`A:/sgs-tmp`) and the local sites (`A:/wsl/Ubuntu`) are on the fast drive. The three drafts are being read for the last time before the reclones.
-- **Next:** reclone Mama's, Eye Care and Indus one at a time, whole and with the walk, timed: `bash A:/sgs-tmp/tmp/full.sh <mm|ec|in> <label>` (logs `A:/sgs-tmp/full-runs/full-<site>-<label>.log`). That time is the next speed figure Bean gets, never another estimate. Then a timed dry-run deploy, then the parked items below.
+- **Now (2026-12-24, 05:15):** everything built is on `main`; scratch (`A:/sgs-tmp`) and the local sites are on the fast drive; all three drafts are read and the start guard passes them. Mama's timed clone has run since 04:26 (log `A:/sgs-tmp/full-runs/full-mm-c1.log`). Its header Fill stopped on the two-basket badge (fixed in `a5c6dd87e`, which `run-ec` and `run-in` hold).
+- **Next:** when Mama's ends, bring `run-mm` to `main` and redo `header,drawer-menu` in every stage with `A:/sgs-tmp/tmp/hdr-run.sh`; then Eye Care, then Indus, one at a time, whole and with the walk, timed: `bash A:/sgs-tmp/tmp/full.sh <ec|in> c1`. That time is the next speed figure Bean gets, never another estimate; the last of the Indus reading overlapped the first 25 minutes of Mama's. Then a timed dry-run deploy, then the parked items below.
 - **Needed from Bean:** nothing.
 
 ## Before each reclone
