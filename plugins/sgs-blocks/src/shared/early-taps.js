@@ -13,12 +13,11 @@
  * The last tap held is replayed once: every module script has run by `DOMContentLoaded`, and the idle callback after
  * it lets the Interactivity API finish wiring the blocks it hydrates from then on.
  *
- * @package SGS\Blocks
+ * @package
  */
 
 ( () => {
-	const CONTROL =
-		'button,[role="button"],a[href^="#"],[data-sgs-modal-open]';
+	const CONTROL = 'button,[role="button"],a[href^="#"],[data-sgs-modal-open]';
 	const WORKS_ALREADY =
 		'[data-sgs-drawer-toggle],[data-sgs-nav-close],[popovertarget],[commandfor]';
 	let tapped = null;
