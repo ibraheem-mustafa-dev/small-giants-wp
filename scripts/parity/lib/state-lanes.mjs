@@ -56,15 +56,17 @@ export function laneCount( { liveOrigin, headless, env = process.env, freeMem = 
 	return others ? 1 : Math.max( 1, Math.min( DEFAULT_LANES, Math.floor( freeMem / LANE_BYTES ) ) );
 }
 
-// The states as the groups that each take a page of their own: a state opens a group unless it runs on the previous state's
-// page (`from: 'previous'`). With one lane every state is one group, walked in turn on one page.
+// The states as the groups that each take a page of their own: only a `from: 'rest'` state, which always loads the page
+// afresh, opens one. Any other state reuses the page of the state before while it is at rest (lib/state-rest.mjs), and what
+// that page has been through shows in its read (the automatic scrolled state after the hover passes), so it stays on it.
+// With one lane every state is one group, walked in turn on one page.
 export function stateChains( states, lanes ) {
 	if ( lanes < 2 ) {
 		return states.length ? [ [ ...states ] ] : [];
 	}
 	const chains = [];
 	for ( const state of states ) {
-		if ( chains.length && 'previous' === state.from ) {
+		if ( chains.length && 'rest' !== state.from ) {
 			chains.at( -1 ).push( state );
 		} else {
 			chains.push( [ state ] );

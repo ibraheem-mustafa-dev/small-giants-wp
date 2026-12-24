@@ -1,0 +1,5 @@
+[
+	{ "why": "the parts read on their own page never reach the report", "file": "../parity/lib/parts.mjs", "find": "snap.parts = read.parts;", "replace": "read.parts;" },
+	{ "why": "a pair never read for its parts passes silently", "file": "../parity/lib/parts.mjs", "find": "if ( ! snap.missing && ( ! read || read.missing ) ) {", "replace": "if ( false ) {" },
+	{ "why": "the parts page does not press the state's button", "file": "../parity/draft-live-walk.mjs", "find": "if ( state[ side ] ) {", "replace": "if ( state[ side ] && ! partsOnly ) {" }
+]

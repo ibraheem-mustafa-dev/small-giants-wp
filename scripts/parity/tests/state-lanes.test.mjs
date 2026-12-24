@@ -40,11 +40,11 @@ test( 'a walk beside other walkers takes one lane, unless told how many', () => 
 	fs.rmSync( running, { recursive: true, force: true } );
 } );
 
-test( 'each state takes a page of its own, but one that runs on the previous state’s page stays with it', () => {
-	const states = [ { name: 'a' }, { name: 'b', from: 'previous' }, { name: 'c', from: 'rest' }, { name: 'd' } ];
+test( 'MUST FAIL: only a state that loads afresh takes a page of its own; any other stays on the page before it', () => {
+	const states = [ { name: 'a' }, { name: 'b', from: 'previous' }, { name: 'c' }, { name: 'd', from: 'rest' }, { name: 'e' }, { name: 'f', from: 'rest' } ];
 	const names = ( chains ) => chains.map( ( chain ) => chain.map( ( s ) => s.name ).join( '+' ) );
-	assert.deepEqual( names( stateChains( states, 4 ) ), [ 'a+b', 'c', 'd' ] );
-	assert.deepEqual( names( stateChains( states, 1 ) ), [ 'a+b+c+d' ] );
+	assert.deepEqual( names( stateChains( states, 4 ) ), [ 'a+b+c', 'd+e', 'f' ] );
+	assert.deepEqual( names( stateChains( states, 1 ) ), [ 'a+b+c+d+e+f' ] );
 	assert.deepEqual( stateChains( [], 1 ), [] );
 } );
 
@@ -145,8 +145,10 @@ const walk = async ( lanes ) => {
 	const out = path.join( dir, `out-${ lanes }` );
 	loads.length = 0;
 	const log = [];
+	const env = { ...process.env, SGS_WALK_LANES: String( lanes ), SGS_LIVE_ORIGIN: '' };
+	'' === lanes && delete env.SGS_WALK_LANES;
 	await new Promise( ( done ) => {
-		const child = spawn( process.execPath, [ path.join( HERE, '../draft-live-walk.mjs' ), path.join( dir, 'walk.mjs' ), '--headless', '--no-review', '--lean', '--out', out ], { env: { ...process.env, SGS_WALK_LANES: String( lanes ), SGS_LIVE_ORIGIN: '' } } );
+		const child = spawn( process.execPath, [ path.join( HERE, '../draft-live-walk.mjs' ), path.join( dir, 'walk.mjs' ), '--headless', '--no-review', '--lean', '--out', out ], { env } );
 		child.stdout.on( 'data', ( d ) => log.push( String( d ) ) );
 		child.stderr.on( 'data', ( d ) => log.push( String( d ) ) );
 		child.on( 'close', done );
@@ -157,8 +159,12 @@ const walk = async ( lanes ) => {
 	return { report, order: [ ...loads ] };
 };
 
+// One page per side, in turn: the report every other way of walking is held to.
+let inTurn;
+const oneByOne = () => ( inTurn ||= walk( 1 ) );
+
 test( 'side by side and a page per state, the walker writes the report a walk in turn writes', async () => {
-	const turn = await walk( 1 );
+	const turn = await oneByOne();
 	const together = await walk( 4 );
 	assert.equal( turn.report.runs.length, 4 );
 	assert.ok( turn.report.runs.some( ( r ) => r.pairs.title.diffs.length ), 'the planted colour difference is reported' );

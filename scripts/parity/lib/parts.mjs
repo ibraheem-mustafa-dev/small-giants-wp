@@ -336,6 +336,24 @@ export async function partsPass( page, pairs, side, snap, RESOLVE, phone, draftS
 	}
 }
 
+// The walk that read everything but the parts (`rest`) with the parts its parts walk read put on it. Every pair the first
+// read must be read by the second, or the walk fails: a part never read would be a row never compared.
+export function withParts( rest, parts, what ) {
+	for ( const [ name, state ] of Object.entries( rest.states ) ) {
+		for ( const [ pair, snap ] of Object.entries( state.snap ) ) {
+			const read = parts.states[ name ]?.snap?.[ pair ];
+			if ( ! snap.missing && ( ! read || read.missing ) ) {
+				throw new Error( `${ what }: the parts page did not reach ${ pair } in state ${ name }${ parts.states[ name ]?.refused ? ` (${ parts.states[ name ].refused })` : '' }` );
+			}
+			if ( read?.parts ) {
+				snap.parts = read.parts;
+			}
+		}
+	}
+	const brokenPictures = [ ...new Set( [ ...( rest.brokenPictures || [] ), ...( parts.brokenPictures || [] ) ] ) ];
+	return { ...rest, errors: [ ...rest.errors, ...parts.errors.filter( ( e ) => ! rest.errors.includes( e ) ) ], ...( brokenPictures.length ? { brokenPictures } : {} ) };
+}
+
 // Whether two layer lists paint the same: the same number, each the same size within `tol` px and the same paint.
 const sameLayers = ( a = [], b = [], tol = 2 ) => a.length === b.length && a.every( ( x, i ) => {
 	const pa = /^(\d+)x(\d+)@(-?\d+),(-?\d+) (.*)$/.exec( x );

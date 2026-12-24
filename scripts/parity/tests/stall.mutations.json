@@ -1,0 +1,5 @@
+[
+	{ "why": "a call with no answer is waited for for ever", "file": "../parity/lib/stall.mjs", "find": "const timer = setTimeout( () => fail(", "replace": "const timer = setTimeout( () => null && fail(" },
+	{ "why": "a page's evaluate carries no limit", "file": "../parity/lib/stall.mjs", "find": "wrap( page, 'evaluate', ", "replace": "wrap( page, 'none', " },
+	{ "why": "a crashed page is waited for", "file": "../parity/lib/stall.mjs", "find": "page.on( 'crash', ", "replace": "page.on( 'never', " }
+]

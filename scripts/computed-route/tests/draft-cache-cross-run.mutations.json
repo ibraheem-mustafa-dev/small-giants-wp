@@ -139,8 +139,8 @@
 	},
 	{
 		"file": "../parity/draft-live-walk.mjs",
-		"find": "{ board, lanes } ), origin: origins.draft };",
-		"replace": "{ board, lanes } ) };",
+		"find": "{ board: partsBoard, lanes } ), origin: origins.draft };",
+		"replace": "{ board: partsBoard, lanes } ) };",
 		"why": "a walk is kept without the address it was read at, so a later run cannot move it"
 	}
 ]

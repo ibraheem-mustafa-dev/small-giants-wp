@@ -121,7 +121,7 @@ test( 'MUST FAIL: a kept draft walk is read at this run\'s draft port, so its ow
 	assert.equal( atOrigin( kept, 'http://127.0.0.1:5000' ), kept, 'the same port is read as it is' );
 	const src = fs.readFileSync( path.join( PARITY, 'draft-live-walk.mjs' ), 'utf8' );
 	assert.match( src, /const saved = cached\[ cacheKey\( width \) \];\s*const kept = saved \? atOrigin\( saved, origins\.draft \) : null;/ );
-	assert.match( src, /const draft = kept \|\| \{ \.\.\.await walkSide\( browser, 'draft', width, [^\n]*, origin: origins\.draft \};/ );
+	assert.match( src, /const draft = kept \|\| \{ \.\.\.await both\( 'draft', [^\n]*, origin: origins\.draft \};/ );
 } );
 
 test( 'the walker reads the draft cache through the key parts and stores through storeEntry (the real walker file is hashed too)', () => {

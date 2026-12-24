@@ -1,0 +1,6 @@
+[
+	{ "why": "a draft at its file's address is walked", "file": "../parity/lib/draft-guard.mjs", "find": "if ( ! names.some( ( n ) => roots.includes( n ) ) ) {", "replace": "if ( false ) {" },
+	{ "why": "a walk that found no block still reports", "file": "../parity/lib/draft-guard.mjs", "find": "if ( read.length && read.every(", "replace": "if ( false && read.every(" },
+	{ "why": "a page that mounted nothing fails the walk at once", "file": "../parity/lib/draft-guard.mjs", "find": "error.name = 'DraftLoadError';\n", "replace": "" },
+	{ "why": "a page that mounts nothing twice is read as if it had loaded", "file": "../parity/draft-live-walk.mjs", "find": "await walkPage( chain.slice( from ), index, tab, carry );\n", "replace": "await walkPage( chain.slice( from ), index, tab, carry ).catch( () => {} );\n" }
+]

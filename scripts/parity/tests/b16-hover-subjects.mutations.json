@@ -109,8 +109,8 @@
 	},
 	{
 		"file": "lib/state-passes.mjs",
-		"find": "}, { paintSrc: PAINT_SRC, others: opts.others, textOthers: opts.textOthers } );",
-		"replace": "} );",
+		"find": "aim: aim ? { paintSrc: PAINT_SRC, others: opts.others, textOthers: opts.textOthers } : null,",
+		"replace": "aim: null,",
 		"why": "the pair pass gives the forced hover no aim"
 	},
 	{

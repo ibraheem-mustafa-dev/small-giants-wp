@@ -1,0 +1,9 @@
+[
+	{"why": "a machine short of RAM still gives pages", "file": "../parity/lib/page-pool.mjs", "find": "free.ram - need < SPARE_MB.ram || ", "replace": ""},
+	{"why": "a machine short of commit still gives pages", "file": "../parity/lib/page-pool.mjs", "find": " || free.commit - need < SPARE_MB.commit", "replace": ""},
+	{"why": "pages just granted are not counted against what is free", "file": "../parity/lib/page-pool.mjs", "find": "const need = ( filling() + 1 ) * PAGE_MB;", "replace": "const need = PAGE_MB;"},
+	{"why": "the budget is not counted across walkers", "file": "../parity/lib/page-pool.mjs", "find": "held( dir, 'page' ).length >= pages || ", "replace": ""},
+	{"why": "a shorter walk takes the page a longer one waits for", "file": "../parity/lib/page-pool.mjs", "find": "if ( longer || ", "replace": "if ( "},
+	{"why": "a failed item lets the next one start", "file": "../parity/lib/page-pool.mjs", "find": "while ( ! failure && next < items.length ) {\n\t\t\t\tconst i", "replace": "while ( next < items.length ) {\n\t\t\t\tconst i"},
+	{"why": "a page that failed to load is opened again at once, whatever is free", "file": "../parity/lib/page-pool.mjs", "find": "if ( Math.min( free.ram, free.commit ) - PAGE_MB >= RETRY_MB ) {", "replace": "if ( true ) {"}
+]

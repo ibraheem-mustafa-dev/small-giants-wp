@@ -25,8 +25,11 @@
 // folder the draft is served from (--draft-dir), of this walker's modules and of the config's draft side (lib/draft-cache.mjs::cacheParts),
 // so the file may outlive a run: a changed draft file, walker module or draft-side config reads the draft afresh. Without --draft-dir the
 // key cannot say the draft's files are unchanged, so reuse is safe only within one run (computed-route solve.mjs).
-// A headless walk of a site on this machine walks the draft and the live side together, and SGS_WALK_LANES states of each
-// side (up to 4, by the memory free) on pages of their own (lib/state-lanes.mjs); SGS_WALK_LANES=1 walks one page per side, in turn.
+// A headless walk of a site on this machine walks the widths side by side, and takes more pages from the budget all walkers
+// share while the memory free holds them (lib/page-pool.mjs): for the draft and the live side at once, a state that loads afresh each, and on a
+// desktop width the inner parts apart. SGS_WALK_LANES fixes the states walked at once on each side instead
+// (lib/state-lanes.mjs); 1 walks one page per side, in turn. A page that failed to load is opened again once it fits in what is
+// free; a browser call that never answers ends the walk (lib/stall.mjs).
 // Runs headed unless --headless is passed. Needs NODE_EXTRA_CA_CERTS set to certifi's bundle for the Hostinger sites.
 // --inject-live-css / --inject-live-js are the negative controls: they plant a known difference on the live side
 // (the catch-rate benchmark, scripts/parity/benchmark.mjs, replays past gaps this way).
@@ -38,7 +41,7 @@ import { PAINT_SRC } from './lib/paint.mjs';
 import { neutralisePass } from './lib/neutralise.mjs';
 import { SCROLL_PROPS, scrollInPass, revealSweep, hoverPass, focusPasses, activePass, readInteractives, sampleLines, settledLines, readOpts, declaredAt } from './lib/state-passes.mjs';
 import { collectLinks, probeLinks, unseenLabels } from './lib/links.mjs';
-import { partsPass } from './lib/parts.mjs';
+import { partsPass, withParts } from './lib/parts.mjs';
 import { sampleEntrances, sampleRegion } from './lib/entrances.mjs';
 import { isAccepted } from './lib/compare.mjs';
 import { compareState } from './lib/compare-state.mjs';
@@ -57,7 +60,10 @@ import { REF_PROPS, elementPath, traceRef, loadUnmatched, loadMispaired, appendU
 import { loadDivergences } from './lib/divergences.mjs';
 import { widthLanes } from './lib/width-lanes.mjs';
 import { laneCount, stateChains, stateBoard, inLanes, enterWalk, otherWalkers } from './lib/state-lanes.mjs';
-import { guardDraft } from './lib/draft-guard.mjs';
+import { pagePool, inPool, untilRoom } from './lib/page-pool.mjs';
+import { limitPage, limitSession } from './lib/stall.mjs';
+import { isLocalOrigin } from './lib/width-lanes.mjs';
+import { guardDraft, assertBlockRoot, assertBlocksFound } from './lib/draft-guard.mjs';
 import { serveInternet } from '../computed-route/lib/draft-internet.mjs';
 import { openDevtools, settleAnimations, settleReveals, declaredValues, WALK_DECLARED, pageDwell } from './lib/devtools.mjs';
 import { readRest, toRest, untriggered, unmeasuredRun, appendStateLines } from './lib/state-rest.mjs';
@@ -121,6 +127,9 @@ const cb = ( url ) => url.replace( '{cb}', String( Date.now() ) );
 // The full checks (GAP-CHECKLIST.md section 11: motion timelines, painted grounds, inventories, hover
 // effects, phone widths) run on every page; `mode: 'basic'` turns them off for a quick look.
 const header = 'basic' !== cfg.mode;
+// A desktop width of a ref-traced walk reads the inner parts on a page of their own (walkSide `pass`; SGS_WALK_SPLIT=0 reads
+// them on the same page).
+const splitParts = ( width ) => !! refPrefix && header && ! lean && width >= 500 && '0' !== process.env.SGS_WALK_SPLIT;
 // --self draft|live points both sides at one side (a negative-control baseline: every check must read 0).
 const self = flag( '--self' );
 if ( self ) {
@@ -146,8 +155,10 @@ const pairsFor = ( state ) => cfg.pairs.filter( ( p ) => ! p.states || p.states.
 
 // One side of one width. `board` (lib/state-lanes.mjs) is where this side posts each state it has read; `draftBoard`, the live
 // side's, is where the draft side's states are waited for (the paint check, lib/neutralise.mjs, and the parts' twins). `lanes`
-// is how many states are walked at once, each on a page of its own.
-async function walkSide( browser, side, width, { board = null, draftBoard = null, lanes = 1 } = {} ) {
+// is how many states are walked at once, each on a page of its own. `pass` splits a walk in two that run at once (splitParts):
+// 'parts' brings each state up and hovers the inner parts of its pairs alone, 'rest' reads everything else, null reads all.
+async function walkSide( browser, side, width, { board = null, draftBoard = null, lanes = 1, pass = null } = {} ) {
+	const partsOnly = 'parts' === pass;
 	// A narrow width runs as a phone (touch, mobile user agent): a site can hide or swap
 	// header parts by device, not by width, and a 375px desktop window never shows it.
 	const phone = header && width < 500 ? devices[ 'iPhone 13' ] : {};
@@ -179,6 +190,9 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 	const openPage = async () => {
 		const tab = { page: await ctx.newPage(), errors: [], tracked: [], regionRoot: null };
 		const { page, errors } = tab;
+		const what = `${ cfg.name } ${ width }px ${ side }`;
+		limitPage( page, what );
+		const devtools = async () => limitSession( await openDevtools( page ), what );
 		page.on( 'pageerror', ( e ) => errors.push( String( e ) ) );
 		page.on( 'console', ( m ) => m.type() === 'error' && errors.push( m.location()?.url ? `${ m.text() } (${ m.location().url })` : m.text() ) );
 		// Right after each action, concurrently: the motion timeline (30, 120, 250, 450ms), the pairs' line counts at the same
@@ -215,10 +229,10 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 			};
 		}
 		// Ref-traced walks read through the DevTools protocol too: every pair's forced hover and its declared sizes.
-		tab.cdp = refPrefix ? await openDevtools( page ) : null;
+		tab.cdp = refPrefix ? await devtools() : null;
 		// Pressed states (section 23): a ref-traced walk reads every pair through that session; a hand config flags pairs
 		// `active: true` and gets a session of its own. The automatic check's interactive elements use whichever exists.
-		tab.pressCdp = tab.cdp || ( header && ! lean && ( autoOn || cfg.pairs.some( ( q ) => q.active ) ) ? await openDevtools( page ) : null );
+		tab.pressCdp = tab.cdp || ( header && ! lean && ( autoOn || cfg.pairs.some( ( q ) => q.active ) ) ? await devtools() : null );
 		return tab;
 	};
 	// Loads a page as every state after the first is loaded afresh: the address, then the config's `open`.
@@ -233,7 +247,9 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 	if ( 'live' === side ) {
 		await primeLive( firstTab.page, cfg.live.prime, cfg.live.url );
 	}
-	const chains = stateChains( cfg.states, lanes );
+	// With the pool every state that loads afresh takes a page of its own, as many at once as the pool gives; the
+	// parts page walks its states in turn.
+	const chains = stateChains( cfg.states, pool ? ( partsOnly ? 1 : 2 ) : lanes );
 	const firstState = cfg.states[ 0 ]?.name;
 	let entrances = null;
 	const states = {};
@@ -260,7 +276,7 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 		if ( 0 === index && ( null === rest || ! states[ firstState ] ) ) {
 			await h.goto( cfg[ side ].url );
 			// Load entrances (GAP-CHECKLIST.md section 15): the page reloaded and sampled as it paints in.
-			if ( header && ! lean && false !== cfg.entrances && ( ! onlyStates || onlyStates.includes( firstState ) ) ) {
+			if ( header && ! lean && ! partsOnly && false !== cfg.entrances && ( ! onlyStates || onlyStates.includes( firstState ) ) ) {
 				const sample = () => sampleEntrances( page, side, cfg, { route: h.routed ? h.route : null } );
 				entrances = tab.draft ? await tab.draft.load( sample ) : await sample();
 			}
@@ -342,7 +358,7 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 			}
 			await pageDwell( page, 60 );
 			const running = {};
-			for ( const p of pairs ) {
+			for ( const p of partsOnly ? [] : pairs ) {
 				// A filter that reloads the page can still be navigating here: wait for the new page and read again.
 				running[ p.name ] = await page.evaluate( collectRunning, [ p[ side ], RESOLVE ] ).catch( async () => {
 					await page.waitForLoadState( 'networkidle' ).catch( () => {} );
@@ -359,44 +375,47 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 			// invisible to that settle: both play before any resting read. An armed one that never plays is a `reveal-unfired` finding.
 			const armed = await settleReveals( page );
 			const findings = armed.unfired.map( ( d ) => ( { kind: 'reveal-unfired', tag: d.tag, id: d.id, cls: d.cls, animation: d.animation, top: d.top } ) );
+			if ( isDraft && state.name === firstState ) {
+				await assertBlockRoot( page, pairs, side, `${ cfg.name } ${ width }px draft` );
+			}
 			const snap = {};
 			for ( const p of pairs ) {
 				snap[ p.name ] = await page.evaluate( collectPair, [ p[ side ], propsFor( p ), RESOLVE, 'live' === side ? refPrefix : null, TRACE, PATH, PAINT_SRC, refPrefix ? PSEUDO_PROPS : null, readOpts( pairs, p, side, propsFor ) ] );
 				snap[ p.name ].running = running[ p.name ];
-				if ( cdp && ! snap[ p.name ].missing && ! p[ side ].textRun && ! p[ side ].group ) {
+				if ( cdp && ! partsOnly && ! snap[ p.name ].missing && ! p[ side ].textRun && ! p[ side ].group ) {
 					snap[ p.name ].declared = await declaredValues( cdp, p[ side ], RESOLVE, WALK_DECLARED );
 					snap[ p.name ].declaredPath = declaredAt( snap[ p.name ] );
 				}
 			}
 			// Layout rows proven inert on the live page in this state (GAP-CHECKLIST 8), before any scroll moves it.
-			const inert = 'live' === side && drafted ? await neutralisePass( page, pairs, drafted.snap, snap, RESOLVE, PAINT_SRC, refPrefix ) : null;
+			const inert = 'live' === side && drafted && ! partsOnly ? await neutralisePass( page, pairs, drafted.snap, snap, RESOLVE, PAINT_SRC, refPrefix ) : null;
 			// The page's own zero point for positions (the outermost <main>), so a pair's place on the page is compared
 			// without the header above it (ref-traced walks only: compare-state.mjs::flowOffsets). Read at the same scroll
 			// as the pair boxes above: a sticky header that shrinks on scroll moves <main> after any scroll pass.
-			const mainY = refPrefix ? await page.evaluate( () => {
+			const mainY = refPrefix && ! partsOnly ? await page.evaluate( () => {
 				const m = document.querySelector( 'main' );
 				return m ? Math.round( m.getBoundingClientRect().top + window.scrollY ) : null;
 			} ) : null;
-			if ( header ) {
+			if ( header && ! partsOnly ) {
 				await collectChrome( page, side, pairs, snap, RESOLVE, h.timeline );
 			}
 			const finders = Object.fromEntries( pairs.filter( ( p ) => p.structure !== false ).map( ( p ) => [ p.name, p[ side ] ] ) );
-			const structure = await page.evaluate( collectStructure, [ finders, RESOLVE ] );
+			const structure = partsOnly ? null : await page.evaluate( collectStructure, [ finders, RESOLVE ] );
 			// Scroll-in pairs are read before anything scrolls (a full-page shot reveals them too).
 			const scrollIns = pairs.filter( ( q ) => q.scrollIn && ! snap[ q.name ].missing );
 			for ( const p of scrollIns ) {
 				snap[ p.name ].scroll = { pre: await page.evaluate( hoverStyles, [ p[ side ], SCROLL_PROPS, RESOLVE, PAINT_SRC ] ) };
 			}
 			// A ref-traced surface inside the header or footer landmark is compared there (auto-walk.mjs::liftedExclusions).
-			const lifted = await liftedExclusions( page, side, cfg, pairs, RESOLVE );
-			const auto = autoOn ? await collectAutoOn( page, side, cfg, lifted ) : null;
+			const lifted = partsOnly ? null : await liftedExclusions( page, side, cfg, pairs, RESOLVE );
+			const auto = autoOn && ! partsOnly ? await collectAutoOn( page, side, cfg, lifted ) : null;
 			// Focus and press feedback of the first 60 interactive elements, read now while the page is as collected.
 			await readInteractives( page, pressCdp, auto, RESOLVE, { phone: !! phone.isMobile } );
-			if ( header && ! lean ) {
+			if ( header && ! lean && ! partsOnly ) {
 				await settledLines( page, pairs, side, RESOLVE, snap, h.lines );
 			}
 			// Links (section 14): the live side's same-origin targets are fetched once per run.
-			const links = false === cfg.links || lean ? null : await collectLinks( page, side, cfg, lifted );
+			const links = false === cfg.links || lean || partsOnly ? null : await collectLinks( page, side, cfg, lifted );
 			if ( links && 'live' === side ) {
 				await probeLinks( ctx, page, links );
 			}
@@ -409,7 +428,7 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 				await page.evaluate( ( t ) => window.scrollTo( { top: t, behavior: 'instant' } ), y );
 				await pageDwell( page, 600 );
 			}
-			const shot = lean ? null : path.join( outDir, `${ side }-${ width }-${ state.name }.png` );
+			const shot = lean || partsOnly ? null : path.join( outDir, `${ side }-${ width }-${ state.name }.png` );
 			if ( shot ) {
 				await page.screenshot( { path: shot, fullPage: !! state.fullPage } );
 			}
@@ -420,20 +439,22 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 					fs.writeFileSync( path.join( outDir, `auto-${ side }-${ width }-${ state.name }.json` ), JSON.stringify( auto ) );
 				}
 			}
-			await hoverPass( page, pairs, side, snap, { state, h, RESOLVE, full: header, phone: !! phone.isMobile, cdp, propsFor } );
+			if ( ! partsOnly ) {
+				await hoverPass( page, pairs, side, snap, { state, h, RESOLVE, full: header, phone: !! phone.isMobile, cdp, propsFor } );
+			}
 			// A ref-traced walk reads every pair's inner interactive parts and effect layers too (lib/parts.mjs).
-			if ( cdp && header && ! lean ) {
+			if ( cdp && header && ! lean && 'rest' !== pass ) {
 				await partsPass( page, pairs, side, snap, RESOLVE, !! phone.isMobile, 'live' === side ? drafted?.snap : null );
 			}
-			if ( header && ! lean ) {
+			if ( header && ! lean && ! partsOnly ) {
 				await focusPasses( page, pairs, side, snap, RESOLVE, !! phone.isMobile );
 				await activePass( page, pairs, side, snap, RESOLVE, pressCdp, { all: !! cdp, propsFor } );
 			}
 			// The buttons, pills, counts and fields whose contents do not sit right in them, on both sides (lib/box-faults.mjs): read before the glyphs' own hovers.
-			const boxes = header && ! lean ? await page.evaluate( boxFaultsInPage, { limits: LIMITS } ) : null;
+			const boxes = header && ! lean && ! partsOnly ? await page.evaluate( boxFaultsInPage, { limits: LIMITS } ) : null;
 			// Every icon glyph the live page shows, at rest and with the pointer on its link, for the contrast check, and the colours the draft
 			// draws its own icons in (lib/glyph-contrast.mjs).
-			const glyphs = header && ! lean && false !== cfg.glyphContrast ? await ( 'live' === side ? collectGlyphs : collectDraftGlyphs )( page ) : null;
+			const glyphs = header && ! lean && ! partsOnly && false !== cfg.glyphContrast ? await ( 'live' === side ? collectGlyphs : collectDraftGlyphs )( page ) : null;
 			states[ state.name ] = { start: start.how, ...( start.moved ? { restMoved: start.moved } : {} ), ...( missed ? { untriggered: missed } : {} ), snap, shot, log, structure, auto, links, mainY, region: h.region, entrances: state.name === firstState ? entrances : null, ...( settled.settled ? {} : { unsettled: settled } ), ...( findings.length ? { findings } : {} ), ...( inert ? { inert } : {} ), ...( boxes ? { boxes } : {} ), ...( glyphs ? { glyphs } : {} ) };
 			board?.set( state.name, states[ state.name ] );
 			if ( state.autoScrolled ) {
@@ -464,6 +485,7 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 				console.warn( `${ cfg.name } ${ width }px ${ side }: ${ error.message.split( '\n' )[ 0 ] }; walking from state ${ chain[ from ].name } on a fresh page` );
 				brokenPictures.push( ...( tab.draft?.done() ?? [] ) );
 				await tab.page.close();
+				await untilRoom();
 				tab = await openPage();
 				carry.retried = true;
 				await walkPage( chain.slice( from ), index, tab, carry );
@@ -478,7 +500,7 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 		}
 		return tab.errors;
 	};
-	const errors = ( await inLanes( chains, lanes, walkChain ) ).flat();
+	const errors = ( pool ? await inPool( chains, walkChain, pool, { weight: work } ) : await inLanes( chains, lanes, walkChain ) ).flat();
 	await ctx.close();
 	// In the config's state order, whichever page finished first.
 	return { states: Object.fromEntries( cfg.states.filter( ( state ) => states[ state.name ] ).map( ( state ) => [ state.name, states[ state.name ] ] ) ), errors, ...( brokenPictures.length ? { brokenPictures: [ ...new Set( brokenPictures ) ] } : {} ) };
@@ -492,6 +514,11 @@ const cloudProxy = process.env.PARITY_PROXY_SPKI && process.env.HTTPS_PROXY;
 const closeBrowser = closeOnExit.closeBrowserOnExit();
 // Told before the browser starts, so walkers started together have seen each other when each sets its lanes.
 enterWalk();
+const origins = { draft: new URL( cb( cfg.draft.url ) ).origin, live: new URL( cb( cfg.live.url ) ).origin };
+const local = argv.includes( '--headless' ) && isLocalOrigin( origins.live );
+const pool = local && ! process.env.SGS_WALK_LANES ? pagePool() : null;
+// How much this walk has to do, so the pool gives the longest walk the most pages.
+const work = cfg.states.length * cfg.pairs.length;
 const browser = await chromium.launch( {
 	headless: argv.includes( '--headless' ),
 	args: [ '--hide-scrollbars', ...closeOnExit.browserOwnerArgs(), ...( cloudProxy ? [ '--ignore-certificate-errors-spki-list=' + process.env.PARITY_PROXY_SPKI ] : [] ) ],
@@ -502,7 +529,6 @@ const results = { config: cfg.name, when: new Date().toISOString(), injectCss, i
 // Each link problem is reported once per run, in the first state and width that shows it.
 const linksSeen = new Set();
 const allLiveLinks = [];
-const origins = { draft: new URL( cb( cfg.draft.url ) ).origin, live: new URL( cb( cfg.live.url ) ).origin };
 const cached = Object.fromEntries( Object.entries( currentEntries( draftCache && fs.existsSync( draftCache ) ? JSON.parse( fs.readFileSync( draftCache, 'utf8' ) ) : {} ) ).filter( ( [ , e ] ) => shotsExist( e ) ) );
 const cacheKey = ( width ) => draftCacheKey( { config: cfg.name, width, states: onlyStates || null, lean, self, ...parts } );
 // The folder holds only this walk's files (lib/captures.mjs, GAP-CHECKLIST.md section 41): the walker's own shots, reports
@@ -516,13 +542,32 @@ const walked = await widthLanes( widths, origins.live, async ( width ) => {
 		return { width };
 	}
 	const board = stateBoard();
+	// On a desktop width of a ref-traced walk the inner parts, each hovered in turn with a hold for the page's scripts, are
+	// read on a page of their own while another reads everything else.
+	// The split takes a page for each side; without both, the width is read in one pass.
+	const spare = splitParts( width ) && pool ? [ await pool.tryPage( `split ${ width }`, work ), await pool.tryPage( `split ${ width }`, work ) ] : [];
+	pool?.done( `split ${ width }` );
+	const split = splitParts( width ) && ( pool ? spare.every( Boolean ) : lanes > 1 );
+	split || spare.forEach( ( release ) => release?.() );
+	const partsBoard = split ? stateBoard() : null;
+	const both = async ( side, opts, partsOpts ) => {
+		if ( ! split ) {
+			return walkSide( browser, side, width, opts );
+		}
+		const [ rest, hovered ] = await inLanes( [
+			() => walkSide( browser, side, width, { ...opts, pass: 'rest' } ),
+			() => walkSide( browser, side, width, { ...partsOpts, pass: 'parts' } ),
+		], 2, ( walk ) => walk() );
+		return withParts( rest, hovered, `${ cfg.name } ${ width }px ${ side }` );
+	};
 	const walkDraft = async () => {
 		try {
 			const saved = cached[ cacheKey( width ) ];
 			const kept = saved ? atOrigin( saved, origins.draft ) : null;
-			Object.entries( kept?.states || {} ).forEach( ( [ name, record ] ) => board.set( name, record ) );
-			const draft = kept || { ...await walkSide( browser, 'draft', width, { board, lanes } ), origin: origins.draft };
+			Object.entries( kept?.states || {} ).forEach( ( [ name, record ] ) => ( board.set( name, record ), partsBoard?.set( name, record ) ) );
+			const draft = kept || { ...await both( 'draft', { board, lanes }, { board: partsBoard, lanes } ), origin: origins.draft };
 			board.end();
+			partsBoard?.end();
 			// A walk of a draft with a picture missing is compared (the walk's own errors name it) and never kept for a later run.
 			if ( draft.brokenPictures ) {
 				console.warn( `${ cfg.name } ${ width }px draft: not cached, ${ draft.brokenPictures.length } picture(s) did not arrive: ${ draft.brokenPictures.slice( 0, 4 ).join( ', ' ) }` );
@@ -534,13 +579,17 @@ const walked = await widthLanes( widths, origins.live, async ( width ) => {
 			return draft;
 		} catch ( error ) {
 			board.end( error );
+			partsBoard?.end( error );
 			throw error;
 		}
 	};
-	const walkLive = () => walkSide( browser, 'live', width, { draftBoard: board, lanes } );
-	const [ draft, live ] = await inLanes( [ walkDraft, walkLive ], lanes > 1 ? 2 : 1, ( walk ) => walk() );
+	const walkLive = () => both( 'live', { draftBoard: board, lanes }, { draftBoard: partsBoard, lanes } );
+	const sides = [ walkDraft, walkLive ];
+	const [ draft, live ] = pool ? await inPool( sides, ( walk ) => walk(), pool, { weight: work } ) : await inLanes( sides, lanes > 1 ? 2 : 1, ( walk ) => walk() );
+	split && spare.forEach( ( release ) => release?.() );
 	return { width, draft, live };
 } );
+assertBlocksFound( cfg.pairs, walked.map( ( w ) => w.draft?.states ), cfg.name );
 // The side-by-side pictures, drawn together once every run is compared (each on a page of its own).
 const pictures = [];
 for ( const { width, draft, live } of walked ) {
