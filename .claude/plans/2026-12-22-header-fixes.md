@@ -8,9 +8,9 @@ created: 2026-12-22
 
 ## Where it stands
 
-- **2026-12-24, 22:57.** Rebuild `d3` is done and proved: Indus's About arrow is white, plus and minus are weight 400, close and WhatsApp icons match on all three, Mama's Shop pill shows on shop and product pages, the 16px and 12px basket gaps, the price at the top, the full bar for a lone Taster Trio, the plus at full strength and no flash on the gift tick. Nothing is deployed.
+- **2026-12-24, 23:30.** Rebuild `d3` is done and proved: Indus's About arrow is white, plus and minus are weight 400, close and WhatsApp icons match on all three, Mama's Shop pill shows on shop and product pages, the 16px and 12px basket gaps, the price at the top, the full bar for a lone Taster Trio, the plus at full strength and no flash on the gift tick. Nothing is deployed.
 - **Uncommitted in `A:/sgs-tmp/wt-push-1219`:** the gift box's own class and the exact-address menu mark ("Found on the check of `d3`" below).
-- **Next step:** finish the list below, then MM-165 with MM-167, MM-190, MM-212, EC-275 and "Proof owed on the rebuilt clones"; anything new goes to Bean once as causes and fixes, is fixed in one wave, then the full reclone of all three sites (Bean, 24 December: only the header and basket groups now, the rest wait for the reclone).
+- **Next step:** Bean's go on items 3 to 14 below (causes and fixes shown once), build them in one wave, rebuild `header,drawer-menu,template-cart` and Eye Care's footer, prove, then the full reclone of all three sites (Bean, 24 December: only the header and basket groups now, the rest wait for the reclone).
 - **Approved (23 December):** causes in `A:/sgs-tmp/r8/list/new-causes.md`; Mama's phone checkout button stays pinned as the draft has it. **Needed from Bean:** nothing.
 
 The page-group method, decisions, traps and run copies are in `2026-11-25-land-fixes-and-editor-cleanup.md`.
@@ -25,10 +25,26 @@ Left as they are: Indus drawer logo 12px wider under 360px (one gap setting for 
 
 ## Found on the check of `d3` (24 December)
 
-1. **One gift box restyles another.** `sgs_gift_order_look_css` rooted every rule at `.sgs-gift-order`, on the assumption of one box per page, so the product or basket page's box and the drawer's take each other's look (drawer: 2px border, 22px corners, 16px bold count; basket page: pink dashes and 18px more space above). Fixed: `sgs_gift_order_scope_class` roots the rules at the instance; `check-id-scoped-emits.js` refuses a look rooted at a shared class and now reads the sub-folders of `includes/`. The build then failed one gate, `check-hardcoded-render-defaults` (CANNOT-RESOLVE on `.sgs-gift-order__count`: it cannot read the root's classes from the markup helper any more).
-2. **On `/product/zookies/?sub=1` two rows of the phone menu are current** (Zookies and Subscribe & save; the draft marks the second). Fixed: `current-page.js::mostExact`, used by both menus and `sgs/icon-list`.
-3. **Kept:** on a product that has its own row in the phone menu, that row is current (the draft marks Shop all): a link that names the page wins, as `current-page.js` states.
-4. **Basket page, still to trace** (probes `bask.mjs`, `brow.mjs` in `A:/sgs-tmp/hdr`): summary heading 8px lower (WooCommerce's padding 8/16/10); item name 3px lower and the plus/minus row 4px closer to the details line; "Keep shopping" 6px lower; on phones the photo sits at the top (draft centres it) and Remove sits beside the plus/minus (draft wraps it below); the "Free" delivery word is drawn at weight 900 (a `strong` inside a 700 value).
+The hand check of the header and basket group is complete on all three sites. Cured and seen: Bean's 13 points and 27 notes, MM-165, MM-212, EC-275, ALL-001 and ALL-002 in the drawers, Eye Care's brand links (they press across the row). The list below is everything left. 1 and 2 are written and tested, uncommitted; 6 to 14 were tried on the page by injected CSS and land on the draft; 3, 4 and 5 were not tried. A `verifier` checked all 14: every fault is real, and its corrections are in the fixes below.
+
+1. **Gift box:** every rule of its look was rooted at the block's shared class, so the drawer's and the basket page's boxes took each other's look. Fixed: `helpers-gift-order-look.php::sgs_gift_order_scope_class`; `check-id-scoped-emits.js` now refuses a look rooted at a block's class alone.
+2. **Two rows marked on `/product/zookies/?sub=1`:** fixed in `current-page.js::mostExact`.
+3. **MM-167, phone menu on a product page** marks the product's own row, the draft "Shop all" (Gifts for the Taster Trio). A plain address match beats the page's chosen item (`sgs_nav_current_item`). Fix: a link with the page's own query wins, then the page's chosen item where this menu holds it, except that an address match inside the chosen item keeps its mark (keys sit on top-level links only), then the address match. FR-2-60 says the reverse today and changes with it. Not tried.
+4. **MM-190, basket "Add coupons":** `lib/site-build-checkout-content.mjs` writes the draft's "Discount code" on the checkout only. Fix: the same words on the basket (`couponTitle` already exists there). The basket draft draws no code field; it stays as the shop's own feature unless Bean says otherwise.
+5. **Drawer gift box 28px low:** the rule that takes the list's own gap off the gift box's margin (`part-look-modes.json` `sgs/cart` `itemList.follows`) knows only the drawer's built-in gift box, not the `sgs/gift-order` block that replaced it; the holder's default 12px padding adds to it. Fix: the same subtraction written on the inner block's own `margin` (`innerReplaces` bars every `gift*` setting), and `panelExtrasPadding` top 0 only where the gift box is first in the holder. Not tried as built.
+6. **Basket row:** the plus and minus sit close to the details and Remove sits beside them on phones. The look table has no row for WooCommerce's quantity row. Fix: a row with margin and wrap.
+7. **Photo at the top of the phone card:** the `item` row has no `align_items` column. Fix: add it.
+8. **Remove** keeps WooCommerce's 24 by 24 icon box when a word replaces the icon, so the phone card is 13px short. Fix: the box sizes to the word.
+9. **Plus and minus 2px low:** our 44px minimum beats the saved 40px height. The floor is the theme's (`woocommerce.css`, "Quantity stepper, 44px touch target", `17ee951ae`). Fix: a saved button or stepper height prints `min-height:0` in the basket's own scope, as `line-items.php` does `min-width` for the number.
+10. **Phone cards 2px narrower each side:** the browser's own table spacing. WooCommerce clears it on the wide layout only. Fix: clear it wherever the items are drawn as cards (`sgs_commerce_look_item_card_layout_css`'s own test).
+11. **"Summary" 8px low at 1440:** WooCommerce's padding; `summary_heading` has no padding column. Fix: add it.
+12. **"Keep shopping" 6px low:** one draft link stands for the note and its link, and its padding is written on both. Fix: the link keeps its 31px press height and the note loses the padding, only where the note is nothing but that link; basket and checkout builders both.
+13. **"FREE" delivery in heavy capitals:** WooCommerce's `strong` inside the value. Fix: the checkout's `shipping_value` rows gain the basket's selectors, so weight and no capitals are written from the draft; no unconditional style.
+14. **Eye Care size guide's cross** 8px too far right, 4px high: `closeOffset` is "unvalued" in the modal's setting record, so the route cannot write it. Why: `setting-record/instances.py` has no value to try for a per-device {x,y}, and `calibrate-markers.mjs`'s "tiers-xy" pattern wants a space the modal's description lacks. Fix: teach the generator the shape (it also serves `nav-drawer`), and take the offset from the two boxes, within the setting's 40px limit.
+
+Left as they are: Eye Care's small drawer links (the draft's own rows are uneven by 3px).
+
+False rows of the three comparisons, checked by hand: Indus's menu button and drawer call button hover, its drifting circles, the size guide "missing", Eye Care's drawer icon hovers, sideways scroll at 320 (the draft's page is 336px wide too).
 
 ## Mama's basket page (24 December)
 
