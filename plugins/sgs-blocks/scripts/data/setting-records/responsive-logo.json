@@ -6047,7 +6047,7 @@
    "includes/time-text.php": "ccfd867fe8d95a9a",
    "includes/trustpilot-helpers.php": "4166b2887e3c2cfc",
    "includes/wishlist/class-wishlist-cards-rest.php": "798a1e92e1c2dc2a",
-   "src/blocks/responsive-logo/block.json": "c002eaede93ef7b6",
+   "src/blocks/responsive-logo/block.json": "aaacc0e5dae3032a",
    "src/blocks/responsive-logo/render.php": "05d534730a09be8e",
    "src/blocks/responsive-logo/style.scss": "c5c3ea34463fc325",
    "shipped:src/blocks/responsive-logo/style.scss": "44977f418df5158d",

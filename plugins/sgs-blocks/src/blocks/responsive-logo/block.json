@@ -106,7 +106,8 @@
 							"attrMap": {
 								"css:transition-duration": "shrinkDuration",
 								"css:transition-timing-function": "shrinkEasing"
-							}
+							},
+							"noBaseByDesign": [ "css:transition-duration", "css:transition-timing-function" ]
 						},
 						"hover": {
 							"attrMap": {
