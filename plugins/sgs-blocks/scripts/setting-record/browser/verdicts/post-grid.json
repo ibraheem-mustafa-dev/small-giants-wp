@@ -1,7 +1,7 @@
 {
  "block": "sgs/post-grid",
- "scriptHash": "60194811c935369f",
- "measured": "2026-12-24, on the local scratch site local-mediatest-verdicts running the plugin build of 11b5c872e, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "d6b4e8cb8b2cde22",
+ "measured": "2026-12-24, on the local scratch site local-mediatest-verdicts running the plugin build of cb88c13e5, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "pageButtonFontFamily",
