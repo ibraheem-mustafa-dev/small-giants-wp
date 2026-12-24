@@ -8,20 +8,35 @@ created: 2026-12-22
 
 ## Where it stands
 
-- **2026-12-24, 20:02.** The headers, menus and drawers are rebuilt with every fix on the three practice copies (`A:/sgs-tmp/run-mm` port 8141, `run-ec` 8189, `run-in` 8179; label `d2`, Eye Care's footer `d2f`), and all of Bean's 13 points are proved on the page, draft beside clone. Nothing is deployed.
+- **2026-12-24, 20:49.** The headers, menus and drawers are rebuilt with every fix on the three practice copies (`A:/sgs-tmp/run-mm` port 8141, `run-ec` 8189, `run-in` 8179; label `d2`, Eye Care's footer `d2f`), and all of Bean's 13 points are proved on the page, draft beside clone. Nothing is deployed.
 - **The 27 entries checked again** (`A:/sgs-tmp/hdr/r27.mjs`, `left.mjs`, `ind.mjs`): all cured except the three in "Found on the check of the 27 entries", being built in `A:/sgs-tmp/wt-push-1219` (uncommitted).
-- **Next step:** join those three, rebuild the plugin, the setting records and the three headers, then Eye Care's basket entries, its comparison (`A:/sgs-tmp/full-runs/sweep-ec-d2/MATRIX.md`), Mama's basket page and "Proof owed on the rebuilt clones".
+- **Eye Care's basket and comparison are read:** cured. **Mama's basket page is compared** (two items, 1440, 768, 375): seven gaps, all fixed in code, in "Mama's basket page (24 December)".
+- **Next step:** join the three and the seven (full tests, `seed17.sh`, browser pass for `cart` and `gift-order`), rebuild the plugin, the setting records, the three headers and Mama's basket page, then "Proof owed on the rebuilt clones".
 - **Approved (23 December):** causes in `A:/sgs-tmp/r8/list/new-causes.md`; Mama's phone checkout button stays pinned as the draft has it. **Needed from Bean:** nothing.
 
 The page-group method, decisions, traps and run copies are in `2026-11-25-land-fixes-and-editor-cleanup.md`.
 
 ## Found on the check of the 27 entries (24 December)
 
-1. **Mama's basket gift note** opens as two plain boxes. Row 22's design was built on the block side only (`8872b84e8`); the route still writes the cart's own gift box. Fix: the route places `sgs/gift-order` inside the cart's panel, words and look read from the draft's drawer, ticked and unticked (a helper is building it).
+1. **Mama's basket gift note** opens as two plain boxes. Row 22's design was built on the block side only (`8872b84e8`); the route still writes the cart's own gift box. Fix: the route places `sgs/gift-order` inside the cart's panel, words and look read from the draft's drawer, ticked and unticked. Built (`lib/skeleton-panel-gift.mjs`, surface `header-gift`); its trial lost the basket button's line height because a block holding any child block read its parts' own look, not their words: fixed in `lib/fill-read.mjs::hasDrawnBlock`. The product page's note counter now takes the draft's "characters left" too.
 2. **The basket's plus and minus are bold.** One weight served the number and the signs. Fix: `sgs/cart` gains `itemQtyStepFontSize` and `itemQtyStepFontWeight` (empty follows the stepper), with the locator `itemQtyStep`; written, waiting for the setting records.
-3. **Indus drawer, current page's row:** the small arrow turns yellow where the draft keeps it white. `caretColour` holds this and was not saved, though Fill's report says it was held by that setting (`settled`, "held-by-setting"); cause being traced.
+3. **Indus drawer, current page's row:** the small arrow turns yellow where the draft keeps it white. `caretColour` paints the arrow's box and the drawing in it, and `lib/fill-state-rest-hold.mjs::ownRestingSettings` accepted only a setting painting one kind of part, so the hold was refused. Fix written there (a part and the unnamed drawing inside it are one).
 
 Left as they are: Indus drawer logo 12px wider under 360px (one gap setting for the row); its rows slide their words in 0.25s, draft 0.35s (one speed per item). False rows in the Indus comparison, checked by picture: "missing line" under an opened row, focus shadows, movement read on another layer.
+
+## Mama's basket page (24 December)
+
+Probes `A:/sgs-tmp/hdr/two2.mjs`, `gap.mjs`, `cartrow.mjs`, `mmcart3.mjs`. Heading, count, cards, words, Subtotal, Total, the pinned phone button and the empty state's parts match. "Add coupons", "Add a gift card" and the carrier line are the shop's own features. Left:
+
+1. **No 16px between the item cards.** `sgsItemGap` draws between rows only (`1330ad577`), and the captured basket the setting records are proved on (`plugins/sgs-blocks/scripts/setting-record/fixtures/host/wc-cart.html`) holds one row, so the setting lost its proof and Fill cannot see it. Fixed: the capture and its tool (`browser/capture_host.py`, `.cjs`) hold two lines in basket and checkout, and `capture_host.py --check` refuses one.
+2. **No 16px under the delivery card and above the gift box, none of the 12px above the checkout button.** The draft's column gap had no holder where WooCommerce's block is the column. Fixed: `sgsItemsColumnGap` and `sgsSummaryColumnGap` (unset by default), locators `items-column` and `summary-column`.
+3. **The price sits mid-row, draft at the top.** `sgsItemPriceAlignSelf` was saved as `start`, which its list does not hold (`flex-start`), and it acted on the price inside the cell. Fixed: a table row `item_price_cell` places the cell, and `generate-commerce-look-table.js` publishes every keyword column's words as `enum`, so the database, the records and Fill read the same list (six settings gain it, `sgsItemQtyButtonOpacity` among them).
+4. **The delivery bar is stuck at 76%.** Fill wrote the draft's sample width as Custom CSS over the live one. Fixed: `lib/block-sheet.mjs::liveValue`, a property a block's own script paints is never written.
+5. **Ticking the gift box (and each pause while typing the note) puts the whole basket back into loading placeholders.** `invalidateResolution` does that; fixed in `src/shared/cart-live/refresh-store.js::refreshCartStore`, used by the gift box, the basket offer and Save for later.
+6. **The gift box's tick stands 4px left and its words 4px closer.** WooCommerce swaps the block's markup for the script-drawn gift box and hands it the block's classes, which it dropped, so none of the block's Custom CSS applied; the pay-later message did the same. Fixed in `src/commerce-blocks/gift/component.js` and `pay-later/component.js` (`className`).
+7. **The plus sign is paler than the draft** (WooCommerce fades it to 0.6). The strength setting had no proof because its word list was not published (3). Fixed with it; a table row `item_qty_button_usable` leaves the minus at quantity 1 faded.
+
+Written and unit-tested, uncommitted in `A:/sgs-tmp/wt-push-1219`; the setting records place and prove every one on the trial database `fw16.db`. Still to do: commit, reseed of `fw15.db`, plugin build, refill of `template-cart`, proof on the page. Other sites before their next deploy: a saved Custom CSS on a gift box or pay-later message now applies, and a saved price place or button strength now acts on the cell and on usable buttons only.
 
 ## Register and state of the builds
 
@@ -119,4 +134,3 @@ Also open: live test R015 fails (Mama's burger at x136 against 20 at 768, 38 aga
 - The drawer bar's button eases differently on hover (approved `easing.spring`, clone `easing.default`); not yet compared with the draft.
 - Whether one logo of a gallery can be hidden per device.
 - The underline, burger and bag-line designs are read from the code, not tried in a build.
-- Mama's basket page is still to be compared after the reclone.
