@@ -54,6 +54,18 @@ export function latestReports( buildDir ) {
 	} );
 }
 
+// The gap row behind a counter-rule: a rule that only holds a part to its own value where a rule on the element around it would be inherited
+// (`pinned` names every property it writes; lib/fill-inherit-pin.mjs). Fill writes no gap row for it, because the missing setting is the
+// one the outer rule names: that rule's row on the same element. Null when the element has none, so a counter-rule to nothing is refused.
+function parentGap( rule, gaps ) {
+	const props = ( rule.declarations ?? [] ).map( ( d ) => String( d ).split( ':' )[ 0 ].trim() );
+	if ( ! props.length || ! props.every( ( p ) => rule.pinned?.includes( p ) ) ) {
+		return null;
+	}
+	const rows = props.map( ( p ) => gaps.find( ( g ) => g.node === rule.node && g.block === rule.block && ( g.properties ?? [] ).includes( p ) ) );
+	return rows.every( Boolean ) ? rows[ 0 ] : null;
+}
+
 // The log of one draft from its surfaces' reports: { client, surfaces, rules: [ { surface, node, block, part, state, range,
 // declarations, reason, gap } ], refused: [ { surface, node, block, slot, property, state, value, reason } ], unreadable }.
 export function buildCustomCssLog( { client, buildDir } ) {
@@ -74,7 +86,7 @@ export function buildCustomCssLog( { client, buildDir } ) {
 		log.surfaces.push( surface );
 		for ( const r of residual.rules ?? [] ) {
 			// The rule's own gap row: the one for the same element, part, properties and CSS (a property written at two ranges has a row per range).
-			const gap = gaps.find( ( g ) => g.node === r.node && g.block === r.block && ( g.slot ?? '' ) === ( r.part ?? '' ) && g.css === r.css && ( r.declarations ?? [] ).some( ( d ) => ( g.properties ?? [] ).includes( String( d ).split( ':' )[ 0 ].trim() ) ) ) ?? null;
+			const gap = gaps.find( ( g ) => g.node === r.node && g.block === r.block && ( g.slot ?? '' ) === ( r.part ?? '' ) && g.css === r.css && ( r.declarations ?? [] ).some( ( d ) => ( g.properties ?? [] ).includes( String( d ).split( ':' )[ 0 ].trim() ) ) ) ?? parentGap( r, gaps );
 			log.rules.push( { surface, node: r.node, block: r.block, part: r.part ?? '', state: r.state ?? null, range: r.range ?? '', declarations: r.declarations ?? [], css: r.css ?? '', reason: r.reason ?? '', gap: gap ? { control: gap.control, reason: gap.reason } : null } );
 		}
 		log.rules.push( ...customCssWrites( { surface, writes, gaps } ) );

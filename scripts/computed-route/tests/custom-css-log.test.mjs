@@ -95,6 +95,27 @@ test( 'MUST FAIL: a real rule with no gap row of its own is refused, and the row
 	fs.rmSync( wrongRange, { recursive: true, force: true } );
 } );
 
+test( 'MUST FAIL: a counter-rule answers to the row of the rule it holds a part against, and to nothing else', () => {
+	const outer = rule( { part: '', declarations: [ 'line-height: 21px' ], css: '& { line-height: 21px; }', pinned: [] } );
+	const counter = ( over = {} ) => rule( { part: '.glyph', declarations: [ 'line-height: normal' ], css: '& .glyph { line-height: normal; }', pinned: [ 'line-height' ], ...over } );
+	const row = gap( { slot: '', properties: [ 'line-height' ], css: outer.css, control: 'a line-height setting on the root' } );
+	const badOf = ( rules, gaps ) => {
+		const dir = fixture( [ [ 'home', 'r1', { rules, gaps: [], refused: [] }, gaps ] ] );
+		const log = buildCustomCssLog( { client: 'demo', buildDir: dir } );
+		fs.rmSync( dir, { recursive: true, force: true } );
+		return { log, bad: unjustifiedRules( log ).map( ( b ) => b.css ) };
+	};
+	const good = badOf( [ outer, counter() ], [ row ] );
+	assert.deepEqual( good.bad, [] );
+	assert.equal( good.log.rules[ 1 ].gap.control, 'a line-height setting on the root' );
+	const refused = [ counter().css ];
+	assert.deepEqual( badOf( [ outer, counter( { node: 'n2' } ) ], [ row ] ).bad, refused, 'the row of another element' );
+	assert.deepEqual( badOf( [ outer, counter( { pinned: [] } ) ], [ row ] ).bad, refused, 'a rule of its own needs its own row' );
+	const two = counter( { declarations: [ 'line-height: normal', 'color: red' ] } );
+	assert.deepEqual( badOf( [ outer, two ], [ row ] ).bad, refused, 'one of its values is its own' );
+	assert.deepEqual( badOf( [ outer, { ...two, pinned: [ 'line-height', 'color' ] } ], [ row ] ).bad, refused, 'one of its values answers to no rule' );
+} );
+
 // A write into sgsCustomCss as the width gate, the width ladder and the step ladder record it.
 const put = ( prop, after, over = {} ) => ( { node: 'n1', block: 'sgs/nav-bar-menu', slot: '', prop, attr: 'sgsCustomCss', before: '', after, widths: [], how: 'width-gate', ...over } );
 const STEP = '@media (min-width: 900px) { & .item { gap: 4px; } }';
