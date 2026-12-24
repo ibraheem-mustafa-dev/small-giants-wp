@@ -4817,6 +4817,14 @@ def _self_test_helper_call_selector_var_yields_bem_element() -> bool:
 # ── Entry point ───────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
+    # A bare run writes the framework DB, so an option it does not know (--help included) stops it here.
+    _KNOWN = ("--self-test", "--task-a-only", "--task-b-only", "--classifications-out")
+    _unknown = [a for i, a in enumerate(sys.argv[1:], 1) if a not in _KNOWN and sys.argv[i - 1] != "--classifications-out"]
+    if _unknown:
+        print(f"usage: extract-signatures.py [{' | '.join(_KNOWN[:3])}] [--classifications-out PATH]; no option: read every "
+              f"block and WRITE {DB_PATH}. Unknown: {' '.join(_unknown)}", file=sys.stderr)
+        sys.exit(2)
+
     if "--self-test" in sys.argv:
         results = [
             _self_test_multi_element_var_is_not_collapsed(),
