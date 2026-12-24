@@ -8,8 +8,9 @@ created: 2026-12-22
 
 ## Where it stands
 
-- **2026-12-24, 17:55.** All three sites are recloned on their practice copies (`A:/sgs-tmp/run-mm` port 8141, `run-ec` 8189, `run-in` 8179); headers, mega menus, drawers and empty baskets match the drafts by eye at 375, 768 and 1440 except for the points in "Left on the recloned pages". The twelve fixes approved there (all but 11 and 14, which stay as they are) are built and on main. Nothing is deployed.
-- **Next step:** rebuild the headers with them: bring the run copies to main (their trial edits are undone), rebuild every block look (`site_look.py --all`), take Eye Care's `modal-size-guide` skeleton and Fill and Indus's header inventory and propose again, reclone the header surfaces on all three, compare with the drafts (`sweep.sh`), then go through the 27 entries, Mama's basket page and "Proof owed on the rebuilt clones".
+- **2026-12-24, 19:45.** The twelve fixes are on main and the headers, menus and drawers are rebuilt with them on the three practice copies (`A:/sgs-tmp/run-mm` port 8141, `run-ec` 8189, `run-in` 8179; run label `d1`, comparison `A:/sgs-tmp/full-runs/sweep-<mm|ec|in>-d1/MATRIX.md`). Proved on the page (`A:/sgs-tmp/hdr/fin1.mjs`, `q4` to `q6`): points 1, 2, 3, 4, 6, 7, 8, 10. Still to prove: 5, 9, 12, 13. Nothing is deployed.
+- **New fault, being fixed:** pointing at a bar link thins its words (Mama's 700 to 400, Indus 600 to 400). A state look now records font weight (`5eaf87690`), and `lib/fill-state.mjs::defaultStateLook` takes any recorded value unlike the draft's resting one as the block's own change, although no hover rule prints a weight; it then saves the menu root's 400 as `itemFontWeightHover`. Fix at the look: `plugins/sgs-blocks/scripts/site-look/site_look.py::state_look` keeps only what a rule of that state paints.
+- **Next step:** that fix, rebuild the looks (`A:/sgs-tmp/tmp/looks.sh`), Fill again (`A:/sgs-tmp/tmp/d1.sh`), read the comparison rows, then the 27 entries, Mama's basket page and "Proof owed on the rebuilt clones".
 - **Approved (23 December):** causes in `A:/sgs-tmp/r8/list/new-causes.md`; Mama's phone checkout button stays pinned as the draft has it. **Needed from Bean:** nothing.
 
 The page-group method, decisions, traps and run copies are in `2026-11-25-land-fixes-and-editor-cleanup.md`.
