@@ -87,6 +87,9 @@ export function emit( slot, attrs, uid, helper ) {
 	const n = nodes( slot, uid, helper );
 	const rules = {};
 	let prev = {};
+	// A size rule on the picture's own class carries the class twice: a store's `.woocommerce img { height: auto }` outranks
+	// one class, at every device. A rule on a descendant of it already has two.
+	const rank = ( node ) => ( node === n.layout ? `${ node }${ node }` : node );
 	// A wrapped slot with no helper puts Width on the wrapper and the media element sits inside it; an SVG's own width
 	// attribute, or a small file's, would stop it filling the wrapper, so the element takes the wrapper's width wherever
 	// a Width resolves.
@@ -132,7 +135,7 @@ export function emit( slot, attrs, uid, helper ) {
 			if ( now === was || '__fill' === now ) {
 				continue;
 			}
-			const node = LAYOUT_PROPS.includes( prop ) ? n.layout : n.surface;
+			const node = rank( LAYOUT_PROPS.includes( prop ) ? n.layout : n.surface );
 			if ( null === now ) {
 				if (
 					null === was ||
@@ -150,7 +153,7 @@ export function emit( slot, attrs, uid, helper ) {
 			const fills =
 				null !== width && ! [ 'auto', 'fit-content' ].includes( width );
 			if ( fills !== innerWas ) {
-				add( rules, n.media, device, 'width', fills ? '100%' : 'auto' );
+				add( rules, rank( n.media ), device, 'width', fills ? '100%' : 'auto' );
 				innerWas = fills;
 			}
 		}

@@ -334,10 +334,10 @@ for ( const c of [ ...sizing.cases, ...sizing.responsive ] ) {
 	const tiered = ( d ) => ( 'desktop' in d || 'tablet' in d || 'mobile' in d ? d : { desktop: d } );
 	const want = {};
 	if ( split ) {
-		want[ '.u' ] = tiered( c.declarations.layout || {} );
+		want[ '.u.u' ] = tiered( c.declarations.layout || {} );
 		want[ '.u .sgs-media-box' ] = tiered( c.declarations.surface || {} );
 	} else {
-		want[ '.u' ] = tiered( c.declarations.root );
+		want[ '.u.u' ] = tiered( c.declarations.root );
 	}
 	const norm = ( o ) =>
 		JSON.stringify(

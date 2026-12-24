@@ -58,8 +58,8 @@ describe( 'sizing emitter against sizing-cases.json', () => {
 			const split = !! ( c.declarations.layout || c.declarations.surface );
 			const css = sizing( { prefix: 'm', wrapper: split }, attrsOf( c.settings, c.file ), 'u', c.helper );
 			const want = split
-				? { '.u': tiered( c.declarations.layout || {} ), '.u .sgs-media-box': tiered( c.declarations.surface || {} ) }
-				: { '.u': tiered( c.declarations.root ) };
+				? { '.u.u': tiered( c.declarations.layout || {} ), '.u .sgs-media-box': tiered( c.declarations.surface || {} ) }
+				: { '.u.u': tiered( c.declarations.root ) };
 			const got = parse( css );
 			const nonEmpty = ( o ) => Object.fromEntries( Object.entries( o ).filter( ( [ , decls ] ) => Object.keys( decls ).length ) );
 			Object.keys( want ).forEach( ( selector ) => {
@@ -75,12 +75,12 @@ describe( 'sizing emitter against sizing-cases.json', () => {
 
 	it( 'sorts properties and prints devices desktop, tablet, mobile', () => {
 		const css = sizing( SLOT, attrsOf( { Ratio: '1 / 1', Height: { desktop: '300px', mobile: '200px' } } ), 'u', false );
-		expect( css ).toBe( '.u{aspect-ratio:1 / 1;height:300px;width:auto;}@media(max-width:767.98px){.u{height:200px;}}' );
+		expect( css ).toBe( '.u.u{aspect-ratio:1 / 1;height:300px;width:auto;}@media(max-width:767.98px){.u.u{height:200px;}}' );
 	} );
 
 	it( 'prints no height for Match its space and drops the ratio', () => {
 		const css = sizing( SLOT, attrsOf( { Height: 'fill', Ratio: '1 / 1' } ), 'u', true );
-		expect( css ).toBe( '.u{width:100%;}' );
+		expect( css ).toBe( '.u.u{width:100%;}' );
 	} );
 } );
 

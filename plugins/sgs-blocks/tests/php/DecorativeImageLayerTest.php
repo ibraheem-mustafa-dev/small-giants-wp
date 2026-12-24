@@ -188,13 +188,13 @@ final class DecorativeImageLayerTest extends TestCase {
 				),
 			)
 		);
-		$this->assertMatchesRegularExpression( '/\.sgs-di-[a-f0-9]{8}\{max-width:30%;width:240px;\}/', $capped['css'] );
-		$this->assertMatchesRegularExpression( '/@media\(max-width:767.98px\)\{\.sgs-di-[a-f0-9]{8}\{max-width:12rem;\}\}/', $capped['css'] );
+		$this->assertMatchesRegularExpression( '/(\.sgs-di-[a-f0-9]{8}){2}\{max-width:30%;width:240px;\}/', $capped['css'] );
+		$this->assertMatchesRegularExpression( '/@media\(max-width:767.98px\)\{(\.sgs-di-[a-f0-9]{8}){2}\{max-width:12rem;\}\}/', $capped['css'] );
 		$this->assertDoesNotMatchRegularExpression( '/\.sgs-decorative-image\{[^}]*width:/', $capped['css'], 'the layer rule carries no size: the atoms own it' );
 
 		$free = $this->render_layer( self::IMAGE + array( 'layerWidth' => array( 'desktop' => '240px' ) ) );
 		$this->assertStringContainsString( 'width:240px', $free['css'] );
-		$this->assertMatchesRegularExpression( '/\.sgs-di-[a-f0-9]{8}\{max-width:none\}/', $free['css'], 'no cap the client did not set: the media base cap is lifted' );
+		$this->assertMatchesRegularExpression( '/(\.sgs-di-[a-f0-9]{8}){2}\{max-width:none\}/', $free['css'], 'no cap the client did not set: the media base cap is lifted' );
 		$this->assertDoesNotMatchRegularExpression( '/max-width:(?!none)/', $free['css'] );
 	}
 

@@ -98,6 +98,11 @@ if ( ! function_exists( 'sgs_media_atom_sizing_emit' ) ) {
 		$layout = array( 'width', 'min-width', 'max-width' );
 		$rules  = array();
 		$prev   = array();
+		// A size rule on the picture's own class carries the class twice: a store's `.woocommerce img { height: auto }` outranks
+		// one class, at every device. A rule on a descendant of it already has two.
+		$rank = static function ( string $node ) use ( $nodes ): string {
+			return $node === $nodes['layout'] ? $node . $node : $node;
+		};
 		// A wrapped slot with no helper (a group of per-device siblings, a figure, a link) puts Width on the wrapper and
 		// the media element sits inside it; an SVG's own width attribute, or a small file's, would stop it filling the
 		// wrapper, so the element takes the wrapper's width wherever a Width resolves.
@@ -145,7 +150,7 @@ if ( ! function_exists( 'sgs_media_atom_sizing_emit' ) ) {
 				if ( $now === $was || '__fill' === $now ) {
 					continue;
 				}
-				$node = in_array( $prop, $layout, true ) ? $nodes['layout'] : $nodes['surface'];
+				$node = $rank( in_array( $prop, $layout, true ) ? $nodes['layout'] : $nodes['surface'] );
 				if ( null === $now ) {
 					if ( null === $was || ( 'width' === $prop && 'auto' === $was ) || '__fill' === $was ) {
 						continue;
@@ -158,7 +163,7 @@ if ( ! function_exists( 'sgs_media_atom_sizing_emit' ) ) {
 			if ( $inner ) {
 				$fills = null !== $width && ! in_array( $width, array( 'auto', 'fit-content' ), true );
 				if ( $fills !== $inner_was ) {
-					sgs_media_add( $rules, $nodes['media'], $device, 'width', $fills ? '100%' : 'auto' );
+					sgs_media_add( $rules, $rank( $nodes['media'] ), $device, 'width', $fills ? '100%' : 'auto' );
 					$inner_was = $fills;
 				}
 			}

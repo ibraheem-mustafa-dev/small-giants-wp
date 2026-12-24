@@ -108,10 +108,10 @@ final class MediaAtomEmittersTest extends TestCase {
 		};
 		$want    = $split
 			? array(
-				'.u'                => $tiered( $case['declarations']['layout'] ?? array() ),
+				'.u.u'              => $tiered( $case['declarations']['layout'] ?? array() ),
 				'.u .sgs-media-box' => $tiered( $case['declarations']['surface'] ?? array() ),
 			)
-			: array( '.u' => $tiered( $case['declarations']['root'] ) );
+			: array( '.u.u' => $tiered( $case['declarations']['root'] ) );
 		$got     = self::parse( sgs_media_atom_sizing_emit( $slot, self::attrs( $case['settings'], $case['file'] ?? $file ), 'u', (bool) $case['helper'] ) );
 		foreach ( $want as $selector => $devices ) {
 			$devices = array_filter( $devices );
@@ -139,7 +139,7 @@ final class MediaAtomEmittersTest extends TestCase {
 		$this->assertSame( '', $none, 'nothing set prints nothing: the element keeps its intrinsic size' );
 
 		$set = self::parse( sgs_media_atom_sizing_emit( $slot, array( 'mWidth' => array( 'desktop' => '100%' ) ), 'u', false ) );
-		$this->assertSame( array( 'width' => '100%' ), $set['.u']['desktop'] );
+		$this->assertSame( array( 'width' => '100%' ), $set['.u.u']['desktop'] );
 		$this->assertSame( array( 'width' => '100%' ), $set['.u .sgs-media-el']['desktop'] );
 
 		$mixed = self::parse( sgs_media_atom_sizing_emit( $slot, array( 'mWidth' => array( 'desktop' => '50%', 'mobile' => 'auto' ) ), 'u', false ) );
@@ -210,7 +210,7 @@ final class MediaAtomEmittersTest extends TestCase {
 			'u',
 			false
 		);
-		$this->assertSame( '.u{aspect-ratio:1 / 1;height:300px;width:auto;}@media(max-width:767.98px){.u{height:200px;}}', $css );
+		$this->assertSame( '.u.u{aspect-ratio:1 / 1;height:300px;width:auto;}@media(max-width:767.98px){.u.u{height:200px;}}', $css );
 	}
 
 	public function test_sizing_disclosure_omits_ratio_only_where_height_is_match_its_space(): void {

@@ -304,9 +304,10 @@ $root_decls = array_merge(
 
 $scoped_css   = array();
 $scoped_css[] = "{$root_sel}{" . implode( ';', $root_decls ) . ';}';
-// A fixed width holds at every device unless the client sets a max width: the media base would cap a bare picture at its container.
+// A fixed width holds at every device unless the client sets a max width: the media base would cap a bare picture at its
+// container, and so would a store's `.woocommerce img`, which outranks one class.
 if ( ! $sgs_di_as_box && ! array_filter( sgs_responsive_normalise_object( $attributes['layerMaxWidth'] ?? null ) ) ) {
-	$scoped_css[] = '.' . $uid . '{max-width:none}';
+	$scoped_css[] = '.' . $uid . '.' . $uid . '{max-width:none}';
 }
 
 // Tablet and mobile: position and rotation through the shared emitter (desktop values are in the base rule), then the box's own

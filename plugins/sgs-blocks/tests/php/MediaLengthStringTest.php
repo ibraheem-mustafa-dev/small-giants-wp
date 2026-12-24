@@ -111,9 +111,9 @@ final class MediaLengthStringTest extends TestCase {
 				)
 			)['css']
 		);
-		$this->assertMatchesRegularExpression( '/\.sgs-media-[a-z0-9]+\{height:320px;max-width:640px;width:100%;\}/', $css, 'the desktop values print in the base rule' );
-		$this->assertMatchesRegularExpression( '/@media\(max-width:767.98px\)\{\.sgs-media-[a-z0-9]+\{height:50vh;max-width:none;\}\}/', $css, 'the phone values print in the phone query, a keyword as itself' );
-		$this->assertMatchesRegularExpression( '/@media\(max-width:1023.98px\)\{\.sgs-media-[a-z0-9]+\{max-height:calc\(100%-2rem\);\}\}/', $css, 'the tablet value prints in the tablet query' );
+		$this->assertMatchesRegularExpression( '/(\.sgs-media-[a-z0-9]+){2}\{height:320px;max-width:640px;width:100%;\}/', $css, 'the desktop values print in the base rule' );
+		$this->assertMatchesRegularExpression( '/@media\(max-width:767.98px\)\{(\.sgs-media-[a-z0-9]+){2}\{height:50vh;max-width:none;\}\}/', $css, 'the phone values print in the phone query, a keyword as itself' );
+		$this->assertMatchesRegularExpression( '/@media\(max-width:1023.98px\)\{(\.sgs-media-[a-z0-9]+){2}\{max-height:calc\(100%-2rem\);\}\}/', $css, 'the tablet value prints in the tablet query' );
 	}
 
 	public function test_media_ignores_the_old_number_shape(): void {
