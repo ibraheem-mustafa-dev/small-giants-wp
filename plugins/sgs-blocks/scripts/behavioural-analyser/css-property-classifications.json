@@ -35708,6 +35708,15 @@
       }
     },
     {
+      "slug": "sgs/responsive-logo",
+      "attr": "shrinkDuration",
+      "fields": {
+        "css_property": "transition-duration",
+        "css_element": "wrapper",
+        "css_state": "shrunk"
+      }
+    },
+    {
       "slug": "sgs/separator",
       "attr": "colour",
       "fields": {
@@ -59295,6 +59304,15 @@
       "fields": {
         "css_property": "border-width",
         "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/responsive-logo",
+      "attr": "shrinkEasing",
+      "fields": {
+        "css_property": "transition-timing-function",
+        "css_element": "wrapper",
+        "css_state": "shrunk"
       }
     },
     {

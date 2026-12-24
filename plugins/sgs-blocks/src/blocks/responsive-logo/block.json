@@ -102,6 +102,12 @@
 						"css:background-image": "backgroundColourGradient"
 					},
 					"states": {
+						"shrunk": {
+							"attrMap": {
+								"css:transition-duration": "shrinkDuration",
+								"css:transition-timing-function": "shrinkEasing"
+							}
+						},
 						"hover": {
 							"attrMap": {
 								"css:border-color": "borderColourHover",
