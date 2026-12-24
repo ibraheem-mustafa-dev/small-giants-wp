@@ -24,6 +24,14 @@
 	min-width: 0;
 }
 
+/* The menu button, basket and account controls keep their own width, so a tight
+   row squeezes the logo and text instead of laying one control over another.
+   Items of the row only: a wrapper container shrinks like any other child. */
+.sgs-site-header-row > :is(.sgs-nav-bar-menu, .sgs-cart, .sgs-account, .sgs-icon:has(> .sgs-icon__link), .wp-block-woocommerce-mini-cart),
+.sgs-site-header-row > .sgs-container__inner > :is(.sgs-nav-bar-menu, .sgs-cart, .sgs-account, .sgs-icon:has(> .sgs-icon__link), .wp-block-woocommerce-mini-cart) {
+	min-width: min-content;
+}
+
 /* The logo yields WITH everything else, then stops at a floor.
  *
  * The logo must not be frozen with `flex-shrink:0`: the row is locked to a

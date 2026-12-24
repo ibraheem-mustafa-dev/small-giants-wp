@@ -3111,5 +3111,13 @@
     "budget_ms": 12000,
     "order": 351,
     "tier_reason": "Pre-deploy, because it needs a browser: every text, icon, line and fill of a menu item follows the item's state on both menu blocks (Spec 36), rendered offline."
+  },
+  {
+    "id": "test-header-row-controls",
+    "cmd": "node scripts/tests/test-header-row-controls.mjs",
+    "tier": "full",
+    "added_commit": null,
+    "budget_ms": 15000,
+    "order": 352
   }
 ]
