@@ -8,12 +8,20 @@ created: 2026-12-22
 
 ## Where it stands
 
-- **2026-12-24, 19:50.** The twelve fixes and the hover weight fix (`92ff7cc9f`: a state look keeps only what a rule of that state paints) are on main, and the headers, menus and drawers are rebuilt with them on the three practice copies (`A:/sgs-tmp/run-mm` port 8141, `run-ec` 8189, `run-in` 8179; label `d2`). Proved on the page, draft beside clone (`A:/sgs-tmp/hdr/fin1.mjs`, `d2p.mjs`, `d2q.mjs`, `w1.mjs`): points 1 to 8 and 10; hovering no longer thins a link. Nothing is deployed.
-- **Point 9 (size guide height):** the pop-up's frame is saved with Eye Care's footer, which the header group leaves out, so `d2` did not carry the fix. The footer is being rebuilt (label `d2f`, log `A:/sgs-tmp/verdicts/d2b-ec.log`); then run `A:/sgs-tmp/hdr/sg.mjs` (draft 764px at 375, 736px at 1440; clone was 810).
-- **Next step:** the size guide, the Indus drawer button (point 13), the comparison rows (`A:/sgs-tmp/full-runs/sweep-<mm|ec|in>-d2/MATRIX.md`), then the 27 entries, Mama's basket page and "Proof owed on the rebuilt clones".
+- **2026-12-24, 20:02.** The headers, menus and drawers are rebuilt with every fix on the three practice copies (`A:/sgs-tmp/run-mm` port 8141, `run-ec` 8189, `run-in` 8179; label `d2`, Eye Care's footer `d2f`), and all of Bean's 13 points are proved on the page, draft beside clone. Nothing is deployed.
+- **The 27 entries checked again** (`A:/sgs-tmp/hdr/r27.mjs`, `left.mjs`, `ind.mjs`): all cured except the three in "Found on the check of the 27 entries", being built in `A:/sgs-tmp/wt-push-1219` (uncommitted).
+- **Next step:** join those three, rebuild the plugin, the setting records and the three headers, then Eye Care's basket entries, its comparison (`A:/sgs-tmp/full-runs/sweep-ec-d2/MATRIX.md`), Mama's basket page and "Proof owed on the rebuilt clones".
 - **Approved (23 December):** causes in `A:/sgs-tmp/r8/list/new-causes.md`; Mama's phone checkout button stays pinned as the draft has it. **Needed from Bean:** nothing.
 
 The page-group method, decisions, traps and run copies are in `2026-11-25-land-fixes-and-editor-cleanup.md`.
+
+## Found on the check of the 27 entries (24 December)
+
+1. **Mama's basket gift note** opens as two plain boxes. Row 22's design was built on the block side only (`8872b84e8`); the route still writes the cart's own gift box. Fix: the route places `sgs/gift-order` inside the cart's panel, words and look read from the draft's drawer, ticked and unticked (a helper is building it).
+2. **The basket's plus and minus are bold.** One weight served the number and the signs. Fix: `sgs/cart` gains `itemQtyStepFontSize` and `itemQtyStepFontWeight` (empty follows the stepper), with the locator `itemQtyStep`; written, waiting for the setting records.
+3. **Indus drawer, current page's row:** the small arrow turns yellow where the draft keeps it white. `caretColour` holds this and was not saved, though Fill's report says it was held by that setting (`settled`, "held-by-setting"); cause being traced.
+
+Left as they are: Indus drawer logo 12px wider under 360px (one gap setting for the row); its rows slide their words in 0.25s, draft 0.35s (one speed per item). False rows in the Indus comparison, checked by picture: "missing line" under an opened row, focus shadows, movement read on another layer.
 
 ## Register and state of the builds
 
