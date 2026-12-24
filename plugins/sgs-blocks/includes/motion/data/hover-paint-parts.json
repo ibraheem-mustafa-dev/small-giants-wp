@@ -1466,6 +1466,16 @@
 				}
 			},
 			"entries": []
+		},
+		"image": {
+			"selector": ".sgs-timeline__media-slot",
+			"attrs": {
+				"entryBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
 		}
 	},
 	"sgs/trust-bar": {

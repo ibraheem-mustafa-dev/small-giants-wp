@@ -47042,6 +47042,62 @@
     },
     {
       "slug": "sgs/cart",
+      "attr": "emptyImageHeight",
+      "fields": {
+        "css_property": "height",
+        "css_element": "emptyImage"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "emptyImageMaxHeight",
+      "fields": {
+        "css_property": "max-height",
+        "css_element": "emptyImage"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "emptyImageMaxWidth",
+      "fields": {
+        "css_property": "max-width",
+        "css_element": "emptyImage"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "emptyImageMinHeight",
+      "fields": {
+        "css_property": "min-height",
+        "css_element": "emptyImage"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "emptyImageMinWidth",
+      "fields": {
+        "css_property": "min-width",
+        "css_element": "emptyImage"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "emptyImageRatio",
+      "fields": {
+        "css_property": "aspect-ratio",
+        "css_element": "emptyImage"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "emptyImageWidth",
+      "fields": {
+        "css_property": "width",
+        "css_element": "emptyImage"
+      }
+    },
+    {
+      "slug": "sgs/cart",
       "attr": "emptyLinkColourHover",
       "fields": {
         "css_property": "color",
@@ -57716,6 +57772,14 @@
     },
     {
       "slug": "sgs/post-grid",
+      "attr": "imageWidth",
+      "fields": {
+        "css_property": "width",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
       "attr": "metaColour",
       "fields": {
         "css_property": "color",
@@ -62317,6 +62381,42 @@
       "fields": {
         "css_property": "color-gradient",
         "css_element": "description-text",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
+      "attr": "entryBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
+      "attr": "entryBorderColourGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
+      "attr": "entryBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "image",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
+      "attr": "entryBorderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "image",
         "css_state": "hover"
       }
     },

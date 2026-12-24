@@ -431,7 +431,17 @@
 					"attrMap": {
 						"css:aspect-ratio": "entryRatio",
 						"css:border-radius": "entryRadius",
-						"css:height": "entryHeight"
+						"css:height": "entryHeight",
+						"css:border-color": "entryBorderColour",
+						"css:border-color-gradient": "entryBorderColourGradient"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "entryBorderColourHover",
+								"css:border-color-gradient": "entryBorderColourHoverGradient"
+							}
+						}
 					},
 					"_note": "The picture (or video or SVG) each entry prints opposite its text. The entry image takes entrance and hover from the Motion panel; entryRatio crops the slot to a ratio per device and entryRadius rounds it.",
 					"absentIn": [ "progress", "plain" ],

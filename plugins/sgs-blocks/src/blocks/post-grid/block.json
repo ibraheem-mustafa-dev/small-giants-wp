@@ -235,7 +235,8 @@
           "clusters": [ "layout" ],
           "attrMap": {
             "css:aspect-ratio": "imageRatio",
-            "css:height": "imageHeight"
+            "css:height": "imageHeight",
+            "css:width": "imageWidth"
           },
           "_note": "Renamed from 'card-image' 2026-08-15 to match the DB's own css_element spelling - the audit script does exact-string matching, so the near-miss was real drift, not a false positive. imageRatio/imageHeight/showImage govern this element, and the adopted `image` slot's settings (imageFit, imageRadius, imageShape, imageLoading) paint the picture inside it; no Text/Fill/Layout style attrs exist for it.",
         	"absentIn": [ "minimal-no-image" ],

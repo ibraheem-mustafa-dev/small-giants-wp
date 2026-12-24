@@ -150,6 +150,15 @@
       ],
       "state": null,
       "why": "The line draw-in is a keyframe animation now (`sgs-tl-draw`, style.scss) and not a transition on the line's `::before`, so a root entrance with another trigger than `scroll` still draws the line and the line's own transition is left alone; the `transition-*` and held-position rules the first version printed are replaced by the `animation-*` entries the new record places on the same part."
+    },
+    {
+      "setting": "entryBorderColourHoverGradient",
+      "part": "sgs-media-group",
+      "props": [
+        "width"
+      ],
+      "state": null,
+      "why": "The hover gradient was tried without its resting gradient, so switching the ring on moved the photo's box; with the two paired by the part's element map, the hover gradient paints the ring (sgs-media-box::before) and the resting gradient holds the box's width."
     }
   ],
   "sgs/icon-list": [

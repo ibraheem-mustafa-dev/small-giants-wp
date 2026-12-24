@@ -1247,6 +1247,30 @@
 					],
 					"absentWhy": "Link mode opens the cart page and builds no flyout or drawer panel."
 				},
+				"emptyImage": {
+					"selector": ".sgs-cart__panel-empty .sgs-media-el",
+					"motion": false,
+					"label": "Empty-cart picture",
+					"order": 53,
+					"clusters": [
+						"layout"
+					],
+					"prefix": "emptyImage",
+					"attrMap": {
+						"css:aspect-ratio": "emptyImageRatio",
+						"css:width": "emptyImageWidth",
+						"css:height": "emptyImageHeight",
+						"css:min-width": "emptyImageMinWidth",
+						"css:max-width": "emptyImageMaxWidth",
+						"css:min-height": "emptyImageMinHeight",
+						"css:max-height": "emptyImageMaxHeight"
+					},
+					"absentIn": [
+						"icon-link",
+						"pill-link"
+					],
+					"absentWhy": "Link mode opens the cart page and builds no flyout or drawer panel."
+				},
 				"upsellImage": {
 					"selector": ".sgs-cart__panel-upsell-image",
 					"motion": false,
