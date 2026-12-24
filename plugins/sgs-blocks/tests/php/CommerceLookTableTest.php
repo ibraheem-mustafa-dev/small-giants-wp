@@ -151,6 +151,11 @@ require ABSPATH . 'includes/render-helpers.php';
 		$this->assertMatchesRegularExpression( '/@media[^{]*\{\.sgs-x \.wc-block-components-totals-footer-item\{align-items:center;\}/', $css, 'the phone value' );
 	}
 
+	public function test_a_row_can_put_its_label_and_amount_at_opposite_ends(): void {
+		$css = $this->css( array( 'sgsTotalsFooterItemJustifyContent' => array( 'desktop' => 'space-between' ) ) );
+		$this->assertStringContainsString( '.sgs-x .wc-block-components-totals-footer-item{justify-content:space-between;}', $css );
+	}
+
 	public function test_an_alignment_value_outside_the_allowed_keywords_prints_nothing(): void {
 		$css = $this->css(
 			array(

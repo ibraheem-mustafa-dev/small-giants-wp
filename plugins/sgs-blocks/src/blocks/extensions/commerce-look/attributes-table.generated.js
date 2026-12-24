@@ -70,6 +70,8 @@ export const COMMERCE_LOOK_TABLE_ATTRIBUTES = {
 	sgsItemNameTextDecoration: { type: 'string' },
 	sgsItemPriceTextDecoration: { type: 'string' },
 	sgsItemPriceAlignSelf: { type: 'object' },
+	sgsItemsColumnGap: { type: 'object' },
+	sgsSummaryColumnGap: { type: 'object' },
 	sgsSummaryMargin: { type: 'object' },
 	sgsSummaryGap: { type: 'object' },
 	sgsSummaryWidth: { type: 'object' },

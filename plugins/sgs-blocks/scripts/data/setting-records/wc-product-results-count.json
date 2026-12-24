@@ -181,37 +181,37 @@
  ],
  "proofCache": [
   {
-   "fp": "f357c7b304eb3b0a",
+   "fp": "4d232f9728d314c8",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "6aea522095a4e58c",
+   "fp": "7eea69a8015a9e97",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "1017b90303a9b8f9",
+   "fp": "2eb10b3018fc7d79",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "f4487dc3a503efe6",
+   "fp": "da95a5cc8677e7dd",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "97bb693da45347c7",
+   "fp": "45a70accf0eb99c9",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "0e59f34bcc68e280",
+   "fp": "0a71162650b78a35",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "b215333ed57b24ab",
+   "fp": "80432e5e8f95e8de",
    "v": "proved",
    "kind": "switched-on"
   }
@@ -354,7 +354,7 @@
    "includes/helpers-button-preset.php": "3a22089e296e6291",
    "includes/helpers-button-style.php": "207b97250d3a15e0",
    "includes/helpers-carousel-dots.php": "10e0544e3650bef8",
-   "includes/helpers-cart-panel-css.php": "927200ba4226d988",
+   "includes/helpers-cart-panel-css.php": "37f3f901ef0d9370",
    "includes/helpers-cart-panel-extras.php": "8c0c7425b3cddb68",
    "includes/helpers-cart-panel-items-css.php": "e8b68acb67e481c1",
    "includes/helpers-cart-panel.php": "4ee08b5df537b0b3",
@@ -528,7 +528,7 @@
    "includes/woocommerce/commerce-look/payment-coupon.php": "7c429a9be645b1d6",
    "includes/woocommerce/commerce-look/selectors.php": "9f7be848e3aa26b8",
    "includes/woocommerce/commerce-look/summary.php": "21be8bff7e9e5c2f",
-   "includes/woocommerce/commerce-look/table.php": "c3d851fe4429c3fa",
+   "includes/woocommerce/commerce-look/table.php": "961f1b4bbc498e2a",
    "includes/woocommerce/commerce-look/typography.php": "a06c15a07628e13a",
    "includes/woocommerce/commerce-look/writer.php": "dd291f7f38eefe8f",
    "includes/woocommerce/shop-settings/css.php": "6c146c8d6d110756",

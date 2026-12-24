@@ -19,7 +19,7 @@
  *   node scripts/generate-commerce-look-table.js           # write both files
  *   node scripts/generate-commerce-look-table.js --check   # exit 1 if either is stale or a name repeats
  *   node scripts/generate-commerce-look-table.js --names [selectors.json]   # print the setting names as JSON (the wiring-fingerprint gate's reader)
- *   require('./generate-commerce-look-table').tableAttributes() -> [{ name, type, row, column, css, role, element }]
+ *   require('./generate-commerce-look-table').tableAttributes() -> [{ name, type, row, column, css, role, element, words }]
  */
 
 'use strict';
@@ -94,6 +94,8 @@ function tableAttributes( table = readTable() ) {
 					tier,
 					role: def.role,
 					element: row.element || id.replace( /_/g, '-' ),
+					// The words a keyword column prints (table.php drops any other), so every reader of the roster offers and saves only those.
+					words: 'keyword' === def.kind ? def.options.map( ( [ value ] ) => value ) : null,
 				} );
 			}
 		}
@@ -141,6 +143,9 @@ function renderJs( attrs ) {
 
 function rosterLine( a ) {
 	const bits = [ `"type": "${ a.type }"` ];
+	if ( a.words ) {
+		bits.push( `"enum": [ ${ a.words.map( ( w ) => `"${ w }"` ).join( ', ' ) } ]` );
+	}
 	if ( 'object' === a.type ) {
 		bits.push( '"tier_shape": "tier_object"', '"is_responsive": 1' );
 	}

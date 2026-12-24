@@ -106,7 +106,14 @@ function sgs_commerce_look_table_css( array $attrs, string $block, string $root 
 		$prefix = sgs_commerce_look_table_prefix( (string) $row_id, $row );
 		foreach ( $list as $column ) {
 			$def  = $columns[ $column ] ?? array();
-			$css .= sgs_commerce_look_table_column_css( $attrs, $prefix . (string) ( $def['attrs'][0][0] ?? '' ), (string) ( $def['kind'] ?? '' ), (string) ( $def['css'] ?? '' ), $selector, (array) ( $def['options'] ?? array() ) );
+			$one  = sgs_commerce_look_table_column_css( $attrs, $prefix . (string) ( $def['attrs'][0][0] ?? '' ), (string) ( $def['kind'] ?? '' ), (string) ( $def['css'] ?? '' ), $selector, (array) ( $def['options'] ?? array() ) );
+			$css .= $one;
+			// A row's `stack` names what WooCommerce puts in the column that would add to the gap: `flush`, a part with a bottom
+			// margin of its own, and `hide`, a part it draws empty.
+			if ( '' !== $one && 'stack' === ( $def['kind'] ?? '' ) ) {
+				$css .= empty( $row['stack']['flush'] ) ? '' : $selector . ' > ' . $row['stack']['flush'] . '{margin-bottom:0;}';
+				$css .= empty( $row['stack']['hide'] ) ? '' : $selector . ' > ' . $row['stack']['hide'] . '{display:none;}';
+			}
 		}
 	}
 	return $css;
@@ -208,6 +215,19 @@ function sgs_commerce_look_table_column_css( array $attrs, string $name, string 
 					),
 				)
 			);
+		case 'stack':
+			// WooCommerce lays the column out as plain blocks, where a gap paints nothing: a set gap makes it a stack.
+			$gap = sgs_emit_responsive_css(
+				$selector,
+				array(
+					array(
+						'value'        => $attrs[ $name ] ?? null,
+						'css'          => $property,
+						'unit_default' => 'px',
+					),
+				)
+			);
+			return '' === $gap ? '' : $selector . '{display:flex;flex-direction:column;}' . $gap;
 		case 'keyword':
 			// Only a value the column lists prints, so a stored value cannot carry other CSS.
 			$allowed = array_map( static fn( $pair ): string => (string) $pair[0], $options );

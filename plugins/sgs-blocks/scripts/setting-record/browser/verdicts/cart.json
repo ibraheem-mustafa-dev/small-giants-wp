@@ -1,7 +1,7 @@
 {
  "block": "sgs/cart",
- "scriptHash": "1f38cc83c4727a6a",
- "measured": "2026-12-24, on the local scratch site local-mediatest-verdicts running the plugin build of cb88c13e5, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "a9d8ace22cab9f9f",
+ "measured": "2026-12-24, on the local scratch site local-mediatest-verdicts running the plugin build of 618cc48ee, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "freeDeliveryBandBg",
@@ -7377,6 +7377,429 @@
     "itemQtyRadius-corners-tiers-v0",
     "itemQtyRadius-corners-v0",
     "itemQtyRadius-tiers-radius-v0"
+   ]
+  },
+  {
+   "setting": "itemQtyStepFontFamily",
+   "part": "sgs-cart__item-qty-step",
+   "props": [
+    "font-family"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "font-family": "Karla, \"Karla Fallback\", system-ui, sans-serif"
+     },
+     "changed": {
+      "font-family": "Georgia, serif"
+     }
+    },
+    "768": {
+     "plain": {
+      "font-family": "Karla, \"Karla Fallback\", system-ui, sans-serif"
+     },
+     "changed": {
+      "font-family": "Georgia, serif"
+     }
+    },
+    "375": {
+     "plain": {
+      "font-family": "Karla, \"Karla Fallback\", system-ui, sans-serif"
+     },
+     "changed": {
+      "font-family": "Georgia, serif"
+     }
+    }
+   },
+   "tested": [
+    "itemQtyStepFontFamily-kw-Georgia-serif-v0"
+   ]
+  },
+  {
+   "setting": "itemQtyStepFontSize",
+   "part": "sgs-cart__item-qty-step",
+   "props": [
+    "font-size"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "768": {
+     "plain": {
+      "font-size": "18px"
+     },
+     "changed": {
+      "font-size": "23px"
+     }
+    },
+    "375": {
+     "plain": {
+      "font-size": "18px"
+     },
+     "changed": {
+      "font-size": "7px"
+     }
+    }
+   },
+   "tested": [
+    "itemQtyStepFontSize-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemQtyStepFontSize",
+   "part": "sgs-cart__item-qty-step",
+   "props": [
+    "font-size"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "font-size": "18px"
+     },
+     "changed": {
+      "font-size": "7px"
+     }
+    }
+   },
+   "tested": [
+    "itemQtyStepFontSize-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemQtyStepFontSize",
+   "part": "sgs-cart__item-qty-step",
+   "props": [
+    "font-size"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "font-size": "18px"
+     },
+     "changed": {
+      "font-size": "37px"
+     }
+    },
+    "768": {
+     "plain": {
+      "font-size": "18px"
+     },
+     "changed": {
+      "font-size": "23px"
+     }
+    },
+    "375": {
+     "plain": {
+      "font-size": "18px"
+     },
+     "changed": {
+      "font-size": "7px"
+     }
+    }
+   },
+   "tested": [
+    "itemQtyStepFontSize-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemQtyStepFontWeight",
+   "part": "sgs-cart__item-qty-step",
+   "props": [
+    "font-weight"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "font-weight": "400"
+     },
+     "changed": {
+      "font-weight": "700"
+     }
+    },
+    "768": {
+     "plain": {
+      "font-weight": "400"
+     },
+     "changed": {
+      "font-weight": "700"
+     }
+    },
+    "375": {
+     "plain": {
+      "font-weight": "400"
+     },
+     "changed": {
+      "font-weight": "700"
+     }
+    }
+   },
+   "tested": [
+    "itemQtyStepFontWeight-weight-700-v0"
+   ]
+  },
+  {
+   "setting": "itemQtyStepLetterSpacing",
+   "part": "sgs-cart__item-qty-step",
+   "props": [
+    "letter-spacing"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "768": {
+     "plain": {
+      "letter-spacing": "normal"
+     },
+     "changed": {
+      "letter-spacing": "23px"
+     }
+    },
+    "375": {
+     "plain": {
+      "letter-spacing": "normal"
+     },
+     "changed": {
+      "letter-spacing": "7px"
+     }
+    }
+   },
+   "tested": [
+    "itemQtyStepLetterSpacing-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemQtyStepLetterSpacing",
+   "part": "sgs-cart__item-qty-step",
+   "props": [
+    "letter-spacing"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "letter-spacing": "normal"
+     },
+     "changed": {
+      "letter-spacing": "7px"
+     }
+    }
+   },
+   "tested": [
+    "itemQtyStepLetterSpacing-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemQtyStepLetterSpacing",
+   "part": "sgs-cart__item-qty-step",
+   "props": [
+    "letter-spacing"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "letter-spacing": "normal"
+     },
+     "changed": {
+      "letter-spacing": "37px"
+     }
+    },
+    "768": {
+     "plain": {
+      "letter-spacing": "normal"
+     },
+     "changed": {
+      "letter-spacing": "23px"
+     }
+    },
+    "375": {
+     "plain": {
+      "letter-spacing": "normal"
+     },
+     "changed": {
+      "letter-spacing": "7px"
+     }
+    }
+   },
+   "tested": [
+    "itemQtyStepLetterSpacing-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemQtyStepLineHeight",
+   "part": "sgs-cart__item-qty-step",
+   "props": [
+    "line-height"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "768": {
+     "plain": {
+      "line-height": "18px"
+     },
+     "changed": {
+      "line-height": "23px"
+     }
+    },
+    "375": {
+     "plain": {
+      "line-height": "18px"
+     },
+     "changed": {
+      "line-height": "7px"
+     }
+    }
+   },
+   "tested": [
+    "itemQtyStepLineHeight-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemQtyStepLineHeight",
+   "part": "sgs-cart__item-qty-step",
+   "props": [
+    "line-height"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "line-height": "18px"
+     },
+     "changed": {
+      "line-height": "7px"
+     }
+    }
+   },
+   "tested": [
+    "itemQtyStepLineHeight-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemQtyStepLineHeight",
+   "part": "sgs-cart__item-qty-step",
+   "props": [
+    "line-height"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "line-height": "18px"
+     },
+     "changed": {
+      "line-height": "37px"
+     }
+    },
+    "768": {
+     "plain": {
+      "line-height": "18px"
+     },
+     "changed": {
+      "line-height": "23px"
+     }
+    },
+    "375": {
+     "plain": {
+      "line-height": "18px"
+     },
+     "changed": {
+      "line-height": "7px"
+     }
+    }
+   },
+   "tested": [
+    "itemQtyStepLineHeight-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemQtyStepTextTransform",
+   "part": "sgs-cart__item-qty-step",
+   "props": [
+    "text-transform"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "text-transform": "none"
+     },
+     "changed": {
+      "text-transform": "uppercase"
+     }
+    },
+    "768": {
+     "plain": {
+      "text-transform": "none"
+     },
+     "changed": {
+      "text-transform": "uppercase"
+     }
+    },
+    "375": {
+     "plain": {
+      "text-transform": "none"
+     },
+     "changed": {
+      "text-transform": "uppercase"
+     }
+    }
+   },
+   "tested": [
+    "itemQtyStepTextTransform-enum-none-v0",
+    "itemQtyStepTextTransform-enum-uppercase-v0",
+    "itemQtyStepTextTransform-enum-lowercase-v0",
+    "itemQtyStepTextTransform-enum-capitalize-v0"
    ]
   },
   {

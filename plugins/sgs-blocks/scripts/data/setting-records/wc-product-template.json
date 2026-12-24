@@ -515,88 +515,88 @@
  ],
  "proofCache": [
   {
-   "fp": "d7529095711244dc",
+   "fp": "c174eda5bfa0bc62",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "b50ad9ac2b068614",
+   "fp": "70a93181ccb3a1f0",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "5a8e7dc4b8d1987c",
+   "fp": "40a6fef66dc941cf",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "fa4085c2a4f21004",
+   "fp": "80e25c9418eb430d",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "d25dc7ed1596bff4",
+   "fp": "dc2b303a6c2ea93d",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "cf33c70ecc6906b4",
+   "fp": "0482de5c7753ad0a",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "177115f183f26846",
+   "fp": "6bad32ff8d3ae7d6",
    "v": "removed"
   },
   {
-   "fp": "a4be07a32f2fed24",
+   "fp": "d9b466cbd78664d0",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "c18e3c687827cc12",
+   "fp": "a9ca2d6db301cf4a",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "4ee07d84a707ae5a",
+   "fp": "0e81eef9064a23d8",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "af9e26a2d7243f61",
+   "fp": "d96fbb80d11d8dc2",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "f81168129742df73",
+   "fp": "a576a9d95d8ebce2",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "4cf20735311344ef",
+   "fp": "0664d116b892c88d",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "50832f1e431546ae",
+   "fp": "056c75842aba2f9b",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "2c1f4f20ed3cf14f",
+   "fp": "87864d29cf826896",
    "v": "blind",
    "kind": "value",
    "cause": "rule-needs-absent-markup"
   },
   {
-   "fp": "ef638fdb88e0dafc",
+   "fp": "6762e608a77396f5",
    "v": "blind",
    "kind": "value",
    "cause": "rule-needs-absent-markup"
   },
   {
-   "fp": "314ed99b948efed9",
+   "fp": "0cce429d2dd1fdb9",
    "v": "blind",
    "kind": "value",
    "cause": "rule-needs-absent-markup"
@@ -702,7 +702,7 @@
    "includes/helpers-button-preset.php": "3a22089e296e6291",
    "includes/helpers-button-style.php": "207b97250d3a15e0",
    "includes/helpers-carousel-dots.php": "10e0544e3650bef8",
-   "includes/helpers-cart-panel-css.php": "927200ba4226d988",
+   "includes/helpers-cart-panel-css.php": "37f3f901ef0d9370",
    "includes/helpers-cart-panel-extras.php": "8c0c7425b3cddb68",
    "includes/helpers-cart-panel-items-css.php": "e8b68acb67e481c1",
    "includes/helpers-cart-panel.php": "4ee08b5df537b0b3",
@@ -884,7 +884,7 @@
    "includes/woocommerce/commerce-look/payment-coupon.php": "7c429a9be645b1d6",
    "includes/woocommerce/commerce-look/selectors.php": "9f7be848e3aa26b8",
    "includes/woocommerce/commerce-look/summary.php": "21be8bff7e9e5c2f",
-   "includes/woocommerce/commerce-look/table.php": "c3d851fe4429c3fa",
+   "includes/woocommerce/commerce-look/table.php": "961f1b4bbc498e2a",
    "includes/woocommerce/commerce-look/typography.php": "a06c15a07628e13a",
    "includes/woocommerce/commerce-look/writer.php": "dd291f7f38eefe8f",
    "includes/woocommerce/shop-settings/css.php": "6c146c8d6d110756",

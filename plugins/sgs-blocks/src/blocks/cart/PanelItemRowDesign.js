@@ -14,12 +14,19 @@ import {
 	borderWidthBox,
 } from '../../utils/border-control-props';
 
-// The stepper's number and buttons share one text style (size and weight).
+// The stepper's number and its plus and minus signs share one text style; the signs can take a size and weight of their own.
 const QTY_TARGETS = [
 	{
 		key: 'itemQty',
 		prefix: 'itemQty',
 		label: __( 'Quantity stepper text', 'sgs-blocks' ),
+		showStyle: false,
+		showLineHeight: true, showFontFamily: true, showLetterSpacing: true, showTransform: true,
+	},
+	{
+		key: 'itemQtyStep',
+		prefix: 'itemQtyStep',
+		label: __( 'Plus and minus signs', 'sgs-blocks' ),
 		showStyle: false,
 		showLineHeight: true, showFontFamily: true, showLetterSpacing: true, showTransform: true,
 	},

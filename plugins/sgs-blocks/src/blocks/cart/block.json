@@ -618,6 +618,28 @@
 					},
 					"_note": "The item row's quantity stepper (itemQtyStyle 'stepper'): a minus button, the number and a plus button in one pill. Only drawn when the stepper style is chosen."
 				},
+				"itemQtyStep": {
+					"selector": ".sgs-cart__item-qty-step",
+					"motion": false,
+					"label": "Quantity plus and minus signs",
+					"order": 41,
+					"clusters": [
+						"text"
+					],
+					"prefix": "itemQtyStep",
+					"attrMap": {
+						"css:font-family": "itemQtyStepFontFamily",
+						"css:text-transform": "itemQtyStepTextTransform",
+						"css:line-height": "itemQtyStepLineHeight",
+						"css:letter-spacing": "itemQtyStepLetterSpacing"
+					},
+					"_note": "The plus and minus buttons beside the number (itemQtyStyle stepper). Unset, they take the stepper's own weight and 1.25 times its size.",
+					"absentIn": [
+						"icon-link",
+						"pill-link"
+					],
+					"absentWhy": "Link mode opens the cart page and builds no flyout or drawer panel."
+				},
 				"panelView": {
 					"selector": ".sgs-cart__panel-view",
 					"motion": false,
@@ -2393,6 +2415,15 @@
 		"itemQtyFontSize": {"type": "object", "default": {}},
 		"itemQtyFontSizeUnit": {"type": "string", "default": "px"},
 		"itemQtyFontWeight": {"type": "string", "default": ""},
+		"itemQtyStepFontSize": {"type": "object", "default": {}, "description": "Size of the stepper's plus and minus signs. Empty keeps 1.25 times the stepper text."},
+		"itemQtyStepFontSizeUnit": {"type": "string", "default": "px"},
+		"itemQtyStepFontWeight": {"type": "string", "default": "", "description": "Weight of the stepper's plus and minus signs. Empty follows the stepper text's weight."},
+		"itemQtyStepFontFamily": {"type": "string", "default": ""},
+		"itemQtyStepTextTransform": {"type": "string", "enum": ["", "none", "uppercase", "lowercase", "capitalize"], "default": ""},
+		"itemQtyStepLineHeight": {"type": "object", "default": {}},
+		"itemQtyStepLineHeightUnit": {"type": "string", "default": "em"},
+		"itemQtyStepLetterSpacing": {"type": "object", "default": {}},
+		"itemQtyStepLetterSpacingUnit": {"type": "string", "default": "em"},
 		"panelViewStyle": {"type": "string", "default": "outline", "enum": ["outline", "text-link"], "description": "'outline' is the outlined View cart button; 'text-link' is an underlined text link."},
 		"panelActionsLayout": {"type": "string", "default": "row", "enum": ["row", "stacked"], "description": "'row' puts Checkout and View cart side by side; 'stacked' puts Checkout full width with View cart centred under it."},
 		"panelViewColour": {"type": "string", "default": "", "description": "View cart text colour."},

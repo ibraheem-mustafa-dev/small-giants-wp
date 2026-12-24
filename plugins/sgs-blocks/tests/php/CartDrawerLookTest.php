@@ -182,6 +182,24 @@ final class CartDrawerLookTest extends TestCase {
 		$this->assertStringNotContainsString( 'color:red', $this->css( array( 'itemQtyFontWeight' => '400;color:red' ) ), 'an unsafe value prints nothing' );
 	}
 
+	/**
+	 * MUST FAIL: the plus and minus signs take a size and weight of their own, beside a bold number.
+	 */
+	public function test_the_stepper_signs_take_their_own_size_and_weight(): void {
+		$css  = $this->css(
+			array(
+				'itemQtyFontWeight'     => '700',
+				'itemQtyStepFontWeight' => '400',
+				'itemQtyStepFontSize'   => array( 'desktop' => 20 ),
+			)
+		);
+		$sign = '/' . preg_quote( self::P . ' .sgs-cart__item-stepper .sgs-cart__item-qty-step', '/' ) . '\{[^}]*';
+		$this->assertMatchesRegularExpression( $sign . 'font-weight:400/', $css );
+		$this->assertMatchesRegularExpression( $sign . 'font-size:20px/', $css );
+		$this->assertMatchesRegularExpression( '/' . preg_quote( self::P . ' .sgs-cart__item-stepper .sgs-cart__item-qty-input', '/' ) . '\{[^}]*font-weight:700/', $css, 'negative control: the number keeps the stepper weight' );
+		$this->assertStringNotContainsString( 'item-qty-step{', $this->css( array( 'itemQtyFontWeight' => '700' ) ), 'negative control: unset, the signs get no rule and follow the stepper' );
+	}
+
 	public function test_the_empty_basket_text_link_and_centring(): void {
 		$css = $this->css(
 			array(

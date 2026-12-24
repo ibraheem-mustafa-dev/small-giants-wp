@@ -69,9 +69,10 @@ final class CommerceLookBasketItemRowTest extends TestCase {
 		$this->assertStringNotContainsString( 'quantity-selector__input', $this->css( array( 'sgsItemQtyInputWidth' => array( 'desktop' => '22px' ) ), 'checkout' ), 'the checkout summary has no quantity field' );
 	}
 
-	public function test_the_price_sits_at_the_top_of_its_cell(): void {
-		$d = $this->declarations( $this->css( $this->draft_look() ), '.wc-block-components-product-price' );
-		$this->assertStringContainsString( 'align-self:flex-start', $d, 'the price takes the draft\'s top alignment' );
+	public function test_the_price_cell_takes_the_place_in_its_row(): void {
+		$d = $this->declarations( $this->css( $this->draft_look() ), '.wc-block-cart-item__total' );
+		$this->assertStringContainsString( 'align-self:flex-start', $d, 'the cell, the row\'s own grid item, takes the draft\'s top alignment' );
+		$this->assertStringNotContainsString( 'align-self', $this->declarations( $this->css( $this->draft_look() ), '.wc-block-components-product-price' ), 'the price inside the cell places nothing in the row' );
 	}
 
 	public function test_remove_shows_the_word_instead_of_the_bin_icon_and_keeps_the_draft_text_look(): void {
@@ -93,6 +94,7 @@ final class CommerceLookBasketItemRowTest extends TestCase {
 		foreach ( array( 'font-size:20px', 'width:42px', 'height:40px', 'opacity:1' ) as $want ) {
 			$this->assertStringContainsString( $want, $button, "the buttons print $want" );
 		}
+		$this->assertStringContainsString( 'quantity-selector__button:where(:not(:disabled)){opacity:1;}', $css, 'only a button that can be pressed takes the strength: the minus at quantity 1 stays faded' );
 	}
 
 	public function test_control_unset_prints_none_of_it_and_a_checkout_never_prints_the_basket_only_rows(): void {
@@ -117,5 +119,17 @@ final class CommerceLookBasketItemRowTest extends TestCase {
 		$this->assertStringNotContainsString( 'remove-link', $this->css( array( 'sgsItemRemoveWord' => '   ' ) ), 'a blank word prints nothing' );
 		$long = $this->css( array( 'sgsItemRemoveWord' => str_repeat( 'a', 90 ) ) );
 		$this->assertStringContainsString( 'content:"' . str_repeat( 'a', 40 ) . '"', $long, 'at most 40 characters' );
+	}
+
+	public function test_a_column_gap_stacks_the_column_and_nothing_else_adds_to_it(): void {
+		$css = $this->css( array( 'sgsItemsColumnGap' => array( 'desktop' => '16px', 'mobile' => '10px' ), 'sgsSummaryColumnGap' => array( 'desktop' => '12px' ) ) );
+		$this->assertStringContainsString( '.sgs-x .wc-block-cart__main{display:flex;flex-direction:column;}', $css, 'a gap on WooCommerce\'s plain block column paints nothing' );
+		$this->assertStringContainsString( '.sgs-x .wc-block-cart__main{gap:16px;}', $css );
+		$this->assertStringContainsString( 'gap:10px', $css, 'a phone gap of its own' );
+		$this->assertStringContainsString( '.sgs-x .wc-block-cart__sidebar{gap:12px;}', $css );
+		$this->assertStringContainsString( '.sgs-x .wc-block-cart__sidebar > .wc-block-cart__submit{margin-bottom:0;}', $css, 'the button\'s own 16px would add to the gap under it' );
+		$this->assertStringContainsString( '.sgs-x .wc-block-cart__sidebar > .wc-block-cart__payment-options:empty{display:none;}', $css, 'an empty wallet box would take a second gap' );
+		$this->assertStringNotContainsString( 'wc-block-cart__main', $this->css( array() ), 'unset leaves WooCommerce\'s column as it is' );
+		$this->assertStringNotContainsString( 'flex-direction', $this->css( array( 'sgsSummaryColumnGap' => array( 'desktop' => 'red;}' ) ) ), 'a value that is no length prints nothing' );
 	}
 }

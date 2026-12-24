@@ -104,6 +104,7 @@ function ColumnControl( { column, prefix, attributes, setAttributes } ) {
 				/>
 			);
 		case 'length':
+		case 'stack':
 			return (
 				<ResponsiveLengthControl
 					scale="spacing"

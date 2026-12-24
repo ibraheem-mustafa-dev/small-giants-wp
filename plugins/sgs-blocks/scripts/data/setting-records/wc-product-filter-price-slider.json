@@ -89,17 +89,17 @@
  ],
  "proofCache": [
   {
-   "fp": "b2bd16e8da78d96c",
+   "fp": "b28bc903fdfb7389",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "4c7605c4e59f8d27",
+   "fp": "d5d3e8fd8ec64495",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "cd8bf7a467ddaee7",
+   "fp": "a08287ef5848ea82",
    "v": "proved",
    "kind": "switched-on"
   }
@@ -201,7 +201,7 @@
    "includes/helpers-button-preset.php": "3a22089e296e6291",
    "includes/helpers-button-style.php": "207b97250d3a15e0",
    "includes/helpers-carousel-dots.php": "10e0544e3650bef8",
-   "includes/helpers-cart-panel-css.php": "927200ba4226d988",
+   "includes/helpers-cart-panel-css.php": "37f3f901ef0d9370",
    "includes/helpers-cart-panel-extras.php": "8c0c7425b3cddb68",
    "includes/helpers-cart-panel-items-css.php": "e8b68acb67e481c1",
    "includes/helpers-cart-panel.php": "4ee08b5df537b0b3",
@@ -375,7 +375,7 @@
    "includes/woocommerce/commerce-look/payment-coupon.php": "7c429a9be645b1d6",
    "includes/woocommerce/commerce-look/selectors.php": "9f7be848e3aa26b8",
    "includes/woocommerce/commerce-look/summary.php": "21be8bff7e9e5c2f",
-   "includes/woocommerce/commerce-look/table.php": "c3d851fe4429c3fa",
+   "includes/woocommerce/commerce-look/table.php": "961f1b4bbc498e2a",
    "includes/woocommerce/commerce-look/typography.php": "a06c15a07628e13a",
    "includes/woocommerce/commerce-look/writer.php": "dd291f7f38eefe8f",
    "includes/woocommerce/shop-settings/css.php": "6c146c8d6d110756",

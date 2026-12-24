@@ -1,9 +1,9 @@
 // Captures the DOM WooCommerce draws for a block SGS adds settings to (a host block, ../host_block.py), for the offline record check:
 //   node capture_host.cjs <site-url> <out-dir> <jobs.json>
-// jobs.json: [{ name, path, root, wait?, basket?: [{product, variation?: [{attribute, value}]}], width? }]. For each job a fresh browser context
+// jobs.json: [{ name, path, root, wait?, basket?: [{product, variation?: [{attribute, value}]}], line?, width? }]. For each job a fresh browser context
 // (a basket is the shopper's own, made through WooCommerce's add-to-cart link), the page is opened, `wait` (a selector) is
 // waited for, and the first `root` element's outer HTML is written to <out-dir>/<name>.html with scripts, comments and
-// per-session ids left out. The Cart and Checkout blocks are drawn by script, so only a browser gives their DOM.
+// per-session ids left out; a basket with one line gets a second copy of it (`line`, the selector of a line). The Cart and Checkout blocks are drawn by script, so only a browser gives their DOM.
 'use strict';
 const fs = require( 'fs' );
 const { chromium } = require( 'playwright' );
@@ -35,7 +35,7 @@ async function capture( browser, job ) {
 		if ( job.wait ) { await page.waitForSelector( job.wait, { state: 'attached', timeout: 20000 } ); }
 		await page.waitForLoadState( 'networkidle' ).catch( () => {} );
 		await page.waitForTimeout( 1500 );
-		const html = await page.evaluate( ( root ) => {
+		const html = await page.evaluate( ( [ root, line ] ) => {
 			const el = document.querySelector( root );
 			if ( ! el ) { return null; }
 			const copy = el.cloneNode( true );
@@ -57,8 +57,10 @@ async function capture( browser, job ) {
 				if ( ! n.getAttribute( 'class' ) ) { n.removeAttribute( 'class' ); }
 				[ ...n.attributes ].filter( ( a ) => /^data-sgs-/.test( a.name ) ).forEach( ( a ) => n.removeAttribute( a.name ) );
 			} );
+			const lines = line ? copy.querySelectorAll( line ) : [];
+			if ( 1 === lines.length ) { lines[ 0 ].after( lines[ 0 ].cloneNode( true ) ); }
 			return copy.outerHTML;
-		}, job.root );
+		}, [ job.root, job.line ] );
 		if ( ! html ) { throw new Error( `no element matches ${ job.root } on ${ job.path }` ); }
 		// the cart item keys, the payment gateway's publishable key, the scratch site's address and its name are the scratch site's own: a capture holds none of them
 		const scrubbed = html.replace( /\b[0-9a-f]{32}\b/g, '0'.repeat( 32 ) ).replace( /\bpk_(?:live|test)_[A-Za-z0-9]+/g, 'pk_test_placeholder' )

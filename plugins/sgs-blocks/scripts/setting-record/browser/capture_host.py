@@ -9,13 +9,14 @@ can be rendered by the offline runner, so the check draws a host block from a ca
 It writes the capture pages (`../fixtures/host/pages.json`: WooCommerce's own block markup with no SGS setting) into the
 scratch copy, makes a basket for the Cart and Checkout, opens each page in Chromium at 1440 px and saves the outer HTML of
 the block's root. A capture is refreshed after a WooCommerce upgrade; `capture_host.py --check` reads the committed captures and
-exits 1 unless each one still holds the root class and parts its fixture names. Only a scratch copy (`local-mediatest*`) is written.
+exits 1 unless each one still holds the root class it was read from, and a basket two lines. Only a scratch copy (`local-mediatest*`) is written.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -33,10 +34,11 @@ PAGES = SETREC / 'fixtures' / 'host' / 'pages.json'
 # Every capture: the page it is read from (a key of pages.json `pages`, or `/shop/`, which the `archive-product` template of
 # pages.json `templates` draws: the filter blocks take their items from the archive's own query, which a page cannot give them),
 # the selector of the block's root once drawn, what to wait for, and whether it needs a basket. The removable chips and the active
-# filter draw only while a filter is applied, so those pages carry the query a shopper's click would add.
+# filter draw only while a filter is applied, so those pages carry the query a shopper's click would add. `line` is the class of a
+# basket line: the capture holds two, since a setting such as the space between lines paints only where another line follows.
 JOBS = {
-    'woocommerce/cart': {'page': 'r257-host-cart', 'root': '.wp-block-woocommerce-cart', 'wait': '.wc-block-cart-items', 'basket': True},
-    'woocommerce/checkout': {'page': 'r257-host-checkout', 'root': '.wp-block-woocommerce-checkout', 'wait': '.wc-block-components-checkout-place-order-button', 'basket': True},
+    'woocommerce/cart': {'page': 'r257-host-cart', 'root': '.wp-block-woocommerce-cart', 'wait': '.wc-block-cart-items', 'basket': True, 'line': 'wc-block-cart-items__row'},
+    'woocommerce/checkout': {'page': 'r257-host-checkout', 'root': '.wp-block-woocommerce-checkout', 'wait': '.wc-block-components-checkout-place-order-button', 'basket': True, 'line': 'wc-block-components-order-summary-item'},
     'woocommerce/catalog-sorting': {'page': 'shop', 'root': '.wp-block-woocommerce-catalog-sorting', 'wait': '.wp-block-woocommerce-catalog-sorting select'},
     'woocommerce/product-results-count': {'page': 'shop', 'root': '.wp-block-woocommerce-product-results-count', 'wait': '.wp-block-woocommerce-product-results-count'},
     'woocommerce/product-filters': {'page': 'shop', 'root': '.wp-block-woocommerce-product-filters', 'wait': '.wp-block-woocommerce-product-filters'},
@@ -98,7 +100,7 @@ def main(argv=None) -> int:
         site.wp('eval-file', wsl_path(HERE / 'wp_product.php'))  # a plain simple product, hidden from the shop, for the basket
         bk = basket(site.url)
         jobs = [{'name': H.short_of(b), 'path': f"/{JOBS[b]['page']}/{JOBS[b].get('query', '')}", 'root': JOBS[b]['root'], 'wait': JOBS[b]['wait'],
-                 **({'basket': bk} if JOBS[b].get('basket') else {})} for b in wanted]
+                 **({'basket': bk, 'line': '.' + JOBS[b]['line']} if JOBS[b].get('basket') else {})} for b in wanted]
         jf = Path(tmp) / 'jobs.json'
         jf.write_text(json.dumps(jobs), encoding='utf-8')
         env = dict(os.environ)
@@ -108,16 +110,23 @@ def main(argv=None) -> int:
         return 0 if r.returncode == 0 and '"ok": false' not in r.stdout else 1
 
 
+def lines_in(file: Path, name: str) -> int:
+    """How many elements of a capture carry the class."""
+    return len(re.findall(rf'class="(?:[^"]*\s)?{re.escape(name)}(?:\s[^"]*)?"', file.read_text(encoding='utf-8')))
+
+
 def check(folder: Path) -> int:
-    """Every host block has a capture that holds the root class its fixture expects."""
+    """Every host block has a capture that holds the class of the root it was read from, and a basket's capture holds two lines."""
     bad = []
     for block in H.roster_hosts(H.PLUGIN):
         f = folder / f'{H.short_of(block)}.html'
         if not f.is_file():
             bad.append(f'{block}: no capture {f.name}')
-        elif H.root_class(block) not in f.read_text(encoding='utf-8'):
-            bad.append(f'{block}: {f.name} does not hold its root class {H.root_class(block)}')
-    print('\n'.join(bad) or f'{len(H.roster_hosts(H.PLUGIN))} captures hold their root classes')
+        elif not lines_in(f, JOBS[block]['root'].lstrip('.')):
+            bad.append(f"{block}: {f.name} does not hold its root class {JOBS[block]['root']}")
+        elif JOBS[block].get('line') and lines_in(f, JOBS[block]['line']) < 2:
+            bad.append(f"{block}: {f.name} holds fewer than two basket lines ({JOBS[block]['line']}), so the space between them cannot be proved")
+    print('\n'.join(bad) or f'{len(H.roster_hosts(H.PLUGIN))} captures hold their root classes and basket lines')
     return 1 if bad else 0
 
 

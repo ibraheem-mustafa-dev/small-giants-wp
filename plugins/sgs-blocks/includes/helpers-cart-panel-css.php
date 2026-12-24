@@ -121,6 +121,7 @@ function sgs_cart_panel_css( array $attributes, string $uid, bool $is_drawer ): 
 		'itemDetail'       => '.sgs-cart__item-details',
 		'itemPrice'        => '.sgs-cart__item-price',
 		'itemQty'          => '.sgs-cart__item-stepper',
+		'itemQtyStep'      => '.sgs-cart__item-stepper .sgs-cart__item-qty-step',
 		'itemAction'       => '.sgs-cart__item-action',
 		'subtotal'         => '.sgs-cart__panel-subtotal',
 		'freeDeliveryText' => '.sgs-cart__free-delivery-text',
@@ -145,7 +146,7 @@ function sgs_cart_panel_css( array $attributes, string $uid, bool $is_drawer ): 
 		}
 	}
 	// The stepper's number paints its own bold weight (style.css), so the stepper's weight is written onto the number too;
-	// on the stepper alone it reaches only the minus and plus buttons.
+	// on the stepper alone it reaches only the minus and plus buttons (which itemQtyStepFontWeight sets apart).
 	$qty_weight = sgs_font_weight_value( $attributes['itemQtyFontWeight'] ?? '' );
 	if ( '' !== $qty_weight ) {
 		$css[] = $p . ' .sgs-cart__item-stepper .sgs-cart__item-qty-input{font-weight:' . $qty_weight . ';}';

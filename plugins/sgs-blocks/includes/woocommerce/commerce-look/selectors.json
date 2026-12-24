@@ -37,6 +37,18 @@
 			],
 			"label": "Gap"
 		},
+		"stack_gap": {
+			"kind": "stack",
+			"css": "gap",
+			"role": "layout",
+			"attrs": [
+				[
+					"Gap",
+					"object"
+				]
+			],
+			"label": "Space between its parts"
+		},
 		"inner_gap": {
 			"kind": "length",
 			"css": "gap",
@@ -344,6 +356,10 @@
 				[
 					"stretch",
 					"Stretch"
+				],
+				[
+					"space-between",
+					"Spread (first and last at opposite ends)"
 				]
 			]
 		},
@@ -717,11 +733,24 @@
 				"text",
 				"colour",
 				"width",
-				"height",
-				"opacity"
+				"height"
 			],
 			"label": "Quantity plus and minus buttons"
+		},		"item_qty_button_usable": {
+			"cart": ".wc-block-components-quantity-selector .wc-block-components-quantity-selector__button:where(:not(:disabled))",
+			"wc_version": "11.2.1",
+			"state": "basket filled; any user; any width; a button that cannot be pressed (the minus at quantity 1) keeps WooCommerce's faded look",
+			"needs": {
+				"basket": "filled"
+			},
+			"prefix": "sgsItemQtyButton",
+			"element": "item-qty-button",
+			"columns": [
+				"opacity"
+			],
+			"label": "Quantity plus and minus buttons that can be pressed"
 		},
+
 		"item_stepper": {
 			"cart": ".wc-block-components-quantity-selector",
 			"wc_version": "11.2.1",
@@ -758,10 +787,52 @@
 				"basket": "filled"
 			},
 			"columns": [
-				"decoration",
-				"align_self"
+				"decoration"
 			],
 			"label": "Item price"
+		},
+		"item_price_cell": {
+			"cart": "table.wc-block-cart-items .wc-block-cart-items__row .wc-block-cart-item__total",
+			"checkout": ".wc-block-components-order-summary-item .wc-block-components-order-summary-item__total-price",
+			"wc_version": "11.2.1",
+			"state": "basket filled; any user; any width",
+			"needs": {
+				"basket": "filled"
+			},
+			"prefix": "sgsItemPrice",
+			"element": "item-price",
+			"columns": [
+				"align_self"
+			],
+			"label": "Item price: place in its row"
+		},
+		"items_column": {
+			"cart": ".wc-block-cart__main",
+			"wc_version": "11.2.1",
+			"state": "basket filled; any user; any width",
+			"needs": {
+				"basket": "filled"
+			},
+			"columns": [
+				"stack_gap"
+			],
+			"label": "Basket column (the items and what sits above and below them)"
+		},
+		"summary_column": {
+			"cart": ".wc-block-cart__sidebar",
+			"wc_version": "11.2.1",
+			"state": "basket filled; any user; any width",
+			"needs": {
+				"basket": "filled"
+			},
+			"columns": [
+				"stack_gap"
+			],
+			"stack": {
+				"flush": ".wc-block-cart__submit",
+				"hide": ".wc-block-cart__payment-options:empty"
+			},
+			"label": "Summary column (the totals, the checkout button and what follows)"
 		},
 		"summary": {
 			"cart": ".wc-block-cart__sidebar .wp-block-woocommerce-cart-order-summary-block",

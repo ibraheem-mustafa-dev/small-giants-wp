@@ -11407,6 +11407,54 @@
     },
     {
       "slug": "sgs/cart",
+      "attr": "itemQtyStepFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "item-qty-step"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "itemQtyStepFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "item-qty-step"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "itemQtyStepFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "item-qty-step"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "itemQtyStepLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "item-qty-step"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "itemQtyStepLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "item-qty-step"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "itemQtyStepTextTransform",
+      "fields": {
+        "css_property": "text-transform",
+        "css_element": "item-qty-step"
+      }
+    },
+    {
+      "slug": "sgs/cart",
       "attr": "itemQtyTextTransform",
       "fields": {
         "css_property": "text-transform",

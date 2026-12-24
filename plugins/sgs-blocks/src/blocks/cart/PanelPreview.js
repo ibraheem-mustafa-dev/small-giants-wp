@@ -113,6 +113,7 @@ function SampleItem( { attrs, s } ) {
 							>
 								<span
 									className="sgs-cart__item-qty-step sgs-cart__item-qty-step--minus"
+									style={ s.qtyStep }
 									aria-hidden="true"
 								>
 									&minus;
@@ -131,6 +132,7 @@ function SampleItem( { attrs, s } ) {
 								/>
 								<span
 									className="sgs-cart__item-qty-step sgs-cart__item-qty-step--plus"
+									style={ s.qtyStep }
 									aria-hidden="true"
 								>
 									+

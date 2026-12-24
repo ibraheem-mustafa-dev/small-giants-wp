@@ -217,6 +217,7 @@ export function panelElementStyles( attributes, tier, palette ) {
 			minWidth: tierLengthPreview( attributes.itemQtyNumberWidth, tier ),
 			fontWeight: attributes.itemQtyFontWeight || undefined,
 		},
+		qtyStep: typographyPreviewStyle( attributes, 'itemQtyStep', tier ),
 		emptyBody: {
 			...typographyPreviewStyle( attributes, 'emptyBody', tier ),
 			color: colour( attributes.emptyBodyColour ),

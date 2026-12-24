@@ -185,3 +185,20 @@ def test_the_build_gate_expects_a_record_for_each_host_under_its_wc_file_name(mo
     assert CH.fix_command('woocommerce/cart').endswith('--write plugins/sgs-blocks/scripts/data/setting-records/wc-cart.json')
     (rd / 'wc-cart.json').write_text(json.dumps({'block': 'woocommerce/cart', 'stamp': {}}), encoding='utf-8')
     assert CH.plan(PLUGIN, rd, tmp_path / 'fixtures.json', today=today)['problems'] == []
+
+
+def test_a_basket_capture_holds_two_lines_so_the_space_between_them_can_be_proved(tmp_path):
+    """The gap between basket lines paints nothing on a basket of one: `capture_host.check` refuses such a capture."""
+    sys.path.insert(0, str(HERE.parent / 'browser'))
+    import capture_host as CAP
+    folder = HERE.parent / 'fixtures' / 'host'
+    assert CAP.check(folder) == 0
+    for f in folder.glob('*.html'):
+        (tmp_path / f.name).write_bytes(f.read_bytes())
+    line = CAP.JOBS['woocommerce/cart']['line'].lstrip('.')
+    cart = tmp_path / 'wc-cart.html'
+    text = cart.read_text(encoding='utf-8')
+    second = text.index(line, text.index(line) + len(line))
+    cart.write_text(text[:second] + 'one-line-only' + text[second + len(line):].replace(line, 'one-line-only'), encoding='utf-8')
+    assert CAP.lines_in(cart, line) == 1
+    assert CAP.check(tmp_path) == 1
