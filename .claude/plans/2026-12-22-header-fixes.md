@@ -8,9 +8,9 @@ created: 2026-12-22
 
 ## Where it stands
 
-- **2026-12-24, 22:20.** All of Bean's 13 points are proved on the page (rebuild `d2`; Eye Care's footer `d2f`). Of the 27 entries, 24 are cured; the other three and the seven gaps on Mama's basket page are fixed and on main (`ba627d3c2` to `1bca6b367`), every test green, not yet seen on a page. Nothing is deployed.
-- **Running:** rebuild `d3` of the three headers and Mama's basket page (`A:/sgs-tmp/run-mm` port 8141, `run-ec` 8189, `run-in` 8179; logs `A:/sgs-tmp/full-runs/hdr-<copy>-d3.log`).
-- **Next step:** prove on those pages: the ticked gift box in the drawer, plus and minus at weight 400, Indus's About arrow white on `/about/`, and on the basket page the 16px and 12px gaps, the price at the top, the full delivery bar, the plus sign at full strength and no flash on the gift tick (probes `two2.mjs`, `mmcart3.mjs`, `bp9.mjs`, `r27.mjs` in `A:/sgs-tmp/hdr`); then the six open register items that touch a header, drawer or basket (MM-165 with MM-167, ALL-001 and ALL-002 in the drawers, MM-190, MM-212, EC-275), then "Proof owed on the rebuilt clones". What is still wrong goes to Bean as causes and fixes once, is fixed in one wave, and the full reclone follows.
+- **2026-12-24, 22:57.** Rebuild `d3` is done and proved: Indus's About arrow is white, plus and minus are weight 400, close and WhatsApp icons match on all three, Mama's Shop pill shows on shop and product pages, the 16px and 12px basket gaps, the price at the top, the full bar for a lone Taster Trio, the plus at full strength and no flash on the gift tick. Nothing is deployed.
+- **Uncommitted in `A:/sgs-tmp/wt-push-1219`:** the gift box's own class and the exact-address menu mark ("Found on the check of `d3`" below).
+- **Next step:** finish the list below, then MM-165 with MM-167, MM-190, MM-212, EC-275 and "Proof owed on the rebuilt clones"; anything new goes to Bean once as causes and fixes, is fixed in one wave, then the full reclone of all three sites (Bean, 24 December: only the header and basket groups now, the rest wait for the reclone).
 - **Approved (23 December):** causes in `A:/sgs-tmp/r8/list/new-causes.md`; Mama's phone checkout button stays pinned as the draft has it. **Needed from Bean:** nothing.
 
 The page-group method, decisions, traps and run copies are in `2026-11-25-land-fixes-and-editor-cleanup.md`.
@@ -22,6 +22,13 @@ The page-group method, decisions, traps and run copies are in `2026-11-25-land-f
 3. **Indus drawer, current page's row:** the small arrow turns yellow where the draft keeps it white. `caretColour` paints the arrow's box and the drawing in it, and `lib/fill-state-rest-hold.mjs::ownRestingSettings` accepted only a setting painting one kind of part, so the hold was refused. Fix written there (a part and the unnamed drawing inside it are one).
 
 Left as they are: Indus drawer logo 12px wider under 360px (one gap setting for the row); its rows slide their words in 0.25s, draft 0.35s (one speed per item). False rows in the Indus comparison, checked by picture: "missing line" under an opened row, focus shadows, movement read on another layer.
+
+## Found on the check of `d3` (24 December)
+
+1. **One gift box restyles another.** `sgs_gift_order_look_css` rooted every rule at `.sgs-gift-order`, on the assumption of one box per page, so the product or basket page's box and the drawer's take each other's look (drawer: 2px border, 22px corners, 16px bold count; basket page: pink dashes and 18px more space above). Fixed: `sgs_gift_order_scope_class` roots the rules at the instance; `check-id-scoped-emits.js` refuses a look rooted at a shared class and now reads the sub-folders of `includes/`. The build then failed one gate, `check-hardcoded-render-defaults` (CANNOT-RESOLVE on `.sgs-gift-order__count`: it cannot read the root's classes from the markup helper any more).
+2. **On `/product/zookies/?sub=1` two rows of the phone menu are current** (Zookies and Subscribe & save; the draft marks the second). Fixed: `current-page.js::mostExact`, used by both menus and `sgs/icon-list`.
+3. **Kept:** on a product that has its own row in the phone menu, that row is current (the draft marks Shop all): a link that names the page wins, as `current-page.js` states.
+4. **Basket page, still to trace** (probes `bask.mjs`, `brow.mjs` in `A:/sgs-tmp/hdr`): summary heading 8px lower (WooCommerce's padding 8/16/10); item name 3px lower and the plus/minus row 4px closer to the details line; "Keep shopping" 6px lower; on phones the photo sits at the top (draft centres it) and Remove sits beside the plus/minus (draft wraps it below); the "Free" delivery word is drawn at weight 900 (a `strong` inside a 700 value).
 
 ## Mama's basket page (24 December)
 
@@ -35,7 +42,7 @@ Probes `A:/sgs-tmp/hdr/two2.mjs`, `gap.mjs`, `cartrow.mjs`, `mmcart3.mjs`. Headi
 6. **The gift box's tick stands 4px left and its words 4px closer.** WooCommerce swaps the block's markup for the script-drawn gift box and hands it the block's classes, which it dropped, so none of the block's Custom CSS applied; the pay-later message did the same. Fixed in `src/commerce-blocks/gift/component.js` and `pay-later/component.js` (`className`).
 7. **The plus sign is paler than the draft** (WooCommerce fades it to 0.6). The strength setting had no proof because its word list was not published (3). Fixed with it; a table row `item_qty_button_usable` leaves the minus at quantity 1 faded.
 
-Written and unit-tested, uncommitted in `A:/sgs-tmp/wt-push-1219`; the setting records place and prove every one on the trial database `fw16.db`. Still to do: commit, reseed of `fw15.db`, plugin build, refill of `template-cart`, proof on the page. Other sites before their next deploy: a saved Custom CSS on a gift box or pay-later message now applies, and a saved price place or button strength now acts on the cell and on usable buttons only.
+All seven are proved on the rebuilt page. Other sites before their next deploy: a saved Custom CSS on a gift box or pay-later message now applies, and a saved price place or button strength now acts on the cell and on usable buttons only.
 
 ## Register and state of the builds
 
