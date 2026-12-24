@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { applyRunSettings, mergeSettings, runSettings } from '../lib/site-run-settings.mjs';
+import { applyRunSettings, mergeSettings, paintedAs, runSettings } from '../lib/site-run-settings.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '../../..' );
@@ -65,6 +65,24 @@ test( 'a value the browser computed leaves the draft\'s own alone, and a value e
 	assert.deepEqual( r.held.map( ( h ) => h.path ), [ 'settings.custom.focus.width' ] );
 	const bare = mergeSettings( { settings: {} }, [ { path: 'settings.custom.focus.width', value: '1px', browser: true } ] );
 	assert.equal( bare.snapshot.settings.custom.focus.width, '1px' );
+} );
+
+// Mama's pressed button: the snapshot's `0 0 0 var(--…--text)` was replaced by the same shadow with its colour spelled out.
+test( 'MUST FAIL: a shadow that paints as the held one keeps the held form, its palette and role references with it; another shadow is taken', () => {
+	const text = 'var(--wp--preset--color--text)';
+	const snapshot = { settings: { color: { palette: [ { slug: 'cocoa', color: '#3A2A22' } ] }, custom: { colourRoles: { text: 'cocoa' }, buttonPresets: { primary: { shadow: `4px 4px 0 ${ text }`, two: `1px 1px 0 ${ text }, 0 2px 4px #000`, odd: '1px 1px 0 var(--wp--preset--color--gone)' } } } } };
+	const put = ( key, value ) => {
+		const r = mergeSettings( snapshot, [ { path: `settings.custom.buttonPresets.primary.${ key }`, value } ] );
+		return [ r.changed.length, r.snapshot.settings.custom.buttonPresets.primary[ key ] ];
+	};
+	assert.deepEqual( put( 'shadow', 'rgb(58, 42, 34) 4px 4px 0px 0px' ), [ 0, `4px 4px 0 ${ text }` ] );
+	assert.deepEqual( put( 'two', 'rgb(58, 42, 34) 1px 1px 0px 0px, rgb(0, 0, 0) 0px 2px 4px 0px' )[ 0 ], 0, 'a list, shadow by shadow' );
+	for ( const other of [ 'rgb(58, 42, 34) 4px 5px 0px 0px', 'rgb(58, 42, 99) 4px 4px 0px 0px', 'rgb(58, 42, 34) 4px 4px 0px 0px inset', 'rgba(58, 42, 34, 0.5) 4px 4px 0px 0px', 'none' ] ) {
+		assert.deepEqual( put( 'shadow', other ), [ 1, other ] );
+	}
+	assert.equal( put( 'two', 'rgb(58, 42, 34) 1px 1px 0px 0px, rgb(0, 0, 0) 0px 2em 4px 0px' )[ 0 ], 1, 'a list with a shadow that cannot be read equals nothing' );
+	assert.equal( put( 'odd', 'rgb(0, 0, 0) 1px 1px 0px 0px' )[ 0 ], 1, 'a reference the snapshot does not hold equals nothing' );
+	assert.deepEqual( [ '2px', 'matrix(1, 0, 0, 1, 3, 3)', 'ease' ].map( ( v ) => paintedAs( v, snapshot ) ), [ null, null, null ] );
 } );
 
 test( 'MUST FAIL: the run\'s options, the toast\'s words among them, are promoted and written over the stored keys', () => {

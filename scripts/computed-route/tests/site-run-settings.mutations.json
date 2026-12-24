@@ -13,7 +13,7 @@
 	},
 	{
 		"file": "lib/site-run-settings.mjs",
-		"find": "const equal = JSON.stringify( current ) === JSON.stringify( value ) || ( null !== colour && colour === colourOf( current, snapshot ) );",
+		"find": "const equal = JSON.stringify( current ) === JSON.stringify( value ) || ( null !== paint && paint === paintedAs( current, snapshot ) );",
 		"replace": "const equal = JSON.stringify( current ) === JSON.stringify( value );",
 		"why": "a palette reference is replaced by the literal that paints the same colour"
 	},
@@ -40,5 +40,23 @@
 		"find": ".then( () => settingsStage() )",
 		"replace": "",
 		"why": "the run writes the files and never applies them"
+	},
+	{
+		"file": "lib/site-run-settings.mjs",
+		"find": "[ p.inset, p.x, p.y, p.blur, p.spread, hex( p.colour ) ]",
+		"replace": "[ p.x, p.y, p.blur, p.spread ]",
+		"why": "a shadow of another colour, or an inset one, counts as the held one"
+	},
+	{
+		"file": "lib/site-run-settings.mjs",
+		"find": "( colourOf( slug ) ? toHex( colourOf( slug ) ) : whole )",
+		"replace": "whole",
+		"why": "a palette or role reference is never read, so the held form is replaced by its colour"
+	},
+	{
+		"file": "lib/site-run-settings.mjs",
+		"find": "shadows.every( ( p ) => p && hex( p.colour ) )",
+		"replace": "shadows.some( ( p ) => p && hex( p.colour ) )",
+		"why": "a list with an unread shadow is compared by the ones read"
 	}
 ]

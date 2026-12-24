@@ -5,20 +5,22 @@
 //   - the patches are replayed in surface order into one (lib/fill-state-tokens.mjs::createPatch: a declared value beats one
 //     the browser computed), merged into `sites/<client>/theme-snapshot.json` and laid over the site's user global styles;
 //   - a value the browser computed never replaces one the snapshot already holds from the draft (its section says
-//     `source: "draft"`), and a value equal to the held one keeps the held form (a palette reference stays a reference);
+//     `source: "draft"`), and a colour or shadow equal to the held one keeps the held form (a palette reference stays a reference);
 //   - the option files are promoted into `sites/<client>/build/site-options.json` and each option that differs is written.
 // A protected site (every live and reference site) is refused before anything is written (lib/site-targets.mjs).
 import fs from 'node:fs';
 import path from 'node:path';
 import { createPatch } from './fill-state-tokens.mjs';
-import { parseColour, toHex } from './normalise.mjs';
+import { listItems } from './css-equivalence/values.mjs';
+import { shadowParts } from './motion-shadow.mjs';
+import { parseColour, slugColourOf, toHex } from './normalise.mjs';
 import { planSiteOptions, promoteSiteOptions, readSiteOptions, readStoredOptions } from './site-build-options.mjs';
 import { assertUnprotected } from './site-targets.mjs';
 
 export const SNAPSHOT_PATCH = 'theme-snapshot.patch.json';
 export const OPTION_FILE = 'site-options.json';
 
-const PRESET = /^var\(--wp--preset--color--([a-z0-9-]+)\)$/;
+const PRESET = /var\(\s*--wp--preset--color--([a-z0-9-]+)\s*\)/g;
 const isObject = ( v ) => !! v && 'object' === typeof v && ! Array.isArray( v );
 const readJson = ( file ) => JSON.parse( fs.readFileSync( file, 'utf8' ) );
 const at = ( tree, keys ) => keys.reduce( ( node, k ) => ( isObject( node ) ? node[ k ] : undefined ), tree );
@@ -46,11 +48,19 @@ export function runSettings( folders ) {
 	return { entries: patch.entries, conflicts: patch.conflicts, options };
 }
 
-// The colour a token value paints, as hex, through the snapshot's palette; null for a value that is no colour.
-function colourOf( value, snapshot ) {
-	const slug = PRESET.exec( String( value ) )?.[ 1 ];
-	const colour = parseColour( slug ? snapshot.settings?.color?.palette?.find( ( p ) => p.slug === slug )?.color ?? '' : value );
-	return colour ? toHex( colour ) : null;
+// What a colour or shadow token paints, in one form: a colour as hex, a shadow as each one's inset, lengths and hex colour. A palette or
+// colour-role reference is its colour in the snapshot. Null for any other value, and for a reference the snapshot does not hold.
+export function paintedAs( value, snapshot ) {
+	const { color, custom } = snapshot.settings || {};
+	const held = { roles: custom?.colourRoles, palette: ( color?.palette || [] ).map( ( t ) => ( { slug: t.slug, colour: parseColour( t.color ) } ) ) };
+	const colourOf = ( slug ) => slugColourOf( held, slug );
+	const text = String( value ).replace( PRESET, ( whole, slug ) => ( colourOf( slug ) ? toHex( colourOf( slug ) ) : whole ) ).trim();
+	const hex = ( c ) => ( parseColour( c ) ? toHex( parseColour( c ) ) : null );
+	if ( hex( text ) ) {
+		return hex( text );
+	}
+	const shadows = listItems( text ).map( shadowParts );
+	return shadows.length && shadows.every( ( p ) => p && hex( p.colour ) ) ? JSON.stringify( shadows.map( ( p ) => [ p.inset, p.x, p.y, p.blur, p.spread, hex( p.colour ) ] ) ) : null;
 }
 
 const fromDraft = ( snapshot, keys ) => keys.some( ( k, i ) => 'draft' === at( snapshot, keys.slice( 0, i ) )?.source );
@@ -72,8 +82,8 @@ export function mergeSettings( snapshot, entries ) {
 	for ( const { path: name, value, browser } of entries ) {
 		const keys = name.split( '.' );
 		const current = at( snapshot, keys );
-		const colour = undefined === current ? null : colourOf( value, snapshot );
-		const equal = JSON.stringify( current ) === JSON.stringify( value ) || ( null !== colour && colour === colourOf( current, snapshot ) );
+		const paint = undefined === current ? null : paintedAs( value, snapshot );
+		const equal = JSON.stringify( current ) === JSON.stringify( value ) || ( null !== paint && paint === paintedAs( current, snapshot ) );
 		if ( ! equal && browser && undefined !== current && fromDraft( snapshot, keys ) ) {
 			held.push( { path: name, kept: current, dropped: value } );
 		} else if ( ! equal ) {
