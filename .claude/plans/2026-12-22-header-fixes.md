@@ -8,8 +8,8 @@ created: 2026-12-22
 
 ## Where it stands
 
-- **2026-12-24, 10:30.** Every fix below is joined and pushed, and all three sites are recloned on their practice copies from `547fe6876` or just before it (`A:/sgs-tmp/run-mm` port 8141, `run-ec` 8189, `run-in` 8179). Headers, mega menus, drawers and empty baskets match the drafts by eye at 375, 768 and 1440 (pairs in `A:/sgs-tmp/hdr/c1`, taken by `A:/sgs-tmp/hdr/shots.mjs`). Nothing is deployed.
-- **Next step:** the header comparison (`sweep-matrix.mjs --group header --check`) has read all of Mama's (334 cells, 22 differences, `A:/sgs-tmp/full-runs/sweep-mm-c1/MATRIX.md`); run it for Indus and Eye Care, find each cause ("Left on the recloned pages" below), put causes and fixes to Bean with a new register, then build.
+- **2026-12-24, 10:05.** Every fix below is joined and pushed, and all three sites are recloned on their practice copies from `547fe6876` or just before it (`A:/sgs-tmp/run-mm` port 8141, `run-ec` 8189, `run-in` 8179). Headers, mega menus, drawers and empty baskets match the drafts by eye at 375, 768 and 1440 (pairs in `A:/sgs-tmp/hdr/c1`, taken by `A:/sgs-tmp/hdr/shots.mjs`). Nothing is deployed.
+- **Next step:** the header comparison (`sweep-matrix.mjs --group header --check`) has read all of Mama's (334 cells, 22 differences, `A:/sgs-tmp/full-runs/sweep-mm-c1/MATRIX.md`); Eye Care's and Indus's are running (`sweep-ec-c1`, `sweep-in-c1`); find each cause ("Left on the recloned pages" below), put causes and fixes to Bean with a new register, then build.
 - **Approved (23 December):** causes in `A:/sgs-tmp/r8/list/new-causes.md`; Mama's phone checkout button stays pinned as the draft has it. **Needed from Bean:** nothing yet.
 
 The page-group method, decisions, traps and run copies are in `2026-11-25-land-fixes-and-editor-cleanup.md`.
@@ -39,15 +39,19 @@ Bean (23 December): the 27 entries measured on 22 December are the register for 
 
 **Also agreed (23 December):** once these builds are joined, cut the live specs (Spec 48 first) and `dev-setup.md` to rules and unbuilt work.
 
-## Left on the recloned pages (24 December, being traced, no fix built)
+## Left on the recloned pages (24 December, no fix built)
 
-- **Mama's basket button moves 4px on hover where the draft moves 2px.** The movement is written twice: as the block's own hover movement (`sgsMotion` root) and as Custom CSS on `.sgs-cart__trigger:hover`. Which Fill or Solve step wrote the second is not traced.
-- **Mama's "Add a Taster Trio" button does not change on hover.** The draft turns it dark with cream text; `sgs/cart` has `emptyCtaBgHover` and `emptyCtaColourHover`, and neither was written.
-- **Mama's menu links change their hover background at once, not over 0.2s.** `sgs/nav-bar-menu` paints it on the link's `::before`, but only the link has a transition.
-- **Close crosses (Mama's, Eye Care) sit about 2px higher and draw 1px larger** than the draft's "×" character.
-- **Indus: with a menu open, the draft dims and blurs the floating WhatsApp button; the clone leaves it sharp** above the dimming layer.
-- Mama's smaller rows not traced: "Remove" 3.5px higher, the drawer's social tiles lose their shadow on focus, a tile photo 48px tall instead of 84 on an inner page, two drawer entrances the check calls missing.
-- For the home group, not new: Mama's promise strip under the banner has no side or top spacing (same settings as the 22 December clone); Eye Care's banner has no dark overlay.
+Causes proved in the records and on the page; each fix is a proposal, not tried on four cases, and goes to Bean before it is built.
+
+- **Mama's basket button moves 4px on hover, the draft 2px.** The draft's button is both the `sgs/cart` block itself and its part `trigger` (`Root>SiteHeader@7#0/49#0`). `lib/fill-motion.mjs` writes the move on the block (`sgsMotion` root); `lib/part-hover-motion.mjs::partHoverMotionWrites` returns early because the header holds two cart blocks, and would not look at root anyway, so `lib/fill-part-css.mjs` writes the move again on `.sgs-cart__trigger:hover`. Shadows already have the "same element, read once" rule (`part-held`); movement does not. Fix: a part whose draft element is the node's own counts the node's own motion hover as held (`lib/part-look-hover-css.mjs::heldHover`).
+- **Mama's "Add a Taster Trio" button (empty basket) does not change on hover; Eye Care's empty-bag button likewise.** `lib/part-look-run.mjs::readPartsFresh` reads the emptied basket in a pass of its own that never calls `readHover`; the filled pass does. Fix: call it there too.
+- **Menu bar links' hover ground changes at once.** The ground is painted on `.sgs-nav-bar-menu__box::before` (`includes/nav-menu-css.php`), and only the box and link carry the transition (`src/blocks/nav-bar-menu/style.css`, and the drawer menu's). Fix: the same `--sgs-nav-item-motion` transition on that `::before`, in both menus.
+- **Drawer photo 48px tall, not 84, on every shop, product, category and basket page (Mama's; any site with a fixed-height media block).** `.woocommerce img { height: auto }` (`assets/css/wc-classic-kept.css`, copied from WooCommerce) outranks the media block's one-class rule. Fix: the kept rule at no weight, `:where(.woocommerce, .woocommerce-page) img`.
+- **The current page's name is bold (600) in Mama's drawer and Eye Care's bar and drawer; the drafts keep 400, and Eye Care's finished site saves 400.** The menus' default is `itemFontWeightCurrent: "600"`. Fill holds a block's own state look back (`lib/fill-state.mjs::holdDefaults`), but calibration records only the hover and focus properties (`lib/calibrate-instances.mjs::STATE_LOOK_PROPS`, no font weight), and the hold for `current` runs only where the draft marks a current item. The group comparison did not report it (its current-page visit was `/shop/`). Fix: record every property a block's state settings paint, and hold the current look of menu links whether or not the draft marks one.
+- **Smaller, not traced:** close crosses 12x12 against 11x10 (the draft types a "×", the clone draws an icon); "Remove" 3.5px higher in the filled basket; focus `box-shadow` on the drawer's social tiles; a `span` fill with the drawer open; stars 1 to 2px off at 320 and 336. Entrances of "Gifts →" and "Contact →" do run on the clone (420ms, staggered): the comparison's label match is at fault.
+- **Indus, by eye:** an open mega menu blurs the floating WhatsApp button in the draft and not on the clone; "Follow us" about 1px higher in the drawer.
+- **Home group, not new:** Mama's promise strip has no side or top spacing; Eye Care's banner has no dark overlay at 1440.
+- Probes: `A:/sgs-tmp/hdr/p1.mjs` to `p6.mjs`, `rules2.mjs`; comparison runner `A:/sgs-tmp/tmp/sweep.sh <ec|in|mm> <client> <port> <label>`.
 
 ## Causes and fixes that bind
 
