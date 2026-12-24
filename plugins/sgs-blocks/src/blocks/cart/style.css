@@ -979,9 +979,11 @@
 	opacity: 1;
 }
 
-/* itemRemovePlacement "inline-end": the text Remove link sits at the right of the quantity's own line. */
+/* itemRemovePlacement "inline-end": the text Remove link sits at the right of the quantity's own line, at its foot; the
+   line itself stays centred. */
 :where(.sgs-cart__panel) .sgs-cart__item-row .sgs-cart__item-remove--text {
 	margin-left: auto;
+	align-self: flex-end;
 }
 
 /* A line's variation and item data (add-ons, a flow's answers), one per row. */
