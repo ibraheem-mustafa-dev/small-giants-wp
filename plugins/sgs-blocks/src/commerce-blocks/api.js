@@ -10,10 +10,13 @@
  * @package
  */
 import apiFetch from '@wordpress/api-fetch';
-import { dispatch } from '@wordpress/data';
+import {
+	CART_STORE,
+	refreshCartStore,
+} from '../shared/cart-live/refresh-store';
 
 export const GIFT_PATH = '/sgs/v1/cart/gift';
-export const CART_STORE = 'wc/store/cart';
+export { CART_STORE };
 
 let flagged = false;
 
@@ -48,16 +51,11 @@ export function saveGift( value ) {
 }
 
 /**
- * Ask WooCommerce's cart store to read the cart again, so the shipping name
- * pre-fill and the gift data reach the checkout fields.
+ * Have WooCommerce's cart store take the cart as it is now, so the shipping name pre-fill and the gift data reach the
+ * checkout fields. Read with this script's own request, which carries the gift flag.
+ *
+ * @return {Promise<boolean>} False where the page has no cart store.
  */
 export function refreshCart() {
-	try {
-		const actions = dispatch( CART_STORE );
-		if ( actions && actions.invalidateResolutionForStoreSelector ) {
-			actions.invalidateResolutionForStoreSelector( 'getCartData' );
-		}
-	} catch ( error ) {
-		// The store is WooCommerce's; a failed refresh only delays the pre-fill.
-	}
+	return refreshCartStore( () => apiFetch( { path: '/wc/store/v1/cart' } ) );
 }

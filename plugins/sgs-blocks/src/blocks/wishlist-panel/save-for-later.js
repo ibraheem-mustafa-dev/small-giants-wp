@@ -14,6 +14,7 @@
  *
  * @package
  */
+import { refreshCartStore } from '../../shared/cart-live/refresh-store';
 import { addWishlistId } from '../../shared/wishlist-store';
 import { fetchCart, removeCartItemByKey } from './api';
 import { findCartItemForRow, wishlistProductIdForCartItem } from './match-row';
@@ -24,24 +25,12 @@ const REMOVE_LINK_SELECTOR = '.wc-block-cart-item__remove-link';
 const BUTTON_CLASS = 'sgs-save-for-later';
 
 /**
- * Tell the Cart block's own data store to re-fetch, so it reflects the
- * removed line without a full page reload. Falls back to reloading the
- * block's own rendered markup via a fresh Store API cart fetch + row removal
- * when `wp.data` (the `wc/store/cart` store) is unavailable.
+ * Have the Cart block show the basket without the removed line; a page without its data store is loaded again.
  */
-function invalidateCartStore() {
-	const dataStore = window?.wp?.data;
-	if ( dataStore && 'function' === typeof dataStore.dispatch ) {
-		try {
-			dataStore
-				.dispatch( 'wc/store/cart' )
-				?.invalidateResolutionForStore?.();
-			return;
-		} catch {
-			// Fall through to the reload below.
-		}
+async function showBasketNow() {
+	if ( ! ( await refreshCartStore() ) ) {
+		window.location.reload();
 	}
-	window.location.reload();
 }
 
 /**
@@ -67,7 +56,7 @@ function insertButton( row, removeEl, productId, cartKey ) {
 		try {
 			await addWishlistId( productId );
 			await removeCartItemByKey( cartKey );
-			invalidateCartStore();
+			await showBasketNow();
 		} catch {
 			button.disabled = false;
 		}

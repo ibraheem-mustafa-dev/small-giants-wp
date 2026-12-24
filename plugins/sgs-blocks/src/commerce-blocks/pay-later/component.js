@@ -23,10 +23,11 @@ function publishableKey() {
 
 /**
  * @param {Object} props
- * @param {string} props.config JSON string of the block's settings (server markup).
+ * @param {string} props.className The classes of the server markup this replaces (the block's Custom CSS scope among them).
+ * @param {string} props.config    JSON string of the block's settings (server markup).
  * @return {JSX.Element|null} Message.
  */
-export default function PayLaterMessage( { config } ) {
+export default function PayLaterMessage( { className = '', config } ) {
 	let settings = {};
 	try {
 		settings = JSON.parse( config || '{}' );
@@ -68,5 +69,11 @@ export default function PayLaterMessage( { config } ) {
 		handle.current?.update( detail );
 	}, [ detail.amount, detail.currency, detail.country ] ); // eslint-disable-line react-hooks/exhaustive-deps -- detail is read whole, keyed by its three fields.
 
-	return <div ref={ box } className="sgs-pay-later__mount" hidden />;
+	return (
+		<div
+			ref={ box }
+			className={ `sgs-pay-later__mount ${ className }`.trim() }
+			hidden
+		/>
+	);
 }

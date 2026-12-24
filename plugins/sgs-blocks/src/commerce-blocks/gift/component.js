@@ -40,12 +40,18 @@ function readSettings( settings, config ) {
 
 /**
  * @param {Object} props
+ * @param {string} props.className      The classes of the server markup this replaces (the block's Custom CSS scope among them).
  * @param {string} props.config         JSON string of the block's attributes (server markup).
  * @param {Object} props.settings       Block attributes when drawn by the editor preview.
  * @param {string} props.forcePlacement Placement chosen by the editor preview.
  * @return {JSX.Element} Gift order.
  */
-export default function GiftOrder( { config, settings, forcePlacement } ) {
+export default function GiftOrder( {
+	className = '',
+	config,
+	settings,
+	forcePlacement,
+} ) {
 	const copy = readSettings( settings, config );
 	const preview = !! settings;
 	const idBase = useId();
@@ -94,7 +100,7 @@ export default function GiftOrder( { config, settings, forcePlacement } ) {
 		return (
 			<div
 				ref={ root }
-				className={ 'sgs-gift-order sgs-gift-order--' + placement }
+				className={ `sgs-gift-order sgs-gift-order--${ placement } ${ className }`.trim() }
 			>
 				<label
 					className="sgs-gift-order__switch"
@@ -129,7 +135,7 @@ export default function GiftOrder( { config, settings, forcePlacement } ) {
 	return (
 		<fieldset
 			ref={ root }
-			className="sgs-gift-order sgs-gift-order--checkout wc-block-components-checkout-step"
+			className={ `sgs-gift-order sgs-gift-order--checkout wc-block-components-checkout-step ${ className }`.trim() }
 		>
 			<legend className="sgs-gift-order__title wc-block-components-title wc-block-components-checkout-step__title">
 				{ copy.stepTitle }

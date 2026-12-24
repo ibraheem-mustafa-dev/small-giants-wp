@@ -10,20 +10,18 @@
 import { onCartChange, storeRequest } from '../../shared/cart-live';
 import { addViaProxy } from '../../shared/cart-live/add-via-proxy';
 import { basketHasProduct } from '../../shared/cart-live/has-product';
+import { refreshCartStore } from '../../shared/cart-live/refresh-store';
 
 const QUIET = 'sgs-basket-offer__status--quiet';
 
 /**
- * Have the page read the basket again. With the Cart block's store that is the store's own reading (no add event, so the
+ * Have the page read the basket again. With the Cart block's store the fresh basket goes to it (no add event, so the
  * header's basket panel does not open over the basket page); elsewhere the add event tells every reader.
  */
-function readBasketAgain() {
-	const store = window.wp?.data?.dispatch?.( 'wc/store/cart' );
-	if ( store?.invalidateResolutionForStoreSelector ) {
-		store.invalidateResolutionForStoreSelector( 'getCartData' );
-		return;
+async function readBasketAgain() {
+	if ( ! ( await refreshCartStore() ) ) {
+		document.dispatchEvent( new CustomEvent( 'wc-blocks_added_to_cart' ) );
 	}
-	document.dispatchEvent( new CustomEvent( 'wc-blocks_added_to_cart' ) );
 }
 
 /**

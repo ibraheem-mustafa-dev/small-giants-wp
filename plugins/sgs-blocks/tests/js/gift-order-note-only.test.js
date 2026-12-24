@@ -72,4 +72,12 @@ describe( 'basket gift switch fields', () => {
 		expect( visibleLabels( host ) ).toEqual( [] );
 		done();
 	} );
+
+	test.each( [ [ 'basket', '.sgs-gift-order--basket' ], [ 'checkout', '.sgs-gift-order--checkout' ] ] )( 'MUST FAIL without the className: the %s keeps the classes WooCommerce hands over, so the block\'s Custom CSS lands', ( placement, root ) => {
+		const host = document.createElement( 'div' );
+		const mounted = createRoot( host );
+		act( () => mounted.render( React.createElement( GiftOrder, { config: JSON.stringify( BASE ), forcePlacement: placement, className: 'sgs-c-1a2b wp-block-sgs-gift-order' } ) ) );
+		expect( [ ...host.querySelector( root ).classList ] ).toEqual( expect.arrayContaining( [ 'sgs-gift-order', 'sgs-c-1a2b', 'wp-block-sgs-gift-order' ] ) );
+		act( () => mounted.unmount() );
+	} );
 } );

@@ -89,3 +89,9 @@ it( 'stays hidden with no Stripe key', async () => {
 	expect( elements.create ).not.toHaveBeenCalled();
 	expect( host.querySelector( '.sgs-pay-later__mount' ).hidden ).toBe( true );
 } );
+
+it( 'MUST FAIL without the className: keeps the classes WooCommerce hands over, so the block\'s own style and Custom CSS land', async () => {
+	setup();
+	const { host } = await render( { config: '{}', className: 'sgs-pay-later sgs-c-1a2b' } );
+	expect( [ ...host.querySelector( '.sgs-pay-later__mount' ).classList ] ).toEqual( [ 'sgs-pay-later__mount', 'sgs-pay-later', 'sgs-c-1a2b' ] );
+} );
