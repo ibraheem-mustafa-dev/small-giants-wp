@@ -48,6 +48,12 @@
    "reason": "Settings checked: navWidth (the account navigation's width) only; no setting sizes this element, so 44px is SGS's own default."
   },
   {
+   "block": "basket-offer",
+   "selector": ":where(.sgs-basket-offer) .sgs-basket-offer__add",
+   "property": "min-height",
+   "reason": "Settings checked: upsellImageSize (the picture's box); none sizes the button (upsellButtonPadding pads it), so 44px is SGS's own default."
+  },
+  {
    "block": "before-after",
    "selector": ".wp-block-sgs-before-after__handle",
    "property": "height",

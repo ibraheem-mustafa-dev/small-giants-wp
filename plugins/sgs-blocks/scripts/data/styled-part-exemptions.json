@@ -255,6 +255,12 @@
       "reason": "The item box is what the item settings paint (element `item`: itemPadding, itemMinHeight, itemBg, itemBorderWidth and the rest), and the sub-menu toggle inside it draws the caret, which submenuCaretSize, submenuCaretColour and submenuCaretGap set."
     },
     {
+      "id": "nav-drawer-menu-item-link",
+      "block": "nav-drawer-menu",
+      "part": "^link$",
+      "reason": "The item's label link. Every link also wears `__box` or sits beside its row's toggle, and the item settings (element `item`: itemColour, itemPadding, itemMinHeight, the item typography) paint it through those rules (includes/nav-menu-css.php, $link_sel and $box_sel). The stylesheet's own padding and colour are the look with no setting saved."
+    },
+    {
       "id": "account-wc-wrapper",
       "block": "account",
       "part": "^wc$",

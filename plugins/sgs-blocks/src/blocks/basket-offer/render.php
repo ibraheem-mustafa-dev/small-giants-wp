@@ -147,22 +147,15 @@ $image_border = sgs_border_element_decls(
 $scoped       = array_merge( $scoped, sgs_cart_border_rules( $image_border, $image_sel ) );
 
 // The two lines of words and the button: colour and type.
-foreach (
-	array(
-		'upsellTitle'  => array( '__title', 'upsellTitleColour' ),
-		'upsellText'   => array( '__body', 'upsellTextColour' ),
-		'upsellButton' => array( '__add', '' ),
-	) as $prefix => list( $part, $colour_attr )
-) {
-	$part_sel = $root_sel . ' .sgs-basket-offer' . $part;
-	if ( '' !== $colour_attr ) {
-		$scoped[] = sgs_text_states_css( $part_sel, $attributes, array( 'base' => $colour_attr ) );
-	}
-	$scoped[] = sgs_typography_css_rule( $attributes, $prefix, $part_sel, '', false, false, sgs_object_attr_keys( $block ) );
-}
+$object_keys = sgs_object_attr_keys( $block );
+$add_sel     = $root_sel . ' .sgs-basket-offer__add';
+$scoped[]    = sgs_text_states_css( $root_sel . ' .sgs-basket-offer__title', $attributes, array( 'base' => 'upsellTitleColour' ) );
+$scoped[]    = sgs_typography_css_rule( $attributes, 'upsellTitle', $root_sel . ' .sgs-basket-offer__title', '', false, false, $object_keys );
+$scoped[]    = sgs_text_states_css( $root_sel . ' .sgs-basket-offer__body', $attributes, array( 'base' => 'upsellTextColour' ) );
+$scoped[]    = sgs_typography_css_rule( $attributes, 'upsellText', $root_sel . ' .sgs-basket-offer__body', '', false, false, $object_keys );
+$scoped[]    = sgs_typography_css_rule( $attributes, 'upsellButton', $add_sel, '', false, false, $object_keys );
 
 // Button: fill, text, border, shadow and padding.
-$add_sel       = $root_sel . ' .sgs-basket-offer__add';
 $scoped[]      = sgs_fill_states_css(
 	$add_sel,
 	$attributes,

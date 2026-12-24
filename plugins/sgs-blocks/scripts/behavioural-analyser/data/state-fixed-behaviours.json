@@ -78,38 +78,63 @@
   },
   {
    "file": "plugins/sgs-blocks/assets/css/extensions.css",
-   "selector": ".wp-block-button__link:hover",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
-  },
-  {
-   "file": "plugins/sgs-blocks/assets/css/extensions.css",
-   "selector": ".wp-block-button__link:hover .sgs-icon",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
-  },
-  {
-   "file": "plugins/sgs-blocks/assets/css/extensions.css",
-   "selector": ".wp-block-button__link:hover i",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
-  },
-  {
-   "file": "plugins/sgs-blocks/assets/css/extensions.css",
-   "selector": ".wp-block-button__link:hover svg",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
-  },
-  {
-   "file": "plugins/sgs-blocks/assets/css/extensions.css",
-   "selector": ".wp-block-button__link:hover::before",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
-  },
-  {
-   "file": "plugins/sgs-blocks/assets/css/extensions.css",
    "selector": ".wp-block-navigation-item__content:hover::after",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
    "file": "plugins/sgs-blocks/assets/css/extensions.css",
+   "selector": ":where(.wp-block-button) .wp-block-button__link:where(:not(.wc-block-components-button)).sgs-pressed",
+   "reason": "the label turns the background colour so it reads on the wipe above; part of the same core-button default"
+  },
+  {
+   "file": "plugins/sgs-blocks/assets/css/extensions.css",
+   "selector": ":where(.wp-block-button) .wp-block-button__link:where(:not(.wc-block-components-button)).sgs-pressed .sgs-icon",
+   "reason": "the icon slides 4px with the wipe; part of the same core-button default"
+  },
+  {
+   "file": "plugins/sgs-blocks/assets/css/extensions.css",
+   "selector": ":where(.wp-block-button) .wp-block-button__link:where(:not(.wc-block-components-button)).sgs-pressed i",
+   "reason": "the icon slides 4px with the wipe; part of the same core-button default"
+  },
+  {
+   "file": "plugins/sgs-blocks/assets/css/extensions.css",
+   "selector": ":where(.wp-block-button) .wp-block-button__link:where(:not(.wc-block-components-button)).sgs-pressed svg",
+   "reason": "the icon slides 4px with the wipe; part of the same core-button default"
+  },
+  {
+   "file": "plugins/sgs-blocks/assets/css/extensions.css",
+   "selector": ":where(.wp-block-button) .wp-block-button__link:where(:not(.wc-block-components-button)).sgs-pressed::before",
+   "reason": "the wipe WordPress's built-in button plays on hover, and on press for touch: a theme-wide default that belongs to the core button; sgs/button carries the settings"
+  },
+  {
+   "file": "plugins/sgs-blocks/assets/css/extensions.css",
    "selector": ":where(:root:not(.sgs-touch-input)) .entry-content li a:not(.wp-block-button__link):not([class*=\"sgs-\"]):not(:where(nav *)):hover::after",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/assets/css/extensions.css",
+   "selector": ":where(:root:not(.sgs-touch-input)) :where(.wp-block-button) .wp-block-button__link:where(:not(.wc-block-components-button)):hover",
+   "reason": "the label turns the background colour so it reads on the wipe above; part of the same core-button default"
+  },
+  {
+   "file": "plugins/sgs-blocks/assets/css/extensions.css",
+   "selector": ":where(:root:not(.sgs-touch-input)) :where(.wp-block-button) .wp-block-button__link:where(:not(.wc-block-components-button)):hover .sgs-icon",
+   "reason": "the icon slides 4px with the wipe; part of the same core-button default"
+  },
+  {
+   "file": "plugins/sgs-blocks/assets/css/extensions.css",
+   "selector": ":where(:root:not(.sgs-touch-input)) :where(.wp-block-button) .wp-block-button__link:where(:not(.wc-block-components-button)):hover i",
+   "reason": "the icon slides 4px with the wipe; part of the same core-button default"
+  },
+  {
+   "file": "plugins/sgs-blocks/assets/css/extensions.css",
+   "selector": ":where(:root:not(.sgs-touch-input)) :where(.wp-block-button) .wp-block-button__link:where(:not(.wc-block-components-button)):hover svg",
+   "reason": "the icon slides 4px with the wipe; part of the same core-button default"
+  },
+  {
+   "file": "plugins/sgs-blocks/assets/css/extensions.css",
+   "selector": ":where(:root:not(.sgs-touch-input)) :where(.wp-block-button) .wp-block-button__link:where(:not(.wc-block-components-button)):hover::before",
+   "reason": "the wipe WordPress's built-in button plays on hover, and on press for touch: a theme-wide default that belongs to the core button; sgs/button carries the settings"
   },
   {
    "file": "plugins/sgs-blocks/assets/css/extensions.css",
@@ -377,6 +402,11 @@
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
+   "file": "plugins/sgs-blocks/includes/nav-menu-solid-css.php",
+   "selector": "span:where([aria-hidden=\"true\"]:has(svg))",
+   "reason": "not a visitor state: `:has(svg)` picks a decorative icon, which takes --sgs-nm-solid, the solid stand-in for the item's own text gradient setting"
+  },
+  {
    "file": "plugins/sgs-blocks/includes/pack-pricing-product-fields.php",
    "selector": "input[name=\"_sgs_pack_k\"]:checked",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
@@ -535,6 +565,16 @@
    "file": "plugins/sgs-blocks/src/blocks/audio/style.css",
    "selector": ".sgs-audio__toggle:hover",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/basket-offer/style.css",
+   "selector": ".sgs-basket-offer[hidden]",
+   "reason": "the card leaves layout while the basket is empty or already holds the offered product; the hidden attribute is set by the server and view.js, not a look"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/basket-offer/style.css",
+   "selector": ":where(.sgs-basket-offer) .sgs-basket-offer__add:disabled",
+   "reason": "the button dims while its add request is being answered, as the basket drawer's offer button does; view.js sets and clears it"
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/before-after/style.css",
@@ -1638,16 +1678,6 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/mega-panel/style.css",
-   "selector": ".wp-block-sgs-mega-panel[ data-mega-style='cards' ] .sgs-mega-group:focus-within::after",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/mega-panel/style.css",
-   "selector": ".wp-block-sgs-mega-panel[ data-mega-style='cards' ] .sgs-mega-group:hover::after",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
-  },
-  {
-   "file": "plugins/sgs-blocks/src/blocks/mega-panel/style.css",
    "selector": ".editor-styles-wrapper .wp-block-sgs-mega-panel[ data-mega-style='columns' ] .sgs-icon-list__item:has(:focus-visible):where(:not(.sgs-focus-rests, .sgs-focus-rests *))",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
@@ -1664,6 +1694,16 @@
   {
    "file": "plugins/sgs-blocks/src/blocks/mega-panel/style.css",
    "selector": ".editor-styles-wrapper .wp-block-sgs-mega-panel[ data-mega-style='minimal' ] .sgs-icon-list__item:hover",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/mega-panel/style.css",
+   "selector": ".wp-block-sgs-mega-panel[ data-mega-style='cards' ] .sgs-mega-group:focus-within::after",
+   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/mega-panel/style.css",
+   "selector": ".wp-block-sgs-mega-panel[ data-mega-style='cards' ] .sgs-mega-group:hover::after",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {
@@ -1938,6 +1978,11 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/post-grid/style.css",
+   "selector": ".sgs-post-grid__load-more-wrap[hidden]",
+   "reason": "a filtered set of one page hides its pagination, and a later filter shows it again; view-pagination.js sets the hidden attribute, which is behaviour and not a look"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/post-grid/style.css",
    "selector": ".sgs-post-grid__load-more:disabled",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
@@ -1973,6 +2018,11 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/post-grid/style.css",
+   "selector": ".sgs-post-grid__pagination[hidden]",
+   "reason": "a filtered set of one page hides its pagination, and a later filter shows it again; view-pagination.js sets the hidden attribute, which is behaviour and not a look"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/post-grid/style.css",
    "selector": ".sgs-post-grid__pause:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-rests *))",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
@@ -1990,6 +2040,11 @@
    "file": "plugins/sgs-blocks/src/blocks/post-grid/style.css",
    "selector": ".sgs-post-grid__readmore:hover",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/post-grid/style.css",
+   "selector": ".sgs-post-grid__sentinel[hidden]",
+   "reason": "a filtered set of one page hides its pagination, and a later filter shows it again; view-pagination.js sets the hidden attribute, which is behaviour and not a look"
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/post-grid/style.css",
@@ -2518,13 +2573,18 @@
   },
   {
    "file": "theme/sgs-theme/assets/css/core-blocks-critical.css",
-   "selector": ".wp-block-button__link:active",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+   "selector": ":where(.wp-block-button) .wp-block-button__link:where(:not(.wc-block-components-button)).sgs-pressed",
+   "reason": "the core button's press scale from the theme; under reduced motion it stays put"
   },
   {
    "file": "theme/sgs-theme/assets/css/core-blocks-critical.css",
-   "selector": ".wp-block-button__link:hover",
-   "reason": "fixed paint, no setting (baseline 2026-10-20)"
+   "selector": ":where(.wp-block-button) .wp-block-button__link:where(:not(.wc-block-components-button)):active",
+   "reason": "the core button's press scale from the theme"
+  },
+  {
+   "file": "theme/sgs-theme/assets/css/core-blocks-critical.css",
+   "selector": ":where(:root:not(.sgs-touch-input)) :where(.wp-block-button) .wp-block-button__link:where(:not(.wc-block-components-button)):hover",
+   "reason": "the core button's lift and soft shadow: the lift reads the primary preset's hover-lift token, the shadow is the theme's own; reduced motion removes the lift"
   },
   {
    "file": "theme/sgs-theme/assets/css/core-blocks-critical.css",
@@ -3103,6 +3163,11 @@
   },
   {
    "file": "theme/sgs-theme/assets/css/woocommerce.css",
+   "selector": ".wc-block-components-checkout-place-order-button.wc-block-components-button:active",
+   "reason": "the primary button preset's press token (active-transform), shared by WooCommerce's action buttons; reduced motion removes it"
+  },
+  {
+   "file": "theme/sgs-theme/assets/css/woocommerce.css",
    "selector": ".wc-block-components-checkout-place-order-button.wc-block-components-button:hover",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
@@ -3123,6 +3188,11 @@
   },
   {
    "file": "theme/sgs-theme/assets/css/woocommerce.css",
+   "selector": ".wc-block-components-totals-coupon__button.wc-block-components-button:active",
+   "reason": "the primary button preset's press token (active-transform), shared by WooCommerce's action buttons; reduced motion removes it"
+  },
+  {
+   "file": "theme/sgs-theme/assets/css/woocommerce.css",
    "selector": ".wc-block-components-totals-coupon__button.wc-block-components-button:hover",
    "reason": "the primary button preset's hover tokens, shared with the place-order button's hover in the same rule"
   },
@@ -3138,6 +3208,11 @@
   },
   {
    "file": "theme/sgs-theme/assets/css/woocommerce.css",
+   "selector": ".wc-block-mini-cart__footer-checkout.wc-block-components-button:active",
+   "reason": "the primary button preset's press token (active-transform), shared by WooCommerce's action buttons; reduced motion removes it"
+  },
+  {
+   "file": "theme/sgs-theme/assets/css/woocommerce.css",
    "selector": ".wc-block-mini-cart__footer-checkout.wc-block-components-button:hover",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
@@ -3150,6 +3225,11 @@
    "file": "theme/sgs-theme/assets/css/woocommerce.css",
    "selector": ".wp-block-woocommerce-checkout-actions-block .wp-element-button:hover",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "theme/sgs-theme/assets/css/woocommerce.css",
+   "selector": ".wp-block-woocommerce-proceed-to-checkout-block .wc-block-components-button:active",
+   "reason": "the primary button preset's press token (active-transform), shared by WooCommerce's action buttons; reduced motion removes it"
   },
   {
    "file": "theme/sgs-theme/assets/css/woocommerce.css",

@@ -48,85 +48,6 @@ const TEXT_TARGETS = [
 ].map( ( [ prefix, label ] ) => ( { key: prefix, prefix, label, ...TYPE } ) );
 
 /**
- * A length per device.
- *
- * @param {Object}   props
- * @param {string}   props.attr        Attribute name (a tier object of CSS lengths).
- * @param {string}   props.label       Control label.
- * @param {string}   props.placeholder The stylesheet's own value.
- * @param {Object}   props.attributes  Block attributes.
- * @param {Function} props.set         Attribute setter.
- * @return {JSX.Element} Control.
- */
-function TierLength( { attr, label, placeholder, attributes, set } ) {
-	return (
-		<ResponsiveOverride
-			label={ label }
-			value={ attributes[ attr ] }
-			onChange={ ( obj ) => set( { [ attr ]: obj } ) }
-		>
-			{ ( { ownValue, effectiveValue, inherited, setOwnValue } ) => (
-				<SgsLengthControl
-					presets={ false }
-					label={ label }
-					hideLabelFromVision
-					value={ ownValue || '' }
-					placeholder={ inherited ? effectiveValue : placeholder }
-					onChange={ ( val ) => setOwnValue( val || '' ) }
-				/>
-			) }
-		</ResponsiveOverride>
-	);
-}
-
-/**
- * The border of one part.
- *
- * @param {Object}   props
- * @param {string}   props.prefix      Attribute prefix: `''` for the card.
- * @param {Object}   props.attributes  Block attributes.
- * @param {Function} props.set         Attribute setter.
- * @param {string}   props.radiusLabel Label of the corner control.
- * @return {JSX.Element} Control.
- */
-function PartBorder( { prefix, attributes, set, radiusLabel } ) {
-	const name = ( tail ) =>
-		prefix ? prefix + tail : tail[ 0 ].toLowerCase() + tail.slice( 1 );
-	const names = {
-		colour: name( 'BorderColour' ),
-		hover: name( 'BorderColourHover' ),
-		...( prefix
-			? {}
-			: {
-					gradient: 'borderColourGradient',
-					hoverGradient: 'borderColourHoverGradient',
-			  } ),
-	};
-	const width = name( 'BorderWidth' );
-	const style = name( 'BorderStyle' );
-	const radius = prefix ? prefix + 'Radius' : 'borderRadius';
-	return (
-		<SgsBorderControl
-			widthValues={ borderWidthBox( attributes[ width ] ) }
-			onWidthChange={ ( next ) => set( { [ width ]: next } ) }
-			styleValue={ attributes[ style ] }
-			onStyleChange={ ( val ) => set( { [ style ]: val } ) }
-			styleOptions={ ALL_BORDER_STYLES }
-			colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
-			colourLinked
-			colourStates={ borderColourStates( {
-				attributes,
-				setAttributes: set,
-				names,
-			} ) }
-			radiusLabel={ radiusLabel }
-			radiusValues={ borderRadiusTiers( attributes[ radius ] ) }
-			onRadiusChange={ borderRadiusWriter( attributes, set, radius ) }
-		/>
-	);
-}
-
-/**
  * @param {Object}   props               Block props.
  * @param {Object}   props.attributes    Block attributes.
  * @param {Function} props.setAttributes Attribute setter.
@@ -136,7 +57,6 @@ export default function Edit( { attributes, setAttributes } ) {
 	const blockProps = useBlockProps( {
 		className: 'sgs-basket-offer-editor',
 	} );
-	const shared = { attributes, set: setAttributes };
 	const words = ( attr, label, help ) => (
 		<TextControl
 			label={ label }
@@ -149,6 +69,12 @@ export default function Edit( { attributes, setAttributes } ) {
 	);
 	const row = ( make, key, label, attrs ) =>
 		make( { key, label, attrs, attributes, setAttributes } );
+
+	// A border the card's own flat fill hides is warned about; a gradient fill paints over the flat one, so it is not compared.
+	const basketOfferContrastAgainst =
+		attributes.backgroundColour && ! attributes.backgroundColourGradient
+			? attributes.backgroundColour
+			: '';
 
 	const colourRows = [
 		row( fillRow, 'background', __( 'Card background', 'sgs-blocks' ), {
@@ -235,22 +161,70 @@ export default function Edit( { attributes, setAttributes } ) {
 					attributes={ attributes }
 					setAttributes={ setAttributes }
 				>
-					<TierLength
-						{ ...shared }
-						attr="gap"
+					<ResponsiveOverride
 						label={ __( 'Space between the parts', 'sgs-blocks' ) }
-						placeholder="12px"
-					/>
+						value={ attributes.gap }
+						onChange={ ( obj ) => setAttributes( { gap: obj } ) }
+					>
+						{ ( {
+							ownValue,
+							effectiveValue,
+							inherited,
+							setOwnValue,
+						} ) => (
+							<SgsLengthControl
+								presets={ false }
+								label={ __(
+									'Space between the parts',
+									'sgs-blocks'
+								) }
+								hideLabelFromVision
+								value={ ownValue || '' }
+								placeholder={
+									inherited ? effectiveValue : '12px'
+								}
+								onChange={ ( val ) => setOwnValue( val || '' ) }
+							/>
+						) }
+					</ResponsiveOverride>
 				</ResponsiveBoxControls>
 
 				<PanelBody
 					title={ __( 'Card border and shadow', 'sgs-blocks' ) }
 					initialOpen={ false }
 				>
-					<PartBorder
-						{ ...shared }
-						prefix=""
+					<SgsBorderControl
+						widthValues={ borderWidthBox( attributes.borderWidth ) }
+						onWidthChange={ ( next ) =>
+							setAttributes( { borderWidth: next } )
+						}
+						styleValue={ attributes.borderStyle }
+						onStyleChange={ ( val ) =>
+							setAttributes( { borderStyle: val } )
+						}
+						styleOptions={ ALL_BORDER_STYLES }
+						colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
+						colourLinked
+						colourStates={ borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'borderColour',
+								hover: 'borderColourHover',
+								gradient: 'borderColourGradient',
+								hoverGradient: 'borderColourHoverGradient',
+							},
+						} ) }
+						contrastAgainst={ basketOfferContrastAgainst }
 						radiusLabel={ __( 'Card corners', 'sgs-blocks' ) }
+						radiusValues={ borderRadiusTiers(
+							attributes.borderRadius
+						) }
+						onRadiusChange={ borderRadiusWriter(
+							attributes,
+							setAttributes,
+							'borderRadius'
+						) }
 					/>
 					<ShadowControl
 						label={ __( 'Card shadow', 'sgs-blocks' ) }
@@ -265,18 +239,69 @@ export default function Edit( { attributes, setAttributes } ) {
 						title={ __( 'Picture', 'sgs-blocks' ) }
 						initialOpen={ false }
 					>
-						<TierLength
-							{ ...shared }
-							attr="upsellImageSize"
+						<ResponsiveOverride
 							label={ __( 'Picture size', 'sgs-blocks' ) }
-							placeholder="56px"
-						/>
-						<PartBorder
-							{ ...shared }
-							prefix="upsellImage"
+							value={ attributes.upsellImageSize }
+							onChange={ ( obj ) =>
+								setAttributes( { upsellImageSize: obj } )
+							}
+						>
+							{ ( {
+								ownValue,
+								effectiveValue,
+								inherited,
+								setOwnValue,
+							} ) => (
+								<SgsLengthControl
+									presets={ false }
+									label={ __( 'Picture size', 'sgs-blocks' ) }
+									hideLabelFromVision
+									value={ ownValue || '' }
+									placeholder={
+										inherited ? effectiveValue : '56px'
+									}
+									onChange={ ( val ) =>
+										setOwnValue( val || '' )
+									}
+								/>
+							) }
+						</ResponsiveOverride>
+						<SgsBorderControl
+							widthValues={ borderWidthBox(
+								attributes.upsellImageBorderWidth
+							) }
+							onWidthChange={ ( next ) =>
+								setAttributes( {
+									upsellImageBorderWidth: next,
+								} )
+							}
+							styleValue={ attributes.upsellImageBorderStyle }
+							onStyleChange={ ( val ) =>
+								setAttributes( { upsellImageBorderStyle: val } )
+							}
+							styleOptions={ ALL_BORDER_STYLES }
+							colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
+							colourLinked
+							colourStates={ borderColourStates( {
+								attributes,
+								setAttributes,
+								names: {
+									colour: 'upsellImageBorderColour',
+									hover: 'upsellImageBorderColourHover',
+								},
+							} ) }
+							contrastAgainst={ basketOfferContrastAgainst }
 							radiusLabel={ __(
 								'Picture corners',
 								'sgs-blocks'
+							) }
+							radiusValues={ borderRadiusTiers(
+								attributes.upsellImageRadius
+							) }
+							onRadiusChange={ borderRadiusWriter(
+								attributes,
+								setAttributes,
+								'upsellImageRadius'
 							) }
 						/>
 					</PanelBody>
@@ -286,10 +311,38 @@ export default function Edit( { attributes, setAttributes } ) {
 					title={ __( 'Button', 'sgs-blocks' ) }
 					initialOpen={ false }
 				>
-					<PartBorder
-						{ ...shared }
-						prefix="upsellButton"
+					<SgsBorderControl
+						widthValues={ borderWidthBox(
+							attributes.upsellButtonBorderWidth
+						) }
+						onWidthChange={ ( next ) =>
+							setAttributes( { upsellButtonBorderWidth: next } )
+						}
+						styleValue={ attributes.upsellButtonBorderStyle }
+						onStyleChange={ ( val ) =>
+							setAttributes( { upsellButtonBorderStyle: val } )
+						}
+						styleOptions={ ALL_BORDER_STYLES }
+						colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
+						colourLinked
+						colourStates={ borderColourStates( {
+							attributes,
+							setAttributes,
+							names: {
+								colour: 'upsellButtonBorderColour',
+								hover: 'upsellButtonBorderColourHover',
+							},
+						} ) }
+						contrastAgainst={ attributes.upsellButtonBg || '' }
 						radiusLabel={ __( 'Button corners', 'sgs-blocks' ) }
+						radiusValues={ borderRadiusTiers(
+							attributes.upsellButtonRadius
+						) }
+						onRadiusChange={ borderRadiusWriter(
+							attributes,
+							setAttributes,
+							'upsellButtonRadius'
+						) }
 					/>
 					<ResponsiveOverride
 						label={ __( 'Button padding', 'sgs-blocks' ) }

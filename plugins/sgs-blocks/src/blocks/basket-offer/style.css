@@ -46,7 +46,7 @@
 	justify-content: center;
 	min-height: 44px;
 	padding: 0 16px;
-	border: 1.5px solid currentcolor;
+	border: 0 solid currentcolor;
 	border-radius: 999px;
 	background: transparent;
 	color: inherit;

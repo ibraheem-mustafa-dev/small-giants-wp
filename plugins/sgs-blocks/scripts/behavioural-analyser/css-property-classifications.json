@@ -4709,7 +4709,7 @@
       "fields": {
         "css_property": "background-color",
         "role": "color",
-        "css_element": "button"
+        "css_element": "add"
       }
     },
     {
@@ -4718,7 +4718,7 @@
       "fields": {
         "css_property": "background-color",
         "role": "color",
-        "css_element": "button",
+        "css_element": "add",
         "css_state": "hover"
       }
     },
@@ -4727,7 +4727,7 @@
       "attr": "upsellButtonBorderStyle",
       "fields": {
         "css_property": "border-style",
-        "css_element": "button"
+        "css_element": "add"
       }
     },
     {
@@ -4736,7 +4736,7 @@
       "fields": {
         "css_property": "color",
         "role": "color",
-        "css_element": "button"
+        "css_element": "add"
       }
     },
     {
@@ -4745,8 +4745,48 @@
       "fields": {
         "css_property": "color",
         "role": "color",
-        "css_element": "button",
+        "css_element": "add",
         "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellButtonFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "add"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellButtonFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "add"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellButtonFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "add"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellButtonLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "add"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellButtonLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "add"
       }
     },
     {
@@ -4754,7 +4794,7 @@
       "attr": "upsellButtonPadding",
       "fields": {
         "css_property": "padding",
-        "css_element": "button"
+        "css_element": "add"
       }
     },
     {
@@ -4762,7 +4802,15 @@
       "attr": "upsellButtonShadow",
       "fields": {
         "css_property": "box-shadow",
-        "css_element": "button"
+        "css_element": "add"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellButtonTextTransform",
+      "fields": {
+        "css_property": "text-transform",
+        "css_element": "add"
       }
     },
     {
@@ -4779,6 +4827,120 @@
       "fields": {
         "css_property": "height,width",
         "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTextColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "body"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTextFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "body"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTextFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "body"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTextFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "body"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTextLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "body"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTextLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "body"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTextTextTransform",
+      "fields": {
+        "css_property": "text-transform",
+        "css_element": "body"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTitleColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "title"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTitleFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "title"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTitleFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "title"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTitleFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "title"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTitleLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "title"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTitleLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "title"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTitleTextTransform",
+      "fields": {
+        "css_property": "text-transform",
+        "css_element": "title"
       }
     },
     {
@@ -44348,7 +44510,7 @@
       "fields": {
         "css_property": "border-color",
         "role": "color",
-        "css_element": "button"
+        "css_element": "add"
       }
     },
     {
@@ -44357,7 +44519,7 @@
       "fields": {
         "css_property": "border-color",
         "role": "color",
-        "css_element": "button",
+        "css_element": "add",
         "css_state": "hover"
       }
     },
@@ -44366,39 +44528,7 @@
       "attr": "upsellButtonBorderWidth",
       "fields": {
         "css_property": "border-width",
-        "css_element": "button"
-      }
-    },
-    {
-      "slug": "sgs/basket-offer",
-      "attr": "upsellButtonFontFamily",
-      "fields": {
-        "css_property": "font-family",
-        "css_element": "button"
-      }
-    },
-    {
-      "slug": "sgs/basket-offer",
-      "attr": "upsellButtonFontWeight",
-      "fields": {
-        "css_property": "font-weight",
-        "css_element": "button"
-      }
-    },
-    {
-      "slug": "sgs/basket-offer",
-      "attr": "upsellButtonLetterSpacing",
-      "fields": {
-        "css_property": "letter-spacing",
-        "css_element": "button"
-      }
-    },
-    {
-      "slug": "sgs/basket-offer",
-      "attr": "upsellButtonLineHeight",
-      "fields": {
-        "css_property": "line-height",
-        "css_element": "button"
+        "css_element": "add"
       }
     },
     {
@@ -44406,7 +44536,7 @@
       "attr": "upsellButtonRadius",
       "fields": {
         "css_property": "border-radius",
-        "css_element": "button"
+        "css_element": "add"
       }
     },
     {
@@ -44414,15 +44544,7 @@
       "attr": "upsellButtonShadowColour",
       "fields": {
         "css_property": "box-shadow-color",
-        "css_element": "button"
-      }
-    },
-    {
-      "slug": "sgs/basket-offer",
-      "attr": "upsellButtonTextTransform",
-      "fields": {
-        "css_property": "text-transform",
-        "css_element": "button"
+        "css_element": "add"
       }
     },
     {
@@ -44458,104 +44580,6 @@
       "fields": {
         "css_property": "border-radius",
         "css_element": "image"
-      }
-    },
-    {
-      "slug": "sgs/basket-offer",
-      "attr": "upsellTextColour",
-      "fields": {
-        "css_property": "color",
-        "role": "color",
-        "css_element": "text"
-      }
-    },
-    {
-      "slug": "sgs/basket-offer",
-      "attr": "upsellTextFontFamily",
-      "fields": {
-        "css_property": "font-family",
-        "css_element": "text"
-      }
-    },
-    {
-      "slug": "sgs/basket-offer",
-      "attr": "upsellTextFontWeight",
-      "fields": {
-        "css_property": "font-weight",
-        "css_element": "text"
-      }
-    },
-    {
-      "slug": "sgs/basket-offer",
-      "attr": "upsellTextLetterSpacing",
-      "fields": {
-        "css_property": "letter-spacing",
-        "css_element": "text"
-      }
-    },
-    {
-      "slug": "sgs/basket-offer",
-      "attr": "upsellTextLineHeight",
-      "fields": {
-        "css_property": "line-height",
-        "css_element": "text"
-      }
-    },
-    {
-      "slug": "sgs/basket-offer",
-      "attr": "upsellTextTextTransform",
-      "fields": {
-        "css_property": "text-transform",
-        "css_element": "text"
-      }
-    },
-    {
-      "slug": "sgs/basket-offer",
-      "attr": "upsellTitleColour",
-      "fields": {
-        "css_property": "color",
-        "role": "color",
-        "css_element": "title"
-      }
-    },
-    {
-      "slug": "sgs/basket-offer",
-      "attr": "upsellTitleFontFamily",
-      "fields": {
-        "css_property": "font-family",
-        "css_element": "title"
-      }
-    },
-    {
-      "slug": "sgs/basket-offer",
-      "attr": "upsellTitleFontWeight",
-      "fields": {
-        "css_property": "font-weight",
-        "css_element": "title"
-      }
-    },
-    {
-      "slug": "sgs/basket-offer",
-      "attr": "upsellTitleLetterSpacing",
-      "fields": {
-        "css_property": "letter-spacing",
-        "css_element": "title"
-      }
-    },
-    {
-      "slug": "sgs/basket-offer",
-      "attr": "upsellTitleLineHeight",
-      "fields": {
-        "css_property": "line-height",
-        "css_element": "title"
-      }
-    },
-    {
-      "slug": "sgs/basket-offer",
-      "attr": "upsellTitleTextTransform",
-      "fields": {
-        "css_property": "text-transform",
-        "css_element": "title"
       }
     },
     {

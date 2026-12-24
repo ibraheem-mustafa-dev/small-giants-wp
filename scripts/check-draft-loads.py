@@ -76,6 +76,7 @@ REVIEWED: Dict[str, Tuple[int, str]] = {
     S + "lib/winning-rule.mjs": (1, "the live page"),
     S + "lib/gate-probes.mjs": (1, "the live origin"),
     S + "lib/leftovers-paint.mjs": (1, "a built page"),
+    S + "lib/solve-drawing.mjs": (1, "the local clone's own page, refused without its x-sgs-drawing header"),
     S + "lib/site-check-nav.mjs": (1, "a built page"),
     S + "site-check.mjs": (9, "built pages"),
     S + "apply-options.mjs": (1, "the site being written"),

@@ -154,6 +154,10 @@ ALLOW_RUNTIME = {
     'scripts/computed-route/lib/calibrate-markers.mjs':
         ("the route looks `<attr>Unit` up in the block's own schema and reads it only when the schema declares it",
          ('schema[ `${ attr }Unit` ]', 'schema[ `${ row.attr_name }Unit` ]')),
+    'scripts/computed-route/lib/setting-holds.mjs':
+        ("the route reads what a saved node holds: `<setting>Unit` is there only where the block declares it (a typography unit), "
+         "and a node without one compares its value as written",
+         ('attributes?.[ `${ r.setting }Unit` ]',)),
     'scripts/computed-route/lib/resolve.mjs':
         ("the route looks `<attr>Unit` up in the block's own schema and reads it only when the schema declares it; "
          "for a line height it also asks the framework DB for the extension's `<attr>Unit` row, a typography unit "

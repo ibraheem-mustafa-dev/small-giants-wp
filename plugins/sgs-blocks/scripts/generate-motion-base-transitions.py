@@ -297,7 +297,7 @@ def self_test():
     )
     assert own_pseudo["pill"][0]["selector"] == "&::after", own_pseudo
     assert painters["item"][0]["entries"] == ["color 1s"], "the element keeps its stylesheet list"
-    assert any(r["selector"].endswith("__link") for r in build_painters()["sgs/nav-drawer-menu"]["item"]), "a nav item's link paints the item's hover"
+    assert any(r["selector"].endswith("__box") for r in build_painters()["sgs/nav-drawer-menu"]["item"]), "a nav item's box paints the item's hover"
     built = build()
     assert built.get("sgs/button", {}).get("root"), "sgs/button root must carry entries"
     print("generate-motion-base-transitions: self-test OK")

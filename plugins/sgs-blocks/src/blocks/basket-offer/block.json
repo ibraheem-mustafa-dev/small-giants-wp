@@ -120,6 +120,7 @@
 					"prefix": "upsellTitle",
 					"attrMap": {
 						"css:font-family": "upsellTitleFontFamily",
+						"css:font-size": "upsellTitleFontSize",
 						"css:font-weight": "upsellTitleFontWeight",
 						"css:line-height": "upsellTitleLineHeight",
 						"css:letter-spacing": "upsellTitleLetterSpacing",
@@ -130,7 +131,7 @@
 						"upsellTitle"
 					]
 				},
-				"text": {
+				"body": {
 					"selector": ".sgs-basket-offer__body",
 					"motion": false,
 					"label": "Offer text line",
@@ -141,6 +142,7 @@
 					"prefix": "upsellText",
 					"attrMap": {
 						"css:font-family": "upsellTextFontFamily",
+						"css:font-size": "upsellTextFontSize",
 						"css:font-weight": "upsellTextFontWeight",
 						"css:line-height": "upsellTextLineHeight",
 						"css:letter-spacing": "upsellTextLetterSpacing",
@@ -151,7 +153,7 @@
 						"upsellText"
 					]
 				},
-				"button": {
+				"add": {
 					"selector": ".sgs-basket-offer__add",
 					"motion": false,
 					"label": "Offer button",
@@ -164,6 +166,7 @@
 					"prefix": "upsellButton",
 					"attrMap": {
 						"css:font-family": "upsellButtonFontFamily",
+						"css:font-size": "upsellButtonFontSize",
 						"css:font-weight": "upsellButtonFontWeight",
 						"css:line-height": "upsellButtonLineHeight",
 						"css:letter-spacing": "upsellButtonLetterSpacing",
@@ -368,8 +371,13 @@
 		},
 		"upsellButtonBorderWidth": {
 			"type": "object",
-			"default": {},
-			"description": "Upsell button border width (box object). Empty keeps the stylesheet border."
+			"default": {
+				"top": "1.5px",
+				"right": "1.5px",
+				"bottom": "1.5px",
+				"left": "1.5px"
+			},
+			"description": "Offer button border width as a box or a tier object of boxes. Default 1.5px on every side; 0 prints no outline."
 		},
 		"upsellButtonBorderStyle": {
 			"type": [
