@@ -4645,6 +4645,143 @@
       }
     },
     {
+      "slug": "sgs/basket-offer",
+      "attr": "backgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "backgroundColourGradient",
+      "fields": {
+        "css_property": "background-image",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "borderStyle",
+      "fields": {
+        "css_property": "border-style",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "boxShadow",
+      "fields": {
+        "css_property": "box-shadow",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "gap",
+      "fields": {
+        "css_property": "gap",
+        "css_layer": "GRID",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "margin",
+      "fields": {
+        "css_property": "margin",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "padding",
+      "fields": {
+        "css_property": "padding",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellButtonBg",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "button"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellButtonBgHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "button",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellButtonBorderStyle",
+      "fields": {
+        "css_property": "border-style",
+        "css_element": "button"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellButtonColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "button"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellButtonColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "button",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellButtonPadding",
+      "fields": {
+        "css_property": "padding",
+        "css_element": "button"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellButtonShadow",
+      "fields": {
+        "css_property": "box-shadow",
+        "css_element": "button"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellImageBorderStyle",
+      "fields": {
+        "css_property": "border-style",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellImageSize",
+      "fields": {
+        "css_property": "height,width",
+        "css_element": "image"
+      }
+    },
+    {
       "slug": "sgs/before-after",
       "attr": "borderStyle",
       "fields": {
@@ -5045,7 +5182,7 @@
       "attr": "nameFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "caption"
+        "css_element": "name"
       }
     },
     {
@@ -5061,7 +5198,7 @@
       "attr": "nameFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "caption"
+        "css_element": "name"
       }
     },
     {
@@ -9647,7 +9784,7 @@
       "attr": "noImageLabelFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "noImageLabel"
+        "css_element": "no-image-label"
       }
     },
     {
@@ -9679,7 +9816,7 @@
       "attr": "noImageLabelLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "noImageLabel"
+        "css_element": "no-image-label"
       }
     },
     {
@@ -10047,6 +10184,14 @@
     },
     {
       "slug": "sgs/cart",
+      "attr": "badgeRight",
+      "fields": {
+        "css_property": "right",
+        "css_element": "badge"
+      }
+    },
+    {
+      "slug": "sgs/cart",
       "attr": "badgeSize",
       "fields": {
         "css_property": "height,width",
@@ -10077,6 +10222,14 @@
       "attr": "badgeTextTransform",
       "fields": {
         "css_property": "text-transform",
+        "css_element": "badge"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "badgeTop",
+      "fields": {
+        "css_property": "top",
         "css_element": "badge"
       }
     },
@@ -10123,7 +10276,7 @@
       "attr": "checkoutFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "checkout"
+        "css_element": "panel-checkout"
       }
     },
     {
@@ -10155,7 +10308,7 @@
       "attr": "checkoutLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "checkout"
+        "css_element": "panel-checkout"
       }
     },
     {
@@ -10196,7 +10349,7 @@
       "attr": "emptyBodyFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "emptyBody"
+        "css_element": "panel-empty-body"
       }
     },
     {
@@ -10212,7 +10365,7 @@
       "attr": "emptyBodyFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "emptyBody"
+        "css_element": "panel-empty-body"
       }
     },
     {
@@ -10220,7 +10373,7 @@
       "attr": "emptyBodyLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "emptyBody"
+        "css_element": "panel-empty-body"
       }
     },
     {
@@ -10236,7 +10389,7 @@
       "attr": "emptyBodyTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "emptyBody"
+        "css_element": "panel-empty-body"
       }
     },
     {
@@ -10262,7 +10415,7 @@
       "attr": "emptyCtaFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "emptyCta"
+        "css_element": "panel-empty-cta"
       }
     },
     {
@@ -10294,7 +10447,7 @@
       "attr": "emptyCtaLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "emptyCta"
+        "css_element": "panel-empty-cta"
       }
     },
     {
@@ -10319,7 +10472,7 @@
       "attr": "emptyLinkFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "emptyLink"
+        "css_element": "panel-empty-link"
       }
     },
     {
@@ -10343,7 +10496,7 @@
       "attr": "emptyLinkLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "emptyLink"
+        "css_element": "panel-empty-link"
       }
     },
     {
@@ -10351,7 +10504,7 @@
       "attr": "emptyLinkLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "emptyLink"
+        "css_element": "panel-empty-link"
       }
     },
     {
@@ -10359,7 +10512,7 @@
       "attr": "emptyLinkTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "emptyLink"
+        "css_element": "panel-empty-link"
       }
     },
     {
@@ -10400,7 +10553,7 @@
       "attr": "emptyMessageLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "emptyMessage"
+        "css_element": "panel-empty-message"
       }
     },
     {
@@ -10408,7 +10561,7 @@
       "attr": "emptyMessageLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "emptyMessage"
+        "css_element": "panel-empty-message"
       }
     },
     {
@@ -10416,7 +10569,7 @@
       "attr": "emptyMessageTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "emptyMessage"
+        "css_element": "panel-empty-message"
       }
     },
     {
@@ -10474,7 +10627,7 @@
       "attr": "freeDeliveryTextFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "freeDeliveryText"
+        "css_element": "free-delivery-text"
       }
     },
     {
@@ -10498,7 +10651,7 @@
       "attr": "freeDeliveryTextLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "freeDeliveryText"
+        "css_element": "free-delivery-text"
       }
     },
     {
@@ -10514,7 +10667,7 @@
       "attr": "freeDeliveryTextTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "freeDeliveryText"
+        "css_element": "free-delivery-text"
       }
     },
     {
@@ -10565,7 +10718,7 @@
       "attr": "giftHelpFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "giftHelp"
+        "css_element": "panel-gift-help"
       }
     },
     {
@@ -10581,7 +10734,7 @@
       "attr": "giftHelpFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "giftHelp"
+        "css_element": "panel-gift-help"
       }
     },
     {
@@ -10589,7 +10742,7 @@
       "attr": "giftHelpLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "giftHelp"
+        "css_element": "panel-gift-help"
       }
     },
     {
@@ -10597,7 +10750,7 @@
       "attr": "giftHelpLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "giftHelp"
+        "css_element": "panel-gift-help"
       }
     },
     {
@@ -10605,7 +10758,7 @@
       "attr": "giftHelpTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "giftHelp"
+        "css_element": "panel-gift-help"
       }
     },
     {
@@ -10613,7 +10766,7 @@
       "attr": "giftLabelFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "giftLabel"
+        "css_element": "panel-gift-label"
       }
     },
     {
@@ -10637,7 +10790,7 @@
       "attr": "giftLabelLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "giftLabel"
+        "css_element": "panel-gift-label"
       }
     },
     {
@@ -10645,7 +10798,7 @@
       "attr": "giftLabelLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "giftLabel"
+        "css_element": "panel-gift-label"
       }
     },
     {
@@ -10653,7 +10806,7 @@
       "attr": "giftLabelTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "giftLabel"
+        "css_element": "panel-gift-label"
       }
     },
     {
@@ -10677,7 +10830,7 @@
       "attr": "giftMessageFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "giftMessage"
+        "css_element": "panel-gift-message"
       }
     },
     {
@@ -10685,7 +10838,7 @@
       "attr": "giftMessageLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "giftMessage"
+        "css_element": "panel-gift-message"
       }
     },
     {
@@ -10701,7 +10854,7 @@
       "attr": "giftMessageTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "giftMessage"
+        "css_element": "panel-gift-message"
       }
     },
     {
@@ -10781,7 +10934,7 @@
       "attr": "itemActionFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "itemAction"
+        "css_element": "item-action"
       }
     },
     {
@@ -10797,7 +10950,7 @@
       "attr": "itemActionFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "itemAction"
+        "css_element": "item-action"
       }
     },
     {
@@ -10805,7 +10958,7 @@
       "attr": "itemActionLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "itemAction"
+        "css_element": "item-action"
       }
     },
     {
@@ -10813,7 +10966,7 @@
       "attr": "itemActionLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "itemAction"
+        "css_element": "item-action"
       }
     },
     {
@@ -10829,7 +10982,7 @@
       "attr": "itemActionTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "itemAction"
+        "css_element": "item-action"
       }
     },
     {
@@ -10846,7 +10999,7 @@
       "attr": "itemBrandFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "itemBrand"
+        "css_element": "item-brand"
       }
     },
     {
@@ -10862,7 +11015,7 @@
       "attr": "itemBrandFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "itemBrand"
+        "css_element": "item-brand"
       }
     },
     {
@@ -10878,7 +11031,7 @@
       "attr": "itemBrandLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "itemBrand"
+        "css_element": "item-brand"
       }
     },
     {
@@ -10903,7 +11056,7 @@
       "attr": "itemDetailFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "itemDetail"
+        "css_element": "item-details"
       }
     },
     {
@@ -10919,7 +11072,7 @@
       "attr": "itemDetailFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "itemDetail"
+        "css_element": "item-details"
       }
     },
     {
@@ -10927,7 +11080,7 @@
       "attr": "itemDetailLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "itemDetail"
+        "css_element": "item-details"
       }
     },
     {
@@ -10943,7 +11096,7 @@
       "attr": "itemDetailTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "itemDetail"
+        "css_element": "item-details"
       }
     },
     {
@@ -10975,7 +11128,7 @@
       "attr": "itemNameLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "itemName"
+        "css_element": "item-name"
       }
     },
     {
@@ -10991,7 +11144,7 @@
       "attr": "itemNameTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "itemName"
+        "css_element": "item-name"
       }
     },
     {
@@ -10999,7 +11152,7 @@
       "attr": "itemPriceFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "itemPrice"
+        "css_element": "item-price"
       }
     },
     {
@@ -11023,7 +11176,7 @@
       "attr": "itemPriceLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "itemPrice"
+        "css_element": "item-price"
       }
     },
     {
@@ -11031,7 +11184,7 @@
       "attr": "itemPriceLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "itemPrice"
+        "css_element": "item-price"
       }
     },
     {
@@ -11039,7 +11192,7 @@
       "attr": "itemPriceTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "itemPrice"
+        "css_element": "item-price"
       }
     },
     {
@@ -11055,7 +11208,7 @@
       "attr": "itemQtyFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "itemQty"
+        "css_element": "item-stepper"
       }
     },
     {
@@ -11071,7 +11224,7 @@
       "attr": "itemQtyFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "itemQty"
+        "css_element": "item-stepper"
       }
     },
     {
@@ -11079,7 +11232,7 @@
       "attr": "itemQtyLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "itemQty"
+        "css_element": "item-stepper"
       }
     },
     {
@@ -11087,7 +11240,7 @@
       "attr": "itemQtyLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "itemQty"
+        "css_element": "item-stepper"
       }
     },
     {
@@ -11095,7 +11248,7 @@
       "attr": "itemQtyTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "itemQty"
+        "css_element": "item-stepper"
       }
     },
     {
@@ -11112,7 +11265,7 @@
       "attr": "itemRemoveFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "itemRemove"
+        "css_element": "item-remove"
       }
     },
     {
@@ -11128,7 +11281,7 @@
       "attr": "itemRemoveFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "itemRemove"
+        "css_element": "item-remove"
       }
     },
     {
@@ -11136,7 +11289,7 @@
       "attr": "itemRemoveLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "itemRemove"
+        "css_element": "item-remove"
       }
     },
     {
@@ -11160,7 +11313,7 @@
       "attr": "itemRemoveTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "itemRemove"
+        "css_element": "item-remove"
       }
     },
     {
@@ -11253,7 +11406,7 @@
       "attr": "panelCountFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "panelCount"
+        "css_element": "panel-count"
       }
     },
     {
@@ -11261,7 +11414,7 @@
       "attr": "panelCountLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "panelCount"
+        "css_element": "panel-count"
       }
     },
     {
@@ -11269,7 +11422,7 @@
       "attr": "panelCountLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "panelCount"
+        "css_element": "panel-count"
       }
     },
     {
@@ -11277,7 +11430,7 @@
       "attr": "panelCountTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "panelCount"
+        "css_element": "panel-count"
       }
     },
     {
@@ -11320,7 +11473,7 @@
       "attr": "panelNoteFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "panelNote"
+        "css_element": "panel-note"
       }
     },
     {
@@ -11336,7 +11489,7 @@
       "attr": "panelNoteFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "panelNote"
+        "css_element": "panel-note"
       }
     },
     {
@@ -11344,7 +11497,7 @@
       "attr": "panelNoteLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "panelNote"
+        "css_element": "panel-note"
       }
     },
     {
@@ -11352,7 +11505,7 @@
       "attr": "panelNoteLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "panelNote"
+        "css_element": "panel-note"
       }
     },
     {
@@ -11368,7 +11521,7 @@
       "attr": "panelNoteTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "panelNote"
+        "css_element": "panel-note"
       }
     },
     {
@@ -11409,7 +11562,7 @@
       "attr": "panelTaxNoteFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "panelTaxNote"
+        "css_element": "panel-tax-note"
       }
     },
     {
@@ -11433,7 +11586,7 @@
       "attr": "panelTaxNoteLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "panelTaxNote"
+        "css_element": "panel-tax-note"
       }
     },
     {
@@ -11441,7 +11594,7 @@
       "attr": "panelTaxNoteLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "panelTaxNote"
+        "css_element": "panel-tax-note"
       }
     },
     {
@@ -11457,7 +11610,7 @@
       "attr": "panelTaxNoteTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "panelTaxNote"
+        "css_element": "panel-tax-note"
       }
     },
     {
@@ -11516,7 +11669,7 @@
       "attr": "panelTitleLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "panelTitle"
+        "css_element": "panel-heading"
       }
     },
     {
@@ -11524,7 +11677,7 @@
       "attr": "panelTitleLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "panelTitle"
+        "css_element": "panel-heading"
       }
     },
     {
@@ -11532,7 +11685,7 @@
       "attr": "panelTitleTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "panelTitle"
+        "css_element": "panel-heading"
       }
     },
     {
@@ -11559,7 +11712,7 @@
       "attr": "panelViewFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "panelView"
+        "css_element": "panel-view"
       }
     },
     {
@@ -11591,7 +11744,7 @@
       "attr": "panelViewLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "panelView"
+        "css_element": "panel-view"
       }
     },
     {
@@ -11650,7 +11803,7 @@
       "attr": "pillFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "pill"
+        "css_element": "trigger"
       }
     },
     {
@@ -11682,7 +11835,7 @@
       "attr": "pillLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "pill"
+        "css_element": "trigger"
       }
     },
     {
@@ -11714,10 +11867,18 @@
     },
     {
       "slug": "sgs/cart",
+      "attr": "scrimColourGradient",
+      "fields": {
+        "css_property": "background-image",
+        "css_element": "scrim"
+      }
+    },
+    {
+      "slug": "sgs/cart",
       "attr": "subtotalFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "subtotal"
+        "css_element": "panel-subtotal"
       }
     },
     {
@@ -11750,7 +11911,7 @@
       "attr": "subtotalLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "subtotal"
+        "css_element": "panel-subtotal"
       }
     },
     {
@@ -11758,7 +11919,7 @@
       "attr": "subtotalLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "subtotal"
+        "css_element": "panel-subtotal"
       }
     },
     {
@@ -11766,7 +11927,7 @@
       "attr": "subtotalTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "subtotal"
+        "css_element": "panel-subtotal"
       }
     },
     {
@@ -11808,7 +11969,7 @@
       "attr": "upsellButtonFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "upsellButton"
+        "css_element": "panel-upsell-add"
       }
     },
     {
@@ -11832,7 +11993,7 @@
       "attr": "upsellButtonLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "upsellButton"
+        "css_element": "panel-upsell-add"
       }
     },
     {
@@ -11840,7 +12001,7 @@
       "attr": "upsellButtonLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "upsellButton"
+        "css_element": "panel-upsell-add"
       }
     },
     {
@@ -11848,7 +12009,7 @@
       "attr": "upsellButtonTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "upsellButton"
+        "css_element": "panel-upsell-add"
       }
     },
     {
@@ -11865,7 +12026,7 @@
       "attr": "upsellTextFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "upsellText"
+        "css_element": "panel-upsell-body"
       }
     },
     {
@@ -11881,7 +12042,7 @@
       "attr": "upsellTextFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "upsellText"
+        "css_element": "panel-upsell-body"
       }
     },
     {
@@ -11889,7 +12050,7 @@
       "attr": "upsellTextLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "upsellText"
+        "css_element": "panel-upsell-body"
       }
     },
     {
@@ -11897,7 +12058,7 @@
       "attr": "upsellTextLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "upsellText"
+        "css_element": "panel-upsell-body"
       }
     },
     {
@@ -11905,7 +12066,7 @@
       "attr": "upsellTextTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "upsellText"
+        "css_element": "panel-upsell-body"
       }
     },
     {
@@ -11913,7 +12074,7 @@
       "attr": "upsellTitleFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "upsellTitle"
+        "css_element": "panel-upsell-title"
       }
     },
     {
@@ -11937,7 +12098,7 @@
       "attr": "upsellTitleLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "upsellTitle"
+        "css_element": "panel-upsell-title"
       }
     },
     {
@@ -11945,7 +12106,7 @@
       "attr": "upsellTitleLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "upsellTitle"
+        "css_element": "panel-upsell-title"
       }
     },
     {
@@ -11953,7 +12114,7 @@
       "attr": "upsellTitleTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "upsellTitle"
+        "css_element": "panel-upsell-title"
       }
     },
     {
@@ -18107,7 +18268,7 @@
       "attr": "freeDeliveryTextFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "message"
+        "css_element": "text"
       }
     },
     {
@@ -18131,7 +18292,7 @@
       "attr": "freeDeliveryTextLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "message"
+        "css_element": "text"
       }
     },
     {
@@ -18139,7 +18300,7 @@
       "attr": "freeDeliveryTextLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "message"
+        "css_element": "text"
       }
     },
     {
@@ -18147,7 +18308,7 @@
       "attr": "freeDeliveryTextTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "message"
+        "css_element": "text"
       }
     },
     {
@@ -18368,6 +18529,14 @@
         "css_layer": "GRID_AREA",
         "css_element": "item",
         "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/gallery",
+      "attr": "scrimColourGradient",
+      "fields": {
+        "css_property": "background-image",
+        "css_element": "scrim"
       }
     },
     {
@@ -23085,6 +23254,25 @@
     },
     {
       "slug": "sgs/icon-list",
+      "attr": "textColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "item-text"
+      }
+    },
+    {
+      "slug": "sgs/icon-list",
+      "attr": "textColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "item-text",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/icon-list",
       "attr": "textElFontFamily",
       "fields": {
         "css_property": "font-family",
@@ -25793,6 +25981,14 @@
     },
     {
       "slug": "sgs/modal",
+      "attr": "scrimColourGradient",
+      "fields": {
+        "css_property": "background-image",
+        "css_element": "backdrop"
+      }
+    },
+    {
+      "slug": "sgs/modal",
       "attr": "triggerBackground",
       "fields": {
         "css_property": "background-color",
@@ -26296,12 +26492,9 @@
     },
     {
       "slug": "sgs/nav-bar-menu",
-      "attr": "itemBorderColourCurrent",
+      "attr": "itemBorderOffset",
       "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "item",
-        "css_state": "current"
+        "css_property": "bottom"
       }
     },
     {
@@ -26552,6 +26745,24 @@
     },
     {
       "slug": "sgs/nav-bar-menu",
+      "attr": "scrimColourGradient",
+      "fields": {
+        "css_property": "background-image",
+        "css_element": "scrim"
+      }
+    },
+    {
+      "slug": "sgs/nav-bar-menu",
+      "attr": "submenuBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "submenu-panel",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/nav-bar-menu",
       "attr": "submenuCaretGap",
       "fields": {
         "css_property": "gap,padding-inline",
@@ -26686,13 +26897,6 @@
       "fields": {
         "css_property": "text-transform",
         "css_element": "sublink"
-      }
-    },
-    {
-      "slug": "sgs/nav-bar-menu",
-      "attr": "sweepAngle",
-      "fields": {
-        "css_property": "background-image,background-position,background-size"
       }
     },
     {
@@ -27137,6 +27341,14 @@
     },
     {
       "slug": "sgs/nav-drawer",
+      "attr": "scrimColourGradient",
+      "fields": {
+        "css_property": "background-image",
+        "css_element": "scrim"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer",
       "attr": "shadow",
       "fields": {
         "css_property": "box-shadow",
@@ -27180,6 +27392,14 @@
     },
     {
       "slug": "sgs/nav-drawer-menu",
+      "attr": "accordionScrollGap",
+      "fields": {
+        "css_property": "scroll-margin-top",
+        "css_element": "item"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer-menu",
       "attr": "caretBoxBorderColourOpen",
       "fields": {
         "css_property": "border-color",
@@ -27202,6 +27422,14 @@
       "fields": {
         "css_property": "height,width",
         "css_element": "caret-box"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer-menu",
+      "attr": "caretColour",
+      "fields": {
+        "css_property": "color",
+        "css_element": "caret"
       }
     },
     {
@@ -27452,16 +27680,6 @@
       "fields": {
         "css_property": "text-transform",
         "css_element": "badge"
-      }
-    },
-    {
-      "slug": "sgs/nav-drawer-menu",
-      "attr": "itemBorderColourCurrent",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "item",
-        "css_state": "current"
       }
     },
     {
@@ -27902,6 +28120,16 @@
     },
     {
       "slug": "sgs/nav-drawer-menu",
+      "attr": "submenuBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "submenu-panel",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer-menu",
       "attr": "submenuCaretGap",
       "fields": {
         "css_property": "gap,padding-inline",
@@ -28051,13 +28279,6 @@
       "fields": {
         "css_property": "text-transform",
         "css_element": "sublink"
-      }
-    },
-    {
-      "slug": "sgs/nav-drawer-menu",
-      "attr": "sweepAngle",
-      "fields": {
-        "css_property": "background-image,background-position,background-size"
       }
     },
     {
@@ -28825,7 +29046,7 @@
       "attr": "itemMetaFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "itemMeta"
+        "css_element": "meta"
       }
     },
     {
@@ -28849,7 +29070,7 @@
       "attr": "itemMetaLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "itemMeta"
+        "css_element": "meta"
       }
     },
     {
@@ -28857,7 +29078,7 @@
       "attr": "itemMetaLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "itemMeta"
+        "css_element": "meta"
       }
     },
     {
@@ -28865,7 +29086,7 @@
       "attr": "itemMetaTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "itemMeta"
+        "css_element": "meta"
       }
     },
     {
@@ -28882,7 +29103,7 @@
       "attr": "itemNameFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "itemName"
+        "css_element": "name"
       }
     },
     {
@@ -28906,7 +29127,7 @@
       "attr": "itemNameLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "itemName"
+        "css_element": "name"
       }
     },
     {
@@ -28914,7 +29135,7 @@
       "attr": "itemNameLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "itemName"
+        "css_element": "name"
       }
     },
     {
@@ -28922,7 +29143,7 @@
       "attr": "itemNameTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "itemName"
+        "css_element": "name"
       }
     },
     {
@@ -28939,7 +29160,7 @@
       "attr": "itemPriceFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "itemPrice"
+        "css_element": "price"
       }
     },
     {
@@ -28963,7 +29184,7 @@
       "attr": "itemPriceLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "itemPrice"
+        "css_element": "price"
       }
     },
     {
@@ -28971,7 +29192,7 @@
       "attr": "itemPriceLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "itemPrice"
+        "css_element": "price"
       }
     },
     {
@@ -28979,7 +29200,7 @@
       "attr": "itemPriceTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "itemPrice"
+        "css_element": "price"
       }
     },
     {
@@ -29118,7 +29339,7 @@
       "attr": "totalValueLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "totalValue"
+        "css_element": "value"
       }
     },
     {
@@ -29126,7 +29347,7 @@
       "attr": "totalValueLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "totalValue"
+        "css_element": "value"
       }
     },
     {
@@ -29134,7 +29355,7 @@
       "attr": "totalValueTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "totalValue"
+        "css_element": "value"
       }
     },
     {
@@ -33286,7 +33507,7 @@
       "attr": "priceNoteFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "priceNote"
+        "css_element": "price-note"
       }
     },
     {
@@ -33294,7 +33515,7 @@
       "attr": "priceNoteLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "priceNote"
+        "css_element": "price-note"
       }
     },
     {
@@ -33302,7 +33523,7 @@
       "attr": "priceNoteLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "priceNote"
+        "css_element": "price-note"
       }
     },
     {
@@ -33310,7 +33531,7 @@
       "attr": "priceNoteTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "priceNote"
+        "css_element": "price-note"
       }
     },
     {
@@ -33961,6 +34182,14 @@
       "fields": {
         "css_property": "width",
         "css_element": "swatch"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "tagBackgroundColourGradient",
+      "fields": {
+        "css_property": "background-image",
+        "css_element": "tag"
       }
     },
     {
@@ -37949,7 +38178,7 @@
       "attr": "nameFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "reviewer-name"
+        "css_element": "name"
       }
     },
     {
@@ -44054,6 +44283,282 @@
       }
     },
     {
+      "slug": "sgs/basket-offer",
+      "attr": "borderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "borderColourGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "borderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "borderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "wrapper",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "borderRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "borderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "boxShadowColour",
+      "fields": {
+        "css_property": "box-shadow-color",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellButtonBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "button"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellButtonBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "button",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellButtonBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "button"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellButtonFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "button"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellButtonFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "button"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellButtonLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "button"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellButtonLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "button"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellButtonRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "button"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellButtonShadowColour",
+      "fields": {
+        "css_property": "box-shadow-color",
+        "css_element": "button"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellButtonTextTransform",
+      "fields": {
+        "css_property": "text-transform",
+        "css_element": "button"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellImageBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellImageBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "image",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellImageBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellImageRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTextColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "text"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTextFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "text"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTextFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "text"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTextLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "text"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTextLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "text"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTextTextTransform",
+      "fields": {
+        "css_property": "text-transform",
+        "css_element": "text"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTitleColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "title"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTitleFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "title"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTitleFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "title"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTitleLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "title"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTitleLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "title"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
+      "attr": "upsellTitleTextTransform",
+      "fields": {
+        "css_property": "text-transform",
+        "css_element": "title"
+      }
+    },
+    {
       "slug": "sgs/before-after",
       "attr": "afterFit",
       "fields": {
@@ -46989,6 +47494,14 @@
     },
     {
       "slug": "sgs/cart",
+      "attr": "panelExtrasPadding",
+      "fields": {
+        "css_property": "padding",
+        "css_element": "panelExtras"
+      }
+    },
+    {
+      "slug": "sgs/cart",
       "attr": "panelFooterBorderColour",
       "fields": {
         "css_property": "border-color",
@@ -47150,14 +47663,6 @@
       "fields": {
         "css_property": "background-color",
         "role": "color",
-        "css_element": "scrim"
-      }
-    },
-    {
-      "slug": "sgs/cart",
-      "attr": "scrimColourGradient",
-      "fields": {
-        "css_property": "background-image",
         "css_element": "scrim"
       }
     },
@@ -50975,14 +51480,6 @@
     },
     {
       "slug": "sgs/gallery",
-      "attr": "scrimColourGradient",
-      "fields": {
-        "css_property": "background-image",
-        "css_element": "scrim"
-      }
-    },
-    {
-      "slug": "sgs/gallery",
       "attr": "scrimOpacity",
       "fields": {
         "css_property": "opacity",
@@ -52697,29 +53194,10 @@
     },
     {
       "slug": "sgs/icon-list",
-      "attr": "textColour",
-      "fields": {
-        "css_property": "color",
-        "role": "color",
-        "css_element": "item-text"
-      }
-    },
-    {
-      "slug": "sgs/icon-list",
       "attr": "textColourGradient",
       "fields": {
         "css_property": "color-gradient",
         "css_element": "item-text"
-      }
-    },
-    {
-      "slug": "sgs/icon-list",
-      "attr": "textColourHover",
-      "fields": {
-        "css_property": "color",
-        "role": "color",
-        "css_element": "item-text",
-        "css_state": "hover"
       }
     },
     {
@@ -54054,14 +54532,6 @@
     },
     {
       "slug": "sgs/modal",
-      "attr": "scrimColourGradient",
-      "fields": {
-        "css_property": "background-image",
-        "css_element": "backdrop"
-      }
-    },
-    {
-      "slug": "sgs/modal",
       "attr": "scrimFadeDuration",
       "fields": {
         "css_property": "transition-duration",
@@ -54544,6 +55014,16 @@
     },
     {
       "slug": "sgs/nav-bar-menu",
+      "attr": "itemBorderColourCurrent",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "item",
+        "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/nav-bar-menu",
       "attr": "itemBorderColourHover",
       "fields": {
         "css_property": "border-color",
@@ -54708,14 +55188,6 @@
     },
     {
       "slug": "sgs/nav-bar-menu",
-      "attr": "scrimColourGradient",
-      "fields": {
-        "css_property": "background-image",
-        "css_element": "scrim"
-      }
-    },
-    {
-      "slug": "sgs/nav-bar-menu",
       "attr": "scrimFadeDuration",
       "fields": {
         "css_property": "transition-duration",
@@ -54770,16 +55242,6 @@
       "fields": {
         "css_property": "border-color-gradient",
         "css_element": "submenu-panel"
-      }
-    },
-    {
-      "slug": "sgs/nav-bar-menu",
-      "attr": "submenuBorderColourHover",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "submenu-panel",
-        "css_state": "hover"
       }
     },
     {
@@ -55391,14 +55853,6 @@
     },
     {
       "slug": "sgs/nav-drawer",
-      "attr": "scrimColourGradient",
-      "fields": {
-        "css_property": "background-image",
-        "css_element": "scrim"
-      }
-    },
-    {
-      "slug": "sgs/nav-drawer",
       "attr": "scrimFadeDuration",
       "fields": {
         "css_property": "transition-duration",
@@ -55717,6 +56171,16 @@
     },
     {
       "slug": "sgs/nav-drawer-menu",
+      "attr": "itemBorderColourCurrent",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "item",
+        "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer-menu",
       "attr": "itemBorderColourHover",
       "fields": {
         "css_property": "border-color",
@@ -55975,16 +56439,6 @@
       "fields": {
         "css_property": "border-color-gradient",
         "css_element": "submenu-panel"
-      }
-    },
-    {
-      "slug": "sgs/nav-drawer-menu",
-      "attr": "submenuBorderColourHover",
-      "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "submenu-panel",
-        "css_state": "hover"
       }
     },
     {
@@ -58049,14 +58503,6 @@
       "fields": {
         "css_property": "background-color",
         "role": "color",
-        "css_element": "tag"
-      }
-    },
-    {
-      "slug": "sgs/product-card",
-      "attr": "tagBackgroundColourGradient",
-      "fields": {
-        "css_property": "background-image",
         "css_element": "tag"
       }
     },

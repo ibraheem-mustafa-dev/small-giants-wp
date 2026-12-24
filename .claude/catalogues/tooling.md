@@ -19,8 +19,8 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 2798 | repo-wide tooling (naming lint, site utilities) |
-| `plugins/sgs-blocks/scripts/` | 1058 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
+| `scripts/` | 2894 | repo-wide tooling (naming lint, site utilities) |
+| `plugins/sgs-blocks/scripts/` | 1083 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
 
@@ -28,7 +28,7 @@ Worktrees under `.claude/worktrees/` mirror this tree — never cite them as a s
 
 ### The prebuild gate chain — what actually blocks a build
 
-Derived from `package.json`'s `prebuild` PLUS `scripts/gates.json`, in execution order. ⛔ **These are TWO tiers, not one chain.** The five generators and the `fast` tier run on every build. The `full` tier — `check-render-undefined-vars`, `check-render-undefined-vars-selftest`, `audit-block-file-consistency`, `wiring-fingerprint-tests`, `wiring-fingerprint-mutation-proof`, `survey-spacing-defaults`, `survey-spacing-defaults-selftest`, `run-motion-gates`, `migrate-core-blocks-tests`, `check-fx-off-switch-css`, `check-tap-area-fits-shape`, `block-identity-facts-check`, `test-media-adoption-selftest`, `assert-gate-wiring`, `test-media-base-css`, `test-scrim-state`, `setting-record-fixture-split`, `setting-record-dead-paint`, `setting-record-dead-paint-selftest`, `retire-calibration`, `php-suite-1`, `php-suite-2`, `php-suite-3`, `php-suite-4`, `php-suite-5`, `php-suite-6`, `setting-record-stamps-current`, `colour-part-hover-check` — was measured at 76.1% of the old chain's time and now runs PRE-DEPLOY only, via `build-deploy.py`'s `step_gate_full()`. Every gate that blocked before still blocks; only the timing changed. Run `npm run gate:list` for each gate's tier and measured cost, and `npm run gate:wired` to prove the `full` tier is still reachable. This chain is what `npm run build` runs first, and what every `/handoff` and deploy relies on. Each entry's purpose is quoted from the script's own header.
+Derived from `package.json`'s `prebuild` PLUS `scripts/gates.json`, in execution order. ⛔ **These are TWO tiers, not one chain.** The five generators and the `fast` tier run on every build. The `full` tier — `check-render-undefined-vars`, `check-render-undefined-vars-selftest`, `audit-block-file-consistency`, `wiring-fingerprint-tests`, `wiring-fingerprint-mutation-proof`, `survey-spacing-defaults`, `survey-spacing-defaults-selftest`, `run-motion-gates`, `migrate-core-blocks-tests`, `check-fx-off-switch-css`, `check-tap-area-fits-shape`, `block-identity-facts-check`, `test-media-adoption-selftest`, `assert-gate-wiring`, `test-media-base-css`, `test-scrim-state`, `setting-record-fixture-split`, `setting-record-dead-paint`, `setting-record-dead-paint-selftest`, `retire-calibration`, `php-suite-1`, `php-suite-2`, `php-suite-3`, `php-suite-4`, `php-suite-5`, `php-suite-6`, `php-suite-7`, `php-suite-8`, `php-suite-9`, `php-suite-10`, `php-suite-11`, `php-suite-12`, `setting-record-stamps-current`, `colour-part-hover-check` — was measured at 76.1% of the old chain's time and now runs PRE-DEPLOY only, via `build-deploy.py`'s `step_gate_full()`. Every gate that blocked before still blocks; only the timing changed. Run `npm run gate:list` for each gate's tier and measured cost, and `npm run gate:wired` to prove the `full` tier is still reachable. This chain is what `npm run build` runs first, and what every `/handoff` and deploy relies on. Each entry's purpose is quoted from the script's own header.
 
 | # | Script | Purpose (from its own header) |
 |---|---|---|
@@ -121,23 +121,24 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 
 ⚠ The naming is not consistent — the same idea appears as `census-*`, `survey-*`, `audit-*`, `check-*`, `scan-*`, `probe-*` and `report-*`. Grep for the SUBJECT (colour, gradient, token, element, inline, parity), never for the verb you happen to have in mind.
 
-#### `plugins/sgs-blocks/scripts/` — 921 scripts
+#### `plugins/sgs-blocks/scripts/` — 938 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
 | `adopt-media-blocks.mjs` | manifest+script-call | Stage B adoption script (Spec 49 §8.3, §14.1, §14.4). |
 | `audit-bindable-attrs.py` | manifest+npm | C15-5/C15-12 detector: which SGS block attributes are SAFE Block Bindings targets? |
-| `audit-block-file-consistency.py` | manifest+script-call | WHOLE-BLOCK CROSS-FILE CONSISTENCY CHECKER. |
-| `audit-block-uniformity.py` | manifest+script-call | SGS Block Uniformity Audit |
-| `audit-declared-vs-seeded-roles.py` | manifest+script-call | Audit: which `sgs/%` attributes LACK A MECHANISM that reaches them — the gate. |
-| `audit-feature-parity.py` | manifest+script-call | Spec 35 UNIT A — feature-parity audit. ⚠ **header disputes this — it IS wired** |
+| `audit-block-file-consistency.py` | manifest+script-call+test-import | WHOLE-BLOCK CROSS-FILE CONSISTENCY CHECKER. |
+| `audit-block-uniformity.py` | manifest+script-call+test-import | SGS Block Uniformity Audit |
+| `audit-declared-vs-seeded-roles.py` | manifest+script-call+test-import | Audit: which `sgs/%` attributes LACK A MECHANISM that reaches them — the gate. |
+| `audit-feature-parity.py` | manifest+script-call+test-import | Spec 35 UNIT A — feature-parity audit. ⚠ **header disputes this — it IS wired** |
 | `audit-inline-styling.js` | manifest+npm+script-call+skill | WIRED INTO `prebuild` AS A REAL GATE — `node scripts/audit-inline-styling.js --check` runs on every `npm run build` and sets `process.exitCode = 1`… ⚠ **header disputes this — it IS wired** |
 | `audit-live-script-closure.py` | — | which scripts are TRANSITIVELY reachable from a live root. |
 | `audit-post-content-blocks.py` | manifest+npm+script-call+test-import | Audit stored post_content for SGS blocks that can no longer render their content. |
 | `audit-scoped-selector-live.js` | npm+script-call | "scoped selector whose class the element never carries" bug class (the multi-button regression, an earlier change). |
 | `audit-script-reachability.py` | script-call | which scripts in this library actually RUN, and how. |
-| `audit-shrink-to-fit.js` | script-call | WHY LIVE (not static) |
+| `audit-shrink-to-fit.js` | — | WHY LIVE (not static) |
 | `audit-typography-attr-declarations.js` | manifest+script-call | bug introduced while rolling out the full TypographyControls control set |
+| `background_check.py` | commit-gate+script-call | runs `build-deploy.py --gate-only` for each new tip of main in the background, so a deploy finds |
 | `behavioural-analyser/assign-canonical.py` | manifest+script-call+skill+test-import | Backfills `canonical_slot`, `role`, and `derived_selector` for every row in |
 | `behavioural-analyser/check-state-exhaustiveness.py` | manifest+script-call | Gate: every state-bearing selector in the framework's styles maps to a setting, a `states` row, or a recorded fixed behaviour. |
 | `behavioural-analyser/extract-signatures.py` | manifest+script-call+skill+test-import | SGS Block Behavioural Signature Extractor |
@@ -169,7 +170,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `border-settings/render.py` | manifest+script-call+skill+test-import | Border settings, part 3: how each group is painted in PHP. |
 | `border-settings/selftest.py` | script-call | Border settings, part 4: the self-test. Every rule and every UI kind fails on a seeded wrong shape; a right shape |
 | `border-settings/survey.py` | manifest+script-call | Border-settings detector: does every border setting group have the target shape? |
-| `build-deploy.py` | manifest+script-call+skill+test-import | One-shot SGS build, gates, upload of only what the site lacks, checked remote apply, verify. |
+| `build-deploy.py` | commit-gate+manifest+script-call+skill+test-import | One-shot SGS build, gates, upload of only what the site lacks, checked remote apply, verify. |
 | `build-tier-fixture-page.py` | script-call | Build (and publish) ONE canary page carrying every block that has migrated |
 | `build-with-gates.mjs` | manifest+npm+script-call | The fast tier (scripts/gates.json, 245 s on 2026-11-11) used to run at the end of `prebuild`, before webpack (159 s) started. Nothing makes them… |
 | `business_info/__init__.py` | script-call | Business-details extraction and push for Spec 33 FR-33-14. |
@@ -189,12 +190,13 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `check-block-asset-targets.js` | npm+script-call | STRUCTURAL GUARD (post-D382 hardening) — stops the "block.json names a source filename that never gets compiled" class of bug from regressing. |
 | `check-block-font-family.js` | manifest | No block stylesheet names a font family of its own (Spec 32: a block consumes the site's tokens). A declaration such as `font-family: 'Inter'… |
 | `check-blockjson-metadata-only.py` | script-call | visual-diff-gate helper. |
+| `check-blocks-manifest.php` | npm | Gate: build/blocks-manifest.php (block.json decoded once, at build) holds every block and matches its block.json. |
 | `check-border-preview-twin.js` | manifest | check-border-preview-twin — every block that mounts the shared border panel previews that border through the panel's twin. |
 | `check-border-style-without-width.py` | manifest+script-call | the "no width = no border" detector. |
 | `check-border-tiers-printed.py` | manifest | - every border caller prints the per-device widths. |
 | `check-border-width-defaults.py` | manifest | "the stylesheet never chooses a border width". |
 | `check-border-width-without-style.py` | manifest | the "a width paints solid" detector. |
-| `check-box-family-guard.py` | manifest+npm+script-call+skill | STRUCTURAL GUARD — box-object interface contract (2026-07-09 plan §6). |
+| `check-box-family-guard.py` | manifest+npm+script-call+skill+test-import | STRUCTURAL GUARD — box-object interface contract (2026-07-09 plan §6). |
 | `check-box-shape-labels.py` | manifest | : every box setting's label in the framework database is the one its block's render proves. |
 | `check-breakpoint-bounds.py` | manifest+script-call | : no device tier may end on a whole-pixel upper bound. |
 | `check-breakpoint-literals.py` | manifest | device-tier breakpoints come from the shared source, never typed. |
@@ -208,19 +210,19 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `check-colour-preview-resolver.js` | manifest | check-colour-preview-resolver — the editor canvas must resolve a colour the same way the server does. |
 | `check-container-band-layers.py` | manifest+npm | Container band layers: contentWidth, padding and margin on their one layer each. |
 | `check-control-helper-parity.py` | manifest | Which shared controls ship the standard helper pair, and which still don't. |
-| `check-control-ux.js` | manifest+npm+script-call | STRUCTURAL GUARD (Step 7a, 2026-06-11) — prevents the two editor anti-patterns that produce a sub-standard inspector UX: |
+| `check-control-ux.js` | manifest+npm+script-call+test-import | STRUCTURAL GUARD (Step 7a, 2026-06-11) — prevents the two editor anti-patterns that produce a sub-standard inspector UX: |
 | `check-custom-colour-survives.py` | manifest+npm+script-call | a custom colour picked in the editor must reach the live page. |
 | `check-dead-api-calls.py` | manifest+npm+script-call | STRUCTURAL GUARD — catches a call to a PHP/WordPress/WooCommerce function |
-| `check-dead-controls.js` | manifest+npm+script-call+skill | STRUCTURAL GUARD (HC2, 2026-06-08) — stops the "dead control" class of bug from regressing. A dead control is an editor control a client can change… |
-| `check-dead-pattern-attrs.py` | manifest+npm+script-call | Find block attributes in theme patterns/parts that WordPress silently DISCARDS |
+| `check-dead-controls.js` | manifest+npm+script-call+skill+test-import | STRUCTURAL GUARD (HC2, 2026-06-08) — stops the "dead control" class of bug from regressing. A dead control is an editor control a client can change… |
+| `check-dead-pattern-attrs.py` | manifest+npm+script-call+test-import | Find block attributes in theme patterns/parts that WordPress silently DISCARDS |
 | `check-device-toggle.js` | npm+script-call | (src/blocks/extensions/responsive-device-toggle.js). ⚠ **header disputes this — it IS wired** |
 | `check-doc-citations.py` | manifest | a `file:line` citation in a doc must land on what it names. |
-| `check-duplicate-controls.js` | manifest+script-call | STRUCTURAL GUARD (WARN-ONLY) — finds the "duplicate control" class of bug: the SAME setting exposed to the client through TWO different editor… |
+| `check-duplicate-controls.js` | manifest+script-call+test-import | STRUCTURAL GUARD (WARN-ONLY) — finds the "duplicate control" class of bug: the SAME setting exposed to the client through TWO different editor… |
 | `check-editor-census-e3.py` | — | reads the editor census for the Stage E3 panel rules of a block owner and fails on what Pass 2 must have fixed. |
 | `check-editor-census.py` | manifest+script-call | reads the editor census and fails on what Stage E2's codemods must have removed. |
 | `check-editor-css-imported.js` | manifest | Fails when a block ships `src/blocks/<block>/editor.css` but no JavaScript file in that block imports it. The build bundles a stylesheet only if an… |
 | `check-editor-render-parity.js` | manifest+npm+script-call | NEW STRUCTURAL GUARD (2026-08-13) — closes a class of bug no existing gate in this repo catches: "a control is set up correctly on ONE side (editor… |
-| `check-element-manifest-conformance.js` | manifest+npm+script-call | Spec 35 Task 2 — the CLUSTER-COHERENCE rule, made computable. |
+| `check-element-manifest-conformance.js` | manifest+npm+script-call+test-import | Spec 35 Task 2 — the CLUSTER-COHERENCE rule, made computable. |
 | `check-element-map-attributes.py` | manifest | Gate: every block.json element map names a real attribute, and the settings that paint a part have one. |
 | `check-empty-inspector-containers.js` | manifest+npm+script-call | STRUCTURAL GUARD — an inspector container rendered with NO children. |
 | `check-enum-control-shape.py` | manifest | the enum control-shape GATE. |
@@ -233,14 +235,14 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `check-framework-db-resolver.py` | manifest+script-call | every script a reseed runs asks lib/framework_db for its database. |
 | `check-fx-registration.py` | manifest+script-call | every shipped fx module is registered everywhere it must be. |
 | `check-gate-disposition.py` | manifest | Spec 49 gate-disposition completeness check. |
-| `check-hardcoded-render-defaults.js` | manifest+npm+script-call | STRUCTURAL GUARD (Gate B) — stops the "hardcoded render default" class of bug (F3) from regressing. An F3 violation occurs when a block declares an… |
+| `check-hardcoded-render-defaults.js` | manifest+npm+script-call+test-import | STRUCTURAL GUARD (Gate B) — stops the "hardcoded render default" class of bug (F3) from regressing. An F3 violation occurs when a block declares an… |
 | `check-hover-state-classification.py` | script-call | Compatibility entry point: the hover-only gate became the general states gate, scripts/check-state-classification.py. |
 | `check-hover-transform-step-aside.js` | manifest | The universal motion panel (`sgsMotion`) writes an element's hover growth, lift and turn through the individual CSS properties `scale`, `translate`… |
 | `check-id-scoped-emits.js` | manifest+npm+script-call | STRUCTURAL GUARD — ID-scoped CSS selector emissions. |
 | `check-import-shadowing.js` | manifest | Fails when an editor file destructures a block attribute whose name is also a module-level binding in the same file: an import, or a top-level… |
 | `check-inert-controls.py` | manifest+npm+script-call | Find block attributes that are OVERWRITTEN in render.php before being used. |
 | `check-inner-section-depth.js` | manifest | A panel holds light inner sections (`SgsInnerSection`) one level deep and no more. A `PanelBody` or `SgsInnerSection` with two collapsible ancestors… |
-| `check-interaction-only-css.py` | script-call | visual-diff-gate helper. |
+| `check-interaction-only-css.py` | — | visual-diff-gate helper. |
 | `check-item-field-roles.py` | manifest | - every repeater item field in a block.json declares a role from the role vocabulary. |
 | `check-json-duplicate-keys.py` | manifest | a committed JSON file the plugins or theme load never repeats an object key. |
 | `check-jsonld-flags.py` | manifest+npm | guard the ONE json_encode flag combination that is unsafe. |
@@ -276,7 +278,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `check-nav-state-matrix.mjs` | — | Every part of a menu item follows the item's state (sgs/nav-bar-menu, sgs/nav-drawer-menu). |
 | `check-nested-global-settings.py` | manifest | reject nested-path wp_get_global_settings() reads. |
 | `check-nested-panel-title-rule.py` | manifest | the nested-ToolsPanel title rule lives once, in assets/css/inspector-controls.css. |
-| `check-no-core-blocks.py` | manifest+script-call+test-import | Prebuild gate: NO banned core blocks in theme pattern/part/template FILES. |
+| `check-no-core-blocks.py` | manifest+test-import | Prebuild gate: NO banned core blocks in theme pattern/part/template FILES. |
 | `check-no-fluid-typography.py` | manifest | "WordPress's fluid type engine stays off". |
 | `check-no-src-requires.py` | manifest | Fail when plugin-level PHP loads a file from src/. |
 | `check-overlay-element.py` | manifest+npm | : every block that prints the background overlay declares what its overlay settings paint (Spec 02 FR-2-37). |
@@ -284,7 +286,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `check-panel-initial-open.js` | manifest+script-call | Rule (Spec 49 §9.1): only the first panel of each inspector tab opens on first select; every other panel starts closed. Which panel is first is… |
 | `check-partial-use-imports.py` | manifest | : a render partial imports every class it names that its parent imports. |
 | `check-preset-token-naming.py` | manifest+npm | STRUCTURAL GATE — Spec 32 FR-32-9 (Naming Convention) self-verifier. |
-| `check-product-search-guards.js` | manifest+npm+script-call | STATIC PRE-FLIGHT GUARD for the product-search REST endpoint. |
+| `check-product-search-guards.js` | manifest+npm+script-call+test-import | STATIC PRE-FLIGHT GUARD for the product-search REST endpoint. |
 | `check-raw-box-control.py` | manifest+script-call | every 4-side box editor in the inspector is SgsBoxControl. |
 | `check-raw-spacing-controls.py` | manifest | Detector: inspector spacing controls that still use a raw numeric/text input. |
 | `check-render-tier-object-spacing.py` | manifest+npm | GUARD gate (Step 8 shape 2 — 'compares a derived copy to its source; 0 |
@@ -302,9 +304,9 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `check-shadow-clip.py` | manifest | a block container that can hold shadowed children never clips their shadows. |
 | `check-shadow-fallback-php.py` | manifest+npm+script-call | Every PHP writer of a `box-shadow:` declaration must carry the forced-colours fallback. |
 | `check-shadow-sources.py` | manifest | the shadow-source detector (D4/D5 follow-on, survey stage). |
-| `check-shared-css-state-rules.js` | manifest+npm+script-call | STRUCTURAL GUARD — stops the "state-only shared-CSS size literal" class of bug from regressing. This is the class of defect that shipped LIVE on… |
+| `check-shared-css-state-rules.js` | manifest+npm+script-call+test-import | STRUCTURAL GUARD — stops the "state-only shared-CSS size literal" class of bug from regressing. This is the class of defect that shipped LIVE on… |
 | `check-shared-panel-schema.js` | manifest+npm+script-call | STRUCTURAL GUARD — closes the gap in the "dead control" family that check-dead-controls.js (control exists, nothing renders it) and… |
-| `check-simple-surface-cap.js` | manifest+script-call | FR-37-27 (Spec 37, .claude/specs/37-HEADER-FOOTER-BUILDER.md) — the SIMPLE SURFACE CAP, made computable. The Simple surface (`sgs/site-header` and… |
+| `check-simple-surface-cap.js` | manifest+script-call+test-import | FR-37-27 (Spec 37, .claude/specs/37-HEADER-FOOTER-BUILDER.md) — the SIMPLE SURFACE CAP, made computable. The Simple surface (`sgs/site-header` and… |
 | `check-single-instance-invariants.py` | manifest+npm | Single-instance invariant register — four named prohibitions, one shared mechanism. |
 | `check-snapshot-focus-tokens.py` | npm+script-call+test-import | : a hand-run check (in no gate tier; contrast warns only) and fixer for `settings.custom.focus` (focus plan section 2.3, owner decision Q1-B). |
 | `check-snapshot-inline-format-tokens.py` | manifest+npm+script-call | : the gate for `settings.custom.highlight` and `settings.custom.inlinePhoto` (Spec 02 FR-2-4, FR-2-5). |
@@ -316,6 +318,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `check-style-blob-sanitisation.py` | manifest+npm+script-call | Gate: every render.php `<style>` blob echo must pass through wp_strip_all_tags(). |
 | `check-styled-part-has-setting.py` | manifest+npm+script-call | Detector: a part an SGS block draws itself, whose look has no setting. |
 | `check-tap-floors.py` | manifest | "a tap area fits its own shape; 44px is only the default". |
+| `check-test-shell-exec.py` | manifest | : every test and test trait runs commands through sgs_shell_exec(), so a block render costs a |
 | `check-text-boxes.py` | manifest | a multi-line text box grows downwards only. |
 | `check-text-colour-defaults.py` | manifest | : no SGS text defaults to the brand colour. |
 | `check-text-gradient-companion.js` | manifest+npm | THE TRAP THIS GATE CATCHES. `sgs_text_decls()` (`includes/helpers-colour- variants.php`) returns `color:` DECLARATIONS ONLY. When a text GRADIENT is… |
@@ -330,7 +333,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `check-undefined-refs.js` | manifest+npm+script-call | THE GAP THIS CLOSES. On 2026-08-22 three blocks shipped broken editors: sgs/text, sgs/quote and sgs/testimonial referenced `borderColourHover` /… |
 | `check-undefined-refs.selftest.js` | script-call | Self-test for check-undefined-refs.js. |
 | `check-ungated-paint-rules.py` | manifest+npm | STRUCTURAL GUARD (WARN-ONLY for this build) — Spec 41 FR-41-35 / gate §11 G20c. |
-| `check-universal-fit.js` | manifest+script-call | WARN-ONLY STRUCTURAL REPORT — maps every universal editor extension |
+| `check-universal-fit.js` | manifest+script-call+test-import | WARN-ONLY STRUCTURAL REPORT — maps every universal editor extension |
 | `check-unsanitised-length-emit.py` | manifest+npm | Gate: a responsive length emitter is never fed raw tier values without a unit or a sanitiser. |
 | `check-wiring-fingerprint.py` | manifest+script-call | : every attribute that paints must be wired end to |
 | `check-withdrawn-figures.py` | manifest | a figure withdrawn in one file stays withdrawn everywhere. |
@@ -352,7 +355,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `consistency/check-cluster-coverage.py` | manifest+script-call | Spec 35 FR-35-3 — assert that every css:* and anim:* setting row belongs to exactly one cluster. |
 | `consistency/check-reclassified-keys.py` | manifest+script-call | Spec 35 — REGENERATION GUARD for Bean-ruled reclassified setting keys. |
 | `consistency/report-colour-alpha.py` | script-call | REPORT-ONLY (never non-zero exit) — surfaces colour controls that lack an |
-| `consistency/run-consistency-gates.py` | manifest+npm+script-call | Single orchestrator for the SGS blocks consistency-gate suite. Runs a fixed |
+| `consistency/run-consistency-gates.py` | manifest+npm+script-call+test-import | Single orchestrator for the SGS blocks consistency-gate suite. Runs a fixed |
 | `content-role-detect/classify_detector1.py` | script-call+test-import | Detector 1 (step 2 of 2) — classify raw escaping-call facts extracted by |
 | `content-role-detect/detector1_render_escaping.php` | script-call | Detector 1 — render.php output-escaping walk (structural, token-based). |
 | `content-role-detect/detector2_editjs_controls.py` | script-call+test-import | Detector 2 — edit.js control-binding walk (structural, JSX-tag-aware). |
@@ -378,8 +381,8 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `dbschema/block-source-php.php` | script-call | What a block's own PHP states about its settings, read with PHP's tokenizer. |
 | `dbschema/block_source.py` | script-call+test-import | What a block's own source declares that block.json does not: allowed values and item fields. |
 | `dbschema/capture_seed_data.py` | manifest+script-call | Capture the Phase-1 Group-5 seed tables from a LIVE database into data files. |
-| `dbschema/check_schema_drift.py` | manifest+script-call | Detect drift between the committed ``schema.sql`` and the live database's DDL. |
-| `dbschema/check_value_identity.py` | manifest+script-call | Assert that named, load-bearing DB rows still hold the EXACT value they must. |
+| `dbschema/check_schema_drift.py` | manifest+script-call+test-import | Detect drift between the committed ``schema.sql`` and the live database's DDL. |
+| `dbschema/check_value_identity.py` | manifest+script-call+test-import | Assert that named, load-bearing DB rows still hold the EXACT value they must. |
 | `dbschema/enrich-db.py` | script-call+skill | SGS Framework DB Enrichment — 10 targets in one idempotent pass. |
 | `dbschema/migrate.py` | script-call+test-import | Migration runner + tracking table for the SGS knowledge-base DB. |
 | `dbschema/motion_presets_seed.py` | script-call | - seeds `motion_presets` from scripts/data/motion-presets.json (Spec 38A FR-38A-6). |
@@ -473,18 +476,18 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `generate-extension-attributes.js` | commit-gate+manifest+npm+script-call | Single source of truth for the cross-block `sgs*` editor-extension attributes. |
 | `generate-fx-effects-php.py` | script-call+skill | writes includes/generated-fx-effects.php from fx_effects. |
 | `generate-fx-qualifying-blocks.py` | manifest+script-call+skill | : derives the block -> offered-effects map for the Effects panel. |
-| `generate-handoff-block-list.py` | — | Write the list of what the site platform has, in design words, for upload to a Claude Design project. |
+| `generate-handoff-block-list.py` | script-call | Write the list of what the site platform has, in design words, for upload to a Claude Design project. |
 | `generate-helper-catalogue.py` | script-call | DERIVE the helper/component/atom catalogue in |
 | `generate-icons.js` | manifest+npm+script-call | Generates includes/lucide-icons.php from lucide-static SVG files, plus the SGS icon library (assets/icons/sgs-icons.json) merged into the same PHP… |
 | `generate-markup-examples.py` | script-call+skill | Generate markup examples for all 69 SGS blocks with block.json files. |
 | `generate-media-attributes.mjs` | manifest+npm+script-call | Writes the atoms' attributes into each adopting block's committed `block.json` (marked `"_generated": "media-atoms"`) and the matching entries of… |
 | `generate-media-slot-schema.mjs` | manifest+script-call | Writes `schemas/media-slot.schema.json` (Spec 49 FR-49-34): the one JSON Schema of a media slot that the cloner and `scripts/wp-build-page.js` write… |
-| `generate-motion-base-transitions.py` | manifest | the stylesheet transition entries a hover state would otherwise replace. |
+| `generate-motion-base-transitions.py` | manifest+script-call | the stylesheet transition entries a hover state would otherwise replace. |
 | `generate-motion-editor-defs.py` | script-call | - writes src/components/motion/generated-motion-defs.json. |
 | `generate-motion-presets-json.py` | script-call+skill | - writes src/components/motion/generated-motion-presets.json. |
-| `generate-motion-stagger-columns.py` | manifest+npm+skill | - writes the grid-columns attribute map the stagger helper reads (FR-38A-24). |
-| `generate-shop-settings-attributes.js` | manifest | The shop settings that moved from the Customizer onto WooCommerce's shop blocks are defined once, in includes/woocommerce/shop-settings/settings.json… |
-| `generate-svg-allowlist.js` | manifest+npm | Single source of truth for the SVG sanitiser allowlist, PHP -> JS. |
+| `generate-motion-stagger-columns.py` | manifest+npm+script-call+skill | - writes the grid-columns attribute map the stagger helper reads (FR-38A-24). |
+| `generate-shop-settings-attributes.js` | manifest+script-call | The shop settings that moved from the Customizer onto WooCommerce's shop blocks are defined once, in includes/woocommerce/shop-settings/settings.json… |
+| `generate-svg-allowlist.js` | manifest+npm+script-call | Single source of truth for the SVG sanitiser allowlist, PHP -> JS. |
 | `generate-tooling-catalogue.py` | script-call | DERIVE the tooling catalogue in .claude/catalogues/tooling.md. |
 | `generative-background/capture-render.mjs` | script-call | Render the SHIPPING generative-background module and capture a PNG. |
 | `generative-background/extract-reference-matrices.mjs` | script-call | Extract GROUND-TRUTH transform matrices from the reference rig. |
@@ -561,15 +564,16 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `lib/e14-js-leaf.js` | script-call | E14: a control whose element no PHP markup emits because front-end JS builds it (`const time = el( 'span', 'sgs-x__time', '0:00' );`). |
 | `lib/e14-markup-splice.js` | script-call | E14 markup splice (triage section 7, gap 13). |
 | `lib/e14-unknown-tag.js` | script-call | E14: a bare tag in a declaring selector (`.x figcaption`) against an element whose tag name the markup builds at run time (`<%1$s class="x__cap">`). |
-| `lib/emit_shape.py` | manifest+script-call | emit_shape -- how does a block carry one content attribute? ⚠ **header disputes this — it IS wired** |
+| `lib/emit_shape.py` | manifest+script-call+test-import | emit_shape -- how does a block carry one content attribute? ⚠ **header disputes this — it IS wired** |
 | `lib/framework-db.js` | script-call | $SGS_FRAMEWORK_DB names a database copy; without it the first non-empty shared database under ~/.claude/skills/sgs-wp-engine/ is used. A script asks… |
 | `lib/framework_db.py` | script-call+test-import | the one answer to "which framework database does this process use?". |
+| `lib/identity_early.py` | script-call+test-import | Stage 14's code read in a process of its own, started before Stage 1 of a whole reseed (sgs-update-v2.py::main). |
 | `lib/identity_editor.py` | script-call | identity_editor -- the editor-side and stylesheet reads behind two `block_identity_facts` facts. |
 | `lib/identity_facts_selftest.py` | script-call | identity_facts_selftest -- planted fixtures for `block_identity_facts.py --self-test`. |
 | `lib/identity_markup.py` | script-call+test-import | identity_markup -- the tags, ARIA roles and ARIA attributes each SGS block can print, followed through every source |
 | `lib/identity_pinned.py` | manifest+script-call | identity_pinned -- the markup that code outside the repo prints, read from pinned source. |
 | `lib/identity_scan.py` | script-call | identity_scan -- read the markup a piece of PHP or JS source can print, from its text alone. |
-| `lib/identity_sources.py` | script-call | identity_sources -- which code can print into a block's output, followed from the block's own files. |
+| `lib/identity_sources.py` | script-call+test-import | identity_sources -- which code can print into a block's output, followed from the block's own files. |
 | `lib/identity_values.py` | script-call | identity_values -- the values a block's code settles (the resolving half of `identity_markup.py`). |
 | `lib/jsx-scan.js` | manifest+script-call | Shared reader for the editor-inspector detectors (Stage E2 codemods): parse one source file with @babel/parser, walk its JSX with the chain of… |
 | `lib/kit-show-when.mjs` | script-call | Validation of a kit declaration's `showWhen` (the condition under which a built-in button or the carousel dots print), shared by the button kit's and… |
@@ -579,12 +583,16 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `lib/motion_spec_pins.py` | script-call | motion_spec_pins -- the motion schema's spec-stated values, compared with Spec 38A itself. |
 | `lib/object_attr_shape.py` | script-call+test-import | shared object-attribute shape discriminator. |
 | `lib/proven_shape.py` | script-call+test-import | : whether a setting holds one value per device, from what its block renders. |
-| `lib/render_emits.py` | script-call | render_emits -- does a block's own render emit a given attribute? |
+| `lib/render_emits.py` | script-call+test-import | render_emits -- does a block's own render emit a given attribute? |
+| `lib/reseed_inputs.py` | script-call+test-import | What the last good full reseed read and wrote, so that a run with nothing changed is skipped (sgs-update-v2.py::main). |
 | `lib/scalar_tier_rules.py` | script-call+test-import | Rules for attributes that moved from one scalar to a {desktop, tablet, mobile} object. |
+| `lib/scan_parts.py` | script-call | One block's parts as the source scanner reads them, importable by name so a process pool can run it. |
+| `lib/seed_stamp.py` | script-call | which code a framework database was seeded from. |
 | `lib/setting_record_cache.py` | script-call+test-import | Keeps the setting-record render cache (setting-record/render.py::CACHE_ROOT) from growing without end. |
 | `lib/setting_record_fast.py` | manifest | the build gate `setting-record/check.py --changed`, with the run-long memos switched on. |
 | `lib/site-secrets.mjs` | script-call+test-import | A site's login file and key for the plugin's Node probes: they come from the site's entry in scripts/computed-route/calibration-targets.json… |
 | `lib/site_secrets.py` | script-call+test-import | A site's secrets file and key, from its entry in scripts/computed-route/calibration-targets.json. |
+| `lib/source-stamp.js` | — | Writes build/.source-stamp-<script\|module>.json: the md5 (LF line endings) of every repository file a webpack compile read, and the list of files… |
 | `lib/spacing-sweep.php` | script-call | The spacing migration's attribute rewrite: the one function the WP-CLI sweep of saved content |
 | `lib/stage8-cli.js` | script-call | to keep stage8-audit.js under the repo's 250-line limit. No browser, no network — `makeRunId` is deterministic given an explicit `now` (never calls… |
 | `lib/stage8-lighthouse.js` | script-call | out purely to keep stage8-audit.js under the repo's 250-line limit. This is the ONLY module in the stage8 family that touches a real browser/network… |
@@ -596,11 +604,12 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `lib/stage8-self-test-network.js` | script-call | purely so no self-test file exceeds the repo's 250-line limit. Orchestrated by `stage8-self-test.js` via `runNetworkSelfTests(check)`. |
 | `lib/stage8-self-test.js` | script-call | launches a browser or touches the network — every assertion runs against fixture Lighthouse Result objects, so the SAME pure functions that a real… |
 | `lib/sweep-preg.php` | script-call | What the saved-content sweeps share for matching a block delimiter's attributes: one pattern and one result check. |
+| `lib/worker_pool.py` | manifest+script-call | process-pool workers that end when the process that made the pool ends. |
 | `lint-responsive-controls.py` | manifest+script-call | FR-36-24 structural gate (FP-9 for responsive controls). |
-| `lints/bem-lint.py` | script-call | BEM compliance lint — Stage 0.1 of /sgs-clone (Spec 31). |
-| `lints/lint-spec-drift.py` | manifest+npm+script-call | Spec-drift lint — do the specs describe things that actually EXIST? ⚠ **header disputes this — it IS wired** |
-| `lints/lint-theme-css-hardcodes.py` | script-call | Theme-CSS hardcode lint — arbitrary typography/colour literals in THEME CSS. |
-| `lints/token-lint.py` | script-call | Token-discovery lint — Stage 0.5 of /sgs-clone (Spec 31, FR38). |
+| `lints/bem-lint.py` | — | BEM compliance lint — Stage 0.1 of /sgs-clone (Spec 31). |
+| `lints/lint-spec-drift.py` | manifest+npm+script-call+test-import | Spec-drift lint — do the specs describe things that actually EXIST? ⚠ **header disputes this — it IS wired** |
+| `lints/lint-theme-css-hardcodes.py` | manifest+test-import | Theme-CSS hardcode lint — arbitrary typography/colour literals in THEME CSS. |
+| `lints/token-lint.py` | — | Token-discovery lint — Stage 0.5 of /sgs-clone (Spec 31, FR38). |
 | `make-outline-safe-fonts.py` | — | Write overlap-free static woff2 instances of a variable font, for text drawn with -webkit-text-stroke. |
 | `make-visual-diff-reports.py` | script-call | Emit visual-diff reports, each citing ITS OWN measurement. |
 | `mark-postbuild-done.js` | npm | The last step of npm's postbuild: writes build/.postbuild-done once every postbuild step has passed. |
@@ -759,7 +768,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `motion-qa/probe-row-collapse-reduced-motion.mjs` | — | Header row-collapse under `prefers-reduced-motion` (Spec 37 FR-37-40 / Spec 38 §12). |
 | `motion-qa/probe-scheduler.mjs` | manifest+script-call | Probe scheduling for `run-live-probes.mjs`: command-line options, tier and `--only` selection, and the parallel scheduler with its captured-output… |
 | `motion-qa/probe-scroll-progress.mjs` | script-call | Spec 38A unit M5.8b: live acceptance of the scroll-progress effect (FR-38A-36) on a deployed site. |
-| `motion-qa/probe-sheen.mjs` | — | Spec 38A unit M5.10: acceptance of the sheen sweep (FR-38A-35, FR-38A-49) in real engines. |
+| `motion-qa/probe-sheen.mjs` | script-call | Spec 38A unit M5.10: acceptance of the sheen sweep (FR-38A-35, FR-38A-49) in real engines. |
 | `motion-qa/probe-step13-pin-focus.mjs` | script-call | Step 13 (Motion Wave D register) — pin + horizontal-panel keyboard story. |
 | `motion-qa/probe-tier-w-surface.mjs` | — | Live probe — Tier W surface-treatment effect (Spec 38 §1.2b). |
 | `motion-qa/probe-vanilla-off-per-tier.mjs` | script-call | Spec 38A FR-38A-23: live proof that a layer's per-device `off` reaches the Tier V runtimes and the effect stylesheets, not only the Tier G boot gate… |
@@ -782,8 +791,8 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `nav-qa/check-fixture-fidelity.py` | manifest | compare the nav-drawer POC content plan to the harvest. |
 | `nav-qa/crawl-assert.mjs` | — | bar+dropdown+mega link AND mega content must be present in the PRE-JS HTML (what a crawler / no-JS user gets), never injected client-side. |
 | `nav-qa/elementfrompoint-sweep.mjs` | manifest+script-call | occlusion sweep, carried verbatim from Spec 34 FR-S9-5 / FR-34-7. |
-| `nav-qa/gate3c/parity-indus.mjs` | — | Parity config: the wholesale-food client's mega-menu draft against its copy on sandybrown (page 4465, header 4461). |
-| `nav-qa/gate3c/parity-lamalama.mjs` | — | Parity config: the reference site's floating pill against its copy on sandybrown (page 4446, header 4435). |
+| `nav-qa/gate3c/parity-indus.mjs` | script-call | Parity config: the wholesale-food client's mega-menu draft against its copy on sandybrown (page 4465, header 4461). |
+| `nav-qa/gate3c/parity-lamalama.mjs` | script-call | Parity config: the reference site's floating pill against its copy on sandybrown (page 4446, header 4435). |
 | `nav-qa/late-css-ab.mjs` | — | WHAT IT ASSERTS |
 | `nav-qa/lib/elementfrompoint-sweep-selftest.mjs` | script-call | `elementFromPoint` occlusion sweep. |
 | `nav-qa/lib/openness-guard.mjs` | script-call | for every nav-qa script that measures or captures an interactive surface. |
@@ -816,6 +825,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `perf/measure-frame-cost.mjs` | — | Q6 (generative-background engine) — what does a frame of the WebGL folded-ribbon layer actually cost? |
 | `placement-reach.py` | manifest+npm+script-call | how far does THE PLACEMENT RULE actually reach? |
 | `playwright-fetch.js` | script-call+skill | Usage: node playwright-fetch.js <url> Writes the fully-rendered HTML to stdout. Used by sgs-update-v2.py Stage 2 Source 4 as a fallback when urllib… |
+| `probe-early-open.mjs` | — | The menu and bag drawers answer a tap whether or not the page's module scripts have arrived, and stay right when they do (includes/drawer-early.php… |
 | `probes/build-noJS-autoplay-fixture.py` | — | Create (or verify) the canary page for owed-debt item 3: the no-JS autoplay/muted |
 | `probes/build-smil-bypass-fixture.py` | script-call | Create the canary page carrying the REAL-PATH SMIL bypass payload for |
 | `probes/extend-page-3145-video-svg.py` | script-call | Extend canary page 3145 (`[GATE - DO NOT DELETE] media atom object-fit |
@@ -844,6 +854,11 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `qa/lib/live-colour-probe.php` | script-call | WP-CLI probe for check-custom-colour-survives.py --live: renders each job's block through the real render_block() on a live site and prints the… |
 | `qa/lib/manifest-stub.php` | script-call | A variable product's configurator for the render harness, loaded only by `--manifest-file` (with `--product-file` naming a `"type": "variable"`… |
 | `qa/lib/motion-targets-stubs.php` | script-call | Stand-ins the render harness loads only under `--motion-targets` (scripts/check-motion-part-render-paths.py is the caller): the block type registry… |
+| `qa/lib/php-service/client.php` | manifest+script-call+skill+test-import | sgs_shell_exec(): shell_exec() for tests, with the offline block renders answered by one warm PHP process. |
+| `qa/lib/php-service/keeper.php` | manifest+script-call | Starts the render server, prints its port, and stops it when the caller's pipe closes: the server cannot outlive the process that started it, however… |
+| `qa/lib/php-service/router.php` | script-call+skill | One render inside the long-lived `php -S` process (client.php, php_render_service.py). Each request is a fresh PHP request (no state is left from the… |
+| `qa/lib/php_render_service.py` | script-call | The warm PHP render process for Python callers: the same server the PHP tests use (php-service/), so a script that runs |
+| `qa/lib/render-block-registrars.php` | script-call | Which plugin files register a render_block filter, for render-css-harness.php's --render-block-filters. |
 | `qa/lib/render-css-harness.php` | script-call | Standalone render.php executor for CSS-effect assertions |
 | `qa/lib/sgs-is-frontend-render-stub.php` | script-call | Reproduces SGS\Blocks\sgs_is_frontend_render() (class-sgs-css-registry.php) verbatim, for plugins/sgs-blocks/src/blocks/business-info/render.php. |
 | `qa/lib/social-icon-measure.mjs` | script-call | Measures round social-icon links on a rendered page (a Claude Design draft or an SGS page) so two renders can be compared property by property: the… |
@@ -860,13 +875,14 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `qa/probe-shop-filters.mjs` | — | Live probe for the shop filter panel (theme/sgs-theme/assets/js/sgs-shop-filters.js and woocommerce.css section 8). Checks what a shopper sees, on… |
 | `qa/social-icon-draft-compare.mjs` | script-call | Measures the footer social icons of two design drafts and the SGS QA rows that reproduce them, at rest, with :hover forced and with :focus-visible… |
 | `qa/social-icon-local-render.mjs` | — | Renders the QA tree's social-icons rows through the real render.php files (the PHPUnit child fixture) into one static page that links the built block… |
+| `regenerate-generated-files.py` | script-call+test-import | Run every generator of a committed file, in dependency order, those of one wave side by side. |
 | `remove-vacuous-style-engine-guard.py` | manifest+npm | Delete the vacuous `function_exists( 'wp_style_engine_get_styles' )` guard. |
 | `report-label-less-responsive-overrides.py` | manifest | lists every <ResponsiveOverride> mount that passes no `label`. |
 | `row-fit-sweep.mjs` | — | row-fit-sweep — reusable Playwright width-sweep verification harness. |
 | `run-gates.py` | commit-gate+manifest+npm+script-call+skill+test-import | the consolidated gate runner. |
 | `run-motion-fx-generators.js` | manifest+npm+script-call+skill | motion-fx generator chain (seed-motion-fx-registry.py, generate-fx-effects-php.py, generate-fx-qualifying-blocks.py, generate-motion-presets-json.py). |
 | `run-motion-gates.py` | manifest+npm | run every motion gate and print one table (Spec 38A phase M1). |
-| `run-php-suite-shard.py` | manifest | : run one part of the PHPUnit suite, so the six parts run side by side as full-tier gates. |
+| `run-php-suite-shard.py` | manifest | : run one part of the PHPUnit suite, so the full-tier gates run its parts side by side. |
 | `scan-component-adoption.js` | script-call | WHY THIS EXISTS |
 | `scrim/check-scrim.py` | manifest | the viewport-scrim detector (Wave 3C U-2, family M-14). |
 | `seed-48-sku-fixture-v2.php` | — | SGS 48-SKU Fixture — v2 ADDITIVE presentation-meta seeder (Spec 27 Phase 2). |
@@ -885,7 +901,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `setting-record/browser/wp_product.php` | script-call | A plain simple product for a basket (capture_host.py): wp eval-file wp_product.php. Made once on a scratch copy, found again by its SKU; prints its… |
 | `setting-record/browser/wp_template.php` | script-call+test-import | Sets the content of block templates of the active theme on a scratch copy: wp eval-file wp_template.php <file.json> where the file maps a template… |
 | `setting-record/cascade.py` | script-call | A small CSS cascade: flatten stylesheets (nesting, @media, @supports, @layer, @container), match rules to elements |
-| `setting-record/changed.py` | manifest+script-call | Which blocks the setting check runs on in a build gate (check.py --changed): only those a change can touch, never the |
+| `setting-record/changed.py` | manifest+script-call+test-import | Which blocks the setting check runs on in a build gate (check.py --changed): only those a change can touch, never the |
 | `setting-record/check.py` | manifest+script-call+skill | The setting-record check: run a block's real render code offline for every setting and compare what changes with the |
 | `setting-record/check_dead_paint.py` | manifest | A setting the record tested as painting nothing, that the route cannot place from the database either, and that could paint. |
 | `setting-record/computed.py` | manifest+script-call | Compute a property's value on an element of a rendered page, offline: the cascade (cascade.py), inheritance, var() |
@@ -901,6 +917,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `setting-record/scriptsets.py` | script-call | What a front-end script sets on the page after the server render: the classes and attributes only a browser shows. |
 | `setting-record/seed_fixtures.py` | manifest+script-call | Give every block a fixture in fixtures.json from the curated source that exists, never by hand per block. |
 | `setting-record/selftest.py` | script-call | Prove the setting-record check can fail: plant four faults, one per scratch copy of the plugin, and see the check name each. |
+| `setting-record/service-harness.php` | script-call | The offline runner inside the warm PHP render process (render.py::warm_render), which takes no `-d` settings: loads the included-files hook the… |
 | `setting-record/shipped-css.js` | script-call | The CSS a block's stylesheet ships as: the source text with the build's own postbuild rewrites applied, in the order package.json's `postbuild` runs… |
 | `setting-record/split_fixtures.py` | manifest+npm | Each fixtures.json entry holds the plain block in `attributes` (what a new node renders, plus the stand-ins it needs to |
 | `setting-record/stamp.py` | manifest+script-call+test-import | What a block's record was checked against, and which blocks a change touches. |
@@ -982,7 +999,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `theme-extractor/font_weights.py` | script-call | weight evidence for the Google fonts the extractor self-hosts (Spec 33). |
 | `theme-extractor/heading_weight.py` | script-call | Heading font weight from measurement (Spec 33, declared-design path only). |
 | `theme-extractor/layout-census.js` | script-call | LAYOUT_CENSUS_SRC is serialised into the browser context by measure.js, so it must not close over anything in Node scope. measure.js runs it once per… |
-| `theme-extractor/measure-node.js` | script-call | state reads, the component probe). The *_SRC functions run in the browser: they are serialised into the page and therefore must not close over… |
+| `theme-extractor/measure-node.js` | manifest+script-call | state reads, the component probe). The *_SRC functions run in the browser: they are serialised into the page and therefore must not close over… |
 | `theme-extractor/measure.js` | script-call | THE IRON LAW (Spec 33 FR-33-1/33-3): the value the extractor ships is always the COMPUTED value on a really-rendered node — never a raw source… |
 | `theme-extractor/merge.py` | script-call+skill | lay a generated snapshot over the client's existing one (FR-33-11, non-destructive). |
 | `theme-extractor/motion_tokens.py` | script-call+skill | the draft's easing curves and hover movement timing (FR-33-1). |
@@ -1015,7 +1032,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `value-matcher/inheritance.py` | test-import | Default-inheritance lookup module. |
 | `value-matcher/match.py` | manifest+script-call+skill+test-import | Token value-matcher for the SGS Deterministic Draft-to-SGS Converter pipeline. |
 | `variant-value-extractor/extract-variation-values.js` | script-call | each variation's `attributes` object as PLAIN JSON to stdout. |
-| `verify-reseed-identity.py` | — | proves a faster reseed produces exactly what the old one did. |
+| `verify-reseed-identity.py` | script-call | proves a faster reseed produces exactly what the old one did. |
 | `visual-report-sha.py` | script-call | Content hash binding a visual-diff report to the change it actually describes. |
 | `what-paints.py` | hook+script-call | which settings can paint a CSS property on a part of a block, from the framework database. |
 | `wiring-fingerprint/editor_facts.js` | script-call | Editor-side facts for the wiring-fingerprint gate (read-only). |
@@ -1047,10 +1064,11 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1176 scripts
+#### `scripts/` — 1216 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
+| `check-draft-loads.py` | manifest | A draft is loaded through the check that it came up: refuses a new page load in draft-reading code that skips it. |
 | `check-first-paint.mjs` | manifest+script-call | First-paint gate against a LIVE site (F-lite). |
 | `check-image-sizes.mjs` | manifest+script-call | Image-sizes gate: does every photo the framework draws ask the browser for a file the right width? node scripts/check-image-sizes.mjs --site <name>… |
 | `check-login-click-timeout.py` | manifest | Every click on WordPress's Log In button names its own timeout: refuses a `click( '#wp-submit' )` that leaves Playwright's 30 s default. |
@@ -1060,6 +1078,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `check-route-test-deletions.py` | commit-gate | Refuse a commit that deletes cloning-route tests without a stated reason. |
 | `check-rule-labels.py` | manifest | : the framework principles are cited as FP-<n>, never by an archived spec's number. |
 | `check-secrets-lookup.py` | manifest+script-call | A site's secrets file and key come from its calibration-targets entry, never from its name: refuses a secrets path or key built from a site name. |
+| `check-shop.mjs` | script-call | Can a shopper still buy? A real browser at phone size adds a real product with the page's own button, opens the basket (the line is there and its… |
 | `check-spec-id-landing.py` | manifest | Prove every ID the Spec 32 and Spec 47 section ledgers carry lands in a live spec. |
 | `computed-route/answer-sheet.mjs` | script-call+skill | Answer-sheet scorer (Spec 48 route-accuracy R1). |
 | `computed-route/apply-options.mjs` | manifest+script-call | The applier's site-option step: values that live in site options, not block settings, read from the draft and written on the local mirror. Today: the… |
@@ -1075,7 +1094,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/check-approved.mjs` | script-call+skill | The skeleton standing rules measured against the client's approved review outcomes (Spec 48 FR-48-6): node scripts/computed-route/check-approved.mjs… |
 | `computed-route/check-refs.mjs` | — | Checks that every draft link of a skeleton names exactly one draft element (Spec 48 §3.4, R-47-4). |
 | `computed-route/clone-surface.mjs` | manifest+script-call | The surface command: one or more surfaces of a client cloned onto a site through every stage, passing only when every stage ran. |
-| `computed-route/confirm-canvas.mjs` | script-call | Live confirmation of lib/triage.mjs::canvasSettable's claims, BY FAMILY, read-only. |
+| `computed-route/confirm-canvas.mjs` | manifest+script-call | Live confirmation of lib/triage.mjs::canvasSettable's claims, BY FAMILY, read-only. |
 | `computed-route/content-coverage.mjs` | manifest+script-call | The content coverage check: every content setting of an SGS block has a way a re-clone fills it from the draft, or a named gap row… |
 | `computed-route/content-sync.mjs` | manifest | Copies a client's built surfaces from its local mirror to the test site it mirrors (lib/content-sync.mjs): node… |
 | `computed-route/custom-css-log.mjs` | manifest+script-call | The per-draft Custom CSS log (Spec 48 FR-48-109, ruling F): merges every surface's latest Fill report's Custom CSS rules and refusals into… |
@@ -1160,6 +1179,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/apply-position.mjs` | manifest+script-call | Position matching, the applier's last pairing step. A draft element a record names that no pair or skeleton node reaches is looked for among the… |
 | `computed-route/lib/apply-probe-items.mjs` | manifest+script-call | Items from a probe (lib/apply-probes.mjs): one differing computed value of a part becomes a setting write through the resolver, found by the DB's… |
 | `computed-route/lib/apply-probes.mjs` | manifest+script-call | The applier's element probes: parts of a block the pairing does not reach, read on both sides at 1440 into facts[ key ].probes. |
+| `computed-route/lib/apply-read-cache.mjs` | manifest+script-call | Where apply.mjs keeps its draft reads between runs: one folder per draft content and reading code, so a read taken from another export, or by other… |
 | `computed-route/lib/apply-read.mjs` | manifest+script-call | The applier's reads: one surface at one width on one side, every paired element's facts after entrances have played. |
 | `computed-route/lib/apply-records.mjs` | manifest+script-call | The handoff's animations.json as the applier's families read it: which records name a paired draft element, and what a state record asks for. A… |
 | `computed-route/lib/apply-reveal-read.mjs` | script-call | The applier's read of draft elements that exist only in a reveal state (lib/skeleton-reveal.mjs): an accordion's answer, a later step of a form. A… |
@@ -1182,11 +1202,12 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/approved-identity.mjs` | script-call | Which proposed row a Bean approval (sites/<client>/build/intake/approved-decisions.json) still names. An approval's `rowId` is… |
 | `computed-route/lib/backlog-recheck.mjs` | manifest+script-call+skill | Re-check of the cross-client framework backlog (Spec 48 FR-48-68): re-runs G3 to G6 (lib/gate-chain.mjs's own gate functions) for every width of… |
 | `computed-route/lib/block-choice.mjs` | manifest+script-call | Which block the route chose for each draft section, against the block a person chose when building the same page by hand (tools/block-choice.mjs).… |
+| `computed-route/lib/block-sheet.mjs` | manifest+script-call | A block's own stylesheet as rules, and which of them reach a part at rest. A leaf module: the readers and writers of a block's look import it without… |
 | `computed-route/lib/block-wordings.mjs` | manifest+script-call | The words a block says of its own accord, read from its source (Spec 48 FR-48-7, for lib/draft-wordings.mjs's report): a block.json default the saved… |
 | `computed-route/lib/brand-registry.mjs` | manifest+script-call | The brand and contact registry (plugins/sgs-blocks/includes/data/brand-registry.json, FP-1): read from the one file, never copied into a table here.… |
 | `computed-route/lib/browser-close.mjs` | script-call | Closing a Chromium browser without waiting on a page that cannot answer. A graceful close waits on every page's main thread (Playwright's own bound… |
 | `computed-route/lib/build-compare.mjs` | manifest+script-call+skill | The sgs-blocks build on a local mirror against the build on a test site, before a mirror's database is pushed |
-| `computed-route/lib/build-turn.mjs` | manifest+script-call | One build or applier write at a time on a site, across processes. Solve (solve.mjs) runs on several surfaces at once, each in its own process, and… |
+| `computed-route/lib/build-turn.mjs` | manifest+script-call | Turns at writing a site, across processes (site runs, Solves and appliers started by hand alike). A turn is a folder in the route's cache… |
 | `computed-route/lib/cache.mjs` | hook+script-call+skill+test-import | What a reader works from for one block (§3.2): the setting record and the client's site look, in the keys the route reads… |
 | `computed-route/lib/calibrate-content.mjs` | manifest+script-call | The content side of the setting record's instance planning (FR-47-2, Spec 48 §3.2): which elements a setting makes appear or disappear |
 | `computed-route/lib/calibrate-instances.mjs` | manifest+script-call | Which instances one block's plan holds (FR-47-2): a default per fixture variant, then one marked instance per setting and marker, each carrying the… |
@@ -1196,6 +1217,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/calibration-refs.mjs` | manifest+script-call | Site references a fixture can name (Spec 48 §3.2); only the token functions' test calls them now, and `wpCommand` and `evalScript` serve the site… |
 | `computed-route/lib/cap-centres.mjs` | manifest+script-call | Whether a calibrated setting of a block's root caps its width and switches side margins on beside the cap (the setting record's `effects`: sgs/text… |
 | `computed-route/lib/capabilities.mjs` | manifest+script-call+skill | The capability inventory (clone coverage plan Phase 1, steps 1.1 and 1.2): everything the SGS framework offers and everything a draft can hold, as… |
+| `computed-route/lib/catalogue-brands.mjs` | manifest+script-call | The brands a shop draft lists (Spec 48 FR-48-92), read from the draft's own logic, never from the names: |
 | `computed-route/lib/catalogue-card-facts.mjs` | manifest+script-call | The product card's per-product words a draft holds in its product records (Spec 48 FR-48-92, MERGED F-34): the badge on the card's picture, the note… |
 | `computed-route/lib/catalogue-derived.mjs` | manifest+script-call | A product field the draft builds with one of its own methods (Spec 48 FR-48-92, FR-48-96). A draft often decorates each record before its page reads… |
 | `computed-route/lib/catalogue-facets.mjs` | manifest+script-call | The draft catalogue's filter facets (Spec 48 FR-48-92): each record field a filter callback over the product records tests… |
@@ -1241,16 +1263,23 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/discovered-layout.mjs` | manifest+script-call | Which discovered values may answer a row (lib/resolve.mjs::resolveDiscovered, lib/css-equivalence/effect.mjs::discoveredWrite). A discovered… |
 | `computed-route/lib/discovered-reads.mjs` | manifest+script-call | The one reader of a discovered setting's recorded reads (the site look's `discovered`, lib/calibrate.mjs::discoverEffects… |
 | `computed-route/lib/draft-add-press.mjs` | manifest+script-call | What the draft does when its own add-to-bag button is pressed (Spec 48 FR-48-87, FR-48-61), found by pressing the button and watching the page, never… |
+| `computed-route/lib/draft-boot.mjs` | manifest+script-call | Whether a draft page came up, so that what reads missing on it is really not shown. A Claude Design draft whose runtime file (React, from the… |
 | `computed-route/lib/draft-branches-io.mjs` | script-call | The files lib/draft-branches.mjs::branchIndex joins for one surface: `<surface>.origin.json` (written by fill.mjs), the fact record… |
 | `computed-route/lib/draft-branches.mjs` | manifest+script-call | FR-48-12 item 2: a row whose draft side is blank is classed by the draft's `sc-if` branches (Spec 48 §3.7). The row's live element is joined to its… |
 | `computed-route/lib/draft-defects-file.mjs` | manifest+script-call | Reads, merges and writes a client's `sites/<client>/build/qa/draft-defects.json` (Spec 48 FR-48-69) and renders the text that goes to Claude Design… |
 | `computed-route/lib/draft-defects.mjs` | manifest+script-call | The per-client draft-defects list (Spec 48 FR-48-69, FR-48-34): every draft defect intake found (intake.json `draftDefects`, grouped by the class… |
 | `computed-route/lib/draft-identity.mjs` | manifest+script-call | A Solve row's draft identity and its declared draft value, as G2 (lib/gate-chain.mjs) and gaps.json read them. A Solve row names its live node… |
+| `computed-route/lib/draft-internet.mjs` | manifest+script-call | The files a draft loads from the internet (its React runtime, font files and stock photos), kept on this computer after the first load and served… |
 | `computed-route/lib/draft-link.mjs` | manifest+script-call | A draft link's destination as the site address of the page-map row it reaches (Spec 48 FR-48-6 "Links", over FR-48-26's routing adapters and… |
+| `computed-route/lib/draft-list.mjs` | manifest+script-call | What a draft's logic does with a list its template loops over: the variables it is made from, and whether it is cut to a part of them (Spec 48… |
+| `computed-route/lib/draft-shop-empty.mjs` | manifest+script-call | The draft's empty shop (Spec 48 FR-48-92): what a product list shows when it comes up empty (a brand's page with no product, a filter or a search… |
+| `computed-route/lib/draft-shop-heading.mjs` | manifest+script-call | The heading a shop draft names after its filter state (Spec 48 FR-48-61): a heading element bound to a chain of "exactly one choice of this filter… |
+| `computed-route/lib/draft-shop-query.mjs` | manifest+script-call | The shop query a draft's own filter settings make (Spec 48 FR-48-6 "Links"): what a click handler sets on the shop's filter state… |
 | `computed-route/lib/draft-toast.mjs` | manifest+script-call | The draft's add-to-bag message, read into the two places a site holds it (Spec 48 FR-48-87, EC-027): its look is the theme snapshot's… |
 | `computed-route/lib/draft-tokens.mjs` | script-call | The draft's own tokens as a lookup for the shared var() reader (scripts/parity/lib/css-vars.mjs::resolveVars): every custom property declared in the… |
 | `computed-route/lib/draft-wordings.mjs` | manifest+script-call | Every wording a draft can say, read from its own code (Spec 48 FR-48-7). A read of the draft records only the wording that shows in the state it… |
 | `computed-route/lib/draft.mjs` | manifest+script-call+skill+test-import | Serves a draft that exists only as local files (Fill step 1, FR-47-4): a static server on 127.0.0.1 at an ephemeral port, so the browser reads the… |
+| `computed-route/lib/drawing.mjs` | manifest+script-call+skill | The unsaved drawing (Spec 48 route-accuracy R6), the pure parts: what a drawing request carries, how two drawn pages are compared, and which settings… |
 | `computed-route/lib/effect-css-equivalent.mjs` | manifest+script-call | The CSS equivalent of a script-driven effect no SGS effect expresses (Bean 2026-11-01, Spec 48 FR-48-17 and the Custom CSS route, Spec 32 FR-32-20)… |
 | `computed-route/lib/element-facts.mjs` | manifest+script-call | Reads of an inventory element's computed values for the skeleton rules (Spec 48 section 3.4). The inventory's browser read records, at each width an… |
 | `computed-route/lib/entrance.mjs` | manifest+script-call+test-import | Entrance start (Spec 38A): a block with an entrance that the draft shows at rest while live still holds it hidden is one whose draft plays its… |
@@ -1305,6 +1334,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-filter-band.mjs` | manifest+script-call | An accordion's search box and topic chips drawn inside the section above it (Spec 48 FR-48-8; a help page whose coloured title section ends with the… |
 | `computed-route/lib/fill-finder-tag.mjs` | manifest+script-call | A tpl finder names its draft element by position, so a finder written on one version of the draft can resolve to a neighbour on another. |
 | `computed-route/lib/fill-fixture.mjs` | manifest+script-call | A setting-record fixture's styling preconditions, as Fill sees them (Spec 48 §3.4). The site look renders a block's default instance with its… |
+| `computed-route/lib/fill-font-relative.mjs` | manifest+script-call | A calibrated default stated in the element's own font size (an icon drawn `width: 1em`) is that length only at the font size calibration read it at… |
 | `computed-route/lib/fill-form-behaviour.mjs` | manifest+script-call | A cloned form keeps its behaviour (Spec 48 FR-48-100, FR-48-57), the parts Fill's form pass (lib/fill-form.mjs::formWrites) writes beside each… |
 | `computed-route/lib/fill-form-buttons.mjs` | manifest+script-call | The words of a multi-step form's own buttons (Spec 48 FR-48-57). The skeleton absorbs the draft's Next and Back buttons into the form block… |
 | `computed-route/lib/fill-form-inset.mjs` | manifest+script-call | The inner padding of a form card whose steps came out of a padded body wrapper (Spec 48 FR-48-57; the finished site pads the form itself: `sgs/form`… |
@@ -1312,6 +1342,8 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-form-schema.mjs` | manifest+script-call | What the draft's logic says about a form (Spec 48 FR-48-57; the logic half of the form writer in lib/fill-form.mjs). |
 | `computed-route/lib/fill-form-tile-look.mjs` | manifest+script-call | The label look every tile field of a form shares is the form's own setting (`sgs/form` `tileLabel*`, painted on every `.sgs-form-tile__label` inside… |
 | `computed-route/lib/fill-form.mjs` | manifest+script-call | The form writer (Spec 48 FR-48-57, FR-48-48; the route half of Spec 04 FR-4-3 to FR-4-11). A draft form control that the skeleton proposed as an… |
+| `computed-route/lib/fill-gap-axes.mjs` | manifest+script-call | One gap setting holds a grid's row gap and its column gap (lib/fill-resolve-state.mjs::gapAgreement), so writing one axis moves the other: an axis… |
+| `computed-route/lib/fill-gap-items.mjs` | manifest+script-call | What a gap separates (lib/fill-resolve-state.mjs::planSpacing). A flex or grid gap runs between the items of the element that holds it. A node's… |
 | `computed-route/lib/fill-gap-margin.mjs` | manifest+script-call | A gap the draft puts between an element's stacked children, painted by the margin one of the block's settings puts under the child above (an item… |
 | `computed-route/lib/fill-glyph-ink.mjs` | manifest+script-call | A glyph is sized by the ink it draws, not by its box. A draft's icon is often an image or a typed character whose drawing fills less than its box (a… |
 | `computed-route/lib/fill-glyph-marker.mjs` | manifest+script-call | A block's leading marker layer (`::before`, lib/skeleton-conserve-slots.mjs::LEADING_LAYER) paints its colour as a background |
@@ -1388,6 +1420,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-part-margin.mjs` | manifest+script-call | A margin the draft states on one of a block's parts only at some read widths (Spec 48 FR-48-50). The residual pass refuses a layout property the… |
 | `computed-route/lib/fill-part-pairing.mjs` | manifest+script-call | Part pairing (Spec 48 FR-48-3, "code first, render confirms"): a setting the framework DB places on a part of a block |
 | `computed-route/lib/fill-part-present.mjs` | manifest+script-call | Whether the part a calibrated slot names is in a node (Spec 48 FR-48-81). A slot path can run through a child block the block's own render does not… |
+| `computed-route/lib/fill-partial-read.mjs` | script-call | Whether Fill read an opened surface at only some of the widths the draft puts it at (opener.json, lib/fill-open.mjs). A surface read like that holds… |
 | `computed-route/lib/fill-picture-box.mjs` | manifest+script-call | A picture the draft paints as a box's own background (`<div style="background-image:url(x.jpg); background-size:cover">`, a card photo drawn with… |
 | `computed-route/lib/fill-pin-stage.mjs` | manifest+script-call | The box a pinned timeline takes from the stage it unwrapped (Spec 48 FR-48-8; lib/skeleton-propose.mjs, `rules.pinnedPanelRow.unwrapStage`). |
 | `computed-route/lib/fill-placement-host.mjs` | script-call | The block an absolutely placed element is placed against (Spec 48 FR-48-109): the residual CSS writer writes an out-of-flow element's position… |
@@ -1488,7 +1521,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/gate-probes.mjs` | manifest+script-call | The live probes of the gate chain (Spec 48 FR-48-64): G5 measures a candidate setting's emission on the live element, G6 runs the trial, winning-rule… |
 | `computed-route/lib/goto-retry.mjs` | manifest+script-call | A page load that is made again when it failed for a reason the machine's load, not the page, explains: the load timed out, or the connection to the… |
 | `computed-route/lib/grid-track.mjs` | manifest+script-call | A draft's grid of cards read per device (Spec 48 FR-48-61, FR-48-96): the kind of grid it declares (a fixed column count, or… |
-| `computed-route/lib/guard.mjs` | script-call+skill | The regression guard (R-47-9): when a round makes rows worse, find the write that did it and revert only that. |
+| `computed-route/lib/guard.mjs` | manifest+script-call+skill | The regression guard (R-47-9): when a round makes rows worse, find the write that did it and revert only that. |
 | `computed-route/lib/hand-vs-clone.mjs` | manifest+script-call | The answer sheet: a surface the owner built by hand against the same surface the route cloned, block by block and setting by setting. The hand-built… |
 | `computed-route/lib/handoff-open-items.mjs` | manifest+script-call | The handoff's own record of what is unfinished, placeholder or waiting on the client: the README section the handoff template names for it… |
 | `computed-route/lib/handoff.mjs` | manifest+script-call+skill | The Claude Design handoff folder check (Spec 48A): required and allowed files, draft reachability, the manifest, the runtime build, the schema… |
@@ -1730,6 +1763,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/part-look-tick.mjs` | manifest+script-call | The parts a tick box shows only once it is ticked (a locator group's `probe: tick`, data/part-locators.json: the basket gift switch's note box, which… |
 | `computed-route/lib/part-look-verify.mjs` | manifest+script-call | The verify pass of the part-look command (template-rework Task 4, follow-up): open the scratch copy's own page in the same state (a filled basket)… |
 | `computed-route/lib/part-own-paint.mjs` | manifest+script-call | What a block paints of its own on each of its parts, so a draft value that "paints nothing" (letters not in capitals, no background, no tap floor) is… |
+| `computed-route/lib/pending-work.mjs` | script-call | What a draft page has still to do after an action: its own timers and intervals, its fetches, its animation frames and its finite keyframe or script… |
 | `computed-route/lib/pictures-ready.mjs` | manifest+script-call | Waits until every picture the page has started to fetch has arrived or failed, so a read of its natural size is the file's own. |
 | `computed-route/lib/process-lock.mjs` | manifest+script-call | A lock held by a running process, shared across processes on this machine: a folder made atomically with mkdir, holding owner.json { label, pid, ...… |
 | `computed-route/lib/propose-apart.mjs` | manifest+script-call | Proposes a site run's surfaces on a thread of their own. A proposal is synchronous and waits for the look builder when a look is missing… |
@@ -1742,6 +1776,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/read-readme.mjs` | manifest+script-call+skill | The README reader (Spec 48 FR-48-7, Spec 48A §3, FR-48A-8 and FR-48A-10): the handoff's `README.md` split into sections by… |
 | `computed-route/lib/read-surfaces.mjs` | script-call | The surfaces reader (Spec 48 FR-48-7, Spec 48A §3): for each template element, the `surfaces.json` records it belongs to. |
 | `computed-route/lib/read-template.mjs` | manifest+script-call+skill | The template reader (Spec 48 FR-48-7, Spec 48A §3): one record per element of each draft's annotated template, keyed by template key (`<dc… |
+| `computed-route/lib/record-reader.mjs` | manifest+script-call | The code that reads a draft into facts.json or intake.json, as one hash: the record's `sources.reader`, written by intake and compared at the start… |
 | `computed-route/lib/references.mjs` | script-call+skill | Blocks that render another post (Spec 48 §3.3, reference blocks), found by reading each block's render.php, never listed by hand, so a new block is… |
 | `computed-route/lib/refresh-pairs.mjs` | manifest+script-call | Refreshes a surface's pairs from what is saved and what the draft shows now, with no clone route: each saved block is paired with the draft element… |
 | `computed-route/lib/region-stand-in.mjs` | manifest+script-call | A block that stands in for a draft element (Spec 48 FR-48-87): WooCommerce's Cart or Checkout block placed where the draft lays out the form beside… |
@@ -1770,6 +1805,8 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/run-ledger-skeleton.mjs` | manifest+script-call | The skeleton stage's run ledger rows (lib/run-ledger.mjs): what the proposal did with each painted draft element that no node carries on to Fill, one… |
 | `computed-route/lib/run-ledger.mjs` | manifest+script-call | The run ledger file: one file per run and surface (`<records>/qa/ledger/<surface>/<run stamp>/run.jsonl`, the stamp being the run's Fill stamp) to… |
 | `computed-route/lib/run-timings.mjs` | manifest+script-call | What each stage of a site run cost and what else the machine was doing at the time (tools/run-timings.mjs reads the files and prints). |
+| `computed-route/lib/run-versions-db.py` | script-call | What a framework database lacks, or holds beyond, one checkout's blocks and setting records (lib/run-versions.mjs). |
+| `computed-route/lib/run-versions.mjs` | manifest+script-call | The start-of-run version check of a site run (Spec 48 FR-48-132): every saved file the chosen stages read is proved to be this checkout's and this… |
 | `computed-route/lib/runtime-probe.mjs` | manifest+script-call | The runtime probe (FR-48A-5): renders the checked-in fixture draft with a given support.js in headless Chromium and reads the data-dc-tpl numbering… |
 | `computed-route/lib/saved-inventory-reread.mjs` | manifest+script-call | A site run takes the inventory of a state-driven or form surface from the one intake saved |
 | `computed-route/lib/scroll-reveals.mjs` | manifest+script-call | A page's scroll reveals, fired before the page is read. A Claude Design draft holds a section at `opacity: 0` and a small translate (set by its own… |
@@ -1788,13 +1825,16 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/shop-parts-read.mjs` | manifest+script-call+skill | Reads a draft's shop surfaces (the buy box, the filter, the basket drawer) out of its `.dc.html` source as a flat list of units (Spec 48 FR-48-60… |
 | `computed-route/lib/shop-parts.mjs` | manifest+script-call+skill | Spec 48 FR-48-60, FR-48-61, FR-48-62 (section 13): each shop surface of a draft is taken part by part. The existing parts first (the `sgs-pdp-buybox`… |
 | `computed-route/lib/shop-sort-missing.mjs` | manifest+script-call | The sort orders of the draft's shop that nothing can offer, as rows of the missing-features list (Spec 48 FR-48-34, FR-48-61): read from the draft… |
+| `computed-route/lib/site-addresses.mjs` | script-call | The address the built site gives each page, shop and post row of the page map, recorded in the row (`address`) so a link writer takes the site's own… |
 | `computed-route/lib/site-build-account-registration.mjs` | manifest+script-call | WooCommerce's "create an account" switch on the My Account page (Spec 48 FR-48-55, the site build's part 6 beside the coming-soon switch)… |
 | `computed-route/lib/site-build-addon-prices.mjs` | manifest+script-call | The add-on prices of a client's choice flows (Spec 43 FR-43-17, FR-43-18; Spec 48 FR-48-6): a cloned question names a group of the site's add-on… |
 | `computed-route/lib/site-build-apply.mjs` | manifest+script-call | The site build's writer (Spec 48 FR-48-55): runs one phase of a plan (lib/site-build-plan.mjs) against a site. |
 | `computed-route/lib/site-build-cart-content.mjs` | manifest+script-call | The basket's own extra blocks (Spec 48 FR-48-55, FR-48-87). WooCommerce's Cart block keeps its inner blocks in the markup of the page that prints it… |
 | `computed-route/lib/site-build-cart-summary.mjs` | manifest+script-call | What the basket draft draws in its summary column and above its order lines that WooCommerce's Cart block words or places itself |
 | `computed-route/lib/site-build-catalogue-axes.mjs` | manifest+script-call | A product the route made is brought into line with its catalogue record on every run (Spec 48 FR-48-92: the clone owns what it builds, R-48-2). For… |
+| `computed-route/lib/site-build-catalogue-brands.mjs` | manifest+script-call | The catalogue step's brands (Spec 48 FR-48-92): every brand of catalogue.json's `brands` is a WooCommerce `product_brand` term, with or without a… |
 | `computed-route/lib/site-build-catalogue-facets.mjs` | manifest+script-call | The facets of the catalogue step of the site build (Spec 48 FR-48-92): each facet of catalogue.json |
+| `computed-route/lib/site-build-catalogue-leftovers.mjs` | manifest+script-call | The records the retired calibration left in a site's database, which every copy of that database (a scratch copy, a push to a test site) carries: its… |
 | `computed-route/lib/site-build-catalogue-php.mjs` | manifest+script-call | The PHP the catalogue step of the site build runs through `wp eval-file -` (lib/site-build-catalogue.mjs, Spec 48 FR-48-92): one read of what the… |
 | `computed-route/lib/site-build-catalogue-picks.mjs` | manifest+script-call | The catalogue step's pick groups (Spec 48 FR-48-92, Spec 27 FR-27-PS1): each `picks` entry of a catalogue product |
 | `computed-route/lib/site-build-catalogue-toggle.mjs` | manifest+script-call | The shop's on-off filter (Spec 48 FR-48-61): a catalogue facet whose field is true or false (`kind: boolean`, Polarised on a frame) is a one-switch… |
@@ -1811,7 +1851,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/site-build-menus.mjs` | manifest+script-call | The menus the page map asks for (Spec 48 FR-48-55 part 3), as ordered item lists the planner matches against a site's classic menus. A row's `menus`… |
 | `computed-route/lib/site-build-nav-current.mjs` | manifest+script-call | The header item each page and product marks as its own (Spec 02 FR-2-60, R104): the post meta `sgs_nav_current_item` the menu blocks read when… |
 | `computed-route/lib/site-build-note-look.mjs` | manifest+script-call | The link look of a note the checkout plan places (lib/site-build-checkout-content.mjs): the settings the builder decides for the link inside it… |
-| `computed-route/lib/site-build-options.mjs` | script-call | The site options the site build applies (Spec 48 FR-48-55): the draft's behaviours that belong to the whole site (the route fade is… |
+| `computed-route/lib/site-build-options.mjs` | manifest+script-call | The site options the site build applies (Spec 48 FR-48-55): the draft's behaviours that belong to the whole site (the route fade is… |
 | `computed-route/lib/site-build-plan.mjs` | manifest+script-call | The site build's plan (Spec 48 FR-48-55): the page map compared with a site's state (lib/site-build-state.mjs), as the actions that would make the… |
 | `computed-route/lib/site-build-shop-blocks.mjs` | manifest+script-call | Where each shop option lands (Spec 48 FR-48-61, shop plan Task 4): on the attribute of the block in the shop template that draws it, not in a theme… |
 | `computed-route/lib/site-build-shop-layout.mjs` | manifest+script-call | The shop layout container of a cloned shop template (Spec 48 FR-48-61): the `sgs/container` carrying the plugin's layout class |
@@ -1820,13 +1860,15 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/site-build-store-visible.mjs` | manifest+script-call | WooCommerce's coming-soon mode (Spec 48 FR-48-55 part 6): a new WooCommerce install sets `woocommerce_coming_soon` to `yes`, which serves every… |
 | `computed-route/lib/site-check-coming-soon.mjs` | manifest+script-call | WooCommerce's coming-soon mode as site-check.mjs meets it (Spec 48 §3.7): with `woocommerce_coming_soon` = `yes` every logged-out request gets… |
 | `computed-route/lib/site-check-commerce-look.mjs` | manifest+script-call | The drift probe for the Cart and Checkout look settings (Spec 27 FR-30-18). The settings paint WooCommerce's own markup through one selector table… |
+| `computed-route/lib/site-check-links.mjs` | manifest+script-call | The internal-link check of a site check (site-check.mjs): every link a checked page carries to its own site answers 200 at the address it names. A… |
 | `computed-route/lib/site-check-nav.mjs` | manifest+script-call | The navigation checks of a site check (site-check.mjs): the header menu's links against the page map, each mega menu opening its panel and closing… |
 | `computed-route/lib/site-check-openers.mjs` | manifest+script-call | The site check's openers, modals and walks (Spec 48 FR-48-95): |
 | `computed-route/lib/site-check-parts.mjs` | manifest+script-call | The part checks of a site check (site-check.mjs): finding the modals, choice flows and forms a page renders, then proving each works on the live… |
-| `computed-route/lib/site-check-report.mjs` | manifest+script-call | The result of a site check (site-check.mjs): the eight checks, each one's verdict from its items, the result.json shape and result.md. An item is {… |
+| `computed-route/lib/site-check-report.mjs` | manifest+script-call | The result of a site check (site-check.mjs): the nine checks, each one's verdict from its items, the result.json shape and result.md. An item is {… |
 | `computed-route/lib/site-check-site.mjs` | manifest+script-call | Where a site check (site-check.mjs) points: the site's address from its secrets file, the page-map rows it loads, and the client the scripted flows… |
 | `computed-route/lib/site-contact.mjs` | manifest+script-call | The site-contact layer: the guard every route entry that reaches a WordPress site calls before it does anything. |
 | `computed-route/lib/site-run-apply-skip.mjs` | manifest+script-call | Why the site run's apply stage (site-run.mjs::applyStage) does not run a surface, or null when it does. The applier works on a post or on the saved… |
+| `computed-route/lib/site-run-build-check.mjs` | manifest+script-call | The check before a surface's build (site-run.mjs::buildStage). The saving run of scripts/wp-build-page.js checks the whole tree before it touches the… |
 | `computed-route/lib/site-run-flow-tree.mjs` | manifest+script-call | A choice flow's built tree, kept where the site build reads it (Spec 48 FR-48-100). The site build adopts a page-map row's post from… |
 | `computed-route/lib/site-run-launch.mjs` | manifest+script-call | Launches one site-run.mjs and reads back the status.json it wrote (the surface command and the foundation command both use it), and one solve.mjs for… |
 | `computed-route/lib/site-run-layout.mjs` | manifest+script-call | The active-layout pointer a site run sets after it builds a header, footer or drawer surface (Spec 48 FR-48-55; the pointers are Spec 37's… |
@@ -1835,6 +1877,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/site-run-opener-row.mjs` | manifest+script-call | Where the site run reads a modal or choice-flow surface live (Spec 48 FR-48-30, FR-48-95). Such a surface has no page of its own, so it is read at a… |
 | `computed-route/lib/site-run-order.mjs` | manifest+script-call | The order a site run builds its surfaces in (Spec 48 FR-48-57, FR-48-55): template copies first, so a page never shows its post inside the theme's… |
 | `computed-route/lib/site-run-rank.mjs` | script-call | Ranks a site run's open walker rows (PF11). A clone run leaves thousands of open rows per page and a real gap is one row in about two thousand, so… |
+| `computed-route/lib/site-run-settings.mjs` | manifest+script-call | The site-wide settings a run read, applied to the clone's own site (Spec 48 FR-48-63, FR-48-87). A stage that reads a value belonging to the whole… |
 | `computed-route/lib/site-run-solve-tree.mjs` | script-call | The tree a surface's run built, kept where surfaces.json names the surface's tree (`tree`). Solve (solve.mjs) reads and repairs that file, and a site… |
 | `computed-route/lib/site-run-solve.mjs` | manifest+script-call | The Solve stage of a site run and its place among the passes. Solve (solve.mjs) rebuilds the post from the tree file surfaces.json names, and the… |
 | `computed-route/lib/site-run-stale-templates.mjs` | manifest+script-call | A saved template copy no surface builds any more, removed before a site run builds (Spec 48 FR-48-55 step 8 and FR-48-56). |
@@ -1842,8 +1885,11 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/site-run-timing.mjs` | manifest+script-call | When a site run and its stages ran, and how long each stage queued. The clock is passed in, so a test needs no real time. |
 | `computed-route/lib/site-run-toast.mjs` | manifest+script-call | The toast stage of a site run (Spec 48 FR-48-87, EC-027): the draft's add-to-bag message read into the site's toast look and words, after the builds… |
 | `computed-route/lib/site-run-tree-mark.mjs` | manifest+script-call | The built-tree hash the site run records on a post it built (lib/site-build-apply.mjs::markTree), so the next site build finds the post built from… |
+| `computed-route/lib/site-run-walk-order.mjs` | manifest+script-call | Which surfaces' applies a surface's walk waits for (lib/site-run-solve.mjs::runPasses). An apply writes one post: the surface's own, or the saved… |
 | `computed-route/lib/site-run-walk.mjs` | manifest+script-call | The walk stage of a site run (site-run.mjs): why a surface is not walked (walkNone) and the walk's command line: the walker, a surface's config, its… |
 | `computed-route/lib/site-targets.mjs` | manifest+script-call | The one reader of the site targets (scripts/computed-route/calibration-targets.json) and the rules every route run applies to a site named with… |
+| `computed-route/lib/site-trail-site.mjs` | manifest+script-call | The site trail's record on disk and its writes to a site (Spec 48 FR-48-123; lib/site-trail.mjs decides what they are). |
+| `computed-route/lib/site-trail.mjs` | manifest+script-call | A site trail (Spec 48 FR-48-123): a breadcrumb trail at the top of a page's first section that the draft repeats on other pages is site furniture… |
 | `computed-route/lib/skeleton-absorb-wrapper.mjs` | manifest+script-call | A draft wrapper its parent block absorbs (Spec 48 section 3.4, paint conservation; Bean, 2026-11-21): a wrapper the rules would dissolve whose look… |
 | `computed-route/lib/skeleton-arrangement.mjs` | manifest+script-call | How a block that draws a list lays its items out, from how the draft lays them out (data/skeleton-decisions.json `rules.listArrangement`). A timeline… |
 | `computed-route/lib/skeleton-carried.mjs` | manifest+script-call | Carried IDs (Spec 48 FR-48-58): an attachment or menu id the skeleton takes from what was built, never from a hand-set decision. A logo block's… |
@@ -1925,6 +1971,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/skeleton-saved-inventory.mjs` | manifest+script-call | The inventory of a surface from the one intake saved (`sites/<client>/build/intake/inventories/<intakeSurface>.json`), in the served draft's key… |
 | `computed-route/lib/skeleton-scroll-top.mjs` | manifest+script-call | Whether a control's click handler scrolls the page back to its top and does nothing else the page shows (the back-to-top rule's signal by what the… |
 | `computed-route/lib/skeleton-split-menu.mjs` | manifest+script-call | A header menu drawn in two halves in the skeleton (Spec 48 FR-48-30, decisions `rules.splitMenu`). Intake makes the navigation links on the logo's… |
+| `computed-route/lib/skeleton-standard-band.mjs` | manifest+script-call | A standard hero's content band (Spec 48 FR-48-8). A draft caps a standard hero's content in a centred wrapper inside the section's padding; the hero… |
 | `computed-route/lib/skeleton-state-copies.mjs` | manifest+script-call | The copies of one repeated control that the draft shows in a state at rest (Spec 48 FR-48-81): a row of filter pills drawn by one loop, the picked… |
 | `computed-route/lib/skeleton-surface-role.mjs` | manifest+script-call+skill | The role the page map gives a skeleton surface (Spec 48 FR-48-30; plan 2026-10-23-cloning-tool-completion S5): a choice flow (an `sgs_choice_flow`… |
 | `computed-route/lib/skeleton-text-anchors.mjs` | manifest+script-call | The words each text part of an element holds, when the draft's code fills a hole in one of several text parts (Spec 48 FR-48-97). |
@@ -1943,6 +1990,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/solve-colour-echo.mjs` | manifest+script-call | Solve's half of the colour echo (Spec 48 FR-48-8, lib/fill-colour-echo.mjs): one colour setting paints an element and the parts it reaches, and the… |
 | `computed-route/lib/solve-compared.mjs` | manifest+script-call | What a Solve's walk really compared (Spec 48 FR-48-113). A pair is compared only where both the draft and the live page show its element. A surface… |
 | `computed-route/lib/solve-draft.mjs` | manifest+script-call | The draft address Solve's walker reads (FR-48-113). A walker config names the draft at the port Fill served it on |
+| `computed-route/lib/solve-drawing.mjs` | manifest+script-call | Solve on the unsaved drawing (Spec 48 route-accuracy R6), the page side; the pure parts are lib/drawing.mjs. A local site with the drawing add-on… |
 | `computed-route/lib/solve-groups.mjs` | script-call | Two readings of Solve's surviving rows, built from the rows and never replacing them (the per-width tables stay). |
 | `computed-route/lib/solve-holds.mjs` | manifest+script-call | What a walker config's pairs tell Solve to leave as Fill wrote it (lib/fill-config.mjs::liveReads): |
 | `computed-route/lib/solve-journal.mjs` | script-call | Solve's crash report (Spec 48 FR-48-5): a write-ahead record of every setting written since the last judged walk. It is written before the tree file… |
@@ -1951,12 +1999,13 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/solve-report.mjs` | script-call | Writes Solve's report (FR-47-3): solve-report.json (everything) and solve-report.md (counts per class, every write with its before and after values… |
 | `computed-route/lib/solve-rows.mjs` | manifest+script-call | Solve's reading of a walker report (FR-47-3): which open rows it may write, the draft value at every width for each |
 | `computed-route/lib/solve-summary.mjs` | script-call | The run summary lines solve.mjs prints. confirmLiveLine: the live judge's result (lib/confirm-live.mjs::writeConfirmLive's { file, counts, unmapped… |
+| `computed-route/lib/stage-mark.mjs` | manifest+script-call | The mark a stage leaves until it ends well, so no later run reads what a failed or stopped stage left as good. A site run marks a stage as it starts… |
 | `computed-route/lib/state-check.mjs` | script-call | The state check (Spec 48 FR-48-81, FR-48-46): whether the live page shows each state look the draft shows. Both pages are read by… |
 | `computed-route/lib/state-live.mjs` | manifest+script-call | The live side of the state check (Spec 48 FR-48-81, FR-48-46): the draft and the live page are opened as the pairing command opens them… |
 | `computed-route/lib/state-map-io.mjs` | manifest+script-call | The files the generated state map reads (Spec 48 FR-48-13): the committed reasons, a client's surfaces.json and its intake record. The map itself is… |
 | `computed-route/lib/state-map.mjs` | manifest+script-call | The state map generated from the draft (Spec 48 FR-48-13): for one surface, every `sc-if` of the draft template is mapped to a way of reaching it or… |
 | `computed-route/lib/state-openers.mjs` | manifest+script-call+skill | The ways to open a state-driven surface (a drawer, a mega-menu panel, a modal), built once for intake's skeleton read |
-| `computed-route/lib/state-reach.mjs` | script-call | The width helpers of a state-driven surface's opener (lib/state-openers.mjs, used by intake's lib/intake-openers.mjs:: openers and Fill's… |
+| `computed-route/lib/state-reach.mjs` | manifest+script-call | The width helpers of a state-driven surface's opener (lib/state-openers.mjs, used by intake's lib/intake-openers.mjs:: openers and Fill's… |
 | `computed-route/lib/state-route.mjs` | script-call | Reaching a state-page draft's routes (Spec 48 FR-48-26, the `state-page` adapter): such a draft's router is a logic method (`go(page, extra)`) that… |
 | `computed-route/lib/state-transitions.mjs` | manifest+script-call | The hover and state transitions no motion recogniser took (the detector of that mechanism): Fill's never-silent check |
 | `computed-route/lib/state-vocab.mjs` | script-call | The state vocabulary as the route's intake and the setting record use it (Spec 48 FR-48-81, FP-1): read once from the framework DB's `states` table… |
@@ -2051,7 +2100,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/tools/ci-summary.mjs` | script-call | Summarises a CI run of the route tests: `node tools/ci-summary.mjs DIR` reads every results.json under DIR (one per shard, as tools/ci-shard.mjs… |
 | `computed-route/tools/clone-ledger.mjs` | script-call | The clone difference ledger: every difference between a cloned surface and its draft at each width, element by element |
 | `computed-route/tools/compare-intake.mjs` | — | Compares two intake runs of one export (Spec 48 FR-48-28: identical input gives identical output), for proving a speed change byte-identical against… |
-| `computed-route/tools/draft-viewer.mjs` | — | Opens a client's Claude Design draft as one working site for a person to review, beside the live site. |
+| `computed-route/tools/draft-viewer.mjs` | script-call | Opens a client's Claude Design draft as one working site for a person to review, beside the live site. |
 | `computed-route/tools/equal-context.mjs` | manifest+script-call | Lists every settled `equal` row of saved Fill reports whose baseline is the block's default look and whose node sits in a context other than the one… |
 | `computed-route/tools/hand-vs-clone.mjs` | manifest | The answer sheet for a surface the owner built by hand (root CLAUDE.md, "Finding a cause", step 4): the hand-built blocks against the clone's Fill… |
 | `computed-route/tools/ledger-compare.mjs` | manifest+script-call | Compares two runs of the clone difference ledger, so a merged batch shows what flipped. |
@@ -2079,7 +2128,8 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/tools/site-look-bridge.mjs` | manifest+script-call | The route's side of the site look (plugins/sgs-blocks/scripts/site-look/site_look.py): which renders a block's per-setting facts are read from, and… |
 | `computed-route/tools/state-transitions.mjs` | manifest+script-call | Lists the hover and state transitions no motion recogniser took (lib/state-transitions.mjs): for each client, the newest Fill run of every surface… |
 | `computed-route/tools/sweep-matrix.mjs` | manifest+script-call | The group sweep (Bean's rule of 2026-12-21: at the START of a group of surfaces one sweep covers every visible aspect without prompting, and at the… |
-| `computed-route/tools/vision-capture.mjs` | skill | Paired full-page captures for a vision review: each surface's draft (served locally from sites/<client>/handoff, the surface's own draft file from… |
+| `computed-route/tools/temp-cleanup.mjs` | script-call | Temporary folders of a test process. Every folder it makes with `mkdtemp` under the system temp folder (the tests' own, and those of the route code… |
+| `computed-route/tools/vision-capture.mjs` | script-call+skill | Paired full-page captures for a vision review: each surface's draft (served locally from sites/<client>/handoff, the surface's own draft file from… |
 | `computed-route/tools/width-loss-scan.mjs` | — | Read-only detector for the width loss of Fill rows (lib/fill-row-widths.mjs): a value Fill wrote at a width where the same Fill had already judged it… |
 | `computed-route/trace-check.mjs` | script-call+skill | node scripts/computed-route/trace-check.mjs <handoff folder> [entry .dc.html] [--shift=<ms>] Loads the entry page at 1440, scrolls it, and logs every… |
 | `computed-route/triage.mjs` | manifest+script-call+skill | Triage command (Spec 48, Session B1): a candidate class (W, F, T, U, L) with its evidence for every distinct open issue of a surface's Solve report… |
@@ -2091,6 +2141,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `lib/close-browser-on-exit.js` | manifest+script-call | close-browser-on-exit — make sure a Playwright browser dies with the script that launched it. |
 | `lib/no-site.js` | manifest+script-call | no-site: the kill switch for every script that reaches a WordPress site. A process started with SGS_NO_SITE set (the mutation checker and the route's… |
 | `lib/object-attr-check.js` | script-call | Pure check of an object-typed block attribute's value against the `properties` declared on that attribute (Spec 49 FR-49-34).… |
+| `lib/rest-shape.js` | manifest+script-call | The shape WordPress hands a saved tree back in. The REST read of a post re-serialises its block comments through PHP, where an empty object nested… |
 | `lib/surface-tree-shape.js` | script-call+skill | Pure, browser-free check that a header or footer block tree has the shape SGS's template-locked posts demand: exactly one root block… |
 | `lib/wp-session.js` | manifest+script-call | wp-session — one logged-in Chrome shared by a run and every child script it starts. |
 | `lint-naming-conventions.py` | manifest+test-import | CI linter for the SGS WordPress Framework naming conventions. |
@@ -2103,6 +2154,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `local-wp/mirror_theme_json.py` | script-call | : write the theme.json a local mirror must run, the same bytes a deploy ships to the test site it copies. |
 | `local-wp/mu-plugins/sgs-calibration-context.php` | — | Plugin Name: SGS calibration render context (local mirror only) Description: Lets a render measure sgs/mega-panel as the drawer renders it (written… |
 | `local-wp/mu-plugins/sgs-local-no-tracking.php` | — | Plugin Name: SGS local copies load no tag manager or analytics plugin (local mirror only) Description: A local copy is made from a client's site and… |
+| `local-wp/mu-plugins/sgs-unsaved-drawing.php` | script-call | Plugin Name: SGS unsaved drawing (local mirror only) Description: Draws one request with trial block settings, nothing saved, so Solve can judge a… |
 | `local-wp/patch-block-attrs.php` | script-call | Patches the block settings of one post on a local mirror, by block className, without touching anything else. |
 | `local-wp/patch-block-attrs.py` | script-call+skill | Patch block settings in one post on a local WSL mirror, by block className (scripts/local-wp/patch-block-attrs.php). |
 | `local-wp/prune-db-backups.sh` | script-call | Sourced by backup-remote-db.sh (its text is sent to the server) and by test-prune-db-backups.sh. |
@@ -2114,7 +2166,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `local-wp/reset-login.mjs` | script-call | Sets a local mirror's WordPress login to the password its secrets file holds, after refresh-from-remote.sh has copied the test site's users over it… |
 | `local-wp/reset-shop-pages.php` | script-call+test-import | Puts a scratch copy's basket, checkout and account pages back to WooCommerce's own default content (MERGED S-6). |
 | `local-wp/scratch-mirror.sh` | hook+script-call+test-import | Served scratch copies of the local mirrors, for work that must not touch the four real mirrors (other sessions use them on main's code). A scratch… |
-| `local-wp/sync-build.sh` | script-call | Copies the repo's built plugins and theme into the local WSL mirror sites. |
+| `local-wp/sync-build.sh` | script-call+test-import | Copies the repo's built plugins and theme into the local WSL mirror sites. |
 | `local-wp/sync-shop-copy.sh` | script-call | TEMPORARY: copies a mirror's saved shop Customizer settings onto its shop template's blocks after a sync (sourced by sync-build.sh). |
 | `local-wp/test-patch-block-attrs.py` | — | Proves patch-block-attrs.php refuses a `set` of an attribute the block does not declare, in dry run too, and that its |
 | `local-wp/test-prune-db-backups.sh` | script-call | Test for prune-db-backups.sh against a fake backup folder. |
@@ -2169,6 +2221,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `parity/lib/devtools.mjs` | manifest+script-call | What DevTools reads, through the Chrome DevTools Protocol, for draft-live-walk.mjs (Spec 48 A-1, GAP-CHECKLIST.md section 19): the page read once its… |
 | `parity/lib/divergences.mjs` | script-call | Divergence ledger (GAP-CHECKLIST.md section 16, Spec 48 FR-47-5). A config may name a site's divergences.json |
 | `parity/lib/draft-cache.mjs` | manifest+script-call | The key a draft walk is cached under (draft-live-walk.mjs `--draft-cache`): the config, width, states walked, lean and self flags, and the snapshot… |
+| `parity/lib/draft-guard.mjs` | manifest+script-call | Holds one draft page of a walk to what Fill holds its reads to (computed-route/lib/draft-boot.mjs): every load is proved to have come up, and nothing… |
 | `parity/lib/entrances.mjs` | manifest+script-call | The load-entrance check for draft-live-walk.mjs (GAP-CHECKLIST.md section 15). What moves or fades in as a page loads, judged by what paints, not by… |
 | `parity/lib/focus.mjs` | manifest+script-call+test-import | The keyboard focus pass for draft-live-walk.mjs (GAP-CHECKLIST.md section 13). A scripted el.focus() after mouse clicks never matches :focus-visible… |
 | `parity/lib/glyph-contrast.mjs` | manifest+script-call | The glyph contrast check (GAP-CHECKLIST.md section 46): an icon glyph the live page paints in a colour that does not stand out from what is behind it… |
@@ -2177,6 +2230,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `parity/lib/links.mjs` | manifest+script-call+skill | The links check for draft-live-walk.mjs (GAP-CHECKLIST.md section 14). A design draft is often a one-page prototype whose links are "#" and whose… |
 | `parity/lib/lint.mjs` | manifest+script-call+skill | Config lint for draft-live-walk.mjs: runs before any browser opens and fails the run on a config that cannot prove what it claims (GAP-CHECKLIST.md… |
 | `parity/lib/neutralise.mjs` | manifest+script-call | "Does it paint?" (Spec 48 route-accuracy R5, GAP-CHECKLIST 8): a layout difference is proven inert in the open live page instead of judged by a rule.… |
+| `parity/lib/page-pool.mjs` | manifest+script-call | The pages a walk may open beyond its own, one per width, counted across every walker on this machine. Each is granted only while the memory free… |
 | `parity/lib/paint.mjs` | manifest+script-call+test-import | Where a pair's properties are painted, for draft-live-walk.mjs's in-page collectors: collect.mjs::collectPair and hoverStyles rebuild these from… |
 | `parity/lib/parts.mjs` | manifest+script-call+skill+test-import | Inner interactive parts and effect layers (GAP-CHECKLIST.md section 29). The hover pass reads each pair's own element; the links, buttons and toggles… |
 | `parity/lib/playwright-path.mjs` | manifest+script-call | Where the walker loads Playwright from. A checkout with no `plugins/sgs-blocks/node_modules` (a fresh worktree) still has the route's own pinned… |
@@ -2185,8 +2239,11 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `parity/lib/ref-trace.mjs` | manifest+script-call | Ref tracing (GAP-CHECKLIST.md section 16). A config with `refPrefix` (e.g. 'cr-ref-') gets, on every style, hover and box row, the measured live… |
 | `parity/lib/report.mjs` | manifest+script-call+test-import | Writes the parity report: report.json (everything), report.md (the differences), and one side-by-side screenshot per state and width (draft left… |
 | `parity/lib/review.mjs` | manifest+script-call+skill+test-import | The screenshot review gate for draft-live-walk.mjs. Writes contact.md: every state x width side-by-side shot, full size, with the config's review… |
+| `parity/lib/stall.mjs` | manifest+script-call | Playwright gives page.evaluate, a mouse or key press and a DevTools call no time limit, so a page that stops answering (a renderer starved of memory)… |
 | `parity/lib/state-changes.mjs` | manifest+script-call | The properties a pair's element moves in any state walked at one width, on either side: what a transition there can animate, and the properties the… |
+| `parity/lib/state-lanes.mjs` | manifest+script-call | How draft-live-walk.mjs runs one width's work at once: the draft and the live side together, and each side's states on pages of their own. Every wait… |
 | `parity/lib/state-passes.mjs` | manifest+script-call | The per-state passes of draft-live-walk.mjs that move the page: scroll-in reveals, the reveal sweep before a full-page shot, hover end states and… |
+| `parity/lib/state-reach.mjs` | manifest+script-call | Which elements a forced :hover or :active can change anything through, read from the page's style rules, so a state no rule reaches is read at rest… |
 | `parity/lib/state-rest.mjs` | manifest+script-call | Every state of draft-live-walk.mjs starts from the page's rest (GAP-CHECKLIST.md section 30). The page at rest is read once, just before the first… |
 | `parity/lib/structure.mjs` | script-call+skill | Structure and drive checks for draft-live-walk.mjs: where each pair sits relative to the other pairs (inside which, in whose row), and how each state… |
 | `parity/lib/transform.mjs` | manifest+script-call+skill+test-import | One element's effective 2D transform: the individual translate, rotate and scale properties and transform composed in the CSS Transforms 2 order… |

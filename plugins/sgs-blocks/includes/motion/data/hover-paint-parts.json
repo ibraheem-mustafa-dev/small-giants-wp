@@ -191,6 +191,36 @@
 			]
 		}
 	},
+	"sgs/basket-offer": {
+		"image": {
+			"selector": ".sgs-basket-offer__image",
+			"attrs": {
+				"upsellImageBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
+		"button": {
+			"selector": ".sgs-basket-offer__add",
+			"attrs": {
+				"upsellButtonColourHover": {
+					"property": "color",
+					"always": false
+				},
+				"upsellButtonBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				},
+				"upsellButtonBgHover": {
+					"property": "background-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
 	"sgs/before-after": {
 		"label": {
 			"selector": ".wp-block-sgs-before-after__label",

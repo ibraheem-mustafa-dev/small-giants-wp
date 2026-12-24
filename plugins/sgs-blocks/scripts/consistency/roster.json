@@ -2,7 +2,7 @@
   "_meta": {
     "purpose": "Spec 35 UNIT A0 roster \u2014 the audit denominator. DB-first, regenerate after /sgs-update.",
     "source": "sgs-framework.db blocks(source=sgs,status=built,is_stale=0)",
-    "count": 105,
+    "count": 106,
     "generator": "scripts/consistency/build-roster.py"
   },
   "blocks": [
@@ -102,6 +102,25 @@
       }
     },
     {
+      "slug": "sgs/basket-offer",
+      "title": "SGS Basket Offer",
+      "category": "sgs-interactive",
+      "tier": "block",
+      "replaces": null,
+      "has_render_php": true,
+      "surfaces": {
+        "styling": true,
+        "colour": true,
+        "link": false,
+        "media": true,
+        "animation": false
+      },
+      "qualifies": {
+        "paintDeclarations": 3,
+        "replacedCoreSupports": []
+      }
+    },
+    {
       "slug": "sgs/before-after",
       "title": "Before / After",
       "category": "sgs-interactive",
@@ -198,7 +217,7 @@
         "animation": false
       },
       "qualifies": {
-        "paintDeclarations": 11,
+        "paintDeclarations": 10,
         "replacedCoreSupports": [
           "anchor",
           "border",
@@ -1393,7 +1412,7 @@
         "animation": true
       },
       "qualifies": {
-        "paintDeclarations": 7,
+        "paintDeclarations": 6,
         "replacedCoreSupports": []
       }
     },

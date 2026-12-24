@@ -240,7 +240,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_cart_panel_bg_paint` | `function sgs_cart_panel_bg_paint( string $colour, string $gradient ): string` | The panel's fill declaration: a gradient as set; a raw colour as set; a palette colour with the page surface as its fallback (the shared… | no markup |
 | `sgs_cart_panel_css` | `function sgs_cart_panel_css( array $attributes, string $uid, bool $is_drawer ): array` | Scoped CSS for the mini-cart panel's own settings (typography, colours, per-device lengths, padding boxes, shadow, motion), for flyout and… | no markup |
 
-#### `includes/helpers-cart-panel-extras.php` — 4 function(s)
+#### `includes/helpers-cart-panel-extras.php` — 5 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
@@ -248,6 +248,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_cart_empty_product` | `function sgs_cart_empty_product( $product, ?array $deps = null ): array` | What the empty state's button does with a chosen product: the one-tap add the buy box would make if the shopper changed nothing. | no markup |
 | `sgs_cart_empty_state_html` | `function sgs_cart_empty_state_html( array $args ): string` | The drawer's empty state, centred: an optional picture, the heading, an optional body line, an optional button for one product and an… | tags a, button, div, p |
 | `sgs_cart_upsell_html` | `function sgs_cart_upsell_html( array $args ): string` | The upsell row: an optional picture, a heading, an optional line of text and an Add button for one product. It starts hidden; the view… | tags a, button, div, p |
+| `sgs_cart_upsell_row` | `function sgs_cart_upsell_row( array $attributes, array $markup = array() ): string` | The offer row for the product the settings name, resolved from the shop: the cart drawer's upsell row and the whole of sgs/basket-offer. ''… | tags a, button, div, p; calls ->get_image, wc_price |
 
 #### `includes/helpers-cart-panel-items-css.php` — 5 function(s)
 
@@ -548,10 +549,11 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_icon_current_link_attrs` | `function sgs_icon_current_link_attrs( array $attributes, string $link_url ): string` | The attribute the view module reads on the icon's link. | no markup |
 | `sgs_icon_current_view_module` | `function sgs_icon_current_view_module( bool $needed ): void` | Keep the icon's view module on the page only when an icon on it needs it. WordPress enqueues a block's view module after its render… | no markup |
 
-#### `includes/helpers-icon-shadow.php` — 1 function(s)
+#### `includes/helpers-icon-shadow.php` — 2 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
+| `sgs_icon_saves_hover_shadow` | `function sgs_icon_saves_hover_shadow( $rest, $hover, $hover_colour ): bool` | Whether saved values give a hover shadow of their own: a hover shadow, or a hover colour over a resting shadow. A resting shadow alone is… | no markup |
 | `sgs_icon_shadow_vars` | `function sgs_icon_shadow_vars( array $attributes, array $map, string $prefix, bool $pin_hover = false ): array` | The resting and hover shadow as custom properties. | no markup |
 
 #### `includes/helpers-icon-signed-in-dot.php` — 2 function(s)
@@ -635,7 +637,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
 | `sgs_item_motion_transition` | `function sgs_item_motion_transition( array $attributes ): string` | The `<duration> <easing>` pair every item effect transitions with. | no markup |
-| `sgs_sibling_dim_css` | `function sgs_sibling_dim_css( string $list_sel, string $item_sel, string $paint_sel, array $attributes )…` | Dim the siblings of the hovered (or keyboard-focused) item in one list. | no markup |
+| `sgs_sibling_dim_css` | `function sgs_sibling_dim_css( string $list_sel, string $item_sel, string $paint_sel, array $attributes…` | Dim the siblings of the hovered (or keyboard-focused) item in one list. | no markup |
 | `sgs_label_roll_value` | `function sgs_label_roll_value( $raw ): string` | Validate a `labelRoll` value: '' (off), `up` or `up-scale`. | no markup |
 | `sgs_label_roll_markup` | `function sgs_label_roll_markup( string $text, string $roll, string $alt_hover = '', string $alt_open = ''…` | A label with its roll copies, or the plain escaped label when the roll is off (no extra DOM for anyone who has not asked for it). | tags span; aria aria-hidden |
 | `sgs_label_roll_wrap_html` | `function sgs_label_roll_wrap_html( string $safe_html, string $roll ): string` | The roll around label HTML that is already safe (e.g. an icon-list item's kses'd text, which may carry inline formatting). The copy is the… | tags span; aria aria-hidden |
@@ -925,7 +927,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_separators_active` | `function sgs_separators_active( array $normalised ): bool` | Whether a normalised setting draws any line. | no markup |
 | `sgs_separators_gap_axis` | `function sgs_separators_gap_axis( $raw, string $axis ): string` | One axis of a gap tier value (`<row> <column>`, or one length for both). The value is split on whitespace outside brackets, so a pair that… | no markup |
 
-#### `includes/helpers-shadow-bleed.php` — 8 function(s)
+#### `includes/helpers-shadow-bleed.php` — 10 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
@@ -935,6 +937,8 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_bleed_motion_channels` | `function sgs_bleed_motion_channels(): array` | The motion schema's channels a block's own CSS sets (owners `entrance` and `hoverState`): property => [group, axis], and the effects a… | no markup |
 | `sgs_bleed_compute` | `function sgs_bleed_compute( string $css, string $html, array $vars = array(), array $focus = array(), string…` | Compute a block instance's band from the CSS that styles it and its markup. Pure. | no markup |
 | `sgs_bleed_declarations` | `function sgs_bleed_declarations( array $band ): array` | The four declarations a band sets: `<px>` or `min(80px, calc(<px> + <pct>%))`, the theme token for a fallen-back side. | no markup |
+| `sgs_bleed_marked_chunks` | `function sgs_bleed_marked_chunks(): array` | The collected CSS chunks that hold a band marker. A chunk's key is the hash of its text, so each is searched once; only those still in the… | no markup |
+| `sgs_bleed_names_scope` | `function sgs_bleed_names_scope( string $chunk, array $uids ): bool` | Whether a CSS chunk names one of the scope classes. | no markup |
 | `sgs_shadow_bleed_render` | `function sgs_shadow_bleed_render( string $block_content, array $block ): string` | Size the bleed band of a block that has one. `render_block` priority 90: after the motion renderer (20) and Additional CSS (10) print their… | tags style |
 | `sgs_bleed_global_vars` | `function sgs_bleed_global_vars(): array` | The site's shadow presets (`--wp--preset--shadow--<slug>`) and custom tokens (`--wp--custom--<path>`), once per request. | no markup |
 
@@ -1190,7 +1194,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 |---|---|---|---|
 | `sgs_toc_heading_label` | `function sgs_toc_heading_label( array $block, string $text ): string` | The words the table of contents lists for a parsed heading block: an sgs/heading's `tocLabel` (the shorter words set under "Label in table… | no markup |
 
-#### `includes/helpers-tokens.php` — 35 function(s)
+#### `includes/helpers-tokens.php` — 37 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
@@ -1222,6 +1226,8 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_text_colour_decl` | `function sgs_text_colour_decl( ?string $value, bool $localise = false, string $align = '' ): string` | Resolve a text-colour attribute (flat colour OR gradient string single-attribute storage) into a bare CSS declaration fragment — no… | no markup |
 | `sgs_text_gradient_box_decls` | `function sgs_text_gradient_box_decls( string $align = '' ): string` | Declarations that make a text-gradient element paint its own full gradient over its own text. | no markup |
 | `sgs_text_colour_gradient_fallback_rule` | `function sgs_text_colour_gradient_fallback_rule( string $selector, ?string $value ): string` | The `@supports not (background-clip: text)` fallback rule that MUST accompany `sgs_text_colour_decl()` whenever its input was a gradient (a… | no markup |
+| `sgs_gradient_first_stop` | `function sgs_gradient_first_stop( string $gradient ): string` | The first colour stop of an already-validated gradient string. | no markup |
+| `sgs_text_solid_colour` | `function sgs_text_solid_colour( ?string $value, ?string $flat = '' ): string` | The one solid colour that stands for a text colour value, for the parts of an element that are not text. | no markup |
 | `sgs_text_colour_child_rules` | `function sgs_text_colour_child_rules( string $root_sel, array $child_suffixes, string $normal_value, string…` | Rules that carry a block's text colour (resting and hover, flat or gradient) onto the text elements inside it that paint their own `color`. | no markup |
 | `sgs_resolve_text_colour_or_gradient` | `function sgs_resolve_text_colour_or_gradient( ?string $flat_value, ?string $gradient_value ): string` | Resolve which of a text-colour attribute's two SIBLING values should be used — the flat colour attribute, or its `{attr}Gradient` sibling. | no markup |
 | `sgs_border_ring_geometry` | `function sgs_border_ring_geometry( $width ): array` | The `margin` and `padding` a gradient ring uses to sit exactly over the border it replaces. | no markup |
@@ -1258,6 +1264,12 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_trust_bar_separator_css` | `function sgs_trust_bar_separator_css( array $attributes, string $uid_scope ): string` | Scoped CSS for the separator's colour. Unset takes the bar's text colour (the separator inherits it). | no markup |
 | `sgs_trust_bar_text_badge_css` | `function sgs_trust_bar_text_badge_css( array $attributes, string $badge_style, string $root_sel ): string` | Scoped CSS for the text-only badge's own look (fill, border and corner radius). Every value is unset by default: an unset one prints… | no markup |
 
+#### `includes/helpers-typed-price.php` — 1 function(s)
+
+| Function | Signature | Purpose | Prints |
+|---|---|---|---|
+| `sgs_typed_price_to_pence` | `function sgs_typed_price_to_pence( string $text, string $decimal = '.', string $thousand = ',', string…` | Read typed text such as "25", "£1,250.50" or "12,50" as pence. | no markup |
+
 #### `includes/helpers-typography.php` — 9 function(s)
 
 | Function | Signature | Purpose | Prints |
@@ -1280,7 +1292,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_value_ladder` | `function sgs_value_ladder( array $combos, ?int $base_pence, string $framing_mode, bool $decoy_enabled, string…` | Build a sorted, deduplicated comparative value ladder for a product's combos (Spec 27 Part 2 P1). | calls wc_price |
 | `sgs_value_ladder_markup` | `function sgs_value_ladder_markup( string $wrapper_class, array $rows, int $default_pack, bool $decoy_enabled…` | Markup for the comparative value ladder: one <ul> of pack rows (Spec 27 Part 2 P1). | tags li, span, ul; aria aria-current, aria-label |
 
-**124 files, 645 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
+**125 files, 652 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
 
 ### JS shared editor components — `src/components/*.js`
 
