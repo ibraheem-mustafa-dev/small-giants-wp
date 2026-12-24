@@ -3102,5 +3102,14 @@
     "added_commit": null,
     "budget_ms": 1000,
     "order": 350
+  },
+  {
+    "id": "check-nav-state-matrix",
+    "cmd": "node scripts/check-nav-state-matrix.mjs",
+    "tier": "full",
+    "added_commit": null,
+    "budget_ms": 12000,
+    "order": 351,
+    "tier_reason": "Pre-deploy, because it needs a browser: every text, icon, line and fill of a menu item follows the item's state on both menu blocks (Spec 36), rendered offline."
   }
 ]

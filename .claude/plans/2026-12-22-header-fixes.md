@@ -22,7 +22,7 @@ Bean (23 December): the 27 entries measured on 22 December are the register for 
 
 **Site checkers** (brief `E:/sgs-tmp/r8/brief.md`): their reports, `E:/sgs-tmp/r8/<client>/report.md`, cover older items against the 27 entries, unread run logs, uncovered causes and Mama's basket page in full.
 
-**At the join:** `setting-record-changed` is unproved for the hover, menu and basket builds; `check-nav-state-matrix.mjs` is not in `gates.json`; the basket script now loads when the page is idle, so measure page weight before the deploy; draft wordings no setting or block holds (Mama's 104, Eye Care 120, Indus 37) are listed in `E:/sgs-tmp/tmp-wt-f-rdr/words-<client>.md`, to check group by group on the recloned pages.
+**At the join:** `setting-record-changed` is unproved for the hover, menu and basket builds; the basket script now loads when the page is idle, so measure page weight before the deploy; draft wordings no setting or block holds (Mama's 104, Eye Care 120, Indus 37) are listed in `E:/sgs-tmp/tmp-wt-f-rdr/words-<client>.md`, to check group by group on the recloned pages.
 
 **Proof owed on the rebuilt clones:**
 
