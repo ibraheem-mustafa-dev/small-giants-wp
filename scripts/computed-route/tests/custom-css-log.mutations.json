@@ -9,5 +9,6 @@
 	{ "file": "lib/custom-css-log.mjs", "find": "?? parentGap( r, gaps );", "replace": "?? null;", "why": "a counter-rule is asked for a missing setting its outer rule already names" },
 	{ "file": "lib/custom-css-log.mjs", "find": "! props.every( ( p ) => rule.pinned?.includes( p ) )", "replace": "false", "why": "any rule borrows another rule's row" },
 	{ "file": "lib/custom-css-log.mjs", "find": "gaps.find( ( g ) => g.node === rule.node && g.block === rule.block &&", "replace": "gaps.find( ( g ) => g.block === rule.block &&", "why": "a counter-rule answers to another element's row" },
-	{ "file": "lib/custom-css-log.mjs", "find": "return rows.every( Boolean ) ? rows[ 0 ] : null;", "replace": "return rows.find( Boolean ) ?? null;", "why": "a value that answers to no rule passes with its neighbour's row" }
+	{ "file": "lib/custom-css-log.mjs", "find": "return rows.every( Boolean ) ? rows[ 0 ] : null;", "replace": "return rows.find( Boolean ) ?? null;", "why": "a value that answers to no rule passes with its neighbour's row" },
+	{ "file": "lib/custom-css-log.mjs", "find": "(?:one value|a column count)", "replace": "one value", "why": "a column count per device is not known as a reason" }
 ]

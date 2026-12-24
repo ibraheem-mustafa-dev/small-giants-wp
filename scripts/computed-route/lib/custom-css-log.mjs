@@ -12,7 +12,7 @@ import path from 'node:path';
 const byText = ( a, b ) => ( a < b ? -1 : a > b ? 1 : 0 );
 // The reasons a rule may carry: FR-48-109's, FR-48-50's visibility-by-width rule, or the step ladder's (a setting holds one value
 // per device tier, and the draft changes between the read widths: lib/fill-step-rungs.mjs).
-const JUSTIFIED = /all five equivalence layers failed|no setting of the block|FR-48-50|FR-48-109|visibility by (?:screen )?width|holds one value per device tier/i;
+const JUSTIFIED = /all five equivalence layers failed|no setting of the block|FR-48-50|FR-48-109|visibility by (?:screen )?width|holds (?:one value|a column count) per device tier/i;
 
 // The rules the other passes wrote into `sgsCustomCss` (the report's `writes`, `how: 'width-gate'`: the step ladder, the width
 // ladder and the width gate; the residual pass's own rules are `residualCss.rules`), one per write that adds text to the box: the

@@ -158,3 +158,10 @@ test( 'MUST FAIL: the logged part is the element the write read, and a write tha
 	assert.equal( added.css, '@media (max-width: 767px) { & { display: none; } }', 'only the appended text' );
 	fs.rmSync( dir, { recursive: true, force: true } );
 } );
+
+test( 'MUST FAIL: the draft\'s own auto-fill track list, on a block whose columns are a count per device, is justified', () => {
+	const why = 'custom-css: grid-template-columns is the draft\'s own auto-fill track list in Additional CSS because listColumns holds a column count per device tier, which follows the draft\'s column flips only to within a sweep step; native once the block takes a minimum column width';
+	const dir = fixture( [ [ 'home', 'r1', { rules: [ rule( { reason: why, declarations: [ 'grid-template-columns: repeat(auto-fill, minmax(150px, 1fr))' ] } ) ], gaps: [], refused: [] }, [ gap( { reason: why, properties: [ 'grid-template-columns' ] } ) ] ] ] );
+	assert.deepEqual( unjustifiedRules( buildCustomCssLog( { client: 'demo', buildDir: dir } ) ), [] );
+	fs.rmSync( dir, { recursive: true, force: true } );
+} );
