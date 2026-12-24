@@ -281,18 +281,44 @@ def test_real_roster_gives_the_real_container_child_sizing():
     assert {"sgsChildSizing", "sgsChildWidth"} <= set(rows)
 
 
-def test_no_two_roster_attributes_share_a_css_slot():
-    """db-consistency/check_routing flags two attributes on one (css_property, css_element,
-    css_state, css_tier) slot of a block. A block can opt into every extension at once, so the
-    roster as a whole must declare each slot once."""
-    seen: dict[tuple, str] = {}
-    for ext in SGS._load_extension_roster():
+def _slot_clashes(roster):
+    """Pairs of roster attributes on one CSS slot that one block can hold. A `named` extension sits only on the blocks
+    it (or the attribute itself) names; every other extension can sit on any block."""
+    by_slot: dict[tuple, list[tuple]] = {}
+    clashes = []
+    for ext in roster:
+        rule = ext.get("rule") if isinstance(ext.get("rule"), dict) else {}
+        named = rule.get("blocks") if rule.get("mode") == "named" else None
         for name, spec in ext["attributes"].items():
             if not spec.get("css_property"):
                 continue
             slot = (spec["css_property"], spec.get("css_element"), spec.get("css_state"), spec.get("css_tier"))
-            assert slot not in seen, f"{name} and {seen[slot]} both claim {slot}"
-            seen[slot] = name
+            on = set(spec.get("blocks") or named or [])
+            for other, other_on in by_slot.setdefault(slot, []):
+                if not on or not other_on or on & other_on:
+                    clashes.append((other, name, slot))
+            by_slot[slot].append((name, on))
+    return clashes
+
+
+def test_no_two_roster_attributes_share_a_css_slot():
+    """db-consistency/check_routing flags two attributes on one (css_property, css_element,
+    css_state, css_tier) slot of a block, so the extensions one block can carry together must
+    declare each slot once."""
+    assert _slot_clashes(SGS._load_extension_roster()) == []
+
+
+def test_slot_clash_is_found_only_where_one_block_can_hold_both():
+    spec = {"css_property": "input:look", "css_element": "wrapper"}
+
+    def ext(name, *blocks):
+        rule = {"mode": "named", "blocks": list(blocks)} if blocks else {"mode": "universal"}
+        return {"id": name, "rule": rule, "attributes": {name: dict(spec)}}
+
+    assert _slot_clashes([ext("a", "x/one"), ext("b", "x/two")]) == []
+    assert len(_slot_clashes([ext("a", "x/one"), ext("b", "x/one", "x/two")])) == 1
+    assert len(_slot_clashes([ext("a", "x/one"), ext("b")])) == 1
+    assert len(_slot_clashes([ext("a"), ext("b")])) == 1
 
 
 def test_named_rule_with_seed_rows_seeds_the_woocommerce_blocks(tmp_path):

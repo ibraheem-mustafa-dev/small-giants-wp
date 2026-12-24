@@ -28,9 +28,14 @@ export function rowHoldsVariant( comps, part, element ) {
 	} ) );
 }
 
-// The variant a setting is limited to (its `css_element`), or null: every row that paints it must hold the modifier.
+// The variant a setting is limited to (its `css_element`), or null: every row that paints the setting's own value (kind
+// `value`) must hold the modifier. A row the setting only switches on elsewhere (a menu's icons take a published stand-in
+// colour once any item has a text gradient) says nothing about where the value lands, so it counts only for a setting that
+// paints its value nowhere.
 export function variantOnlyOf( rows, element, compoundsOf ) {
-	return rows.length > 0 && rows.every( ( r ) => rowHoldsVariant( compoundsOf( r.selector ), r.part, element ) ) ? element : null;
+	const own = rows.filter( ( r ) => 'value' === r.kind );
+	const deciding = own.length ? own : rows;
+	return deciding.length > 0 && deciding.every( ( r ) => rowHoldsVariant( compoundsOf( r.selector ), r.part, element ) ) ? element : null;
 }
 
 // Whether a node drawn in `variants` (the css_elements it is drawn in: `featured`) may take a setting; the entry is a

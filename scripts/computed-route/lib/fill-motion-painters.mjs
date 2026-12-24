@@ -8,6 +8,7 @@ import { paintLayer } from './fill-motion-element.mjs';
 import { snapToken } from './motion-tokens.mjs';
 import { timeToMs } from './resolve.mjs';
 import { READ_WIDTHS } from './fill-read.mjs';
+import { menuBoxSlot } from './menu-item-box.mjs';
 
 const TABLE = new URL( '../../../plugins/sgs-blocks/includes/motion/data/part-painters.json', import.meta.url );
 let table = null;
@@ -15,12 +16,13 @@ let table = null;
 // The last compound's classes of a selector, pseudo elements left off.
 const classesOf = ( selector ) => [ ...( String( selector ).replace( /^&.*/, '' ).trim().split( /\s*[>+~]\s*|\s+/ ).pop() || '' ).replace( /::?[\w-]+$/, '' ).matchAll( /\.([\w-]+)/g ) ].map( ( m ) => m[ 1 ] );
 
-// The part (never `root`) that times the element at `slot`, or null. targets: the block's motion targets.
+// The part (never `root`) that times the element at `slot`, or null. targets: the block's motion targets. A menu link's paint
+// sits on its item's box, so the box's painters time the link too.
 export function painterPart( block, slot, targets, painters = ( table ??= JSON.parse( fs.readFileSync( TABLE, 'utf8' ) ) ) ) {
 	if ( ! slot ) {
 		return null;
 	}
-	const own = new Set( classesOf( slot ) );
+	const own = new Set( [ ...classesOf( slot ), ...classesOf( menuBoxSlot( slot ) ) ] );
 	const hit = targets.find( ( t ) => 'part' === t.kind && ( painters[ block ]?.[ t.target ] ?? [] ).some( ( row ) => classesOf( row.selector ).some( ( c ) => own.has( c ) ) ) );
 	return hit?.target ?? null;
 }

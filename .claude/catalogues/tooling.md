@@ -142,7 +142,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `behavioural-analyser/assign-canonical.py` | manifest+script-call+skill+test-import | Backfills `canonical_slot`, `role`, and `derived_selector` for every row in |
 | `behavioural-analyser/check-state-exhaustiveness.py` | manifest+script-call | Gate: every state-bearing selector in the framework's styles maps to a setting, a `states` row, or a recorded fixed behaviour. |
 | `behavioural-analyser/extract-signatures.py` | manifest+script-call+skill+test-import | SGS Block Behavioural Signature Extractor |
-| `behavioural-analyser/helper_maps.py` | script-call | Derive the seeder's helper contracts from the helper PHP source. |
+| `behavioural-analyser/helper_maps.py` | script-call+test-import | Derive the seeder's helper contracts from the helper PHP source. |
 | `behavioural-analyser/hover_states.py` | script-call | Which values a helper paints only in the hover state, read from the helper body. |
 | `behavioural-analyser/php_include_graph.py` | script-call+test-import | The PHP text the seeder's supplementary pass scans for one block. |
 | `behavioural-analyser/php_preprocess.py` | script-call+test-import | Source rewrites that let the seeder's statement scanner read more PHP shapes. |

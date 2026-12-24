@@ -223,17 +223,46 @@ def _composer_calls(
 _SLOT_AMBIGUOUS_SHORTHANDS = frozenset({"background", "border", "outline"})
 
 
+def _value_text(rhs: str) -> str:
+    """An assignment's right side without the test of its own top-level ternary (`test ? a : b` is `a : b`): the test
+    chooses the value and is no part of it. `??`, `?->` and the short `?:`, whose test is the value, are left whole."""
+    depth = 0
+    quote = ""
+    i = 0
+    while i < len(rhs):
+        ch = rhs[i]
+        if quote:
+            if ch == "\\":
+                i += 1
+            elif ch == quote:
+                quote = ""
+        elif ch in "'\"":
+            quote = ch
+        elif ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        elif ch == "?" and depth == 0:
+            if rhs[i + 1 : i + 2] == "?" or rhs[i + 1 : i + 3] == "->":
+                i += 2
+                continue
+            return rhs if rhs[i + 1 :].lstrip().startswith(":") else rhs[i + 1 :]
+        i += 1
+    return rhs
+
+
 def unambiguous_var_attr(es: ModuleType, src: str) -> dict[str, str]:
     """`_build_php_var_attr_map`, minus variables re-assigned from a different
     attribute in another statement (a reused `$shorthand` local must not carry one
     attribute's identity into another's declaration), and minus every variable
-    whose value is taken from such an ambiguous variable."""
+    whose value is taken from such an ambiguous variable (a variable read only in a
+    ternary's test is not the value: `_value_text`)."""
     var_attr = es._build_php_var_attr_map(src)
     assignments: dict[str, list[tuple[frozenset[str], frozenset[str]]]] = {}
     for m in re.finditer(r"\$(\w+)\s*=(?![=>])\s*(.+?);", src, re.DOTALL):
         rhs = m.group(2)
         direct = frozenset(re.findall(r"\$attributes\['(\w+)'\]", rhs))
-        used = frozenset(v for v in re.findall(r"\$(\w+)", rhs) if v != m.group(1))
+        used = frozenset(v for v in re.findall(r"\$(\w+)", _value_text(rhs)) if v != m.group(1))
         assignments.setdefault(m.group(1), []).append((direct, used))
     # The attribute array itself is never one attribute's value.
     dropped: set[str] = {"attributes", "attrs"}

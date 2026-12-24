@@ -409,3 +409,17 @@ def test_a_typography_family_under_one_elements_two_names_is_filed_under_one(tmp
     assert run([entry("headFontSize", "panelTitle")]) == ["panelTitle"]
     # Another family's name never moves this one.
     assert run([entry("headFontSize", "panel-heading"), entry("noteFontSize", "panelTitle")]) == ["panel-heading", "panelTitle"]
+
+
+def test_a_ternary_test_on_the_attribute_array_does_not_drop_the_variables_built_from_it():
+    """`$fallback = f( $attributes ) ? 'a' : 'b'` holds one of two literals: the array only chooses. A value that IS
+    taken from the array (`f( $attributes )`, and `f( $attributes ) ?: 'b'`) still names no one attribute."""
+    import helper_maps
+
+    php = "$fallback = {rhs}; $angle = $attributes['angle']; $band = compose( $angle, $fallback );"
+    kept = lambda rhs: helper_maps.unambiguous_var_attr(es, php.replace("{rhs}", rhs)).get("band")
+    assert kept("scope( $attributes )['item'] ? 'var(--x, a)' : 'b'") == "angle"
+    assert kept("scope( $attributes )") is None
+    assert kept("scope( $attributes ) ?: 'b'") is None
+    assert kept("scope( $attributes ) ?? 'b'") is None
+    assert kept("'?' . scope( $attributes )") is None

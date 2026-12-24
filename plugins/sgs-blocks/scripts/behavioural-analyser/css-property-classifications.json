@@ -27063,6 +27063,13 @@
     },
     {
       "slug": "sgs/nav-bar-menu",
+      "attr": "sweepAngle",
+      "fields": {
+        "css_property": "background-image,background-position,background-size"
+      }
+    },
+    {
+      "slug": "sgs/nav-bar-menu",
       "attr": "triggerDetachBackground",
       "fields": {
         "css_property": "background-color",
@@ -28441,6 +28448,13 @@
       "fields": {
         "css_property": "text-transform",
         "css_element": "sublink"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer-menu",
+      "attr": "sweepAngle",
+      "fields": {
+        "css_property": "background-image,background-position,background-size"
       }
     },
     {
