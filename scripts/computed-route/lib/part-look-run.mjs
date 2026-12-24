@@ -257,6 +257,9 @@ async function readPartsFresh( { draftDir, files, spec, names, pages, config = n
 					const pins = emptyPins( spec, reads, width );
 					const found = await page.evaluate( findPartsInPage, { spec: { ...spec, pins }, names: names.filter( ( n ) => ! filled[ n ] ), props: READ_PROPS, pages, pxTol: PX_TOL, keyOf: tplKeyOf.toString() } );
 					await declaredFromCascade( { page, found, spec } );
+					// The emptied page's parts are read in the same states as the filled page's (an emptied basket's button).
+					states.length && await readHover( { page, found, parts: hover, rows: states, log } );
+					spec.probe && 'press' === spec.probe && await readPress( { page, found, log } );
 					for ( const [ part, list ] of Object.entries( found ) ) {
 						if ( list.length ) {
 							( reads[ part ] ??= {} )[ width ] = list;

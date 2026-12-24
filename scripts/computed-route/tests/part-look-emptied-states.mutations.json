@@ -1,0 +1,3 @@
+[
+	{ "file": "lib/part-look-run.mjs", "find": "await declaredFromCascade( { page, found, spec } );\n\t\t\t\t\t// The emptied page's parts are read in the same states as the filled page's (an emptied basket's button).\n\t\t\t\t\tstates.length && await readHover( { page, found, parts: hover, rows: states, log } );", "replace": "await declaredFromCascade( { page, found, spec } );", "why": "the emptied page's parts are never read hovered" }
+]

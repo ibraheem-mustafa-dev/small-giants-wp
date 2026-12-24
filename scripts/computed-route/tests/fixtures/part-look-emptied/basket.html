@@ -1,0 +1,19 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Basket</title>
+<style>
+.cta { background-color: rgb(58, 42, 34); color: rgb(255, 255, 255); }
+.cta:hover { background-color: rgb(155, 19, 87); color: rgb(255, 240, 200); }
+</style>
+</head>
+<body>
+<div id="dc-root"><main data-sc-name="Basket"><h2>Your basket</h2></main></div>
+<script>
+// Stands in for the draft runtime's logic instance, which the opening steps reach through the element's React fiber.
+const host = document.querySelector( 'main' );
+host.__reactFiber$test = { stateNode: { logic: { empty: () => {
+	host.innerHTML = '<a class="cta" href="#">Start shopping</a>';
+} } } };
+</script>
+</body>
+</html>
