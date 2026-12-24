@@ -11,11 +11,11 @@ It needs the free [WP Consent API](https://wordpress.org/plugins/wp-consent-api/
 - **Follows the theme.** Fonts and colours come from the theme's own, and a pair too hard to read is never used. Two settings override the colours.
 - **Remembers for six months**, then asks again, whether the answer was yes or no. It also asks again when the site starts asking about something new.
 - **Lets people change their mind.** Any link to `#cookie-settings` reopens the banner; a page with no such link gets one at the bottom. Withdrawing deletes the tracking cookies and reloads the page.
-- **Keeps a record of each yes** for 12 months: a random reference, the choice, the wording shown and the time, with no name, email or IP address. It downloads from the settings page. Someone who only rejects is not recorded.
+- **Keeps a record of each yes** for 12 months: a random reference, the choice, the wording shown and the time, with no name, email or IP address. It downloads from the settings page. Someone who only rejects is not recorded. One network can add 250 records a day and a whole site 5,000; a refused post counts towards neither.
 
 ## Speed and search
 
-The banner adds about 1 KB of styles inside the page and two small scripts at its end, so nothing waits for it. It sits over the page and moves nothing, and `data-nosnippet` keeps its wording out of Google's results. On a copy of Mama's Munches the home page dropped from 1,078 KB to 732 KB against CookieYes's set-up, with the same Lighthouse score (about 90 on the copy, 98 on the live site). After a change to the banner, run Lighthouse with and without `--blocked-url-patterns="*sgs-consent*"`.
+The banner adds about 1 KB of styles inside the page and two small scripts at its end, so nothing waits for it. It sits over the page and moves nothing, and `data-nosnippet` keeps its wording out of Google's results. On a copy of Mama's Munches the home page dropped from 1,078 KB to 732 KB against CookieYes's set-up, with the same Lighthouse score (about 90 on the copy). On Mama's live home page Lighthouse scores 86 to 98 on a phone and 100 on desktop, and the same with the banner blocked. After a change to the banner, run Lighthouse with and without `--blocked-url-patterns="*sgs-consent*"`.
 
 ## Page caches
 
@@ -47,6 +47,14 @@ Do it on the client's test site first, then on the live one with their agreement
 | Indus test site (`indus-test`) | The same | The same |
 | Mama's Munches (live) | On since 2026-12-23, analytics only, tag `GTM-WT3MJGK4`. CookieYes is paused in the container (version 5; version 4 is the undo) and GTM4WP's placement is Off | When Zainab's Google adverts start: tick Marketing, name Google Ads in the wording, and update the privacy policy |
 | Muslims in Construction | CookieYes through Tag Manager, container loaded by GTM4WP | Only when the site moves to the SGS theme; first check who can edit its container |
+
+`sgs-test` runs 1.1.2. `eye-care-test`, `indus-test` and Mama's Munches run 1.1.1.
+
+**Open, needs Bean's go-ahead (a live shop and two hand-finished client sites):** deploy 1.1.2 to `eye-care-test`, `indus-test` and `mamas-test` (`--live`) with `deploy-small-plugin.py`, checking basket and checkout on the shop before and after.
+
+**Open:** `check-settings.mjs` has not run on 1.1.2, so the settings page's warning for an Analytics (`G-`) number without Analytics ticked is untested; run it on a local copy.
+
+Undoing the banner on Mama's: database backup `/home/u945238940/backups/db/mamasmunches.com-20261223-221337-before-cookie-banner.sql.gz`, Tag Manager container version 4, and the previous plugin copy `plugins/.sgs-consent.bak` (each deploy replaces that copy). <!-- dangling-ok: paths on the live server -->
 
 ## Checks
 
