@@ -56,6 +56,7 @@ import { tileProducts } from './lib/skeleton-product-tile.mjs';
 import { builderProducts } from './lib/skeleton-pick-builder.mjs';
 import { piecesPass } from './lib/template-pieces-context.mjs';
 import { railPass } from './lib/skeleton-filter-rail.mjs';
+import { panelGiftPass } from './lib/skeleton-panel-gift.mjs';
 
 const FINALISER_PROMPT = 'scripts/computed-route/prompts/skeleton-finaliser.md';
 
@@ -198,6 +199,11 @@ export function proposeSurface( { client, surface, repo = REPO, siteName = null,
 	paint && Object.assign( r.proposal, { problems: paint.problems, paintUnread: paint.unread } );
 	Object.assign( r, { skeleton: pieces.tree, problems: [ ...( paint?.problems ?? r.problems ), ...pieces.problems ] } );
 	r.proposal.templatePieces = { placed: pieces.placed, problems: pieces.problems, notes: [ ...pieces.notes, ...( paint?.notes ?? [] ) ], missingFeatures: paint?.missing ?? [] };
+	// The basket panel's gift switch is a working block inside each basket block (lib/skeleton-panel-gift.mjs).
+	const panelGift = panelGiftPass( { tree: r.skeleton, records: handoffRecords( { repo, client } ), draftDir: p.draftDir, mainFile: p.draftIndex } );
+	r.skeleton = panelGift.tree;
+	r.proposal.templatePieces.placed.push( ...panelGift.placed );
+	r.proposal.templatePieces.notes.push( ...panelGift.notes.map( ( n ) => `${ surface }: ${ n }` ) );
 	markSiteTrailOf( { r, repo, client, surface, inventory, facts } );
 	const withoutLook = assertSkeletonPaints( { skeleton: r.skeleton, client, what: `skeleton propose ${ surface }`, cache, allow: allowMissingPaint } );
 	// The draft hashes the inventory was read from: Fill refuses a skeleton whose records do not match the draft (lib/freshness.mjs).

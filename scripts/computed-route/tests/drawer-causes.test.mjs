@@ -97,8 +97,8 @@ test( 'negative control: an arrow in the row\'s colour follows it, and one whose
 // its expander. The setting record holds no state for it, so what the marked row's arrow keeps, its twins keep.
 const CARET = '.sgs-nav-drawer-menu__item:nth-of-type(2) > .sgs-nav-drawer-menu__accordion-row > .sgs-nav-drawer-menu__accordion > .sgs-nav-drawer-menu__accordion-summary > .sgs-nav-drawer-menu__caret';
 const BADGE = '.sgs-nav-drawer-menu__item:nth-of-type(2) > .sgs-nav-drawer-menu__accordion-row > .sgs-nav-drawer-menu__accordion > .sgs-nav-drawer-menu__accordion-summary > .sgs-nav-drawer-menu__badge';
-const twinHold = ( { caret = 'rgb(255, 255, 255)', tpl = 'Root/128#1', declaresState = false, held = false } = {} ) => {
-	const cal = { elements: { [ LINK ]: {}, [ ARROW ]: {}, [ CARET ]: {}, [ BADGE ]: {} }, settings: { itemColourCurrent: set( LINK, { state: 'current' } ), itemTrailingIconColour: set( ARROW ), caretColour: set( CARET ), itemBadgeColour: set( BADGE ), caretColourOpen: set( CARET, { state: 'open' } ) } };
+const twinHold = ( { caret = 'rgb(255, 255, 255)', tpl = 'Root/128#1', declaresState = false, held = false, inside = [ ' > svg' ] } = {} ) => {
+	const cal = { elements: { [ LINK ]: {}, [ ARROW ]: {}, [ CARET ]: {}, [ BADGE ]: {} }, settings: { itemColourCurrent: set( LINK, { state: 'current' } ), itemTrailingIconColour: set( ARROW ), caretColour: set( CARET, { slots: [ CARET, ...inside.map( ( x ) => CARET + x ) ] } ), itemBadgeColour: set( BADGE ), caretColourOpen: set( CARET, { state: 'open' } ) } };
 	const rest = { [ LINK ]: 'rgb(255, 255, 255)', [ ARROW ]: 'rgb(255, 255, 255)', [ CARET ]: caret, [ BADGE ]: 'rgb(255, 255, 255)' };
 	const target = ( slot, t ) => ( { id: slot, slot, finder: { tpl: t } } );
 	return inheritedHolds( {
@@ -114,6 +114,11 @@ const twinHold = ( { caret = 'rgb(255, 255, 255)', tpl = 'Root/128#1', declaresS
 test( 'MUST FAIL: an expander drawn by the same draft element as the current row\'s kept arrow keeps its colour too', () => {
 	assert.deepEqual( twinHold(), [ [ 'itemTrailingIconColour', 'current' ], [ 'caretColour', 'current' ] ] );
 	assert.deepEqual( twinHold( { held: true } ), [ [ 'caretColour', 'current' ] ], 'the arrow already holds its colour; its twin still needs it' );
+} );
+
+test( 'MUST FAIL: a colour setting that paints the expander and the drawing inside it is the expander\'s own; one that also paints a named part inside is not', () => {
+	assert.deepEqual( twinHold( { inside: [] } ), twinHold( { inside: [ ' > svg', ' > svg > path' ] } ) );
+	assert.deepEqual( twinHold( { inside: [ ' > .sgs-nav-drawer-menu__count' ] } ), [ [ 'itemTrailingIconColour', 'current' ] ] );
 } );
 
 test( 'negative control: an expander from another element, one in the state colour and one with its own state look are left alone', () => {

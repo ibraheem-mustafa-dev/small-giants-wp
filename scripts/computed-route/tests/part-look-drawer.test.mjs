@@ -165,6 +165,9 @@ test( 'MUST FAIL: Mama\'s drawer: the stepper, the gift tick after the lines, th
 	const { filled, reads } = await both( PAGES(), PAGES( false ), { shopParts: { 'drawer-remove': [ { dc: 'SiteHeader', tpl: '51' } ] }, rootName: 'SiteHeader' }, PAGES_MAP );
 	assert.equal( filled.panel[ 0 ].tpl, '30' );
 	assert.deepEqual( texts( filled.itemQtyNumber ), [ '1', '1' ] );
+	// The stepper's signs are a part of their own, so their weight is read apart from the bold number's.
+	assert.deepEqual( filled.itemQtyStep.map( ( i ) => [ i.text, i.styles[ 'font-weight' ] ] ), [ [ '−', '400' ], [ '−', '400' ] ] );
+	assert.equal( filled.itemQtyNumber[ 0 ].styles[ 'font-weight' ], '700' );
 	assert.deepEqual( texts( filled.giftLabel ), [ 'This is a gift' ] );
 	assert.deepEqual( texts( filled.panelTaxNote ), [ 'Baked fresh for you' ] );
 	assert.deepEqual( filled.panelInstalments, [] );

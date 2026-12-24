@@ -1,0 +1,20 @@
+[
+	{
+		"file": "data/part-locators.json",
+		"find": "\"holdsAnchor\": \"lines\",\n\t\t\t\t\t\t\"besideAnchor\": \"summary\",\n\t\t\t\t\t\t\"notInAnchor\": \"summary\"",
+		"replace": "\"besideAnchor\": \"summary\",\n\t\t\t\t\t\t\"notInAnchor\": \"summary\"",
+		"why": "the column need not hold the order's lines"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"holdsAnchor\": \"lines\",\n\t\t\t\t\t\t\"besideAnchor\": \"summary\",\n\t\t\t\t\t\t\"notInAnchor\": \"summary\"",
+		"replace": "\"holdsAnchor\": \"lines\",\n\t\t\t\t\t\t\"notInAnchor\": \"summary\"",
+		"why": "the column need not stand beside the summary"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"summary-column\": {\n\t\t\t\t\t\"sameAs\": \"summary\"",
+		"replace": "\"summary-column\": {\n\t\t\t\t\t\"sameAs\": \"page\"",
+		"why": "the summary's column is not the summary"
+	}
+]

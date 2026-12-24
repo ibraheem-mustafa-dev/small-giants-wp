@@ -1,0 +1,6 @@
+[
+	{"file": "lib/fill-read.mjs", "find": "( '' === ( t.slot ?? '' ) || hasDrawnBlock( nodes, n ) )", "replace": "true", "why": "any child block, drawn or not, stops a part reading its words"},
+	{"file": "lib/fill-read.mjs", "find": "( '' === ( t.slot ?? '' ) || hasDrawnBlock( nodes, n ) )", "replace": "hasDrawnBlock( nodes, n )", "why": "the root of a block holding blocks reads the first word beneath it"},
+	{"file": "lib/fill-read.mjs", "find": " || hasDrawnBlock( nodes, child );", "replace": ";", "why": "a drawn block inside an undrawn wrapper is not seen"},
+	{"file": "lib/fill-read.mjs", "find": "return ! child || child.targets.length", "replace": "return !! child && child.targets.length", "why": "a child outside the list counts as undrawn"}
+]

@@ -41,3 +41,28 @@ export function reaches( sel, part ) {
 	const before = wordsOf( sel.slice( 0, sel.length - lastOf( sel ).length ) ).classes.filter( ( c ) => ! onRoot( c ) );
 	return !! rule.tag && before.length > 0 && before.every( ( c ) => part.includes( `.${ c }` ) );
 }
+
+// Every front-end script text of a block: its own view.js, and the scripts blocks share (src/shared).
+const scripts = new Map();
+const filesUnder = ( dir ) => ( fs.existsSync( dir ) ? fs.readdirSync( dir, { recursive: true } ).map( ( f ) => path.join( dir, String( f ) ) ).filter( ( f ) => f.endsWith( '.js' ) ) : [] );
+export function frontScriptOf( block ) {
+	if ( ! scripts.has( block ) ) {
+		const view = path.join( BLOCKS_DIR, block.split( '/' ).pop(), 'view.js' );
+		const files = [ ...( fs.existsSync( view ) ? [ view ] : [] ), ...filesUnder( path.join( BLOCKS_DIR, '..', 'shared' ) ) ];
+		scripts.set( block, files.map( ( f ) => fs.readFileSync( f, 'utf8' ) ).join( '\n' ) );
+	}
+	return scripts.get( block );
+}
+
+// The custom property a block paints `prop` of the part `part` from while the page runs, or null: its own stylesheet states the property
+// there as that custom property, and a front-end script names it. Such a value is live data (how full a progress bar is), so what the
+// draft shows is only its sample.
+export function liveValue( block, part, prop, { rules = sheetOf( block ), script = frontScriptOf( block ) } = {} ) {
+	for ( const { selectors, body } of rules ) {
+		const [ , name ] = new RegExp( `(?:^|;)\\s*${ prop }\\s*:\\s*var\\(\\s*(--sgs-[\\w-]+)` ).exec( body ) ?? [];
+		if ( name && selectors.some( ( s ) => reaches( s, part ) ) && new RegExp( `${ name }(?![\\w-])` ).test( script ) ) {
+			return name;
+		}
+	}
+	return null;
+}

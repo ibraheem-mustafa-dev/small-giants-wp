@@ -76,6 +76,71 @@ export function cutTo( L, expr ) {
 	return null;
 }
 
+const wordsOf = ( el ) => squash( ( el.children || [] ).map( ( c ) => ( c.tag ? wordsOf( c ) : c.text ) ).join( ' ' ) );
+const HOLE = /\{\{\s*([^}]*?)\s*\}\}/g;
+
+// Which number of the block's count line (%1$d used, %2$d the limit, %3$d left) a hole of the draft's counter shows: a length taken
+// from another number is what is left, a length alone what is used, and the limit itself the limit. Null for any other value.
+function countNumber( L, expr, limit ) {
+	const found = new Set( valuesOf( L, expr ).map( ( v ) => {
+		const inside = ( top ) => L.all.filter( ( n ) => n.start >= top.start && n.end <= top.end );
+		const measures = ( top ) => inside( top ).some( ( n ) => 'MemberExpression' === n.type && 'length' === n.property?.name );
+		if ( ! measures( v ) ) {
+			return 'NumericLiteral' === v.type && v.value === limit ? '%2$d' : null;
+		}
+		return inside( v ).some( ( n ) => 'BinaryExpression' === n.type && '-' === n.operator && measures( n.right ) ) ? '%3$d' : '%1$d';
+	} ) );
+	return 1 === found.size ? [ ...found ][ 0 ] : null;
+}
+
+// The draft's counter line among what shows with the note box (`shows`), as the block's count line: its words with each hole as the
+// number it shows. Null where no one line shows a length of the note with every hole read.
+function countLine( L, shows, limit ) {
+	const holders = new Set();
+	for ( const el of below( shows ) ) {
+		if ( 'textarea' === el.tag || ! ( el.children || [] ).some( ( c ) => ! c.tag && /\{\{/.test( c.text ) ) ) {
+			continue;
+		}
+		let holder = el;
+		while ( holder.parent && holder.parent !== shows && ! wordsOf( holder ).replace( HOLE, '' ).trim() ) {
+			holder = holder.parent;
+		}
+		holders.add( holder );
+	}
+	const lines = [ ...holders ].map( ( el ) => {
+		let unread = false;
+		let measured = false;
+		const holed = wordsOf( el ).replace( HOLE, ( whole, expr ) => {
+			const n = countNumber( L, expr, limit );
+			unread = unread || ! n;
+			measured = measured || ( !! n && '%2$d' !== n );
+			return n ?? whole;
+		} );
+		return unread || ! measured ? null : null === limit ? holed : holed.replace( new RegExp( `(?<![\\d%])${ limit }(?!\\d)`, 'g' ), '%2$d' );
+	} ).filter( Boolean );
+	return 1 === lines.length ? lines[ 0 ] : null;
+}
+
+// The tick boxes that show a note box: a tick box (`ticks`: [ { key, el } ]) whose checked value is the test of an `sc-if` that shows
+// a textarea (`all`: every element of the parsed template), and `box`, the smallest element holding both, which holds no loop.
+export function noteSwitches( ticks, all ) {
+	const out = [];
+	for ( const tick of ticks ) {
+		const value = bare( tick.el.attrs.checked );
+		if ( ! value ) {
+			continue;
+		}
+		const areas = all.filter( ( el ) => 'textarea' === el.tag && ancestors( el ).some( ( a ) => 'sc-if' === a.tag && bare( a.attrs?.value ) === value ) );
+		for ( const area of areas ) {
+			const box = ancestors( tick.el ).find( ( a ) => ancestors( area ).includes( a ) );
+			if ( box && box.parent && ! [ ...below( box ) ].some( ( c ) => 'sc-for' === c.tag ) ) {
+				out.push( { tick, area, box } );
+			}
+		}
+	}
+	return out;
+}
+
 // What the ticked switch shows besides the note box (`area`): the condition that shows it (its nearest `sc-if`) holds `fields`, the
 // other form fields (a text input, a select or another textarea; a tick box or radio is a choice, not a field), and `words`, whether
 // any words show there (a label, a counter line such as "{{ left }} characters left").
@@ -86,14 +151,15 @@ export function shownWithNote( area ) {
 	}
 	const fields = [ ...below( shows ) ].filter( ( el ) => el !== area && ( [ 'textarea', 'select' ].includes( el.tag ) || ( 'input' === el.tag && ! /^(checkbox|radio|hidden|submit|button|reset|image)$/i.test( String( el.attrs?.type || 'text' ) ) ) ) );
 	const words = [ ...below( shows ) ].some( ( el ) => 'textarea' !== el.tag && ( el.children || [] ).some( ( c ) => ! c.tag && squash( c.text ) ) );
-	return { fields, words };
+	return { fields, words, shows };
 }
 
 // The words of a basket switch and the note box it shows, each written to the block setting `settings` names (the gift piece's
 // `find.settings` in data/template-pieces.json): `label` the first words of the tick's label (`tick`, a parsed template element),
 // `help` the rest, `placeholder` the note box's (`area`) placeholder, `limit` the length its change handler cuts the note to (read
 // on the draft's logic `L`). What the ticked switch shows (shownWithNote) sets two more: `fields` takes 'note' where the note box is
-// the only field it shows (no recipient name), and `count` takes '' where it shows no words at all (no counter line). Returns
+// the only field it shows (no recipient name), and `count` takes the draft's counter line with the block's numbers in its holes
+// ("%3$d characters left"), or '' where it shows no words at all (no counter line). Returns
 // { attributes, notes }: a label that shows a value keeps the block's own words, with a note.
 export function switchWords( { tick, area, L, settings = {} } ) {
 	const s = settings || {};
@@ -112,7 +178,10 @@ export function switchWords( { tick, area, L, settings = {} } ) {
 	null !== limit && ( attributes[ s.limit ] = limit );
 	const shown = shownWithNote( area );
 	shown && s.fields && ! shown.fields.length && ( attributes[ s.fields ] = 'note' );
-	shown && s.count && ! shown.words && ( attributes[ s.count ] = '' );
+	if ( shown && s.count ) {
+		const line = shown.words && L ? countLine( L, shown.shows, limit ) : null;
+		( line || ! shown.words ) && ( attributes[ s.count ] = line ?? '' );
+	}
 	return { attributes, notes };
 }
 

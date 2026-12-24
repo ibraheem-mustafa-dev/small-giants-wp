@@ -1,0 +1,6 @@
+[
+	{"file": "lib/fill-residual-css.mjs", "find": "if ( live ) {", "replace": "if ( false ) {", "why": "the draft's sample of a live value is written as a rule: the free-delivery bar stays at the draft's width"},
+	{"file": "lib/block-sheet.mjs", "find": "selectors.some( ( s ) => reaches( s, part ) ) &&", "replace": "", "why": "a live value of one part counts on every part of the block"},
+	{"file": "lib/block-sheet.mjs", "find": ".test( script ) ) {", "replace": ".test( script + name ) ) {", "why": "a custom property no script sets counts as live, so a look is lost"},
+	{"file": "lib/block-sheet.mjs", "find": "}(?![\\\\w-])` ).test( script", "replace": "}` ).test( script", "why": "a longer name in the script counts as this one"}
+]

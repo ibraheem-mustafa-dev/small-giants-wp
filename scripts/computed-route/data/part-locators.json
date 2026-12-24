@@ -59,6 +59,14 @@
 			"entryOf": "my-account",
 			"signedIn": true
 		},
+		"header-gift": {
+			"_comment": "The gift switch inside the header's basket panel: the sgs/gift-order block the skeleton places in the header's basket block where the draft's drawer or flyout draws a tick box that shows a note box (lib/skeleton-panel-gift.mjs), its look read from the draft's own drawer by Fill, unticked and ticked.",
+			"group": "drawer-gift",
+			"block": "sgs/gift-order",
+			"pageRole": "cart",
+			"entryOf": "header",
+			"placedWhereDrawn": "the gift block is placed in the header's basket block only where the draft's basket panel draws a gift switch with a note box (lib/skeleton-panel-gift.mjs)"
+		},
 		"header": {
 			"group": "drawer",
 			"block": "sgs/cart",
@@ -1166,6 +1174,17 @@
 				},
 				"item-variant": {
 					"sameAs": "line-item-variant"
+				},
+				"items-column": {
+					"from": "page",
+					"match": {
+						"holdsAnchor": "lines",
+						"besideAnchor": "summary",
+						"notInAnchor": "summary"
+					}
+				},
+				"summary-column": {
+					"sameAs": "summary"
 				},
 				"line-item-price": {
 					"from": "lines",
@@ -2710,6 +2729,19 @@
 				"itemQty": {
 					"propsFrom": { "font-weight": "itemQtyNumber" },
 					"sameAs": "item-stepper"
+				},
+				"item-qty-step": {
+					"fromPart": "item-stepper",
+					"match": {
+						"tag": [
+							"button"
+						]
+					},
+					"perRoot": true,
+					"pick": "first"
+				},
+				"itemQtyStep": {
+					"sameAs": "item-qty-step"
 				},
 				"itemRemove": {
 					"keepInitial": [
@@ -7091,6 +7123,27 @@
 					"sameAs": "giftNote"
 				}
 			}
+		},
+		"drawer-gift": {
+			"_comment": "The `gift` group's parts read inside the basket panel (lib/part-locator-groups.mjs), never among the item lines, with the line under the note box (count: how many characters are left), and the item line and basket button that show the panel is open and filled (lib/part-look-opening.mjs).",
+			"partsOf": "gift",
+			"within": {
+				"group": "drawer",
+				"anchors": [ "drawer", "lines", "trigger" ],
+				"anchor": "drawer",
+				"outside": "lines"
+			},
+			"parts": {
+				"item": { "sameAs": "lines" },
+				"trigger": { "sameAs": "trigger" },
+				"count": {
+					"from": "drawer",
+					"match": { "ownText": true, "control": false, "afterAnchor": "giftNote", "besideAnchor": "giftNote" },
+					"pick": "first"
+				}
+			},
+			"mustLocate": [ "switchTick" ],
+			"filledShows": [ "item" ]
 		}
 	}
 }

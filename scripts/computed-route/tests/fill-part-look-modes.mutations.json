@@ -37,7 +37,7 @@
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": ".filter( ( x ) => ruleSettingsOf( modes, block ).has( x.setting ) )",
+		"find": ".filter( ( x ) => ruleSettingsOf( modes, block ).has( x.setting ) && ! replaced.setting( x.setting ) )",
 		"replace": "",
 		"why": "a look gap is listed as a mode row"
 	},

@@ -30,13 +30,14 @@ import { setAttr } from './tree.mjs';
 import { blockDraws, instancePlan, ownersOfPart, saidElsewhere } from './part-look-instances.mjs';
 import { pathReader, settingPaths } from './fill-unread.mjs';
 import { longhandsOf, paintedProps } from './css-families.mjs';
+import { expandGroups } from './part-locator-groups.mjs';
 import { LOOSE } from './resolve.mjs';
 import { PROPS, READ_WIDTHS } from './fill-read.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const json = ( v ) => JSON.stringify( v ?? null );
 const readData = ( name ) => JSON.parse( fs.readFileSync( path.join( HERE, '..', 'data', name ), 'utf8' ) );
-export const readLocators = () => readData( 'part-locators.json' );
+export const readLocators = () => expandGroups( readData( 'part-locators.json' ) );
 // Whether a Fill node is a loop card: it stands for every item of a loop (`itemTemplate`) or is one tile of a loop the skeleton placed
 // tile by tile (`loopItem`, lib/skeleton-propose.mjs: the product tiles of rules.productTile).
 export const loopCard = ( rec ) => !! ( rec.node?.itemTemplate || rec.node?.loopItem );
@@ -132,7 +133,8 @@ export const nodeWidths = ( rec, reads ) => READ_WIDTHS.filter( ( w ) => ( rec.t
 // node `rec` (default: every setting, so only the mode rules are written); instanceOf( surface, block ): { spec, owners, rows } of the surface's locator group,
 // so a setting read from a part only some of several nodes of the block draw goes to those nodes (lib/part-look-instances.mjs::instancePlan).
 // drawnAt( rec ): the read widths the draft draws a node at (nodeWidths), or null; of several nodes of the block, a value that speaks only
-// where one is not drawn is the drawn one's (lib/part-look-instances.mjs::saidElsewhere).
+// where one is not drawn is the drawn one's (lib/part-look-instances.mjs::saidElsewhere). A node holding an inner block the modes
+// name in `innerReplaces` takes no setting and no gap row for the parts that block draws (replacedBy).
 // Writes into the tree; returns { writes, unmapped, notes, siteOptions, kept, lost }. Every value part-look read ends in a write, a
 // site option, an unmapped row or a `kept` row ({ surface, node, block, setting, of (the setting a companion belongs to, else its own),
 // part, property, value, holds, reason: one of KEPT_REASONS }); one that ends in none is `lost`.
@@ -169,10 +171,11 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 		const group = recs.length > 1 ? instanceOf( surface, block ) : null;
 		const plan = group ? instancePlan( { blocks: recs.map( ( rec ) => flat[ rec.index ].attributes || {} ), spec: group.spec, owners: group.owners, writes: decided, rows: group.rows } ) : null;
 		const drawn = recs.map( ( rec ) => drawnAt( rec ) );
-		! cross && recs.length && out.unmapped.push( ...gapRows( { surface, block, build: r.build, ref: refOf( flat[ recs[ 0 ].index ] ) } ) );
+		! cross && recs.length && out.unmapped.push( ...gapRows( { surface, block, build: replacedBy( modes, block, flat[ recs[ 0 ].index ] ).build( r.build ), ref: refOf( flat[ recs[ 0 ].index ] ) } ) );
 		for ( const [ i, rec ] of recs.entries() ) {
 			const node = flat[ rec.index ];
 			const ref = refOf( node );
+			const replaced = replacedBy( modes, block, node );
 			for ( const w of decided ) {
 				const row = { node: ref, block, slot: w.mode ? '' : w.part || '', property: w.property || '(mode)', value: json( w.value ), state: null };
 				const what = w.mode ? ( w.evidence || 'mode rule' ) : `the draft's ${ w.part } ${ w.property }`;
@@ -181,6 +184,10 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 				const dot = w.attr.indexOf( '.' );
 				const top = dot < 0 ? w.attr : w.attr.slice( 0, dot );
 				const key = dot < 0 ? null : w.attr.slice( dot + 1 );
+				if ( replaced.setting( top ) ) {
+					keep( w, rec, 'inner-block' );
+					continue;
+				}
 				if ( ( plan && ! plan.takes( top, i ) ) || ( null === key && saidElsewhere( { value: w.value, drawn, i, takes: ( j ) => ! plan || plan.takes( top, j ) } ) ) ) {
 					keep( w, rec, 'other-instance' );
 					continue;
@@ -225,7 +232,7 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 				out.writes.push( { node: ref, index: rec.index, block, slot: row.slot, prop: row.property, attr: top, ...( null === key ? {} : { key } ), before, after, widths: w.mode ? [] : Object.keys( w.draft || {} ).map( Number ), how: w.mode ? 'part-look-mode' : 'part-look-look', note: `part-look ${ surface }${ cross ? ' (read on this page\'s loop cards)' : '' }: ${ what }` } );
 				ended.add( w );
 			}
-			for ( const g of ( r.build.gaps || [] ).filter( ( x ) => ruleSettingsOf( modes, block ).has( x.setting ) ) ) {
+			for ( const g of ( r.build.gaps || [] ).filter( ( x ) => ruleSettingsOf( modes, block ).has( x.setting ) && ! replaced.setting( x.setting ) ) ) {
 				out.unmapped.push( { node: ref, block, slot: '', property: `(mode) ${ g.setting }`, value: json( g.evidence ?? null ), state: null, reason: `part-look ${ surface }: ${ g.what }` } );
 			}
 		}
@@ -234,10 +241,22 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 	return out;
 }
 
+// What a node's inner blocks draw in its place (data/part-look-modes.json `innerReplaces`): `setting( name )` whether the node
+// leaves the setting alone, `build( b )` the surface's gap lists without the replaced parts.
+function replacedBy( modes, block, node ) {
+	const held = Object.entries( modes?.blocks?.[ block ]?.innerReplaces || {} ).filter( ( [ inner ] ) => ( node?.innerBlocks || [] ).some( ( c ) => c.name === inner ) ).map( ( [ , v ] ) => v );
+	const parts = new Set( held.flatMap( ( v ) => v.parts || [] ) );
+	const without = ( list ) => ( list || [] ).filter( ( g ) => ! parts.has( g.part ) );
+	return {
+		setting: ( name ) => held.some( ( v ) => new RegExp( v.settings ).test( name ) ),
+		build: ( b ) => ( parts.size ? { ...b, noSetting: without( b?.noSetting ), unpaired: without( b?.unpaired ), noLocator: without( b?.noLocator ) } : b ),
+	};
+}
+
 // Why a value part-look read is written by nobody here (modeWrites `kept`): Fill's own pairing read the part on that node, the node
-// already holds the same value, another node of the block draws the part or is the one drawn at the value's widths, or a mode rule writes
-// the setting.
-export const KEPT_REASONS = [ 'main-reader', 'equal', 'other-instance', 'rule' ];
+// already holds the same value, another node of the block draws the part or is the one drawn at the value's widths, a mode rule writes
+// the setting, or an inner block of the node draws the part.
+export const KEPT_REASONS = [ 'main-reader', 'equal', 'other-instance', 'rule', 'inner-block' ];
 
 // The kept `main-reader` rows Fill's own pairing left no record of: no write of the setting on the node, and no row on an element the
 // setting paints naming one of its properties. rows: every unwritten record of the run ({ node, slot, property or prop }); calOf( block ): its

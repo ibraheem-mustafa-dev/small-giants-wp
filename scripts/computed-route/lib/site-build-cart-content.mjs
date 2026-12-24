@@ -31,7 +31,7 @@ import { fileURLToPath } from 'node:url';
 import { parseTemplate } from './shop-parts-read.mjs';
 import { logicOf, valuesOf } from './shop-parts-logic.mjs';
 import { keyName } from './intake-ast.mjs';
-import { ancestors, below, switchWords } from './template-piece-gift.mjs';
+import { ancestors, below, noteSwitches, switchWords } from './template-piece-gift.mjs';
 import { GIFT, NOTE, applyPlanTree, safeLink } from './site-build-checkout-content.mjs';
 import { noteLinkAttrs } from './site-build-note-look.mjs';
 import { cartSummaryDraft } from './site-build-cart-summary.mjs';
@@ -298,20 +298,7 @@ export function cartDraft( { inventory, source = null, settings = giftSettings()
 		.filter( ( e ) => 'Root' === e.template && 'input' === e.tag && shownAnywhere( e ) )
 		.map( ( e ) => ( { key: e.key, el: byTpl.get( Number( e.tpl ) ) } ) )
 		.filter( ( t ) => t.el && 'checkbox' === String( t.el.attrs?.type || '' ).toLowerCase() );
-	const switches = [];
-	for ( const tick of ticks ) {
-		const value = bare( tick.el.attrs.checked );
-		if ( ! value ) {
-			continue;
-		}
-		const areas = all.filter( ( el ) => 'textarea' === el.tag && ancestors( el ).some( ( a ) => 'sc-if' === a.tag && bare( a.attrs?.value ) === value ) );
-		for ( const area of areas ) {
-			const box = ancestors( tick.el ).find( ( a ) => ancestors( area ).includes( a ) );
-			if ( box && box.parent && ! [ ...below( box ) ].some( ( c ) => 'sc-for' === c.tag ) ) {
-				switches.push( { tick, area, box } );
-			}
-		}
-	}
+	const switches = noteSwitches( ticks, all );
 	if ( switches.length > 1 ) {
 		gaps.push( `${ switches.length } tick boxes each show a note box (${ switches.map( ( s ) => s.tick.key ).join( ', ' ) }), so none is placed as the gift switch` );
 	}

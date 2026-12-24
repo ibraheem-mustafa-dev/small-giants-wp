@@ -138,7 +138,7 @@ test( 'MUST FAIL: the verify ticks the live tick box before its read, so the not
 		assert.equal( plain.reads.note, undefined, 'untouched, the page shows no note box' );
 		assert.equal( plain.shown.panel, 1 );
 		// A tick selector that finds nothing reads the page as it is.
-		const missing = await readLiveSurface( { ...args, tick: '#nothing' } );
+		const missing = await readLiveSurface( { ...args, tick: '#nothing', tickWaitMs: 1000 } );
 		assert.equal( missing.reads.note, undefined );
 	} finally {
 		server.close();

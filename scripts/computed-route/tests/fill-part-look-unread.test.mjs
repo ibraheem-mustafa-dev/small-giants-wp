@@ -130,5 +130,5 @@ test( 'MUST FAIL: the report lists the kept and lost values', () => {
 	const r = { client: 'x', surface: 's', draft: 'd', nodes: 1, targets: 1, writes: [], unmapped: [], handover: [], notes: [], fluid: [], steps: [], held: [], spacing: [], entrances: [], snaps: [], partLook: { kept: [ { reason: 'equal' }, { reason: 'main-reader' } ], lost: [ { setting: 'a' } ] } };
 	const { json, markdown } = fillReport( r );
 	assert.deepEqual( json.partLook, r.partLook );
-	assert.match( markdown, /kept by another reader .* \| 2 \(main-reader 1, equal 1, other-instance 0, rule 0\); lost 1 \|/ );
+	assert.match( markdown, /kept by another reader .* \| 2 \(main-reader 1, equal 1, other-instance 0, rule 0, inner-block 0\); lost 1 \|/ );
 } );

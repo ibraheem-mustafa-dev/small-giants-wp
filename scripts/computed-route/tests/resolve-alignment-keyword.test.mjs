@@ -121,3 +121,11 @@ test( 'negative control: a column, a reversed row or a list without side words n
 	assert.equal( sideWord( 'justify-content', list, 'flex-start', { display: 'flex', 'flex-direction': 'row-reverse' } ), undefined );
 	assert.equal( sideWord( 'justify-content', [ 'start', 'end' ], 'flex-start', { display: 'flex', 'flex-direction': 'row' } ), undefined );
 } );
+
+test( 'MUST FAIL: an item the draft starts with `align-self: start` is the button\'s flex-start, and end its flex-end', () => {
+	const at = ( value ) => resolve( { block: 'sgs/button', slot: '', prop: 'align-self', perWidth: { 375: value, 768: value, 1440: value }, siblings: {} }, { db, snapshot: null, calibration: { settings: { alignSelf: { slot: '', slots: [ '' ], property: 'align-self' } } } } );
+	assert.deepEqual( at( 'start' ).writes?.map( ( w ) => [ w.attr, w.value ] ), [ [ 'alignSelf', { mobile: 'flex-start', tablet: 'flex-start', desktop: 'flex-start' } ] ] );
+	assert.deepEqual( at( 'end' ).writes?.map( ( w ) => w.value ), [ { mobile: 'flex-end', tablet: 'flex-end', desktop: 'flex-end' } ] );
+	assert.equal( sameAlignment( 'align-self', 'start', 'flex-end' ), false );
+	assert.equal( sameAlignment( 'align-self', 'start', 'center' ), false );
+} );

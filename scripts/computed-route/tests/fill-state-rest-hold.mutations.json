@@ -8,5 +8,5 @@
 	{ "file": "lib/fill-state.mjs", "find": "( 'written' === res.status || [ 'no-setting', 'unmapped-element', 'uncalibrated' ].includes( res.gap ) ) && rest[ prop ]", "replace": "( 'written' === res.status ) && rest[ prop ]", "why": "a part no hover setting reaches keeps its gap row" },
 	{ "file": "lib/fill-state.mjs", "find": "( 'written' === res.status || [ 'no-setting', 'unmapped-element', 'uncalibrated' ].includes( res.gap ) ) && rest[ prop ]", "replace": "( [ 'no-setting', 'unmapped-element', 'uncalibrated' ].includes( res.gap ) ) && rest[ prop ]", "why": "a part whose hover setting conflicts keeps its gap row" },
 	{ "file": "lib/fill-state.mjs", "find": "const byRest = follows && 'color' !== prop ? null : restHold( prop, res );", "replace": "const byRest = null;", "why": "a gap with no hover setting at all keeps its gap row" },
-	{ "file": "lib/fill-state-rest-hold.mjs", "find": " && ( s.slots || [ s.slot ] ).every( ( p ) => kind( p ) === kind( slot ) )", "replace": "", "why": "a resting setting shared with the row's root or another part is taken as the part's own" }
+	{ "file": "lib/fill-state-rest-hold.mjs", "find": " && ( s.slots || [ s.slot ] ).every( ( p ) => withinPart( p, slot ) )", "replace": "", "why": "a resting setting shared with the row's root or another part is taken as the part's own" }
 ]

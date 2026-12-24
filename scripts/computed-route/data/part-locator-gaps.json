@@ -278,7 +278,7 @@
 	},
 	"added": {
 		"drawer sgs/cart": {
-			"panelExtras": "the area that holds blocks an editor adds inside the basket drawer: the route places none there (a draft's own drawer rows, such as the gift box, are the block's named parts), so no draft element stands for its padding"
+			"panelExtras": "the area that holds blocks inside the basket drawer: the route places sgs/gift-order there where the draft's panel draws a note tick box, and that block's own settings hold the box's look, so no draft element stands for the area's padding"
 		},
 		"account sgs/account": {
 			"auth-panel": "the sign-in panel's one setting (authTabSwitchDuration) times the change between the two forms, which no computed style of the draft's form holds; empty keeps the theme's medium speed",
@@ -329,6 +329,15 @@
 			"panel": "the box the block draws around the gift fields: a draft draws the fields straight in the step, so no one element stands for it",
 			"switch": "the tick box that turns a gift on in the basket; the checkout step draws two tiles instead",
 			"wrapper": "the block's own margin and device-visibility settings: the step around the tiles is the checkout's step, not the block's root"
+		},
+		"drawer-gift sgs/gift-order": {
+			"label": "the note box's own label: the note-only shape a basket panel takes hides it from sight",
+			"tile": "the choice as two tiles is the checkout step's; a basket panel draws one tick box",
+			"tileLabel": "the choice as two tiles is the checkout step's; a basket panel draws one tick box",
+			"tileSelected": "the choice as two tiles is the checkout step's; a basket panel draws one tick box",
+			"tileText": "the choice as two tiles is the checkout step's; a basket panel draws one tick box",
+			"tiles": "the choice as two tiles is the checkout step's; a basket panel draws one tick box",
+			"wrapper": "the block's own device-visibility settings: no draft element stands for a block hidden at a width"
 		}
 	}
 }

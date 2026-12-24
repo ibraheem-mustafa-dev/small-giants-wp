@@ -34,6 +34,7 @@ import { ownedBySetting, paintedByHeld, heldStatesFor } from './fill-residual-ow
 import { followsTextColour } from './fill-colour-echo.mjs';
 import { SIDE_KEYS, SIDE_OF, heldAtWidth, partOfPath, settingHolding } from './setting-holds.mjs';
 import { sheetOf, stated } from './fill-part-css.mjs';
+import { liveValue } from './block-sheet.mjs';
 import { textHome, textLeak, textOpen } from './fill-text-home.mjs';
 import { statesInitialOnly } from './fill-part-pairing.mjs';
 import { inheritPins, pinThroughSetting, settingPins, nests } from './fill-inherit-pin.mjs';
@@ -351,6 +352,12 @@ export function classifyRow( row, { calFor, db, positionAt = () => null } ) {
 	// An inherited property takes its parent's value, not its initial one, so an unmeasured paint proves nothing there.
 	if ( ! isInherited( canon ) && values.length && values.every( ( [ w, v ] ) => isUnsetValue( canon, v, positionAt( w ) ) && undefined === paintAt( cal, measuredPath( cal, slot ), canon, Number( w ) )?.value ) ) {
 		return { cls: 'unneeded', cause: `what ${ canon } computes to where nothing sets it, where calibration measured no other paint` };
+	}
+	// A property the block's own script paints from live data (how full the free-delivery bar is): the draft shows its sample, and a rule
+	// would freeze the live one there.
+	const live = state || ! slot ? null : liveValue( row.block, slot, canon );
+	if ( live ) {
+		return { cls: 'unneeded', cause: `live value: the block paints ${ canon } there from ${ live }, which its script sets while the page runs` };
 	}
 	return { cls: 'residual', cause: 'all five equivalence layers failed and no setting of the block paints it on this part' };
 }

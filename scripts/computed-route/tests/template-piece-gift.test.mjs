@@ -4,7 +4,9 @@
 // without the code they name.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { place } from '../lib/template-piece-gift.mjs';
+import { below, noteSwitches, place, switchWords } from '../lib/template-piece-gift.mjs';
+import { parseTemplate } from '../lib/shop-parts-read.mjs';
+import { logicOf } from '../lib/shop-parts-logic.mjs';
 import { lintSkeleton } from '../lint.mjs';
 import { openDb } from '../lib/db.mjs';
 
@@ -89,4 +91,22 @@ test( 'MUST FAIL: a tick counts only for a note it reveals and only for a call i
 	const own = TEMPLATE.replace( '</div>\n</x-dc>', '  <div><sc-if value="{{ news }}"><textarea value="{{ newsNote }}"></textarea></sc-if></div>\n</div>\n</x-dc>' );
 	const got = place( ctx( { draftSource: own + logic( "window.MM.cart.add({ id: 'a' }); if (S.giftOn) window.MM.cart.setGift({ message: S.msg, extra: S.newsNote });" ) } ), PIECE );
 	assert.equal( got.placed[ 0 ].at, 'after sgs/buybox, read at Root/3#0 (the tick Root/5#0)' );
+} );
+
+// A switch whose note box shows `shows` under it; `msgLeft` counts down from 150, `used` up.
+const counted = ( shows ) => {
+	const source = `<x-dc><div><label><input type="checkbox" checked="{{ on }}"><span><span>Gift</span></span></label><sc-if value="{{ on }}"><textarea value="{{ msg }}" onChange="{{ onMsg }}"></textarea>${ shows }</sc-if></div></x-dc>
+<script type="text/x-dc" data-dc-script>
+class P { renderVals() { const S = this.state; return { msgLeft: 150 - (S.msg || '').length, used: (S.msg || '').length, price: 4, onMsg: e => this.setState({ msg: e.target.value.slice(0, 150) }) }; } }
+</script>`;
+	const all = [ ...below( parseTemplate( source ) ) ];
+	const [ one ] = noteSwitches( all.filter( ( el ) => 'input' === el.tag ).map( ( el ) => ( { key: el.tpl, el } ) ), all );
+	return switchWords( { tick: one.tick.el, area: one.area, L: logicOf( source ), settings: { limit: 'messageLimit', count: 'characterCountText' } } ).attributes.characterCountText;
+};
+
+test( "MUST FAIL: the draft's counter line becomes the block's count words with its numbers in the holes; no words shows no counter; an unreadable line keeps the block's own", () => {
+	assert.equal( counted( '<div>{{ msgLeft }} characters left</div>' ), '%3$d characters left' );
+	assert.equal( counted( '<div><span>{{ used }}</span> / 150</div>' ), '%1$d / %2$d' );
+	assert.equal( counted( '' ), '', 'the draft shows no counter' );
+	assert.equal( counted( '<div>Add {{ price }} pounds</div>' ), undefined, 'a hole that measures no length' );
 } );

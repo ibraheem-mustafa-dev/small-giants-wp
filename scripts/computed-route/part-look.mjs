@@ -3,7 +3,7 @@
 // holds (template-rework Task 4, Spec 48 FR-48-87). Fill is its writer: lib/fill-part-look-modes.mjs::partLookModeWrites calls runPartLook's
 // draft read and writes the settings onto the nodes of the surface's tree; this command reads, compares and checks, and writes no site.
 //
-//   node scripts/computed-route/part-look.mjs --client <slug> [--surface cart|checkout|cart-gift|checkout-gift|my-account|header|product|shop|shop-chips|shop-sort|shop-count|shop-filter|shop-filter-search|my-account-in|confirmation] [--site <scratch copy>]
+//   node scripts/computed-route/part-look.mjs --client <slug> [--surface cart|checkout|cart-gift|checkout-gift|my-account|header|header-gift|product|shop|shop-chips|shop-sort|shop-count|shop-filter|shop-filter-search|my-account-in|confirmation] [--site <scratch copy>]
 //                                             [--compare] [--verify --seed <seed-out.json> [--login <user:pass>] [--strict]] [--out <dir>] [--headed]
 //
 // It serves the client's draft itself, opens each surface at 1440, 768 and 375, locates each part of the block by the structure
@@ -34,6 +34,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb, statesVocabulary } from './lib/db.mjs';
+import { expandGroups } from './lib/part-locator-groups.mjs';
 import { headingLooks, markupOf, withOwnPaint } from './lib/part-own-paint.mjs';
 import { presetPresses } from './lib/fill-preset.mjs';
 import { buildLook, cssLooksOf, lookRowsOf, noSettingFor, tableSelector, sharedReadFlags } from './lib/fill-part-look.mjs';
@@ -84,7 +85,7 @@ const wordingsOf = ( folder ) => {
 };
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
-const SURFACES = [ 'cart', 'checkout', 'cart-gift', 'checkout-gift', 'my-account', 'sign-in', 'header', 'product', 'product-related', 'shop', 'shop-chips', 'shop-sort', 'shop-count', 'shop-filter', 'shop-filter-search', 'my-account-in', 'confirmation' ];
+const SURFACES = [ 'cart', 'checkout', 'cart-gift', 'checkout-gift', 'my-account', 'sign-in', 'header', 'header-gift', 'product', 'product-related', 'shop', 'shop-chips', 'shop-sort', 'shop-count', 'shop-filter', 'shop-filter-search', 'my-account-in', 'confirmation' ];
 const readJson = ( file ) => JSON.parse( fs.readFileSync( file, 'utf8' ) );
 const PART_ENTRANCES = readJson( path.join( HERE, 'data', 'part-entrances.json' ) );
 const SELECTOR_TABLE = path.join( REPO, 'plugins', 'sgs-blocks', 'includes', 'woocommerce', 'commerce-look', 'selectors.json' );
@@ -197,7 +198,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 	const manifest = readJson( path.join( buildDir, 'surfaces.json' ) );
 	const rows = fs.existsSync( path.join( buildDir, 'page-map.json' ) ) ? readJson( path.join( buildDir, 'page-map.json' ) ) : [];
 	const config = fs.existsSync( path.join( buildDir, 'part-look.json' ) ) ? readJson( path.join( buildDir, 'part-look.json' ) ) : { surfaces: {} };
-	const locators = readJson( path.join( HERE, 'data', 'part-locators.json' ) );
+	const locators = expandGroups( readJson( path.join( HERE, 'data', 'part-locators.json' ) ) );
 	const listed = readJson( path.join( HERE, 'data', 'part-look-known-faults.json' ) );
 	const switches = readJson( path.join( HERE, 'data', 'part-look-switches.json' ) );
 	const liveMap = readJson( path.join( HERE, 'data', 'part-live-selectors.json' ) );
@@ -338,7 +339,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 			const base = siteUrl( targetOf( site, readTargets() ), REPO );
 			derivedParts = await guarded( () => ( loc.signedIn
 				? deriveOnLiveSignedIn( { base, pagePath, login, orderView: signedInSeedOf( fs.readFileSync( seed, 'utf8' ) ).orderView, selectors, seeds, targets, headed } )
-				: deriveOnLive( { base, pagePath, product: loc.signedIn ? null : product, openDrawer: 'header' === surface, selectors, seeds, targets, headed } ) ) );
+				: deriveOnLive( { base, pagePath, product: loc.signedIn ? null : product, openDrawer: 'header' === ( loc.entryOf ?? surface ), selectors, seeds, targets, headed } ) ) );
 			if ( derivedParts ) {
 				spec = withDerived( spec, derivedParts.derived );
 				log( `${ surface }: ${ Object.keys( derivedParts.derived ).length } of ${ targets.length } parts with no locator derived from the block's markup on ${ site }` );
@@ -417,7 +418,8 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 				spec = { ...spec, parts: { ...spec.parts, ...viewParts } };
 				notes.push( ...out.notes.map( ( n ) => `${ surface }: ${ n }` ) );
 			}
-			refusals.push( ...unlocatedParts( group, reads ).map( ( part ) => `${ surface }: the draft's ${ part } was not located at any width, so no part read from it is paired and none of its settings is decided` ) );
+			// A block placed only where the draft draws it (`placedWhereDrawn`) is not refused for a draft that draws none.
+			refusals.push( ...unlocatedParts( loc.placedWhereDrawn ? null : group, reads ).map( ( part ) => `${ surface }: the draft's ${ part } was not located at any width, so no part read from it is paired and none of its settings is decided` ) );
 		}
 		// Where each part is on the live page: which part is a grid's column (lib/fill-part-look.mjs::holdsColumn).
 		const live = liveOf( Object.keys( group.parts ) );
@@ -546,7 +548,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 			result.verify = await verifySurface( {
 				buildInputs: { block: loc.block, rows: blockRowsOf, names, locators: spec, reads, snapshot, resolver, selectorOf: ( part ) => ( blockKey ? tableSelector( table, part, blockKey ) : null ), faultOf: faultsOf( { block: loc.block, blockKey, table, listed } ), tableParts, switches, policy: loc.instances || null, liveSelectors: live.selectors },
 				built: build,
-				readLive: () => ( loc.signedIn ? readLiveSignedIn( { base, pagePath: pagePathOf(), login: signedIn.login, orderView: signedIn.orderView, selectors: verifyLive.selectors, props: READ_PROPS, headed } ) : readLiveSurface( { base, pagePath: pagePathOf(), selectors: verifyLive.selectors, props: READ_PROPS, product, openDrawer: 'header' === surface, tick: 'tick' === group.probe ? liveMap?.blocks?.[ loc.block ]?.[ group.probePart ] ?? null : null, headed } ) ),
+				readLive: () => ( loc.signedIn ? readLiveSignedIn( { base, pagePath: pagePathOf(), login: signedIn.login, orderView: signedIn.orderView, selectors: verifyLive.selectors, props: READ_PROPS, headed } ) : readLiveSurface( { base, pagePath: pagePathOf(), selectors: verifyLive.selectors, props: READ_PROPS, product, openDrawer: 'header' === ( loc.entryOf ?? surface ), tick: 'tick' === group.probe ? liveMap?.blocks?.[ loc.block ]?.[ group.probePart ] ?? null : null, headed } ) ),
 				selectorsNone: verifyLive.none, selectors: verifyLive.selectors, notDrawn: notDrawnOf( derivedParts ), log,
 			} );
 			failures.push( ...result.verify.failures.map( ( f ) => `${ surface }: ${ f }` ) );
@@ -597,7 +599,7 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 	try {
 		const client = flag( '--client' );
 		if ( ! client ) {
-			throw new Error( 'usage: part-look.mjs --client <slug> [--surface cart|checkout|cart-gift|checkout-gift|my-account|header|product|shop|shop-chips|shop-sort|shop-count|shop-filter|shop-filter-search|my-account-in|confirmation] [--site <scratch copy>] [--compare] [--verify --seed <seed-out.json> [--login <user:pass>] [--strict]] [--derive] [--out <dir>] [--headed]' );
+			throw new Error( 'usage: part-look.mjs --client <slug> [--surface cart|checkout|cart-gift|checkout-gift|my-account|header|header-gift|product|shop|shop-chips|shop-sort|shop-count|shop-filter|shop-filter-search|my-account-in|confirmation] [--site <scratch copy>] [--compare] [--verify --seed <seed-out.json> [--login <user:pass>] [--strict]] [--derive] [--out <dir>] [--headed]' );
 		}
 		const surface = flag( '--surface' );
 		if ( surface && ! SURFACES.includes( surface ) ) {

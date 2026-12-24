@@ -59,3 +59,8 @@ test( 'MUST FAIL WITHOUT THE RULE: the basket\'s items are waited for only where
 	assert.deepEqual( await steps( { product } ), [ 'items' ] );
 	assert.deepEqual( await steps( { product, openDrawer: true } ), [ 'click', 'panel', 'items' ] );
 } );
+
+test( 'MUST FAIL: the --derive flag reaches the run', () => {
+	const cli = fs.readFileSync( new URL( '../part-look.mjs', import.meta.url ), 'utf8' );
+	assert.match( cli, /await runPartLook\( \{[^\n]*derive: argv\.includes\( '--derive' \)/ );
+} );

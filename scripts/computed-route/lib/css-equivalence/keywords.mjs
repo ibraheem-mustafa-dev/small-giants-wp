@@ -6,7 +6,9 @@
 // context that decides it is unread, the two stay different. `text-align` start and end are the line's start and end edge
 // in the element's inline direction (CSS Text 3 §6.1): left and right where `direction` is ltr, the reverse where it is
 // rtl, and themselves where the direction is unread. A flex container's `align-items: normal` is `stretch`, and its `justify-content: normal`
-// is `flex-start` (CSS Box Alignment 3 §5.1, so `start` too where the main axis is not reversed). ctx: { display, 'flex-wrap', 'flex-direction', direction } of the
+// is `flex-start` (CSS Box Alignment 3 §5.1, so `start` too where the main axis is not reversed). `align-self` lines an item up in
+// the box around it, whose wrap no read carries: its `flex-*` words are the plain ones in every container but a `wrap-reverse` one,
+// which no draft uses, so they count as the same edge. ctx: { display, 'flex-wrap', 'flex-direction', direction } of the
 // element the value is declared on, each a computed value.
 const CROSS = [ 'align-items', 'align-content' ];
 const MAIN = [ 'justify-content' ];
@@ -31,6 +33,9 @@ export function alignmentCanon( prop, value, ctx = {} ) {
 	// A flex container's `justify-content: normal` lays its items out from the main-start edge, as `flex-start` does (§5.1).
 	const keyword = 'justify-content' === prop && 'normal' === v && flex ? 'flex-start' : v;
 	const side = FLEX_SIDE[ keyword ];
+	if ( side && 'align-self' === prop ) {
+		return side;
+	}
 	if ( ! side || ! [ ...CROSS, ...MAIN ].includes( prop ) ) {
 		return keyword;
 	}

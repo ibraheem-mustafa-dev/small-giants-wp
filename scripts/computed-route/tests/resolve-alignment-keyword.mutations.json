@@ -94,5 +94,11 @@
 		"find": "start === ( 'rtl' !== String( ctx.direction ?? '' ).trim() )",
 		"replace": "start",
 		"why": "a right-to-left draft is not swapped"
+	},
+	{
+		"file": "lib/css-equivalence/keywords.mjs",
+		"find": "if ( side && 'align-self' === prop ) {",
+		"replace": "if ( false ) {",
+		"why": "an item's own start is not the list's flex-start"
 	}
 ]

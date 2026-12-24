@@ -1,7 +1,7 @@
 [
 	{
 		"file": "lib/part-look-address.mjs",
-		"find": "if ( 'header' === surface ) {",
+		"find": "if ( 'header' === ( loc.entryOf ?? surface ) ) {",
 		"replace": "if ( false ) {",
 		"why": "the header is read on its own post or the basket page, where no panel opens"
 	},

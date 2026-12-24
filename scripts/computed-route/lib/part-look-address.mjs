@@ -12,7 +12,7 @@ export function livePathOf( { surface, loc, rows, postId, productPath } ) {
 	if ( loc.signedIn ) {
 		return `/?page_id=${ postId }`;
 	}
-	if ( 'header' === surface ) {
+	if ( 'header' === ( loc.entryOf ?? surface ) ) {
 		return '/';
 	}
 	if ( false === loc.basket && 'product' === loc.pageRole ) {

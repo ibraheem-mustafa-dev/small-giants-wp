@@ -13,7 +13,7 @@
 	},
 	{
 		"file": "lib/part-look-tick.mjs",
-		"find": "\t\tawait page.locator( selector ).first().click( { timeout: ACTION_MS } );",
+		"find": "\t\tawait ( reached ? box.click( { timeout: ACTION_MS } ) : box.dispatchEvent( 'click', undefined, { timeout: ACTION_MS } ) );",
 		"replace": "",
 		"why": "nothing is ticked, so the note box is never read"
 	},
@@ -67,7 +67,7 @@
 	},
 	{
 		"file": "lib/part-look-verify.mjs",
-		"find": "\t\t\t\t\tawait page.locator( tick ).locator( 'visible=true' ).first().check( { timeout: ACTION_MS } ).catch( () => {} );",
+		"find": "\t\t\t\t\tawait page.locator( tick ).locator( 'visible=true' ).first().check( { timeout: tickWaitMs } ).catch( () => {} );",
 		"replace": "",
 		"why": "the verify never ticks the live tick box, so the note box is never compared"
 	},

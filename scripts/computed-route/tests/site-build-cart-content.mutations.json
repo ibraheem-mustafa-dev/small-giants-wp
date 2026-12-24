@@ -1,12 +1,12 @@
 [
 	{
-		"file": "lib/site-build-cart-content.mjs",
+		"file": "lib/template-piece-gift.mjs",
 		"find": "if ( box && box.parent && ! [ ...below( box ) ].some( ( c ) => 'sc-for' === c.tag ) ) {",
 		"replace": "if ( box ) {",
 		"why": "a tick and a note box far apart (their shared element holds the order lines) pair as a switch"
 	},
 	{
-		"file": "lib/site-build-cart-content.mjs",
+		"file": "lib/template-piece-gift.mjs",
 		"find": "ancestors( el ).some( ( a ) => 'sc-if' === a.tag && bare( a.attrs?.value ) === value )",
 		"replace": "ancestors( el ).some( ( a ) => 'sc-if' === a.tag )",
 		"why": "a note box shown by any condition makes the tick a gift switch"
@@ -85,14 +85,14 @@
 	},
 	{
 		"file": "lib/template-piece-gift.mjs",
-		"find": "shown && s.count && ! shown.words && ( attributes[ s.count ] = '' );",
-		"replace": "",
+		"find": "( line || ! shown.words ) && ( attributes[ s.count ] = line ?? '' );",
+		"replace": "line && ( attributes[ s.count ] = line );",
 		"why": "a note shown with no words keeps a count line the draft never draws"
 	},
 	{
 		"file": "lib/template-piece-gift.mjs",
-		"find": "shown && s.count && ! shown.words &&",
-		"replace": "shown && s.count &&",
+		"find": "( line || ! shown.words ) && ( attributes[ s.count ] = line ?? '' );",
+		"replace": "( attributes[ s.count ] = '' );",
 		"why": "a counter line under the note is dropped all the same"
 	},
 	{

@@ -8,10 +8,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { buildLook } from '../lib/fill-part-look.mjs';
+import { expandGroups } from '../lib/part-locator-groups.mjs';
 import { blockRows } from '../lib/part-look-run.mjs';
 
 const read = ( file ) => JSON.parse( fs.readFileSync( new URL( `../data/${ file }`, import.meta.url ), 'utf8' ) );
-const L = read( 'part-locators.json' );
+const L = expandGroups( read( 'part-locators.json' ) );
 const FILE = read( 'part-locator-gaps.json' );
 // The first baseline's parts, and the parts added since, each with its reason (an entry with no reason is no entry).
 const KNOWN = Object.fromEntries( [ ...new Set( [ ...Object.keys( FILE.gaps ), ...Object.keys( FILE.added || {} ) ] ) ].map( ( key ) => [ key, [ ...( FILE.gaps[ key ] || [] ), ...Object.entries( FILE.added?.[ key ] || {} ).filter( ( [ , why ] ) => String( why ).trim() ).map( ( [ part ] ) => part ) ] ] ) );

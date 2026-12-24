@@ -113,6 +113,15 @@ export function emptyReadError( width, count, aborted ) {
 // (`>band-wrapper:`, `>space-after`, `>host-grid`: lib/fill-skeleton.mjs).
 export const hasPartBelow = ( n ) => n.targets.some( ( t ) => '' !== ( t.slot ?? '' ) && ! String( t.slot ).startsWith( '>' ) && ! /::/.test( t.slot ) );
 
+// Whether a block inside the node, at any depth, reads an element of the draft. A block placed with no draft element (the gift note inside
+// the basket block, which the draft draws in its panel) prints no word the node's own parts show. An index the list does not hold counts.
+export function hasDrawnBlock( nodes, n ) {
+	return n.children.some( ( i ) => {
+		const child = nodes.find( ( x ) => x.index === i );
+		return ! child || child.targets.length > 0 || hasDrawnBlock( nodes, child );
+	} );
+}
+
 export function jobsFor( nodes ) {
 	return nodes.flatMap( ( n ) => n.targets.map( ( t ) => ( {
 		id: t.id,
@@ -126,7 +135,8 @@ export function jobsFor( nodes ) {
 		// blocks (`itemChildren`, lib/fill-list-content.mjs::markItemChildren) has them once Fill places the items.
 		// A node whose root holds a part of its own (the words sit in the part) reads its root's own text styles too: the first text
 		// descendant there is the part's element, whose look the part's own target reads, never the root's.
-		own: n.children.length > 0 || !! n.itemChildren || ( '' === ( t.slot ?? '' ) && hasPartBelow( n ) ),
+		// A part of a node whose child blocks have no draft element reads the words it holds, as with no child: they are the node's own.
+		own: ( n.children.length > 0 && ( '' === ( t.slot ?? '' ) || hasDrawnBlock( nodes, n ) ) ) || !! n.itemChildren || ( '' === ( t.slot ?? '' ) && hasPartBelow( n ) ),
 		// A target only a draft state shows (lib/fill-skeleton.mjs::skeletonNodes `reveal`) is read in that state (readRevealed).
 		...( t.reveal ? { reveal: t.reveal } : {} ),
 	} ) ) );

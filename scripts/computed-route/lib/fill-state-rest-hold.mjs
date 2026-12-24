@@ -14,10 +14,18 @@ const atSlot = ( s, slot ) => ( s.slots || [ s.slot ] ).some( ( p ) => LOOSE( p 
 // A slot with its instance numbers folded: the same part of every repeated item (the arrow of each row) reads as one.
 const kind = ( slot ) => String( slot ?? '' ).replace( /:nth-of-type\(\d+\)/g, ':nth-of-type(n)' );
 
-// The resting settings of the block that paint `prop` on this part and on no other (every slot of the setting is an instance of the part, so one
-// value for the setting is one value for the part: a setting that also paints the row's root or another part would carry that element's value too).
+// Whether the slot `p` is an instance of the part `slot` or the drawing inside one (an unnamed element below it: the `svg` of a caret),
+// which has no value of its own in the draft's part.
+const withinPart = ( p, slot ) => {
+	const [ a, b ] = [ kind( LOOSE( p ) ), kind( LOOSE( slot ) ) ];
+	return a === b || ( '' !== b && a.startsWith( b ) && /^(\s*>\s*|\s+)[a-z][a-z0-9]*(\s*(>\s*)?[a-z][a-z0-9]*)*$/.test( a.slice( b.length ) ) );
+};
+
+// The resting settings of the block that paint `prop` on this part and on no other (every slot of the setting is an instance of the part or
+// the drawing inside it, so one value for the setting is one value for the part: a setting that also paints the row's root or another part
+// would carry that element's value too).
 export function ownRestingSettings( cal, slot, prop ) {
-	return Object.entries( cal?.settings || {} ).filter( ( [ , s ] ) => ! s.state && atSlot( s, slot ) && ( s.slots || [ s.slot ] ).every( ( p ) => kind( p ) === kind( slot ) ) && longhands( paintedProps( s ).join( ',' ) ).includes( prop ) ).map( ( [ attr ] ) => attr );
+	return Object.entries( cal?.settings || {} ).filter( ( [ , s ] ) => ! s.state && atSlot( s, slot ) && ( s.slots || [ s.slot ] ).every( ( p ) => withinPart( p, slot ) ) && longhands( paintedProps( s ).join( ',' ) ).includes( prop ) ).map( ( [ attr ] ) => attr );
 }
 
 // Whether a state setting of the part's own element paints `prop` on `state` (so the part has its own state hold, and no resting hold is wanted).
