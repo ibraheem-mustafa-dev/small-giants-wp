@@ -208,6 +208,17 @@ beforeEach( () => {
 				top: index * ( layout.height + layout.gap ),
 			};
 		}
+		// An item of the set or of a copy: its own size where it states one, else an equal share of the set's.
+		const set = this.parentElement?.closest?.( '[data-sgs-marquee-set], [data-sgs-marquee-clone]' );
+		if ( set && set === this.parentElement ) {
+			const shown = Array.from( set.children ).filter( ( el ) => 'none' !== el.style.display ).length;
+			return {
+				width: Number( this.dataset.width ?? layout.set / shown ),
+				height: Number( this.dataset.height ?? layout.height / shown ),
+				left: 0,
+				top: 0,
+			};
+		}
 		return { width: 0, height: 0, left: 0, top: 0 };
 	};
 	document.body.innerHTML = '';
@@ -767,6 +778,66 @@ describe( 'marquee only when the items overflow', () => {
 		await boot();
 		expect( root.getAttribute( 'data-sgs-marquee' ) ).toBe( 'on' );
 		expect( live() ).toHaveLength( 3 );
+	} );
+
+	// The running set holds its own gaps and a closing separator the static layout hides; neither counts twice.
+	const SEAM = '<a href="#a" data-width="100">A</a><i data-width="10">.</i><a href="#b" data-width="100">B</a><i class="seam" data-width="10">.</i>';
+	const seamMount = ( restSeam ) => {
+		const mounted = mount( { attrs: ATTRS, items: SEAM } );
+		const seam = mounted.set.querySelector( '.seam' );
+		const computed = window.getComputedStyle;
+		window.getComputedStyle = jest.fn( ( element ) => {
+			const style = computed( element );
+			return element === seam && ! mounted.root.hasAttribute( 'data-sgs-marquee' ) ? { ...style, display: restSeam } : style;
+		} );
+		return mounted;
+	};
+
+	test( 'items that fit at their resting gaps stand still although the running set, with its own gaps, is wider than the block', async () => {
+		// Items 100+10+100 and two 30px gaps need 270px of 300; the running set measures 340px.
+		layout.set = 340;
+		layout.root = 300;
+		layout.restGap = 30;
+		const { root, set } = seamMount( 'none' );
+		marked( root, set );
+		await boot();
+		expect( Element.prototype.animate ).not.toHaveBeenCalled();
+		expect( unmarked( root, set ) ).toBe( true );
+	} );
+
+	test( 'the same closing separator counts when the static layout shows it: the strip runs', async () => {
+		// Shown at rest it adds its 10px and a third gap: 220 + 90 = 310px of 300.
+		layout.set = 340;
+		layout.root = 300;
+		layout.restGap = 30;
+		const { root, set } = seamMount( 'block' );
+		marked( root, set );
+		await boot();
+		expect( root.getAttribute( 'data-sgs-marquee' ) ).toBe( 'on' );
+	} );
+
+	test( 'items that do not fit run although the running set measures narrower than they need', async () => {
+		layout.set = 200;
+		layout.root = 300;
+		const items = '<a href="#a" data-width="200">A</a><a href="#b" data-width="200">B</a>';
+		const { root } = mount( { attrs: ATTRS, items } );
+		await boot();
+		expect( root.getAttribute( 'data-sgs-marquee' ) ).toBe( 'on' );
+	} );
+
+	test( "an item's side margins count towards what has to fit", async () => {
+		layout.set = 280;
+		layout.root = 300;
+		const items = '<a href="#a" data-width="140" style="margin-left:20px">A</a><a href="#b" data-width="140" style="margin-right:20px">B</a>';
+		const { root } = mount( { attrs: ATTRS, items } );
+		const computed = window.getComputedStyle;
+		window.getComputedStyle = jest.fn( ( element ) => ( {
+			...computed( element ),
+			marginLeft: element?.style?.marginLeft || '0px',
+			marginRight: element?.style?.marginRight || '0px',
+		} ) );
+		await boot();
+		expect( root.getAttribute( 'data-sgs-marquee' ) ).toBe( 'on' );
 	} );
 
 	test( 'a root whose size follows its content is capped once it runs, so it never measures itself as fitting', async () => {

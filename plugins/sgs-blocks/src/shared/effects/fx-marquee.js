@@ -278,7 +278,7 @@ export function createMarquee( root ) {
 		}
 	}
 
-	let resting = { gaps: 0, padding: 0, width: 0 };
+	let resting = { gaps: 0, padding: 0, width: 0, seam: false };
 
 	// The elements from the lane up to the root: their padding and gaps shape the items' resting layout.
 	function restingChain() {
@@ -318,6 +318,42 @@ export function createMarquee( root ) {
 		);
 		const laidOut = Array.from( original.children ).filter( ( item ) => 'none' !== window.getComputedStyle( item ).display );
 		return gap * Math.max( 0, laidOut.length - 1 );
+	}
+
+	// The set's own padding, where the static layout gives the set a box (a `display: contents` set has none).
+	function restingSetPadding( vertical ) {
+		const style = window.getComputedStyle( original );
+		if ( 'contents' === style.display ) {
+			return 0;
+		}
+		return (
+			( parseFloat( vertical ? style.paddingTop : style.paddingLeft ) || 0 ) +
+			( parseFloat( vertical ? style.paddingBottom : style.paddingRight ) || 0 )
+		);
+	}
+
+	// The room the items need in the static layout, without its padding: each item's own size and margins, plus the
+	// resting gaps. The running set's size is not that sum, since it holds its own gaps and any closing separator that
+	// shows only while the marquee runs.
+	function restingNeed( vertical ) {
+		const items = Array.from( original.children );
+		if ( resting.seam ) {
+			items.pop();
+		}
+		const sides = vertical
+			? [ 'marginTop', 'marginBottom' ]
+			: [ 'marginLeft', 'marginRight' ];
+		return items.reduce( ( sum, item ) => {
+			const style = window.getComputedStyle( item );
+			if ( 'none' === style.display ) {
+				return sum;
+			}
+			const box = layoutBox( item );
+			return sides.reduce(
+				( total, side ) => total + ( parseFloat( style[ side ] ) || 0 ),
+				sum + ( vertical ? box.height : box.width )
+			);
+		}, resting.gaps );
 	}
 
 	function measure( vertical ) {
@@ -460,8 +496,14 @@ export function createMarquee( root ) {
 			lane.removeAttribute( 'data-sgs-marquee-lane' );
 			resting = {
 				gaps: restingGaps( vertical ),
-				padding: restingPadding( vertical ),
+				padding:
+					restingPadding( vertical ) + restingSetPadding( vertical ),
 				width: layoutBox( root ).width,
+				seam:
+					!! original.lastElementChild &&
+					'none' ===
+						window.getComputedStyle( original.lastElementChild )
+							.display,
 			};
 			if ( null !== rootMark ) {
 				root.setAttribute( 'data-sgs-marquee', rootMark );
@@ -487,9 +529,10 @@ export function createMarquee( root ) {
 			}
 			return;
 		}
+		// Half a pixel of room for the rounding in a sum of item sizes.
 		if (
 			'overflow' === settings.below &&
-			size + resting.gaps <= view - resting.padding
+			restingNeed( vertical ) <= view - resting.padding + 0.5
 		) {
 			// The un-duplicated set fits: nothing to scroll, and the block's own layout is all that is left. The hold
 			// painted that layout already (same positions), so nothing moves. The copies are never measured, so the
