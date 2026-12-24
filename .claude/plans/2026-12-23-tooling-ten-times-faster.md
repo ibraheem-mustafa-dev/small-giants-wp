@@ -53,6 +53,7 @@ Measured on the 32-thread machine from recorded runs (`scripts/computed-route/to
 | Full clone, Indus (17 December) | 3 h 38 m | 22 min |
 | Full clone, Eye Care (17 December) | 2 h 27 m | 15 min |
 | Mama's, 8 surfaces from propose (19 December) | 2 h 17 m | 14 min |
+| Reading the draft before a clone, not in any clone time above (24 December, sites read side by side) | Indus 78 min, Mama's 33, Eye Care 15 to 23 | not set |
 | Deploy with gates (23 December) | 575 to 608 s | 60 s |
 | of which full gate tier | 476 s | part of the 60 s |
 | Build with fast gates | 76 s | part of the 60 s |
