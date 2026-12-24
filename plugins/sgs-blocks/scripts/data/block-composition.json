@@ -1370,6 +1370,12 @@
       null,
       "content-block",
       null
+    ],
+    [
+      "sgs/basket-offer",
+      null,
+      "content-block",
+      null
     ]
   ]
 }
