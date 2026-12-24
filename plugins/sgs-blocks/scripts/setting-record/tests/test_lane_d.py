@@ -394,6 +394,29 @@ def test_must_fail_missing_part_is_printed_by_the_setting_the_scanner_names(monk
     assert rep['completions'][0]['with'] == {'showBadge': True}
 
 
+def test_must_fail_a_completed_part_whose_first_value_changes_nothing_is_tried_with_another_value(monkeypatch):
+    # Catches: the second value rendered from the pairs that do not draw the part, so which value the completion happened to
+    # take first decides the verdict (a text case of `none` paints what the plain render already has).
+    class Case(StubRenderer):
+        def render_many(self, slug, jobs, content, inner):
+            out = super().render_many(slug, jobs, content, inner)
+            for k, a in jobs.items():
+                out[k]['css'] = f".sgs-demo__badge{{text-transform:{a['badgeCase']}}}" if a.get('badgeCase') else ''
+            return out
+    scan = {'parts': {'sgs-demo__badge': {'conditionAttrs': ['showBadge']}}, 'switchClasses': {}, 'dataAttrs': {}, 'unread': []}
+    e = entry(setting='badgeCase', part='sgs-demo__badge', props=('text-transform',))
+    run, key = run_of(HTML, '', HTML, '', e, 'none', ['.sgs-demo__badge'])
+    # two variants of the block, neither drawing the part, ahead of the pair the completion adds
+    run['jobs'] = {'b': {}, 'c': {'badgeCase': 'none'}, 'b2': {'wide': True}, 'c2': {'wide': True, 'badgeCase': 'none'}}
+    run['results'].update(b2=run['results']['b'], c2=run['results']['c'])
+    run['pairs'][key].add(('b2', 'c2'))
+    run.update(renderer=Case(), slug='sgs/demo', content='', inner=None)
+    monkeypatch.setattr(PR, 'scan_of', lambda run_, short: scan)
+    monkeypatch.setattr(I, 'switching_values', lambda plugin, short, attr, current: [{attr: 'uppercase'}] if attr == 'badgeCase' else [{attr: True}])
+    out, rep = PR.prove(SHORT, run)
+    assert rep['counts']['completions'] == 1 and 'second test value (uppercase)' in str(rep['proved'][0]['evidence']) and out[key]['kind'] == 'value'
+
+
 def test_missing_part_no_setting_prints_keeps_its_cause(monkeypatch, tmp_path):
     scan = {'parts': {}, 'switchClasses': {}, 'dataAttrs': {}, 'unread': []}
     run, key = completion_run(monkeypatch, scan)

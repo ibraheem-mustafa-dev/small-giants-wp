@@ -1138,7 +1138,10 @@ def second_value(pages, run, pairs, setting, part, names, widths, held, conds) -
     rn = run.get('renderer')
     if rn is None:
         return ''
-    for b, c in pairs[:2]:
+    # the pairs whose renders draw the part first: a pair without it (its text or switch is off, and a completion pair was added
+    # for that) shows nothing whatever the value
+    drawn = [p for p in pairs if pages.get(p[0], held, conds).elements(part) and pages.get(p[1], held, conds).elements(part)]
+    for b, c in (drawn or pairs)[:2]:
         todo = {f'second{n}:{c}': attrs for n, attrs in enumerate(second_values(run, setting, run['jobs'][b], run['jobs'][c]))}
         done = rn.render_many(run['slug'], todo, run['content'], run['inner']) if todo else {}
         for job, attrs in todo.items():
