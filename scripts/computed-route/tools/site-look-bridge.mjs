@@ -72,7 +72,7 @@ export function planFor( block, { db, fixtures, snapshot } ) {
 	const enums = enumReadInstances( plan.instances, recordRows( db, block ).rows ).map( ( i ) => ( { ...marked( i ), enumValue: i.marker.enumValue, enumDefault: enumDefaultOf( i.row, schema ) } ) );
 	const needBases = new Set( [ ...forms, ...states, ...enums ].map( ( i ) => i.baseKey ).filter( Boolean ) );
 	const extraBases = plan.instances.filter( ( i ) => i.isBase && needBases.has( i.baseKey ) && ! bases.has( i.baseKey ) );
-	return { discover: [ ...styleSide, ...extraBases ].map( keep ), content: content.instances.map( keep ), forms: forms.map( marked ), states: states.map( marked ), enums, stateLookProps: stateLookProps( db ), noMarker: [ ...plan.noMarker, ...content.noMarker ] };
+	return { discover: [ ...styleSide, ...extraBases ].map( keep ), content: content.instances.map( keep ), forms: forms.map( marked ), states: states.map( marked ), enums, stateLookProps: stateLookProps( db, block ), noMarker: [ ...plan.noMarker, ...content.noMarker ] };
 }
 
 // The readings folded into the keys the route reads, exactly as calibration folded them (lib/calibrate-content.mjs::

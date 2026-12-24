@@ -42,10 +42,11 @@ const kebab = ( s ) => s.replace( /([a-z0-9])([A-Z])/g, '$1-$2' ).toLowerCase();
 // The properties a state's look is recorded for: what the walker compares in a hover or keyboard-focus state.
 export const STATE_LOOK_PROPS = [ ...new Set( [ ...HOVER_PROPS, ...FOCUS_PROPS ] ) ];
 
-// The longhands a site look reads in a state: the list above with every property a block's state setting paints
-// (block_attributes rows with a css_state), so no state look goes unrecorded (a current item's font weight).
-export function stateLookProps( db ) {
-	const rows = db.prepare( "SELECT DISTINCT css_property FROM block_attributes WHERE css_state IS NOT NULL AND css_property IS NOT NULL AND css_property NOT LIKE 'input:%' ORDER BY css_property" ).all();
+// The longhands a block's site look reads in a state: the list above with every property one of its own state settings
+// paints (block_attributes rows with a css_state), so no state look goes unrecorded (a current item's font weight). Another
+// block's settings are left out: they would put every block's look out of date whenever one block changes.
+export function stateLookProps( db, block ) {
+	const rows = db.prepare( "SELECT DISTINCT css_property FROM block_attributes WHERE block_slug = ? AND css_state IS NOT NULL AND css_property IS NOT NULL AND css_property NOT LIKE 'input:%' ORDER BY css_property" ).all( block );
 	return [ ...new Set( [ ...STATE_LOOK_PROPS, ...rows.flatMap( ( r ) => longhands( r.css_property ) ) ] ) ];
 }
 

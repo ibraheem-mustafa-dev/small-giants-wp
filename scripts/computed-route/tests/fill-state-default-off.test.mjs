@@ -118,10 +118,11 @@ test( 'a current default that cannot be saved empty is a kept row with its reaso
 	assert.ok( out.held.some( ( h ) => /^kept: sgs\/buybox paints thumbSelectedScale/.test( h.reason ) ) );
 } );
 
-test( 'MUST FAIL: a state look records every property a block\'s state setting paints, the current weight among them', () => {
-	const props = stateLookProps( db );
+test( 'MUST FAIL: a state look records every property the block\'s own state settings paint, the current weight among them, and no other block\'s', () => {
+	const props = stateLookProps( db, BLOCK );
 	assert.ok( ! STATE_LOOK_PROPS.includes( 'font-weight' ) );
 	assert.ok( props.includes( 'font-weight' ) );
 	assert.ok( STATE_LOOK_PROPS.every( ( p ) => props.includes( p ) ) );
+	assert.deepEqual( stateLookProps( db, 'sgs/none-such' ), STATE_LOOK_PROPS );
 	assert.ok( planFor( BLOCK, { db, fixtures: JSON.parse( fs.readFileSync( RECORD_FIXTURES, 'utf8' ) ).blocks ?? JSON.parse( fs.readFileSync( RECORD_FIXTURES, 'utf8' ) ), snapshot } ).stateLookProps.includes( 'font-weight' ) );
 } );
