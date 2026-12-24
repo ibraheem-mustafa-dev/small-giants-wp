@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 16145,
+    "row_count": 16146,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -2587,6 +2587,7 @@
     "sgs/button::textColumns": "layout",
     "sgs/button::textDecoration": "typography",
     "sgs/button::textDecorationHover": "typography",
+    "sgs/button::textShrinkMin": "styling",
     "sgs/button::textStrokeColour": "color",
     "sgs/button::textStrokeColourHover": "color",
     "sgs/button::textStrokeWidth": "typography",

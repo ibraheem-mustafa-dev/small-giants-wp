@@ -26786,22 +26786,6 @@
     },
     {
       "slug": "sgs/nav-bar-menu",
-      "attr": "itemMotionDuration",
-      "fields": {
-        "css_property": "transition-duration",
-        "css_element": "item"
-      }
-    },
-    {
-      "slug": "sgs/nav-bar-menu",
-      "attr": "itemMotionEasing",
-      "fields": {
-        "css_property": "transition-timing-function",
-        "css_element": "item"
-      }
-    },
-    {
-      "slug": "sgs/nav-bar-menu",
       "attr": "itemPadding",
       "fields": {
         "css_property": "padding",
@@ -27983,22 +27967,6 @@
       "attr": "itemMinHeight",
       "fields": {
         "css_property": "min-height",
-        "css_element": "item"
-      }
-    },
-    {
-      "slug": "sgs/nav-drawer-menu",
-      "attr": "itemMotionDuration",
-      "fields": {
-        "css_property": "transition-duration",
-        "css_element": "item"
-      }
-    },
-    {
-      "slug": "sgs/nav-drawer-menu",
-      "attr": "itemMotionEasing",
-      "fields": {
-        "css_property": "transition-timing-function",
         "css_element": "item"
       }
     },
@@ -45499,6 +45467,14 @@
       }
     },
     {
+      "slug": "sgs/button",
+      "attr": "textShrinkMin",
+      "fields": {
+        "css_property": "input:text-shrink-min",
+        "css_element": "wrapper"
+      }
+    },
+    {
       "slug": "sgs/buybox",
       "attr": "addToCartColourBorder",
       "fields": {
@@ -55143,6 +55119,22 @@
     },
     {
       "slug": "sgs/nav-bar-menu",
+      "attr": "itemMotionDuration",
+      "fields": {
+        "css_property": "transition-duration",
+        "css_element": "item"
+      }
+    },
+    {
+      "slug": "sgs/nav-bar-menu",
+      "attr": "itemMotionEasing",
+      "fields": {
+        "css_property": "transition-timing-function",
+        "css_element": "item"
+      }
+    },
+    {
+      "slug": "sgs/nav-bar-menu",
       "attr": "itemOpacity",
       "fields": {
         "css_property": "opacity",
@@ -56328,6 +56320,22 @@
       "fields": {
         "css_property": "width",
         "css_element": "media"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer-menu",
+      "attr": "itemMotionDuration",
+      "fields": {
+        "css_property": "transition-duration",
+        "css_element": "item"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer-menu",
+      "attr": "itemMotionEasing",
+      "fields": {
+        "css_property": "transition-timing-function",
+        "css_element": "item"
       }
     },
     {
@@ -59813,6 +59821,15 @@
       "fields": {
         "css_property": "color",
         "role": "color",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/site-header",
+      "attr": "zIndex",
+      "fields": {
+        "css_property": "z-index",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }

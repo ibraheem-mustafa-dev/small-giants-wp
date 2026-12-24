@@ -19,8 +19,8 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 2894 | repo-wide tooling (naming lint, site utilities) |
-| `plugins/sgs-blocks/scripts/` | 1085 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
+| `scripts/` | 2900 | repo-wide tooling (naming lint, site utilities) |
+| `plugins/sgs-blocks/scripts/` | 1086 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
 
@@ -1064,7 +1064,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1216 scripts
+#### `scripts/` — 1218 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1315,7 +1315,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-content-selector.mjs` | manifest+script-call | The content-selector settings of a block (Spec 48 FR-48-97): an enum with no CSS property whose value decides which parts the block renders (Site… |
 | `computed-route/lib/fill-cross-start.mjs` | manifest+script-call | A flex column that stretches its items (align-items normal or stretch) where the draft keeps one of them at its own width, and the clone would… |
 | `computed-route/lib/fill-current-attr.mjs` | manifest+script-call | The current item a draft marks through a bound attribute (Spec 48 FR-48-81, register row C3): a header component takes the page it sits on as a prop… |
-| `computed-route/lib/fill-current-hover.mjs` | manifest+script-call | The hover look of a list's current item (Spec 48 FR-48-81). A block that has both a current-state setting and a hover-state setting for a property… |
+| `computed-route/lib/fill-current-hover.mjs` | manifest+script-call | The hover look of a list's current item (Spec 48 FR-48-81). A block that has a current-state and a hover-state setting for a property ranks them one… |
 | `computed-route/lib/fill-current-indicator.mjs` | manifest+script-call | The underline a draft reveals under the current item of a list (Spec 48 FR-48-81, G131). A draft draws the current page's mark as an element the… |
 | `computed-route/lib/fill-current-item.mjs` | manifest+script-call | The current item of a repeated list (Spec 48 FR-48-81, T3): a draft marks the item whose route is current (a nav item with a colour and an underline)… |
 | `computed-route/lib/fill-data-branches.mjs` | manifest+script-call | Fill's draft read shows the data branches the surface's inventory read (lib/skeleton-data-branches.mjs). The inventory marks each element a branch… |
@@ -1488,6 +1488,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-strip-card.mjs` | manifest+script-call | A pinned timeline's swipe cards (Spec 48 FR-48-8; `rules.pinnedPanelRow.strip` in data/skeleton-decisions.json). |
 | `computed-route/lib/fill-switch-held.mjs` | manifest+script-call | A block setting that draws one part's look onto another part (data/part-switches.json: the nav drawer menu's `caretBoxOnTrailingIcon` draws the… |
 | `computed-route/lib/fill-text-home.mjs` | manifest+script-call | A block whose words are printed by its parts takes a text property on the part, not on its root or on a part that only holds them. A draft states… |
+| `computed-route/lib/fill-text-shrink.mjs` | script-call | A label the draft keeps on one line and cuts with "…" (`cutLine` of its read, lib/fill-read-collect.mjs) switches on the block's shrink-to-fit… |
 | `computed-route/lib/fill-tilt-perspective.mjs` | manifest+script-call | The draft's perspective on an ancestor of a card it tilts with the pointer (Spec 48 FR-48-78, Spec 38A section 10): the tilt carries its own… |
 | `computed-route/lib/fill-timing.mjs` | manifest+script-call | State transition timing for Fill (Spec 48 FR-48-81): what the draft's code declares as `transition-duration` and `transition-timing-function`… |
 | `computed-route/lib/fill-token-ref.mjs` | script-call | Token references for Fill's writes (Spec 32 FR-32-29, Spec 48 FR-48-41): a value the draft element states through one of the draft's own tokens is… |
@@ -2246,6 +2247,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `parity/lib/state-reach.mjs` | manifest+script-call | Which elements a forced :hover or :active can change anything through, read from the page's style rules, so a state no rule reaches is read at rest… |
 | `parity/lib/state-rest.mjs` | manifest+script-call | Every state of draft-live-walk.mjs starts from the page's rest (GAP-CHECKLIST.md section 30). The page at rest is read once, just before the first… |
 | `parity/lib/structure.mjs` | script-call+skill | Structure and drive checks for draft-live-walk.mjs: where each pair sits relative to the other pairs (inside which, in whose row), and how each state… |
+| `parity/lib/text-shrink.mjs` | script-call | The one deliberate text size difference (Spec 48 FR-48-134): a button label the draft cuts with "…" is shrunk on the clone to fit instead (sgs/button… |
 | `parity/lib/transform.mjs` | manifest+script-call+skill+test-import | One element's effective 2D transform: the individual translate, rotate and scale properties and transform composed in the CSS Transforms 2 order… |
 | `parity/lib/transitions.mjs` | manifest+script-call | Transitions matched by the property they animate, read from the computed `transition` shorthand |
 | `parity/lib/width-lanes.mjs` | manifest+script-call | How draft-live-walk.mjs goes through its widths. Each width has its own browser contexts, so on a site on this machine they are walked side by side.… |

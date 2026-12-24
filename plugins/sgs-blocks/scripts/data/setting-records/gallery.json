@@ -5235,7 +5235,6 @@
    ],
    "selector": ".sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": "#13579b",
@@ -5257,7 +5256,6 @@
    ],
    "selector": ".sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": "#13579b",
@@ -5277,7 +5275,6 @@
    "tiers": [],
    "selector": ".sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b",
     {
@@ -5300,7 +5297,6 @@
    ],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot:not(.sgs-gallery__dot--active):hover",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": "#13579b",
@@ -5322,7 +5318,6 @@
    ],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot:not(.sgs-gallery__dot--active):hover",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": "#13579b",
@@ -5342,7 +5337,6 @@
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot:not(.sgs-gallery__dot--active):hover",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b",
     {
@@ -5427,7 +5421,6 @@
    ],
    "selector": ".sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": "dashed",
@@ -5449,7 +5442,6 @@
    ],
    "selector": ".sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": "dashed",
@@ -5469,7 +5461,6 @@
    "tiers": [],
    "selector": ".sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "dashed",
     "none",
@@ -5490,8 +5481,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "none",
     {
@@ -5503,25 +5493,6 @@
    "accepted": "proved on sgs/trustpilot-reviews"
   },
   {
-   "setting": "dotBorderStyle",
-   "part": "sgs-gallery__dot",
-   "props": [
-    "box-sizing"
-   ],
-   "state": null,
-   "tiers": [],
-   "selector": ".sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    {
-     "desktop": "dashed",
-     "tablet": "dotted",
-     "mobile": "double"
-    }
-   ]
-  },
-  {
    "setting": "dotBorderWidth",
    "part": "sgs-gallery__dot",
    "props": [
@@ -5532,8 +5503,7 @@
     "@media(max-width:1023.98px)"
    ],
    "selector": ".sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     {
      "desktop": {
@@ -5569,8 +5539,7 @@
     "@media(max-width:767.98px)"
    ],
    "selector": ".sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     {
      "desktop": {
@@ -5604,8 +5573,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     {
      "top": "11px",
@@ -5656,7 +5624,6 @@
    ],
    "selector": ".sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": {
@@ -5693,7 +5660,6 @@
    ],
    "selector": ".sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": {
@@ -5728,7 +5694,6 @@
    "tiers": [],
    "selector": ".sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "top": "11px",
@@ -5766,54 +5731,6 @@
     }
    ],
    "accepted": "proved on sgs/trustpilot-reviews"
-  },
-  {
-   "setting": "dotBorderWidth",
-   "part": "sgs-gallery__dot",
-   "props": [
-    "box-sizing"
-   ],
-   "state": null,
-   "tiers": [],
-   "selector": ".sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    {
-     "top": "11px",
-     "right": "13px",
-     "bottom": "17px",
-     "left": "19px"
-    },
-    {
-     "desktop": {
-      "top": "11px",
-      "right": "13px",
-      "bottom": "17px",
-      "left": "19px"
-     },
-     "tablet": {
-      "top": "21px",
-      "right": "23px",
-      "bottom": "25px",
-      "left": "27px"
-     },
-     "mobile": {
-      "top": "3px",
-      "right": "5px",
-      "bottom": "7px",
-      "left": "9px"
-     }
-    },
-    {
-     "desktop": {
-      "top": "11px",
-      "right": "13px",
-      "bottom": "17px",
-      "left": "19px"
-     }
-    }
-   ]
   },
   {
    "setting": "dotColour",
@@ -5825,7 +5742,6 @@
    "tiers": [],
    "selector": ".sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot:not(.sgs-gallery__dot--active)",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ],
@@ -5855,7 +5771,6 @@
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot--active:hover",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -5885,7 +5800,6 @@
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot:not(.sgs-gallery__dot--active):hover",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ],
@@ -5979,7 +5893,6 @@
    ],
    "selector": ".sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": "37px",
@@ -6021,7 +5934,6 @@
    ],
    "selector": ".sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": "37px",
@@ -6061,7 +5973,6 @@
    "tiers": [],
    "selector": ".sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "topLeft": "11px",

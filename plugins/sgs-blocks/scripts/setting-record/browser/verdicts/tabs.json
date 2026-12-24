@@ -1,7 +1,7 @@
 {
  "block": "sgs/tabs",
- "scriptHash": "a52076b5caa2e123",
- "measured": "2026-12-24, on the local scratch site local-mediatest-verdicts running the plugin build of 19a7eff56, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "37fd6bef0ae3d7f9",
+ "measured": "2026-12-24, on the local scratch site local-mediatest-verdicts running the plugin build of 11b5c872e, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "orientation",
