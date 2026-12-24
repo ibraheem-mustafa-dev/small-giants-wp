@@ -1,0 +1,157 @@
+/* The cookie banner. Its two colours (--sgs-consent-bg, --sgs-consent-ink) come from the theme through
+   Colours::pair(), which only picks a readable pair, so everything here is drawn from those two. */
+.sgs-consent {
+	position: fixed;
+	z-index: 10000;
+	right: 16px;
+	bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+	left: 16px;
+	box-sizing: border-box;
+	max-width: 460px;
+	max-height: calc(100vh - 32px);
+	max-height: calc(100dvh - 32px);
+	padding: 20px;
+	overflow-y: auto;
+	border: 1px solid color-mix(in srgb, var(--sgs-consent-ink) 20%, transparent);
+	border-radius: var(--wp--custom--border-radius--large, 16px);
+	background: var(--sgs-consent-bg);
+	box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.45);
+	color: var(--sgs-consent-ink);
+	font-family: var(--wp--preset--font-family--body, inherit);
+	font-size: 16px;
+	line-height: 1.55;
+	text-align: start;
+}
+
+.sgs-consent[hidden],
+.sgs-consent [hidden] {
+	display: none;
+}
+
+.sgs-consent p,
+.sgs-consent__choices {
+	margin: 0 0 14px;
+	padding: 0;
+	border: 0;
+	color: inherit;
+	font-size: inherit;
+}
+
+.sgs-consent .sgs-consent__heading {
+	margin-bottom: 8px;
+	font-family: var(--wp--preset--font-family--heading, inherit);
+	font-size: 24px;
+	font-weight: var(--wp--custom--font-weight--heading, 600);
+	line-height: 1.15;
+}
+
+.sgs-consent .sgs-consent__link {
+	color: inherit;
+	font-weight: 700;
+	text-decoration: underline;
+	white-space: nowrap;
+}
+
+.sgs-consent__legend {
+	padding: 0;
+	font-weight: 700;
+}
+
+.sgs-consent__choice {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 44px;
+	cursor: pointer;
+}
+
+.sgs-consent__choice input {
+	flex: none;
+	width: 22px;
+	height: 22px;
+	margin: 0;
+	accent-color: var(--sgs-consent-ink);
+}
+
+.sgs-consent__buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.sgs-consent .sgs-consent__button {
+	flex: 1 1 120px;
+	box-sizing: border-box;
+	min-height: 44px;
+	margin: 0;
+	padding: 8px 20px;
+	border: 1.5px solid var(--sgs-consent-ink);
+	border-radius: 999px;
+	background: transparent;
+	box-shadow: none;
+	color: var(--sgs-consent-ink);
+	cursor: pointer;
+	font-family: inherit;
+	font-size: 15px;
+	font-weight: 700;
+	letter-spacing: normal;
+	line-height: 1.2;
+	text-transform: none;
+	transition: background-color 0.2s ease, color 0.2s ease, transform 0.3s ease;
+}
+
+@media (hover: hover) {
+	.sgs-consent .sgs-consent__button:hover {
+		background: var(--sgs-consent-ink);
+		color: var(--sgs-consent-bg);
+		transform: scale(1.03);
+	}
+}
+
+.sgs-consent .sgs-consent__button:active {
+	transform: scale(0.97);
+}
+
+.sgs-consent :focus-visible {
+	outline: 3px solid var(--sgs-consent-ink);
+	outline-offset: 3px;
+}
+
+/* The banner itself takes focus only when it is opened, so a screen reader starts at its heading. */
+.sgs-consent:focus {
+	outline: none;
+}
+
+.sgs-consent-settings {
+	margin: 0;
+	padding: 12px 16px;
+	font-size: 14px;
+	text-align: center;
+}
+
+.sgs-consent-settings a {
+	color: inherit;
+}
+
+@media (min-width: 768px) {
+	.sgs-consent {
+		right: auto;
+		bottom: 28px;
+		left: 28px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sgs-consent .sgs-consent__button,
+	.sgs-consent .sgs-consent__button:hover,
+	.sgs-consent .sgs-consent__button:active {
+		transform: none;
+		transition: none;
+	}
+}
+
+@media print {
+	.sgs-consent {
+		display: none;
+	}
+}

@@ -428,8 +428,7 @@ Admin settings under Settings → SGS Pop-ups:
 |---|---|---|---|
 | Global enable | Toggle | On | Master switch to disable all popups |
 | Respect Do Not Track | Toggle | On | Skip analytics recording when DNT header is set |
-| GDPR mode | Toggle | Off | Require cookie consent before showing popups (checks for CookieYes/Complianz/Cookiebot consent cookie) |
-| GDPR consent cookie name | Text | `cookieyes-consent` | Cookie name to check for GDPR consent |
+| GDPR mode | Toggle | Off | Require a yes before showing popups, read with the WP Consent API's `wp_has_consent( 'marketing' )`, which `sgs-consent` and other cookie banners set |
 | Max popups per page | Number | 1 | Maximum simultaneous popups per page load |
 | Priority mode | Select | First match | First match / Highest priority / Random |
 | Global frequency cap | Number | 3 | Max popup impressions per visitor per session across all popups |
@@ -668,7 +667,7 @@ This requires a `CustomEvent` (proposed name `sgs/forms:submitted`) that `plugin
 
 - **No personal data stored** — analytics are aggregate counts, not per-visitor
 - **Cookie usage:** Only a small frequency-capping cookie (`sgs_popup_{id}` = impression count, 1-30 day expiry)
-- **GDPR consent mode:** When enabled, the plugin checks for third-party consent signals before showing any popups. CookieYes: reads `cookieyes-consent` cookie. Cookiebot: reads `CookieConsent` cookie. Complianz: uses their JS API (`cmplz_event_status`) rather than reading cookies directly (per Complianz documentation). No consent → no popups → no cookies
+- **GDPR consent mode:** When enabled, the plugin asks the WP Consent API (`wp_has_consent( 'marketing' )` in the browser, and its `wp_listen_for_consent_change` event) before showing any popup. No consent → no popups → no cookies.
 - **Do Not Track:** When the `Respect DNT` setting is on, `navigator.sendBeacon` calls for analytics are skipped for visitors with DNT enabled
 - **No external requests** — all popup content is served from the WordPress site itself, no third-party SaaS calls
 - **Data retention:** Analytics data automatically pruned by daily cron based on configured retention period
@@ -715,7 +714,7 @@ CREATE TABLE {prefix}sgs_popup_events (
 | **SGS Theme** | Reads design tokens (colours, typography, spacing, shadows) from theme.json |
 | **SGS Blocks** | Any SGS block can be placed inside popup content |
 | **N8N** | Conversion events can trigger N8N webhooks for notifications/CRM updates |
-| **Cookie consent plugins** | Checks consent cookie before showing popups (GDPR mode) |
+| **Cookie consent plugins** | Reads the visitor's choice through the WP Consent API (GDPR mode) |
 
 ---
 

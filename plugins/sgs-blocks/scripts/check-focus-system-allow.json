@@ -1,7 +1,7 @@
 {
 	"_meta": {
 		"tool": "plugins/sgs-blocks/scripts/check-focus-system.js",
-		"contract": ": allowed exceptions are editor or admin chrome only, one entry per rule with path, selector (the rule's selector list, members joined by ', ') and reason. --check fails on a stale entry (one that matches no rule) and on an entry whose path no longer exists. A retired token inside an allowed rule is still reported as legacy-token.",
+		"contract": ": allowed exceptions are editor or admin chrome, and a plugin that also runs on sites without the SGS theme (its fallback ring, which focus.css out-ranks wherever the theme is active); one entry per rule with path, selector (the rule's selector list, members joined by ', ') and reason. --check fails on a stale entry (one that matches no rule) and on an entry whose path no longer exists. A retired token inside an allowed rule is still reported as legacy-token.",
 		"carried_from_check_focus_ring_token": "None of the old check-focus-ring-token.py allow-list reasons carry over. Google Reviews and Trustpilot brand rings, the white video-control rings and the generative-background and wave-gradient toggles join the system (owner decision 'every interactive element unifies', plan Task 9); the skip link joins the system (Tasks 4 and 7); the motion.css box-shadow focus composition is deleted (Task 12)."
 	},
 	"entries": [
@@ -74,6 +74,16 @@
 			"path": "plugins/sgs-blocks/src/components/colour-picker/color-picker/editor.scss",
 			"selector": ".sgs-colour-picker__colorful-wrapper .react-colorful__interactive:focus .react-colorful__pointer",
 			"reason": "Block-editor colour popover chrome: the colour picker's pointer shows its focus as a white halo and a scale-up, the same treatment core's own picker uses; focus.css loads only in the canvas."
+		},
+		{
+			"path": "plugins/sgs-consent/assets/consent.css",
+			"selector": ".sgs-consent :focus-visible",
+			"reason": "The cookie banner runs on any WordPress site, with the SGS theme or not (plugins/sgs-consent/README.md). Where the theme is active focus.css out-ranks this rule (its :not(#wpadminbar *) carries an id); elsewhere this is the banner's only focus indicator in its own colours."
+		},
+		{
+			"path": "plugins/sgs-consent/assets/consent.css",
+			"selector": ".sgs-consent:focus",
+			"reason": "The banner's own box (tabindex -1) takes focus from script when it is reopened, so a screen reader starts at its heading. It is not a control, and focus.css leaves tabindex -1 alone, so this removes the browser's ring round the whole banner."
 		}
 	]
 }

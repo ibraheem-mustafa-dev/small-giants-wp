@@ -397,7 +397,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `dbschema/wp_reference_archive.py` | script-call+test-import | Preserve the ORPHANED WordPress reference corpus (`hooks` + `docs`). |
 | `dead-api-checker/tokenize-calls.php` | script-call | Tokenize-calls.php |
 | `dedupe-shadow-colour-rows.py` | manifest+script-call | One writer for a shadow's colour: the ShadowControl. Any other colour row for the same attribute |
-| `deploy-client-notes-quick.py` | — | a small, one-off deploy path for |
+| `deploy-small-plugin.py` | — | : deploys one of the plugins that has no build step (sgs-client-notes, sgs-consent). |
 | `deploy_cache.py` | manifest+script-call | build-deploy.py's memory of commits that already built and passed gate:full. |
 | `deploy_cart_trigger_guard.py` | script-call | TEMPORARY deploy refusal: a build with the shared cart trigger settings never ships to a target whose saved content still holds the old ones. |
 | `deploy_common.py` | script-call+test-import | Shared settings and helpers for build-deploy.py: the deploy targets, paths, run ID, |

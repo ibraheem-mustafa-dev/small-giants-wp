@@ -10,6 +10,7 @@
     <file>theme/sgs-theme</file>
     <file>plugins/sgs-booking</file>
     <file>plugins/sgs-client-notes</file>
+    <file>plugins/sgs-consent</file>
 
     <!-- ── Exclusions ───────────────────────────────────────────────────── -->
     <!-- Compiled output — not source code -->
@@ -76,6 +77,7 @@
                 <element value="sgs-theme"/>
                 <element value="sgs-booking"/>
                 <element value="sgs-client-notes"/>
+                <element value="sgs-consent"/>
             </property>
         </properties>
     </rule>

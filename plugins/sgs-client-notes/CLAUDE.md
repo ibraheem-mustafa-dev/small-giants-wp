@@ -21,4 +21,4 @@ Tables: `sgs_client_notes` and `sgs_client_note_replies`. Pins anchor by CSS sel
 
 ## Build & Deploy
 
-No build step (pure PHP + vanilla JS). `build-deploy.py` does not cover this plugin; deploy with `python plugins/sgs-blocks/scripts/deploy-client-notes-quick.py --target <target>` (no dirty gate, no `.bak` rollback, no post-deploy verify; see its docstring).
+No build step (pure PHP + vanilla JS). `build-deploy.py` does not cover this plugin; deploy with `python plugins/sgs-blocks/scripts/deploy-small-plugin.py --plugin sgs-client-notes --target <target>` (sends the committed files, checks them on the server, keeps the old copy as `plugins/.sgs-client-notes.bak`).

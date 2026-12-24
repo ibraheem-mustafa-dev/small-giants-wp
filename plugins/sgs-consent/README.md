@@ -1,0 +1,64 @@
+# SGS Cookie Consent
+
+A cookie banner for any WordPress site, on the SGS theme or not. Analytics and marketing stay off until a visitor accepts. It replaces CookieYes on client sites.
+
+It needs the free [WP Consent API](https://wordpress.org/plugins/wp-consent-api/) plugin, which is how WooCommerce, Google for WooCommerce and other plugins learn the visitor's choice. `deploy-small-plugin.py` installs it.
+
+## What it does
+
+- **Asks only about what the site uses.** Settings, Cookie consent has two tick boxes, Analytics and Marketing. With neither ticked there is no banner. With both, visitors can also accept just one. A shop's order source (which link led to an order) counts as marketing where the site asks about that, and as analytics where it does not.
+- **Loads the Google tag after a yes.** Enter a Tag Manager (`GTM-`) or Analytics (`G-`) number. It must not be loaded anywhere else on the site. A signed-in administrator's visits are not counted.
+- **Follows the theme.** Fonts and colours come from the theme's own, and a pair too hard to read is never used. Two settings override the colours.
+- **Remembers for six months**, then asks again, whether the answer was yes or no. It also asks again when the site starts asking about something new.
+- **Lets people change their mind.** Any link to `#cookie-settings` reopens the banner; a page with no such link gets one at the bottom. Withdrawing deletes the tracking cookies and reloads the page.
+- **Keeps a record of each yes** for 12 months: a random reference, the choice, the wording shown and the time, with no name, email or IP address. It downloads from the settings page. Someone who only rejects is not recorded. One network can add 250 records a day and a whole site 5,000; a refused post counts towards neither.
+
+## Speed and search
+
+The banner adds about 1 KB of styles inside the page and two small scripts at its end, so nothing waits for it. It sits over the page and moves nothing, and `data-nosnippet` keeps its wording out of Google's results. On a copy of Mama's Munches the home page dropped from 1,078 KB to 732 KB against CookieYes's set-up, with the same Lighthouse score (about 90 on the copy). On Mama's live home page Lighthouse scores 86 to 98 on a phone and 100 on desktop, and the same with the banner blocked. After a change to the banner, run Lighthouse with and without `--blocked-url-patterns="*sgs-consent*"`.
+
+## Page caches
+
+Every visitor gets the same page, so a page cache can keep it; the choice is read in the browser. WooCommerce would otherwise print one visitor's order-tracking choice into a cached page and serve it to the next, so `Banner::order_attribution` makes the page always say no and the script turns tracking on for a visitor who accepted.
+
+## Where it does not fit
+
+- A site that shows Google adverts for income (AdSense, Ad Manager) needs a [Google-certified banner](https://support.google.com/adsense/answer/13554116) for personalised adverts.
+- Embedded videos and maps are not held back by this plugin. SGS media blocks use YouTube's no-cookie address.
+
+## Moving a site from CookieYes
+
+Do it on the client's test site first, then on the live one with their agreement.
+
+1. Read what is in their Tag Manager container. Google's own tags obey the choice by themselves. For any other tag (Meta, TikTok), open its Consent Settings and require `ad_storage`; do the same with `analytics_storage` for a tag that counts visits. Without that, accepting one category would start a tag from the other.
+2. Deploy the plugin: `python plugins/sgs-blocks/scripts/deploy-small-plugin.py --plugin sgs-consent --target <target>`.
+3. In Settings, Cookie consent: tick the categories, enter the tag, and name every company that receives data in the wording.
+4. If the site uses the GTM4WP plugin, set its container code placement to Off. It keeps writing its shop data, and this plugin loads the container. Google for WooCommerce also loads a container linked to it, with no setting to stop it; this plugin removes that loader and keeps the shop events it writes (`Banner::hold_other_container`).
+5. Pause the CookieYes tag in Tag Manager and publish, or switch its plugin off, straight after step 4, so visitors see one banner throughout.
+6. Update the privacy policy. WordPress suggests wording under Settings, Privacy, Policy guide.
+7. Run the check below on the site, and on a shop place a test order.
+
+## Sites
+
+| Site | State | Next |
+|---|---|---|
+| Small Giants Studio test site (`sgs-test`) | On since 2026-12-23, with no Google tag so test visits are not counted | Goes live with the site's move to WordPress, tag `GTM-TVZZV596` |
+| Eye Care test site (`eye-care-test`) | On since 2026-12-23, analytics only, no Google tag | Add the client's tag and privacy page before launch |
+| Indus test site (`indus-test`) | The same | The same |
+| Mama's Munches (live) | On since 2026-12-23, analytics only, tag `GTM-WT3MJGK4`. CookieYes is paused in the container (version 5; version 4 is the undo) and GTM4WP's placement is Off | When Zainab's Google adverts start: tick Marketing, name Google Ads in the wording, and update the privacy policy |
+| Muslims in Construction | CookieYes through Tag Manager, container loaded by GTM4WP | Only when the site moves to the SGS theme; first check who can edit its container |
+
+All four sites run 1.1.2.
+
+**Open:** `check-settings.mjs` has not run on 1.1.2, so the settings page's warning for an Analytics (`G-`) number without Analytics ticked is untested; run it on a local copy.
+
+Undoing the banner on Mama's: Tag Manager container version 4, GTM4WP's container placement back to 2, and the plugin switched off. To read old settings or policy wording, use the database backup `/home/u945238940/backups/db/mamasmunches.com-20261223-221337-before-cookie-banner.sql.gz`; never restore the whole of it, because orders placed since would be lost. The previous plugin copy is `plugins/.sgs-consent.bak` (each deploy replaces it). <!-- dangling-ok: paths on the live server -->
+
+## Checks
+
+```bash
+node plugins/sgs-consent/tests/check-consent.mjs <site address> --expect statistics,marketing --shots <folder>
+SGS_USER=<admin> SGS_PASS=<password> node plugins/sgs-consent/tests/check-settings.mjs http://localhost:<port>
+```
+
+The first uses the site as visitors do, on any site: it adds a few test rows to the consent record, and sends nothing to Google unless given `--real-google`. The second changes settings, so it refuses anything but a local copy.

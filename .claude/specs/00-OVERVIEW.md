@@ -54,6 +54,7 @@ A custom WordPress development framework built and maintained by Claude Code for
 | 5 | **SGS Client Notes** | Atarim / ProjectHuddle | WordPress plugin (visual annotation system) | see README |
 | 6 | **SGS Pop-ups** | OptinMonster / Popup Maker | WordPress plugin (conversion pop-ups) | deferred |
 | 7 | **SGS Chatbot** | Tidio / LiveChat / Crisp | WordPress plugin (live chat + AI assistant) | deferred |
+| 8 | **SGS Cookie Consent** | CookieYes / Complianz | WordPress plugin (cookie banner, consent record), for any site; its [README](../../plugins/sgs-consent/README.md) is its spec | built |
 
 Statuses follow the roster in [README.md](./README.md).
 
@@ -159,8 +160,9 @@ All framework components use the `sgs-` prefix (Small Giants Studio):
 - Blocks plugin: `sgs-blocks`
 - Booking plugin: `sgs-booking`
 - Client notes plugin: `sgs-client-notes`
-- PHP namespace: `SGS\Theme`, `SGS\Blocks`, `SGS\Booking`, `SGS\ClientNotes`
-- Text domain: `sgs-theme`, `sgs-blocks`, `sgs-booking`, `sgs-client-notes`
+- Cookie consent plugin: `sgs-consent`
+- PHP namespace: `SGS\Theme`, `SGS\Blocks`, `SGS\Booking`, `SGS\ClientNotes`, `SGS\Consent`
+- Text domain: `sgs-theme`, `sgs-blocks`, `sgs-booking`, `sgs-client-notes`, `sgs-consent`
 - CSS prefix: `.sgs-`
 - Block namespace: `sgs/<block-slug>`
 - Hook prefix: `sgs_`
