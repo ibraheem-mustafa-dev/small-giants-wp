@@ -128,7 +128,6 @@ test( 'MUST FAIL: a row the built page already paints is dropped; one it paints 
 	const hover = { cause: 'block-default-state', detail: 'default-state: sgs/x changes color on hover by itself' };
 	const open = [ l( 'a', 'color', '"rgb(1, 2, 3)"' ), l( 'a', 'color', '"rgb(4, 4, 4)"' ), l( 'gone', 'color', '"rgb(1, 2, 3)"' ), l( 'h', 'color', 'null', hover ), l( 's', 'color', 'null', hover ) ];
 	const left = await reader.check( page, open, dir );
-	await reader.close();
 	assert.deepEqual( left, [ open[ 1 ], open[ 2 ], open[ 3 ] ] );
 } );
 
@@ -136,7 +135,7 @@ test( 'MUST FAIL: a run that built its pages reads each; one that did not reads 
 	const { completeRuns } = await import( '../site-run.mjs' );
 	const seen = [];
 	const stage = async ( r ) => seen.push( !! r.reader );
-	const open = async () => ( { close: async () => {} } );
+	const open = async () => ( {} );
 	await completeRuns( { runs: [ { key: 'a' } ], built: true, note: () => {}, open, stage } );
 	await completeRuns( { runs: [ { key: 'a' } ], built: false, note: () => {}, open, stage } );
 	assert.deepEqual( seen, [ true, false ] );
@@ -146,4 +145,58 @@ test( 'MUST FAIL: a run that built its pages reads each; one that did not reads 
 	const notes = [];
 	await completeStage( { key: 'k', out: dir, states: null, url: 'u', reader: { check: async () => [] }, note: ( ...a ) => notes.push( a ), db: () => null } );
 	assert.equal( notes[ 0 ][ 2 ], true );
+} );
+
+// A page pool that always has room, and what it handed out.
+const roomy = () => {
+	const pool = { given: 0, tryPage: async () => {
+		pool.given++;
+		return () => {};
+	}, done: () => {} };
+	return pool;
+};
+
+test( 'MUST FAIL: a list is judged in parts, each in a browser of its own, and comes back whole and in order', async () => {
+	const { builtReader } = await import( '../lib/leftovers-paint.mjs' );
+	const seen = { open: 0, most: 0, browsers: 0, pages: [] };
+	const launch = async () => {
+		const id = seen.browsers++;
+		seen.most = Math.max( seen.most, ++seen.open );
+		return {
+			newPage: async () => ( { goto: async () => {
+				seen.pages.push( id );
+				// The first part ends last.
+				await new Promise( ( done ) => setTimeout( done, 0 === id ? 60 : 20 ) );
+				return { ok: () => true };
+			} } ),
+			close: async () => seen.open--,
+		};
+	};
+	const reader = await builtReader( { load: async () => ( { chromium: { launch } } ), pool: roomy(), rows: 2 } );
+	const rows = [ 1, 2, 3, 4, 5 ].map( ( n ) => ( { n, property: 'color', value: 'null' } ) );
+	assert.deepEqual( await reader.check( 'u', rows, os.tmpdir() ), rows );
+	assert.deepEqual( seen.pages.sort(), [ 0, 1, 2 ], 'three parts, one page in each of three browsers' );
+	assert.ok( seen.most > 1, 'the parts are judged side by side' );
+	assert.equal( seen.open, 0, 'every browser is closed' );
+} );
+
+test( 'MUST FAIL: surfaces are checked side by side on the reader\'s own pool, and the check records the time it took', async () => {
+	const { completeRuns, completeStage } = await import( '../site-run.mjs' );
+	const pool = roomy();
+	let [ now, most ] = [ 0, 0 ];
+	const stage = async () => {
+		most = Math.max( most, ++now );
+		await new Promise( ( done ) => setTimeout( done, 30 ) );
+		now--;
+	};
+	await completeRuns( { runs: [ 'a', 'b', 'c' ].map( ( key ) => ( { key } ) ), built: true, note: () => {}, open: async () => ( { pool } ), stage } );
+	assert.ok( most > 1 && pool.given > 0 );
+	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'left-' ) );
+	const notes = [];
+	const check = async () => {
+		await new Promise( ( done ) => setTimeout( done, 40 ) );
+		return [];
+	};
+	await completeStage( { key: 'k', out: dir, states: null, url: 'u', reader: { check }, check: () => [ row( 'open' ) ], note: ( ...a ) => notes.push( a ), db: () => null } );
+	assert.ok( notes[ 0 ][ 3 ] >= 30, `the stage took ${ notes[ 0 ][ 3 ] } ms` );
 } );

@@ -100,5 +100,35 @@
 		"find": "open = await reader.check( url, open, out );",
 		"replace": "",
 		"why": "the built page is not read"
+	},
+	{
+		"file": "lib/leftovers-paint.mjs",
+		"find": "\t\tconst browser = await chromium.launch();\n\t\ttry {",
+		"replace": "\t\tconst browser = await ( builtReader.one ??= chromium.launch() );\n\t\ttry {",
+		"why": "the parts share one browser"
+	},
+	{
+		"file": "lib/leftovers-paint.mjs",
+		"find": "open.slice( i * rows, ( i + 1 ) * rows )",
+		"replace": "open.slice( i * rows, ( i + 1 ) * rows - 1 )",
+		"why": "the last row of a part is lost"
+	},
+	{
+		"file": "lib/leftovers-paint.mjs",
+		"find": "\t\t\tawait browser.close();",
+		"replace": "\t\t\tsetTimeout( () => browser.close(), 500 );",
+		"why": "a part does not wait for its browser to close"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "\tif ( reader?.pool ) {",
+		"replace": "\tif ( false ) {",
+		"why": "the surfaces are checked one after another"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "open && note( key, COMPLETE_STAGE, ! open.length, Date.now() - from,",
+		"replace": "open && note( key, COMPLETE_STAGE, ! open.length, 0,",
+		"why": "the time the check took is not recorded"
 	}
 ]

@@ -79,17 +79,20 @@ export function statePairs( cfg ) {
 }
 
 // One side at the page's current width: each job's resting declared values (what a state look is diffed against) and
-// its state looks (and the resting values, which timingCheck compares); with `want` ({ jobId: [prop] }), each job's rendered resting value of those properties too.
+// its state looks (and the resting values, which timingCheck compares); with `want` ({ jobId: [prop] }), each job's rendered resting value of those
+// properties too, and state looks only for the jobs `want` names a property for: every row of the check (lib/state-check.mjs::checkStates,
+// lib/fill-timing.mjs::timingCheck) starts from a look of the draft, so the looks of a live element whose draft partner has none are never compared.
 export async function readSide( page, jobs, rows, want = null, log = () => {}, logicRows = null ) {
+	const looked = want ? jobs.filter( ( j ) => want[ j.id ]?.length ) : jobs;
 	const cdp = await openDevtools( page );
 	const rest = {};
 	for ( const j of jobs ) {
 		rest[ j.id ] = await declaredValues( cdp, j.finder, RESOLVE, null ).catch( () => null );
 	}
-	const states = await readStates( { page, cdp, jobs, rows, rest, resolveSrc: RESOLVE, log } );
+	const states = await readStates( { page, cdp, jobs: looked, rows, rest, resolveSrc: RESOLVE, log } );
 	// The looks behind sc-if logic states (lib/fill-logic-state.mjs::readLogicStates) join the CSS state looks.
-	if ( logicRows?.length ) {
-		const logic = await readLogicStates( { page, cdp, jobs, rest, logicRows, vocab: rows, resolveSrc: RESOLVE, log } );
+	if ( logicRows?.length && looked.length ) {
+		const logic = await readLogicStates( { page, cdp, jobs: looked, rest, logicRows, vocab: rows, resolveSrc: RESOLVE, log } );
 		for ( const [ id, looks ] of Object.entries( logic.looks ) ) {
 			( states.looks[ id ] ??= [] ).push( ...looks );
 		}
@@ -109,11 +112,36 @@ export function wantedProps( draftRead, pairs ) {
 	return Object.fromEntries( pairs.map( ( p ) => [ p.live, [ ...new Set( ( draftRead.looks?.[ p.draft ] || [] ).flatMap( ( l ) => Object.keys( l.declared ) ) ) ] ] ) );
 }
 
-// One walker state at one width, on pages of its own: { draft, live }, each what readSide returns. The draft is read first,
-// because its looks say which properties the live page is read for.
-async function readUnit( { browser, cfg, rows, logicRows, log, group, width } ) {
-	const { pairs, state } = group;
-	const side = async ( open, jobs, want ) => {
+// Whether a walker state changes nothing on the live side: its live step is an empty function (a device state, which only the draft has to be put in).
+const leavesLive = ( state ) => ! state || /^(?:async)?(?:\(\w*\)|\w+)=>\{\}$/.test( String( state.live ).replace( /\s+/g, '' ) );
+
+// The live pages the units ({ group, width }) need, each with the units read on it: at one width, the page at rest serves every walker state that
+// leaves it as it is, and each other state has a page of its own. [ { width, state, units: [ index ] } ].
+export function livePages( units ) {
+	const pages = new Map();
+	units.forEach( ( { group, width }, i ) => {
+		const rest = leavesLive( group.state );
+		const key = JSON.stringify( [ width, rest ? null : group.name ] );
+		const page = pages.get( key ) || { width, state: rest ? null : group.state, units: [] };
+		page.units.push( i );
+		pages.set( key, page );
+	} );
+	return [ ...pages.values() ];
+}
+
+// The properties read on a shared live page: every property any of its units wants of an element ({ jobId: [ prop ] }).
+export function mergeWants( wants ) {
+	const all = {};
+	for ( const want of wants ) {
+		Object.entries( want ).forEach( ( [ id, props ] ) => ( all[ id ] = [ ...new Set( [ ...( all[ id ] || [] ), ...props ] ) ] ) );
+	}
+	return all;
+}
+
+// Every unit read on both sides: [ { draft, live } ], each what readSide returns, in unit order. The drafts are read first, because their looks say
+// which live elements, and which of their properties, are read. The pages of a side are read side by side in the browser-unit pool.
+async function readUnits( { browser, cfg, rows, logicRows, log, units } ) {
+	const read = async ( open, { width, state }, jobs, want ) => {
 		const page = await open( browser, cfg, width, state );
 		try {
 			return await readSide( page, jobs, rows, want, log, logicRows );
@@ -121,22 +149,30 @@ async function readUnit( { browser, cfg, rows, logicRows, log, group, width } ) 
 			await page.close();
 		}
 	};
-	const draft = await side( openDraft, pairs.map( ( p ) => ( { id: p.draft, finder: p.draftFinder } ) ), null );
-	const live = await side( openLive, pairs.map( ( p ) => ( { id: p.live, finder: p.liveFinder } ) ), wantedProps( draft.states, pairs ) );
-	log( `state check ${ group.name ?? 'rest' } ${ width }px: ${ Object.keys( draft.states.looks ).length } draft and ${ Object.keys( live.states.looks ).length } live elements with a state look` );
-	return { draft, live };
+	const drafts = await mapPool( units, poolSize(), ( { group, width } ) => read( openDraft, { width, state: group.state }, group.pairs.map( ( p ) => ( { id: p.draft, finder: p.draftFinder } ) ), null ) );
+	const wants = units.map( ( { group }, i ) => wantedProps( drafts[ i ].states, group.pairs ) );
+	const lives = new Array( units.length );
+	await mapPool( livePages( units ), poolSize(), async ( page ) => {
+		const jobs = new Map();
+		page.units.forEach( ( i ) => units[ i ].group.pairs.forEach( ( p ) => jobs.set( p.live, { id: p.live, finder: p.liveFinder } ) ) );
+		const want = mergeWants( page.units.map( ( i ) => wants[ i ] ) );
+		const live = await read( openLive, page, [ ...jobs.values() ], want );
+		page.units.forEach( ( i ) => ( lives[ i ] = live ) );
+	} );
+	units.forEach( ( { group, width }, i ) => log( `state check ${ group.name ?? 'rest' } ${ width }px: ${ Object.keys( drafts[ i ].states.looks ).length } draft and ${ Object.keys( lives[ i ].states.looks ).length } live elements with a state look` ) );
+	return units.map( ( u, i ) => ( { draft: drafts[ i ], live: lives[ i ] } ) );
 }
 
 // The state check over a surface's walker config: { rows, summary, pairs } where rows are lib/state-check.mjs's rows
 // carrying each pair's name and the walker state it was read in (`walkerState`, null at rest). Each walker state the
 // pairs name is opened on both sides as the pairing command opens it (lib/pairs-page.mjs::openDraft, ::openLive) and
-// its pairs are read there; the reads run side by side in the browser-unit pool (lib/intake-pool.mjs) and are compared in
+// its pairs are read there (readUnits); the reads run side by side in the browser-unit pool (lib/intake-pool.mjs) and are compared in
 // config order. browser: a launched Chromium; cfg: the walker config (draft, live, pairs, states); rows: the
 // state vocabulary (lib/db.mjs::statesVocabulary); logicRows: the state map's set-state rows (default cfg.logicRows).
 export async function liveStateCheck( { browser, cfg, rows, widths = READ_WIDTHS, logicRows = cfg.logicRows || null, log = () => {} } ) {
 	const groups = stateGroups( cfg );
 	const units = groups.flatMap( ( group ) => groupWidths( group, widths, cfg.notApplicable ).map( ( width ) => ( { group, width } ) ) );
-	const reads = await mapPool( units, poolSize(), ( unit ) => readUnit( { browser, cfg, rows, logicRows, log, ...unit } ) );
+	const reads = await readUnits( { browser, cfg, rows, logicRows, log, units } );
 	const checked = [];
 	const draftReads = [];
 	for ( const group of groups ) {

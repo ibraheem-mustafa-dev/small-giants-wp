@@ -10,8 +10,8 @@ created: 2026-12-23
 ## Where it stands
 
 - **Goal (Bean, 23 December):** the cloning pipeline's tooling, database seeding, calibration, deploy, build and gates in a tenth of the time, same results, no check dropped. One tenth is unlikely from this round, and Bean has been told.
-- **Now (2026-12-24, 06:25):** Mama's timed clone took 94 minutes for 23 surfaces with the walk (old code: 161 for 24 on a shared machine; the Indus reading overlapped its first 25). The settings trial (Solve) is 43 of them. Its header, stopped by a wrong check on the two-basket badge, was fixed and redone in 9 minutes. Eye Care's timed clone is running (log `A:/sgs-tmp/full-runs/full-ec-c1.log`). Each Solve now waits only for the parts its page shows (`solveNeeds`), about 16 minutes less on Mama's, not yet proved on a real run.
-- **Next:** after Eye Care, bring `run-in` to `main` and time Indus: `bash A:/sgs-tmp/tmp/full.sh in c1`. Then a timed dry-run deploy, then Solve's state check (below), then the parked items.
+- **Now (2026-12-24, 08:15):** whole timed clones, walk included, on the practice sites: Mama's 94 minutes for 23 surfaces (old code 161 for 24, on a shared machine), Eye Care 70 for 29 (old 2 h 27 m; tests ran beside it). Neither had the three speed-ups built since: a Solve waiting only for the parts its page shows, its state check, and the closing leftovers check (below). Eye Care's help page failed its Solve on a fault in the walkers' page pool, now fixed, and has to be redone.
+- **Next:** Indus on `main`, the first real run with all three: `bash A:/sgs-tmp/tmp/full.sh in c1`. Then Eye Care's help, a timed dry-run deploy, and the parked items.
 - **Needed from Bean:** nothing.
 
 ## Before each reclone
@@ -25,7 +25,8 @@ created: 2026-12-23
 
 ## Not joined, parked and to fix
 
-- **Solve's closing state check, found 24 December, not built:** after its last walk Solve reads every hover, focus and press look on both pages (`lib/state-live.mjs::surfaceStateCheck`), which only feeds the States section of `solve-report.md`. On Mama's home that is 10 of the 19.5 minutes, on help and product about 3 each, and every page waiting for this one waits for it too. Plan: read each width's elements in parts on several pages through `scripts/parity/lib/page-pool.mjs::inPool`, and prove the rows are the same. Timing script: `A:/sgs-tmp/tmp/state-bench.mjs <checkout> <client> <surface> <site> <out>`.
+- **Solve's closing state check, built 24 December:** it read every hover, focus and press look of every live element, though only elements whose draft partner has a look are ever compared, and opened the same live page once per device state. Now it reads only what is compared, on one page per width. Mama's home 563 s to 125 s, help 168 s to 34 s, every row the same (`A:/sgs-tmp/tmp/state-bench.mjs`, compared with `same.py`). Not yet timed in a real run.
+- **The closing leftovers check, built 24 December:** the last stage of a run judges every value Fill left over on the built page, and did it one page at a time in one browser while recording 0 seconds: 20 of Mama's 94 minutes, about 18 of Eye Care's 70. Now the surfaces and parts of each list run side by side, each part in its own browser, and the stage records its time. Five of Mama's pages 821 s to 103-131 s; the rows differ no more than two old runs do. Tabs sharing one browser gave wrong answers (33 of 51 rows), so they never share one. Benchmark: `A:/sgs-tmp/tmp/left-bench.mjs`, `lcmp.py`.
 - **Mama's leftovers looked into, nothing to fix on the site:** the product and basket console errors are Stripe's own script; the draft shows no add-to-bag message, so that step rightly skips; the custom CSS complaint was the check asking a counter-rule to name a setting its outer rule already names (fixed in `lib/custom-css-log.mjs`).
 
 - **Redoing only what changed** (tag `keep-rerun-only-changed` = `1088aef72`, report `A:/sgs-tmp/sp/fill2.md`): built with `--reuse` and `--graph`; its unchanged Indus rerun reused 0 of 7 pages and no saving is proved. Finish it after the reclones, starting with why the header, about and contact inventories differ between two identical runs.

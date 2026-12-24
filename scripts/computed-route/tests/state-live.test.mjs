@@ -7,7 +7,7 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { openDraft, openLive } from '../lib/pairs-page.mjs';
-import { statePairs, stateGroups, stateSkips, wantedProps, liveStateCheck, stateReport, surfaceStateCheck, readSide } from '../lib/state-live.mjs';
+import { livePages, mergeWants, statePairs, stateGroups, stateSkips, wantedProps, liveStateCheck, stateReport, surfaceStateCheck, readSide } from '../lib/state-live.mjs';
 
 const VOCAB = JSON.parse( readFileSync( new URL( '../../../plugins/sgs-blocks/scripts/data/states.json', import.meta.url ), 'utf8' ) ).states;
 const page = ( css ) => `data:text/html,${ encodeURIComponent( `<!doctype html><html><head><style>${ css }</style></head><body><div class="card"><p class="title">Card title</p></div><a class="go" href="#x">Go</a></body></html>` ) }`;
@@ -225,4 +225,50 @@ test( 'MUST FAIL: the reads of several states and widths run side by side, and t
 	const hover = check.rows.filter( ( r ) => 'hover' === r.state && 'color' === r.prop ).map( ( r ) => `${ r.walkerState } ${ r.width }` );
 	assert.deepEqual( hover, [ 'panel-open 375', 'panel-open 1440', 'panel-again 375', 'panel-again 1440' ] );
 	assert.equal( open, 0, 'every page is closed' );
+} );
+
+test( 'MUST FAIL: a state the live side is not put in shares the page at rest of its width, and any other state has its own', () => {
+	const empty = async () => {};
+	const cfg = { states: [ { name: 'mobile', draft: click, live: empty }, { name: 'tablet', draft: click, live: async () => {} }, { name: 'open', draft: click, live: click }, { name: 'counted', draft: click, live: async () => counted() } ], pairs: [ PAIRS[ 0 ] ] };
+	const counted = () => {};
+	const units = [ 375, 1440 ].flatMap( ( width ) => stateGroups( cfg ).map( ( group ) => ( { group, width } ) ) );
+	const pages = livePages( units ).map( ( p ) => [ p.width, p.state?.name ?? null, p.units.map( ( i ) => `${ units[ i ].group.name } ${ units[ i ].width }` ) ] );
+	assert.deepEqual( pages, [
+		[ 375, null, [ 'null 375', 'tablet 375' ] ], [ 375, 'open', [ 'open 375' ] ], [ 375, 'counted', [ 'counted 375' ] ],
+		[ 1440, null, [ 'null 1440', 'tablet 1440' ] ], [ 1440, 'open', [ 'open 1440' ] ], [ 1440, 'counted', [ 'counted 1440' ] ],
+	] );
+} );
+
+test( 'MUST FAIL: each state sharing a live page is still judged on its own draft looks, and a live element is entered only where a draft has a look', async () => {
+	// The second state's draft gives the button a hover look the first has not; the live page paints the title's look and not the button's.
+	const css = '.card .title { color: rgb(0, 0, 0) } .card:hover .title { color: rgb(200, 0, 0) } .go { color: rgb(0, 0, 0) } body.two .go:hover { color: rgb(0, 200, 0) }';
+	const live = '.card .title { color: rgb(0, 0, 0) } .card:hover .title { color: rgb(200, 0, 0) } .go { color: rgb(0, 0, 0) } .bare { opacity: 1 } .bare:hover { opacity: 0.5 }';
+	const cfg = {
+		draft: { url: page( css ) }, live: { url: page( live ) }, pairs: PAIRS,
+		states: [ { name: 'one', draft: async () => {}, live: async () => {} }, { name: 'two', draft: ( h ) => h.page.evaluate( () => document.body.classList.add( 'two' ) ), live: async () => {} } ],
+	};
+	const opened = [];
+	const spy = { newPage: async ( o ) => {
+		const p = await browser.newPage( o );
+		p.on( 'framenavigated', ( f ) => opened.push( f.url() === cfg.live.url ? 'live' : 'draft' ) );
+		return p;
+	} };
+	const check = await liveStateCheck( { browser: spy, cfg, rows: VOCAB, widths: [ 1440 ] } );
+	assert.equal( opened.filter( ( s ) => 'live' === s ).length, 1, 'one live page for both states' );
+	const rows = check.rows.filter( ( r ) => 'hover' === r.state && 'color' === r.prop ).map( ( r ) => [ r.walkerState, r.pair, r.verdict, r.liveValue ] );
+	assert.deepEqual( rows, [ [ null, 'title', 'match', 'rgb(200, 0, 0)' ], [ 'two', 'title', 'match', 'rgb(200, 0, 0)' ], [ 'two', 'go', 'differs', 'rgb(0, 0, 0)' ] ] );
+
+	const p = await browser.newPage();
+	try {
+		await p.goto( DRAFT );
+		const side = await readSide( p, [ { id: 'l0', finder: '.title' }, { id: 'l1', finder: '.go' } ], VOCAB, { l0: [ 'color' ], l1: [] } );
+		assert.deepEqual( Object.keys( side.states.looks ), [ 'l0' ], 'the button has a focus look, and no draft look to compare it with' );
+		assert.ok( side.rest.l1, 'its resting values are read all the same: the timing check compares them' );
+	} finally {
+		await p.close();
+	}
+} );
+
+test( 'MUST FAIL: a live page shared by two states is read for the properties of both', () => {
+	assert.deepEqual( mergeWants( [ { a: [ 'color' ], b: [ 'width' ] }, { a: [ 'opacity', 'color' ] }, {} ] ), { a: [ 'color', 'opacity' ], b: [ 'width' ] } );
 } );

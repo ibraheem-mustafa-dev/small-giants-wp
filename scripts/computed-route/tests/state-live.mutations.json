@@ -1,0 +1,8 @@
+[
+	{"why": "the looks of every live element are read, compared or not", "file": "lib/state-live.mjs", "find": "want ? jobs.filter( ( j ) => want[ j.id ]?.length ) : jobs", "replace": "jobs"},
+	{"why": "no live look is read at all", "file": "lib/state-live.mjs", "find": "want ? jobs.filter( ( j ) => want[ j.id ]?.length ) : jobs", "replace": "want ? [] : jobs"},
+	{"why": "a state that changes the live page is read on the page at rest", "file": "lib/state-live.mjs", "find": "const rest = leavesLive( group.state );", "replace": "const rest = true;"},
+	{"why": "every device state opens the same live page again", "file": "lib/state-live.mjs", "find": "const rest = leavesLive( group.state );", "replace": "const rest = ! group.state;"},
+	{"why": "pages of two widths are read as one", "file": "lib/state-live.mjs", "find": "JSON.stringify( [ width, rest ? null : group.name ] )", "replace": "JSON.stringify( [ rest ? null : group.name ] )"},
+	{"why": "the last state on a shared page decides which properties are read", "file": "lib/state-live.mjs", "find": "[ ...new Set( [ ...( all[ id ] || [] ), ...props ] ) ]", "replace": "props"}
+]

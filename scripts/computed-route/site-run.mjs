@@ -106,6 +106,7 @@ import { rowKey, treeHash } from './lib/site-build-map.mjs';
 import { isOrderSurface, pointAtOrder } from './lib/order-address.mjs';
 import { checkRun, leftoverDetail, LEFTOVERS_FILE } from './lib/leftovers.mjs';
 import { builtReader } from './lib/leftovers-paint.mjs';
+import { inPool } from '../parity/lib/page-pool.mjs';
 import { openDb } from './lib/db.mjs';
 import { buildThenMarkPost, deleteTestOrdersPhp, markPost, markTree, templateRecordPhp, testOrderPhp } from './lib/site-build-apply.mjs';
 import { draftProductSlugs, liveFactsPhp, readLiveFacts, templateAddresses, livePrimeFor } from './lib/template-live-address.mjs';
@@ -422,6 +423,7 @@ export const WOO_PAGE_STAGES = [ 'propose', 'fill', 'build', 'solve', 'apply', '
 // (`wooPage`: its role) in WOO_PAGE_STAGES is recorded not applicable, and its walk then stops; a failed stage stops the surface.
 // `fn( waits )` adds the time it queued to `waits.ms`. `now` is the clock.
 export async function completeStage( { key, out, states, note, url = null, reader = null, check = checkRun, db = openDb } ) {
+	const from = Date.now();
 	try {
 		let open = check( out, { states, db: db() } );
 		// A value the built page already paints is no leftover (lib/leftovers-paint.mjs).
@@ -429,13 +431,14 @@ export async function completeStage( { key, out, states, note, url = null, reade
 			open = await reader.check( url, open, out );
 			fs.writeFileSync( path.join( out, LEFTOVERS_FILE ), JSON.stringify( open, null, 1 ) );
 		}
-		open && note( key, COMPLETE_STAGE, ! open.length, 0, open.length ? leftoverDetail( open ) : 'nothing left over' );
+		open && note( key, COMPLETE_STAGE, ! open.length, Date.now() - from, open.length ? leftoverDetail( open ) : 'nothing left over' );
 	} catch ( e ) {
-		note( key, COMPLETE_STAGE, false, 0, String( e.message || e ).slice( 0, 600 ) );
+		note( key, COMPLETE_STAGE, false, Date.now() - from, String( e.message || e ).slice( 0, 600 ) );
 	}
 }
 
-// The completeness check of every surface a run filled, after its last stage: a run that built its pages reads them.
+// The completeness check of every surface a run filled, after its last stage: a run that built its pages reads them, the surfaces side by
+// side on the reader's own page pool.
 export async function completeRuns( { runs, built, note, open = builtReader, stage = completeStage } ) {
 	let reader = null;
 	try {
@@ -443,10 +446,14 @@ export async function completeRuns( { runs, built, note, open = builtReader, sta
 	} catch ( e ) {
 		note( 'run', COMPLETE_STAGE, false, 0, `no built page can be read, so every leftover stands: ${ String( e.message || e ).slice( 0, 300 ) }` );
 	}
-	for ( const r of runs ) {
-		await stage( { ...r, note, reader } );
+	const check = ( r ) => stage( { ...r, note, reader } );
+	if ( reader?.pool ) {
+		await inPool( runs, check, reader.pool, { poll: 1000 } );
+	} else {
+		for ( const r of runs ) {
+			await check( r );
+		}
 	}
-	await reader?.close();
 }
 
 export function surfaceStepper( { stages, note, start = () => {}, now = Date.now } ) {
