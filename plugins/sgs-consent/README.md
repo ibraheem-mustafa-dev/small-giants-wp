@@ -48,9 +48,7 @@ Do it on the client's test site first, then on the live one with their agreement
 | Mama's Munches (live) | On since 2026-12-23, analytics only, tag `GTM-WT3MJGK4`. CookieYes is paused in the container (version 5; version 4 is the undo) and GTM4WP's placement is Off | When Zainab's Google adverts start: tick Marketing, name Google Ads in the wording, and update the privacy policy |
 | Muslims in Construction | CookieYes through Tag Manager, container loaded by GTM4WP | Only when the site moves to the SGS theme; first check who can edit its container |
 
-`sgs-test` runs 1.1.2. `eye-care-test`, `indus-test` and Mama's Munches run 1.1.1.
-
-**Open, needs Bean's go-ahead (a live shop and two hand-finished client sites):** deploy 1.1.2 to `eye-care-test`, `indus-test` and `mamas-test` (`--live`) with `deploy-small-plugin.py`, checking basket and checkout on the shop before and after.
+All four sites run 1.1.2.
 
 **Open:** `check-settings.mjs` has not run on 1.1.2, so the settings page's warning for an Analytics (`G-`) number without Analytics ticked is untested; run it on a local copy.
 
