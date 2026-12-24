@@ -547,6 +547,13 @@ if ( ! scriptConfig ) {
 					'extensions',
 					'index.js'
 				),
+				// Holds a tap made before the page's scripts arrive; includes/early-taps.php prints it inline in the head.
+				'shared/early-taps': path.resolve(
+					process.cwd(),
+					'src',
+					'shared',
+					'early-taps.js'
+				),
 				// The drawer controller, a classic script includes/drawer-early.php prints inline in the head.
 				'shared/drawer-early': path.resolve(
 					process.cwd(),
@@ -625,6 +632,13 @@ if ( ! scriptConfig ) {
 				'blocks',
 				'extensions',
 				'index.js'
+			),
+			// Holds a tap made before the page's scripts arrive; includes/early-taps.php prints it inline in the head.
+			'shared/early-taps': path.resolve(
+				process.cwd(),
+				'src',
+				'shared',
+				'early-taps.js'
 			),
 			// The drawer controller, a classic script includes/drawer-early.php prints inline in the head.
 			'shared/drawer-early': path.resolve(

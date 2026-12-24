@@ -62,6 +62,7 @@ require_once SGS_BLOCKS_PATH . 'includes/block-categories.php';
 // so a block's CSS URL never changes while its content does — and the CDN
 // caches it for 7 days. Read the header of this file before touching it.
 require_once SGS_BLOCKS_PATH . 'includes/asset-cache-busting.php';
+require_once SGS_BLOCKS_PATH . 'includes/early-taps.php';
 
 // Form processing classes.
 require_once SGS_BLOCKS_PATH . 'includes/forms/class-form-activator.php';
