@@ -319,7 +319,8 @@ def theme_css(repo_root: Path) -> str:
 
 
 class _Calc:
-    """A CSS length expression (calc, clamp, min, max, + - * /, px rem em vw %) evaluated to px at one viewport width."""
+    """A CSS length expression (calc, clamp, min, max, + - * /, px rem em vw %) evaluated to px at one viewport width.
+    A length it cannot work out (another unit, a missing bracket or argument) is a ValueError."""
 
     FUNC = re.compile(r'(clamp|min|max|calc)?\(')
     NUM = re.compile(r'(-?[0-9]*\.?[0-9]+)(px|rem|em|vw|%)?')
@@ -369,12 +370,15 @@ class _Calc:
             self.i = m.end()
             args = [self.expr()]
             self.ws()
-            while self.t[self.i] == ',':
+            while self.t[self.i:self.i + 1] == ',':
                 self.i += 1
                 args.append(self.expr())
                 self.ws()
-            self.i += 1  # the closing bracket
             fn = m.group(1) or 'calc'
+            # Anything else here is a unit this reader does not know (cqi, vh) or an argument too few or too many.
+            if self.t[self.i:self.i + 1] != ')' or len(args) != {'clamp': 3, 'calc': 1}.get(fn, len(args)):
+                raise ValueError(f'unreadable length: {self.t!r}')
+            self.i += 1
             if fn == 'clamp':
                 return max(args[0], min(args[1], args[2]))
             return {'min': min, 'max': max, 'calc': lambda *a: a[0]}[fn](*args)

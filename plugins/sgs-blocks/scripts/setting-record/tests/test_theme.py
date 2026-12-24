@@ -4,6 +4,8 @@ import re
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import theme as T  # noqa: E402
 
@@ -102,3 +104,9 @@ def test_colour_roles_and_fluid_ranges_are_ported():
     assert T.colour_roles_css(theme) == ':root{--wp--preset--color--primary:var(--wp--preset--color--brand-500);--wp--preset--color--error:#ff0000}'
     assert T.type_scale_ranges_css(theme) == '@media(max-width:1023.98px){:root:root{--wp--preset--font-size--hero:clamp(2rem, 5vw, 4rem);}}'
     assert T.type_scale_ranges_css({'settings': THEME_JSON['settings']}) == ''  # the defaults are all fixed px
+
+
+@pytest.mark.parametrize('length', ['clamp(0.5rem, 0.25rem + 1.5cqi, 1rem)', 'calc(100vh - 2rem)', 'min(50cqw, 10px)', 'clamp(1px, 2px)', 'calc(1px, 2px)', 'calc(1px + 2px'])
+def test_a_length_that_cannot_be_worked_out_is_a_value_error(length):
+    with pytest.raises(ValueError, match='unreadable length'):
+        T.to_px(length, 1440)
