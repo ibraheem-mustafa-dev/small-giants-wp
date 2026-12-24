@@ -54,7 +54,7 @@ Do it on the client's test site first, then on the live one with their agreement
 
 **Open:** `check-settings.mjs` has not run on 1.1.2, so the settings page's warning for an Analytics (`G-`) number without Analytics ticked is untested; run it on a local copy.
 
-Undoing the banner on Mama's: database backup `/home/u945238940/backups/db/mamasmunches.com-20261223-221337-before-cookie-banner.sql.gz`, Tag Manager container version 4, and the previous plugin copy `plugins/.sgs-consent.bak` (each deploy replaces that copy). <!-- dangling-ok: paths on the live server -->
+Undoing the banner on Mama's: Tag Manager container version 4, GTM4WP's container placement back to 2, and the plugin switched off. To read old settings or policy wording, use the database backup `/home/u945238940/backups/db/mamasmunches.com-20261223-221337-before-cookie-banner.sql.gz`; never restore the whole of it, because orders placed since would be lost. The previous plugin copy is `plugins/.sgs-consent.bak` (each deploy replaces it). <!-- dangling-ok: paths on the live server -->
 
 ## Checks
 
