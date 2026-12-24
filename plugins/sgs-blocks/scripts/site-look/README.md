@@ -31,6 +31,10 @@ Two guards keep a look from being wrongly taken as current: the build stops when
 
 One process checks every block asked for (`still_due`), with all the plans read in one Node process, and only the looks that are due go to the workers. A cold look renders through the record's runner (renders cached under `SGS_SETTING_RECORD_CACHE`).
 
+## A state setting's look
+
+`settingFacts[*].look` holds what the block changes by itself in a setting's state: a value is kept only where a rule that tests the state paints it, on the element, on an element above it that it takes the value from, through a custom property or as the text colour a border follows (`site_look.py::StatePaint`; switch `state-paint`). A rule that prints the resting value again is kept, because the draft's resting value can differ from it; a value the element only carries (a link's weight, hovered or not) is not the block's change, and Fill would hold it off (`fill-state.mjs::holdDefaults`).
+
 ## The shared look store
 
 | Setting | Effect |

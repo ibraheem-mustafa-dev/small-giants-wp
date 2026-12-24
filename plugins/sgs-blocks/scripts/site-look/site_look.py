@@ -1068,15 +1068,91 @@ def form_accepted(marker, props, paths, def_read, read) -> bool:
     return False
 
 
-def state_look(reading: dict, paths: list, props: list, look_props: list) -> dict:
+def path_elements(page) -> dict:
+    """{path: element} for every element read_page keys under the root and its controls (a path keeps its first element)."""
+    out = {}
+    if page.root is None:
+        return out
+    tops = [(page.root, '')] + [(t, '@controls' if n == 1 else f'@controls:{n}') for n, t in enumerate(controlled(page, page.root), 1)]
+    for top, prefix in tops:
+        for el in [top, *top.find_all(True)]:
+            if el.name not in ('style', 'script', 'template'):
+                p = element_path(el, top)
+                out.setdefault((f'{prefix} > {p}' if p else prefix) if prefix else p, el)
+    return out
+
+
+VAR_NAME = re.compile(r'var\(\s*(--[\w-]+)')
+
+
+class StatePaint:
+    """What a page's own rules paint in the states it holds. A state look is what the block changes by itself in that
+    state, so a value no rule of the state prints (a weight the element inherits, hovered or not) is not part of it, while
+    a rule that prints the resting value over again is: another site's resting value differs from it."""
+
+    def __init__(self, page):
+        self.page, self.nodes, self.memo, self.tests = page, path_elements(page), {}, {}
+
+    def _of_state(self, rule) -> bool:
+        if rule is None:
+            return False
+        if rule.selector not in self.tests:
+            self.tests[rule.selector] = C.resting(rule.selector, self.page.cascade.held) != C.resting(rule.selector)
+        return self.tests[rule.selector]
+
+    def _declared(self, el, pseudo, width) -> tuple:
+        """({longhand a state rule declares}, {longhand: custom properties its declarations read}, {custom property a state
+        rule sets, here or above}) of one element."""
+        key = (id(el), pseudo, width)
+        if key not in self.memo:
+            above = el if pseudo else el.parent
+            moved = set(self._declared(above, None, width)[2]) if isinstance(above, Tag) and above.name != '[document]' else set()
+            own, reads = set(), {}
+            for _, prop, value, rule in self.page.cascade.declared(el, pseudo, width, self.page.conditions, self.page._container_fn(width)):
+                names = set(VAR_NAME.findall(value))
+                if prop.startswith('--'):
+                    if self._of_state(rule) or names & moved:
+                        moved.add(prop)
+                    continue
+                for q in CP.expand(prop, value):
+                    reads.setdefault(q, set()).update(names)
+                    if self._of_state(rule):
+                        own.add(q)
+            self.memo[key] = (own, reads, moved)
+        return self.memo[key]
+
+    def __call__(self, path: str, prop: str, width: int) -> bool:
+        if 'state-paint' in MUTATE:
+            return True
+        base, _, pseudo = path.partition('::')
+        el = self.nodes.get(base)
+        if el is None:
+            return True  # a companion or the scrim, keyed by read_page alone: its reading is kept whole
+        return self._painted(el, pseudo or None, prop, width)
+
+    def _painted(self, el, pseudo, prop, width) -> bool:
+        own, reads, moved = self._declared(el, pseudo, width)
+        if prop in own or reads.get(prop, set()) & moved:
+            return True
+        # a border, outline or decoration colour that is not set, or set to currentcolor, is the text colour
+        if prop.endswith('-color') and prop != 'background-color' and self._painted(el, pseudo, 'color', width) \
+                and str(self.page.raw(el, pseudo, width).get(prop) or 'currentcolor').lower() == 'currentcolor':
+            return True
+        if prop not in CP.INHERITED and prop not in EXTRA_INHERITED or prop in reads:
+            return False
+        above = el if pseudo else el.parent
+        return isinstance(above, Tag) and above.name != '[document]' and self._painted(above, None, prop, width)
+
+
+def state_look(reading: dict, paths: list, props: list, look_props: list, painted=lambda path, prop, width: True) -> dict:
     """lib/calibrate-instances.mjs::stateLook: a state setting's elements in that state, per property and width, the
-    setting's own properties left out."""
+    setting's own properties and those no rule of the state paints (StatePaint) left out."""
     out = {}
     for w, els in reading.items():
         for p in paths:
             for q in (x for x in look_props if x not in props):
                 v = (els.get(p) or {}).get(q)
-                if v not in (None, ''):
+                if v not in (None, '') and painted(p, q, int(w)):
                     out.setdefault(p, {}).setdefault(q, {})[w] = v
     return out
 
@@ -1123,7 +1199,7 @@ def record_facts(short: str, bridge: dict, reader: Reader, elements: dict, class
         if not held or not ps or not reader.ok(job) or 'look' in out.get(i['setting'], {}):
             continue
         look_props = bridge.get('stateLookProps') or []
-        look = state_look(part_reading(reader, job, held, ps, [q for q in look_props if q not in i['props']]), ps, i['props'], look_props)
+        look = state_look(part_reading(reader, job, held, ps, [q for q in look_props if q not in i['props']]), ps, i['props'], look_props, StatePaint(reader.page(job, held)))
         if look:
             out.setdefault(i['setting'], {})['look'] = look
     for setting, facts in enum_reads(bridge, reader, paths, plan).items():
