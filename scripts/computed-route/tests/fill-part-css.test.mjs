@@ -404,3 +404,21 @@ test( 'a border on every edge is not the one-edge line a divider setting holds',
 	assert.ok( ! settingShows( { property: 'border-width', saved, css: '2px 2px 2px 2px' } ) );
 	assert.ok( ! settingShows( { property: 'border-width', saved, css: '2px 0 2px' } ) );
 } );
+
+test( 'MUST FAIL: a hover movement the block\'s root motion holds is not written again on the part that is the same draft element', () => {
+	const moves = look( 'pill', 'transform', 'translate(-2px, -2px)', { state: 'hover' } );
+	const held = [ { node: 'sgs/account', slot: '.sgs-account__pill', property: 'transform', reason: 'root-held' } ];
+	const through = ( { motion = { translateX: '-2px' }, devices, settled = held, row = moves } = {} ) => {
+		const flat = [ { name: 'sgs/container', attributes: {} }, { name: 'sgs/account', attributes: { sgsMotion: { v: 1, elements: { root: { hover: { state: { values: motion, ...( devices ? { devices } : {} ) } } } } } } } ];
+		const nodes = [ { index: 0, name: 'sgs/container', parent: null, targets: [ { id: '0:', slot: '' } ] }, { index: 1, name: 'sgs/account', parent: 0, targets: [] } ];
+		return partCssWrites( { looks: [ row ], nodes, flat, refOf: ( n ) => n.name, reads: { widths: {} }, db: dbOf(), settled, unmapped: [], sheet: () => SHEET } ).gaps.map( ( g ) => g.css ).join( ' ' );
+	};
+	assert.equal( through(), '' );
+	assert.equal( through( { motion: {}, devices: { Tablet: { translateY: '-2px' } } } ), '', 'held at a narrower device' );
+	// The opposite cases: each writes the part's own rule.
+	assert.match( through( { settled: [] } ), /sgs-account__pill:hover/, 'the part is another element than the root' );
+	assert.match( through( { settled: [ { ...held[ 0 ], slot: '.sgs-account__box' } ] } ), /sgs-account__pill:hover/, 'another part is the root element' );
+	assert.match( through( { motion: { paintDuration: '0.2s' } } ), /translate\(-2px, -2px\)/, 'the root hover times a colour and moves nothing' );
+	assert.match( through( { row: look( 'pill', 'color', '#ff0000', { state: 'hover' } ) } ), /color: #ff0000/i, 'a colour is no movement' );
+	assert.match( through( { row: look( 'pill', 'opacity', '0.5', { state: 'hover' } ) } ), /opacity: 0\.5/, 'the root holds a move, not an opacity' );
+} );

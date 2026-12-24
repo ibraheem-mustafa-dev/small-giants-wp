@@ -11,7 +11,8 @@
 //   - the property is a paint, box or type look (WRITES): never a layout, a margin or a timing;
 //   - the block's own stylesheet does not already paint the value there, and an inherited look differs from the text round the block or from the
 //     box the part sits in (`apart`, lib/part-holder.mjs), or the stylesheet states one on that class (needed);
-//   - a border's style and colour belong to a line the part draws: its width is written here, or (for the colour) a setting holds it.
+//   - a border's style and colour belong to a line the part draws: its width is written here, or (for the colour) a setting holds it;
+//   - a hover movement is not one the block's own root motion already holds for this element (`movedByRoot`).
 // `beyondSettings` in data/part-live-selectors.json names a part whose look has a second live home no setting reaches (the order page's
 // status badge, which the badge settings do not paint) or whose element has no setting at all; part-look.mjs reads every look of those.
 import fs from 'node:fs';
@@ -40,6 +41,21 @@ const HOVERED = new Set( [ 'background-color', 'color', 'border-color', 'box-sha
 const POINTED = new Set( [ 'hover', 'active' ] );
 // The tick box tokens a site opted in to the shared look draws by default (theme assets/css/choice-controls.css).
 const TICK_DEFAULTS = { size: '22px', gap: '10px', margin: '0px' };
+// The motion hover's fields (sgsMotion elements.root.hover.state) that hold each hover movement a part's rule could state again.
+const MOVES = { translate: [ 'translateX', 'translateY' ], scale: [ 'scale', 'scaleX', 'scaleY' ], rotate: [ 'rotate', 'rotateX', 'rotateY' ], opacity: [ 'opacity' ] };
+MOVES.transform = [ ...MOVES.translate, ...MOVES.scale, ...MOVES.rotate ];
+
+// Whether a part's hover movement is already held by the block's motion on its root: Fill settled the part as the block's own draft element
+// (`root-held`) and the saved root hover holds that movement, at any device. The motion setting is the owner, because it is editable.
+function movedByRoot( { look, node, ref, sel, settled } ) {
+	const state = node.attributes?.sgsMotion?.elements?.root?.hover?.state;
+	if ( 'hover' !== look.state || ! state || ! settled.some( ( r ) => 'root-held' === r.reason && r.node === ref && r.slot === sel ) ) {
+		return false;
+	}
+	const held = [ state.values, ...Object.values( state.devices || {} ) ];
+	return ( MOVES[ look.property ] || [] ).some( ( k ) => held.some( ( v ) => undefined !== v?.[ k ] ) );
+}
+
 const mayWrite = ( look ) => !! look.token || ( POINTED.has( look.state ) ? HOVERED.has( look.property ) : WRITES.includes( look.property ) || ( look.sized && SIZED.has( look.property ) ) || ( look.direct && 'transition' === look.property ) );
 // A layout rule's properties (lib/fill-part-layout.mjs); every other property is refused.
 export const LAYOUT_WRITES = new Set( [ 'display', 'grid-template-columns', 'grid-auto-flow', 'grid-area', 'grid-column', 'gap', 'row-gap', 'align-items', 'align-content', 'align-self', 'justify-self', 'justify-content', 'flex-direction', 'order', 'margin', 'margin-top', 'margin-bottom', 'margin-left', 'margin-right', 'width', 'height', 'position', 'overflow', 'clip-path', 'white-space', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-radius', 'background-color', 'padding', 'opacity' ] );
@@ -335,7 +351,7 @@ export function layoutProps( { sel, css } ) {
 // looks: [ { surface, block, part, selector (the named live selector or null), property, draft: { width: value }, conflicts, beyond } ]
 // (lib/fill-part-look-modes.mjs `cssLooks`). layouts: [ { surface, block, rules: [ { sel, css: { width: { property: value } } } ] } ] (`layouts`, from
 // lib/fill-part-layout.mjs), written after the looks and under the same cap. Returns { writes, unmapped, answered, gaps, rules, notes, bytes }.
-export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat, refOf, reads, db, snapshot = null, unmapped, cap = Infinity, draws = () => true, sheet = sheetOf, markup = ( block ) => markupOf( REPO, block.split( '/' ).pop() ) } ) {
+export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat, refOf, reads, db, snapshot = null, settled = [], unmapped, cap = Infinity, draws = () => true, sheet = sheetOf, markup = ( block ) => markupOf( REPO, block.split( '/' ).pop() ) } ) {
 	const out = { writes: [], unmapped, answered: [], gaps: [], rules: [], notes: [], bytes: 0 };
 	const byBlock = new Map();
 	looks.forEach( ( l ) => byBlock.set( l.block, [ ...( byBlock.get( l.block ) || [] ), l ] ) );
@@ -389,6 +405,10 @@ export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat
 			// A look of an element inside the part (the tick box of its row).
 			const sel = row && look.inner ? `${ row } ${ look.inner }` : row;
 			const cls = sel ? /\.([\w-]+)$/.exec( sel )?.[ 1 ] ?? null : null;
+			if ( movedByRoot( { look, node, ref: refOf( node ), sel, settled } ) ) {
+				out.notes.push( `${ refOf( node ) } ${ block }: the hover ${ look.property } of ${ look.part } (${ sel }) is not written, because the block's motion hover holds it on the same element` );
+				continue;
+			}
 			const values = Object.fromEntries( Object.entries( look.draft || {} ).map( ( [ w, v ] ) => [ w, cssValue( look.property, v ) ] ).filter( ( [ , v ] ) => null !== v ) );
 			const keys = [ sel, ...( look.at || [] ) ].map( ( k ) => `${ look.beyond ? sel : '' } ${ k } ${ look.property } ${ POINTED.has( look.state ) ? look.state : '' }` );
 			if ( ! sel || ! Object.keys( values ).length || keys.some( ( k ) => taken.has( k ) ) ) {

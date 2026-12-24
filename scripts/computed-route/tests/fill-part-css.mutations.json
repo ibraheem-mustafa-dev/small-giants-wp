@@ -352,5 +352,8 @@
 		"find": "if ( 'letter-spacing' === property && fontPx &&",
 		"replace": "if ( fontPx &&",
 		"why": "ems are read on any property"
-	}
+	},
+	{"file": "lib/fill-part-css.mjs", "find": "if ( movedByRoot( {", "replace": "if ( false && movedByRoot( {", "why": "a hover movement is written on the root and again on the part"},
+	{"file": "lib/fill-part-css.mjs", "find": "'root-held' === r.reason && r.node === ref && r.slot === sel", "replace": "r.node === ref || true", "why": "a part that is another element loses its own move"},
+	{"file": "lib/fill-part-css.mjs", "find": "( MOVES[ look.property ] || [] ).some( ( k ) => held.some( ( v ) => undefined !== v?.[ k ] ) )", "replace": "true", "why": "a root hover that only times a colour drops the move of the part"}
 ]
