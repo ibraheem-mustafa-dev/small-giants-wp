@@ -9,8 +9,8 @@ created: 2026-11-25
 ## Where it stands
 
 - **2026-12-24, 22:20.** Account and sign-in are closed. All three clones were recloned in full this morning with the walk. The header, menu, drawer and basket set is on main (`cec6fcbc7`); its last rebuild (label `d3`) is running for proof (`2026-12-22-header-fixes.md`). Nothing from it is deployed.
-- **Next step (Bean, 24 December: "clear the rest of the groups in one wave before the full scale reclones"):** one list of every difference left in the other eight groups, from this morning's walks, the 170 items in `.claude/reports/open-register.json` and a hand read of ticked, filled, open and hover states; each checked against the code on main; sorted by root cause across the groups, not by page. Bean approves the causes and fixes once, helpers build one cause each with its own test, then one full test run and one full reclone of all three.
-- **Needed from Bean:** nothing until that list is ready.
+- **Next step (Bean, 24 December: "just the ones that are in the groups we're working on so header and basket groups. The rest wait till the full reclone!"):** clear everything left in the header and basket groups in one wave, the six register items that touch them included (`2026-12-22-header-fixes.md`); then one full reclone of all three clones; only then measure the other eight groups, from the reclone's walk and a hand check of the register's open items.
+- **Needed from Bean:** the causes and fixes of whatever the header and basket check still finds.
 
 ## Beside the page groups
 
@@ -23,7 +23,7 @@ created: 2026-11-25
 
 **Goal:** the pipeline clones a Claude Design draft with no hand fixes. Done means a from-blank run of all three clients through the complete route (walk included), every item passed by a live test or accepted by Bean, Bean's eye check (FP-13), then the SGS and MIC clones.
 
-**Order (Bean, 24 December):** header and basket first; then checkout with order confirmation, product (tabs, diagrams, reviews, lens flow, size guide), shop, footer, home, forms, other pages and blog together, in one wave sorted by root cause; then one full reclone of all three clones. A smaller second wave takes what the first uncovers.
+**Order (Bean, 24 December):** header and basket, cleared in one wave; one full reclone of all three clones; then checkout with order confirmation, product (tabs, diagrams, reviews, lens flow, size guide), shop, footer, home, forms, other pages and blog, with fixes sorted by root cause across the groups so one fix clears every place it reaches.
 
 **Method (Bean, 19 December, for the wave as a whole).** The work is finished when every entry is cleared on every site that has it: passed by a live test or accepted by Bean.
 
