@@ -6,6 +6,7 @@
 // the words around them, the named pairs and the screenshot review.
 import { sameValue, sameDecoration, borderColourIrrelevant } from './compare.mjs';
 import { lcsPairs, repairRepeats } from './auto-align.mjs';
+import { shrunkToFit } from './text-shrink.mjs';
 
 // Consecutive indices grouped into runs: [[3,4,5],[9]].
 const runsOf = ( idx ) => idx.reduce( ( out, i ) => {
@@ -90,6 +91,13 @@ const sameStyle = ( k, a, b, tol ) => {
 	return 'ls' === k ? sameValue( 'letter-spacing', px0( a ), px0( b ), tol.px ) : sameValue( STYLE_NAMES[ k ], a, b, tol.px );
 };
 
+// A word of a button label shrunk to fit where the draft cuts it (text-shrink.mjs): its size, and a line height or
+// letter spacing in proportion to it, are the one difference meant.
+const shrunkWord = ( d, l, k ) => {
+	const [ x, y ] = [ parseFloat( d.fs ), parseFloat( l.fs ) ];
+	return [ 'fs', 'lh', 'ls' ].includes( k ) && shrunkToFit( d, l, x, y ) && ( 'fs' === k || Math.abs( parseFloat( d[ k ] ) / x - parseFloat( l[ k ] ) / y ) < 0.01 );
+};
+
 // A config's `auto.normalise` ([{ side: 'draft'|'live'|'both', from: /re/, to, reason }]) rewrites words
 // before matching: a decided difference (pennies on every price) stops being reported word by word.
 function normalise( X, side, rules ) {
@@ -162,7 +170,7 @@ export function compareAuto( D, L, opts = {} ) {
 		for ( const [ di, li ] of pairs ) {
 			const a = D.words[ di ][ k ];
 			const b = L.words[ li ][ k ];
-			if ( sameStyle( k, a, b, t ) ) {
+			if ( sameStyle( k, a, b, t ) || shrunkWord( D.words[ di ], L.words[ li ], k ) ) {
 				flush();
 				run = null;
 			} else if ( run && run.d === a && run.l === b && run.last === di - 1 ) {

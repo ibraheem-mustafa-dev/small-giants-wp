@@ -25,6 +25,7 @@ import { handoverEntry } from './fill-handover.mjs';
 import { unreadOf } from './fill-unread.mjs';
 import { ownedSwitches } from './fill-hover-cover.mjs';
 import { fillBand } from './fill-band.mjs';
+import { textShrink } from './fill-text-shrink.mjs';
 import { fillVisibleCount } from './fill-visible-count.mjs';
 import { scrollRow } from './fill-scroll-row.mjs';
 import { placeCapped } from './fill-capped-place.mjs';
@@ -482,6 +483,8 @@ export function fillTree( opts ) {
 		placed.push( ...placeSharedBox( st, rec, ref, cal ) );
 		// A one-item flex row the block draws as a column (lib/fill-sole-axis.mjs).
 		placed.push( ...soleAxis( st, rec, ref, cal ) );
+		// A label the draft cuts on one line shrinks to fit, where the block has that setting (lib/fill-text-shrink.mjs).
+		placed.push( ...textShrink( st, rec, ref ) );
 		// The content band no finder reads: its width from the draft's render (lib/fill-band.mjs).
 		const band = fillBand( st, rec, ref, cal );
 		// What this node's calibration knows and nothing read or judged, so no setting is skipped silently.

@@ -110,7 +110,7 @@ test( 'MUST FAIL: a part inheriting the value of the element the setting sits on
 } );
 
 test( 'negative control: the header holding its words is still refused on the accordion\'s root typography', () => {
-	const skeleton = [ { name: 'sgs/accordion', draftRef: 'acc', draftSlots: { [ HEADER ]: 'head' }, attributes: {}, innerBlocks: [] } ];
+	const skeleton = [ { name: 'sgs/accordion', draftRef: 'acc', draftSlots: { [ HEADER ]: 'head' }, attributes: {}, innerBlocks: [ { name: 'sgs/accordion-item', draftRef: 'item', attributes: {}, innerBlocks: [] } ] } ];
 	const nodes = skeletonNodes( skeleton );
 	const tree = cleanTree( skeleton );
 	addRefs( tree, 'ro' );

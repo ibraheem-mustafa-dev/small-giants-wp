@@ -8,6 +8,7 @@ import fs from 'fs';
 // from the screen. collectInPage and dimFitInPage run in the page; everything else is pure.
 import { sameValue } from '../../parity/lib/compare.mjs';
 import { divergenceFor } from '../../parity/lib/divergences.mjs';
+import { shrunkToFit } from '../../parity/lib/text-shrink.mjs';
 import { BOX_TOL, READ_EPSILON } from './css-equivalence/tolerance.mjs';
 
 // The states whose whole point is to show something: showing nothing new on either side means nothing was compared.
@@ -347,6 +348,9 @@ export function collectInPage( { mode, root = null, pxTol } ) {
 			text: ( 'uppercase' === s.textTransform ? text.toUpperCase() : 'lowercase' === s.textTransform ? text.toLowerCase() : text ).slice( 0, 160 ),
 			box: inkOfText( el, whole.has( el ) ),
 			style: styleOf( s, el ),
+			// Words cut with "…", or a button label shrunk to fit them (parity/lib/text-shrink.mjs).
+			...( 'ellipsis' === s.textOverflow && el.scrollWidth > el.clientWidth ? { cut: true } : {} ),
+			...( el.closest( '[data-sgs-fitted]' ) ? { fit: el.closest( '[data-sgs-text-fit]' )?.getAttribute( 'data-sgs-text-fit' ) } : {} ),
 		} : null;
 		if ( words || picture || control || paint ) {
 			// A control in a shadow tree (a design tool's chip) is out of the look reader's reach: it has no looks to read.
@@ -458,7 +462,7 @@ export function facetsOf( read ) {
 	const view = read?.viewport ?? { w: 0, h: 0 };
 	( read?.things || [] ).forEach( ( t, i ) => {
 		const base = { i, ...( t.design ? { design: t.design } : {} ), ...( t.toggle ? { toggle: true } : {} ), ledger: t.ledger || [], fade: t.fade, effects: t.effects ?? '', outside: !! t.outside, inHolder: !! ( t.inHolder || t.words?.inHolder || t.picture?.inHolder ), label: t.words?.text || t.label || `${ t.tag }${ t.cls ? `.${ t.cls.trim().split( /\s+/ )[ 0 ] }` : '' }` };
-		t.words && out.push( { ...base, type: 'words', box: t.words.box, text: t.words.text, style: t.words.style } );
+		t.words && out.push( { ...base, type: 'words', box: t.words.box, text: t.words.text, style: t.words.style, cut: t.words.cut, fit: t.words.fit } );
 		t.picture && out.push( { ...base, type: 'picture', box: t.picture.box, src: t.picture.src, photo: !! t.picture.photo, drawing: t.picture.drawing ?? null, colour: t.picture.colour ?? null, label: t.label || t.picture.glyph || t.picture.src || t.tag } );
 		t.control && out.push( { ...base, type: 'control', box: t.box, name: plain( t.label || '' ).toLowerCase(), looks: t.looks ?? null } );
 		const p = t.paint;
@@ -693,19 +697,24 @@ export function facetDiffs( d, l, { strictLines = false, narrow = false, ease = 
 	if ( placed && moved && ( Math.abs( a[ 0 ] - b[ 0 ] ) > place || Math.abs( a[ 1 ] - b[ 1 ] ) > place ) ) {
 		add( 'position', `${ d.box.x },${ d.box.y }`, `${ l.box.x },${ l.box.y }` );
 	}
+	// A button label shrunk to fit the words the draft cuts is meant to differ in size (parity/lib/text-shrink.mjs).
+	const shrunk = 'words' === d.type && shrunkToFit( d, l, d.style[ 'font-size' ], l.style[ 'font-size' ] );
 	const length = 'line' === d.type ? ( 'across' === d.side ? 'w' : 'h' ) : null;
 	// An icon is the size of what it draws, not of the box round it: one drawing with more air in its box is the same picture.
 	const icon = ( f ) => 'picture' === f.type && f.box.w <= 48 && f.box.h <= 48 && f.drawing?.ink;
 	const sameInk = icon( d ) && icon( l ) && Math.abs( d.drawing.ink.w - l.drawing.ink.w ) <= size && Math.abs( d.drawing.ink.h - l.drawing.ink.h ) <= size;
 	if ( placed && icon( d ) && icon( l ) ) {
 		sameInk || add( 'size', `${ d.drawing.ink.w }x${ d.drawing.ink.h } drawn`, `${ l.drawing.ink.w }x${ l.drawing.ink.h } drawn` );
-	} else if ( placed && ( length ? Math.abs( d.box[ length ] - l.box[ length ] ) > size : ( Math.abs( d.box.w - l.box.w ) > size || ( 'words' !== d.type && Math.abs( d.box.h - l.box.h ) > size ) ) ) ) {
+	} else if ( placed && ! shrunk && ( length ? Math.abs( d.box[ length ] - l.box[ length ] ) > size : ( Math.abs( d.box.w - l.box.w ) > size || ( 'words' !== d.type && Math.abs( d.box.h - l.box.h ) > size ) ) ) ) {
 		add( 'size', `${ d.box.w }x${ d.box.h }`, `${ l.box.w }x${ l.box.h }` );
 	}
 	if ( 'words' === d.type ) {
 		wordsKey( d.text ) !== wordsKey( l.text ) ? add( 'words', d.text, l.text ) : plain( d.text ) !== plain( l.text ) && add( 'letter case', d.text, l.text );
 		for ( const prop of [ 'font-size', 'font-weight', 'font-style', 'font-family', 'letter-spacing', 'text-decoration', 'text-shadow' ] ) {
 			const [ x, y ] = [ d.style[ prop ], l.style[ prop ] ];
+			if ( shrunk && ( 'font-size' === prop || ( 'letter-spacing' === prop && Math.abs( x / d.style[ 'font-size' ] - y / l.style[ 'font-size' ] ) < 0.01 ) ) ) {
+				continue;
+			}
 			if ( 'number' === typeof x ? Math.abs( x - y ) > 0.2 : x !== y ) {
 				add( prop, x, y );
 			}

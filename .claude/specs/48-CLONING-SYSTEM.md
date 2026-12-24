@@ -1,7 +1,7 @@
 ---
 doc_type: spec
 spec_id: 48
-spec_version: 0.6.54
+spec_version: 0.6.55
 title: "Cloning system: Claude Design handoff to a working SGS site"
 project: small-giants-wp
 created: 2026-10-11
@@ -419,6 +419,19 @@ On a local site with `scripts/local-wp/mu-plugins/sgs-unsaved-drawing.php`, one 
 
 Status: built (`lib/drawing.mjs`, `lib/solve-drawing.mjs`; `tests/drawing.test.mjs`, `tests/solve-drawing.test.mjs`).
 
+### FR-48-134 -- A button's words shrink to fit where the draft cuts them
+
+A deliberate difference from the draft, approved by Bean on 24 December 2026, for buttons only: where the draft's button label is one line cut with "…", the clone keeps the one line and makes the words just small enough to be read whole, never below 14px. Words that do not fit at 14px are cut as the draft cuts them.
+
+- **Block** (Spec 11 FR-11-4): `sgs/button::textShrinkMin`, off by default.
+- **Fill** (`lib/fill-text-shrink.mjs::textShrink`): saves `textShrinkMin` "14px" where, at every width read, every word of the draft element sits in a box (the element or one inside it, as a link's label span) that is `white-space: nowrap` (or `pre`), `overflow: hidden` or `clip` and `text-overflow: ellipsis`, and the words are 14px or more (`lib/fill-read-collect.mjs`, `cutLine`). A block qualifies by having the setting (`block_attributes.css_property` `input:text-shrink-min`), never by name; a value the node already holds is kept.
+- **One line:** `textWrap: nowrap` is read on the words and saved on the block's root setting, which `lib/fill-text-home.mjs::wordsReach` takes only where the block's words are all its own (`::wordsAllOwn`: no blocks inside, no `ref` or `*Ref` attribute).
+- **Comparisons** (`scripts/parity/lib/text-shrink.mjs`): the smaller size is not a difference only where the draft's words are cut at that width (`text-overflow: ellipsis`, and they overflow), the live label is marked `data-sgs-fitted` inside its button's `data-sgs-text-fit`, and its size is under the draft's and not under that smallest. The pair walk (`parity/lib/compare.mjs::comparePair`, so Solve and the clone ledger too) accepts the `font-size` row and a line height or letter spacing that keeps its ratio to the size; the word pass (`parity/lib/auto-compare.mjs`) accepts the same; the visible sweep (`lib/sweep-visible.mjs`) also accepts the words' width. A size under the smallest, a shrunk label the draft does not cut and a smaller label without the mark stay differences. The leftovers check needs no rule: it reads only Fill's unmapped and unread rows, and the written setting is neither.
+
+**Done when:** a cloned button whose draft label is cut shows its words whole at 320, 328, 336, 345, 360, 375 and 1440 at 14 to 16px, and the walk, the ledger and the sweep report no size difference for it.
+
+Status: built (`lib/fill-text-shrink.mjs`, `scripts/parity/lib/text-shrink.mjs`; tests `tests/fill-button-shrink.test.mjs`, `scripts/parity/tests/text-shrink.test.mjs`).
+
 ### FR-48-6 -- Skeleton rules
 
 The skeleton writer applies these before any value is filled; each is a rule in `lib/skeleton-propose.mjs` or `lib/skeleton-classify.mjs` (or `lib/skeleton-rules.mjs`) with a test that fails without it. Standing rules are switched on by their entry (patterns, blocks, reason) in `data/skeleton-decisions.json` `rules`; precedence: client decision, then these rules, then a finaliser pick or standing element decision, then scoring; each settled row names its rule. Rule modules hold no literal pixel value, author logic key or client name (`tests/skeleton-panel-rules.test.mjs`).
@@ -564,7 +577,7 @@ Read from what the code does (loops, conditions, clicks, `ref`, `this.setState` 
   - A run with other parent content is one wrapperless accordion reading the bare box (`lib/skeleton-rules.mjs::accordionRun`, `lib/skeleton-write-units.mjs::makeUnits`, `buildAccordion`); a capped box's container also reads it (`draftSharedBox`).
   - `draftSlots`: first closed unit's row, header, ring at the resting child; open unit's row, answer, title, category at the current child (`lib/skeleton-child-slots.mjs::unitSlots`, `rules.accordion.childSlots`, `draftSlotStates`, `childSlots.currentState`), resting first so a shared setting keeps the closed read.
 - **Accordion Fill rules:**
-  - An accordion row at an element an item or its text reads as its own root is `child-held` (`lib/fill-child-held.mjs::childHeld`). Inherited part values are never written on a merely reaching setting (`lib/fill-resolve-element.mjs::fillElement`, `reach-only`), except on a words part the setting reaches when every other reached text is held or equal; the setting must sit on a part, never the root, which also reaches the text of the blocks inside it (`lib/fill-text-home.mjs::wordsReach`, `ownerKeeps`).
+  - An accordion row at an element an item or its text reads as its own root is `child-held` (`lib/fill-child-held.mjs::childHeld`). Inherited part values are never written on a merely reaching setting (`lib/fill-resolve-element.mjs::fillElement`, `reach-only`), except on a words part the setting reaches when every other reached text is held or equal; the setting sits on a part; a root setting, which also reaches the text of the blocks inside, is taken only where the block's words are all its own: no blocks inside, no `ref` or `*Ref` attribute (`lib/fill-text-home.mjs::wordsReach`, `wordsAllOwn`, `ownerKeeps`).
   - A state path is resolved in state first, kept only if it writes settings calibrated on that path (`writesOwnSlot`), so the open row gives `itemShadowOpen`, `itemBackgroundOpen` (`plugins/sgs-blocks/src/blocks/accordion/block.json::supports.sgs.elements.item.states.open`), `headerFontWeightOpen`; `iconCircleBackgroundOpen` is unread.
   - A default-open item takes its template siblings' rest value where an ancestor holds it from a state part (`lib/fill-open-copy.mjs::openCopyRest`, `parent-held`). An open-look property no item setting holds (its shadow) is left to the block above where no copy reports one or every copy reports the same resting value, never Custom CSS.
   - An accordion preset overwriting an item's own root property (`accordionStyle: card`) is undone (`childHeldWrites`, only if it paints more); `contentPadding` is not repeated on the answer text (`lib/fill-shared-element.mjs::ancestorPartHolds`); Solve leaves `parent-held` properties (`held`, `lib/fill-config.mjs::liveReads`, `solve.mjs::writeRound`).

@@ -327,7 +327,7 @@ export async function inWidthOrder( widths, read, merge ) {
 
 // What every read of the draft returns:
 //   widths[w][targetId]   the collectPair snapshot (plus rect, position, inFlow, words, href, and textLines and directText for an element
-//                         read for its own text look: directText is whether the words sit directly in it); { missing: true } when the finder
+//                         read for its own text look: directText is whether the words sit directly in it; every element carries cutLine, its words' size where it cuts them all on one line with "…", else 0); { missing: true } when the finder
 //                         found nothing visible. READ_WIDTHS carry every property, the other fluid widths only lengths.
 //   declared[w][targetId] every longhand the draft's matched rules declare (FR-48-8), at READ_WIDTHS; the ones the snapshot
 //                         holds no value for (lib/fill-declared.mjs::unreadDeclared) are read rendered into

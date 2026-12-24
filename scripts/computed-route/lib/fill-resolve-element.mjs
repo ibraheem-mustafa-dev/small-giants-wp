@@ -24,7 +24,7 @@ import { fillLayerBox } from './fill-layer-box.mjs';
 import { competingWrite, rivalRow } from './fill-competing-write.mjs';
 import { isInherited } from './css-families.mjs';
 import { tokenWrites } from './fill-token-ref.mjs';
-import { inheritsHome, wordsReach } from './fill-text-home.mjs';
+import { inheritsHome, wordsAllOwn, wordsReach } from './fill-text-home.mjs';
 import { lineHeld } from './fill-item-lines.mjs';
 import { normalKeywords, inlineBoxLineHeight } from './fill-normal-keywords.mjs';
 import { gutterBaseline, sectionPadBaseline } from './fill-gutter.mjs';
@@ -630,12 +630,13 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 			// shows only reaching that part from another element (the block's root typography): the setting would carry the
 			// part's value to every text of the block the draft styles otherwise (an accordion header's button font size onto
 			// its answers). The row names the setting. The exception is the part holding the words the setting shows, when no
-			// other text it reaches is styled otherwise (lib/fill-text-home.mjs::wordsReach: a menu row's label inside its link).
+			// other text it reaches is styled otherwise (lib/fill-text-home.mjs::wordsReach: a menu row's label inside its link,
+			// and a button's label under its root setting, where the block's words are all its own).
 			const reached = ! layer && target.scoped && INHERITED.includes( prop ) ? res.writes.filter( ( w ) => {
 				const c = cal?.settings?.[ w.attr ];
 				return c && ! ( c.slots || [ c.slot ] ).some( ( p ) => LOOSE( p ) === LOOSE( target.slot ) );
 			} ) : [];
-			const reach = ( w ) => ( { cal, attr: w.attr, prop, target, targets: rec.targets, readAt: readOf, widths: READ_WIDTHS } );
+			const reach = ( w ) => ( { cal, attr: w.attr, prop, target, targets: rec.targets, readAt: readOf, widths: READ_WIDTHS, leaf: wordsAllOwn( { db: st.db, block: rec.name, node: st.flat[ rec.index ] } ) } );
 			// The row gap above this element's box was written as its margin-bottom (lib/fill-gap-margin.mjs): that write is the whole space under it.
 			const gapHeld = ! layer && 'margin-bottom' === prop ? heldByGapMargin( st, rec, target, res.writes ) : null;
 			if ( gapHeld ) {

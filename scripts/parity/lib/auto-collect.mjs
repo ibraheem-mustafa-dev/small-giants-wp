@@ -200,6 +200,9 @@ export function collectAuto( [ scope, exclude, maxWords ] ) {
 				...( el.closest( 'a[href]' ) || underLink( el ) ? { lk: true } : {} ),
 				fs: cs.fontSize, fw: cs.fontWeight, ff: cs.fontFamily.split( ',' )[ 0 ].replace( /["']/g, '' ).trim().toLowerCase(),
 				fst: cs.fontStyle, tt: cs.textTransform, ls: cs.letterSpacing, lh: lineHeightOf( cs ), c: srgb( cs.color ), td, tsh: cs.textShadow, fixed: fixedOf( el ), m: inModal( el ),
+				// Words cut with "…", or a button label shrunk to fit them (text-shrink.mjs).
+				...( 'ellipsis' === cs.textOverflow && el.scrollWidth > el.clientWidth ? { cut: true } : {} ),
+				...( el.closest( '[data-sgs-fitted]' ) ? { fit: el.closest( '[data-sgs-text-fit]' )?.getAttribute( 'data-sgs-text-fit' ) } : {} ),
 			} );
 		}
 		const st = styleCache.get( el );

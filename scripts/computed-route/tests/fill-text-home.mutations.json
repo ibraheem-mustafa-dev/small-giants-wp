@@ -31,7 +31,7 @@
 	},
 	{
 		"file": "lib/fill-text-home.mjs",
-		"find": "( c.slots || [ c.slot ] ).includes( '' ) || ",
+		"find": "( ! leaf && ( c.slots || [ c.slot ] ).includes( '' ) ) || ",
 		"replace": "",
 		"why": "a root setting takes a part's words"
 	},
@@ -73,14 +73,14 @@
 	},
 	{
 		"file": "lib/fill-text-home.mjs",
-		"find": "&& ! owned( t.slot ) ).every( same );",
-		"replace": ").every( same );",
+		"find": "&& ! owned( t.slot ) && ! around( t )",
+		"replace": "&& ! around( t )",
 		"why": "a number with its own setting blocks the label"
 	},
 	{
 		"file": "lib/fill-text-home.mjs",
-		"find": "if ( ! c || ( c.slots",
-		"replace": "if ( ( c.slots",
+		"find": "if ( ! c || ( ! leaf",
+		"replace": "if ( ( ! leaf",
 		"why": "an uncalibrated setting throws"
 	},
 	{
@@ -178,5 +178,35 @@
 		"find": "const set = ( t ) => homeAt.has( LOOSE( t.slot ) ) || ",
 		"replace": "const set = ( t ) => ",
 		"why": "the setting textHome found is not taken as holding its own parts"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "( ! leaf && ( c.slots || [ c.slot ] ).includes( '' ) )",
+		"replace": "( c.slots || [ c.slot ] ).includes( '' )",
+		"why": "a block whose words are all its own is still refused its root setting"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "leaf && '' === t.slot && said( t ) === said( target );",
+		"replace": "false;",
+		"why": "the root around the same words counts as other words"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "leaf && '' === t.slot && said( t ) === said( target );",
+		"replace": "leaf && '' === t.slot;",
+		"why": "a root reading other words is ignored"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "return ! node?.innerBlocks?.length && ! db",
+		"replace": "return ! db",
+		"why": "a block holding blocks takes its root setting from one part"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "AND ( attr_name = 'ref' OR attr_name GLOB '*Ref' ) LIMIT 1",
+		"replace": "AND 0 LIMIT 1",
+		"why": "a block drawing another post's content takes its root setting from one part"
 	}
 ]

@@ -195,6 +195,25 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 			lh > 0 && ( snap.normalLineHeight = Math.round( lh * 1000 ) / 1000 );
 		}
 		snap.words = ( el.textContent || '' ).replace( /\s+/g, ' ' ).trim();
+		// The words' size in px where the element keeps every one of them on one line and cuts it with "…" where it does not fit,
+		// itself or through a box inside it (a link whose label span does it), else 0 (lib/fill-text-shrink.mjs).
+		const cuts = ( n ) => {
+			const s = getComputedStyle( n );
+			return 'inline' !== s.display && [ 'nowrap', 'pre' ].includes( s.whiteSpace ) && [ 'hidden', 'clip' ].includes( s.overflowX ) && 'ellipsis' === s.textOverflow;
+		};
+		const sizes = [];
+		const texts = el.ownerDocument.createTreeWalker( el, NodeFilter.SHOW_TEXT );
+		for ( let t = texts.nextNode(); t; t = texts.nextNode() ) {
+			if ( ! t.textContent.trim() || ! t.parentElement.getClientRects().length ) {
+				continue;
+			}
+			let box = t.parentElement;
+			while ( box !== el && ! cuts( box ) ) {
+				box = box.parentElement;
+			}
+			sizes.push( cuts( box ) ? parseFloat( getComputedStyle( t.parentElement ).fontSize ) : 0 );
+		}
+		snap.cutLine = sizes.length ? Math.min( ...sizes ) : 0;
 		const anchors = el.matches( 'a[href]' ) ? [ el ] : [ ...el.querySelectorAll( 'a[href]' ) ];
 		const sole = 1 === anchors.length && ( el === anchors[ 0 ] || anchors[ 0 ].textContent.replace( /\s+/g, ' ' ).trim() === snap.words );
 		snap.href = sole ? anchors[ 0 ].getAttribute( 'href' ) : null;

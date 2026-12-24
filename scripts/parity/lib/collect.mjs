@@ -683,6 +683,9 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 	return {
 		trace,
 		...( Object.keys( marginShows ).length ? { marginShows } : {} ),
+		// Words cut with "…", or a button label shrunk to fit them (text-shrink.mjs).
+		...( 'ellipsis' === ccs?.textOverflow && carrier.scrollWidth > carrier.clientWidth ? { cut: true } : {} ),
+		...( carrier?.closest( '[data-sgs-fitted]' ) ? { fit: carrier.closest( '[data-sgs-text-fit]' )?.getAttribute( 'data-sgs-text-fit' ) } : {} ),
 		img: imgEl ? { src: imgEl.currentSrc || imgEl.getAttribute( 'src' ) || '', alt: imgEl.getAttribute( 'alt' ), w: imgEl.naturalWidth, h: imgEl.naturalHeight } : null,
 		text: ( paintedText.trim() || el.getAttribute( 'aria-label' ) || hiddenText ).replace( /\s+/g, ' ' ).trim().slice( 0, 400 ),
 		keyframes: cs.animationName.split( ',' ).every( ( n ) => 'none' === n.trim() ) ? 'none' : cs.animationName.split( ',' ).map( ( n ) => keyframes( n.trim() ) ).join( ' | ' ),

@@ -3,7 +3,7 @@
 // elsewhere (lib/fill-text-home.mjs). The framework database is the real one: sgs/nav-bar-menu's item settings.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { textHome, textPartHome, wordsReach } from '../lib/fill-text-home.mjs';
+import { textHome, textPartHome, wordsAllOwn, wordsReach } from '../lib/fill-text-home.mjs';
 import { openDb } from '../lib/db.mjs';
 
 const db = openDb();
@@ -97,6 +97,33 @@ test( 'negative controls: wordsReach refuses a wordless or unread part, one the 
 	assert.equal( reach( { reads: { ...shown, text2: { styles: { 'font-size': '20px' }, textLines: 1 } } } ), false, 'the second label is styled otherwise' );
 	assert.equal( reach( { reads: { ...shown, text2: { styles: { 'font-size': '20px' } } } } ), true, 'a second label element with no words of its own is no text' );
 	assert.equal( reach( { reads: { ...shown, num: { styles: { 'font-size': '14px' }, textLines: 1 }, text2: { missing: true } } } ), true, 'an unread label agrees' );
+} );
+
+// A block whose words are all its own: a button, its root setting reaching the root and the label that both read the words.
+const BTN = '.b__label';
+const btnSettings = { wrap: { slot: '', slots: [ '' ], property: 'text-wrap', state: null, reaches: [ '', BTN ] } };
+const btnT = { root: { id: 'root', slot: '' }, label: { id: 'label', slot: BTN }, extra: { id: 'extra', slot: '.b__note' } };
+const btnShown = { root: { words: 'Become a  customer', textLines: 1, styles: { 'text-wrap': 'wrap' } }, label: { words: 'Become a customer', textLines: 1, styles: { 'text-wrap': 'nowrap' } } };
+const btnReach = ( o = {} ) => wordsReach( { cal: { settings: o.settings ?? btnSettings }, attr: 'wrap', prop: 'text-wrap', target: btnT.label, targets: o.targets ?? [ btnT.root, btnT.label ], readAt: ( id ) => ( o.reads ?? btnShown )[ id ], widths: [ 375, 768 ], leaf: o.leaf ?? true } );
+
+test( 'MUST FAIL: wordsReach: a root setting holds the words of a block whose words are all its own', () => {
+	assert.equal( btnReach(), true );
+} );
+
+test( 'negative controls: wordsReach keeps a root setting off a block holding others\' words, and off one with other words styled otherwise', () => {
+	assert.equal( btnReach( { leaf: false } ), false, 'blocks or another post\'s content inside' );
+	assert.equal( btnReach( { reads: { ...btnShown, root: { ...btnShown.root, words: 'Become a customer Today' } } } ), false, 'the root reads words the label does not' );
+	const extra = { ...btnShown, extra: { words: 'From £5', textLines: 1, styles: { 'text-wrap': 'wrap' } } };
+	assert.equal( btnReach( { targets: Object.values( btnT ), reads: extra, settings: { wrap: { ...btnSettings.wrap, reaches: [ '', BTN, '.b__note' ] } } } ), false, 'other words styled otherwise' );
+} );
+
+test( 'MUST FAIL: wordsAllOwn: a block with no blocks inside and no reference to another post', () => {
+	const own = ( block, node = {} ) => wordsAllOwn( { db, block, node } );
+	assert.equal( own( 'sgs/button' ), true );
+	assert.equal( own( 'sgs/button', { innerBlocks: [ {} ] } ), false, 'blocks inside' );
+	assert.equal( own( 'sgs/modal' ), false, 'a pop-up drawn by reference' );
+	assert.equal( own( 'sgs/nav-bar-menu' ), false, 'a menu and its panels' );
+	assert.equal( own( 'sgs/icon-list' ), false, 'a menu drawn as a list' );
 } );
 
 // textPartHome: a chip whose words sit directly in it (a <button> with the label's text inside) is the tile's label part's look. The

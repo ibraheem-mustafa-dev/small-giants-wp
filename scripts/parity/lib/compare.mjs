@@ -7,6 +7,7 @@ import { TRANSFORM_PARTS, comparePose } from './transform.mjs';
 import { compareParts } from './parts.mjs';
 import { CONTEXT_PROPS } from './collect.mjs';
 import { TEXT_CARRIED } from './ref-trace.mjs';
+import { acceptShrunk } from './text-shrink.mjs';
 
 const PX = /^-?\d+(\.\d+)?px$/;
 // The identity transform in both forms the computed style gives (2D and 3D), whitespace removed.
@@ -442,7 +443,7 @@ export function comparePair( pair, d, l, tol, every = null ) {
 		add( 'hover', 'reached', d.hoverUnreached ? 'unreached' : 'hovered', l.hoverUnreached ? 'unreached' : 'hovered' );
 	}
 	diffs.push( ...compareFocus( d.focus, l.focus, sameValue, tol.px ), ...compareLines( d.lines, l.lines ), ...compareParts( d.parts, l.parts, tol ) );
-	return diffs;
+	return acceptShrunk( diffs, d, l );
 }
 
 // Line counts (GAP-CHECKLIST.md section 25): the number of lines a pair's text wraps to, sampled during a state's action
