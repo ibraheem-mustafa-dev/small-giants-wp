@@ -14,7 +14,7 @@ const text = ( rel ) => fs.readFileSync( path.join( ROUTE, rel ), 'utf8' );
 
 test( 'part-look reads a built-in button\'s hover, adjusts the build for it and names the opener from the draft\'s code', () => {
 	const run = text( 'lib/part-look-run.mjs' );
-	assert.match( run, /states\.length && await readHover\( \{ page, found, parts: hover, rows: states, log \} \)/ );
+	assert.equal( run.match( /states\.length && await readHover\( \{ page, found, parts: hover, rows: states, log \} \)/g ).length, 2, 'the filled page and the emptied page are both hovered' );
 	const look = text( 'part-look.mjs' );
 	assert.match( look, /hover: hoverPartsOf\( blockRowsOf, builtin \), states: stateRows, stacks:/ );
 	assert.match( look, /readSignedInParts\( \{[^}]*hover: hoverPartsOf\( blockRowsOf, builtin \), states: stateRows/, 'the signed-in views are hovered too' );

@@ -5,7 +5,7 @@ import { markersFor, borderPartners, shadowPartners, defOf, types, everyTier } f
 import { modifierOf } from './db.mjs';
 import fs from 'fs';
 import { blockElements, blockWrapperElements } from './resolve.mjs';
-import { MARKER_HEX } from './calibrate-props.mjs';
+import { MARKER_HEX, longhands } from './calibrate-props.mjs';
 import { stateRows } from './state-vocab.mjs';
 import { HOVER_PROPS, FOCUS_PROPS } from '../../parity/lib/collect.mjs';
 // The vocabulary rows that enter a state with no dedicated trigger (the framework DB's `states` rows: an attribute set, a
@@ -41,6 +41,13 @@ const kebab = ( s ) => s.replace( /([a-z0-9])([A-Z])/g, '$1-$2' ).toLowerCase();
 
 // The properties a state's look is recorded for: what the walker compares in a hover or keyboard-focus state.
 export const STATE_LOOK_PROPS = [ ...new Set( [ ...HOVER_PROPS, ...FOCUS_PROPS ] ) ];
+
+// The longhands a site look reads in a state: the list above with every property a block's state setting paints
+// (block_attributes rows with a css_state), so no state look goes unrecorded (a current item's font weight).
+export function stateLookProps( db ) {
+	const rows = db.prepare( "SELECT DISTINCT css_property FROM block_attributes WHERE css_state IS NOT NULL AND css_property IS NOT NULL AND css_property NOT LIKE 'input:%' ORDER BY css_property" ).all();
+	return [ ...new Set( [ ...STATE_LOOK_PROPS, ...rows.flatMap( ( r ) => longhands( r.css_property ) ) ] ) ];
+}
 
 // What a state instance shows in its state, as values: every STATE_LOOK_PROPS value on the setting's slots at each
 // width, except the setting's own properties (own, its marker). A change against the fixture's resting look is not

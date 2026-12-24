@@ -23,7 +23,7 @@ import { openDb, attrsFor, enumSettings, variantInfo, controlsOf } from '../lib/
 import { blockSchema } from '../lib/resolve.mjs';
 import { loadSnapshot } from '../lib/normalise.mjs';
 import { planInstances, instanceCtx, longhands, discoverEffects } from '../lib/calibrate.mjs';
-import { STATE_LOOK_PROPS } from '../lib/calibrate-instances.mjs';
+import { stateLookProps } from '../lib/calibrate-instances.mjs';
 import { defOf } from '../lib/calibrate-markers.mjs';
 import { contentRowsFor, planContentInstances, collectContent } from '../lib/calibrate-content.mjs';
 import { RECORD_FIXTURES, recordRows } from '../lib/setting-record.mjs';
@@ -72,7 +72,7 @@ export function planFor( block, { db, fixtures, snapshot } ) {
 	const enums = enumReadInstances( plan.instances, recordRows( db, block ).rows ).map( ( i ) => ( { ...marked( i ), enumValue: i.marker.enumValue, enumDefault: enumDefaultOf( i.row, schema ) } ) );
 	const needBases = new Set( [ ...forms, ...states, ...enums ].map( ( i ) => i.baseKey ).filter( Boolean ) );
 	const extraBases = plan.instances.filter( ( i ) => i.isBase && needBases.has( i.baseKey ) && ! bases.has( i.baseKey ) );
-	return { discover: [ ...styleSide, ...extraBases ].map( keep ), content: content.instances.map( keep ), forms: forms.map( marked ), states: states.map( marked ), enums, stateLookProps: STATE_LOOK_PROPS, noMarker: [ ...plan.noMarker, ...content.noMarker ] };
+	return { discover: [ ...styleSide, ...extraBases ].map( keep ), content: content.instances.map( keep ), forms: forms.map( marked ), states: states.map( marked ), enums, stateLookProps: stateLookProps( db ), noMarker: [ ...plan.noMarker, ...content.noMarker ] };
 }
 
 // The readings folded into the keys the route reads, exactly as calibration folded them (lib/calibrate-content.mjs::

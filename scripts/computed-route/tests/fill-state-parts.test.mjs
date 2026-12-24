@@ -103,7 +103,7 @@ const openAsHoverRead = ( slot ) => {
 
 test( 'MUST FAIL: an open-panel look written as a hover look reaches a plain item through the part\'s hover setting', () => {
 	const r = openAsHoverRead( LINK( 3 ) );
-	assert.deepEqual( r.writes.map( ( w ) => [ w.attr, w.state ] ), [ [ 'itemBorderColourHover', 'hover' ] ], JSON.stringify( r.unmapped ) );
+	assert.deepEqual( r.writes.filter( ( w ) => 'fill-state-default-off' !== w.how ).map( ( w ) => [ w.attr, w.state ] ), [ [ 'itemBorderColourHover', 'hover' ] ], JSON.stringify( r.unmapped ) );
 } );
 
 // A `css_element` is shared by unrelated parts of one block (`wrapper`, `item`); the framework DB's own table shape, two rows.

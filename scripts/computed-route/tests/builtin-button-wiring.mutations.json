@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/part-look-run.mjs",
-		"find": "states.length && await readHover( { page, found, parts: hover, rows: states, log } );",
-		"replace": "void hover;",
+		"find": "declaredFromCascade( { page, found, spec } );\n\t\t\t\t\tstates.length && await readHover( { page, found, parts: hover, rows: states, log } );",
+		"replace": "declaredFromCascade( { page, found, spec } );",
 		"why": "the part reader never hovers a part"
 	},
 	{

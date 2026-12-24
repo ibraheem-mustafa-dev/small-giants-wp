@@ -49,8 +49,8 @@
 	},
 	{
 		"file": "lib/part-look-run.mjs",
-		"find": "spec.probe && 'press' === spec.probe &&",
-		"replace": "false &&",
+		"find": "spec.probe && 'press' === spec.probe && await readPress( { page, found, log } );\n\t\t\t\t\t'tick' === spec.probe",
+		"replace": "false;\n\t\t\t\t\t'tick' === spec.probe",
 		"why": "the run never presses a chip"
 	},
 	{

@@ -23,6 +23,10 @@
 // where the main pass left the element's resting value of that property open (an unmapped row: a per-width shape the width ladder
 // takes later), the hold is a `default-state` gap row instead, never a lone state colour beside a resting colour that was not written.
 //
+// The states the draft alone decides (the current item of a list, an open panel or item: the `current` and `open` state families) are
+// never held at the resting value. A block default there is always answered (answerStateDefaults): where the draft shows no look of
+// that state the setting is saved empty, so the block prints no rule for it and the element keeps its resting look, hovered too.
+//
 // A block that paints a state layer by default on a part the draft does not draw (a gallery's hover tint over each tile's image) is
 // held off by holdAbsentLayers: the layer's setting is written at its property's initial value.
 
@@ -32,7 +36,7 @@ import { resolveProperty, knownPaths, notPainted, canon, PX_TOL, INHERITED, OWNE
 import { initialOf, paintedProps } from './css-families.mjs';
 import { sameValue } from '../../parity/lib/compare.mjs';
 import { LOOSE } from './resolve.mjs';
-import { settingStates, statesVocabulary, candidates } from './db.mjs';
+import { settingStates, statesVocabulary, candidates, paintsCss } from './db.mjs';
 import { longhands } from './calibrate-props.mjs';
 import { alternateSlots } from './fill-resolve-state.mjs';
 import { READ_WIDTHS } from './fill-read.mjs';
@@ -486,6 +490,82 @@ export function holdAbsentLayers( { node, ref, rec, cal, interaction, reads, tak
 	return out;
 }
 
+// The state families whose block defaults answerStateDefaults answers: looks the draft's own page state decides.
+const DRAFT_STATE_FAMILIES = [ 'current', 'open' ];
+
+// Whether a block's default paints anything: unset, an empty string and an empty object or list print nothing.
+const paintsByDefault = ( v ) => undefined !== v && null !== v && '' !== v && ! ( 'object' === typeof v && ! Object.keys( v ).length );
+
+// Whether a `current` or `open` look only repeats the resting value while the draft changes that property under the pointer (its
+// current-and-hover rule, else its hover rule). Saved, the copy would outrank the hover; left unsaved, the block's default for it
+// is answered by answerStateDefaults.
+function copyHidesHover( { drafts, prop, state, ctx, at } ) {
+	if ( ! DRAFT_STATE_FAMILIES.includes( state ) ) {
+		return false;
+	}
+	const differs = ( d ) => Object.entries( d?.perWidth || {} ).some( ( [ w, v ] ) => undefined !== at[ w ] && ! sameValue( prop, canon( prop, v, ctx.at( w ) ), canon( prop, at[ w ], ctx.at( w ) ), PX_TOL ) );
+	const under = drafts.get( `${ CURRENT_HOVER }||${ prop }` ) ?? drafts.get( `hover||${ prop }` );
+	return ! differs( drafts.get( `${ state }||${ prop }` ) ) && differs( under );
+}
+
+// Whether the draft shows a `state` look of one of `props` that differs from the resting value, on a target of this node (at
+// one of the setting's slots) or on any target of a block inside it (a list's items, an accordion's headers).
+function draftShowsState( { rec, nodes, reads, state, props, slots } ) {
+	const clean = ( slot ) => LOOSE( String( slot ?? '' ).replace( /::?(?:before|after)$/, '' ) );
+	const same1 = ( a, b ) => clean( a ) === clean( b ) || ( '' !== clean( a ) && '' !== clean( b ) && nested( clean( a ), clean( b ) ) );
+	const inside = ( r ) => ( r.children || [] ).flatMap( ( i ) => ( nodes[ i ] ? [ nodes[ i ], ...inside( nodes[ i ] ) ] : [] ) );
+	const targets = [ ...rec.targets.filter( ( t ) => ! slots.length || slots.some( ( s ) => same1( s, t.slot ) ) ), ...inside( rec ).flatMap( ( r ) => r.targets ) ];
+	return targets.some( ( t ) => {
+		const ctx = stateContext( reads, t.id );
+		return [ ...stateDrafts( reads, t.id ).values() ].some( ( d ) => {
+			if ( d.state !== state || ! props.includes( d.prop ) ) {
+				return false;
+			}
+			const rest = restValue( reads, t.id, d.prop );
+			return Object.entries( d.perWidth ).some( ( [ w, v ] ) => undefined === rest[ w ] || ! sameValue( d.prop, canon( d.prop, v, ctx.at( w ) ), canon( d.prop, rest[ w ], ctx.at( w ) ), PX_TOL ) );
+		} );
+	} );
+}
+
+// Every block default of a state no hold answers (any state outside `interaction`) ends here, whether or not the draft shows that
+// state. For a `current` or `open` setting the draft shows no look for, the setting is saved empty: the block then prints no rule
+// for the state, so the element keeps its resting look and its hover (a saved copy of the resting look would outrank the hover).
+// Left as they are: a setting already written; a setting that is the only paint of its element (no resting setting of the same
+// property there: the resting writer's); a look the draft does show (written, or its own gap row). A default that cannot be
+// saved empty (a number) and a default of any other state (disabled, a page or progress state) is a `kept` row.
+// Returns { writes, held }.
+export function answerStateDefaults( { node, ref, rec, nodes, cal, db, reads, taken = new Map() } ) {
+	const out = { writes: [], held: [] };
+	const schema = blockSchema( rec.name ) || {};
+	const interaction = interactionStates( db );
+	const family = new Map( statesVocabulary( db ).rows.map( ( r ) => [ r.state, r.family ] ) );
+	const read = rec.targets.some( ( t ) => READ_WIDTHS.some( ( w ) => Object.keys( reads.widths?.[ w ]?.[ t.id ]?.styles || {} ).length ) );
+	const rows = db.prepare( 'SELECT DISTINCT attr_name, attr_type, css_state, css_property, css_element FROM block_attributes WHERE block_slug = ? AND css_state IS NOT NULL ORDER BY attr_name, css_element' ).all( rec.name );
+	const atRest = db.prepare( "SELECT 1 FROM block_attributes WHERE block_slug = ? AND css_state IS NULL AND css_property = ? AND IFNULL(css_element, '') = IFNULL(?, '')" );
+	const done = new Set();
+	for ( const row of rows ) {
+		const { attr_name: attr, attr_type: type, css_state: state, css_property: property } = row;
+		const dflt = schema[ attr ]?.default;
+		if ( done.has( attr ) || ! paintsCss( row ) || interaction.has( state ) || ! paintsByDefault( dflt ) || undefined !== node.attributes?.[ attr ] || taken.has( attr ) ) {
+			continue;
+		}
+		done.add( attr );
+		const setting = cal?.settings?.[ attr ];
+		const slots = ( setting?.slots || [ setting?.slot ] ).filter( ( p ) => 'string' === typeof p );
+		const kept = ( why ) => out.held.push( { node: ref, slot: slots[ 0 ] ?? '', prop: property, state, reason: `kept: ${ rec.name } paints ${ attr } (${ JSON.stringify( dflt ) }) by default ${ why }` } );
+		if ( ! DRAFT_STATE_FAMILIES.includes( family.get( state ) ) ) {
+			kept( `on ${ state }, a state no draft look decides` );
+		} else if ( 'string' !== type ) {
+			kept( `and a ${ type } setting cannot be saved empty` );
+		} else if ( read && atRest.get( rec.name, property, row.css_element ) && ! draftShowsState( { rec, nodes, reads, state, props: longhands( property ), slots } ) ) {
+			taken.set( attr, '' );
+			const { before, after } = setAttr( node, { attr, value: '', merge: 'replace' } );
+			out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: slots[ 0 ] ?? '', prop: property, state, attr, before, after, widths: [], how: 'fill-state-default-off', hold: `${ rec.name } paints ${ attr } (${ JSON.stringify( dflt ) }) on ${ state } by default and the draft shows no ${ state } look of its own there: saved empty, so the block prints no ${ state } rule` } );
+		}
+	}
+	return out;
+}
+
 // Writes every state look of every node into the tree in place. opts: { tree, nodes (skeletonNodes), reads, calFor,
 // db, snapshot, rawSnapshot (the client's theme-snapshot.json as read, for its motion tokens) }. Returns { writes, unmapped, held, patch, patchEntries }: held lists the looks another setting already
 // gives (focus as hover); focusSettled lists the refs whose focus-shares-hover rows were settled here and focusPainted maps each ref to the focus looks painted as hover; patch is the theme-snapshot.json patch (settings.custom.focus, settings.custom.buttonPresets,
@@ -572,6 +652,10 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 				if ( CURRENT_HOVER === state && ! pseudo ) {
 					continue;
 				}
+				if ( ! pseudo && copyHidesHover( { drafts, prop, state, ctx: stateContext( reads, target.id ), at: restValue( reads, target.id, prop ) } ) ) {
+					out.ledger.push( { node: ref, block: rec.name, slot: target.slot, property: prop, state, value: JSON.stringify( perWidth ), kind: 'judged-equal', reason: `current-copy: the draft's ${ state } ${ prop } repeats its resting one and its hovered look differs, so a saved copy would hide the hover` } );
+					continue;
+				}
 				// A pseudo-element look goes to that layer's calibrated path, as the resting writer sends it
 				// (lib/fill-resolve.mjs), and never to a theme token: the site ring and press tokens paint the element.
 				const slot = `${ target.slot }${ pseudo }`;
@@ -638,10 +722,7 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 				}
 			}
 			if ( ! hidden ) {
-				// A target whose draft marks a current item (a `current` look read on it) also holds the block's own current look, which the
-				// draft's current item does not show (`itemBorderColourCurrent` paints the accent border the draft's current row lacks).
-				const marksCurrent = [ ...drafts.values() ].some( ( d ) => 'current' === d.state && ! d.pseudo );
-				const hold = holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSnapshot, reads, drafts, held, interaction: marksCurrent ? new Set( [ ...interaction, 'current' ] ) : interaction, taken, open } );
+				const hold = holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSnapshot, reads, drafts, held, interaction, taken, open } );
 				out.writes.push( ...hold.writes );
 				out.unmapped.push( ...hold.unmapped );
 				out.held.push( ...hold.held );
@@ -661,11 +742,13 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 		}
 		// The current item the draft keeps in its look while hovered, where the block's hover look would paint over it: judged once every
 		// target of the node has written its settings (lib/fill-current-hover.mjs), whichever target's look wrote the current setting.
+		// Answered first, so the hovered current item is judged knowing which current settings are saved empty.
+		const defaults = answerStateDefaults( { node, ref, rec, nodes, cal, db, reads, taken } );
 		for ( const target of rec.targets ) {
 			if ( ! knownPaths( cal ).map( LOOSE ).includes( LOOSE( target.slot ) ) || ( SURFACE_BLOCKS.includes( rec.name ) && hiddenAtRest( reads, target.id ) ) ) {
 				continue;
 			}
-			const hovered = currentHoverRows( { ref, rec, target, cal, drafts: stateDrafts( reads, target.id ), rest: restingOf( reads, target.id ), taken, gap: stateGap( CURRENT_HOVER, held ) ?? '' } );
+			const hovered = currentHoverRows( { ref, rec, target, cal, db, drafts: stateDrafts( reads, target.id ), rest: restingOf( reads, target.id ), taken, gap: stateGap( CURRENT_HOVER, held ) ?? '' } );
 			out.unmapped.push( ...hovered.unmapped );
 			out.held.push( ...hovered.held );
 		}
@@ -678,6 +761,8 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 			}
 		}
 		out.writes.push( ...holdAbsentLayers( { node, ref, rec, cal, interaction, reads, taken } ).writes );
+		out.writes.push( ...defaults.writes );
+		out.held.push( ...defaults.held );
 	}
 	// A look no setting of the element holds, which an enclosing block paints on every such child (lib/fill-state-host.mjs::hostStateLooks).
 	const hosted = hostStateLooks( { unmapped: out.unmapped, nodes, flat, calFor, db, snapshot, states: interaction, holdsState: ( block ) => settingStates( db, block ), restOf: ( rec, row ) => restValue( reads, rec.targets.find( ( t ) => '' === t.slot )?.id, row.property ) } );

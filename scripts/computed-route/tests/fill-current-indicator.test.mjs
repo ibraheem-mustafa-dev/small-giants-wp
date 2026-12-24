@@ -88,7 +88,8 @@ const nothingWritten = ( r ) => {
 	assert.equal( r.writes.filter( ( w ) => 'fill-current-indicator' === w.how ).length, 0, 'no border setting is written' );
 	assert.equal( r.attrs.itemBorderWidth, undefined );
 	assert.equal( r.attrs.itemBorderColour, undefined );
-	assert.equal( r.attrs.itemBorderColourCurrent, undefined );
+	// A block whose current border has a default saves it empty (lib/fill-state.mjs::answerStateDefaults); no colour is written.
+	assert.ok( ! r.attrs.itemBorderColourCurrent, 'no current border colour' );
 	assert.equal( r.attrs.itemBorderScope, undefined );
 };
 

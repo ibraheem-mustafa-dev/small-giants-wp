@@ -1,0 +1,15 @@
+[
+	{"file": "lib/fill-state.mjs", "find": "const defaults = answerStateDefaults( { node, ref, rec, nodes, cal, db, reads, taken } );", "replace": "const defaults = { writes: [], held: [] };", "why": "the block's own current and open defaults would be left on the clone"},
+	{"file": "lib/fill-state.mjs", "find": "attr, value: '', merge: 'replace'", "replace": "attr, value: dflt, merge: 'replace'", "why": "the default itself would be saved, not an empty value"},
+	{"file": "lib/fill-state.mjs", "find": "atRest.get( rec.name, property, row.css_element ) && ! draftShowsState", "replace": "! draftShowsState", "why": "a default that is the only paint of its element would be emptied"},
+	{"file": "lib/fill-state.mjs", "find": "! draftShowsState( { rec, nodes, reads, state, props: longhands( property ), slots } )", "replace": "true", "why": "a look the draft does show would be emptied where no setting took it"},
+	{"file": "lib/fill-state.mjs", "find": "...inside( rec ).flatMap( ( r ) => r.targets ) ];", "replace": "];", "why": "an accordion's open look, read on its item blocks, would be missed"},
+	{"file": "lib/fill-state.mjs", "find": "} else if ( 'string' !== type ) {", "replace": "} else if ( false ) {", "why": "a number setting would be saved as an empty string"},
+	{"file": "lib/fill-state.mjs", "find": "interaction.has( state ) || ! paintsByDefault", "replace": "! paintsByDefault", "why": "a hover default would be emptied; hover defaults are held at the resting look"},
+	{"file": "lib/fill-state.mjs", "find": "undefined !== node.attributes?.[ attr ] || taken.has( attr ) ) {", "replace": "false ) {", "why": "a value already saved would be overwritten with an empty one"},
+	{"file": "lib/fill-state.mjs", "find": "} else if ( read && atRest", "replace": "} else if ( atRest", "why": "a node the draft read never reached would have its defaults emptied on no evidence"},
+	{"file": "lib/fill-state.mjs", "find": "if ( ! pseudo && copyHidesHover(", "replace": "if ( false && copyHidesHover(", "why": "a current look that repeats the resting one would be saved and hide the hover"},
+	{"file": "lib/fill-state.mjs", "find": "&& differs( under );", "replace": ";", "why": "a repeat would be dropped even where the draft changes nothing under the pointer"},
+	{"file": "lib/fill-state.mjs", "find": "drafts.get( `${ CURRENT_HOVER }||${ prop }` ) ?? drafts.get", "replace": "drafts.get", "why": "the draft keeping the current look on the hovered current item would be ignored"},
+	{"file": "lib/calibrate-instances.mjs", "find": "css_state IS NOT NULL", "replace": "css_state = 'hover' AND 0", "why": "the current weight would be recorded by no state look"}
+]
