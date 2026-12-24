@@ -1,7 +1,8 @@
 // The code that reads a draft into facts.json or intake.json, as one hash: the record's `sources.reader`, written by intake and
 // compared at the start of a clone run (lib/run-versions.mjs). It covers the declarations reached from the reading functions
 // (lib/fill-read-reach.mjs::readerCode), the versions of the packages they import and the route's data files their modules
-// name, so an edit to code no reading function uses leaves a record current. Not followed: the skeleton proposer (a run
+// name, so an edit to code no reading function uses leaves a record current. A data file most of which only the proposer uses
+// counts by the entries the reading uses (`parts`; tests/record-reader-parts.test.mjs refuses a use not listed). Not followed: the skeleton proposer (a run
 // proposes the rows again) and the page map proposal (compared by content, lib/page-map-fresh.mjs).
 import fs from 'fs';
 import path from 'path';
@@ -31,11 +32,24 @@ export const RECORD_READERS = Object.freeze( {
 			[ 'lib/skeleton-context.mjs', [ 'assertSkeletonPaints', 'calKeysFor' ] ],
 			[ 'lib/intake-pagemap.mjs', [ 'proposePageMap' ] ],
 		],
+		parts: { 'skeleton-decisions.json': [ 'structural.handoffOpenItems', 'rules.revealReach' ] },
 	},
 } );
 
 const NAMED_JSON = /['"`/]([\w-]+\.json)['"`]/g;
 const known = new Map();
+
+// The entries of a data file at the dotted `paths`, as [ path, value ] pairs. A renamed entry would drop out of the hash without a word.
+function entriesOf( file, paths ) {
+	const data = JSON.parse( fs.readFileSync( file, 'utf8' ) );
+	return paths.map( ( p ) => {
+		const value = p.split( '.' ).reduce( ( at, k ) => at?.[ k ], data );
+		if ( undefined === value ) {
+			throw new Error( `lib/record-reader.mjs names ${ path.basename( file ) } ${ p }, which is not there` );
+		}
+		return [ p, value ];
+	} );
+}
 
 // The hash of the code behind record `name` in the route folder `route`. Worked out once per process.
 export function recordReader( name, { route = ROUTE, readers = RECORD_READERS } = {} ) {
@@ -43,7 +57,7 @@ export function recordReader( name, { route = ROUTE, readers = RECORD_READERS } 
 	if ( readers === RECORD_READERS && known.has( at ) ) {
 		return known.get( at );
 	}
-	const { roots, stops } = readers[ name ];
+	const { roots, stops, parts = {} } = readers[ name ];
 	const code = readerCode( roots, { route, stops } );
 	const repo = path.resolve( route, '..', '..' );
 	// A renamed reading function would drop out of the hash without a word.
@@ -60,7 +74,10 @@ export function recordReader( name, { route = ROUTE, readers = RECORD_READERS } 
 			fs.existsSync( path.join( route, 'data', m[ 1 ] ) ) && data.add( m[ 1 ] );
 		}
 	}
-	const texts = [ ...data ].sort().map( ( f ) => [ f, fs.readFileSync( path.join( route, 'data', f ), 'utf8' ).replace( /\r\n/g, '\n' ) ] );
+	const texts = [ ...data ].sort().map( ( f ) => {
+		const file = path.join( route, 'data', f );
+		return [ f, parts[ f ] ? entriesOf( file, parts[ f ] ) : fs.readFileSync( file, 'utf8' ).replace( /\r\n/g, '\n' ) ];
+	} );
 	const hash = crypto.createHash( 'sha256' ).update( JSON.stringify( [ code.hash, texts ] ) ).digest( 'hex' );
 	readers === RECORD_READERS && known.set( at, hash );
 	return hash;
