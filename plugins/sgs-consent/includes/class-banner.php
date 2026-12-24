@@ -20,9 +20,14 @@ class Banner {
 	const STORAGE_KEY  = 'sgs_consent_v1';
 	const CHOICE_DAYS  = 182;
 	const HANDLE       = 'sgs-consent';
+
+	/**
+	 * The cookies each category's trackers set, deleted when it is refused. A name ending in * covers every cookie that
+	 * starts with it.
+	 */
 	const COOKIE_NAMES = array(
-		'statistics' => array( '_ga', '_gid', '_gat', '_clck', '_clsk', '_hj' ),
-		'marketing'  => array( '_gcl', '_gac', '_fbp', '_fbc', '_ttp', 'li_fat_id' ),
+		'statistics' => array( '_ga', '_ga_*', '_gid', '_gat*', '_clck', '_clsk', '_hj*' ),
+		'marketing'  => array( '_gcl*', '_gac*', '_fbp', '_fbc', '_ttp', 'li_fat_id' ),
 	);
 
 	/**
@@ -152,7 +157,7 @@ class Banner {
 		$cookies = (array) apply_filters( 'sgs_consent_cookie_names', self::COOKIE_NAMES );
 		$order   = self::order_category();
 
-		$cookies[ $order ] = array_merge( (array) ( $cookies[ $order ] ?? array() ), array( 'sbjs_' ) );
+		$cookies[ $order ] = array_merge( (array) ( $cookies[ $order ] ?? array() ), array( 'sbjs_*' ) );
 		return array(
 			'key'     => self::STORAGE_KEY,
 			'days'    => self::CHOICE_DAYS,

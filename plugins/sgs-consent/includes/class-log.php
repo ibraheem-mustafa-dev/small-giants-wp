@@ -23,7 +23,7 @@ class Log {
 	const WORDINGS_OPTION = 'sgs_consent_wordings';
 	const CRON            = 'sgs_consent_purge_log';
 	const KEEP_MONTHS     = 12;
-	const PER_ADDRESS     = 60;
+	const PER_NETWORK     = 250;
 	const PER_DAY         = 5000;
 
 	/**
@@ -219,25 +219,28 @@ class Log {
 	}
 
 	/**
-	 * Whether the whole site (in a day) or one address (in ten minutes) has sent more than real visitors would. The day
-	 * is checked first, so once it is full nothing more is stored. The address is only ever held as a salted hash that
-	 * expires.
+	 * Whether the whole site, or one visitor's network, has sent more in a day than real visitors would. A refused post
+	 * counts towards neither limit, so one sender cannot use up the day for everyone else. The network (an address
+	 * without its last part) is only ever held as a salted hash that expires within a day.
 	 *
 	 * @return bool
 	 */
 	private static function is_flooded(): bool {
 		$address = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-		$window  = 10 * MINUTE_IN_SECONDS;
+		$today   = gmdate( 'Ymd' );
 		$limits  = array(
-			array( 'sgs_consent_d_' . gmdate( 'Ymd' ), self::PER_DAY, DAY_IN_SECONDS ),
-			array( 'sgs_consent_a_' . substr( wp_hash( $address . floor( time() / $window ) ), 0, 20 ), self::PER_ADDRESS, $window ),
+			'sgs_consent_d_' . $today => self::PER_DAY,
+			'sgs_consent_a_' . substr( wp_hash( wp_privacy_anonymize_ip( $address ) . $today ), 0, 20 ) => self::PER_NETWORK,
 		);
-		foreach ( $limits as list( $key, $most, $seconds ) ) {
-			$count = (int) get_transient( $key );
-			if ( $count >= $most ) {
+		$counts  = array();
+		foreach ( $limits as $key => $most ) {
+			$counts[ $key ] = (int) get_transient( $key );
+			if ( $counts[ $key ] >= $most ) {
 				return true;
 			}
-			set_transient( $key, $count + 1, $seconds );
+		}
+		foreach ( $counts as $key => $count ) {
+			set_transient( $key, $count + 1, DAY_IN_SECONDS );
 		}
 		return false;
 	}

@@ -3,7 +3,7 @@
  * Plugin Name: SGS Cookie Consent
  * Plugin URI: https://smallgiantsstudio.co.uk
  * Description: A cookie banner that keeps analytics and marketing off until a visitor accepts, loads the site's Google tag afterwards, and tells other plugins the visitor's choice.
- * Version: 1.1.1
+ * Version: 1.1.2
  * Author: Small Giants Studio
  * Author URI: https://smallgiantsstudio.co.uk
  * Text Domain: sgs-consent
@@ -20,7 +20,7 @@ namespace SGS\Consent;
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SGS_CONSENT_VERSION', '1.1.1' );
+define( 'SGS_CONSENT_VERSION', '1.1.2' );
 define( 'SGS_CONSENT_FILE', __FILE__ );
 define( 'SGS_CONSENT_PATH', plugin_dir_path( __FILE__ ) );
 define( 'SGS_CONSENT_URL', plugin_dir_url( __FILE__ ) );

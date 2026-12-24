@@ -134,6 +134,9 @@ class Admin {
 			if ( '' === Settings::privacy_url() ) {
 				$warnings[] = __( 'The banner has no privacy policy link: publish the page chosen under Settings, Privacy, or enter an address below.', 'sgs-consent' );
 			}
+			if ( 0 === strpos( $settings['tag_id'], 'G-' ) && ! in_array( 'statistics', Settings::categories(), true ) ) {
+				$warnings[] = __( 'The Google tag is not loading: an Analytics number (G-…) needs Analytics ticked.', 'sgs-consent' );
+			}
 		} elseif ( '' !== $settings['tag_id'] ) {
 			$warnings[] = __( 'The Google tag is not loading, because neither Analytics nor Marketing is ticked.', 'sgs-consent' );
 		}

@@ -110,8 +110,9 @@ if [ $HAD = yes ]; then
   if [ -e {old} ]; then mv {old} {stage}/older; fi
   mv {stage}/previous {old}
 fi
-if {wp} plugin is-active litespeed-cache; then {wp} litespeed-purge all; fi
-{wp} cache flush
+echo 'LIVE: the new copy'
+if {wp} plugin is-active litespeed-cache; then {wp} litespeed-purge all || echo 'WARNING: the page cache was not purged, so visitors may see old pages: purge it by hand'; fi
+{wp} cache flush || echo 'WARNING: the object cache was not flushed: run wp cache flush by hand'
 """
 
 
@@ -148,7 +149,7 @@ def main() -> int:
     finally:
         local.unlink(missing_ok=True)
     if rc != 0:
-        _bd.err(f"failed (exit {rc}); the copy that was live before is still live (the lines above say why)")
+        _bd.err(f"failed (exit {rc}). If the lines above say 'LIVE: the new copy', the new copy is live; if not, the one before still is")
         return rc
     _bd.log("Done.")
     return 0

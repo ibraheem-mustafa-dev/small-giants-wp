@@ -95,7 +95,12 @@
 		const host = window.location.hostname.split( '.' );
 		document.cookie.split( ';' ).forEach( ( cookie ) => {
 			const name = cookie.split( '=' )[ 0 ].trim();
-			if ( ! names.some( ( prefix ) => name.indexOf( prefix ) === 0 ) ) {
+			const listed = names.some( ( entry ) =>
+				entry.slice( -1 ) === '*'
+					? name.indexOf( entry.slice( 0, -1 ) ) === 0
+					: name === entry
+			);
+			if ( ! listed ) {
 				return;
 			}
 			const gone = name + '=; Max-Age=0; path=/';
@@ -286,7 +291,25 @@
 			)
 		) {
 			window.location.reload();
-		} else if ( choice && ! banner.hidden ) {
+			return;
+		}
+		if ( ! choice ) {
+			return;
+		}
+		if (
+			CATEGORIES.some(
+				( category ) => choice[ category ] && ! running[ category ]
+			)
+		) {
+			window.gtag( 'consent', 'update', config.google( choice ) );
+			tellPlugins( choice );
+			// The tabs share cookies, so the shared consent system sees no change here: this has listeners read it again.
+			document.dispatchEvent(
+				new CustomEvent( 'wp_consent_type_defined' )
+			);
+			run( choice );
+		}
+		if ( ! banner.hidden ) {
 			close();
 		}
 	}

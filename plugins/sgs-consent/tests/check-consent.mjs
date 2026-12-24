@@ -194,13 +194,20 @@ const cases = {
 		} ),
 
 	'two tabs': async () =>
-		visit( {}, async ( { page, context, go, press, state } ) => {
+		visit( {}, async ( { page, context, seen, go, press, state } ) => {
 			await go();
 			const other = await context.newPage();
 			await other.goto( site + '/', { waitUntil: 'load' } );
 			await other.waitForTimeout( 700 );
 			await press( 'accept' );
 			check( 'answering in one tab closes the banner in the other', ! ( await other.locator( '#sgs-consent' ).isVisible() ) );
+			const there = await other.evaluate( () => ( {
+				google: ( window.dataLayer || [] ).filter( ( entry ) => entry[ 0 ] === 'consent' ).map( ( entry ) => entry[ 1 ] ),
+				attribution: window.wc_order_attribution ? !! window.wc_order_attribution.params.allowTracking : null,
+			} ) );
+			const now = await state();
+			const loads = seen.trackers.filter( ( url ) => now.tag && url.includes( now.tag ) ).length;
+			check( 'and switches on there what was accepted', there.google.includes( 'update' ) && ( there.attribution === null || there.attribution === now.stored[ now.order ] ) && ( ! now.tag || loads === 2 ), JSON.stringify( { ...there, loads } ) );
 			await other.reload( { waitUntil: 'load' } );
 			await other.waitForTimeout( 700 );
 			await page.locator( 'a[href$="#cookie-settings"]' ).last().click();
@@ -213,15 +220,21 @@ const cases = {
 		} ),
 
 	'marketing only': async () =>
-		visit( {}, async ( { page, seen, go, state, press } ) => {
+		visit( {}, async ( { page, seen, go, state, press, cookies } ) => {
 			await go();
 			const { ask, tag } = await state();
-			if ( ask.length < 2 || ! tag ) {
+			if ( ask.length < 2 ) {
 				return;
 			}
+			await page.evaluate( () => [ '_ga', '_ga_TEST', '_gac_TEST' ].forEach( ( name ) => ( document.cookie = name + '=1;path=/' ) ) );
 			await press( 'choose' );
 			await page.check( '#sgs-consent-choices input[value="marketing"]' );
 			await press( 'save' );
+			const left = await cookies();
+			check( 'refusing Analytics deletes its cookies and keeps the accepted advert ones', left.includes( '_gac_TEST' ) && ! left.includes( '_ga_TEST' ), left );
+			if ( ! tag ) {
+				return;
+			}
 			const loads = seen.trackers.some( ( url ) => url.includes( tag ) );
 			check( 'an Analytics tag stays off without the Analytics yes; a Tag Manager one loads', loads === tag.startsWith( 'GTM-' ), seen.trackers );
 		} ),
