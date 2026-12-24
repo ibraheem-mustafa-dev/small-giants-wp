@@ -45,6 +45,25 @@ test( 'MUST FAIL: a machine short of RAM or of commit gives no page, and the ite
 	}
 } );
 
+test( 'MUST FAIL: another walker that takes its waiting note away while the folder is read waits for nothing, and stops no walk', async ( t ) => {
+	const dir = folder();
+	const note = path.join( dir, `want-${ process.ppid }` );
+	fs.writeFileSync( note, '900' );
+	const pool = pagePool( { dir, pages: 2, memory: roomy } );
+	assert.equal( await pool.tryPage( 'a', 5 ), null, 'while its note stands, the walker with more work goes first' );
+	const read = fs.readFileSync;
+	t.mock.method( fs, 'readFileSync', ( file, ...rest ) => {
+		file === note && fs.rmSync( note );
+		return read( file, ...rest );
+	} );
+	const release = await pool.tryPage( 'a', 5 );
+	assert.ok( release );
+	release();
+	pool.done( 'a' );
+	t.mock.restoreAll();
+	fs.rmSync( dir, { recursive: true, force: true } );
+} );
+
 test( 'MUST FAIL: a page just granted still counts against what is free, until it has had time to take its memory', async () => {
 	const dir = folder();
 	const tight = async () => ( { ram: SPARE_MB.ram + PAGE_MB + 10, commit: 32000 } );

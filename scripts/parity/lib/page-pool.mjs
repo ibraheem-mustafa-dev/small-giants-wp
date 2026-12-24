@@ -50,6 +50,19 @@ const held = ( dir, kind ) => ( fs.existsSync( dir ) ? fs.readdirSync( dir ) : [
 	return false;
 } );
 
+// The work another walker states it has waiting; 0 when it took its note away after the folder was listed (Windows also answers EPERM or EBUSY for
+// a file being deleted), because it then waits for nothing.
+const waitingWork = ( file ) => {
+	try {
+		return Number( fs.readFileSync( file, 'utf8' ) || 0 );
+	} catch ( error ) {
+		if ( [ 'ENOENT', 'EPERM', 'EBUSY' ].includes( error.code ) ) {
+			return 0;
+		}
+		throw error;
+	}
+};
+
 export function pagePool( { dir = HELD, pid = process.pid, env = process.env, pages = Number( env.SGS_WALK_PAGES ?? EXTRA_PAGES ), memory = memoryFree } = {} ) {
 	fs.mkdirSync( dir, { recursive: true } );
 	let n = 0;
@@ -76,7 +89,7 @@ export function pagePool( { dir = HELD, pid = process.pid, env = process.env, pa
 		state();
 		const free = await memory();
 		const most = Math.max( ...waiting.values() );
-		const longer = held( dir, 'want' ).some( ( [ name, other ] ) => other !== pid && Number( fs.readFileSync( path.join( dir, name ), 'utf8' ) || 0 ) > most );
+		const longer = held( dir, 'want' ).some( ( [ name, other ] ) => other !== pid && waitingWork( path.join( dir, name ) ) > most );
 		const need = ( filling() + 1 ) * PAGE_MB;
 		if ( longer || held( dir, 'page' ).length >= pages || free.ram - need < SPARE_MB.ram || free.commit - need < SPARE_MB.commit ) {
 			return null;
