@@ -2788,6 +2788,150 @@
       ],
       "state": "open",
       "why": "Not a placement of this setting: the hover bridge rule prints and paints with the arrow on and off (measured in Chromium)."
+    },
+    {
+      "setting": "featuredBgHover",
+      "part": "sgs-nav-bar-menu__box",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": "focus",
+      "why": "Bean 2026-12-24 (Spec 36): a menu item changes state at one speed, printed for every layer it paints by sgs_nav_item_speed_css (itemMotionDuration, itemMotionEasing); a featured item's hover look no longer carries a transition of its own, so this setting paints only its look."
+    },
+    {
+      "setting": "featuredBgHover",
+      "part": "sgs-nav-bar-menu__box",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": "hover",
+      "why": "Bean 2026-12-24 (Spec 36): a menu item changes state at one speed, printed for every layer it paints by sgs_nav_item_speed_css (itemMotionDuration, itemMotionEasing); a featured item's hover look no longer carries a transition of its own, so this setting paints only its look."
+    },
+    {
+      "setting": "featuredBgHover",
+      "part": "sgs-pressed",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": null,
+      "why": "Bean 2026-12-24 (Spec 36): a menu item changes state at one speed, printed for every layer it paints by sgs_nav_item_speed_css (itemMotionDuration, itemMotionEasing); a featured item's hover look no longer carries a transition of its own, so this setting paints only its look."
+    },
+    {
+      "setting": "featuredBgHoverGradient",
+      "part": "sgs-nav-bar-menu__box",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": "focus",
+      "why": "Bean 2026-12-24 (Spec 36): a menu item changes state at one speed, printed for every layer it paints by sgs_nav_item_speed_css (itemMotionDuration, itemMotionEasing); a featured item's hover look no longer carries a transition of its own, so this setting paints only its look."
+    },
+    {
+      "setting": "featuredBgHoverGradient",
+      "part": "sgs-nav-bar-menu__box",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": "hover",
+      "why": "Bean 2026-12-24 (Spec 36): a menu item changes state at one speed, printed for every layer it paints by sgs_nav_item_speed_css (itemMotionDuration, itemMotionEasing); a featured item's hover look no longer carries a transition of its own, so this setting paints only its look."
+    },
+    {
+      "setting": "featuredBgHoverGradient",
+      "part": "sgs-pressed",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": null,
+      "why": "Bean 2026-12-24 (Spec 36): a menu item changes state at one speed, printed for every layer it paints by sgs_nav_item_speed_css (itemMotionDuration, itemMotionEasing); a featured item's hover look no longer carries a transition of its own, so this setting paints only its look."
+    },
+    {
+      "setting": "featuredColourHover",
+      "part": "sgs-nav-bar-menu__box",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": "focus",
+      "why": "Bean 2026-12-24 (Spec 36): a menu item changes state at one speed, printed for every layer it paints by sgs_nav_item_speed_css (itemMotionDuration, itemMotionEasing); a featured item's hover look no longer carries a transition of its own, so this setting paints only its look."
+    },
+    {
+      "setting": "featuredColourHover",
+      "part": "sgs-nav-bar-menu__box",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": "hover",
+      "why": "Bean 2026-12-24 (Spec 36): a menu item changes state at one speed, printed for every layer it paints by sgs_nav_item_speed_css (itemMotionDuration, itemMotionEasing); a featured item's hover look no longer carries a transition of its own, so this setting paints only its look."
+    },
+    {
+      "setting": "featuredColourHover",
+      "part": "sgs-pressed",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": null,
+      "why": "Bean 2026-12-24 (Spec 36): a menu item changes state at one speed, printed for every layer it paints by sgs_nav_item_speed_css (itemMotionDuration, itemMotionEasing); a featured item's hover look no longer carries a transition of its own, so this setting paints only its look."
+    },
+    {
+      "setting": "featuredRadiusHover",
+      "part": "sgs-nav-bar-menu__box",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": "focus",
+      "why": "Bean 2026-12-24 (Spec 36): a menu item changes state at one speed, printed for every layer it paints by sgs_nav_item_speed_css (itemMotionDuration, itemMotionEasing); a featured item's hover look no longer carries a transition of its own, so this setting paints only its look."
+    },
+    {
+      "setting": "featuredRadiusHover",
+      "part": "sgs-nav-bar-menu__box",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": "hover",
+      "why": "Bean 2026-12-24 (Spec 36): a menu item changes state at one speed, printed for every layer it paints by sgs_nav_item_speed_css (itemMotionDuration, itemMotionEasing); a featured item's hover look no longer carries a transition of its own, so this setting paints only its look."
+    },
+    {
+      "setting": "featuredRadiusHover",
+      "part": "sgs-pressed",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": null,
+      "why": "Bean 2026-12-24 (Spec 36): a menu item changes state at one speed, printed for every layer it paints by sgs_nav_item_speed_css (itemMotionDuration, itemMotionEasing); a featured item's hover look no longer carries a transition of its own, so this setting paints only its look."
     }
   ],
   "sgs/nav-drawer-menu": [
@@ -4875,6 +5019,159 @@
       ],
       "state": null,
       "why": "de678e9f4 (one box per menu item): padding, fill, border, underline, sweep band and state colours moved from the link and the arrow toggle to `__box` / `__box::before`, where the new record places the setting; the words and the arrow take the box's colour (measured in Chromium at rest, hover, current, open and keyboard focus)."
+    },
+    {
+      "setting": "featuredBgHover",
+      "part": "sgs-nav-drawer-menu__box",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": "focus",
+      "why": "Bean 2026-12-24 (Spec 36): a menu item changes state at one speed, printed for every layer it paints by sgs_nav_item_speed_css (itemMotionDuration, itemMotionEasing); a featured item's hover look no longer carries a transition of its own, so this setting paints only its look."
+    },
+    {
+      "setting": "featuredBgHover",
+      "part": "sgs-nav-drawer-menu__box",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": "hover",
+      "why": "Bean 2026-12-24 (Spec 36): a menu item changes state at one speed, printed for every layer it paints by sgs_nav_item_speed_css (itemMotionDuration, itemMotionEasing); a featured item's hover look no longer carries a transition of its own, so this setting paints only its look."
+    },
+    {
+      "setting": "featuredBgHover",
+      "part": "sgs-pressed",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": null,
+      "why": "Bean 2026-12-24 (Spec 36): a menu item changes state at one speed, printed for every layer it paints by sgs_nav_item_speed_css (itemMotionDuration, itemMotionEasing); a featured item's hover look no longer carries a transition of its own, so this setting paints only its look."
+    },
+    {
+      "setting": "featuredBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__box",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": "focus",
+      "why": "Bean 2026-12-24 (Spec 36): a menu item changes state at one speed, printed for every layer it paints by sgs_nav_item_speed_css (itemMotionDuration, itemMotionEasing); a featured item's hover look no longer carries a transition of its own, so this setting paints only its look."
+    },
+    {
+      "setting": "featuredBgHoverGradient",
+      "part": "sgs-nav-drawer-menu__box",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": "hover",
+      "why": "Bean 2026-12-24 (Spec 36): a menu item changes state at one speed, printed for every layer it paints by sgs_nav_item_speed_css (itemMotionDuration, itemMotionEasing); a featured item's hover look no longer carries a transition of its own, so this setting paints only its look."
+    },
+    {
+      "setting": "featuredBgHoverGradient",
+      "part": "sgs-pressed",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": null,
+      "why": "Bean 2026-12-24 (Spec 36): a menu item changes state at one speed, printed for every layer it paints by sgs_nav_item_speed_css (itemMotionDuration, itemMotionEasing); a featured item's hover look no longer carries a transition of its own, so this setting paints only its look."
+    },
+    {
+      "setting": "featuredColourHover",
+      "part": "sgs-nav-drawer-menu__box",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": "focus",
+      "why": "Bean 2026-12-24 (Spec 36): a menu item changes state at one speed, printed for every layer it paints by sgs_nav_item_speed_css (itemMotionDuration, itemMotionEasing); a featured item's hover look no longer carries a transition of its own, so this setting paints only its look."
+    },
+    {
+      "setting": "featuredColourHover",
+      "part": "sgs-nav-drawer-menu__box",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": "hover",
+      "why": "Bean 2026-12-24 (Spec 36): a menu item changes state at one speed, printed for every layer it paints by sgs_nav_item_speed_css (itemMotionDuration, itemMotionEasing); a featured item's hover look no longer carries a transition of its own, so this setting paints only its look."
+    },
+    {
+      "setting": "featuredColourHover",
+      "part": "sgs-pressed",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": null,
+      "why": "Bean 2026-12-24 (Spec 36): a menu item changes state at one speed, printed for every layer it paints by sgs_nav_item_speed_css (itemMotionDuration, itemMotionEasing); a featured item's hover look no longer carries a transition of its own, so this setting paints only its look."
+    },
+    {
+      "setting": "featuredRadiusHover",
+      "part": "sgs-nav-drawer-menu__box",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": "focus",
+      "why": "Bean 2026-12-24 (Spec 36): a menu item changes state at one speed, printed for every layer it paints by sgs_nav_item_speed_css (itemMotionDuration, itemMotionEasing); a featured item's hover look no longer carries a transition of its own, so this setting paints only its look."
+    },
+    {
+      "setting": "featuredRadiusHover",
+      "part": "sgs-nav-drawer-menu__box",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": "hover",
+      "why": "Bean 2026-12-24 (Spec 36): a menu item changes state at one speed, printed for every layer it paints by sgs_nav_item_speed_css (itemMotionDuration, itemMotionEasing); a featured item's hover look no longer carries a transition of its own, so this setting paints only its look."
+    },
+    {
+      "setting": "featuredRadiusHover",
+      "part": "sgs-pressed",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": null,
+      "why": "Bean 2026-12-24 (Spec 36): a menu item changes state at one speed, printed for every layer it paints by sgs_nav_item_speed_css (itemMotionDuration, itemMotionEasing); a featured item's hover look no longer carries a transition of its own, so this setting paints only its look."
+    },
+    {
+      "setting": "itemColourOpen",
+      "part": "sgs-nav-drawer-menu__link",
+      "props": [
+        "color"
+      ],
+      "state": "open",
+      "why": "Bean 2026-12-24 (Spec 36): an open row's look is painted on the row's box (`sgs-nav-drawer-menu__box`), which holds the link, so the words and the arrow take one colour; the new record places the setting there."
     }
   ]
 }

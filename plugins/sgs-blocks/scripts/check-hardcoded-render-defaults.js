@@ -3152,10 +3152,38 @@ function phpNamesReferenced( src ) {
 }
 
 /**
+ * The sources, comments masked, of the files outside the block's folder that its page scripts (`view*.js`) import by a
+ * relative path, followed transitively. Only the page scripts count: an editor script imports the component library,
+ * which would lend every block that library's writes.
+ */
+function viewImportSources( blockDir ) {
+	const own     = path.resolve( blockDir ) + path.sep;
+	const queue   = fs.readdirSync( blockDir ).filter( ( n ) => /^view[\w-]*\.js$/i.test( n ) ).map( ( n ) => path.resolve( blockDir, n ) );
+	const seen    = new Set( queue );
+	const sources = [];
+	while ( queue.length ) {
+		const file = queue.shift();
+		const src  = maskJsComments( fs.readFileSync( file, 'utf8' ) );
+		if ( ! file.startsWith( own ) ) {
+			sources.push( src );
+		}
+		for ( const m of src.matchAll( /\b(?:from|import)\s*\(?\s*['"](\.[^'"]+)['"]/g ) ) {
+			const base   = path.resolve( path.dirname( file ), m[ 1 ] );
+			const target = [ base, `${ base }.js`, path.join( base, 'index.js' ) ].find( ( f ) => fs.existsSync( f ) && fs.statSync( f ).isFile() );
+			if ( target && /\.js$/i.test( target ) && ! seen.has( target ) ) {
+				seen.add( target );
+				queue.push( target );
+			}
+		}
+	}
+	return sources;
+}
+
+/**
  * Custom properties the block WRITES from a control: an assignment (`--x:` or
  * `'--x' =>`) or a whole quoted `'--x'` string (a property map entry handed to
- * an emitter) in the block's own PHP and JS, or in PHP its files reach by
- * `require`. Unlike the element model (readBlockPhpFiles, one hop plus block-named files), the writer
+ * an emitter) in the block's own PHP and JS, in a file its page scripts import
+ * (viewImportSources), or in PHP its files reach by `require`. Unlike the element model (readBlockPhpFiles, one hop plus block-named files), the writer
  * set follows requires transitively: a writer is often a helper several hops
  * down (nav-drawer-menu's render.php reaches the file that writes
  * --sgs-ndm-orn-size three hops out), and a write cannot pollute the element
@@ -3232,6 +3260,7 @@ function collectWrittenCustomProps( blockDir ) {
 		}
 	};
 	walkJs( blockDir );
+	sources.push( ...viewImportSources( blockDir ) );
 	for ( const s of sources ) {
 		for ( const m of s.matchAll( /(--[A-Za-z0-9_-]+)\s*['"]?\s*(?::|=>)/g ) ) {
 			written.add( m[ 1 ] );
@@ -4469,6 +4498,26 @@ function selfTestE14( assert ) {
 			'.sgs-x-item__header {\n\tfont-size: var(--sgs-x-header-size, 0.875rem);\n}\n'
 		) ).length,
 		0
+	);
+	const writerFixture = ( view ) => runE14Fixture(
+		[ 'fontSize' ],
+		E14_FIXTURE_PHP_HEAD +
+			"$css .= sgs_typography_css_rule( $attributes, '', $root_sel );\n" +
+			E14_FIXTURE_ROOT_OPEN +
+			'<div class="sgs-x-item"><div class="sgs-x-item__header">Title</div></div>\n</div>\n',
+		'.sgs-x-item__header {\n\tfont-size: var(--sgs-x-header-size);\n}\n',
+		{ ...view, '../fit.js': "export const fit = ( el ) => el.style.setProperty( '--sgs-x-header-size', '14px' );\n" }
+	);
+	assert(
+		'var() admission: a custom property written by a file the page script imports is NOT reported',
+		fontSizeOnHeader( writerFixture( { 'view.js': "import { fit } from '../fit';\nfit( document.body );\n" } ) ).length,
+		0
+	);
+	assert(
+		'var() admission: the same writer imported by the editor script alone, or by nothing, IS reported',
+		[ { 'edit.js': "import { fit } from '../fit';\nfit( document.body );\n" }, { 'view.js': "// import { fit } from '../fit';\n" } ]
+			.map( ( view ) => fontSizeOnHeader( writerFixture( view ) ).map( ( f ) => f.class ).join() ),
+		[ 'CLASS-2', 'CLASS-2' ]
 	);
 	assert(
 		'var() admission: a custom property defined only in the stylesheet IS reported (a default is not a writer)',

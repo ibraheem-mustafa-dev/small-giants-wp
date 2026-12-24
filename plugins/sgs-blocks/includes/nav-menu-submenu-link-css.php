@@ -102,11 +102,15 @@ if ( ! function_exists( 'sgs_nav_shared_submenu_link_css' ) ) {
 		// current row. A chosen fill prints after Hover and holds.
 		$bg_current_chosen = ! in_array( (string) ( $attributes['submenuLinkBgCurrent'] ?? '' ), array( '', 'surface-alt' ), true );
 		$bg_current_css    = '' !== $sublink_bg_current ? $sublink_sel . '[aria-current="page"]{' . $sublink_bg_current . ';}' : '';
-		$css              .= sgs_nav_item_state_group(
+		$bg_hover_css      = '';
+		if ( '' !== $sublink_bg_hover ) {
+			$bg_hover_css = sgs_hover_state_rules( $sublink_sel, $sublink_bg_hover, ':focus-visible' );
+		}
+		$css .= sgs_nav_item_state_group(
 			array(),
 			array(
 				'rest'    => array( $bg_current_chosen ? '' : $bg_current_css ),
-				'pointed' => array( '' !== $sublink_bg_hover ? sgs_hover_state_rules( $sublink_sel, $sublink_bg_hover, ':focus-visible' ) : '' ),
+				'pointed' => array( $bg_hover_css ),
 				'current' => array( $bg_current_chosen ? $bg_current_css : '' ),
 			)
 		);
