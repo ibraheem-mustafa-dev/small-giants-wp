@@ -94,7 +94,8 @@
 						"css:border-color-gradient": "borderColourGradient",
 						"css:transition-duration": "openDuration",
 						"css:transition-timing-function": "openEasing",
-						"css:transform": "openStartScale"
+						"css:transform": "openStartScale",
+						"css:max-height": "dialogMaxHeight"
 					},
 					"states": {
 						"hover": {
@@ -219,6 +220,11 @@
 			"type": "object",
 			"default": {},
 			"description": "A custom CSS length for the dialog's width, overriding the Max width preset above when set. Empty (default) keeps the existing maxWidth-variant behaviour unchanged."
+		},
+		"dialogMaxHeight": {
+			"type": "object",
+			"default": {},
+			"description": "Height ceiling of the dialog, per device tier: a CSS length, calc() included. The dialog grows with its content up to this height, then scrolls. Empty (default) keeps the stylesheet's 90vh."
 		},
 		"dialogPadding": {
 			"type": "object",

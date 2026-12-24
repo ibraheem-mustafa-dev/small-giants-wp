@@ -862,7 +862,10 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		const id = surfaceId ?? scope?.id ?? null;
 		const targets = openerTargets( { pageMap, folder: handoffOf( facts ) } );
 		openerListItems( skeleton, surfaceOpenerControls( { factRecord, surfaceId: id, targets, folder: handoffOf( facts ) } ), facts.listItem );
-		const framed = surfaceFrames( { tree: skeleton, targets, row: surfaceRow( { pageMap, surfaceId: id, surface, folder: handoffOf( facts ) } ), pageMap, R, factRecord, folder: handoffOf( facts ), settings: frameSettings( db, R.surfaceOpener.frame.block ), has: ( b, a ) => !! facts.attr?.( b, a ), defaultOf: settingDefault( facts ), keyOf: ( n ) => ( keyOfNode.has( n ) && m.byKey[ keyOfNode.get( n ) ] ? view.entry( m.byKey[ keyOfNode.get( n ) ] )?.template?.key ?? null : null ) } );
+		const framed = surfaceFrames( { tree: skeleton, targets, row: surfaceRow( { pageMap, surfaceId: id, surface, folder: handoffOf( facts ) } ), pageMap, R, factRecord, folder: handoffOf( facts ), settings: frameSettings( db, R.surfaceOpener.frame.block ), has: ( b, a ) => !! facts.attr?.( b, a ), defaultOf: settingDefault( facts ), keyOf: ( n ) => ( keyOfNode.has( n ) && m.byKey[ keyOfNode.get( n ) ] ? view.entry( m.byKey[ keyOfNode.get( n ) ] )?.template?.key ?? null : null ), heightOf: ( n ) => {
+			const read = m.byKey[ keyOfNode.get( n ) ]?.resolved;
+			return read ? Object.fromEntries( Object.entries( read ).map( ( [ width, v ] ) => [ width, v.height ] ) ) : null;
+		} } );
 		framed.notes.length && rowOf[ m.root.key ] && ( rowOf[ m.root.key ].slotNotes = [ ...( rowOf[ m.root.key ].slotNotes || [] ), ...framed.notes ] );
 	}
 	// Each absorbed part element is its block node's draftSlots entry at the part's calibrated slot, with its children at

@@ -24,6 +24,7 @@ import { OPENABLE } from './intake-pagemap-openers.mjs';
 import { colourHex } from './tokens.mjs';
 import { rowRefusal } from './site-build-flow-scope.mjs';
 import { frameDecided } from './skeleton-frame-look.mjs';
+import { tiered } from './layer-box.mjs';
 
 const { slottedContainers } = createRequire( import.meta.url )( '../../lib/surface-tree-shape.js' );
 
@@ -176,8 +177,8 @@ export function frameNode( { target, S, flowBlock, parts, factRecord, settings =
 
 // The modal surface's own tree with only the dialog's inner content: the nodes of the frame's root, backdrop and panel are
 // replaced by their children and the close control's node is dropped. keyOf( node ): the fact-record template key a node
-// copies (null for none).
-export function modalPostTree( tree, parts, keyOf ) {
+// copies (null for none). floorOf( node ): the settings a node holding the close control takes to keep its height, or null.
+export function modalPostTree( tree, parts, keyOf, floorOf = () => null ) {
 	const unwrap = new Set( [ parts.root, parts.backdrop, parts.panel ].filter( Boolean ) );
 	const drop = new Set( [ parts.close ].filter( Boolean ) );
 	const walk = ( list ) => list.flatMap( ( n ) => {
@@ -185,8 +186,13 @@ export function modalPostTree( tree, parts, keyOf ) {
 		if ( k && drop.has( k ) ) {
 			return [];
 		}
+		const lost = ( n.innerBlocks || [] ).some( ( c ) => drop.has( keyOf( c ) ) );
 		const kids = walk( n.innerBlocks || [] );
-		return k && unwrap.has( k ) ? kids : [ { ...n, innerBlocks: kids } ];
+		if ( k && unwrap.has( k ) ) {
+			return kids;
+		}
+		const floor = lost ? floorOf( n ) : null;
+		return [ { ...n, ...( floor ? { decided: { ...n.decided, ...floor } } : {} ), innerBlocks: kids } ];
 	} );
 	return walk( tree );
 }
@@ -214,8 +220,9 @@ export function frameHome( tree ) {
 // Places the frames of the targets a surface's opener buttons link to and keeps a modal surface's post to its dialog's inner
 // content (the skeleton proposer's last pass). A row hosts the frame of each target frameHosts gives it, in frameHome. tree: the surface's
 // skeleton (changed in place); targets: openerTargets; row: the surface's page-map row; pageMap; R: the skeleton rules;
-// factRecord; folder; settings( part ); has( block, attr ); defaultOf( block, attr ); keyOf( node ). Returns { placed, notes }.
-export function surfaceFrames( { tree, targets, row, pageMap = [], R, factRecord, folder, settings = () => [], has = () => true, defaultOf = () => undefined, keyOf = () => null } ) {
+// factRecord; folder; settings( part ); has( block, attr ); defaultOf( block, attr ); keyOf( node ); heightOf( node ): the
+// node's measured draft height at each read width. Returns { placed, notes }.
+export function surfaceFrames( { tree, targets, row, pageMap = [], R, factRecord, folder, settings = () => [], has = () => true, defaultOf = () => undefined, keyOf = () => null, heightOf = () => null } ) {
 	const S = R.surfaceOpener;
 	const out = { placed: [], notes: [] };
 	if ( ! S ) {
@@ -242,11 +249,25 @@ export function surfaceFrames( { tree, targets, row, pageMap = [], R, factRecord
 	const own = row && 'modal' === OPENABLE[ row.postType ] ? targets.find( ( x ) => x.slug === row.slug ) : null;
 	if ( own ) {
 		const parts = frameParts( { factRecord, surfaceId: own.recordId, folder, opening: own.writes } );
-		const kept = modalPostTree( tree, parts, keyOf );
+		const kept = modalPostTree( tree, parts, keyOf, closeRowFloor( { parts, factRecord, has, heightOf } ) );
 		tree.splice( 0, tree.length, ...kept );
 		out.notes.push( `the ${ own.slug } post holds only its dialog's inner content: its backdrop, panel and close control are the frame's (${ [ parts.backdrop, parts.panel, parts.close ].filter( Boolean ).join( ', ' ) })` );
 	}
 	return out;
+}
+
+// A row that held the close control was as tall as the control made it. The frame draws the close control itself, so such a
+// row keeps the draft's measured height as its own floor; a control laid out of flow gave the row no height.
+function closeRowFloor( { parts, factRecord, has, heightOf } ) {
+	const close = parts.close ? factRecord?.elements?.[ parts.close ]?.template : null;
+	if ( ! close || /^(?:absolute|fixed)$/.test( declared( close, 'position' ) || '' ) ) {
+		return () => null;
+	}
+	return ( node ) => {
+		const heights = heightOf( node );
+		const floor = heights && has( node.name, 'minHeight' ) ? tiered( heights ) : null;
+		return floor?.desktop ? { minHeight: floor } : null;
+	};
 }
 
 // The frame block's resting settings on one of its parts, by framework-DB query: [{ attr, property, type }] for each setting

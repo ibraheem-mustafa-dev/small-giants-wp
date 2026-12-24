@@ -205,8 +205,8 @@
 	},
 	{
 		"file": "lib/skeleton-frame-look.mjs",
-		"find": "/^style:padding/.test( h )",
-		"replace": "/^style:paddingx/.test( h )",
+		"find": "some( ( h ) => /^style:padding/.test( h )",
+		"replace": "some( ( h ) => /^style:paddingx/.test( h )",
 		"why": "a padding the draft's code fills is read as a plain value"
 	},
 	{
@@ -250,5 +250,11 @@
 		"find": "/^0(?:px|rem|em)?$/.test( box[ side ] ) ? '0' :",
 		"replace": "/^0(?:px|rem|em)?$/.test( box[ side ] ) ? box[ side ] :",
 		"why": "a zero keeps its unit"
-	}
+	},
+	{"file": "lib/skeleton-frame-look.mjs", "find": "! full && put( L.height, heightLimit( dialog, factRecord?.elements?.[ parts.root ] ) );", "replace": "", "why": "the height limit is never written"},
+	{"file": "lib/skeleton-frame-look.mjs", "find": ".filter( ( x ) => x.attr !== L.height )", "replace": "", "why": "the declared percentage is written as it stands"},
+	{"file": "lib/skeleton-frame-look.mjs", "find": "'fixed' !== css.position || ", "replace": "", "why": "an overlay that is not fixed is taken for the screen"},
+	{"file": "lib/skeleton-frame-look.mjs", "find": "[ gaps.top, gaps.bottom ].filter(", "replace": "[ gaps.top ].filter(", "why": "only the top padding is taken off"},
+	{"file": "lib/skeleton-frame-look.mjs", "find": "OUT_OF_FLOW.test( dialog.position ?? '' ) ? [] : ", "replace": "", "why": "a positioned panel loses the overlay padding"},
+	{"file": "lib/skeleton-openers.mjs", "find": "has( node.name, 'minHeight' )", "replace": "true", "why": "a row block with no minimum height setting is given one"}
 ]

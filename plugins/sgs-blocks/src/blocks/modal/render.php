@@ -270,6 +270,12 @@ $scoped_css_rules[] = sgs_emit_responsive_css(
 			'value' => $dialog_width_clamp,
 			'css'   => 'max-width',
 		),
+		// The height ceiling per device: unset prints nothing, so the stylesheet's own `max-height` stands.
+		array(
+			'value'     => $attributes['dialogMaxHeight'] ?? null,
+			'css'       => 'max-height',
+			'transform' => 'sgs_length_transform',
+		),
 	)
 );
 // Dialog inner padding per device (`dialogPadding`): printed only when set, 0 included, so an unset modal keeps the

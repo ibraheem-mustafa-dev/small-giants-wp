@@ -6,7 +6,8 @@
 // - The backdrop is the frame's scrim (colour, strength, blur, fade), by the writer the drawers' scrim uses (lib/fill-scrim.mjs).
 //   A full-screen frame covers its scrim, so an opaque backdrop is the dialog's background unless the panel paints its own.
 // - The panel is the dialog: background, border (each side's width; a side with no line is 0), width (`max-width` where the panel
-//   fills what it may, else its own `width`) and one drop shadow, its shape and its colour.
+//   fills what it may, else its own `width`), height limit (its `max-height`) and one drop shadow, its shape and its colour. A
+//   percentage limit is a share of the overlay less the padding the overlay keeps above and below, at each width.
 // - The close control is the close button: its colours; a typed glyph on no fill is the block's bare glyph, and any other close
 //   on no fill has no disc. A background the draft's code fills is not read.
 // - The panel's own padding is the dialog's padding setting (the inner wrapper's): a panel that declares none, its header and body
@@ -14,9 +15,14 @@
 import { colourHex } from './tokens.mjs';
 import { scrimWrites } from './fill-scrim.mjs';
 import { shadowParts } from './motion-shadow.mjs';
+import { tiered } from './layer-box.mjs';
+import { TIER_WIDTHS } from './fill-prop.mjs';
 
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 const LENGTH = /^(?:\d*\.)?\d+(?:px|rem|em|vw)$/;
+const HEIGHT = /^(?:\d*\.)?\d+(?:px|rem|em|vw|vh|dvh|svh|lvh)$/;
+const SHARE = /^((?:\d*\.)?\d+)%$/;
+const OUT_OF_FLOW = /^(?:absolute|fixed)$/;
 const px = ( n ) => ( 0 === n ? '0' : `${ n }px` );
 
 // A panel's padding as { top, right, bottom, left } from its declared styles (the shorthand, then each side's own longhand), every side
@@ -27,6 +33,50 @@ function paddingBox( dialog ) {
 	const box = Object.fromEntries( SIDES.map( ( side, i ) => [ side, dialog[ `padding-${ side }` ] ?? [ t, r, b, l ][ i ] ] ) );
 	const lengths = SIDES.map( ( side ) => ( /^0(?:px|rem|em)?$/.test( box[ side ] ) ? '0' : LENGTH.test( box[ side ] ) ? box[ side ] : null ) );
 	return parts.length > 4 || lengths.includes( null ) ? null : Object.fromEntries( SIDES.map( ( side, i ) => [ side, lengths[ i ] ] ) );
+}
+
+// The { top, bottom } an overlay fixed over the whole screen keeps around its panel at one width: its declared padding, or the
+// answer the draft's code gives there for a bound one. null where the overlay is not so fixed or its padding cannot be read.
+function overlayGaps( overlay, width ) {
+	const style = overlay?.template?.style || {};
+	const css = Object.fromEntries( style.static || [] );
+	if ( 'fixed' !== css.position || ! [ 'top', 'bottom' ].every( ( s ) => /^0(?:px)?$/.test( css[ s ] ?? '' ) ) ) {
+		return null;
+	}
+	const holes = ( style.holes || [] ).filter( ( h ) => /^style:padding/.test( h ) );
+	for ( const hole of holes ) {
+		const answers = overlay.logic?.holes?.[ hole ]?.[ width ]?.v || [];
+		const prop = hole.slice( 'style:'.length ).split( '#' )[ 0 ];
+		if ( 1 !== answers.length || 'string' !== answers[ 0 ].t ) {
+			return null;
+		}
+		css[ prop ] = answers[ 0 ].v;
+	}
+	return paddingBox( css );
+}
+
+// The dialog's height limit per tier, or null. A length is the draft's own; a percentage is a share of the screen less the
+// overlay's padding (of the whole padded box where the panel itself is positioned).
+function heightLimit( dialog, overlay ) {
+	const declared = String( dialog[ 'max-height' ] ?? '' ).trim();
+	const share = SHARE.exec( declared )?.[ 1 ];
+	if ( undefined === share ) {
+		return HEIGHT.test( declared ) ? { desktop: declared } : null;
+	}
+	const at = ( width ) => {
+		const gaps = overlayGaps( overlay, width );
+		if ( ! gaps ) {
+			return undefined;
+		}
+		const taken = OUT_OF_FLOW.test( dialog.position ?? '' ) ? [] : [ gaps.top, gaps.bottom ].filter( ( g ) => '0' !== g );
+		if ( ! taken.length ) {
+			return `${ share }dvh`;
+		}
+		const less = taken.every( ( g ) => g.endsWith( 'px' ) ) ? `${ taken.reduce( ( sum, g ) => sum + parseFloat( g ), 0 ) }px` : taken.join( ' - ' );
+		return `calc((100dvh - ${ less }) * ${ Number( ( share / 100 ).toFixed( 4 ) ) })`;
+	};
+	const out = tiered( Object.fromEntries( TIER_WIDTHS.map( ( width ) => [ width, at( width ) ] ) ) );
+	return out.desktop ? out : null;
 }
 
 // o: { S (rules.surfaceOpener), parts (frameParts), look (frameLook), factRecord, full (the frame is full screen), has( block,
@@ -52,7 +102,8 @@ export function frameDecided( { S, parts, look, factRecord, full = false, has = 
 	const dialog = css( parts.panel );
 	const sides = SIDES.map( ( s ) => ( LENGTH.test( dialog[ `border-${ s }-width` ] ?? '' ) && parseFloat( dialog[ `border-${ s }-width` ] ) > 0 && ! /^(?:none|hidden|initial)$/.test( dialog[ `border-${ s }-style` ] ?? 'none' ) ? dialog[ `border-${ s }-width` ] : '0' ) );
 	const lined = SIDES.find( ( s, i ) => '0' !== sides[ i ] );
-	for ( const l of of( F.parts.dialog ) ) {
+	// The height limit is worked out below, never taken from the declared value as it stands.
+	for ( const l of of( F.parts.dialog ).filter( ( x ) => x.attr !== L.height ) ) {
 		const border = /^border-(width|style|color)$/.exec( l.property )?.[ 1 ]; // painted-props-exempt: a framework-database row
 		if ( ! border ) {
 			put( l.attr, colour( l.value ) );
@@ -63,6 +114,7 @@ export function frameDecided( { S, parts, look, factRecord, full = false, has = 
 	full && scrim && ! of( F.parts.dialog ).some( ( l ) => l.attr === L.background ) && put( L.background, colour( scrim.value ) );
 	const width = [ dialog[ 'max-width' ], dialog.width ].find( ( v ) => LENGTH.test( v ?? '' ) );
 	! full && width && put( L.width, { desktop: width } );
+	! full && put( L.height, heightLimit( dialog, factRecord?.elements?.[ parts.root ] ) );
 	const padded = ( tpl( parts.panel )?.style?.holes || [] ).some( ( h ) => /^style:padding/.test( h ) );
 	const padding = full || padded || ! L.padding ? null : paddingBox( dialog );
 	padding && put( L.padding, { desktop: padding } );

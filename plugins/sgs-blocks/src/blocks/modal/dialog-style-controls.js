@@ -17,6 +17,7 @@ import {
 	SgsBoxControl,
 	SgsLengthControl,
 	normaliseResponsiveBox,
+	ResponsiveLengthControl,
 	ResponsiveOverride,
 	ShadowControl,
 	shadowAttrKeys,
@@ -49,6 +50,7 @@ const DIALOG_WIDTH_UNITS = [
 export function DialogSizeBorderControls( { attributes, setAttributes } ) {
 	const {
 		dialogWidth,
+		dialogMaxHeight,
 		borderWidth,
 		borderStyle,
 		borderColour,
@@ -80,6 +82,17 @@ export function DialogSizeBorderControls( { attributes, setAttributes } ) {
 					/>
 				) }
 			</ResponsiveOverride>
+			<ResponsiveLengthControl
+				label={ __( 'Max height', 'sgs-blocks' ) }
+				help={ __(
+					'The dialog grows with its content up to this height, then scrolls. Leave empty for 90% of the screen.',
+					'sgs-blocks'
+				) }
+				value={ dialogMaxHeight }
+				onChange={ ( obj ) =>
+					setAttributes( { dialogMaxHeight: obj } )
+				}
+			/>
 			<SgsBorderControl
 				colourStates={ [
 					{

@@ -38,6 +38,12 @@ export function dialogPreviewStyle( attributes, palette, tier = 'desktop' ) {
 		style.width = width;
 		style.maxWidth = 'calc(100vw - 2rem)';
 	}
+	const maxHeight = cssLengthValue(
+		resolveTier( attributes.dialogMaxHeight, tier, '' ).value ?? ''
+	);
+	if ( maxHeight ) {
+		style.maxHeight = maxHeight;
+	}
 	// The canvas content area stands in for the dialog and its inner wrapper alike: the inner wrapper's padding sits on it.
 	Object.assign(
 		style,

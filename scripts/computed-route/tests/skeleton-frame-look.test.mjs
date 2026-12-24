@@ -28,16 +28,17 @@ const [ BACKDROP, PANEL, CLOSE, FULL, INNER ] = [ 'Shop/11', 'Shop/12', 'Shop/15
 
 // The page's frames by anchor, with `edits` ({ key: { property: value, words?, holes? } }) laid over the fixture's declarations.
 // `dialogPadding` is the R115 setting the reseed adds to the framework database, so the default `has` counts it as the block's.
-function frames( edits = {}, has = ( b, a ) => 'dialogPadding' === a || !! attr( b, a ) ) {
+function frames( edits = {}, has = ( b, a ) => [ 'dialogPadding', 'dialogMaxHeight' ].includes( a ) || !! attr( b, a ), added = [] ) {
 	const factRecord = JSON.parse( FACTS );
-	for ( const [ key, { words, holes, ...css } ] of Object.entries( edits ) ) {
+	for ( const [ key, { words, holes, logic, ...css } ] of Object.entries( edits ) ) {
+		logic && ( factRecord.elements[ key ].logic = logic );
 		const t = factRecord.elements[ key ].template;
 		t.style.static = Object.entries( { ...Object.fromEntries( t.style.static ), ...css } ).filter( ( [ , v ] ) => null !== v );
 		undefined !== words && ( t.words = words );
 		holes && ( t.style.holes = holes );
 	}
 	const tree = [ { name: 'sgs/container', attributes: {}, innerBlocks: [] } ];
-	const said = surfaceFrames( { tree, targets: openerTargets( { pageMap: ROWS, folder: FOLDER } ), row: ROWS[ 0 ], pageMap: ROWS, R, factRecord, folder: FOLDER, settings: frameSettings( db, BLOCK ), has, defaultOf: settingDefault( { attr } ) } );
+	const said = surfaceFrames( { tree, targets: openerTargets( { pageMap: ROWS, folder: FOLDER } ), row: ROWS[ 0 ], pageMap: ROWS, R, factRecord, folder: FOLDER, settings: ( part ) => [ ...frameSettings( db, BLOCK )( part ), ...( 'dialog' === part ? added : [] ) ], has, defaultOf: settingDefault( { attr } ) } );
 	return { tree, notes: said.notes, modal: tree.find( ( n ) => 'modal-size-guide' === n.attributes.anchor ).decided ?? {}, flow: tree.find( ( n ) => 'choice-flow-lens' === n.attributes.anchor ).decided ?? {} };
 }
 const box = ( w, s = 'solid', c = 'rgb(1, 2, 3)' ) => Object.fromEntries( [ 'top', 'right', 'bottom', 'left' ].flatMap( ( side, i ) => [ [ `border-${ side }-width`, [].concat( w )[ i ] ?? w ], [ `border-${ side }-style`, s ], [ `border-${ side }-color`, c ] ] ) );
@@ -116,4 +117,60 @@ test( 'negative controls: a padding the draft\'s code fills, a calc or a variabl
 	assert.equal( modal( { padding: '1px 2px 3px 4px 5px' } ).dialogPadding, undefined );
 	assert.equal( modal( {}, undefined, ( b, a ) => 'dialogPadding' !== a && !! attr( b, a ) ).dialogPadding, undefined, 'a block that has no such setting is not written one' );
 	assert.equal( frames().flow.dialogPadding, undefined, 'a frame that fills the screen has no padded panel to match' );
+} );
+
+const ROOT = 'Shop/10';
+// The overlay's padding bound to a value of the draft's code: one answer per read width.
+const bound = ( byWidth ) => ( { holes: [ 'style:padding#0' ], logic: { holes: { 'style:padding#0': Object.fromEntries( Object.entries( byWidth ).map( ( [ w, v ] ) => [ w, { v: [ { t: 'string', v } ], n: 1, loop: false } ] ) ) } } } );
+// The dialog's height setting as the framework database lists it once reseeded: a resting setting of the dialog part.
+const LISTED = [ { attr: 'dialogMaxHeight', property: 'max-height', type: 'object' } ];
+const tall = ( edits, has ) => frames( edits, has, LISTED ).modal.dialogMaxHeight;
+
+test( 'MUST FAIL: a dialog\'s percentage height limit is worked out against the padded overlay, per width', () => {
+	const share = { [ PANEL ]: { 'max-height': '88%' } };
+	assert.deepEqual( tall( { ...share, [ ROOT ]: bound( { 375: '16px', 768: '32px', 1440: '32px' } ) } ), { desktop: 'calc((100dvh - 64px) * 0.88)', mobile: 'calc((100dvh - 32px) * 0.88)' } );
+	assert.deepEqual( tall( { ...share, [ ROOT ]: { padding: '20px 10px 4px' } } ), { desktop: 'calc((100dvh - 24px) * 0.88)' } );
+	assert.deepEqual( tall( { ...share, [ ROOT ]: { padding: '2rem' } } ), { desktop: 'calc((100dvh - 2rem - 2rem) * 0.88)' } );
+	assert.deepEqual( tall( share ), { desktop: '88dvh' }, 'an unpadded overlay' );
+	assert.deepEqual( tall( { [ PANEL ]: { 'max-height': '88%', position: 'absolute' }, [ ROOT ]: { padding: '32px' } } ), { desktop: '88dvh' }, 'a positioned panel takes its share of the padded box' );
+} );
+
+test( 'a height limit that is a length is the draft\'s own, and one that cannot be worked out is left to the block', () => {
+	const panel = ( v, root = {}, has ) => tall( { [ PANEL ]: { 'max-height': v }, [ ROOT ]: root }, has );
+	assert.deepEqual( panel( '600px' ), { desktop: '600px' } );
+	assert.deepEqual( panel( '80vh' ), { desktop: '80vh' } );
+	assert.equal( panel( 'none' ), undefined );
+	assert.equal( panel( 'calc(100% - 40px)' ), undefined );
+	assert.equal( panel( '88%', { holes: [ 'style:padding#0' ] } ), undefined, 'the padding is bound and the code gives no answer' );
+	assert.equal( panel( '88%', { position: 'absolute' } ), undefined, 'a share of an overlay that is not fixed over the screen' );
+	assert.equal( panel( '88%', {}, ( b, a ) => 'dialogMaxHeight' !== a && !! attr( b, a ) ), undefined, 'the block has no such setting' );
+	assert.equal( tall( { [ PANEL ]: { 'max-height': '88%' }, [ BACKDROP ]: { 'background-color': 'rgb(20, 20, 20)' } } ), undefined, 'a full-screen frame has no limit' );
+} );
+
+// The modal row's own surface: overlay > panel > header row > ( title, close control ).
+function post( { close = {}, heights = { 375: '85px', 768: '85px', 1440: '85px' }, has = ( b, a ) => !! attr( b, a ) } = {} ) {
+	const factRecord = JSON.parse( FACTS );
+	const t = factRecord.elements[ CLOSE ].template;
+	t.style.static = Object.entries( { ...Object.fromEntries( t.style.static ), ...close } );
+	const keys = new Map();
+	const node = ( key, name, ...innerBlocks ) => {
+		const n = { name, attributes: {}, innerBlocks };
+		keys.set( n, key );
+		return n;
+	};
+	const row = node( 'Shop/13', 'sgs/container', node( 'Shop/14', 'sgs/text' ), node( CLOSE, 'sgs/button' ) );
+	const other = node( 'Shop/19', 'sgs/container', node( 'Shop/18', 'sgs/text' ) );
+	const tree = [ node( ROOT, 'sgs/container', node( PANEL, 'sgs/container', row, other ) ) ];
+	surfaceFrames( { tree, targets: openerTargets( { pageMap: ROWS, folder: FOLDER } ), row: ROWS[ 1 ], pageMap: ROWS, R, factRecord, folder: FOLDER, has, defaultOf: settingDefault( { attr } ), keyOf: ( n ) => keys.get( n ) ?? null, heightOf: ( n ) => ( 'Shop/13' === keys.get( n ) || 'Shop/19' === keys.get( n ) ? heights : null ) } );
+	return tree;
+}
+
+test( 'MUST FAIL: a header row that held the close control keeps the draft\'s height as its own floor', () => {
+	const [ row, other ] = post();
+	assert.deepEqual( row.decided, { minHeight: { desktop: '85px' } } );
+	assert.equal( row.innerBlocks.length, 1, 'the close control is the frame\'s own' );
+	assert.equal( other.decided, undefined, 'a row that lost nothing' );
+	assert.deepEqual( post( { heights: { 375: '93px', 768: '85px', 1440: '85px' } } )[ 0 ].decided, { minHeight: { desktop: '85px', mobile: '93px' } } );
+	assert.equal( post( { close: { position: 'absolute' } } )[ 0 ].decided, undefined, 'a control out of flow gave the row no height' );
+	assert.equal( post( { has: ( b, a ) => 'minHeight' !== a && !! attr( b, a ) } )[ 0 ].decided, undefined );
 } );
