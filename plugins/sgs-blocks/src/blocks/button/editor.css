@@ -17,6 +17,11 @@
  * and colour all come from style.css; declare neither here.
  */
 
+/* Shrink to fit: the canvas label is a rich text field, which sets its own white-space inline. */
+.editor-styles-wrapper .sgs-button[data-sgs-text-fit] .sgs-button__label {
+	white-space: nowrap !important;
+}
+
 .editor-styles-wrapper .sgs-button {
 	display: inline-flex;
 	align-items: center;

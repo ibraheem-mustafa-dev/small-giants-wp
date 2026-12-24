@@ -108,7 +108,15 @@ import {
 } from './primitives';
 import { makeResponsive } from '../utils/responsive';
 import { flattenPresetSetting } from '../utils/presetSettings';
+import SgsLengthControl from './SgsLengthControl';
 import { CSS_FUNCTION_START } from '../utils/resolved-css-value';
+
+/** The units the shrink-to-fit smallest size is typed in. */
+const TEXT_SHRINK_UNITS = [
+	{ value: 'px', label: 'px', default: 14 },
+	{ value: 'rem', label: 'rem', default: 0.875 },
+	{ value: 'em', label: 'em', default: 0.875 },
+];
 
 // A font-size preset written as its custom property.
 const FONT_SIZE_PRESET_VAR = /^var\(--wp--preset--font-size--([a-z0-9-]+)\)$/;
@@ -391,6 +399,8 @@ export function typographyAttrKeys( prefix ) {
 		// the modified-indicator scan already treats as unset.
 		textAlign: typographyAttrName( prefix, 'TextAlign' ),
 		textWrap: typographyAttrName( prefix, 'TextWrap' ),
+		// OPT-IN (showTextShrink): the smallest size words kept on one line may shrink to.
+		textShrinkMin: typographyAttrName( prefix, 'TextShrinkMin' ),
 		// OPT-IN (showTextStroke): hollow outlined lettering.
 		textStrokeWidth: typographyAttrName( prefix, 'TextStrokeWidth' ),
 		textStrokeColour: typographyAttrName( prefix, 'TextStrokeColour' ),
@@ -482,6 +492,8 @@ function parseUnitValue( raw, currentUnit ) {
  *   scale as a dropdown. OPT-IN: only pass true when the block's
  *   {prefix}FontSize attr is typed ["number","string"] — on a number-only
  *   attr WP discards the stored slug at render (silent-discard class).
+ * @param {boolean}  [props.showTextShrink=false] Offer "Shrink to fit, smallest size" beside Text wrap. OPT-IN: only pass
+ *   true when the block declares {prefix}TextShrinkMin and fits its words to it (shared/text-fit).
  * @param {boolean}  [props.showTextAlign=false] Offer a text-align dropdown.
  *   OPT-IN: only pass true when the block declares {prefix}TextAlign. Emitted
  *   server-side by sgs_typography_css_rule() (allowlist
@@ -526,6 +538,7 @@ function TypographyControlsFields( {
 	showLetterSpacing = false,
 	showTextAlign = false,
 	showTextWrap = false,
+	showTextShrink = false,
 	showTextStroke = false,
 	showNumberStyle = false,
 	showTextShadow = false,
@@ -1384,6 +1397,21 @@ function TypographyControlsFields( {
 					onChange={ ( val ) => setAttributes( { [ k.textWrap ]: val } ) }
 					__nextHasNoMarginBottom
 					__next40pxDefaultSize
+				/>
+			) }
+
+			{ showTextShrink && (
+				<SgsLengthControl
+					label={ __( 'Shrink to fit, smallest size', 'sgs-blocks' ) }
+					help={ __(
+						'Keeps the words on one line and makes them smaller only where they do not fit, never below this size. Words still too long are cut with “…”. Leave empty to turn this off.',
+						'sgs-blocks'
+					) }
+					units={ TEXT_SHRINK_UNITS }
+					value={ attributes[ k.textShrinkMin ] || '' }
+					onChange={ ( val ) =>
+						setAttributes( { [ k.textShrinkMin ]: val ?? '' } )
+					}
 				/>
 			) }
 

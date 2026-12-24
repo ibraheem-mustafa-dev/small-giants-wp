@@ -1,5 +1,5 @@
 import { __ } from '@wordpress/i18n';
-import { useState, useRef } from '@wordpress/element';
+import { useState, useRef, useEffect } from '@wordpress/element';
 import {
 	useBlockProps,
 	InspectorControls,
@@ -35,6 +35,7 @@ import {
 	SGS_FONT_WEIGHT_OPTIONS,
 	ResponsiveBoxControls,
 } from '../../components';
+import { watchTextFit } from '../../shared/text-fit';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import {
 	ToolsPanel,
@@ -296,7 +297,19 @@ export default function Edit( {
 	if ( underlineCss ) {
 		blockClasses.push( underlineUid );
 	}
+	// Shrink to fit: the canvas sizes the words as the page's view module does. Each render refits, so a change of size,
+	// wording or width shows at once.
+	const fitRef = useRef();
+	const textShrinkMin = attributes.textShrinkMin || '';
+	useEffect( () =>
+		textShrinkMin && fitRef.current
+			? watchTextFit( fitRef.current )
+			: undefined
+	);
+
 	const blockProps = useBlockProps( {
+		ref: fitRef,
+		'data-sgs-text-fit': textShrinkMin || undefined,
 		className: blockClasses.join( ' ' ),
 		style: hostBorder
 			? { ...previewStyle, '--sgs-focus-host-border': hostBorder }
@@ -1253,6 +1266,7 @@ export default function Edit( {
 						showLetterSpacing
 						showTextAlign
 						showTextWrap
+						showTextShrink
 						showTextStroke
 						showTextColumns
 						showWritingMode

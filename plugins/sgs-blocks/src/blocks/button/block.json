@@ -2,7 +2,7 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "sgs/button",
-	"version": "1.5.2",
+	"version": "1.6.0",
 	"title": "SGS Button",
 	"category": "sgs-content",
 	"description": "A highly-configurable button with a style-preset seed (primary/secondary/outline), icon support, hover states, and per-breakpoint controls.",
@@ -92,6 +92,7 @@
 						"css:font-family": "fontFamily",
 						"css:text-align": "textAlign",
 						"css:text-wrap": "textWrap",
+						"input:text-shrink-min": "textShrinkMin",
 						"css:-webkit-text-stroke-width": "textStrokeWidth",
 						"css:-webkit-text-stroke-color": "textStrokeColour",
 						"css:column-count": "textColumns",
@@ -604,6 +605,10 @@
 				"pretty",
 				"stable"
 			],
+			"default": ""
+		},
+		"textShrinkMin": {
+			"type": "string",
 			"default": ""
 		},
 		"textStrokeWidth": {

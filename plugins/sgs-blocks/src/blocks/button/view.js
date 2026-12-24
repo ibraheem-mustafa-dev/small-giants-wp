@@ -1,10 +1,12 @@
 /**
- * Frontend behaviour for sgs/button's `top` and `add-to-basket` link sources.
+ * Frontend behaviour for sgs/button's `top` and `add-to-basket` link sources, and words that shrink to fit.
  *
  * `add-to-basket` (see the second half of this file): render.php outputs a plain link to the product's page carrying the
  * request body for the SGS cart proxy; this module turns a tap into the add, with a busy state, a spoken and visible
  * message on failure, and the same cart events the buy box dispatches. A failed add leaves the link as it was, and the
  * next tap follows it.
+ *
+ * Shrink to fit: a button carrying `data-sgs-text-fit` has its words sized to the space they have (shared/text-fit).
  *
  * `top` (U-12 §F):
  *
@@ -16,14 +18,15 @@
  * the way a real skip-link does.
  *
  * COST CONTRACT: an ordinary button (the overwhelming majority) pays for one
- * `querySelectorAll` call for the `top` source, which attaches nothing when no
- * such button exists, and one document click listener for `add-to-basket`,
+ * `querySelectorAll` call for the `top` source and one for shrink to fit, which
+ * attach nothing when no such button exists, and one document click listener for `add-to-basket`,
  * which does a single `closest()` lookup per click.
  *
  * @package
  */
 
 import { addViaProxy } from '../../shared/cart-live/add-via-proxy';
+import { FIT_ATTR, watchTextFit } from '../../shared/text-fit';
 
 /**
  * Resolve the element to move focus to after the scroll lands: the page's
@@ -217,5 +220,13 @@ function bootAddToBasketButtons() {
 	document.addEventListener( 'click', handleAddClick );
 }
 
+/** Fit the words of each button that asks for it, and keep them fitted. */
+function bootTextFit() {
+	document
+		.querySelectorAll( `.sgs-button[${ FIT_ATTR }]` )
+		.forEach( ( button ) => watchTextFit( button ) );
+}
+
 bootTopButtons();
 bootAddToBasketButtons();
+bootTextFit();

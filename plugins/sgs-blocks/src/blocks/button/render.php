@@ -1175,6 +1175,13 @@ if ( $scoped_css_parts || '' !== $press_shared['css'] ) {
 	}
 }
 
+// Shrink to fit: the smallest size the words may take on their one line. style.css keeps the line, and the view module
+// sizes the words to their space (shared/text-fit). Empty is off.
+$sgs_text_fit_min = isset( $attributes['textShrinkMin'] ) ? sgs_css_length_value( (string) $attributes['textShrinkMin'] ) : '';
+if ( '' !== $sgs_text_fit_min ) {
+	wp_enqueue_script_module( generate_block_asset_handle( 'sgs/button', 'viewScriptModule' ) );
+}
+
 $wrapper_attr = get_block_wrapper_attributes(
 	array_merge(
 		array(
@@ -1189,6 +1196,7 @@ $wrapper_attr = get_block_wrapper_attributes(
 		// find the button without matching on every button on the page.
 		$sgs_link_source_wrapper_extra,
 		$sgs_add_attrs,
+		'' !== $sgs_text_fit_min ? array( 'data-sgs-text-fit' => $sgs_text_fit_min ) : array(),
 		// A submit button follows its form's sending state (the form's view.js sets context.submitting while the request
 		// runs): disabled, so a second tap cannot send twice, and aria-busy, which the label swap and the busy look read. The
 		// directives are inert on a button outside a form's interactive region.
