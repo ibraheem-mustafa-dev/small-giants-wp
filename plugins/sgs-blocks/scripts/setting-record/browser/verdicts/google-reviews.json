@@ -1,7 +1,7 @@
 {
  "block": "sgs/google-reviews",
- "scriptHash": "e0ee274b556caf0b",
- "measured": "2026-12-20, on the local scratch site local-mediatest-srec running the plugin build of a3ff87e7d, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "6e49f1aa69b06035",
+ "measured": "2026-12-24, on the local scratch site local-mediatest-verdicts running the plugin build of 19a7eff56, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "accentColour",
@@ -1866,30 +1866,31 @@
     "@media(max-width:1023.98px)"
    ],
    "verdict": "proved",
-   "kind": "value",
+   "kind": "switched-on",
    "values": {
     "768": {
      "plain": {
-      "border-color": "rgb(218, 220, 224)"
+      "border-color": "rgb(92, 151, 229)"
      },
      "changed": {
-      "border-color": "rgb(19, 87, 155)"
+      "border-color": "rgb(26, 115, 232)"
      }
     },
     "375": {
      "plain": {
-      "border-color": "rgb(218, 220, 224)"
+      "border-color": "rgb(26, 115, 232)"
      },
      "changed": {
-      "border-color": "rgb(19, 87, 155)"
+      "border-color": "rgb(41, 104, 216)"
      }
     }
    },
    "tested": [
     "arrowColourBorder-hex-v0",
-    "arrowColourBorder-text-tiers-v0"
-   ],
-   "note": "found by the scan of every element of the block"
+    "arrowColourBorder-text-tiers-v0",
+    "arrowColourBorder-hex-v0#second",
+    "arrowColourBorder-text-tiers-v0#second"
+   ]
   },
   {
    "setting": "arrowColourBorder",
@@ -1902,22 +1903,23 @@
     "@media(max-width:767.98px)"
    ],
    "verdict": "proved",
-   "kind": "value",
+   "kind": "switched-on",
    "values": {
     "375": {
      "plain": {
-      "border-color": "rgb(218, 220, 224)"
+      "border-color": "rgb(26, 115, 232)"
      },
      "changed": {
-      "border-color": "rgb(19, 87, 155)"
+      "border-color": "rgb(41, 104, 216)"
      }
     }
    },
    "tested": [
     "arrowColourBorder-hex-v0",
-    "arrowColourBorder-text-tiers-v0"
-   ],
-   "note": "found by the scan of every element of the block"
+    "arrowColourBorder-text-tiers-v0",
+    "arrowColourBorder-hex-v0#second",
+    "arrowColourBorder-text-tiers-v0#second"
+   ]
   },
   {
    "setting": "arrowColourBorder",
@@ -1928,38 +1930,39 @@
    "state": null,
    "tiers": [],
    "verdict": "proved",
-   "kind": "value",
+   "kind": "switched-on",
    "values": {
     "1440": {
      "plain": {
-      "border-color": "rgb(218, 220, 224)"
+      "border-color": "rgb(48, 127, 231)"
      },
      "changed": {
-      "border-color": "rgb(155, 19, 87)"
+      "border-color": "rgb(40, 104, 216)"
      }
     },
     "768": {
      "plain": {
-      "border-color": "rgb(218, 220, 224)"
+      "border-color": "rgb(92, 151, 229)"
      },
      "changed": {
-      "border-color": "rgb(19, 87, 155)"
+      "border-color": "rgb(26, 115, 232)"
      }
     },
     "375": {
      "plain": {
-      "border-color": "rgb(218, 220, 224)"
+      "border-color": "rgb(26, 115, 232)"
      },
      "changed": {
-      "border-color": "rgb(19, 87, 155)"
+      "border-color": "rgb(41, 104, 216)"
      }
     }
    },
    "tested": [
     "arrowColourBorder-hex-v0",
-    "arrowColourBorder-text-tiers-v0"
-   ],
-   "note": "found by the scan of every element of the block"
+    "arrowColourBorder-text-tiers-v0",
+    "arrowColourBorder-hex-v0#second",
+    "arrowColourBorder-text-tiers-v0#second"
+   ]
   },
   {
    "setting": "arrowColourBorderGradient",

@@ -1,26 +1,13 @@
 {
  "block": "sgs/nav-drawer",
- "scriptHash": "81c228b80d823c60",
- "measured": "2026-12-20, on the local scratch site local-mediatest-srec running the plugin build of a3ff87e7d, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "248cfafbce431954",
+ "measured": "2026-12-24, on the local scratch site local-mediatest-verdicts running the plugin build of 19a7eff56, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
-   "setting": "panelPosition",
+   "setting": "anchorOffset",
    "part": "ROOT",
    "props": [
-    "border-radius"
-   ],
-   "state": null,
-   "tiers": [
-    "@media(max-width:1023.98px)"
-   ],
-   "verdict": "unproven",
-   "reason": "the value is written by a script when the visitor acts (the drawer opens); this pass did not take that action, so an unchanged value proves nothing"
-  },
-  {
-   "setting": "panelPosition",
-   "part": "ROOT",
-   "props": [
-    "width"
+    "z-index"
    ],
    "state": null,
    "tiers": [
@@ -37,13 +24,13 @@
    ],
    "state": null,
    "tiers": [
-    "@media(max-width:1023.98px)"
+    "@media(max-width:767.98px)"
    ],
    "verdict": "unproven",
    "reason": "the value is written by a script when the visitor acts (the drawer opens); this pass did not take that action, so an unchanged value proves nothing"
   },
   {
-   "setting": "anchorOffset",
+   "setting": "panelPosition",
    "part": "ROOT",
    "props": [
     "z-index"

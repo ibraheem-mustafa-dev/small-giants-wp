@@ -1,7 +1,7 @@
 {
  "block": "sgs/wishlist-panel",
- "scriptHash": "b4e6d2c66afdae65",
- "measured": "2026-12-20, on the local scratch site local-mediatest-srec running the plugin build of a3ff87e7d, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "9456298c24add17d",
+ "measured": "2026-12-24, on the local scratch site local-mediatest-verdicts running the plugin build of 19a7eff56, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "barBackgroundColour",
@@ -248,6 +248,86 @@
    ]
   },
   {
+   "setting": "buttonBackgroundColourHover",
+   "part": "sgs-wishlist-panel__move-to-basket",
+   "props": [
+    "background-color"
+   ],
+   "state": "focus",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "background-color": "rgb(238, 128, 136)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "background-color": "rgb(238, 128, 136)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "background-color": "rgb(238, 128, 136)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "buttonBackgroundColourHover-hex-v0"
+   ]
+  },
+  {
+   "setting": "buttonBackgroundColourHover",
+   "part": "sgs-wishlist-panel__move-to-basket",
+   "props": [
+    "background-color"
+   ],
+   "state": "hover",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "background-color": "rgb(255, 250, 240)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "background-color": "rgb(255, 250, 240)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "background-color": "rgb(255, 250, 240)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "buttonBackgroundColourHover-hex-v0"
+   ]
+  },
+  {
    "setting": "buttonTextColour",
    "part": "sgs-wishlist-panel__move-to-basket",
    "props": [
@@ -285,6 +365,136 @@
    },
    "tested": [
     "buttonTextColour-hex-v0"
+   ]
+  },
+  {
+   "setting": "buttonTextColourHover",
+   "part": "sgs-wishlist-panel__move-to-basket a",
+   "props": [
+    "color"
+   ],
+   "state": "focus",
+   "tiers": [],
+   "verdict": "unproven",
+   "reason": "the part is on no element at width(s) [1440, 768, 375] on both pages",
+   "values": {
+    "1440": {
+     "plain": {},
+     "changed": {}
+    },
+    "768": {
+     "plain": {},
+     "changed": {}
+    },
+    "375": {
+     "plain": {},
+     "changed": {}
+    }
+   }
+  },
+  {
+   "setting": "buttonTextColourHover",
+   "part": "sgs-wishlist-panel__move-to-basket a",
+   "props": [
+    "color"
+   ],
+   "state": "hover",
+   "tiers": [],
+   "verdict": "unproven",
+   "reason": "the part is on no element at width(s) [1440, 768, 375] on both pages",
+   "values": {
+    "1440": {
+     "plain": {},
+     "changed": {}
+    },
+    "768": {
+     "plain": {},
+     "changed": {}
+    },
+    "375": {
+     "plain": {},
+     "changed": {}
+    }
+   }
+  },
+  {
+   "setting": "buttonTextColourHover",
+   "part": "sgs-wishlist-panel__move-to-basket",
+   "props": [
+    "color"
+   ],
+   "state": "focus",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "buttonTextColourHover-hex-v0"
+   ]
+  },
+  {
+   "setting": "buttonTextColourHover",
+   "part": "sgs-wishlist-panel__move-to-basket",
+   "props": [
+    "color"
+   ],
+   "state": "hover",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "color": "rgb(251, 243, 220)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "color": "rgb(251, 243, 220)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "color": "rgb(251, 243, 220)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "buttonTextColourHover-hex-v0"
    ]
   },
   {
@@ -445,6 +655,86 @@
    },
    "tested": [
     "itemNameColourGradient-gradient-v0"
+   ]
+  },
+  {
+   "setting": "itemNameColourHover",
+   "part": "sgs-wishlist-panel__row-name",
+   "props": [
+    "color"
+   ],
+   "state": "focus",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "itemNameColourHover-hex-v0"
+   ]
+  },
+  {
+   "setting": "itemNameColourHover",
+   "part": "sgs-wishlist-panel__row-name",
+   "props": [
+    "color"
+   ],
+   "state": "hover",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "itemNameColourHover-hex-v0"
    ]
   },
   {

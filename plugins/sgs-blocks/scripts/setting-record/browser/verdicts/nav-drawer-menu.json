@@ -1,7 +1,7 @@
 {
  "block": "sgs/nav-drawer-menu",
- "scriptHash": "46c8e131146fc703",
- "measured": "2026-12-20, on the local scratch site local-mediatest-srec running the plugin build of a3ff87e7d, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "a0c7196fc78f6595",
+ "measured": "2026-12-24, on the local scratch site local-mediatest-verdicts running the plugin build of 19a7eff56, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "drillBackFontFamily",
@@ -982,56 +982,6 @@
    "tested": [
     "drillBackWritingMode-kw-vertical-rl-v0"
    ]
-  },
-  {
-   "setting": "itemBgHover",
-   "part": "sgs-nav-drawer-menu__subtoggle::after",
-   "props": [
-    "background-color"
-   ],
-   "state": null,
-   "tiers": [],
-   "verdict": "unproven",
-   "reason": "the part is on no element at width(s) [1440, 768, 375] on both pages",
-   "values": {
-    "1440": {
-     "plain": {},
-     "changed": {}
-    },
-    "768": {
-     "plain": {},
-     "changed": {}
-    },
-    "375": {
-     "plain": {},
-     "changed": {}
-    }
-   }
-  },
-  {
-   "setting": "itemBgHoverGradient",
-   "part": "sgs-nav-drawer-menu__subtoggle::after",
-   "props": [
-    "background-image"
-   ],
-   "state": null,
-   "tiers": [],
-   "verdict": "unproven",
-   "reason": "the part is on no element at width(s) [1440, 768, 375] on both pages",
-   "values": {
-    "1440": {
-     "plain": {},
-     "changed": {}
-    },
-    "768": {
-     "plain": {},
-     "changed": {}
-    },
-    "375": {
-     "plain": {},
-     "changed": {}
-    }
-   }
   }
  ]
 }

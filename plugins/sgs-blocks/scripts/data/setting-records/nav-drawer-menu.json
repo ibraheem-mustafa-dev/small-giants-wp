@@ -30856,7 +30856,7 @@
  },
  "stamp": {
   "version": 2,
-  "check": "e2991416f89421ac",
+  "check": "a548e3cfc488674a",
   "inputs": {
    "includes/account/class-account-lost-password.php": "6f888be2a38ed40d",
    "includes/account/helpers-account-button-icon.php": "b7abe6ca0948da58",

@@ -440,6 +440,15 @@
       ],
       "state": null,
       "why": "b9e678128 centres every visible badge in the block stylesheet, so this setting no longer changes the alignment: the winning rule differs, the value `center` does not."
+    },
+    {
+      "setting": "itemQtyBorderWidth",
+      "part": "sgs-cart__item-stepper",
+      "props": [
+        "border-style"
+      ],
+      "state": null,
+      "why": "The stepper's base rule (cart/style.css, `border: 0 solid currentColor`) already draws a solid line at every width, so the setting changes only `border-width`: measured in Chromium at 1440, 768 and 375 with two values each, `solid` before and after (browser/verdicts/cart.json, verdict `removed`)."
     }
   ],
   "sgs/nav-bar-menu": [

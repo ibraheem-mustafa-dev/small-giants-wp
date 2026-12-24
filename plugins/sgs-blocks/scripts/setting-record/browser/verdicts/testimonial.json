@@ -1,7 +1,7 @@
 {
  "block": "sgs/testimonial",
- "scriptHash": "5642af7b793c3cd7",
- "measured": "2026-12-20, on the local scratch site local-mediatest-srec running the plugin build of a3ff87e7d, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "91db1b479830fce8",
+ "measured": "2026-12-24, on the local scratch site local-mediatest-verdicts running the plugin build of 19a7eff56, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "workFit",
@@ -86,6 +86,73 @@
    "tested": [
     "workFit-tiers-value-v0"
    ]
+  },
+  {
+   "setting": "workFocal",
+   "part": "sgs-testimonial-work",
+   "props": [
+    "object-position"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "unproven",
+   "reason": "the part is on no element at width(s) [768, 375] on both pages",
+   "values": {
+    "768": {
+     "plain": {},
+     "changed": {}
+    },
+    "375": {
+     "plain": {},
+     "changed": {}
+    }
+   }
+  },
+  {
+   "setting": "workFocal",
+   "part": "sgs-testimonial-work",
+   "props": [
+    "object-position"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "unproven",
+   "reason": "the part is on no element at width(s) [375] on both pages",
+   "values": {
+    "375": {
+     "plain": {},
+     "changed": {}
+    }
+   }
+  },
+  {
+   "setting": "workFocal",
+   "part": "sgs-testimonial-work",
+   "props": [
+    "object-position"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "unproven",
+   "reason": "the part is on no element at width(s) [1440, 768, 375] on both pages",
+   "values": {
+    "1440": {
+     "plain": {},
+     "changed": {}
+    },
+    "768": {
+     "plain": {},
+     "changed": {}
+    },
+    "375": {
+     "plain": {},
+     "changed": {}
+    }
+   }
   }
  ]
 }
