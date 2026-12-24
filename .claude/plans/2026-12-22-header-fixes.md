@@ -8,9 +8,9 @@ created: 2026-12-22
 
 ## Where it stands
 
-- **2026-12-23.** The 27 entries measured on 22 December are answered by Bean and their fixes are joined in `E:/sgs-tmp/wt-push-1219`, with Mama's basket settings, Eye Care causes A to E, its shop heading, and Indus points 1 to 4. None is pushed or seen on a page.
-- **Next step:** every builder is joined (Mama's basket page last, 22 commits, report `E:/sgs-tmp/r10/broute.md`). Now one reseed, one plugin build, the full suites and a reclone of every page with the walk, once the speed helpers have stopped reading the clones. At the join: commit `extension-roster.json` before the reseed, calibrate `sgs/basket-offer` (it has no calibration file, so Fill writes only its words and product), regenerate the records and looks for `woocommerce/cart` and checkout, and re-read Mama's inventories. Until the reseed `effect-settings.test.mjs`, `ExtensionAttributeScopeTest`, one `drawer-causes` and one `fill-current-indicator` test fail; recheck `part-locator-gaps` then. On the recloned Indus drawer check `caretColour: surface-white` was written.
-- **Approved (23 December):** causes in `E:/sgs-tmp/r8/list/new-causes.md`; Mama's phone checkout button stays pinned as the draft has it. **Needed from Bean:** nothing.
+- **2026-12-24, 10:30.** Every fix below is joined and pushed, and all three sites are recloned on their practice copies from `547fe6876` or just before it (`A:/sgs-tmp/run-mm` port 8141, `run-ec` 8189, `run-in` 8179). Headers, mega menus, drawers and empty baskets match the drafts by eye at 375, 768 and 1440 (pairs in `A:/sgs-tmp/hdr/c1`, taken by `A:/sgs-tmp/hdr/shots.mjs`). Nothing is deployed.
+- **Next step:** the header comparison (`sweep-matrix.mjs --group header --check`) has read all of Mama's (334 cells, 22 differences, `A:/sgs-tmp/full-runs/sweep-mm-c1/MATRIX.md`); run it for Indus and Eye Care, find each cause ("Left on the recloned pages" below), put causes and fixes to Bean with a new register, then build.
+- **Approved (23 December):** causes in `A:/sgs-tmp/r8/list/new-causes.md`; Mama's phone checkout button stays pinned as the draft has it. **Needed from Bean:** nothing yet.
 
 The page-group method, decisions, traps and run copies are in `2026-11-25-land-fixes-and-editor-cleanup.md`.
 
@@ -38,6 +38,16 @@ Bean (23 December): the 27 entries measured on 22 December are the register for 
 **After the group:** whole route suite and gates on frozen code, PHPUnit (a helper's full run stalled at 31%), `check-mutation-lists`, three checks in `tests/intake-committed-current.test.mjs` fail where `facts.json` exists (stale committed `effect-template.json` and two Indus `effect:J-45:glare` rows) so refresh the committed inventories from the run copies, push, code review, shared DB reseed, live tests on the header items.
 
 **Also agreed (23 December):** once these builds are joined, cut the live specs (Spec 48 first) and `dev-setup.md` to rules and unbuilt work.
+
+## Left on the recloned pages (24 December, being traced, no fix built)
+
+- **Mama's basket button moves 4px on hover where the draft moves 2px.** The movement is written twice: as the block's own hover movement (`sgsMotion` root) and as Custom CSS on `.sgs-cart__trigger:hover`. Which Fill or Solve step wrote the second is not traced.
+- **Mama's "Add a Taster Trio" button does not change on hover.** The draft turns it dark with cream text; `sgs/cart` has `emptyCtaBgHover` and `emptyCtaColourHover`, and neither was written.
+- **Mama's menu links change their hover background at once, not over 0.2s.** `sgs/nav-bar-menu` paints it on the link's `::before`, but only the link has a transition.
+- **Close crosses (Mama's, Eye Care) sit about 2px higher and draw 1px larger** than the draft's "×" character.
+- **Indus: with a menu open, the draft dims and blurs the floating WhatsApp button; the clone leaves it sharp** above the dimming layer.
+- Mama's smaller rows not traced: "Remove" 3.5px higher, the drawer's social tiles lose their shadow on focus, a tile photo 48px tall instead of 84 on an inner page, two drawer entrances the check calls missing.
+- For the home group, not new: Mama's promise strip under the banner has no side or top spacing (same settings as the 22 December clone); Eye Care's banner has no dark overlay.
 
 ## Causes and fixes that bind
 
