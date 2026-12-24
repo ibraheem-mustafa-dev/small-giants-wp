@@ -139,6 +139,9 @@ test( 'MUST FAIL: a page built from another structure than the Fill run is not j
 	assert.match( leftoverDetail( refused ), /^1 not comparable: page built from another structure/ );
 	assert.equal( await visibility( p, { q: '.cr-ref-p-0', property: 'color', textAt: () => 'rgb(0, 0, 0)', tree: other } ), 'not comparable' );
 	assert.match( ( await unpainted( p, rows, {}, [ node( 0, 'sgs/text' ), node( 1, 'sgs/multi-button' ) ] ) )[ 0 ].notComparable, /prints cr-ref-p-2/, 'a node class the tree does not write' );
+	const [ filled, added ] = [ [ node( 0, 'sgs/text' ), node( 1, 'sgs/multi-button' ) ], [ node( 0, 'sgs/text' ), node( 1, 'sgs/multi-button' ), node( 2, 'sgs/text' ) ] ];
+	assert.equal( ( await unpainted( p, rows, {}, filled, added ) ).length, 0, 'a block the template build added is known from the tree it built' );
+	assert.match( ( await unpainted( p, rows, {}, [ node( 0, 'sgs/text' ), node( 1, 'sgs/button' ) ], added ) )[ 0 ].notComparable, /cr-ref-p-1 is wp-block-sgs-multi-button/, 'the built tree excuses no node the Filled tree writes as another block' );
 	assert.equal( ( await unpainted( p, rows, {}, [ node( 0, 'sgs/text' ), node( 1, 'sgs/multi-button' ), node( 2, 'sgs/text' ) ] ) ).length, 0, 'negative control: the same structure is judged, and the painted row drops' );
 	await p.close();
 } );

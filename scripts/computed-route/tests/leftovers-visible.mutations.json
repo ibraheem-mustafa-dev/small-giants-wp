@@ -73,7 +73,7 @@
 	},
 	{
 		"file": "lib/leftovers-paint.mjs",
-		"find": "const other = tree ? await otherStructure( page, tree ) : null;",
+		"find": "const other = tree ? await otherStructure( page, tree, built ) : null;",
 		"replace": "const other = null;",
 		"why": "the reader judges rows against another page"
 	},
@@ -118,5 +118,17 @@
 		"find": "painted = true;\n\t\t} else if ( got ) {",
 		"replace": "painted = false;\n\t\t} else if ( got ) {",
 		"why": "a part the page does not print is still left over"
+	},
+	{
+		"file": "lib/leftovers-visible.mjs",
+		"find": "...( built ? nodeBlocks( built ) : {} ), ...nodeBlocks( tree )",
+		"replace": "...nodeBlocks( tree )",
+		"why": "a block the template's build added reads as another structure"
+	},
+	{
+		"file": "lib/leftovers-visible.mjs",
+		"find": "...( built ? nodeBlocks( built ) : {} ), ...nodeBlocks( tree )",
+		"replace": "...nodeBlocks( tree ), ...( built ? nodeBlocks( built ) : {} )",
+		"why": "a node both trees write is held to the built tree, so a page built from another structure passes"
 	}
 ]

@@ -97,7 +97,7 @@
 	},
 	{
 		"file": "site-run.mjs",
-		"find": "open = await reader.check( url, open, out );",
+		"find": "open = await reader.check( url, open, out, tree );",
 		"replace": "",
 		"why": "the built page is not read"
 	},

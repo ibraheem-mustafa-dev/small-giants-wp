@@ -121,9 +121,9 @@ export const rowAsk = ( l, q, pseudo ) => {
 
 // The open leftovers the page does not already paint, less those whose draft value would paint nothing different
 // (lib/leftovers-visible.mjs). page: a Playwright page on the built surface at 1440. tree: the Fill run's Filled tree; on a page built
-// from another structure no row is judged, and each stays open naming why (`notComparable`).
-export async function unpainted( page, open, liveSelectors = {}, tree = null ) {
-	const other = tree ? await otherStructure( page, tree ) : null;
+// from another structure no row is judged, and each stays open naming why (`notComparable`). built: the tree the page was built from.
+export async function unpainted( page, open, liveSelectors = {}, tree = null, built = null ) {
+	const other = tree ? await otherStructure( page, tree, built ) : null;
 	if ( other ) {
 		return open.map( ( l ) => ( { ...l, notComparable: other } ) );
 	}
@@ -163,36 +163,35 @@ export function liveSelectorsIn( dir ) {
 	return fs.existsSync( file ) ? Object.assign( {}, ...Object.values( JSON.parse( fs.readFileSync( file, 'utf8' ) ).surfaces ).map( ( s ) => s.liveSelectors || {} ) ) : {};
 }
 
-const filledTree = ( dir ) => {
-	const file = path.join( dir, 'filled.tree.json' );
-	return fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : null;
-};
+const readTree = ( file ) => ( file && fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : null );
 
 // The rows one page load judges: enough that opening the page is a small part of it, few enough that a long list is shared out evenly.
 export const ROWS_PER_PAGE = 60;
 
-// A reader of built pages: check( url, open, dir ) returns the leftovers of the page at `url` it does not paint, in the order given. Each row
-// is judged on its own, so a list is judged in parts, as many at once as `pool` (the walkers' own page budget) gives; completeRuns shares the
-// same pool between surfaces. Every part has a browser of its own: pages of one browser photographed at the same time disturb each other's
-// pictures, and a value that paints nothing then reads as one that does.
+// A reader of built pages: check( url, open, dir, builtFile ) returns the leftovers of the page at `url` it does not paint, in the order
+// given (dir: the Fill run; builtFile: the tree the page was built from). Each row is judged on its own, so a list is judged in parts, as
+// many at once as `pool` (the walkers' own page budget) gives; completeRuns shares the same pool between surfaces. Every part has a browser
+// of its own: pages of one browser photographed at the same time disturb each other's pictures, and a value that paints nothing then reads
+// as one that does.
 export async function builtReader( { load = loadChromium, pool = pagePool(), rows = ROWS_PER_PAGE } = {} ) {
 	const { chromium } = await load();
-	const part = async ( url, open, live, tree ) => {
+	const part = async ( url, open, live, trees ) => {
 		const browser = await chromium.launch();
 		try {
 			const page = await browser.newPage( { viewport: { width: 1440, height: 900 } } );
 			const answer = await page.goto( url, { waitUntil: 'load', timeout: 60000 } );
-			return ! answer || answer.ok() ? await unpainted( page, open, live, tree ) : open;
+			return ! answer || answer.ok() ? await unpainted( page, open, live, ...trees ) : open;
 		} finally {
 			await browser.close();
 		}
 	};
 	return {
 		pool,
-		async check( url, open, dir ) {
-			const [ live, tree ] = [ liveSelectorsIn( dir ), filledTree( dir ) ];
+		async check( url, open, dir, builtFile = null ) {
+			const live = liveSelectorsIn( dir );
+			const trees = [ readTree( path.join( dir, 'filled.tree.json' ) ), readTree( builtFile ) ];
 			const parts = Array.from( { length: Math.ceil( open.length / rows ) }, ( _, i ) => open.slice( i * rows, ( i + 1 ) * rows ) );
-			return ( await inPool( parts, ( p ) => part( url, p, live, tree ), pool, { poll: 1000 } ) ).flat();
+			return ( await inPool( parts, ( p ) => part( url, p, live, trees ), pool, { poll: 1000 } ) ).flat();
 		},
 	};
 }

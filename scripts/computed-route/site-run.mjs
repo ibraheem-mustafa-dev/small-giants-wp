@@ -422,13 +422,13 @@ export const WOO_PAGE_STAGES = [ 'propose', 'fill', 'build', 'solve', 'apply', '
 // ( stage, fn ) => whether the surface goes on. A stage not asked for counts as passed; a stage of WooCommerce's own page
 // (`wooPage`: its role) in WOO_PAGE_STAGES is recorded not applicable, and its walk then stops; a failed stage stops the surface.
 // `fn( waits )` adds the time it queued to `waits.ms`. `now` is the clock.
-export async function completeStage( { key, out, states, note, url = null, reader = null, check = checkRun, db = openDb } ) {
+export async function completeStage( { key, out, states, note, url = null, tree = null, reader = null, check = checkRun, db = openDb } ) {
 	const from = Date.now();
 	try {
 		let open = check( out, { states, db: db() } );
 		// A value the built page already paints is no leftover (lib/leftovers-paint.mjs).
 		if ( open?.length && reader && url ) {
-			open = await reader.check( url, open, out );
+			open = await reader.check( url, open, out, tree );
 			fs.writeFileSync( path.join( out, LEFTOVERS_FILE ), JSON.stringify( open, null, 1 ) );
 		}
 		open && note( key, COMPLETE_STAGE, ! open.length, Date.now() - from, open.length ? leftoverDetail( open ) : 'nothing left over' );
@@ -1375,7 +1375,8 @@ async function siteRun( argv, openRecord ) {
 		await servers.close();
 		await proposer.close();
 	}
-	await completeRuns( { runs: filledRuns, built: stages.includes( 'build' ) || stages.includes( 'apply' ), note } );
+	const builtFrom = ( key ) => ( builtTrees.has( key ) ? path.join( REPO, builtTrees.get( key ) ) : null );
+	await completeRuns( { runs: filledRuns.map( ( r ) => ( { ...r, tree: builtFrom( r.key ) } ) ), built: stages.includes( 'build' ) || stages.includes( 'apply' ), note } );
 	// PF11: the run ends by ranking every page's open walker rows (lib/site-run-rank.mjs), then the gate chain turns the ranked top rows into gaps.json and the framework backlog merges the F rows.
 	if ( stages.includes( 'walk' ) ) {
 		const ranking = writeRanking( { runDir: dir, parityOut: path.join( build, 'qa', 'parity', 'out' ), surfaces: keys, limit: TOP_N } );

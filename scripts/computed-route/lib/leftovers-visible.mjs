@@ -67,9 +67,10 @@ export function nodeBlocks( tree ) {
 }
 
 // Why the page was not built from the tree (a node class on another block, or one the tree does not write), or null. A node the page does
-// not print says nothing: its row is simply not found.
-export async function otherStructure( page, tree ) {
-	const want = nodeBlocks( tree );
+// not print says nothing: its row is simply not found. `built`: the tree the page was built from, where a template's build adds blocks of its
+// own to the Filled tree and numbers them after its last; a node both trees write is held to the Filled tree's block.
+export async function otherStructure( page, tree, built = null ) {
+	const want = { ...( built ? nodeBlocks( built ) : {} ), ...nodeBlocks( tree ) };
 	const surfaces = [ ...new Set( Object.keys( want ).map( ( r ) => r.replace( /-\d+$/, '' ) ) ) ];
 	return page.evaluate( ( { want, surfaces } ) => {
 		const seen = new Map();
