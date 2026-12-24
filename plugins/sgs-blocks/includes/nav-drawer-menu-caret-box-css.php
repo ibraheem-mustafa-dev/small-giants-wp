@@ -32,6 +32,7 @@ require_once __DIR__ . '/helpers-colour-variants.php';
 require_once __DIR__ . '/helpers-border-style.php';
 require_once __DIR__ . '/helpers-hover-state.php';
 require_once __DIR__ . '/helpers-motion-easing.php';
+require_once __DIR__ . '/nav-menu-item-states.php';
 
 if ( ! function_exists( 'sgs_nav_drawer_menu_caret_box_css' ) ) {
 	/**
@@ -223,9 +224,9 @@ if ( ! function_exists( 'sgs_nav_drawer_menu_caret_box_shadow_css' ) ) {
 			? 'transform ' . sgs_flat_duration_ms( $turn_ms, 300 ) . 'ms ' . sgs_motion_easing_css( $turn_key, (string) ( $attributes['submenuCaretTurnEasingCustom'] ?? '' ), 'ease' )
 			: 'transform var(--sgs-ndm-motion, 200ms ease)';
 		$normal      = $shadow['normal'] ? implode( ';', $shadow['normal'] ) . ';' : '';
-		$css         = $bem . 'caret{' . $normal . 'transition:' . $turn . ',' . $glow . ';}';
+		$css         = $bem . 'caret{' . $normal . 'transition:' . sgs_nav_item_transition_list( array( $turn, $glow ) ) . ';}';
 		if ( $on_all ) {
-			$css .= $bem . 'trailing-icon{' . $normal . 'transition:' . $glow . ';}';
+			$css .= $bem . 'trailing-icon{' . $normal . 'transition:' . sgs_nav_item_transition_list( array( $glow ) ) . ';}';
 		}
 		if ( $shadow['hover'] ) {
 			$css .= sgs_nav_drawer_menu_caret_box_row_hover_css( $shadow['hover'], $uid_sel, $on_all );

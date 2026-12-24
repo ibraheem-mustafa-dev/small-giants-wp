@@ -25,6 +25,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/helpers-border-style.php';
 require_once __DIR__ . '/nav-menu-solid-css.php';
+require_once __DIR__ . '/nav-menu-item-states.php';
 
 if ( ! function_exists( 'sgs_nav_shared_submenu_link_css' ) ) {
 	/**
@@ -97,12 +98,18 @@ if ( ! function_exists( 'sgs_nav_shared_submenu_link_css' ) ) {
 		if ( '' !== $sublink_bg_normal ) {
 			$css .= $sublink_sel . '{' . $sublink_bg_normal . ';}';
 		}
-		if ( '' !== $sublink_bg_current ) {
-			$css .= $sublink_sel . '[aria-current="page"]{' . $sublink_bg_current . ';}';
-		}
-		if ( '' !== $sublink_bg_hover ) {
-			$css .= sgs_hover_state_rules( $sublink_sel, $sublink_bg_hover, ':focus-visible' );
-		}
+		// `surface-alt` is the block.json default: it (or nothing) is no chosen Current fill, so Hover still paints the
+		// current row. A chosen fill prints after Hover and holds.
+		$bg_current_chosen = ! in_array( (string) ( $attributes['submenuLinkBgCurrent'] ?? '' ), array( '', 'surface-alt' ), true );
+		$bg_current_css    = '' !== $sublink_bg_current ? $sublink_sel . '[aria-current="page"]{' . $sublink_bg_current . ';}' : '';
+		$css              .= sgs_nav_item_state_group(
+			array(),
+			array(
+				'rest'    => array( $bg_current_chosen ? '' : $bg_current_css ),
+				'pointed' => array( '' !== $sublink_bg_hover ? sgs_hover_state_rules( $sublink_sel, $sublink_bg_hover, ':focus-visible' ) : '' ),
+				'current' => array( $bg_current_chosen ? $bg_current_css : '' ),
+			)
+		);
 
 		// The lines between submenu rows are the shared Separators setting
 		// (`submenuSeparators`, includes/nav-menu-separators.php), not a link border.
@@ -112,7 +119,16 @@ if ( ! function_exists( 'sgs_nav_shared_submenu_link_css' ) ) {
 		// `check-dead-controls.js`. The hover trio has no branch in the shared
 		// helper at all, hence the block-private companion emitter beside it.
 		$css .= sgs_typography_css_rule( $attributes, 'submenu', $sublink_sel, '', false, false, sgs_object_attr_keys( preg_replace( '/^sgs-/', 'sgs/', $bem_root ) ) );
-		$css .= sgs_nav_shared_typography_hover_rule( $attributes, 'submenu', $sublink_sel, $submenu_sweep_hover );
+		// The current page's sub-item takes the item's Current weight, over the hover weight, under the same
+		// never-lighter guard as the item's (FR-41-6).
+		$item_weight_current = (int) ( $attributes['itemFontWeightCurrent'] ?? 0 );
+		$css                .= sgs_nav_item_state_group(
+			array(),
+			array(
+				'pointed' => array( sgs_nav_shared_typography_hover_rule( $attributes, 'submenu', $sublink_sel, $submenu_sweep_hover ) ),
+				'current' => array( $item_weight_current > (int) ( $attributes['itemFontWeight'] ?? 0 ) ? $sublink_sel . '[aria-current="page"]{font-weight:' . $item_weight_current . ';}' : '' ),
+			)
+		);
 
 		/*
 		 * No unconditional hover tint is emitted on `.{bem}__sublink:hover`:
@@ -145,12 +161,8 @@ if ( ! function_exists( 'sgs_nav_shared_submenu_link_css' ) ) {
 		 * identically to the drawer's own nav-drawer-menu instance — the burger menu
 		 * holds a second instance and must not need its own rules.
 		 */
-		//The Current colour reads the
-		// `--sgs-nm-submenu-current-colour` written from `submenuColourCurrent` in
-		// nav-menu-submenu-css.php, where the `[aria-current="page"]` rule itself is
-		// emitted (Current BEFORE Hover, FR-41-3). The bar's own current-page weight
-		// is `itemFontWeightCurrent` under FR-41-6's never-lighter guard. Nothing is
-		// emitted here.
+		// The Current colour and weight of a sub-item are printed with their Hover rules (the colour in
+		// nav-menu-submenu-css.php, the weight above); nothing is emitted here.
 
 		/*
 		 * The featured sub-item rule's `var()` half is attribute-driven:

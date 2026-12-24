@@ -156,16 +156,6 @@
 	min-height: 44px;
 	padding: 8px var(--sgs-nav-link-pad-end) 8px 12px;
 	text-decoration: none;
-	/*
-	 * `--sgs-nav-item-motion` — published by
-	 * includes/nav-menu-item-transition-css.php ONLY when `itemMotionDuration`
-	 * is set (U-18 nav audit §5: itemMotionDuration/itemMotionEasing were
-	 * wired to the label-roll crossfade only, never to this rule). Unset
-	 * falls through to today's `--wp--custom--transition--fast, 150ms ease)`
-	 * fallback unchanged.
-	 */
-	transition: background-color var(--sgs-nav-item-motion, var(--wp--custom--transition--fast, 150ms ease)),
-		color var(--sgs-nav-item-motion, var(--wp--custom--transition--fast, 150ms ease));
 	white-space: nowrap;
 }
 
@@ -185,8 +175,6 @@
 	min-height: var(--sgs-nav-item-min-h, 44px);
 	padding: 8px var(--sgs-nav-link-pad-end) 8px 12px;
 	position: relative;
-	transition: background-color var(--sgs-nav-item-motion, var(--wp--custom--transition--fast, 150ms ease)),
-		color var(--sgs-nav-item-motion, var(--wp--custom--transition--fast, 150ms ease));
 }
 
 .sgs-nav-bar-menu__box > .sgs-nav-bar-menu__link {

@@ -69,7 +69,7 @@ require_once dirname( __DIR__, 3 ) . '/includes/nav-menu-submenu-link-css.php';
 // markup.php -> nav-drawer-menu-items.php -> nav-drawer-menu-extras-css.php)
 // so scripts/colour-codemod/survey.js's findRequiredFiles() — which reads
 // only render.php's OWN require statements, one level, not the whole chain —
-// can trace itemColourOpen/itemBadge*/itemDisabledColour/itemTrailingIconColour
+// can trace itemBadge*/itemDisabledColour/itemTrailingIconColour
 // back to the real sgs_text_colour_decl()/sgs_background_paint_decl() calls
 // inside it, instead of reporting them "current: unknown" (2026-09-28).
 require_once dirname( __DIR__, 3 ) . '/includes/nav-drawer-menu-parity-css.php';
@@ -419,16 +419,26 @@ $sgs_nm_marker_colour_hover_gradient   = (string) ( $attributes['sublinkMarkerCo
 $sgs_nm_marker_colour_current_gradient = (string) ( $attributes['sublinkMarkerColourCurrentGradient'] ?? '' );
 
 $sgs_nm_marker_css = '';
+// The marker's hover and Current looks, printed in the items' own order (sgs_nav_item_state_group()).
+$sgs_nm_marker_pointed = '';
+$sgs_nm_marker_current = '';
+$sgs_nm_current_marker = $sgs_nm_sublink_sel . '[aria-current="page"] .sgs-nav-drawer-menu__sublink-marker';
 
 if ( '' !== $sgs_nm_marker_colour ) {
 	$sgs_nm_marker_css .= $sgs_nm_marker_sel . '{color:' . sgs_colour_value( $sgs_nm_marker_colour ) . ';}';
 }
 if ( '' !== $sgs_nm_marker_colour_current ) {
-	$sgs_nm_marker_css .= $sgs_nm_sublink_sel . '[aria-current="page"] .sgs-nav-drawer-menu__sublink-marker{color:'
-		. sgs_colour_value( $sgs_nm_marker_colour_current ) . ';}';
+	// A chosen Current colour also switches off a resting or hover gradient on the marker.
+	$sgs_nm_marker_current_decls = 'color:' . sgs_colour_value( $sgs_nm_marker_colour_current ) . ';';
+	if ( '' !== $sgs_nm_marker_colour_gradient . $sgs_nm_marker_colour_hover_gradient ) {
+		$sgs_nm_marker_current_decls .= in_array( $sgs_nm_marker_source, array( 'dashicon', 'emoji' ), true )
+			? 'background-image:none;-webkit-text-fill-color:currentColor;'
+			: 'stroke:currentColor;';
+	}
+	$sgs_nm_marker_current .= $sgs_nm_current_marker . '{' . $sgs_nm_marker_current_decls . '}';
 }
 if ( '' !== $sgs_nm_marker_colour_hover ) {
-	$sgs_nm_marker_css .= sgs_hover_state_rules(
+	$sgs_nm_marker_pointed .= sgs_hover_state_rules(
 		$sgs_nm_sublink_sel,
 		'color:' . sgs_colour_value( $sgs_nm_marker_colour_hover ),
 		':focus-visible',
@@ -460,7 +470,7 @@ $sgs_nm_marker_grad_hover = sgs_icon_gradient_css(
 );
 $sgs_nm_sublink_marker    = sgs_svg_inject_defs( $sgs_nm_sublink_marker, $sgs_nm_marker_grad_hover['defs'] );
 if ( '' !== $sgs_nm_marker_grad_hover['css'] ) {
-	$sgs_nm_marker_css .= sgs_hover_state_rules(
+	$sgs_nm_marker_pointed .= sgs_hover_state_rules(
 		$sgs_nm_sublink_sel,
 		$sgs_nm_marker_grad_hover['css'],
 		':focus-visible',
@@ -468,24 +478,30 @@ if ( '' !== $sgs_nm_marker_grad_hover['css'] ) {
 	);
 }
 if ( '' !== $sgs_nm_marker_grad_hover['fallback_rule'] ) {
-	$sgs_nm_marker_css .= $sgs_nm_marker_grad_hover['fallback_rule'];
+	$sgs_nm_marker_pointed .= $sgs_nm_marker_grad_hover['fallback_rule'];
 }
 
-// Gradient — current page (never guarded, matches FR-41-3 binding rule 3).
+// Gradient — current page (never guarded: it is not pointer-dependent).
 $sgs_nm_marker_grad_current = sgs_icon_gradient_css(
 	$sgs_nm_marker_source,
 	$sgs_nm_marker_colour_current_gradient,
 	$uid . '-smkc',
-	$sgs_nm_sublink_sel . '[aria-current="page"] .sgs-nav-drawer-menu__sublink-marker'
+	$sgs_nm_current_marker
 );
 $sgs_nm_sublink_marker      = sgs_svg_inject_defs( $sgs_nm_sublink_marker, $sgs_nm_marker_grad_current['defs'] );
 if ( '' !== $sgs_nm_marker_grad_current['css'] ) {
-	$sgs_nm_marker_css .= $sgs_nm_sublink_sel . '[aria-current="page"] .sgs-nav-drawer-menu__sublink-marker{'
-		. $sgs_nm_marker_grad_current['css'] . ';}';
+	$sgs_nm_marker_current .= $sgs_nm_current_marker . '{' . $sgs_nm_marker_grad_current['css'] . ';}';
 }
 if ( '' !== $sgs_nm_marker_grad_current['fallback_rule'] ) {
-	$sgs_nm_marker_css .= $sgs_nm_marker_grad_current['fallback_rule'];
+	$sgs_nm_marker_current .= $sgs_nm_marker_grad_current['fallback_rule'];
 }
+$sgs_nm_marker_css .= sgs_nav_item_state_group(
+	array(),
+	array(
+		'pointed' => array( $sgs_nm_marker_pointed ),
+		'current' => array( $sgs_nm_marker_current ),
+	)
+);
 
 // Per-item opt-out from the mega item's plain-link degrade in the drawer
 // (megaDrawerFallbackIds attribute).

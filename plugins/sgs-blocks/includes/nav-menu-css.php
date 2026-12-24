@@ -60,6 +60,7 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 	// the padding go on the box, the colour goes on the box and is inherited by the words and the arrow, and a property
 	// the link sets itself (weight, decoration, sweep) goes on the words in the box.
 	$states  = sgs_nav_item_states( $uid_sel, $bem_root, $attributes );
+	$css    .= sgs_nav_item_speed_css( $uid_sel, $bem_root );
 	$pointed = sgs_nav_item_pointed_states();
 	$words   = array( 'words' => $bem_root );
 	$tail    = array( 'tail' => true );
@@ -227,15 +228,12 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 	$item_bg_gradient = sgs_css_gradient_value( $attributes['itemBgGradient'] ?? '' );
 
 	/*
-	 * Shape + motion come from ATTRIBUTES and theme TOKENS, never literals: a literal
-	 * `border-radius`, featured `font-weight` or transition duration would bypass
-	 * a token theme.json already ships (--wp--custom--border-radius--medium,
-	 * --wp--custom--transition--fast), so a client changing their theme's radius or
-	 * motion scale would see the nav ignore it. Literal fallbacks are kept inside var() so
-	 * the block still renders correctly on a non-SGS theme (the standalone-framework rule).
-	 * The token itself (`$transition_fast`) is applied in the sibling file
-	 * `nav-menu-item-border-featured-css.php`, which owns the featured-item hover
-	 * transitions this rationale describes — nothing in THIS file emits a transition.
+	 * Shape comes from ATTRIBUTES and theme TOKENS, never literals: a literal
+	 * `border-radius` or featured `font-weight` would bypass
+	 * a token theme.json already ships (--wp--custom--border-radius--medium), so a client
+	 * changing their theme's radius would see the nav ignore it. Literal fallbacks are kept
+	 * inside var() so the block still renders correctly on a non-SGS theme (the
+	 * standalone-framework rule). The item's speed is sgs_nav_item_speed_css().
 	 */
 
 	/*
@@ -357,28 +355,39 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 		$item_text_sweep  = sgs_nav_shared_text_sweep_css(
 			$link_sel,
 			'' !== $item_colour ? sgs_colour_value( $item_colour ) : '',
-			$item_sweep_hover
+			$item_sweep_hover,
+			true,
+			$link_sel . ':where(:not(.' . $bem_root . '__box))'
 		);
 	}
 
+	// The item's colour in each state, printed in one order by sgs_nav_item_state_group().
+	$colour = array(
+		'rest'    => array(),
+		'pointed' => array(),
+		'open'    => array(),
+		'current' => array(),
+	);
+
+	$item_colour_decl = '';
 	if ( '' !== $item_text_sweep['base'] ) {
-		$css .= $item_text_sweep['base'];
+		$colour['rest'][] = $item_text_sweep['base'];
 	} elseif ( '' !== $item_colour_effective ) {
 		$item_colour_decl = sgs_text_colour_decl( $item_colour_effective );
 		if ( '' !== $item_colour_decl ) {
 			// A gradient clips to glyphs, so it goes on the words; a flat colour goes on the box and the arrow takes it.
-			$css .= sgs_nav_item_state_rule( $states, array( 'rest' ), $item_colour_decl . ';', str_contains( $item_colour_decl, 'gradient(' ) ? $words : $tail );
+			$colour['rest'][] = array( $item_colour_decl . ';', str_contains( $item_colour_decl, 'gradient(' ) ? $words : $tail );
 		}
-		$css .= sgs_text_colour_gradient_fallback_rule( $link_sel, $item_colour_effective );
+		$colour['rest'][] = sgs_text_colour_gradient_fallback_rule( $link_sel, $item_colour_effective );
 	}
 	// A sweep paints its own resting words, so the flat colour is the only one in play under it.
-	$css .= sgs_nav_item_state_rule( $states, array( 'rest' ), $solid( '' !== $item_text_sweep['base'] ? $item_colour : $item_colour_effective, $item_colour ), $tail );
+	$colour['rest'][] = array( $solid( '' !== $item_text_sweep['base'] ? $item_colour : $item_colour_effective, $item_colour ), $tail );
 
-	// ⛔ Current BEFORE Hover, and never guarded — it is not pointer-dependent. The item of a page under it (a dropdown
-	// child, a link in its panel) shows the same Current look.
+	// Current is never guarded: it is not pointer-dependent. The item of a page under it (a dropdown child, a link in its
+	// panel) shows the same Current look.
 	if ( '' !== $item_colour_current ) {
-		$css .= sgs_nav_item_state_rule( $states, array( 'current', 'parent' ), 'color:' . sgs_colour_value( $item_colour_current ) . ';', $tail );
-		$css .= sgs_nav_item_state_rule( $states, array( 'current', 'parent' ), $solid( $item_colour_current ), $tail );
+		$colour['current'][] = array( 'color:' . sgs_colour_value( $item_colour_current ) . ';', $tail );
+		$colour['current'][] = array( $solid( $item_colour_current ), $tail );
 	}
 
 	// G-13 itemHoverScope: the sweep's BASE half (resting appearance) stays on
@@ -396,33 +405,70 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 		: $item_text_sweep['hover'];
 
 	if ( '' !== $item_text_sweep_hover ) {
-		$css .= $item_text_sweep_hover;
+		$colour['pointed'][] = $item_text_sweep_hover;
 		// The words hold the swept state wherever the item holds its hover, and the arrow takes the hover colour.
-		$css .= sgs_nav_item_state_rule( $states, $pointed, 'background-position:0 0;', $words );
-		$css .= sgs_nav_item_state_rule( $states, $pointed, 'color:' . $item_sweep_hover . ';', $tail );
-		$css .= sgs_nav_item_state_rule( $states, $pointed, $solid( $item_colour_hover ), $tail );
+		$colour['pointed'][] = array( 'background-position:0 0;', $words );
+		$colour['pointed'][] = array( 'color:' . $item_sweep_hover . ';', $tail );
+		$colour['pointed'][] = array( $solid( $item_colour_hover ), $tail );
 	} elseif ( 'none' !== $t_text && '' !== $item_colour_hover_effective ) {
 		// itemColourHoverGradient: sgs_text_colour_decl() detects a gradient function on its own and swaps in the
 		// background-clip:text declaration set; a flat colour resolves via `color:`. Guarded on a non-empty decl (an
 		// invalid stored value resolves to '', matching every other colour branch in this file).
 		$item_colour_hover_decl = sgs_text_colour_decl( $item_colour_hover_effective );
 		if ( '' !== $item_colour_hover_decl ) {
-			$css .= sgs_nav_item_state_rule( $states, $pointed, $item_colour_hover_decl . ';', str_contains( $item_colour_hover_decl, 'gradient(' ) ? $words : $tail );
-			$css .= sgs_text_colour_gradient_fallback_rule(
+			$colour['pointed'][] = array( $item_colour_hover_decl . ';', str_contains( $item_colour_hover_decl, 'gradient(' ) ? $words : $tail );
+			$colour['pointed'][] = sgs_text_colour_gradient_fallback_rule(
 				$link_hover_sel . ':hover' . ( sgs_focus_rests_active() ? '' : ',' . $link_hover_sel . ':focus-visible' ),
 				$item_colour_hover_effective
 			);
 			// Under a hover gradient the icons take the client's own flat hover colour, not the built-in default.
-			$css .= sgs_nav_item_state_rule( $states, $pointed, $solid( $item_colour_hover_effective, (string) ( $attributes['itemColourHover'] ?? '' ) ), $tail );
+			$colour['pointed'][] = array( $solid( $item_colour_hover_effective, (string) ( $attributes['itemColourHover'] ?? '' ) ), $tail );
 		}
 	}
 
-	// The Open state: a bar item whose dropdown or mega panel is open. It out-ranks hover by specificity, so it holds
-	// while the pointer is on the item. The drawer's open state is its accordion's (nav-drawer-menu-parity-css.php).
+	// The Open state: an item whose dropdown, mega panel or drawer accordion is open. It holds while pointed at.
 	$item_colour_open = (string) ( $attributes['itemColourOpen'] ?? '' );
 	if ( '' !== sgs_colour_value( $item_colour_open ) ) {
-		$css .= sgs_nav_item_state_rule( $states, array( 'open' ), 'color:' . sgs_colour_value( $item_colour_open ) . ';' );
-		$css .= sgs_nav_item_state_rule( $states, array( 'open' ), $solid( $item_colour_open ) );
+		$colour['open'][] = array( 'color:' . sgs_colour_value( $item_colour_open ) . ';', $tail );
+		$colour['open'][] = array( $solid( $item_colour_open ), $tail );
+	}
+
+	// Words painted by a gradient or a sweep ignore the box's colour, so the Current colour also goes on the words and
+	// switches that paint off. A featured item keeps its own colour.
+	$painted_words = '' !== $item_text_sweep['base']
+		|| str_contains( $item_colour_decl, 'gradient(' )
+		|| str_contains( (string) $item_colour_hover_effective, 'gradient(' );
+	if ( '' !== $item_colour_current && $painted_words ) {
+		$colour['current'][] = array(
+			'color:' . sgs_colour_value( $item_colour_current ) . ';background-image:none;-webkit-text-fill-color:currentColor;text-decoration-color:currentColor;',
+			$words + array( 'suffix' => ':where(:not(.' . $bem_root . '__item--featured *))' ),
+		);
+	}
+	$css .= sgs_nav_item_state_group( $states, $colour );
+
+	// The item's weight in each state.
+	$weight = array(
+		'pointed' => array(
+			sgs_nav_shared_typography_hover_rule(
+				$attributes,
+				'item',
+				$link_sel,
+				$item_sweep_hover,
+				static fn( string $decls ): string => sgs_nav_item_state_rule( $states, $pointed, $decls . ';', $words )
+			),
+		),
+		'current' => array(),
+	);
+
+	// Under `highlight` the per-item hover FILL is suppressed below
+	// (FR-41-14/FR-41-25 — the shared sliding pill is the ONE background shape
+	// for non-resting states). The pill becomes illegible when an operator sets
+	// `itemBg`/`itemBgHover` to the same token, so a font-weight bump is a second
+	// signal that reads whatever colour pair is picked. Emitted under `highlight`
+	// without any colour comparison: it costs nothing when the colours differ.
+	if ( 'highlight' === $t_bg ) {
+		$highlight_hover_weight = max( 700, (int) ( $attributes['itemFontWeight'] ?? 400 ) + 200 );
+		$weight['pointed'][]    = array( 'font-weight:' . $highlight_hover_weight . ';', $words );
 	}
 
 	// FR-41-6 — the Current-state weight, under the NEVER-LIGHTER rule. An
@@ -432,17 +478,9 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 	// "600" always emits.
 	$item_weight_current = (int) ( $attributes['itemFontWeightCurrent'] ?? 0 );
 	if ( $item_weight_current > (int) ( $attributes['itemFontWeight'] ?? 0 ) ) {
-		$css .= sgs_nav_item_state_rule( $states, array( 'current', 'parent' ), 'font-weight:' . $item_weight_current . ';', $words );
-		$css .= $uid_sel . ' .' . $bem_root . '__sublink[aria-current="page"]{font-weight:' . $item_weight_current . ';}';
+		$weight['current'][] = array( 'font-weight:' . $item_weight_current . ';', $words );
 	}
-
-	$css .= sgs_nav_shared_typography_hover_rule(
-		$attributes,
-		'item',
-		$link_sel,
-		$item_sweep_hover,
-		static fn( string $decls ): string => sgs_nav_item_state_rule( $states, $pointed, $decls . ';', $words )
-	);
+	$css .= sgs_nav_item_state_group( $states, $weight );
 
 	/*
 	 * ── ITEM OPACITY + hover padding shift (M-21, item_states). ───────────────
@@ -460,11 +498,11 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 	 */
 	$item_opacity = $attributes['itemOpacity'] ?? null;
 	if ( is_numeric( $item_opacity ) ) {
-		$css .= sgs_nav_item_state_rule( $states, array( 'rest' ), 'opacity:' . max( 0, min( 1, (float) $item_opacity ) ) . ';', $tail );
+		$css .= sgs_nav_item_state_group( $states, array( 'rest' => array( array( 'opacity:' . max( 0, min( 1, (float) $item_opacity ) ) . ';', $tail ) ) ) );
 	}
 	$item_opacity_hover = $attributes['itemOpacityHover'] ?? null;
 	if ( is_numeric( $item_opacity_hover ) ) {
-		$css .= sgs_nav_item_state_rule( $states, $pointed, 'opacity:' . max( 0, min( 1, (float) $item_opacity_hover ) ) . ';', $tail );
+		$css .= sgs_nav_item_state_group( $states, array( 'pointed' => array( array( 'opacity:' . max( 0, min( 1, (float) $item_opacity_hover ) ) . ';', $tail ) ) ) );
 	}
 
 	/*
@@ -483,9 +521,9 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 		// block's shared item-motion pair (--sgs-nav-item-motion, published once itemMotionDuration is set,
 		// includes/nav-menu-item-transition-css.php), else 350ms on the house easing.
 		$css .= $link_sel . ' .' . $bem_root . '__link-text{transition:translate var(--sgs-nav-item-motion, 350ms var(--wp--custom--easing--emphasised, ease));}';
-		$css .= sgs_nav_item_state_rule( $states, $pointed, 'translate:' . $item_padding_shift . ' 0;', array( 'suffix' => ' .' . $bem_root . '__link-text' ) );
+		$css .= sgs_nav_item_state_group( $states, array( 'pointed' => array( array( 'translate:' . $item_padding_shift . ' 0;', array( 'suffix' => ' .' . $bem_root . '__link-text' ) ) ) ) );
 	} elseif ( '' !== $item_padding_shift ) {
-		$css .= sgs_nav_item_state_rule( $states, $pointed, 'padding-inline-start:calc(var(--sgs-nav-link-pad-start, 12px) + ' . $item_padding_shift . ');' );
+		$css .= sgs_nav_item_state_group( $states, array( 'pointed' => array( array( 'padding-inline-start:calc(var(--sgs-nav-link-pad-start, 12px) + ' . $item_padding_shift . ');' ) ) ) );
 	}
 
 	/*
@@ -521,24 +559,6 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 		? sgs_background_paint_decl( (string) $attributes['itemBgOpen'], '' )
 		: '';
 
-	// Under `highlight` the per-item hover FILL is
-	// unconditionally suppressed above (FR-41-14/FR-41-25 — the shared sliding
-	// pill is the ONE background shape for non-resting states). That is
-	// correct when the pill's colour visibly differs from the resting fill —
-	// it becomes illegible only when an operator sets `itemBg`/`itemBgHover`
-	// to the SAME token (background never visibly moves; the only signal left
-	// is the text-colour flip, which can itself be near-identical to the
-	// resting text). A font-weight bump is a SECOND signal that is discernible
-	// unconditionally, regardless of which colour pair an operator picks —
-	// same "never lighter" technique this file already ships for the
-	// Current-state weight rule (`itemFontWeightCurrent`, above). Emitted
-	// UNCONDITIONALLY under `highlight` (not gated on any colour comparison):
-	// it costs nothing when the colours already differ.
-	if ( 'highlight' === $t_bg ) {
-		$highlight_hover_weight = max( 700, (int) ( $attributes['itemFontWeight'] ?? 400 ) + 200 );
-		$css .= sgs_nav_item_state_rule( $states, $pointed, 'font-weight:' . $highlight_hover_weight . ';', $words );
-	}
-
 	if ( '' !== $item_bg_normal_decl || '' !== $item_bg_hover_decl || '' !== $item_bg_current_decl || '' !== $item_bg_open_decl ) {
 		// Radius only ever rounds a VISIBLE fill (G13 scenario 4) — emitted here,
 		// alongside the background branch it exists for, not unconditionally.
@@ -560,18 +580,28 @@ if ( ! function_exists( 'sgs_nav_shared_item_state_css' ) ) {
 		$css     .= $box_sel . '{position:relative;isolation:isolate;}';
 		$css     .= $box_sel . '::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;'
 			. $item_bg_normal_decl . ';}';
-		$before = array( 'suffix' => '::before' );
-		// Current before Hover, same tie-breaker rule as the text row above.
-		if ( '' !== $item_bg_current_decl ) {
-			$css .= sgs_nav_item_state_rule( $states, array( 'current', 'parent' ), $item_bg_current_decl . ';', $before );
-		}
+		$fill = array(
+			'pointed' => array(),
+			'open'    => array(),
+			'current' => array(),
+		);
 		if ( '' !== $item_bg_hover_decl ) {
-			$css .= sgs_nav_item_state_rule( $states, array_merge( $pointed, array( 'mega_held', 'mega_held_keys' ) ), $item_bg_hover_decl . ';', $before );
+			$fill['pointed'][] = array(
+				$item_bg_hover_decl . ';',
+				array(
+					'suffix' => '::before',
+					'mega'   => true,
+				),
+			);
 		}
-		// Open after Hover: an open item keeps its open fill while pointed at.
+		// An open item keeps its open fill while pointed at.
 		if ( '' !== $item_bg_open_decl ) {
-			$css .= sgs_nav_item_state_rule( $states, array( 'open' ), $item_bg_open_decl . ';', $before );
+			$fill['open'][] = array( $item_bg_open_decl . ';', array( 'suffix' => '::before' ) );
 		}
+		if ( '' !== $item_bg_current_decl ) {
+			$fill['current'][] = array( $item_bg_current_decl . ';', array( 'suffix' => '::before' ) );
+		}
+		$css .= sgs_nav_item_state_group( $states, $fill );
 	}
 
 	// Item BORDER (three states, the line, the Sweep band) and item SEPARATOR — emitted by

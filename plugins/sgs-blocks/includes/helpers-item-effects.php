@@ -51,9 +51,10 @@ if ( ! function_exists( 'sgs_sibling_dim_css' ) ) {
 	 * @param string $paint_sel  The painted descendant of an item (e.g. ` .x__link`), or ''.
 	 * @param array  $attributes Block attributes (`siblingDimColour`, `siblingDimOpacity`).
 	 * @param string $extra_decl A further declaration that holds with the dim, or ''.
+	 * @param string $transition The painted element's `transition` value, or '' for colour and opacity on the item-effect pair.
 	 * @return string CSS, or '' when neither dim value is set.
 	 */
-	function sgs_sibling_dim_css( string $list_sel, string $item_sel, string $paint_sel, array $attributes, string $extra_decl = '' ): string {
+	function sgs_sibling_dim_css( string $list_sel, string $item_sel, string $paint_sel, array $attributes, string $extra_decl = '', string $transition = '' ): string {
 		$decls = array();
 		// Flat colour or gradient (the text-gradient trio; a gradient wins).
 		$value     = sgs_resolve_text_colour_or_gradient(
@@ -77,7 +78,7 @@ if ( ! function_exists( 'sgs_sibling_dim_css' ) ) {
 		// One level of :has() only: a :has() nested in another is invalid and the browser drops the rule.
 		$key_sel = $list_sel . ':has(> ' . $item_sel . ' :focus-visible) > ' . $item_sel . ':not(:has(:focus-visible))' . $paint_sel;
 
-		$css  = $list_sel . ' > ' . $item_sel . $paint_sel . '{transition:color ' . sgs_item_motion_transition( $attributes ) . ',opacity ' . sgs_item_motion_transition( $attributes ) . ';}';
+		$css  = $list_sel . ' > ' . $item_sel . $paint_sel . '{transition:' . ( '' !== $transition ? $transition : 'color ' . sgs_item_motion_transition( $attributes ) . ',opacity ' . sgs_item_motion_transition( $attributes ) ) . ';}';
 		$css .= sgs_hover_media_wrap( SGS_HOVER_NOT_TOUCH . ' ' . $hover_sel . '{' . $body . ';}' );
 		$css .= sgs_focus_rests_active() ? '' : $key_sel . '{' . $body . ';}';
 		// Browsers without background-clip:text get the gradient's first stop.

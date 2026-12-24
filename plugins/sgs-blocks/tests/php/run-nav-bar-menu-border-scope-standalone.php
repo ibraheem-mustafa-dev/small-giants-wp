@@ -68,7 +68,7 @@ $check( $has( $label, $box . '::after{' . $band ) && $has( $label, 'content-box 
 $check( $has( $label, $box . '{position:relative;}' ), '3. label: the box is the band\'s containing block' );
 $check( ! $has( $label, '__subtoggle)::after' ), '3. label: one band per item, the same rule with an arrow and without' );
 $check( $has( $label, 'border-color:#D8CA50' ), '3. label: the current colour still rides the box\'s border-color the band inherits' );
-$check( ! $has( $label, 'border-radius' ), '3. label: no radius reaches the band' );
+$check( ! $has( $label, 'border-radius:' ), '3. label: no radius reaches the band' );
 
 // No bottom width: nothing painted.
 $none = sgs_nav_shared_item_state_css( array( 'itemBorderScope' => 'label', 'itemBorderColour' => '#fff' ), '.u', 'sgs-nav-bar-menu' );

@@ -26,6 +26,7 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/nav-menu-solid-css.php';
+require_once __DIR__ . '/nav-menu-item-states.php';
 
 if ( ! function_exists( 'sgs_nav_shared_submenu_css' ) ) {
 	/**
@@ -762,7 +763,8 @@ if ( ! function_exists( 'sgs_nav_shared_submenu_css' ) ) {
 			$sublink_sweep       = sgs_nav_shared_text_sweep_css(
 				$sublink_sweep_sel,
 				'' !== $submenu_colour ? sgs_colour_value( $submenu_colour ) : '',
-				$submenu_sweep_hover
+				$submenu_sweep_hover,
+				true
 			);
 		}
 
@@ -782,40 +784,42 @@ if ( ! function_exists( 'sgs_nav_shared_submenu_css' ) ) {
 		$css     .= '' !== $sub_rest ? $sublink_sel . '{' . $sub_rest . '}' : '';
 
 		/*
-		 * Current BEFORE Hover, and never guarded (FR-41-3 binding rule 3).
+		 * The Current colour is written as the custom property the `[aria-current="page"]` rule consumes (FR-41-15),
+		 * with `text` as the floor for a cleared value. Never guarded: it is not pointer-dependent.
 		 *
-		 * FR-41-15: the Current colour is written as the custom property
-		 * the `[aria-current="page"]` rule below consumes, rather than as a second
-		 * competing rule, so the rule is attribute-driven. The unset-fallback token
-		 * in that rule is `text`; `submenuColourCurrent` defaults to `text` in
-		 * block.json, so this branch fires unconditionally in practice and the
-		 * fallback remains as the safety floor for an explicitly-cleared value.
+		 * `text` is the block.json default, so it (or nothing) means the client chose no Current colour: the rule
+		 * then prints at rest and Hover still changes the current row. A chosen colour prints after Hover and holds.
 		 */
 		if ( '' !== $submenu_colour_current ) {
 			$css .= $uid_sel . '{--sgs-nm-submenu-current-colour:' . sgs_colour_value( $submenu_colour_current ) . ';}';
 		}
 
-		/*
-		 * FR-41-3 tie-break — the `[aria-current="page"]` colour rule emits HERE,
-		 * before the Hover rule below, mirroring nav-menu-css.php's own documented
-		 * pattern ("Current BEFORE Hover, and never guarded — both states differ
-		 * from the base by one single-specificity suffix, so the pair always ties
-		 * and source order is the only tie-breaker: hover wins when you point at
-		 * the item for the page you are already on"). Both rules are (0,3,0), so
-		 * emitting Current after Hover would let Current win the tie — backwards
-		 * from the item family's own precedent.
-		 */
-		$css .= $uid_sel . ' .' . $bem_root . '__sublink[aria-current="page"]{'
-			. 'color:var(--sgs-nm-submenu-current-colour, var(--wp--preset--color--text, currentColor));}';
-		$sub_current = $solid( '' !== $submenu_colour_current ? $submenu_colour_current : 'text' );
-		$css        .= '' !== $sub_current ? $uid_sel . ' .' . $bem_root . '__sublink[aria-current="page"]{' . $sub_current . '}' : '';
-
-		if ( '' !== $sublink_sweep['hover'] ) {
-			$css .= $sublink_sweep['hover'];
-		} elseif ( 'none' !== $t_sub_text && '' !== $submenu_colour_hover ) {
-			$css .= sgs_hover_state_rules( $sublink_sel, 'color:' . sgs_colour_value( $submenu_colour_hover ), ':focus-visible' );
-			$css .= sgs_hover_state_rules( $sublink_sel, $solid( $submenu_colour_hover ), ':focus-visible' );
+		$current_chosen = ! in_array( $submenu_colour_current, array( '', 'text' ), true );
+		$current_decls  = 'color:var(--sgs-nm-submenu-current-colour, var(--wp--preset--color--text, currentColor));';
+		$current_css    = $uid_sel . ' .' . $bem_root . '__sublink[aria-current="page"]{' . $current_decls . '}';
+		$sub_current    = $solid( '' !== $submenu_colour_current ? $submenu_colour_current : 'text' );
+		$current_css   .= '' !== $sub_current ? $uid_sel . ' .' . $bem_root . '__sublink[aria-current="page"]{' . $sub_current . '}' : '';
+		// A sweep paints the words itself, on a selector that outweighs the rule above: a chosen colour switches it off.
+		if ( $current_chosen && '' !== $sublink_sweep['base'] ) {
+			$current_css .= $sublink_sweep_sel . '[aria-current="page"]{' . $current_decls . 'background-image:none;-webkit-text-fill-color:currentColor;text-decoration-color:currentColor;}';
 		}
+
+		$hover_css = '';
+		if ( '' !== $sublink_sweep['hover'] ) {
+			$hover_css = $sublink_sweep['hover'];
+		} elseif ( 'none' !== $t_sub_text && '' !== $submenu_colour_hover ) {
+			$hover_css  = sgs_hover_state_rules( $sublink_sel, 'color:' . sgs_colour_value( $submenu_colour_hover ), ':focus-visible' );
+			$hover_css .= sgs_hover_state_rules( $sublink_sel, $solid( $submenu_colour_hover ), ':focus-visible' );
+		}
+
+		$css .= sgs_nav_item_state_group(
+			array(),
+			array(
+				'rest'    => array( $current_chosen ? '' : $current_css ),
+				'pointed' => array( $hover_css ),
+				'current' => array( $current_chosen ? $current_css : '' ),
+			)
+		);
 
 		// Submenu LINK background/border/typography-hover, in-drawer overrides,
 		// listColumns grid, sliding-indicator override and root box — emitted by

@@ -20,6 +20,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/nav-menu-item-states.php';
+
 if ( ! function_exists( 'sgs_nav_shared_sweep_eligible' ) ) {
 	/**
 	 * Evaluate ONE declared `sweepEligibility` row (Spec 36 §14 FR-41-26).
@@ -185,9 +187,13 @@ if ( ! function_exists( 'sgs_nav_shared_text_sweep_css' ) ) {
 	 * @param string $selector Base selector.
 	 * @param string $normal   Resolved resting colour ('' = inherit).
 	 * @param string $hover    Resolved hover colour (required).
+	 * @param bool   $item_layer True for a menu item's or submenu row's words, which keep the item's own fade beside the
+	 *                           sweep (nav-menu-item-states.php).
+	 * @param string $inner_sel  Narrows `$selector` to words that take their colour from the item's box, which get no
+	 *                           colour fade; '' when none do.
 	 * @return array{base: string, hover: string}
 	 */
-	function sgs_nav_shared_text_sweep_css( string $selector, string $normal, string $hover ): array {
+	function sgs_nav_shared_text_sweep_css( string $selector, string $normal, string $hover, bool $item_layer = false, string $inner_sel = '' ): array {
 		if ( '' === $selector || '' === $hover ) {
 			return array(
 				'base'  => '',
@@ -215,12 +221,17 @@ if ( ! function_exists( 'sgs_nav_shared_text_sweep_css' ) ) {
 		 */
 		$fallback_src = 'linear-gradient(to right,' . $rest . ' 50%,' . $hover . ' 50%)';
 
-		$base  = $selector . '{position:relative;'
+		// The words of an item or a submenu row also change colour at the item's speed.
+		$travel = 'background-position var(--wp--custom--duration--medium, 300ms) var(--wp--custom--easing--ease, ease)';
+		$base   = $selector . '{position:relative;'
 			. ( '' !== $normal ? 'color:' . $normal . ';' : '' )
 			. 'background-image:' . $grad . ';'
 			. 'background-size:200% 100%;background-position:100% 0;background-repeat:no-repeat;'
 			. '-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;'
-			. 'transition:background-position var(--wp--custom--duration--medium, 300ms) var(--wp--custom--easing--ease, ease);}';
+			. 'transition:' . ( $item_layer ? sgs_nav_item_transition_list( array( $travel ) ) : $travel ) . ';}';
+		if ( '' !== $inner_sel ) {
+			$base .= $inner_sel . '{transition:' . sgs_nav_item_transition_list( array( $travel ), true ) . ';}';
+		}
 		// Keep both end states, drop only the travel.
 		$base .= '@media (prefers-reduced-motion:reduce){' . $selector . '{transition:none;}}';
 		// A supporting browser in a special mode — distinct from the @supports

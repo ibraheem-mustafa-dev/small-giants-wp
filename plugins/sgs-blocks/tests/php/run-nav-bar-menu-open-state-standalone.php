@@ -50,7 +50,7 @@ $has = static function ( string $haystack, string $needle ): bool {
 	return false !== strpos( $haystack, $needle );
 };
 
-$open_box = '.u .sgs-nav-bar-menu__box:is([data-sgs-mega-trigger][aria-expanded="true"], :has(> [data-sgs-mega-trigger][aria-expanded="true"]))';
+$open_box = '.u .sgs-nav-bar-menu__box:is([data-sgs-mega-trigger]:where([aria-expanded="true"]), :has(> [data-sgs-mega-trigger]:where([aria-expanded="true"])))';
 
 $css = sgs_nav_shared_item_state_css( array( 'itemBgOpen' => 'rgba(10,126,168,.12)', 'itemColourOpen' => '#0a7ea8' ), '.u', 'sgs-nav-bar-menu' );
 $check( $has( $css, $open_box . '::before{background-color:#0A7EA81F;}' ), '1. the open background paints on the item box\'s ::before layer with its alpha kept (#0A7EA81F, the colour helper\'s hex form of rgba(10,126,168,.12)): ' . $css );

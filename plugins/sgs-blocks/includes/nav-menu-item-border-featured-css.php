@@ -147,7 +147,7 @@ if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 		 * emission identical to the non-sweep case (the helper emits the flat
 		 * `border-color` shorthand, not per-edge longhands).
 		 */
-		$css .= sgs_nav_item_border_colour_css( $attributes, $states, $box_sel, $t_border, $held );
+		$css .= sgs_nav_item_border_colour_css( $attributes, $states, $box_sel, $t_border );
 
 		if ( 'sweep' === $t_border ) {
 			$sweep_edge   = '' !== $item_bottom_edges['desktop'] ? $item_bottom_edges['desktop'] : ( array_filter( $item_bottom_edges ) ? '0px' : '' );
@@ -245,9 +245,9 @@ if ( ! function_exists( 'sgs_nav_shared_item_border_css' ) ) {
 
 if ( ! function_exists( 'sgs_nav_item_border_colour_css' ) ) {
 	/**
-	 * The item's border colour in each state: resting on the box, Current on the item and on the parent of the current
-	 * page, hover wherever the item holds its hover (its own box, and its dropdown or mega panel). A gradient border is
-	 * the shared ring (`sgs_border_states_css()`), which paints resting and hover only.
+	 * The item's border colour in each state: resting on the box, hover wherever the item holds its hover (its own box,
+	 * and its dropdown or mega panel), Current on the item and on the parent of the current page, over hover. A gradient
+	 * border is the shared ring (`sgs_border_states_css()`), which paints resting and hover only.
 	 *
 	 * Under 'sweep' the band owns the bottom edge, so the hover and Current rules leave that edge alone. Under 'none'
 	 * there is no hover rule.
@@ -256,10 +256,9 @@ if ( ! function_exists( 'sgs_nav_item_border_colour_css' ) ) {
 	 * @param array    $states     The item's states.
 	 * @param string   $box_sel    The item box selector.
 	 * @param string   $t_border   Resolved hover treatment.
-	 * @param string[] $held       The states that take the hover colour.
 	 * @return string CSS.
 	 */
-	function sgs_nav_item_border_colour_css( array $attributes, array $states, string $box_sel, string $t_border, array $held ): string {
+	function sgs_nav_item_border_colour_css( array $attributes, array $states, string $box_sel, string $t_border ): string {
 		$map = array( 'base' => 'itemBorderColour' );
 		if ( 'none' !== $t_border ) {
 			$map['hover'] = 'itemBorderColourHover';
@@ -286,23 +285,28 @@ if ( ! function_exists( 'sgs_nav_item_border_colour_css' ) ) {
 			return implode( '', array_map( static fn( string $d ): string => $d . ';', sgs_border_colour_decls( $value ) ) );
 		};
 
-		$css        = '';
-		$hover_decl = '';
+		$css          = '';
+		$hover_decl   = '';
+		$current_decl = '';
 		foreach ( array( 'desktop', 'tablet', 'mobile' ) as $tier ) {
 			$rules   = '';
 			$resting = $decls( $tiers['base'][ $tier ], false );
 			if ( '' !== $resting ) {
 				$rules .= $box_sel . '{' . $resting . '}';
 			}
-			// Current before hover: hover wins when you point at the item for the page you are on. A device that sets its
-			// own Current prints the hover again after it, for the same order.
-			$current = $decls( $tiers['current'][ $tier ], 'sweep' === $t_border );
-			$rules  .= sgs_nav_item_state_rule( $states, array( 'current', 'parent' ), $current );
-			$own     = $decls( $tiers['hover'][ $tier ], 'sweep' === $t_border );
-			$hover_decl .= $own;
-			if ( '' !== $own || '' !== $current ) {
-				$rules .= sgs_nav_item_state_rule( $states, $held, $hover_decl );
-			}
+			// A device's query prints after the wider devices' rules, so one that sets its own Hover prints the inherited
+			// Current again after it: Current on any device holds under Hover on that device.
+			$current       = $decls( $tiers['current'][ $tier ], 'sweep' === $t_border );
+			$own           = $decls( $tiers['hover'][ $tier ], 'sweep' === $t_border );
+			$hover_decl   .= $own;
+			$current_decl .= $current;
+			$rules        .= sgs_nav_item_state_group(
+				$states,
+				array(
+					'pointed' => array( array( '' !== $own ? $hover_decl : '', array( 'mega' => true ) ) ),
+					'current' => array( array( '' !== $current . $own ? $current_decl : '' ) ),
+				)
+			);
 			if ( '' !== $rules ) {
 				$css .= 'desktop' === $tier ? $rules : SGS_Breakpoints::media( $tier ) . '{' . $rules . '}';
 			}
@@ -374,12 +378,8 @@ if ( ! function_exists( 'sgs_nav_shared_featured_css' ) ) {
 		$css      = '';
 		$solid_on = sgs_nav_solid_scope( $attributes )['item'];
 
-		/*
-		 * Shape + motion come from ATTRIBUTES and theme TOKENS, never literals —
-		 * same rationale as `nav-menu-css.php`'s own `$transition_fast` (the pill
-		 * hover transition below reuses that identical token/fallback pair).
-		 */
-		$transition_fast = 'var(--wp--custom--transition--fast, 150ms ease)';
+		// Shape comes from attributes and theme tokens, never literals. A featured item changes at the item's own speed
+		// (sgs_nav_item_speed_css()), so no rule below sets a transition.
 
 		/*
 		 * 4d. Featured items (FR-36-4). Two forms, both operator-set:
@@ -547,12 +547,12 @@ if ( ! function_exists( 'sgs_nav_shared_featured_css' ) ) {
 			}
 			$css .= sgs_hover_state_rules(
 				$featured_sel,
-				$featured_bg_hover_decl . ( '' !== $featured_fg_h ? ';color:' . esc_attr( $featured_fg_h ) : '' ) . ';transition:background-color ' . $transition_fast . ',color ' . $transition_fast,
+				$featured_bg_hover_decl . ( '' !== $featured_fg_h ? ';color:' . esc_attr( $featured_fg_h ) : '' ),
 				':focus-visible'
 			);
 			$css .= sgs_hover_state_rules( $featured_sel, sgs_nav_solid_decl( $solid_on, (string) $featured_fg_h ), ':focus-visible' );
 		} elseif ( '' !== $featured_fg_hover ) {
-			$css .= sgs_hover_state_rules( $featured_sel, 'color:' . sgs_colour_value( $featured_fg_hover ) . ';transition:color ' . $transition_fast, ':focus-visible' );
+			$css .= sgs_hover_state_rules( $featured_sel, 'color:' . sgs_colour_value( $featured_fg_hover ), ':focus-visible' );
 			$css .= sgs_hover_state_rules( $featured_sel, sgs_nav_solid_decl( $solid_on, $featured_fg_hover ), ':focus-visible' );
 		}
 
@@ -560,7 +560,7 @@ if ( ! function_exists( 'sgs_nav_shared_featured_css' ) ) {
 		// shape, so an unset hover control adds no rule at all rather than a no-op one.
 		if ( $featured_radius_hover !== $featured_radius ) {
 			foreach ( array_filter( $featured_radius_hover, 'strlen' ) as $tier => $radius ) {
-				$rule = sgs_hover_state_rules( $featured_sel, 'border-radius:' . esc_attr( $radius ) . ';transition:border-radius ' . $transition_fast, ':focus-visible' );
+				$rule = sgs_hover_state_rules( $featured_sel, 'border-radius:' . esc_attr( $radius ), ':focus-visible' );
 				$css .= 'desktop' === $tier ? $rule : SGS_Breakpoints::media( $tier ) . '{' . $rule . '}';
 			}
 		}

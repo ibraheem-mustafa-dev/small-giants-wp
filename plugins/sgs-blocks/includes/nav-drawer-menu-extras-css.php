@@ -205,12 +205,14 @@ if ( ! function_exists( 'sgs_nav_drawer_menu_extras_css' ) ) {
 			sgs_nav_solid_scope( $attributes )['item'],
 			sgs_resolve_text_colour_or_gradient( (string) ( $attributes['siblingDimColour'] ?? '' ), (string) ( $attributes['siblingDimColourGradient'] ?? '' ) )
 		);
-		$css      .= sgs_sibling_dim_css( $scope . ' .sgs-nav-drawer-menu__bar', '.sgs-nav-drawer-menu__item', ' .sgs-nav-drawer-menu__link', $attributes, $dim_solid );
+		// The dimmed row keeps the item's speed beside the dim's own opacity pair.
+		$dim_fade = sgs_nav_item_transition_list( array( 'opacity ' . sgs_item_motion_transition( $attributes ) ) );
+		$css     .= sgs_sibling_dim_css( $scope . ' .sgs-nav-drawer-menu__bar', '.sgs-nav-drawer-menu__item', ' .sgs-nav-drawer-menu__link', $attributes, $dim_solid, $dim_fade );
 		$css .= sgs_label_roll_css( $scope, ' .sgs-nav-drawer-menu__link', '', $attributes );
 
-		// G-11 (itemColourOpen), and parity with sgs/nav-bar-menu (badge/
-		// disabled/trailing-icon colours) — split into their own file once
-		// this one neared the project's 300-line cap.
+		// Parity with sgs/nav-bar-menu (badge/disabled/trailing-icon colours) —
+		// split into their own file once this one neared the project's
+		// 300-line cap.
 		$css .= sgs_nav_drawer_menu_parity_css( $attributes, $scope, $link );
 
 		return $css;

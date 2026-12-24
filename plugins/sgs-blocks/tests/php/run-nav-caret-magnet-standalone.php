@@ -63,16 +63,16 @@ $follow = 'translate:var(--sgs-mag-x,0px) var(--sgs-mag-y,0px)';
 $ease   = 'translate var(--sgs-mag-dur,0ms) var(--sgs-mag-ease,ease-out)';
 
 $on = sgs_nav_menu_caret_css( '.u', 'sgs-nav-bar-menu', array( 'itemMagnetEnabled' => true ) );
-ok( false !== strpos( $on, '.u .sgs-nav-bar-menu__caret{' . $follow . ';transition:' . $ease . ';}' ), 'magnet on: the caret takes the label pull with the follow transition' );
+ok( false !== strpos( $on, '.u .sgs-nav-bar-menu__caret{' . $follow . ';transition:' . sgs_nav_item_transition_list( array( $ease ) ) . ';}' ), 'magnet on: the caret takes the label pull with the follow transition' );
 
 $turn = sgs_nav_menu_caret_css( '.u', 'sgs-nav-bar-menu', array( 'itemMagnetEnabled' => true, 'submenuCaretTurnDuration' => 300, 'submenuCaretTurnEasing' => 'custom', 'submenuCaretTurnEasingCustom' => 'cubic-bezier(0.16, 0.84, 0.32, 1)' ) );
-ok( false !== strpos( $turn, '.u .sgs-nav-bar-menu__caret{' . $follow . ';transition:transform 300ms cubic-bezier(0.16, 0.84, 0.32, 1), ' . $ease . ';}' ), 'magnet on with a turn timing: one transition list holds the turn and the follow' );
+ok( false !== strpos( $turn, '.u .sgs-nav-bar-menu__caret{' . $follow . ';transition:' . sgs_nav_item_transition_list( array( 'transform 300ms cubic-bezier(0.16, 0.84, 0.32, 1)', $ease ) ) . ';}' ), 'magnet on with a turn timing: one transition list holds the turn and the follow' );
 ok( 1 === preg_match_all( '/__caret\{[^}]*transition:(?!none)/', $turn ), 'magnet on with a turn timing: one caret rule, so neither transition overrides the other' );
 ok( false !== strpos( $turn, '@media (prefers-reduced-motion: reduce){.u .sgs-nav-bar-menu__caret{transition:none;}}' ), 'magnet on with a turn timing: reduced motion still removes the transitions' );
 
 $off = sgs_nav_menu_caret_css( '.u', 'sgs-nav-bar-menu', array( 'submenuCaretTurnDuration' => 300 ) );
 ok( false === strpos( $off, 'translate' ), 'magnet off: no translate, no follow transition' );
-ok( false !== strpos( $off, '.u .sgs-nav-bar-menu__caret{transition:transform 300ms ease;}' ), 'magnet off: the turn timing prints exactly as before' );
+ok( false !== strpos( $off, '.u .sgs-nav-bar-menu__caret{transition:' . sgs_nav_item_transition_list( array( 'transform 300ms ease' ) ) . ';}' ), 'magnet off: the turn timing keeps its own speed, with the item fade beside it' );
 ok( '' === sgs_nav_menu_caret_css( '.u', 'sgs-nav-bar-menu', array() ), 'magnet off, nothing set: nothing printed' );
 
 $drawer = sgs_nav_menu_caret_css( '.u', 'sgs-nav-drawer-menu', array( 'itemMagnetEnabled' => true ) );

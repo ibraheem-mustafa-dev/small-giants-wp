@@ -1,35 +1,14 @@
 <?php
 /**
- * SGS Nav Bar Menu / Nav Drawer Menu — the item link's OWN hover/current
- * colour-and-background transition timing (proven gap, U-18 nav audit §5).
+ * SGS Nav Bar Menu / Nav Drawer Menu — the speed at which a menu item changes state.
  *
- * `itemMotionDuration`/`itemMotionEasing` are genuinely read and emitted on
- * both nav menu blocks, but only for the label-roll crossfade
- * (`includes/helpers-item-effects.php::sgs_item_motion_transition()`) and,
- * on the drawer, the sibling-dim/ornament crossfade. The item link's OWN
- * `background-color`/`color` transition on hover/focus is a hardcoded
- * literal fallback on a theme token — `var(--wp--custom--transition--fast,
- * 150ms ease)` — in each block's own `style.css`, wired to nothing.
- * `block.json::supports.sgs.elements.item.attrMap` claims a
- * `css:transition-duration -> itemMotionDuration` routing destination for
- * this exact rule that nothing ever emitted.
+ * Publishes `--sgs-nav-item-motion`, a `<duration> <easing>` pair, only when `itemMotionDuration` is set (not gated on
+ * `itemMotionEasing`, which always carries a block.json default of `ease`).
+ * includes/nav-menu-item-states.php::sgs_nav_item_speed_css() prints it on every layer an item paints, falling back to
+ * the site's fast fade, `var(--wp--custom--transition--fast, 150ms ease)`.
  *
- * This file closes that gap: it publishes `--sgs-nav-item-motion` as a
- * `<duration> <easing>` pair ONLY when the operator has actually set
- * `itemMotionDuration` (gated on that attribute alone, not on
- * `itemMotionEasing`, which always carries a non-empty JSON default of
- * `ease` — gating on it too would make this fire for every instance and
- * silently change the unset default from 150ms to some other value). Each
- * block's own `style.css` reads it as
- * `var(--sgs-nav-item-motion, var(--wp--custom--transition--fast, 150ms ease))`
- * — unset keeps today's 150ms token exactly; set overrides it.
- *
- * ⚠ Deliberately NOT `sgs_item_motion_transition()` (helpers-item-effects.php):
- * that helper defaults an unset duration to 300ms, which is correct for the
- * label-roll/sibling-dim features it was built for (both brand new, no
- * legacy default to preserve) but would silently move this control's own
- * unset default from 150ms to 300ms — a real visual regression on every
- * existing instance.
+ * Not includes/helpers-item-effects.php::sgs_item_motion_transition(): that pair defaults an unset duration to 300ms,
+ * for the label roll, the sibling dim and the ornament crossfade.
  *
  * @package SGS\Blocks
  */

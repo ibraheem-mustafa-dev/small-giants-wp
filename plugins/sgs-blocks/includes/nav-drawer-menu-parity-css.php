@@ -1,8 +1,7 @@
 <?php
 /**
- * `sgs/nav-drawer-menu` — CSS for the 2026-09-28 additions: G-11's open-state
- * item colour, and parity with `sgs/nav-bar-menu`'s badge/disabled colours
- * and the new per-item trailing icon (G-7).
+ * `sgs/nav-drawer-menu` — CSS for parity with `sgs/nav-bar-menu`'s
+ * badge/disabled colours and the per-item trailing icon (G-7).
  *
  * `require_once`'d by `nav-drawer-menu-extras-css.php`; every function is
  * `function_exists`-guarded.
@@ -18,7 +17,7 @@ require_once __DIR__ . '/nav-menu-solid-css.php';
 
 if ( ! function_exists( 'sgs_nav_drawer_menu_parity_css' ) ) {
 	/**
-	 * The open-state, badge, disabled and trailing-icon CSS fragment.
+	 * The badge, disabled and trailing-icon CSS fragment.
 	 *
 	 * @param array  $attributes Block attributes.
 	 * @param string $scope      The instance scope selector.
@@ -30,19 +29,6 @@ if ( ! function_exists( 'sgs_nav_drawer_menu_parity_css' ) ) {
 	function sgs_nav_drawer_menu_parity_css( array $attributes, string $scope, string $link ): string {
 		unset( $link );
 		$css = '';
-
-		// G-11 — the label colour of a top-level accordion item while its own
-		// <details> is open. Two selector shapes: the has_url case (the label
-		// is a sibling <a>/<span> of the <details>) and the whole-row-toggle
-		// case (I-D9 — the label lives INSIDE the <summary> itself).
-		$open_colour = trim( (string) ( $attributes['itemColourOpen'] ?? '' ) );
-		if ( '' !== $open_colour ) {
-			$decl = 'color:' . sgs_colour_value( $open_colour ) . ';';
-			$css .= $scope . ' .sgs-nav-drawer-menu__accordion-row:has(> .sgs-nav-drawer-menu__accordion[open]) > .sgs-nav-drawer-menu__link{' . $decl . '}';
-			$css .= $scope . ' .sgs-nav-drawer-menu__accordion[open] > .sgs-nav-drawer-menu__accordion-summary--row{' . $decl . '}';
-			// The chevron follows its item.
-			$css .= $scope . ' .sgs-nav-drawer-menu__accordion[open] > .sgs-nav-drawer-menu__accordion-summary:not(.sgs-nav-drawer-menu__accordion-summary--row){' . $decl . '}';
-		}
 
 		// Parity — badge colour (block-level; copy is per-item).
 		$badge_bg   = sgs_background_paint_decl( (string) ( $attributes['itemBadgeColour'] ?? 'accent-light' ), '' );
