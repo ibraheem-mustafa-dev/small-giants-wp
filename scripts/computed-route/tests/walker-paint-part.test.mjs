@@ -110,3 +110,20 @@ test( 'a pair\'s transform-origin is read as the px point its pose turns about (
 	assert.equal( ( await snapOf( DISC ) ).origin, '22px 22px' );
 	assert.equal( ( await snapOf( DISC.replace( 'display:block;', 'display:block;transform-origin:0 0;' ) ) ).origin, '0px 0px' );
 } );
+
+test( 'MUST FAIL: an element with words of its own is never painted by its only child (an arrow\'s circle, a count pill); a wordless one still is', async () => {
+	const page = await browser.newPage();
+	const DOT = 'display:inline-block;width:28px;height:28px;border-radius:50%;background:rgb(60,30,20)';
+	await page.setContent( `<!doctype html><body><a id="cta" href="#">Start building<span style="${ DOT }"></span></a><p><button id="bag">Basket <b style="${ DOT }">2</b></button></p><button id="wrapped" style="border:0;background:none;padding:0"><span><i style="${ DOT }"></i>Menu</span></button><button id="icon" style="border:0;background:none;padding:0"><span style="${ DOT }"></span></button></body>` );
+	const painters = await page.evaluate( ( src ) => {
+		const { paintElement } = new Function( `${ src }; return { paintElement };` )();
+		return [ 'cta', 'bag', 'wrapped', 'icon' ].map( ( id ) => {
+			const el = document.getElementById( id );
+			const by = paintElement( el );
+			return by === el ? 'itself' : by.localName;
+		} );
+	}, PAINT_SRC );
+	await page.close();
+	// `wrapped` paints nothing itself and its words are its wrapper's: the walk stops at the wrapper, never at the dot beside them.
+	assert.deepEqual( painters, [ 'itself', 'itself', 'itself', 'span' ] );
+} );

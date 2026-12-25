@@ -104,7 +104,10 @@ export function paintElement( el, owned = null ) {
 		return ( 'absolute' === cs.position && r.width <= 2 && r.height <= 2 && 'visible' !== cs.overflow ) || /rect\(0(px)?,? 0(px)?,? 0(px)?,? 0(px)?\)/.test( cs.clip ) || /inset\(50%\)/.test( cs.clipPath );
 	};
 	const free = ( e ) => ! owned || ! owned.has( e );
-	for ( let a = el; ; ) {
+	// An element with words of its own is what the reader sees: its only child (a badge, an arrow's circle, a count pill) is a part of it,
+	// never its painter.
+	const worded = ( e ) => [ ...e.childNodes ].some( ( n ) => 3 === n.nodeType && n.textContent.trim() );
+	for ( let a = el; ! worded( a ); ) {
 		const kids = [ ...a.children ].filter( ( k ) => k.getClientRects().length && 'none' !== getComputedStyle( k ).display && ! srOnly( k ) );
 		// An absolutely or fixed positioned child is a layer over the element (an underline span), never its ground.
 		if ( 1 !== kids.length || 'svg' === kids[ 0 ].tagName.toLowerCase() || ! free( kids[ 0 ] ) || /absolute|fixed/.test( getComputedStyle( kids[ 0 ] ).position ) ) {
