@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openDb } from '../lib/db.mjs';
-import { listMarkerDecisions, dotOf, dotOffset, dotSettings } from '../lib/fill-list-marker.mjs';
+import { listMarkerDecisions, dotOf, dotOffset, dotSettings, dotAlignSetting } from '../lib/fill-list-marker.mjs';
 
 const real = openDb();
 const BEFORE = 'sgs-icon-list__item::before';
@@ -79,4 +79,23 @@ test( 'MUST FAIL: the text starts at the dot\'s place, its size and the row\'s g
 	assert.equal( dotOffset( [ null ], {} ), null );
 	const uneven = run( { [ ITEM( 1 ) ]: row( '10px' ), [ ITEM( 2 ) ]: row( '20px' ), [ MARK( 1 ) ]: mark( 619 ), [ MARK( 2 ) ]: mark( 619 ) } );
 	assert.equal( val( uneven, 'markerOffset' ), undefined, 'rows that differ choose none' );
+} );
+
+// The framework DB as it stands once the dot's row alignment is seeded from the block's own attribute map.
+const aligned = ( d ) => ( { prepare: ( sql ) => {
+	const q = d.prepare( sql );
+	return /css_element, css_property FROM block_attributes/.test( sql ) ? { all: ( b ) => [ ...q.all( b ).filter( ( r ) => 'markerAlign' !== r.attr_name ), { attr_name: 'markerAlign', css_element: 'marker', css_property: 'align-items' } ], get: ( ...a ) => q.get( ...a ) } : q;
+} } );
+
+test( 'MUST FAIL: a dot the draft centres on its whole row writes the row alignment; a top-aligned or block row writes none', () => {
+	assert.equal( dotAlignSetting( aligned( db ), 'sgs/icon-list' ), 'markerAlign' );
+	const at = ( styles ) => {
+		const item = { styles, pseudo: {}, rect: { x: 0, y: 0, w: 200, h: 44 }, words: 'A' };
+		return run( { [ ITEM( 1 ) ]: item, [ ITEM( 2 ) ]: item, [ MARK( 1 ) ]: dot(), [ MARK( 2 ) ]: dot() }, { items }, aligned( db ) );
+	};
+	assert.equal( val( at( { display: 'flex', 'align-items': 'center' } ), 'markerAlign' ), 'center' );
+	assert.equal( val( at( { display: 'grid', 'align-items': 'center' } ), 'markerAlign' ), 'center', 'a grid row' );
+	assert.equal( val( at( { display: 'flex', 'align-items': 'flex-start' } ), 'markerAlign' ), undefined );
+	assert.equal( val( at( { display: 'block', 'align-items': 'center' } ), 'markerAlign' ), undefined, 'a block row centres nothing' );
+	assert.equal( val( at( { display: 'flex', 'flex-direction': 'column', 'align-items': 'center' } ), 'markerAlign' ), undefined, 'a column centres sideways' );
 } );

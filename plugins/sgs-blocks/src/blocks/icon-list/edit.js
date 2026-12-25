@@ -405,6 +405,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		listColumns,
 		markerSize,
 		markerOffset,
+		markerAlign,
 		iconBackgroundColour,
 		iconBoxSize,
 		separators,
@@ -600,6 +601,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			'bullet' === markerType &&
 				markerSize &&
 				'sgs-icon-list--marker-dot',
+			'bullet' === markerType &&
+				markerSize &&
+				'center' === markerAlign &&
+				'sgs-icon-list--dot-centred',
 			'numbered' === markerType &&
 				( numberGap || numberSuffix ) &&
 				'sgs-icon-list--number-drawn',
@@ -1375,6 +1380,35 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 										} )
 									}
 									presets={ false }
+								/>
+							) }
+							{ !! markerSize && (
+								<SelectControl
+									label={ __(
+										'Dot position in the row',
+										'sgs-blocks'
+									) }
+									value={ markerAlign || '' }
+									options={ [
+										{
+											label: __(
+												'Level with the first line',
+												'sgs-blocks'
+											),
+											value: '',
+										},
+										{
+											label: __(
+												'Middle of the whole row',
+												'sgs-blocks'
+											),
+											value: 'center',
+										},
+									] }
+									onChange={ ( val ) =>
+										setAttributes( { markerAlign: val } )
+									}
+									__nextHasNoMarginBottom
 								/>
 							) }
 						</>

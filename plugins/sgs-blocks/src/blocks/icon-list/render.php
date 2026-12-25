@@ -705,6 +705,9 @@ $marker_dot_size   = 'bullet' === $marker_type ? sgs_css_single_length_value( $a
 $marker_dot_offset = sgs_css_single_length_value( $attributes['markerOffset'] ?? '' );
 if ( '' !== $marker_dot_size ) {
 	$list_visual_classes .= ' sgs-icon-list--marker-dot';
+	if ( 'center' === ( $attributes['markerAlign'] ?? '' ) ) {
+		$list_visual_classes .= ' sgs-icon-list--dot-centred';
+	}
 }
 if ( $sgs_ilist_num_drawn ) {
 	$list_visual_classes .= ' sgs-icon-list--number-drawn';

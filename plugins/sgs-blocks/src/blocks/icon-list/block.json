@@ -129,7 +129,8 @@
 					],
 					"attrMap": {
 						"css:width": "markerSize",
-						"css:margin-inline-end": "markerOffset"
+						"css:margin-inline-end": "markerOffset",
+						"css:align-items": "markerAlign"
 					},
 					"_note": "The CSS-drawn round dot beside each row of a bullet list, printed only when `markerSize` is set (otherwise the bullet is the browser's native disc). Its colour is the block-level `iconColour`; the text starts `markerOffset` from the row's edge (the dot's end margin makes up the rest of that distance)."
 				},
@@ -484,6 +485,12 @@
 			"type": "string",
 			"default": "",
 			"description": "Distance from the list's left edge to where the text of each row starts, for the round dot marker (a CSS length, e.g. \"16px\"). Empty uses 1.25em. Only applies when markerSize is set."
+		},
+		"markerAlign": {
+			"type": "string",
+			"default": "",
+			"enum": [ "", "center" ],
+			"description": "Where the round dot sits against its row. Empty: level with the first line of the text. \"center\": in the middle of the whole row. Only applies when markerSize is set."
 		},
 		"iconBackgroundColour": {
 			"type": "string",

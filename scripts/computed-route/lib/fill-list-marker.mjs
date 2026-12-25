@@ -320,6 +320,18 @@ export function dotSettings( db, block ) {
 	return sized && colour ? { size: sized.setting, colour, offset } : null;
 }
 
+// The setting that says where the dot sits against its row, from the framework DB: the one that aligns the marker.
+export function dotAlignSetting( db, block ) {
+	return db.prepare( "SELECT attr_name, css_element, css_property FROM block_attributes WHERE block_slug = ? AND css_state IS NULL" ).all( block ).find( ( r ) => String( r.css_element ?? '' ).includes( 'marker' ) && 'align-items' === r.css_property )?.attr_name ?? null;
+}
+
+// Whether the dotted rows of the draft hold the dot and text in the middle of the row (a flex row or grid with
+// `align-items: center`), rather than level with the first line: every row that was read says so.
+function rowsCentred( seen, reads ) {
+	const rows = seen.map( ( s ) => ( s ? reads[ itemSlotOf( s.slot ) ]?.styles : null ) ).filter( Boolean );
+	return rows.length > 0 && rows.every( ( st ) => /^(inline-)?(flex|grid)$/.test( st.display ?? '' ) && ! String( st[ 'flex-direction' ] ?? '' ).startsWith( 'column' ) && 'center' === st[ 'align-items' ] );
+}
+
 // A numbered list's number paint written to the block's number settings: each of the number's colour, size and weight the items all
 // say, unless every item's own text already draws it (the number then inherits it).
 function numberWrites( { db, block, seen, reads, attributes, snapshot, out } ) {
@@ -457,7 +469,9 @@ export function listMarkerDecisions( { db, block, cal, attributes = {}, reads = 
 	if ( dot && dotSet ) {
 		const fill = fillOf( dot.colour, snapshot );
 		const from = dotSet.offset ? dotOffset( seen, reads ) : null;
-		const want = { [ dotSet.size ]: `${ dot.size }px`, [ dotSet.colour ]: fill, ...( null === from ? {} : { [ dotSet.offset ]: `${ from }px` } ) };
+		const align = dotAlignSetting( db, block );
+		const centred = align && rowsCentred( seen, reads ) ? { [ align ]: 'center' } : {};
+		const want = { [ dotSet.size ]: `${ dot.size }px`, [ dotSet.colour ]: fill, ...( null === from ? {} : { [ dotSet.offset ]: `${ from }px` } ), ...centred };
 		for ( const [ attr, value ] of Object.entries( want ) ) {
 			attributes[ attr ] !== value && out.writes.push( { attr, value, merge: 'replace' } );
 		}
