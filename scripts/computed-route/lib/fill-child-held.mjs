@@ -112,7 +112,8 @@ export function childHeldWrites( st, effectsOf, readsOf = () => [] ) {
 // the usual row as both) takes the properties its skeleton node names (`draftRootApart`: property families such as `padding`) on the
 // part alone: the part's setting (hoursRowPadding) is where the row's padding lives, and the root's own write of it as well would
 // paint the box twice. The root's resting write of a family is undone (the setting back to its value before Fill's first write of
-// it, the part's write kept) and settled `part-held`, when the part slot reads the same element and wrote that family's longhand.
+// it, the part's write kept) and settled `part-held`, when the part slot reads the same element and wrote, or already holds,
+// that family's longhand.
 // Returns the number of settings undone.
 export function rootApartWrites( st ) {
 	let undone = 0;
@@ -125,7 +126,9 @@ export function rootApartWrites( st ) {
 		const ref = refOf( st.flat[ rec.index ] );
 		const mine = st.out.writes.filter( ( w ) => w.node === ref );
 		const of = ( w, family ) => w.prop === family || w.prop.startsWith( `${ family }-` );
-		const partOf = ( w ) => mine.find( ( x ) => '' !== ( x.slot ?? '' ) && ! x.state && x.prop === w.prop && x.attr !== w.attr && rec.targets.some( ( t ) => t.slot === x.slot && json( t.finder ) === json( root.finder ) ) );
+		// A longhand the part's setting already holds (another longhand's write set the whole box) is the part's write of it too.
+		const heldOnPart = ( st.out.settled ?? [] ).filter( ( r ) => r.node === ref && 'already-set' === r.reason && r.attr );
+		const partOf = ( w ) => [ ...mine, ...heldOnPart.map( ( r ) => ( { ...r, prop: r.property } ) ) ].find( ( x ) => '' !== ( x.slot ?? '' ) && ! x.state && x.prop === w.prop && x.attr !== w.attr && rec.targets.some( ( t ) => t.slot === x.slot && json( t.finder ) === json( root.finder ) ) );
 		for ( const family of families ) {
 			const rows = mine.filter( ( w ) => '' === ( w.slot ?? '' ) && ! w.state && of( w, family ) );
 			for ( const attr of [ ...new Set( rows.map( ( w ) => w.attr ) ) ] ) {

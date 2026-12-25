@@ -36,6 +36,14 @@ test( 'MUST FAIL: the root\'s padding, written from the element the row part als
 	assert.match( s.out.settled[ 0 ].detail, /hoursRowPadding/ );
 } );
 
+test( 'MUST FAIL: a longhand the part\'s setting already holds counts as the part\'s write of it', () => {
+	const s = state();
+	s.out.writes = s.out.writes.filter( ( w ) => ! ( ROW === w.slot && 'padding-bottom' === w.prop ) );
+	s.out.settled.push( { node: ref, slot: ROW, property: 'padding-bottom', reason: 'already-set', attr: 'hoursRowPadding' } );
+	assert.equal( rootApartWrites( s ), 1 );
+	assert.equal( 'padding' in s.flat[ 0 ].attributes, false );
+} );
+
 test( 'negative control: a node whose skeleton names no family keeps the root\'s padding', () => {
 	const s = state( { apart: null } );
 	assert.equal( rootApartWrites( s ), 0 );
