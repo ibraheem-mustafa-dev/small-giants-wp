@@ -21,7 +21,8 @@ const flat = ( s ) => String( s ?? '' ).replace( /\s+/g, '' );
 
 // The record keys of the flow's own pieces. x: the model's reading context (lib/skeleton-choice-flow.mjs); o: { pieces (the
 // controls by role: close, skip, add, next, back), head (the bar holding Close), aside, note (the stage note's element),
-// copies (the model's copies: the note's words shown again) }. Returns { logo, eyebrow, back, actions, stage, note, noteCopy }.
+// copies (the model's copies: the note's words shown again) }. Returns { logo, eyebrow, back, actions, stage, note, noteCopy,
+// noteIcon (the note's drawing, or the outermost box inside the note that holds it and no words: the icon's disc) }.
 export function flowPieces( x, { pieces = {}, head = null, aside = null, note = null, copies = [] } ) {
 	const { t, rec, real, literal, rootKey } = x;
 	const within = ( k ) => ( k ? new Set( [ k, ...t.desc( k ) ] ) : new Set() );
@@ -44,7 +45,11 @@ export function flowPieces( x, { pieces = {}, head = null, aside = null, note = 
 	const copy = note ? copies.find( ( c ) => c.words ) : null;
 	const matches = copy ? t.desc( rootKey ).filter( ( k ) => real( k ) && ! inAside.has( k ) && k !== note && words( k ) === copy.words ) : [];
 	const noteCopy = matches.find( ( k ) => ! matches.some( ( o ) => o !== k && t.desc( o ).includes( k ) ) ) ?? null;
-	return { logo, eyebrow, back: pieces.back ?? null, actions, stage: aside, note, noteCopy };
+	const inNote = note ? t.desc( note ) : [];
+	const drawing = inNote.find( ( k ) => real( k ) && [ 'img', 'svg' ].includes( rec( k ).realTag ) ) ?? null;
+	const worded = ( k ) => [ k, ...t.desc( k ) ].some( ( d ) => flat( rec( d ).words ) );
+	const noteIcon = drawing ? up( drawing ).filter( ( k ) => inNote.includes( k ) && ! worded( k ) ).pop() ?? drawing : null;
+	return { logo, eyebrow, back: pieces.back ?? null, actions, stage: aside, note, noteCopy, noteIcon };
 }
 
 // The draftSlots of one node from its pieces. roles: { <role>: record key | null }; map: { <role>: <setting> } (rules.choiceFlow.slots

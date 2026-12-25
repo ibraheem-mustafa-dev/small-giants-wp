@@ -23,11 +23,13 @@ const DRAWN = [
 	E( 58, 'span', 57, { words: 'Need a hand?', rendered: R0 } ),
 	E( 60, 'span', 57, { words: 'Message us any time.', rendered: R0 } ),
 	E( 59, 'span', 7, { rendered: R0 } ),
+	E( 61, 'span', 56, { rendered: R0 } ),
+	E( 62, 'img', 61, { rendered: R0 } ),
 ];
 const SLOT = ( s ) => ( { slot: s, slots: [ s ] } );
 const INPUT = '.sgs-form__inner > .sgs-form-field:nth-of-type(2) > .sgs-form-field__input';
 const CAL = {
-	'sgs/choice-flow': { headerLogoHeight: SLOT( '.logo' ), headerEyebrowColour: SLOT( '.eyebrow' ), backColourBackground: SLOT( '.back' ), flexWrap: SLOT( '.actions' ), stageColour: SLOT( '.stage' ), summaryNoteColour: SLOT( '.note' ), stageNoteBorderColour: SLOT( '.copy' ), infoToggleColour: SLOT( '.help' ) },
+	'sgs/choice-flow': { headerLogoHeight: SLOT( '.logo' ), headerEyebrowColour: SLOT( '.eyebrow' ), backColourBackground: SLOT( '.back' ), flexWrap: SLOT( '.actions' ), stageColour: SLOT( '.stage' ), summaryNoteColour: SLOT( '.note' ), stageNoteBorderColour: SLOT( '.copy' ), stageNoteIconColour: SLOT( '.icon' ), infoToggleColour: SLOT( '.help' ) },
 	'sgs/choice-flow-question': { questionFontWeight: SLOT( '.title' ), introWidth: SLOT( '.intro' ), optionDescriptionFontSize: SLOT( '.desc' ) },
 	'sgs/form': Object.fromEntries( attrsFor( db, 'sgs/form' ).filter( ( r ) => 'field-input' === r.css_element ).map( ( r ) => [ r.attr_name, SLOT( INPUT ) ] ) ),
 };
@@ -40,6 +42,7 @@ test( 'MUST FAIL: the flow root reads its own pieces and each question its headi
 	const [ flow ] = skeleton;
 	assert.deepEqual( flow.draftRef, tpl( 1 ) );
 	assert.deepEqual( flow.draftSlots, { '.logo': tpl( 3 ), '.eyebrow': tpl( 52 ), '.back': tpl( 55 ), '.actions': tpl( 41 ), '.stage': tpl( 5 ), '.note': tpl( 7 ), '.copy': tpl( 56 ), '.help': tpl( 53 ) } );
+	assert.equal( flow.draftSlots[ '.icon' ], undefined, 'the drawing outside the stage note is not its icon' );
 	assert.deepEqual( proposal.rows.find( ( r ) => 'Root/1#0' === r.key ).slots, flow.draftSlots, 'the root row lists the slots the node carries' );
 	const [ s1, s2, s3, s4 ] = flow.innerBlocks;
 	assert.deepEqual( s1.innerBlocks[ 0 ].draftSlots, { '.title': tpl( 14 ), '.intro': tpl( 15 ), '.desc': tpl( 22 ) } );
@@ -87,4 +90,14 @@ test( 'MUST FAIL: the flow root reads its summary panel, the draft aside, at the
 	const r = run( DRAWN, { calSettings: ( b ) => cal[ b ] || {}, calKeys } );
 	assert.equal( r.skeleton[ 0 ].draftSlots[ '.stage' ], undefined );
 	assert.ok( r.proposal.rows.find( ( x ) => 'Root/1#0' === x.key ).slotNotes.some( ( n ) => /no slot for stageColour.*stage \(Root\/5#0\)/.test( n ) ) );
+} );
+
+// MUST FAIL without the `noteIcon` piece: the icon's disc kept the block's own ground because no finder named it (EC-LF-03).
+test( 'MUST FAIL: the flow root reads its stage note icon, the box around the drawing in the note', () => {
+	const inNote = [ ...DRAWN, E( 63, 'span', 7, { rendered: R0 } ), E( 64, 'img', 63, { rendered: R0 } ) ];
+	const flow = run( inNote, { calSettings: ( b ) => CAL[ b ] || {}, calKeys } ).skeleton[ 0 ];
+	assert.deepEqual( flow.draftSlots[ '.icon' ], tpl( 63 ) );
+	// Control: a box that also holds the note's words is not the disc, so the drawing itself is read.
+	const bare = run( [ ...DRAWN, E( 64, 'img', 59, { rendered: R0 } ), E( 65, 'span', 59, { words: 'Ask us', rendered: R0 } ) ], { calSettings: ( b ) => CAL[ b ] || {}, calKeys } ).skeleton[ 0 ];
+	assert.deepEqual( bare.draftSlots[ '.icon' ], tpl( 64 ) );
 } );
