@@ -471,6 +471,12 @@ export function originMap( nodes, refs ) {
 	const out = {};
 	for ( const n of nodes ) {
 		const f = n.node.draftRef;
+		// A block that reads its parts alone (draftSlotsOnly) has no element of its own: its parts are kept under `slotsOnly`, with no
+		// `tpl`, so nothing pairs the block itself (lib/apply-chrome-state.mjs::openStatusTarget reads one part's element).
+		if ( true === n.node.draftSlotsOnly && refs[ n.index ] ) {
+			const own = Object.entries( n.node.draftSlots || {} ).filter( ( [ , sf ] ) => 'tpl' === finderKind( sf ) ).map( ( [ k, sf ] ) => [ k, sf.tpl ] );
+			own.length && ( out[ refs[ n.index ] ] = { slotsOnly: Object.fromEntries( own ) } );
+		}
 		if ( 'tpl' !== finderKind( f ) || ! refs[ n.index ] ) {
 			continue;
 		}

@@ -123,6 +123,21 @@ function openStatus( { saved, draft: open = {}, closed, aux = {}, target, snapsh
 	return writes.length ? [ settle( { prop: 'openStatusClosedDot', why: `${ target.tpl } closed state read from the draft under the closed clock`, saved, writes } ) ] : [];
 }
 
+// An open-status badge whose parts alone name draft elements (the origin map's `slotsOnly`, lib/fill-skeleton.mjs::originMap):
+// openStatus reads the badge's colours from the pill part, and the dot part beside it. No other rule reads this target.
+export function openStatusTarget( { ref, block, row } ) {
+	const part = ( name ) => Object.entries( row?.slotsOnly ?? {} ).find( ( [ selector ] ) => selector.endsWith( name ) )?.[ 1 ];
+	const pill = part( '__pill' );
+	if ( 'sgs/business-info' !== block?.block || 'open-status' !== block.attrs?.displayType || ! pill ) {
+		return [];
+	}
+	const key = `${ ref }~status`;
+	const dot = part( '__dot' );
+	return [ { key, ref, tpl: pill, via: 'origin-part', rule: 'openStatus', live: null, ...( dot ? { aux: [ { key: `${ key }~dot`, tpl: dot } ] } : {} ) } ];
+}
+
+export const statusRules = { openStatus };
+
 // The strip above the header is a plain element above the sticky header in the draft: it leaves with the page. The live row
 // hides on a scroll down instead. rowScrollAway, per tier where the draft row shows and does not itself stick.
 function headerRow( { saved, draft, target } ) {

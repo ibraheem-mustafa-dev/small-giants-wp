@@ -157,6 +157,13 @@ async function closedReads( { browser, surface, props, wanted } ) {
 	return { draft: draft.facts, live: live.facts, animate: draft.animate };
 }
 
+// Each family's targets for saved blocks the origin holds by their parts alone and no pair reaches.
+export function partTargets( { families, origin = {}, saved, pairs } ) {
+	const paired = new Set( pairs.map( ( t ) => t.ref ) );
+	return Object.entries( origin ).filter( ( [ ref, row ] ) => row?.slotsOnly && saved[ ref ] && ! paired.has( ref ) )
+		.flatMap( ( [ ref, row ] ) => families.flatMap( ( f ) => f.partTargets?.( { ref, block: saved[ ref ], row } ) ?? [] ) );
+}
+
 // A skeleton slot's live selector: the calibrated part whose css_element is the slot's name, under the owning block; null when
 // no part carries that name (the slot is then read on the draft side only).
 function slotLive( db, calFor, block, target ) {
@@ -203,8 +210,9 @@ export function decideSurface( { surface, drafts, lives, blocks, families, ledge
 		}
 		// A skeleton slot is a part of its owner, read for the families that ask for slots; no other family writes from it.
 		// A layer target (lib/apply-layer-targets.mjs) goes to the layers family alone, and no other target does.
-		for ( const family of families.filter( ( f ) => ( target.layer ? f.layers : ! f.layers ) && ( ! target.slot || f.slots ) ) ) {
-			const items = family.decide( { target, surface, block: block?.block ?? null, saved: rule.attrs, draft, live, aux, clientData, closed, skeleton, headers, animate, records, recordsIndex, calFor, db, snapshot, links, rawSnapshot, template, all: { blocks: saved, drafts, lives } } ) || [];
+		// A target that names a `rule` (a family's partTargets) goes to that rule alone.
+		for ( const family of families.filter( ( f ) => ( target.layer ? f.layers : ! f.layers ) && ( ! target.slot || f.slots ) && ( ! target.rule || f.rules?.[ target.rule ] ) ) ) {
+			const items = ( target.rule ? family.rules[ target.rule ] : family.decide )( { target, surface, block: block?.block ?? null, saved: rule.attrs, draft, live, aux, clientData, closed, skeleton, headers, animate, records, recordsIndex, calFor, db, snapshot, links, rawSnapshot, template, all: { blocks: saved, drafts, lives } } ) || [];
 			// A text block sharing its wrapper's draft element (part 'text', lib/pair-wrappers.mjs) is held to the element's text
 			// properties only: its box belongs to the wrapper's own pair.
 			for ( const item of items.filter( ( i ) => 'text' !== target.part || TEXT_PROP.test( String( i.prop ?? '' ).trim().split( /\s+/ ).pop() ) ) ) {
@@ -411,6 +419,7 @@ async function main() {
 			const reach = opensPanel ? { reach: [ ...new Set( [ ...( t.reach ?? [] ), ...panelIds( skeleton, surface.name ) ] ) ] } : {};
 			return { ...t, ...reach, ...( undefined === part ? {} : { live: part } ), ...( aux.length ? { aux } : {} ) };
 		} );
+		surface.pairs.push( ...partTargets( { families, origin: surface.origin, saved, pairs: surface.pairs } ) );
 		// Bare decorative layers the skeleton found and the post lacks (lib/apply-family-layers.mjs).
 		if ( families.some( ( f ) => f.layers ) ) {
 			const layered = layerTargets( { repo: REPO, client, surface: surface.name, pairs: surface.pairs, saved, decisions: JSON.parse( fs.readFileSync( DECISIONS_FILE, 'utf8' ) ) } );

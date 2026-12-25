@@ -11,7 +11,7 @@ import { iconRule } from './apply-chrome-icons.mjs';
 import { groundRule } from './apply-chrome-ground.mjs';
 import { headingLevel } from './apply-chrome-heading.mjs';
 import { arrowHover, itemCardHover } from './apply-chrome-cards.mjs';
-import { burgerBars, connectorLine, pulseDot, stateRule } from './apply-chrome-state.mjs';
+import { burgerBars, connectorLine, openStatusTarget, pulseDot, stateRule, statusRules } from './apply-chrome-state.mjs';
 import { closeGlyph } from './apply-chrome-closeicon.mjs';
 import { drawerRowAux, drawerRowInset } from './apply-chrome-drawer-row.mjs';
 
@@ -23,6 +23,9 @@ export const chrome = {
 	closedClock( { saved } ) {
 		return Object.values( saved ).some( ( b ) => 'sgs/business-info' === b.block && 'open-status' === b.attrs?.displayType );
 	},
+	// Targets for a block no pair reaches because only its parts name draft elements: `rule` names the one rule that reads each.
+	partTargets: openStatusTarget,
+	rules: statusRules,
 	// Extra draft elements a block's rule reads beside its own.
 	aux( ctx ) {
 		if ( ctx.target.slot ) {

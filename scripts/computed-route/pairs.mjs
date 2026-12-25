@@ -191,7 +191,7 @@ export async function identityPass( { browser, cfg, width, state, origin, kept, 
 	// reconcileHandPairs moved it there (`retarget`, the config's `moved`).
 	const handWord = ( ref ) => handByRef.get( ref ) || ( cfg.pairs || [] ).find( ( p ) => p && `.${ ref }` === ( retarget.get( p.name ) ?? p.live ) && 'function' !== typeof p.draft )?.draft || null;
 	const genWord = ( k ) => ( k.group ? null : ( k.textRun ? k.textRun.within || k.draft : k.draft ) );
-	const items = Object.entries( origin ).map( ( [ ref, o ] ) => {
+	const items = Object.entries( origin ).filter( ( [ , o ] ) => o.tpl ).map( ( [ ref, o ] ) => {
 		const k = kept.find( ( x ) => x.ref === ref );
 		return { ref, tpl: o.tpl, word: ( k && genWord( k ) ) || handWord( ref ), inner: handInner.filter( ( h ) => h.ref === ref ).map( ( h ) => ( { name: h.name, draft: h.draft } ) ) };
 	} );
