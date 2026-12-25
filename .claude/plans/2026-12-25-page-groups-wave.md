@@ -8,9 +8,9 @@ created: 2026-12-25
 
 ## Where it stands
 
-- **2026-12-25, 10:40.** The three sites were recloned this morning and all 170 open register points are hand-checked against the fresh clones: 48 are cured, 121 still differ or changed, 1 cannot be checked (MM-221, the payment provider's own fields). Nothing is built or deployed.
-- **Next step:** all four independent checkers are in and their corrections are below; two helpers are tracing the last dozen unproved causes. Then Bean gets one list of causes and fixes. The build waits for Bean's yes.
-- **Needed from Bean:** nothing yet; the choices to put with the list are under "For Bean".
+- **2026-12-25, 11:13.** The three sites were recloned this morning and all 170 open register points are hand-checked against the fresh clones: 48 are cured, 121 still differ or changed, 1 cannot be checked (MM-221, the payment provider's own fields). Every cause below has been attacked by a second reader and corrected. Nothing is built or deployed.
+- **Next step:** Bean's yes to the list, then helpers build one cause group each (sections A to F), one full test run, one reclone of the three sites, and a smaller second wave.
+- **Needed from Bean:** a yes to the list of causes and fixes.
 
 Reports, one per checker: `A:/sgs-tmp/reg24/<name>.json` (brief `BRIEF.md`, lists `lists/`, printer `show.py <name> <width>`). 
 
@@ -68,14 +68,30 @@ Each cause was measured by one checker and attacked by another; corrections are 
 
 Eye Care's checkout keeps pennies (Spec 27 FR-30-19B); order summary spacing has settings; "Subscribe & save" is a post-launch build (Spec 27, open question 2); `dateMargin` and the timeline's own padding exist (IN-198).
 
-### Cause still being traced
+### F. Causes traced last (`A:/sgs-tmp/reg24/trace-indus.json`, `trace-shop.json`), with the second reader's corrections
 
-`A:/sgs-tmp/reg24/TRACE.md`: the timeline's bold text, the back-to-top circle's hover, the quote mark, the opening-hours pill, form label size, the order picture's 64px, "20 Strawberry", the chosen gift tile's lift, Eye Care's assurance circles, sticky bar and top spacing, the line under the pack sizes.
+26. **A setting's record misses its part when the class is not an `sgs-` one** (`plugins/sgs-blocks/scripts/setting-record/check.py` renames the entries of every block but the pairs only under `is_host`): the quote mark (IN-126) and about 1,194 other entries. Fix: one condition for both, regenerate, reseed. Border colours are never test-valued per side, so Fill refuses two: value them as a box.
+27. **`block_attributes` lacks what `setting_placements` measured:** the consent inset (`boxMargin`) and the chosen form tile (MM-095). Fix: the `block.json` attrMap entries, `css_state: current` through the overrides, and a gate; never a wider lookup, which would admit 611 wrong settings.
+28. **Below 1024px the timeline root takes the outlined year's type** (`lib/fill-read-alternates.mjs::alternateJobs` lacks the `hasPartBelow` clause of `lib/fill-read.mjs::jobsFor`: IN-098). One shared predicate.
+29. **A hover variable is followed for movement only** (`lib/fill-state-inherited.mjs`: IN-046, IN-218), and the arrow's hover colour is pinned by its resting one: write it only where the draft's hovered arrow really changes. `sgs/button` has `iconBackgroundHover`; the icon's border colour is the missing setting.
+30. **The opening-hours pill is not in the origin map** (`lib/fill-skeleton.mjs::originMap`), and "open" is read on the real clock. Keep slot-only entries separate, for `openStatus` alone (`pairs.mjs::identityPass` would pair them to the root), and take an open and a closed time from the draft's own hours.
+31. **The chosen gift tile:** a translation is not handed to the state's offset settings, a border that follows the fill is never written, and the default pick is not written (gifts pills). Compare stated movement exactly (`tolerance.mjs::exactPaint`).
+32. **The form label's look is removed with its span** in the skeleton (`skeleton-rules.mjs` formControl): record it as absorbed by the form. Pairing not tried.
+33. **`order-items/render.php` rewrites its picture rule into one that matches nothing** (MM-148): the emitter already doubles the class, so delete the `str_replace` and correct `OrderItemsRenderTest`. Baseline and label weight with it.
+34. **"20 Strawberry"** (`sgs_picks_check`, MM-212): drop the number for a single pick only where the item's name already gives the pack size. Reverses wording two tests assert, live shop included.
+35. **The first press on Pay is lost** while WooCommerce recalculates delivery (EC-281). Replay the press when the button returns only if the total is unchanged, the release was over the same spot and nothing cancelled it; detect it by position.
+36. **Eye Care's product page:** `iconBoxSize` measured without its ring (circles), the phone-only bar never read (sticky bar), a fixed 12px group gap and phone gap tiers printed inside the desktop query (move only tablet and mobile out). Mama's: a switch for the price line under the pack sizes, one price-line gap setting on the product card, the chip count gap.
+
+Not proved: the yellow hover border on Mama's form tiles (MM-095); trace it first in the build. "Pick flavours" (MM-162) is Bean's decision of 17 November.
+
+### Changes other sites will see (check with render-scope before each deploy)
+
+Mama's live shop: order picture size and total row, "20 Strawberry", phone gap in the buy box, the Pay press, the theme's coupon field width. Any site: `sgs/post-grid` columns saved but dead until now, pinned full-width blocks, filled address fields, footer address lines.
 
 ### Order
 
 Narrow-card spacing (20) before the timeline's phone layout; timeline inset with row spacing (7); 17 before any gallery value; the database rows (13) before a reclone.
 
-## For Bean
+## Decided without asking
 
-Recommended answers in brackets: "Pick flavours" on boxes that need a flavour (keep); the colour in Eye Care's order line (keep); "Use same address for billing" (keep); postcode lookup, a paid service (leave out); Eye Care's zero-review strip.
+"Pick flavours" stays (Bean, 17 November); the colour stays in Eye Care's order line; "Use same address for billing" stays; no postcode lookup (a paid service); Eye Care's zero-review strip stays off while reviews are off.
