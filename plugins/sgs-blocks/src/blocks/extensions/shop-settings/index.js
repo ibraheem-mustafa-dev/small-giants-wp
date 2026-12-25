@@ -15,6 +15,7 @@ import { createHigherOrderComponent } from '@wordpress/compose';
 import { InspectorControls } from '@wordpress/block-editor';
 import { SHOP_SETTINGS_ATTRIBUTES } from './attributes.generated';
 import { SHOP_SETTING_ROWS, ShopSettingPanels } from './panels';
+import './canvas';
 
 /** The attributes each owner block receives. */
 const ATTRIBUTES_BY_BLOCK = Object.fromEntries(
