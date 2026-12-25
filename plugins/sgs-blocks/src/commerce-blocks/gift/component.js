@@ -19,6 +19,11 @@ import useGift from './use-gift';
 const CHECKOUT_ROOT =
 	'.wp-block-woocommerce-checkout, .wc-block-checkout, [data-block-name="woocommerce/checkout"]';
 
+// WooCommerce's steps that can head the delivery address; the first one drawing a heading is the address step's.
+const ADDRESS_STEPS =
+	'.wp-block-woocommerce-checkout-shipping-address-block, .wp-block-woocommerce-checkout-billing-address-block, .wp-block-woocommerce-checkout-shipping-methods-block';
+const STEP_HEADING = '.wc-block-components-checkout-step__title';
+
 /**
  * Read the block's settings: the editor preview hands them over directly, the
  * front end gets them as a JSON string in the server markup.
@@ -36,6 +41,56 @@ function readSettings( settings, config ) {
 	} catch ( error ) {
 		return {};
 	}
+}
+
+/**
+ * Head the delivery address step with `title` while `active`, in its heading and its screen reader legend, and give
+ * WooCommerce's own words back after. WooCommerce redraws its steps, so the words are put back on each change.
+ *
+ * @param {Object}  root   Ref of the gift component's element.
+ * @param {string}  title  The gift wording; empty changes nothing.
+ * @param {boolean} active Whether the order is a gift.
+ */
+function useAddressStepTitle( root, title, active ) {
+	useLayoutEffect( () => {
+		const checkout = root.current?.closest( CHECKOUT_ROOT );
+		if ( ! active || ! title || ! checkout ) {
+			return undefined;
+		}
+		// Each renamed text node with WooCommerce's words for it.
+		const renamed = new Map();
+		const rename = () => {
+			const step = Array.from(
+				checkout.querySelectorAll( ADDRESS_STEPS )
+			).find( ( el ) =>
+				el.querySelector( STEP_HEADING )?.textContent.trim()
+			);
+			step?.querySelectorAll( `legend, ${ STEP_HEADING }` ).forEach(
+				( el ) => {
+					const text = el.firstChild;
+					if ( text?.nodeType === 3 && text.nodeValue !== title ) {
+						renamed.set( text, text.nodeValue );
+						text.nodeValue = title;
+					}
+				}
+			);
+		};
+		rename();
+		const observer = new window.MutationObserver( rename );
+		observer.observe( checkout, {
+			childList: true,
+			characterData: true,
+			subtree: true,
+		} );
+		return () => {
+			observer.disconnect();
+			renamed.forEach( ( own, text ) => {
+				if ( text.nodeValue === title ) {
+					text.nodeValue = own;
+				}
+			} );
+		};
+	}, [ root, title, active ] );
 }
 
 /**
@@ -66,6 +121,7 @@ export default function GiftOrder( {
 		messageMax: copy.messageLimit,
 	} );
 	const { gift, update, flush } = state;
+	useAddressStepTitle( root, copy.giftAddressTitle, gift.on && ! preview );
 
 	useLayoutEffect( () => {
 		if ( ! forcePlacement && root.current ) {
@@ -176,7 +232,22 @@ export default function GiftOrder( {
 			</div>
 			{ gift.on ? fields : null }
 			{ gift.on && copy.giftOnlyLine ? (
-				<p className="sgs-gift-order__gift-only">
+				<p
+					className={
+						'sgs-gift-order__gift-only' +
+						( copy.giftOnlyTick
+							? ' sgs-gift-order__gift-only--tick'
+							: '' )
+					}
+				>
+					{ copy.giftOnlyTick ? (
+						<span
+							className="sgs-gift-order__tick"
+							aria-hidden="true"
+						>
+							✓
+						</span>
+					) : null }
 					{ copy.giftOnlyLine }
 				</p>
 			) : null }

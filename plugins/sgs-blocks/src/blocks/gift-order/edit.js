@@ -7,7 +7,12 @@
  */
 import { __ } from '@wordpress/i18n';
 import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
-import { PanelBody, SelectControl, TextControl } from '@wordpress/components';
+import {
+	PanelBody,
+	SelectControl,
+	TextControl,
+	ToggleControl,
+} from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
 import GiftOrder from '../../commerce-blocks/gift/component';
 import LookPanels from './LookPanels';
@@ -102,7 +107,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	// no second copy of the rules, and editing the words never asks again.
 	const lookAttributes = Object.fromEntries(
 		Object.entries( attributes ).filter( ( [ name ] ) =>
-			/^(giftPanel|giftTile|giftField|giftInput|giftNote|giftLabel|giftSwitch|giftCheckbox|giftHelp|giftCount|field|margin$)/.test(
+			/^(giftPanel|giftTile|giftField|giftInput|giftNote|giftLabel|giftSwitch|giftCheckbox|giftHelp|giftCount|giftOnly(?!Line)|field|margin$)/.test(
 				name
 			)
 		)
@@ -155,6 +160,33 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					initialOpen={ false }
 				>
 					<TextRows fields={ STEP_FIELDS } { ...rows } />
+					<ToggleControl
+						label={ __(
+							'Tick before the gift-only line',
+							'sgs-blocks'
+						) }
+						checked={ !! attributes.giftOnlyTick }
+						onChange={ ( value ) =>
+							setAttributes( { giftOnlyTick: value } )
+						}
+						__nextHasNoMarginBottom
+					/>
+					<TextControl
+						label={ __(
+							'Delivery step heading for a gift',
+							'sgs-blocks'
+						) }
+						help={ __(
+							'Replaces the delivery address step’s heading while the order is a gift. Empty keeps WooCommerce’s heading.',
+							'sgs-blocks'
+						) }
+						value={ attributes.giftAddressTitle || '' }
+						onChange={ ( value ) =>
+							setAttributes( { giftAddressTitle: value } )
+						}
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+					/>
 				</PanelBody>
 				<PanelBody
 					title={ __( 'Name and note', 'sgs-blocks' ) }

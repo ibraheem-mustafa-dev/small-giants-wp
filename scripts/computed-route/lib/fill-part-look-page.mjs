@@ -90,7 +90,7 @@
 // Matcher keys: tag, inputType ('' is an input with no type), role, autocomplete (tokens, or true for any real token), inputMode (the
 // input's inputmode attribute: a card field drawn with `inputmode="numeric"` and no autocomplete token),
 // position (the element's own computed position), tilted (true or false: its own transform turns it), cut (true or false: a polygon clip
-// path cuts it to a shape), paint ('image'), text ('currency', 'count', 'words', 'none'), ownText,
+// path cuts it to a shape), paint ('image'), text ('currency', 'count', 'words', 'none', or 'any' for a glyph), ownText,
 // square, repeats (a sibling shares its tag and the tags of its children), minChildren, childText (the kinds of text of the
 // direct children, in order: 'words', 'currency', 'count', 'none', 'any'), maxChildren, type (the type attribute of a
 // button or input), has, hasAll, hasMany ({ match, atLeast }), lacks, inside, notInside, inAnchor, notInAnchor,

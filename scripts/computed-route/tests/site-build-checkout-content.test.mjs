@@ -76,7 +76,7 @@ test( 'MUST FAIL: Mama\'s from-blank checkout gets its four numbered titles, the
 	assert.equal( attrsOf( p, WC.address ).title, '3 · Delivery' );
 	assert.equal( attrsOf( p, WC.methods ).title, '' );
 	assert.equal( attrsOf( p, WC.payment ).title, '4 · Payment' );
-	assert.deepEqual( attrsOf( p, GIFT ), { stepTitle: '2 · Who’s it for?', optionMeLabel: 'for me', optionMeText: 'Send to my address', optionGiftLabel: 'it’s a gift ♥', optionGiftText: 'Send to someone else', recipientLabel: 'Her name', recipientLimit: 40, messageLabel: 'Your note', messagePlaceholder: 'Congratulations, mama!', messageLimit: 200, giftOnlyLine: 'We’ll leave the prices off the packing slip' } );
+	assert.deepEqual( attrsOf( p, GIFT ), { stepTitle: '2 · Who’s it for?', optionMeLabel: 'for me', optionMeText: 'Send to my address', optionGiftLabel: 'it’s a gift ♥', optionGiftText: 'Send to someone else', recipientLabel: 'Her name', recipientLimit: 40, messageLabel: 'Your note', messagePlaceholder: 'Congratulations, mama!', messageLimit: 200, giftOnlyLine: 'We’ll leave the prices off the packing slip', giftOnlyTick: true, giftAddressTitle: '3 · Her address & delivery' } );
 	const fields = order( p, WC.fields );
 	assert.equal( fields[ fields.indexOf( WC.contact ) + 1 ], GIFT, 'the gift step follows the details step, as drawn' );
 	assert.deepEqual( fields.slice( -3 ), [ NOTE, WC.actions, WC.terms ], 'the allergen note above the button, the terms line below it' );
@@ -295,4 +295,13 @@ test( 'the site build runs the options step alone and after the shop options in 
 	const lines = outlineContent( planned( EC ).content );
 	assert.equal( lines[ 0 ].split( ' ' )[ 0 ], WC.checkout );
 	assert.ok( lines.includes( '    woocommerce/checkout-contact-information-block {"title":"Contact"}' ) );
+} );
+
+test( 'the gift heading reads a negated choice, and a heading bound to other state names none', () => {
+	const art = readCheckoutArtefacts( { repo: REPO, client: 'mamas-munches-redesign' } );
+	const written = "addrTitle: S.gift ? '3 · Her address & delivery' : '3 · Delivery'";
+	assert.ok( art.source.includes( written ), 'the draft still binds the heading to the gift choice' );
+	const titleWith = ( line ) => checkoutDraft( { inventory: art.inventory, source: art.source.replace( written, line ) } ).gift.attrs.giftAddressTitle;
+	assert.equal( titleWith( "addrTitle: !S.gift ? '3 · Delivery' : '3 · Send it to her'" ), '3 · Send it to her' );
+	assert.equal( titleWith( "addrTitle: S.method ? '3 · Courier' : '3 · Delivery'" ), undefined );
 } );

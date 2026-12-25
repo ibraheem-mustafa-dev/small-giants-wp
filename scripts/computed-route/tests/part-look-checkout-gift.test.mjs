@@ -34,7 +34,7 @@ after( async () => {
 
 const tile = ( id, on, head, words ) => `<button type="button" id="${ id }" aria-pressed="${ on }" style="min-height:76px;border-radius:20px;border:2px solid #3A2A22;background:${ on ? '#F9CF6E' : '#FFFFFF' };font-weight:700;font-size:16px"><span style="font-size:24px;font-weight:600">${ head }</span>${ words }</button>`;
 // A checkout with a delivery step of two pressable choices before the gift step, whose fields the page's script adds once the second tile is pressed.
-const checkout = () => `<div data-sc-name="Root"><main>
+const checkout = ( line = '' ) => `<div data-sc-name="Root"><main>
 	<fieldset data-dc-tpl="40"><legend>How fast?</legend>${ tile( 'd1', true, 'Standard', 'Two days' ) }${ tile( 'd2', false, 'Express', 'Tomorrow' ) }<input type="text" id="other"></fieldset>
 	<fieldset data-dc-tpl="62" id="step"><legend>Who is it for?</legend><div id="row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${ tile( 't1', true, 'for me', 'My address' ) }${ tile( 't2', false, 'a gift', 'Someone else' ) }</div></fieldset>
 </main></div>
@@ -42,7 +42,7 @@ const checkout = () => `<div data-sc-name="Root"><main>
 document.getElementById( 't2' ).addEventListener( 'click', ( e ) => {
 	document.getElementById( 't1' ).setAttribute( 'aria-pressed', 'false' );
 	e.currentTarget.setAttribute( 'aria-pressed', 'true' );
-	document.getElementById( 'step' ).insertAdjacentHTML( 'beforeend', '<label style="font-size:15px">Her name<input autocomplete="off" style="height:54px;border:2px solid #3A2A22"></label><label style="font-size:15px">Your note<textarea style="font-size:24px"></textarea></label>' );
+	document.getElementById( 'step' ).insertAdjacentHTML( 'beforeend', '<label style="font-size:15px">Her name<input autocomplete="off" style="height:54px;border:2px solid #3A2A22"></label><label style="font-size:15px">Your note<textarea style="font-size:24px"></textarea></label>${ line }' );
 } );
 </script>`;
 const find = async ( spec = SPEC ) => {
@@ -78,6 +78,16 @@ test( 'MUST FAIL: pressing the unpicked tile reads the fields it shows, and the 
 	assert.equal( style( found, 'note', 'font-size' ), '24px' );
 	assert.equal( found.label.length, 2 );
 	assert.deepEqual( texts( found, 'tile' ), [ 'a giftSomeone else' ], 'still the tile that opened unpicked' );
+} );
+
+test( 'MUST FAIL: the line under the gift fields and the tick before it are read, and never a field\'s label where no line is drawn', async () => {
+	const line = '<div style="font-size:14px;display:flex;gap:8px"><span style="width:22px;height:22px;background:#F9CF6E">✓</span>We leave the prices off</div>';
+	await page.setContent( `<!doctype html><body>${ checkout( line ) }</body>` );
+	const found = await page.evaluate( findPartsInPage, { spec: SPEC, names: PARTS, props: READ_PROPS, pages: {} } );
+	const added = await readTick( { page, found, spec: SPEC, names: PARTS, props: READ_PROPS, pages: {} } );
+	assert.deepEqual( added.sort(), [ 'field', 'giftOnly', 'giftOnlyTick', 'label', 'note' ] );
+	assert.equal( style( found, 'giftOnly', 'font-size' ), '14px' );
+	assert.equal( style( found, 'giftOnlyTick', 'background-color' ), 'rgb(249, 207, 110)' );
 } );
 
 test( 'MUST FAIL: the step is the one the site build places the gift block for, stamped as the served page stamps it', () => {

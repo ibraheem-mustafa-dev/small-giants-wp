@@ -321,6 +321,23 @@ export default function LookPanels( { attributes, setAttributes } ) {
 					attr="giftTilePadding"
 					{ ...common }
 				/>
+				<ResponsiveOverride
+					label={ __( 'Space between tiles', 'sgs-blocks' ) }
+					value={ attributes.giftTileGap }
+					onChange={ ( obj ) => setAttributes( { giftTileGap: obj } ) }
+				>
+					{ ( { ownValue, setOwnValue } ) => (
+						<SgsLengthControl
+							presets={ false }
+							scale="spacing"
+							label={ __( 'Space between tiles', 'sgs-blocks' ) }
+							hideLabelFromVision
+							value={ ownValue || '' }
+							units={ TILE_UNITS }
+							onChange={ ( val ) => setOwnValue( val || '' ) }
+						/>
+					) }
+				</ResponsiveOverride>
 				<BorderRows
 					names={ {
 						width: 'giftTileBorderWidth',
@@ -422,6 +439,11 @@ export default function LookPanels( { attributes, setAttributes } ) {
 					attr="giftFieldPadding"
 					{ ...common }
 				/>
+				<PaddingRow
+					label={ __( 'Note box padding', 'sgs-blocks' ) }
+					attr="giftNotePadding"
+					{ ...common }
+				/>
 				<HeightRows section="field" { ...common } />
 			</PanelBody>
 			<PanelBody
@@ -498,6 +520,13 @@ export default function LookPanels( { attributes, setAttributes } ) {
 							attributes,
 							setAttributes,
 						} ),
+						textRow( {
+							key: 'gift-only-tick',
+							label: __( 'Gift-only line tick fill', 'sgs-blocks' ),
+							attrs: { base: 'giftOnlyTickBackground' },
+							attributes,
+							setAttributes,
+						} ),
 					] }
 				/>
 				<HeightRows section="tick" { ...common } />
@@ -535,6 +564,19 @@ export default function LookPanels( { attributes, setAttributes } ) {
 					showResponsive
 					fontSizePresets
 					showTextAlign showFontFamily showLetterSpacing showTransform
+				/>
+				<TypographyControls
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					prefix="giftOnly"
+					showWeight={ true }
+					showStyle={ true }
+					showLineHeight={ true }
+					showResponsive
+					fontSizePresets
+					showFontFamily
+					showLetterSpacing
+					showTransform
 				/>
 			</PanelBody>
 			<ResponsiveBoxControls

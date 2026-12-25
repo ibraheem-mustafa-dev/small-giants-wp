@@ -38,6 +38,9 @@
 				"giftFieldPadding": [
 					"giftFieldPadding"
 				],
+				"giftNotePadding": [
+					"giftNotePadding"
+				],
 				"margin": [
 					"margin"
 				]
@@ -200,7 +203,8 @@
 						"css:font-weight": "giftNoteFontWeight",
 						"css:font-style": "giftNoteFontStyle",
 						"css:line-height": "giftNoteLineHeight",
-						"css:min-height": "giftNoteMinHeight"
+						"css:min-height": "giftNoteMinHeight",
+						"css:padding": "giftNotePadding"
 					}
 				},
 				"switch": {
@@ -266,7 +270,8 @@
 						"layout"
 					],
 					"attrMap": {
-						"css:grid-template-columns": "giftTileColumns"
+						"css:grid-template-columns": "giftTileColumns",
+						"css:gap": "giftTileGap"
 					}
 				},
 				"tileLabel": {
@@ -305,6 +310,37 @@
 						"css:font-weight": "giftTileTextFontWeight",
 						"css:font-style": "giftTileTextFontStyle",
 						"css:line-height": "giftTileTextLineHeight"
+					}
+				},
+				"giftOnly": {
+					"selector": ".sgs-gift-order__gift-only",
+					"motion": false,
+					"label": "Line shown only for a gift",
+					"order": 13,
+					"clusters": [
+						"text"
+					],
+					"prefix": "giftOnly",
+					"attrMap": {
+						"css:text-transform": "giftOnlyTextTransform",
+						"css:letter-spacing": "giftOnlyLetterSpacing",
+						"css:font-size": "giftOnlyFontSize",
+						"css:font-family": "giftOnlyFontFamily",
+						"css:font-weight": "giftOnlyFontWeight",
+						"css:font-style": "giftOnlyFontStyle",
+						"css:line-height": "giftOnlyLineHeight"
+					}
+				},
+				"giftOnlyTick": {
+					"selector": ".sgs-gift-order__tick",
+					"motion": false,
+					"label": "Tick before the gift-only line",
+					"order": 14,
+					"clusters": [
+						"fill"
+					],
+					"attrMap": {
+						"css:background-color": "giftOnlyTickBackground"
 					}
 				}
 			}
@@ -358,6 +394,78 @@
 			"default": ""
 		},
 		"giftOnlyLine": {
+			"type": "string",
+			"default": ""
+		},
+		"giftOnlyTick": {
+			"type": "boolean",
+			"default": false,
+			"description": "A round tick before the line shown only for a gift."
+		},
+		"giftOnlyTickBackground": {
+			"type": "string",
+			"default": "",
+			"description": "Fill of the tick before the gift-only line: a palette slug or any CSS colour."
+		},
+		"giftOnlyFontSize": {
+			"type": "object",
+			"default": {},
+			"description": "Size of the gift-only line per device: {desktop,tablet,mobile}."
+		},
+		"giftOnlyFontSizeUnit": {
+			"type": "string",
+			"default": "px"
+		},
+		"giftOnlyFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"giftOnlyFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"giftOnlyFontStyle": {
+			"type": "string",
+			"default": ""
+		},
+		"giftOnlyTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"giftOnlyLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"giftOnlyLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"giftOnlyLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"giftOnlyLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"giftTileGap": {
+			"type": "object",
+			"default": {},
+			"description": "Space between the two choice tiles per device: {desktop,tablet,mobile}, each a CSS length. Unset keeps the stylesheet's spacing."
+		},
+		"giftNotePadding": {
+			"type": "object",
+			"default": {},
+			"description": "Padding inside the note box per device: {desktop,tablet,mobile}. Unset keeps the field padding."
+		},
+		"giftAddressTitle": {
 			"type": "string",
 			"default": ""
 		},

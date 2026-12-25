@@ -38,6 +38,8 @@ $sgs_gift_config = array(
 	'messageLabel'       => $attributes['messageLabel'] ?? '',
 	'messagePlaceholder' => $attributes['messagePlaceholder'] ?? '',
 	'giftOnlyLine'       => $attributes['giftOnlyLine'] ?? '',
+	'giftOnlyTick'       => ! empty( $attributes['giftOnlyTick'] ),
+	'giftAddressTitle'   => $attributes['giftAddressTitle'] ?? '',
 	'characterCountText' => $attributes['characterCountText'] ?? '',
 	'saveErrorText'      => $attributes['saveErrorText'] ?? '',
 );

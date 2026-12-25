@@ -49,7 +49,7 @@ if ( ! function_exists( 'sgs_gift_order_tiered_keys' ) ) {
 	 * @return string[]
 	 */
 	function sgs_gift_order_tiered_keys(): array {
-		return array( 'giftLabelFontSize', 'giftLabelLineHeight', 'giftNoteFontSize', 'giftNoteLineHeight', 'giftHelpFontSize', 'giftCountFontSize', 'giftCountTextAlign', 'giftTileLabelFontSize', 'giftTileLabelLineHeight', 'giftTileTextFontSize', 'giftTileTextLineHeight' );
+		return array( 'giftLabelFontSize', 'giftLabelLineHeight', 'giftNoteFontSize', 'giftNoteLineHeight', 'giftHelpFontSize', 'giftCountFontSize', 'giftCountTextAlign', 'giftTileLabelFontSize', 'giftTileLabelLineHeight', 'giftTileTextFontSize', 'giftTileTextLineHeight', 'giftOnlyFontSize', 'giftOnlyLineHeight', 'giftOnlyLetterSpacing' );
 	}
 }
 
@@ -342,6 +342,37 @@ if ( ! function_exists( 'sgs_gift_order_look_css' ) ) {
 		if ( '' !== $typed ) {
 			$css .= $field . '{color:' . $typed . ';}';
 		}
+
+		// The note box's own padding, after the padding it shares with the name field.
+		$css .= sgs_emit_responsive_css(
+			$note_sel,
+			array(
+				array(
+					'value'        => $attributes['giftNotePadding'] ?? null,
+					'css'          => 'padding',
+					'box'          => true,
+					'unit_default' => 'px',
+				),
+			)
+		);
+
+		// The line shown only for a gift, and the fill of its tick.
+		$css .= sgs_typography_css_rule( $attributes, 'giftOnly', $root . ' .sgs-gift-order__gift-only', '', false, false, sgs_gift_order_tiered_keys() );
+		$tick_fill = sgs_colour_value( (string) ( $attributes['giftOnlyTickBackground'] ?? '' ) );
+		if ( '' !== $tick_fill ) {
+			$css .= $root . ' .sgs-gift-order__tick{background-color:' . $tick_fill . ';}';
+		}
+
+		$css .= sgs_emit_responsive_css(
+			$root . ' .sgs-gift-order__tiles',
+			array(
+				array(
+					'value'     => $attributes['giftTileGap'] ?? null,
+					'css'       => 'gap',
+					'transform' => $length,
+				),
+			)
+		);
 
 		// Tiles side by side per device: a count of 1 to 4 equal columns (unset keeps the stylesheet's auto-fit columns).
 		$css .= sgs_emit_responsive_css(

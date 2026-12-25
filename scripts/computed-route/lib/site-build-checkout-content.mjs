@@ -42,7 +42,7 @@ import { below, inventoryTree, tagAttrs } from './template-piece-account-read.mj
 import { shownRootElement } from './inventory-root.mjs';
 import { openTag } from './template-piece-draft.mjs';
 import { parseTemplate } from './shop-parts-read.mjs';
-import { logicOf } from './shop-parts-logic.mjs';
+import { logicOf, valuesOf } from './shop-parts-logic.mjs';
 import { cutTo } from './template-piece-gift.mjs';
 import { labelOf } from './part-look-modes.mjs';
 import { noteLinkAttrs } from './site-build-note-look.mjs';
@@ -82,12 +82,43 @@ const NOT_TYPED = [ 'checkbox', 'radio', 'hidden', 'submit', 'button', 'reset', 
 const AMOUNT_IN = /[£$€]\s?\d|\d\s?[£$€]/;
 const LETTER = /\p{L}/u;
 const live = ( s ) => /\{\{/.test( String( s ?? '' ) );
+// A tick drawn as a character.
+const TICK_MARK = /^[✓✔]$/;
 const shownAt = ( e, w ) => Boolean( e?.visible?.[ w ] );
 // A link this step may write into saved HTML: a web, mail or phone address, a path on the site or an anchor. Anything else (a
 // `javascript:` or `data:` address, an unresolved link) is null, and the part keeps WooCommerce's words or loses its link.
 export const safeLink = ( url ) => ( 'string' === typeof url && /^(https?:\/\/|mailto:|tel:|\/(?!\/)|#)/i.test( url.trim() ) ? url.trim() : null );
 // Text for saved HTML, inside an element or an attribute: `&` (an entity already written stays), `<`, `>`, `"` and `'` escaped.
 export const escHtml = ( s ) => String( s ).replace( /&(?!amp;|lt;|gt;|quot;|#39;)/g, '&amp;' ).replace( /</g, '&lt;' ).replace( />/g, '&gt;' ).replace( /"/g, '&quot;' ).replace( /'/g, '&#39;' );
+
+// The state a binding reads (`isGift: S.gift` reads `gift`), and whether it reads it negated; null for anything else.
+function stateRead( node ) {
+	const not = 'UnaryExpression' === node?.type && '!' === node.operator;
+	const read = not ? node.argument : node;
+	return 'MemberExpression' === read?.type && ! read.computed ? { key: read.property.name, not } : null;
+}
+
+// The words a step heading shows once the gift is chosen: a heading that is one hole, bound to a choice of two literals on
+// the state the gift branch shows on. Null when no heading is written so.
+function giftHeading( L, branch, headings ) {
+	const shown = valuesOf( L, branch.attrs.value ).map( stateRead ).find( Boolean );
+	if ( ! shown ) {
+		return null;
+	}
+	for ( const text of headings.filter( ( t ) => /^\s*\{\{[^{}]*\}\}\s*$/.test( t ?? '' ) ) ) {
+		for ( const v of valuesOf( L, text ) ) {
+			const read = 'ConditionalExpression' === v.type ? stateRead( v.test ) : null;
+			if ( read?.key !== shown.key ) {
+				continue;
+			}
+			const words = read.not === shown.not ? v.consequent : v.alternate;
+			if ( 'StringLiteral' === words.type ) {
+				return words.value;
+			}
+		}
+	}
+	return null;
+}
 
 // The artefacts of the surface building WooCommerce's `template` (checkout, cart) for a client: { key, entry, inventory, source,
 // file } (inventory or source null when its file is absent), or null when no surfaces.json entry builds that template.
@@ -409,6 +440,9 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 		null !== cut && ( attrs.messageLimit = cut );
 		const line = branch.find( ( x ) => LETTER.test( ownText( x ) ) && ! live( ownText( x ) ) && ! [ 'label', 'button', 'a' ].includes( x.tag ) && ! [ ...branch ].some( ( p ) => 'label' === p.tag && [ ...templateBelow( p ) ].includes( x ) ) );
 		line && ( attrs.giftOnlyLine = ws( ownText( line ) ) );
+		line?.children.some( ( c ) => c.tag && TICK_MARK.test( ws( ownText( c ) ) ) ) && ( attrs.giftOnlyTick = true );
+		const heading = L ? giftHeading( L, g.branch, steps.filter( ( s ) => s !== g.step ).map( ( s ) => s.children[ 0 ].text ) ) : null;
+		heading && ( attrs.giftAddressTitle = ws( heading ) );
 		gift = { key: g.step.key, attrs };
 	}
 
