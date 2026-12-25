@@ -57,3 +57,28 @@ export function outerTextWidths( report, g, keys ) {
 	}
 	return [ ...widths ].sort( ( a, b ) => a - b );
 }
+
+const wordsOf = ( text ) => new Set( String( text ?? '' ).toLowerCase().match( /[\p{L}\p{N}]+/gu ) ?? [] );
+const lettered = ( words ) => [ ...words ].some( ( w ) => /\p{L}/u.test( w ) );
+
+// The widths at which group `g`, a text row, compares two different texts: each side's carrier is chosen on its own (the draft's
+// first text can be a stand-in the live part does not print, the live part's a badge the draft draws elsewhere), so the two looks
+// belong to two different things. Different = under half of the shorter side's words are on the other. A side with no lettered
+// word (a price, a count, no text) and a snapshot with no carrier words are not judged.
+export function otherWordWidths( report, g ) {
+	if ( ! TEXT_PROPS.includes( g.prop ) || g.pseudo ) {
+		return [];
+	}
+	const widths = new Set();
+	for ( const run of report.runs || [] ) {
+		if ( g.walkerStates && ! g.walkerStates.includes( run.state ) ) {
+			continue;
+		}
+		const draft = wordsOf( run.pairs?.[ g.pair ]?.draft?.carrierText );
+		const live = wordsOf( run.pairs?.[ g.pair ]?.live?.carrierText );
+		if ( lettered( draft ) && lettered( live ) && [ ...draft ].filter( ( w ) => live.has( w ) ).length * 2 < Math.min( draft.size, live.size ) ) {
+			widths.add( run.width );
+		}
+	}
+	return [ ...widths ].sort( ( a, b ) => a - b );
+}

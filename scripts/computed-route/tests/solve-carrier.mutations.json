@@ -37,7 +37,7 @@
 	},
 	{
 		"file": "solve.mjs",
-		"find": "const otherWidths = [ ...new Set( [ ...otherCarrierWidths( report, g, draftKeys ), ...outerTextWidths( report, g, draftKeys ) ] ) ].sort( ( a, b ) => a - b );",
+		"find": "const otherWidths = [ ...new Set( [ ...otherCarrierWidths( report, g, draftKeys ), ...outerTextWidths( report, g, draftKeys ), ...otherWordWidths( report, g ) ] ) ].sort( ( a, b ) => a - b );",
 		"replace": "const otherWidths = [ ...outerTextWidths( report, g, draftKeys ) ];",
 		"why": "Solve never drops the widths that read another element"
 	},

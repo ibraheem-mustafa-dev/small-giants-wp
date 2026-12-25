@@ -42,7 +42,7 @@ import { walkerLintFault } from './lib/walker-lint.mjs';
 import { hopCanvasSettable } from './lib/cite-emission.mjs';
 import { solveLoopBody, decidedByRef, draftKeysByRef, echoesByRef } from './lib/solve-loop-body.mjs';
 import { echoedTarget } from './lib/solve-colour-echo.mjs';
-import { otherCarrierWidths, outerTextWidths } from './lib/solve-carrier.mjs';
+import { otherCarrierWidths, otherWordWidths, outerTextWidths } from './lib/solve-carrier.mjs';
 import { solveLoop } from './lib/solve-loop.mjs';
 import { nothingCompared, uncomparedWidths } from './lib/solve-compared.mjs';
 import { postKey, withBuildTurn } from './lib/build-turn.mjs';
@@ -297,13 +297,13 @@ export function writeRound( report, tree, { db, snapshot, round, log, blocked = 
 		// setting (lib/solve-carrier.mjs): those widths leave the draft's values, and a group left with none is no answer.
 		// A text row read from an outer draft element's text (a field wrapper's legend) against an inner live part (a pill's label) is
 		// no answer for that part either: Fill wrote its look from the element the origin map names (outerTextWidths).
-		const otherWidths = [ ...new Set( [ ...otherCarrierWidths( report, g, draftKeys ), ...outerTextWidths( report, g, draftKeys ) ] ) ].sort( ( a, b ) => a - b );
+		const otherWidths = [ ...new Set( [ ...otherCarrierWidths( report, g, draftKeys ), ...outerTextWidths( report, g, draftKeys ), ...otherWordWidths( report, g ) ] ) ].sort( ( a, b ) => a - b );
 		otherWidths.forEach( ( w ) => {
 			delete perWidth[ w ];
 			delete declared[ w ];
 		} );
 		if ( otherWidths.length && ! Object.keys( perWidth ).length ) {
-			gaps[ g.key ] = { gap: 'other-element', detail: `the draft's ${ g.prop } at ${ otherWidths.join( ', ' ) } is read on another element than the one the origin map names for ${ g.path }` };
+			gaps[ g.key ] = { gap: 'other-element', detail: `the draft's ${ g.prop } at ${ otherWidths.join( ', ' ) } is read on another element, or on other words, than ${ g.path || 'the root' }'s` };
 			continue;
 		}
 		if ( dropUntimed( g.prop, perWidth, declared ) && ! Object.keys( perWidth ).length ) {

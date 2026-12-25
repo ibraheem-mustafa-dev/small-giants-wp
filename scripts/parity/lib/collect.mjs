@@ -708,6 +708,9 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 		// compares a layout row's draft with the live part only where this is the element the origin map names for that part.
 		...( layoutKey ? { layoutKey } : {} ),
 		...( textKeys.length ? { textKeys } : {} ),
+		// The words of the element the text properties were read on: Solve compares two sides' text look only where they hold
+		// like words (computed-route/lib/solve-carrier.mjs::otherWordWidths).
+		...( carrier ? { carrierText: String( carrier.innerText ?? carrier.textContent ).replace( /\s+/g, ' ' ).trim().slice( 0, 200 ) } : {} ),
 		...( run ? {} : { passThrough } ),
 		...( bare ? { bare } : {} ),
 		// Where the text properties were read (paint.mjs::textCarrier): `own` text the pair holds or lays out itself,
