@@ -192,6 +192,7 @@
           "clusters": [ "layout", "visual" ],
           "attrMap": {
             "css:object-fit": "imageFit",
+            "css:width": "imageWidth",
             "css:border-radius": "imageRadius",
             "css:min-height": "imageMinHeight",
             "css:max-height": "imageMaxHeight",

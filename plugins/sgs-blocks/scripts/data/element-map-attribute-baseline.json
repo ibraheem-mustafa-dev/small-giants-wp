@@ -102,16 +102,6 @@
    "block": "sgs/product-card",
    "attr": "brandLogoWidth",
    "why": "the map names an attribute the block no longer declares; no kit or generator writes it"
-  },
-  {
-   "block": "sgs/product-card",
-   "attr": "imageAspectRatio",
-   "why": "the map names an attribute the block no longer declares; no kit or generator writes it"
-  },
-  {
-   "block": "sgs/product-card",
-   "attr": "mediaBackgroundColour",
-   "why": "the map names an attribute the block no longer declares; no kit or generator writes it"
   }
  ],
  "placedWithoutPart": {

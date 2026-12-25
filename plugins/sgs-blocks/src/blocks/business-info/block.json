@@ -1163,7 +1163,27 @@
 				]
 			},
 			"elements": {
+				"map": {
+					"motion": false,
+					"selector": ".sgs-business-map iframe",
+					"label": "Map",
+					"order": 9,
+					"clusters": [
+						"layout"
+					],
+					"attrMap": {
+						"css:filter": "mapFilterPreset",
+						"css:height": "mapHeight"
+					},
+					"absentIn": [
+						"phone",
+						"hours",
+						"open-status"
+					],
+					"_note": "The map itself. A draft's own filter is written into mapFilter, which wins over the preset."
+				},
 				"map-bar": {
+					"motion": false,
 					"selector": ".sgs-business-map__bar",
 					"label": "Map address bar",
 					"order": 9,
@@ -1193,6 +1213,7 @@
 					"absentWhy": "The address bar prints only under the map display type."
 				},
 				"map-address": {
+					"motion": false,
 					"selector": ".sgs-business-map__address",
 					"text": true,
 					"label": "Map bar address",
@@ -1218,6 +1239,7 @@
 					"absentWhy": "The address bar prints only under the map display type."
 				},
 				"map-directions": {
+					"motion": false,
 					"selector": ".sgs-business-map__directions",
 					"text": true,
 					"label": "Map bar Directions link",

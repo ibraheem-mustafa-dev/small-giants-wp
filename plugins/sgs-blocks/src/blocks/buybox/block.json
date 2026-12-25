@@ -489,6 +489,7 @@
 					"absentWhy": "The bar prints only when a device tier switches stickyBar to after-button; it is off by default, so no default render path holds it."
 				},
 				"sticky-bar-price": {
+					"motion": false,
 					"text": true,
 					"selector": ".sgs-buybox__bar-price",
 					"label": "Basket bar price",
@@ -508,6 +509,7 @@
 					"_note": "The live price in the add-to-basket bar."
 				},
 				"sticky-bar-variant": {
+					"motion": false,
 					"text": true,
 					"selector": ".sgs-buybox__bar-variant",
 					"label": "Basket bar options line",
@@ -527,6 +529,7 @@
 					"_note": "The chosen options under the add-to-basket bar's price."
 				},
 				"sticky-bar-button": {
+					"motion": false,
 					"selector": ".sgs-buybox__bar .buybox__add-to-cart",
 					"label": "Basket bar button",
 					"order": 23,
