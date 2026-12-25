@@ -394,6 +394,7 @@ $tp_wrapper_opts = array(
 	'extra_classes' => $tp_extra_classes,
 	'extra_styles'  => $tp_extra_styles,
 	'extra_attrs'   => $tp_extra_attrs,
+	'grid_child'    => '.sgs-trustpilot-reviews__track',
 );
 
 // ───────────────────────────────────────────────────────────────────────────

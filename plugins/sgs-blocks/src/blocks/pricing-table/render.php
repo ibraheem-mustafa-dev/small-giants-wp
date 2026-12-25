@@ -749,6 +749,7 @@ echo SGS_Container_Wrapper::render(
 		'extra_attrs'   => array(
 			'data-billing-default' => $default_period,
 		),
+		'grid_child'    => '.sgs-pricing-table__grid',
 	)
 );
 // phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped

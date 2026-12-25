@@ -365,6 +365,7 @@ echo SGS_Container_Wrapper::render(
 		'extra_classes' => $post_grid_classes,
 		'extra_styles'  => array_values( $extra_styles ),
 		'extra_attrs'   => $extra_attrs,
+		'grid_child'    => '.sgs-post-grid__inner',
 	)
 );
 // phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped

@@ -487,4 +487,5 @@ $gr_wrapper_opts = array(
 	'extra_classes' => $gr_extra_classes,
 	'extra_styles'  => $gr_extra_styles,
 	'extra_attrs'   => $gr_extra_attrs,
+	'grid_child'    => '.sgs-google-reviews__list',
 );

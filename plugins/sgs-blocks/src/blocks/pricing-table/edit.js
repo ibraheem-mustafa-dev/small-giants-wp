@@ -41,6 +41,7 @@ import { RICH_TEXT_PLAIN } from '../../utils/rich-text-formats';
 
 import AuthoredText from '../../components/AuthoredText';
 import SgsFreeTextField from '../../components/SgsFreeTextField';
+import { resolveTier } from '../../utils/responsive';
 // ⛔ `templateMode` (the container-family allowed-children preset) was
 // declared in block.json but REMOVED (was never wired): this block has no
 // InnerBlocks slot — every plan is a typed repeater ITEM inside the `plans`
@@ -758,7 +759,15 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						/>
 					</div>
 				) }
-				<div className="sgs-pricing-table__grid">
+				<div
+					className="sgs-pricing-table__grid"
+					style={ {
+						gridTemplateColumns: resolveTier(
+							attributes.gridTemplateColumns,
+							previewTier
+						).value,
+					} }
+				>
 					{ plans.map( ( plan, planIndex ) => {
 						const planClass = [
 							'sgs-pricing-table__plan',

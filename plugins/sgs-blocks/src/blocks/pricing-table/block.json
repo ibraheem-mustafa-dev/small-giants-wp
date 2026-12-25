@@ -101,8 +101,6 @@
 					],
 					"attrMap": {
 						"css:gap": "gap",
-						"css:grid-template-columns": "gridTemplateColumns",
-						"css:grid-template-columns:count": "columns",
 						"css:grid-template-rows": "gridTemplateRows",
 						"css:grid-auto-rows": "gridAutoRows",
 						"css:align-items": "alignItems",
@@ -115,6 +113,19 @@
 						"css:padding": "padding"
 					},
 					"_note": "composite wrapper grid capability (shared SGS_Container_Wrapper, kind='layout'). Maps explicitly — no `prefix` declared (ROLLOUT REQUIREMENT 1). This block has NO `alignItems` attribute — an honest gap."
+				},
+				"grid": {
+					"selector": ".sgs-pricing-table__grid",
+					"label": "Plan grid",
+					"layer": "GRID",
+					"order": 2,
+					"clusters": [
+						"layout"
+					],
+					"attrMap": {
+						"css:grid-template-columns": "gridTemplateColumns",
+						"css:grid-template-columns:count": "columns"
+					}
 				},
 				"title": {
 					"selector": ".sgs-pricing-table__name",

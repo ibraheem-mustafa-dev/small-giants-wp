@@ -343,6 +343,9 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 		 *                                    'extra_styles'  => array   Additional inline-style strings (merged before call).
 		 *                                    'no_overlay'    => bool    When true the overlay layer is suppressed
 		 *                                                       (C3 double-emit guard — composite has its own overlay).
+		 *                                    'grid_child'    => string     Selector of the child element that is the
+		 *                                                                  block's own grid: the column track list
+		 *                                                                  (`gridTemplateColumns`) prints there.
 		 *                                    'wrap_inner'    => bool|null  Override the __inner guard. null = use the
 		 *                                                       default guard (contentWidth set + layout empty).
 		 *                                    'after_band_html' => string  Escaped markup printed after the band (and the scroll
@@ -2836,6 +2839,8 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 						'unit_default' => 'px',
 					);
 				}
+				// A block whose grid is a child element names it (`grid_child`): the track list prints there.
+				$sgs_grid_child = (string) ( $opts['grid_child'] ?? '' );
 				if ( isset( $attributes['gridTemplateColumns'] ) && is_array( $attributes['gridTemplateColumns'] ) ) {
 					/*
 					 * Per-tier count fallback, resolved BEFORE this reaches
@@ -2910,7 +2915,8 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 						} elseif ( $sgs_gtc_wider_template && null === ( $sgs_gtc_cols_authored[ $sgs_gtc_tier ] ?? null ) ) {
 							// Unset tier under a wider template: sgs_emit_responsive_css() inherits it.
 							continue;
-						} elseif ( 'grid' === $layout && $sgs_gtc_count ) {
+						} elseif ( ( '' === $sgs_grid_child ? 'grid' === $layout : $sgs_gtc_wider_template ) && $sgs_gtc_count ) {
+							// A child grid's own stylesheet holds the count until a wider template is set.
 							$sgs_gtc_resolved[ $sgs_gtc_tier ] = $intrinsic_columns
 								? sgs_intrinsic_columns_track( absint( $sgs_gtc_count ), sgs_container_tier_gap( $attributes, $sgs_gtc_tier ), sgs_container_tier_min_column_width( $attributes, $sgs_gtc_tier ) )
 								: 'repeat(' . absint( $sgs_gtc_count ) . ',1fr)';
@@ -3134,7 +3140,9 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 				// padding can push below the mobile threshold at a viewport width
 				// that is genuinely still tablet.
 				if ( $sgs_gtc_inner_props && '' !== $grid_sel ) {
-					$responsive_css .= sgs_emit_responsive_css( $grid_sel, $sgs_gtc_inner_props, array( 'container' => false ) );
+					// (0,4,0) on a child, above the block stylesheet's own column rules.
+					$sgs_gtc_sel     = '' === $sgs_grid_child ? $grid_sel : str_repeat( '.' . $uid, 3 ) . ' ' . $sgs_grid_child;
+					$responsive_css .= sgs_emit_responsive_css( $sgs_gtc_sel, $sgs_gtc_inner_props, array( 'container' => false ) );
 				}
 
 				$sgs_band_classes_added = false;

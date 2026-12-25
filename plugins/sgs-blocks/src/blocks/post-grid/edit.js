@@ -56,6 +56,7 @@ import CarouselControls from '../../components/CarouselControls';
 import PostGridTypographyPanel from './components/PostGridTypographyPanel';
 import BorderPanel from './components/BorderPanel';
 import MotionPausePreview from '../../components/MotionPausePreview';
+import { resolveTier } from '../../utils/responsive';
 
 // -------------------------------------------------------------------------
 // Main edit component
@@ -342,15 +343,16 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	// -----------------------------------------------------------------------
 	// The carousel keeps style.css's own scrolling row (the root's --sgs-columns-* and --sgs-gap size its cards), so
 	// the canvas scrolls as the page does and shows the row's scrollbar choice; the other layouts preview as a grid.
+	const gridTracks =
+		resolveTier( attributes.gridTemplateColumns, previewTier ).value ||
+		`repeat( ${ columnsDesktop }, 1fr )`;
 	const previewGridStyle =
 		'carousel' === layout
 			? { ...separatorsCanvas.style }
 			: {
 					display: 'grid',
 					gridTemplateColumns:
-						'masonry' === layout
-							? undefined
-							: `repeat( ${ columnsDesktop }, 1fr )`,
+						'masonry' === layout ? undefined : gridTracks,
 					columnCount:
 						'masonry' === layout ? columnsDesktop : undefined,
 					gap: gapCss,

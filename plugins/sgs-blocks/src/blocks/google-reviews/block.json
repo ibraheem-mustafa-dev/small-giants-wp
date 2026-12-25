@@ -92,9 +92,6 @@
 						"layout"
 					],
 					"attrMap": {
-						"css:gap": "gap",
-						"css:grid-template-columns": "gridTemplateColumns",
-						"css:grid-template-columns:count": "columns",
 						"css:grid-template-rows": "gridTemplateRows",
 						"css:grid-auto-rows": "gridAutoRows",
 						"css:justify-items": "justifyItems",
@@ -606,6 +603,9 @@
 					],
 					"prefix": "rail",
 					"attrMap": {
+						"css:gap": "gap",
+						"css:grid-template-columns": "gridTemplateColumns",
+						"css:grid-template-columns:count": "columns",
 						"css:scrollbar-width": "scrollbarStyle",
 						"css:scrollbar-color": "scrollbarColour",
 						"css:padding": "railPadding"
