@@ -100,7 +100,7 @@ import { foldSpaceAfter } from './lib/fill-space-after.mjs';
 import { foldItemGate, itemGateWrites } from './lib/fill-item-gate.mjs';
 import { foldRowSpacing } from './lib/fill-row-spacing.mjs';
 import { restReads } from './lib/fill-rest-read.mjs';
-import { foldPinStage, pinStageWrites, HOW as PASS_PIN_STAGE } from './lib/fill-pin-stage.mjs';
+import { foldPinStage, pinStageWrites, pinLengthWrites, HOW as PASS_PIN_STAGE } from './lib/fill-pin-stage.mjs';
 import { foldHostWrappers } from './lib/fill-host-wrappers.mjs';
 import { takeRevealImages } from './lib/fill-reveal-image.mjs';
 import { addDefectLooks } from './lib/fill-state-defect.mjs';
@@ -558,6 +558,8 @@ export async function fillSurface( o ) {
 		result.unmapped.push( ...listed.unmapped );
 		result.handover.push( ...listed.handover );
 		result.notes.push( ...listed.notes );
+		// The scroll a pinned timeline's draft stage is held for, shared over the cards just written (lib/fill-pin-stage.mjs).
+		result.writes.push( ...pinLengthWrites( { nodes, flat, refOf, rule: stripRule() } ) );
 		// A draft element holding two of a block's parts gives its box to the block's line element (lib/fill-line-part.mjs).
 		const lines = linePartWrites( { db, nodes, flat, refOf, inventory, unmapped: result.unmapped, snapshot } );
 		result.writes.push( ...lines.writes );

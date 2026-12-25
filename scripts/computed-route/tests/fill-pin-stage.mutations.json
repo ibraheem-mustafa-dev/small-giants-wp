@@ -43,8 +43,8 @@
  },
  {
   "file": "lib/fill-pin-stage.mjs",
-  "find": "if ( refOf && flat?.[ rec.index ] ) {",
-  "replace": "if ( false ) {",
+  "find": "\t\tif ( refOf && flat?.[ rec.index ] ) {\n\t\t\tconst node = refOf( flat[ rec.index ] );\n\t\t\tfor",
+  "replace": "\t\tif ( false ) {\n\t\t\tconst node = refOf( flat[ rec.index ] );\n\t\t\tfor",
   "why": "the margins Fill writes would not be named in the ledger, so Solve would set them back to 0"
  },
  {
@@ -148,5 +148,29 @@
   "find": ".filter( ( f ) => undefined !== f ) ) ];",
   "replace": " ) ];",
   "why": "a width the code states no margin at would split the declared forms and drop the formula"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "zero( root, 'padding-top' );",
+  "replace": "",
+  "why": "the track's top padding would stand a second time under the header row"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "zero( t, 'padding-left' );",
+  "replace": "",
+  "why": "the header row would be indented twice, by its own padding and the column"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "rec.pinTrack?.column && writes.push(",
+  "replace": "false && writes.push(",
+  "why": "the content column would be a fixed number at one screen width"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "desktop: round2( rec.pinTrack.travel / cards ) };",
+  "replace": "desktop: round2( rec.pinTrack.travel ) };",
+  "why": "the pin length is per card"
  }
 ]

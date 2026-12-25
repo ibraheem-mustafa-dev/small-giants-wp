@@ -577,8 +577,10 @@ export function pinnedTimelineOf( r, ctx = {} ) {
 	const move = get( 'transform', 'translate' );
 	if ( move && movesSideways( move ) ) {
 		const strip = touchStripBeside( pinnedSectionOf( r, ctx ), ctx );
+		// A writer that moves the track by its whole width less the screen's stops when the track's end meets the screen's edge.
+		const toEnd = [ r.source?.code, move.formula ].some( ( text ) => /\.scrollWidth\s*[-\u2212]\s*(?:window\.)?(?:innerWidth|vw)\b/.test( String( text ?? '' ) ) );
 		return {
-			blocks: { 'sgs/timeline': [ { attr: 'scrollEffect', value: 'pinned-horizontal' }, ...( strip ? [ { attr: 'mobileLayout', value: 'carousel' } ] : [] ) ] },
+			blocks: { 'sgs/timeline': [ { attr: 'scrollEffect', value: 'pinned-horizontal' }, ...( strip ? [ { attr: 'mobileLayout', value: 'carousel' } ] : [] ), ...( toEnd ? [ { attr: 'panelTravelEnd', value: 'track-end' } ] : [] ) ] },
 			notes: [ 'the track moves sideways with the scroll while pinned' ],
 		};
 	}

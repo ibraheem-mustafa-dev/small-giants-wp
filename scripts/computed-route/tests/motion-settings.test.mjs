@@ -158,12 +158,18 @@ test( 'MUST FAIL: the pinned timeline\'s track, proximity focus, active year and
 	const { attrs, out } = run( [ [ 'sgs/timeline', '10' ] ], [ TRACK, FOCUS, YEAR, COUNT ], { template: PIN_TEMPLATE } );
 	assert.deepEqual( reasons( out ), [] );
 	assert.deepEqual( attrs(), {
-		scrollEffect: 'pinned-horizontal',
+		scrollEffect: 'pinned-horizontal', panelTravelEnd: 'track-end',
 		panelProximityFocus: true, panelEdgeOpacity: 0.55, panelFocusOpacity: 1, panelEdgeScale: 0.94, panelFocusScale: 1,
 		dateActiveColour: 'accent', dateActiveTextStrokeColour: 'accent',
 		panelCounter: true, panelCounterFormat: 'padded-index-of-total',
 	} );
 	assert.doesNotMatch( out.notes.map( ( n ) => n.text ).join( '\n' ), /accepted difference: the draft switches to its touch-only strip/ );
+} );
+
+test( 'MUST FAIL: a track moved by less than its width less the screen keeps the timeline\'s own travel end; a writer that says vw names track-end', () => {
+	const ends = ( formula ) => run( [ [ 'sgs/timeline', '10' ] ], [ { ...TRACK, properties: [ { ...TRACK.properties[ 0 ], formula } ] } ], { template: PIN_TEMPLATE } ).attrs().panelTravelEnd;
+	assert.equal( ends( 'translate3d(−p × (cards - 1) × step px, 0, 0)' ), undefined );
+	assert.equal( ends( 'translate3d(−p × (track.scrollWidth − vw) px, 0, 0)' ), 'track-end' );
 } );
 
 const BAR = pinned( 'S-9', { element: { dc: 'Site', template_tpl_id: '11', selector: '[data-bar]' }, properties: [ { property: 'transform', from: 'scaleX(0)', to: 'scaleX(1)', formula: 'scaleX(p)' } ] } );

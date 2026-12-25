@@ -164,7 +164,7 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 			const pr = el.parentElement.getBoundingClientRect();
 			const pc = getComputedStyle( el.parentElement );
 			const inset = ( a, b ) => ( parseFloat( pc[ a ] ) || 0 ) + ( parseFloat( pc[ b ] ) || 0 );
-			snap.parentBox = { x: Math.round( ( pr.x + inset( 'borderLeftWidth', 'paddingLeft' ) ) * 1000 ) / 1000, w: Math.round( ( pr.width - inset( 'borderLeftWidth', 'paddingLeft' ) - inset( 'borderRightWidth', 'paddingRight' ) ) * 1000 ) / 1000 };
+			snap.parentBox = { x: Math.round( ( pr.x + inset( 'borderLeftWidth', 'paddingLeft' ) ) * 1000 ) / 1000, w: Math.round( ( pr.width - inset( 'borderLeftWidth', 'paddingLeft' ) - inset( 'borderRightWidth', 'paddingRight' ) ) * 1000 ) / 1000, h: Math.round( ( pr.height - inset( 'borderTopWidth', 'paddingTop' ) - inset( 'borderBottomWidth', 'paddingBottom' ) ) * 1000 ) / 1000 };
 		}
 		// Which element was read: its place in the document (each ancestor's child index), the same in every read of one page,
 		// so two parts that share a box can still be told apart as two draft elements (lib/fill-residual-css.mjs::oneElement).

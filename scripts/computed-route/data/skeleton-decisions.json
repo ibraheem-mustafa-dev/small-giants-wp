@@ -810,6 +810,7 @@
 			"parts": { "row": "panelRow", "counter": "counter", "barTrack": "panelTrack", "bar": "panelFill", "hint": "hint" },
 			"hint": "panelHint",
 			"switch": "collapsePoint",
+			"settings": { "pinLength": "panelPinLength" },
 			"strip": {
 				"parts": { "list": ".sgs-timeline__list", "entry": ".sgs-timeline__entry:nth-of-type(1)", "media": "> .sgs-timeline__media-slot", "date": "> .sgs-timeline__date", "title": "> .sgs-timeline__title", "description": "> .sgs-timeline__description" },
 				"cardLayout": "cardLayout",
