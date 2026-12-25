@@ -8,7 +8,7 @@
 	{"file": "lib/glyph-contrast.mjs", "find": "best.ratio >= LOST && ", "replace": "", "why": "a glyph lost in its ground is excused by a draft that loses it too"},
 	{"file": "lib/glyph-contrast.mjs", "find": "near( d.ground, look.ground ) && ", "replace": "", "why": "the same colour on another ground is excused"},
 	{"file": "lib/glyph-contrast.mjs", "find": "paint && paint.a > 0 && layers.push( { ...paint, a: paint.a * Number( f.opacity ) } );", "replace": "", "why": "a button's ::after fill is not its icon's ground"},
-	{"file": "lib/glyph-contrast.mjs", "find": "return covers( c.width, a, e.clientWidth ) && covers( c.height, d, e.clientHeight ) ? c : null;", "replace": "return c;", "why": "an underline or a fill not grown yet is a ground"},
+	{"file": "lib/glyph-contrast.mjs", "find": "return covers( c.width, a, e.clientWidth || box.width ) && covers( c.height, d, e.clientHeight || box.height ) ? c : null;", "replace": "return c;", "why": "an underline or a fill not grown yet is a ground"},
 	{"file": "lib/glyph-contrast.mjs", "find": "|| 0 === Number( c.opacity ) ", "replace": "", "why": "a fill faded out is a ground"},
 	{"file": "lib/glyph-contrast.mjs", "find": "colours.length && out.push( { i: out.length, path: name( img )", "replace": "false && out.push( { i: out.length, path: name( img )", "why": "the draft's picture icons are not read"},
 	{"file": "lib/glyph-contrast.mjs", "find": "if ( best && best.ratio < min && ", "replace": "if ( best && best.ratio < 1 && ", "why": "a white glyph on white (1:1) passes"},

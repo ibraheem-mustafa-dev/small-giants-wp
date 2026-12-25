@@ -19,7 +19,7 @@
 	{"file": "lib/site-build-catalogue-php.mjs", "find": "echo wp_json_encode( array( 'woocommerce' => true, 'products' => $out,", "replace": "update_option( 'x', 1 ); echo wp_json_encode( array( 'woocommerce' => true, 'products' => $out,", "why": "the read writes to the site"},
 	{"file": "lib/draft-link.mjs", "find": "x.draftId === id && ! ( catalogue.dropped || [] ).includes( id )", "replace": "x.draftId === id", "why": "a dropped product's link resolves"},
 	{"file": "lib/draft-link.mjs", "find": "( o ? pick : rest ).append(", "replace": "rest.append(", "why": "a choice query is dropped instead of preselected"},
-	{"file": "lib/draft-link.mjs", "find": "const left = at.query || query;", "replace": "const left = query;", "why": "the consumed id is reported as a dropped query"},
+	{"file": "lib/draft-link.mjs", "find": "const left = [ ...( at.query || query ) ];", "replace": "const left = [ ...query ];", "why": "the consumed id is reported as a dropped query"},
 	{"file": "lib/draft-link.mjs", "find": "const hit = productLink( catalogue, id, query );", "replace": "const hit = null;", "why": "the catalogue is never read"},
 	{"file": "lib/site-build-catalogue.mjs", "find": "if ( ! s.image ) {", "replace": "if ( false ) {", "why": "a missing image is not completed"},
 	{"file": "lib/site-build-catalogue.mjs", "find": "image: keyOf( p.image ) || PHOTO_TO_COME,", "replace": "image: keyOf( p.image ),", "why": "an imageless product gets no placeholder"},

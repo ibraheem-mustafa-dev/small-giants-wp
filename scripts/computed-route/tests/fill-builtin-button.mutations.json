@@ -120,13 +120,13 @@
 		"why": "the lift is not capped at the setting's 24px ceiling"
 	},
 	{
-		"file": "lib/fill-builtin-button.mjs",
+		"file": "lib/normalise.mjs",
 		"find": "const ty = n[ m?.[ 1 ] ? 13 : 5 ];",
 		"replace": "const ty = n[ 5 ];",
 		"why": "a 3D matrix is read at the 2D matrix's position"
 	},
 	{
-		"file": "lib/fill-builtin-button.mjs",
+		"file": "lib/normalise.mjs",
 		"find": "if ( '' === text || 'none' === text ) {\n\t\treturn { tx: 0, ty: 0, pure: true };",
 		"replace": "if ( '' === text || 'none' === text ) {\n\t\treturn null;",
 		"why": "a transform of none is unreadable, so the resting lift is lost"
@@ -174,25 +174,25 @@
 		"why": "a still draft button writes nothing instead of 0px"
 	},
 	{
-		"file": "lib/fill-builtin-button.mjs",
+		"file": "lib/normalise.mjs",
 		"find": "{ 0: 1, 1: 0, 2: 0, 3: 1 }",
 		"replace": "{}",
 		"why": "a 2D matrix's scale, rotation and skew cells are not checked"
 	},
 	{
-		"file": "lib/fill-builtin-button.mjs",
+		"file": "lib/normalise.mjs",
 		"find": "{ 0: 1, 1: 0, 2: 0, 3: 0, 4: 0, 5: 1,",
 		"replace": "{ 1: 0, 2: 0, 3: 0, 4: 0, 5: 1,",
 		"why": "a 3D matrix's x scale is not checked"
 	},
 	{
-		"file": "lib/fill-builtin-button.mjs",
+		"file": "lib/normalise.mjs",
 		"find": "9: 0, 10: 1, 11: 0, 15: 1 }",
 		"replace": "9: 0, 10: 1, 15: 1 }",
 		"why": "a 3D matrix's perspective cell is not checked"
 	},
 	{
-		"file": "lib/fill-builtin-button.mjs",
+		"file": "lib/normalise.mjs",
 		"find": "Math.abs( n[ i ] - v ) < 0.001",
 		"replace": "Math.abs( n[ i ] - v ) < 1",
 		"why": "a scale of 1.05 passes as no scale"

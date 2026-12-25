@@ -14,7 +14,7 @@
 	{ "file": "lib/fill-list-marker.mjs", "find": "v && Math.abs( v - each[ 0 ] ) <= PX_TOL )", "replace": "v )", "why": "rows that start their text at different places take the first row's" },
 	{ "file": "lib/fill-list-marker.mjs", "find": "const css = s.slot.endsWith( '::marker' );\n\t\tconst b = css ? s.read.pseudo?.[ '::before' ] : s.read.styles;", "replace": "const css = false;\n\t\tconst b = s.read.styles;", "why": "a dot the item's CSS draws is read at the item, not its ::before" },
 	{ "file": "lib/fill-list-marker.mjs", "find": "attributes[ attr ] !== value && out.writes.push", "replace": "out.writes.push", "why": "a value the node already holds is written again" },
-	{ "file": "lib/fill-list-marker.mjs", "find": "Object.assign( out.decided, want );", "replace": "", "why": "the dot settings are not owned, so a styling answer can change them" },
+	{ "file": "lib/fill-list-marker.mjs", "find": "Object.assign( out.decided, want );\n\t}\n\tif ( style ) {", "replace": "}\n\tif ( style ) {", "why": "the dot settings are not owned, so a styling answer can change them" },
 	{ "file": "lib/fill-list-marker.mjs", "find": "snapshot?.palette ? snapColour( toHex( c ), snapshot ).value : toHex( c )", "replace": "toHex( c )", "why": "the fill is written as hex, not the palette colour" },
 	{ "file": "lib/fill-list-marker.mjs", "find": "const fill = fillOf( dot.colour, snapshot );", "replace": "const fill = dot.colour;", "why": "the dot's fill is no longer snapped to the palette" }
 ]

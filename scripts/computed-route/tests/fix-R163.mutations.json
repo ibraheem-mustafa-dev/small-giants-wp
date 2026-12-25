@@ -1,14 +1,14 @@
 [
 	{
 		"file": "lib/fill-equivalents.mjs",
-		"find": "if ( ! soleChild( at.children.length, st.flat[ at.index ]?.attributes ) ) {",
+		"find": "if ( ! soleChild( at.children.length, st.flat[ at.index ]?.attributes, at.node?.draftItems?.shown ) ) {",
 		"replace": "if ( false ) {",
 		"why": "a bar of several badges is written from one item's justify-self"
 	},
 	{
 		"file": "lib/fill-equivalents.mjs",
-		"find": "1 === attributes.items.length );",
-		"replace": "attributes.items.length > 0 );",
+		"find": "1 === attributes.items.length ||",
+		"replace": "attributes.items.length > 0 ||",
 		"why": "any non-empty list counts as one child"
 	}
 ]

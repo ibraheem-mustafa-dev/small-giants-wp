@@ -37,8 +37,8 @@
 	},
 	{
 		"file": "lib/draft-link.mjs",
-		"find": "value: `${ at.address }${ fragment ? `#${ fragment }` : '' }`",
-		"replace": "value: at.address",
+		"find": "value: `${ address }${ fragment ? `#${ fragment }` : '' }`",
+		"replace": "value: address",
 		"why": "the draft's #fragment is dropped"
 	},
 	{
@@ -97,8 +97,8 @@
 	},
 	{
 		"file": "lib/draft-link.mjs",
-		"find": "const dropped = [ ...left.keys() ].length ? `?${ left.toString() }` : null;",
-		"replace": "const dropped = null;",
+		"find": ", ...( dropped ? { dropped: `?${ dropped }` } : {} )",
+		"replace": "",
 		"why": "a dropped draft query is not reported"
 	},
 	{
@@ -175,8 +175,8 @@
 	},
 	{
 		"file": "lib/draft-link.mjs",
-		"find": "elementHandler( { snippet: /^\\s*<(?:\"[^\"]*\"|[^\">])*/.exec( e?.snippet || '' )?.[ 0 ] } )",
-		"replace": "elementHandler( e )",
+		"find": "export const ownHandler = ( e ) => elementHandler( { snippet: ownTag( e ) } );",
+		"replace": "export const ownHandler = ( e ) => elementHandler( e );",
 		"why": "a wrapper takes the link of a control inside it"
 	},
 	{

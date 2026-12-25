@@ -1,5 +1,5 @@
 [
-	{"file":"lib/fill-part-pairing.mjs","find":"if ( rootIsPart( { db, block, cal, attr, readSlot, prop, value, home, targets } ) ) {","replace":"if ( false ) {","why":"the hero padding and the icon disc colour would stay refused"},
+	{"file":"lib/fill-part-pairing.mjs","find":"if ( rootIsPart( { db, block, cal, attr, readSlot, prop, value, home, targets, mixed } ) ) {","replace":"if ( false ) {","why":"the hero padding and the icon disc colour would stay refused"},
 	{"file":"lib/fill-part-pairing.mjs","find":"if ( '' !== LOOSE( readSlot ) || ! home ||","replace":"if ( ! home ||","why":"a value read from another box (the hero content, the glyph's svg) would be paired"},
 	{"file":"lib/fill-part-pairing.mjs","find":"( ! gradient && /%/.test( String( value ?? '' ) ) )","replace":"false","why":"a percentage would be written"},
 	{"file":"lib/fill-part-pairing.mjs","find":"( ! gradient && /%/.test( String( value ?? '' ) ) ) || targets.some( ( t ) => LOOSE( t.slot ?? '' ) === home ) ) {","replace":"( ! gradient && /%/.test( String( value ?? '' ) ) ) ) {","why":"a draft with its own element at the part would still be read from the root"},

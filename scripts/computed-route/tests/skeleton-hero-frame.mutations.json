@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/skeleton-classify.mjs",
-		"find": "...( r.mediaFrame ? { mediaFrame: r.mediaFrame } : {} ), ...( r.conserve",
-		"replace": "...( r.conserve",
+		"find": "...( r.mediaFrame ? { mediaFrame: r.mediaFrame } : {} ), ",
+		"replace": "",
 		"why": "the classifier drops the frame from the verdict"
 	},
 	{

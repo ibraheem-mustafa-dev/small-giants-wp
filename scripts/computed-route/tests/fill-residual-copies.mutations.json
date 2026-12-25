@@ -1,7 +1,7 @@
 [
 	{"file": "lib/fill-residual-css.mjs", "find": "! loopBody && ! state && rec.targets.some(", "replace": "! state && rec.targets.some(", "why": "a body of a sc-for loop is taken for a fixed set of parts"},
 	{"file": "lib/fill-residual-css.mjs", "find": "&& ! state && rec.targets.some( ( t ) => t.id !== target.id", "replace": "&& ! state && rec.targets.every( ( t ) => t.id === target.id || JSON.stringify( reads.widths?.[ 1440 ]?.[ t.id ]?.styles?.[ row.property ] ) !== JSON.stringify( reads.widths?.[ 1440 ]?.[ target.id ]?.styles?.[ row.property ] ) ) && rec.targets.some( ( t ) => t.id !== target.id", "why": "a copy sharing its value with another copy is written"},
-	{"file": "lib/fill-residual-css.mjs", "find": "const cssSlot = loopBody || state ? loopSlot : alikeSlot(", "replace": "const cssSlot = loopSlot || alikeSlot(", "why": "copies drawn alike keep the sample's row number"},
+	{"file": "lib/fill-residual-css.mjs", "find": "loopBody || state ? loopSlot : alikeSlot(", "replace": "loopSlot || alikeSlot(", "why": "copies drawn alike keep the sample's row number"},
 	{"file": "lib/fill-loop-copy.mjs", "find": "values( w ).every( ( v ) => undefined !== v && v === values( w )[ 0 ] )", "replace": "undefined !== values( w )[ 0 ]", "why": "copies that read different values take one rule"},
 	{"file": "lib/fill-loop-copy.mjs", "find": "const alike = widths.every(", "replace": "const alike = widths.slice( -1 ).every(", "why": "only one width is compared"}
 ]

@@ -1,11 +1,11 @@
 [
-	{"file": "lib/fill-motion-painters.mjs", "find": "const hit = targets.find( ( t ) => 'part' === t.kind &&", "replace": "const hit = targets.find( ( t ) => 'root' === t.kind &&", "why": "a link is reached by no part's timing"},
+	{"file": "lib/fill-motion-painters.mjs", "find": "const hits = targets.filter( ( t ) => 'part' === t.kind &&", "replace": "const hits = targets.filter( ( t ) => 'root' === t.kind &&", "why": "a link is reached by no part's timing"},
 	{"file": "lib/fill-motion-painters.mjs", "find": "if ( sameRun( real,", "replace": "if ( ! sameRun( real,", "why": "one timing for movement and paint is written as two"},
 	{"file": "lib/fill-motion-painters.mjs", "find": "if ( timed.length && 1 === new Set(", "replace": "if ( timed.length && 0 < new Set(", "why": "copies that disagree are written from the first"},
 	{"file": "lib/part-hover-motion.mjs", "find": "const layer = paintLayer( paint, ctx, held ? null : defaultTiming( cal, slot ) );", "replace": "const layer = paintLayer( paint, ctx );", "why": "a part's 0s is judged against transition.fast, not its default look"},
 	{"file": "lib/fill-state-inherited.mjs", "find": "read: 'entered', ancestorDriven: { id: hit.id } };", "replace": "read: 'entered' };", "why": "the card's move is taken for the element's own hover"},
 	{"file": "lib/fill-state-motion.mjs", "find": "ancestorDriven = look.ancestorDriven ?? ancestorDriven;", "replace": "ancestorDriven = null;", "why": "the motion record loses the group source"},
-	{"file": "lib/fill-state-reach.mjs", "find": "if ( look.ancestorDriven ) {", "replace": "if ( false ) {", "why": "the element's own settings take an ancestor's hover"},
+	{"file": "lib/fill-state-reach.mjs", "find": "if ( look.ancestorDriven && ! PAINT.test( prop ) ) {", "replace": "if ( false ) {", "why": "the element's own settings take an ancestor's hover"},
 	{"file": "lib/fill-state-motion.mjs", "find": "( r.properties || [] ).filter( valued ).map(", "replace": "( r.properties || [] ).map(", "why": "a transition with no hovered value hides the card hover's move"},
 	{"file": "lib/leftovers-visible.mjs", "find": "! duration && ( ! stated.has( from ) ||", "replace": "false && ( ! stated.has( from ) ||", "why": "the sweep reads an untimed change as a stated 0s"},
 	{"file": "lib/sweep-visible.mjs", "find": "return ! live.every( stands );", "replace": "return true;", "why": "a clone easing an untimed change is listed"}

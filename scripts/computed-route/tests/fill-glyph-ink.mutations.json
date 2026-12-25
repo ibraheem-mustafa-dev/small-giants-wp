@@ -103,8 +103,8 @@
 	},
 	{
 		"file": "lib/fill-glyph-ink.mjs",
-		"find": "const glyph = brandBySlug( String( attributes[ icon.brand ] ?? '' ).toLowerCase().replace( /[^a-z0-9-]/g, '' ) )?.glyph;",
-		"replace": "const glyph = brandBySlug( 'whatsapp' )?.glyph;",
+		"find": "const brand = brandBySlug( String( attributes[ icon.brand ] ?? '' ).toLowerCase().replace( /[^a-z0-9-]/g, '' ) );",
+		"replace": "const brand = brandBySlug( 'whatsapp' );",
 		"why": "every brand icon is read as the WhatsApp mark"
 	},
 	{
