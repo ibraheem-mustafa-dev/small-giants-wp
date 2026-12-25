@@ -1427,6 +1427,7 @@
 			"id": "tabs",
 			"block": "sgs/tabs",
 			"settings": { "label": "label" },
+			"panelWrapper": "sgs/container",
 			"refuseSurfaceKinds": [ "header", "menu", "panel", "drawer", "form", "form-step" ],
 			"taughtBy": {
 				"client": "fixture",

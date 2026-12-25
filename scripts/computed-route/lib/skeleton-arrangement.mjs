@@ -1,3 +1,15 @@
+// The layout setting a block needs around its children to keep the draft element's: a block with no `layout` setting of its
+// own (a tab), standing for a grid or flex element that holds two or more blocks, would stack them one under another, so the
+// wrapper block takes the element's layout (a flex column is the wrapper's `stack` when it has one). Returns { layout } for
+// the wrapper, or null when nothing is lost. hasLayout: the block has a `layout` setting; layouts: the wrapper's values.
+export function keptLayout( { element, children, hasLayout, layouts = [] } ) {
+	if ( hasLayout || children < 2 || ! [ 'grid', 'flex' ].includes( element?.display ) ) {
+		return null;
+	}
+	const want = 'flex' === element.display && 'column' === element.flexDirection && layouts.includes( 'stack' ) ? 'stack' : element.display;
+	return layouts.includes( want ) ? { layout: want } : null;
+}
+
 // How a block that draws a list lays its items out, from how the draft lays them out (data/skeleton-decisions.json
 // `rules.listArrangement`). A timeline block draws its entries down the page by default; a draft that sets the same entries
 // side by side in one row (each a year, a title and a line of words under a connecting line) is the block's horizontal

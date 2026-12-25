@@ -12,7 +12,7 @@ import { skeletonProblems, expandSiteInfoRows, dropRefusedLayers, REVEAL_IMAGE_S
 import { lintSkeleton } from '../lint.mjs';
 import { decideHostSettings } from './skeleton-panel-rules.mjs';
 import { inventoryModel } from './skeleton-model.mjs';
-import { listArrangement } from './skeleton-arrangement.mjs';
+import { listArrangement, keptLayout } from './skeleton-arrangement.mjs';
 import { makeClassifier, overrideFor, W } from './skeleton-classify.mjs';
 import { shownAt } from './fill-width-gate.mjs';
 import { blockMediaSlots } from './media/slots.mjs';
@@ -937,7 +937,23 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		// A tab whose panel the inventory read in the state that chooses it holds that panel's blocks, every one read from the draft with
 		// the state on (`draftReveal`: lib/fill-skeleton.mjs::skeletonNodes); any other tab is empty with a handover.
 		const inState = ( n, reveal ) => ( Object.assign( n, { draftReveal: { component: reveal.component, keys: reveal.keys } } ), ( n.innerBlocks || [] ).forEach( ( c ) => inState( c, reveal ) ), n );
-		node.innerBlocks = t.tabs.map( ( x, i ) => ( i === t.shown ? shown : x.panel && nodeOfKey[ x.panel.key ] ? inState( nodeOfKey[ x.panel.key ], x.panel.reveal ) : { name: tab, attributes: S.label ? { [ S.label ]: x.label } : {}, innerBlocks: [], handover: [ { owner: 'content-page', kind: 'presence', detail: `tab "${ x.label }": the draft shows its panel only when it is chosen, so its content is not in the read page: add it in the tab` } ] } ) );
+		// A panel laid out as a grid or a flex box keeps its layout, and the look read at its element, on a container around the
+		// tab's blocks (rules.tabs.panelWrapper): the tab itself has no layout setting.
+		const wrapper = R.tabs.panelWrapper;
+		const laidOut = ( n, el ) => {
+			const kept = wrapper && keptLayout( { element: el, children: n.innerBlocks?.length ?? 0, hasLayout: !! facts.attr( n.name, 'layout' ), layouts: facts.enumOf( wrapper, 'layout' ) || [] } );
+			if ( ! kept ) {
+				return n;
+			}
+			// The node keeps its identity (the writer's books hold it by element key); its element moves to the wrapper.
+			const { draftRef, draftFingerprint } = n;
+			delete n.draftRef;
+			delete n.draftFingerprint;
+			delete n.draftSlots;
+			n.innerBlocks = [ { name: wrapper, attributes: { tagName: 'div', ...kept }, draftRef, draftFingerprint, innerBlocks: n.innerBlocks } ];
+			return n;
+		};
+		node.innerBlocks = t.tabs.map( ( x, i ) => ( i === t.shown ? laidOut( shown, t.panel ) : x.panel && nodeOfKey[ x.panel.key ] ? inState( laidOut( nodeOfKey[ x.panel.key ], x.panel ), x.panel.reveal ) : { name: tab, attributes: S.label ? { [ S.label ]: x.label } : {}, innerBlocks: [], handover: [ { owner: 'content-page', kind: 'presence', detail: `tab "${ x.label }": the draft shows its panel only when it is chosen, so its content is not in the read page: add it in the tab` } ] } ) );
 	}
 	for ( const sl of widgets?.sliders ?? [] ) {
 		sl.missing && rowOf[ sl.track.key ] && ( rowOf[ sl.track.key ].missingFeature = sl.missing );

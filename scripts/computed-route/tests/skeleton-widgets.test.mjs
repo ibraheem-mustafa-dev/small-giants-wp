@@ -301,6 +301,26 @@ test( 'tabs: sibling controls that each write one key to its own value, with a p
 	assert.equal( run( tabsPage(), TABS_LOGIC(), { off: [ 'tabs' ] } ).proposal.rows.some( ( x ) => 'tabs' === x.rule ), false );
 } );
 
+test( 'a tab whose panel is a grid keeps the grid on a container around its blocks; MUST FAIL when the tab is the grid element', () => {
+	const gridPage = ( style ) => N( 'section', {}, [ N( 'div', {}, [
+		N( 'div', { style: 'display:flex' }, [ 'A', 'B', 'C' ].map( ( w ) => N( 'button', { click: `pick${ w }`, words: `Tab ${ w }` } ) ) ),
+		N( 'div', { ifOn: '{{ isA }}', ...( style ? { style } : {} ) }, [ N( 'p', { words: 'Cell one' } ), N( 'p', { words: 'Cell two' } ) ] ),
+	] ) ] );
+	const tabOf = ( r ) => find( r.skeleton, ( x ) => 'sgs/tabs' === x.name )[ 0 ].innerBlocks[ 0 ];
+	const grid = tabOf( run( gridPage( 'display:grid' ), TABS_LOGIC() ) );
+	assert.deepEqual( grid.innerBlocks.map( ( x ) => [ x.name, x.attributes.layout, x.innerBlocks.length ] ), [ [ 'sgs/container', 'grid', 2 ] ], 'MUST FAIL: the grid is kept around the cells' );
+	assert.ok( grid.innerBlocks[ 0 ].draftRef && ! grid.draftRef, 'the panel element is read by the container alone' );
+	const plain = tabOf( run( gridPage( null ), TABS_LOGIC() ) );
+	assert.equal( plain.innerBlocks.length, 2, 'a panel with no grid or flex layout is the tab itself' );
+	assert.ok( plain.draftRef );
+} );
+
+test( 'tabs whose controls also count their clicks are tabs on the key each sets outright, not on the counter each reads', () => {
+	const logic = TABS_LOGIC().replaceAll( "setState( { tab:", "setState( { clicks: this.state.clicks + 1, tab:" );
+	const r = run( tabsPage(), logic );
+	assert.equal( row( r, 'Root/2#0' ).rule, 'tabs' );
+} );
+
 test( 'NEGATIVE tabs: a header surface, links with an address, and a toggle that reads its own key are not tabs', () => {
 	const any = ( r ) => r.proposal.rows.some( ( x ) => 'tabs' === x.rule );
 	assert.equal( any( run( tabsPage(), TABS_LOGIC(), { kind: 'header' } ) ), false, 'mega-menu panels and header controls have their own rules' );
