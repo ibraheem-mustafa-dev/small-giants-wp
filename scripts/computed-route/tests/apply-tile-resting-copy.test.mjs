@@ -90,8 +90,16 @@ test( 'the picked state comes from the framework vocabulary: aria-checked on a r
 	assert.equal( t.selected.tile[ 'background-color' ], PICKED );
 });
 
-test( 'the picked state is the matchers\' to name: with no state vocabulary the first tile is the resting read, as before', async () => {
+// A draft can mark its chosen tile with a state no matcher names. The tile painted unlike all the others is then the chosen one:
+// reading it as resting would write the picked look on every tile.
+test( 'with no state vocabulary the tile painted unlike all the others is still the chosen one, so the resting read is an unpicked tile\'s', async () => {
 	const t = await read( [ 'true', 'false', 'false' ], {}, [] );
+	assert.equal( t.rest.tile[ 'background-color' ], CREAM );
+	assert.equal( t.selected.tile[ 'background-color' ], PICKED );
+} );
+
+test( 'control: with no state vocabulary two tiles that differ say nothing about which is chosen, so the first is the resting read', async () => {
+	const t = await read( [ 'true', 'false' ], {}, [] );
 	assert.equal( t.rest.tile[ 'background-color' ], PICKED );
 } );
 

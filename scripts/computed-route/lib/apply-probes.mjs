@@ -229,9 +229,10 @@ async function formProbe( page, args ) {
 }
 
 // In page: the tiles of a field ({ group }) and the indices of the two a read names: `rest`, the resting tile (the first in no state at
-// load: `resting`, the source of lib/resting-copy.mjs::restingCopyIndex), and `picked`, the first tile a state matcher ({ attr, value };
-// a null value is any value but "false") puts in a state, null where no tile is picked or every tile is (then no tile rests and the
-// first stands).
+// load: `resting`, the source of lib/resting-copy.mjs::restingCopyIndex), and `picked`, the first chosen tile. A tile is chosen when a
+// state matcher ({ attr, value }; a null value is any value but "false") puts it in a state or it holds a checked input; where none of
+// the tiles is, the one alone in its paint among two or more that share another is it. `picked` is null where no tile is chosen or
+// every tile is (then no tile rests and the first stands).
 export function tilesOf( root, matchers, resting ) {
 	const first = root && ( root.matches( 'button, [role=radio], label' ) ? root : root.querySelector( '.sgs-form-tile, button' ) );
 	if ( ! first ) {
