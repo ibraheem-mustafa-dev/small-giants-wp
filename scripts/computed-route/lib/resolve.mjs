@@ -821,6 +821,13 @@ export const borderGradientOnly = ( row ) => {
 // Min height, an icon's source, a skeleton rule's `decided` values) is never changed by a styling answer, on the main path as on the
 // discovered one (resolveDiscovered): an answer that would leave an owned setting holding anything but its decided value is a
 // no-setting gap with the code `owned` for the draft's value (it goes where no setting holds it), never a write over the decision.
+// A setting block.json declares as standing in for another (`standsInFor`: a value saved before the other existed, which the
+// render reads only while the other is empty) is no candidate while the other one is.
+export function withoutStandIns( tied, schema ) {
+	const names = new Set( tied.map( ( r ) => r.attr_name ) );
+	return tied.filter( ( r ) => ! names.has( schema?.[ r.attr_name ]?.standsInFor ) );
+}
+
 export function resolve( input, ctx ) {
 	const r = resolveUnowned( input, ctx );
 	const clash = input.owned && r?.writes?.length ? ownedClash( input.owned, r.writes ) : null;
@@ -929,7 +936,7 @@ function resolveUnowned( input, ctx ) {
 	const reached = covered.length ? covered : tiedBy( ( c ) => c.reaches || [] );
 	// A tie between settings on the element and on its ancestors goes to the nearest (lib/resolve-nearest.mjs).
 	const near = nearestHome( reached, ( r ) => ( 'string' === typeof ctx.calibration.settings[ r.attr_name ]?.slot ? loose( ctx.calibration.settings[ r.attr_name ].slot ) : undefined ), slot );
-	let tied = near ?? reached;
+	let tied = withoutStandIns( near ?? reached, blockSchema( block ) );
 	// A state setting calibration never measured (no trigger for that state yet) is unproven, not missing.
 	if ( ! tied.length && state && ! rows.some( ( r ) => ctx.calibration.settings?.[ r.attr_name ] ) ) {
 		return { gap: 'uncalibrated', detail: `${ block } ${ rows.map( ( r ) => r.attr_name ).join( ', ' ) } (${ state }) not calibrated` };
