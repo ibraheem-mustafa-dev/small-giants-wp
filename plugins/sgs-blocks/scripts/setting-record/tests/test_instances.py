@@ -185,7 +185,7 @@ def test_a_per_device_border_colour_is_tried_per_device():
                          if isinstance(i['attrs']['cardBorderColour'], dict)]
     [inst] = [i for i in per('tier_object') if i['key'].endswith('-text-tiers-v0')]
     assert len(set(inst['attrs']['cardBorderColour'].values())) == 3
-    assert not per(None)
+    assert [i['key'].split('-side-')[1].rsplit('-', 1)[0] for i in per(None)] == ['box', 'box-tiers']  # a box of sides only, never one colour per device
 
 
 # ---------------------------------------------------------------- enums and booleans

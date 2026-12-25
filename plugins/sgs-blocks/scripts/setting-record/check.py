@@ -287,8 +287,8 @@ def run_block(short: str, plugin: Path, fixtures: dict, fixtures_dir: Path, inst
         # every render pair behind a (setting, part, props, state, tiers), for the proof
         for p in placements:
             for it in V.items([p], f'sgs-{short}', tuple(aliases)):
-                # a host entry named by WooCommerce's own class (vocab.py::subject_part) keeps its pairs under that name, as the entry does
-                part = V.subject_part(it.get('selector'), short) if it['part'] is None and H.is_host(short) else it['part']
+                # an entry named by its selector's own class (vocab.py::subject_part) keeps its pairs under that name, as the entry does
+                part = V.subject_part(it.get('selector'), short) if it['part'] is None else it['part']
                 k = (a, part, tuple(it['props']), it['state'], tuple(it['tiers']))
                 pairs.setdefault(k, set()).add(p['_pair'])
                 sides.setdefault(k, set()).add((p['_pair'], p.get('side') or 'changed'))

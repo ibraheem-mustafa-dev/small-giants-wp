@@ -1,6 +1,24 @@
 {
   "sgs/mega-panel": [
     {
+      "setting": "drawerLinkDividerGradient",
+      "part": "wp-block-sgs-container",
+      "props": [
+        "position"
+      ],
+      "state": null,
+      "why": "The browser proof removes it: the setting only changes which rule declares the property, never its computed value on the panel's group container, so nothing paints through it."
+    },
+    {
+      "setting": "drawerLinkMinHeight",
+      "part": "wp-block-sgs-container",
+      "props": [
+        "box-sizing"
+      ],
+      "state": null,
+      "why": "The browser proof removes it: the setting only changes which rule declares the property, never its computed value on the panel's group container, so nothing paints through it."
+    },
+    {
       "setting": "drawerCardLinkSize",
       "part": "sgs-button",
       "props": [

@@ -158,6 +158,6 @@ def subject_part(selector, short: str):
         return None
     pe = re.search(r'::?(before|after|placeholder|marker|first-letter|first-line|selection|backdrop)\b', comps[-1])
     core = re.sub(r'::?[a-z-]+(\([^)]*\))?|\[[^\]]*\]', '', comps[-1])
-    classes = [c.split('--')[0] for c in re.findall(r'\.([^.#:\[\s>+~]+)', core) if not c.startswith('sgs-')]
+    classes = [c.split('--')[0] for c in re.findall(r'\.([^.#:\[\s>+~()]+)', core) if not c.startswith('sgs-')]
     name = _part_class(classes, short)
     return f'{name}::{pe.group(1)}' if name and pe else name

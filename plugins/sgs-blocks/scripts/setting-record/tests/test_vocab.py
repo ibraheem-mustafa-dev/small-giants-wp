@@ -116,3 +116,8 @@ def test_must_fail_the_item_selector_does_not_depend_on_render_order():
     for order in ([a, b, c], [c, b, a], [b, a, c]):
         got = V.items(order, 'sgs-x')
         assert len(got) == 1 and got[0]['selector'] == b['selector'], order
+
+
+def test_a_class_inside_a_pseudo_class_argument_takes_no_bracket():
+    assert V.subject_part('.sgs-x .wp-block-sgs-container:where(:not(.sgs-x__a))', 'x') == 'wp-block-sgs-container'
+    assert V.subject_part('.sgs-x--wide .x__no-image', 'x') == 'x__no-image'

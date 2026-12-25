@@ -24,6 +24,7 @@ from selector_eval import analyse_selector  # noqa: E402
 
 sys.path.insert(0, str(HERE))
 import host_block as HB  # noqa: E402
+import vocab as V  # noqa: E402
 
 UID_RE = re.compile(r'\b([a-z][a-z0-9-]*?-[0-9a-f]{8})\b')
 PROP_RE = re.compile(r'-{0,2}[a-z][a-z0-9-]*')
@@ -548,7 +549,10 @@ def diff_placements(base, changed, short, sheets):
             if pat.search(sel) and not p.startswith('--'):
                 pl = placement(sel, p, media, short, 'run-class', src)
                 utility = '__' not in tok and tok != f'sgs-{short}'
-                if (pl['part'] is None or (utility and pl['part'] == tok)) and len(tok_parts.get(tok, ())) == 1:
+                # a selector whose subject is a BEM element class of its own (`.root--sized .product-card__no-image`) names that
+                # element, not the one the class was put on: check.py names it (vocab.py::subject_part)
+                own = '__' in (V.subject_part(sel, short) or '')
+                if ((pl['part'] is None and not own) or (utility and pl['part'] == tok)) and len(tok_parts.get(tok, ())) == 1:
                     # a utility class, not a part (sgs-hide-mobile): the part is the element it was put on
                     pl['part'] = next(iter(tok_parts[tok]))
                     pl.pop('why', None)

@@ -34,6 +34,8 @@ if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 import host_block as HOST  # noqa: E402  (a WooCommerce block SGS adds settings to: host_block.py)
 import leaf_values as LV  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'dbschema'))
+from block_source import BlockSource  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent
@@ -705,6 +707,20 @@ def fixture_values(fixture: dict, attr: str, current: dict, d: dict) -> list:
             for v in (fixture.get('values') or {}).get(attr, []) if v != held]
 
 
+@lru_cache(maxsize=2)
+def _block_source(plugin: Path):
+    return BlockSource.read(plugin)
+
+
+def stated_choices(row: dict, d: dict) -> list:
+    """The allowed values the block's own source states for one tier of this setting (its editor options and PHP
+    allow-list), read by the reader that seeds `block_attributes.enum_values` (dbschema/block_source.py)."""
+    if not row.get('folder'):
+        return []
+    values, _gap, _files = _block_source(Path(row['plugin'])).choices(row['folder'], row['attr'], d)
+    return values or []
+
+
 def values_for(row: dict, d: dict, schema: dict, current: dict):
     """The test values for one setting (see _values_for), each per-device scalar value made to differ from the
     baseline at every device."""
@@ -723,6 +739,13 @@ def values_for(row: dict, d: dict, schema: dict, current: dict):
         for label, v in (('box', flat), ('box-tiers', {t: {s: f'{BOX[t][i]}px' for i, s in enumerate(SIDES)} for t in TIERS})):
             if label not in have:
                 extra.append({'label': label, 'attrs': {row['attr']: v}})
+    # A border colour that can be an object is also a box of sides, one colour each, saved flat or one box per device
+    # (helpers-border-style.php::sgs_border_colour_decls prints a box as one longhand per side): try both.
+    if (row['vprop'] or '') == 'border-color' and 'object' in types(d) and got and 'Gradient' not in row['attr']:
+        flat = dict(zip(SIDES, ('#13579b', '#9b1357', '#579b13', '#7a3e9d')))
+        tiers = {t: {s: v for s, v in zip(SIDES, list(flat.values())[i:] + list(flat.values())[:i])} for i, t in enumerate(TIERS)}
+        for label, v in (('side-box', flat), ('side-box-tiers', tiers)):
+            extra.append({**got[0], 'label': label, 'attrs': {**got[0]['attrs'], row['attr']: v}})
     # A setting labelled per device whose own values are all plain text (a border's colour, style or gradient, saved as one text or
     # one per device) is tried per device too, or nothing proves the label.
     if row['shape'] == 'tier_object' and 'object' in types(d) and not any(isinstance(m['attrs'].get(row['attr']), dict) for m in got):
@@ -992,6 +1015,9 @@ def _object_values(row, d, schema, held, set_, with_unit, length_in):
         free = [c for c in coded if c != now]
         if free:
             return [{'label': 'tiers-code-values', 'attrs': set_({t: free[i % len(free)] for i, t in enumerate(TIERS)})}]
+        stated = [c for c in stated_choices(row, d) if c and c != now]
+        if stated:
+            return [{'label': 'tiers-stated', 'attrs': set_({t: stated[i % len(stated)] for i, t in enumerate(TIERS)})}]
         return None, 'a per-device value of unknown kind: the code compares it against no value the generator can use'
     return LV.object_leaf_values(name, d, held, row.get('plugin'), row.get('literals') or (), schema)
 
@@ -1158,7 +1184,8 @@ def plan_block(bj: dict, fixture: dict | None = None, *, places: dict | None = N
         vprop = re.sub(r':.*$', '', props[0]) if props else name_prop(a, plugin)
         rows[a] = {'attr': a, 'props': props, 'vprop': vprop, 'state': p.get('state'), 'element': p.get('element'),
                    'source': p.get('source') if props else ('name' if vprop else None),
-                   'shape': shapes.get(a), 'box_family': fams.get(a), 'plugin': plugin, 'literals': (literals or {}).get(a, [])}
+                   'shape': shapes.get(a), 'box_family': fams.get(a), 'plugin': plugin, 'literals': (literals or {}).get(a, []),
+                   'folder': str(bj.get('name') or '').split('/')[-1] if str(bj.get('name') or '').startswith('sgs/') else None}
     instances, unvalued, no_marker = [], {}, set()
     for ps in fixture.get('paintStates') or []:
         instances.append({'key': f"paint-{ps['name']}", 'attrs': variant_attributes(fixture.get('attributes'), ps.get('attributes') or {}),
