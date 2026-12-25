@@ -892,6 +892,35 @@ export function ownedClash( owned, writes ) {
 	return writes.find( ( w ) => Object.hasOwn( owned, w.attr ) && ! sameSetting( after( w ), owned[ w.attr ] ) ) ?? null;
 }
 
+// The shape lib/resolve-declared.mjs::offsetShape reads a shift for.
+const XY_SHAPE = { type: 'object', description: '{x,y}' };
+
+// A shift kept as two length settings (`<name>OffsetX`, printing `translate`, and `<name>OffsetY`, printing `translate-y`)
+// holds a draft transform that only shifts: both are written from it, where calibration ties both to the slot in the asked
+// state. Each holds one value, so the widths must agree. { writes } or null.
+function offsetPair( { input, ctx, loose, slot, state } ) {
+	const { block, prop, perWidth } = input;
+	if ( 'transform' !== prop || ! ctx.calibration ) {
+		return null;
+	}
+	const shifts = Object.values( perWidth ).map( ( raw ) => offsetShape( { prop, raw, def: XY_SHAPE } ) );
+	const each = shifts.map( ( s ) => ( s.value ? `${ s.value.x ?? '0px' } ${ s.value.y ?? '0px' }` : null ) );
+	if ( ! each.length || each.includes( null ) || new Set( each ).size > 1 ) {
+		return null;
+	}
+	const tied = ( r ) => {
+		const c = ctx.calibration.settings?.[ r.attr_name ];
+		return !! c && sameState( ctx.db, c.state, state ) && variantHeld( c, input.variants ) && ( c.slots || [ c.slot ] ).some( ( p ) => loose( p ) === slot );
+	};
+	const ys = candidates( ctx.db, block, 'translate-y', state ).filter( tied ).map( ( r ) => r.attr_name );
+	const xs = candidates( ctx.db, block, 'translate', state ).filter( tied ).map( ( r ) => r.attr_name ).filter( ( a ) => /OffsetX$/.test( a ) && ys.includes( a.replace( /X$/, 'Y' ) ) );
+	if ( 1 !== xs.length ) {
+		return null;
+	}
+	const [ x, y ] = each[ 0 ].split( ' ' );
+	return { writes: [ { attr: xs[ 0 ], value: x, merge: 'replace' }, { attr: xs[ 0 ].replace( /X$/, 'Y' ), value: y, merge: 'replace' } ] };
+}
+
 function resolveUnowned( input, ctx ) {
 	const { block, prop, state = null, perWidth, fontPx = {}, current = {} } = input;
 	// anyIndex (a setting of an enclosing block): calibration's fixture repeats the child at other positions, so paths
@@ -916,7 +945,7 @@ function resolveUnowned( input, ctx ) {
 		rows = tie.rows;
 	}
 	if ( ! rows.length ) {
-		return resolveDiscovered( { ...input, state }, ctx.calibration ) || noSetting( { ...input, state }, ctx, 'display' === prop && ! state ? `no layout setting holds display:${ [ ...new Set( Object.values( perWidth ) ) ].join( ', ' ) } on ${ block } "${ slot }"` : `${ block } has no setting for ${ prop }${ state ? ' (' + state + ')' : '' }` );
+		return offsetPair( { input, ctx, loose, slot, state } ) || resolveDiscovered( { ...input, state }, ctx.calibration ) || noSetting( { ...input, state }, ctx, 'display' === prop && ! state ? `no layout setting holds display:${ [ ...new Set( Object.values( perWidth ) ) ].join( ', ' ) } on ${ block } "${ slot }"` : `${ block } has no setting for ${ prop }${ state ? ' (' + state + ')' : '' }` );
 	}
 	if ( ! ctx.calibration ) {
 		return { gap: 'uncalibrated', detail: `${ block } has no calibration file` };
@@ -988,7 +1017,7 @@ function resolveUnowned( input, ctx ) {
 	}
 	if ( ! tied.length ) {
 		const named = 'display' === prop ? `no layout setting holds display:${ [ ...new Set( Object.values( perWidth ) ) ].join( ', ' ) } on ${ block } "${ slot }"` : `no ${ prop } setting on ${ block } paints "${ slot }"`;
-		return resolveDiscovered( { ...input, state }, ctx.calibration ) || noSetting( { ...input, state }, ctx, `${ named } (candidates: ${ rows.map( ( r ) => r.attr_name ).join( ', ' ) })` );
+		return offsetPair( { input, ctx, loose, slot, state } ) || resolveDiscovered( { ...input, state }, ctx.calibration ) || noSetting( { ...input, state }, ctx, `${ named } (candidates: ${ rows.map( ( r ) => r.attr_name ).join( ', ' ) })` );
 	}
 	// A lone text gradient cannot give a background the draft paints behind its box (lib/resolve-side-effects.mjs::backgroundBehindBox);
 	// a tie between settings goes to the side-effect rule below.

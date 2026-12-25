@@ -7,8 +7,8 @@
 	},
 	{
 		"file": "lib/resolve.mjs",
-		"find": "variantHeld( c, input.variants )",
-		"replace": "true",
+		"find": "return c && variantHeld( c, input.variants )",
+		"replace": "return c && true",
 		"why": "a variant-only setting is offered to every node, so a plain link's hover pill lands in featuredBgHover"
 	},
 	{

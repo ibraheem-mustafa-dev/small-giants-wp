@@ -1,0 +1,355 @@
+{
+ "block": "sgs/option-picker",
+ "elements": {
+  ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill": {
+   "375": {
+    "background-color": "rgb(249, 207, 110)",
+    "border-top-width": "2px",
+    "border-top-style": "solid",
+    "border-top-color": "rgb(249, 207, 110)",
+    "border-bottom-color": "rgb(249, 207, 110)",
+    "border-left-color": "rgb(249, 207, 110)",
+    "border-right-color": "rgb(249, 207, 110)",
+    "transform": "none",
+    "_tag": "span"
+   },
+   "768": {
+    "background-color": "rgb(249, 207, 110)",
+    "border-top-width": "2px",
+    "border-top-style": "solid",
+    "border-top-color": "rgb(249, 207, 110)",
+    "border-bottom-color": "rgb(249, 207, 110)",
+    "border-left-color": "rgb(249, 207, 110)",
+    "border-right-color": "rgb(249, 207, 110)",
+    "transform": "none",
+    "_tag": "span"
+   },
+   "1440": {
+    "background-color": "rgb(249, 207, 110)",
+    "border-top-width": "2px",
+    "border-top-style": "solid",
+    "border-top-color": "rgb(249, 207, 110)",
+    "border-bottom-color": "rgb(249, 207, 110)",
+    "border-left-color": "rgb(249, 207, 110)",
+    "border-right-color": "rgb(249, 207, 110)",
+    "transform": "none",
+    "_tag": "span"
+   }
+  },
+  ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(2) > .sgs-option-picker__pill": {
+   "375": {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "2px",
+    "border-top-style": "solid",
+    "border-top-color": "rgb(58, 42, 34)",
+    "border-bottom-color": "rgb(58, 42, 34)",
+    "border-left-color": "rgb(58, 42, 34)",
+    "border-right-color": "rgb(58, 42, 34)",
+    "transform": "none",
+    "_tag": "span"
+   },
+   "768": {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "2px",
+    "border-top-style": "solid",
+    "border-top-color": "rgb(58, 42, 34)",
+    "border-bottom-color": "rgb(58, 42, 34)",
+    "border-left-color": "rgb(58, 42, 34)",
+    "border-right-color": "rgb(58, 42, 34)",
+    "transform": "none",
+    "_tag": "span"
+   },
+   "1440": {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-top-width": "2px",
+    "border-top-style": "solid",
+    "border-top-color": "rgb(58, 42, 34)",
+    "border-bottom-color": "rgb(58, 42, 34)",
+    "border-left-color": "rgb(58, 42, 34)",
+    "border-right-color": "rgb(58, 42, 34)",
+    "transform": "none",
+    "_tag": "span"
+   }
+  }
+ },
+ "settings": {
+  "pillSelectedBgColour": {
+   "slot": ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill",
+   "slots": [
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill",
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(2) > .sgs-option-picker__pill"
+   ],
+   "property": "background-color",
+   "state": "current",
+   "forms": [],
+   "transform": null,
+   "reachedAt": [
+    375,
+    768,
+    1440
+   ],
+   "effects": [
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill|border-color",
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(2) > .sgs-option-picker__pill|border-color",
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill|color",
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(2) > .sgs-option-picker__pill|color",
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill::before|border-color",
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(2) > .sgs-option-picker__pill::before|border-color"
+   ],
+   "tiers": [
+    []
+   ]
+  },
+  "pillSelectedTextColour": {
+   "slot": ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill",
+   "slots": [
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill",
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(2) > .sgs-option-picker__pill"
+   ],
+   "property": "color",
+   "state": "current",
+   "forms": [],
+   "transform": null,
+   "reachedAt": [
+    375,
+    768,
+    1440
+   ],
+   "effects": [
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill::before|border-color",
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(2) > .sgs-option-picker__pill::before|border-color"
+   ],
+   "tiers": [
+    []
+   ],
+   "reaches": [
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill",
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill > .sgs-option-picker__pill-text",
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill > .sgs-option-picker__pill-text > .sgs-option-picker__pill-label"
+   ]
+  },
+  "pillSelectedBorderColour": {
+   "slot": ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill",
+   "slots": [
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill",
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(2) > .sgs-option-picker__pill"
+   ],
+   "property": "border-color",
+   "state": "current",
+   "forms": [],
+   "transform": null,
+   "reachedAt": [
+    375,
+    768,
+    1440
+   ],
+   "effects": [],
+   "tiers": [
+    []
+   ]
+  },
+  "pillSelectedOffsetX": {
+   "slot": ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill",
+   "slots": [
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill",
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(2) > .sgs-option-picker__pill"
+   ],
+   "property": "translate",
+   "state": "current",
+   "forms": [],
+   "transform": null,
+   "reachedAt": [
+    375,
+    768,
+    1440
+   ],
+   "effects": [],
+   "tiers": [
+    []
+   ]
+  },
+  "pillSelectedOffsetY": {
+   "slot": ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill",
+   "slots": [
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill",
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(2) > .sgs-option-picker__pill"
+   ],
+   "property": "translate",
+   "state": "current",
+   "forms": [],
+   "transform": null,
+   "reachedAt": [
+    375,
+    768,
+    1440
+   ],
+   "effects": [],
+   "tiers": [
+    []
+   ]
+  },
+  "pillHoverOffsetX": {
+   "slot": ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill",
+   "slots": [
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill",
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(2) > .sgs-option-picker__pill"
+   ],
+   "property": "translate",
+   "state": "hover",
+   "forms": [],
+   "transform": null,
+   "reachedAt": [
+    375,
+    768,
+    1440
+   ],
+   "effects": [
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill|transform",
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(2) > .sgs-option-picker__pill|transform"
+   ],
+   "tiers": [
+    []
+   ],
+   "look": {
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill": {
+     "color": {
+      "375": "rgb(58, 42, 34)",
+      "768": "rgb(58, 42, 34)",
+      "1440": "rgb(58, 42, 34)"
+     },
+     "background-color": {
+      "375": "rgb(249, 207, 110)",
+      "768": "rgb(249, 207, 110)",
+      "1440": "rgb(249, 207, 110)"
+     },
+     "border-top-color": {
+      "375": "rgb(249, 207, 110)",
+      "768": "rgb(249, 207, 110)",
+      "1440": "rgb(249, 207, 110)"
+     },
+     "transform": {
+      "375": "none",
+      "768": "none",
+      "1440": "none"
+     },
+     "text-decoration-color": {
+      "375": "rgb(58, 42, 34)",
+      "768": "rgb(58, 42, 34)",
+      "1440": "rgb(58, 42, 34)"
+     },
+     "outline-color": {
+      "375": "rgb(58, 42, 34)",
+      "768": "rgb(58, 42, 34)",
+      "1440": "rgb(58, 42, 34)"
+     },
+     "border-bottom-color": {
+      "375": "rgb(249, 207, 110)",
+      "768": "rgb(249, 207, 110)",
+      "1440": "rgb(249, 207, 110)"
+     },
+     "-webkit-text-stroke-color": {
+      "375": "rgb(58, 42, 34)",
+      "768": "rgb(58, 42, 34)",
+      "1440": "rgb(58, 42, 34)"
+     },
+     "background-image": {
+      "375": "none",
+      "768": "none",
+      "1440": "none"
+     },
+     "border-right-color": {
+      "375": "rgb(249, 207, 110)",
+      "768": "rgb(249, 207, 110)",
+      "1440": "rgb(249, 207, 110)"
+     },
+     "border-left-color": {
+      "375": "rgb(249, 207, 110)",
+      "768": "rgb(249, 207, 110)",
+      "1440": "rgb(249, 207, 110)"
+     }
+    },
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(2) > .sgs-option-picker__pill": {
+     "color": {
+      "375": "rgb(255, 250, 240)",
+      "768": "rgb(255, 250, 240)",
+      "1440": "rgb(255, 250, 240)"
+     },
+     "background-color": {
+      "375": "rgb(243, 244, 246)",
+      "768": "rgb(243, 244, 246)",
+      "1440": "rgb(243, 244, 246)"
+     },
+     "border-top-color": {
+      "375": "rgb(249, 207, 110)",
+      "768": "rgb(249, 207, 110)",
+      "1440": "rgb(249, 207, 110)"
+     },
+     "transform": {
+      "375": "none",
+      "768": "none",
+      "1440": "none"
+     },
+     "text-decoration-color": {
+      "375": "rgb(255, 250, 240)",
+      "768": "rgb(255, 250, 240)",
+      "1440": "rgb(255, 250, 240)"
+     },
+     "outline-color": {
+      "375": "rgb(255, 250, 240)",
+      "768": "rgb(255, 250, 240)",
+      "1440": "rgb(255, 250, 240)"
+     },
+     "border-bottom-color": {
+      "375": "rgb(249, 207, 110)",
+      "768": "rgb(249, 207, 110)",
+      "1440": "rgb(249, 207, 110)"
+     },
+     "-webkit-text-stroke-color": {
+      "375": "rgb(255, 250, 240)",
+      "768": "rgb(255, 250, 240)",
+      "1440": "rgb(255, 250, 240)"
+     },
+     "background-image": {
+      "375": "none",
+      "768": "none",
+      "1440": "none"
+     },
+     "border-right-color": {
+      "375": "rgb(249, 207, 110)",
+      "768": "rgb(249, 207, 110)",
+      "1440": "rgb(249, 207, 110)"
+     },
+     "border-left-color": {
+      "375": "rgb(249, 207, 110)",
+      "768": "rgb(249, 207, 110)",
+      "1440": "rgb(249, 207, 110)"
+     }
+    }
+   }
+  },
+  "pillHoverOffsetY": {
+   "slot": ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill",
+   "slots": [
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill",
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(2) > .sgs-option-picker__pill"
+   ],
+   "property": "transform",
+   "state": "hover",
+   "forms": [],
+   "transform": null,
+   "reachedAt": [
+    375,
+    768,
+    1440
+   ],
+   "effects": [
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill|translate",
+    ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(2) > .sgs-option-picker__pill|translate"
+   ],
+   "tiers": [
+    []
+   ]
+  }
+ },
+ "discovered": {}
+}

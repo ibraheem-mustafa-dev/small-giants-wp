@@ -330,9 +330,14 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 	// A target read in a state at rest (target.state: a slider's current dot, draftSlotStates) shows that state's look, not the
 	// resting look the block's own hover starts from; where the node has a resting copy of the same part, that copy holds the
 	// part's hover settings.
-	if ( target.state && ( rec.targets || [] ).some( ( t ) => ! t.state && LOOSE( t.slot ) === LOOSE( target.slot ) ) ) {
+	const pointerLooks = ! ( target.state && ( rec.targets || [] ).some( ( t ) => ! t.state && LOOSE( t.slot ) === LOOSE( target.slot ) ) );
+	// A target read in a state no pointer causes (a chosen pill, target.state): a setting written for that state repaints other
+	// properties of the element (its border and words following the chosen ground), which are held at that read (below).
+	const chosen = target.state && ! interaction.has( target.state ) ? target.state : null;
+	if ( ! pointerLooks && ! chosen ) {
 		return out;
 	}
+	const written = Object.keys( node.attributes || {} ).filter( ( a ) => ! [ undefined, null, '' ].includes( node.attributes[ a ] ) );
 	const rest = restingOf( reads, target.id );
 	// The ancestor whose declared look the element follows on `state` (its own `prop`, else its colour for a property
 	// resting at its colour), only where that ancestor's written state look holds the element's change, and its colour's
@@ -396,8 +401,9 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 	// The theme's link hover colour, on a link whose colour no resting setting of the block paints (lib/fill-hover-cover.mjs::linkHoverLook).
 	const ownColour = ( slot ) => Object.entries( cal.settings || {} ).some( ( [ attr, s ] ) => ! s.state && ! [ undefined, null, '' ].includes( node.attributes?.[ attr ] ) && longhands( paintedProps( s ).join( ',' ) ).includes( 'color' ) && ( s.slots || [ s.slot ] ).some( ( p ) => nested( slot, p ) ) );
 	const themeLook = linkHoverLook( { db, block: rec.name, node, target, rawSnapshot, snapshot, reads, rest, ownColour } );
-	for ( const state of interaction ) {
-		const look = defaultStateLook( cal, state, rest, ctx.at );
+	for ( const state of [ ...( pointerLooks ? interaction : [] ), ...( chosen ? [ chosen ] : [] ) ] ) {
+		// The chosen state's own default paint is what the resting pass read and judged; only the written settings' effects are held.
+		const look = state === chosen ? {} : defaultStateLook( cal, state, rest, ctx.at );
 		'hover' === state && [ presetLook, themeLook ].flatMap( ( l ) => Object.entries( l ) ).forEach( ( [ path, props ] ) => ( look[ LOOSE( path ) ] = new Set( [ ...( look[ LOOSE( path ) ] || [] ), ...props ] ) ) );
 		const plan = [];
 		for ( const changed of [ ...new Set( Object.values( look ).flatMap( ( s ) => [ ...s ] ) ) ] ) {
@@ -441,7 +447,7 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 		// look measured (calibration reads the block with none written), so each is held at the draft's resting value like a change the
 		// block makes by itself, unless the draft's state declares it, a written state setting paints it, or it already shows what the
 		// written setting gives it in the draft.
-		const writtenNow = new Set( [ ...taken.keys(), ...plan.flatMap( ( x ) => ( 'written' === x.res.status ? x.res.writes.map( ( w ) => w.attr ) : [] ) ) ] );
+		const writtenNow = new Set( [ ...taken.keys(), ...( state === chosen ? written : [] ), ...plan.flatMap( ( x ) => ( 'written' === x.res.status ? x.res.writes.map( ( w ) => w.attr ) : [] ) ) ] );
 		const stateLook = ( prop, w ) => ( [ ...drafts.values() ].find( ( d ) => d.state === state && ! d.pseudo && d.prop === prop )?.perWidth ?? rest[ prop ] ?? {} )[ w ];
 		for ( const [ attr, setting ] of Object.entries( cal.settings || {} ) ) {
 			if ( state !== setting.state || ! writtenNow.has( attr ) ) {
@@ -471,7 +477,8 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 		// A part that keeps its resting value through the row's state, with no state setting of its own that can hold it (the one that reaches it
 		// carries the row's look, or none reaches it): the part's own resting setting paints it at its resting value (lib/fill-state-rest-hold.mjs).
 		// A part whose resting value is not read, or whose hold waits on a resting row left open, keeps its gap row.
-		const restHold = ( prop, res ) => ( 'written' === res.status || [ 'no-setting', 'unmapped-element', 'uncalibrated' ].includes( res.gap ) ) && rest[ prop ]
+		// A chosen read is never a resting value, so it has no hold on a resting setting.
+		const restHold = ( prop, res ) => state !== chosen && ( 'written' === res.status || [ 'no-setting', 'unmapped-element', 'uncalibrated' ].includes( res.gap ) ) && rest[ prop ]
 			? restHoldWrites( { node, block: rec.name, target, prop, state, perWidth: rest[ prop ], restValue: restValue( reads, target.id, prop ), siblings: ctx.siblings, cal, db, snapshot, taken } )
 			: null;
 		const writeRest = ( prop, writes ) => {
