@@ -1031,9 +1031,10 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		if ( ! p || ( alone && ! el.nextElementSibling ) || ! ( alone || repeats( el ) || copies.some( ( c ) => c !== el && c.parentElement === p ) ) ) {
 			return '';
 		}
-		// The gap runs to a fieldset's own box, which starts at its legend's top: its line, where the live box starts, is lower.
+		// The gap runs to a fieldset's own box, which starts at its legend's top: its line, where the live box starts, is lower. Under a
+		// part read alone, the box that drops is the one after it (a payment step followed by a note has no legend's rise below it).
 		const gap = columnGap( p );
-		const drop = gap ? lineDrop( el ) : 0;
+		const drop = gap ? lineDrop( alone ? el.nextElementSibling : el ) : 0;
 		return drop ? `${ Math.round( ( parseFloat( gap ) + drop ) * 100 ) / 100 }px` : gap;
 	};
 	// The same for a copy that shares a row with something else in the stack (a postcode beside its button, two fields side by side): the

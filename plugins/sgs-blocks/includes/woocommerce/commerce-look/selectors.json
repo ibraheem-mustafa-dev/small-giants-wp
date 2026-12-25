@@ -2042,6 +2042,7 @@
 		"payment_method": {
 			"checkout": ".wc-block-checkout__payment-method",
 			"label": "Payment methods box",
+			"root_repeat": 2,
 			"columns": [
 				"margin"
 			],

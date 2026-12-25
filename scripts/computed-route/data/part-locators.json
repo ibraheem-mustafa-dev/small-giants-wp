@@ -709,6 +709,56 @@
 					},
 					"stackGap": "alone"
 				},
+				"address-form": {
+					"_comment": "The box laying the address fields out, for its column gap: the smallest one holding the town with a street or postcode field (by autocomplete), else, where a draft states none, the smallest holding four untyped text inputs (names, street, town).",
+					"any": [
+						{
+							"from": "page",
+							"match": {
+								"tag": [
+									"div",
+									"fieldset"
+								],
+								"hasAll": [
+									{
+										"autocomplete": [
+											"address-level2"
+										]
+									},
+									{
+										"autocomplete": [
+											"address-line1",
+											"address-line2",
+											"postal-code"
+										]
+									}
+								]
+							},
+							"smallest": true
+						},
+						{
+							"from": "page",
+							"match": {
+								"tag": [
+									"div",
+									"fieldset"
+								],
+								"hasMany": {
+									"match": {
+										"tag": [
+											"input"
+										],
+										"inputType": [
+											""
+										]
+									},
+									"atLeast": 4
+								}
+							},
+							"smallest": true
+						}
+					]
+				},
 				"delivery-step": {
 					"from": "page",
 					"match": {
@@ -1471,7 +1521,10 @@
 					}
 				},
 				"shipping-value-strong": {
-					"_comment": "The summary's delivery value when it is words, not an amount (WooCommerce's bold Free): a totals row whose two children both hold words and that holds no control (the bag heading with its Edit link is not one).",
+					"_comment": "The summary's delivery value when it is words, not an amount (WooCommerce's bold Free, set in capitals): a totals row whose two children both hold words and that holds no control (the bag heading with its Edit link is not one).",
+					"keepInitial": [
+						"text-transform"
+					],
 					"from": "summary",
 					"match": {
 						"childText": [
