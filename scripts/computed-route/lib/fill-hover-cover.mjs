@@ -117,6 +117,22 @@ export function hoverLiftSwitches( db, block ) {
 		.map( ( r ) => ( { attr: r.attr_name } ) );
 }
 
+// The move a part's own hover lift holds: a number setting named `...HoverLift` or `...LiftHover` prints as the part's translate
+// upwards, so a motion hover state (`{ values, devices }`) that moves straight up, the same at every width, is that setting's:
+// { attr, px }, else null. A move with a sideways part, a downward one or a per-width one stays on the motion layer.
+// `tokens` resolves a distance written as a token reference (`-token:distance.sm`, lib/motion-tokens.mjs::snapToken).
+export function hoverLiftMove( db, block, element, state, tokens = {} ) {
+	const px = ( v ) => ( 'number' === typeof v ? v : ( /^(-?)token:(.+)$/.test( v ?? '' ) ? ( v.startsWith( '-' ) ? -1 : 1 ) * parseFloat( tokens[ v.replace( /^-?token:/, '' ) ] ) : NaN ) );
+	const { translateX = 0, translateY } = state?.values || {};
+	const rise = px( translateY );
+	const tiered = Object.values( state?.devices || {} ).some( ( d ) => 'translateX' in d || 'translateY' in d );
+	if ( ! ( rise < 0 ) || 0 !== px( translateX ) || tiered ) {
+		return null;
+	}
+	const rows = db.prepare( "SELECT attr_name FROM block_attributes WHERE block_slug = ? AND css_element = ? AND attr_type = 'number' AND css_state = 'hover' AND css_property IN ( 'transform', 'translate' ) AND ( attr_name LIKE '%HoverLift' OR attr_name LIKE '%LiftHover' )" ).all( block, element );
+	return 1 === rows.length ? { attr: rows[ 0 ].attr_name, px: Math.round( -rise ) } : null;
+}
+
 // The two settings a block's credit link keeps for its hover sweep, from the framework DB: the underline's colour (the one painting
 // background-image) and the sweeping text's colour (the one painting color). Both are unset-by-default colours on the link part of a
 // `displayType` attribution node, and the block's own sweep paints SGS's gold until they are set.

@@ -37,6 +37,7 @@ import { defaultTicker } from './fill-default-ticker.mjs';
 import { homeTargets } from './fill-motion-home.mjs';
 import { boundTransition } from './fill-motion-bound.mjs';
 import { painterPart, splitTimingLayer } from './fill-motion-painters.mjs';
+import { hoverLiftMove } from './fill-hover-cover.mjs';
 
 export { elementMotion, elementEffects, renderRefutes, widestSample } from './fill-motion-element.mjs';
 
@@ -213,7 +214,12 @@ export function partForSlot( block, slotFinder, targets, home = null ) {
 		return ( el.startsWith( '.' ) ? el.slice( 1 ) : `sgs-${ slug }__${ el }` ).replace( /-\d+$/, '' );
 	};
 	const positional = /:nth-(?:of-type|child)\(/.test( sel );
-	const homed = targets.filter( ( t ) => 'part' === t.kind && ( ! positional || classes.has( base( t ) ) ) && home( t.cssElement ) === sel );
+	// Calibration keys a part's settings by its element name or by its motion target name (`submit-button`, a part whose class is a
+	// modifier, `__button--submit`), so a slot whose last compound carries the part's class less that modifier is also homed by the name.
+	const carries = ( t ) => classes.has( base( t ).replace( /--[\w-]+$/, '' ) );
+	const byElement = ( t ) => ( ! positional || classes.has( base( t ) ) ) && home( t.cssElement ) === sel;
+	const byName = ( t ) => carries( t ) && home( t.target ) === sel;
+	const homed = targets.filter( ( t ) => 'part' === t.kind && ( byElement( t ) || byName( t ) ) );
 	return 1 === homed.length ? homed[ 0 ].target : null;
 }
 
@@ -612,6 +618,15 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 					out.writes.push( { node: refOf( card ), block: driver.host.block, slot: '', prop: 'hover group', attr: 'hoverAsCard', before, after, widths: [], how: 'motion' } );
 				}
 				driver.unplaced && out.unmapped.push( { ...where, property: 'motion', value: 'hover driver', reason: `the draft drives this hover from a box round the element, and ${ driver.why }, so it plays on the element's own hover` } );
+			}
+			// A straight-up hover move of a part with its own lift setting is that setting's; the layer keeps the rest (a grow, the timing).
+			const lift = db && 'root' !== target && m.element.hover?.state ? hoverLiftMove( db, n.name, target, m.element.hover.state, ctx.tokens ) : null;
+			if ( lift ) {
+				const { translateX: _x, translateY: _y, ...rest } = m.element.hover.state.values;
+				const { preset: _preset, ...state } = m.element.hover.state;
+				m.element.hover.state = { ...state, values: rest };
+				const { before, after } = setAttr( flat[ n.index ], { attr: lift.attr, value: lift.px } );
+				out.writes.push( { node: ref, block: n.name, slot: t.slot, prop: 'translate', attr: lift.attr, before, after, widths: [], how: 'motion' } );
 			}
 			// A paint timing belongs on the motion part that draws the paint (an icon's ground on its shape), where the block has one.
 			const painter = paintOnly?.slot && paintOnly.slot !== t.slot ? partForSlot( n.name, paintOnly.slot, targets, home ) : null;

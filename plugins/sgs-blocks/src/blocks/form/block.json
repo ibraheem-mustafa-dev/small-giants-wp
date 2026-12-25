@@ -381,6 +381,7 @@
 						"hover": {
 							"attrMap": {
 								"css:box-shadow": "submitShadowHover",
+								"css:translate": "submitLiftHover",
 								"css:border-color": "submitColourBorderHover",
 								"css:background-color": "submitBackgroundHover",
 								"css:background-image": "submitBackgroundHoverGradient",
@@ -420,7 +421,8 @@
 								"css:background-image": "prevColourBackgroundHoverGradient",
 								"css:color": "prevColourTextHover",
 								"css:border-color": "prevColourBorderHover",
-								"css:box-shadow": "prevShadowHover"
+								"css:box-shadow": "prevShadowHover",
+								"css:translate": "prevLiftHover"
 							}
 						}
 					},
@@ -456,7 +458,8 @@
 								"css:background-image": "nextColourBackgroundHoverGradient",
 								"css:color": "nextColourTextHover",
 								"css:border-color": "nextColourBorderHover",
-								"css:box-shadow": "nextShadowHover"
+								"css:box-shadow": "nextShadowHover",
+								"css:translate": "nextLiftHover"
 							}
 						}
 					},
