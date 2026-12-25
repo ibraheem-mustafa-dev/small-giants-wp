@@ -114,3 +114,17 @@ test( 'layerPlaced: a layer at every measured width; each stated width must be t
 	assert.equal( ask( { prop: 'margin-top', values: { 1440: 'relative' } } ), null, 'a relative position is a position only' );
 	assert.equal( margin( { prop: 'margin-top', slot: TITLE } ), null, 'a part drawn in flow keeps the draft\'s margin' );
 } );
+
+test( 'MUST FAIL: the start edge of a column pushed to the foot is not written onto the layer, which would lift the caption to the top', () => {
+	const foot = { 'margin-top': 'auto', 'flex-direction': 'column' };
+	const { text } = run( LAYER, ( w ) => [ row( w, LAYER, 'justify-content', 'flex-start' ) ], foot, { plain: true } );
+	assert.doesNotMatch( text, /justify-content/, text );
+	const cal = calOf( BLOCK, CLIENT );
+	const ask = ( declared, value = 'flex-start' ) => layerPlaced( { cal, slot: OVERLAY, prop: 'justify-content', values: { 1440: value }, declared: () => declared } );
+	assert.ok( ask( foot ) );
+	assert.ok( ask( foot, 'normal' ) );
+	assert.equal( ask( foot, 'center' ), null, 'a centred column states where its items go' );
+	assert.equal( ask( { ...foot, height: '100%' } ), null, 'a column with a height of its own has free space to place in' );
+	assert.equal( ask( { ...foot, 'flex-direction': 'row' } ), null, 'a row places across, where the box is full width' );
+	assert.equal( ask( { 'flex-direction': 'column' } ), null, 'a column left in the flow is not pushed to the foot' );
+} );

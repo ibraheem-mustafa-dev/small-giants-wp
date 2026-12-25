@@ -272,6 +272,9 @@ const layerWidths = ( cal, slot ) => {
 	return at.length && at.every( ( w ) => LAYER.test( String( paintAt( cal, slot, 'position', w )?.value ?? '' ).trim() ) ) ? at : [];
 };
 
+// A column its parent pushes to the foot, with no height of its own (declared longhands of one element at one width).
+const footColumn = ( d ) => 'auto' === String( d?.[ 'margin-top' ] ?? '' ).trim() && /^column/.test( String( d?.[ 'flex-direction' ] ?? '' ) ) && undefined === d.height && undefined === d[ 'min-height' ];
+
 // Why a draft's flow placement of a part is not written where the block draws that part as a layer (card-grid's caption overlay: absolute,
 // inset 0, its text at the foot by justify-content), or null. The layer's own placement is the block's; a copied copy of the draft's
 // flow placement undoes it:
@@ -279,6 +282,8 @@ const layerWidths = ( cal, slot ) => {
 //   - a margin the draft declares `auto` at every stated width is the draft's flow alignment (`margin-top: auto` pushes a flex item to
 //     the foot), and the used pixels read are that box's free space at the read width (lib/fill-auto-centre.mjs: a computed `auto`
 //     margin is a pixel offset at read time, never the value); a layer has no flow to align in.
+//   - a start-edge `justify-content` on a column the draft pushes to the foot (`margin-top: auto`, no height of its own): that box
+//     is as tall as what it holds, so where it starts its column paints nothing, and copied onto the layer it lifts the text to the top.
 // A margin the draft states as a length is a real offset and is written. `values`: { width: stated value }; `declared`: ( width ) =>
 // the draft element's declared longhands at that width (reads.declared), undefined where they were not read.
 export function layerPlaced( { cal, slot, prop, values, declared } ) {
@@ -288,6 +293,9 @@ export function layerPlaced( { cal, slot, prop, values, declared } ) {
 	}
 	if ( 'position' === prop && entries.every( ( [ , v ] ) => /^(relative|static)$/.test( String( v ).trim() ) ) ) {
 		return 'the block draws this part as a layer (position absolute); a relative position would put it back in the flow, below the box it covers';
+	}
+	if ( 'justify-content' === prop && entries.every( ( [ w, v ] ) => /^(normal|start|flex-start)$/.test( String( v ).trim() ) && footColumn( declared?.( Number( w ) ) ) ) ) {
+		return 'the draft pushes this column to the foot (margin-top: auto) and gives it no height, so it is as tall as what it holds and its start edge paints nothing; the block\'s layer places the text by its own justify-content';
 	}
 	if ( MARGIN_SIDE.test( prop ) && entries.every( ( [ w ] ) => 'auto' === String( declared?.( Number( w ) )?.[ prop ] ?? '' ).trim() ) ) {
 		return `the draft's ${ prop } is auto (its flow alignment, ${ entries.map( ( [ w, v ] ) => `${ v } at ${ w }` ).join( ', ' ) } is the free space of the draft's box at the read width), and the block places this part as a layer`;
