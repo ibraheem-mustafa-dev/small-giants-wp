@@ -96,7 +96,8 @@ function sgs_chip_wrap_css( $value, string $scope ): string {
 	}
 
 	$root = '.sgs-chip-gap.' . $scope;
-	return $root . '{min-width:0;margin:-8px;padding:8px;scroll-padding-inline:8px;scrollbar-width:none;}'
+	return $root . '{min-width:0;margin:-8px;padding:8px;scroll-padding-inline:8px;}'
+		. sgs_scrollbar_css( $root, 'hidden' )
 		. $root . ' .wc-block-product-filter-chips__item{flex-shrink:0;white-space:nowrap;}'
 		. ':where(.wc-block-product-filters__content,.wc-block-product-filters__content>*):has(' . $root . '){min-width:0;}'
 		. sgs_emit_responsive_css(
