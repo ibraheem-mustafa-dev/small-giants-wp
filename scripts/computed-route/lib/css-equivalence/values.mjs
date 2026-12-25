@@ -60,7 +60,8 @@ export function sameCanonical( prop, a, b, ctx = {} ) {
 	}
 	if ( 'transform' === prop ) {
 		const [ ma, mb ] = [ transformMatrix( a ), transformMatrix( b ) ];
-		return ma && mb ? sameMatrix( ma, mb ) : String( a ).trim() === String( b ).trim();
+		// Computed transforms are exact: half a pixel is rounding, two pixels is a lift the draft draws.
+		return ma && mb ? sameMatrix( ma, mb, { tolPx: 0.5 } ) : String( a ).trim() === String( b ).trim();
 	}
 	return samePaint( prop, a, b, ctx );
 }
