@@ -89,6 +89,7 @@ ROLE_EXCEPTIONS = {
     'extension/sgsChipSelectedOffsetX': ('spacing', 'extension attribute: how far the chosen chip moves sideways'),
     'extension/sgsChipSelectedOffsetY': ('spacing', 'extension attribute: how far the chosen chip moves up or down'),
     'extension/sgsChipCountFontSize': ('font-size', 'extension attribute: the text size inside a count pill'),
+    'extension/sgsChipCountGap': ('spacing', 'extension attribute: the space between a chip name and its count'),
     'extension/sgsChipFontSize': ('font-size', 'extension attribute: the text size of a chip'),
     'extension/sgsChipRadius': ('spacing', 'extension attribute: a chip corner radius'),
     'extension/sgsCountFontSize': ('font-size', 'extension attribute: the text size of the results count line'),
