@@ -1502,7 +1502,21 @@
 					"whenBelow": {
 						"part": "summary",
 						"of": "place-order",
-						"width": 375
+						"width": 375,
+						"stacked": {
+							"part": "summary",
+							"of": "step"
+						}
+					}
+				},
+				{
+					"setting": "sgsSummaryOnPhone",
+					"value": "top",
+					"whenAbove": {
+						"part": "summary-bar",
+						"of": "step",
+						"width": 375,
+						"without": "summary"
 					}
 				},
 				{

@@ -400,7 +400,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 					cfg = { ...cfg, ...way, ...( chosen.opener ? { opener: chosen.opener } : {} ), ...( emptied?.opener ? { emptyOpener: emptied.opener } : {} ) };
 				}
 			}
-			const got = await guarded( () => readParts( { cache: readCache, draftDir: path.resolve( repo, entry.draftDir ), files: [ cfg.file ?? mainFile, ...also ], spec, names: Object.keys( spec.parts ), pages, config: cfg.route || cfg.init || cfg.empty || cfg.opener || cfg.emptyOpener || cfg.clicks ? cfg : null, hover: hoverPartsOf( blockRowsOf, builtin ), states: stateRows, stacks: ( modesData.blocks?.[ loc.block ]?.rules || [] ).flatMap( ( r ) => ( r.from?.stackBelow ? [ r.from.stackBelow ] : [] ) ), headed, log } ) );
+			const got = await guarded( () => readParts( { cache: readCache, draftDir: path.resolve( repo, entry.draftDir ), files: [ cfg.file ?? mainFile, ...also ], spec, names: Object.keys( spec.parts ), pages, config: cfg.route || cfg.init || cfg.empty || cfg.opener || cfg.emptyOpener || cfg.clicks ? cfg : null, hover: hoverPartsOf( blockRowsOf, builtin ), states: stateRows, stacks: ( modesData.blocks?.[ loc.block ]?.rules || [] ).flatMap( ( r ) => [ r.from?.stackBelow, r.whenBelow?.stacked ].filter( Boolean ) ).filter( ( p, i, all ) => all.findIndex( ( q ) => q.part === p.part && q.of === p.of ) === i ), headed, log } ) );
 			if ( ! got ) {
 				continue;
 			}

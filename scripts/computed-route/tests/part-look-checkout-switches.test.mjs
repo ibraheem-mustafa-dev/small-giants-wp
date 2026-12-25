@@ -90,6 +90,27 @@ test( 'the rule kind is general: any block and parts, the first drawn copy of ea
 	assert.equal( go( { a: at( 375, [ a ] ), b: at( 375, [ b ] ) } ).writes.length, 0, 'a width the rule does not name is no evidence' );
 } );
 
+test( 'a card hidden on a phone is judged at the widest width under the stacking width, when a stacking width is read', () => {
+	const rule = rules( 'sgsSummaryPlacement' );
+	const reads = { 'place-order': everywhere( [ el( 'pay', BUTTON ) ] ), summary: { 768: [ el( 'sum', beneath ) ], 1440: [ el( 'sum', beside ) ] } };
+	const go = ( stacks ) => evaluateModes( { block: BLOCK, rules: rule, rows: [ { attr_name: 'sgsSummaryPlacement' } ], reads, stacks } );
+	const stacked = go( { 'summary|step': 1024 } );
+	assert.deepEqual( stacked.writes.map( ( w ) => w.value ), [ 'after' ] );
+	assert.match( stacked.writes[ 0 ].evidence, /at 768px/ );
+	assert.equal( go( {} ).settings.sgsSummaryPlacement.code, 'notDrawn', 'no stacking width: the phone width alone decides' );
+} );
+
+test( 'a folded bar above the first step, with no card, puts the summary at the top on a phone', () => {
+	const STEP = { x: 16, y: 360, w: 343, h: 300 };
+	const bar = el( 'bar', { x: 16, y: 90, w: 343, h: 60 } );
+	const reads = { step: at( 375, [ el( 'step', STEP ) ] ), 'summary-bar': at( 375, [ bar ] ) };
+	const go = ( more ) => run( 'sgsSummaryOnPhone', { ...reads, ...more } );
+	assert.deepEqual( go( {} ).writes.map( ( w ) => [ w.attr, w.value ] ), [ [ 'sgsSummaryOnPhone', 'top' ] ] );
+	assert.equal( go( { summary: at( 375, [ el( 'sum', beneath ) ] ) } ).settings.sgsSummaryOnPhone.code, 'bothDrawn' );
+	assert.equal( go( { 'summary-bar': at( 375, [ el( 'bar', { x: 16, y: 700, w: 343, h: 60 } ) ] ) } ).settings.sgsSummaryOnPhone.code, 'notAbove' );
+	assert.equal( go( { 'summary-bar': [] } ).settings.sgsSummaryOnPhone.code, 'notDrawn' );
+} );
+
 test( 'a setting the framework database does not hold for the block is a gap row, not a write', () => {
 	for ( const setting of [ 'sgsOptionHideDot', 'sgsSummaryPlacement' ] ) {
 		const out = evaluateModes( { block: BLOCK, rules: rules( setting ), rows: [], reads: {} } );

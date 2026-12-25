@@ -7,7 +7,11 @@
 //   unsure                  with whenAbsent: looser parts that find an element of the same kind the strict locator cannot place (a
 //                           view link drawn as a button, a quantity select); one found leaves the setting unwritten as a gap row
 //   whenBelow               { part, of, width }: at that width the first drawn copy of `part` sits beneath the first drawn copy of `of`
-//                           (it starts where `of` ends); either undrawn, or any other place, writes nothing
+//                           (it starts where `of` ends); either undrawn, or any other place, writes nothing. With `stacked` { part, of } (a
+//                           from.stackBelow pair), the width is the widest one under that pair's stacking width where both are drawn
+//                           (a draft may fold the part away on a phone and show the card on a tablet); no stacking width keeps `width`
+//   whenAbove               { part, of, width, without }: at that width every drawn copy of `part` sits above the first drawn `of`,
+//                           and no copy of `without` is drawn (a folded bar in place of the card, not beside it)
 //   whenStyle               { part, style, equals }: every copy of the part the draft draws reads `equals` for that page reading
 //                           (`label:above`: the label's words sit above its field)
 //   from.catalogueTerm      { part, pick }: the part's words name one term of the catalogue's attributes (`terms`: { taxonomy, slug, name }); `pick`
@@ -296,9 +300,13 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 		// drawn copy of each at that width, set against each other by their boxes. Either undrawn or any other place writes nothing.
 		let belowEvidence = '';
 		if ( rule.whenBelow ) {
-			const { part, of, width } = rule.whenBelow;
-			const mine = ( reads[ part ]?.[ width ] || [] ).find( drawn );
-			const ref = ( reads[ of ]?.[ width ] || [] ).find( drawn );
+			const { part, of, width, stacked } = rule.whenBelow;
+			const under = stacked ? stacks?.[ `${ stacked.part }|${ stacked.of }` ] : null;
+			const widths = under ? [ ...WIDTHS ].sort( ( a, b ) => b - a ).filter( ( w ) => w < under ) : [ width ];
+			const first = ( name, w ) => ( reads[ name ]?.[ w ] || [] ).find( drawn );
+			const at = widths.find( ( w ) => first( part, w ) && first( of, w ) );
+			const mine = at && first( part, at );
+			const ref = at && first( of, at );
 			if ( ! mine || ! ref ) {
 				out.settings[ rule.setting ] = { code: 'notDrawn' };
 				continue;
@@ -307,7 +315,27 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 				out.settings[ rule.setting ] = { code: 'notBelow' };
 				continue;
 			}
-			belowEvidence = `at ${ width }px the draft's ${ part } sits beneath its ${ of }`;
+			belowEvidence = `at ${ at }px the draft's ${ part } sits beneath its ${ of }`;
+		}
+		// A part the draft draws only above another at one width (the folded order summary over the checkout's first step on a phone).
+		let aboveEvidence = '';
+		if ( rule.whenAbove ) {
+			const { part, of, width, without } = rule.whenAbove;
+			const mine = ( reads[ part ]?.[ width ] || [] ).filter( drawn );
+			const ref = ( reads[ of ]?.[ width ] || [] ).find( drawn );
+			if ( ! mine.length || ! ref ) {
+				out.settings[ rule.setting ] = { code: 'notDrawn' };
+				continue;
+			}
+			if ( mine.some( ( m ) => 'below' !== placeOf( m.box, ref.box ) ) ) {
+				out.settings[ rule.setting ] = { code: 'notAbove' };
+				continue;
+			}
+			if ( without && ( reads[ without ]?.[ width ] || [] ).some( drawn ) ) {
+				out.settings[ rule.setting ] = { code: 'bothDrawn' };
+				continue;
+			}
+			aboveEvidence = `at ${ width }px the draft's ${ part } sits only above its ${ of }`;
 		}
 		// A switch that makes other settings paint (the chips' sgsChipPaintButtons for WooCommerce's chip colours) is on where the
 		// look pairing writes one of them (`written`: the attribute names the pairing wrote).
@@ -355,7 +383,7 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			continue;
 		}
 		let value = rule.value;
-		let evidence = rule.whenPence ? penceEvidence : rule.whenBelow ? belowEvidence : rule.whenBeside ? besideEvidence : rule.whenStyle ? `every ${ rule.whenStyle.part } of the draft reads ${ rule.whenStyle.style } ${ rule.whenStyle.equals }` : rule.whenAbsent ? `the draft draws no ${ [].concat( rule.whenAbsent ).join( ' or ' ) } at any width` : rule.whenDrawnEverywhere ? `the draft draws ${ rule.whenDrawnEverywhere } at every width` : ( rule.whenFound ? `the draft draws ${ rule.whenFound }` : ( rule.reason || '' ) );
+		let evidence = rule.whenPence ? penceEvidence : rule.whenBelow ? belowEvidence : rule.whenBeside ? besideEvidence : rule.whenAbove ? aboveEvidence : rule.whenStyle ? `every ${ rule.whenStyle.part } of the draft reads ${ rule.whenStyle.style } ${ rule.whenStyle.equals }` : rule.whenAbsent ? `the draft draws no ${ [].concat( rule.whenAbsent ).join( ' or ' ) } at any width` : rule.whenDrawnEverywhere ? `the draft draws ${ rule.whenDrawnEverywhere } at every width` : ( rule.whenFound ? `the draft draws ${ rule.whenFound }` : ( rule.reason || '' ) );
 		if ( rule.from?.text ) {
 			const cut = ( t ) => {
 				const tail = rule.from.minus ? instances( reads, rule.from.minus ).map( ( i ) => String( i.text || '' ) ).find( ( x ) => x && String( t ).endsWith( x ) ) : null;
