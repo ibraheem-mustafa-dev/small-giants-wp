@@ -1044,6 +1044,8 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		( { e } ) => ( markerShape( e ) && betweenWords( e ) ? v( 'dotBetweenWords', { block: R.dotBetweenWords?.block || null } ) : null ),
 		// A custom element named as a logo (<brand-logo>) is the logo block, which reads the site logo.
 		( { e } ) => ( e.tag.includes( '-' ) && specHit( facts.decisions.logoImage, e.tag ) && facts.logoBlocks.length ? v( 'logoElement', { block: facts.logoBlocks[ 0 ], absorb: true, handover: { owner: 'site-info', kind: 'presence', detail: 'the logo image: choose the site logo in the editor' } } ) : null ),
+		// A drawing the draft names as a picture (decisions rules.drawing) is the media block, which holds its svg markup.
+		( { e } ) => ( m.isDrawing( e ) ? v( 'drawing', { block: R.drawing?.block } ) : null ),
 		// A custom element the draft uses as an image placeholder (<image-slot>) is the media block.
 		( { e } ) => ( e.tag.includes( '-' ) && specHit( R.mediaElement, e.tag ) ? v( 'mediaElement', { block: R.mediaElement?.block } ) : null ),
 		// A group of links that each hold only an image is a logo wall: a gallery whose items are the links.

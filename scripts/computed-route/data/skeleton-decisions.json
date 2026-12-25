@@ -767,6 +767,11 @@
 			],
 			"reason": "the first piece of text in a column that sits directly in a header or footer row heads that column (sgs/heading), whatever its type style"
 		},
+		"drawing": {
+			"block": "sgs/media",
+			"minSide": 96,
+			"reason": "an svg named as a picture (role=img with a label), drawn larger than an icon and outside any link or button, is content: sgs/media holds its markup, so its colours stay. A smaller one, or a control's own, is a part of the block that holds it"
+		},
 		"mediaElement": {
 			"patterns": [
 				"^(?:image|img|photo|picture|media)-(?:slot|placeholder|frame)$",

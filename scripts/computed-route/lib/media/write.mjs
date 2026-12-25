@@ -27,6 +27,15 @@ const TIER = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
 const escapeText = ( s ) => String( s ).replace( /&/g, '&amp;' ).replace( /</g, '&lt;' ).replace( />/g, '&gt;' );
 const unset = ( v ) => undefined === v || null === v || '' === v || false === v || 0 === v || ( 'object' === typeof v && 0 === Object.keys( v ).length );
 
+// An inline svg read off the draft's page, as a Source holds it: without the draft's `data-` stamps, and without the box its
+// root states inline (width, height, display), which the block sizes (a block prints no inline size).
+export const drawnMarkup = ( markup ) => String( markup )
+	.replace( /\sdata-[\w-]+="[^"]*"/g, '' )
+	.replace( /^(<svg\b[^>]*?)\sstyle="([^"]*)"/, ( all, head, style ) => {
+		const kept = style.split( ';' ).map( ( d ) => d.trim() ).filter( ( d ) => d && ! /^(?:width|height|display)\s*:/i.test( d ) );
+		return kept.length ? `${ head } style="${ kept.join( '; ' ) };"` : head;
+	} );
+
 /**
  * One attachment as a Source entry (a list item's picture, section 8.3): the attachment's id and URL with the file's mime.
  *
@@ -93,7 +102,7 @@ export function mediaWrites( { slots, attributes = {}, reads, resolve, fact = nu
 			if ( 'none' === entry.kind || 'embed' === entry.kind ) {
 				source[ tier ] = entry;
 			} else if ( 'svg' === entry.kind ) {
-				v?.markup ? ( source[ tier ] = { kind: 'svg', markup: v.markup } ) : gap( label, `the ${ tier } inline SVG has no readable markup` );
+				v?.markup ? ( source[ tier ] = { kind: 'svg', markup: drawnMarkup( v.markup ) } ) : gap( label, `the ${ tier } inline SVG has no readable markup` );
 			} else {
 				const r = resolve( entry.url );
 				if ( ! r.hit ) {
