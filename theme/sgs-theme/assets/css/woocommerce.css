@@ -3548,6 +3548,17 @@ body.sgs-shop-active-bar .sgs-shop-filters .wp-block-woocommerce-product-filter-
 	color: var(--wp--preset--color--text-muted);
 }
 
+/* Said under the place order button when a press was dropped; empty until then. */
+.sgs-lost-press__status {
+	margin: var(--wp--preset--spacing--20, 12px) 0 0;
+	font-size: var(--wp--preset--font-size--regular);
+	color: var(--wp--preset--color--text-muted);
+}
+
+.sgs-lost-press__status:empty {
+	margin: 0;
+}
+
 /* Checkout delivery cards: WooCommerce's Ship / Collect toggle laid out as two cards (title, price, description). The
    card edge, fill and chosen state come from the Checkout block's option-card settings. */
 .wc-block-checkout__shipping-method .wc-block-checkout__shipping-method-container.components-button-group {
