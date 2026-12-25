@@ -5267,15 +5267,6 @@
 			},
 			{
 				"orientation": "horizontal",
-				"scrollEffect": "pinned-horizontal",
-				"panelCounter": true,
-				"panelProgressBar": true,
-				"panelHint": {
-					"desktop": "Scroll to explore"
-				}
-			},
-			{
-				"orientation": "horizontal",
 				"contentLayout": "same-side",
 				"entries": [
 					{
@@ -5301,6 +5292,15 @@
 						}
 					}
 				]
+			},
+			{
+				"orientation": "horizontal",
+				"scrollEffect": "pinned-horizontal",
+				"panelCounter": true,
+				"panelProgressBar": true,
+				"panelHint": {
+					"desktop": "Scroll to explore"
+				}
 			}
 		],
 		"paintStates": [
