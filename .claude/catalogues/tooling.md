@@ -19,8 +19,8 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 2912 | repo-wide tooling (naming lint, site utilities) |
-| `plugins/sgs-blocks/scripts/` | 1087 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
+| `scripts/` | 2946 | repo-wide tooling (naming lint, site utilities) |
+| `plugins/sgs-blocks/scripts/` | 1088 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
 
@@ -121,7 +121,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 
 ⚠ The naming is not consistent — the same idea appears as `census-*`, `survey-*`, `audit-*`, `check-*`, `scan-*`, `probe-*` and `report-*`. Grep for the SUBJECT (colour, gradient, token, element, inline, parity), never for the verb you happen to have in mind.
 
-#### `plugins/sgs-blocks/scripts/` — 938 scripts
+#### `plugins/sgs-blocks/scripts/` — 939 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -285,6 +285,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `check-palette-slug-refs.py` | manifest+npm | every referenced colour slug must actually exist. |
 | `check-panel-initial-open.js` | manifest+script-call | Rule (Spec 49 §9.1): only the first panel of each inspector tab opens on first select; every other panel starts closed. Which panel is first is… |
 | `check-partial-use-imports.py` | manifest | : a render partial imports every class it names that its parent imports. |
+| `check-placed-setting-css.py` | manifest | Gate: a setting the block has been measured to paint with MUST carry its CSS property and state. |
 | `check-preset-token-naming.py` | manifest+npm | STRUCTURAL GATE — Spec 32 FR-32-9 (Naming Convention) self-verifier. |
 | `check-product-search-guards.js` | manifest+npm+script-call+test-import | STATIC PRE-FLIGHT GUARD for the product-search REST endpoint. |
 | `check-raw-box-control.py` | manifest+script-call | every 4-side box editor in the inspector is SgsBoxControl. |
@@ -1064,7 +1065,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1223 scripts
+#### `scripts/` — 1227 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1313,6 +1314,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-config.mjs` | manifest+script-call | The walker config Fill generates (FR-47-4 step 4): one pair per skeleton node that has a draftRef, drawn from the node's own ref class, with… |
 | `computed-route/lib/fill-confirm.mjs` | manifest+script-call | The confirm record (Spec 48 FR-48-8, FR-48-36): for every value Fill writes, at each read width, the value the draft's code declares on the element… |
 | `computed-route/lib/fill-content-selector.mjs` | manifest+script-call | The content-selector settings of a block (Spec 48 FR-48-97): an enum with no CSS property whose value decides which parts the block renders (Site… |
+| `computed-route/lib/fill-control-part.mjs` | script-call | The draft's element for a block can be the form control the block draws inside its own wrapper (a search box whose draft element is the input). The… |
 | `computed-route/lib/fill-cross-start.mjs` | manifest+script-call | A flex column that stretches its items (align-items normal or stretch) where the draft keeps one of them at its own width, and the clone would… |
 | `computed-route/lib/fill-current-attr.mjs` | manifest+script-call | The current item a draft marks through a bound attribute (Spec 48 FR-48-81, register row C3): a header component takes the page it sits on as a prop… |
 | `computed-route/lib/fill-current-hover.mjs` | manifest+script-call | The hover look of a list's current item (Spec 48 FR-48-81). A block that has a current-state and a hover-state setting for a property ranks them one… |
@@ -1408,7 +1410,6 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-opener-refusals.mjs` | script-call | The state refusals a Fill run raises beyond the opener's own (lib/fill-open.mjs::stateOpener `refused`): a state that opened at some read widths and… |
 | `computed-route/lib/fill-overlay-stack.mjs` | manifest+script-call | The layers a block took in as its own overlay (lib/skeleton-overlay-layer.mjs; Bean, 2026-11-21), stacked into one read. |
 | `computed-route/lib/fill-packed-gap.mjs` | manifest+script-call | The gap a block's row must reproduce when the draft groups the row's items differently from the block (Spec 48 FR-48-6). A part of the block lays its… |
-| `computed-route/lib/fill-control-part.mjs` | script-call | A draft element that is the form control a block draws inside its own wrapper (a search box): `controlPartSlot` gives the declared part named for the control's tag (`supports.sgs.elements.<tag>.selector`), so Fill's leftover box and type looks go there and margin and width stay on the wrapper. |
 | `computed-route/lib/fill-page-clip.mjs` | script-call | The page's sideways clip for Fill (FR-48-8): a draft whose page wrapper clips sideways overflow (`overflow-x: clip` or `hidden` on an element… |
 | `computed-route/lib/fill-page.mjs` | manifest+script-call | The page baseline for inherited properties (R-47-5). The setting record and site look hold no default for an inherited property |
 | `computed-route/lib/fill-panel-gap.mjs` | manifest+script-call | The offset of a panel the header opens below the header (lib/header-opens.mjs): the draft's shell sets it as its own top margin, and the clone's… |
@@ -1462,7 +1463,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-shop-parts.mjs` | script-call | Fill's reader of the shop parts record (Spec 48 FR-48-60 to FR-48-62): `sites/<client>/build/shop-parts.json`, written by shop-parts.mjs, maps each… |
 | `computed-route/lib/fill-signed-in-width.mjs` | manifest+script-call | A page whose signed-in view is wider than its signed-out one (Spec 48 FR-48-8; a shop whose sign-in page is capped at 1100px and whose account page… |
 | `computed-route/lib/fill-skeleton.mjs` | manifest+script-call | The Fill skeleton (FR-47-4): a normal block tree whose nodes also carry `draftRef` (the walker finder of the draft element the block copies) and… |
-| `computed-route/lib/fill-slider-arrow-row.mjs` | manifest+script-call | A slider's arrows in the section's header row (Spec 48 FR-48-8; the carousel package's `arrowPlacement` and `arrowHeaderGap`, Spec 02 "Carousel arrow… |
+| `computed-route/lib/fill-slider-arrow-row.mjs` | manifest+script-call | A slider's arrows in the section's header row (Spec 48 FR-48-8; the carousel package's `arrowPlacement`, `arrowHeaderGap`, `arrowHeaderSpacing` and… |
 | `computed-route/lib/fill-slot-wrapper.mjs` | manifest+script-call | The look of an element round a slot's draft element, read at the slot (Spec 48 section 3.4, paint conservation). |
 | `computed-route/lib/fill-sole-axis.mjs` | manifest+script-call | A flex box holding one item draws the same in either direction once its two alignments trade places: a row that puts its one item at the cross end… |
 | `computed-route/lib/fill-space-after.mjs` | manifest+script-call | The space a dissolved wrapper puts after the block before it (Spec 48 section 3.4 step 3). |
@@ -1866,7 +1867,9 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/site-build-store-visible.mjs` | manifest+script-call | WooCommerce's coming-soon mode (Spec 48 FR-48-55 part 6): a new WooCommerce install sets `woocommerce_coming_soon` to `yes`, which serves every… |
 | `computed-route/lib/site-check-coming-soon.mjs` | manifest+script-call | WooCommerce's coming-soon mode as site-check.mjs meets it (Spec 48 §3.7): with `woocommerce_coming_soon` = `yes` every logged-out request gets… |
 | `computed-route/lib/site-check-commerce-look.mjs` | manifest+script-call | The drift probe for the Cart and Checkout look settings (Spec 27 FR-30-18). The settings paint WooCommerce's own markup through one selector table… |
+| `computed-route/lib/site-check-css.mjs` | script-call | Leftover Custom CSS that styles nothing: every rule scoped to a block instance (`.sgs-c-<key>`, written by includes/custom-css.php) is tried against… |
 | `computed-route/lib/site-check-links.mjs` | manifest+script-call | The internal-link check of a site check (site-check.mjs): every link a checked page carries to its own site answers 200 at the address it names. A… |
+| `computed-route/lib/site-check-missing.mjs` | script-call | site-check.mjs: test products a shopper can see, and pictures whose file is gone. |
 | `computed-route/lib/site-check-nav.mjs` | manifest+script-call | The navigation checks of a site check (site-check.mjs): the header menu's links against the page map, each mega menu opening its panel and closing… |
 | `computed-route/lib/site-check-openers.mjs` | manifest+script-call | The site check's openers, modals and walks (Spec 48 FR-48-95): |
 | `computed-route/lib/site-check-parts.mjs` | manifest+script-call | The part checks of a site check (site-check.mjs): finding the modals, choice flows and forms a page renders, then proving each works on the live… |

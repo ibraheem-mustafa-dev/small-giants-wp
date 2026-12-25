@@ -95,6 +95,7 @@
 						"css:border-color": "borderColour",
 						"css:border-color-gradient": "borderColourGradient",
 						"css:border-radius": "radius",
+						"css:padding": "padding",
 						"css:object-fit": "fit",
 						"css:object-position": "focal",
 						"css:aspect-ratio": "ratio",

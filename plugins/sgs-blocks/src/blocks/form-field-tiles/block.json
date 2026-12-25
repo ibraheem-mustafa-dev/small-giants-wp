@@ -90,6 +90,7 @@
 					"motion": false
 				},
 				"tile-selected": {
+					"state": "current",
 					"label": "Selected tile",
 					"layer": "CONTENT",
 					"order": 2,

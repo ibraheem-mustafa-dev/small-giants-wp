@@ -120,6 +120,7 @@
 					}
 				},
 				"tileSelected": {
+					"state": "current",
 					"selector": ".sgs-gift-order__tile--selected",
 					"motion": false,
 					"label": "Chosen tile",

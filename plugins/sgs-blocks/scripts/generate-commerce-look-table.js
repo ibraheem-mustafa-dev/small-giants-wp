@@ -94,6 +94,8 @@ function tableAttributes( table = readTable() ) {
 					tier,
 					role: def.role,
 					element: row.element || id.replace( /_/g, '-' ),
+					// The state the row's selector paints ('checked', 'current'), '' for a resting row.
+					state: row.cssState || '',
 					// The words a keyword column prints (table.php drops any other), so every reader of the roster offers and saves only those.
 					words: 'keyword' === def.kind ? def.options.map( ( [ value ] ) => value ) : null,
 				} );
@@ -152,6 +154,9 @@ function rosterLine( a ) {
 	bits.push( `"role": "${ a.role }"` );
 	if ( a.css ) {
 		bits.push( `"css_property": "${ a.css }"`, `"css_element": "${ a.element }"` );
+		if ( a.state ) {
+			bits.push( `"css_state": "${ a.state }"` );
+		}
 		if ( a.tier ) {
 			bits.push( `"css_tier": "${ a.tier }"` );
 		}

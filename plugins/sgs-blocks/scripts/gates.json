@@ -693,6 +693,14 @@
     "order": 81
   },
   {
+    "id": "check-placed-setting-css",
+    "cmd": "python scripts/check-placed-setting-css.py --check",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": null,
+    "order": 81
+  },
+  {
     "id": "check-state-exhaustiveness",
     "cmd": "python scripts/behavioural-analyser/check-state-exhaustiveness.py --check",
     "tier": "fast",
@@ -711,6 +719,14 @@
   {
     "id": "check-state-classification-selftest",
     "cmd": "python scripts/check-state-classification.py --self-test",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": null,
+    "order": 210
+  },
+  {
+    "id": "check-placed-setting-css-selftest",
+    "cmd": "python scripts/check-placed-setting-css.py --self-test",
     "tier": "fast",
     "added_commit": null,
     "budget_ms": null,

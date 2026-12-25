@@ -1510,6 +1510,9 @@
 				"_reason": "2026-08-13. Was NULL. Sets which panel starts open — an interaction/initial-state flag, confirmed interaction-only by this session's editor-render-parity triage. Same 'behaviour' precedent as allowMultiple."
 			}
 		},
+		{"slug": "sgs/buybox", "attr": "pickSelectedBackgroundColour", "fields": {"css_state": "current"}, "_reason": "Paints the selected option of a pick a set group, so it is compared with the chosen state."},
+		{"slug": "sgs/buybox", "attr": "pickSelectedBorderColour", "fields": {"css_state": "current"}, "_reason": "Paints the selected option of a pick a set group, so it is compared with the chosen state."},
+		{"slug": "sgs/buybox", "attr": "pickSelectedTextColour", "fields": {"css_state": "current"}, "_reason": "Paints the selected option of a pick a set group, so it is compared with the chosen state."},
 		{
 			"slug": "sgs/buybox",
 			"attr": "dragMomentum",

@@ -29,6 +29,7 @@
 				"consent": {
 					"label": "Consent checkbox + text",
 					"order": 1,
+					"attrMap": {"css:margin": "boxMargin"},
 					"clusters": [],
 					"_note": "Unlike its single-input siblings, this block has no separate <label> call — it renders one wrapping <label class=\"sgs-form-field__consent\"> containing the <input type=\"checkbox\"> and a <span class=\"sgs-form-field__consent-text\">. No per-instance colour/font-size/weight attribute exists for either; both are styled entirely by shared framework CSS. clusters: [] is a genuine gap, not hidden. The orphan scanner reports consentText/consentType as ORPHANs against this element's 'consent' prefix (element-key-as-fallback-prefix convention) — a known false-positive, not an unaccounted style control (both are content/behaviour attributes, not style)."
 				},

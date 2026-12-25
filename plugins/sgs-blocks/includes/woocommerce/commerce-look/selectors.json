@@ -1048,6 +1048,7 @@
 			"label": "Option card"
 		},
 		"option_chosen": {
+			"cssState": "checked",
 			"checkout": "label.wc-block-components-radio-control__option-checked.wc-block-components-radio-control__option--checked-option-highlighted, .wc-block-checkout__shipping-method-option--selected",
 			"wc_version": "11.2.1",
 			"state": "basket filled; a shipping zone with a rate; any width",
@@ -1734,6 +1735,7 @@
 			}
 		},
 		"radio_option_checked_flat": {
+			"cssState": "checked",
 			"checkout": ".wc-block-components-radio-control label.wc-block-components-radio-control__option.wc-block-components-radio-control__option-checked",
 			"label": "Chosen option card shadow reset",
 			"columns": [

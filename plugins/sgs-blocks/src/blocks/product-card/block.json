@@ -46,6 +46,7 @@
 				{
 					"prefix": "image",
 					"context": "content",
+					"element": "image",
 					"kinds": [
 						"image"
 					],
@@ -254,7 +255,9 @@
 				},
 				"image": {
 					"selector": ".sgs-product-card__image",
-					"absentIn": ["live-wc-no-photo"],
+					"absentIn": [
+						"live-wc-no-photo"
+					],
 					"absentWhy": "A product with no photo prints the no-photo box (the noImageLabel part) in place of the image.",
 					"label": "Product image",
 					"order": 12,
@@ -262,12 +265,36 @@
 						"layout"
 					],
 					"attrMap": {
+						"css:object-fit": "imageFit",
+						"css:object-position": "imageFocal",
+						"css:aspect-ratio": "imageRatio",
+						"css:width": "imageWidth",
 						"css:height": "imageHeight",
-						"css:aspect-ratio": "imageAspectRatio",
-						"css:background-color": "mediaBackgroundColour",
-						"input:ratio": "imageRatio"
+						"css:min-width": "imageMinWidth",
+						"css:max-width": "imageMaxWidth",
+						"css:min-height": "imageMinHeight",
+						"css:max-height": "imageMaxHeight",
+						"css:mask-image": "imageShape",
+						"css:border-radius": "imageRadius",
+						"css:border-width": "imageBorderWidth",
+						"css:border-style": "imageBorderStyle",
+						"css:border-color": "imageBorderColour",
+						"css:border-color-gradient": "imageBorderColourGradient",
+						"css:box-shadow": "imageBoxShadow",
+						"css:box-shadow-color": "imageBoxShadowColour",
+						"css:padding": "imagePadding",
+						"css:background-color": "imageBackground"
 					},
-					"_note": "Governed by the media system. imageHeight resolves via css:height (render.php:129-130 `--sgs-product-card-image-height`, consumed as `height: var(--sgs-product-card-image-height, 220px)` in style.css:53/665/704/938 — Spec 35 vocabulary fix). Full-bleed direct child of the card root, OUTSIDE the padded body — never wrapped in card padding."
+					"_note": "Governed by the media system. imageHeight resolves via css:height (render.php:129-130 `--sgs-product-card-image-height`, consumed as `height: var(--sgs-product-card-image-height, 220px)` in style.css:53/665/704/938 — Spec 35 vocabulary fix). Full-bleed direct child of the card root, OUTSIDE the padded body — never wrapped in card padding.",
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "imageBorderColourHover",
+								"css:border-color-gradient": "imageBorderColourHoverGradient",
+								"css:box-shadow-color": "imageBoxShadowColourHover"
+							}
+						}
+					}
 				},
 				"title": {
 					"selector": ".sgs-product-card__title",
