@@ -541,7 +541,9 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 		const fluid = fluidSamples( st, target, layer, prop );
 		// The draft elements this one's parts are judged by (lib/fill-part-pairing.mjs): the node's targets, their reads and the draft's parents.
 		const readOf = ( id, x ) => st.reads.widths?.[ x ]?.[ id ];
-		const pairing = { targets: rec.targets, sizers: statesSize( rec.targets, prop, declaredAll, readOf ), readAt: readOf, parentOf: st.inventory ? ( st.parentOf ??= draftParents( st.inventory ) ) : null };
+		// A root read whose element draws words differing on the property is one part's value, never every part's (rootIsPart).
+		const mixed = '' === target.slot && Object.keys( draft ).some( ( w ) => snaps[ w ]?.mixedText?.includes( prop ) );
+		const pairing = { targets: rec.targets, sizers: statesSize( rec.targets, prop, declaredAll, readOf ), readAt: readOf, parentOf: st.inventory ? ( st.parentOf ??= draftParents( st.inventory ) ) : null, mixed };
 		// An undrawn band (`cal.undrawnBand`) is drawn by the read of the element holding the block's items alone: no other
 		// part's read is offered its settings.
 		const asked = layer ? [] : textPartFirst( cal, prop, alternateSlots( cal, prop, draft, rec.targets.map( ( t ) => t.slot ), target.slot, pairing.sizers ), target.slot, st.flat[ rec.index ].attributes, rec.targets.map( ( t ) => t.slot ) ).filter( ( s ) => ! cal?.undrawnBand || s !== cal.undrawnBand );
@@ -554,7 +556,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 			return s && ! s.missing ? s.styles?.[ p ] : undefined;
 		};
 		// A root read that is a part of the block at once is compared with that part's default (lib/fill-part-pairing.mjs::rootPartFor).
-		const rootPart = ! layer && '' === target.slot ? ( home ) => rootPartFor( { db: st.db, block: rec.name, cal, prop, value: valueText( draft ), home, targets: rec.targets } ) : null;
+		const rootPart = ! layer && '' === target.slot ? ( home ) => rootPartFor( { db: st.db, block: rec.name, cal, prop, value: valueText( draft ), home, targets: rec.targets, mixed } ) : null;
 		const input = { node: st.flat[ rec.index ], block: rec.name, prop, draft, baseline: cloneGapBaseline( cal, prop, draft, layer || '' !== target.slot ? baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ) : sectionPadBaseline( st, rec, prop, draft, allDrafts, gutterBaseline( st, rec, prop, draft, allDrafts, baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ), cal ), cal ) ), slots: [ slot, ...alternates.filter( ( s ) => s !== slot ) ], calibration: cal, db: st.db, snapshot: st.snapshot, log: st.snaps, fontPx, siblings: only && ! target.sharedWith ? Object.fromEntries( Object.entries( allDrafts ).filter( ( [ q ] ) => only.has( q ) ) ) : allDrafts, initials, fluid, declaredFluid: layer ? null : declaredFluid( st, target, prop, draft, declaredAll ), declared: layer ? null : { ...agreedDeclared( st, target, prop, draft, fontPx, declaredAll ), ...normalDeclared }, contextAt, drawnAt, ...( rootPart ? { rootPart } : {} ) };
 		// A path the block's fixture renders in a state at rest (target.state: the open unit's, lib/skeleton-child-slots.mjs::
 		// unitSlots) is resolved in that state first, so a setting of the state painting that path itself takes the read (an

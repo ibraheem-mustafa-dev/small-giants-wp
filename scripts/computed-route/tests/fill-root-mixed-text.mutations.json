@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "if ( mixed ) {",
+		"replace": "if ( false ) {",
+		"why": "a root read takes a part's look for every word"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "return TEXT_PROPS.filter( ( _, i ) => seen[ i ].size > 1 );",
+		"replace": "return [];",
+		"why": "the read never says the words differ"
+	}
+]

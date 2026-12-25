@@ -104,6 +104,28 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 		}
 	};
 	hold();
+	// The inherited text properties on which the words drawn in an element differ: a value read at the element is then one part's,
+	// never every word's (lib/fill-part-pairing.mjs::rootIsPart).
+	const TEXT_PROPS = [ 'color', 'font-family', 'font-size', 'font-style', 'font-weight', 'letter-spacing', 'line-height', 'text-transform' ];
+	const mixedText = ( el, skip ) => {
+		const walker = document.createTreeWalker( el, NodeFilter.SHOW_TEXT );
+		const seen = TEXT_PROPS.map( () => new Set() );
+		const range = document.createRange();
+		for ( let t = walker.nextNode(); t; t = walker.nextNode() ) {
+			const p = t.parentElement;
+			if ( ! /\S/.test( t.data ) || skip.some( ( s ) => s.contains( p ) ) ) {
+				continue;
+			}
+			range.selectNodeContents( t );
+			const b = range.getBoundingClientRect();
+			const s = getComputedStyle( p );
+			// Words a visitor sees: not hidden, and not clipped to a pixel for screen readers only.
+			if ( b.width > 1 && b.height > 1 && 'visible' === s.visibility && p.getBoundingClientRect().width !== 1 ) {
+				TEXT_PROPS.forEach( ( name, i ) => seen[ i ].add( s.getPropertyValue( name ) ) );
+			}
+		}
+		return TEXT_PROPS.filter( ( _, i ) => seen[ i ].size > 1 );
+	};
 	for ( const j of jobs.filter( ( x ) => ! x.stampOnly ) ) {
 		const el = resolve( j.finder );
 		if ( el && null !== j.mark ) {
@@ -131,6 +153,8 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 			out[ j.id ] = { missing: true };
 			continue;
 		}
+		const mixed = j.root ? mixedText( el, [ ...others, ...pinned, ...symbols ].map( resolve ).filter( ( p ) => p && p !== el && el.contains( p ) ) ) : [];
+		mixed.length && ( snap.mixedText = mixed );
 		const r = el.getBoundingClientRect();
 		snap.rect = { x: Math.round( r.x * 1000 ) / 1000, y: Math.round( ( r.y + window.scrollY ) * 1000 ) / 1000, w: Math.round( r.width * 1000 ) / 1000, h: Math.round( r.height * 1000 ) / 1000 };
 		// The content box of the parent of an element wider than it (`parentBox`, page coordinates): a block as wide as the screen inside a

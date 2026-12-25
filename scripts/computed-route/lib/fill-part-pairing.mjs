@@ -267,7 +267,7 @@ export function reaskWithoutRefused( { res, slots, cal, refuses, ask } ) {
 // takes any read, except a layout mode (LAYOUT_MODE) read from an element below the root when calibration measured the setting
 // painting the root: a reviewer avatar's `display: flex` would make the whole block a flex row. A setting calibrated at a part
 // (a post grid's `layout` at its inner list) is not this rule's.
-export function unpairedPart( { db, block, cal, attr, readSlot, prop, value, targets = [], sizers = targets, readAt = () => null, parentOf = null } ) {
+export function unpairedPart( { db, block, cal, attr, readSlot, prop, value, targets = [], sizers = targets, readAt = () => null, parentOf = null, mixed = false } ) {
 	const row = attrsFor( db, block ).find( ( r ) => r.attr_name === attr );
 	const element = row?.css_element;
 	if ( ! element || 'wrapper' === element ) {
@@ -309,7 +309,7 @@ export function unpairedPart( { db, block, cal, attr, readSlot, prop, value, tar
 		return null;
 	}
 	// The draft's one element is the block's root and this part at once.
-	if ( rootIsPart( { db, block, cal, attr, readSlot, prop, value, home, targets } ) ) {
+	if ( rootIsPart( { db, block, cal, attr, readSlot, prop, value, home, targets, mixed } ) ) {
 		return null;
 	}
 	// The same box: equal default paint at every width where both elements render. At a width where either element, or an
@@ -365,8 +365,10 @@ const stepsOf = ( slot ) => LOOSE( slot ).split( ' > ' ).map( ( s ) => s.replace
 //     declare `position` and an inset on it: a border ring, a mask), and an element whose default paint is absolutely positioned (a
 //     background image or SVG ground); and an inherited property (a font weight, a colour) read at the root is the
 //     value the words part inherits whatever sits beside it, unless another part of the block that paints the same property has its own
-//     draft element, or a setting that paints it reaches that element (an icon list's item size reaches the link the draft styles).
-export function rootIsPart( { db, block, cal, attr, readSlot, prop, value, home, targets = [] } ) {
+//     draft element, or a setting that paints it reaches that element (an icon list's item size reaches the link the draft styles);
+//   - no word drawn in the element differs on an inherited property (`mixed`, lib/fill-read-collect.mjs `mixedText`), unless
+//     calibration measured the setting at the root.
+export function rootIsPart( { db, block, cal, attr, readSlot, prop, value, home, targets = [], mixed = false } ) {
 	const gradient = 'background-image' === prop && /gradient\(/.test( String( value ?? '' ) );
 	if ( '' !== LOOSE( readSlot ) || ! home || ( ! gradient && /%/.test( String( value ?? '' ) ) ) || targets.some( ( t ) => LOOSE( t.slot ?? '' ) === home ) ) {
 		return false;
@@ -381,6 +383,10 @@ export function rootIsPart( { db, block, cal, attr, readSlot, prop, value, home,
 	}
 	if ( '' === slotOf( attr ) ) {
 		return true;
+	}
+	// The words drawn in the element differ on the property, so the root read is one part's value: no other part takes it.
+	if ( mixed ) {
+		return false;
 	}
 	// The words part inherits what the root reads, whatever else the block draws beside it: no other part of the block that paints
 	// the property has an element of its own in the draft to hold another value.
@@ -488,9 +494,9 @@ const rowPaints = ( r, prop ) => !! r.css_property && ( r.css_property.split( ',
 // root's own default (lib/fill-prop.mjs::resolveProperty, `rootPart`): the clone shows the value on the part, so the part's
 // default is the one the draft's value is compared with (an icon disc's ring colour against the shape's ring, not the root's
 // unpainted border colour).
-export function rootPartFor( { db, block, cal, prop, value, home, targets = [] } ) {
+export function rootPartFor( { db, block, cal, prop, value, home, targets = [], mixed = false } ) {
 	const at = LOOSE( home ?? '' );
-	return attrsFor( db, block ).some( ( r ) => ! r.css_state && rowPaints( r, prop ) && 'string' === typeof cal?.settings?.[ r.attr_name ]?.slot && LOOSE( cal.settings[ r.attr_name ].slot ) === at && rootIsPart( { db, block, cal, attr: r.attr_name, readSlot: '', prop, value, home: at, targets } ) );
+	return attrsFor( db, block ).some( ( r ) => ! r.css_state && rowPaints( r, prop ) && 'string' === typeof cal?.settings?.[ r.attr_name ]?.slot && LOOSE( cal.settings[ r.attr_name ].slot ) === at && rootIsPart( { db, block, cal, attr: r.attr_name, readSlot: '', prop, value, home: at, targets, mixed } ) );
 }
 
 // Whether a setting's effects show its root pseudo-element layer `home` drawn over the root's whole box: a measured width and
