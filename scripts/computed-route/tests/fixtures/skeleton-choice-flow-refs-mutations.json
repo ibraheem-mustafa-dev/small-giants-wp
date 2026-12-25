@@ -79,8 +79,8 @@
  },
  {
   "file": "lib/skeleton-choice-flow-refs.mjs",
-  "find": "\treturn { logo, eyebrow, back: pieces.back ?? null, actions, stage: aside, note, noteCopy };",
-  "replace": "\treturn { logo, eyebrow, back: null, actions, stage: aside, note, noteCopy };",
+  "find": "\treturn { logo, eyebrow, back: pieces.back ?? null, actions, stage: aside, note, noteCopy, noteIcon };",
+  "replace": "\treturn { logo, eyebrow, back: null, actions, stage: aside, note, noteCopy, noteIcon };",
   "why": "the Back button is not read"
  },
  {
@@ -133,8 +133,8 @@
  },
  {
   "file": "lib/skeleton-choice-flow-refs.mjs",
-  "find": "actions, stage: aside, note, noteCopy };",
-  "replace": "actions, stage: null, note, noteCopy };",
+  "find": "actions, stage: aside, note, noteCopy, noteIcon };",
+  "replace": "actions, stage: null, note, noteCopy, noteIcon };",
   "why": "the flow's summary panel is never read"
  },
  {

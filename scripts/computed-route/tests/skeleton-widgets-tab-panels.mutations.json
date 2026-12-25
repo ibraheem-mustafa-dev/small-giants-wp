@@ -25,8 +25,8 @@
 	},
 	{
 		"file": "lib/skeleton-propose.mjs",
-		"find": "x.panel && nodeOfKey[ x.panel.key ] ? inState( nodeOfKey[ x.panel.key ], x.panel.reveal )",
-		"replace": "x.panel && nodeOfKey[ x.panel.key ] ? nodeOfKey[ x.panel.key ]",
+		"find": "x.panel && nodeOfKey[ x.panel.key ] ? inState( laidOut( nodeOfKey[ x.panel.key ], x.panel ), x.panel.reveal )",
+		"replace": "x.panel && nodeOfKey[ x.panel.key ] ? laidOut( nodeOfKey[ x.panel.key ], x.panel )",
 		"why": "a panel's blocks carry no state, so Fill reads them with the draft at rest"
 	},
 	{

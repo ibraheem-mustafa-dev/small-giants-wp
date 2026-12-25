@@ -41,5 +41,5 @@
  {"file":"lib/skeleton-widgets.mjs","find":"revealed.find( ( r ) => templateOf( r ) === panel && parseInstanceKey( r.key )?.copy === copy )","replace":"revealed.find( ( r ) => templateOf( r ) === panel )","why":"every question holds the first revealed answer"},
  {"file":"lib/skeleton-widgets.mjs","find":"revealed.find( ( r ) => templateOf( r ) === panel && parseInstanceKey( r.key )?.copy === copy )","replace":"revealed.find( ( r ) => parseInstanceKey( r.key )?.copy === copy )","why":"another template's panel is read as the answer"},
  {"file":"lib/skeleton-widgets.mjs","find":"return hit ? String( hit.words || hit.allText || '' ).trim() || null : null;","replace":"return hit ? String( hit.words || hit.allText || '' ) : null;","why":"an empty panel is written as an answer"},
-	{"file": "lib/skeleton-propose.mjs", "find": "const cardRead = slideBlock ? cardSlot( { cfg: R.slider?.cardSlot, card: r.slides[ 0 ], finder, settings: calSettings( block ) } ) : null;", "replace": "const cardRead = null;", "why": "a slider of several slides never reads its card setting"}
+	{"file": "lib/skeleton-propose.mjs", "find": "const cardRead = slideBlock ? cardSlot( { cfg: R.slider?.cardSlot, card: r.slides[ 0 ], finder, settings: calSettings( block, node ) } ) : null;", "replace": "const cardRead = null;", "why": "a slider of several slides never reads its card setting"}
 ]

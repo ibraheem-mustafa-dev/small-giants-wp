@@ -25,8 +25,8 @@
 	},
 	{
 		"file": "lib/tile-glyphs.mjs",
-		"find": "Math.round( width * 100 ) / 100",
-		"replace": "Math.round( width )",
+		"find": "Math.round( n * 100 ) / 100",
+		"replace": "Math.round( n )",
 		"why": "the drawn width loses its decimals"
 	},
 	{

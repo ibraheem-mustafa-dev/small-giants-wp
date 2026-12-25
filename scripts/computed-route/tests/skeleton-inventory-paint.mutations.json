@@ -91,8 +91,8 @@
 	},
 	{
 		"file": "lib/skeleton-model.mjs",
-		"find": "\treturn { uaPadding: inventory.uaPadding, els, byKey, revealed, addRecords, kids, isPart,",
-		"replace": "\treturn { els, byKey, revealed, addRecords, kids, isPart,",
+		"find": "\treturn { uaPadding: inventory.uaPadding, els, byKey, revealed, addRecords, kids, isDrawing, isPart,",
+		"replace": "\treturn { els, byKey, revealed, addRecords, kids, isDrawing, isPart,",
 		"why": "the skeleton rules get no measurement"
 	},
 	{

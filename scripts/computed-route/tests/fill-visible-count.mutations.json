@@ -37,8 +37,8 @@
 	},
 	{
 		"file": "lib/fill-visible-count.mjs",
-		"find": "c.rect.w > 0 && false !== c.inFlow",
-		"replace": "c.rect.w >= 0",
+		"find": "const drawn = cards.filter( ( c ) => c?.rect && c.rect.w > 0 && false !== c.inFlow",
+		"replace": "const drawn = cards.filter( ( c ) => c?.rect && c.rect.w >= 0",
 		"why": "a hidden or out-of-flow card counts as a slide"
 	},
 	{
@@ -49,8 +49,8 @@
 	},
 	{
 		"file": "lib/fill-visible-count.mjs",
-		"find": "c.rect.w > 0 && false !== c.inFlow && ! unseen( c )",
-		"replace": "c.rect.w > 0 && false !== c.inFlow",
+		"find": "const drawn = cards.filter( ( c ) => c?.rect && c.rect.w > 0 && false !== c.inFlow && ! unseen( c ) );",
+		"replace": "const drawn = cards.filter( ( c ) => c?.rect && c.rect.w > 0 && false !== c.inFlow );",
 		"why": "a fade slider's cards at opacity 0 or hidden count as shown"
 	},
 	{
@@ -85,8 +85,8 @@
 	},
 	{
 		"file": "lib/fill-resolve.mjs",
-		"find": ", ...( counted ? [ counted.attr ] : [] ), ...scrolled, ...placed ] );",
-		"replace": ", ...scrolled, ...placed ] );",
+		"find": ", ...( counted ? [ counted.attr, counted.peek ].filter( Boolean ) : [] ), ...scrolled",
+		"replace": ", ...scrolled",
 		"why": "a count gap is listed again as an unread setting"
 	},
 	{

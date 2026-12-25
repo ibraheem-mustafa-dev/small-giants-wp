@@ -157,8 +157,8 @@
 	},
 	{
 		"file": "lib/skeleton-overlay-layer.mjs",
-		"find": "blends.has( 'normal' ) && 1 === blends.size ? baseSetting(",
-		"replace": "true ? baseSetting(",
+		"find": "blends.has( 'normal' ) && 1 === blends.size && ! drawsPicture( m, host ) ?",
+		"replace": "! drawsPicture( m, host ) ?",
 		"why": "a blended layer is stacked into the host's gradient, which has no blend mode to hold it"
 	},
 	{

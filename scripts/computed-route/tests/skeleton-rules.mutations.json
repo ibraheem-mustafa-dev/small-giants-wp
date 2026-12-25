@@ -79,8 +79,8 @@
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "const cap = wrapperCapOf( e, block );\n\t\t\t\tconst anchor = anchoredOn( e, block );\n\t\t\t\treturn v( 'formControl', { block, absorb: true, attributes: fieldContent( e, block ), ...( cap ? { decided: cap } : {} ), ...( anchor ? { anchor: anchor.key } : {} ) } );",
-		"replace": "const anchor = anchoredOn( e, block );\n\t\t\t\treturn v( 'formControl', { block, absorb: true, attributes: fieldContent( e, block ), ...( anchor ? { anchor: anchor.key } : {} ) } );",
+		"find": "...( cap ? { decided: cap } : {} ), ",
+		"replace": "",
 		"why": "the field does not take the label's cap"
 	},
 	{

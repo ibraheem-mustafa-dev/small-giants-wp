@@ -19,5 +19,5 @@
 	{"file": "lib/skeleton-messaging-link.mjs", "find": "const hides = fixed && shownAt.some( ( w ) => w < from );", "replace": "const hides = false;", "why": "a label shown from a width up is hidden below it"},
 	{"file": "lib/skeleton-messaging-link.mjs", "find": ".get( rule.messageParam ) ?? '';", "replace": ".get( 'msg' ) ?? '';", "why": "the address's message is the block's"},
 	{"file": "lib/skeleton-messaging-link.mjs", "find": "const handover = { owner: 'site-info', kind: 'text',", "replace": "const handover = { owner: 'none', kind: 'text',", "why": "the number is a Site Info handover"},
-	{"file": "lib/skeleton-rules.mjs", "find": "const hit = R.messagingLink ? messagingLink( { e, m, rule: R.messagingLink } ) : null;", "replace": "const hit = null;", "why": "the verdict is wired"}
+	{"file": "lib/skeleton-rules.mjs", "find": "const hit = R.messagingLink ? messagingLink( { e, m, rule: R.messagingLink, conditional: shownOnCondition( view.entry( e ), ( k ) => view.elements[ k ] ) } ) : null;", "replace": "const hit = null;", "why": "the verdict is wired"}
 ]
