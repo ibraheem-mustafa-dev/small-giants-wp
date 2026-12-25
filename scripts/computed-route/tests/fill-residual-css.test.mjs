@@ -379,3 +379,16 @@ test( 'MUST FAIL: an inner part that reads only the properties it names (a glyph
 	run( all, [ row( { property: 'font-weight', value: '700', slot: '' } ) ] );
 	assert.equal( css( all ), undefined );
 } );
+
+test( 'MUST FAIL: a state a part takes from the hover of another part of its block fires on that part; one from outside the block stays on the part', () => {
+	const built = ( driver ) => {
+		const w = world( { styles: { 'border-top-color': 'rgb(255, 255, 255)' } } );
+		w.nodes[ 0 ].targets[ 0 ].finder = { tpl: 'Root/10#0' };
+		const look = { states: [ 'hover' ], declared: { 'border-top-color': 'rgb(216, 202, 80)' }, rendered: { 'border-top-color': 'rgb(216, 202, 80)' }, ancestorDriven: { id: driver } };
+		w.reads.states = Object.fromEntries( W.map( ( width ) => [ width, { looks: { '0:.f__input': [ look ] } } ] ) );
+		run( w, [ row( { property: 'border-top-color', state: 'hover', value: JSON.stringify( perW( 'rgb(216, 202, 80)' ) ) } ) ] );
+		return css( w );
+	};
+	assert.match( built( '10' ), /&:hover \.f__input \{ border-top-color:/ );
+	assert.match( built( '99' ), /& \.f__input:hover \{ border-top-color:/ );
+} );

@@ -124,3 +124,27 @@ test( 'MUST FAIL: a link whose default look changes an untimed line at once take
 	assert.ok( splitTimingLayer( { reads, id: 't', ctx, bare: bare( '0s' ) } )?.paintDuration );
 	assert.equal( splitTimingLayer( { reads, id: 't', ctx, bare: bare( '200ms' ) } ), null );
 } );
+
+test( 'MUST FAIL: a hovered parent\'s custom properties are read as the colours each child takes from them, and no child that holds its own or draws no line takes one', async () => {
+	const { chromium } = await loadChromium();
+	const browser = await chromium.launch();
+	try {
+		const page = await browser.newPage();
+		await page.setContent( `<style>.card:hover{--tb:#d8ca50;--tc:#d8ca50;--tbg:rgba(216,202,80,0.12)}.arrow{color:var(--tc,#fff);border:2px solid var(--tb,#ddd);background:var(--tbg,transparent)}.bare{border-color:var(--tb,#ddd)}.own{color:#123456;border:1px solid #000}</style><div class="card"><span id="a" class="arrow">x</span><span id="b" class="bare">y</span><p id="c" class="own">z</p></div>` );
+		const cdp = await openDevtools( page );
+		const jobs = [ { id: 'a', finder: '#a' }, { id: 'b', finder: '#b' }, { id: 'c', finder: '#c' } ];
+		const rest = {};
+		for ( const j of jobs ) {
+			rest[ j.id ] = await declaredValues( cdp, j.finder, resolveFinder.toString(), null );
+		}
+		const read = await readStates( { page, cdp, jobs, rows: [], rest, resolveSrc: resolveFinder.toString() } );
+		const states = Object.fromEntries( jobs.map( ( j ) => [ j.id, stateDrafts( { states: byWidth( read ) }, j.id ) ] ) );
+		assert.equal( states.a.get( 'hover||color' )?.perWidth[ 1440 ], 'rgb(216, 202, 80)' );
+		assert.equal( states.a.get( 'hover||border-top-color' )?.perWidth[ 1440 ], 'rgb(216, 202, 80)' );
+		assert.equal( states.a.get( 'hover||background-color' )?.perWidth[ 1440 ], 'rgba(216, 202, 80, 0.12)' );
+		assert.deepEqual( [ ...states.b.keys() ].filter( ( k ) => /border/.test( k ) ), [], 'a line that is not drawn takes no colour' );
+		assert.deepEqual( [ ...states.c.keys() ], [], 'a child that holds its own colour is not repainted' );
+	} finally {
+		await browser.close();
+	}
+} );

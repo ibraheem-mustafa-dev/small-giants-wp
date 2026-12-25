@@ -360,9 +360,17 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 	// An element's own colour apart from its nested carrier's is held on its own: the open resting row was read from the carrier, another
 	// element's colour (the element's own is the one it inherits and hands down).
 	const ownHeld = ownColourApart( reads, target.id );
+	// The open row is the root's and the element is a part of it: the element's own resting value is written by a setting on its own part, and no setting
+	// the hold writes paints the part the row was read from (an icon's colour beside an open colour row on the button).
+	const restsOnOwnSetting = ( prop, row, writes ) => {
+		const on = ( attr, slot ) => ( cal.settings?.[ attr ]?.slots || [ cal.settings?.[ attr ]?.slot ] ).some( ( p ) => 'string' === typeof p && LOOSE( p ) === LOOSE( slot ) );
+		return '' === row.slot && '' !== target.slot
+			&& Object.entries( cal.settings || {} ).some( ( [ attr, s ] ) => ! s.state && ! [ undefined, null, '' ].includes( node.attributes?.[ attr ] ) && on( attr, target.slot ) && longhands( paintedProps( s ).join( ',' ) ).includes( prop ) )
+			&& ! writes.some( ( w ) => on( w.attr, row.slot ) );
+	};
 	const loneHold = ( prop, slots, res ) => {
 		const row = 'written' === res.status && ! ( ownHeld && 'color' === prop ) ? restOpen( prop, slots ) : null;
-		return row ? { status: 'gap', gap: 'rest-open', detail: `its resting ${ prop } on ${ '' === row.slot ? 'the root' : row.slot } is not written (${ String( row.reason ?? 'an open row' ).slice( 0, 120 ) }), and a held value is written only with the resting value it holds against` } : res;
+		return row && ! restsOnOwnSetting( prop, row, res.writes ) ? { status: 'gap', gap: 'rest-open', detail: `its resting ${ prop } on ${ '' === row.slot ? 'the root' : row.slot } is not written (${ String( row.reason ?? 'an open row' ).slice( 0, 120 ) }), and a held value is written only with the resting value it holds against` } : res;
 	};
 	const gapRow = ( prop, state, why ) => ( { node: ref, block: rec.name, slot: target.slot, property: prop, state, value: JSON.stringify( rest[ prop ] || {} ), reason: `default-state: ${ rec.name } changes ${ prop } on ${ state } by itself and the draft does not, and nothing holds it (${ why })` } );
 	// The hover colours the site's button preset paints on the block by default (lib/fill-hover-cover.mjs::presetHoverLook) are the block's own look too.

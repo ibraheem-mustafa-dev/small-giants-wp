@@ -134,3 +134,11 @@ test( 'MUST FAIL: negative control: an open resting row that is not a reach-only
 	assert.ok( restOpenRows( r ).length > 0, 'the row stays open: no setting refused it for where it sits' );
 	assert.equal( r.attrs.iconColourHover, undefined );
 } );
+
+test( 'MUST FAIL: an open resting colour on the root does not stop the icon, whose own resting colour is written, holding it on hover', () => {
+	const row = { ...reach( null ), slot: '', reason: 'conflict: one colour setting paints this element and parts it reaches' };
+	const r = run( { open: [ row ], owned: false } );
+	assert.equal( r.attrs.iconColourHover, '#1E2A3C' );
+	assert.equal( r.attrs.colourTextHover, undefined, 'the root\'s own colour is still open and held by nothing' );
+} );
+

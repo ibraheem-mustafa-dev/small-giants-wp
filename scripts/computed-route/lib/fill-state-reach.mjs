@@ -8,6 +8,9 @@ import { LOOSE } from './resolve.mjs';
 import { longhands } from './calibrate-props.mjs';
 import { paintedProps } from './css-families.mjs';
 
+// What an ancestor's hover can leave in an element's own settings.
+const PAINT = /^(color|background-color|background-image|border-[a-z-]*color|box-shadow|text-shadow|opacity)$/;
+
 // One target's state looks grouped by state, pseudo-element and property across the read widths: Map
 // `${state}|${pseudo-element or ''}|${prop}` →
 // { state, prop, pseudo, perWidth, read ('code' when any width's value was read from the stylesheet), draftDefect (the draft ID of a
@@ -16,11 +19,8 @@ import { paintedProps } from './css-families.mjs';
 export function stateDrafts( reads, id ) {
 	const out = new Map();
 	for ( const w of READ_WIDTHS ) {
-		for ( const look of reads.states?.[ w ]?.looks?.[ id ] || [] ) {
-			// A look an ancestor's hover gives is no state of the element's own settings: the motion layer holds it.
-			if ( look.ancestorDriven ) {
-				continue;
-			}
+		// An ancestor-driven look first, so the element's own look of the same property overwrites it.
+		for ( const look of [ ...( reads.states?.[ w ]?.looks?.[ id ] || [] ) ].sort( ( x, y ) => Boolean( y.ancestorDriven ) - Boolean( x.ancestorDriven ) ) ) {
 			const state = [ ...look.states ].sort().join( '+' );
 			// The rendered value is what Fill writes (code first, the render confirms): a property with no render read
 			// (an unresolved var() or currentcolor in its declared text) is not written from its declaration.
@@ -32,6 +32,10 @@ export function stateDrafts( reads, id ) {
 				if ( ! value ) {
 					continue;
 				}
+				// Of an ancestor's hover, the element's own settings hold only what it paints (the motion layer holds movement).
+				if ( look.ancestorDriven && ! PAINT.test( prop ) ) {
+					continue;
+				}
 				// A look on a pseudo-element (`::after` under :hover) is that layer's own look, kept apart from the element's.
 				const pseudo = look.pseudo || '';
 				const key = `${ state }|${ pseudo }|${ prop }`;
@@ -41,6 +45,8 @@ export function stateDrafts( reads, id ) {
 				if ( code && undefined !== e.perWidth[ w ] ) {
 					continue;
 				}
+				// The ancestor whose hover gives the value (its data-dc-tpl), where the element's own look does not.
+				look.ancestorDriven ? ( e.driver = look.ancestorDriven.id ) : delete e.driver;
 				e.perWidth[ w ] = value;
 				e.byCode[ w ] = code;
 				e.read = Object.values( e.byCode ).some( Boolean ) ? 'code' : 'entered';

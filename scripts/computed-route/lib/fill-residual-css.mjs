@@ -60,6 +60,8 @@ import { tiltPerspective } from './fill-tilt-perspective.mjs';
 import { otherDrawingPaint } from './fill-icon.mjs';
 import { controlPartSlot } from './fill-control-part.mjs';
 import { reachesChildren } from './fill-parent-preset.mjs';
+import { stateDrafts } from './fill-state-reach.mjs';
+import { idOfTpl } from './apply-owned.mjs';
 
 export const PASS = 'residual-css';
 // A page's residual rules stop at a fifth of the 100 KB per-page CSS budget; what is left over is listed, not written.
@@ -1049,7 +1051,11 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			// A resting rule beside a state setting of this node for the property applies only outside that state, so the setting's own
 			// state rule is never outranked by the rule's doubled scope (Spec 48 FR-48-109: a rule never fights a setting).
 			const guard = state ? '' : guardOf( heldStatesFor( { db, block: rec.name, attributes: node.attributes, cal, slot: control ?? target.slot, prop } ) );
-			decls.push( { r, prop, state, pseudo, guard, slot: cssSlot, ranges, widths: Array.isArray( row.modeWidths ) ? widths : stated, refs } );
+			// A look the draft gives the part from the hover of another part of this block that holds it (a button's icon) fires on
+			// that part's hover, not the part's own.
+			const driver = state ? stateDrafts( reads, target.id ).get( `${ state }||${ row.property }` )?.driver : undefined;
+			const over = undefined === driver ? undefined : rec.targets.find( ( t ) => t !== target && ! t.state && idOfTpl( t.finder?.tpl ) === Number( driver ) && ( '' === t.slot || cssSlot.startsWith( `${ t.slot } ` ) ) )?.slot;
+			decls.push( { r, prop, state, pseudo, guard, over, slot: cssSlot, ranges, widths: Array.isArray( row.modeWidths ) ? widths : stated, refs } );
 			// The words inside this part inherit it: each keeps the draft's value through a rule of its own (lib/fill-inherit-pin.mjs).
 			// A pin whose part has a setting for the property is that setting, written by the main resolver; a Custom CSS rule only where none holds it.
 			for ( const pin of state || r.pin ? [] : inheritPins( { rec, node, reads, target, cal, prop, widths: stated, values, row, written: out.pinned } ) ) {
@@ -1060,8 +1066,8 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 		const groups = new Map();
 		for ( const d of decls ) {
 			for ( const s of d.ranges ) {
-				const k = JSON.stringify( [ d.slot, d.pseudo, d.guard, s.range ] );
-				groups.has( k ) || groups.set( k, { slot: d.slot, pseudo: d.pseudo, guard: d.guard, state: d.state, range: s.range, decls: [] } );
+				const k = JSON.stringify( [ d.slot, d.pseudo, d.guard, d.over ?? null, s.range ] );
+				groups.has( k ) || groups.set( k, { slot: d.slot, pseudo: d.pseudo, guard: d.guard, over: d.over, state: d.state, range: s.range, decls: [] } );
 				const list = groups.get( k ).decls;
 				// One declaration per property in a rule: two rows for one property (twins the box test did not join) keep the first.
 				list.some( ( x ) => x.prop === d.prop ) || list.push( { prop: d.prop, value: s.value, d } );
@@ -1070,7 +1076,8 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 		// Rules at every width first, then the @media rules from the narrowest range up; resting before a state.
 		const order = ( g ) => ( 0 === g.range[ 0 ] && Infinity === g.range[ 1 ] ? -1 : g.range[ 0 ] );
 		const rules = [ ...groups.values() ].sort( ( a, b ) => order( a ) - order( b ) || a.slot.localeCompare( b.slot ) || ( a.pseudo || '' ).localeCompare( b.pseudo || '' ) || ( a.guard || '' ).localeCompare( b.guard || '' ) ).map( ( g ) => {
-			const body = `&${ g.slot ? ` ${ g.slot }` : '' }${ g.guard || '' }${ g.pseudo || '' } { ${ g.decls.map( ( x ) => `${ x.prop }: ${ x.value };` ).join( ' ' ) } }`;
+			const at = undefined === g.over ? `&${ g.slot ? ` ${ g.slot }` : '' }${ g.guard || '' }${ g.pseudo || '' }` : `&${ g.over ? ` ${ g.over }` : '' }${ g.pseudo || '' }${ g.slot.slice( g.over.length ).replace( /^(?=[^ ])/, ' ' ) }${ g.guard || '' }`;
+			const body = `${ at } { ${ g.decls.map( ( x ) => `${ x.prop }: ${ x.value };` ).join( ' ' ) } }`;
 			return { ...g, css: 0 === g.range[ 0 ] && Infinity === g.range[ 1 ] ? body : mediaRule( g.range, body ) };
 		} );
 		if ( ! rules.length ) {
