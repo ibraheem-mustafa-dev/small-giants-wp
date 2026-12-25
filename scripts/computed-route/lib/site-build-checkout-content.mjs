@@ -44,7 +44,7 @@ import { shownRootElement } from './inventory-root.mjs';
 import { openTag } from './template-piece-draft.mjs';
 import { parseTemplate } from './shop-parts-read.mjs';
 import { logicOf, valuesOf } from './shop-parts-logic.mjs';
-import { cutTo } from './template-piece-gift.mjs';
+import { cutTo, draftCounter } from './template-piece-gift.mjs';
 import { labelOf } from './part-look-modes.mjs';
 import { noteLinkAttrs } from './site-build-note-look.mjs';
 import { loadSnapshot } from './normalise.mjs';
@@ -466,6 +466,8 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 		note.attrs.placeholder && ( attrs.messagePlaceholder = ws( note.attrs.placeholder ) );
 		const cut = L ? cutTo( L, handler( note ) ) : null;
 		null !== cut && ( attrs.messageLimit = cut );
+		const counter = draftCounter( L, g.branch, cut );
+		null !== counter && ( attrs.characterCountText = counter );
 		const line = branch.find( ( x ) => LETTER.test( ownText( x ) ) && ! live( ownText( x ) ) && ! [ 'label', 'button', 'a' ].includes( x.tag ) && ! [ ...branch ].some( ( p ) => 'label' === p.tag && [ ...templateBelow( p ) ].includes( x ) ) );
 		line && ( attrs.giftOnlyLine = ws( ownText( line ) ) );
 		line?.children.some( ( c ) => c.tag && TICK_MARK.test( ws( ownText( c ) ) ) ) && ( attrs.giftOnlyTick = true );

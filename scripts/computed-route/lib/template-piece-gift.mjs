@@ -122,6 +122,18 @@ function countLine( L, shows, limit ) {
 	return 1 === lines.length ? lines[ 0 ] : null;
 }
 
+// The block's count line for a branch: the draft's counter (countLine); '' where nothing in it shows a length, so the block draws
+// none; null where a length shows that cannot be read as a line, so the block keeps its own.
+export function draftCounter( L, shows, limit ) {
+	const line = L ? countLine( L, shows, limit ) : null;
+	if ( line ) {
+		return line;
+	}
+	const holes = [ ...below( shows ) ].flatMap( ( el ) => ( el.children || [] ).filter( ( c ) => ! c.tag ).flatMap( ( c ) => [ ...c.text.matchAll( HOLE ) ].map( ( m ) => m[ 1 ] ) ) );
+	const measured = ( expr ) => /\.length\b/.test( expr ) || ( !! L && valuesOf( L, expr ).some( ( v ) => L.all.some( ( n ) => n.start >= v.start && n.end <= v.end && 'MemberExpression' === n.type && 'length' === n.property?.name ) ) );
+	return holes.some( measured ) ? null : '';
+}
+
 // The tick boxes that show a note box: a tick box (`ticks`: [ { key, el } ]) whose checked value is the test of an `sc-if` that shows
 // a textarea (`all`: every element of the parsed template), and `box`, the smallest element holding both, which holds no loop.
 export function noteSwitches( ticks, all ) {

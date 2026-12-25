@@ -55,7 +55,7 @@ test( 'MUST FAIL: Eye Care\'s from-blank checkout gets 1 CONTACT / 2 DELIVERY / 
 	assert.equal( checkout.sgsCheckoutStrings.summaryTitle, 'Your bag' );
 	assert.equal( checkout.sgsSummaryEditLinkLabel, 'Edit' );
 	assert.equal( checkout.sgsItemShowBrand, true, 'the bag line\'s first text line is set in capitals above the name' );
-	assert.deepEqual( checkout.sgsCheckoutStrings, { summaryTitle: 'Your bag', expressDivider: 'or pay by card', createAccountLabel: 'Create an account', loginLink: 'Sign in', loginPrefix: 'Already have an account? ', emailLabel: 'Email' } );
+	assert.deepEqual( checkout.sgsCheckoutStrings, { summaryTitle: 'Your bag', expressDivider: 'or pay by card', createAccountLabel: 'Create an account', loginLink: 'Sign in', loginPrefix: 'Already have an account? ', emailLabel: 'Email', cityLabel: 'Town or city', newPasswordLabel: 'Choose a password (8 characters or more)' } );
 	assert.ok( ! p.tree.some( ( b ) => b.name === WC.orderNote ), 'the draft draws no note field' );
 	const fields = order( p, WC.fields );
 	assert.equal( fields[ fields.indexOf( WC.actions ) + 1 ], NOTE, 'the secure-payment line sits below the button' );
@@ -76,7 +76,7 @@ test( 'MUST FAIL: Mama\'s from-blank checkout gets its four numbered titles, the
 	assert.equal( attrsOf( p, WC.address ).title, '3 · Delivery' );
 	assert.equal( attrsOf( p, WC.methods ).title, '' );
 	assert.equal( attrsOf( p, WC.payment ).title, '4 · Payment' );
-	assert.deepEqual( attrsOf( p, GIFT ), { stepTitle: '2 · Who’s it for?', optionMeLabel: 'for me', optionMeText: 'Send to my address', optionGiftLabel: 'it’s a gift ♥', optionGiftText: 'Send to someone else', recipientLabel: 'Her name', recipientLimit: 40, messageLabel: 'Your note', messagePlaceholder: 'Congratulations, mama!', messageLimit: 200, giftOnlyLine: 'We’ll leave the prices off the packing slip', giftOnlyTick: true, giftAddressTitle: '3 · Her address & delivery' } );
+	assert.deepEqual( attrsOf( p, GIFT ), { stepTitle: '2 · Who’s it for?', optionMeLabel: 'for me', optionMeText: 'Send to my address', optionGiftLabel: 'it’s a gift ♥', optionGiftText: 'Send to someone else', recipientLabel: 'Her name', recipientLimit: 40, messageLabel: 'Your note', messagePlaceholder: 'Congratulations, mama!', messageLimit: 200, characterCountText: '', giftOnlyLine: 'We’ll leave the prices off the packing slip', giftOnlyTick: true, giftAddressTitle: '3 · Her address & delivery' } );
 	const fields = order( p, WC.fields );
 	assert.equal( fields[ fields.indexOf( WC.contact ) + 1 ], GIFT, 'the gift step follows the details step, as drawn' );
 	assert.deepEqual( fields.slice( -3 ), [ NOTE, WC.actions, WC.terms ], 'the allergen note above the button, the terms line below it' );
