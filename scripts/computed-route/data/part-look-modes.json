@@ -637,11 +637,23 @@
 					"from": {
 						"spaceAbove": {
 							"part": "thumbs",
-							"under": "main-photo-frame"
+							"under": "main-photo-frame",
+							"toContent": true
 						}
 					},
 					"whenFound": "thumbs",
 					"note": "the space the draft leaves between the photo and its thumbnails, whichever of the two or their column makes it"
+				},
+				{
+					"setting": "thumbStripEndSpace",
+					"from": {
+						"ownPadding": {
+							"part": "thumbs",
+							"side": "bottom"
+						}
+					},
+					"whenFound": "thumbs",
+					"note": "the room the draft's thumbnail strip holds under its thumbnails, which the block's strip has none of"
 				},
 				{
 					"setting": "thumbsPerRow",

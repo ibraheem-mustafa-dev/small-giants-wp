@@ -10,6 +10,9 @@
 //   from.hoverStill   { part }: every copy's draft hover moves it and changes nothing else about it: the rule's `value`
 //   from.spaceAbove   { part, under }: the space between the foot of `under` and the top of the part beneath it, as a px length; one
 //                     length (to a pixel of rounding) for every width that draws both, else a gap
+//                     With `toContent`, to the top of what the part holds: its own top border and padding count as space.
+//   from.ownPadding   { part, side }: the padding the part holds on that side, as a px length, the same on every copy and width that
+//                     draws it; none writes nothing
 //   from.stickyBelow  { part }: how far below the draft's pinned header the part's own sticky `top` leaves it, as a px length (the part's
 //                     `sticky:below` read, lib/fill-part-look-page.mjs::stickyBelowHeader), at the widest width that draws it pinned; a
 //                     part that is not pinned there writes nothing
@@ -90,12 +93,24 @@ const READERS = {
 		}
 		return agreed( lengths ) ? { value: lengths[ 0 ], evidence: `the draft's ${ part } stands ${ lengths[ 0 ] } from the nearer ${ 'x' === axis ? 'side' : 'top or bottom' } edge of its ${ within }` } : split( part, lengths );
 	},
-	spaceAbove( { part, under }, { reads } ) {
-		const spaces = WIDTHS.map( ( w ) => [ copies( reads, part, w )[ 0 ], copies( reads, under, w )[ 0 ] ] ).filter( ( [ a, b ] ) => a && b ).map( ( [ a, b ] ) => Math.round( a.box.y - b.box.y - b.box.h ) );
+	spaceAbove( { part, under, toContent }, { reads } ) {
+		// With `toContent`, to where the part's own contents start: its top border and padding are part of the space.
+		const inner = ( i ) => ( toContent ? ( parseFloat( i.styles?.[ 'padding-top' ] ) || 0 ) + ( parseFloat( i.styles?.[ 'border-top-width' ] ) || 0 ) : 0 );
+		const spaces = WIDTHS.map( ( w ) => [ copies( reads, part, w )[ 0 ], copies( reads, under, w )[ 0 ] ] ).filter( ( [ a, b ] ) => a && b ).map( ( [ a, b ] ) => Math.round( a.box.y + inner( a ) - b.box.y - b.box.h ) );
 		if ( ! spaces.length || spaces.some( ( n ) => n < 0 ) ) {
 			return { code: 'notPlaced' };
 		}
 		return spaces.every( ( n ) => Math.abs( n - spaces[ 0 ] ) <= 1 ) ? { value: px( Math.max( ...spaces ) ), evidence: `the draft's ${ part } starts ${ Math.max( ...spaces ) }px under its ${ under }` } : split( part, spaces );
+	},
+	ownPadding( { part, side }, { reads } ) {
+		const lengths = WIDTHS.flatMap( ( w ) => copies( reads, part, w ) ).map( ( i ) => String( i.styles?.[ `padding-${ side }` ] ?? '' ).trim() );
+		if ( ! lengths.length || lengths.some( ( v ) => ! PX.test( v ) ) ) {
+			return { code: 'notDrawn' };
+		}
+		if ( ! agreed( lengths ) ) {
+			return split( part, lengths );
+		}
+		return parseFloat( lengths[ 0 ] ) > 0 ? { value: px( parseFloat( lengths[ 0 ] ) ), evidence: `the draft's ${ part } holds ${ lengths[ 0 ] } of ${ side } padding` } : { code: 'none' };
 	},
 	shift( { part, axis, hover }, { reads, shifts } ) {
 		const moves = widest( reads, part ).map( ( i ) => ( hover ? shifts?.get( `${ i.host }|${ i.tpl }` ) ?? null : movedBy( i.styles ) ) );

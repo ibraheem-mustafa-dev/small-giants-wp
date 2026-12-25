@@ -50,6 +50,16 @@ test( 'spaceAbove: from the foot of the part above to the top of this one, whate
 	assert.equal( read( { spaceAbove: { part: 's', under: 'f' } }, { f: at( photo( 600 ) ), s: at( strip( 100 ) ) } ).code, 'notPlaced', 'a strip beside the photo has no space above' );
 } );
 
+test( 'spaceAbove toContent counts the part\'s own top padding; ownPadding reads the room a part holds on one side', () => {
+	const photo = [ el( {}, { y: 100, w: 300, h: 300 } ) ];
+	const strip = [ el( { 'padding-top': '4px', 'padding-bottom': '6px', 'border-top-width': '0px' }, { y: 414, w: 300, h: 98 } ) ];
+	assert.equal( read( { spaceAbove: { part: 's', under: 'f', toContent: true } }, { f: at( photo ), s: at( strip ) } ).value, '18px' );
+	assert.equal( read( { spaceAbove: { part: 's', under: 'f' } }, { f: at( photo ), s: at( strip ) } ).value, '14px' );
+	assert.equal( read( { ownPadding: { part: 's', side: 'bottom' } }, { s: at( strip ) } ).value, '6px' );
+	assert.equal( read( { ownPadding: { part: 's', side: 'bottom' } }, { s: at( [ el( { 'padding-bottom': '0px' } ) ] ) } ).code, 'none' );
+	assert.ok( read( { ownPadding: { part: 's', side: 'bottom' } }, { s: at( strip, [ el( { 'padding-bottom': '2px' } ) ] ) } ).gap );
+} );
+
 test( 'shift: a move at rest from transform and translate together; an unmoved part is not written', () => {
 	const x = { shift: { part: 'p', axis: 'x' } };
 	const y = { shift: { part: 'p', axis: 'y' } };
@@ -142,7 +152,7 @@ test( 'a Pick a set: the chosen lift, the pack columns, the pill layout, the sti
 	assert.equal( out.pickTilePriceLine, true );
 	assert.deepEqual( [ out.galleryStickerText, out.galleryStickerShape, out.galleryStickerRotation ], [ 'baked with love', 'tag', -4 ] );
 	assert.deepEqual( [ out.galleryStickerOffsetX, out.galleryStickerOffsetY, out.galleryTagOffsetX, out.galleryTagOffsetY ], [ '14px', '14px', '14px', '14px' ] );
-	assert.equal( out.thumbStripOffset, '14px' );
+	assert.deepEqual( [ out.thumbStripOffset, out.thumbStripEndSpace ], [ '18px', '6px' ], 'measured to the thumbnails themselves, with the room the strip holds under them' );
 	assert.equal( out.thumbsPerRow, undefined, 'a scrolling row of thumbnails is no grid' );
 } );
 
