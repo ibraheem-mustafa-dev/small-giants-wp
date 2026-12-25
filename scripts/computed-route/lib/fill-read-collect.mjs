@@ -11,6 +11,7 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 	// eslint-disable-next-line no-new-func
 	const resolve = new Function( `return (${ resolveSrc });` )();
 	let decorated = null;
+	let lineReaders = null;
 	const ctx = document.createElement( 'canvas' ).getContext( '2d' );
 	const srgb = ( v ) => {
 		if ( ! /^(oklab|oklch|lab|lch|color)\(/.test( v ) ) {
@@ -777,6 +778,13 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 				snap.styles[ 'text-decoration-thickness' ] = dc ? dc.textDecorationThickness : 'none';
 				snap.styles[ 'text-underline-offset' ] = dc ? dc.textUnderlineOffset : 'none';
 			}
+		}
+		// An element read whole, undecorated itself, whose words' line is a link's inside it: the read says so, and the block's link
+		// underline setting takes it where it has one (lib/fill-underline-sweep.mjs::linkLineResult).
+		if ( ! ( j.own || direct ) && /underline/.test( snap.styles[ 'text-decoration-line' ] ?? '' ) ) {
+			lineReaders ??= new Function( `${ paintSrc }; return { decoratedElement, textCarrier };` )();
+			const link = lineReaders.textCarrier( el, others.map( resolve ).filter( Boolean ) )?.closest( 'a' );
+			link && link !== el && el.contains( link ) && ! lineReaders.decoratedElement( el ) && ( snap.linksDecoration = true );
 		}
 		// A box with a preferred aspect ratio starts in a grid or flex row whose alignment is left at `normal` (CSS Grid 6.2): its
 		// computed `align-self` still says auto, and the clone's parent may stretch it, which the ratio loses to. Where the draft's box

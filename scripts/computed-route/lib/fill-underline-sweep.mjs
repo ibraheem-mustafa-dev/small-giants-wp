@@ -3,7 +3,8 @@
 // ::before or ::after line whose width or horizontal scale grows, with a transition on the property that grows. sgs/button and
 // every block with a link underline setting hold it as `linkUnderline: sweep` (includes/helpers-link-underline.php::
 // sgs_link_underline_css). The plain underline (`always`, `hover`) is read from text-decoration-line and the keyword underline
-// of a wrapper from `textDecoration`; those go through the resolver's enum readings (lib/resolve-enum.mjs).
+// of a wrapper from `textDecoration`; those go through the resolver's enum readings (lib/resolve-enum.mjs); a block whose draft underlines its links and not itself takes
+// `linkUnderline: always` here (linkLineResult).
 import { LOOSE } from './resolve.mjs';
 import { candidates } from './db.mjs';
 import { enumValues } from './resolve-enum.mjs';
@@ -79,4 +80,19 @@ export function sweepResult( { db, cal, block, slot, snaps, reads, id } ) {
 	const look = sweepLook( snaps, stateDrafts( reads, id ) );
 	const setting = look ? sweepSetting( { db, cal, block, slot } ) : null;
 	return setting ? { status: 'written', writes: [ { attr: setting.attr, value: 'sweep', merge: 'replace' } ], included: Object.fromEntries( look.widths.map( ( w ) => [ w, 'sweep' ] ) ), how: 'underline-sweep', slot: setting.slot, kinds: look.kinds } : null;
+}
+
+// The setting that underlines a block's links: its `linkUnderline`, where its list holds `always`. Returns { attr, slot } or null.
+export function linkLineSetting( { db, cal, block } ) {
+	const row = candidates( db, block, 'text-decoration-line', null ).find( ( r ) => 'linkUnderline' === r.attr_name && enumValues( r, undefined ).includes( 'always' ) );
+	const s = row ? cal?.settings?.[ row.attr_name ] : null;
+	return s && ! s.state ? { attr: row.attr_name, slot: s.slot } : null;
+}
+
+// The resolver-shaped result for a block read whole whose draft underlines its links and not itself (`linksDecoration` on the
+// read at every width, lib/fill-read-collect.mjs), or null: `linkUnderline: always` where the block holds one.
+export function linkLineResult( { db, cal, block, slot, snaps } ) {
+	const widths = Object.keys( snaps ).map( Number ).filter( ( w ) => READ_WIDTHS.includes( w ) );
+	const setting = '' === slot && widths.length && widths.every( ( w ) => snaps[ w ].linksDecoration ) ? linkLineSetting( { db, cal, block } ) : null;
+	return setting ? { status: 'written', writes: [ { attr: setting.attr, value: 'always', merge: 'replace' } ], included: Object.fromEntries( widths.map( ( w ) => [ w, 'always' ] ) ), how: 'link-underline', slot: setting.slot } : null;
 }

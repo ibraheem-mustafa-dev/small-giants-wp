@@ -28,7 +28,7 @@ import { inheritsHome, wordsAllOwn, wordsReach } from './fill-text-home.mjs';
 import { lineHeld } from './fill-item-lines.mjs';
 import { normalKeywords, inlineBoxLineHeight } from './fill-normal-keywords.mjs';
 import { gutterBaseline, sectionPadBaseline } from './fill-gutter.mjs';
-import { sweepResult } from './fill-underline-sweep.mjs';
+import { linkLineResult, sweepResult } from './fill-underline-sweep.mjs';
 import { BOX_LOOK, parentDrawsBox, ancestorPartHolds, rootTwinProps, rootDefersTo } from './fill-shared-element.mjs';
 import { restoresDefault } from './fill-font-relative.mjs';
 import { joinAxes } from './fill-gap-axes.mjs';
@@ -315,6 +315,13 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 		apply( st, rec, ref, target, 'text-decoration-line', { ...sweep, readSlot: slot, answers: Object.keys( sweep.included ).map( Number ) }, sweep.slot );
 		kept.forEach( ( w ) => recordOwner( st, rec, target, 'text-decoration-line', w.attr, target.slot === sweep.slot ) );
 	}
+	// A block whose draft underlines its links and not itself: the line is the link underline setting's, never the block's own.
+	const linked = sweep || layer || 'inherited' === pass ? null : linkLineResult( { db: st.db, cal, block: rec.name, slot, snaps } );
+	const links = linked && ownerKeeps( st, rec, ref, target, 'text-decoration-line', linked.writes[ 0 ], linked.slot ) ? linked : null;
+	if ( links ) {
+		apply( st, rec, ref, target, 'text-decoration-line', { ...links, readSlot: slot, answers: Object.keys( links.included ).map( Number ) }, links.slot );
+		recordOwner( st, rec, target, 'text-decoration-line', links.writes[ 0 ].attr, target.slot === links.slot );
+	}
 	// The line a sweep grows on a painted ::before or ::after is the setting's own: its looks are settled, not written by another setting.
 	const swept = layer ? st.sweeps?.get( target.id ) : null;
 	if ( swept?.kinds?.includes( 'layer' ) ) {
@@ -326,6 +333,10 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 	}
 	for ( const prop of merged ? [ ...ids.filter( ( p ) => ! RADIUS_CORNERS.includes( p ) ), 'border-radius' ] : ids ) {
 		if ( ! inPass( prop ) || boxed.has( prop ) ) {
+			continue;
+		}
+		if ( links && 'text-decoration-line' === prop ) {
+			settled( st, rec, ref, { slot, property: prop, value: valueText( allDrafts[ prop ] || {} ), widths: Object.keys( allDrafts[ prop ] || {} ).map( Number ), reason: 'held-by-setting', detail: `the draft underlines the links and not the block: ${ links.writes[ 0 ].attr } holds the line` } );
 			continue;
 		}
 		if ( sweep && ( 'text-decoration-line' === prop || 'background-image' === prop ) ) {
