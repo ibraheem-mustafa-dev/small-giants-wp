@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { formInsetWrites, foldFormInset, sideAt } from '../lib/fill-form-inset.mjs';
+import { formInsetWrites, foldFormInset, formGridWrites, foldFormGrid, sideAt } from '../lib/fill-form-inset.mjs';
 import { formStepNodes } from '../lib/skeleton-form-steps.mjs';
 
 const P = ( desktop, mobile ) => ( { desktop, ...( mobile ? { mobile } : {} ) } );
@@ -154,4 +154,30 @@ test( 'MUST FAIL: a header band holding only the form\'s own chrome is named on 
 	formInsetWrites( { nodes, flat, refOf: ( n ) => n.ref, has: () => true } );
 	assert.deepEqual( flat[ 0 ].attributes.padding.desktop, { top: '40px', right: '40px', bottom: '40px', left: '40px' } );
 	assert.deepEqual( step.attributes.padding.desktop, { top: '28px', right: '0px', bottom: '0px', left: '0px' } );
+} );
+
+test( 'MUST FAIL: a flattened field grid is named on the form, and its gap is the form\'s, the lead text and the buttons row giving the row gap back', () => {
+	const item = ( n ) => ( { name: 'sgs/container', attributes: {}, draftRef: { tpl: `item${ n }` }, innerBlocks: [] } );
+	const a = { ...field2( 'Name' ), draftRef: { tpl: 'i1' } };
+	const b = { ...field2( 'City' ), draftRef: { tpl: 'i2' } };
+	const form = { name: 'sgs/form', attributes: {}, draftRef: { tpl: 'f' }, innerBlocks: [ a, b ] };
+	formStepNodes( [ form ], { factRecord: null, surfaceKind: 'form', fieldGrid: ( fields ) => ( 2 === fields.length ? 'g' : null ) } );
+	assert.deepEqual( form.draftFieldGrid, { tpl: 'g' } );
+	const standing = { name: 'sgs/form', attributes: {}, draftRef: { tpl: 'f' }, innerBlocks: [ { ...item( 1 ), draftRef: { tpl: 'g' }, innerBlocks: [ a, b ] } ] };
+	formStepNodes( [ standing ], { factRecord: null, surfaceKind: 'form', fieldGrid: () => 'g' } );
+	assert.equal( standing.draftFieldGrid, undefined, 'NEGATIVE: a grid the proposal keeps is filled as itself' );
+
+	const heading = { name: 'sgs/heading', attributes: { margin: { desktop: { bottom: '0px' } } }, ref: 'h' };
+	const lead = { name: 'sgs/text', attributes: { margin: { desktop: { top: '8px' } } }, ref: 'p' };
+	const one = { name: 'sgs/form-field-text', attributes: {}, ref: 'one' };
+	const flat = [ { name: 'sgs/form', attributes: { actionsTopMargin: { desktop: '34px' }, gap: { desktop: '0px' } }, ref: 'form' }, heading, lead, one ];
+	const nodes = flat.map( ( n, i ) => ( { index: i, name: n.name, node: n, parent: 0 === i ? null : 0, targets: [] } ) );
+	nodes[ 0 ].targets = [ { id: '0:>form-grid', slot: '>form-grid' } ];
+	foldFormGrid( { widths: { 1440: { '0:>form-grid': { styles: { 'row-gap': '20px', 'column-gap': '18px' } } } } }, nodes );
+	formGridWrites( { nodes, flat, refOf: ( n ) => n.ref, has: () => true } );
+	assert.deepEqual( flat[ 0 ].attributes.gap, { desktop: '20px 18px' } );
+	assert.deepEqual( flat[ 0 ].attributes.actionsTopMargin, { desktop: '14px' } );
+	assert.equal( lead.attributes.margin.desktop.top, '-12px' );
+	assert.deepEqual( heading.attributes.margin, { desktop: { bottom: '0px' } }, 'NEGATIVE: the first child follows nothing' );
+	assert.equal( one.attributes.margin, undefined, 'NEGATIVE: a field is spaced by the gap' );
 } );

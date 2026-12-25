@@ -12,7 +12,7 @@
 // step's heading), and the body keeps only what the form did not take. A child whose side padding is less than the form's
 // (one drawn edge to edge) would move inward, so nothing moves and a note says why; so does a value that is not in px.
 import { setAttr } from './tree.mjs';
-import { FORM_INSET_SLOT, FORM_HEADER_SLOT } from './fill-skeleton.mjs';
+import { FORM_INSET_SLOT, FORM_HEADER_SLOT, FORM_GRID_SLOT } from './fill-skeleton.mjs';
 
 const TIERS = [ 'desktop', 'tablet', 'mobile' ];
 const DISSOLVED = Symbol( 'the dissolved body wrapper' );
@@ -156,6 +156,101 @@ export function formInsetWrites( { nodes, flat, refOf, has } ) {
 		const top = tierObject( Object.fromEntries( Object.entries( stepTop ).map( ( [ t, v ] ) => [ t, { top: v, right: 0, bottom: 0, left: 0 } ] ) ) );
 		Object.values( stepTop ).some( Boolean ) && has( 'sgs/form-step', 'padding' ) && steps.forEach( ( r ) => write( r, top, 'form-inset' ) );
 		out.notes.push( `${ ref } sgs/form: the card's inset its body wrapper gave the steps is the form's padding (lib/fill-form-inset.mjs)` );
+	}
+	return out;
+}
+
+// The row and column gap of a form's flattened field grid (`draftFieldGrid`, read as FORM_GRID_SLOT): taken off the reads into
+// `rec.formGrid` ({ tier: { row, column } }, px numbers).
+export function foldFormGrid( reads, nodes ) {
+	const lines = [];
+	for ( const rec of nodes ) {
+		const id = `${ rec.index }:${ FORM_GRID_SLOT }`;
+		if ( ! rec.targets.some( ( t ) => FORM_GRID_SLOT === t.slot ) ) {
+			continue;
+		}
+		const grid = {};
+		for ( const w of Object.keys( reads?.widths || {} ) ) {
+			const s = reads.widths[ w ]?.[ id ];
+			if ( TIER_OF[ w ] && s && ! s.missing && s.styles ) {
+				grid[ TIER_OF[ w ] ] = { row: parseFloat( s.styles[ 'row-gap' ] ) || 0, column: parseFloat( s.styles[ 'column-gap' ] ) || 0 };
+			}
+			reads.widths[ w ] && delete reads.widths[ w ][ id ];
+			reads.declared?.[ w ] && delete reads.declared[ w ][ id ];
+		}
+		reads.sweep && delete reads.sweep[ id ];
+		rec.targets = rec.targets.filter( ( t ) => FORM_GRID_SLOT !== t.slot );
+		if ( grid.desktop && Object.values( grid ).some( ( g ) => g.row || g.column ) ) {
+			rec.formGrid = grid;
+			lines.push( `node ${ rec.index }: the form's field grid is gapped ${ Object.entries( grid ).map( ( [ t, g ] ) => `${ t } ${ g.row } ${ g.column }` ).join( ', ' ) }` );
+		}
+	}
+	return lines;
+}
+
+// Writes a flattened field grid's gap into the form's `gap`. The form's row gap also separates the content above the first field and the
+// actions row, which the draft spaces outside its grid, so each of those gives the row gap back from its own top margin.
+export function formGridWrites( { nodes, flat, refOf, has } ) {
+	const out = { writes: [], notes: [] };
+	for ( const form of nodes.filter( ( r ) => 'sgs/form' === r.name && r.formGrid ) ) {
+		if ( ! has( 'sgs/form', 'gap' ) ) {
+			continue;
+		}
+		const grid = form.formGrid;
+		const tiers = TIERS.filter( ( t ) => grid[ t ] );
+		const write = ( rec, attr, value ) => {
+			const node = flat[ rec.index ];
+			if ( JSON.stringify( value ) === JSON.stringify( node.attributes?.[ attr ] ) ) {
+				return;
+			}
+			const { before, after } = setAttr( node, { attr, value, merge: 'replace' } );
+			out.writes.push( { node: refOf( node ), index: rec.index, block: rec.name, slot: '', prop: attr, attr, before, after, widths: [], how: 'form-field-grid' } );
+		};
+		const value = {};
+		let above = null;
+		for ( const t of tiers ) {
+			const v = grid[ t ].row === grid[ t ].column ? `${ grid[ t ].row }px` : `${ grid[ t ].row }px ${ grid[ t ].column }px`;
+			v !== above && ( value[ t ] = v );
+			above = v;
+		}
+		write( form, 'gap', value );
+		const kids = nodes.filter( ( r ) => r.parent === form.index );
+		const steps = kids.filter( ( r ) => 'sgs/form-step' === r.name );
+		const lists = steps.length ? steps.map( ( s ) => nodes.filter( ( r ) => r.parent === s.index ) ) : [ kids ];
+		for ( const list of lists ) {
+			const first = list.findIndex( ( r ) => /^sgs\/form-field/.test( r.name ) );
+			for ( const rec of list.slice( 1, Math.max( 1, first ) ) ) {
+				if ( ! has( rec.name, 'margin' ) ) {
+					continue;
+				}
+				const margin = flat[ rec.index ].attributes?.margin || {};
+				const next = { ...margin };
+				let held = null;
+				for ( const t of TIERS.filter( ( x ) => grid[ x ] || margin[ x ] ) ) {
+					const row = [ ...TIERS.slice( 0, TIERS.indexOf( t ) + 1 ) ].reverse().map( ( x ) => grid[ x ]?.row ).find( ( v ) => undefined !== v ) ?? 0;
+					const top = `${ sideAt( margin, t, 'top' ) - row }px`;
+					( top !== held || margin[ t ]?.top ) && ( next[ t ] = { ...margin[ t ], top } );
+					held = top;
+				}
+				write( rec, 'margin', next );
+			}
+		}
+		const actions = flat[ form.index ].attributes?.actionsTopMargin;
+		if ( actions && has( 'sgs/form', 'actionsTopMargin' ) ) {
+			const next = {};
+			let held = null;
+			for ( const t of TIERS.filter( ( x ) => grid[ x ] || actions[ x ] ) ) {
+				const at = ( pick ) => [ ...TIERS.slice( 0, TIERS.indexOf( t ) + 1 ) ].reverse().map( pick ).find( ( v ) => undefined !== v );
+				const space = parseFloat( at( ( x ) => actions[ x ] ) ) || 0;
+				const row = at( ( x ) => grid[ x ]?.row ) ?? 0;
+				space < row && out.notes.push( `${ refOf( flat[ form.index ] ) } sgs/form: the actions row sits ${ row - space }px lower than the draft at ${ t }: the field grid's row gap is more than the space above the buttons` );
+				const top = `${ Math.max( 0, space - row ) }px`;
+				top !== held && ( next[ t ] = top );
+				held = top;
+			}
+			write( form, 'actionsTopMargin', next );
+		}
+		out.notes.push( `${ refOf( flat[ form.index ] ) } sgs/form: the draft's field grid was flattened, so its gap is the form's gap (lib/fill-form-inset.mjs)` );
 	}
 	return out;
 }

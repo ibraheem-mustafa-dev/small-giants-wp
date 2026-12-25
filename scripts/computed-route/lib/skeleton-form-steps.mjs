@@ -209,6 +209,15 @@ function nextWords( parts, slotOf ) {
 	return slot ? { nextSlot: slot } : {};
 }
 
+// The draft's field grid, when the proposal flattened it: the form names its element (`draftFieldGrid`) so Fill reads the row and column
+// gap the draft spaces its fields by (lib/fill-form-inset.mjs::formGridWrites). `fieldGrid( fields )` gives the element's key.
+function markFieldGrid( form, fieldGrid ) {
+	const fields = form.innerBlocks.flatMap( ( n ) => ( 'sgs/form-step' === n.name ? n.innerBlocks : [ n ] ) ).filter( isField );
+	const key = fieldGrid( fields );
+	const stands = ( n ) => n.draftRef?.tpl === key || ( n.innerBlocks || [] ).some( stands );
+	key && form.draftRef && ! stands( form ) && ( form.draftFieldGrid = { tpl: key } );
+}
+
 // A form with no steps of its own (a draft form that is one page): the form block draws its Submit button, so the draft's submit
 // button, the note beside it and the row holding only those are absorbed from every `sgs/form` in the skeleton (a linked form
 // reference, `formIsLinked`, holds nothing of its own, and a form inside another form is read by the one it sits in). The skeleton
@@ -216,7 +225,10 @@ function nextWords( parts, slotOf ) {
 function singleStepForms( skeleton, ctx ) {
 	const visit = ( list ) => list.forEach( ( n ) => {
 		if ( 'sgs/form' === n.name ) {
-			! n.attributes?.formIsLinked && absorbChrome( n, [], ctx );
+			if ( ! n.attributes?.formIsLinked ) {
+				absorbChrome( n, [], ctx );
+				markFieldGrid( n, ctx.fieldGrid );
+			}
 			return;
 		}
 		visit( n.innerBlocks || [] );
@@ -233,10 +245,10 @@ function singleStepForms( skeleton, ctx ) {
 // reason, role ): told of each node the form draws itself (and each node inside it), so its row is settled; note( text ): a
 // schema field the form blocks hold no field for, or a setting a built node cannot hold; slotOf( part ): the calibrated slot of a
 // part of the form block (a framework DB css_element), or null when the calibration has none (the default is the part's own name).
-export function formStepNodes( skeleton, { factRecord, surfaceKind, component = null, rules = {}, has = () => true, draftOf = () => null, absorb = () => {}, note = () => {}, slotOf = ( part ) => part } ) {
+export function formStepNodes( skeleton, { factRecord, surfaceKind, component = null, rules = {}, has = () => true, draftOf = () => null, fieldGrid = () => null, absorb = () => {}, note = () => {}, slotOf = ( part ) => part } ) {
 	const schema = 'form' === surfaceKind ? formSchemaOf( factRecord, component ) : null;
 	if ( ! schema || schema.steps.length < 2 ) {
-		return singleStepForms( skeleton, { rules, draftOf, absorb, note, slotOf } );
+		return singleStepForms( skeleton, { rules, draftOf, fieldGrid, absorb, note, slotOf } );
 	}
 	const form = findForm( skeleton );
 	if ( form && hasStepNodes( form ) ) {
@@ -302,6 +314,7 @@ export function formStepNodes( skeleton, { factRecord, surfaceKind, component = 
 	// A body wrapper that held nothing but the steps' content (the Next / Back row was the form's own chrome) stands no more: the form names
 	// its draft element (`draftFormInset`) so Fill reads the padding it gave the steps (lib/fill-form-inset.mjs::foldFormInset).
 	body && ! host.innerBlocks.includes( body ) && ! content( body ) && body.draftRef && ( host.draftFormInset = body.draftRef );
+	markFieldGrid( host, fieldGrid );
 	return form ? skeleton : [ host ];
 }
 
@@ -355,6 +368,25 @@ export function formStepContext( { m, view, nodeOfKey, rowOf, rows, rules = {}, 
 		const look = stepLook( m, e );
 		return { ...( look.number || look.track ? { stepLook: look } : {} ), chips: m.blockKids( e ).filter( ( k ) => 'button' === view.realTag( k ) ).map( ( k ) => m.words( k ) ), holes: t?.holes || [], inLoop: !! t?.membership?.scFor?.length, handlers, ...( stateText ? { stateText } : {} ), ...( dot ? { dot } : {} ), ...( submit ? { submit: true } : {} ), ...( renderedSubmit ? { renderedSubmit: true } : {} ), ...( loops.length ? { loops } : {} ), ...( sending ? { sending } : {} ), ...( place ? { place } : {} ) };
 	};
+	// The grid or flex element laying the fields out: the nearest one above each field that holds another field in another child; the one
+	// most fields sit in.
+	const above = ( e ) => {
+		const out = [];
+		for ( let c = e; m.byKey[ c.parentKey ]; c = m.byKey[ c.parentKey ] ) {
+			out.push( [ m.byKey[ c.parentKey ], c ] );
+		}
+		return out;
+	};
+	const fieldGrid = ( nodes ) => {
+		const els = nodes.map( ( n ) => m.byKey[ keyOf.get( n ) ] ).filter( Boolean );
+		const chains = new Map( els.map( ( e ) => [ e, above( e ) ] ) );
+		const votes = new Map();
+		els.forEach( ( e ) => {
+			const hit = chains.get( e ).find( ( [ a, via ] ) => [ 'grid', 'flex' ].includes( a.display ) && els.some( ( o ) => o !== e && chains.get( o ).some( ( [ b, child ] ) => b === a && child !== via ) ) );
+			hit && votes.set( hit[ 0 ].key, ( votes.get( hit[ 0 ].key ) || 0 ) + 1 );
+		} );
+		return [ ...votes ].sort( ( a, b ) => b[ 1 ] - a[ 1 ] )[ 0 ]?.[ 0 ] ?? null;
+	};
 	const R = rules.formSteps || {};
 	const settle = ( row, reason ) => Object.assign( row, { action: 'absorbed', block: null, into: m.root.key, rule: 'formSteps', reason: `drawn by sgs/form: ${ reason }` } );
 	const absorb = ( n, reason, role ) => {
@@ -379,5 +411,5 @@ export function formStepContext( { m, view, nodeOfKey, rowOf, rows, rules = {}, 
 		const root = rowOf[ m.root.key ];
 		root && ( root.slotNotes = [ ...( root.slotNotes || [] ), text ] );
 	};
-	return { rules, has: attr ? ( b, a ) => !! attr( b, a ) : () => true, draftOf, absorb, note, ...( slotOf ? { slotOf } : {} ) };
+	return { rules, has: attr ? ( b, a ) => !! attr( b, a ) : () => true, draftOf, fieldGrid, absorb, note, ...( slotOf ? { slotOf } : {} ) };
 }

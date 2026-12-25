@@ -52,6 +52,7 @@ export const HOST_MEDIA_SLOT = '>host-media';
 // as a target of its own, its padding folded into the form's inset before anything is resolved (lib/fill-form-inset.mjs::foldFormInset).
 export const FORM_INSET_SLOT = '>form-inset';
 export const FORM_HEADER_SLOT = '>form-header';
+export const FORM_GRID_SLOT = '>form-grid';
 // The slot name of the held stage a pinned timeline unwrapped (`draftStage`): read as a target of its own, its side margins (the full-bleed
 // width the draft's stage holds) folded into the timeline's root read before anything is resolved (lib/fill-pin-stage.mjs::foldPinStage).
 export const PIN_STAGE_SLOT = '>pin-stage';
@@ -210,6 +211,8 @@ export function skeletonNodes( tree ) {
 			node.draftFormInset && rec.targets.push( { id: `${ index }:${ FORM_INSET_SLOT }`, index, slot: FORM_INSET_SLOT, finder: node.draftFormInset, scoped: true, state: null } );
 			// The form's dissolved header band (`draftFormHeader`): read only for the inset it gave the form's own chrome.
 			node.draftFormHeader && rec.targets.push( { id: `${ index }:${ FORM_HEADER_SLOT }`, index, slot: FORM_HEADER_SLOT, finder: node.draftFormHeader, scoped: true, state: null } );
+			// The form's flattened field grid (`draftFieldGrid`): read only for its row and column gap.
+			node.draftFieldGrid && rec.targets.push( { id: `${ index }:${ FORM_GRID_SLOT }`, index, slot: FORM_GRID_SLOT, finder: node.draftFieldGrid, scoped: true, state: null } );
 		}
 		go( node.innerBlocks || [], index );
 	} );
@@ -369,6 +372,10 @@ export function skeletonProblems( tree ) {
 		if ( undefined !== node.draftFormHeader && ( undefined === node.draftRef || finderProblem( node.draftFormHeader ) ) ) {
 			problems.push( `${ label } draftFormHeader must be one finder on a node with a draftRef` );
 		}
+		// `draftFieldGrid`: a form's flattened field grid (lib/fill-form-inset.mjs), one finder.
+		if ( undefined !== node.draftFieldGrid && ( undefined === node.draftRef || finderProblem( node.draftFieldGrid ) ) ) {
+			problems.push( `${ label } draftFieldGrid must be one finder on a node with a draftRef` );
+		}
 		// `draftItemHolder`: the draft element holding the items of a block that keeps them in a setting (lib/part-derive.mjs), one finder.
 		if ( undefined !== node.draftItemHolder && ( undefined === node.draftRef || finderProblem( node.draftItemHolder ) ) ) {
 			problems.push( `${ label } draftItemHolder must be one finder on a node with a draftRef` );
@@ -470,7 +477,7 @@ export function skeletonProblems( tree ) {
 
 // `draftFingerprint` ({ tag, cls, styleHash }) is the skeleton writer's record of the draft element a tpl finder names;
 // Fill moves it into the surface's origin map (originMap) and strips it with the other draft keys.
-const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftSlotGlyphs', 'draftBandWrappers', 'draftSpaceAfter', 'draftHostWrappers', 'draftStage', 'draftFormBody', 'draftFormInset', 'draftAbsorbed', 'draftSharedBox', 'draftFilter', 'draftUnrendered', 'draftOverlay', 'draftLinkRoot', 'draftSlotWrappers', 'draftRootApart', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftItems', 'draftItemTexts', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
+const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftSlotGlyphs', 'draftBandWrappers', 'draftSpaceAfter', 'draftHostWrappers', 'draftStage', 'draftFormBody', 'draftFormInset', 'draftFormHeader', 'draftFieldGrid', 'draftAbsorbed', 'draftSharedBox', 'draftFilter', 'draftUnrendered', 'draftOverlay', 'draftLinkRoot', 'draftSlotWrappers', 'draftRootApart', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftItems', 'draftItemTexts', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
 // The draft element holding a block's items (lib/part-derive.mjs): a draft key too, dropped from the tree Fill writes.
 const ITEM_HOLDER_KEY = 'draftItemHolder';
 
