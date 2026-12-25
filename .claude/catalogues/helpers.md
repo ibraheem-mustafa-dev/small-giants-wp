@@ -93,11 +93,12 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_brand_logo_for_product` | `function sgs_brand_logo_for_product( $product_id )` | Everything a surface needs to print one product's brand: the name, its logo when the brand has one, and the brand archive URL. | no markup |
 | `sgs_brand_logo_img_markup` | `function sgs_brand_logo_img_markup( array $logo, string $class_name )` | One brand logo as an `<img>`, with the BRAND NAME as its text alternative. | tags img |
 
-#### `includes/helpers-business-info-map.php` — 2 function(s)
+#### `includes/helpers-business-info-map.php` — 3 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
 | `sgs_business_info_map_bar_html` | `function sgs_business_info_map_bar_html( array $attributes ): string` | The bar attached under the map (`mapAddressBar`): the Site Info address and a Directions link, or '' when the setting is off or Site Info… | tags a, address, div |
+| `sgs_business_info_map_bar_css` | `function sgs_business_info_map_bar_css( array $attributes, string $root_sel ): string` | Scoped CSS for the address bar's own look: where it sits (`mapBarPlacement` 'over' stands it inside the map's height, at the foot, in one… | no markup |
 | `sgs_business_info_map_url` | `function sgs_business_info_map_url( string $source, string $address, string $business_name ): string` | The iframe src for the map, or '' when there is nothing to search for. | no markup |
 
 #### `includes/helpers-business-info-open-status.php` — 3 function(s)
@@ -219,7 +220,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
 | `sgs_carousel_arrows_in_header` | `function sgs_carousel_arrows_in_header( array $attributes ): bool` | Whether the arrows sit in the header row. | no markup |
-| `sgs_carousel_arrows_header_css` | `function sgs_carousel_arrows_header_css( array $attributes, string $host_sel ): string` | The arrows row's distance above the track (header placement only): one scoped rule on the row, '' for a carousel that keeps its arrows… | no markup |
+| `sgs_carousel_arrows_header_css` | `function sgs_carousel_arrows_header_css( array $attributes, string $host_sel ): string` | The arrows row's scoped rules (header placement only): its distance above the track and, per device, where it sits along the track. '' for… | no markup |
 | `sgs_carousel_arrows_row` | `function sgs_carousel_arrows_row( array $attributes, string $prev_html, string $next_html, string…` | The arrows row, and the two arrows left for beside the track. | tags div |
 
 #### `includes/helpers-carousel-dots.php` — 4 function(s)
@@ -673,7 +674,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 |---|---|---|---|
 | `sgs_link_attributes` | `function sgs_link_attributes( ?array $link ): string` | Resolve an `SgsLinkControl` object attr into a safe HTML attribute string for an `<a>` tag (href + target + rel), ready to interpolate… | aria aria-current |
 
-#### `includes/helpers-list-markers.php` — 5 function(s)
+#### `includes/helpers-list-markers.php` — 6 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
@@ -682,6 +683,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_list_marker_element_tag` | `function sgs_list_marker_element_tag( $marker_type )` | The list ROOT tag for a given marker type. `numbered` renders a real `<ol>` so order is conveyed to assistive tech and crawlers; every… | no markup |
 | `sgs_list_marker_render` | `function sgs_list_marker_render( $marker_type, $icon_html )` | Build the per-item marker markup for one `<li>`. | tags span; aria aria-hidden |
 | `sgs_icon_list_flatten_menu_blocks` | `function sgs_icon_list_flatten_menu_blocks( array $blocks )` | Flatten resolved nav blocks (from SGS_Nav_Menu_Source::blocks_from_ref()) into `{ text, url }` pairs shaped like an `sgs/icon-list` typed… | no markup |
+| `sgs_list_marker_number_suffix` | `function sgs_list_marker_number_suffix( $raw )` | The mark printed after a drawn list number, such as "." or ")": up to four characters, safe inside a CSS string. | no markup |
 
 #### `includes/helpers-logo-media.php` — 6 function(s)
 
@@ -1292,7 +1294,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_value_ladder` | `function sgs_value_ladder( array $combos, ?int $base_pence, string $framing_mode, bool $decoy_enabled, string…` | Build a sorted, deduplicated comparative value ladder for a product's combos (Spec 27 Part 2 P1). | calls wc_price |
 | `sgs_value_ladder_markup` | `function sgs_value_ladder_markup( string $wrapper_class, array $rows, int $default_pack, bool $decoy_enabled…` | Markup for the comparative value ladder: one <ul> of pack rows (Spec 27 Part 2 P1). | tags li, span, ul; aria aria-current, aria-label |
 
-**125 files, 652 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
+**125 files, 654 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
 
 ### JS shared editor components — `src/components/*.js`
 
@@ -1305,7 +1307,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `BorderSidesSwitch.js` | `BorderSidesSwitch (default)` | BorderSidesSwitch: the linked/unlinked sides toggle for a border's style and colour, drawn as the width's own |
 | `BorderStyleControl.js` | `BorderStyleControl (default)`, `ICON_BORDER_STYLES`, `ALL_BORDER_STYLES` | BorderStyleControl — thin SGS wrapper matching WP core's native `BorderControlStylePicker` exactly (Bean-directed, 2026-08-19). |
 | `BuiltinButtonPanel.js` | `BuiltinButtonPanel (default)`, `builtinButtonAttrName`, `builtinButtonAttrKeys`… | The built-in button kit's editor panel mount. |
-| `CarouselArrowPlacement.js` | `CarouselArrowPlacementItems (default)` | Where a carousel's previous and next arrows sit: the two inspector items for `arrowPlacement` and `arrowHeaderGap`. |
+| `CarouselArrowPlacement.js` | `CarouselArrowPlacementItems (default)` | Where a carousel's previous and next arrows sit: the inspector items for `arrowPlacement`, `arrowHeaderGap`, `arrowHeaderSpacing`… |
 | `CarouselControls.js` | `CarouselControls (default)`, `carouselControlsAttrKeys`, `carouselControlsColourRows` | The carousel controls mount: one component for a slider block's arrows (and its pause button) and its dots. |
 | `CarouselDotsPanel.js` | `CarouselDotsPanel (default)`, `carouselDotsAttrName`, `carouselDotsAttrKeys`… | The carousel dots kit's editor panel mount. |
 | `CloseIconControls.js` | `CloseIconControls (default)`, `CloseIconSizeControl`, `CloseIconStrokeControl`… | CloseIconControls: the inspector controls for the shared close-button set (includes/helpers-close-icon.php). |

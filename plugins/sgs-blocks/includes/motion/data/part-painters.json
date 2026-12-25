@@ -491,6 +491,12 @@
 							"color"
 						],
 						"always": false
+					},
+					"iconShapeBorderColourHover": {
+						"properties": [
+							"border-color"
+						],
+						"always": false
 					}
 				},
 				"entries": []

@@ -693,6 +693,18 @@
 			"entries": []
 		}
 	},
+	"sgs/filter-search": {
+		"input": {
+			"selector": ".sgs-filter-search__input",
+			"attrs": {
+				"inputBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		}
+	},
 	"sgs/form": {
 		"actions": {
 			"selector": ".sgs-form__actions",
@@ -805,6 +817,10 @@
 			"attrs": {
 				"fileLabelBorderColourHover": {
 					"property": "border-color",
+					"always": false
+				},
+				"fileLabelBackgroundColourHover": {
+					"property": "background-color",
 					"always": false
 				}
 			},
@@ -1171,6 +1187,16 @@
 		}
 	},
 	"sgs/product-card": {
+		"image": {
+			"selector": ".sgs-product-card__image",
+			"attrs": {
+				"imageBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
 		"tag": {
 			"selector": ".sgs-product-card__tag",
 			"attrs": {

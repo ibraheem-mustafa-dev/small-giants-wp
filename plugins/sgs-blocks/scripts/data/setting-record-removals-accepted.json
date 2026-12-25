@@ -109,6 +109,15 @@
       ],
       "state": null,
       "why": "R258 (Bean 2026-12-16): the gradient pair was left on the picture (sgs-media-box), which has no width to ring, so it painted a ring width on nothing; product-card-media.php::sgs_pcm_chrome_bases now hands it to the frame (sgs-buybox__main-photo-frame) and the thumbnail button (product-card__thumb), where the record places its ::before ring, mask and gradient fill (BuyboxBorderHoverGradientTest)."
+    },
+    {
+      "setting": "showStockStatus",
+      "part": "buybox__price",
+      "props": [
+        "display"
+      ],
+      "state": null,
+      "why": "The entry came from the pick panel's price line, which the changed render drew when stock was off (never proved: part-not-rendered). The stock switch prints nothing on the price; the record holds it on buybox__stock."
     }
   ],
   "sgs/timeline": [
@@ -5199,6 +5208,48 @@
       ],
       "state": "open",
       "why": "Bean 2026-12-24 (Spec 36): an open row's look is painted on the row's box (`sgs-nav-drawer-menu__box`), which holds the link, so the words and the arrow take one colour; the new record places the setting there."
+    }
+  ],
+  "sgs/form-field-tiles": [
+    {
+      "setting": "tileSelectedOffset",
+      "part": "sgs-form-tile",
+      "props": [
+        "transform"
+      ],
+      "state": "checked",
+      "why": "The chosen tile's offset is printed with the translate property, so a hover move (transform) no longer adds to it; the record holds the same setting, part and state under translate."
+    }
+  ],
+  "sgs/post-grid": [
+    {
+      "setting": "gridTemplateColumns",
+      "part": "ROOT",
+      "props": [
+        "grid-template-columns"
+      ],
+      "state": null,
+      "why": "The column list is printed on the grid element that lays the cards out (.sgs-post-grid__inner), not on the block's root, where it painted nothing; the record holds all three devices there."
+    }
+  ],
+  "sgs/product-card": [
+    {
+      "setting": "imageHeight",
+      "part": "ROOT",
+      "props": [
+        "width"
+      ],
+      "state": null,
+      "why": "The entry named the root for a rule whose subject is the picture (never proved: rule-needs-absent-markup). An entry is now named by the element its selector paints, and the same rule is held under sgs-product-card__image."
+    },
+    {
+      "setting": "imageRatio",
+      "part": "ROOT",
+      "props": [
+        "width"
+      ],
+      "state": null,
+      "why": "The entry named the root for a rule whose subject is the picture (never proved: rule-needs-absent-markup). An entry is now named by the element its selector paints, and the same rule is held under sgs-product-card__image."
     }
   ]
 }
