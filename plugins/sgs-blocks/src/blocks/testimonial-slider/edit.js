@@ -142,6 +142,8 @@ export default function Edit( { attributes, setAttributes } ) {
 		className: [ className, wrapperPreview.className ]
 			.filter( Boolean )
 			.join( ' ' ),
+		// The same mark render.php puts on a slider that stops at its last testimonial.
+		'data-loop': false === loopCarousel ? 'false' : undefined,
 		style: {
 			...wrapperPreview.style,
 			...backgroundPaintPreview(
