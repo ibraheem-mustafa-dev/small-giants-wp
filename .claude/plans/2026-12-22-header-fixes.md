@@ -8,8 +8,8 @@ created: 2026-12-22
 
 ## Where it stands
 
-- **2026-12-25, 06:30.** The header and basket wave is finished, on `main` (`4abcfc112`) and proved on the page: every item of the list matches the draft on Mama's basket, drawer, menus and size guide, the space under the basket included (rebuild `d6`: 104, 80 and 64px at 1440, 768 and 375, as drawn). The header comparisons of Eye Care and Indus show nothing new. Not seen on a page: two gift boxes with different looks together (PHP test only). Nothing is deployed.
-- **2026-12-25, 09:50. The full reclone is done** (label `c2`): Mama's 52 minutes, Eye Care 49, Indus 86 (94, 70 and 93 the day before), on saved draft readings. Every page built; the few Indus and Mama's steps that timed out on the busy local site were run again and passed.
+- **The header and basket wave is finished**, on `main` (`4abcfc112`) and proved on the page (rebuild `d6`): every item of the list matches the draft. Not seen on a page: two gift boxes with different looks together (PHP test only). Nothing is deployed.
+- **2026-12-25, 09:42. The full reclone is done** (label `c2`): Mama's 52 minutes, Eye Care 49, Indus 86 (94, 70 and 93 the day before), on saved draft readings. Every page built; the few Indus and Mama's steps that timed out on the busy local site were run again and passed.
 - **Running:** the hand check of the register's 170 open points on the fresh clones (brief `A:/sgs-tmp/reg24/BRIEF.md`, lists in `lists/`, one report per checker beside them). **Next step:** sort what is left by root cause across the eight groups, have a `verifier` try to break each, then show Bean one list of causes and fixes; the build waits for that yes.
 - **Needed from Bean:** nothing. Mama's phone checkout button stays pinned as the draft has it.
 
