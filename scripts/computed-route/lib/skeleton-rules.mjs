@@ -636,7 +636,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	// one <svg>, sits beside exactly one control in its parent, lies inside that control's box at every width both render, and is
 	// drawn after a Lucide icon (lucide-icons.php, a hand-drawn copy within rules.formControl.fieldIcon.tolerance). The field block
 	// draws it as `leadingIcon`, so the mark itself goes. { control, slug } for the mark, or null; the control's block must declare
-	// `leadingIcon`.
+	// `leadingIcon`. The mark's drawing is read at the icon part's slot (rules.formControl.fieldIcon.slot), so its colour and size follow.
 	const iconMemo = new Map();
 	const fieldIconOf = ( e ) => {
 		const I = R.formControl?.fieldIcon;
@@ -650,7 +650,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			const widths = control ? Object.keys( e.box || {} ).filter( ( w ) => e.box[ w ]?.w > 0 && control.box?.[ w ]?.w > 0 ) : [];
 			const mark = 'svg' === e.tag ? e : m.kids( e ).find( ( k ) => 'svg' === k.tag );
 			const slug = control && widths.length && widths.every( ( w ) => inside( e.box[ w ], control.box[ w ] ) ) && facts.attr?.( controlBlock( control ), 'leadingIcon' ) ? lucideNearest( mark.snippet, I.tolerance ) : null;
-			iconMemo.set( e.key, slug ? { control, slug } : null );
+			iconMemo.set( e.key, slug ? { control, slug, mark: mark.key } : null );
 		}
 		return iconMemo.get( e.key );
 	};
@@ -1006,7 +1006,9 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			if ( block ) {
 				const cap = wrapperCapOf( e, block );
 				const anchor = anchoredOn( e, block );
-				return v( 'formControl', { block, absorb: true, attributes: fieldContent( e, block ), ...( cap ? { decided: cap } : {} ), ...( anchor ? { anchor: anchor.key } : {} ) } );
+				const slot = R.formControl.fieldIcon?.slot;
+				const icon = slot ? m.blockKids( m.byKey[ e.parentKey ] || { key: null } ).map( fieldIconOf ).find( ( f ) => f?.control === e ) : null;
+				return v( 'formControl', { block, absorb: true, attributes: fieldContent( e, block ), ...( cap ? { decided: cap } : {} ), ...( icon ? { partEls: [ [ slot, icon.mark ] ] } : {} ), ...( anchor ? { anchor: anchor.key } : {} ) } );
 			}
 			if ( R.formControl && 'label' === e.tag && m.blockKids( e ).some( ( k ) => controlBlock( k ) || groups.groupAt( k ) ) ) {
 				// The cap the label puts on its lone control is the field's own setting: the label's record names where it goes. The

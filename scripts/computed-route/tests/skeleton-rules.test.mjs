@@ -769,6 +769,8 @@ test( 'formControl fieldIcon: a mark drawn inside a text field box is the field 
 	const field = JSON.stringify( r.skeleton ).match( /"name":"sgs\/form-field-text","attributes":(\{[^}]*\})/ );
 	assert.equal( JSON.parse( field[ 1 ] ).leadingIcon, 'search' );
 	assert.ok( ! r.proposal.rows.some( ( x ) => 'sgs/icon' === x.block ) );
+	// The drawing is read at the field's icon part, so its colour and size follow it.
+	assert.ok( /"\.sgs-form-field__control > \.sgs-form-field__leading-icon":\{/.test( JSON.stringify( r.skeleton ) ) );
 	// The rule's entry off: the mark stays its own icon block and the field holds no icon.
 	const f = facts();
 	f.decisions = structuredClone( f.decisions );
