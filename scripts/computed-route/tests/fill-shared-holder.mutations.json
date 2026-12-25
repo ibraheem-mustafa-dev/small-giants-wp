@@ -7,7 +7,7 @@
 	},
 	{
 		"file": "lib/part-derive.mjs",
-		"find": "const narrow = t.sharedWith && t.only?.length ? new Set( [ ...t.only, ...LAYOUT_CONTEXT ] ) : null;",
+		"find": "const narrow = ( t.sharedWith || 'band' === t.derived ) && t.only?.length ? new Set( [ ...t.only, ...LAYOUT_CONTEXT ] ) : null;",
 		"replace": "const narrow = null;",
 		"why": "the stack's read keeps the button's width and padding"
 	},

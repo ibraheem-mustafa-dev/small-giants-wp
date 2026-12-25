@@ -30,11 +30,12 @@ export function fieldInputSlot( { db, rules, block, calSettings, calKeys } ) {
 
 // The slot of a field block's control part for a control held by a field wrapper the block stands on (rules.formControl.wrapperAnchored): the
 // shortest calibrated element path of the block whose tag is the control's (`input`, `select`, `textarea`), else, where the block has no
-// calibration to name it, the control's tag, which Fill reads as no setting's slot. block, tag: the field block and the control's tag;
-// calKeys( slug ) and calTags( slug ): the calibration's element keys and the tag each calibrated element has.
-export function fieldControlSlot( { block, tag, calKeys, calTags } ) {
+// calibration to name it, the control's tag, which Fill reads as no setting's slot. A hidden input draws nothing, so it is never the
+// control (the file field carries its upload's id in one). block, tag: the field block and the control's tag; calKeys( slug ) and
+// calTags( slug ): the calibration's element keys and the tag each calibrated element has; pathAttrs: the attributes read per path.
+export function fieldControlSlot( { block, tag, calKeys, calTags, pathAttrs = {} } ) {
 	const tags = calTags?.( block ) || {};
-	const own = ( calKeys?.( block ) || [] ).filter( ( k ) => tag === tags[ k ] ).sort( ( a, b ) => a.length - b.length || a.localeCompare( b ) );
+	const own = ( calKeys?.( block ) || [] ).filter( ( k ) => tag === tags[ k ] && 'hidden' !== pathAttrs?.[ k ]?.type ).sort( ( a, b ) => a.length - b.length || a.localeCompare( b ) );
 	return own[ 0 ] ?? tag;
 }
 

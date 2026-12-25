@@ -127,8 +127,8 @@
 	},
 	{
 		"file": "lib/part-derive.mjs",
-		"find": "const host = cal.contentBand ? null : childHost( cal, n.name, isBlock );",
-		"replace": "const host = childHost( cal, n.name, isBlock );",
+		"find": "const host = cal.contentBand || unset ? null : childHost( cal, n.name, isBlock );",
+		"replace": "const host = unset ? null : childHost( cal, n.name, isBlock );",
 		"why": "a band block reads its band at its own element"
 	},
 	{

@@ -141,3 +141,27 @@ test( 'MUST FAIL: the four sides of one width every field draws are written into
 	const own = { desktop: { top: '5px', right: '5px', bottom: '5px', left: '5px' } };
 	assert.deepEqual( run( [ { bg: GREY, pad: LINE( '2px' ) }, { bg: GREY, pad: LINE( '2px' ) } ], { host: { fieldBorderWidth: own } } ).tree[ 0 ].attributes.fieldBorderWidth, own );
 } );
+
+test( 'MUST FAIL: a colour setting reaches a second box of its own element (the native file button), and a setting for other inputs does not', () => {
+	const at2 = ( n, tail ) => `.sgs-form__inner > .sgs-form-field:nth-of-type(${ n }) > ${ tail }`;
+	const BUTTON = '.sgs-form-field__file-zone > .sgs-form-field__file-input';
+	const zone = at2( 1, '.sgs-form-field__file-zone' );
+	const button = at2( 1, BUTTON );
+	const host = {
+		block: 'sgs/form',
+		elements: { '': paint( {} ), ...Object.fromEntries( [ zone, button, at2( 2, INPUT ) ].map( ( h ) => [ h, paint( { 'background-color': 'rgb(255, 255, 255)' } ) ] ) ) },
+		// The input setting is listed at the button too: the button carries the input's class.
+		settings: { fileLabelBackgroundColour: at( [ zone, button ], 'background-color' ), fieldBackground: at( [ at2( 2, INPUT ), button ], 'background-color' ) },
+		discovered: {},
+	};
+	const file = { block: 'sgs/form-field-file', elements: { '': paint( {} ), [ BUTTON ]: paint( { 'background-color': 'rgba(0, 0, 0, 0)' } ) }, settings: {}, discovered: {} };
+	const skeleton = [ { name: 'sgs/form', draftRef: 'form', attributes: {}, innerBlocks: [ { name: 'sgs/form-field-file', draftRef: { tpl: 'f' }, attributes: {}, innerBlocks: [], draftSlots: { [ BUTTON ]: { tpl: 'b' } } } ] } ];
+	const nodes = skeletonNodes( skeleton );
+	const tree = cleanTree( skeleton );
+	addRefs( tree, 'fm' );
+	const widths = Object.fromEntries( [ 375, 768, 1024, 1440, 1920 ].map( ( w ) => [ w, { '0:': snap( {} ), '1:': snap( {} ), [ `1:${ BUTTON }` ]: snap( { 'background-color': GREY } ) } ] ) );
+	const reads = { widths, declared: Object.fromEntries( Object.keys( widths ).map( ( w ) => [ w, {} ] ) ), sweep: {}, origin: 'http://127.0.0.1:1' };
+	const out = fillTree( { tree, nodes, reads, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, rawSnapshot: {}, calFor: ( b ) => ( 'sgs/form' === b ? host : file ), ledger: [], ledgerStates: [], origin: 'http://127.0.0.1:1' } );
+	assert.ok( tree[ 0 ].attributes.fileLabelBackgroundColour, JSON.stringify( out.unmapped ).slice( 0, 600 ) );
+	assert.equal( tree[ 0 ].attributes.fieldBackground, undefined );
+} );

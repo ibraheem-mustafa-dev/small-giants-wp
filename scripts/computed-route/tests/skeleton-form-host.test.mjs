@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { formHostNodes } from '../lib/skeleton-form-host.mjs';
-import { fieldInputSlot } from '../lib/skeleton-form-slots.mjs';
+import { fieldControlSlot, fieldInputSlot } from '../lib/skeleton-form-slots.mjs';
 import { attrsFor, openDb } from '../lib/db.mjs';
 
 const SCHEMA = [ { key: 'a', label: 'Business', fields: [ { name: 'tradingName' } ] }, { key: 'b', label: 'Review', fields: [] } ];
@@ -52,4 +52,10 @@ test( 'the input slot is the field calibration\'s element that the form block\'s
 	assert.equal( fieldInputSlot( { db, rules: RULES, block: 'sgs/form-field-text', calSettings: () => ( {} ), calKeys } ), null );
 	assert.equal( fieldInputSlot( { db: null, rules: RULES, block: 'sgs/form-field-text', calSettings, calKeys } ), null );
 	assert.equal( fieldInputSlot( { db, rules: {}, block: 'sgs/form-field-text', calSettings, calKeys } ), null );
+} );
+
+test( 'MUST FAIL: a hidden input draws nothing, so it is never the field control', () => {
+	const tags = { '.zone > input': 'input', '.zone > .file-input': 'input' };
+	const slot = fieldControlSlot( { block: 'sgs/form-field-file', tag: 'input', calKeys: () => Object.keys( tags ), calTags: () => tags, pathAttrs: { '.zone > input': { type: 'hidden' } } } );
+	assert.equal( slot, '.zone > .file-input' );
 } );

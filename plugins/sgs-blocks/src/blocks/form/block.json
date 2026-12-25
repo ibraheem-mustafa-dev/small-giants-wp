@@ -1272,17 +1272,21 @@
 						"css:border-color": "fileLabelBorderColour",
 						"css:border-color-gradient": "fileLabelBorderColourGradient",
 						"css:border-radius": "fileLabelBorderRadius",
-						"css:gap": "fileLabelGap"
+						"css:gap": "fileLabelGap",
+						"css:background-color": "fileLabelBackgroundColour",
+						"css:background-image": "fileLabelBackgroundColourGradient"
 					},
 					"states": {
 						"hover": {
 							"attrMap": {
 								"css:border-color": "fileLabelBorderColourHover",
-								"css:border-color-gradient": "fileLabelBorderColourHoverGradient"
+								"css:border-color-gradient": "fileLabelBorderColourHoverGradient",
+								"css:background-color": "fileLabelBackgroundColourHover",
+								"css:background-image": "fileLabelBackgroundColourHoverGradient"
 							}
 						}
 					},
-					"_note": "The upload zone's box (padding, border width, style, colour, gradient and corner radius, gap). Its fill colours are fileLabelBackgroundColour*. render.php prints the whole border with sgs_border_element_decls (a native-look zone paints the colours on the file input through includes/forms/file-zone-native-border.php) and the rest with sgs_emit_responsive_css, under the form's scope. The hover colours key on the zone's own :hover, because the file input covers the label."
+					"_note": "The upload zone's box (padding, border width, style, colour, gradient and corner radius, gap). Its fill colours (fileLabelBackgroundColour*) also paint a native-look file input. render.php prints the whole border with sgs_border_element_decls (a native-look zone paints the colours on the file input through includes/forms/file-zone-native-border.php) and the rest with sgs_emit_responsive_css, under the form's scope. The hover colours key on the zone's own :hover, because the file input covers the label."
 				},
 				"file-zone-icon": {
 					"selector": ".sgs-form-field__file-icon",

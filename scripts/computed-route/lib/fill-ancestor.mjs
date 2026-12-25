@@ -28,10 +28,23 @@ const tailOf = ( part, home ) => {
 	return a.length > 0 && a.length <= b.length && a.every( ( s, i ) => s === b[ b.length - a.length + i ] );
 };
 
+// A background, colour or shadow paints only the box it is set on and moves nothing, so every slot calibration lists such a
+// setting at is a box it paints (one element drawn as two boxes in two modes: the form's file zone and its native file button).
+const OWN_PAINT = /^background|-color(-gradient)?$|^box-shadow$/;
+
+// Whether `home` is the box holding `part`, or a box beside it in the same holder, so the two can be one element drawn two ways.
+// Without this, a setting for every text input would also count for a native file button that carries the input's class.
+const sameHolder = ( part, home ) => {
+	const holder = steps( part ).at( -2 );
+	return !! holder && !! home && steps( home ).slice( -2 ).includes( holder );
+};
+
 // The block's calibration seen through the settings that can paint one child PART: a setting the framework DB places on a
 // part (css_element) whose calibrated home (lib/fill-part-pairing.mjs::partHome) the child's part path ends. A setting for the
 // wrapper or for another part (the form's content band) is no setting for this part, however many slots calibration lists
-// it at (a layout move lists the parts it shifts). Cached per calibration and part.
+// it at (a layout move lists the parts it shifts), except where the setting is one of the OWN_PAINT kinds and its element's home
+// shares the part's holder (sameHolder). Cached per calibration
+// and part.
 const VIEWS = new WeakMap();
 function partView( st, block, cal, part ) {
 	if ( ! cal?.settings ) {
@@ -42,7 +55,8 @@ function partView( st, block, cal, part ) {
 	if ( ! views.has( part ) ) {
 		const keep = new Set( attrsFor( st.db, block ).filter( ( r ) => {
 			const home = r.css_element ? partHome( st.db, block, cal, r.css_element ) : null;
-			return null !== home && '' !== home && tailOf( part, home );
+			const painted = OWN_PAINT.test( r.css_property ?? '' ) && sameHolder( part, home ) ? cal.settings[ r.attr_name ]?.slots ?? [] : [];
+			return [ home, ...painted ].some( ( h ) => h && tailOf( part, h ) );
 		} ).map( ( r ) => r.attr_name ) );
 		views.set( part, { ...cal, settings: Object.fromEntries( Object.entries( cal.settings ).filter( ( [ attr ] ) => keep.has( attr ) ) ) } );
 	}

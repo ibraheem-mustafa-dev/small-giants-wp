@@ -464,7 +464,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		const inputSlot = 'formControl' === r.rule && r.absorb ? fieldInputSlot( { db, rules: R.formControl, block, calSettings, calKeys } ) : null;
 		const anchorAt = 'formControl' === r.rule && r.anchor ? m.byKey[ r.anchor ] : null;
 		anchorAt && Object.assign( node, { draftRef: finder( anchorAt ), draftFingerprint: m.fingerprint( anchorAt ) } );
-		const controlSlot = anchorAt ? inputSlot ?? fieldControlSlot( { block, tag: view.realTag( e ), calKeys, calTags } ) : inputSlot;
+		const controlSlot = anchorAt ? inputSlot ?? fieldControlSlot( { block, tag: view.realTag( e ), calKeys, calTags, pathAttrs: calParts( block )?.pathAttrs } ) : inputSlot;
 		controlSlot && ( slots[ controlSlot ] = finder( e ) );
 		// A block whose children are the draft's repeated units keeps their parts' look as its own settings: a closed and an
 		// open unit's row, header, icon and answer are read at the calibrated children's paths (lib/skeleton-child-slots.mjs::unitSlots).

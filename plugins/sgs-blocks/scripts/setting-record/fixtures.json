@@ -387,6 +387,14 @@
 				}
 			},
 			{
+				"name": "sgs/form-field-file",
+				"attributes": {
+					"fieldName": "cv_native",
+					"label": "Your CV",
+					"zoneStyle": "native"
+				}
+			},
+			{
 				"name": "sgs/form-review",
 				"attributes": {
 					"heading": "Review your information",
@@ -5264,6 +5272,84 @@
 				"panelProgressBar": true,
 				"panelHint": {
 					"desktop": "Scroll to explore"
+				}
+			},
+			{
+				"orientation": "horizontal",
+				"contentLayout": "same-side",
+				"entries": [
+					{
+						"date": "1962",
+						"title": "A shop",
+						"description": "<p>Words beside a picture.</p>",
+						"source": {
+							"desktop": {
+								"kind": "image",
+								"id": 21
+							}
+						}
+					},
+					{
+						"date": "1972",
+						"title": "A wholesaler",
+						"description": "<p>Words beside a picture.</p>",
+						"source": {
+							"desktop": {
+								"kind": "image",
+								"id": 21
+							}
+						}
+					}
+				]
+			}
+		],
+		"paintStates": [
+			{
+				"name": "side",
+				"when": {
+					"equals": {
+						"orientation": "horizontal",
+						"contentLayout": "same-side"
+					}
+				},
+				"attributes": {
+					"orientation": "horizontal",
+					"contentLayout": "same-side",
+					"entries": [
+						{
+							"date": "1962",
+							"title": "A shop",
+							"description": "<p>Words beside a picture.</p>",
+							"source": {
+								"desktop": {
+									"kind": "image",
+									"id": 21
+								}
+							}
+						},
+						{
+							"date": "1972",
+							"title": "A wholesaler",
+							"description": "<p>Words beside a picture.</p>",
+							"source": {
+								"desktop": {
+									"kind": "image",
+									"id": 21
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "horizontal",
+				"when": {
+					"equals": {
+						"orientation": "horizontal"
+					}
+				},
+				"attributes": {
+					"orientation": "horizontal"
 				}
 			}
 		],

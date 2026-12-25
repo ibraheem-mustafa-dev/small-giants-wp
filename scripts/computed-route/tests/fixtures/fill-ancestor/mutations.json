@@ -31,7 +31,7 @@
 	},
 	{
 		"file": "lib/fill-ancestor.mjs",
-		"find": "return null !== home && '' !== home && tailOf( part, home );",
+		"find": "return [ home, ...painted ].some( ( h ) => h && tailOf( part, h ) );",
 		"replace": "return true;",
 		"why": "the content band setting is offered for a field part"
 	},

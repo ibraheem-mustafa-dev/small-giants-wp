@@ -4,5 +4,5 @@
 	{"file": "lib/skeleton-rules.mjs", "find": "if ( ! scope || scope === e || 'label' !== scope.tag || scope === m.root ) {", "replace": "if ( ! scope || scope === e || scope === m.root ) {", "why": "a div wrapper is anchored as well as a label"},
 	{"file": "lib/skeleton-rules.mjs", "find": "return v( 'formControl', { action: 'unwrap', hostLays: e.key } );", "replace": "return v( 'formControl', { action: 'unwrap' } );", "why": "the anchored label is kept as a second block around the field"},
 	{"file": "lib/skeleton-rules.mjs", "find": "out[ wordsAttr ] = label;", "replace": "out.label = label;", "why": "the consent words go to the label attribute"},
-	{"file": "lib/skeleton-propose.mjs", "find": "const controlSlot = anchorAt ? inputSlot ?? fieldControlSlot( { block, tag: view.realTag( e ), calKeys, calTags } ) : inputSlot;", "replace": "const controlSlot = inputSlot;", "why": "the control's own look has no slot under the anchored root"}
+	{"file": "lib/skeleton-propose.mjs", "find": "const controlSlot = anchorAt ? inputSlot ?? fieldControlSlot( { block, tag: view.realTag( e ), calKeys, calTags, pathAttrs: calParts( block )?.pathAttrs } ) : inputSlot;", "replace": "const controlSlot = inputSlot;", "why": "the control's own look has no slot under the anchored root"}
 ]

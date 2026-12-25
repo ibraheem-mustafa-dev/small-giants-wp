@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/fill-resolve-element.mjs",
-		"find": "st.flat[ rec.index ].attributes, rec.targets.map( ( t ) => t.slot ) );",
-		"replace": "st.flat[ rec.index ].attributes );",
+		"find": "st.flat[ rec.index ].attributes, rec.targets.map( ( t ) => t.slot ) ).filter(",
+		"replace": "st.flat[ rec.index ].attributes ).filter(",
 		"why": "the read elements are never handed to the ordering, so the heading is asked first"
 	},
 	{
