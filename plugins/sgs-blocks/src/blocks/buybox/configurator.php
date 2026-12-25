@@ -209,7 +209,7 @@ if ( ! function_exists( 'sgs_buybox_configurator_look_css' ) ) {
 			$css[] = $root_sel . ' .sgs-buybox-pick__options{gap:' . $o_gap . ';}';
 		}
 
-		$css   = array_merge( $css, sgs_buybox_configurator_tier_css( $attributes['pickTilePadding'] ?? null, $root_sel . ' .sgs-buybox__pick-box .sgs-option-picker__pill' ) );
+		$css   = array_merge( $css, sgs_buybox_configurator_tier_css( $attributes['pickTilePadding'] ?? null, $root_sel . ' .sgs-buybox__pick-box .sgs-option-picker--tile .sgs-option-picker__pill' ) );
 		$t_gap = sgs_css_length_value( (string) ( $attributes['pickTileGap'] ?? '' ) );
 		if ( '' !== $t_gap ) {
 			$css[] = $root_sel . ' .sgs-buybox__pick-box .sgs-option-picker__options{gap:' . $t_gap . ';}';

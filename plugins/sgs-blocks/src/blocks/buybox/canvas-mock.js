@@ -830,7 +830,7 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 			tierBoxLonghands( attributes.pickTilePadding, tier, 'padding' )
 		).map( ( [ prop, val ] ) => `${ kebab( prop ) }:${ val }` );
 		if ( tilePad.length ) {
-			css += `${ root } .sgs-buybox__pick-box .sgs-option-picker__pill{${ tilePad.join(
+			css += `${ root } .sgs-buybox__pick-box .sgs-option-picker--tile .sgs-option-picker__pill{${ tilePad.join(
 				';'
 			) };}`;
 		}
