@@ -5,6 +5,7 @@ import { compareStructure, driveDiffs } from './structure.mjs';
 import { anchorOffset } from './helpers.mjs';
 import { compareChrome } from './chrome-walk.mjs';
 import { autoPair } from './auto-walk.mjs';
+import { compareText, compareMoves } from './auto-compare.mjs';
 import { compareEntrances } from './entrances.mjs';
 import { compareLinks } from './links.mjs';
 import { boxFaultRows } from './box-faults.mjs';
@@ -138,6 +139,13 @@ export function compareState( run, d, l, { state, width, cfg, accept, divergence
 	if ( autoOn ) {
 		const a = autoPair( d.auto, l.auto, cfg, !! state.autoScrolled );
 		run.pairs[ '(auto)' ] = { words: a.words, diffs: judge( '(auto)', a.diffs ) };
+	}
+	// The short list the report prints first: words missing, extra, unreadable or in another font.
+	if ( d.text && l.text ) {
+		run.pairs[ '(words)' ] = { diffs: judge( '(words)', compareText( d.text, l.text, cfg.auto || {} ) ) };
+	}
+	if ( d.moves && l.moves ) {
+		run.pairs[ '(hover moves)' ] = { diffs: judge( '(hover moves)', compareMoves( d.moves, l.moves ) ) };
 	}
 	if ( d.entrances && l.entrances ) {
 		run.pairs[ '(entrance)' ] = { diffs: judge( '(entrance)', compareEntrances( d.entrances, l.entrances, cfg.entranceTolerance ) ) };

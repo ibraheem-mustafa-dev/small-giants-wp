@@ -19,8 +19,9 @@ const MARK = 'data-glyph-contrast';
 // In the page: every visible icon glyph, marked with MARK = its index, with { i, path, colours, ground, host } where host is
 // the index of its link or button (marked `${MARK}-host`) or null. `iconMax` bounds a glyph's box. `only`: that marked glyph read again, alone, as
 // { colours, ground }, or null when it is gone. `drawn`: icons drawn as a picture file or a character (a star) are read too, for the draft's looks.
-// `words`: instead, the words inside the element marked `${mark}="words"` (collectWords).
-export function readGlyphs( [ mark, iconMax, only = null, drawn = false, words = false ] ) {
+// `words`: true reads instead the words inside the element marked `${mark}="words"` (collectWords); 'page' every text the page renders outside
+// `exclude`, inside the element `only` selects when given (collectText).
+export function readGlyphs( [ mark, iconMax, only = null, drawn = false, words = false, exclude = [] ] ) {
 	const visible = ( el ) => {
 		const r = el.getBoundingClientRect();
 		const c = getComputedStyle( el );
@@ -61,7 +62,9 @@ export function readGlyphs( [ mark, iconMax, only = null, drawn = false, words =
 		}
 		const [ , a = 1, d = 1 ] = /^matrix\(([^,]+),[^,]+,[^,]+,([^,]+),/.exec( c.transform ) || [];
 		const covers = ( size, scale, whole ) => parseFloat( size ) * Math.abs( Number( scale ) ) >= whole * 0.9;
-		return covers( c.width, a, e.clientWidth ) && covers( c.height, d, e.clientHeight ) ? c : null;
+		// An inline element has no client box: its drawn box is the whole to cover.
+		const box = e.clientWidth && e.clientHeight ? null : e.getBoundingClientRect();
+		return covers( c.width, a, e.clientWidth || box.width ) && covers( c.height, d, e.clientHeight || box.height ) ? c : null;
 	};
 	// The colour behind an element: the grounds of its ancestors (`from` and up) and the fills they draw, laid over each other, nearest on top; null
 	// above an image or gradient.
@@ -92,6 +95,97 @@ export function readGlyphs( [ mark, iconMax, only = null, drawn = false, words =
 		}
 		return rgb( layers.reverse().reduce( ( under, top ) => over( top, under ), { r: 255, g: 255, b: 255, a: 1 } ) );
 	};
+	// A picture or film an element lays behind its words (an absolute child covering them): the colour behind them cannot be read.
+	const overMedia = ( el, box ) => {
+		for ( let e = el.parentElement; e && e !== document.body; e = e.parentElement ) {
+			const media = [ ...e.querySelectorAll( ':scope > img, :scope > video, :scope > picture > img, :scope > * > img, :scope > * > video' ) ].find( ( m ) => {
+				const r = m.getBoundingClientRect();
+				return ! m.contains( el ) && /absolute|fixed/.test( getComputedStyle( m ).position + getComputedStyle( m.parentElement ).position )
+					&& r.left <= box.left + 1 && r.right >= box.right - 1 && r.top <= box.top + 1 && r.bottom >= box.bottom - 1;
+			} );
+			if ( media ) {
+				return true;
+			}
+		}
+		return false;
+	};
+	// Every text node the page renders: its words, font, painted colour (opacity laid in) and ground; `off` outside the viewport's width or
+	// cut away by a scroller (another slide), `parked` under aria-hidden or inert, `moving` under an endless animation, `m` inside an open dialog.
+	// Screen-reader text (a 1px or clipped box) is left out.
+	if ( 'page' === words ) {
+		const skip = [ 'script, style, noscript, template, select', ...exclude ].join( ', ' );
+		const root = only ? [ ...document.querySelectorAll( only ) ].find( visible ) : document.body;
+		if ( ! root ) {
+			return [];
+		}
+		const runs = [];
+		const marked = new Set();
+		const texts = document.createTreeWalker( root, NodeFilter.SHOW_TEXT );
+		for ( let n = texts.nextNode(); n; n = texts.nextNode() ) {
+			const el = n.parentElement;
+			const text = n.textContent.replace( /\s+/g, ' ' ).trim();
+			// checkVisibility: a closed disclosure's content keeps its boxes but is not rendered.
+			if ( ! text || el.closest( skip ) || ! el.checkVisibility() ) {
+				continue;
+			}
+			const range = document.createRange();
+			range.selectNodeContents( n );
+			const rects = [ ...range.getClientRects() ].filter( ( r ) => r.width > 0.5 && r.height > 0.5 );
+			const c = getComputedStyle( el );
+			if ( ! rects.length || 'hidden' === c.visibility ) {
+				continue;
+			}
+			const box = { left: Math.min( ...rects.map( ( r ) => r.left ) ), right: Math.max( ...rects.map( ( r ) => r.right ) ), top: rects[ 0 ].top, bottom: rects.at( -1 ).bottom };
+			let opacity = 1;
+			let clipped = false;
+			let off = box.right <= 0 || box.left >= document.documentElement.clientWidth;
+			let moving = false;
+			let fixed = false;
+			for ( let e = el; e; e = e.parentElement ) {
+				const s = getComputedStyle( e );
+				opacity *= Number( s.opacity );
+				moving ||= e.getAnimations?.().some( ( a ) => a.effect?.getTiming().iterations === Infinity ) ?? false;
+				fixed ||= 'fixed' === s.position;
+				if ( e === document.body || e === document.documentElement || 'visible' === s.overflowX + '' && 'visible' === s.overflowY + '' ) {
+					clipped ||= 'absolute' === s.position && ( 'auto' !== s.clip || /inset\(50%|inset\(100%/.test( s.clipPath ) );
+					continue;
+				}
+				const r = e.getBoundingClientRect();
+				clipped ||= r.width <= 1.5 || r.height <= 1.5;
+				off ||= box.left >= r.right - 1 || box.right <= r.left + 1;
+			}
+			if ( clipped || ( fixed && ( box.bottom <= 0 || box.top >= document.documentElement.clientHeight ) ) ) {
+				continue;
+			}
+			// Words clipped to a background are painted by it: their own fill says nothing, so neither colour nor ground is judged.
+			const textClip = /text/.test( c.backgroundClip + c.webkitBackgroundClip );
+			const paint = textClip ? null : parse( c.webkitTextFillColor || c.color );
+			const behind = textClip || overMedia( el, box ) ? null : ground( el );
+			// A numbered list draws its numbers itself: they are words the page shows.
+			const item = el.closest( 'li' );
+			if ( item && ! marked.has( item ) && 'list-item' === getComputedStyle( item ).display ) {
+				marked.add( item );
+				const style = getComputedStyle( item ).listStyleType;
+				if ( /^decimal/.test( style ) ) {
+					const siblings = [ ...item.parentElement.children ].filter( ( x ) => 'LI' === x.tagName );
+					const number = String( ( item.parentElement.start || 1 ) + siblings.indexOf( item ) );
+					runs.push( { t: 'decimal-leading-zero' === style ? number.padStart( 2, '0' ) : number, font: c.fontFamily.split( ',' )[ 0 ].replace( /["']/g, '' ).trim().toLowerCase(), colour: null, ground: null, opacity: Math.round( opacity * 100 ) / 100, off, parked: false, moving, m: false } );
+				}
+			}
+			runs.push( {
+				t: text.slice( 0, 400 ),
+				font: c.fontFamily.split( ',' )[ 0 ].replace( /["']/g, '' ).trim().toLowerCase(),
+				colour: behind && paint ? rgb( over( { ...paint, a: paint.a * opacity }, parse( behind ) ) ) : null,
+				ground: behind,
+				opacity: Math.round( opacity * ( paint?.a ?? 1 ) * 100 ) / 100,
+				off,
+				parked: !! el.closest( '[aria-hidden="true"], [inert]' ),
+				moving,
+				m: !! el.closest( 'dialog[open], [aria-modal="true"], [role="dialog"]' ),
+			} );
+		}
+		return runs;
+	}
 	// Each element holding words inside the marked one: its text colour laid over the ground behind it. A null colour or
 	// ground is not judged; a 1px box is screen-reader text.
 	if ( words ) {
@@ -243,6 +337,9 @@ export async function collectWords( page, element ) {
 	await element.evaluate( ( e, mark ) => e.setAttribute( mark, 'words' ), MARK );
 	return page.evaluate( readGlyphs, [ MARK, ICON_MAX, null, false, true ] );
 }
+
+// Every text the page renders, for the words check (auto-compare.mjs::compareText). `exclude`: selectors whose text is another surface's.
+export const collectText = ( page, exclude = [], root = null ) => page.evaluate( readGlyphs, [ MARK, ICON_MAX, root, false, 'page', exclude ] );
 
 // What the draft draws its icons in, at rest, however each is drawn: [ { colours, ground } ].
 export const collectDraftGlyphs = ( page ) => page.evaluate( readGlyphs, [ MARK, ICON_MAX, null, true ] ).then( ( all ) => all.map( ( { colours, ground } ) => ( { colours, ground } ) ) );

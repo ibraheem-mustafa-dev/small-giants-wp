@@ -4,6 +4,8 @@
 import fs from 'fs';
 import { collectAuto } from './auto-collect.mjs';
 import { compareAuto } from './auto-compare.mjs';
+import { collectText } from './glyph-contrast.mjs';
+import { collectHoverMoves } from './hover-subjects.mjs';
 import { isSoonEntry } from '../../computed-route/lib/menu-soon-entry.mjs';
 
 // The header, footer and floating chat belong to the nav track, not a page's parity.
@@ -99,6 +101,20 @@ export function collectAutoOn( page, side, cfg, lifted = [] ) {
 		// A root the config names and the page no longer shows (a menu that closes when the page scrolls) is told apart from a page read whole.
 		return { ...collect( [ { root, modal, excludeEls }, ex.filter( ( e ) => 'string' === typeof e ), 4000 ] ), rootGone: !! rootSel && ! root };
 	}, [ collectAuto.toString(), opts.root?.[ side ] || null, exclude ] );
+}
+
+// The page's texts for the words check, over the same part of the page as the automatic check reads.
+export function collectTextOn( page, side, cfg, lifted = [] ) {
+	const opts = cfg.auto || {};
+	const exclude = [ ...AUTO_EXCLUDE.filter( ( sel ) => ! lifted.includes( sel ) ), ...( opts.exclude?.[ side ] || [] ) ].filter( ( sel ) => 'string' === typeof sel );
+	return collectText( page, exclude, opts.root?.[ side ] || null );
+}
+
+// Everything that moves under the pointer, over the same part of the page (hover-subjects.mjs::collectHoverMoves).
+export function collectMovesOn( page, side, cfg, lifted = [] ) {
+	const opts = cfg.auto || {};
+	const exclude = [ ...AUTO_EXCLUDE.filter( ( sel ) => ! lifted.includes( sel ) ), ...( opts.exclude?.[ side ] || [] ) ].filter( ( sel ) => 'string' === typeof sel );
+	return collectHoverMoves( page, exclude, opts.root?.[ side ] || null );
 }
 
 // Marks each control flush with a clipping edge (left or right) as cut when the screenshot shows ink

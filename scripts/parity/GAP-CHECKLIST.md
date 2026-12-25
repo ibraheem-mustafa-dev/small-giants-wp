@@ -430,3 +430,20 @@ The sections from 20 on are Session C lane L2 (Spec 48 FR-47-6). Every one has a
 - **Detected by:** `lib/draft-guard.mjs::guardDraft` puts every load of a draft page through `computed-route/lib/draft-boot.mjs::loadDraft` (the runtime drew, and nothing the page runs on failed; one retry, then the walk stops by name), checks what failed between loads once the page's states are read, and serves the draft's internet files from the kept copy (`draft-internet.mjs`). A walk with a picture missing is compared and not cached.
 - **Proof:** `tests/draft-boot-walk.test.mjs` (MUST FAIL: no refusal and a cached walk on the old code) and `tests/draft-boot-walk.mutations.json`, 3 of 3 killed.
 - **Falsified by:** a draft cache entry, or a report, whose draft side holds no words.
+
+## 50. Words the paired walk never compares (2026-12-25)
+
+- **Gap:** the walker compares paired elements, so a word of the draft with no element on the clone, a word the clone adds, a word painted in its own ground or in another font sat among about 12,200 rows or nowhere.
+- **Detected by:** every walk that is not lean reads each state's text runs (`lib/glyph-contrast.mjs::collectText`: words, font, colour, ground, effective opacity) and compares them over the whole walk (`lib/auto-compare.mjs::compareText`); `report.md` opens with "Words to fix first". Dates, prices, stock and counter positions are masked, and words hidden on both sides are never listed.
+- **Not covered:** a word the draft holds only inside a longer sentence elsewhere on the page is taken as present; text drawn in an image.
+- **Proof:** `tests/words-compare.test.mjs`.
+- **Falsified by:** a walk whose page shows a missing, extra, unreadable or wrong-font word with no row in that table.
+
+## 51. A second element that moves on hover (2026-12-25)
+
+- **Gap:** the hover pass measured the pointed element alone, so a card, list or picture that also moved, or grew, passed.
+- **Detected by:** `lib/hover-subjects.mjs::collectHoverMoves` hovers each thing with a hover look (three of one shape) and records every element whose travel or size changes and returns when the pointer leaves; `lib/auto-compare.mjs::compareMoves` gives one row per difference in travel.
+- **Not covered:** movement that needs a click first, and a change of colour or shadow alone.
+- **Proof:** `tests/hover-moves.test.mjs`.
+- **Falsified by:** an element seen to move on hover on one side only, with no `(hover moves)` row.
+

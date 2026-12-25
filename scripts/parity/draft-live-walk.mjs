@@ -54,7 +54,7 @@ import { collectStructure } from './lib/structure.mjs';
 import { writeContactSheet } from './lib/review.mjs';
 import { makeHelpers, retargetLive } from './lib/helpers.mjs';
 import { sampleTimeline, collectChrome } from './lib/chrome-walk.mjs';
-import { withAutoScroll, collectAutoOn, markClipped, liftedExclusions, SPACER_ATTR } from './lib/auto-walk.mjs';
+import { withAutoScroll, collectAutoOn, collectTextOn, collectMovesOn, markClipped, liftedExclusions, SPACER_ATTR } from './lib/auto-walk.mjs';
 import closeOnExit from '../lib/close-browser-on-exit.js';
 import { REF_PROPS, elementPath, traceRef, loadUnmatched, loadMispaired, appendUnmatchedReport } from './lib/ref-trace.mjs';
 import { loadDivergences } from './lib/divergences.mjs';
@@ -409,6 +409,7 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 			// A ref-traced surface inside the header or footer landmark is compared there (auto-walk.mjs::liftedExclusions).
 			const lifted = partsOnly ? null : await liftedExclusions( page, side, cfg, pairs, RESOLVE );
 			const auto = autoOn && ! partsOnly ? await collectAutoOn( page, side, cfg, lifted ) : null;
+			const text = autoOn && ! partsOnly ? await collectTextOn( page, side, cfg, lifted ) : null;
 			// Focus and press feedback of the first 60 interactive elements, read now while the page is as collected.
 			await readInteractives( page, pressCdp, auto, RESOLVE, { phone: !! phone.isMobile } );
 			if ( header && ! lean && ! partsOnly ) {
@@ -455,7 +456,9 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 			// Every icon glyph the live page shows, at rest and with the pointer on its link, for the contrast check, and the colours the draft
 			// draws its own icons in (lib/glyph-contrast.mjs).
 			const glyphs = header && ! lean && ! partsOnly && false !== cfg.glyphContrast ? await ( 'live' === side ? collectGlyphs : collectDraftGlyphs )( page ) : null;
-			states[ state.name ] = { start: start.how, ...( start.moved ? { restMoved: start.moved } : {} ), ...( missed ? { untriggered: missed } : {} ), snap, shot, log, structure, auto, links, mainY, region: h.region, entrances: state.name === firstState ? entrances : null, ...( settled.settled ? {} : { unsettled: settled } ), ...( findings.length ? { findings } : {} ), ...( inert ? { inert } : {} ), ...( boxes ? { boxes } : {} ), ...( glyphs ? { glyphs } : {} ) };
+			// Everything that moves on hover, read once: the first state at the widest desktop width.
+			const moves = autoOn && header && ! lean && ! partsOnly && ! phone.isMobile && state.name === firstState && width === Math.max( ...widths.filter( ( w ) => w <= 1440 ) ) ? await collectMovesOn( page, side, cfg, lifted ) : null;
+			states[ state.name ] = { start: start.how, ...( start.moved ? { restMoved: start.moved } : {} ), ...( missed ? { untriggered: missed } : {} ), snap, shot, log, structure, auto, text, links, ...( moves ? { moves } : {} ), mainY, region: h.region, entrances: state.name === firstState ? entrances : null, ...( settled.settled ? {} : { unsettled: settled } ), ...( findings.length ? { findings } : {} ), ...( inert ? { inert } : {} ), ...( boxes ? { boxes } : {} ), ...( glyphs ? { glyphs } : {} ) };
 			board?.set( state.name, states[ state.name ] );
 			if ( state.autoScrolled ) {
 				await page.evaluate( ( attr ) => {

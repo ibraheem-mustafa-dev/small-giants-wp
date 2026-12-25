@@ -10,6 +10,24 @@ const cell = ( v ) => String( v ?? '' ).replace( /\|/g, '\\|' ).replace( /\n/g, 
 // divergence can be accepted by id (scripts/computed-route/ledger.mjs accept <report.json> <id>).
 export const rowId = ( run, pair, d ) => crypto.createHash( 'sha1' ).update( [ run.state, run.width, pair, d.kind, d.key, d.ref || '' ].join( '|' ) ).digest( 'hex' ).slice( 0, 8 );
 
+// The words check's open rows (compare-state.mjs, pair `(words)`), once each with the widths and states that show it: the list
+// to act on first.
+export function wordFaults( runs ) {
+	const found = new Map();
+	for ( const r of runs ) {
+		for ( const d of r.pairs[ '(words)' ]?.diffs || [] ) {
+			if ( d.accepted ) {
+				continue;
+			}
+			const row = found.get( d.key ) || { key: d.key, draft: d.draft, live: d.live, widths: new Set(), states: new Set() };
+			row.widths.add( r.width );
+			row.states.add( r.state );
+			found.set( d.key, row );
+		}
+	}
+	return [ ...found.values() ].map( ( row ) => ( { ...row, widths: [ ...row.widths ], states: [ ...row.states ] } ) );
+}
+
 export function writeReport( outDir, cfg, results ) {
 	for ( const r of results.runs ) {
 		for ( const [ pair, p ] of Object.entries( r.pairs ) ) {
@@ -40,6 +58,11 @@ export function writeReport( outDir, cfg, results ) {
 		}
 	}
 	lines.splice( 5, 0, `**${ open } open, ${ accepted } accepted** across ${ results.runs.length } state x width runs.`, '' );
+	const faults = wordFaults( results.runs );
+	if ( faults.length ) {
+		lines.splice( 7, 0, `## Words to fix first (${ faults.length })`, '', '| fault | draft | live | widths | states |', '|---|---|---|---|---|',
+			...faults.map( ( f ) => `| ${ cell( f.key ) } | ${ cell( f.draft ) } | ${ cell( f.live ) } | ${ f.widths.join( ' ' ) } | ${ f.states.join( ' ' ) } |` ), '' );
+	}
 	fs.writeFileSync( path.join( outDir, 'report.md' ), lines.join( '\n' ) );
 	return { open, accepted };
 }
