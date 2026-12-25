@@ -127,3 +127,11 @@ test( 'MUST FAIL: candidates reaches a shorthand setting from any longhand, in a
 	assert.deepEqual( candidates( own, 'sgs/x', 'padding-top' ).map( ( r ) => r.attr_name ), [ 'padTop' ] );
 	assert.deepEqual( candidates( own, 'sgs/x', 'padding-left' ), [] );
 } );
+
+test( 'MUST FAIL: a two-value logical shorthand gives its first value to the start side', () => {
+	assert.deepEqual( unfoldValue( 'padding-inline', '1px 2px' ), { 'padding-inline-start': '1px', 'padding-inline-end': '2px' } );
+	assert.deepEqual( unfoldValue( 'margin-block', '3px 4px' ), { 'margin-block-start': '3px', 'margin-block-end': '4px' } );
+	assert.equal( foldParts( 'padding-inline', { 'padding-inline-start': '1px', 'padding-inline-end': '2px' } ).css, '1px 2px' );
+	// The physical box keeps its own order.
+	assert.deepEqual( unfoldValue( 'padding', '1px 2px 3px 4px' ), { 'padding-top': '1px', 'padding-right': '2px', 'padding-bottom': '3px', 'padding-left': '4px' } );
+} );

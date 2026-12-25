@@ -87,7 +87,9 @@ function families() {
 			continue;
 		}
 		const kind = kindOf( reads[ 0 ].token );
-		const order = ( t ) => ( 'corner' === kind ? CORNERS : SIDES ).indexOf( LOGICAL_CORNER[ t ] ?? LOGICAL_SIDE[ t ] ?? t );
+		// A pair along one logical axis (`padding-inline`) states its start first, wherever that side falls in the box order.
+		const pair = 2 === members.length && reads.every( ( r ) => r.token in LOGICAL_SIDE );
+		const order = ( t ) => ( pair ? Number( t.endsWith( 'end' ) ) : ( 'corner' === kind ? CORNERS : SIDES ).indexOf( LOGICAL_CORNER[ t ] ?? LOGICAL_SIDE[ t ] ?? t ) );
 		const sorted = members.map( ( name, i ) => ( { name, token: reads[ i ].token } ) );
 		// A box family lists its members in CSS order (top, right, bottom, left; top-left clockwise), which mdn-data does not.
 		'axis' !== kind && sorted.sort( ( a, b ) => order( a.token ) - order( b.token ) );
