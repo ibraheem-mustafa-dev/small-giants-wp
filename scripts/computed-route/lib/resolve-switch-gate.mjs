@@ -53,9 +53,10 @@ export function switchOn( value ) {
 // current: the node's attributes; defaultOf( attr ): a setting's stored default. The record lists beside
 // the setting that turns a mode on the ones the mode's rule also needs while they hold their default (a burger shown, a collapse
 // width): they are on in every node, so only the settings that are off by default decide whether the node is in the mode, and a
-// group of switches with none is on.
-export function inSwitchedMode( rows, { settings, current = {}, defaultOf = () => undefined } ) {
-	const drawn = rows.filter( ( r ) => ( settings?.[ r.attr_name ]?.gatedBy || [] ).every( ( group ) => {
+// group of switches with none is on. declaredOf( attr ): a switch the block declares on the setting itself (block.json `gatedBy`),
+// for a mode that prints no class of its own (a row pinned per device).
+export function inSwitchedMode( rows, { settings, current = {}, defaultOf = () => undefined, declaredOf = () => undefined } ) {
+	const drawn = rows.filter( ( r ) => [ ...( settings?.[ r.attr_name ]?.gatedBy || [] ), ...( declaredOf( r.attr_name ) ? [ [ declaredOf( r.attr_name ) ] ] : [] ) ].every( ( group ) => {
 		const deciding = group.filter( ( a ) => ! switchOn( defaultOf( a ) ) );
 		return ! deciding.length || deciding.some( ( a ) => switchOn( current[ a ] ) );
 	} ) );

@@ -1616,6 +1616,7 @@
 			"description": "Background of the sticky buttons row: a palette slug or a custom colour. Empty = transparent."
 		},
 		"actionsStickyBorderColour": {
+			"gatedBy": "actionsSticky",
 			"type": [
 				"string",
 				"object"
@@ -1624,6 +1625,7 @@
 			"description": "Colour of the 1px line along the top of the sticky buttons row: a palette slug or a custom colour. Empty = no line."
 		},
 		"actionsStickyBorderColourHover": {
+			"gatedBy": "actionsSticky",
 			"type": [
 				"string",
 				"object"

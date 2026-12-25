@@ -1008,7 +1008,7 @@ function resolveUnowned( input, ctx ) {
 	// A tied setting of a way of drawing the node does not use paints nothing on it (lib/resolve-mode-part.mjs).
 	tied = tied.length > 1 ? inMode( tied, { db: ctx.db, block, current: input.current, widths: Object.keys( perWidth ) } ) : tied;
 	// A tied setting of a mode the node's switch has not turned on paints nothing on it (lib/resolve-switch-gate.mjs).
-	tied = tied.length > 1 ? inSwitchedMode( tied, { settings: ctx.calibration.settings, current: input.current, defaultOf: ( a ) => blockSchema( block )?.[ a ]?.default } ) : tied;
+	tied = tied.length > 1 ? inSwitchedMode( tied, { settings: ctx.calibration.settings, current: input.current, defaultOf: ( a ) => blockSchema( block )?.[ a ]?.default, declaredOf: ( a ) => blockSchema( block )?.[ a ]?.gatedBy } ) : tied;
 	// A tied setting whose placements on the slot's own part paint other properties paints nothing of this one there (lib/resolve-placement.mjs).
 	tied = tied.length > 1 ? placedOn( tied, { db: ctx.db, block, slot, names: [ short, ...reachedBy( prop ) ] } ) : tied;
 	let { flat, others, bases } = split( tied );
