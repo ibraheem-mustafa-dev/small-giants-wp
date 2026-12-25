@@ -254,6 +254,21 @@
 						}
 					}
 				},
+				"loginLine": {
+					"from": "page",
+					"match": {
+						"tag": [
+							"div",
+							"p"
+						],
+						"linksTo": [
+							"account",
+							"signin"
+						],
+						"text": "words"
+					},
+					"smallest": true
+				},
 				"couponRow": {
 					"from": "summary",
 					"match": {
@@ -890,6 +905,20 @@
 							"sameAs": "shipping-free"
 						}
 					]
+				},
+				"login-link": {
+					"_comment": "The sign-in control itself; a link drawn with no underline is a choice against the theme's underline.",
+					"keepInitial": ["text-decoration"],
+					"from": "loginLine",
+					"match": {
+						"tag": [
+							"a",
+							"button"
+						]
+					}
+				},
+				"login-prefix": {
+					"sameAs": "login-prompt"
 				},
 				"login-prompt": {
 					"from": "page",

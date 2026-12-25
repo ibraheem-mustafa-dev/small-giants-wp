@@ -1852,6 +1852,36 @@
 				"action": "optional"
 			}
 		},
+		"login_link": {
+			"checkout": ".wc-block-checkout__login-prompt",
+			"root_repeat": 2,
+			"label": "Sign in link",
+			"columns": [
+				"colour",
+				"text",
+				"border_bottom"
+			],
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; guest; any width (the link itself, apart from the words before it)",
+			"needs": {
+				"basket": "filled",
+				"action": "optional"
+			}
+		},
+		"login_prefix": {
+			"checkout": ".sgs-checkout-login-prefix",
+			"root_repeat": 2,
+			"label": "Words before the sign in link",
+			"columns": [
+				"colour"
+			],
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; guest; any width (only where the wording sets words before the link)",
+			"needs": {
+				"basket": "filled",
+				"action": "optional"
+			}
+		},
 		"checkbox_label": {
 			"checkout": ".wc-block-components-checkbox__label",
 			"label": "Checkbox label",

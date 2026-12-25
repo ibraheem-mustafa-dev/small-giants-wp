@@ -73,4 +73,24 @@ final class CommerceLookFieldExtrasTest extends TestCase {
 			$this->assertStringNotContainsString( 'panel__button', $this->css( $attrs ) );
 		}
 	}
+
+	public function test_the_sign_in_link_and_the_words_before_it_are_styled_apart(): void {
+		$css    = $this->css(
+			array(
+				'sgsLoginLinkColour'         => '#141414',
+				'sgsLoginLinkFontWeight'     => '700',
+				'sgsLoginLinkTextDecoration' => 'underline',
+				'sgsLoginLinkBorderBottom'   => array( 'desktop' => array( 'width' => '1px', 'style' => 'solid', 'colour' => '#141414' ) ),
+				'sgsLoginPrefixColour'       => '#6B655E',
+			)
+		);
+		$link   = '.sgs-x.sgs-x .wc-block-checkout__login-prompt';
+		$prefix = '.sgs-x.sgs-x .sgs-checkout-login-prefix';
+		$this->assertStringContainsString( "{$link}{color:#141414;}", $css );
+		$this->assertStringContainsString( "{$link}{font-weight:700;text-decoration:underline;}", $css );
+		$this->assertStringContainsString( "{$link}{border-bottom-width:1px;border-bottom-style:solid;border-bottom-color:#141414;}", $css );
+		$this->assertStringContainsString( "{$prefix}{color:#6B655E;}", $css );
+		$this->assertStringNotContainsString( 'login-prompt', $this->css( array() ) );
+		$this->assertStringNotContainsString( 'login-prefix', $this->css( array( 'sgsLoginLinkColour' => '#141414' ) ) );
+	}
 }
