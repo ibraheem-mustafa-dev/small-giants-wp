@@ -225,6 +225,24 @@ function restingOf( reads, id ) {
 	return out;
 }
 
+// The resting value of a property in `rest`, a shorthand read by its longhands (a border colour, by its sides) as the value the painted
+// ones share: { width: value }, undefined where they differ or none is painted.
+export function wholeOf( rest, prop ) {
+	const parts = longhands( prop );
+	if ( rest[ prop ] || parts.length < 2 ) {
+		return rest[ prop ];
+	}
+	const out = {};
+	for ( const w of READ_WIDTHS ) {
+		const values = [ ...new Set( parts.map( ( p ) => rest[ p ]?.[ w ] ).filter( ( v ) => undefined !== v ) ) ];
+		if ( values.length > 1 ) {
+			return undefined;
+		}
+		values.length && ( out[ w ] = values[ 0 ] );
+	}
+	return Object.keys( out ).length ? out : undefined;
+}
+
 // Whether the element's own colour differs from the colour read off its nested carrier at some width it is read at.
 function ownColourApart( reads, id ) {
 	return READ_WIDTHS.some( ( w ) => {
@@ -388,11 +406,14 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 			if ( plan.some( ( x ) => x.prop === prop ) ) {
 				continue;
 			}
+			const shared = wholeOf( rest, prop );
+			const composed = ! rest[ prop ] && !! shared;
+			composed && ( rest[ prop ] = shared );
 			// A link or button inside an element that is neither, drawn in another resting value, holds its own: the wrapper's value never
 			// reaches that control's hover setting.
 			const controls = new Set( isControl( target ) ? [] : ( rec.targets || [] ).filter( ( t ) => t !== target && isControl( t ) && ( ( theirs ) => READ_WIDTHS.some( ( w ) => undefined !== theirs?.[ w ] && undefined !== rest[ prop ]?.[ w ] && theirs[ w ] !== rest[ prop ][ w ] ) )( restingOf( reads, t.id )[ prop ] ) ).map( ( t ) => LOOSE( t.slot ) ) );
 			const slots = holdSlots( cal, node, target.slot, prop, rest[ prop ] || {}, apart, rec.targets ).filter( ( p ) => ( LOOSE( p ) === LOOSE( target.slot ) || ! controls.has( LOOSE( p ) ) ) && partPresent( { path: p, block: rec.name, node, db } ) );
-			if ( declared( state, prop ) || ! slots.some( ( p ) => look[ LOOSE( p ) ]?.has( changed ) ) || ( ! rest[ prop ] && read( prop ) ) ) {
+			if ( declared( state, prop ) || ( composed && longhands( prop ).some( ( p ) => declared( state, p ) ) ) || ! slots.some( ( p ) => look[ LOOSE( p ) ]?.has( changed ) ) || ( ! rest[ prop ] && read( prop ) ) ) {
 				continue;
 			}
 			const from = follows( state, prop );
@@ -405,7 +426,7 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 			// button's words turn light with the button), not at its own resting value, which the draft never shows there.
 			const above = ancestorLook( reads, rec, target, state, prop );
 			const inherited = above && [ ...stateDrafts( reads, above.id ).values() ].find( ( d ) => d.state === state && ! d.pseudo && d.prop === prop )?.perWidth;
-			const args = { node, block: rec.name, prop, draft: inherited ?? rest[ prop ], baseline: () => undefined, slots, calibration: cal, db, snapshot, log: [], state, siblings: ctx.siblings, rest: restValue( reads, target.id, prop ) };
+			const args = { node, block: rec.name, prop, draft: inherited ?? rest[ prop ], baseline: () => undefined, slots, calibration: cal, db, snapshot, log: [], state, siblings: ctx.siblings, rest: composed ? rest[ prop ] : restValue( reads, target.id, prop ) };
 			const res = gap ? { status: 'gap', gap } : resolveProperty( args );
 			// A value only the settings a content writer decided could paint (a brand glyph's hover colour, lib/fill-brand-glyph.mjs)
 			// is held by that decision: it is no gap, and it does not drop the ground held with it.
