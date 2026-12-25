@@ -540,6 +540,7 @@ exports[`sgs/product-card — Typed shape is a deprecation-free subset attribute
   "priceFontSize": "object",
   "priceFontSizeUnit": "string",
   "priceFontWeight": "string",
+  "priceFromLabelColour": "string",
   "priceFromLabelFontFamily": "string",
   "priceFromLabelFontSize": "object",
   "priceFromLabelFontSizeUnit": "string",

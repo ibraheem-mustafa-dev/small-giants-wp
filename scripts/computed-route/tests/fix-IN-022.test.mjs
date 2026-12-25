@@ -15,7 +15,7 @@ const setInline = ( inv, key, decl ) => { const e = inv.elements.find( ( x ) => 
 
 test( 'IN-022: Indus footer hours: today\'s gold and bold are the block\'s today colour and weight, and the block root keeps the usual look', () => {
 	const r = indus();
-	const a = hours( r ).attributes;
+	const a = hours( r ).decided;
 	assert.equal( a.hoursTodayColour, '#D8CA50' );
 	assert.equal( a.hoursTodayWeight, '700' );
 	assert.equal( a.hoursTodayBackground, undefined, 'today\'s row paints no ground, so none is written' );
@@ -25,14 +25,14 @@ test( 'IN-022: Indus footer hours: today\'s gold and bold are the block\'s today
 
 test( 'IN-022: a today ground that paints is the block\'s today background; rows that all look alike write no today setting', () => {
 	const r = indus( ( inv ) => setInline( inv, 'Root/677#0', 'background-color: rgb(19, 87, 155);' ) );
-	assert.equal( hours( r ).attributes.hoursTodayBackground, '#13579B' );
+	assert.equal( hours( r ).decided.hoursTodayBackground, '#13579B' );
 	const alike = indus( ( inv ) => {
 		const at = ( k ) => inv.elements.find( ( e ) => e.key === k );
 		const cells = ( k ) => inv.elements.filter( ( e ) => e.parentKey === k );
 		[ at( 'Root/677#0' ), ...cells( 'Root/677#0' ) ].forEach( ( e, i ) => { const src = [ at( 'Root/677#1' ), ...cells( 'Root/677#1' ) ][ i ]; e.attrs = { ...e.attrs, style: src.attrs.style }; e.resolved = JSON.parse( JSON.stringify( src.resolved ) ); } );
 		return inv;
 	} );
-	assert.deepEqual( TODAY.filter( ( k ) => k in hours( alike ).attributes ), [] );
+	assert.deepEqual( TODAY.filter( ( k ) => k in ( hours( alike ).decided ?? {} ) ), [] );
 } );
 
 test( 'IN-022 negative controls: no today row, one row, a weight the block cannot take and a transparent ground write nothing', () => {

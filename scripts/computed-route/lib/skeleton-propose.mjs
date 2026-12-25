@@ -637,8 +637,9 @@ export function proposeSkeleton( { inventory, facts, surface, singlePost = false
 			R.hoursRows?.parts?.rootApart?.length && node.draftSlots?.[ R.hoursRows.parts.row ] && ( node.draftRootApart = [ ...R.hoursRows.parts.rootApart ] );
 			const separator = hoursRowSeparator( r.hoursRun.map( ( k ) => m.byKey[ k ] ).filter( Boolean ) );
 			separator && ( node.attributes = { ...node.attributes, separators: separator } );
-			// Today's row is the block's today settings (colour, weight, ground), written where it differs from the usual row.
-			node.attributes = { ...node.attributes, ...hoursTodayLook( { today: hoursRead.today, usual: hoursRead.usual } ) };
+			// Today's row is the block's today settings (colour, weight, ground), decided where it differs from the usual row.
+			const today = hoursTodayLook( { today: hoursRead.today, usual: hoursRead.usual } );
+			Object.keys( today ).length && ( node.decided = { ...node.decided, ...today } );
 		}
 		const hoursWords = 'hoursRows' === r.rule && r.hoursExtras ? r.hoursExtras : null;
 		const textBlock = R.wrappedWords?.block;
