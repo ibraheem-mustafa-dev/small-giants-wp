@@ -81,3 +81,9 @@ body.sgs-choice-controls--label-row .woocommerce-form__label-for-checkbox.woocom
 .wc-block-components-checkbox .wc-block-components-checkbox__mark {
 	display: none;
 }
+
+/* WooCommerce's filter tick list lays a faint square of the text colour over an unticked box; the shared look draws the
+   box alone. The doubled class outranks WooCommerce's rule whichever loads last. */
+.wc-block-product-filter-checkbox-list__input-wrapper.wc-block-product-filter-checkbox-list__input-wrapper::before {
+	display: none;
+}

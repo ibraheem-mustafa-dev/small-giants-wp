@@ -4,6 +4,7 @@
  *
  * - A switch block placed after a group's controls stays outside every group, so a closed group never hides it.
  * - The segmented row takes the chip background the chips block chose; a block that chose none leaves it transparent.
+ * - Under a site's tick box look (choice-controls.css), WooCommerce's faint square over an unticked box is gone.
  *
  * Run from the repo root: node --test theme/sgs-theme/tests/shop-filter-groups.test.mjs
  * Needs Playwright's Chromium (installed under scripts/computed-route).
@@ -83,4 +84,18 @@ test( 'a chips block that chose no background leaves the row transparent', async
 	assert.equal( await ground( after, '.sgs-shop-filters__segmented' ), 'rgba(0, 0, 0, 0)' );
 	await before.close();
 	await after.close();
+} );
+
+// WooCommerce's own rule for the square, as its block stylesheet prints it.
+const WOO_TINT = '.wc-block-product-filter-checkbox-list__input-wrapper::before{content:"";position:absolute;width:1em;height:1em;background:currentcolor;opacity:0.1}';
+
+test( "the tick box look draws the box alone; a site without it keeps WooCommerce's square", async () => {
+	const box = '<span class="wc-block-product-filter-checkbox-list__input-wrapper"><input type="checkbox"></span>';
+	const square = ( page ) => page.$eval( 'span', ( el ) => getComputedStyle( el, '::before' ).display );
+	for ( const [ look, expected ] of [ [ source( 'css/choice-controls.css' ), 'none' ], [ '', 'block' ] ] ) {
+		const page = await browser.newPage();
+		await page.setContent( `<!doctype html><style>${ look }</style><style>${ WOO_TINT }</style>${ box }` );
+		assert.equal( await square( page ), expected );
+		await page.close();
+	}
 } );
