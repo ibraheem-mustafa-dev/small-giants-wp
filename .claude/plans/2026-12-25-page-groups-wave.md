@@ -8,8 +8,8 @@ created: 2026-12-25
 
 ## Where it stands
 
-- **2026-12-25, 10:35.** The three sites were recloned this morning. Nine read-only checkers are comparing the register's 170 open points with the fresh clones; seven have reported, Eye Care's home and footer and Indus's pages and blog are still out. Nothing is built or deployed.
-- **Next step:** add the last two reports, prove the main causes by hand, have a `verifier` try to break each cause, then show Bean one list of causes and fixes. The build waits for Bean's yes.
+- **2026-12-25, 10:40.** The three sites were recloned this morning and all 170 open register points are hand-checked against the fresh clones: 48 are cured, 121 still differ or changed, 1 cannot be checked (MM-221, the payment provider's own fields). Nothing is built or deployed.
+- **Next step:** four independent checkers are trying to break each cause (brief `A:/sgs-tmp/reg24/VERIFY.md`); correct the causes with their results, then show Bean one list of causes and fixes. The build waits for Bean's yes.
 - **Needed from Bean:** nothing yet; the choices to put with the list are under "For Bean".
 
 Reports, one per checker: `A:/sgs-tmp/reg24/<name>.json` (brief `BRIEF.md`, lists `lists/`, printer `show.py <name> <width>`). Every cause below is a checker's finding until "Proved by hand" names it.
@@ -49,14 +49,29 @@ Reports, one per checker: `A:/sgs-tmp/reg24/<name>.json` (brief `BRIEF.md`, list
 16. **The clone never sets the shop options a checkout draft implies** (`lib/site-build-checkout-content.mjs`): collection as its own choice, the mobile field, hidden phone and flat lines, delivery and collection words, each delivery option's second line (EC-193, 202, 269, 271, MM-143).
 17. **Only one words setting per block follows the product** (EC-262): lists and mixed sentences show the first product's words on every product.
 
+### Moving timeline, article lists and other finds of the last two reports
+
+18. **A pinned full-width block shrinks to its column** (`fx-horizontal-panel.js::pin`: IN-098, IN-176): the pin freezes the width after the negative margins are zeroed. Fix: hold the laid-out width before pinning.
+19. **The draft's tall scroll wrapper is unwrapped and nothing reads what it stated:** pin length, tail and where the travel ends stay empty, and its centring turns into a 218px gap under the heading (`lib/fill-spacing.mjs::carriedGaps`). The inset is written as padding instead of the block's content width and gutter pair.
+20. **A look all copies share is written on the first copy only** (`lib/fill-width-ladder.mjs` calls `copyClassSlot` without the part's paint: photos on cards 2 to 5).
+21. **A box side equal to the block's default is not written at a narrower width though a wider value now reaches it** (timeline card photo inset at phone and tablet).
+22. **A root rule carries a part's look** (the outlined year's font on the timeline root makes every description bold).
+23. **A dynamic article list's own choices are never read:** link words, date format, card border, tag, filter chips, number shown (IN-129, 135, 136, 230); and `gridTemplateColumns` on `sgs/post-grid` paints the outer wrapper, not the grid (IN-137).
+24. **Custom CSS written as `& .sgs-<block>` never matches where the block is its own root** (IN-182, Delivery list): search every saved page for it.
+25. **One line drawn by two owners** (the list's separator setting and a Custom CSS border: Delivery; two settings claiming one border: EC-301).
+26. **The skeleton reads a variant's settings without the variant** (EC-073 picture tiles), and an overlay part it cannot see until it is set (Eye Care's hero has no visible fade).
+27. **A draft link of `#` is left as an empty or dead control** (EC-223).
+28. **A picture's hover scale is folded into its tile** (`apply-chrome-cards.mjs::itemCardHover`), and review stars and initials are matched as pictures (EC-257).
+29. **The site button's lift has no off switch on some blocks** (ALL-003, EC-305).
+
 ### Block faults and missing settings
 
 Buy box line spacing (EC-114), pill looks only passed on in one layout (EC-298, 117), size columns (EC-261), tablet photo 32px low (EC-265); brand strip width (IN-062); carousel's active dot overlapping (IN-079, Mama's home); timeline spacing (IN-198); separator size (MM-029); quote margin (IN-213); floating label start (IN-209); coupon and gift card Apply width and shadow (MM-142, 188); two order summaries on a tablet (extra-B); note after the summary (EC-277); first press on Pay lost after typing an address (EC-281); step title patch (MM-140); pay button gap (MM-200); footer address lines (`site_info_intake.py`); the rest in the reports.
 
 ## Proved by hand
 
-Nothing yet.
+Read in the code or the saved records: 1 (`opacity: 0` four times in the saved home page; `fill-read.mjs` stops no timer), 3, 5, 11 (`INITIAL`), 13, 14, 15, the per-layout pill looks, and the footer address lines (`site_info_intake.py::_value_for` ignores `row.lines`). The fixes have not been tried on four cases except where a report's `tried` says so.
 
 ## For Bean
 
-Recommended answers in brackets: the "Subscribe & save / One-off box" choice on Mama's product page, missing on the finished site too (look into it first); "Pick flavours" on boxes that need a flavour (keep); the colour in Eye Care's order line (keep); "Use same address for billing" (keep); postcode lookup, a paid service (leave out); Eye Care's zero-review strip.
+Recommended answers in brackets: "Pick flavours" on boxes that need a flavour (keep); the colour in Eye Care's order line (keep); "Use same address for billing" (keep); postcode lookup, a paid service (leave out); Eye Care's zero-review strip; the brand strip's hover shadow, which the draft clips (IN-062). "Subscribe & save" is already decided as a post-launch build (Spec 27, open question 2) and is no fault.
