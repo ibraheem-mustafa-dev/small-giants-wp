@@ -76,6 +76,15 @@ test( 'hover: the draft\'s hover move is read from its records, and whether the 
 	assert.equal( read( still, two, moved ).code, 'noHover', 'every copy has to have the hover' );
 } );
 
+test( 'equalRow: copies on one row in equal widths are counted per holder; a wrapped or content-sized row is not written', () => {
+	const pill = ( key, x, y, w = 106 ) => ( { key, box: { x, y, w, h: 50 } } );
+	const rows = [ pill( 'div:0>button:0', 0, 9 ), pill( 'div:0>button:1', 114, 9 ), pill( 'div:0>button:2', 228, 9 ) ];
+	assert.deepEqual( read( { equalRow: { part: 'p' } }, { p: at( rows ) } ).value, { desktop: 3 } );
+	assert.equal( read( { equalRow: { part: 'p' } }, { p: at( rows, rows, [ rows[ 0 ], rows[ 1 ], pill( 'div:0>button:2', 0, 67 ) ] ) } ).code, 'notEqualRow' );
+	assert.equal( read( { equalRow: { part: 'p' } }, { p: at( [ pill( 'div:0>button:0', 0, 9, 105 ), pill( 'div:0>button:1', 114, 9, 116 ) ] ) } ).code, 'notEqualRow' );
+	assert.ok( read( { equalRow: { part: 'p' } }, { p: at( [ ...rows, pill( 'div:1>button:0', 0, 90 ), pill( 'div:1>button:1', 114, 90 ) ] ) } ).gap );
+} );
+
 test( 'columns: the tracks of a drawn grid per device, a device only where it differs; a flex row has none', () => {
 	const grid = ( t ) => [ el( { display: 'grid', 'grid-template-columns': t } ) ];
 	assert.deepEqual( read( { columns: { part: 'p' } }, { p: at( grid( '100px 100px 100px' ) ) } ).value, { desktop: 3 } );

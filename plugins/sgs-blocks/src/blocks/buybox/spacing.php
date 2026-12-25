@@ -81,6 +81,19 @@ if ( ! function_exists( 'sgs_buybox_spacing_css' ) ) {
 			}
 		}
 
+		// Option columns per device for the pill pickers; tile pickers keep their own grid.
+		$counts = is_array( $attributes['pickerPillColumns'] ?? null ) ? $attributes['pickerPillColumns'] : array();
+		$tiers  = array();
+		foreach ( array( 'desktop', 'tablet', 'mobile' ) as $tier ) {
+			$count = (int) ( $counts[ $tier ] ?? 0 );
+			if ( $count >= 1 && $count <= 12 ) {
+				$tiers[ $tier ] = array( 'grid-template-columns:repeat(' . $count . ',minmax(0,1fr))' );
+			}
+		}
+		if ( $tiers ) {
+			$rules[] = sgs_emit_tier_decls( $root_sel . ' .sgs-option-picker:not(.sgs-option-picker--tile) .sgs-option-picker__options', $tiers );
+		}
+
 		return $rules;
 	}
 }

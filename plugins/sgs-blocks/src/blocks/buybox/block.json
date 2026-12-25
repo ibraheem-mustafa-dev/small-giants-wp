@@ -286,7 +286,8 @@
 						"layout"
 					],
 					"attrMap": {
-						"css:gap": "pickerPillGap"
+						"css:gap": "pickerPillGap",
+						"css:grid-template-columns": "pickerPillColumns"
 					},
 					"_note": "The row of a picker's options (pills or tiles): pickerPillGap is the space between them."
 				},
@@ -4338,6 +4339,11 @@
 			"type": "string",
 			"default": "",
 			"description": "Space between a picker's label row and its options, as a CSS length. Empty keeps 6px."
+		},
+		"pickerPillColumns": {
+			"type": "object",
+			"default": {},
+			"description": "Number of options per row of each pill picker (not tile pickers), per device {desktop, tablet, mobile}, each a whole number from 1 to 12. Empty keeps the stylesheet's three, two on a narrow phone."
 		},
 		"pickerPillGap": {
 			"type": "string",

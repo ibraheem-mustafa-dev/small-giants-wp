@@ -1,6 +1,10 @@
 import { __ } from '@wordpress/i18n';
-import { PanelBody } from '@wordpress/components';
-import { SgsLengthControl, SgsBoxControl } from '../../components';
+import { PanelBody, TextControl } from '@wordpress/components';
+import {
+	SgsLengthControl,
+	SgsBoxControl,
+	ResponsiveOverride,
+} from '../../components';
 
 const ROW_SIDES = [ 'top', 'bottom' ];
 const ABOVE_SIDES = [ 'top' ];
@@ -65,6 +69,42 @@ export function BuyboxSpacingPanel( { attributes, setAttributes } ) {
 					'sgs-blocks'
 				)
 			) }
+			<ResponsiveOverride
+				label={ __( 'Pill options per row', 'sgs-blocks' ) }
+				value={ attributes.pickerPillColumns }
+				onChange={ ( obj ) =>
+					setAttributes( { pickerPillColumns: obj } )
+				}
+			>
+				{ ( { ownValue, setOwnValue } ) => (
+					<TextControl
+						type="number"
+						min={ 1 }
+						max={ 12 }
+						label={ __( 'Pill options per row', 'sgs-blocks' ) }
+						value={ ownValue ?? '' }
+						onChange={ ( val ) =>
+							setOwnValue(
+								'' === val
+									? undefined
+									: Math.min(
+											12,
+											Math.max(
+												1,
+												parseInt( val, 10 ) || 1
+											)
+									  )
+							)
+						}
+						help={ __(
+							'Empty = three, two on a narrow phone. Tile pickers keep their own grid.',
+							'sgs-blocks'
+						) }
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+					/>
+				) }
+			</ResponsiveOverride>
 			{ length(
 				'configColGap',
 				__( 'Space between the column’s lines', 'sgs-blocks' ),

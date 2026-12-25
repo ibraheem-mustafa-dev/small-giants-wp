@@ -100,6 +100,13 @@ final class BuyboxSpacingTest extends TestCase {
 		$this->assertStringNotContainsString( 'config-col', self::css( array() ), 'empty leaves the stylesheet to it' );
 	}
 
+	public function test_pill_columns_per_device_set_the_options_grid_of_pill_pickers_only(): void {
+		$this->assertStringNotContainsString( 'option-picker__options{grid-template-columns', self::css() );
+		$css = self::css( array( 'pickerPillColumns' => array( 'desktop' => 3, 'mobile' => 99 ) ) );
+		$this->assertStringContainsString( '.BB.wp-block-sgs-buybox .sgs-option-picker:not(.sgs-option-picker--tile) .sgs-option-picker__options{grid-template-columns:repeat(3,minmax(0,1fr));}', $css );
+		$this->assertStringNotContainsString( 'repeat(99', $css );
+	}
+
 	public function test_a_value_that_is_not_a_css_length_prints_nothing(): void {
 		$css = self::css( array( 'pickerGroupGap' => 'red; display:none', 'cartActionsGap' => '10px}body{x' ) );
 		$this->assertStringNotContainsString( 'display:none', $css );

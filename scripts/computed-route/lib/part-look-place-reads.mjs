@@ -13,6 +13,9 @@
 //   from.stickyBelow  { part }: how far below the draft's pinned header the part's own sticky `top` leaves it, as a px length (the part's
 //                     `sticky:below` read, lib/fill-part-look-page.mjs::stickyBelowHeader), at the widest width that draws it pinned; a
 //                     part that is not pinned there writes nothing
+//   from.equalRow     { part }: how many copies each row of them holds where, at every width that draws them, the copies an element
+//                     holds stand on one row in equal widths (to a pixel): { desktop: n }; rows of different sizes are a gap, anything else
+//                     writes nothing
 //   from.columns      { part }: the number of columns of the grid the draft draws the part as, per device, a tier only where it differs
 //                     from the one above; a part that is no grid at the widest width writes nothing
 //
@@ -123,6 +126,27 @@ const READERS = {
 			return split( part, lengths );
 		}
 		return parseFloat( lengths[ 0 ] ) > 0 ? { value: lengths[ 0 ], evidence: `the draft pins its ${ part } ${ lengths[ 0 ] } below its pinned header` } : { code: 'flush' };
+	},
+	equalRow( { part }, { reads } ) {
+		let count = null;
+		for ( const w of WIDTHS ) {
+			const groups = new Map();
+			for ( const i of copies( reads, part, w ) ) {
+				const holder = String( i.key ).replace( />[^>]*$/, '' );
+				groups.set( holder, [ ...( groups.get( holder ) || [] ), i ] );
+			}
+			for ( const group of groups.values() ) {
+				const [ first ] = group;
+				if ( group.length < 2 || group.some( ( i ) => Math.abs( i.box.y - first.box.y ) > 1 || Math.abs( i.box.w - first.box.w ) > 1 ) ) {
+					return { code: 'notEqualRow' };
+				}
+				if ( null !== count && group.length !== count ) {
+					return split( part, [ count, group.length ] );
+				}
+				count = group.length;
+			}
+		}
+		return count ? { value: { desktop: count }, evidence: `the draft keeps its ${ count } ${ part } copies in equal columns on one row at every width` } : { code: 'notDrawn' };
 	},
 	columns( { part }, { reads } ) {
 		const value = {};

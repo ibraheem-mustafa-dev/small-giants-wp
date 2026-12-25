@@ -67,9 +67,9 @@
 //   from.corner             { part, within }: the corner of the `within` box (`top-left`, `top-right`, `bottom-left`, `bottom-right`) the part's
 //                           centre sits in, read at every width the part is drawn inside it; a centre not near a corner, or copies that
 //                           disagree, is a gap
-//   from.tilt, from.inset, from.shift, from.hoverStill, from.spaceAbove, from.stickyBelow, from.columns
+//   from.tilt, from.inset, from.shift, from.hoverStill, from.spaceAbove, from.stickyBelow, from.equalRow, from.columns
 //                           the part's turn, its distance from an edge or from the part above, its move at rest or on hover, how far below a pinned header it
-//                           pins, and its grid's columns
+//                           pins, how many equal copies make its one row, and its grid's columns
 //                           (lib/part-look-place-reads.mjs; `shifts`: hoverShiftsOf( intake records ))
 //   from.fills              { part, against }: the part as wide (within 1px) as the widest of `against`: `value`, else nothing
 //   from.sameLook           { part, other: { surface, part }, props }: the part shares those computed values with a part another surface

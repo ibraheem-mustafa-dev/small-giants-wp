@@ -597,6 +597,16 @@
 					"note": "the draft's hover moves an option and leaves its fill and words alone"
 				},
 				{
+					"setting": "pickerPillColumns",
+					"from": {
+						"equalRow": {
+							"part": "picker-pill"
+						}
+					},
+					"whenFound": "picker-pill",
+					"note": "a draft that keeps a picker's pills in equal columns on one row at every width has that many per row; the block otherwise shows two on a narrow phone"
+				},
+				{
 					"setting": "stickyBar",
 					"from": {
 						"tiers": "sticky-bar"

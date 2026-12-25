@@ -530,6 +530,13 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 			) };}`;
 		}
 	} );
+	const pillColumns = parseInt(
+		tierValueOf( attributes.pickerPillColumns, tier ) || 0,
+		10
+	);
+	if ( pillColumns >= 1 && pillColumns <= 12 ) {
+		css += `${ root } .sgs-option-picker:not(.sgs-option-picker--tile) .sgs-option-picker__options{grid-template-columns:repeat(${ pillColumns },minmax(0,1fr));}`;
+	}
 	const galleryThumbSizeValue = safeLength(
 		tierValueOf( attributes.galleryThumbSize, tier ) || ''
 	);
