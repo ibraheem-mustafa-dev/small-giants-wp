@@ -310,6 +310,9 @@ test( 'a mirror\'s REST requests are dispatched in-process through wp-cli: the r
 	assert.deepEqual( await res.json(), { id: 9 } );
 	await assert.rejects( f( 'http://localhost/wp-json/wp/v2/media', { method: 'POST', body: Buffer.from( 'png' ) } ), /binary upload cannot go through wp-cli/ );
 	await assert.rejects( wpFetch( () => 'no result' )( 'http://localhost/wp-json/' ), /answered no REST result/ );
+	const asked = [];
+	const file = await wpFetch( () => assert.fail( 'a file is no REST route' ), async ( ...a ) => ( asked.push( a ), { ok: true } ) )( 'http://localhost/wp-content/uploads/p.png', { method: 'HEAD' } );
+	assert.deepEqual( [ file.ok, asked ], [ true, [ [ 'http://localhost/wp-content/uploads/p.png', { method: 'HEAD' } ] ] ], 'a file is asked for at its own address' );
 } );
 
 test( 'MUST FAIL: both fixture products are created with catalogue visibility hidden, so no shop listing, search or filter shows them', async () => {

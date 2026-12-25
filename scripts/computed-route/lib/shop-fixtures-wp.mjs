@@ -1,7 +1,7 @@
 // A `fetch` stand-in that runs the fixtures' REST requests inside a site through wp-cli, for a local mirror: the mirrors keep
 // no application password (their secrets file holds only the login), and WordPress dispatches the request in-process
 // (`rest_do_request`) as the wp-cli user. A request body is JSON; a binary upload (an image) is refused, so the mirror must
-// already hold the fixture image.
+// already hold the fixture image. A read of a file's own address (no `/wp-json`) goes to the mirror itself: WordPress has no route for it.
 import { evalScript } from './calibration-refs.mjs';
 
 const MARK = 'SGSREST:';
@@ -16,9 +16,12 @@ echo '${ MARK }' . wp_json_encode( array( 'status' => $res->get_status(), 'data'
 `;
 
 // `wp` is a wp-cli runner `(args, stdin) => stdout` (calibration-refs.mjs::wpCommand).
-export function wpFetch( wp ) {
+export function wpFetch( wp, net = fetch ) {
 	return async ( url, init = {} ) => {
 		const u = new URL( url );
+		if ( ! init.body && ! u.pathname.startsWith( '/wp-json' ) ) {
+			return net( url, init );
+		}
 		if ( init.body && 'string' !== typeof init.body ) {
 			throw new Error( 'a binary upload cannot go through wp-cli: add the fixture image to the mirror first' );
 		}
