@@ -3,7 +3,7 @@
 // where the draft does.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sliderArrowRowWrites, rowAt, arrowRowFacts, declaredArrowRow } from '../lib/fill-slider-arrow-row.mjs';
+import { arrowIconWrites, sliderArrowRowWrites, rowAt, arrowRowFacts, declaredArrowRow } from '../lib/fill-slider-arrow-row.mjs';
 
 const R = ( x, y, w, h ) => ( { rect: { x, y, w, h } } );
 const NAME = 'sgs/testimonial-slider';
@@ -180,4 +180,31 @@ test( 'a flush end row writes no alignment or inset; a centred row writes its al
 	assert.deepEqual( [ paused.arrowHeaderAlign, paused.arrowPosition ], [ { tablet: 'start', mobile: 'end' }, undefined ], 'the arrow position would move the pause button too' );
 	const noFloat = run( { widths: wrapping, declared: PLACED.slice( 0, 3 ) } ).attrs;
 	assert.deepEqual( [ noFloat.arrowHeaderAlign, noFloat.arrowPosition ], [ { tablet: 'start', mobile: 'end' }, undefined ] );
+} );
+
+// The arrows' drawings (Indus draws one arrow and turns the previous one by CSS).
+const icons = ( a1, a2, set = {} ) => {
+	const nodes = [ { index: 0, name: NAME, targets: [ { id: 'a1', slot: nth( NAME, 'arrow', 1 ) }, { id: 'a2', slot: nth( NAME, 'arrow', 2 ) } ] } ];
+	const flat = [ { ref: 's', attributes: { ...set } } ];
+	const out = arrowIconWrites( { nodes, flat, refOf: ( n ) => n.ref, reads: { widths: { 1440: { a1: { svg: { markup: a1 } }, a2: { svg: { markup: a2 } } } } }, declares: () => true, defaultOf: ( b, a ) => ( 'arrowIconPrev' === a ? 'chevron-left' : 'chevron-right' ) } );
+	return { out, attrs: flat[ 0 ].attributes };
+};
+const svg = ( body, box = '0 0 16 16' ) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${ box }">${ body }</svg>`;
+const ARROW = svg( '<line x1="3" y1="8" x2="12" y2="8"/><polyline points="8.5,4.5 12,8 8.5,11.5"/>' );
+const CHEVRON = ( d ) => svg( `<path d="${ d }"/>`, '0 0 24 24' );
+
+test( 'one arrow drawing turned by CSS writes the left and right forms of the icon it is drawn after', () => {
+	assert.deepEqual( icons( ARROW, ARROW ).attrs, { arrowIconPrev: 'arrow-left', arrowIconNext: 'arrow-right' } );
+} );
+
+test( 'two chevrons drawn as the block already draws them write nothing, and a held icon stays', () => {
+	assert.deepEqual( icons( CHEVRON( 'm15 18-6-6 6-6' ), CHEVRON( 'm9 18 6-6-6-6' ) ).attrs, {} );
+	assert.deepEqual( icons( ARROW, ARROW, { arrowIconNext: 'move-right' } ).attrs, { arrowIconPrev: 'arrow-left', arrowIconNext: 'move-right' } );
+} );
+
+test( 'a drawing after no Lucide icon is reported, not written', () => {
+	const odd = svg( '<path d="M1 1 L2 9 L9 3 L4 4 L8 15 L15 1"/>' );
+	const { out, attrs } = icons( odd, odd );
+	assert.deepEqual( attrs, {} );
+	assert.match( out.notes.join( ' ' ), /no Lucide icon/ );
 } );

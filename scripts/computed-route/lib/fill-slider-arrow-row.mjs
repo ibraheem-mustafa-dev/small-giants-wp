@@ -22,6 +22,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setAttr } from './tree.mjs';
 import { TIER_OF } from './fill-held.mjs';
+import { lucideNearest } from './fill-icon.mjs';
 import { fileURLToPath } from 'node:url';
 
 export const ARROW_PLACEMENT = 'arrowPlacement';
@@ -191,6 +192,52 @@ export function sliderArrowRowWrites( { nodes, flat, refOf, reads, declares, def
 			out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop, attr, before: set.before, after: set.after, widths: verdicts.map( ( [ w ] ) => w ), how: 'slider-arrow-row' } );
 		}
 		out.notes.push( `${ ref } ${ rec.name }: the draft draws its arrows in the header row, ${ verdicts[ 0 ][ 1 ].gap }px above ${ where } at ${ verdicts[ 0 ][ 0 ] }, so ${ ARROW_PLACEMENT } is header and ${ ARROW_GAP } is ${ value }` );
+	}
+	return out;
+}
+
+// The arrows' drawings. A block that names the Lucide icon of each arrow (`arrowIconPrev`, `arrowIconNext`) takes the icon each
+// draft arrow is drawn after (lib/fill-icon.mjs::lucideNearest, by outline where the draft drew it from other commands), read from the
+// arrows at the widest width both are drawn. A draft that draws both arrows from one icon and turns one by CSS gives the same name
+// twice: a name that points left or right is then written pointing left for the previous arrow and right for the next one. An
+// arrow that already holds an icon, or whose drawing is after no Lucide icon (reported), is left as it is.
+const ICONS = [ 'arrowIconPrev', 'arrowIconNext' ];
+const SIDEWAYS = /(?<=^|-)(?:left|right)(?=-|$)/g;
+const pointing = ( name, side ) => name.replace( SIDEWAYS, side );
+const nthOf = ( slot ) => Number( /:nth-of-type\((\d+)\)$/.exec( slot )?.[ 1 ] ?? 0 );
+
+export function arrowIconWrites( { nodes, flat, refOf, reads, declares, defaultOf = () => undefined, nameOf = ( markup ) => lucideNearest( markup, 1, undefined, 2 ) } ) {
+	const out = { writes: [], notes: [] };
+	const widths = Object.keys( reads?.widths || {} ).map( Number ).sort( ( a, b ) => b - a );
+	for ( const rec of nodes ) {
+		const node = flat[ rec.index ];
+		if ( ! ICONS.every( ( attr ) => declares( rec.name, attr ) ) ) {
+			continue;
+		}
+		const arrows = rec.targets.filter( ( t ) => atPart( t.slot, rec.name, 'arrow' ) ).sort( ( a, b ) => nthOf( a.slot ) - nthOf( b.slot ) );
+		if ( 2 !== arrows.length ) {
+			continue;
+		}
+		const markupAt = ( w, t ) => reads.widths[ w ]?.[ t.id ]?.svg?.markup;
+		const width = widths.find( ( w ) => arrows.every( ( t ) => markupAt( w, t ) ) );
+		if ( undefined === width ) {
+			continue;
+		}
+		const read = arrows.map( ( t ) => nameOf( markupAt( width, t ) ) );
+		const turned = read[ 0 ] && read[ 0 ] === read[ 1 ] && SIDEWAYS.test( read[ 0 ] );
+		SIDEWAYS.lastIndex = 0;
+		const names = turned ? [ pointing( read[ 0 ], 'left' ), pointing( read[ 0 ], 'right' ) ] : read;
+		ICONS.forEach( ( attr, i ) => {
+			if ( ! names[ i ] ) {
+				out.notes.push( `${ refOf( node ) } ${ rec.name }: the draft's ${ i ? 'next' : 'previous' } arrow is drawn after no Lucide icon, so ${ attr } is not written` );
+				return;
+			}
+			if ( undefined !== node.attributes?.[ attr ] || names[ i ] === defaultOf( rec.name, attr ) ) {
+				return;
+			}
+			const set = setAttr( node, { attr, value: names[ i ], merge: 'replace' } );
+			out.writes.push( { node: refOf( node ), index: rec.index, block: rec.name, slot: '', prop: 'd', attr, before: set.before, after: set.after, widths: [ width ], how: 'slider-arrow-row' } );
+		} );
 	}
 	return out;
 }
