@@ -99,7 +99,7 @@ if ( ! function_exists( 'sgs_business_info_map_bar_css' ) ) {
 			'mobile'  => SGS_Breakpoints::media( 'mobile' ),
 		);
 		foreach ( $media as $tier => $query ) {
-			$sides = sgs_box_object_property_list( $tiers[ $tier ] ?? null, 'padding-' );
+			$sides = sgs_box_object_property_list( $tiers[ $tier ] ?? null, '--sgs-bi-map-bar-pad-' );
 			if ( $sides ) {
 				$rule = $bar . '{' . implode( ';', $sides ) . ';}';
 				$css .= '' === $query ? $rule : $query . '{' . $rule . '}';

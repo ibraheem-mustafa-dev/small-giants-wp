@@ -465,7 +465,7 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 0.5em 1em;
-	padding: 0.85em 1em;
+	padding: var(--sgs-bi-map-bar-pad-top, 0.85em) var(--sgs-bi-map-bar-pad-right, 1em) var(--sgs-bi-map-bar-pad-bottom, 0.85em) var(--sgs-bi-map-bar-pad-left, 1em);
 	border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
 }
 

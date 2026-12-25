@@ -468,6 +468,12 @@ const ATTR_ELEMENT_OVERRIDES = {
 	'account::signedOutMaxWidth': [ 'signed-out-max-width' ],
 	// sgs/gift-order: the tile gap is the space between the two tiles (`__tiles`), never the space inside one (`__tile`).
 	'gift-order::giftTileGap': [ 'tiles' ],
+	// The bar's button takes this padding, scoped under the bar; the bar's own
+	// padding is a different element.
+	'buybox::stickyBarButtonPadding': [ 'add-to-cart' ],
+	// The price line's gap is printed by a uid rule that outranks the stylesheet
+	// default; the other row gaps in the file belong to other elements.
+	'product-card::priceRowGap': [ 'price-row' ],
 };
 
 /**
