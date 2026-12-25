@@ -26,15 +26,22 @@
 //     sign-in link `loginLink` (the words before it `loginPrefix`) and turns on the checkout's sign-in reminder, the email
 //     field's label `emailLabel`, a town field's (`address-level2`, else one named or worded as a town or city) `cityLabel`,
 //     the new account's password box `newPasswordLabel`; the express divider's words `expressDivider`;
-//   - no note field (a textarea outside the gift step) removes WooCommerce's order-note block.
+//   - no note field (a textarea outside the gift step) removes WooCommerce's order-note block;
+//   - delivery drawn as two cards, one of them worded as collecting, is WooCommerce's Ship / Collect toggle
+//     (`checkout-shipping-method-block`): the cards' titles are its two labels (`showIcon` off when neither card draws a picture),
+//     it takes the step's heading, and the summary's delivery line takes the draft's two words for it (`collectionLabel`,
+//     `deliveryLabel`).
+// The shop settings the draft implies (runCheckoutOptions): local pickup with one location (its details the collect card's line)
+// in place of the classic collection rate; the mobile field under Contact (`sgs_checkout_mobile_field`) from the contact step's
+// telephone field; WooCommerce's phone and second address line hidden where the draft's address step draws neither; each delivery
+// option's line as its shipping method's description (`sgs_description`).
 // Parts the draft does not draw keep WooCommerce's default (Bean's D-6), except WooCommerce's stock terms sentence (the terms
 // block): it is removed whenever the draft draws no such sentence, whether it draws no terms line at all or words its own terms
 // as a note (Bean, 2026-12-13, R158 EC-214). The one case it stays is a terms line the draft draws whose words cannot be written
 // (a link to no page of the site): the site's consent line is not dropped for that. A setting the page already holds with another value
 // is kept and noted, as the account piece does; a block the page already holds (the gift step, a note with the same words) is
 // not placed twice. Only words, modes and blocks are planned: the look is Fill's (a note carries the draft line it was read from).
-// The two site options the plan names (the account at checkout, the sign-in reminder) are the one thing written to the site:
-// `site-build.mjs --checkout-options [--apply]` runs `runCheckoutOptions` alone; a whole build runs it after the shop options. Pure
+// The site settings the plan names are the one thing written to the site: `site-build.mjs --checkout-options [--apply]` runs `runCheckoutOptions` alone; a whole build runs it after the shop options. Pure
 // apart from readCheckoutArtefacts and runCheckoutOptions.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -62,6 +69,7 @@ export const WC = {
 	address: 'woocommerce/checkout-shipping-address-block',
 	billing: 'woocommerce/checkout-billing-address-block',
 	methods: 'woocommerce/checkout-shipping-methods-block',
+	toggle: 'woocommerce/checkout-shipping-method-block',
 	payment: 'woocommerce/checkout-payment-block',
 	actions: 'woocommerce/checkout-actions-block',
 	terms: 'woocommerce/checkout-terms-block',
@@ -73,6 +81,13 @@ export const PAY_LATER = 'sgs/pay-later-message';
 export const SIGNUP_OPTION = 'woocommerce_enable_signup_and_login_from_checkout';
 export const REMINDER_OPTION = 'woocommerce_enable_checkout_login_reminder';
 export const WITH_PRICE = 'is-style-with-price';
+export const MOBILE_OPTION = 'sgs_checkout_mobile_field';
+export const PHONE_OPTION = 'woocommerce_checkout_phone_field';
+export const LINE2_OPTION = 'woocommerce_checkout_address_2_field';
+export const PICKUP_OPTION = 'woocommerce_pickup_location_settings';
+export const PICKUP_LOCATIONS_OPTION = 'pickup_location_pickup_locations';
+// Not an option of WordPress's: the name the step records the shipping methods' descriptions under.
+export const DESCRIPTIONS_OPTION = 'sgs_shipping_descriptions';
 const WC_SEPARATOR = '·';
 
 const ws = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
@@ -84,6 +99,13 @@ const AMOUNT_IN = /[£$€]\s?\d|\d\s?[£$€]/;
 const LETTER = /\p{L}/u;
 // A field that asks for the town or city, where it states no autocomplete token.
 const TOWN = /\b(town|city)\b/i;
+// Words naming a delivery choice the shopper collects themselves.
+const COLLECT = /\b(collect(ion)?|pick[ -]?up)\b/i;
+// A card's price, on its own: never its title or its line.
+const PRICE_ONLY = /^(free|\+?\s*[£$€]\s?[\d.,]+)$/i;
+// Fields asking for the postcode (the address step) and for a second address line.
+const POSTCODE = /\bpost ?code\b|\bzip\b/i;
+const LINE2 = /address line 2|\b(flat|apartment|suite|unit)\b/i;
 const live = ( s ) => /\{\{/.test( String( s ?? '' ) );
 // A tick drawn as a character.
 const TICK_MARK = /^[✓✔]$/;
@@ -276,7 +298,18 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 	const contact = steps.find( ( s ) => fieldsIn( s ).some( ( f ) => 'email' === typeOf( f ) || 'email' === tokenOf( f ) ) ) || null;
 	const rest = steps.filter( ( s ) => s !== contact && ! giftSteps.includes( s ) );
 	const payment = rest.find( ( s ) => fieldsIn( s ).some( ( f ) => /^cc-/.test( tokenOf( f ) ) ) ) || [ ...rest ].reverse().find( ( s ) => fieldsIn( s ).length ) || null;
+	// The delivery options a step draws: its buttons with a title and a line of their own (a price is neither).
+	const leavesOf = ( b ) => below( b ).filter( ( d ) => hasWords( d ) && ! below( d ).slice( 1 ).some( hasWords ) && ! PRICE_ONLY.test( words( d ) ) );
+	const optionsOf = ( s ) => choicesIn( s ).map( ( b ) => ( { button: b, leaves: leavesOf( b ) } ) ).filter( ( c ) => c.leaves.length >= 2 )
+		.map( ( { button, leaves } ) => ( { button, name: words( leaves[ 0 ] ), line: words( leaves[ leaves.length - 1 ] ), collect: COLLECT.test( words( leaves[ 0 ] ) ) } ) );
+	const delivery = rest.filter( ( s ) => s !== payment ).map( ( s ) => ( { step: s, options: optionsOf( s ) } ) ).find( ( d ) => d.options.length ) || null;
+	// Two options, one of them collecting: WooCommerce's Ship / Collect toggle.
+	const toggle = delivery && 2 === delivery.options.length && 1 === delivery.options.filter( ( o ) => o.collect ).length ? delivery : null;
 	const blocksFor = ( s ) => {
+		if ( s === toggle?.step ) {
+			// WooCommerce draws the toggle, then the address, then the rates.
+			return fieldsIn( s ).length ? [ WC.toggle, WC.address, WC.methods ] : [ WC.toggle, WC.methods ];
+		}
 		if ( s === contact ) {
 			return [ WC.contact ];
 		}
@@ -421,6 +454,33 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 		newPassword && ( strings.newPasswordLabel = newPassword );
 	}
 
+	// The mobile field the contact step draws, and what the address step (the one asking for a postcode) leaves out.
+	const isTel = ( f ) => 'tel' === typeOf( f ) || /^tel/.test( tokenOf( f ) );
+	const labelled = ( f ) => ws( ancestors( f ).find( ( a ) => 'label' === a.tag )?.text );
+	const telField = contact ? fieldsIn( contact ).find( isTel ) : null;
+	const mobile = telField && ( labelled( telField ) || ws( srcAttrs( telField ).placeholder ) ) ? { label: labelled( telField ), placeholder: ws( srcAttrs( telField ).placeholder ) } : null;
+	const fieldWords = ( f ) => `${ srcAttrs( f ).name ?? '' } ${ labelled( f ) } ${ srcAttrs( f ).placeholder ?? '' }`;
+	const addressStep = steps.find( ( s ) => fieldsIn( s ).some( ( f ) => 'postal-code' === tokenOf( f ) || POSTCODE.test( fieldWords( f ) ) ) ) || null;
+	const hidePhone = !! addressStep && ! fieldsIn( addressStep ).some( isTel );
+	// A second line the draft draws only in another state (behind an "add a line" control) is still drawn.
+	const addressTpl = addressStep ? templateOf( addressStep ) : null;
+	const tplLine2 = !! addressTpl && [ ...templateBelow( addressTpl ) ].some( ( t ) => 'input' === t.tag && Object.entries( t.attrs ).some( ( [ k, v ] ) => ( /auto-?complete$/i.test( k ) && 'address-line2' === v ) || ( /^(placeholder|name)$/i.test( k ) && LINE2.test( v ) ) ) );
+	const hideLine2 = !! addressStep && ! tplLine2 && ! fieldsIn( addressStep ).some( ( f ) => 'address-line2' === tokenOf( f ) || LINE2.test( fieldWords( f ) ) );
+
+	// The summary's delivery line, where the draft words it by whether the shopper collects.
+	if ( toggle && summary ) {
+		const L = logicOf( source || '' );
+		const t = templateOf( summary );
+		const holes = t ? [ ...templateBelow( t ) ].map( ( x ) => /^\s*\{\{\s*([A-Za-z_$][\w$]*)\s*\}\}\s*$/.exec( ownText( x ) )?.[ 1 ] ).filter( Boolean ) : [];
+		for ( const hole of holes ) {
+			const words2 = L ? collectWords( L, hole ) : null;
+			if ( words2 ) {
+				Object.assign( strings, words2 );
+				break;
+			}
+		}
+	}
+
 	// The discount box in the summary (an entry no step holds): the words that name its field are the coupon panel's title.
 	const couponField = summary ? below( summary ).find( ( f ) => isEntry( f ) && 'text' === ( typeOf( f ) || 'text' ) && ! tokenOf( f ) ) : null;
 	const couponTitle = couponField ? ws( ancestors( couponField ).find( ( a ) => 'label' === a.tag )?.text ) || ws( srcAttrs( couponField ).placeholder ) : '';
@@ -476,7 +536,31 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 		gift = { key: g.step.key, attrs };
 	}
 
-	return { steps: read, numbered, pay: payRead, notesBefore, notesAfter, terms, termsUnwritten, summary: summary?.key ?? null, strings, editLabel, brand, payLater, payLaterKey, summaryNotes, orderNote, signup, reminder, gift, gaps };
+	const cards = delivery ? {
+		key: delivery.step.key,
+		toggle: !! toggle,
+		icon: delivery.options.some( ( o ) => below( o.button ).some( ( n ) => [ 'svg', 'img' ].includes( n.tag ) ) ),
+		options: delivery.options.map( ( { name, line, collect } ) => ( { name, line, collect } ) ),
+	} : null;
+
+	return { delivery: cards, mobile, hidePhone, hideLine2, steps: read, numbered, pay: payRead, notesBefore, notesAfter, terms, termsUnwritten, summary: summary?.key ?? null, strings, editLabel, brand, payLater, payLaterKey, summaryNotes, orderNote, signup, reminder, gift, gaps };
+}
+
+// The draft's two words for the summary's delivery line: `name: <x> === 'collect' ? 'Collection' : 'Delivery'` in its logic.
+function collectWords( L, name ) {
+	for ( const n of L.all ) {
+		const value = ( 'ObjectProperty' === n.type && n.key?.name === name && n.value ) || ( 'VariableDeclarator' === n.type && n.id?.name === name && n.init );
+		if ( ! value || 'ConditionalExpression' !== value.type ) {
+			continue;
+		}
+		const { test, consequent, alternate } = value;
+		const compared = [ test.left, test.right ].find( ( x ) => 'StringLiteral' === x?.type && COLLECT.test( x.value ) );
+		if ( compared && /^[=!]==?$/.test( test.operator ) && 'StringLiteral' === consequent.type && 'StringLiteral' === alternate.type ) {
+			const [ yes, no ] = test.operator.startsWith( '!' ) ? [ alternate, consequent ] : [ consequent, alternate ];
+			return { collectionLabel: yes.value, deliveryLabel: no.value };
+		}
+	}
+	return null;
 }
 
 // The plan from what the draft draws: { sets: [ { block, attrs, why } ], removes: [ { block, why } ], moves: [ { block, after,
@@ -496,6 +580,10 @@ export function planCheckoutContent( draft, { noteRows = null, snapshot = null }
 	const mapped = draft.steps.filter( ( s ) => s.blocks.length );
 	for ( const s of mapped.filter( ( x ) => ! x.gift ) ) {
 		s.blocks.forEach( ( block, i ) => sets.push( { block, attrs: { title: i ? '' : s.title }, why: i ? `step ${ s.key } draws this part inside "${ s.title }", so it has no heading of its own` : `step ${ s.key }'s heading` } ) );
+	}
+	if ( draft.delivery?.toggle ) {
+		const [ ship, collect ] = [ false, true ].map( ( c ) => draft.delivery.options.find( ( o ) => o.collect === c ) );
+		sets.push( { block: WC.toggle, attrs: { shippingText: ship.name, localPickupText: collect.name, ...( draft.delivery.icon ? {} : { showIcon: false } ) }, why: `step ${ draft.delivery.key }'s two delivery cards` } );
 	}
 	for ( const s of mapped.filter( ( x ) => ! x.gift && WC.methods === x.blocks[ 0 ] && x.blocks.includes( WC.address ) ) ) {
 		moves.push( { block: WC.address, after: WC.methods, why: `step ${ s.key } draws its delivery options before its address fields` }, { block: WC.billing, after: WC.address, why: `step ${ s.key } draws its delivery options before its address fields` } );
@@ -528,6 +616,18 @@ export function planCheckoutContent( draft, { noteRows = null, snapshot = null }
 	draft.summaryNotes.forEach( ( n ) => inserts.push( noteInsert( n, { parent: WC.totals, anchor: null, before: false, why: `the summary's closing line ${ n.key }` } ) ) );
 	draft.signup && options.push( { name: SIGNUP_OPTION, value: 'yes', why: 'the contact step draws a tick box to create an account' } );
 	draft.reminder && options.push( { name: REMINDER_OPTION, value: 'yes', why: 'the contact step draws a sign-in link' } );
+	if ( draft.delivery?.toggle ) {
+		const collect = draft.delivery.options.find( ( o ) => o.collect );
+		const why = `the delivery card "${ collect.name }"`;
+		options.push( { name: PICKUP_OPTION, value: { enabled: 'yes', title: collect.name, tax_status: 'taxable', cost: '' }, why } );
+		options.push( { name: PICKUP_LOCATIONS_OPTION, value: [ { details: collect.line } ], why } );
+	}
+	// Each delivery option's line is its shipping method's description; beside a collect card the other card speaks for every method.
+	const lines = ( draft.delivery?.options || [] ).filter( ( o ) => ! o.collect ).map( ( o ) => ( { method: draft.delivery.toggle ? null : o.name, line: o.line } ) );
+	lines.length && options.push( { name: DESCRIPTIONS_OPTION, value: lines, why: `step ${ draft.delivery.key }'s delivery options` } );
+	draft.mobile && options.push( { name: MOBILE_OPTION, value: draft.mobile, why: 'the contact step draws a mobile field' } );
+	draft.hidePhone && options.push( { name: PHONE_OPTION, value: 'hidden', why: 'the draft\'s address step draws no telephone field' } );
+	draft.hideLine2 && options.push( { name: LINE2_OPTION, value: 'hidden', why: 'the draft draws no second address line' } );
 	return { sets, removes, moves, inserts, options };
 }
 
@@ -707,11 +807,31 @@ export function checkoutPlanFor( { repo, client } ) {
 	return { draft, plan: planCheckoutContent( draft, { noteRows: noteRowsOf(), snapshot } ) };
 }
 
-// The checkout page's record that the options step has run (the SHA-256 of the options it wrote), as the site build records
-// `_sgs_site_build_content`. Its absence is the first run; scripts/local-wp/reset-shop-pages.php deletes it with the page's content.
+// The checkout page's record of the settings the options step has handled (their names), as the site build records
+// `_sgs_site_build_content`; scripts/local-wp/reset-shop-pages.php deletes it with the page's content. A setting not named there is
+// on its first run. A record holding a hash (no names) has handled the two account options.
 export const CHECKOUT_MARKER = '_sgs_checkout_content';
-const OPTIONS_READ = `$id = (int) get_option( 'woocommerce_checkout_page_id' ); echo wp_json_encode( array( 'id' => $id, 'marker' => $id ? (string) get_post_meta( $id, '${ CHECKOUT_MARKER }', true ) : '', 'options' => array( '${ SIGNUP_OPTION }' => (string) get_option( '${ SIGNUP_OPTION }' ), '${ REMINDER_OPTION }' => (string) get_option( '${ REMINDER_OPTION }' ) ) ) );`;
-const optionsWrite = ( id, options ) => `${ options.map( ( o ) => `update_option( '${ o.name }', '${ o.value }' );` ).join( ' ' ) } update_post_meta( ${ Number( id ) }, '${ CHECKOUT_MARKER }', '${ crypto.createHash( 'sha256' ).update( JSON.stringify( options ) ).digest( 'hex' ) }' ); echo wp_json_encode( array( 'ok' => true ) );`;
+const READ_OPTIONS = [ SIGNUP_OPTION, REMINDER_OPTION, MOBILE_OPTION, PHONE_OPTION, LINE2_OPTION, PICKUP_OPTION, PICKUP_LOCATIONS_OPTION ];
+const SHIPPING_METHODS = `$zones = class_exists( 'WC_Shipping_Zones' ) ? array_merge( array( 0 ), array_keys( WC_Shipping_Zones::get_zones() ) ) : array();`;
+const OPTIONS_READ = `$id = (int) get_option( 'woocommerce_checkout_page_id' ); $o = array(); foreach ( array( ${ READ_OPTIONS.map( ( n ) => `'${ n }'` ).join( ', ' ) } ) as $n ) { $o[ $n ] = get_option( $n, '' ); } $m = array(); ${ SHIPPING_METHODS } foreach ( $zones as $z ) { foreach ( ( new WC_Shipping_Zone( $z ) )->get_shipping_methods() as $s ) { $set = (array) get_option( 'woocommerce_' . $s->id . '_' . $s->instance_id . '_settings', array() ); $m[] = array( 'id' => $s->id, 'instance' => (int) $s->instance_id, 'title' => (string) $s->get_title(), 'description' => (string) ( $set['sgs_description'] ?? '' ) ); } } echo wp_json_encode( array( 'id' => $id, 'marker' => $id ? (string) get_post_meta( $id, '${ CHECKOUT_MARKER }', true ) : '', 'options' => $o, 'methods' => $m ) );`;
+// The write: every value travels as base64 JSON, so no draft word is ever PHP source. A pickup location takes the site's name and
+// store address, and replaces the classic collection rates of the shipping zones.
+const optionsWrite = ( id, write, handled ) => [
+	`$w = json_decode( base64_decode( '${ Buffer.from( JSON.stringify( write ) ).toString( 'base64' ) }' ), true );`,
+	`foreach ( $w['options'] as $n => $v ) {`,
+	`if ( '${ PICKUP_LOCATIONS_OPTION }' === $n ) {`,
+	`$at = explode( ':', (string) get_option( 'woocommerce_default_country', '' ) );`,
+	`$address = array( 'address_1' => (string) get_option( 'woocommerce_store_address', '' ), 'city' => (string) get_option( 'woocommerce_store_city', '' ), 'state' => $at[1] ?? '', 'postcode' => (string) get_option( 'woocommerce_store_postcode', '' ), 'country' => $at[0] );`,
+	`$v = array_map( function ( $l ) use ( $address ) { return array( 'name' => wp_specialchars_decode( (string) get_option( 'blogname' ), ENT_QUOTES ), 'address' => $address, 'details' => $l['details'], 'enabled' => true ); }, $v );`,
+	SHIPPING_METHODS,
+	`foreach ( $zones as $z ) { $zone = new WC_Shipping_Zone( $z ); foreach ( $zone->get_shipping_methods() as $s ) { if ( 'local_pickup' === $s->id ) { $zone->delete_shipping_method( $s->instance_id ); } } }`,
+	`}`,
+	`update_option( $n, $v ); }`,
+	`foreach ( $w['methods'] as $s ) { $k = 'woocommerce_' . $s['id'] . '_' . (int) $s['instance'] . '_settings'; $set = (array) get_option( $k, array() ); $set['sgs_description'] = $s['line']; update_option( $k, $set ); }`,
+	`if ( class_exists( 'WC_Cache_Helper' ) ) { WC_Cache_Helper::get_transient_version( 'shipping', true ); }`,
+	`update_post_meta( ${ Number( id ) }, '${ CHECKOUT_MARKER }', '${ handled.filter( ( n ) => /^[a-z0-9_]+$/.test( n ) ).join( ',' ) }' );`,
+	`echo wp_json_encode( array( 'ok' => true ) );`,
+].join( ' ' );
 const json = ( text, what ) => {
 	const s = String( text );
 	const start = s.indexOf( '{' );
@@ -721,16 +841,44 @@ const json = ( text, what ) => {
 	return JSON.parse( s.slice( start ) );
 };
 
-// The checkout page's id, marker and the two WooCommerce options as the site holds them: { id, marker ('' before the step's first run), options }.
+// The checkout page's id, marker, the settings and the shipping methods as the site holds them:
+// { id, marker ('' before the step's first run), options: { name: value ('' when unset) }, methods: [ { id, instance, title, description } ] }.
 export const readCheckoutOptions = ( runPhp ) => {
 	const r = json( runPhp( OPTIONS_READ ), 'checkout options read' );
-	return { id: r.id, marker: String( r.marker ?? '' ), options: r.options || {} };
+	return { id: r.id, marker: String( r.marker ?? '' ), options: r.options || {}, methods: r.methods || [] };
 };
 
-// Runs the step: prints the options the checkout draft calls for, and with `apply` writes them and the page's CHECKOUT_MARKER and reads
-// them back. The words, steps and blocks of the checkout are no part of it: they are nodes of the checkout template's tree
-// (lib/woo-content-tree.mjs). The options are turned on at the step's first run on the page only: later a value the site holds that is
-// not `yes` (the client turned it off) is kept and noted. Returns the exit code (0 done or nothing to do, 1 the read-back disagrees).
+const plainTitle = ( s ) => ws( s ).toLowerCase();
+// The shipping methods a delivery line describes: the one with the option's title, or every delivery method for a line with none.
+const methodsFor = ( site, line ) => site.methods.filter( ( m ) => 'local_pickup' !== m.id && 'pickup_location' !== m.id && ( null === line.method || plainTitle( m.title ) === plainTitle( line.method ) ) );
+
+// How the site stands on one planned setting: 'done' (it holds it), 'write' (it does not and nothing of the site's own is there) or
+// 'held' (the site holds its own value, which is kept).
+export function optionState( o, site ) {
+	const held = site.options[ o.name ];
+	if ( DESCRIPTIONS_OPTION === o.name ) {
+		const targets = o.value.flatMap( ( l ) => methodsFor( site, l ).map( ( m ) => ( { ...m, line: l.line } ) ) );
+		return targets.some( ( m ) => ! m.description ) ? 'write' : targets.every( ( m ) => m.description === m.line ) ? 'done' : 'held';
+	}
+	if ( MOBILE_OPTION === o.name ) {
+		return held?.label || held?.placeholder ? ( ( held.label ?? '' ) === o.value.label && ( held.placeholder ?? '' ) === o.value.placeholder ? 'done' : 'held' ) : 'write';
+	}
+	if ( PICKUP_OPTION === o.name ) {
+		return 'yes' === held?.enabled ? ( held.title === o.value.title ? 'done' : 'held' ) : 'write';
+	}
+	if ( PICKUP_LOCATIONS_OPTION === o.name ) {
+		return Array.isArray( held ) && held.length ? ( held[ 0 ].details === o.value[ 0 ].details ? 'done' : 'held' ) : 'write';
+	}
+	return held === o.value ? 'done' : 'write';
+}
+
+const shown = ( v ) => JSON.stringify( v ?? '' );
+
+// Runs the step: prints the settings the checkout draft calls for, and with `apply` writes them and the page's CHECKOUT_MARKER and
+// reads them back. The words, steps and blocks of the checkout are no part of it: they are nodes of the checkout template's tree
+// (lib/woo-content-tree.mjs). A setting is written at the step's first run of it on the page only: later a value the site holds that
+// differs (the client changed it) is kept and noted. A delivery line with no shipping method of its name is noted and written
+// nowhere. Returns the exit code (0 done or nothing to do, 1 the read-back disagrees).
 export function runCheckoutOptions( { repo, client, runPhp, apply = false, log = console.log, error = console.error } ) {
 	const got = checkoutPlanFor( { repo, client } );
 	if ( got.why ) {
@@ -743,26 +891,47 @@ export function runCheckoutOptions( { repo, client, runPhp, apply = false, log =
 		log( 'checkout options: the site has no checkout page (woocommerce_checkout_page_id), so nothing is written' );
 		return 0;
 	}
-	const firstRun = ! site.marker;
-	const unset = plan.options.filter( ( o ) => site.options[ o.name ] !== o.value );
-	const options = firstRun ? unset : [];
-	firstRun || unset.forEach( ( o ) => log( `note: option ${ o.name } reads ${ JSON.stringify( site.options[ o.name ] ?? '' ) } after the step's first run (changed on the site), kept (${ o.why })` ) );
-	options.forEach( ( o ) => log( `checkout options: option ${ o.name }: ${ JSON.stringify( site.options[ o.name ] ?? '' ) } -> ${ o.value } (${ o.why })` ) );
-	if ( ! options.length && ! firstRun ) {
+	const recorded = /^[0-9a-f]{64}$/.test( site.marker ) ? [ SIGNUP_OPTION, REMINDER_OPTION ] : site.marker.split( ',' ).filter( Boolean );
+	const handled = [ ...new Set( [ ...recorded, ...plan.options.map( ( o ) => o.name ) ] ) ];
+	for ( const l of plan.options.find( ( o ) => DESCRIPTIONS_OPTION === o.name )?.value || [] ) {
+		methodsFor( site, l ).length || log( `note: no shipping method is titled "${ l.method }", so the draft's line "${ l.line }" is written nowhere` );
+	}
+	const write = { options: {}, methods: [] };
+	const options = [];
+	for ( const o of plan.options ) {
+		const state = optionState( o, site );
+		if ( 'done' === state ) {
+			continue;
+		}
+		if ( recorded.includes( o.name ) || 'held' === state ) {
+			log( `note: option ${ o.name } reads ${ shown( site.options[ o.name ] ) } ${ recorded.includes( o.name ) ? 'after the step\'s first run' : 'on the site already' } (changed on the site), kept (${ o.why })` );
+			continue;
+		}
+		options.push( o );
+		if ( DESCRIPTIONS_OPTION === o.name ) {
+			write.methods = o.value.flatMap( ( l ) => methodsFor( site, l ).filter( ( m ) => ! m.description ).map( ( m ) => ( { id: m.id, instance: m.instance, line: l.line } ) ) );
+			write.methods.forEach( ( m ) => log( `checkout options: shipping method ${ m.id }:${ m.instance } description -> ${ shown( m.line ) } (${ o.why })` ) );
+		} else {
+			write.options[ o.name ] = o.value;
+			log( `checkout options: option ${ o.name }: ${ shown( site.options[ o.name ] ) } -> ${ 'string' === typeof o.value ? o.value : shown( o.value ) } (${ o.why })` );
+		}
+	}
+	const unmarked = handled.length !== recorded.length || ! site.marker;
+	if ( ! options.length && ! unmarked ) {
 		log( 'checkout options: nothing to do' );
 		return 0;
 	}
 	if ( ! apply ) {
-		log( `checkout options: ${ options.length } option(s) on page ${ site.id }${ firstRun ? ', its first run' : '' } (dry run: re-run with --apply)` );
+		log( `checkout options: ${ options.length } option(s) on page ${ site.id }${ site.marker ? '' : ', its first run' } (dry run: re-run with --apply)` );
 		return 0;
 	}
-	json( runPhp( optionsWrite( site.id, options ) ), 'checkout options write' );
+	json( runPhp( optionsWrite( site.id, write, handled ) ), 'checkout options write' );
 	const back = readCheckoutOptions( runPhp );
-	const stuck = options.filter( ( o ) => back.options[ o.name ] !== o.value );
+	const stuck = options.filter( ( o ) => 'done' !== optionState( o, back ) && ! ( DESCRIPTIONS_OPTION === o.name && write.methods.every( ( m ) => back.methods.some( ( b ) => b.instance === m.instance && b.description === m.line ) ) ) );
 	if ( stuck.length || ! back.marker ) {
-		error( `FAILED: after the write ${ back.marker ? '' : `the page carries no ${ CHECKOUT_MARKER }` }${ stuck.map( ( o ) => ` ${ o.name } reads ${ JSON.stringify( back.options[ o.name ] ) }` ).join( ',' ) }` );
+		error( `FAILED: after the write ${ back.marker ? '' : `the page carries no ${ CHECKOUT_MARKER }` }${ stuck.map( ( o ) => ` ${ o.name } reads ${ shown( back.options[ o.name ] ) }` ).join( ',' ) }` );
 		return 1;
 	}
-	log( `checkout options: page ${ site.id } marked${ options.length ? `; ${ options.map( ( o ) => `${ o.name } now reads "${ o.value }"` ).join( ', ' ) }` : '' }` );
+	log( `checkout options: page ${ site.id } marked${ options.length ? `; written: ${ options.map( ( o ) => o.name ).join( ', ' ) }` : '' }` );
 	return 0;
 }

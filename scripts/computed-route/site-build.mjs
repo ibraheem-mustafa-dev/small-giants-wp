@@ -37,9 +37,9 @@
 // it cannot decide is printed with the reason. A whole build runs the same step after its phases.
 // --addon-prices runs only the add-on price groups the client's choice flows name (lib/site-build-addon-prices.mjs): each flow's proposal
 // holds the prices its draft prints, written to the site's price list and read back with --apply. A whole build runs the same step.
-// --checkout-options runs only the two WooCommerce options the checkout draft calls for (lib/site-build-checkout-content.mjs::runCheckoutOptions):
-// the account at checkout and the sign-in reminder, turned on where the draft draws them, at the step's first run on the page; written and
-// read back with --apply. A whole build runs it after the shop options. The checkout's and the basket's words, steps and extra blocks are
+// --checkout-options runs only the shop settings the checkout draft calls for (lib/site-build-checkout-content.mjs::runCheckoutOptions):
+// accounts and sign-in reminder, local pickup, the mobile field, hidden phone and address line 2, and delivery lines, each at its first
+// run on the page; written and read back with --apply. A whole build runs it after the shop options. The checkout's and the basket's words, steps and extra blocks are
 // nodes of the cart and checkout templates' trees (lib/woo-content-tree.mjs), written by Fill and built with the templates.
 // A `product` row's menu entry becomes a custom link item (the draft's link text, the product's recorded permalink and the
 // draft href's own query) once --catalogue has built the products on the site (lib/site-build-menu-links.mjs); until then it

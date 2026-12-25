@@ -47,7 +47,8 @@ test( 'MUST FAIL: Eye Care\'s from-blank checkout gets 1 CONTACT / 2 DELIVERY / 
 	const checkout = attrsOf( p, WC.checkout );
 	assert.equal( checkout.showFormStepNumbers, true, 'the step headings lead with a number child: WooCommerce numbers the steps' );
 	assert.equal( attrsOf( p, WC.contact ).title, 'Contact' );
-	assert.equal( attrsOf( p, WC.methods ).title, 'Delivery', 'the Delivery step draws its options first: they carry its heading' );
+	assert.equal( attrsOf( p, WC.toggle ).title, 'Delivery', 'the Delivery step draws its two cards first: the toggle carries its heading' );
+	assert.equal( attrsOf( p, WC.methods ).title, '' );
 	assert.equal( attrsOf( p, WC.address ).title, '', 'the address fields sit inside the Delivery step: no heading and no number of their own' );
 	assert.equal( attrsOf( p, WC.payment ).title, 'Payment' );
 	assert.deepEqual( attrsOf( p, WC.actions ), { placeOrderButtonLabel: 'Pay now', className: 'is-style-with-price', priceSeparator: '' } );
@@ -55,7 +56,7 @@ test( 'MUST FAIL: Eye Care\'s from-blank checkout gets 1 CONTACT / 2 DELIVERY / 
 	assert.equal( checkout.sgsCheckoutStrings.summaryTitle, 'Your bag' );
 	assert.equal( checkout.sgsSummaryEditLinkLabel, 'Edit' );
 	assert.equal( checkout.sgsItemShowBrand, true, 'the bag line\'s first text line is set in capitals above the name' );
-	assert.deepEqual( checkout.sgsCheckoutStrings, { summaryTitle: 'Your bag', expressDivider: 'or pay by card', createAccountLabel: 'Create an account', loginLink: 'Sign in', loginPrefix: 'Already have an account? ', emailLabel: 'Email', cityLabel: 'Town or city', newPasswordLabel: 'Choose a password (8 characters or more)' } );
+	assert.deepEqual( checkout.sgsCheckoutStrings, { summaryTitle: 'Your bag', expressDivider: 'or pay by card', createAccountLabel: 'Create an account', loginLink: 'Sign in', loginPrefix: 'Already have an account? ', emailLabel: 'Email', cityLabel: 'Town or city', newPasswordLabel: 'Choose a password (8 characters or more)', collectionLabel: 'Collection', deliveryLabel: 'Delivery' } );
 	assert.ok( ! p.tree.some( ( b ) => b.name === WC.orderNote ), 'the draft draws no note field' );
 	const fields = order( p, WC.fields );
 	assert.equal( fields[ fields.indexOf( WC.actions ) + 1 ], NOTE, 'the secure-payment line sits below the button' );
@@ -64,7 +65,7 @@ test( 'MUST FAIL: Eye Care\'s from-blank checkout gets 1 CONTACT / 2 DELIVERY / 
 	assert.equal( attrsOf( p, WC.terms ), undefined, 'the draft draws no terms line: WooCommerce\'s stock terms sentence is removed (Bean, 2026-12-13, R158 EC-214)' );
 	assert.ok( p.changes.some( ( c ) => c.startsWith( `${ WC.terms } removed` ) ) );
 	assert.ok( ! p.tree.some( ( b ) => b.name === GIFT ) );
-	assert.deepEqual( p.plan.options.map( ( o ) => o.name ), [ SIGNUP_OPTION, REMINDER_OPTION ] );
+	assert.deepEqual( p.plan.options.map( ( o ) => o.name ).filter( ( n ) => n.startsWith( 'woocommerce_enable' ) ), [ SIGNUP_OPTION, REMINDER_OPTION ] );
 	assert.deepEqual( p.draft.gaps, [] );
 } );
 
@@ -147,7 +148,7 @@ test( 'negative controls: what the draft does not draw is left as WooCommerce ha
 	const noTick = planned( MM, ( inv ) => [ 'Root/57#0', 'Root/58#0', 'Root/59#0', 'Root/60#0', 'Root/61#0', 'Root/62#0', 'Root/50#0', 'Root/51#0' ].forEach( ( k ) => ( el( inv, k ).visible = { 375: false, 768: false, 1440: false } ) ) );
 	assert.equal( attrsOf( noTick, WC.checkout ).sgsCheckoutStrings.createAccountLabel, undefined );
 	assert.equal( attrsOf( noTick, WC.checkout ).sgsCheckoutStrings.loginLink, undefined );
-	assert.deepEqual( noTick.plan.options, [] );
+	assert.deepEqual( noTick.plan.options.filter( ( o ) => [ SIGNUP_OPTION, REMINDER_OPTION ].includes( o.name ) ), [] );
 	// A button with no amount: no price style and no separator.
 	const bare = planned( MM, ( inv ) => {
 		el( inv, 'Root/117#0' ).allText = 'Place my order';
@@ -177,20 +178,23 @@ test( 'negative controls: what the draft does not draw is left as WooCommerce ha
 	assert.equal( draft.gift, null );
 } );
 
-// A fake site for the options step: the checkout page's id, its CHECKOUT_MARKER and the two options; `drop` makes a write keep the old
-// options and `noMarker` keeps the marker off the page.
-function fakeSite( { marker = '', options = { [ SIGNUP_OPTION ]: 'no', [ REMINDER_OPTION ]: 'yes' }, id = 8 } = {} ) {
-	const site = { marker, options, id, drop: false, calls: [] };
+// A fake site for the options step: the checkout page's id, its CHECKOUT_MARKER, its settings and shipping methods; `drop` makes a
+// write keep the old settings and `noMarker` keeps the marker off the page.
+function fakeSite( { marker = '', options = { [ SIGNUP_OPTION ]: 'no', [ REMINDER_OPTION ]: 'yes' }, methods = [], id = 8 } = {} ) {
+	const site = { marker, options, methods, id, drop: false, calls: [], payloads: [] };
 	site.runPhp = ( php ) => {
 		site.calls.push( php );
 		if ( php.includes( 'update_post_meta' ) ) {
-			site.marker = site.noMarker ? site.marker : new RegExp( `update_post_meta\\( 8, '${ CHECKOUT_MARKER }', '([0-9a-f]{64})' \\)` ).exec( php )?.[ 1 ] ?? site.marker;
-			for ( const m of php.matchAll( /update_option\( '([a-z_]+)', '([a-z]+)' \)/g ) ) {
-				site.drop || ( site.options = { ...site.options, [ m[ 1 ] ]: m[ 2 ] } );
+			site.marker = site.noMarker ? site.marker : new RegExp( `update_post_meta\\( 8, '${ CHECKOUT_MARKER }', '([a-z0-9_,]*)' \\)` ).exec( php )?.[ 1 ] ?? site.marker;
+			const write = JSON.parse( Buffer.from( /base64_decode\( '([A-Za-z0-9+/=]+)' \)/.exec( php )[ 1 ], 'base64' ).toString( 'utf8' ) );
+			site.payloads.push( write );
+			if ( ! site.drop ) {
+				site.options = { ...site.options, ...write.options };
+				site.methods = site.methods.map( ( m ) => ( { ...m, description: write.methods.find?.( ( w ) => w.instance === m.instance )?.line ?? m.description } ) );
 			}
 			return '{"ok":true}';
 		}
-		return JSON.stringify( { id: site.id, marker: site.marker, options: site.options } );
+		return JSON.stringify( { id: site.id, marker: site.marker, options: site.options, methods: site.methods } );
 	};
 	return site;
 }
@@ -206,15 +210,17 @@ test( 'the options step reads the site, writes only with --apply, marks the page
 	assert.equal( runCheckoutOptions( { repo: REPO, client: EC, runPhp: site.runPhp, apply: true, log: () => {} } ), 0 );
 	assert.equal( site.options[ SIGNUP_OPTION ], 'yes' );
 	assert.doesNotMatch( writes( site )[ 0 ], /wp_update_post|post_content/, 'the options step never writes the page\'s content' );
-	assert.match( site.marker, /^[0-9a-f]{64}$/, 'the page records the step\'s first run' );
+	assert.ok( site.marker.split( ',' ).includes( SIGNUP_OPTION ), 'the page records the settings handled' );
 	site.calls.length = 0;
 	assert.equal( runCheckoutOptions( { repo: REPO, client: EC, runPhp: site.runPhp, apply: true, log: () => {} } ), 0 );
 	assert.deepEqual( writes( site ), [], 'a page already marked is not written again' );
 	// A first run with nothing to change still marks the page.
-	const done = fakeSite( { options: { [ SIGNUP_OPTION ]: 'yes', [ REMINDER_OPTION ]: 'yes' } } );
+	const first = fakeSite();
+	runCheckoutOptions( { repo: REPO, client: EC, runPhp: first.runPhp, apply: true, log: () => {} } );
+	const done = fakeSite( { options: first.options } );
 	assert.equal( runCheckoutOptions( { repo: REPO, client: EC, runPhp: done.runPhp, apply: true, log: () => {} } ), 0 );
 	assert.equal( writes( done ).length, 1 );
-	assert.match( done.marker, /^[0-9a-f]{64}$/ );
+	assert.ok( done.marker.split( ',' ).includes( REMINDER_OPTION ) );
 	const kept = fakeSite();
 	kept.drop = true;
 	const errors = [];
