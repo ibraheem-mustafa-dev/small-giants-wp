@@ -5251,5 +5251,34 @@
       "state": null,
       "why": "The entry named the root for a rule whose subject is the picture (never proved: rule-needs-absent-markup). An entry is now named by the element its selector paints, and the same rule is held under sgs-product-card__image."
     }
+  ],
+  "woocommerce/checkout": [
+    {
+      "setting": "sgsSummaryPlacement",
+      "part": "wc-block-checkout__actions",
+      "props": [
+        "flex-direction"
+      ],
+      "state": null,
+      "why": "The rule moved from the actions box to the form that holds it (.wc-block-checkout__form:has(> .wc-block-checkout__actions)), so one summary shows per width; the record holds the property there."
+    },
+    {
+      "setting": "sgsSummaryPlacement",
+      "part": "wc-block-checkout__actions",
+      "props": [
+        "reading-flow"
+      ],
+      "state": null,
+      "why": "The rule moved from the actions box to the form that holds it (.wc-block-checkout__form:has(> .wc-block-checkout__actions)), so one summary shows per width; the record holds the property there."
+    },
+    {
+      "setting": "sgsFieldLabelPosition",
+      "part": "wc-blocks-components-select__container",
+      "props": [
+        "grid-template-columns"
+      ],
+      "state": null,
+      "why": "The rule still prints (fields.php::sgs_commerce_look_select_above_css). With the placeholder value added, the recorder lists this property on the text field alone, as it lists display and grid-row for this setting on one part though the rules print them on three. Nothing is resolved from it: the label's position is chosen by comparing where label and field sit, never from a column list."
+    }
   ]
 }
