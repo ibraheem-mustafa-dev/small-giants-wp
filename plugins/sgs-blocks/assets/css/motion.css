@@ -189,6 +189,12 @@
 @property --sgs-base-animation-fill-mode { syntax: '*'; inherits: false; }
 @property --sgs-base-animation-timeline { syntax: '*'; inherits: false; }
 
+/* An inline box takes no translate, rotate or scale: a moving link or span is drawn as an inline block. Zero specificity, so any
+   display its own block gives it wins. */
+:where(a, span):where([data-sgs-mc~="translate"], [data-sgs-mc~="rotate"], [data-sgs-mc~="scale"]) {
+	display: inline-block;
+}
+
 /* ── Persistent channels (§10): declared only where a non-entrance owner writes that channel, so an element
    with nothing but an entrance never holds a transform, a filter or a containing block. ── */
 [data-sgs-mc~="translate"] {

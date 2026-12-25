@@ -45,3 +45,20 @@ test( 'MUST FAIL: the hover of a part never moves the block that holds it, and t
 test( 'a still part of a lifting block switches nothing off', () => {
 	assert.deepEqual( hoverMotion( ctx( { target: { ...target, shared: true }, draft: hov( 'none' ), live: hov( lifted ) } ) ), [] );
 } );
+
+const slid = { id: 'TR-2', status: 'active', mechanism: 'css-transition', trigger: { type: 'hover' }, element: { dc: 'Root', template_tpl_id: '9' }, properties: [ { property: 'transform', from: null, to: 'translateX(4px)', duration_ms: 200, delay_ms: 0, easing: 'ease' } ] };
+const slide = { recordsIndex: new Map( [ [ 'Root/9', [ slid ] ] ] ), draft: hov( 'matrix(1, 0, 0, 1, 4, 0)' ), live: hov( 'none' ) };
+const holding = ( name, values ) => ( { sgsMotion: { v: 1, elements: { [ name ]: { hover: { state: { values } } } } } } );
+
+test( 'MUST FAIL: a movement the list\'s own link already makes is not written again on the list', () => {
+	const [ item ] = hoverMotion( ctx( { ...slide, block: 'sgs/icon-list', saved: holding( 'item-link', { translateX: 4, duration: 150 } ) } ) );
+	assert.equal( item.status, 'equal', JSON.stringify( item ) );
+	assert.equal( item.writes, undefined );
+} );
+
+test( 'a part that moves another way, and a part with timing alone, leave the block\'s own hover to be written', () => {
+	for ( const values of [ { translateX: 8 }, { scale: 1.05 }, { duration: 150 } ] ) {
+		const [ item ] = hoverMotion( ctx( { ...slide, block: 'sgs/icon-list', saved: holding( 'item-link', values ) } ) );
+		assert.equal( item.status, 'op', JSON.stringify( [ values, item ] ) );
+	}
+} );

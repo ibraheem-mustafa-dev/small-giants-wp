@@ -54,6 +54,17 @@ export function stillHover( { block, saved, draft, live, db } ) {
 	return [ { status: 'op', prop: 'hover motion', state: 'hover', why: `the draft does not move on hover; the live ${ block } moves ${ JSON.stringify( have ) }`, writes: [ { attr: 'builtInHoverLift', value: false } ], checks: [ { width: 1440, state: 'hover', prop: 'transform', motion: true, want: STILL } ] } ];
 }
 
+// The named part whose saved hover layer already makes the movement `hover` does (a list's link): the movement belongs there, and the
+// root's layer would move the whole block again.
+const MOVES = [ 'translateX', 'translateY', 'scale', 'rotate' ];
+function partMoving( saved, hover ) {
+	const movement = ( layer ) => JSON.stringify( MOVES.map( ( k ) => layer?.state?.values?.[ k ] ?? null ) );
+	if ( MOVES.every( ( k ) => undefined === hover?.state?.values?.[ k ] ) ) {
+		return null;
+	}
+	return Object.entries( saved.sgsMotion?.elements ?? {} ).find( ( [ name, layer ] ) => 'root' !== name && movement( layer.hover ) === movement( hover ) )?.[ 0 ] ?? null;
+}
+
 // A shared target is a part of the block, never its root (lib/apply-state-verify.mjs::stateRow), and the root's hover layer moves the whole block:
 // the part look writes the part's own hover.
 export function hoverMotion( { target, block, saved, draft, live, recordsIndex, db, rawSnapshot } ) {
@@ -76,6 +87,10 @@ export function hoverMotion( { target, block, saved, draft, live, recordsIndex, 
 	const items = m.unmapped.filter( ( u ) => records.some( ( r ) => r.id === u.record || String( u.record ).split( ',' ).includes( r.id ) ) ).map( ( u ) => ( { status: 'no-setting', prop: 'hover motion', state: 'hover', why: u.reason } ) );
 	if ( ! m.element.hover ) {
 		return items.length ? items : [ { status: 'no-setting', prop: 'hover motion', state: 'hover', why: 'no hover layer came from the records' } ];
+	}
+	const part = partMoving( saved, m.element.hover );
+	if ( part ) {
+		return [ ...items, { status: 'equal', prop: 'hover motion', state: 'hover', why: `the ${ part } hover layer already makes this movement` } ];
 	}
 	if ( same( saved.sgsMotion?.elements?.root?.hover, m.element.hover ) ) {
 		return [ ...items, { status: 'equal', prop: 'hover motion', state: 'hover', why: 'the saved hover layer already holds the records' } ];
