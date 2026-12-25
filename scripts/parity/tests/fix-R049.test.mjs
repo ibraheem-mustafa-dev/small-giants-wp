@@ -30,7 +30,7 @@ const PAINT_ROW = /^(border|border-radius|background)/;
 test( '(R049, IN-045): the draft ring child\'s border is no row on the live root that paints nothing', async () => {
 	const d = await read( DRAFT, '#b' );
 	const l = await read( LIVE, '#b' );
-	assert.equal( d.paintBox?.own, false, 'draft: the border is read from the ring child (paintBox.own false)' );
+	assert.equal( d.paintBox?.own, true, 'draft: a button with words of its own is not painted by the ring beside them' );
 	assert.equal( l.paintBox?.own, true, 'live: the root paints on its own box' );
 	const rows = comparePair( { text: false, box: [] }, d, l, TOL ).filter( ( r ) => 'style' === r.kind && PAINT_ROW.test( r.key ) );
 	assert.deepEqual( rows.map( ( r ) => [ r.key, r.draft, r.live ] ), [], 'a ring border belongs to the ring part, not the root' );
