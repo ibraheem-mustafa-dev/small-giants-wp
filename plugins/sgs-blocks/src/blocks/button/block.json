@@ -128,7 +128,8 @@
 					"order": 2,
 					"clusters": [
 						"text",
-						"fill"
+						"fill",
+						"layout"
 					],
 					"attrMap": {
 						"css:color": "iconColour",

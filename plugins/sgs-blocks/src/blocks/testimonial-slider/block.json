@@ -177,9 +177,12 @@
 					"selector": ".sgs-testimonial-slider__arrows",
 					"label": "Arrows row (header placement)",
 					"order": 8,
+					"layer": "OUTER",
 					"clusters": [ "layout" ],
 					"attrMap": {
-						"css:margin-bottom": "arrowHeaderGap"
+						"css:margin-bottom": "arrowHeaderGap",
+						"css:column-gap": "arrowHeaderSpacing",
+						"input:enum-select": "arrowHeaderAlign"
 					},
 					"_note": "The `.sgs-testimonial-slider__arrows` wrapper that holds both arrows when arrowPlacement is header (beside the track the arrows are not wrapped in a row). arrowHeaderGap is its distance above the track (margin-bottom, a scoped rule from render.php). Its gap between the two arrows and its end-edge position are fixed by style.css."
 				},

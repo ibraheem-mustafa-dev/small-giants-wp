@@ -190,7 +190,8 @@
 					"selector": ".sgs-buybox .sgs-option-picker--tile .sgs-option-picker__pill-label",
 					"label": "Option tile name",
 					"clusters": [
-						"text"
+						"text",
+						"layout"
 					],
 					"prefix": "pickerOption",
 					"attrMap": {
@@ -810,7 +811,8 @@
 					"label": "Instalments note",
 					"order": 14,
 					"clusters": [
-						"text"
+						"text",
+						"layout"
 					],
 					"prefix": "instalmentsLine",
 					"attrMap": {

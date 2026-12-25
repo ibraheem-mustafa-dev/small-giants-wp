@@ -1163,7 +1163,7 @@
 				]
 			},
 			"elements": {
-				"map": {
+				"map-frame": {
 					"motion": false,
 					"selector": ".sgs-business-map iframe",
 					"label": "Map",
