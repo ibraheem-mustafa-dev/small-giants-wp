@@ -187,8 +187,8 @@
  },
  {
   "file": "lib/fill-item-lines.mjs",
-  "find": "held = written && ",
-  "replace": "held = ",
+  "find": "held = written && /^[\\d.]+(px)?$/.test( tokens[ 0 ] )",
+  "replace": "held = /^[\\d.]+(px)?$/.test( tokens[ 0 ] )",
   "why": "a default gap is taken for the draft's"
  },
  {
@@ -220,5 +220,17 @@
   "find": "...( column ? [ column ] : [] )",
   "replace": "",
   "why": "the line's width is added to the column gap too"
+ },
+ {
+  "file": "lib/fill-item-lines.mjs",
+  "find": "if ( line?.pad ) {",
+  "replace": "if ( false ) {",
+  "why": "a list with no gap setting loses the line width"
+ },
+ {
+  "file": "lib/fill-item-lines.mjs",
+  "find": "if ( ! held || ! m ) {",
+  "replace": "if ( ! held || ! m || ! slot ) {",
+  "why": "the root keeps a second copy of the first row's line"
  }
 ]

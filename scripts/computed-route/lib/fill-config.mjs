@@ -36,6 +36,7 @@ export function walkerPairs( nodes, tree, inventory = null ) {
 // leaves to that block instead of writing it again on this one (solve.mjs::writeRound). settled: Fill's settled rows.
 // linePitches ({ ref: { attr, widths: { width: px } } }, lib/fill-resolve.mjs): a block-root pair whose list keeps the draft line's width in its gap
 // carries `lineSpace` (the walker accepts a row gap that much over the draft's) and holds `gap` / `row-gap` and that setting's tiers (`heldTiers`) from Solve.
+// Where the width is in the items' padding instead (`slots`, `prop`), each item pair holds that property and the setting's tiers.
 export function liveReads( pairs, { nodes, tree, writes, calFor, settled = [], linePitches = {} } ) {
 	const flat = [];
 	const go = ( list ) => list.forEach( ( n ) => {
@@ -53,10 +54,14 @@ export function liveReads( pairs, { nodes, tree, writes, calFor, settled = [], l
 		// A split hero lays out the grid its draft wrapper held (lib/fill-host-wrappers.mjs): the walker reads the draft's layout on it.
 		const grid = n?.node?.draftHostWrappers?.grid;
 		const out = grid ? { ...moved, draftLayoutAt: grid } : moved;
-		const pitch = p.slot ? null : linePitches[ p.ref ];
+		const line = linePitches[ p.ref ];
+		const pitch = p.slot || line?.slots ? null : line;
+		const padded = line?.slots?.includes( p.slot ) ? line : null;
 		const why = Object.fromEntries( held.map( ( r ) => [ r.property, String( r.detail || r.reason ).slice( 0, 160 ) ] ) );
 		pitch && [ 'gap', 'row-gap' ].forEach( ( prop ) => ( why[ prop ] = "the gap keeps the draft line's width between the rows" ) );
-		return Object.keys( why ).length ? { ...out, held: why, ...( pitch ? { lineSpace: pitch.widths, heldTiers: { ref: p.ref, attr: pitch.attr, widths: Object.keys( pitch.widths ).map( Number ) } } : {} ) } : out;
+		padded && [ 'padding', padded.prop ].forEach( ( prop ) => ( why[ prop ] = "the item padding keeps the draft line's width" ) );
+		const tiers = pitch || padded;
+		return Object.keys( why ).length ? { ...out, held: why, ...( pitch ? { lineSpace: pitch.widths } : {} ), ...( tiers ? { heldTiers: { ref: p.ref, attr: tiers.attr, widths: Object.keys( tiers.widths ).map( Number ) } } : {} ) } : out;
 	} );
 }
 

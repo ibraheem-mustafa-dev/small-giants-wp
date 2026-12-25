@@ -230,7 +230,7 @@ const HOURS_ROW = ( k ) => `.sgs-business-hours > .sgs-business-hours__row:nth-o
 const hoursReads = () => widths( Object.fromEntries( [ 1, 2, 3, 4 ].map( ( k ) => [ HOURS_ROW( k ), item( { bottom: LINE, y: ( k - 1 ) * 39, w: 360, h: 39 } ) ] ) ) );
 
 test( 'MUST FAIL: the footer hours rows offer the outer-lines choice, so a line under every row (the last included) is after-each', async () => {
-	assert.deepEqual( lineSetting( await hoursDb(), 'sgs/business-info' ), { attr: 'separators', edges: true, part: 'sgs-business-hours__row', gap: null } );
+	assert.deepEqual( lineSetting( await hoursDb(), 'sgs/business-info' ), { attr: 'separators', edges: true, part: 'sgs-business-hours__row', gap: null, pad: { top: 'hoursRowPadding', bottom: 'hoursRowPadding' } } );
 	const r = itemLineDecisions( { db: await hoursDb(), block: 'sgs/business-info', attributes: {}, readsAt: hoursReads() } );
 	assert.equal( val( r )?.edges, 'after-each' );
 	assert.deepEqual( val( r )?.row, { style: 'solid', width: { desktop: '1px' }, colour: '#FFFFFF14' } );
@@ -321,4 +321,23 @@ test( 'MUST FAIL: a part that reads the item\'s own draft element is held, and a
 	assert.deepEqual( held( 'Root/9#0' ), { attr: 'separators' } );
 	assert.equal( held( 'Root/10#0' ), null, 'another element keeps its own line' );
 	assert.equal( held( undefined ), null );
+} );
+
+const padded = ( edges ) => ( { pad: 'hoursRowPadding', side: 'bottom', edges, slots: [ '.r:nth-of-type(1)' ], space: { 1440: 1, 768: 1, 375: 1 }, draftPad: { 1440: 7, 768: 7, 375: 7 } } );
+
+test( 'MUST FAIL: a list with no gap setting keeps the line width in the item padding', () => {
+	const pitch = linePitch( { line: padded( 'after-each' ), attributes: { hoursRowPadding: { desktop: { top: '7px', bottom: '7px' } } }, written: true } );
+	assert.equal( pitch.attr, 'hoursRowPadding' );
+	assert.deepEqual( pitch.value.desktop, { top: '7px', bottom: '8px' } );
+	assert.deepEqual( pitch.value.mobile, { bottom: '8px' } );
+	assert.equal( pitch.prop, 'padding-bottom' );
+} );
+
+test( 'MUST FAIL: a root that reads the first row element does not draw that row line a second time', () => {
+	const node = {};
+	LINES.set( node, { attr: 'separators', side: 'bottom', slots: [ '.r:nth-of-type(1)' ], drafts: [ 'Root/1#0' ], widths: { desktop: { w: 1, drawn: 1, style: 'solid', hex: '#FFFFFF' } } } );
+	const stated = { 1440: '1px' };
+	assert.deepEqual( lineHeld( { node, slot: '', draft: 'Root/1#0', property: 'border-bottom-width', stated } ), { attr: 'separators' } );
+	assert.equal( lineHeld( { node, slot: '', draft: 'Root/9#0', property: 'border-bottom-width', stated } ), null, 'a root with its own element keeps its border' );
+	assert.equal( lineHeld( { node, slot: '', draft: 'Root/1#0', property: 'border-top-width', stated } ), null, 'the other side is the root\'s' );
 } );

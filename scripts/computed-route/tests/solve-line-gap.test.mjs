@@ -72,3 +72,11 @@ test( 'negative control: without the hold the gap is written over, and another b
 	assert.equal( heldProperty( holds, { pair: 'gen-menu-1', prop: 'gap', path: '.elsewhere' } ), null );
 	assert.equal( heldProperty( holds, { pair: 'gen-menu-1', prop: 'gap', path: BAR, state: 'hover' } ), null );
 } );
+
+test( 'MUST FAIL: a line width held in the item padding is held on each item pair, not on the root', () => {
+	const linePitches = { [ REF ]: { attr: 'hoursRowPadding', widths: { 375: 1 }, prop: 'padding-bottom', slots: [ '.r:nth-of-type(1)' ] } };
+	const [ root, item ] = liveReads( [ { ref: REF, draft: { tpl: 'Root/1#0' } }, { ref: REF, slot: '.r:nth-of-type(1)', draft: { tpl: 'Root/2#0' } } ], { nodes: [], tree: [], writes: [], calFor: () => null, linePitches } );
+	assert.equal( root.held, undefined );
+	assert.match( item.held[ 'padding-bottom' ], /draft line/ );
+	assert.deepEqual( item.heldTiers, { ref: REF, attr: 'hoursRowPadding', widths: [ 375 ] } );
+} );

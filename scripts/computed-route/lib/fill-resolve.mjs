@@ -531,21 +531,23 @@ export function fillTree( opts ) {
 	return { ...st.out, ...settleHeld( { unmapped: st.out.unmapped, writes: st.out.writes } ), snaps: st.snaps, settleHeld, hostPaint, linePitches };
 }
 
-// Each node whose item lines take space gets the line's width added to its gap (lib/fill-item-lines.mjs::linePitch). Returns
-// { <node ref>: { attr, widths: { <width>: the added px } } } for the walker configs.
+// Each node whose item lines take space gets the line's width added to its gap, or to its items' padding where it has no gap
+// setting (lib/fill-item-lines.mjs::linePitch). Returns { <node ref>: { attr, widths: { <width>: the added px }, prop, slots } }
+// for the walker configs (`prop` and `slots` for the padding form).
 function keepLinePitch( st ) {
 	const out = {};
 	for ( const rec of st.nodes ) {
 		const node = st.flat[ rec.index ];
 		const line = LINES.get( node );
-		const pitch = linePitch( { line, attributes: node.attributes || {}, written: st.out.writes.some( ( w ) => w.index === rec.index && w.attr === line?.gap ) } );
+		const written = st.out.writes.some( ( w ) => w.index === rec.index && ( line?.pad ? w.attr === line.pad && w.prop === `padding-${ line.side }` : w.attr === line?.gap ) );
+		const pitch = linePitch( { line, attributes: node.attributes || {}, written } );
 		if ( ! pitch ) {
 			continue;
 		}
 		const ref = refOf( node );
 		const { before, after } = setAttr( node, { attr: pitch.attr, value: pitch.value, merge: 'replace' } );
-		st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop: 'row-gap', attr: pitch.attr, before, after, widths: Object.keys( pitch.widths ).map( Number ), how: 'line-pitch' } );
-		out[ ref ] = { attr: pitch.attr, widths: pitch.widths };
+		st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: pitch.slots?.[ 0 ] ?? '', prop: pitch.prop ?? 'row-gap', attr: pitch.attr, before, after, widths: Object.keys( pitch.widths ).map( Number ), how: 'line-pitch' } );
+		out[ ref ] = { attr: pitch.attr, widths: pitch.widths, ...( pitch.slots ? { prop: pitch.prop, slots: pitch.slots } : {} ) };
 	}
 	return out;
 }
