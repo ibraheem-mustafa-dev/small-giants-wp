@@ -2568,9 +2568,8 @@
 		]
 	},
 	"sgs/gift-order": {
-		"attributes": {},
+		"attributes": {"basketHelp": "We wrap it for you"},
 		"checkAttributes": {
-			"basketHelp": "We wrap it for you",
 			"messagePlaceholder": "Write a short note"
 		},
 		"harness": {
@@ -2578,7 +2577,7 @@
 		},
 		"notes": [
 			"src/blocks/gift-order/render.php returns before printing unless the class SGS\\Blocks\\Gift_Order\\Gift_Order_Store_Api exists, and prints its own parts (switch, checkbox, help line, note field, count, error line) only on a single-product page (includes/gift-order/helpers-gift-order-product.php::sgs_gift_order_is_product_page reads is_product(); elsewhere it prints one empty placeholder for the Cart and Checkout blocks' component): fixtures/gift-order-wc.php loads includes/gift-order/class-gift-order-session.php and class-gift-order-store-api.php and answers is_product() true.",
-			"basketHelp holds text, so the help line prints (includes/gift-order/helpers-gift-order-product.php::sgs_gift_order_product_html, $config['basketHelp'] !== ''), and messagePlaceholder holds a placeholder for the note field.",
+			"basketHelp holds text in `attributes` (the site look draws them, so Fill knows the help line), so the help line prints (includes/gift-order/helpers-gift-order-product.php::sgs_gift_order_product_html, $config['basketHelp'] !== ''); messagePlaceholder holds a placeholder for the note field.",
 			"The stand-in WooCommerce session (WC_Session::get for the key sgs_gift_order; includes/gift-order/class-gift-order-session.php::get) holds on true, a name and a note, so the fields print open (no hidden attribute on sgs-gift-order__fields) with the note and its count line. checked() and esc_textarea(), which the runner's stubs lack, are defined in the stand-in file."
 		]
 	},

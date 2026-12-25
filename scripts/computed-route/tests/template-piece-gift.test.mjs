@@ -63,6 +63,14 @@ test( 'MUST FAIL: the tick that sends a revealed note with the item becomes sgs/
 	assert.deepEqual( lintSkeleton( got.tree, openDb() ), [] );
 } );
 
+test( 'MUST FAIL: each part of the switch is read at the draft element drawing it, the note box with the draft ticked', () => {
+	const piece = { ...PIECE, find: { ...PIECE.find, slots: { switch: 'sw', tick: 'sw > box', label: 'sw > label', help: 'sw > help', note: 'note', count: 'count' } } };
+	const node = place( ctx( { rootComponent: 'P' } ), piece ).tree[ 0 ].innerBlocks[ 2 ];
+	// No counter line in this draft: no count slot.
+	assert.deepEqual( node.draftSlots, { sw: { tpl: 'Root/4#0' }, 'sw > box': { tpl: 'Root/5#0' }, 'sw > label': { tpl: 'Root/7#0' }, 'sw > help': { tpl: 'Root/8#0' }, note: { tpl: 'Root/10#0' } } );
+	assert.deepEqual( node.draftSlotReveals, { note: { component: 'P', keys: { giftOn: true } } } );
+} );
+
 test( 'MUST FAIL: a tick box the add button sends no note for is no gift choice (the newsletter tick), and stays a note', () => {
 	const noNote = place( ctx( { draftSource: TEMPLATE + logic( "window.MM.cart.add({ id: 'a' }); if (S.news) window.MM.subscribe({ list: 'news' });" ) } ), PIECE );
 	assert.equal( noNote.tree, undefined );

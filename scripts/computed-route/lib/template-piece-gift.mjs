@@ -14,7 +14,7 @@
 // where the block holds them, each named in `find.settings`: `label` the first words of the tick's label, `help` the rest,
 // `placeholder` the textarea's placeholder, `limit` the length its change handler cuts the note to (`.slice( 0, N )`).
 // None of them paints a CSS property; the block's look is Fill's, read at the draft element holding the tick (its
-// draftRef). A tick box that is not such a switch, two that are, or none leaves the gift as the buy box's note.
+// draftRef) and, part by part, at the elements `find.slots` names (its draftSlots). A tick box that is not such a switch, two that are, or none leaves the gift as the buy box's note.
 import { countBlocks } from './template-pieces.mjs';
 import { locateRun } from './template-piece-buybox.mjs';
 import { draftLogic, treeNodes } from './template-piece-draft.mjs';
@@ -94,7 +94,7 @@ function countNumber( L, expr, limit ) {
 }
 
 // The draft's counter line among what shows with the note box (`shows`), as the block's count line: its words with each hole as the
-// number it shows. Null where no one line shows a length of the note with every hole read.
+// number it shows, and the element holding it: { text, el }. Null where no one line shows a length of the note with every hole read.
 function countLine( L, shows, limit ) {
 	const holders = new Set();
 	for ( const el of below( shows ) ) {
@@ -116,7 +116,8 @@ function countLine( L, shows, limit ) {
 			measured = measured || ( !! n && '%2$d' !== n );
 			return n ?? whole;
 		} );
-		return unread || ! measured ? null : null === limit ? holed : holed.replace( new RegExp( `(?<![\\d%])${ limit }(?!\\d)`, 'g' ), '%2$d' );
+		const text = null === limit ? holed : holed.replace( new RegExp( `(?<![\\d%])${ limit }(?!\\d)`, 'g' ), '%2$d' );
+		return unread || ! measured ? null : { text, el };
 	} ).filter( Boolean );
 	return 1 === lines.length ? lines[ 0 ] : null;
 }
@@ -160,13 +161,16 @@ export function shownWithNote( area ) {
 // on the draft's logic `L`). What the ticked switch shows (shownWithNote) sets two more: `fields` takes 'note' where the note box is
 // the only field it shows (no recipient name), and `count` takes the draft's counter line with the block's numbers in its holes
 // ("%3$d characters left"), or '' where it shows no words at all (no counter line). Returns
-// { attributes, notes }: a label that shows a value keeps the block's own words, with a note.
+// { attributes, notes, elements }: a label that shows a value keeps the block's own words, with a note. `elements` are the draft
+// elements the switch's parts are drawn by, each absent where the draft draws none: `switch` (the tick's label), `tick`, `label` (its
+// first words), `help` (its second), `note` (the note box) and `count` (the counter line); `note` and `count` show only once ticked.
 export function switchWords( { tick, area, L, settings = {} } ) {
 	const s = settings || {};
 	const attributes = {};
 	const notes = [];
 	const label = ancestors( tick ).find( ( a ) => 'label' === a.tag );
-	const texts = label ? [ ...below( label ) ].flatMap( ( el ) => ( el.children || [] ).filter( ( c ) => ! c.tag && squash( c.text ) ).map( ( c ) => squash( c.text ) ) ) : [];
+	const worded = label ? [ ...below( label ) ].filter( ( el ) => ( el.children || [] ).some( ( c ) => ! c.tag && squash( c.text ) ) ) : [];
+	const texts = worded.flatMap( ( el ) => el.children.filter( ( c ) => ! c.tag && squash( c.text ) ).map( ( c ) => squash( c.text ) ) );
 	if ( texts.some( ( t ) => /\{\{/.test( t ) ) ) {
 		notes.push( "the tick's label shows a value, so its words are left to the block's own" );
 	} else if ( texts.length ) {
@@ -178,11 +182,9 @@ export function switchWords( { tick, area, L, settings = {} } ) {
 	null !== limit && ( attributes[ s.limit ] = limit );
 	const shown = shownWithNote( area );
 	shown && s.fields && ! shown.fields.length && ( attributes[ s.fields ] = 'note' );
-	if ( shown && s.count ) {
-		const line = shown.words && L ? countLine( L, shown.shows, limit ) : null;
-		( line || ! shown.words ) && ( attributes[ s.count ] = line ?? '' );
-	}
-	return { attributes, notes };
+	const line = shown?.words && L ? countLine( L, shown.shows, limit ) : null;
+	shown && s.count && ( line || ! shown.words ) && ( attributes[ s.count ] = line?.text ?? '' );
+	return { attributes, notes, elements: { switch: label, tick, label: worded[ 0 ], help: worded[ 1 ], note: area, count: line?.el } };
 }
 
 export function place( ctx, piece ) {
@@ -235,6 +237,19 @@ export function place( ctx, piece ) {
 		holder = up;
 	}
 	const node = { name: piece.block, attributes, innerBlocks: [], draftRef: { tpl: holder } };
+	// Each part of the switch is read at the draft element that draws it (`find.slots`, part to the block's element path), the parts
+	// only the ticked switch shows with the draft ticked (they are in the template and not in the page at rest).
+	const shows = shownWithNote( area )?.shows;
+	for ( const [ part, slot ] of Object.entries( piece.find.slots || {} ) ) {
+		const drawn = words.elements[ part ];
+		if ( null === ( drawn?.tpl ?? null ) ) {
+			continue;
+		}
+		node.draftSlots = { ...node.draftSlots, [ slot ]: { tpl: `Root/${ drawn.tpl }#0` } };
+		if ( ancestors( drawn ).includes( shows ) ) {
+			node.draftSlotReveals = { ...node.draftSlotReveals, [ slot ]: { component: ctx.rootComponent, keys: { [ gifts[ 0 ].key ]: true } } };
+		}
+	}
 	const box = boxes[ 0 ];
 	// A buy box whose own draft element holds the tick (it took the information column, lib/template-piece-buybox.mjs::takeColumn)
 	// keeps the gift among its inner blocks, between its choices and its add-to-cart form, as the draft draws it: the first inner
