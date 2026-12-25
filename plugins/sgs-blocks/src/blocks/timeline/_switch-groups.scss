@@ -227,7 +227,8 @@ $static-max: 767.98px;
 			--sgs-text-ms: 0;
 			--sgs-text-me: 0;
 			gap: var(--wp--preset--spacing--20, 1rem);
-			padding: 0 0 var(--wp--preset--spacing--30, 1.5rem) 0;
+			padding: var(--sgs-tl-card-pad-top, 0) var(--sgs-tl-card-pad-right, 0) var(--sgs-tl-card-pad-bottom, var(--wp--preset--spacing--30, 1.5rem))
+				var(--sgs-tl-card-pad-left, 0);
 			scroll-snap-align: none;
 		}
 

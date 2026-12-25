@@ -54,6 +54,13 @@ final class TimelineCardDeviceTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/@media ?\(max-width:1023.98px\)\{[^{]*\.sgs-timeline__list\{column-gap:16px;--sgs-tl-card-gap:16px;\}/', $out['css'] );
 	}
 
+	public function test_a_set_card_gap_takes_the_entries_own_side_padding_away(): void {
+		$out = $this->block( array( 'cardGap' => array( 'mobile' => 16 ) ) );
+		$this->assertMatchesRegularExpression( '/@media ?\(max-width:767.98px\)\{[^{]*\.sgs-timeline__list\{--sgs-tl-card-side-pad:0px;\}/', $out['css'] );
+		$this->assertDoesNotMatchRegularExpression( '/^[^@]*--sgs-tl-card-side-pad/', $out['css'], 'negative control: desktop has no gap set' );
+		$this->assertStringNotContainsString( 'sgs-tl-card-side-pad', $this->block( array() )['css'] );
+	}
+
 	public function test_device_shadows_print_inside_their_widths(): void {
 		$out = $this->block( array( 'cardShadowTablet' => '0 26px 44px -30px', 'cardShadowTabletColour' => '#2C3E5099' ) );
 		$this->assertMatchesRegularExpression( '/@media ?\(max-width:1023.98px\)\{[^{]*\.sgs-timeline__entry\{box-shadow:0px 26px 44px -30px/', $out['css'] );

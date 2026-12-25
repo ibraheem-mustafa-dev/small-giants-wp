@@ -93,6 +93,25 @@ if ( ! empty( $attributes['cardGap'] ) && is_array( $attributes['cardGap'] ) ) {
 			),
 		)
 	);
+	// A set card gap is the whole space between cards, so the stylesheet's own side padding of an entry becomes nothing
+	// for the sides `cardPadding` leaves unset.
+	$card_gap_tiers = array_filter(
+		array_intersect_key( $attributes['cardGap'], array_flip( array( 'desktop', 'tablet', 'mobile' ) ) ),
+		static function ( $tier ) {
+			return '' !== $tier && null !== $tier;
+		}
+	);
+	if ( $card_gap_tiers ) {
+		$scoped_css[] = sgs_emit_responsive_css(
+			$root_sel . ' .sgs-timeline__list',
+			array(
+				array(
+					'value' => array_fill_keys( array_keys( $card_gap_tiers ), '0px' ),
+					'css'   => '--sgs-tl-card-side-pad',
+				),
+			)
+		);
+	}
 }
 
 // Space between rows of cards per device (`cardRowGap`): the row gap of the card row. A row of cards has one row, so it
