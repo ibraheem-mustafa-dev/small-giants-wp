@@ -158,3 +158,13 @@ test( 'the order picture takes the draft\'s drawn width, and no space under it w
 	assert.deepEqual( out.writes.map( ( w ) => [ w.attr, w.value ] ), [ [ 'sgsItemThumbSize', { desktop: '72px' } ], [ 'sgsItemImageBoxPadding', { desktop: { bottom: '0px' } } ] ] );
 	assert.equal( evaluateModes( { block: BLOCK, rules: mine, rows, reads: {} } ).writes.length, 0 );
 } );
+
+test( 'a draft with order pictures and no count badge hides it; one that draws a badge, or no lines read, writes nothing', () => {
+	const mine = MODES.blocks[ BLOCK ].rules.filter( ( r ) => r.setting === 'sgsItemHideQuantityBadge' );
+	const rows = [ { attr_name: 'sgsItemHideQuantityBadge' } ];
+	const picture = everywhere( [ el( 'picture', { x: 20, y: 100, w: 72, h: 72 }, '' ) ] );
+	const run = ( reads ) => evaluateModes( { block: BLOCK, rules: mine, rows, reads } ).writes.map( ( w ) => w.value );
+	assert.deepEqual( run( { 'line-item-image': picture } ), [ true ] );
+	assert.deepEqual( run( { 'line-item-image': picture, 'item-quantity-badge': everywhere( [ el( 'badge', { x: 80, y: 90, w: 18, h: 18 }, '1' ) ] ) } ), [] );
+	assert.deepEqual( run( {} ), [] );
+} );

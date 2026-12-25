@@ -35,6 +35,12 @@ function sgs_commerce_look_line_items_css( array $attrs, string $block, string $
 		$css .= $unit . '{display:none;}';
 	}
 
+	// The count badge on the order picture is clipped away rather than removed: a screen reader still reads the quantity.
+	$badge = sgs_commerce_look_selector( 'item_quantity_badge', $block, $root );
+	if ( '' !== $badge && true === ( $attrs['sgsItemHideQuantityBadge'] ?? false ) ) {
+		$css .= $badge . '{clip-path:inset(50%);}';
+	}
+
 	// Thumbnail size: the picture, and on the checkout the 48px box WooCommerce draws it in (a flex item that shrinks
 	// and caps the picture, so the box takes the same width and stops shrinking). A plain length (the shape saved before
 	// the setting became per-device) prints one rule for the picture; a per-device object prints a rule per device.

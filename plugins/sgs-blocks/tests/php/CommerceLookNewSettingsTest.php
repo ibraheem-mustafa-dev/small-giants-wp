@@ -191,6 +191,12 @@ final class CommerceLookNewSettingsTest extends TestCase {
 		$this->assertStringNotContainsString( 'linear-gradient', $this->css( $set, 'checkout' ) );
 	}
 
+	public function test_the_count_badge_is_clipped_not_removed(): void {
+		$css = $this->css( array( 'sgsItemHideQuantityBadge' => true ), 'checkout' );
+		$this->assertStringContainsString( '.sgs-x .wc-block-components-order-summary .wc-block-components-order-summary-item__quantity{clip-path:inset(50%);}', $css );
+		$this->assertStringNotContainsString( 'display:none', $css );
+	}
+
 	public function test_the_settings_are_declared_with_a_control(): void {
 		// WordPress drops an attribute the editor does not declare, so each must be in the attribute lists and the roster.
 		$js     = (string) file_get_contents( $this->root() . 'src/blocks/extensions/commerce-look/attributes.js' )

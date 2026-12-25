@@ -1525,6 +1525,14 @@
 					}
 				},
 				{
+					"setting": "sgsItemHideQuantityBadge",
+					"value": true,
+					"whenAbsent": "item-quantity-badge",
+					"neighbours": [
+						"line-item-image"
+					]
+				},
+				{
 					"setting": "sgsItemThumbSize",
 					"from": {
 						"width": {

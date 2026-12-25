@@ -365,6 +365,7 @@ return array(
 	'sgsItemDescriptionPadding' => array( 'type' => 'object' ),
 	'sgsItemGap' => array( 'type' => 'string' ),
 	'sgsItemHideHeader' => array( 'type' => 'boolean' ),
+	'sgsItemHideQuantityBadge' => array( 'type' => 'boolean' ),
 	'sgsItemHideSeparators' => array( 'type' => 'boolean' ),
 	'sgsItemHideUnitPrice' => array( 'type' => 'boolean' ),
 	'sgsItemImageBackground' => array( 'type' => 'string' ),

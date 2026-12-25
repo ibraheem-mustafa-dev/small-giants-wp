@@ -117,6 +117,15 @@ export function LineItemsPanel( { attributes, setAttributes, isCart } ) {
 					__nextHasNoMarginBottom
 				/>
 			) }
+			{ ! isCart && (
+				<ToggleControl
+					label={ __( 'Hide the count badge on the picture', 'sgs-blocks' ) }
+					help={ __( 'Screen readers still hear how many there are.', 'sgs-blocks' ) }
+					checked={ !! attributes.sgsItemHideQuantityBadge }
+					onChange={ ( val ) => setAttributes( { sgsItemHideQuantityBadge: val || undefined } ) }
+					__nextHasNoMarginBottom
+				/>
+			) }
 			<ToggleControl
 				label={ __( 'Hide the unit price under the name', 'sgs-blocks' ) }
 				checked={ !! attributes.sgsItemHideUnitPrice }
