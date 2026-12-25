@@ -183,6 +183,13 @@ test( 'a box that is no control, one with no stated height and one already padde
 	assert.equal( padOf( button( { 'padding-top': '18px', 'padding-bottom': '18px' } ) ), '18px' );
 } );
 
+test( 'MUST FAIL: a tile that stacks its content in a column is more than one line, so its height is not turned into padding', () => {
+	const tile = { 'decl:height': '87px', 'padding-top': '12px', 'padding-bottom': '12px', display: 'flex', 'flex-direction': 'column' };
+	assert.equal( padOf( button( tile ) ), '12px' );
+	assert.equal( padOf( button( { ...tile, 'flex-direction': 'row' } ) ), '30px', 'a row is one line: padded as before' );
+	assert.equal( padOf( button( { display: 'block', 'flex-direction': 'column' } ) ), '14px', 'flex-direction means nothing outside a flex box' );
+} );
+
 const rowsNamed = ( names2 ) => cartRows.filter( ( r ) => names2.includes( r.attr_name ) );
 const lookOf = ( attrs, parts, reads ) => Object.fromEntries( buildLook( { block: 'sgs/cart', rows: rowsNamed( attrs ), names, locators: { parts }, reads, bodyLineHeight: 1.55 } ).writes.map( ( w ) => [ w.attr, w.value ] ) );
 const every = ( i ) => ( { 1440: [ i ], 768: [ i ], 375: [ i ] } );
