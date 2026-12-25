@@ -626,7 +626,9 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 			// A setting of a part is written only from the element paired to that part (lib/fill-part-pairing.mjs).
 			const unpaired = target.paired ? [] : res.writes.map( ( w ) => ( { w, why: unpairedPart( { db: st.db, block: rec.name, cal, attr: w.attr, readSlot: target.slot, prop, value: valueText( draft ), ...pairing } ) } ) ).filter( ( x ) => x.why );
 			if ( unpaired.length ) {
-				unpaired.forEach( ( x ) => unmapped( st, rec, ref, { slot, property: prop, value: rowText( draft ), reason: x.why, refusedAttrs: [ x.w.attr ] } ) );
+				// A row gap no setting of this element's own part may hold is the margin under each stacked child where one paints it.
+				const margins = unpaired.length === res.writes.length && ! layer ? gapAsChildMargin( st, rec, target, prop, draft, { baselineFn, apply } ) : null;
+				( margins ? [] : unpaired ).forEach( ( x ) => unmapped( st, rec, ref, { slot, property: prop, value: rowText( draft ), reason: x.why, refusedAttrs: [ x.w.attr ] } ) );
 				res.writes = res.writes.filter( ( w ) => ! unpaired.some( ( x ) => x.w === w ) );
 				refused = ! res.writes.length;
 			}
