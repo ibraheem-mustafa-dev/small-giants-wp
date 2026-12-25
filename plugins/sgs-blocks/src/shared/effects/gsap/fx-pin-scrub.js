@@ -80,6 +80,7 @@ import {
 } from './pin-scrub-params.js';
 import { resolveParticipants } from './pin-scrub-participants.js';
 import { revealOnKeyboardFocus } from './pin-scrub-keyboard.js';
+import { keepPinnedWidth, releasePinnedWidth } from './pin-width.js';
 
 /**
  * Initialise one pinned section.
@@ -145,6 +146,7 @@ export function initPinScrub( el ) {
 					// change, dev-tools toggle, webfont swap reflow) must
 					// re-measure or the pin range drifts from the real layout.
 					invalidateOnRefresh: true,
+					onRefresh: keepPinnedWidth,
 				},
 			} );
 
@@ -241,6 +243,7 @@ export function initPinScrub( el ) {
 				releaseKeyboard();
 				timeline.scrollTrigger?.kill( true, false );
 				timeline.kill();
+				releasePinnedWidth( el );
 			};
 		};
 		return rebuildOnTierChange( build );

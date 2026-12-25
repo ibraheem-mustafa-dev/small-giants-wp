@@ -1,0 +1,12 @@
+/**
+ * Tier G — pin and scrub (Spec 38 FR-38-6). Loaded only on pages that carry a pin-scrub effect.
+ *
+ * @package SGS\Blocks
+ */
+
+/* A full-width block keeps its width while pinned (`src/shared/effects/gsap/pin-width.js`). */
+.pin-spacer > [data-sgs-fx-pin-width] {
+	box-sizing: border-box;
+	width: var(--sgs-fx-pin-width) !important;
+	max-width: var(--sgs-fx-pin-width) !important;
+}

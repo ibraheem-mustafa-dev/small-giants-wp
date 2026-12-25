@@ -48,6 +48,7 @@ import {
 	travelDistance,
 } from './horizontal-panel-geometry.js';
 import { createState } from './horizontal-panel-state.js';
+import { keepPinnedWidth, releasePinnedWidth } from './pin-width.js';
 
 /**
  * The scroll lengths of one pin, in pixels for the current viewport.
@@ -126,7 +127,10 @@ function pin( gsap, el, track, params ) {
 			// `true` is no smoothing; a stored smoothing is the seconds the row takes to catch up with the scroll.
 			scrub: params.scrub,
 			invalidateOnRefresh: true,
-			onRefresh: publish,
+			onRefresh: ( trigger ) => {
+				keepPinnedWidth( trigger );
+				publish();
+			},
 		},
 	} );
 	publish();
@@ -134,6 +138,7 @@ function pin( gsap, el, track, params ) {
 	return () => {
 		tween.scrollTrigger?.kill();
 		tween.kill();
+		releasePinnedWidth( el );
 		state.clear();
 	};
 }

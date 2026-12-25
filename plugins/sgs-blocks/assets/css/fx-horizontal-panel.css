@@ -264,3 +264,10 @@
 		opacity: 1;
 	}
 }
+
+/* A full-width block keeps its width while pinned (`src/shared/effects/gsap/pin-width.js`). */
+.pin-spacer > [data-sgs-fx-pin-width] {
+	box-sizing: border-box;
+	width: var(--sgs-fx-pin-width) !important;
+	max-width: var(--sgs-fx-pin-width) !important;
+}
