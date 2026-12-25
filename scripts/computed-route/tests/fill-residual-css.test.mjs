@@ -131,6 +131,9 @@ test( 'MUST FAIL: a zero that is what the property computes to where nothing set
 	assert.equal( isUnsetValue( 'opacity', '0' ), false, 'a zero that is not the initial value is a stated one' );
 	const painted = classifyRow( row( { property: 'padding-top', value: '0px' } ), { calFor: () => ( { ...cal, elements: { ...paint, '.f__input': perW( { 'padding-top': '16px' } ) } } ), db } );
 	assert.equal( painted.cls, 'residual', 'the block paints 16px there, so the draft\'s 0px is a rule' );
+	const rested = { ...cal, elements: { ...paint, '.f__input': perW( { opacity: '1' } ) } };
+	assert.equal( classifyRow( row( { property: 'opacity', value: '1' } ), { calFor: () => rested, db } ).cls, 'unneeded', 'the resting paint is the unset value' );
+	assert.equal( classifyRow( row( { property: 'opacity', value: '1', state: 'hover' } ), { calFor: () => rested, db } ).cls, 'residual', 'a hover value undoes a resting rule' );
 	const under = { ...cal, elements: { '': paint[ '' ], '.f__box > .f__input': perW( { 'padding-top': '16px' } ) } };
 	assert.equal( classifyRow( row( { property: 'padding-top', value: '0px' } ), { calFor: () => under, db } ).cls, 'residual', 'the same paint, measured under the part\'s full path' );
 } );

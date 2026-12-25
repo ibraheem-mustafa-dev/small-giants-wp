@@ -426,7 +426,8 @@ export function classifyRow( row, { calFor, db, positionAt = () => null } ) {
 	// An inherited property takes its parent's value, not its initial one, so an unmeasured paint proves nothing there.
 	const noOtherPaint = ( w ) => {
 		const painted = paintAt( cal, measuredPath( cal, slot ), canon, Number( w ) )?.value;
-		return undefined === painted || isUnsetValue( canon, painted, positionAt( w ) );
+		// A state's value is what a resting rule is undone with, so the resting paint settles nothing for it.
+		return undefined === painted || ( ! state && isUnsetValue( canon, painted, positionAt( w ) ) );
 	};
 	if ( ! isInherited( canon ) && values.length && values.every( ( [ w, v ] ) => isUnsetValue( canon, v, positionAt( w ) ) && noOtherPaint( w ) ) ) {
 		return { cls: 'unneeded', cause: `what ${ canon } computes to where nothing sets it, where calibration measured no other paint` };
