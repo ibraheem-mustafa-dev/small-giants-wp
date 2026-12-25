@@ -741,9 +741,9 @@
 			"description": "Font weight of a `numbered` list's numbers."
 		},
 		"numberGap": {
-			"type": "string",
-			"default": "",
-			"description": "Space between a `numbered` list's number and its text. Setting it draws the number inside the item."
+			"type": "object",
+			"default": {},
+			"description": "Space between a `numbered` list's number and its text, per device {desktop,tablet,mobile}: a length (\"10px\"). Setting it draws the number inside the item."
 		},
 		"numberSuffix": {
 			"type": "string",

@@ -52,6 +52,7 @@ import {
 	sgsBorderPreview,
 	borderWidthIsSet,
 	linkUnderlinePreviewCss,
+	tierValueOf,
 } from '../../utils';
 import { useSeparatorsCanvas } from '../../shared/separators/useSeparatorsCanvas';
 import {
@@ -538,8 +539,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			previewStyle.listStyleType = 'decimal-leading-zero';
 			previewStyle[ '--sgs-ilist-num-format' ] = 'decimal-leading-zero';
 		}
-		if ( numberGap ) {
-			previewStyle[ '--sgs-ilist-num-gap' ] = numberGap;
+		const numberGapValue = tierValueOf( numberGap, previewTier );
+		if ( numberGapValue ) {
+			previewStyle[ '--sgs-ilist-num-gap' ] = numberGapValue;
 		}
 		if ( numberSuffix ) {
 			previewStyle[ '--sgs-ilist-num-suffix' ] =
@@ -646,7 +648,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				'center' === markerAlign &&
 				'sgs-icon-list--dot-centred',
 			'numbered' === markerType &&
-				( numberGap || numberSuffix ) &&
+				( Object.values( numberGap || {} ).some( Boolean ) ||
+					numberSuffix ) &&
 				'sgs-icon-list--number-drawn',
 			`sgs-ed-sep-${ clientId }`,
 		]
@@ -1279,21 +1282,38 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								}
 								presets={ false }
 							/>
-							<SgsLengthControl
+							<ResponsiveOverride
 								label={ __(
 									'Space after the number',
 									'sgs-blocks'
 								) }
-								help={ __(
-									'Setting it draws the number inside the item, so the text follows the number directly.',
-									'sgs-blocks'
-								) }
-								value={ numberGap || '' }
-								onChange={ ( val ) =>
-									setAttributes( { numberGap: val || '' } )
+								value={ numberGap }
+								onChange={ ( obj ) =>
+									setAttributes( { numberGap: obj } )
 								}
-								presets={ false }
-							/>
+							>
+								{ ( { ownValue, setOwnValue } ) => (
+									<SgsLengthControl
+										label={ __(
+											'Space after the number',
+											'sgs-blocks'
+										) }
+										help={ __(
+											'Setting it draws the number inside the item, so the text follows the number directly.',
+											'sgs-blocks'
+										) }
+										value={
+											'string' === typeof ownValue
+												? ownValue
+												: ''
+										}
+										onChange={ ( val ) =>
+											setOwnValue( val )
+										}
+										presets={ false }
+									/>
+								) }
+							</ResponsiveOverride>
 							<TextControl
 								label={ __(
 									'Mark after the number',

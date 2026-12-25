@@ -158,9 +158,11 @@ $marker_type            = sgs_list_marker_sanitise_type( $attributes['markerType
 $list_tag               = sgs_list_marker_element_tag( $marker_type );
 // A space or a mark after the number draws the number inside the item as a counter: the browser's own number sits
 // outside the item and takes neither.
-$sgs_ilist_num_gap    = 'numbered' === $marker_type ? sgs_css_single_length_value( $attributes['numberGap'] ?? '' ) : '';
+$sgs_ilist_num_gap    = 'numbered' === $marker_type
+	? array_filter( array_map( 'sgs_css_single_length_value', array_filter( sgs_responsive_normalise_object( $attributes['numberGap'] ?? null ), 'is_string' ) ) )
+	: array();
 $sgs_ilist_num_suffix = 'numbered' === $marker_type ? sgs_list_marker_number_suffix( $attributes['numberSuffix'] ?? '' ) : '';
-$sgs_ilist_num_drawn  = '' !== $sgs_ilist_num_gap || '' !== $sgs_ilist_num_suffix;
+$sgs_ilist_num_drawn  = array() !== $sgs_ilist_num_gap || '' !== $sgs_ilist_num_suffix;
 
 // FR-36-26c: `source`/`menuRef`/`renderLandmark` carry no JSON
 // `enum` either (same blockjson-enum-coerces-invalid-to-default reason), so
@@ -835,11 +837,21 @@ if ( 'numbered' === $marker_type ) {
 	$sgs_ilist_num_sel = $sgs_ilist_list_sel . ' > .sgs-icon-list__item' . ( $sgs_ilist_num_drawn ? '::before' : '::marker' );
 	if ( $sgs_ilist_num_drawn ) {
 		$sgs_ilist_num_decls[] = 'content:counter(list-item' . ( 'decimal-leading-zero' === ( $attributes['numberFormat'] ?? '' ) ? ',decimal-leading-zero' : '' ) . ')' . ( '' !== $sgs_ilist_num_suffix ? ' "' . addcslashes( $sgs_ilist_num_suffix, '"\\' ) . '"' : '' );
-		if ( '' !== $sgs_ilist_num_gap ) {
-			$sgs_ilist_num_decls[] = 'margin-inline-end:' . $sgs_ilist_num_gap;
-		}
 	}
 	$scoped_css[] = $sgs_ilist_num_sel . '{' . implode( ';', $sgs_ilist_num_decls ) . ';}';
+	if ( array() !== $sgs_ilist_num_gap ) {
+		// Each device's length is already checked above.
+		$scoped_css[] = sgs_emit_responsive_css(
+			$sgs_ilist_num_sel,
+			array(
+				array(
+					'value'     => $sgs_ilist_num_gap,
+					'css'       => 'margin-inline-end',
+					'transform' => 'strval',
+				),
+			)
+		);
+	}
 	$scoped_css[] = sgs_typography_css_rule( $attributes, 'number', $sgs_ilist_num_sel, '', false, false, array(), array(), array( 'FontFamily' ) );
 }
 if ( '' !== $marker_dot_size ) {

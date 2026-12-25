@@ -40,13 +40,21 @@ final class IconListDrawnNumberTest extends TestCase {
 	public function test_MUST_FAIL_a_space_draws_the_bare_number_inside_the_item(): void {
 		$out = $this->numbered(
 			array(
-				'numberGap'    => '10px',
+				'numberGap'    => array( 'desktop' => '10px' ),
 				'numberFormat' => 'decimal-leading-zero',
 			)
 		);
 
-		$this->assertMatchesRegularExpression( '/\.sgs-icon-list__item::before\{color:[^}]*content:counter\(list-item,decimal-leading-zero\);margin-inline-end:10px;\}/', $out['css'] );
+		$this->assertMatchesRegularExpression( '/\.sgs-icon-list__item::before\{color:[^}]*content:counter\(list-item,decimal-leading-zero\);\}/', $out['css'] );
+		$this->assertMatchesRegularExpression( '/\.sgs-icon-list__item::before\{margin-inline-end:10px;?\}/', $out['css'] );
 		$this->assertStringNotContainsString( '::marker', $out['css'] );
+		$this->assertStringContainsString( 'sgs-icon-list--number-drawn', $out['html'] );
+	}
+
+	public function test_MUST_FAIL_the_space_is_set_per_device(): void {
+		$out = $this->numbered( array( 'numberGap' => array( 'mobile' => '6px' ) ) );
+
+		$this->assertMatchesRegularExpression( '/@media[^{]*max-width[^{]*\{[^}]*::before\{margin-inline-end:6px;?\}/', $out['css'] );
 		$this->assertStringContainsString( 'sgs-icon-list--number-drawn', $out['html'] );
 	}
 
@@ -70,7 +78,7 @@ final class IconListDrawnNumberTest extends TestCase {
 		$out = $this->numbered(
 			array(
 				'markerType'   => 'bullet',
-				'numberGap'    => '10px',
+				'numberGap'    => array( 'desktop' => '10px' ),
 				'numberSuffix' => '.',
 			)
 		);

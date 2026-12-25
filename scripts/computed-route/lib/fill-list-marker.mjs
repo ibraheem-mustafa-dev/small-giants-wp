@@ -363,10 +363,11 @@ function numberWrites( { db, block, seen, reads, attributes, snapshot, out } ) {
 // The settings that draw a number inside its item, from the framework DB: the space after it, the mark printed after it, and
 // the item's side padding (a key is null where the block has no such setting).
 export function drawnNumberSettings( db, block ) {
-	const rows = db.prepare( 'SELECT attr_name, css_element, css_property FROM block_attributes WHERE block_slug = ? AND css_state IS NULL' ).all( block );
+	const rows = db.prepare( 'SELECT attr_name, tier_shape, css_element, css_property FROM block_attributes WHERE block_slug = ? AND css_state IS NULL' ).all( block );
 	const by = ( element, prop ) => rows.find( ( r ) => element( String( r.css_element ?? '' ) ) && r.css_property === prop )?.attr_name ?? null;
 	const number = ( e ) => e.includes( 'number' );
-	return { gap: by( number, 'margin-inline-end' ), mark: by( number, 'content' ), padding: by( ( e ) => 'item' === e, 'padding-inline' ) };
+	const gap = by( number, 'margin-inline-end' );
+	return { gap, gapPerDevice: 'tier_object' === rows.find( ( r ) => r.attr_name === gap )?.tier_shape, mark: by( number, 'content' ), padding: by( ( e ) => 'item' === e, 'padding-inline' ) };
 }
 
 // A draft number typed as its own element sits inside the item: where every item keeps the same space after it (the element's end
@@ -393,8 +394,12 @@ function drawnNumberWrites( { db, block, seen, reads, attributes, out } ) {
 	if ( set.padding && same( 'left' ) && same( 'right' ) && ( left > 0 || right > 0 ) ) {
 		want[ set.padding ] = Math.abs( left - right ) <= PX_TOL ? `${ round2( left ) }px` : `${ round2( left ) }px ${ round2( right ) }px`;
 	}
+	// The draft is read at desktop, so a per-device space is written as the desktop value the narrower devices inherit.
+	if ( set.gapPerDevice ) {
+		want[ set.gap ] = { desktop: want[ set.gap ] };
+	}
 	for ( const [ attr, value ] of Object.entries( want ) ) {
-		( attributes[ attr ] ?? '' ) !== value && out.writes.push( { attr, value, merge: 'replace' } );
+		JSON.stringify( attributes[ attr ] ?? '' ) !== JSON.stringify( value ) && out.writes.push( { attr, value, merge: 'replace' } );
 	}
 	Object.assign( out.decided, want );
 }

@@ -8,7 +8,7 @@ import { listMarkerDecisions } from '../lib/fill-list-marker.mjs';
 
 const real = openDb();
 // The framework DB as it stands once the two settings are seeded from the block's own attribute map.
-const SEEDED = [ { attr_name: 'numberGap', css_element: 'item-number', css_property: 'margin-inline-end' }, { attr_name: 'numberSuffix', css_element: 'item-number', css_property: 'content' } ];
+const SEEDED = [ { attr_name: 'numberGap', tier_shape: 'tier_object', css_element: 'item-number', css_property: 'margin-inline-end' }, { attr_name: 'numberSuffix', css_element: 'item-number', css_property: 'content' } ];
 const db = { prepare: ( sql ) => {
 	const q = real.prepare( sql );
 	return { all: ( ...a ) => {
@@ -32,14 +32,14 @@ const got = ( r ) => Object.fromEntries( r.writes.filter( ( w ) => /^(numberGap|
 
 test( 'MUST FAIL: typed ordinals inside their rows are drawn inside, with the draft\'s space and side padding', () => {
 	const r = run( reads() );
-	assert.deepEqual( got( r ), { numberGap: '10px', itemPaddingInline: '16px 0px' } );
+	assert.deepEqual( got( r ), { numberGap: { desktop: '10px' }, itemPaddingInline: '16px 0px' } );
 	// The bare number is a decision too, so no styling answer may add a mark.
 	assert.equal( r.decided.numberSuffix, '' );
 } );
 
 test( 'a second list: a mark after the digits, a flex row\'s gap, equal side padding', () => {
 	const r = run( reads( { words: [ '1)', '2)', '3)' ], margin: '0px', item: row( { display: 'flex', 'column-gap': '12px', 'padding-left': '8px', 'padding-right': '8px' } ) } ) );
-	assert.deepEqual( got( r ), { numberGap: '12px', numberSuffix: ')', itemPaddingInline: '8px' } );
+	assert.deepEqual( got( r ), { numberGap: { desktop: '12px' }, numberSuffix: ')', itemPaddingInline: '8px' } );
 } );
 
 test( 'control: the item\'s own CSS marker stays the block\'s own number', () => {
@@ -56,5 +56,5 @@ test( 'control: no space of its own, an unequal space, or a bracketed number kee
 } );
 
 test( 'invented: rows with no side padding write the space alone', () => {
-	assert.deepEqual( got( run( reads( { words: [ '1.', '2.', '3.' ], margin: '6px', item: row( { 'padding-left': '0px' } ) } ) ) ), { numberGap: '6px', numberSuffix: '.' } );
+	assert.deepEqual( got( run( reads( { words: [ '1.', '2.', '3.' ], margin: '6px', item: row( { 'padding-left': '0px' } ) } ) ) ), { numberGap: { desktop: '6px' }, numberSuffix: '.' } );
 } );
