@@ -50,9 +50,10 @@ test( 'MUST FAIL: the title is lifted until its middle sits on the line, keeps t
 	assert.match( String( got.ground ), /^#FBF3DC$/i );
 } );
 
-test( 'MUST FAIL: every step, the delivery, options and payment steps of their own included, stands the gap plus the legend\'s rise above the next line', async () => {
+test( 'MUST FAIL: a step followed by a step, the delivery and options included, stands the gap plus the legend\'s rise above the next line; the payment step before the Pay button stands the gap alone', async () => {
 	const { got } = await look( PAGE() );
-	for ( const k of [ 'step', 'payment', 'address', 'options' ] ) {
+	assert.equal( got.payment?.desktop?.bottom, '22px', 'payment: a button follows it, and a button has no legend' );
+	for ( const k of [ 'step', 'address', 'options' ] ) {
 		assert.equal( got[ k ]?.desktop?.bottom, '36.5px', k );
 	}
 } );

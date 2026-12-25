@@ -2,7 +2,6 @@
 	"_comment": "The parts that hold settings in the framework database but have no draft locator in data/part-locators.json, per locator group and block (what `part-look` prints as \"No locator\"). tests/part-locator-gaps.test.mjs fails when a part joins this list (a new setting with no locator) and when a part on it gains a locator (remove it here). The list only shrinks: build the locator, never add a part to it without a reason written beside the entry in the commit message. Parts that joined later sit under `added` with the reason each has no locator.",
 	"gaps": {
 		"wc woocommerce/cart": [
-			"address-form",
 			"checkbox-input",
 			"checkbox-label",
 			"checkbox-wrap-label",
@@ -22,7 +21,6 @@
 			"validation-error"
 		],
 		"wc woocommerce/checkout": [
-			"address-form",
 			"create-account-label",
 			"delivery-description",
 			"delivery-title",
