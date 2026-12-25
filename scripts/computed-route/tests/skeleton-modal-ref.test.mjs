@@ -78,3 +78,14 @@ test( 'negative control: before the site build has run, no row has an id', () =>
 	const f = fixture( { built: null, site: null } );
 	assert.deepEqual( ids( intakeContext( { client: 'c', surface: 'page', repo: f.repo } ).pageMap ), [ null, null, null ] );
 } );
+
+test( 'MUST FAIL: a full skeleton rerun drops the note that an earlier one failed, and only that; a rerun of some surfaces keeps it', () => {
+	const db = openDb();
+	const f = fixture();
+	const propose = () => ( { skeleton: [], proposal: { counts: {}, rows: [] }, problems: [] } );
+	const other = { construct: 'stage:flags', draftId: 'x', error: 'e' };
+	const intake = { ...f.intake, gaps: [ other, { construct: 'skeleton-refresh', draftId: 'c', error: 'no look' } ] };
+	const after = ( only ) => refreshIntakeSkeletons( { intake, client: 'c', db, repo: f.repo, propose, only } ).intake.gaps;
+	assert.deepEqual( after( null ), [ other ] );
+	assert.equal( after( [ 'none' ] ).length, 2 );
+} );

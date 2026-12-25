@@ -118,5 +118,7 @@ export function refreshIntakeSkeletons( { intake, client, db, repo = REPO, allow
 	const run = rerunSkeletons( { client, db, repo, allowMissingPaint, propose, skeletons: again, motion: loopingKeys( intake.inventory?.animations ), animations: intake.inventory?.animations ?? null, breakpoints: intake.breakpoints || [], pageMap: withSiteIds( { repo, client, rows: intake.pageMap || [] } ) } );
 	const entries = Object.keys( intake.skeletons ).filter( ( slug ) => ! run.absorbed[ slug ] ).map( ( slug ) => run.surfaces[ slug ]?.entry || { surface: slug, ...intake.skeletons[ slug ] } );
 	const c = collapseSkeletons( entries );
-	return { intake: { ...intake, skeletons: c.skeletons }, missing: run.missing, before: c.before, after: c.after };
+	// Every surface is proposed again, so the note that an earlier try of this pass failed (lib/intake-run.mjs) no longer holds.
+	const gaps = intake.gaps && ! only ? { gaps: intake.gaps.filter( ( g ) => 'skeleton-refresh' !== g.construct ) } : {};
+	return { intake: { ...intake, ...gaps, skeletons: c.skeletons }, missing: run.missing, before: c.before, after: c.after };
 }
