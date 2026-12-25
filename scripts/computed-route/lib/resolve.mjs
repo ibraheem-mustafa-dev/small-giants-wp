@@ -32,6 +32,7 @@ import { sameAlignment, sideWord } from './css-equivalence/keywords.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { modifierCandidates } from './setting-record-host.mjs';
 import { trackMinTie } from './resolve-track-min.mjs';
+import { paintedAxis } from './block-sheet.mjs';
 
 export const COVERAGE_WRITES = [
 	'aria-attr:aria-hidden',
@@ -686,13 +687,20 @@ export const borderMember = ( row, prop ) => ( isBorderObject( row ) ? MEMBER_OF
 // setting that holds one value takes it only when every stated part is equal and is otherwise raised, never written wrong.
 // A part that reached an edge box (padding, margin, border width) writes its own side and is left alone.
 // Returns { tiers } or { gap: 'shape', detail }.
-function foldFamily( { prop, perWidth, siblings = {}, row, entry, def, attr, tiers } ) {
+function foldFamily( { prop, perWidth, siblings = {}, row, entry, def, attr, tiers, layout = null } ) {
 	const sides4 = familyOf( prop );
 	// A setting of one axis (`padding-block`) holds one value for the two sides it paints.
 	const axis = axisOf( prop );
 	const ofAxis = axis && listedProperties( row.css_property ).includes( axis );
-	const fam = ofAxis ? { ...sides4, members: expand( axis ) } : sides4;
 	const own = physicalOf( prop );
+	// A layout that keeps one axis of the part at 0 leaves the setting the other (lib/block-sheet.mjs::paintedAxis): those two
+	// sides are the shape, where the draft's held sides are 0 too.
+	const spent = 'side' === sides4?.kind && layout ? paintedAxis( { ...layout, property: sides4.short, attr } ) : null;
+	const bare = spent && spent.held.every( ( m ) => Object.keys( perWidth ).every( ( w ) => /^0(px)?$/.test( String( ( m === own ? perWidth[ w ] : siblings[ m ]?.[ w ] ) ?? '0px' ).trim() ) ) );
+	if ( bare && spent.held.includes( own ) ) {
+		return { gap: 'no-setting', detail: `${ attr } paints ${ spent.sides.join( ' and ' ) } in this layout; the block keeps ${ own } at 0` };
+	}
+	const fam = ofAxis ? { ...sides4, members: expand( axis ) } : ( bare ? { ...sides4, members: spent.sides } : sides4 );
 	const exact = listedProperties( row.css_property ).some( ( stored ) => storedKeys( stored ).some( ( k ) => k === prop || k === own ) );
 	const isBox = isBoxRow( row, entry );
 	// The row and column gap pair is judged by Fill's spacing ownership (the parent's gap follows the rendered gaps between
@@ -712,7 +720,7 @@ function foldFamily( { prop, perWidth, siblings = {}, row, entry, def, attr, tie
 		const parts = Object.fromEntries( fam.members.map( ( m ) => [ m, m === own ? value : siblings[ m ]?.[ w ] ?? whole?.[ m ] ] ) );
 		// The draft's border width beside each style side at this width (a side with no stated width is judged by its style).
 		const widths = 'border-style' === fam.short ? Object.fromEntries( fam.members.map( ( m ) => [ m, parseFloat( siblings[ m.replace( /-style$/, '-width' ) ]?.[ w ] ) ] ) ) : {};
-		const fold = ofAxis ? { equal: 1 === new Set( fam.members.map( ( m ) => String( parts[ m ] ?? '' ).trim() ) ).size } : foldParts( fam.short, parts );
+		const fold = ofAxis || bare ? { equal: 1 === new Set( fam.members.map( ( m ) => String( parts[ m ] ?? '' ).trim() ) ).size } : foldParts( fam.short, parts );
 		if ( corner && ( isBox || holdsCorners( row, entry, def, ! fold.equal ) ) ) {
 			if ( fold.missing.length || Object.values( parts ).some( ( v ) => /\s/.test( String( v ).trim() ) ) ) {
 				return { gap: 'shape', detail: fold.missing.length ? `${ attr } needs all ${ fam.members.length } corners and the draft states ${ fam.members.length - fold.missing.length } at ${ w }` : `${ attr } cannot hold an elliptical corner (${ Object.values( parts ).join( ', ' ) } at ${ w })` };
@@ -1052,7 +1060,7 @@ function resolveUnowned( input, ctx ) {
 	} ) );
 	const fmt = ( t, raw, def ) => formatValue( { prop: short, raw, def, unit, fontPx: tierPx( t ), forms, prefer: typeof current[ attr ] === 'string' ? current[ attr ] : null,
 		snapshot: ctx.snapshot, log: ctx.log || [], where: `${ block } ${ slot } ${ prop }@${ t }`, layout: layoutAt( t ) } );
-	const folded = foldFamily( { prop, perWidth, siblings: input.siblings, row, entry: ctx.calibration.settings?.[ row.attr_name ], def: schema[ attr ], attr, tiers } );
+	const folded = foldFamily( { prop, perWidth, siblings: input.siblings, row, entry: ctx.calibration.settings?.[ row.attr_name ], def: schema[ attr ], attr, tiers, layout: { block, part: slot, attributes: current } } );
 	if ( folded.gap ) {
 		return folded;
 	}

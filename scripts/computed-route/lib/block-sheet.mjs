@@ -42,6 +42,30 @@ export function reaches( sel, part ) {
 	return !! rule.tag && before.length > 0 && before.every( ( c ) => part.includes( `.${ c }` ) );
 }
 
+const AXIS_SIDES = { inline: [ 'left', 'right' ], block: [ 'top', 'bottom' ] };
+const nothing = ( v ) => /^0(px)?$/.test( String( v ?? '' ).trim() );
+
+// The sides a box setting paints of the part `part` in the layout the node is drawn in: a rule of the block's stylesheet under a
+// root modifier the node's settings switch on (`--layout-row` for logoLayout row) may hold one axis of the part at 0 and spend the
+// setting on the other (`padding-block: 0; padding-inline: var(--sgs-tile-padding)`). Returns { sides, held } (the two sides the
+// setting paints and the two the block keeps at 0), or null where the setting paints every side.
+export function paintedAxis( { block, part, property, attr, attributes = {}, rules = sheetOf( block ) } ) {
+	const cls = wordsOf( lastOf( part ) ).classes[ 0 ];
+	const name = attr.replace( /[A-Z]/g, ( c ) => `-${ c.toLowerCase() }` );
+	const spent = new RegExp( `var\\(\\s*--[\\w-]*${ name }(?![\\w-])` );
+	const on = ( modifier ) => Object.entries( attributes ).some( ( [ k, v ] ) => modifier === `${ /[A-Z]?[a-z0-9]+$/.exec( k )?.[ 0 ].toLowerCase() }-${ v }` );
+	const drawn = ( sel ) => wordsOf( lastOf( sel ) ).classes.includes( cls ) && wordsOf( sel.slice( 0, sel.length - lastOf( sel ).length ) ).classes.some( ( c ) => c.includes( '--' ) && on( c.split( '--' )[ 1 ] ) );
+	for ( const r of rules.filter( ( x ) => cls && x.selectors.some( drawn ) ) ) {
+		const decls = Object.fromEntries( [ ...r.body.matchAll( /([a-z-]+)\s*:\s*([^;]+)/g ) ].map( ( m ) => [ m[ 1 ], m[ 2 ].trim() ] ) );
+		for ( const [ axis, other ] of [ [ 'inline', 'block' ], [ 'block', 'inline' ] ] ) {
+			if ( spent.test( decls[ `${ property }-${ axis }` ] ?? '' ) && nothing( decls[ `${ property }-${ other }` ] ) ) {
+				return { sides: AXIS_SIDES[ axis ].map( ( s ) => `${ property }-${ s }` ), held: AXIS_SIDES[ other ].map( ( s ) => `${ property }-${ s }` ) };
+			}
+		}
+	}
+	return null;
+}
+
 // Every front-end script text of a block: its own view.js, and the scripts blocks share (src/shared).
 const scripts = new Map();
 const filesUnder = ( dir ) => ( fs.existsSync( dir ) ? fs.readdirSync( dir, { recursive: true } ).map( ( f ) => path.join( dir, String( f ) ) ).filter( ( f ) => f.endsWith( '.js' ) ) : [] );
