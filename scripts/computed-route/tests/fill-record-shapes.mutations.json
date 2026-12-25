@@ -55,8 +55,8 @@
 	},
 	{
 		"file": "lib/resolve.mjs",
-		"find": "const fold = ofAxis ? { equal: 1 === new Set( fam.members.map( ( m ) => String( parts[ m ] ?? '' ).trim() ) ).size } : foldParts( fam.short, parts );",
-		"replace": "const fold = ofAxis ? { equal: true } : foldParts( fam.short, parts );",
+		"find": "const fold = ofAxis || bare ? { equal: 1 === new Set( fam.members.map( ( m ) => String( parts[ m ] ?? '' ).trim() ) ).size } : foldParts( fam.short, parts );",
+		"replace": "const fold = ofAxis || bare ? { equal: true } : foldParts( fam.short, parts );",
 		"why": "two different sides are written as one"
 	},
 	{

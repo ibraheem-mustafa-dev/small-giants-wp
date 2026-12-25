@@ -103,7 +103,7 @@
  },
  {
   "file": "lib/fill-item-lines.mjs",
-  "find": "if ( ! held.slots.includes( slot ) ) {",
+  "find": "if ( ! held.slots.some( ( s ) => fromItem( s, held.part ) === own ) ) {",
   "replace": "if ( false ) {",
   "why": "a border on the list itself is taken as an item line"
  },
