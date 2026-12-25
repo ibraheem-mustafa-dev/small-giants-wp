@@ -239,6 +239,7 @@ return array(
 	'sgsDeliveryDescriptionTextDecoration' => array( 'type' => 'string' ),
 	'sgsDeliveryDescriptionTextTransform' => array( 'type' => 'string' ),
 	'sgsDeliveryGap' => array( 'type' => 'object' ),
+	'sgsDeliveryOptionsInAddressStep' => array( 'type' => 'boolean' ),
 	'sgsDeliveryTitleColour' => array( 'type' => 'string' ),
 	'sgsDeliveryTitleFontFamily' => array( 'type' => 'string' ),
 	'sgsDeliveryTitleFontSize' => array( 'type' => 'number' ),

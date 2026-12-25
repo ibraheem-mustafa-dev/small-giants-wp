@@ -229,7 +229,32 @@ function sgs_commerce_look_cards_css( array $attrs, string $block, string $root 
 		. sgs_commerce_look_step_title_hug_css( $attrs, $block, $root )
 		. sgs_commerce_look_lifted_login_css( $attrs, $block, $root )
 		. sgs_commerce_look_spread_label_css( $attrs, $block, $root )
-		. sgs_commerce_look_edit_link_row_css( $attrs, $block, $root );
+		. sgs_commerce_look_edit_link_row_css( $attrs, $block, $root )
+		. sgs_commerce_look_joined_delivery_css( $attrs, $block, $root );
+}
+
+/**
+ * The delivery options inside the address box (`sgsDeliveryOptionsInAddressStep`). WooCommerce draws them as a step of their own,
+ * so where that step follows the address step the two meeting edges lose their border, corners and space, and the options start
+ * WooCommerce's own 16px field space below the address form. The options step's
+ * heading is not drawn (its fieldset legend still names it) and it takes no step number. A billing address step drawn between
+ * the two keeps them apart.
+ *
+ * @param array<string, mixed> $attrs Set attributes.
+ * @param string               $block 'cart' or 'checkout'.
+ * @param string               $root  Scope selector.
+ * @return string CSS text; '' unless the setting is on and the block is the checkout.
+ */
+function sgs_commerce_look_joined_delivery_css( array $attrs, string $block, string $root ): string {
+	$address = sgs_commerce_look_selector( 'joined_address', $block, $root );
+	if ( '' === $address || true !== ( $attrs['sgsDeliveryOptionsInAddressStep'] ?? false ) ) {
+		return '';
+	}
+	$options = sgs_commerce_look_selector( 'joined_options', $block, $root );
+	$heading = sgs_commerce_look_selector( 'joined_options_heading', $block, $root );
+	return $address . '{margin-bottom:0;padding-bottom:0;border-bottom-width:0;border-bottom-left-radius:0;border-bottom-right-radius:0;}'
+		. $options . '{margin-top:0;padding-top:16px;border-top-width:0;border-top-left-radius:0;border-top-right-radius:0;counter-increment:none;}'
+		. $heading . '{display:none;}';
 }
 
 /**

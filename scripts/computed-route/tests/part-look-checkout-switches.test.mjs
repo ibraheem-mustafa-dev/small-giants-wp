@@ -118,6 +118,14 @@ test( 'sign-in words the draft draws under the contact field get their own line;
 	assert.equal( go( { x: 636, y: 370, w: 199, h: 20 } ).settings.sgsLoginPromptPlacement.code, 'notBelow' );
 } );
 
+test( 'delivery options the draft draws in the address box join it; two boxes, or one not found, write nothing', () => {
+	const box = ( key ) => everywhere( [ el( key, { x: 0, y: 0, w: 600, h: 700 } ) ] );
+	const go = ( reads ) => run( 'sgsDeliveryOptionsInAddressStep', reads );
+	assert.deepEqual( go( { 'delivery-step': box( 'form>fieldset' ), 'shipping-fields': box( 'form>fieldset' ) } ).writes.map( ( w ) => w.value ), [ true ] );
+	assert.equal( go( { 'delivery-step': box( 'form>fieldset#2' ), 'shipping-fields': box( 'form>fieldset' ) } ).settings.sgsDeliveryOptionsInAddressStep.code, 'twoBoxes' );
+	assert.equal( go( { 'delivery-step': box( 'form>fieldset' ) } ).settings.sgsDeliveryOptionsInAddressStep.code, 'notDrawn' );
+} );
+
 test( 'a setting the framework database does not hold for the block is a gap row, not a write', () => {
 	for ( const setting of [ 'sgsOptionHideDot', 'sgsSummaryPlacement' ] ) {
 		const out = evaluateModes( { block: BLOCK, rules: rules( setting ), rows: [], reads: {} } );

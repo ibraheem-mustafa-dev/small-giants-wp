@@ -142,6 +142,13 @@ export function SummaryPlacementControl( { attributes, setAttributes } ) {
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
 			/>
+			<ToggleControl
+				label={ __( 'Delivery options inside the address box', 'sgs-blocks' ) }
+				help={ __( 'Draws the delivery options as the end of the address step, without their own heading or border.', 'sgs-blocks' ) }
+				checked={ true === attributes.sgsDeliveryOptionsInAddressStep }
+				onChange={ ( val ) => setAttributes( { sgsDeliveryOptionsInAddressStep: val || undefined } ) }
+				__nextHasNoMarginBottom
+			/>
 		</>
 	);
 }

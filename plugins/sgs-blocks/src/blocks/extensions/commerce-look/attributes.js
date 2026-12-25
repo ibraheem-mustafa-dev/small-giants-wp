@@ -308,6 +308,7 @@ export const COMMERCE_LOOK_ATTRIBUTES = {
 	sgsOptionHideDot: { type: 'boolean' },
 	sgsSummaryPlacement: { type: 'string' },
 	sgsSummaryOnPhone: { type: 'string' },
+	sgsDeliveryOptionsInAddressStep: { type: 'boolean' },
 	sgsLoginPromptPlacement: { type: 'string' },
 	sgsStepConnector: { type: 'string' },
 	sgsStepConnectorColour: { type: 'string' },

@@ -12,6 +12,8 @@
 //                           (a draft may fold the part away on a phone and show the card on a tablet); no stacking width keeps `width`
 //   whenAbove               { part, of, width, without }: at that width every drawn copy of `part` sits above the first drawn `of`,
 //                           and no copy of `without` is drawn (a folded bar in place of the card, not beside it)
+//   whenSameBox             { part, of }: at every width that draws both, the first drawn copy of `part` is the very element the first drawn
+//                           copy of `of` is (the delivery options in the address box)
 //   whenStyle               { part, style, equals }: every copy of the part the draft draws reads `equals` for that page reading
 //                           (`label:above`: the label's words sit above its field)
 //   from.catalogueTerm      { part, pick }: the part's words name one term of the catalogue's attributes (`terms`: { taxonomy, slug, name }); `pick`
@@ -337,6 +339,18 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			}
 			aboveEvidence = `at ${ width }px the draft's ${ part } sits only above its ${ of }`;
 		}
+		// Two parts the draft draws as one box (the delivery options inside the address box): the same element at every width.
+		let sameEvidence = '';
+		if ( rule.whenSameBox ) {
+			const { part, of } = rule.whenSameBox;
+			const first = ( name, w ) => ( reads[ name ]?.[ w ] || [] ).find( drawn );
+			const pairs = WIDTHS.map( ( w ) => [ first( part, w ), first( of, w ) ] ).filter( ( [ a, b ] ) => a && b );
+			if ( ! pairs.length || pairs.some( ( [ a, b ] ) => String( a.key ) !== String( b.key ) ) ) {
+				out.settings[ rule.setting ] = { code: pairs.length ? 'twoBoxes' : 'notDrawn' };
+				continue;
+			}
+			sameEvidence = `the draft's ${ part } and ${ of } are one box`;
+		}
 		// A switch that makes other settings paint (the chips' sgsChipPaintButtons for WooCommerce's chip colours) is on where the
 		// look pairing writes one of them (`written`: the attribute names the pairing wrote).
 		if ( rule.whenWritten && ! [].concat( rule.whenWritten ).some( ( a ) => written?.has( a ) ) ) {
@@ -383,7 +397,7 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			continue;
 		}
 		let value = rule.value;
-		let evidence = rule.whenPence ? penceEvidence : rule.whenBelow ? belowEvidence : rule.whenBeside ? besideEvidence : rule.whenAbove ? aboveEvidence : rule.whenStyle ? `every ${ rule.whenStyle.part } of the draft reads ${ rule.whenStyle.style } ${ rule.whenStyle.equals }` : rule.whenAbsent ? `the draft draws no ${ [].concat( rule.whenAbsent ).join( ' or ' ) } at any width` : rule.whenDrawnEverywhere ? `the draft draws ${ rule.whenDrawnEverywhere } at every width` : ( rule.whenFound ? `the draft draws ${ rule.whenFound }` : ( rule.reason || '' ) );
+		let evidence = rule.whenPence ? penceEvidence : rule.whenBelow ? belowEvidence : rule.whenBeside ? besideEvidence : rule.whenAbove ? aboveEvidence : rule.whenSameBox ? sameEvidence : rule.whenStyle ? `every ${ rule.whenStyle.part } of the draft reads ${ rule.whenStyle.style } ${ rule.whenStyle.equals }` : rule.whenAbsent ? `the draft draws no ${ [].concat( rule.whenAbsent ).join( ' or ' ) } at any width` : rule.whenDrawnEverywhere ? `the draft draws ${ rule.whenDrawnEverywhere } at every width` : ( rule.whenFound ? `the draft draws ${ rule.whenFound }` : ( rule.reason || '' ) );
 		if ( rule.from?.text ) {
 			const cut = ( t ) => {
 				const tail = rule.from.minus ? instances( reads, rule.from.minus ).map( ( i ) => String( i.text || '' ) ).find( ( x ) => x && String( t ).endsWith( x ) ) : null;

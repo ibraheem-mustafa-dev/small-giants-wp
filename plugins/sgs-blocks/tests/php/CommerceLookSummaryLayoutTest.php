@@ -360,6 +360,15 @@ final class CommerceLookSummaryLayoutTest extends TestCase {
 		$this->assertStringNotContainsString( 'display:contents', $before );
 	}
 
+	public function test_delivery_options_join_the_address_step_only_when_asked(): void {
+		$css = $this->css( array( 'sgsDeliveryOptionsInAddressStep' => true ), 'checkout' );
+		$this->assertMatchesRegularExpression( '/shipping-fields:has\(\+ \.wc-block-checkout__shipping-option\)\{[^}]*border-bottom-width:0;/', $css );
+		$this->assertMatchesRegularExpression( '/__shipping-fields \+ [^{]*__shipping-option\{[^}]*border-top-width:0;[^}]*counter-increment:none;\}/', $css );
+		$this->assertMatchesRegularExpression( '/__shipping-option [^{]*__heading-container\{display:none;\}/', $css );
+		$this->assertStringNotContainsString( '__shipping-option', $this->css( array(), 'checkout' ) );
+		$this->assertStringNotContainsString( 'counter-increment', $this->css( array( 'sgsDeliveryOptionsInAddressStep' => true ), 'cart' ) );
+	}
+
 	public function test_an_unset_summary_placement_moves_and_hides_nothing(): void {
 		foreach ( array( array(), array( 'sgsSummaryPlacement' => 'before', 'sgsActionsMargin' => array( 'desktop' => array( 'top' => '22px' ) ) ) ) as $attrs ) {
 			$css = str_replace( $this->motion( 'checkout' ), '', $this->css( $attrs, 'checkout' ) );

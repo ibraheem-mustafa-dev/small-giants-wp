@@ -1554,6 +1554,14 @@
 					"note": "WooCommerce pads the space under every order picture but the last"
 				},
 				{
+					"setting": "sgsDeliveryOptionsInAddressStep",
+					"value": true,
+					"whenSameBox": {
+						"part": "delivery-step",
+						"of": "shipping-fields"
+					}
+				},
+				{
 					"setting": "sgsSummaryOnPhone",
 					"value": "top",
 					"whenAbove": {

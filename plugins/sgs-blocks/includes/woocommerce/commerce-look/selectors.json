@@ -2124,6 +2124,33 @@
 				"action": "optional"
 			}
 		},
+		"joined_address": {
+			"checkout": ".wc-block-components-checkout-step.wc-block-checkout__shipping-fields:has(+ .wc-block-checkout__shipping-option)",
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; delivery chosen, so the address step and the delivery options step are both drawn",
+			"needs": {
+				"basket": "filled",
+				"action": "optional"
+			}
+		},
+		"joined_options": {
+			"checkout": ".wc-block-checkout__shipping-fields + .wc-block-components-checkout-step.wc-block-checkout__shipping-option",
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; delivery chosen, so the address step and the delivery options step are both drawn",
+			"needs": {
+				"basket": "filled",
+				"action": "optional"
+			}
+		},
+		"joined_options_heading": {
+			"checkout": ".wc-block-checkout__shipping-fields + .wc-block-checkout__shipping-option .wc-block-components-checkout-step__heading-container",
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; delivery chosen, so the address step and the delivery options step are both drawn",
+			"needs": {
+				"basket": "filled",
+				"action": "optional"
+			}
+		},
 		"use_billing": {
 			"checkout": ".wc-block-checkout__use-address-for-billing",
 			"label": "Use same address for billing",
