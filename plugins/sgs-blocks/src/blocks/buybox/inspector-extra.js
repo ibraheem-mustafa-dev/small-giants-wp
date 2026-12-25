@@ -108,7 +108,7 @@ const STICKY_OFFSET_UNITS = [
  * @param {Object}   o
  * @param {Object}   o.attributes    The block's attributes.
  * @param {Function} o.setAttributes The block's setAttributes.
- * @return {JSX.Element} Three PanelBody sections for the default InspectorControls group.
+ * @return {JSX.Element} PanelBody sections for the default InspectorControls group.
  */
 export function BuyboxExtraPanels( { attributes, setAttributes } ) {
 	const {
@@ -183,6 +183,12 @@ export function BuyboxExtraPanels( { attributes, setAttributes } ) {
 						) }
 					/>
 				) }
+			</PanelBody>
+
+			<PanelBody
+				title={ __( 'Add-to-basket bar', 'sgs-blocks' ) }
+				initialOpen={ false }
+			>
 				<ResponsiveOverride
 					label={ __( 'Add-to-basket bar', 'sgs-blocks' ) }
 					value={ stickyBar }
