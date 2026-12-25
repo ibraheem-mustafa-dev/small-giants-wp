@@ -10,7 +10,7 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 	const collect = new Function( `return (${ collectSrc });` )();
 	// eslint-disable-next-line no-new-func
 	const resolve = new Function( `return (${ resolveSrc });` )();
-	const { decoratedElement } = new Function( `${ paintSrc }; return { decoratedElement };` )();
+	let decorated = null;
 	const ctx = document.createElement( 'canvas' ).getContext( '2d' );
 	const srgb = ( v ) => {
 		if ( ! /^(oklab|oklch|lab|lch|color)\(/.test( v ) ) {
@@ -733,7 +733,8 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 			// link somewhere inside it (the collector's first-text carrier). A wrapper around a breadcrumb of underlined links is not
 			// underlined, and an ancestor's line never reaches an inline-block, floated or out-of-flow box (parity/lib/paint.mjs::decoratedElement).
 			if ( props.includes( 'text-decoration-line' ) ) {
-				const from = decoratedElement( el );
+				decorated ??= new Function( `${ paintSrc }; return decoratedElement;` )();
+				const from = decorated( el );
 				const dc = from ? getComputedStyle( from ) : null;
 				snap.styles[ 'text-decoration-line' ] = dc ? dc.textDecorationLine : 'none';
 				snap.styles[ 'text-decoration-color' ] = dc ? srgb( dc.textDecorationColor ) : 'none';
