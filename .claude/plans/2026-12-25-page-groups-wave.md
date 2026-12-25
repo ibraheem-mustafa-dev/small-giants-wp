@@ -8,105 +8,315 @@ created: 2026-12-25
 
 ## Where it stands
 
-- **2026-12-25, second opinion running (Bean asked for `/second-opinion` on this list).** 48 of 170 points cured (MM-205 is not, so 47), 121 open. Nothing is built or deployed.
-- **The list below is NOT ready to build.** Trials showed it fully covers only 57 open points, partly covers 36 and misses 26, and that several fixes are wrong. It is being rewritten with one line per point.
-- **Next step:** read the last checks, rewrite this plan from the second-round files, then show Bean the corrected list. The build waits for Bean's yes to that list.
+- **2026-12-25.** The three sites were recloned this morning and the 170 register points hand-checked: 47 cured, 2 decided, 1 cannot be checked, 120 to fix. Bean asked for `/second-opinion` on the first list; it was rebuilt from trials and now has one line per point. Nothing is built or deployed.
+- **Next step:** Bean's yes to the corrected list, then the build in the order below, one full test run, a trial clone of one surface per group, then one reclone of the three sites.
+- **Needed from Bean:** a yes to the corrected list.
 
-## Second opinion: what changed (evidence in `A:/sgs-tmp/so2/`)
+## The list, and how to use it
 
-Files: first round `read|match|shop|settings|goal/report.json`, `goal/coverage.json` (point to cause); second round, the source for the rewrite, `round2/{MM,EC,IN,SHOP,READ}.json`. A checker's corrections win over those files:
-
-- **Reading (1):** never stop timers (hides 27 Eye Care elements). Hold finite animations at their end before the collection and again after its SVG fetch; wait for `document.fonts.ready` with a ceiling; never write a looping animation's value. (2) Closed answers: carry text styles only, or padding doubles and a page-load fade appears. (5) `minmax(x, Nfr)` reads as `Nfr` too. (6 and 29) hover minus rest, computed after the transition ends; the state filter changes as well; IN-046 needs a third change. (31) add `transform` to `apply-family-tiles.mjs::SELECTED`. (32) labels agree only with checkbox, radio, consent and floating labels left out.
-- **Buttons (9):** the lookup fix cures nothing and adds four wrong matches. Write the draft's lift to `submitLiftHover`, `nextLiftHover`, `prevLiftHover` (needs its CSS property and a transform to translate mapping); Contact's 1.04 scale goes to the button's motion hover.
-- **Dead Custom CSS (22):** 129 of 204 rules would start to match and some paint wrongly (Mama's product icons, Indus terms list and catalogue phone icon): judge each against the draft.
-- **Records (26):** `vocab.py::subject_part` must also exclude parentheses; 1,199 entries without values become 5. (21) the fixtures lack a timeline "side" layout. One regeneration and reseed for 21, 23 and 26.
-- **Pay press (35, EC-281):** WooCommerce's own behaviour. Never replay a press (a trial sent an order after delivery switched to Collect): show a message to press Pay again.
-- **Order picture (33):** add the block class once to each selector in `order-items/render.php`; do not delete the `str_replace`. **"20 Strawberry" (34):** drop the number when the pack size comes from a variation. **Filled address fields:** floating labels only, and finished Eye Care's saved 18px/6px must stay.
-- **Settings that already exist, no new one:** price slider (`sgsShopSliderLook: thin`; `data/shop-options.json` says not to write it), tablet summary placement (`part-look-modes.json` samples 375 only), brand tile padding (`tilePadding`), review spacing (`gap` is mapped to the wrong element). `pickerGroupGap` paints the wrong element.
-- **Indus:** IN-017 has a 2px double line under Sunday (drop the wrapper border, add the 1px pitch); IN-027/190/199 need a whole-row alignment setting; IN-198 falls back to 0 per unset side; IN-079 uses `fill-icon.mjs::lucideNearest(svg, 1, undefined, 2)`; IN-153: only the first box of a group writes and clears the message; IN-215: every form keeps an error after the field is corrected (re-check on input, all radios of a name).
-- **Eye Care:** extra-write-review-hover is no fault; EC-264 drops labelled drawings (`skeleton-model.mjs::isPart`) and its labels lose `position: absolute`; EC-107 is the route never reading the photo's zoom, plus the card link covering it; EC-298 forwards `pillTextColour` and `pillTextColourHover`.
-- **Two checks to build before the reclone:** a short list of missing, extra, unreadable and wrong-font words (extend `parity/lib/glyph-contrast.mjs` to text), and on hover record everything that moves.
-
-Reports, one per checker: `A:/sgs-tmp/reg24/<name>.json` (brief `BRIEF.md`, lists `lists/`, printer `show.py <name> <width>`). 
+- `2026-12-25-page-groups-fixes.json` (232 fixes: cause, fix, files, group, effect on other sites, trial, dependencies) and `2026-12-25-page-groups-points.json` (every measured point: its fix, the check that fails today, or why it is no fault). They are the build brief; the list at the end of this plan is their index. A builder reads the JSON entry, not the title.
+- Raw evidence: `A:/sgs-tmp/reg24/` (measurements) and `A:/sgs-tmp/so2/` (trials, `CORRECTIONS.md`, `check-points.py`, which fails if an open point has no fix).
+- "Tried" mostly means that the look was reached on the page with CSS or an attribute, or that the changed function was run; the code that will write it is still to be built. 81 fixes are not tried at all and 16 have no proved cause: each gets its trial on four cases before its build, and the 16 are traced first.
 
 ## Bean's rulings for this wave
 
 "if we have the full list of issues for a group, we should be able to clear all of them in one wave plus fix a few issues from other groups indirectly through them sharing a root cause"; fixes are universal, never spot fixes; new settings go through the shared helpers; causes and fixes are shown once before building; nothing is deployed.
 
-## Causes and fixes, checked by a second reader
+## Rules for the build
 
-Each cause was measured by one checker and attacked by another; corrections are folded in. "Trial" says where the fix was tried; everything else is not tried and gets the four-case trial before its build. Per-point detail: `A:/sgs-tmp/reg24/<report>.json` with `verified-*.md` and `trace-*.json`.
+- **Finished and live sites:** a fix whose entry carries a `guard`, or that render-scope shows changing a finished page which is not visibly broken there today, goes behind a setting that is off by default and that the clone writes.
+- **Money:** nothing ever presses Pay for a shopper. A lost press shows a message (a trial that replayed the press sent an order after delivery had switched to Collect).
+- **Finished Eye Care** keeps its address field padding (18px and 6px) and its look.
+- **A dead Custom CSS rule** that would start to match is judged against the draft first: 129 of 204 would match, and three groups of them paint wrongly.
+- **The timers of a draft are never stopped:** that hides 27 Eye Care elements.
 
-### A. Reading the draft
+## Order
 
-1. **Read while something moves.** Indus's six testimonial cards are saved at opacity 0 from 1024px up, because Fill read them mid-fade. Fix: stop the draft's timers and finish its animations before a read, and never write a value that two reads at one width disagree on. First to build.
-2. **Only the state on screen at load is read.** Form steps 2 onwards (IN-184, back button), a sent form (IN-214), an accordion's answer and turning icon (EC-125, EC-143, MM-066, Indus FAQs), a product photo's hover when the first product has none (EC-107, 108), the picked or resting state of a choice that is not marked for assistive technology (IN-118, MM-095, gifts pill). Fix: extend `lib/fill-open-inner.mjs` and set the draft's state through `lib/intake-state.mjs::logicState`; read `:checked` as chosen.
-3. **A value taken from an element that is not the part's.** An only child past the parent's own words (`scripts/parity/lib/paint.mjs::paintElement`: MM-075, MM-046), a card price font, a sticker's width (`lib/solve-carrier.mjs::outerTextWidths`), the star's trailing space read as no gap.
-4. **Underline** read from an ancestor that cannot pass it on (MM-080), on the trail and not its links (MM-151), or skipped because "none" counts as a default (EC-274: `keepInitial` in `data/part-locators.json`).
-5. **Two ways of writing a layout are not understood:** `minmax(0px, 1fr) 400px` must be split around its brackets (`fill-part-look-page.mjs::trackWidth`; and `summary.php::sgs_commerce_look_layout_css` shrinks the form column only when a gap is set: EC-273, 276, 193), and a width function such as `bpOf()` (`template-piece-related.mjs::holdsAt`: MM-164).
-6. **A hover handed down by the parent row** (`lib/fill-state-inherited.mjs` reads movement only: extend it to colour and write through `lib/hover-driver.mjs`: IN-218).
-7. **The timeline's scroll wrapper states values nothing reads:** pin length, tail, travel end, content width and gutter (`pinnedTimelineOf`, from the draft's own formula), the 218px gap (`lib/fill-spacing.mjs::carriedGaps`), 12px of row spacing (IN-188).
-8. **A dynamic article list's own choices are never read:** link words, date format, card border, tag, filter chips, number shown (IN-129, 135, 136, 230).
-
-### B. Matching draft elements to block parts
-
-9. **Buttons are looked up by the wrong key** (`lib/fill-motion.mjs::partForSlot` uses the selector, the calibration is keyed by target name, and the modifier is not stripped): IN-159, 211, 217, MM-208. Trial: run on the saved record, finds Previous, Next and Submit.
-10. **An element a block draws itself loses its pointer to the draft:** progress bar and notice (IN-162), WhatsApp card lines (EC-112, 120), shop filters (EC-250, 303), gift step (MM-193, 225). The form counter's two settings carry no property and need their own read (IN-149).
-11. **One draft line or box saved twice:** `lib/fill-item-lines.mjs::lineHeld` compares part names exactly (IN-027, 190, 199, MM-032, 034, Delivery, the aside lists); the order summary's list and card (MM-187, 148); the sidebar padding (EC-280); two settings claiming one border (EC-301).
-12. **A wrapper the block replaces takes its layout with it:** promise strip band (MM-044, 170), form gaps of 12, 18 and 36px (IN-165), a tab's grid (EC-263), the contact picture's tilt.
-13. **A setting that exists is not used:** `padding` on `sgs/media` has no property in the database (MM-049); per-field tile hover border (IN-118); the brand strip's `edgeFade` (IN-062); the hover movement of 0 that cancels the button's lift (ALL-003, EC-305; trial: browser); `accordionStyle: flush` (EC-143, Indus FAQs); Mama's 3px submit lift; `closeIcon`/`openIcon`; the hint text of the upload field (EC-LF-11).
-14. **Sticky and ordinary twins of one setting:** the draft's 24px went to the sticky one, which does nothing here (IN-166, the action rows).
-15. **A skeleton reads a variant's settings without the variant** (`calSettings(block)` never passes the node: EC-073), and cannot see the hero's overlay until it is set.
-16. **A draft link of `#`** is left dead; match the handler and its arguments (EC-223, privacy and terms links).
-
-### C. Values lost to a default or a second writer
-
-17. **One device's setting switches the layout everywhere:** a phone-only tile height turns the gallery's tile mode on at every width (`gallery/render-tile.php::sgs_gallery_tile_mode`; Mama's Instagram photos), and the picture's "match its space" (MM-046). Fix: per device. Trial: browser, 195 by 194px.
-18. **A stated height written twice,** as Custom CSS and again as padding (`fill-part-look.mjs::heightPadded`: MM-154), and the pack tile's padding rule reaching every pill (MM-156; trial: browser, 46px).
-19. **The testimonial layout is chosen only for items Fill makes itself** (`lib/fill-list-content.mjs`: MM-178, 061, 161).
-20. **A narrower width equal to the block's default is not written though a wider value now reaches it** (timeline card photo inset).
-21. **A look all copies share is written on the first copy only** (timeline photos on cards 2 to 5): check why calibration never saw `entryWidth` paint the entry's grid before adding a rule.
-22. **Custom CSS written as `& .sgs-<block>` never matches where the block is its own root** (IN-182, Delivery): search every saved page.
-23. **Fill refuses two border colours though the block takes one per side** (IN-126).
-
-### D. The shop's own options and words
-
-24. **The clone never sets the shop options a checkout draft implies** (extend `lib/site-build-shop-options.mjs`): collection as its own choice, the mobile field (`sgs_checkout_mobile_field`, MM-218), hidden phone and flat lines, delivery and collection words (EC-193, 269, 271, MM-143). The billing town field needs its token in the draft export.
-25. **Only one words setting per block follows the product** (EC-262). **The shop page's title** is known in `page-map.json` and not applied.
-
-### E. Block faults and settings that really are missing
-
-- **Faults, fixed everywhere:** a pinned full-width block shrinks to its column (`fx-horizontal-panel.js::pin` and `fx-pin-scrub.js`: IN-098, 176); `gridTemplateColumns` on `sgs/post-grid` paints the wrapper, not the grid (IN-137; trial: browser; list saved values first); footer address lines ignored (`site_info_intake.py::_value_for`: IN, EC-283); filled address fields overlap their label (`sgsFieldInputPadding`: EC-202); the button row loses its margin when the summary note moves (EC-277); the first press on Pay lost (EC-281); the chosen tile's look beaten by the resting rule (MM-219); pill looks forwarded in one layout only (EC-298, 117); 32px push on tablet photos (EC-265); segmented filter row's colour (EC-249); step title split (MM-140); subscribe form keeps its page (exclude WordPress's own query names).
-- **New settings, through the shared helpers, off or unchanged by default:** group heading colour in forms (IN-210); coupon field ground (MM-142); order picture padding (MM-187); delivery options' border removal (MM-220); summary note as a child of the order summary (MM-199); label row spacing in the buy box (EC-114); price slider look (EC-250); testimonial mark placement (MM-061); one dot per page on the slider; number suffix on numbered lists (IN-182); quote top margin and organisation type (IN-213); summary placement on tablets (MM-192, extra-B); brand strip width (IN-062); four-sided brand tile padding (EC-267); business address bar (EC-254); review summary spacing (EC-257); columns at 480px and below (EC-261).
-
-### Not faults
-
-Eye Care's checkout keeps pennies (Spec 27 FR-30-19B); order summary spacing has settings; "Subscribe & save" is a post-launch build (Spec 27, open question 2); `dateMargin` and the timeline's own padding exist (IN-198).
-
-### F. Causes traced last (`A:/sgs-tmp/reg24/trace-indus.json`, `trace-shop.json`), with the second reader's corrections
-
-26. **A setting's record misses its part when the class is not an `sgs-` one** (`plugins/sgs-blocks/scripts/setting-record/check.py` renames the entries of every block but the pairs only under `is_host`): the quote mark (IN-126) and about 1,194 other entries. Fix: one condition for both, regenerate, reseed. Border colours are never test-valued per side, so Fill refuses two: value them as a box.
-27. **`block_attributes` lacks what `setting_placements` measured:** the consent inset (`boxMargin`) and the chosen form tile (MM-095). Fix: the `block.json` attrMap entries, `css_state: current` through the overrides, and a gate; never a wider lookup, which would admit 611 wrong settings.
-28. **Below 1024px the timeline root takes the outlined year's type** (`lib/fill-read-alternates.mjs::alternateJobs` lacks the `hasPartBelow` clause of `lib/fill-read.mjs::jobsFor`: IN-098). One shared predicate.
-29. **A hover variable is followed for movement only** (`lib/fill-state-inherited.mjs`: IN-046, IN-218), and the arrow's hover colour is pinned by its resting one: write it only where the draft's hovered arrow really changes. `sgs/button` has `iconBackgroundHover`; the icon's border colour is the missing setting.
-30. **The opening-hours pill is not in the origin map** (`lib/fill-skeleton.mjs::originMap`), and "open" is read on the real clock. Keep slot-only entries separate, for `openStatus` alone (`pairs.mjs::identityPass` would pair them to the root), and take an open and a closed time from the draft's own hours.
-31. **The chosen gift tile:** a translation is not handed to the state's offset settings, a border that follows the fill is never written, and the default pick is not written (gifts pills). Compare stated movement exactly (`tolerance.mjs::exactPaint`).
-32. **The form label's look is removed with its span** in the skeleton (`skeleton-rules.mjs` formControl): record it as absorbed by the form. Pairing not tried.
-33. **`order-items/render.php` rewrites its picture rule into one that matches nothing** (MM-148): the emitter already doubles the class, so delete the `str_replace` and correct `OrderItemsRenderTest`. Baseline and label weight with it.
-34. **"20 Strawberry"** (`sgs_picks_check`, MM-212): drop the number for a single pick only where the item's name already gives the pack size. Reverses wording two tests assert, live shop included.
-35. **The first press on Pay is lost** while WooCommerce recalculates delivery (EC-281). Replay the press when the button returns only if the total is unchanged, the release was over the same spot and nothing cancelled it; detect it by position.
-36. **Eye Care's product page:** `iconBoxSize` measured without its ring (circles), the phone-only bar never read (sticky bar), a fixed 12px group gap and phone gap tiers printed inside the desktop query (move only tablet and mobile out). Mama's: a switch for the price line under the pack sizes, one price-line gap setting on the product card, the chip count gap.
-
-Not proved: the yellow hover border on Mama's form tiles (MM-095); trace it first in the build. "Pick flavours" (MM-162) is Bean's decision of 17 November.
-
-### Changes other sites will see (check with render-scope before each deploy)
-
-Mama's live shop: order picture size and total row, "20 Strawberry", phone gap in the buy box, the Pay press, the theme's coupon field width. Any site: `sgs/post-grid` columns saved but dead until now, pinned full-width blocks, filled address fields, footer address lines.
-
-### Order
-
-Narrow-card spacing (20) before the timeline's phone layout; timeline inset with row spacing (7); 17 before any gallery value; the database rows (13) before a reclone.
+1. The checks: a short list of missing, extra, unreadable and wrong-font words (extend `scripts/parity/lib/glyph-contrast.mjs` from icons to text; `auto-compare.mjs` already lists missing and extra words), and on hover a record of everything that moves. They then judge every later step.
+2. The 16 untraced causes.
+3. Reading fixes, alone, since they change every value.
+4. Block faults and new settings, one helper per block.
+5. One helper regenerates the records, reseeds and calibrates every new setting once: Fill cannot write a setting that is not calibrated, which would force a second reclone.
+6. Matching, saving, and shop option fixes, one owner per shared file (`fill-residual-css.mjs`, `fill-part-look.mjs`, `fill-part-css.mjs`, `fill-form.mjs`, `part-look-modes.json`, `selectors.json`, `site-build-checkout-content.mjs`, the buy box and form `block.json`).
+7. One full test run, a clone of one surface per group with every changed value compared, then the full reclone.
 
 ## Decided without asking
 
-"Pick flavours" stays (Bean, 17 November); the colour stays in Eye Care's order line; "Use same address for billing" stays; no postcode lookup (a paid service); Eye Care's zero-review strip stays off while reviews are off.
+- "Pick flavours" stays (Bean, 17 November); the colour stays in Eye Care's order line; "Use same address for billing" stays; no postcode lookup (a paid service); Eye Care's zero-review strip stays off while reviews are off.
+- The discount code box stays on phones though the draft hides it. The guest checkout notice is hidden from view as in the draft and stays available to screen readers.
+- No shaded swatch option (EC-111) and no split payment line (EC-260): swatch photos are content for the owner.
+- "20 Strawberry" loses its number only where the pack size is chosen as an option (one product on the live shop).
+- Only delivery cards change when their focus ring shows; the framework's ring is untouched.
+
+## The fixes
+
+### Reading
+
+- **F-01** The draft is read only once its animations have finished (extra-testimonials-invisible).
+- **F-02** Closed accordion answers are read (EC-122, X-accordion-answer, extra-faq-accordion).
+- **F-03** Accordion open and closed icon is read (turn, glyph, size) (EC-125, MM-066, EC-143, extra-faq-accordion). Not tried. **Cause not proved: trace first.**
+- **F-04** A repeated item open at load is not taken as the resting look (extra:help-faq-open-look, MM-066).
+- **F-05** Form steps 2 onwards are read (IN-184, extra-later-steps). Not tried.
+- **F-06** A draft branch that only one product shows is opened and read (EC-108, EC-107). Not tried.
+- **F-07** Phone-only shop parts are read at phone width (EX-sticky-bar).
+- **F-08** Underline is read only from an element that can paint it (MM-080).
+- **F-09** minmax() grid tracks are read (EC-193, EC-273, EC-276).
+- **F-10** A per-device count decided by a width function is read (MM-164). Not tried.
+- **F-11** A parent hover that changes a child colour is read and written (IN-218).
+- **F-12** The opening-hours pill is in the origin map (extra-pill-colours). Not tried.
+
+### Matching
+
+- **F-13** An element with its own words is not painted by its only child (MM-075, MM-046).
+- **F-14** Solve compares like text with like, and never overwrites a part value from a whole-block read (X-sticker). Not tried.
+- **F-15** Form button hover lift is written to the lift settings (IN-159, IN-211, IN-217). Not tried.
+- **F-16** A hover the draft writes from its script still keeps the state transform (IN-159).
+- **F-17** Form button grow is written to the button motion target (MM-208, IN-211, IN-217).
+- **F-18** Parts a block draws itself keep their draft finder (EC-112, EC-120). Not tried.
+- **F-19** The list dot offset is written whatever kind the database gives it (IN-027, IN-190). Not tried.
+- **F-20** A part line is compared by draft element, not by slot spelling (IN-027, IN-199). Not tried.
+- **F-21** Leftover CSS sees a separators setting as already holding the line (extra-aside-lists, extra-delivery-double-lines). Not tried.
+- **F-22** A list wrapper is only styled when it sits strictly inside its card (MM-148, MM-187).
+- **F-23** The card photo is paired so its hover zoom is read (EC-107). Not tried.
+- **F-24** Motion follows a picture moved into the split column (extra:contact-hero-logo-tilt). Not tried.
+- **F-25** Slider arrow shape is matched to the draft drawing (IN-079). Not tried.
+- **F-26** A brand-colour icon is sized from the drawing it prints (extra-google-g). Not tried.
+- **F-27** A style choice is judged on the whole painted look (EC-122).
+- **F-28** The picked tile movement is compared (MM-095).
+- **F-29** A 2px move is no longer treated as no move (EX-gifts-chosen).
+- **F-30** The shop card price uses the heading font (EX-card-price-font).
+
+### Saving values
+
+- **F-31** Fill picks the accordion style from the draft items (flush, card or bordered) (EX-assurances-accordion, EC-125, EC-143, extra-faq-accordion).
+- **F-32** text-decoration none is written on a part that renders as a link (EC-274).
+- **F-33** An underline on the links only goes to the link setting (MM-151).
+- **F-34** The footer button icon hover is no longer refused (IN-046). Not tried.
+- **F-35** An entrance on a swallowed wrapper moves to the part that stands for it (EC-107, EC-259). Not tried.
+- **F-36** A list item hover is not written a second time on the list (MM-034).
+- **F-37** A list item padding is not also saved on the list root (MM-032).
+- **F-38** A value read from the block root never claims a word part (MM-193).
+- **F-39** A price drawn as one run gives its look to the From label (EX-card-price-font, MM-080).
+- **F-40** A narrower screen value is written when a wider one would be inherited (IN-098-narrow-card, IN-176).
+- **F-41** A CSS initial value never removes a declared size (extra:instagram-gallery, MM-194).
+- **F-42** No tile height is added where the draft gives the tile a shape (extra:instagram-gallery).
+- **F-43** A draft swipe row is saved as a scroll layout (extra:instagram-gallery).
+- **F-44** Match its space is not written on the picture that sets the height (MM-046).
+- **F-45** Position and offsets go to the block root (MM-078).
+- **F-46** A border drawing goes to one of two twin parts, never a style without a width (EX-assurances-accordion, extra:help-faq-icon-double-ring, MM-066).
+- **F-47** Leftover CSS matches a block that is its own root (IN-182).
+- **F-48** Spacing rules are not copied onto a block part that holds more than the draft box (X-flow-eyebrow, EC-257).
+- **F-49** A caption pushed to the bottom is not pulled back to the top (EC-073).
+- **F-50** Offsets are never written without their position (EC-264).
+- **F-51** Gap rows the block already draws are dropped and the real ones written (EC-114, X-layout-rows). Not tried.
+- **F-52** One draft padding is not written as both padding and margin (EC-114).
+- **F-53** A stacked tile height is not turned into padding (MM-154).
+- **F-54** The pack tile number font is written (MM-154). **Cause not proved: trace first.**
+- **F-55** A picked thumbnail with no scale is saved as 100 (MM-153).
+- **F-56** The dot between Add to basket and the price is written (MM-160).
+- **F-57** Skeleton-built testimonials get the matching card style too (MM-161, MM-178, MM-061).
+- **F-58** The draft starting choice is saved (EX-gifts-chosen, extra:gifts-picked-pill, IN-118). Not tried.
+- **F-59** Brands have 26px each side (EC-267).
+- **F-60** The quote mark takes its colour, size, weight and font (IN-126). Not tried. **Cause not proved: trace first.**
+- **F-61** Buttons the draft holds still do not lift (ALL-003, extra-mamas-submit).
+- **F-62** The promise strip keeps the space after the sparkle (MM-029).
+- **F-63** Opening hours rows are the draft height with one line under Sunday (IN-017).
+
+### Records
+
+- **F-64** A content band that is only drawn when set is still placed (MM-044, extra:promise-strip-spacing, MM-170).
+- **F-65** WordPress core font-size presets are known to the writer (MM-161).
+- **F-66** A legacy stand-in setting no longer ties with the real one (EC-301). Not tried.
+- **F-67** Every setting record names its part, and border colours are valued per side (IN-126).
+- **F-68** Settings carry their CSS property and state, and a gate enforces it (MM-049, MM-095, MM-080, extra-labels).
+- **F-69** The timeline is calibrated in its horizontal and side layouts (IN-198, IN-098-cards).
+- **F-70** Review card spacing is read from and written to the list (EC-257).
+
+### Forms
+
+- **F-71** The draft sent state and its words are read (IN-214). Not tried.
+- **F-72** The file button colour is calibrated and written (IN-158). Not tried.
+- **F-73** The unpicked pill is read as the resting look (IN-118).
+- **F-74** A hover colour the block paints by itself is held at the draft resting value (MM-095, IN-118). **Cause not proved: trace first.**
+- **F-75** The error tint and error text size are read (IN-153).
+- **F-76** Required topic chips show their message and ring (IN-153).
+- **F-77** An error clears when the field is corrected (IN-153, IN-215).
+- **F-78** A filled valid field can keep its resting look (IN-215).
+- **F-79** A sent view replaces the form (IN-214). Not tried.
+- **F-80** The floating label starts where the typed text starts (IN-209).
+- **F-81** Group headings get their own colour and type (IN-210).
+- **F-82** Field label size, weight and colour are read into the form (extra-labels). Not tried.
+- **F-83** The space before the required star is measured to the glyph (extra-labels). Not tried. **Cause not proved: trace first.**
+- **F-84** The upload area is one dashed box (EC-LF-11). Not tried.
+- **F-85** The character counter sits inside the box (IN-149). Not tried.
+- **F-86** Progress bar and step pills match (IN-162). Not tried. **Cause not proved: trace first.**
+- **F-87** The saved-as-you-go line is printed once (IN-162). Not tried.
+- **F-88** Back button colours are never read from Next (extra-back-button). Not tried.
+- **F-89** Form fields are spaced as the draft field grid (IN-165).
+- **F-90** Continue stays at the right edge (IN-166).
+- **F-91** Sticky footer settings are written only where the draft row is sticky (IN-166, extra-actions-rule). Not tried.
+- **F-92** The line above the form buttons takes its draft colour (extra-actions-rule). Not tried. **Cause not proved: trace first.**
+- **F-93** The gap between the consent box and Submit matches (split-banners).
+- **F-94** The visit card shows the address, not the phone number (IN-216).
+
+### Timeline and lists
+
+- **F-95** A dynamic article list own choices are read (IN-129, IN-135, IN-230). Not tried.
+- **F-96** Filter chips follow the draft order (IN-135). Not tried.
+- **F-97** A colour field is never treated as a picture (EC-257).
+- **F-98** Literal star characters become the rating (EC-257). Not tried.
+- **F-99** Read the full review is written (EC-257). Not tried.
+- **F-100** A field a rule has used is not used again as a subtitle (EC-073). Not tried.
+- **F-101** A pinned full-width block keeps its width (IN-098-width, IN-176).
+- **F-102** The pinned timeline pin length, travel end, width, gutter and row spacing are read (IN-098-pin, IN-098-inset, IN-188). Not tried.
+- **F-103** No 218px gap under the timeline heading (extra-about-218px). Not tried.
+- **F-104** The stacked timeline rule follows the card padding (IN-198).
+- **F-105** A refused row gap is carried as the child margin (IN-198).
+- **F-106** Every timeline card gets the photo layout, not only the first (IN-098-cards, IN-176).
+- **F-107** The outlined year type no longer lands on the whole timeline (IN-098-bold, IN-176).
+- **F-108** Numbered lists can draw their number inside the item (IN-182).
+- **F-109** A list dot can centre on the whole row (IN-027, IN-190, IN-199). Not tried.
+
+### Buy box and product
+
+- **F-110** Pack tile hover moves the tile, not the whole picker box (MM-156, MM-205).
+- **F-111** Gift card hover lifts 2px, not 3px (MM-204). Not tried. **Cause not proved: trace first.**
+- **F-112** Photo to thumbnail gap matches the draft (MM-153, also-layout-product, EX-top-spacing).
+- **F-113** Only the price is struck through in the RRP line (X-rrp).
+- **F-114** The chosen pill colours and lift are filled (EX-gifts-chosen, extra:gifts-picked-pill). Not tried.
+- **F-115** The phone and tablet gallery gap applies (EX-top-spacing).
+- **F-116** The column gap also spaces the blocks above the price (EX-top-spacing, EC-114).
+- **F-117** Space above each picker lands on its label row (also-layout-product, EC-114).
+- **F-118** Space above the buttons and the payment line (EC-114).
+- **F-119** Pill looks apply in every buy box layout (EC-112, EC-298, EC-117).
+- **F-120** Size pills stay on one row at phone width (EC-261).
+- **F-121** A swatch pill has 8px between swatch and words (MM-156, also-layout-product).
+- **F-122** The colour name strip is the tile width (EC-111).
+- **F-123** Colour tiles show a photo of the frame (content) (EC-111). Not tried.
+- **F-124** The payment provider name stays bold (EC-260, X-layout-rows). Not tried.
+- **F-125** Pack tile padding reaches tiles only (MM-156).
+- **F-126** Swatches are round dots and chips draw none (MM-156). **Cause not proved: trace first.**
+- **F-127** Unchosen flavour pills have no shadow (MM-156). Not tried.
+- **F-128** Flavour rows lose the WooCommerce label margin (MM-156). Not tried.
+- **F-129** The per-unit line under pack sizes can be hidden (EX-each-line). Not tried.
+- **F-130** Assurance circles are 36px (EX-assurances-accordion). **Cause not proved: trace first.**
+- **F-131** Gift box help text is 14px muted (EX-assurances-accordion). Not tried. **Cause not proved: trace first.**
+- **F-132** No 32px push on tablet photos (EC-265).
+- **F-133** Each product shows its own bullets and sizing words (EC-262). Not tried.
+
+### Checkout
+
+- **F-134** The allergen note link keeps its drawn weight (MM-139).
+- **F-135** The gap between payment and the allergen note matches (MM-139, extra-C, also-layout-33). Not tried.
+- **F-136** No zero margin is written where the draft spaces by gap (extra-A, also-layout-33).
+- **F-137** The address two-column gap is written (also-layout-33).
+- **F-138** The order line drops the glued 20 where the pack size comes from a variation (MM-212). Not tried.
+- **F-139** Apply buttons keep their own width and the code field fills the row (MM-142, MM-188).
+- **F-140** Coupon Apply shadow, code field ground and placeholder (MM-142, MM-188).
+- **F-141** The discount box is always open (MM-142). Not tried.
+- **F-143** Header words differ by width (MM-172). Not tried. **Cause not proved: trace first.**
+- **F-144** Summary shows Free, not FREE (EC-271, extra-ec-checkout-delivery-row).
+- **F-145** Collect in Birmingham stays on one line (EC-271).
+- **F-146** No focus ring after a mouse press on a delivery card (EC-271). Not tried.
+- **F-147** Sign in prompt can sit below the account block (EC-193, EC-270).
+- **F-148** Sign in link weight, underline, border and prefix colour (MM-217, EC-270).
+- **F-149** A filled floating-label field does not overlap its label (EC-202).
+- **F-150** Summary rows are 29px apart (EC-193).
+- **F-151** No blank box under the heading when stacked (EC-193, EC-280).
+- **F-152** Summary placement is read at every stacked width (MM-192).
+- **F-153** One summary at each width (extra-B, also-layout-33). Not tried.
+- **F-154** The label and heading sit in the form column (MM-192). Not tried.
+- **F-155** Summary closing line travels with the summary card (MM-199). Not tried. **Cause not proved: trace first.**
+- **F-156** The secure payment line stays under the Pay button (EC-277).
+- **F-157** A lost first press on Pay is told to the shopper (EC-281).
+- **F-158** Pay button lift can be switched off (EC-278).
+- **F-159** Terms link colour (MM-200).
+- **F-160** One space between Pay and the total (MM-200).
+- **F-161** A lifted step title leaves no cream patch (MM-140).
+- **F-162** The chosen gift tile keeps its shadow (MM-219).
+- **F-163** Gift tiles sit two across on a phone at the draft size (MM-219). **Cause not proved: trace first.**
+- **F-164** Gift note typed text and label spacing (MM-193, also-layout-33).
+- **F-165** No counters where the draft draws none (MM-193, MM-225). Not tried.
+- **F-166** Order pictures are 72px with no 16px under the first one (MM-187, EC-273).
+- **F-167** The variant line sits under the name (EC-273).
+- **F-168** The order confirmation picture is 56px with its frame (MM-148).
+- **F-169** The Paid label is bold and on the total baseline (MM-148). Not tried. **Cause not proved: trace first.**
+
+### Shop and filters
+
+- **F-170** Shop filter blocks name their draft elements (EC-303). Not tried.
+- **F-171** The Polarised only switch is visible (X-polarised).
+- **F-172** Brand search is one box (EC-089).
+- **F-173** Brand tick boxes are white (EC-089, EC-252).
+- **F-174** The Gender row has a white ground (EC-249).
+- **F-175** The All chip has its shadow and chosen chips lift (EX-chips-chosen).
+- **F-176** The filter chip row starts at the page edge (EX-chips-centred).
+
+### Other blocks
+
+- **F-177** A card with a whole-card link can still hover its photo (EC-107).
+- **F-178** Gallery tile mode applies only from the device that has a tile height (EX-footer-gallery, extra:instagram-gallery).
+- **F-179** The next card peeks at phone width (MM-062). Not tried.
+- **F-180** Slider arrows sit where the draft draws them at each width (MM-062).
+- **F-181** Picture tile caption settings go to the slots of the overlay card (EC-073).
+- **F-182** Picture tiles get their shape, fade and no-photo ground (EC-073).
+- **F-183** The hero fade is paired to its overlay part (extra-hero-overlay). Not tried.
+- **F-184** A hover the pointer can never reach is not written (EC-073, EC-301).
+- **F-185** The picked tile offset does not stack with the hover move (MM-095).
+- **F-186** The testimonial card dashed footer line (MM-161). Not tried. **Cause not proved: trace first.**
+- **F-187** A tab that is itself a grid keeps its grid (EC-263, EC-122). Not tried.
+- **F-188** Sizing drawings are kept as pictures (EC-264).
+- **F-189** The current dot does not overlap the next (extra:carousel-dot-overlap, IN-079).
+- **F-190** The brand strip is full width while it moves (IN-062).
+- **F-192** Grid columns paint the grid, not the wrapper (IN-137).
+- **F-193** Lens note icon disc is green (EC-LF-03).
+- **F-194** The floating WhatsApp button stays shown (extra-fab-hidden).
+
+### New settings
+
+- **F-195** The guest line can be hidden (MM-217, EC-193, EC-269).
+- **F-196** Account description line under the tick box (MM-218, EC-193, EC-269). Not tried.
+- **F-197** Dashed create account box (MM-218, also-layout-33). Not tried.
+- **F-198** Country is hidden when the shop sells to one country (EC-269). Not tried.
+- **F-199** Name and city/postcode stay side by side on phones (EC-193, extra-ec-checkout-address-columns).
+- **F-200** A label can be hidden once the field is filled (EC-202). Not tried.
+- **F-201** Delivery options can sit inside the address box (MM-220, also-layout-33).
+- **F-202** Gift tile gap (MM-219, also-layout-33).
+- **F-203** Gift note box padding (MM-193).
+- **F-204** Gift prices line size and tick (MM-193, MM-225).
+- **F-205** Step 3 title changes when the order is a gift (MM-225).
+- **F-206** Count badge can be hidden (EC-273).
+- **F-207** Price slider label colour and 8px track (EC-250). Not tried.
+- **F-208** Filter heading gap, chevron and count (EC-253). Not tried.
+- **F-209** Filter chip label and count gap (also-layout-shop).
+- **F-210** Filter chips stay on one scrolling row on tablet and phone (EX-chips-wrap).
+- **F-211** Price row gap on product cards (also-layout-shop, X-layout-rows).
+- **F-212** One dot per view on the testimonial slider (extra:carousel-dot-overlap). Not tried.
+- **F-213** Quote mark at the end of the stars row (MM-061).
+- **F-214** Quote top margin and organisation line type (IN-213).
+- **F-215** Business address bar look (EC-254).
+- **F-216** The whole icon circle moves on hover (IN-046).
+- **F-217** Icon circle border on buttons (IN-046). Not tried.
+- **F-218** No 1px sideways scroll on a small phone (also-button-past-320).
+- **F-219** The picked thumbnail can lift like the draft (MM-153).
+- **F-220** The promise strip sparkle can be the draft size (MM-029).
+- **F-221** The RRP line takes the draft colour at full strength (X-rrp).
+
+### Site options
+
+- **F-222** The clone sets the shop options the draft checkout implies (MM-218, EC-193, EC-202, EC-269, EC-271, extra-ec-checkout-delivery-row). Not tried.
+- **F-223** City and password words come from the draft (EC-193, EC-269).
+- **F-224** The arrival line under each delivery option (MM-143, MM-220). Not tried.
+- **F-225** The price slider uses the thin look (EC-250).
+- **F-226** The shop page takes the draft title (X-breadcrumb). Not tried.
+- **F-227** The footer address keeps its lines (EC-283, extra-footer-address).
+- **F-228** A draft link of # gets its destination (EC-223). Not tried.
+- **F-229** Privacy and Terms become links (extra-privacy-terms). Not tried.
+- **F-230** Subscribe & save is not marked as the current page (extra:footer-subscribe-current).
+
+### Checks
+
+- **F-231** Test products do not show on a clone (X-finish-photo-404). Not tried.
+- **F-232** On hover, record every element that moves (EC-301, MM-205). Not tried.
+- **F-233** A short list of missing, extra, unreadable and wrong-font words (IN-118). Not tried.
+- **F-234** Every leftover CSS rule must match something (IN-182).

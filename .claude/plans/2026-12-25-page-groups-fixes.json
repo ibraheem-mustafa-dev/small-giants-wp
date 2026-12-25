@@ -1,0 +1,3499 @@
+[
+ {
+  "key": "F-01",
+  "title": "The draft is read only once its animations have finished",
+  "cause": "fill-read.mjs settles animations before fireScrollReveals, and collectMany awaits an SVG fetch mid-loop, so a fade still running is read as styling.",
+  "fix": "Never stop timers. Hold finite, forward-running animations at their end straight before the collection and again after the SVG fetch (never a reversed or looping one). As a guard only (its proof on the checkout is disputed), wait for fonts with a short ceiling after a state opens or a width changes.",
+  "where": [
+   "scripts/computed-route/lib/fill-read.mjs::openPage",
+   "scripts/computed-route/lib/fill-read-collect.mjs::collectMany"
+  ],
+  "group": "reading",
+  "others": "none",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-02",
+  "title": "Closed accordion answers are read",
+  "cause": "The skeleton gives a closed item answer no draft finder (sc-if), so Fill never reads it.",
+  "fix": "Give each answer a finder from the revealed inventory records. Leave out only padding (contentPadding holds it) and the reveal animation; keep type, text colour, max-width, ground and borders.",
+  "where": [
+   "scripts/computed-route/lib/skeleton-widgets.mjs::closedPanel",
+   "scripts/computed-route/lib/fill-open-inner.mjs"
+  ],
+  "group": "reading",
+  "others": "none",
+  "tried": "function",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-03",
+  "title": "Accordion open and closed icon is read (turn, glyph, size)",
+  "cause": "The turn and the glyph are read from the unit shown at load, where nothing is open: iconRotation is refused as none, the text glyph never reaches iconSize, and the circle box is taken as the icon size.",
+  "fix": "Read a state-bound turn from the draft expression or by opening one unit; one glyph means closeIcon equals openIcon; size the icon from the glyph or svg, not its circle.",
+  "where": [
+   "scripts/computed-route/lib/skeleton-widgets.mjs::toggleIcon",
+   "scripts/computed-route/lib/fill-motion-carried-turn.mjs",
+   "scripts/computed-route/lib/fill-glyph-ink.mjs"
+  ],
+  "group": "reading",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "no: the turn and glyph causes come from code and the fill report; the row height differences are not traced",
+  "dependsOn": []
+ },
+ {
+  "key": "F-04",
+  "title": "A repeated item open at load is not taken as the resting look",
+  "cause": "The draft loads with item 1 open, so its open ground and shadow were read as the items resting look and the open shadow as 0.",
+  "fix": "Read the resting look from a closed sibling and write the open look to itemBackgroundOpen and itemShadowOpen.",
+  "where": [
+   "scripts/computed-route/lib/fill-open-inner.mjs::innerOpens"
+  ],
+  "group": "reading",
+  "others": "none",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-05",
+  "title": "Form steps 2 onwards are read",
+  "cause": "Only step 1 is rendered when the draft is read; skeleton-form-steps builds later fields from the schema (label, width, required) and nothing reads their look.",
+  "fix": "Set the draft step directly with intake-state logicState and read each step before Fill; fallback: carry step 1 field, tile and checkbox look to the same block types.",
+  "where": [
+   "scripts/computed-route/lib/skeleton-form-steps.mjs",
+   "scripts/computed-route/lib/intake-state.mjs::logicState"
+  ],
+  "group": "reading",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-06",
+  "title": "A draft branch that only one product shows is opened and read",
+  "cause": "The default draft product has no photo, so the photo sits behind sc-if and is never rendered when the product surface is read.",
+  "fix": "Open each conditional branch of a template piece with a product that satisfies it (first product with a photo) and read its looks, hover and entrance.",
+  "where": [
+   "scripts/computed-route/lib/template-pieces.mjs",
+   "scripts/computed-route/lib/fill-read.mjs"
+  ],
+  "group": "reading",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-07",
+  "title": "Phone-only shop parts are read at phone width",
+  "cause": "The phone buy bar has 0 instances in intake facts.json (phone only), so shopPartTargets skips it and the block slot borrows another element values.",
+  "fix": "Read phone-only parts at phone width; a named part whose own draft element is unread is dropped, never filled from another element. Bar price and summary type need the new bar settings.",
+  "where": [
+   "scripts/computed-route/lib/part-derive-shop.mjs::shopPartTargets",
+   "plugins/sgs-blocks/src/blocks/buybox/block.json"
+  ],
+  "group": "reading",
+  "others": "Route side until the new bar settings are saved.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-08",
+  "title": "Underline is read only from an element that can paint it",
+  "cause": "fill-read-collect climbs to ancestors for text-decoration, but a link underline never reaches an out-of-flow descendant.",
+  "fix": "Use parity decoratedElement in collectMany instead of the climb.",
+  "where": [
+   "scripts/computed-route/lib/fill-read-collect.mjs::collectMany",
+   "scripts/parity/lib/paint.mjs::decoratedElement"
+  ],
+  "group": "reading",
+  "others": "none",
+  "tried": "function",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-09",
+  "title": "minmax() grid tracks are read",
+  "cause": "fill-part-look-page trackWidth accepts only bare fr and px tracks, so minmax(0,1fr) 400px reads as nothing and sidebar width and gap are never written; the block only narrows the form column when a gap is set.",
+  "fix": "Split tracks by bracket depth and read minmax(a,Nfr) as Nfr, so the gap is written with the width; main column padding-right 0 when sgsColumnGap is set; root padding top from the draft (sgsCheckoutRootPadding).",
+  "where": [
+   "scripts/computed-route/lib/fill-part-look-page.mjs::trackWidth",
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/summary.php::sgs_commerce_look_layout_css"
+  ],
+  "group": "reading",
+  "others": "Reaches finished Mama's and Eye Care (saved sgsColumnGap).",
+  "tried": "function",
+  "proved": "yes",
+  "dependsOn": [],
+  "guard": "No finished or live page changes unless it is visibly broken there today: run render-scope first; if a page changes, the new behaviour goes behind a setting that is off by default and that the clone writes."
+ },
+ {
+  "key": "F-10",
+  "title": "A per-device count decided by a width function is read",
+  "cause": "template-piece-related holdsAt decides only a direct window.innerWidth comparison; the draft uses bpOf().",
+  "fix": "Evaluate the comparison with a state value the draft sets from a width function, running it at each width; sgsVisibleCards is then written.",
+  "where": [
+   "scripts/computed-route/lib/template-piece-related.mjs::holdsAt"
+  ],
+  "group": "reading",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-11",
+  "title": "A parent hover that changes a child colour is read and written",
+  "cause": "fill-state-inherited reads only movement written as one var(), and the state filter in stateDrafts drops the rest, so colours handed down by a row hover are held at rest.",
+  "fix": "Read every property declared with var() by comparing computed values before and after hovering the ancestor, after the transition ends; change the state filter as well; write through hover-driver; the rows become hover groups.",
+  "where": [
+   "scripts/computed-route/lib/fill-state-inherited.mjs::findHost",
+   "scripts/computed-route/lib/fill-state-reach.mjs::stateDrafts",
+   "scripts/computed-route/lib/hover-driver.mjs"
+  ],
+  "group": "reading",
+  "others": "Indus careers, footer and home cards on reclone. Row text-shadow on hover has no setting (4 gaps remain).",
+  "tried": "function",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-12",
+  "title": "The opening-hours pill is in the origin map",
+  "cause": "fill-skeleton originMap keeps only templated finders, so a node with slot finders and no draftRef has no entry; openStatus is therefore never run on it (it already reads both states).",
+  "fix": "Add a separate slot-only entry for openStatus alone (not for identity pairing).",
+  "where": [
+   "scripts/computed-route/lib/fill-skeleton.mjs::originMap",
+   "scripts/computed-route/lib/apply-chrome-state.mjs::openStatus"
+  ],
+  "group": "reading",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-13",
+  "title": "An element with its own words is not painted by its only child",
+  "cause": "parity paintElement treats a single child element as the parent painter even when the parent has its own text, so badge, arrow circle and count pill looks land on buttons and labels.",
+  "fix": "Stop descending when the element has a non-blank text node of its own; an icon-only control still descends.",
+  "where": [
+   "scripts/parity/lib/paint.mjs::paintElement"
+  ],
+  "group": "matching",
+  "others": "Also changes what the walker and Solve measure (15 targets over 84 surfaces); run the parity tests.",
+  "tried": "function",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-14",
+  "title": "Solve compares like text with like, and never overwrites a part value from a whole-block read",
+  "cause": "Solve picks each side main text element separately: draft = the Photography to come placeholder, clone = the sticker.",
+  "fix": "Never write a text property when the draft and live carriers hold different words; never overwrite a value part-look read from the part own element.",
+  "where": [
+   "scripts/computed-route/lib/solve-carrier.mjs::outerTextWidths",
+   "scripts/parity/lib/paint.mjs::textCarrier"
+  ],
+  "group": "matching",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-15",
+  "title": "Form button hover lift is written to the lift settings",
+  "cause": "submitLiftHover, nextLiftHover and prevLiftHover have no css_element in the database and take no transform, so the draft lift has nowhere to go.",
+  "fix": "Give the three settings css_element and a transform to translate mapping, then reseed.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/form/block.json::submitLiftHover",
+   "scripts/computed-route/lib/fill-hover-cover.mjs::hoverCover"
+  ],
+  "group": "matching",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-16",
+  "title": "A hover the draft writes from its script still keeps the state transform",
+  "cause": "withStateHover merges the state transform into script records that the motion writer later skips, so the lift is lost.",
+  "fix": "A record the motion writer skips (js-* or waapi-control) covers nothing and is not the record merged into.",
+  "where": [
+   "scripts/computed-route/lib/fill-state-motion.mjs::withStateHover"
+  ],
+  "group": "matching",
+  "others": "Every block with a script-written hover may gain a move on its next clone.",
+  "tried": "tests",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-17",
+  "title": "Form button grow is written to the button motion target",
+  "cause": "partForSlot looks the slot up by css element while calibration keys it by target name, and does not strip the modifier.",
+  "fix": "Home by target name only when the slot last compound carries the part base class (strict form; the loose one adds 4 wrong matches). Where the lift setting holds the move, the motion target writes the scale only.",
+  "where": [
+   "scripts/computed-route/lib/fill-motion.mjs::partForSlot"
+  ],
+  "group": "matching",
+  "others": "Also reaches the testimonial review parts found by the strict sweep.",
+  "tried": "function",
+  "proved": "yes",
+  "dependsOn": [
+   "F-15"
+  ]
+ },
+ {
+  "key": "F-18",
+  "title": "Parts a block draws itself keep their draft finder",
+  "cause": "Removal and absorb rules (formControl, optionSetForm, formSteps, messaging link, gift step) drop the element without recording its finder on the part slot, so Fill never reads it.",
+  "fix": "Record the draft finder on draftSlots as recordPart does, with a check that every removed element with a block part has one. WhatsApp card: write slots for card title and subline.",
+  "where": [
+   "scripts/computed-route/lib/skeleton-rules.mjs",
+   "scripts/computed-route/lib/skeleton-messaging-link.mjs",
+   "scripts/computed-route/lib/skeleton-form-step-parts.mjs",
+   "scripts/computed-route/lib/template-piece-gift.mjs"
+  ],
+  "group": "matching",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-19",
+  "title": "The list dot offset is written whatever kind the database gives it",
+  "cause": "fill-list-marker dotSettings takes the offset only from a placement of kind value; the database holds markerOffset as switched-on.",
+  "fix": "Take the margin placement on the same ::before whatever its kind.",
+  "where": [
+   "scripts/computed-route/lib/fill-list-marker.mjs::dotSettings"
+  ],
+  "group": "matching",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-20",
+  "title": "A part line is compared by draft element, not by slot spelling",
+  "cause": "fill-item-lines lineHeld compares part names exactly, so the same draft line is saved twice under two spellings.",
+  "fix": "Match by draftRef; two different elements keep their own line.",
+  "where": [
+   "scripts/computed-route/lib/fill-item-lines.mjs::lineHeld"
+  ],
+  "group": "matching",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-21",
+  "title": "Leftover CSS sees a separators setting as already holding the line",
+  "cause": "Fill sets the list row separators setting and the residual writer also writes border-top on the item text; its one-owner check does not see the setting.",
+  "fix": "Treat a separators setting as holding the item border-top and bottom for the item and its text part; a text span with its own box border keeps the rule.",
+  "where": [
+   "scripts/computed-route/lib/fill-residual-css.mjs",
+   "scripts/computed-route/lib/line-writers.mjs",
+   "scripts/computed-route/lib/setting-holds.mjs"
+  ],
+  "group": "matching",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-22",
+  "title": "A list wrapper is only styled when it sits strictly inside its card",
+  "cause": "The part locator takes the parent of the lines as the wrapper; with no wrapper inside the card that is the card, so the card whole look is written again on the inner list.",
+  "fix": "Accept a wrapper part only when strictly inside its card, and then read its gap only.",
+  "where": [
+   "scripts/computed-route/data/part-locators.json",
+   "scripts/computed-route/lib/fill-part-css.mjs"
+  ],
+  "group": "matching",
+  "others": "none",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-23",
+  "title": "The card photo is paired so its hover zoom is read",
+  "cause": "The motion writer reads only skeleton root and draftSlots elements and no slot is proposed for the card image, so the draft zoom is never read.",
+  "fix": "A drawn product card gets a draftSlot for .sgs-product-card__image from the first card that draws a picture; leave the part-look locator on the link.",
+  "where": [
+   "scripts/computed-route/lib/skeleton-child-slots.mjs",
+   "scripts/computed-route/lib/fill-motion.mjs::motionWrites"
+  ],
+  "group": "matching",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-24",
+  "title": "Motion follows a picture moved into the split column",
+  "cause": "partForSlot gives the hover to the hero background part because the slot path holds .sgs-bg-media, but the picture was saved into split media.",
+  "fix": "Map the slot to split-media when the picture moved; report, never silently save, motion on a part the block does not draw.",
+  "where": [
+   "scripts/computed-route/lib/fill-motion.mjs::partForSlot"
+  ],
+  "group": "matching",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-25",
+  "title": "Slider arrow shape is matched to the draft drawing",
+  "cause": "Fill never writes arrowIconPrev or arrowIconNext; the block default is a chevron.",
+  "fix": "lucideNearest(svg, 1, undefined, 2), allowing for the 180 degree rotation; write arrowIconPrev and Next. The 15 against 21px size stays open.",
+  "where": [
+   "scripts/computed-route/lib/fill-icon.mjs::lucideNearest",
+   "plugins/sgs-blocks/src/blocks/testimonial-slider/block.json::arrowIconNext"
+  ],
+  "group": "matching",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-26",
+  "title": "A brand-colour icon is sized from the drawing it prints",
+  "cause": "fill-glyph-ink sizes a brand icon from the one-colour glyph, but brand mode draws glyphBrand, which fills less of its box.",
+  "fix": "liveGlyphSvg returns the brand drawing in brand colour mode.",
+  "where": [
+   "scripts/computed-route/lib/fill-glyph-ink.mjs::liveGlyphSvg"
+  ],
+  "group": "matching",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-27",
+  "title": "A style choice is judged on the whole painted look",
+  "cause": "Fill picked tabStyle from border-bottom-style alone, which only matches boxed; the underline style draws with shadow or a pseudo-element.",
+  "fix": "Score the whole painted look and refuse a value that adds paint the draft lacks; a bottom border on the selected tab counts as underline.",
+  "where": [
+   "scripts/computed-route/lib/resolve.mjs::resolve"
+  ],
+  "group": "matching",
+  "others": "none",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-28",
+  "title": "The picked tile movement is compared",
+  "cause": "apply-family-tiles SELECTED lists background, border, shadow and colour only, so transform is never compared although tileSelectedOffset exists.",
+  "fix": "Add transform to SELECTED.",
+  "where": [
+   "scripts/computed-route/lib/apply-family-tiles.mjs::SELECTED"
+  ],
+  "group": "matching",
+  "others": "Only surfaces cloned from drafts.",
+  "tried": "function",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-29",
+  "title": "A 2px move is no longer treated as no move",
+  "cause": "values.mjs sameCanonical calls sameMatrix with its 2px default tolerance, so translate(-2px,-2px) equals none.",
+  "fix": "Pass the pixel tolerance to sameMatrix.",
+  "where": [
+   "scripts/computed-route/lib/css-equivalence/values.mjs::sameCanonical",
+   "scripts/computed-route/lib/css-matrix.mjs::sameMatrix"
+  ],
+  "group": "matching",
+  "others": "1 to 2px moves swallowed until now are written on any clone.",
+  "tried": "tests",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-30",
+  "title": "The shop card price uses the heading font",
+  "cause": "priceFontFamily was filled from the card root inherited font and the part own font was then refused.",
+  "fix": "A root-inherited value never claims a part setting: the part read wins.",
+  "where": [
+   "scripts/computed-route/lib/fill-part-inherit.mjs",
+   "scripts/computed-route/lib/fill-part-pairing.mjs::rootIsPart"
+  ],
+  "group": "matching",
+  "others": "Route only.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-31",
+  "title": "Fill picks the accordion style from the draft items (flush, card or bordered)",
+  "cause": "accordionStyle is left at its default: the block keeps 20px side padding on headers the draft draws flush (Fill judges the unwritten sides already equal), and joins items the draft draws apart.",
+  "fix": "Fill writes accordionStyle flush when the draft items have no box and no side padding, card when items have a gap and their own radius. A box setting written with some sides only counts as held for those sides alone.",
+  "where": [
+   "scripts/computed-route/lib/fill-part-look.mjs",
+   "plugins/sgs-blocks/src/blocks/accordion/block.json::accordionStyle"
+  ],
+  "group": "saving values",
+  "others": "none",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-32",
+  "title": "text-decoration none is written on a part that renders as a link",
+  "cause": "fill-part-look INITIAL treats none as never worth writing, but the live element is an <a> whose browser default is underline.",
+  "fix": "Keep none for that part (keepInitial text-decoration on summary-edit in part-locators); non-link parts unchanged.",
+  "where": [
+   "scripts/computed-route/data/part-locators.json",
+   "scripts/computed-route/lib/fill-part-look.mjs::INITIAL"
+  ],
+  "group": "saving values",
+  "others": "none",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-33",
+  "title": "An underline on the links only goes to the link setting",
+  "cause": "Fill wrote the breadcrumb links underline to the block root textDecoration instead of linkUnderline, which exists.",
+  "fix": "A decoration the draft shows on a block links but not its own text goes to linkUnderline always.",
+  "where": [
+   "scripts/computed-route/lib/fill-part-look.mjs",
+   "plugins/sgs-blocks/src/blocks/breadcrumbs/block.json::linkUnderline"
+  ],
+  "group": "saving values",
+  "others": "none",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-34",
+  "title": "The footer button icon hover is no longer refused",
+  "cause": "fill-state holdDefaults (loneHold, restOpen) refuses the hover write because the root resting colour is in conflict.",
+  "fix": "Let the icon hover state be written when the conflict is only on the root resting colour.",
+  "where": [
+   "scripts/computed-route/lib/fill-state.mjs::holdDefaults"
+  ],
+  "group": "saving values",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": [
+   "F-11"
+  ]
+ },
+ {
+  "key": "F-35",
+  "title": "An entrance on a swallowed wrapper moves to the part that stands for it",
+  "cause": "The draft puts entrances on wrappers the skeleton replaces (buy box column and photo, shop grid cell), and motion is written only on a node root and draftSlots.",
+  "fix": "Carry the wrapper entrance to the composite part: a buy box config-column motion target (photo frame target exists) and the card root for a looped cell.",
+  "where": [
+   "scripts/computed-route/lib/fill-motion.mjs::motionWrites",
+   "plugins/sgs-blocks/src/blocks/buybox/block.json"
+  ],
+  "group": "saving values",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-36",
+  "title": "A list item hover is not written a second time on the list",
+  "cause": "Fill writes the item-link hover, then Apply hoverMotion writes the same layer on the root (the list draftRef is its first link); and the links are inline, so the item move has no effect alone.",
+  "fix": "hoverMotion writes nothing on the root when a non-root layer already holds that hover for this element; make the moving link inline-block in motion.css. Both are needed.",
+  "where": [
+   "scripts/computed-route/lib/apply-family-statemotion.mjs::hoverMotion",
+   "plugins/sgs-blocks/assets/css/motion.css"
+  ],
+  "group": "saving values",
+  "others": "Live Mama's: 0 of 49 posed elements inline, so a shopper sees no change.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-37",
+  "title": "A list item padding is not also saved on the list root",
+  "cause": "rootApartWrites drops the root copy only when every longhand has a part write; padding-bottom sits on the part as already set.",
+  "fix": "Accept the node already-set rows that name a setting on a part slot reading the same element.",
+  "where": [
+   "scripts/computed-route/lib/fill-child-held.mjs::rootApartWrites"
+  ],
+  "group": "saving values",
+  "others": "none",
+  "tried": "tests",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-38",
+  "title": "A value read from the block root never claims a word part",
+  "cause": "Inherited values read from a block or fieldset root (its first text) are handed to word parts, so the part real value is refused as a conflict (card price font, gift note label weight).",
+  "fix": "A root read goes to a word part only when every visible text in the drawn element shares that value; a part own read wins.",
+  "where": [
+   "scripts/computed-route/lib/fill-part-pairing.mjs::rootIsPart",
+   "scripts/computed-route/lib/fill-read.mjs::jobsFor"
+  ],
+  "group": "saving values",
+  "others": "Can stop writes on other rebuilds: diff a refill of every surface first.",
+  "tried": "function",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-39",
+  "title": "A price drawn as one run gives its look to the From label",
+  "cause": "The draft draws one 21px from £9.50 run; the block prints a separate 12px uppercase label whose look Fill never writes.",
+  "fix": "Where the draft word and price are one run, write the price look to priceFromLabelFontSize and priceFromLabelTextTransform.",
+  "where": [
+   "scripts/computed-route/lib/fill-part-look.mjs",
+   "plugins/sgs-blocks/src/blocks/product-card/block.json::priceFromLabelTextTransform"
+  ],
+  "group": "saving values",
+  "others": "none",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-40",
+  "title": "A narrower screen value is written when a wider one would be inherited",
+  "cause": "fill-prop tiersByMode (269db9a53) judges each device mode alone, so a wider mode value still in force in the narrower mode is never seen (26px desktop card padding reaches the phone).",
+  "fix": "Carry the wider value into the narrower group when the setting is in force there; a pill border not in force on the phone icon still writes nothing.",
+  "where": [
+   "scripts/computed-route/lib/fill-prop.mjs::tiersByMode",
+   "scripts/computed-route/lib/fill-device-mode.mjs::notInForce"
+  ],
+  "group": "saving values",
+  "others": "Many clones saved values change: refill every surface.",
+  "tried": "function",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-41",
+  "title": "A CSS initial value never removes a declared size",
+  "cause": "Fill writes auto or none read from one slot after the same setting was settled by a declared value or block floor (item ratio auto over 1/1; button min-height auto over the 48px floor).",
+  "fix": "An initial value is not written where another slot holds the setting at a declared value, or the draft box is not smaller than the floor it would remove; write the drawn height as minHeight for the arrow buttons.",
+  "where": [
+   "scripts/computed-route/lib/fill-part-look.mjs",
+   "scripts/computed-route/lib/apply-family-width.mjs"
+  ],
+  "group": "saving values",
+  "others": "none",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-42",
+  "title": "No tile height is added where the draft gives the tile a shape",
+  "cause": "apply-family-width tileHeight adds tileMinHeight 147px although the draft tile declares an aspect ratio.",
+  "fix": "tileHeight skips a draft tile whose aspect-ratio is not auto.",
+  "where": [
+   "scripts/computed-route/lib/apply-family-width.mjs::tileHeight"
+  ],
+  "group": "saving values",
+  "others": "Live Mama's gallery is not in tile mode: no change.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": [
+   "F-178"
+  ]
+ },
+ {
+  "key": "F-43",
+  "title": "A draft swipe row is saved as a scroll layout",
+  "cause": "columns() counts the swipe row auto-flow tracks as 6 columns and scrollSettings cannot express the gallery layout.",
+  "fix": "columns() skips widths where the draft flows by column; the scroll-row writer sets layout scroll with scrollItemWidth and scrollInset.",
+  "where": [
+   "scripts/computed-route/lib/apply-family-width.mjs::columns",
+   "scripts/computed-route/lib/fill-scroll-row.mjs::scrollSettings",
+   "plugins/sgs-blocks/src/blocks/gallery/block.json::scrollItemWidth"
+  ],
+  "group": "saving values",
+  "others": "none",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-44",
+  "title": "Match its space is not written on the picture that sets the height",
+  "cause": "heightFill takes height:100% of a parent that answers the percentage probe as a fixed frame, on a picture that itself sets the row height.",
+  "fix": "Before writing fill at a width, check the frame keeps its height with the picture own size removed.",
+  "where": [
+   "scripts/computed-route/lib/media/fill-height.mjs::heightFill"
+  ],
+  "group": "saving values",
+  "others": "none",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-45",
+  "title": "Position and offsets go to the block root",
+  "cause": "Root and inner image read one draft element and the twin rule sends position, top and right to the image, where the out-of-flow gate drops them.",
+  "fix": "A stated absolute or fixed position and its offsets go to the root twin.",
+  "where": [
+   "scripts/computed-route/lib/fill-residual-css.mjs"
+  ],
+  "group": "saving values",
+  "others": "none",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-46",
+  "title": "A border drawing goes to one of two twin parts, never a style without a width",
+  "cause": "Two parts read one draft circle: width and colour go to the outer by setting, and the leftover border-style lands on the inner part, which draws a 3px default ring.",
+  "fix": "Style, width, colour, radius and ground go to one part as a unit; where a twin holds any of it, answer the other rows there; never write border-style without a non-zero width.",
+  "where": [
+   "scripts/computed-route/lib/fill-residual-css.mjs"
+  ],
+  "group": "saving values",
+  "others": "Same lone-style pattern in 5 places in the Mama's clone trees.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-47",
+  "title": "Leftover CSS matches a block that is its own root",
+  "cause": "fill-residual-css writes & .sgs-x, which never matches when the class is on the block root (204 dead rules; 75 aim at elements never drawn).",
+  "fix": "Write :is(&.X, & .X) from calibration for any class the root renders. 129 rules then start to match: judge each against the draft (Mama's product icons, Indus terms list, catalogue phone icon paint wrongly).",
+  "where": [
+   "scripts/computed-route/lib/fill-residual-css.mjs"
+  ],
+  "group": "saving values",
+  "others": "Finished sites have 0 dead rules.",
+  "tried": "function",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-48",
+  "title": "Spacing rules are not copied onto a block part that holds more than the draft box",
+  "cause": "The residual writer copies wrap, shrink and space-between from a two-box draft row onto a block part with more children (review date in a 30px column, lens step name centred).",
+  "fix": "Refuse wrap, flex-item and distribution values when the block part holds more content children than the paired draft element; give the grouped space to the last child.",
+  "where": [
+   "scripts/computed-route/lib/fill-residual-css.mjs"
+  ],
+  "group": "saving values",
+  "others": "none",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-49",
+  "title": "A caption pushed to the bottom is not pulled back to the top",
+  "cause": "Fill writes the wrapper flex-start on .__overlay, overriding the block justify-content flex-end.",
+  "fix": "Do not write justify-content from a wrapper its parent pushes to the end (margin-top auto).",
+  "where": [
+   "scripts/computed-route/lib/fill-residual-css.mjs"
+  ],
+  "group": "saving values",
+  "others": "none",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": [
+   "F-181"
+  ]
+ },
+ {
+  "key": "F-50",
+  "title": "Offsets are never written without their position",
+  "cause": "position absolute is rejected by the sticky enum and routed away, while the offsets are still written, so labels float and the page scrolls sideways.",
+  "fix": "Build unplaced from every position row whatever its class; a keyword the enum cannot hold is no-setting, so position is written as CSS. Leave out labels on rows marked unneeded.",
+  "where": [
+   "scripts/computed-route/lib/fill-residual-css.mjs::residualCssWrites"
+  ],
+  "group": "saving values",
+  "others": "Route only.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-51",
+  "title": "Gap rows the block already draws are dropped and the real ones written",
+  "cause": "Fill lists every flex and gap row for parts with no layout setting without dropping those the default already draws, so three real gaps sit among about 200 matching rows.",
+  "fix": "Drop rows the calibrated default equals; write what is left as leftover gap CSS.",
+  "where": [
+   "scripts/computed-route/lib/fill-residual-css.mjs::classifyRow"
+  ],
+  "group": "saving values",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-52",
+  "title": "One draft padding is not written as both padding and margin",
+  "cause": "A part-look mode takes price-row padding-bottom as the hairline margin and partCssWrites writes the same padding again.",
+  "fix": "A part-look mode that reads a part and property marks that side as used.",
+  "where": [
+   "scripts/computed-route/lib/fill-part-css.mjs::partCssWrites",
+   "scripts/computed-route/lib/part-look-item-spacing.mjs::unusedLooks"
+  ],
+  "group": "saving values",
+  "others": "none",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-53",
+  "title": "A stacked tile height is not turned into padding",
+  "cause": "heightPadded turns a stated height into padding for any button, including column tiles, computing one line of text only (on top of the Custom CSS min-height).",
+  "fix": "Skip heightPadded when the element is flex-direction column or the height is already carried by CSS.",
+  "where": [
+   "scripts/computed-route/lib/fill-part-look.mjs::heightPadded"
+  ],
+  "group": "saving values",
+  "others": "none",
+  "tried": "function",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-54",
+  "title": "The pack tile number font is written",
+  "cause": "Fill did not write the tile number font (Karla for Young Serif).",
+  "fix": "Write the existing pick-tile number font setting from the draft number element, keeping the picker-option locator outside the pick-set buttons.",
+  "where": [
+   "scripts/computed-route/data/part-locators.json",
+   "plugins/sgs-blocks/src/blocks/buybox/block.json"
+  ],
+  "group": "saving values",
+  "others": "none",
+  "tried": "page",
+  "proved": "no: why the writer skipped the number font is not traced",
+  "dependsOn": []
+ },
+ {
+  "key": "F-55",
+  "title": "A picked thumbnail with no scale is saved as 100",
+  "cause": "Fill writes no thumbSelectedScale when the draft has none, so the block default 105 applies.",
+  "fix": "Write thumbSelectedScale 100 when the draft picked thumbnail has no scale.",
+  "where": [
+   "scripts/computed-route/lib/fill-part-look.mjs",
+   "plugins/sgs-blocks/src/blocks/buybox/block.json::thumbSelectedScale"
+  ],
+  "group": "saving values",
+  "others": "none",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": [
+   "F-219"
+  ]
+ },
+ {
+  "key": "F-56",
+  "title": "The dot between Add to basket and the price is written",
+  "cause": "addToCartPriceSeparator exists and prints, but no route rule writes it from the draft button words.",
+  "fix": "A part-look rule: punctuation between label and amount goes to addToCartPriceSeparator.",
+  "where": [
+   "scripts/computed-route/data/part-look-modes.json",
+   "plugins/sgs-blocks/src/blocks/buybox/block.json::addToCartPriceSeparator"
+  ],
+  "group": "saving values",
+  "others": "Route only.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-57",
+  "title": "Skeleton-built testimonials get the matching card style too",
+  "cause": "fill-list-content runs coveringVariant only for d.children; skeleton-built items go through d.writes and keep classic-card, which prints no headline or date.",
+  "fix": "Run coveringVariant on the d.writes path and carry the review-card footer rule.",
+  "where": [
+   "scripts/computed-route/lib/fill-list-content.mjs",
+   "scripts/computed-route/lib/fill-item-variant.mjs::coveringVariant"
+  ],
+  "group": "saving values",
+  "others": "Route only.",
+  "tried": "function",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-58",
+  "title": "The draft starting choice is saved",
+  "cause": "Nothing writes the chosen chip or pill as the default, so the first option is selected.",
+  "fix": "Write defaultSelected or defaultValue from the chip the read already marks on.",
+  "where": [
+   "scripts/computed-route/lib/fill-read-collect.mjs",
+   "scripts/computed-route/lib/fill-form.mjs",
+   "plugins/sgs-blocks/src/blocks/option-picker/block.json::defaultSelected"
+  ],
+  "group": "saving values",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-59",
+  "title": "Brands have 26px each side",
+  "cause": "tilePadding exists; Fill does not write the draft side padding for row layouts and the leftover selector misses linked brands.",
+  "fix": "Fill writes tilePadding when top and bottom are 0 and the layout is row; fix the linked-brand selector.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/brand-strip/block.json::tilePadding",
+   "scripts/computed-route/lib/fill-part-css.mjs"
+  ],
+  "group": "saving values",
+  "others": "None.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-60",
+  "title": "The quote mark takes its colour, size, weight and font",
+  "cause": "Glyph colour, size and weight are not written; the quote mark record misses its part.",
+  "fix": "A setting whose draft element supplies its text takes that element colour, size, weight and font for the part settings.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/quote/block.json",
+   "scripts/computed-route/lib/fill-part-look.mjs"
+  ],
+  "group": "saving values",
+  "others": "Every client at its next clone.",
+  "tried": "not tried",
+  "proved": "no: the quote mark cause is not proved beyond the records job",
+  "dependsOn": [
+   "F-67"
+  ]
+ },
+ {
+  "key": "F-61",
+  "title": "Buttons the draft holds still do not lift",
+  "cause": "The site button preset lifts 3px and Fill writes no zero movement, so block buttons follow it.",
+  "fix": "Write hover translate 0 through the existing movement setting wherever the draft holds still, and the draft movement (3px on Contact Send; why that one stays still today is not investigated) where it moves; no new setting.",
+  "where": [
+   "scripts/computed-route/lib/fill-hover-cover.mjs::hoverCover",
+   "scripts/computed-route/lib/apply-family-statemotion.mjs"
+  ],
+  "group": "saving values",
+  "others": "Route only.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-62",
+  "title": "The promise strip keeps the space after the sparkle",
+  "cause": "The draft trailing padding lands before the glyph and the bar gap is 0.",
+  "fix": "When the glyph trails inside the item: bar gap = min(inner gap, trailing padding); the badge paddings take the remainders.",
+  "where": [
+   "scripts/computed-route/lib/fill-item-gate.mjs"
+  ],
+  "group": "saving values",
+  "others": "Route only.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-63",
+  "title": "Opening hours rows are the draft height with one line under Sunday",
+  "cause": "The wrapper carries a second copy of the row border, and linePitch does not add the line width to the item padding.",
+  "fix": "Drop the wrapper border and add the 1px pitch to the item padding where there is no gap setting, in one change.",
+  "where": [
+   "scripts/computed-route/lib/fill-item-lines.mjs::linePitch"
+  ],
+  "group": "saving values",
+  "others": "Only clones re-filled.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-64",
+  "title": "A content band that is only drawn when set is still placed",
+  "cause": "trust-bar draws .sgs-container__inner only when a width or padding is saved, so calibration never sees it and contentWidth has no part.",
+  "fix": "readRecord sets contentBand from the block own content-width rows even when the default does not draw it, and places contentWidth on it as a conditional setting; record justify-items for the badges.",
+  "where": [
+   "scripts/computed-route/lib/setting-record.mjs::bandPartsOf"
+  ],
+  "group": "records",
+  "others": "Items-in-a-setting blocks on every client at their next clone.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-65",
+  "title": "WordPress core font-size presets are known to the writer",
+  "cause": "theme.py global_css emits only theme and snapshot sizes, so preset medium (20px) is absent and the writer treats the block default as absent.",
+  "fix": "Emit core preset variables before the theme ones, so theme values still win.",
+  "where": [
+   "plugins/sgs-blocks/scripts/setting-record/theme.py::global_css"
+  ],
+  "group": "records",
+  "others": "No render change from the edit; later clones may write differently (12 block stylesheets use the preset).",
+  "tried": "function",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-66",
+  "title": "A legacy stand-in setting no longer ties with the real one",
+  "cause": "borderColourHover and cardBorderColourHover both paint the border, so the resolver calls it ambiguous and writes neither.",
+  "fix": "Declare the stand-in in block.json and drop it from a tie.",
+  "where": [
+   "scripts/computed-route/lib/resolve.mjs",
+   "plugins/sgs-blocks/src/blocks/card-grid/block.json::cardBorderColourHover"
+  ],
+  "group": "records",
+  "others": "Saved borderColourHover still paints.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-67",
+  "title": "Every setting record names its part, and border colours are valued per side",
+  "cause": "check.py renames parts for non-sgs classes only on the host, vocab.py subject_part leaves a bracket in a class name, and border colours are never test-valued per side, so about 1,199 entries have no part or value.",
+  "fix": "One records job: vocab.py subject_part excludes parentheses, drop the host condition, value every side-capable border colour as a box; fix the .product-card__no-image entries that name ROOT; regenerate and reseed once (with the timeline fixtures).",
+  "where": [
+   "plugins/sgs-blocks/scripts/setting-record/vocab.py::subject_part",
+   "plugins/sgs-blocks/scripts/setting-record/check.py::pairs"
+  ],
+  "group": "records",
+  "others": "Changes what Fill writes on product-card, buybox, account, before-after and quote on every client at its next clone.",
+  "tried": "function",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-68",
+  "title": "Settings carry their CSS property and state, and a gate enforces it",
+  "cause": "block_attributes lacks what setting_placements measured (boxMargin, sgs/media padding, chosen tile looks, thumbnail border, filter input), so Fill cannot find them.",
+  "fix": "Add the attrMap entries (imageBorder* on the product card so the 2px line under the photo is written; boxMargin on the consent box so it sits flush; sgs/media padding so the logo is 62% of its tile), css_state current on every Selected or Chosen setting, and a gate that fails a proved single-property setting with no css_property (42 pairs is an upper bound).",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/product-card/block.json",
+   "plugins/sgs-blocks/src/blocks/form/block.json",
+   "plugins/sgs-blocks/src/blocks/media/block.json",
+   "plugins/sgs-blocks/src/blocks/form-field-consent/block.json",
+   "plugins/sgs-blocks/scripts/dbschema/seed_reference_data.py"
+  ],
+  "group": "records",
+  "others": "Database only; nothing renders differently until a refill.",
+  "tried": "function",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-69",
+  "title": "The timeline is calibrated in its horizontal and side layouts",
+  "cause": "Calibration measures the timeline only vertical with no side layout, so Fill compares a horizontal timeline with the wrong baseline and entryWidth has no proved entry.",
+  "fix": "Add horizontal and side paint states to the timeline fixture, then rebuild and reseed with the records job; then check whether the width ladder still keeps nth-of-type(1) and write the part rule if so.",
+  "where": [
+   "plugins/sgs-blocks/scripts/setting-record/fixtures.json",
+   "scripts/computed-route/lib/fill-width-ladder.mjs"
+  ],
+  "group": "records",
+  "others": "Records only.",
+  "tried": "function",
+  "proved": "yes",
+  "dependsOn": [
+   "F-67"
+  ]
+ },
+ {
+  "key": "F-70",
+  "title": "Review card spacing is read from and written to the list",
+  "cause": "The database places gap on the inner or root part while render-styles prints it on the list, so Fill reads the root 0px.",
+  "fix": "Declare the gap element as the list.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/google-reviews/block.json",
+   "plugins/sgs-blocks/src/blocks/google-reviews/render-styles.php"
+  ],
+  "group": "records",
+  "others": "Meaning unchanged; only what the route reads.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-71",
+  "title": "The draft sent state and its words are read",
+  "cause": "successMessageOf cannot read a submit handler that writes a computed key ({sent:{[key]:true}}), so careers and catalogue print the block default words.",
+  "fix": "successMessageOf reads computed keys; the sent state is driven with submit blocked. A form with no <form> element (Trade application) is handled too.",
+  "where": [
+   "scripts/computed-route/lib/fill-form-behaviour.mjs::successMessageOf"
+  ],
+  "group": "forms",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-72",
+  "title": "The file button colour is calibrated and written",
+  "cause": "sgs/form paints the native file input but attrMap gives the background no property and no calibration variant holds a native file field.",
+  "fix": "Declare the property, add a native-file paint variant, and let partWideWrites write it on the parent form.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/form/block.json",
+   "plugins/sgs-blocks/scripts/setting-record/fixtures.json",
+   "scripts/computed-route/lib/fill-ancestor.mjs::partWideWrites"
+  ],
+  "group": "forms",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-73",
+  "title": "The unpicked pill is read as the resting look",
+  "cause": "resting-copy and tilesOf tell rest from picked by ARIA state only; the draft pills are plain buttons, so the pre-picked one is read as rest.",
+  "fix": "With no ARIA state take the look most copies share (reuse oddCopies for two copies); tilesOf counts input:checked as chosen.",
+  "where": [
+   "scripts/computed-route/lib/resting-copy.mjs::restingCopyIndex",
+   "scripts/computed-route/lib/apply-probes.mjs::tilesOf",
+   "scripts/computed-route/lib/skeleton-state-copies.mjs::oddCopies",
+   "scripts/computed-route/lib/fill-form.mjs"
+  ],
+  "group": "forms",
+  "others": "Indus apply step numbers change (they become right).",
+  "tried": "function",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-74",
+  "title": "A hover colour the block paints by itself is held at the draft resting value",
+  "cause": "The block stylesheet recolours the border on hover (primary) and nothing writes the resting value into the hover setting; per-field tile hover border is written form-wide.",
+  "fix": "Where calibration shows a block paints a state look by default and the draft state equals rest, write the hover (and picked) setting at the resting value, on the field that owns it.",
+  "where": [
+   "scripts/computed-route/lib/apply-probes.mjs::tileProbe",
+   "scripts/computed-route/lib/apply-family-tiles.mjs::hoverBorder",
+   "scripts/computed-route/lib/fill-state.mjs"
+  ],
+  "group": "forms",
+  "others": "Route only.",
+  "tried": "page",
+  "proved": "no: why the resting hold did not write it is not traced",
+  "dependsOn": []
+ },
+ {
+  "key": "F-75",
+  "title": "The error tint and error text size are read",
+  "cause": "errorProbe reads the focused first wrong field (focus white replaces the tint) and errorLook never reads the error line type.",
+  "fix": "Blur and wait out the transition before reading; errorLook writes errorText size and weight from the first error line.",
+  "where": [
+   "scripts/computed-route/lib/apply-probes.mjs::errorProbe",
+   "scripts/computed-route/lib/apply-family-form.mjs::errorLook"
+  ],
+  "group": "forms",
+  "others": "Route only; the tint needs an apply retry.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-76",
+  "title": "Required topic chips show their message and ring",
+  "cause": "A button chip group has no name to match the draft required copy; validateField lets later boxes clear the group line; no error ring style.",
+  "fix": "Key the group by the state variable its picked expression reads; only the first box writes and clears the line; ring the group when errorColour is set.",
+  "where": [
+   "scripts/computed-route/lib/fill-form.mjs",
+   "plugins/sgs-blocks/src/blocks/form/custom-messages.js::validateField",
+   "plugins/sgs-blocks/src/blocks/form/style.css"
+  ],
+  "group": "forms",
+  "others": "Every live required multi-select starts showing its message (a fix).",
+  "tried": "function",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-77",
+  "title": "An error clears when the field is corrected",
+  "cause": "view.js validates only on Continue or Submit.",
+  "fix": "Re-run validateField on input or change for a field marked invalid, for every radio of the name.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/form/view.js"
+  ],
+  "group": "forms",
+  "others": "Every SGS form on every site; check Mama's and Eye Care forms.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-78",
+  "title": "A filled valid field can keep its resting look",
+  "cause": "field-sheet styles :user-valid unconditionally (green border, tick, 40px padding).",
+  "fix": "validFieldLook setting on sgs/form (tick default, none); Fill writes none when the draft keeps the resting look. validationDisplay is not changed.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/form/block.json",
+   "plugins/sgs-blocks/src/blocks/form/render.php",
+   "plugins/sgs-blocks/src/blocks/form/field-sheet/style.css",
+   "scripts/computed-route/lib/fill-form-behaviour.mjs::validationDisplayOf"
+  ],
+  "group": "forms",
+  "others": "None with the default.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-79",
+  "title": "A sent view replaces the form",
+  "cause": "sgs/form only unhides a message under the form; no setting holds heading, icon, reset or typed-value words.",
+  "fix": "Off-by-default successDisplay replace (hide the form), successHeading, successIcon, reset button label and typed-value tokens.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/form/block.json",
+   "plugins/sgs-blocks/src/blocks/form/render.php",
+   "plugins/sgs-blocks/src/blocks/form/view.js",
+   "plugins/sgs-blocks/src/blocks/form/style.css"
+  ],
+  "group": "forms",
+  "others": "None while the default stays below.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": [
+   "F-71"
+  ]
+ },
+ {
+  "key": "F-80",
+  "title": "The floating label starts where the typed text starts",
+  "cause": "field-sheet fixes the label at left 1rem while fieldPadding moves the input text.",
+  "fix": "Label left = a custom property the form prints as padding-left plus border, only when fieldPadding is set.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/form/field-sheet/style.css",
+   "plugins/sgs-blocks/src/blocks/form/render.php"
+  ],
+  "group": "forms",
+  "others": "Sites saving fieldPadding: finished Indus labels move 3px towards the draft, live Mama's gift note about 1px, Eye Care contact.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-81",
+  "title": "Group headings get their own colour and type",
+  "cause": "labelColour paints labels and legends alike; there is no legend setting.",
+  "fix": "Legend colour and type on sgs/form (unset = today); Fill reads the legend through its recorded finder.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/form/block.json",
+   "plugins/sgs-blocks/src/blocks/form/render.php"
+  ],
+  "group": "forms",
+  "others": "None when unset.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": [
+   "F-18"
+  ]
+ },
+ {
+  "key": "F-82",
+  "title": "Field label size, weight and colour are read into the form",
+  "cause": "Nothing reads the label look into labelColour, labelFontSize and labelFontWeight although they exist.",
+  "fix": "Write them when the drawn text-field labels and legends agree (Mama's Contact labels agree with no exclusions); a form with no visible labels gets nothing (Eye Care Contact).",
+  "where": [
+   "scripts/computed-route/lib/fill-form.mjs",
+   "plugins/sgs-blocks/src/blocks/form/block.json::labelFontSize"
+  ],
+  "group": "forms",
+  "others": "Mama's Contact form labels change on reclone; Eye Care's Contact form gets nothing (list other forms with render-scope).",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-83",
+  "title": "The space before the required star is measured to the glyph",
+  "cause": "The star span \" *\" is measured to the span edge, so requiredMarkGap saves 0.",
+  "fix": "Measure to the glyph.",
+  "where": [
+   "scripts/computed-route/lib/fill-form.mjs"
+  ],
+  "group": "forms",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "no: read by a checker, not run",
+  "dependsOn": []
+ },
+ {
+  "key": "F-84",
+  "title": "The upload area is one dashed box",
+  "cause": "The file-field rule writes only label from the drop area first line, above the block own default box.",
+  "fix": "A bordered label with several lines and a button-look span writes zoneStyle panel, uploadText, hintText and buttonLabel with no separate label.",
+  "where": [
+   "scripts/computed-route/lib/skeleton-field-groups.mjs",
+   "scripts/computed-route/data/skeleton-decisions.json",
+   "plugins/sgs-blocks/src/blocks/form-field-file/block.json::uploadText"
+  ],
+  "group": "forms",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-85",
+  "title": "The character counter sits inside the box",
+  "cause": "counterPlacement inside exists; nothing reads where the draft counter sits.",
+  "fix": "Record the removed counter on its part; write counterPlacement inside when its box lies inside the textarea, plus size and colour.",
+  "where": [
+   "scripts/computed-route/lib/skeleton-form-step-parts.mjs",
+   "plugins/sgs-blocks/src/blocks/form-field-textarea/block.json::counterPlacement"
+  ],
+  "group": "forms",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": [
+   "F-18"
+  ]
+ },
+ {
+  "key": "F-86",
+  "title": "Progress bar and step pills match",
+  "cause": "The progress track is removed without its finder, and stepLabel is unpaired (the pill layout is read inline from the actions row).",
+  "fix": "Record the track and pill finders on their parts so Fill reads track height, colour and fill, and the pill layout through stepLayout.",
+  "where": [
+   "scripts/computed-route/lib/skeleton-form-step-parts.mjs",
+   "plugins/sgs-blocks/src/blocks/form/block.json::stepLayout"
+  ],
+  "group": "forms",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "no: the step pill cause is not traced",
+  "dependsOn": [
+   "F-18"
+  ]
+ },
+ {
+  "key": "F-87",
+  "title": "The saved-as-you-go line is printed once",
+  "cause": "The absorb rule accepts only sgs/text or a container for the notice; the classifier made it sgs/label.",
+  "fix": "Accept sgs/label and record its draft finder.",
+  "where": [
+   "scripts/computed-route/lib/skeleton-form-step-parts.mjs",
+   "scripts/computed-route/data/skeleton-decisions.json"
+  ],
+  "group": "forms",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-88",
+  "title": "Back button colours are never read from Next",
+  "cause": "The first step has no Back button, so the prev slot takes another button.",
+  "fix": "A slot with no element stays unwritten; match prev only to a Back element, read on a step that shows it.",
+  "where": [
+   "scripts/computed-route/lib/fill-form-buttons.mjs"
+  ],
+  "group": "forms",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": [
+   "F-05"
+  ]
+ },
+ {
+  "key": "F-89",
+  "title": "Form fields are spaced as the draft field grid",
+  "cause": "The 20px row and 18px column gap sit on the step grid the skeleton flattens; Fill writes the form gap 0.",
+  "fix": "Take row and column gap from the flattened field wrapper and write \"20px 18px\" into the existing gap. Other wrappers (12px nav, 36px) are different parts.",
+  "where": [
+   "scripts/computed-route/lib/fill-form.mjs",
+   "scripts/computed-route/lib/skeleton-form-steps.mjs"
+  ],
+  "group": "forms",
+  "others": "none",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-90",
+  "title": "Continue stays at the right edge",
+  "cause": "effectOf turns space-between into flex-start because env() and visibleChildren count the form child blocks, not the actions row two.",
+  "fix": "Count the children of the element being written, null when unknown (both env() and visibleChildren).",
+  "where": [
+   "scripts/computed-route/lib/fill-width-ladder.mjs::effectOf",
+   "scripts/computed-route/lib/fill-width-ladder.mjs::visibleChildren"
+  ],
+  "group": "forms",
+  "others": "none",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-91",
+  "title": "Sticky footer settings are written only where the draft row is sticky",
+  "cause": "The draft phone footer and row padding go to the sticky or ordinary twin wrongly: actionsSticky and actionsNoteHidden are never written, and 24px went to actionsStickyPadding, which is ignored unless sticky.",
+  "fix": "Map position sticky at a width to actionsSticky and an absent note to actionsNoteHidden; offer sticky settings only for a sticky draft row.",
+  "where": [
+   "scripts/computed-route/lib/fill-form-inset.mjs",
+   "scripts/computed-route/data/part-look-modes.json",
+   "plugins/sgs-blocks/src/blocks/form/block.json::actionsSticky"
+  ],
+  "group": "forms",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-92",
+  "title": "The line above the form buttons takes its draft colour",
+  "cause": "actionsBorderTopColour is never written although width and style are.",
+  "fix": "Trace why the colour is skipped, then write it.",
+  "where": [
+   "scripts/computed-route/lib/fill-form.mjs",
+   "plugins/sgs-blocks/src/blocks/form/block.json::actionsBorderTopColour"
+  ],
+  "group": "forms",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "no: why the colour is never written is not traced",
+  "dependsOn": []
+ },
+ {
+  "key": "F-93",
+  "title": "The gap between the consent box and Submit matches",
+  "cause": "The consent row keeps a 44px minimum around an 18px box, Fill wrote the button spacing as a submit margin on top of the 14px actions padding, and leftover Custom CSS sits on the action buttons.",
+  "fix": "Write the gap into actionsTopMargin with actions padding 0 (careers and catalogue only), let the consent row follow the draft control size, and drop the leftover button Custom CSS.",
+  "where": [
+   "scripts/computed-route/lib/fill-form.mjs",
+   "plugins/sgs-blocks/src/blocks/form/field-sheet/style.css"
+  ],
+  "group": "forms",
+  "others": "Only where the setting is written.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-94",
+  "title": "The visit card shows the address, not the phone number",
+  "cause": "A business-info line with no matched kind sends typed words to the block first setting of the display type.",
+  "fix": "A display block with no matched kind and typed words becomes a plain text block, listed in the Site Info handover.",
+  "where": [
+   "scripts/computed-route/lib/skeleton-propose.mjs::proposeSkeleton",
+   "scripts/computed-route/lib/skeleton-write-content.mjs::contentAttrs"
+  ],
+  "group": "forms",
+  "others": "none",
+  "tried": "function",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-95",
+  "title": "A dynamic article list own choices are read",
+  "cause": "No step reads the draft card link words, date format, card border, tag row, filter look or card count, so post-grid defaults stay.",
+  "fix": "A reading step for post-grid from the draft first card and filter row; postsPerPage only for a related list or a draft list shorter than the content; run it over every client grid.",
+  "where": [
+   "scripts/computed-route/lib/fill-list-content.mjs",
+   "scripts/computed-route/lib/part-look-account-pages.mjs::dateFormatOf",
+   "plugins/sgs-blocks/src/blocks/post-grid/block.json"
+  ],
+  "group": "timeline and lists",
+  "others": "Mama's and Eye Care grids are re-read on their next clone.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-96",
+  "title": "Filter chips follow the draft order",
+  "cause": "Fill never writes filterOrder or filterTermIds; the block default is by name, and count order cannot give the draft order.",
+  "fix": "After terms exist, Apply writes filterOrder term_order and filterTermIds in the draft order, only when it is not name order.",
+  "where": [
+   "scripts/computed-route/lib/apply-family-chrome.mjs",
+   "plugins/sgs-blocks/src/blocks/post-grid/block.json::filterTermIds"
+  ],
+  "group": "timeline and lists",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-97",
+  "title": "A colour field is never treated as a picture",
+  "cause": "keyRoles reads the key name first and avatar is an image word, so avatarColour is left for the owner.",
+  "fix": "Decide by the key database role before its name.",
+  "where": [
+   "scripts/computed-route/lib/fill-list-content.mjs::keyRoles"
+  ],
+  "group": "timeline and lists",
+  "others": "none",
+  "tried": "function",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-98",
+  "title": "Literal star characters become the rating",
+  "cause": "The draft stars are literal text in the loop template, not a field, so no rating is read.",
+  "fix": "A literal star run in the loop template is the item rating when the block has a rating key.",
+  "where": [
+   "scripts/computed-route/lib/fill-list-content.mjs"
+  ],
+  "group": "timeline and lists",
+  "others": "Eye Care and Mama's drafts.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-99",
+  "title": "Read the full review is written",
+  "cause": "The link sits under an item condition with a root-data address; the list pass reads only item fields.",
+  "fix": "A loop anchor under an item condition writes that item url, showReviewLink and reviewLinkLabel.",
+  "where": [
+   "scripts/computed-route/data/skeleton-decisions.json",
+   "scripts/computed-route/lib/fill-list-content.mjs"
+  ],
+  "group": "timeline and lists",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-100",
+  "title": "A field a rule has used is not used again as a subtitle",
+  "cause": "The picture-tile rule writes the no-photo words, then takeUnmatched hands the same field to the subtitle.",
+  "fix": "Mark consumed fields taken before takeUnmatched.",
+  "where": [
+   "scripts/computed-route/lib/fill-list-content.mjs::takeUnmatched"
+  ],
+  "group": "timeline and lists",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-101",
+  "title": "A pinned full-width block keeps its width",
+  "cause": "ScrollTrigger pin zeroes the margin and freezes the width, so a block that is full width only through negative margins shrinks to its parent.",
+  "fix": "Only for a block that is full-bleed before pinning: measure before GSAP and set the width; cover both pin scripts.",
+  "where": [
+   "plugins/sgs-blocks/src/shared/effects/gsap/fx-horizontal-panel.js::pin",
+   "plugins/sgs-blocks/src/shared/effects/gsap/fx-pin-scrub.js"
+  ],
+  "group": "timeline and lists",
+  "others": "Finished Indus pages 92 and 95 unchanged.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-102",
+  "title": "The pinned timeline pin length, travel end, width, gutter and row spacing are read",
+  "cause": "pinnedTimelineOf writes none of panelPinLength, PinTail, TravelEnd or ContentMaxWidth; the track side and top padding go to the root as fixed pixels.",
+  "fix": "Derive them in pinnedTimelineOf from the draft own formula; a max(G, calc) side padding becomes content width and gutter; fold track top padding into panelRowSpacing.",
+  "where": [
+   "scripts/computed-route/lib/motion-behaviour-settings.mjs::pinnedTimelineOf",
+   "scripts/computed-route/lib/fill-spacing.mjs::carriedGaps"
+  ],
+  "group": "timeline and lists",
+  "others": "Indus only on reclone.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-103",
+  "title": "No 218px gap under the timeline heading",
+  "cause": "carriedGaps writes the distance to the next block as margin-bottom, measured to the track inside the unwrapped stage.",
+  "fix": "Measure to the outermost unwrapped wrapper and count parts the block draws itself as inside it.",
+  "where": [
+   "scripts/computed-route/lib/fill-spacing.mjs::carriedGaps"
+  ],
+  "group": "timeline and lists",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-104",
+  "title": "The stacked timeline rule follows the card padding",
+  "cause": "The stacked rule ignores the card padding custom properties, and each horizontal entry defaults to 10px side padding on top of cardGap.",
+  "fix": "The stacked rule reads the card padding properties (unset = today); side padding falls back to 0 when cardGap is set, per unset side.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/timeline/render.php",
+   "plugins/sgs-blocks/src/blocks/timeline/style.scss"
+  ],
+  "group": "timeline and lists",
+  "others": "Changes phones on sites with a saved cardPadding (finished Indus 92, 95): render-scope first.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": [],
+  "guard": "No finished or live page changes unless it is visibly broken there today: run render-scope first; if a page changes, the new behaviour goes behind a setting that is off by default and that the clone writes."
+ },
+ {
+  "key": "F-105",
+  "title": "A refused row gap is carried as the child margin",
+  "cause": "gapAsChildMargin is only called when the pairing resolves; an unpaired row-gap is refused and lost.",
+  "fix": "When every write of a row gap is refused as unpaired, try gapAsChildMargin (dateMargin) before recording it unmapped.",
+  "where": [
+   "scripts/computed-route/lib/fill-resolve-element.mjs",
+   "scripts/computed-route/lib/fill-gap-margin.mjs::gapAsChildMargin"
+  ],
+  "group": "timeline and lists",
+  "others": "Any block with an unpaired row gap and margin settings.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-106",
+  "title": "Every timeline card gets the photo layout, not only the first",
+  "cause": "The width ladder calls copyClassSlot with paint setting although the only candidate setting does not paint that part, so the rule keeps the first card position.",
+  "fix": "Pass paint part when no candidate setting calibrated slots include the part; loops whose items differ keep the position.",
+  "where": [
+   "scripts/computed-route/lib/fill-width-ladder.mjs"
+  ],
+  "group": "timeline and lists",
+  "others": "none",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": [
+   "F-69"
+  ]
+ },
+ {
+  "key": "F-107",
+  "title": "The outlined year type no longer lands on the whole timeline",
+  "cause": "alternateJobs lacks the hasPartBelow clause that jobsFor has, so the root reads a part text.",
+  "fix": "Export one ownsText predicate and use it for root and part alternates.",
+  "where": [
+   "scripts/computed-route/lib/fill-read-alternates.mjs::alternateJobs",
+   "scripts/computed-route/lib/fill-read.mjs::jobsFor"
+  ],
+  "group": "timeline and lists",
+  "others": "Also flips the Mama's header nav root (check it).",
+  "tried": "function",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-108",
+  "title": "Numbered lists can draw their number inside the item",
+  "cause": "Numbers are the native marker outside the item; Fill wrote block padding-left 0, removing the gutter.",
+  "fix": "numberSuffix and numberGap settings (unset = native marker) drawn as a counter; use itemPaddingInline for the 16px.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/icon-list/render.php",
+   "plugins/sgs-blocks/src/blocks/icon-list/style.css"
+  ],
+  "group": "timeline and lists",
+  "others": "None while unset.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": [
+   "F-47"
+  ]
+ },
+ {
+  "key": "F-109",
+  "title": "A list dot can centre on the whole row",
+  "cause": "icon-list aligns the marker to the first line only; the draft row is align-items center.",
+  "fix": "Marker alignment choice (first line default, whole row), written when the draft row is centred.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/icon-list/block.json",
+   "plugins/sgs-blocks/src/blocks/icon-list/style.css"
+  ],
+  "group": "timeline and lists",
+  "others": "Off by default.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-110",
+  "title": "Pack tile hover moves the tile, not the whole picker box",
+  "cause": "The buy box element pick-tile has the same selector as picker-box, so tile hover motion lands on the whole box (words move 4px, box 2px).",
+  "fix": "pick-tile selector becomes .sgs-buybox__pick-box .sgs-option-picker--tile .sgs-option-picker__pill, then /sgs-update. Saved data: no pick-tile motion on the live shop.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/buybox/block.json::pick-tile"
+  ],
+  "group": "buy box and product",
+  "others": "Live Mama's shopper sees nothing. Other sites saved pick-tile motion not checked.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-111",
+  "title": "Gift card hover lifts 2px, not 3px",
+  "cause": "The checker measured the gift cards hovering -3,-3 against the draft -2,-2.",
+  "fix": "Write the draft 2px move on the gift cards in place of the 3px one.",
+  "where": [
+   "scripts/computed-route/lib/fill-motion.mjs::motionWrites"
+  ],
+  "group": "buy box and product",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "no: which writer put 3px on the gift cards is not traced",
+  "dependsOn": []
+ },
+ {
+  "key": "F-112",
+  "title": "Photo to thumbnail gap matches the draft",
+  "cause": "The thumbnail strip offset is not written and the block has no end-space for the strip, so the gap is 14px for 18px.",
+  "fix": "Fill writes thumbStripOffset 18; add an off-by-default strip end-space setting.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/buybox/block.json::thumbStripOffset",
+   "plugins/sgs-blocks/src/blocks/buybox/style.css"
+  ],
+  "group": "buy box and product",
+  "others": "Nothing unless set.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-113",
+  "title": "Only the price is struck through in the RRP line",
+  "cause": "The route pairs the draft <s> with the whole rrpPrice span and saves line-through, although render.php already strikes the price.",
+  "fix": "Declare the struck child of rrpPrice as its own part so nothing is written on the span.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/buybox/block.json::rrpPrice"
+  ],
+  "group": "buy box and product",
+  "others": "none",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-114",
+  "title": "The chosen pill colours and lift are filled",
+  "cause": "pillSelectedBorderColour and TextColour exist but nothing holds the resting value in the current state, and a draft transform has no converter to pillSelectedOffset.",
+  "fix": "Compare the draft current read with the calibrated chosen paint; hold the current state; turn a translation-only matrix into pillSelectedOffsetX/Y.",
+  "where": [
+   "scripts/computed-route/lib/fill-state-apply.mjs",
+   "scripts/computed-route/lib/fill-state-rest-hold.mjs",
+   "scripts/computed-route/lib/fill-hover-cover.mjs"
+  ],
+  "group": "buy box and product",
+  "others": "Route only.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": [
+   "F-29"
+  ]
+ },
+ {
+  "key": "F-115",
+  "title": "The phone and tablet gallery gap applies",
+  "cause": "buybox prints the tablet and mobile galleryColumnGap tiers inside the side-by-side media query.",
+  "fix": "Print the tiers outside that query.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/buybox/render.php"
+  ],
+  "group": "buy box and product",
+  "others": "Live Mama's phone gap 22 to 24px; Eye Care clone starts applying it.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-116",
+  "title": "The column gap also spaces the blocks above the price",
+  "cause": "configColGap leaves out the extras-before group (commit 574b7b3aa), which keeps 12px; no setting reaches it.",
+  "fix": "Widen configColGap to the two before groups. No new setting.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/buybox/spacing.php::sgs_buybox_spacing_css",
+   "plugins/sgs-blocks/src/blocks/buybox/style.css"
+  ],
+  "group": "buy box and product",
+  "others": "configColGap is saved on none of the three mirrors: nothing changes there.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-117",
+  "title": "Space above each picker lands on its label row",
+  "cause": "pickerGroupGap paints .sgs-option-picker, below the label row, so stock to Colour and Colour to Size have nowhere to go.",
+  "fix": "pickerGroupGap targets the picker label row when there is one.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/buybox/spacing.php::sgs_buybox_spacing_css"
+  ],
+  "group": "buy box and product",
+  "others": "pickerGroupGap is saved on no site.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-118",
+  "title": "Space above the buttons and the payment line",
+  "cause": "The buy box has one column gap and no setting for the space above the add buttons or the payment line.",
+  "fix": "cartActionsMargin and instalmentsLineMargin, empty by default, listed in block.json elements.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/buybox/spacing.php::sgs_buybox_spacing_css",
+   "plugins/sgs-blocks/src/blocks/buybox/block.json"
+  ],
+  "group": "buy box and product",
+  "others": "None unless set.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-119",
+  "title": "Pill looks apply in every buy box layout",
+  "cause": "render.php forwards the pill look settings to the picker only in the configurator layout, and the unchosen word colour is not forwarded.",
+  "fix": "Forward the pill settings, pillTextColour and pillTextColourHover for every non-tile picker; add them to the picker-pill part.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/buybox/render.php",
+   "plugins/sgs-blocks/src/blocks/buybox/configurator-look.php",
+   "plugins/sgs-blocks/src/blocks/buybox/block.json"
+  ],
+  "group": "buy box and product",
+  "others": "Finished Eye Care saves none of the newly forwarded settings.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-120",
+  "title": "Size pills stay on one row at phone width",
+  "cause": "Below 480px the pills fall to two columns and there is no setting.",
+  "fix": "Pill columns per device, copied from pickTileColumns, printed from the ordinary buy box path; default unchanged; Fill writes mobile 3.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/buybox/block.json::pickTileColumns",
+   "plugins/sgs-blocks/src/blocks/buybox/render.php"
+  ],
+  "group": "buy box and product",
+  "others": "None when unset.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-121",
+  "title": "A swatch pill has 8px between swatch and words",
+  "cause": "The non-tile pill is flex with no gap.",
+  "fix": "column-gap 8px on a non-tile pill that has a swatch.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/option-picker/style.css"
+  ],
+  "group": "buy box and product",
+  "others": "Swatch pills on every site widen 8px; Mama's hides swatches.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-122",
+  "title": "The colour name strip is the tile width",
+  "cause": "The white ground sits on .sgs-option-picker__pill-label, which is only as wide as the word.",
+  "fix": "Off-by-default stretch of the label when it has a ground.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/option-picker/style.css"
+  ],
+  "group": "buy box and product",
+  "others": "Off by default.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-123",
+  "title": "Colour tiles show a photo of the frame (content)",
+  "cause": "The clone colour terms hold only a hex; the block draws a flat chip without a swatch image.",
+  "fix": "Give colour terms swatch photos as the finished site does (ask the owner which). No shaded-swatch option is built.",
+  "where": [
+   "plugins/sgs-blocks/includes/choice-flow-chrome.php",
+   "plugins/sgs-blocks/src/blocks/option-picker/render.php"
+  ],
+  "group": "buy box and product",
+  "others": "Content on the clone only.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-124",
+  "title": "The payment provider name stays bold",
+  "cause": "instalmentsLine builds the note from plain words and drops the draft strong.",
+  "fix": "Keep inline strong and em in the note.",
+  "where": [
+   "scripts/computed-route/lib/template-piece-buybox-instalments.mjs::instalmentsLine"
+  ],
+  "group": "buy box and product",
+  "others": "Future fills only.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-125",
+  "title": "Pack tile padding reaches tiles only",
+  "cause": "configurator.php prints pickTilePadding on every pick-box pill, so base and chip pills become 80px tall.",
+  "fix": "Add .sgs-option-picker--tile to the selector; set pickPricedPadding for the priced pills.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/buybox/configurator.php"
+  ],
+  "group": "buy box and product",
+  "others": "Live Mama's: render-scope before deploy.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": [
+   "F-110"
+  ],
+  "guard": "No finished or live page changes unless it is visibly broken there today: run render-scope first; if a page changes, the new behaviour goes behind a setting that is off by default and that the clone writes."
+ },
+ {
+  "key": "F-126",
+  "title": "Swatches are round dots and chips draw none",
+  "cause": "pickerDotShape exists and was not written; chip swatches come from the chip terms swatch data.",
+  "fix": "Fill writes pickerDotShape 99px; chip swatches hidden by leftover CSS on that axis as the finished site does.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/buybox/block.json::pickerDotShape",
+   "scripts/computed-route/lib/fill-part-css.mjs"
+  ],
+  "group": "buy box and product",
+  "others": "Saved values on the clone only.",
+  "tried": "page",
+  "proved": "no: why the dot shape was not written is not traced",
+  "dependsOn": []
+ },
+ {
+  "key": "F-127",
+  "title": "Unchosen flavour pills have no shadow",
+  "cause": "Fill read the selected draft pill as the resting look and wrote its shadow on every option.",
+  "fix": "Read the resting look from an unselected item.",
+  "where": [
+   "scripts/computed-route/lib/fill-part-css.mjs"
+  ],
+  "group": "buy box and product",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-128",
+  "title": "Flavour rows lose the WooCommerce label margin",
+  "cause": ".woocommerce-page label margin-bottom .7em outranks the block margin rule.",
+  "fix": "Raise the block margin rule above the WooCommerce label rule.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/buybox/style.css"
+  ],
+  "group": "buy box and product",
+  "others": "Live Mama's product pages get shorter (78, 78 and 45px).",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": [],
+  "guard": "No finished or live page changes unless it is visibly broken there today: run render-scope first; if a page changes, the new behaviour goes behind a setting that is off by default and that the clone writes."
+ },
+ {
+  "key": "F-129",
+  "title": "The per-unit line under pack sizes can be hidden",
+  "cause": "The block prints the per-unit line and has no switch for it.",
+  "fix": "pickHidePerUnit beside pickHidePreview, off by default.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/buybox/configurator.php",
+   "plugins/sgs-blocks/src/blocks/buybox/block.json"
+  ],
+  "group": "buy box and product",
+  "others": "Live Mama's unchanged until set.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-130",
+  "title": "Assurance circles are 36px",
+  "cause": "iconBoxSize is not reachable from the item-icon part (no css:width or height in attrMap), and the leftover-CSS selector joins with a space.",
+  "fix": "Add item-icon css:width and height to iconBoxSize, calibrate with a ground, and join a root-class slot without a space.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/icon-list/block.json::iconBoxSize",
+   "scripts/computed-route/lib/fill-residual-css.mjs"
+  ],
+  "group": "buy box and product",
+  "others": "Finished Mama's uses containers, not this list.",
+  "tried": "page",
+  "proved": "no: the corrections record the cause as untraced; the shop checker traced it to the attrMap",
+  "dependsOn": []
+ },
+ {
+  "key": "F-131",
+  "title": "Gift box help text is 14px muted",
+  "cause": "giftHelpFontSize and giftHelpColour exist and were not written; the part is absent from the fill report.",
+  "fix": "Read the part with the box ticked and write the two settings.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/gift-order/block.json::giftHelpFontSize",
+   "scripts/computed-route/lib/template-piece-gift.mjs"
+  ],
+  "group": "buy box and product",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "no: probably hidden until ticked, not proven",
+  "dependsOn": []
+ },
+ {
+  "key": "F-132",
+  "title": "No 32px push on tablet photos",
+  "cause": "The gallery column is sticky top 2rem from 768px and the stack-tablet rule sets only position relative.",
+  "fix": "Add top auto to the stack-tablet rule.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/buybox/style.css"
+  ],
+  "group": "buy box and product",
+  "others": "Finished Eye Care product template moves up 32px at 768 to 1023 (a fix).",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-133",
+  "title": "Each product shows its own bullets and sizing words",
+  "cause": "icon-list items are a list, which bindings cannot reach, and a sentence mixing several product fields has no binding.",
+  "fix": "A per-item product field on sgs/icon-list (with editor control) and composed text with product-field tokens, written by the route.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/icon-list/render.php",
+   "plugins/sgs-blocks/includes/class-product-bindings.php",
+   "scripts/computed-route/lib/skeleton-product-texts.mjs",
+   "scripts/computed-route/lib/template-piece-product-text.mjs"
+  ],
+  "group": "buy box and product",
+  "others": "None when empty.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-134",
+  "title": "The allergen note link keeps its drawn weight",
+  "cause": "noteLinkAttrs carries only the link colour, padding and height; weight is never compared.",
+  "fix": "noteLinkAttrs also takes the note style and writes commerceNoteLinkFontWeight when it differs.",
+  "where": [
+   "scripts/computed-route/lib/site-build-note-look.mjs::noteLinkAttrs",
+   "scripts/computed-route/lib/site-build-checkout-content.mjs::noteDecided",
+   "scripts/computed-route/lib/site-build-cart-content.mjs"
+  ],
+  "group": "checkout",
+  "others": "none",
+  "tried": "function",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-135",
+  "title": "The gap between payment and the allergen note matches",
+  "cause": "The last checkout step takes the titled-step spacing (form gap plus heading rise) although no titled step follows.",
+  "fix": "Fill writes 22px to sgsPaymentMethodMargin; no new rule.",
+  "where": [
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/selectors.json::payment_method",
+   "scripts/computed-route/data/part-look-modes.json"
+  ],
+  "group": "checkout",
+  "others": "Route only.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-136",
+  "title": "No zero margin is written where the draft spaces by gap",
+  "cause": "Fill writes margin-bottom 0 on the placed gift block from a fieldset spaced by its parent gap, cancelling the step spacing.",
+  "fix": "Do not write a zero margin on a placed block whose draft parent spaces by gap (reuse gapBelow).",
+  "where": [
+   "scripts/computed-route/lib/fill-part-look.mjs",
+   "scripts/computed-route/lib/fill-part-look-page.mjs::gapBelow"
+  ],
+  "group": "checkout",
+  "others": "Route only.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-137",
+  "title": "The address two-column gap is written",
+  "cause": "sgsAddressFormColumnGap exists and is not written.",
+  "fix": "The route writes it from the draft address grid.",
+  "where": [
+   "scripts/computed-route/data/part-look-modes.json",
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/selectors.json"
+  ],
+  "group": "checkout",
+  "others": "none",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-138",
+  "title": "The order line drops the glued 20 where the pack size comes from a variation",
+  "cause": "The line summary prints the pick count although the pack size already shows from the variation.",
+  "fix": "Drop the number for a single pick only when the pack size comes from a variation; keep it for a fixed box.",
+  "where": [
+   "plugins/sgs-blocks/includes/configurator-picks/functions.php::sgs_picks_check"
+  ],
+  "group": "checkout",
+  "others": "Live Mama's single-flavour lines change; past orders keep saved text.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-139",
+  "title": "Apply buttons keep their own width and the code field fills the row",
+  "cause": "The theme sets width auto on the coupon button but leaves WooCommerce flex 1 1 auto, so it grows.",
+  "fix": "flex 0 0 auto on the coupon button and the gift card Apply, and flex 1 1 0 min-width 0 on the code field.",
+  "where": [
+   "theme/sgs-theme/assets/css/woocommerce.css"
+  ],
+  "group": "checkout",
+  "others": "Any SGS cart or checkout without its own override; mirror 8084 unchanged.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-140",
+  "title": "Coupon Apply shadow, code field ground and placeholder",
+  "cause": "coupon_apply has no shadow column and coupon_input no fill or text column or placeholder setting; the code field border is 1px at 768 where the draft draws 2px.",
+  "fix": "Add shadow to coupon_apply, fill, text and the 2px border at every width to coupon_input, and a placeholder string that hides the floating label (off when unset).",
+  "where": [
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/selectors.json",
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/table.php"
+  ],
+  "group": "checkout",
+  "others": "None when unset.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-141",
+  "title": "The discount box is always open",
+  "cause": "WooCommerce draws the coupon as a toggle panel and no setting hides the toggle.",
+  "fix": "Off-by-default switch hiding the toggle only while open.",
+  "where": [
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/payment-coupon.php",
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/selectors.json"
+  ],
+  "group": "checkout",
+  "others": "None when unset.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-143",
+  "title": "Header words differ by width",
+  "cause": "The draft words the header differently per width and the builder emits one trust-bar item for all widths.",
+  "fix": "Emit one block per wording with the existing per-device hide settings.",
+  "where": [
+   "scripts/computed-route/lib/site-build-checkout-content.mjs",
+   "scripts/computed-route/lib/skeleton-header-slots.mjs"
+  ],
+  "group": "checkout",
+  "others": "Route only.",
+  "tried": "not tried",
+  "proved": "no: which step writes the header wording is not traced",
+  "dependsOn": []
+ },
+ {
+  "key": "F-144",
+  "title": "Summary shows Free, not FREE",
+  "cause": "WooCommerce uppercases the value and Fill never writes text-transform none, treating it as initial.",
+  "fix": "Write the existing sgsShippingValueStrongTextTransform none; Fill writes an initial value when the clone paints a non-initial one.",
+  "where": [
+   "scripts/computed-route/lib/fill-part-look.mjs::INITIAL",
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/selectors.json"
+  ],
+  "group": "checkout",
+  "others": "Future fills only.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-145",
+  "title": "Collect in Birmingham stays on one line",
+  "cause": "WooCommerce gives the radio secondary label half the row.",
+  "fix": "flex 0 0 auto on the secondary label in the delivery card CSS.",
+  "where": [
+   "plugins/sgs-blocks/includes/woocommerce/checkout-delivery-cards.php"
+  ],
+  "group": "checkout",
+  "others": "Every checkout with radio delivery cards.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-146",
+  "title": "No focus ring after a mouse press on a delivery card",
+  "cause": "The framework rule :focus:not(:focus-visible) paints on the stretched radio.",
+  "fix": "Show the ring of a delivery card only on :focus-visible, on delivery cards alone; the theme focus ring stays as it is.",
+  "where": [
+   "theme/sgs-theme/assets/css/focus.css"
+  ],
+  "group": "checkout",
+  "others": "Delivery cards on every checkout.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-147",
+  "title": "Sign in prompt can sit below the account block",
+  "cause": "WooCommerce renders the prompt inside the Contact heading and there is no placement setting.",
+  "fix": "sgsLoginPromptPlacement below (default unchanged): add own line with a copy of the real link; hide the heading one, its prefix, aria-label and lifted-title CSS.",
+  "where": [
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/summary-extras.js",
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/line-items.php::sgs_commerce_look_login_prefix_css"
+  ],
+  "group": "checkout",
+  "others": "Off by default.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-148",
+  "title": "Sign in link weight, underline, border and prefix colour",
+  "cause": "login_prompt has one column painting prefix and link together, so the line 400 and none paint the link; no border column.",
+  "fix": "Separate parts: prefix text colour, and a link part with text, weight, decoration and bottom border read from the draft link.",
+  "where": [
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/selectors.json::login_prompt",
+   "scripts/computed-route/data/part-locators.json",
+   "scripts/computed-route/data/part-look-modes.json"
+  ],
+  "group": "checkout",
+  "others": "Off by default.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-149",
+  "title": "A filled floating-label field does not overlap its label",
+  "cause": "The field padding setting beats WooCommerce filled-field padding, so the label sits on the value.",
+  "fix": "Only for floating labels: full padding on fields not yet active, sides only on active ones. Finished Eye Care keeps 18px and 6px.",
+  "where": [
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/fields.php::sgs_commerce_look_active_padding_css",
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/table.php"
+  ],
+  "group": "checkout",
+  "others": "No finished site changes.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-150",
+  "title": "Summary rows are 29px apart",
+  "cause": "An empty totals description div wraps to its own line and adds a 4px gap.",
+  "fix": "Hide it when empty.",
+  "where": [
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/writer.php::sgs_commerce_look_css"
+  ],
+  "group": "checkout",
+  "others": "Every checkout and cart with the commerce look.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": [],
+  "guard": "No finished or live page changes unless it is visibly broken there today: run render-scope first; if a page changes, the new behaviour goes behind a setting that is off by default and that the clone writes."
+ },
+ {
+  "key": "F-151",
+  "title": "No blank box under the heading when stacked",
+  "cause": "With placement after, the emptied sidebar stays in the flow (48px padding plus row gap), and fill-part-css wrote sidebar padding another part already held.",
+  "fix": "Take the sidebar out of flow when it holds only notices and the summary; Fill holds a property held by any part on the same element; root padding top from the draft.",
+  "where": [
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/summary.php::sgs_commerce_look_summary_placement_css",
+   "scripts/computed-route/lib/fill-part-css.mjs"
+  ],
+  "group": "checkout",
+  "others": "Every checkout with placement after; none in Mama's or Indus repo records.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-152",
+  "title": "Summary placement is read at every stacked width",
+  "cause": "part-look-modes writes sgsSummaryPlacement only from the 375px reading, where the draft summary is folded.",
+  "fix": "Test every width below sgsStackBelow and fire on the first where both parts are drawn.",
+  "where": [
+   "scripts/computed-route/data/part-look-modes.json"
+  ],
+  "group": "checkout",
+  "others": "Mama's only when recloned.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-153",
+  "title": "One summary at each width",
+  "cause": "The theme hides WooCommerce folded top copy only under a 699px block width, so a stacked 712px tablet shows both, and on phones the drawn top button is removed.",
+  "fix": "Key the hide to the stacking setting: phone keeps the folded button at top, tablet one card after the form, never both.",
+  "where": [
+   "theme/sgs-theme/assets/css/woocommerce.css",
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/summary.php::sgs_commerce_look_summary_placement_css"
+  ],
+  "group": "checkout",
+  "others": "Checkouts with sgsStackBelow set.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": [
+   "F-152"
+  ]
+ },
+ {
+  "key": "F-154",
+  "title": "The label and heading sit in the form column",
+  "cause": "The builder places the draft label and heading outside woocommerce/checkout.",
+  "fix": "Put blocks the draft draws in the form column inside checkout-fields-block, as for notes.",
+  "where": [
+   "scripts/computed-route/lib/site-build-checkout-content.mjs"
+  ],
+  "group": "checkout",
+  "others": "Route only; finished Mama's starts the same way, the draft decides.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-155",
+  "title": "Summary closing line travels with the summary card",
+  "cause": "The builder places summary lines beside the summary block, so only the card moves when stacked.",
+  "fix": "Allow commerce-note inside the order summary block and place it there.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/commerce-note/block.json",
+   "scripts/computed-route/lib/site-build-checkout-content.mjs"
+  ],
+  "group": "checkout",
+  "others": "Newly built checkouts only.",
+  "tried": "not tried",
+  "proved": "no: that WooCommerce renders a server block inside the order summary is unproved",
+  "dependsOn": []
+ },
+ {
+  "key": "F-156",
+  "title": "The secure payment line stays under the Pay button",
+  "cause": "On stacked layout the actions element puts the note after the moved summary card.",
+  "fix": "Order note before the summary (actions display contents) and restore the 22px margin it drops; only for placement after.",
+  "where": [
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/summary.php::sgs_commerce_look_summary_placement_css"
+  ],
+  "group": "checkout",
+  "others": "Only checkouts with a note and placement after.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-157",
+  "title": "A lost first press on Pay is told to the shopper",
+  "cause": "WooCommerce disables the button while it recalculates, so the first press is dropped (WooCommerce own behaviour).",
+  "fix": "Show a message to press Pay again. Never replay a press (a trial sent an order after delivery switched).",
+  "where": [
+   "plugins/sgs-blocks/assets/js/checkout-payment-loading.js",
+   "plugins/sgs-blocks/includes/woocommerce/checkout-payment-loading.php"
+  ],
+  "group": "checkout",
+  "others": "Every SGS block checkout including live Mama's.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-158",
+  "title": "Pay button lift can be switched off",
+  "cause": "buttons.php always prints the primary preset hover lift on the shop button.",
+  "fix": "sgsButtonHoverLiftDistance (unset = preset, 0 = still); Fill writes it from the draft hover.",
+  "where": [
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/buttons.php::sgs_commerce_look_button_css",
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/selectors.json"
+  ],
+  "group": "checkout",
+  "others": "Off by default.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-159",
+  "title": "Terms link colour",
+  "cause": "No setting for the terms link colour, so the theme link colour shows.",
+  "fix": "sgsTermsLinkColour, written from the draft link.",
+  "where": [
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/selectors.json::terms",
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/table.php"
+  ],
+  "group": "checkout",
+  "others": "Off by default.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-160",
+  "title": "One space between Pay and the total",
+  "cause": "WooCommerce keeps margin 0 16px on its separator even when it is empty.",
+  "fix": "When priceSeparator is empty set the separator margin to 0 .125em.",
+  "where": [
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/cards.php::sgs_commerce_look_spread_label_css"
+  ],
+  "group": "checkout",
+  "others": "Every SGS checkout with an empty separator (a fix).",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-161",
+  "title": "A lifted step title leaves no cream patch",
+  "cause": "sgsStepTitleBackground is one flat colour behind a title that sits across two grounds.",
+  "fix": "Where lifted and a step background is set, paint a split gradient at the border.",
+  "where": [
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/cards.php::sgs_commerce_look_step_title_hug_css"
+  ],
+  "group": "checkout",
+  "others": "No finished site saves the title background.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-162",
+  "title": "The chosen gift tile keeps its shadow",
+  "cause": "The route writes the unchosen tile zero shadow as Custom CSS on every tile, beating giftTileSelectedShadow.",
+  "fix": "A rest-state part rule excludes the selected modifier when a setting holds that property for that state.",
+  "where": [
+   "scripts/computed-route/lib/fill-part-css.mjs::partCssWrites"
+  ],
+  "group": "checkout",
+  "others": "Route only; live Mama's unchanged.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-163",
+  "title": "Gift tiles sit two across on a phone at the draft size",
+  "cause": "giftTileColumns and giftTilePadding exist but no route rule writes them.",
+  "fix": "A columns mode entry writing 2 per device and padding 1px 6px from the draft.",
+  "where": [
+   "scripts/computed-route/data/part-look-modes.json",
+   "plugins/sgs-blocks/src/blocks/gift-order/block.json"
+  ],
+  "group": "checkout",
+  "others": "Route only.",
+  "tried": "page",
+  "proved": "no: why the columns were not written is not traced",
+  "dependsOn": []
+ },
+ {
+  "key": "F-164",
+  "title": "Gift note typed text and label spacing",
+  "cause": "The gift block stylesheet keeps the label margin and its fields do not inherit text colour.",
+  "fix": "Label margin 0 (checkout only) and inputs color inherit.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/gift-order/style.css"
+  ],
+  "group": "checkout",
+  "others": "Live Mama's gift text colour changes on the product page.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": [],
+  "guard": "No finished or live page changes unless it is visibly broken there today: run render-scope first; if a page changes, the new behaviour goes behind a setting that is off by default and that the clone writes."
+ },
+ {
+  "key": "F-165",
+  "title": "No counters where the draft draws none",
+  "cause": "The builder never writes characterCountText, so the default counter prints.",
+  "fix": "Builder writes characterCountText empty when the draft draws no counter.",
+  "where": [
+   "scripts/computed-route/lib/site-build-checkout-content.mjs"
+  ],
+  "group": "checkout",
+  "others": "Route only.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-166",
+  "title": "Order pictures are 72px with no 16px under the first one",
+  "cause": "sgsItemThumbSize is not filled, and WooCommerce gives the first picture box 16px bottom padding that no item_image column can remove.",
+  "fix": "Fill writes sgsItemThumbSize; add padding to the item_image row (unset = today) and write padding-bottom 0 where the draft picture has none.",
+  "where": [
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/line-items.php::sgs_commerce_look_line_items_css",
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/selectors.json::item_image",
+   "scripts/computed-route/data/part-look-modes.json"
+  ],
+  "group": "checkout",
+  "others": "Reaches finished Mama's and Eye Care (saved sgsItemThumbSize).",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": [],
+  "guard": "No finished or live page changes unless it is visibly broken there today: run render-scope first; if a page changes, the new behaviour goes behind a setting that is off by default and that the clone writes."
+ },
+ {
+  "key": "F-167",
+  "title": "The variant line sits under the name",
+  "cause": "sgsItemHideUnitPrice hides only the inner span; the empty prices row still takes a gap.",
+  "fix": "Hide the whole prices row in the checkout summary and write the existing sgsItemTextGap 0.",
+  "where": [
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/line-items.php::sgs_commerce_look_line_items_css"
+  ],
+  "group": "checkout",
+  "others": "Reaches finished Mama's and Eye Care (saved sgsItemHideUnitPrice).",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": [],
+  "guard": "No finished or live page changes unless it is visibly broken there today: run render-scope first; if a page changes, the new behaviour goes behind a setting that is off by default and that the clone writes."
+ },
+ {
+  "key": "F-168",
+  "title": "The order confirmation picture is 56px with its frame",
+  "cause": "order-items render.php rewrites its picture rule into one that matches nothing.",
+  "fix": "Add the block class once to each selector (keep the str_replace), and fix the test, which passes on the broken rule.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/order-items/render.php",
+   "plugins/sgs-blocks/tests/php/OrderItemsRenderTest.php"
+  ],
+  "group": "checkout",
+  "others": "Live Mama's order confirmation picture becomes 56px.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-169",
+  "title": "The Paid label is bold and on the total baseline",
+  "cause": "totalFontWeight 400 was written from the draft row, not the label word, and the row is not baseline aligned.",
+  "fix": "Read the total label weight from the label word; align-items baseline in the block style.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/order-items/style.css",
+   "scripts/computed-route/data/part-locators.json"
+  ],
+  "group": "checkout",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "no: read from the saved record, not run",
+  "dependsOn": []
+ },
+ {
+  "key": "F-170",
+  "title": "Shop filter blocks name their draft elements",
+  "cause": "The filter blocks are built from the template with no draftRef or draftSlots, so brand row and colour dot hovers are never read.",
+  "fix": "Give the template filter nodes draft finders (row, dot) so the existing hover settings are filled.",
+  "where": [
+   "scripts/computed-route/lib/template-pieces.mjs",
+   "scripts/computed-route/lib/template-piece-shop-sort.mjs"
+  ],
+  "group": "shop and filters",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-171",
+  "title": "The Polarised only switch is visible",
+  "cause": "The accordion moves every following control into the heading group, so the switch is swallowed.",
+  "fix": "build() skips .sgs-filter-switch and carries on.",
+  "where": [
+   "theme/sgs-theme/assets/js/sgs-shop-filters-accordion.js"
+  ],
+  "group": "shop and filters",
+  "others": "Shops with grouped filters and a switch.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-172",
+  "title": "Brand search is one box",
+  "cause": "filter-search declares no selector for its input part, so the input look is dropped and drawn on the root.",
+  "fix": "Declare .sgs-filter-search__input and keep leftover CSS off the root for input looks.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/filter-search/block.json",
+   "scripts/computed-route/lib/fill-residual-css.mjs"
+  ],
+  "group": "shop and filters",
+  "others": "Saved Custom CSS stays until reclone.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-173",
+  "title": "Brand tick boxes are white",
+  "cause": "WooCommerce ::before lays a tint over the native box and choice-controls never removes it.",
+  "fix": "Hide that ::before under body.sgs-choice-controls.",
+  "where": [
+   "theme/sgs-theme/assets/css/choice-controls.css"
+  ],
+  "group": "shop and filters",
+  "others": "Every site with the token and a checkbox filter.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-174",
+  "title": "The Gender row has a white ground",
+  "cause": "makeSegmented builds the row beside the chips block, so it cannot inherit its ground.",
+  "fix": "Copy the chips block background onto the row.",
+  "where": [
+   "theme/sgs-theme/assets/js/sgs-shop-filters-groups.js::makeSegmented",
+   "theme/sgs-theme/assets/css/woocommerce.css"
+  ],
+  "group": "shop and filters",
+  "others": "Eye Care test site looks the same.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-175",
+  "title": "The All chip has its shadow and chosen chips lift",
+  "cause": "Leftover CSS excludes only aria-checked, but the All chip marks itself aria-current; the lift settings are not written.",
+  "fix": "Exclude aria-current too and add route rules for sgsChipSelectedOffsetX/Y.",
+  "where": [
+   "scripts/computed-route/data/part-live-selectors.json",
+   "scripts/computed-route/data/part-look-modes.json"
+  ],
+  "group": "shop and filters",
+  "others": "Route only.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-176",
+  "title": "The filter chip row starts at the page edge",
+  "cause": "A max-width wrapper with auto side margins shrinks inside a flex column.",
+  "fix": "Where the wrapper prints max-width with auto side margins, also print width stretch.",
+  "where": [
+   "plugins/sgs-blocks/includes/class-sgs-container-wrapper.php"
+  ],
+  "group": "shop and filters",
+  "others": "Narrowed form changed nothing on live home and shop pages probed; render-scope needed.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-177",
+  "title": "A card with a whole-card link can still hover its photo",
+  "cause": "product-card sets z-index auto on the photo link so the card link overlay takes the pointer.",
+  "fix": "Raise the photo link only when its picture has a motion hover and the overlay is not keyboard focused.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/product-card/style.css"
+  ],
+  "group": "other blocks",
+  "others": "Every card with both a card link and a photo hover, on every site (a fix).",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": [],
+  "guard": "No finished or live page changes unless it is visibly broken there today: run render-scope first; if a page changes, the new behaviour goes behind a setting that is off by default and that the clone writes."
+ },
+ {
+  "key": "F-178",
+  "title": "Gallery tile mode applies only from the device that has a tile height",
+  "cause": "sgs_gallery_tile_mode turns tile mode on at every width when any one device has a height.",
+  "fix": "Tile mode starts at the largest device with a height and inherits downward; mirror in style.css, the editor preview and the media fill rule.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/gallery/render-tile.php::sgs_gallery_tile_mode",
+   "plugins/sgs-blocks/src/blocks/gallery/style.css",
+   "plugins/sgs-blocks/includes/media/render-slot.php"
+  ],
+  "group": "other blocks",
+  "others": "None on finished sites (all-device or unset); clones hold 7 tablet-only fills that change.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-179",
+  "title": "The next card peeks at phone width",
+  "cause": "The draft shows one card at 76% with a peek; nothing writes slidePeek.",
+  "fix": "Fill writes mobile slidePeek = track width - card width - gap when under one full card shows.",
+  "where": [
+   "scripts/computed-route/lib/fill-slider-arrow-row.mjs",
+   "plugins/sgs-blocks/src/blocks/testimonial-slider/block.json::slidePeek"
+  ],
+  "group": "other blocks",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": [
+   "F-180"
+  ]
+ },
+ {
+  "key": "F-180",
+  "title": "Slider arrows sit where the draft draws them at each width",
+  "cause": "rowAt counts the header row only if the arrows are above the track and in its end half at every width; the draft wraps them at 768 and puts them below at 375.",
+  "fix": "Judge widths separately; write the existing per-device arrowPosition and arrowInset settings where the header row does not apply.",
+  "where": [
+   "scripts/computed-route/lib/fill-slider-arrow-row.mjs::rowAt",
+   "plugins/sgs-blocks/includes/helpers-carousel-arrows.php",
+   "plugins/sgs-blocks/src/blocks/testimonial-slider/block.json::arrowPosition"
+  ],
+  "group": "other blocks",
+  "others": "New per-device values only; beside and header unchanged.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-181",
+  "title": "Picture tile caption settings go to the slots of the overlay card",
+  "cause": "The pictureTileGrid rule calls calSettings(block) with no node, so captions are filed against a card without an overlay.",
+  "fix": "Pass the node to every calSettings call.",
+  "where": [
+   "scripts/computed-route/lib/skeleton-picture-tiles.mjs",
+   "scripts/computed-route/lib/skeleton-propose.mjs"
+  ],
+  "group": "other blocks",
+  "others": "none",
+  "tried": "function",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-182",
+  "title": "Picture tiles get their shape, fade and no-photo ground",
+  "cause": "The rule reads the caption only: the tile ratio lands on the item (frame stays 16/9), the gradient span has no slot, the dark ground is not read.",
+  "fix": "Tile aspect-ratio to imageRatio, gradient sibling to overlayGradient, dark ground to imageFallbackColour; the drawing sizing and place follow the variant slots.",
+  "where": [
+   "scripts/computed-route/data/skeleton-decisions.json",
+   "scripts/computed-route/lib/skeleton-picture-tiles.mjs"
+  ],
+  "group": "other blocks",
+  "others": "none",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": [
+   "F-181"
+  ]
+ },
+ {
+  "key": "F-183",
+  "title": "The hero fade is paired to its overlay part",
+  "cause": "The overlay part is drawn only when set, so the record has no overlay slot and the rule falls back to the host background gradient.",
+  "fix": "List a block overlay part even when unset; refuse the host fallback when the host draws a picture.",
+  "where": [
+   "scripts/computed-route/lib/skeleton-overlay-layer.mjs",
+   "scripts/computed-route/data/skeleton-decisions.json"
+  ],
+  "group": "other blocks",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-184",
+  "title": "A hover the pointer can never reach is not written",
+  "cause": "itemCardHover folds any descendant hover into the card and motion writes it on the picture, without asking whether the pointer can hit it.",
+  "fix": "Drop an element own-hover record when elementFromPoint can never reach it; fold a child record only when the child fills the card.",
+  "where": [
+   "scripts/computed-route/lib/apply-chrome-cards.mjs::itemCardHover"
+  ],
+  "group": "other blocks",
+  "others": "none",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-185",
+  "title": "The picked tile offset does not stack with the hover move",
+  "cause": "form-field-tiles prints tileSelectedOffset as transform, which adds to the hover translate (-4px for -2px).",
+  "fix": "Print it as translate.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/form-field-tiles/render.php"
+  ],
+  "group": "other blocks",
+  "others": "Only a site that saved tileSelectedOffset and has a tile hover move.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": [
+   "F-28"
+  ]
+ },
+ {
+  "key": "F-186",
+  "title": "The testimonial card dashed footer line",
+  "cause": "Not traced.",
+  "fix": "Trace it, then write reviewFooterBorder with the card style.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/testimonial/block.json::reviewFooterBorder",
+   "scripts/computed-route/lib/fill-item-variant.mjs"
+  ],
+  "group": "other blocks",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "no: the dashed rule cause is not traced",
+  "dependsOn": [
+   "F-57"
+  ]
+ },
+ {
+  "key": "F-187",
+  "title": "A tab that is itself a grid keeps its grid",
+  "cause": "The skeleton made the draft grid element the sgs/tab, which has no layout settings.",
+  "fix": "When the element becoming a block with no layout is grid or flex, wrap its children in sgs/container carrying it.",
+  "where": [
+   "scripts/computed-route/lib/skeleton-arrangement.mjs",
+   "scripts/computed-route/data/skeleton-decisions.json"
+  ],
+  "group": "other blocks",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-188",
+  "title": "Sizing drawings are kept as pictures",
+  "cause": "skeleton-model isPart treats every svg as a painted part of its parent, so role=img drawings are dropped.",
+  "fix": "An svg with role=img and a label, not inside a link or button, is content: upload it as media. Small labelled icons stay parts (currentColor is lost in an image).",
+  "where": [
+   "scripts/computed-route/lib/skeleton-model.mjs::isPart"
+  ],
+  "group": "other blocks",
+  "others": "Route only.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-189",
+  "title": "The current dot does not overlap the next",
+  "cause": "The dots helper sizes the ::before to the active width but the tap button stays at the dot size.",
+  "fix": "Current button width and min-width = the larger of dot box and active width.",
+  "where": [
+   "plugins/sgs-blocks/includes/helpers-carousel-dots.php::sgs_carousel_dots_css"
+  ],
+  "group": "other blocks",
+  "others": "Sliders with a wider current dot stop overlapping.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-190",
+  "title": "The brand strip is full width while it moves",
+  "cause": "brand-strip caps the root at columns times tile width (ruling of 17 July) even as a marquee.",
+  "fix": "max-width none only while the marquee runs; write edgeFade and drop the copied mask and overflow, which makes the room for the hover shadow; read the shadow pixels after.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/brand-strip/style.css",
+   "scripts/computed-route/lib/fill-residual-css.mjs"
+  ],
+  "group": "other blocks",
+  "others": "Running marquees get wider: check Mama's and Indus.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": [],
+  "guard": "No finished or live page changes unless it is visibly broken there today: run render-scope first; if a page changes, the new behaviour goes behind a setting that is off by default and that the clone writes."
+ },
+ {
+  "key": "F-192",
+  "title": "Grid columns paint the grid, not the wrapper",
+  "cause": "gridTemplateColumns paints the post-grid root (display block), and Apply turns keepEmptyColumns on; same root mapping in pricing table, Google and Trustpilot reviews.",
+  "fix": "Print the track list on the inner grid above the fixed-columns rule in all four blocks; no Apply change.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/post-grid/render.php",
+   "plugins/sgs-blocks/src/blocks/pricing-table/block.json",
+   "plugins/sgs-blocks/src/blocks/google-reviews/block.json",
+   "plugins/sgs-blocks/src/blocks/trustpilot-reviews/block.json"
+  ],
+  "group": "other blocks",
+  "others": "No finished site saves gridTemplateColumns on these blocks.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-193",
+  "title": "Lens note icon disc is green",
+  "cause": "choiceFlow has slots for the note but none for its icon disc.",
+  "fix": "Add a note-icon slot mapped to stageNoteIconColour.",
+  "where": [
+   "scripts/computed-route/data/skeleton-decisions.json"
+  ],
+  "group": "other blocks",
+  "others": "Route only.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-194",
+  "title": "The floating WhatsApp button stays shown",
+  "cause": "floatingHideNearInline defaults on and no route step reads or writes it.",
+  "fix": "Route writes false when the draft floating button stays beside an inline one.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/whatsapp-cta/block.json::floatingHideNearInline",
+   "scripts/computed-route/lib/skeleton-messaging-link.mjs"
+  ],
+  "group": "other blocks",
+  "others": "Default unchanged.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-195",
+  "title": "The guest line can be hidden",
+  "cause": "The line is WooCommerce own and has no setting.",
+  "fix": "Off-by-default switch that visually hides it (not display none: the email field describes itself by it). Finished Mama's keeps the line: the draft decides unless Bean rules.",
+  "where": [
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/selectors.json",
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/table.php"
+  ],
+  "group": "new settings",
+  "others": "Off by default.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-196",
+  "title": "Account description line under the tick box",
+  "cause": "No setting holds a helper line under create account.",
+  "fix": "Off-by-default account description text, written from the draft.",
+  "where": [
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/fields.php",
+   "scripts/computed-route/lib/site-build-checkout-content.mjs"
+  ],
+  "group": "new settings",
+  "others": "Off by default.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-197",
+  "title": "Dashed create account box",
+  "cause": "No setting draws a box round the create account row.",
+  "fix": "Box border, radius and padding settings, off by default.",
+  "where": [
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/selectors.json",
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/table.php"
+  ],
+  "group": "new settings",
+  "others": "Off by default.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": [
+   "F-196"
+  ]
+ },
+ {
+  "key": "F-198",
+  "title": "Country is hidden when the shop sells to one country",
+  "cause": "There is no setting to hide the Country drop-down.",
+  "fix": "Off-by-default hide Country setting for a single-country shop.",
+  "where": [
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/fields.php",
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/selectors.json"
+  ],
+  "group": "new settings",
+  "others": "Off by default.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-199",
+  "title": "Name and city/postcode stay side by side on phones",
+  "cause": "WooCommerce stacks address fields in narrow containers and no setting keeps two columns.",
+  "fix": "sgsAddressColumnsMobile (default WooCommerce); Fill writes 2 when the draft keeps two at 375.",
+  "where": [
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/fields.php"
+  ],
+  "group": "new settings",
+  "others": "Off by default.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-200",
+  "title": "A label can be hidden once the field is filled",
+  "cause": "The draft shows a placeholder only; the block has no placeholder label position.",
+  "fix": "sgsFieldLabelPosition value placeholder (label kept for screen readers), written when the draft draws no label.",
+  "where": [
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/fields.php"
+  ],
+  "group": "new settings",
+  "others": "Off by default.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": [
+   "F-149"
+  ]
+ },
+ {
+  "key": "F-201",
+  "title": "Delivery options can sit inside the address box",
+  "cause": "The options are a second WooCommerce step and no setting removes the meeting borders.",
+  "fix": "One options-inside-the-address-step switch (off).",
+  "where": [
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/cards.php"
+  ],
+  "group": "new settings",
+  "others": "Off by default; finished Mama's joins by Custom CSS.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-202",
+  "title": "Gift tile gap",
+  "cause": "No tile gap setting on the gift order block.",
+  "fix": "A tile gap setting, unset = today.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/gift-order/block.json",
+   "plugins/sgs-blocks/includes/gift-order/helpers-gift-order-look.php"
+  ],
+  "group": "new settings",
+  "others": "Off by default.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-203",
+  "title": "Gift note box padding",
+  "cause": "No setting holds the note textarea padding on its own.",
+  "fix": "giftNotePadding for the textarea.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/gift-order/block.json",
+   "plugins/sgs-blocks/includes/gift-order/helpers-gift-order-look.php"
+  ],
+  "group": "new settings",
+  "others": "Off by default.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-204",
+  "title": "Gift prices line size and tick",
+  "cause": "The gift-only line has no size or tick setting.",
+  "fix": "giftOnly font size and tick option.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/gift-order/block.json",
+   "plugins/sgs-blocks/src/blocks/gift-order/style.css"
+  ],
+  "group": "new settings",
+  "others": "Off by default.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-205",
+  "title": "Step 3 title changes when the order is a gift",
+  "cause": "The step title is a fixed checkout attribute and nothing swaps it.",
+  "fix": "Address step title when gift setting, swapped by the component and restored when off.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/gift-order/block.json",
+   "plugins/sgs-blocks/src/commerce-blocks/gift/component.js"
+  ],
+  "group": "new settings",
+  "others": "Off by default.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-206",
+  "title": "Count badge can be hidden",
+  "cause": "No setting shows or hides the quantity badge.",
+  "fix": "sgsItemHideQuantityBadge, default shown; written when the draft draws none.",
+  "where": [
+   "plugins/sgs-blocks/includes/woocommerce/commerce-look/line-items.php"
+  ],
+  "group": "new settings",
+  "others": "Off by default.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-207",
+  "title": "Price slider label colour and 8px track",
+  "cause": "After the thin look only the grey labels and the 8px track differ; no label colour setting exists.",
+  "fix": "A slider label colour (and track height) setting, empty by default.",
+  "where": [
+   "plugins/sgs-blocks/includes/woocommerce/shop-settings/settings.json",
+   "plugins/sgs-blocks/includes/woocommerce/shop-settings/css.php"
+  ],
+  "group": "new settings",
+  "others": "Empty by default.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": [
+   "F-225"
+  ]
+ },
+ {
+  "key": "F-208",
+  "title": "Filter heading gap, chevron and count",
+  "cause": "The theme draws the group heading with fixed gap and chevron, and the group count ignores the count properties.",
+  "fix": "Custom properties for gap and chevron size, count reading the count size and colour, as shop filter settings filled from the draft.",
+  "where": [
+   "theme/sgs-theme/assets/css/woocommerce.css",
+   "plugins/sgs-blocks/includes/woocommerce/shop-settings/settings.json"
+  ],
+  "group": "new settings",
+  "others": "Off by default.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-209",
+  "title": "Filter chip label and count gap",
+  "cause": "No chip setting covers the 4px label gap or the count gap.",
+  "fix": "sgsChipCountGap and a label gap setting, off by default.",
+  "where": [
+   "plugins/sgs-blocks/includes/product-filter-chips-gap.php",
+   "plugins/sgs-blocks/includes/product-filter-look.php"
+  ],
+  "group": "new settings",
+  "others": "None unless set.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-210",
+  "title": "Filter chips stay on one scrolling row on tablet and phone",
+  "cause": "The filter row always wraps and has no per-device setting.",
+  "fix": "Per-device one-row scroll, off by default, with min-width 0 on the row, .wc-block-product-filters__content and its children.",
+  "where": [
+   "plugins/sgs-blocks/includes/product-filter-look.php"
+  ],
+  "group": "new settings",
+  "others": "None unless set.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-211",
+  "title": "Price row gap on product cards",
+  "cause": "product-card has only priceRowFlexWrap and priceRowSpaceAbove; no gap.",
+  "fix": "A price-line gap setting on product-card, unset = today.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/product-card/block.json",
+   "plugins/sgs-blocks/src/blocks/product-card/style.css"
+  ],
+  "group": "new settings",
+  "others": "None unless set.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-212",
+  "title": "One dot per view on the testimonial slider",
+  "cause": "The slider loops and prints one dot per review; the draft stops at the last full view.",
+  "fix": "Loop switch on testimonial-slider, on by default; off stops at the end and sets dots to reviews - visible + 1.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/testimonial-slider/render.php",
+   "plugins/sgs-blocks/src/blocks/testimonial-slider/view.js"
+  ],
+  "group": "new settings",
+  "others": "None while on.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-213",
+  "title": "Quote mark at the end of the stars row",
+  "cause": "testimonial render.php puts the mark on its own first row; no setting moves it.",
+  "fix": "Mark placement setting set in testimonial/render.php (default unchanged), written when the draft mark shares the rating row.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/testimonial/render.php",
+   "plugins/sgs-blocks/src/blocks/testimonial/block.json"
+  ],
+  "group": "new settings",
+  "others": "None when unset.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-214",
+  "title": "Quote top margin and organisation line type",
+  "cause": "testimonial has only quoteMarginBottom and no organisation type setting.",
+  "fix": "quoteMarginTop (unset = 0) and typography for org and role.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/testimonial/block.json",
+   "plugins/sgs-blocks/src/blocks/testimonial/render.php"
+  ],
+  "group": "new settings",
+  "others": "None when unset.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-215",
+  "title": "Business address bar look",
+  "cause": "business-info has only an on/off map bar with no element for its fill, padding or link type.",
+  "fix": "Declare bar and Directions link as parts (fill, padding, over-map choice, link type) and pair them.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/business-info/block.json",
+   "scripts/computed-route/lib/skeleton-map-bar.mjs"
+  ],
+  "group": "new settings",
+  "others": "None when unset.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-216",
+  "title": "The whole icon circle moves on hover",
+  "cause": "helpers-button-icon-circle treats every hover slide on a circled icon as the glyph moving inside a still circle (commit f579fdb33).",
+  "fix": "Button setting for what the slide moves (glyph default, or circle), written from the element the draft moves.",
+  "where": [
+   "plugins/sgs-blocks/includes/helpers-button-icon-circle.php::sgs_button_icon_circle_css",
+   "plugins/sgs-blocks/src/blocks/button/block.json"
+  ],
+  "group": "new settings",
+  "others": "Off by default.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-217",
+  "title": "Icon circle border on buttons",
+  "cause": "sgs/button has no icon circle border colour.",
+  "fix": "Width, colour and hover colour for the icon ring, copied from the accordion circle border.",
+  "where": [
+   "plugins/sgs-blocks/includes/helpers-button-icon-circle.php::sgs_button_icon_circle_css",
+   "plugins/sgs-blocks/src/blocks/button/block.json"
+  ],
+  "group": "new settings",
+  "others": "None when unset.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-218",
+  "title": "No 1px sideways scroll on a small phone",
+  "cause": "The draft page wrapper clips overflow-x and the clone has no element for it.",
+  "fix": "Per-site token for clip on the site wrapper, written from the draft wrapper (unset = today).",
+  "where": [
+   "scripts/computed-route/lib/site-build-options.mjs",
+   "theme/sgs-theme/theme.json"
+  ],
+  "group": "new settings",
+  "others": "None unless set.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-219",
+  "title": "The picked thumbnail can lift like the draft",
+  "cause": "The picked thumbnail draws scale 1.05 and there is no selected-offset setting; the draft offsets it -2,-2.",
+  "fix": "thumbSelectedOffsetX/Y on sgs/buybox, shaped like pickerPillSelectedOffsetX/Y, off by default.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/buybox/block.json",
+   "plugins/sgs-blocks/src/blocks/buybox/render.php"
+  ],
+  "group": "new settings",
+  "others": "Nothing until a site sets them.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-220",
+  "title": "The promise strip sparkle can be the draft size",
+  "cause": "The trailing glyph becomes the trust-bar separator, which has no size setting.",
+  "fix": "Font size and line height per device on the trust-bar separator element (chosen over the icon route, which needs an SVG made from a text glyph).",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/trust-bar/block.json",
+   "plugins/sgs-blocks/includes/helpers-trust-bar-item.php::sgs_trust_bar_separator_css"
+  ],
+  "group": "new settings",
+  "others": "Nothing changes until set.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-221",
+  "title": "The RRP line takes the draft colour at full strength",
+  "cause": "No RRP colour setting exists, and buybox style.css dims the line to 0.7.",
+  "fix": "RRP colour setting; drop the 0.7 dim only when a colour is saved.",
+  "where": [
+   "plugins/sgs-blocks/src/blocks/buybox/block.json",
+   "plugins/sgs-blocks/src/blocks/buybox/style.css",
+   "plugins/sgs-blocks/src/blocks/buybox/render.php"
+  ],
+  "group": "new settings",
+  "others": "Any site with a saved RRP colour renders it at full strength: check before deploy.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-222",
+  "title": "The clone sets the shop options the draft checkout implies",
+  "cause": "runCheckoutOptions writes words, blocks and two account options only; block Local pickup, the mobile field, phone and flat line visibility are never set.",
+  "fix": "One runCheckoutOptions change: enable pickup and create a pickup location, remove the clone old collection rate, write sgs_checkout_mobile_field, hide phone and address_2 only when the draft draws none. A draft with no collection writes nothing.",
+  "where": [
+   "scripts/computed-route/lib/site-build-checkout-content.mjs::runCheckoutOptions",
+   "scripts/computed-route/lib/site-build-shop-options.mjs",
+   "plugins/sgs-blocks/includes/woocommerce/checkout-mobile-field.php"
+  ],
+  "group": "site options",
+  "others": "Clones only; hiding phone removes it from carrier and SMS use.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-223",
+  "title": "City and password words come from the draft",
+  "cause": "cityLabel is read only from autocomplete address-level2 (the draft has none) and newPasswordLabel is never read.",
+  "fix": "Match by autocomplete, then name, label or placeholder; password by autocomplete new-password.",
+  "where": [
+   "scripts/computed-route/lib/site-build-checkout-content.mjs::checkoutDraft"
+  ],
+  "group": "site options",
+  "others": "Site build only.",
+  "tried": "function",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-224",
+  "title": "The arrival line under each delivery option",
+  "cause": "The line is a shipping method setting (sgs_description) and no route step writes shipping methods.",
+  "fix": "Site build writes each draft option second line into the matching method, reporting unmatched ones.",
+  "where": [
+   "plugins/sgs-blocks/includes/class-shipping-method-description.php",
+   "scripts/computed-route/lib/site-build-checkout-content.mjs"
+  ],
+  "group": "site options",
+  "others": "Per-site store setting; live Mama's untouched.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": [
+   "F-222"
+  ]
+ },
+ {
+  "key": "F-225",
+  "title": "The price slider uses the thin look",
+  "cause": "sgsShopSliderLook thin exists but shop-options.json marks it read null, so it is never written.",
+  "fix": "Let the site build write the thin look.",
+  "where": [
+   "scripts/computed-route/data/shop-options.json",
+   "scripts/computed-route/lib/site-build-shop-options.mjs"
+  ],
+  "group": "site options",
+  "others": "Per-site option.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-226",
+  "title": "The shop page takes the draft title",
+  "cause": "A page with no build record counts as edited by hand, and WooCommerce creates Shop itself.",
+  "fix": "A field still holding the platform install default with no record counts as unowned.",
+  "where": [
+   "scripts/computed-route/lib/site-build-plan.mjs"
+  ],
+  "group": "site options",
+  "others": "Clones only; never run on live Mama's (it would rename Shop).",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-227",
+  "title": "The footer address keeps its lines",
+  "cause": "Site Info is written from the comma-joined value, not the recorded lines, and a filled key is never overwritten.",
+  "fix": "Join the lines in _value_for and treat a stored comma-joined form as the same address so it is rewritten.",
+  "where": [
+   "plugins/sgs-blocks/scripts/site_info_intake.py::_value_for",
+   "plugins/sgs-blocks/scripts/provision-site-info-from-draft.py"
+  ],
+  "group": "site options",
+  "others": "Finished sites keep their saved values; one-line uses of the value gain breaks.",
+  "tried": "page",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-228",
+  "title": "A draft link of # gets its destination",
+  "cause": "Fill leaves url empty for #, not noticing the same handler elsewhere resolved to an address.",
+  "fix": "Match handler and arguments to a resolved link; a link that opens a menu or modal is left alone.",
+  "where": [
+   "scripts/computed-route/lib/draft-link.mjs",
+   "scripts/computed-route/lib/skeleton-handler-opens.mjs"
+  ],
+  "group": "site options",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-229",
+  "title": "Privacy and Terms become links",
+  "cause": "The draft names no address, so the block prints a dead button.",
+  "fix": "A # link whose words match a page in the page map takes that address; otherwise unchanged.",
+  "where": [
+   "scripts/computed-route/lib/draft-link.mjs",
+   "scripts/computed-route/lib/site-build-menu-links.mjs"
+  ],
+  "group": "site options",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-230",
+  "title": "Subscribe & save is not marked as the current page",
+  "cause": "draft-link toRow drops ?sub=1, so the link equals the product address.",
+  "fix": "Keep leftover query names except WordPress and WooCommerce own; the account piece sets its register query on the address rather than appending a second one; update the tests that assert the drop.",
+  "where": [
+   "scripts/computed-route/lib/draft-link.mjs::toRow",
+   "scripts/computed-route/lib/template-piece-account.mjs::buttonAddress"
+  ],
+  "group": "site options",
+  "others": "Clones on reclone.",
+  "tried": "tests",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-231",
+  "title": "Test products do not show on a clone",
+  "cause": "The shop-proof fixtures 82 and 83 are visible and their image files are gone.",
+  "fix": "Rerun shop-fixtures so they are hidden, restore or drop the image, and make site-check fail on a listed fixture or a missing image.",
+  "where": [
+   "scripts/computed-route/site-check.mjs",
+   "scripts/computed-route/lib/shop-fixtures.mjs::existingFor"
+  ],
+  "group": "checks",
+  "others": "Clone content only.",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-232",
+  "title": "On hover, record every element that moves",
+  "cause": "A hover check measures only the pointed element, so a second element moving passes (MM-205, MM-034, EC-301).",
+  "fix": "Walker hover pass records everything that moves.",
+  "where": [
+   "scripts/parity/lib/auto-compare.mjs"
+  ],
+  "group": "checks",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-233",
+  "title": "A short list of missing, extra, unreadable and wrong-font words",
+  "cause": "The walker output is about 12,200 rows, so an unreadable word is not seen.",
+  "fix": "Extend glyph-contrast to text with effective opacity and print the text rows first as a blocking list.",
+  "where": [
+   "scripts/parity/lib/glyph-contrast.mjs",
+   "scripts/parity/lib/auto-compare.mjs"
+  ],
+  "group": "checks",
+  "others": "none",
+  "tried": "not tried",
+  "proved": "yes",
+  "dependsOn": []
+ },
+ {
+  "key": "F-234",
+  "title": "Every leftover CSS rule must match something",
+  "cause": "Nothing reports a Custom CSS rule that matches no element.",
+  "fix": "After apply, list every scoped rule that matches nothing.",
+  "where": [
+   "scripts/computed-route/site-check.mjs"
+  ],
+  "group": "checks",
+  "others": "none",
+  "tried": "function",
+  "proved": "yes",
+  "dependsOn": [
+   "F-47"
+  ]
+ }
+]
