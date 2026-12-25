@@ -134,6 +134,8 @@
 						"css:color": "iconColour",
 						"css:stroke": "iconColourGradient",
 						"css:background-color": "iconBackground",
+						"css:border-width": "iconShapeBorderWidth",
+						"css:border-color": "iconShapeBorderColour",
 						"css:height": "iconSize",
 						"css:width": "iconSize"
 					},
@@ -142,7 +144,8 @@
 							"attrMap": {
 								"css:color": "iconColourHover",
 								"css:stroke": "iconColourHoverGradient",
-								"css:background-color": "iconBackgroundHover"
+								"css:background-color": "iconBackgroundHover",
+								"css:border-color": "iconShapeBorderColourHover"
 							}
 						}
 					},
@@ -574,6 +577,36 @@
 			"type": "object",
 			"default": {},
 			"description": "Diameter in px of the circle behind the icon, per device ({desktop,tablet,mobile}). Empty = 1.8 times the icon size. Set alone (no iconBackground or iconBackgroundHover) it draws the round box with no fill, for a circle outlined by a border."
+		},
+		"iconShapeBorderWidth": {
+			"type": "object",
+			"default": {},
+			"description": "Border of the circle behind the icon: width as a {top,right,bottom,left} box. Empty = no border."
+		},
+		"iconShapeBorderColour": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "",
+			"description": "Border colour of the circle behind the icon. Empty = the icon's text colour."
+		},
+		"iconShapeBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "",
+			"description": "Border colour of the circle behind the icon on hover and keyboard focus. Empty = it keeps its resting colour."
+		},
+		"iconSlideMoves": {
+			"type": "string",
+			"enum": [
+				"glyph",
+				"circle"
+			],
+			"default": "glyph",
+			"description": "What a hover slide on a circled icon moves: the icon inside a still circle (glyph), or the whole circle (circle)."
 		},
 		"iconTitle": {
 			"type": "string",

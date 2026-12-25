@@ -372,6 +372,14 @@ function isRound( e ) {
 	} );
 }
 
+// Whether a template element draws a circle of its own: round, as wide as it is tall, with a border or a ground.
+export function paintsCircle( e ) {
+	const shown = ( v ) => ! /^(?:|transparent|initial|none|rgba\([^)]*,\s*0\))$/.test( String( v ?? '' ).trim() );
+	const border = shown( staticStyle( e, 'border-top-style' ) ) && shown( staticStyle( e, 'border-top-color' ) ) && parseFloat( staticStyle( e, 'border-top-width' ) ) > 0;
+	const width = staticStyle( e, 'width' );
+	return Boolean( width ) && width === staticStyle( e, 'height' ) && isRound( e ) && ( border || shown( staticStyle( e, 'background-color' ) ) );
+}
+
 const holesOf = ( e, where ) => ( e?.holes || [] ).filter( ( h ) => where.test( String( h.where ?? '' ) ) );
 
 // The status element of a live status display: a round element with no words of its own whose paint (its background or

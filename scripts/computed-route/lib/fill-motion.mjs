@@ -25,7 +25,7 @@ import { parseTemplateKey, templateKey, templateKeyOf } from './fact-key.mjs';
 import { hoverDriver, statedDrivers, treeChain, withHoverSource } from './hover-driver.mjs';
 import { staggerPlans, applyStagger } from './fill-motion-stagger.mjs';
 import { itemsPartOf } from './apply-motion-items.mjs';
-import { positionsByTemplate } from './motion-behaviour-settings.mjs';
+import { positionsByTemplate, paintsCircle } from './motion-behaviour-settings.mjs';
 import { normaliseReveals } from './motion-reveal.mjs';
 import { exactHome } from './fill-part-pairing.mjs';
 import { effectCssItems } from './effect-css-equivalent.mjs';
@@ -611,6 +611,13 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 			if ( Object.keys( m.element ).length ) {
 				doc.elements[ target ] = { ...( doc.elements[ target ] || {} ), ...m.element };
 				pending.push( target );
+			}
+			// A part the draft moves on hover that is itself a painted circle moves whole: the block's `<part>SlideMoves` setting says so.
+			const slides = `${ target }SlideMoves`;
+			const moved = Object.keys( m.element.hover?.state?.values ?? {} ).some( ( k ) => /^(?:translate|scale|rotate)/.test( k ) );
+			if ( moved && hasAttr?.( n.name, slides ) && keys.some( ( k ) => paintsCircle( facts?.elements?.[ k ]?.template ) ) ) {
+				const { before, after } = setAttr( flat[ n.index ], { attr: slides, value: 'circle' } );
+				out.writes.push( { node: ref, block: n.name, slot: t.slot, prop: slides, attr: slides, before, after, widths: [], how: 'motion' } );
 			}
 			used.push( ...applyStagger( { plans: lists, doc, own: m.element, where, out, pending, emArgs: { mdb, ctx, offers: stateOffers } } ) );
 			const fx = elementEffects( own, { mdb, loops: loops[ t.id ] || null, runtimeLoops, cls } );

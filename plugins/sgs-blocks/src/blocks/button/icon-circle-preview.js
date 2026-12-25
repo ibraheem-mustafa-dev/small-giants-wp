@@ -33,11 +33,21 @@ export function iconCircleDiameter( shapeSize, tier ) {
  * @return {Object} Style properties, or an empty object when neither a fill nor a diameter is set.
  */
 export function iconCirclePreviewStyle( attributes, palette, tier ) {
-	const { iconBackground, iconBackgroundHover, iconShapeSize } = attributes;
+	const {
+		iconBackground,
+		iconBackgroundHover,
+		iconShapeSize,
+		iconShapeBorderWidth,
+		iconShapeBorderColour,
+	} = attributes;
+	const sides = [ 'top', 'right', 'bottom', 'left' ].map(
+		( side ) => iconShapeBorderWidth?.[ side ] || '0'
+	);
+	const hasBorder = sides.some( ( width ) => '0' !== width );
 	const hasSize = Object.values( iconShapeSize || {} ).some(
 		( v ) => parseInt( v, 10 ) > 0
 	);
-	if ( ! iconBackground && ! iconBackgroundHover && ! hasSize ) {
+	if ( ! iconBackground && ! iconBackgroundHover && ! hasSize && ! hasBorder ) {
 		return {};
 	}
 	const diameter = iconCircleDiameter( iconShapeSize, tier );
@@ -54,6 +64,16 @@ export function iconCirclePreviewStyle( attributes, palette, tier ) {
 		: '';
 	if ( fill ) {
 		style.backgroundColor = fill;
+	}
+	if ( hasBorder ) {
+		style.borderStyle = 'solid';
+		style.borderWidth = sides.join( ' ' );
+		if ( 'string' === typeof iconShapeBorderColour && iconShapeBorderColour ) {
+			style.borderColor = resolveColourToken(
+				iconShapeBorderColour,
+				palette
+			);
+		}
 	}
 	return style;
 }

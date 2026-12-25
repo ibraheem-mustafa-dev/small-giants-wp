@@ -59,6 +59,7 @@ import {
 	AddToBasketControls,
 } from './ButtonExtraControls';
 import { iconCirclePreviewStyle } from './icon-circle-preview';
+import { IconShapeBorderItems } from './IconShapeBorderItems';
 import { siteInfoLabelText } from './site-info-label';
 import {
 	LINK_SOURCE_OPTIONS,
@@ -870,6 +871,10 @@ export default function Edit( {
 										iconGap: {},
 										iconGapHover: {},
 										iconShapeSize: {},
+										iconShapeBorderWidth: {},
+										iconShapeBorderColour: '',
+										iconShapeBorderColourHover: '',
+										iconSlideMoves: 'glyph',
 									} )
 								}
 							>
@@ -928,6 +933,10 @@ export default function Edit( {
 									</ResponsiveOverride>
 								</ToolsPanelItem>
 								<IconShapeSizeItem
+									attributes={ attributes }
+									setAttributes={ setAttributes }
+								/>
+								<IconShapeBorderItems
 									attributes={ attributes }
 									setAttributes={ setAttributes }
 								/>
