@@ -387,7 +387,7 @@ $wrapper_classes = implode( ' ', array_filter( [
 	'sgs-gallery',
 	'sgs-gallery--' . $layout,
 	$enable_lightbox ? 'sgs-gallery--lightbox-enabled' : '',
-	sgs_gallery_tile_mode( $attributes ) ? 'sgs-gallery--tile' : '',
+	sgs_gallery_tile_class( $attributes ),
 	// A real aspect ratio (not empty or auto): style.css fills each tile with its picture.
 	array() !== $sgs_gal_ratio_tiers ? 'sgs-gallery--fixed-aspect' : '',
 	$hover_shadow   ? 'sgs-has-hover'                 : '',

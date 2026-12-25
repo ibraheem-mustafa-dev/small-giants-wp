@@ -397,6 +397,59 @@
 	min-height: 0;
 }
 
+/* A tile height set from the tablet or phone width down lays the tile out the same way from that width. */
+@media ( max-width: 1023.98px ) {
+	.sgs-gallery--tile-tablet .sgs-gallery__item {
+		display:      grid;
+		aspect-ratio: auto;
+	}
+
+	.sgs-gallery--tile-tablet :is( .sgs-gallery__item-btn, .sgs-gallery__item-link ) {
+		position: relative;
+	}
+
+	.sgs-gallery--tile-tablet .sgs-gallery__img-wrap {
+		position: absolute;
+		inset:    0;
+		width:    auto;
+	}
+
+	.sgs-gallery--tile-tablet .sgs-gallery__img-wrap :is( .sgs-media-el, .sgs-media-group ) {
+		width:  100%;
+		height: 100%;
+	}
+
+	.sgs-gallery--tile-tablet .sgs-gallery__img-wrap .sgs-media-empty {
+		min-height: 0;
+	}
+}
+
+@media ( max-width: 767.98px ) {
+	.sgs-gallery--tile-mobile .sgs-gallery__item {
+		display:      grid;
+		aspect-ratio: auto;
+	}
+
+	.sgs-gallery--tile-mobile :is( .sgs-gallery__item-btn, .sgs-gallery__item-link ) {
+		position: relative;
+	}
+
+	.sgs-gallery--tile-mobile .sgs-gallery__img-wrap {
+		position: absolute;
+		inset:    0;
+		width:    auto;
+	}
+
+	.sgs-gallery--tile-mobile .sgs-gallery__img-wrap :is( .sgs-media-el, .sgs-media-group ) {
+		width:  100%;
+		height: 100%;
+	}
+
+	.sgs-gallery--tile-mobile .sgs-gallery__img-wrap .sgs-media-empty {
+		min-height: 0;
+	}
+}
+
 /* ==========================================================================
    Caption
    ========================================================================== */

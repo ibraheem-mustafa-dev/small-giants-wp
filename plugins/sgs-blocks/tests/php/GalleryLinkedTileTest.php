@@ -223,6 +223,40 @@ final class GalleryLinkedTileTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/max-width:767.98px\)\{[^{]*\{min-height:30px;--sgs-gallery-tap-min:0px;\}/', $out['css'] );
 	}
 
+	/**
+	 * Tile heights per device and the class each gives.
+	 *
+	 * @return array<string,array{0:array<string,string>,1:string}>
+	 */
+	public static function tile_height_tiers(): array {
+		return array(
+			'desktop height holds at every width' => array( array( 'desktop' => '64px' ), 'sgs-gallery--tile' ),
+			'desktop and mobile heights'          => array(
+				array(
+					'desktop' => '64px',
+					'mobile'  => '56px',
+				),
+				'sgs-gallery--tile',
+			),
+			'tablet height starts at tablet'      => array( array( 'tablet' => '64px' ), 'sgs-gallery--tile-tablet' ),
+			'mobile height stays on phones'       => array( array( 'mobile' => '147px' ), 'sgs-gallery--tile-mobile' ),
+		);
+	}
+
+	/**
+	 * One tile class, for the largest device with a height.
+	 *
+	 * @dataProvider tile_height_tiers
+	 *
+	 * @param array<string,string> $heights Tile height per device.
+	 * @param string               $expected The one tile class the root carries.
+	 */
+	public function test_tile_mode_starts_at_the_largest_device_with_a_height( array $heights, string $expected ): void {
+		$out = $this->render_block( 'sgs/gallery', $this->attrs( array(), array( 'tileMinHeight' => $heights ) ) );
+		preg_match_all( '/(?<![\w-])sgs-gallery--tile(?:-tablet|-mobile)?(?![\w-])/', $out['html'], $found );
+		$this->assertSame( array( $expected ), $found[0] );
+	}
+
 	public function test_the_tile_border_colour_has_a_hover_state(): void {
 		$base  = array(
 			'tileBorderWidth'  => array(

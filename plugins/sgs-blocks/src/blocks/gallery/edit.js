@@ -311,7 +311,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 	const blockProps = useBlockProps( {
 		className: `sgs-gallery sgs-gallery--${ layoutTiers.desktop }${
-			isTileMode( attributes ) ? ' sgs-gallery--tile' : ''
+			isTileMode( attributes, previewTier ) ? ' sgs-gallery--tile' : ''
 		} ${ scrollbarScope }`,
 		style: inlineStyles,
 	} );

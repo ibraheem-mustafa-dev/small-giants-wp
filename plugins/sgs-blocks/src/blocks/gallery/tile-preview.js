@@ -19,18 +19,20 @@ import {
 const TIERS = [ 'desktop', 'tablet', 'mobile' ];
 
 /**
- * Whether the tile takes its own height (tile height set on any device), as render-tile.php::sgs_gallery_tile_mode.
+ * Whether the tile takes its own height on the previewed device: a tile height is set on it or a larger one, as
+ * render-tile.php::sgs_gallery_tile_class.
  *
  * @param {Object} attributes Block attributes.
+ * @param {string} tier       Previewed device tier.
  * @return {boolean} True when tile mode is on.
  */
-export function isTileMode( attributes ) {
+export function isTileMode( attributes, tier ) {
 	const tiers = attributes.tileMinHeight;
 	if ( ! tiers || 'object' !== typeof tiers ) {
 		return false;
 	}
-	return TIERS.some(
-		( tier ) => '' !== String( tiers[ tier ] ?? '' ).trim()
+	return TIERS.slice( 0, TIERS.indexOf( tier ) + 1 ).some(
+		( name ) => '' !== String( tiers[ name ] ?? '' ).trim()
 	);
 }
 

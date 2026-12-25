@@ -23,9 +23,18 @@ describe( 'gallery tile preview', () => {
 	} );
 
 	it( 'turns tile mode on only for a tile height', () => {
-		expect( isTileMode( { tileMinHeight: { desktop: '64px' } } ) ).toBe( true );
-		expect( isTileMode( { tileMinHeight: { mobile: '48px' } } ) ).toBe( true );
-		expect( isTileMode( { tilePadding: { desktop: { top: '8px' } } } ) ).toBe( false );
+		expect( isTileMode( { tileMinHeight: { desktop: '64px' } }, 'mobile' ) ).toBe( true );
+		expect( isTileMode( { tilePadding: { desktop: { top: '8px' } } }, 'desktop' ) ).toBe( false );
+	} );
+
+	it( 'starts tile mode at the largest device with a height', () => {
+		const phoneOnly = { tileMinHeight: { mobile: '48px' } };
+		expect( isTileMode( phoneOnly, 'desktop' ) ).toBe( false );
+		expect( isTileMode( phoneOnly, 'tablet' ) ).toBe( false );
+		expect( isTileMode( phoneOnly, 'mobile' ) ).toBe( true );
+		const fromTablet = { tileMinHeight: { tablet: '64px' } };
+		expect( isTileMode( fromTablet, 'desktop' ) ).toBe( false );
+		expect( isTileMode( fromTablet, 'mobile' ) ).toBe( true );
 	} );
 
 	it( 'paints fill, height and padding for the previewed tier', () => {

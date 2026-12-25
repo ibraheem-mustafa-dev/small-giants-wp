@@ -47,24 +47,30 @@ if ( ! function_exists( 'sgs_gallery_item_link' ) ) {
 	}
 }
 
-if ( ! function_exists( 'sgs_gallery_tile_mode' ) ) {
+if ( ! function_exists( 'sgs_gallery_tile_class' ) ) {
 	/**
-	 * Whether the tile takes its own height (tileMinHeight set on any device) instead of the aspect ratio.
+	 * The tile-mode class: the item takes its own height, not the aspect ratio, from the largest device with a tile
+	 * height downward. Devices above it keep the aspect ratio.
 	 *
 	 * @param array $attributes Block attributes.
-	 * @return bool
+	 * @return string The root class, or '' when no device has a tile height.
 	 */
-	function sgs_gallery_tile_mode( array $attributes ): bool {
+	function sgs_gallery_tile_class( array $attributes ): string {
 		$tiers = $attributes['tileMinHeight'] ?? null;
 		if ( ! is_array( $tiers ) ) {
-			return false;
+			return '';
 		}
-		foreach ( array( 'desktop', 'tablet', 'mobile' ) as $tier ) {
+		$classes = array(
+			'desktop' => 'sgs-gallery--tile',
+			'tablet'  => 'sgs-gallery--tile-tablet',
+			'mobile'  => 'sgs-gallery--tile-mobile',
+		);
+		foreach ( $classes as $tier => $tile_class ) {
 			if ( is_scalar( $tiers[ $tier ] ?? null ) && '' !== trim( (string) $tiers[ $tier ] ) ) {
-				return true;
+				return $tile_class;
 			}
 		}
-		return false;
+		return '';
 	}
 }
 
