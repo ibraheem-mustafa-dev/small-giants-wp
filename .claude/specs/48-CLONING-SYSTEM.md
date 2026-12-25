@@ -1,13 +1,14 @@
 ---
 doc_type: spec
 spec_id: 48
-spec_version: 0.6.55
+spec_version: 0.6.56
 title: "Cloning system: Claude Design handoff to a working SGS site"
 project: small-giants-wp
 created: 2026-10-11
 last_verified: 2026-12-24
 status: active
 status_history:
+  - 2026-12-25: v0.6.56, layout no setting holds is listed (FR-48-135), controls under 44px are listed after a clone (FR-48-136)
   - 2026-12-24: v0.6.54, cut to the rules in force and the work not built; the history is in git
 supersedes: Spec 47, computed route draft to tree (spec_version 0.18.0)
 references:
@@ -431,6 +432,31 @@ A deliberate difference from the draft, approved by Bean on 24 December 2026, fo
 **Done when:** a cloned button whose draft label is cut shows its words whole at 320, 328, 336, 345, 360, 375 and 1440 at 14 to 16px, and the walk, the ledger and the sweep report no size difference for it.
 
 Status: built (`lib/fill-text-shrink.mjs`, `scripts/parity/lib/text-shrink.mjs`; tests `tests/fill-button-shrink.test.mjs`, `scripts/parity/tests/text-shrink.test.mjs`).
+
+### FR-48-135 -- Layout the draft states and no setting holds is listed
+
+A clone never drops a layout value in silence: a wrap, a gap or an alignment inside a surface's parts that no setting of the block holds is a line of the run's result, with the draft element, the value and the width.
+
+- **Read** (`lib/part-look-layout-gaps.mjs::layoutInPage`, beside the parts' own read): `align-items`, `align-self`, `justify-content`, `gap` and `flex-wrap` of each located part, and of each element between two located ones, which no locator names.
+- **Not a gap:** a value held by a setting of any part read from the same element, a value that lays out nothing there (the CSS initial, a gap round one child, a wrap that never happens), and an element another block of the tree was read from.
+- **Reported, never written:** Fill's report (`layoutGaps`), `part-look.mjs`'s result, and one line at the end of `site-run.mjs` (`::layoutGapsLine`).
+
+**Done when:** removing the setting that holds the basket's quantity row wrap makes the next clone's result name that row and the value.
+
+Status: built (`lib/part-look-layout-gaps.mjs`; `tests/part-look-layout-gaps.test.mjs`); not yet run on a whole clone.
+
+### FR-48-136 -- Controls under 44px are listed after a clone
+
+A draft's control size is copied even under 44px (Bean, 15 December 2026), and the run lists what came out small so a person can choose to enlarge it.
+
+- **List** (`lib/small-targets.mjs::listSmallTargets`, called by `site-run.mjs` once the pages are built): each built page at 375 and 1440, at rest, every link, button and field whose tap area is under 44px either way, with its page, words, size and tap area, in `small-controls.json` of the run's folder, and a count in the run's result.
+- The tap area is probed with `elementFromPoint`, so a control enlarged by an overlay or its label is not listed. Links inside a sentence, hidden and covered controls are left out.
+- It changes nothing and never fails a run.
+- **A saved size is the size drawn:** `plugins/sgs-blocks/scripts/check-tap-floors.py` refuses a stylesheet whose minimum is larger than a size a setting of the same element can save (accepted ones, with reasons, in `scripts/data/tap-floors.json` `beaten`).
+
+**Done when:** a full clone's folder holds the list and its result prints the count.
+
+Status: built (`lib/small-targets.mjs`; `tests/small-targets.test.mjs`); not yet run on a whole clone.
 
 ### FR-48-6 -- Skeleton rules
 
@@ -2626,7 +2652,7 @@ The drawer is `sgs/cart`'s panel, configured through its settings; the draft's d
 
 **Empty state and related cards.** The empty state takes the draft's add button and picture (`emptyProductId`, the product the button names; `emptyButtonLabel` with `{price}`, only with a product; `emptyImageSource`, the media-map attachment; `emptyImageWidth` per device), written by part look (`lib/part-look-modes.mjs`, `lib/site-build-cart-content.mjs`). Related cards are the part-look surface `product-related`, read with the shop cards' locators and loop cards only (`data/part-locators.json`). A shop part with settings and no draft locator is on the shrinking list `data/part-locator-gaps.json` (`tests/part-locator-gaps.test.mjs`; a part gaining a locator leaves it). Drawer parts carry `locators` and Fill measures them (FR-48-60; `itemThumbBg` for the thumbnail).
 
-**The gift note in the panel** (`scripts/computed-route/lib/skeleton-panel-gift.mjs::panelGiftPass`, run by `scripts/computed-route/skeleton.mjs`). Where the draft's drawer or flyout draws exactly one tick box that shows a note box, beside the order's lines and above a way to the checkout, every panel basket of the tree takes one `sgs/gift-order` as an inner block, with the draft's words, and `panelExtrasPlacement` from where the draft draws it. Two such ticks place nothing and are noted; a tick with no note box stays the cart's own gift box (`panelGiftShow`).
+**The gift note in the panel** (`scripts/computed-route/lib/skeleton-panel-gift.mjs::panelGiftPass`, run by `scripts/computed-route/skeleton.mjs`). Where the draft's drawer or flyout draws exactly one tick box that shows a note box, beside the order's lines and above a way to the checkout, every panel basket of the tree takes one `sgs/gift-order` as an inner block, with the draft's words, and `panelExtrasPlacement` from where the draft draws it. Two such ticks place nothing and are noted; a tick with no note box stays the cart's own gift box (`panelGiftShow`). A note placed after the lines takes the panel's extras area flush at its top (`panelExtrasPadding`), and the space the draft leaves above the box is the note block's own top margin (`data/part-look-modes.json` `carries`).
 - Its look is part-look's surface `header-gift` (locator group `drawer-gift`: the `gift` group's parts read inside the panel, `scripts/computed-route/lib/part-locator-groups.mjs::expandGroups`, `partsOf` and `within`), read in the draft's open drawer, ticked and unticked. The cart's own `panelGift*` and `gift*` settings are then left alone (`scripts/computed-route/data/part-look-modes.json` `innerReplaces`).
 - A part of a block whose child blocks have no draft element reads the words it holds, as with no child (`scripts/computed-route/lib/fill-read.mjs::hasDrawnBlock`), so the basket button's own word is read the same with the gift note inside.
 
@@ -2917,7 +2943,7 @@ The route (`scripts/computed-route`, `scripts/parity`) was rewound to its 2026-1
 Any draft control that opens a modal, starts a flow or fills a form opens it on the clone, wired to the saved modal (Spec 02 `sgs/modal`), flow (Spec 43 FR-43-25) or `sgs_form` post it targets (Bean, 2026-10-28). The draft's backdrop, panel and close control become the modal frame's own settings (scrim, dialog, close); only the dialog's inner content is the post.
 - The page map's opener generalises from `opensFlow` (`lib/intake-pagemap-flow-openers.mjs`) to `opens: [{ kind, slug }]` for a modal, flow or form target. A skeleton rule beside `lib/skeleton-rules.mjs::blockPartOpener` turns a control whose handler writes the target's open state into an `sgs/button` linking `#<anchor>` (a form prefill adds `?param` and the fields' `valueFromParam`), and places the `sgs/modal` frame once on the page or template holding the trigger.
 - A control opens a target only by writing on the component the target's open states run on: a surfaces.json `dcLogic('<name>').setState(…)` call runs on component `<name>`, and a call naming none (a plain `<ident>.setState`, a `how_to_reach_structured` setState) on the record's own `dc`; a handler writes on its own component, except through `dcLogic('<name>').setState(…)`. So another draft's button writing the same state key opens nothing (`lib/intake-pagemap-flow-openers.mjs::openingComponents` and `::opensTarget`, used by `opensFlow`, `opens` and `lib/skeleton-openers.mjs::openedBy`).
-- The frame's dialog padding is the panel's own declared padding (the inner wrapper's `dialogPadding`, per device from the declared styles, desktop only), and 0 on every side where the panel declares none because its header and body carry their own (`lib/skeleton-frame-look.mjs`, R115, EC-146); a full-screen frame, a padding the draft's code fills and a calc or variable padding are not written. The panel's `max-height` is the frame's `dialogMaxHeight`: a length as it stands, a percentage as that share of the screen less the padding the fixed, full-screen overlay keeps above and below at each width (none where either cannot be read; a full-screen frame takes none). Where the close control is in flow, the row it leaves takes its drawn height at each width as that block's own `minHeight`.
+- The frame's dialog padding is the panel's own declared padding (the inner wrapper's `dialogPadding`, per device from the declared styles, desktop only), and 0 on every side where the panel declares none because its header and body carry their own (`lib/skeleton-frame-look.mjs`, R115, EC-146); a full-screen frame, a padding the draft's code fills and a calc or variable padding are not written. The panel's `max-height` is the frame's `dialogMaxHeight`: a length as it stands, a percentage as that share of the screen less the padding the fixed, full-screen overlay keeps above and below at each width (none where either cannot be read; a full-screen frame takes none). Where the close control is in flow, the row it leaves takes its drawn height at each width as that block's own `minHeight`. A close control the draft pins to the panel's corner off the modal's own place takes the difference as `closeOffset` per device, read from the saved inventory (`::closeNudge`; the modal's own corner is `data/skeleton-decisions.json` `surfaceOpener.frame.look.corner`), and nothing where it is more than the setting's 40px.
 - Site-check: `missingFlowRows` also covers `sgs_modal` rows, and a walk whose live element is absent fails (never "ok", `site-run.mjs`).
 - A flow's product link (`_sgs_choice_flow`, FR-43-25, `lib/site-build-flow-links.mjs`) is made only where the draft's buy box button itself opens the flow, and only on products carrying the attributes the flow's priced steps resolve; never on another product type (`sgs_gift_card`) or an option-less product, and an inline flow (FR-43-24 compact layout) gets none.
 - Where a link replaces Add to Cart with the opener, the clone shows one button and the flow's bag and skip paths find no plain add-to-bag. The answer is the reference build: the draft's opener as its own `sgs/button` linking `#lens-configurator` that opens an `sgs/modal` holding the `sgs/choice-flow`, with the buy box's own add-to-cart kept as a submit button labelled from the draft (eye-care-test is the answer key). Spec 43 FR-43-7 then describes modal journeys only for drafts that open one.

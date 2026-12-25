@@ -19,7 +19,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 2907 | repo-wide tooling (naming lint, site utilities) |
+| `scripts/` | 2911 | repo-wide tooling (naming lint, site utilities) |
 | `plugins/sgs-blocks/scripts/` | 1087 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
@@ -1064,7 +1064,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1218 scripts
+#### `scripts/` — 1220 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1736,6 +1736,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/part-holder.mjs` | manifest+script-call | Whether the draft draws a part's text apart from the box the part sits in (a total in the page's ink inside a grey card). lib/fill-part-css.mjs… |
 | `computed-route/lib/part-hover-motion.mjs` | manifest+script-call | The hover move of a part a block draws inside itself (a buy box's Add to bag button), written as the part's sgsMotion hover. |
 | `computed-route/lib/part-layout.mjs` | manifest+script-call | The arrangement of the parts a block prints itself (an order row, the order page, a step), read from where the draft draws them. Pure: boxes in, an… |
+| `computed-route/lib/part-locator-groups.mjs` | manifest+script-call | A locator group that reads another group's parts inside a box of a third (data/part-locators.json): `partsOf` names the group whose anchors, parts… |
 | `computed-route/lib/part-look-account-pages.mjs` | manifest+script-call | The account's signed-in words, switches and places that no single part's look decides, from the draft's signed-in read |
 | `computed-route/lib/part-look-account-views.mjs` | manifest+script-call | The account menu's settings from the draft's signed-in read (shop investigation F-39, account-6): which WooCommerce view each of the draft's menu… |
 | `computed-route/lib/part-look-address.mjs` | manifest+script-call | The address of the finished page each part-look surface is read at (Spec 48 FR-48-87). Pure; part-look.mjs passes the site's facts in. |
@@ -1947,6 +1948,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/skeleton-openers.mjs` | manifest+script-call | Openers and their frames in the skeleton (Spec 48 FR-48-95; skeleton-decisions.json `rules.surfaceOpener`). A draft control whose click handler makes… |
 | `computed-route/lib/skeleton-overlay-layer.mjs` | manifest+script-call | A bare layer that covers its host block's whole box is the host's own overlay (Spec 48 section 3.4, paint conservation; Bean, 2026-11-21: a draft… |
 | `computed-route/lib/skeleton-paint-conservation.mjs` | manifest+script-call | Paint conservation of a skeleton proposal (Spec 48 section 3.4): every draft element that paints something must be read by a block. An element is… |
+| `computed-route/lib/skeleton-panel-gift.mjs` | manifest+script-call | The gift switch inside the basket panel (Spec 27 FR-30-17): where the draft's drawer or flyout draws a tick box that shows a note box, each basket… |
 | `computed-route/lib/skeleton-panel-rules.mjs` | manifest+script-call | Skeleton standing rules read through the fact record (Spec 48 FR-48-6, FR-48-7; lib/skeleton-record.mjs): the children of a header's disclosure panel… |
 | `computed-route/lib/skeleton-part-census.mjs` | manifest+script-call | The count of a block's parts the proposal paired and did not (Spec 48 section 3.4, FR-48-6). A part with settings of its own that no draft element is… |
 | `computed-route/lib/skeleton-part-content.mjs` | manifest+script-call | Part pairing by content (Spec 48 section 3.4, FR-48-6): a part that shows one piece of a block's content is the draft element that prints that piece.… |
