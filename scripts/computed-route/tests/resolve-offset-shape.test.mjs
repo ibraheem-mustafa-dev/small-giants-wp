@@ -32,7 +32,7 @@ test( 'MUST FAIL: a pure translation as the browser reports it is the {x,y} pair
 const SEEDED = !! db.prepare( "SELECT 1 FROM block_attributes WHERE block_slug = 'sgs/form-field-tiles' AND attr_name = 'tileSelectedOffset' AND css_property IS NOT NULL" ).get();
 test( 'MUST FAIL: the setting is written the pair, through the resolver', { skip: SEEDED ? false : 'the framework DB has no placement row for tileSelectedOffset yet (run /sgs-update after the R195 record merge)' }, () => {
 	const r = run( 'matrix(1, 0, 0, 1, 2, 2)' );
-	assert.deepEqual( r.writes, [ { attr: 'tileSelectedOffset', value: { mobile: { x: '2px', y: '2px' }, tablet: { x: '2px', y: '2px' }, desktop: { x: '2px', y: '2px' } }, merge: 'deep' } ], JSON.stringify( r ) );
+	assert.deepEqual( r.writes, [ { attr: 'tileSelectedOffset', value: { x: '2px', y: '2px' }, merge: 'replace' } ], JSON.stringify( r ) );
 	// A chosen tile that also grows is no shift, so the setting that prints `translate` does not hold it.
 	assert.equal( run( 'matrix(1.05, 0, 0, 1.05, 2, 2)' ).writes, undefined );
 } );
