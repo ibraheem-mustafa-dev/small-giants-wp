@@ -160,5 +160,11 @@
 		"find": "&& ! reads.widths[ w ][ t.id ].missing",
 		"replace": "",
 		"why": "a node counts as drawn where the draft hides it"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "&& ! answers( k ) && ! restAnswers( k ) );",
+		"replace": "&& ! answers( k ) );",
+		"why": "a hover value that repeats the rest value stops the whole fill as lost"
 	}
 ]

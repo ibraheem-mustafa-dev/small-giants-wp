@@ -284,8 +284,18 @@ export const KEPT_REASONS = [ 'main-reader', 'equal', 'other-instance', 'rule', 
 // calibration. Such a value was read twice and kept by neither reader.
 export function unansweredByFill( { kept, ...of } ) {
 	const answers = answersOf( of );
-	return kept.filter( ( k ) => 'main-reader' === k.reason && ! answers( k ) );
+	// A hover read that repeats the part's rest read needs no writer: the rest look holds through the pointer, so Fill's own pairing
+	// records nothing for it. It is answered where the rest read is.
+	const restAnswers = ( k ) => kept.some( ( r ) => r.node === k.node && r.block === k.block && r.part === k.part && `${ r.property } (hover)` === k.property && sameLook( r.value, k.value ) && answers( r ) );
+	return kept.filter( ( k ) => 'main-reader' === k.reason && ! answers( k ) && ! restAnswers( k ) );
 }
+
+// Whether two recorded values (JSON text) say the same look however each is spread over sides and tiers.
+const sameLook = ( a, b ) => {
+	const [ x, y ] = [ a, b ].map( ( v ) => new Set( leaves( JSON.parse( v ?? 'null' ) ) ) );
+	return x.size === y.size && [ ...x ].every( ( v ) => y.has( v ) );
+};
+const leaves = ( v ) => ( null !== v && 'object' === typeof v ? Object.values( v ).flatMap( leaves ) : [ v ] );
 
 // Whether Fill's own pairing left a write or a row of a setting on a node, or wrote its value to a part the read was passed on to: `answers( { node, block, setting, of } )`. `of` is the setting a
 // companion belongs to, else its own. writes, rows, calOf: as unansweredByFill takes them.

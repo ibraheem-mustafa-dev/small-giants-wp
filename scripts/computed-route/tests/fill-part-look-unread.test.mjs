@@ -95,6 +95,16 @@ test( 'MUST FAIL: a value equal on its element and written to the part that pain
 	assert.equal( un( { slot: '.frame' } ), 1, 'a write on the read element by another setting was not passed on' );
 } );
 
+test( 'MUST FAIL: a hover read that repeats the rest read of its part is answered where the rest read is', () => {
+	const rest = { node: 'n1', block: 'sgs/buybox', part: 'frame', property: 'border-color', setting: 'mainBorderColour', of: 'mainBorderColour', value: '{"desktop":{"top":"ink","left":"ink"}}', reason: 'main-reader' };
+	const hover = { ...rest, property: 'border-color (hover)', setting: 'mainBorderColourHover', of: 'mainBorderColourHover', value: '"ink"' };
+	const un = ( over, writes = [ { node: 'n1', attr: 'mainBorderColour' } ] ) => unansweredByFill( { kept: [ rest, { ...hover, ...over } ], writes, rows: [], calOf: () => CAL } ).map( ( k ) => k.setting );
+	assert.deepEqual( un( {} ), [] );
+	assert.deepEqual( un( { value: '"accent"' } ), [ 'mainBorderColourHover' ], 'a hover look of its own is still lost' );
+	assert.deepEqual( un( { part: 'button' } ), [ 'mainBorderColourHover' ], 'another part\'s rest read' );
+	assert.deepEqual( un( {}, [] ), [ 'mainBorderColour', 'mainBorderColourHover' ], 'the rest read itself is lost' );
+} );
+
 // Mama's header: a desktop basket (node 0) and a phone and tablet one (node 1); only the second draws its count badge pinned to a corner.
 const BADGE = { settings: { badgeTop: { slot: '.badge', property: 'top' }, badgeSize: { slot: '.badge', property: 'width' } } };
 const twoBaskets = ( { writes, drawn = [ [ 1440 ], [ 375, 768 ] ], fillWrites = [] } ) => {
