@@ -302,7 +302,11 @@ final class BuyboxConfiguratorRenderTest extends TestCase {
 			)
 		);
 		$this->assertStringContainsString( '@media(min-width:768px){', $tiers );
-		$this->assertMatchesRegularExpression( '/\{gap:64px;\}@media ?\(max-width:1023.98px\)\{[^}]*\{gap:36px;\}\}\}/', $tiers );
+		$this->assertMatchesRegularExpression( '/\{gap:64px;\}\}@media ?\(max-width:1023.98px\)\{[^}]*\{gap:36px;\}\}/', $tiers, 'the tablet gap is printed outside the side-by-side query' );
+
+		$phone = self::html( array( 'galleryColumnGap' => array( 'mobile' => '24px' ) ) );
+		$this->assertMatchesRegularExpression( '/(?<!\{)@media ?\(max-width:767.98px\)\{[^}]*\{gap:24px;\}\}/', $phone );
+		$this->assertStringNotContainsString( '@media(min-width:768px){.sgs-bb', $phone, 'a phone gap alone prints no side-by-side rule' );
 		$this->assertStringContainsString( '.product-card__thumbs:not([hidden]){gap:10px;}', $tiers );
 		$this->assertStringContainsString( '--sgs-buybox-thumb-size:88px;', $tiers );
 		$this->assertStringContainsString( '--sgs-buybox-thumb-size:76px;', $tiers );

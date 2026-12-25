@@ -33,6 +33,7 @@ import SlotPicture from '../../components/media/SlotPicture.js';
 import ItemSlotPicture from '../../components/media/ItemSlotPicture.js';
 import { hasFile } from '../../components/media/mediaSlotWrites.js';
 import { QUERY_DESKTOP, QUERY_TABLET_UP } from '../../utils/breakpoints';
+import { asTierObject } from '../../utils/responsive';
 import { composeShadow } from '../../utils/shadow-layers';
 import { borderRadiusDecls, borderWidthDecls } from './border-mock';
 import { pillBorderVars } from '../option-picker/pill-border-preview';
@@ -346,8 +347,19 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 			`grid-template-columns:minmax(0,${ ratio }fr) minmax(0,1fr)`
 		);
 	}
+	// A phone or tablet gap also spaces the stacked columns, so it is not held
+	// inside the side-by-side query.
+	const gapValues = asTierObject( attributes.galleryColumnGap );
+	const ownTierGap =
+		( 'tablet' === tier && !! gapValues.tablet ) ||
+		( 'mobile' === tier && !! ( gapValues.mobile || gapValues.tablet ) );
+	let stackedGap = '';
 	if ( gap && ! /[;{}<>]/.test( gap ) ) {
-		decls.push( `gap:${ gapVar( gap ) }` );
+		if ( ownTierGap ) {
+			stackedGap = `${ root }{gap:${ gapVar( gap ) };}`;
+		} else {
+			decls.push( `gap:${ gapVar( gap ) }` );
+		}
 	}
 	if ( decls.length ) {
 		const query =
@@ -356,6 +368,7 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 				: QUERY_TABLET_UP;
 		css += `@media ${ query }{${ root }{${ decls.join( ';' ) };}}`;
 	}
+	css += stackedGap;
 	[
 		[ 'in-stock', attributes.stockInStockColour ],
 		[ 'low-stock', attributes.stockLowStockColour ],

@@ -1127,31 +1127,35 @@ if ( 'above' === $buybox_stock_position && ! empty( $attributes['stockLineHairli
 // range at equal specificity — same breakpoint logic $buybox_wrapper_classes
 // already reads stackBelow for, above.
 $sgs_bb_gallery_ratio = (float) ( $attributes['galleryColumnRatio'] ?? 0 );
-// A saved string is the one desktop-wide value; a {desktop,tablet,mobile} object is emitted per device through the
-// shared responsive emitter, inside the same side-by-side media query.
+// A saved string is the one desktop-wide value. A {desktop,tablet,mobile} object's desktop value is the gap between the two
+// columns, so it stays inside the side-by-side query; its tablet and mobile values are printed after that query, so they also
+// space the stacked columns.
 $sgs_bb_gallery_gap_raw   = $attributes['galleryColumnGap'] ?? '';
-$sgs_bb_gallery_gap_tiers = is_array( $sgs_bb_gallery_gap_raw ) ? sgs_emit_responsive_css(
-	$root_sel,
-	array(
-		array(
-			'value'        => $sgs_bb_gallery_gap_raw,
-			'css'          => 'gap',
-			'unit_default' => 'px',
-		),
-	)
-) : '';
-$sgs_bb_gallery_gap       = is_array( $sgs_bb_gallery_gap_raw ) ? '' : sgs_css_length_value( (string) $sgs_bb_gallery_gap_raw );
-if ( $sgs_bb_gallery_ratio > 0 || '' !== $sgs_bb_gallery_gap || '' !== $sgs_bb_gallery_gap_tiers ) {
+$sgs_bb_gallery_gap_tiers = '';
+if ( is_array( $sgs_bb_gallery_gap_raw ) ) {
+	$sgs_bb_gallery_gap_spec  = array(
+		'css'          => 'gap',
+		'unit_default' => 'px',
+	);
+	$sgs_bb_gallery_gap_tiers = sgs_emit_responsive_css(
+		$root_sel,
+		array( array( 'value' => array_diff_key( $sgs_bb_gallery_gap_raw, array( 'desktop' => '' ) ) ) + $sgs_bb_gallery_gap_spec )
+	);
+	$sgs_bb_gallery_gap_wide  = sgs_emit_responsive_css(
+		$root_sel,
+		array( array( 'value' => array_intersect_key( $sgs_bb_gallery_gap_raw, array( 'desktop' => '' ) ) ) + $sgs_bb_gallery_gap_spec )
+	);
+} else {
+	$sgs_bb_gallery_gap      = sgs_css_length_value( (string) $sgs_bb_gallery_gap_raw );
+	$sgs_bb_gallery_gap_wide = '' !== $sgs_bb_gallery_gap ? $root_sel . '{gap:' . $sgs_bb_gallery_gap . ';}' : '';
+}
+$sgs_bb_gallery_wide = ( $sgs_bb_gallery_ratio > 0 ? $root_sel . '{grid-template-columns:minmax(0,' . $sgs_bb_gallery_ratio . 'fr) minmax(0,1fr);}' : '' ) . $sgs_bb_gallery_gap_wide;
+if ( '' !== $sgs_bb_gallery_wide ) {
 	$sgs_bb_gallery_media = SGS_Breakpoints::media( 'tablet' === ( $attributes['stackBelow'] ?? 'mobile' ) ? 'desktop' : 'tablet-up' );
-	$sgs_bb_gallery_decls = array();
-	if ( $sgs_bb_gallery_ratio > 0 ) {
-		$sgs_bb_gallery_decls[] = 'grid-template-columns:minmax(0,' . $sgs_bb_gallery_ratio . 'fr) minmax(0,1fr)';
-	}
-	if ( '' !== $sgs_bb_gallery_gap ) {
-		$sgs_bb_gallery_decls[] = 'gap:' . $sgs_bb_gallery_gap;
-	}
-	$sgs_bb_gallery_rules = $sgs_bb_gallery_decls ? $root_sel . '{' . implode( ';', $sgs_bb_gallery_decls ) . ';}' : '';
-	$scoped_css[]         = $sgs_bb_gallery_media . '{' . $sgs_bb_gallery_rules . $sgs_bb_gallery_gap_tiers . '}';
+	$scoped_css[]         = $sgs_bb_gallery_media . '{' . $sgs_bb_gallery_wide . '}';
+}
+if ( '' !== $sgs_bb_gallery_gap_tiers ) {
+	$scoped_css[] = $sgs_bb_gallery_gap_tiers;
 }
 // The flow's opener (FR-43-25), beside a kept Add to Cart or in its place: its own look settings, printed last so that where its
 // selector ties with an Add to Cart rule in weight (a hover or pressed state) the opener wins; a setting left unset follows Add to Cart.
