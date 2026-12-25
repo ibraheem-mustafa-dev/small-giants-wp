@@ -831,6 +831,10 @@ export function withUndrawnBand( look, bandParts ) {
 	return withConditionalParts( { ...look, conditionalParts: added } );
 }
 
+// The slots that cover their block's whole box (`rules.overlayLayer.coverSlots`, data/skeleton-decisions.json).
+let coverMemo = null;
+const coverSlots = () => ( coverMemo ||= JSON.parse( fs.readFileSync( fileURLToPath( new URL( '../data/skeleton-decisions.json', import.meta.url ) ), 'utf8' ) ).rules.overlayLayer.coverSlots );
+
 function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REPO, build, elementsOf = blockElements, wrappersOf = blockWrapperElements, withoutReplacing = false } = {} ) {
 	const handle = db || ( dbMemo ||= openDb() );
 	const rec = recordRows( handle, block );
@@ -866,6 +870,9 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 	const gates = look?.undrawnParts || {};
 	const withParts = withConditionalParts( look );
 	const bandLook = withUndrawnBand( look, bandParts );
+	// A block's overlay is printed only once a colour or gradient is set, so the default look draws no element for it.
+	const coverParts = new Set( rec.rows.map( ( r ) => r.part ).filter( ( p ) => coverSlots().includes( `.${ p }` ) ) );
+	const coverLook = withUndrawnBand( look, coverParts );
 	const same = ( a, b ) => sameState( handle, a, b );
 	for ( const [ name, rows ] of usable ) {
 		const row = attrRow( handle, block, name );
@@ -881,7 +888,8 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 		} else {
 			unplaced[ name ] = `its rule picks no element of the default look (${ [ ...new Set( rows.map( ( r ) => r.part ) ) ].join( ', ' ) })`;
 			const at = ( bandLook && rows.every( ( r ) => bandParts.has( r.part ) ) ? settingEntry( block, name, rows, row, bandLook, facts[ name ], elementsOf, rivals, gates, same ) : null )
-				?? ( withParts ? settingEntry( block, name, rows, row, withParts, facts[ name ], elementsOf, rivals, gates, same ) : null );
+				?? ( withParts ? settingEntry( block, name, rows, row, withParts, facts[ name ], elementsOf, rivals, gates, same ) : null )
+				?? ( coverLook && rows.every( ( r ) => coverParts.has( r.part ) ) ? settingEntry( block, name, rows, row, coverLook, facts[ name ], elementsOf, rivals, gates, same ) : null );
 			at && ( conditionalSettings[ name ] = at );
 		}
 	}

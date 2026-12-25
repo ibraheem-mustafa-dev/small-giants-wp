@@ -120,6 +120,20 @@ const coversWordless = ( m, k, host ) => ! ws( k.allText ?? k.words ) && m.shown
 // Whether an element draws a box (some width and height) at a width it is shown at.
 const drawsBox = ( m, k ) => [ 375, 768, 1440 ].some( ( w ) => k.visible?.[ w ] && ( k.box?.[ w ]?.w ?? 0 ) > 0 && ( k.box?.[ w ]?.h ?? 0 ) > 0 );
 
+// Whether the host draws a picture of its own: a `url()` background on it, or a picture element inside it that covers its box
+// at every width the host is drawn at. A gradient stacked into the host's own background would sit behind that picture.
+export function drawsPicture( m, host ) {
+	const covers = ( k ) => m.shownAt( host ).every( ( w ) => {
+		const a = k.box?.[ w ];
+		const b = host.box?.[ w ];
+		return k.visible?.[ w ] && a && b && a.w >= b.w - 1 && a.h >= b.h - 1;
+	} );
+	const painted = ( k ) => m.shownAt( host ).some( ( w ) => /url\(/i.test( ws( k.resolved?.[ w ]?.[ 'background-image' ] ) ) );
+	const inside = ( k ) => m.kids( k ).some( ( c ) => ( ( PICTURE_TAG.test( c.tag ?? '' ) || painted( c ) ) && covers( c ) ) || inside( c ) );
+	return painted( host ) || inside( host );
+}
+const PICTURE_TAG = /^(?:img|picture|video|image-slot)$/i;
+
 // The host's overlay setting for a kind of layer from its calibration: { slot, setting, property } or null. `settings` is
 // the block's calibrated slot map, `roleOf( attr )` the setting's framework-database role, `coverSlots` the slots that cover
 // their block, `roles` { gradient, colour } the role a setting of each kind carries.
@@ -185,9 +199,10 @@ export function overlayOf( { host, candidates, m, declaredOf, settings, roleOf, 
 	if ( blends.size > 1 ) {
 		return refuseAll( 'the full-cover layers blend differently, which no one overlay setting holds' );
 	}
-	// The host's own overlay where it has one; otherwise, for a gradient, a layer of its own background gradient setting.
+	// The host's own overlay where it has one; otherwise, for a gradient, a layer of its own background gradient setting, unless
+	// the host draws a picture, which that background sits behind.
 	const own = overlaySetting( { settings, kind, coverSlots: R.coverSlots || [], roleOf, roles: R.roles || {} } );
-	const s = own ?? ( blends.has( 'normal' ) && 1 === blends.size ? baseSetting( { settings, kind, baseSlots: R.baseSlots || [], roleOf, roles: R.roles || {} } ) : null );
+	const s = own ?? ( blends.has( 'normal' ) && 1 === blends.size && ! drawsPicture( m, host ) ? baseSetting( { settings, kind, baseSlots: R.baseSlots || [], roleOf, roles: R.roles || {} } ) : null );
 	if ( ! s ) {
 		return refuseAll( `the host block has no calibrated overlay setting painting ${ 'gradient' === kind ? 'background-image' : 'background-color' } over its whole box` );
 	}

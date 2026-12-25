@@ -9,7 +9,8 @@
 // Mutation list: tests/skeleton-overlay-layer.mutations.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { baseSetting, layerRefusal, maxAlpha, overlayOf, overlaySetting, paintAt } from '../lib/skeleton-overlay-layer.mjs';
+import { baseSetting, drawsPicture, layerRefusal, maxAlpha, overlayOf, overlaySetting, paintAt } from '../lib/skeleton-overlay-layer.mjs';
+import { calSettingsFor } from '../lib/skeleton-context.mjs';
 import { stackOverlayLayers, stackOf } from '../lib/fill-overlay-stack.mjs';
 import { skeletonNodes, skeletonProblems, OVERLAY_LAYER_SLOT } from '../lib/fill-skeleton.mjs';
 import { checkRecords, RECORD_KINDS } from '../lib/skeleton-paint-conservation.mjs';
@@ -251,4 +252,32 @@ test( 'the overlay record is verified against the host\'s draftOverlay, and refu
 	const baseHost = { draftRef: { tpl: 'H' }, draftOverlay: { slot: '', base: true, layers: [ { tpl: 'A' } ] } };
 	assert.deepEqual( checkRecords( [ baseRec ], { looks: [ 'background' ], nodes: new Map( [ [ 'H', baseHost ] ] ) } ).delivered, [ 'background' ] );
 	assert.equal( checkRecords( [ baseRec ], { looks: [ 'background' ], nodes: new Map( [ [ 'H', { ...baseHost, draftOverlay: { ...baseHost.draftOverlay, base: false } } ] ] ) } ).bad.length, 1, 'a host whose stack is not in its own gradient' );
+} );
+
+test( 'MUST FAIL: a host that draws a picture never takes its layers into its own background gradient, which sits behind it', () => {
+	const box = ( w, h ) => Object.fromEntries( [ 375, 768, 1440 ].map( ( vw ) => [ vw, { x: 0, y: 0, w: w ?? vw, h } ] ) );
+	const seen = { 375: true, 768: true, 1440: true };
+	const el = ( key, tag, o = {} ) => ( { key, tag, parentKey: o.parent ?? 'H', visible: seen, box: o.box ?? box( null, 700 ), resolved: o.resolved ?? {} } );
+	const host = el( 'H', 'section', { parent: null } );
+	const layer = el( 'L', 'div', { resolved: Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { 'background-image': GRAD } ] ) ) } );
+	layer.position = { 375: 'absolute', 768: 'absolute', 1440: 'absolute' };
+	const wrap = el( 'W', 'div' );
+	const model = ( kids ) => ( { shownAt: () => [ 375, 768, 1440 ], kids: ( e ) => kids[ e.key ] ?? [] } );
+	const roleOf = () => 'colour-gradient';
+	const settings = { backgroundColourGradient: OVERLAY.backgroundColourGradient };
+	const R = { baseSlots: [ '' ], coverSlots: [ SLOT ], layerProps: [], roles: { gradient: 'colour-gradient' } };
+	const run = ( kids ) => overlayOf( { host, candidates: [ layer ], m: model( kids ), declaredOf: () => ( {} ), settings, roleOf, R } );
+	assert.equal( run( { H: [ layer ] } ).base, true );
+	const pictured = { H: [ wrap, layer ], W: [ el( 'I', 'img', { parent: 'W' } ) ] };
+	assert.equal( drawsPicture( model( pictured ), host ), true );
+	assert.match( run( pictured ).refused.L, /no calibrated overlay setting/ );
+	// A small picture in the host is no picture of the host's own.
+	assert.equal( drawsPicture( model( { H: [ el( 'I', 'img', { box: box( 40, 40 ) } ), layer ] } ), host ), false );
+	assert.equal( drawsPicture( model( { H: [ el( 'P', 'div', { resolved: { 1440: { 'background-image': 'url("a.jpg")' } } } ) ] } ), host ), true );
+} );
+
+test( 'MUST FAIL: a block lists its overlay settings although the default look prints no overlay element', { skip: ! calSettingsFor( 'eye-care-ward-end' )( 'sgs/hero' ).backgroundColourGradient && 'no site look for sgs/hero' }, () => {
+	const s = calSettingsFor( 'eye-care-ward-end' )( 'sgs/hero' );
+	assert.equal( s.backgroundOverlayGradient?.slot, SLOT );
+	assert.equal( s.backgroundOverlayOpacity?.slot, SLOT );
 } );

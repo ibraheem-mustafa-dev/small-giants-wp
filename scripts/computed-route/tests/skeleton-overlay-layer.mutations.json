@@ -184,5 +184,17 @@
 		"find": "( rec.base ? !! node.draftOverlay.base && undefined !== node.draftRef :",
 		"replace": "( rec.base ? true :",
 		"why": "a base record is verified against a host whose stack is not in its own gradient"
+	},
+	{
+		"file": "lib/skeleton-overlay-layer.mjs",
+		"find": "&& ! drawsPicture( m, host ) ? baseSetting(",
+		"replace": "? baseSetting(",
+		"why": "a gradient over a host's picture is written behind the picture"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "const coverLook = withUndrawnBand( look, coverParts );",
+		"replace": "const coverLook = null;",
+		"why": "a block's overlay settings are unplaced while the default look prints no overlay element"
 	}
 ]
