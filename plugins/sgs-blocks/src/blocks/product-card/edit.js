@@ -1304,6 +1304,9 @@ export default function Edit( {
 	const ladderSavingColour = isBound
 		? colourVar( attributes.valueLadderSavingColour )
 		: undefined;
+	const fromLabelColour = isBound
+		? colourVar( attributes.priceFromLabelColour )
+		: undefined;
 	const boundPreviewCss = isBound
 		? typographyPreviewCss(
 				attributes,
@@ -1329,6 +1332,9 @@ export default function Edit( {
 				`#block-${ clientId } .value-ladder__saving`,
 				cardTier
 		  ) +
+		  ( fromLabelColour
+				? `#block-${ clientId } .price-from-label{color:${ fromLabelColour };}`
+				: '' ) +
 		  ( ladderSavingColour
 				? `#block-${ clientId } .value-ladder__saving{color:${ ladderSavingColour };}`
 				: '' )
@@ -1646,6 +1652,20 @@ export default function Edit( {
 	}
 	// The value ladder only exists on a bound (live-product) card.
 	if ( isBound ) {
+		colourRows.push( {
+			key: 'priceFromLabel',
+			label: __( '"From" label colour', 'sgs-blocks' ),
+			states: [
+				{
+					key: 'normal',
+					label: __( 'Normal', 'sgs-blocks' ),
+					value: attributes.priceFromLabelColour,
+					onChange: ( val ) =>
+						setAttributes( { priceFromLabelColour: val ?? '' } ),
+					linked: true,
+				},
+			],
+		} );
 		colourRows.push( {
 			key: 'valueLadderSaving',
 			label: __( 'Value ladder saving colour', 'sgs-blocks' ),

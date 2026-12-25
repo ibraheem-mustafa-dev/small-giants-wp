@@ -101,3 +101,17 @@ test( 'MUST FAIL: the productcard rating locator finds a card\'s star row, and n
 	const texts = ( got.rating || [] ).map( ( i ) => i.text );
 	assert.deepEqual( texts, [ '★★★★★ 4.9 (41)', 'x' ] );
 } );
+
+test( 'MUST FAIL: a price drawn as one run with words before it gives its look to the "From" label, in the words\' case', async () => {
+	const cardHtml = ( price ) => `<div class="c"><a href="#" style="display:block;width:200px;height:200px"></a><p>Frame</p><div><span style="font-size:21px">${ price }</span><span>each</span></div><button>Add</button></div>`;
+	const read = async ( ...prices ) => {
+		await page.setContent( `<!doctype html><body>${ prices.map( cardHtml ).join( '' ) }</body>` );
+		return ( await page.evaluate( findPartsInPage, { spec: LOCATORS, names: [ 'price', 'priceFromLabel' ], props: READ_PROPS, pages: {} } ) );
+	};
+	const got = await read( 'from £9.50', '£15' );
+	assert.deepEqual( got.priceFromLabel.map( ( i ) => [ i.text, i.styles[ 'font-size' ], i.styles[ 'text-transform' ] ] ), [ [ 'from £9.50', '21px', 'lowercase' ] ] );
+	assert.equal( got.price[ 0 ].styles[ 'text-transform' ], 'none', 'the price itself keeps its own' );
+	assert.equal( ( await read( 'FROM £9.50' ) ).priceFromLabel[ 0 ].styles[ 'text-transform' ], 'uppercase' );
+	assert.equal( ( await read( 'From £9.50' ) ).priceFromLabel[ 0 ].styles[ 'text-transform' ], 'none' );
+	assert.deepEqual( ( await read( '£15', '£9' ) ).priceFromLabel || [], [] );
+} );

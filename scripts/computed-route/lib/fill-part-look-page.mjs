@@ -115,7 +115,7 @@
 // shopPart (an element the client's shop parts record locates for that part id: `spec.shopParts` maps an id to { dc, tpl } template
 // keys, and `spec.rootName` is the served page's own component), shopPartWhenRecorded (shopPart where the record names any element
 // for these ids, any match where it names none: a client whose record lacks the part keeps the structural read), onlyChild (the only element in its parent), hasAmount (its text holds an
-// amount, whole or inside a sentence), hasDate (a leaf inside it holds a date: a day beside a month, or a numeric date), minSiblings
+// amount, whole or inside a sentence), leadingWords (words come before its amount), hasDate (a leaf inside it holds a date: a day beside a month, or a numeric date), minSiblings
 // (at least this many siblings share its tag and the tags of its children: a progress row's steps, never a pair of columns),
 // precedesAnchor (the match comes before an anchor's element in the same row or the same parent: the column labels above a
 // loop of lines), allChildren (a matcher every direct child satisfies), rule (a line the draft draws: an hr, an empty strip
@@ -140,6 +140,17 @@
 // returned with its own { tpl, host } stamp.
 export function findPartsInPage( { spec, names, props, pages, derive = null, pxTol, keyOf = null, lines = null } ) {
 	const AMOUNT = /[£$€]\s?\d|\d\s?[£$€]/;
+	// Words before an amount ("From £9.50"), the same test lib/part-look-modes.mjs makes for a `pricePrefix` rule.
+	const LEADING = /^([^£$€\d]*[A-Za-z][^£$€\d]*)[£$€]\s?\d/;
+	// The case the leading words are typed in, as the transform a part printing its own words needs to match them (`wordCase`):
+	// the element's own transform where it has one.
+	const wordCase = ( el, s ) => {
+		const words = LEADING.exec( textOf( el ) )?.[ 1 ] ?? '';
+		if ( 'none' !== s.textTransform || words === words.toUpperCase() && words === words.toLowerCase() ) {
+			return s.textTransform;
+		}
+		return words === words.toLowerCase() ? 'lowercase' : words === words.toUpperCase() ? 'uppercase' : 'none';
+	};
 	// A date on its own or in a line ("12 October 2026", "Sat 7 Nov", "Nov 7", "07/11/2026", "2026-11-07"): a day beside a month, or
 	// a numeric date.
 	const DATE = /\b\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\b|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b|\b\d{4}-\d{2}-\d{2}\b/i;
@@ -492,6 +503,9 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		if ( undefined !== m.hasDate && [ ...el.querySelectorAll( '*' ) ].some( ( d ) => ! d.children.length && DATE.test( textOf( d ) ) ) !== m.hasDate ) {
 			return false;
 		}
+		if ( undefined !== m.leadingWords && LEADING.test( textOf( el ) ) !== m.leadingWords ) {
+			return false;
+		}
 		if ( undefined !== m.hasAmount && AMOUNT.test( textOf( el ) ) !== m.hasAmount ) {
 			return false;
 		}
@@ -788,6 +802,9 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 			}
 		} else if ( loc.sameAs ) {
 			done = spec.anchors[ loc.sameAs ] || spec.pins?.[ loc.sameAs ] ? anchorEls( loc.sameAs ) : locate( spec.parts[ loc.sameAs ], `p:${ loc.sameAs }` );
+			// `when`: the part is that element only where it passes the matcher (the words before a price, which the block prints as a
+			// part of its own, are drawn only where the draft's price has some).
+			loc.when && ( done = done.filter( ( el ) => test( el, loc.when ) ) );
 		} else if ( loc.any ) {
 			done = [];
 			for ( const [ i, alt ] of loc.any.entries() ) {
@@ -1372,7 +1389,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 			const r = box( el );
 			const pitch = loc.linePitch ? linePitch( el, els ) : '';
 			const hint = 'LABEL' === el.tagName ? norm( el.control?.getAttribute( 'placeholder' ) ) : '';
-			return { key: pathOf( el ), ...stampOf( el ), named: namedOf( el ), ...( els.fallback ? { fallback: true } : {} ), tag: el.tagName.toLowerCase(), ...( 'IMG' === el.tagName ? { src: el.getAttribute( 'src' ) ?? '' } : {} ), ...( 'A' === el.tagName ? { href: el.getAttribute( 'href' ) ?? '' } : {} ), ...( 'INPUT' === el.tagName && [ 'text', 'email', '' ].includes( el.getAttribute( 'type' ) || '' ) && el.value ? { value: el.value } : {} ), ...( hint ? { hint } : {} ), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, ...( isTilted( el ) ? { flat: flatOf( el, r ) } : {} ), styles: readOnly( els.only, { ...ownStyles( el, s ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': 'row' === loc.stackGap ? rowStackGap( el, els ) : loc.stackGap ? stackGap( el, els, 'alone' === loc.stackGap ) : '', 'stack:read': loc.stackGap || loc.holdsField ? 'true' : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'stack:gap-below': loc.stackGapBelow ? gapBelow( el ) : '', 'next:space': nextSpace( el ).space, 'next:key': nextSpace( el ).key, 'spread:width': loc.spread ? spreadWidth( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': loc.markInPadding ? markTextLeft( el ) : '', 'label:above': labelAbove( el ), 'label:placeholder': stand ? 'true' : '', 'tick:size': tickOf( el ).size, 'tick:gap': tickOf( el ).gap, 'tick:margin': tickOf( el ).margin, 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '', 'border:cut': loc.cutsBorder ? borderCut( el ) : '', 'cut:below': loc.cutsBorder ? cutBelow( el ) : '', 'cut:ground': loc.cutGround ? cutGround( el ) : '', 'centre:top': loc.byCentre ? centreFrom( el, 'top' ) : '', 'centre:right': loc.byCentre ? centreFrom( el, 'right' ) : '', 'icon:mark': loc.iconMark ? iconMark( el ) : '', 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'normal:ratio': ( loc.keepInitial || [] ).includes( 'line-height' ) || otherFace( el ) ? normalRatio( el ) : '', 'keep:varies': ( loc.varies || [] ).join( ' ' ), 'sticky:below': loc.stickyBelow ? stickyBelowHeader( el ) : '', 'glyph:w': loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphInk ? String( loc.glyphInk ) : '', 'glyph:line': loc.glyphCross ? glyphInk( el ).line : '', 'glyph:cross': loc.glyphCross || '', 'glyph:stroke': loc.glyphStroke ? glyphStroke( el, loc.glyphStroke ) : '', ...( pitch ? { 'line-height': pitch, 'decl:line-height': '' } : {} ) } ) };
+			return { key: pathOf( el ), ...stampOf( el ), named: namedOf( el ), ...( els.fallback ? { fallback: true } : {} ), tag: el.tagName.toLowerCase(), ...( 'IMG' === el.tagName ? { src: el.getAttribute( 'src' ) ?? '' } : {} ), ...( 'A' === el.tagName ? { href: el.getAttribute( 'href' ) ?? '' } : {} ), ...( 'INPUT' === el.tagName && [ 'text', 'email', '' ].includes( el.getAttribute( 'type' ) || '' ) && el.value ? { value: el.value } : {} ), ...( hint ? { hint } : {} ), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, ...( isTilted( el ) ? { flat: flatOf( el, r ) } : {} ), styles: readOnly( els.only, { ...ownStyles( el, s ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': 'row' === loc.stackGap ? rowStackGap( el, els ) : loc.stackGap ? stackGap( el, els, 'alone' === loc.stackGap ) : '', 'stack:read': loc.stackGap || loc.holdsField ? 'true' : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'stack:gap-below': loc.stackGapBelow ? gapBelow( el ) : '', 'next:space': nextSpace( el ).space, 'next:key': nextSpace( el ).key, 'spread:width': loc.spread ? spreadWidth( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': loc.markInPadding ? markTextLeft( el ) : '', 'label:above': labelAbove( el ), 'label:placeholder': stand ? 'true' : '', 'tick:size': tickOf( el ).size, 'tick:gap': tickOf( el ).gap, 'tick:margin': tickOf( el ).margin, 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '', 'border:cut': loc.cutsBorder ? borderCut( el ) : '', 'cut:below': loc.cutsBorder ? cutBelow( el ) : '', 'cut:ground': loc.cutGround ? cutGround( el ) : '', 'centre:top': loc.byCentre ? centreFrom( el, 'top' ) : '', 'centre:right': loc.byCentre ? centreFrom( el, 'right' ) : '', 'icon:mark': loc.iconMark ? iconMark( el ) : '', ...( loc.wordCase ? { 'text-transform': wordCase( el, s ) } : {} ), 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'normal:ratio': ( loc.keepInitial || [] ).includes( 'line-height' ) || otherFace( el ) ? normalRatio( el ) : '', 'keep:varies': ( loc.varies || [] ).join( ' ' ), 'sticky:below': loc.stickyBelow ? stickyBelowHeader( el ) : '', 'glyph:w': loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphInk ? String( loc.glyphInk ) : '', 'glyph:line': loc.glyphCross ? glyphInk( el ).line : '', 'glyph:cross': loc.glyphCross || '', 'glyph:stroke': loc.glyphStroke ? glyphStroke( el, loc.glyphStroke ) : '', ...( pitch ? { 'line-height': pitch, 'decl:line-height': '' } : {} ) } ) };
 		} );
 	}
 	return out;

@@ -292,6 +292,10 @@ if ( '' !== $sgs_card_focus_edge ) {
 	$sgs_card_typo_css .= '.' . $sgs_card_uid . '{--sgs-focus-edge:' . $sgs_card_focus_edge . ';}';
 }
 $sgs_card_typo_css .= sgs_typography_css_rule( $attributes, 'priceFromLabel', '.' . $sgs_card_uid . ' .price-from-label', '', false, false, sgs_object_attr_keys( $block ) );
+$sgs_pc_from_colour_decl = sgs_text_colour_decl( (string) ( $attributes['priceFromLabelColour'] ?? '' ) );
+if ( '' !== $sgs_pc_from_colour_decl ) {
+	$sgs_card_typo_css .= '.' . $sgs_card_uid . ' .price-from-label{' . $sgs_pc_from_colour_decl . ';}';
+}
 $sgs_card_typo_css .= sgs_typography_css_rule( $attributes, 'tag', '.' . $sgs_card_uid . ' .sgs-product-card__tag', '', false, false, sgs_object_attr_keys( $block ) );
 // 'brand' typography targets the Frame Card brand overlay (image top-left).
 $sgs_card_typo_css .= sgs_typography_css_rule( $attributes, 'brand', '.' . $sgs_card_uid . ' .sgs-product-card__brand', '', false, false, sgs_object_attr_keys( $block ) );

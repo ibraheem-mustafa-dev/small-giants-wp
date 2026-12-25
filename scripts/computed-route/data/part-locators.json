@@ -4405,6 +4405,13 @@
 						"index": 0
 					}
 				},
+				"priceFromLabel": {
+					"_comment": "The words before the amount in the draft's one price run take the block's own label: the price's look, in the case the words are typed in.",
+					"sameAs": "price",
+					"when": { "leadingWords": true },
+					"wordCase": true,
+					"keepInitial": [ "text-transform", "letter-spacing" ]
+				},
 				"price-note": {
 					"from": "priceRow",
 					"match": {

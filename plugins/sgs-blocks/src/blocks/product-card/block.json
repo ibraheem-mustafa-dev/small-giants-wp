@@ -458,6 +458,7 @@
 					],
 					"prefix": "priceFromLabel",
 					"attrMap": {
+						"css:color": "priceFromLabelColour",
 						"css:font-size": "priceFromLabelFontSize",
 						"css:font-weight": "priceFromLabelFontWeight",
 						"css:font-style": "priceFromLabelFontStyle",
@@ -473,7 +474,7 @@
 						"css:column-count": "priceFromLabelTextColumns",
 						"css:writing-mode": "priceFromLabelWritingMode"
 					},
-					"_note": "The \"From\" label owns a full typography surface (priceFromLabel*), painted on .price-from-label by sgs_typography_css_rule( $attributes, 'priceFromLabel', … ). No colour attribute exists for this element (priceFromLabelColour) — an honest gap; the label inherits price-note colour visually.",
+					"_note": "The \"From\" label owns a full typography surface (priceFromLabel*), painted on .price-from-label by sgs_typography_css_rule( $attributes, 'priceFromLabel', … ). Its colour is priceFromLabelColour; unset, the stylesheet's muted colour paints.",
 					"states": {
 						"hover": {
 							"attrMap": {
@@ -2023,6 +2024,11 @@
 			"type": "string",
 			"default": "",
 			"description": "Font family for the price-note text, sourced from theme.json's typography.fontFamilies preset list via the shared TypographyControls font-family picker. Empty = inherit the theme's default (body) font."
+		},
+		"priceFromLabelColour": {
+			"type": "string",
+			"default": "",
+			"description": "Colour for the From label. Theme token slug or raw hex. Empty = theme default (muted)."
 		},
 		"priceFromLabelFontSize": {
 			"type": "object",
