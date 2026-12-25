@@ -752,6 +752,10 @@
 		"tileSelectedOffset": {
 			"type": "object",
 			"default": {},
+			"properties": {
+				"x": { "type": "string" },
+				"y": { "type": "string" }
+			},
 			"description": "How far the chosen tile moves, as {x,y} lengths that may be negative (-2px up and to the left). Empty = it stays put."
 		},
 		"tileSelectedShadow": {

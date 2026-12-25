@@ -117,6 +117,19 @@ function multiSelect( { ctx, d, l } ) {
 	return [ { status: 'op', prop: 'multiSelect', why: 'a second click leaves the draft\'s first tile chosen, and moves the live choice', writes: [ { attr: 'multiSelect', value: true } ], checks: [] } ];
 }
 
+// The picked tile's move, read as its whole pose (lib/apply-probes.mjs::tileProbe composes translate, rotate, scale and transform):
+// a draft moves it by one property and the block's setting prints another, so the pose is what both sides are compared and checked on.
+const STILL = 'matrix(1, 0, 0, 1, 0, 0)';
+const moveOf = ( pose ) => ( STILL === pose ? 'none' : pose );
+function selectedMove( { ctx, d, l } ) {
+	const [ want, have ] = [ d.selected.tile.pose, l.selected.tile.pose ];
+	if ( undefined === want || undefined === have ) {
+		return [];
+	}
+	return partItems( { ctx, element: 'tile-selected', prop: 'transform', drafts: [ moveOf( want ) ], lives: [ moveOf( have ) ], check: { probe: [ 'selected', 'tile' ] } } )
+		.map( ( i ) => ( i.checks ? { ...i, checks: i.checks.map( ( c ) => ( 'transform' === c.prop ? { ...c, prop: 'pose', want } : c ) ) } : i ) );
+}
+
 export const tiles = {
 	name: 'tiles',
 	props: [],
@@ -131,6 +144,7 @@ export const tiles = {
 		const of = ( element, state, key, part, props ) => props.forEach( ( prop ) => items.push( ...partItems( { ctx, element, prop, state, drafts: [ d[ key ]?.[ part ]?.[ prop ] ], lives: [ l[ key ]?.[ part ]?.[ prop ] ], check: { probe: [ key, part ] } } ) ) );
 		of( 'tile', null, 'rest', 'tile', REST );
 		of( 'tile-selected', null, 'selected', 'tile', SELECTED );
+		items.push( ...selectedMove( { ctx, d, l } ) );
 		const want = shown( d.selected.check );
 		const have = shown( l.selected.check );
 		if ( want && want === have ) {

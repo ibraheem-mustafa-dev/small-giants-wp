@@ -965,12 +965,14 @@ function resolveUnowned( input, ctx ) {
 	// that stands for it at rest (form-field-tiles' tile-selected: the tile while checked).
 	// A button preset choice (role `button-preset`) lists every property its presets paint, but it holds a preset's name:
 	// lib/fill-preset.mjs picks the preset, and no property's value is ever written into it, alone or in a tie.
+	// A record that places the setting in no state takes the state its row names, where the caller reads the part standing for it.
+	const stateHeld = ( c, r ) => sameState( ctx.db, c.state, input.paintState ?? state ) || ( ! state && ! c.state && !! input.paintState && !! r.css_state && sameState( ctx.db, r.css_state, input.paintState ) );
 	const tiedBy = ( paths, layer = false ) => rows.filter( ( r ) => {
 		if ( 'button-preset' === r.role ) {
 			return false;
 		}
 		const c = ctx.calibration.settings?.[ r.attr_name ];
-		return c && variantHeld( c, input.variants ) && paths( c ).some( ( p ) => ( loose( p ) === slot || ( layer && coversSlot( c, p, slot, short ) ) ) && sameKind( p ) ) && ( ! c.property || paintedProps( c ).some( ( q ) => q === short || reachedBy( prop ).includes( q ) || ( 'translate' === q && isShift( r ) ) ) ) && otherSizeAgrees( c, prop, perWidth, input.siblings ) && sameState( ctx.db, c.state, input.paintState ?? state ) && canGive( r, c ) && holdsDisplay( r ) && inForce( c );
+		return c && variantHeld( c, input.variants ) && paths( c ).some( ( p ) => ( loose( p ) === slot || ( layer && coversSlot( c, p, slot, short ) ) ) && sameKind( p ) ) && ( ! c.property || paintedProps( c ).some( ( q ) => q === short || reachedBy( prop ).includes( q ) || ( 'translate' === q && isShift( r ) ) ) ) && otherSizeAgrees( c, prop, perWidth, input.siblings ) && stateHeld( c, r ) && canGive( r, c ) && holdsDisplay( r ) && inForce( c );
 	} );
 	const painting = ( c ) => c.slots || [ c.slot ];
 	// A setting on the element itself, else one on a cover layer over it (lib/resolve-layer.mjs), else one whose inherited value reaches it.

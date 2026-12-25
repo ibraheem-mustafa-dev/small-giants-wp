@@ -19,7 +19,9 @@ export function settingAt( { db, block, calFor, element, prop, state = null } ) 
 	}
 	const cal = calFor( block );
 	const placed = cal?.settings?.[ row.attr_name ];
-	return { attr: row.attr_name, slot: placed?.slot ?? exactHome( db, block, cal, element ) ?? '', paints: placed?.state ?? null };
+	// A part that stands for a state (the chosen tile) keeps its settings under that state's name: the database row says which
+	// where calibration measured none.
+	return { attr: row.attr_name, slot: placed?.slot ?? exactHome( db, block, cal, element ) ?? '', paints: placed?.state ?? ( state ? null : row.css_state ?? null ) };
 }
 
 // A colour as a setting holds it: a palette slug where the palette paints exactly that colour, else the hex (or `transparent`).

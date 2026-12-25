@@ -99,3 +99,29 @@ test( 'the write is checked: the live picked tile shows no tick afterwards', () 
 	assert.ok( op, 'an op for selectedStyle' );
 	assert.deepEqual( op.checks.map( ( c ) => [ c.prop, c.want, c.probe ] ), [ [ 'placement', null, [ 'selected', 'check' ] ] ] );
 } );
+
+// The pose is the whole move as a visitor sees it (translate and transform composed): a draft moves the picked pill by `transform`,
+// the block's setting prints `translate`.
+const posed = ( f, m ) => ( { ...f, pose: m } );
+const STILL = 'matrix(1, 0, 0, 1, 0, 0)';
+const LIFTED = 'matrix(1, 0, 0, 1, -2, -2)';
+const moveWrites = ( d, l, saved ) => writes( items( d, l, saved ) ).filter( ( w ) => 'tileSelectedOffset' === w[ 0 ] );
+const lifted = { ...posed( MAMAS_PICKED, LIFTED ), transform: 'matrix(1, 0, 0, 1, -2, -2)' };
+
+test( 'a picked tile the draft lifts: tileSelectedOffset holds the move', () => {
+	const d = read( { rest: posed( MAMAS_REST, STILL ), selected: lifted, check: null } );
+	const l = read( { rest: posed( MAMAS_REST, STILL ), selected: posed( MAMAS_PICKED, STILL ), check: null } );
+	assert.deepEqual( moveWrites( d, l ), [ [ 'tileSelectedOffset', { x: '-2px', y: '-2px' } ] ], show( d, l ) );
+} );
+
+test( 'a live picked tile already moved through translate reads as the same move: nothing written', () => {
+	const d = read( { rest: posed( MAMAS_REST, STILL ), selected: lifted, check: null } );
+	const l = read( { rest: posed( MAMAS_REST, STILL ), selected: { ...posed( MAMAS_PICKED, LIFTED ), translate: '-2px -2px' }, check: null } );
+	assert.deepEqual( moveWrites( d, l ), [], show( d, l ) );
+} );
+
+test( 'a picked tile the draft keeps still over a live one that moves: the move is emptied', () => {
+	const d = read( { rest: posed( MAMAS_REST, STILL ), selected: posed( MAMAS_PICKED, STILL ), check: null } );
+	const l = read( { rest: posed( MAMAS_REST, STILL ), selected: { ...posed( MAMAS_PICKED, LIFTED ), translate: '-2px -2px' }, check: null } );
+	assert.deepEqual( moveWrites( d, l, { tileSelectedOffset: { x: '-2px', y: '-2px' } } ), [ [ 'tileSelectedOffset', {} ] ], show( d, l ) );
+} );
