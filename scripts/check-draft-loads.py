@@ -85,7 +85,7 @@ REVIEWED: Dict[str, Tuple[int, str]] = {
     S + "lib/part-look-verify.mjs": (4, "the site being checked"),
     S + "lib/part-look-signed-in.mjs": (5, "the live shop pages and its sign-in"),
     "scripts/parity/lib/prime.mjs": (1, "the live page that fills a basket"),
-    "scripts/wp-build-page.js": (2, "the block editor"),
+    "scripts/wp-build-page.js": (1, "the block editor, through the one openEditor retry load"),
     P + "check-device-toggle.js": (3, "the WordPress admin"),
     P + "motion-qa/probe-marquee.mjs": (1, "a live page"),
     P + "motion-qa/probe-sheen.mjs": (2, "a harness page and a live page"),

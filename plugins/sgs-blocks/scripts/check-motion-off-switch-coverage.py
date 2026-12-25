@@ -180,6 +180,37 @@ def exclusion_reason(root: Path, relpath: str, registry: dict, registered_source
     return 'engine/helper file, not enqueued by the registry as an effect'
 
 
+def script_keyed_evidence(root: Path, stripped: str, helper_names):
+    """Evidence for a stylesheet whose every rule keys on an attribute only a guarded effect script writes.
+
+    Such a rule matches nothing until the booted effect marks the element, so the script's off switch turns it off too. The
+    attribute must be named in the effect sources and in no server file (server markup carries it whether or not the effect boots).
+    """
+    preludes = [p.strip() for p in re.findall(r'([^{};]+)\{', stripped) if not p.strip().startswith('@')]
+    selectors = [s.strip() for p in preludes for s in re.split(r',(?![^(]*\))', p)]
+    keys = [re.findall(r'\[(data-sgs-fx-[\w-]+)', sel) for sel in selectors]
+    if not selectors or not all(keys):
+        return None
+    attrs = {k[-1] for k in keys}
+    server = '\n'.join(read_text(f) for f in sorted((root / 'includes').rglob('*.php')))
+    pattern = guard_regex(helper_names)
+    scripts = sorted(f for d in EFFECT_SRC_DIRS for f in (root / d).rglob('*.js'))
+    writers = []
+    for attr in sorted(attrs):
+        if attr in server:
+            return None
+        named = re.compile(r"""['"]%s['"]""" % re.escape(attr))
+        sources = {f for f in scripts if named.search(strip_js_comments(read_text(f)))}
+        # The module naming it, or a module importing that one, must be a guarded boot module.
+        boots = [f for f in scripts
+                 if (f in sources or sources & set(local_imports(root, f, strip_js_comments(read_text(f)))))
+                 and (bootEffect_evidence(root, f) or js_evidence(root, f, pattern))]
+        if not boots:
+            return None
+        writers.append(f'{attr} is written only by {rel(root, boots[0])}')
+    return '; '.join(writers)
+
+
 def scan(root: Path, helper_names=HELPER_NAMES) -> dict:
     pattern = guard_regex(helper_names)
     registry = parse_registry(root)
@@ -222,6 +253,10 @@ def scan(root: Path, helper_names=HELPER_NAMES) -> dict:
         rows.append({'kind': 'css', 'slug': slug, 'file': rel(root, file), 'keyed_selectors': keyed,
                      'class': 'GUARDED' if hit else 'UNGUARDED',
                      'evidence': f'{rel(root, file)}:{hit[0]}: {hit[1]}' if hit else 'no reference found'})
+        if not hit and not keyed:
+            by_script = script_keyed_evidence(root, stripped, helper_names)
+            if by_script:
+                rows[-1].update({'class': 'GUARDED', 'evidence': by_script})
 
     counted_js = {r['file'] for r in rows if r['kind'] == 'js'}
     for module_id, build_path in sorted(registry.items()):
@@ -342,6 +377,10 @@ def self_test() -> int:
               '/* note */\n[data-sgs-fx~="goodcss"]:not([data-sgs-fx-off-tablet~="goodcss"], [data-sgs-fx-off-mobile~="goodcss"]) { opacity: 1; }\n')
         write(root / 'assets/css/fx-halfcss.css', '[data-sgs-fx~="halfcss"]:not([data-sgs-fx-off-tablet~="halfcss"]) { opacity: 1; }\n')
 
+        write(fx / 'fx-marks.js', "if (isDisabledAtThisTier(el, 'marks')) return;\nel.setAttribute('data-sgs-fx-marked', '');\n")
+        write(root / 'assets/css/fx-marks.css', '.spacer > [data-sgs-fx-marked] { opacity: 1; }\n')
+        write(root / 'assets/css/fx-bare.css', '.spacer > [data-sgs-fx-marked], .spacer > div { opacity: 1; }\n')
+
         print('self-test: first tree (unguarded runtime, comment-only mention, unguarded stylesheet)')
         result = scan(root)
         by = {(r['kind'], r['slug']): r['class'] for r in result['rows']}
@@ -352,6 +391,8 @@ def self_test() -> int:
         expect('unguarded stylesheet is UNGUARDED', by[('css', 'badcss')] == 'UNGUARDED')
         expect('guarded stylesheet is GUARDED', by[('css', 'goodcss')] == 'GUARDED')
         expect('a stylesheet gating only one tier is UNGUARDED', by[('css', 'halfcss')] == 'UNGUARDED')
+        expect('a stylesheet keyed only on a mark a guarded script writes is GUARDED', by[('css', 'marks')] == 'GUARDED')
+        expect('one rule without the mark leaves the stylesheet UNGUARDED', by[('css', 'bare')] == 'UNGUARDED')
         excluded = {e['file'] for e in result['excluded']}
         counted = {r['file'] for r in result['rows']}
         for name in ('src/shared/effects/particles-engine.js', 'src/shared/effects/nav-drilldown.js',
@@ -362,6 +403,7 @@ def self_test() -> int:
         expect('report mode exits 0 on the red tree', run(root, []) == 0)
 
         print('self-test: second tree (every effect guarded; excluded files remain unguarded)')
+        (root / 'assets/css/fx-bare.css').unlink()
         write(fx / 'fx-bad.js', "if (isDisabledAtThisTier(el, 'bad')) return;\n")
         write(fx / 'fx-note.js', "const off = el.getAttribute('data-sgs-fx-off-mobile');\n")
         write(root / 'assets/css/fx-badcss.css', '[data-sgs-fx~="badcss"]:not([data-sgs-fx-disable-mobile], [data-sgs-fx-disable-tablet]) { opacity: 1; }\n')
