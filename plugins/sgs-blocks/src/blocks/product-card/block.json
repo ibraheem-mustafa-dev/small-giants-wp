@@ -606,6 +606,7 @@
 					],
 					"prefix": "brandLogo",
 					"attrMap": {
+						"input:source": "logoSource",
 						"css:height": "brandLogoHeight",
 						"css:width": "brandLogoWidth",
 						"css:max-height": "brandLogoMaxHeight",
@@ -624,6 +625,7 @@
 					],
 					"prefix": "savingBadge",
 					"attrMap": {
+						"input:position": "savingBadgePosition",
 						"css:font-size": "savingBadgeFontSize",
 						"css:font-weight": "savingBadgeFontWeight",
 						"css:font-style": "savingBadgeFontStyle",
@@ -922,6 +924,7 @@
 					],
 					"prefix": "cta",
 					"attrMap": {
+						"input:behaviour": "ctaBehaviour",
 						"css:justify-content": "ctaContentAlign",
 						"css:line-height": "ctaLineHeight",
 						"css:text-align": "ctaTextAlign",

@@ -1771,6 +1771,29 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 						__next40pxDefaultSize
 					/>
 					<SelectControl
+						label={ __(
+							'Put half-width fields side by side from a form width of',
+							'sgs-blocks'
+						) }
+						value={ fieldColumnsFrom || '560' }
+						options={ FIELD_COLUMNS_FROM_OPTIONS }
+						onChange={ ( value ) =>
+							setAttributes( { fieldColumnsFrom: value } )
+						}
+						help={ __(
+							'The form’s own width, not the screen’s — lower this when the form sits in a narrow column (a two-column page split, a sidebar) so Half/Third fields still pair up there.',
+							'sgs-blocks'
+						) }
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+					/>
+				</PanelBody>
+
+				<PanelBody
+					title={ __( 'Validation', 'sgs-blocks' ) }
+					initialOpen={ false }
+				>
+					<SelectControl
 						label={ __( 'Validation errors show', 'sgs-blocks' ) }
 						value={ attributes.validationDisplay || 'both' }
 						options={ VALIDATION_DISPLAY_OPTIONS }
@@ -1793,23 +1816,6 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 						}
 						help={ __(
 							'What a field looks like after the visitor fills it correctly and moves on.',
-							'sgs-blocks'
-						) }
-						__nextHasNoMarginBottom
-						__next40pxDefaultSize
-					/>
-					<SelectControl
-						label={ __(
-							'Put half-width fields side by side from a form width of',
-							'sgs-blocks'
-						) }
-						value={ fieldColumnsFrom || '560' }
-						options={ FIELD_COLUMNS_FROM_OPTIONS }
-						onChange={ ( value ) =>
-							setAttributes( { fieldColumnsFrom: value } )
-						}
-						help={ __(
-							'The form’s own width, not the screen’s — lower this when the form sits in a narrow column (a two-column page split, a sidebar) so Half/Third fields still pair up there.',
 							'sgs-blocks'
 						) }
 						__nextHasNoMarginBottom

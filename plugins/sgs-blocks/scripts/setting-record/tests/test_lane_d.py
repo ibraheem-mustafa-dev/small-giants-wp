@@ -320,6 +320,13 @@ def test_must_fail_class_no_source_prints_is_dead_css_and_listed(tmp_path):
     assert 'no source prints' in rep['deadParts'][0]['evidence']
 
 
+def test_must_fail_a_class_woocommerce_prints_is_not_dead(tmp_path):
+    run, key = part_run(tmp_path, {'src/blocks/demo/render.php': "<?php echo '<span class=\"sgs-demo__label\">';",
+                                   'src/blocks/demo/style.css': '.woocommerce-orders-table__cell-order-actions{color:red}'}, 'woocommerce-orders-table__cell-order-actions')
+    out, rep = PR.prove(SHORT, run)
+    assert rep['counts']['removed'] == 0 and out[key]['unproved'] == 'part-printed-elsewhere'
+
+
 def test_part_a_script_builds_is_not_dead(tmp_path):
     run, key = part_run(tmp_path, {'src/blocks/demo/view.js': "el.className = 'sgs-demo__built';"}, 'sgs-demo__built')
     out, rep = PR.prove(SHORT, run)

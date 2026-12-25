@@ -1400,6 +1400,10 @@ def scan_of(run: dict, short: str):
         return None
 
 
+# Classes WooCommerce and the select script it ships print; no source of ours holds them.
+_WOO_CLASS = re.compile(r'(?:woocommerce|wc|select2|col2)-', re.I)
+
+
 def part_source(plugin, short: str, part: str, scan) -> dict:
     """Where a part that no render here draws comes from, decided by the source scanner's reading of the block (scan.py:
     the parts it finds printed, the class families it finds assembled) and a search of every front-end file of the plugin
@@ -1410,7 +1414,7 @@ def part_source(plugin, short: str, part: str, scan) -> dict:
       script       the block's front-end script or a shared script builds it        -> script-built-part
       assembled    its name is built from pieces (a family the scanner flags, or `%s__name` in a helper) that nothing
                    here prints                                                      -> script-built-part (browser pass)
-      elsewhere    another block or the theme prints it                               -> part-printed-elsewhere
+      elsewhere    another block, the theme or WooCommerce prints it                  -> part-printed-elsewhere
       dead         nothing prints it: the CSS styles a class no source emits         -> the entry is removed and the class
                    is listed as a block fault
 
@@ -1468,6 +1472,9 @@ def part_source(plugin, short: str, part: str, scan) -> dict:
     if hits['other']:
         return {'kind': 'elsewhere', 'cause': 'part-printed-elsewhere', 'token': base,
                 'evidence': f'{base} is printed by another block or the theme ({", ".join(hits["other"][:3])}), which this block\'s render does not include'}
+    if _WOO_CLASS.match(base):
+        return {'kind': 'elsewhere', 'cause': 'part-printed-elsewhere', 'token': base,
+                'evidence': f'{base} is a WooCommerce class: WooCommerce prints it, in a state or page the fixture does not hold'}
     return {'kind': 'dead', 'cause': None, 'token': base,
             'evidence': f'dead CSS: no source prints {base}: the scanner reads it as {sorted(origins) or "absent"} and {len(files)} front-end PHP, JS and HTML files of the plugin and theme '
                         f'hold it only inside a selector (a leading dot) or not at all, and no family or helper assembles its name'}

@@ -83,6 +83,7 @@
 					],
 					"isWrapper": true,
 					"attrMap": {
+						"input:ink": "sectionInk",
 						"css:color": "textColour",
 						"css:background-color": "backgroundColour",
 						"css:background-color-gradient": "backgroundColourGradient",

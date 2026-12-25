@@ -72,6 +72,10 @@ def test_unknown_value_beside_a_class_is_not_guessed():
 def test_state_inside_not_is_no_state():
     assert E.analyse_selector('.sgs-demo__step:not(.is-current) .sgs-demo__dot', 'demo')[:2] == ('sgs-demo__dot', None)
     assert E.analyse_selector('.sgs-demo__step.is-current .sgs-demo__dot', 'demo')[:2] == ('sgs-demo__dot', '.is-current')
+    # A price's `--current` is the amount now asked; a list item's is the item the page is on.
+    assert E.analyse_selector('.sgs-demo .demo__price--current', 'demo')[1] is None
+    assert E.analyse_selector('.sgs-demo .price--current', 'demo')[1] is None
+    assert E.analyse_selector('.sgs-demo .sgs-demo__item--current', 'demo')[:2] == ('sgs-demo__item', 'current')
 
 
 def test_long_shorthand_keeps_its_property():

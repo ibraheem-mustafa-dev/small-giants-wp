@@ -569,7 +569,8 @@ def _feed(state, text):
 
 
 # ---------------------------------------------------------------- selectors
-STATE_MODS = re.compile(r'--(active|current|open|expanded|checked|selected|disabled)\b')
+# A price's `--current` is the amount now asked beside the old one, never a chosen state.
+STATE_MODS = re.compile(r'(?<!price)--(active|current|open|expanded|checked|selected|disabled)\b')
 SEL_STATE = re.compile(r':hover|:focus-visible|:focus-within|:focus\b|:active|:checked|:disabled|\[aria-(?:current|expanded|selected|checked|disabled|pressed)[^\]]*\]|\.is-[a-z0-9-]+|\[open\]|:open|:popover-open')
 
 
