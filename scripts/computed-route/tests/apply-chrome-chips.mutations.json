@@ -1,0 +1,5 @@
+[
+	{"file": "lib/apply-chrome-chips.mjs", "find": "const labels = byName.has( key( row.labels[ 0 ] ) ) ? row.labels : row.labels.slice( 1 );", "replace": "const labels = row.labels;", "why": "the draft's All chip is read as a term and blocks the order"},
+	{"file": "lib/apply-chrome-chips.mjs", "find": "if ( labels.every( ( l, i ) => l === byWords[ i ] ) ) {", "replace": "if ( false ) {", "why": "chips already in name order are written as a custom order"},
+	{"file": "lib/apply-chrome-chips.mjs", "find": "const ids = labels.map( ( l ) => byName.get( key( l ) ) );", "replace": "const ids = byWords.map( ( l ) => byName.get( key( l ) ) );", "why": "the ids are written in name order, not the draft's"}
+]

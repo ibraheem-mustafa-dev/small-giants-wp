@@ -41,7 +41,7 @@ export function optionsOf( bar ) {
 	return out;
 }
 
-const wp = ( site, args ) => assertSiteContact( { site } ) ?? spawnSync( 'wsl', [ '-d', 'Ubuntu', '-u', 'root', '--', 'bash', '-lc', `cd /var/www/${ site } && wp --allow-root ${ args }` ], { encoding: 'utf8' });
+export const siteWp = ( site, args ) => assertSiteContact( { site } ) ?? spawnSync( 'wsl', [ '-d', 'Ubuntu', '-u', 'root', '--', 'bash', '-lc', `cd /var/www/${ site } && wp --allow-root ${ args }` ], { encoding: 'utf8' });
 
 // The draft's progress bar as the page computes it: { position, height, backgroundImage, backgroundColor }, or null. `browser` is an
 // open Playwright browser (the applier's own), else one is launched for the read.
@@ -65,7 +65,7 @@ async function readBar( { origin, width, tpl, browser = null } ) {
 
 // The option step the applier runs with its own pass: reads the draft's bar and sets each option on the mirror (`write`), or reports
 // it. `site` is the copy the applier was named on (--site), else the first surface's own. Returns the rows [ { name, value, have, status } ]. `read` and `run` are the page read and the wp-cli call (replaceable in tests).
-export async function applyOptions( { repo = REPO, client, site: named = null, origin = 'http://127.0.0.1:5181', width = 1440, write = false, browser = null, say = console.log, read = readBar, run = wp } ) {
+export async function applyOptions( { repo = REPO, client, site: named = null, origin = 'http://127.0.0.1:5181', width = 1440, write = false, browser = null, say = console.log, read = readBar, run = siteWp } ) {
 	const surfaces = JSON.parse( fs.readFileSync( path.join( repo, 'sites', client, 'build', 'surfaces.json' ), 'utf8' ) );
 	const site = named ?? Object.values( surfaces ).find( ( s ) => s.site )?.site;
 	if ( ! /^local-[a-z0-9-]+$/.test( site ?? '' ) ) {

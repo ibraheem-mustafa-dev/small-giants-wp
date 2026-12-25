@@ -1,9 +1,10 @@
 // Applier family: chrome. Header, footer and drawer settings the clone leaves at their defaults and the draft shows: the animated
 // logo, the header strip leaving with the page, burger bars, drawer row and card hovers, a mega panel's drawer look (-drawer-look) and the tiers of the blocks inside it (-drawer-tiers), the open-status badge, the footer list
-// shift and the process steps' connector. Rules sit in apply-chrome-logo, -hover and -state; each (and -icons, a row's child icons) reads the draft's records, a
+// shift, the process steps' connector and the order of a post grid's filter chips. Rules sit in apply-chrome-logo, -hover and -state; each (and -icons, a row's child icons) reads the draft's records, a
 // computed read, or the client's data file, and returns nothing for a block it does not govern.
 import { logoRule } from './apply-chrome-logo.mjs';
 import { claimedRecords, hoverRule } from './apply-chrome-hover.mjs';
+import { chipOrderRule } from './apply-chrome-chips.mjs';
 import { drawerHideRule, drawerLookRule } from './apply-chrome-drawer-look.mjs';
 import { drawerButtonRule, drawerGridRule } from './apply-chrome-drawer-grid.mjs';
 import { drawerTiersRule } from './apply-chrome-drawer-tiers.mjs';
@@ -39,6 +40,6 @@ export const chrome = {
 		const look = drawerLookRule( ctx );
 		const pending = Object.fromEntries( look.filter( ( i ) => 'op' === i.status ).flatMap( ( i ) => i.writes ).filter( ( w ) => ! w.unset ).map( ( w ) => [ w.attr, w.value ] ) );
 		const after = Object.keys( pending ).length ? { ...ctx, saved: { ...ctx.saved, ...pending } } : ctx;
-		return [ ...look, ...drawerHideRule( ctx ), ...drawerGridRule( ctx ), ...drawerButtonRule( ctx ), ...[ drawerTiersRule, drawerRowInset, logoRule, hoverRule, iconRule, stateRule, groundRule, ( c ) => itemCardHover( { ...c, claimed: new Set( claimedRecords( c ) ) } ), arrowHover, headingLevel ].flatMap( ( rule ) => rule( after ) ) ];
+		return [ ...look, ...drawerHideRule( ctx ), ...drawerGridRule( ctx ), ...drawerButtonRule( ctx ), ...[ drawerTiersRule, drawerRowInset, logoRule, hoverRule, iconRule, stateRule, groundRule, ( c ) => itemCardHover( { ...c, claimed: new Set( claimedRecords( c ) ) } ), arrowHover, headingLevel, chipOrderRule ].flatMap( ( rule ) => rule( after ) ) ];
 	},
 };

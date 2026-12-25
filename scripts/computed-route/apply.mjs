@@ -40,7 +40,8 @@ import { secondWriter } from './lib/line-writers.mjs';
 import { fillRecords, lateWrites, paintsInState } from './lib/apply-late-write.mjs';
 import { withBuildTurn } from './lib/build-turn.mjs';
 import { workerCeiling } from './lib/worker-pool.mjs';
-import { applyOptions } from './apply-options.mjs';
+import { applyOptions, siteWp } from './apply-options.mjs';
+import { loadChipRows, readChipTerms } from './lib/apply-chrome-chips.mjs';
 import { loadDraftSource } from './lib/apply-intent.mjs';
 import { loadPanelGap } from './lib/apply-panel-gap.mjs';
 import { extrasOf, motionClose, motionNear, motionOf } from './lib/apply-hover.mjs';
@@ -402,6 +403,9 @@ async function main() {
 	const missing = templateNotice( template );
 	missing && console.log( `${ client }: ${ missing }` );
 	const skeleton = loadSkeleton( REPO, client );
+	// A filtered post grid's chip order needs the site's own term IDs (lib/apply-chrome-chips.mjs).
+	clientData.chipRows = loadChipRows( REPO, client );
+	clientData.terms = readChipTerms( { site, surfaces, blocks, chipRows: clientData.chipRows, run: siteWp } );
 	const tools = motionTools( db, rawSnapshot );
 	const record = fillRecords( path.join( REPO, 'sites', client, 'build' ) );
 	const lateRule = ( op ) => {
