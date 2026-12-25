@@ -71,6 +71,8 @@
 
 :where(.sgs-order-items .sgs-order-items__totals-row) {
 	display: flex;
+	/* The label sits on the amount's baseline, whatever the two sizes. */
+	align-items: baseline;
 	justify-content: space-between;
 	gap: 1rem;
 	padding: 0.25rem 0;

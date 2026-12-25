@@ -52,8 +52,8 @@ test( 'MUST FAIL: the order lines card\'s parts are found and paired with the or
 	const got = await read( CARD( LINE( '1 × Zookies · 20 pack', 'Classic oat · milk choc chips', '£21.50' ) ) );
 	assert.deepEqual( NAMES.map( ( n ) => ( got[ n ] || [] ).length ), [ 1, 1, 1, 1, 1, 1, 1, 1 ] );
 	assert.deepEqual( [ got.itemName[ 0 ].text, got.itemMeta[ 0 ].text, got.itemPrice[ 0 ].text, got.totalValue[ 0 ].text ], [ '1 × Zookies · 20 pack', 'Classic oat · milk choc chips', '£21.50', '£21.50' ] );
-	// The total part is the row (label and amount); its amount is the totalValue part (R116).
-	assert.equal( got.total[ 0 ].text, 'Paid£21.50' );
+	// The total part is the row's label word (R116: its amount is the totalValue part).
+	assert.equal( got.total[ 0 ].text, 'Paid' );
 	assert.equal( got.totals[ 0 ].text, 'Paid£21.50' );
 	const { rows, names } = blockRows( 'sgs/order-items' );
 	const reads = Object.fromEntries( [ ...NAMES, 'name', 'meta', 'price' ].map( ( n ) => [ n, wide( got[ n ] ?? got[ { name: 'itemName', meta: 'itemMeta', price: 'itemPrice' }[ n ] ] ) ] ) );
@@ -61,6 +61,8 @@ test( 'MUST FAIL: the order lines card\'s parts are found and paired with the or
 	const value = ( attr ) => look.writes.find( ( w ) => w.attr === attr )?.value;
 	// The rows' gap is the card's own 12px, the card being the lines' parent.
 	assert.match( JSON.stringify( value( 'rowGap' ) ), /12/ );
+	// The label word is bold though the row around it is not.
+	assert.equal( value( 'totalFontWeight' ), '700' );
 	// The options line is its own 13px, not the name's 15px.
 	assert.match( JSON.stringify( value( 'itemMetaFontSize' ) ), /13/ );
 	for ( const attr of [ 'itemNameFontSize', 'itemNameFontWeight', 'itemMetaFontSize', 'itemMetaColour', 'itemPriceFontWeight', 'rowGap' ] ) {
@@ -85,7 +87,7 @@ test( 'negative controls: a card of two lines reads each line, a totals row is n
 	assert.equal( ( control.row || [] ).length, 0 );
 	// With a delivery row before it, the totals row is the last one, the paid row.
 	const rows = await read( CARD( LINE( '1 × Zookies', 'Classic', '£21.50' ) ).replace( '<div style="display:flex;justify-content:space-between;padding-top:12px', '<div style="display:flex"><span>Delivery</span><span>£3.00</span></div><div style="display:flex;justify-content:space-between;padding-top:12px' ), [ 'totals', 'total', 'totalValue' ] );
-	assert.deepEqual( [ rows.totals[ 0 ].text, rows.total[ 0 ].text, rows.totalValue[ 0 ].text ], [ 'Paid£21.50', 'Paid£21.50', '£21.50' ] );
+	assert.deepEqual( [ rows.totals[ 0 ].text, rows.total[ 0 ].text, rows.totalValue[ 0 ].text ], [ 'Paid£21.50', 'Paid', '£21.50' ] );
 	const none = await read( '<div><p>Thanks</p><p>We have your order</p></div>' );
 	assert.deepEqual( NAMES.map( ( n ) => ( none[ n ] || [] ).length ), [ 0, 0, 0, 0, 0, 0, 0, 0 ] );
 } );

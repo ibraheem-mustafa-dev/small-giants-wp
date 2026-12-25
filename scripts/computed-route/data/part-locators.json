@@ -7051,7 +7051,20 @@
 					"pick": "last"
 				},
 				"total": {
-					"sameAs": "totals"
+					"_comment": "The total row's own settings style its label (the amount has totalValue on top), so they are read from the label word, not from the row around it.",
+					"from": "card",
+					"match": {
+						"childText": [
+							"words",
+							"currency"
+						],
+						"lacksAnchor": "lines"
+					},
+					"pick": "last",
+					"rel": {
+						"childIndex": 0,
+						"deepest": true
+					}
 				},
 				"totalValue": {
 					"from": "card",

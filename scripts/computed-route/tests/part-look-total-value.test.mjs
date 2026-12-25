@@ -47,14 +47,14 @@ const withTotalValueRows = ( rows ) => [
 		.map( ( r ) => ( { ...r, attr_name: r.attr_name.replace( /^total/, 'totalValue' ), css_element: 'totalValue' } ) ),
 ];
 
-test( 'MUST FAIL: the order items group has a totalValue part, and the total part is the row that holds the label and the amount', async () => {
+test( 'MUST FAIL: the order items group has a totalValue part, and the total part is the label word of the row that holds the label and the amount', async () => {
 	assert.ok( LOC.groups.orderitems.parts.totalValue, 'the totalValue part has a locator' );
 	const got = await read( CARD( "font-family:'Young Serif',serif;font-size:26px" ), [ 'total', 'totals', 'totalValue' ] );
 	assert.equal( got.totalValue?.length, 1 );
 	assert.equal( got.totalValue[ 0 ].text, '£21.50' );
 	assert.equal( got.total.length, 1 );
-	assert.equal( got.total[ 0 ].text, 'Paid£21.50', 'the total part is the row, not the amount' );
-	assert.equal( got.total[ 0 ].text, got.totals[ 0 ].text );
+	assert.equal( got.total[ 0 ].text, 'Paid', 'the total part is the label word, not the amount' );
+	assert.equal( got.totals[ 0 ].text, 'Paid£21.50' );
 } );
 
 test( 'MUST FAIL: a 26px amount in the display font is written to totalValue*, and the row and its label keep the page size (the total row is never written 26px)', async () => {
