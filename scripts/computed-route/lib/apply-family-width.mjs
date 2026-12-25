@@ -201,7 +201,9 @@ function tileHeight( { target, draft, live, saved, block, widths } ) {
 	if ( 'sgs/gallery' !== block ) {
 		return [];
 	}
-	const apart = widths.filter( ( w ) => size( draft[ w ] ) && size( live[ w ] ) && Math.abs( size( draft[ w ] ).h - size( live[ w ] ).h ) > 1 );
+	// A tile the draft gives a shape (an aspect-ratio of its own) takes its height from that shape and its width: a fixed height would
+	// break it at every other width.
+	const apart = widths.filter( ( w ) => size( draft[ w ] ) && size( live[ w ] ) && /^auto/.test( size( draft[ w ] ).ratio ?? 'auto' ) && Math.abs( size( draft[ w ] ).h - size( live[ w ] ).h ) > 1 );
 	if ( ! apart.length ) {
 		return [];
 	}

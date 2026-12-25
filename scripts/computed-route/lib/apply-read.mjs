@@ -103,7 +103,7 @@ export function factsOf( { items, props, resolveSrc } ) {
 		for ( let i = 0; i < queue.length && i < 300 && ! items; i++ ) {
 			const kids = [ ...queue[ i ].children ].filter( ( c ) => c.offsetWidth > 0 );
 			if ( kids.length >= 3 && kids.every( ( c ) => Math.abs( c.offsetWidth - kids[ 0 ].offsetWidth ) <= 1 ) ) {
-				items = { n: kids.length, w: kids[ 0 ].offsetWidth, h: kids[ 0 ].offsetHeight, parentW: queue[ i ].clientWidth };
+				items = { n: kids.length, w: kids[ 0 ].offsetWidth, h: kids[ 0 ].offsetHeight, parentW: queue[ i ].clientWidth, ratio: getComputedStyle( kids[ 0 ] ).aspectRatio };
 			} else if ( queue[ i ].children.length ) {
 				queue.push( ...queue[ i ].children );
 			}

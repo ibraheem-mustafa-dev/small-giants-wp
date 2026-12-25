@@ -225,3 +225,11 @@ test( 'negative controls: a form root holding every laid-out child, a root holdi
 	const placed = [ inventory[ 0 ], inventory[ 1 ], el( 'Root>Form@1#0/86#0', 340, { position: { 1440: 'absolute' } } ), inventory[ 3 ] ];
 	assert.equal( op( formCtx( { clientData: { inventories: { 'form-x': placed } } } ) ), 'op' );
 } );
+
+test( 'width: a gallery tile the draft gives a shape takes no fixed height', () => {
+	const tile = ( h, ratio ) => at( f( { items: { n: 4, w: 147, h, parentW: 600, ratio } } ) );
+	const decide = ( ratio ) => width.decide( { target, draft: tile( 147, ratio ), live: tile( 200, 'auto' ), saved: {}, block: 'sgs/gallery', db } ).filter( ( i ) => 'tile-height' === i.prop );
+	assert.equal( decide( '1 / 1' ).length, 0 );
+	assert.equal( decide( 'auto' ).length, 1 );
+	assert.equal( decide( 'auto 4 / 3' ).length, 1 );
+} );
