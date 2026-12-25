@@ -24,5 +24,6 @@
 	{"file": "lib/motion-layers.mjs", "find": "const back = ( 'state' === named.trigger || record.boundState ) && values.from ? keepFields( mdb, 'entrance.base', 'close.to', values.from, [] ) : {};", "replace": "const back = {};", "why": "a state transition snaps back instead of playing back"},
 	{"file": "lib/motion-layers.mjs", "find": "...( values.easing && mdb.field( 'entrance.base', 'close.closeEasing' ) ? { closeEasing: values.easing } : {} ) };", "replace": "};", "why": "the way back loses the draft's easing"},
 	{"file": "lib/fill-motion-element.mjs", "find": "\tlayer.close && walkObj( layer.close, 'close' );\n", "replace": "", "why": "the close timing is not snapped to the client's tokens"},
-	{"file": "lib/fill-motion-carried-turn.mjs", "find": "( inside.has( m[ 1 ] ) || own.has( m[ 1 ] ) )", "replace": "inside.has( m[ 1 ] )", "why": "the glyph's own slot no longer reaches its turning part"}
+	{"file": "lib/fill-motion-carried-turn.mjs", "find": "( inside.has( m[ 1 ] ) || own.has( m[ 1 ] ) )", "replace": "inside.has( m[ 1 ] )", "why": "the glyph's own slot no longer reaches its turning part"},
+	{"file": "lib/fill-motion-carried-turn.mjs", "find": "if ( 2 === both.length && both.includes( one ) ) {", "replace": "if ( false ) {", "why": "nothing open at rest ends in no turn"}
 ]

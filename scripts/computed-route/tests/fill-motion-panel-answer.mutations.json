@@ -1,4 +1,7 @@
 [
-	{"file": "lib/fill-motion.mjs", "find": "t.reveal?.panel ? own.filter", "replace": "t.reveal ? own.filter", "why": "every revealed element loses its mount entrance, a drawer's links among them"},
-	{"file": "lib/fill-motion.mjs", "find": "'css-animation' === r.mechanism && 'load' === r.trigger?.type", "replace": "false", "why": "a one-shot CSS animation on an answer is written as the answer's load entrance"}
+	{"file": "lib/fill-motion.mjs", "find": "t.reveal?.panel || ( discloses(", "replace": "t.reveal || ( discloses(", "why": "every revealed element loses its mount entrance, a drawer's links among them"},
+	{"file": "lib/fill-motion.mjs", "find": "'css-animation' === r.mechanism && 'load' === r.trigger?.type", "replace": "false", "why": "a one-shot CSS animation on an answer is written as the answer's load entrance"},
+	{"file": "lib/fill-motion.mjs", "find": "( discloses( n, nodes, mdb ) && disclosurePanel( key, template ) )", "replace": "false", "why": "the answer the draft shows open at load takes a load entrance"},
+	{"file": "lib/fill-motion.mjs", "find": "( discloses( n, nodes, mdb ) && disclosurePanel( key, template ) )", "replace": "disclosurePanel( key, template )", "why": "content in a block that opens nothing loses its mount entrance"},
+	{"file": "lib/fill-motion.mjs", "find": "mountedBy.includes( e.attrs?.[ 'aria-expanded' ] )", "replace": "true", "why": "any condition counts as a disclosure's"}
 ]

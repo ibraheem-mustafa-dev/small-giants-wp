@@ -400,6 +400,24 @@ export function sameTriggerResolved( records ) {
 // applies and ends.
 const onInsert = ( r ) => 'mount' === r.trigger?.type || ( 'css-animation' === r.mechanism && 'load' === r.trigger?.type && 'infinite' !== r.iterations && Infinity !== r.iterations );
 
+// Whether the draft element `key` is a disclosure's panel: a condition that mounts it is the value a control states as its
+// `aria-expanded` (`<sc-if value="{{ q.open }}">` beside `aria-expanded="{{ q.open }}"`).
+export function disclosurePanel( key, template ) {
+	const el = template?.elements?.[ key ];
+	const mountedBy = ( el?.membership?.scIf || [] ).map( ( c ) => c.value );
+	return mountedBy.length > 0 && Object.values( template.elements ).some( ( e ) => e.component === el.component && mountedBy.includes( e.attrs?.[ 'aria-expanded' ] ) );
+}
+
+// Whether the node, or a block it is placed in, publishes the open state of a disclosure (it opens its own panels).
+const discloses = ( n, nodes, mdb ) => {
+	for ( let x = n; x; x = nodes[ x.parent ] ) {
+		if ( mdb.statesOf( x.name ).includes( 'expanded' ) ) {
+			return true;
+		}
+	}
+	return false;
+};
+
 const STILL_BY_MOVE = JSON.parse( readFileSync( new URL( '../data/still-by-move.json', import.meta.url ), 'utf-8' ) );
 
 // A zero hover move on each part that holds still: it joins the part's motion layers, whose paint and timing stay.
@@ -554,8 +572,8 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 			}
 			// A closed disclosure's answer is mounted by opening its panel (`reveal.panel`, lib/skeleton-widgets.mjs): what the draft plays on
 			// mount there (a mount record or a one-shot CSS animation, which starts as its element is inserted) is the panel's opening,
-			// which the disclosure block plays itself.
-			for ( const r of t.reveal?.panel ? own.filter( onInsert ) : [] ) {
+			// which the disclosure block plays itself. The panel the draft shows open at load is the same template element, read at rest.
+			for ( const r of t.reveal?.panel || ( discloses( n, nodes, mdb ) && disclosurePanel( key, template ) ) ? own.filter( onInsert ) : [] ) {
 				out.notes.push( { ...where, text: `${ r.id }: plays when the answer's panel opens, which the disclosure does itself` } );
 				used.push( r.id );
 				own = own.filter( ( x ) => x !== r );

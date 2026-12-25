@@ -37,3 +37,22 @@ test( 'MUST FAIL: a one-shot CSS animation on a disclosure answer starts as its 
 	assert.equal( run( panel, { records: [ css ] } ).entrance, null );
 	assert.ok( run( null, { records: [ css ] } ).entrance?.base, 'the same record on an element on the page at load is its entrance' );
 } );
+
+// The panel the draft shows open at load carries no `reveal`: the draft's own condition and `aria-expanded` name it.
+const openAtLoad = ( { expanded = '{{ q.open }}', host = 'sgs/accordion', when = '{{ q.open }}' } = {} ) => {
+	const flat = [ { name: host, attributes: {}, ref: 'h0' }, { name: 'sgs/text', attributes: {}, ref: 'r0' } ];
+	const nodes = [ { index: 0, name: host, node: {}, targets: [] }, { index: 1, parent: 0, name: 'sgs/text', node: { draftRef: { tpl: ANSWER } }, targets: [ { id: '1:', index: 1, slot: '', finder: { tpl: ANSWER } } ] } ];
+	const template = { elements: { 'Site/39': { component: 'Site', membership: { scIf: [ { value: when } ] } }, 'Site/37': { component: 'Site', attrs: { 'aria-expanded': expanded } } } };
+	motionWrites( { nodes, flat, refOf: ( x ) => x.ref, records: [ FADE ], mdb, schema, rawSnapshot: {}, rootComponent: 'Site', template } );
+	return flat[ 1 ].attributes.sgsMotion?.elements?.root?.entrance ?? null;
+};
+
+test( 'MUST FAIL: the answer the draft shows open at load takes no load entrance either', () => {
+	assert.equal( openAtLoad(), null );
+} );
+
+test( 'content behind another condition, or in a block that opens nothing, keeps its entrance', () => {
+	assert.ok( openAtLoad( { when: '{{ isHelp }}' } )?.base, 'a page condition no control states' );
+	assert.ok( openAtLoad( { expanded: '{{ menuOpen }}' } )?.base, 'another control\'s state' );
+	assert.ok( openAtLoad( { host: 'sgs/container' } )?.base, 'no disclosure block plays the opening' );
+} );
