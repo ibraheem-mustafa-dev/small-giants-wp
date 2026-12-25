@@ -8,6 +8,9 @@
 //   - `external` (a scheme or `//` link), `site` (already root-relative) and `anchor` (an in-page `#part`): the href as it is;
 //   - `none`: a bare `#` or empty href whose click handler reaches no single page (url left empty, as before); `routes` names
 //     the pages it reaches and `navigates` marks a handler the routing read as a click that moves, not a control;
+//   - a `#` link whose handler only opens a panel, on a control that does not open by itself (hover, focus, an `aria-expanded`
+//     state), whose words another handler of that draft file hands the shop filter (`shopWith('All brands')` for the link
+//     "All brands"): that handler's address, without a filter that only words the heading (saidDestination). No handler, or two addresses, leaves it `none`;
 //   - a product link (the page map's `product` row) whose `?id=` is a product of the client's draft catalogue
 //     (sites/<client>/build/catalogue.json, FR-48-92, not dropped in the review): that product's address
 //     (`/<product base>/<slug>/`, the slug the site build gives it); a query key that names one of its choices with one
@@ -49,7 +52,11 @@ export const handlerOf = ( value ) => /^\s*\{\{\s*([^}\s]+)\s*\}\}\s*$/.exec( St
 export const elementHandler = ( e ) => /sc-camel-on-click="(\{\{[^"]*\}\})"/.exec( e?.snippet || '' )?.[ 1 ] ?? null;
 
 // The click handler on the element's own start tag, or null (a long tag's snippet can end inside it).
-export const ownHandler = ( e ) => elementHandler( { snippet: /^\s*<(?:"[^"]*"|[^">])*/.exec( e?.snippet || '' )?.[ 0 ] } );
+const ownTag = ( e ) => /^\s*<(?:"[^"]*"|[^">])*/.exec( e?.snippet || '' )?.[ 0 ] || '';
+export const ownHandler = ( e ) => elementHandler( { snippet: ownTag( e ) } );
+
+// A control that opens its panel by itself (hover or focus, or a stated open state): the panel is what it is for.
+const OPENS_ITSELF = /sc-camel-on-(?:mouse-enter|mouse-over|pointer-enter|focus)=|\saria-(?:expanded|haspopup)=/;
 
 // The draft list whose loop the element's click handler reads (`{{ b.go }}` inside `<sc-for list="{{ topBrands }}" as="b">`):
 // the innermost loop around the element (the inventory's membership) whose variable the handler starts with, or null.
@@ -212,10 +219,33 @@ function filtered( hit, cases, item, ctx ) {
 	return { ...hit, value: `${ at }${ at.includes( '?' ) ? '&' : '?' }${ text }${ fragment.length ? `#${ fragment.join( '#' ) }` : '' }` };
 }
 
+// The address the draft names with `words`: a handler of `file` that moves to the shop with a filter holding exactly those
+// words, or null (none, or two that lead to different addresses).
+function saidDestination( words, file, ctx ) {
+	const said = words.trim();
+	const found = new Map();
+	for ( const [ k, cases ] of ctx?.goFilters || [] ) {
+		const routes = [ ...( ctx.goRoutes.get( k ) || [] ) ];
+		const { set = [], of } = cases[ 0 ] || {};
+		if ( k.split( '\u0000' )[ 0 ] !== file || ! ctx.moves.has( k ) || 1 !== routes.length || 1 !== cases.length || of || ! set.length || ! set.every( ( s ) => said === s.value ) ) {
+			continue;
+		}
+		const hit = toRow( routes[ 0 ], ctx );
+		if ( 'address' === hit.kind && 'shop' === ctx.routeRow.get( routes[ 0 ] )?.postType ) {
+			const to = filtered( hit, cases, null, ctx );
+			// A filter that only words the shop's heading lists the same products: the link is to the shop page itself.
+			const page = /\?sgs_heading=[^&#]*(#|$)/.test( to.value || '' ) ? hit : to;
+			null !== page.value && found.set( page.value, page );
+		}
+	}
+	return 1 === found.size ? found.values().next().value : null;
+}
+
 // One draft href (and, for `#` or an empty href, the element's click handler) resolved. o: { file (the draft file the link
-// sits in), handler (its `{{ x }}` click handler), loop (the list that handler's loop runs over, handlerLoop), item (the words
+// sits in), handler (its `{{ x }}` click handler), words (the link's own words, where it may take the address the draft
+// names with them), loop (the list that handler's loop runs over, handlerLoop), item (the words
 // of the loop item clicked, by field) }. `ctx` null resolves with no page map: every draft route is unresolved.
-export function resolveDraftLink( href, ctx, { file = '', handler = null, loop = null, item = null } = {} ) {
+export function resolveDraftLink( href, ctx, { file = '', handler = null, loop = null, item = null, words = null } = {} ) {
 	const h = String( href ?? '' ).trim();
 	if ( ! h || '#' === h ) {
 		const k = `${ file }\u0000${ handlerOf( handler ) }`;
@@ -229,7 +259,8 @@ export function resolveDraftLink( href, ctx, { file = '', handler = null, loop =
 			const cases = loop ? ctx.loopFilters.get( `${ k }\u0000${ loop }` ) : ctx.goFilters.get( k );
 			return cases && 'address' === hit.kind && 'shop' === ctx.routeRow.get( named[ 0 ] )?.postType ? filtered( hit, cases, item, ctx ) : hit;
 		}
-		return { kind: 'none', ...( named.length ? { routes: named } : {} ), ...( ctx?.moves?.has( k ) ? { navigates: true } : {} ) };
+		const said = words && handlerOf( handler ) && ! named.length && ! ctx?.moves?.has( k ) ? saidDestination( words, file, ctx ) : null;
+		return said || { kind: 'none', ...( named.length ? { routes: named } : {} ), ...( ctx?.moves?.has( k ) ? { navigates: true } : {} ) };
 	}
 	if ( EXTERNAL.test( h ) ) {
 		return { kind: 'external', value: h };
@@ -300,7 +331,8 @@ export function draftLinksFor( { repo, client, routing = null, proposedRows = nu
 export const siteLinkResolver = ( ctx, rootComponent = null, itemOf = null ) => ( href, e, item = null ) => {
 	const handler = ownHandler( e );
 	const loop = handlerLoop( e, handler );
-	return resolveDraftLink( href, ctx, { file: elementFile( e, rootComponent ), handler, loop, item: item ?? ( loop ? itemOf?.( e, handlerOf( handler ).split( '.' )[ 0 ] ) ?? null : null ) } );
+	const words = OPENS_ITSELF.test( ownTag( e ) ) ? null : String( e?.allText ?? e?.words ?? '' );
+	return resolveDraftLink( href, ctx, { file: elementFile( e, rootComponent ), handler, words, loop, item: item ?? ( loop ? itemOf?.( e, handlerOf( handler ).split( '.' )[ 0 ] ) ?? null : null ) } );
 };
 
 // The site address one draft element links to by itself, or null: its own href, else (a `#` or empty href) its own click
