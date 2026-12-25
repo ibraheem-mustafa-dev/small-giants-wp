@@ -43,8 +43,11 @@
 .sgs-gift-order__tiles {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-	gap: 0.75rem;
 	margin: 0 0 1em;
+}
+
+:where(.sgs-gift-order__tiles) {
+	gap: 0.75rem;
 }
 
 /* With nothing after them (the gift fields show once the gift tile is chosen) the step's own padding is the space below. */
@@ -181,6 +184,10 @@
 	height: 1.375rem;
 	border: 2px solid currentColor;
 	border-radius: 50%;
+}
+
+/* The mark's own size inside its fixed circle: a default, so the line's type settings leave it alone. */
+:where(.sgs-gift-order__tick) {
 	font-size: 0.6875rem;
 	line-height: 1;
 }

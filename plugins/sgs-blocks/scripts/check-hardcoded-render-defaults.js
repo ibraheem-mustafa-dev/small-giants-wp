@@ -466,6 +466,8 @@ const ATTR_ELEMENT_OVERRIDES = {
 	'account::orderDetailItemMetaMarginTop': [ 'order-detail-item-meta-margin-top' ],
 	'account::tabHeadingMarginBottom': [ 'tab-heading-margin-bottom' ],
 	'account::signedOutMaxWidth': [ 'signed-out-max-width' ],
+	// sgs/gift-order: the tile gap is the space between the two tiles (`__tiles`), never the space inside one (`__tile`).
+	'gift-order::giftTileGap': [ 'tiles' ],
 };
 
 /**
