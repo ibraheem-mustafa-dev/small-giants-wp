@@ -10,6 +10,9 @@
 //     photo keeps its place in the grid.
 // The card style is read from where the picture sits: a picture out of flow under the title (absolutely placed, or the
 // tile's own background) is the overlay style; a picture in flow beside the title is the default card style.
+// An overlay tile is its picture's frame, so the grid also takes what the tiles share (`rule.tileSettings`): the ratio every
+// tile is given (`aspect-ratio`), the gradient layer every pictured tile lays over its photo, and, where the tiles still
+// waiting for a photo all sit on one plain colour and each draws its glyph, that colour as the block's no-picture tile.
 // A card whose action has no address in the draft (a "#" link or a control whose click navigates by script) gets a named
 // handover for its link, never a guessed address; a tile drawing an inline SVG glyph is its card's glyph image (lib/tile-glyphs.mjs: the
 // drawing as an uploaded file, the grid's glyph size from its drawn width), and one whose svg markup was not read names the glyph as a handover.
@@ -22,7 +25,7 @@
 // container of its own. The card style is the default; no picture is written.
 // Pure: the inventory model, the rule and the currency pattern in, the grids out.
 import { templateKey } from './fact-key.mjs';
-import { tileGlyph, glyphSizeOf } from './tile-glyphs.mjs';
+import { tileGlyph, glyphSizeOf, glyphHeightOf } from './tile-glyphs.mjs';
 
 const shown = ( e ) => Object.values( e.visible || {} ).some( Boolean );
 const loopOf = ( e ) => ( e.membership || [] ).filter( ( x ) => 'sc-for' === x.kind ).map( ( x ) => templateKey( { dc: e.template, tpl: x.tpl } ) ).at( -1 ) ?? null;
@@ -38,6 +41,12 @@ const paintsPicture = ( e ) => 'img' === e.tag || /background(?:-image)?\s*:[^;]
 // The elements that draw a picture or stand for one still to come (an <image-slot> the client fills later): no text tile holds one.
 const PICTURE_TAGS = new Set( [ 'img', 'picture', 'svg', 'video', 'canvas', 'iframe', 'image-slot' ] );
 const onlyOne = ( list ) => ( 1 === list.length ? list[ 0 ] : null );
+// One declaration of an element's inline style, or ''.
+const styleOf = ( e, prop ) => new RegExp( `(?:^|;)\\s*${ prop }\\s*:\\s*([^;]+)`, 'i' ).exec( String( e.attrs?.style ?? '' ) )?.[ 1 ].trim() ?? '';
+const groundOf = ( e ) => styleOf( e, 'background-color' ) || styleOf( e, 'background' );
+const gradientOf = ( e ) => [ styleOf( e, 'background-image' ), styleOf( e, 'background' ) ].find( ( v ) => /gradient\(/i.test( v ) && ! /url\(/i.test( v ) ) ?? '';
+// The one value every entry of a list holds, or ''.
+const agreed = ( list ) => ( list.length && list.every( ( v ) => v && v === list[ 0 ] ) ? list[ 0 ] : '' );
 const outOfFlow = ( e ) => Object.entries( e.visible || {} ).filter( ( [ , v ] ) => v ).every( ( [ w ] ) => [ 'absolute', 'fixed' ].includes( e.position?.[ w ] ) );
 
 // { grids: Map( parent key -> { block, attributes, tiles, handovers, reason } ), notes: [ text ] }.
@@ -136,9 +145,28 @@ function tileGrids( { m, rule, money, text } ) {
 		const titleEl = text || ! over ? null : inside[ 0 ].findLast( ( d ) => m.words( d ) && ! outOfFlow( d ) );
 		const wrapEl = titleEl && m.byKey[ titleEl.parentKey ];
 		const captionAt = rule.captionSettings && wrapEl && wrapEl !== items[ 0 ] && inside[ 0 ].includes( wrapEl ) && ! outOfFlow( wrapEl ) ? wrapEl.key : null;
+		const look = {};
+		const T = ! text && over ? rule.tileSettings : null;
+		if ( T ) {
+			const ratio = agreed( items.map( ( it ) => styleOf( it, 'aspect-ratio' ) ) );
+			T.ratio && ratio && 'auto' !== ratio && ( look[ T.ratio ] = { desktop: ratio } );
+			const fade = agreed( inside.flatMap( ( els, i ) => ( pictures[ i ] ? [ els.filter( outOfFlow ).map( gradientOf ).find( Boolean ) ?? '' ] : [] ) ) );
+			T.gradient && fade && ( look[ T.gradient ] = fade );
+			const bare = items.map( ( it, i ) => i ).filter( ( i ) => ! pictures[ i ] );
+			const ground = agreed( bare.map( ( i ) => groundOf( items[ i ] ) ) );
+			if ( T.fallback && /^(?:#[0-9a-f]{3,8}|(?:rgb|hsl)a?\([^)]*\))$/i.test( ground ) && bare.every( ( i ) => glyphs[ i ] ) ) {
+				look[ T.fallback.on ] = true;
+				look[ T.fallback.colour ] = ground;
+			}
+			// The caption column's alignment (start is the block's own) and the drawing's height where it is not square.
+			const align = captionAt ? { center: 'center', end: 'end', 'flex-end': 'end' }[ styleOf( wrapEl, 'align-items' ) ] : null;
+			T.align && align && ( look[ T.align ] = align );
+			const height = size ? glyphHeightOf( glyphs ) : null;
+			T.glyphHeight && height && ( look[ T.glyphHeight ] = height );
+		}
 		grids.set( holder.key, {
 			block: rule.block,
-			attributes: { ...( V ? { [ V.setting ]: over ? V.over : V.beside } : {} ), ...( size && rule.glyphSizeSetting ? { [ rule.glyphSizeSetting ]: size } : {} ) },
+			attributes: { ...look, ...( V ? { [ V.setting ]: over ? V.over : V.beside } : {} ), ...( size && rule.glyphSizeSetting ? { [ rule.glyphSizeSetting ]: size } : {} ) },
 			tiles: items.map( ( it ) => it.key ),
 			...( ! unread && glyphs.some( Boolean ) ? { glyphs } : {} ),
 			...( captionAt ? { captionAt, captionTitleAt: titleEl.key } : {} ),

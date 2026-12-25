@@ -22,7 +22,15 @@ export const glyphFile = ( svg ) => `tile-glyph-${ createHash( 'sha256' ).update
 // The markup as a standalone file: the namespace an <img> needs, and nothing else changed.
 const standalone = ( svg ) => ( /^\s*<svg\b[^>]*\sxmlns=/i.test( svg ) ? svg : svg.replace( /^\s*<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"' ) ).trim();
 
-// The glyph of one tile from the tile's shown elements: { svg, file, width } when the tile draws exactly one inline svg with readable
+// The height the drawings share where it differs from their shared width, as a CSS length, or null: a drawing wider than tall keeps
+// its own box, not a square one.
+export function glyphHeightOf( glyphs ) {
+	const sizes = [ ...new Set( glyphs.filter( Boolean ).map( ( g ) => `${ g.width }/${ g.height }` ) ) ];
+	const [ width, height ] = 1 === sizes.length ? sizes[ 0 ].split( '/' ).map( Number ) : [];
+	return height > 0 && width > 0 && Math.abs( width - height ) >= 1 ? `${ height }px` : null;
+}
+
+// The glyph of one tile from the tile's shown elements: { svg, file, width, height } when the tile draws exactly one inline svg with readable
 // markup (`width`: its drawn width at 1440, px), null when it draws none, several, or one whose markup the inventory did not read.
 export function tileGlyph( els ) {
 	const drawn = els.filter( ( d ) => 'svg' === d.tag );
@@ -31,8 +39,11 @@ export function tileGlyph( els ) {
 		return null;
 	}
 	const svg = standalone( one.svg );
-	const width = Number( one.box?.[ 1440 ]?.w );
-	return { svg, file: glyphFile( svg ), width: Number.isFinite( width ) && width > 0 ? Math.round( width * 100 ) / 100 : null };
+	const [ width, height ] = [ 'w', 'h' ].map( ( side ) => {
+		const n = Number( one.box?.[ 1440 ]?.[ side ] );
+		return Number.isFinite( n ) && n > 0 ? Math.round( n * 100 ) / 100 : null;
+	} );
+	return { svg, file: glyphFile( svg ), width, height };
 }
 
 // The block-wide glyph size the tiles' drawn width asks for, as the CSS length the setting holds, or null: every tile that draws a

@@ -219,6 +219,15 @@ if ( null !== $card_pad_mob ) {
 // rule (glyph-fallback.php); empty inputs leave the property unset so
 // style.css's own var() fallback chain renders exactly as before.
 $card_grid_native_css .= sgs_card_grid_glyph_css( $root_sel, $glyph_colour, $glyph_size, $image_fallback_colour );
+// A drawing that is not square has its own height, and the overlay caption (glyph, title, subtitle) its own alignment.
+$card_grid_glyph_height = sgs_css_length_value( (string) ( $attributes['glyphHeight'] ?? '' ) );
+if ( '' !== $card_grid_glyph_height ) {
+	$card_grid_native_css .= $root_sel . '{--sgs-card-grid-glyph-height:' . $card_grid_glyph_height . ';}';
+}
+$card_grid_caption_align = (string) ( $attributes['captionAlign'] ?? '' );
+if ( in_array( $card_grid_caption_align, array( 'start', 'center', 'end' ), true ) ) {
+	$card_grid_native_css .= $root_sel . ' .sgs-card-grid__overlay{align-items:' . $card_grid_caption_align . ';text-align:' . $card_grid_caption_align . ';}';
+}
 
 // Block-wide image overlay (image-overlay.php) — one scoped rule targeting
 // `.sgs-card-grid__image-overlay`; empty when neither overlayColour nor

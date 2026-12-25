@@ -62,6 +62,8 @@ export default function CardGridCanvas( {
 	const {
 		variant,
 		glyphSize,
+		glyphHeight,
+		captionAlign,
 		glyphColour,
 		imageFallback,
 		imageFallbackColour,
@@ -232,7 +234,10 @@ export default function CardGridCanvas( {
 										aria-hidden="true"
 										style={ {
 											width: glyphSize || '32px',
-											height: glyphSize || '32px',
+											height:
+												glyphHeight ||
+												glyphSize ||
+												'32px',
 										} }
 									>
 										<img
@@ -335,9 +340,15 @@ export default function CardGridCanvas( {
 											{ variant === 'overlay' && (
 												<div
 													className="sgs-card-grid__overlay"
-													style={
-														cardPreview.bodyStyle
-													}
+													style={ {
+														...cardPreview.bodyStyle,
+														alignItems:
+															captionAlign ||
+															undefined,
+														textAlign:
+															captionAlign ||
+															undefined,
+													} }
 												>
 													{ glyphInCaption &&
 														glyphNode }

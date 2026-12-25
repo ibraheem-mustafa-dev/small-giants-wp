@@ -255,6 +255,7 @@
 			"glyphSizeSetting": "glyphSize",
 			"captionSettings": [ "cardPadding" ],
 			"captionTitleSettings": [ "titleColour" ],
+			"tileSettings": { "ratio": "imageRatio", "gradient": "overlayGradient", "fallback": { "on": "imageFallback", "colour": "imageFallbackColour" }, "align": "captionAlign", "glyphHeight": "glyphHeight" },
 			"glyphHandover": "the cards draw an inline SVG glyph the route could not read from the rendered draft: upload each card's glyph as its glyph image (glyphImage)"
 		},
 		"textTileGrid": {

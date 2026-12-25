@@ -131,3 +131,16 @@ test( 'a "photo to come" label drawn out of flow after the caption is no title: 
 	assert.equal( g.captionAt, 'Root/13#0' );
 	assert.equal( g.captionTitleAt, 'Root/12#0' );
 } );
+
+// An overlay tile is its picture's frame: the ratio, the fade over the photo and the no-photo ground are the grid's own.
+test( 'the tiles’ shape, fade and no-photo ground are written on the grid', () => {
+	const { grid } = propose();
+	// A painting setting is the node's decision (`decided`), which Fill writes; the others are its attributes.
+	const set = { ...grid.attributes, ...grid.decided };
+	assert.deepEqual( set.imageRatio, { desktop: '4 / 5' } );
+	assert.equal( set.overlayGradient, 'linear-gradient(rgba(20, 20, 20, 0) 38%, rgba(20, 20, 20, 0.72) 100%)' );
+	assert.equal( set.imageFallback, true );
+	assert.equal( set.imageFallbackColour, 'rgb(43, 39, 33)' );
+	assert.equal( set.captionAlign, 'center' );
+	assert.equal( set.glyphHeight, '30px' );
+} );

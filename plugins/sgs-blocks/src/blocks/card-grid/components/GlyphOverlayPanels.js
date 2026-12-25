@@ -8,7 +8,11 @@ import {
 	SelectControl,
 	RangeControl,
 } from '@wordpress/components';
-import { ImageFallbackToggle, SgsLengthControl } from '../../../components';
+import {
+	ImageFallbackToggle,
+	LogicalAlignControl,
+	SgsLengthControl,
+} from '../../../components';
 import { SGS_LENGTH_UNITS, sgsNormaliseLength } from '../../../utils';
 import { OVERLAY_BLEND_MODE_OPTIONS } from './card-grid-options';
 
@@ -16,6 +20,9 @@ import SgsFreeTextField from '../../../components/SgsFreeTextField';
 export default function GlyphOverlayPanels( { attributes, setAttributes } ) {
 	const {
 		glyphSize,
+		glyphHeight,
+		captionAlign,
+		variant,
 		imageFallback,
 		noImageLabel,
 		overlayColour,
@@ -53,6 +60,31 @@ export default function GlyphOverlayPanels( { attributes, setAttributes } ) {
 						'sgs-blocks'
 					) }
 				/>
+				<SgsLengthControl
+					scale="font-size"
+					label={ __( 'Glyph height', 'sgs-blocks' ) }
+					value={ glyphHeight || '' }
+					units={ SGS_LENGTH_UNITS }
+					presets={ false }
+					onChange={ ( val ) =>
+						setAttributes( {
+							glyphHeight: sgsNormaliseLength( val ) || '',
+						} )
+					}
+					help={ __(
+						'For a drawing wider or taller than square. Empty uses the glyph size.',
+						'sgs-blocks'
+					) }
+				/>
+				{ 'overlay' === variant && (
+					<LogicalAlignControl
+						label={ __( 'Caption alignment', 'sgs-blocks' ) }
+						value={ captionAlign }
+						onChange={ ( val ) =>
+							setAttributes( { captionAlign: val } )
+						}
+					/>
+				) }
 				<ImageFallbackToggle
 					attributes={ attributes }
 					setAttributes={ setAttributes }

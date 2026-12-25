@@ -132,7 +132,7 @@
 	align-items: center;
 	justify-content: center;
 	width: var(--sgs-card-grid-glyph-size, 32px);
-	height: var(--sgs-card-grid-glyph-size, 32px);
+	height: var(--sgs-card-grid-glyph-height, var(--sgs-card-grid-glyph-size, 32px));
 	padding: 6px;
 	box-sizing: content-box;
 	border-radius: 50%;

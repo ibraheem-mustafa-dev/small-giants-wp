@@ -320,6 +320,19 @@
             }
           }
         },
+        "overlay": {
+          "absentIn": [ "products" ],
+          "absentWhy": "source wc-product / cpt-collection print each result as the grid's template sgs/product-card, never the grid's own cards; every card part is a target of the template card's own Effects panel",
+          "selector": ".sgs-card-grid__overlay",
+          "label": "Caption over the picture",
+          "order": 9,
+          "clusters": [
+            "layout"
+          ],
+          "attrMap": {
+            "css:align-items": "captionAlign"
+          }
+        },
         "imageOverlay": {
           "absentIn": [ "products" ],
           "absentWhy": "source wc-product / cpt-collection print each result as the grid's template sgs/product-card, never the grid's own cards; every card part is a target of the template card's own Effects panel",
@@ -352,10 +365,12 @@
           "label": "Card glyph",
           "order": 6,
           "clusters": [
-            "text"
+            "text",
+            "layout"
           ],
           "attrMap": {
-            "css:color": "glyphColour"
+            "css:color": "glyphColour",
+            "css:height": "glyphHeight"
           },
           "_note": "FR-31-nn candidate: a per-item glyph icon (`items[].glyph`, a Lucide slug) rendered as `.sgs-card-grid__glyph` inside `.sgs-card-grid__image-wrap`, over the image or over the image-fallback tile. `glyphColour`/`glyphSize` are block-wide (one glyph treatment for every card, same scope as `cardBackground`) — resolved in the block's own `src/blocks/card-grid/glyph-fallback.php` helper file (kept out of render.php, which is already over the 300-line guidance) via a `--sgs-card-grid-glyph-colour` custom property, not a direct override, so an unset colour still inherits the theme's inverse-text token (FR-35-5 pattern). `clusters: [\"text\"]` added 2026-09-24 (compliance fix) — `css:color` is a `text` cluster member (mirrors sgs/icon's own `icon` element, which resolves its `iconColour` attrMap the same way); with `clusters: []` the attrMap was declared but never consulted by check-element-manifest-conformance.js's cluster-resolution pass, so `glyphColour` reported as an ORPHAN despite the mapping being correct. `glyphSize` has no css: mapping (a custom-property-driven size, not a standard cluster member, same honest gap as sgs/icon's own `iconSize`) and stays an unclaimed orphan by the same precedent."
         },
@@ -1317,6 +1332,17 @@
       "type": "string",
       "default": "32px",
       "description": "Size (a CSS length — px/em/rem) of the per-item glyph icon and the image-fallback initial letter. One glyph treatment shared block-wide, matching items[].glyph being per-item content but not per-item styled. A CSS-length string with a real unit picker (Spec 35 C5), not a raw-px number."
+    },
+    "glyphHeight": {
+      "type": "string",
+      "default": "",
+      "description": "Height (a CSS length) of the per-item glyph icon or drawing where it is not square. Empty keeps the glyph size."
+    },
+    "captionAlign": {
+      "type": "string",
+      "enum": [ "", "start", "center", "end" ],
+      "default": "",
+      "description": "Overlay style: how the glyph, title and subtitle sit across the caption. Empty keeps the start."
     },
     "glyphColour": {
       "type": "string",
