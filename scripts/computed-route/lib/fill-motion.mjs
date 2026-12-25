@@ -43,6 +43,15 @@ import { blockMediaSlots } from './media/slots.mjs';
 
 export { elementMotion, elementEffects, renderRefutes, widestSample } from './fill-motion-element.mjs';
 
+// `<target>SlideMoves`: how much of a part moves when it slides, on each of the block's motion targets that has the setting.
+const slideMovesAttr = ( target ) => `${ target }SlideMoves`;
+
+/** The settings of a block the motion writer sets for a part the draft moves whole as a painted circle. */
+export function slideMovesSettings( db, block ) {
+	const names = new Set( db.prepare( 'SELECT attr_name FROM block_attributes WHERE block_slug = ?' ).all( block ).map( ( r ) => r.attr_name ) );
+	return db.prepare( 'SELECT target FROM motion_targets WHERE block_slug = ?' ).all( block ).map( ( r ) => slideMovesAttr( r.target ) ).filter( ( a ) => names.has( a ) );
+}
+
 export const COVERAGE_WRITES = [
 	'construct:helmet-script',
 	'construct:keyframes',
@@ -680,7 +689,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 				pending.push( target );
 			}
 			// A part the draft moves on hover that is itself a painted circle moves whole: the block's `<part>SlideMoves` setting says so.
-			const slides = `${ target }SlideMoves`;
+			const slides = slideMovesAttr( target );
 			const moved = Object.keys( m.element.hover?.state?.values ?? {} ).some( ( k ) => /^(?:translate|scale|rotate)/.test( k ) );
 			if ( moved && hasAttr?.( n.name, slides ) && keys.some( ( k ) => paintsCircle( facts?.elements?.[ k ]?.template ) ) ) {
 				const { before, after } = setAttr( flat[ n.index ], { attr: slides, value: 'circle' } );

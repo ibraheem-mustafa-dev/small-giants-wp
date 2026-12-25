@@ -5,6 +5,7 @@
 // Writers: the resolver (a state setting whose stored property is a real CSS property, lib/db.mjs::candidates), lib/fill-hover-cover.mjs
 // (a hover switch and the shift settings of a `...HoverStill` switch's prefix), lib/fill-preset.mjs (the preset's `builtInHoverLift`),
 // lib/fill-part-look.mjs (the down shift of a chosen element a part locator finds: `…SelectedOffsetY`).
+// lib/fill-motion.mjs (a motion target's `<target>SlideMoves`, for a painted circle the draft's hover moves whole).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,6 +13,7 @@ import { openDb, listedProperties } from '../lib/db.mjs';
 import { isCssProperty } from '../lib/css-families.mjs';
 import { hoverSwitches } from '../lib/fill-hover-cover.mjs';
 import { lookRowsOf } from '../lib/fill-part-look.mjs';
+import { slideMovesSettings } from '../lib/fill-motion.mjs';
 
 const db = openDb();
 const listed = Object.fromEntries( Object.entries( JSON.parse( fs.readFileSync( new URL( './fixtures/hover-settings-unwritten.json', import.meta.url ), 'utf8' ) ) ).filter( ( [ k ] ) => ! k.startsWith( '_' ) ) );
@@ -27,6 +29,7 @@ function unwritten() {
 			covered.add( `${ block }:${ sw.attr }` );
 			'still' === sw.kind && [ 'X', 'Y' ].forEach( ( a ) => covered.add( `${ block }:${ sw.prefix }HoverOffset${ a }` ) );
 		}
+		slideMovesSettings( db, block ).forEach( ( a ) => covered.add( `${ block }:${ a }` ) );
 	}
 	covered.add( 'sgs/button:builtInHoverLift' );
 	const state = db.prepare( 'SELECT block_slug, attr_name, css_property FROM block_attributes WHERE css_state IS NOT NULL' ).all().filter( ( r ) => ! listedProperties( r.css_property ).some( isCssProperty ) );
