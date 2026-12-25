@@ -24,3 +24,22 @@ test( 'MUST FAIL: with no inventory hover record the state records are the hover
 	assert.equal( out[ 1 ].properties[ 0 ].property, 'transform' );
 	assert.equal( out[ 1 ].tiers.tablet, null );
 } );
+
+// A record the motion writer skips (the draft's script writes the hover) covers nothing: the state read's value is the only
+// one that will be written.
+const scripted = ( property ) => ( { id: `J-${ property }`, status: 'active', mechanism: 'js-style-write', trigger: { type: 'hover' }, properties: [ { property, to: null === property ? null : 'x' } ] } );
+
+test( 'MUST FAIL: a script-written hover record does not cover the state read, and is not merged into', () => {
+	const own = [ scripted( 'transform' ), scripted( 'box-shadow' ) ];
+	const state = hover( [ 'transform' ] );
+	const out = withStateHover( own, [ state ] );
+	assert.equal( out.length, 3 );
+	assert.deepEqual( out.slice( 0, 2 ), own );
+	assert.deepEqual( out[ 2 ].properties, state.properties );
+} );
+
+test( 'beside a script-written record, a CSS transition record still covers its property', () => {
+	const css = { id: 'TR', status: 'active', mechanism: 'css-transition', trigger: { type: 'hover' }, properties: [ { property: 'transform', to: 'x' } ] };
+	const own = [ scripted( 'box-shadow' ), css ];
+	assert.strictEqual( withStateHover( own, [ hover( [ 'transform' ] ) ] ), own );
+} );

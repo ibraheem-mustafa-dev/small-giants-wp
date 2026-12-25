@@ -8,7 +8,7 @@
 import { revealImageFor } from './fill-reveal-image.mjs';
 import { stateMotionRecords, withRestPadding, withStateHover } from './fill-state-motion.mjs';
 import { validateMotionWrite, verdictProblems } from './motion-validate.mjs';
-import { classify } from './motion-layers.mjs';
+import { classify, writesNothing } from './motion-layers.mjs';
 import { effectPresetFor, tokenTypes, clientTokens, clientPalette } from './motion-tokens.mjs';
 import { writeEffect, loadEffectOffers, PANEL_LISTS } from './motion-effects.mjs';
 import { applyBehaviours, applyControls, applyGlobals, applySettings, applyStrip, behaviourIndex, declaredAttr, hasAttrOf, place, sharedLayerRow } from './fill-behaviour.mjs';
@@ -482,7 +482,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 			// A hover look only the state read finds (no inventory record reaches the element with that property) joins the
 			// element's one hover layer (lib/fill-state-motion.mjs::withStateHover).
 			if ( reads && targetName( n, t, targets, home ) ) {
-				own = withStateHover( own, stateMotionRecords( reads, t, siteTiming( ctx.tokens ) ) );
+				own = withStateHover( own, stateMotionRecords( reads, t, siteTiming( ctx.tokens ) ), ( r ) => writesNothing( r, cls ) );
 			}
 			// The draft element is another target's: its records, hover and sample are written there, so this one holds none.
 			if ( homes.has( key ) && homes.get( key ) !== t.id ) {

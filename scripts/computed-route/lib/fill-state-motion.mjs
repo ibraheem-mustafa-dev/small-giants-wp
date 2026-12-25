@@ -6,6 +6,7 @@
 import { entryFor, restTimingOf, SITE } from './fill-timing.mjs';
 import { timeToMs } from './resolve.mjs';
 import { READ_WIDTHS } from './fill-read.mjs';
+import { writesNothing } from './motion-layers.mjs';
 
 // The state looks the hover layer holds: the transform, and a change of the start padding as `indent` (Spec 38A §5.1).
 export const INDENT_PROPS = [ 'padding-left', 'padding-inline-start' ];
@@ -178,10 +179,11 @@ export function stateMotionRecords( reads, target, site = null ) {
 // covers. With an inventory hover record those properties join it, so the element keeps one hover layer (two hover
 // records on one element make two hover layers, which the motion schema refuses); with none, the state records are
 // the element's hover records. A state record's tiers keep only the properties they add, and join the inventory record's own
-// tiers (a tier holds both sets of properties).
+// tiers (a tier holds both sets of properties). An inventory record the motion writer writes nothing for (`skips`,
+// lib/motion-layers.mjs::writesNothing: a hover the draft's script writes) covers no property and is never merged into.
 const propKey = ( p ) => ( 'padding-inline-start' === p ? 'padding-left' : p );
-export function withStateHover( own, state ) {
-	const hover = own.filter( ( r ) => 'hover' === r.trigger?.type );
+export function withStateHover( own, state, skips = writesNothing ) {
+	const hover = own.filter( ( r ) => 'hover' === r.trigger?.type && ! skips( r ) );
 	// A property an inventory record names with no hovered value (a transition the code declares for a value an ancestor's
 	// hover sets) covers nothing: the state read's value takes its place.
 	const valued = ( p ) => null !== p.to && undefined !== p.to;

@@ -31,6 +31,12 @@ function keepFields( mdb, layer, base, obj, dropped ) {
 // The triggers a visitor's action fires.
 const INTERACTION = /^(?:hover|pointer|press|click|focus|key|touch|drag|scroll(?!-into-view))/;
 
+// Whether the motion writer writes nothing for a record: the draft never runs it, it is a reduced-motion rule, or it is a
+// script's write that no behaviour recogniser takes.
+export const writesNothing = ( record, ctx = {} ) => Boolean( record.status && 'active' !== record.status )
+	|| 'css-media' === record.mechanism
+	|| ( /^js-|^waapi-control$/.test( record.mechanism ) && ! recogniseBehaviour( record, ctx ) );
+
 // How a record is handled: { kind: 'entrance' | 'hover' | 'effect' | 'skip', reason }; an endless or repeating
 // animation is an effect (lib/motion-effects.mjs::loopEffect). `reason` names who owns a skipped record.
 export function classify( record, ctx = {} ) {
