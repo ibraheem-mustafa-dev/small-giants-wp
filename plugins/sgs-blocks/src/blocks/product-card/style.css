@@ -766,6 +766,12 @@
 	z-index: auto;
 }
 
+/* A picture with its own hover motion has to sit under the pointer. Its link goes to the same product as the whole-card
+   link, and it drops back under the overlay while the card holds keyboard focus, so the ring stays whole. */
+.product-card.sgs-has-block-link:not(:has(.sgs-focus-source:focus-visible)) .product-card__img-link:has([data-sgs-mh="self"]) {
+	z-index: 2;
+}
+
 /* The overlay carries the card's focus ring over the photo (focus.css), so it takes the card's corners. */
 .product-card.sgs-has-block-link > .sgs-block-link-overlay {
 	border-radius: inherit;
