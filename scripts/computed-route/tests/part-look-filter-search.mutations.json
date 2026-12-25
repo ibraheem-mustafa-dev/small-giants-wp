@@ -4,5 +4,5 @@
 	{"file": "data/part-locators.json", "find": "\t\t\t\t\t\t\t\t\"shopPart\": \"filter-search\"\n", "replace": "\t\t\t\t\t\t\t\t\"shopPart\": \"filter-searches\"\n", "why": "a filter rail's search named by the client's shop parts record is not read"},
 	{"file": "data/part-locators.json", "find": "\t\t\t\t\t\t\t\"from\": \"filterPanel\",\n\t\t\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\t\t\"tag\": [\n\t\t\t\t\t\t\t\t\t\"input\"", "replace": "\t\t\t\t\t\t\t\"from\": \"page\",\n\t\t\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\t\t\"tag\": [\n\t\t\t\t\t\t\t\t\t\"input\"", "why": "the header's site search is taken for the brand search"},
 	{"file": "data/part-locators.json", "find": "\t\t\t\"group\": \"filtersearch\",", "replace": "\t\t\t\"group\": \"filtersearchs\",", "why": "the surface names no locator group"},
-	{"file": "part-look.mjs", "find": "'shop-filter', 'shop-filter-search', 'my-account-in'", "replace": "'shop-filter', 'my-account-in'", "why": "a default part-look run skips the brand search"}
+	{"file": "part-look.mjs", "find": "'shop-filter', 'shop-price-slider', 'shop-filter-search', 'my-account-in'", "replace": "'shop-filter', 'shop-price-slider', 'my-account-in'", "why": "a default part-look run skips the brand search"}
 ]

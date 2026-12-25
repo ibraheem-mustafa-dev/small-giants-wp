@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\t\t\t\t\t\t\"text\": \"count\",\n\t\t\t\t\t\t\"inside\": {",
-		"replace": "\t\t\t\t\t\t\"text\": \"words\",\n\t\t\t\t\t\t\"inside\": {",
+		"find": "\"from\": \"chipRow\",\n\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\"text\": \"count\",",
+		"replace": "\"from\": \"chipRow\",\n\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\"text\": \"words\",",
 		"why": "the chip's words are read as its count"
 	},
 	{
