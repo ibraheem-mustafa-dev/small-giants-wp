@@ -49,7 +49,7 @@
 		},
 		"woocommerce/product-filter-chips": {
 			"chip-list": ".wc-block-product-filter-chips__items",
-			"chip": ".wc-block-product-filter-chips__item:not([aria-checked=\"true\"])",
+			"chip": ".wc-block-product-filter-chips__item:not([aria-checked=\"true\"]):not([aria-current=\"true\"])",
 			"chip-selected": ".wc-block-product-filter-chips__item[aria-checked=\"true\"]",
 			"chip-count": ".wc-block-product-filter-chips__count"
 		},

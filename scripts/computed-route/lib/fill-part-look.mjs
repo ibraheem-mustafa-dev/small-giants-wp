@@ -20,7 +20,7 @@
 import { apartFromHolder } from './part-holder.mjs';
 import { beyondLooks } from './part-look-beyond.mjs';
 import { crossFit, lucideSvg } from './close-glyph.mjs';
-import { deltaE, parseColour, parseLength, round, snapColour, snapFontFamily, toHex } from './normalise.mjs';
+import { deltaE, parseColour, parseLength, round, snapColour, snapFontFamily, toHex, transformShape } from './normalise.mjs';
 import { PX_TOL, SCALE_TOL } from './css-equivalence/tolerance.mjs';
 import { sideWord } from './css-equivalence/keywords.mjs';
 import { DEFAULT_PROPS } from '../../parity/lib/collect.mjs';
@@ -198,9 +198,31 @@ export function heightPadded( instances, lineHeight = null ) {
 // an unstated padding makes the box taller than the draft's) holds the padding it is read with as the draft's own.
 const drawnPadding = ( instances ) => Object.fromEntries( Object.entries( instances ).map( ( [ w, list ] ) => [ w, list.map( ( i ) => ( { ...i, styles: { ...i.styles, ...Object.fromEntries( SIDES.map( ( n ) => [ `decl:padding-${ n }`, i.styles?.[ `padding-${ n }` ] ] ) ) } } ) ) ] ) );
 
+// One axis (0 across, 1 down) of how far an element is moved at rest, from its `translate` or from a `transform` that only
+// moves it; null when it is not moved on that axis, undefined when a transform also turns or resizes it.
+function offsetAxis( axis, styles ) {
+	const own = clean( styles.translate );
+	let value = own && 'none' !== own ? own.split( /\s+/ )[ axis ] ?? '0px' : null;
+	if ( null === value ) {
+		const shape = transformShape( styles.transform );
+		if ( ! shape?.pure ) {
+			return undefined;
+		}
+		value = `${ round( 0 === axis ? shape.tx : shape.ty ) }px`;
+	}
+	return 0 === parseFloat( value ) ? null : value;
+}
+
+// An offset setting pair (`…OffsetX` holds translate, its partner translate-y) takes one axis each.
+const isOffset = ( property, row ) => 'translate-y' === property || ( 'translate' === property && /OffsetX$/.test( row.attr_name ?? '' ) );
+const familyOf = ( row ) => ( isOffset( row.css_property, row ) ? 'length' : FAMILY[ row.css_property ] );
+
 // One computed-style reading of a part's element as the plain value its setting's property holds, or null when the look paints
 // nothing, or undefined when it cannot be read. `row` carries css_property and attr_type.
 export function primitive( property, styles, row = {}, keepAsked = false ) {
+	if ( isOffset( property, row ) ) {
+		return offsetAxis( 'translate' === property ? 0 : 1, styles );
+	}
 	// A mark the live block places by its centre (byCentre): its offset is where the draft mark's centre sits.
 	if ( ( 'top' === property || 'right' === property ) && clean( styles[ `centre:${ property }` ] ) ) {
 		return clean( styles[ `centre:${ property }` ] );
@@ -524,7 +546,7 @@ const unitCompanion = ( attr, names ) => ( names.has( `${ attr }Unit` ) ? `${ at
 
 // The setting's value for one plain value. Returns { value, extra: { companion: value } } or { why }.
 export function toSetting( row, value, ctx ) {
-	const fam = FAMILY[ row.css_property ];
+	const fam = familyOf( row );
 	const names = ctx.names;
 	const log = ctx.log || [];
 	const slug = ( c, where ) => {
@@ -887,7 +909,7 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			const together = String( stored.css_property ).split( ',' );
 			const kinds = new Set( together.map( ( p ) => FAMILY[ p ] ) );
 			const row = 1 < together.length && 1 === kinds.size && ! kinds.has( undefined ) ? { ...stored, css_property: together[ 0 ] } : stored;
-			const fam = FAMILY[ row.css_property ];
+			const fam = familyOf( row );
 			// A property no family converts is read as its computed text where the record places the setting (the resolver judges it).
 			const raw = ! fam && RAW_PROPS.has( row.css_property ) && !! resolver?.holds( row );
 			if ( ( ! fam && ! raw ) || 'boolean' === row.attr_type ) {

@@ -289,3 +289,22 @@ export function snapLength( px, tokens, { log = [], where = '' } = {} ) {
 	log.push( { where, from: `${ px }px`, to: out ? out.slug : `${ round( px ) }px`, distance: out ? out.distance : null, kind: out ? out.kind : 'literal' } );
 	return out;
 }
+
+// A computed `transform` as { tx, ty, pure }: its X and Y translation and whether it is a pure translation (the matrix's other cells are the
+// identity's: no scale, rotation, skew or perspective). 'none' is { 0, 0, true }; anything the route cannot read is null.
+export function transformShape( transform ) {
+	const text = String( transform ?? '' ).trim();
+	if ( '' === text || 'none' === text ) {
+		return { tx: 0, ty: 0, pure: true };
+	}
+	const m = /^matrix(3d)?\(([^)]*)\)$/.exec( text );
+	const n = m ? m[ 2 ].split( ',' ).map( ( v ) => Number.parseFloat( v ) ) : [];
+	const ty = n[ m?.[ 1 ] ? 13 : 5 ];
+	const tx = n[ m?.[ 1 ] ? 12 : 4 ];
+	if ( ! m || n.length !== ( m[ 1 ] ? 16 : 6 ) || ! n.every( Number.isFinite ) ) {
+		return null;
+	}
+	// The cells that are not a translation, by their identity value: 2D a b c d; 3D the whole upper 3x3 and the bottom row's w.
+	const fixed = m[ 1 ] ? { 0: 1, 1: 0, 2: 0, 3: 0, 4: 0, 5: 1, 6: 0, 7: 0, 8: 0, 9: 0, 10: 1, 11: 0, 15: 1 } : { 0: 1, 1: 0, 2: 0, 3: 1 };
+	return { tx, ty, pure: Object.entries( fixed ).every( ( [ i, v ] ) => Math.abs( n[ i ] - v ) < 0.001 ) };
+}
