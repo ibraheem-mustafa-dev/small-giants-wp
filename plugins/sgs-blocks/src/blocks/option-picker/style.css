@@ -428,6 +428,11 @@
 	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
 }
 
+/* A colour chip and its name stand apart in a row pill; a tile stacks them. */
+.sgs-option-picker:not(.sgs-option-picker--tile) .sgs-option-picker__swatch--colour {
+	margin-inline-end: 8px;
+}
+
 /* When a colour swatch is present, apply the auto-contrast text colour
    (set by PHP as --sgs-op-swatch-text on the pill element) to the pill
    text.  The chip colour itself is already in background: on the <span>. */
