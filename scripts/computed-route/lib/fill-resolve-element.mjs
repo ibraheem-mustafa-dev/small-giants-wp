@@ -14,6 +14,7 @@ import { childHoldersFirst, draftParents, rootPartFor, unpairedPart, reaskWithou
 import { gateFor, carriedFor, partSwitchFor } from './fill-fixture.mjs';
 import { switchHeldBy } from './fill-switch-held.mjs';
 import { fillEquivalent } from './fill-equivalents.mjs';
+import { centredCell } from './fill-centred-line.mjs';
 import { gapAsChildMargin, gapUnheld, heldByGapMargin } from './fill-gap-margin.mjs';
 import { packedGapDraft } from './fill-packed-gap.mjs';
 import { compareDR } from './fill-confirm.mjs';
@@ -593,7 +594,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 		inapplicable.forEach( ( g ) => settled( st, rec, ref, { slot, property: prop, value: String( draft[ g.width ] ), widths: [ g.width ], reason: 'not-painted', detail: g.detail } ) );
 		const eq0 = 'gap' === res.status && 'no-setting' === res.gap && ! layer ? fillEquivalent( st, rec, target, prop, draft, { baselineFn, apply } ) : null;
 		// A row gap between an element's stacked children is the margin under the child above where a setting paints it (lib/fill-gap-margin.mjs).
-		const eq = eq0 && 'gap' !== eq0.status ? eq0 : ( 'gap' === res.status && 'no-setting' === res.gap && ! layer ? gapAsChildMargin( st, rec, target, prop, draft, { baselineFn, apply } ) : null ) ?? eq0;
+		const eq = eq0 && 'gap' !== eq0.status ? eq0 : ( 'gap' === res.status && 'no-setting' === res.gap && ! layer ? gapAsChildMargin( st, rec, target, prop, draft, { baselineFn, apply } ) ?? centredCell( st, rec, target, prop, draft, { baselineFn, apply } ) : null ) ?? eq0;
 		// A property no setting of the block holds (no-setting), stated plain at some widths and in another form at the rest
 		// (a hero's `82vh` on a phone, `min(84vh, 820px)` above), is one row stating every width's declared value, so the
 		// residual pass writes each width's own expression; a row carrying the plain width alone would read as every width.

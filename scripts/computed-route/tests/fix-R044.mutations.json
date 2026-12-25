@@ -25,8 +25,8 @@
 	},
 	{
 		"file": "lib/fill-resolve-element.mjs",
-		"find": "gapAsChildMargin( st, rec, target, prop, draft, { baselineFn, apply } ) : null ) ?? eq0;",
-		"replace": "null : null ) ?? eq0;",
+		"find": "gapAsChildMargin( st, rec, target, prop, draft, { baselineFn, apply } ) ?? centredCell( st, rec, target, prop, draft, { baselineFn, apply } ) : null ) ?? eq0;",
+		"replace": "null ?? centredCell( st, rec, target, prop, draft, { baselineFn, apply } ) : null ) ?? eq0;",
 		"why": "the row gap between stacked children is never tried as the child's margin"
 	},
 	{

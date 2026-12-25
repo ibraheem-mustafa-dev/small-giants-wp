@@ -19,6 +19,8 @@
 // all or none with the rest. Once a box is answered, every layout row of it is, whatever the row's reason.
 import { WIDTHS, rectAt, reresolve, commit } from './fill-regap.mjs';
 import { centreSides, INLINE_LEVEL } from './fill-inline-box.mjs';
+import { resolveProperty } from './fill-prop.mjs';
+import { refOf } from './tree.mjs';
 
 // The rows this rule answers: the box's display and the alignment that centres its line.
 export const CENTRED_ROWS = [ 'display', 'justify-content', 'align-items', 'justify-items', 'align-content', 'place-items', 'place-content' ];
@@ -130,4 +132,43 @@ export function centredLine( { row, hit, nodes, flat, ctx, out, resolver, memo }
 	}
 	out.notes.push( `centred-line: ${ row.node } ${ rec.name }: one line centred in its box by ${ widths.map( ( w ) => valueAt( reads, target, w, 'display' ) ).filter( ( v, i, a ) => a.indexOf( v ) === i ).join( ' / ' ) }, written textAlign centre, line height ${ widths.map( ( w ) => `${ box[ w ].content }px` ).join( ' / ' ) } and width ${ widths.map( ( w ) => `${ box[ w ].width }px` ).join( ' / ' ) } at ${ widths.join( ', ' ) }` );
 	return done( { answered: widths } );
+}
+
+// Where a repeated item's centring is the grid's own `justify-items`: the block's grid (its root, or the shared wrapper's inner
+// box) is a grid in the draft, and every copy of the item centres its content there and paints no box of its own (shrinking a
+// painted item to its content would show). Returns { slot: the grid's, widths } or null: it must hold at the widest read, and at
+// every width that box is a grid.
+export function centredCellWidths( { reads, rec, target, draft } ) {
+	if ( '' === target.slot || target.slot.includes( ' > ' ) || target.slot.includes( '::' ) ) {
+		return null;
+	}
+	const loose = ( slot ) => slot.replace( /:nth-of-type\(\d+\)/g, '' );
+	const copies = rec.targets.filter( ( t ) => loose( t.slot ) === loose( target.slot ) );
+	const widths = Object.keys( draft ).map( Number ).sort( ( a, b ) => a - b );
+	const gridAt = ( t, w ) => /grid$/.test( String( valueAt( reads, t, w, 'display' ) ?? '' ) );
+	const box = rec.targets.find( ( t ) => ( '' === t.slot || '.sgs-container__inner' === t.slot ) && gridAt( t, widths.at( -1 ) ) );
+	const grids = box ? widths.filter( ( w ) => gridAt( box, w ) ) : [];
+	const bare = ( t, w ) => {
+		const at = ( p ) => valueAt( reads, t, w, p );
+		return /^(?:|transparent|rgba\(0, 0, 0, 0\))$/.test( String( at( 'background-color' ) ?? '' ) ) && /^(?:|none)$/.test( String( at( 'background-image' ) ?? '' ) ) &&
+			/^(?:|none)$/.test( String( at( 'box-shadow' ) ?? '' ) ) && [ 'top', 'right', 'bottom', 'left' ].every( ( side ) => ! parseFloat( at( `border-${ side }-width` ) ) );
+	};
+	const holds = grids.includes( widths.at( -1 ) ) && grids.every( ( w ) => copies.every( ( t ) => centre( valueAt( reads, t, w, 'justify-content' ) ) && bare( t, w ) ) );
+	return holds ? { slot: box.slot, widths: grids } : null;
+}
+
+// Such an item's `justify-content: center`, where the block has no setting for it, written as the grid's `justify-items` on the
+// block's grid. Returns the resolver's 'written' result, or null where the rule does not apply. h: { baselineFn, apply }.
+export function centredCell( st, rec, target, prop, draft, h ) {
+	const grids = 'justify-content' === prop ? centredCellWidths( { reads: st.reads, rec, target, draft } ) : null;
+	const cal = grids && st.calFor( rec.name, rec );
+	if ( ! cal ) {
+		return null;
+	}
+	const res = resolveProperty( { node: st.flat[ rec.index ], block: rec.name, prop: 'justify-items', draft: Object.fromEntries( grids.widths.map( ( w ) => [ w, 'center' ] ) ), baseline: h.baselineFn( st, rec, cal, 'justify-items' ), slots: [ grids.slot ], calibration: cal, db: st.db, snapshot: st.snapshot, log: st.snaps, fontPx: {} } );
+	if ( 'written' !== res.status ) {
+		return null;
+	}
+	h.apply( st, rec, refOf( st.flat[ rec.index ] ), { slot: grids.slot }, 'justify-items', { ...res, how: 'equivalent:centred-cell' }, grids.slot );
+	return { ...res, condition: 'grid-cell-centred' };
 }
