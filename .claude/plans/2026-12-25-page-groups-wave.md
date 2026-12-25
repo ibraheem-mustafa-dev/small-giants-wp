@@ -8,7 +8,7 @@ created: 2026-12-25
 
 ## Where it stands
 
-- **2026-12-25.** The three sites were recloned this morning and the 170 register points hand-checked: 47 cured, 2 decided, 1 cannot be checked, 120 to fix. Bean asked for `/second-opinion` on the first list; it was rebuilt from trials and now has one line per point. Nothing is built or deployed.
+- **2026-12-25.** The three sites were recloned this morning and the 170 register points hand-checked: 46 cured, 2 decided, 1 cannot be checked, 121 to fix (MM-204 and MM-205 were wrongly counted as cured). Bean asked for `/second-opinion` on the first list; it was rebuilt from trials and now has one line per point. Nothing is built or deployed.
 - **Next step:** Bean's yes to the corrected list, then the build in the order below, one full test run, a trial clone of one surface per group, then one reclone of the three sites.
 - **Needed from Bean:** a yes to the corrected list.
 
