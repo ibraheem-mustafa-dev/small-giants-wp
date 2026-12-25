@@ -1535,18 +1535,32 @@
 					"rel": "wrapper"
 				},
 				"checkout-root": {
-					"from": "page",
-					"match": {
-						"tag": [
-							"form"
-						],
-						"has": {
-							"tag": [
-								"fieldset"
-							]
+					"any": [
+						{
+							"from": "page",
+							"match": {
+								"tag": [
+									"form"
+								],
+								"has": {
+									"tag": [
+										"fieldset"
+									]
+								}
+							},
+							"pick": "first"
+						},
+						{
+							"from": "page",
+							"match": {
+								"holdsAnchor": [
+									"steps",
+									"summary"
+								]
+							},
+							"smallest": true
 						}
-					},
-					"pick": "first"
+					]
 				},
 				"order-notes": {
 					"from": "page",

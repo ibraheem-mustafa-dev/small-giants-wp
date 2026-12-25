@@ -16,8 +16,8 @@ const STYLES = { color: 'rgb(20, 20, 20)', 'font-size': '16px', 'line-height': '
 
 const dbOf = ( { css = true } = {} ) => {
 	const db = new DatabaseSync( ':memory:' );
-	db.exec( 'CREATE TABLE block_attributes (block_slug TEXT, attr_name TEXT, css_element TEXT); CREATE TABLE setting_placements (block_slug TEXT, setting TEXT, part TEXT, props TEXT, state TEXT)' );
-	const attr = db.prepare( 'INSERT INTO block_attributes VALUES (?, ?, ?)' );
+	db.exec( 'CREATE TABLE block_attributes (block_slug TEXT, attr_name TEXT, css_element TEXT, css_property TEXT, css_state TEXT); CREATE TABLE setting_placements (block_slug TEXT, setting TEXT, part TEXT, props TEXT, state TEXT)' );
+	const attr = db.prepare( 'INSERT INTO block_attributes (block_slug, attr_name, css_element) VALUES (?, ?, ?)' );
 	const place = db.prepare( 'INSERT INTO setting_placements VALUES (?, ?, ?, ?, ?)' );
 	css && attr.run( 'sgs/account', 'sgsCustomCss', null );
 	for ( const [ name, part, cls, props, state = '' ] of [
@@ -375,9 +375,9 @@ test( 'a letter spacing saved in ems shows the same draft pixels', () => {
 // line, so the second name writes no second one.
 const dividerDb = () => {
 	const db = new DatabaseSync( ':memory:' );
-	db.exec( 'CREATE TABLE block_attributes (block_slug TEXT, attr_name TEXT, css_element TEXT); CREATE TABLE setting_placements (block_slug TEXT, setting TEXT, part TEXT, props TEXT, state TEXT)' );
-	db.prepare( 'INSERT INTO block_attributes VALUES (?, ?, ?)' ).run( 'sgs/account', 'sgsCustomCss', null );
-	db.prepare( 'INSERT INTO block_attributes VALUES (?, ?, ?)' ).run( 'sgs/account', 'totalDivider', 'total-row' );
+	db.exec( 'CREATE TABLE block_attributes (block_slug TEXT, attr_name TEXT, css_element TEXT, css_property TEXT, css_state TEXT); CREATE TABLE setting_placements (block_slug TEXT, setting TEXT, part TEXT, props TEXT, state TEXT)' );
+	db.prepare( 'INSERT INTO block_attributes (block_slug, attr_name, css_element) VALUES (?, ?, ?)' ).run( 'sgs/account', 'sgsCustomCss', null );
+	db.prepare( 'INSERT INTO block_attributes (block_slug, attr_name, css_element) VALUES (?, ?, ?)' ).run( 'sgs/account', 'totalDivider', 'total-row' );
 	db.prepare( 'INSERT INTO setting_placements VALUES (?, ?, ?, ?, ?)' ).run( 'sgs/account', 'totalDivider', 'sgs-account__wrap', '["border-width","border-style","border-color"]', '' );
 	return db;
 };
@@ -421,4 +421,20 @@ test( 'MUST FAIL: a hover movement the block\'s root motion holds is not written
 	assert.match( through( { motion: { paintDuration: '0.2s' } } ), /translate\(-2px, -2px\)/, 'the root hover times a colour and moves nothing' );
 	assert.match( through( { row: look( 'pill', 'color', '#ff0000', { state: 'hover' } ) } ), /color: #ff0000/i, 'a colour is no movement' );
 	assert.match( through( { row: look( 'pill', 'opacity', '0.5', { state: 'hover' } ) } ), /opacity: 0\.5/, 'the root holds a move, not an opacity' );
+} );
+
+test( 'a saved setting of a part read from the same draft element holds its property without a placement row, only where it shows the draft value', () => {
+	const pad = { top: 24, right: 24, bottom: 24, left: 24 };
+	const db = dbOf();
+	db.prepare( "INSERT INTO block_attributes VALUES ('sgs/account', 'cardPadding', 'card', 'padding', NULL)" ).run();
+	const under = ( px, shares ) => {
+		const flat = [ { name: 'sgs/container', attributes: {} }, { name: 'sgs/account', attributes: px ? { cardPadding: { desktop: { top: px, right: px, bottom: px, left: px } } } : {} } ];
+		const nodes = [ { index: 0, name: 'sgs/container', parent: null, targets: [ { id: '0:', slot: '' } ] }, { index: 1, name: 'sgs/account', parent: 0, targets: [] } ];
+		const reads = { widths: Object.fromEntries( W.map( ( w ) => [ w, { '0:': { styles: STYLES } } ] ) ) };
+		return partCssWrites( { looks: [ look( 'column', 'padding', pad, { shares } ) ], nodes, flat, refOf: ( n ) => n.name, reads, db, unmapped: [], sheet: () => SHEET } ).gaps.length;
+	};
+	assert.equal( under( '24px', [ 'card' ] ), 0 );
+	assert.notEqual( under( '8px', [ 'card' ] ), 0 );
+	assert.notEqual( under( '', [ 'card' ] ), 0 );
+	assert.notEqual( under( '24px', [] ), 0 );
 } );

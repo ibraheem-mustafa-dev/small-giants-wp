@@ -224,6 +224,15 @@ const placedOn = ( db, block, cls ) => new Set( db.prepare( "SELECT props FROM s
 const NOT_A_RING = "NOT EXISTS (SELECT 1 FROM setting_placements m WHERE m.block_slug = p.block_slug AND m.setting = p.setting AND m.part = p.part AND m.props LIKE '%mask-composite%')";
 export const placedBy = ( db, block, parts ) => new Set( parts.flatMap( ( part ) => db.prepare( `SELECT p.props FROM setting_placements p JOIN block_attributes a ON a.block_slug = p.block_slug AND a.attr_name = p.setting WHERE p.block_slug = ? AND a.css_element = ? AND p.state = '' AND p.part NOT LIKE 'sgs-pressed%' AND ${ NOT_A_RING }` ).all( block, part ) ).flatMap( ( r ) => JSON.parse( r.props ) ) );
 
+// The saved setting of a part read from the same draft element that already shows a look: the block's own facts name its part and property
+// (`block_attributes`), where no placement row does.
+function sharerHolding( { db, block, attributes, parts, property, values, snapshot } ) {
+	const props = COVERS[ property ] || [ property ];
+	const css = values[ 1440 ] ?? Object.values( values ).at( -1 );
+	const of = db.prepare( "SELECT attr_name, css_property FROM block_attributes WHERE block_slug = ? AND css_element = ? AND COALESCE( css_state, '' ) = ''" );
+	return parts.flatMap( ( part ) => of.all( block, part ) ).find( ( r ) => props.includes( r.css_property ) && settingShows( { property, saved: attributes?.[ r.attr_name ], css, snapshot } ) )?.attr_name ?? null;
+}
+
 // Whether a border look belongs to a line the part draws. `widthHeld`: a setting holds the line's width.
 export function lineDrawn( { property, looks, part, widthHeld, own } ) {
 	if ( ! /^border-(style|color)$/.test( property ) ) {
@@ -456,6 +465,11 @@ export function partCssWrites( { looks, layouts = [], statuses = {}, nodes, flat
 			const owner = ! POINTED.has( look.state ) && cls && sel === `.${ cls }` ? settingHolding( { db, block, attributes: node.attributes, part: cls, prop: look.property, values, snapshot } ) : null;
 			if ( owner ) {
 				decline( look, 'a-setting-already-holds-it', owner );
+				continue;
+			}
+			const sharer = ! POINTED.has( look.state ) && ! look.token && ! look.like && ! look.beyond && look.shares?.length ? sharerHolding( { db, block, attributes: node.attributes, parts: look.shares, property: look.property, values, snapshot } ) : null;
+			if ( sharer ) {
+				decline( look, 'written-through-another-part', sharer );
 				continue;
 			}
 			// Two parts read from one draft element (a card that is also its one line of words): the box is the part's whose settings paint a box,
