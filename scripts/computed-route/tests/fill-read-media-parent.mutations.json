@@ -7,9 +7,15 @@
 	},
 	{
 		"file": "lib/fill-read-collect.mjs",
-		"find": "return full > 0 && Math.abs( full - 2 * half ) <= 1;",
+		"find": "return full > 0 && Math.abs( full - 2 * half ) <= 1 && frameHolds( x );",
 		"replace": "return true;",
 		"why": "every parent is taken to give its child a definite height"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": " && frameHolds( x );",
+		"replace": ";",
+		"why": "a height the picture itself makes is taken as definite"
 	},
 	{
 		"file": "lib/fill-read-collect.mjs",
