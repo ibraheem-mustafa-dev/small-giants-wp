@@ -3350,6 +3350,26 @@
    "file": "theme/sgs-theme/assets/css/woocommerce.css",
    "selector": "dialog.sgs-shop-filters:modal .sgs-shop-filters__group",
    "reason": "each filter group fades in over the duration-fast token as the drawer opens (the draft's group fade); the groups are built in the browser around WooCommerce filter blocks, which take no motion settings"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/commerce-note/style.css",
+   "selector": ":is(.wc-block-checkout__sidebar.is-large .wc-block-components-checkout-order-summary__content, .wc-block-components-checkout-order-summary__content.is-open, .checkout-order-summary-block-fill):has(.sgs-commerce-note)",
+   "reason": "layout only, no paint: the open order summary stacks its lines so this note is ordered after the grand total; a closed summary stays closed"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/pay-later-message/style.css",
+   "selector": ":is(.wc-block-checkout__sidebar.is-large .wc-block-components-checkout-order-summary__content, .wc-block-components-checkout-order-summary__content.is-open, .checkout-order-summary-block-fill):has(.sgs-pay-later, .sgs-pay-later__mount)",
+   "reason": "layout only, no paint: the open order summary stacks its lines so the pay later message is ordered after the grand total; a closed summary stays closed"
+  },
+  {
+   "file": "theme/sgs-theme/assets/css/woocommerce.css",
+   "selector": ".wc-block-components-shipping-rates-control .wc-block-components-radio-control__input:focus:not(:focus-visible)",
+   "reason": "no colour and no setting: a mouse press on a delivery card sets the focus ring width to nothing, and keyboard focus keeps the ring"
+  },
+  {
+   "file": "theme/sgs-theme/assets/css/woocommerce.css",
+   "selector": ".wc-block-checkout__shipping-method-option input:focus:not(:focus-visible)",
+   "reason": "no colour and no setting: a mouse press on a delivery card sets the focus ring width to nothing, and keyboard focus keeps the ring"
   }
  ]
 }

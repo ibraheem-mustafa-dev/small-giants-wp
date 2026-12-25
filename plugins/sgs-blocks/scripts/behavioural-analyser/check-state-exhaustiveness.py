@@ -228,6 +228,7 @@ def self_test() -> int:
         ("MUST FAIL without the twin rule: a pressed twin matches the :hover or :active entry it copies, and nothing else", se.norm_selector(".sgs-fx__btn:hover::after") in se.register_selectors(".sgs-fx__btn.sgs-pressed::after")
          and se.norm_selector(".sgs-fx__btn:active") in se.register_selectors(".sgs-fx__btn.sgs-pressed")
          and se.register_selectors(".sgs-fx__btn:focus-visible") == {se.norm_selector(".sgs-fx__btn:focus-visible")}),
+        ("a state inside :not(:has( ... )) is negated: the rule is only about the states outside it", se.selector_states(".sgs-fx:invalid .sgs-fx__tile:not(:has(:hover))", vocab) == (("invalid",), ("form-field",))),
         ("baseline records fixed paint but never a setting-like site", _baseline_check(run(fixed_css, tagged, []) + run(setting_css, {None: set(), "sgs/fx": set()}, []))),
     ]
     failed = 0

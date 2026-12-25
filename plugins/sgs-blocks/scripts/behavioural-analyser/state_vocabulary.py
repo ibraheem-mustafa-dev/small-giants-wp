@@ -77,15 +77,17 @@ def bem_modifiers() -> "dict[str, str]":
 
 
 def _negated(sel: str, at: int) -> bool:
+    """True when any bracket around `at` is a `:not(`: `:not(:has(input:checked))` says "not checked" too."""
     depth = 0
     for k in range(at - 1, -1, -1):
         ch = sel[k]
         if ch == ")":
             depth += 1
         elif ch == "(":
-            depth -= 1
-            if depth < 0:
-                return sel[:k].endswith(":not")
+            if depth:
+                depth -= 1
+            elif sel[:k].endswith(":not"):
+                return True
     return False
 
 
