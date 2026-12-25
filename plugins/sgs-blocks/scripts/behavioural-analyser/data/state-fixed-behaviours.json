@@ -2178,6 +2178,11 @@
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/product-card/style.css",
+   "selector": ".product-card.sgs-has-block-link:not(:has(.sgs-focus-source:focus-visible)) .product-card__img-link:has([data-sgs-mh=\"self\"])",
+   "reason": "stacking order only, so the pointer reaches a picture that has its own hover motion; it paints nothing"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/product-card/style.css",
    "selector": ".value-ladder__row[aria-current=\"true\"]",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
@@ -2430,6 +2435,11 @@
    "file": "plugins/sgs-blocks/src/blocks/testimonial-slider/style.css",
    "selector": ".sgs-testimonial-slider__pause:hover",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/testimonial-slider/style.css",
+   "selector": ".sgs-testimonial-slider__dot[hidden]",
+   "reason": "a dot for a position the slider cannot rest at leaves layout; the hidden attribute is behaviour set by the slider script, not a look"
   },
   {
    "file": "plugins/sgs-blocks/src/blocks/testimonial-slider/style.css",
