@@ -76,6 +76,7 @@ import { burgerTriggerWrites } from './lib/fill-burger-trigger.mjs';
 import { sliderArrowRowWrites } from './lib/fill-slider-arrow-row.mjs';
 import { caretStrokeWrites } from './lib/fill-caret-stroke.mjs';
 import { scrollbarPatch, mergePatch } from './lib/fill-scrollbar.mjs';
+import { pageClipPatch } from './lib/fill-page-clip.mjs';
 import { motionWrites, widestSample } from './lib/fill-motion.mjs';
 import { openWords } from './lib/motion-states.mjs';
 import { customCssEffectIds } from './lib/effect-css-equivalent.mjs';
@@ -623,6 +624,11 @@ export async function fillSurface( o ) {
 		states.patchEntries.push( ...bars.entries );
 		result.unmapped.push( ...bars.unmapped );
 		result.notes.push( ...bars.notes );
+		// FR-48-8: a draft whose page wrapper clips sideways overflow, written to the theme's page token (the same snapshot patch).
+		const clip = pageClipPatch( { reads, site: rawSnapshot?.settings?.custom?.page } );
+		states.patch = mergePatch( states.patch, clip.patch );
+		states.patchEntries.push( ...clip.entries );
+		result.notes.push( ...clip.notes );
 		const patchFile = states.patchEntries.length ? 'theme-snapshot.patch.json' : null;
 		result.notes.push( ...states.held.map( ( h ) => `${ h.node } (${ h.slot }) ${ h.prop } ${ h.state }: ${ h.reason }` ) );
 		// Motion (Spec 48 FR-48-78): the draft's motion records from intake's re-derived inventory, written as each

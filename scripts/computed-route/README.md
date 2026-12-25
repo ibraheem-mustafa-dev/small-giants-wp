@@ -3951,6 +3951,9 @@ FR-48-57: the words of a multi-step form's own buttons. The draft's Next and Bac
 - `scrollbarPatch`: The scrollbar tokens of a whole surface: the scrollers read at the widest width, once each, as a patch of the client's theme-snapshot.json. Returns { patch, entries, notes, unmapped }.
 - `mergePatch`: Two snapshot patches as one (the keys are disjoint paths of the same object).
 
+### `lib/fill-page-clip.mjs`
+- `pageClipPatch`: A draft page wrapper that clips sideways overflow (read at any width as each element's `pageClip` fact) as a patch of the client's theme-snapshot.json, `settings.custom.page.overflowX: clip`, painted on the site wrapper by the theme. Returns { patch, entries, notes }.
+
 ### `lib/fill-state-defect.mjs`
 - `droppedStateDecls`: The defect rows of intake's `draftDefects` (groups hold `rows`) that name a dropped state declaration: [{ draftId, pseudo, prop, declared }].
 - `holeValue`: The single string a hole resolved to at one width for one copy of its element, or { gap }. `answer` is the fact record's `{ v: [ summary ], n, loop }`; a loop's list holds one summary per copy, in order.

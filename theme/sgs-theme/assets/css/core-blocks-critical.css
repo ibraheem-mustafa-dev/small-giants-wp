@@ -186,6 +186,15 @@ html:has(:is(input, textarea, select):focus) {
 }
 
 /*
+ * PAGE SIDEWAYS CLIP — a site whose draft page wrapper clips sideways overflow (`settings.custom.page.overflowX`, written
+ * into its theme snapshot by the computed route) clips it on the site wrapper. `clip` makes no scroll container, so sticky
+ * rows still stick. A site without the token keeps `visible`.
+ */
+.wp-site-blocks {
+	overflow-x: var(--wp--custom--page--overflow-x, visible);
+}
+
+/*
  * EDITOR CANVAS — same intent, deliberately WITHOUT `!important`.
  *
  * ⛔ DO NOT ADD `!important` BACK. It silently broke every block's margin

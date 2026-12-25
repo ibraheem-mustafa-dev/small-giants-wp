@@ -505,6 +505,14 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 			};
 			snap.scrollbar = { color: sc.scrollbarColor, width: sc.scrollbarWidth, ground, thumbPart: part( 'thumb' ), trackPart: part( 'track' ) };
 		}
+		// Whether an ancestor that covers the whole document (the draft's page wrapper, the body or the root) clips sideways
+		// overflow: a site-wide fact, for the theme's page token (lib/fill-page-clip.mjs).
+		const root = el.ownerDocument.documentElement;
+		snap.pageClip = false;
+		for ( let a = el.parentElement; a && ! snap.pageClip; a = a.parentElement ) {
+			const box = a.getBoundingClientRect();
+			snap.pageClip = /^(?:clip|hidden)$/.test( getComputedStyle( a ).overflowX ) && box.width >= root.clientWidth - 1 && box.height >= root.scrollHeight - 1;
+		}
 		// The one inline SVG this element is or holds, as XML with the paint the draft's CSS gave each drawing element written onto it
 		// (fill, stroke and stroke width, a colour equal to the SVG's own colour as currentColor), for the icon writer.
 		const svgs = el.matches( 'svg' ) ? [ el ] : [ ...el.querySelectorAll( 'svg' ) ];
