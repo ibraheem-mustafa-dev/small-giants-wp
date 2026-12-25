@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { openDb } from '../lib/db.mjs';
 import { motionDb } from '../lib/motion-db.mjs';
 import { loadMotionSchema } from '../lib/motion-schema.mjs';
-import { motionWrites, partForSlot } from '../lib/fill-motion.mjs';
+import { motionWrites, partForSlot, pictureTarget } from '../lib/fill-motion.mjs';
 import { motionFixtureDb } from './fixtures/motion-fixture-db.mjs';
 
 const schema = loadMotionSchema();
@@ -122,3 +122,24 @@ test( 'control: a slot that is the hero\'s split media (not inside the backgroun
 	assert.equal( partForSlot( 'sgs/hero', split, targets, home ), 'split-media' );
 	assert.equal( partForSlot( 'sgs/hero', '.sgs-bg-media > .sgs-media-stack > .sgs-media-el', targets, ( el ) => ( 'split-media' === el ? '.sgs-bg-media > .sgs-media-stack > .sgs-media-el' : null ) ), 'background' );
 } );
+
+test( 'MUST FAIL: the motion of a picture Fill saved into the split column is written on the split media part', () => {
+	const run = ( attributes ) => {
+		const flat = [ { name: 'sgs/hero', attributes, ref: 'r0' } ];
+		motionWrites( { nodes: [ HERO ], flat, refOf: ( x ) => x.ref, records: [ K04 ], mdb, schema, rawSnapshot: SNAPSHOT, template, inventory, hasAttr: () => true } );
+		return Object.keys( flat[ 0 ].attributes.sgsMotion?.elements || {} );
+	};
+	const picture = { desktop: { url: 'logo.png' } };
+	assert.deepEqual( run( { splitSource: picture } ), [ 'split-media' ] );
+	assert.deepEqual( run( { backgroundSource: picture, splitSource: picture } ), [ 'background' ], 'a background picture keeps its own motion' );
+	assert.deepEqual( run( {} ), [ 'background' ], 'no picture saved yet: the owner chooses the background one' );
+} );
+
+test( 'a moved picture whose new home has no motion part is reported, not saved', () => {
+	const slots = [ { prefix: 'mark', context: 'content', source: 'markSource' }, { prefix: 'background', context: 'background', source: 'backgroundSource' } ];
+	const at = { block: 'sgs/x', slot: '.sgs-bg-media > .sgs-media-el', target: 'background', attributes: { markSource: { url: 'a' } }, targets: [ { kind: 'part', target: 'background' } ], slots };
+	assert.equal( pictureTarget( at ).target, null );
+	assert.match( pictureTarget( at ).reason, /markSource/ );
+	assert.deepEqual( pictureTarget( { ...at, slot: '.sgs-bg-media' } ), { target: 'background' }, 'the media box itself is the background part' );
+} );
+

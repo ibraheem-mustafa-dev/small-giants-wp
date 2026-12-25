@@ -38,6 +38,7 @@ import { homeTargets } from './fill-motion-home.mjs';
 import { boundTransition } from './fill-motion-bound.mjs';
 import { painterPart, splitTimingLayer } from './fill-motion-painters.mjs';
 import { hoverLiftMove } from './fill-hover-cover.mjs';
+import { blockMediaSlots } from './media/slots.mjs';
 
 export { elementMotion, elementEffects, renderRefutes, widestSample } from './fill-motion-element.mjs';
 
@@ -224,6 +225,24 @@ export function partForSlot( block, slotFinder, targets, home = null ) {
 }
 
 
+// The part a picture's motion belongs to. The skeleton reads a picture the draft paints behind a box at the block's
+// `background` part (partForSlot); where Fill saved that picture into another of the block's media settings and none into the
+// background's, the block draws it there, so the motion is that slot's part (`<prefix>-media`). `reason` says why the motion
+// has no home where the block declares no such part: a part the block does not draw is never written.
+export function pictureTarget( { block, slot, target, attributes = {}, targets, slots = blockMediaSlots( block ) } ) {
+	if ( 'background' !== target || ! /\.sgs-media-el(?![\w-])/.test( String( slot ) ) ) {
+		return { target };
+	}
+	const held = ( v ) => Boolean( v && ( 'object' === typeof v ? Object.values( v ).some( held ) : v ) );
+	const saved = slots.filter( ( s ) => s.source && held( attributes[ s.source ] ) );
+	const moved = saved.filter( ( s ) => 'content' === s.context );
+	if ( saved.some( ( s ) => 'background' === s.context ) || 1 !== moved.length ) {
+		return { target };
+	}
+	const part = targets.find( ( t ) => 'part' === t.kind && t.target === `${ moved[ 0 ].prefix }-media` );
+	return part ? { target: part.target } : { target: null, reason: `the picture is saved in ${ moved[ 0 ].source }, so ${ block } draws no background here, and it has no motion part for that picture` };
+}
+
 // One effect as a validated layer of its block: placed and checked by lib/motion-effects.mjs::writeEffect, its
 // intensity preset named before token snapping (a preset stamps literal values), then durations, curves and travel
 // snapped to the client's tokens. Returns { target, list, layer, dropped } or { refused }.
@@ -246,9 +265,10 @@ export function finishedEffect( e, { block, target, mdb, schema, offers, ctx, id
 }
 
 // The motion target a skeleton target is: the block's root for the node's own element, the declared part a slot names.
-// home: the part element's calibrated slot (partForSlot), null where the caller has no calibration.
-export function targetName( n, t, targets, home = null ) {
-	return t.slot ? partForSlot( n.name, t.slot, targets, home ) : targets.find( ( x ) => 'root' === x.target )?.target || null;
+// home: the part element's calibrated slot (partForSlot), null where the caller has no calibration. attributes: the node's saved
+// settings, which say where a picture was saved (pictureTarget).
+export function targetName( n, t, targets, home = null, attributes = {} ) {
+	return t.slot ? pictureTarget( { block: n.name, slot: t.slot, target: partForSlot( n.name, t.slot, targets, home ), attributes, targets } ).target : targets.find( ( x ) => 'root' === x.target )?.target || null;
 }
 
 // Whether the block's motion support holds this target's hover transform (its sgsMotion hover layer, written by
@@ -491,7 +511,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 			reads && ( own = withRestPadding( own, reads, t ) );
 			// A hover look only the state read finds (no inventory record reaches the element with that property) joins the
 			// element's one hover layer (lib/fill-state-motion.mjs::withStateHover).
-			if ( reads && targetName( n, t, targets, home ) ) {
+			if ( reads && targetName( n, t, targets, home, flat[ n.index ].attributes ) ) {
 				own = withStateHover( own, stateMotionRecords( reads, t, siteTiming( ctx.tokens ) ), ( r ) => writesNothing( r, cls ) );
 			}
 			// The draft element is another target's: its records, hover and sample are written there, so this one holds none.
@@ -519,7 +539,8 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 			if ( ! own.length && ! widestSample( sampled[ t.id ] ) && ! loops[ t.id ] && ! lists.length && ! Object.keys( paintTiming ).length ) {
 				continue;
 			}
-			let target = targetName( n, t, targets, home );
+			const placed = pictureTarget( { block: n.name, slot: t.slot, target: targetName( n, t, targets, home ), attributes: flat[ n.index ].attributes, targets } );
+			let target = placed.target;
 			// An endless animation's effects as layers of this node's document, as read at `from` ('' for a lane no declared part is).
 			const writeEffects = ( effects, from ) => {
 				for ( const e of effects ) {
@@ -544,7 +565,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 			};
 			// A turn of an element no declared part is goes to the part holding what it holds, where turning the element's own
 			// box shows nothing (lib/fill-motion-carried-turn.mjs); its other records stay rows below.
-			const carried = target ? [] : own.map( ( r ) => ( { r, c: carriedTurn( r, { key, slot: t.slot, targets, cal, template, reads, targetId: t.id, rows: stateVocab || stateRows() } ) } ) );
+			const carried = target || placed.reason ? [] : own.map( ( r ) => ( { r, c: carriedTurn( r, { key, slot: t.slot, targets, cal, template, reads, targetId: t.id, rows: stateVocab || stateRows() } ) } ) );
 			const turns = carried.filter( ( x ) => x.c?.target );
 			if ( turns.length && turns.every( ( x ) => x.c.target === turns[ 0 ].c.target ) ) {
 				const rest = own.filter( ( r ) => ! turns.some( ( x ) => x.r === r ) );
@@ -555,7 +576,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 			}
 			// An element a part's timing reaches without being the part (a nav item's link): the part's hover state holds its
 			// movement and paint timings where the draft gives two.
-			const reached = ! target ? painterPart( n.name, t.slot, targets, undefined, home ) : null;
+			const reached = ! target && ! placed.reason ? painterPart( n.name, t.slot, targets, undefined, home ) : null;
 			const apart = reached && mdb?.field( 'hover.state', 'values.paintDuration' ) ? splitTimingLayer( { reads, id: t.id, ctx, bare: defaultTiming( cal, t.slot ) } ) : null;
 			if ( apart ) {
 				doc.elements[ reached ] = { ...( doc.elements[ reached ] || {} ), hover: { state: { values: apart } } };
@@ -573,7 +594,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 					own = own.filter( ( r ) => ! atRoot.some( ( e ) => e.record === r.id ) );
 				}
 				const turnWhy = new Map( carried.filter( ( x ) => x.c?.refused ).map( ( x ) => [ x.r, x.c.refused ] ) );
-				const reason = targets.length ? `no declared part of ${ n.name } is this element (${ t.slot })` : `${ n.name } has no motion support`;
+				const reason = placed.reason || ( targets.length ? `no declared part of ${ n.name } is this element (${ t.slot })` : `${ n.name } has no motion support` );
 				const why = ( r ) => ( turnWhy.has( r ) ? `${ reason }, and its turn does not pass to a part: ${ turnWhy.get( r ) }` : reason );
 				out.unmapped.push( ...own.map( ( r ) => ( { ...where, property: 'motion', value: r.id, reason: 'skip' === classify( r, cls ).kind ? `${ why( r ) }; the record is also skipped: ${ classify( r, cls ).reason }` : why( r ) } ) ) );
 				const shown = Object.values( loops[ t.id ] || {} ).some( ( l ) => l.loops?.length || l.marquee || l.smil?.length );

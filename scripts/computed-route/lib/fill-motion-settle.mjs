@@ -126,7 +126,7 @@ export function motionSettled( { unmapped, writes, nodes, flat, refOf, mdb, db, 
 			continue;
 		}
 		const cal = calFor?.( n.name );
-		const target = targetName( n, t, mdb.targetsOf( n.name ), cal && db ? ( el ) => exactHome( db, n.name, cal, el ) : null );
+		const target = targetName( n, t, mdb.targetsOf( n.name ), cal && db ? ( el ) => exactHome( db, n.name, cal, el ) : null, flat[ n.index ]?.attributes );
 		const values = target ? doc.elements?.[ target ]?.hover?.state?.values : null;
 		const declaredAt = READ_WIDTHS.filter( ( w ) => undefined !== reads?.declared?.[ w ]?.[ t.id ]?.[ row.property ] );
 		const at = perWidth( row, declaredAt.length ? declaredAt : READ_WIDTHS );
@@ -170,7 +170,7 @@ export function motionRejudged( { settled, writes, nodes, flat, refOf, mdb, db, 
 		const t = n?.targets.find( ( x ) => x.slot === ( s.slot ?? '' ) );
 		const doc = t ? heldMotion( { writes, ref: s.node, node: flat[ n.index ] } ) : null;
 		const cal = doc ? calFor?.( n.name ) : null;
-		const target = doc ? targetName( n, t, mdb.targetsOf( n.name ), cal && db ? ( el ) => exactHome( db, n.name, cal, el ) : null ) : null;
+		const target = doc ? targetName( n, t, mdb.targetsOf( n.name ), cal && db ? ( el ) => exactHome( db, n.name, cal, el ) : null, flat[ n.index ]?.attributes ) : null;
 		const given = target ? layerTimings( doc.elements?.[ target ] ) : {};
 		const at = perWidth( s, s.widths || [] );
 		if ( ! Object.keys( given ).length || ! Object.keys( at ).length ) {
@@ -220,7 +220,7 @@ const behaviours = ( props, list ) => props.map( ( p, i ) => [ p, list.length ? 
 // not read transition-behavior), or null where calibration did not read the list.
 function liveList( { n, t, w, motion, mdb, db, cal, base, node } ) {
 	const doc = heldMotion( { writes: motion, ref: n.ref, node } );
-	const target = doc ? targetName( n, t, mdb.targetsOf( n.name ), cal && db ? ( el ) => exactHome( db, n.name, cal, el ) : null ) : null;
+	const target = doc ? targetName( n, t, mdb.targetsOf( n.name ), cal && db ? ( el ) => exactHome( db, n.name, cal, el ) : null, node.attributes ) : null;
 	const element = target ? doc.elements?.[ target ] : null;
 	const values = element?.hover?.state?.values;
 	if ( values ) {

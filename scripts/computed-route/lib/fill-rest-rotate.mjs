@@ -193,7 +193,7 @@ function writeRest( { out, node, rec, ref, row = null, slot, target, held, rest,
 // { node, held, target, values }, or null where the block declares no motion target for the part.
 function restHome( { rec, t, flat, mdb } ) {
 	const node = flat[ rec.index ];
-	const target = node && t ? targetName( rec, t, mdb.targetsOf( rec.name ) ) : null;
+	const target = node && t ? targetName( rec, t, mdb.targetsOf( rec.name ), null, node.attributes ) : null;
 	if ( ! target ) {
 		return null;
 	}
@@ -374,7 +374,7 @@ export function restTurnsUnplaced( { unmapped, noted = [], nodes, flat, refOf, m
 		}
 		const root = hit.rec.targets.find( ( x ) => '' === ( x.slot ?? '' ) );
 		const ownRoot = ( row.slot ?? '' ) && root && tplOf( root.finder ) && tplOf( root.finder ) === tplOf( hit.target.finder );
-		return ! ownRoot && !! targetName( hit.rec, hit.target, mdb.targetsOf( hit.rec.name ) );
+		return ! ownRoot && !! targetName( hit.rec, hit.target, mdb.targetsOf( hit.rec.name ), null, flat[ hit.rec.index ]?.attributes );
 	} ).map( ( c ) => ( { node: c.node, slot: c.slot ?? '', value: c.value } ) );
 }
 

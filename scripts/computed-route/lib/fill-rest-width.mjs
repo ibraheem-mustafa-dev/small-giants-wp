@@ -40,7 +40,7 @@ export function restWidthWrites( { unmapped, nodes, flat, refOf, mdb, db, calFor
 		const n = field && 'width' === row.property && row.slot && ! row.state ? nodes.find( ( x ) => refOf( flat[ x.index ] ) === row.node ) : null;
 		const t = n?.targets.find( ( x ) => x.slot === row.slot );
 		const cal = t ? calFor( n.name ) : null;
-		const target = t ? targetName( n, t, mdb.targetsOf( n.name ), cal && db ? ( el ) => exactHome( db, n.name, cal, el ) : null ) : null;
+		const target = t ? targetName( n, t, mdb.targetsOf( n.name ), cal && db ? ( el ) => exactHome( db, n.name, cal, el ) : null, flat[ n.index ]?.attributes ) : null;
 		const at = target ? perWidth( row ) : {};
 		const lengths = [ ...new Set( Object.values( at ).map( ( v ) => String( v ).trim() ) ) ];
 		// One px length at every width the row covers: a width that changes by tier has no single resting value to write.
