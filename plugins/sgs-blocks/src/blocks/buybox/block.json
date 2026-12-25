@@ -200,7 +200,8 @@
 						"css:letter-spacing": "pickerOptionLetterSpacing",
 						"css:line-height": "pickerOptionLineHeight",
 						"css:text-transform": "pickerOptionTextTransform",
-						"css:color": "pickerOptionColour"
+						"css:color": "pickerOptionColour",
+						"css:width": "pickerOptionFullWidth"
 					},
 					"_note": "The name under each colour or size tile; render.php scopes the pickerOption* rule to it."
 				},
