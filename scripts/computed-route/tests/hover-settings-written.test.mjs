@@ -3,19 +3,25 @@
 // tests/fixtures/hover-settings-unwritten.json. A new setting nothing writes fails here until a writer reaches it or it is listed,
 // and a listed setting some writer now reaches fails too, so the list never goes stale.
 // Writers: the resolver (a state setting whose stored property is a real CSS property, lib/db.mjs::candidates), lib/fill-hover-cover.mjs
-// (a hover switch and the shift settings of a `...HoverStill` switch's prefix), lib/fill-preset.mjs (the preset's `builtInHoverLift`).
+// (a hover switch and the shift settings of a `...HoverStill` switch's prefix), lib/fill-preset.mjs (the preset's `builtInHoverLift`),
+// lib/fill-part-look.mjs (the down shift of a chosen element a part locator finds: `…SelectedOffsetY`).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { openDb, listedProperties } from '../lib/db.mjs';
 import { isCssProperty } from '../lib/css-families.mjs';
 import { hoverSwitches } from '../lib/fill-hover-cover.mjs';
+import { lookRowsOf } from '../lib/fill-part-look.mjs';
 
 const db = openDb();
 const listed = Object.fromEntries( Object.entries( JSON.parse( fs.readFileSync( new URL( './fixtures/hover-settings-unwritten.json', import.meta.url ), 'utf8' ) ) ).filter( ( [ k ] ) => ! k.startsWith( '_' ) ) );
 
 function unwritten() {
 	const covered = new Set();
+	const groups = Object.values( JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ), 'utf8' ) ).groups );
+	for ( const row of db.prepare( "SELECT block_slug, attr_name, css_property, css_element, css_state FROM block_attributes WHERE css_property = 'translate-y' AND css_state IS NOT NULL" ).all() ) {
+		groups.some( ( g ) => lookRowsOf( [ { ...row } ], g ).length ) && covered.add( `${ row.block_slug }:${ row.attr_name }` );
+	}
 	for ( const { block_slug: block } of db.prepare( 'SELECT DISTINCT block_slug FROM block_attributes' ).all() ) {
 		for ( const sw of hoverSwitches( db, block ).filter( ( s ) => s.owners.length ) ) {
 			covered.add( `${ block }:${ sw.attr }` );

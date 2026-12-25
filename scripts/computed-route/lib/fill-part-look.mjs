@@ -219,11 +219,27 @@ function offsetAxis( axis, styles ) {
 const isOffset = ( property, row ) => 'translate-y' === property || ( 'translate' === property && /OffsetX$/.test( row.attr_name ?? '' ) );
 const familyOf = ( row ) => ( isOffset( row.css_property, row ) ? 'length' : FAMILY[ row.css_property ] );
 
+// A percentage a hovered or chosen element is scaled by (`…Scale`, a number): the draft's own `scale` and the scale of its
+// `transform`, 100 where it states neither (a transform that only moves it included), undefined where it turns, skews or
+// stretches it.
+const isScale = ( row ) => 'transform' === row.css_property && !! row.css_state && 'number' === row.attr_type && /Scale$/.test( row.attr_name ?? '' );
+function scalePercent( styles ) {
+	const matrix = /^matrix\(([^)]*)\)$/.exec( clean( styles.transform ) );
+	const [ a, b, c, d ] = matrix ? matrix[ 1 ].split( ',' ).map( Number ) : [ 1, 0, 0, 1 ];
+	const own = clean( styles.scale );
+	const [ x, y = x ] = own && 'none' !== own ? own.split( /\s+/ ).map( Number ) : [ 1 ];
+	const unread = ! matrix && ! [ '', 'none' ].includes( clean( styles.transform ) );
+	return unread || b || c || Math.abs( a - d ) > 0.001 || x !== y ? undefined : round( 100 * a * x );
+}
+
 // One computed-style reading of a part's element as the plain value its setting's property holds, or null when the look paints
 // nothing, or undefined when it cannot be read. `row` carries css_property and attr_type.
 export function primitive( property, styles, row = {}, keepAsked = false ) {
 	if ( isOffset( property, row ) ) {
 		return offsetAxis( 'translate' === property ? 0 : 1, styles );
+	}
+	if ( isScale( row ) ) {
+		return scalePercent( styles );
 	}
 	// A mark the live block places by its centre (byCentre): its offset is where the draft mark's centre sits.
 	if ( ( 'top' === property || 'right' === property ) && clean( styles[ `centre:${ property }` ] ) ) {
@@ -578,6 +594,9 @@ export function toSetting( row, value, ctx ) {
 	}
 	if ( row.enum_values && 'keyword' !== fam && 'font' !== fam && 'string' === row.attr_type ) {
 		return { why: `${ row.attr_name } takes named values (${ String( row.enum_values ).replace( /[\[\]"]/g, '' ) }) and the route has no rule to name the draft's ${ row.css_property }` };
+	}
+	if ( isScale( row ) ) {
+		return { value };
 	}
 	switch ( fam ) {
 		case 'colour': {
@@ -969,7 +988,9 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			// block paints its chosen element its own way there (the selected thumbnail's border takes the primary colour), so the
 			// resting value on the chosen element is a look to set, not nothing.
 			const ownChosen = isChosenRow( stored, locators ) && ( loc.keepChosen || [] ).includes( row.css_property );
-			if ( ( 'hover' === stored.css_state || isChosenRow( stored, locators ) ) && ! ownChosen && ! conflicts.length ) {
+			// A scale the block sets by default is a look the state has already, so a draft that is not scaled there still has a value to write.
+			const scaledByDefault = isScale( row ) && Number( row.default_value || 100 ) !== 100;
+			if ( ( 'hover' === stored.css_state || isChosenRow( stored, locators ) ) && ! ownChosen && ! scaledByDefault && ! conflicts.length ) {
 				// Written only where the state changes the look: a hovered or chosen value equal to the resting one is nothing to set.
 				const rest = readPart( row.css_property, instances, row, asked, policy ).perWidth;
 				if ( WIDTHS.every( ( w ) => samePrimitive( rest[ w ], perWidth[ w ] ) ) ) {
@@ -994,11 +1015,14 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			}
 			// A typed cross's size and line are a conversion of the glyph's ink, which no measured paint predicts: written as converted.
 			const converted = [ 'width', 'height', 'stroke-width' ].includes( row.css_property ) && ( inst[ 1440 ] || [] ).some( ( i ) => typedCross( ( p ) => String( i.styles?.[ p ] ?? '' ) ) );
+			// A state's scale is a plain percentage and `translate-y` names one axis of `translate`: neither is a CSS declaration the
+			// resolver can be asked about, so both are written as read.
+			const plainNumber = isScale( row ) || 'translate-y' === row.css_property;
 			// The block's default for this property is off once a sibling part's setting is saved, so it is no baseline to judge against.
 			const unfloored = !! resolver?.switchedOffBy?.( row ).some( ( e ) => found( e ) );
 			// A setting the record places is written through the main road's resolver (lib/part-look-resolve.mjs): baseline, equivalence,
 			// tiers, clamp and tokens are its. A reading that paints nothing at every width has nothing to ask it.
-			if ( ! converted && ! unfloored && resolver?.holds( row ) && ! composite( row, fam, nameSet ) && WIDTHS.some( ( w ) => null !== perWidth[ w ] && undefined !== perWidth[ w ] ) ) {
+			if ( ! converted && ! plainNumber && ! unfloored && resolver?.holds( row ) && ! composite( row, fam, nameSet ) && WIDTHS.some( ( w ) => null !== perWidth[ w ] && undefined !== perWidth[ w ] ) ) {
 				const stylesAt = Object.fromEntries( WIDTHS.map( ( w ) => [ w, ( inst[ w ] || [] )[ 0 ]?.styles ] ) );
 				const res = resolveRow( { resolver, row, family: fam, plainAt: perWidth, stylesAt } );
 				const base = ( a ) => String( a ).replace( /(Tablet|Mobile|Tier|Unit)$/, '' );

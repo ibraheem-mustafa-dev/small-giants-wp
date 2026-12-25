@@ -20,9 +20,5 @@
 	"sgs/heading:textShadowColourHover": "its stored property text-shadow-color is no CSS property: a draft states the colour inside its text-shadow value, which no writer splits into the colour setting",
 	"sgs/label:textShadowColourHover": "its stored property text-shadow-color is no CSS property: a draft states the colour inside its text-shadow value, which no writer splits into the colour setting",
 	"sgs/text:textShadowColourHover": "its stored property text-shadow-color is no CSS property: a draft states the colour inside its text-shadow value, which no writer splits into the colour setting",
-	"sgs/option-picker:pillSelectedOffsetY": "stored property translate-y is no CSS property, and no writer reads the draft's checked-state shift into the offsets (only the hover shift is read, by lib/fill-hover-cover.mjs)",
-	"sgs/accordion:filterChipSelectedOffsetY": "stored property translate-y is no CSS property, and no writer reads the draft's checked-state shift into the offsets (only the hover shift is read, by lib/fill-hover-cover.mjs)",
-	"sgs/buybox:pickerPillSelectedOffsetY": "stored property translate-y is no CSS property, and no writer reads the draft's checked-state shift into the offsets (only the hover shift is read, by lib/fill-hover-cover.mjs)",
-	"sgs/buybox:thumbSelectedOffsetY": "stored property translate-y is no CSS property, and no writer reads the draft's checked-state shift into the offsets (only the hover shift is read, by lib/fill-hover-cover.mjs)",
-	"woocommerce/product-filter-chips:sgsChipSelectedOffsetY": "stored property translate-y is no CSS property, and no writer reads the draft's checked-state shift into the offsets (only the hover shift is read, by lib/fill-hover-cover.mjs)"
+	"sgs/option-picker:pillSelectedOffsetY": "stored property translate-y is no CSS property, and no part locator finds a chosen pill of this block in a draft (lib/fill-part-look.mjs reads a chosen shift only where one does)"
 }
