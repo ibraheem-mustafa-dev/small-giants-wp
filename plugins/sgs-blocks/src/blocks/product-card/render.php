@@ -321,6 +321,11 @@ if ( preg_match( '/^\d+(\.\d+)?(px|em|rem)$/', $sgs_price_row_space ) ) {
 	// Padding, so a shop layout's margin-top:auto (prices level at the card's foot) still applies.
 	$sgs_card_typo_css .= '.' . $sgs_card_uid . ' .price-row,.' . $sgs_card_uid . ' .sgs-product-card__price-row{padding-top:' . $sgs_price_row_space . ';}';
 }
+// The price line's own gap, side by side; empty leaves the stylesheet's. The price group inherits it.
+$sgs_price_row_gap = trim( (string) ( $attributes['priceRowGap'] ?? '' ) );
+if ( preg_match( '/^\d+(\.\d+)?(px|em|rem)$/', $sgs_price_row_gap ) ) {
+	$sgs_card_typo_css .= '.' . $sgs_card_uid . ' .price-row,.' . $sgs_card_uid . ' .sgs-product-card__price-row{column-gap:' . $sgs_price_row_gap . ';}';
+}
 // Wrap settings of the rows (thumbnails, swatch dots, buttons, price row); the bound price row carries both price-row classes.
 $sgs_card_typo_css .= sgs_flex_wrap_css(
 	$attributes,

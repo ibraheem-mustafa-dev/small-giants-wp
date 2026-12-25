@@ -95,6 +95,7 @@ export function typedCardPreview( attrs, tier ) {
 	);
 	const maxWidth = resolveTier( attrs.maxWidth, tier ).value;
 	const rowSpace = String( attrs.priceRowSpaceAbove || '' ).trim();
+	const rowGap = String( attrs.priceRowGap || '' ).trim();
 	const swatchSize = Math.min(
 		40,
 		Math.abs( parseInt( attrs.swatchSize, 10 ) || 0 )
@@ -165,9 +166,14 @@ export function typedCardPreview( attrs, tier ) {
 			PRICE_GROUP_PREVIEW[
 				resolveTier( attrs.priceGroupLayout, tier, '' ).value
 			] || {},
-		priceRow: /^\d+(\.\d+)?(px|em|rem)$/.test( rowSpace )
-			? { paddingTop: rowSpace }
-			: {},
+		priceRow: {
+			...( /^\d+(\.\d+)?(px|em|rem)$/.test( rowSpace )
+				? { paddingTop: rowSpace }
+				: {} ),
+			...( /^\d+(\.\d+)?(px|em|rem)$/.test( rowGap )
+				? { columnGap: rowGap }
+				: {} ),
+		},
 		pill: typographyPreviewStyle( attrs, 'pill', tier ),
 		tag: {
 			...typographyPreviewStyle( attrs, 'tag', tier ),

@@ -877,7 +877,8 @@
 						"layout"
 					],
 					"attrMap": {
-						"css:padding-top": "priceRowSpaceAbove"
+						"css:padding-top": "priceRowSpaceAbove",
+						"css:column-gap": "priceRowGap"
 					},
 					"_note": "priceRowSpaceAbove: extra space above the price row (padding, so a shop layout's margin-top:auto still levels prices), over the card body's own gap between rows (includes/product-card-no-photo.php::sgs_product_card_no_photo_css)."
 				},
@@ -3340,6 +3341,11 @@
 			"type": "string",
 			"default": "",
 			"description": "Colour of the saving text on each value-ladder row (bound mode). Theme token slug or raw hex. Empty = the theme's text colour."
+		},
+		"priceRowGap": {
+			"type": "string",
+			"default": "",
+			"description": "Gap between the items on the price line as a CSS length (e.g. '8px'). Empty = the stylesheet's gap."
 		},
 		"priceRowSpaceAbove": {
 			"type": "string",

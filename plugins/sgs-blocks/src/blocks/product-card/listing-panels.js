@@ -359,6 +359,7 @@ export function ListingShapePanel( { name, attributes, setAttributes } ) {
 		showShadow,
 		noImageLabel,
 		priceRowSpaceAbove,
+		priceRowGap,
 		cardPaddingTier,
 		cardPadding,
 	} = attributes;
@@ -436,6 +437,19 @@ export function ListingShapePanel( { name, attributes, setAttributes } ) {
 					setAttributes( {
 						priceRowSpaceAbove: sgsNormaliseLength( v ),
 					} )
+				}
+			/>
+			<SgsLengthControl
+				label={ __( 'Gap between prices', 'sgs-blocks' ) }
+				help={ __(
+					'The space between the items on the price line. Empty = the standard gap.',
+					'sgs-blocks'
+				) }
+				value={ priceRowGap ?? '' }
+				units={ SGS_LENGTH_UNITS }
+				presets={ false }
+				onChange={ ( v ) =>
+					setAttributes( { priceRowGap: sgsNormaliseLength( v ) } )
 				}
 			/>
 		</PanelBody>
