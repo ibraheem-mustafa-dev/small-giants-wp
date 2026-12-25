@@ -50,6 +50,7 @@ import { completePaint } from './css-families.mjs';
 import { makeSettle } from './fill-held.mjs';
 import { partWideWrites } from './fill-ancestor.mjs';
 import { childHeld, childHeldWrites, rootApartWrites } from './fill-child-held.mjs';
+import { initialKeeps } from './fill-initial-keeps.mjs';
 import { openCopyRest } from './fill-open-copy.mjs';
 import { calibrationForNode } from './paint-state.mjs';
 import { withNamedParts } from './setting-record.mjs';
@@ -516,6 +517,8 @@ export function fillTree( opts ) {
 	childHeldWrites( st, ( rec, attr ) => st.calFor( rec.name, rec )?.settings?.[ attr ]?.effects, ( rec, attr, value ) => Object.entries( st.calFor( rec.name, rec )?.discovered?.[ attr ] || {} ).flatMap( ( [ prop, d ] ) => Object.entries( d.values?.[ value ] || {} ).map( ( [ slot, read ] ) => ( { slot, prop, read } ) ) ) );
 	// A parent's row at an element a block inside it reads itself is that block's (lib/fill-child-held.mjs).
 	childHeld( st );
+	// An `auto` or `none` read from one slot never removes a size the setting holds elsewhere, or the block's floor (lib/fill-initial-keeps.mjs).
+	initialKeeps( st );
 	const settleHeld = ( result ) => {
 		const r = settle( { unmapped: result.unmapped, writes: result.writes } );
 		return { unmapped: r.unmapped, alreadyHeld: [ ...( result.alreadyHeld || [] ), ...r.alreadyHeld ] };
