@@ -8,9 +8,24 @@ created: 2026-12-25
 
 ## Where it stands
 
-- **2026-12-25, 11:13.** The three sites were recloned this morning and all 170 open register points are hand-checked against the fresh clones: 48 are cured, 121 still differ or changed, 1 cannot be checked (MM-221, the payment provider's own fields). Every cause below has been attacked by a second reader and corrected. Nothing is built or deployed.
-- **Next step:** Bean's yes to the list, then helpers build one cause group each (sections A to F), one full test run, one reclone of the three sites, and a smaller second wave.
-- **Needed from Bean:** a yes to the list of causes and fixes.
+- **2026-12-25, second opinion running (Bean asked for `/second-opinion` on this list).** 48 of 170 points cured (MM-205 is not, so 47), 121 open. Nothing is built or deployed.
+- **The list below is NOT ready to build.** Trials showed it fully covers only 57 open points, partly covers 36 and misses 26, and that several fixes are wrong. It is being rewritten with one line per point.
+- **Next step:** read the last checks, rewrite this plan from the second-round files, then show Bean the corrected list. The build waits for Bean's yes to that list.
+
+## Second opinion: what changed (evidence in `A:/sgs-tmp/so2/`)
+
+Files: first round `read|match|shop|settings|goal/report.json`, `goal/coverage.json` (point to cause); second round, the source for the rewrite, `round2/{MM,EC,IN,SHOP,READ}.json`. A checker's corrections win over those files:
+
+- **Reading (1):** never stop timers (hides 27 Eye Care elements). Hold finite animations at their end before the collection and again after its SVG fetch; wait for `document.fonts.ready` with a ceiling; never write a looping animation's value. (2) Closed answers: carry text styles only, or padding doubles and a page-load fade appears. (5) `minmax(x, Nfr)` reads as `Nfr` too. (6 and 29) hover minus rest, computed after the transition ends; the state filter changes as well; IN-046 needs a third change. (31) add `transform` to `apply-family-tiles.mjs::SELECTED`. (32) labels agree only with checkbox, radio, consent and floating labels left out.
+- **Buttons (9):** the lookup fix cures nothing and adds four wrong matches. Write the draft's lift to `submitLiftHover`, `nextLiftHover`, `prevLiftHover` (needs its CSS property and a transform to translate mapping); Contact's 1.04 scale goes to the button's motion hover.
+- **Dead Custom CSS (22):** 129 of 204 rules would start to match and some paint wrongly (Mama's product icons, Indus terms list and catalogue phone icon): judge each against the draft.
+- **Records (26):** `vocab.py::subject_part` must also exclude parentheses; 1,199 entries without values become 5. (21) the fixtures lack a timeline "side" layout. One regeneration and reseed for 21, 23 and 26.
+- **Pay press (35, EC-281):** WooCommerce's own behaviour. Never replay a press (a trial sent an order after delivery switched to Collect): show a message to press Pay again.
+- **Order picture (33):** add the block class once to each selector in `order-items/render.php`; do not delete the `str_replace`. **"20 Strawberry" (34):** drop the number when the pack size comes from a variation. **Filled address fields:** floating labels only, and finished Eye Care's saved 18px/6px must stay.
+- **Settings that already exist, no new one:** price slider (`sgsShopSliderLook: thin`; `data/shop-options.json` says not to write it), tablet summary placement (`part-look-modes.json` samples 375 only), brand tile padding (`tilePadding`), review spacing (`gap` is mapped to the wrong element). `pickerGroupGap` paints the wrong element.
+- **Indus:** IN-017 has a 2px double line under Sunday (drop the wrapper border, add the 1px pitch); IN-027/190/199 need a whole-row alignment setting; IN-198 falls back to 0 per unset side; IN-079 uses `fill-icon.mjs::lucideNearest(svg, 1, undefined, 2)`; IN-153: only the first box of a group writes and clears the message; IN-215: every form keeps an error after the field is corrected (re-check on input, all radios of a name).
+- **Eye Care:** extra-write-review-hover is no fault; EC-264 drops labelled drawings (`skeleton-model.mjs::isPart`) and its labels lose `position: absolute`; EC-107 is the route never reading the photo's zoom, plus the card link covering it; EC-298 forwards `pillTextColour` and `pillTextColourHover`.
+- **Two checks to build before the reclone:** a short list of missing, extra, unreadable and wrong-font words (extend `parity/lib/glyph-contrast.mjs` to text), and on hover record everything that moves.
 
 Reports, one per checker: `A:/sgs-tmp/reg24/<name>.json` (brief `BRIEF.md`, lists `lists/`, printer `show.py <name> <width>`). 
 
