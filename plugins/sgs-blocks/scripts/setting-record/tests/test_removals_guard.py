@@ -1,6 +1,7 @@
 """The removals guard (removals.py, R248): a regeneration that drops a placement nothing replaces is refused unless the
 accepted file says why. The first test is the one that must fail without the guard."""
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -78,6 +79,6 @@ def test_the_accepted_file_in_the_repo_parses_and_every_line_has_a_reason():
     if not RM.ACCEPTED.is_file():
         pytest.skip('no accepted removals')
     for block, lines in json.loads(RM.ACCEPTED.read_text(encoding='utf-8')).items():
-        assert block.startswith('sgs/')
+        assert re.match(r'(sgs|woocommerce)/[a-z0-9-]+$', block)
         for a in lines:
             assert str(a.get('why') or '').strip(), (block, a)

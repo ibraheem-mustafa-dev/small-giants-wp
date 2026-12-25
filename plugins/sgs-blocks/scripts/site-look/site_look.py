@@ -1364,7 +1364,7 @@ def own_builder_hash() -> str:
 SCRIPTS = PLUGIN / 'scripts'
 # the folders whose modules the builder reaches by `import` (setting-record puts block-source-scan, behavioural-analyser,
 # lib and qa/lib on sys.path); a module of another folder is not reachable
-PY_DIRS = tuple(SCRIPTS / d for d in ('site-look', 'setting-record', 'block-source-scan', 'behavioural-analyser', 'lib', 'qa/lib'))
+PY_DIRS = tuple(SCRIPTS / d for d in ('site-look', 'setting-record', 'block-source-scan', 'behavioural-analyser', 'lib', 'dbschema', 'qa/lib'))
 # data files those modules read beside themselves (fixtures.json is hashed per block, as the block's entry)
 PY_DATA = (SETREC / 'included-files.php', SETREC / 'service-harness.php', SETREC / 'shipped-css.js', SETREC / 'record.schema.json',
            SCRIPTS / 'block-source-scan' / 'reference-faults.json', *sorted((SCRIPTS / 'qa' / 'lib' / 'php-service').glob('*.php')))
