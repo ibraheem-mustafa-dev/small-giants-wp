@@ -147,3 +147,14 @@ test( 'a draft with totals rows takes the blank line away on both blocks; a draf
 		assert.equal( evaluateModes( { block, rules: mine, rows: [ { attr_name: 'sgsTotalsHideEmptyLine' } ], reads: {} } ).writes.length, 0 );
 	}
 } );
+
+test( 'the order picture takes the draft\'s drawn width, and no space under it where the draft draws none', () => {
+	const picture = { ...el( 'picture', { x: 20, y: 100, w: 72, h: 72 }, '' ), styles: { 'padding-bottom': '0px' } };
+	const reads = { 'line-item-image': everywhere( [ picture ] ), 'item-image': everywhere( [ picture ] ) };
+	const names = [ 'sgsItemThumbSize', 'sgsItemImageBoxPadding' ];
+	const mine = MODES.blocks[ BLOCK ].rules.filter( ( r ) => names.includes( r.setting ) );
+	const rows = names.map( ( n ) => ( { attr_name: n, tier_shape: 'tier_object' } ) );
+	const out = evaluateModes( { block: BLOCK, rules: mine, rows, reads } );
+	assert.deepEqual( out.writes.map( ( w ) => [ w.attr, w.value ] ), [ [ 'sgsItemThumbSize', { desktop: '72px' } ], [ 'sgsItemImageBoxPadding', { desktop: { bottom: '0px' } } ] ] );
+	assert.equal( evaluateModes( { block: BLOCK, rules: mine, rows, reads: {} } ).writes.length, 0 );
+} );

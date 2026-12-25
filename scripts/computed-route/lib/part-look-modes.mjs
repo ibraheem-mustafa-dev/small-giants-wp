@@ -843,6 +843,10 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			}
 			const held = sides.filter( ( [ , , vals ] ) => vals.length && ! vals.includes( null ) );
 			value = Object.fromEntries( held.map( ( [ side, , vals ] ) => [ side, `${ Math.round( vals[ 0 ] * 100 ) / 100 }px` ] ) );
+			// A setting saved per device takes the box as its widest tier.
+			if ( 'tier_object' === rows.find( ( r ) => r.attr_name === rule.setting )?.tier_shape ) {
+				value = { desktop: value };
+			}
 			evidence = `the draft's ${ held.map( ( [ side, from, vals ] ) => `${ side } is ${ from.part } ${ from.property } ${ vals[ 0 ] }px` ).join( ', ' ) }`;
 		} else if ( rule.from?.axisOf ) {
 			// The label words of the row the part sits in name one product attribute of the catalogue: its taxonomy.

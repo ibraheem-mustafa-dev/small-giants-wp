@@ -29,6 +29,7 @@ export const COMMERCE_LOOK_TABLE_ATTRIBUTES = {
 	sgsItemInnerGap: { type: 'object' },
 	sgsItemAlignItems: { type: 'object' },
 	sgsItemImageBoxMargin: { type: 'object' },
+	sgsItemImageBoxPadding: { type: 'object' },
 	sgsItemImageMargin: { type: 'object' },
 	sgsItemImagePadding: { type: 'object' },
 	sgsItemImageWidth: { type: 'object' },

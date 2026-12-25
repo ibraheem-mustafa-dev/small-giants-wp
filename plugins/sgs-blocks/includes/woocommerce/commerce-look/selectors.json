@@ -756,7 +756,8 @@
 				"basket": "filled"
 			},
 			"columns": [
-				"margin"
+				"margin",
+				"padding"
 			],
 			"label": "Item picture box",
 			"prefix": "sgsItemImageBox"

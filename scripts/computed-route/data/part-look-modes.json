@@ -1525,6 +1525,27 @@
 					}
 				},
 				{
+					"setting": "sgsItemThumbSize",
+					"from": {
+						"width": {
+							"part": "line-item-image"
+						}
+					},
+					"note": "the order line's picture is as wide as the draft draws it, also where a grid track sizes it and the draft states no width"
+				},
+				{
+					"setting": "sgsItemImageBoxPadding",
+					"from": {
+						"sides": {
+							"bottom": {
+								"part": "item-image",
+								"property": "padding-bottom"
+							}
+						}
+					},
+					"note": "WooCommerce pads the space under every order picture but the last"
+				},
+				{
 					"setting": "sgsSummaryOnPhone",
 					"value": "top",
 					"whenAbove": {

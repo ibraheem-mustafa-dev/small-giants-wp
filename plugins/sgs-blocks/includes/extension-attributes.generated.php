@@ -374,6 +374,7 @@ return array(
 	'sgsItemImageBorderStyle' => array( 'type' => array( 'string', 'object' ) ),
 	'sgsItemImageBorderWidth' => array( 'type' => 'object' ),
 	'sgsItemImageBoxMargin' => array( 'type' => 'object' ),
+	'sgsItemImageBoxPadding' => array( 'type' => 'object' ),
 	'sgsItemImageHeight' => array( 'type' => 'object' ),
 	'sgsItemImageMargin' => array( 'type' => 'object' ),
 	'sgsItemImageObjectFit' => array( 'type' => 'object' ),

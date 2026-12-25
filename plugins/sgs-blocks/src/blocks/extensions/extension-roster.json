@@ -761,6 +761,7 @@
 				"sgsItemInnerGap": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "gap", "css_element": "item", "gen": "table" },
 				"sgsItemAlignItems": { "type": "object", "enum": [ "flex-start", "center", "flex-end", "stretch", "baseline" ], "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "align-items", "css_element": "item", "gen": "table" },
 				"sgsItemImageBoxMargin": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "margin", "css_element": "item-image", "gen": "table" },
+				"sgsItemImageBoxPadding": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "padding", "css_element": "item-image", "gen": "table" },
 				"sgsItemImageMargin": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "margin", "css_element": "item-image-img", "gen": "table" },
 				"sgsItemImagePadding": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "padding", "css_element": "item-image-img", "gen": "table" },
 				"sgsItemImageWidth": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "width", "css_element": "item-image-img", "gen": "table" },
