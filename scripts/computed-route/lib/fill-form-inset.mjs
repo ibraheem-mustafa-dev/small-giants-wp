@@ -16,6 +16,7 @@
 import { setAttr } from './tree.mjs';
 import { FORM_INSET_SLOT, FORM_HEADER_SLOT, FORM_GRID_SLOT } from './fill-skeleton.mjs';
 import { MIN_TARGET } from './fill-dimensions.mjs';
+import { colourValue } from './apply-probe-items.mjs';
 
 const TIERS = [ 'desktop', 'tablet', 'mobile' ];
 const DISSOLVED = Symbol( 'the dissolved body wrapper' );
@@ -336,5 +337,59 @@ export function consentRowWrites( { block, node, target, reads, has } ) {
 	const drawn = Math.round( Math.min( ...heights ) );
 	drawn < MIN_TARGET && out.notes.push( `the draft's ${ drawn }px consent row is raised to ${ MIN_TARGET }px (touch target)` );
 	out.writes.push( { attr: 'optionRowMinHeight', value: `${ Math.max( MIN_TARGET, drawn ) }px`, merge: 'replace' } );
+	return out;
+}
+
+// A tick box's option row and the box drawn in it: the parts a card row is read at.
+export const OPTION_ROW_SLOT = '.sgs-form-field__option';
+export const OPTION_BOX_SLOT = `${ OPTION_ROW_SLOT } input[type="checkbox"]`;
+const CORNERS = { topLeft: 'top-left', topRight: 'top-right', bottomRight: 'bottom-right', bottomLeft: 'bottom-left' };
+const bare = ( colour ) => ! colour || 'transparent' === colour || /,\s*0\)$/.test( colour );
+
+// The card look of a tick box whose row the draft draws as a box (a border or a fill): the row's fill, border, corners,
+// padding and gap, and the drawn box's size and corners. The row is read unticked (lib/fill-form-steps-read.mjs).
+export function optionCardWrites( { block, rec, reads, snapshot = null, has } ) {
+	const out = { writes: [], unmapped: [], notes: [] };
+	const idOf = ( slot ) => ( rec.targets || [] ).find( ( t ) => t.slot === slot )?.id;
+	const at = ( slot ) => Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ TIER_OF[ w ], reads?.widths?.[ w ]?.[ idOf( slot ) ] ] )
+		.filter( ( [ , s ] ) => s && ! s.missing && s.styles ) );
+	const rows = 'sgs/form-field-checkbox' === block && has( block, 'optionPresentation' ) ? at( OPTION_ROW_SLOT ) : {};
+	const tiers = TIERS.filter( ( t ) => rows[ t ] );
+	const row = rows[ tiers[ 0 ] ]?.styles;
+	const bordered = row && parseFloat( row[ 'border-top-width' ] ) > 0 && 'none' !== row[ 'border-top-style' ];
+	if ( ! row || ( ! bordered && bare( row[ 'background-color' ] ) ) ) {
+		return out;
+	}
+	const put = ( attr, value ) => has( block, attr ) && undefined !== value && '' !== value && out.writes.push( { attr, value, merge: 'replace' } );
+	const length = ( v ) => ( parseFloat( v ) > 0 ? v : '' );
+	// A per-device value, a tier written only where it differs from the tier above it.
+	const perDevice = ( of ) => {
+		const made = {};
+		let above = null;
+		for ( const t of tiers ) {
+			const value = of( rows[ t ].styles );
+			JSON.stringify( value ) !== above && ( made[ t ] = value );
+			above = JSON.stringify( value );
+		}
+		return made;
+	};
+	put( 'optionPresentation', 'card' );
+	bare( row[ 'background-color' ] ) || put( 'rowBackground', colourValue( row[ 'background-color' ], snapshot ) );
+	if ( bordered ) {
+		put( 'rowBorderWidth', Object.fromEntries( SIDES.map( ( k ) => [ k, row[ `border-${ k }-width` ] ?? '0px' ] ) ) );
+		'solid' === row[ 'border-top-style' ] || put( 'rowBorderStyle', row[ 'border-top-style' ] );
+		put( 'rowBorderColour', colourValue( row[ 'border-top-color' ], snapshot ) );
+	}
+	const radius = perDevice( ( s ) => Object.fromEntries( Object.entries( CORNERS ).map( ( [ k, c ] ) => [ k, s[ `border-${ c }-radius` ] ?? '0px' ] ) ) );
+	Object.values( radius ).some( ( r ) => Object.values( r ).some( length ) ) && put( 'rowBorderRadius', radius );
+	put( 'rowPadding', perDevice( ( s ) => Object.fromEntries( SIDES.map( ( k ) => [ k, s[ `padding-${ k }` ] ?? '0px' ] ) ) ) );
+	put( 'rowGap', length( row[ 'column-gap' ] ) );
+	const box = Object.values( at( OPTION_BOX_SLOT ) )[ 0 ]?.styles;
+	const size = parseFloat( box?.width ) || 0;
+	if ( size ) {
+		size < MIN_TARGET && out.notes.push( `the draft's ${ size }px tick box is raised to ${ MIN_TARGET }px (touch target)` );
+		put( 'boxSize', `${ Math.max( MIN_TARGET, size ) }px` );
+		put( 'boxRadius', length( box[ 'border-top-left-radius' ] ) );
+	}
 	return out;
 }

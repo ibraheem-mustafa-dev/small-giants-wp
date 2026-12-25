@@ -80,8 +80,8 @@ test( 'MUST FAIL WITHOUT THE READER: a later step\'s fields get targets read on 
 	assert.deepEqual( shape( days ), [ [ '', 'Root/47#0', 1, true ], [ '.tile', 'Root/48#0', 1, true ] ], 'the donor\'s part, at the same template inside this control' );
 	assert.deepEqual( shape( company ), [ [ '', 'Root/39#0', null, true ] ], 'a field no step shows takes the first read field of its block' );
 	assert.deepEqual( shape( missing ), shape( company ) );
-	assert.deepEqual( shape( unticked ), [ [ '', 'Root/61#0', 1, true ] ] );
-	assert.deepEqual( shape( ticked ), [ [ '', 'Root/61#0', 1, true ] ], 'a ticked box paints its ticked look, so it takes the look of an unticked one' );
+	assert.deepEqual( shape( unticked ), [ [ '.sgs-form-field__option', 'Root/61#0', 1, true ] ], 'a tick box is read at its option row' );
+	assert.deepEqual( shape( ticked ), [ [ '.sgs-form-field__option', 'Root/61#0', 1, true ] ], 'a ticked box the press does not untick takes the look of an unticked one' );
 	assert.deepEqual( shape( name ), [ [ '', 'Root/39#0', null, false ] ], 'a read field keeps its own targets' );
 	assert.deepEqual( form.targets.filter( ( t ) => '.prev' === t.slot ).map( ( t ) => [ t.finder.tpl, t.reveal.keys.step, t.lookOnly ] ), [ [ 'Root/81#0', 1, true ] ], 'the Previous button is read from the draft\'s Back button, on the step that shows it' );
 	assert.deepEqual( form.targets.filter( ( t ) => '.optional' === t.slot ).map( ( t ) => [ t.finder.tpl, t.reveal.keys.step ] ), [ [ 'Root/54#0', 1 ] ] );

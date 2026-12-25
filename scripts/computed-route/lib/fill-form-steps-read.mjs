@@ -4,7 +4,8 @@
 // the state key that shows it. This reader sets that key, finds each field's control by the words of its label (the control the
 // label names, else the element after it; a tick box by its own words) and gives the field node targets read in that state
 // (lib/fill-read.mjs::readRevealed). A field no step shows (one that waits on another's value) reads the control of the first
-// read field of its own block, which the draft's one template draws the same. The targets are for the look alone (`lookOnly`):
+// read field of its own block, which the draft's one template draws the same. A tick box is read at its option row and the box
+// drawn in it; one the draft shows ticked is pressed first, so the look read is the one it rests in. The targets are for the look alone (`lookOnly`):
 // what a field asks, requires and offers stays the schema's (lib/fill-form.mjs).
 //
 // The draft's Back button shows from the second step on, so the form's Previous button is read there too: from the element the
@@ -14,7 +15,8 @@
 // step does not show, and the handoff records that step's state.
 import { settleAnimations } from '../../parity/lib/devtools.mjs';
 import { PAINT_SRC } from '../../parity/lib/paint.mjs';
-import { setDraftState, snapshotDraftState, restoreDraftState } from './intake-state.mjs';
+import { setDraftState, snapshotDraftState, restoreDraftState, draftStateChanges } from './intake-state.mjs';
+import { OPTION_ROW_SLOT, OPTION_BOX_SLOT } from './fill-form-inset.mjs';
 import { ROOT_HOST } from './state-route.mjs';
 import { markRules } from './fill-form-behaviour.mjs';
 import { longhandsOf } from './css-families.mjs';
@@ -66,7 +68,8 @@ export function fieldWords( node ) {
 }
 
 // In-page: for each wanted field, its control in the step now shown, with the first element of each template inside it and the
-// marks beside its label: { [ n ]: { key, tag, inside: { template: key }, marks: [ { name, key } ] } }. `back` names the
+// marks beside its label: { [ n ]: { key, tag, inside: { template: key }, marks: [ { name, key } ] } }. A tick box's key is its
+// row's, with `tick` and the key of the `box` drawn in it; one shown ticked is listed in out.ticked instead. `back` names the
 // templates of the draft's Back button (`Apply/81`): the one shown is returned as out.back: { key, marks: [] }.
 export function stepControls( [ paintSrc, wanted, marks, back = [] ] ) {
 	// eslint-disable-next-line no-new-func
@@ -98,8 +101,18 @@ export function stepControls( [ paintSrc, wanted, marks, back = [] ] ) {
 			}
 		}
 		// A tick box the draft shows ticked paints its ticked look, which is not the look the field rests in.
-		const ticked = w.tick && ( true === control?.checked || 'true' === control?.getAttribute( 'aria-checked' ) );
-		if ( ! control || ticked || ! stamped( control ) || ! shown( control ) || 'file' === control.type ) {
+		if ( w.tick && ( true === control?.checked || 'true' === control?.getAttribute( 'aria-checked' ) ) ) {
+			( out.ticked ||= [] ).push( n );
+			return;
+		}
+		// A native tick box is the drawn box of the row its label makes; a drawn one is the row, its first textless child the box.
+		let box = null;
+		if ( w.tick && control ) {
+			box = control.matches( 'input' ) ? control : control.firstElementChild;
+			control = control.matches( 'input' ) ? control.closest( 'label' ) : control;
+			box = box && ! words( box ) && stamped( box ) ? box : null;
+		}
+		if ( ! control || ! stamped( control ) || ! shown( control ) || 'file' === control.type ) {
 			return;
 		}
 		const inside = {};
@@ -107,13 +120,45 @@ export function stepControls( [ paintSrc, wanted, marks, back = [] ] ) {
 			const key = tplKeyOf( el );
 			inside[ key.replace( /#\d+$/, '' ) ] ??= key;
 		}
-		out[ n ] = { key: tplKeyOf( control ), tag: control.tagName.toLowerCase(), inside, marks: found };
+		out[ n ] = { key: tplKeyOf( control ), tag: control.tagName.toLowerCase(), inside, marks: found, ...( w.tick ? { tick: true, box: box && tplKeyOf( box ) } : {} ) };
 	} );
 	// `Root>Apply@9#0/81#0` is the fact record's `Apply/81`.
 	const factKey = ( key ) => `${ key.split( '/' )[ 0 ].split( '>' ).pop().split( /[@#]/ )[ 0 ] }/${ key.split( '/' ).pop().replace( /#\d+$/, '' ) }`;
 	const button = back.length && [ ...document.querySelectorAll( '[data-dc-tpl]' ) ].find( ( el ) => stamped( el ) && shown( el ) && back.includes( factKey( tplKeyOf( el ) ) ) );
 	button && ( out.back = { key: tplKeyOf( button ), marks: [] } );
 	return out;
+}
+
+// In-page: presses each ticked tick box whose words are wanted; returns the draft's storage as it was before.
+export function pressTicks( words ) {
+	const stored = () => {
+		try {
+			return Object.entries( { ...window.localStorage } );
+		} catch {
+			return null;
+		}
+	};
+	const before = stored();
+	for ( const el of document.querySelectorAll( '[role="checkbox"], input[type="checkbox"]' ) ) {
+		const row = el.matches( 'input' ) ? el.closest( 'label' ) || el : el;
+		const on = true === el.checked || 'true' === el.getAttribute( 'aria-checked' );
+		on && words.includes( ( row.textContent || '' ).replace( /\s+/g, ' ' ).trim() ) && el.click();
+	}
+	return before;
+}
+
+// The ticked tick boxes of a step, pressed once and read again: { [ n ]: hit with the `keys` that show it unticked }.
+async function readUnticked( page, { component, ticked, args } ) {
+	const words = ticked.map( ( n ) => args[ 1 ][ n ].tick );
+	const before = await page.evaluate( pressTicks, words );
+	await settleAnimations( page, { floor: 300, cap: 3000 } );
+	const [ keys ] = await draftStateChanges( page, { component, slot: SLOT } );
+	const again = keys ? await page.evaluate( stepControls, args ) : {};
+	before && await page.evaluate( ( entries ) => {
+		window.localStorage.clear();
+		entries.forEach( ( [ k, v ] ) => window.localStorage.setItem( k, v ) );
+	}, before );
+	return Object.fromEntries( ticked.filter( ( n ) => again[ n ] ).map( ( n ) => [ n, { ...again[ n ], keys } ] ) );
 }
 
 // A donor's target given to another field: the same slot and read flags, at `finder`, read in `reveal`.
@@ -127,6 +172,10 @@ const lookTarget = ( rec, t, finder, reveal ) => {
 export function controlTargets( rec, hit, donor, reveal ) {
 	const finder = { tpl: hit.key };
 	const base = { index: rec.index, scoped: false, state: null };
+	if ( hit.tick ) {
+		const part = ( slot, key ) => lookTarget( rec, { ...base, slot, scoped: true }, { tpl: key }, reveal );
+		return [ part( OPTION_ROW_SLOT, hit.key ), ...( hit.box ? [ part( OPTION_BOX_SLOT, hit.box ) ] : [] ) ];
+	}
 	const made = [ lookTarget( rec, { ...base, slot: '' }, finder, reveal ) ];
 	INPUT_TAGS.includes( hit.tag ) && made.push( lookTarget( rec, { ...base, slot: INPUT_SLOT, scoped: true }, finder, reveal ) );
 	const own = donor && rootTarget( donor )?.finder?.tpl;
@@ -201,7 +250,11 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 					// No keys: the step the draft opens on, read as it stands.
 					const set = step.keys ? await setDraftState( page, { component, keys: step.keys } ).catch( () => 0 ) : 1;
 					set && step.keys && await settleAnimations( page, { floor: 300, cap: 3000 } );
-					out.push( set ? await page.evaluate( stepControls, [ PAINT_SRC, step.wanted, marks, back ] ) : null );
+					const args = [ PAINT_SRC, step.wanted, marks, back ];
+					const found = set ? await page.evaluate( stepControls, args ) : null;
+					step.keys && found?.ticked && Object.assign( found, await readUnticked( page, { component, ticked: found.ticked, args } ) );
+					delete found?.ticked;
+					out.push( found );
 				} finally {
 					await restoreDraftState( page, SLOT );
 					await settleAnimations( page, { floor: 60, cap: 3000 } );
@@ -211,7 +264,7 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 		};
 		const { withDraftPage } = await import( './fill-read.mjs' );
 		const readIt = () => withDraftPage( read, readSteps );
-		const seen = cache ? await cache.run( 'form steps', { inputs: { ...pageInputs( read ), component, asked, marks, back }, read: readIt } ) : await readIt();
+		const seen = cache ? await cache.run( 'form steps', { inputs: { ...pageInputs( read ), component, asked, marks, back, ticks: 'card' }, read: readIt } ) : await readIt();
 		const hits = new Map();
 		const seenMarks = [];
 		const [ first, ...rest ] = seen;
@@ -225,7 +278,8 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 			s.list.forEach( ( rec, f ) => {
 				const hit = rest[ n ][ f ];
 				if ( hit ) {
-					hits.set( rec, { hit, reveal } );
+					// An unticked tick box is shown by the keys its press set.
+					hits.set( rec, { hit, reveal: hit.keys ? { component, keys: hit.keys } : reveal } );
 					seenMarks.push( ...hit.marks.map( ( m ) => ( { ...m, reveal } ) ) );
 				}
 			} );

@@ -22,7 +22,7 @@
 // the part pairing at the submit-button slot. No `sgs/button` with `isSubmit` is written for a form's submit. A linked reference block (a page's `sgs/form` with `formIsLinked`) renders the
 // saved post's blocks and ignores its own settings, so nothing on it or inside it is written.
 import { widestRead, widestFirst } from './fill-report.mjs';
-import { consentRowWrites } from './fill-form-inset.mjs';
+import { consentRowWrites, optionCardWrites } from './fill-form-inset.mjs';
 import { prefillParams } from './skeleton-form-prefill.mjs';
 import { promptOf } from './fill-form-prompt.mjs';
 import fs from 'node:fs';
@@ -413,6 +413,7 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 		}
 		// The consent row's own height, read at the field's root whether or not the schema names a control for it.
 		take( consentRowWrites( { block: rec.name, node: rec.node || {}, target, reads, has } ) );
+		take( optionCardWrites( { block: rec.name, rec, reads, snapshot, has } ) );
 		if ( isFormFieldBlock( rec.name ) && control ) {
 			// A field another field's condition waits on submits under the draft's name for it, so the condition can name it.
 			const watched = hit && Object.values( conditions ).some( ( c ) => c.field === hit.field.name );
