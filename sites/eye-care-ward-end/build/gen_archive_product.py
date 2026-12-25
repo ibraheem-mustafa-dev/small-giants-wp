@@ -49,7 +49,8 @@ def taxonomy_filter(label, taxonomy, style, looks="", search=""):
     display = "woocommerce/product-filter-chips" if style == "chips" else "woocommerce/product-filter-checkbox-list"
     inner = [B(display)]
     if search:
-        inner.insert(0, B("sgs/filter-search", {"taxonomy": taxonomy, "placeholder": search, "threshold": 2}))
+        inner.insert(0, B("sgs/filter-search", {"taxonomy": taxonomy, "placeholder": search, "threshold": 2,
+                                             "inputMinHeight": {"desktop": "40px"}}))
     return [group_heading(label, looks),
             B("woocommerce/product-filter-taxonomy", {"taxonomy": taxonomy, "displayStyle": display, "showCounts": True},
               inner)]

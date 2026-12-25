@@ -56,6 +56,7 @@
 						"css:text-transform": "inputTextTransform",
 						"css:line-height": "inputLineHeight",
 						"css:letter-spacing": "inputLetterSpacing",
+						"css:min-height": "inputMinHeight",
 						"css:border-color": "inputBorderColour",
 						"css:border-color-gradient": "inputBorderColourGradient"
 					},
@@ -180,6 +181,11 @@
 		"inputLineHeight": {
 			"type": "object",
 			"default": {}
+		},
+		"inputMinHeight": {
+			"type": "object",
+			"default": {},
+			"description": "Minimum height of the search input, per device: {desktop,tablet,mobile}, each a CSS length ('40px', '2.5rem') or a bare number of px. The value is the height, even below 44px. Empty = the stylesheet's 44px."
 		},
 		"inputLineHeightUnit": {
 			"type": "string",

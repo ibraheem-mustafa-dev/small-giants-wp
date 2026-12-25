@@ -34,6 +34,7 @@ import {
 	borderGradientForTier,
 	borderPropertyList,
 } from '../../utils/border-sides';
+import { resolveTier } from '../../utils/responsive';
 import FilterSearchSettings, {
 	FilterSearchInputTextPanel,
 } from './FilterSearchSettings';
@@ -51,6 +52,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		inputBorderColourGradient,
 		inputBorderColourHover,
 		inputBorderColourHoverGradient,
+		inputMinHeight,
 		textColour,
 		textColourHover,
 	} = attributes;
@@ -65,6 +67,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	const previewTier = usePreviewTier();
 	// The stylesheet already draws the input's 1px line (`defaultBorder`), so only the colour (or gradient) the Input
 	// border panel sets is applied, exactly as render.php paints it.
+	const minHeight = resolveTier( inputMinHeight, previewTier ).value;
+	const minHeightPreview = Number( minHeight ) ? `${ minHeight }px` : minHeight;
 	const inputPreviewStyle = {
 		...sgsBorderPreview(
 			{
@@ -76,6 +80,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			{ defaultBorder: true }
 		),
 		...textPaintPreview( textColour, '', colourPalette ),
+		minHeight: minHeightPreview,
 		...typographyPreviewStyle( attributes, 'input', previewTier ),
 	};
 

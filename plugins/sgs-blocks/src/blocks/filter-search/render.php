@@ -164,6 +164,16 @@ if ( $input_border['mobile'] ) {
 	$scoped_css[] = sgs_emit_tier_decls( "{$root_sel} .sgs-filter-search__input", array( 'mobile' => $input_border['mobile'] ) );
 }
 
+// The input's minimum height, per device. A set height is the height, even below the stylesheet's 44px.
+$sgs_fs_heights = array();
+foreach ( sgs_responsive_normalise_object( $attributes['inputMinHeight'] ?? null ) as $sgs_fs_tier => $sgs_fs_raw ) {
+	$sgs_fs_height = is_numeric( $sgs_fs_raw ) ? (string) (float) $sgs_fs_raw . 'px' : sgs_css_single_length_value( (string) $sgs_fs_raw );
+	if ( '' !== $sgs_fs_height ) {
+		$sgs_fs_heights[ $sgs_fs_tier ] = array( 'min-height:' . $sgs_fs_height );
+	}
+}
+$scoped_css[] = sgs_emit_tier_decls( "{$root_sel} .sgs-filter-search__input", $sgs_fs_heights );
+
 // Search input text: font, size and weight of the typed text and the placeholder. Unset prints nothing (the stylesheet's
 // `font: inherit` stands).
 $scoped_css[] = sgs_typography_css_rule( $attributes, 'input', "{$root_sel} .sgs-filter-search__input", '', false, false, sgs_object_attr_keys( $block ) );

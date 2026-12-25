@@ -409,6 +409,7 @@
                               "taxonomy": "product_brand",
                               "placeholder": "Search brands",
                               "threshold": 2,
+                              "inputMinHeight": { "desktop": "40px" },
                               "className": "cr-ref-shop-31"
                             }
                           },

@@ -16,7 +16,7 @@ import {
 	SelectControl,
 	ToggleControl,
 } from '@wordpress/components';
-import { TypographyControls } from '../../components';
+import { ResponsiveLengthControl, TypographyControls } from '../../components';
 
 // The search input's own text settings (`inputFontSize`, `inputFontSizeUnit`, `inputFontWeight`, `inputFontFamily`).
 const INPUT_TEXT_TARGETS = [
@@ -217,6 +217,16 @@ export default function FilterSearchSettings( { attributes, setAttributes } ) {
 				onChange={ ( val ) => setAttributes( { placeholder: val } ) }
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
+			/>
+			<ResponsiveLengthControl
+				label={ __( 'Search input minimum height', 'sgs-blocks' ) }
+				help={ __(
+					'The height you set, even below 44px; empty keeps the default 44px.',
+					'sgs-blocks'
+				) }
+				value={ attributes.inputMinHeight }
+				placeholder="44px"
+				onChange={ ( obj ) => setAttributes( { inputMinHeight: obj } ) }
 			/>
 		</PanelBody>
 	);
