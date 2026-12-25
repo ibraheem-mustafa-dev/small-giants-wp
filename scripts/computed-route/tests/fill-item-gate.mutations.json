@@ -13,5 +13,11 @@
 	{"file": "lib/fill-item-gate.mjs", "find": "complement( intersect( per.get( n ).shown, later ) )", "replace": "complement( per.get( n ).shown )", "why": "a glyph would show after the last claim that shows"},
 	{"file": "lib/fill-item-gate.mjs", "find": "never.forEach( ( n ) => out.unmapped.push(", "replace": "[].forEach( ( n ) => out.unmapped.push(", "why": "an item drawn at no width would go unnamed"},
 	{"file": "lib/fill-item-gate.mjs", "find": "const rule = ( range, body ) => ( 0 === range[ 0 ] && Infinity === range[ 1 ] ? body : mediaRule( range, body ) );", "replace": "const rule = ( range, body ) => mediaRule( range, body );", "why": "an always-hidden item would get a malformed media rule"},
-	{"file": "lib/fill-item-gate.mjs", "find": "rec.itemPresence[ n ] = ranges && 1 === ranges.length && 0 === ranges[ 0 ][ 0 ] && Infinity === ranges[ 0 ][ 1 ] ? null : ranges;", "replace": "rec.itemPresence[ n ] = ranges;", "why": "an item drawn everywhere would count as gated"}
+	{"file": "lib/fill-item-gate.mjs", "find": "rec.itemPresence[ n ] = ranges && 1 === ranges.length && 0 === ranges[ 0 ][ 0 ] && Infinity === ranges[ 0 ][ 1 ] ? null : ranges;", "replace": "rec.itemPresence[ n ] = ranges;", "why": "an item drawn everywhere would count as gated"},
+ {
+  "file": "lib/fill-item-gate.mjs",
+  "find": "const g = Math.min( f.inner, after );",
+  "replace": "const g = bar;",
+  "why": "the space after a trailing glyph is lost"
+ }
 ]

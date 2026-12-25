@@ -160,3 +160,65 @@ export function itemGateWrites( { nodes, flat, refOf, facts, scope, entries = []
 	}
 	return out;
 }
+
+// A separator glyph the draft holds as the last thing inside each item, which the strip prints as a box of its own between two
+// items: the item's trailing padding would land before the glyph and nothing after it. The strip's gap takes the smaller of the
+// two spaces (it applies on both sides of the glyph) and the item's paddings take the remainders.
+export const GLYPH_SPACE = new WeakMap();
+const PX = ( v ) => parseFloat( v ) || 0;
+const px = ( v ) => `${ Math.round( v * 100 ) / 100 }px`;
+const TIER_WIDTHS = [ [ 'desktop', 1440 ], [ 'tablet', 768 ], [ 'mobile', 375 ] ];
+
+// readsAt: { <width>: { <slot>: the read } }. Returns { slot: the item's slot, at: { <width>: { inner, trail, left } } } or null.
+export function trailingGlyph( { attributes = {}, readsAt = {} } ) {
+	if ( ! attributes.textBadgeSeparator || 'grid' === attributes.layout ) {
+		return null;
+	}
+	const at = {};
+	let slot = null;
+	for ( const [ w, reads ] of Object.entries( readsAt ) ) {
+		const item = Object.keys( reads ).find( ( s ) => /:nth-of-type\(1\)$/.test( s ) );
+		const glyph = item && reads[ Object.keys( reads ).find( ( s ) => s.startsWith( `${ item } > ` ) && /__separator$/.test( s ) ) ];
+		const own = reads[ item ];
+		if ( ! own?.rect || ! glyph?.rect || glyph.missing ) {
+			continue;
+		}
+		const trail = PX( own.styles?.[ 'padding-right' ] );
+		// The glyph ends where the item's content ends, with something of the item before it.
+		if ( Math.abs( own.rect.x + own.rect.w - trail - ( glyph.rect.x + glyph.rect.w ) ) <= 1 && glyph.rect.x > own.rect.x + PX( own.styles?.[ 'padding-left' ] ) + 1 ) {
+			slot = item;
+			at[ w ] = { inner: PX( own.styles?.[ 'column-gap' ] ), trail, left: PX( own.styles?.[ 'padding-left' ] ) };
+		}
+	}
+	return slot ? { slot, at } : null;
+}
+
+// The strip's gap and the items' padding that put the draft's spaces either side of the glyph. Returns { gap, itemPadding,
+// widths: { <width>: the px the gap holds over the draft's } } or null where no tier changes.
+export function glyphSpace( { glyph, attributes = {} } ) {
+	const gap = { ...( attributes.gap ?? {} ) };
+	const itemPadding = { ...( attributes.itemPadding ?? {} ) };
+	const widths = {};
+	let own = [ '0px' ];
+	for ( const [ tier, w ] of TIER_WIDTHS ) {
+		const stated = String( attributes.gap?.[ tier ] ?? '' ).trim();
+		own = stated ? stated.split( /\s+/ ) : own;
+		const f = glyph.at[ w ];
+		if ( ! f ) {
+			continue;
+		}
+		const row = PX( own[ 0 ] );
+		const bar = PX( own[ 1 ] ?? own[ 0 ] );
+		const after = f.trail + bar + f.left;
+		const g = Math.min( f.inner, after );
+		if ( g === bar && f.inner - g === f.trail ) {
+			continue;
+		}
+		// One length sets both axes: a strip that may wrap keeps its row gap as a second length (`row column`).
+		gap[ tier ] = row === g || 'nowrap' === attributes.flexWrap ? px( g ) : `${ px( row ) } ${ px( g ) }`;
+		const held = itemPadding[ tier ] ?? {};
+		itemPadding[ tier ] = { ...held, right: px( f.inner - g ), ...( after - g > 0 || undefined !== held.left ? { left: px( after - g ) } : {} ) };
+		widths[ w ] = g - bar;
+	}
+	return Object.keys( widths ).length ? { gap, itemPadding, widths } : null;
+}

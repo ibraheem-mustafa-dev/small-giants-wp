@@ -1,3 +1,4 @@
+import { glyphSpace, trailingGlyph } from '../lib/fill-item-gate.mjs';
 // The items of a strip the draft draws at some widths only (lib/fill-item-gate.mjs, Spec 48 FR-48-50): each is hidden at the
 // widths the draft does not draw it at by a scoped @media rule on its own position in the block's Additional CSS. The widths come from
 // the draft's own condition (exact, snapped to a tier within 5%) or, where its script decides, from the 16px sweep of whether the
@@ -127,4 +128,24 @@ test( 'a node with no item targets is left alone', () => {
 	const nodes = skeletonNodes( [ { name: 'sgs/button', ref: 'cr-ref-header-3', draftRef: { tpl: 'Root/30#0' }, attributes: {}, innerBlocks: [] } ] );
 	assert.deepEqual( foldItemGate( { widths: {}, sweep: {} }, nodes ), [] );
 	assert.deepEqual( itemGateWrites( { nodes, flat: nodes.map( ( n ) => n.node ), refOf: ( n ) => n.ref, facts: null, scope: 'header' } ).writes, [] );
+} );
+
+const STRIP = '.s__badge:nth-of-type(1)';
+const stripReads = ( glyphX ) => ( { 1440: {
+	[ STRIP ]: { rect: { x: 0, y: 0, w: 200, h: 30 }, styles: { 'column-gap': '28px', 'padding-right': '28px', 'padding-left': '0px' } },
+	[ `${ STRIP } > .s__separator` ]: { rect: { x: glyphX, y: 0, w: 20, h: 30 }, styles: {} },
+} } );
+
+test( 'MUST FAIL: a glyph trailing inside the draft item keeps the space after it: the gap takes it on both sides', () => {
+	const attributes = { textBadgeSeparator: '*', flexWrap: 'nowrap', gap: { desktop: '0px' }, itemPadding: { desktop: { right: '28px' } } };
+	const glyph = trailingGlyph( { attributes, readsAt: stripReads( 152 ) } );
+	const space = glyphSpace( { glyph, attributes } );
+	assert.deepEqual( space.gap, { desktop: '28px' } );
+	assert.deepEqual( space.itemPadding, { desktop: { right: '0px' } } );
+	assert.deepEqual( space.widths, { 1440: 28 } );
+} );
+
+test( 'a glyph that does not end its draft item, or no glyph setting, changes nothing', () => {
+	assert.equal( trailingGlyph( { attributes: { textBadgeSeparator: '*' }, readsAt: stripReads( 100 ) } ), null );
+	assert.equal( trailingGlyph( { attributes: {}, readsAt: stripReads( 152 ) } ), null );
 } );

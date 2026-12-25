@@ -56,10 +56,11 @@ export function liveReads( pairs, { nodes, tree, writes, calFor, settled = [], l
 		const out = grid ? { ...moved, draftLayoutAt: grid } : moved;
 		const line = linePitches[ p.ref ];
 		const pitch = p.slot || line?.slots ? null : line;
-		const padded = line?.slots?.includes( p.slot ) ? line : null;
+		const items = line?.items ?? ( line?.slots ? line : null );
+		const padded = items?.slots.includes( p.slot ) ? items : null;
 		const why = Object.fromEntries( held.map( ( r ) => [ r.property, String( r.detail || r.reason ).slice( 0, 160 ) ] ) );
-		pitch && [ 'gap', 'row-gap' ].forEach( ( prop ) => ( why[ prop ] = "the gap keeps the draft line's width between the rows" ) );
-		padded && [ 'padding', padded.prop ].forEach( ( prop ) => ( why[ prop ] = "the item padding keeps the draft line's width" ) );
+		pitch && [ 'gap', 'row-gap' ].forEach( ( prop ) => ( why[ prop ] = pitch.why ?? "the gap keeps the draft line's width between the rows" ) );
+		padded && [ 'padding', ...( padded.props ?? [ padded.prop ] ) ].forEach( ( prop ) => ( why[ prop ] = padded.why ?? "the item padding keeps the draft line's width" ) );
 		const tiers = pitch || padded;
 		return Object.keys( why ).length ? { ...out, held: why, ...( pitch ? { lineSpace: pitch.widths } : {} ), ...( tiers ? { heldTiers: { ref: p.ref, attr: tiers.attr, widths: Object.keys( tiers.widths ).map( Number ) } } : {} ) } : out;
 	} );

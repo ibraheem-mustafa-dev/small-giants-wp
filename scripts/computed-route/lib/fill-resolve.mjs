@@ -19,6 +19,7 @@ import { ownPartMedia } from './media/own-part.mjs';
 import { mapDecisions } from './fill-map.mjs';
 import { iconDecisions } from './fill-icon.mjs';
 import { listMarkerDecisions } from './fill-list-marker.mjs';
+import { GLYPH_SPACE, glyphSpace, trailingGlyph } from './fill-item-gate.mjs';
 import { itemLineDecisions, linePitch, LINES, rowEdges } from './fill-item-lines.mjs';
 import { liftedSlots } from './fill-slot-wrapper.mjs';
 import { handoverEntry } from './fill-handover.mjs';
@@ -291,6 +292,8 @@ function fillContent( st, rec, ref, cal ) {
 		const lines = itemLineDecisions( { db: st.db, block: rec.name, attributes: node.attributes || {}, rows: rowEdges( { inventory: st.inventory, finders: Object.values( rec.node?.draftSlots || {} ).map( ( f ) => f?.tpl ).filter( Boolean ) } ), lifted: liftedSlots( rec ), readsAt: Object.fromEntries( CONTENT_WIDTHS.map( ( w ) => [ w, Object.fromEntries( rec.targets.map( ( t ) => [ t.slot, st.reads.widths[ w ]?.[ t.id ] && { ...st.reads.widths[ w ][ t.id ], declared: st.reads.declared?.[ w ]?.[ t.id ] } ] ) ) ] ) ) } );
 		take( lines );
 		lines.line && LINES.set( node, { ...lines.line, drafts: rec.targets.filter( ( t ) => t.finder?.tpl && lines.line.slots.includes( t.slot ) ).map( ( t ) => t.finder.tpl ) } );
+		const glyph = trailingGlyph( { attributes: node.attributes || {}, readsAt: st.reads.widths && Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, Object.fromEntries( rec.targets.map( ( t ) => [ t.slot, st.reads.widths[ w ]?.[ t.id ] ] ).filter( ( [ , r ] ) => r ) ) ] ) ) } );
+		glyph && GLYPH_SPACE.set( node, glyph );
 	}
 	if ( 'map' === node.attributes?.displayType ) {
 		const embeds = Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, st.reads.widths[ w ]?.[ rec.targets.find( ( t ) => '' === t.slot )?.id ]?.embed ] ).filter( ( [ , e ] ) => e ) );
@@ -518,7 +521,7 @@ export function fillTree( opts ) {
 		return { unmapped: r.unmapped, alreadyHeld: [ ...( result.alreadyHeld || [] ), ...r.alreadyHeld ] };
 	};
 	// A list whose lines take space in the draft keeps that space in its gap, after every writer of the gap has run.
-	const linePitches = keepLinePitch( st );
+	const linePitches = { ...keepLinePitch( st ), ...keepGlyphSpace( st ) };
 	// What reaches a mega panel mounted in each of this surface's menu blocks, for the panel surfaces' own Fill (lib/fill-host-paint.mjs).
 	const hostPaint = menuPaints( {
 		nodes: st.nodes, flat: st.flat, refOf,
@@ -529,6 +532,28 @@ export function fillTree( opts ) {
 		itemAt: ( target, prop, w ) => st.reads.widths[ w ]?.[ target.id ]?.styles?.[ prop ],
 	} );
 	return { ...st.out, ...settleHeld( { unmapped: st.out.unmapped, writes: st.out.writes } ), snaps: st.snaps, settleHeld, hostPaint, linePitches };
+}
+
+// Each strip whose draft items end in their separator glyph gets the spaces either side of it (lib/fill-item-gate.mjs::glyphSpace).
+// Returns the walker configs' entries in keepLinePitch's shape, the items' padding held under `items`.
+function keepGlyphSpace( st ) {
+	const out = {};
+	for ( const rec of st.nodes ) {
+		const node = st.flat[ rec.index ];
+		const glyph = GLYPH_SPACE.get( node );
+		const space = glyph && glyphSpace( { glyph, attributes: node.attributes || {} } );
+		if ( ! space ) {
+			continue;
+		}
+		const ref = refOf( node );
+		const widths = Object.keys( space.widths ).map( Number );
+		for ( const [ attr, prop, slot ] of [ [ 'gap', 'column-gap', '' ], [ 'itemPadding', 'padding-right', glyph.slot ] ] ) {
+			const { before, after } = setAttr( node, { attr, value: space[ attr ], merge: 'replace' } );
+			st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot, prop, attr, before, after, widths, how: 'glyph-space' } );
+		}
+		out[ ref ] = { attr: 'gap', widths: space.widths, why: "the gap keeps the draft's space either side of the separator glyph", items: { attr: 'itemPadding', widths: space.widths, props: [ 'padding-right', 'padding-left' ], slots: [ glyph.slot ], why: "the item padding leaves the space either side of the separator glyph to the strip's gap" } };
+	}
+	return out;
 }
 
 // Each node whose item lines take space gets the line's width added to its gap, or to its items' padding where it has no gap
