@@ -1397,6 +1397,14 @@ def declared_button_parts(corpus, slug):
     return {norm_key(p) for p in declared_parts(corpus, slug)} if slug else set()
 
 
+def filed_element_parts(corpus, slug):
+    """Parts a block.json element files settings for by naming the part's class as its selector (`item-icon` on `__icon`)."""
+    bj = corpus.block_json(slug) if slug else None
+    elements = ((((bj or {}).get('supports') or {}).get('sgs') or {}).get('elements')) or {}
+    found = (re.fullmatch(r'\.sgs-%s__([\w-]+)' % re.escape(slug), str(e.get('selector') or '')) for e in elements.values() if isinstance(e, dict) and e.get('attrMap'))
+    return {norm_key(m.group(1)) for m in found if m}
+
+
 def cfg_parts(cfg):
     return cfg.get('parts_exemptions', [])
 
@@ -1447,6 +1455,7 @@ def run_parts(corpus, cfg, attrs):
                 have = element_keys(attrs, owners)
                 for o in owners:
                     have |= declared_button_parts(corpus, o)
+                    have |= filed_element_parts(corpus, o)
                 pw = word_set(part)
                 related = any(related_element(pw, set(ew)) for ew in element_words(attrs, owners))
                 front, editor = (False, False)
