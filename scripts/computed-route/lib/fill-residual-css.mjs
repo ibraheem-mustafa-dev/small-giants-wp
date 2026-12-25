@@ -360,7 +360,8 @@ export function classifyRow( row, { calFor, db, positionAt = () => null } ) {
 	if ( /^default-state:/.test( reason ) ) {
 		return { cls: 'outside', cause: 'default-state: the block paints a state look the draft lacks (the gap is a setting that turns it off)' };
 	}
-	if ( ! /^no-setting:/.test( reason ) ) {
+	// A position keyword the setting's list of choices cannot hold has no setting: written as CSS with the offsets it places.
+	if ( ! /^no-setting:/.test( reason ) && ! ( 'position' === canonicalName( prop ) && / is not one of /.test( reason ) ) ) {
 		const word = ( /^([a-z-]+):/.exec( reason )?.[ 1 ] ) ?? ( / is not one of /.test( reason ) ? 'enum' : 'other' );
 		return { cls: 'route', cause: `${ word }: a setting of the block is named for it (${ reason.slice( 0, 120 ) })` };
 	}
@@ -752,6 +753,8 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 	const tops = nodes.filter( ( n ) => null === n.parent );
 	const out = { writes: [], unmapped: [], answered: [], notes: [], ledger: [], rules: [], refused: [], gaps: [], backlog: [], classes: { residual: 0, route: 0, unneeded: 0, outside: 0 }, causes: {}, bytes: 0 };
 	const byNode = new Map();
+	// The parts whose out-of-flow position no setting wrote and no rule here will (the row is a setting's or another pass's).
+	const adrift = new Map();
 	for ( const row of perNode( unmapped ) ) {
 		// Each row is judged against its own node's view of the look (`calFor( block, rec )`, lib/fill-resolve.mjs::nodeCalFor):
 		// the block's merged look holds parts only some nodes print (a layer's own picture), and a part this node never prints
@@ -774,6 +777,10 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 		out.causes[ key ] = ( out.causes[ key ] || 0 ) + 1;
 		const hit = 'residual' === cls ? at : null;
 		if ( ! hit ) {
+			if ( at && 'unneeded' !== cls && 'position' === canonicalName( row.property ) && Object.entries( statedValues( row ) ).some( ( [ w, v ] ) => /^(absolute|fixed|sticky)$/.test( String( v ).trim() ) && String( paintAt( calFor( at.rec.name, at.rec ), row.slot ?? '', 'position', Number( w ) )?.value ) !== String( v ).trim() ) ) {
+				adrift.has( at.rec.index ) || adrift.set( at.rec.index, new Map() );
+				adrift.get( at.rec.index ).set( `${ at.target.slot }|${ row.state ?? '' }`, `no rule here writes its position (${ cause.split( ':' )[ 0 ] })` );
+			}
 			out.unmapped.push( row );
 			continue;
 		}
@@ -921,7 +928,7 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 		// Out-of-flow positions are refused, and with them what only places a positioned element on that part, unless the element is
 		// the block's root, absolute at every width it states, and its containing block is the positioned block above it
 		// (lib/fill-placement-host.mjs::placementHost). `unplaced` maps each refused part and state to the reason.
-		const unplaced = new Map();
+		const unplaced = new Map( [ ...( adrift.get( rec.index ) ?? [] ) ].filter( ( [ where ] ) => ! kept.some( ( x ) => 'position' === canonicalName( x.row.property ) && `${ x.target.slot }|${ x.row.state ?? '' }` === where ) ) );
 		for ( const r of kept.filter( ( x ) => 'position' === canonicalName( x.row.property ) ) ) {
 			const stated = statedValues( r.row );
 			if ( ! Object.values( stated ).some( ( v ) => OUT_OF_FLOW.test( String( v ).trim() ) ) ) {
