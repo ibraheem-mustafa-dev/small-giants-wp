@@ -819,6 +819,14 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 				';'
 			) };}`;
 		}
+		const numberFont = typographyPreviewStyle(
+			attributes,
+			'pickTileNumber',
+			tier
+		).fontFamily;
+		if ( numberFont ) {
+			css += `${ tile } .sgs-option-picker__pill-label{font-family:${ numberFont };}`;
+		}
 		const optionPad = Object.entries(
 			tierBoxLonghands( attributes.pickOptionPadding, tier, 'padding' )
 		).map( ( [ prop, val ] ) => `${ kebab( prop ) }:${ val }` );

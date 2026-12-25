@@ -1379,6 +1379,7 @@
 					],
 					"absentWhy": "Prints only in the Pick a set type (buyboxLayout configurator).",
 					"attrMap": {
+						"css:font-family": "pickTileNumberFontFamily",
 						"css:font-size": "pickTileNumberSize",
 						"css:font-weight": "pickTileNumberWeight"
 					}
@@ -4196,6 +4197,11 @@
 			"type": "string",
 			"default": "",
 			"description": "Pick a set only: font weight of the price line on a pack tile (a number such as 700)."
+		},
+		"pickTileNumberFontFamily": {
+			"type": "string",
+			"default": "",
+			"description": "Pick a set only: font family of the number on a pack tile. Empty = the tile's own font."
 		},
 		"pickTileNumberWeight": {
 			"type": "string",

@@ -219,6 +219,7 @@ if ( ! function_exists( 'sgs_buybox_configurator_look_css' ) ) {
 		// Pack tile text: the number, the price line and the each-line size independently.
 		$tile = $root_sel . ' .sgs-buybox__pick-box .sgs-option-picker--tile';
 		$css  = array_merge( $css, sgs_buybox_configurator_tier_css( $attributes['pickTileNumberSize'] ?? null, $tile . ' .sgs-option-picker__pill-label', 'font-size', false ) );
+		$css[] = sgs_typography_css_rule( $attributes, 'pickTileNumber', $tile . ' .sgs-option-picker__pill-label', '', false, false, sgs_object_attr_keys( 'sgs/buybox' ), array(), array( 'FontFamily' ) );
 		$css  = array_merge( $css, sgs_buybox_configurator_tier_css( $attributes['pickTilePriceSize'] ?? null, $tile . ' .sgs-option-picker__sub-label', 'font-size', false ) );
 		$css  = array_merge( $css, sgs_buybox_configurator_tier_css( $attributes['pickTileEachSize'] ?? null, $tile . ' .sgs-option-picker__term-description', 'font-size', false ) );
 

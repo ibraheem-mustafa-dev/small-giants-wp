@@ -648,6 +648,7 @@ export default function ConfiguratorPanel( { attributes, setAttributes } ) {
 							pickPricedLayout: '',
 							pickPricedMinHeight: {},
 							pickTileNumberSize: {},
+							pickTileNumberFontFamily: '',
 							pickTilePriceSize: {},
 							pickTileEachSize: {},
 						} )
@@ -956,6 +957,17 @@ export default function ConfiguratorPanel( { attributes, setAttributes } ) {
 							}
 						/>
 					</Item>
+					<p>{ __( 'Pack tile number font', 'sgs-blocks' ) }</p>
+					<TypographyControls
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						prefix="pickTileNumber"
+						showSize={ false }
+						showWeight={ false }
+						showStyle={ false }
+						showLineHeight={ false }
+						showFontFamily={ true }
+					/>
 					<Item
 						label={ __( 'Pack tile price size', 'sgs-blocks' ) }
 						name="pickTilePriceSize"
