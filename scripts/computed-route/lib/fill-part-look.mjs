@@ -194,6 +194,10 @@ export function heightPadded( instances, lineHeight = null ) {
 	return Object.fromEntries( Object.entries( instances ).map( ( [ w, list ] ) => [ w, list.map( padded ) ] ) );
 }
 
+// A part whose locator marks its padding as drawn (`paddingDrawn`: the block pads it more than a browser pads a button, so
+// an unstated padding makes the box taller than the draft's) holds the padding it is read with as the draft's own.
+const drawnPadding = ( instances ) => Object.fromEntries( Object.entries( instances ).map( ( [ w, list ] ) => [ w, list.map( ( i ) => ( { ...i, styles: { ...i.styles, ...Object.fromEntries( SIDES.map( ( n ) => [ `decl:padding-${ n }`, i.styles?.[ `padding-${ n }` ] ] ) ) } } ) ) ] ) );
+
 // One computed-style reading of a part's element as the plain value its setting's property holds, or null when the look paints
 // nothing, or undefined when it cannot be read. `row` carries css_property and attr_type.
 export function primitive( property, styles, row = {}, keepAsked = false ) {
@@ -867,7 +871,7 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 		const readFrom = ( r ) => ( loc.propsFrom?.[ r.css_property ] && found( loc.propsFrom[ r.css_property ] ) ? reads[ loc.propsFrom[ r.css_property ] ] : instances );
 		// A control the draft gives a height that the block has no height setting for is that tall by its padding.
 		const heightless = ! rows.some( ( r ) => r.css_element === part && /(^|,)(min-)?height(,|$)/.test( r.css_property ?? '' ) );
-		for ( const [ stored, inst ] of [ ...partLook.map( ( r ) => [ r, heightless && 'padding' === r.css_property ? heightPadded( instances, bodyLineHeight ) : /^margin(-bottom)?$/.test( r.css_property ?? '' ) && ! loc.stackGap && ! loc.stackGapBelow ? spacedBelow( readFrom( r ), unheld ) : readFrom( r ) ] ), ...hoverHere.map( ( r ) => [ r, stateInst( r ) ] ) ] ) {
+		for ( const [ stored, inst ] of [ ...partLook.map( ( r ) => [ r, loc.paddingDrawn && 'padding' === r.css_property ? drawnPadding( readFrom( r ) ) : heightless && 'padding' === r.css_property ? heightPadded( instances, bodyLineHeight ) : /^margin(-bottom)?$/.test( r.css_property ?? '' ) && ! loc.stackGap && ! loc.stackGapBelow ? spacedBelow( readFrom( r ), unheld ) : readFrom( r ) ] ), ...hoverHere.map( ( r ) => [ r, stateInst( r ) ] ) ] ) {
 			// A setting that paints several properties of one kind at once (an icon's `height,width`) is read as its first, and
 			// written only where the draft states the same value for every one of them.
 			const together = String( stored.css_property ).split( ',' );

@@ -1,6 +1,11 @@
 {
 	"_comment": "The content and mode settings that choose what a part shows (lib/part-look-modes.mjs), as rules over the parts a block's locators find in the draft. The framework database gives these settings no CSS property or part, so the look pairing cannot place them; each names the setting it writes and the draft evidence that decides it (a part the draft draws or does not draw, the part's own words, a computed value). A rule whose setting the database does not hold for the block is a gap row; a setting that is not listed here is never written by the route.",
 	"blocks": {
+		"sgs/gift-order": {
+			"rules": [
+				{ "setting": "giftTileColumns", "from": { "columns": { "part": "tiles" } }, "whenFound": "tiles", "note": "the draft sets its two choices in grid columns at every width; the block unset stacks them in a narrow column" }
+			]
+		},
 		"sgs/product-card": {
 			"rules": [
 				{

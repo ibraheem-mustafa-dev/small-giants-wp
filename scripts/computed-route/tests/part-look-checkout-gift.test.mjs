@@ -12,6 +12,7 @@ import { READ_PROPS, findPartsInPage } from '../lib/fill-part-look.mjs';
 import { readTick } from '../lib/part-look-tick.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { partLookSurfacesFor } from '../lib/fill-part-look-modes.mjs';
+import { evaluateModes } from '../lib/part-look-modes.mjs';
 import { GIFT_STEP_PART, giftStepControls } from '../lib/part-look-controls.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -103,4 +104,12 @@ test( 'MUST FAIL: Fill reads the surface with the checkout whose tree holds the 
 	const cli = fs.readFileSync( path.join( HERE, '..', 'part-look.mjs' ), 'utf8' );
 	assert.match( cli, /const SURFACES = \[[^\]]*'checkout-gift'/ );
 	assert.match( cli, /includes\( GIFT_STEP_PART \) \) && ! entry\.noDraft \) \{\n\t\t\tconst gift = giftStepControls\(/ );
+} );
+
+test( 'MUST FAIL: the row of tiles the draft lays out in two columns gives the block that column count', () => {
+	const modes = JSON.parse( fs.readFileSync( path.join( HERE, '..', 'data', 'part-look-modes.json' ), 'utf8' ) );
+	const drawn = { box: { w: 335, h: 76 }, styles: { display: 'grid', 'grid-template-columns': '162.5px 162.5px' } };
+	const reads = { tiles: { 1440: [ drawn ], 768: [ drawn ], 375: [ drawn ] } };
+	const out = evaluateModes( { block: 'sgs/gift-order', rules: modes.blocks[ 'sgs/gift-order' ]?.rules, rows: [ { attr_name: 'giftTileColumns' } ], reads } );
+	assert.deepEqual( out.writes.map( ( w ) => [ w.attr, w.value ] ), [ [ 'giftTileColumns', { desktop: 2 } ] ] );
 } );

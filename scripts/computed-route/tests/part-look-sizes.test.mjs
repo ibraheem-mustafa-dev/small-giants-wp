@@ -138,6 +138,13 @@ test( 'negative control: the same padding the draft states is written, and an un
 	assert.deepEqual( writeOf( other, 'aPadding' ).value, { desktop: { top: '12px', right: '24px', bottom: '12px', left: '24px' } } );
 } );
 
+test( 'MUST FAIL: a part whose locator marks its padding as drawn takes the browser padding the draft never states', () => {
+	const reads = { tile: all( pad( '1px', '6px' ) ) };
+	const locators = { anchors: {}, parts: { tile: { from: 'page', match: {}, paddingDrawn: true } } };
+	const out = run( [ row( 'aTilePadding', 'padding', 'tile' ) ], reads, { locators } );
+	assert.deepEqual( writeOf( out, 'aTilePadding' ).value, { desktop: { top: '1px', right: '6px', bottom: '1px', left: '6px' } } );
+} );
+
 // The in-page reads: the track of a two-column grid whose declared columns hold a fraction, and the declared padding sides.
 let browser;
 let page;

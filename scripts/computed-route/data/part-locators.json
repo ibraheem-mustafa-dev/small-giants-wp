@@ -6975,6 +6975,7 @@
 				"tile": {
 					"from": "giftTiles",
 					"self": true,
+					"paddingDrawn": true,
 					"match": {
 						"ariaOn": false
 					}
