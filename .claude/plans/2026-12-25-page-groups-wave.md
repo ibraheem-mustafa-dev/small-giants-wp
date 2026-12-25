@@ -8,7 +8,7 @@ created: 2026-12-25
 
 ## Where it stands
 
-- **2026-12-25.** Bean approved the corrected list this afternoon ("go for it. Build the corrected list fix."). Of the 170 register points hand-checked on this morning's clones, 46 are cured, 2 decided, 1 cannot be checked and 121 are to fix. **Building:** the 232 fixes are split into 18 packages with one owner each (`A:/sgs-tmp/b25/setup.py`, `owners.json`, `BRIEF.md`, `briefs/<name>.json`); each helper commits in its own checkout `A:/sgs-tmp/b25/<name>`. First wave out since 15:47: checks, readcore, readstate, buybox, forms, fields, summary, moving, cards, shop, records, options. Second wave after it is merged: residual, partlook, motion, formfill, lists, skeleton.
+- **2026-12-25.** Bean approved the corrected list this afternoon ("go for it. Build the corrected list fix."). Of the 170 register points hand-checked on this morning's clones, 46 are cured, 2 decided, 1 cannot be checked and 121 are to fix. **Building:** the 232 fixes are split into 18 packages with one owner each (`A:/sgs-tmp/b25/setup.py`, `owners.json`, `BRIEF.md`, `briefs/<name>.json`); each helper commits in its own checkout `A:/sgs-tmp/b25/<name>`. First wave out since 15:47: readcore, readstate, buybox, forms, fields, summary, moving, shop, records, options (cards and checks are in: "Build log"). Second wave after it is merged: residual, partlook, motion, formfill, lists, skeleton.
 - **Next step:** check each package, bring its commits onto `main`, regenerate records and reseed once, send the second wave, one full test run, a trial clone of one surface per group, then one reclone of the three sites. Nothing is deployed.
 - **Needed from Bean:** nothing until the reclone is compared.
 
@@ -39,6 +39,13 @@ created: 2026-12-25
 5. One helper regenerates the records, reseeds and calibrates every new setting once: Fill cannot write a setting that is not calibrated, which would force a second reclone.
 6. Matching, saving, and shop option fixes, one owner per shared file (`fill-residual-css.mjs`, `fill-part-look.mjs`, `fill-part-css.mjs`, `fill-form.mjs`, `part-look-modes.json`, `selectors.json`, `site-build-checkout-content.mjs`, the buy box and form `block.json`).
 7. One full test run, a clone of one surface per group with every changed value compared, then the full reclone.
+
+## Build log
+
+One line per package as it is checked and brought onto the integration checkout (`A:/sgs-tmp/wt-push-1219`, by `git cherry-pick <base>..<last>` with `SGS_BG_CHECK=off`; pushed once the records are regenerated). Each helper's evidence is `A:/sgs-tmp/b25/tmp-<name>/report.md`; its settings to calibrate are listed there. Every package's code is read, and its claims about finished sites measured, before it goes in.
+
+- **cards** (in): 8 of 9. F-186 moves to `lists` (the dashed line is written to a footer that this card style never prints; it belongs with F-57). F-213 needs its Fill half (`quoteMarkPlacement: rating-row`): `lists`. Fill also writes gallery `itemRatio` "auto" where the draft tile is square: `partlook`.
+- **checks** (in): F-231 to F-234. The short word list on this morning's clones: 116 rows over 15 pages, the baseline the wave must bring down. Leftover CSS rules matching nothing: Indus 234 of 760, Eye Care 100 of 339. Before the reclone, `shop-fixtures.mjs --apply` on the Eye Care copy hides test products 82 and 83 and replaces their lost picture.
 
 ## Decided without asking
 
