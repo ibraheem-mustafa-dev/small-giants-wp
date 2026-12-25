@@ -11,6 +11,8 @@
 //   - a `#` link whose handler only opens a panel, on a control that does not open by itself (hover, focus, an `aria-expanded`
 //     state), whose words another handler of that draft file hands the shop filter (`shopWith('All brands')` for the link
 //     "All brands"): that handler's address, without a filter that only words the heading (saidDestination). No handler, or two addresses, leaves it `none`;
+//   - a `#` link with no click handler whose words are one page's title or slug in the page map ("Privacy"): that page
+//     (namedPage). Words naming no page leave it `none`: a destination is never made up;
 //   - a product link (the page map's `product` row) whose `?id=` is a product of the client's draft catalogue
 //     (sites/<client>/build/catalogue.json, FR-48-92, not dropped in the review): that product's address
 //     (`/<product base>/<slug>/`, the slug the site build gives it); a query key that names one of its choices with one
@@ -241,6 +243,14 @@ function saidDestination( words, file, ctx ) {
 	return 1 === found.size ? found.values().next().value : null;
 }
 
+// The one page, post or shop row of the page map whose title or slug is `words`, as its address; null for none or several.
+function namedPage( words, ctx ) {
+	const want = slugify( words );
+	const hits = want ? ( ctx?.rows || [] ).filter( ( r ) => r.route && [ 'page', 'post', 'shop' ].includes( r.postType ) && [ r.title, r.slug ].some( ( n ) => n && slugify( n ) === want ) ) : [];
+	const hit = 1 === hits.length ? toRow( hits[ 0 ].route, ctx ) : null;
+	return 'address' === hit?.kind ? hit : null;
+}
+
 // One draft href (and, for `#` or an empty href, the element's click handler) resolved. o: { file (the draft file the link
 // sits in), handler (its `{{ x }}` click handler), words (the link's own words, where it may take the address the draft
 // names with them), loop (the list that handler's loop runs over, handlerLoop), item (the words
@@ -259,7 +269,12 @@ export function resolveDraftLink( href, ctx, { file = '', handler = null, loop =
 			const cases = loop ? ctx.loopFilters.get( `${ k }\u0000${ loop }` ) : ctx.goFilters.get( k );
 			return cases && 'address' === hit.kind && 'shop' === ctx.routeRow.get( named[ 0 ] )?.postType ? filtered( hit, cases, item, ctx ) : hit;
 		}
-		const said = words && handlerOf( handler ) && ! named.length && ! ctx?.moves?.has( k ) ? saidDestination( words, file, ctx ) : null;
+		let said = null;
+		if ( words && ! handlerOf( handler ) ) {
+			said = namedPage( words, ctx );
+		} else if ( words && ! named.length && ! ctx?.moves?.has( k ) ) {
+			said = saidDestination( words, file, ctx );
+		}
 		return said || { kind: 'none', ...( named.length ? { routes: named } : {} ), ...( ctx?.moves?.has( k ) ? { navigates: true } : {} ) };
 	}
 	if ( EXTERNAL.test( h ) ) {
@@ -331,7 +346,7 @@ export function draftLinksFor( { repo, client, routing = null, proposedRows = nu
 export const siteLinkResolver = ( ctx, rootComponent = null, itemOf = null ) => ( href, e, item = null ) => {
 	const handler = ownHandler( e );
 	const loop = handlerLoop( e, handler );
-	const words = OPENS_ITSELF.test( ownTag( e ) ) ? null : String( e?.allText ?? e?.words ?? '' );
+	const words = 'a' === e?.tag && '#' === e.attrs?.href && ! OPENS_ITSELF.test( ownTag( e ) ) ? String( e.allText ?? e.words ?? '' ) : null;
 	return resolveDraftLink( href, ctx, { file: elementFile( e, rootComponent ), handler, words, loop, item: item ?? ( loop ? itemOf?.( e, handlerOf( handler ).split( '.' )[ 0 ] ) ?? null : null ) } );
 };
 
