@@ -220,6 +220,18 @@ async function resolveDraftId( row, request, limit ) {
 	}
 }
 
+// A route handler whose page (or browser) closed while it was answering has nobody left to answer, so that failure is no
+// failure; Playwright gives a handler's rejection to nobody, and an unhandled one ends the whole reading. Any other failure stays one.
+export const unlessClosed = ( handler ) => async ( route ) => {
+	try {
+		return await handler( route );
+	} catch ( e ) {
+		if ( ! /Target (page, context or browser has been )?closed/.test( String( e?.message ) ) ) {
+			throw e;
+		}
+	}
+};
+
 // Opens the sandbox for a verified export. mode 'replay': fonts, stock images and pinned scripts are served from
 // `harPath` only. mode 'discover': the same, except that a missing HAR is allowed and the pinned scripts may be served
 // from `pinnedBodies` ({ url: Buffer }) fetched in Node. Every other non-origin request is aborted. Returns
@@ -302,7 +314,7 @@ export async function openSandbox( { folder, index, harPath = null, mode = 'repl
 		}
 	} );
 	// Registered first, so it runs last: whatever the HAR did not answer.
-	await context.route( '**/*', async ( route ) => {
+	await context.route( '**/*', unlessClosed( async ( route ) => {
 		const req = route.request();
 		const url = req.url();
 		const kind = classifyUrl( url, { origin, stockHosts } );
@@ -330,7 +342,7 @@ export async function openSandbox( { folder, index, harPath = null, mode = 'repl
 		blocked.push( b );
 		pending.push( [ b, req ] );
 		return route.abort( 'blockedbyclient' );
-	} );
+	} ) );
 	await context.routeWebSocket( /.*/, ( ws ) => {
 		blocked.push( { url: ws.url(), host: hostOf( ws.url() ), reason: 'websocket', draftId: null } );
 		ws.close( { code: 1008, reason: 'blocked by the intake sandbox' } );

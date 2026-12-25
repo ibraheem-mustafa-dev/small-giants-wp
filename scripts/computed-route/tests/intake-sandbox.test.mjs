@@ -319,3 +319,13 @@ test( 'MUST FAIL (g): the origin fetch retries ENOBUFS only, in the request and 
 	await assert.rejects( fetchOrigin( 'u', {}, { delayMs: 1, fetchImpl: c.fetchImpl } ), ( e ) => 'ECONNREFUSED' === e.cause.code );
 	assert.equal( c.calls.length, 1 );
 } );
+
+test( 'MUST FAIL: a request answered after its page closed ends quietly; any other failure of the handler stays a failure', async () => {
+	const { unlessClosed } = await import( '../lib/intake-sandbox.mjs' );
+	const fails = ( message ) => unlessClosed( async () => {
+		throw new Error( message );
+	} )( {} );
+	await fails( 'route.fulfill: Target page, context or browser has been closed' );
+	await assert.rejects( fails( 'fetch failed' ), /fetch failed/ );
+	assert.equal( await unlessClosed( async ( r ) => r.answer )( { answer: 'body' } ), 'body' );
+} );
