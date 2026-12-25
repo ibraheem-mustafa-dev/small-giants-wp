@@ -1007,8 +1007,9 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		if ( ! p || ! /grid/.test( styleOf( p ).display ) ) {
 			return '';
 		}
-		const declaredTracks = declared( p, 'grid-template-columns' ).trim().split( /\s+/ );
-		const fr = declaredTracks.map( ( t ) => /^(\d*\.?\d+)fr$/.exec( t )?.[ 1 ] );
+		// Each track is one token, a function's arguments included; `minmax(0, 1.65fr)` is its 1.65fr track.
+		const declaredTracks = declared( p, 'grid-template-columns' ).match( /(?:[^\s()]|\((?:[^()]|\([^()]*\))*\))+/g ) || [];
+		const fr = declaredTracks.map( ( t ) => /^(?:minmax\(\s*(?:[^,()]|\([^()]*\))+,\s*)?(\d*\.?\d+)fr\s*\)?$/.exec( t )?.[ 1 ] );
 		const live = styleOf( p ).gridTemplateColumns.split( /\s+/ ).filter( ( t ) => /^[\d.]+px$/.test( t ) );
 		let side;
 		if ( 2 === declaredTracks.length && 1 === declaredTracks.filter( ( t ) => /^[\d.]+px$/.test( t ) ).length && 1 === fr.filter( ( n ) => undefined !== n ).length ) {

@@ -188,7 +188,11 @@ final class CommerceLookSummaryLayoutTest extends TestCase {
 			$this->assertStringContainsString( '.sgs-x .wc-block-components-sidebar-layout{column-gap:48px;}' . $bare, $css, "{$block}: the gap and the main column's fill print together" );
 			$this->assertSame( 1, substr_count( $css, 'components-main' ), "{$block}: one main rule serves every device the gap cascades to" );
 
-			// With a sidebar width the main column still takes the rest, whatever the width is.
+			// A sidebar width alone: the main column takes what the sidebar leaves, so a wide sidebar cannot drop to a second line.
+			$css = $this->css( array( 'sgsSidebarWidth' => array( 'desktop' => '400px' ) ), $block );
+			$this->assertStringContainsString( '.wc-block-components-sidebar{flex-basis:400px;width:400px;}' . $bare, $css, "{$block}: sidebar width and main fill" );
+
+			// With both set the gap is the only space between the columns: the main column's own right padding goes.
 			$css = $this->css(
 				array(
 					'sgsSidebarWidth' => array( 'desktop' => '400px' ),
@@ -200,7 +204,7 @@ final class CommerceLookSummaryLayoutTest extends TestCase {
 				$block
 			);
 			$this->assertStringContainsString( '.wc-block-components-sidebar{flex-basis:400px;width:400px;}.sgs-x .wc-block-components-sidebar-layout{column-gap:48px;}', $css, "{$block}: sidebar width and gap" );
-			$this->assertStringContainsString( $bare, $css, "{$block}: main fill" );
+			$this->assertStringContainsString( self::MAIN_WIDE . '{flex:1 1 0%;min-width:0;padding-right:0;}', $css, "{$block}: main fill, no padding beside the gap" );
 			$this->assertSame( 1, substr_count( $css, 'components-main' ), "{$block}: the gap on mobile needs no second main rule" );
 
 			// A gap set only on tablet prints the main rule only on tablet: the desktop row stays what it was.
@@ -271,8 +275,10 @@ final class CommerceLookSummaryLayoutTest extends TestCase {
 			) as $block => $md5 ) {
 				$css = $this->css( $pin[0], $block );
 				$this->assertStringContainsString( self::COLOUR_CURVE, $css, "{$label}, {$block}: the button eases its colours on the preset's own curve, its one curve where the site sets none" );
-				$this->assertSame( $md5, md5( $this->on_one_curve( $css ) ), "{$label}, {$block}: prints exactly what it did" );
-				$this->assertStringNotContainsString( 'components-main', $css, "{$label}, {$block}: no main column rule without a gap" );
+				$bare = self::MAIN_WIDE . '{flex:1 1 0%;min-width:0;}';
+				$this->assertSame( 'unset' === $label ? 0 : 1, substr_count( $css, $bare ), "{$label}, {$block}: the main column fills only beside a sized sidebar" );
+				$this->assertSame( $md5, md5( $this->on_one_curve( str_replace( $bare, '', $css ) ) ), "{$label}, {$block}: everything else prints exactly what it did" );
+				$this->assertStringNotContainsString( 'padding-right:0', $css, "{$label}, {$block}: no padding change without a gap" );
 			}
 		}
 		// What the mirrors save today: Mama's Cart page and Checkout page (Indus and Eye Care save neither setting). Their
@@ -295,8 +301,9 @@ final class CommerceLookSummaryLayoutTest extends TestCase {
 		);
 		foreach ( $saved as $block => $pin ) {
 			$css = $this->css( $pin[0], $block );
-			$this->assertStringContainsString( self::MAIN_WIDE . '{flex:1 1 0%;min-width:0;}', $css, "Mama's {$block}: main column rule added" );
-			$this->assertSame( $pin[1], md5( $this->without_main_rule( $this->on_one_curve( $css ) ) ), "Mama's {$block}: every other rule prints exactly what it did" );
+			// Both settings are saved, so the column's right padding goes: WooCommerce 11.3 and later draws none, so nothing moves there.
+			$this->assertStringContainsString( self::MAIN_WIDE . '{flex:1 1 0%;min-width:0;padding-right:0;}', $css, "Mama's {$block}: main column rule added" );
+			$this->assertSame( $pin[1], md5( $this->without_main_rule( $this->on_one_curve( str_replace( 'min-width:0;padding-right:0;}', 'min-width:0;}', $css ) ) ) ), "Mama's {$block}: every other rule prints exactly what it did" );
 		}
 	}
 

@@ -68,9 +68,10 @@ function sgs_commerce_look_summary_css( array $attrs, string $block, string $roo
  * between the columns side by side, the row gap (`sgsRowGap`) between them stacked.
  *
  * WooCommerce sizes the two columns 65% and 35% of the layout, so a gap added beside them would push the row past
- * 100% and wrap the sidebar under the form. In every device a gap is set, the form column therefore drops its 65%
- * and takes what the sidebar (35%, or the sidebar width) and the gap leave: the gap comes out of the form column's
- * width, with or without a sidebar width. A device with no gap prints nothing for the form column.
+ * 100% and wrap the sidebar under the form. In every device a gap or a sidebar width
+ * is set, the form column therefore drops its 65% and takes what the sidebar (35%, or the sidebar width) and the gap
+ * leave, so neither setting can push the sidebar onto a second line. With both set the gap is the only space between
+ * the columns, so the form column's own right padding goes too. A device with neither prints nothing for the column.
  *
  * @param array<string, mixed> $attrs Set attributes.
  * @param string               $block 'cart' or 'checkout'.
@@ -98,32 +99,58 @@ function sgs_commerce_look_layout_css( array $attrs, string $block, string $root
 	}
 	if ( '' !== $layout && ! empty( $attrs['sgsColumnGap'] ) ) {
 		$css .= sgs_emit_responsive_css( $layout, array( array( 'value' => $attrs['sgsColumnGap'], 'css' => 'column-gap', 'unit_default' => 'px' ) ) );
-		// The form column's fill follows the gap's own devices (a value the writer would refuse prints no fill either).
-		$main = sgs_commerce_look_selector( 'main_wide', $block, $root );
-		if ( '' !== $main ) {
-			$fill = static function ( string $value ): callable {
-				return static function ( $raw ) use ( $value ) {
-					return ( is_numeric( $raw ) || '' !== sgs_responsive_sanitise_css_value( (string) $raw ) ) ? $value : null;
-				};
-			};
-			$css .= sgs_emit_responsive_css(
-				$main,
-				array(
-					array(
-						'value'     => $attrs['sgsColumnGap'],
-						'css'       => 'flex',
-						'transform' => $fill( '1 1 0%' ),
-					),
-					array(
-						'value'     => $attrs['sgsColumnGap'],
-						'css'       => 'min-width',
-						'transform' => $fill( '0' ),
-					),
-				)
-			);
-		}
 	}
-	return $css;
+	return $css . sgs_commerce_look_form_column_css( $attrs, $block, $root );
+}
+
+/**
+ * The form column beside a sidebar the settings size or space (see sgs_commerce_look_layout_css).
+ *
+ * @param array<string, mixed> $attrs Set attributes.
+ * @param string               $block 'cart' or 'checkout'.
+ * @param string               $root  Scope selector.
+ * @return string CSS text; '' when neither a column gap nor a sidebar width is set.
+ */
+function sgs_commerce_look_form_column_css( array $attrs, string $block, string $root ): string {
+	$main  = sgs_commerce_look_selector( 'main_wide', $block, $root );
+	$tiers = static function ( $value ): array {
+		if ( is_array( $value ) ) {
+			return $value;
+		}
+		return empty( $value ) ? array() : array( 'desktop' => $value );
+	};
+	$gap   = $tiers( $attrs['sgsColumnGap'] ?? null );
+	$width = $tiers( $attrs['sgsSidebarWidth'] ?? null );
+	$split = array_replace( $width, $gap );
+	if ( '' === $main || ! $split ) {
+		return '';
+	}
+	// The fill follows the devices either setting has a value for (a value the writer would refuse prints no fill either).
+	$fill  = static function ( string $value ): callable {
+		return static function ( $raw ) use ( $value ) {
+			return ( is_numeric( $raw ) || '' !== sgs_responsive_sanitise_css_value( (string) $raw ) ) ? $value : null;
+		};
+	};
+	$rules = array(
+		array(
+			'value'     => $split,
+			'css'       => 'flex',
+			'transform' => $fill( '1 1 0%' ),
+		),
+		array(
+			'value'     => $split,
+			'css'       => 'min-width',
+			'transform' => $fill( '0' ),
+		),
+	);
+	if ( $gap && $width ) {
+		$rules[] = array(
+			'value'     => $gap,
+			'css'       => 'padding-right',
+			'transform' => $fill( '0' ),
+		);
+	}
+	return sgs_emit_responsive_css( $main, $rules );
 }
 
 /**
