@@ -114,6 +114,63 @@ function strayItemParent( { nodes, rec, reads, target, widths } ) {
 	}
 	return null;
 }
+// The properties that share a box's free space out among what it holds.
+const SPREAD = /^(justify-content|align-content)$/;
+const SPREADS = /space-(between|around|evenly)/;
+// Whether a block part holds more content than the draft element it is paired with: more drawn, in-flow child parts than
+// the draft element has children holding them (a child part whose draft element is beside the box counts too). Null where it
+// does not. `last` is the child part alone in the draft's last child box, with the side its space goes on: the one the
+// draft's shared space keeps apart from the rest.
+export function crowdedPart( { rec, reads, target, widths } ) {
+	const slot = target.slot ?? '';
+	const w = '' === slot ? undefined : widths.find( ( x ) => reads.widths?.[ x ]?.[ target.id ]?.el && reads.widths[ x ][ target.id ].rect?.w > 0 );
+	if ( undefined === w ) {
+		return null;
+	}
+	const snaps = reads.widths[ w ];
+	const box = snaps[ target.id ].el;
+	const parts = new Set();
+	const held = new Map();
+	for ( const t of rec.targets ) {
+		const s = String( t.slot ?? '' ).startsWith( `${ slot } > ` ) ? snaps[ t.id ] : null;
+		if ( ! s?.el || s.el === box || s.missing || false === s.inFlow || ! ( s.rect?.w > 0 && s.rect.h > 0 ) ) {
+			continue;
+		}
+		const child = t.slot.slice( slot.length + 3 ).split( ' > ' )[ 0 ];
+		parts.add( child );
+		if ( s.el.startsWith( `${ box }.` ) ) {
+			const at = Number( s.el.slice( box.length + 1 ).split( '.' )[ 0 ] );
+			held.has( at ) || held.set( at, new Map() );
+			held.get( at ).set( child, s.rect );
+		}
+	}
+	if ( parts.size <= held.size ) {
+		return null;
+	}
+	const order = [ ...held.keys() ].sort( ( a, b ) => a - b );
+	const tail = order.length > 1 ? [ ...held.get( order.at( -1 ) ) ] : [];
+	const before = order.length > 1 ? [ ...held.get( order.at( -2 ) ).values() ] : [];
+	const apart = ( a, size ) => 1 === tail.length && before.every( ( r ) => tail[ 0 ][ 1 ][ a ] >= r[ a ] + r[ size ] - PX_TOL );
+	const side = apart( 'x', 'w' ) ? 'margin-inline-start' : apart( 'y', 'h' ) ? 'margin-block-start' : null;
+	return { parts: parts.size, boxes: held.size, last: side ? { child: tail[ 0 ][ 0 ], side } : null };
+}
+// Why a wrap or flex-item row of a part is not written because of what a part holds (crowdedPart), or null.
+function crowdedRow( { rec, reads, target, prop, widths } ) {
+	if ( 'flex-wrap' === prop || 'flex-flow' === prop ) {
+		const crowd = crowdedPart( { rec, reads, target, widths } );
+		return crowd ? `the block's part holds ${ crowd.parts } content parts and the draft element ${ crowd.boxes } boxes of them, so its wrapping would set side by side what the draft keeps apart` : null;
+	}
+	const cut = String( target.slot ?? '' ).lastIndexOf( ' > ' );
+	const above = FLEX_ITEM.test( prop ) && cut > 0 ? rec.targets.find( ( t ) => t.slot === target.slot.slice( 0, cut ) ) : null;
+	if ( ! above || ! crowdedPart( { rec, reads, target: above, widths } ) ) {
+		return null;
+	}
+	const stray = widths.some( ( w ) => {
+		const [ el, box ] = [ reads.widths?.[ w ]?.[ target.id ]?.el, reads.widths?.[ w ]?.[ above.id ]?.el ];
+		return el && box && ! ( el.startsWith( `${ box }.` ) && ! el.slice( box.length + 1 ).includes( '.' ) );
+	} );
+	return stray ? `the draft element is not a direct child of the box paired with ${ above.slot }, so its value was measured as an item of another box` : null;
+}
 // Out-of-flow positions placed against an ancestor, and the properties that only place an element that is positioned. A
 // fixed position is placed against the screen, which the clone shares, so it is written with its offsets.
 const OUT_OF_FLOW = /^(absolute|sticky)$/;
@@ -1020,6 +1077,11 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 				refuse( r, `${ prop }: ${ stray }` );
 				continue;
 			}
+			const crowd = state ? null : crowdedRow( { rec, reads, target, prop, widths } );
+			if ( crowd ) {
+				refuse( r, `${ prop }: ${ crowd }` );
+				continue;
+			}
 			// An inherited property written on a block passes to the blocks inside it: written only where each child block's
 			// own draft element renders the same value at every width (a child read without it proves nothing).
 			// A rule on a part beside the blocks inside (a disclosure's header) reaches none of them (lib/fill-parent-preset.mjs::reachesChildren).
@@ -1116,6 +1178,23 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			// that part's hover, not the part's own.
 			const driver = state ? stateDrafts( reads, target.id ).get( `${ state }||${ row.property }` )?.driver : undefined;
 			const over = undefined === driver ? undefined : rec.targets.find( ( t ) => t !== target && ! t.state && idOfTpl( t.finder?.tpl ) === Number( driver ) && ( '' === t.slot || cssSlot.startsWith( `${ t.slot } ` ) ) )?.slot;
+			// A part holding more than the draft element shares no space out (it would spread the extra parts too): the draft's
+			// last box keeps its distance by taking the free space before it.
+			const shares = ! state && SPREAD.test( prop ) ? ranges.filter( ( s ) => SPREADS.test( s.value ) ) : [];
+			const spread = shares.length ? crowdedPart( { rec, reads, target, widths } ) : null;
+			if ( spread ) {
+				const why = `the block's part holds ${ spread.parts } content parts and the draft element ${ spread.boxes } boxes of them`;
+				const others = ranges.filter( ( s ) => ! SPREADS.test( s.value ) );
+				if ( spread.last ) {
+					const slot = `${ cssSlot } > ${ LOOSE( spread.last.child ) }`;
+					decls.push( { r: { row: { ...row, property: spread.last.side }, target, pin: true }, prop: spread.last.side, state, pseudo, guard: '', over, slot, ranges: shares.map( ( s ) => ( { range: s.range, value: 'auto' } ) ), widths: stated, refs: [] } );
+					out.answered.push( { ...answer( row, stated ), settledDetail: `${ why }; the draft's last box takes the free space (${ spread.last.side } auto on ${ slot })` } );
+				} else {
+					refuse( r, `${ prop }: ${ why }, so sharing the free space out would spread them apart` );
+				}
+				others.length && spread.last && decls.push( { r, prop, state, pseudo, guard, over, slot: cssSlot, ranges: others, widths: stated, refs } );
+				continue;
+			}
 			decls.push( { r, prop, state, pseudo, guard, over, slot: cssSlot, ranges, widths: Array.isArray( row.modeWidths ) ? widths : stated, refs } );
 			// The words inside this part inherit it: each keeps the draft's value through a rule of its own (lib/fill-inherit-pin.mjs).
 			// A pin whose part has a setting for the property is that setting, written by the main resolver; a Custom CSS rule only where none holds it.
