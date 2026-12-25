@@ -41,7 +41,7 @@ final class GiftOrderFieldLookTest extends TestCase {
 
 	public function test_field_text_colour_colours_the_name_and_note_fields(): void {
 		$css = $this->css( array( 'fieldTextColour' => '#3A2A22' ) );
-		$this->assertStringContainsString( '.sgs-gift-order .sgs-gift-order__input,.sgs-gift-order .sgs-gift-order__textarea{color:#3A2A22;}', $css );
+		$this->assertStringContainsString( '.sgs-gift-order .sgs-gift-order__input,.sgs-gift-order .sgs-gift-order__textarea{color:#3A2A22}', $css );
 	}
 
 	public function test_label_gap_replaces_the_column_gap_and_the_label_margin(): void {

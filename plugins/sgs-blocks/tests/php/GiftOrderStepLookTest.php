@@ -79,7 +79,7 @@ final class GiftOrderStepLookTest extends TestCase {
 			)
 		);
 		$this->assertStringContainsString( '.sgs-gift-order .sgs-gift-order__gift-only{font-size:14px;}', $css );
-		$this->assertStringContainsString( '.sgs-gift-order .sgs-gift-order__tick{background-color:#F9CF6E;}', $css );
+		$this->assertStringContainsString( '.sgs-gift-order .sgs-gift-order__tick{background-color:#F9CF6E}', $css );
 	}
 
 	/** Opposite case: unset prints no rule, so a block that sets none looks as before. */

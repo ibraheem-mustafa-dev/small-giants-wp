@@ -338,10 +338,7 @@ if ( ! function_exists( 'sgs_gift_order_look_css' ) ) {
 				),
 			)
 		);
-		$typed = sgs_colour_value( (string) ( $attributes['fieldTextColour'] ?? '' ) );
-		if ( '' !== $typed ) {
-			$css .= $field . '{color:' . $typed . ';}';
-		}
+		$css   .= sgs_text_states_css( $field, $attributes, array( 'base' => 'fieldTextColour' ) );
 
 		// The note box's own padding, after the padding it shares with the name field.
 		$css .= sgs_emit_responsive_css(
@@ -358,10 +355,7 @@ if ( ! function_exists( 'sgs_gift_order_look_css' ) ) {
 
 		// The line shown only for a gift, and the fill of its tick.
 		$css .= sgs_typography_css_rule( $attributes, 'giftOnly', $root . ' .sgs-gift-order__gift-only', '', false, false, sgs_gift_order_tiered_keys() );
-		$tick_fill = sgs_colour_value( (string) ( $attributes['giftOnlyTickBackground'] ?? '' ) );
-		if ( '' !== $tick_fill ) {
-			$css .= $root . ' .sgs-gift-order__tick{background-color:' . $tick_fill . ';}';
-		}
+		$css .= sgs_fill_states_css( $root . ' .sgs-gift-order__tick', $attributes, array( 'base' => 'giftOnlyTickBackground' ) );
 
 		$css .= sgs_emit_responsive_css(
 			$root . ' .sgs-gift-order__tiles',

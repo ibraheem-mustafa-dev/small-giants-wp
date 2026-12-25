@@ -143,7 +143,8 @@
 					"order": 4,
 					"clusters": [
 						"fill",
-						"layout"
+						"layout",
+						"text"
 					],
 					"prefix": "field",
 					"attrMap": {
@@ -172,7 +173,8 @@
 					"label": "Field labels",
 					"order": 5,
 					"clusters": [
-						"text"
+						"text",
+						"layout"
 					],
 					"prefix": "giftLabel",
 					"attrMap": {
@@ -396,7 +398,8 @@
 		},
 		"giftOnlyLine": {
 			"type": "string",
-			"default": ""
+			"default": "",
+			"description": "The text of the line shown only when the order is a gift."
 		},
 		"giftOnlyTick": {
 			"type": "boolean",
