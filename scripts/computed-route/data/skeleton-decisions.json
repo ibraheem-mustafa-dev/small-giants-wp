@@ -1088,6 +1088,11 @@
 				{ "block": "sgs/form", "anchor": "actionsStickyPadding", "switch": "actionsSticky", "padding": "actionsStickyPadding", "restTop": "actionsTopPadding", "bleed": "actionsStickyBleed", "shadow": "actionsStickyShadow", "only": [ "actionsStickyBackground", "actionsStickyBorderColour", "actionsStickyBorderColourHover", "actionsStickyShadow", "actionsStickyShadowColour", "actionsStickyPadding", "actionsStickyBleed" ] }
 			]
 		},
+		"gapColumns": {
+			"id": "gapColumns",
+			"scope": "the column parts of a shop look whose own gap spaces the blocks placed inside them, so no block in one takes that gap as a margin too (lib/fill-gap-margin.mjs::dropGapTwins)",
+			"elements": [ "items-column", "summary-column" ]
+		},
 		"formMarks": {
 			"id": "formMarks",
 			"scope": "the marks a form draws beside a field's label: the required star and the optional tag. Each is read at the draft element of its own words (a leaf in a label or beside the field, never a part of the label's words), at the calibrated element the form block's anchor setting is calibrated at, so its colour, gap and type are written like any part's; where the draft draws no required star on any field the form is told to hide the block's own (lib/fill-form-behaviour.mjs::requiredMarkWrites)",

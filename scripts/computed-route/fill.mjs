@@ -127,6 +127,7 @@ import { stripCardWrites, stripRule, HOW as PASS_STRIP_CARD } from './lib/fill-s
 import { filterBandWrites, HOW as PASS_FILTER_BAND } from './lib/fill-filter-band.mjs';
 import { partEntranceWrites } from './lib/part-look-entrance.mjs';
 import { partHoverMotionWrites, partPaintWrites } from './lib/part-hover-motion.mjs';
+import { dropGapTwins } from './lib/fill-gap-margin.mjs';
 import { answersOf, drawsLook, lostMessage, nodeWidths, pairedByFill, partLookModeWrites, partLookRefusals, siteOptionsOf, unansweredByFill } from './lib/fill-part-look-modes.mjs';
 import { blockSchema, defaultPaint, LOOSE } from './lib/resolve.mjs';
 import { motionDb } from './lib/motion-db.mjs';
@@ -613,6 +614,7 @@ export async function fillSurface( o ) {
 		result.writes.push( ...partModes.writes );
 		result.unmapped.push( ...partModes.unmapped );
 		result.notes.push( ...partModes.notes );
+	dropGapTwins( { writes: result.writes, flat } );
 		// FR-48-8: an accordion's search box and chips the draft draws inside the section above it, painted as the accordion's filter band
 		// (lib/fill-filter-band.mjs).
 		const band = filterBandWrites( { nodes, flat, refOf, reads, filter: partModes.placed[ 'accordion-filter' ] ?? null, scope: o.surface, entries: divergenceLedger.entries() } );

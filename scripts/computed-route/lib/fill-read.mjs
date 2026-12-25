@@ -265,7 +265,30 @@ export function flexItemsInPage( [ jobs, resolveSrc, pxTol ] ) {
 			}
 			return Math.abs( probe - r.width ) < pxTol;
 		} )();
-		out[ j.id ] = item ? { shrink: held ? '0' : getComputedStyle( item ).flexShrink, w: Math.round( r.width * 1000 ) / 1000, h: Math.round( r.height * 1000 ) / 1000, depth: chain.length - 1 - chain.indexOf( item ), ...( held ? { held: true } : {} ) } : null;
+		// The row gap the draft parent puts below this box before a later sibling (lib/fill-gap-margin.mjs::gapUnheld): a flex column
+		// or a grid, read above any `display: contents` wrapper. 0 for the last box drawn and for a parent laying out in a row.
+		const gap = ( () => {
+			let p = chain[ 0 ].parentElement;
+			while ( p && 'contents' === getComputedStyle( p ).display ) {
+				p = p.parentElement;
+			}
+			const cs = p && getComputedStyle( p );
+			if ( ! cs || ! ( /grid$/.test( cs.display ) || ( /flex$/.test( cs.display ) && /^column/.test( cs.flexDirection ) ) ) ) {
+				return 0;
+			}
+			const bottom = chain[ 0 ].getBoundingClientRect().bottom;
+			for ( let next = chain[ 0 ].nextElementSibling; next; next = next.nextElementSibling ) {
+				const b = next.getBoundingClientRect();
+				if ( b.height > 0 && b.top >= bottom - pxTol ) {
+					return parseFloat( cs.rowGap ) || 0;
+				}
+			}
+			return 0;
+		} )();
+		out[ j.id ] = item || gap ? {
+			...( item ? { shrink: held ? '0' : getComputedStyle( item ).flexShrink, w: Math.round( r.width * 1000 ) / 1000, h: Math.round( r.height * 1000 ) / 1000, depth: chain.length - 1 - chain.indexOf( item ), ...( held ? { held: true } : {} ) } : {} ),
+			...( gap ? { gapBelow: gap } : {} ),
+		} : null;
 	}
 	return out;
 }
@@ -277,6 +300,12 @@ export function applyFlexItems( widths, jobs, items ) {
 		const snap = widths?.[ j.id ];
 		const item = j.root ? items?.[ j.id ] : null;
 		if ( ! item || ! snap || snap.missing || ! snap.styles ) {
+			continue;
+		}
+		if ( item.gapBelow ) {
+			snap.gapBelow = item.gapBelow;
+		}
+		if ( undefined === item.shrink ) {
 			continue;
 		}
 		snap.styles[ 'flex-shrink' ] = item.shrink;

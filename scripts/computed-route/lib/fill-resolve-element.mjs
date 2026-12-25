@@ -14,7 +14,7 @@ import { childHoldersFirst, draftParents, rootPartFor, unpairedPart, reaskWithou
 import { gateFor, carriedFor, partSwitchFor } from './fill-fixture.mjs';
 import { switchHeldBy } from './fill-switch-held.mjs';
 import { fillEquivalent } from './fill-equivalents.mjs';
-import { gapAsChildMargin, heldByGapMargin } from './fill-gap-margin.mjs';
+import { gapAsChildMargin, gapUnheld, heldByGapMargin } from './fill-gap-margin.mjs';
 import { packedGapDraft } from './fill-packed-gap.mjs';
 import { compareDR } from './fill-confirm.mjs';
 import { declaredTracks, genericFamily } from './normalise.mjs';
@@ -418,6 +418,8 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 		if ( owned && /^margin-(top|right|bottom|left)$/.test( prop ) ) {
 			draft = { ...draft, ...Object.fromEntries( Object.entries( owned ).filter( ( [ w, sides ] ) => sides.includes( prop ) && undefined !== draft[ w ] ).map( ( [ w ] ) => [ w, '0px' ] ) ) };
 		}
+		// A block placed inside a wrapper nothing writes takes the draft's gap below it as its margin (lib/fill-gap-margin.mjs::gapUnheld).
+		draft = ! layer ? gapUnheld( st, rec, target, prop, draft ) : draft;
 		// A gap between stacked children that no child's own margin explains lands on the child above (lib/fill-spacing.mjs::carriedGaps).
 		const carried = ! layer && '' === target.slot && 'margin-bottom' === prop ? st.carried.get( rec.index ) : null;
 		if ( carried ) {

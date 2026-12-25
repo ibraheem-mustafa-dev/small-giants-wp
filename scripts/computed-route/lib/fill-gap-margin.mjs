@@ -4,10 +4,18 @@
 // which no setting of the block paints on that element. Written only where every gap the render shows between the element's
 // consecutive children is the draft's gap at every width the draft read it at and each child above has a margin-bottom setting
 // of its own, so no gap is left unspaced and a gap the draft's own margins make is never doubled.
+import fs from 'fs';
 import { resolveProperty } from './fill-prop.mjs';
+import { DECISIONS_FILE } from './skeleton-facts.mjs';
 import { refOf } from './tree.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { LOOSE } from './slot-key.mjs';
+
+// The tree nodes `gapUnheld` gave a margin in place of their zero one.
+const stoodIn = new WeakSet();
+
+// The column parts whose own gap spaces the blocks placed inside them (data/skeleton-decisions.json).
+export const gapColumns = () => JSON.parse( fs.readFileSync( DECISIONS_FILE, 'utf8' ) ).rules?.gapColumns?.elements ?? [];
 
 const px = ( v ) => {
 	const m = /^(-?\d*\.?\d+)px$/.exec( String( v ?? '' ).trim() );
@@ -33,6 +41,49 @@ export function heldByGapMargin( st, rec, target, writes ) {
 	const ref = refOf( st.flat[ rec.index ] );
 	const held = ( w ) => st.out.writes.some( ( o ) => 'equivalent:gap-as-margin' === o.how && o.node === ref && LOOSE( o.slot ) === LOOSE( target.slot ) && o.attr === w.attr && undefined === o.supersededBy );
 	return writes?.length && writes.every( held ) ? writes.map( ( w ) => w.attr ) : null;
+}
+
+// A zero bottom margin on a node whose draft parent spaces it by gap (`gapBelow`, lib/fill-read.mjs::flexItemsInPage), where the
+// block's parent in the tree is paired with no draft element and has no gap setting of its own (a placed block inside another
+// plugin's wrapper, such as a shop template's): nothing writes that parent's gap, so the margin is the gap. Returns the draft's
+// per-width values with each such zero replaced.
+export function gapUnheld( st, rec, target, prop, draft ) {
+	if ( 'margin-bottom' !== prop || '' !== target.slot || null === rec.parent || undefined === rec.parent ) {
+		return draft;
+	}
+	const parent = st.flat[ rec.parent ];
+	const paired = Object.values( st.reads.widths ).some( ( at ) => at?.[ `${ rec.parent }:` ] && ! at[ `${ rec.parent }:` ].missing );
+	if ( paired || st.db.prepare( "SELECT 1 FROM block_attributes WHERE block_slug = ? AND css_property IN ( 'gap', 'row-gap' )" ).get( parent?.name ?? '' ) ) {
+		return draft;
+	}
+	return Object.fromEntries( Object.entries( draft ).map( ( [ w, v ] ) => {
+		const gap = st.reads.widths[ w ]?.[ target.id ]?.gapBelow;
+		if ( ! gap || 0 !== px( v ) ) {
+			return [ w, v ];
+		}
+		stoodIn.add( st.flat[ rec.index ] );
+		return [ w, `${ gap }px` ];
+	} ) );
+}
+
+// A column gap written above such a node (a basket page's items column, written by the part reader after the node's margin) already
+// spaces it, so its margin goes back to the draft's zero wherever it equals that gap: the two together would double the distance.
+export function dropGapTwins( { writes, flat, columns = gapColumns() } ) {
+	const under = ( node ) => ( node?.innerBlocks ?? [] ).flatMap( ( c ) => [ c, ...under( c ) ] );
+	for ( const gap of writes.filter( ( w ) => 'gap' === w.prop && columns.includes( w.slot ) ) ) {
+		const inside = new Set( under( flat[ gap.index ] ).filter( ( n ) => stoodIn.has( n ) ) );
+		for ( const w of writes.filter( ( o ) => 'margin-bottom' === o.prop && inside.has( flat[ o.index ] ) ) ) {
+			const marginOf = ( value ) => ( 'style' === w.attr ? value?.spacing?.margin : value );
+			for ( const box of [ marginOf( flat[ w.index ].attributes?.[ w.attr ] ), marginOf( w.after ) ] ) {
+				for ( const [ tier, sides ] of Object.entries( box ?? {} ) ) {
+					const held = gap.after?.[ tier ] ?? ( 'mobile' === tier ? gap.after?.tablet : undefined ) ?? gap.after?.desktop;
+					if ( sides?.bottom && px( sides.bottom ) === px( held ) ) {
+						sides.bottom = '0px';
+					}
+				}
+			}
+		}
+	}
 }
 
 // Returns the resolver's 'written' result, or null where the rule does not apply. h: { baselineFn, apply } as fillEquivalent's.
