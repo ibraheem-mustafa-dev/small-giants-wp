@@ -224,3 +224,8 @@ test( 'negative control: the same ladder write on a node drawn as a pill at ever
 	assert.deepEqual( r.answered.map( ( a ) => a.widths ), [ [ 375, 768, 1440 ] ] );
 	assert.deepEqual( r.unmapped, [] );
 } );
+
+test( 'MUST FAIL: a setting in force in both modes carries the desktop value to the phone, so the phone\'s own value is written', () => {
+	const r = ask( PHONE_ICON, 'border-radius', { 375: '4px', 768: '12px', 1440: '12px' } );
+	assert.deepEqual( Object.keys( r.included ).map( Number ).sort( ( a, b ) => a - b ), [ 375, 1440 ], 'the radius setting paints the icon too, so 12px would reach the phone' );
+} );

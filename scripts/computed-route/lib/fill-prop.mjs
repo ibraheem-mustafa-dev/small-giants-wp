@@ -13,7 +13,8 @@ import { initialOf, longhandsOf, propertiesApplyingTo } from './css-families.mjs
 import { appliesIn, contextAt as inertContextAt } from './css-equivalence/inert.mjs';
 import { sameCanonical } from './css-equivalence/values.mjs';
 import { parseColour } from './normalise.mjs';
-import { modeGroups, notInForce } from './fill-device-mode.mjs';
+import { inForceAt, modeGroups, notInForce } from './fill-device-mode.mjs';
+import { settingPaints } from './equal-context.mjs';
 
 // The clone-coverage IDs this module writes (lib/clone-coverage.mjs::declaredWrites holds each entry's write to it):
 // the CSS groups whose declared values a draft header's Fill run wrote and confirmed.
@@ -406,8 +407,9 @@ export function inOwnContext( prop, v, ctx ) {
 // ({ parentDisplay, position, direction }); baselineContextAt( width ) the context the baseline was read in, or null where
 // it is the draft's. Each side is canoned in its own context (inOwnContext), then compared in the draft's by the shared
 // rule (lib/css-equivalence/tolerance.mjs::exactPaint: a stated length is the default only when equal). Returns { width: value }.
-export function tiersDiffering( prop, draft, baseline, defaultAt = baseline, contextAt = () => ( {} ), baselineContextAt = () => null ) {
-	const out = {};
+export function tiersDiffering( prop, draft, baseline, defaultAt = baseline, contextAt = () => ( {} ), baselineContextAt = () => null, wider = {} ) {
+	// `wider`: values already written at wider widths than the draft's, which reach its widths as its own wider writes do.
+	const out = { ...wider };
 	const fallbackAt = TIER_WIDTHS.every( ( w ) => undefined !== defaultAt( w ) ) ? defaultAt : () => '0px';
 	for ( const w of TIER_WIDTHS ) {
 		if ( undefined === draft[ w ] ) {
@@ -425,15 +427,31 @@ export function tiersDiffering( prop, draft, baseline, defaultAt = baseline, con
 			out[ w ] = draft[ w ];
 		}
 	}
-	return out;
+	return Object.fromEntries( Object.entries( out ).filter( ( [ w ] ) => ! ( w in wider ) ) );
+}
+
+// Whether a value written at width `from` reaches the widths `to`, drawn in another mode: a setting painting the property on the
+// slot is in force at `from` and at every one of them.
+function carriesAcross( cal, slot, prop, from, to ) {
+	const at = ( c ) => ( w ) => inForceAt( cal.modeAt, c, w );
+	return Object.values( cal?.settings || {} ).some( ( c ) => settingPaints( { settings: { c } }, slot, prop ) && at( c )( from ) && to.every( at( c ) ) );
 }
 
 // tiersDiffering for a node the block draws in another mode on another device (`modeAt`, lib/fill-device-mode.mjs): each mode's widths are
 // judged on their own, as a wider tier's setting need not be in force in a narrower width's mode (the basket's pill border says nothing
-// of the icon trigger its phone draws), so its value is no reason to call that width settled.
-function tiersByMode( modeAt, prop, draft, ...rest ) {
+// of the icon trigger its phone draws), so its value is no reason to call that width settled. Where a setting that paints the property is
+// in force in both (`carries( wider, widths )`: a card's inset, drawn the same way on every device), the wider tier's value does reach
+// the narrower widths, so they are judged against it.
+function tiersByMode( modeAt, prop, draft, baseline, defaultAt, contextAt, baselineContextAt, carries = () => false ) {
+	const judge = ( d, seed ) => tiersDiffering( prop, d, baseline, defaultAt, contextAt, baselineContextAt, seed );
 	const groups = modeGroups( modeAt, Object.keys( draft ).map( Number ) );
-	return groups.length < 2 ? tiersDiffering( prop, draft, ...rest ) : Object.assign( {}, ...groups.map( ( ws ) => tiersDiffering( prop, pick( draft, ws ), ...rest ) ) );
+	if ( groups.length < 2 ) {
+		return judge( draft );
+	}
+	return [ ...groups ].sort( ( a, b ) => Math.max( ...b ) - Math.max( ...a ) ).reduce( ( out, ws ) => {
+		const seed = Object.fromEntries( Object.entries( out ).filter( ( [ x ] ) => Number( x ) > Math.max( ...ws ) && carries( Number( x ), ws ) ) );
+		return { ...out, ...judge( pick( draft, ws ), seed ) };
+	}, {} );
 }
 
 // The settings a content writer decided from the draft for a tree node (an icon's source from its mark,
@@ -580,7 +598,7 @@ function resolveOne( ctx ) {
 		}
 		// The baseline's own context is calibration's where the baseline is the calibrated default paint.
 		const baselineContext = ( w ) => ( undefined !== baseline( slot, w ) && baseline( slot, w ) === defaultPaint( calibration, slot, w, prop ) ? calibratedContext( calibration, slot, w ) : null );
-		const included = tiersByMode( calibration?.modeAt, prop, draft, ( w ) => baseline( slot, w ), ( w ) => defaultPaint( calibration, slot, w, prop ), contextOf, baselineContext );
+		const included = tiersByMode( calibration?.modeAt, prop, draft, ( w ) => baseline( slot, w ), ( w ) => defaultPaint( calibration, slot, w, prop ), contextOf, baselineContext, ( from, to ) => carriesAcross( calibration, slot, prop, from, to ) );
 		if ( ! Object.keys( included ).length ) {
 			// An inherited property that equals the draft on this element still reaches the elements below it, and a part of the block
 			// that paints its own value of it (an icon shape's colour) breaks that inheritance: the draft's value is then asked of
