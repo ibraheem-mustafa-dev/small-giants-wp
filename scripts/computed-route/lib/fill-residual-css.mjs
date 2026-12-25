@@ -73,6 +73,8 @@ const FILLS_BOX = /^(auto|cover|contain|100%|auto auto|100% 100%|100% auto|auto 
 // Properties that size or place the element in its parent's layout: written only where the draft states them at every
 // read width, so a rule never holds one width's layout at another.
 const LAYOUT = /^(display|position|top|right|bottom|left|inset(-.+)?|float|clear|(min-|max-)?(width|height)|(min-|max-)?(inline|block)-size|flex(-.+)?|grid(-.+)?|order|justify-.+|align-.+|place-.+|gap|row-gap|column-gap|margin(-.+)?|aspect-ratio)$/;
+// The properties that place an element out of flow.
+const PLACING = /^(position|top|right|bottom|left|inset(-.+)?)$/;
 const MOTION_REST = /^(transform|transform-origin|rotate)$/;
 const ALIGN = /^(justify-content|align-items|align-content|justify-items|align-self|justify-self)$/;
 // The properties the motion layer holds at rest: its `rest` fields' CSS properties, and `transform` (with `rotate`) where
@@ -799,7 +801,11 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			}
 			const rank = ( x ) => [ depth( x.target.slot ), paintedOn( cal, db, rec.name, x.target.slot ) ];
 			const [ a, b ] = [ rank( r ), rank( twin ) ];
-			const [ win, lose ] = a[ 0 ] > b[ 0 ] || ( a[ 0 ] === b[ 0 ] && a[ 1 ] > b[ 1 ] ) ? [ r, twin ] : [ twin, r ];
+			// Where the element is placed out of flow (absolute, fixed), its position and offsets move the whole block: the root's, never
+			// an inner part's, which would move inside a box still taking its place in the flow.
+			const placed = PLACING.test( canonicalName( r.row.property ) ) && ( 0 === a[ 0 ] || 0 === b[ 0 ] ) && rows.some( ( x ) => 'position' === canonicalName( x.row.property ) && [ r.target.id, twin.target.id ].includes( x.target.id ) && Object.values( statedValues( x.row ) ).some( ( v ) => /^(absolute|fixed)$/.test( String( v ).trim() ) ) );
+			const first = placed ? 0 === a[ 0 ] : a[ 0 ] > b[ 0 ] || ( a[ 0 ] === b[ 0 ] && a[ 1 ] > b[ 1 ] );
+			const [ win, lose ] = first ? [ r, twin ] : [ twin, r ];
 			kept[ kept.indexOf( twin ) ] = win;
 			twins.push( { ...lose, sameAs: win } );
 			out.notes.push( `${ lose.row.node } ${ rec.name } ${ lose.row.property }: ${ lose.target.slot || 'the root' } and ${ win.target.slot || 'the root' } read one draft element; written once, on ${ win.target.slot || 'the root' }, the inner of the two` );
