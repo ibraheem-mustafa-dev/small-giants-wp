@@ -58,6 +58,12 @@
 			"reason": "The editor-canvas twin of class-sgs-motion-focus-state.php: the same border-color and background-color on the same suffix, no outline or box-shadow."
 		},
 		{
+			"path": "plugins/sgs-blocks/assets/js/chip-row-focus.js",
+			"contains": "chip.matches(",
+			"category": "not-css",
+			"reason": "A runtime query (Element.matches(':focus-visible')): a chip reached by keyboard scrolls fully into its one-row list; it paints nothing."
+		},
+		{
 			"path": "plugins/sgs-blocks/src/shared/effects/fx-marquee.js",
 			"contains": "target.matches(",
 			"category": "not-css",

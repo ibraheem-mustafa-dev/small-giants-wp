@@ -50,6 +50,7 @@ const INCLUDE = [
 	{ re: /^plugins\/[^/]+\/includes\/.+\.php$/, kind: 'php' },
 	{ re: /^plugins\/[^/]+\/src\/blocks\/.+\.php$/, kind: 'php' },
 	{ re: /^plugins\/sgs-blocks\/src\/.+\.(js|jsx|mjs|ts|tsx)$/, kind: 'js' },
+	{ re: /^plugins\/[^/]+\/assets\/.+\.js$/, kind: 'js' },
 	{ re: /^theme\/sgs-theme\/theme\.json$/, kind: 'json' },
 	{ re: /^sites\/[^/]+\/theme-snapshot\.json$/, kind: 'json' },
 ];
