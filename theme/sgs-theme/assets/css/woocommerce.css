@@ -3633,6 +3633,12 @@ body.sgs-shop-active-bar .sgs-shop-filters .wp-block-woocommerce-product-filter-
 	display: none;
 }
 
+/* A delivery method's price takes only its own width, so a long method name is not wrapped in half the row
+   (WooCommerce gives the price a fixed 50%). */
+.wc-block-components-shipping-rates-control .wc-block-components-radio-control .wc-block-components-radio-control__secondary-label {
+	flex: 0 0 auto;
+}
+
 /* -- WooCommerce's searchable dropdown (country, county) --------------------- */
 /* WooCommerce replaces these selects with a widget whose words sit on a fixed 28px line and whose arrow is pinned to the top
    26px, so both leave the middle of a box of any other height. The box lays them out itself: its words and arrow stay in the
