@@ -57,7 +57,12 @@ test( 'MUST FAIL: Mama\'s product skeleton gets one buy box, a bound title and d
 	// in Pick a set mode with the draft's group headings (lib/template-piece-buybox-picks.mjs::pickModeAttrs).
 	assert.deepEqual( box.attributes, { stackBelow: 'mobile', extrasBeforeCount: 4, extrasBeforeCartCount: 1, buyboxLayout: 'configurator', groupStyles: { 'pa_pack-size': 'tile' }, pickGroupHeadings: { 'pa_pack-size': { text: '1 · How many', hint: '' }, pa_base: { text: '2 · Base', hint: '' }, pa_chip: { text: '3 · Chips', hint: '' }, pa_flavour: { text: '4 · Flavours', hint: 'Up to 3, split evenly' } } } );
 	assert.deepEqual( box.innerBlocks.map( ( c ) => refKey( c ) ).slice( 0, 5 ), [ 'Root/26#0', 'Root/27#0', 'Root/28#0', 'Root/30#0', 'Root/93#0' ] );
-	assert.deepEqual( box.innerBlocks[ 4 ], { name: 'sgs/gift-order', attributes: { basketLabel: 'Send it as a gift', basketHelp: 'Add a note. We’ll leave the prices off.', messagePlaceholder: 'Congratulations, mama!', messageLimit: 200, basketFields: 'note', characterCountText: '%3$d characters left' }, innerBlocks: [], draftRef: { tpl: 'Root/93#0' } } );
+	const { draftSlots, draftSlotReveals, ...giftNode } = box.innerBlocks[ 4 ];
+	// Each part of the gift block names the draft element it copies; the note and its count show once the switch is on.
+	assert.equal( draftSlots[ '.sgs-gift-order__fields > .sgs-gift-order__field > .sgs-gift-order__textarea' ].tpl, 'Root/100#0' );
+	assert.equal( draftSlots[ '.sgs-gift-order__switch > .sgs-gift-order__checkbox' ].tpl, 'Root/95#0' );
+	assert.deepEqual( Object.values( draftSlotReveals ).map( ( r ) => r.keys ), [ { giftOn: true }, { giftOn: true } ] );
+	assert.deepEqual( giftNode, { name: 'sgs/gift-order', attributes: { basketLabel: 'Send it as a gift', basketHelp: 'Add a note. We’ll leave the prices off.', messagePlaceholder: 'Congratulations, mama!', messageLimit: 200, basketFields: 'note', characterCountText: '%3$d characters left' }, innerBlocks: [], draftRef: { tpl: 'Root/93#0' } } );
 	assert.ok( box.innerBlocks.slice( 5 ).map( ( c ) => refKey( c ) ).includes( 'Root/109#0' ) );
 	assert.equal( countBlocks( got.tree, 'sgs/hero' ), 0 );
 	// Every node outside the buy box and the gallery is kept, in order.

@@ -127,7 +127,7 @@ function countLine( L, shows, limit ) {
 export function draftCounter( L, shows, limit ) {
 	const line = L ? countLine( L, shows, limit ) : null;
 	if ( line ) {
-		return line;
+		return line.text;
 	}
 	const holes = [ ...below( shows ) ].flatMap( ( el ) => ( el.children || [] ).filter( ( c ) => ! c.tag ).flatMap( ( c ) => [ ...c.text.matchAll( HOLE ) ].map( ( m ) => m[ 1 ] ) ) );
 	const measured = ( expr ) => /\.length\b/.test( expr ) || ( !! L && valuesOf( L, expr ).some( ( v ) => L.all.some( ( n ) => n.start >= v.start && n.end <= v.end && 'MemberExpression' === n.type && 'length' === n.property?.name ) ) );
