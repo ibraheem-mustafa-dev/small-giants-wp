@@ -55,7 +55,7 @@ final class ProductFilterChipsGapTest extends TestCase {
 
 	public function test_set_value_emits_gap_on_the_chips_list(): void {
 		$css = \SGS\Blocks\sgs_chip_gap_css( array( 'desktop' => '8px' ), 'sgs-chip-gap-abc12345' );
-		$this->assertStringContainsString( '.sgs-chip-gap.sgs-chip-gap-abc12345 .wc-block-product-filter-chips__items{gap:8px', $css );
+		$this->assertStringContainsString( '.sgs-chip-gap.sgs-chip-gap-abc12345,.sgs-chip-gap.sgs-chip-gap-abc12345 .wc-block-product-filter-chips__items{gap:8px', $css );
 	}
 
 	public function test_tablet_and_mobile_tiers_emit_media_rules(): void {
@@ -88,8 +88,22 @@ final class ProductFilterChipsGapTest extends TestCase {
 			)
 		);
 		$this->assertMatchesRegularExpression( '/class="sgs-chip-gap sgs-chip-test-1a2b3c4d wp-block-woocommerce/', $out );
-		$this->assertMatchesRegularExpression( '/<style>\.sgs-chip-gap\.sgs-chip-test-1a2b3c4d \.wc-block-product-filter-chips__items\{gap:8px/', $out );
+		$this->assertMatchesRegularExpression( '/<style>\.sgs-chip-gap\.sgs-chip-test-1a2b3c4d,\.sgs-chip-gap\.sgs-chip-test-1a2b3c4d \.wc-block-product-filter-chips__items\{gap:8px/', $out );
 		$this->assertStringNotContainsString( 'style="', $out );
+	}
+
+	public function test_a_nowrap_tier_holds_the_chips_on_one_scrolling_row(): void {
+		$css = \SGS\Blocks\sgs_chip_wrap_css( array( 'desktop' => 'wrap', 'tablet' => 'nowrap' ), 'sgs-chip-gap-abc12345' );
+		$this->assertStringContainsString( '.sgs-chip-gap.sgs-chip-gap-abc12345{flex-wrap:wrap;overflow-x:visible;}', $css );
+		$this->assertStringContainsString( '{.sgs-chip-gap.sgs-chip-gap-abc12345{flex-wrap:nowrap;overflow-x:auto;}', $css );
+		$this->assertStringContainsString( ':has(.sgs-chip-gap.sgs-chip-gap-abc12345){min-width:0;}', $css );
+		$this->assertStringContainsString( '__item{flex-shrink:0;', $css );
+	}
+
+	public function test_wrapping_rows_and_unknown_words_emit_nothing(): void {
+		$this->assertSame( '', \SGS\Blocks\sgs_chip_wrap_css( array( 'desktop' => 'wrap' ), 'sgs-chip-gap-abc12345' ) );
+		$this->assertSame( '', \SGS\Blocks\sgs_chip_wrap_css( array( 'desktop' => 'nowrap;}body{x:y' ), 'sgs-chip-gap-abc12345' ) );
+		$this->assertSame( '', \SGS\Blocks\sgs_chip_wrap_css( null, 'sgs-chip-gap-abc12345' ) );
 	}
 
 	public function test_render_filter_leaves_unset_and_other_blocks_alone(): void {

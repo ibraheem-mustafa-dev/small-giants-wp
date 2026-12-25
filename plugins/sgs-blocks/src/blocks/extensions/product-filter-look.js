@@ -148,6 +148,7 @@ if ( ! window.__sgsFilterLookRegistered ) {
 						sgsChipCountRadius: { type: [ 'string', 'object' ], default: '' },
 						sgsChipCountSize: { type: 'string', default: '' },
 						sgsChipCountFontSize: { type: 'string', default: '' },
+						sgsChipCountGap: { type: 'string', default: '' },
 						sgsChipAllLabel: { type: 'string', default: '' },
 						sgsChipAllCount: { type: 'boolean', default: false },
 						sgsChipSelectedShadow: { type: 'string', default: '' },
@@ -457,6 +458,21 @@ if ( ! window.__sgsFilterLookRegistered ) {
 										/>
 									</>
 								) }
+								<SgsLengthControl
+									scale="spacing"
+									label={ __(
+										'Space between name and count',
+										'sgs-blocks'
+									) }
+									value={ attributes.sgsChipCountGap || '' }
+									units={ LENGTH_UNITS }
+									onChange={ ( val ) =>
+										setAttributes( {
+											sgsChipCountGap: val || '',
+										} )
+									}
+									help={ empty }
+								/>
 								<ShadowControl
 									label={ __(
 										'Chosen chip shadow',
@@ -903,6 +919,7 @@ if ( ! window.__sgsFilterLookRegistered ) {
 						'count-font-size',
 						pill && attributes.sgsChipCountFontSize,
 					],
+					[ 'count-gap', attributes.sgsChipCountGap ],
 					[ 'all', attributes.sgsChipAllLabel && 'on' ],
 					[
 						'chip-chosen-shadow',

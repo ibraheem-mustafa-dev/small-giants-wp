@@ -99,6 +99,16 @@ test( 'negative controls: chips with no count pill turn it off; a row with none 
 	assert.equal( ( two[ 'chip-list' ] || [] ).length, 0 );
 } );
 
+test( 'MUST FAIL: the space a draft chip leaves between its name and its count is written; a chip stating none leaves it unset', async () => {
+	const rows = rowsOf( 'woocommerce/product-filter-chips' );
+	const gapOf = async ( html ) => {
+		const got = await read( html, 'shopchips', [ 'chip' ] );
+		return buildLook( { block: 'woocommerce/product-filter-chips', rows, names: rows.map( ( r ) => r.attr_name ), locators: LOC.groups.shopchips, reads: { chip: wide( got.chip ) } } ).writes.find( ( w ) => 'sgsChipCountGap' === w.attr )?.value;
+	};
+	assert.equal( await gapOf( CHIPS().replaceAll( 'min-height:46px', 'display:inline-flex;gap:8px;min-height:46px' ) ), '8px' );
+	assert.equal( await gapOf( CHIPS() ), undefined );
+} );
+
 test( 'MUST FAIL: a select\'s font family is written only where the draft states one; the browser\'s own control font is no look', async () => {
 	const rows = rowsOf( 'woocommerce/catalog-sorting' );
 	const pair = async ( html ) => {

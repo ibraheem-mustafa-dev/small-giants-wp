@@ -156,7 +156,8 @@
 			"file": "product-filter-chips-gap.js",
 			"rule": { "mode": "named", "blocks": [ "woocommerce/product-filter-chips" ], "seedRows": true },
 			"attributes": {
-				"sgsChipGap": { "type": "object", "default": {}, "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "gap", "css_element": "chip-list" }
+				"sgsChipGap": { "type": "object", "default": {}, "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "gap", "css_element": "chip-list" },
+				"sgsChipWrap": { "type": "object", "default": {}, "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "flex-wrap", "css_element": "chip-list" }
 			}
 		},
 		{
@@ -177,6 +178,7 @@
 				"sgsChipCountRadius": { "type": [ "string", "object" ], "default": "", "role": "visual", "css_property": "border-radius", "css_element": "chip-count", "blocks": [ "woocommerce/product-filter-chips" ] },
 				"sgsChipCountSize": { "type": "string", "default": "", "role": "visual", "css_property": "height", "css_element": "chip-count", "blocks": [ "woocommerce/product-filter-chips" ] },
 				"sgsChipCountFontSize": { "type": "string", "default": "", "role": "visual", "css_property": "font-size", "css_element": "chip-count", "blocks": [ "woocommerce/product-filter-chips" ] },
+				"sgsChipCountGap": { "type": "string", "default": "", "role": "layout", "css_property": "column-gap", "css_element": "chip", "blocks": [ "woocommerce/product-filter-chips" ] },
 				"sgsChipAllLabel": { "type": "string", "default": "", "role": "visual", "css_property": "input:text", "css_element": "chip-all", "blocks": [ "woocommerce/product-filter-chips" ] },
 				"sgsChipAllCount": { "type": "boolean", "default": false, "role": "visual", "css_property": "input:count", "css_element": "chip-all", "blocks": [ "woocommerce/product-filter-chips" ] },
 				"sgsChipSelectedShadow": { "type": "string", "default": "", "role": "visual", "css_property": "box-shadow", "css_element": "chip-selected", "blocks": [ "woocommerce/product-filter-chips" ] },

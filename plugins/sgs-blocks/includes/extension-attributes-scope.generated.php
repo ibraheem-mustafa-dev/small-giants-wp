@@ -41,7 +41,7 @@ return array(
 	),
 	array(
 		'blocks'     => array( 'woocommerce/catalog-sorting', 'woocommerce/product-filter-chips', 'woocommerce/product-results-count' ),
-		'attributes' => array( 'sgsChipAllCount', 'sgsChipAllLabel', 'sgsChipBorderWidth', 'sgsChipCountBackground', 'sgsChipCountColour', 'sgsChipCountFontSize', 'sgsChipCountPill', 'sgsChipCountRadius', 'sgsChipCountSize', 'sgsChipFontSize', 'sgsChipFontWeight', 'sgsChipMinHeight', 'sgsChipPadding', 'sgsChipPaintButtons', 'sgsChipRadius', 'sgsChipSelectedOffsetX', 'sgsChipSelectedOffsetY', 'sgsChipSelectedShadow', 'sgsChipSelectedShadowColour', 'sgsChipSingle', 'sgsChipStartTerm', 'sgsCountFontSize', 'sgsCountFontWeight', 'sgsSortBackground', 'sgsSortBorderColour', 'sgsSortBorderRadius', 'sgsSortBorderWidth', 'sgsSortFocusBorderColour', 'sgsSortFontFamily', 'sgsSortFontWeight', 'sgsSortHeight', 'sgsSortHoverBackground', 'sgsSortHoverBorderColour', 'sgsSortPaddingInline', 'sgsSortShadow', 'sgsSortShadowColour' ),
+		'attributes' => array( 'sgsChipAllCount', 'sgsChipAllLabel', 'sgsChipBorderWidth', 'sgsChipCountBackground', 'sgsChipCountColour', 'sgsChipCountFontSize', 'sgsChipCountGap', 'sgsChipCountPill', 'sgsChipCountRadius', 'sgsChipCountSize', 'sgsChipFontSize', 'sgsChipFontWeight', 'sgsChipMinHeight', 'sgsChipPadding', 'sgsChipPaintButtons', 'sgsChipRadius', 'sgsChipSelectedOffsetX', 'sgsChipSelectedOffsetY', 'sgsChipSelectedShadow', 'sgsChipSelectedShadowColour', 'sgsChipSingle', 'sgsChipStartTerm', 'sgsCountFontSize', 'sgsCountFontWeight', 'sgsSortBackground', 'sgsSortBorderColour', 'sgsSortBorderRadius', 'sgsSortBorderWidth', 'sgsSortFocusBorderColour', 'sgsSortFontFamily', 'sgsSortFontWeight', 'sgsSortHeight', 'sgsSortHoverBackground', 'sgsSortHoverBorderColour', 'sgsSortPaddingInline', 'sgsSortShadow', 'sgsSortShadowColour' ),
 	),
 	array(
 		'blocks'     => array( 'woocommerce/product-collection' ),
@@ -57,7 +57,7 @@ return array(
 	),
 	array(
 		'blocks'     => array( 'woocommerce/product-filter-chips' ),
-		'attributes' => array( 'sgsChipGap', 'sgsShopOptionSize', 'sgsShopSwatchHoverScale' ),
+		'attributes' => array( 'sgsChipGap', 'sgsChipWrap', 'sgsShopOptionSize', 'sgsShopSwatchHoverScale' ),
 	),
 	array(
 		'blocks'     => array( 'woocommerce/product-filter-price-slider' ),

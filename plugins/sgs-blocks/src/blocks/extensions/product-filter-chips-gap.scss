@@ -1,6 +1,15 @@
 // Editor-canvas preview for the chip gap extension (product-filter-chips-gap.js).
 // The front-end rule is emitted per instance by includes/product-filter-chips-gap.php;
 // this mirrors it for the tier the editor is previewing.
+.sgs-chip-gap-preview.wp-block-woocommerce-product-filter-chips,
+.sgs-chip-gap-preview .wp-block-woocommerce-product-filter-chips,
 .sgs-chip-gap-preview .wc-block-product-filter-chips__items {
 	gap: var(--sgs-chip-gap);
+}
+
+.sgs-chip-wrap-preview--nowrap.wp-block-woocommerce-product-filter-chips,
+.sgs-chip-wrap-preview--nowrap .wp-block-woocommerce-product-filter-chips {
+	flex-wrap: nowrap;
+	overflow-x: auto;
+	min-width: 0;
 }

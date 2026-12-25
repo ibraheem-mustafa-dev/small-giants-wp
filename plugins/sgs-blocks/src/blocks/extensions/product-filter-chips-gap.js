@@ -13,7 +13,7 @@
 import { addFilter } from '@wordpress/hooks';
 import { createHigherOrderComponent } from '@wordpress/compose';
 import { InspectorControls } from '@wordpress/block-editor';
-import { PanelBody } from '@wordpress/components';
+import { PanelBody, SelectControl } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import ResponsiveOverride from '../../components/ResponsiveOverride';
 import SgsLengthControl from '../../components/SgsLengthControl';
@@ -46,6 +46,7 @@ if ( ! window.__sgsChipGapRegistered ) {
 				attributes: {
 					...settings.attributes,
 					sgsChipGap: { type: 'object', default: {} },
+					sgsChipWrap: { type: 'object', default: {} },
 				},
 			};
 		}
@@ -101,6 +102,46 @@ if ( ! window.__sgsChipGapRegistered ) {
 									/>
 								) }
 							</ResponsiveOverride>
+							<ResponsiveOverride
+								label={ __( 'Chip row', 'sgs-blocks' ) }
+								value={ attributes.sgsChipWrap }
+								onChange={ ( obj ) =>
+									setAttributes( { sgsChipWrap: obj } )
+								}
+							>
+								{ ( { ownValue, setOwnValue } ) => (
+									<SelectControl
+										label={ __( 'Chip row', 'sgs-blocks' ) }
+										hideLabelFromVision
+										value={ ownValue || '' }
+										options={ [
+											{
+												value: '',
+												label: __(
+													'Default',
+													'sgs-blocks'
+												),
+											},
+											{
+												value: 'wrap',
+												label: __(
+													'Wrap onto more lines',
+													'sgs-blocks'
+												),
+											},
+											{
+												value: 'nowrap',
+												label: __(
+													'One row that scrolls sideways',
+													'sgs-blocks'
+												),
+											},
+										] }
+										onChange={ setOwnValue }
+										__nextHasNoMarginBottom
+									/>
+								) }
+							</ResponsiveOverride>
 						</PanelBody>
 					</InspectorControls>
 				</>
@@ -128,20 +169,26 @@ if ( ! window.__sgsChipGapRegistered ) {
 					? resolveResponsiveTier( attributes.sgsChipGap || {}, tier )
 							.value
 					: '';
-			if ( ! gap ) {
+			const wrap =
+				TARGET_BLOCK_NAME === name && attributes
+					? resolveResponsiveTier( attributes.sgsChipWrap || {}, tier )
+							.value
+					: '';
+			if ( ! gap && ! wrap ) {
 				return <BlockListBlock { ...props } />;
 			}
 			const wrapperProps = {
 				...( props.wrapperProps || {} ),
 				className: [
 					props.wrapperProps?.className,
-					'sgs-chip-gap-preview',
+					gap && 'sgs-chip-gap-preview',
+					'nowrap' === wrap && 'sgs-chip-wrap-preview--nowrap',
 				]
 					.filter( Boolean )
 					.join( ' ' ),
 				style: {
 					...( props.wrapperProps?.style || {} ),
-					'--sgs-chip-gap': gap,
+					...( gap ? { '--sgs-chip-gap': gap } : {} ),
 				},
 			};
 			return (

@@ -79,6 +79,10 @@
 	background-color: var(--sgs-fl-count-fill);
 }
 
+.sgs-filter-look-preview--count-gap .wc-block-product-filter-chips__label {
+	column-gap: var(--sgs-fl-count-gap);
+}
+
 .sgs-filter-look-preview--count-text .wc-block-product-filter-chips__count {
 	color: var(--sgs-fl-count-text);
 }

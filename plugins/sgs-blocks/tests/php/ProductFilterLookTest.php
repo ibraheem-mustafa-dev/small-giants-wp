@@ -141,7 +141,13 @@ namespace {
 			$this->assertStringContainsString( '.wc-block-product-filter-chips__count{display:inline-flex;align-items:center;justify-content:center;padding-inline:0.5em;min-width:1.5em;border-radius:999px;background-color:#F9CF6E;color:#3A2A22;}', $css );
 		}
 
-		public function test_sort_select_look(): void {
+		public function test_count_gap_spaces_the_name_from_the_count(): void {
+		$css = \SGS\Blocks\sgs_filter_look_chips_css( array( 'sgsChipCountGap' => '8px' ), 'sgs-look-1a2b3c4d' );
+		$this->assertSame( '.sgs-filter-look.sgs-look-1a2b3c4d .wc-block-product-filter-chips__label{column-gap:8px;}', $css );
+		$this->assertSame( '', \SGS\Blocks\sgs_filter_look_chips_css( array( 'sgsChipCountGap' => '8px}body{color:red' ), 'sgs-look-1a2b3c4d' ) );
+	}
+
+	public function test_sort_select_look(): void {
 			$css = \SGS\Blocks\sgs_filter_look_sort_css(
 				array(
 					'sgsSortBackground'   => '#FFFAF0',

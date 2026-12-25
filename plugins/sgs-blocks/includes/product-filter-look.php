@@ -23,7 +23,8 @@
  * Count pill (`sgsChipCountPill`): WooCommerce prints the count as `(<span data-wp-text="context.item.count">3</span>)`
  * inside `.wc-block-product-filter-chips__count`. With the pill on, the two bracket text nodes are dropped so the pill holds
  * the bare number (the `data-wp-text` span, which the Interactivity store updates, is untouched); the pill is centred and
- * `sgsChipCountSize` / `sgsChipCountFontSize` size it.
+ * `sgsChipCountSize` / `sgsChipCountFontSize` size it. `sgsChipCountGap` is the space between a chip's name and its count,
+ * pill or not.
  *
  * Chosen chip shadow and shift (`sgsChipSelected*`) and the All chip's count (`sgsChipAllCount`): product-filter-chip-chosen.php.
  *
@@ -215,6 +216,7 @@ function sgs_filter_look_chips_css( array $attrs, string $scope ): string {
 	}
 	$chosen = array_merge( $chosen, $chosen_look );
 
+	$count_gap = sgs_css_single_length_value( (string) ( $attrs['sgsChipCountGap'] ?? '' ) );
 	$count     = array();
 	$count_sel = $root . ' .wc-block-product-filter-chips__count';
 	if ( true === ( $attrs['sgsChipCountPill'] ?? false ) ) {
@@ -275,6 +277,7 @@ function sgs_filter_look_chips_css( array $attrs, string $scope ): string {
 		. implode( '', $chip_border['rules'] )
 		. sgs_filter_look_rule( $item . '[aria-checked="true"]', $chosen )
 		. sgs_filter_look_rule( $count_sel, $count )
+		. sgs_filter_look_rule( $root . ' .wc-block-product-filter-chips__label', '' !== $count_gap ? array( 'column-gap:' . $count_gap ) : array() )
 		. $count_tiers
 		. sgs_filter_look_rule( $root . ' .sgs-filter-look__all', $all )
 		. sgs_filter_look_rule( $root . ' .sgs-filter-look__all[aria-current="true"]', $all_current );
