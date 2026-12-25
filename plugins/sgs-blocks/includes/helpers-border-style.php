@@ -637,8 +637,9 @@ if ( ! function_exists( 'sgs_border_element_decls' ) ) {
 	 *                           element that paints the colour itself from
 	 *                           `facts.paint`; default false); `hover_colour` (true
 	 *                           adds the `hover_colour` entry to the result, default
-	 *                           false).
-	 * @return array{base: string[], tablet: string[], mobile: string[], hover: string[], rules: string[], facts?: array{width_top: string, style: string, paint: string, edge: string}, hover_colour?: string}
+	 *                           false); `width_tiers` (true adds the `width_tiers`
+	 *                           entry to the result, default false).
+	 * @return array{base: string[], tablet: string[], mobile: string[], hover: string[], rules: string[], facts?: array{width_top: string, style: string, paint: string, edge: string}, hover_colour?: string, width_tiers?: array<string,?array>}
 	 *         Declarations without trailing semicolons; tablet and mobile are for
 	 *         the caller's max-width 1023px and 767px queries; hover is for the
 	 *         caller's guarded hover rule; rules are complete CSS rules. `facts`
@@ -647,7 +648,9 @@ if ( ! function_exists( 'sgs_border_element_decls' ) ) {
 	 *         declaration for the colour map's `base` and `gradient` ('' when
 	 *         none or the style is none). `hover_colour` (only with the
 	 *         `hover_colour` option) is the flat desktop hover border colour as the
-	 *         `hover` declaration paints it (the first side's, for a colour per side), or '' when the hover paints none.
+	 *         `hover` declaration paints it (the first side's, for a colour per side), or '' when the hover paints none. `width_tiers`
+	 *         (only with the `width_tiers` option) is each device's border width box by side, a side the device leaves out taken
+	 *         from the nearest wider one, null where no width is set; for a caller that sizes something else from the border.
 	 */
 	function sgs_border_element_decls( array $attributes, string $prefix, string $selector, array $options = array() ): array {
 		$out = array(
@@ -885,6 +888,9 @@ if ( ! function_exists( 'sgs_border_element_decls' ) ) {
 		}
 		if ( ! empty( $options['hover_colour'] ) ) {
 			$out['hover_colour'] = $hover_colour;
+		}
+		if ( ! empty( $options['width_tiers'] ) ) {
+			$out['width_tiers'] = $width_merged;
 		}
 
 		return $out;

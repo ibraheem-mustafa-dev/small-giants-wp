@@ -2,6 +2,21 @@
 	"_doc": "Reasoned exceptions read by survey.py. composite_border: a {prefix}Border object or edge border attribute that is not yet split into the group shape; each entry is {block, attr, reason}, the reason says why it stays and names every reader to move together. render_path: groups painted by hand or another helper on purpose ({block, prefix}).",
 	"composite_border": [
 		{
+			"block": "(extensions)",
+			"attr": "sgsCouponInputBorder",
+			"reason": "New and off by default. The commerce look table holds every border column as one per-device object, so this row follows its sibling rows; splitting it means splitting that column for all rows, including sgsSummaryFillBorder, which the live shop saves. The extension attribute is generated from includes/woocommerce/commerce-look/selectors.json (row coupon_field) into src/blocks/extensions/commerce-look/attributes-table.generated.js (scripts/generate-commerce-look-table.js) and painted by includes/woocommerce/commerce-look/table.php through sgs_tiered_border_specs. A per-device {width,style,colour} object edited by TierBorderControl."
+		},
+		{
+			"block": "(extensions)",
+			"attr": "sgsCreateAccountBoxBorder",
+			"reason": "New and off by default. The commerce look table holds every border column as one per-device object, so this row follows its sibling rows; splitting it means splitting that column for all rows, including sgsSummaryFillBorder, which the live shop saves. The extension attribute is generated from includes/woocommerce/commerce-look/selectors.json (row create_account_box) into src/blocks/extensions/commerce-look/attributes-table.generated.js (scripts/generate-commerce-look-table.js) and painted by includes/woocommerce/commerce-look/table.php through sgs_tiered_border_specs. A per-device {width,style,colour} object edited by TierBorderControl."
+		},
+		{
+			"block": "(extensions)",
+			"attr": "sgsLoginLinkBorderBottom",
+			"reason": "New and off by default. The commerce look table holds every border column as one per-device object, so this row follows its sibling rows; splitting it means splitting that column for all rows, including sgsSummaryFillBorder, which the live shop saves. The extension attribute is generated from includes/woocommerce/commerce-look/selectors.json (row login_link) into src/blocks/extensions/commerce-look/attributes-table.generated.js (scripts/generate-commerce-look-table.js) and painted by includes/woocommerce/commerce-look/table.php through sgs_tiered_border_specs. A per-device {width,style,colour} object edited by TierBorderControl."
+		},
+		{
 			"block": "choice-flow-question",
 			"attr": "optionBadgeBorder",
 			"reason": "No mirror saves it. Mirror scan 4 December 2026 (local-eye-care, local-sandybrown, local-indus, local-mamas, local-sgs, local-mic: posts, postmeta, options; E:/sgs-tmp/border-sdd/composite-scan3.sql). Readers to move together when it is split into the group shape (width box, style, colour, Hover): src/blocks/choice-flow-question/helpers-option-card-style.php (sgs_tiered_border_specs), OptionCardPanels.js (TierBorderControl and tierBorderPreview), tests/php/ChoiceFlowQuestionBadgeBoxTest.php. A per-device {width,style,colour} object painted by sgs_tiered_border_specs and edited by TierBorderControl."

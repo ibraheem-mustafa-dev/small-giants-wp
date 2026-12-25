@@ -312,7 +312,10 @@ export function mapBarColourRows( attributes, setAttributes ) {
 		textRow( {
 			key: 'mapBarBorderColour',
 			label: __( 'Address bar top line', 'sgs-blocks' ),
-			attrs: { base: 'mapBarBorderColour' },
+			attrs: {
+				base: 'mapBarBorderColour',
+				hover: 'mapBarBorderColourHover',
+			},
 			attributes,
 			setAttributes,
 		} ),

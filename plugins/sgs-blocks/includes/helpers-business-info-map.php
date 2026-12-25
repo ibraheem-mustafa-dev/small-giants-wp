@@ -63,15 +63,34 @@ if ( ! function_exists( 'sgs_business_info_map_bar_css' ) ) {
 		}
 		$decls  = array();
 		$fill   = sgs_colour_value( isset( $attributes['mapBarBackground'] ) ? (string) $attributes['mapBarBackground'] : '' );
-		$border = sgs_colour_value( isset( $attributes['mapBarBorderColour'] ) ? (string) $attributes['mapBarBorderColour'] : '' );
 		if ( '' !== $fill ) {
 			$decls[] = 'background-color:' . $fill;
 		}
-		if ( '' !== $border ) {
-			$decls[] = 'border-top-color:' . $border;
-		}
+		// The stylesheet draws the top edge only, so a border colour shows on that line alone.
+		$border = sgs_border_element_decls(
+			$attributes,
+			'mapBar',
+			$bar,
+			array(
+				'colour' => array(
+					'base'  => 'mapBarBorderColour',
+					'hover' => 'mapBarBorderColourHover',
+				),
+				'radius' => false,
+			)
+		);
+		$decls  = array_merge( $decls, $border['base'] );
 		if ( $decls ) {
 			$css .= $bar . '{' . implode( ';', $decls ) . ';}';
+		}
+		if ( $border['hover'] ) {
+			$css .= sgs_hover_state_rules( $bar, implode( ';', $border['hover'] ), ':focus-within' );
+		}
+		$css .= implode( '', $border['rules'] );
+		foreach ( array( 'tablet', 'mobile' ) as $tier ) {
+			if ( $border[ $tier ] ) {
+				$css .= sgs_emit_tier_decls( $bar, array( $tier => $border[ $tier ] ) );
+			}
 		}
 		$tiers = sgs_responsive_normalise_object( $attributes['mapBarPadding'] ?? null, true );
 		$media = array(

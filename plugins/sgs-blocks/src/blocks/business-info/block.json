@@ -330,9 +330,14 @@
 			"description": "Only read by displayType 'map' with mapAddressBar on. Background colour of the address bar. Empty leaves it see-through."
 		},
 		"mapBarBorderColour": {
-			"type": "string",
+			"type": ["string","object"],
 			"default": "",
 			"description": "Only read by displayType 'map' with mapAddressBar on. Colour of the line above the address bar. Empty is a tint of the text colour."
+		},
+		"mapBarBorderColourHover": {
+			"type": ["string","object"],
+			"default": "",
+			"description": "Only read by displayType 'map' with mapAddressBar on. Colour of the line above the address bar while the pointer is over the bar. Empty keeps the resting colour."
 		},
 		"mapBarPadding": {
 			"type": "object",
@@ -1172,6 +1177,13 @@
 						"css:background-color": "mapBarBackground",
 						"css:border-color": "mapBarBorderColour",
 						"css:padding": "mapBarPadding"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "mapBarBorderColourHover"
+							}
+						}
 					},
 					"absentIn": [
 						"phone",
