@@ -41,7 +41,7 @@ export const motionModifier = ( r ) => [ 'transition', 'keyframes' ].includes( r
 // `onPage(session, { width, visit }, into)` runs on each visit after the rest settle, before any forcing, writing what
 // it reads into the Map `into`: `reads` itself when the widths run one at a time, else one Map per width, each appended
 // to `reads` in width order (an `onPage` given without `reads` runs the widths one at a time). `force` switches a
-// forcing off ({ pseudo, state, events, props, deadCode, deadField, dataGate, reducedMotion, drag, coords, chain }: false); it
+// forcing off ({ pseudo, state, events, props, deadCode, deadField, dataGate, reducedMotion, drag, coords, chain, carry }: false); it
 // exists only for the tests' negative
 // controls. `only` (a Set of census row IDs) limits the candidates, for a second pass over more visits. `flags`
 // (lib/intake-flags.mjs::proposeFlags rows, optional) lets a construct be prototype-only (FR-48-33). `log` gets one line
@@ -82,11 +82,12 @@ export async function unreachedDefects( { folder, entry, harPath, census, visits
 	// One width: every page group in order on `on` (the plan the width's forceVisit calls read and mark), with onPage
 	// writing into `into`. Returns the width's gap rows, blocked requests and whether a visit failed.
 	const groups = groupVisits( visits, entry );
+	const openAt = ( { width, group } ) => ( v ) => openForcedPage( { folder, entry, harPath, file: group.file, hash: v.hash, width, harness, timeout, forcePseudoState: false !== force.pseudo, drag: false !== force.drag, coords: false !== force.coords, stateRoutes: group.visits.some( ( x ) => parseStateHash( x.hash ) ) } );
 	// One unit of work: a run of a page group's visits (all of them, or a slice) at one width, on the plan `on`, with onPage
 	// writing into `into`. Returns the unit's gap rows, blocked requests and whether a visit failed.
 	const runUnit = ( { width, group, slice, last }, on, into ) => {
 		let call = 0;
-		const open = ( v ) => openForcedPage( { folder, entry, harPath, file: group.file, hash: v.hash, width, harness, timeout, forcePseudoState: false !== force.pseudo, drag: false !== force.drag, coords: false !== force.coords, stateRoutes: group.visits.some( ( x ) => parseStateHash( x.hash ) ) } );
+		const open = openAt( { width, group } );
 		const visit = async ( s, v, i, fresh ) => {
 			if ( ! fresh ) {
 				await moveToHash( s.page, v.hash );
@@ -98,6 +99,24 @@ export async function unreachedDefects( { folder, entry, harPath, census, visits
 			await forceVisit( s, { plan: on, source, texts, files, selectors, triggers, width, force, last: last && i === slice.length - 1, call: call++ } );
 		};
 		return forcedVisits( { file: group.file, slice, width, open, visit, log } );
+	};
+	// What a unit's visits read at rest: Map(row ID -> the row's enclosing sc-if conditions), from the first visit whose page
+	// knows the row's template. Nothing is forced; a visit that fails is left to runUnit's own report.
+	const readUnit = async ( { width, group, slice } ) => {
+		const known = new Map();
+		const wanted = [ ...plan ].filter( ( [ , p ] ) => readsConditions( p ) );
+		const visit = async ( s, v, i, fresh ) => {
+			if ( ! fresh ) {
+				await moveToHash( s.page, v.hash );
+				await s.settle();
+			}
+			for ( const [ id, p ] of wanted ) {
+				const around = known.has( id ) ? null : await s.enclosingIfs( p.row );
+				around && known.set( id, around );
+			}
+		};
+		await forcedVisits( { file: group.file, slice, width, open: openAt( { width, group } ), visit } );
+		return known;
 	};
 	const fold = ( u, width ) => {
 		out.gaps.push( ...u.gaps );
@@ -122,9 +141,11 @@ export async function unreachedDefects( { folder, entry, harPath, census, visits
 	// slices. Each unit runs on its own copy of the plan (its own reach marks, patches, gaps and readiness; the row, target,
 	// props gating, dead and prototype verdicts shared) and the copies are merged in the order a one-at-a-time run visits
 	// them. A one-at-a-time run carries one thing across visits: a row's sc-if patches, props and gaps are read once, at the
-	// first visit whose page knows its template (p.ready), and later visits reuse them. That reading comes from the
-	// component's template, the same at every width and route, so the copies are merged as that run would hold them only
-	// when every copy that read them read the same; otherwise everything is run again one at a time.
+	// first visit whose page knows its template (p.ready), and later visits reuse them, also on a route that never loads that
+	// component. So each unit's conditions are read first (readUnit) and a copy starts with what the units before it read.
+	// The reading comes from the component's template, the same at every width and route; the copies are merged as a
+	// one-at-a-time run would hold them only when every copy that read them read the same and no later copy lacks them;
+	// otherwise everything is run again one at a time.
 	const slices = Math.max( 1, Number.parseInt( process.env.INTAKE_PARALLEL_VISITS || '1', 10 ) || 1 );
 	const sideWidths = '0' !== process.env.INTAKE_PARALLEL_WIDTHS;
 	const sliceOf = ( g ) => {
@@ -137,6 +158,19 @@ export async function unreachedDefects( { folder, entry, harPath, census, visits
 		await sequential();
 	} else {
 		const copies = unitList.map( () => new Map( [ ...plan ].map( ( [ id, p ] ) => [ id, { ...p, patches: [], gaps: [], props: new Set( p.props ), at: new Map(), ready: false } ] ) ) );
+		if ( false !== force.carry ) {
+			const known = await mapPool( unitList, poolSize(), readUnit );
+			copies.forEach( ( copy, i ) => {
+				for ( const [ id, q ] of copy ) {
+					const f = known.findIndex( ( k ) => k.has( id ) );
+					if ( f >= 0 && f < i ) {
+						takeConditions( q, known[ f ].get( id ), source );
+						q.gaps = [];
+						q.carried = true;
+					}
+				}
+			} );
+		}
 		const intos = unitList.map( () => new Map() );
 		const units = new Array( unitList.length );
 		// Without side-by-side widths the units of one width run together and the next width follows.
@@ -146,13 +180,14 @@ export async function unreachedDefects( { folder, entry, harPath, census, visits
 			batch.forEach( ( i, k ) => ( units[ i ] = done[ k ] ) );
 		}
 		const readGaps = ( q ) => q.gaps.slice( q.readyAt.gaps[ 0 ], q.readyAt.gaps[ 1 ] );
-		const sig = ( q ) => JSON.stringify( [ q.patches, [ ...q.props ], readGaps( q ) ] );
-		const firstReady = ( id ) => copies.findIndex( ( c ) => c.get( id ).ready );
+		const sig = ( q, gaps = true ) => JSON.stringify( [ q.patches, [ ...q.props ], gaps ? readGaps( q ) : [] ] );
+		const firstReady = ( id ) => copies.findIndex( ( c ) => c.get( id ).ready && ! c.get( id ).carried );
+		const agrees = ( q, first ) => ( q.carried ? sig( q, false ) === sig( first, false ) : sig( q ) === sig( first ) );
 		const same = [ ...plan.keys() ].every( ( id ) => {
 			const f = firstReady( id );
 			// The copies that read the state agree, and every later copy read it too whenever there is a patch to force with: a
 			// one-at-a-time run forces a row's patches on every visit after the one that read them.
-			return f < 0 || ( copies.every( ( c ) => ! c.get( id ).ready || sig( c.get( id ) ) === sig( copies[ f ].get( id ) ) )
+			return f < 0 ? copies.every( ( c ) => ! c.get( id ).ready ) : ( copies.every( ( c, i ) => ! c.get( id ).ready || ( agrees( c.get( id ), copies[ f ].get( id ) ) && ! ( i < f && c.get( id ).carried ) ) )
 				&& ( 0 === copies[ f ].get( id ).patches.length || copies.slice( f + 1 ).every( ( c ) => c.get( id ).ready ) ) );
 		} );
 		if ( same ) {
@@ -163,7 +198,7 @@ export async function unreachedDefects( { folder, entry, harPath, census, visits
 					if ( q.at.get( unitList[ i ].width ) ) {
 						p.at.set( unitList[ i ].width, true );
 					}
-					const skip = f >= 0 && i > f && q.ready ? q.readyAt.gaps : [ 0, 0 ];
+					const skip = f >= 0 && i > f && q.ready && ! q.carried ? q.readyAt.gaps : [ 0, 0 ];
 					p.gaps.push( ...q.gaps.filter( ( g, k ) => k < skip[ 0 ] || k >= skip[ 1 ] ) );
 				} );
 				if ( f >= 0 ) {
@@ -196,6 +231,21 @@ export async function unreachedDefects( { folder, entry, harPath, census, visits
 		decideRow( p, widths, out, failed, false === force.props ? null : mountedWith );
 	}
 	return out;
+}
+
+// A code row's construct sits in no template, so it has no sc-if conditions around it to read.
+const readsConditions = ( p ) => ! ( p.target && isCode( p.row ) );
+
+// A row's enclosing sc-if conditions (openForcedPage's enclosingIfs) as the state patches that satisfy them, the props they
+// read and the conditions no patch can satisfy; the row is `ready`.
+function takeConditions( p, around, source ) {
+	p.ready = true;
+	for ( const f of around.ifs ) {
+		const k = conditionKeys( source.get( p.row.component ) || {}, f.value, { loopVars: around.loopVars } );
+		k.props.forEach( ( x ) => p.props.add( x ) );
+		p.gaps.push( ...k.gaps.map( ( g ) => `sc-if ${ p.row.component }:${ f.n }: ${ g }` ) );
+		p.patches.push( ...patchesOf( k.keys ).map( ( patch ) => ( { comp: p.row.component, patch } ) ) );
+	}
 }
 
 // Reach checks after each forcing step on one visit; marks p.at(width) true once reached. Order: rest; each state
@@ -269,21 +319,15 @@ async function forceVisit( s, { plan, source, texts, files, selectors, triggers,
 		}
 	};
 	for ( const p of plan.values() ) {
-		if ( p.ready || ( p.target && isCode( p.row ) ) ) {
+		if ( p.ready || ! readsConditions( p ) ) {
 			continue;
 		}
 		const around = await s.enclosingIfs( p.row );
 		if ( null === around ) {
 			continue;
 		}
-		p.ready = true;
 		const g0 = p.gaps.length;
-		for ( const f of around.ifs ) {
-			const k = conditionKeys( source.get( p.row.component ) || {}, f.value, { loopVars: around.loopVars } );
-			k.props.forEach( ( x ) => p.props.add( x ) );
-			p.gaps.push( ...k.gaps.map( ( g ) => `sc-if ${ p.row.component }:${ f.n }: ${ g }` ) );
-			p.patches.push( ...patchesOf( k.keys ).map( ( patch ) => ( { comp: p.row.component, patch } ) ) );
-		}
+		takeConditions( p, around, source );
 		// Where the reading happened: the width's forceVisit call and the gaps it added (unreachedDefects' width merge).
 		p.readyAt = { call, gaps: [ g0, p.gaps.length ] };
 	}

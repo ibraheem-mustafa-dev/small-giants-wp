@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/intake-defects.mjs",
+		"find": "if ( f >= 0 && f < i ) {",
+		"replace": "if ( false ) {",
+		"why": "a copy starts without the conditions the units before it read, so the copies disagree and everything runs twice"
+	},
+	{
+		"file": "lib/intake-defects.mjs",
+		"find": "if ( f >= 0 && f < i ) {",
+		"replace": "if ( f >= 0 ) {",
+		"why": "a copy before the first reading also starts with it, which a one-at-a-time run would not"
+	},
+	{
+		"file": "lib/intake-defects.mjs",
+		"find": "\t\t\t\t\t\tq.carried = true;\n",
+		"replace": "",
+		"why": "a carried reading counts as the copy's own, so the merge looks for where the copy read it"
+	}
+]

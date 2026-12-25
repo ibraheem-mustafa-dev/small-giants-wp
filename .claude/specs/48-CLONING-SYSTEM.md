@@ -1524,7 +1524,7 @@ Two read modes:
 - Quiet steps are skipped (`lib/intake-harness.mjs::quietSkip`, `lib/intake-harness-page.mjs::harnessInit` `H.quietMs`): with no frame or idle callback, no running animation and no timer due, the clock jumps whole 16ms steps to the next timer. An infinite animation keeps every step. `INTAKE_SKIP_QUIET=0` turns it off.
 - Independent runs share one browser-unit pool (`lib/intake-pool.mjs`, `INTAKE_POOL` slots, default 4): palette route reads, census width-and-page units, skeleton page runs and independent intake stages (`lib/intake-run-stages.mjs::STAGE_NEEDS`). Each unit has its own sandbox, context and clock; results fold in the one-at-a-time order, never completion order.
 - Test 2's widths run side by side by default (`INTAKE_PARALLEL_WIDTHS=0` serialises; `lib/intake-defects.mjs::unreachedDefects`); its forced pages also skip quiet steps in each `nudge` and do not wait for the display tick.
-- `INTAKE_PARALLEL_VISITS=<n>` slices a page group's visits and stays off by default: it measured slower. A pass whose copies disagree reruns one at a time and logs it (`lib/intake-run-defects.mjs`). Any `INTAKE_*` variable the code reads must be in `lib/intake-process.mjs::ENV_ALLOW`, or it never reaches the worker.
+- `INTAKE_PARALLEL_VISITS=<n>` slices a page group's visits (off by default; the full readings before a clone run with `INTAKE_POOL=8 INTAKE_PARALLEL_VISITS=3`). Every slice's conditions are read first and a slice starts with those of the slices before it (`lib/intake-defects.mjs::takeConditions`), so a component loaded only on an earlier route is ready in it too. A pass whose copies still disagree reruns one at a time and logs it (`lib/intake-run-defects.mjs`). Any `INTAKE_*` variable the code reads must be in `lib/intake-process.mjs::ENV_ALLOW`, or it never reaches the worker.
 - Reference run: `INTAKE_POOL=1 INTAKE_SKIP_QUIET=0 INTAKE_PARALLEL_WIDTHS=0`; compare with `tools/compare-intake.mjs` (ignores only `takenOn` and a carried mark's `carriedFrom`).
 - The replay fetch retries a socket `ENOBUFS` (`lib/intake-sandbox.mjs::fetchOrigin`); more than 4 browsers at once hit Windows ENOBUFS on a busy machine.
 - Every intake log line starts `[+<seconds>s]`.
@@ -1533,7 +1533,7 @@ Two read modes:
 
 *Done when:* the byte-identical double run holds on every Indus surface in both modes; removing any one item above makes a fixture (clock, random number, stored key, timer, interval, frame loop, observer reveal, late font) differ between runs or never settle; sample mode reads a 600ms fade at 0, 300 and 600ms with the expected opacities.
 
-Status: built (`lib/intake-harness.mjs`, `lib/intake-harness-page.mjs`, `lib/intake-reading.mjs`; `tests/intake-harness.test.mjs`, `tests/intake-harness-quiet.test.mjs`, `tests/intake-sandbox.test.mjs` for the `ENV_ALLOW` rule). The byte-identical double run is verified on Indus home, `#/about` and the hero entrance. A higher `INTAKE_POOL` or `INTAKE_PARALLEL_VISITS` is not yet measured again on an idle machine.
+Status: built (`lib/intake-harness.mjs`, `lib/intake-harness-page.mjs`, `lib/intake-reading.mjs`; `tests/intake-harness.test.mjs`, `tests/intake-harness-quiet.test.mjs`, `tests/intake-sandbox.test.mjs` for the `ENV_ALLOW` rule). The byte-identical double run is verified on Indus home, `#/about` and the hero entrance. With `INTAKE_POOL=8 INTAKE_PARALLEL_VISITS=3` the draft-defect findings of all three drafts equal the one-at-a-time ones.
 
 ### FR-48-29 — Prop variants
 A component mounted through `dc-import` with `data-props` can render several variants. The design is the render with default props, as the parent mounts it. Other variants are states only when a parent mounts them with other props (`props.<name>` in the surface's `state_keys`); an enum prop no parent passes is listed `unused`, an unmounted option in `unusedOptions`, listed, not built.
@@ -3479,7 +3479,6 @@ A whole-site rebuild's time is mostly waiting, not computing. Built:
 
 Not built (parked; trigger: the next whole-site rebuild that must finish faster; measure each step first on a scratch copy and compare its record with the serial run's):
 
-- Draft defects pass B runs its visits one after another: measure `INTAKE_PARALLEL_VISITS` above 1.
 - The intake skeleton refresh: time each surface, and parallelise if the surfaces are independent.
 - Apply's writes and re-reads, and a site run's own builds, take the whole site's turn (`lib/build-turn.mjs`); only Solve's builds run side by side. Measure what of Apply's write phase can overlap without a re-read seeing another surface's unfinished write.
 - Fill and propose may run below their worker ceilings when runs share the machine (`lib/worker-pool.mjs`): rerun one client alone and compare.
