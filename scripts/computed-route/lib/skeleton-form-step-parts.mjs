@@ -29,7 +29,7 @@ export function navRole( words, handlers = [], rules = null ) {
 //   indicator  the lowest node whose texts hold every step's label in schema order (a list of the steps);
 //   count      a node whose text is a step count ("Step 1 of 5") whose total is the number of steps;
 //   next/back  a button (rules.formSteps.navBlock) whose words or click handler name moving to the next or previous step;
-//   saved      a plain text (rules.formSteps.textBlock, no holes, or one state-ternary hole) or the container holding that text and the
+//   saved      a plain text (rules.formSteps.textBlock or labelBlock, no holes, or one state-ternary hole) or the container holding that text and the
 //              notice's dot (rules.formSteps.noticeBlock) in the same row as the step count: the saved-progress notice;
 //   submit     a button (rules.formSteps.navBlock) whose draft element submits the form (`draftOf( node ).submit`: type="submit", or no
 //              type and no click handler): the form's own Submit button, in a single-step or a multi-step form (no steps: only this
@@ -76,10 +76,12 @@ export function stepChrome( { steps, rules = null, draftOf = () => null, parentO
 	// A plain text (a text block with words, outside a loop, with no hole or whose one hole is a ternary of two strings on a draft
 	// state key: `draftOf( n ).stateText`, `saved ? 'Progress saved' : 'Saves as you go'`) is the saved-progress notice beside the
 	// step count, or the note beside the buttons: by the row it sits in. A hole bound to page or product data is never one.
-	const plainText = ( n ) => R.textBlock === n.name && ! ( n.innerBlocks || [] ).length && '' !== wordsOf( n ) && ( ! ( draftOf( n )?.holes || [] ).length || !! draftOf( n )?.stateText ) && ! draftOf( n )?.inLoop;
+	// The classifier gives such a line the text block, or the label block when a dot leads it.
+	const textLike = ( n ) => R.textBlock === n.name || ( !! R.labelBlock && R.labelBlock === n.name );
+	const plainText = ( n ) => textLike( n ) && ! ( n.innerBlocks || [] ).length && '' !== wordsOf( n ) && ( ! ( draftOf( n )?.holes || [] ).length || !! draftOf( n )?.stateText ) && ! draftOf( n )?.inLoop;
 	// The saved notice as the draft draws it with its dot: a container (the element holding the dot span and the state-text hole)
 	// whose only blocks are plain texts, its own element's text being the state text. The whole container is the form's notice part.
-	const noticeBox = ( n ) => R.noticeBlock === n.name && !! draftOf( n )?.stateText && ! draftOf( n )?.inLoop && ( n.innerBlocks || [] ).length > 0 && n.innerBlocks.every( ( k ) => R.textBlock === k.name && ! ( k.innerBlocks || [] ).length );
+	const noticeBox = ( n ) => R.noticeBlock === n.name && !! draftOf( n )?.stateText && ! draftOf( n )?.inLoop && ( n.innerBlocks || [] ).length > 0 && n.innerBlocks.every( ( k ) => textLike( k ) && ! ( k.innerBlocks || [] ).length );
 	const role = ( n ) => {
 		const r = own( n );
 		if ( null !== r || ! R.reasons?.saved || ! ( plainText( n ) || noticeBox( n ) ) ) {
