@@ -45,10 +45,10 @@ function sgs_commerce_look_payment_coupon_css( array $attrs, string $block, stri
 		$css .= sgs_emit_responsive_css( $step, array( array( 'value' => $attrs['sgsDeliveryGap'] ?? null, 'css' => 'margin-bottom', 'unit_default' => 'px' ) ) );
 	}
 	// A box that opens with the page can drop the button that opens and closes it; while it is closed the button stays.
-	$toggle = true === ( $attrs['sgsCouponOpen'] ?? false ) && true === ( $attrs['sgsCouponHideToggle'] ?? false )
+	$toggle  = true === ( $attrs['sgsCouponOpen'] ?? false ) && true === ( $attrs['sgsCouponHideToggle'] ?? false )
 		? sgs_commerce_look_selector( 'coupon_panel', $block, $root, ' .wc-block-components-totals-coupon .wc-block-components-panel__button[aria-expanded="true"]' )
 		: '';
-	$css   .= '' === $toggle ? '' : $toggle . '{display:none;}';
+	$css    .= '' === $toggle ? '' : $toggle . '{display:none;}';
 	$panel   = sgs_commerce_look_selector( 'coupon_panel', $block, $root );
 	$section = sgs_commerce_look_selector( 'coupon_section', $block, $root );
 	if ( '' !== $panel && '' !== $section && ! empty( $attrs['sgsCouponPadding'] ) ) {

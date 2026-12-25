@@ -43,7 +43,13 @@ final class CommerceLookFieldExtrasTest extends TestCase {
 			$css   = $this->css(
 				array(
 					'sgsCouponInputBackground' => '#FFFAF0',
-					'sgsCouponInputBorder'     => array( 'desktop' => array( 'width' => 2, 'style' => 'solid', 'colour' => '#3A2A22' ) ),
+					'sgsCouponInputBorder'     => array(
+						'desktop' => array(
+							'width'  => 2,
+							'style'  => 'solid',
+							'colour' => '#3A2A22',
+						),
+					),
 					'sgsCouponInputFontSize'   => 15,
 					'sgsCouponApplyShadow'     => 'none',
 				),
@@ -68,7 +74,15 @@ final class CommerceLookFieldExtrasTest extends TestCase {
 
 	public function test_an_open_code_box_can_drop_its_toggle_only_while_open(): void {
 		$rule = '.wp-block-woocommerce-checkout-order-summary-coupon-form-block .wc-block-components-totals-coupon .wc-block-components-panel__button[aria-expanded="true"]{display:none;}';
-		$this->assertStringContainsString( '.sgs-x ' . $rule, $this->css( array( 'sgsCouponOpen' => true, 'sgsCouponHideToggle' => true ) ) );
+		$this->assertStringContainsString(
+			'.sgs-x ' . $rule,
+			$this->css(
+				array(
+					'sgsCouponOpen'       => true,
+					'sgsCouponHideToggle' => true,
+				)
+			)
+		);
 		foreach ( array( array( 'sgsCouponOpen' => true ), array( 'sgsCouponHideToggle' => true ), array() ) as $attrs ) {
 			$this->assertStringNotContainsString( 'panel__button', $this->css( $attrs ) );
 		}
@@ -80,7 +94,13 @@ final class CommerceLookFieldExtrasTest extends TestCase {
 				'sgsLoginLinkColour'         => '#141414',
 				'sgsLoginLinkFontWeight'     => '700',
 				'sgsLoginLinkTextDecoration' => 'underline',
-				'sgsLoginLinkBorderBottom'   => array( 'desktop' => array( 'width' => '1px', 'style' => 'solid', 'colour' => '#141414' ) ),
+				'sgsLoginLinkBorderBottom'   => array(
+					'desktop' => array(
+						'width'  => '1px',
+						'style'  => 'solid',
+						'colour' => '#141414',
+					),
+				),
 				'sgsLoginPrefixColour'       => '#6B655E',
 			)
 		);
@@ -95,8 +115,20 @@ final class CommerceLookFieldExtrasTest extends TestCase {
 	}
 
 	public function test_a_zero_field_padding_leaves_the_floating_label_its_room(): void {
-		$zero  = array( 'desktop' => array( 'top' => '0px', 'right' => '14px', 'bottom' => '0px', 'left' => '14px' ) );
-		$css   = $this->css( array( 'sgsFieldPadding' => $zero, 'sgsFieldInputPadding' => $zero ) );
+		$zero  = array(
+			'desktop' => array(
+				'top'    => '0px',
+				'right'  => '14px',
+				'bottom' => '0px',
+				'left'   => '14px',
+			),
+		);
+		$css   = $this->css(
+			array(
+				'sgsFieldPadding'      => $zero,
+				'sgsFieldInputPadding' => $zero,
+			)
+		);
 		$input = '.wc-block-components-text-input input[type]';
 		$rest  = '.wc-block-components-text-input:where(:not(.is-active)) input[type]:where(:not(:-webkit-autofill))';
 		foreach ( array( '.sgs-x ', '.sgs-x.sgs-x.sgs-x ' ) as $scope ) {
@@ -106,11 +138,28 @@ final class CommerceLookFieldExtrasTest extends TestCase {
 		$this->assertStringContainsString( $rest . '{padding-top:0px;padding-bottom:0px;}', $css );
 
 		// A padding that leaves room prints on every field, and a label that is not floating takes a zero one.
-		$roomy = $this->css( array( 'sgsFieldInputPadding' => array( 'desktop' => array( 'top' => '18px', 'bottom' => '6px' ) ) ) );
+		$roomy = $this->css(
+			array(
+				'sgsFieldInputPadding' => array(
+					'desktop' => array(
+						'top'    => '18px',
+						'bottom' => '6px',
+					),
+				),
+			)
+		);
 		$this->assertStringContainsString( "{$input}{padding-top:18px;padding-bottom:6px;}", $roomy );
 		$this->assertStringNotContainsString( 'is-active', $roomy );
 		foreach ( array( 'above', 'placeholder' ) as $position ) {
-			$this->assertStringNotContainsString( ':where(:not(.is-active))', $this->css( array( 'sgsFieldPadding' => $zero, 'sgsFieldLabelPosition' => $position ) ) );
+			$this->assertStringNotContainsString(
+				':where(:not(.is-active))',
+				$this->css(
+					array(
+						'sgsFieldPadding'       => $zero,
+						'sgsFieldLabelPosition' => $position,
+					)
+				)
+			);
 		}
 	}
 
@@ -132,7 +181,12 @@ final class CommerceLookFieldExtrasTest extends TestCase {
 		$this->assertStringContainsString( '.sgs-x .wc-block-checkout__guest-checkout-notice{position:absolute;', $css );
 		$this->assertStringNotContainsString( 'display:none', $css );
 		// The switch paints beside the field look, not instead of it.
-		$both = $this->css( array( 'sgsGuestNoticeHidden' => true, 'sgsFieldColour' => '#111111' ) );
+		$both = $this->css(
+			array(
+				'sgsGuestNoticeHidden' => true,
+				'sgsFieldColour'       => '#111111',
+			)
+		);
 		$this->assertStringContainsString( 'guest-checkout-notice{', $both );
 		$this->assertStringContainsString( 'color:#111111', $both );
 		$this->assertStringNotContainsString( 'guest-checkout-notice', $this->css( array( 'sgsGuestNoticeHidden' => true ), 'cart' ) );
@@ -152,7 +206,12 @@ final class CommerceLookFieldExtrasTest extends TestCase {
 		$this->assertStringContainsString( 'column-gap:12px', $css );
 		$this->assertMatchesRegularExpression( '/@media[^{]*max-width[^{]*\{[^@]*flex-wrap:wrap/', $css );
 		// A column gap the site set stays.
-		$gap = $this->css( array( 'sgsAddressColumnsMobile' => 2, 'sgsAddressFormColumnGap' => array( 'mobile' => '8px' ) ) );
+		$gap = $this->css(
+			array(
+				'sgsAddressColumnsMobile' => 2,
+				'sgsAddressFormColumnGap' => array( 'mobile' => '8px' ),
+			)
+		);
 		$this->assertStringNotContainsString( 'column-gap:12px', $gap );
 	}
 
@@ -167,9 +226,22 @@ final class CommerceLookFieldExtrasTest extends TestCase {
 	public function test_the_create_account_row_takes_a_box(): void {
 		$css = $this->css(
 			array(
-				'sgsCreateAccountBoxBorder'  => array( 'desktop' => array( 'width' => 2, 'style' => 'dashed', 'colour' => '#3A2A22' ) ),
+				'sgsCreateAccountBoxBorder'  => array(
+					'desktop' => array(
+						'width'  => 2,
+						'style'  => 'dashed',
+						'colour' => '#3A2A22',
+					),
+				),
 				'sgsCreateAccountBoxRadius'  => array( 'desktop' => '18px' ),
-				'sgsCreateAccountBoxPadding' => array( 'desktop' => array( 'top' => '10px', 'right' => '16px', 'bottom' => '10px', 'left' => '16px' ) ),
+				'sgsCreateAccountBoxPadding' => array(
+					'desktop' => array(
+						'top'    => '10px',
+						'right'  => '16px',
+						'bottom' => '10px',
+						'left'   => '16px',
+					),
+				),
 			)
 		);
 		$this->assertStringContainsString( 'border-style:dashed', $css );

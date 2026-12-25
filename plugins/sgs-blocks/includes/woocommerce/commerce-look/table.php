@@ -105,7 +105,7 @@ function sgs_commerce_look_table_css( array $attrs, string $block, string $root 
 		}
 		$prefix = sgs_commerce_look_table_prefix( (string) $row_id, $row );
 		foreach ( $list as $column ) {
-			$def  = $columns[ $column ] ?? array();
+			$def = $columns[ $column ] ?? array();
 			// A field row's padding keeps the room its floating label needs (helpers.php::sgs_commerce_look_field_padding_css).
 			$one  = 'padding' === ( $def['css'] ?? '' ) && ! empty( $row['label_room'] )
 				? sgs_commerce_look_field_padding_css( $attrs, $attrs[ $prefix . (string) ( $def['attrs'][0][0] ?? '' ) ] ?? null, $selector, (string) $row['label_room'] )

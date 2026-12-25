@@ -116,10 +116,10 @@ function sgs_checkout_field_gettext( $translation, $text, $domain ) {
 function sgs_checkout_strings_supported( string $block_name = 'woocommerce/checkout' ): array {
 	if ( 'woocommerce/cart' === $block_name ) {
 		return array(
-			'cartTotalsTitle' => 'Cart totals',
-			'totalLabel'      => 'Estimated total',
-			'couponTitle'     => 'Add coupons',
-			'shippingLabel'   => 'Shipping',
+			'cartTotalsTitle'   => 'Cart totals',
+			'totalLabel'        => 'Estimated total',
+			'couponTitle'       => 'Add coupons',
+			'shippingLabel'     => 'Shipping',
 			'couponPlaceholder' => 'Enter code',
 		);
 	}
