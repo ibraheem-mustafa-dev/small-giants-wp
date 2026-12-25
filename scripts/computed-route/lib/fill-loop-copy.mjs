@@ -27,14 +27,24 @@ const STEP = /:nth-of-type\(\d+\)/g;
 // The positional steps of a path: a path with one is a part of one loop level; nested positions are left to their own paths.
 const stepsIn = ( slot ) => String( slot ?? '' ).match( STEP )?.length ?? 0;
 
+// The positions of the part each candidate setting of the property is calibrated to reach, one list per setting.
+const reached = ( cal, db, block, prop, state, slot ) => {
+	const loose = LOOSE( slot );
+	return candidates( db, block, prop, state ).map( ( r ) => {
+		const c = cal?.settings?.[ r.attr_name ];
+		return [ ...( c?.slots || ( undefined !== c?.slot ? [ c.slot ] : [] ) ) ].filter( ( p ) => 'string' === typeof p && LOOSE( p ) === loose );
+	} );
+};
+
 // Whether a calibrated setting of the block reaches the part on more than one copy. cal: the block's calibration.
 export function paintsEveryCopy( cal, db, block, prop, state, slot ) {
-	const loose = LOOSE( slot );
-	return candidates( db, block, prop, state ).some( ( r ) => {
-		const c = cal?.settings?.[ r.attr_name ];
-		const slots = [ ...( c?.slots || ( undefined !== c?.slot ? [ c.slot ] : [] ) ) ].filter( ( p ) => 'string' === typeof p && LOOSE( p ) === loose );
-		return new Set( slots ).size > 1 && slots.includes( slot );
-	} );
+	return reached( cal, db, block, prop, state, slot ).some( ( slots ) => new Set( slots ).size > 1 && slots.includes( slot ) );
+}
+
+// Whether any calibrated setting of the block reaches the part at all. Where none does, a rule holds it alone, and the positions
+// the block draws the part at (drawsEveryCopy) say whether it has copies.
+export function paintsPart( cal, db, block, prop, state, slot ) {
+	return reached( cal, db, block, prop, state, slot ).some( ( slots ) => slots.length > 0 );
 }
 
 // Whether the block draws the part at more than one position: its calibrated paths (elements, and the slots and reaches of its

@@ -101,3 +101,11 @@ test( 'negative control: a part that is not a loop copy keeps its own selector',
 	ladder( none, { facts: null } );
 	assert.match( css( none ), /nth-of-type\(1\)/ );
 } );
+
+test( 'MUST FAIL: a rule for a property no setting paints on the part is written on every copy\'s class where the block draws the part at every copy', () => {
+	const w = world();
+	const r = ladder( w, { unmapped: [ { ...row(), property: 'margin-left' } ] } );
+	assert.deepEqual( r.unmapped, [] );
+	assert.match( css( w ), /@media \(max-width: 767px\) \{ & \.x__item \{ margin-left: 20px; \} \}/ );
+	assert.doesNotMatch( css( w ), /nth-of-type/ );
+} );
