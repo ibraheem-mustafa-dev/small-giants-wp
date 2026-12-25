@@ -273,7 +273,8 @@
 			"maxLineWords": 24,
 			"messageParam": "text",
 			"variant": { "setting": "variant", "fixed": "floating", "flow": "inline", "card": "card" },
-			"settings": { "label": "label", "title": "cardTitle", "subline": "cardSubline", "message": "message", "hideLabelBelow": "floatingHideLabelBelow" },
+			"settings": { "label": "label", "title": "cardTitle", "subline": "cardSubline", "message": "message", "hideLabelBelow": "floatingHideLabelBelow", "hideNearInline": "floatingHideNearInline" },
+			"parts": { "title": "card-title", "subline": "card-subline" },
 			"apps": [
 				{
 					"name": "WhatsApp",

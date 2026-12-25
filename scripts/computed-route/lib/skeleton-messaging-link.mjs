@@ -4,7 +4,10 @@
 //   - holding the app's mark (a picture or a glyph) and one run of words: the app's button block, its label those words;
 //     fixed to the viewport at every width it shows it is the floating style, and a label the draft shows only from some
 //     width up is hidden below that width; anywhere else the inline style;
-//   - holding the mark and two runs of words (a title over a line): the block's card style, its title and line;
+//   - holding the mark and two runs of words (a title over a line): the block's card style, its title and line, each run's
+//     element read at the block's part that prints it (`parts`, rules.messagingLink.parts);
+//   - a floating link the draft shows on no condition of its own (`conditional`: no sc-if above it, no bound style or class)
+//     stays shown beside an inline one, so the block is told not to step aside (`hideNearInline`);
 //   - a label or a title runs to at most `maxRunWords` words and a card's line to at most `maxLineWords` (a paragraph is no
 //     label);
 //   - holding words and no mark: a text link whose link reads the app's Site Info address (the app's `textLink`);
@@ -32,8 +35,15 @@ export function messagingApp( href, rule ) {
 	return ( rule?.apps || [] ).find( ( a ) => ( a.schemes || [] ).some( ( s ) => h.toLowerCase().startsWith( s ) ) || ( !! host && ( a.domains || [] ).some( ( d ) => host === d || host.endsWith( `.${ d }` ) ) ) ) ?? null;
 }
 
-// The verdict for a link element ({ block, attributes, handover, reason }), or null.
-export function messagingLink( { e, m, rule } ) {
+// Whether the draft shows an element on a condition: an sc-if above it, or a style or class of its own that a template value
+// sets. `entry` is the element's template record, `entryOf` reads a record by its key (lib/skeleton-record.mjs).
+export function shownOnCondition( entry, entryOf ) {
+	const t = entry?.template;
+	return !! t && ( ( t.parentChain || [] ).some( ( k ) => 'sc-if' === entryOf( k )?.template?.tag ) || ( t.holes || [] ).some( ( h ) => /^(?:attr:(?:class|style|hidden)|style:(?:display|visibility|opacity))#/.test( String( h.where ) ) ) );
+}
+
+// The verdict for a link element ({ block, attributes, handover, reason, parts }), or null.
+export function messagingLink( { e, m, rule, conditional = false } ) {
 	if ( ! rule || 'a' !== e?.tag ) {
 		return null;
 	}
@@ -58,12 +68,12 @@ export function messagingLink( { e, m, rule } ) {
 	}
 	const V = rule.variant;
 	if ( 2 === runs.length ) {
-		return { block: app.block, attributes: { [ V.setting ]: V.card, [ S.title ]: words( runs[ 0 ] ), [ S.subline ]: words( runs[ 1 ] ), [ S.message ]: text }, handover, reason: `a link to ${ app.name } holding its mark, a title and a line under it` };
+		return { block: app.block, attributes: { [ V.setting ]: V.card, [ S.title ]: words( runs[ 0 ] ), [ S.subline ]: words( runs[ 1 ] ), [ S.message ]: text }, handover, parts: [ [ rule.parts?.title, runs[ 0 ] ], [ rule.parts?.subline, runs[ 1 ] ] ].filter( ( [ part, run ] ) => part && run !== e ).map( ( [ part, run ] ) => ( { part, key: run.key } ) ), reason: `a link to ${ app.name } holding its mark, a title and a line under it` };
 	}
 	const shownAt = widthsShown( e );
 	const fixed = shownAt.length && shownAt.every( ( w ) => 'fixed' === e.position?.[ w ] );
 	const label = runs[ 0 ];
 	const from = Math.min( ...widthsShown( label ) );
 	const hides = fixed && shownAt.some( ( w ) => w < from );
-	return { block: app.block, attributes: { [ V.setting ]: fixed ? V.fixed : V.flow, [ S.label ]: words( label ), [ S.message ]: text, ...( hides ? { [ S.hideLabelBelow ]: from } : {} ) }, handover, reason: `a link to ${ app.name } holding its mark and a label, ${ fixed ? 'fixed to the viewport' : 'in the page flow' }${ hides ? `, its label shown from ${ from }px up` : '' }` };
+	return { block: app.block, attributes: { [ V.setting ]: fixed ? V.fixed : V.flow, [ S.label ]: words( label ), [ S.message ]: text, ...( hides ? { [ S.hideLabelBelow ]: from } : {} ), ...( fixed && ! conditional && S.hideNearInline ? { [ S.hideNearInline ]: false } : {} ) }, handover, reason: `a link to ${ app.name } holding its mark and a label, ${ fixed ? 'fixed to the viewport' : 'in the page flow' }${ hides ? `, its label shown from ${ from }px up` : '' }` };
 }

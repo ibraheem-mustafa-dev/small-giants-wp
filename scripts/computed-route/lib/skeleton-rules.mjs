@@ -26,7 +26,7 @@ import { pickBuilders } from './skeleton-pick-builder.mjs';
 import { reviewPlatformRegions } from './skeleton-review-platform.mjs';
 import { pictureTileGrids, textTileGrids } from './skeleton-picture-tiles.mjs';
 import { numberedSteps } from './skeleton-numbered-steps.mjs';
-import { messagingLink } from './skeleton-messaging-link.mjs';
+import { messagingLink, shownOnCondition } from './skeleton-messaging-link.mjs';
 import { handlerScrollsTop } from './skeleton-scroll-top.mjs';
 import { filterRail } from './skeleton-filter-rail.mjs';
 import { linkWrite, nowhereRow, siteLinkResolver } from './draft-link.mjs';
@@ -2137,8 +2137,8 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		// viewport, its card style for a title over a line; words alone are a text link reading the app's Site Info address
 		// (rules.messagingLink, lib/skeleton-messaging-link.mjs). The block draws the mark and the words, so they are absorbed.
 		( { e } ) => {
-			const hit = R.messagingLink ? messagingLink( { e, m, rule: R.messagingLink } ) : null;
-			return hit ? v( 'messagingLink', { block: hit.block, absorb: true, attributes: hit.attributes, handover: hit.handover, reason: `${ R.messagingLink.reason }; ${ hit.reason }` } ) : null;
+			const hit = R.messagingLink ? messagingLink( { e, m, rule: R.messagingLink, conditional: shownOnCondition( view.entry( e ), ( k ) => view.elements[ k ] ) } ) : null;
+			return hit ? v( 'messagingLink', { block: hit.block, absorb: true, attributes: hit.attributes, ...( hit.parts?.length ? { partElements: hit.parts } : {} ), handover: hit.handover, reason: `${ R.messagingLink.reason }; ${ hit.reason }` } ) : null;
 		},
 		// The parent of a loop of titled picture tiles, each one link or control, is one card grid (rules.pictureTileGrid): the
 		// block draws the cards, so the tiles are absorbed; each card's link the draft gives no address for is a handover.

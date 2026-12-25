@@ -507,6 +507,13 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		const textPart = r.itemPart && r.firstItem && m.byKey[ r.firstItem ] && db ? partElementSlots( { db, block, part: r.itemPart, finder: finder( m.byKey[ r.firstItem ] ), calibrated: calSettings( block ) } ) : null;
 		textPart && Object.assign( slots, textPart.slots );
 		textPart?.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...textPart.notes ] );
+		// Elements the block draws as named parts of itself (`partElements` on a verdict: a card's title and sub-line) are each read
+		// at that part's slots, where a walk of the calibrated paths through the draft's own wrappers would not find them.
+		for ( const p of r.partElements || [] ) {
+			const read = m.byKey[ p.key ] ? partElementSlots( { db, block, part: p.part, finder: finder( m.byKey[ p.key ] ), calibrated: calSettings( block, node ) } ) : null;
+			read && Object.assign( slots, read.slots );
+			read?.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...read.notes ] );
+		}
 		// The mode the rule chose from the draft (items that all hold an icon draw the bare-icon style) decides which part draws the
 		// icon, so the icon's settings are read at that style's svg, never at the part another style would draw.
 		// The style is the bare one (`items.icons`) or, for icons in a painted box, the circle one (`items.boxedIcons`).

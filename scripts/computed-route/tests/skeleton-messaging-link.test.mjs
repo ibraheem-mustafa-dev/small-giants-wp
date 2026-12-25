@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { openDb } from '../lib/db.mjs';
 import { loadFacts } from '../lib/skeleton-facts.mjs';
 import { proposeSkeleton } from '../lib/skeleton-propose.mjs';
-import { messagingApp, messagingLink } from '../lib/skeleton-messaging-link.mjs';
+import { messagingApp, messagingLink, shownOnCondition } from '../lib/skeleton-messaging-link.mjs';
 import { inventoryModel } from '../lib/skeleton-model.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../../..' );
@@ -33,7 +33,7 @@ const page = ( { href = 'https://wa.me/447700900123', words = '', inner = [], po
 	el( 'Root/5#0', 'Root/2#0', 'a', words, { depth: 2, attrs: { href }, position } ),
 	...inner,
 ];
-const run = ( elements ) => proposeSkeleton( { inventory: inv( elements ), facts: facts(), surface: 'test', db } );
+const run = ( elements, more = {} ) => proposeSkeleton( { inventory: inv( elements ), facts: facts(), surface: 'test', db, ...more } );
 const node = ( tree, key ) => {
 	for ( const n of tree ) {
 		if ( key === n.draftRef?.tpl ) {
@@ -61,7 +61,7 @@ test( 'MUST FAIL: fixed to the viewport it is the floating style, its label hidd
 	const inner = [ MARK( 'Root/5#0' ), el( 'Root/7#0', 'Root/5#0', 'span', 'Ask me anything', { depth: 3, visible: { 375: false, 768: true, 1440: true } } ) ];
 	const n = node( run( page( { inner, position: FIXED, href: 'https://api.whatsapp.com/send?phone=447700900123&text=Hello%20there' } ) ).skeleton, 'Root/5#0' );
 	assert.equal( n?.name, 'sgs/whatsapp-cta' );
-	assert.deepEqual( n.attributes, { variant: 'floating', label: 'Ask me anything', message: 'Hello there', floatingHideLabelBelow: 768 } );
+	assert.deepEqual( n.attributes, { variant: 'floating', label: 'Ask me anything', message: 'Hello there', floatingHideLabelBelow: 768, floatingHideNearInline: false } );
 	const always = [ MARK( 'Root/5#0' ), el( 'Root/7#0', 'Root/5#0', 'span', 'Ask me anything', { depth: 3 } ) ];
 	assert.equal( node( run( page( { inner: always, position: FIXED } ) ).skeleton, 'Root/5#0' ).attributes.floatingHideLabelBelow, undefined, 'a label shown at every width is never hidden' );
 } );
@@ -76,6 +76,33 @@ test( 'MUST FAIL: the mark with a title over a line is the card style', () => {
 	const n = node( run( page( { inner } ) ).skeleton, 'Root/5#0' );
 	assert.equal( n?.name, 'sgs/whatsapp-cta' );
 	assert.deepEqual( n.attributes, { variant: 'card', cardTitle: 'Need advice?', cardSubline: 'Message me, I reply within the hour', message: '' } );
+} );
+
+test( 'MUST FAIL: the card\'s title and line are each read at the part that prints them', () => {
+	const inner = [
+		MARK( 'Root/5#0' ),
+		el( 'Root/8#0', 'Root/5#0', 'span', '', { depth: 3 } ),
+		el( 'Root/9#0', 'Root/8#0', 'span', 'Need advice?', { depth: 4 } ),
+		el( 'Root/10#0', 'Root/8#0', 'span', 'Message me, I reply within the hour', { depth: 4 } ),
+	];
+	const calSettings = ( slug ) => ( 'sgs/whatsapp-cta' === slug ? { cardTitleColour: { slot: '.text > .title' }, cardSublineColour: { slot: '.text > .subline' } } : {} );
+	const n = node( run( page( { inner } ), { calSettings } ).skeleton, 'Root/5#0' );
+	assert.deepEqual( n.draftSlots[ '.text > .title' ], { tpl: 'Root/9#0' } );
+	assert.deepEqual( n.draftSlots[ '.text > .subline' ], { tpl: 'Root/10#0' } );
+} );
+
+test( 'a floating link the draft shows on a condition keeps the block stepping aside beside an inline one', () => {
+	const rule = RULE();
+	const link = { tag: 'a', attrs: { href: 'https://wa.me/447700900123' }, visible: ALL, position: FIXED };
+	const inside = [ { tag: 'img', visible: ALL }, { tag: 'span', words: 'Ask me', visible: ALL } ];
+	const m = { kids: ( x ) => ( x === link ? inside : [] ), words: ( x ) => x.words || '' };
+	assert.equal( messagingLink( { e: link, m, rule } ).attributes.floatingHideNearInline, false );
+	assert.equal( messagingLink( { e: link, m, rule, conditional: true } ).attributes.floatingHideNearInline, undefined );
+	const records = { up: { template: { tag: 'sc-if' } }, box: { template: { tag: 'div' } } };
+	const of = ( k ) => records[ k ];
+	assert.equal( shownOnCondition( { template: { parentChain: [ 'up' ], holes: [] } }, of ), true );
+	assert.equal( shownOnCondition( { template: { parentChain: [ 'box' ], holes: [ { where: 'style:opacity#0' } ] } }, of ), true );
+	assert.equal( shownOnCondition( { template: { parentChain: [ 'box' ], holes: [ { where: 'style:color#0' }, { where: 'attr:href#1' } ] } }, of ), false );
 } );
 
 test( 'MUST FAIL: words with no mark are a text link whose link reads the WhatsApp Site Info address', () => {
