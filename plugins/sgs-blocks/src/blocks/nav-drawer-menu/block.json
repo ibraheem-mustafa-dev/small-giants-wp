@@ -2021,7 +2021,7 @@
 		},
 		"markPageOwnItem": {
 			"type": "boolean",
-			"description": "With a page's own current menu item (post meta sgs_nav_current_item, set in the Document settings), the menu marks that item as the current page when no link points at the page's own address. Off by default and stores no default: only a menu that switches it on prints the page's item and each link's identifier."
+			"description": "With a page's own current menu item (post meta sgs_nav_current_item, set in the Document settings), the menu marks that item as the current page, unless a link of the menu names the page by its own query, or a link inside that item names the page. Off by default and stores no default: only a menu that switches it on prints the page's item and each link's identifier."
 		},
 		"disabledItemIds": {
 			"type": "array",

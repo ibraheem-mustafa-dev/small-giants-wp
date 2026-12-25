@@ -64,8 +64,8 @@ describe.each( Object.entries( visitors ) )( 'a link is current only when its ow
 		expect( go( '/product/zookies/' ) ).toEqual( { ...none, plain: 'page' } );
 	} );
 
-	it( 'the ?sub=1 page marks the link that names ?sub=1 and the link with no query of its own', () => {
-		expect( go( '/product/zookies/?sub=1' ) ).toEqual( { ...none, sub: 'page', plain: 'page' } );
+	it( 'the ?sub=1 page marks the link that names ?sub=1 and not the plain product link beside it', () => {
+		expect( go( '/product/zookies/?sub=1' ) ).toEqual( { ...none, sub: 'page' } );
 	} );
 
 	it( 'a page carrying another value for the parameter does not mark the ?sub=1 link', () => {

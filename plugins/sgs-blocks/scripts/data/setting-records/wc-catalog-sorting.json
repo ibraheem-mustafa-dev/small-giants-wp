@@ -676,12 +676,12 @@
    "kind": "switched-on"
   },
   {
-   "fp": "60435b97d21d66f5",
+   "fp": "a23903260436bb13",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "904b4dc9416a72ab",
+   "fp": "396639855831c8a2",
    "v": "proved",
    "kind": "value"
   },
@@ -701,7 +701,7 @@
    "kind": "value"
   },
   {
-   "fp": "c8af746b5b36d309",
+   "fp": "236f075fa1eeb352",
    "v": "proved",
    "kind": "value"
   },
@@ -726,33 +726,33 @@
    "kind": "value"
   },
   {
-   "fp": "0ff789356a50ce42",
+   "fp": "65856946a0976954",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "95ad1be37963a6d3",
+   "fp": "fdf4ddbea32e623c",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "d8190112cc60ebb2",
+   "fp": "6ab4c09054047989",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "3cc0e98f3022dc49",
+   "fp": "6605aeaacad119f4",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "782ee6a3541b0733",
+   "fp": "a453e13ba40974ea",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "f4e7be5e8ca1fbcc",
+   "fp": "969936d825e19c41",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
@@ -763,12 +763,12 @@
    "kind": "value"
   },
   {
-   "fp": "74455b6fc5662b96",
+   "fp": "b090d68fd790df4a",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "e7d54a45711f775c",
+   "fp": "59d417edb43af55f",
    "v": "proved",
    "kind": "switched-on"
   },
@@ -778,7 +778,7 @@
    "kind": "switched-on"
   },
   {
-   "fp": "2034523c64effd3d",
+   "fp": "8f58ecd855e3f7a2",
    "v": "proved",
    "kind": "value"
   }
@@ -1091,7 +1091,7 @@
    "includes/woocommerce/commerce-look/cards.php": "76afee2718735e73",
    "includes/woocommerce/commerce-look/fields.php": "81e28022bad443cd",
    "includes/woocommerce/commerce-look/helpers.php": "161c19a9f010cbce",
-   "includes/woocommerce/commerce-look/line-items.php": "3abd5e7a7249e3ce",
+   "includes/woocommerce/commerce-look/line-items.php": "d9ccd56301849a59",
    "includes/woocommerce/commerce-look/payment-coupon.php": "7c429a9be645b1d6",
    "includes/woocommerce/commerce-look/selectors.php": "9f7be848e3aa26b8",
    "includes/woocommerce/commerce-look/summary.php": "21be8bff7e9e5c2f",

@@ -190,6 +190,7 @@
 						"css:border-color": "upsellButtonBorderColour",
 						"css:border-radius": "upsellButtonRadius",
 						"css:padding": "upsellButtonPadding",
+						"css:min-height": "upsellButtonMinHeight",
 						"css:box-shadow": "upsellButtonShadow",
 						"css:box-shadow-color": "upsellButtonShadowColour"
 					},
@@ -421,6 +422,11 @@
 			],
 			"default": "",
 			"description": "Upsell button corner radius (CSS length)."
+		},
+		"upsellButtonMinHeight": {
+			"type": "object",
+			"default": {},
+			"description": "Least height of the offer button per device. Empty keeps the 44px tap height."
 		},
 		"upsellButtonPadding": {
 			"type": "object",

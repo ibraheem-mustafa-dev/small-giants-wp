@@ -23,6 +23,10 @@
  *   3. "#$uid"                     (bare interpolation)
  *   4. Same three with uid variants ($root_uid, $block_uid, etc.)
  *
+ * It also flags a block's look rules rooted at the block's own class instead of the instance's: a root selector variable
+ * set to nothing but a class name (`$root = '.sgs-gift-order';`). Such rules restyle every instance on the page, so two on
+ * one page take the last one's look.
+ *
  * Deliberately does NOT flag:
  *   - id="..." HTML attributes (the element anchor, not a selector)
  *   - Hex colours (#fff, #e68a95)
@@ -69,9 +73,9 @@ function collectFiles( baseDir = BASE_DIR ) {
 	}
 
 	if ( fs.existsSync( includesDir ) ) {
-		for ( const file of fs.readdirSync( includesDir ) ) {
-			if ( file.endsWith( '.php' ) ) {
-				out.push( path.join( includesDir, file ) );
+		for ( const file of fs.readdirSync( includesDir, { recursive: true } ) ) {
+			if ( String( file ).endsWith( '.php' ) ) {
+				out.push( path.join( includesDir, String( file ) ) );
 			}
 		}
 	}
@@ -149,6 +153,11 @@ function scanFile( file ) {
 			if ( /#\$/.test( line ) ) {
 				isIdScope = true;
 			}
+		}
+
+		// Pattern 4: a root selector that is only a class name of the block, shared by every instance on the page.
+		if ( /\$\w*(?:root|scope)(?:_sel(?:ector)?)?\s*=\s*(['"])\.(?:sgs|wp-block-sgs)-[\w-]+\1\s*;/.test( line ) ) {
+			isIdScope = true;
 		}
 
 		if ( ! isIdScope ) {
@@ -301,6 +310,13 @@ $css = "@media screen { #' . $root_uid . ' { ... } }";
 ?>`
 	);
 
+	// POSITIVE CONTROL — a look rooted at the block's own class, in a sub-folder of includes/.
+	fs.mkdirSync( path.join( testIncludesDir, 'look' ), { recursive: true } );
+	writeInclude( 'look/bad-shared-root', "<?php\n$root  = '.sgs-gift-order';\n$css = $root . '{color:red}';\n" );
+
+	// NEGATIVE CONTROL — the instance class first, and a part's own class
+	writeInclude( 'look/good-own-root', "<?php\n$root = '.' . $uid . '.sgs-gift-order';\n$chip_sel = '.sgs-accordion__chip';\n" );
+
 	// NEGATIVE CONTROL — correct class scoping
 	writeBlock(
 		'good-class-scoped',
@@ -368,7 +384,9 @@ echo ".{$uid}.sgs-item { padding: 10px; }";
 	assert( 'does NOT flag hex colours', at( 'good-hex-colours' ).length === 0 );
 	assert( 'does NOT flag comments', at( 'good-comments' ).length === 0 );
 	assert( 'does NOT flag class descendants', at( 'good-class-descendant' ).length === 0 );
-	assert( 'total findings are exactly 6', findings.length === 6 );
+	assert( 'CATCHES a look rooted at the block class every instance shares', at( 'bad-shared-root' ).length === 1 );
+	assert( 'does NOT flag a root that starts at the instance class', at( 'good-own-root' ).length === 0 );
+	assert( 'total findings are exactly 7', findings.length === 7 );
 
 	fs.rmSync( root, { recursive: true, force: true } );
 
@@ -393,12 +411,12 @@ function main() {
 	process.stdout.write( `Files scanned: ${ filesScanned }\n` );
 
 	if ( findings.length > 0 ) {
-		process.stdout.write( `ID-scoped CSS emits: ${ findings.length }\n` );
+		process.stdout.write( `Selectors not on the instance class: ${ findings.length }\n` );
 		for ( const f of findings ) {
 			process.stdout.write( `  ${ f.file }:${ f.lineNum }  ${ f.line }\n` );
 		}
 	} else {
-		process.stdout.write( 'ID-scoped CSS emits: 0\n' );
+		process.stdout.write( 'Selectors not on the instance class: 0\n' );
 	}
 
 	if ( check ) {

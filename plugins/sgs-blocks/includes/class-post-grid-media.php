@@ -176,7 +176,7 @@ class Post_Grid_Media {
 
 	/**
 	 * The image frame's rules: its ratio per device (`imageRatio`; 16 / 9 where the desktop sets none) as the
-	 * `--sgs-pg-aspect` custom property, and a fixed height per device (`imageHeight`), which replaces the ratio.
+	 * `--sgs-pg-aspect` custom property, and a fixed height per device (`imageHeight`), which replaces the ratio and the list layout's least height.
 	 *
 	 * @param array  $attributes Block attributes.
 	 * @param string $frame_sel  The frame's scoped selector.
@@ -222,6 +222,12 @@ class Post_Grid_Media {
 						'value'     => $heights,
 						'css'       => 'aspect-ratio',
 						'transform' => static fn(): string => 'auto',
+					),
+					// The list layout holds its picture at a least height, which would floor a smaller height set here.
+					array(
+						'value'     => $heights,
+						'css'       => 'min-height',
+						'transform' => static fn(): string => '0',
 					),
 				)
 			);

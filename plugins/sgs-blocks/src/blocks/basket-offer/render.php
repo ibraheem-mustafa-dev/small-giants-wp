@@ -196,6 +196,11 @@ $scoped[]      = sgs_emit_responsive_css(
 			'box'          => true,
 			'unit_default' => 'px',
 		),
+		array(
+			'value'        => $attributes['upsellButtonMinHeight'] ?? null,
+			'css'          => 'min-height',
+			'unit_default' => 'px',
+		),
 	)
 );
 

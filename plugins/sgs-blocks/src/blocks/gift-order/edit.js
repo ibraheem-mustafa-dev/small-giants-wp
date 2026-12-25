@@ -96,6 +96,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		[ clientId ]
 	);
 	const rows = { attributes, setAttributes };
+	// The class the server's look rules and this preview share, so two gift boxes in one canvas keep their own looks.
+	const scope = 'sgs-gift-order-' + clientId.slice( 0, 8 );
 	// Only the look settings go to the server: its answer carries the `<style>` the front end prints, so the canvas needs
 	// no second copy of the rules, and editing the words never asks again.
 	const lookAttributes = Object.fromEntries(
@@ -110,13 +112,16 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			<SsrPreviewGuard>
 				<ServerSideRender
 					block="sgs/gift-order"
-					attributes={ lookAttributes }
+					attributes={ { ...lookAttributes, className: scope } }
 					LoadingResponsePlaceholder={ KeepResponse }
 					EmptyResponsePlaceholder={ () => null }
 				/>
 			</SsrPreviewGuard>
 			<InspectorControls group="settings">
-				<PanelBody initialOpen title={ __( 'Basket switch', 'sgs-blocks' ) }>
+				<PanelBody
+					initialOpen
+					title={ __( 'Basket switch', 'sgs-blocks' ) }
+				>
 					<TextRows fields={ BASKET_FIELDS } { ...rows } />
 					<SelectControl
 						label={ __( 'Once ticked, ask for', 'sgs-blocks' ) }
@@ -198,7 +203,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					setAttributes={ setAttributes }
 				/>
 			</InspectorControls>
-			<GiftOrder settings={ attributes } forcePlacement={ placement } />
+			<GiftOrder
+				className={ scope }
+				settings={ attributes }
+				forcePlacement={ placement }
+			/>
 		</div>
 	);
 }

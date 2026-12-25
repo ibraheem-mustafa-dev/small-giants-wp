@@ -81,7 +81,7 @@ if ( ! function_exists( 'sgs_buybox_thumb_avail' ) ) {
 	 * extras.php prints it) the strip is a grid of that many equal columns filling the gallery column, so a thumbnail is
 	 * the column over that count (the gaps left in, an upper bound). Otherwise the strip is the fixed-size rail: a
 	 * thumbnail is `galleryThumbSize` at that device (px, rem or em; a device without its own value takes the wider
-	 * device's, as the scoped custom property cascades) or the stylesheet's 64px, never below the 48px floor, and never
+	 * device's, as the scoped custom property cascades) or the stylesheet's 64px, and never
 	 * wider than the gallery column. The selected thumbnail is drawn `thumbSelectedScale` larger, so every figure is
 	 * scaled up by it.
 	 *
@@ -114,7 +114,7 @@ if ( ! function_exists( 'sgs_buybox_thumb_avail' ) ) {
 			}
 			$out[ $device ] = $count > 0
 				? Sgs_Layout_Width::scaled( Sgs_Layout_Width::divided( $gallery[ $device ], $count ), $scale )
-				: Sgs_Layout_Width::capped( $gallery[ $device ], max( 48.0, $size_px ) * $scale );
+				: Sgs_Layout_Width::capped( $gallery[ $device ], $size_px * $scale );
 		}
 		return $out;
 	}

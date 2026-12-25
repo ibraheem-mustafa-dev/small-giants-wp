@@ -7,8 +7,8 @@
  * the menu item it belongs to in the `sgs_nav_current_item` post meta (the identifier scheme of featuredItemIds: `id:<id>`, or
  * `label:<text>` for a custom link). A menu with the setting on prints that identifier on its root
  * (`data-sgs-nav-current-key`) and each top-level link prints its own (`data-sgs-nav-key`); the view script marks the link
- * whose key matches when no link names the page by its own path and query. Off by default; a menu without the setting prints
- * neither attribute.
+ * whose key matches, ahead of a link that only names the page's address, unless a link names the page by its own query or a link
+ * inside the chosen item names it. Off by default; a menu without the setting prints neither attribute.
  *
  * @package SGS\Blocks
  */

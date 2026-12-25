@@ -94,12 +94,25 @@ function sgs_commerce_look_line_items_css( array $attrs, string $block, string $
 		$css .= $qty . '{min-width:0;}';
 	}
 
+	// The theme holds the stepper and its buttons at a 44px tap size, which would floor a smaller size set for them: a set size
+	// is the size drawn (Spec 32, a draft's control size overrules the 44px target).
+	foreach ( array(
+		'item_qty_button' => array( 'sgsItemQtyButtonWidth' => 'min-width', 'sgsItemQtyButtonHeight' => 'min-height' ),
+		'item_stepper'    => array( 'sgsItemStepperWidth' => 'min-width', 'sgsItemStepperHeight' => 'min-height' ),
+	) as $row_id => $floors ) {
+		$part = sgs_commerce_look_selector( $row_id, $block, $root );
+		foreach ( $floors as $size => $floor ) {
+			$css .= '' !== $part && sgs_commerce_look_has_any( $attrs, array( $size ) ) ? $part . '{' . $floor . ':0;}' : '';
+		}
+	}
+
 	// The Remove link shows a word in place of WooCommerce's bin icon (cart only: the checkout summary has no link). The link
-	// keeps its aria-label, which is its name for assistive technology; the word is painted text.
+	// keeps its aria-label, which is its name for assistive technology; the word is painted text. WooCommerce sizes the link to
+	// its 24px icon, so the word takes a box of its own size.
 	$remove = sgs_commerce_look_selector( 'item_remove', $block, $root );
 	$word   = sgs_commerce_look_css_string( (string) ( $attrs['sgsItemRemoveWord'] ?? '' ) );
 	if ( '' !== $remove && '' !== $word ) {
-		$css .= $remove . ' svg{display:none;}' . $remove . '::after{content:' . $word . ';}';
+		$css .= $remove . '{width:auto;height:auto;}' . $remove . ' svg{display:none;}' . $remove . '::after{content:' . $word . ';}';
 	}
 
 	// WooCommerce's 1px rules above the picture, name and total cells of each line item, and the one under the Cart's table
@@ -148,7 +161,10 @@ function sgs_commerce_look_item_card_layout_css( array $attrs, string $block, st
 		return '';
 	}
 	$cols   = 'auto minmax(0,1fr) auto';
-	$css    = $wide . '{display:grid;grid-template-columns:' . $cols . ';align-items:center;column-gap:16px;}';
+	// A table drawn as cards keeps the browser's 2px between its cells, which insets every card; WooCommerce clears it on wide layouts only.
+	$list   = sgs_commerce_look_selector( 'item_list', $block, $root );
+	$css    = '' === $list ? '' : $list . '{border-spacing:0;}';
+	$css   .= $wide . '{display:grid;grid-template-columns:' . $cols . ';align-items:center;column-gap:16px;}';
 	$narrow = sgs_commerce_look_selector( 'item_narrow', $block, $root );
 	if ( '' !== $narrow ) {
 		$picture = empty( $attrs['sgsItemThumbSize'] ) ? '80px' : 'auto';

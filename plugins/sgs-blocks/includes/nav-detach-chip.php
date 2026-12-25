@@ -142,7 +142,7 @@ if ( ! function_exists( 'sgs_nav_detach_chip_css' ) ) {
 		$radius = sgs_css_length_value( $attributes['triggerDetachRadius'] ?? '9999px' );
 
 		$css  = $wrap . '{display:none;position:fixed;top:calc(var(--wp-admin--admin-bar--height, 0px) + var(--sgs-nav-detach-y, 20px));inset-inline-end:var(--sgs-nav-detach-x, 20px);z-index:' . $z . ';}';
-		$css .= $button . '{width:var(--sgs-nav-detach-size, 56px);height:var(--sgs-nav-detach-size, 56px);border-radius:' . ( '' !== $radius ? $radius : '9999px' ) . ';}';
+		$css .= $button . '{width:var(--sgs-nav-detach-size, 56px);height:var(--sgs-nav-detach-size, 56px);min-width:var(--sgs-nav-detach-size, 56px);min-height:var(--sgs-nav-detach-size, 56px);border-radius:' . ( '' !== $radius ? $radius : '9999px' ) . ';}';
 
 		// Empty paints the opaque surface token: the chip floats over any content,
 		// so a see-through fill would let its glyph vanish over a matching section.

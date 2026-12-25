@@ -363,6 +363,28 @@
 				]
 			]
 		},
+		"flex_wrap": {
+			"kind": "keyword",
+			"css": "flex-wrap",
+			"role": "layout",
+			"attrs": [
+				[
+					"FlexWrap",
+					"object"
+				]
+			],
+			"label": "When the parts run out of room",
+			"options": [
+				[
+					"nowrap",
+					"Keep them on one line"
+				],
+				[
+					"wrap",
+					"Move to the next line"
+				]
+			]
+		},
 		"flex_grow": {
 			"kind": "keyword",
 			"css": "flex-grow",
@@ -635,7 +657,8 @@
 				"margin",
 				"width",
 				"min_height",
-				"inner_gap"
+				"inner_gap",
+				"align_items"
 			],
 			"label": "Item",
 			"root_repeat": 4
@@ -764,6 +787,22 @@
 				"height"
 			],
 			"label": "Quantity stepper"
+		},
+		"item_quantity_row": {
+			"cart": "table.wc-block-cart-items .wc-block-cart-items__row .wc-block-cart-item__quantity",
+			"wc_version": "11.2.1",
+			"state": "basket filled; any user; any width (the row holding the quantity stepper and the Remove link)",
+			"needs": {
+				"basket": "filled"
+			},
+			"columns": [
+				"margin",
+				"gap",
+				"align_items",
+				"flex_wrap"
+			],
+			"label": "Quantity and Remove row",
+			"root_repeat": 3
 		},
 		"item_name": {
 			"cart": "table.wc-block-cart-items .wc-block-cart-items__row .wc-block-components-product-name",
@@ -895,6 +934,7 @@
 				"basket": "filled"
 			},
 			"columns": [
+				"padding",
 				"decoration"
 			],
 			"label": "Summary heading"
@@ -1158,6 +1198,7 @@
 				"basket": "filled"
 			},
 			"columns": [
+				"padding",
 				"decoration"
 			],
 			"label": "Remove link"
@@ -1567,13 +1608,14 @@
 			}
 		},
 		"shipping_value": {
+			"cart": ".wc-block-components-totals-shipping .wc-block-components-totals-item__value,.wc-block-components-totals-shipping .wc-block-components-totals-item__value strong",
 			"checkout": ".wc-block-components-totals-shipping .wc-block-components-totals-item__value,.wc-block-components-totals-shipping .wc-block-components-totals-item__value strong",
 			"label": "Shipping total",
 			"columns": [
 				"text"
 			],
 			"wc_version": "11.2.1",
-			"state": "basket filled; checkout page; the part may show only in some states (the guest or signed-in form, the address open, an option chosen), so a missing match is reported as not showing, not as drift",
+			"state": "basket filled; cart or checkout page; the part may show only in some states (the guest or signed-in form, the address open, an option chosen), so a missing match is reported as not showing, not as drift",
 			"needs": {
 				"basket": "filled",
 				"action": "optional"

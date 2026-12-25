@@ -3,8 +3,8 @@
  * Look settings for sgs/gift-order: the panel (with its outside spacing), the choice tiles, the tick box row and the name and note fields (Spec 27, FR-30-21).
  *
  * The block prints one placeholder that WooCommerce replaces with its React component, so the look is a single scoped
- * `<style>` printed beside it. The block allows one instance per page (`supports.multiple` false), so the selectors
- * start at the component's own classes. Fill, border, corner radius and shadow go through the shared emitters
+ * `<style>` printed beside it. One page can hold several (the page's own and one in each basket drawer), so every
+ * selector starts at the instance's own class (`sgs_gift_order_scope_class`) and a box never styles another. Fill, border, corner radius and shadow go through the shared emitters
  * (`sgs_border_element_decls`, `sgs_background_paint_decl`, `sgs_shadow_box_decls`) and the fields through the form's
  * own writer (`SGS\Blocks\Forms\field_own_style_css`). Every attribute is unset by default, so a block that sets none
  * prints nothing.
@@ -121,15 +121,32 @@ if ( ! function_exists( 'sgs_gift_order_margin_css' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_gift_order_scope_class' ) ) {
+	/**
+	 * The class that ties a gift box to its own look rules: the same settings give the same class. The block editor draws
+	 * the box itself and asks here only for the rules, so it names the class it put on its own box in `className`.
+	 *
+	 * @param array $attributes Block attributes.
+	 * @return string The class name.
+	 */
+	function sgs_gift_order_scope_class( array $attributes ): string {
+		if ( preg_match( '/(?:^|\s)(sgs-gift-order-[0-9a-f]{8})(?=\s|$)/', (string) ( $attributes['className'] ?? '' ), $named ) ) {
+			return $named[1];
+		}
+		return 'sgs-gift-order-' . substr( md5( (string) wp_json_encode( $attributes ) ), 0, 8 );
+	}
+}
+
 if ( ! function_exists( 'sgs_gift_order_look_css' ) ) {
 	/**
-	 * The look rules for the gift component.
+	 * The look rules for the gift component, on the box that carries `sgs_gift_order_scope_class( $attributes )`.
 	 *
 	 * @param array $attributes Block attributes.
 	 * @return string CSS text without a `<style>` wrapper; '' when nothing is set.
 	 */
 	function sgs_gift_order_look_css( array $attributes ): string {
-		$root  = '.sgs-gift-order';
+		$uid   = sgs_gift_order_scope_class( $attributes );
+		$root  = ".{$uid}.sgs-gift-order";
 		$tile  = $root . ' .sgs-gift-order__tile';
 		$field = $root . ' .sgs-gift-order__input,' . $root . ' .sgs-gift-order__textarea';
 

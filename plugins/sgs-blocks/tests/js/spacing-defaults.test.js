@@ -26,7 +26,7 @@ const BLOCKS = path.join( __dirname, '..', '..', 'src', 'blocks' );
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 const PRESET = /^var\(\s*--wp--preset--spacing--([\w-]+)\s*(,[^)]*)?\)$/;
 const DECLARED_PRESET = /^var\(\s*--wp--preset--spacing--([\w-]+)\s*\)$/;
-const LENGTH = /^\d*\.?\d+(px|rem)$/;
+const LENGTH = /^\d*\.?\d+(px|rem|em)$/;
 
 describe( 'spacingDefaultsFor', () => {
 	afterEach( () => getBlockType.mockReset() );

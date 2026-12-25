@@ -75,6 +75,7 @@ if ( $sgs_gift_in_panel || sgs_gift_order_is_product_page() ) {
 
 $sgs_gift_wrapper = get_block_wrapper_attributes(
 	array(
+		'class'           => '' !== $sgs_gift_look ? sgs_gift_order_scope_class( $attributes ) : '',
 		'data-block-name' => 'sgs/gift-order',
 		'data-config'     => (string) wp_json_encode( $sgs_gift_config ),
 	)

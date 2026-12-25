@@ -219,7 +219,8 @@ final class CommerceBorderPartsTest extends TestCase {
 	 * @param array<string, mixed> $attrs Block attributes.
 	 */
 	private function gift_css( array $attrs ): string {
-		return $this->render_css( 'sgs/gift-order', $attrs, '', __DIR__ . '/stubs/gift-order-render-prepend.php' );
+		// Every rule starts at the box's own class (`UID` here); taken out so each case reads as the rule it prints.
+		return str_replace( '.UID.sgs-gift-order', '.sgs-gift-order', $this->render_css( 'sgs/gift-order', $attrs, '', __DIR__ . '/stubs/gift-order-render-prepend.php' ) );
 	}
 
 	public function test_an_unset_gift_order_prints_no_border(): void {

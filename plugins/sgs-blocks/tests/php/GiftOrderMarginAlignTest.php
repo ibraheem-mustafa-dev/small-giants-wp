@@ -40,7 +40,8 @@ final class GiftOrderMarginAlignTest extends TestCase {
 		$this->assertTrue( $decoded['ok'] ?? false, 'render.php failed: ' . ( $decoded['error'] ?? $out ) );
 		return array(
 			'html' => (string) $decoded['html'],
-			'css'  => (string) $decoded['css'],
+			// Every rule starts at the box's own class (sgs_gift_order_scope_class); it is taken out here so each case reads as the rule it prints.
+			'css'  => (string) preg_replace( '/\.sgs-gift-order-[0-9a-f]{8}(?=\.sgs-gift-order)/', '', (string) $decoded['css'] ),
 		);
 	}
 

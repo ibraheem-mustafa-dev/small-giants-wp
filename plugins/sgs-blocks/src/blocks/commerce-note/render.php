@@ -79,6 +79,23 @@ $sgs_note_css  .= sgs_emit_responsive_css(
 		),
 	)
 );
+$sgs_note_css  .= sgs_emit_responsive_css(
+	$sgs_note_sel,
+	array(
+		array(
+			'value'        => $attributes['padding'] ?? null,
+			'css'          => 'padding',
+			'box'          => true,
+			'unit_default' => 'px',
+		),
+		array(
+			'value'        => $attributes['margin'] ?? null,
+			'css'          => 'margin',
+			'box'          => true,
+			'unit_default' => 'px',
+		),
+	)
+);
 if ( '' !== $sgs_note_css ) {
 	$sgs_note_class .= ' ' . $sgs_note_uid;
 	echo '<style>' . wp_strip_all_tags( $sgs_note_css ) . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value is pre-sanitised by the shared helpers.

@@ -107,7 +107,7 @@ class BuyboxGalleryWidthTest extends TestCase {
 		$this->assertStringContainsString( '88px', $this->thumb_sizes( $attrs, 'desktop' ) );
 		$this->assertStringContainsString( '88px', $this->thumb_sizes( $attrs, 'tablet' ), 'tablet takes the desktop size' );
 		$this->assertSame( '(max-width: 60px) 100vw, 60px', $this->thumb_sizes( $attrs, 'mobile' ) );
-		$this->assertStringContainsString( '48px', $this->thumb_sizes( array( 'galleryThumbSize' => array( 'desktop' => '30px' ), 'thumbSelectedScale' => 100 ), 'desktop' ), 'never below the 48px floor' );
+		$this->assertStringContainsString( '30px', $this->thumb_sizes( array( 'galleryThumbSize' => array( 'desktop' => '30px' ), 'thumbSelectedScale' => 100 ), 'desktop' ), 'a small size is drawn as set' );
 	}
 
 	public function test_a_thumbs_per_row_grid_divides_the_gallery_column(): void {

@@ -64,8 +64,8 @@ function markCurrentPage( root ) {
 	const current = normalisePath( window.location.pathname );
 	// Sublinks are included deliberately — a visitor
 	// sitting on a dropdown child's URL still gets it highlighted.
-	// With "Mark the page's own item" on, the page's own choice (the root's data-sgs-nav-current-key) marks its item when no
-	// link names the page by its own address.
+	// With "Mark the page's own item" on, the page's own choice (the root's data-sgs-nav-current-key) marks its item
+	// ahead of a link that only names the page's address (markCurrentLinks holds the order).
 	const keyed = markCurrentLinks(
 		root,
 		'.sgs-nav-bar-menu__link[data-sgs-nav-path], .sgs-nav-bar-menu__sublink[data-sgs-nav-path]'

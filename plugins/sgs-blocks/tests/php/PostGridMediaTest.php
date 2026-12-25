@@ -119,6 +119,8 @@ final class PostGridMediaTest extends TestCase {
 		$this->assertStringContainsString( '--sgs-pg-aspect:1 / 1', $set );
 		$this->assertStringContainsString( 'height:180px', $set );
 		$this->assertStringContainsString( 'aspect-ratio:auto', $set );
+		$this->assertStringContainsString( 'min-height:0', $set, 'the list layout\'s least height never beats the height set' );
+		$this->assertStringNotContainsString( 'min-height', $default, 'with no height set the least height stays' );
 	}
 
 	public function test_settings_reach_the_card_and_decode_keeps_only_image_names(): void {

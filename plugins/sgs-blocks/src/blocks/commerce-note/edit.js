@@ -14,6 +14,7 @@ import { PanelBody, SelectControl, TextControl } from '@wordpress/components';
 import {
 	LinkPopoverField,
 	LinkUnderlineControl,
+	ResponsiveBoxControls,
 	ResponsiveOverride,
 	SGS_FONT_WEIGHT_OPTIONS,
 	SgsColourPanel,
@@ -24,6 +25,7 @@ import {
 import {
 	colourVar,
 	linkUnderlinePreviewCss,
+	spacingPreview,
 	typographyPreviewStyle,
 	usePreviewTier,
 } from '../../utils';
@@ -77,6 +79,13 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					...typographyPreviewStyle(
 						attributes,
 						'commerceNote',
+						tier
+					),
+					...spacingPreview(
+						{
+							padding: attributes.padding,
+							margin: attributes.margin,
+						},
 						tier
 					),
 				},
@@ -171,6 +180,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				</PanelBody>
 			</InspectorControls>
 			<InspectorControls>
+				<ResponsiveBoxControls
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+				/>
 				<PanelBody initialOpen title={ __( 'Link', 'sgs-blocks' ) }>
 					<SelectControl
 						label={ __( 'Link weight', 'sgs-blocks' ) }

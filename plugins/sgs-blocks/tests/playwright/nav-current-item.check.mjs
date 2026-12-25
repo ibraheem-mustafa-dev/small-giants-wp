@@ -1,7 +1,7 @@
 // Chromium check: "Mark the page's own item" (R104). A product page belongs to the Shop item, a gift to Gifts: the menu root carries the
 // page's own item identifier (data-sgs-nav-current-key) and each top-level link its own (data-sgs-nav-key); current-page.js::markCurrentLinks
-// marks the link whose key matches when no link names the page by its own path and query, never removes a link's own mark, keeps the
-// ?sub=1 match, and marks nothing extra when the root carries no key (the setting off). The link markup is the real render output of
+// marks the link whose key matches, over a plain link to the page, unless a link inside that item names the page (then that link) or a
+// link's own query does (?sub=1), and marks nothing extra when the root carries no key (the setting off). The link markup is the real render output of
 // sgs_nav_keyed_items_html() over includes/nav-menu-markup.php (bar and drawer); the helper is the real src/shared/nav-interactivity/current-page.js,
 // loaded as source. Static page, no WordPress site, no build.
 //
@@ -65,7 +65,9 @@ const CASES = [
 	[ '/product/zookies/', 'id:11', [ 'Shop' ] ],
 	[ '/product/taster-trio/', 'id:12', [ 'Gifts' ] ],
 	[ '/product/zookies/?sub=1', 'id:11', [ 'Subscribe & save' ] ], // the link's own query match wins over the page's own item
-	[ '/gifts/', 'id:11', [ 'Gifts' ] ], // a link naming the page by its own path wins over the page's own item
+	[ '/gifts/', 'id:11', [ 'Shop' ] ], // the item the page chose wins over another link that names the page
+	[ '/gifts/', null, [ 'Gifts' ] ], // with no chosen item the link that names the page is marked
+	[ '/gifts/', 'id:99', [ 'Gifts' ] ], // and so it is when no link carries the chosen item's key
 	[ '/product/zookies/', null, [] ], // the setting off: nothing but an own match is marked
 	[ '/product/zookies/', 'id:99', [] ], // a key no link carries marks nothing
 	[ '/product/zookies/?utm_source=x', 'id:11', [ 'Shop' ] ], // a tracking parameter does not break it
@@ -112,7 +114,29 @@ for ( const [ kind, K ] of Object.entries( KINDS ) ) {
 	console.log( `${ ok ? 'PASS' : 'FAIL' }  a stale mark on another link is removed: [${ labels.join( ' | ' ) }]` );
 	await page.close();
 }
-// A menu drawn in two halves (a split bar): the page's own item in one half is not marked while a link in the other half names the page.
+// A product row that links to the page beside the item the page chose: only the chosen item is current. A link inside the chosen item that
+// names the page is the one marked, in place of its item.
+for ( const [ what, extra, want ] of [
+	[ 'a product row linking to the page beside the chosen item', '<li><a class="sgs-nav-bar-menu__sublink" href="http://sgs.test/product/zookies/" data-sgs-nav-path="/product/zookies/">Zookies</a></li>', [ 'Shop' ] ],
+	[ 'a link inside the chosen item that names the page', null, [ 'Zookies' ] ],
+] ) {
+	const page = await browser.newPage();
+	const row = '<li><a class="sgs-nav-bar-menu__sublink" href="http://sgs.test/product/zookies/" data-sgs-nav-path="/product/zookies/">Zookies</a></li>';
+	const list = extra ? `${ render( 'bar' ) }${ extra }` : `<li><a class="sgs-nav-bar-menu__link" data-sgs-nav-key="id:11" href="http://sgs.test/shop/" data-sgs-nav-path="/shop/">Shop</a><ul>${ row }</ul></li>`;
+	await page.route( 'http://sgs.test/**', ( route ) => route.fulfill( { contentType: 'text/html', body: `<!doctype html><html><body><nav class="sgs-nav-bar-menu" data-sgs-nav-current-key="id:11"><ul>${ list }</ul></nav></body></html>` } ) );
+	await page.goto( 'http://sgs.test/product/zookies/' );
+	await page.addScriptTag( { content: helper } );
+	const labels = await page.evaluate( ( sel ) => {
+		const root = document.querySelector( 'nav' );
+		window.__cp.markCurrentLinks( root, sel );
+		return [ ...root.querySelectorAll( '[aria-current="page"]' ) ].map( ( a ) => a.textContent.trim() );
+	}, KINDS.bar.sel );
+	const ok = JSON.stringify( labels ) === JSON.stringify( want );
+	failed += ok ? 0 : 1;
+	console.log( `${ ok ? 'PASS' : 'FAIL' }  ${ what }: expected [${ want.join( ' | ' ) }], got [${ labels.join( ' | ' ) }]` );
+	await page.close();
+}
+// A menu drawn in two halves (a split bar): the item the page chose, in one half, wins over a link in the other half that names the page.
 {
 	const page = await browser.newPage();
 	const first = render( 'bar', ITEMS.slice( 0, 1 ) );
@@ -125,9 +149,9 @@ for ( const [ kind, K ] of Object.entries( KINDS ) ) {
 		document.querySelectorAll( 'nav' ).forEach( ( root ) => window.__cp.markCurrentLinks( root, sel ) );
 		return [ ...document.querySelectorAll( '[aria-current="page"]' ) ].map( ( a ) => a.textContent.trim() );
 	}, KINDS.bar.sel );
-	const ok = 1 === labels.length && 'Gifts' === labels[ 0 ];
+	const ok = 1 === labels.length && 'Shop' === labels[ 0 ];
 	failed += ok ? 0 : 1;
-	console.log( `${ ok ? 'PASS' : 'FAIL' }  split halves: a link naming the page in the other half wins over the page's own item: [${ labels.join( ' | ' ) }]` );
+	console.log( `${ ok ? 'PASS' : 'FAIL' }  split halves: the item the page chose wins over a link naming the page in the other half: [${ labels.join( ' | ' ) }]` );
 	await page.close();
 }
 await browser.close();

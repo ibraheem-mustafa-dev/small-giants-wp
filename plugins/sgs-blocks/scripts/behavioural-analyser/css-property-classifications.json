@@ -4791,6 +4791,14 @@
     },
     {
       "slug": "sgs/basket-offer",
+      "attr": "upsellButtonMinHeight",
+      "fields": {
+        "css_property": "min-height",
+        "css_element": "add"
+      }
+    },
+    {
+      "slug": "sgs/basket-offer",
       "attr": "upsellButtonPadding",
       "fields": {
         "css_property": "padding",
@@ -13249,6 +13257,22 @@
       "attr": "commerceNoteTextTransform",
       "fields": {
         "css_property": "text-transform",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/commerce-note",
+      "attr": "margin",
+      "fields": {
+        "css_property": "margin",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/commerce-note",
+      "attr": "padding",
+      "fields": {
+        "css_property": "padding",
         "css_element": "wrapper"
       }
     },

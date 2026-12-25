@@ -132,4 +132,40 @@ final class CommerceLookBasketItemRowTest extends TestCase {
 		$this->assertStringNotContainsString( 'wc-block-cart__main', $this->css( array() ), 'unset leaves WooCommerce\'s column as it is' );
 		$this->assertStringNotContainsString( 'flex-direction', $this->css( array( 'sgsSummaryColumnGap' => array( 'desktop' => 'red;}' ) ) ), 'a value that is no length prints nothing' );
 	}
+
+	public function test_a_set_stepper_or_button_size_is_the_size_drawn(): void {
+		$css = $this->css( array( 'sgsItemQtyButtonHeight' => array( 'desktop' => '40px' ), 'sgsItemStepperHeight' => array( 'desktop' => '40px' ) ) );
+		$this->assertStringContainsString( 'quantity-selector__button{min-height:0;}', $css, 'the theme\'s 44px least size is lifted' );
+		$this->assertStringContainsString( '.wc-block-components-quantity-selector{min-height:0;}', $css );
+		$this->assertStringNotContainsString( 'min-width', $css, 'a width nobody set keeps its least size' );
+	}
+
+	public function test_the_quantity_row_the_line_and_remove_take_the_drafts_spacing(): void {
+		$css = $this->css(
+			array(
+				'sgsItemQuantityRowMargin'     => array( 'desktop' => array( 'top' => '6px' ) ),
+				'sgsItemQuantityRowGap'        => array( 'desktop' => '12px', 'mobile' => '8px' ),
+				'sgsItemQuantityRowAlignItems' => array( 'desktop' => 'center' ),
+				'sgsItemQuantityRowFlexWrap'   => array( 'desktop' => 'wrap' ),
+				'sgsItemAlignItems'            => array( 'desktop' => 'center' ),
+				'sgsItemRemovePadding'         => array( 'desktop' => array( 'top' => '10px', 'bottom' => '10px' ) ),
+				'sgsSummaryHeadingPadding'     => array( 'desktop' => array( 'top' => '0px' ) ),
+			)
+		);
+		$row = $this->declarations( $css, '.wc-block-cart-item__quantity' );
+		foreach ( array( 'margin-top:6px', 'gap:12px', 'align-items:center', 'flex-wrap:wrap' ) as $want ) {
+			$this->assertStringContainsString( $want, $row, "the quantity and Remove row prints $want" );
+		}
+		$this->assertStringContainsString( 'gap:8px', $css, 'a phone gap of its own' );
+		$this->assertStringContainsString( 'padding-top:10px', $this->declarations( $css, 'wc-block-cart-item__remove-link' ) );
+		$this->assertStringContainsString( 'padding-top:0', $this->declarations( $css, 'wc-block-cart__totals-title' ) );
+		$this->assertStringNotContainsString( 'flex-wrap', $this->css( array( 'sgsItemQuantityRowFlexWrap' => array( 'desktop' => 'sideways' ) ) ), 'a word off the list prints nothing' );
+	}
+
+	public function test_lines_drawn_as_cards_lose_the_tables_own_spacing_and_the_word_its_icon_box(): void {
+		$cards = $this->css( array( 'sgsItemBorderWidth' => array( 'desktop' => '2px' ), 'sgsItemBorderStyle' => array( 'desktop' => 'solid' ) ) );
+		$this->assertStringContainsString( '{border-spacing:0;}', $cards );
+		$this->assertStringNotContainsString( 'border-spacing', $this->css( array() ) );
+		$this->assertStringContainsString( 'wc-block-cart-item__remove-link{width:auto;height:auto;}', $this->css( $this->draft_look() ), 'the word is not held in the 24px icon box' );
+	}
 }

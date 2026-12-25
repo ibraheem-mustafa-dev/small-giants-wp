@@ -27,13 +27,27 @@
 		"inserter": true,
 		"sgs": {
 			"specRef": "30",
+			"spacingDefaults": {
+				"margin": {
+					"bottom": "1em"
+				}
+			},
+			"boxFamilies": {
+				"padding": [
+					"padding"
+				],
+				"margin": [
+					"margin"
+				]
+			},
 			"elements": {
 				"note": {
 					"label": "Note text",
 					"order": 1,
 					"motion": false,
 					"clusters": [
-						"text"
+						"text",
+						"layout"
 					],
 					"isWrapper": true,
 					"prefix": "commerceNote",
@@ -45,7 +59,9 @@
 						"css:letter-spacing": "commerceNoteLetterSpacing",
 						"css:text-transform": "commerceNoteTextTransform",
 						"css:text-align": "commerceNoteTextAlign",
-						"css:font-style": "commerceNoteFontStyle"
+						"css:font-style": "commerceNoteFontStyle",
+						"css:padding": "padding",
+						"css:margin": "margin"
 					}
 				},
 				"link": {
@@ -107,6 +123,18 @@
 		"linkUrlSource": {
 			"type": "string",
 			"default": ""
+		},
+		"padding": {
+			"type": "object",
+			"default": {
+				"desktop": {}
+			}
+		},
+		"margin": {
+			"type": "object",
+			"default": {
+				"desktop": {}
+			}
 		},
 		"commerceNoteFontSize": {
 			"type": "object",

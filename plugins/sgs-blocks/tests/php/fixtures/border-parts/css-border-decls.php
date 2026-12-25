@@ -3,7 +3,7 @@
  * Test helper: the border declarations a block of CSS prints, as a sorted list of `[media ]property:value`.
  *
  * Used by the border tests that run a writer in a child process. It reads every rule (media rules included) and keeps the
- * declarations whose property starts with `border`, plus `overflow`. A single-value `border-width` and a single-value
+ * declarations whose property starts with `border` (not `border-spacing`, a table's gap), plus `overflow`. A single-value `border-width` and a single-value
  * `border-radius` are written out as their four sides and four corners, so the shorthand and longhand spellings of one
  * border compare equal: what the element paints is what is compared, not the CSS text.
  *
@@ -73,7 +73,7 @@ function sgs_test_border_decls( string $css, array $keep = array() ): array {
 			$colon    = strpos( $decl, ':' );
 			$property = trim( substr( $decl, 0, $colon ) );
 			$value    = trim( substr( $decl, $colon + 1 ) );
-			if ( 0 !== strpos( $property, 'border' ) && 'overflow' !== $property ) {
+			if ( ( 0 !== strpos( $property, 'border' ) || 'border-spacing' === $property ) && 'overflow' !== $property ) {
 				continue;
 			}
 			if ( 'border-width' === $property && false === strpos( $value, ' ' ) ) {

@@ -375,6 +375,31 @@ export default function Edit( { attributes, setAttributes, name } ) {
 							/>
 						) }
 					</ResponsiveOverride>
+					<ResponsiveOverride
+						label={ __( 'Button height', 'sgs-blocks' ) }
+						value={ attributes.upsellButtonMinHeight }
+						onChange={ ( obj ) =>
+							setAttributes( { upsellButtonMinHeight: obj } )
+						}
+					>
+						{ ( {
+							ownValue,
+							effectiveValue,
+							inherited,
+							setOwnValue,
+						} ) => (
+							<SgsLengthControl
+								presets={ false }
+								label={ __( 'Button height', 'sgs-blocks' ) }
+								hideLabelFromVision
+								value={ ownValue || '' }
+								placeholder={
+									inherited ? effectiveValue : '44px'
+								}
+								onChange={ ( val ) => setOwnValue( val || '' ) }
+							/>
+						) }
+					</ResponsiveOverride>
 					<ShadowControl
 						label={ __( 'Button shadow', 'sgs-blocks' ) }
 						attributes={ attributes }

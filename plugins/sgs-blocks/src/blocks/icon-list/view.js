@@ -14,12 +14,13 @@
  * is progressive enhancement only; with zero JS the list still works, it
  * just has no "you are here" indicator.
  *
- * @package SGS\Blocks
+ * @package
  */
 
 import {
 	normalisePath,
 	navLinkIsCurrent,
+	mostExact,
 } from '../../shared/nav-interactivity/current-page';
 
 /**
@@ -29,10 +30,14 @@ import {
  */
 function markCurrentPage( root ) {
 	const current = normalisePath( window.location.pathname );
-	root.querySelectorAll(
-		'.sgs-icon-list__item-link[data-sgs-nav-path]'
-	).forEach( ( link ) => {
-		if ( navLinkIsCurrent( link, current ) ) {
+	const links = Array.from(
+		root.querySelectorAll( '.sgs-icon-list__item-link[data-sgs-nav-path]' )
+	);
+	const named = mostExact(
+		links.filter( ( link ) => navLinkIsCurrent( link, current ) )
+	);
+	links.forEach( ( link ) => {
+		if ( named.includes( link ) ) {
 			link.setAttribute( 'aria-current', 'page' );
 		} else {
 			link.removeAttribute( 'aria-current' );

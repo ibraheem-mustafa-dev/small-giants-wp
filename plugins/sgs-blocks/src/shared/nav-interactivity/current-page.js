@@ -9,12 +9,15 @@
  * A link whose own `href` carries a query (`/product/zookies/?sub=1`) is
  * current only when the page carries each of those parameters with the same
  * value; a link with no query of its own ignores the page's query, so a
- * tracking parameter (`?utm_source=x`) never breaks a highlight.
+ * tracking parameter (`?utm_source=x`) never breaks a highlight. Where several links of a menu name the page, the ones that
+ * match the most of its query are current: on `/product/zookies/?sub=1` the `?sub=1` link, not the plain product link beside it.
  *
  * A menu with "Mark the page's own item" on also takes the page's own choice (`data-sgs-nav-current-key` on its root, the
- * identifier of the item the page belongs to, set in the page's meta `sgs_nav_current_item`): the top-level link whose
- * `data-sgs-nav-key` equals it is current when no link names the page by its own path and query. A link that does name the page
- * wins, so a page that is itself a menu item, and `?sub=1` style items, keep their own marks. Computed here, on the page's own URL.
+ * identifier of the item the page belongs to, set in the page's meta `sgs_nav_current_item`; each top-level link carries its own
+ * as `data-sgs-nav-key`). Three rules, first match first: a link whose own query the page carries is current (`?sub=1` style items
+ * keep their marks); else the page's chosen item is, or, where links inside that item name the page, those links; else the links that
+ * name the page by its address. So a product page that says it belongs to Shop marks Shop, not a row that links to the product.
+ * Computed here, on the page's own URL.
  *
  * An in-page link (its `href` attribute is only a fragment, `#modal-size-guide`)
  * names a spot on whatever page it sits on, not a page, so it never marks
@@ -65,37 +68,52 @@ export function navLinkIsCurrent( link, current ) {
 }
 
 /**
- * Mark the current-page links of one menu root: aria-current="page" on each link in `selector` that names the page by its own
- * path and query, and, when no link of that kind anywhere on the page does, on the link whose `data-sgs-nav-key` equals the
- * root's `data-sgs-nav-current-key` (the page's own item, "Mark the page's own item"). Every other link loses the mark.
+ * Of the links that name the page, the ones whose own address says the most about it (the most query parameters of their own).
+ *
+ * @param {HTMLAnchorElement[]} links Links that name the current page.
+ * @return {HTMLAnchorElement[]} The most exact of them; links that say equally much all stay.
+ */
+export function mostExact( links ) {
+	const count = ( link ) =>
+		Array.from( new URLSearchParams( link.search ) ).length;
+	const most = Math.max( 0, ...links.map( count ) );
+	return links.filter( ( link ) => count( link ) === most );
+}
+
+/**
+ * Mark the current-page links of one menu root (the three rules at the top of this file) with aria-current="page". Every other
+ * link in `selector` loses the mark. The rules read every menu of this kind on the page, as a menu drawn in two halves is two blocks.
  *
  * @param {HTMLElement} root     The menu root.
  * @param {string}      selector The menu's links that carry `data-sgs-nav-path` (top level and sublinks).
- * @return {boolean} Whether the page's own item took the mark.
+ * @return {boolean} Whether the page belongs to an item it chose itself.
  */
 export function markCurrentLinks( root, selector ) {
 	const current = normalisePath( window.location.pathname );
 	const key = root.dataset.sgsNavCurrentKey || '';
 	const links = Array.from( root.querySelectorAll( selector ) );
-	const named = links.filter( ( link ) => navLinkIsCurrent( link, current ) );
-	const pageNamed =
-		named.length > 0 ||
-		( '' !== key &&
-			Array.from( document.querySelectorAll( selector ) ).some(
-				( link ) => navLinkIsCurrent( link, current )
-			) );
-	const keyed =
-		'' !== key && ! pageNamed
-			? links.filter( ( link ) => link.dataset.sgsNavKey === key )
-			: [];
+	const names = ( link ) => navLinkIsCurrent( link, current );
+	const all = key ? Array.from( document.querySelectorAll( selector ) ) : [];
+	const chosen = all.some( ( link ) => link.search && names( link ) )
+		? []
+		: all.filter( ( link ) => link.dataset.sgsNavKey === key );
+	const inChosen = ( link ) =>
+		chosen.some( ( item ) => item.closest( 'li' )?.contains( link ) );
+	const inside = links.filter(
+		( link ) => names( link ) && inChosen( link )
+	);
+	let marked = mostExact( links.filter( names ) );
+	if ( chosen.length > 0 ) {
+		marked = inside.length > 0 ? mostExact( inside ) : chosen;
+	}
 	links.forEach( ( link ) => {
-		if ( named.includes( link ) || keyed.includes( link ) ) {
+		if ( marked.includes( link ) ) {
 			link.setAttribute( 'aria-current', 'page' );
 		} else {
 			link.removeAttribute( 'aria-current' );
 		}
 	} );
-	return keyed.length > 0;
+	return chosen.length > 0;
 }
 
 /**

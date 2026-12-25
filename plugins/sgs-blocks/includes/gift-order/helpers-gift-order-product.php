@@ -13,6 +13,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/helpers-gift-order-look.php';
+
 if ( ! function_exists( 'sgs_gift_order_is_product_page' ) ) {
 	/**
 	 * Whether the block is being drawn on a single-product page.
@@ -86,7 +88,7 @@ if ( ! function_exists( 'sgs_gift_order_product_html' ) ) {
 
 		$wrapper = get_block_wrapper_attributes(
 			array(
-				'class'       => 'sgs-gift-order sgs-gift-order--product',
+				'class'       => 'sgs-gift-order sgs-gift-order--product' . ( '' !== sgs_gift_order_look_css( $attributes ) ? ' ' . sgs_gift_order_scope_class( $attributes ) : '' ),
 				'data-config' => (string) wp_json_encode( $config ),
 			)
 		);

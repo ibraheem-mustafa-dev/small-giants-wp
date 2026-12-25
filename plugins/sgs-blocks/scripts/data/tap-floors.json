@@ -2,7 +2,8 @@
  "_meta": {
   "rule": "Ruling 11 (Bean, 2026-10-23): a block's own size setting overrules the 44px house minimum; a tap area fits its own shape. Each entry is a literal 44px floor in a block that has size settings, on an element none of those settings sizes, so 44px stays SGS's own default there.",
   "checker": "plugins/sgs-blocks/scripts/check-tap-floors.py --check",
-  "key": "block + the rule's selector (whitespace collapsed; a rule inside an @-block is prefixed with its at-rule heads) + the property; a render-code floor in includes/ is keyed by its file path"
+  "key": "block + the rule's selector (whitespace collapsed; a rule inside an @-block is prefixed with its at-rule heads) + the property; a render-code floor in includes/ is keyed by its file path",
+  "beaten": "A literal stylesheet minimum on an element a saved size sizes elsewhere, where the two never meet. key: block :: setting :: the rule's selector :: the property."
  },
  "house": [
   {
@@ -688,6 +689,24 @@
    "selector": ".sgs-product-search__dialog .sgs-product-search__close",
    "property": "min-height",
    "reason": "Settings checked: the submit* set (the search button's look) only; no setting sizes this element, so 44px is SGS's own default."
+  }
+ ],
+ "beaten": [
+  {
+   "key": "sgs/brand-strip :: maxHeight :: .sgs-brand-strip__item--text, .sgs-brand-strip--layout-row .sgs-brand-strip__item :: min-height",
+   "reason": "A brand shown as text, or in the row layout, is sized by its words (width and height auto): Maximum height sizes logo tiles only, so it never reaches this element."
+  },
+  {
+   "key": "sgs/brand-strip :: maxHeightTablet :: .sgs-brand-strip__item--text, .sgs-brand-strip--layout-row .sgs-brand-strip__item :: min-height",
+   "reason": "A brand shown as text, or in the row layout, is sized by its words (width and height auto): Maximum height sizes logo tiles only, so it never reaches this element."
+  },
+  {
+   "key": "sgs/brand-strip :: maxHeightMobile :: .sgs-brand-strip__item--text, .sgs-brand-strip--layout-row .sgs-brand-strip__item :: min-height",
+   "reason": "A brand shown as text, or in the row layout, is sized by its words (width and height auto): Maximum height sizes logo tiles only, so it never reaches this element."
+  },
+  {
+   "key": "sgs/process-steps :: numberSize :: .sgs-process-steps--layout-list .sgs-process-steps__number :: min-width",
+   "reason": "The list layout draws the number as plain text with no badge (width and height auto), so the badge size never reaches it; the minimum keeps one- and two-digit numbers in line."
   }
  ]
 }

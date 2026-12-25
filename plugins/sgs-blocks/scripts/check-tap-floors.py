@@ -32,7 +32,15 @@ And each `var(--sgs-x, 44px)` fallback: a FINDING when no PHP or JS under the pl
 (a fallback no setting can replace is a literal floor in disguise).
 And each register entry that matches no floor in the tree: a FINDING (stale).
 
-Theme stylesheets and editor stylesheets are out of scope: no block setting reaches them.
+A SAVED SIZE NEVER LOSES TO A STYLESHEET MINIMUM. The framework DB's setting_placements table names, measured in a browser,
+the element each setting paints and the properties it changes there. A setting that paints a width or height, and no
+minimum in that direction, on an element some stylesheet (the block's own, or the theme's, which the shop's settings
+share) holds at a literal minimum of any size draws nothing below that minimum: a FINDING. Fix it by printing the
+minimum with the size (`min-width:0`), by reading the setting in the minimum, or list it under `beaten` in
+data/tap-floors.json with the reason the two never meet. Only a setting named for a size is judged (a layout or
+switch setting that also changes a width is not a size someone saved).
+
+Theme and editor stylesheets are out of scope for the 44px list itself: no block setting reaches their other elements.
 
 THE TRIAD (no --fix: the right floor for each element is a judgement, so each fix is hand-written)
   --survey [--json]  every floor with its class
@@ -285,13 +293,99 @@ def scan(root: Path, sized: dict[str, list[str]], register: dict[str, str], prin
     return {"floors": floors, "findings": findings}
 
 
+AXIS = {"width": "width", "inline-size": "width", "height": "height", "block-size": "height"}
+MIN_AXIS = {"min-width": "width", "min-inline-size": "width", "min-height": "height", "min-block-size": "height"}
+SIZE_NAME = re.compile(r"(Size|Width|Height)(Tablet|Mobile)?$")
+NOT_SIZE_NAME = re.compile(r"(Border|FontSize|LineHeight|Stroke|^fullWidth$)", re.I)
+LITERAL_LENGTH = re.compile(r"(?<![\w.-])(?:\d+\.?\d*|\.\d+)(?:px|rem|em)\b")
+THEME_CSS = PLUGIN.parents[1] / "theme" / "sgs-theme" / "assets" / "css"
+
+
+def subjects(selector: str) -> set[str]:
+    """The classes of the element each selector in a list styles (its tag where it has none); a pseudo-element is its own."""
+    out: set[str] = set()
+    selector = re.sub(r":(?:not|has)\((?:[^()]|\([^()]*\))*\)", "", selector)
+    selector = re.sub(r":(?:where|is)\(([^()]*)\)", r"\1", selector)
+    for one in selector.split(","):
+        last = re.split(r"[\s>+~]+", one.strip())[-1]
+        name, _, pseudo = last.partition("::")
+        out |= {c + ("::" + pseudo if pseudo else "") for c in (re.findall(r"\.[\w-]+", name) or [name])}
+    return out - {""}
+
+
+def literal_minimum(value: str) -> bool:
+    """Whether a min-* value holds a length above 0 that no custom property can replace."""
+    bare = re.sub(r"var\((?:[^()]|\([^()]*\))*\)", "", value)
+    return any(float(re.match(r"[\d.]+", m.group(0)).group(0)) > 0 for m in LITERAL_LENGTH.finditer(bare))
+
+
+def minimums(path: Path) -> list[dict]:
+    """Every literal minimum of a stylesheet."""
+    return [
+        {"path": path, "line": line, "selector": sel, "property": prop, "value": value}
+        for line, sel, decls in iter_rules(path.read_text(encoding="utf-8"))
+        for prop, value in decls
+        if prop in MIN_AXIS and literal_minimum(value)
+    ]
+
+
+def load_placements(db_path: Path = DB) -> list[tuple]:
+    """(block, setting, properties painted, selector) of every resting placement, from the framework DB (read-only)."""
+    conn = sqlite3.connect(f"file:{db_path.as_posix()}?mode=ro", uri=True)
+    try:
+        rows = conn.execute("SELECT block_slug, setting, props, selector FROM setting_placements WHERE COALESCE(state, '') = ''").fetchall()
+    finally:
+        conn.close()
+    return [(b, s, set(json.loads(p or "[]")), sel) for b, s, p, sel in rows if sel]
+
+
+def beaten_sizes(placements: list[tuple], blocks_dir: Path, theme_dir: Path, listed: dict[str, str]) -> list[dict]:
+    """A finding for each saved size a stylesheet minimum beats, and for each `beaten` entry that names none."""
+    theme = [m for f in sorted(theme_dir.glob("*.css")) for m in minimums(f)] if theme_dir.exists() else []
+    own: dict[str, list[dict]] = {}
+    out, used = [], set()
+    # A setting that prints the minimum on one placement of the element releases it there.
+    released = {(b, s, sel, MIN_AXIS[p]) for b, s, props, sel in placements for p in props if p in MIN_AXIS}
+    for block, setting, props, sel in placements:
+        axes = {AXIS[p] for p in props if p in AXIS}
+        if not axes or not SIZE_NAME.search(setting) or NOT_SIZE_NAME.search(setting):
+            continue
+        if block not in own:
+            sheet = blocks_dir / block.split("/")[-1] / "style.css"
+            own[block] = minimums(sheet) if sheet.exists() else []
+        root = ".wp-block-" + block.removeprefix("core/").replace("/", "-")
+        mine = subjects(sel) - {root}
+        for m in own[block] + theme:
+            axis = MIN_AXIS[m["property"]]
+            if axis not in axes or (block, setting, sel, axis) in released or not mine & subjects(m["selector"]):
+                continue
+            k = f"{block} :: {setting} :: {m['selector']} :: {m['property']}"
+            if k in used:
+                continue
+            used.add(k)
+            if k not in listed:
+                out.append({"path": m["path"].name if m["path"].is_relative_to(theme_dir) else f"src/blocks/{m['path'].parent.name}/style.css",
+                            "line": m["line"], "block": block, "selector": m["selector"], "property": f"{m['property']}: {m['value']}",
+                            "value": m["value"], "why": f"beats a smaller {setting}; key: {k}"})
+    for k in sorted(set(listed) - used):
+        out.append({"path": REGISTER.name, "line": 0, "block": k.split(" :: ")[0], "selector": k, "property": "", "value": "",
+                    "why": "`beaten` entry matches no minimum over a saved size (stale)"})
+    return out
+
+
+def load_beaten(path: Path = REGISTER) -> dict[str, str]:
+    return {e["key"]: e["reason"] for e in json.loads(path.read_text(encoding="utf-8")).get("beaten", [])}
+
+
 def load_register(path: Path = REGISTER) -> dict[str, str]:
     data = json.loads(path.read_text(encoding="utf-8"))
     return {key(e["block"], e["selector"], e["property"]): e["reason"] for e in data["house"]}
 
 
 def run(root: Path = BLOCKS) -> dict:
-    return scan(root, load_sized_blocks(), load_register(), printed_vars())
+    result = scan(root, load_sized_blocks(), load_register(), printed_vars())
+    result["findings"] += beaten_sizes(load_placements(), root, THEME_CSS, load_beaten())
+    return result
 
 
 def cmd_survey(as_json: bool) -> int:
@@ -374,6 +468,32 @@ def cmd_self_test() -> int:
         ok = len(result["findings"]) == want_findings
         failed += 0 if ok else 1
         print(f"{'ok  ' if ok else 'FAIL'} {name}: {len(result['findings'])} finding(s)")
+    # A saved size against a stylesheet minimum of any length.
+    size_cases = {
+        # name: (block css, theme css, properties the setting paints, setting name, listed keys, expected findings)
+        "block minimum over a saved size": (".sgs-demo__thumb { min-width: 48px; }", "", {"width"}, "thumbSize", [], 1),
+        "theme minimum over a shop size": ("", ".sgs-demo__thumb, .x { min-height: 2.75rem; }", {"height"}, "thumbHeight", [], 1),
+        "size that prints its minimum too": (".sgs-demo__thumb { min-width: 48px; }", "", {"width", "min-width"}, "thumbSize", [], 0),
+        "minimum in the other direction": (".sgs-demo__thumb { min-height: 48px; }", "", {"width"}, "thumbSize", [], 0),
+        "minimum that reads a property": (".sgs-demo__thumb { min-width: var(--sgs-demo-thumb, 48px); }", "", {"width"}, "thumbSize", [], 0),
+        "minimum of nothing": (".sgs-demo__thumb { min-width: 0px; }", "", {"width"}, "thumbSize", [], 0),
+        "minimum on another element": (".sgs-demo__thumb img { min-width: 48px; }", "", {"width"}, "thumbSize", [], 0),
+        "minimum on its pseudo-element": (".sgs-demo__thumb::after { min-width: 48px; }", "", {"width"}, "thumbSize", [], 0),
+        "layout switch that changes a width": (".sgs-demo__thumb { min-width: 48px; }", "", {"width"}, "thumbLayout", [], 0),
+        "listed with a reason": (".sgs-demo__thumb { min-width: 48px; }", "", {"width"}, "thumbSize", ["sgs/demo :: thumbSize :: .sgs-demo__thumb :: min-width"], 0),
+        "stale listed entry": ("", "", {"width"}, "thumbSize", ["sgs/demo :: thumbSize :: .gone :: min-width"], 1),
+    }
+    for name, (css, theme_css, props, setting, listed, want_findings) in size_cases.items():
+        with tempfile.TemporaryDirectory() as tmp:
+            blocks, theme = Path(tmp) / "blocks", Path(tmp) / "theme"
+            (blocks / "demo").mkdir(parents=True)
+            theme.mkdir()
+            (blocks / "demo" / "style.css").write_text(css, encoding="utf-8")
+            (theme / "shop.css").write_text(theme_css, encoding="utf-8")
+            got = beaten_sizes([("sgs/demo", setting, props, ".sgs-demo .sgs-demo__thumb")], blocks, theme, {k: "fixture" for k in listed})
+        ok = len(got) == want_findings
+        failed += 0 if ok else 1
+        print(f"{'ok  ' if ok else 'FAIL'} {name}: {len(got)} finding(s)")
     # A media atom's Size base writes background-size and never sizes a tap target.
     with tempfile.TemporaryDirectory() as tmp:
         db = Path(tmp) / "fixture.db"

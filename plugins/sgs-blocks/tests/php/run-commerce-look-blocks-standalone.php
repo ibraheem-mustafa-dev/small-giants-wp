@@ -55,11 +55,23 @@ function harness( string $slug, array $attrs ): array {
 	);
 }
 
+/**
+ * The gift box's look rules with the instance class taken out of the selectors, so each case below reads as the rule it prints.
+ *
+ * @param array $attrs Block attributes.
+ * @return string
+ */
+function gift_look( array $attrs ): string {
+	$css = sgs_gift_order_look_css( $attrs );
+	ok( '' === $css || ! preg_match( '/(?:^|[},{])\.sgs-gift-order(?!-[0-9a-f]{8}\.)/', $css ), 'gift: every rule starts at the instance class' );
+	return str_replace( '.' . sgs_gift_order_scope_class( $attrs ) . '.', '.', $css );
+}
+
 $box = static fn( string $v ): array => array( 'top' => $v, 'right' => $v, 'bottom' => $v, 'left' => $v );
 
 // sgs/gift-order: panel, tile, field.
-ok( '' === sgs_gift_order_look_css( array() ), 'gift: no look settings print nothing' );
-$gift = sgs_gift_order_look_css(
+ok( '' === gift_look( array() ), 'gift: no look settings print nothing' );
+$gift = gift_look(
 	array(
 		'giftPanelBackground'          => '#fff7ee',
 		'giftPanelBorderWidth'         => $box( '2px' ),
@@ -78,17 +90,17 @@ ok( str_contains( $gift, '.sgs-gift-order{background' ) && str_contains( $gift, 
 ok( str_contains( $gift, 'border-top-left-radius:26px;' ), 'gift: panel radius' );
 ok( str_contains( $gift, 'padding-top:20px;padding-right:20px;' ), 'gift: panel padding' );
 ok( str_contains( $gift, '.sgs-gift-order__tile--selected{background' ) && str_contains( $gift, 'border-color:#445566' ), 'gift: chosen tile' );
-ok( str_contains( $gift, '--selected:not(:has(:focus-visible)){outline-color:transparent;}' ) && ! str_contains( sgs_gift_order_look_css( array( 'giftTileSelectedBackground' => '#ffeecc' ) ), 'outline' ), 'gift: an edge or shadow of its own replaces the chosen ring; a fill alone keeps it' );
+ok( str_contains( $gift, '--selected:not(:has(:focus-visible)){outline-color:transparent;}' ) && ! str_contains( gift_look( array( 'giftTileSelectedBackground' => '#ffeecc' ) ), 'outline' ), 'gift: an edge or shadow of its own replaces the chosen ring; a fill alone keeps it' );
 ok( str_contains( $gift, '.sgs-gift-order__input,.sgs-gift-order .sgs-gift-order__textarea{background' ), 'gift: field fill through the form writer' );
 ok( str_contains( $gift, '.sgs-gift-order .sgs-gift-order__input,.sgs-gift-order .sgs-gift-order__textarea{background-color:#ffffff;border-color:#aabbcc;}' ), 'gift: field border colour' );
 
 ok( str_contains( $gift, 'box-shadow:4px 4px 0px 0px #3a2a22' ), 'gift: chosen tile shadow' );
 
 ok( str_contains( $gift, '--sgs-gift-tile-min-height:76px;' ) && str_contains( $gift, '--sgs-gift-tile-min-height:60px;' ), 'gift: tile minimum height per device' );
-ok( ! str_contains( sgs_gift_order_look_css( array() ), 'min-height' ), 'gift: tile height unset prints nothing' );
+ok( ! str_contains( gift_look( array() ), 'min-height' ), 'gift: tile height unset prints nothing' );
 
 // sgs/gift-order: field sizing and text settings (basket, checkout and product page).
-$sizing = sgs_gift_order_look_css(
+$sizing = gift_look(
 	array(
 		'giftTilePadding'     => array( 'desktop' => $box( '14' ), 'mobile' => $box( '10' ) ),
 		'giftFieldPadding'    => array( 'desktop' => array( 'top' => '12', 'right' => '14', 'bottom' => '12', 'left' => '14' ) ),
@@ -119,11 +131,11 @@ ok( str_contains( $sizing, '.sgs-gift-order .sgs-gift-order__textarea{' ) && str
 ok( str_contains( $sizing, '.sgs-gift-order .sgs-gift-order__help{' ) && str_contains( $sizing, 'font-size:14px' ) && str_contains( $sizing, 'color:#5e4a3d' ), 'gift: hint text' );
 ok( str_contains( $sizing, 'text-align:right' ) && str_contains( $sizing, 'font-size:13px' ), 'gift: character count' );
 foreach ( array( 'padding', 'min-height', 'accent-color', 'font-size', 'text-align' ) as $prop ) {
-	ok( ! str_contains( sgs_gift_order_look_css( array() ), $prop ), 'gift: ' . $prop . ' unset prints nothing' );
+	ok( ! str_contains( gift_look( array() ), $prop ), 'gift: ' . $prop . ' unset prints nothing' );
 }
 
 // sgs/gift-order: the choice tiles' two lines of type and the number of tiles side by side (F-66).
-$tiles = sgs_gift_order_look_css(
+$tiles = gift_look(
 	array(
 		'giftTileLabelFontFamily' => 'caveat',
 		'giftTileLabelFontSize'   => array( 'desktop' => 24 ),
@@ -137,10 +149,10 @@ ok( str_contains( $tiles, '.sgs-gift-order .sgs-gift-order__tile-label{' ) && st
 ok( str_contains( $tiles, '.sgs-gift-order .sgs-gift-order__tile-text{' ) && str_contains( $tiles, 'font-weight:700' ), 'gift: tile second line type' );
 ok( str_contains( $tiles, '.sgs-gift-order .sgs-gift-order__tiles{grid-template-columns:repeat(2,minmax(0,1fr));}' ), 'gift: tiles side by side on desktop' );
 ok( 1 === preg_match( '/@media[^{]*\{\.sgs-gift-order \.sgs-gift-order__tiles\{grid-template-columns:repeat\(1,minmax\(0,1fr\)\);\}\}/', $tiles ), 'gift: one tile per row on phones' );
-ok( ! str_contains( sgs_gift_order_look_css( array( 'giftTileColumns' => array( 'desktop' => 9 ) ) ), 'grid-template-columns' ), 'gift: a count outside 1 to 4 prints nothing' );
-ok( ! str_contains( sgs_gift_order_look_css( array( 'giftTileColumns' => array( 'desktop' => '2;}x{' ) ) ), 'grid-template-columns' ), 'gift: a count with other text prints nothing' );
+ok( ! str_contains( gift_look( array( 'giftTileColumns' => array( 'desktop' => 9 ) ) ), 'grid-template-columns' ), 'gift: a count outside 1 to 4 prints nothing' );
+ok( ! str_contains( gift_look( array( 'giftTileColumns' => array( 'desktop' => '2;}x{' ) ) ), 'grid-template-columns' ), 'gift: a count with other text prints nothing' );
 foreach ( array( 'tile-label', 'tile-text', 'grid-template-columns' ) as $needle ) {
-	ok( ! str_contains( sgs_gift_order_look_css( array() ), $needle ), 'gift: ' . $needle . ' unset prints nothing' );
+	ok( ! str_contains( gift_look( array() ), $needle ), 'gift: ' . $needle . ' unset prints nothing' );
 }
 
 // sgs/gift-order on a product page: the tick box, the hint and the note box, ticked and not.
@@ -163,6 +175,14 @@ ok( str_contains( $on_html, 'Sam' ) && ! str_contains( $off_html, 'Sam' ), 'gift
 ok( ! str_contains( $on_html, 'style=' ) && ! str_contains( $on_html, 'sgs-gift-order__input' ), 'gift product: no inline style and no recipient field' );
 ok( str_contains( $on_html, 'nonce' ), 'gift product: the route nonce travels with the markup' );
 ok( 'Left 3 of 10: 7' === sgs_gift_order_count_text( 'Left %1$d of %2$d: %3$d', 3, 10 ), 'gift product: count text placeholders' );
+
+// Two boxes on one page: each look is on its own class, and the markup carries it.
+$one = array( 'giftPanelPadding' => array( 'desktop' => $box( '20' ) ) );
+$two = array( 'giftPanelPadding' => array( 'desktop' => $box( '8' ) ) );
+ok( sgs_gift_order_scope_class( $one ) !== sgs_gift_order_scope_class( $two ), 'gift: two looks, two classes' );
+ok( str_contains( sgs_gift_order_look_css( $one ), '.' . sgs_gift_order_scope_class( $one ) . '.sgs-gift-order{' ) && ! str_contains( sgs_gift_order_look_css( $one ), sgs_gift_order_scope_class( $two ) ), 'gift: a box styles only itself' );
+ok( str_contains( sgs_gift_order_product_html( $one, $cfg, array( 'on' => false, 'to' => '', 'message' => '' ) ), sgs_gift_order_scope_class( $one ) ), 'gift: the printed box carries its class' );
+ok( 'sgs-gift-order-0a1b2c3d' === sgs_gift_order_scope_class( array( 'className' => 'x sgs-gift-order-0a1b2c3d' ) ), 'gift: the editor names the class of its own preview' );
 
 // sgs/commerce-note.
 $base = array( 'text' => 'Hello', 'linkLabel' => 'Go', 'linkUrl' => 'https://example.test' );
@@ -188,6 +208,9 @@ ok( str_contains( $ul['css'], ' a{text-decoration-line:underline;' ) && str_cont
 ok( ! str_contains( $off['css'], 'text-decoration' ) && ! str_contains( $off['css'], 'link-min-height' ), 'note: link underline and tap height unset print nothing' );
 $mh = harness( 'sgs/commerce-note', $base + array( 'commerceNoteLinkMinHeight' => array( 'desktop' => 0, 'mobile' => '44px' ) ) );
 ok( str_contains( $mh['css'], '{--sgs-commerce-note-link-min-height:0px;}' ) && str_contains( $mh['css'], '{--sgs-commerce-note-link-min-height:44px;}' ), 'note: link tap height per device' );
+$spaced = harness( 'sgs/commerce-note', $base + array( 'padding' => array( 'desktop' => array( 'top' => '6px' ) ), 'margin' => array( 'desktop' => array( 'bottom' => '0px' ), 'mobile' => array( 'bottom' => '8px' ) ) ) );
+ok( str_contains( $spaced['css'], 'padding-top:6px' ) && str_contains( $spaced['css'], 'margin-bottom:0px' ) && str_contains( $spaced['css'], 'margin-bottom:8px' ), 'note: padding and margin per device' );
+ok( ! str_contains( $off['css'], 'padding' ) && ! str_contains( $off['css'], 'margin' ), 'note: spacing unset prints nothing' );
 
 // sgs/free-delivery-bar: track border.
 $fd_off = harness( 'sgs/free-delivery-bar', array( 'freeDeliveryThresholdOverride' => '35' ) );
