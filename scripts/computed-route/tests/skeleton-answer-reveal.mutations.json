@@ -1,0 +1,4 @@
+[
+	{ "file": "lib/skeleton-widgets.mjs", "find": "const answer = shownEl ?? hit;", "replace": "const answer = shownEl;", "why": "a closed panel's answer names no draft element, so Fill reads none of its look" },
+	{ "file": "lib/skeleton-widgets.mjs", "find": "const reveal = ref && hit?.reveal ?", "replace": "const reveal = false ?", "why": "the revealed element is read with no state that shows it" }
+]

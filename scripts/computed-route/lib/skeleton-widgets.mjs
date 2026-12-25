@@ -47,9 +47,13 @@ export function innermostLoop( t ) {
 // (the inventory's `revealed`): the unit's control and its panel are stamped by the same loop, so they carry the same copy number.
 // revealed: the inventory's revealed elements; templateOf( element ): an element's template key; panel: the panel template's key;
 // control: the unit's control element key. Null when no revealed element is that panel's copy.
-export function revealedText( { revealed, templateOf, panel, control } ) {
+export function revealedPanel( { revealed, templateOf, panel, control } ) {
 	const copy = parseInstanceKey( control )?.copy;
-	const hit = null == copy ? null : revealed.find( ( r ) => templateOf( r ) === panel && parseInstanceKey( r.key )?.copy === copy );
+	return ( null == copy ? null : revealed.find( ( r ) => templateOf( r ) === panel && parseInstanceKey( r.key )?.copy === copy ) ) ?? null;
+}
+
+export function revealedText( args ) {
+	const hit = revealedPanel( args );
 	return hit ? String( hit.words || hit.allText || '' ).trim() || null : null;
 }
 
@@ -719,8 +723,13 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 				handover.push( { owner: 'content-page', kind: 'text', detail: `the panel of item ${ index + 1 } ("${ m.words( u.control ) || controlTexts( u.control ).map( m.words ).join( ' ' ) }") is not readable from the draft's data (field ${ texts[ 0 ].name }): write it in the item` } );
 				continue;
 			}
-			const ref = shownEl ? finder( shownEl ) : null;
-			inner.push( { name: block, attributes: { [ attr ]: value }, ...( ref ? { draftRef: ref } : {} ), innerBlocks: [] } );
+			// With no unit open at load the answer is linked to the element the draft printed when it was opened, with the state
+			// that shows it, so Fill reads its look there.
+			const hit = shownEl ? null : revealedPanel( { revealed: m.revealed, templateOf: tkOf, panel: t.key, control: u.control.key } );
+			const answer = shownEl ?? hit;
+			const ref = answer ? finder( answer ) : null;
+			const reveal = ref && hit?.reveal ? { draftReveal: { component: hit.reveal.component, keys: hit.reveal.keys } } : {};
+			inner.push( { name: block, attributes: { [ attr ]: value }, ...( ref ? { draftRef: ref } : {} ), ...reveal, innerBlocks: [] } );
 		}
 		return { inner, handover };
 	};
