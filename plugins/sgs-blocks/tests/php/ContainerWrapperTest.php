@@ -283,6 +283,27 @@ final class ContainerWrapperTest extends TestCase {
 	}
 
 	/**
+	 * A capped, centred outer asks for a stretch width when its parent is a flex column, in each
+	 * of the three shapes a max-width is saved in; an uncapped outer asks for none.
+	 */
+	public function test_a_capped_outer_stretches_inside_a_flex_column(): void {
+		$rule   = '/:where\(\.sgs-hero__content,\.sgs-container--stack,[^{]*\)>:where\(\.sgs-container-[a-z0-9]+\)\{[^}]*width:stretch;box-sizing:border-box\}/';
+		$shapes = array(
+			'flat'       => array( 'maxWidth' => '1240px' ),
+			'flat tiers' => array(
+				'maxWidth'       => '1240px',
+				'maxWidthMobile' => '100%',
+			),
+			'object'     => array( 'maxWidth' => array( 'desktop' => '1240px' ) ),
+		);
+		foreach ( $shapes as $label => $attrs ) {
+			$html = SGS_Container_Wrapper::render( $attrs, null, '<p>x</p>', 'section' );
+			$this->assertMatchesRegularExpression( $rule, $html, $label );
+		}
+		$this->assertStringNotContainsString( 'width:stretch', SGS_Container_Wrapper::render( array(), null, '<p>x</p>', 'section' ), 'no max width, no stretch' );
+	}
+
+	/**
 	 * Background layers render for every KIND (D6: background/overlay are not gated on
 	 * container_kind), and a photo paints as a real <img> inside the shared .sgs-bg-media
 	 * element (Spec 49; the background lives in `backgroundSource`, the old `backgroundImage`

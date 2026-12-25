@@ -291,6 +291,20 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 	}
 
 	/**
+	 * The stretch width a max-width outer needs when its parent is a flex column.
+	 *
+	 * Auto side margins stop a flex column stretching its child, so a capped, centred outer
+	 * there shrinks to its content. Keyed on the parent: in a flex row the same width would
+	 * grow the outer. Zero specificity, so any width the block sets overrides it.
+	 *
+	 * @param string $selector The outer's scoped selector.
+	 * @return string CSS rule.
+	 */
+	private static function column_stretch_css( string $selector ): string {
+		return ':where(.sgs-hero__content,.sgs-container--stack,.sgs-container--stack>.sgs-container__inner,.sgs-mega-panel__content,.sgs-mega-group,.sgs-mega-aside,.sgs-nav-drawer__body)>:where(' . $selector . '){width:-webkit-fill-available;width:-moz-available;width:stretch;box-sizing:border-box}';
+	}
+
+	/**
 	 * Whether a per-device length setting holds a usable length at any device.
 	 *
 	 * @param mixed $value The stored `{desktop,tablet,mobile}` value.
@@ -2179,6 +2193,9 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			if ( $has_base_max_width && $uid ) {
 				$responsive_css .= '.' . $uid . '{max-width:' . $base_max_width_css_value
 					. ( $base_max_width_margin_auto ? ';margin-inline:auto' : '' ) . '}';
+				if ( $base_max_width_margin_auto ) {
+					$responsive_css .= self::column_stretch_css( '.' . $uid );
+				}
 			}
 
 			// Base OUTER scoped rule (Spec 32 no-inline contract) — min-height /
@@ -2421,6 +2438,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 				// decide the winner per viewport. Cascade: base → tablet(≤1023) → mobile(≤767).
 				if ( $has_responsive_max_width && '' !== $max_width ) {
 					$responsive_css .= '.' . $uid . '{max-width:' . $sgs_css_length( $max_width ) . ';margin-inline:auto}';
+					$responsive_css .= self::column_stretch_css( '.' . $uid );
 				}
 				if ( '' !== $max_width_tablet ) {
 					$responsive_css .= SGS_Breakpoints::media( 'tablet' ) . '{.' . $uid . '{max-width:' . $max_width_tablet . '}}';
@@ -3350,6 +3368,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 				// flat path is untouched and cannot double-emit.
 				if ( $sgs_tier_object_has_value( $attributes['maxWidth'] ?? null ) ) {
 					$responsive_css .= $obj_outer_sel . '{margin-inline:auto}';
+					$responsive_css .= self::column_stretch_css( $obj_outer_sel );
 				}
 			}
 
