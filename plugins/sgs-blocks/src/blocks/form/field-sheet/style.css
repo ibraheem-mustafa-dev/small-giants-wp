@@ -491,7 +491,8 @@ select.sgs-form-field__input {
 .sgs-form-field--textarea:where(:not(.sgs-form-field--static-label)) .sgs-form-field__label {
 	position: absolute;
 	top: 2.3rem;
-	left: 1rem;
+	/* Where the typed text starts: the form's field padding and border (render.php), else the stylesheet's 1rem. */
+	left: var(--sgs-form-label-rest-left, 1rem);
 	margin: 0;
 	color: var(--wp--preset--color--text-muted, #555);
 	pointer-events: none;

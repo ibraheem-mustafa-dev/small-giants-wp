@@ -600,6 +600,30 @@ foreach ( $sgs_field_tier_specs as $sgs_field_spec ) {
 	}
 }
 
+// A floating label starts where the typed text starts: the field's left padding plus its left border, on each device
+// that sets a left padding. With none set the stylesheet's 1rem stands.
+$sgs_field_pads   = sgs_responsive_normalise_object( $attributes['fieldPadding'] ?? null, true );
+$sgs_field_widths = sgs_border_width_boxes( $attributes['fieldBorderWidth'] ?? null );
+$sgs_label_tiers  = array();
+$sgs_pad_left     = '';
+$sgs_edge_left    = '1px';
+$sgs_label_left   = '';
+foreach ( array( 'desktop', 'tablet', 'mobile' ) as $sgs_tier ) {
+	$sgs_side      = $sgs_field_height( $sgs_field_pads[ $sgs_tier ]['left'] ?? '' );
+	$sgs_pad_left  = '' !== $sgs_side ? $sgs_side : $sgs_pad_left;
+	$sgs_width_box = sgs_border_width_box_for_tier( $sgs_field_widths, $sgs_tier );
+	if ( null !== $sgs_width_box ) {
+		$sgs_side      = $sgs_field_height( $sgs_width_box['left'] ?? '' );
+		$sgs_edge_left = in_array( $sgs_side, array( '', '0' ), true ) ? '0px' : $sgs_side;
+	}
+	$sgs_next_left = '' !== $sgs_pad_left ? 'calc(' . ( '0' === $sgs_pad_left ? '0px' : $sgs_pad_left ) . ' + ' . $sgs_edge_left . ')' : '';
+	if ( $sgs_next_left !== $sgs_label_left ) {
+		$sgs_label_left               = $sgs_next_left;
+		$sgs_label_tiers[ $sgs_tier ] = array( '--sgs-form-label-rest-left:' . $sgs_label_left );
+	}
+}
+$sgs_field_css .= sgs_emit_tier_decls( '.' . $sgs_form_uid, $sgs_label_tiers );
+
 // Field-control and field-label typography (fieldFontSize and the rest of the
 // field* set, labelFontSize and the rest of the label* set) through the shared
 // helper, so font-size for the control is emitted here and nowhere else. Both

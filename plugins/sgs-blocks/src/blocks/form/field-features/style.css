@@ -42,7 +42,7 @@
 
 .sgs-form-field.sgs-form-field--label-inside.sgs-form-field--label-inside.sgs-form-field--label-inside .sgs-form-field__label {
 	top: 1.25rem;
-	left: 1rem;
+	left: var(--sgs-form-label-rest-left, 1rem);
 	/* The textarea's positioned .sgs-form-field__control wrapper follows the label in the DOM and would paint over it. */
 	z-index: 1;
 }
@@ -55,7 +55,7 @@
 .sgs-form-field.sgs-form-field--label-inside.sgs-form-field--label-inside.sgs-form-field--label-inside:has(.sgs-form-field__input:not(:placeholder-shown)) .sgs-form-field__label {
 	/* The form's floated label offset (labelFloatedOffset) when set, else the inside variant's own lift. */
 	top: var(--sgs-form-label-floated-top, 0.5rem);
-	left: 1rem;
+	left: var(--sgs-form-label-rest-left, 1rem);
 }
 
 /* Default padding: two classes, so it outranks the form's one-class field padding but sits under an author's scoped padding rule. */
