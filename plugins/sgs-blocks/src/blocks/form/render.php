@@ -518,7 +518,7 @@ $sgs_field_border = sgs_border_element_decls(
 	'field',
 	$sgs_field_sel,
 	array(
-		'colour' => array(
+		'colour'      => array(
 			'base'  => 'fieldBorderColour',
 			'hover' => 'fieldBorderColourHover',
 		),
@@ -526,7 +526,7 @@ $sgs_field_border = sgs_border_element_decls(
 		'width_tiers' => true,
 	)
 );
-$sgs_field_decls  = array_merge( $sgs_field_decls, $sgs_field_border['base'] );
+$sgs_field_decls = array_merge( $sgs_field_decls, $sgs_field_border['base'] );
 if ( ! empty( $sgs_field_decls ) ) {
 	$sgs_field_css .= $sgs_field_sel . '{' . implode( ';', $sgs_field_decls ) . ';}';
 }

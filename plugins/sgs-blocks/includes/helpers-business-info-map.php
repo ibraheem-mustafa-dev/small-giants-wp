@@ -61,8 +61,8 @@ if ( ! function_exists( 'sgs_business_info_map_bar_css' ) ) {
 		if ( 'over' === ( $attributes['mapBarPlacement'] ?? '' ) ) {
 			$css .= ':where(' . $root_sel . ' .sgs-business-map){height:400px;}' . $root_sel . ' .sgs-business-map iframe{flex:1 1 0;height:0;min-height:0;}' . $bar . '{flex:none;flex-wrap:nowrap;}';
 		}
-		$decls  = array();
-		$fill   = sgs_colour_value( isset( $attributes['mapBarBackground'] ) ? (string) $attributes['mapBarBackground'] : '' );
+		$decls = array();
+		$fill  = sgs_colour_value( isset( $attributes['mapBarBackground'] ) ? (string) $attributes['mapBarBackground'] : '' );
 		if ( '' !== $fill ) {
 			$decls[] = 'background-color:' . $fill;
 		}
@@ -79,7 +79,7 @@ if ( ! function_exists( 'sgs_business_info_map_bar_css' ) ) {
 				'radius' => false,
 			)
 		);
-		$decls  = array_merge( $decls, $border['base'] );
+		$decls = array_merge( $decls, $border['base'] );
 		if ( $decls ) {
 			$css .= $bar . '{' . implode( ';', $decls ) . ';}';
 		}
