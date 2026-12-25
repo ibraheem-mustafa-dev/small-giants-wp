@@ -1856,7 +1856,8 @@
 					"match": {
 						"ownText": true,
 						"text": "words",
-						"control": false
+						"control": false,
+						"notInside": {"square": true, "inAnchor": "lines"}
 					},
 					"perRoot": true,
 					"pick": {
@@ -1868,7 +1869,8 @@
 								"match": {
 									"ownText": true,
 									"text": "words",
-									"control": false
+									"control": false,
+									"notInside": {"square": true, "inAnchor": "lines"}
 								},
 								"atLeast": 2
 							}
