@@ -74,7 +74,7 @@ const FILLS_BOX = /^(auto|cover|contain|100%|auto auto|100% 100%|100% auto|auto 
 // read width, so a rule never holds one width's layout at another.
 const LAYOUT = /^(display|position|top|right|bottom|left|inset(-.+)?|float|clear|(min-|max-)?(width|height)|(min-|max-)?(inline|block)-size|flex(-.+)?|grid(-.+)?|order|justify-.+|align-.+|place-.+|gap|row-gap|column-gap|margin(-.+)?|aspect-ratio)$/;
 // The properties that place an element out of flow.
-const PLACING = /^(position|top|right|bottom|left|inset(-.+)?)$/;
+const PLACING = /^(position|top|right|bottom|left|inset(-.+)?|z-index)$/;
 const MOTION_REST = /^(transform|transform-origin|rotate)$/;
 const ALIGN = /^(justify-content|align-items|align-content|justify-items|align-self|justify-self)$/;
 // The properties the motion layer holds at rest: its `rest` fields' CSS properties, and `transform` (with `rotate`) where
@@ -480,6 +480,36 @@ function heldInside( { cal, rec, node, reads, r, snapshot } ) {
 	return null;
 }
 
+// The properties of one element's box look: its border, corners and ground.
+const BOX_UNIT = /^(border(-(top|right|bottom|left))?-(width|style|color)|border(-(top|bottom)-(left|right))?-radius|background(-color)?)$/;
+// Whether a setting this instance holds paints, at rest, one of the matched properties on a part.
+const heldOn = ( cal, node, slot, matches ) => Object.entries( cal?.settings || {} ).some( ( [ a, c ] ) => ! c.state && ! [ undefined, null, '' ].includes( node.attributes?.[ a ] ) && ( c.slots || [ c.slot ] ).some( ( p ) => LOOSE( p ) === LOOSE( slot ) ) && paintedProps( c ).some( ( p ) => matches( p ) || longhandsOf( p ).some( matches ) ) );
+
+// One part draws a draft element's box. Where several parts read that element and this instance holds some of the box by a setting on one
+// of them, that part, or null: a border style or radius left on a twin would draw a second box inside the first.
+function boxHolder( { cal, rec, node, reads, r } ) {
+	if ( r.row.state || ! BOX_UNIT.test( canonicalName( r.row.property ) ) ) {
+		return null;
+	}
+	const holders = rec.targets.filter( ( t ) => ( t.id === r.target.id || oneElement( reads, t, r.target ) ) && heldOn( cal, node, t.slot, ( p ) => BOX_UNIT.test( p ) ) );
+	return 1 === holders.length ? holders[ 0 ] : null;
+}
+
+// Whether a border style on a part would have no width but the browser's 3px `medium`: no kept row and no setting gives the part one, and
+// calibration measured its default width as zero.
+function widthless( { cal, node, kept, target, prop } ) {
+	const side = /^border-(top|right|bottom|left)-style$/.exec( prop )?.[ 1 ];
+	const sides = side ? [ side ] : SIDE_KEYS;
+	const covers = ( p ) => 'border-width' === p || sides.some( ( k ) => `border-${ k }-width` === p );
+	const drawn = ( v ) => ! /^0(px)?(\s+0(px)?)*$/.test( String( v ).trim() );
+	if ( kept.some( ( k ) => k.target.id === target.id && covers( canonicalName( k.row.property ) ) && Object.values( statedValues( k.row ) ).some( drawn ) ) || heldOn( cal, node, target.slot, covers ) ) {
+		return false;
+	}
+	const paint = Object.entries( cal?.elements || {} ).find( ( [ slot ] ) => LOOSE( slot ) === LOOSE( target.slot ) )?.[ 1 ];
+	const widths = Object.values( paint || {} ).flatMap( ( at ) => sides.map( ( k ) => at?.[ `border-${ k }-width` ] ) ).filter( ( v ) => undefined !== v );
+	return widths.length > 0 && ! widths.some( drawn );
+}
+
 // The value a flat or per-device setting holds at a read width: a tier object falls outwards (mobile to tablet to desktop), as the
 // plugin's media queries do. A box object (one value per side, itself flat or inside a tier) is one value only for a `side`: the
 // side of the row's property, given where the setting's own property is the four-sided shorthand that lists it (border-width for
@@ -738,7 +768,9 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 		for ( const pin of ( settingPinned.get( rec.index ) || [] ).filter( ( p ) => ! followed( p ) ) ) {
 			pinThroughSetting( { pin, rec, node, cal, prop: pin.row.property, ctx: { reads, db, calFor, snapshot }, out } ) || kept.push( pin );
 		}
-		for ( const r of rows ) {
+		// Whether a row of one of these targets places the element out of flow (absolute, fixed).
+		const outOfFlow = ( ids ) => rows.some( ( x ) => 'position' === canonicalName( x.row.property ) && ids.includes( x.target.id ) && Object.values( statedValues( x.row ) ).some( ( v ) => /^(absolute|fixed)$/.test( String( v ).trim() ) ) );
+		for ( let r of rows ) {
 			const host = followed( r );
 			if ( host ) {
 				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `it follows the text colour of ${ host.slot || 'the root' }, which ${ host.attr } holds; no rule, so it keeps following` } );
@@ -788,7 +820,19 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			// here) holds it. Written on the outer part too, it draws a second box round the inner one (a form field's root round its
 			// input). What sizes or places the element (LAYOUT) stays with the twin rule below. An inner part that reads only the
 			// properties it names (`only`: a glyph drawn as a character) holds just those.
-			const inner = ! r.row.state && ! LAYOUT.test( canonicalName( r.row.property ) ) ? rec.targets.find( ( t ) => t.id !== r.target.id && nests( r.target.slot, t.slot ) && ( ! t.only?.length || t.only.includes( r.row.property ) ) && oneElement( reads, t, r.target ) ) : null;
+			const holder = boxHolder( { cal, rec, node, reads, r } );
+			if ( holder && holder.id !== r.target.id ) {
+				const moved = holder.slot || 'the root';
+				if ( rows.some( ( x ) => x.target.id === holder.id && ! x.row.state && x.row.property === r.row.property ) ) {
+					out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `${ moved } reads the same draft element and draws its box by a setting; its own row holds ${ r.row.property } there` } );
+					continue;
+				}
+				out.notes.push( `${ r.row.node } ${ rec.name } ${ r.row.property }: ${ r.target.slot || 'the root' } and ${ moved } read one draft element; a setting draws its box on ${ moved }, so the row is written there` );
+				r = { ...r, target: holder };
+			}
+			// The stacking order of a root placed out of flow goes with its position, on the root.
+			const stacked = 'z-index' === canonicalName( r.row.property ) && 0 === depth( r.target.slot ) && outOfFlow( [ r.target.id, ...rec.targets.filter( ( t ) => oneElement( reads, t, r.target ) ).map( ( t ) => t.id ) ] );
+			const inner = ! holder && ! stacked && ! r.row.state && ! LAYOUT.test( canonicalName( r.row.property ) ) ? rec.targets.find( ( t ) => t.id !== r.target.id && nests( r.target.slot, t.slot ) && ( ! t.only?.length || t.only.includes( r.row.property ) ) && oneElement( reads, t, r.target ) ) : null;
 			if ( inner ) {
 				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `${ inner.slot } reads the same draft element and paints it; its own row holds ${ r.row.property } there` } );
 				out.notes.push( `${ r.row.node } ${ rec.name } ${ r.row.property }: ${ r.target.slot || 'the root' } and ${ inner.slot } read one draft element; held on ${ inner.slot }, the inner of the two, not written on ${ r.target.slot || 'the root' }` );
@@ -803,7 +847,7 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			const [ a, b ] = [ rank( r ), rank( twin ) ];
 			// Where the element is placed out of flow (absolute, fixed), its position and offsets move the whole block: the root's, never
 			// an inner part's, which would move inside a box still taking its place in the flow.
-			const placed = PLACING.test( canonicalName( r.row.property ) ) && ( 0 === a[ 0 ] || 0 === b[ 0 ] ) && rows.some( ( x ) => 'position' === canonicalName( x.row.property ) && [ r.target.id, twin.target.id ].includes( x.target.id ) && Object.values( statedValues( x.row ) ).some( ( v ) => /^(absolute|fixed)$/.test( String( v ).trim() ) ) );
+			const placed = PLACING.test( canonicalName( r.row.property ) ) && ( 0 === a[ 0 ] || 0 === b[ 0 ] ) && outOfFlow( [ r.target.id, twin.target.id ] );
 			const first = placed ? 0 === a[ 0 ] : a[ 0 ] > b[ 0 ] || ( a[ 0 ] === b[ 0 ] && a[ 1 ] > b[ 1 ] );
 			const [ win, lose ] = first ? [ r, twin ] : [ twin, r ];
 			kept[ kept.indexOf( twin ) ] = win;
@@ -894,6 +938,10 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			if ( heldPaint ) {
 				refuse( r, `${ heldPaint.attr }: ${ heldPaint.why }; a rule would paint it twice or undo it` );
 				out.notes.push( `${ row.node } ${ rec.name } ${ row.property } ${ row.value }: not written, ${ heldPaint.why } (divergence from the draft's own declaration)` );
+				continue;
+			}
+			if ( /^border(-(top|right|bottom|left))?-style$/.test( prop ) && Object.values( statedValues( row ) ).some( ( v ) => 'none' !== String( v ).trim() ) && widthless( { cal, node, kept, target, prop } ) ) {
+				refuse( r, `${ target.slot || 'the root' } has no border width, so a border style alone would draw the browser's 3px border` );
 				continue;
 			}
 			// The draft's side padding sits inside its element's border box. A size this instance holds on a part that is the root's
