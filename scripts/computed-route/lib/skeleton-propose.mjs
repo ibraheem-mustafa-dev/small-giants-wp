@@ -435,7 +435,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		const row = record( e, r, { attributes: a, ...( Object.keys( carry ).length ? { carried: said } : {} ), ...( missing.length ? { carriedMissing: missing } : {} ), ...( clash.length ? { stale: [ r.stale, ...clashSaid ].filter( Boolean ).join( '; ' ) } : {} ) } );
 		const slots = {};
 		// Each half's bar at its own element, and the far side's items at its first link.
-		const halves = splitAt && R.splitMenu?.slots ? splitSlots( { at: splitAt, link: splitAt !== e ? e : null, finder, settings: R.splitMenu.slots, calibrated: calSettings( block ) } ) : null;
+		const halves = splitAt && R.splitMenu?.slots ? splitSlots( { at: splitAt, link: splitAt !== e ? e : null, finder, settings: R.splitMenu.slots, calibrated: calSettings( block, node ) } ) : null;
 		halves && Object.assign( slots, halves.slots );
 		// The far half's outer element is the group the group's own container reads too, so the half reads its parts only
 		// (lib/fill-skeleton.mjs: draftSlotsOnly): its bar gap and items, never the group's root.
@@ -464,19 +464,19 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		const inputSlot = 'formControl' === r.rule && r.absorb ? fieldInputSlot( { db, rules: R.formControl, block, calSettings, calKeys } ) : null;
 		const anchorAt = 'formControl' === r.rule && r.anchor ? m.byKey[ r.anchor ] : null;
 		anchorAt && Object.assign( node, { draftRef: finder( anchorAt ), draftFingerprint: m.fingerprint( anchorAt ) } );
-		const controlSlot = anchorAt ? inputSlot ?? fieldControlSlot( { block, tag: view.realTag( e ), calKeys, calTags, pathAttrs: calParts( block )?.pathAttrs } ) : inputSlot;
+		const controlSlot = anchorAt ? inputSlot ?? fieldControlSlot( { block, tag: view.realTag( e ), calKeys, calTags, pathAttrs: calParts( block, node )?.pathAttrs } ) : inputSlot;
 		controlSlot && ( slots[ controlSlot ] = finder( e ) );
 		// A block whose children are the draft's repeated units keeps their parts' look as its own settings: a closed and an
 		// open unit's row, header, icon and answer are read at the calibrated children's paths (lib/skeleton-child-slots.mjs::unitSlots).
 		const unitCfg = r.units ? R[ r.rule ]?.childSlots : null;
-		const us = unitCfg ? unitSlots( { cfg: unitCfg, units: r.units.units, open: r.units.open, m, finder, settings: calSettings( block ), revealed: inventory.revealed || [], attrs: calParts( block )?.pathAttrs ?? null } ) : null;
+		const us = unitCfg ? unitSlots( { cfg: unitCfg, units: r.units.units, open: r.units.open, m, finder, settings: calSettings( block, node ), revealed: inventory.revealed || [], attrs: calParts( block, node )?.pathAttrs ?? null } ) : null;
 		us && Object.assign( slots, us.slots );
 		us?.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...us.notes ] );
 		// The draft elements an accordion's own filter draws, for the surface that reads their look (lib/fill-part-look-modes.mjs).
 		r.filterParts && Object.assign( node, { draftFilter: r.filterParts, draftPieceParts: r.filterReads } );
 		// An option picker's chips (rules.optionSet.chipSlots): the chip part's settings are read at the draft's chips.
 		const chipCfg = R.optionSet?.chipSlots;
-		const chipRead = r.chips && chipCfg && db ? chipSlots( { db, block, part: chipCfg.part, chips: r.chips.map( ( k ) => m.byKey[ k ] ).filter( Boolean ), finder, calibrated: calSettings( block ) } ) : null;
+		const chipRead = r.chips && chipCfg && db ? chipSlots( { db, block, part: chipCfg.part, chips: r.chips.map( ( k ) => m.byKey[ k ] ).filter( Boolean ), finder, calibrated: calSettings( block, node ) } ) : null;
 		chipRead && Object.assign( slots, chipRead.slots );
 		chipRead?.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...chipRead.notes ] );
 		// Items the draft's code builds (no stamped element): the first item's element, at its child-index path from the
@@ -486,10 +486,10 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		// The draft element holding those items (the first item's parent, the draft element itself or an element inside it) is
 		// where the block's own item container is read (lib/skeleton-part-slots.mjs::itemSlots `container`).
 		const holder = r.firstItem ? itemHolder( m, m.byKey[ r.firstItem ], e ) : null;
-		const codeSlots = r.codeItem ? codeItemSlots( { at: r.codeItem, settings: R[ r.rule ]?.items?.slots, calibrated: calSettings( block ) } ) : r.firstItem && m.byKey[ r.firstItem ] && R[ r.rule ]?.itemSlots ? itemSlots( { finder: finder( m.byKey[ r.firstItem ] ), settings: R[ r.rule ].itemSlots, calibrated: calSettings( block ), container: holder ? finder( holder ) : null } ) : null;
+		const codeSlots = r.codeItem ? codeItemSlots( { at: r.codeItem, settings: R[ r.rule ]?.items?.slots, calibrated: calSettings( block, node ) } ) : r.firstItem && m.byKey[ r.firstItem ] && R[ r.rule ]?.itemSlots ? itemSlots( { finder: finder( m.byKey[ r.firstItem ] ), settings: R[ r.rule ].itemSlots, calibrated: calSettings( block, node ), container: holder ? finder( holder ) : null } ) : null;
 		codeSlots && Object.assign( slots, codeSlots.slots );
 		// The glyph a code-built strip repeats between its items is read at the block's separator part, at the first item's glyph element.
-		const separatorSlot = r.separatorAt && R[ r.rule ]?.items?.separator?.part && db ? codeItemPartSlot( { db, block, cal: { settings: calSettings( block ) }, part: R[ r.rule ].items.separator.part, at: r.separatorAt } ) : null;
+		const separatorSlot = r.separatorAt && R[ r.rule ]?.items?.separator?.part && db ? codeItemPartSlot( { db, block, cal: { settings: calSettings( block, node ) }, part: R[ r.rule ].items.separator.part, at: r.separatorAt } ) : null;
 		separatorSlot && Object.assign( slots, separatorSlot.slots );
 		// A strip's items each read for whether the draft draws them at a width (lib/fill-item-gate.mjs): the item part is the one the first
 		// item's calibrated slot names (`<part>:nth-of-type(1)`), each item's draft element is the target `>item:<n>`, and an item that is one of
@@ -504,7 +504,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		}
 		// A first item that is also the block's text part (a strip of text links: `rules.<rule>.textItems.part`) is read at that part's
 		// slots too (lib/skeleton-part-slots.mjs::partElementSlots).
-		const textPart = r.itemPart && r.firstItem && m.byKey[ r.firstItem ] && db ? partElementSlots( { db, block, part: r.itemPart, finder: finder( m.byKey[ r.firstItem ] ), calibrated: calSettings( block ) } ) : null;
+		const textPart = r.itemPart && r.firstItem && m.byKey[ r.firstItem ] && db ? partElementSlots( { db, block, part: r.itemPart, finder: finder( m.byKey[ r.firstItem ] ), calibrated: calSettings( block, node ) } ) : null;
 		textPart && Object.assign( slots, textPart.slots );
 		textPart?.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...textPart.notes ] );
 		// Elements the block draws as named parts of itself (`partElements` on a verdict: a card's title and sub-line) are each read
@@ -518,19 +518,19 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		// icon, so the icon's settings are read at that style's svg, never at the part another style would draw.
 		// The style is the bare one (`items.icons`) or, for icons in a painted box, the circle one (`items.boxedIcons`).
 		const iconSpec = r.iconMode && r.codeItem ? [ R[ r.rule ]?.items?.icons, R[ r.rule ]?.items?.boxedIcons ].find( ( x ) => x && r.iconMode[ x.setting ] === x.value ) ?? null : null;
-		const iconRead = iconSpec && db ? codeIconSlots( { at: r.codeItem, settings: iconSpec.slots, calibrated: calSettings( block ), modeSettings: modeSettingsOf( db, block, iconSpec.value ) } ) : null;
+		const iconRead = iconSpec && db ? codeIconSlots( { at: r.codeItem, settings: iconSpec.slots, calibrated: calSettings( block, node ), modeSettings: modeSettingsOf( db, block, iconSpec.value ) } ) : null;
 		iconRead && Object.assign( slots, iconRead.slots );
 		iconRead?.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...iconRead.notes ] );
 		// A block that styles one part of each entry (a timeline's year ring) reads that part at the draft element printing the
 		// entry's field in the loop's first copy (`rules.itemFieldSlots`, lib/skeleton-item-field-slots.mjs).
-		const fieldRead = itemFieldSlots( { rule: R.itemFieldSlots, db, block, rootKey: e.key, inventory, factRecord, rootComponent, calibrated: calSettings( block ), finder, byKey: m.byKey } );
+		const fieldRead = itemFieldSlots( { rule: R.itemFieldSlots, db, block, rootKey: e.key, inventory, factRecord, rootComponent, calibrated: calSettings( block, node ), finder, byKey: m.byKey } );
 		Object.assign( slots, fieldRead.slots );
 		fieldRead.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...fieldRead.notes ] );
 		// A picture-tile grid in the overlay style draws its caption (the glyph above the title) in one layer of its own: the draft's
 		// element holding the title is read at the settings `rules.pictureTileGrid.captionSettings` name, at the slots calibration
 		// measured them at (lib/skeleton-picture-tiles.mjs `captionAt`), and the pairing then leaves the glyph part to the glyph.
-		const caption = r.captionAt && m.byKey[ r.captionAt ] && R[ r.rule ]?.captionSettings ? itemSlots( { finder: finder( m.byKey[ r.captionAt ] ), settings: R[ r.rule ].captionSettings, calibrated: calSettings( block ), what: 'the caption’s look' } ) : null;
-		const captionTitle = caption && m.byKey[ r.captionTitleAt ] && R[ r.rule ].captionTitleSettings ? itemSlots( { finder: finder( m.byKey[ r.captionTitleAt ] ), settings: R[ r.rule ].captionTitleSettings, calibrated: calSettings( block ), what: 'the caption title’s look' } ) : null;
+		const caption = r.captionAt && m.byKey[ r.captionAt ] && R[ r.rule ]?.captionSettings ? itemSlots( { finder: finder( m.byKey[ r.captionAt ] ), settings: R[ r.rule ].captionSettings, calibrated: calSettings( block, node ), what: 'the caption’s look' } ) : null;
+		const captionTitle = caption && m.byKey[ r.captionTitleAt ] && R[ r.rule ].captionTitleSettings ? itemSlots( { finder: finder( m.byKey[ r.captionTitleAt ] ), settings: R[ r.rule ].captionTitleSettings, calibrated: calSettings( block, node ), what: 'the caption title’s look' } ) : null;
 		[ caption, captionTitle ].forEach( ( c ) => c && Object.assign( slots, c.slots ) );
 		[ caption, captionTitle ].forEach( ( c ) => c?.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...c.notes ] ) );
 		// A pinned track's block reads its header row's pieces at its own parts, takes the hint's words, and draws the touch strip
@@ -540,8 +540,8 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			const strips = stripElements( { pin, m, tplOf } );
 			// The strip draws the same entries in a loop of its own: each part the pinned form reads at its first card is read at the strip's
 			// first card for the widths the strip is drawn at (lib/fill-read-alternates.mjs).
-			const partsOf = ( s ) => itemFieldSlots( { rule: R.itemFieldSlots, db, block, rootKey: s.key, inventory, factRecord, rootComponent, calibrated: calSettings( block ), finder, byKey: m.byKey } ).slots;
-			const pinRead = trackReads( { rule: R.pinnedPanelRow, db, block, e, panel: panelOfTrack.get( e.key ) ?? null, strips, m, finder, calibrated: calSettings( block ), own: slots, partsOf } );
+			const partsOf = ( s ) => itemFieldSlots( { rule: R.itemFieldSlots, db, block, rootKey: s.key, inventory, factRecord, rootComponent, calibrated: calSettings( block, node ), finder, byKey: m.byKey } ).slots;
+			const pinRead = trackReads( { rule: R.pinnedPanelRow, db, block, e, panel: panelOfTrack.get( e.key ) ?? null, strips, m, finder, calibrated: calSettings( block, node ), own: slots, partsOf } );
 			Object.assign( slots, pinRead.slots );
 			Object.assign( a, pinRead.attributes );
 			// The unwrapped stage's own box (its viewport-wide width and the side margins that centre it) is read for the timeline's box
@@ -553,7 +553,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		}
 		// A rule whose block is the draft control itself and draws that control as one of its own parts (`rules.<rule>.selfPart`:
 		// the cart a header's basket button is, whose trigger the button is) reads the control at that part's slot.
-		const self = R[ r.rule ]?.selfPart && db && ! r.action ? partSlots( { db, block, cal: { settings: calSettings( block ) }, part: R[ r.rule ].selfPart, opener: e, m, finder, named: r.triggerParts ? Object.entries( R[ r.rule ].selfPartRoles || {} ).map( ( [ role, part ] ) => ( { part, element: m.byKey[ [].concat( r.triggerParts[ role ] ?? [] )[ 0 ] ] ?? null } ) ) : [] } ) : null;
+		const self = R[ r.rule ]?.selfPart && db && ! r.action ? partSlots( { db, block, cal: { settings: calSettings( block, node ) }, part: R[ r.rule ].selfPart, opener: e, m, finder, named: r.triggerParts ? Object.entries( R[ r.rule ].selfPartRoles || {} ).map( ( [ role, part ] ) => ( { part, element: m.byKey[ [].concat( r.triggerParts[ role ] ?? [] )[ 0 ] ] ?? null } ) ) : [] } ) : null;
 		self && Object.assign( slots, self.slots );
 		// A glyph the draft's code draws first in the element, with no stamp of its own, is read at the layer the rule names (rules.label.leadingIcon).
 		r.leadSvg && e.drawnLead && ( slots[ r.leadSvg ] = leadFinder() );
@@ -626,7 +626,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			// The calibrated child slots of a block that draws its children (a nav's resting and current item link).
 			const listed = ( R.drawsChildren?.blocks || [] ).find( ( d ) => d.block === block );
 			const cfg = listed?.childSlots;
-			const cs = childSlots( { cfg, items: m.blockKids( e ), m, finder, settings: cfg ? calSettings( block ) : {}, states } );
+			const cs = childSlots( { cfg, items: m.blockKids( e ), m, finder, settings: cfg ? calSettings( block, node ) : {}, states } );
 			Object.keys( cs.slots ).length && ( node.draftSlots = { ...node.draftSlots, ...cs.slots }, row.slots = { ...row.slots, ...cs.slots } );
 			Object.keys( cs.wrappers ).length && ( node.draftSlotWrappers = Object.entries( cs.wrappers ).map( ( [ slot, ref ] ) => ( { slot, ref, looks: [ 'border' ] } ) ) );
 			// A block that draws a trail of links (a breadcrumb) reads its crumb, separator and current parts at the draft's own
@@ -634,7 +634,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			const address = ( x ) => ( ( r ) => ( 'address' === r.kind ? r.value : null ) )( siteLink( x?.attrs?.href ?? '', x ) );
 			// The page the trail is on: the surface's own route, read as the draft's links are (a site path counts).
 			const here = listed?.trail && surfaceRoute ? ( ( r ) => ( [ 'address', 'site' ].includes( r.kind ) ? r.value : null ) )( siteLink( surfaceRoute, { ...e, attrs: { href: surfaceRoute } } ) ) : null;
-			const ts = trailSlots( { cfg: listed?.trail, host: e, m, finder, settings: listed?.trail ? calSettings( block ) : {}, address, here, pageTitle: listed?.trail ? rowOfPage( pageMap, surfaceRoute )?.title ?? null : null } );
+			const ts = trailSlots( { cfg: listed?.trail, host: e, m, finder, settings: listed?.trail ? calSettings( block, node ) : {}, address, here, pageTitle: listed?.trail ? rowOfPage( pageMap, surfaceRoute )?.title ?? null : null } );
 			Object.keys( ts.slots ).length && ( node.draftSlots = { ...node.draftSlots, ...ts.slots }, row.slots = { ...row.slots, ...ts.slots } );
 			Object.keys( ts.states ).length && ( node.draftSlotStates = { ...node.draftSlotStates, ...ts.states } );
 			Object.assign( node.attributes, ts.attributes );
@@ -659,7 +659,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			} ) );
 			slideNotes.size && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...slideNotes ] );
 			// The slider's card setting is calibrated at the slide card: the draft's first slide card is read there.
-			const cardRead = slideBlock ? cardSlot( { cfg: R.slider?.cardSlot, card: r.slides[ 0 ], finder, settings: calSettings( block ) } ) : null;
+			const cardRead = slideBlock ? cardSlot( { cfg: R.slider?.cardSlot, card: r.slides[ 0 ], finder, settings: calSettings( block, node ) } ) : null;
 			cardRead && Object.keys( cardRead.slots ).length && ( node.draftSlots = { ...node.draftSlots, ...cardRead.slots }, row.slots = { ...row.slots, ...cardRead.slots } );
 			cardRead?.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...cardRead.notes ] );
 			// The slider's arrows and dots are the draft's buttons that call the slider's step handlers (lib/skeleton-widgets.mjs), found
@@ -671,7 +671,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 					const element = rows.find( ( x ) => x.attr_name === name )?.css_element;
 					return element ? rows.filter( ( x ) => x.css_element === element && ! x.css_state ).map( ( x ) => x.attr_name ) : [];
 				};
-				const told = controlSlots( { cfg: R.slider?.controlSlots, e, card: null, m, finder, settings: calSettings( block ), controls: r.controls, partSettings } );
+				const told = controlSlots( { cfg: R.slider?.controlSlots, e, card: null, m, finder, settings: calSettings( block, node ), controls: r.controls, partSettings } );
 				node.draftSlots = { ...node.draftSlots, ...told.slots };
 				row.slots = { ...row.slots, ...told.slots };
 				node.draftLayers = { ...node.draftLayers, ...told.layers };
@@ -774,12 +774,12 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			// paint conservation pairs them with the blocks' parts below.
 			absorbDecidedRemovals( { e, card, block, slideBlock: lone, rowOf, kids: ( x ) => m.kids( x ).filter( ( k ) => ! m.isPart( k ) ), drawn: drawnBadge } );
 			// The slider's own arrows and dots, told apart by the draft's code, are read at the slider's calibrated control slots.
-			const ctl = controlSlots( { cfg: R.slider?.controlSlots, e, card, m, finder, settings: calSettings( block ) } );
+			const ctl = controlSlots( { cfg: R.slider?.controlSlots, e, card, m, finder, settings: calSettings( block, node ) } );
 			Object.keys( ctl.slots ).length && ( node.draftSlots = { ...node.draftSlots, ...ctl.slots }, row.slots = { ...row.slots, ...ctl.slots } );
 			Object.keys( ctl.layers ).length && ( node.draftLayers = { ...node.draftLayers, ...ctl.layers } );
 			Object.keys( ctl.states ).length && ( node.draftSlotStates = { ...node.draftSlotStates, ...ctl.states } );
 			ctl.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...ctl.notes ] );
-			const cardRead = cardSlot( { cfg: R.slider?.cardSlot, card, finder, settings: calSettings( block ) } );
+			const cardRead = cardSlot( { cfg: R.slider?.cardSlot, card, finder, settings: calSettings( block, node ) } );
 			Object.keys( cardRead.slots ).length && ( node.draftSlots = { ...node.draftSlots, ...cardRead.slots }, row.slots = { ...row.slots, ...cardRead.slots } );
 			cardRead.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...cardRead.notes ] );
 		}

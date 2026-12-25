@@ -29,13 +29,13 @@ const inventory = JSON.parse( fs.readFileSync( path.join( HERE, 'fixtures', 'fix
 const OVERLAY = '.sgs-card-grid__item:nth-of-type(1) > .sgs-card-grid__image-wrap > .sgs-card-grid__overlay';
 const nodes = ( list ) => list.flatMap( ( n ) => [ n, ...nodes( n.innerBlocks || [] ) ] );
 
-function propose( { drop = [] } = {} ) {
+function propose( { drop = [], calSettings = calSettingsFor( CLIENT, CACHE ) } = {} ) {
 	const log = console.log;
 	console.log = () => {};
 	try {
 		const facts = loadFacts( { db, client: CLIENT, repo: REPO } );
 		drop.forEach( ( k ) => delete facts.decisions.rules.pictureTileGrid[ k ] );
-		const r = proposeSkeleton( { inventory, facts, surface: 'home', surfaceKind: 'page', surfaceName: 'Home', db, factRecord: null, motion: new Set(), openers: {}, calKeys: calKeysFor( CLIENT, CACHE ), calTags: calTagsFor( CLIENT, CACHE ), calSettings: calSettingsFor( CLIENT, CACHE ), calParts: calPartsFor( CLIENT, CACHE ) } );
+		const r = proposeSkeleton( { inventory, facts, surface: 'home', surfaceKind: 'page', surfaceName: 'Home', db, factRecord: null, motion: new Set(), openers: {}, calKeys: calKeysFor( CLIENT, CACHE ), calTags: calTagsFor( CLIENT, CACHE ), calSettings, calParts: calPartsFor( CLIENT, CACHE ) } );
 		return { grid: nodes( r.skeleton ).find( ( n ) => 'sgs/card-grid' === n.name ), row: r.proposal.rows.find( ( x ) => 'sgs/card-grid' === x.block ) };
 	} finally {
 		console.log = log;
@@ -65,6 +65,14 @@ test( 'before the rule: the same wrapper is the glyph part (the fault this fixes
 	assert.equal( grid.draftSlots[ `${ OVERLAY } > .sgs-card-grid__glyph` ]?.tpl, 'Root/165#0' );
 	assert.equal( grid.draftSlots[ OVERLAY ], undefined );
 	assert.ok( ( row.slotNotes || [] ).some( ( n ) => /^Root\/165#0 is sgs\/card-grid's part .*__glyph/.test( n ) ) );
+} );
+
+// A card grid with no variant draws the card style, whose caption sits elsewhere: the caption's slots are the node's own.
+test( 'the caption’s slots are those of the card the node draws (overlay), not of the block’s default card', () => {
+	const real = calSettingsFor( CLIENT, CACHE );
+	const { grid } = propose( { calSettings: ( slug, node ) => ( 'sgs/card-grid' === slug && 'overlay' !== node?.attributes?.variant ? {} : real( slug, node ) ) } );
+	assert.deepEqual( grid.draftSlots[ OVERLAY ], { tpl: 'Root/165#0' } );
+	assert.deepEqual( grid.draftSlots[ `${ OVERLAY } > .sgs-card-grid__title` ], { tpl: 'Root/168#0' } );
 } );
 
 test( 'the other tile slots are unchanged: items, the picture frames and the photo-to-come labels', () => {
