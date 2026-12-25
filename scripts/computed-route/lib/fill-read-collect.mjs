@@ -366,7 +366,12 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 					} else if ( prev ) {
 						range.selectNodeContents( prev );
 					}
-					const at = star.getBoundingClientRect();
+					// The star's own glyph: a star element may hold the space before it (" *"), which is part of the gap.
+					const glyph = document.createRange();
+					const words = star.firstChild;
+					glyph.setStart( words, words.textContent.indexOf( '*' ) );
+					glyph.setEnd( words, words.textContent.indexOf( '*' ) + 1 );
+					const at = glyph.getBoundingClientRect();
 					const rights = prev ? [ ...range.getClientRects() ].filter( ( r ) => r.width > 0 && r.top < at.bottom && r.bottom > at.top ).map( ( r ) => r.right ) : [];
 					const gap = rights.length ? at.left - Math.max( ...rights ) : null;
 					f.markGap = null !== gap && gap >= 0 ? Math.round( gap * 10 ) / 10 : null;

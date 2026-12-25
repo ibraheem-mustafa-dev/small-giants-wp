@@ -168,6 +168,9 @@ test( 'the control read measures the gap the draft leaves before its star, margi
 	assert.ok( spaced.markGap > 2 && spaced.markGap < 8, `a plain space reads ${ spaced.markGap }` );
 	assert.ok( flush.markGap >= 0 && flush.markGap < 0.5, `no space and no margin reads ${ flush.markGap }` );
 	assert.ok( margin.markSize > 0 );
+	// A star element that holds its own space (" *"): the gap is measured to the glyph, as the plain space is.
+	const held = await gapOf( '<span> *</span>' );
+	assert.ok( Math.abs( held.markGap - spaced.markGap ) < 0.5, `a space inside the star's element reads ${ held.markGap }, outside it ${ spaced.markGap }` );
 	assert.equal( ( await gapOf( ' *' ) ).markGap, undefined, 'a star inside the label\'s own words has no gap of its own' );
 } );
 
