@@ -232,14 +232,25 @@ async function formProbe( page, args ) {
 // load: `resting`, the source of lib/resting-copy.mjs::restingCopyIndex), and `picked`, the first tile a state matcher ({ attr, value };
 // a null value is any value but "false") puts in a state, null where no tile is picked or every tile is (then no tile rests and the
 // first stands).
-function tilesOf( root, matchers, resting ) {
+export function tilesOf( root, matchers, resting ) {
 	const first = root && ( root.matches( 'button, [role=radio], label' ) ? root : root.querySelector( '.sgs-form-tile, button' ) );
 	if ( ! first ) {
 		return null;
 	}
 	const group = [ ...( first.parentElement?.children ?? [] ) ].filter( ( e ) => e.tagName === first.tagName );
-	const on = ( e ) => matchers.some( ( m ) => e.hasAttribute( m.attr ) && ( null === m.value ? 'false' !== e.getAttribute( m.attr ) : e.getAttribute( m.attr ) === m.value ) );
-	const states = group.map( on );
+	const on = ( e ) => matchers.some( ( m ) => e.hasAttribute( m.attr ) && ( null === m.value ? 'false' !== e.getAttribute( m.attr ) : e.getAttribute( m.attr ) === m.value ) ) || !! e.querySelector( 'input:checked' );
+	let states = group.map( on );
+	// Plain buttons say nothing: the tile alone in its paint, among two or more that share another, is the one chosen.
+	if ( ! states.includes( true ) && group.length > 2 ) {
+		const looks = group.map( ( e ) => {
+			const s = getComputedStyle( e );
+			return [ s.backgroundColor, s.color, s.borderTopColor ].join( '|' );
+		} );
+		const times = looks.map( ( l ) => looks.filter( ( x ) => x === l ).length );
+		if ( 2 === new Set( looks ).size && 1 === times.filter( ( n ) => 1 === n ).length ) {
+			states = times.map( ( n ) => 1 === n );
+		}
+	}
 	const at = resting( states );
 	return { group, rest: at < 0 ? Math.max( group.indexOf( first ), 0 ) : at, picked: at < 0 || ! states.includes( true ) ? null : states.indexOf( true ) };
 }
