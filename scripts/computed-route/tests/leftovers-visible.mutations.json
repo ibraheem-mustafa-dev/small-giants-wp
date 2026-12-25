@@ -130,5 +130,11 @@
 		"find": "...( built ? nodeBlocks( built ) : {} ), ...nodeBlocks( tree )",
 		"replace": "...nodeBlocks( tree ), ...( built ? nodeBlocks( built ) : {} )",
 		"why": "a node both trees write is held to the built tree, so a page built from another structure passes"
+	},
+	{
+		"file": "lib/leftovers-visible.mjs",
+		"find": "Object.keys( nodeBlocks( tree ) ).map(",
+		"replace": "Object.keys( want ).map(",
+		"why": "a post is held to know every block its template prints"
 	}
 ]

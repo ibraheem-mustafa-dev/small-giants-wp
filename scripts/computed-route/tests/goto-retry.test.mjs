@@ -57,6 +57,29 @@ test( 'MUST FAIL: a failure that is not the machine\'s (a 404 page, an aborted n
 	assert.ok( ! TRANSIENT.test( 'Timeout' ) && TRANSIENT.test( 'Timeout 30000ms exceeded' ) );
 } );
 
+test( 'MUST FAIL: a page that loads but is not ready in time is loaded again, and one that is ready is not', async () => {
+	const p = page( [] );
+	const waits = [ 'page.waitForFunction: Timeout 30000ms exceeded.', null ];
+	const seen = [];
+	const ready = async ( q ) => {
+		seen.push( q === p );
+		const e = waits.shift();
+		if ( e ) {
+			throw new Error( e );
+		}
+	};
+	assert.equal( ( await gotoRetrying( p, 'http://d/', {}, { sleep, ready } ) ).url, 'http://d/' );
+	assert.deepEqual( p.calls, [ 'http://d/', 'about:blank', 'http://d/' ] );
+	assert.deepEqual( seen, [ true, true ] );
+} );
+
+test( 'MUST FAIL: the page builder opens the editor, and the leftovers check the built page, through it', () => {
+	const builder = fs.readFileSync( path.join( HERE, '..', '..', 'wp-build-page.js' ), 'utf8' );
+	assert.doesNotMatch( builder, /page\.goto\( (editorUrl|`\$\{ url \}\/wp-admin\/post\.php)/ );
+	assert.equal( builder.match( /await openEditor\(/g ).length, 2 );
+	assert.doesNotMatch( fs.readFileSync( path.join( HERE, '..', 'lib', 'leftovers-paint.mjs' ), 'utf8' ), /page\.goto\(/ );
+} );
+
 test( 'a load that works is made once, and a page that cannot go to about:blank still retries', async () => {
 	const ok = page( [] );
 	await gotoRetrying( ok, 'http://d/', {}, { sleep } );

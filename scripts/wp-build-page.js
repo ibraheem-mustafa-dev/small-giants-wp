@@ -441,18 +441,17 @@ async function main() {
 		} else {
 			editorUrl = `${ url }/wp-admin/post.php?post=${ encodeURIComponent( args.postId ) }&action=edit`;
 		}
-		await page.goto( editorUrl, { waitUntil: 'domcontentloaded', timeout: args.editorTimeout } );
+		// A load or an editor boot the site was too busy to answer in time is made once more (lib/goto-retry.mjs); nothing is saved yet.
+		const { gotoRetrying } = await import( './computed-route/lib/goto-retry.mjs' );
+		const openEditor = ( to, ready ) => gotoRetrying( page, to, { waitUntil: 'domcontentloaded', timeout: args.editorTimeout }, { ready, onRetry: ( e ) => console.error( `editor opened again: ${ String( e.message ).split( '\n' )[ 0 ] }` ) } );
+		const editorBooted = () => waitForEditor( page, args.editorTimeout );
 		try {
-			if ( templateSlug ) {
-				await page.waitForFunction(
-					() => window.wp && window.wp.blocks && window.wp.apiFetch && window.wp.blocks.getBlockTypes().length > 0,
-					{ timeout: args.editorTimeout }
-				);
-			} else {
-				await waitForEditor( page, args.editorTimeout );
-			}
+			await openEditor( editorUrl, templateSlug ? () => page.waitForFunction(
+				() => window.wp && window.wp.blocks && window.wp.apiFetch && window.wp.blocks.getBlockTypes().length > 0,
+				{ timeout: args.editorTimeout }
+			) : editorBooted );
 		} catch ( e ) {
-			fail( 3, `editor did not load at ${ editorUrl }` );
+			fail( 3, `editor did not load at ${ editorUrl }: ${ String( e.message ).split( '\n' )[ 0 ] }` );
 		}
 
 		// A post type whose own template is one block under lock "all" (sgs_header, sgs_footer, sgs_drawer) takes exactly
@@ -574,8 +573,7 @@ async function main() {
 		};
 		// Reload: every block must parse valid and serialise to what was saved.
 		const reload = async ( id ) => {
-			await page.goto( `${ url }/wp-admin/post.php?post=${ id }&action=edit`, { waitUntil: 'domcontentloaded', timeout: args.editorTimeout } );
-			await waitForEditor( page, args.editorTimeout );
+			await openEditor( `${ url }/wp-admin/post.php?post=${ id }&action=edit`, editorBooted );
 			await page.waitForTimeout( 1500 );
 			return page.evaluate( () => {
 				const invalid = [];

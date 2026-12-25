@@ -7,6 +7,7 @@ import path from 'node:path';
 import { inPool, pagePool } from '../../parity/lib/page-pool.mjs';
 import { loadChromium } from './fill-read.mjs';
 import { cssValue } from './fill-part-css.mjs';
+import { gotoRetrying } from './goto-retry.mjs';
 import { otherStructure, visibility } from './leftovers-visible.mjs';
 import { parseColour, toHex } from './normalise.mjs';
 
@@ -179,7 +180,7 @@ export async function builtReader( { load = loadChromium, pool = pagePool(), row
 		const browser = await chromium.launch();
 		try {
 			const page = await browser.newPage( { viewport: { width: 1440, height: 900 } } );
-			const answer = await page.goto( url, { waitUntil: 'load', timeout: 60000 } );
+			const answer = await gotoRetrying( page, url, { waitUntil: 'load', timeout: 60000 } );
 			return ! answer || answer.ok() ? await unpainted( page, open, live, ...trees ) : open;
 		} finally {
 			await browser.close();

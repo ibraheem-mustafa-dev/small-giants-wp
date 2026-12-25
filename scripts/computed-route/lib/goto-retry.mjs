@@ -7,11 +7,14 @@ export const TRANSIENT = /Timeout \d+ms exceeded|net::ERR_(?:CONNECTION_(?:FAILE
 
 // `page.goto( url, options )`, made again up to `tries - 1` times after a transient failure: the page goes to about:blank first (so a half-loaded
 // document is dropped) and waits `backoffMs * attempt`. `onRetry( error, attempt )` hears of each retry; the last failure is thrown.
+// `ready( page )` waits for what the load is for (an editor's own boot): its timeout is a failed load, made again the same way.
 // `sleep` and `tries` are for tests; the default is two attempts.
-export async function gotoRetrying( page, url, options = {}, { tries = 2, backoffMs = 1500, onRetry = () => {}, sleep = ( ms ) => new Promise( ( r ) => setTimeout( r, ms ) ) } = {} ) {
+export async function gotoRetrying( page, url, options = {}, { tries = 2, backoffMs = 1500, ready = null, onRetry = () => {}, sleep = ( ms ) => new Promise( ( r ) => setTimeout( r, ms ) ) } = {} ) {
 	for ( let attempt = 1; ; attempt++ ) {
 		try {
-			return await page.goto( url, options );
+			const answer = await page.goto( url, options );
+			ready && await ready( page );
+			return answer;
 		} catch ( e ) {
 			if ( attempt >= tries || ! TRANSIENT.test( String( e?.message ) ) ) {
 				throw e;

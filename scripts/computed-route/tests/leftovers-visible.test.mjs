@@ -142,6 +142,10 @@ test( 'MUST FAIL: a page built from another structure than the Fill run is not j
 	const [ filled, added ] = [ [ node( 0, 'sgs/text' ), node( 1, 'sgs/multi-button' ) ], [ node( 0, 'sgs/text' ), node( 1, 'sgs/multi-button' ), node( 2, 'sgs/text' ) ] ];
 	assert.equal( ( await unpainted( p, rows, {}, filled, added ) ).length, 0, 'a block the template build added is known from the tree it built' );
 	assert.match( ( await unpainted( p, rows, {}, [ node( 0, 'sgs/text' ), node( 1, 'sgs/button' ) ], added ) )[ 0 ].notComparable, /cr-ref-p-1 is wp-block-sgs-multi-button/, 'the built tree excuses no node the Filled tree writes as another block' );
+	const whole = [ node( 0, 'sgs/text' ), node( 1, 'sgs/multi-button' ), node( 2, 'sgs/text' ) ];
+	await p.evaluate( () => document.body.insertAdjacentHTML( 'beforeend', '<div class="cr-ref-shell-0 wp-block-sgs-container"><div class="cr-ref-shell-2 wp-block-post-content"></div></div>' ) );
+	const inShell = [ { name: 'sgs/container', attributes: { className: 'cr-ref-shell-0' }, innerBlocks: whole } ];
+	assert.equal( ( await unpainted( p, rows, {}, whole, inShell ) ).length, 0, 'a post drawn inside its template is judged by its own nodes, whatever else the template prints' );
 	assert.equal( ( await unpainted( p, rows, {}, [ node( 0, 'sgs/text' ), node( 1, 'sgs/multi-button' ), node( 2, 'sgs/text' ) ] ) ).length, 0, 'negative control: the same structure is judged, and the painted row drops' );
 	await p.close();
 } );
