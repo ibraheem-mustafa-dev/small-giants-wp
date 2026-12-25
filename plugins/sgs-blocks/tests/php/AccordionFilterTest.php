@@ -306,6 +306,21 @@ final class AccordionFilterTest extends TestCase {
 		$this->assertMatchesRegularExpression( '#\.sgs-accordion__chip\[aria-pressed="true"\]\{box-shadow:.*?translate:-2px -2px;\}#s', $html );
 	}
 
+	public function test_a_chip_hover_lift_holds_unselected_chips_and_leaves_a_selected_chip_in_its_pose(): void {
+		$root  = dirname( __DIR__, 2 );
+		$lifted = array(
+			'filterEnabled'               => true,
+			'filterChipHoverLiftDistance' => '0px',
+		);
+		$still  = $this->render_fixture( $root, 'indus', $lifted, array( 'category' => 'Trade' ) );
+		$this->assertMatchesRegularExpression( '#\.sgs-accordion__chip:not\(\[aria-pressed="true"\]\):hover[^{}]*\{transform:none;translate:none;\}#', $still );
+		$this->assertMatchesRegularExpression( '#\.sgs-accordion__chip:not\(\[aria-pressed="true"\]\)\.sgs-pressed[^{}]*\{transform:none;translate:none;\}#', $still, 'the touch half' );
+		$this->assertMatchesRegularExpression( '#\.sgs-accordion__chip\[aria-pressed="true"\]:hover[^{}]*\{transform:none;?\}#', $still, 'the selected chip keeps its translate offset' );
+		$unset = $this->render_fixture( $root, 'indus', array( 'filterEnabled' => true ), array( 'category' => 'Trade' ) );
+		$this->assertStringNotContainsString( '[aria-pressed="true"]:hover', $unset );
+		$this->assertStringNotContainsString( 'translate:none', $unset );
+	}
+
 	public function test_the_search_box_fill_height_padding_shadow_and_icon_settings_print_real_properties(): void {
 		$root = dirname( __DIR__, 2 );
 		$html = $this->render_fixture(

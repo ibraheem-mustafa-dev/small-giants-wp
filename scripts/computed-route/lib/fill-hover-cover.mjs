@@ -100,6 +100,11 @@ export function linkHoverLook( { db, block, node, target, rawSnapshot, snapshot,
 	return { [ target.slot ]: new Set( [ 'color' ] ) };
 }
 
+// Whether the draft's hover read ran on a target and moves and resizes nothing there.
+export function holdsStillOnHover( reads, id ) {
+	return hoverRead( reads, id ) && ! [ 'transform', 'translate', 'scale' ].some( ( p ) => hoverChanges( reads, id ).has( p ) );
+}
+
 // Whether the site's `default` button preset lifts on hover: its `hover-transform` is a transform that is not the identity
 // (the stylesheet falls back to it for every button a block draws that sets no lift of its own).
 export function siteLifts( rawSnapshot ) {
@@ -239,7 +244,7 @@ export function hoverCover( { node, ref, rec, target, cal, db, reads, taken = ne
 		}
 	}
 	// An unset lift distance follows the site's lift: where the site lifts and the draft's hover keeps this element still, 0 holds it still.
-	if ( siteLifts( rawSnapshot ) && ! [ 'transform', 'translate', 'scale' ].some( ( p ) => changed.has( p ) ) ) {
+	if ( siteLifts( rawSnapshot ) && holdsStillOnHover( reads, target.id ) ) {
 		for ( const sw of hoverLiftSwitches( db, rec.name ).filter( ( x ) => placed( [ x.attr ] ) && [ undefined, null, '' ].includes( node.attributes?.[ x.attr ] ) ) ) {
 			write( sw.attr, 0, 'transform', `the site's buttons lift on hover and ${ rec.name } follows that lift while ${ sw.attr } is unset; the draft's hover keeps the element still` );
 		}

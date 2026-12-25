@@ -61,8 +61,9 @@ const within = ( sel, wider ) => {
 // `reads` { part: { width: [ instance ] } }, `selectors` each part's live selector (null: the CSS writer finds it), `beyond` the block's
 // `beyondSettings`, `held( part )` the hover looks its settings hold, `boxed( part )` whether its settings draw a box, `sheet` its stylesheet's rules, and `read( part, instances )` a part's looks as no
 // setting held any of them. `presses( part )`: whether the block paints the part's pressed look itself (a button preset's active-* tokens).
-// `timed( part )`: whether it paints the part's transition itself.
-export function hoverLooks( { block, reads, selectors = {}, beyond = {}, held = () => new Set(), boxed = () => false, presses = () => false, timed = () => false, sheet = [], read } ) {
+// `timed( part )`: whether it paints the part's transition itself. `shifted( part )`: whether a setting holds the part's resting move
+// through `translate`, so the live part's resting `transform` is none.
+export function hoverLooks( { block, reads, selectors = {}, beyond = {}, held = () => new Set(), boxed = () => false, presses = () => false, timed = () => false, shifted = () => false, sheet = [], read } ) {
 	const out = [];
 	const notes = [];
 	const entryOf = ( part ) => ( 'string' === typeof beyond[ part ] ? { selector: beyond[ part ] } : beyond[ part ] ?? {} );
@@ -143,7 +144,7 @@ export function hoverLooks( { block, reads, selectors = {}, beyond = {}, held = 
 		const wider = reaching( moves );
 		const changes = new Set( Object.values( resting ).flat().flatMap( ( i ) => i.hovered.changed ) );
 		const still = [ ...new Set( [ ...wider, ...( cls ? sheetHovers( sheet, cls ) : [] ) ] ) ].filter( ( p ) => ! changes.has( p ) && ! held( part ).has( p ) );
-		still.length && valuesOf( part, resting, ( i ) => i.styles, still ).filter( ( [ , v ] ) => v ).forEach( ( [ property, draft ] ) => put( part, property, draft, { still: true } ) );
+		still.length && valuesOf( part, resting, ( i ) => i.styles, still ).filter( ( [ , v ] ) => v ).forEach( ( [ property, draft ] ) => put( part, property, 'transform' === property && shifted( part ) ? Object.fromEntries( Object.keys( draft ).map( ( w ) => [ w, 'none' ] ) ) : draft, { still: true } ) );
 		const unpressed = reaching( presser ).filter( ( p ) => ! presser.get( part )?.has( p ) );
 		unpressed.length && valuesOf( part, resting, ( i ) => i.hovered.styles, unpressed ).filter( ( [ , v ] ) => v ).forEach( ( [ property, draft ] ) => put( part, property, draft, { state: 'active' } ) );
 	}

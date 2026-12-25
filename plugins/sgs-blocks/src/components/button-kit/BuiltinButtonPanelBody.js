@@ -47,8 +47,8 @@ const TIER_TYPOGRAPHY_BASES = ROWS.filter(
 ).map( ( row ) => row.base );
 
 /** The hover lift is a length in px, at most the ceiling `includes/helpers-hover-lift.php` clamps to (SGS_HOVER_LIFT_MAX_PX). */
-const HOVER_LIFT_UNITS = [ 'px' ];
-const HOVER_LIFT_MAX_PX = 24;
+export const HOVER_LIFT_UNITS = [ 'px' ];
+export const HOVER_LIFT_MAX_PX = 24;
 
 /**
  * The content alignment choices, sgs/button's own list (its Content alignment control); the empty choice means unset.

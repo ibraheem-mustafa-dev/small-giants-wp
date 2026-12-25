@@ -480,6 +480,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 			presses: ( part ) => builtinResult.buttons.some( ( b ) => b.part === part && b.preset && presetPresses( buttonPresets, b.preset ) ),
 			timed: ( part ) => builtinResult.buttons.some( ( b ) => b.part === part && b.preset ) || blockRowsOf.some( ( r ) => part === r.css_element && /(^|,)transition/.test( r.css_property ?? '' ) && build.writes.some( ( w ) => w.attr === r.attr_name ) ),
 			held: ( part ) => heldHover( { part, rows: blockRowsOf, writes: build.writes, buttons: builtinResult.buttons } ),
+			shifted: ( part ) => build.writes.some( ( w ) => /^translate/.test( String( w.property ) ) && ( w.part === part || spec.parts[ w.part ]?.checkedFrom === part ) ),
 			read: ( part, instances ) => noSettingFor( { block: loc.block, part, partRows: [], instances, selector: null } ),
 		} );
 		notes.push( ...hovers.notes.map( ( n ) => `${ surface }: ${ n }` ) );

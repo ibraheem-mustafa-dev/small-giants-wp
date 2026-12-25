@@ -142,6 +142,10 @@ export async function readHover( { page, found, parts = [], rows, log = () => {}
 	}
 }
 
+// The hovered parts with the chosen look of each (a locator's `checkedFrom`), so a chosen control the draft holds still under the
+// pointer is read so (lib/part-look-hover-css.mjs states that stillness where the wider rule would move it).
+export const withChosen = ( parts, locators = {} ) => [ ...new Set( [ ...parts, ...parts.map( ( p ) => locators[ p ]?.checkedFrom ).filter( Boolean ) ] ) ];
+
 // The parts the page read gives a whole hovered look: each declared built-in button's, and every other part a hover-state setting of the block
 // paints (hoverRowsOf), whose hovered values buildLook writes.
 export const hoverPartsOf = ( rows, builtin = [] ) => [ ...new Set( [ ...builtin.map( ( b ) => b.part ), ...[ ...hoverRowsOf( rows ), ...liftRowsOf( rows, builtin ) ].map( ( r ) => r.css_element ) ] ) ];

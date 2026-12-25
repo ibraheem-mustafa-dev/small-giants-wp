@@ -5,6 +5,7 @@
 // when lib/motion-validate.mjs passes the whole document. The entrances sampled at 375, 768 and 1440
 // (lib/fill-entrance.mjs) are the render check: a width whose measured delay or duration differs from the code by more
 // than one sampling step writes that tier's value, and the difference is reported.
+import { readFileSync } from 'node:fs';
 import { revealImageFor } from './fill-reveal-image.mjs';
 import { stateMotionRecords, withRestPadding, withStateHover } from './fill-state-motion.mjs';
 import { validateMotionWrite, verdictProblems } from './motion-validate.mjs';
@@ -37,7 +38,7 @@ import { defaultTicker } from './fill-default-ticker.mjs';
 import { homeTargets } from './fill-motion-home.mjs';
 import { boundTransition } from './fill-motion-bound.mjs';
 import { painterPart, splitTimingLayer } from './fill-motion-painters.mjs';
-import { hoverLiftMove } from './fill-hover-cover.mjs';
+import { holdsStillOnHover, hoverLiftMove, siteLifts } from './fill-hover-cover.mjs';
 import { blockMediaSlots } from './media/slots.mjs';
 
 export { elementMotion, elementEffects, renderRefutes, widestSample } from './fill-motion-element.mjs';
@@ -390,6 +391,19 @@ export function sameTriggerResolved( records ) {
 // applies and ends.
 const onInsert = ( r ) => 'mount' === r.trigger?.type || ( 'css-animation' === r.mechanism && 'load' === r.trigger?.type && 'infinite' !== r.iterations && Infinity !== r.iterations );
 
+const STILL_BY_MOVE = JSON.parse( readFileSync( new URL( '../data/still-by-move.json', import.meta.url ), 'utf-8' ) );
+
+// A zero hover move on each part that holds still: it joins the part's motion layers, whose paint and timing stay.
+function holdStill( doc, stills, pending ) {
+	for ( const part of stills ) {
+		const hover = doc.elements[ part ]?.hover;
+		if ( undefined === hover?.state?.values?.translateY ) {
+			doc.elements[ part ] = { ...doc.elements[ part ], hover: { ...hover, state: { ...hover?.state, values: { ...hover?.state?.values, translateY: 0 } } } };
+			pending.push( part );
+		}
+	}
+}
+
 // Writes every node's sgsMotion. nodes: skeletonNodes() records; flat: tree nodes by index; refOf: tree node to ref;
 // records: the inventory's animation records; sampled: { '<target id>': { 375, 768, 1440: shapeEntrance() result } };
 // mdb: lib/motion-db.mjs::motionDb; schema: the motion schema; rawSnapshot: the client's theme snapshot; rootComponent:
@@ -453,6 +467,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 		const homes = homeTargets( n.targets, ( t ) => elementKey( t.finder, rootComponent ) );
 		const doc = { v: 1, elements: {} };
 		const pending = [];
+		const stills = new Set();
 		const boxes = [];
 		let at = null;
 		const flush = () => at && used.slice( at.from ).forEach( ( id ) => usedAt.add( `${ id }@${ at.key }` ) );
@@ -517,6 +532,10 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 			// The draft element is another target's: its records, hover and sample are written there, so this one holds none.
 			if ( homes.has( key ) && homes.get( key ) !== t.id ) {
 				continue;
+			}
+			if ( reads && STILL_BY_MOVE[ n.name ] && siteLifts( rawSnapshot ) && holdsStillOnHover( reads, t.id ) ) {
+				const part = targetName( n, t, targets, home, flat[ n.index ].attributes );
+				STILL_BY_MOVE[ n.name ].includes( part ) && stills.add( part );
 			}
 			// The box of a panel the header opens plays once: where the header menu's `panel` part plays it, this surface does not.
 			for ( const r of opened?.menuPlays ? own.filter( ( x ) => animatesBox( x, opened ) ) : [] ) {
@@ -710,6 +729,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 		if ( boxes.length ) {
 			writeLoopCss( n, boxes, { flat, ref, out } );
 		}
+		holdStill( doc, stills, pending );
 		if ( pending.length ) {
 			opened && statedCloses( doc, mdb );
 			deferred.push( () => writeNode( n, doc, [ ...new Set( pending ) ], { flat, ref, schema, out, reads } ) );

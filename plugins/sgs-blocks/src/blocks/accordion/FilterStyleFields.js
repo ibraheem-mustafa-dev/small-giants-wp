@@ -34,6 +34,10 @@ import {
 	flattenPresetSetting,
 } from '../../utils';
 import { SgsResetItem } from '../../components/SgsResetPanel';
+import {
+	HOVER_LIFT_MAX_PX,
+	HOVER_LIFT_UNITS,
+} from '../../components/button-kit/BuiltinButtonPanelBody';
 
 const OFFSET_UNITS = [
 	{ value: 'px', label: 'px', default: 0 },
@@ -266,6 +270,31 @@ export function ChipLookFields( { attributes, setAttributes } ) {
 				colour="filterChipSelectedShadowColour"
 				{ ...shared }
 			/>
+			<SgsResetItem
+				hasValue={ () =>
+					'' !== ( attributes.filterChipHoverLiftDistance ?? '' )
+				}
+				onDeselect={ () =>
+					setAttributes( { filterChipHoverLiftDistance: '' } )
+				}
+			>
+				<SgsLengthControl
+					label={ __( 'Chip hover lift', 'sgs-blocks' ) }
+					help={ __(
+						'How far a chip moves up on hover. 0 keeps it still. Empty keeps the theme’s own lift.',
+						'sgs-blocks'
+					) }
+					value={ attributes.filterChipHoverLiftDistance ?? '' }
+					units={ HOVER_LIFT_UNITS }
+					max={ HOVER_LIFT_MAX_PX }
+					presets={ false }
+					onChange={ ( val ) =>
+						setAttributes( {
+							filterChipHoverLiftDistance: val ?? '',
+						} )
+					}
+				/>
+			</SgsResetItem>
 			<SgsResetItem
 				hasValue={ () => !! attributes.filterChipSelectedOffsetX }
 				onDeselect={ () =>

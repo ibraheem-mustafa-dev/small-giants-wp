@@ -19,7 +19,7 @@ import { SCRATCH_NAME, assertUnprotected, readTargets, targetOf } from './site-t
 import { wpEvalRunner } from './calibration-refs.mjs';
 import { productAddressPhp, readLiveFacts } from './template-live-address.mjs';
 import { assertSiteContact } from './site-contact.mjs';
-import { readHover, selectorOfKey } from './part-look-hover.mjs';
+import { readHover, selectorOfKey, withChosen } from './part-look-hover.mjs';
 import { declaredFromCascade } from './part-look-declared.mjs';
 import { readPress } from './part-look-press.mjs';
 import { readTick } from './part-look-tick.mjs';
@@ -193,7 +193,8 @@ export async function stackWidth( { page, spec, pages, part, of, lo = WIDTHS.at(
 // first read located for that part at the same width (its template stamp), so the second read takes the same drawer.
 // `stacks` lists { part, of } pairs whose stacking width the surface's mode rules read (stackWidth on the first file): the result's
 // `stackBelow` maps `part|of` to that width or null.
-export async function readParts( { cache = null, ...o } ) {
+export async function readParts( { cache = null, ...asked } ) {
+	const o = { ...asked, hover: withChosen( asked.hover ?? [], asked.spec?.parts ) };
 	if ( ! cache ) {
 		return readPartsFresh( o );
 	}

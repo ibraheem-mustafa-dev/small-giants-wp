@@ -1,0 +1,5 @@
+{
+	"_comment": "Motion parts whose stylesheet lifts them by the site's button lift and has no setting that holds them still: a zero hover move on the part (translateY 0) drops that lift. Each block's stylesheet excludes an element carrying data-sgs-mh-move.",
+	"sgs/form": [ "submit-button", "next-button", "prev-button" ],
+	"sgs/whatsapp-cta": [ "root" ]
+}

@@ -376,7 +376,8 @@
               "attrMap": {
                 "css:background-color": "filterChipBackgroundHover",
                 "css:color": "filterChipColourHover",
-                "css:border-color": "filterChipBorderColourHover"
+                "css:border-color": "filterChipBorderColourHover",
+                "css:transform": "filterChipHoverLiftDistance"
               }
             },
             "current": {
@@ -636,6 +637,11 @@
     	],
     	"default": "",
     	"description": "Chip border colour (palette slug or CSS colour). Empty keeps the theme default."
+    },
+    "filterChipHoverLiftDistance": {
+      "type": "string",
+      "default": "",
+      "description": "How far an unselected filter chip moves up on hover and keyboard focus, in px. 0 keeps it still. When it is set, the selected chip keeps its resting pose. Empty keeps the theme's own lift."
     },
     "filterChipBorderColourHover": {
     	"type": [

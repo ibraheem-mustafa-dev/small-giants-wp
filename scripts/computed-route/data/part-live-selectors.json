@@ -76,6 +76,9 @@
 			"od-row": ".sgs-account__od-row--total > span:last-child",
 			"od-text": ".sgs-account__od-text"
 		},
+		"sgs/accordion": {
+			"chipPressed": ".sgs-accordion__chip[aria-pressed=\"true\"]"
+		},
 		"sgs/gift-order": {
 			"switchTick": ".sgs-gift-order__checkbox"
 		}

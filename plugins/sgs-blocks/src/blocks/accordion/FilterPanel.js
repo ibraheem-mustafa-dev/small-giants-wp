@@ -145,6 +145,7 @@ export default function FilterPanel( { attributes, setAttributes } ) {
 			filterChipShadowColour: '',
 			filterChipSelectedShadow: '',
 			filterChipSelectedShadowColour: '',
+			filterChipHoverLiftDistance: '',
 			filterChipSelectedOffsetX: '',
 			filterChipSelectedOffsetY: '',
 			filterChipsWrap: {},

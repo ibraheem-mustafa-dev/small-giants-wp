@@ -198,6 +198,7 @@ if ( ! function_exists( 'sgs_accordion_filter_categories' ) ) {
 			return sgs_colour_value( (string) ( $attributes[ $key ] ?? '' ) );
 		};
 		require_once __DIR__ . '/helpers-typography.php';
+		require_once __DIR__ . '/helpers-hover-lift.php';
 		$icon_offset = sgs_css_single_length_value( (string) ( $attributes['filterSearchIconOffset'] ?? '' ) );
 		$rules       = array(
 			'.sgs-accordion__filter'                    => array(
@@ -279,6 +280,13 @@ if ( ! function_exists( 'sgs_accordion_filter_categories' ) ) {
 		);
 		foreach ( $chip_hover as $prop => $value ) {
 			$chip_border_css .= sgs_hover_state_rules( $root_sel . ' ' . $chip_sel . ':not([aria-pressed="true"])', $prop . ':' . $value );
+		}
+
+		// The unselected chips' hover lift, in place of the stylesheet's own; 0 keeps them still. Once it is set, a selected chip
+		// keeps its resting pose on hover, its own offset included.
+		$chip_lift = sgs_hover_lift_distance_rule( $root_sel . ' ' . $chip_sel . ':not([aria-pressed="true"])', $attributes['filterChipHoverLiftDistance'] ?? '' );
+		if ( '' !== $chip_lift ) {
+			$chip_border_css .= $chip_lift . sgs_hover_state_rules( $root_sel . ' ' . $chip_sel . '[aria-pressed="true"]', 'transform:none' );
 		}
 
 		// The chips (resting and selected) and the search box take the shared layered shadow; the selected chip also takes an offset

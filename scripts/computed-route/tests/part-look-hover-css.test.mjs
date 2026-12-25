@@ -193,3 +193,14 @@ test( 'MUST FAIL: a part the draft does not press holds its hovered look under t
 	assert.deepEqual( Object.keys( pressed( hoverLooks( over( {}, '.pill.reset' ) ) ) ).sort(), [ 'reset box-shadow', 'reset transform' ], 'a narrower selector' );
 	assert.deepEqual( pressed( hoverLooks( over( {} ) ) ), {}, 'a part the press does not reach' );
 } );
+
+test( 'MUST FAIL: a still part whose resting move a setting holds through translate is held with no transform, not moved again', () => {
+	const moved = found.still.map( ( i ) => {
+		const styles = { ...i.styles, transform: 'matrix(1, 0, 0, 1, -2, -2)' };
+		return { ...i, styles, hovered: { styles, changed: [], transition: '' } };
+	} );
+	const over = { block: 'sgs/account', read, reads: { still: { 1440: moved } }, selectors: { still: '.still' }, sheet: [ { selectors: [ '.still:hover' ], body: 'transform:translateY(-2px)' } ] };
+	const held = ( more ) => hoverLooks( { ...over, ...more } ).looks.map( ( l ) => [ l.property, l.draft[ 1440 ] ] );
+	assert.deepEqual( held( {} ), [ [ 'transform', 'translate(-2px, -2px)' ] ], 'a part that rests through transform keeps that transform' );
+	assert.deepEqual( held( { shifted: () => true } ), [ [ 'transform', 'none' ] ] );
+} );
