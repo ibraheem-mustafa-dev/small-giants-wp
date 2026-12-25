@@ -17,6 +17,8 @@ const db = openDb( fixtureDb( {
 		...ext( 'sgs/list' ),
 		// The block-axis padding setting (the list's itemPaddingBlock): one value for the top and the bottom side.
 		{ block_slug: 'sgs/list', attr_name: 'itemPad', attr_type: 'string', css_property: 'padding-block', css_element: 'item', role: 'spacing' },
+		// The inline-axis padding setting (the list's itemPaddingInline): "start end" text.
+		{ block_slug: 'sgs/list', attr_name: 'itemPadInline', attr_type: 'string', css_property: 'padding-inline', css_element: 'item', role: 'spacing' },
 		// A per-device setting of the same property family on the item.
 		{ block_slug: 'sgs/list', attr_name: 'itemPadTier', attr_type: 'object', css_property: 'padding-left', css_element: 'item', role: 'spacing' },
 	],
@@ -29,6 +31,7 @@ const cal = {
 	settings: {
 		itemPad: { slot: ITEM, slots: [ ITEM ], property: 'padding', state: null, reachedAt: W, effects: [] },
 		itemPadTier: { slot: ITEM, slots: [ ITEM ], property: 'padding-left', state: null, reachedAt: W, effects: [] },
+		itemPadInline: { slot: ITEM, slots: [ ITEM ], property: 'padding-inline', state: null, reachedAt: W, effects: [] },
 	},
 	elements: Object.fromEntries( [ '', ITEM, LINK ].map( ( k ) => [ k, Object.fromEntries( W.map( ( w ) => [ w, { display: 'block', 'padding-top': '0px', 'padding-left': '0px' } ] ) ) ] ) ),
 };
@@ -78,6 +81,15 @@ test( 'negative control: a side the setting does not paint is not held by it (a 
 	const w = world( { attrs: { itemPad: '5px' } } );
 	run( w, [ row( 'padding-left', '5px' ) ] );
 	assert.match( css( w ), /padding-left: 5px/ );
+} );
+
+test( 'MUST FAIL: a "start end" setting holds each side\'s row with that side\'s own value', () => {
+	const w = world( { attrs: { itemPadInline: '16px 0px' } } );
+	run( w, [ row( 'padding-left', '16px' ), row( 'padding-right', '0px' ) ] );
+	assert.equal( css( w ), undefined, 'no second indent on the link' );
+	const off = world( { attrs: { itemPadInline: '0px 16px' } } );
+	run( off, [ row( 'padding-left', '16px' ) ] );
+	assert.match( css( off ), /padding-left: 16px/, 'the start side holds 0px where the draft states 16px' );
 } );
 
 test( 'MUST FAIL: a per-device setting holds the row at each width it states, falling outwards', () => {

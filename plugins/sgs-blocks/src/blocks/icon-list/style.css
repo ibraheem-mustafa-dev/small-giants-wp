@@ -38,6 +38,22 @@
 	font-weight: var(--sgs-ilist-num-weight, inherit);
 }
 
+/* Numbers drawn inside the item (a space or a mark after the number is set): the list sits flush and the counter leads the
+   item's own text. render.php prints the values; the editor canvas feeds them through these custom properties. */
+.sgs-icon-list--number-drawn {
+	list-style: none;
+	padding-inline-start: 0;
+}
+
+.sgs-icon-list--number-drawn > .sgs-icon-list__item::before {
+	content: counter(list-item, var(--sgs-ilist-num-format, decimal)) var(--sgs-ilist-num-suffix, "");
+	margin-inline-end: var(--sgs-ilist-num-gap, 0.5em);
+	color: var(--sgs-list-marker-colour, var(--sgs-ilist-num-colour, currentColor));
+	font-family: var(--sgs-ilist-num-family, inherit);
+	font-size: var(--sgs-ilist-num-size, inherit);
+	font-weight: var(--sgs-ilist-num-weight, inherit);
+}
+
 .sgs-icon-list--marker-bullet .sgs-icon-list__item,
 .sgs-icon-list--marker-numbered .sgs-icon-list__item,
 .sgs-icon-list--marker-none .sgs-icon-list__item {

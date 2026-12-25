@@ -155,6 +155,11 @@ $heading_level          = in_array( $attributes['headingLevel'] ?? '', $allowed_
 	: 'h3';
 $marker_type            = sgs_list_marker_sanitise_type( $attributes['markerType'] ?? '', 'icon' );
 $list_tag               = sgs_list_marker_element_tag( $marker_type );
+// A space or a mark after the number draws the number inside the item as a counter: the browser's own number sits
+// outside the item and takes neither.
+$sgs_ilist_num_gap    = 'numbered' === $marker_type ? sgs_css_single_length_value( $attributes['numberGap'] ?? '' ) : '';
+$sgs_ilist_num_suffix = 'numbered' === $marker_type ? sgs_list_marker_number_suffix( $attributes['numberSuffix'] ?? '' ) : '';
+$sgs_ilist_num_drawn  = '' !== $sgs_ilist_num_gap || '' !== $sgs_ilist_num_suffix;
 
 // FR-36-26c: `source`/`menuRef`/`renderLandmark` carry no JSON
 // `enum` either (same blockjson-enum-coerces-invalid-to-default reason), so
@@ -701,6 +706,9 @@ $marker_dot_offset = sgs_css_single_length_value( $attributes['markerOffset'] ??
 if ( '' !== $marker_dot_size ) {
 	$list_visual_classes .= ' sgs-icon-list--marker-dot';
 }
+if ( $sgs_ilist_num_drawn ) {
+	$list_visual_classes .= ' sgs-icon-list--number-drawn';
+}
 $wrapper_only_classes = $uid;
 
 // Spec 32 FR-32-1/FR-32-4 (enforced by
@@ -770,7 +778,7 @@ $sgs_ilist_separators_list = array(
 	'direction' => 'column',
 	'gap_expr'  => array( 'row' => $sgs_ilist_row_gap_set ? 'var(--sgs-icon-list-row-gap, var(--sgs-icon-list-gap, var(--wp--preset--spacing--20)))' : 'var(--sgs-icon-list-gap, var(--wp--preset--spacing--20))' ),
 );
-if ( '' !== $marker_dot_size ) {
+if ( '' !== $marker_dot_size || $sgs_ilist_num_drawn ) {
 	$sgs_ilist_separators_list['pseudo'] = '::after';
 }
 $scoped_css[] = sgs_separators_css(
@@ -812,8 +820,15 @@ if ( 'numbered' === $marker_type ) {
 	if ( 'decimal-leading-zero' === ( $attributes['numberFormat'] ?? '' ) ) {
 		$scoped_css[] = $sgs_ilist_list_sel . '{list-style-type:decimal-leading-zero;}';
 	}
-	$scoped_css[] = $sgs_ilist_list_sel . ' > .sgs-icon-list__item::marker{' . implode( ';', $sgs_ilist_num_decls ) . ';}';
-	$scoped_css[] = sgs_typography_css_rule( $attributes, 'number', $sgs_ilist_list_sel . ' > .sgs-icon-list__item::marker', '', false, false, array(), array(), array( 'FontFamily' ) );
+	$sgs_ilist_num_sel = $sgs_ilist_list_sel . ' > .sgs-icon-list__item' . ( $sgs_ilist_num_drawn ? '::before' : '::marker' );
+	if ( $sgs_ilist_num_drawn ) {
+		$sgs_ilist_num_decls[] = 'content:counter(list-item' . ( 'decimal-leading-zero' === ( $attributes['numberFormat'] ?? '' ) ? ',decimal-leading-zero' : '' ) . ')' . ( '' !== $sgs_ilist_num_suffix ? ' "' . addcslashes( $sgs_ilist_num_suffix, '"\\' ) . '"' : '' );
+		if ( '' !== $sgs_ilist_num_gap ) {
+			$sgs_ilist_num_decls[] = 'margin-inline-end:' . $sgs_ilist_num_gap;
+		}
+	}
+	$scoped_css[] = $sgs_ilist_num_sel . '{' . implode( ';', $sgs_ilist_num_decls ) . ';}';
+	$scoped_css[] = sgs_typography_css_rule( $attributes, 'number', $sgs_ilist_num_sel, '', false, false, array(), array(), array( 'FontFamily' ) );
 }
 if ( '' !== $marker_dot_size ) {
 	$marker_dot_offset = '' !== $marker_dot_offset ? $marker_dot_offset : '1.25em';

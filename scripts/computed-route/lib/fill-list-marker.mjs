@@ -16,6 +16,9 @@
 //   - a numbered list's number paint: the typed ordinal's own colour, size and weight (read at the marker part, or from the item's
 //     `::marker`) go to the block's number settings (the settings whose `css_element` names the number, `numberSettings`), each
 //     only where every item agrees and the number differs from its item's own text;
+//   - a typed ordinal is an element inside its item, which the block's native number (outside the item) is not: where every item
+//     keeps the same space after it, that space, the mark after the digits and the item's own side padding go to the settings
+//     that draw the number inside the item (`drawnNumberSettings`);
 //   - the marker type is the block's enum setting whose allowed values (the framework DB's `enum_values`, never a list here)
 //     include at least three of those kinds; the number style is the block's other enum setting whose values include `decimal`
 //     (the default style is written only over another value). A value the DB does not list is a named UNMAPPED row, never written.
@@ -345,6 +348,45 @@ function numberWrites( { db, block, seen, reads, attributes, snapshot, out } ) {
 	}
 }
 
+// The settings that draw a number inside its item, from the framework DB: the space after it, the mark printed after it, and
+// the item's side padding (a key is null where the block has no such setting).
+export function drawnNumberSettings( db, block ) {
+	const rows = db.prepare( 'SELECT attr_name, css_element, css_property FROM block_attributes WHERE block_slug = ? AND css_state IS NULL' ).all( block );
+	const by = ( element, prop ) => rows.find( ( r ) => element( String( r.css_element ?? '' ) ) && r.css_property === prop )?.attr_name ?? null;
+	const number = ( e ) => e.includes( 'number' );
+	return { gap: by( number, 'margin-inline-end' ), mark: by( number, 'content' ), padding: by( ( e ) => 'item' === e, 'padding-inline' ) };
+}
+
+// A draft number typed as its own element sits inside the item: where every item keeps the same space after it (the element's end
+// margin, plus the item's column gap), the block draws the number inside too, with the draft's space, mark and side padding.
+function drawnNumberWrites( { db, block, seen, reads, attributes, out } ) {
+	const set = drawnNumberSettings( db, block );
+	const each = seen.map( ( s ) => {
+		const mark = s && ! s.slot.endsWith( '::marker' ) ? /^\d+([.):]?)$/.exec( String( s.read.words ?? '' ).trim() )?.[ 1 ] : undefined;
+		const item = undefined === mark ? null : reads[ itemSlotOf( s.slot ) ]?.styles;
+		if ( ! item ) {
+			return null;
+		}
+		const column = /^(inline-)?(flex|grid)$/.test( item.display ?? '' ) ? px( item[ 'column-gap' ] ) : 0;
+		return { mark, gap: px( s.read.styles?.[ 'margin-right' ] ) + column, left: px( item[ 'padding-left' ] ), right: px( item[ 'padding-right' ] ) };
+	} );
+	const same = ( key ) => each.every( ( e ) => e && ( 'mark' === key ? e.mark === each[ 0 ].mark : Math.abs( e[ key ] - each[ 0 ][ key ] ) <= PX_TOL ) );
+	// Numbers with no space of their own after them are spaced by the text itself, so the block's own number stays.
+	if ( ! set.gap || ! set.mark || ! each.length || ! same( 'gap' ) || ! same( 'mark' ) || each[ 0 ].gap <= 0 ) {
+		return;
+	}
+	const { mark, gap, left, right } = each[ 0 ];
+	const round2 = ( n ) => Math.round( n * 100 ) / 100;
+	const want = { [ set.gap ]: `${ round2( gap ) }px`, [ set.mark ]: mark };
+	if ( set.padding && same( 'left' ) && same( 'right' ) && ( left > 0 || right > 0 ) ) {
+		want[ set.padding ] = Math.abs( left - right ) <= PX_TOL ? `${ round2( left ) }px` : `${ round2( left ) }px ${ round2( right ) }px`;
+	}
+	for ( const [ attr, value ] of Object.entries( want ) ) {
+		( attributes[ attr ] ?? '' ) !== value && out.writes.push( { attr, value, merge: 'replace' } );
+	}
+	Object.assign( out.decided, want );
+}
+
 // The item part a marker slot sits in: the slot cut after its last repeated step (an item's `::marker` is read at the item).
 function itemSlotOf( slot ) {
 	const own = String( slot ).replace( /::marker$/, '' );
@@ -428,6 +470,7 @@ export function listMarkerDecisions( { db, block, cal, attributes = {}, reads = 
 			const held = attributes[ number.attr_name ] ?? number.fallback;
 			held !== style.format && out.writes.push( { attr: number.attr_name, value: style.format, merge: 'replace' } );
 			out.decided[ number.attr_name ] = style.format;
+			drawnNumberWrites( { db, block, seen, reads, attributes, out } );
 		} else if ( number || 'decimal' !== style.format ) {
 			out.unmapped.push( { property: 'list-style-type', value: style.format, slot, reason: `the draft numbers its items ${ style.format } and ${ block } has no setting whose allowed values in the framework DB include ${ style.format }, so the list's number style is not written` } );
 		}

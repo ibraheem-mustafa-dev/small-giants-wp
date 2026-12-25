@@ -236,9 +236,11 @@
 						"css:font-family": "numberFontFamily",
 						"css:color": "numberColour",
 						"css:font-size": "numberFontSize",
-						"css:font-weight": "numberFontWeight"
+						"css:font-weight": "numberFontWeight",
+						"css:margin-inline-end": "numberGap",
+						"css:content": "numberSuffix"
 					},
-					"_note": "Wave 3C U-7, M-22: the ::marker of a `numbered` list item (a real <ol>)."
+					"_note": "Wave 3C U-7, M-22: the number of a `numbered` list item (a real <ol>): its ::marker, or a ::before counter when numberGap or numberSuffix is set."
 				},
 				"item-link": {
 					"label": "Item link",
@@ -730,6 +732,16 @@
 			"type": "string",
 			"default": "",
 			"description": "Font weight of a `numbered` list's numbers."
+		},
+		"numberGap": {
+			"type": "string",
+			"default": "",
+			"description": "Space between a `numbered` list's number and its text. Setting it draws the number inside the item."
+		},
+		"numberSuffix": {
+			"type": "string",
+			"default": "",
+			"description": "Mark printed after each number, such as \".\" or \")\". Setting it, or the space, draws the number inside the item; a space with no mark prints the bare number."
 		},
 		"source": {
 			"type": "string",

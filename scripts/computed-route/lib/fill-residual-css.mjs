@@ -509,6 +509,16 @@ function heldAlongside( { cal, rec, node, reads, r, db, snapshot } ) {
 		const foursided = ( x ) => { const l = longhandsOf( x.trim() ); return l.includes( prop ) && SIDE_KEYS.every( ( k ) => l.some( ( y ) => k === SIDE_OF.exec( y )?.[ 1 ] ) ); };
 		return side && own.some( foursided ) ? side : null;
 	};
+	// The property's own side of a two-sided setting's "start end" text (`padding-inline: 16px 0px` holds padding-left 16px).
+	const member = ( attr, held ) => {
+		const side = SIDE_OF.exec( prop )?.[ 1 ];
+		const paired = side && 'string' === typeof held && String( stored.get( attr ) ?? '' ).split( ',' ).map( ( x ) => x.trim() ).some( ( x ) => /-(inline|block)$/.test( x ) && longhandsOf( x ).includes( prop ) );
+		if ( ! paired ) {
+			return held;
+		}
+		const [ start, end = start ] = held.trim().split( /\s+(?![^(]*\))/ );
+		return [ 'left', 'top' ].includes( side ) ? start : end;
+	};
 	// A palette slug the draft's colour is, or the colour in another spelling, or the same text.
 	const sameValue = ( held, v ) => {
 		if ( sameCanonical( prop, held, v ) ) {
@@ -520,7 +530,7 @@ function heldAlongside( { cal, rec, node, reads, r, db, snapshot } ) {
 	for ( const t of rec.targets.filter( ( x ) => x.id !== r.target.id && oneElement( reads, x, r.target ) ) ) {
 		const hit = Object.entries( cal?.settings || {} ).find( ( [ attr, c ] ) => ( stored.has( attr ) || paintedHere( attr, c ) ) && ! c.state && ( c.slots || [ c.slot ] ).some( ( p ) => LOOSE( String( p ?? '' ).split( '::' )[ 0 ] ) === LOOSE( t.slot ) ) &&
 			stated.every( ( [ w, v ] ) => {
-				const held = heldAtWidth( node.attributes?.[ attr ], Number( w ), sideOf( attr, c ) );
+				const held = member( attr, heldAtWidth( node.attributes?.[ attr ], Number( w ), sideOf( attr, c ) ) );
 				return undefined !== held && sameValue( held, v );
 			} ) );
 		if ( hit ) {

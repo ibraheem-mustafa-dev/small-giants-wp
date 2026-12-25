@@ -434,6 +434,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		numberFormat,
 		numberFontSize,
 		numberFontWeight,
+		numberGap,
+		numberSuffix,
 		linkUnderline,
 		linkUnderlineThickness,
 		linkUnderlineColour,
@@ -493,6 +495,14 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	if ( 'numbered' === markerType ) {
 		if ( 'decimal-leading-zero' === numberFormat ) {
 			previewStyle.listStyleType = 'decimal-leading-zero';
+			previewStyle[ '--sgs-ilist-num-format' ] = 'decimal-leading-zero';
+		}
+		if ( numberGap ) {
+			previewStyle[ '--sgs-ilist-num-gap' ] = numberGap;
+		}
+		if ( numberSuffix ) {
+			previewStyle[ '--sgs-ilist-num-suffix' ] =
+				JSON.stringify( numberSuffix );
 		}
 		if ( attributes.numberColour ) {
 			previewStyle[ '--sgs-ilist-num-colour' ] = colourVar(
@@ -590,6 +600,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			'bullet' === markerType &&
 				markerSize &&
 				'sgs-icon-list--marker-dot',
+			'numbered' === markerType &&
+				( numberGap || numberSuffix ) &&
+				'sgs-icon-list--number-drawn',
 			`sgs-ed-sep-${ clientId }`,
 		]
 			.filter( Boolean )
@@ -1220,6 +1233,38 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									} )
 								}
 								presets={ false }
+							/>
+							<SgsLengthControl
+								label={ __(
+									'Space after the number',
+									'sgs-blocks'
+								) }
+								help={ __(
+									'Setting it draws the number inside the item, so the text follows the number directly.',
+									'sgs-blocks'
+								) }
+								value={ numberGap || '' }
+								onChange={ ( val ) =>
+									setAttributes( { numberGap: val || '' } )
+								}
+								presets={ false }
+							/>
+							<TextControl
+								label={ __(
+									'Mark after the number',
+									'sgs-blocks'
+								) }
+								help={ __(
+									'For example . or ). Once a space or a mark is set, leaving this empty prints the number alone.',
+									'sgs-blocks'
+								) }
+								value={ numberSuffix || '' }
+								maxLength={ 4 }
+								onChange={ ( val ) =>
+									setAttributes( { numberSuffix: val } )
+								}
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
 							/>
 							<TypographyControls
 								attributes={ attributes }

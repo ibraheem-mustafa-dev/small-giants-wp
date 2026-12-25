@@ -162,3 +162,16 @@ if ( ! function_exists( 'sgs_icon_list_flatten_menu_blocks' ) ) {
 		return $flat;
 	}
 }
+
+if ( ! function_exists( 'sgs_list_marker_number_suffix' ) ) {
+	/**
+	 * The mark printed after a drawn list number, such as "." or ")": up to four characters, safe inside a CSS string.
+	 *
+	 * @param mixed $raw Stored `numberSuffix` value.
+	 * @return string The mark, or '' when none.
+	 */
+	function sgs_list_marker_number_suffix( $raw ) {
+		$clean = preg_replace( '/[\x00-\x1F<>{};]/u', '', trim( (string) $raw ) );
+		return function_exists( 'mb_substr' ) ? mb_substr( (string) $clean, 0, 4 ) : substr( (string) $clean, 0, 4 );
+	}
+}
