@@ -47,8 +47,12 @@ const CANNOT_HOLD = /^shape: .+ cannot be held/;
 const PAINTS_OTHER = /^no-setting: no .+ setting on .+ paints "/;
 // A row of one mode's widths (`modeWidths`, lib/fill-device-mode.mjs) is not the ladder's: the resolver already asked every
 // setting in force in that mode, and a rule over the ladder's ranges would reach the widths the other mode draws.
+// A grid's own tracks describe the read element, so no other box's setting can take them: a part setting measured painting
+// tracks elsewhere (`unpaired-part`) leaves them with no setting here, the same as `paints ""`.
+const GRID_TRACKS = [ 'grid-template-columns', 'grid-template-rows', 'grid-auto-flow' ];
+const OWN_TRACKS = ( row ) => GRID_TRACKS.includes( row.property ) && /^unpaired-part:/.test( row.reason ?? '' );
 export const isLadderRow = ( row ) => ! Array.isArray( row.modeWidths ) && ( ONE_VALUE_EVERY_WIDTH === row.code || / is not one of /.test( row.reason ?? '' ) ||
-	( ! sizeOf( row.property ?? '' ) && ( CANNOT_HOLD.test( row.reason ?? '' ) || PAINTS_OTHER.test( row.reason ?? '' ) ) ) );
+	( ! sizeOf( row.property ?? '' ) && ( CANNOT_HOLD.test( row.reason ?? '' ) || PAINTS_OTHER.test( row.reason ?? '' ) || OWN_TRACKS( row ) ) ) );
 
 // The CSS a state row's rule ends its selector with. `current+hover` is the hovered current item (lib/fill-current-hover.mjs).
 export const STATE_PSEUDO = { hover: ':hover', focus: ':focus-visible', 'focus-visible': ':focus-visible', active: ':active', 'focus-within': ':focus-within', 'current+hover': '[aria-current]:hover' };

@@ -93,6 +93,28 @@ export const hiddenAtRest = ( reads, id ) => READ_WIDTHS.every( ( w ) => true ==
 
 const same = ( a, b ) => JSON.stringify( a ) === JSON.stringify( b );
 
+const SIDES = [ 'top', 'right', 'bottom', 'left' ];
+const isBox = ( v ) => !! v && 'object' === typeof v && ! Array.isArray( v );
+// Two writes of one attribute as one value, or null when they set one thing two ways. Each side of a box is read from its own
+// property row, so writes that name different sides (flat, or inside one device) are one value.
+export function joinSides( a, b ) {
+	if ( same( a, b ) ) {
+		return a;
+	}
+	if ( ! isBox( a ) || ! isBox( b ) ) {
+		return null;
+	}
+	const out = { ...a };
+	for ( const [ key, value ] of Object.entries( b ) ) {
+		const joined = key in a ? joinSides( a[ key ], value ) : SIDES.includes( key ) ? value : null;
+		if ( null === joined ) {
+			return null;
+		}
+		out[ key ] = joined;
+	}
+	return out;
+}
+
 // The target's resting snapshot (tag, link, role, class): the narrowest read width whose snapshot identifies the element
 // (has a tag), since a target hidden at a narrow width has no tag there; with none identified, the narrowest one.
 export function targetSnap( reads, target ) {
@@ -435,13 +457,14 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 				out.unmapped.push( gapRow( prop, state, `it is held with ${ pair.find( ( p ) => p !== prop ) }, which cannot be` ) );
 			} else if ( 'written' === res.status ) {
 				for ( const w of res.writes ) {
-					if ( taken.has( w.attr ) ) {
-						const byRest = same( taken.get( w.attr ), w.value ) ? null : restHold( prop, res );
+					const joined = taken.has( w.attr ) ? joinSides( taken.get( w.attr ), w.value ) : w.value;
+					if ( taken.has( w.attr ) && ( null === joined || same( joined, taken.get( w.attr ) ) ) ) {
+						const byRest = null === joined ? restHold( prop, res ) : null;
 						byRest && writeRest( prop, byRest );
-						same( taken.get( w.attr ), w.value ) || byRest || out.unmapped.push( { node: ref, block: rec.name, slot: target.slot, property: prop, state, value: JSON.stringify( rest[ prop ] ), reason: `default-state: ${ w.attr } already holds ${ JSON.stringify( taken.get( w.attr ) ) } on this block, and this element's resting ${ prop } is ${ JSON.stringify( w.value ) }` } );
+						null !== joined || byRest || out.unmapped.push( { node: ref, block: rec.name, slot: target.slot, property: prop, state, value: JSON.stringify( rest[ prop ] ), reason: `default-state: ${ w.attr } already holds ${ JSON.stringify( taken.get( w.attr ) ) } on this block, and this element's resting ${ prop } is ${ JSON.stringify( w.value ) }` } );
 						continue;
 					}
-					taken.set( w.attr, w.value );
+					taken.set( w.attr, joined );
 					const { before, after } = setAttr( node, w );
 					out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: target.slot, prop, state, attr: w.attr, before, after, widths: Object.keys( res.included || {} ).map( Number ), how: 'fill-state-hold', hold: `${ rec.name } changes ${ prop } on ${ state } by itself and the draft does not: held at the draft's resting value` } );
 				}
@@ -704,12 +727,12 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 				const heirs = 'gap' === res.status && 'color' === prop && ! pseudo && ! atRest && ! lineDetail && [ 'no-setting', 'no-state-setting' ].includes( String( res.gap ).split( ':' )[ 0 ] ) ? inheritingSlots( { rec, target, reads, stated: ( t ) => [ ...stateDrafts( reads, t.id ).values() ].some( ( d ) => d.state === state && ! d.pseudo && 'color' === d.prop ) } ) : [];
 				if ( heirs.length && ! stateGap( writeState, held ) ) {
 					const through = resolveProperty( { node, block: rec.name, prop, draft: perWidth, baseline: () => undefined, slots: heirs, calibration: cal, db, snapshot, log: [], state: writeState, siblings: ctx.siblings, rest: restValue( reads, target.id, prop ) } );
-					res = 'written' === through.status && through.writes.every( ( w ) => ! taken.has( w.attr ) || same( taken.get( w.attr ), w.value ) ) ? through : res;
+					res = 'written' === through.status && through.writes.every( ( w ) => ! taken.has( w.attr ) || null !== joinSides( taken.get( w.attr ), w.value ) ) ? through : res;
 				}
 				if ( 'written' === res.status ) {
 					for ( const w of res.writes ) {
 						const { before, after } = setAttr( node, w );
-						atRest || lineDetail || taken.set( w.attr, w.value );
+						atRest || lineDetail || taken.set( w.attr, joinSides( taken.get( w.attr ), w.value ) ?? w.value );
 						lineDetail && lineTaken.set( w.attr, { value: w.value, state } );
 						out.writes.push( { node: ref, index: rec.index, block: rec.name, slot, prop, state: writeState, attr: w.attr, before, after, widths: Object.keys( res.included || {} ).map( Number ), how: 'fill-state', ...( 'code' === read ? { read } : {} ), ...( draftDefect ? { draftDefect } : {} ), ...( script ? { script: script.kind } : {} ), ...( atRest ? { surface: 'open look written as the resting look' } : {} ), ...( asHover ? { via: 'the draft shows this while the panel is open; the block holds no open setting for it, so its hover setting takes it' } : {} ), ...( lineDetail ? { via: `line-detail: the draft draws no line at rest and sets ${ prop } only on ${ state }, where the line is drawn; the resting setting paints the line in every mode that draws one` } : {} ) } );
 					}
