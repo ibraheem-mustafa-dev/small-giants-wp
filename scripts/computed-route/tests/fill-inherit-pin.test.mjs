@@ -6,6 +6,7 @@
 // and weight 400, both settled "equal". The same world with a font family stands in for a property the description has a setting for.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { inheritPins } from '../lib/fill-inherit-pin.mjs';
 import { residualCssWrites } from '../lib/fill-residual-css.mjs';
 import { calOf, db, snapshot, W } from './fixtures/fix-pipeline-world.mjs';
 
@@ -174,4 +175,22 @@ test( 'a setting the node already holds is the part\'s own: no write, no rule (t
 	const out = go( w );
 	assert.deepEqual( out.writes.filter( ( x ) => 'inherit-pin' === x.how ), [] );
 	assert.equal( w.flat[ 0 ].attributes.tileDescriptionFontWeight, '400' );
+} );
+
+// Sibling parts that differ only by position (a form's Previous and submit buttons) each have a setting of their own.
+const buttons = ( attributes ) => {
+	const slot = ( n ) => `.sgs-form__actions > .sgs-form__button:nth-of-type(${ n })`;
+	const root = { id: 'root', slot: '' };
+	const submit = { id: 'submit', slot: slot( 3 ) };
+	const read = { words: 'Send', styles: { color: 'rgb(255, 255, 255)' } };
+	const cal = { settings: { prevColourText: { slot: slot( 1 ), property: 'color' }, submitColour: { slot: slot( 3 ), property: 'color' } } };
+	return inheritPins( { rec: { targets: [ root, submit ] }, node: { attributes }, reads: { widths: { 1440: { submit: read } } }, target: root, cal, prop: 'color', widths: [ 1440 ], values: { 1440: 'rgb(100, 116, 139)' }, row: { node: 'n0', block: 'sgs/form' } } );
+};
+
+test( 'MUST FAIL: a part with a setting of its own is not held by a sibling\'s setting, so it keeps its draft colour under the rule', () => {
+	assert.deepEqual( buttons( { prevColourText: 'slate' } ).map( ( p ) => p.target.id ), [ 'submit' ] );
+} );
+
+test( 'negative control: the part\'s own setting still holds it', () => {
+	assert.deepEqual( buttons( { submitColour: 'white' } ), [] );
 } );

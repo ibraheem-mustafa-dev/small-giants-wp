@@ -34,8 +34,13 @@ export const nests = ( outer, inner ) => {
 const isSet = ( v ) => undefined !== v && null !== v && '' !== v && ! ( 'object' === typeof v && ! Object.keys( v ).length );
 
 // Whether a setting this node holds a value for paints `prop` at rest on `slot` (the part keeps its own look whatever the parts above it inherit).
+// A setting calibrated on one copy of a repeated part holds the others. Where the part's exact path has a setting of its own (sibling
+// buttons), a setting calibrated on another position does not hold it.
 function heldAt( { cal, node, prop, slot, written } ) {
-	return Object.entries( cal?.settings ?? {} ).some( ( [ attr, o ] ) => ! o.state && ! written?.has( attr ) && isSet( node?.attributes?.[ attr ] ) && paintedProps( o ).includes( prop ) && ( o.slots || [ o.slot ] ).some( ( p ) => p && LOOSE( p ) === LOOSE( slot ) ) );
+	const painting = Object.entries( cal?.settings ?? {} ).filter( ( [ , o ] ) => ! o.state && paintedProps( o ).includes( prop ) ).map( ( [ attr, o ] ) => [ attr, ( o.slots || [ o.slot ] ).filter( ( p ) => p ) ] );
+	const own = painting.some( ( [ , paths ] ) => paths.includes( slot ) );
+	const holds = ( p ) => LOOSE( p ) === LOOSE( slot ) && ( ! own || p === slot || p === LOOSE( p ) );
+	return painting.some( ( [ attr, paths ] ) => ! written?.has( attr ) && isSet( node?.attributes?.[ attr ] ) && paths.some( holds ) );
 }
 
 export function inheritPins( { rec, node, reads, target, cal, prop, widths, values, row, written = null } ) {
