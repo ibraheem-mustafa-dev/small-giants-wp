@@ -88,8 +88,8 @@ export function syncGroupRequired( group ) {
 }
 
 /**
- * The error line of a field: the control's own `<id>-error`, or for a control inside a tick-several group the
- * group's field-level error line.
+ * The error line of a field: the control's own `<id>-error`, else the one line its field holds for all its controls
+ * (a tick-several group, a radio group, the parts of an address).
  *
  * @param {HTMLElement} field Control.
  * @return {HTMLElement|null} Error element.
@@ -98,15 +98,25 @@ function errorLineFor( field ) {
 	const own = field.id
 		? document.getElementById( field.id + '-error' )
 		: null;
-	if ( own ) {
-		return own;
+	return (
+		own ??
+		field
+			.closest( '.sgs-form-field' )
+			?.querySelector( '.sgs-form-field__error' ) ??
+		null
+	);
+}
+
+/**
+ * Write an error line, only when its words change: the line is an alert, so a rewrite is read out again.
+ *
+ * @param {HTMLElement|null} line Error element.
+ * @param {string}           text Words, empty to clear.
+ */
+function writeLine( line, text ) {
+	if ( line && line.textContent !== text ) {
+		line.textContent = text;
 	}
-	const group = field.closest( GROUP_SELECTOR );
-	return group
-		? group
-				.closest( '.sgs-form-field' )
-				?.querySelector( '.sgs-form-field__error' ) ?? null
-		: null;
 }
 
 /**
@@ -128,9 +138,11 @@ export function validateField( field, mark = true ) {
 	const errorEl = errorLineFor( field );
 	if ( field.checkValidity() ) {
 		field.removeAttribute( 'aria-invalid' );
-		if ( errorEl ) {
-			errorEl.textContent = '';
-		}
+		// A shared line keeps the message of a control of the field that is still marked.
+		const other = errorEl
+			?.closest( '.sgs-form-field' )
+			?.querySelector( '[aria-invalid="true"]' );
+		writeLine( errorEl, other?.validationMessage ?? '' );
 		return true;
 	}
 	let message = '';
@@ -148,27 +160,40 @@ export function validateField( field, mark = true ) {
 		return false;
 	}
 	field.setAttribute( 'aria-invalid', 'true' );
-	if ( errorEl ) {
-		errorEl.textContent =
-			message || field.validationMessage || 'This field is required.';
-	}
+	writeLine(
+		errorEl,
+		message || field.validationMessage || 'This field is required.'
+	);
 	return false;
 }
 
-// A tick-several group re-checks its rule whenever a box changes, and clears the error it showed once one is ticked.
-if ( 'undefined' !== typeof document ) {
-	document.addEventListener( 'change', ( event ) => {
-		const group = event.target?.closest
-			? event.target.closest( GROUP_SELECTOR )
-			: null;
-		if ( ! group ) {
-			return;
-		}
+/**
+ * Re-check a field as the visitor corrects it: a tick-several group re-applies its rule, and every control of the field
+ * that was found wrong is validated again, so its mark and message go as soon as it is right. A control nobody has
+ * found wrong is left alone.
+ *
+ * @param {Event} event Input or change event.
+ */
+function recheck( event ) {
+	const wrapper = event.target?.closest?.( '.sgs-form-field' );
+	if ( ! wrapper ) {
+		return;
+	}
+	const group = event.target.closest( GROUP_SELECTOR );
+	if ( group ) {
 		syncGroupRequired( group );
-		const first = group.querySelector( 'input[type="checkbox"]' );
-		if ( first && 'true' === first.getAttribute( 'aria-invalid' ) ) {
-			validateField( first );
+	}
+	wrapper.querySelectorAll( 'input, select, textarea' ).forEach( ( control ) => {
+		const marked = 'true' === control.getAttribute( 'aria-invalid' );
+		// A form showing the browser's popup alone marks nothing but still holds the message as custom validity.
+		if ( marked || control.validity.customError ) {
+			validateField( control, marked );
 		}
 	} );
+}
+
+if ( 'undefined' !== typeof document ) {
+	document.addEventListener( 'input', recheck );
+	document.addEventListener( 'change', recheck );
 	document.querySelectorAll( GROUP_SELECTOR ).forEach( syncGroupRequired );
 }

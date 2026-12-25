@@ -32,7 +32,8 @@ import { parseTplKey } from './fill-skeleton.mjs';
 import { detectReferences, referenceOf } from './references.mjs';
 import { walk } from './tree.mjs';
 import { stepButtonLabels, stepButtonWrites, stepRules, chromeWrites, submitIconWrites } from './fill-form-buttons.mjs';
-import { successWrites, validationDisplayWrites, requiredFromCopy, requiredMarkWrites, drawsStar, starGapOf } from './fill-form-behaviour.mjs';
+import { successWrites, validationDisplayWrites, requiredFromCopy, requiredMarkWrites, drawsStar, starGapOf, chipPickOf } from './fill-form-behaviour.mjs';
+import { templateKeyOf } from './form-scif-fields.mjs';
 import { blockSchema } from './resolve.mjs';
 
 export const COVERAGE_WRITES = [
@@ -99,7 +100,7 @@ const num = ( v ) => ( set( v ) && Number.isFinite( Number( v ) ) ? Number( v ) 
 // The writes, UNMAPPED rows and notes for one field block. block: its slug; attributes: what the node holds; el: the draft
 // control's `snap.form`; field: the schema field it is ({ field, step }) or null; param: the link parameter names of the
 // draft; condition: { field, op, value } | { reason } | null; copy: { required?, tooLong? } the draft's validation shows for it.
-export function formFieldWrites( { db, block, attributes = {}, el, field = null, params = new Set(), condition = null, copy = {}, inFormGrid = false } ) {
+export function formFieldWrites( { db, block, attributes = {}, el, field = null, params = new Set(), condition = null, copy = {}, pick = null, inFormGrid = false } ) {
 	const out = { writes: [], unmapped: [], notes: [] };
 	if ( ! el ) {
 		return out;
@@ -188,7 +189,7 @@ export function formFieldWrites( { db, block, attributes = {}, el, field = null,
 	}
 	if ( el.chips?.length ) {
 		put( 'tiles', el.chips.map( ( c ) => ( { label: c.label, value: c.label, ...( c.description ? { description: c.description } : {} ) } ) ), 'choice chips', 'its choices' );
-		if ( true === f.multi ) {
+		if ( true === f.multi || pick?.multi ) {
 			optional( 'multiSelect', true );
 		}
 	}
@@ -386,8 +387,10 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 			// A field another field's condition waits on submits under the draft's name for it, so the condition can name it.
 			const watched = hit && Object.values( conditions ).some( ( c ) => c.field === hit.field.name );
 			watched && ! node.attributes?.fieldName && has( rec.name, 'fieldName' ) && apply( out, node, ref, rec, { attr: 'fieldName', value: hit.field.name, merge: 'replace' } );
-			const copy = copyFor( copies[ componentOf( target, Object.keys( copies ) ) || schema?.component ], [ control.name, control.id, hit?.field?.name ], hit?.field || null );
-			const made = formFieldWrites( { db, block: rec.name, attributes: node.attributes || {}, inFormGrid: [ 'sgs/form', 'sgs/form-step' ].includes( nodes.find( ( n ) => n.index === rec.parent )?.name ), el: control, field: hit, params, condition: hit ? namedCondition( form, conditions[ hit.field.name ] ) : null, copy } );
+			// A chip group carries no name: the state it picks from is the name the draft's required check gives it.
+			const pick = control.chips && folder && target ? chipPickOf( { factRecord: facts, key: templateKeyOf( { draftRef: { tpl: target.finder?.tpl } }, component ), folder } ) : null;
+			const copy = copyFor( copies[ componentOf( target, Object.keys( copies ) ) || schema?.component ], [ control.name, control.id, hit?.field?.name, pick?.key ], hit?.field || null );
+			const made = formFieldWrites( { db, block: rec.name, attributes: node.attributes || {}, inFormGrid: [ 'sgs/form', 'sgs/form-step' ].includes( nodes.find( ( n ) => n.index === rec.parent )?.name ), el: control, field: hit, params, condition: hit ? namedCondition( form, conditions[ hit.field.name ] ) : null, copy, pick } );
 			take( made );
 			take( requiredFromCopy( { block: rec.name, attributes: node.attributes || {}, copy, has } ) );
 			// Whether the draft draws the required star on a field written required: the form shows or hides the block's star as a whole.

@@ -19,7 +19,7 @@
 //   at the star's own element (lib/part-derive.mjs, a `marker` slot) and written like any part's.
 import fs from 'fs';
 import path from 'path';
-import { loadDraft, readBinding, propName } from './intake-ast.mjs';
+import { loadDraft, readBinding, propName, keyName, subtree, bindingKey } from './intake-ast.mjs';
 import { fnsNamed } from './intake-census-map.mjs';
 import { fnWrites, ownWrites } from './intake-pagemap-flow-openers.mjs';
 import { templateKeyOf } from './form-scif-fields.mjs';
@@ -89,6 +89,67 @@ export function successMessageOf( { factRecord, record, folder } ) {
 		}
 	}
 	return lines.length ? { message: lines.map( htmlText ).join( '<br>' ), lines, notes, state: `${ sent.s.id } ${ sent.st.name }` } : { message: null, lines, notes: [ ...notes, `the sent state ${ sent.s.id } "${ sent.st.name }" shows no words` ] };
+}
+
+// A name the script reads from state: `topic`, `pref`, `this.state.topic`. A list item's own name or property is not.
+const stateName = ( node, items ) => {
+	if ( 'Identifier' === node?.type ) {
+		return items.has( node.name ) ? null : node.name;
+	}
+	return 'MemberExpression' === node?.type && ! node.computed && ! items.has( node.object.name ) ? node.property.name : null;
+};
+
+// How a list item's pressed test picks: `picked.includes( l )` takes several, `pref === l` takes one. Else null.
+function pickOf( test, items ) {
+	if ( 'CallExpression' === test?.type && [ 'includes', 'has' ].includes( propName( test.callee ) ) ) {
+		const key = stateName( test.callee.object, items );
+		return key ? { key, multi: true } : null;
+	}
+	if ( 'BinaryExpression' === test?.type && [ '===', '==' ].includes( test.operator ) ) {
+		const key = stateName( test.left, items ) ?? stateName( test.right, items );
+		return key ? { key, multi: false } : null;
+	}
+	return null;
+}
+
+// The state variable a draft's chip group picks from, and whether it takes several: { key, multi }, or null. The buttons inside
+// the group (template key `key`) read `aria-pressed="{{ item.on }}"` under `<sc-for list="{{ items }}" as="item">`, and the
+// script builds `items` with a `.map()` whose `on` is the pressed test.
+export function chipPickOf( { factRecord, key, folder } ) {
+	const els = factRecord?.elements || {};
+	const bound = ( value ) => {
+		try {
+			return 'string' === typeof value ? readBinding( value )?.expr ?? null : null;
+		} catch {
+			return null;
+		}
+	};
+	const pressed = ( t ) => bound( t.attrs?.[ 'aria-pressed' ] ?? t.attrs?.[ 'aria-checked' ] );
+	const button = Object.values( els ).map( ( e ) => e.template ).find( ( t ) => t && ( t.parentChain || [] ).includes( key ) && 'MemberExpression' === pressed( t )?.type );
+	if ( ! button ) {
+		return null;
+	}
+	const { object, property } = pressed( button );
+	const loop = button.parentChain.map( ( k ) => els[ k ]?.template ).find( ( t ) => 'sc-for' === t?.tag && t.attrs.as === object.name );
+	const list = bindingKey( bound( loop?.attrs.list ) );
+	const file = `${ button.component }.dc.html`;
+	const idx = list && folder && fs.existsSync( path.join( folder, file ) ) ? loadDraft( folder, file ).idx : null;
+	for ( const n of idx?.all || [] ) {
+		const call = 'ObjectProperty' === n.type && keyName( n ) === list ? n.value : 'VariableDeclarator' === n.type && n.id.name === list ? n.init : null;
+		const fn = 'CallExpression' === call?.type && 'map' === propName( call.callee ) ? call.arguments[ 0 ] : null;
+		if ( ! fn?.params ) {
+			continue;
+		}
+		const items = new Set( fn.params.flatMap( ( p ) => subtree( idx, p ) ).filter( ( x ) => 'Identifier' === x.type ).map( ( x ) => x.name ) );
+		const inner = subtree( idx, fn );
+		const own = inner.find( ( x ) => 'ObjectProperty' === x.type && keyName( x ) === property.name && 'ObjectPattern' !== x.value.type );
+		const test = 'Identifier' === own?.value.type ? inner.find( ( x ) => 'VariableDeclarator' === x.type && x.id.name === own.value.name )?.init : own?.value;
+		const pick = pickOf( test, items );
+		if ( pick ) {
+			return pick;
+		}
+	}
+	return null;
 }
 
 // The success message write for a skeleton's form node: { writes: [{ attr, value, merge }], unmapped: [], notes }. node: the
