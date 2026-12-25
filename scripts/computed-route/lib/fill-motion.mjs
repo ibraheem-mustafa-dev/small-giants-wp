@@ -420,7 +420,7 @@ function holdStill( doc, stills, pending ) {
 // lib/motion-effects.mjs::loadEffectOffers; stateVocab: the `states` table rows that give the words meaning "open"
 // (default: the framework DB's); inventory: the surface's skeleton inventory, whose elements are the ones a behaviour may be
 // adopted from (adoptDrawnBehaviours). Returns { writes, unmapped, notes } in the shapes fill-resolve.mjs uses.
-export function motionWrites( { facts = null, nodes, flat, refOf, records: given, sampled = {}, loops = {}, mdb, schema, rawSnapshot, rootComponent = null, offers = loadEffectOffers(), stateVocab = null, template = null, draftCss = [], hasAttr: givenHasAttr = undefined, itemsPart: givenItemsPart = null, db = null, reads = null, calFor = null, fillWrites = [], cssEffects = new Set(), inventory = null, opened = null, revealImages = new Map(), media = {} } ) {
+export function motionWrites( { facts = null, nodes, flat, refOf, records: given, sampled = {}, loops = {}, mdb, schema, rawSnapshot, rootComponent = null, offers = loadEffectOffers(), stateVocab = null, template = null, draftCss = [], hasAttr: givenHasAttr = undefined, itemsPart: givenItemsPart = null, db = null, reads = null, calFor = null, fillWrites = [], cssEffects = new Set(), inventory = null, opened = null, revealImages = new Map(), media = {}, draftFolder = null } ) {
 	const out = { writes: [], unmapped: [], notes: [], site: [], handover: [] };
 	// The settings Fill measured from the draft's render (`fillWrites`: Fill's writes so far), which a settings behaviour keeps
 	// (lib/fill-behaviour.mjs::applySettings): the slider's visible-card count (lib/fill-visible-count.mjs).
@@ -593,7 +593,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 			};
 			// A turn of an element no declared part is goes to the part holding what it holds, where turning the element's own
 			// box shows nothing (lib/fill-motion-carried-turn.mjs); its other records stay rows below.
-			const carried = target || placed.reason ? [] : own.map( ( r ) => ( { r, c: carriedTurn( r, { key, slot: t.slot, targets, cal, template, reads, targetId: t.id, rows: stateVocab || stateRows() } ) } ) );
+			const carried = target || placed.reason ? [] : own.map( ( r ) => ( { r, c: carriedTurn( r, { key, slot: t.slot, targets, cal, template, reads, targetId: t.id, rows: stateVocab || stateRows(), draft: { folder: draftFolder, sources: facts?.sources } } ) } ) );
 			const turns = carried.filter( ( x ) => x.c?.target );
 			if ( turns.length && turns.every( ( x ) => x.c.target === turns[ 0 ].c.target ) ) {
 				const rest = own.filter( ( r ) => ! turns.some( ( x ) => x.r === r ) );

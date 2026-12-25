@@ -4,13 +4,17 @@
 // transition, inside a button whose aria-expanded is bound to the same loop item.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { openDb } from '../lib/db.mjs';
 import { motionDb } from '../lib/motion-db.mjs';
 import { loadMotionSchema } from '../lib/motion-schema.mjs';
 import { motionWrites } from '../lib/fill-motion.mjs';
 import { validateMotionWrite } from '../lib/motion-validate.mjs';
 import { templateOf } from '../lib/motion-behaviour-settings.mjs';
-import { carriedPart, turnOf, turnPoses, turnUnseen, boundStateAttrs } from '../lib/fill-motion-carried-turn.mjs';
+import { carriedPart, codeAnswers, turnOf, turnPoses, turnUnseen, boundStateAttrs } from '../lib/fill-motion-carried-turn.mjs';
 
 const db = openDb();
 const schema = loadMotionSchema();
@@ -118,4 +122,38 @@ test( 'MUST FAIL: the ring read at the glyph\'s own slot gives its turn to the p
 	const nodes = [ { index: 0, name: 'sgs/accordion', targets: [ { id: '0:ring', slot, finder: { tpl: 'Root/247#1' } } ] } ];
 	const out = motionWrites( { nodes, flat, refOf: ( x ) => x.ref, records: [ TURN ], mdb: motionDb( db ), db, schema, rawSnapshot: raw, rootComponent: 'Draft', template: template(), reads: reads(), calFor: () => CAL } );
 	assert.equal( flat[ 0 ].attributes.sgsMotion?.elements?.[ 'turning-icon' ]?.entrance?.base?.values?.to?.rotate, 45, JSON.stringify( out.unmapped.filter( ( u ) => 'TR-025' === u.value ) ) );
+} );
+
+// A draft whose list shows nothing open at rest, so the fact record holds the closed answer alone.
+const DRAFT = `<!DOCTYPE html>
+<html><head></head><body><x-dc>
+<sc-for list="{{ rows }}" as="a"><button aria-expanded="{{ a.open }}"><span style="transition:transform .3s;transform: {{ a.rot }}">+</span></button></sc-for>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+	state = { open: {} };
+	renderVals() {
+		const S = this.state;
+		const rows = [ 'a', 'b' ].map( ( t, i ) => ( { open: !! S.open[ i ], rot: S.open[ i ] ? 'rotate(45deg)' : 'none' } ) );
+		return { rows };
+	}
+}
+</script></body></html>
+`;
+
+test( 'MUST FAIL: with nothing open at rest, the draft\'s code names the open turn', () => {
+	const folder = fs.mkdtempSync( path.join( os.tmpdir(), 'turn-' ) );
+	fs.writeFileSync( path.join( folder, 'Draft.dc.html' ), DRAFT );
+	const sources = { files: { 'Draft.dc.html': crypto.createHash( 'sha256' ).update( DRAFT ).digest( 'hex' ) } };
+	const element = { component: 'Draft', membership: { scFor: [ { list: '{{ rows }}', as: 'a' } ] }, holes: [ { id: 'style:transform#0', where: 'style:transform', path: 'a.rot' } ] };
+	const code = ( p ) => codeAnswers( { folder, sources }, element, p );
+	assert.deepEqual( [ ...code( 'a.rot' ) ].sort(), [ 'none', 'rotate(45deg)' ] );
+	const holeValues = { 'style:transform#0': answers( [ 'none' ] ) };
+	const pose = { property: 'transform', from: '{{ a.rot }}', to: 'state-bound: a.rot' };
+	assert.deepEqual( turnPoses( pose, { element, holeValues, rest: 'none', code } ), { from: 'none', to: 'rotate(45deg)' } );
+	// Without the code, or where the code holds no second answer of the read one, the turn stays a named row.
+	assert.ok( turnPoses( pose, { element, holeValues, rest: 'none' } ).refused );
+	for ( const other of [ [ 'rotate(45deg)', 'rotate(90deg)' ], [ 'none', 'rotate(45deg)', 'rotate(90deg)' ], [ 'none' ] ] ) {
+		assert.ok( turnPoses( pose, { element, holeValues, rest: 'none', code: () => other } ).refused, other.join( ', ' ) );
+	}
 } );

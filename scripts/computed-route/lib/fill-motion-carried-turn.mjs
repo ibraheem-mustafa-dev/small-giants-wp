@@ -11,13 +11,17 @@
 //   - its poses: literal from and to values, else the template value the draft binds (`from: 'rotate({{ f.rot }})'`, or a
 //     formula `state-bound: rotate({{ f.rot }})`)
 //     with each answer the fact record holds for that hole across the loop: the answer the target's own resting read
-//     shows is the from pose and the one other answer the to pose, the same at every width;
+//     shows is the from pose and the one other answer the to pose, the same at every width. A loop whose items all read the
+//     same (nothing open at rest) takes the other answer from the draft's code (codeAnswers);
 //   - its state: the draft element or an ancestor carries an attribute the state vocabulary names (`aria-expanded`), bound
 //     to the same loop item as the turn (`{{ f.open }}` beside `{{ f.rot }}`); the attribute's name joins the record's
 //     state keys, so lib/motion-states.mjs::stateTrigger reads the state the block publishes for it.
 // Returns { target, record, note } or { refused } (a reason), or null when the record is no turn at all.
 
 import { staticStyle } from './motion-behaviour-settings.mjs';
+import { draftLogicOf } from './skeleton-narrowing.mjs';
+import { logicReadings } from './skeleton-widgets.mjs';
+import { literals } from './intake-inventory-holes.mjs';
 
 const WIDTHS = [ 375, 768, 1440 ];
 const WIDEST = 1440;
@@ -105,9 +109,18 @@ const answers = ( holes, id, w ) => {
 	return Array.isArray( a?.v ) ? [ ...new Set( a.v.filter( ( x ) => [ 'string', 'number' ].includes( x.t ) ).map( ( x ) => String( x.v ) ) ) ] : null;
 };
 
+// The strings the draft's code can answer a template value with, every branch of its conditions: the literals of the value
+// `path` names (`a.rot`, `open ? 'rotate(45deg)' : 'none'`). `folder` is the draft folder and `sources` the fact record's.
+export function codeAnswers( { folder, sources }, element, path ) {
+	const d = folder && element?.component ? draftLogicOf( { folder, record: { sources }, component: element.component } ) : null;
+	const node = d ? logicReadings( d ).valueOf( element, path ) : null;
+	return node ? [ ...new Set( literals( node ).map( ( l ) => l.text ) ) ] : [];
+}
+
 // The record's from and to poses as transform texts: { from, to } or { refused }. Literal poses stand; a state-bound
-// template value takes the hole's answers, the target's resting read naming which is the rest.
-export function turnPoses( p, { element, holeValues, rest } ) {
+// template value takes the hole's answers, the target's resting read naming which is the rest. `code`: the answers the
+// draft's code holds for a path (codeAnswers).
+export function turnPoses( p, { element, holeValues, rest, code = () => [] } ) {
 	const BOUND = /\{\{[^}]*\}\}/;
 	const bound = [ p.from, p.to ].filter( ( v ) => BOUND.test( String( v ?? '' ) ) );
 	if ( null !== ( p.from ?? null ) && null !== ( p.to ?? null ) && ! bound.length ) {
@@ -119,7 +132,12 @@ export function turnPoses( p, { element, holeValues, rest } ) {
 	if ( ! expr || ! hole || 1 !== ( expr.match( /\{\{[^}]*\}\}/g ) || [] ).length ) {
 		return { refused: `the turn's poses are neither literal nor one template value the draft binds (${ expr ?? p.formula ?? 'no formula' })` };
 	}
-	const by = WIDTHS.map( ( w ) => answers( holeValues, hole.id, w ) );
+	let by = WIDTHS.map( ( w ) => answers( holeValues, hole.id, w ) );
+	const one = by.every( ( a ) => 1 === a?.length && a[ 0 ] === by[ 0 ]?.[ 0 ] ) ? by[ 0 ][ 0 ] : null;
+	const both = null === one ? [] : code( hole.path );
+	if ( 2 === both.length && both.includes( one ) ) {
+		by = WIDTHS.map( () => both );
+	}
 	if ( by.some( ( a ) => ! a || 2 !== a.length ) || by.some( ( a ) => a.join( '|' ) !== by[ 0 ].join( '|' ) ) ) {
 		return { refused: `the bound value ${ hole.path } does not take the same two answers at every width (${ JSON.stringify( by ) })` };
 	}
@@ -150,14 +168,14 @@ export function boundStateAttrs( key, template, item, rows ) {
 }
 
 // The carried turn of one record at a slot no declared part is: see the header.
-export function carriedTurn( record, { key, slot, targets, cal, template, reads, targetId, rows } ) {
+export function carriedTurn( record, { key, slot, targets, cal, template, reads, targetId, rows, draft = {} } ) {
 	const props = record.properties || [];
 	if ( 'css-transition' !== record.mechanism || 'state' !== record.trigger?.type || 1 !== props.length || 'transform' !== props[ 0 ].property ) {
 		return null;
 	}
 	const element = template?.elements?.[ key ];
 	const rest = reads?.declared?.[ WIDEST ]?.[ targetId ]?.transform ?? reads?.widths?.[ WIDEST ]?.[ targetId ]?.styles?.transform ?? null;
-	const poses = turnPoses( props[ 0 ], { element, holeValues: template?.holeValues?.[ key ], rest } );
+	const poses = turnPoses( props[ 0 ], { element, holeValues: template?.holeValues?.[ key ], rest, code: ( path ) => codeAnswers( draft, element, path ) } );
 	if ( poses.refused ) {
 		return poses;
 	}

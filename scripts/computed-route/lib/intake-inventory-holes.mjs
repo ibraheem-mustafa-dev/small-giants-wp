@@ -51,7 +51,7 @@ function valueAt( p, n, w, depth = 0 ) {
 }
 
 // The string literals of a value expression with the conditions (test node, the branch taken) around each.
-function literals( n, conds = [] ) {
+export function literals( n, conds = [] ) {
 	if ( ! n ) {
 		return [];
 	}
