@@ -23,7 +23,7 @@ const page = () => {
 // collectMany in the planted page: its finders resolve by tpl, and its read finds nothing (only the stamps are under test).
 async function collect( jobs, dom ) {
 	const saved = globalThis.document;
-	globalThis.document = { createElement: () => ( { getContext: () => ( {} ), remove: () => {} } ), head: { appendChild: () => {} }, documentElement: { getBoundingClientRect: () => ( {} ) } };
+	globalThis.document = { createElement: () => ( { getContext: () => ( {} ), remove: () => {} } ), head: { appendChild: () => {} }, documentElement: { getBoundingClientRect: () => ( {} ) }, getAnimations: () => [] };
 	globalThis.__standInDom = dom.byTpl;
 	try {
 		return await collectMany( [ jobs, '() => ( { missing: true } )', '( f ) => globalThis.__standInDom[ f.tpl ] || null', 'const layoutElement = ( e ) => e;', [], null, 'data-fill-scope' ] );
