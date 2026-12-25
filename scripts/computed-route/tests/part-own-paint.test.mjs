@@ -132,3 +132,11 @@ test( 'MUST FAIL: a part filed under its class name, not its element name, still
 	assert.deepEqual( out[ 'panel-heading' ].keepInitial, [ 'letter-spacing' ] );
 	assert.equal( declaredSelector( 'panel', 'sgs/x', elements ), null, 'negative control: a class that only starts alike is not the part\'s' );
 } );
+
+test( 'MUST FAIL: a link another plugin prints keeps the underline WordPress draws, though its selector names no element', () => {
+	const link = { any: [ { match: { tag: [ 'a' ] } }, { match: { tag: [ 'a', 'button' ] } } ] };
+	const out = withOwnPaint( { parts: { edit: link, control: { match: { tag: [ 'a', 'button' ] } }, row: { match: { tag: [ 'div' ] } } }, block: 'x/x', selectors: { edit: '.x__edit', control: '.x__edit', row: '.x__row' }, sheet: () => [], site: [ {} ] } );
+	assert.deepEqual( out.edit.keepInitial, [ 'text-decoration' ] );
+	assert.deepEqual( out.control.keepInitial, [ 'text-decoration' ] );
+	assert.equal( out.row.keepInitial, undefined );
+} );

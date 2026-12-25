@@ -142,15 +142,19 @@ export function declaredSelector( part, block, elements = {} ) {
 	return Object.values( elements ).map( ( e ) => e?.selector ).find( ( s ) => 'string' === typeof s && wordsOf( lastOf( s ) ).classes.includes( own ) ) ?? null;
 }
 
+// Whether every finder of a part takes a link: the part is drawn as one, whatever prints its live element.
+const linkPart = ( loc ) => ( loc?.any ?? [ loc ] ).every( ( x ) => [].concat( x?.match?.tag ?? [] ).includes( 'a' ) );
+
 // `parts` (a locator group's) with every part's `keepInitial` widened by what the block paints there: `selectors` is { part: live selector },
 // `beyond` the places its looks beyond the settings go to (data/part-live-selectors.json `beyondSettings`), `rows` the block's settings
 // (lib/db.mjs::blockRows), `site` the site's element looks, `body` its body typography, `looks` the titles that wear a heading
-// look (headingLooks) and `markup` the block's (sitePaints, tagOf).
+// look (headingLooks) and `markup` the block's (sitePaints, tagOf). Where neither the selector nor the markup names the element (another
+// plugin or a script prints it), a part whose finders all take a link is read as a link (linkPart).
 export function withOwnPaint( { parts, block, selectors = {}, beyond = {}, rows = [], sheet = sheetOf, site = [], body = [], looks = [], elements = {}, markup = '' } ) {
 	const rules = sheet( block );
 	const placesOf = ( name ) => [ selectors[ name ] ?? declaredSelector( name, block, elements ), 'string' === typeof beyond[ name ] ? beyond[ name ] : beyond[ name ]?.selector ].filter( Boolean );
 	return Object.fromEntries( Object.entries( parts ).map( ( [ name, loc ] ) => {
-		const own = [ ...new Set( [ ...( loc.keepInitial || [] ), ...placesOf( name ).flatMap( ( s ) => [ ...sheetPaints( [ ...rules, ...blocksOn( s, block ).flatMap( ( b ) => sheet( b ) ) ], s ), ...( site.length || body.length ? sitePaints( headingLevelOf( s, looks ) ?? tagOf( s, markup ), site, body ) : [] ) ] ), ...defaultPaints( rows, name ) ] ) ];
+		const own = [ ...new Set( [ ...( loc.keepInitial || [] ), ...placesOf( name ).flatMap( ( s ) => [ ...sheetPaints( [ ...rules, ...blocksOn( s, block ).flatMap( ( b ) => sheet( b ) ) ], s ), ...( site.length || body.length ? sitePaints( headingLevelOf( s, looks ) ?? tagOf( s, markup ) ?? ( linkPart( loc ) ? 'a' : null ), site, body ) : [] ) ] ), ...defaultPaints( rows, name ) ] ) ];
 		return [ name, own.length && 'object' === typeof loc ? { ...loc, keepInitial: own } : loc ];
 	} ) );
 }
