@@ -173,6 +173,7 @@ export async function readRevealed( { page, cdp = null, jobs, props, pseudo = nu
 				continue;
 			}
 			await settleAnimations( page, { floor: 120, cap: 3000 } );
+			await fontsReady( page );
 			await picturesReady( page );
 			Object.assign( out.widths, await page.evaluate( collectMany, [ g.jobs, COLLECT, RESOLVE, PAINT_SRC, props, pseudo, SCOPE_ATTR ] ) );
 			for ( const j of cdp ? g.jobs.filter( ( x ) => ! out.widths[ x.id ]?.missing ) : [] ) {
@@ -269,6 +270,10 @@ export function applyFlexItems( widths, jobs, items ) {
 	}
 }
 
+// Words a state or a width first draws ask for their font only then: waited for briefly, so they are not measured in a stand-in.
+const FONT_WAIT_MS = 1500;
+const fontsReady = ( page ) => page.evaluate( ( ms ) => Promise.race( [ document.fonts.ready.then( () => true ), new Promise( ( r ) => setTimeout( r, ms ) ) ] ), FONT_WAIT_MS );
+
 // Opens one page on the draft at a width (a phone at 375, as the walker reads it), runs the draft's open step (a click
 // on the text of a navigation link in a single-page draft), applies the surface's state opener when it has one
 // (lib/fill-open.mjs::openState: `opened` is its verdict, null without one) and waits for its animations to finish.
@@ -287,12 +292,15 @@ async function openPage( browser, devices, { url, open, opener = null, width, or
 	await settleAnimations( page, { floor: 900 } );
 	// A section the draft's script holds hidden until it scrolls into view is read after its reveal ran (lib/scroll-reveals.mjs).
 	await fireScrollReveals( page );
+	// The scroll sets off motion of its own (a section fading in): it ends before anything is read.
+	await settleAnimations( page, { floor: 0 } );
 	// The runtime has mounted its components by now: a state is set on a live instance, never before it exists.
 	const controls = opener?.state ? await page.evaluate( controlsInPage, { component: opener.component, root: opener.root ?? null } ) : null;
 	const opened = opener?.state ? await openState( page, opener, width ) : null;
 	opened && await settleAnimations( page, { floor: 300 } );
 	// The data branches the surface's inventory read show for this read too (lib/fill-data-branches.mjs).
 	await showBranches( page, branches ) && await settleAnimations( page, { floor: 300 } );
+	await fontsReady( page );
 	// A picture's natural size is read with the rest, so every picture on its way has to have arrived.
 	await picturesReady( page );
 	return { ctx, page, h, opened, controls };
@@ -519,6 +527,7 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 			for ( const width of READ_WIDTHS ) {
 				await page.setViewportSize( { width, height: 900 } );
 				await settleAfter( page, 80 );
+				await fontsReady( page );
 				const want = Object.fromEntries( Object.entries( missing ).map( ( [ id, by ] ) => [ id, Object.fromEntries( ( by[ width ] || [] ).map( ( p ) => [ p, true ] ) ) ] ) );
 				for ( const [ id, styles ] of Object.entries( await readExtras( page, jobs.filter( ( j ) => ! j.reveal && result.widths[ width ][ j.id ] && ! result.widths[ width ][ j.id ].missing ), want, RESOLVE ) ) ) {
 					result.widths[ width ][ id ].styles = { ...result.widths[ width ][ id ].styles, ...styles };
@@ -552,6 +561,7 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 				for ( const width of SWEEP_WIDTHS.slice( n * share, ( n + 1 ) * share ) ) {
 					await page.setViewportSize( { width, height: 900 } );
 					await settleAfter( page, 80 );
+					await fontsReady( page );
 					swept.set( width, await page.evaluate( collectMany, [ stamped, COLLECT, RESOLVE, PAINT_SRC, PROPS, null, SCOPE_ATTR ] ) );
 				}
 				await ctx.close();

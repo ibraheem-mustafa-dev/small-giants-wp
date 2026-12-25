@@ -89,6 +89,20 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 		const h = axis( 'top', 'bottom', [ 'paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth' ], box.height, el.scrollHeight - el.clientHeight );
 		return { ...( null === w ? {} : { w } ), ...( null === h ? {} : { h } ) };
 	};
+	// A finite animation playing forward is held at its end while the page is read, so a fade still running is never read as styling.
+	// Timers run on, and a looping or reversed animation is left alone. Held again after an await, during which a timer can start one.
+	const held = new Map();
+	const hold = () => {
+		for ( const a of document.getAnimations() ) {
+			const end = a.effect?.getComputedTiming().endTime;
+			if ( 'running' === a.playState && a.playbackRate > 0 && a.timeline === document.timeline && Number.isFinite( end ) ) {
+				held.has( a ) || held.set( a, a.currentTime ?? 0 );
+				a.pause();
+				a.currentTime = end;
+			}
+		}
+	};
+	hold();
 	for ( const j of jobs.filter( ( x ) => ! x.stampOnly ) ) {
 		const el = resolve( j.finder );
 		if ( el && null !== j.mark ) {
@@ -602,6 +616,7 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 			} finally {
 				clearTimeout( cut );
 			}
+			hold();
 		}
 		// Whether the glyph element paints a ground or an edge of its own (a visible background colour or image, or a border): an icon that
 		// draws its own tile is sized by its box, not by the ink inside the tile (lib/fill-glyph-ink.mjs::sizeByInk).
@@ -833,5 +848,12 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 	flat.remove();
 	document.documentElement.getBoundingClientRect();
 	calm.remove();
+	// The held animations play on from where they were.
+	for ( const [ a, at ] of held ) {
+		if ( 'paused' === a.playState ) {
+			a.currentTime = at;
+			a.play();
+		}
+	}
 	return out;
 }
