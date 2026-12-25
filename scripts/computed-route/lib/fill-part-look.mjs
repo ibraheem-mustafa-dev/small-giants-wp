@@ -544,6 +544,21 @@ export function readPart( property, instances, row, keep = false, policy = null 
 
 const unitCompanion = ( attr, names ) => ( names.has( `${ attr }Unit` ) ? `${ attr }Unit` : null );
 
+// A shape setting names its corners instead of measuring them: `square` for none, `round` for corners at least half the box
+// the draft draws them on (99px on a 20px dot). `box`: the draft element's styles; with no size read only a pill radius is
+// round. Null for any other radius, or a setting that does not list the name.
+const PILL_PX = 999;
+function shapeName( row, value, box ) {
+	const names = JSON.parse( row.enum_values );
+	const corners = Object.values( value );
+	const sides = [ parseFloat( box?.width ), parseFloat( box?.height ) ].filter( ( n ) => n > 0 );
+	const half = sides.length ? Math.min( ...sides ) / 2 : PILL_PX;
+	if ( names.includes( 'square' ) && corners.every( ( v ) => 0 === v ) ) {
+		return 'square';
+	}
+	return names.includes( 'round' ) && corners.every( ( v ) => v >= half - PX_TOL ) ? 'round' : null;
+}
+
 // The setting's value for one plain value. Returns { value, extra: { companion: value } } or { why }.
 export function toSetting( row, value, ctx ) {
 	const fam = familyOf( row );
@@ -553,6 +568,12 @@ export function toSetting( row, value, ctx ) {
 		const hit = ctx.snapshot ? snapColour( c, ctx.snapshot, { log, where } ) : null;
 		return hit ? hit.value : c;
 	};
+	if ( 'radius' === fam && row.enum_values && 'string' === row.attr_type ) {
+		const named = shapeName( row, value, ctx.layout );
+		if ( named ) {
+			return { value: named };
+		}
+	}
 	if ( row.enum_values && 'keyword' !== fam && 'font' !== fam && 'string' === row.attr_type ) {
 		return { why: `${ row.attr_name } takes named values (${ String( row.enum_values ).replace( /[\[\]"]/g, '' ) }) and the route has no rule to name the draft's ${ row.css_property }` };
 	}
