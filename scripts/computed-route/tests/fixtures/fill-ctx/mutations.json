@@ -7,8 +7,8 @@
 	},
 	{
 		"file": "lib/fill-prop.mjs",
-		"find": "contextOf, baselineContext );",
-		"replace": "contextOf );",
+		"find": "contextOf, baselineContext, ( from, to )",
+		"replace": "contextOf, undefined, ( from, to )",
 		"why": "resolveProperty passes no baseline context"
 	},
 	{

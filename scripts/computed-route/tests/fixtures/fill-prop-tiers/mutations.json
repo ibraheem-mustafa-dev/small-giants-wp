@@ -7,8 +7,8 @@
 	},
 	{
 		"file": "lib/fill-prop.mjs",
-		"find": "( w ) => baseline( slot, w ), ( w ) => defaultPaint( calibration, slot, w, prop ), contextOf, baselineContext );",
-		"replace": "( w ) => baseline( slot, w ), undefined, contextOf, baselineContext );",
+		"find": "( w ) => baseline( slot, w ), ( w ) => defaultPaint( calibration, slot, w, prop ), contextOf, baselineContext, ( from, to )",
+		"replace": "( w ) => baseline( slot, w ), undefined, contextOf, baselineContext, ( from, to )",
 		"why": "resolveProperty would judge the carry by the inherited baseline, not the block's calibrated paint"
 	},
 	{

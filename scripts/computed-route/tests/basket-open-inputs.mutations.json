@@ -61,8 +61,8 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "! converted && ! unfloored",
-		"replace": "! unfloored",
+		"find": "! converted && ! plainNumber && ! unfloored",
+		"replace": "! plainNumber && ! unfloored",
 		"why": "a converted glyph size is asked of the paint predictor"
 	},
 	{
@@ -139,8 +139,8 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "! converted && ! unfloored && resolver?.holds( row )",
-		"replace": "! converted && resolver?.holds( row )",
+		"find": "! converted && ! plainNumber && ! unfloored && resolver?.holds( row )",
+		"replace": "! converted && ! plainNumber && resolver?.holds( row )",
 		"why": "a dropped default is still the baseline"
 	},
 	{

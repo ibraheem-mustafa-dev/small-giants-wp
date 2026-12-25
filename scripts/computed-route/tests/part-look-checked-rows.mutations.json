@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "if ( ( 'hover' === stored.css_state || isChosenRow( stored, locators ) ) && ! ownChosen && ! conflicts.length ) {",
-		"replace": "if ( 'hover' === stored.css_state && ! ownChosen && ! conflicts.length ) {",
+		"find": "if ( ( 'hover' === stored.css_state || isChosenRow( stored, locators ) ) && ! ownChosen && ! scaledByDefault && ! conflicts.length ) {",
+		"replace": "if ( 'hover' === stored.css_state && ! ownChosen && ! scaledByDefault && ! conflicts.length ) {",
 		"why": "a chosen look equal to the resting one writes nothing"
 	},
 	{
