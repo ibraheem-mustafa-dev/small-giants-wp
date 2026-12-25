@@ -66,7 +66,18 @@ def _value_for(row: dict, mark: str) -> tuple[str | None, str]:
         value = row.get("normalised")
     if not isinstance(value, str) or not value.strip():
         return None, "row holds no text value"
-    return value, ""
+    return _on_its_lines(row, value), ""
+
+
+def _on_its_lines(row: dict, value: str) -> str:
+    """An address the draft draws on several lines, as those lines (Site Info stores a break as `<br>`); any other value as it is.
+
+    Only where the row's `lines` are the value itself joined with commas."""
+    lines = row.get("lines")
+    if row.get("key") != "address" or not isinstance(lines, list) or len(lines) < 2 or not all(isinstance(line, str) and line.strip() for line in lines):
+        return value
+    lines = [line.strip().rstrip(",") for line in lines]
+    return "<br>".join(lines) if ", ".join(lines) == value.strip() else value
 
 
 def _spelling(row: dict) -> str | None:

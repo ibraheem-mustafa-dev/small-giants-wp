@@ -363,6 +363,11 @@ def read_entries(paths: list[Path]) -> tuple[list[dict], int]:
     return kept, ignored
 
 
+def _lost_its_breaks(have: str, address: str) -> bool:
+    """True when the site holds the draft's lines joined with commas: the same address, to be written again on its lines."""
+    return "<br>" in address and "<br" not in have and have.strip() == ", ".join(address.strip().split("<br>"))
+
+
 def plan(entries: list[dict], current: dict, wp_current: dict | None = None) -> list[dict]:
     """One row per distinct (owner, key, address): owner, key, current, address, value, action, reason, refs.
 
@@ -382,7 +387,7 @@ def plan(entries: list[dict], current: dict, wp_current: dict | None = None) -> 
             return {"owner": owner, "key": key, "current": have, "address": address, "value": value,
                     "action": action, "reason": reason, "refs": refs}
 
-        if have.strip() and not is_option:
+        if have.strip() and not is_option and not (key == "address" and any(_lost_its_breaks(have, a) for a in distinct)):
             rows += [row(a, r, "SKIP", "already set") for a, r in distinct.items()]
             continue
         valid: dict[str, list[tuple[str, list[str]]]] = {}

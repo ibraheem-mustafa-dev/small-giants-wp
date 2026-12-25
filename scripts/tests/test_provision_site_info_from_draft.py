@@ -322,6 +322,18 @@ class IntakeInput(unittest.TestCase):
         self.assertEqual([e["address"] for e in entries], ["55-58 Stratford St N"])
         self.assertEqual([(r["rowId"], r["reason"]) for r in refused], [("siteinfo:address#2", "dropped in review")])
 
+    def test_an_address_drawn_on_lines_keeps_them_and_replaces_the_comma_joined_form(self):
+        row = {**si_row("siteinfo:address", "address", "1 High Rd, Leeds LS1 1AA"), "lines": ["1 High Rd", "Leeds LS1 1AA"]}
+        entries, _ = self.read([row], [mark("siteinfo:address", "accept")])
+        self.assertEqual([e["address"] for e in entries], ["1 High Rd<br>Leeds LS1 1AA"])
+        for have, action in (("", "WRITE"), ("1 High Rd, Leeds LS1 1AA", "WRITE"), ("1 High Rd<br>Leeds LS1 1AA", "SKIP"), ("2 Low St, York YO1 1AA", "SKIP")):
+            self.assertEqual([r["action"] for r in mod.plan(entries, {"address": have})], [action], have)
+
+    def test_an_address_with_no_lines_or_other_lines_is_written_as_it_is(self):
+        for extra in ({}, {"lines": ["1 High Rd"]}, {"lines": ["Another", "Address"]}):
+            entries, _ = self.read([{**si_row("siteinfo:address", "address", "1 High Rd, Leeds LS1 1AA"), **extra}], [mark("siteinfo:address", "accept")])
+            self.assertEqual([e["address"] for e in entries], ["1 High Rd, Leeds LS1 1AA"], extra)
+
     def test_unmarked_and_missing_rows_are_refused(self):
         entries, refused = self.read(
             [si_row("siteinfo:phone", "phone", "0121 771 4330"), si_row("siteinfo:email", "email", "a@indus.com"),
