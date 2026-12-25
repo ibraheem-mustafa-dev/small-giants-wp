@@ -193,7 +193,13 @@ ${ parent ? rowKey( parent ) : '' }` ] ??= [] ).push( row );
 			ids[ key ] ??= null;
 		}
 	}
-	const wanted = desiredMenus( rows, linkText, readSurfaces( repo, client ), menuLinks, { registered: state.registeredLocations || [], menuItems, menus: state.menus, liveTitles: Object.fromEntries( Object.entries( ids ).filter( ( [ , id ] ) => id && state.posts?.[ id ] ).map( ( [ k, id ] ) => [ k, state.posts[ id ].title ] ) ) } );
+	// A title WooCommerce's own page creation gave a page it names, with no site-build record, is no person's: it takes the map's.
+	const installTitled = ( row, p ) => {
+		const option = woo.find( ( [ , , list ] ) => list[ 0 ] === row )?.[ 0 ];
+		return Boolean( option ) && ! p.builtFields && String( state.options?.[ option ] ) === String( p.id ) && p.title === state.wooTitles?.[ WOO_ROLE[ option ] ];
+	};
+	const titleOf = ( key, p ) => ( installTitled( rows.find( ( r ) => rowKey( r ) === key ), p ) ? rows.find( ( r ) => rowKey( r ) === key ).title : p.title );
+	const wanted = desiredMenus( rows, linkText, readSurfaces( repo, client ), menuLinks, { registered: state.registeredLocations || [], menuItems, menus: state.menus, liveTitles: Object.fromEntries( Object.entries( ids ).filter( ( [ , id ] ) => id && state.posts?.[ id ] ).map( ( [ k, id ] ) => [ k, titleOf( k, state.posts[ id ] ) ] ) ) } );
 	wanted.problems.forEach( ( say ) => stop( 'menus', say ) );
 	notes.push( ...wanted.notes );
 	if ( problems.length ) {
@@ -278,7 +284,7 @@ ${ parent ? rowKey( parent ) : '' }` ] ??= [] ).push( row );
 		const differs = Object.entries( want ).filter( ( [ k, v ] ) => String( v?.ref ? '' : v ) !== String( have[ k ] ) || v?.ref );
 		const recorded = p.builtFields && 'object' === typeof p.builtFields ? p.builtFields : null;
 		const asked = recorded?.asked && 'object' === typeof recorded.asked ? recorded.asked : {};
-		const ownedByPerson = ( [ k, v ] ) => ! v?.ref && OWN_FIELDS.includes( k ) && ( null === recorded || ( k in recorded && String( recorded[ k ] ) !== String( have[ k ] ) ) );
+		const ownedByPerson = ( [ k, v ] ) => ! v?.ref && OWN_FIELDS.includes( k ) && ( null === recorded ? ! ( 'post_title' === k && installTitled( row, p ) ) : k in recorded && String( recorded[ k ] ) !== String( have[ k ] ) );
 		const settled = ( [ k, v ] ) => ! v?.ref && OWN_FIELDS.includes( k ) && k in asked && String( asked[ k ] ) === String( v );
 		const nestedByBuild = null !== recorded && Number( recorded.post_parent ) > 0 && String( recorded.post_parent ) === String( have.post_parent );
 		const heldBack = ( [ k ] ) => 'post_parent' === k && 'publish' === p.status && ! nestedByBuild;

@@ -141,6 +141,7 @@ foreach ( array( 'show_on_front', 'page_on_front', 'page_for_posts', 'permalink_
 // name and title WooCommerce's own array carries, run through that filter as WC_Install::create_pages does.
 // isWooDefaultContent compares a held page against its own role's content only.
 $out['wooDefaults'] = array();
+$pages = array();
 if ( class_exists( 'WC_Install' ) ) {
 	$made = function ( $m ) {
 		if ( ! method_exists( 'WC_Install', $m ) ) {
@@ -151,6 +152,7 @@ if ( class_exists( 'WC_Install' ) ) {
 		return (string) $r->invoke( null );
 	};
 	$pages = apply_filters( 'woocommerce_create_pages', array(
+		'shop'      => array( 'name' => _x( 'shop', 'Page slug', 'woocommerce' ), 'title' => _x( 'Shop', 'Page title', 'woocommerce' ), 'content' => '' ),
 		'cart'      => array( 'name' => _x( 'cart', 'Page slug', 'woocommerce' ), 'title' => _x( 'Cart', 'Page title', 'woocommerce' ), 'content' => $made( 'get_cart_block_content' ) ),
 		'checkout'  => array( 'name' => _x( 'checkout', 'Page slug', 'woocommerce' ), 'title' => _x( 'Checkout', 'Page title', 'woocommerce' ), 'content' => $made( 'get_checkout_block_content' ) ),
 		'myaccount' => array( 'name' => _x( 'my-account', 'Page slug', 'woocommerce' ), 'title' => _x( 'My account', 'Page title', 'woocommerce' ), 'content' => '<!-- wp:shortcode -->[woocommerce_my_account]<!-- /wp:shortcode -->' ),
@@ -163,6 +165,15 @@ if ( class_exists( 'WC_Install' ) ) {
 	}
 }
 $out['wooDefaults'] = (object) $out['wooDefaults'];
+// The titles that same creation gives the pages, by role: a page still holding one was titled by the install, not by a person.
+$out['wooTitles'] = array();
+foreach ( array( 'shop', 'cart', 'checkout', 'myaccount' ) as $role ) {
+	$t = isset( $pages[ $role ]['title'] ) ? (string) $pages[ $role ]['title'] : '';
+	if ( '' !== $t ) {
+		$out['wooTitles'][ $role ] = $t;
+	}
+}
+$out['wooTitles'] = (object) $out['wooTitles'];
 $out['templateHashes'] = (object) (array) get_option( '${ TEMPLATE_OPTION }', array() );
 $out['templateSaved'] = (object) (array) get_option( '${ TEMPLATE_CONTENT_OPTION }', array() );
 $out['customTemplates'] = array();
