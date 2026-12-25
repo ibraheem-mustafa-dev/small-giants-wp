@@ -1776,6 +1776,15 @@
 			"default": "both",
 			"description": "How a failed submit or Continue shows its errors. both = the browser's own popup and the form's inline errors (the default). inline = only the form's inline errors (aria-invalid, the error line and the field messages); the browser's popup stays off and focus moves to the first wrong field. browser = only the browser's own popup: no red outlines, icons or inline messages, and no aria-invalid mark."
 		},
+		"validFieldLook": {
+			"type": "string",
+			"enum": [
+				"tick",
+				"none"
+			],
+			"default": "tick",
+			"description": "How a correctly filled field looks once the visitor leaves it. tick = a green border and a tick (the default). none = it keeps its resting look."
+		},
 		"errorColour": {
 			"type": "string",
 			"default": "",

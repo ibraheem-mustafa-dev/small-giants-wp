@@ -112,6 +112,17 @@ final class FormValidationDisplayTest extends TestCase {
 		$this->assertDoesNotMatchRegularExpression( '/sgs-form--validation-browser/', $inline['html'] );
 	}
 
+	public function test_valid_field_look_none_marks_the_form_and_the_green_rule_skips_it(): void {
+		$none = $this->form( array( 'validFieldLook' => 'none' ) );
+		$this->assertMatchesRegularExpression( '/class="[^"]*\bsgs-form--valid-plain\b/', $none['html'] );
+		$sheet = (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/form/field-sheet/style.css' );
+		$this->assertStringContainsString( ':user-valid:not(:placeholder-shown):not(:focus):not(:where(.sgs-form--valid-plain *))', $sheet );
+		// Controls: the default, the default word and a value the form does not offer keep the green look.
+		foreach ( array( array(), array( 'validFieldLook' => 'tick' ), array( 'validFieldLook' => 'nonsense' ) ) as $attrs ) {
+			$this->assertStringNotContainsString( 'sgs-form--valid-plain', $this->form( $attrs )['html'] );
+		}
+	}
+
 	public function test_tiles_message_sits_on_the_first_tile_input_the_form_script_reads(): void {
 		$out = $this->render_block(
 			'sgs/form-field-tiles',

@@ -275,6 +275,10 @@ if ( 'inline' === $sgs_validation_display ) {
 	$sgs_form_supports_classes[] = 'sgs-form--validation-inline';
 	$sgs_form_supports_classes[] = 'sgs-form--validation-browser';
 }
+// validFieldLook "none" keeps a correctly filled field's resting look; the field sheet's green border and tick is the default.
+if ( 'none' === (string) ( $attributes['validFieldLook'] ?? 'tick' ) ) {
+	$sgs_form_supports_classes[] = 'sgs-form--valid-plain';
+}
 $sgs_error_colour = sgs_colour_value( (string) ( $attributes['errorColour'] ?? '' ) );
 $sgs_error_tint   = sgs_colour_value( (string) ( $attributes['errorFieldBackground'] ?? '' ) );
 if ( '' !== $sgs_error_colour ) {

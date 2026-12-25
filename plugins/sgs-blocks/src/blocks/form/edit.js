@@ -105,6 +105,11 @@ const VALIDATION_DISPLAY_OPTIONS = [
 	{ label: __( 'Browser popup only', 'sgs-blocks' ), value: 'browser' },
 ];
 
+const VALID_FIELD_LOOK_OPTIONS = [
+	{ label: __( 'Green border and tick', 'sgs-blocks' ), value: 'tick' },
+	{ label: __( 'Keep the resting look', 'sgs-blocks' ), value: 'none' },
+];
+
 const FIELD_COLUMNS_FROM_OPTIONS = [
 	{ label: __( '560px (default)', 'sgs-blocks' ), value: '560' },
 	{ label: __( '480px', 'sgs-blocks' ), value: '480' },
@@ -1652,6 +1657,20 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 						}
 						help={ __(
 							'Both: the browser’s own popup and the form’s inline messages. Inline only: the form’s own messages, with focus moved to the first wrong field (use it when the design draws its own errors). Browser popup only: the browser’s own popup and nothing drawn by the form (use it when the design shows no errors of its own). It removes the persistent error text and aria-invalid, so screen-reader users get less than with inline messages.',
+							'sgs-blocks'
+						) }
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+					/>
+					<SelectControl
+						label={ __( 'Correctly filled fields', 'sgs-blocks' ) }
+						value={ attributes.validFieldLook || 'tick' }
+						options={ VALID_FIELD_LOOK_OPTIONS }
+						onChange={ ( value ) =>
+							setAttributes( { validFieldLook: value } )
+						}
+						help={ __(
+							'What a field looks like after the visitor fills it correctly and moves on.',
 							'sgs-blocks'
 						) }
 						__nextHasNoMarginBottom
