@@ -230,7 +230,8 @@ def block_pairs(blocks_dir):
         data = json.loads(f.read_text(encoding='utf-8'))
         attrs = data.get('attributes', {})
         for name in attrs:
-            if not name.endswith('Unit'):
+            # A yes/no switch whose name ends in "Unit" (a price "per unit") holds no unit.
+            if not name.endswith('Unit') or attrs[name].get('type') == 'boolean':
                 continue
             base = name[:-4]
             if TYPOGRAPHY.search(base):
@@ -456,6 +457,7 @@ def self_test():
             'fontSizeTabletUnit': {'type': 'string', 'default': 'px'},
             'edgeTop': {'type': 'object', 'default': {}},
             'edgeUnit': {'type': 'string', 'default': 'px'},
+            'hidePerUnit': {'type': 'boolean', 'default': False},
         }}
         b = {'name': 'sgs/b', 'attributes': {'fontSize': {'type': 'number'}, 'fontSizeUnit': {'type': 'string'}}}
         (blocks / 'a' / 'block.json').write_text(json.dumps(a, indent='\t') + '\n', encoding='utf-8')
@@ -469,6 +471,7 @@ def self_test():
         r = survey(tmp, migrated=moved)
         got = sorted((p['block'], p['unit']) for p in r['pairs'])
         assert got == [('extension', 'sgsHeightUnit'), ('sgs/a', 'capUnit'), ('sgs/a', 'edgeUnit'), ('sgs/a', 'gapUnit'), ('sgs/a', 'sizeUnit'), ('sgs/a', 'spanUnit')], got
+        assert 'hidePerUnit' not in {p['unit'] for p in r['pairs']}, 'a yes/no switch ending in "Unit" is not a unit partner'
         assert [x['file'] for x in r['readers']['gapUnit']] == ['plugins/sgs-blocks/src/blocks/a/render.php'], r['readers']
         assert 'fontSizeUnit' not in r['readers'], 'typography partners are out of scope'
         assert check(r) == 1, 'positive: pairs and a reader fail the check'
