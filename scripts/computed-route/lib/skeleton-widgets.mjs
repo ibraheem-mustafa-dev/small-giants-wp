@@ -728,7 +728,7 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 			const hit = shownEl ? null : revealedPanel( { revealed: m.revealed, templateOf: tkOf, panel: t.key, control: u.control.key } );
 			const answer = shownEl ?? hit;
 			const ref = answer ? finder( answer ) : null;
-			const reveal = ref && hit?.reveal ? { draftReveal: { component: hit.reveal.component, keys: hit.reveal.keys } } : {};
+			const reveal = ref && hit?.reveal ? { draftReveal: { component: hit.reveal.component, keys: hit.reveal.keys, panel: true } } : {};
 			inner.push( { name: block, attributes: { [ attr ]: value }, ...( ref ? { draftRef: ref } : {} ), ...reveal, innerBlocks: [] } );
 		}
 		return { inner, handover };

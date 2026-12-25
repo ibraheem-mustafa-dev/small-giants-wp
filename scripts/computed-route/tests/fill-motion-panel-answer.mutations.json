@@ -1,0 +1,3 @@
+[
+	{"file": "lib/fill-motion.mjs", "find": "t.reveal?.panel ? own.filter", "replace": "t.reveal ? own.filter", "why": "every revealed element loses its mount entrance, a drawer's links among them"}
+]

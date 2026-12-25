@@ -494,6 +494,13 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 				used.push( r.id );
 				own = own.filter( ( x ) => x !== r );
 			}
+			// A closed disclosure's answer is mounted by opening its panel (`reveal.panel`, lib/skeleton-widgets.mjs): what the draft plays on
+			// mount there is the panel's opening, which the disclosure block plays itself.
+			for ( const r of t.reveal?.panel ? own.filter( ( x ) => 'mount' === x.trigger?.type ) : [] ) {
+				out.notes.push( { ...where, text: `${ r.id }: plays when the answer's panel opens, which the disclosure does itself` } );
+				used.push( r.id );
+				own = own.filter( ( x ) => x !== r );
+			}
 			own.forEach( ( r ) => expected.set( r.id, { ...( expected.get( r.id ) || {} ), [ at.key ]: where } ) );
 			const lists = staggers.filter( ( p ) => p.at?.t === t && ! p.refused );
 			out.unmapped.push( ...staggers.filter( ( p ) => p.at?.t === t && p.refused ).map( ( p ) => ( { ...where, property: 'motion', value: p.r.id, reason: p.refused } ) ) );

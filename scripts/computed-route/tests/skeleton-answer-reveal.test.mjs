@@ -25,7 +25,7 @@ test( 'MUST FAIL: with no unit open at load each answer is read at its own revea
 	assert.equal( revealed.length, 2, 'the fixture prints both panels' );
 	const inner = answers( run( page( [] ), LOGIC, { revealed } ) );
 	assert.deepEqual( inner.map( ( x ) => x.draftRef?.tpl ), revealed.map( ( e ) => e.key ) );
-	assert.deepEqual( inner[ 0 ].draftReveal, reveal );
+	assert.deepEqual( inner[ 0 ].draftReveal, { ...reveal, panel: true } );
 } );
 
 test( 'NEGATIVE: a panel shown at load names its element and needs no state', () => {
