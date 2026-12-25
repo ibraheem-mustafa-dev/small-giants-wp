@@ -102,7 +102,8 @@ BUILT = {
 # `product-card__` is also printed inside sgs/buybox, but buybox cannot declare a `product-card__` part, since only
 # product-card owns that root here.
 LEGACY_ROOTS = {
-    "buybox": ("buybox__", "sgs-buybox-guided__"),
+    # The buy box draws its option groups through `sgs/option-picker`; a priced tile is the pill that block marks `--tile`.
+    "buybox": ("buybox__", "sgs-buybox-guided__", "sgs-option-picker__pill--tile"),
     "product-card": ("product-card__",),
     "countdown-timer": ("sgs-countdown__",),
     "table-of-contents": ("sgs-toc__",),
@@ -130,7 +131,7 @@ LEGACY_ROOTS = {
     "media": ("sgs-media-caption",),
 }
 # Child blocks whose render source prints classes a parent's part names (the parent's rendered HTML contains them).
-CHILD_BLOCKS = {"accordion": ("accordion-item",)}
+CHILD_BLOCKS = {"accordion": ("accordion-item",), "buybox": ("option-picker",)}
 # The element SGS_Media_Element::render prints for every adopted media slot. A part's motionSelector may end in it when
 # the part is the block's own (root-slot) media or an owned ancestor class scopes it to the part's slot.
 SHARED_MEDIA_CLASS = "sgs-media-el"

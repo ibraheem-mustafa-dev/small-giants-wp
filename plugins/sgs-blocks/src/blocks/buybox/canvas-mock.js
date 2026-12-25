@@ -847,7 +847,7 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 			tierBoxLonghands( attributes.pickTilePadding, tier, 'padding' )
 		).map( ( [ prop, val ] ) => `${ kebab( prop ) }:${ val }` );
 		if ( tilePad.length ) {
-			css += `${ root } .sgs-buybox__pick-box .sgs-option-picker--tile .sgs-option-picker__pill{${ tilePad.join(
+			css += `${ root } .sgs-buybox__pick-box .sgs-option-picker--tile .sgs-option-picker__pill--tile{${ tilePad.join(
 				';'
 			) };}`;
 		}
@@ -1235,7 +1235,11 @@ function SampleOptionGroup( {
 								tabIndex={ -1 }
 							/>
 							<span
-								className="sgs-option-picker__pill"
+								className={ `sgs-option-picker__pill${
+									'tile' === style
+										? ' sgs-option-picker__pill--tile'
+										: ''
+								}` }
 								style={
 									'tile' === style ? undefined : pillTextStyle
 								}

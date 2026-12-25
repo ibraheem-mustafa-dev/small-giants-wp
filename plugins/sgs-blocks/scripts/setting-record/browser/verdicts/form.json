@@ -1,7 +1,7 @@
 {
  "block": "sgs/form",
- "scriptHash": "e34a82d0a23e2771",
- "measured": "2026-12-25, on the local scratch site local-mediatest-verdicts running the plugin build of cef3dd31b, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "b9748e4e74e86386",
+ "measured": "2026-12-25, on the local scratch site local-mediatest-verdicts running the plugin build of d65462a1f, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "reviewDetailFontFamily",

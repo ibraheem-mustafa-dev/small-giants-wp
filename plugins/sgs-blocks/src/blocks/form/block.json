@@ -121,6 +121,10 @@
 			"spacingDefaults": {
 				"actionsStickyPadding": {
 					"top": "var(--wp--preset--spacing--30)"
+				},
+				"successPadding": {
+					"top": "1.875rem",
+					"bottom": "1.875rem"
 				}
 			},
 			"elements": {

@@ -63,6 +63,7 @@ import SavedProgressPanel from './SavedProgressPanel';
 import StepSettingsPanel from './StepSettingsPanel';
 import AddFieldControl, { FORM_FIELDS } from './AddFieldControl';
 import metadata from './block.json';
+import { spacingDefaultsFor } from '../../utils/spacing-defaults';
 import ButtonLabelControls from './ButtonLabelControls';
 import FieldMarksPanel from './FieldMarksPanel';
 import UploadZonePanel from './UploadZonePanel';
@@ -1937,6 +1938,10 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 							label={ __(
 								'Sent view padding',
 								'sgs-blocks'
+							) }
+							defaults={ spacingDefaultsFor(
+								'sgs/form',
+								'successPadding'
 							) }
 							presets
 							values={ {

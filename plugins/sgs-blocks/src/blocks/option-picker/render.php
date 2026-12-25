@@ -849,7 +849,7 @@ foreach ( $valid_items as $item_index => $item ) {
 	$swatch            = isset( $swatch_map[ $item['key'] ] ) ? $swatch_map[ $item['key'] ] : null;
 	$swatch_image_html = '';
 	$swatch_chip_html  = '';
-	$pill_extra_class  = '';
+	$pill_extra_class  = 'tile' === $pill_style_safe ? ' sgs-option-picker__pill--tile' : '';
 
 	// (sgs/buybox pickerVariationSwatch): a caller-supplied per-item picture wins over the term-meta swatch lookup
 	// below — a per-PRODUCT variation photo, which the term's shared meta cannot carry. Every other caller leaves
@@ -871,7 +871,7 @@ foreach ( $valid_items as $item_index => $item ) {
 	}
 	$swatch_image_html = null !== $swatch_item ? $sgs_op_render_swatch( $swatch_item, $item_index ) : '';
 	if ( '' !== $swatch_image_html ) {
-		$pill_extra_class = ' sgs-option-picker__pill--has-image';
+		$pill_extra_class .= ' sgs-option-picker__pill--has-image';
 	} elseif ( null !== $swatch ) {
 		$color = $swatch['color'];
 
@@ -895,7 +895,7 @@ foreach ( $valid_items as $item_index => $item ) {
 			$scoped_css[] = $sel_this_pill . '{--sgs-op-swatch-text:' . esc_attr( $contrast_colour ) . ';}';
 
 			$swatch_chip_html = '<span class="sgs-option-picker__swatch sgs-option-picker__swatch--colour" aria-hidden="true"></span>';
-			$pill_extra_class = ' sgs-option-picker__pill--has-colour';
+			$pill_extra_class .= ' sgs-option-picker__pill--has-colour';
 		}
 	}
 

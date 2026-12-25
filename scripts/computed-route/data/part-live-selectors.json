@@ -30,7 +30,7 @@
 			"add-to-cart": ".sgs-buybox .buybox__add-to-cart:not(.buybox__add-to-cart--flow-opener)",
 			"price": ".sgs-buybox .buybox__price--current",
 			"flow-opener": ".buybox__add-to-cart--flow-opener",
-			"pick-tile": ".sgs-buybox__pick-box .sgs-option-picker--tile .sgs-option-picker__pill"
+			"pick-tile": ".sgs-buybox__pick-box .sgs-option-picker--tile .sgs-option-picker__pill--tile"
 		},
 		"sgs/cart": {
 			"itemThumb": ".sgs-cart__item > .sgs-cart__item-thumb",
