@@ -2477,7 +2477,7 @@ A claim classes a row W because another block declares a setting whose `css_prop
 
 ### `lib/fill-read-alternates.mjs`
 - `ALT_SLOT`: the id suffix of an alternative's read job (`<root id>>alt:<n>`).
-- `alternateJobs(nodes)` → the read jobs of the nodes' `widthAlternatives`: one per alternative for the root, and one per alternative `slots` entry (`{ <draftSlots path>: draft key }`) for that slot's target (`id` `<target id>>alt:<n>`, `alt: { of: target id, key }`), so a part of the block (the pinned timeline's year, card, photo frame) is read at the strip's element at the widths the strip is drawn. The same merge moves any target's read.
+- `alternateJobs(nodes)` → the read jobs of the nodes' `widthAlternatives`: one per alternative for the root, and one per alternative `slots` entry (`{ <draftSlots path>: draft key }`) for that slot's target (`id` `<target id>>alt:<n>`, `alt: { of: target id, key }`), so a part of the block (the pinned timeline's year, card, photo frame) is read at the strip's element at the widths the strip is drawn. The same merge moves any target's read. An alternative's `beside` (the prompt printed above a strip) and the unwrapped pin stage are read for their boxes only (`lib/fill-pin-stage.mjs`, the root's `insideBoxes`), so the space to a neighbouring block is measured to them (`lib/fill-gap-items.mjs::drawnReach`).
 - `isAbsent(read)`: whether a read is of an element the draft does not draw at that width (missing, display none, or a box with no size).
 - `mergeAlternates(result, jobs)` → the result with each alternative's read moved onto its node's root read where the root is absent and the alternative drawn (widths, declared, declaredWritten, state looks, sweep series), and every alternative id removed.
 
