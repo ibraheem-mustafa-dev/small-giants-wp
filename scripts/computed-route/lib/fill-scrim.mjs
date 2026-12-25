@@ -7,6 +7,7 @@
 // Whoever writes a colour that has an opacity setting of its own (the look reader writes the draft's rgba() as it stands), oneAlpha
 // leaves the alpha in the opacity setting alone.
 // A value equal to the setting's default is not written. A block with no such settings is skipped (the framework DB names them).
+import { blockSchema, percentOpacity } from './resolve.mjs';
 import { colourHex } from './tokens.mjs';
 import { setAttr } from './tree.mjs';
 
@@ -99,6 +100,7 @@ export const alphaPairs = ( db ) => new Map( db.prepare(
 // Keeps the alpha of every see-through colour this run writes in one place: the colour is rewritten opaque and the alpha goes to its
 // opacity setting, unless a writer or the skeleton already states that opacity (then that value is the strength). Changes `writes` and
 // the nodes in place. writes: the run's writes; flat: the tree's nodes by index; pairs: alphaPairs'; defaultOf: scrimWrites'.
+// The alpha is written on the opacity setting's own scale; a fully transparent colour stays as written, having no colour to keep.
 export function oneAlpha( { writes, flat, pairs, defaultOf } ) {
 	const added = [];
 	for ( const write of writes ) {
@@ -109,7 +111,11 @@ export function oneAlpha( { writes, flat, pairs, defaultOf } ) {
 		const node = flat[ write.index ];
 		const hex = String( write.after ).slice( 1 );
 		const long = hex.length < 6 ? [ ...hex ].map( ( c ) => c + c ).join( '' ) : hex;
-		const value = { desktop: Math.round( parseInt( long.slice( 6 ), 16 ) / 2.55 ) / 100 };
+		const share = Math.round( parseInt( long.slice( 6 ), 16 ) / 2.55 );
+		if ( 0 === share ) {
+			continue;
+		}
+		const value = { desktop: percentOpacity( blockSchema( write.block )?.[ opacity ] ) ? share : share / 100 };
 		write.after = `#${ long.slice( 0, 6 ) }`;
 		setAttr( node, { attr: write.attr, value: write.after } );
 		if ( undefined !== node.attributes?.[ opacity ] || json( value ) === json( defaultOf( write.block, opacity ) ) ) {

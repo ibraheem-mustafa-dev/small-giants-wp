@@ -42,7 +42,8 @@ test( 'MUST FAIL: a see-through colour beside an opacity setting keeps its alpha
 		const { flat, writes } = settle( block, [ write( block, colour, '#3A2A2273' ) ] );
 		assert.equal( flat[ 0 ].attributes[ colour ], '#3A2A22', block );
 		assert.equal( writes[ 0 ].after, '#3A2A22', block );
-		assert.deepEqual( flat[ 0 ].attributes[ opacity ], { desktop: 0.45 }, block );
+		// An overlay's opacity setting holds 0 to 100, a scrim's 0 to 1.
+		assert.deepEqual( flat[ 0 ].attributes[ opacity ], { desktop: 'sgs/hero' === block ? 45 : 0.45 }, block );
 	}
 } );
 
@@ -55,6 +56,8 @@ test( 'a stated strength stays; opaque colours, tokens and colours with no opaci
 	}
 	const alone = settle( 'sgs/cart', [ write( 'sgs/cart', 'panelHeadBorderColour', '#3A2A2273' ) ] );
 	assert.equal( alone.flat[ 0 ].attributes.panelHeadBorderColour, '#3A2A2273' );
+	const clear = settle( 'sgs/hero', [ write( 'sgs/hero', 'backgroundOverlayColour', '#00000000' ) ] );
+	assert.deepEqual( clear.flat[ 0 ].attributes, { backgroundOverlayColour: '#00000000' }, 'a transparent colour is not made opaque' );
 	const short = settle( 'sgs/cart', [ write( 'sgs/cart', 'scrimColour', '#3218' ) ] );
 	assert.deepEqual( [ short.flat[ 0 ].attributes.scrimColour, short.flat[ 0 ].attributes.scrimOpacity ], [ '#332211', { desktop: 0.53 } ] );
 } );

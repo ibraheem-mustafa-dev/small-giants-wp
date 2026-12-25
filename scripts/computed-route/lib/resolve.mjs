@@ -275,6 +275,11 @@ export function timeToMs( raw ) {
 
 // One measured value in the setting's form. Returns { value } or { error }. layout: the draft element's display, flex-wrap
 // and flex-direction at the tier's width, for an enum value spelt as another alignment keyword of the same edge.
+// An opacity setting held as 0 to 100 rather than CSS's 0 to 1: the media atoms' opacity (block.json `_generated`), and any whose
+// default is above 1.
+export const percentOpacity = ( def ) => 'media-atoms' === def?._generated || Number( def?.default?.desktop ?? def?.default ) > 1;
+const inPercent = ( v ) => ( '' !== v && Number.isFinite( Number( v ) ) ? Math.round( Number( v ) * 10000 ) / 100 : v );
+
 function formatValue( { prop, raw, def, unit, fontPx, forms, prefer, snapshot, log, where, layout = {} } ) {
 	if ( COLOUR_PROPS.includes( prop ) ) {
 		const s = snapColour( raw, snapshot, { log, where, prefer } );
@@ -1133,6 +1138,7 @@ function resolveUnowned( input, ctx ) {
 	const member = borderMember( row, prop );
 	const out = {};
 	const leaves = ctx.calibration.settings?.[ row.attr_name ]?.leaves;
+	const percent = 'opacity' === short && percentOpacity( schema[ attr ] );
 	for ( const [ t, raw ] of Object.entries( tiers ) ) {
 		// A setting the record painted only with a bare number per device holds the px count (lib/setting-record.mjs::numberLeavesOf).
 		// One it painted with a CSS keyword per device, whose choices the database does not list, takes the keyword as text (keywordLeavesOf).
@@ -1150,7 +1156,7 @@ function resolveUnowned( input, ctx ) {
 		if ( f.error ) {
 			return { gap: 'shape', detail: f.error };
 		}
-		out[ t ] = f.value;
+		out[ t ] = percent ? inPercent( f.value ) : f.value;
 	}
 	// Padding and margin boxes print only their set sides (sgs_box_object_longhands), so writing one side leaves the
 	// others to the stylesheet or a wider tier, and nothing is seeded. A border width prints 0 for every unset side
