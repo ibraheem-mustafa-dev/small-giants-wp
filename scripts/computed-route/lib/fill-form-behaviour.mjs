@@ -17,6 +17,7 @@
 // - the required star: whether the draft draws one beside its required fields' labels. Where it draws none on any of them the
 //   form hides the block's own star (`requiredMarkHidden`, requiredMarkWrites); where it draws one its colour and gap are read
 //   at the star's own element (lib/part-derive.mjs, a `marker` slot) and written like any part's.
+import { colourValue } from './apply-probe-items.mjs';
 import fs from 'fs';
 import path from 'path';
 import { loadDraft, readBinding, propName, keyName, subtree, bindingKey } from './intake-ast.mjs';
@@ -303,6 +304,30 @@ export const drawsStar = ( el ) => {
 // lib/fill-read-collect.mjs, the measured distance from the label's last glyph to the star's edge, margin and spacing alike), or null
 // where the star is no element of its own or nothing precedes it on its line.
 export const starGapOf = ( el ) => ( 'element' === el?.mark && Number.isFinite( el.markGap ) ? { gap: el.markGap, size: Number.isFinite( el.markSize ) ? el.markSize : null } : null );
+
+// The form's label settings from the looks its draft draws: `labels` are its text fields' labels and `legends` its choice groups'
+// questions, each { desktop, tablet, mobile } of { size, weight, colour }. Looks that all agree are one setting: `label*` covers
+// questions too (the block prints them with the label class); other questions that agree among themselves take `legend*`,
+// which leaves a floating label alone. A kind whose looks disagree, or that the draft draws none of, writes nothing.
+export function labelLookWrites( { labels = [], legends = [], attributes = {}, snapshot = null, has } ) {
+	const key = ( l ) => JSON.stringify( [ l.desktop, l.tablet, l.mobile ] );
+	const agreed = ( list ) => ( list.length && list.every( ( l ) => key( l ) === key( list[ 0 ] ) ) ? list[ 0 ] : null );
+	const text = agreed( labels );
+	const ask = agreed( legends );
+	const of = ( prefix, look ) => {
+		const size = { desktop: look.desktop.size };
+		for ( const [ tier, above ] of [ [ 'tablet', look.desktop ], [ 'mobile', look.tablet || look.desktop ] ] ) {
+			look[ tier ] && look[ tier ].size !== above.size && ( size[ tier ] = look[ tier ].size );
+		}
+		return [ [ `${ prefix }Colour`, colourValue( look.desktop.colour, snapshot ) ], [ `${ prefix }FontSize`, size ], [ `${ prefix }FontSizeUnit`, 'px' ], [ `${ prefix }FontWeight`, look.desktop.weight ] ];
+	};
+	const want = text ? of( 'label', text ) : [];
+	if ( ask && ! ( text && key( ask ) === key( text ) ) ) {
+		want.push( ...of( 'legend', ask ) );
+	}
+	return want.filter( ( [ attr, value ] ) => has( attr ) && null !== value && JSON.stringify( value ) !== JSON.stringify( attributes[ attr ] ) && ! ( /Unit$/.test( attr ) && undefined === attributes[ attr ] && 'px' === value ) )
+		.map( ( [ attr, value ] ) => ( { attr, value, merge: 'replace' } ) );
+}
 
 // The required star on a form ({ writes, unmapped, notes }). `marks` holds, for each field written required that the draft showed a
 // control for, whether the draft draws the star on its label (drawsStar); `gaps` the gap of each star it draws as an element

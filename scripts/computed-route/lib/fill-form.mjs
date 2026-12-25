@@ -32,7 +32,7 @@ import { parseTplKey } from './fill-skeleton.mjs';
 import { detectReferences, referenceOf } from './references.mjs';
 import { walk } from './tree.mjs';
 import { stepButtonLabels, stepButtonWrites, stepRules, chromeWrites, submitIconWrites } from './fill-form-buttons.mjs';
-import { successWrites, validationDisplayWrites, requiredFromCopy, requiredMarkWrites, drawsStar, starGapOf, chipPickOf, chipStateOf } from './fill-form-behaviour.mjs';
+import { successWrites, validationDisplayWrites, requiredFromCopy, requiredMarkWrites, drawsStar, starGapOf, chipPickOf, chipStateOf, labelLookWrites } from './fill-form-behaviour.mjs';
 import { sentViewWrites, holeValue, SENT_SETTINGS } from './fill-form-sent.mjs';
 import { templateKeyOf } from './form-scif-fields.mjs';
 import { blockSchema } from './resolve.mjs';
@@ -335,6 +335,8 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 				owner,
 				marks: [],
 				gaps: [],
+				labels: [],
+				legends: [],
 				copies: Object.fromEntries( Object.entries( src ).map( ( [ c, text ] ) => [ c, requiredCopyOf( text ) ] ) ),
 				params: new Set( [ ...fromLinks, ...( folder ? prefillParams( { folder, record: facts, component: own } ) : [] ) ] ),
 				steps: schema ? schema.steps : [],
@@ -414,6 +416,11 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 			take( requiredFromCopy( { block: rec.name, attributes: node.attributes || {}, copy, has } ) );
 			// Whether the draft draws the required star on a field written required: the form shows or hides the block's star as a whole.
 			true === node.attributes?.required && ( form.marks.push( drawsStar( control ) ), form.gaps.push( starGapOf( control ) ) );
+			// The drawn label's look (a text field's) or question's (a choice group's) at each width, for the form's label settings.
+			for ( const [ into, key ] of [ [ form.labels, 'labelLook' ], [ form.legends, 'legendLook' ] ] ) {
+				const [ desktop, tablet, mobile ] = [ 1440, 768, 375 ].map( ( w ) => reads.widths[ w ]?.[ target?.id ]?.form?.[ key ] ?? null );
+				desktop && into.push( { desktop, tablet, mobile } );
+			}
 			// The read-back: every value written must be the draft fact it came from; a disagreement is a named problem in the report.
 			out.unmapped.push( ...readback( { writes: made.writes, el: control, field: hit, copy } ).map( ( reason ) => ( { node: ref, block: rec.name, property: 'form read-back', value: '', slot: '', reason } ) ) );
 		} else if ( 'sgs/form' === rec.name ) {
@@ -472,11 +479,13 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 		out.notes.push( ...sent.notes.map( ( n ) => `${ refOf( node ) } ${ rec.name }: ${ n }` ) );
 	}
 	for ( const form of forms.values() ) {
-		const owner = form.owner ?? ( form.marks.length && 1 === formRecs.length ? formRecs[ 0 ] : null );
+		const owner = form.owner ?? ( ( form.marks.length || form.labels.length || form.legends.length ) && 1 === formRecs.length ? formRecs[ 0 ] : null );
 		const node = owner ? flat[ owner.index ] : null;
 		if ( ! node || linked.has( node ) ) {
 			continue;
 		}
+		const looks = labelLookWrites( { labels: form.labels, legends: form.legends, attributes: node.attributes || {}, snapshot, has: ( a ) => has( owner.name, a ) } );
+		looks.forEach( ( w ) => apply( out, node, refOf( node ), owner, w ) );
 		const r = requiredMarkWrites( { block: owner.name, attributes: node.attributes || {}, marks: form.marks, gaps: form.gaps, has } );
 		r.writes.forEach( ( w ) => apply( out, node, refOf( node ), owner, w ) );
 		out.unmapped.push( ...r.unmapped.map( ( u ) => ( { node: refOf( node ), block: owner.name, ...u } ) ) );

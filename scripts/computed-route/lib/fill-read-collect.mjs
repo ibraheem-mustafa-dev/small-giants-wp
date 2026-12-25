@@ -280,6 +280,22 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 		snap.form = ( () => {
 			const text = ( n ) => ( n.textContent || '' ).replace( /\s+/g, ' ' ).trim();
 			const control = el.matches( 'input, select, textarea' );
+			// The type and colour of the first shown words inside `root` (a lone star and a control's own text are not them).
+			const lookOfWords = ( root ) => {
+				const walker = document.createTreeWalker( root, NodeFilter.SHOW_TEXT );
+				for ( let n = walker.nextNode(); n; n = walker.nextNode() ) {
+					const owner = n.parentElement;
+					if ( ! n.textContent.trim() || '*' === n.textContent.trim() || owner.closest( 'input, select, textarea' ) ) {
+						continue;
+					}
+					const r = owner.getBoundingClientRect();
+					const s = getComputedStyle( owner );
+					if ( r.width > 1 && r.height > 1 && 'hidden' !== s.visibility ) {
+						return { size: Math.round( parseFloat( s.fontSize ) * 100 ) / 100, weight: s.fontWeight, colour: s.color };
+					}
+				}
+				return null;
+			};
 			const toggle = el.matches( 'button[role="checkbox"], [role="checkbox"]' );
 			const pressed = [ ...el.querySelectorAll( 'button[aria-pressed], [role="radio"], [role="option"]' ) ];
 			if ( ! control && ! toggle && pressed.length < 2 && ! el.matches( 'button' ) ) {
@@ -307,12 +323,21 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 					return { label, description: leaves.length > 1 ? text( leaves[ 1 ] ) : '', on: 'true' === c.getAttribute( 'aria-pressed' ) || 'true' === c.getAttribute( 'aria-checked' ) };
 				} );
 			}
+			// A choice group's question: its legend, else the words drawn before the group.
+			const grouped = ( f.chips || el.matches( 'fieldset, [role="radiogroup"], [role="group"]' ) ) && ! control;
+			if ( grouped ) {
+				const ask = el.querySelector( 'legend' ) || el.previousElementSibling || el.parentElement?.previousElementSibling;
+				f.legendLook = ask && ! ask.querySelector( 'input, select, textarea, button' ) ? lookOfWords( ask ) : null;
+			}
 			// The label that names the control: inside its box (floating) or outside it (static); and a live "n / max" counter beside it.
 			if ( control ) {
 				const lab = ( el.labels && el.labels[ 0 ] ) || ( f.id ? document.querySelector( `label[for="${ CSS.escape( f.id ) }"]` ) : null );
 				const box = el.getBoundingClientRect();
 				const lr = lab ? lab.getBoundingClientRect() : null;
 				f.labelInside = lr ? lr.top >= box.top - 1 && lr.bottom <= box.bottom + 1 && lr.height > 0 : null;
+				// The type and colour of a label drawn outside the box, at the element holding its words (a tick box's sentence is its
+				// own text, not a field's label; a screen-reader-only label is not drawn).
+				f.labelLook = lab && ! f.labelInside && ! [ 'checkbox', 'radio', 'file' ].includes( f.type ) ? lookOfWords( lab ) : null;
 				// The field group that holds the control alone: its parent, or one of the two levels above while no other control is inside
 				// (a counter drawn beside the label rather than beside the control).
 				let holder = null;
