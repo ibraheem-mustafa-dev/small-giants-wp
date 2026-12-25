@@ -476,8 +476,13 @@ const agreedSides = ( values ) => {
 // `instances` is { width: [ { key, styles } ] }. A width with no element gives undefined for the part.
 // `policy` 'majority' (a surface whose block holds one value for every instance, a card template): the value most instances hold is
 // the part's, when exactly one value has the most, and the instances that differ are reported as `minority`, never averaged in.
+// `policy` 'near-first' (a part's locator, `instances`): the block holds one value for copies a draft spaces almost alike, so lengths
+// no more than NEAR_PX from the first copy's read as the first copy's, and the others are reported as `minority`.
 // A box (padding, margin, border width) whose copies agree on some sides alone (the summary's rows: no side padding on any, a top one on the
 // first) reads as those sides; the sides that differ are reported as a conflict and left to the block.
+const NEAR_PX = 4;
+const nearFirst = ( values ) => values.every( ( v ) => 'number' === typeof v && 'number' === typeof values[ 0 ] && Math.abs( v - values[ 0 ] ) <= NEAR_PX );
+
 export function readPart( property, instances, row, keep = false, policy = null ) {
 	const perWidth = {};
 	const conflicts = [];
@@ -502,6 +507,9 @@ export function readPart( property, instances, row, keep = false, policy = null 
 			if ( 'majority' === policy && groups[ 0 ].at.length > groups[ 1 ].at.length && undefined !== groups[ 0 ].value ) {
 				perWidth[ w ] = groups[ 0 ].value;
 				groups.slice( 1 ).forEach( ( g ) => g.at.forEach( ( n ) => minority.push( { width: w, instance: list[ n ].text || list[ n ].key, value: g.value } ) ) );
+			} else if ( 'near-first' === policy && nearFirst( values ) ) {
+				perWidth[ w ] = first;
+				values.forEach( ( v, n ) => samePrimitive( v, first ) || minority.push( { width: w, instance: list[ n ].text || list[ n ].key, value: v } ) );
 			} else {
 				const agreed = agreedSides( values );
 				perWidth[ w ] = agreed;
@@ -904,7 +912,7 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 				continue;
 			}
 			const asked = !! force?.has( row.attr_name ) || !! resolver?.paintsOwn?.( row, primitive, inst );
-			const { perWidth, conflicts, minority } = readPart( row.css_property, inner ? unpadded( inst ) : inst, row, asked, policy );
+			const { perWidth, conflicts, minority } = readPart( row.css_property, inner ? unpadded( inst ) : inst, row, asked, loc.instances || policy );
 			// A chosen look on a property the part's locator lists (`keepChosen`) is written even when it equals the resting one: the live
 			// block paints its chosen element its own way there (the selected thumbnail's border takes the primary colour), so the
 			// resting value on the chosen element is a look to set, not nothing.

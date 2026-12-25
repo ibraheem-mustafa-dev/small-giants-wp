@@ -3695,12 +3695,14 @@
 					"sameAs": "picker-label-text"
 				},
 				"picker-label-row": {
+					"instances": "near-first",
 					"sameAs": "pickerLabelRow"
 				},
 				"picker-options": {
 					"sameAs": "pickGroups"
 				},
 				"picker-group": {
+					"instances": "near-first",
 					"from": "page",
 					"match": {
 						"parentOfAnchor": "pickGroups"
