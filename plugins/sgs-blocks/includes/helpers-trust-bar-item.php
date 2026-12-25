@@ -332,15 +332,19 @@ if ( ! function_exists( 'sgs_trust_bar_separator_css' ) ) {
 	 *
 	 * @param array  $attributes Block attributes.
 	 * @param string $uid_scope  Scoped selector for this instance, e.g. ".sgs-tb-3".
-	 * @return string CSS text; '' when there is no glyph or no colour.
+	 * @return string CSS text; '' when there is no glyph, or neither a colour nor a size is set.
 	 */
 	function sgs_trust_bar_separator_css( array $attributes, string $uid_scope ): string {
-		$colour = sgs_colour_value( is_string( $attributes['textBadgeSeparatorColour'] ?? null ) ? $attributes['textBadgeSeparatorColour'] : '' );
-		if ( '' === $colour || '' === sgs_trust_bar_separator_glyph( $attributes ) ) {
+		if ( '' === sgs_trust_bar_separator_glyph( $attributes ) ) {
 			return '';
 		}
 
-		return $uid_scope . ' .sgs-trust-bar__separator{color:' . $colour . ';}';
+		$sel    = $uid_scope . ' .sgs-trust-bar__separator';
+		$colour = sgs_colour_value( is_string( $attributes['textBadgeSeparatorColour'] ?? null ) ? $attributes['textBadgeSeparatorColour'] : '' );
+		$css    = '' === $colour ? '' : $sel . '{color:' . $colour . ';}';
+
+		// Font size and line height per device; unset ones print nothing, so the glyph keeps the bar's size.
+		return $css . sgs_typography_css_rule( $attributes, 'textBadgeSeparator', $sel, '', false, false, array( 'textBadgeSeparatorFontSize', 'textBadgeSeparatorLineHeight' ) );
 	}
 }
 

@@ -722,9 +722,16 @@ export default function Edit( { attributes, setAttributes, name } ) {
 	// The canvas always draws the title field for these two styles, and a grid gives it the first cell.
 	const titleCell =
 		'text-only' === badgeStyle || 'image-badge' === badgeStyle;
-	const separatorStyle = textBadgeSeparatorColour
-		? { color: colourVar( textBadgeSeparatorColour ) }
-		: undefined;
+	const separatorStyle = {
+		...typographyPreviewStyle(
+			attributes,
+			'textBadgeSeparator',
+			previewTier
+		),
+		...( textBadgeSeparatorColour
+			? { color: colourVar( textBadgeSeparatorColour ) }
+			: {} ),
+	};
 	const gridColumns = tierColumns( attributes, previewTier );
 
 	const blockProps = useBlockProps( {
@@ -1639,6 +1646,21 @@ export default function Edit( { attributes, setAttributes, name } ) {
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
 					/>
+					{ !! textBadgeSeparator && (
+						<TypographyControls
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							targets={ [
+								{
+									key: 'separator',
+									label: __( 'Separator size', 'sgs-blocks' ),
+									prefix: 'textBadgeSeparator',
+									showWeight: false,
+									showStyle: false,
+								},
+							] }
+						/>
+					) }
 				</PanelBody>
 
 				{ /* ── Grid item defaults — WITHDRAWN (2026-08-30) ────────────────

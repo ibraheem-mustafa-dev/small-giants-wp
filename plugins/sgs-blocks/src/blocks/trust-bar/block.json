@@ -310,7 +310,9 @@
 					],
 					"prefix": "textBadgeSeparator",
 					"attrMap": {
-						"css:color": "textBadgeSeparatorColour"
+						"css:color": "textBadgeSeparatorColour",
+						"css:font-size": "textBadgeSeparatorFontSize",
+						"css:line-height": "textBadgeSeparatorLineHeight"
 					},
 					"_note": "A decorative mark (aria-hidden) between the badges, in every badge style and every layout: textBadgeSeparator is the glyph itself (free text, e.g. a star, at most 8 characters) and textBadgeSeparatorColour its colour. A row (flex, stack, default) prints it as a sibling after every badge, the last included, so the marquee's copies join with one; style.css hides the last one while the bar is not scrolling. A grid prints it inside each badge and centres it on the column gap (includes/helpers-trust-bar-grid.php); the badge at the end of each row has none."
 				},
@@ -726,6 +728,22 @@
 		"textBadgeSeparatorColour": {
 			"type": "string",
 			"description": "Colour of the separator glyph. Unset takes the text colour."
+		},
+		"textBadgeSeparatorFontSize": {
+			"type": "object",
+			"default": {}
+		},
+		"textBadgeSeparatorFontSizeUnit": {
+			"type": "string",
+			"default": "px"
+		},
+		"textBadgeSeparatorLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"textBadgeSeparatorLineHeightUnit": {
+			"type": "string",
+			"default": ""
 		},
 		"iconCircleBackground": {
 			"type": "string",
