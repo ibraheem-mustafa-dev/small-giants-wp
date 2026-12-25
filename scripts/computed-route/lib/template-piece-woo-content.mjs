@@ -10,7 +10,7 @@ import { catalogueProducts } from './site-build-cart-content.mjs';
 import { wordingConditions } from './draft-wordings.mjs';
 import { wooContentNode } from './woo-content-tree.mjs';
 import { regionRule } from './template-piece-woo-layout.mjs';
-import { checkoutCouponTitle, noteRowsOf, snapshotOf } from './site-build-checkout-content.mjs';
+import { WC, checkoutCouponTitle, noteRowsOf, snapshotOf } from './site-build-checkout-content.mjs';
 import { resolveDraftLink } from './draft-link.mjs';
 import { readTargets, recordSites } from './site-targets.mjs';
 
@@ -26,6 +26,44 @@ function regionNode( tree, name ) {
 		}
 	}
 	return null;
+}
+
+const namedNode = ( tree, name ) => ( tree || [] ).reduce( ( found, n ) => found || ( name === n.name ? n : namedNode( n.innerBlocks, name ) ), null );
+
+// What the draft draws at the top of its form column (its eyebrow and page heading, which lib/template-piece-woo-layout.mjs
+// sets as the nodes right before the block) goes to the top of the Checkout block's own form column: above the block those
+// nodes span both columns and push the order summary down the page.
+function headIntoFormColumn( tree, region, inventory ) {
+	const column = namedNode( region.innerBlocks, WC.fields );
+	const at = region.draftStandsFor?.tpl;
+	if ( ! column || ! at ) {
+		return { tree, moved: [] };
+	}
+	const parents = new Map( ( inventory.elements || [] ).map( ( e ) => [ e.key, e.parentKey ] ) );
+	const inRegion = ( key ) => {
+		for ( let k = parents.get( key ); k; k = parents.get( k ) ) {
+			if ( k === at ) {
+				return true;
+			}
+		}
+		return false;
+	};
+	let moved = [];
+	const lift = ( list ) => {
+		const i = list.indexOf( region );
+		if ( i < 0 ) {
+			return list.map( ( n ) => ( n.innerBlocks?.length ? { ...n, innerBlocks: lift( n.innerBlocks ) } : n ) );
+		}
+		let from = i;
+		while ( from > 0 && inRegion( list[ from - 1 ].draftRef?.tpl ) ) {
+			from--;
+		}
+		moved = list.slice( from, i );
+		return [ ...list.slice( 0, from ), ...list.slice( i ) ];
+	};
+	const lifted = lift( tree );
+	column.innerBlocks = [ ...moved, ...( column.innerBlocks || [] ) ];
+	return { tree: moved.length ? lifted : tree, moved };
 }
 
 export function place( ctx, piece ) {
@@ -58,9 +96,11 @@ export function place( ctx, piece ) {
 		region.decided = { ...got.node.decided, ...( region.decided || {} ) };
 	}
 	region.innerBlocks = got.node.innerBlocks;
+	const head = headIntoFormColumn( tree, region, ctx.inventory );
 	return {
-		tree,
+		tree: head.tree,
 		notes: [
+			...head.moved.map( ( n ) => `${ ctx.key }: ${ n.draftRef.tpl } (${ n.name }) is at the top of the form column the draft draws it in, inside ${ WC.fields }` ),
 			...( gap ? [ `${ ctx.key }: ${ gap }` ] : [] ),
 			...got.notes.map( ( n ) => `${ ctx.key }: ${ n }` ),
 			`${ ctx.key }: ${ name } holds WooCommerce's default composition with the draft's words on it (${ got.changes.length } change${ 1 === got.changes.length ? '' : 's' })`,

@@ -8,8 +8,8 @@
 //   - the block is marked `draftStandsFor: { tpl: <region> }`, so Fill counts the region's element as the block's own and no
 //     wrapper reads the region's column template as its layout (lib/region-stand-in.mjs);
 //   - the head of the form column that is the draft's own content (an eyebrow and the page's heading: plain text and headings
-//     with words of their own, before anything else) is kept as the draft's own blocks directly above the block, in the
-//     draft's order.
+//     with words of their own, before anything else) is kept as the draft's own blocks right before the block, in the
+//     draft's order; lib/template-piece-woo-content.mjs then puts them at the top of the Checkout block's form column.
 // Each part is told by what it is, from the fact record and the draft's logic, never by its words:
 //   - form              holds a checkout entry field: a field the visitor types into (no tick, choice or button) that is an
 //                       email or phone field or carries a name, address or card autocomplete token (rules.commerceRegion.
@@ -25,7 +25,7 @@
 // A region holding any other part is left as it is, with a note naming the part.
 // The region's own width cap and centring (Mama's checkout grid: max-width 1160px, margin auto) belong to no node once the block
 // stands for it, so the node built from the region's parent element names the region in its `draftBandWrappers`: Fill reads the
-// region's box as that node's content band (lib/fill-band.mjs), which holds the block and the form column's head kept above it.
+// region's box as that node's content band (lib/fill-band.mjs), which holds the block.
 // Outside the region, a heading or text holding a piece whose words are a count of the list the region's lines loop over (the
 // basket's `{{ count }}`, `items.reduce( ( a, x ) => a + x.qty, 0 )` over the `items` the lines loop) is the live basket count
 // (basketCounts): the node becomes a row holding its own words and an `sgs/text` drawing the "Basket count" format
@@ -461,13 +461,13 @@ export function place( ctx, piece ) {
 	return {
 		tree: nodes.length ? insert( pruned ) : pruned,
 		// `run`: the region's element, which the block stands for (its form and order summary are the block's own drawing), whose paint no
-		// node reads any more (lib/template-pieces-context.mjs::piecesPaint); the head kept above the block is read at its own nodes.
+		// node reads any more (lib/template-pieces-context.mjs::piecesPaint); the form column's head is read at its own nodes.
 		// The region's other data branches (otherBranches: the empty basket) are the block's drawing too.
 		placed: [ { id: piece.id, block: regionBlock, at: region, run: [ region, ...others.map( ( k ) => `Root/${ nOf( k ) }#0` ) ] } ],
 		notes: [
 			...final.map( ( c ) => `${ ctx.key }: ${ c.key } is the ${ c.kind } WooCommerce's block draws (${ c.why })` ),
 			...head.filter( ( h ) => ! kept.includes( h ) ).map( ( h ) => `${ ctx.key }: ${ h.t.key } at the head of the form column is ${ 'express payment' === h.kind ? 'an express-payment group, drawn by the block\'s express payment' : 'divider' === h.kind ? 'the divider between express payment and the fields, drawn by the block' : `${ h.kind }, drawn by the block (it follows the column's own head)` }` ),
-			...kept.map( ( h ) => `${ ctx.key }: ${ h.t.key } (${ h.kind }) at the head of the form column stays the draft's own, above the block` ),
+			...kept.map( ( h ) => `${ ctx.key }: ${ h.t.key } (${ h.kind }) at the head of the form column stays the draft's own block` ),
 			...dropped.map( ( d ) => `${ ctx.key }: ${ d } is dropped: an element inside the region the block stands in for` ),
 			...counted,
 			...( banded ? [ `${ ctx.key }: ${ keyOf( banded ) } reads the region ${ region } as its content band (its width cap and centring)` ] : [] ),
