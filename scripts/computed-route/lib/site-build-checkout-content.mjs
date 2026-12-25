@@ -493,7 +493,7 @@ export function planCheckoutContent( draft, { noteRows = null, snapshot = null }
 	// so Fill reads the line's look through the main road. The link's colour and height have no draft element of their own
 	// (a note has one element), so they travel as the node's `decided` values.
 	const noteAttrs = ( n ) => ( { text: n.text, ...( n.linkLabel ? { linkLabel: n.linkLabel, linkUrl: n.linkUrl } : {} ) } );
-	const noteDecided = ( n ) => ( noteRows ? noteLinkAttrs( { rows: noteRows.rows, link: n.linkLook, snapshot, alone: n.text === n.linkLabel } ).attrs : {} );
+	const noteDecided = ( n ) => ( noteRows ? noteLinkAttrs( { rows: noteRows.rows, link: n.linkLook, note: n.look, snapshot, alone: n.text === n.linkLabel } ).attrs : {} );
 	const noteInsert = ( n, at ) => ( { block: NOTE, attrs: noteAttrs( n ), decided: noteDecided( n ), draftKey: n.key, ...at } );
 	draft.notesBefore.forEach( ( n ) => inserts.push( noteInsert( n, { parent: WC.fields, anchor: WC.actions, before: true, why: `the note ${ n.key } above the place-order button` } ) ) );
 	[ ...draft.notesAfter ].reverse().forEach( ( n ) => inserts.push( noteInsert( n, { parent: WC.fields, anchor: WC.actions, before: false, why: `the note ${ n.key } below the place-order button` } ) ) );

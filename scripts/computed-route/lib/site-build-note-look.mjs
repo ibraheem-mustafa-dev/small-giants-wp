@@ -12,6 +12,9 @@ import { parseColour, snapColour } from './normalise.mjs';
 // The link's colour is `commerceNoteLinkColour` (the draft link's resolved `color` at the widest width it shows at), written as the
 // palette slug the client's snapshot holds that colour as (lib/normalise.mjs::snapColour) and as a hex literal only where the palette
 // holds no such colour or no snapshot is given. A link with no colour, or a block without the setting, writes none.
+// The link's weight is `commerceNoteLinkFontWeight`, written only where the draft draws the link in another weight than the line it
+// sits in (`note`, the draft line's own reading): a link of the line's weight takes it from the note's text look.
+export const LINK_WEIGHT = 'commerceNoteLinkFontWeight';
 export const LINK_MIN_HEIGHT = 'commerceNoteLinkMinHeight';
 export const LINK_COLOUR = 'commerceNoteLinkColour';
 const PX = /^(\d+(?:\.\d+)?)px$/;
@@ -37,7 +40,7 @@ function notePadding( link ) {
 	return Object.keys( out ).length ? out : null;
 }
 
-export function noteLinkAttrs( { rows, link, snapshot = null, alone = false } ) {
+export function noteLinkAttrs( { rows, link, note = null, snapshot = null, alone = false } ) {
 	const out = { attrs: {}, notes: [] };
 	const padding = alone && link && ( rows || [] ).some( ( r ) => NOTE_PADDING === r.attr_name ) ? notePadding( link ) : null;
 	padding && ( out.attrs[ NOTE_PADDING ] = padding );
@@ -45,6 +48,11 @@ export function noteLinkAttrs( { rows, link, snapshot = null, alone = false } ) 
 		const at = WIDTHS.find( ( w ) => link.visible?.[ w ] && parseColour( link.resolved?.[ w ]?.color )?.a > 0 );
 		const colour = at ? snapColour( link.resolved[ at ].color, snapshot?.palette ? snapshot : { palette: [] } ) : null;
 		colour && ( out.attrs[ LINK_COLOUR ] = colour.value );
+	}
+	if ( link && note && ( rows || [] ).some( ( r ) => LINK_WEIGHT === r.attr_name ) ) {
+		const weight = ( e, w ) => String( e.resolved?.[ w ]?.[ 'font-weight' ] ?? '' );
+		const at = WIDTHS.find( ( w ) => link.visible?.[ w ] && weight( link, w ) && weight( note, w ) && weight( link, w ) !== weight( note, w ) );
+		at && ( out.attrs[ LINK_WEIGHT ] = weight( link, at ) );
 	}
 	if ( ! link || ! ( rows || [] ).some( ( r ) => LINK_MIN_HEIGHT === r.attr_name ) ) {
 		return out;
