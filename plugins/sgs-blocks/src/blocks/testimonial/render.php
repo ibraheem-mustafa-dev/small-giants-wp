@@ -135,6 +135,7 @@ $quote_colour_raw      = (string) ( $attributes['quoteColour'] ?? '' );
 $quote_colour_gradient = (string) ( $attributes['quoteColourGradient'] ?? '' );
 $quote_style           = in_array( $attributes['quoteFontStyle'] ?? '', array( 'italic', 'normal' ), true ) ? $attributes['quoteFontStyle'] : '';
 $quote_line_height     = sgs_css_length_sanitise( trim( (string) ( $attributes['quoteLineHeight'] ?? '' ) ) );
+$quote_margin_top      = sgs_container_gap_value( $attributes['quoteMarginTop'] ?? '' );
 $quote_margin_bot      = sgs_container_gap_value( $attributes['quoteMarginBottom'] ?? '' );
 $summary_font_size     = sgs_font_size_value( $attributes['summaryFontSize'] ?? '' );
 // D636-shape sibling gradient attrs (2026-09-03) — kept RAW (not pre-resolved
@@ -347,6 +348,7 @@ $quote_rule = $sgs_el_rule(
 		'font-size'     => $quote_font_size,
 		'font-style'    => $quote_style,
 		'line-height'   => $quote_line_height,
+		'margin-top'    => $quote_margin_top,
 		'margin-bottom' => $quote_margin_bot,
 	)
 );
@@ -437,6 +439,11 @@ if ( '' !== $role_colour_effective ) {
 	$scoped_css[] = sgs_text_colour_gradient_fallback_rule( $role_colour_sel, $role_colour_effective );
 }
 
+$role_typography_css = sgs_typography_css_rule( $attributes, 'role', $role_colour_sel, '', false, false, sgs_object_attr_keys( $block ) );
+if ( '' !== $role_typography_css ) {
+	$scoped_css[] = $role_typography_css;
+}
+
 // Organisation.
 $org_colour_sel       = $root_sel . ' .sgs-testimonial__org';
 $org_colour_effective = sgs_resolve_text_colour_or_gradient( $org_colour_raw, $org_colour_gradient );
@@ -446,6 +453,10 @@ if ( '' !== $org_colour_effective ) {
 		$scoped_css[] = $org_colour_sel . '{' . $org_colour_decl . ';}';
 	}
 	$scoped_css[] = sgs_text_colour_gradient_fallback_rule( $org_colour_sel, $org_colour_effective );
+}
+$org_typography_css = sgs_typography_css_rule( $attributes, 'org', $org_colour_sel, '', false, false, sgs_object_attr_keys( $block ) );
+if ( '' !== $org_typography_css ) {
+	$scoped_css[] = $org_typography_css;
 }
 
 // Review date (rating-led meta row and review-card footer): opt-in colour and size, both empty unless set (Spec 48 R054).
@@ -958,6 +969,12 @@ if ( $schema_enabled ) {
 		require_once dirname( __DIR__, 3 ) . '/includes/class-sgs-schema.php';
 		$schema_html = \SGS\Blocks\Sgs_Schema::script_tag( $schema );
 	}
+}
+
+// The quote mark at the end of the rating's row (quoteMarkPlacement), where the card prints both; otherwise it stays on its own first line.
+if ( 'rating-row' === ( $attributes['quoteMarkPlacement'] ?? '' ) && '' !== $sgs_tm_mark_html && '' !== $rating_html && 'minimal-quote' !== $variant ) {
+	$rating_html      = '<div class="sgs-testimonial__rating-row">' . $rating_html . $sgs_tm_mark_html . '</div>';
+	$sgs_tm_mark_html = '';
 }
 
 // ── Assemble interior by variant ────────────────────────────────────────────

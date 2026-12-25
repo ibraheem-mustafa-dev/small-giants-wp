@@ -136,7 +136,7 @@
 						"css:font-weight": "quoteMarkFontWeight",
 						"css:font-family": "quoteMarkFontFamily"
 					},
-					"_note": "A decorative opening quote glyph (aria-hidden) printed first inside the card, in flow, centred or aligned as the card's text is: quoteMarkGlyph is the glyph itself (free text, at most 8 characters, for example an opening curly quote), quoteMarkColour its colour quoteMarkSize its size per device, and quoteMarkFontWeight and quoteMarkFontFamily its weight and font (unset: the mark takes the card's own). It is a tall glyph in a short line (line-height 0.6, height 0.45em), so the quote sits close beneath it. Unset prints none."
+					"_note": "A decorative opening quote glyph (aria-hidden) printed first inside the card (quoteMarkPlacement rating-row puts it at the end of the rating line instead), in flow, centred or aligned as the card's text is: quoteMarkGlyph is the glyph itself (free text, at most 8 characters, for example an opening curly quote), quoteMarkColour its colour quoteMarkSize its size per device, and quoteMarkFontWeight and quoteMarkFontFamily its weight and font (unset: the mark takes the card's own). It is a tall glyph in a short line (line-height 0.6, height 0.45em), so the quote sits close beneath it. Unset prints none."
 				},
 				"quote-text": {
 					"text": true,
@@ -154,6 +154,7 @@
 						"css:text-decoration-thickness-link": "quoteLinkUnderlineThickness",
 						"css:text-decoration-color-link": "quoteLinkUnderlineColour",
 						"css:text-decoration-offset-link": "quoteLinkUnderlineOffset",
+						"css:margin-top": "quoteMarginTop",
 						"css:margin-bottom": "quoteMarginBottom",
 						"css:background-image": "quoteColourGradient",
 						"css:color-link": "quoteLinkColour",
@@ -224,6 +225,13 @@
 					],
 					"prefix": "role",
 					"attrMap": {
+						"css:font-size": "roleFontSize",
+						"css:font-family": "roleFontFamily",
+						"css:font-weight": "roleFontWeight",
+						"css:font-style": "roleFontStyle",
+						"css:text-transform": "roleTextTransform",
+						"css:line-height": "roleLineHeight",
+						"css:letter-spacing": "roleLetterSpacing",
 						"css:color": "roleColour",
 						"css:background-image": "roleColourGradient"
 					},
@@ -248,6 +256,13 @@
 					],
 					"prefix": "org",
 					"attrMap": {
+						"css:font-size": "orgFontSize",
+						"css:font-family": "orgFontFamily",
+						"css:font-weight": "orgFontWeight",
+						"css:font-style": "orgFontStyle",
+						"css:text-transform": "orgTextTransform",
+						"css:line-height": "orgLineHeight",
+						"css:letter-spacing": "orgLetterSpacing",
 						"css:color": "orgColour",
 						"css:background-image": "orgColourGradient"
 					},
@@ -659,6 +674,8 @@
 			"default": "",
 			"description": "Line height for the quote text. Raw CSS value (e.g. 1.6, 2em). Empty = default."
 		},
+		"quoteMarginTop": { "type": "string", "default": "", "description": "Space above the quote text. Raw CSS value (e.g. 12px). Empty = none." },
+		"quoteMarkPlacement": { "type": "string", "enum": [ "", "rating-row" ], "default": "", "description": "Where the quote mark sits: empty on its own first line, rating-row at the end of the rating's line." },
 		"quoteMarginBottom": {
 			"type": "string",
 			"default": "",
@@ -709,6 +726,26 @@
 			"type": "string",
 			"default": ""
 		},
+		"roleFontSize": { "type": "object", "default": {}, "description": "Font size of the reviewer role, per device. Empty = the card's small text." },
+		"roleFontSizeUnit": { "type": "string", "default": "px" },
+		"roleFontFamily": { "type": "string", "default": "" },
+		"roleFontWeight": { "type": "string", "default": "" },
+		"roleFontStyle": { "type": "string", "enum": [ "", "normal", "italic" ], "default": "" },
+		"roleTextTransform": { "type": "string", "enum": [ "", "none", "uppercase", "lowercase", "capitalize" ], "default": "" },
+		"roleLineHeight": { "type": "object", "default": {} },
+		"roleLineHeightUnit": { "type": "string", "default": "em" },
+		"roleLetterSpacing": { "type": "object", "default": {} },
+		"roleLetterSpacingUnit": { "type": "string", "default": "em" },
+		"orgFontSize": { "type": "object", "default": {}, "description": "Font size of the organisation name, per device. Empty = the card's small text." },
+		"orgFontSizeUnit": { "type": "string", "default": "px" },
+		"orgFontFamily": { "type": "string", "default": "" },
+		"orgFontWeight": { "type": "string", "default": "" },
+		"orgFontStyle": { "type": "string", "enum": [ "", "normal", "italic" ], "default": "" },
+		"orgTextTransform": { "type": "string", "enum": [ "", "none", "uppercase", "lowercase", "capitalize" ], "default": "" },
+		"orgLineHeight": { "type": "object", "default": {} },
+		"orgLineHeightUnit": { "type": "string", "default": "em" },
+		"orgLetterSpacing": { "type": "object", "default": {} },
+		"orgLetterSpacingUnit": { "type": "string", "default": "em" },
 		"roleColour": {
 			"type": "string",
 			"default": ""

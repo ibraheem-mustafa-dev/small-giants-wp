@@ -410,7 +410,9 @@ export default function Edit( {
 		sourcePlatform,
 		schemaEnabled,
 		quoteFontSize,
+		quoteMarginTop,
 		quoteMarginBottom,
+		quoteMarkPlacement,
 		quoteColour,
 		quoteColourHover,
 		quoteLinkColour,
@@ -591,6 +593,7 @@ export default function Edit( {
 	const quoteInlineStyle = {
 		...resolveTextColourPreviewStyle( quoteColour, quoteColourGradient ),
 		...typographyPreviewStyle( attributes, 'quote', previewTier ),
+		marginTop: gapVar( quoteMarginTop ),
 		marginBottom: gapVar( quoteMarginBottom ),
 	};
 	// summary/name/role/org/rating colours (2026-09-03) — the sibling
@@ -612,14 +615,14 @@ export default function Edit( {
 		...typographyPreviewStyle( attributes, 'reviewDate', previewTier ),
 		...resolveTextColourPreviewStyle( reviewDateColour, '' ),
 	};
-	const roleStyle = resolveTextColourPreviewStyle(
-		roleColour,
-		roleColourGradient
-	);
-	const orgStyle = resolveTextColourPreviewStyle(
-		orgColour,
-		orgColourGradient
-	);
+	const roleStyle = {
+		...typographyPreviewStyle( attributes, 'role', previewTier ),
+		...resolveTextColourPreviewStyle( roleColour, roleColourGradient ),
+	};
+	const orgStyle = {
+		...typographyPreviewStyle( attributes, 'org', previewTier ),
+		...resolveTextColourPreviewStyle( orgColour, orgColourGradient ),
+	};
 	// ratingSize mirrors render.php:487/499, which sets the same pixel value as
 	// the frontend SVG stars' width/height. The canvas renders the rating as a
 	// text glyph ('★'.repeat(...)) rather than SVG, so the equivalent visual
@@ -652,6 +655,11 @@ export default function Edit( {
 		effectiveVariant === 'case-study-media';
 	const showDate =
 		effectiveVariant === 'rating-led' || effectiveVariant === 'review-card';
+	const markOnRatingRow =
+		'rating-row' === quoteMarkPlacement &&
+		!! quoteMarkGlyph &&
+		showRating &&
+		effectiveVariant !== 'minimal-quote';
 	const showAvatar =
 		effectiveVariant === 'classic-card' ||
 		effectiveVariant === 'avatar-spotlight' ||
@@ -1480,6 +1488,40 @@ export default function Edit( {
 					attributes={ attributes }
 					setAttributes={ setAttributes }
 				/>
+				{ !! quoteMarkGlyph && showRating && (
+					<PanelBody
+						title={ __( 'Quote mark position', 'sgs-blocks' ) }
+						initialOpen={ false }
+					>
+						<SelectControl
+							label={ __(
+								'Where the quote mark sits',
+								'sgs-blocks'
+							) }
+							value={ quoteMarkPlacement || '' }
+							options={ [
+								{
+									label: __(
+										'On its own first line',
+										'sgs-blocks'
+									),
+									value: '',
+								},
+								{
+									label: __(
+										'At the end of the rating line',
+										'sgs-blocks'
+									),
+									value: 'rating-row',
+								},
+							] }
+							onChange={ ( val ) =>
+								setAttributes( { quoteMarkPlacement: val } )
+							}
+							__nextHasNoMarginBottom
+						/>
+					</PanelBody>
+				) }
 				{ showAvatar && (
 					<PanelBody
 						title={ __( 'Photo fallback', 'sgs-blocks' ) }
@@ -1621,6 +1663,25 @@ export default function Edit( {
 								}
 								__nextHasNoMarginBottom
 								__next40pxDefaultSize
+							/>
+						</ToolsPanelItem>
+						<ToolsPanelItem
+							label={ __( 'Quote spacing above', 'sgs-blocks' ) }
+							hasValue={ () => !! quoteMarginTop }
+							onDeselect={ () =>
+								setAttributes( { quoteMarginTop: '' } )
+							}
+						>
+							<SgsLengthControl
+								presets
+								label={ __(
+									'Quote spacing above',
+									'sgs-blocks'
+								) }
+								value={ quoteMarginTop }
+								onChange={ ( val ) =>
+									setAttributes( { quoteMarginTop: val } )
+								}
 							/>
 						</ToolsPanelItem>
 						<ToolsPanelItem
@@ -1827,7 +1888,7 @@ export default function Edit( {
 						 */ }
 						<ToolsPanelItem
 							label={ __(
-								'Quote, name and date typography',
+								'Quote, attribution and date typography',
 								'sgs-blocks'
 							) }
 							hasValue={ () => {
@@ -1850,13 +1911,26 @@ export default function Edit( {
 									!! dateObj.desktop ||
 									!! dateObj.tablet ||
 									!! dateObj.mobile;
-								return quoteHasVal || nameHasVal || dateHasVal;
+								const workHasVal = [
+									attributes.roleFontSize,
+									attributes.orgFontSize,
+								].some( ( size ) =>
+									Object.values( size || {} ).some( Boolean )
+								);
+								return (
+									quoteHasVal ||
+									nameHasVal ||
+									dateHasVal ||
+									workHasVal
+								);
 							} }
 							onDeselect={ () =>
 								setAttributes( {
 									quoteFontSize: '',
 									nameFontSize: {},
 									reviewDateFontSize: {},
+									roleFontSize: {},
+									orgFontSize: {},
 								} )
 							}
 							isShownByDefault
@@ -1920,6 +1994,48 @@ export default function Edit( {
 										showTextColumns: true,
 										showWritingMode: true,
 									},
+									...( effectiveVariant !== 'review-card'
+										? [
+												{
+													key: 'role',
+													label: __(
+														'Reviewer role',
+														'sgs-blocks'
+													),
+													prefix: 'role',
+													showSize: true,
+													showWeight: true,
+													showStyle: true,
+													showLineHeight: true,
+													showResponsive: true,
+													fontSizePresets: true,
+													showFontFamily: true,
+													showLetterSpacing: true,
+													showTransform: true,
+												},
+										  ]
+										: [] ),
+									...( effectiveVariant !== 'review-card'
+										? [
+												{
+													key: 'org',
+													label: __(
+														'Organisation',
+														'sgs-blocks'
+													),
+													prefix: 'org',
+													showSize: true,
+													showWeight: true,
+													showStyle: true,
+													showLineHeight: true,
+													showResponsive: true,
+													fontSizePresets: true,
+													showFontFamily: true,
+													showLetterSpacing: true,
+													showTransform: true,
+												},
+										  ]
+										: [] ),
 									...( showDate
 										? [
 												{
@@ -2210,15 +2326,17 @@ export default function Edit( {
 			      editable but render no node on the frontend (placeholder only
 			      shows in the editor). ── */ }
 			<div { ...blockProps }>
-				<QuoteMarkGlyph
-					glyph={ quoteMarkGlyph }
-					colour={ quoteMarkColour }
-					size={ quoteMarkSize }
-					weight={ quoteMarkFontWeight }
-					family={ quoteMarkFontFamily }
-					previewTier={ previewTier }
-					className="sgs-testimonial__mark"
-				/>
+				{ ! markOnRatingRow && (
+					<QuoteMarkGlyph
+						glyph={ quoteMarkGlyph }
+						colour={ quoteMarkColour }
+						size={ quoteMarkSize }
+						weight={ quoteMarkFontWeight }
+						family={ quoteMarkFontFamily }
+						previewTier={ previewTier }
+						className="sgs-testimonial__mark"
+					/>
+				) }
 				{ showWork && (
 					<figure className="sgs-testimonial__work">
 						<SlotPicture
@@ -2243,16 +2361,36 @@ export default function Edit( {
 
 				{ showRating && (
 					<div
-						className="sgs-testimonial__rating"
-						style={ ratingStyle }
+						className={
+							markOnRatingRow
+								? 'sgs-testimonial__rating-row'
+								: undefined
+						}
 					>
-						{ effectiveVariant === 'rating-led' &&
-						ratingType === 'scale'
-							? `${ ratingScale || 0 } / ${
-									ratingScaleMax || '10'
-							  }`
-							: '★'.repeat( Math.floor( ratingStars || 0 ) ) ||
-							  __( '(set a rating)', 'sgs-blocks' ) }
+						<div
+							className="sgs-testimonial__rating"
+							style={ ratingStyle }
+						>
+							{ effectiveVariant === 'rating-led' &&
+							ratingType === 'scale'
+								? `${ ratingScale || 0 } / ${
+										ratingScaleMax || '10'
+								  }`
+								: '★'.repeat(
+										Math.floor( ratingStars || 0 )
+								  ) || __( '(set a rating)', 'sgs-blocks' ) }
+						</div>
+						{ markOnRatingRow && (
+							<QuoteMarkGlyph
+								glyph={ quoteMarkGlyph }
+								colour={ quoteMarkColour }
+								size={ quoteMarkSize }
+								weight={ quoteMarkFontWeight }
+								family={ quoteMarkFontFamily }
+								previewTier={ previewTier }
+								className="sgs-testimonial__mark"
+							/>
+						) }
 					</div>
 				) }
 

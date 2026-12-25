@@ -24,6 +24,23 @@
 	grid-column: auto;
 }
 
+/* The mark at the end of the rating's row (quoteMarkPlacement): the two share one line, so the row owns the space below. */
+.sgs-testimonial__rating-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: var(--wp--preset--spacing--20, 0.75rem);
+	margin-bottom: var(--wp--preset--spacing--20, 0.75rem);
+}
+
+.sgs-testimonial__rating-row > .sgs-testimonial__rating {
+	margin-bottom: 0;
+}
+
+.sgs-testimonial__rating-row > .sgs-testimonial__mark {
+	height: auto;
+}
+
 /* ===== Shared text elements ===== */
 .sgs-testimonial__quote {
 	font-size: var(--sgs-testimonial-quote-size, var(--wp--preset--font-size--medium));
