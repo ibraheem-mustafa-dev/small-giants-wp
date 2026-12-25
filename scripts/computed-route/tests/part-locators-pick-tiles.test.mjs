@@ -58,7 +58,7 @@ test( 'the Pick a set box is the one pink panel round the groups, and its select
 	assert.equal( found[ 'mamas-product' ][ 'picker-box' ]?.length, 1, 'picker-box: the smallest boxed ancestor of the pick groups' );
 	assert.equal( found[ 'mamas-product' ][ 'picker-box' ][ 0 ].styles[ 'background-color' ], 'rgb(249, 213, 211)' );
 	assert.equal( found[ 'mamas-product' ][ 'picker-box' ][ 0 ].styles[ 'border-top-width' ], '2px' );
-	const picked = texts( 'mamas-product', 'pick-option' );
+	const picked = texts( 'mamas-product', 'pick-option-chosen' );
 	assert.ok( picked.length >= 1 && picked.every( ( t ) => ! /£\d.*each/.test( t ) ), `pick-option (the aria-on option pills, never a tile): ${ JSON.stringify( picked ) }` );
 	assert.ok( picked.includes( '✓Strawberry' ), `the group that takes several: ${ JSON.stringify( picked ) }` );
 } );

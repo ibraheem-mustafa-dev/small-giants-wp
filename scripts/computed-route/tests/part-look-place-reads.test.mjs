@@ -133,7 +133,8 @@ after( async () => {
 const words = ( part ) => ( pages.mamas[ part ] || [] ).map( ( i ) => i.text.replace( /\s+/g, ' ' ).trim() );
 
 test( 'a Pick a set: each group\'s options are read as their own part', () => {
-	assert.deepEqual( words( 'pick-option' ), [ '✓Strawberry' ], 'the chosen pill of the group that takes several' );
+	assert.deepEqual( words( 'pick-option-chosen' ), [ '✓Strawberry' ], 'the chosen pill of the group that takes several' );
+	assert.ok( words( 'pick-option' ).length > 0 && ! words( 'pick-option' ).includes( '✓Strawberry' ), 'at rest, the pills not picked' );
 	assert.deepEqual( words( 'pick-pill-chosen' ), [ 'Classic oat', 'Milk choc', '✓Strawberry' ] );
 	assert.deepEqual( words( 'pick-priced-pill' ), [ 'Classic oat', 'Vegan oat', 'Milk choc', 'White choc', 'Dark choc', 'No chips' ] );
 	assert.equal( pages.mamas[ 'pick-priced-options' ].length, 2, 'the rows of the groups that take one, never the pack tiles' );

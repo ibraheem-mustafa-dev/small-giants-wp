@@ -3996,24 +3996,17 @@
 					"sameAs": "pickerBox"
 				},
 				"pick-option": {
+					"_comment": "An option at rest is one not pressed; its chosen look is the pressed one's (`checkedFrom`).",
 					"any": [
-						{
-							"from": "pickButtons",
-							"self": true,
-							"match": {
-								"ariaOn": true,
-								"inAnchor": "pickMulti"
-							}
-						},
-						{
-							"from": "pickButtons",
-							"self": true,
-							"match": {
-								"ariaOn": true,
-								"notInAnchor": "packTiles",
-								"inAnchor": "pickerBox"
-							}
-						}
+						{ "from": "pickButtons", "self": true, "match": { "ariaOn": false, "inAnchor": "pickMulti" } },
+						{ "from": "pickButtons", "self": true, "match": { "ariaOn": false, "notInAnchor": "packTiles", "inAnchor": "pickerBox" } }
+					],
+					"checkedFrom": "pick-option-chosen"
+				},
+				"pick-option-chosen": {
+					"any": [
+						{ "from": "pickButtons", "self": true, "match": { "ariaOn": true, "inAnchor": "pickMulti" } },
+						{ "from": "pickButtons", "self": true, "match": { "ariaOn": true, "notInAnchor": "packTiles", "inAnchor": "pickerBox" } }
 					]
 				},
 				"pick-pill-look": {
