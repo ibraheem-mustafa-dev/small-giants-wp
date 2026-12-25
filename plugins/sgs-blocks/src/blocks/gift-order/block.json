@@ -144,6 +144,7 @@
 					"prefix": "field",
 					"attrMap": {
 						"css:background-color": "fieldBackground",
+						"css:color": "fieldTextColour",
 						"css:border-width": "fieldBorderWidth",
 						"css:border-style": "fieldBorderStyle",
 						"css:border-color": "fieldBorderColour",
@@ -177,7 +178,8 @@
 						"css:font-family": "giftLabelFontFamily",
 						"css:font-weight": "giftLabelFontWeight",
 						"css:font-style": "giftLabelFontStyle",
-						"css:line-height": "giftLabelLineHeight"
+						"css:line-height": "giftLabelLineHeight",
+						"css:margin-bottom": "giftLabelGap"
 					}
 				},
 				"note": {
@@ -661,6 +663,16 @@
 			"type": "object",
 			"default": {},
 			"description": "Number of choice tiles side by side per device: {desktop,tablet,mobile}, each 1 to 4. Unset keeps the stylesheet's two columns that stack when the column is narrower than two 12rem tiles."
+		},
+		"giftLabelGap": {
+			"type": "object",
+			"default": {},
+			"description": "Space between the name or note field's words and its box, per device: {desktop,tablet,mobile}, each a CSS length. Unset keeps the stylesheet's spacing."
+		},
+		"fieldTextColour": {
+			"type": "string",
+			"default": "",
+			"description": "Colour of what the shopper types in the name and note fields. Unset keeps the browser's own."
 		},
 		"giftLabelFontSize": {
 			"type": "object",

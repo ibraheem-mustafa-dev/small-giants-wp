@@ -389,6 +389,13 @@ export default function LookPanels( { attributes, setAttributes } ) {
 							__( 'Field background', 'sgs-blocks' ),
 							'fieldBackground'
 						),
+						textRow( {
+							key: 'typed',
+							label: __( 'Typed text', 'sgs-blocks' ),
+							attrs: { base: 'fieldTextColour' },
+							attributes,
+							setAttributes,
+						} ),
 					] }
 				/>
 				<BorderRows
@@ -431,6 +438,28 @@ export default function LookPanels( { attributes, setAttributes } ) {
 					showWeight
 					showLineHeight showLetterSpacing showTransform
 				/>
+				<ResponsiveOverride
+					label={ __( 'Space between label and field', 'sgs-blocks' ) }
+					value={ attributes.giftLabelGap }
+					onChange={ ( obj ) =>
+						setAttributes( { giftLabelGap: obj } )
+					}
+				>
+					{ ( { ownValue, setOwnValue } ) => (
+						<SgsLengthControl
+							presets={ false }
+							scale="spacing"
+							label={ __(
+								'Space between label and field',
+								'sgs-blocks'
+							) }
+							hideLabelFromVision
+							value={ ownValue || '' }
+							units={ TILE_UNITS }
+							onChange={ ( val ) => setOwnValue( val || '' ) }
+						/>
+					) }
+				</ResponsiveOverride>
 				<TypographyControls
 					attributes={ attributes }
 					setAttributes={ setAttributes }

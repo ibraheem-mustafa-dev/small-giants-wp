@@ -308,6 +308,41 @@ if ( ! function_exists( 'sgs_gift_order_look_css' ) ) {
 		$css .= sgs_typography_css_rule( $attributes, 'giftTileLabel', $root . ' .sgs-gift-order__tile-label', '', false, false, sgs_gift_order_tiered_keys() );
 		$css .= sgs_typography_css_rule( $attributes, 'giftTileText', $root . ' .sgs-gift-order__tile-text', '', false, false, sgs_gift_order_tiered_keys() );
 
+		// The space between a field's words and its box: the label's bottom margin, in place of the field column's gap.
+		$length = static function ( $raw ): ?string {
+			$value = sgs_css_length_value( (string) $raw );
+			return '' === $value ? null : $value;
+		};
+		$css   .= sgs_emit_responsive_css(
+			$root . ' .sgs-gift-order__label',
+			array(
+				array(
+					'value'     => $attributes['giftLabelGap'] ?? null,
+					'css'       => 'margin',
+					'transform' => static function ( $raw ) use ( $length ): ?string {
+						$value = $length( $raw );
+						return null === $value ? null : '0 0 ' . $value;
+					},
+				),
+			)
+		);
+		$css   .= sgs_emit_responsive_css(
+			$root . ' .sgs-gift-order__field',
+			array(
+				array(
+					'value'     => $attributes['giftLabelGap'] ?? null,
+					'css'       => 'gap',
+					'transform' => static function ( $raw ) use ( $length ): ?string {
+						return null === $length( $raw ) ? null : '0';
+					},
+				),
+			)
+		);
+		$typed = sgs_colour_value( (string) ( $attributes['fieldTextColour'] ?? '' ) );
+		if ( '' !== $typed ) {
+			$css .= $field . '{color:' . $typed . ';}';
+		}
+
 		// Tiles side by side per device: a count of 1 to 4 equal columns (unset keeps the stylesheet's auto-fit columns).
 		$css .= sgs_emit_responsive_css(
 			$root . ' .sgs-gift-order__tiles',
