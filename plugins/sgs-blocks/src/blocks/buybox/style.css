@@ -1033,6 +1033,7 @@
 	   stickers sit over the photo. */
 	.sgs-buybox--stack-tablet .sgs-buybox__gallery-col {
 		position: relative;
+		top: auto;
 	}
 }
 
