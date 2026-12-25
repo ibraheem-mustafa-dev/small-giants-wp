@@ -177,6 +177,20 @@ final class CommerceLookNewSettingsTest extends TestCase {
 		}
 	}
 
+	public function test_a_lifted_step_title_takes_the_card_colour_below_the_line(): void {
+		$set = array(
+			'sgsStepTitleBackground'        => '#fbf3dc',
+			'sgsStepBackground'             => '#fffaf0',
+			'sgsStepHeadingContainerMargin' => array( 'desktop' => array( 'top' => '-15px' ) ),
+		);
+		$this->assertStringContainsString( 'background-image:linear-gradient(#fbf3dc 50%,#fffaf0 50%);', $this->css( $set, 'checkout' ) );
+		$set['sgsStepHeadingContainerMargin'] = array( 'desktop' => array( 'top' => '4px' ) );
+		$this->assertStringNotContainsString( 'linear-gradient', $this->css( $set, 'checkout' ) );
+		unset( $set['sgsStepBackground'] );
+		$set['sgsStepHeadingContainerMargin'] = array( 'desktop' => array( 'top' => '-15px' ) );
+		$this->assertStringNotContainsString( 'linear-gradient', $this->css( $set, 'checkout' ) );
+	}
+
 	public function test_the_settings_are_declared_with_a_control(): void {
 		// WordPress drops an attribute the editor does not declare, so each must be in the attribute lists and the roster.
 		$js     = (string) file_get_contents( $this->root() . 'src/blocks/extensions/commerce-look/attributes.js' )
