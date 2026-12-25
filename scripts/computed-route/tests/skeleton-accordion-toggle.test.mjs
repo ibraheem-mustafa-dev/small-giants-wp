@@ -57,3 +57,30 @@ test( 'negative control: a question row whose handler sets and clears the key in
 	const r = run( N( 'section', {}, [ N( 'div', { style: 'display:flex;flex-direction:column' }, [ unit ] ) ] ), FAQ );
 	assert.equal( row( r, 'Root/2#0' ).block, 'sgs/accordion' );
 } );
+
+// A toggle ring that types no character draws its glyph: an svg the draft's code puts in it.
+const DRAWN = ( inner ) => `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 20 20">${ inner }</svg>`;
+const PLUS = DRAWN( '<line x1="10" y1="5" x2="10" y2="15"></line><line x1="5" y1="10" x2="15" y2="10"></line>' );
+const faqs = ( svg ) => {
+	const logic = `class Component {
+	state = { faq: null };
+	renderVals() {
+		const S = this.state;
+		return { faqs: [ 'a', 'b', 'c' ].map( ( q, i ) => ( { q, a: 'Answer ' + q, open: S.faq === i, toggle: () => this.setState( { faq: S.faq === i ? null : i } ) } ) ) };
+	}
+}`;
+	const unit = N( 'div', { loop: { list: 'faqs', as: 'f', copies: 3 } }, [
+		N( 'button', { click: 'f.toggle' }, [ N( 'span', { words: ( c ) => [ 'a', 'b', 'c' ][ c ], text: 'f.q' } ), N( 'span', { style: 'width:32px;height:32px;border-radius:50%;border:1px solid #000', box: [ 32, 32 ], drawnLead: svg } ) ] ),
+		N( 'p', { ifOn: '{{ f.open }}', shownIn: [], words: 'Answer a', text: 'f.a' } ),
+	] );
+	const r = run( N( 'section', {}, [ N( 'div', { style: 'display:flex;flex-direction:column' }, [ unit ] ) ] ), logic );
+	return find( r.skeleton, ( x ) => 'sgs/accordion' === x.name )[ 0 ];
+};
+
+test( 'a drawn plus in the toggle ring is the open icon', () => {
+	assert.equal( faqs( PLUS ).attributes.openIcon, 'plus' );
+} );
+
+test( 'MUST FAIL: a drawing the glyph list has no icon for leaves the toggle icon alone', () => {
+	assert.equal( faqs( DRAWN( '<circle cx="10" cy="10" r="7"></circle>' ) ).attributes.openIcon, undefined );
+} );

@@ -14,7 +14,7 @@ import { loadMotionSchema } from '../lib/motion-schema.mjs';
 import { motionWrites } from '../lib/fill-motion.mjs';
 import { validateMotionWrite } from '../lib/motion-validate.mjs';
 import { templateOf } from '../lib/motion-behaviour-settings.mjs';
-import { carriedPart, codeAnswers, turnOf, turnPoses, turnUnseen, boundStateAttrs } from '../lib/fill-motion-carried-turn.mjs';
+import { carriedPart, carriedTurn, codeAnswers, turnOf, turnPoses, turnUnseen, boundStateAttrs } from '../lib/fill-motion-carried-turn.mjs';
 
 const db = openDb();
 const schema = loadMotionSchema();
@@ -116,6 +116,12 @@ test( 'MUST FAIL: the fact record\'s answers per hole reach the template the mot
 	assert.deepEqual( t.elements[ 'Draft/246' ], { tag: 'button' } );
 } );
 
+test( 'MUST FAIL: a list drawn only in a surface\'s state gives the answers that state records', () => {
+	const none = Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { v: [], n: 0, loop: true, at: [] } ] ) );
+	const facts = { elements: { 'Draft/247': { template: {}, logic: { holes: { 'style:transform#0': none }, holesByState: { 'S-1:default': { 'style:transform#0': answers( [ '0' ] ) } } } } } };
+	assert.deepEqual( templateOf( facts ).holeValues[ 'Draft/247' ][ 'style:transform#0' ][ 1440 ], answers( [ '0' ] )[ 1440 ] );
+} );
+
 test( 'MUST FAIL: the ring read at the glyph\'s own slot gives its turn to the part that is that element', () => {
 	const slot = `${ RING } > .sgs-accordion-item__icon-open`;
 	const flat = [ { name: 'sgs/accordion', attributes: {}, ref: 'r0' } ];
@@ -151,9 +157,35 @@ test( 'MUST FAIL: with nothing open at rest, the draft\'s code names the open tu
 	const holeValues = { 'style:transform#0': answers( [ 'none' ] ) };
 	const pose = { property: 'transform', from: '{{ a.rot }}', to: 'state-bound: a.rot' };
 	assert.deepEqual( turnPoses( pose, { element, holeValues, rest: 'none', code } ), { from: 'none', to: 'rotate(45deg)' } );
+	// A number the template completes (`rotate({{ a.deg }}deg)`, `deg: open ? 45 : 0`) is an answer too.
+	const spun = DRAFT.replace( "rot: S.open[ i ] ? 'rotate(45deg)' : 'none'", 'rot: S.open[ i ] ? 45 : 0' );
+	fs.writeFileSync( path.join( folder, 'Draft.dc.html' ), spun );
+	const numbers = { files: { 'Draft.dc.html': crypto.createHash( 'sha256' ).update( spun ).digest( 'hex' ) } };
+	assert.deepEqual( [ ...codeAnswers( { folder, sources: numbers }, element, 'a.rot' ) ].sort(), [ '0', '45' ] );
 	// Without the code, or where the code holds no second answer of the read one, the turn stays a named row.
 	assert.ok( turnPoses( pose, { element, holeValues, rest: 'none' } ).refused );
 	for ( const other of [ [ 'rotate(45deg)', 'rotate(90deg)' ], [ 'none', 'rotate(45deg)', 'rotate(90deg)' ], [ 'none' ] ] ) {
 		assert.ok( turnPoses( pose, { element, holeValues, rest: 'none', code: () => other } ).refused, other.join( ', ' ) );
 	}
+} );
+
+test( 'MUST FAIL: a turn whose record also repaints the ring is carried, and only the turn', () => {
+	const paint = ( property ) => ( { property, from: '{{ f.ringBg }}', to: null } );
+	const { motion } = run( { records: [ { ...TURN, properties: [ ...TURN.properties, paint( 'background' ), paint( 'border-color' ) ] } ] } );
+	assert.equal( motion?.elements?.[ 'turning-icon' ]?.entrance?.base?.values?.to?.rotate, 45 );
+	// A record that also resizes or shadows the ring moves more than the turn and its colours.
+	for ( const other of [ 'width', 'box-shadow' ] ) {
+		assert.equal( run( { records: [ { ...TURN, properties: [ ...TURN.properties, paint( other ) ] } ] } ).motion?.elements?.[ 'turning-icon' ], undefined, other );
+	}
+} );
+
+test( 'MUST FAIL: a disclosure draft that states no aria-expanded opens on the item\'s own click', () => {
+	const tpl = template( { expanded: 'menu.open' } );
+	tpl.elements[ 'Draft/246' ] = { ...( tpl.elements[ 'Draft/246' ] || {} ), events: [ { name: 'onClick', expr: 'f.toggle' } ] };
+	tpl.elements[ 'Draft/247' ].parentChain = [ 'Draft/246' ];
+	const call = ( disclosure ) => carriedTurn( TURN, { key: 'Draft/247', slot: RING, targets: motionDb( db ).targetsOf( 'sgs/accordion' ), cal: CAL, template: tpl, reads: reads(), targetId: '0:ring', rows: [ { token: '[aria-expanded="true"]', state: 'open' } ], disclosure } );
+	assert.deepEqual( call( true ).record.trigger.state_keys, [ 'aria-expanded' ] );
+	assert.deepEqual( call( false ).record.trigger.state_keys, [], 'a block that opens nothing keeps the record unstated' );
+	tpl.elements[ 'Draft/246' ].events = [ { name: 'onClick', expr: 'menu.toggle' } ];
+	assert.deepEqual( call( true ).record.trigger.state_keys, [], 'another item\'s click names no state' );
 } );

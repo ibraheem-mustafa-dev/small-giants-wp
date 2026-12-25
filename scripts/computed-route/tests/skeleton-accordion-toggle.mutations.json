@@ -34,5 +34,11 @@
 		"find": "\t\t\t\t\tif ( panelKeys.has( tkOf( x ) ) ) {",
 		"replace": "\t\t\t\t\tif ( false ) {",
 		"why": "a disclosure's own panel words count as words beside its control"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "const name = svg ? lucideNearest( svg, T.tolerance, undefined, T.outlineTolerance ) : null;",
+		"replace": "const name = null;",
+		"why": "a glyph drawn as an svg is not read as the toggle icon"
 	}
 ]

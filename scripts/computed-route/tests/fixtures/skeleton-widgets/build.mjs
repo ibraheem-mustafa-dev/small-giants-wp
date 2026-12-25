@@ -21,7 +21,7 @@ export const facts = ( repo, off = [] ) => {
 	return { ...f, repo };
 };
 
-// N( tag, o, kids ): o { row (the copies of a loop sit side by side in one row, each `box` wide, not one under another), recordStyle ([[property, value]]: the declarations the fact record holds for the element, which paint and padding are read from), words, attrs, style (a string, or a function of the copy for a per-copy style), box ([w, h], default [100, 20]), display (the computed display, when the style does not give it), loop: { list, as, copies }, ifOn ('{{ f.open }}'), shownIn ([copy]),
+// N( tag, o, kids ): o { drawnLead (the svg markup the draft's code draws first inside the element), row (the copies of a loop sit side by side in one row, each `box` wide, not one under another), recordStyle ([[property, value]]: the declarations the fact record holds for the element, which paint and padding are read from), words, attrs, style (a string, or a function of the copy for a per-copy style), box ([w, h], default [100, 20]), display (the computed display, when the style does not give it), loop: { list, as, copies }, ifOn ('{{ f.open }}'), shownIn ([copy]),
 // click ('f.toggle'), shown ([widths]: the widths the element is drawn at, default all three), ref ('trackRef'), text ('f.a': the element prints that field), events ([[name, expr]]), parts (the
 // template source in order: strings and child indexes), holes ([ { id, where: 'attr:src', expr, path } ]: the attribute holes the element's template record holds, an image's `m.img`) }.
 export const N = ( tag, o = {}, kids = [] ) => ( { tag, o, kids } );
@@ -93,7 +93,7 @@ export function build( root ) {
 			const words = 'function' === typeof node.o.words ? node.o.words( at ) : node.o.words || '';
 			const m2 = [ ...mem, ...( node.o.loop ? [ { kind: 'sc-for', list: `{{ ${ node.o.loop.list } }}`, as: node.o.loop.as, tpl: `f${ node.id }` } ] : [] ), ...( node.o.ifOn ? [ { kind: 'sc-if', value: node.o.ifOn, tpl: `i${ node.id }` } ] : [] ) ];
 			const el = { key, parentKey, depth, tag: node.tag, template: 'Root', tpl: node.id, attrs: { ...( node.o.attrs || {} ), ...( style( node, at ) ? { style: style( node, at ) } : {} ) }, words, allText: words, membership: m2, srcTag: node.tag, srcOwnText: words, snippet: node.o.snippet ?? `<${ node.tag } data-dc-tpl="${ node.id }">${ words }</${ node.tag }>`,
-				box: Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { x: node.o.row ? at * ( node.o.box?.[ 0 ] ?? 100 ) : 0, y: node.o.row ? 100 : ( y += 30 ), w: node.o.box?.[ 0 ] ?? 100, h: node.o.box?.[ 1 ] ?? 20 } ] ) ), visible: Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, ! node.o.shown || node.o.shown.includes( w ) ] ) ), display: displayOf( node ), position: decl( node ).position || 'static', flexDirection: 'row', screenshots: {} };
+				box: Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { x: node.o.row ? at * ( node.o.box?.[ 0 ] ?? 100 ) : 0, y: node.o.row ? 100 : ( y += 30 ), w: node.o.box?.[ 0 ] ?? 100, h: node.o.box?.[ 1 ] ?? 20 } ] ) ), visible: Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, ! node.o.shown || node.o.shown.includes( w ) ] ) ), display: displayOf( node ), position: decl( node ).position || 'static', flexDirection: 'row', screenshots: {}, ...( node.o.drawnLead ? { drawnLead: { svg: node.o.drawnLead, at: 0, rowAt: 0 } } : {} ) };
 			elements.push( el );
 			const kidTexts = node.kids.map( ( k ) => walk( k, key, depth + 1, at, m2 ) );
 			const texts = kidTexts.flat();

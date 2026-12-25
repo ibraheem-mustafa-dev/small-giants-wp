@@ -8,7 +8,7 @@
 	{"file": "lib/fill-motion-carried-turn.mjs", "find": "\tif ( ! /^(?:none|initial)$/.test( shadow ) ) {", "replace": "\tif ( false ) {", "why": "a shadow does not stop the carry"},
 	{"file": "lib/fill-motion-carried-turn.mjs", "find": "return /%$/.test( r ) ? Number.parseFloat( r ) >= 50 : ( px( r ) ?? 0 ) >= w / 2;", "replace": "return true;", "why": "any corner counts as round"},
 	{"file": "lib/fill-motion-carried-turn.mjs", "find": "if ( null === w || w !== h ) {", "replace": "if ( null === w ) {", "why": "an oval counts as a circle"},
-	{"file": "lib/fill-motion-carried-turn.mjs", "find": "if ( ! border && ! fill && /^(?:none|initial)$/.test( shadow ) ) {", "replace": "if ( false ) {", "why": "an unpainted box is not unseen"},
+	{"file": "lib/fill-motion-carried-turn.mjs", "find": "if ( ! painted && ! border && ! fill && /^(?:none|initial)$/.test( shadow ) ) {", "replace": "if ( false ) {", "why": "an unpainted box is not unseen"},
 	{"file": "lib/fill-motion-carried-turn.mjs", "find": "return 'part' === t.kind && m && ( inside.has( m[ 1 ] ) || own.has( m[ 1 ] ) );", "replace": "return 'part' === t.kind && m;", "why": "any modifier part is taken, wherever it sits"},
 	{"file": "lib/fill-motion-carried-turn.mjs", "find": "return 1 === hits.length ? hits[ 0 ].target : null;", "replace": "return hits[ 0 ]?.target ?? null;", "why": "two candidate parts pick the first"},
 	{"file": "lib/fill-motion-carried-turn.mjs", "find": "c.length > 1 && [ ...own ].every( ( k ) => parent.has( k ) ) && ", "replace": "", "why": "an element anywhere counts as inside the slot"},
@@ -25,5 +25,23 @@
 	{"file": "lib/motion-layers.mjs", "find": "...( values.easing && mdb.field( 'entrance.base', 'close.closeEasing' ) ? { closeEasing: values.easing } : {} ) };", "replace": "};", "why": "the way back loses the draft's easing"},
 	{"file": "lib/fill-motion-element.mjs", "find": "\tlayer.close && walkObj( layer.close, 'close' );\n", "replace": "", "why": "the close timing is not snapped to the client's tokens"},
 	{"file": "lib/fill-motion-carried-turn.mjs", "find": "( inside.has( m[ 1 ] ) || own.has( m[ 1 ] ) )", "replace": "inside.has( m[ 1 ] )", "why": "the glyph's own slot no longer reaches its turning part"},
-	{"file": "lib/fill-motion-carried-turn.mjs", "find": "if ( 2 === both.length && both.includes( one ) ) {", "replace": "if ( false ) {", "why": "nothing open at rest ends in no turn"}
+	{"file": "lib/fill-motion-carried-turn.mjs", "find": "if ( 2 === both.length && both.includes( one ) ) {", "replace": "if ( false ) {", "why": "nothing open at rest ends in no turn"},
+	{
+		"file": "lib/fill-motion-carried-turn.mjs",
+		"find": "( record.properties || [] ).filter( ( x ) => ! PAINT.test( x.property ) )",
+		"replace": "( record.properties || [] )",
+		"why": "a ring that repaints as it turns is not carried"
+	},
+	{
+		"file": "lib/motion-behaviour-settings.mjs",
+		"find": "const got = answersAt( logic, id, w );",
+		"replace": "const got = [ logic.holes[ id ][ w ] ];",
+		"why": "a list drawn only in a surface's state has no answers"
+	},
+	{
+		"file": "lib/fill-motion-carried-turn.mjs",
+		"find": "const states = ! bound.length && disclosure && item && clickedByItem( key, template, item ) ? [ 'aria-expanded' ] : bound;",
+		"replace": "const states = bound;",
+		"why": "a disclosure draft with no aria-expanded has no open turn"
+	}
 ]

@@ -26,6 +26,7 @@ import { rootData, holeField } from './fill-list-items.mjs';
 import { matchFields, keyRoles, fieldRoles, contentKeysSql } from './fill-list-content.mjs';
 import { mountBinding } from './mount-handler.mjs';
 import { isRing } from './skeleton-child-slots.mjs';
+import { lucideNearest } from './fill-icon.mjs';
 import { stable } from './reveal-merge.mjs';
 import { parseInstanceKey } from './fact-key.mjs';
 
@@ -761,7 +762,9 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 	// The accordion's toggle icon from what its units' controls draw (rules.accordion.toggle): the glyph typed in a closed
 	// unit's icon ring (or typed bare in its control where no ring is drawn) is the open icon, by the entry's glyph list; in the open unit's ring, a different glyph is the close
 	// icon, and the same glyph turned further (its declared rotate) is the close icon of the shape the turn ends on (turns). A
-	// glyph or turn the lists do not name, or neither a ring nor a typed glyph, writes nothing and is said. Returns { attributes, notes }.
+	// glyph or turn the lists do not name, or neither a ring nor a typed glyph, writes nothing and is said. A ring that types no
+	// character may draw its glyph (an svg the draft's code puts in it): the Lucide icon it follows (lib/fill-icon.mjs::lucideNearest),
+	// when the glyph list names that icon. Returns { attributes, notes }.
 	const toggleIcon = ( model ) => {
 		const T = R.accordion?.toggle;
 		const none = { attributes: {}, notes: [] };
@@ -769,6 +772,15 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 			return none;
 		}
 		const glyphOf = ( r ) => String( r?.words ?? '' ).trim();
+		const drawingOf = ( r ) => ( r ? r.drawnLead?.svg ?? r.svg ?? desc( r ).find( ( x ) => x.svg )?.svg ?? null : null );
+		const iconOf = ( r ) => {
+			if ( glyphOf( r ) ) {
+				return T.glyphs[ glyphOf( r ) ] ?? null;
+			}
+			const svg = drawingOf( r );
+			const name = svg ? lucideNearest( svg, T.tolerance, undefined, T.outlineTolerance ) : null;
+			return Object.values( T.glyphs ).includes( name ) ? name : null;
+		};
 		// The element a unit's control draws its toggle with: the icon ring, else (no ring) a bare typed glyph: a descendant of the control
 		// whose only text is a character the glyph list names (a plus typed in a span with no square box round it).
 		const ringOf = ( u ) => ( u ? [ u.control, ...desc( u.control ) ].find( isRing ) ?? desc( u.control ).find( ( x ) => Object.hasOwn( T.glyphs, glyphOf( x ) ) ) ?? null : null );
@@ -779,7 +791,7 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 		};
 		const shut = ringOf( model.units.find( ( u, i ) => ! model.open.includes( i ) ) );
 		const shown = ringOf( model.units.find( ( u, i ) => model.open.includes( i ) ) );
-		const icon = shut ? T.glyphs[ glyphOf( shut ) ] : null;
+		const icon = shut ? iconOf( shut ) : null;
 		if ( ! icon ) {
 			return { attributes: {}, notes: [ shut ? `the closed unit's icon ring draws "${ glyphOf( shut ) }", which rules.accordion.toggle.glyphs names no icon for: the accordion keeps its toggle icon` : 'no closed unit draws an icon ring or a typed toggle glyph: the accordion keeps its toggle icon' ] };
 		}
@@ -787,8 +799,8 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 		const notes = [];
 		if ( ! shown ) {
 			notes.push( 'the draft shows no open unit, so what the toggle becomes when open is not read: the close icon stays' );
-		} else if ( glyphOf( shown ) !== glyphOf( shut ) ) {
-			const close = T.glyphs[ glyphOf( shown ) ];
+		} else if ( glyphOf( shown ) !== glyphOf( shut ) || iconOf( shown ) !== icon ) {
+			const close = iconOf( shown );
 			close ? ( attributes[ T.settings.close ] = close ) : notes.push( `the open unit's icon ring draws "${ glyphOf( shown ) }", which rules.accordion.toggle.glyphs names no icon for: the close icon stays` );
 		} else {
 			const turn = ( ( ( turnOf( shown ) - turnOf( shut ) ) % 360 ) + 360 ) % 360;

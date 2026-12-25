@@ -7,6 +7,7 @@
 import { colourHex } from './tokens.mjs';
 import { shadowParts } from './motion-shadow.mjs';
 import { templateKey, templateKeyOf } from './fact-key.mjs';
+import { answersAt } from './read-logic.mjs';
 import { props, nameOf, words, blob, triggerOf, NUMBER, number, durationOf, easingOf, timerMs, codeTree, nodesOf, callsOf, negativeExpr, readsScrollY, optionKeys, cssCallOf } from './motion-record-text.mjs';
 
 const px = ( n ) => `${ n }px`;
@@ -95,10 +96,18 @@ export function scrollThreshold( r ) {
 // The fact record's template as the recognisers read it (`ctx.template`): each template element's `template` entry, and
 // the looks and threshold of the draft's scrolled state (scrolledLooksOf, scrolledThresholdOf); null with no fact record.
 // lib/fill-behaviour.mjs re-exports it; the apply stage and the intake review read it from here.
-// `holeValues`: each element's answers per hole and width (the fact record's `logic.holes`), for elements that bind any.
+// One element's answers, { <hole id>: { <width>: answer } }: the one answer that draws the hole, or the values of every
+// state read that does.
+const holeValuesOf = ( logic ) => Object.fromEntries( Object.entries( logic.holes ).map( ( [ id, widths ] ) => [ id, Object.fromEntries( Object.keys( widths ).map( ( w ) => {
+	const got = answersAt( logic, id, w );
+	return [ w, 1 === got.length ? got[ 0 ] : { v: got.flatMap( ( a ) => a.v ?? [] ) } ];
+} ) ) ] ) );
+
+// `holeValues`: each element's answers per hole and width (lib/read-logic.mjs::answersAt, so a list drawn only in a surface's
+// state is read there), for elements that bind any.
 export const templateOf = ( facts ) => ( facts ? {
 	elements: Object.fromEntries( Object.entries( facts.elements || {} ).map( ( [ key, e ] ) => [ key, e.template || {} ] ) ),
-	holeValues: Object.fromEntries( Object.entries( facts.elements || {} ).filter( ( [ , e ] ) => e.logic?.holes ).map( ( [ key, e ] ) => [ key, e.logic.holes ] ) ),
+	holeValues: Object.fromEntries( Object.entries( facts.elements || {} ).filter( ( [ , e ] ) => e.logic?.holes ).map( ( [ key, e ] ) => [ key, holeValuesOf( e.logic ) ] ) ),
 	scrolled: scrolledLooksOf( facts ),
 	scrolledAt: scrolledThresholdOf( facts ),
 } : null );

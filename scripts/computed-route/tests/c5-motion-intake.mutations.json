@@ -217,8 +217,8 @@
 	},
 	{
 		"file": "lib/intake-inventory-holes.mjs",
-		"find": "[ ...literals( n.consequent, [ ...conds, { test: n.test, on: true } ] ), ...literals( n.alternate, [ ...conds, { test: n.test, on: false } ] ) ]",
-		"replace": "[ ...literals( n.consequent, [ ...conds, { test: n.test, on: true } ] ) ]",
+		"find": "[ ...literals( n.consequent, [ ...conds, { test: n.test, on: true } ], types ), ...literals( n.alternate, [ ...conds, { test: n.test, on: false } ], types ) ]",
+		"replace": "[ ...literals( n.consequent, [ ...conds, { test: n.test, on: true } ], types ) ]",
 		"why": "the else branch is dropped"
 	},
 	{

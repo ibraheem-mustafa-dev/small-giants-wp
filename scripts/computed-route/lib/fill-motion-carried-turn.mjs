@@ -7,7 +7,8 @@
 //   - the part: a declared motion part whose element, less its BEM modifier, is the slot's own element (`__icon-open` for
 //     `__icon-open--rotates`, where the ring is also read at the glyph's slot) or the element calibration measured settings
 //     at directly inside it (`__icons > __icon-open`); exactly one such part;
-//   - the record: a state transition of `transform` alone that turns and does nothing else;
+//   - the record: a state transition whose `transform` turns and does nothing else; the other values it moves may only be
+//     colours (PAINT), which the block's own open-state settings hold, and only the turn is carried;
 //   - its poses: literal from and to values, else the template value the draft binds (`from: 'rotate({{ f.rot }})'`, or a
 //     formula `state-bound: rotate({{ f.rot }})`)
 //     with each answer the fact record holds for that hole across the loop: the answer the target's own resting read
@@ -15,7 +16,9 @@
 //     same (nothing open at rest) takes the other answer from the draft's code (codeAnswers);
 //   - its state: the draft element or an ancestor carries an attribute the state vocabulary names (`aria-expanded`), bound
 //     to the same loop item as the turn (`{{ f.open }}` beside `{{ f.rot }}`); the attribute's name joins the record's
-//     state keys, so lib/motion-states.mjs::stateTrigger reads the state the block publishes for it.
+//     state keys, so lib/motion-states.mjs::stateTrigger reads the state the block publishes for it. A draft that states no
+//     such attribute names the same state where the block is a disclosure (`disclosure`) and the element or an ancestor is
+//     the item's own click control.
 // Returns { target, record, note } or { refused } (a reason), or null when the record is no turn at all.
 
 import { staticStyle } from './motion-behaviour-settings.mjs';
@@ -49,20 +52,22 @@ export function turnOf( text ) {
 	return Math.round( ( Math.atan2( b, a ) * 180 ) / Math.PI * 1000 ) / 1000;
 }
 
+// The properties a turn may move with and still be a turn: colours repaint the box without moving it.
+const PAINT = /^(?:color|fill|stroke|background(?:-color)?|outline-color|border(?:-(?:top|right|bottom|left))?-color)$/;
 const px = ( v ) => ( /^-?\d*\.?\d+px$/.test( String( v ?? '' ).trim() ) ? Number.parseFloat( v ) : null );
 const CORNERS = [ 'top-left', 'top-right', 'bottom-right', 'bottom-left' ];
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 const CLEAR = /^(?:transparent|rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*0\s*\)|initial|none)$/;
 
 // Whether turning the draft element's own box shows nothing, from its declared styles: { unseen, why }. A box that paints no
-// border, background or shadow is unseen; a painted one must be a circle (equal px width and height, every corner rounded
+// border, background or shadow is unseen (`painted`: a transition colours it in some state, so it paints one); a painted one must be a circle (equal px width and height, every corner rounded
 // to at least half of it) with no shadow, as an offset shadow swings round with the turn.
-export function turnUnseen( element ) {
+export function turnUnseen( element, painted = false ) {
 	const get = ( name ) => staticStyle( element, name );
 	const shadow = String( get( 'box-shadow' ) ?? 'none' ).trim();
 	const border = SIDES.some( ( s ) => ( px( get( `border-${ s }-width` ) ) ?? 0 ) > 0 && ! /^(?:none|hidden|initial)$/.test( String( get( `border-${ s }-style` ) ?? 'none' ).trim() ) );
 	const fill = ! CLEAR.test( String( get( 'background-color' ) ?? 'transparent' ).trim() ) || ! /^(?:none|initial)$/.test( String( get( 'background-image' ) ?? 'none' ).trim() );
-	if ( ! border && ! fill && /^(?:none|initial)$/.test( shadow ) ) {
+	if ( ! painted && ! border && ! fill && /^(?:none|initial)$/.test( shadow ) ) {
 		return { unseen: true, why: 'the box paints nothing' };
 	}
 	if ( ! /^(?:none|initial)$/.test( shadow ) ) {
@@ -109,12 +114,12 @@ const answers = ( holes, id, w ) => {
 	return Array.isArray( a?.v ) ? [ ...new Set( a.v.filter( ( x ) => [ 'string', 'number' ].includes( x.t ) ).map( ( x ) => String( x.v ) ) ) ] : null;
 };
 
-// The strings the draft's code can answer a template value with, every branch of its conditions: the literals of the value
+// The strings and numbers the draft's code can answer a template value with, every branch of its conditions: the literals of the value
 // `path` names (`a.rot`, `open ? 'rotate(45deg)' : 'none'`). `folder` is the draft folder and `sources` the fact record's.
 export function codeAnswers( { folder, sources }, element, path ) {
 	const d = folder && element?.component ? draftLogicOf( { folder, record: { sources }, component: element.component } ) : null;
 	const node = d ? logicReadings( d ).valueOf( element, path ) : null;
-	return node ? [ ...new Set( literals( node ).map( ( l ) => l.text ) ) ] : [];
+	return node ? [ ...new Set( literals( node, [], [ 'string', 'number' ] ).map( ( l ) => l.text ) ) ] : [];
 }
 
 // The record's from and to poses as transform texts: { from, to } or { refused }. Literal poses stand; a state-bound
@@ -167,9 +172,12 @@ export function boundStateAttrs( key, template, item, rows ) {
 	return [];
 }
 
+// Whether the element or an ancestor is clicked by the loop item the turn's value belongs to.
+const clickedByItem = ( key, template, item ) => [ key, ...( template?.elements?.[ key ]?.parentChain || [] ) ].some( ( k ) => ( template?.elements?.[ k ]?.events || [] ).some( ( e ) => 'onClick' === e.name && itemOf( String( e.expr ?? '' ).replace( /^\s*\{\{\s*/, '' ) ) === item ) );
+
 // The carried turn of one record at a slot no declared part is: see the header.
-export function carriedTurn( record, { key, slot, targets, cal, template, reads, targetId, rows, draft = {} } ) {
-	const props = record.properties || [];
+export function carriedTurn( record, { key, slot, targets, cal, template, reads, targetId, rows, draft = {}, disclosure = false } ) {
+	const props = ( record.properties || [] ).filter( ( x ) => ! PAINT.test( x.property ) );
 	if ( 'css-transition' !== record.mechanism || 'state' !== record.trigger?.type || 1 !== props.length || 'transform' !== props[ 0 ].property ) {
 		return null;
 	}
@@ -187,16 +195,18 @@ export function carriedTurn( record, { key, slot, targets, cal, template, reads,
 	if ( ! part ) {
 		return { refused: 'no declared motion part holds what this element holds' };
 	}
-	const box = turnUnseen( element );
+	const box = turnUnseen( element, ( record.properties || [] ).some( ( x ) => /^(?:background|border|outline)/.test( x.property ) ) );
 	if ( ! box.unseen ) {
 		return { refused: `the turn would show on the element's own box, which the ${ part } part does not turn: ${ box.why }` };
 	}
 	const hole = ( element?.holes || [] ).find( ( h ) => 'style:transform' === h.where );
-	const states = boundStateAttrs( key, template, itemOf( hole?.path ), rows );
+	const item = itemOf( hole?.path );
+	const bound = boundStateAttrs( key, template, item, rows );
+	const states = ! bound.length && disclosure && item && clickedByItem( key, template, item ) ? [ 'aria-expanded' ] : bound;
 	const p = { ...props[ 0 ], from: poses.from, to: poses.to };
 	return {
 		target: part,
 		record: { ...record, properties: [ p ], trigger: { ...record.trigger, state_keys: [ ...( record.trigger.state_keys || [] ), ...states ] } },
-		note: `${ record.id }: the draft turns this element from ${ poses.from } to ${ poses.to }; ${ box.why }, so the turn is the turn of what it holds, the ${ part } part${ states.length ? `, on the state its ${ states.join( ', ' ) } names` : '' }`,
+		note: `${ record.id }: the draft turns this element from ${ poses.from } to ${ poses.to }; ${ box.why }, so the turn is the turn of what it holds, the ${ part } part${ bound.length ? `, on the state its ${ states.join( ', ' ) } names` : states.length ? ', on the open state its own click gives the disclosure' : '' }`,
 	};
 }

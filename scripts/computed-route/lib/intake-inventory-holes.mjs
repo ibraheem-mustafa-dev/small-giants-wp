@@ -50,19 +50,20 @@ function valueAt( p, n, w, depth = 0 ) {
 	return undefined;
 }
 
-// The string literals of a value expression with the conditions (test node, the branch taken) around each.
-export function literals( n, conds = [] ) {
+// The string literals of a value expression with the conditions (test node, the branch taken) around each. `types`: the
+// literal types kept, each given as its text.
+export function literals( n, conds = [], types = [ 'string' ] ) {
 	if ( ! n ) {
 		return [];
 	}
 	if ( 'ConditionalExpression' === n.type ) {
-		return [ ...literals( n.consequent, [ ...conds, { test: n.test, on: true } ] ), ...literals( n.alternate, [ ...conds, { test: n.test, on: false } ] ) ];
+		return [ ...literals( n.consequent, [ ...conds, { test: n.test, on: true } ], types ), ...literals( n.alternate, [ ...conds, { test: n.test, on: false } ], types ) ];
 	}
 	if ( 'LogicalExpression' === n.type ) {
-		return [ ...literals( n.left, conds ), ...literals( n.right, conds ) ];
+		return [ ...literals( n.left, conds, types ), ...literals( n.right, conds, types ) ];
 	}
 	const s = literalOf( n );
-	return 'string' === typeof s ? [ { text: s, conds } ] : [];
+	return types.includes( typeof s ) ? [ { text: String( s ), conds } ] : [];
 }
 
 // The renderVals key's string values: [ { text, widths } ] (widths: the widths of WIDTHS the value applies at, or null when

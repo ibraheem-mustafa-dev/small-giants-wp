@@ -611,7 +611,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: given
 			};
 			// A turn of an element no declared part is goes to the part holding what it holds, where turning the element's own
 			// box shows nothing (lib/fill-motion-carried-turn.mjs); its other records stay rows below.
-			const carried = target || placed.reason ? [] : own.map( ( r ) => ( { r, c: carriedTurn( r, { key, slot: t.slot, targets, cal, template, reads, targetId: t.id, rows: stateVocab || stateRows(), draft: { folder: draftFolder, sources: facts?.sources } } ) } ) );
+			const carried = target || placed.reason ? [] : own.map( ( r ) => ( { r, c: carriedTurn( r, { key, slot: t.slot, targets, cal, template, reads, targetId: t.id, rows: stateVocab || stateRows(), draft: { folder: draftFolder, sources: facts?.sources }, disclosure: discloses( n, nodes, mdb ) } ) } ) );
 			const turns = carried.filter( ( x ) => x.c?.target );
 			if ( turns.length && turns.every( ( x ) => x.c.target === turns[ 0 ].c.target ) ) {
 				const rest = own.filter( ( r ) => ! turns.some( ( x ) => x.r === r ) );
