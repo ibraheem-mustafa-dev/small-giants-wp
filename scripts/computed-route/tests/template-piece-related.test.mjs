@@ -120,3 +120,14 @@ test( 'negative controls: fixed words, a value joining two things, a list sharin
 	const noRecord = place( sectionCtx( { productFields: {} } ), PIECE );
 	assert.equal( noRecord.tree[ 0 ].innerBlocks[ 0 ].attributes.metadata, undefined );
 } );
+
+test( 'MUST FAIL: the cards shown per device are the copies the draft draws at each width, however its code decides the count', () => {
+	// The count hangs on a state value (`bp`), which the code reading cannot settle; the page draws two copies on the phone.
+	const source = ( slice ) => SOURCE( undefined, slice ).replace( 'window.innerWidth < 768', "this.state.bp === 'm'" );
+	const elements = ELEMENTS().map( ( e ) => ( { ...e, visible: { 375: ! /#[23]$/.test( e.key ) || ! e.membership.length, 768: true, 1440: true } } ) );
+	const cards = ( slice ) => place( ctx( { inventory: { elements }, draftSource: source( slice ) } ), PIECE ).tree[ 0 ].innerBlocks[ 1 ].attributes.sgsVisibleCards;
+	assert.deepEqual( cards( '0, m ? 2 : 4' ), { mobile: 2 } );
+	// A shown product with too few others never draws the list's count, so the widths' difference proves nothing.
+	assert.equal( cards( '0, m ? 2 : 6' ), undefined );
+} );
+

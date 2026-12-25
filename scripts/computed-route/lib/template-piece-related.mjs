@@ -96,6 +96,15 @@ function countsAt( L, node ) {
 	return Object.values( counts ).every( Boolean ) ? counts : null;
 }
 
+// The number of a loop's copies the draft draws at each of the three widths, or null where the rendered page draws fewer than
+// the list is cut to at every width (the shown product has too few others to tell a width's cut from a short list). This holds
+// however the draft decides the count: a width function, a state value set from one, or CSS hiding a copy.
+function drawnCounts( index, copies, count ) {
+	const counts = Object.fromEntries( GRID_TIERS.map( ( [ , width ] ) => [ width, copies.filter( ( k ) => index.byKey.get( k )?.visible?.[ width ] ).length ] ) );
+	const values = Object.values( counts );
+	return Math.max( ...values ) === count && values.every( Boolean ) ? counts : null;
+}
+
 // What a loop's list is, when it is the other products: { field: null | '<field>', count, counts } or { why }. `count` is the
 // largest the list draws (the collection's page size); `counts` the number it draws at each width, or null where the draft's code
 // does not say.
@@ -364,10 +373,11 @@ export function place( ctx, piece ) {
 		const { columns, cardMinWidth, gridNotes } = columnsOf( index, loop );
 		// The space between the cards and the number the draft draws at each width (a list cut to `m ? 2 : 3` draws two at 375).
 		const cardGap = cardGapOf( index, loop );
-		const visibleCards = visibleCardsOf( rel.counts, rel.count );
+		const counts = drawnCounts( index, loop.copies, rel.count ) ?? rel.counts;
+		const visibleCards = visibleCardsOf( counts, rel.count );
 		Object.keys( cardGap ).length && gridNotes.push( `writes the space between the cards per device (${ JSON.stringify( cardGap ) }), as the draft's first row measures at each width` );
-		Object.keys( visibleCards ).length && gridNotes.push( `writes the number of cards shown per device (${ JSON.stringify( visibleCards ) }), the count the draft's code gives at each width` );
-		! rel.counts && gridNotes.push( 'the count the draft\'s code gives is not decided at each width (its condition is not a comparison of the window\'s width), so every width shows the page size' );
+		Object.keys( visibleCards ).length && gridNotes.push( `writes the number of cards shown per device (${ JSON.stringify( visibleCards ) }), the count the draft draws at each width` );
+		! counts && gridNotes.push( 'the count is not decided at each width (the draft draws fewer cards than its list is cut to, and its code\'s condition is not a comparison of the window\'s width), so every width shows the page size' );
 		// The card is read at the root of the card the first copy mounts (lib/template-piece-draft.mjs::mountedRoot), and stands for
 		// every product the collection lists (`itemTemplate`), each drawn with its one set of settings (`eachRecord`), so Fill never
 		// takes one product's variant for it.
