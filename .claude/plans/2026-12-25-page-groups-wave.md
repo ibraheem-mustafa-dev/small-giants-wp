@@ -8,7 +8,7 @@ created: 2026-12-25
 
 ## Where it stands
 
-- **2026-12-25.** Bean approved the corrected list this afternoon ("go for it. Build the corrected list fix."). Of the 170 register points hand-checked on this morning's clones, 46 are cured, 2 decided, 1 cannot be checked and 121 are to fix. **Building:** the 232 fixes are split into 18 packages with one owner each (`A:/sgs-tmp/b25/setup.py`, `owners.json`, `BRIEF.md`, `briefs/<name>.json`); each helper commits in its own checkout `A:/sgs-tmp/b25/<name>`. Nine packages are in: cards, checks, forms, buybox, fields, options, shop, moving, summary ("Build log"). Still out: readcore, readstate, records. Second wave after it is merged: residual, partlook, motion, formfill, lists, skeleton.
+- **2026-12-25.** Bean approved the corrected list this afternoon ("go for it. Build the corrected list fix."). Of the 170 register points hand-checked on this morning's clones, 46 are cured, 2 decided, 1 cannot be checked and 121 are to fix. **Building:** the 232 fixes are split into 18 packages with one owner each (`A:/sgs-tmp/b25/setup.py`, `owners.json`, `BRIEF.md`, `briefs/<name>.json`); each helper commits in its own checkout `A:/sgs-tmp/b25/<name>`. Ten packages are in: cards, checks, forms, buybox, fields, options, shop, moving, summary, records ("Build log"). Still out: readcore, readstate. Second wave after it is merged: residual, partlook, motion, formfill, lists, skeleton.
 - **Next step:** check each package, bring its commits onto `main`, regenerate records and reseed once, send the second wave, one full test run, a trial clone of one surface per group, then one reclone of the three sites. Nothing is deployed.
 - **Needed from Bean:** nothing until the reclone is compared.
 
@@ -36,7 +36,7 @@ created: 2026-12-25
 2. The 16 untraced causes.
 3. Reading fixes, alone, since they change every value.
 4. Block faults and new settings, one helper per block.
-5. One helper regenerates the records, reseeds and calibrates every new setting once: Fill cannot write a setting that is not calibrated, which would force a second reclone.
+5. One helper regenerates the reseeds and calibrates every new setting once: Fill cannot write a setting that is not calibrated, which would force a second reclone.
 6. Matching, saving, and shop option fixes, one owner per shared file (`fill-residual-css.mjs`, `fill-part-look.mjs`, `fill-part-css.mjs`, `fill-form.mjs`, `part-look-modes.json`, `selectors.json`, `site-build-checkout-content.mjs`, the buy box and form `block.json`).
 7. One full test run, a clone of one surface per group with every changed value compared, then the full reclone.
 
@@ -60,6 +60,7 @@ One line per package as it is checked and brought onto the integration checkout 
 - **Merge order:** a conflict in a generated list is settled by running its generator (`generate-extension-attributes.js`, `generate-commerce-look-table.js`), never by hand.
 - **moving** (in): 12 of 12: 565 PHP, 426 route (the other five wait for the reseed) and 1,144 editor and script tests pass together with the other packages. Changed by me: the address bar no longer covers Google's credit line; it takes its room from the map's own height (measured on the clone's contact page: the frame stays 449x337 and 333x249). Settings to calibrate: `A:/sgs-tmp/b25/tmp-moving/report.md`. Finished sites: no change expected. Known gaps: the bar's own gap has no setting (draft 12px); the draft reader turns \Metal,
 - **summary** (in): 16 of 16 built. 270 PHP, 1,047 route and 475 border and button editor tests pass. New settings: `sgsSummaryOnPhone` (`top`), `sgsLoginPromptPlacement` (`below`), `sgsDeliveryOptionsInAddressStep`, `sgsTotalsHideEmptyLine`, `sgsItemImageBoxPadding`, `sgsItemHideQuantityBadge`; new look rows for the phone summary. The Pay fault shows words only: `assets/js/checkout-lost-press.js` never presses, submits or sends. Look at in the trial clone: Pay on a touch screen, 699 to 724px on sites with no "after" summary (both show), quantity drawn as inline text (the badge is hidden, F-206), F-151's full Fill. F-201 does not reach Eye Care's checkout. Deploy note, Mama's: delivery names stop wrapping onto two lines at 375px (119x45 to 195x22), order total labels sit on the amount's baseline.
+- **records** (in): 7 of 7 built. 3,966 of 3,989 route tests pass; 21 of the 23 others name `loopCarousel` or the file button's colours, which the reseed brings in, one was the timeline fixture's order (fixed) and the rest are read again after the reseed. 553 Python tests pass. No new settings; `block.json` changes are declarations, so no site looks different. New gate `check-placed-setting-css.py`: a setting measured to paint must carry its CSS property and state. Its known list only shrinks; run `--shrink` after the reseed and declare each new setting of this wave it names. After the reseed also rebuild the site looks of `sgs/form` and `sgs/timeline`, and propose the Indus careers form again. Look at in the trial clone: MM-170 badge centring (not done), IN-198 heights, EC-301 hover border, IN-126 side colours.
 
 ## Decided without asking
 
