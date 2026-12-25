@@ -8,7 +8,7 @@ created: 2026-12-25
 
 ## Where it stands
 
-- **2026-12-25.** Bean approved the corrected list this afternoon ("go for it. Build the corrected list fix."). Of the 170 register points hand-checked on this morning's clones, 46 are cured, 2 decided, 1 cannot be checked and 121 are to fix. **Building:** the 232 fixes are split into 18 packages with one owner each (`A:/sgs-tmp/b25/setup.py`, `owners.json`, `BRIEF.md`, `briefs/<name>.json`); each helper commits in its own checkout `A:/sgs-tmp/b25/<name>`. First wave out since 15:47: readcore, readstate, buybox, forms, fields, summary, moving, shop, records, options (cards and checks are in: "Build log"). Second wave after it is merged: residual, partlook, motion, formfill, lists, skeleton.
+- **2026-12-25.** Bean approved the corrected list this afternoon ("go for it. Build the corrected list fix."). Of the 170 register points hand-checked on this morning's clones, 46 are cured, 2 decided, 1 cannot be checked and 121 are to fix. **Building:** the 232 fixes are split into 18 packages with one owner each (`A:/sgs-tmp/b25/setup.py`, `owners.json`, `BRIEF.md`, `briefs/<name>.json`); each helper commits in its own checkout `A:/sgs-tmp/b25/<name>`. First wave out since 15:47: readcore, readstate, buybox, fields, summary, moving, shop, records, options (cards and checks are in: "Build log"). Second wave after it is merged: residual, partlook, motion, formfill, lists, skeleton.
 - **Next step:** check each package, bring its commits onto `main`, regenerate records and reseed once, send the second wave, one full test run, a trial clone of one surface per group, then one reclone of the three sites. Nothing is deployed.
 - **Needed from Bean:** nothing until the reclone is compared.
 
@@ -46,6 +46,7 @@ One line per package as it is checked and brought onto the integration checkout 
 
 - **cards** (in): 8 of 9. F-186 moves to `lists` (the dashed line is written to a footer that this card style never prints; it belongs with F-57). F-213 needs its Fill half (`quoteMarkPlacement: rating-row`): `lists`. Fill also writes gallery `itemRatio` "auto" where the draft tile is square: `partlook`.
 - **checks** (in): F-231 to F-234. The short word list on this morning's clones: 116 rows over 15 pages, the baseline the wave must bring down. Leftover CSS rules matching nothing: Indus 234 of 760, Eye Care 100 of 339. Before the reclone, `shop-fixtures.mjs --apply` on the Eye Care copy hides test products 82 and 83 and replaces their lost picture.
+- **forms** (in): all 14. For `formfill` to write: `validFieldLook: none`; `successDisplay: replace` with `successHeading`, `successMessage` (tokens such as `{field:name|there}`), `successResetLabel`, icon and type settings; `prev*` for the reset button (white on white until written); `legendColour` and `legend*`. Other sites at the deploy: finished forms clear an error once corrected and mark missed required tiles; floating labels start where typed text starts (finished Indus 3px, Mama's gift note about 1px, Eye Care contact form to be measured); Mama's picked topic pill lifts 2px on hover, not 4px.
 
 ## Decided without asking
 
