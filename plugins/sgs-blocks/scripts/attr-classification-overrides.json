@@ -2466,16 +2466,6 @@
 			"_why": "2026-08-16 same shadow colour-architecture redesign as the sgs/before-after override above (see sgs/card-grid.cardShadowColour for the full original explanation) — sgs/media's boxShadow was migrated from a raw-CSS TextControl onto the shared ShadowControl (shape) + SgsColourPanel (boxShadowColour) pair, composed via sgs_shadow_value_composed() at render time. Element is 'media' (block.json's own isWrapper:true element, attrMap already declares 'css:box-shadow':'boxShadow' on it), derived_selector matches the block's own selectors.filter.duotone/dimensions.aspectRatio entries (.sgs-media__img, .sgs-media__video) since that's where the shadow visually paints. css_layer:OUTER carried forward from the sgs/before-after sibling entry's F6 reseed-survival fix (same DB-derived shape for this property)."
 		},
 		{
-			"slug": "sgs/buybox",
-			"attr": "buyboxProductId",
-			"fields": {
-				"role": "behaviour",
-				"css_property": null,
-				"css_layer": null
-			},
-			"_reason": "The product the buy box sells: it chooses the content and paints nothing; the emission scan reads it through the control flow round the layout rules."
-		},
-		{
 			"slug": "sgs/button",
 			"attr": "iconSlideMoves",
 			"fields": {
@@ -9506,6 +9496,7 @@
 			"slug": "sgs/buybox",
 			"attr": "buyboxProductId",
 			"fields": {
+				"role": "behaviour",
 				"css_property": null,
 				"css_layer": null,
 				"css_element": null
