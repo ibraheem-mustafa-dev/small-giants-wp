@@ -221,18 +221,18 @@
 
 /* ─── STYLE: BORDERED ─── */
 
-/* The bordered look is its border and its joined corners: zero specificity, so the item's border and corner
-   radius controls win. */
+/* The bordered look is its border and, where no gap parts the items, its joined corners: zero specificity, so
+   the item's border and corner radius controls win. */
 :where(.sgs-accordion--bordered .sgs-accordion-item) {
 	border: 1px solid var(--wp--preset--color--border, #e0e0e0);
 	border-radius: var(--wp--custom--border-radius--medium, 8px);
 }
 
-.sgs-accordion--bordered .sgs-accordion-item + .sgs-accordion-item {
+.sgs-accordion--bordered:where(:not(.sgs-accordion--spaced)) .sgs-accordion-item + .sgs-accordion-item {
 	margin-top: -1px;
 }
 
-:where(.sgs-accordion--bordered .sgs-accordion-item + .sgs-accordion-item) {
+:where(.sgs-accordion--bordered:not(.sgs-accordion--spaced) .sgs-accordion-item + .sgs-accordion-item) {
 	border-top-left-radius: 0;
 	border-top-right-radius: 0;
 }

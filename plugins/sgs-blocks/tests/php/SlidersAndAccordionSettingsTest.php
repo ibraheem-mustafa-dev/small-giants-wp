@@ -161,4 +161,24 @@ final class SlidersAndAccordionSettingsTest extends TestCase {
 		$this->assertStringContainsString( '4px 4px 0', $out['css'] );
 		$this->assertStringContainsString( '2px 2px 0', $out['css'] );
 	}
+
+	/**
+	 * A gap parts the items, so the bordered look stops joining them.
+	 */
+	public function test_bordered_accordion_with_a_gap_is_marked_spaced(): void {
+		$spaced = $this->render_block( 'sgs/accordion', array( 'gap' => array( 'desktop' => '10px' ) ) )['html'];
+		$this->assertStringContainsString( 'sgs-accordion--spaced', $spaced );
+
+		foreach ( array( array(), array( 'gap' => array( 'desktop' => '0px' ) ), array( 'gap' => array( 'mobile' => '8px' ) ) ) as $attrs ) {
+			$this->assertStringNotContainsString( 'sgs-accordion--spaced', $this->render_block( 'sgs/accordion', $attrs )['html'] );
+		}
+		$flush = $this->render_block(
+			'sgs/accordion',
+			array(
+				'accordionStyle' => 'flush',
+				'gap'            => array( 'desktop' => '10px' ),
+			)
+		)['html'];
+		$this->assertStringNotContainsString( 'sgs-accordion--spaced', $flush );
+	}
 }

@@ -97,7 +97,13 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		'sgs-accordion',
 		`sgs-accordion--${ accordionStyle }`,
 		`sgs-accordion--icon-${ iconPosition }`,
-	].join( ' ' );
+		// Mirrors render.php: a gap parts the items, so the bordered look stops joining them.
+		/^(?:0(?:\.0+)?(?:px|em|rem|%)?)?$/.test( String( attributes.gap?.desktop ?? '' ) )
+			? ''
+			: 'sgs-accordion--spaced',
+	]
+		.filter( Boolean )
+		.join( ' ' );
 
 	// `templateMode` (grid-section/card-grid presets) was removed from
 	// block.json — this composite already restricts children to its own

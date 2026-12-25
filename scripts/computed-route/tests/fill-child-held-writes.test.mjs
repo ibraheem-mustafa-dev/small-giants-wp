@@ -72,3 +72,37 @@ test( 'negative control: an item write of another property is no match', () => {
 	st.out.writes.push( { node: ref( 1 ), index: 1, block: 'sgs/accordion-item', slot: '', prop: 'color', attr: 'textColour', before: null, after: 'cocoa', widths: [ 1440 ] } );
 	assert.equal( childHeldWrites( st, effectsOf ), 0 );
 } );
+
+// Real case, the clones' help and product accordions 2026-12-25: the flush preset was undone for the item's own divider,
+// after the headers' side padding of 0 had been judged equal to what flush paints, so the header kept the block's 20px.
+const HEAD = `${ ROW } > .head`;
+const needed = ( over = {} ) => ( { node: ref( 0 ), block: 'sgs/accordion', slot: HEAD, property: 'padding-left', value: '0px', reason: 'equal', baseline: 'held-setting', ...over } );
+
+test( 'MUST FAIL: a preset another draft value was judged equal to stays', () => {
+	const { st, effectsOf } = state( { effects: [ ...EFFECTS, `${ HEAD }|padding` ] } );
+	st.out.settled.push( needed() );
+	assert.equal( childHeldWrites( st, effectsOf ), 0 );
+	assert.equal( st.flat[ 0 ].attributes.accordionStyle, 'card' );
+} );
+
+test( 'negative control: a value equal to the block default, or one the preset does not paint, does not keep the preset', () => {
+	for ( const row of [ needed( { baseline: 'calibrated-default' } ), needed( { property: 'color' } ), needed( { node: ref( 1 ) } ) ] ) {
+		const { st, effectsOf } = state( { effects: [ ...EFFECTS, `${ HEAD }|padding` ] } );
+		st.out.settled.push( row );
+		assert.equal( childHeldWrites( st, effectsOf ), 1 );
+	}
+} );
+
+test( 'negative control: a needed preset that paints a gap the draft shows none of is still undone', () => {
+	const { st, effectsOf } = state( { effects: [ ...EFFECTS, `${ HEAD }|padding` ] } );
+	st.out.settled.push( needed(), needed( { slot: ROW, property: 'margin-top', baseline: 'calibrated-default', widths: [ 1440 ] } ) );
+	const reads = () => [ { slot: ROW, prop: 'margin-top', read: { 1440: '8px' } } ];
+	assert.equal( childHeldWrites( st, effectsOf, reads ), 1 );
+	const two = state( { effects: [ ...EFFECTS, `${ HEAD }|padding` ] } );
+	two.st.out.settled.push( needed() );
+	two.st.out.unmapped.push( { node: ref( 0 ), slot: ROW, property: 'margin-top', value: '0px', widths: [ 1440 ], reason: 'no-setting' } );
+	assert.equal( childHeldWrites( two.st, two.effectsOf, reads ), 1 );
+	const three = state( { effects: [ ...EFFECTS, `${ HEAD }|padding` ] } );
+	three.st.out.settled.push( needed(), needed( { slot: ROW, property: 'margin-top', reason: 'child-held', widths: [ 1440 ] } ) );
+	assert.equal( childHeldWrites( three.st, three.effectsOf, reads ), 1 );
+} );

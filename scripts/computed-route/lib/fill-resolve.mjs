@@ -513,7 +513,7 @@ export function fillTree( opts ) {
 	// A copy the draft shows open at rest takes its sibling copies' resting look where a block above holds the open look (lib/fill-open-copy.mjs).
 	openCopyRest( st );
 	// A parent's preset written for an element a block inside it writes itself is undone (lib/fill-child-held.mjs::childHeldWrites).
-	childHeldWrites( st, ( rec, attr ) => st.calFor( rec.name, rec )?.settings?.[ attr ]?.effects );
+	childHeldWrites( st, ( rec, attr ) => st.calFor( rec.name, rec )?.settings?.[ attr ]?.effects, ( rec, attr, value ) => Object.entries( st.calFor( rec.name, rec )?.discovered?.[ attr ] || {} ).flatMap( ( [ prop, d ] ) => Object.entries( d.values?.[ value ] || {} ).map( ( [ slot, read ] ) => ( { slot, prop, read } ) ) ) );
 	// A parent's row at an element a block inside it reads itself is that block's (lib/fill-child-held.mjs).
 	childHeld( st );
 	const settleHeld = ( result ) => {

@@ -173,6 +173,13 @@ $extra_classes = array(
 	$uid,
 );
 
+// A gap parts the items, so the bordered look leaves each its own corners and edge (style.css joins them without one).
+$base_gap = $attributes['gap'] ?? '';
+$base_gap = (string) ( is_array( $base_gap ) ? ( $base_gap['desktop'] ?? '' ) : $base_gap );
+if ( 'bordered' === $style && '' !== $base_gap && ! preg_match( '/^0(?:\.0+)?(?:px|em|rem|%)?$/', $base_gap ) ) {
+	$extra_classes[] = 'sgs-accordion--spaced';
+}
+
 // Skip-serialised `color` support also stops WP auto-adding the standard
 // has-*-color / has-*-background-color classes onto the wrapper — re-add them
 // manually (mirrors sgs/hero + sgs/quote) so preset palette colours resolve.

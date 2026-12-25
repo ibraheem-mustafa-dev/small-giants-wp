@@ -45,13 +45,26 @@ export function childHeld( st ) {
 	return moved;
 }
 
+// Whether one of `effects` ("<path>|<property>") paints a settled row's longhand at its slot.
+const paints = ( effects, row ) => effects.some( ( e ) => [ `${ row.slot }|${ row.property }`, `${ row.slot }|${ String( row.property ).replace( /-(?:top|right|bottom|left)(?=-|$)/, '' ) }` ].includes( e ) );
+
+// A length or `none` the draft was read to show (a row judged equal to the block's own paint, or one no setting took) that
+// `reads` paints otherwise (a row naming no widths holds its value at every one).
+const PLAIN = /^(?:-?[\d.]+px|none)$/;
+const contradicts = ( reads, row ) => PLAIN.test( String( row.value ) ) && reads.some( ( r ) => r.slot === row.slot && r.prop === row.property && ( row.widths || Object.keys( r.read || {} ).map( Number ) ).some( ( w ) => PLAIN.test( String( r.read?.[ 1920 === w ? 1440 : w ] ) ) && String( r.read[ 1920 === w ? 1440 : w ] ) !== String( row.value ) ) );
+
 // A parent's write at such an element of a setting that paints more than the property read (a preset: an accordion's
 // `accordionStyle: card`, written for the closed row's ground, also draws a shadow and an 8px gap between the rows) where the
 // block inside it wrote that property on its own root: the inner block's write gives the draft's value without the rest, so
 // the parent's write is undone (the setting back to its value before Fill's first write of it) and settled `child-held`.
-// Undone only when every write of that setting by the parent is such a write. `effectsOf( rec, attr )` is the calibration's
-// list of the other paint the setting changes ("<path>|<property>"). Returns the number of settings undone.
-export function childHeldWrites( st, effectsOf ) {
+// Undone only when every write of that setting by the parent is such a write, and the preset is not needed. It is needed
+// where another value the draft shows was judged equal to what the preset paints (a settled `held-setting` row at one of its
+// effects, which no block inside it writes: an accordion's flush preset is where its headers' side padding of 0 comes from)
+// and it paints no length or `none` the draft was read to show otherwise (a card preset's 8px gap over rows the draft draws
+// at 0 is not needed). `effectsOf( rec, attr )` is the calibration's list of the other paint the setting changes
+// ("<path>|<property>", a box or border family by its shorthand); `readsOf( rec, attr, value )` what calibration read that
+// value painting, [ { slot, prop, read: { width: value } } ]. Returns the number of settings undone.
+export function childHeldWrites( st, effectsOf, readsOf = () => [] ) {
 	let undone = 0;
 	for ( const rec of st.nodes ) {
 		const inner = below( st, rec.index ).filter( ( r ) => r.targets.some( ( t ) => '' === t.slot ) );
@@ -68,6 +81,14 @@ export function childHeldWrites( st, effectsOf ) {
 			const others = ( effectsOf( rec, attr ) || [] ).map( String ).filter( ( e ) => ! rows.some( ( w ) => e.endsWith( `|${ w.prop }` ) ) );
 			const held = rows.map( heldBy );
 			if ( ! others.length || held.some( ( c ) => ! c ) ) {
+				continue;
+			}
+			const equal = ( st.out.settled || [] ).filter( ( r ) => r.node === ref && 'equal' === r.reason );
+			const needed = equal.some( ( r ) => 'held-setting' === r.baseline && paints( others, r ) && ! heldBy( { slot: r.slot, prop: r.property } ) );
+			const reads = needed ? readsOf( rec, attr, st.flat[ rec.index ].attributes[ attr ] ) : [];
+			// What the draft was read to show: judged against the block's own paint, left to the block inside, or taken by none.
+			const shown = [ ...equal.filter( ( r ) => 'held-setting' !== r.baseline ), ...( st.out.settled || [] ).filter( ( r ) => r.node === ref && 'child-held' === r.reason ), ...( st.out.unmapped || [] ).filter( ( r ) => r.node === ref ) ];
+			if ( needed && ! shown.some( ( r ) => contradicts( reads, r ) ) ) {
 				continue;
 			}
 			const node = st.flat[ rec.index ];
