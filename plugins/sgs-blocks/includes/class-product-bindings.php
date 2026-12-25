@@ -36,6 +36,7 @@ final class Product_Bindings {
 	 */
 	public static function register(): void {
 		\add_action( 'init', array( __CLASS__, 'register_source' ), 15 );
+		\add_filter( 'render_block', array( __CLASS__, 'fill_block_tokens' ), 9, 3 );
 		\add_action( 'enqueue_block_editor_assets', array( __CLASS__, 'publish_field_list' ), 20 );
 	}
 
@@ -119,6 +120,65 @@ final class Product_Bindings {
 		}
 
 		return self::resolve_cpt_field( $product_id, $key );
+	}
+
+	/** Text blocks whose words may hold `{product:<field>}` tokens. */
+	private const TOKEN_BLOCKS = array( 'sgs/text', 'sgs/heading', 'sgs/label' );
+
+	/**
+	 * A sentence that mixes product fields: every `{product:<field>}` token in typed text ({product:brand},
+	 * {product:meta._sgs_code}) is replaced by the current product's value, resolved as a binding of that field is.
+	 * Text with no product to read (a page that is not a product, the template in the editor) keeps its tokens.
+	 *
+	 * @param string $text      Words or markup.
+	 * @param mixed  $block     Block instance (\WP_Block) or null.
+	 * @param string $attribute The attribute holding the words.
+	 * @return string|null The filled text, or null when the product has no value for one of the fields.
+	 */
+	public static function fill_tokens( string $text, $block, string $attribute ): ?string {
+		if ( false === \strpos( $text, '{product:' ) ) {
+			return $text;
+		}
+		$product_id = self::resolve_product_id( array(), $block );
+		if ( 0 === $product_id && 'product' === \get_post_type() ) {
+			$product_id = (int) \get_the_ID();
+		}
+		if ( 0 === $product_id ) {
+			return $text;
+		}
+		$missing = false;
+		$filled  = (string) \preg_replace_callback(
+			'/\{product:([a-z0-9_.\-]+)\}/i',
+			static function ( array $found ) use ( $product_id, $block, $attribute, &$missing ): string {
+				$value   = (string) self::get_value(
+					array(
+						'key'        => $found[1],
+						'product_id' => $product_id,
+					),
+					$block,
+					$attribute
+				);
+				$missing = $missing || '' === $value;
+				return $value;
+			},
+			$text
+		);
+		return $missing ? null : $filled;
+	}
+
+	/**
+	 * Fills the tokens of a text block's output; a block naming a field the product has no value for prints nothing.
+	 *
+	 * @param string $content Rendered block.
+	 * @param array  $parsed  Parsed block.
+	 * @param mixed  $block   Block instance.
+	 * @return string
+	 */
+	public static function fill_block_tokens( $content, $parsed, $block = null ) {
+		if ( ! \in_array( $parsed['blockName'] ?? '', self::TOKEN_BLOCKS, true ) ) {
+			return $content;
+		}
+		return self::fill_tokens( (string) $content, $block, 'sgs/heading' === $parsed['blockName'] ? 'content' : 'text' ) ?? '';
 	}
 
 	/**

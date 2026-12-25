@@ -37,8 +37,20 @@
 	},
 	{
 		"file": "lib/catalogue-texts.mjs",
-		"find": "rows.filter( ( r ) => 'meta' === r.kind ).map(",
-		"replace": "rows.map(",
+		"find": "rows.filter( ( r ) => 'meta' === r.kind ).flatMap(",
+		"replace": "rows.filter( ( r ) => r.meta || r.values ).flatMap(",
 		"why": "a bound or partial row is stored as a meta text"
+	},
+	{
+		"file": "lib/catalogue-texts.mjs",
+		"find": "found && ( row.part = { ...found, meta: `${ row.meta }_part` } );",
+		"replace": "",
+		"why": "no product has the sentence's changing run"
+	},
+	{
+		"file": "lib/catalogue-texts.mjs",
+		"find": "head ? head-- : tail--;",
+		"replace": "break;",
+		"why": "a product with no run of its own gets an empty one"
 	}
 ]

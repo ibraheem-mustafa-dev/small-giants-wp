@@ -3,7 +3,7 @@
 // meta, and one missing at some product is never bound. Tests marked MUST FAIL fail on the module before the rule.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classifyTexts, metaKeyOf, renderings, textsFromRows, textsOf, withTexts } from '../lib/catalogue-texts.mjs';
+import { classifyTexts, metaKeyOf, renderings, textsFromRows, textsOf, varyingPart, withTexts } from '../lib/catalogue-texts.mjs';
 
 const products = [
 	{ draftId: '1', brand: 'Ray-Ban', code: 'RB3025', facets: { style: [ 'Pilot' ], gender: [ 'Women', 'Men' ] } },
@@ -43,4 +43,18 @@ test( 'the catalogue gets texts for the meta rows only, replacing any it held, a
 	assert.deepEqual( textsOf( {}, '1' ), {} );
 	assert.equal( metaKeyOf( 'Root/432#2' ), '_sgs_pt_432_2' );
 	assert.deepEqual( renderings( products[ 0 ] ).map( ( r ) => r.key ), [ 'brand', 'meta._sgs_code', 'attribute.pa_style', 'attribute.pa_gender' ] );
+} );
+
+test( 'MUST FAIL: a sentence that holds another element also writes the run of its own words that changes', () => {
+	const own = [ 'Lens height ( 43 mm here) matters.', 'Lens height ( 39 mm here) matters.' ];
+	const elements = new Map( [ [ 'Root/8#0', { parentKey: null, words: own[ 0 ] } ], [ 'Root/9#0', { parentKey: 'Root/8#0', words: '58' } ] ] );
+	const rows = classifyTexts( { ids, products, elements, reads: { 'Root/8#0': own, 'Root/9#0': [ '58', '49' ], 'Root/7#0': [ 'Pilot shape', 'Round shape' ] } } );
+	const texts = textsFromRows( rows );
+	assert.deepEqual( texts._sgs_pt_8_0_part, { element: 'Root/8#0', values: { 1: '43', 2: '39' } } );
+	assert.deepEqual( Object.keys( texts ).sort(), [ '_sgs_pt_7_0', '_sgs_pt_8_0', '_sgs_pt_8_0_part', '_sgs_pt_9_0' ] );
+} );
+
+test( 'the changing run: one product with a word more, and texts that share nothing', () => {
+	assert.deepEqual( varyingPart( { 1: 'Comes in Gold only', 2: 'Comes in Rose Gold only' } ).values, { 1: 'in', 2: 'in Rose' } );
+	assert.equal( varyingPart( { 1: 'Gold', 2: 'Black' } ), null );
 } );

@@ -4,6 +4,7 @@
 // Tests marked MUST FAIL fail without the builder.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { place } from '../lib/template-piece-product-text.mjs';
 import { BUILDERS } from '../lib/template-pieces-context.mjs';
 import { loadPieces, piecesFor, placePieces } from '../lib/template-pieces.mjs';
@@ -50,4 +51,49 @@ test( 'MUST FAIL: the committed map runs the builder, and a piece with no builde
 	const none = placePieces( { key: 'single-product', tree, data: { templates: { 'single-product': { pieces: [ piece ] } } }, ctx: { inventory: inventory( ROWS ) }, builders: {} } );
 	assert.ok( none.problems.some( ( p ) => /names kind "product-text", which has no builder/.test( p ) ) );
 	assert.ok( data.templates[ 'single-product' ].pieces.some( ( p ) => 'product-texts' === p.id ) );
+} );
+
+// A bullet of a list and a sentence with its numbers in a <strong>: neither is a block's whole words.
+const list = { name: 'sgs/icon-list', attributes: { items: [ { text: 'Pilot shape in Gold' }, { text: 'Free delivery' } ] }, draftRef: { tpl: 'Root/422#0' }, draftSlots: { '.sgs-icon-list > .sgs-icon-list__item:nth-of-type(1)': { tpl: 'Root/423#0' }, '.sgs-icon-list > .sgs-icon-list__item:nth-of-type(2)': { tpl: 'Root/425#0' } }, innerBlocks: [] };
+const SIZES = 'Written as 58 ▫ 14 135, lens first. Lens height ( 43 mm here) matters.';
+const mixed = () => ( {
+	elements: [ el( 'Root/423#0', 'Pilot shape in Gold' ) ],
+	revealed: [ el( 'Root/488#0', 'Written as , lens first. Lens height ( 43 mm here) matters.' ), { ...el( 'Root/489#0', '58 ▫ 14 135' ), parentKey: 'Root/488#0' } ],
+	productTexts: { rows: [
+		{ key: 'Root/423#0', kind: 'meta', meta: '_sgs_pt_423_0', values: { 1: 'Pilot shape in Gold', 2: 'Round shape in Black' } },
+		{ key: 'Root/488#0', kind: 'meta', meta: '_sgs_pt_488_0', values: {}, part: { meta: '_sgs_pt_488_0_part', before: [ 'Lens', 'height', '(' ], after: [ 'mm', 'here)', 'matters.' ], values: { 1: '43', 2: '39' } } },
+		{ key: 'Root/489#0', kind: 'meta', meta: '_sgs_pt_489_0', values: { 1: '58 ▫ 14 135', 2: '49 ▫ 21 140' } },
+	] },
+} );
+
+// The opening product's words are what the draft showed: `values` above is keyed by product, and product 1 is the opening one.
+const opening = ( inv ) => {
+	inv.productTexts.rows[ 1 ].values = { 1: inv.revealed[ 0 ].words, 2: inv.revealed[ 0 ].words.replace( '43', '39' ) };
+	return inv;
+};
+
+test( 'MUST FAIL: a list item takes its own product field, and a sentence keeps its words and takes each changing run', () => {
+	const tree = [ structuredClone( list ), text( 'Root/488#0', SIZES ) ];
+	const got = place( { key: 'single-product', tree, inventory: opening( mixed() ) }, piece );
+	assert.deepEqual( got.tree[ 0 ].attributes.items.map( ( i ) => i.text ), [ '{product:meta._sgs_pt_423_0}', 'Free delivery' ] );
+	assert.equal( got.tree[ 1 ].attributes.text, 'Written as {product:meta._sgs_pt_489_0}, lens first. Lens height ( {product:meta._sgs_pt_488_0_part} mm here) matters.' );
+	assert.deepEqual( got.placed.map( ( p ) => p.at ), [ 'Root/423#0', 'Root/488#0', 'Root/489#0' ] );
+	assert.deepEqual( got.notes, [] );
+} );
+
+test( 'negative control: a sentence missing one of its runs is left whole, and a list whose item holds other words is left alone', () => {
+	const tree = [ { ...structuredClone( list ), attributes: { items: [ { text: 'Typed by hand' } ] } }, text( 'Root/488#0', 'Written as 58 ▫ 14 135. No height here.' ) ];
+	const got = place( { key: 'single-product', tree, inventory: opening( mixed() ) }, piece );
+	assert.equal( got.tree[ 0 ].attributes.items[ 0 ].text, 'Typed by hand' );
+	assert.equal( got.tree[ 1 ].attributes.text, 'Written as 58 ▫ 14 135. No height here.' );
+	assert.deepEqual( got.placed, [] );
+	assert.equal( got.notes.length, 3 );
+} );
+
+// The blocks the piece writes tokens into are the blocks that fill them.
+test( 'MUST FAIL: the piece writes tokens only into blocks the server fills', () => {
+	const php = fs.readFileSync( new URL( '../../../plugins/sgs-blocks/includes/class-product-bindings.php', import.meta.url ), 'utf8' );
+	const filled = [ .../TOKEN_BLOCKS = array\(([^)]*)\)/.exec( php )[ 1 ].matchAll( /'([^']+)'/g ) ].map( ( m ) => m[ 1 ] );
+	assert.deepEqual( piece.tokens.text, filled );
+	assert.deepEqual( piece.tokens.items, [ 'sgs/icon-list' ] );
 } );

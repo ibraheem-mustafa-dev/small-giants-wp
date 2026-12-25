@@ -25,7 +25,7 @@
 	},
 	{
 		"file": "lib/template-piece-product-text.mjs",
-		"find": "if ( Object.keys( at.node.attributes?.metadata?.bindings || {} ).length ) {\n\t\t\tcontinue;\n\t\t}",
+		"find": "if ( at && bound( at.node ) ) {\n\t\t\tcontinue;\n\t\t}",
 		"replace": "",
 		"why": "a node another piece bound is bound again"
 	},
@@ -46,5 +46,29 @@
 		"find": "elements.has( e.key ) || elements.set( e.key, e )",
 		"replace": "elements.set( e.key, e )",
 		"why": "a nested state's words for the same element replace the tab's own, so the node's text is not found"
+	},
+	{
+		"file": "lib/template-piece-product-text.mjs",
+		"find": "listed.item.text = `{product:${ fieldOf( row ) }}`;",
+		"replace": "",
+		"why": "a list item keeps the opening product's words"
+	},
+	{
+		"file": "lib/template-piece-product-text.mjs",
+		"find": "if ( item && plain( item.text ) === plain( element.words ) ) {",
+		"replace": "if ( item ) {",
+		"why": "an item holding other words is overwritten"
+	},
+	{
+		"file": "lib/template-piece-product-text.mjs",
+		"find": "if ( runs.some( ( r ) => ! r ) ) {",
+		"replace": "if ( runs.every( ( r ) => ! r ) ) {",
+		"why": "a sentence missing one run is half filled"
+	},
+	{
+		"file": "lib/template-piece-product-text.mjs",
+		"find": "const at = row.part && undefined !== id ? runIn( text, row.part.values[ id ], row.part.before, row.part.after ) : null;",
+		"replace": "const at = null;",
+		"why": "the sentence's own changing run stays the opening product's"
 	}
 ]

@@ -6,6 +6,8 @@
 //   - at every product, a field the catalogue holds (the brand, the code, a facet's terms): bound to that field, `bound`;
 //   - at every product, a text no field holds: bound to a product meta the site build writes per product, `meta`;
 //   - missing at some product (a branch only some products draw): `partial`, never bound, reported.
+// A `meta` text that holds other elements (a sentence with its numbers in a `<strong>`) also carries `part`, the run of its own words
+// that changes, written as a second meta (`<meta>_part`), so the block can keep the sentence and take only that run per product.
 // The meta keys and values go into catalogue.json's `texts` (`withTexts`), and `textsOf` gives one product's.
 // A text that is the second line under an option of a product attribute (a size's measurements: the element sits beside the element
 // that prints the option's own words, which are an option of a catalogue attribute) is the option's, and its meta key is built from the
@@ -65,6 +67,31 @@ export function renderings( product ) {
 	return out;
 }
 
+// The one run of words that changes between the values: { before, after (the words either side), values: { [id]: run } }, or null.
+export function varyingPart( values ) {
+	const split = Object.entries( values ).map( ( [ id, t ] ) => [ id, norm( t ).split( ' ' ) ] );
+	const [ , first ] = split[ 0 ];
+	const shortest = Math.min( ...split.map( ( [ , w ] ) => w.length ) );
+	let head = 0;
+	while ( head < shortest && split.every( ( [ , w ] ) => w[ head ] === first[ head ] ) ) {
+		head++;
+	}
+	let tail = 0;
+	while ( tail < shortest - head && split.every( ( [ , w ] ) => w[ w.length - 1 - tail ] === first[ first.length - 1 - tail ] ) ) {
+		tail++;
+	}
+	// Every product needs a run of its own, so a product with a word fewer takes a shared word into the run.
+	const empty = () => split.some( ( [ , w ] ) => w.length <= head + tail );
+	while ( empty() && ( head || tail ) ) {
+		head ? head-- : tail--;
+	}
+	if ( empty() || ( ! head && ! tail ) ) {
+		return null;
+	}
+	const end = first.length - tail;
+	return { before: first.slice( Math.max( 0, head - 3 ), head ), after: first.slice( end, end + 3 ), values: Object.fromEntries( split.map( ( [ id, w ] ) => [ id, w.slice( head, w.length - tail ).join( ' ' ) ] ) ) };
+}
+
 // reads: { [elementKey]: [ text per id, null where the element is not drawn ] }, in the order of `ids` (draft ids).
 // Returns the rows of the texts that are not the same at every product: { key, kind: 'bound' | 'meta' | 'partial', field?, meta?, values: { [id]: text } }.
 export function classifyTexts( { ids, reads, products, elements = null } ) {
@@ -91,12 +118,18 @@ export function classifyTexts( { ids, reads, products, elements = null } ) {
 		const field = fields.find( ( f ) => shown.every( ( s, i ) => s.say.get( f ) === words[ i ] ) );
 		rows.push( field ? { key, kind: 'bound', field, values } : { key, kind: 'meta', meta: metaKeyOf( key ), values } );
 	}
+	for ( const row of rows ) {
+		const holds = 'meta' === row.kind && ! row.option && [ ...( elements?.values() || [] ) ].some( ( e ) => e.parentKey === row.key );
+		const found = holds ? varyingPart( row.values ) : null;
+		found && ( row.part = { ...found, meta: `${ row.meta }_part` } );
+	}
 	return rows;
 }
 
-// catalogue.json's `texts` from the rows that are `meta`: a product meta key to its element and each draft id's text.
+// catalogue.json's `texts` from the rows that are `meta`: a product meta key to its element and each draft id's text (and a row's `part` under its own key).
 export function textsFromRows( rows ) {
-	return Object.fromEntries( rows.filter( ( r ) => 'meta' === r.kind ).map( ( r ) => [ r.meta, { element: r.key, values: Object.fromEntries( Object.entries( r.values ).map( ( [ id, t ] ) => [ id, norm( t ) ] ) ) } ] ) );
+	const entry = ( key, meta, values ) => [ meta, { element: key, values: Object.fromEntries( Object.entries( values ).map( ( [ id, t ] ) => [ id, norm( t ) ] ) ) } ];
+	return Object.fromEntries( rows.filter( ( r ) => 'meta' === r.kind ).flatMap( ( r ) => [ entry( r.key, r.meta, r.values ), ...( r.part ? [ entry( r.key, r.part.meta, r.part.values ) ] : [] ) ] ) );
 }
 
 // The catalogue with its `texts` replaced by those of `rows` (every other key as it was); an empty set removes the key.

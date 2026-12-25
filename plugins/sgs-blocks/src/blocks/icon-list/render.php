@@ -63,6 +63,7 @@ require_once dirname( __DIR__, 3 ) . '/includes/render-helpers.php';
 require_once dirname( __DIR__, 3 ) . '/includes/lucide-icons.php';
 require_once dirname( __DIR__, 3 ) . '/includes/wp-icons.php';
 require_once dirname( __DIR__, 3 ) . '/includes/class-sgs-nav-menu-source.php';
+require_once dirname( __DIR__, 3 ) . '/includes/class-product-bindings.php';
 
 // ---------------------------------------------------------------------------
 // 0. FR-36-26c — resolve `source: menu` into flat { text, url }
@@ -210,6 +211,14 @@ if ( 'menu' === $source ) {
 		}
 		$site_info_source = (string) ( $maybe_site_info_item['siteInfoSource'] ?? '' );
 		if ( ! in_array( $site_info_source, sgs_site_info_item_sources(), true ) ) {
+			// Typed words may name product fields ({product:meta.my_field}); a product with no value for one drops the item,
+			// as a blank Site Info value does.
+			if ( is_string( $maybe_site_info_item['text'] ?? null ) ) {
+				$maybe_site_info_item['text'] = \SGS\Blocks\Product_Bindings::fill_tokens( $maybe_site_info_item['text'], $block, 'text' );
+				if ( null === $maybe_site_info_item['text'] ) {
+					continue;
+				}
+			}
 			$resolved_items[] = $maybe_site_info_item;
 			continue;
 		}

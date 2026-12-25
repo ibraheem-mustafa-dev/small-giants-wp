@@ -182,6 +182,40 @@ function siteInfoHiddenLabel( invalid ) {
 	return __( '(Not set in Site Info, hidden on the site)', 'sgs-blocks' );
 }
 
+// Sets an item's words to one product field, on a site with products. The words hold it as `{product:<field>}`, which may
+// also be typed inside a sentence (includes/class-product-bindings.php::fill_tokens).
+function ProductFieldSelect( { text, onChange } ) {
+	const fields = window.sgsProductFields;
+	if ( ! fields ) {
+		return null;
+	}
+	const current = /^\{product:([a-z0-9_.\-]+)\}$/i.exec( text )?.[ 1 ] || '';
+	const options = [
+		{ value: '', label: __( 'None (typed text)', 'sgs-blocks' ) },
+		...Object.entries( fields ).map( ( [ value, field ] ) => ( {
+			value,
+			label: field.label,
+		} ) ),
+	];
+	if ( current && ! fields[ current ] ) {
+		options.push( { value: current, label: current } );
+	}
+	return (
+		<SelectControl
+			label={ __( 'Product field', 'sgs-blocks' ) }
+			help={ __(
+				'Shows the current product’s own value. A product without one leaves the item out.',
+				'sgs-blocks'
+			) }
+			value={ current }
+			options={ options }
+			onChange={ ( val ) => onChange( val ? `{product:${ val }}` : '' ) }
+			__nextHasNoMarginBottom
+			__next40pxDefaultSize
+		/>
+	);
+}
+
 function ItemEditor( { item, fallback, onChange, onRemove } ) {
 	const resolved = resolveItemIcon( item, fallback );
 	const fromSiteInfo = usesSiteInfo( item );
@@ -260,13 +294,19 @@ function ItemEditor( { item, fallback, onChange, onRemove } ) {
 					) }
 				</>
 			) : (
-				<TextControl
-					label={ __( 'Text', 'sgs-blocks' ) }
-					value={ item.text || '' }
-					onChange={ ( val ) => onChange( { ...item, text: val } ) }
-					__nextHasNoMarginBottom
-					__next40pxDefaultSize
-				/>
+				<>
+					<TextControl
+						label={ __( 'Text', 'sgs-blocks' ) }
+						value={ item.text || '' }
+						onChange={ ( val ) => onChange( { ...item, text: val } ) }
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+					/>
+					<ProductFieldSelect
+						text={ item.text || '' }
+						onChange={ ( val ) => onChange( { ...item, text: val } ) }
+					/>
+				</>
 			) }
 			{ ( ! fromSiteInfo ||
 				( 'hours' === item.siteInfoSource && item.siteInfoLink ) ) && (
