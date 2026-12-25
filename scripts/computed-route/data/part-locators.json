@@ -3337,12 +3337,11 @@
 					}
 				},
 				"rrpPrice": {
-					"from": "priceRow",
-					"match": {
-						"text": "currency",
-						"notInAnchor": "price"
-					},
-					"pick": "first"
+					"_comment": "The recommended price line: where only its amount is struck through, the element holding the whole line (the block strikes the amount itself); else the first other amount of the price row.",
+					"any": [
+						{ "from": "priceRow", "match": { "hasAmount": true, "struck": false, "notInAnchor": "price", "lacksAnchor": "price", "has": { "struck": true } }, "smallest": true, "pick": "first" },
+						{ "from": "priceRow", "match": { "text": "currency", "notInAnchor": "price" }, "pick": "first" }
+					]
 				},
 				"pickSummaryLine": {
 					"_comment": "The line of plain words under a group of the picker box: what the shopper has picked.",
